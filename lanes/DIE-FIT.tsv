@@ -307,7 +307,7 @@ HEAD	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0
 HEAD	ot_s81hd_elemA_cv	yes	yes	8b179951550a	FITS	0	0	0	
 HEAD	ot_s81hd_elemB_cv	yes	yes	ec8e457d9732	FITS	0	0	0	
 HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0	
-HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	PIN-MOVED	0	0	1	rst_n[0]
+HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) on SIGN-QC-HEAD-R2 R92-lep_pair-pindumps-1221 (fresh dump of the counted db from AGIdock, sha-checked); the old slot dump keyed 44c8f27e422f held db 488b20120779 (rst_n at the core centre); rows 12-21
 QC	cbf_q00__cl1b5a6458	yes	yes	61d58a295f71	FITS	0	0	0	
 QC	cbf_q00__cl870de686	yes	yes	a0a3c821089e	FITS	0	0	0	
 QC	cbf_q01	yes	yes	ec7b6d5a6587	FITS	0	0	0	pin dump 12-10 (P10)
