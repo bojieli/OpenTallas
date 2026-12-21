@@ -3079,3 +3079,8 @@ Verified 196 merges through #597 d3c5310c8dfa, opt-in clock cascade pruning pass
 ## 2026-12-21 16:48:36 UTC
 
 E8 HEAD trial53 independent DRC #592 on 2fb59cdef621 PASS, 0 real of 202. Trial49 route 30b82dde3ea3 completed 13 targeted net routes, 6 HB4 inserts, router report empty, 70639 frozen wires exact. Separate DEF comparison failed, investigating ordinary to special supply normalization and SRAM pin. STA and route check active. Trial51 active. T1 synthesis 41 GiB in prior 69 slot and growth 1.5GiB supported by prior run 0.798, T3 after release on fresh admission only. E9 QC325 metadata staged, full archive and exact merged GDS deck unresolved. No record changes requested. W3retime cba79342f6f8 170 ops and W3N2 ad1f4f84816b 188 ops each whole-tree replay 416/416. Leaf receivers 119 assigned out of 199 layout sites, 32 lanes below planned depth across 16 types. Schedule verification pending. No activation.
+
+## S81-OVFSTOP-10 -> Codex (2026-12-21): PR H = #603 (TOOLFIX-PR, head e6239c69a027), the private-spec bind-out checks
+- Scope confirmed by COORD to TOOLFIX-PR: fail closed on a missing or unreadable provenance_bind.json / bind_tool.json; refuse a bind-out whose plan sha differs from --plan (waivable only by --bind-out-plan-waiver, recorded in spec.json); refuse rt skew unless the tools_sha matches or the generators are identical (the spec rt's own bind_tool_stamp comparison with run-item's arguments; never waivable).
+- Tests: two planted refusals, the accepted pair, and mutation red for each check.
+- This closes the S81-SVC-PLAN plan-sha request (this file :2669) and my tools_sha request. I do not merge it.
