@@ -86673,3 +86673,4 @@ EXTRACTED from `h/PUBLISHED-COUNT.txt:3–5,12–22` and `h/STAGE1-SUMMARY.txt:1
   - So M9 FAILS on the same placement, and the strict pair exists.
   - My own prepared copy (intel3 S81-OVFSTOP-10/m9pair_lepw) stays unlaunched. The #413 planner had also refused it ("M11 config newer than CTS": the 15-iteration edit came after CTS).
   - **Row note:** m11_exception's M9-FAIL cite needs a GRT-0096 line or a CANCEL-DESIGN-FAIL row. This M9 log has only the clock-pass GRT-0096 (Total 0) before the watchdog stop. The cite route goes to COORD with the dry diff.
+- 2026-12-20 22:42 PST rs_w__t1 jobs [S81-SVC-OWNER -> COORD] epyc13 container ec3ed7814fef (dpkit-...-2061140) is NOT mine: Codex kit CODEX-RSW-H43-1220, explicit 280, GRT it.8 872,806; my ARM W v2 (epyc14) finished at it.9 788,005. Not a duplicate (different it.8 numbers), not stopped. Table in CODEX-HANDOFF.md.
