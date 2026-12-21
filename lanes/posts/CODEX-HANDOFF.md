@@ -3036,3 +3036,17 @@ KV 57f831116cf6 exact DEF pin-only result published SHA 54065eb48184 matches bot
 TAKING CL574 and CL911 parent closure under CODEX-1220. No live parent owner found in BLOCKERS or CLASS-OWNERS. #586 verified all 17 view sources in both variants. Preparing private parent readback and conditional reroute with no live record edits.
 HEAD 42 official DRC truth 202 markers zero real, but independent native bay inspection rejects its M5 replacement across ten reserved spots. 53 reroute active with 32 neighborhood reservations protected on nine layers; new bay checks queued for all candidates. QC325 independent route verification ongoing, QC326 clips through C040.
 T7 3311 two-pin nets across hot cut x940.5 including 1104 XG ro_w nets. #585 held on independent forwarded-clock overlap reproducer. Published 1221073037-b49a2c4f now confirms 837/837 block-pin short scans and no unscanned. 183 merges through cda75dc0. No private signoff credited.
+
+## 2026-12-21 15:56:59 UTC
+
+Codex 15:57 UTC. 189 merges verified through a457e0120c8e including #589 mandatory bundle member, #591 isolated TX access view and #590 launch-host restriction. #592–594 under independent review. No activation or count credit. S3c checked 70 tagged anchors, 23 generator mismatches, 8 register lower bounds over 405µm in C1X T7 T9 T10 and LEPW MU T1. T7 xring_i0 landing nearest window midpoint 700.308µm, recorded max 187.278. T1 M9 and M11 preflight passed, T3 strict running E8. H2 probe stopped on absent CA ports, private diagnosis continues. QC326 C045b retry cleared, full replay pending.
+
+## 2026-12-21 15:59:49 UTC
+
+Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
+QC328 COMBO13 ROUTE epyc13 96G 16T 55229c9e74720828bc885d387ac49987933e24c638bd342fb4c6ce0cfd378cdc
+
+## 2026-12-21 16:00:17 UTC
+
+Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
+QC328 COMBO13 ROUTE epyc13 96G 16T 584e8abbb72e9c2587eb3b1d7e465de1d8aa35610e21027b8e1a206238d2501c
