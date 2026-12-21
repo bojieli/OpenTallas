@@ -85728,3 +85728,14 @@ RULING PROPOSAL. Signed: different from sle_su_l1 and consistent with the 7 pare
 Y53: marker_sweep walks the ancestors of the record origin path and of scan.routed_db (set only from a PROVENANCE.json); the copy has none, so the original markers are not walked; moot while the row is out.
 - 2026-12-21 13:06 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-21 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+## addendum 13:30 (COORD accepted; SIGNED-EXCLUDE dry diff dropped)
+Table: counted SIGNED QC parents with unbound nk/nl children (EXTRACTED from each counted record signoff.json children block on AGIdock, DRC state from tally_marks.drc_state at the 12:45 publish). None is DRC proven; they are the same family of risk if their own DRC ever turns real 0.
+| unit | counted record | counted db | children block (view odb) | bound / unbound | own DRC state (sweep real) |
+| cbf_q00__cl1b5a6458 | a6a82b719c04 | 2b1bd399b2b9 | nk_a0c None | 0 / 1 | fail (6) |
+| cbf_q01 | cc12f37ec389 | ba8a826d1a4d | nk_a0c None | 0 / 1 | fail (9) |
+| cbf_q11 | 00b6a892e1a9 | f7e6717e7a4a | nk_a0c None | 0 / 1 | fail (1) |
+| cbn_q00__cld7bf7197 | d7ab07039b1f | a3f3e72c8116 | nk_a0c None | 0 / 1 | fail (12) |
+| cbn_q01__cld9ff4c40 | b1fdbe0d066b | cebe1f666110 | nk_a0c None | 0 / 1 | fail (7) |
+| cbn_q01__cldd6ea846 | 32384c818cc6 | 666e79b70ea7 | nk_a0c None | 0 / 1 | fail (14) |
+| cbx_q10__cl89936551_h | a905e21cab85 | e30c31447553 | nk_a0c None, nl_a0c None | 0 / 2 | fail (3) |
+Ruling recorded: QC325 stays out until its sign-off binds nl_a0c 0e593a1b4435 and nk_a0c f13163598a4b; swap rows stay as the record; when the re-signed record arrives COUNT-AUDIT cuts the COUNT-DIRECT dry row again.
