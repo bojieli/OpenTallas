@@ -3019,3 +3019,33 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - t6 M9 pair arm **oth-ubuntu-3853072-1797836050** (holder oth-ubuntu-3850593-1797836047);
   - lepe_nh_mus M9 pair arm **oth-ubuntu-3868747-1797836124** (holder oth-ubuntu-3866800-1797836122).
   - --mem 48, 12 threads each.
+
+### 12-21 ~04:00 PST lepw_mu (dsdv_slice_lepw_mu_C__t1) M9-failure cite route: writer source read
+**Iteration-matched GRT-9130 table** (intel3 CODEX-1220/lepwx-426, same 4_cts 59ebb4a1001031ac, 15 iterations configured in both). The M11 run reproduces my own intel2 lepwx_m11 arm exactly through iteration 10.
+| iter | M11 (m11/.../5_1_grt.log, sha 04e13c4b2e52) | M9 (m9/.../5_1_grt.log, sha ffedcfc143cb) | M9/M11 |
+|---|---|---|---|
+| 1 | 130,913 (L369) | 447,532 (L360) | 3.4x |
+| 2 | 37,084 (L371) | 211,485 (L362) | 5.7x |
+| 3 | 15,426 (L1374) | 117,741 (L1365) | 7.6x |
+| 4 | 8,734 (L1376) | 80,955 (L1367) | 9.3x |
+| 5 | 5,869 (L1378) | 62,119 (L1369) | 10.6x |
+| 6 | 3,703 (L1380) | 47,628 (L1371) | 12.9x |
+| 7 | 2,649 (L1382) | 36,244 (L1373) | 13.7x |
+| 8 | 2,763 (L1384) | 37,489 (L1375) | 13.6x |
+| 9 | 1,801 (L1386) | **31,503** (L1377) | **17.5x** |
+| 10-15 | 1,411 / 1,175 / 947 / 834 / 697 / **587** (L1388-L1398; final Total 587) | stopped: run_grt.log:1399 "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)", exit 21, unit oth-ubuntu-1991216-1797785092 | - |
+
+- **At iteration 9 the M9/M11 ratio is 17.5x, outside COORD's 10x band. So the abort IS the evidence; no re-run.**
+- **Writer (m11_exception.py docstring, rules e / e'):**
+  - (e) M9-FAIL accepts only a GRT-0096 Total > 999 of the M9 kit's own log, or (provisional only) a CANCEL-DESIGN-FAIL row. Neither exists here.
+  - The route the writer itself accepts for an overflow-gate stop is **(e') M9-STOP**: --owner-waiver "OWNER MM-DD", --m9-stop-cite <M9 log>:1377 (the LAST GRT-9130 line), --m9-stop-overflow 31503. It requires:
+    - no GRT-0096 after the cited line;
+    - the last GRT-0021 = M9;
+    - run_grt.log's last OT_GRT_STOP = the grt_overflow form, which it is;
+    - **a lanes/M11-WAIVER-AUTH.tsv row** (unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref) for THIS unit and cite. COORD writes that row; pvso_entry__t2 has one as a precedent.
+- **Blocker found by the dry run:** "REFUSED (UNIT): .../CODEX-1220/lepwx-426/m11/dsdv_slice_lepw_mu_C__t1 is not a kit directory <arm>/gen/<unit>". Codex's layout has no gen/.
+- **Proposal:**
+  1. Make sha-verified, mtime-preserving copies of both kits into S81-OVFSTOP-10/lepw_pair/{m11,m9}/gen/dsdv_slice_lepw_mu_C__t1, plus holders. The M11 copy is also the one that gets routed for the record.
+  2. COORD appends the auth row: m9_cite = <copy>/m9/.../5_1_grt.log:1377, the m9 log sha, m9_ot_unit oth-ubuntu-1991216-1797785092.
+  3. Then I bring the writer dry diff.
+- No copy is made and nothing launched until COORD says.

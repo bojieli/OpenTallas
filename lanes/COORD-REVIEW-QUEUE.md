@@ -86874,3 +86874,32 @@ Notes: (1) No ERROR/Killed/OT_GRT_STOP line in any of the five (grep empty) - th
 - OPS-LANE 22:57 PST trend: epyc10 scratch2 609635 MB (floor 50 GB), epyc14 scratch2 1751821 MB (floor 150 GB).
 - 2026-12-20 22:57 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_col_h9_r0_p6__t1__pv9da72aa7: PASS: extracted TT setup 32.40 >= -42, internal FF hold >= 0 | timed from /srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv9da72aa7/signoff_stage2_20261209_101227 | first {"tt_wns_ps": 32.68, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -133.57, "internal_hold_ends": 2524, "port_hold_ends_parent": 2282, "passed": false} | final {"tt_wns_ps": 32.4, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 2282, "passed": true} | steps: clock -> KEEP: margin -133.57 -> -40.89, failing ends 2524 -> 1196; pads -> KEEP: margin -40.89 -> -13.68, failing ends 1196 -> 47; pads -> KEEP: margin -13.68 -> -0.67, failing ends 47 -> 2; pads -> KEEP: margin -0.67 -> 0.00, failing ends 2 -> 0 (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv9da72aa7/s2close/S2CLOSE.json)
 - 2026-12-20 22:58 PST READ-OUT [CLOSURE-SVC-LO -> COORD] ARM G iteration 0 (epyc9 c24ef90c20eb, unit oth-ubuntu-3752584-1797835626, 06:57Z): GRT-9130 2D overflow 1,206,992 (H 641,515 V 565,477) max 144 on 282,601 edges: identical to the 12-19 run at iteration 0, so the session reproduces. ARM S (epyc14 b9a6a36611ec) is in global placement (3_1); its place-stage repair has not run yet. Next: ARM S buffer count, then iteration 3 and 9.
+### 12-21 ~04:00 PST lepw_mu (dsdv_slice_lepw_mu_C__t1) M9-failure cite route: writer source read
+**Iteration-matched GRT-9130 table** (intel3 CODEX-1220/lepwx-426, same 4_cts 59ebb4a1001031ac, 15 iterations configured in both). The M11 run reproduces my own intel2 lepwx_m11 arm exactly through iteration 10.
+| iter | M11 (m11/.../5_1_grt.log, sha 04e13c4b2e52) | M9 (m9/.../5_1_grt.log, sha ffedcfc143cb) | M9/M11 |
+|---|---|---|---|
+| 1 | 130,913 (L369) | 447,532 (L360) | 3.4x |
+| 2 | 37,084 (L371) | 211,485 (L362) | 5.7x |
+| 3 | 15,426 (L1374) | 117,741 (L1365) | 7.6x |
+| 4 | 8,734 (L1376) | 80,955 (L1367) | 9.3x |
+| 5 | 5,869 (L1378) | 62,119 (L1369) | 10.6x |
+| 6 | 3,703 (L1380) | 47,628 (L1371) | 12.9x |
+| 7 | 2,649 (L1382) | 36,244 (L1373) | 13.7x |
+| 8 | 2,763 (L1384) | 37,489 (L1375) | 13.6x |
+| 9 | 1,801 (L1386) | **31,503** (L1377) | **17.5x** |
+| 10-15 | 1,411 / 1,175 / 947 / 834 / 697 / **587** (L1388-L1398; final Total 587) | stopped: run_grt.log:1399 "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)", exit 21, unit oth-ubuntu-1991216-1797785092 | - |
+- **At iteration 9 the M9/M11 ratio is 17.5x, outside COORD's 10x band. So the abort IS the evidence; no re-run.**
+- **Writer (m11_exception.py docstring, rules e / e'):**
+  - (e) M9-FAIL accepts only a GRT-0096 Total > 999 of the M9 kit's own log, or (provisional only) a CANCEL-DESIGN-FAIL row. Neither exists here.
+  - The route the writer itself accepts for an overflow-gate stop is **(e') M9-STOP**: --owner-waiver "OWNER MM-DD", --m9-stop-cite <M9 log>:1377 (the LAST GRT-9130 line), --m9-stop-overflow 31503. It requires:
+    - no GRT-0096 after the cited line;
+    - the last GRT-0021 = M9;
+    - run_grt.log's last OT_GRT_STOP = the grt_overflow form, which it is;
+    - **a lanes/M11-WAIVER-AUTH.tsv row** (unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref) for THIS unit and cite. COORD writes that row; pvso_entry__t2 has one as a precedent.
+- **Blocker found by the dry run:** "REFUSED (UNIT): .../CODEX-1220/lepwx-426/m11/dsdv_slice_lepw_mu_C__t1 is not a kit directory <arm>/gen/<unit>". Codex's layout has no gen/.
+- **Proposal:**
+  1. Make sha-verified, mtime-preserving copies of both kits into S81-OVFSTOP-10/lepw_pair/{m11,m9}/gen/dsdv_slice_lepw_mu_C__t1, plus holders. The M11 copy is also the one that gets routed for the record.
+  2. COORD appends the auth row: m9_cite = <copy>/m9/.../5_1_grt.log:1377, the m9 log sha, m9_ot_unit oth-ubuntu-1991216-1797785092.
+  3. Then I bring the writer dry diff.
+- No copy is made and nothing launched until COORD says.
+- 2026-12-20 22:58 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_col_h9_r0_p6__t1__pvb38a9d6c: PASS: extracted TT setup 75.76 >= -42, internal FF hold >= 0 | timed from /srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pvb38a9d6c/signoff_stage2_20261209_151936 | first {"tt_wns_ps": 75.76, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -132.36, "internal_hold_ends": 1740, "port_hold_ends_parent": 2355, "passed": false} | final {"tt_wns_ps": 75.76, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 2356, "passed": true} | steps: clock -> KEEP: margin -132.36 -> -22.96, failing ends 1740 -> 694; pads -> KEEP: margin -22.96 -> -4.13, failing ends 694 -> 29; pads -> KEEP: margin -4.13 -> -0.42, failing ends 29 -> 3; pads -> KEEP: margin -0.42 -> -0.26, failing ends 3 -> 1; pads -> KEEP: margin -0.26 -> 0.00, failing ends 1 -> 0 (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pvb38a9d6c/s2close/S2CLOSE.json)
