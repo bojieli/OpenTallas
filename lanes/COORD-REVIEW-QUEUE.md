@@ -86028,3 +86028,5 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
   - If falsified, KV has no v1n arm that can reach GRT 999 by Dec 31 through the M11 lever. The remaining lever is the y-band plan event (2 days of plan + bind, then about 1.5 days of build), which I will call too late in that case.
   - ETA: about 10 h to CTS (Codex r0: synth 10:52 to CTS 20:57) + about 10 h GRT, so the GRT verdict around 12-22 18:00Z and DRT by about 12-23.
   - Launching now, unless you say no in this cycle.
+- OPS-LANE 13:54 PST trend: intel3 scratch2 289867 MB.
+- OPS-LANE 13:54 PST trend: epyc10 scratch2 597668 MB (floor 50 GB), epyc14 scratch2 1657339 MB (floor 150 GB).
