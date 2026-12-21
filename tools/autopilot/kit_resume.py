@@ -1188,16 +1188,46 @@ def _load_baseline(K):
 
 RT_ROOT = "/srv/opentallas-scratch2/claude/rt"
 TOOLS_MISSING = "KIT_TOOLS_MISSING"   # flow_fail class missing-module
-BUNDLE_RE = re.compile(r"^SIGNOFF_BUNDLE\s*=\s*\(([^)]*)\)", re.M | re.S)
 ROUTE_BINDING = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
 
 
 STAGE1_PG = ("pg_connectivity.py", "pg_connectivity.tcl")
 
+
 def signoff_bundle_names(text):
-    """the SIGNOFF_BUNDLE a signoff.py declares, read from its text (never imported); () when it declares none (an older signoff.py)"""
-    m = BUNDLE_RE.search(text or "")
-    return tuple(re.findall(r"[\"']([\w.-]+)[\"']", m.group(1))) if m else ()
+    """Read one literal module-level SIGNOFF_BUNDLE without importing the kit.
+
+    Return () for old kits without a declaration or for unsupported expressions.
+    Never use a partial list of names from a malformed or computed declaration.
+    """
+    import ast
+    try:
+        tree = ast.parse(text or "")
+    except (SyntaxError, ValueError, TypeError, RecursionError):
+        return ()
+
+    writes = [n for n in ast.walk(tree) if isinstance(n, ast.Name)
+              and n.id == "SIGNOFF_BUNDLE" and isinstance(n.ctx, (ast.Store, ast.Del))]
+    if len(writes) != 1:
+        return ()
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign) and stmt.targets == writes:
+            value = stmt.value
+        elif isinstance(stmt, ast.AnnAssign) and stmt.target is writes[0]:
+            value = stmt.value
+        else:
+            continue
+        if not isinstance(value, (ast.Tuple, ast.List)):
+            return ()
+        names = []
+        for item in value.elts:
+            if not isinstance(item, ast.Constant) or not isinstance(item.value, str):
+                return ()
+            if item.value in (".", "..") or not re.fullmatch(r"[\w.-]+", item.value):
+                return ()
+            names.append(item.value)
+        return tuple(names)
+    return ()
 
 
 def top_imports(text):
