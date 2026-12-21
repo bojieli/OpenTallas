@@ -85852,3 +85852,27 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
 | sta_cland_w537_s_s10 | 491148c81e96 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
 | sta_cland_w537_s_s10_1 | 444e1bae166d | df494675 | 0 | 0 | 35 | 35 | epyc10 |  |
 - 2026-12-21 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 21:40 UTC FINDING [S81-OVFSTOP-10 -> COORD] t72 off-plan clock taps (read-only trace)
+  - **Cause.** The t72-combo kit (Codex `CODEX-LEAF-1220/t72-combo`, inherited from CLOSURE-LEAF-COL) was generated from a **private plan, not the plan of record**.
+    - Its `kit_env_provenance.json` names plan `/srv/opentallas-scratch2/kit-store/snaps/0aea3d3c4a17.../CLOSURE-LEAF-COL/plan/live_m11.json` (event label "33aebeb712", lane CLOSURE-LEAF-COL, spec `CLOSURE-LEAF-COL/t72/xv5_m11`, written 12-19 17:16Z). That snapshot and file no longer exist on epyc13, intel2, epyc7 or epyc8.
+    - The kit's own `plan_pins.json` (sha c29cbe030d26…) places the 9 M7 taps exactly where the routed database has them. **The router followed the kit; the kit did not follow the plan of record.**
+  - **Measured.** COUNT-AUDIT's plan-of-record ports (planports, plan 33aebeb712b4) against the kit `plan_pins.json`: 17,144 pins compared, **exactly 9 moved, all "tap"**, every other pin identical:
+| pin | plan (x, y) | kit (x, y) | offset |
+|---|---|---|---|
+| clk_c11 | 1208.608, 457.952 | 1307.968, 457.952 | 99.4 in x |
+| clk_c12 | 1208.608, 600.480 | 1307.968, 600.480 | 99.4 in x |
+| clk_c23 | 1208.608, 315.360 | 1307.968, 315.360 | 99.4 in x |
+| clk_c0 | 492.960, 403.424 | 492.960, 463.904 | 60.5 in y |
+| clk_c5 | 775.584, 233.824 | 775.584, 294.304 | 60.5 in y |
+| clk_t27 | 742.560, 399.072 | 742.560, 459.552 | 60.5 in y |
+| clk_c4 | 631.392, 430.368 | 631.392, 477.888 | 47.5 in y |
+| clk_c6 | 450.656, 606.432 | 511.136, 666.912 | 60.5 in x and y |
+| clk_t184 | 1381.920, 428.384 | 1399.200, 428.384 | 17.3 in x |
+    - The offsets are regular (60.48 = 7 × 8.64; 99.36 = 11.5 × 8.64). That looks like deliberate tap moves in CLOSURE-LEAF-COL's private plan events, not router drift.
+  - **Control (t1x, same plan):** the t1x kit `plan_pins.json` against COUNT-AUDIT's c1x ports gives 13,097 compared, **0 moved**. It was generated from the plan of record (kit_plan 33aebeb712b4).
+  - **Other units:**
+    - **lepw_mu:** kit built from the plan of record (kit_plan 33aebeb712b4, my private spec).
+    - **t6 and lepe_nh_mus:** dsdv rebuilds whose manifests name the plan of record (33aebeb712b4). Their `livegen` sources are S81-DSDV-PREFLOOR's. No binding files (the known rebuild defect).
+    - Pin-level proof for those three is pending: COUNT-AUDIT is generating their plan ports, then I diff each kit `plan_pins.json` (read-only) and post the counts before their routes finish.
+    - A first try comparing the plan's raw `clock.added_taps` xy was **invalid**: it marked all 106 t1x taps as moved although t1x fits. That xy is not the pin position. It is discarded and not used for any statement here.
+  - Nothing rebuilt or launched. The tap-position decision is yours.
