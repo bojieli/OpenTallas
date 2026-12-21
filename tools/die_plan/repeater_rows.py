@@ -5,6 +5,8 @@ OpenROAD run and use repeater_rows::export source.tsv. Run this script offline
 with source.tsv and moves.tsv (NumPy). Review the proposed placement
 and timing paths. Replay repeater_rows::apply moves.tsv on the same source.
 Require check_placement, identical write_verilog output and fresh max/min STA.
+For kv3_pv_v4n only, append v4n_data to both Tcl commands to consider mixed
+wire and place buffer runs anchored at matching data latch and DFF pins.
 No flow defaults change.
 
 The search keeps both endpoints, all existing footprints and the orientation
@@ -22,6 +24,10 @@ import numpy as np
 from dpl_row_seed import cut
 
 
+class _AnchoredRun(list):
+    """The first and last records are a fixed launch latch and capture DFF."""
+
+
 def load(source):
     rows = defaultdict(list)
     orient = {}
@@ -33,7 +39,7 @@ def load(source):
     for line in source:
         words = line.rstrip("\n").split("\t")
         tag = words[0]
-        if len(words) != {"G": 4, "W": 6, "B": 5, "R": 6, "E": 1, "END": 1}.get(tag):
+        if len(words) != {"G": 4, "W": 6, "B": 5, "R": 6, "E": 1, "V4N": 1, "END": 1}.get(tag):
             raise ValueError("invalid record width")
         if ended:
             raise ValueError("trailing data")
@@ -44,6 +50,9 @@ def load(source):
                 raise ValueError("invalid grid")
         elif tag == "END" and not run and rows:
             ended = True
+        elif tag == "V4N" and len(run) >= 6:
+            runs.append(_AnchoredRun(run))
+            run = []
         elif tag == "E" and len(run) >= 7:
             runs.append(run)
             run = []
@@ -140,7 +149,13 @@ def solve(rows, orient, runs, pitch, origin, dbu):
         pos = np.array([[x+w/2, y] for _, x, y, w in run]) / dbu
         old = hops(pos)
         excess = old.sum() - distance(pos[0], pos[-1])
-        if old.max() > 280 and excess > 250:
+        # A misplaced central buffer can send the whole run backwards
+        # even though none of the individual wires is particularly long.
+        if isinstance(run, _AnchoredRun):
+            consider = excess >= 300
+        else:
+            consider = old.max() > 280 and excess > 250
+        if consider:
             candidates.append((excess, run, pos, old))
     moves = []
     pending = sorted(candidates, key=lambda c: (-c[0], c[1][0][0]))
