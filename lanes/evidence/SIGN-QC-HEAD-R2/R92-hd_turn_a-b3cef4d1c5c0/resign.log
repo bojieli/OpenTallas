@@ -1,0 +1,9 @@
+== 2026-12-21T06:45:34Z rt /srv/opentallas-scratch2/claude/rt/baf03e3d29d3 db b3cef4d1c5c026b7d11b2b67fdbca57729600dc7759a73009da1edf9faab95dd
+ot-run: epyc14         admits   528 GB (avail 651, reserve 0, fresh 0, peak 42.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 32/96 running 31 disk 1722 GB 
+ot-run: -> epyc14
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/baf03e3d29d3 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on exact-sole as oth-ubuntu-946868-1797835535 after 1 s
+SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED
+SIGNOFF hd_turn_a: SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 322.28 | FF hold -58.06 (sdc -37.64) | SS setup (info) None | pair skew TT/FF 103.6/85.5 (spread info 24.78/18.75) | DRC 0 ant None | sdc_lint PASS face_guard PASS | clock pin cap nominal-r708
+ot-run: RAN on epyc14 (unit oth-ubuntu-946868-1797835535): exit 0
+EXIT 0 2026-12-21T06:47:29Z
