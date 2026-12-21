@@ -88821,3 +88821,6 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 03:25 PST trend: intel3 scratch2 257542 MB.
+## 2026-12-21 11:26:01 UTC
+PR #543 merged 4c48609262ce, nested package and reset work held at one per GENDRY slot and outer slots honor admitted threads. Independently verified direct and reuse paths. No running lease patched.
+E8 T5 21G disk until temp cleanup then re-evaluate, Ben incl Turn A 9.625, Turn B 3.25 after verified inactive checkpoint compression. Keep >150G net disk before new starts. E9 QC325 active, QC337 updated pilot preparation manifest 8ffd11b1bdef607f025e9f1a979c70d2a01fa3b95206ad881c3ec1c83296593e pending exact placement verification. E7 conditional hd_spn 28G4T14GB backfill instead of pending H28b48 if only smaller ask fits. No concurrent E10 copy. Tally unchanged.
