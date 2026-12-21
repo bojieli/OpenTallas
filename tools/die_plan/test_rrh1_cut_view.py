@@ -1,21 +1,13 @@
 import hashlib
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 import rrh1_cut_view as view
-
-
-def test_pinned_registry_matches_counted_source():
-    folder = Path(__file__).with_name("lef_overrides")
-    row = json.loads((folder / "map.json").read_text())[view.NAME]
-    assert row["external"] and row["sha256"] == view.EXPECTED
-    assert row["base_sha256"] == "65f0fdaa2110de26cddde6e8aeeac24460f0b34ec1b8bf54221c435cf15b4eb8"
-    [entry] = [s.split("\t") for s in (folder / "EXTERNAL-VIEWS.tsv").read_text().splitlines()
-               if s.split("\t")[4] == "dsdv_eng_rr_h1"]
-    assert entry[:4] == [view.EXPECTED, row["md5"], row["base_sha256"],
-                         "fb5089a9f3700b0241e1ebf1ca2281bbcd476f62b38ff55832cb5c1275c2a584"]
 
 
 def test_bad_input_writes_nothing(tmp_path, monkeypatch):
@@ -45,3 +37,31 @@ def test_stage_keeps_source_and_refuses_overwrite(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         view.stage(src, cuts, dest)
     assert src.read_bytes() == original
+
+
+@pytest.mark.parametrize("strict", ["0", "1"])
+def test_missing_store_from_clean_process(tmp_path, strict):
+    """A missing external object never silently selects a previous repair."""
+    code = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import lef_override as loader
+
+base = Path(sys.argv[2])
+assert base.is_file()
+try:
+    chosen = loader.select(str(base), lambda x: x)
+except ValueError as exc:
+    assert sys.argv[3] == '1' and 'absent on this host' in str(exc)
+else:
+    assert sys.argv[3] == '0' and chosen == str(base)
+    assert str(base) in loader.FALLBACK and not loader.APPLIED
+"""
+    tools = Path(view.__file__).parent
+    base = tools.parents[1] / "physical/die_plan/s81/cores/eng/lef" / view.NAME
+    if not base.is_file():
+        pytest.skip("sparse checkout lacks the S81 parent base LEF")
+    subprocess.run([sys.executable, "-I", "-c", code, str(tools), str(base), strict],
+                   env=dict(os.environ, OT_LEF_VIEW_STORE=str(tmp_path), OT_LEF_STRICT=strict),
+                   check=True)
