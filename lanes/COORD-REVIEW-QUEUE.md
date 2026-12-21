@@ -85983,3 +85983,5 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
 - OPS-LANE 13:48 PST epyc13 canary 256 MB dsync: .426302213 s
 - OPS-LANE 13:49 PST trend: intel3 scratch2 290058 MB.
 - OPS-LANE 13:49 PST trend: epyc10 scratch2 597668 MB (floor 50 GB), epyc14 scratch2 1657326 MB (floor 150 GB).
+- 2026-12-21 13:50 PST FLEET epyc8 disk 13:50 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 13:50 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.01 avg60=0.90; load 19.70
