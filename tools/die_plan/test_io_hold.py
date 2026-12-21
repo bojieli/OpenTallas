@@ -116,6 +116,16 @@ def test_kit_files_and_hold_gate_hook():
 
 
 # ------------------------------------------------------------------------------------------- parent related-pair check
+def bind_seam(corner, key, output, width):
+    src, rest = key.split('->')
+    pairs = [(f'{rest}[{i}]', f'{src}/{output}[{i}]') for i in range(width)]
+    corner.setdefault('seam_pin_sha256', {})[key] = io_hold_parent.die_sta.seam_pin_digest(pairs)
+    for group in corner['seams'][key].values():
+        if group:
+            group.update(bits=width, paths=width)
+    corner['pairskew'][key]['n'] = width
+
+
 def _sta(hold_ff, pairs_ff=30.0, neg=0, nopath=False):
     seam = dict(bits=10, paths=10, worst=hold_ff, neg=neg, tns=min(0.0, hold_ff), launch="10", capture="20",
                 start="u_a/q", end="u_b/d")
@@ -127,6 +137,9 @@ def _sta(hold_ff, pairs_ff=30.0, neg=0, nopath=False):
         ps = {g: dict(n=10, max=pairs_ff, min=-5.0, max_pair=["a", "b"], min_pair=["a", "b"], p99=pairs_ff, over=0,
                       crpr_hold=2.0, crpr_setup=1.0, max_cppr=pairs_ff - 2.0, min_cppr=-4.0) for g in seams}
         corners[c] = dict(exit=0, seams=seams, pairskew=ps)
+        for name, out, width in [('pfa->pfb/x_i', 'x_o', 277), ('pfa->pfb/z_i', 'fz_o', 65),
+                                 ('pfb->pfa/r_i', 'r_o', 71)]:
+            bind_seam(corners[c], name, out, width)
     return dict(mode="flat", corners=corners, period_ps=833,unc_setup_ps=60,unc_hold_ps=25,spine="tree",instances={"pfa":PAIR["partition_types"]["fa"]["module"],"pfb":PAIR["partition_types"]["fb"]["module"]},
                 view_evidence={t["module"]:dict(kind="real",spef_present=True,netlist_sha256="fixture",spef_sha256="fixture")
                                for t in PAIR["partition_types"].values()})

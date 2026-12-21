@@ -1607,6 +1607,27 @@ def die_seams(top_nl, part_dirs_by_module):
 
 
 
+def seam_groups(seams):
+    """Keep multiplicity so duplicate wiring cannot disappear before matching the plan."""
+    groups = defaultdict(list)
+    for s in seams:
+        key = f"{s['src']}->{s['dst']}/{s['dst_bus']}"
+        groups[key].append((f"{s['dst']}/{s['dst_pin']}", f"{s['src']}/{s['src_pin']}"))
+    return sorted((name, sorted(pairs)) for name, pairs in groups.items())
+
+
+def seam_pin_digest(bits):
+    """Bind a group to every receiver/driver pin pair consumed by its STA loop.
+
+    A scalar port can also be exported as a single-bit vector. Sort the
+    normalized pairs, retaining multiplicity and the full instance names.
+    """
+    def pin(name):
+        return name if name.endswith(']') else name + '[0]'
+    pairs = sorted((pin(dst), pin(src)) for dst, src in bits)
+    return hashlib.sha256(json.dumps(pairs, separators=(',', ':')).encode()).hexdigest()
+
+
 def classify_clock_transfers(seams, parts, inst_mods, cells):
     """Separate proven clock wiring from register-D timing groups, never by port spelling.
 
@@ -1859,7 +1880,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
     with open(tab, "w") as f:
         f.write("set OT_SEAMS {\n")
         for gname, bits in groups:
-            f.write("{" + gname + " {" + " ".join("{" + d + " " + sp + "}" for d, sp in bits) + "}}\n")
+            f.write("{" + gname + " {" + " ".join("{" + d + " " + sp + "}" for d, sp in bits) + "} " + seam_pin_digest(bits) + "}\n")
         f.write("}\n")
     L += [f"source {tab}",
 
@@ -1875,7 +1896,8 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           # full timing update BEFORE any pin arrival query (an arrival query first segfaults OpenSTA be771a0)
           "set ot_w [sta::worst_slack_cmd max]; set ot_w [sta::worst_slack_cmd min]",
           "set ot_cand {}",
-          "foreach g $OT_SEAMS { lassign $g gname bits",
+          "foreach g $OT_SEAMS { lassign $g gname bits pin_digest",
+          '  puts $fh "SEAM_PINS $gname $pin_digest"',
           "  foreach dly {max min} { set n($dly) 0; set nneg($dly) 0; set tns($dly) 0.0; set w($dly) \"\"; set wb($dly) {} }",
           "  set pn 0; set pmax \"\"; set pmin \"\"; set pmaxp {}; set pminp {}; set pabs {}; set p80 0",
           "  foreach b $bits { lassign $b d s; set lv [ot_leaf $d input]; set lo [ot_leaf $s output]",
@@ -1959,6 +1981,10 @@ def parse_sta(txt):
             res.setdefault("clock_transfers", {})[f[1]] = dict(status=f[2], **dict(zip(f[3::2], f[4::2])))
         elif f[0] == "CLOCK_PULSE_REPORT":
             res["clock_pulse_report"] = f[1]
+        elif f[0] == "SEAM_PINS":
+            digests = res.setdefault("seam_pin_sha256", {})
+            if len(f) >= 2:
+                digests[f[1]] = f[2] if len(f) == 3 and f[1] not in digests else None
         elif f[0] == "SEAM":
             g, dly = f[1], f[2]
             if f[3] == "NO_PATH":
@@ -2155,10 +2181,7 @@ def cmd_run(a):
     cells = read_liberty_cells(corner_libs("TT", a.libdir, a.lib))
     seams, clock_transfers = classify_clock_transfers(all_seams, parts, inst_mods, cells)
     (out / "clock_transfers.json").write_text(json.dumps(clock_transfers, indent=1) + "\n")
-    groups = defaultdict(set)
-    for s in seams:
-        groups[f"{s['src']}->{s['dst']}/{s['dst_bus']}"].add((f"{s['dst']}/{s['dst_pin']}", f"{s['src']}/{s['src_pin']}"))
-    groups = sorted((g, sorted(p)) for g, p in groups.items())
+    groups = seam_groups(seams)
     (out / "seams.json").write_text(json.dumps(dict(top=top.name, seams=seams, clock_transfers=clock_transfers), indent=0) + "\n")
     # boundary-hold contract cells of budget stand-ins: write their liberty next to the run (fails closed: a stand-in
     # that instantiates the cell can never link to a black box)

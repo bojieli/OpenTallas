@@ -66,7 +66,8 @@ def _all_seam_ports(sta):
     """--all-seams: one pseudo port per die_sta seam group (no plan; every crossing treated as an A crossing)."""
     keys = set()
     for c in (sta.get("corners") or {}).values():
-        keys |= set(_groups(c))
+        if isinstance(c, dict):
+            keys |= set(_groups(c))
     return [(f"{s}->{d}/{b}", dict(src=dict(part=s, bus=b), dst=dict(part=d, bus=b))) for s, d, b in sorted(keys)]
 
 
@@ -82,6 +83,42 @@ def kit_ring_clocks(kit):
                 ck, *sel = line[len(LC.RING_INPUTS_TAG):].split()
                 out.update({x.split('[')[0]: ck for x in sel})
     return out
+
+
+def _mapped_inputs(P):
+    """Index each physical bus independently, including epoch and implicit controls."""
+    inputs = {}
+    if P is None:
+        return inputs
+    for port in list(P.ports.values()) + (P.clock.get('landing_network') or {}).get('edges', []):
+        src, dst = port['src'], port['dst']
+        if DIE_PART in (src['part'], dst['part']):
+            continue
+        key = gen_rtl.sv_id(dst['part']), gen_rtl.sv_id(dst['bus'])
+        source = gen_rtl.sv_id(src['part']), gen_rtl.sv_id(src['bus']), S.port_pins_count(port)
+        inputs.setdefault(key, []).append(source)
+    return inputs
+
+
+def _pin_problems(corners, key, sources, row):
+    src, dst, bus = key
+    if len(sources) != 1 or sources[0][0] != src or sources[0][2] <= 0:
+        return ['ambiguous or mismatched plan sender']
+    _, output, width = sources[0]
+    name = f'{src}->{dst}/{bus}'
+    digest = die_sta.seam_pin_digest((f'{dst}/{bus}[{i}]', f'{src}/{output}[{i}]') for i in range(width))
+    row.update(expected_bits=width, expected_pin_sha256=digest)
+    why = []
+    for corner in PAIR_CORNERS:
+        result = corners.get(corner) or {}
+        seam = (result.get('seams') or {}).get(name) or {}
+        group = seam.get('max' if corner == SETUP_CORNER else 'min') or {}
+        observed = (result.get('seam_pin_sha256') or {}).get(name)
+        row[f'pin_sha256_{corner}'] = observed
+        if (observed != digest or type(group.get('bits')) is not int or group['bits'] != width
+                or type(group.get('paths')) is not int or group['paths'] != width):
+            why.append(f'{name}: missing or mismatched {corner} timing for {width} planned pin pairs')
+    return why
 
 
 def _ring_problems(sta, key, clock, expected):
@@ -102,10 +139,9 @@ def _ring_problems(sta, key, clock, expected):
             or not all(isinstance(t.get(k), str) and t[k].strip() for k in
                        ('src_pin', 'source_clock_input', 'source_leaf_pin', 'receiver_leaf_pin'))):
         return [f'{name}: mismatched or incomplete forwarded clock transfer']
-    if expected and expected != [(src, t['src_pin'].removesuffix('[0]'))]:
+    if expected and expected != [(src, t['src_pin'].removesuffix('[0]'), 1)]:
         return [f'{name}: forwarded clock driver differs from landing network']
     why = []
-    counts = []
     for corner in PAIR_CORNERS:
         result = sta['corners'].get(corner) or {}
         witness = result.get('clock_transfers')
@@ -113,17 +149,12 @@ def _ring_problems(sta, key, clock, expected):
         data = (result.get('seams') or {}).get(f'{src}->{dst}/{bus}') or {}
         group = data.get('max' if corner == SETUP_CORNER else 'min') or {}
         n = group.get('bits')
-        if type(n) is not int or n <= 0 or type(group.get('paths')) is not int or group['paths'] != n:
-            why.append(f'{bus}: incomplete ring timing coverage at {corner}')
         pairs = (result.get('pairskew') or {}).get(f'{src}->{dst}/{bus}') or {}
         if type(pairs.get('n')) is not int or (type(n) is int and pairs['n'] < n):
             why.append(f'{bus}: insufficient related pairs at {corner}')
-        counts.append(n)
         if (not isinstance(proof, dict) or proof.get('status') != 'PASS'
                 or any(str(proof.get(k)) != '1' for k in ('source_clocks', 'receiver_clocks', 'common'))):
             why.append(f'{name}: no unique propagated clock at {corner}')
-    if counts[0] != counts[1]:
-        why.append(f'{bus}: ring bit counts differ between corners')
     return why
 
 
@@ -133,7 +164,8 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
     (all_seams: every die_sta seam group, P may be None)."""
     if sta.get("mode") == "etm":
         raise ValueError("etm die STA is not a hold verdict (MAX-only clock->output arcs); run flat or ilm")
-    corners = sta.get("corners") or {}
+    corners = {c: v for c, v in (sta.get("corners") or {}).items() if isinstance(v, dict)}
+    sta = dict(sta, corners=corners)
     policy_problems = []
     if sta.get('mode') not in ('flat', 'ilm'):
         policy_problems.append('real flat/ilm parent STA required')
@@ -158,14 +190,9 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
     miss = [c for c in (HOLD_CORNER,) + PAIR_CORNERS if c not in corners or corners[c].get("exit") != 0]
     grp = {c: _groups(corners[c]) for c in corners}
     a_cache, rows = {}, []
+    inputs = _mapped_inputs(P)
     ring_maps = {}
     receiver_types = {gen_rtl.sv_id(n): part['type'] for n, part in getattr(P, 'parts', {}).items()}
-    drivers = {}
-    for edge in (getattr(P, 'clock', {}).get('landing_network') or {}).get('edges', []):
-        if edge.get('kind') == 'clock':
-            src, dst = edge['src'], edge['dst']
-            key = gen_rtl.sv_id(dst['part']), gen_rtl.sv_id(dst['bus'])
-            drivers.setdefault(key, []).append((gen_rtl.sv_id(src['part']), gen_rtl.sv_id(src['bus'])))
     if core_receiver:
         if not core_type or not core_ports:
             raise ValueError('core receipt needs a receiver master and every option-A input port')
@@ -209,15 +236,19 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         row['receiver_spef_sha256']=dv.get('spef_sha256')
         why = list(policy_problems)
         # Kit tags and the plan describe the same ring independently.
-        receiver_type = receiver_types.get(key[1], dt) if all_seams else dt
+        receiver_type = receiver_types.get(key[1], dt)
         if receiver_type not in ring_maps:
             ring_maps[receiver_type] = _plan_ring_clocks(P, receiver_type)
         planned = ring_maps[receiver_type].get(key[2])
         rck = (ring_clocks or {}).get(key[2], planned)
+        if key[1:] in inputs and (rck or all_seams or any(c.get('seam_pin_sha256') for c in corners.values())):
+            why.extend(_pin_problems(corners, key, inputs[key[1:]], row))
+        elif rck:
+            why.append('ring lacks a matching planned pin map')
         if planned and rck != planned:
             why.append('kit forwarded clock differs from the plan')
         if rck:
-            why.extend(_ring_problems(sta, key, rck, drivers.get((key[1], rck))))
+            why.extend(_ring_problems(sta, key, rck, inputs.get((key[1], rck))))
         for module,v in ((sm,sv),(dm,dv)):
             if v.get('kind')!='real' or not v.get('spef_present') or not v.get('netlist_sha256') or not v.get('spef_sha256'):
                 why.append(f'{module}: actual routed netlist/SPEF evidence missing or budget stand-in')

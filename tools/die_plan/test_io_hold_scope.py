@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import io_hold_scope as scope
-from test_io_hold import _plan, _sta
+from test_io_hold import _plan, _sta, bind_seam
 from test_io_hold_ring_parent import add_transfer
 
 
@@ -44,6 +44,16 @@ def case():
     for dst in receivers:
         for clock in ('fclk_in_x_i', 'fclk_in_z_i'):
             add_transfer(sta, 'pfa', dst, clock)
+    edges = []
+    for dst in receivers:
+        for bus in buses:
+            output, width = {'x_i': ('x_o', 277), 'z_i': ('fz_o', 65), 'm_tx_i': ('x_o', 277)}.get(bus, (bus+'_o', 1))
+            if width == 1:
+                edges.append(dict(kind='ctl', width=1, epoch=False, src=dict(part='pfa', bus=output),
+                                  dst=dict(part=dst, bus=bus)))
+            for c in sta['corners'].values():
+                bind_seam(c, f'pfa->{dst}/{bus}', output, width)
+    raw['clock']['landing_network'] = dict(edges=edges)
     p = scope.schema.Plan(raw)
     return p, scope.sdc_lint._io_hold_ctx(p, "fb"), sta
 

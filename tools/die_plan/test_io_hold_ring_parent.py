@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import io_hold_parent as parent
-from test_io_hold import _plan
+from test_io_hold import _plan, bind_seam
 from test_io_hold_core_parent import core_sta
 
 
@@ -193,7 +193,9 @@ def test_qc337_mixed_launch_taps_are_not_a_common_spine():
     bus, clock = 'x_su_l0_i', 'fclk_in_x_su_l0_i'
     plan = _plan()
     plan.clock['landing_network'] = dict(edges=[dict(
-        kind='clock', src=dict(part=src, bus='fclk_out_x_su_l0_stm_o'), dst=dict(part=dst, bus=clock))])
+        kind='clock', width=1, epoch=False, src=dict(part=src, bus='fclk_out_x_su_l0_stm_o'), dst=dict(part=dst, bus=clock))])
+    plan.ports['stm'] = dict(src=dict(part=src, bus='x_su_l0_stm_o'),
+                             dst=dict(part=dst, bus=bus), width=228, kind='data')
     sta['instances'] = {src: sta['instances']['pfa'], dst: 'cfg7'}
     for corner in sta['corners'].values():
         key = f'{src}->{dst}/{bus}'
@@ -202,6 +204,8 @@ def test_qc337_mixed_launch_taps_are_not_a_common_spine():
             path.update(paths=118, bits=118, start=f'{src}/u_bound.u_ft_x_su_l0_stm_o_3/q[13]$_DFF_P_/QN')
         corner['seams'] = {key: seam}
         corner['pairskew'] = {key: dict(corner['pairskew']['pfa->pfb/x_i'], n=118)}
+        # Time the full bus, including the epoch bit, even for 118 affected outputs.
+        bind_seam(corner, key, 'x_su_l0_stm_o', 229)
     add_transfer(sta, src, dst, clock)
     transfer = sta['clock_transfers'][0]
     transfer['src_pin'] = 'fclk_out_x_su_l0_stm_o[0]'
@@ -219,10 +223,91 @@ def test_qc337_mixed_launch_taps_are_not_a_common_spine():
     for paths, bits in [(0, 0), (117, 118), (117, 117), (True, 1)]:
         group.update(paths=paths, bits=bits)
         assert verdict() == 'INCOMPLETE'
-    group.update(paths=118, bits=118)
+    group.update(paths=229, bits=229)
     pairs = sta['corners']['FF']['pairskew'][key]
     pairs['n'] = 117
     assert verdict() == 'INCOMPLETE'
-    pairs['n'] = 118
+    pairs['n'] = 229
     transfer['src_pin'] = 'fclk_out_x_sc_o'
     assert verdict() == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('mode', ['core', 'all'])
+def test_partial_width_and_null_corner_never_pass(mode):
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    plan = _plan()
+    plan.types['fb']['clock'] = dict(landing_contract=dict(
+        bands={'x_i': {}}, pins=[dict(name='fclk_in_x_i', kind='clock', dir='in')]))
+    kwargs = dict(all_seams=True) if mode == 'all' else dict(
+        core_receiver='pfb', core_type='cfg7', core_ports=['x_i'], ring_clocks={})
+
+    def verdict(value):
+        return parent.check(plan, value, **kwargs)['verdict']
+
+    assert verdict(sta) == 'PASS'
+    for width in [1, 10, 275, 276, 278]:
+        bad = copy.deepcopy(sta)
+        for corner in bad['corners'].values():
+            bind_seam(corner, 'pfa->pfb/x_i', 'x_o', width)
+        assert verdict(bad) == 'INCOMPLETE'
+    for name in ('TT', 'FF'):
+        bad = copy.deepcopy(sta)
+        bad['corners'][name] = None
+        assert verdict(bad) == 'INCOMPLETE'
+    del sta['clock_transfers']
+    assert verdict(sta) == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('wiring, expected', [
+    ('{a,b}', 'PASS'), ('{b,a}', 'INCOMPLETE'), ('{a,a}', 'INCOMPLETE'),
+    ('{a,b,b}', 'INCOMPLETE'), ('b', 'INCOMPLETE')])
+def test_real_seam_bit_map(tmp_path, wiring, expected):
+    """Exercise actual die_seams allocation, Tcl table and report parser."""
+    import subprocess
+    import die_sta as D
+    plan = _plan()
+    plan.ports['x'].update(width=2, epoch=False)
+    parts = {}
+    for module, decl in [('tx', 'output [1:0] x_o'), ('rx', 'input [1:0] x_i')]:
+        d = tmp_path / module
+        d.mkdir()
+        (d / '6_final.v').write_text(f'module {module} (x);\n{decl};\nendmodule\n')
+        parts[module] = d
+    top = tmp_path / 'top.v'
+    top.write_text('module top ();\nwire a,b;\ntx pfa (.x_o({a,b}));\n'
+                   f'rx pfb (.x_i({wiring}));\nendmodule\n')
+    seams = D.die_seams(D.read_verilog(top)['top'], parts)
+    (key, pairs), = D.seam_groups(seams)
+    assert key == 'pfa->pfb/x_i'
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    for c, result in sta['corners'].items():
+        report = tmp_path / f'{c}.txt'
+        script = D.sta_tcl(str(top), 'top', {}, {}, c, [], str(report), 'flat', 833, [(key, pairs)])
+        loop = script.split('foreach g $OT_SEAMS {', 1)[1].splitlines()[:2]
+        code = f'source {tmp_path}/{c}_seams.tcl\nset fh stdout\nforeach g $OT_SEAMS {{' + '\n'.join(loop) + '\n}\n'
+        report.write_text(subprocess.check_output(['tclsh'], input=code, text=True))
+        bind_seam(result, key, 'x_o', len(pairs))
+        result['seam_pin_sha256'] = D.parse_sta(report)['seam_pin_sha256']
+    r = parent.check(plan, sta, core_receiver='pfb', core_type='cfg7', core_ports=['x_i'],
+                     ring_clocks={'x_i': 'fclk_in_x_i'})
+    assert r['verdict'] == expected, r['ports']
+
+
+@pytest.mark.parametrize('which', ['duplicate_destination', 'duplicate_pair', 'swapped_sources', 'unrelated_lane'])
+def test_matching_counts_do_not_prove_endpoint_identity(which):
+    from die_sta import seam_pin_digest
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    pairs = [(f'pfb/x_i[{i}]', f'pfa/x_o[{i}]') for i in range(277)]
+    if which == 'duplicate_destination':
+        pairs[1] = pairs[0][0], pairs[1][1]
+    elif which == 'duplicate_pair':
+        pairs[1] = pairs[0]
+    elif which == 'swapped_sources':
+        pairs[0], pairs[1] = (pairs[0][0], pairs[1][1]), (pairs[1][0], pairs[0][1])
+    else:
+        pairs[0] = pairs[0][0], 'pfa/x_p1_o[0]'
+    sta['corners']['FF']['seam_pin_sha256']['pfa->pfb/x_i'] = seam_pin_digest(pairs)
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
