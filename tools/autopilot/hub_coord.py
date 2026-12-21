@@ -116,6 +116,7 @@ REQUIRED_LEDGERS = (
     "LEC-UNIT.tsv",                # the published header because it moves the number, so their absence
     "PCCLK-CHECK.tsv",             # moves it too
     "COLREPAIR-PROVEN.tsv",
+    "DIE-FIT.tsv",                 # R93 N13: in PUBLISH_INPUTS; absent, every swap pin waits (fail closed) and the header would hide a change
     # The published header hashes the judged sweeps and the advisory FAM rows.
     "evidence/SIGNED-DRC-SWEEP2/results.tsv",
     "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
@@ -155,7 +156,6 @@ OPTIONAL_LEDGERS = {
     "DRC-FRESH.tsv": "evidence of a fresh drc_truth; absent, DRC is unknown rather than proven",
     "ROUTER-DRC-READ.tsv": "evidence: absent, router DRC is unread rather than clean",
     "STAGE2-TIMING.tsv": "stage-2 receipts; absent, timing is not credited",
-    "DIE-FIT.tsv": "a fit report, read for marks only",
     "DIEBAY-GATE.tsv": "a pre-check report, read for marks only",
     "DIEBAY-READBACK.tsv": "evidence: absent, a unit carries the no-readback mark rather than losing it",
     "SLOT-CHECK.tsv": "a slot report, read for marks only",
