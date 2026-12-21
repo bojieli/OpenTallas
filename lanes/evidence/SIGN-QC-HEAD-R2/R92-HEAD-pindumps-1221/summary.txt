@@ -1,0 +1,8 @@
+hd_ctl 2504eecda99a pins/bbox/err: 4533 [0.0, 0.0, 587.52, 518.4] None | base: /srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/base
+hd_mesh_e 19b42862ae4e pins/bbox/err: 291 [0.0, 0.0, 838.08, 86.4] None | base: /srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_mesh_e_eco/base
+hd_serdes 7853e16df296 pins/bbox/err: 2223 [0.0, 0.0, 2885.76, 1226.88] None | base: /srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/base
+hd_spn_eshim_rx cce5171cc52d pins/bbox/err: 1158 [0.0, 0.0, 95.04, 1036.8] None | base: /srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_eshim_rx_r/hd_spn_eshim_rx/s2close_hq/w1/i0_pads/eco/so_run/results/asap7/dp_hd_spn_eshim_rx/base
+hd_spn_wshim_rx 2876fb6bb389 pins/bbox/err: 1170 [0.0, 0.0, 699.84, 1036.8] None | base: /srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_spn_wshim_rx/hd_spn_wshim_rx/s2close_hq/r2_spots/i0_pads/eco/so_run/results/asap7/dp_hd_spn_wshim_rx/base
+hd_st_m 3a540500bed0 pins/bbox/err: 307 [0.0, 0.0, 1442.88, 129.6] None | base: /srv/opentallas-scratch2/claude/AUTO-CLOSE/st_m_stage/w5_spot76/i1_pads/eco/so_run/results/AUTO-CLOSE/st_m_stage/base
+hd_turn_b 5aa3c8cabf9c pins/bbox/err: 1158 [0.0, 0.0, 172.8, 699.84] None | base: /srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b/s2close_hq/w1/i0_pads/eco/so_run/results/asap7/dp_hd_turn_b/base
+hd_tile a406e9d44d81 pins/bbox/err: 1266 [0.0, 0.0, 717.12, 1036.8] None | base: /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/RESIGN/refill/ddd/so_run/results/asap7/dp_hd_tile/base
