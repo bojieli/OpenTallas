@@ -663,3 +663,29 @@ def test_fresh_truth_cannot_drop_or_unprofile_m4_marker(tmp_path, monkeypatch, b
             T.run(odb)
     else:
         assert T.run(odb)["real_candidates"] == 1
+
+
+@pytest.mark.parametrize("layer", ["M4", "M5"])
+@pytest.mark.parametrize("run,gap", [(32, 24), (43, 24), (44, 24), (32, 25)])
+@pytest.mark.parametrize("prl", [True, False])
+def test_measured_noncorner_checks_short_prl(layer, run, gap, prl):
+    def orient(a, b, c, d):
+        return [a, b, c, d] if layer == "M4" else [b, a, d, c]
+    a = orient(0, 0, 108, 24)
+    b = orient(108-run, 24+gap, 208, 48+gap)
+    m = mk("Corner Spacing", orient(80, 24, 100, 24+gap), layer,
+           ["net:a", "net:b"], [(a, "a"), (b, "b")])
+    m["spacing_probe"] = _measured(layer, prl)
+    expect = "REAL-CANDIDATE" if prl and run < 44 and gap < 25 else "ARTIFACT-C"
+    assert T.judge(m)[0] == expect
+    assert T.judge(m, need=30)[0] == "REAL-CANDIDATE"
+
+
+def test_measured_diagonal_respects_stricter_minimum():
+    a = [0, 0, 108, 24]
+    b = [128, 44, 208, 68]
+    m = mk("Metal Spacing", [108, 24, 128, 44], "M4",
+           ["net:a", "net:b"], [(a, "a"), (b, "b")])
+    m["spacing_probe"] = _measured("M4", True)
+    assert T.judge(m)[0] == "ARTIFACT-B"
+    assert T.judge(m, need=30)[0] == "REAL-CANDIDATE"

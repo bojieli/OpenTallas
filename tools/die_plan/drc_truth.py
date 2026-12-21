@@ -164,9 +164,9 @@ def _wide_clear(A, B, width=33):
     return True
 
 
-def table_ok(A, B, layer, need):
+def table_ok(A, B, layer, need, *, short_prl=True):
     """merged maximal rectangles of two nets against the spacing table (PRL form on M4/M5)"""
-    prl_layer = layer in ("M4", "M5")
+    prl_layer = short_prl and layer in ("M4", "M5")
     if layer in ("M6", "M7"):
         need = max(32, need)
         if not _wide_clear(A, B) or not _wide_clear(B, A):
@@ -176,7 +176,7 @@ def table_ok(A, B, layer, need):
             dx = max(0, a[0] - b[2], b[0] - a[2]); dy = max(0, a[1] - b[3], b[1] - a[3])
             if dx == 0 and dy == 0: return False
             if dx and dy:
-                if dx * dx + dy * dy < (25 if prl_layer else need) ** 2: return False
+                if dx * dx + dy * dy < (max(25, need) if prl_layer else need) ** 2: return False
             else:
                 gap = dx or dy; prl = (min(a[3], b[3]) - max(a[1], b[1])) if dx else (min(a[2], b[2]) - max(a[0], b[0]))
                 if gap < need or (prl_layer and gap < 25 and prl <= 43): return False
@@ -266,10 +266,13 @@ def judge(m, need=MIN_GAP_NM, *, historical=False):
         return verdict, why
     if historical and "spacing_probe" not in m:
         return verdict, why
-    if not _profile(layer, m.get("spacing_probe")):
+    profile = _profile(layer, m.get("spacing_probe"))
+    if not profile:
         return "REAL-CANDIDATE", "missing or unsupported M4/M5 spacing probe"
     by = _by_owner(m)
     a, b = (by[s[4:]] for s in m["srcs"])
+    if not table_ok(a, b, layer, max(24, need), short_prl=profile == "prl"):
+        return "REAL-CANDIDATE", "M4/M5 measured spacing table not met"
     # In both profiles WIDTH 0.025 selects the 72 nm row strictly above
     # 25 nm. This check is additional to the existing short-run guard.
     if not _wide_clear(a, b, 26) or not _wide_clear(b, a, 26):
