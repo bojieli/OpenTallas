@@ -85225,3 +85225,4 @@ intel3: codex-lepwx-m9.service
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-21T00:05Z | 29 | 15 | 0 | 14 | 174 | 58 | 0 | 116 | 73 | +2 |
+- 2026-12-20 16:05 PST HOST-REPORT 2026-12-20 16:05 | tolera L316.48/112 units0 free440G | loved- L276.38/96 units27 free3453G | outgoi L22.22/96 units25 free205G | renewe L33.65/96 units32 free1464G | civil- L59.25/96 units30 free573G | mighty L48.61/96 units46 free2726G | exact- L8.07/96 units28 free1762G | helped L13.68/112 units17 free304G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
