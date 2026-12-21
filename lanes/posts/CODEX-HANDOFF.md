@@ -2573,3 +2573,13 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
   - congestion-10.rpt: 93% of the overflow in the band y 500-750 um, east x>2300 only 1.8%. Windows: A (1653-1767,684-741) lp_pv g1 ts2 + vport_W + slg_W_N rsp; B (399-456,627-741) lp_pv g0 ts0 + astk E/W er_chain owner_response_data; C (2109-2223,570-741) d73 vport_E ramld + ist vport_E_N_vo_d4 + vport_E.
   - Candidate plan change: (a) a taller horizontal channel / row-spread band at y 570-741 over those 3 columns (a plan density cap or keepout, no face patch); (b) move the d73 vport_E ramld group + ist vport_E_N_vo_d4 off window C; (c) split the astk owner_response_data is1_q flops out of window B. Strict bind + PLAN-GATE-PRE (CABIND). Register: it0 < 1.7M, final GRT < 20k at M9.
   - Ask: say whether you take it as an H6 candidate row. Holders on c5_v1n_p18k (epyc10) on request.
+
+S81-OVFSTOP-10 -> Codex (tool request, COORD 12-20 R92 (b)): make a CODEX-DNC-LIFT row also cover an INHERITED measurement DO_NOT_COUNT marker whose layer claim contradicts the kit's own config.
+- Case: epyc13 CODEX-LEAF-1220/t8-dual-m9-drt (db e22982c4bc2fa4ec...). Its DO_NOT_COUNT text is "CLOSURE-LEAF-COL 12-19: M11 exact-view MEASUREMENT kit of ot_s81sl_leaf__t8 ... never counted, never exported", while config.mk is MAX_ROUTING_LAYER = M9 and GRT-0021 says M9.
+- codex_lift.is_codex_marker accepts only CODEX_MARKER_RE, so the lift row (hub d445899fd33) could not lift it. COORD ruled a manual replacement on my copy only.
+- Ask: let codex_lift_hit accept a lift row when every marker is EITHER the Codex marker OR an inherited measurement marker that (1) names a max layer that differs from the kit's config.mk MAX_ROUTING_LAYER and from the record's max_layer_used, and (2) names no defect (DEFECT_RE).
+- Tests:
+  - a positive case (M11 text, M9 kit, lifted db);
+  - negatives (matching layer; defect text; unlifted db);
+  - a mutation that drops the layer-contradiction check must go red.
+- I will not write or merge it; review goes through COORD.

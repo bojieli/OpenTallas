@@ -86337,3 +86337,12 @@ intel3: ok
   - (b) a tools change so a lift row also covers an inherited measurement marker whose layer claim (M11) contradicts the kit's config (M9);
   - (c) leave t8 counted from the M11 record 3d1799d03d21 (old-stack) as today.
 - COUNT-AUDIT's owed-plan-row rows are written (hub 95b0be7b3bc).
+- OPS-LANE 22:32 PST trend: epyc10 scratch2 615200 MB (floor 50 GB), epyc14 scratch2 1780602 MB (floor 150 GB).
+- Case: epyc13 CODEX-LEAF-1220/t8-dual-m9-drt (db e22982c4bc2fa4ec...). Its DO_NOT_COUNT text is "CLOSURE-LEAF-COL 12-19: M11 exact-view MEASUREMENT kit of ot_s81sl_leaf__t8 ... never counted, never exported", while config.mk is MAX_ROUTING_LAYER = M9 and GRT-0021 says M9.
+- codex_lift.is_codex_marker accepts only CODEX_MARKER_RE, so the lift row (hub d445899fd33) could not lift it. COORD ruled a manual replacement on my copy only.
+- Ask: let codex_lift_hit accept a lift row when every marker is EITHER the Codex marker OR an inherited measurement marker that (1) names a max layer that differs from the kit's config.mk MAX_ROUTING_LAYER and from the record's max_layer_used, and (2) names no defect (DEFECT_RE).
+- Tests:
+  - a positive case (M11 text, M9 kit, lifted db);
+  - negatives (matching layer; defect text; unlifted db);
+  - a mutation that drops the layer-contradiction check must go red.
+- I will not write or merge it; review goes through COORD.
