@@ -64,4 +64,4 @@ def test_grt_setup_repair_reroutes_on_rsz0074_and_never_fails_the_stage():
     assert "ot_tt_est_after_repair\n" in tcl[tcl.index("lassign [ot_tt_wns before]"):]                        # the final estimate goes through it
     gen = (root / "gen_phys.py").read_text()
     assert "FAIL_TT_SETUP_REPAIR" not in gen                                            # the stage is not failed (OWNER r703)
-    assert "WARNING: OT_TT_SETUP_REPAIR GRT step failed" in gen and "OT_GRT_REPORT_CORNER FF" in gen
+    assert "WARNING: OT_TT_SETUP_REPAIR GRT step failed" in gen and "OT_GRT_REPORT_CORNER {corner}" in gen
