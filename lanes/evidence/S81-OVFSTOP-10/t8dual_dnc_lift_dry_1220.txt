@@ -1,0 +1,6 @@
+--- /home/ubuntu/coord/lanes/CODEX-DNC-LIFT.tsv	2026-12-17 05:41:09.275840772 -0800
++++ /tmp/dnc_after.tsv	2026-12-20 16:49:56.272721500 -0800
+@@ -2453,3 +2453,4 @@
+ f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436	qfd_tile_nk_a0c	COORD 2026-12-17 WRITTEN LIFT YES epyc8 QC-DRC-REPAIR2/eol1217/qfd_tile_nk_a0c/verified/so/signoff.json d112bdd4ef6012
+ 2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	COORD 2026-12-17 WRITTEN LIFT YES 04:24 PST posts/QC-DRC-REPAIR2.md 600caa18afe0 sourcecheck/ve
+base sha256 1448bdd222004305f987bff82e0f53967411e3ccfc5712bbdfe25cb63e57cfb3

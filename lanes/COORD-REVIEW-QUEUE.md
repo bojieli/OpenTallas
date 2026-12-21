@@ -85355,3 +85355,14 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
   NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 15.2 h job 15.2 h: no new meaningful log line for 15.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 21.5 h: no stage log, cpu idle 0.0 cores, job 21.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 35.5 h: no stage log, cpu idle 0.0 cores, job 35.5 h (hung)
+### 12-20 ~17:55Z t8-dual: Codex M9 DRT exited clean; copy + holder; DNC-LIFT DRY row ready (NOT written)
+- **t8-dual-m9-drt (oth-ubuntu-2746014-1797781020): "ot-run: RAN on epyc13 ... exit 0".** Container gone. DRT final violations 1.
+  - 6_final.odb sha256 **e22982c4bc2fa4ec2ed722815b8cbb82b25f660a7744629485df44581e30d91c**.
+  - The run already wrote stage1/signoff.json: tier ROUTED, max layer M9, short scan pg_hits 0 / tap_hits 0, PG not blocking (0 errors, 27 macros, 0 without a supply pin), router DRC 1 INFO, verdict NOT SIGNED (stage 2/3 not run).
+- **Copy:** epyc13 S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt, sha-verified (924 files, all readable files equal; 6_final.odb sha matches). Holder: oth-ubuntu-2199502-1797814325.
+  - No marker removed: the copy still carries DO_NOT_COUNT, LAYER_PROBE and PROBE.json as run.
+- **Short scan + PG on the copy:** the copy holds the identical stage1 short_scan/pg_connectivity results for the same 6_final.odb sha. COORD: is a re-run on the copy path required, or does this sha-identical stage-1 record suffice? I have not launched it.
+- **CODEX-DNC-LIFT dry row:** evidence/S81-OVFSTOP-10/t8dual_dnc_lift_row_1220.tsv (3 cols; db e22982c4..., unit ot_s81sl_leaf__t8, reference with the full evidence list and the owed-plan-row mark).
+  - Dry diff: t8dual_dnc_lift_dry_1220.txt. It appends 1 line after line 2455.
+  - **Base sha256 1448bdd222004305f987bff82e0f53967411e3ccfc5712bbdfe25cb63e57cfb3.**
+  - NOT written; waiting for COORD "write now".
