@@ -2839,3 +2839,8 @@ PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still requi
 
 PR 541 merged at 2747031e6260 after independent review exposed an input delimiter mismatch. Revised helper passed 108 local tests and both M9/M11 reconstruction checks. Opt-in fresh standalone ECO only. #540 revised, native SerDes fixture pending. #267 and #530 still wait for parent pin access.
 HEAD GSLEW39 final global overflow zero, 3838 bays checked, both EI28/B models pass internal setup and hold (TT +94.855/+3.054 ps, FF +216.051/+3.011 ps). All 38 previously failing register captures covered. Extracted validation pending. E8 temporary Ben up to 122GiB ONLY with updated guards and room for T5, both Turn jobs and DROBUST truth, drops to 106 after DROBUST. Disk unchanged.
+
+## 2026-12-21 11:14:02 UTC
+
+HEAD hd_spn private placement only, epyc10:/srv/opentallas-scratch2/claude/CODEX-HD-SPN-1221 OT_LANE CODEX-1220 DO_NOT_COUNT. OT6 0ccf995a, ot-run --die --mem 28 --threads 4 --disk 14 --hosts epyc10 --strict-host --no-spill --dir $PWD -- bash $PWD/place.sh. Kit24GiB 4T no export or Stage2. From 11:22:10 UTC after direct10 net >150 incl V1N46 C3x43, disk >400, 256MiB dsync <20s, stagger >600s.
+HEAD DSLEW39 in detailed routing. PR 540 merged f05ae420 after native PG review. Prior nominal clock overlap was cut back to 72 nm by pdngen, revised clearance 1584 nm. Reduced fixture only. PR 542 merged 28723bf8, QC325 receiver plan identity fixed, 119 combined tests pass. 142 verified merges. #267 #530 require fresh parent access results. No signoff change.
