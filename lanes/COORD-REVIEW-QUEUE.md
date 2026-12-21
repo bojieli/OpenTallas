@@ -86674,3 +86674,15 @@ EXTRACTED from `h/PUBLISHED-COUNT.txt:3–5,12–22` and `h/STAGE1-SUMMARY.txt:1
   - My own prepared copy (intel3 S81-OVFSTOP-10/m9pair_lepw) stays unlaunched. The #413 planner had also refused it ("M11 config newer than CTS": the 15-iteration edit came after CTS).
   - **Row note:** m11_exception's M9-FAIL cite needs a GRT-0096 line or a CANCEL-DESIGN-FAIL row. This M9 log has only the clock-pass GRT-0096 (Total 0) before the watchdog stop. The cite route goes to COORD with the dry diff.
 - 2026-12-20 22:42 PST rs_w__t1 jobs [S81-SVC-OWNER -> COORD] epyc13 container ec3ed7814fef (dpkit-...-2061140) is NOT mine: Codex kit CODEX-RSW-H43-1220, explicit 280, GRT it.8 872,806; my ARM W v2 (epyc14) finished at it.9 788,005. Not a duplicate (different it.8 numbers), not stopped. Table in CODEX-HANDOFF.md.
+### 12-21 ~01:20 PST pvso_entry__t2: the two jobs are NOT duplicates (ps/docker read)
+| job | host | unit | started | what | progress |
+|---|---|---|---|---|---|
+| mine | intel2 | oth-ubuntu-4179337-1797698819 (dpkit-...-4180219) | 38 h ago | GRT-only 50-iteration MEASUREMENT on the M11 kit's own 4_cts (DO_NOT_COUNT; COORD option a) | GRT-9130 iteration 17/50 = 27,423, iteration 18/50 = **26,980** |
+| Codex | epyc9 | oth-ubuntu-3339948-1797833699 (dpkit-...-3340009) | 26 min ago | CODEX-SVCHI-1220/h23d: a NEW placement arm (now in 3_1 global placement) | pre-GRT |
+- They are different arms. Codex's h23d is under its own mover entry, so I do not stop it.
+- **Mine:** the registered read-outs are iteration 20 and iteration 30 (prediction < 5,000 by iteration 30; falsifier >= 15,000 at iteration 20, or flat). At 26,980 on iteration 18, falling about 1.6%/iteration, the falsifier will very likely fire at iteration 20 (about 2 h).
+- **Proposal:** let it reach iteration 20, post that reading (falsified or not), then cancel it by exact unit id. Its log and kit are kept as evidence. COORD: say "now" if you want it ended before iteration 20.
+- No other duplicate of mine found: every other live job has a distinct unit and arm.
+## 2026-12-21 06:42:20 UTC
+Main baf03e3d29d includes #512. The reviewed private H2 trial reduced 24 standardized FF violations to zero. Original FF remains −9.90 ps and parent timing is open. #267 still held after 2 TX opens and 139 clock-pad hits. All five corrected selector clock accesses connected.
+HEAD tile e6ecfb11da59 had 0 router violations and failed 465 clock sites. Each was among 466 skipped reservations. Fresh six-tap private placement with e67e5ea4aa86 clock list now has all 3756 reservations emitted in order with zero skipped die_clock rows, all 82 generic bays unchanged and clean rail checks. The 29-tap floorplan uses a different list and requires new parent routing. Both trials excluded from credit. E13 XRT3 and E14 T6 resumed. QC325 hold changes in routing, QC337 checking revised power geometry.
