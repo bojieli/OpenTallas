@@ -1303,8 +1303,10 @@ def _launch_only(stopped, monkeypatch, record_text=None):
     rec.unlink()                                                      # the hub has no record of the unit
     launch = root / "launch-status"
     launch.mkdir()
-    (launch / OTSTATUS.name).write_text(text)
-    monkeypatch.setattr(X, "OT_STATUS_DIR", str(launch))              # the launch host's constant status dir
+    record = json.loads(text)
+    record["host"] = X.socket.gethostname().split(".")[0]
+    (launch / OTSTATUS.name).write_text(json.dumps(record))
+    monkeypatch.setattr(X, "LAUNCH_OT_STATUS", str(launch))              # the launch host's constant status dir
     return root, m11, m9, exc, launch
 
 
@@ -1327,3 +1329,65 @@ def test_launch_host_record_naming_another_kit_is_refused(stopped, monkeypatch, 
     root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch, other)
     assert str(m9.parent.parent) not in (launch / OTSTATUS.name).read_text()
     refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run"))
+
+
+@pytest.mark.parametrize("alias", ["localhost", "client-node", "client-node.example"])
+def test_local_launcher_uses_fixed_dir(stopped, monkeypatch, capsys, alias):
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node.example")
+    assert X.LAUNCH_OT_STATUS == "/home/ubuntu/.local/state/ot-status"
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setenv("HOME", str(root / "unrelated-home"))
+    monkeypatch.setenv("OT_STATUS_DIR", str(root / "elsewhere"))
+    assert waive(m11, m9, exc, "--launch-host", alias, "--dry-run") == 0
+    out = capsys.readouterr().out
+    assert str(launch / OTSTATUS.name) in out and "launcher client-node," in out
+
+
+@pytest.mark.parametrize("raw", ["", " ", "intel3\n", " intel3", "intel3 ", "not a host", "node/path"])
+def test_launch_host_validation(stopped, capsys, raw):
+    _, m11, m9, exc = stopped
+    refused(capsys, "SSH", waive(m11, m9, exc, "--launch-host", raw, "--dry-run"))
+
+
+@pytest.mark.parametrize("case", ["ok", "mismatch", "missing", "wrong-kind", "lookup-error", "multiple-lines"])
+def test_launch_identity_across_distinct_hosts(stopped, monkeypatch, capsys, case):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    rec = launch / OTSTATUS.name
+    obj = json.loads(rec.read_text())
+    obj["host"] = "helped-puma" if case != "mismatch" else "wrong-client"
+    if case == "missing":
+        del obj["host"]
+    if case == "wrong-kind":
+        obj["kind"] = "push"
+    obj["name"] = "otrun-helped-puma-%s" % obj["pid"]
+    rec.unlink()
+    rec = launch / (obj["name"] + ".json")
+    rec.write_text(json.dumps(obj))
+    seen = []
+
+    def run(argv, **kwargs):
+        assert argv[0] == "ssh" and argv[-3] == "--"
+        host, cmd = argv[-2:]
+        seen.append(host)
+        assert host in ("intel3", "epyc14")
+        if cmd == "uname -n":
+            assert host == "intel3"
+            stdout = b"helped-puma.example\n" if case != "multiple-lines" else b"other\nhelped-puma\n"
+            return subprocess.CompletedProcess(argv, int(case == "lookup-error"), stdout=stdout)
+        assert (str(launch) in cmd) == (host == "intel3")
+        return subprocess.run(["sh", "-c", cmd], capture_output=True)
+
+    rc = waive(m11, m9, exc, "--launch-host", "intel3", "--dry-run", fs9=X.Fs("epyc14", run))
+    assert set(seen) == {"intel3", "epyc14"}
+    if case == "ok":
+        assert rc == 0, capsys.readouterr().err
+        out = capsys.readouterr().out
+        assert "intel3:" + str(rec) in out and "launcher helped-puma," in out
+        assert "record sha256 " + hashlib.sha256(rec.read_bytes()).hexdigest()[:12] in out
+    else:
+        refused(capsys, "SSH" if case in ("lookup-error", "multiple-lines") else "M9-FAIL", rc)
+
+
+def test_launch_requires_waiver(env, capsys):
+    _, m11, m9, exc = env
+    refused(capsys, "OWNER-WAIVER", add(m11, m9, exc, "--launch-host", "intel3", "--dry-run"))
