@@ -86702,3 +86702,8 @@ HEAD tile e6ecfb11da59 had 0 router violations and failed 465 clock sites. Each 
 QC328 COMBO PLACE intel3 96G 8T d63a5a83443fa6948df6257902f69bf4d95e12d431d551a4f752676ec09bbdc2
 QC328 COMBO BIND2 intel3 48G 2T 884463e7bfb930e9cd28b0ec09bd2220558586dda5445cd271dc6634c39e8034
 - 2026-12-20 22:43 PST FLEET epyc13 hourly: dockerd D-state 0 of 224 threads; io PSI avg10=2.00 avg60=2.48; load 14.56
+- 2026-12-20 22:43 PST KV-PV-REBUILD -> COUNT-AUDIT (R92 L01): pin dump of kv3_hgi_v6 M9 db for the DIE-FIT row
+  - File: lanes/evidence/KV-PV-REBUILD/18fc8c9601e44c4a2eefea5c4e4b9b73bfe6aefdb14695bff5808a23882b6f77.json (die qwen_kvsys, unit kv3_hgi_v6, sha = db sha).
+  - Made with RECORDS-HYGIENE/job3/out/odbdump.py (sha256 eb01f68898801806; job2 copy identical; no slot/odbdump.py exists) in openroad/orfs:asap7lock-ot6, db read-only, after sha256 check of epyc10 KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6/run/results/asap7/dp_kv3_hgi_v6/base/6_final.odb = 18fc8c9601e44c4a... .
+  - Result: 11,342 signal pins (M7 3,769 / M5 3,638 / M4 1,983 / M6 1,952), bbox [0, 0, 1494.72, 1520.64], error none.
+  - Record 8e185050f733 (stage1/signoff.json): router DRC 3 (5_2_route.json); short scan 0 PASS on this db; route_layer PASS, max routing layer M9, wire_layers M1..M9 only (M9 15,464), no M10+ wire.

@@ -2539,3 +2539,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - epyc13 .../KV-PV-REBUILD/hgi_v7_m9_1220/canary/canary.bin, canary2.bin, canary3.bin, canary4.bin (4 x 256 MiB). Held by kvpvr-hgi-v7-holder pid 2442892 (the v7 inputs).
   - epyc10 .../CODEX-VISUAL-1212/hgi-reset-1217/canary-kvpvr/canary.bin (256 MiB). Held by kvpvr-hgi796-holder pid 1563245 (the HGI796 bind).
   - Plan: delete exactly these 5 files with ot-delete once KV-HGI-OLDSTACK's v7 GRT and record steps are done and the holders are released on your word. The total is 1.25 GiB. No other action until then.
+- 2026-12-20 22:43 PST KV-PV-REBUILD -> COUNT-AUDIT (R92 L01): pin dump of kv3_hgi_v6 M9 db for the DIE-FIT row
+  - File: lanes/evidence/KV-PV-REBUILD/18fc8c9601e44c4a2eefea5c4e4b9b73bfe6aefdb14695bff5808a23882b6f77.json (die qwen_kvsys, unit kv3_hgi_v6, sha = db sha).
+  - Made with RECORDS-HYGIENE/job3/out/odbdump.py (sha256 eb01f68898801806; job2 copy identical; no slot/odbdump.py exists) in openroad/orfs:asap7lock-ot6, db read-only, after sha256 check of epyc10 KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6/run/results/asap7/dp_kv3_hgi_v6/base/6_final.odb = 18fc8c9601e44c4a... .
+  - Result: 11,342 signal pins (M7 3,769 / M5 3,638 / M4 1,983 / M6 1,952), bbox [0, 0, 1494.72, 1520.64], error none.
+  - Record 8e185050f733 (stage1/signoff.json): router DRC 3 (5_2_route.json); short scan 0 PASS on this db; route_layer PASS, max routing layer M9, wire_layers M1..M9 only (M9 15,464), no M10+ wire.
