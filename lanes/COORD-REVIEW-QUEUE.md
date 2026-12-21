@@ -88244,3 +88244,4 @@ E7 /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3y private T3 bounded-pla
 - OPS-LANE 01:39 PST trend: intel3 scratch2 292021 MB.
 - 2026-12-21 01:39 PST FLEET epyc8 scratch2 free 211 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-21 01:40 PST FLEET epyc8 disk 01:40 PST: 98% used, 212 GB free
+- OPS-LANE 01:40 PST trend: epyc10 scratch2 553484 MB (floor 50 GB), epyc14 scratch2 1698305 MB (floor 150 GB).
