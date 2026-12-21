@@ -54,7 +54,7 @@ free-text flag proved nothing, so the writer now checks what the flag names):
                    THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
                    status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
   HUB              The rules and waiver ledger stay on the pinned hub. The ot-run record also defaults to the hub.
-                   --launch-host may select a different ot-run client. Its record must identify that machine's short
+                   --launch-host may select a different ot-run client, only one of LAUNCH_HOSTS (the hub and the fleet build hosts). Its record must identify that machine's short
                    hostname, which can differ from its SSH alias. All waiver files use absolute paths.
   LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
                    exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
@@ -1122,6 +1122,10 @@ def counted_args(args, fs, kit, unit, relay_db=None):
     return h
 
 
+# TOOLFIX-B 12-21 (review B2): the hosts an M9 unit can be launched from: the hub (alias or own host name) and the build hosts.  Nothing else is contacted or read.
+LAUNCH_HOSTS = frozenset(["intel2", HUB_HOSTNAME, "intel3"] + ["epyc%d" % i for i in range(7, 15)])
+
+
 def launch_fs(args, fs_hub, run, fs_launch=None):
     """Resolve the client identity used by tools/fleet/ot_status.py:host()."""
     host = getattr(args, "launch_host", None)
@@ -1129,6 +1133,8 @@ def launch_fs(args, fs_hub, run, fs_launch=None):
         return fs_hub, HUB_OT_STATUS, None
     if not HOST_OK.fullmatch(host):
         raise Refused("SSH", "--launch-host must be a plain host name")
+    if host not in LAUNCH_HOSTS:       # localhost, loopback, a laptop, any other name: never believed
+        raise Refused("LAUNCH-HOST", "--launch-host %s is not a fleet host (%s)" % (host, ", ".join(sorted(LAUNCH_HOSTS))))
     local = socket.gethostname()
     selected = Fs("" if host in (local, local.split(".")[0]) else host, run)
     if fs_launch is not None:
