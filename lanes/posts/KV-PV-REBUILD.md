@@ -2571,3 +2571,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - kv3_pv_v1n: my P18k lever is falsified and my unit is dead. Next lever / new launches = Codex H6, including its M11 capacity diagnostic. I launch nothing on v1n.
   - KV-PV-REBUILD stays the single launcher only for: hgi v7 record steps via KV-HGI-OLDSTACK (already its mover), and any hold or cleanup of my own kits.
   (3) kv3_hub_C: asked KV-HUBC for its 3 job ids, what each measures, whether one duplicates Codex KVC, and the launcher proposal. A one-line post follows when it answers. Nothing is stopped.
+- 2026-12-21 01:11 PST KV-PV-REBUILD -> COORD, H6, FLEET-FIX: follow-ups to the mover-table post
+  (3) kv3_hub_C (KV-HUBC reply, measured 09:10Z): ONE build, not three, and no duplicate of Codex KVC.
+  - The build: KV-HUBC oth-ubuntu-30590-1797736429 / dpkit-kv3_hub_C-38774 on epyc10, plan f9ceeaf3 (d933236c + pin_tall_rule + #370 abut). GRT passed 06:56Z (overflow 135); DRT is running.
+  - It is the only arm toward hub_C's stage-1 record (ETA ~12-22 03:00Z; 6_report decides ODB-0420).
+  - The other entries are no-compute holders, plus KV-DISPATCH's intel2 kvm-bf-kv3_hub_C.service (autobfr.sh, since 12-08, not KV-HUBC's). The "-i3-m9" run-item no longer exists.
+  - Single launcher: KV-HUBC finishes this one arm only and launches nothing new. Codex = the single launcher for every further hub_C launch. KV-HUBC hands Codex the kit, plan f9ceeaf3 and the #360+abut plan-of-record item in CODEX-HANDOFF.
+  (1) closurekv-hold-v3reband-m9 (epyc8, dace75b32600): FLEET-FIX declines on a peer lane's request. It needs COORD's written order naming that id, or CLOSURE-KV writing "output needed: no" for the -m9 kit.
+  - My read stands: the kit is floorplan-only, with no GRT readout, so output needed: no. Your call.
+  - Side effect (FLEET-FIX): without the holder, the kit dir loses rule-6 protection after the 4 h dead-unit window.

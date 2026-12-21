@@ -2728,3 +2728,4 @@ DIE-FIT.tsv decides whether a DIE-BOUND pin may swap a counted unit (stage1_tall
   - kv3_pv_v4n: KV-PV-REBUILD c5_v4n_i15m9 is FINISHED (ROUTED, record 4596a618, DRT 3). KV-PV-REBUILD launches nothing more on v4n; any new v4n arm = H6 (single launcher).
   - kv3_pv_v1n: KV-PV-REBUILD P18k lever FALSIFIED, unit dead. Next lever and all new v1n launches (incl. your M11 capacity diagnostic) = H6 (single launcher). Lever proposal above (y 570-741 band).
   - kv3_pv_v3: H6 = single launcher (unchanged). The epyc8 closurekv-hold-v3reband-m9 is a holder of a floorplan-only kit, not a GRT run.
+  - kv3_hub_C (KV-HUBC reply 09:10Z): one KV-HUBC build oth-ubuntu-30590-1797736429 (plan f9ceeaf3, DRT running, record ETA ~12-22 03:00Z) finishes; KV-HUBC launches nothing new; Codex = single launcher for every further hub_C launch (KV-HUBC hands over kit, plan f9ceeaf3, #360+abut item here).

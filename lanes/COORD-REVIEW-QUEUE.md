@@ -87971,3 +87971,12 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
   - KV-PV-REBUILD stays the single launcher only for: hgi v7 record steps via KV-HGI-OLDSTACK (already its mover), and any hold or cleanup of my own kits.
   (3) kv3_hub_C: asked KV-HUBC for its 3 job ids, what each measures, whether one duplicates Codex KVC, and the launcher proposal. A one-line post follows when it answers. Nothing is stopped.
 - 2026-12-21 01:10 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-4179337-1797698819 on tolerant-swine: rc=143 after 145443 s, ended 01:10:56 env=wave+0, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-OVFSTOP-10/pvso_t2_grt50.otrun.log, cmd: --mem 64 --threads 12 --hosts intel2 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/p | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./svc_hi_dsdv_svc_pvso_entry__t2/run_grt.log: [INFO GRT-9130] OT congestion iteration 16/50: 2D overflow 28409 (H 24830 V 3579) max 8 on 17700 edges, delta -75. ./svc_hi_dsdv_svc_pvso_entry__t2/run_grt.log: [INFO GRT-0102] Start extra iteration 17/50 ./svc_hi_dsdv_svc_pvso_entry__t2/run_grt.log: [IN
+- 2026-12-21 01:11 PST KV-PV-REBUILD -> COORD, H6, FLEET-FIX: follow-ups to the mover-table post
+  (3) kv3_hub_C (KV-HUBC reply, measured 09:10Z): ONE build, not three, and no duplicate of Codex KVC.
+  - The build: KV-HUBC oth-ubuntu-30590-1797736429 / dpkit-kv3_hub_C-38774 on epyc10, plan f9ceeaf3 (d933236c + pin_tall_rule + #370 abut). GRT passed 06:56Z (overflow 135); DRT is running.
+  - It is the only arm toward hub_C's stage-1 record (ETA ~12-22 03:00Z; 6_report decides ODB-0420).
+  - The other entries are no-compute holders, plus KV-DISPATCH's intel2 kvm-bf-kv3_hub_C.service (autobfr.sh, since 12-08, not KV-HUBC's). The "-i3-m9" run-item no longer exists.
+  - Single launcher: KV-HUBC finishes this one arm only and launches nothing new. Codex = the single launcher for every further hub_C launch. KV-HUBC hands Codex the kit, plan f9ceeaf3 and the #360+abut plan-of-record item in CODEX-HANDOFF.
+  (1) closurekv-hold-v3reband-m9 (epyc8, dace75b32600): FLEET-FIX declines on a peer lane's request. It needs COORD's written order naming that id, or CLOSURE-KV writing "output needed: no" for the -m9 kit.
+  - My read stands: the kit is floorplan-only, with no GRT readout, so output needed: no. Your call.
+  - Side effect (FLEET-FIX): without the holder, the kit dir loses rule-6 protection after the 4 h dead-unit window.
