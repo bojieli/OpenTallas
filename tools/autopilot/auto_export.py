@@ -232,9 +232,9 @@ def metadata_only_pass(rec):
     return True
 
 
-# TOOLFIX-A 12-21: routed_tier_pass lives in tools/die_plan/routed_tier_rule.py (a signoff bundle member); same text, imported here
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'die_plan'))
-from routed_tier_rule import routed_tier_pass  # noqa: E402
+def routed_tier_pass(rec, receipt_ok=False):
+    """Apply the shared tier rule, including the historical per-record exception."""
+    return routed_tier_check(rec, receipt_ok=receipt_ok)
 
 
 def codex_lift_rows():
@@ -282,6 +282,7 @@ def marker_defect(so, lift=None, rec=None):
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
 import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from routed_tier_check import routed_tier_check  # noqa: E402
 import grt_layer_table as GLT    # noqa: E402  GRT-LAYER 12-17: lanes/evidence/GRT-LAYER-FINDINGS.tsv
 import codex_lift as CL    # noqa: E402  EXPORT-NOW 12-15: the one reader of lanes/CODEX-DNC-LIFT.tsv, shared with signoff.py
 from codex_lift import read_lift, codex_lift_hit, DEFECT_RE   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
@@ -1121,7 +1122,7 @@ elif mode == "refusal":
     print("{}")
 ''' % dict(spool=SPOOL_REL)
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
-PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_pass)
+PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_check) + inspect.getsource(routed_tier_pass)
                       + inspect.getsource(CL) + PROBE_LIFT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
                       + inspect.getsource(marker_defect), 1)
 

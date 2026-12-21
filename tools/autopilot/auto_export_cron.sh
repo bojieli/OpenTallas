@@ -29,6 +29,7 @@ refresh() {
         fetch "$snapshot" autopilot/grt_layer_table.py ot-auto-export/grt_layer_table.py &&
         fetch "$snapshot" fleet/not_record.py fleet/not_record.py &&
         fetch "$snapshot" die_plan/export_gate.py die_plan/export_gate.py &&
+        fetch "$snapshot" die_plan/routed_tier_check.py die_plan/routed_tier_check.py &&
         fetch "$snapshot" die_plan/codex_lift.py die_plan/codex_lift.py &&
         fetch "$snapshot" autopilot/auto_export.py ot-auto-export/auto_export.py &&
         "$python" -I "$stage/ot-auto-export/auto_export.py" --help >/dev/null 2>"$stage/start.err" || {
@@ -37,6 +38,7 @@ refresh() {
         mv -f -- "$stage/ot-auto-export/grt_layer_table.py" "$D/grt_layer_table.py" &&
         mv -f -- "$stage/fleet/not_record.py" "$F/not_record.py" &&
         mv -f -- "$stage/die_plan/export_gate.py" "$P/export_gate.py" &&
+        mv -f -- "$stage/die_plan/routed_tier_check.py" "$P/routed_tier_check.py" &&
         mv -f -- "$stage/die_plan/codex_lift.py" "$P/codex_lift.py" &&
         mv -f -- "$stage/ot-auto-export/auto_export.py" "$D/auto_export.py"
 }

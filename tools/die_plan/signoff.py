@@ -426,14 +426,13 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp",
                   # 12-08 (S81 t11: clean routed block recorded NOT-ROUTED): the die-bay read-back check needs both; a kit made
                   # without them now fails at generation, not at record time
-                  "die_bays.py", "die_real_block_check.py",
-                  # TOOLFIX-A 12-21: the tier-ROUTED predicate (shared with auto_export); the stage-1 record judges a bound die obligation with it
-                  "routed_tier_rule.py")
+                  "die_bays.py", "die_real_block_check.py")
 BAYS_BUNDLE = ("die_bays.py", "die_real_block_check.py")
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("routed_tier_check.py",  # stage1 die evidence, absent in older kits (fail closed on this verdict only)
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -4870,7 +4869,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
     the router DRC count from 5_2_route.json (any value), the all-layer short scan of THIS database (odb sha256 bound), PG connectivity,
     inputs.odb_sha256.  No timing, no LEC, no merged DRC: profile "stage1", verdict NOT SIGNED always (never counted as signed off).
     The same call is the BACKFILL of a routed database whose record lacks the scan / PG result (prior = that record: its DRC count is
-    used when the route metrics are gone).  tier ROUTED = scan PASS with 0 shorts and PG PASS (or PASS-WITH-DIE-OBLIGATION bound to this database: routed_tier_rule); anything else is NOT-ROUTED with reasons.
+    used when the route metrics are gone).  tier ROUTED = scan PASS with 0 shorts and PG PASS; anything else is NOT-ROUTED with reasons.
     scan / pg: injectable runners (tests).  -> the record."""
     import socket
     out = Path(out)
@@ -4890,9 +4889,8 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
     if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
-    die_ok, die_why = stage1_pg_die_bound(pgc, ss, sha, drc, src)
-    if not (pgc.get("verdict") == "PASS" or die_ok) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
-        why.append(f"pg_connectivity: {pgc.get('verdict')} {die_why or pgc.get('reason') or ''}".rstrip())
+    if not (pgc.get("verdict") == "PASS" or stage1_pg_die_bound(pgc, ss, sha, drc, src)) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
     m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
     if m9["verdict"] == "FAIL":
@@ -4963,21 +4961,16 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
 
 
 def stage1_pg_die_bound(pgc, ss, sha, drc, src):
-    """TOOLFIX-A 12-21: a PG verdict PASS-WITH-DIE-OBLIGATION counts for the stage-1 tier ROUTED exactly when routed_tier_rule.routed_tier_pass (the
-    exporter's predicate, a SIGNOFF_BUNDLE member, so a kit copy has it) accepts it: die obligation evidence bound to this database's sha.
-    -> (ok, why).  Not the verdict: (False, "").  The predicate cannot be loaded: (False, "bound-check unavailable: ...") printed and recorded as the reason,
-    never a silent False."""
+    """A fresh PG die verdict requires bound evidence, even on historical exception hashes."""
     if not isinstance(pgc, dict) or pgc.get("verdict") != "PASS-WITH-DIE-OBLIGATION":
-        return False, ""
+        return False
     try:
-        import routed_tier_rule as _RR
+        from routed_tier_check import routed_tier_check
         cand = dict(inputs=dict(odb_sha256=sha), pg_connectivity=pgc,
                     checks=dict(drc=dict(count=drc, source=src), short_scan=ss, pg_connectivity=pgc))
-        return bool(_RR.routed_tier_pass(cand)), ""
-    except Exception as exc:  # noqa: BLE001 - cannot judge the binding: NOT-ROUTED, loudly
-        why = "bound-check unavailable: %s: %s" % (type(exc).__name__, str(exc)[:160])
-        print("STAGE1 die obligation binding not judged (%s)" % why, file=sys.stderr, flush=True)
-        return False, why
+        return routed_tier_check(cand, fresh_die=True)
+    except Exception:  # noqa: BLE001 - cannot judge the binding = not bound
+        return False
 
 
 def stage1_scan_died(rec):

@@ -192,46 +192,68 @@ def test_no_retry_on_measured_die_obligation_verdict():
     assert signoff.stage1_scan_died(dict(checks=dict(short_scan=dict(verdict="NOT RUN"), pg_connectivity=dict(verdict="PASS")))) is True
 
 
-# TOOLFIX-A 12-21 review fixes: the rule must work in a KIT copy (stage 1 runs $K/signoff.py), fail loudly, and keep the verdict gate
-def _bound_pgc():
-    return _pg_die()(None, None, None, None)
-
-
-def test_bound_check_works_in_a_bundle_copy(tmp_path):
+def test_standalone_bundle_stage1_die_binding(tmp_path):
+    """Use run_kit's isolated Python layout, without any adjacent repository."""
     kit = tmp_path / "kit"
-    kit.mkdir()
     signoff.copy_signoff_bundle(kit)
-    assert (kit / "routed_tier_rule.py").is_file() and not (kit / "auto_export.py").exists()
-    code = ("import sys, json, importlib.util\n"
-            "sys.path.insert(0, %r)\n"
-            "spec = importlib.util.spec_from_file_location('kit_signoff', %r); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
-            "pgc, ss = json.loads(sys.argv[1]), json.loads(sys.argv[2])\n"
-            "print(json.dumps(m.stage1_pg_die_bound(pgc, ss, ss['odb_sha256'], 0, '5_2_route.json')))\n") % (str(kit), str(kit / "signoff.py"))
-    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
-    r = subprocess.run([sys.executable, "-I", "-c", code, json.dumps(_bound_pgc()), json.dumps(ss)], cwd=tmp_path, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    assert json.loads(r.stdout.strip().splitlines()[-1]) == [True, ""]
+    disc = _disc(kit)
+    code = """
+import json, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import signoff
+assert Path(signoff.__file__).parent == Path(sys.argv[1])
+disc, ss, pg = json.loads(sys.argv[2])
+os.environ["OT_STAGE1_DRC_TRUTH"] = "0"
+rec = signoff.stage1_record(disc, Path(sys.argv[1]) / "out", docker="/bin/false",
+                             scan=lambda *args: ss, pg=lambda *args: pg)
+assert rec["verdict"] == "NOT SIGNED"
+assert rec["tier"] == sys.argv[3], rec["reasons"]
+assert not signoff.stage1_scan_died(rec)
+"""
+    def isolated(pg, tier):
+        payload = json.dumps([disc, _scan()(None, None, None, None), pg])
+        result = subprocess.run([sys.executable, "-IB", "-c", code, str(kit), payload, tier],
+                                cwd=kit, capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
+
+    proof = _pg_die()(None, None, None, None)
+    isolated(proof, "ROUTED")
+    isolated(dict(proof, odb_sha256="0" * 64), "NOT-ROUTED")
+    mixed = dict(proof, finding_verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION",
+                 block_rail_obligation=dict(accepted=1, rejected=0))
+    isolated(mixed, "NOT-ROUTED")
+    isolated(dict(mixed, odb_sha256="0" * 64, die_obligation_evidence=None), "NOT-ROUTED")
+    # An older standalone bundle must fail closed on this verdict.
+    (kit / "routed_tier_check.py").unlink()
+    isolated(proof, "NOT-ROUTED")
+    isolated(_pg()(None, None, None, None), "ROUTED")
 
 
-def test_one_predicate_for_exporter_and_stage1():
-    import auto_export, routed_tier_rule
-    assert auto_export.routed_tier_pass is routed_tier_rule.routed_tier_pass
-    assert "def routed_tier_pass(rec, receipt_ok=False):" in auto_export.PROBE and "routed_tier_rule" in signoff.SIGNOFF_BUNDLE[-1]
-
-
-def test_unavailable_bound_check_fails_loudly(tmp_path, monkeypatch, capsys):
-    monkeypatch.setitem(sys.modules, "routed_tier_rule", None)            # import raises ImportError
-    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", scan=_scan(), pg=_pg_die())
+def test_mixed_rail_finding_cannot_stand_in_for_die_proof(tmp_path):
+    import auto_export
+    pg = dict(_pg_die(False)(None, None, None, None), finding_verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION",
+              block_rail_obligation=dict(accepted=1, rejected=0))
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", docker="/bin/false",
+                                scan=_scan(), pg=lambda *args: pg)
     assert rec["tier"] == "NOT-ROUTED"
-    assert any(r.startswith("pg_connectivity:") and "bound-check unavailable" in r for r in rec["reasons"])
-    assert "bound-check unavailable" in capsys.readouterr().err
+    assert not auto_export.routed_tier_pass(rec)
+    assert not signoff.stage1_scan_died(rec)
 
 
-def test_only_the_die_obligation_verdict_reaches_the_predicate():
-    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
-    rail = dict(verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION", macros_without_supply_pin=0, open_macro_supply_iterms=0, odb_sha256=SHA,
-                block_rail_obligation=dict(accepted=1, rejected=0))
-    import routed_tier_rule
-    assert routed_tier_rule.routed_tier_pass(dict(inputs=dict(odb_sha256=SHA), pg_connectivity=rail, checks=dict(drc=dict(count=0, source="5_2_route.json"), short_scan=ss, pg_connectivity=rail)))
-    assert signoff.stage1_pg_die_bound(rail, ss, SHA, 0, "5_2_route.json") == (False, "")      # accepted by the exporter, but not this PR's scope
-    assert signoff.stage1_pg_die_bound(dict(rail, verdict="PASS"), ss, SHA, 0, "5_2_route.json") == (False, "")
+def test_stage1_requires_current_die_proof_and_matching_scan():
+    # The exporter's historical kv3_sys_c ruling is not a fresh measurement.
+    legacy = "f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a"
+    pg = _pg_die(False, legacy)(None, None, None, None)
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=legacy)
+    assert not signoff.stage1_pg_die_bound(pg, ss, legacy, 5, "5_2_route.json")
+    pg = _pg_die()(None, None, None, None)
+    ss["odb_sha256"] = SHA
+    for key in ("record_odb_sha256", "odb_sha256"):
+        ev = pg["die_obligation_evidence"]
+        wrong = dict(pg, die_obligation_evidence=dict(ev, content=dict(ev["content"], **{key: "0" * 64})))
+        assert not signoff.stage1_pg_die_bound(wrong, ss, SHA, 5, "5_2_route.json")
+    assert not signoff.stage1_pg_die_bound(dict(pg, macros=3), ss, SHA, 5, "5_2_route.json")
+    assert not signoff.stage1_pg_die_bound(dict(pg, open_macro_supply_iterms=1), ss, SHA, 5, "5_2_route.json")
+    assert not signoff.stage1_pg_die_bound(pg, ss, SHA, 5, "unrelated")
+    assert signoff.stage1_scan_died(dict(checks=dict(short_scan=dict(verdict="NOT RUN"), pg_connectivity=pg)))
