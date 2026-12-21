@@ -29,3 +29,4 @@ PR H (private-spec bind-out plan check) toolfix-h-1221 18f26cf1681f
 PR E #600 head d78397c668c6 (R1 stub, nits, deployment text). PR H #603 head e6239c69a027 (full spec: plan, rt, fail closed, plan waiver).
 PR H #603 re-head 009ed7ffdae3 (cut back: plan check only via bind_plan_refusal, local fail closed, rt warn, no waiver, smoke+autoloop shapes tested).
 PR I (follow-up to #603) toolfix-i-1221 b120d4439387
+PR J (rt note nits of #604) toolfix-j-1221 95e5ff785221
