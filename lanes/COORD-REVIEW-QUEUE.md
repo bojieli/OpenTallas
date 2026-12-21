@@ -82775,3 +82775,4 @@ E/F failed for MEMORY, not design: route_bind check "REFUSED oom a627f983e54b re
   - epyc7 pid 1658195 378 h lane COL-BFT (last post 354 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 377 h lane CODEX-H2 (last post 372 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 377 h lane QC-WAVE (last post 375 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 04:17 PST trend: epyc10 scratch2 643684 MB (floor 50 GB), epyc14 scratch2 1677906 MB (floor 150 GB).
