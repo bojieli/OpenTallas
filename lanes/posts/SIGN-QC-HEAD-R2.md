@@ -1560,3 +1560,9 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
 - Judged sweep: real 0, 13 markers (12 class A, 1 class C), hub markers/hd_turn_a/4a981d6631ad/result.json (sha256 ded2c3985a4e1bf6). Its drc_truth copy so/drc_truth_4a981d6631ad.json satisfied the export gate.
 - Pin dump: 1162 pins, identical to the counted pins; COUNT-AUDIT reads FITS 0/0/0 vs ports_HEAD.
 - Sent to COUNT-AUDIT for the DIE-BOUND repoint (line 13 -> 4a981d6631ad), the DIE-FIT row and SWAP-ALLOWED if the guard asks. I wrote nothing.
+
+## 2026-12-21 08:5xZ SIGN-QC-HEAD-R2: re-judge WRITE done (COORD write now)
+- Appended exactly the 15 dry-diff rows (posts/SIGN-QC-HEAD-R2-REJUDGE-DRYDIFF-1221.txt, a475e10f54f27e36) to the MASTER workstation ~/sweep2/results.tsv, under flock results.tsv.lock, append-only.
+- Base re-checked at write time: 6c880c1135e2 (757 rows), unchanged.
+- New master sha256 5740e87f9a9020b74a9ff931f6576b7612931b95a07a501029e98f13d5a93f0d, 772 lines; read-back = old + appended bytes.
+- Hub mirror (pid 910609 loop, not touched) showed the same sha and 772 lines 80 s later.
