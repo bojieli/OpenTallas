@@ -46,6 +46,8 @@ def check(P,sidecar=None):
                 errors.append(f"{tn}.{name}: scalar clock/control pin without epoch required")
             if not all(math.isfinite(v) for v in (x,y)) or not (0<=x<=w and 0<=y<=h):
                 errors.append(f"{tn}.{name}: pin outside its unchanged type outline")
+            elif p.get("layer") in P.layers and not _pin_inside(P,t,p):
+                errors.append(f"{tn}.{name}: placed pin rectangle outside its unchanged type outline")
             if p.get("layer") not in P.layers or int(p.get("layer","M99")[1:])>7:
                 errors.append(f"{tn}.{name}: partition infrastructure pin must be on M7 or below")
             if p.get("kind")=="clock" and p.get("dir")=="in":
@@ -426,26 +428,60 @@ def pg_bad_pins(P,t):
     """[pin names] of t whose plan site breaks the PG access rule."""
     pins=t.get("clock",{}).get("landing_contract",{}).get("pins",[])
     return [p["name"] for p in pins if p.get("layer") and p.get("xy_um")
-            and not pg_pin_ok(P,t,p["layer"],on_track(P,p["layer"],*p["xy_um"]))]
+            and not _pin_pg_ok(P,t,p)]
+
+
+def _pin_pg_ok(P,t,p,site=None):
+    """Preserve the plan guard and check forwarded inputs on the layer the kit uses."""
+    planned=on_track(P,p["layer"],*(p["xy_um"] if site is None else site))
+    if not pg_pin_ok(P,t,p["layer"],planned):return False
+    layer,xy,_,_=_placed_pin(P,t,p,site)
+    return (layer==p["layer"] and xy==planned) or pg_pin_ok(P,t,layer,xy)
+
+
+def _placed_pin(P,t,p,site=None):
+    """Return the layer, centre and dimensions io.tcl uses, including forwarded clock inputs."""
+    edge=next((e for e in t.get("clock",{}).get("edge_clocks",[]) if e["port"]==p["name"]),None)
+    if edge is not None and getattr(P,"layer_budget",None):
+        import gen_phys as GP
+        x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site))
+        layer=P.layer_budget["partition_signal_max"]
+        width=GP.LAYER_W.get(layer,.04)
+    else:
+        layer=p["layer"]
+        x,y=on_track(P,layer,*(p["xy_um"] if site is None else site))
+        width=PIN_W_UM
+    # io.tcl prints both coordinates and sizes to four decimal places.
+    x,y,height=round(x,4),round(y,4),round(_pin_h(t,p["name"]),4)
+    return layer,(x,y),width,height
+
+
+def _pin_inside(P,t,p,site=None):
+    _,(x,y),width,height=_placed_pin(P,t,p,site)
+    w,h=t["outline_um"]
+    return min(x-width/2,w-x-width/2,y-height/2,h-y-height/2)>=-1e-8
 
 
 def overlapping_pins(P,t):
     """[pin names] that must leave their site, in keep order: clock inputs, clocks, then name order keep theirs;
-    then (PG-AWARE-1) every interior pin whose site has no PG-legal via path."""
+    exclude out-of-bounds soft pins first, then (PG-AWARE-1) every interior pin whose site has no PG-legal via path."""
     edge={e["port"] for e in t.get("clock",{}).get("edge_clocks",[])}
     pins=t.get("clock",{}).get("landing_contract",{}).get("pins",[])
     kept,out=[],[]
     for p in sorted(pins,key=lambda p:(p["name"] not in edge,p.get("kind")!="clock",p["name"])):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
-        xy=on_track(P,p["layer"],*p["xy_um"])
+        layer,xy,_,_=_placed_pin(P,t,p)
+        if not t.get("hard") and not _pin_inside(P,t,p):
+            out.append(p["name"])
+            continue
         h=_pin_h(t,p["name"],pin_tall(P,t))
-        if any(l==p["layer"] and _pins_touch(xy,q,h,hq,pin_tall(P,t)) for l,q,hq in kept):out.append(p["name"])
-        else:kept.append((p["layer"],xy,h))
+        if any(l==layer and _pins_touch(xy,q,h,hq,pin_tall(P,t)) for l,q,hq in kept):out.append(p["name"])
+        else:kept.append((layer,xy,h))
     return out+[n for n in pg_bad_pins(P,t) if n not in out]
 
 
 def separate_pins(P,tn):
-    """A copy of type tn with overlapping landing pins separated, or None when it has none (input untouched).  Each pin
+    """A copy of type tn with overlapping or out-of-bounds landing pins re-sited, or None when it has none (input untouched).  Each pin
     of overlapping_pins slides along its nearest face in SEPARATE_STEP_UM steps to the nearest legal track clear of the
     type's other landing pins (clock taps and reset outs need the sink bins, too heavy for every plan load:
     test_landing_pin_sites checks them on the plan).  A moved clock input takes its edge_clocks tap with it.
@@ -460,33 +496,56 @@ def separate_pins(P,tn):
     edge={e["port"]:e for e in t["clock"].get("edge_clocks",[])}
     pins={p["name"]:p for p in lc["pins"]}
     w,h=t["outline_um"]
-    taken=[(p["layer"],on_track(P,p["layer"],*p["xy_um"]),_pin_h(t,p["name"],pin_tall(P,t))) for p in lc["pins"] if p.get("layer") and p.get("xy_um") and p["name"] not in move]
+    outside={name for name in move if not _pin_inside(P,t,pins[name])}
+    tall=pin_tall(P,t) or bool(outside)
+    taken=[]
+    for p in lc["pins"]:
+        if not p.get("layer") or not p.get("xy_um") or p["name"] in move:continue
+        layer,xy,_,_=_placed_pin(P,t,p)
+        taken.append((layer,xy,_pin_h(t,p["name"],tall)))
     for name in move:
-        layer=pins[name]["layer"];x0,y0=on_track(P,layer,*pins[name]["xy_um"])
+        layer,(x0,y0),_,_=_placed_pin(P,t,pins[name])
         along_x=min(y0,h-y0)<=min(x0,w-x0)    # nearest face S/N: slide in x; E/W: slide in y
-        if not pg_pin_ok(P,t,layer,(x0,y0)):
+        declared=pins[name]["layer"]
+        planned=on_track(P,declared,*pins[name]["xy_um"])
+        blocked=not pg_pin_ok(P,t,declared,planned)
+        if blocked or not pg_pin_ok(P,t,layer,(x0,y0)):
             # PG-AWARE-1: slide along the pin's own layer (a vertical pin moves in y onto legal tracks of the layer
             # below); 2.16 = half the M5/M6 pair pitch, never a multiple of 4.32 (FABLE-HARD-QCHEAD dead end)
-            along_x=bool(P.layers.get(layer,{}).get("dir")=="H") if getattr(P,"layers",None) else False
+            along_x=bool(P.layers.get(declared if blocked else layer,{}).get("dir")=="H") if getattr(P,"layers",None) else False
         sites=[]
-        # DIE-QC-68: a corner pin is nearest to the face it does not sit on (KV kv3_hub_C y 0.416 from N, x 2.144 from W), and
-        # its other coordinate can already be inside the edge margin: try both faces, cross coordinate held inside the margin.
+        # T7: a scalar centre on the outline leaves half the metal outside. First try the same
+        # track inset from the outline. A PG snap can leave the margin, so check the result too.
+        margin=max(.432,_pin_h(t,name,tall)/2)
+        xc=min(max(x0,.432),w-.432);yc=min(max(y0,margin),h-margin)
+
+        def legal(q):
+            if not (.432<=q[0]<=w-.432 and margin<=q[1]<=h-margin):return None
+            q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
+            _,xy,_,_=_placed_pin(P,t,pins[name],q)
+            if not _pin_inside(P,t,pins[name],q) or not _pin_pg_ok(P,t,pins[name],q):return None
+            if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,tall),hb)
+                   for l,b,hb in taken):return q
+            return None
+
+        if name in outside:
+            q=legal((xc,yc))
+            if q:sites.append(q)
+        # DIE-QC-68: try both faces for a corner pin inside the edge margin.
         for ax in (along_x,not along_x):
-            xc=min(max(x0,.432),w-.432);yc=min(max(y0,.432),h-.432)
+            if sites:break
             for n in range(1,200):
                 for sgn in (1,-1):
-                    q=(xc+sgn*n*SEPARATE_STEP_UM,yc) if ax else (xc,yc+sgn*n*SEPARATE_STEP_UM)
-                    if not (.432<=q[0]<=w-.432 and .432<=q[1]<=h-.432):continue
-                    q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
-                    xy=on_track(P,layer,*q)
-                    if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,pin_tall(P,t)),hb) for l,b,hb in taken) and pg_pin_ok(P,t,layer,xy):sites.append(q)
+                    q=legal((xc+sgn*n*SEPARATE_STEP_UM,yc) if ax else (xc,yc+sgn*n*SEPARATE_STEP_UM))
+                    if q:sites.append(q)
                 if sites:break
-            if sites:break
         if not sites:
             # A full band stops that one type at its GRT, never every consumer of the plan: the site stays as planned.
             print(f"LANDING_PIN_SITE_FULL {tn}.{name}: no free site near {x0:g},{y0:g}, site kept",file=sys.stderr)
-            taken.append((layer,(x0,y0),_pin_h(t,name,pin_tall(P,t))));continue
-        q=list(sites[0]);pins[name]["xy_um"]=q;taken.append((layer,on_track(P,layer,*q),_pin_h(t,name,pin_tall(P,t))))
+            taken.append((layer,(x0,y0),_pin_h(t,name,tall)));continue
+        _,xy,_,_=_placed_pin(P,t,pins[name],sites[0])
+        q=list(xy);pins[name]["xy_um"]=q
+        taken.append((layer,xy,_pin_h(t,name,tall)))
         if name in edge:edge[name]["tap_um"]=q
     return t
 
@@ -496,6 +555,8 @@ def io_tcl(P,tn):
     input_clocks={e["port"] for e in t.get("clock",{}).get("edge_clocks",[])}
     out=[]
     for p in c.get("pins",[]):
+        if "outline_um" in t and not _pin_inside(P,t,p):
+            raise ValueError(f"{tn}.{p['name']}: placed pin rectangle outside type outline")
         if p["name"] in input_clocks:continue # existing edge_clock_pins handles these
         x,y=on_track(P,p["layer"],*p["xy_um"])
         out.append(f"place_pin -pin_name {{{p['name']}}} -layer {p['layer']} -location {{{x:.4f} {y:.4f}}} "
