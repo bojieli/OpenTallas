@@ -8915,3 +8915,4 @@
   2026-12-20 16:52:48 ref=refs/heads/coord/state old=84ca13530d1c new=dee9a4493e41 user=ubuntu cwd=/home/ubuntu/coord chain: <- [1697770 /usr/bin/git commit -q -m S81-OVFSTOP-10: t8-dual clean exit; DNC-LIFT dry row -- lanes/posts/S81-OVFSTOP-10.md lanes/evidence/S81-OVFSTOP-10/t8dual_dnc_lift_row_1220.tsv lanes/evidence/S81-OVFSTOP-10] <- [1695506 /bin/bash bin/coord-commit.sh S81-OVFSTOP-10: t8-dual clean exit; DNC-L
 - 2026-12-20 17:00 PST FLEET epyc8 disk 17:00 PST: 98% used, 201 GB free
 - 2026-12-20 17:02 PST FLEET epyc8 scratch2 free 197 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-20 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 196 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
