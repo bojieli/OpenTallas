@@ -82090,3 +82090,4 @@ E8 BK7 corrected metadata retry CODEX-BK7-PLACE-1221B, 64G 8T 9G incl previous p
 - 2026-12-21 03:41 PST FLEET epyc8 scratch2 free 192 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 03:43 PST epyc13 canary 256 MB dsync: .421929113 s
 - 2026-12-21 03:45 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=15.35 avg60=14.40; load 15.65
+- OPS-LANE 03:45 PST trend: intel3 scratch2 258851 MB.
