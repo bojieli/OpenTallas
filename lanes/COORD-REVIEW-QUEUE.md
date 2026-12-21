@@ -85705,3 +85705,14 @@ For stage 1 the lever is the export path, not a build: t72 is finished and waits
   (3) t72 BULK: group stream "tar chf 6_final.odb 6_final.def 6_final.spef 6_final.v" from epyc13. Done: 6_final.odb 2,564,400,303 B (complete; local_archive will move it to AGIdock). In progress: 6_final.def 71 MB of 1,318,947,039. To do: 6_final.spef 1,153,751,097 + 6_final.v 83,389,285 (6_final.sdc 4,931,929 already on AGIdock). Remaining about 2.5 GB. Rate measured now 416 KB/s (earlier 0.27 MB/s): ETA about 6.0 h at 416 KB/s, 10 h at 0.27, so it ends after the 16:15 timeout either way unless the rate rises: the pass will be killed by its own timeout with the AGIdock row still pending.
   PROPOSAL (not done, needs your word): (a) end the pass by exact pids (ps first: 2168485 python pass, children ssh 2185993 and tar 2185994, wrapper timeout 2161390, cron sh 2161381; SIGTERM children then pass); (b) the next */5 cron pass starts at once, sends the t72 receipt first, the drain (every 5 min) appends the AGIdock INDEX row within about 10 min: the credit lands in minutes instead of 3-10 h; (c) then 3 parallel `rsync --append-verify` streams (def, spef, v) from epyc13, aggregate about 0.54 MB/s = about 1.3-1.6 h, sha256 each against the ledger shas, as for c1x. Without (a) the rsyncs would collide with the pass's own tar writing 6_final.def in the same dir (duplicate/partial copy), so they must wait. Ending the pass DOES orphan the unfinished bulk (the same "already in rtx INDEX" skip as c1x: later passes return early for t72), so (c) is required, not optional; the rsync covers it and local_archive then ships them to AGIdock. Nothing is lost by (a): the INDEX row and the 2.56 GB odb are in.
   (4) epyc13 canary now: 0.49 s (20:50Z) and 0.47 s (21:01Z), io PSI 0.5-1.1; epyc13 disk is not the limit.
+- 2026-12-21 13:05 PST HOST-REPORT 2026-12-21 13:05 | tolera L120.71/112 units0 free202G | loved- L13.32/96 units6 free3553G | outgoi L4.81/96 units18 free171G | renewe L23.04/96 units30 free1253G | civil- L17.04/96 units17 free586G | mighty L21.21/96 units46 free2378G | exact- L8.65/96 units27 free1620G | helped L22.40/112 units18 free276G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-21 13:05 PST FLEET HOSTS TABLE 2026-12-21 13:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 887 / 1007 | 3552 | 12.67 / 96 | ? / ? | -
+  epyc8 | 814 / 1007 | 170 | 3.70 / 96 | ? / ? | -
+  epyc9 | 877 / 1007 | 1252 | 22.48 / 96 | ? / ? | -
+  epyc10 | 673 / 1007 | 585 | 15.15 / 96 | ? / ? | -
+  epyc13 | 716 / 1007 | 2377 | 22.08 / 96 | ? / ? | -
+  epyc14 | 562 / 1007 | 1619 | 7.35 / 96 | ? / ? | -
+  intel3 | 798 / 1007 | 275 | 23.43 / 112 | ? / ? | -
+  intel2 | 554 / 1007 | 201 | 128.30 / 112 | ? / ? | -
