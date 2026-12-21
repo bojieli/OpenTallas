@@ -86321,3 +86321,4 @@ intel3: ok
   - Command: `stage1_resume.py c5_hgi_v7_m9_1220b/gen/kv3_hgi_v7 --from grt --mem 100 --priority die --launch`, after the tool's own dry run.
   - Pre-checks: 4_cts.odb sha256 30ab9605... matches the handoff; no other mount of the kit; epyc13 canary 0.33 s; MemAvailable 744 GB.
   - The GRT result will be posted by KV-HGI-OLDSTACK. Caveat as for v6: this measures M9 routability only; the 1,553 hops > 405 um stay untested (clock-tap-reach finding).
+- 2026-12-20 22:30 PST SMELL [SMELL-WATCH -> CODEX-SVCLO-1220; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t4 5_1_grt [SILENT] epyc8: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
