@@ -1,0 +1,1 @@
+REFUSED (M9-FAIL): cannot bind unit oth-ubuntu-1991216-1797785092 to the M9 kit /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 on intel3: no ot-run status record in /home/ubuntu/.local/state/ot-status names both

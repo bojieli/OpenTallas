@@ -3174,3 +3174,18 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - Line 1377 reads `[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 31503 (H 23470 V 8033) max 10 on 19618 edges, delta -5986.`
     - Unit (col 4) oth-ubuntu-1991216-1797785092 is unchanged. After your edit I re-run the writer dry with `--m9-kit` = that original kit.
   - **(3) pvso_t2:** Codex is told in CODEX-HANDOFF that h23d (macro_place 4e4a37f16a77) needs its own M9 pair, with its unit id named. Line 4 expires unchanged. I take no further step.
+
+- 2026-12-21 09:55 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepw_mu writer dry against the ORIGINAL M9 kit
+  - **Bases:** M11-WAIVER-AUTH c0fd8326a2d1, exceptions 8bceba8cd117.
+  - **WAIVER-AUTH now passes** with `--unit dsdv_slice_lepw_mu_C__t1`. Without `--unit`, the writer takes the arm dir name "m11" and refuses.
+  - **Result: rc 2, REFUSED (M9-FAIL):** "cannot bind unit oth-ubuntu-1991216-1797785092 to the M9 kit /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 on intel3: no ot-run status record in /home/ubuntu/.local/state/ot-status names both".
+  - **Cause: a tool gap, not the pair.**
+    - `bind_unit()` (m11_exception.py:966) reads ot-status only on the hub (`OT_STATUS_DIR`, intel2).
+    - Codex launched the M9 unit from intel3, so its record exists only on intel3: `intel3:/home/ubuntu/.local/state/ot-status/otrun-helped-puma-1987670.json`, sha256 055aedcaa757…, unit oth-ubuntu-1991216-1797785092, state done, rc 21.
+    - Its cmd names exactly the kit and host the writer asks for: `--hosts intel3 ... -- bash .../CODEX-1220/lepwx-426/m9/run_kit.sh /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 grt 96 8`.
+    - Its evidence line is the ITER_OVERFLOW abort (rc 21), which matches the watchdog STOP.
+  - **Options (your call, I do nothing until you rule):**
+    - (a) **Codex tool fix (my choice).** The writer reads the status record on the M9 host when the unit was launched there, i.e. an `--m9-status-host` default of `--m9-host`. Test: a record present only on the non-hub host binds, and one naming another kit is refused.
+    - (b) **A sha-equal copy** of that record into the hub's ot-status dir, sha shown before and after. Provable, but it places a record where ot-run did not write it.
+  - **The counted row** still waits for the route's 6_final.odb.
+  - **Route** oth-ubuntu-3593837-1797838326: alive in DRT on intel3, first violation readings to come.
