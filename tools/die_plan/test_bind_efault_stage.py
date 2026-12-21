@@ -268,3 +268,122 @@ def test_rtl_equivalence_bench(tmp_path):
     r = subprocess.run(["bash", str(ROOT / "rtl/test/kv_efault_stage_1120/run.sh"), str(tmp_path / "tb")],
                        capture_output=True, text=True, timeout=600)
     assert r.returncode == 0 and "SUMMARY fail 0" in r.stdout, r.stdout + r.stderr
+
+
+def test_fixed_depth_preserves_report_cycle_across_floorplans():
+    def plan(exact, boxes, **kw):
+        return ES.plan_cell(cfg(**kw), "t", "u_efault", cell(["a"]), {"a": (0, 0)}.get,
+                            {"u_efault": {"at_um": [900, 0], "fixed_depth": exact}}, boxes)
+
+    box = [(250.0, -50.0, 350.0, 100.0)]
+    for boxes in (box, [], None):
+        p = plan(3, boxes)
+        assert (p["depth"], p["age_new"], len(p["chains"][0]["regs_um"])) == (3, 10, 3)
+        assert p["max_hop_um"] <= 300
+    assert plan(2, [])["age_new"] == 9
+    with pytest.raises(ValueError, match="no off-macro station sites"):
+        plan(2, box)
+    for bad in (True, False, None, -1, "3", 3.0, 1):
+        with pytest.raises(ValueError, match="fixed_depth"):
+            plan(bad, [])
+    with pytest.raises(ValueError, match="fixed_depth"):
+        plan(3, box, depth=4)
+    direct = {"u_efault": {"fixed_depth": 0}}
+    p = ES.plan_cell(cfg(), "t", "u_efault", cell(["a"]), {"a": (0, 0)}.get, direct)
+    assert (p["depth"], p["age_new"], p["chains"][0]["regs_um"]) == (0, 7, [])
+
+
+@needs_yosys
+def test_fixed_depth_bound_receipt(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_HCPARAM_ALL", "0")
+    sites = {"ts": {"u_efault": dict(SITES["ts"]["u_efault"], fixed_depth=3)}}
+    key = {"types": ["ts"], "reach_um": 300, "sites": sites}
+    out = tmp_path / "fixed"
+    assert _bind(_plan(tmp_path, key), out, "elab", "bind", "verify") == 0
+    rec = json.loads((out / "bind_efault_stage.json").read_text())["types"]["ts"]["u_efault"]
+    assert (rec["depth"], rec["age_new"], rec["flops"]) == (3, 7, 12)
+    rtl = (out / "rtl/bt_ts.sv").read_text()
+    assert rtl.count("ot_dp_dly_keep #(.W(1), .D(3)) u_efs3_efault_") == 4
+    assert "ot_dp_efault #(.AGE(7), .N(4)) u_u_efault" in rtl
+
+
+@pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("vvp")), reason="needs iverilog and vvp")
+def test_fixed_depth_observable_fault_cycle(tmp_path):
+    # Moving one macro permits D=2 where the deployed D=3 was needed. Exercise
+    # the boundary output register too, including reset-less delay contents.
+    import bind_pad_tail_split as TS
+
+    def arm(name, boxes, **site):
+        p = ES.plan_cell(cfg(), "t", "u_efault", cell(["a"]), {"a": (0, 0)}.get,
+                         {"u_efault": dict(at_um=[900, 0], **site)}, boxes)
+        return f"""
+    wire tap_{name}, fault_{name}, q_{name}, valid_{name};
+    ot_dp_dly_keep #(.D({p['depth']})) d_{name}(.clk(clk), .d(src), .q(tap_{name}));
+    ot_dp_efault #(.AGE({p['age_new']})) e_{name}(.clk(clk), .rst_n(rst_n), .eq(tap_{name}), .fault(fault_{name}));
+    ot_dp_st s_{name}(.clk(clk), .rst_n(rst_n), .d(fault_{name}), .ea(rst_n), .q(q_{name}), .eq(valid_{name}));
+"""
+
+    arms = arm("old", [(250, -50, 350, 100)]) + arm("auto", []) + arm("fixed", [], fixed_depth=3)
+    tb = tmp_path / "compare.sv"
+    tb.write_text(bind.CELLS + "\n" + TS.KEEP_CELL + """
+module compare;
+    reg clk=0, rst_n=1, src;
+    integer i, j;
+""" + arms + """
+    task tick; begin #2; clk=1; #1; clk=0; #1; end endtask
+    initial begin
+        for (j=0; j<3; j=j+1) begin
+            rst_n=0; src=1'bx; tick;
+            if ({q_old, q_fixed, valid_old, valid_fixed} !== 4'b0) $fatal(1, "reset");
+            rst_n=1;
+            for (i=1; i<=18; i=i+1) begin
+                src = (i <= 7) ? 1'bx : 1'b1;
+                if (i==8 && j==0) src=0;
+                if (i==8 && j==1) src=1'bx;
+                tick;
+                if (q_old !== q_fixed || valid_fixed !== 1 || valid_old !== 1) $fatal(1, "cycle");
+                if (i<12 && q_fixed !== 0) $fatal(1, "early fault");
+                if (i>=12 && q_fixed !== ((j==0) ? 1'b1 : (j==1) ? 1'bx : 1'b0)) $fatal(1, "sticky fault");
+                if (i==11 && j==0 && q_auto !== 1) $fatal(1, "missed one-cycle shift");
+            end
+        end
+        $display("MATCH");
+    end
+endmodule
+""")
+    exe = tmp_path / "compare.vvp"
+    subprocess.run(["iverilog", "-g2012", "-s", "compare", "-o", exe, ROOT / "rtl/lib/ot_dp_efault.sv", tb],
+                   check=True, timeout=30)
+    assert "MATCH" in subprocess.check_output(["vvp", exe], text=True, timeout=30)
+
+
+def test_fixed_depth_requires_emitted_target():
+    key = cfg(sites={"t": {"u_efault": {"fixed_depth": 3}}})
+    ES.verify_fixed_depths(key, {"t": {"u_efault": {"depth": 3}}})
+    for records in ({}, {"t": {}}, {"t": {"u_efault": {"depth": 2}}}):
+        with pytest.raises(ValueError, match="fixed_depth"):
+            ES.verify_fixed_depths(key, records)
+    ES.verify_fixed_depths(cfg(sites=SITES), {})
+
+
+@needs_yosys
+@pytest.mark.parametrize("scope, stale, probe_top", [
+    ("ta", None, "1"), ("ts", None, "1"), ("ts", "cell", "0"),
+    ("ts", "cell", "1"), (None, "type", "1"), (None, "cell", "1"),
+])
+def test_fixed_depth_bind_scope(tmp_path, monkeypatch, scope, stale, probe_top):
+    monkeypatch.setenv("OT_HCPARAM_ALL", "0")
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "")
+    monkeypatch.setenv("OT_BIND_PROBE_TOP", probe_top)
+    sites = {"ts": {"u_efault": dict(SITES["ts"]["u_efault"], fixed_depth=3)}}
+    if stale == "type":
+        sites["missing"] = {"u_efault": {"fixed_depth": 3}}
+    elif stale == "cell":
+        sites["ts"]["missing"] = {"fixed_depth": 3}
+    plan = _plan(tmp_path, {"types": ["ts"], "reach_um": 300, "sites": sites})
+    out = tmp_path / "out"
+    assert _bind(plan, out, "elab") == 0
+    args = ["bind", str(plan), "--out", str(out), "--mem", "4", "--strict"]
+    if scope:
+        args.extend(["--types", scope])
+    assert bind.main(args) == int(stale is not None)

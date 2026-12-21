@@ -4554,6 +4554,13 @@ class Binder:
             files.extend(self._native_glue.files)
         if getattr(self, "emit_gaps", None):
             return files                          # --all-gaps: gaps recorded; no bound top from an incomplete type set
+        # Validate the selected monitor depths before a probe without a top can return.
+        if getattr(self, "pc", None) is not None and self.pc.efs_cfg is not None:
+            import bind_efault_stage as ES
+            try:
+                ES.verify_fixed_depths(self.pc.efs_cfg, self.pc.efs_rec, only)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         scope = None
         if getattr(self, "probe_only", None):
             if os.environ.get("OT_BIND_PROBE_TOP", "1") == "0":
