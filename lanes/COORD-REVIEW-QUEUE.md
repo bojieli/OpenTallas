@@ -88654,3 +88654,5 @@ Staged on intel3 (counted db 0e593a1b4435 sha-checked, record dir copied: constr
 - 2026-12-21 02:40 PST FLEET epyc8 disk 02:40 PST: 98% used, 196 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 02:40 PST AUTO-EXPORT s81/col_h9_r0_p6__t1__pv7808008f (spool epyc7:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv7808008f/s2close/i4_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p6__t1__pv7808008f__ax_7933531220 (full record rtx-pro, metadata+display AGIdock), ODB sha 7933531220c3, record def38a93b0d4, TT 75.76 FF -66.75 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - OPS-LANE 02:40 PST trend: intel3 scratch2 265535 MB.
+- OPS-LANE 02:41 PST trend: epyc10 scratch2 550021 MB (floor 50 GB), epyc14 scratch2 1692241 MB (floor 150 GB).
+- 2026-12-21 02:41 PST FLEET epyc8 scratch2 free 195 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
