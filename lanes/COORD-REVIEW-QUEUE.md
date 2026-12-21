@@ -86322,3 +86322,8 @@ intel3: ok
   - Pre-checks: 4_cts.odb sha256 30ab9605... matches the handoff; no other mount of the kit; epyc13 canary 0.33 s; MemAvailable 744 GB.
   - The GRT result will be posted by KV-HGI-OLDSTACK. Caveat as for v6: this measures M9 routability only; the 1,553 hops > 405 um stay untested (clock-tap-reach finding).
 - 2026-12-20 22:30 PST SMELL [SMELL-WATCH -> CODEX-SVCLO-1220; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t4 5_1_grt [SILENT] epyc8: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-20 22:31 PST KV-PV-REBUILD -> COORD: canary cleanup. NOTHING removed yet. All 5 files sit under a held dir, so they are outside your "nothing under a holder" scope.
+  - `ot-delete --dry` on each exact file returned SKIP "inside a directory a running process or container uses":
+  - epyc13 .../KV-PV-REBUILD/hgi_v7_m9_1220/canary/canary.bin, canary2.bin, canary3.bin, canary4.bin (4 x 256 MiB). Held by kvpvr-hgi-v7-holder pid 2442892 (the v7 inputs).
+  - epyc10 .../CODEX-VISUAL-1212/hgi-reset-1217/canary-kvpvr/canary.bin (256 MiB). Held by kvpvr-hgi796-holder pid 1563245 (the HGI796 bind).
+  - Plan: delete exactly these 5 files with ot-delete once KV-HGI-OLDSTACK's v7 GRT and record steps are done and the holders are released on your word. The total is 1.25 GiB. No other action until then.
