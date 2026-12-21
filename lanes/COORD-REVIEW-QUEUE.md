@@ -86277,3 +86277,14 @@ FIX is not a ledger row: a real merged-layout DRC of cbx_q10__cl94a12200_h with 
 - 15:22 DIE-QC epyc14 scratch2 free 1636 GB, falling -1 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-21 15:22 PST FLEET epyc8 scratch2 free 169 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-21 15:23 PST RESULT [AUTO-CLOSE stage2_queue, tolerant-swine] dp_col_h9_r1__t1__clf32cde8d__pvee46d7b8: FAILED: clock: step failed: incremental route failed (ins/route.log); pads: step failed: REFUSED: all 802 supplied rows were skipped, e.g. OT_HEI skip no_site capture u_bound.u_u_e8w.u_view.u_ha/t[5]: 0 of 2 within 20 um (0 setup ends, 802 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": 63.95, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -94.42, "internal_hold_ends": 3930, "port_hold_ends_parent": 1579, "passed": false} | final {"tt_wns_ps": 64.37, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -28.43, "internal_hold_ends": 802, "port_hold_ends_parent": 1589, "passed": false} | steps: clock -> step failed: incremental route failed (ins/route.log); pads -> KEEP: margin -94.42 -> -28.43, failing ends 3930 -> 877; pads -> KEEP: margin -28.43 -> -28.43, failing ends 877 -> 821; pads -> KEEP: margin -28.43 -> -28.43, failing ends 821 -> 807; pads -> KEEP: margin -28.43 -> -28.43, failing ends 807 -> 802; pads -> step failed: REFUSED: all 802 supplied rows were skipped, e.g. OT_HEI skip no_site capture u_bound.u_u_e8w.u_view.u_ha/t[5]: 0 of 2 within 20 um (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r1__t1__clf32cde8d__pvee46d7b8/s2close/S2CLOSE.json)
+- OPS-LANE 15:24 PST trend: intel3 scratch2 292871 MB.
+- 2026-12-21 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 77% 1.6T; epyc9 82% 1.3T; epyc10 92% 593G; epyc7 53% 3.5T; intel3 92% 287G;
+# UNIT-FAIL 2026-12-21 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-bays51.service,codex-check51.service,codex-truth51.service,codex-wire51.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
