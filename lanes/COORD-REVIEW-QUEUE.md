@@ -83232,3 +83232,4 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 80d23375acdb666aefd262f5744c8fa36a8f3e36f63bb
 - OPS-LANE 06:39 PST trend: epyc10 scratch2 619177 MB (floor 50 GB), epyc14 scratch2 1678950 MB (floor 150 GB).
 - 2026-12-21 06:40 PST FLEET epyc8 disk 06:40 PST: 98% used, 207 GB free
 - OPS-LANE 06:41 PST trend: intel3 scratch2 245560 MB.
+- 2026-12-21 06:42 PST FLEET hourly rt/current promotion: e2b6ec1f8fa4 -> 2fd5b9178419 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
