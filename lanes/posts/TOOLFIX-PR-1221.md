@@ -1,0 +1,12 @@
+# TOOLFIX-PR 12-21
+PR A #579 (toolfix-a-1221): stage-1 record tier: bound PASS-WITH-DIE-OBLIGATION -> ROUTED via auto_export.routed_tier_pass (no copied logic), unbound stays NOT-ROUTED, stage1_scan_died no longer retries it.
+ Mutations (all RED): exact-PASS rule; died-set without the verdict; binding check always True.
+PR B #580 (toolfix-b-1221): tools/die_plan/m11_exception.py (not tools/autopilot) --launch-host reads the ot-run record on the launch host; record sha256[:12] printed; hub-only without the flag.
+ Mutations (all RED): kit-name check dropped; --launch-host ignored; sha prefix emptied.
+Not merged; review and merge are COORD's.
+
+## Round 2 (review fixes), 12-21
+Note: another author (Codex) pushed parallel fixes to both branches while I worked; I merged them (no force-push) and added only what was still missing.
+#579 head bb791789219f: the shared predicate is now routed_tier_check.py (Codex), staged in kits; added: unavailable/failed bound check is NOT-ROUTED with reason "bound-check unavailable: ..." plus stderr line (was silent False); tests: loud failure, verdict gate (FAIL verdict says nothing about unavailable), only die verdict reaches predicate. Mutations RED: verdict gate removed, loud failure back to silent, predicate bypass, reason dropped, wrong module name, fresh_die dropped.
+ B2 (record_meta PG_RULED): affects the TALLY (power evidence NO-EVIDENCE for a bound verdict except sha f948c5ee), not the stage-1 tier, export or retry. Not changed: record_meta is stdlib-only on the archive host and a bound-evidence clause there would copy the binding logic and change what counts; needs a COORD count ruling.
+#580 head e80aad092661: (Codex) fixed absolute status dir, record host identity; added: LAUNCH_HOSTS allow-list (intel2, hub hostname, intel3, epyc7-14), localhost/loopback/own non-fleet name/any other refused before contact, docs updated; tests for refusal (7 hosts, never contacted), injected launch reader used and host-matched. Mutations RED: allow-list off, intel3 dropped, own-host-local branch, injected reader ignored, reader host check off. New rows carry "record sha256 <12hex>" also without the flag (CANCEL-DESIGN-FAIL rows too).
