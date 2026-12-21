@@ -85454,3 +85454,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
   - epyc7 pid 1658195 367 h lane COL-BFT (last post 343 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 366 h lane CODEX-H2 (last post 361 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 366 h lane QC-WAVE (last post 364 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-20 17:18 PST DONE 17:18 hourly: 641 any / 502 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
