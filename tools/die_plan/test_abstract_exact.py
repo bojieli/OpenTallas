@@ -324,3 +324,84 @@ def test_stack_patch_requires_complete_unambiguous_same_port_coverage():
     ]:
         rows = prefix + boundary + [candidate, "END", "END a"]
         assert AE.omit_enclosed_stack_rects(rows, [candidate]) == (rows, [])
+
+
+def _vs_window():
+    # S81 VS u[234] and the u[252] M4 jog translated to the fixture pin.
+    # Include real metal 36 nm away, inside the wider keepout, and a V4 cut.
+    return exact(m4=("0.037 19.904 0.179 19.928", "0.313 20.060 0.455 20.084"),
+                 m5=("0.037 19.904 0.061 19.928",)).replace("0.5 20.024", "0.569 20.024").replace(
+        "  OBS\n", "  OBS\n    LAYER V4 ;\n     RECT  0.048 19.904 0.072 19.928 ;\n")
+
+
+def test_regrow_wide_obs_vs_window(tmp_path):
+    import hashlib
+    src, default, opt = [tmp_path / n for n in ("src", "default", "opt")]
+    src.write_text(_vs_window())
+    AE.regrow(src, default, ["M4", "M5"])
+    assert hashlib.sha256(default.read_bytes()).hexdigest() == "26664feb1d2d2375c65f8c04f444e16045e906d9f323ed44b78731fa88e5be83"
+    assert (0, 19856, 227, 19952) in _obs(default)["M4"]
+    AE.regrow(src, opt, ["M4", "M5"], wide_obs_clearance=True)
+    old, new = _obs(src), _obs(opt)
+    assert not AE.K.union_minus(old["M4"], new["M4"])
+    assert (37, 19904, 179, 19928) in new["M4"]
+    assert (313, 20060, 455, 20084) in new["M4"]
+    assert max(r[3] for r in new["M4"] if r[1] < 20000) == 19928
+    assert _obs(default)["M5"] == new["M5"]   # adjacent-layer pin access stays unchanged
+    assert old["V4"] == new["V4"]
+    assert src.read_text().split("  OBS")[0] == opt.read_text().split("  OBS")[0]
+
+
+def test_wide_obs_cli_transposed_m5(tmp_path):
+    # Rotate the same geometry to M5, with an M4 routing layer in the detail.
+    src, detail, out, rec = [tmp_path / n for n in ("src", "detail", "out", "receipt")]
+    def rotate(text):
+        return text.replace("LAYER M4", "LAYER TMP").replace("LAYER M5", "LAYER M4").replace(
+            "LAYER TMP", "LAYER M5").replace("0 20 0.5 20.024", "20 0 20.024 0.5")
+    src.write_text(rotate(blanket()))
+    detail.write_text(rotate(exact(m4=("19.904 0.037 19.928 0.179",))))
+    args = ["form", "--base", str(src), "--detail", str(detail), "--out", str(out), "--receipt", str(rec)]
+    assert AE.main(args) == 0
+    assert "wide_obs_clearance_nm" not in json.loads(rec.read_text())
+    assert (19856, 0, 19952, 227) in _obs(out)["M5"]
+    assert AE.main(args + ["--wide-obs-clearance"]) == 0
+    assert json.loads(rec.read_text())["wide_obs_clearance_nm"] == {"M4": 72, "M5": 72}
+    assert max(r[2] for r in _obs(out)["M5"] if r[0] < 20000) == 19928
+
+
+def test_vs_spacing_replay(tmp_path):
+    """Replay the T72 violation with the unchanged VS pin, neighbors and parent route.
+    The remote VQ endpoint is represented by a BTerm outside the spacing window.
+    """
+    import shutil
+    import subprocess
+    import pytest
+
+    root = Path(__file__).resolve().parent
+    fixture = root / "fixtures/t72_vs_m4"
+    tech = root.parents[1] / "physical/common_flow/stack13/stack13.lef"
+    exact = fixture / "exact.lef"
+    if not shutil.which("openroad"):
+        pytest.skip("OpenROAD required for the one-net DRC replay")
+    for wide in (False, True):
+        lef = tmp_path / f"{wide}.lef"
+        AE.regrow(exact, lef, ["M4"], wide_obs_clearance=wide)
+        assert not AE.K.union_minus(_obs(exact)["M4"], _obs(lef)["M4"])
+        assert lef.read_text().split("  OBS")[0] == exact.read_text().split("  OBS")[0]
+        rpt = lef.with_suffix(".rpt")
+        tcl = lef.with_suffix(".tcl")
+        tcl.write_text(f"""read_lef {{{tech}}}
+read_lef {{{lef}}}
+read_def {{{fixture / 'clip.def'}}}
+source {{{fixture / 'make_tracks.tcl'}}}
+set_routing_layers -signal M2-M11
+pin_access
+drt::check_drc -output_file {{{rpt}}}
+""")
+        subprocess.run(["openroad", "-threads", "1", "-exit", "-no_init", str(tcl)], check=True, cwd=tmp_path)
+        text = rpt.read_text().strip()
+        if wide:
+            assert not text
+        else:
+            assert text.count("violation type: Metal Spacing") == 1
+            assert "(596.0650, 494.7240) - (596.2920, 494.7720) on Layer M4" in text
