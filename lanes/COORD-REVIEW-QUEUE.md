@@ -85840,3 +85840,4 @@ intel3: ok
   intel3 | 848 / 1007 | 292 | 20.19 / 112 | ? / ? | -
   intel2 | 121 / 1007 | 425 | 307.22 / 112 | ? / ? | -
 - 2026-12-20 20:05 PST FLEET epyc8 scratch2 free 191 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-20 20:05 PST HOST-REPORT 2026-12-20 20:05 | tolera L306.80/112 units0 free426G | loved- L164.99/96 units19 free3847G | outgoi L20.32/96 units21 free192G | renewe L16.64/96 units30 free1403G | civil- L23.66/96 units27 free605G | mighty L36.65/96 units46 free2738G | exact- L14.33/96 units28 free1756G | helped L18.81/112 units15 free293G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
