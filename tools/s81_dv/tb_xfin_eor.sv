@@ -29,6 +29,33 @@ module tb_xfin_eor;
         end
     endtask
 
+    // Reset entirely between rising edges, with one issued result and
+    // more copies pending. The external pulse clears rs asynchronously.
+    // Its internal release takes two clocks even after rst_n rises.
+    task pulse_reset;
+        integer i;
+        begin
+            if (a.e_v_q !== 1 || base[98] !== 1 || (|a.epd) !== 1)
+                $fatal(1, "Missing pending traffic before reset");
+            #1; rst_n = 0;
+            #1; check_outputs();
+            if (a.e_v_q !== 0 || a.epd !== 0 || base[98] !== 1)
+                $fatal(1, "Legacy reset or synchronous output changed");
+            #1; rst_n = 1;
+            #1; check_outputs();
+            valid = 0;
+            for (i = 0; i < 4; i = i + 1) begin
+                if (a.rstn !== (i >= 2) || b.rstn !== (i >= 2))
+                    $fatal(1, "Unexpected internal reset at recovery edge %0d", i);
+                #1; clk = 1;
+                #1; check_outputs();
+                if (base[98] !== 0) $fatal(1, "Stale result after reset");
+                #1; clk = 0;
+            end
+            $display("PASS between-edge reset with pending results");
+        end
+    endtask
+
     initial begin
         #1; rst_n = 0;
         repeat (4) begin #2; clk = 1; #1; clk = 0; end
@@ -52,6 +79,17 @@ module tb_xfin_eor;
             if (n == 65535 && count != 16384) $fatal(1, "Expected 16384 results, got %0d", count);
             #2; clk = 0;
         end
+        // Flush stress traffic and start a fresh four-copy transaction.
+        rst_n = 0; valid = 0; go = 0;
+        repeat (5) begin #2; clk = 1; #1; clk = 0; end
+        rst_n = 1;
+        repeat (5) begin #2; clk = 1; #1; clk = 0; end
+        valid = 4'b1111;
+        #2; clk = 1; #1; clk = 0;
+        valid = 0;
+        #2; clk = 1; #1; clk = 0;
+        check_outputs();
+        pulse_reset();
         $display("PASS cycles %0d results %0d", n, count);
         $finish;
     end

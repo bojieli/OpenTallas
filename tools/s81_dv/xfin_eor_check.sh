@@ -12,6 +12,7 @@ compile() {
 }
 compile
 vvp "$d/sim" | tee "$d/base.log"
+grep -q "^PASS between-edge reset" "$d/base.log"
 grep -q '^PASS cycles 80000 ' "$d/base.log"
 compile -DOT_S81DV_MUT_EOQ
 if vvp "$d/sim" > "$d/negative.log"; then
