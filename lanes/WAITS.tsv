@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-14 13:01:05	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t3g/gen/ot_s81sl_leaf__t3:cts	0	665	no	-
-2026-12-14 13:27:13	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1809	yes	-
 2026-12-14 13:31:14	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t3g/gen/ot_s81sl_leaf__t3:grt	124	1809	yes	-
 2026-12-14 13:51:20	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	1	1446	no	-
 2026-12-14 13:57:21	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t3g/gen/ot_s81sl_leaf__t3:grt	1	1566	no	-
