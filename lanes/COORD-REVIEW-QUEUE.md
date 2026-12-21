@@ -85558,3 +85558,4 @@ Result vs prediction: the clock-leaf EOL M2 marker and the M4 EOL pair marker ar
 - OPS-LANE 12:58 PST epyc13 canary 256 MB dsync: .951232696 s
 - OPS-LANE 12:58 PST trend: intel3 scratch2 281908 MB.
 - OPS-LANE 12:59 PST trend: epyc10 scratch2 594388 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
+- 2026-12-21 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
