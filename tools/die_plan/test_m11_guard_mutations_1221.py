@@ -95,11 +95,11 @@ KIT = "/r/arm/gen/unit_a"
 ])
 def test_relay_needs_another_host_and_the_exact_unit(monkeypatch, name, src, dst, unit):
     monkeypatch.setattr(X, "placed_db", lambda kit: "/r/arm/gen/unit_a/run/6_final.odb")
-    d = FakeFs(dst)
+    s, d = FakeFs(src), FakeFs(dst)
     with pytest.raises(X.Refused) as e:
-        X.relay_final(FakeFs(src), d, FakeFs("hub"), KIT, "/log", "/mp", unit, "S81")
+        X.relay_final(s, d, FakeFs("hub"), KIT, "/log", "/mp", unit, "S81")
     assert e.value.code == "RELAY" and "need a different destination host and the exact kit unit" in str(e.value)
-    assert d.asked == []             # nothing was hashed or read before the refusal
+    assert s.asked == [] and d.asked == []          # nothing was hashed on either side before the refusal (the source is hashed first: this is the check that tells)
 
 
 def test_relay_first_line_passes_a_different_host_and_the_exact_unit(monkeypatch):

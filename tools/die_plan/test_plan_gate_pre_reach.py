@@ -103,7 +103,7 @@ def _check_args(tmp_path, plan_value, baseline_value=None):
     args = ["check", "--tree", str(tmp_path), "--tier", "block"]
     for c in G.CLASSES:
         args.extend(["--skip", c])
-    for option, value in (("--baseline-plan", baseline_value if baseline_value is not None else 460), ("--plan", plan_value)):
+    for option, value in (("--baseline-plan", 460 if baseline_value is None else baseline_value), ("--plan", plan_value)):
         path = tmp_path / option.strip("-")
         path.write_text(json.dumps({"partition_types": {"t": fixture(value)}}))
         args.extend([option, str(path)])
@@ -131,3 +131,12 @@ def test_non_finite_hop_in_the_plan_is_unchecked_fail_not_a_pass(tmp_path, monke
     rc = G.main(_check_args(tmp_path, float("nan")))
     log = capsys.readouterr().out
     assert "FAIL ADV-C2-REACH-UNCHECKED" in log and rc == 1, log
+
+
+def test_non_finite_hop_in_the_baseline_is_unchecked_fail_not_a_pass(tmp_path, monkeypatch, capsys):
+    """adv_c2_reach: a NaN baseline hop makes `distance > was` False, which would read as LISTED (no FAIL); it must raise and fail closed"""
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    rc = G.main(_check_args(tmp_path, 470, baseline_value=float("nan")))
+    log = capsys.readouterr().out
+    assert "FAIL ADV-C2-REACH-UNCHECKED ValueError" in log and "non-finite reader-start hop" in log and rc == 1, log

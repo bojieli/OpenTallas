@@ -796,6 +796,7 @@ def test_stale_pg_retains_measured_blocking_defects(tmp_path, monkeypatch):
     (dict(verdict="FAIL", blocking=True), "FAIL"),                   # blocking flag with a FAIL verdict
     (dict(verdict="REPORT", blocking=True, blocking_defects=[dict(inst="u")]), "FAIL"),      # blocking defects alone keep FAIL
     (dict(verdict="REPORT", blocking=True), "NOT RUN"),                                      # a blocking flag without defects does not
+    (dict(verdict="REPORT", blocking_defects=[dict(inst="u")]), "NOT RUN"),                  # defects listed without the blocking flag do not
 ])
 def test_stale_extractor_verdict_keeps_a_measured_failure(tmp_path, monkeypatch, old, verdict):
     monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(old, tcl_sha256="old"))
