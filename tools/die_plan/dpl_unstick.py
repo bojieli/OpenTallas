@@ -12,7 +12,9 @@ Experimental OT_DPL_SPREAD=1 at generation time reserves actual site spans for d
 before DPL. Requires single-site horizontal rows, no regions/groups and python3.
 OT_DPL_ROW_SEED=1 instead seeds all movable cells, including cells displaced by
 one rectangular fence. Requires python3, a uniform horizontal CORE grid and
-single-height movable cells. Refuses a seed over 400 um from the post-hook cell.
+single-height movable cells. OT_DPL_ROW_SEED=pressure prioritizes cells
+in congested row neighborhoods before the wide-first sort. Both modes refuse
+a seed over 400 um from the post-hook cell.
 
 Experimental OT_DPL_RELEASE_ROUTER_BRIDGES=<exact kit directory name> at generation
 time releases single-load INV/BUF cells seeded outside the XG ring router region
@@ -41,12 +43,18 @@ def install(kd, tcl=HERE / TCL):
     if "-use_diamond_legalizer" not in eff.get("DETAIL_PLACEMENT_ARGS", (0, ""))[1]:
         return False
     spread = os.environ.get("OT_DPL_SPREAD") == "1"
-    row_seed = os.environ.get("OT_DPL_ROW_SEED") == "1"
+    mode = os.environ.get("OT_DPL_ROW_SEED")
+    row_seed = mode in ("1", "pressure")
     if spread and row_seed:
         raise ValueError("choose only one of OT_DPL_SPREAD and OT_DPL_ROW_SEED")
     hook = Path(tcl).read_bytes()
     if row_seed:
         template = (HERE / "dpl_row_seed.tcl").read_bytes()
+        if mode == "pressure":
+            call = b"exec python3 -I -c $helper $input $output"
+            if template.count(call) != 1:
+                raise ValueError("expected one row seed helper invocation")
+            template = template.replace(call, call + b" --pressure")
         python = (HERE / "dpl_row_seed.py").read_bytes()
         hook += b"\n" + template.replace(b"@PYTHON@", base64.b64encode(python))
     if spread:
