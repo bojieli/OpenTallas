@@ -2345,6 +2345,19 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     return res
 
 
+def read_face_pins(path):
+    """Read a plan pin list or a legacy kit envelope, retaining every declared row."""
+    data = json.loads(Path(path).read_text())
+    if isinstance(data, dict):
+        data = data.get("pins")
+    if not isinstance(data, list):
+        raise ValueError(f"face_guard: expected a pin list or an object with a pins list in {path}")
+    for i, row in enumerate(data):
+        if not isinstance(row, dict) or not isinstance(row.get("bus"), str) or not row["bus"].strip():
+            raise ValueError(f"face_guard: invalid pin bus at row {i} in {path}")
+    return data
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("netlist")
@@ -2362,7 +2375,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     stf = a.straps or (str(Path(a.pins).parent) if a.pins else None)
     sl = kit_strap_list(Path(stf).parent if stf.endswith(".json") else stf) if stf else []
-    pins = json.loads(Path(a.pins).read_text()) if a.pins else None
+    pins = read_face_pins(a.pins) if a.pins else None
     ftf = a.ft or (str(Path(a.pins).with_name("ft_stations.txt")) if a.pins else None)
     ft1 = read_ft1(ftf) if ftf and Path(ftf).exists() else set()
     bd = a.budget_dir or (str(Path(a.pins).parent) if a.pins else None)

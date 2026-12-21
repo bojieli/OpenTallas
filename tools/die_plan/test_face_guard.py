@@ -1729,3 +1729,32 @@ endmodule
         assert face_guard.guard(mutant, "top", land=spec, types=types)["verdict"] == "FAIL"
     paired = buffered.replace("BUFx12f", "INVx1").replace(f"BUFx2{_X} \\far/", f"INVx1{_X} \\far/")
     assert face_guard.guard(paired, "top", land=spec, types=types)["verdict"] == "PASS"
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_pins_cli_accepts_envelope_without_losing_checks(tmp_path, wrapped):
+    net = tmp_path / "top.v"
+    net.write_text(NET_OK)
+    pins = tmp_path / "pins.json"
+    out = tmp_path / "report.json"
+    rows = [{"bus": b, "bit": bit} for b in ("a", "o") for bit in range(2)]
+    payload = {"pins": rows, "source": "kit"} if wrapped else rows
+    args = [str(net), "--pins", str(pins), "--out", str(out)]
+    pins.write_text(json.dumps(payload))
+    assert face_guard.main(args) == 0
+    assert json.loads(out.read_text())["planned_bits"] == 4
+    rows.append({"bus": "absent", "bit": None})
+    pins.write_text(json.dumps(payload))
+    assert face_guard.main(args) == 1
+    assert json.loads(out.read_text())["missing_ports"] == 1
+    with pytest.raises(ValueError, match="also planned as face data"):
+        face_guard.guard(NET_OK, pins=face_guard.read_face_pins(pins), clocks=["absent"])
+
+
+@pytest.mark.parametrize("value", [{}, {"pins": {}}, {"pins": None}, {"pins": ["a"]},
+                                    {"pins": [{}]}, {"pins": [{"bus": " "}]}, {"pins": [{"bus": 42}]}])
+def test_bad_pin_envelope_rejected_before_check(tmp_path, value):
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="face_guard"):
+        face_guard.read_face_pins(pins)
