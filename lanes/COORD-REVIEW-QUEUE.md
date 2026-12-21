@@ -88732,3 +88732,4 @@ PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still requi
   epyc14 | 568 / 1007 | 1647 | 22.97 / 96 | ? / ? | -
   intel3 | 765 / 1007 | 252 | 32.16 / 112 | ? / ? | -
   intel2 | 266 / 1007 | 307 | 247.19 / 112 | ? / ? | -
+- 2026-12-21 03:10 PST FLEET epyc8 disk 03:10 PST: 98% used, 189 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
