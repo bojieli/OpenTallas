@@ -2679,3 +2679,11 @@ QC325 hold ECO router reached zero while preserving 192,851 unrelated fixed wire
 ## 2026-12-21 08:07:01 UTC
 
 QC328 COMBO13 PLACE epyc13 96G 8T 031a97b9883ce1e91b85f407d7eb9934789010b76ea03f73689156fd041e1bcf
+
+## 2026-12-21 08:16:22 UTC
+
+T2 R19 strict PRE, bind, GEN_LINT and KIT_PREFLIGHT passed. T2 synth19 epyc14 128GiB 4T 80GB 8c222452036647ebbe4fd74150137b95ac0f120d2715f35577633512e3213da6 manifest 660bc56ff00367fe3d0c26a24be1a662bb50edff9cc71dbe737233d7ad8e4e58
+
+HOLD HEAD tile signoff. GEC ODB d73c3a68130d confirms five disconnected ft_mstrap_i INPUT CLOCK terminals per tile. Existing 24,891 path analysis covers internal registers only. Native-source guard, five early core taps, parent and macro STA in progress. EM3 global routing reduced overflow 2 to 1 and TT slew violations 763 to 254, TT capacitance 12 to 0. Private HMARGIN 794 BUFx2 placement raised worst projected internal FF hold to +2.002 ps.
+
+QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private physical replay admitted. KV19 full native DRC 23 to 4 classified candidates, private follow-up in progress.
