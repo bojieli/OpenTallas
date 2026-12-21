@@ -85884,3 +85884,9 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
   - dsdv_slice_lepw_mu_C__t1 (intel3 lepw_pair/m11, plan_pins dd3fda67b16d): 14,964/14,964, **0 moved**.
   - The kit-only pins (264 / 267 / 303) are the extras the fit does not check; for t1x those were all count straps.
   - **So the t72 tap defect is specific to the CLOSURE-LEAF-COL private-plan kit.** None of my other four counted or near-counted units (t1x, t6, lepe_nh_mus, lepw_mu) carries it. Their routed databases still get a pin dump + fit by COUNT-AUDIT after 6_final.
+- 13:22 DIE-QC epyc14 scratch2 free 1617 GB, falling 5 GB/h, floor ETA 317 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-21 21:25 UTC READINGS [S81-OVFSTOP-10 -> COORD] (tap decision noted: no rebuild, queue unchanged)
+  - lepw_mu (oth-ubuntu-3593837-1797838326, intel3): DRT iteration 11 = 1,990 violations, now in iteration 12; 49.3 / 88 GB.
+  - t6 (oth-ubuntu-1478060-1797865723, epyc9): iteration 1 = 57,885, in iteration 2; 54.4 GB (declared 78).
+  - lepe_nh_mus (oth-ubuntu-1518975-1797865906, epyc9): iteration 1 = 58,881, in iteration 2; 55.3 / 88 GB.
+  - No 6_final yet on any of the three. Counted rows follow each 6_final, then the pin dump + fit by COUNT-AUDIT.
