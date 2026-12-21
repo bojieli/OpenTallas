@@ -7119,3 +7119,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-21 06:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1547 min, rt/current 9243797120c8: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-21 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-21 06:37 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 31 GB, top writers 4 h: moved 19 GB, COLUMNS-STAGE2 15 GB, PLACE-S81-LEAF 10 GB, S81-LEAF-OVF 9 GB, SIGNOFF-CENSUS 4 GB | epyc7 freed 0 GB, top writers 4 h: COLUMNS-STAGE2 58 GB, SIGNOFF-CENSUS 16 GB, CODEX-OBSCHECK-1221 9 GB, CODEX-SVCHI-1220 8 GB, CODEX-QC326-FF-1221 2 GB | epyc8 freed 0 GB, top writers 4 h: CODEX-BK7-PLACE-1221B 10 GB, CODEX-C147PAIR-1220 8 GB, CODEX-1220 8 GB, COLUMNS-STAGE2 3 GB, CODEX-BK6-1221-R2 2 GB | epyc9 freed 0 GB, top writers 4 h: KV-PV-STRAP 37 GB, CODEX-SVCHI-1220 5 GB, CODEX-QC325-1220 5 GB, CODEX-KV-WI-1220 4 GB, CODEX-QC337-ADAPT-1221 2 GB | epyc10 freed 0 GB, top writers 4 h: KV-PV-REBUILD 10 GB, KITLESS-ECO 9 GB, CODEX-KV-PV14-1221 7 GB, CODEX-HD-SPN-MID-1221 5 GB, CODEX-HD-SPN-1221 2 GB | epyc13 freed 0 GB, top writers 4 h: MERGED-DRC 61 GB, CODEX-LEAF-1220 23 GB, KV-PV-REBUILD 7 GB, CODEX-QC328-COMBO13-1220 5 GB, autopilot 0 GB | epyc14 freed 7 GB, top writers 4 h: KITLESS-ECO 6 GB, CLOSURE-SVC-LO 3 GB, CODEX-DSDV-1220 2 GB, CODEX-LEAF-1220 1 GB, autopilot 0 GB | intel3 freed 0 GB, top writers 4 h: KV-PV-REBUILD 16 GB, SIGNED-DRC-SWEEP2 6 GB, SIGN-QC-HEAD-R2 5 GB, CODEX-DSDV-1220 2 GB, CODEX-KV-V4N-1220 1 GB | FAILED UNITS: none
+- 2026-12-21 07:02 PST FLEET HOSTS TABLE 2026-12-21 07:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 716 / 1007 | 3572 | 41.92 / 96 | ? / ? | -
+  epyc8 | 762 / 1007 | 180 | 19.29 / 96 | ? / ? | -
+  epyc9 | 825 / 1007 | 1212 | 17.41 / 96 | ? / ? | -
+  epyc10 | 773 / 1007 | 583 | 14.52 / 96 | ? / ? | -
+  epyc13 | 634 / 1007 | 2499 | 55.07 / 96 | ? / ? | -
+  epyc14 | 634 / 1007 | 1637 | 8.70 / 96 | ? / ? | -
+  intel3 | 727 / 1007 | 238 | 39.77 / 112 | ? / ? | -
+  intel2 | 396 / 1007 | 294 | 197.42 / 112 | ? / ? | -
