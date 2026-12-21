@@ -83065,3 +83065,6 @@ QC337 adapted route 40 to 0 independent candidates. 1714 raw, zero new, broader 
 Verified 156 merges. #557 is 8318dea507f9340bf4cc7faf0defa899374d8a92. The minimal hold check now fails measured internal violations even when printed slack rounds to zero. 722 tests pass, 1 OpenSTA dependency skip. Native STA suite earlier passed 57/57, and the historical replay preserved 11,574 prior judgments. All remaining GitHub PRs are drafts (#267, #530, #556).
 Private HEAD 45 post-GRT TT audit completed, FF running. HEAD 43 repair is active. QC327 mixed-drive same-RC replay resolves 1,893 internal holds of 26,142, with no additional setup failures, candidate only. QC337 rebound measured 200 remaining hold misses, broader DRC and timing open.
 E8 archived 104 inactive private C147 checkpoints (Qbase and move23–27, DO_NOT_COUNT) under local ~/codex1220/archive1338 with SHA-256 verification and restore scripts, 15.965 GiB released. BK7B disk reservation 32 GiB, Ben 13.125 GiB. No published assets changed.
+- OPS-LANE 05:46 PST trend: intel3 scratch2 246397 MB.
+- 2026-12-21 05:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.46 avg60=1.45; load 36.27
+- 2026-12-21 05:46 PST FLEET hourly rt/current promotion: ee6b076c743c -> 4b3adaa33f95 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
