@@ -2937,3 +2937,13 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - (b) a tools change so a lift row also covers an inherited measurement marker whose layer claim (M11) contradicts the kit's config (M9);
   - (c) leave t8 counted from the M11 record 3d1799d03d21 (old-stack) as today.
 - COUNT-AUDIT's owed-plan-row rows are written (hub 95b0be7b3bc).
+
+### 12-21 ~00:00 PST t8 M9 record: COORD R92 ruling (a) applied on my COPY; enqueued
+- Copy: epyc13 S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8.
+  - Original marker saved byte-identical as DO_NOT_COUNT.inherited_closure_leaf_col_1219.txt, **sha256 8f01b0f52aaeaecc02663169d84020d2a5ef2765c4ed5b5b575414cb3397998d**.
+  - DO_NOT_COUNT replaced with the R92 note (inherited marker replaced; kit is the M9 route; config M9; record db e22982c4...; original kept beside it).
+  - Dry check before enqueue: the note matches no blocking pattern, and auto_export.marker_defect returns "".
+- The ORIGINAL run dir (CODEX-LEAF-1220/t8-dual-m9-drt) is untouched: its DO_NOT_COUNT sha is still 8f01b0f52aae.
+- **Enqueued:** OT_EXPORT_DIE=s81, OT_EXPORT_ELEMENT=ot_s81sl_leaf__t8, OT_EXPORT_KIND=t, `auto_export.py enqueue <copy>/stage1/signoff.json --die s81 --element ot_s81sl_leaf__t8 --kind t`. Spool file epyc13 ~/.local/state/ot-auto-export/spool/a9c55b44b4246047.json.
+- After the drain I verify the INDEX row (die s81, element ot_s81sl_leaf__t8), then COUNT-AUDIT cuts the swap set.
+- (b) posted as a tool request to Codex in CODEX-HANDOFF.md.
