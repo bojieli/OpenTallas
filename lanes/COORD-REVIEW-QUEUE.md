@@ -84938,3 +84938,5 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-dsdv-t6-between-r2-1221.service
 intel3: ok
+- OPS-LANE 10:27 PST epyc13 canary 256 MB dsync: .340878207 s
+- OPS-LANE 10:27 PST trend: epyc10 scratch2 587429 MB (floor 50 GB), epyc14 scratch2 1662552 MB (floor 150 GB).
