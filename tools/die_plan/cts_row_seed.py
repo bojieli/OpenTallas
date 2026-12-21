@@ -12,7 +12,36 @@ import re
 
 HERE = Path(__file__).resolve().parent
 HOOK = "cts_row_seed.tcl"
-VAR = re.compile(r"^\s*(?:override\s+)?export\s+(DETAIL_PLACEMENT_ARGS|PRE_CTS_TCL)\s*=\s*(.*?)\s*$")
+TARGET = re.compile(r"\b(DETAIL_PLACEMENT_ARGS|PRE_CTS_TCL)\b")
+VAR = re.compile(r"\s*(override\s+)?export\s+(DETAIL_PLACEMENT_ARGS|PRE_CTS_TCL)\s*=\s*(.*)")
+
+
+def _assignments(text):
+    """Recognize the generated literal exports only. Never evaluate a kit Makefile."""
+    out = {"DETAIL_PLACEMENT_ARGS": [], "PRE_CTS_TCL": []}
+    overridden = set()
+    continued = False
+    depth = 0
+    for raw in text.splitlines():
+        line = raw.partition("#")[0].strip()
+        if re.match(r"(?:ifeq|ifneq|ifdef|ifndef|define)\b", line):
+            depth += 1
+        if re.match(r"(?:endif|endef)\b", line):
+            depth -= 1
+        if TARGET.search(line):
+            m = VAR.fullmatch(line)
+            if not m or depth or continued or "\\" in line or "$" in line:
+                raise ValueError(f"OT_CTS_ROW_SEED unsupported Make assignment: {raw}")
+            override, key, value = m.groups()
+            if override:
+                overridden.add(key)
+            elif key in overridden:
+                raise ValueError(f"OT_CTS_ROW_SEED plain export after override for {key}")
+            out[key].append(value)
+        continued = raw.rstrip().endswith("\\")
+    if continued or depth:
+        raise ValueError("OT_CTS_ROW_SEED incomplete Make configuration")
+    return out["DETAIL_PLACEMENT_ARGS"], out["PRE_CTS_TCL"]
 
 
 def install(kd):
@@ -21,11 +50,9 @@ def install(kd):
     kd = Path(kd)
     cfg = kd / "config.mk"
     text = cfg.read_text()
-    matches = [m for line in text.splitlines() if (m := VAR.match(line))]
-    args = [m[2] for m in matches if m[1] == "DETAIL_PLACEMENT_ARGS"]
+    args, chain = _assignments(text)
     if not args or "-use_diamond_legalizer" not in args[-1].split():
         return False
-    chain = [m[2] for m in matches if m[1] == "PRE_CTS_TCL"]
     installed = bool(chain and chain[-1] == "/work/" + HOOK)
     if installed:
         chain.pop()

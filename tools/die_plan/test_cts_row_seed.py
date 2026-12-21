@@ -195,3 +195,37 @@ write_verilog after.v
     assert out.returncode == 0, out.stdout + out.stderr
     assert "OT_DPL_ROW_SEED moved 7 of 7" in out.stdout
     assert (tmp_path / "before.v").read_bytes() == (tmp_path / "after.v").read_bytes()
+
+
+@pytest.mark.parametrize("line", [
+    "export PRE_CTS_TCL := /work/pre_cts.tcl",
+    "export PRE_CTS_TCL ?= /work/pre_cts.tcl",
+    "export PRE_CTS_TCL += /work/pre_cts.tcl",
+    "PRE_CTS_TCL = /work/pre_cts.tcl",
+    "override export PRE_CTS_TCL = /work/pre_cts.tcl\nexport PRE_CTS_TCL = /work/second.tcl",
+    "override export DETAIL_PLACEMENT_ARGS :=",
+    "override export DETAIL_PLACEMENT_ARGS =\n" + ARGS,
+    "export PRE_CTS_TCL = " + chr(92) + "\n /work/pre_cts.tcl",
+    "export OTHER = " + chr(92) + "\n export PRE_CTS_TCL = /work/pre_cts.tcl",
+    "export DETAIL_PLACEMENT_ARGS = $(OTHER) -use_diamond_legalizer",
+    "ifdef OTHER\nexport PRE_CTS_TCL = /work/pre_cts.tcl\nendif",
+])
+def test_ambiguous_make_assignment_is_read_only(tmp_path, monkeypatch, line):
+    monkeypatch.setenv("OT_CTS_ROW_SEED", "1")
+    for name in ("pre_cts.tcl", "second.tcl"):
+        (tmp_path / name).write_text("puts ORIGINAL\n")
+    (tmp_path / "config.mk").write_text(ARGS + line + "\n")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(ValueError):
+        C.install(tmp_path)
+    assert before == {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+
+def test_comments_cannot_select_diamond(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_CTS_ROW_SEED", "1")
+    cfg = tmp_path / "config.mk"
+    cfg.write_text(ARGS + "export DETAIL_PLACEMENT_ARGS = -other # -use_diamond_legalizer\n")
+    saved = cfg.read_bytes()
+    assert not C.install(tmp_path)
+    assert cfg.read_bytes() == saved
+    assert not (tmp_path / C.HOOK).exists()
