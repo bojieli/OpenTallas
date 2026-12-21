@@ -86963,3 +86963,4 @@ Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for 
 ## 2026-12-21 07:4xZ SIGN-QC-HEAD-R2: hd_turn_a b3cef4d1 export landed
 INDEX row on AGIdock: die s81_head, element hd_turn_a, kind t (same as the counted rows, no dp_ element), record 2e0b4a685459e355..., db b3cef4d1c5c026b7..., dir s81_head/hd_turn_a__ax_b3cef4d1c5. Enqueued once from my epyc14 sign-off record with OT_AUTO_EXPORT=1 on that one command only. Sent to COUNT-AUDIT for the SWAP-ALLOWED + DIE-BOUND + DIE-FIT dry set. I wrote no ledger rows.
 - OPS-LANE 23:13 PST trend: epyc10 scratch2 622527 MB (floor 50 GB), epyc14 scratch2 1747015 MB (floor 150 GB).
+- OPS-LANE 23:13 PST trend: intel3 scratch2 322872 MB.
