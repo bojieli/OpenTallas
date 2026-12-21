@@ -1394,7 +1394,7 @@ def test_launch_requires_waiver(env, capsys):
 
 
 # TOOLFIX-B 12-21 review B2: the launch host is one of the fleet hosts; localhost / this machine's own non-fleet name / any other name is refused before anything is contacted
-@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "client-node", "my-laptop.example", "epyc99", "intel3.evil", "epyc14.example"])
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "client-node", "my-laptop.example", "epyc99", "epyc11", "epyc12", "intel3.evil", "epyc14.example"])
 def test_launch_host_outside_the_fleet_is_refused_and_never_contacted(stopped, monkeypatch, capsys, host):
     root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
     monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node")        # this machine's own name is not a fleet name either
@@ -1409,7 +1409,7 @@ def test_launch_host_outside_the_fleet_is_refused_and_never_contacted(stopped, m
 
 
 def test_launch_hosts_are_the_hub_and_the_build_hosts():
-    assert X.LAUNCH_HOSTS == {"intel2", X.HUB_HOSTNAME, "intel3", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12", "epyc13", "epyc14"}
+    assert X.LAUNCH_HOSTS == {"intel2", X.HUB_HOSTNAME, "intel3", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"}
 
 
 def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeypatch, capsys):
