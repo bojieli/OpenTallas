@@ -85405,3 +85405,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
 - 2026-12-20 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 196 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 17:11 PST trend: intel3 scratch2 304140 MB.
 - 2026-12-20 17:11 PST FLEET load table: 2026-12-21T01:11:44Z | intel2 330.25/112 110GB MemAvailable, disk 88% used | epyc7 232.82/96 234GB MemAvailable, disk 54% used | epyc8 33.30/96 650GB MemAvailable, disk 98% used | epyc9 9.50/96 778GB MemAvailable, disk 80% used | epyc10 51.40/96 345GB MemAvailable, disk 92% used | epyc13 45.04/96 499GB MemAvailable, disk 63% used | epyc14 15.13/96 657GB MemAvailable, disk 75% used | intel3 20.79/112 827GB MemAvailable, disk 92% used
+- OPS-LANE 17:13 PST trend: epyc10 scratch2 655648 MB (floor 50 GB), epyc14 scratch2 1798231 MB (floor 150 GB).
