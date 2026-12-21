@@ -785,3 +785,28 @@ def test_stale_pg_retains_measured_blocking_defects(tmp_path, monkeypatch):
     result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
     check = signoff.pg_connectivity_check(dict(pg_connectivity=result))
     assert check["verdict"] == "FAIL" and check["blocking"] and check["blocking_defects"] == old["blocking_defects"]
+
+
+# ---- #452 MUTATION-CHECK-1221: the stale-extractor result's own verdict and finding_verdict (the checks above read the derived verdict, never this one)
+@pytest.mark.parametrize("old,verdict", [
+    (dict(verdict="FAIL", blocking=True, blocking_defects=[dict(inst="u")]), "FAIL"),         # measured blocking defect stays FAIL
+    (dict(verdict="FAIL"), "FAIL"),                                                          # a measured FAIL without the blocking flag stays FAIL
+    (dict(verdict="PASS"), "NOT RUN"),                                                       # a stale PASS is never a PASS
+    (dict(verdict=PGC.PASS_DIE), "NOT RUN"),
+    (dict(verdict="FAIL", blocking=True), "FAIL"),                   # blocking flag with a FAIL verdict
+    (dict(verdict="REPORT", blocking=True, blocking_defects=[dict(inst="u")]), "FAIL"),      # blocking defects alone keep FAIL
+    (dict(verdict="REPORT", blocking=True), "NOT RUN"),                                      # a blocking flag without defects does not
+    (dict(verdict="REPORT", blocking_defects=[dict(inst="u")]), "NOT RUN"),                  # defects listed without the blocking flag do not
+])
+def test_stale_extractor_verdict_keeps_a_measured_failure(tmp_path, monkeypatch, old, verdict):
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(old, tcl_sha256="old"))
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    assert result["verdict"] == verdict and result["stale_extractor"] and result["reason"].startswith("ERROR: missing or stale PG extractor")
+
+
+def test_stale_extractor_drops_the_finding_verdict(tmp_path, monkeypatch):
+    old = dict(verdict="REPORT", finding_verdict="PASS", die_obligation_only=True, tcl_sha256="old")
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: old)
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    assert "finding_verdict" not in result and result["die_obligation_only"] is False
+    assert signoff.pg_connectivity_check(dict(pg_connectivity=result))["verdict"] != "PASS"

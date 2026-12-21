@@ -96,3 +96,47 @@ def test_implicit_identical_bind_base(tmp_path, monkeypatch, capsys):
     base.write_text(json.dumps({"partition_types": {"a": fixture(460)}}))
     assert G.main(args) == 1
     assert "base=460.000000000" in capsys.readouterr().out
+
+
+# ---- #414 plan_gate_pre: a crash of the reader gate must not let the plan through (the fail-closed `except Exception` was inert)
+def _check_args(tmp_path, plan_value, baseline_value=None):
+    args = ["check", "--tree", str(tmp_path), "--tier", "block"]
+    for c in G.CLASSES:
+        args.extend(["--skip", c])
+    for option, value in (("--baseline-plan", 460 if baseline_value is None else baseline_value), ("--plan", plan_value)):
+        path = tmp_path / option.strip("-")
+        path.write_text(json.dumps({"partition_types": {"t": fixture(value)}}))
+        args.extend([option, str(path)])
+    return args
+
+
+def test_a_crashing_reader_gate_fails_closed(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    args = _check_args(tmp_path, 470)
+
+    def boom(*a, **k):
+        raise RuntimeError("gate exploded")
+
+    monkeypatch.setattr(A, "reader_gate", boom)
+    rc = G.main(args)
+    log = capsys.readouterr().out
+    assert "FAIL ADV-C2-REACH-UNCHECKED RuntimeError: gate exploded" in log, log
+    assert rc == 1, log
+
+
+def test_non_finite_hop_in_the_plan_is_unchecked_fail_not_a_pass(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    rc = G.main(_check_args(tmp_path, float("nan")))
+    log = capsys.readouterr().out
+    assert "FAIL ADV-C2-REACH-UNCHECKED" in log and rc == 1, log
+
+
+def test_non_finite_hop_in_the_baseline_is_unchecked_fail_not_a_pass(tmp_path, monkeypatch, capsys):
+    """adv_c2_reach: a NaN baseline hop makes `distance > was` False, which would read as LISTED (no FAIL); it must raise and fail closed"""
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    rc = G.main(_check_args(tmp_path, 470, baseline_value=float("nan")))
+    log = capsys.readouterr().out
+    assert "FAIL ADV-C2-REACH-UNCHECKED ValueError" in log and "non-finite reader-start hop" in log and rc == 1, log
