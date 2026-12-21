@@ -4888,7 +4888,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
     if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
-    if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+    if not (pgc.get("verdict") == "PASS" or stage1_pg_die_bound(pgc, ss, sha, drc, src)) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
         why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
     m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
@@ -4959,10 +4959,29 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
     return None
 
 
+def stage1_pg_die_bound(pgc, ss, sha, drc, src):
+    """TOOLFIX-A 12-21: a PG verdict PASS-WITH-DIE-OBLIGATION counts for the stage-1 tier ROUTED exactly when auto_export.routed_tier_pass
+    accepts it (die obligation evidence bound to this database's sha); the binding logic lives there only.  Any import problem = False."""
+    if not isinstance(pgc, dict) or pgc.get("verdict") != "PASS-WITH-DIE-OBLIGATION":
+        return False
+    try:
+        ap = str(HERE.parent / "autopilot")
+        if ap not in sys.path:
+            sys.path.append(ap)
+        import auto_export as _AE
+        cand = dict(inputs=dict(odb_sha256=sha), pg_connectivity=pgc,
+                    checks=dict(drc=dict(count=drc, source=src), short_scan=ss, pg_connectivity=pgc))
+        return bool(_AE.routed_tier_pass(cand))
+    except Exception:  # noqa: BLE001 - cannot judge the binding = not bound
+        return False
+
+
 def stage1_scan_died(rec):
-    """True when the short scan or the PG check gave no verdict (killed / not run), as opposed to a measured PASS or FAIL"""
+    """True when the short scan or the PG check gave no verdict (killed / not run), as opposed to a measured verdict (PASS, FAIL, and the PG
+    PASS-WITH-DIE-OBLIGATION, which is measured and never re-run: TOOLFIX-A 12-21)"""
     ck = rec.get("checks") or {}
-    return any((ck.get(k) or {}).get("verdict") not in ("PASS", "FAIL") for k in ("short_scan", "pg_connectivity"))
+    ok = {"short_scan": ("PASS", "FAIL"), "pg_connectivity": ("PASS", "FAIL", "PASS-WITH-DIE-OBLIGATION")}
+    return any((ck.get(k) or {}).get("verdict") not in v for k, v in ok.items())
 
 
 def cmd_stage1(a):

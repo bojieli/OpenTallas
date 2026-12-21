@@ -157,3 +157,36 @@ def test_stage1_record_is_written_once_and_never_overwritten(tmp_path):
     assert len(calls) == 2 and out.startswith(str(k / "stage1_")) and (k / "stage1" / "signoff.json").is_file()
     k, calls, out = _record_block(tmp_path / "b", early=True)              # the early writer's record is used, not rewritten
     assert calls == [] and out == str(k / "early")
+
+
+# TOOLFIX-A 12-21: PASS-WITH-DIE-OBLIGATION bound to the record's database sha is ROUTED (as routed_tier_pass), unbound is not, never retried
+def _pg_die(bound=True, odb=SHA):
+    ev = dict(file="/kit/o.json", sha256="d" * 64,
+              content=dict(schema="opentallas.pg_die_obligation.v1", die_plan_sha256="e" * 64, record_odb_sha256=SHA)) if bound else None
+    def f(disc, out, image, docker):
+        p = dict(verdict="PASS-WITH-DIE-OBLIGATION", macros_without_supply_pin=0, open_macro_supply_iterms=0, odb_sha256=odb)
+        if ev:
+            p["die_obligation_evidence"] = ev
+        return p
+    return f
+
+
+def test_die_obligation_bound_is_routed_and_matches_export_predicate(tmp_path):
+    import auto_export
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", scan=_scan(), pg=_pg_die())
+    assert rec["tier"] == "ROUTED"
+    assert auto_export.routed_tier_pass(json.loads((tmp_path / "s" / "signoff.json").read_text())) is True
+
+
+def test_die_obligation_unbound_is_not_routed(tmp_path):
+    a = signoff.stage1_record(_disc(tmp_path), tmp_path / "a", scan=_scan(), pg=_pg_die(bound=False))
+    b = signoff.stage1_record(_disc(tmp_path / "x"), tmp_path / "b", scan=_scan(), pg=_pg_die(odb="0" * 64))
+    assert a["tier"] == b["tier"] == "NOT-ROUTED"
+    assert any(r.startswith("pg_connectivity:") for r in a["reasons"] + b["reasons"])
+
+
+def test_no_retry_on_measured_die_obligation_verdict():
+    ss = dict(verdict="PASS")
+    assert signoff.stage1_scan_died(dict(checks=dict(short_scan=ss, pg_connectivity=dict(verdict="PASS-WITH-DIE-OBLIGATION")))) is False
+    assert signoff.stage1_scan_died(dict(checks=dict(short_scan=ss, pg_connectivity=dict(verdict="NOT RUN")))) is True
+    assert signoff.stage1_scan_died(dict(checks=dict(short_scan=dict(verdict="NOT RUN"), pg_connectivity=dict(verdict="PASS")))) is True
