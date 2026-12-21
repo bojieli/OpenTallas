@@ -8,6 +8,7 @@ PLAN and the original spots to revert. Does not launch physical design.
 """
 import argparse
 import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -16,6 +17,16 @@ import reset_tree as rt
 
 ROOT = 'hd_spn_root'
 SPINE = 'hd_spn'
+# Ordered reservations from the checked-in HEAD plan and the EI24 parent.
+# The geometry depends on the parent run, so callers must select its table.
+PLAN_SITES = {
+    '39262b2488c21b73b525a1c1243f542551545c31e47b9b510eee2f447d37d81e': 436,
+    'ab3a9953a5a065ca60da430dbb9acfc27e4859422e8c5af2149fdb324a5021eb': 401,
+}
+SPINE_TABLES = {
+    436: '4edc13651e338996f5ec985dc8c9e46f63889ce37850dc5eecbc1f0d96dd81cb',
+    401: 'b7aba7bf79e47aa6a89e45f1c7b619e4148f312d736141213743e9e38f26873c',
+}
 LEP = {
     6: ([725.76, 168.48], [635.04, 168.48]),
     14: ([743.04, 1222.56], [596.16, 1218.24]),
@@ -53,7 +64,7 @@ def interface(plan):
     return bindings, coords
 
 
-def build(doc, path):
+def normalize(doc):
     base = copy.deepcopy(doc)
     types = base['partition_types']
     require(base['die']['name'] == 's81_head' and ROOT not in types, 'expected unsplit HEAD')
@@ -67,6 +78,11 @@ def build(doc, path):
     for i, (old, new) in LEP.items():
         require(taps[i] in (old, new), f'unrecognized LEP tap {i}')
         taps[i] = new.copy()
+    return base
+
+
+def build(doc, path):
+    base = normalize(doc)
     before = rt.S.Plan(base, str(path))
     ref = rt.wf_plan(before)
     require(ref['root'] == 'sp3' and not ref['unreachable'], 'unexpected reset root or unreachable partition')
@@ -111,17 +127,26 @@ def write(plan, output, spots_dir):
     root_spots = spots_dir / 's81_head' / (ROOT + '.tsv')
     source = root_spots.with_name(SPINE + '.tsv')
     data = source.read_bytes()
-    require(len(data.splitlines()) > 1, 'empty spine reservations')
-    result = build(json.loads(plan.read_text()), plan.resolve())
-    with root_spots.open('xb') as f:
-        try:
+    require(hashlib.sha256(data).hexdigest() == SPINE_TABLES.get(len(data.splitlines()) - 1),
+            'unrecognized spine reservations')
+    doc = json.loads(plan.read_text())
+    canonical = json.dumps(normalize(doc), sort_keys=True, separators=(',', ':')).encode()
+    require(PLAN_SITES.get(hashlib.sha256(canonical).hexdigest()) == len(data.splitlines()) - 1,
+            'spine reservations do not match this plan')
+    result = build(doc, plan.resolve())
+    created = []
+    try:
+        with root_spots.open('xb') as f:
+            created.append(root_spots)
             f.write(data)
-            with output.open('x') as out:
-                json.dump(result, out, indent=2)
-                out.write('\n')
-        except BaseException:
-            root_spots.unlink()
-            raise
+        with output.open('x') as out:
+            created.append(output)
+            json.dump(result, out, indent=2)
+            out.write('\n')
+    except BaseException:
+        for path in reversed(created):
+            path.unlink(missing_ok=True)
+        raise
 
 
 if __name__ == '__main__':

@@ -38,11 +38,23 @@ def test_full_head_contract(tmp_path):
 def test_output_creation_and_conflicts(tmp_path, monkeypatch):
     plan = tmp_path / 'input.json'
     output = tmp_path / 'output.json'
-    plan.write_text('{}')
+    plan.write_bytes(PLAN.read_bytes())
     spots = tmp_path / 's81_head'
     spots.mkdir()
     original = spots / 'hd_spn.tsv'
-    original.write_bytes(b'x0\ty0\tx1\ty1\n0\t0\t1.620\t0.270\n')
+    table = (Path(wave.__file__).parent / 'die_spots/s81_head/hd_spn.tsv').read_bytes()
+    for bad in (table.splitlines(keepends=True)[0], table[:table.rfind(b'\n', 0, -1)],
+                table.replace(b'120.420', b'120.421')):
+        original.write_bytes(bad)
+        with pytest.raises(ValueError, match='spine reservations'):
+            wave.write(plan, output, tmp_path)
+    original.write_bytes(table)
+    changed = json.loads(plan.read_text())
+    changed['partition_types']['hd_tile']['cells'] = 0
+    plan.write_text(json.dumps(changed))
+    with pytest.raises(ValueError, match='do not match'):
+        wave.write(plan, output, tmp_path)
+    plan.write_bytes(PLAN.read_bytes())
     clone = spots / 'hd_spn_root.tsv'
     monkeypatch.setattr(wave, 'build', lambda doc, path: {'ok': True})
     with pytest.raises(FileExistsError):
@@ -50,13 +62,22 @@ def test_output_creation_and_conflicts(tmp_path, monkeypatch):
     assert not clone.exists()
     with pytest.raises(ValueError, match='directory'):
         wave.write(plan, spots / 'out.json', tmp_path)
+    def fail_write(result, out, **kwargs):
+        out.write('{')
+        raise OSError('short write')
+
+    with monkeypatch.context() as m:
+        m.setattr(wave.json, 'dump', fail_write)
+        with pytest.raises(OSError, match='short write'):
+            wave.write(plan, output, tmp_path)
+    assert not output.exists() and not clone.exists()
     wave.write(plan, output, tmp_path)
     assert json.loads(output.read_text()) == {'ok': True}
     assert original.read_bytes() == clone.read_bytes()
     with pytest.raises(FileExistsError):
         wave.write(plan, tmp_path / 'other.json', tmp_path)
     assert not (tmp_path / 'other.json').exists()
-    assert plan.read_text() == '{}'
+    assert plan.read_bytes() == PLAN.read_bytes()
 
 
 def test_stale_inputs():
