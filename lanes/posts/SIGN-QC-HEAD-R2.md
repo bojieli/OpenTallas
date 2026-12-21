@@ -1485,3 +1485,9 @@ REDO COST (Codex ECO on plan-of-record pins), two options:
   - my own judged sweep (driver_v5 + harvest_v2).
 - PREDICTION: judged real 0; the M2 EOL marker at [21969,796860,21978,796878] gone; no new marker vs the 14 of the counted base; 0 unrelated nets changed; netcount PASS; TT setup >= counted (Codex b3cef4d1 aside); route_bind drc 0; re-sign SIGNED; pins identical to the counted db (fits ports_HEAD).
 - FALSIFIER (any one -> stop, restore nothing needed since input never written, report, no second try without COORD): real > 0, or any new marker, or any unrelated net changed, or netcount FAIL, or TT below the counted record, or re-sign NOT SIGNED.
+
+## 2026-12-21 09:0xZ SIGN-QC-HEAD-R2: hd_turn_a ECO recipe AMENDED (registered before the reroute runs)
+- Step A (keep-all drc_truth of counted 1e604561ba5b): 14 markers, real 1. Step B: eol_ripset found NO marker pair.
+- The one real marker (M2 Lef58EolKeepOut, box [21969,796860,21978,796878]) has a single net u_cland_t_i/u_ring.dch[6].u_dsel/g_srep.dr[1][0]: same-net, own-metal-cover class. There is no partner net.
+- Amended recipe: B' real_nets.py = frozen single-net rip + reroute of that one net; every other net frozen, no cells. The remaining steps (netcount gate, netdiff thaw check, merged route_bind, production re-sign, judged sweep) are unchanged.
+- PREDICTION and FALSIFIER unchanged, plus: if the reroute reproduces the same-net EOL marker (real still 1), stop and report; no second try without COORD.
