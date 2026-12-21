@@ -87,3 +87,14 @@ OPTIONAL_SIGNOFF_BUNDLE = ("optional.py",)
 ])
 def test_no_partial_bundle(text):
     assert resume.signoff_bundle_names(text) == ()
+
+
+def test_every_member_of_the_real_bundle_is_in_the_heal_list():
+    """the list is the real SIGNOFF_BUNDLE tuple: no member (pg_fast.py, pg_uf.cpp, die_bays.py, die_real_block_check.py, pg_connectivity.py / .tcl ...) is lost
+    behind a closing round bracket in a comment"""
+    sys.path.insert(0, str(HERE.parent / "die_plan"))
+    import signoff
+    got = resume.signoff_bundle_names((HERE.parent / "die_plan/signoff.py").read_text())
+    assert set(got) == set(signoff.SIGNOFF_BUNDLE) and len(got) == len(signoff.SIGNOFF_BUNDLE) >= 29
+    commented = "SIGNOFF_BUNDLE = (\"a.py\",\n  # one (comment) with ) inside\n  \"b.py\", \"c.tcl\")\n"
+    assert resume.signoff_bundle_names(commented) == ("a.py", "b.py", "c.tcl")

@@ -1409,7 +1409,29 @@ def test_launch_host_outside_the_fleet_is_refused_and_never_contacted(stopped, m
 
 
 def test_launch_hosts_are_the_hub_and_the_build_hosts():
-    assert X.LAUNCH_HOSTS == {"intel2", X.HUB_HOSTNAME, "intel3", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"}
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import auto_export
+    assert X.LAUNCH_HOSTS == set(auto_export.HOSTS) | {X.HUB_HOST, X.HUB_HOSTNAME}        # derived from the exporter's list, not a copy
+    assert X.LAUNCH_HOSTS.isdisjoint({"epyc11", "epyc12"}) and {"intel3", "epyc14", "intel2"} <= X.LAUNCH_HOSTS
+
+
+def test_unreadable_fleet_list_leaves_only_the_hub(monkeypatch):
+    monkeypatch.setattr(X.Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(OSError("gone")))
+    assert X._fleet_hosts() == ()
+
+
+@pytest.mark.parametrize("host", ["INTEL3", "Epyc14", "EPYC7", "Intel2"])
+def test_launch_host_names_are_exact_not_case_folded(stopped, monkeypatch, capsys, host):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node")
+    contacted = []
+
+    def run(argv, **kw):
+        contacted.append(argv[-2])
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+
+    refused(capsys, "LAUNCH-HOST", waive(m11, m9, exc, "--launch-host", host, "--dry-run", fs9=X.Fs("epyc14", run)))
+    assert host not in contacted
 
 
 def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeypatch, capsys):
@@ -1429,3 +1451,34 @@ def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeyp
     rc = add(m11, m9, exc, *a, cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("intel3", never))
     assert rc == 2 and "launch reader does not match --launch-host" in capsys.readouterr().err
     assert used == [str(launch)]
+
+
+def test_flat_tool_ignores_unrelated_exporter(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "__file__", str(tmp_path / "flat" / "m11_exception.py"))
+    source = tmp_path / "autopilot" / "auto_export.py"
+    source.parent.mkdir()
+    source.write_text("HOSTS=('epyc7',)\nTERMINATED_HOSTS=('epyc11',)\n")
+    assert X._fleet_hosts() == ()
+
+
+@pytest.mark.parametrize("invalid", [
+    "HOSTS=('epyc7',)\nHOSTS=('intel2',)",
+    "HOSTS=('epyc11',)",
+    "HOSTS=('INTEL3',)",
+    "HOSTS=('localhost',)",
+    "HOSTS=('epyc7', 'epyc7')",
+    "HOSTS=('epyc7',)\ndel HOSTS",
+    "HOSTS=('epyc7',)\nTERMINATED_HOSTS=('epyc12',)",
+])
+def test_registry_requires_unique_active_names(tmp_path, monkeypatch, invalid):
+    tools = tmp_path / "tools"
+    monkeypatch.setattr(X, "__file__", str(tools / "die_plan" / "m11_exception.py"))
+    source = tools / "autopilot" / "auto_export.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("TERMINATED_HOSTS=('epyc11',)\n" + invalid)
+    assert X._fleet_hosts() == ()
+    source.write_text("TERMINATED_HOSTS=('epyc11',)\nHOSTS=('epyc7', 'intel3')\n")
+    assert X._fleet_hosts() == ("epyc7", "intel3")
+    source.rename(tmp_path / "other.py")
+    source.symlink_to(tmp_path / "other.py")
+    assert X._fleet_hosts() == ()
