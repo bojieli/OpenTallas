@@ -190,3 +190,48 @@ def test_no_retry_on_measured_die_obligation_verdict():
     assert signoff.stage1_scan_died(dict(checks=dict(short_scan=ss, pg_connectivity=dict(verdict="PASS-WITH-DIE-OBLIGATION")))) is False
     assert signoff.stage1_scan_died(dict(checks=dict(short_scan=ss, pg_connectivity=dict(verdict="NOT RUN")))) is True
     assert signoff.stage1_scan_died(dict(checks=dict(short_scan=dict(verdict="NOT RUN"), pg_connectivity=dict(verdict="PASS")))) is True
+
+
+# TOOLFIX-A 12-21 review fixes: the rule must work in a KIT copy (stage 1 runs $K/signoff.py), fail loudly, and keep the verdict gate
+def _bound_pgc():
+    return _pg_die()(None, None, None, None)
+
+
+def test_bound_check_works_in_a_bundle_copy(tmp_path):
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    signoff.copy_signoff_bundle(kit)
+    assert (kit / "routed_tier_rule.py").is_file() and not (kit / "auto_export.py").exists()
+    code = ("import sys, json, importlib.util\n"
+            "sys.path.insert(0, %r)\n"
+            "spec = importlib.util.spec_from_file_location('kit_signoff', %r); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
+            "pgc, ss = json.loads(sys.argv[1]), json.loads(sys.argv[2])\n"
+            "print(json.dumps(m.stage1_pg_die_bound(pgc, ss, ss['odb_sha256'], 0, '5_2_route.json')))\n") % (str(kit), str(kit / "signoff.py"))
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
+    r = subprocess.run([sys.executable, "-I", "-c", code, json.dumps(_bound_pgc()), json.dumps(ss)], cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout.strip().splitlines()[-1]) == [True, ""]
+
+
+def test_one_predicate_for_exporter_and_stage1():
+    import auto_export, routed_tier_rule
+    assert auto_export.routed_tier_pass is routed_tier_rule.routed_tier_pass
+    assert "def routed_tier_pass(rec, receipt_ok=False):" in auto_export.PROBE and "routed_tier_rule" in signoff.SIGNOFF_BUNDLE[-1]
+
+
+def test_unavailable_bound_check_fails_loudly(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "routed_tier_rule", None)            # import raises ImportError
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", scan=_scan(), pg=_pg_die())
+    assert rec["tier"] == "NOT-ROUTED"
+    assert any(r.startswith("pg_connectivity:") and "bound-check unavailable" in r for r in rec["reasons"])
+    assert "bound-check unavailable" in capsys.readouterr().err
+
+
+def test_only_the_die_obligation_verdict_reaches_the_predicate():
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
+    rail = dict(verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION", macros_without_supply_pin=0, open_macro_supply_iterms=0, odb_sha256=SHA,
+                block_rail_obligation=dict(accepted=1, rejected=0))
+    import routed_tier_rule
+    assert routed_tier_rule.routed_tier_pass(dict(inputs=dict(odb_sha256=SHA), pg_connectivity=rail, checks=dict(drc=dict(count=0, source="5_2_route.json"), short_scan=ss, pg_connectivity=rail)))
+    assert signoff.stage1_pg_die_bound(rail, ss, SHA, 0, "5_2_route.json") == (False, "")      # accepted by the exporter, but not this PR's scope
+    assert signoff.stage1_pg_die_bound(dict(rail, verdict="PASS"), ss, SHA, 0, "5_2_route.json") == (False, "")
