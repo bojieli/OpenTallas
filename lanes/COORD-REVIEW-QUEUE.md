@@ -85270,3 +85270,4 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
 - OPS-LANE 11:07 PST trend: epyc10 scratch2 594887 MB (floor 50 GB), epyc14 scratch2 1660924 MB (floor 150 GB).
 - OPS-LANE 11:08 PST trend: intel3 scratch2 276313 MB.
 - 2026-12-21 11:09 PST 10:05 hourly: signed any plan 641 | current 503 (was 641/503 at 09:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-21 11:09 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797880157 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
