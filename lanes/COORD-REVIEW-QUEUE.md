@@ -88617,3 +88617,5 @@ FIX candidates (each needs COORD; nothing run):
 - (ii) the same, but restore the cleared guides before write_db (save, then re-create the guide objects). The written db is then identical except the ripped net. More code (about 20 lines); the cleanest.
 - (iii) leave hd_spn and the other tap-heavy units (slw_st_a_v1 365 taps, sle_st_a_v2 245) to a full-flow repair.
 - The same check (tap nets with M8 guides under M8 obstructions) can screen every candidate read-only before launch.
+- 2026-12-21 02:31 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PV-REBUILD, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v4n epyc7 oth-ubuntu-4072740-1797775957: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
