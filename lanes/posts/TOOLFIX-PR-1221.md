@@ -14,3 +14,5 @@ Note: another author (Codex) pushed parallel fixes to both branches while I work
 ## Round 3 (new PRs from main, 12-21)
 A2 PR #589 head 65fdb619a687 (toolfix-a2-1221): loud failure + routed_tier_check.py mandatory early SIGNOFF_BUNDLE member (kit_resume cuts the tuple at first ")", so it must be early) + running kit tolerant + heal tests. F1 file not on this branch.
 B2 PR #590 head 58ba49f98171 (toolfix-b2-1221): LAUNCH_HOSTS allow-list without epyc11/12 (terminated), refusal before contact, docs, tests. Not merged.
+
+PR D #599 (toolfix-d-1221 193d54c566ff): tests for inert guards #431 #427 #414 #452 #428 (test-only; mutations in the PR text).
