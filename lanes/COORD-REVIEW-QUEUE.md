@@ -83020,3 +83020,5 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-t72-drv1-1221.service
 intel3: codex-kv4n-tap478-1220.service
+- OPS-LANE 05:26 PST trend: intel3 scratch2 246219 MB.
+- 2026-12-21 05:27 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797859651 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
