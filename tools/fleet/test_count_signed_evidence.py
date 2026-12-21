@@ -30,6 +30,9 @@ def signoff(wns=0.0, nviol=0, truncated=0, local='NOT SIGNED'):
 
 @pytest.mark.parametrize('record,want', [
     (signoff(), True),
+    (signoff(wns=-0.0, nviol=0), True),
+    (signoff(wns=-0.0, nviol=2), False),
+    (signoff(wns='-0.00', nviol=2), False),
     (dict(signoff(local='SIGNED'), profile='legacy', verdict='LOCAL_PASS_NEEDS_PARENT',
           reasons=['io_hold_parent: boundary hold deferred to die STA'], probe=False), True),
     (signoff(truncated=1, local='SIGNED'), False),

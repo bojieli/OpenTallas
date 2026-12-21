@@ -5,7 +5,7 @@ ONE switch, env OT_SIGNOFF_PROFILE:
   minimal (default)  the ONLY blocking type sign-off gates are
                        1. detailed route DRC == 0
                        2. routed TT setup WNS >= -42 ps (5 % of 833 ps); the achieved period is recorded
-                       3. internal reg-to-reg FF hold WNS >= 0 ps (no tolerance, no +10 margin)
+                       3. internal reg-to-reg FF hold WNS >= 0 ps with zero violations
                        4. bind + LATCHECK lane latency: checked when the kit is generated (strict bind) and at die
                           level (token pass); a routed record that exists came from a bound kit
                      everything else (LEC pre/post, antenna, DRV slew/cap/fanout, clock insertion band, sdc_lint,
@@ -364,10 +364,15 @@ def judge(rec, die=None):
     sp, pprob = signed_period_ps(rec), period_problem(rec)
     tol = setup_tolerance_ps(die)
     gates = gate_verdicts(drc, tt, ff, tol)
+    internal = internal_hold_measurement(rec)
+    # A sub-resolution violation can print as -0.00 ps. Preserve its measured
+    # slack and use the complete internal census to distinguish it from zero.
+    if gates["hold_ff"] == "PASS" and internal["violators"] != 0:
+        gates["hold_ff"] = "FAIL"
     if pprob and gates["setup_tt"] == "PASS":
         gates["setup_tt"] = "FAIL"
     boundary_ff, boundary_source = boundary_hold_metric(rec)
-    port_only = ff is not None and ff >= HOLD_MIN_PS and boundary_ff is not None and boundary_ff < HOLD_MIN_PS
+    port_only = gates["hold_ff"] == "PASS" and boundary_ff is not None and boundary_ff < HOLD_MIN_PS
     reasons = []
     if gates["drc"] != "PASS":
         reasons.append(f"drc: {gates['drc']}" + ("" if drc is None else f" {drc}"))
@@ -381,6 +386,8 @@ def judge(rec, die=None):
                                                             + (f"at signed period {sp:g} ps" if sp is not None else f"(P_die {die_period_ps(die):g} ps)")))
     if ff_gap:
         reasons.append(f"hold_ff: NOT RUN ({ff_gap})")
+    elif gates["hold_ff"] == "FAIL" and ff == 0:
+        reasons.append(f"hold_ff: FAIL {internal['violators']} internal violations at rounded WNS {ff:+.2f} ps")
     elif gates["hold_ff"] != "PASS":
         reasons.append(f"hold_ff: {gates['hold_ff']}" + ("" if ff is None else f" WNS {ff:+.2f} ps < {HOLD_MIN_PS:g}"))
     pgx = pg_connectivity_problem(rec)
@@ -419,7 +426,7 @@ def judge(rec, die=None):
                                   if boundary_ff is not None and boundary_ff < 0 else []),
                 drc=drc, tt_wns_ps=tt, ff_hold_wns_ps=ff, hold_source=src, hold_port_only=port_only,
                 boundary_ff_hold_wns_ps=boundary_ff, boundary_hold_source=boundary_source,
-                internal_hold=internal_hold_measurement(rec),
+                internal_hold=internal,
                 setup_within_tolerance=tt is not None and -tol <= tt < 0, die=die, die_period_ps=die_period_ps(die),
                 setup_tolerance_ps=tol,
                 achieved_period_ps=achieved_period_ps(tt) if sp is None else sp,
