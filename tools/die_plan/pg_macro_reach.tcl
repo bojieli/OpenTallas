@@ -19,7 +19,7 @@ proc ot_pg_mr_macros {} {
   foreach i [[ord::get_db_block] getInsts] { if {[[$i getMaster] isBlock]} { lappend macros $i } }
   return $macros
 }
-proc ot_pg_mr_dump {f macros} {
+proc ot_pg_mr_dump {f macros {upper 0}} {
   set b [ord::get_db_block]
   array set pg {}
   set supply {}
@@ -62,8 +62,9 @@ proc ot_pg_mr_dump {f macros} {
       foreach s [$sw getWires] {
         if {[$s isVia]} {
           set v [$s getTechVia]; if {$v eq "NULL"} { set v [$s getBlockVia] }
+          if {$upper && [[$v getBottomLayer] getName] ni {M5 M6}} continue
           ot_pg_mr_box $f "V\t$nn\t[[$v getBottomLayer] getName]\t[[$v getTopLayer] getName]" $s
-        } else { ot_pg_mr_box $f "W\t$nn\t[[$s getTechLayer] getName]" $s }
+        } elseif {!$upper || [[$s getTechLayer] getName] in {M5 M6 M7}} { ot_pg_mr_box $f "W\t$nn\t[[$s getTechLayer] getName]" $s }
       }
     }
     foreach bt [$n getBTerms] {
@@ -80,18 +81,27 @@ proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {
   set stop 0
   # S81-DSDV-REP 12-05: macros whose M5 supply pins are sealed under their own M6 obstruction (xrt1, xrt3, bksel_c, bf_col3_c) get a
   # same-net M6 jog + M7 via (pg_macro_jog.tcl) before the judge; a kit without the file, or OT_PG_JOG=0, is unchanged.
-  if {$stage eq "floorplan" && [file exists [file join $dir pg_macro_jog.tcl]] && !([info exists ::env(OT_PG_JOG)] && $::env(OT_PG_JOG) eq "0")} {
+  set bf [expr {[info exists ::env(OT_GUNIT_BF_PG)] && $::env(OT_GUNIT_BF_PG) eq "1"}]
+  if {$stage eq "floorplan" && $bf} {
+    if {[info exists ::env(OT_PG_JOG)] && $::env(OT_PG_JOG) eq "0"} {error "conflicting PG jog settings"}
+    source [file join $dir pg_gunit.tcl]
+    ot_bf_jog $dir
+  } elseif {$stage eq "floorplan" && [file exists [file join $dir pg_macro_jog.tcl]] && !([info exists ::env(OT_PG_JOG)] && $::env(OT_PG_JOG) eq "0")} {
     if {[catch {source [file join $dir pg_macro_jog.tcl]; ot_pg_macro_jog} jerr]} { puts "OT_PG_JOG NOT_RUN (report only): $jerr" }
   }
   if {[catch {
     set macros [ot_pg_mr_macros]
     if {![llength $macros]} {
+      if {$bf} {error "missing Gunit macros"}
       puts "OT_PG_MACRO_REACH $stage PASS: no hard macro in the block"
     } else {
       flush stdout
-      set f [open [list | python3 -I [file join $dir pg_macro_reach.py] judge - --stage $stage --out $dir >@ stdout 2>@ stdout] w]
+      set args [list | python3 -I [file join $dir pg_macro_reach.py] judge - --stage $stage --out $dir]
+      if {$bf} { lappend args --gunit }
+      set f [open [list {*}$args >@ stdout 2>@ stdout] w]
       set drc [catch {ot_pg_mr_dump $f $macros} derr]
       set crc [catch {close $f} cerr copt]
+      if {$bf && ($drc || $crc)} {error "Gunit PG check failed: $derr $cerr"}
       if {$drc} {
         puts "OT_PG_MACRO_REACH $stage NOT_RUN (report only): dump failed: $derr"
       } elseif {$crc} {
@@ -101,9 +111,10 @@ proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {
       }
       puts "OT_PG_MACRO_REACH $stage time: [expr {([clock milliseconds]-$t0)/1000.0}] s"
     }
-  } err]} { puts "OT_PG_MACRO_REACH $stage NOT_RUN (report only): $err" }
+  } err]} { if {$bf} {error $err}; puts "OT_PG_MACRO_REACH $stage NOT_RUN (report only): $err" }
   if {$stop} {
     if {$failed_odb ne ""} { catch {write_db $failed_odb} }
     error "OT_PG_MACRO_REACH STOP $stage: hard-macro supply pins are not connected to the block PG grid (see the lines above and pg_macro_reach_$stage.json)"
   }
+  if {$bf} {return "OT_GUNIT_BF_PG $stage PASS"}
 }

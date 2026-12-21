@@ -1504,3 +1504,14 @@ def test_fgs_python_substitution_edge_table(line, want):
 ])
 def test_fgs_python_substitution_chain_table(setup, line, want):
     assert F._py_literals_substituted(setup + [line])[-1] == want
+
+
+def test_gunit_trial_removes_old_pg_skip_and_keeps_place_mandatory(tmp_path):
+    k = _kit(tmp_path)
+    hook = k / 'pg_macro_reach.tcl'
+    original = hook.read_text()
+    assert 'pg_macro_reach.tcl:place' in F.apply(k)['applied']
+    (k / 'config.mk').write_text('export DESIGN_NAME = ot_x__t1\nexport OT_GUNIT_BF_PG = 1\n')
+    for _ in range(2):
+        assert 'pg_macro_reach.tcl:place' not in F.apply(k)['applied']
+        assert hook.read_text() == original

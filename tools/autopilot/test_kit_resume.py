@@ -955,3 +955,26 @@ def test_config_variable_scan_preserves_token_boundaries_and_first_reader():
         "OT_TEST_PLACE": "place", "OT_TEST_GATE": KR.GATE, "OT_TEST_UNUSED": "synth",
         "OT_TEST_SHARED": "route", "OT_TEST_IGNORED": "synth", "__line__include details.mk": "synth",
     }
+
+
+def test_gunit_pg_installation_and_planner_change_invalidate_floorplan(tmp_path):
+    fake_image()
+    files = dict(KIT_FILES)
+    base = Path(__file__).resolve().parents[1]
+    helpers = ['pg_gunit.py', 'pg_gunit.tcl', 'pg_macro_reach.py', 'pg_macro_reach.tcl', 'pg_macro_jog.tcl']
+    for helper in helpers:
+        files[helper] = (base / 'die_plan' / helper).read_text()
+    files['grt183_make.sh'] = (base.parent / 'physical/common_flow/grt183_make.sh').read_text()
+    _, k = make_kit(tmp_path, 'old', files=files, upto='grt')
+    inactive = man(k)
+    files['config.mk'] += 'export OT_GUNIT_BF_PG = 1\n'
+    _, k = make_kit(tmp_path, 'enabled', files=files, upto='grt')
+    active = man(k)
+    cases = [KR.decide(active, inactive), KR.decide(inactive, active)]
+    for name in helpers + ['grt183_make.sh']:
+        new = dict(files)
+        new[name] += '\necho test\n'
+        _, k = make_kit(tmp_path, name, files=new, upto=None)
+        cases.append(KR.decide(man(k, with_checkpoint=False), active))
+    for result in cases:
+        assert result['start'] == 'floorplan' and result['reuse'] == ['synth'], result
