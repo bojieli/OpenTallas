@@ -29,7 +29,7 @@ def write_prov(pp, **prov):
 
 
 def sp_of(pp, **extra):
-    return dict(plan=pp["plan"], src="", gen_host=None, hub="intel2", kit_rtl={"bind_out": pp["bind"]}, tools_sha="a" * 12, **extra)
+    return dict(plan=pp["plan"], src="", gen_host=None, hub="intel2", kit_rtl={"bind_out": pp["bind"]}, tools_sha="a" * 40, **extra)
 
 
 # ---- the plan check: run-item's function
@@ -123,13 +123,69 @@ def test_a_kit_applied_generator_alone_says_nothing(private_plan, monkeypatch):
     assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"]) == ("", [])
 
 
-def test_the_same_rt_a_bind_pin_spec_or_no_rt_stay_quiet(private_plan, rt_gens):
-    stamp(private_plan, "a" * 40, {"reset_tree.py": "old"})
+def test_the_same_tools_sha_or_a_bind_pin_spec_stays_quiet(private_plan, rt_gens):
+    stamp(private_plan, "a" * 40, {"reset_tree.py": "old"})                                       # the checker's short cut: an equal, non-empty tools_sha
     assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"]) == ("", [])
     stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
     assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x", gen_pins={"x": 1}), private_plan["bind"])[1] == []     # BIND-PIN: the bind's generators by construction
-    assert KW.bind_out_spec_check(dict(sp_of(private_plan, tools_rt="/rt/x"), tools_sha=""), private_plan["bind"])[1] == []
-    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])[1] == []                                          # no rt tree to compare
+
+
+def test_an_empty_tools_sha_on_either_side_does_not_short_cut_the_comparison(private_plan, rt_gens):
+    """bind_tool_stamp.check skips the generator comparison only for an EQUAL non-empty tools_sha: an empty stamp sha (a lane tree that is no rt) or an empty spec sha with differing generators is refused there"""
+    stamp(private_plan, "", {"reset_tree.py": "old"})
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1]
+    assert len(w) == 1 and "tools ?," in w[0] and "reset_tree.py" in w[0]
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    w = KW.bind_out_spec_check(dict(sp_of(private_plan, tools_rt="/rt/x"), tools_sha=""), private_plan["bind"])[1]
+    assert len(w) == 1 and "the spec rt is ?" in w[0] and "reset_tree.py" in w[0]
+
+
+def test_no_rt_tree_to_hash_says_generators_not_compared(private_plan, monkeypatch):
+    monkeypatch.setattr(KW, "rt_generator_hashes", lambda rt: {})
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    for sp in (sp_of(private_plan, tools_rt="/rt/not/here"), sp_of(private_plan)):
+        w = KW.bind_out_spec_check(sp, private_plan["bind"])[1]
+        assert len(w) == 1 and "generators not compared" in w[0] and "b" * 12 in w[0] and "a" * 12 in w[0]
+
+
+@pytest.mark.parametrize("body", ["{not json", "[]", '"x"', '{"tools_sha": "b", "generators": ["x"]}'])
+def test_a_malformed_stamp_says_generators_not_compared(private_plan, rt_gens, body):
+    (Path(private_plan["bind"]) / "bind_tool.json").write_text(body)
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])
+    assert w[0] == "" and len(w[1]) == 1 and "generators not compared" in w[1][0] and "malformed" in w[1][0]
+
+
+# ---- a REAL rt tree on disk: the tree that is hashed is the spec's rt, and KIT_APPLIED is the checker's own
+def real_rt(tmp_path, name, **files):
+    d = tmp_path / "rt" / name / "tools" / "die_plan"
+    d.mkdir(parents=True)
+    for n in ("reset_tree.py", "relay_branch.py", "relay_bay.py"):
+        (d / n).write_text(files.get(n, "same"))
+    return str(tmp_path / "rt" / name)
+
+
+def real_stamp(pp, rt, tools_sha):
+    sys.path.insert(0, str(HERE.parent / "die_plan"))
+    import bind_tool_stamp as BTS
+    (Path(pp["bind"]) / "bind_tool.json").write_text(json.dumps({"tools_sha": tools_sha, "generators": BTS.generator_hashes(Path(rt))}))
+
+
+def test_a_real_rt_tree_names_the_generator_that_differs_in_the_spec_rt_and_not_another_tree(private_plan, tmp_path):
+    bound_on = real_rt(tmp_path, "b" * 12)
+    other_tree = real_rt(tmp_path, "c" * 12, **{"reset_tree.py": "changed"})            # a decoy: if THIS were hashed the note would name reset_tree.py
+    spec_rt = real_rt(tmp_path, "a" * 12, **{"relay_branch.py": "changed"})
+    real_stamp(private_plan, bound_on, "b" * 12)
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt=spec_rt), private_plan["bind"])[1]
+    assert len(w) == 1 and "relay_branch.py" in w[0] and "reset_tree.py" not in w[0]
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt=other_tree), private_plan["bind"])[1]
+    assert len(w) == 1 and "reset_tree.py" in w[0] and "relay_branch.py" not in w[0]
+
+
+def test_a_real_rt_tree_differing_only_in_the_kit_applied_generator_says_nothing(private_plan, tmp_path):
+    bound_on = real_rt(tmp_path, "b" * 12)
+    spec_rt = real_rt(tmp_path, "a" * 12, **{"relay_bay.py": "kit time only"})
+    real_stamp(private_plan, bound_on, "b" * 12)
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt=spec_rt), private_plan["bind"]) == ("", [])
 
 
 def test_the_check_makes_no_gen_host_call_for_the_rt(private_plan, rt_gens):
@@ -140,7 +196,10 @@ def test_the_check_makes_no_gen_host_call_for_the_rt(private_plan, rt_gens):
 
 
 # ---- through the CLI (private_spec_cmd): the flags run-item's callers and the rt promotion smoke use
-def cli(tmp_path, monkeypatch, *argv):
+def cli(tmp_path, monkeypatch, *argv, sub=""):
+    """one private-spec run through the CLI; sub = a fresh directory below tmp_path for a second run in the same test"""
+    tmp_path = tmp_path / sub if sub else tmp_path
+    tmp_path.mkdir(parents=True, exist_ok=True)
     cfg = tmp_path / "wave.json"
     cfg.write_text(json.dumps(wave_cfg()))
     monkeypatch.setattr(KW, "private_bind_stale", lambda sp, item, rpy: ("OK", ""))      # the KIT-TOPO-STALE check has its own tests; it runs before ours
@@ -167,12 +226,12 @@ def test_cli_allow_bind_stale_skips_the_check_as_the_rt_promotion_smoke_needs(pr
     """ot-tools-sync spec_smoke: `private-spec DIE ITEM --config C --lane RT-SPEC-SMOKE --allow-bind-stale --out T --bind-out <wave bind>`: a wave bind that is of another plan,
     or has no provenance at all, must still write the spec (that is what the flag is for)"""
     write_prov(private_plan, plan_sha256=OTHER)
-    rc, spec = cli(tmp_path / "plain", monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"]) if (tmp_path / "plain").mkdir() is None else (None, None)
+    rc, spec = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"], sub="plain")
     assert rc == 3 and not spec.exists()                                                       # control: without the flag this bind is refused
     rc, spec = cli(tmp_path, monkeypatch, "--allow-bind-stale", "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
     assert rc == 0 and spec.is_file()
     (Path(private_plan["bind"]) / "provenance_bind.json").unlink()
-    rc, spec = cli(tmp_path / "again", monkeypatch, "--allow-bind-stale", "--bind-out", private_plan["bind"]) if (tmp_path / "again").mkdir() is None else (None, None)
+    rc, spec = cli(tmp_path, monkeypatch, "--allow-bind-stale", "--bind-out", private_plan["bind"], sub="again")
     assert rc == 0 and spec.is_file()
 
 
@@ -256,5 +315,66 @@ def test_cli_unreadable_provenance_refusal_has_no_plan_advice_but_a_mismatch_has
     err = capsys.readouterr().err
     assert rc == 3 and "fail closed" in err and "--plan <the plan this bind was made from>" not in err
     (Path(private_plan["bind"]) / "provenance_bind.json").write_text(json.dumps({"provenance": {"plan_sha256": OTHER, "plan": private_plan["plan"]}}))
-    rc, _ = cli(tmp_path / "b", monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"]) if (tmp_path / "b").mkdir() is None else (None, None)
+    rc, _ = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"], sub="b")
     assert rc == 3 and "--plan <the plan this bind was made from>" in capsys.readouterr().err
+
+
+def test_the_tools_sha_short_cut_is_a_full_equality_not_a_prefix(private_plan, rt_gens):
+    """bind_tool_stamp.check compares the whole sha: the same 12-hex prefix with another full sha and differing generators is still compared (and refused there)"""
+    stamp(private_plan, "a" * 12 + "b" * 28, {"reset_tree.py": "old"})
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1]
+    assert len(w) == 1 and "reset_tree.py" in w[0]
+
+
+# ---- the note can never raise or change an exit code
+def test_an_unreadable_generator_file_becomes_one_not_compared_line(private_plan, tmp_path):
+    import os
+    bound_on = real_rt(tmp_path, "b" * 12)
+    spec_rt = real_rt(tmp_path, "a" * 12)
+    real_stamp(private_plan, bound_on, "b" * 12)
+    gen = Path(spec_rt) / "tools" / "die_plan" / "reset_tree.py"
+    gen.chmod(0)
+    try:
+        if os.access(gen, os.R_OK):
+            pytest.skip("this user reads mode 000 files")
+        why, warns = KW.bind_out_spec_check(sp_of(private_plan, tools_rt=spec_rt), private_plan["bind"])
+    finally:
+        gen.chmod(0o644)
+    assert why == "" and len(warns) == 1 and "generators not compared" in warns[0] and "PermissionError" in warns[0]
+
+
+@pytest.mark.parametrize("raiser", ["rt_generator_hashes", "stamp_diff", "_bts"])
+def test_whatever_raises_inside_the_note_is_one_not_compared_line_and_the_cli_is_unchanged(private_plan, tmp_path, monkeypatch, capsys, raiser, rt_gens):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    prebuilt_spec(private_plan, monkeypatch, tools_sha="a" * 40, tools_rt="/rt/x")
+    monkeypatch.setattr(KW, raiser, boom)
+    rc, spec = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
+    err = capsys.readouterr().err
+    assert rc == 0 and spec.is_file()                                                          # exit code and spec as without the note
+    assert err.count("INFO rt skew") == 1 and "generators not compared" in err and "RuntimeError" in err
+    assert "Traceback" not in err
+
+
+def test_a_raising_note_never_hides_the_plan_refusal(private_plan, monkeypatch):
+    write_prov(private_plan, plan_sha256=OTHER)
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    monkeypatch.setattr(KW, "rt_generator_hashes", lambda rt: (_ for _ in ()).throw(RuntimeError("boom")))
+    why, warns = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])
+    assert "BIND-PLAN-MISMATCH" in why and len(warns) == 1
+
+
+def test_both_tools_sha_empty_is_compared_not_short_cut(private_plan, rt_gens):
+    """kills `bsha != rsha`: two empty shas are not 'equal and non-empty'"""
+    stamp(private_plan, "", {"reset_tree.py": "old"})
+    w = KW.bind_out_spec_check(dict(sp_of(private_plan, tools_rt="/rt/x"), tools_sha=""), private_plan["bind"])[1]
+    assert len(w) == 1 and "tools ?, the spec rt is ?" in w[0] and "reset_tree.py" in w[0]
+
+
+def test_generators_null_is_not_malformed_and_a_null_stamp_is_silent(private_plan, rt_gens):
+    (Path(private_plan["bind"]) / "bind_tool.json").write_text(json.dumps({"tools_sha": "b" * 40, "generators": None}))
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1]
+    assert len(w) == 1 and "malformed" not in w[0] and "reset_tree.py" in w[0]              # stamp_diff reads null as {}: every generator of the rt differs
+    (Path(private_plan["bind"]) / "bind_tool.json").write_text("null")
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1] == []

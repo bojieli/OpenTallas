@@ -11256,13 +11256,40 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     return sp
 
 
+def _rt_skew_note(sp, bind_out, p):
+    """the INFO line(s) of bind_out_spec_check for a LOCAL bind dir p (may raise: the caller turns any exception into a "not compared" line)"""
+    try:
+        stamp = json.loads((p / "bind_tool.json").read_text())
+    except OSError:
+        return []                                         # no stamp: a bind written before it, run-item's checker accepts it
+    except ValueError:
+        stamp = ""                                        # a stamp that is not json
+    if stamp is None:
+        return []                                         # json null: the checker would crash on it (run-item fails bind_toolskew), here it stays silent
+    bsha, rsha = str(stamp.get("tools_sha") or "") if isinstance(stamp, dict) else "", str(sp.get("tools_sha") or "")
+    if bsha and rsha and bsha == rsha:                    # the checker's short cut: only an equal, non-empty tools_sha skips the generator comparison
+        return []
+    head = f"INFO rt skew: the bind {bind_out} was made with tools {bsha[:12] or '?'}, the spec rt is {rsha[:12] or '?'}"
+    if not isinstance(stamp, dict) or not isinstance(stamp.get("generators") or {}, dict):      # generators: null is {} for stamp_diff, not malformed
+        return [f"{head}; generators not compared (bind_tool.json is malformed: run-item's bind_toolskew will fail); not refused here"]
+    gens = rt_generator_hashes(sp["tools_rt"]) if sp.get("tools_rt") else {}
+    if not gens:
+        return [f"{head}; generators not compared (no rt tree {sp.get('tools_rt') or '-'} readable here); run-item decides; not refused here"]
+    kit_applied = set(getattr(_bts(), "KIT_APPLIED", ()) or ())
+    diff = [n for n in stamp_diff(stamp, gens) if n not in kit_applied]
+    return [f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here"] if diff else []
+
+
 def bind_out_spec_check(sp, bind_out, run=subprocess.run):
     """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
     REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
-    bind that is a LOCAL dir whose provenance_bind.json EXISTS, a fail-closed read of it: unreadable, empty, {} or [] is refused.  A bind that is not a local dir, or a local dir
-    without that file (the real bind may be on the gen host, which bind_plan_refusal probes as run-item does), is left to bind_plan_refusal.  INFORMATION only (never a refusal,
-    no gen-host call): the bind's stamp (bind_tool.json, local) has other tools_sha AND other bind-relevant generators than the spec rt, unless the spec is a BIND-PIN spec
-    (gen_pins: its generators are the bind's by construction); identical generators say nothing (run-item accepts them)."""
+    bind that is a LOCAL dir whose provenance_bind.json EXISTS, a fail-closed read of it: refused when the file is unreadable, empty, not valid json, not a json object (a list,
+    null, a number, a string), an object without a "provenance" key, or one whose "provenance" is not a non-empty object ({}, [], null).  A bind that is not a local dir, or a
+    local dir without that file (the real bind may be on the gen host, which bind_plan_refusal probes as run-item does), is left to bind_plan_refusal.  INFORMATION only (never a
+    refusal, no gen-host call), for a local bind with a bind_tool.json stamp, unless the spec is a BIND-PIN spec (gen_pins: its generators are the bind's by construction):
+    when the stamp and the spec do not share one non-empty tools_sha (the checker's own short cut), the bind-relevant generators that differ from the spec rt's (identical
+    generators say nothing: run-item accepts them); "generators not compared" when they cannot be compared (no rt tree here, or a malformed stamp, which makes run-item's
+    bind_toolskew fail); a bind without a stamp is silent (a bind written before the stamp)."""
     p = Path(str(bind_out))
     warns = []
     if p.is_dir() and (p / "provenance_bind.json").exists():
@@ -11273,19 +11300,11 @@ def bind_out_spec_check(sp, bind_out, run=subprocess.run):
         if not (isinstance(prov, dict) and isinstance(prov.get("provenance"), dict) and prov["provenance"]):
             return (f"BIND-OUT-UNREADABLE: {p}/provenance_bind.json is unreadable or empty: private-spec cannot tell which plan the bind was made from (fail closed); "
                     f"bind strictly and pass that dir as --bind-out", warns)
-    if p.is_dir():
-        try:
-            stamp = json.loads((p / "bind_tool.json").read_text())
-            bsha, rsha = str(stamp.get("tools_sha") or ""), str(sp.get("tools_sha") or "")
-            if bsha and rsha and bsha[:12] != rsha[:12] and not sp.get("gen_pins"):
-                gens = rt_generator_hashes(sp["tools_rt"]) if sp.get("tools_rt") else {}
-                kit_applied = set(getattr(_bts(), "KIT_APPLIED", ()) or ())
-                diff = [n for n in stamp_diff(stamp, gens) if n not in kit_applied] if gens else []
-                if diff:
-                    warns.append(f"INFO rt skew: the bind {bind_out} was made with tools {bsha[:12]}, the spec rt is {rsha[:12]}; bind-relevant generators differ "
-                                 f"({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here")
-        except (OSError, ValueError, AttributeError):
-            pass
+    if p.is_dir() and not sp.get("gen_pins"):
+        try:                                              # the note can never raise or change an exit code: whatever goes wrong becomes one "not compared" line
+            warns += _rt_skew_note(sp, bind_out, p)
+        except Exception as e:  # noqa: BLE001
+            warns.append(f"INFO rt skew: generators not compared (the note could not run: {type(e).__name__}); run-item decides; not refused here")
     return (bind_plan_refusal(sp, run) or "", warns)
 
 
