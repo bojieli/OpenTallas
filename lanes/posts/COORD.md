@@ -9107,3 +9107,4 @@
 - 2026-12-21 07:40 PST FLEET epyc8 disk 07:40 PST: 98% used, 191 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 07:41 PST FLEET hourly rt/current promotion: 153323266de0 -> cda75dc0d9a7 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-21 07:45 PST FLEET epyc8 scratch2 free 189 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 07:47 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.03 avg60=0.14; load 46.55
