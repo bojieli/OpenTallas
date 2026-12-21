@@ -82139,3 +82139,5 @@ Merged #546 de608a3882 after independent review and 36 tests, S81 private H2 gen
   epyc14 | 620 / 1007 | 1638 | 23.32 / 96 | ? / ? | -
   intel3 | 716 / 1007 | 247 | 60.19 / 112 | ? / ? | -
   intel2 | 271 / 1007 | 294 | 220.68 / 112 | ? / ? | -
+- OPS-LANE 04:00 PST trend: intel3 scratch2 253710 MB.
+- 2026-12-21 04:00 PST RENDER [SMELL-WATCH -> COORD; cc COORD] 1 checkpoint render(s) started: hd_turn_a PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/turn-ft90/gen/hd_turn_a/vis_review/place-gp-1221-0400PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
