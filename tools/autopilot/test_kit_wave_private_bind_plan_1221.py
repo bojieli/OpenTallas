@@ -69,13 +69,22 @@ def test_a_bind_that_is_not_a_local_dir_is_left_to_run_items_function(tmp_path, 
     assert KW.bind_out_spec_check(dict(plan="/p"), str(tmp_path / "only-on-the-gen-host")) == ("", [])           # no fail-closed, no gen-host call of ours
 
 
-# ---- fail closed: the file the plan check reads, local dir only
-@pytest.mark.parametrize("content", [None, "", "{}", "[]", "null", "0", "{not json", '{"provenance": {}}', '{"provenance": []}', '{"other": 1}'])
+# ---- fail closed: the file the plan check reads, when it is there (local dir)
+@pytest.mark.parametrize("content", ["", "{}", "[]", "null", "0", "{not json", '{"provenance": {}}', '{"provenance": []}', '{"other": 1}'])
 def test_an_unreadable_or_empty_provenance_file_is_refused(private_plan, content):
-    f = Path(private_plan["bind"]) / "provenance_bind.json"
-    f.unlink() if content is None else f.write_text(content)
+    (Path(private_plan["bind"]) / "provenance_bind.json").write_text(content)
     why, _ = KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])
     assert "provenance_bind.json" in why and "fail closed" in why
+
+
+def test_a_local_dir_without_the_provenance_file_is_left_to_run_items_function(private_plan, monkeypatch):
+    """the hub can hold the bind path as a dir while the real bind is on the gen host: bind_plan_refusal probes it there, as run-item does"""
+    (Path(private_plan["bind"]) / "provenance_bind.json").unlink()
+    seen = []
+    monkeypatch.setattr(KW, "bind_plan_refusal", lambda sp, run=None: seen.append(1) or "")
+    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"]) == ("", []) and seen == [1]
+    monkeypatch.setattr(KW, "bind_plan_refusal", lambda sp, run=None: "BIND-PLAN-MISMATCH: on the gen host")
+    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])[0].startswith("BIND-PLAN-MISMATCH")
 
 
 def test_a_missing_bind_tool_json_is_not_a_refusal(private_plan):
@@ -84,30 +93,50 @@ def test_a_missing_bind_tool_json_is_not_a_refusal(private_plan):
     assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])[0] == ""
 
 
-# ---- rt skew: a warning, never a refusal
-def stamp(pp, tools_sha):
-    (Path(pp["bind"]) / "bind_tool.json").write_text(json.dumps({"tools_sha": tools_sha, "generators": {}}))
+# ---- rt skew: information only, never a refusal
+def stamp(pp, tools_sha, generators=None):
+    (Path(pp["bind"]) / "bind_tool.json").write_text(json.dumps({"tools_sha": tools_sha, "generators": generators or {}}))
 
 
-def test_an_rt_skew_warns_naming_both_tools_shas_and_never_refuses(private_plan):
-    stamp(private_plan, "b" * 40)
-    why, warns = KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])
-    assert why == "" and len(warns) == 1 and "b" * 12 in warns[0] and "a" * 12 in warns[0] and "not refused" in warns[0]
+@pytest.fixture
+def rt_gens(monkeypatch):
+    monkeypatch.setattr(KW, "rt_generator_hashes", lambda rt: {"reset_tree.py": "new", "relay_branch.py": "same"})
 
 
-def test_the_same_rt_a_bind_pin_spec_or_no_rt_stay_quiet(private_plan):
-    stamp(private_plan, "a" * 40)
-    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"]) == ("", [])
-    stamp(private_plan, "b" * 40)
-    assert KW.bind_out_spec_check(sp_of(private_plan, gen_pins={"x": 1}), private_plan["bind"])[1] == []         # BIND-PIN: the bind's generators by construction
-    assert KW.bind_out_spec_check(dict(sp_of(private_plan), tools_sha=""), private_plan["bind"])[1] == []
+def test_an_rt_skew_with_differing_generators_is_information_naming_both_shas_and_the_files(private_plan, rt_gens):
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old", "relay_branch.py": "same"})
+    why, warns = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])
+    assert why == "" and len(warns) == 1 and "b" * 12 in warns[0] and "a" * 12 in warns[0] and "reset_tree.py" in warns[0] and "relay_branch" not in warns[0]
+    assert "not refused" in warns[0] and "pass --rt" not in warns[0]
 
 
-def test_the_check_makes_no_gen_host_call_for_the_rt(private_plan):
-    stamp(private_plan, "b" * 40)
+def test_other_tools_sha_with_identical_generators_says_nothing(private_plan, rt_gens):
+    """run-item accepts it, so no advice here"""
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "new", "relay_branch.py": "same"})
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"]) == ("", [])
+
+
+def test_a_kit_applied_generator_alone_says_nothing(private_plan, monkeypatch):
+    """relay_bay.py is applied on the generated kit, never captured in the bind: bind_tool_stamp.check does not count it, nor do we"""
+    monkeypatch.setattr(KW, "rt_generator_hashes", lambda rt: {"relay_bay.py": "new", "reset_tree.py": "same"})
+    stamp(private_plan, "b" * 40, {"relay_bay.py": "old", "reset_tree.py": "same"})
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"]) == ("", [])
+
+
+def test_the_same_rt_a_bind_pin_spec_or_no_rt_stay_quiet(private_plan, rt_gens):
+    stamp(private_plan, "a" * 40, {"reset_tree.py": "old"})
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"]) == ("", [])
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x", gen_pins={"x": 1}), private_plan["bind"])[1] == []     # BIND-PIN: the bind's generators by construction
+    assert KW.bind_out_spec_check(dict(sp_of(private_plan, tools_rt="/rt/x"), tools_sha=""), private_plan["bind"])[1] == []
+    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"])[1] == []                                          # no rt tree to compare
+
+
+def test_the_check_makes_no_gen_host_call_for_the_rt(private_plan, rt_gens):
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
     def no_run(*a, **k):
         raise AssertionError("no process, no ssh")
-    assert KW.bind_out_spec_check(sp_of(private_plan), private_plan["bind"], no_run)[1]          # bind_plan_refusal reads a local provenance_bind.json: no run either
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"], no_run)[1]      # bind_plan_refusal reads a local provenance_bind.json: no run either
 
 
 # ---- through the CLI (private_spec_cmd): the flags run-item's callers and the rt promotion smoke use
@@ -138,7 +167,9 @@ def test_cli_allow_bind_stale_skips_the_check_as_the_rt_promotion_smoke_needs(pr
     """ot-tools-sync spec_smoke: `private-spec DIE ITEM --config C --lane RT-SPEC-SMOKE --allow-bind-stale --out T --bind-out <wave bind>`: a wave bind that is of another plan,
     or has no provenance at all, must still write the spec (that is what the flag is for)"""
     write_prov(private_plan, plan_sha256=OTHER)
-    rc, spec = cli(tmp_path, monkeypatch, "--allow-bind-stale", "--bind-out", private_plan["bind"])
+    rc, spec = cli(tmp_path / "plain", monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"]) if (tmp_path / "plain").mkdir() is None else (None, None)
+    assert rc == 3 and not spec.exists()                                                       # control: without the flag this bind is refused
+    rc, spec = cli(tmp_path, monkeypatch, "--allow-bind-stale", "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
     assert rc == 0 and spec.is_file()
     (Path(private_plan["bind"]) / "provenance_bind.json").unlink()
     rc, spec = cli(tmp_path / "again", monkeypatch, "--allow-bind-stale", "--bind-out", private_plan["bind"]) if (tmp_path / "again").mkdir() is None else (None, None)
@@ -193,3 +224,37 @@ def test_autoloop_dieplan_rebuild_argv_shape(private_plan, tmp_path, monkeypatch
     argv = ["/usr/bin/python3", "-I", "/rt/x/tools/autopilot/kit_wave.py", "private-spec", "qwen_kvsys", I, "--plan", private_plan["plan"], "--tree", "/srv/w/gate/tree",
             "--bind-out", private_plan["bind"], "--host", "epyc11", "--lane", "AUTOLOOP", "--goal", "route", "--work", str(tmp_path / "w"), "--out", str(out)]
     assert run_argv(tmp_path, monkeypatch, argv) == 0 and (out / "spec.json").is_file()
+
+
+# ---- the CLI around the check: warning output and exit, no --bind-out, the refusal text
+def prebuilt_spec(private_plan, monkeypatch, **fields):
+    import copy
+    sp0 = KW.private_spec(cfg_with_landing(), D, I, "intel2", plan=private_plan["plan"], bind_out=private_plan["bind"], host="epyc11")
+    sp0.update(fields)
+    monkeypatch.setattr(KW, "private_spec", lambda *a, **k: copy.deepcopy(sp0))
+
+
+def test_cli_prints_the_rt_information_and_still_writes_the_spec(private_plan, tmp_path, monkeypatch, capsys, rt_gens):
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    prebuilt_spec(private_plan, monkeypatch, tools_sha="a" * 40, tools_rt="/rt/x")
+    rc, spec = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
+    err = capsys.readouterr().err
+    assert rc == 0 and spec.is_file()                                                           # information never changes the exit code
+    assert "INFO rt skew" in err and "b" * 12 in err and "a" * 12 in err and "reset_tree.py" in err and f"private-spec: {D}/{I}: INFO rt skew" in err
+
+
+def test_cli_without_bind_out_makes_no_bind_check(private_plan, tmp_path, monkeypatch):
+    monkeypatch.setattr(KW, "bind_out_spec_check", lambda *a, **k: pytest.fail("the check is for an explicit --bind-out"))
+    (Path(private_plan["bind"]) / "provenance_bind.json").write_text("{not json")                 # the wave bind of the config would be refused if it were checked
+    rc, spec = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"])
+    assert rc == 0 and spec.is_file()
+
+
+def test_cli_unreadable_provenance_refusal_has_no_plan_advice_but_a_mismatch_has(private_plan, tmp_path, monkeypatch, capsys):
+    (Path(private_plan["bind"]) / "provenance_bind.json").write_text("{}")
+    rc, _ = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
+    err = capsys.readouterr().err
+    assert rc == 3 and "fail closed" in err and "--plan <the plan this bind was made from>" not in err
+    (Path(private_plan["bind"]) / "provenance_bind.json").write_text(json.dumps({"provenance": {"plan_sha256": OTHER, "plan": private_plan["plan"]}}))
+    rc, _ = cli(tmp_path / "b", monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"]) if (tmp_path / "b").mkdir() is None else (None, None)
+    assert rc == 3 and "--plan <the plan this bind was made from>" in capsys.readouterr().err
