@@ -282,3 +282,37 @@ def test_wave_mode_kit_rtl_sends_every_nonhard_type_through_kit_rtl(tmp_path):
     assert P.gendry_wave_mode(plan, {"OT_KIT_WAVE_JSON": str(tmp_path / "none.json")})[0] == "bind"      # named die, no kit_wave.json
     assert P.gendry_wave_mode(plan, {"OT_PRE_KIT_RTL_MODE": "plan"})[0] == "plan"
     assert P.gendry_wave_mode({"partition_types": {}}, env)[0] is None
+
+
+def test_nested_package_workers_use_one_slot_per_bound_type(tmp_path, monkeypatch):
+    import concurrent.futures as futures
+    import os
+    import subprocess
+
+    pn, pb, _ = kplans(tmp_path)
+    bo = tmp_path / "bind"
+    bo.mkdir()
+    (bo / "bind_report.json").write_text("{}")
+    workers = []
+    pool = futures.ThreadPoolExecutor
+
+    def executor(max_workers):
+        workers.append(max_workers)
+        return pool(max_workers=max_workers)
+
+    monkeypatch.setattr(futures, "ThreadPoolExecutor", executor)
+    monkeypatch.setenv("OT_HEAVY_THREADS", "1")
+    monkeypatch.setenv("OT_BIND_GATE_JOBS", "16")
+    calls = []
+
+    def run(cmd, *, env, **kwargs):
+        assert env["OT_BIND_GATE_JOBS"] == env["OT_RESET_POOL_J"] == "1"
+        calls.append("bind" if "kit-rtl" in cmd else cmd[cmd.index("--types") + 1])
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    out = P.check_gendry(tmp_path, pn, pb, env={"OT_PRE_GENDRY_J": "48"}, elab_dir=bo)
+    assert not any(x.startswith("FAIL") for x in out)
+    assert sorted(calls) == ["bind", "k", "m", "n", "nb"]
+    assert workers == [1]
+    assert os.environ["OT_BIND_GATE_JOBS"] == "16"
