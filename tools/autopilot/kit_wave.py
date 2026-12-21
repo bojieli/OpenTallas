@@ -11253,7 +11253,31 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if g not in PRIVATE_GOALS:
         raise ValueError(f"--goal {goal!r}: one of {', '.join(PRIVATE_GOALS)}")
     sp["goal"] = g                                       # FLOW-PRIVSPEC-R1 (item 7c): run-item drives the wave stage chain to this goal
+    if bind_out:
+        _bind_out_checks(sp, bind_out)
     return sp
+
+
+def _bind_out_checks(sp, bind_out):
+    """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): an explicit private --bind-out is checked when the spec is made, not hours later at run-item.
+    REFUSED (ValueError): the bind was made from another plan than the spec plan (bind_plan_refusal: provenance_bind.json plan_sha256, else the plan file its
+    provenance names; an unreadable bind or an unknown sha is not a refusal, as at run-item).  WARNED (stderr + spec private.bind_toolskew_warn): the bind's
+    generator stamp (bind_tool.json) differs from the spec's tools rt: run-item's bind_toolskew would fail or refit it later (a semantic replay may still accept)."""
+    why = bind_plan_refusal(sp)
+    if why:
+        raise ValueError(f"private-spec --bind-out refused: {why}; or pass --plan <the plan this bind was made from>")
+    rt = sp.get("tools_rt")
+    if not rt:
+        return
+    try:
+        stamp = json.loads((Path(str(bind_out)) / "bind_tool.json").read_text())
+    except (OSError, ValueError, AttributeError):
+        return
+    diff = stamp_diff(stamp, rt_generator_hashes(rt))
+    if diff:
+        print(f"private-spec WARNING: the bind {bind_out} was made with other reset / relay generators than the spec rt {rt} ({', '.join(diff[:6])}): "
+              f"run-item will stop at bind_toolskew (BIND-GEN-TOOLSKEW) or refit the rt; pass --rt <the bind's rt> or rebind on this rt", file=sys.stderr, flush=True)
+        sp.setdefault("private", {})["bind_toolskew_warn"] = diff[:12]
 
 
 def bind_asbuilt(bind_out, src):
