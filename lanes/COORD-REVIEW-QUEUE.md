@@ -84353,3 +84353,5 @@ epyc10: codex-dsdv-c3x-fence320.service
 epyc13: ok
 epyc14: codex-dsdv-t6-between-r-1221.service
 intel3: ok
+- OPS-LANE 08:25 PST trend: epyc10 scratch2 596320 MB (floor 50 GB), epyc14 scratch2 1669829 MB (floor 150 GB).
+- OPS-LANE 08:26 PST epyc13 canary 256 MB dsync: 1.075505080 s
