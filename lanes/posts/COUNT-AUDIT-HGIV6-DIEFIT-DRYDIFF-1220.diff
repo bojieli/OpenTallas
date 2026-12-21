@@ -1,0 +1,4 @@
+--- lanes/DIE-FIT.tsv (live, base sha 5c0b57f5d0e8)
++++ lanes/DIE-FIT.tsv (dry: kv3_hgi_v6 wrapper-measured row, the CREDIT step)
+@@ -609,0 +610 @@
++KV	kv3_hgi_v6	no	no	18fc8c9601e4	FITS	0	0	0	wrapper-measured (die_fit_row compare on ports_KVg), tool path fix owed; PARTIAL plan ports: ports_KVg carries the error interior pins Errno 2 (sink-bin file missing), 10877 plan pins read, 0 missing 0 moved, die box 1494.72x1520.64 = slot; 465 dump pins not in the plan list (arst_n, cland_dn_fault_*...) are NOT checked; wrapper+stdout+input shas: lanes/evidence/COUNT-AUDIT/hgiv6-fit-1220/

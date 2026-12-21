@@ -1,0 +1,7 @@
+input lanes/evidence/RECORDS-HYGIENE/slot/ports_KVg.json.gz 6da3638b8bc189ca
+input lanes/evidence/KV-PV-REBUILD/18fc8c9601e44c4a2eefea5c4e4b9b73bfe6aefdb14695bff5808a23882b6f77.json 0fa04c937a5be6b0
+ports errors: ["interior pins: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/rt/aea89a4adff6/physical/"]
+plan pins 10877 dump pins 11342 dump bbox [0.0, 0.0, 1494.72, 1520.64] dump sha 18fc8c9601e4
+as is: NOT-CHECKED no plan ports
+errors cleared: FITS missing 0 clock taps 0 moved 0 soft 0
+dump pins not in the plan list (unchecked): 465 ['arst_n', 'cland_dn_fault_0[0]', 'cland_dn_fault_1[0]', 'cland_dn_fault_2[0]']
