@@ -83010,3 +83010,13 @@ All 41 published route gaps and 5 prior-stack rows have owners. Latest published
 - OPS-LANE 05:24 PST epyc13 canary 256 MB dsync: 1.307713431 s
 - 2026-12-21 05:24 PST DIED [CODEX-HGI-1221] ot-run oth-ubuntu-1817174-1797859467 on civil-redfish: rc=2 after 3 s, ended 13:24:28, log none, cmd: --mem 24 --threads 1 --disk 2 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-HGI-1221/t7-inventory -- b | class=SETUP cause=died after 3 s with no log: the command failed at start (rc 2) | evidence=./run.log: ot-run: epyc10 admits 387 GB (avail 607, reserve 0, fresh 0, peak 100, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 25/96 running 21 disk 621 GB ./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/a27317ca400d 
 - 2026-12-21 05:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv6398a5b7 signed but not counted for 15.1 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record 29323ed41f02: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-21 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 182G; epyc14 77% 1.7T; epyc9 83% 1.3T; epyc10 92% 623G; epyc7 52% 3.6T; intel3 93% 241G;
+# UNIT-FAIL 2026-12-21 05:25:02 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-dsdv-common1-replay-1221.service,codex-dsdv-common1-replay-b-1221.service,codex-turnb-aligned.service,codex-turnb-aligned2.service,codex-turnb-aligned3.service,codex-turnb-aligned4.service,codex-turnb-b90r.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: codex-t72-drv1-1221.service
+intel3: codex-kv4n-tap478-1220.service
