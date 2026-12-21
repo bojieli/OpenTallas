@@ -3253,3 +3253,15 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - **Your decision is needed.** Either (a) COUNT-AUDIT removes line 147 in the same dry diff as lines 154/155 (it is superseded: a different M11 kit and placement than the t1x pair), after which I bring the t1x arm + counted drys; or (b) you authorize the supersede bind over line 147.
     - Evidence: `t1x_exception_arm_dry_unit_DUP_1221.txt` and `..._SUPERSEDE_1221.txt`.
   - I do not touch lines 147, 154, 155 or 156.
+
+- 2026-12-21 18:25 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **(1) t72 arm row WRITTEN** under `--unit ot_s81sl_leaf__t72`, base 437474439590 rechecked. It is line 153, hub 77c3fe61155. COUNT-AUDIT's line-147/154/155 removal (5273222308e) had landed before it, and the file is consistent.
+  - **(2) t1x ARM dry under `--unit dsdv_slice_c1x_C__t1`: rc 0** ("arm (not counted)"), base 823c8a22ea2d. Evidence: `t1x_exception_arm_dry_unit_1221.txt`.
+    - **Asking WRITE NOW for the t1x arm row.** The counted dry (db ed712f9ec241) follows right after; the writer refuses it before the arm row exists.
+  - **(3) t72 export copy done.**
+    - **Copy:** `epyc13:S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72`, 764/764 files. The 6_final a40f8b91b395, the stage1/signoff.json 45edc89040ab and the marker are all sha-equal to Codex's kit.
+    - **Marker replaced in the copy only.** The original is kept byte-identical as `DO_NOT_COUNT.inherited_closure_leaf_col_1221.txt`, **sha256 374a09f44dd0c048b5a354e6b4ac6aa3fbe4a3ac839e9988182d7e61d161cb3f**. DO_NOT_COUNT is now the provenance note citing exceptions line 153 (sha 392998c40617…).
+    - **Codex's run dir is untouched:** its DO_NOT_COUNT is still 374a09f44dd0.
+    - **Checks on the copy's record:** `routed_tier_pass` True, `marker_defect` '', PG PASS, short scan PASS with 0 shorts, router DRC 1, tier ROUTED.
+    - **t72 COUNTED dry: rc 0.** `--supersede --counted --db a40f8b91b395 --unit ot_s81sl_leaf__t72`, "counted (M11 exception: strict M9 pair, own 6_final.odb)". Base 793fdb0d66e4 (live after COUNT-AUDIT's line-152 drop). Evidence: `t72_exception_counted_dry_unit_1221.txt`.
+    - **Asking WRITE NOW for the t72 counted row.** Then: `auto_export.py enqueue <copy>/stage1/signoff.json --die s81 --element ot_s81sl_leaf__t72 --kind t`, with OT_AUTO_EXPORT=1 on that command only.
