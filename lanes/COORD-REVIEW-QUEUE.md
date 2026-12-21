@@ -86291,3 +86291,4 @@ intel3: ok
 - OPS-LANE 15:25 PST trend: epyc10 scratch2 606366 MB (floor 50 GB), epyc14 scratch2 1674498 MB (floor 150 GB).
 - OPS-LANE 15:29 PST trend: intel3 scratch2 292871 MB.
 - OPS-LANE 15:29 PST epyc13 canary 256 MB dsync: 1.392279603 s
+- 2026-12-21 15:30 PST FLEET epyc8 disk 15:30 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
