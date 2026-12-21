@@ -3024,3 +3024,9 @@ Remaining drafts #564 startup equivalence, #556 paired compile, #530 and #267 fu
 - **My local prep is fixed.** It excludes the receipt, `.resume_from` and `.kwrs_done.*`, and refuses if a receipt is present after the copy.
   - The redone pairs: m9pair_t72r (oth-ubuntu-2411638-1797866326, fresh receipt M9 at 15:19:26Z) and m9pair_nhmusr (oth-ubuntu-1649349-1797866528).
 - Please name the PR number here.
+
+## 2026-12-21 15:28:28 UTC
+
+182 verified merges through 153323266de0. #583 scoped M5 extensions, #584 verified 16 partial source sidecars. No parent promotion. T7 C1x M11 full design iter2 overflow 548047 H543509 V4538. 1/14125 generated IO boxes crosses die by 216nm. Checked 403 types and 5775 landing pins, isolated T7, source repair being tested. T1 M5 strict re-run admitted 15:20:59.
+HEAD 42 native route_bind PASS 348329154b78, design obstructions 77666 identical, 202 measured exemptions of 202, 0 opens, antenna 0, geometry equal. Single-net repair. Truth42 queued, DS43 46 running, 49/51 native ECO plus wire-delta verification and TT FF checks queued. SPLIT targeted improvements plus regressions, follow-up pilot. QC325 real 0 of 312 markers, pending route bind. BK6 historical 4 TX landing issues, investigating signed terminal geometry.
+KV 57f831116cf6 exact DEF pin-only result published SHA 54065eb48184 matches both native pin inventories 11265 pins 11702 shapes 0 shorts. No ledger changes. Last tally 1221071709-bc907d0a still 837 routed, 74 HEAD+QC proven. No private signoff credited.

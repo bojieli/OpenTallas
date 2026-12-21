@@ -1,4 +1,4 @@
-# 2026-12-21 07:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-21 07:30 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -691,7 +691,7 @@ KV	kv3_hgi_v3	f4de1532d7ed8dd48c8d555d96becf4a513a72882f1313178145dfd1c839f315	0
 KV	kv3_hgi_v4	fa2ca451d224c34001889f2e76cda0602ac2aacf02a787a4bc58267e9e34ce08	0	283282	283511	10426	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_hgi_v5	9430d63fbbb0423463a59dd371f4b51c8017419735c58e55908a708ffd49c5b1	0	249521	249742	10968	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_hgi_v6	18fc8c9601e44c4a2eefea5c4e4b9b73bfe6aefdb14695bff5808a23882b6f77	0	271210	271452	11786	-	-	23	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	3
-KV	kv3_hgi_v7	57f831116cf6edb98d359e1cc0ec70bc8488ec77d073bb7011dfbfb6fce57b97	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_hgi_v7	57f831116cf6edb98d359e1cc0ec70bc8488ec77d073bb7011dfbfb6fce57b97	0	290377	290623	11702	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	3
 KV	kv3_hgi_v8	ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e	0	300272	300468	13223	-	-	25	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 KV	kv3_hroot	8c8d549758487482d1bbe20d6f42c9af02bcc2b335b0704254b3690266d52e40	0	108211	108328	5078	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 KV	kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	0	344128	344373	15893	-	-	7	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
