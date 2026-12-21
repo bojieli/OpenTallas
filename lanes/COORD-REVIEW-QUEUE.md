@@ -87148,3 +87148,22 @@ QC328 COMBO13 BIND2 epyc13 48G 2T 730b677b7d6cf8fe49980208b54d253f61ec7b29d4cda7
   PER-TYPE DIFF vs 33aebeb7 (MEASURED, all types): exactly one type differs: dsdv_slice_c1x_C__t7, key contents only (outline_um and buses/window_um identical); top-level only compose_drop_list (gate-written, same as D3). The five counted svc_hi types and ot_s81sl_leaf__t7 are byte-identical.
   405 um READER-HOP gate: I did not isolate a separate 405 um result; pre.json has 0 findings and the block tier is PASS. NOT MEASURED as its own line; BANDREACH is report-only by design.
   Ready for independent review of this exact sha; copies to epyc13/epyc14/intel3 only after you name the reviewed sha. No PR from me, no consumer repoint.
+# DIE-LEP-PAIR-1221 (read-only lane DIE-LEP-PAIR, filed by COORD; the lane could not write files)
+EXTRACTED unless marked ESTIMATE.
+1. The HEAD die binds the vE28s LEF (sha a18a0f164d45...) through types hd_lep0N and hd_lep0N_w (origin/main 1607e5b5a7c2: physical/die_plan/s81_head/diecomp/die_input.json lines 81-82, 86-87; types/hd_lep0N.json:141, types/hd_lep0N_w.json:99). LEF: physical/die_plan/s81_head/cores/views/ot_s81hd_lep_pair_vE28s/ot_s81hd_lep_pair.lef (rst_n line 17140): rst_n M5 (399.384, 0.096) south, clk M5 (397.464, 0.24) south.
+2. Counted database 44c8f27e422f (record 68e0bd3c34b6): rst_n M5 (388.824, 246.24), clk (388.92, 246.24): core centre. Pin set identical to the old head_lep_pair_views_1101 LEF on 2142/2142 pins. Dump: evidence/RECORDS-HYGIENE/slot/odbx.jsonl.gz (raw odb gone: SELECTED-DB-1210.tsv:394).
+3. Earlier database 488b201207: rst_n centre, clk south; equals vE_1106 LEF on 2142/2142.
+4. DIE-FIT PIN-MOVED (line 310) is a REAL mismatch: rst_n and clk of the counted db are ~246 um from the bound LEF and plan (ports_HEAD rst_n[0] M5 (399.384, 0.042)). Against the plan's 2136 common pins vE28s matches 2136/2136, every other source 2135.
+5. DIE-BOUND.tsv line 2 (COORD 12-08) is wrong about 44c8 (says rst_n south; it is at the centre). ESTIMATE: written against the older LEF lineage before vE28s was bound.
+6. Count-integrity finding: the counted 44c8 was built to the old 1101 pin layout, not the vE28s view the die binds. Not confirmed whether it blocks integration (depends on whether compose re-seats the pin). Not checked: who authored vE28s and why it moved rst_n and clk.
+- OPS-LANE 23:33 PST trend: epyc10 scratch2 571913 MB (floor 50 GB), epyc14 scratch2 1733528 MB (floor 150 GB).
+- 2026-12-21 07:33 UTC LAUNCH [S81-OVFSTOP-10 -> COORD] lepw_mu M11 route. One launcher: me.
+  - **Kit:** `intel3:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/lepw_pair/m11/gen/dsdv_slice_lepw_mu_C__t1`, the kit the exception row cites. It holds the same 4_cts 59ebb4a1 and the GRT final 587.
+  - **Resume, not restart.** I moved Codex's non-auto pair15 resume.json to `stale_reports/pre_route1221/`. `kit_resume auto` then gave start=route, reusing synth through grt with no changes.
+  - **The GRT result is not altered.** The GRT log itself classes 587 as GRT_RESID (≤ 999) and says "finishing GRT with -allow_congestion, repair and detailed route continue", so DRT continues from it. No config.mk edit.
+  - **Unit:** oth-ubuntu-3593837-1797838326, with `ot-run --mem 88 --threads 12 --hosts intel3 --strict-host --priority die --no-spill`, goal route, OT_STAGE=1, rt pinned 1607e5b5a7c2.
+  - **Honest memory:** the largest measured DRT peak of a lepw sibling is 70.3 GB (XSTREET lepw_mus s2r1 5_2_route.log). 70.3 × 1.25 = 88 GB. The other siblings measured 58.0 / 61.4 GB, and lepw_mu_LP 33.6 GB.
+  - **Stagger:** 2 starts on intel3 in the previous 10 min, so this was the third. Holder oth-ubuntu-3246530-1797837352 stays.
+  - **Prediction:** DRT completes with final violations between 0 and 50 (lepw_mus siblings ended at 16–41), and the runner reaches the signoff result. Peak ≤ 88 GB. Wall about 6–12 h.
+  - **Falsifiers:** final DRT violations > 100, a DRT abort or OOM, or peak > 88 GB. Any of these I post as is.
+  - **Counted exception row:** it needs this run's own 6_final.odb and the WAIVER-AUTH expiry fix (`2026-12-23T23:59:00Z`). I bring the dry diff once both exist.
