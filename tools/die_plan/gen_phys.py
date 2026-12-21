@@ -9947,6 +9947,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook)
+    if tn == "hd_tile" or t.get("landing_base_type") == "hd_tile":
+        import head_tile_clock
+        head_tile_clock.install(t, kd)
     if tn == "hd_lep0N_w" and os.environ.get("OT_HEAD_WEST_CK5") == "1":
         pre_cts = kd / "pre_cts.tcl"
         tap_line = "source /work/clock_taps.tcl\n"
