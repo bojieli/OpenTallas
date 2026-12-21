@@ -118,8 +118,8 @@ def maximal(rects):
     return {r for r in out if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and o[2] >= r[2] and o[3] >= r[3] for o in out)}
 
 
-def _wide_rectangles(rects):
-    """Cover every 33 nm square in the metal union, including staggered stripes.
+def _wide_rectangles(rects, width=33):
+    """Cover every width by width square in the metal union, including staggered stripes.
 
     Use the rectangle edges as grid lines. For each row the histogram holds
     the continuous depth of metal below its upper edge. Popping a bar gives
@@ -144,18 +144,18 @@ def _wide_rectangles(rects):
             left = x
             while stack and stack[-1][1] > heights[i]:
                 left, depth = stack.pop()
-                if depth >= 33 and x - left >= 33:
+                if depth >= width and x - left >= width:
                     yield left, top - depth, x, top
             if heights[i] and (not stack or stack[-1][1] < heights[i]):
                 stack.append((left, heights[i]))
 
 
-def _wide_clear(A, B):
+def _wide_clear(A, B, width=33):
     # The stack13 M6/M7 table has one PRL column starting at zero. The
     # wide row requires 72 nm. Retain ambiguous boundary and diagonal
     # cases conservatively. Test both owners; the opposing metal can be
     # checked piece by piece because distance to a union is the minimum.
-    for a in _wide_rectangles(A):
+    for a in _wide_rectangles(A, width):
         for b in B:
             dx = max(0, a[0] - b[2], b[0] - a[2])
             dy = max(0, a[1] - b[3], b[1] - a[3])
@@ -243,7 +243,41 @@ def _by_owner(m):
     return by
 
 
-def judge(m, need=MIN_GAP_NM):
+def _profile(layer, probe):
+    """Recognize the two measured ASAP7 profiles. Reject missing or partial tables."""
+    if layer not in ("M4", "M5"):
+        return None
+    stock = [24, 24, 24, 24, 24]
+    patched = [25, 25, 24, 24, 24]
+    wide = [72] * 5
+    for name, narrow in (("stock", stock), ("prl", patched)):
+        expected = dict(layer=layer, dbu=1000, widths=[24, 25, 26, 120], runs=[20, 43, 44, 106, 1632],
+                        spacing=[narrow, narrow, wide, wide])
+        if probe == expected and json.dumps(probe, sort_keys=True) == json.dumps(expected, sort_keys=True):
+            return name
+    return None
+
+
+def judge(m, need=MIN_GAP_NM, *, historical=False):
+    """A fresh M4/M5 two-net spacing dismissal also requires the routed spacing profile."""
+    verdict, why = _geometry_verdict(m, need)
+    layer = m.get("layer")
+    if verdict not in ("ARTIFACT-B", "ARTIFACT-C") or layer not in ("M4", "M5") or len(m["srcs"]) != 2:
+        return verdict, why
+    if historical and "spacing_probe" not in m:
+        return verdict, why
+    if not _profile(layer, m.get("spacing_probe")):
+        return "REAL-CANDIDATE", "missing or unsupported M4/M5 spacing probe"
+    by = _by_owner(m)
+    a, b = (by[s[4:]] for s in m["srcs"])
+    # In both profiles WIDTH 0.025 selects the 72 nm row strictly above
+    # 25 nm. This check is additional to the existing short-run guard.
+    if not _wide_clear(a, b, 26) or not _wide_clear(b, a, 26):
+        return "REAL-CANDIDATE", "M4/M5 wide metal inside 72 nm spacing"
+    return verdict, why
+
+
+def _geometry_verdict(m, need=MIN_GAP_NM):
     """one marker with its `near` shapes ([{box, kind, owner}]) -> (verdict, why); verdict ARTIFACT-A..E | REAL-CANDIDATE.
     Class E needs the class-D patches of the whole report and is decided in classify()."""
     if not m.get("box") or not m.get("layer"):
@@ -313,11 +347,16 @@ def _real_examples(rows, limit=32):
     return [groups[k] for k in keys[:limit]], max(0, len(keys) - limit)
 
 
-def classify(marks, need=MIN_GAP_NM):
-    """-> dict(report_markers, class_a .. class_e, real_candidates, rows, by_rule); a missing geometry dump can never lower `real`"""
+def classify(marks, need=MIN_GAP_NM, *, historical=False):
+    """Classify measured markers. Only explicit offline historical replay may omit spacing probes."""
     rows = []
+    profiles = {}
     for m in marks:
-        v, why = judge(m, need)
+        layer = m.get("layer")
+        probe = m.get("spacing_probe")
+        if probe is not None and _profile(layer, probe) and profiles.setdefault(layer, probe) != probe:
+            raise ValueError("inconsistent routed spacing probes on %s" % layer)
+        v, why = judge(m, need, historical=historical)
         rows.append(dict(verdict=v, rule=m["rule"], layer=m.get("layer"), box=m.get("box"), nets=[s[4:] for s in m["srcs"] if s.startswith("net:")], why=why))
     dbox = collections.defaultdict(list)
     for r in rows:
@@ -340,7 +379,7 @@ def classify(marks, need=MIN_GAP_NM):
     examples, omitted = _real_examples(rows)
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
-    return dict(report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
+    return dict(**({"spacing_probes": profiles} if profiles else {}), report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
                 class_e=cnt["ARTIFACT-E"], real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
                 real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
@@ -396,7 +435,11 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             (d / "c.rpt").write_text(rpt)
             subprocess.check_call(base + mounts + ["-e", "ODB=/d/%s" % odb.name, "-e", "RPT=/w/c.rpt", "-e", "OUT=/w/geo.json", "-e", "HALO=%d" % halo,
                                                    image, OR, "-python", "-no_init", "-exit", "/w/drc_truth_geo.py"], stdout=subprocess.DEVNULL, timeout=timeout)
-            marks = json.loads((d / "geo.json").read_text())
+            measured = json.loads((d / "geo.json").read_text())
+            if len(measured) != len(marks) or any(any(raw[k] != item.get(k) for k in raw)
+                                                   for raw, item in zip(marks, measured)):
+                raise ValueError("raw DRC markers and geometry report disagree")
+            marks = measured
     res = classify(marks)
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())

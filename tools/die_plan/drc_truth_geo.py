@@ -7,6 +7,30 @@ marks=[]
 for e in open(RPT).read().split("violation type: ")[1:]:
     b=re.search(r"bbox = \( *([-\d.]+), *([-\d.]+) *\) - \( *([-\d.]+), *([-\d.]+) *\) on Layer (\S+)",e); s=re.search(r"srcs:\s*(.*)",e)
     marks.append(dict(rule=e.split("\n")[0].strip(),srcs=s.group(1).split() if s else [],box=[int(round(float(b.group(i))*1000)) for i in range(1,5)],layer=b.group(5)))
+
+# Capture the routed database's actual spacing response rather than inferring
+# PRL mode or the wide row from a kit name. Probe only layers needed here.
+def probe_spacing(layer):
+    tech = db.getTech()
+    table = tech.findLayer(layer)
+    widths = [24, 25, 26, 120]
+    runs = [20, 43, 44, 106, 1632]
+    return dict(layer=layer, dbu=blk.getDbUnitsPerMicron(), widths=widths, runs=runs,
+                spacing=[[table.findV55Spacing(w, r) for r in runs] for w in widths])
+
+
+probes = {}
+for m in marks:
+    layer = m["layer"]
+    if (layer in ("M4", "M5") and m["rule"] in ("Metal Spacing", "Corner Spacing")
+            and len(m["srcs"]) == 2 and all(s.startswith("net:") for s in m["srcs"])):
+        if layer not in probes:
+            try:
+                probes[layer] = probe_spacing(layer)
+            except (AttributeError, RuntimeError, TypeError) as exc:
+                probes[layer] = dict(error=str(exc)[:160])
+        m["spacing_probe"] = probes[layer]
+
 def ov(a,b): return a[0]<=b[2] and b[0]<=a[2] and a[1]<=b[3] and b[1]<=a[3]
 shapes={}; bylay=collections.defaultdict(list)
 for m in marks: bylay[m["layer"]].append([m["box"][0]-HALO,m["box"][1]-HALO,m["box"][2]+HALO,m["box"][3]+HALO])
