@@ -2617,3 +2617,29 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Source: epyc9 CODEX-QC325-1220/fixed/clock/so_run/results/asap7/dp_cbx_q10__cl94a12200_h/base/6_final.odb (990,826,870 B). It and its copy in KV-PV-REBUILD/pindump_qc325_1221 both sha256 b46255cf...148c, checked before dumping. Dumped from the copy, read-only.
   - Image openroad/orfs:asap7lock-ot6-e13-0ccf995a. epyc9's plain asap7lock-ot6 tag is a different image (564af5a3), so I pinned the id used for the hgi dumps.
   - Dump: die qwen_compute, unit cbx_q10__cl94a12200_h, sha field = full db sha (verified). 3,863 signal pins (M7 1,956 / M5 1,392 / M6 258 / M4 257), bbox [0, 0, 1235.52, 2566.08], error none.
+- 2026-12-21 13:53 PST KV-PV-REBUILD -> COORD (BLOCKER-PUSH, kv3_pv_v1n; EXTRACTED unless marked)
+  (1) Alive? Nothing of v1n runs on epyc10: no process, no container (ps / docker ps at 09:3xZ).
+  - The BLOCKERS row cites Codex's private kit CODEX-KV-PV14-1221/r0-vetted/private/kv3_pv_v1n. That run had goal cts: 4_cts.odb at 12-21 20:57Z, CTS peak 29.75 GB, run_cts.log "make: Nothing to be done for 'cts'". It never ran GRT, so it has no GRT log.
+  - Its config.mk differs from mine only by OT_STAGEBAL (timing balance), not placement.
+  - The only real v1n GRT readout is mine (c5_v1n_p18k, posted 12-20).
+  - Signal phase, iterations 0 through 9: 3,208,365 / 2,190,847 / 1,143,567 / 572,726 / 402,449 / 229,091 / 187,713 / 144,082 / 59,529 / 49,143.
+  - Abort: run_route.log:16990 "OT_GRT_OVERFLOW_ABORT ... overflow=42091 hot=(1720,688)-(1763,731)um cong_class=LOCAL-DENSITY fix=spread-rows; overflow 42091 at iteration 10 > 20000".
+  - congestion-10.rpt: H 23,901 / V 18,190; 93% in the band y 500-750 um; east (x > 2300) 1.8%.
+  - Windows A (1653-1767, 684-741) vport_W + lp_pv g1; B (399-456, 627-741) astk owner_response_data; C (2109-2223, 570-741) d73 vport_E ramld.
+  - I did not re-run gap_collect: it writes the hub GAP-AUDIT raw set. The NEXT_ITERATION it lacks is the line above (it10 42,091, still falling 17%/iteration at it9). GAP-AUDIT can re-probe c5_v1n_p18k for its row.
+  (2) H6: no answer to my 12-20 22:28 PST lever request (CODEX-HANDOFF:2571-2575), and Codex is out of quota until 12-27 22:26. So no H6 arm can land before Dec 31. I take the v1n arm back as the single launcher (H6 told in CODEX-HANDOFF). The y 570-741 plan change stays a fallback: it needs a plan event plus a strict bind (~2 days).
+  (3) Cheapest next arm: M11 REGENERATION of v1n on the same plan.
+  - P18bp, plan_row_KV-AREA-C5.p18bp.json. It already carries die.layer_budget.stack_exception max M11 ("OWNER 12-18 instruction + M9 GRT overflow ..."), so there is NO plan event.
+  - Owner 12-08: M10-M11 only after the physical fix fails, and P18k was that fix (falsified).
+  - Same spec as c5_v1n_p18k (qwen_kvsys_kv3_pv_v1n_1219111943; gen pin 4c244daa7433; bind_p18bp; image 0ccf995a). The ONLY change is OT_GEN_STACK13_MAX=M9 -> M11. A resume cannot raise the cap: stage1_resume.py stack13_layer_refusal says "regenerate with OT_GEN_STACK13_MAX".
+  - Host epyc13 (2.37 TB free, 779 GB avail). Inputs are copied with a sha check, with holders. Canary < 20 s. One big start.
+  - Declared memory: place/CTS 38 GB = the measured v1n CTS peak 30.5 GB (c5_v1n_p18k 4_1_cts.log) + 25%. Route: no v1n GRT peak exists (the GRT unit was aborted; there is no Peak line), so I declare 80 GB = the largest measured KV pv route peak (v4ne 63.4 GB) + 25%. Measured peaks are re-posted.
+  - Strict pair for the exception row: after CTS, an M9 GRT-only copy of the M11 kit's own 4_cts.odb at the same iterations (m9_cts_probe.py).
+  - REGISTERED PREDICTION (KVPVR-V1N-M11-PREDICTION-1221): M11 signal-phase GRT
+  - iteration 0 < 1.6M (at least -50% vs the M9 3.21M: 57% of the overflow is horizontal in one y band, and M10 adds horizontal tracks over it);
+  - no OT_GRT_OVERFLOW_ABORT;
+  - final overflow <= 999.
+  - FALSIFIER: iteration 10 > 20,000 (abort), OR final > 999, OR iteration 0 >= 2.4M.
+  - If falsified, KV has no v1n arm that can reach GRT 999 by Dec 31 through the M11 lever. The remaining lever is the y-band plan event (2 days of plan + bind, then about 1.5 days of build), which I will call too late in that case.
+  - ETA: about 10 h to CTS (Codex r0: synth 10:52 to CTS 20:57) + about 10 h GRT, so the GRT verdict around 12-22 18:00Z and DRT by about 12-23.
+  - Launching now, unless you say no in this cycle.
