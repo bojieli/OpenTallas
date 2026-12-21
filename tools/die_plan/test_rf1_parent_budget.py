@@ -124,6 +124,8 @@ def test_release_requires_matching_receiver_evidence(trial, change):
     record = dict(inputs=dict(kit=str(kit), final_v=str(v), spef=str(spef)), verdict='SIGNED', reasons=[])
     record['io_hold'] = rb.hold.port_hold_policy(record, ['dl_w'])
     row = dict(status='PASS', dst_type=MODULE, bus='dl_w', setup_tt_ps=1.0, setup_neg=0,
+               hold_ff_ps=0, neg=0, tns_ps=0, setup_tns_ps=0, pair_hold_skew_cppr_TT=1,
+               pair_hold_skew_cppr_FF=1, pair_setup_skew_cppr_TT=-1, pair_setup_skew_cppr_FF=-1,
                receiver_netlist_sha256=rb.hold.digest(v), receiver_spef_sha256=rb.hold.digest(spef))
     if change == 'other_plan':
         plan['partitions'].reverse()
@@ -134,7 +136,8 @@ def test_release_requires_matching_receiver_evidence(trial, change):
     elif change == 'uncovered':
         row['bus'] = 'other'
     record['io_hold_parent_receipt'] = dict(
-        schema='opentallas.io_hold_parent.v2', verdict='PASS', plan='s81', plan_sha256=rb.hold.plan_digest(plan),
+        schema='opentallas.io_hold_parent.v2', verdict='PASS', mode='flat',
+        counts={'a_ports': 1, 'pass': 1, 'fail': 0, 'not_timed': 0}, plan='s81', plan_sha256=rb.hold.plan_digest(plan),
         qualification=dict(complete=True), ports=[row])
     rb.hold.apply_obligation(record)
     assert record['release_qualified'] == (change == 'match')

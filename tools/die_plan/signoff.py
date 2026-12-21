@@ -4281,7 +4281,7 @@ def evaluate(rec, insertion_target=None):
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     postroute_sdc_guard(rec)
-    return rec
+    return _SP.guard_release(rec)
 
 
 _WAIVER_REASON = "SDC provenance: post-route SDC accepted by owner 12-12 03:45 UTC under rules (a)-(d)"

@@ -157,3 +157,10 @@ def test_stale_policy_and_parent_cannot_bypass_turn_check(tmp_path):
         r['plan_sha256'] = '0' * 64
     iq.apply_obligation(rec)
     assert not rec['release_qualified'] and rec['parent_qualification']['status'] == 'CONTRACT'
+
+
+def test_even_exact_head_turn_report_only_is_not_release_evidence(tmp_path):
+    rec = _head_case(tmp_path)
+    rec['io_hold_parent_receipt']['report_only'] = True
+    assert not iq.head_turn_complete(rec['io_hold_parent_receipt'])
+    assert not iq.apply_obligation(rec)['release_qualified']

@@ -435,12 +435,24 @@ def short_scan_guard(rec):
     return rec
 
 
+def guard_release(rec):
+    """A parent PASS cannot override local failures discovered later in evaluation."""
+    parent = rec.get("parent_qualification")
+    if rec.get("release_qualified") is True:
+        hold = internal_hold_measurement(rec)
+        if rec.get("verdict") != "SIGNED" or not hold["complete"] or hold["violators"] != 0:
+            rec["release_qualified"] = False
+    if isinstance(parent, dict) and parent.get("release_qualified") is True and rec.get("release_qualified") is not True:
+        rec["parent_qualification"] = dict(parent, release_qualified=False)
+    return rec
+
+
 def apply(rec, value=None):
     """signoff.py hook: under the minimal profile, keep the legacy verdict/reasons as legacy_* and set the record's
     verdict/reasons from judge(); legacy profile: the record is returned unchanged (profile='legacy' stamped)."""
     if not is_minimal(value):
         rec["profile"] = "legacy"
-        return rec
+        return guard_release(rec)
     j = judge(rec)
     rec["legacy_strict_verdict"], rec["legacy_strict_reasons"] = rec.get("verdict"), list(rec.get("reasons") or [])
     rec.update(verdict=j["verdict"], reasons=j["reasons"], advisories=j["advisories"], profile="minimal",
@@ -448,7 +460,7 @@ def apply(rec, value=None):
                setup_within_tolerance=j["setup_within_tolerance"], die_period_ps=j["die_period_ps"],
                **({"signed_period_ps": signed_period_ps(rec)} if signed_period_ps(rec) is not None else {}),
                profile_rule="R-MINIMAL + R-PERIOD (OWNER 2026-11-13)", verdict_governs=VERDICT_GOVERNS)
-    return short_scan_guard(rec)
+    return guard_release(short_scan_guard(rec))
 
 
 def die_gate_thresholds(value=None):

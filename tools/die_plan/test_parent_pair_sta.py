@@ -78,7 +78,7 @@ def test_ep_tsv_route_on_the_real_clc6d66f5b_rows():
     sl = P.slacks_from_ep_tsv(EP, ["arst_n", "cland_tstart_in", "start_i"])
     assert sl["arst_n"]["hold_ff_ps"] == -110.26 and sl["start_i"]["hold_ff_ps"] == -109.74 and sl["cland_tstart_in"]["hold_ff_ps"] == 0.0
     v, rows = P.judge_ports(sl, ["arst_n", "cland_tstart_in", "start_i"])
-    assert v == "FAIL" and [r["status"] for r in rows] == ["FAIL", "PASS_STANDIN", "FAIL"]
+    assert v == "FAIL" and [r["status"] for r in rows] == ["FAIL", "INCOMPLETE", "FAIL"]
     assert P.receipt(sl, ["arst_n", "cland_tstart_in", "start_i"])["worst_needed_extra_ps"] == 110.26
 
 
@@ -88,8 +88,8 @@ def test_ep_tsv_clean_unit_and_cli(tmp_path, capsys):
     ep.write_text(clean)
     rec = tmp_path / "signoff.json"
     rec.write_text(json.dumps({"io_hold": {"input_ports": ["arst_n", "start_i"]}}))
-    assert P.main(["ep", "--ep-tsv", str(ep), "--ports-json", str(rec)]) == 0
-    assert "PARENT_PAIR_STA PASS_STANDIN" in capsys.readouterr().out
+    assert P.main(["ep", "--ep-tsv", str(ep), "--ports-json", str(rec)]) == 2
+    assert "PARENT_PAIR_STA INCOMPLETE" in capsys.readouterr().out
     ep.write_text(EP)
     assert P.main(["ep", "--ep-tsv", str(ep), "--ports-json", str(rec), "--out", str(tmp_path / "o.json")]) == 1
     assert "FAIL arst_n" in capsys.readouterr().out
@@ -105,3 +105,13 @@ def test_ports_of_a_kitless_record_include_the_std_min_start_ports(tmp_path, cap
     assert P.main(["ep", "--ep-tsv", str(ep), "--ports-json", str(r)]) == 1
     out = capsys.readouterr().out
     assert "FAIL start_i" in out and "worst_needed_extra_ps 80.74" in out
+
+def test_each_corner_required_even_for_real_sender():
+    for key in ('hold_ff_ps', 'setup_ps'):
+        for invalid in (None, float('nan'), float('inf'), False, '0'):
+            values = dict(hold_ff_ps=1, setup_ps=1)
+            values[key] = invalid
+            r = P.receipt({'bus': values}, ['bus'], 'real')
+            assert r['verdict'] == 'INCOMPLETE' and r['qualification']['complete'] is False
+            values['setup_ps' if key == 'hold_ff_ps' else 'hold_ff_ps'] = -1
+            assert P.receipt({'bus': values}, ['bus'], 'real')['verdict'] == 'FAIL'

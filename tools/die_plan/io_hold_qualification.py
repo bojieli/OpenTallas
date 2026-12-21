@@ -83,6 +83,30 @@ def port_hold_policy(record, ports):
                 port_start_hold_ports=sorted(set(ports)))
 
 
+def _passing_parent_rows(receipt):
+    """Recheck the v2 producer's joint TT/FF verdict, including every instance."""
+    rows = receipt.get('ports')
+    if (receipt.get('report_only', False) is not False or receipt.get('mode') not in ('flat', 'ilm')
+            or not isinstance(rows, list) or not rows):
+        return False
+    counts = {'a_ports': len(rows), 'pass': len(rows), 'fail': 0, 'not_timed': 0}
+    if receipt.get('counts') != counts or any(type(n) is not int for n in receipt['counts'].values()):
+        return False
+    for row in rows:
+        if not isinstance(row, dict) or row.get('status') != 'PASS':
+            return False
+        if any(type(row.get(k)) is not int or row[k] != 0 for k in ('neg', 'setup_neg')):
+            return False
+        if any(not _finite_ps(row.get(k)) or row[k] != 0 for k in ('tns_ps', 'setup_tns_ps')):
+            return False
+        if any(not _finite_ps(row.get(k)) or row[k] < 0 for k in ('setup_tt_ps', 'hold_ff_ps')):
+            return False
+        if any(not _finite_ps(row.get(f'pair_{kind}_skew_cppr_{corner}'))
+               for corner in ('TT', 'FF') for kind in ('setup', 'hold')):
+            return False
+    return True
+
+
 def apply_obligation(record):
     policy = record.get('io_hold') or kit_policy(record.get('inputs') or {})
     if not policy: return record
@@ -103,8 +127,10 @@ def apply_obligation(record):
         # Check its rows even when aggregate qualification cannot pass.
         if receipt.get('verdict') != 'PASS':
             why.append('matching real-parent PASS receipt missing')
-        if not isinstance(receipt.get('qualification'), dict) or not receipt['qualification'].get('complete'):
+        if not isinstance(receipt.get('qualification'), dict) or receipt['qualification'].get('complete') is not True:
             why.append('parent evidence not qualified')
+        if not _passing_parent_rows(receipt):
+            why.append('complete parent TT setup, FF hold and related-pair CPPR evidence required')
         if not policy.get('die') or receipt.get('plan')!=policy['die']:
             why.append('parent scope does not match the kit die')
         if not policy.get('plan_sha256') or receipt.get('plan_sha256')!=policy['plan_sha256']:
@@ -114,7 +140,20 @@ def apply_obligation(record):
         kit = (record.get('inputs') or {}).get('kit')
         budget = Path(kit) / 'budget.json' if kit else None
         meta = json.loads(budget.read_text()) if budget and budget.is_file() else {}
-        contract = meta.get('io_hold') or {}
+        meta = meta if isinstance(meta, dict) else {}
+        contract = meta.get('io_hold') if isinstance(meta.get('io_hold'), dict) else {}
+        ports = policy.get('input_ports')
+        if not isinstance(ports, list) or not all(isinstance(p, str) and p for p in ports):
+            ports = []
+        if (not _sha(policy.get('plan_sha256')) or not policy.get('receiver_type')
+                or not ports or (kit and (
+                    meta.get('die') != policy.get('die') or meta.get('type') != policy.get('receiver_type')
+                    or contract.get('plan_sha256') != policy.get('plan_sha256')
+                    or contract.get('requires_parent') is not True))):
+            why.append('receiver policy missing or inconsistent with kit budget')
+        current = kit_policy(record.get('inputs') or {})
+        if current and not set(current['input_ports']) <= set(ports):
+            why.append('receiver policy omits kit input ports')
         if (contract.get('kind') == 'ff_hold_port_start_only' or
                 (policy.get('plan_sha256') == HEAD_TURN_PLAN and policy.get('receiver_type') in HEAD_TURN_TYPES)):
             if (contract.get('plan_sha256') != HEAD_TURN_PLAN or contract.get('requires_parent') is not True
@@ -125,16 +164,16 @@ def apply_obligation(record):
                 why.append('EI32 HEAD receiver policy differs from kit budget')
             if not head_turn_complete(receipt):
                 why.append('complete EI32 HEAD turn data and control timing required')
-        ports = receipt.get('ports')
-        rows = [r for r in ports if isinstance(r, dict) and r.get('dst_type') == policy.get('receiver_type')] \
-            if isinstance(ports, list) else []
+        evidence = receipt.get('ports')
+        rows = [r for r in evidence if isinstance(r, dict) and r.get('dst_type') == policy.get('receiver_type')] \
+            if isinstance(evidence, list) else []
         # Older v2 receipts inferred a common spine from a forwarded seam
         # name. Keep the receipt intact, but require fresh parent evidence.
         if any(str(r.get('clock_basis', '')).startswith('ideal spine exact:') for r in rows):
             why.append('parent used an unverified ideal-spine exception')
         covered = {r.get('sv_bus', r.get('bus')) for r in rows
                    if r.get('status') == 'PASS' and isinstance(r.get('sv_bus', r.get('bus')), str)}
-        if not set(policy['input_ports']) <= covered:
+        if not set(ports) <= covered:
             why.append('parent does not cover every option-A input port')
         if not rows or any(not _finite_ps(r.get('setup_tt_ps')) or r['setup_tt_ps'] < 0
                            or r.get('setup_neg') != 0 for r in rows):
@@ -154,7 +193,7 @@ def apply_obligation(record):
                 and policy.get('receiver_type') and actual and rc):
             for row in rows:
                 if (row.get('status') not in ('PASS', 'FAIL')
-                        or row.get('sv_bus', row.get('bus')) not in policy['input_ports']
+                        or row.get('sv_bus', row.get('bus')) not in ports
                         or row.get('receiver_netlist_sha256') != actual
                         or row.get('receiver_spef_sha256') != rc):
                     continue
@@ -219,6 +258,7 @@ def head_turn_complete(receipt):
     expected = head_turn_inputs()
     counts = {'a_ports': 72, 'fail': 0, 'not_timed': 0, 'pass': 72}
     if (not isinstance(receipt, dict) or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
+            or receipt.get('report_only', False) is not False
             or receipt.get('plan') != 's81_head' or receipt.get('plan_sha256') != HEAD_TURN_PLAN
             or receipt.get('kit_types') != list(HEAD_TURN_TYPES)
             or receipt.get('verdict') != 'PASS' or not isinstance(receipt.get('qualification'), dict)

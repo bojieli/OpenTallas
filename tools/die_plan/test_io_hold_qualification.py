@@ -39,7 +39,7 @@ def a_record(tmp_path):
     v=tmp_path/'6_final.v';v.write_text('module blk; wire a; endmodule\n')
     sp=tmp_path/'6_final.spef';sp.write_text('*SPEF fixture\n')
     r['inputs']={'final_v':str(v),'spef':str(sp)}
-    r['io_hold']=dict(mode='sender_min',die='tiny',receiver_type='fb',input_ports=['x_i','z_i'],plan_sha256='planfixture')
+    r['io_hold']=dict(mode='sender_min',die=_plan('sender_min').name,receiver_type='fb',input_ports=['x_i','z_i'],plan_sha256=Q.plan_digest(_plan('sender_min').raw))
     return r
 
 
@@ -56,20 +56,22 @@ def test_signoff_defers_only_A_and_keeps_actual_views_available(tmp_path):
 
 
 def receipt(r):
-    sha=Q.digest(r['inputs']['final_v'])
-    return dict(schema='opentallas.io_hold_parent.v2',verdict='PASS',plan='tiny',plan_sha256='planfixture',qualification={'complete':True},
-                ports=[dict(dst_type='fb',bus=p,status='PASS',setup_tt_ps=100.0,setup_neg=0,receiver_netlist_sha256=sha,receiver_spef_sha256=Q.digest(r['inputs']['spef'])) for p in ['x_i','z_i']])
+    sta = _sta(2)
+    receiver = sta['view_evidence'][sta['instances']['pfb']]
+    receiver.update(netlist_sha256=Q.digest(r['inputs']['final_v']), spef_sha256=Q.digest(r['inputs']['spef']))
+    return parent.check(_plan('sender_min'), sta)
 
 
 @pytest.mark.parametrize('mutation',[None,'stale','stale_rc','stale_plan','missing_port','wrong_die','old_schema','missing_setup','negative_setup'])
 def test_matching_parent_receipt_is_required(tmp_path,mutation):
     r=a_record(tmp_path);r['io_hold_parent_receipt']=receipt(r);proof=r['io_hold_parent_receipt']
+    proof['ports'].sort(key=lambda row: row['dst_type'] != 'fb')
     if mutation=='stale':proof['ports'][0]['receiver_netlist_sha256']='old'
     if mutation=='missing_setup':proof['ports'][0].pop('setup_tt_ps')
     if mutation=='negative_setup':proof['ports'][0]['setup_tt_ps']=-1
     if mutation=='stale_rc':proof['ports'][0]['receiver_spef_sha256']='old'
     if mutation=='stale_plan':proof['plan_sha256']='old'
-    if mutation=='missing_port':proof['ports'].pop()
+    if mutation=='missing_port':proof['ports'].pop(0)
     if mutation=='wrong_die':proof['plan']='other'
     if mutation=='old_schema':proof['schema']='opentallas.io_hold_parent.v1'
     signoff.evaluate(r)
@@ -140,3 +142,83 @@ def test_native_failed_parent_setup_is_scoped(tmp_path, case, blocks, profile, m
     assert r['parent_qualification']['blocks_closure'] is blocks
     assert r['checks']['io_hold_parent']['verdict'] == ('FAIL' if blocks else 'NOT RUN')
     assert r['release_qualified'] is False
+
+
+@pytest.mark.parametrize('field,bad', [
+    ('hold_ff_ps', None), ('hold_ff_ps', -1), ('hold_ff_ps', False),
+    ('hold_ff_ps', float('inf')), ('hold_ff_ps', float('nan')),
+    ('neg', None), ('neg', 1), ('neg', False), ('neg', -1), ('neg', 0.0),
+    ('setup_neg', False), ('setup_tt_ps', True), ('tns_ps', -2), ('setup_tns_ps', None),
+    ('pair_hold_skew_cppr_FF', None), ('pair_setup_skew_cppr_TT', float('nan')),
+    ('status', 'NOT_TIMED'),
+])
+def test_parent_pass_must_agree_with_measured_rows(tmp_path, field, bad):
+    r = a_record(tmp_path)
+    proof = r['io_hold_parent_receipt'] = receipt(r)
+    row = next(x for x in proof['ports'] if x['dst_type'] == 'fb')
+    if bad is None:
+        row.pop(field)
+    else:
+        row[field] = bad
+    signoff.evaluate(r)
+    assert r['local_verdict'] == r['verdict'] == 'SIGNED'
+    assert r['parent_qualification']['status'] == 'CONTRACT'
+    assert r['release_qualified'] is False
+
+
+@pytest.mark.parametrize('mutation', ['stale', 'omitted', 'report', 'counts', 'mode', 'complete', 'ok'])
+def test_current_kit_replay(tmp_path, mutation):
+    r = a_record(tmp_path)
+    proof = r['io_hold_parent_receipt'] = receipt(r)
+    policy = r['io_hold']
+    budget = dict(type='fb', die=policy['die'], io_hold=dict(
+        plan_sha256=policy['plan_sha256'], mode='sender_min', requires_parent=True))
+    ctx = tmp_path / 'sdc_lint.json'
+    ctx.write_text(json.dumps(dict(hold_in_min_ports_ps={'x_i': 12.5, 'z_i': 12.5})))
+    (tmp_path / 'budget.json').write_text(json.dumps(budget))
+    r['inputs'].update(kit=str(tmp_path), sdc_lint_ctx=str(ctx))
+    if mutation == 'stale':
+        policy['plan_sha256'] = proof['plan_sha256'] = 'b' * 64
+    if mutation == 'omitted':
+        policy['input_ports'].remove('z_i')
+    if mutation == 'report':
+        proof['report_only'] = True
+    if mutation == 'mode':
+        proof['mode'] = 'etm'
+    if mutation == 'counts':
+        proof['counts']['fail'] = False
+    if mutation == 'complete':
+        proof['qualification']['complete'] = 'false'
+    r.update(verdict='SIGNED', reasons=[])
+    Q.apply_obligation(r)
+    assert r['release_qualified'] == (mutation == 'ok')
+    assert r['verdict'] == 'SIGNED'
+
+
+@pytest.mark.parametrize('corner,side', [('TT', 'max'), ('FF', 'min')])
+@pytest.mark.parametrize('field,value', [
+    ('worst', True), ('neg', False), ('neg', -1), ('neg', None), ('tns', -2),
+    ('tns', float('nan')), ('crpr_hold', None), ('crpr_setup', False), ('max_cppr', 29),
+])
+def test_producer_rejects_unmeasured_or_inconsistent_timing(corner, side, field, value):
+    sta = _sta(2)
+    c = sta['corners'][corner]
+    group = 'pfa->pfb/x_i'
+    data = c['pairskew'][group] if 'pr' in field else c['seams'][group][side]
+    if value is None:
+        data.pop(field)
+    else:
+        data[field] = value
+    assert parent.check(_plan('sender_min'), sta)['verdict'] == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('profile', ['legacy', 'minimal'])
+@pytest.mark.parametrize('wns,count', [(-3, 1), (None, 0), (-0.0, 1)])
+def test_parent_pass_cannot_override_failed_or_incomplete_local_census(tmp_path, monkeypatch, profile, wns, count):
+    monkeypatch.setenv('OT_SIGNOFF_PROFILE', profile)
+    r = a_record(tmp_path)
+    r['io_hold_parent_receipt'] = receipt(r)
+    r['corners']['ff']['std_min_start'] = dict(core_wns=wns, core_n=count, err=0, trunc=0)
+    signoff.evaluate(r)
+    assert r['parent_qualification']['status'] == 'PASS'
+    assert r['release_qualified'] is r['parent_qualification']['release_qualified'] is False

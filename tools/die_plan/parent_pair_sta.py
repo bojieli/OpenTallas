@@ -16,7 +16,8 @@ guarantee is exactly the tile's port-start budget: the hold check at FF and the 
   PASS_STANDIN  both >= 0 under the SDC's own input delays, sender a budget stand-in: the tile does not need more than the SDC promises
                 (never the real-parent PASS; io_hold_parent.py needs a real sender view for that)
   PASS          same with --sender-kind real (a measured sender min arrival is in the SDC)
-  INCOMPLETE    a listed port without a measurement, or no ports: never PASS
+  INCOMPLETE    a listed port missing either measurement, or no ports: never PASS
+The ep table alone lacks TT setup, so a clean ep run is INCOMPLETE. Exit 0 on pass, 1 on failure, 2 on incomplete.
 The receipt has schema opentallas.io_hold_parent.v2 shape (plan None, receiver shas), verdict never PASS on a stand-in.
 """
 import argparse
@@ -146,7 +147,10 @@ def sha(path):
 
 
 def _num(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    try:
+        return type(x) in (int, float) and math.isfinite(x)
+    except OverflowError:
+        return False
 
 
 def judge_ports(slacks, ports, sender_kind="standin"):
@@ -154,7 +158,7 @@ def judge_ports(slacks, ports, sender_kind="standin"):
     rows = []
     for p in sorted(ports):
         m = (slacks or {}).get(p)
-        if not m or not (_num(m.get("hold_ff_ps")) or _num(m.get("setup_ps"))):
+        if not isinstance(m, dict):
             rows.append(dict(bus=p, status="INCOMPLETE", why="no measurement"))
             continue
         h, s = m.get("hold_ff_ps"), m.get("setup_ps")
@@ -163,6 +167,9 @@ def judge_ports(slacks, ports, sender_kind="standin"):
         if bad_h or bad_s:
             rows.append(dict(bus=p, status="FAIL", hold_ff_ps=h, setup_tt_ps=s, needed_extra_ps=round(-h, 2) if bad_h else 0.0,
                              why=("hold FF %.2f ps" % h if bad_h else "") + (" setup TT %.2f ps" % s if bad_s else "")))
+        elif not (_num(h) and _num(s)):
+            rows.append(dict(bus=p, status="INCOMPLETE", hold_ff_ps=h, setup_tt_ps=s,
+                             why="both finite FF hold and TT setup required"))
         else:
             rows.append(dict(bus=p, status="PASS" if sender_kind == "real" else "PASS_STANDIN", hold_ff_ps=h, setup_tt_ps=s,
                              setup_neg=0, needed_extra_ps=0.0))
@@ -227,7 +234,7 @@ def main(argv=None):
         for r in rec["ports"]:
             if r["status"] == "FAIL":
                 print("  FAIL %s: %s needed_extra_ps %s" % (r["bus"], r["why"], r["needed_extra_ps"]))
-        return 1 if rec["parent_verdict"] == "FAIL" else 0
+        return {"FAIL": 1, "INCOMPLETE": 2}.get(rec["parent_verdict"], 0)
     if a.cmd == "tcl":
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
@@ -247,7 +254,7 @@ def main(argv=None):
     for r in rec["ports"]:
         if r["status"] == "FAIL":
             print("  FAIL %s: %s needed_extra_ps %s" % (r["bus"], r["why"], r["needed_extra_ps"]))
-    return 1 if rec["parent_verdict"] == "FAIL" else 0
+    return {"FAIL": 1, "INCOMPLETE": 2}.get(rec["parent_verdict"], 0)
 
 
 if __name__ == "__main__":

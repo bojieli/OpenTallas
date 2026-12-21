@@ -36,12 +36,34 @@ import die_sta  # noqa: E402
 import gen_phys  # noqa: E402
 import gen_rtl  # noqa: E402
 import schema as S  # noqa: E402
+import io_hold_qualification as Q
 from io_hold_qualification import view_snapshot, plan_digest
 from schema import DIE_PART  # noqa: E402
 
 HOLD_CORNER = "FF"            # owner sign-off: hold at FF (setup TT); never SS
 SETUP_CORNER = "TT"
 PAIR_CORNERS = ("TT", "FF")
+
+
+def _timed(path):
+    return (isinstance(path, dict) and type(path.get('paths')) is int and path['paths'] > 0
+            and type(path.get('neg')) is int and 0 <= path['neg'] <= path['paths']
+            and Q._finite_ps(path.get('worst')) and Q._finite_ps(path.get('tns')) and path['tns'] <= 0
+            and (path['tns'] == 0 or path['neg'] > 0 or path['worst'] < 0)
+            and all(path.get(k) for k in ('start', 'end')))
+
+
+def _measured_pair(pair):
+    # die_sta also computes adjusted skew for NA credit using a zero fallback.
+    # A missing measurement must remain distinguishable from a measured zero.
+    if not isinstance(pair, dict) or type(pair.get('n')) is not int or pair['n'] <= 0:
+        return False
+    for side, kind, sign in (('max', 'hold', -1), ('min', 'setup', 1)):
+        raw, credit, adjusted = pair.get(side), pair.get('crpr_' + kind), pair.get(side + '_cppr')
+        if (not all(map(Q._finite_ps, (raw, credit, adjusted))) or credit < 0
+                or adjusted != round(raw + sign * credit, 3)):
+            return False
+    return True
 
 
 def _groups(corner):
@@ -261,7 +283,7 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             why.append('no TT setup path in die_sta')
         else:
             t = setup[0]['max']
-            if type(t.get('paths')) is not int or t['paths'] <= 0 or not isinstance(t.get('worst'),(int,float)) or not math.isfinite(t['worst']):
+            if not _timed(t):
                 why.append('no finite timed TT setup paths')
             else:
                 row.update(setup_tt_ps=t['worst'],setup_neg=t['neg'],setup_tns_ps=t['tns'],
@@ -271,14 +293,13 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             why.append("no FF hold path in die_sta")
         else:
             h = seam[0]["min"]
-            if type(h.get('paths')) is not int or h['paths'] <= 0 or not isinstance(h.get('worst'),(int,float)) or not math.isfinite(h['worst']):
+            if not _timed(h):
                 why.append('no finite timed FF hold paths')
             else:
                 row.update(hold_ff_ps=h["worst"], neg=h["neg"], tns_ps=h["tns"], worst_from=h["start"], worst_to=h["end"])
         for c in PAIR_CORNERS:
             ps = grp.get(c, {}).get(key, (None, None))[1]
-            if ps and type(ps.get('n')) is int and ps['n']>0 and all(isinstance(ps.get(k),(int,float)) and math.isfinite(ps[k])
-                                            for k in ('max_cppr','min_cppr')):
+            if _measured_pair(ps):
                 row[f"pair_hold_skew_cppr_{c}"] = ps.get("max_cppr")
                 row[f"pair_setup_skew_cppr_{c}"] = ps.get("min_cppr")
             elif not miss:
