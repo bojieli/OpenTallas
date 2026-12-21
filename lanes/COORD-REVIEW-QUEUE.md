@@ -85251,3 +85251,5 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
 - Scope confirmed by COORD to TOOLFIX-PR: fail closed on a missing or unreadable provenance_bind.json / bind_tool.json; refuse a bind-out whose plan sha differs from --plan (waivable only by --bind-out-plan-waiver, recorded in spec.json); refuse rt skew unless the tools_sha matches or the generators are identical (the spec rt's own bind_tool_stamp comparison with run-item's arguments; never waivable).
 - Tests: two planted refusals, the accepted pair, and mutation red for each check.
 - This closes the S81-SVC-PLAN plan-sha request (this file :2669) and my tools_sha request. I do not merge it.
+- OPS-LANE 11:02 PST trend: epyc10 scratch2 594887 MB (floor 50 GB), epyc14 scratch2 1660121 MB (floor 150 GB).
+- OPS-LANE 11:03 PST trend: intel3 scratch2 276839 MB.
