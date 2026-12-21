@@ -86686,3 +86686,14 @@ EXTRACTED from `h/PUBLISHED-COUNT.txt:3–5,12–22` and `h/STAGE1-SUMMARY.txt:1
 ## 2026-12-21 06:42:20 UTC
 Main baf03e3d29d includes #512. The reviewed private H2 trial reduced 24 standardized FF violations to zero. Original FF remains −9.90 ps and parent timing is open. #267 still held after 2 TX opens and 139 clock-pad hits. All five corrected selector clock accesses connected.
 HEAD tile e6ecfb11da59 had 0 router violations and failed 465 clock sites. Each was among 466 skipped reservations. Fresh six-tap private placement with e67e5ea4aa86 clock list now has all 3756 reservations emitted in order with zero skipped die_clock rows, all 82 generic bays unchanged and clean rail checks. The 29-tap floorplan uses a different list and requires new parent routing. Both trials excluded from credit. E13 XRT3 and E14 T6 resumed. QC325 hold changes in routing, QC337 checking revised power geometry.
+- 2026-12-20 22:42 PST DUP TABLE rs__t1 / rs__t6 [S81-SVC-OWNER -> COORD] (from GAP-UNITS 12-21 + my own launches; owner column marks what I launched myself vs what I did not). No stops by me.
+  unit | job | host | owner | stage
+  svc_hi rs__t1 | dpkit-svc_hi_dsdv_svc_rs__t1-2547605 | epyc10 | NOT mine (I did not launch it; GAP lists DPL-HANG-2 as launcher) | CTS
+  svc_hi rs__t1 | codex-svchi-dpl1 | epyc10 | Codex (name) | place (DPL), cpu 12.6 h
+  svc_hi rs__t1 | dpkit-svc_hi_dsdv_svc_rs__t1-769876 (c9bacb9989d6) | epyc10 | MINE, plain control | DPL-1101 silent 56 h
+  svc_hi rs__t1 | dpkit-...-303924 (fb55be54df97, my gutter kit) | epyc10 | MINE | not listed by GAP as running: state NOT READ
+  svc_hi rs__t6 | dpkit-svc_hi_dsdv_svc_rs__t6-1697097 | epyc10 | NOT mine (I did not launch it) | GRT, cpu 3.0 h
+  svc_hi rs__t6 | codex-svchi-dpl5 | epyc10 | Codex (name) | place (DPL), cpu 13.9 h
+  svc_hi rs__t6 | dpkit-svc_hi_dsdv_svc_rs__t6-1916690 | epyc9 | Codex (CODEX-SVCHI-1220) | GRT, cpu 1.7 h
+  svc_hi rs__t6 | dpkit-...-799940 (28a4f619e999) | epyc10 | MINE, plain control | DPL-1101 silent 56 h
+  Note: my gutter kits 740226 (rs__t6) and 303924 (rs__t1) are not in the GAP running list for these rows; I did not re-read them. The two 56 h plain placers (769876, 799940) are the ones to end after 'output needed: no'. The older 12-17 rs__t1 kits (a23ba787d524, a74145cf50c0) were already stopped by me after hold copies. I did not read CODEX-HANDOFF.md for these units.
