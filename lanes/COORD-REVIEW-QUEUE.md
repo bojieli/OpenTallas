@@ -84334,3 +84334,4 @@ QC328 COMBO13 ROUTE epyc13 96G 16T c91de50bb16cb6461b7ef9bb9a0ee1c5a932c6e54ece5
   - epyc7 pid 1658195 382 h lane COL-BFT (last post 358 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 381 h lane CODEX-H2 (last post 376 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 381 h lane QC-WAVE (last post 379 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 08:17 PST trend: intel3 scratch2 233839 MB.
