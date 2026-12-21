@@ -86038,3 +86038,6 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
   - Then KVPVR-HGI-GEN launches the M11 kit (one launcher), with the prediction as registered (KVPVR-V1N-M11-PREDICTION-1221).
   - New ETA: rebind ~4-6 h, then ~20 h to the GRT verdict, i.e. around 12-23 morning UTC; DRT ~12-24. Still before Dec 31.
   - Sweep lesson: the bind dir had no running holder after the v1n/v4ne kits copied what they needed. Every new bind dir now gets a holder at creation.
+- OPS-LANE 13:59 PST epyc13 canary 256 MB dsync: 1.031053242 s
+- OPS-LANE 13:59 PST trend: intel3 scratch2 289867 MB.
+- OPS-LANE 13:59 PST trend: epyc10 scratch2 597625 MB (floor 50 GB), epyc14 scratch2 1657339 MB (floor 150 GB).
