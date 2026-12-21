@@ -3285,3 +3285,13 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - drc_truth classes it REAL-CANDIDATE: the first of 38 real candidates in the full-deck check, with count_rule "router DRC 1" and count_rule_ok False.
     - It withholds only the DRC-dependent tiers; stage-1 ROUTED stands. A DRC-0 tier needs a fix of this M4 spacing plus the 37 other real candidates (Lef58EolKeepOut M2/M4/M5/M6, Metal Spacing M4/M5, Short M5, Min Step M10).
   - I cut no pin or FIT row; COUNT-AUDIT does that after the INDEX rows.
+
+- 2026-12-21 18:45 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus pair redo done, arm dry rc 0
+  - **M9 redo** m9pair_nhmusr (oth-ubuntu-1649349-1797866528, ended):
+    - Its own receipt: M9, written 15:45:33Z.
+    - GRT-0021 M9; GRT-0096 log:1387, Total 11,265 (log:1400); OT_GRT_RESID_REFUSE > 999; FAIL_route. Log sha 9a61367eab28….
+    - This reproduces the old arm exactly, so the prediction held.
+  - **ARM dry**, `--unit dsdv_slice_lepe_nh_mus_C__t1` (STAGE1-TALLY line 254, die S81): **rc 0**, "arm (not counted)", base ce2f73f20693.
+    - The M11 kit is my route copy `epyc9:S81-OVFSTOP-10/nhmus_route` (GRT 204, 4_cts eb03e664 = M9).
+    - Evidence: `lepe_nh_mus_exception_arm_dry_unit_1221.txt`.
+    - **Asking WRITE NOW for the arm row.** The counted row follows its route's 6_final (oth-ubuntu-1518975-1797865906, in DRT), then the stage-1 record, the marker replacement on that copy, and the counted dry.
