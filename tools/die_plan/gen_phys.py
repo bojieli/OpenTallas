@@ -2413,10 +2413,26 @@ def core_tap_pins(P, tn):
         if port_blocks and _pin_hits(P, tn, n, sx, sy, port_blocks):
             sx, sy = _clear_core_tap(P, tn, n, x, y, (sx, sy), port_blocks, pg)
         out.append((n, sx, sy))
-    ck = P.types[tn].get("clock") or {}
-    if "core_tap_resite" in ck:
-        _resite_core_tap(P, tn, taps, out, ck["core_tap_resite"])
+    specs = _resite_specs(P.types[tn])
+    for spec in specs:
+        _resite_core_tap(P, tn, taps, out, spec)
+    _check_resite_spacing(P, tn, out, specs)
     return out
+
+
+def _resite_specs(t):
+    clock = t.get("clock") or {}
+    if "core_tap_resite" not in clock:
+        return []
+    raw = clock["core_tap_resite"]
+    specs = raw if isinstance(raw, list) else [raw]
+    if not specs or any(not isinstance(s, dict) or any(
+            not isinstance(s.get(k), str) for k in ("port", "inst", "pin")) for s in specs):
+        raise ValueError("invalid core_tap_resite profile")
+    if (len({s["port"] for s in specs}) != len(specs) or
+            len({(s["inst"], s["pin"]) for s in specs}) != len(specs)):
+        raise ValueError("duplicate core_tap_resite port or endpoint")
+    return specs
 
 
 def _resite_core_tap(P, tn, taps, out, spec):
@@ -2477,8 +2493,7 @@ def _resite_core_tap(P, tn, taps, out, spec):
 def _check_resite_placement(P, tn, placed, kd):
     """Recheck the kit copy after macro moves and routing-track snap."""
     t = P.types[tn]
-    if "core_tap_resite" in (t.get("clock") or {}):
-        spec = t["clock"]["core_tap_resite"]
+    for spec in _resite_specs(t):
         actual = [p for p in placed if p["inst"] == spec["inst"]]
         expected = [m for m in type_macros(P, tn, view_root()) if m[0] == spec["inst"]]
         if len(actual) != 1 or len(expected) != 1:
@@ -2990,13 +3005,18 @@ def tap_pins(P, tn):
             if y-half < -1e-6 or y+half > h+1e-6:
                 raise ValueError(f'{tn}.{name}: extended clock pin metal leaves type outline')
     pins = base_clocks + [("arst_n",) + rs] + st + edge_clocks
-    if "core_tap_resite" in (P.types[tn].get("clock") or {}):
-        port = P.types[tn]["clock"]["core_tap_resite"]["port"]
+    _check_resite_spacing(P, tn, pins, _resite_specs(P.types[tn]))
+    return pins
+
+
+def _check_resite_spacing(P, tn, pins, specs):
+    """Check each selected pad against the final positions of all peers."""
+    for spec in specs:
+        port = spec["port"]
         match = [q for q in pins if q[0] == port]
         others = [_pin_box(P, tn, *q) for q in pins if q[0] != port]
         if len(match) != 1 or _pin_hits(P, tn, *match[0], others, eps=P.layers["M7"]["pitch_um"] - 1e-6):
             raise ValueError(f"{tn}.{port}: core_tap_resite conflicts with another tap")
-    return pins
 
 
 def core_reset_sdc(rsts, per):

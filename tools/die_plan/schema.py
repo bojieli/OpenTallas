@@ -266,6 +266,18 @@ _infra_network = {"type": "object", "additionalProperties": False,
         "bindings": {"type": "array", "minItems": 1, "items": _infra_binding},
         "clock_tap_bindings": {"type": "array", "items": _infra_binding}}}
 
+_CORE_TAP_RESITE = {
+    "type": "object", "additionalProperties": False,
+    "required": ["port", "inst", "pin", "lef_sha256", "from_xy_um", "x_um"],
+    "properties": {
+        "port": {"type": "string", "pattern": "^clk_c[0-9]+$"},
+        "inst": {"type": "string", "minLength": 1},
+        "pin": {"type": "string", "minLength": 1},
+        "lef_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "from_xy_um": {"type": "array", "minItems": 2, "maxItems": 2,
+                       "items": {"type": "number"}},
+        "x_um": {"type": "number"}}}
+
 SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": SCHEMA_ID,
@@ -966,19 +978,8 @@ SCHEMA = {
                         # latency) early, so the core's internal flops see the common latency.  Absent: taps[] are
                         # plan records only (unchanged kits).
                         "core_taps": {"enum": ["early", "internal"]},
-                        # A single measured M7 pin conflict. Bind the trial track to the exact
-                        # early core pin, physical instance, old snap and unmodified LEF.
-                        "core_tap_resite": {
-                            "type": "object", "additionalProperties": False,
-                            "required": ["port", "inst", "pin", "lef_sha256", "from_xy_um", "x_um"],
-                            "properties": {
-                                "port": {"type": "string", "pattern": "^clk_c[0-9]+$"},
-                                "inst": {"type": "string", "minLength": 1},
-                                "pin": {"type": "string", "minLength": 1},
-                                "lef_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                                "from_xy_um": {"type": "array", "minItems": 2, "maxItems": 2,
-                                               "items": {"type": "number"}},
-                                "x_um": {"type": "number"}}},
+                        "core_tap_resite": {**_CORE_TAP_RESITE, "type": ["object", "array"],
+                                            "minItems": 1, "uniqueItems": True, "items": _CORE_TAP_RESITE},
                         # PLAN-READERS-1 11-14: G0 completeness R4 exemption: this type keeps its own insertion_ps (serdes 450),
                         # the parent prices the offset at the landing; a type with rck_island is exempt without it
                         "insertion_target_override": {"type": "object", "additionalProperties": False, "required": ["reason"],
