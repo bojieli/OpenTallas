@@ -1,0 +1,1 @@
+- 2026-12-21 07:24 PST DONE [SWEEP-RUNNER] ot-run oth-ubuntu-3995272-1797865414 on civil-redfish: rc=0 after 1255 s, ended 15:24:24, log /srv/opentallas-scratch2/claude/SWEEP-RUNNER/sweepB/hd_st_turn/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SWEEP-RUNNER/sweepB/hd_st_turn -- env OT_DRC_TRUTH_TIMEOUT=2
