@@ -609,6 +609,21 @@ if {[llength $ct_taps] >= 2} {
   # A positive span can only further restrict this radius-based shortlist.
   # Keep testing the current sink boxes at candidate selection and commit.
   set ct_tile [expr {[info exists ::env(OT_TAP_REASSIGN_UM)] && $ct_cascade}]
+  set ct_prune [expr {$ct_tile && [info exists ::env(OT_TAP_PRUNE_EJECTIONS)] && $::env(OT_TAP_PRUNE_EJECTIONS) eq "1"}]
+  if {$ct_prune} {
+    # No membership changes between the one-hop search and construction
+    # of cin. A successful whole-group move restarts the outer loop.
+    proc ct_can_receive {xy tap limit span boxes} {
+      lassign $tap name net tx ty
+      if {$span > 0} { set box [dict get $boxes $name] }
+      foreach {x y} $xy {
+        if {abs($x-$tx) + abs($y-$ty) > $limit} continue
+        if {$span > 0 && ![ct_span_fits $box [list [list $x $y]] $span]} continue
+        return 1
+      }
+      return 0
+    }
+  }
   if {$ct_tile} {
     set ct_bound [expr {max($ct_spill,$ct_maxx)}]
     set ct_pitch [expr {max(1,int(ceil($ct_bound/4.0)))}]
@@ -655,11 +670,13 @@ if {[llength $ct_taps] >= 2} {
     set excess [expr {[llength [dict get $ct_by $on]] - $ct_cap}]
     # extra distance of each sink to every other tap with room
     set ct_intermediate {}
+    set ct_incoming {}
     set cand {}
     foreach it [expr {$ct_room ? [dict get $ct_by $on] : {}}] {
       if {[dict exists $ct_pinned $it]} continue
       set loc [[$it getInst] getLocation]; set x [lindex $loc 0]; set y [lindex $loc 1]
       set d0 [expr {abs($x - [lindex $over 2]) + abs($y - [lindex $over 3])}]
+      if {$ct_prune} { lappend ct_incoming $x $y }
       set best ""; set bd 0
       set ct_local $ct_taps
       if {$ct_tile} { set ct_local [ct_candidates $x $y] }
@@ -728,6 +745,9 @@ if {[llength $ct_taps] >= 2} {
         # Full taps outside all movable source tiles cannot receive a sink.
         # A successful group move restarts the pass before this scan.
         if {$ct_tile && ![dict exists $ct_intermediate $fn]} continue
+        # Only full taps with a possible incoming sink can participate in cin.
+        # Preserve candidate order and recheck all live boxes at commit.
+        if {$ct_prune && ![ct_can_receive $ct_incoming $tf $ct_lim $ct_span $ct_sbox]} continue
         set l {}
         foreach it2 [dict get $ct_by $fn] {
           if {[dict exists $ct_pinned $it2]} continue
