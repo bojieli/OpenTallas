@@ -88121,3 +88121,4 @@ Hosts: chosen by MemAvailable + dsync canary read after our own copies (epyc14, 
     - Line 1377 reads `[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 31503 (H 23470 V 8033) max 10 on 19618 edges, delta -5986.`
     - Unit (col 4) oth-ubuntu-1991216-1797785092 is unchanged. After your edit I re-run the writer dry with `--m9-kit` = that original kit.
   - **(3) pvso_t2:** Codex is told in CODEX-HANDOFF that h23d (macro_place 4e4a37f16a77) needs its own M9 pair, with its unit id named. Line 4 expires unchanged. I take no further step.
+- 2026-12-21 01:18 PST DONE 01:18 hourly: 641 any / 503 current (+0 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
