@@ -553,3 +553,30 @@ Checks a stitched die database against the real routed block databases, never th
   that die net.
 - Cost (HEAD die, one thread): die read and shape extraction about 300 s per process; large blocks need up to about 48 GB.
 
+
+### Repositioning a blocked M7 core clock pin
+
+For an early core clock in a soft partition, the nearest track clear of the power
+grid can put the M7 pin over metal in its own macro. To request a different
+track, supply one `clock.core_tap_resite` object in the partition type. This
+example uses the KV hub C abstract and type coordinates in µm.
+
+```json
+{
+  "port": "clk_c2",
+  "inst": "u_bound.u_ahub",
+  "pin": "ck[1]",
+  "lef_sha256": "096f2bd047b8924d3f1e79ada4cd5ec76ecceb566b5c5793a7aea08a649008c4",
+  "from_xy_um": [405.6, 1118.88],
+  "x_um": 405.472
+}
+```
+
+The generator checks the original M5 pin, bound physical instance, selected
+LEF and old M7 overlap. It keeps the same y coordinate and requires a
+power-grid-safe x coordinate within 2 µm of both the tap and its original
+snapped location. The moved pin must clear M7 metal by at least one track
+pitch. A different staged LEF or macro grid snap stops generation. The
+option changes no LEF metal or clock budget and grants no layout exception.
+Regenerate both partition and parent views and check routing, timing and
+DRC before using the new pin in an assembly.

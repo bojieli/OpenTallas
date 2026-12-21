@@ -20,6 +20,65 @@ def transform(rect, size, site):
     return (x+min(a,c), y+min(b,d), x+max(a,c), y+max(b,d))
 
 
+def resite_geometry(text, master, pin, top, site):
+    """Only accept a single, line-oriented rectangular macro for an M7 move.
+
+    Normalize tabs before the legacy reader. Reject compound statements and
+    unknown syntax so a rectangle cannot inherit the preceding layer or vanish.
+    """
+    lines = []
+    owner = None
+    opened = closed = obs = size_seen = False
+    layer = False
+    pins = set()
+    for raw in text.splitlines():
+        if re.search(r'\S#', raw):
+            raise ValueError('ambiguous LEF comment boundary')
+        line = ' '.join(raw.split('#', 1)[0].split())
+        if not line:
+            continue
+        if line == 'MACRO ' + master and not opened:
+            opened = True
+        elif not opened or closed:
+            if not re.fullmatch(r'(?:VERSION [0-9.]+ ?;|BUSBITCHARS "\[\]" ?;|DIVIDERCHAR "/" ?;|'
+                                r'UNITS|DATABASE MICRONS [0-9]+ ?;|END UNITS|END LIBRARY)', line):
+                raise ValueError('unsupported core_tap_resite LEF header: ' + line)
+            continue
+        elif line == 'END ' + master and owner is None:
+            closed = True
+        elif owner is None and re.fullmatch(r'PIN [^ ;]+', line):
+            owner = line[4:]
+            if owner in pins or owner in (master, 'OBS'):
+                raise ValueError('ambiguous core_tap_resite PIN: ' + line)
+            pins.add(owner)
+            layer = False
+        elif owner is None and line == 'OBS' and not obs:
+            obs, owner, layer = True, 'OBS', False
+        elif owner is None and not size_seen and re.fullmatch(rf'SIZE {_NUM} BY {_NUM} ?;', line):
+            size_seen = True
+        elif owner is None and re.fullmatch(
+                rf'(?:CLASS BLOCK|FOREIGN {re.escape(master)} 0 0|ORIGIN 0 0) ?;', line):
+            pass
+        elif owner in pins and re.fullmatch(r'PORT|(?:DIRECTION|USE) [A-Z]+ ?;', line):
+            layer = False
+        elif owner is not None and re.fullmatch(r'LAYER (?:M[1-9][0-9]*|RVT[NP]) ?;', line):
+            layer = True
+        elif layer and re.fullmatch(rf'RECT(?: {_NUM}){{4}} ?;', line):
+            pass
+        elif owner is not None and line == 'END':
+            layer = False
+            if owner == 'OBS':
+                owner = None
+        elif owner in pins and line == 'END ' + owner:
+            owner, layer = None, False
+        else:
+            raise ValueError('unsupported core_tap_resite LEF statement: ' + line)
+        lines.append(line)
+    if not closed or not obs or pin not in pins:
+        raise ValueError('incomplete core_tap_resite macro')
+    return geometry('\n'.join(lines), master, pin, top, site)
+
+
 def geometry(text, master, pin, top, site):
     """Return actual transformed upper OBS/other PIN boxes and target PIN boxes.
 

@@ -2413,7 +2413,81 @@ def core_tap_pins(P, tn):
         if port_blocks and _pin_hits(P, tn, n, sx, sy, port_blocks):
             sx, sy = _clear_core_tap(P, tn, n, x, y, (sx, sy), port_blocks, pg)
         out.append((n, sx, sy))
+    ck = P.types[tn].get("clock") or {}
+    if "core_tap_resite" in ck:
+        _resite_core_tap(P, tn, taps, out, ck["core_tap_resite"])
     return out
+
+
+def _resite_core_tap(P, tn, taps, out, spec):
+    """Move one obstructed soft-partition M7 pad sideways on the same PG grid.
+
+    An interior tap can snap from a real M5 pin onto a narrow M7 obstruction.
+    No OBS is opened here. Existing access, route and kit gates still apply.
+    """
+    import lef_clock_entry as entry
+
+    t = P.types[tn]
+    if (not isinstance(spec, dict) or set(spec) != {"port", "inst", "pin", "lef_sha256", "from_xy_um", "x_um"}
+            or t.get("hard") or P.layer_budget["partition_signal_max"] != "M7"
+            or P.layers["M7"]["dir"] != "V"):
+        raise ValueError(f"{tn}: invalid core_tap_resite profile")
+    port, inst, pin = spec["port"], spec["inst"], spec["pin"]
+    rows = [(i, p) for n, i, p, *_ in core_tap_rows(P, tn) if n == port]
+    selected = [(i, x, y) for i, (n, x, y, _) in enumerate(taps) if n == port]
+    if rows != [(inst, pin)] or pin == "*" or len(selected) != 1:
+        raise ValueError(f"{tn}.{port}: core_tap_resite must name one bound pin")
+    i, tx, ty = selected[0]
+    _, sx, sy = out[i]
+    nx = spec["x_um"]
+    if (spec["from_xy_um"] != [sx, sy] or type(nx) not in (float, int) or not math.isfinite(nx)
+            or nx == sx or abs(nx - sx) > ENTRY_CLEAR_MAX_UM or math.hypot(nx - tx, sy - ty) > ENTRY_CLEAR_MAX_UM
+            or _snap_tap(P, nx, sy) != (nx, sy)):
+        raise ValueError(f"{tn}.{port}: stale or illegal core_tap_resite track")
+    core = _placed_entries(t).get(inst)
+    macros = [m for m in type_macros(P, tn, view_root()) if m[0] == inst]
+    if not core or core.get("clock_entry_access") or len(macros) != 1:
+        raise ValueError(f"{tn}.{port}: need one unmodified core view")
+    _, mod, lef, _, x, y, orient = macros[0]
+    data = _CR.resolve(lef, view_root()).read_bytes()
+    if _hashlib.sha256(data).hexdigest() != spec["lef_sha256"]:
+        raise ValueError(f"{tn}.{port}: core_tap_resite LEF mismatch")
+    blocks, target, (w, h) = entry.resite_geometry(data.decode(), mod, pin, 7, (x, y, orient))
+    if (list(core["outline_um"]) != [w, h] or not any(
+            l == 5 and a <= tx <= u and b <= ty <= v for l, (a, b, u, v) in target)):
+        raise ValueError(f"{tn}.{port}: expected original tap at the M5 clock pin")
+    old = _pin_box(P, tn, port, sx, sy)
+    new = _pin_box(P, tn, port, nx, sy)
+    if (abs(old[2] - old[0] - LAYER_W["M7"]) > 1e-6 or
+            not (max(x, 0) <= new[0] and new[2] <= min(x + w, t["outline_um"][0])
+                 and max(y, 0) <= new[1] and new[3] <= min(y + h, t["outline_um"][1]))):
+        raise ValueError(f"{tn}.{port}: invalid core_tap_resite footprint")
+
+    def gap(a, b):
+        return max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3])
+
+    upper = [b for l, b in blocks + target if l == 7]
+    if not any(gap(old, b) < -1e-6 for b in upper):
+        raise ValueError(f"{tn}.{port}: core_tap_resite original pin no longer obstructed")
+    if any(gap(new, b) < P.layers["M7"]["pitch_um"] - 1e-6 for b in upper):
+        raise ValueError(f"{tn}.{port}: core_tap_resite lacks M7 clearance")
+    out[i] = (port, nx, sy)
+
+
+def _check_resite_placement(P, tn, placed, kd):
+    """Recheck the kit copy after macro moves and routing-track snap."""
+    t = P.types[tn]
+    if "core_tap_resite" in (t.get("clock") or {}):
+        spec = t["clock"]["core_tap_resite"]
+        actual = [p for p in placed if p["inst"] == spec["inst"]]
+        expected = [m for m in type_macros(P, tn, view_root()) if m[0] == spec["inst"]]
+        if len(actual) != 1 or len(expected) != 1:
+            raise ValueError(f"{tn}: core_tap_resite missing placed macro")
+        a, e = actual[0], expected[0]
+        staged = kd / "macros" / Path(a["lef"]).name
+        if ((a["master"], a["x"], a["y"], a["o"]) != (e[1], *e[4:])
+                or _hashlib.sha256(staged.read_bytes()).hexdigest() != spec["lef_sha256"]):
+            raise ValueError(f"{tn}: core_tap_resite changed placement or staged LEF")
 
 
 def _core_is(core, inst):
@@ -2915,7 +2989,14 @@ def tap_pins(P, tn):
             half=tap_pin_height(P,tn,name)/2
             if y-half < -1e-6 or y+half > h+1e-6:
                 raise ValueError(f'{tn}.{name}: extended clock pin metal leaves type outline')
-    return base_clocks + [("arst_n",) + rs] + st + edge_clocks
+    pins = base_clocks + [("arst_n",) + rs] + st + edge_clocks
+    if "core_tap_resite" in (P.types[tn].get("clock") or {}):
+        port = P.types[tn]["clock"]["core_tap_resite"]["port"]
+        match = [q for q in pins if q[0] == port]
+        others = [_pin_box(P, tn, *q) for q in pins if q[0] != port]
+        if len(match) != 1 or _pin_hits(P, tn, *match[0], others, eps=P.layers["M7"]["pitch_um"] - 1e-6):
+            raise ValueError(f"{tn}.{port}: core_tap_resite conflicts with another tap")
+    return pins
 
 
 def core_reset_sdc(rsts, per):
@@ -9612,6 +9693,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # LEAF-DRT73-1 11-13: a plan orient with no on-track origin at all (S81 hcpost lane MY/R180) stops here, with the
         # receipt written, instead of after place + CTS at GRT pin access (DRT-0073)
         _MGS.refuse_unrealizable(tn, snap_rows)
+        _check_resite_placement(P, tn, placed, kd)
         for q in placed:
             mplace.append(f"place_macro -macro_name {{{q['inst_db']}}} -location {{{q['x']:.4f} {q['y']:.4f}}} "
                           f"-orientation {q['o']} -exact")
