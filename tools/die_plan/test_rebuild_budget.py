@@ -152,9 +152,13 @@ def test_copy_drops_only_partition_receipts(translated, tmp_path):
     import dsdv_rebuild_kit as D
     k = translated
     receipts = ["io_hold_parent.json", "signoff.json", "kit_signoff_bind_q.json", "pg_macro_reach_place.json.2",
-                "pg_rail_check.json", "pg_pin_check.tsv", "face_guard_odb.json", "pin_audit.json", "preflight.json"]
+                "route_done", "stage1.early", "pg_rail_check.json", "pg_pin_check.tsv", "face_guard_odb.json", "pin_audit.json", "preflight.json"]
     for file in receipts:
         (k / file).write_text("stale")
+    for dirname in ("stage1_20261221_110709_4242", "signoff_20261221_110808_4900"):
+        (k / dirname).mkdir()
+        (k / dirname / "signoff.json").write_text("stale")
+        receipts.append(dirname)
     (k / "macros").mkdir()
     (k / "macros/signoff.json").write_text("input")
     out = tmp_path / "refresh"
@@ -167,3 +171,12 @@ def test_copy_drops_only_partition_receipts(translated, tmp_path):
     policy = R.IO.kit_policy(dict(kit=out, sdc_lint_ctx=out / "sdc_lint.json"))
     assert policy["input_ports"] == ["bus", "rx"]
     assert policy["plan_sha256"] == report["parent_hold"]["required"]
+
+
+def test_integer_digest_refused(translated):
+    k = translated
+    b = json.loads((k / "budget.json").read_text())
+    b["io_hold"]["plan_sha256"] = int("2" * 64)
+    (k / "budget.json").write_text(json.dumps(b))
+    with pytest.raises(ValueError, match="proof inputs"):
+        R.refresh(k, k / "kit_plan.json", "part")

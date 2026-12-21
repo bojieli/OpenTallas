@@ -21,7 +21,8 @@ def stale_receipt(name):
     return re.fullmatch(
         r"(?:io_hold_parent.*|signoff.*|kit_signoff_bind.*|pg_macro_reach.*|pg_rail_check.*|"
         r"pg_pin_check.*|face_guard.*|pin_audit.*|preflight.*|kit_preflight.*|stage1.*)"
-        r"\.(?:json|tsv|rpt|log)(?:\..*)?|s2close|so_out|so_run|signoff|stage1|stage2", name
+        r"\.(?:json|tsv|rpt|log)(?:\..*)?|s2close|so_out|so_run|stage2|route_done|stage1\.early|"
+        r"(?:signoff|stage1)(?:_[0-9]{8}_[0-9]{6}_[0-9]+)?", name
     ) is not None
 
 
@@ -124,7 +125,7 @@ def refresh(kit, plan, tn):
         h = b["io_hold"]
         require(set(h) == {"mode", "requires_parent", "plan_sha256"} and h["mode"] == "sender_min"
                 and h["requires_parent"] is True and G.io_hold_mode(p, tn) == "sender_min", "unsupported hold mode")
-        require(hold_ports and re.fullmatch("[a-f0-9]{64}", str(h["plan_sha256"])), "missing hold proof inputs")
+        require(hold_ports and isinstance(h["plan_sha256"], str) and re.fullmatch("[a-f0-9]{64}", h["plan_sha256"]), "missing hold proof inputs")
         constraints = G.io_hold_tcl(p, tn)
         require(constraints and (kit / "io_hold.tcl").read_bytes() == constraints.encode(), "hold constraints changed")
         parent = {"previous": h["plan_sha256"], "required": IO.plan_digest(p.raw)}
