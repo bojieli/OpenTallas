@@ -2071,7 +2071,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           # CPPR credit of the worst related seam pairs (one launch-CK -> capture-pin search each, worst |skew| first);
           # CPPR is signed by check (negative on hold paths): the credit is its magnitude
           "set k 0; foreach c [lsort -real -decreasing -index 0 $ot_cand] { " +
-          ("if {[incr k] > $ot_crpr_k && ![regexp -- {->turn[EW][0-5][ab]/} [lindex $c 2]]} { continue }"
+          ("if {[incr k] > $ot_crpr_k && ![regexp -- {->(turn[EW][0-5][ab]|[ns]st1(0)?|nst3_turn)/} [lindex $c 2]]} { continue }"
            if witness_pairs else "if {[incr k] > $ot_crpr_k} { break }"),
           "  lassign $c ab kind gname ln cn; set lc [ot_ckpin $ln]; set dly [expr {$kind eq \"hold\" ? \"min\" : \"max\"}]",
           "  if {$lc eq \"\" || [catch {set pes [ot_ftp $dly 1 -from $lc -to [get_pins $cn]]}] || ![llength $pes]} { puts $fh \"CRPR $gname $kind NA\"; continue }",
