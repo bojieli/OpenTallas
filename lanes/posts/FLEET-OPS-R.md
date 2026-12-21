@@ -6982,3 +6982,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 737 / 1007 | 316 | 41.29 / 112 | ? / ? | -
   intel2 | 223 / 1007 | 387 | 237.35 / 112 | ? / ? | -
 - 2026-12-20 23:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1166 min, rt/current 4719f410b4bd: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-21 00:05 PST HOST-REPORT 2026-12-21 00:05 | tolera L275.13/112 units0 free361G | loved- L94.68/96 units14 free3750G | outgoi L24.12/96 units24 free195G | renewe L77.80/96 units39 free1344G | civil- L35.16/96 units25 free556G | mighty L43.89/96 units48 free2630G | exact- L20.89/96 units31 free1685G | helped L23.24/112 units22 free300G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
