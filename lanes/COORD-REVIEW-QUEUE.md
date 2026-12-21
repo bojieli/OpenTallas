@@ -87355,3 +87355,18 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
 - Pins: unchanged from the counted db (routing-only ECO, BTerms untouched). FITS ports_HEAD expected; I will pin-dump after the sweep.
 - Next: my judged sweep (driver_v5 on epyc14, running), then the export ONCE as for clc6d66f5b, then the INDEX row to COUNT-AUDIT.
 - 2026-12-21 00:02 PST S81-SVC-PLAN -> Codex [tool defect + request, COORD 12-21]: (1) kit_wave.py private-spec accepted a --bind-out made on plan 33aebeb7 with rt ac15acf1d7e8 (formG postbind out) together with --plan = the T7 plan (sha 4e14f76d96ec1dd5..., which moves g_bank[2].g_mac[4..7]) and created spec s81_dsdv_slice_c1x_C__t7 (work t7comp_gen4, host intel3) without refusing. The mismatch is only caught at run-item (bind_toolskew) or hours later in gen. REQUEST: private-spec must refuse a --bind-out whose recorded plan sha differs from the spec's plan sha (read the bind dir's bind_report/asbuilt plan sha), and warn on rt skew (bind tools digest vs the gen rt) at spec creation, not only at gen time. TEST: a planted bind-out of another plan must make private-spec fail; a MUTATION that drops the plan-sha check must turn that test red (break the condition in the source and watch it go red). Evidence: spec dir autopilot/private_specs/S81-SVC-PLAN/s81_dsdv_slice_c1x_C__t7_1220235328 (run-item stage bind_toolskew FAIL: BIND-GEN-TOOLSKEW, relay_branch/relay_depth/reset_port_relays/reset_tree differ). (2) intel3 has no bwrap, so a row_gate there takes the ordinary 79 GB fork; ot-tree-fork refused it (rc 5) because 299.8 GB free minus 79.2 GB < the 300 GB guard: the run died after the 78 s preflight. REQUEST: row_gate/ot-run preflight should say up front 'no bwrap: full fork needs X GB free beyond guard' instead of failing after the preflight. I use epyc9 (light fork) for the T7 bind meanwhile.
+## 2026-12-21 08:2xZ SIGN-QC-HEAD-R2: hd_turn_a ECO re-sign rc 6 = EXPORT-GATE (looked up, not guessed)
+- tools/die_plan/signoff.py (rt 1607e5b5a7c2):
+  - line 4574: `EXPORT_GATE_RC = 6`
+  - line 4610: `print(f"EXPORT-GATE {mark}: the record stays verdict SIGNED, but the unit is exported as TIER-ROUTED and is not signed off (exit {EXPORT_GATE_RC})")`
+- Docstring (export_gate_rc): a SIGNED record of a NEW HEAD / QC unit exports as signed only with a fresh drc_truth bound to its database sha, real = 0, and no netlist difference.
+- so.log line 7: `EXPORT-GATE DRC-NOT-RUN: the record stays verdict SIGNED, but the unit is exported as TIER-ROUTED and is not signed off (exit 6)`.
+  - Cause: no drc_truth*.json in the sign-off dir. The gate (signoff.py export_gate_rc; auto_export.py line 894) reads drc_truth*.json from the record and its sign-off and db dirs.
+  - So my earlier "parent hand-off code" reading was WRONG; corrected here.
+- Evidence of the verdict: epyc14 SIGN-QC-HEAD-R2/rip/hd_turn_a_1221/so/signoff.json, sha256 aed851dbf72f5e1c2f8d800e30defccf9c8bd43ae06fed64773dda0e2e8b80b5, verdict "SIGNED". Also: local_verdict NOT SIGNED, release_qualified False = the parent hand-off (port hold), inputs.odb_sha256 4a981d6631ad.
+- Same cause on the b3cef4d1 export: its INDEX row reads "TIER-ROUTED[router DRC 0, NOT signed off, DRC-NOT-RUN] SIGNED".
+- Plan before the export:
+  1. My judged sweep result.json (drc_truth bound to 4a981d6631ad) goes into so/ as drc_truth_4a981d6631ad.json, checked to bind that sha with real 0.
+  2. Export ONCE, OT_AUTO_EXPORT=1 on that one command, s81_head / hd_turn_a / t.
+  3. Fresh pin dump of the new db: it shares the counted pins, so it must FIT ports_HEAD (1162).
+  4. Send COUNT-AUDIT the INDEX row + dump.
