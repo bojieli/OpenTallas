@@ -430,6 +430,9 @@ def _plan_kit(kit, tmp_path, abut):
 
 def test_standalone_preflight_distinguishes_macro_geometry_coverage(kit, tmp_path, capsys, monkeypatch):
     pd = _plan_kit(kit, tmp_path, ["W"])
+    # The fixture placement names u_m even when no plan is supplied. Give the
+    # source-only master resolver the same binding as the explicit plan.
+    _sub(kit / "rtl/top.sv", " assign y = r;", " m u_m ();\n assign y = r;")
     # The conventional filename expressly permits the edge abutment. The separately named plan does not.
     given = pd / "exact_candidate.json"
     explicit = json.loads((pd / "die_plan.json").read_text())
