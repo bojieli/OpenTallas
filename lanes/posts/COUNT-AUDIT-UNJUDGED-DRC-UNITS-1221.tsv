@@ -1,0 +1,112 @@
+# COUNT-AUDIT R92 L05 (12-21 EXTRACTED): signed counted units whose DRC state in the tally rests on a sweep row WITHOUT a harvested result.json (UNJUDGED: drc_truth row count only)
+die	unit	db sha12	state it gives	real	file	author of the row
+S81	dsdv_eng_rr_h0	e85ca92d5794	fail	7	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsdv_gunit_l4r	85fe04f1d36d	proven	0	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsdv_gunit_l5f	bf40b340c5f4	fail	4	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsfd_node_LLd	932488f00d60	fail	1	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsfd_node_LLfd	f9cb03b476b4	proven	0	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsfd_node_LLfu	db095894cb86	proven	0	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsfd_node_NNfd	8b35d3feaf57	proven	0	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	dsfd_qbank_N	7aed6bb4203d	proven	0	S81-DRC-SWEEP-RESULTS.tsv	?
+S81	dsfd_rstg	4491a8aa8e79	proven	0	S81-DRC-SWEEP-RESULTS.tsv	?
+S81	dsfd_su_t_rxsb	c0261b8e5891	fail	1	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96	proven	0	results.tsv	Codex
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e3	fail	2	results.tsv	Codex
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd906	proven	0	results.tsv	Codex
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53	proven	0	results.tsv	Codex
+S81	ot_s81_cfg7_seq	9de8cd8147e5	proven	0	S81-DRC-SWEEP-RESULTS.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t12	8480dba3396b	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t14	7ce56cbb8f8f	fail	8	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t17	64c453af2476	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t18	b8f65c2094d7	fail	9	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t20	95882c9cd9c5	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t21	53357fa67e99	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t22	ecff154087a4	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t23	802ae928d711	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t24__cl64811a5d	2500b281e082	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t24__cl66b71008	78f16043ab30	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t24__cleece78ec	c9cb8372f676	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t25	d638287211d3	fail	16	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t29__cl2e5c855a	8f7584274fa0	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t30__cl1653104c	995cbe227b4e	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t30__cl6a190133	95312924e432	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t30__clcedefe91	117bc5b0d758	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t31	e03de4d5ad1a	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t37	104868a26ad5	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t38	cc1075f5bd7a	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t40__cl1ea9de02	a8dd95b08e41	fail	3	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t40__clc8fb2c8c	9f3656dbcce3	fail	5	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t41	614ed61551e6	fail	19	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t42__cl4bd1432c	8bd2121bfdf6	fail	3	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t42__clcf44e680	2aceb8575afc	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t44	ce1dfe82fe46	fail	3	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t45	ebe92d811b18	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t46	482eb348126f	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t47	c2dc95fc54f9	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t48	a7e31d21e348	proven	0	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t49	305256a8ff57	fail	3	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t50__cl39451317	21369e0804bf	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t50__cld84c9e24	96906eca8b5a	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t51	dd1ff9c1618d	fail	3	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t52	ccbe27ba2702	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t6__cl0755c26e	9ddb5ef3d482	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t7__cl362204c4	fe57ca07208a	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t7__cl503f4913	27c7f2c1012f	fail	1	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t7__cl945bc067	5e648d2f11c6	fail	2	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+S81	slice_station__t8	cd7a444931e7	fail	4	results-s81-other-lane.tsv	S81-SIGNOFF-OTHER-LANE (own mi
+QC	coll_ft__cl78c7b300	31f31d5c3f20	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d8	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	qfd_tile_nk_a0c	f13163598a4b	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	sle_cland_w517_n_200	ee80414b943d	proven	0	results.tsv	Codex
+QC	sle_cland_w537_s_s10	6d023b78b1ab	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	sle_cland_w537_w_s10	ce8245d4bec2	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+QC	sta_cland_w1574_e_s26	bdfecbb5b0de	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_astk	1aeabd409cf3	fail	5	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_phy	60610883b0be	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_phy_v1	aedd76dfead6	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_pv_pair	5361273f29fd	fail	7	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_sys_SD	19eca0f83f6f	fail	6	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv3_sys_SD_v1	6cc7338aae97	fail	2	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1045_ns_ddbeb	cf978a33ed95	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1057_ew_94a44	3b7aecc7f260	fail	3	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1057_ns_94a44	64dfd0abb53e	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1063_ew_dbe00	370f0c63cb9f	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1119_ew_86ca8	d18b3a9b1090	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w129_ew_7738e	3645574e3b52	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w144_ew_5f45d	2f9c1be1ba5e	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w145_ew_8341d	8fd713cde81f	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w1560_ew_0433f	963f7cb71c56	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w175_ew_50ae4	57b821157794	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w257_ew_69586	e75a0aaa0397	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w257_ew_aee53	b35b378e6c1d	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w257_ns_69586	36be50babf7a	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w259_ns_a43af	7e65c32482d7	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w259_ns_fce84	68409aeac675	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w268_ns_6081a	e8cc35624ae6	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w268_ns_87877	97c40f22c795	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w269_ns_0fea0	54e2db96092a	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w288_ns_ad575	1858dd7bf97d	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w292_ew_81b3f	49af95caa3c4	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w292_ns_abd47	2b49add5e282	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w294_ew_a7ae4	844d2b14ca67	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w300_ew_ba263	39f8028509c3	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w300_ew_ebc75	e98d754e326a	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w32_ns_58467	c31d0a812127	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w33_ew_95a44	400006491b72	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w397_ns_ba458	ac02c6e23808	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w416_ns_b8e9d	19365b2c74f6	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w44_ew_aca8a	4f2d939a29ec	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w523_ew_05742	42b0eef99c4d	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w523_ew_23deb	1e2a838a32f5	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w523_ns_23deb	e4c20515d46a	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w524_ns_52911	640afcd339d8	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w525_ns_4e51a	9bcd23e17a40	fail	1	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w544_ns_695d2	9a1e0a5f6695	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w549_ew_bf94f	46e111a26d0c	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w549_ns_ebde9	6765fee14f68	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w550_ns_45e4b	ea5671d1f19f	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w553_ns_b2e63	cc7e1752fbbe	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
+KV	kv_cland_w573_ns_a0a9f	9ca7304cdbb5	proven	0	results.tsv	UNATTRIBUTED (no todo / Codex 
