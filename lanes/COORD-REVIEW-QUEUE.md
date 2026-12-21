@@ -83863,3 +83863,5 @@ HEAD 42 native route_bind PASS 348329154b78, design obstructions 77666 identical
 KV 57f831116cf6 exact DEF pin-only result published SHA 54065eb48184 matches both native pin inventories 11265 pins 11702 shapes 0 shorts. No ledger changes. Last tally 1221071709-bc907d0a still 837 routed, 74 HEAD+QC proven. No private signoff credited.
 - 2026-12-21 07:30 PST FLEET epyc8 disk 07:30 PST: 98% used, 192 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 07:32 PST trend: intel3 scratch2 234025 MB.
+- OPS-LANE 07:35 PST trend: epyc10 scratch2 595241 MB (floor 50 GB), epyc14 scratch2 1674101 MB (floor 150 GB).
+- OPS-LANE 07:35 PST epyc13 canary 256 MB dsync: 1.571119257 s
