@@ -90,10 +90,10 @@ def env(tmp_path, monkeypatch):
     return tmp_path, m11, m9, exc
 
 
-def add(m11, m9, exc, *extra, cite=True, fs9=None):
+def add(m11, m9, exc, *extra, cite=True, fs9=None, fs_launch=None):
     c = ["--m9-fail-cite", "%s/%s:358" % (m9, GRT9)] if cite is True else (["--m9-fail-cite", cite] if cite else [])
     return X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", "COORD-12-17-M11EXC",
-                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *c, *extra], fs9=fs9)
+                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *c, *extra], fs9=fs9, fs_launch=fs_launch)
 
 
 def refused(capsys, code, rc):
@@ -1331,16 +1331,16 @@ def test_launch_host_record_naming_another_kit_is_refused(stopped, monkeypatch, 
     refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run"))
 
 
-@pytest.mark.parametrize("alias", ["localhost", "client-node", "client-node.example"])
+@pytest.mark.parametrize("alias", ["epyc14"])
 def test_local_launcher_uses_fixed_dir(stopped, monkeypatch, capsys, alias):
-    monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node.example")
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "epyc14.example")
     assert X.LAUNCH_OT_STATUS == "/home/ubuntu/.local/state/ot-status"
     root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
     monkeypatch.setenv("HOME", str(root / "unrelated-home"))
     monkeypatch.setenv("OT_STATUS_DIR", str(root / "elsewhere"))
     assert waive(m11, m9, exc, "--launch-host", alias, "--dry-run") == 0
     out = capsys.readouterr().out
-    assert str(launch / OTSTATUS.name) in out and "launcher client-node," in out
+    assert str(launch / OTSTATUS.name) in out and "launcher epyc14," in out
 
 
 @pytest.mark.parametrize("raw", ["", " ", "intel3\n", " intel3", "intel3 ", "not a host", "node/path"])
@@ -1391,3 +1391,41 @@ def test_launch_identity_across_distinct_hosts(stopped, monkeypatch, capsys, cas
 def test_launch_requires_waiver(env, capsys):
     _, m11, m9, exc = env
     refused(capsys, "OWNER-WAIVER", add(m11, m9, exc, "--launch-host", "intel3", "--dry-run"))
+
+
+# TOOLFIX-B 12-21 review B2: the launch host is one of the fleet hosts; localhost / this machine's own non-fleet name / any other name is refused before anything is contacted
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "client-node", "my-laptop.example", "epyc99", "intel3.evil", "epyc14.example"])
+def test_launch_host_outside_the_fleet_is_refused_and_never_contacted(stopped, monkeypatch, capsys, host):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node")        # this machine's own name is not a fleet name either
+    contacted = []
+
+    def run(argv, **kw):
+        contacted.append(argv[-2])
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+
+    refused(capsys, "LAUNCH-HOST", waive(m11, m9, exc, "--launch-host", host, "--dry-run", fs9=X.Fs("epyc14", run)))
+    assert host not in contacted
+
+
+def test_launch_hosts_are_the_hub_and_the_build_hosts():
+    assert X.LAUNCH_HOSTS == {"intel2", X.HUB_HOSTNAME, "intel3", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12", "epyc13", "epyc14"}
+
+
+def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeypatch, capsys):
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "epyc14.example")
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    used = []
+
+    class Probe(X.Fs):
+        def grep_json(self, text, d):
+            used.append(d)
+            return super().grep_json(text, d)
+
+    a = ["--m9-stop-cite", "%s/%s:%d" % (m9, GRT9, STOP_LINE), "--m9-stop-overflow", "228,650", "--owner-waiver", REF, "--dry-run", "--launch-host", "epyc14"]
+    assert add(m11, m9, exc, *a, cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("")) == 0, capsys.readouterr().err
+    assert used == [str(launch)]                                     # the injected reader read the record
+    never = lambda argv, **kw: pytest.fail("a reader for another host must not be used")
+    rc = add(m11, m9, exc, *a, cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("intel3", never))
+    assert rc == 2 and "launch reader does not match --launch-host" in capsys.readouterr().err
+    assert used == [str(launch)]
