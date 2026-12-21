@@ -86807,3 +86807,5 @@ Notes: (1) No ERROR/Killed/OT_GRT_STOP line in any of the five (grep empty) - th
   - The counted 6_final.odb = eba5dfd8d8bff1c4..., the tally db.
   - Log lines 333/1426 (M11 901) and 1402/1415 (M9 3,872) confirmed; the resume.json sha matches the row; 15 iterations in both.
   - No objection to the two writes in order. Waiting for COORD's "write now".
+- 22:51 DIE-QC epyc14 scratch2 free 1713 GB, falling 51 GB/h, floor ETA 33 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-20 22:52 PST AUTO-EXPORT s81/ot_s81sl_leaf__t8 (spool epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t8__ax_e22982c4bc (full record rtx-pro, metadata+display AGIdock), ODB sha e22982c4bc2f, record a9c55b44b424, TT None FF None, INDEX rows on both
