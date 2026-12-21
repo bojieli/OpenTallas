@@ -2803,3 +2803,7 @@ QC326 34-wire plus VT358 SHA 57ea6b15b90d scanner clean. TT below −42ps 39→1
 QC328 COMBO13 PLACE epyc13 96G 8T df4cf8de34da7f23803f6c01d63c15df30a01c11e6675ef93ed94cb91274e45b
 
 Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibility required. E8 active Ben 72/20 plus Turn A retained 0.75 disk. Turn B 18/1.2 pending under separate fresh checks. #534 held on opt-in hook and resume defects. QRX C recovered, independent signed-source replay passed on staged replacement, parent checks pending.
+
+## 2026-12-21 10:26:14 UTC
+
+Merged #534 920cd88cb445 and #535 9c7e689425de with independent tests, 135 verified merges. #267 updated QRX C rebind and #530 await fresh parent evidence. BK7 staged with matched clocks. E8 active aggregate Ben 104 including Turn A and B, reduces to 92 on DFIX34 termination. Disk Ben 18.5 incl Turn A after verified archive, Turn B 2.5 separately. GESCAPE36 and annotation diagnostics gated for fresh capacity. DFIX34 control 2 M3 shorts, paired extracted child with modeled EI25 parent shows TT −57.42ps and FF −9.55ps, 53,782 groups matched per corner. EI26 projects 46→7 FF macro misses. DROBUST34 routing. QC325 combined extracted positive TT and FF, replay outstanding. QC326 E7 routing, separate wire2 trial clears −42ps TT criterion with 64 raw negatives, 4672 FF misses. E13 QC337 active with QC328 explicitly held to release. No new signoff credited.

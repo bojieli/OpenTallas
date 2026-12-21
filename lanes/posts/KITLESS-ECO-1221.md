@@ -77,3 +77,45 @@ FALSIFIER: any of the above fails, marker reproduces, an unrelated net (clock or
 ## 2026-12-21T10:05:00Z KITLESS-ECO: SIGN-QC-HEAD-R2 OK on the real_nets.py patch; four items ADDED to the falsifier; hd_st_turn clock-leaf arm LAUNCHED (epyc10)
 Added falsifier items (R2): (1) route log OT_FREEZE line must read re-encoded FIXED N with N = (clock-pattern nets of the counted db) - 1; (2) NDR of clknet_leaf_2_clk_t23_regs (getNonDefaultRule) on base and new db must be the same rule and the rerouted widths must match it (default-width leaf = stop); (3) netdiff stats of that net: total wire length within +20 percent of base, same layer set; (4) re-sign: internal FF hold not worse than counted, pair skew TT/FF not worse than the counted record beyond its own spread; plus netcount wired/open unchanged and netdiff n_changed = 1. Any failure = stop, no second try.
 Launch: patched real_nets.py (sha 0ea9f93c...) copied over epyc10 hd_st_turn/rip_scripts/real_nets.py (original kept as real_nets.py.orig there), OT_RIP_ALLOW_NETS=clknet_leaf_2_clk_t23_regs, same chain command, 64 GB declared.
+
+## 2026-12-21T10:23:34Z KITLESS-ECO: conflicting instructions on DRT-1231 second arm (noted)
+COORD ruling (kept, not withdrawn): if DRT-1231 appears in a unit's FIRST reroute: stop, post, MAY run exactly ONE second arm with option (i) (OT_FZ_SKIP = nets owning top-level CLOCK pins stay ROUTED, thaw byte-identical on them), registered first; for hd_st_turn the second arm = clock-leaf allow-list + option (i). Contrary message: SIGN-QC-HEAD-R2 (a3a1b82ea12ad5044), 12-21 ~12:0xZ, retraction: hd_spn arm 2 with option (i) (freeze count 2896 -> 2848) STILL failed DRT-1231 on clk_t33, so (i) does not fix it; it said stop and report on any DRT-1231. I follow COORD; I will note R2's evidence in the registration and ask COORD to confirm if it actually occurs. Neither run has hit DRT-1231 so far (hd_host_w first reroute rc=0; hd_st_turn clock-leaf arm in reroute).
+
+## 2026-12-21T10:23:47Z KITLESS-ECO: hd_host_w FALSIFIER HIT at step D (marker reproduces; reroute changed nothing)
+C route rc=0 (1 net ripped, 3490 clock-pattern nets FIXED, no DRT-1231), netcount gate PASS (186253/186253/0 open, 0 warnings). D: new db 2af77c7f1647 (rr1/out/hei_routed.odb): drc_truth markers 307, class_a 230, REAL 1 (= the base count 307/230/1); netdiff nets_a 186620 nets_b 186620 n_changed 0: the ripped net was rerouted to the SAME wiring, so the Corner Spacing M2 marker reproduces. Falsifier "marker reproduces" => STOP, no second try on this unit, nothing exported, no judged sweep, no count candidate. The remaining chain steps (E route_bind, F re-sign) may still print into rip.log because the script does not stop on a D result; they are evidence only and are not used. (I did not kill the chain; no pattern kill; exact-pid only if ordered.)
+
+## 2026-12-21T10:25:07Z KITLESS-ECO: hd_host_w ONE PERTURBATION ARM (COORD ruling): temporary M2 routing blockage around the marker; REGISTERED before launch (review by SIGN-QC-HEAD-R2 requested)
+Choice (a). (b) does not apply: the Corner Spacing M2 marker box [52367,197496,52375,197514] is own-metal: srcs = net5631 + its own flop inst u_core.u_lane0.u_ln.u.u_gb.g_cc[21].cs[2] (RESETN pin of net5631, SETN pin = net38999 is 3 tracks away); there is no second neighbour NET to rip.
+Mechanism = existing, no route.tcl change: hold_eco_internal_route.tcl OT_HEI_BLOCK_DIR (block_M2.tsv, um rects): obstructions created for this route only, destroyed before write_db hei_routed.odb, then the script ERRORS if the obstruction count != base (OT_HEI_ROUTE obstructions base N written N temporary 1 line in route.log), and step E route_bind check --base-odb enforces the same set. So a left-behind blockage is a stop (c=base count check + route_bind).
+Rect: marker box expanded by 36 nm (2 x M2 min spacing 18 nm) each side: 52.331 197.460 52.411 197.550 um, layer M2 (block_M2.tsv sha 58ca455b0d55).
+Private patched copy of the script (R2 OK requested): ~/KITLESS-ECO/arm_blk/frozen_eco_unit.sh (sha 66fa4dae0ccb; base copy frozen_eco_unit.sh.orig sha 286b686af3cf = my arm-1 copy of the recipe 8749fba5...): two lines: mkdir/cp of block_M2.tsv into r1/blk before the route, and -e OT_HEI_BLOCK_DIR=/w/blk on the docker run. Unified diff: ~/KITLESS-ECO/arm_blk/frozen_eco_unit_blk.diff (below).
+--- frozen_eco_unit.sh.orig	2026-12-21 02:24:38.765193945 -0800
++++ frozen_eco_unit.sh	2026-12-21 02:24:38.790031073 -0800
+@@ -52,7 +52,7 @@
+   PLAN=$R/plan_real
+ elif [ $prc != 0 ]; then echo "B FAILED rc $prc (plan.log)"; exit 2; fi
+ # C  (fixfz.sh recipe with this unit's paths; the route Tcl is the current rt's, freeze injected as in fixfz)
+-W=$R/r1; mkdir -p $W/out; cp $R/base.odb $W/in.odb; : > $W/libs.txt; printf 'x\tx\tnone\n' > $W/cells.tsv
++W=$R/r1; mkdir -p $W/blk; cp $R/block_M2.tsv $W/blk/block_M2.tsv; mkdir -p $W/out; cp $R/base.odb $W/in.odb; : > $W/libs.txt; printf 'x\tx\tnone\n' > $W/cells.tsv
+ python3 - "$DP" "$W" <<'PY'
+ import sys
+ dp, w = sys.argv[1:3]
+@@ -77,7 +77,7 @@
+ $RUN --mem 64 --threads 8 -- docker run --rm --network none --memory 64g --user $(id -u):$(id -g) -v $W:/w -v $DP:/dp:ro \
+   -e OT_HEI_IN=/w/in.odb -e OT_HEI_CELLS=/w/cells.tsv -e OT_HEI_OUT=/w/out -e OT_HEI_LIBS=/w/libs.txt -e OT_HEI_THREADS=8 \
+   -e "OT_HEI_EXTRA_NETS=$(cat $PLAN/nets.txt)" -e "OT_FZ_SKIP=$(cat $PLAN/fz_skip.txt 2>/dev/null)" -e OT_HEI_ALLOW_CONGESTION=50 \
+-  -e "OT_HEI_FORCE_TOP=$(cat $PLAN/ft.txt 2>/dev/null)" $IMG $OR -threads 8 -no_init -exit /w/route.tcl > $W/route.log 2>&1
++  -e "OT_HEI_FORCE_TOP=$(cat $PLAN/ft.txt 2>/dev/null)" -e OT_HEI_BLOCK_DIR=/w/blk $IMG $OR -threads 8 -no_init -exit /w/route.tcl > $W/route.log 2>&1
+ echo "C route rc=$? $(grep -h -E 'OT_FREEZE|OT_HEI_ROUTE_DONE|OT_HEI_ROUTE ceiling|DRT-0155' $W/route.log | tr '\n' ' ' | cut -c1-300)"
+ [ -s $W/out/hei_routed.odb ] || { echo "C FAILED: no routed odb"; exit 4; }
+ # GATE (COORD 12-18, the pv1a6ec9c2 trap: a reroute that lost bracketed net names left 94 nets WITHOUT WIRE while DRC and
+Run dir: epyc14 .../KITLESS-ECO/hd_host_w_blk (hardlinked counted base.odb, kit, marks.json, netinfo cached), arm-1 dir hd_host_w kept untouched. rt/current now resolves to a newer rt (920cd88cb445) than arm 1 (1e08f0b7cf39): deviation, noted. Launch only after the arm-1 chain on epyc14 ends (one run per host) and after R2's OK.
+PREDICTION: reroute completes (no DRT-1231), route.log shows 'blocked 1 rect(s) on M2' and 'obstructions base N written N temporary 1'; netcount PASS; thaw: n_changed = 1 (the ripped net5631, whose wiring now differs) and all other nets byte-identical; marker (Corner Spacing M2 near net5631) gone, 0 new markers (keep-all new vs base), judged real 0; route_bind drc 0; re-sign SIGNED, TT/FF not worse than counted (34.55 / -107.99), face guard not NOT-RUN, same profile; pins unchanged vs ports_HEAD.
+FALSIFIER: marker reproduces (or any new marker, incl. one created by the detour), n_changed != 1 or any unrelated net changes, netcount FAIL, obstruction count differs from base (blockage left in the db), DRT-1231/DRT error, re-sign not SIGNED/face guard NOT RUN/timing worse: stop, no second try. Ran with a private patched script copy: hashes above.
+
+## 2026-12-21T10:25:57Z KITLESS-ECO: hd_host_w blockage arm AMENDED per SIGN-QC-HEAD-R2 review (before launch)
+R2: OT_HEI_BLOCK_DIR obstructions exist BEFORE route.tcl pin_access, so the earlier rect (52.331-52.411 x 197.460-197.550) would remove access points of the RESETN pin box (y 197.478-197.496). NEW rect, M2 only: x 52.349 52.393, y 197.496 197.532 (marker x +-18 nm, y from the pin top edge 197.496 up to marker top 197.514 + 18 nm); the whole pin box stays free. block_M2.tsv sha now 736f073de87c. Everything else as registered.
+Falsifier ADDS (R2): DRT-1231 or any 'does not have access point' in route.log = stop; netdiff changed nets = net5631 only; obstruction count after route = base's and route_bind --base-odb clean; if the marker reproduces with this rect: stop, no rect growth without COORD.
+
+## 2026-12-21T10:28:00Z KITLESS-ECO: qfd_tile_nl_a0c NOT STARTED (COORD condition 1 not met)
+COUNT-AUDIT-REPAIR-RANK row: 2 real markers, two classes (Lef58EolKeepOut M2; Metal Spacing M4), nets per marker 1;1 = TWO nets to rip. COORD condition 1 requires one same-net class with a single net to rip; this unit has two markers of two different classes and two nets, so I stop and post, nothing staged or launched. If COORD wants the 2-net recipe pass anyway (B-prime rips 2 nets; kit gone, AGIdock record has the golden constraint.sdc so kitless.py applies; no top-level clock-tap pins per R2), say so and I register and run it on the host with most MemAvailable.
