@@ -86149,3 +86149,5 @@ intel3: codex-dsdv-t8-direct-1220.service
 - OPS-LANE 14:30 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1674141 MB (floor 150 GB).
 - 2026-12-21 14:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797892215 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-21 14:32 PST FLEET load table: 2026-12-21T22:32:39Z | intel2 112.22/112 596GB MemAvailable, disk 94% used | epyc7 18.46/96 912GB MemAvailable, disk 53% used | epyc8 5.40/96 945GB MemAvailable, disk 98% used | epyc9 5.00/96 887GB MemAvailable, disk 82% used | epyc10 12.97/96 762GB MemAvailable, disk 93% used | epyc13 26.43/96 669GB MemAvailable, disk 69% used | epyc14 11.50/96 541GB MemAvailable, disk 77% used | intel3 14.58/112 841GB MemAvailable, disk 92% used
+- OPS-LANE 14:34 PST trend: intel3 scratch2 291859 MB.
+- OPS-LANE 14:35 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1673739 MB (floor 150 GB).
