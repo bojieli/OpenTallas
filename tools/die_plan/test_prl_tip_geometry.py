@@ -80,8 +80,10 @@ def test_parent_only_run_hidden_by_child_metal():
     pair = Pair('M5', 0, 11, -24, 0, 'child', 'tip')
     with pytest.raises(ValueError, match='parent M5.S.5'):
         check_extensions('M5', [(12, 11, 48, 'tip')], [pair], **options)
-    metal = check_extensions('M5', [(12, 11, 64, 'tip')], [pair], **options)
-    assert metal.area() == 24 * 53
+    # Even at 64 nm the planner forbids crossing the facing parent
+    # tip at 17 nm. Passing local projection checks is insufficient.
+    with pytest.raises(ValueError, match='parent facing clearance'):
+        check_extensions('M5', [(12, 11, 64, 'tip')], [pair], **options)
 
 
 def test_ambiguous_or_incomplete_anchor():
@@ -122,3 +124,40 @@ def test_ambiguous_owner_aliases_rejected_even_without_direct_overlap():
     opts['owners'][r't\ip'] = box(0, 140, 180, 164)
     with pytest.raises(ValueError, match='ambiguous owner aliases'):
         check_extensions('M4', edits, pairs, **opts)
+
+
+@pytest.mark.parametrize('gap', [3, 13, 33, 39, 40])
+def test_diagonal_facing_budget_on_opposite_track(gap):
+    edits, pairs, opts = setup('M5')
+    opts['child'] += box(-60, 143 + gap, -36, 350)
+    if gap == 40:
+        check_extensions('M5', edits, pairs, **opts)
+    else:
+        with pytest.raises(ValueError, match='facing clearance'):
+            check_extensions('M5', edits, pairs, **opts)
+
+
+@pytest.mark.parametrize('layer', ['M4', 'M5'])
+@pytest.mark.parametrize('gap', [40, 47, 48])
+def test_same_track_facing_budget(layer, gap):
+    edits, pairs, opts = setup(layer)
+    fixed = box(143 + gap, -12, 330, 12) if layer == 'M4' else box(-12, 143 + gap, 12, 330)
+    opts['parent'] = opts['parent'] + fixed
+    if gap == 48:
+        check_extensions(layer, edits, pairs, **opts)
+    else:
+        with pytest.raises(ValueError, match='facing clearance'):
+            check_extensions(layer, edits, pairs, **opts)
+
+
+def test_facing_budget_is_shared_by_opposing_edits():
+    edits, pairs, opts = setup('M5')
+    other = box(-12, 230, 12, 330)
+    opts['parent'] = opts['parent'] + other
+    opts['owners']['other'] = other
+    opts['child'] = box(36, 99, 60, 145) + box(-60, 185, -36, 231)
+    pairs.append(Pair('M5', 230, 231, -36, -12, 'fixed', 'other'))
+    # Each moves 43 nm into 130 nm of free space. Together only 44 nm
+    # remain, sufficient for S.2 but below the 48 nm planner guard.
+    with pytest.raises(ValueError, match='facing clearance'):
+        check_extensions('M5', edits + [(0, 230, 187, 'other')], pairs, **opts)

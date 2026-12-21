@@ -1,5 +1,9 @@
 """Screen ASAP7 M4/M5 prl_tip_plan edits on local KLayout geometry.
 
+Recheck the interval planner's 48 nm same-track and 40 nm adjacent-track
+facing budgets on both original views, including manual enlargements.
+Callers must also honor any narrower owner-specific allowances.
+
 Use complete aligned polygons around every affected tip, including neighboring
 tracks, via cuts and fixed exclusions. Pair and edit coordinates are integer
 nm. All Region coordinates use the caller's positive integer dbu_per_nm.
@@ -8,12 +12,14 @@ Only the output Region of added metal is new. No layout is changed.
 This local rejection filter does not prove source identities or substitute
 for native owner, connectivity, clearance, full DRC and timing checks.
 """
+from fractions import Fraction
+
 import klayout.db as k
 
 if __package__:
-    from .prl_tip_plan import _mask_key
+    from .prl_tip_plan import _facing, _mask_key
 else:
-    from prl_tip_plan import _mask_key
+    from prl_tip_plan import _facing, _mask_key
 
 
 def _edges(region, layer, distance, along, *, length=None, notch=False):
@@ -41,6 +47,45 @@ def _spacing(region, layer, scale):
     }
 
 
+def _check_facing(region, layer, scale, edits, label):
+    # Use complete bars, not just the endpoints of named targets. Cropping
+    # into a facing gap or treating two converging extensions independently
+    # would give both sides credit for the same clearance.
+    def axes(box):
+        if layer == "M5":
+            return box.left, box.right, box.bottom, box.top
+        return box.bottom, box.top, box.left, box.right
+
+    _, _, start, end = axes(region.bbox())
+    section = {}
+    for track, old, new, _ in edits:
+        for lane in (track - 48, track, track + 48):
+            if lane in section:
+                continue
+            spans = []
+            lo, hi = (lane - 12) * scale, (lane + 12) * scale
+            strip = k.Box(lo, start, hi, end) if layer == 'M5' else k.Box(start, lo, end, hi)
+            # Clip first. A wide polygon's full bounding box can hide
+            # a facing endpoint which is present only inside this lane.
+            for poly in (region & k.Region(strip)).each_merged():
+                _, _, a, b = axes(poly.bbox())
+                spans.append((Fraction(a, scale), Fraction(b, scale)))
+            ends = []
+            for a, b in sorted(spans):
+                if ends and a <= ends[-1]:
+                    ends[-1] = max(ends[-1], b)
+                else:
+                    ends.extend((a, b))
+            section[lane] = ends
+    shifts = {(track, old): new - old for track, old, new, _ in edits}
+    for tip, shift in shifts.items():
+        direction = 1 if shift > 0 else -1
+        for facing, budget in _facing(section, tip, direction):
+            opposing = max(0, -direction * shifts.get(facing, 0))
+            if abs(shift) + opposing > budget:
+                raise ValueError(f"{label} facing clearance at {tip} against {facing}")
+
+
 def check_extensions(layer, edits, targets, *, dbu_per_nm, parent, owners,
                      child, cuts, exclusions, protected):
     """Return the added Region or raise ValueError for an unsafe batch.
@@ -60,6 +105,7 @@ def check_extensions(layer, edits, targets, *, dbu_per_nm, parent, owners,
     def xy(track, pos):
         return (track * s, pos * s) if layer == 'M5' else (pos * s, track * s)
 
+    edits = list(edits)
     aimed = set()
     allowed = set()
     for p in targets:
@@ -118,4 +164,6 @@ def check_extensions(layer, edits, targets, *, dbu_per_nm, parent, owners,
         for key, edges in later.items():
             if edges - earlier[key]:
                 raise ValueError(f"new {label} {layer}.{key} edge")
+    _check_facing(base, layer, s, edits, "parent")
+    _check_facing((base + child).merged(), layer, s, edits, "merged")
     return additions
