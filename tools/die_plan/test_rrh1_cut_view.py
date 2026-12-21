@@ -65,6 +65,8 @@ else:
     subprocess.run([sys.executable, "-I", "-c", code, str(tools), str(base), strict],
                    env=dict(os.environ, OT_LEF_VIEW_STORE=str(tmp_path), OT_LEF_STRICT=strict),
                    check=True)
+
+
 def test_pinned_registry_matches_counted_source():
     folder = Path(__file__).with_name("lef_overrides")
     row = json.loads((folder / "map.json").read_text())[view.NAME]
@@ -74,4 +76,3 @@ def test_pinned_registry_matches_counted_source():
                if s.split("\t")[4] == "dsdv_eng_rr_h1"]
     assert entry[:4] == [view.EXPECTED, row["md5"], row["base_sha256"],
                          "fb5089a9f3700b0241e1ebf1ca2281bbcd476f62b38ff55832cb5c1275c2a584"]
-
