@@ -84902,3 +84902,4 @@ hgi_v6 M12 drop WRITTEN (base 68009c06656a -> 437474439590, hub f6ec9b44157). hd
   - epyc8 pid 4031062 383 h lane CODEX-H2 (last post 378 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 383 h lane QC-WAVE (last post 381 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-21 10:17 PST FLEET epyc8 scratch2 free 177 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 10:18 PST trend: intel3 scratch2 272537 MB.
