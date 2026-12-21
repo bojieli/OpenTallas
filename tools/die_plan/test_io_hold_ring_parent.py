@@ -1,5 +1,5 @@
-"""DH56-IOHP: ring_hold kits carry the parent obligation's plan digest, and an ideal die spine is accepted only for
-source-synchronous ring inputs captured on the SENDER's forwarded clock in the same parent."""
+"""IO-HOLD ring clocks must be linked through a timed parent spine."""
+import pytest
 import copy
 import sys
 from pathlib import Path
@@ -19,11 +19,54 @@ def ring_sta(fwd=True):
     return sta
 
 
-def test_ideal_spine_ring_inputs_on_sender_fclk_pass():
-    r = parent.check(_plan(), ring_sta(), core_receiver='pfb', core_type='cfg7', core_ports=['x_i', 'z_i'],
-                     ring_clocks={'x_i': 'fclk_in_x_i', 'z_i': 'fclk_in_x_i'})
-    assert r['verdict'] == 'PASS', r['ports']
-    assert all('ideal spine exact' in q['clock_basis'] for q in r['ports'])
+def add_transfer(sta, src, dst, clock, tap='clk_t104'):
+    sta.setdefault('clock_transfers', []).append(dict(
+        src=src, dst=dst, src_pin='fclk_out_data', dst_pin=clock,
+        kind='clock_transfer', source_clock_input=tap,
+        source_leaf_pin='cland_fwd/Y', receiver_leaf_pin='ring_buf/A'))
+    for corner in sta['corners'].values():
+        corner.setdefault('clock_transfers', {})[f'{src}->{dst}/{clock}'] = dict(
+            status='PASS', source_clocks='1', receiver_clocks='1', common='1')
+
+
+def check_ring(sta):
+    return parent.check(_plan(), sta, core_receiver='pfb', core_type='cfg7', core_ports=['x_i', 'z_i'],
+                        ring_clocks={'x_i': 'fclk_in_x_i', 'z_i': 'fclk_in_x_i'})
+
+
+@pytest.mark.parametrize('spine', ['ideal', 'branch', '', None, 'unknown'])
+def test_clock_name_does_not_prove_common_taps(spine):
+    sta = ring_sta()
+    sta['spine'] = spine
+    for c in sta['corners'].values():
+        c['seams']['pfa->pfb/fclk_in_x_i'] = {}
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('spine', ['tree', 'routed'])
+@pytest.mark.parametrize('clock', ['fclk_in_x_i', 'fclk_in_x_i[0]'])
+def test_forwarded_transfer_requires_both_corners_and_same_sender(spine, clock):
+    sta = ring_sta(False)
+    sta['spine'] = spine
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'pfa', 'pfb', clock)
+    assert check_ring(sta)['verdict'] == 'PASS'
+    for corner in ('TT', 'FF'):
+        for key, value in [('status', 'FAIL'), ('common', '0'), ('source_clocks', 2), ('receiver_clocks', '')]:
+            damaged = copy.deepcopy(sta)
+            damaged['corners'][corner]['clock_transfers'][f'pfa->pfb/{clock}'][key] = value
+            assert check_ring(damaged)['counts']['not_timed'] == 2
+        damaged = copy.deepcopy(sta)
+        del damaged['corners'][corner]['clock_transfers']
+        assert check_ring(damaged)['verdict'] == 'INCOMPLETE'
+    for key, value in [('src', 'wrong'), ('dst', 'wrong'), ('dst_pin', 'wrong'), ('source_clock_input', '')]:
+        damaged = copy.deepcopy(sta)
+        damaged['clock_transfers'][0][key] = value
+        assert check_ring(damaged)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'other', 'pfb', clock)
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
 
 
 def test_ideal_spine_never_passes_without_ring_forwarded_seam():
@@ -126,3 +169,60 @@ def test_ring_only_kit_signs_with_matching_receipt_and_keeps_contract_without(tm
     assert r['verdict'] == 'SIGNED' and r['parent_qualification']['status'] == 'CONTRACT'
     assert r['parent_qualification']['blocks_closure'] is False
     assert r['release_qualified'] is False
+
+def test_old_ideal_exception_cannot_release_a_kit(tmp_path):
+    import json
+    import io_hold_qualification as Q
+    r = _ring_record(tmp_path, receipt=True)
+    path = tmp_path / 'kit' / 'io_hold_parent.json'
+    old = json.loads(path.read_text())
+    old['ports'][0]['clock_basis'] = 'ideal spine exact: ring input captured on sender forwarded clock'
+    r['io_hold_parent_receipt'] = old
+    checked = Q.apply_obligation(r)
+    assert checked['verdict'] == 'SIGNED'
+    assert not checked['release_qualified']
+    assert checked['parent_qualification']['status'] == 'CONTRACT'
+
+
+def test_qc337_mixed_launch_taps_are_not_a_common_spine():
+    # Joint DEF 1b60f768, x_su_l0_stm_o. The 118 raw negative FF outputs
+    # share a forwarded tap, yet 32 launch on tap 103 and 86 on tap 104.
+    # Use actual endpoint names and a synthetic passing parent timing group.
+    sta = core_sta()
+    src, dst = 'sl_W5_su_c', 'sl_W5_stm'
+    bus, clock = 'x_su_l0_i', 'fclk_in_x_su_l0_i'
+    plan = _plan()
+    plan.clock['landing_network'] = dict(edges=[dict(
+        kind='clock', src=dict(part=src, bus='fclk_out_x_su_l0_stm_o'), dst=dict(part=dst, bus=clock))])
+    sta['instances'] = {src: sta['instances']['pfa'], dst: 'cfg7'}
+    for corner in sta['corners'].values():
+        key = f'{src}->{dst}/{bus}'
+        seam = corner['seams']['pfa->pfb/x_i']
+        for path in seam.values():
+            path.update(paths=118, bits=118, start=f'{src}/u_bound.u_ft_x_su_l0_stm_o_3/q[13]$_DFF_P_/QN')
+        corner['seams'] = {key: seam}
+        corner['pairskew'] = {key: dict(corner['pairskew']['pfa->pfb/x_i'], n=118)}
+    add_transfer(sta, src, dst, clock)
+    transfer = sta['clock_transfers'][0]
+    transfer['src_pin'] = 'fclk_out_x_su_l0_stm_o[0]'
+
+    def verdict():
+        return parent.check(plan, sta, core_receiver=dst, core_type='cfg7', core_ports=[bus],
+                            ring_clocks={bus: clock})['verdict']
+
+    assert verdict() == 'PASS'
+    sta['spine'] = 'ideal'
+    assert verdict() == 'INCOMPLETE'
+    sta['spine'] = 'routed'
+    assert verdict() == 'PASS'
+    group = sta['corners']['TT']['seams'][key]['max']
+    for paths, bits in [(0, 0), (117, 118), (117, 117), (True, 1)]:
+        group.update(paths=paths, bits=bits)
+        assert verdict() == 'INCOMPLETE'
+    group.update(paths=118, bits=118)
+    pairs = sta['corners']['FF']['pairskew'][key]
+    pairs['n'] = 117
+    assert verdict() == 'INCOMPLETE'
+    pairs['n'] = 118
+    transfer['src_pin'] = 'fclk_out_x_sc_o'
+    assert verdict() == 'INCOMPLETE'

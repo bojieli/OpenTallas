@@ -50,7 +50,7 @@ def _groups(corner):
     for g, s in (corner.get("seams") or {}).items():
         src, _, rest = g.partition("->")
         dst, _, bus = rest.rpartition("/")
-        out[(src, dst, bus)] = (s, (corner.get("pairskew") or {}).get(g))
+        out[(src, dst, bus)] = (s or {}, (corner.get("pairskew") or {}).get(g))
     return out
 
 
@@ -84,6 +84,49 @@ def kit_ring_clocks(kit):
     return out
 
 
+def _ring_problems(sta, key, clock, expected):
+    """Require the actual forwarded clock net plus its two linked STA witnesses.
+
+    A forwarded clock is classified separately by die_sta.classify_clock_transfers.
+    Its presence in the data seam table alone gives no clock propagation evidence.
+    """
+    src, dst, bus = key
+    pins = {clock, clock + '[0]'}
+    transfers = [t for t in sta.get('clock_transfers') or []
+                 if isinstance(t, dict) and t.get('dst') == dst and t.get('dst_pin') in pins]
+    if len(transfers) != 1:
+        return [f'{dst}/{clock}: expected exactly one forwarded clock transfer']
+    t = transfers[0]
+    name = f"{src}->{dst}/{t['dst_pin']}"
+    if (t.get('src') != src or t.get('kind') != 'clock_transfer'
+            or not all(isinstance(t.get(k), str) and t[k].strip() for k in
+                       ('src_pin', 'source_clock_input', 'source_leaf_pin', 'receiver_leaf_pin'))):
+        return [f'{name}: mismatched or incomplete forwarded clock transfer']
+    if expected and expected != [(src, t['src_pin'].removesuffix('[0]'))]:
+        return [f'{name}: forwarded clock driver differs from landing network']
+    why = []
+    counts = []
+    for corner in PAIR_CORNERS:
+        result = sta['corners'].get(corner) or {}
+        witness = result.get('clock_transfers')
+        proof = witness.get(name) if isinstance(witness, dict) else None
+        data = (result.get('seams') or {}).get(f'{src}->{dst}/{bus}') or {}
+        group = data.get('max' if corner == SETUP_CORNER else 'min') or {}
+        n = group.get('bits')
+        if type(n) is not int or n <= 0 or type(group.get('paths')) is not int or group['paths'] != n:
+            why.append(f'{bus}: incomplete ring timing coverage at {corner}')
+        pairs = (result.get('pairskew') or {}).get(f'{src}->{dst}/{bus}') or {}
+        if type(pairs.get('n')) is not int or (type(n) is int and pairs['n'] < n):
+            why.append(f'{bus}: insufficient related pairs at {corner}')
+        counts.append(n)
+        if (not isinstance(proof, dict) or proof.get('status') != 'PASS'
+                or any(str(proof.get(k)) != '1' for k in ('source_clocks', 'receiver_clocks', 'common'))):
+            why.append(f'{name}: no unique propagated clock at {corner}')
+    if counts[0] != counts[1]:
+        why.append(f'{bus}: ring bit counts differ between corners')
+    return why
+
+
 def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_type=None, core_ports=(),
           core_module=None, ring_clocks=None):
     """-> dict(verdict, counts, ports=[...]) for every partition->partition plan port into an option-A input
@@ -99,13 +142,11 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         value=sta.get(field)
         if not isinstance(value,(int,float)) or not math.isfinite(value) or not any(abs(value-e)<=0.0001 for e in expected):
             policy_problems.append(f'{field} must be '+ '/'.join(f'{e:g}' for e in expected))
-    # DH56-IOHP 11-03: an ideal die spine is exact for a source-synchronous ring input whose write clock is the
-    # SENDER's forwarded clock in this same parent (seam sender -> receiver fclk_in_<b> timed by die_sta): launch and
-    # capture both leave the die clock through the sender's tap, so the spine is common path (CPPR) and any die
-    # spine delay cancels (landing_contract.ring_input_sdc).  Every other port still needs a tree / routed spine.
-    spine_problem = None
-    if sta.get('spine') not in ('tree','routed'):
-        spine_problem = 'actual parent clock-tree or routed clock evidence required'
+    # A single sender instance can launch data on several independent taps.
+    # die_sta identifies the forwarded tap but only reports aggregate data
+    # groups. It cannot establish a common spine for every bit in the group.
+    if sta.get('spine') not in ('tree', 'routed'):
+        policy_problems.append('actual parent clock-tree or routed clock evidence required')
     if sta.get('boundary_hold_contract') or sta.get('clock_latency_contract'):
         policy_problems.append('parent contains budget stand-in contract cells')
     views = dict(sta.get('view_evidence') or {})
@@ -117,6 +158,14 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
     miss = [c for c in (HOLD_CORNER,) + PAIR_CORNERS if c not in corners or corners[c].get("exit") != 0]
     grp = {c: _groups(corners[c]) for c in corners}
     a_cache, rows = {}, []
+    ring_maps = {}
+    receiver_types = {gen_rtl.sv_id(n): part['type'] for n, part in getattr(P, 'parts', {}).items()}
+    drivers = {}
+    for edge in (getattr(P, 'clock', {}).get('landing_network') or {}).get('edges', []):
+        if edge.get('kind') == 'clock':
+            src, dst = edge['src'], edge['dst']
+            key = gen_rtl.sv_id(dst['part']), gen_rtl.sv_id(dst['bus'])
+            drivers.setdefault(key, []).append((gen_rtl.sv_id(src['part']), gen_rtl.sv_id(src['bus'])))
     if core_receiver:
         if not core_type or not core_ports:
             raise ValueError('core receipt needs a receiver master and every option-A input port')
@@ -159,14 +208,16 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         row['sender_netlist_sha256']=sv.get('netlist_sha256')
         row['receiver_spef_sha256']=dv.get('spef_sha256')
         why = list(policy_problems)
-        if spine_problem:
-            rck = (ring_clocks if ring_clocks is not None else _plan_ring_clocks(P, dt)).get(key[2])
-            fwd = rck and all((key[0], key[1], rck) in grp.get(c, {}) for c in (SETUP_CORNER,) + PAIR_CORNERS)
-            if fwd:
-                row['clock_basis'] = (f'ideal spine exact: ring input captured on {key[0]} forwarded clock {rck} '
-                                      f'(seam {key[0]}->{key[1]}/{rck} in this parent; spine common path)')
-            else:
-                why.append(spine_problem)
+        # Kit tags and the plan describe the same ring independently.
+        receiver_type = receiver_types.get(key[1], dt) if all_seams else dt
+        if receiver_type not in ring_maps:
+            ring_maps[receiver_type] = _plan_ring_clocks(P, receiver_type)
+        planned = ring_maps[receiver_type].get(key[2])
+        rck = (ring_clocks or {}).get(key[2], planned)
+        if planned and rck != planned:
+            why.append('kit forwarded clock differs from the plan')
+        if rck:
+            why.extend(_ring_problems(sta, key, rck, drivers.get((key[1], rck))))
         for module,v in ((sm,sv),(dm,dv)):
             if v.get('kind')!='real' or not v.get('spef_present') or not v.get('netlist_sha256') or not v.get('spef_sha256'):
                 why.append(f'{module}: actual routed netlist/SPEF evidence missing or budget stand-in')
@@ -179,7 +230,7 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             why.append('no TT setup path in die_sta')
         else:
             t = setup[0]['max']
-            if not t.get('paths') or not isinstance(t.get('worst'),(int,float)) or not math.isfinite(t['worst']):
+            if type(t.get('paths')) is not int or t['paths'] <= 0 or not isinstance(t.get('worst'),(int,float)) or not math.isfinite(t['worst']):
                 why.append('no finite timed TT setup paths')
             else:
                 row.update(setup_tt_ps=t['worst'],setup_neg=t['neg'],setup_tns_ps=t['tns'],
@@ -189,13 +240,13 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             why.append("no FF hold path in die_sta")
         else:
             h = seam[0]["min"]
-            if not h.get('paths') or not isinstance(h.get('worst'),(int,float)) or not math.isfinite(h['worst']):
+            if type(h.get('paths')) is not int or h['paths'] <= 0 or not isinstance(h.get('worst'),(int,float)) or not math.isfinite(h['worst']):
                 why.append('no finite timed FF hold paths')
             else:
                 row.update(hold_ff_ps=h["worst"], neg=h["neg"], tns_ps=h["tns"], worst_from=h["start"], worst_to=h["end"])
         for c in PAIR_CORNERS:
             ps = grp.get(c, {}).get(key, (None, None))[1]
-            if ps and ps.get('n',0)>0 and all(isinstance(ps.get(k),(int,float)) and math.isfinite(ps[k])
+            if ps and type(ps.get('n')) is int and ps['n']>0 and all(isinstance(ps.get(k),(int,float)) and math.isfinite(ps[k])
                                             for k in ('max_cppr','min_cppr')):
                 row[f"pair_hold_skew_cppr_{c}"] = ps.get("max_cppr")
                 row[f"pair_setup_skew_cppr_{c}"] = ps.get("min_cppr")

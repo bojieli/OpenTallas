@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import io_hold_scope as scope
 from test_io_hold import _plan, _sta
+from test_io_hold_ring_parent import add_transfer
 
 
 def case():
@@ -40,6 +41,9 @@ def case():
         for table in ("seams", "pairskew"):
             item = c[table]["pfa->pfb/x_i"]
             c[table] = {f"pfa->{dst}/{bus}": copy.deepcopy(item) for dst in receivers for bus in buses}
+    for dst in receivers:
+        for clock in ('fclk_in_x_i', 'fclk_in_z_i'):
+            add_transfer(sta, 'pfa', dst, clock)
     p = scope.schema.Plan(raw)
     return p, scope.sdc_lint._io_hold_ctx(p, "fb"), sta
 

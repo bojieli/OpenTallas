@@ -110,6 +110,10 @@ def apply_obligation(record):
         if not policy.get('plan_sha256') or receipt.get('plan_sha256')!=policy['plan_sha256']:
             why.append('parent plan differs from the generated kit contract')
         rows=[r for r in receipt.get('ports',[]) if r.get('dst_type')==policy.get('receiver_type')]
+        # Older v2 receipts inferred a common spine from a forwarded seam
+        # name. Keep the receipt intact, but require fresh parent evidence.
+        if any(str(r.get('clock_basis', '')).startswith('ideal spine exact:') for r in rows):
+            why.append('parent used an unverified ideal-spine exception')
         covered={r.get('sv_bus',r.get('bus')) for r in rows if r.get('status')=='PASS'}
         if not set(policy['input_ports']) <= covered:
             why.append('parent does not cover every option-A input port')
