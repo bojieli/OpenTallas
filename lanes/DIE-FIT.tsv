@@ -609,3 +609,4 @@ QC	sle_cland_w517_n_200	no	no	ee80414b943d	FITS	0	0	0	plan ports vs pin dump (di
 QC	slw_su_l1__clcc9d0155	no	no	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	sle_su_l1__clc6d66f5b	no	no	290b70f4259f	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 S81	ot_s81sl_leaf__t8	no	no	e22982c4bc2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
+KV	kv3_hgi_v6	no	no	18fc8c9601e4	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
