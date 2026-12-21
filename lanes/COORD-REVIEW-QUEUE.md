@@ -85423,3 +85423,4 @@ CAVEAT for COUNT-AUDIT/COORD: signoff.json is byte-identical so it still cites t
   epyc14 | 545 / 1007 | 1621 | 15.69 / 96 | ? / ? | -
   intel3 | 765 / 1007 | 271 | 32.14 / 112 | ? / ? | -
   intel2 | 511 / 1007 | 215 | 150.77 / 112 | ? / ? | -
+- 2026-12-21 12:05 PST HOST-REPORT 2026-12-21 12:05 | tolera L150.23/112 units0 free216G | loved- L13.67/96 units6 free3555G | outgoi L3.52/96 units18 free171G | renewe L24.71/96 units31 free1248G | civil- L25.44/96 units18 free592G | mighty L22.41/96 units47 free2397G | exact- L15.69/96 units28 free1622G | helped L31.97/112 units19 free272G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
