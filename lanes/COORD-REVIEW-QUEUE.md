@@ -83591,3 +83591,9 @@ Dry set: HGIV7-BOUND (DIE-BOUND base aa07c0273580), HGIV7-FIT (DIE-FIT base 6142
   - ot-finisher.timer (all hosts, every 10 min) | gives up to 40 threads of the furthest paused jobs an uninterrupted run; no launches | n/a | no.
   - autoloop-enqueue.timer (hub, every 10 min) | autoloop_enqueue.py tick: failing-setup types into the timing loop, launches only families listed "auto" | last ticks 06:42/06:52/07:02 PST: "auto families none; launched 0; ledger HELD-REDESIGN 57, NOT-AUTO 2, WATCH 2"; no log line with launched >= 1 in 2,525 ticks | no (auto list empty).
   So the only non-goal stage-2 producers I found were the three ot-stage2-scan.timer units (intel2, epyc8, epyc9), stopped 12:05-12:08Z, plus explicit lane enqueues (SIGNOFF-CENSUS wrote the t26 queue). Unverified: who made the two new column kit dirs on epyc7.
+# TOOLFIX-PR 12-21
+PR A #579 (toolfix-a-1221): stage-1 record tier: bound PASS-WITH-DIE-OBLIGATION -> ROUTED via auto_export.routed_tier_pass (no copied logic), unbound stays NOT-ROUTED, stage1_scan_died no longer retries it.
+ Mutations (all RED): exact-PASS rule; died-set without the verdict; binding check always True.
+PR B #580 (toolfix-b-1221): tools/die_plan/m11_exception.py (not tools/autopilot) --launch-host reads the ot-run record on the launch host; record sha256[:12] printed; hub-only without the flag.
+ Mutations (all RED): kit-name check dropped; --launch-host ignored; sha prefix emptied.
+Not merged; review and merge are COORD's.
