@@ -4254,9 +4254,6 @@ def evaluate(rec, insertion_target=None):
     rec["verdict"] = "SIGNED" if not reasons else "NOT SIGNED"
     # Option-A local closure is provisional until its actual assembled parent
     # proves all assumed input ports. Legacy records take the identical path.
-    ctx_file = (rec.get('inputs') or {}).get('sdc_lint_ctx')
-    a_context = bool(ctx_file and Path(ctx_file).is_file() and
-                     json.loads(Path(ctx_file).read_text()).get('hold_in_min_ports_ps'))
     port_only = ch.get("hold_ff", {}).get("port_only_needs_parent")
     hard_parent = ch.get("hold_ff", {}).get("hard_reference_needs_parent")
     if port_only or hard_parent:
@@ -4268,9 +4265,8 @@ def evaluate(rec, insertion_target=None):
             rec['io_hold'].setdefault('hard_macro_reference', True)
         if port_only and ch["hold_ff"].get("output_port_hold_ports"):
             rec['io_hold']['output_port_hold_ports'] = ch["hold_ff"]["output_port_hold_ports"]
-    if rec.get('io_hold') or a_context:
-        from io_hold_qualification import apply_obligation
-        apply_obligation(rec)
+    from io_hold_qualification import apply_obligation
+    apply_obligation(rec)
     # OWNER 11-13 R-MINIMAL (default; OT_SIGNOFF_PROFILE=legacy keeps everything above as the verdict): the verdict is
     # DRC 0 + TT setup WNS >= -42 ps + FF hold >= 0; every other check above (and io_hold_parent) is an advisory.
     # The full legacy verdict/reasons stay in the record as legacy_strict_verdict / legacy_strict_reasons (informational; was legacy_verdict / legacy_reasons).
@@ -4281,7 +4277,7 @@ def evaluate(rec, insertion_target=None):
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     postroute_sdc_guard(rec)
-    return rec
+    return _SP.guard_release(rec)
 
 
 _WAIVER_REASON = "SDC provenance: post-route SDC accepted by owner 12-12 03:45 UTC under rules (a)-(d)"
@@ -4423,7 +4419,7 @@ def port_only_hold(ff):
     covers every violating endpoint.  Records without the census (older sessions) -> False (verdict unchanged)."""
     s = ff.get("std_min_start")
     n = ff.get("std_nviol_min")
-    if not s or n is None or n <= 0:
+    if not isinstance(s, dict) or n is None or n <= 0:
         return False
     if any(s.get(k) is None for k in ("port", "other", "reg", "trunc", "err")):
         return False

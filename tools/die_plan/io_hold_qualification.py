@@ -50,16 +50,50 @@ def view_snapshot(directory):
     return result
 
 
+def _object(path):
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _budget(inputs):
+    kit = inputs.get('kit')
+    meta = (_object(Path(kit) / 'budget.json') or {}) if kit else {}
+    contract = meta.get('io_hold')
+    return meta, contract if isinstance(contract, dict) else {}
+
+
+def _input_context(inputs):
+    """Consult the actual kit even on rejudge with an old, absent or relocated context."""
+    ctx, kit = inputs.get('sdc_lint_ctx'), inputs.get('kit')
+    paths = {Path(ctx)} if ctx else set()
+    if kit:
+        local = Path(kit) / 'sdc_lint.json'
+        if local.exists() or local.is_symlink():
+            paths.add(local)
+        elif inputs.get('kit_ctx_parent'):
+            paths.add(Path(inputs['kit_ctx_parent']) / 'sdc_lint.json')
+    required = set()
+    for path in paths:
+        raw = _object(path)
+        if raw is None:
+            return None
+        limits = raw.get('hold_in_min_ports_ps', {})
+        if not isinstance(limits, dict) or not all(k and _finite_ps(v) for k, v in limits.items()):
+            return None
+        required.update(limits)
+    return sorted(required)
+
+
 def kit_policy(inputs):
-    ctx = inputs.get('sdc_lint_ctx')
-    if not ctx or not Path(ctx).is_file(): return None
-    raw = json.loads(Path(ctx).read_text())
-    ports = raw.get('hold_in_min_ports_ps') or {}
-    if not ports: return None
-    budget = Path(inputs.get('kit') or '')/'budget.json'
-    meta = json.loads(budget.read_text()) if budget.is_file() else {}
+    ports = _input_context(inputs)
+    if not ports:
+        return None
+    meta, contract = _budget(inputs)
     return dict(mode='sender_min', die=meta.get('die'), receiver_type=meta.get('type'),
-                input_ports=sorted(ports), plan_sha256=(meta.get('io_hold') or {}).get('plan_sha256'), requirement='real parent FF hold and TT/FF related-pair CPPR',
+                input_ports=ports, plan_sha256=contract.get('plan_sha256'), requirement='real parent FF hold and TT/FF related-pair CPPR',
                 provisional_views_allowed=True)
 
 
@@ -74,18 +108,79 @@ def port_hold_policy(record, ports):
         base['input_ports'] = sorted(set(base.get('input_ports') or ()) | set(ports))
         base.setdefault('port_start_hold_ports', sorted(set(ports)))
         return base
-    budget = Path(inputs.get('kit') or '')/'budget.json'
-    meta = json.loads(budget.read_text()) if budget.is_file() else {}
+    meta, contract = _budget(inputs)
     return dict(mode='sender_min', die=meta.get('die'), receiver_type=meta.get('type'),
-                input_ports=sorted(set(ports)), plan_sha256=(meta.get('io_hold') or {}).get('plan_sha256'),
+                input_ports=sorted(set(ports)), plan_sha256=contract.get('plan_sha256'),
                 requirement='real parent FF hold and TT/FF related-pair CPPR',
                 provisional_views_allowed=True, basis='ff_hold_port_start_only',
                 port_start_hold_ports=sorted(set(ports)))
 
 
+def _bound_views(receipt):
+    """v2 names the sender by netlist hash. Its routed view also carries a SPEF."""
+    views = receipt.get('view_evidence')
+    if not isinstance(views, dict):
+        return False
+    pairs = {(v['netlist_sha256'], v['spef_sha256']) for v in views.values()
+             if isinstance(v, dict) and v.get('kind') == 'real' and v.get('spef_present') is True
+             and _sha(v.get('netlist_sha256')) and _sha(v.get('spef_sha256'))}
+    senders = {netlist for netlist, _ in pairs}
+    seen = set()
+    for row in receipt['ports']:
+        if not all(isinstance(row.get(k), str) and row[k].strip() for k in
+                   ('src', 'dst', 'port', 'dst_type', 'src_type', 'worst_from', 'worst_to',
+                    'setup_worst_from', 'setup_worst_to')):
+            return False
+        bus = row.get('sv_bus', row.get('bus'))
+        if not isinstance(bus, str) or not bus or (row['dst'], bus) in seen:
+            return False
+        seen.add((row['dst'], bus))
+        if (not _sha(row.get('sender_netlist_sha256')) or row['sender_netlist_sha256'] not in senders
+                or not all(_sha(row.get(k)) for k in ('receiver_netlist_sha256', 'receiver_spef_sha256'))
+                or (row['receiver_netlist_sha256'], row['receiver_spef_sha256']) not in pairs):
+            return False
+        if any(k in row for k in ('expected_bits', 'expected_pin_sha256', 'pin_sha256_TT', 'pin_sha256_FF')):
+            expected = row.get('expected_pin_sha256')
+            if (type(row.get('expected_bits')) is not int or row['expected_bits'] <= 0 or not _sha(expected)
+                    or any(row.get('pin_sha256_' + c) != expected for c in ('TT', 'FF'))):
+                return False
+    return True
+
+
+def _passing_parent_rows(receipt):
+    """Recheck the v2 producer's joint TT/FF verdict, including every instance."""
+    rows = receipt.get('ports')
+    if (receipt.get('report_only', False) is not False or receipt.get('mode') not in ('flat', 'ilm')
+            or not isinstance(rows, list) or not rows):
+        return False
+    counts = {'a_ports': len(rows), 'pass': len(rows), 'fail': 0, 'not_timed': 0}
+    if receipt.get('counts') != counts or any(type(n) is not int for n in receipt['counts'].values()):
+        return False
+    for row in rows:
+        if not isinstance(row, dict) or row.get('status') != 'PASS':
+            return False
+        if any(type(row.get(k)) is not int or row[k] != 0 for k in ('neg', 'setup_neg')):
+            return False
+        if any(not _finite_ps(row.get(k)) or row[k] != 0 for k in ('tns_ps', 'setup_tns_ps')):
+            return False
+        if any(not _finite_ps(row.get(k)) or row[k] < 0 for k in ('setup_tt_ps', 'hold_ff_ps')):
+            return False
+        if any(not _finite_ps(row.get(f'pair_{kind}_skew_cppr_{corner}'))
+               for corner in ('TT', 'FF') for kind in ('setup', 'hold')):
+            return False
+    return True
+
+
 def apply_obligation(record):
     policy = record.get('io_hold') or kit_policy(record.get('inputs') or {})
-    if not policy: return record
+    if not policy:
+        # A previous evaluation is not evidence for the current inputs.
+        if 'parent_qualification' in record or 'release_qualified' in record:
+            record['release_qualified'] = False
+            record.pop('parent_qualification', None)
+            record.pop('local_verdict', None)
+            record.get('checks', {}).pop('io_hold_parent', None)
+        return record
     record['io_hold'] = policy
     local = record['verdict']
     record['local_verdict'] = local
@@ -103,8 +198,10 @@ def apply_obligation(record):
         # Check its rows even when aggregate qualification cannot pass.
         if receipt.get('verdict') != 'PASS':
             why.append('matching real-parent PASS receipt missing')
-        if not isinstance(receipt.get('qualification'), dict) or not receipt['qualification'].get('complete'):
+        if not isinstance(receipt.get('qualification'), dict) or receipt['qualification'].get('complete') is not True:
             why.append('parent evidence not qualified')
+        if not _passing_parent_rows(receipt):
+            why.append('complete parent TT setup, FF hold and related-pair CPPR evidence required')
         if not policy.get('die') or receipt.get('plan')!=policy['die']:
             why.append('parent scope does not match the kit die')
         if not policy.get('plan_sha256') or receipt.get('plan_sha256')!=policy['plan_sha256']:
@@ -112,9 +209,24 @@ def apply_obligation(record):
         # Rejudging can supply a stale policy even when a current kit is
         # available. Never let an old policy and receipt validate each other.
         kit = (record.get('inputs') or {}).get('kit')
-        budget = Path(kit) / 'budget.json' if kit else None
-        meta = json.loads(budget.read_text()) if budget and budget.is_file() else {}
-        contract = meta.get('io_hold') or {}
+        meta, contract = _budget(record.get('inputs') or {})
+        if (kit and contract.get('kind') != 'ff_hold_port_start_only'
+                and contract.get('mode') not in ('sender_min', 'plan_demand')):
+            why.append('unknown receiver hold mode')
+        ports = policy.get('input_ports')
+        if not isinstance(ports, list) or not all(isinstance(p, str) and p for p in ports):
+            ports = []
+        if (not _sha(policy.get('plan_sha256')) or not policy.get('receiver_type')
+                or not ports or (kit and (
+                    meta.get('die') != policy.get('die') or meta.get('type') != policy.get('receiver_type')
+                    or contract.get('plan_sha256') != policy.get('plan_sha256')
+                    or contract.get('requires_parent') is not True))):
+            why.append('receiver policy missing or inconsistent with kit budget')
+        current = _input_context(record.get('inputs') or {})
+        if (current is None or not set(current) <= set(ports)
+                or (kit and not current and contract.get('receiver_kind') != 'core'
+                    and contract.get('mode') in ('sender_min', 'plan_demand'))):
+            why.append('receiver policy omits kit input ports')
         if (contract.get('kind') == 'ff_hold_port_start_only' or
                 (policy.get('plan_sha256') == HEAD_TURN_PLAN and policy.get('receiver_type') in HEAD_TURN_TYPES)):
             if (contract.get('plan_sha256') != HEAD_TURN_PLAN or contract.get('requires_parent') is not True
@@ -125,16 +237,19 @@ def apply_obligation(record):
                 why.append('EI32 HEAD receiver policy differs from kit budget')
             if not head_turn_complete(receipt):
                 why.append('complete EI32 HEAD turn data and control timing required')
-        ports = receipt.get('ports')
-        rows = [r for r in ports if isinstance(r, dict) and r.get('dst_type') == policy.get('receiver_type')] \
-            if isinstance(ports, list) else []
+        elif isinstance(receipt.get('ports'), list) and all(isinstance(r, dict) for r in receipt['ports']):
+            if not _bound_views(receipt):
+                why.append('missing or inconsistent parent endpoints, pin or routed view evidence')
+        evidence = receipt.get('ports')
+        rows = [r for r in evidence if isinstance(r, dict) and r.get('dst_type') == policy.get('receiver_type')] \
+            if isinstance(evidence, list) else []
         # Older v2 receipts inferred a common spine from a forwarded seam
         # name. Keep the receipt intact, but require fresh parent evidence.
         if any(str(r.get('clock_basis', '')).startswith('ideal spine exact:') for r in rows):
             why.append('parent used an unverified ideal-spine exception')
         covered = {r.get('sv_bus', r.get('bus')) for r in rows
                    if r.get('status') == 'PASS' and isinstance(r.get('sv_bus', r.get('bus')), str)}
-        if not set(policy['input_ports']) <= covered:
+        if not set(ports) <= covered:
             why.append('parent does not cover every option-A input port')
         if not rows or any(not _finite_ps(r.get('setup_tt_ps')) or r['setup_tt_ps'] < 0
                            or r.get('setup_neg') != 0 for r in rows):
@@ -154,7 +269,7 @@ def apply_obligation(record):
                 and policy.get('receiver_type') and actual and rc):
             for row in rows:
                 if (row.get('status') not in ('PASS', 'FAIL')
-                        or row.get('sv_bus', row.get('bus')) not in policy['input_ports']
+                        or row.get('sv_bus', row.get('bus')) not in ports
                         or row.get('receiver_netlist_sha256') != actual
                         or row.get('receiver_spef_sha256') != rc):
                     continue
@@ -207,9 +322,12 @@ def _sha(value):
     return isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None
 
 
-def _finite_ps(value):
+def _finite_ps(value, paths=1):
+    """Exclude OpenSTA infinity per path. Total negative slack sums many paths."""
+    if type(paths) is not int or paths <= 0:
+        return False
     try:
-        return type(value) in (int, float) and math.isfinite(value)
+        return type(value) in (int, float) and math.isfinite(value) and abs(value) < 1e6 * paths
     except OverflowError:
         return False
 
@@ -242,6 +360,7 @@ def head_turn_complete(receipt):
     expected = head_turn_inputs()
     counts = {'a_ports': 72, 'fail': 0, 'not_timed': 0, 'pass': 72}
     if (not isinstance(receipt, dict) or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
+            or receipt.get('report_only', False) is not False
             or receipt.get('plan') != 's81_head' or receipt.get('plan_sha256') != HEAD_TURN_PLAN
             or receipt.get('kit_types') != list(HEAD_TURN_TYPES)
             or receipt.get('verdict') != 'PASS' or not isinstance(receipt.get('qualification'), dict)

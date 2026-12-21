@@ -146,15 +146,22 @@ def _ring_record(tmp_path, receipt=None):
     v, sp = tmp_path / '6_final.v', tmp_path / '6_final.spef'
     v.write_text('module m; endmodule\n'); sp.write_text('*SPEF\n')
     (kd / 'budget.json').write_text(json.dumps(dict(die='d', type='hd_r', io_hold=dict(
-        mode='sender_min', kind='ring_hold', plan_sha256='p' * 64, requires_parent=True))))
+        mode='sender_min', kind='ring_hold', plan_sha256='e' * 64, requires_parent=True))))
     (kd / 'sdc_lint.json').write_text(json.dumps(dict(hold_in_min_ports_ps={'rx_i': 80.0, 'cland_dn_ready_rx_i': 80.0})))
     if receipt:
-        rows = [dict(dst_type='hd_r', sv_bus=b, status='PASS', setup_tt_ps=10.0, setup_neg=0,
+        rows = [dict(src='src', dst='dst', port=b, src_type='sender', sender_netlist_sha256='a'*64,
+                     worst_from='src/Q', worst_to='dst/D', setup_worst_from='src/Q', setup_worst_to='dst/D',
+                     dst_type='hd_r', sv_bus=b, status='PASS', setup_tt_ps=10.0, setup_neg=0,
+                     hold_ff_ps=0, neg=0, tns_ps=0, setup_tns_ps=0, pair_hold_skew_cppr_TT=1,
+                     pair_hold_skew_cppr_FF=1, pair_setup_skew_cppr_TT=-1, pair_setup_skew_cppr_FF=-1,
                      receiver_netlist_sha256=Q.digest(v), receiver_spef_sha256=Q.digest(sp))
                 for b in ('rx_i', 'cland_dn_ready_rx_i')]
         (kd / 'io_hold_parent.json').write_text(json.dumps(dict(
-            schema='opentallas.io_hold_parent.v2', verdict='PASS', qualification=dict(complete=True),
-            plan='d', plan_sha256='p' * 64, ports=rows)))
+            schema='opentallas.io_hold_parent.v2', verdict='PASS', mode='flat',
+            counts={'a_ports': 2, 'pass': 2, 'fail': 0, 'not_timed': 0}, qualification=dict(complete=True),
+            view_evidence=dict(sender=dict(kind='real', spef_present=True, netlist_sha256='a'*64, spef_sha256='b'*64),
+                               receiver=dict(kind='real', spef_present=True, netlist_sha256=Q.digest(v), spef_sha256=Q.digest(sp))),
+            plan='d', plan_sha256='e' * 64, ports=rows)))
     return dict(verdict='SIGNED', reasons=[], checks={}, inputs=dict(
         kit=str(kd), sdc_lint_ctx=str(kd / 'sdc_lint.json'), final_v=str(v), spef=str(sp)))
 

@@ -17,3 +17,15 @@ def test_contradictory_or_missing_census_stays_ambiguous():
     r = _rec(2, "-0.00"); r["corners"]["ff"]["std_min_start"]["trunc"] = 1
     assert SP.internal_hold_measurement(r)["complete"] is False                     # truncated list
     assert SP.internal_hold_measurement({"corners": {"ff": {"done": True, "rc": 0, "std_min_start": {"err": 0, "trunc": 0}}}})["complete"] is not True
+
+
+def test_legacy_text_slack_can_record_failure_but_cannot_prove_clean_hold():
+    rec = _rec(2, "-0.00")
+    rec.update(verdict="SIGNED", release_qualified=True,
+               parent_qualification={"release_qualified": True})
+    SP.guard_release(rec)
+    assert not rec["release_qualified"] and not rec["parent_qualification"]["release_qualified"]
+    assert SP.internal_hold_measurement(_rec(2, "-3.00"))["violators"] == 2
+    for count, slack in [(0, "0.00"), ("2", "-0.00"), (True, "-0.00"),
+                         (2, "nan"), (2, "-inf"), (2, "-1e42"), (2, False)]:
+        assert not SP.internal_hold_measurement(_rec(count, slack))["complete"]
