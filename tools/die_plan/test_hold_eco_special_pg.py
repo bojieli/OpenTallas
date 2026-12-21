@@ -78,3 +78,41 @@ def test_unproven_peer(change):
 def test_wrong_hb4_connections_do_not_partially_mark(bind):
     msg, flags = exercise(bind=bind)
     assert msg.startswith("OT_HEI wrong ") and flags == "0 0"
+
+
+@pytest.mark.parametrize("kind", ["CORE", "CORE_SPACER", "CORE_WELLTAP", "CORE_ANTENNACELL"])
+@pytest.mark.parametrize("defect", [
+    "set data(extra,getMTerms) {POWER GROUND ALT}",
+    "set data(extra,getMTerms) {POWER ALT}",
+    "set data(extra,getMTerms) {POWER}",
+    "set data(auxVSS,isSpecial) 0",
+    "set data(auxVDD,getNet) VSS",
+])
+def test_additional_core_supply_domain(kind, defect):
+    peer = """
+foreach x {extra aux auxVDD auxVSS ALT} {interp alias {} $x {} db $x}
+set data(blk,getInsts) {peer aux}
+set data(aux,getName) aux
+set data(aux,getMaster) extra
+set data(extra,getMTerms) {POWER GROUND}
+set data(ALT,getName) VDDA
+set data(ALT,getSigType) POWER
+foreach name {VDD VSS} {
+    set data(aux,findITerm$name) aux$name
+    foreach key {getMTerm getNet isSpecial} {set data(aux$name,$key) $data(peer$name,$key)}
+}
+""" + f"set data(extra,getType) {kind}\n"
+    assert exercise(peer) == ["1 1"]
+    msg, flags = exercise(peer + defect)
+    assert "core supply peer aux" in msg and flags == "0 0"
+
+
+def test_insert_branches_are_opt_in():
+    source = (Path(__file__).parent / "post_route_drv" / "hold_eco_internal_insert.tcl").read_text()
+    run = source.split("proc ot_hei_run {} {")[1]
+    assert "[info exists ::ot_hei_special_pg] && $::ot_hei_special_pg" in run
+    assert run.index("ot_hei_special_rails") < run.index("unset_dont_use")
+    mark = "if {$special_pg} { ot_hei_mark_supplies $ni $rails }"
+    assert run.index("odb::dbInst_create") < run.index(mark) < run.index("insert_buffer -buffer_cell")
+    assert run.rindex(mark) > run.index("insert_buffer -buffer_cell")
+    assert run.count(mark) == 2

@@ -331,16 +331,25 @@ proc ot_hei_special_rails {blk master} {
   if {[dict size $rails] != 2} { error "OT_HEI requires both special supply types" }
   set count 0
   foreach inst [$blk getInsts] {
-    if {[[$inst getMaster] getType] ne "CORE"} continue
-    foreach type {POWER GROUND} {
+    set peer [$inst getMaster]
+    set kind [$peer getType]
+    if {![string match CORE* $kind]} continue
+    set seen {}
+    foreach mt [$peer getMTerms] {
+      set type [$mt getSigType]
+      if {$type ni {POWER GROUND}} continue
       lassign [dict get $rails $type] name pg
       set pin [$inst findITerm $name]
-      if {$pin eq "NULL" || [[$pin getMTerm] getSigType] ne $type ||
+      if {[$mt getName] ne $name || $type in $seen ||
+          $pin eq "NULL" || [[$pin getMTerm] getSigType] ne $type ||
           [$pin getNet] ne $pg || ![$pin isSpecial]} {
-        error "OT_HEI inconsistent core supply peer [$inst getName]/$name"
+        error "OT_HEI inconsistent core supply peer [$inst getName]/[$mt getName]"
       }
+      lappend seen $type
     }
-    incr count
+    if {$kind ne "CORE" && ![llength $seen]} continue
+    if {[llength $seen] != 2} { error "OT_HEI incomplete core supply peer [$inst getName]" }
+    if {$kind eq "CORE"} { incr count }
   }
   if {!$count} { error "OT_HEI no core supply peer" }
   return $rails
