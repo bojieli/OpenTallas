@@ -2960,3 +2960,17 @@ E8 BK7B DRT started 14:09:56, mgd41 private merged DRC started 14:20:19, T1 stag
 ## 2026-12-21 14:31:22 UTC
 
 Verified 166 GitHub merges through #569 at 14ef66cb1963. #566 HEAD TX ordering reduced routed wire 1669.11 to 898.278 µm, fast TX margin +116.05 ps with 52 FF and 60 TT slew issues remaining. #569 repairs standalone fixture, 53 tests passed independently. #568 gated on parser whitespace bug reproduced with an M7 obstruction. #564 arbitrary startup mismatch remains blocked. #267 and #530 await parent qualification. Corrected clock clips now clean on all 14 checks. HEAD tile 43 native M6 marker isolated, single-net repair and exact DEF audit staged behind 45. Four-die tally 1221062903-462d3141 remains 837 routed, HEAD/QC proven 74/227. No private diagnostic credited.
+
+## 2026-12-21 14:34:28 UTC
+
+#568 merged at 2fd5b9178419 after 39 independent checks including the previous TAB negative and 96 combined tests against main. Opt-in only. KVC original route zero markers pass 35 before any activation, final native checks pending. QC326 341 of 352 markers M2 at HB4 neighborhoods, independent clip work dispatched. QC328 stage GRT passed. No change to published sign-off.
+
+## 2026-12-21 14:35:30 UTC
+
+
+QC328 COMBO13 ROUTE epyc13 96G 16T 9f8332244c87687ae3841b06e9ee5f2004fcdfc14a1a54f8e89ef0095b205672
+
+## 2026-12-21 14:37:21 UTC
+
+Supersedes 9f833224 following dependency verification.
+QC328 COMBO13 ROUTE epyc13 96G 16T 80d23375acdb666aefd262f5744c8fa36a8f3e36f63bb3200500f77f52824cad
