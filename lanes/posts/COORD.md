@@ -9034,3 +9034,4 @@
 - 2026-12-21 01:50 PST FLEET epyc8 disk 01:50 PST: 98% used, 209 GB free
 - 2026-12-21 01:50 PST FLEET load table: 2026-12-21T09:50:31Z | intel2 238.81/112 361GB MemAvailable, disk 91% used | epyc7 104.59/96 523GB MemAvailable, disk 50% used | epyc8 24.81/96 823GB MemAvailable, disk 98% used | epyc9 35.98/96 562GB MemAvailable, disk 82% used | epyc10 30.17/96 537GB MemAvailable, disk 93% used | epyc13 33.70/96 676GB MemAvailable, disk 65% used | epyc14 37.48/96 549GB MemAvailable, disk 77% used | intel3 35.83/112 768GB MemAvailable, disk 93% used
 - 2026-12-21 02:00 PST FLEET epyc8 disk 02:00 PST: 98% used, 201 GB free
+- 2026-12-21 02:10 PST FLEET epyc8 disk 02:10 PST: 98% used, 199 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
