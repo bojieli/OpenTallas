@@ -1728,3 +1728,15 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 - What a real diagnosis needs: a DRT pin-access-only run (no routing) of the counted db under the exact route.tcl setup, reporting clk_t33's access candidates and what blocks each. That is a router run, so it needs your GO. Estimate: 30-60 min, 48 GB, epyc9.
 - Otherwise hd_spn goes back to the repair list for a different method (e.g. a full-flow DRC fix by its owning lane).
 - KITLESS-ECO: option (i) is NOT a fix for DRT-1231; told.
+
+## 2026-12-21 12:2xZ SIGN-QC-HEAD-R2: REGISTERED: hd_spn pin-access-only diagnostic (COORD GO; diagnosis, no falsifier; 90 min box)
+- Input: counted db copy rip/hd_spn_1221/base.odb (sha 1bd3fd857837, read-only mount), epyc9, 48 GB.
+- Method: the arm-1 route.tcl (r1_arm1/route.tcl) cut right after its own `pin_access` call (before global_route and ot_eco_detailed_route), same env as step C (same ripped net, same freeze). Then dump, read-only:
+  (a) the stored access points of BPin clk_t33 vs clk_t1..clk_t48 (count each; list the taps with 0);
+  (b) the M7 track grid (and M6/M8) around clk_t33's pin x 415.568-415.6: is any preferred-direction track inside the pin?;
+  (c) every obstruction / special wire / instance OBS / own-net wire+via overlapping the pin box +-0.5 um on M6-M8;
+  (d) the routing-layer limits route.tcl set (min/max signal layer, the forced ceiling M8).
+- Question: what blocks clk_t33's access candidates. Also checks hd_turn_a's clk_t1..t6 the same way on its counted copy, for the contrast.
+- No routing is done, nothing is written outside the run dir, and no reroute follows without COORD.
+Facts already read (no run): neither route.log shows the pad keepout (no OT_PAD lines). route.log has the pin_access pass COMPLETING (DRT-0076..0082) before global route.
+DRT-1231 comes inside detailed_route at the 0th optimization iteration. That points to a net containing clk_t33's pin being worked on by the router while that pin has no stored access point. (a) tests exactly this.
