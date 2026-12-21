@@ -1650,3 +1650,21 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 - Run: epyc9 SIGN-QC-HEAD-R2/rip/hd_spn_1221, frozen_eco_unit.sh hd_spn_1221 hd_spn s81_head hd_spn t, 64 GB.
 - PREDICTION: B' rips 1 net; judged real 0; the only marker gone is the target; NEW-NOT-IN-BASE none; netdiff changed = ripped net only; netcount PASS; route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted (checked vs ports_HEAD before export).
 - FALSIFIER: any one fails -> stop, report, no second try without COORD.
+
+## 2026-12-21 10:1xZ SIGN-QC-HEAD-R2: R93 N04 status + the 3 kitless units
+- hd_spn: running (epyc9 rip/hd_spn_1221, step A; staged from AGIdock: base 1.5 GB sha OK + stage2_kit.tar.gz kit/sobase).
+- hd_host_w 46480bbe8415: kit gone. The AGIdock record HAS constraint.sdc (donor) + signoff.json + spef.zst + v, so tools/die_plan/kitless.py can rebuild a private kit:
+  --export-root = a local copy of the record dir, --donor = that dir, --macro-root = for the child libs named in signoff macro_libs.
+  Ready to run after hd_spn's F step, or by a runner lane.
+- hd_st_turn 03e3f5731316 and sta_region_nb0_h17_n7_s8_bt3 59466e53427f: kit gone AND no AGIdock record of either unit holds constraint.sdc or stage2_kit.tar.gz.
+  kitless.py refuses without a golden SDC donor (by design: nothing is derived).
+  BLOCKED until a donor is found: a surviving kit or retime kit of the same unit on any host, or the plan-generated SDC if COORD accepts that as golden.
+  I will not derive or strip an SDC.
+- Load: my lane is saturated:
+  - re-judge on 3 hosts (now into the fail half);
+  - hd_spn ECO;
+  - hd_ctl_n deck;
+  - columns;
+  - hd_lep0N_w merged DRC + so5;
+  - stale KV retry.
+  A Sonnet runner lane following the recipe note (frozen_eco_recipe/) + the kitless step above could take hd_host_w now and do the donor search for the other two.

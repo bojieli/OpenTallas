@@ -88191,3 +88191,20 @@ intel3: codex-kv-v4n-mixed21-sta-b.service,codex-kv-v4n-mixed21-sta.service,code
 - kitless.py (main 330a9026, = rt/current) FIRST STOPPED: archived record applied out_min 26 and no sdc_lint.json donor (the split plan hold_out_min_ps + tap window is not recoverable from the record). The golden constraint.sdc is in the exact-sha record dir (sha df002210...). Surviving donor found: epyc9 HEAD-FIX/hd_host_w_r2__s2aff/hd_host_w/{constraint.sdc,sdc_lint.json}: its constraint.sdc is byte-identical (df00221088a5...), its sdc_lint.json (sha 3d831d50...) carries hold_out_min 0 + tap_window 26 = the record's out_min 26, in_min -90 = the record. I copied ONLY those two files as --donor (no other context file, no SDC edited or written). Macro libs ot_sram_1r1w2c_{256x64,32x64}_m1_{tt,ff}.lib: --macro-root DIE-S1-OTHERS/headcnt_kit/rt/physical/asap7_memory_macros_v2 (epyc14 repo copy). kitless then BUILT the kit (KITLESS.json, timing_vts RVT/LVT/SLVT).
 - Re-sign base dir will hold the record 6_final.v + the new db only (the kit's decompressed 6_final.spef belongs to the OLD db and is left out; session re-extracts). No 1_2_yosys.v / clock_period.txt exist in the record: my copy of frozen_eco_unit.sh (orig sha 8749fba5, diff: lane paths, OT_LANE, optional sobase files) tolerates their absence. Risk noted: face_guard NOT RUN in the re-sign would show as a verdict difference; judged then against the falsifier.
 - Chain pid (ot-fleet-hold) 3134229 on epyc14, log /srv/opentallas-scratch2/claude/KITLESS-ECO/hd_host_w/rip.log, 64 GB declared per step.
+## 2026-12-21 10:1xZ SIGN-QC-HEAD-R2: R93 N04 status + the 3 kitless units
+- hd_spn: running (epyc9 rip/hd_spn_1221, step A; staged from AGIdock: base 1.5 GB sha OK + stage2_kit.tar.gz kit/sobase).
+- hd_host_w 46480bbe8415: kit gone. The AGIdock record HAS constraint.sdc (donor) + signoff.json + spef.zst + v, so tools/die_plan/kitless.py can rebuild a private kit:
+  --export-root = a local copy of the record dir, --donor = that dir, --macro-root = for the child libs named in signoff macro_libs.
+  Ready to run after hd_spn's F step, or by a runner lane.
+- hd_st_turn 03e3f5731316 and sta_region_nb0_h17_n7_s8_bt3 59466e53427f: kit gone AND no AGIdock record of either unit holds constraint.sdc or stage2_kit.tar.gz.
+  kitless.py refuses without a golden SDC donor (by design: nothing is derived).
+  BLOCKED until a donor is found: a surviving kit or retime kit of the same unit on any host, or the plan-generated SDC if COORD accepts that as golden.
+  I will not derive or strip an SDC.
+- Load: my lane is saturated:
+  - re-judge on 3 hosts (now into the fail half);
+  - hd_spn ECO;
+  - hd_ctl_n deck;
+  - columns;
+  - hd_lep0N_w merged DRC + so5;
+  - stale KV retry.
+  A Sonnet runner lane following the recipe note (frozen_eco_recipe/) + the kitless step above could take hd_host_w now and do the donor search for the other two.
