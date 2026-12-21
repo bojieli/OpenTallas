@@ -83602,3 +83602,4 @@ Not merged; review and merge are COORD's.
 - OPS-LANE 07:09 PST trend: epyc10 scratch2 593664 MB (floor 50 GB), epyc14 scratch2 1676706 MB (floor 150 GB).
 - 2026-12-21 07:10 PST FLEET epyc8 disk 07:10 PST: 98% used, 194 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 07:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1611 min, rt/current 3ebb61b26d34: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 07:11 PST trend: intel3 scratch2 243451 MB.
