@@ -2850,3 +2850,8 @@ HEAD DSLEW39 in detailed routing. PR 540 merged f05ae420 after native PG review.
 E9 /srv/opentallas-scratch2/claude/CODEX-QC337-JOINT-1221 private after U128 and QC325, OT_LANE=CODEX-QC337-JOINT-1221 OT_RUN_NO_SPILL=1 ot-run --strict-host --no-spill --hosts epyc9 --mem 128 --threads 8 --disk 16 --dir /srv/opentallas-scratch2/claude/CODEX-QC337-JOINT-1221 -- bash joint-run
 Input 1b60f76851de6f77d07e5e8f34072523caa4c4cfcb835ee632fd23d6a1ce0306 placement recipe SHA256 8f2e9dd556adb29767101a413dc97ef4501d38e5d3d0873cbcf7f66a1931021d. Staging after placed ODB verification. Serial DRT, PG, DRC and timing checks. No export.
 E8 T5r nested concurrency observed 38 outer and 16 inner. Hold fresh starts pending recovery, full net guards. DROBUST finished with two DRC and one occupied bay, release to 106G RAM Ben aggregate, 11.25 disk incl Turn A plus 3.25 Turn B.
+
+## 2026-12-21 11:26:01 UTC
+
+PR #543 merged 4c48609262ce, nested package and reset work held at one per GENDRY slot and outer slots honor admitted threads. Independently verified direct and reuse paths. No running lease patched.
+E8 T5 21G disk until temp cleanup then re-evaluate, Ben incl Turn A 9.625, Turn B 3.25 after verified inactive checkpoint compression. Keep >150G net disk before new starts. E9 QC325 active, QC337 updated pilot preparation manifest 8ffd11b1bdef607f025e9f1a979c70d2a01fa3b95206ad881c3ec1c83296593e pending exact placement verification. E7 conditional hd_spn 28G4T14GB backfill instead of pending H28b48 if only smaller ask fits. No concurrent E10 copy. Tally unchanged.
