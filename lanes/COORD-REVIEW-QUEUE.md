@@ -85513,3 +85513,5 @@ intel3: codex-dsdv-t7-repair-1221.service
 - 2026-12-21 12:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797884980 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-21 12:30 PST FLEET epyc8 disk 12:30 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 12:30 PST FLEET load table: 2026-12-21T20:30:48Z | intel2 152.43/112 545GB MemAvailable, disk 94% used | epyc7 14.31/96 887GB MemAvailable, disk 52% used | epyc8 7.14/96 835GB MemAvailable, disk 98% used | epyc9 31.75/96 842GB MemAvailable, disk 83% used | epyc10 24.04/96 678GB MemAvailable, disk 93% used | epyc13 21.66/96 739GB MemAvailable, disk 68% used | epyc14 37.55/96 554GB MemAvailable, disk 77% used | intel3 22.04/112 798GB MemAvailable, disk 92% used
+- OPS-LANE 12:33 PST trend: intel3 scratch2 281912 MB.
+- OPS-LANE 12:33 PST trend: epyc10 scratch2 602431 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
