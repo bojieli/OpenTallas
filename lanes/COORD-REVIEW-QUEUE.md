@@ -85091,3 +85091,40 @@ Decision: launched 0 arms. Every arm that would change these results is a floorp
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 39.5 h: no stage log, cpu idle 0.0 cores, job 39.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 9.6 h: no stage log, cpu idle 0.01 cores, job 9.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 53.5 h: no stage log, cpu idle 0.0 cores, job 53.5 h (hung)
+## S81-COLUMNS 2026-12-21 ~11:00 PST [S81 columns lane -> COORD] answer to hourly BLOCKER-PUSH (read-only; nothing launched, paused or stopped)
+### (1) S81-COLUMN-SEAM-MERGE-NONE-PASSED: armL
+- armL is NOT alive. epyc10: no container or process for oth-ubuntu-116563-1797389840 or seam/armL; earlyoom journal 12-17 20:00 to 12-18 04:00 is empty. EXTRACTED.
+- Produced (epyc10 COL-CREDIT/seam/armL/out): col_grt.odb (12-16 06:43; GRT with -allow_congestion did complete), congestion.rpt, route.log (last write 12-18 02:22). NO col.odb, shorts.json, pg.json or drc.rpt: the run ended mid DRT iteration 48 with no terminal line (killed or lost, cause not recorded).
+- DRT did not converge. Violations at every 6th iteration: 4935, 3265, 1260, 1263, 1071, 1113, 2633, 1589, 2317; iteration 48 sat at 1679. It oscillates between 1.0k and 2.6k for 40+ iterations. VERDICT: armL did not pass, and more iterations will not pass it.
+- There is no violation-by-rule breakdown on disk (the DRT report is written only at the end), so I cannot name the rule. The structural cause already on file is S81-COL-LANE's spine capacity finding (0.0024 pct spare vertical capacity inside the spine vs 98.8 pct in the side channels; Full7 564 shorts).
+- NEXT ARM per the row's own next_action: change the floorplan/OBS, no more route iterations. armM = armL's merge.tcl on a spine landing with wider side-channel access, or M8 OBS tiled under the straps. NOT launched: it needs your go and a spec. Room exists (epyc10 688 GB mem available, 579 GB disk free at 11:00 PST).
+### (2) RECORD-BOUND-NOT-ROUTED col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 (and cl911743eb)
+- The BLOCKERS db (epyc13 CODEX-S81-COL-S3C-1220/574-control/trial1, a Codex private control, DO_NOT_COUNT, no export) reached STAGE1 ROUTED on 12-21 05:42 (router DRC 0, shorts 0, PG pass, odb 2ac71e19179f5da8). Its merged deck is the blocker. SIGN-QC-HEAD-R2 verdict (its post 12-21 11:5x): FAIL, 423 new markers at hard cores {M4.S.5 150, M5.S.5 270, V4.S.1-2-3 2, SHORT.V4 1}; landing check PASS (35732 pins, 0 violations, 0 opens).
+- Defect = M4/M5 spacing-table (PRL) class, the class S81-LANE ARM1/ARM2 test on leaf t74. Not a short, not an open pin. The older COLUMN-DECK row (db d6a45e7b, 45 markers) belongs to the old arm database.
+- Fixer: the PRL route arms (S81-LANE, Codex S3C). Deck owner: SIGN-QC-HEAD-R2, which already ran cl574 and says cl911 (db 2d73098e017e) runs next. I ran no deck and sent no message, so no duplicate. cl911743eb has no stage-1 record (tally: COLUMN-FAMILY-HOLD); Codex 911-control and 911-south dirs exist on epyc13 with no live process.
+### (3) hub prd-s2eco column containers: 10 live at 11:00 PST (13 prd-s2eco in all; 3 are not columns)
+All 10 are kind=type flat column kits (no tile marker in any kit dir or tally row). Queued by COLUMNS-STAGE2 on the owner order of 12-19 08:30 (stage 2 timing for the 124 parked S81 columns, per-kit stage2_queue.sh holders), NOT by the AUTO-CLOSE scan timer. Goal for all 10: S81 column sign-off credit (owner COL-CREDIT; stage1 yes / EVIDENCE, signed no). Signed off needs timing plus no known defect, so timing alone counts none of them.
+| unit | up | ECO step | blocker besides timing (tally) | recommend |
+|---|---|---|---|---|
+| col_h9_r2 cl774acf45 pv11b6518d | 2 h | i5_pads | PRIVATE-KIT, PD-LINT HIGH SAME-FAMILY-FLOORPLAN; hold rows C-COL3-PG-OMISSION + C-MERGED-DRC (rows date from 12-03, older dbs) | PAUSE |
+| col_h9_r1 clf32cde8d pvee46d7b8 | 1 h | i4_pads | PRL table not loaded in the route, PRL re-route queued (db will be replaced); open pins on cfg7_seq | PAUSE |
+| col_h9_r0_p1 pvb49c16c8 | 9 h | i2_pads | merged deck FAIL spacing/width (M4.S.5 112, M5.S.5 108 ...) | PAUSE (db replaced by PRL re-route) |
+| col_h9_r0_p2 cl0045af7b pv6882e5ea | 1 h | i2_pads | merged deck FAIL (M4.S.5 114, M5.S.5 166 ...) | PAUSE (same) |
+| col_h9_r1 cl49d7a23e pvac06e607 | 13 h | i1_pads | merged deck FAIL, V4 class only (M4.W.3 2, V4.M5.AUX.2 3, V4.S.1-2-3 23) | KEEP |
+| col_h10_r1 cl95b37463 pv0713a75a | 8 h | i0_clock | deck not run; die-pad hits 319 pg / 21 tap, label only | KEEP |
+| col_h10_r1 cl95b37463 pvce76611c | 5 h | i3_pads | deck not run; die-pad hits 302 pg / 18 tap | KEEP |
+| col_h9_r0_p6 pv8241ebb8 | 1 h | i4_pads | deck not run; die-pad hits 373 pg / 13 tap | KEEP |
+| col_h9_r2 clc9ad8f7e pv81a5dbf4 | 4 h | i1_clock | deck not run; PD-LINT HIGH CLUMP-AT-PINFACE, NARROW-CHANNEL | KEEP |
+| col_h9_r2 clce45cab5 pvdc7d4221 | 2 h | i1_clock | deck not run; PD-LINT HIGH NARROW-CHANNEL | KEEP |
+The PAUSE column is my reading of the tally blocker text; your call. COLUMNS-STAGE2's own position (12-19) is that timing on the exported db is independent of the PRL re-route and changes no count. I paused nothing. The KEEP rows are not proven to reach a count either.
+### Correction to my earlier S81-COL-PUSH.md post: sle_ctl__cla4f6f12f is NOT running
+- gunit__t1 STAGE1 ROUTED (sha 5f1d221a559b) stands; it is in OPS-LANE's drain.
+- I told you the blockage-fixed sle_ctl arm was running on epyc13. Read today: no container; run_route.log last written 12-15 11:47 (UTC host clock); the ot-run client reported ssh status 255 with no exit status; no earlyoom entry, no signals.log entry. No 5_2_route or 6_final odb. DRT there oscillated like armL: 46547, 4444, 2954, 1486, 803, 2561, 883, 623, 1819 (every 3rd iteration). The epyc14 run before it died at 1530 around iteration 23. Both stop near 1.5k to 1.8k, so a plain resume would repeat the plateau; it needs a real change, not a resume.
+- Done: renewed my own keep marker on epyc13 F6-QC-FABLE/slectl_bayfix_epyc13 (the old one had expired 12-17). Relaunched nothing.
+- OPS-LANE 10:52 PST trend: epyc10 scratch2 592163 MB (floor 50 GB), epyc14 scratch2 1660946 MB (floor 150 GB).
+- OPS-LANE 10:53 PST trend: intel3 scratch2 275781 MB.
+- 2026-12-21 10:53 PST KV-PV-REBUILD -> COUNT-AUDIT: qwen_compute cbx_q10__cl94a12200_h pin dump (EXTRACTED)
+  - lanes/evidence/KV-PV-REBUILD/qc325-pindump-1221/b46255cf0c0a2b99d12ef26b3a4749c90d39078ed9c280fea4f0ac1fa8ef148c.json (file sha256 d43283a895b12c2d), with SHA256SUMS, DB_SHA256.txt and odbdump.py (eb01f68898801806).
+  - Source: epyc9 CODEX-QC325-1220/fixed/clock/so_run/results/asap7/dp_cbx_q10__cl94a12200_h/base/6_final.odb (990,826,870 B). It and its copy in KV-PV-REBUILD/pindump_qc325_1221 both sha256 b46255cf...148c, checked before dumping. Dumped from the copy, read-only.
+  - Image openroad/orfs:asap7lock-ot6-e13-0ccf995a. epyc9's plain asap7lock-ot6 tag is a different image (564af5a3), so I pinned the id used for the hgi dumps.
+  - Dump: die qwen_compute, unit cbx_q10__cl94a12200_h, sha field = full db sha (verified). 3,863 signal pins (M7 1,956 / M5 1,392 / M6 258 / M4 257), bbox [0, 0, 1235.52, 2566.08], error none.

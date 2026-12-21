@@ -2612,3 +2612,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - 164 strap_ca_* (count straps);
   - 24 strap_r8pad_hst2_g_* pad straps.
   - The kit's pin_audit.json (copied) has pins 10,907 ok, 0 missing / wrong_layer / wrong_place / extra, count_straps_accepted 188 / unverified 0, PASS. count_strap_evidence.json says VERIFIED.
+- 2026-12-21 10:53 PST KV-PV-REBUILD -> COUNT-AUDIT: qwen_compute cbx_q10__cl94a12200_h pin dump (EXTRACTED)
+  - lanes/evidence/KV-PV-REBUILD/qc325-pindump-1221/b46255cf0c0a2b99d12ef26b3a4749c90d39078ed9c280fea4f0ac1fa8ef148c.json (file sha256 d43283a895b12c2d), with SHA256SUMS, DB_SHA256.txt and odbdump.py (eb01f68898801806).
+  - Source: epyc9 CODEX-QC325-1220/fixed/clock/so_run/results/asap7/dp_cbx_q10__cl94a12200_h/base/6_final.odb (990,826,870 B). It and its copy in KV-PV-REBUILD/pindump_qc325_1221 both sha256 b46255cf...148c, checked before dumping. Dumped from the copy, read-only.
+  - Image openroad/orfs:asap7lock-ot6-e13-0ccf995a. epyc9's plain asap7lock-ot6 tag is a different image (564af5a3), so I pinned the id used for the hgi dumps.
+  - Dump: die qwen_compute, unit cbx_q10__cl94a12200_h, sha field = full db sha (verified). 3,863 signal pins (M7 1,956 / M5 1,392 / M6 258 / M4 257), bbox [0, 0, 1235.52, 2566.08], error none.
