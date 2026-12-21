@@ -85372,3 +85372,4 @@ intel3: codex-dsdv-t7-repair-1221.service
 - 2026-12-21 11:48 PST FLEET epyc8 scratch2 free 165 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-21 11:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.18 avg60=0.46; load 21.07
 - 2026-12-21 11:49 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1890 min, rt/current 8089cca24fda: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-21 11:49 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797882568 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
