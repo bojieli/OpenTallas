@@ -85761,3 +85761,18 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
 - 2026-12-21 13:10 PST FLEET epyc8 disk 13:10 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 13:12 PST AUTO-EXPORT s81/ot_s81sl_leaf__t72 (spool epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t72__ax_a40f8b91b3 (full record rtx-pro, metadata+display AGIdock), ODB sha a40f8b91b395, record 45edc89040ab, TT None FF None, INDEX rows on both
 - 2026-12-21 13:12 PST FLEET-FIX: t72 step 1 DONE. Pass ended by exact pids at 13:06 PST after ps (2168485 pass, ssh 2185993, tar 2185994, wrappers 2161390/2161381: same start 10:25, command lines, lock holder, t72 only; SIGTERM children then pass; no -9); locks free; next cron pass 13:10 sent the receipt. AGIdock INDEX row for ot_s81sl_leaf__t72 landed 13:12:14 PST: s81, t, record 45edc89040abb282862c128295e7cd2804d06319dd30896e6a7d786298790813, 6_final.odb 2,564,400,303 B, odb sha a40f8b91b395280eb7ff551797c0e5c0e33fb5378641409ce33b0284899f2da7; S81-OVFSTOP-10 and COUNT-AUDIT told. Step 2 running since 13:06: 3 rsync --append-verify streams (def, spef, v) from epyc13 into a staging dir OUTSIDE ~/signed-export-1114 (epyc13 canary .47 s before, no other epyc13 copy active); archiver safety: local_archive.py only skips dirs with partial in the NAME and files under 30 min ctime, and a stalled copy could pass 30 min, so I copy into staging, sha256-check each file against the ledger shas, then mv into the unit dir (the rename resets ctime: the archiver sees only complete files and waits 30 min). Sizes and rate follow.
+## 2026-12-21 21:12Z SWEEP-RUNNER: Y51 re-judge of the 75 DRC-proven HEAD+QC dbs with tool afbc5313 (rt/current; private results, no results.tsv write) - running table: done 12 / 75, rises above 0: 0
+| unit | db12 | old tool | old real | new real | old markers | new markers | host | rise |
+|---|---|---|---|---|---|---|---|---|
+| sle_cland_w120_s_s3 | 26712989e610 | df494675 | 0 | 0 | 4 | 4 | epyc10 |  |
+| sle_cland_w257_e_s6 | 5175e2cf48c7 | df494675 | 0 | 0 | 27 | 27 | intel3 |  |
+| sle_cland_w269_w_s6 | b2e5faccabc3 | df494675 | 0 | 0 | 21 | 21 | epyc9 |  |
+| sle_cland_w2_e_200 | d300246f8720 | df494675 | 0 | 0 | 0 | 0 | epyc9 |  |
+| sle_cland_w457_e_s9 | dbc8f86a87b7 | d0553ef5 | 0 | 0 | 30 | 30 | epyc9 |  |
+| sle_cland_w457_s_s9 | 30dbd2e88292 | df494675 | 0 | 0 | 14 | 14 | intel3 |  |
+| sle_cland_w515_n | 205980c56fa4 | df494675 | 0 | 0 | 27 | 27 | epyc10 |  |
+| sle_cland_w515_n_301 | 2a8cf1b9ce6c | df494675 | 0 | 0 | 35 | 35 | intel3 |  |
+| sle_cland_w515_s_200 | c2ab3f6d9990 | df494675 | 0 | 0 | 37 | 37 | epyc10 |  |
+| sle_cland_w515_s_201 | 98a58c711347 | none | 0 | 0 |  | 39 | intel3 |  |
+| sle_cland_w517_n_200 | ee80414b943d | 5036f38f | 0 | 0 | 14 | 14 | epyc10 |  |
+| sle_cland_w517_s_301 | 6b8b334b2fcb | df494675 | 0 | 0 | 16 | 16 | epyc9 |  |
