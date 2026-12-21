@@ -1681,3 +1681,22 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
   - (a) a recipe fix: limit DRT pin access to the ripped net's pins. This needs a route.tcl change (an OT_HEI knob); if one exists I would use it, else a tooling PR.
   - (b) check clk_t33's access on the counted db itself (it routed once: what changed is the frozen re-encode of its tap net). That is a read-only diagnosis I can do.
 - The same limit will likely hit KITLESS-ECO's hd_host_w (HEAD units with tap pins); I am telling it.
+
+## 2026-12-21 11:1xZ SIGN-QC-HEAD-R2: hd_spn DRT-1231 diagnosis (COORD GO b, read-only; no reroute run)
+(1) Counted db 1bd3fd857837 (epyc9 rip/hd_spn_1221/base.odb, sha-checked; openroad -python read-only, 24 GB):
+- 6381 top BTerms. 48 are die clock-tap pins clk_t1..clk_t48: all M7, placement FIRM, each on its own CLOCK net clk_tN with ONE ITerm (a BUFx4 tap buffer clk_tN_tb*_d0 directly under the pin).
+- clk_t33: pin M7 (415.568,1727.648)-(415.6,1728.416); its net clk_t33 IS routed in the counted db (wire type ROUTED, 86 wire ops) from the pin down to BUFx4 clk_t33_tb0_d0/A at (415.584,1728.0).
+  So the pin HAS access in the counted db (it routed once; no DRT-1231 then).
+- What changes in the ECO run: route.tcl's freeze re-encodes every clock-pattern net (sig CLOCK or clk*/clknet* names: 2896 here, the 48 tap nets included) as a FIXED wire, byte-identical (ot_clk_fix_wire, clk_freeze.tcl:330), plus setDoNotTouch.
+- With the tap net FIXED, the detailed router's pin-access pass for the BTerm finds no legal access point: DRT-1231 at route.tcl line 228, the first error stops the run.
+- Most likely cause: the net's own FIXED M7->M1 stack under the pin now blocks every access candidate (the router no longer owns that net's wire).
+- I have not proven which shape blocks it. That would take a DRT pin-access debug run, which counts as a reroute, so I did not run it.
+(2) hd_turn_a passed with 6 die tap pins clk_t1..clk_t6 (M7) and 279 frozen nets. So tap pins alone are not the trigger; it is pin-specific geometry (clk_t33's pin directly over its buffer). Any HEAD unit with tap pins may or may not hit it.
+(3) Candidate fixes, cheapest first:
+- (i) RECOMMENDED, NO CODE CHANGE: put the nets that own top-level BTerms with CLOCK sig (the 48 clk_tN here) into OT_FZ_SKIP, which the reroute already reads (plan/fz_skip.txt, OT_FZ_SKIP; route.tcl inject in frozen_eco_unit.sh).
+  - They stay ROUTED as in the counted db, not re-encoded FIXED, so the router can compute their pin access as in the original run.
+  - Thaw consequence: they are NOT in the ripped set, so the netdiff thaw check must show all 48 byte-identical (n_changed = ripped nets only). If the router touches any of them, the falsifier trips: stop, no credit.
+  - Cost: hd_spn steps C-F again, about 1.5-2 h at 64 GB (larger than hd_turn_a: 128k nets, 1.5 GB db).
+- (ii) a route.tcl pin-access limit to the ripped net's pins: needs a tooling change (no knob found in hold_eco_internal_route.tcl); a PR plus review.
+- (iii) skip hd_spn.
+- I run nothing until COORD says.
