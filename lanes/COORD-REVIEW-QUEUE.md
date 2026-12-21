@@ -84109,3 +84109,4 @@ B2 PR #590 head 58ba49f98171 (toolfix-b2-1221): LAUNCH_HOSTS allow-list without 
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 50.5 h: no stage log, cpu idle 0.0 cores, job 50.5 h (hung)
 - OPS-LANE 07:55 PST trend: epyc10 scratch2 595233 MB (floor 50 GB), epyc14 scratch2 1672499 MB (floor 150 GB).
 - OPS-LANE 07:55 PST epyc13 canary 256 MB dsync: 1.095224590 s
+- 2026-12-21 07:56 PST FLEET load table: 2026-12-21T15:56:31Z | intel2 229.35/112 376GB MemAvailable, disk 92% used | epyc7 21.43/96 795GB MemAvailable, disk 52% used | epyc8 18.17/96 705GB MemAvailable, disk 98% used | epyc9 25.02/96 852GB MemAvailable, disk 84% used | epyc10 9.78/96 724GB MemAvailable, disk 93% used | epyc13 37.99/96 565GB MemAvailable, disk 67% used | epyc14 13.03/96 632GB MemAvailable, disk 77% used | intel3 36.67/112 747GB MemAvailable, disk 94% used
