@@ -2695,3 +2695,11 @@ QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private
 Separate 29-tap diagnostic GHM3 b12fcfd6deab global signal overflow zero, clock-only M7 loss 1, zero antenna. Under common GIO5 clocks, 24,891 internal endpoints now TT setup +95.588 FF hold +2.883 ps, 18 below 5 ps. Excludes unconnected child clocks. Do not promote.
 
 HEAD mesh b995800a32fc minimal signed 37c02a9f1b75, release qualification incomplete. QC326 central TT below −42 ps 132 to 57, 287 raw negatives. FF 4666 to 4671, no promotion. QC325 one FF miss. XRT3 native detailed route reached zero, verification pending.
+
+## 2026-12-21 08:48:04 UTC
+
+127 verified merges through 6b2a267b010 (#526). PRs #523 mixed V4n data repeater trial, #524 parent hold scope inventory, #525 same-ODB pin stacks, #526 HGI reset landing helper reviewed independently. #267 remains held pending BK5.
+
+Native HEAD 34 a339197ddad6 saved CTS all five dedicated element clocks verified. Both corners cover all 1,490 element input pins and 371 launch paths per mode. Initial GRT has 4 signal overflow units, 2 clock-only units and 1 NDR loss. SM34 post-CTS candidate 9dfd8a8e1203 applies 459 pairs of shift register swaps to MP34; inverse and physical checks pass. Matched EI8 TT and FF register hold deficits fall from 414 and 825 to 366 and 518. One TT setup −43.56 ps. Four macro TT holds remain. Electrical, internal, and IO repairs are in parallel.
+
+QC337 physical replay 37 to 23 classified, zero new. QC326 placement trial inserted all 8,756 buffers at 5,046 pins, pending route and timing. QC325 measured residual −5.76 ps FF and five real candidates; post2 baseline replay identical.
