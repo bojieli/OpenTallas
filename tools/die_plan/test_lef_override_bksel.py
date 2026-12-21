@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import abstract_exact as AE
 import lef_override as LO
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,8 +15,10 @@ CASES = [("dsdv_bksel_c.lef", "ck[0]", "physical/die_plan/s81/cores/views/bksel_
          ("dsdv_bksel_q.lef", "ck", "physical/die_plan/s81/cores/views/bksel_eco3_1117/dsdv_bksel_q/dsdv_bksel_q.lef")]
 
 
-def _head(text):
-    return text[:text.index("\n  OBS\n")]
+# The full narrowed PORT in nm. Re-forming the view may add smaller via
+# enclosures, but those must not widen the clock strip or replace its full span.
+CLOCK_PORT = {"ck[0]": (386400, 129120, 386424, 129600),
+              "ck": (304560, 647520, 304584, 648000)}
 
 
 def _obs_rects(text, layer):
@@ -24,10 +27,26 @@ def _obs_rects(text, layer):
     return len(re.findall(r"RECT", b.group(1))) if b else 0
 
 
-def _m5_rect(text, pin):
-    m = re.search(r"  PIN " + re.escape(pin) + r"\n.*?LAYER M5 ;\n\s*RECT\s+([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ;", text, re.S)
-    assert m, pin
-    return tuple(map(float, m.groups()))
+def _check_clock(text, pin):
+    rects = [r for layer, r in AE.non_pg_pins(text.splitlines()).get(pin, ()) if layer == "M5"]
+    expected = CLOCK_PORT[pin]
+    assert expected in rects, (pin, rects)
+    x0, y0, x1, y1 = expected
+    assert all(x0 <= a < c <= x1 and y0 <= b < d <= y1 for a, b, c, d in rects), (pin, rects)
+
+
+@pytest.mark.parametrize("pin", CLOCK_PORT)
+def test_narrow_clock_rejects_widening_and_neighbor_substitution(pin):
+    # Runs even when the content-addressed store is absent.
+    x0, y0, x1, y1 = CLOCK_PORT[pin]
+    rect = f"    RECT  {x0/1000} {y0/1000} {x1/1000} {y1/1000} ;"
+    wide = f"    RECT  {(x0-12)/1000} {y0/1000} {(x1+12)/1000} {y1/1000} ;"
+    text = f"  PIN {pin}\n    LAYER M5 ;\n{rect}\n  END {pin}\n"
+    _check_clock(text, pin)
+    for invalid in (text.replace(rect, wide), text.replace(rect, rect+"\n"+wide),
+                    text.replace(rect, "") + text.replace(pin, "neighbor")):
+        with pytest.raises(AssertionError):
+            _check_clock(invalid, pin)
 
 
 def _store_view(name):
@@ -48,9 +67,7 @@ def test_reformed_bksel_view_keeps_the_narrowed_clock_pin_and_is_gated_by_the_pl
     base = ROOT / base_rel
     if base.is_file():
         assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]      # the gate is the PLAN view, as before
-    if name == "dsdv_bksel_c.lef":                    # ck[0] is a 0.024-um on-track PORT rect, not the 0.048-um signed one
-        x0, y0, x1, y1 = _m5_rect(text, pin)
-        assert abs((x1 - x0) - 0.024) < 1e-9 and round(((x0 + x1) / 2 * 1000) % 12) == 0
+    _check_clock(text, pin)
 
 
 DETAILED = [("dsdv_bksel_q.lef", ("M6", "M7"), ("M5",)), ("dsdv_bksel_c.lef", ("M6",), ("M4", "M5")), ("dsdv_gunit_l1f_bf.lef", ("M6",), ("M4", "M5"))]

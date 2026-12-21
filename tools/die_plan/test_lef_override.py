@@ -80,6 +80,25 @@ def test_receipt_only_when_used(tmp_path, monkeypatch):
 FIVE_OVERRIDDEN = ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef")
 
 
+def test_five_reformed_views_bind_the_counted_source_databases():
+    # Independent of the store and of the corrected view digests. A view
+    # regenerated for the same macro must still come from its counted ODB.
+    expected = {
+        "dsdv_bksel_c.lef": "11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89",
+        "dsdv_bksel_q.lef": "ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993",
+        "dsdv_gunit_l1f_bf.lef": "5a662c50270a42a94c687ba04df7ae79649a77abcc7094ecb37c3deb86ee31fb",
+        "dsfd_coll_lane_e_safe8_ntf.lef": "78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff",
+        "dsfd_coll_lane_w_safe8_ntf.lef": "1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2",
+    }
+    assert set(expected) == set(FIVE_OVERRIDDEN)
+    rows = json.loads((L.DIR / "map.json").read_text())
+    manifest = (L.DIR / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]
+    for name, source in expected.items():
+        view = rows[name]["sha256"]
+        matches = [line.split("\t")[3:5] for line in manifest if line.startswith(view + "\t")]
+        assert matches == [[source, Path(name).stem]], name
+
+
 def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
     d, p = setup(tmp_path, monkeypatch, base, new)
     store = tmp_path / "store"; store.mkdir()
