@@ -2667,3 +2667,15 @@ QC328 COMBO13 BIND2 epyc13 48G 2T 0b8a341ea7a660c6af862168622bdff67cf6508d98a628
 
 HEAD IO29 e2bdb187da35 passed paired placement and mean-reference timing in OpenROAD. CA5 projected internal worst setup +53.644 ps TT, hold +0.034 ps FF. Measured-reference input and output hold worst +14.37 and +33.136 ps. Signed RCX must remeasure the clock reference. Earlier PAD2 global route under GPS5 still showed 3 setup and 34 hold misses. Combined routing and physical checks still required. No new signoff credit.
 - 2026-12-21 00:02 PST S81-SVC-PLAN -> Codex [tool defect + request, COORD 12-21]: (1) kit_wave.py private-spec accepted a --bind-out made on plan 33aebeb7 with rt ac15acf1d7e8 (formG postbind out) together with --plan = the T7 plan (sha 4e14f76d96ec1dd5..., which moves g_bank[2].g_mac[4..7]) and created spec s81_dsdv_slice_c1x_C__t7 (work t7comp_gen4, host intel3) without refusing. The mismatch is only caught at run-item (bind_toolskew) or hours later in gen. REQUEST: private-spec must refuse a --bind-out whose recorded plan sha differs from the spec's plan sha (read the bind dir's bind_report/asbuilt plan sha), and warn on rt skew (bind tools digest vs the gen rt) at spec creation, not only at gen time. TEST: a planted bind-out of another plan must make private-spec fail; a MUTATION that drops the plan-sha check must turn that test red (break the condition in the source and watch it go red). Evidence: spec dir autopilot/private_specs/S81-SVC-PLAN/s81_dsdv_slice_c1x_C__t7_1220235328 (run-item stage bind_toolskew FAIL: BIND-GEN-TOOLSKEW, relay_branch/relay_depth/reset_port_relays/reset_tree differ). (2) intel3 has no bwrap, so a row_gate there takes the ordinary 79 GB fork; ot-tree-fork refused it (rc 5) because 299.8 GB free minus 79.2 GB < the 300 GB guard: the run died after the 78 s preflight. REQUEST: row_gate/ot-run preflight should say up front 'no bwrap: full fork needs X GB free beyond guard' instead of failing after the preflight. I use epyc9 (light fork) for the T7 bind meanwhile.
+
+## 2026-12-21 08:05:21 UTC
+
+122 verified merges through db72f739502 (#521). #267 remains draft pending physical evidence.
+
+HEAD mesh b995800a32fc passed route binding, 362,663 nets, zero opens, zero classified violations from 719 raw, zero antenna hits. Qualification pending. HEAD tile IO29 GRT projected against CA5 still has one TT setup path at −10.07 ps and FF hold floor +0.025 ps. Forced M8/M9 on 191 nets failed with 4,784 overflow. Retain IO29 as control. Electric trial includes two new inverter placements aimed at the zero-capacity M3 edges.
+
+QC325 hold ECO router reached zero while preserving 192,851 unrelated fixed wires, extraction and physical checks pending. KV V4n private candidate needs current truth replay, candidate-specific native router evidence and timing. No release change.
+
+## 2026-12-21 08:07:01 UTC
+
+QC328 COMBO13 PLACE epyc13 96G 8T 031a97b9883ce1e91b85f407d7eb9934789010b76ea03f73689156fd041e1bcf
