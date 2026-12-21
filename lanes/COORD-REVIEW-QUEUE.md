@@ -88722,3 +88722,13 @@ PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still requi
 - 2026-12-21 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-21 03:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 197d7ff7c884 != hub 9ba5b84a85df
 - 2026-12-21 03:09 PST 02:05 hourly: signed any plan 641 | current 503 (was 641/503 at 01:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-21 03:09 PST FLEET HOSTS TABLE 2026-12-21 03:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 670 / 1007 | 3666 | 41.42 / 96 | ? / ? | -
+  epyc8 | 717 / 1007 | 188 | 26.34 / 96 | ? / ? | -
+  epyc9 | 669 / 1007 | 1271 | 39.98 / 96 | ? / ? | -
+  epyc10 | 579 / 1007 | 582 | 33.24 / 96 | ? / ? | -
+  epyc13 | 692 / 1007 | 2588 | 27.71 / 96 | ? / ? | -
+  epyc14 | 568 / 1007 | 1647 | 22.97 / 96 | ? / ? | -
+  intel3 | 765 / 1007 | 252 | 32.16 / 112 | ? / ? | -
+  intel2 | 266 / 1007 | 307 | 247.19 / 112 | ? / ? | -
