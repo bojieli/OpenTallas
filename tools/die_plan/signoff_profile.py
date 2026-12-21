@@ -75,7 +75,7 @@ TIMING_ABS_MAX_PS = 1e6       # OpenSTA prints ~1e42 'INF' slack when a corner h
 def _num(x):
     try:
         v = float(x)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return v if math.isfinite(v) and abs(v) < TIMING_ABS_MAX_PS else None
 
@@ -94,6 +94,11 @@ def unclocked_reason(rec, corner):
     return ""
 
 
+def _census_num(value):
+    # Native _f emits integral floats for counts. Boolean False is not a measured zero.
+    return _num(value) if type(value) in (int, float) else None
+
+
 def internal_hold_measurement(rec):
     """Complete native internal census, or a complete nonnegative all-path bound.
 
@@ -103,18 +108,17 @@ def internal_hold_measurement(rec):
     not claim the boundary WNS is zero. Typed summaries may carry that same
     measurement, but an old local SIGNED/port-only verdict is not evidence.
     """
-    ff = (rec.get("corners") or {}).get("ff")
-    if not isinstance(ff, dict):
-        ff = rec.get("ff_census")     # Stored autopilot summaries carry the native census here.
-    if isinstance(ff, dict):
-        c = ff.get("std_min_start") or {}
-        if not isinstance(c, dict):
-            c = {}
-        done = ff.get("done") is True and not ff.get("errors") and ff.get("rc", 0) == 0
-        complete = done and c.get("err") == 0 and c.get("trunc") == 0
-        w, n = _num(c.get("core_wns")), _num(c.get("core_n"))
-        if "native_n" in c:
-            native_n, native_w = _num(c["native_n"]), _num(c.get("native_wns"))
+    corners = rec.get("corners") or {}
+    if "ff" in corners or "ff_census" in rec:
+        ff = corners.get("ff", rec.get("ff_census"))
+        ff = ff if isinstance(ff, dict) else {}
+        raw = ff.get("std_min_start", {})
+        c = raw if isinstance(raw, dict) else {}
+        done = ff.get("done") is True and not ff.get("errors") and _census_num(ff.get("rc", 0)) == 0
+        complete = done and _census_num(c.get("err")) == 0 and _census_num(c.get("trunc")) == 0
+        w, n = _census_num(c.get("core_wns")), _census_num(c.get("core_n"))
+        if "native_n" in c or "native_wns" in c:
+            native_n, native_w = _census_num(c.get("native_n")), _census_num(c.get("native_wns"))
             complete = (complete and native_n is not None and n is not None and w is not None
                         and 0 <= native_n <= n and native_n.is_integer()
                         and native_w is not None and (native_w == 0 if native_n == 0 else w <= native_w < 0))
@@ -122,9 +126,10 @@ def internal_hold_measurement(rec):
         # Older native signers omitted the census when every STD min path met.
         # That complete, finite all-path minimum is a stronger internal bound.
         # Never replace a present/ambiguous core census or use another frame.
-        if "core_wns" not in c and "core_n" not in c and "native_n" not in c:
-            all_w, all_n = _num(ff.get("std_wns_min")), _num(ff.get("std_nviol_min"))
-            census_ok = c.get("err", 0) == 0 and c.get("trunc", 0) == 0
+        if isinstance(raw, dict) and not {"core_wns", "core_n", "native_n", "native_wns"}.intersection(c):
+            all_w, all_n = _census_num(ff.get("std_wns_min")), _census_num(ff.get("std_nviol_min"))
+            census_ok = all(_census_num(c.get(k, 0)) == 0 for k in
+                            ("err", "trunc", "port", "oport", "reg", "other", "nonport_n", "nonport_wns"))
             if done and census_ok and all_w is not None and all_w >= 0 and all_n == 0:
                 complete, w, n = True, all_w, 0.0
                 source = "corners.ff.std_wns_min (complete all-path STD lower bound; no internal census)"
@@ -133,7 +138,7 @@ def internal_hold_measurement(rec):
         if not isinstance(c, dict):
             c = {}
         complete = c.get("schema") == "opentallas.internal_ff_hold.v1" and c.get("complete") is True
-        w, n = _num(c.get("wns_ps")), _num(c.get("violators"))
+        w, n = _census_num(c.get("wns_ps")), _census_num(c.get("violators"))
         source = c.get("source") or "typed internal hold summary"
     # a worst slack that prints as -0.00 ps is below the 0.01 ps resolution of the census (lep_west 12-08: two reg-to-reg ends, core_n 2,
     # core_wns -0.00): n > 0 with w == 0 is a complete census, not an ambiguous one.  n > 0 with a positive w stays ambiguous.

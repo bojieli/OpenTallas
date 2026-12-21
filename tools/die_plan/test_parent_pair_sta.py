@@ -115,3 +115,10 @@ def test_each_corner_required_even_for_real_sender():
             assert r['verdict'] == 'INCOMPLETE' and r['qualification']['complete'] is False
             values['setup_ps' if key == 'hold_ff_ps' else 'hold_ff_ps'] = -1
             assert P.receipt({'bus': values}, ['bus'], 'real')['verdict'] == 'FAIL'
+
+
+def test_generated_ff_session_cannot_supply_tt_setup():
+    for template in (P.TCL, P.MEASURE):
+        assert 'setup_ff_ps' in template and 'setup_ps' not in template
+    row = dict(hold_ff_ps=2, setup_ff_ps=12)
+    assert P.receipt({'a': row}, ['a'], 'real')['verdict'] == 'INCOMPLETE'

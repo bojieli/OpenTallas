@@ -25,7 +25,6 @@ Verdict: PASS (all A ports PASS) / FAIL (any A port FAIL) / INCOMPLETE (no FAIL,
 ilm and flat are hold verdicts; etm is refused (its clock->output arcs are MAX-only, die_sta docstring).
 """
 import argparse
-import math
 import json
 import sys
 from pathlib import Path
@@ -48,9 +47,10 @@ PAIR_CORNERS = ("TT", "FF")
 def _timed(path):
     return (isinstance(path, dict) and type(path.get('paths')) is int and path['paths'] > 0
             and type(path.get('neg')) is int and 0 <= path['neg'] <= path['paths']
-            and Q._finite_ps(path.get('worst')) and Q._finite_ps(path.get('tns')) and path['tns'] <= 0
+            and Q._finite_ps(path.get('worst')) and Q._finite_ps(path.get('tns'), path['paths'])
+            and path['tns'] <= 0
             and (path['tns'] == 0 or path['neg'] > 0 or path['worst'] < 0)
-            and all(path.get(k) for k in ('start', 'end')))
+            and all(isinstance(path.get(k), str) and path[k].strip() for k in ('start', 'end')))
 
 
 def _measured_pair(pair):
@@ -194,7 +194,7 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
     # OWNER 12.24c moved nominal setup to 0 ps; older 60-ps receipts remain valid.
     for field, expected in (('period_ps',(833.0,)),('unc_setup_ps',(die_sta.UNC_SETUP_PS,60.0)),('unc_hold_ps',(25.0,))):
         value=sta.get(field)
-        if not isinstance(value,(int,float)) or not math.isfinite(value) or not any(abs(value-e)<=0.0001 for e in expected):
+        if not Q._finite_ps(value) or not any(abs(value-e)<=0.0001 for e in expected):
             policy_problems.append(f'{field} must be '+ '/'.join(f'{e:g}' for e in expected))
     # A single sender instance can launch data on several independent taps.
     # die_sta identifies the forwarded tap but only reports aggregate data
@@ -209,7 +209,7 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             path=(sta.get('parts') or {}).get(module)
             views[module]=view_snapshot(path) if path else dict(kind='unknown')
         return views[module]
-    miss = [c for c in (HOLD_CORNER,) + PAIR_CORNERS if c not in corners or corners[c].get("exit") != 0]
+    miss = [c for c in (HOLD_CORNER,) + PAIR_CORNERS if type(corners.get(c, {}).get("exit")) is not int or corners[c]["exit"] != 0]
     grp = {c: _groups(corners[c]) for c in corners}
     a_cache, rows = {}, []
     inputs = _mapped_inputs(P)

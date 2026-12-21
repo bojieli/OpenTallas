@@ -82,6 +82,13 @@ def test_refuse_before_creating_kit(parent, monkeypatch, tmp_path, case):
     assert not (tmp_path / tn).exists()
 
 
+def test_even_exact_head_turn_report_only_is_not_release_evidence(tmp_path):
+    rec = _head_case(tmp_path)
+    rec['io_hold_parent_receipt']['report_only'] = True
+    assert not iq.head_turn_complete(rec['io_hold_parent_receipt'])
+    assert not iq.apply_obligation(rec)['release_qualified']
+
+
 def _head_case(tmp_path):
     assert iq.HEAD_TURN_PLAN == gen_phys._HEAD_PORT_HOLD_PLAN
     kit = dict(type='hd_turn_b', die='s81_head', io_hold=dict(
@@ -157,10 +164,3 @@ def test_stale_policy_and_parent_cannot_bypass_turn_check(tmp_path):
         r['plan_sha256'] = '0' * 64
     iq.apply_obligation(rec)
     assert not rec['release_qualified'] and rec['parent_qualification']['status'] == 'CONTRACT'
-
-
-def test_even_exact_head_turn_report_only_is_not_release_evidence(tmp_path):
-    rec = _head_case(tmp_path)
-    rec['io_hold_parent_receipt']['report_only'] = True
-    assert not iq.head_turn_complete(rec['io_hold_parent_receipt'])
-    assert not iq.apply_obligation(rec)['release_qualified']

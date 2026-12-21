@@ -383,3 +383,22 @@ def test_native_zero_clock_counter_is_distinct_from_arrival_errors():
     c = signoff.corner_result(signoff.parse_session(log))
     assert c["ck_errors"] == 735 and c["ck_unclocked"] == 731
     assert "so CK_UNCLOCKED $so_ck_unclocked" in signoff.SESSION_TCL
+
+
+@pytest.mark.parametrize('census', [
+    'truncated', None, [], False, dict(native_wns=-10, err=0, trunc=0),
+    dict(native_wns=-1, core_n=0, core_wns=0, err=0, trunc=0),
+    dict(core_wns=0, core_n=False, err=0, trunc=0),
+    dict(core_wns=False, core_n=0, err=0, trunc=0),
+    dict(err=0, trunc=False), dict(reg=1), dict(nonport_n=1, nonport_wns=-3),
+])
+def test_all_path_bound_cannot_hide_invalid_internal_fields(census):
+    ff = dict(done=True, std_nviol_min=0, std_wns_min=1, std_min_start=census)
+    assert not SP.internal_hold_measurement(dict(corners=dict(ff=ff)))['complete']
+
+
+def test_integral_float_counts_from_native_parser_and_old_all_path_bound():
+    ff = dict(done=True, std_nviol_min=0.0, std_wns_min=2.7)
+    assert SP.internal_hold_measurement(dict(ff_census=ff))['wns_ps'] == 2.7
+    ff.update(std_min_start=dict(native_wns=0., native_n=0., core_wns=0., core_n=0., err=0., trunc=0.))
+    assert SP.internal_hold_measurement(dict(ff_census=ff))['wns_ps'] == 0.0

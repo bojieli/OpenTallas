@@ -57,6 +57,8 @@ def test_signoff_defers_only_A_and_keeps_actual_views_available(tmp_path):
 
 def receipt(r):
     sta = _sta(2)
+    sender = sta['view_evidence'][sta['instances']['pfa']]
+    sender.update(netlist_sha256='a'*64, spef_sha256='b'*64)
     receiver = sta['view_evidence'][sta['instances']['pfb']]
     receiver.update(netlist_sha256=Q.digest(r['inputs']['final_v']), spef_sha256=Q.digest(r['inputs']['spef']))
     return parent.check(_plan('sender_min'), sta)
@@ -222,3 +224,56 @@ def test_parent_pass_cannot_override_failed_or_incomplete_local_census(tmp_path,
     signoff.evaluate(r)
     assert r['parent_qualification']['status'] == 'PASS'
     assert r['release_qualified'] is r['parent_qualification']['release_qualified'] is False
+
+
+@pytest.mark.parametrize('case', ['absent', 'stale', 'dangling', 'deleted', 'invalid', 'parent', 'reevaluate'])
+def test_declared_context_cannot_be_bypassed(tmp_path, case):
+    r = a_record(tmp_path)
+    proof = r['io_hold_parent_receipt'] = receipt(r)
+    policy = r['io_hold']
+    (tmp_path / 'budget.json').write_text(json.dumps(dict(type='fb', die=policy['die'], io_hold=dict(
+        plan_sha256=policy['plan_sha256'], mode='sender_min', requires_parent=True))))
+    ctx = tmp_path / 'sdc_lint.json'
+    ctx.write_text(json.dumps(dict(hold_in_min_ports_ps={'x_i': 12.5, 'z_i': 12.5})))
+    r['inputs']['kit'] = str(tmp_path)
+    signoff.evaluate(r)
+    assert r['release_qualified'] is True
+    policy['input_ports'].remove('z_i')
+    proof['ports'] = [row for row in proof['ports'] if row['bus'] != 'z_i']
+    proof['counts']['a_ports'] = proof['counts']['pass'] = len(proof['ports'])
+    if case in ('stale', 'dangling'):
+        old = tmp_path / 'old.json'
+        r['inputs']['sdc_lint_ctx'] = str(old)
+        if case == 'stale':
+            old.write_text(json.dumps(dict(hold_in_min_ports_ps={'x_i': 12.5})))
+    elif case == 'parent':
+        donor = tmp_path / 'donor'
+        donor.mkdir()
+        ctx.rename(donor / ctx.name)
+        r['inputs']['kit_ctx_parent'] = str(donor)
+    elif case == 'invalid':
+        ctx.write_text('[]')
+    elif case in ('deleted', 'reevaluate'):
+        ctx.unlink()
+        if case == 'reevaluate':
+            del r['io_hold'], r['io_hold_parent_receipt']
+    signoff.evaluate(r)
+    assert r['verdict'] == 'SIGNED' and not r['release_qualified']
+
+
+@pytest.mark.parametrize('field,bad', [
+    ('hold_ff_ps', 1e42), ('sender_netlist_sha256', '0'*64), ('pin_sha256_TT', 'e'*64),
+    ('worst_from', True), ('setup_worst_to', None), ('src', ''), ('dst', ' '),
+])
+def test_receipt_view_endpoints_and_pins_are_evidence(tmp_path, field, bad):
+    r = a_record(tmp_path)
+    proof = r['io_hold_parent_receipt'] = receipt(r)
+    proof['ports'][0][field] = bad
+    signoff.evaluate(r)
+    assert r['verdict'] == 'SIGNED' and not r['release_qualified']
+
+
+def test_aggregate_tns_can_exceed_the_single_path_infinity_cutoff():
+    sta = _sta(2)
+    sta['corners']['TT']['seams']['pfa->pfb/x_i']['max'].update(worst=-30000, tns=-1100000, neg=277)
+    assert parent.check(_plan('sender_min'), sta)['verdict'] == 'FAIL'
