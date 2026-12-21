@@ -85555,3 +85555,6 @@ Result vs prediction: the clock-leaf EOL M2 marker and the M4 EOL pair marker ar
 - OPS-LANE 12:53 PST trend: intel3 scratch2 281908 MB.
 - 2026-12-21 12:53 PST DIED [CODEX-QC337-MINIMAL-1221] ot-run oth-ubuntu-2718517-1797871633 on ubuntu: rc=1 after 14805 s, ended 12:53:54, log /home/ubuntu/codex1220/visual/qc336/full337/second/minimal/run1.log, cmd: --strict-host --no-spill --hosts epyc9 --mem 128 --threads 16 --disk 24 --dir /srv/opentallas-scratch2/claude/CODEX-QC337-MINIMAL-1221 -- ba | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./trial/tt.log: _134261_/Y 46.08 49.63 -3.55 (VIOLATED) | evidence=./trial/tt.log: ./trial/tt.log: _134438_/Y 46.08 51.20 -5.12 (VIOLATED) ./trial/tt.log: ./trial/tt.log: _134261_/Y 46.08 49.63 -3.55 (VIOLATED) ./trial/tt.log: ./trial/tt.log: PASS_CENSUS
 - OPS-LANE 12:54 PST trend: epyc10 scratch2 602112 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
+- OPS-LANE 12:58 PST epyc13 canary 256 MB dsync: .951232696 s
+- OPS-LANE 12:58 PST trend: intel3 scratch2 281908 MB.
+- OPS-LANE 12:59 PST trend: epyc10 scratch2 594388 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
