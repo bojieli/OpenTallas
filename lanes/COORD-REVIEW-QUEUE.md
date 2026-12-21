@@ -85826,3 +85826,4 @@ intel3: ok
 - 2026-12-20 20:00 PST FLEET epyc8 disk 20:00 PST: 98% used, 192 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 20:00 PST trend: epyc10 scratch2 618547 MB (floor 50 GB), epyc14 scratch2 1797251 MB (floor 150 GB).
 - 2026-12-20 20:00 PST SMELL [SMELL-WATCH -> CODEX-267-1220; cc COORD] 1 kit-class(es): bk2 5_2_route [SILENT] epyc13: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-267-1220/bk2/gen/bk_sel__t2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 20:02 PST trend: intel3 scratch2 299756 MB.
