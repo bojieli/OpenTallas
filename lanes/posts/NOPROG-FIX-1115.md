@@ -5219,3 +5219,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 40.5 h: no stage log, cpu idle 0.0 cores, job 40.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 10.6 h: no stage log, cpu idle 0.01 cores, job 10.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 54.5 h: no stage log, cpu idle 0.0 cores, job 54.5 h (hung)
+- 2026-12-21 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 12:52 PST: 52 running jobs, PROGRESSING 35, PLATEAU 0, SLOW 6, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 130.2 h job 133.2 h: no new meaningful log line for 129.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 55.0 h job 55.2 h: last event 54.8 h ago, log write 54.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 53.1 h job 53.5 h: last event 52.8 h ago, log write 52.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 39.1 h job 39.1 h: no new meaningful log line for 39.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 39.1 h job 39.1 h: no new meaningful log line for 39.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 39.1 h job 39.1 h: no new meaningful log line for 39.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 CODEX-HDCTL-1220 full stage 28.2 h job 28.2 h: no new meaningful log line for 6.4 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 5_1_grt stage 14.4 h job 27.0 h: no new meaningful log line for 6.6 h; last: [INFO GRT-0102] Start extra iteration 10/10
+  NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 41.5 h: no stage log, cpu idle 0.0 cores, job 41.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 11.6 h: no stage log, cpu idle 0.01 cores, job 11.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 55.5 h: no stage log, cpu idle 0.0 cores, job 55.5 h (hung)
