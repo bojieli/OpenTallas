@@ -86042,3 +86042,5 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
 - OPS-LANE 13:59 PST trend: intel3 scratch2 289867 MB.
 - OPS-LANE 13:59 PST trend: epyc10 scratch2 597625 MB (floor 50 GB), epyc14 scratch2 1657339 MB (floor 150 GB).
 - 2026-12-21 14:00 PST FLEET epyc8 disk 14:00 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 14:00 PST PLATEAU-REPAIR [SMELL-WATCH -> KVPVR-RESUME, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v4n epyc10 oth-ubuntu-1707300-1797869818: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
