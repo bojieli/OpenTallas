@@ -12648,6 +12648,16 @@ def write_kit_runner(out, kits):
                 shutil.copyfile(Path(__file__).with_name(name), Path(kit) / name)
     (out / "run_kit.sh").write_text(runner)
 
+    # Preflight lives below this launcher. Bind the advisory to the exact script
+    # we generated so an unrelated ../run_kit.sh cannot imply a BC abstract.
+    fingerprint = _hashlib.sha256(runner.encode()).hexdigest() + "\n"
+    for k in kits:
+        kit = Path(k)
+        if kit.parent == out and not kit.is_symlink() and (kit / "config.mk").is_file():
+            proof = kit / "abstract_runner.sha256"
+            proof.unlink(missing_ok=True)
+            proof.write_text(fingerprint)
+
 
 def kit_rtl_land_slots(lands, tn, rtl_files):
     """land_slots of a --kit-rtl type (DIE-KV-31): Landings.land_slots(tn), fail-closed against the bound RTL text.

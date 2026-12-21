@@ -5,6 +5,7 @@ Runs the existing SDC/FF-binding, cast-form, master-slice and staged-file checks
 This is a static gate; RTL elaboration, netlist LEC/face/fanout, PG and routed
 corner checks remain mandatory later stages, and are not reported as passed here.
 """
+import hashlib
 import math
 import os
 import argparse
@@ -530,6 +531,38 @@ def cland_measured_need(kit, table=CLAND_MEASURED_NEED):
 RETIRED_GRT_STOP = re.compile(r"gstop=timecap|OT_GRT_TIMECAP|OT_GRT_EARLY(?!_SETTLE)|GRT_NO_PROGRESS|grt_early_stop")
 
 
+def _generated_bc_abstract(kit, config):
+    """Only recognize the generated parent route/finish branch and its exact input form."""
+    kit = kit.absolute()
+    runner = kit.parent / 'run_kit.sh'
+    digest = kit / 'abstract_runner.sha256'
+    if kit.is_symlink() or any(os.path.lexists(kit / n) for n in ('run_kit.sh', 'run_kit_kv.sh')):
+        return False
+    if any(p.is_symlink() or not p.is_file() for p in (runner, digest)) or not os.access(runner, os.X_OK):
+        return False
+    try:
+        data = runner.read_bytes()
+        if digest.read_bytes() != (hashlib.sha256(data).hexdigest() + '\n').encode():
+            return False
+        expected = ('  if [ \\$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; '
+                    "then if grep -q '^export BC_LIB_FILES' /work/config.mk; "
+                    'then \\$M do-generate_abstract \\"CORNERS=tc bc\\"; '
+                    'else \\$M do-generate_abstract; fi; rc=\\$?; fi; \\')
+        if [ln for ln in data.decode().splitlines() if 'do-generate_abstract' in ln] != [expected]:
+            return False
+        lines = [ln for ln in config.splitlines() if 'BC_LIB_FILES' in ln]
+        if len(lines) != 1 or not re.fullmatch(
+                r'export BC_LIB_FILES = \$\(BC_NLDM_LIB_FILES\)(?: /work/macros/[\w.+-]+_ff\.lib(?:\.gz)?)*', lines[0]):
+            return False
+        for name in lines[0].split()[4:]:
+            lib = kit / name[6:]
+            if not lib.is_file() or not lib.stat().st_size:
+                return False
+        return True
+    except (OSError, UnicodeError):
+        return False
+
+
 def no_bc_corner(kit):
     """COUNT-AUDIT-1700 (report only, never fails a kit): a kit whose config.mk has no bc corner in CORNERS and whose abstract step does not pass
     CORNERS=tc bc writes only <mod>_typ.lib, so the signed view lacks <mod>_ff.lib (autopilot INCOMPLETE view, 11 QC types 11-24).  -> advisory lines"""
@@ -544,6 +577,8 @@ def no_bc_corner(kit):
         for ln in sh.read_text(errors='replace').splitlines():
             if 'do-generate_abstract' in ln and re.search(r'CORNERS=\\?"?tc\s+bc', ln, re.I) and not ln.lstrip().startswith('#'):
                 return []
+    if _generated_bc_abstract(kit, text):
+        return []
     return ['config.mk CORNERS has no bc corner (%s) and no abstract step passes CORNERS=tc bc: generate_abstract writes <mod>_typ.lib only, '
             'the signed view will lack <mod>_ff.lib (INCOMPLETE)' % (m[-1].strip() if m else 'unset')]
 
