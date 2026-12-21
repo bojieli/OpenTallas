@@ -21,8 +21,20 @@ if {[catch {source [file join [file dirname [file normalize [info script]]] layo
 
 # ---------------------------------------------------------------- 2. net bounding boxes (RUDY input) + pin table
 proc ppr_iterm_xy {it} {
-  if {![catch {$it getAvgXY x y} ok] && $ok} { return [list $x $y] }
-  set bb [[$it getInst] getBBox]
+  # OpenDB Tcl returns {valid x y} in die coordinates, including instance orientation.
+  # Calling the older output-variable form first made every macro look center-pinned.
+  if {![catch {$it getAvgXY} xy]} {
+    lassign $xy valid x y
+    if {[llength $xy] == 3 && $valid} { return [list $x $y] }
+  } elseif {![catch {$it getAvgXY x y} ok] && $ok} {
+    return [list $x $y]
+  }
+  # Keep a geometric fallback for pins without an average. Empty or inverted
+  # pin boxes have no location, so only those use the instance center.
+  if {[catch {$it getBBox} bb] || $bb in {NULL {}} ||
+      [$bb xMin] >= [$bb xMax] || [$bb yMin] >= [$bb yMax]} {
+    set bb [[$it getInst] getBBox]
+  }
   return [list [expr {([$bb xMin] + [$bb xMax]) / 2}] [expr {([$bb yMin] + [$bb yMax]) / 2}]]
 }
 proc ppr_net_bbox {net} {
