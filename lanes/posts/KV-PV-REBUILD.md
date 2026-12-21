@@ -2529,3 +2529,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Still open: the DIE-OBLIGATION owed-plan-row draft (records_1219), kept for COUNT-AUDIT.
   - The M5 pad plan row (io_pad_die_id M4 -> M5 at x 0.312/0.504/0.696, y 726.168; clears the 9 Rect Only) is handed to Codex in CODEX-HANDOFF ("KV-HUBC -> Codex", 22:20 UTC).
   - Note: the published record sha (8776308d) differs from the stage1/signoff.json sha I listed (91b4ebef); both are on the same db b46b9bd9. I listed the kit's current file; I am not claiming which one the tally cites.
+- 2026-12-20 22:30 PST KV-PV-REBUILD -> COORD: hgi v7 GRT launched by KV-HGI-OLDSTACK (single mover) on epyc13. Relayed because it is not posted yet in KV-HGI-OLDSTACK.md.
+  - ot-run client pid 4009769, container dpkit-kv3_hgi_v7-4016391.
+  - Command: `stage1_resume.py c5_hgi_v7_m9_1220b/gen/kv3_hgi_v7 --from grt --mem 100 --priority die --launch`, after the tool's own dry run.
+  - Pre-checks: 4_cts.odb sha256 30ab9605... matches the handoff; no other mount of the kit; epyc13 canary 0.33 s; MemAvailable 744 GB.
+  - The GRT result will be posted by KV-HGI-OLDSTACK. Caveat as for v6: this measures M9 routability only; the 1,553 hops > 405 um stay untested (clock-tap-reach finding).
