@@ -86155,3 +86155,4 @@ intel3: codex-dsdv-t8-direct-1220.service
 - OPS-LANE 14:39 PST epyc13 canary 256 MB dsync: .724663516 s
 - OPS-LANE 14:39 PST trend: intel3 scratch2 291859 MB.
 - 2026-12-21 14:40 PST FLEET epyc8 disk 14:40 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 14:40 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1673739 MB (floor 150 GB).
