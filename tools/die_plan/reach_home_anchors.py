@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Read-only audit of R-REACH-2 face anchors against the current assigned bus windows.
 
-Run python3 reach_home_anchors.py PLAN.json > anchors.json. Install ijson to
+Run python3 reach_home_anchors.py PLAN.json [--baseline ORIGINAL.json].
+With a baseline, each original tagged (type, bus) must still have exactly
+one measurable station chain, even if its note or index changed. New tagged
+chains are checked too. Both inputs may be gzip files. Digests identify
+the file bytes as supplied, including compression. Install ijson to
 stream large plans. Exit 0 for covered, current anchors within the geometric
 bound, 1 for drift or a lower bound above reach, 2 for incomplete coverage.
 Distances are type-frame Manhattan distances in micrometres. No placement,
 routing or timing claim follows from a lower bound inside the reach limit.
 """
 import argparse
+import gzip
 import json
 import math
 import re
@@ -25,7 +30,8 @@ def types_in(path):
         import ijson
     except ImportError:
         ijson = None
-    with path.open("rb") as stream:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rb") as stream:
         if ijson:
             try:
                 yield from ijson.kvitems(stream, "partition_types", use_float=True)
@@ -105,7 +111,10 @@ def measure(t, bus, station, obstacles):
                 over_reach=lower > reach.REACH_UM + reach.EPS)
 
 
-def audit(types):
+def audit(types, *, required=None):
+    expected = set(required or ())
+    seen = Counter()
+    recovered = []
     rows, skipped, counts = [], [], Counter(types=0, bus_chains=0)
     for name, t in types:
         counts["types"] += 1
@@ -124,15 +133,19 @@ def audit(types):
             # Generic bus chains can have unrelated internal endpoints or
             # reversed ordering. Even home membership alone is insufficient.
             note = station.get("note", "")
-            if not isinstance(note, str) or not re.match(r"^R-REACH-2\b", note):
-                continue
             bus = conn[4:]
+            identity = (name, bus)
+            tagged = isinstance(note, str) and re.match(r"^R-REACH-2\b", note)
+            if identity in expected:
+                seen[identity] += 1
+            elif not tagged:
+                continue
             key = dict(type=name, station_index=index, bus=bus)
             try:
                 if not buses.get(bus):
                     raise ValueError("missing or ambiguous bus declaration")
                 matches = [h["name"] for h in homes if bus in h["buses"] or "*" in h["buses"]]
-                claimed = re.search(r" to reach_home ([^:]+):", note)
+                claimed = re.search(r" to reach_home ([^:]+):", note) if tagged else None
                 if claimed and claimed[1] not in matches:
                     raise ValueError("station names an unassigned reach_home")
                 if not matches:
@@ -141,27 +154,58 @@ def audit(types):
                     obstacles = corridor.corridor_obstacles(t, 4.32, 10.8)
                 rows.append(dict(key, homes=matches, bits=buses[bus].get("width", 1),
                                  **measure(t, buses[bus], station, obstacles)))
+                if not tagged:
+                    recovered.append(key)
             except (KeyError, TypeError, IndexError, ValueError) as exc:
                 skipped.append(dict(key, reason=str(exc)))
+    for name, bus in sorted(expected):
+        n = seen[name, bus]
+        if n != 1:
+            skipped.append(dict(type=name, bus=bus, station_index=None,
+                                reason=f"expected one baseline chain, found {n}"))
     counts.update(checked=len(rows), unassessed=len(skipped),
                   stale_types=len({r["type"] for r in rows if r["stale"]}),
                   outside_window=sum("outside_window" in r["drift"] for r in rows),
                   normal=sum("normal" in r["drift"] for r in rows),
                   within_window_only=sum("within_window_only" in r["drift"] for r in rows),
                   stale=sum(r["stale"] for r in rows), over_reach=sum(r["over_reach"] for r in rows))
-    return dict(schema="opentallas.reach_home_anchors.v1", reach_um=reach.REACH_UM,
+    result = dict(schema="opentallas.reach_home_anchors.v1", reach_um=reach.REACH_UM,
                 nominal_inset_um=reach.EDGE_IN_UM, counts=dict(counts), rows=rows, unassessed=skipped)
+    if required is not None:
+        result.update(required_chains=len(expected), recovered_without_tag=recovered)
+    return result
+
+
+def baseline_keys(path):
+    base = audit(types_in(path))
+    keys = {(r["type"], r["bus"]) for r in base["rows"]}
+    if not keys or base["unassessed"] or len(keys) != len(base["rows"]):
+        raise ValueError("baseline coverage is empty, incomplete or ambiguous")
+    return keys
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
+    parser.add_argument("--baseline", type=Path, help="retain the original tagged type/bus inventory")
     args = parser.parse_args(argv)
     try:
-        summary = audit(types_in(args.plan))
-    except (KeyError, TypeError, ValueError, OSError) as exc:
+        if args.baseline:
+            original = input_sha256(args.baseline)
+            required = baseline_keys(args.baseline)
+            if original != input_sha256(args.baseline):
+                raise ValueError("baseline changed during audit")
+        else:
+            required = None
+        candidate = input_sha256(args.plan)
+        summary = audit(types_in(args.plan), required=required)
+        if args.baseline:
+            summary["baseline_sha256"], summary["baseline_bytes"] = original
+        if candidate != input_sha256(args.plan):
+            raise ValueError("plan changed during audit")
+        summary["plan_sha256"], summary["plan_bytes"] = candidate
+    except (KeyError, TypeError, ValueError, OSError, EOFError) as exc:
         parser.error(str(exc))
-    summary["plan_sha256"], summary["plan_bytes"] = input_sha256(args.plan)
     json.dump(summary, sys.stdout, indent=2, allow_nan=False)
     print()
     counts = summary["counts"]
