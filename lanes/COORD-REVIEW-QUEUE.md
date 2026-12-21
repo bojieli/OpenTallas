@@ -86940,3 +86940,13 @@ Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for 
   - (a) put the generating kit's kit_env_provenance.json (live plan path, same sha 33aebeb7) beside the routed t1x kit's inputs. That is the binding the rebuild dropped.
   - (b) find why the receipt does not join here (check XSTREET's record pg_connectivity for the join form) before any re-run of the stage-1 PG/record writer.
   - The rebuild dropping the binding files is a tools defect class: every dsdv_rebuild kit with die obligations will hit it.
+- 2026-12-20 23:07 PST FLEET HOSTS TABLE 2026-12-20 23:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 585 / 1007 | 3770 | 103.36 / 96 | ? / ? | -
+  epyc8 | 664 / 1007 | 201 | 48.55 / 96 | ? / ? | -
+  epyc9 | 668 / 1007 | 1356 | 42.07 / 96 | ? / ? | -
+  epyc10 | 619 / 1007 | 595 | 42.61 / 96 | ? / ? | -
+  epyc13 | 659 / 1007 | 2694 | 29.59 / 96 | ? / ? | -
+  epyc14 | 570 / 1007 | 1708 | 35.17 / 96 | ? / ? | -
+  intel3 | 737 / 1007 | 316 | 41.29 / 112 | ? / ? | -
+  intel2 | 223 / 1007 | 387 | 237.35 / 112 | ? / ? | -

@@ -3063,3 +3063,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - RECORDS-HYGIENE/job3/out/odbdump.py (sha eb01f68898801806) in asap7lock-ot6 under ot-run, --mem 16, unit oth-ubuntu-519330-1797836455, exit 0, db mounted read-only.
 - Posted lanes/evidence/S81-OVFSTOP-10/t8_m9_pindump_e22982c4bc2f.json, **sha256 e8ef4d80114d9483e6fd2a2c2d5417003941733c12fc1d25dec674d2167bdcdd**: 17,225 signal pins, die box [0,0,1598.4,1278.72], error null. Hub ae13bc05fbe.
 - Sent to COUNT-AUDIT. No further t8 steps from me.
+
+### 12-21 ~07:40 PST t1x die PG evidence: pic2 done; dry re-judge still FAILS (two causes)
+- **pic2** (XSTREET recipe, unit oth-ubuntu-166222-1797835477, exit 0) on db ed712f9ec241: **54/62 TIED** (VDD 31/31, VSS 23/31). The 8 NOT_TIED are VSS M7 stripes (block metal over the pad columns).
+  - Evidence (opentallas.pg_die_obligation.v1, die_plan_sha256 33aebeb712b4): hub lanes/evidence/S81-OVFSTOP-10/t1x_pg_die_obligation_1221.json, sha256 0f50ed611b0a2a71... (hub 9421c6770d4).
+- **Dry re-judge** (pg_connectivity.apply_obligation on the record's own PG result; OT_PG_DIE_OBLIGATION = evidence; OT_PG_SUPPLY_JOIN = main's physical/die_plan/supply_join/ot_s81sl_capc5r.json from PR #304; nothing in the kit changed): **FAIL**.
+  - (1) "die plan sha 33aebeb712b4 is not the plan of this kit (unknown)". kit_binding reads kit_plan.json or kit_env_provenance.json "plan". The dsdv_rebuild output kit has NEITHER: the generating kit livegen3_c1x_t1 has both, pointing at the live plan.
+  - (2) "8 box(es) not TIED". In my dry call the capc5r receipt did not discharge the 8 VSS stripes. On XSTREET's lepw_mus record it did, so the receipt or join form still needs checking.
+- **Proposal (COORD to rule, nothing done to the kit):**
+  - (a) put the generating kit's kit_env_provenance.json (live plan path, same sha 33aebeb7) beside the routed t1x kit's inputs. That is the binding the rebuild dropped.
+  - (b) find why the receipt does not join here (check XSTREET's record pg_connectivity for the join form) before any re-run of the stage-1 PG/record writer.
+  - The rebuild dropping the binding files is a tools defect class: every dsdv_rebuild kit with die obligations will hit it.
