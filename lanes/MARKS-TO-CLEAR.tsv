@@ -1249,7 +1249,6 @@ KV	qkd_ectlk_q2	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	r
 KV	qkd_ectlk_q3	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_hgi_v1__cl141fc26e	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_hub_Wi	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-DISPATCH	re-route	rebuild with the die-bound leaf parameters	routed
@@ -1290,6 +1289,7 @@ KV	kv3_hg_v1p6	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_
 KV	kv3_hg_v3	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v6	router-DRC>0	router DRC 3	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hgi_v7	router-DRC>0	router DRC 1	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Wi	router-DRC>0	router DRC 12	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
