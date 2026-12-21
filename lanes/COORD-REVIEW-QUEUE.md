@@ -84343,3 +84343,13 @@ QC328 COMBO13 ROUTE epyc13 96G 16T c91de50bb16cb6461b7ef9bb9a0ee1c5a932c6e54ece5
 - OPS-LANE 08:20 PST trend: epyc10 scratch2 596262 MB (floor 50 GB), epyc14 scratch2 1670363 MB (floor 150 GB).
 - 2026-12-21 08:21 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - OPS-LANE 08:22 PST trend: intel3 scratch2 233305 MB.
+- 2026-12-21 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 185G; epyc14 77% 1.6T; epyc9 84% 1.2T; epyc10 93% 583G; epyc7 53% 3.5T; intel3 94% 228G;
+# UNIT-FAIL 2026-12-21 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: codex-h28bswap-e7.service
+epyc8: codex-bays42.service,codex-bays46.service,codex-dsdv-t1-e8-1221-gen.service,codex-dsdv-t3bay34-e8-1221-bind.service
+epyc9: codex-svchi-h30b.service,codex-svclo-se7probe.service
+epyc10: codex-dsdv-c3x-fence320.service
+epyc13: ok
+epyc14: codex-dsdv-t6-between-r-1221.service
+intel3: ok
