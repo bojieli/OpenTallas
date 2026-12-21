@@ -82116,3 +82116,4 @@ Merged #545 at 062082e8938 after 173 tests and separate review, then #544 revise
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 32.5 h: no stage log, cpu idle 0.0 cores, job 32.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 2.6 h: no stage log, cpu idle 0.0 cores, job 2.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 46.5 h: no stage log, cpu idle 0.0 cores, job 46.5 h (hung)
+- OPS-LANE 03:53 PST epyc13 canary 256 MB dsync: .354827951 s
