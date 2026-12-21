@@ -2979,3 +2979,9 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 80d23375acdb666aefd262f5744c8fa36a8f3e36f63bb
 
 Supersedes 80d23375 following QC dependency verification.
 QC328 COMBO13 ROUTE epyc13 96G 16T c1250b3c5e3e42524c7cd1b310576166b03859d31c11006eceeabc40a0ba5e1e
+
+## 2026-12-21 14:55:16 UTC
+
+174 verified GitHub merges through 45713d74367d. #570 corrected single-domain supply flags under strict opt-in, #571 corrected ITerm position lookup, #572/573/575 offline relay/tap planners, #574 matched CFG7 V4 derived from signed GDS, #576 hold fixtures. #577 awaiting full donor replay. S81 T1 PRE passes all 16 previously blocked pins. W MUS exact four-clock replay 12→0 in four parent windows with 8568/8568 data contacts and 4130 PG shapes. H2 blocked on START, boot and east/west T51 publication.
+KV KVC zero native DRT and antenna but verified actual clk_c2 vs child net2438 short inside M7 child OBS. Hold merged promotion. Checked #568 follow-up assigned.
+HEAD 45 DRT 17121→1027→341→17→4→4→0, native independent DRC still active. Extracted 32SAB fast hold 7 misses worst −2.664466ps, 17 TT/5 FF slew vs 29/20 for 43. HEAD 43 six sites legally tested with 720 frozen-M2 rejects. Exact supply audit all 8627 earlier ECO buffers, 17254 ordinary VDD/VSS terminals, zero wrong bindings. Private reroutes pending. QC326 236 shorts matched one-to-one, 202 buffer alternate placement study in progress. No private timing or DRC credited. Published 1221064608-1d575894 still 837 routed, 74/227 HEAD/QC proven.
