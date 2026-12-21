@@ -84107,3 +84107,5 @@ B2 PR #590 head 58ba49f98171 (toolfix-b2-1221): LAUNCH_HOSTS allow-list without 
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 36.5 h: no stage log, cpu idle 0.0 cores, job 36.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 6.6 h: no stage log, cpu idle 0.0 cores, job 6.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 50.5 h: no stage log, cpu idle 0.0 cores, job 50.5 h (hung)
+- OPS-LANE 07:55 PST trend: epyc10 scratch2 595233 MB (floor 50 GB), epyc14 scratch2 1672499 MB (floor 150 GB).
+- OPS-LANE 07:55 PST epyc13 canary 256 MB dsync: 1.095224590 s
