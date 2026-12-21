@@ -88185,3 +88185,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: codex-kv-v4n-mixed21-sta-b.service,codex-kv-v4n-mixed21-sta.service,codex-kv-v4n-mixed21.service,codex-svchi-h21.service
+- 2026-12-21 01:26 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797845180 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
