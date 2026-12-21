@@ -85495,3 +85495,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
 - 2026-12-20 17:40 PST FLEET epyc8 disk 17:40 PST: 98% used, 185 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-20 17:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 224 threads; io PSI avg10=0.00 avg60=0.00; load 43.89
 - 2026-12-20 17:41 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 90 GB of 1007, scratch2 free 440 GB, load 337.09 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 17:42 PST trend: intel3 scratch2 301216 MB.
