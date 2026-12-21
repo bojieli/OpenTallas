@@ -71,3 +71,47 @@ def test_incomplete_landing_sidecar_fails_closed(tmp_path):
     (tmp_path / 'land_slots.json').write_text(json.dumps({'buses': missing}))
     with pytest.raises(ValueError, match='hold mux declaration'):
         access.verify(tmp_path)
+
+
+def test_port_hold_config_preserves_existing_constraints(tmp_path):
+    config = tmp_path / 'config.mk'
+    prior = 'override export OT_HOLD_MM = 1\noverride export OT_MM_FF_SDC = /work/vclk_ff.sdc\n'
+    config.write_text(prior)
+    overlay = tmp_path / 'vclk_ff.sdc'
+    overlay.write_text('set_input_delay -min -40\n')
+    access.enable_port_hold(tmp_path)
+    result = config.read_text()
+    assert result.startswith(prior)
+    assert result.splitlines()[-2:] == ['export OT_HOLD_REPAIR_SCOPE = all', 'export OT_HOLD_SKIP_PORTS = 0']
+    assert overlay.read_text() == 'set_input_delay -min -40\n'
+    with pytest.raises(ValueError, match='already specified'):
+        access.enable_port_hold(tmp_path)
+    assert config.read_text() == result
+
+
+@pytest.mark.parametrize('prior', [
+    'override export OT_HOLD_MM = 0\n',
+    'override export OT_HOLD_MM = 1\nexport OT_HOLD_SKIP_PORTS = 1\n',
+    'override export OT_HOLD_MM = 1\nexport OT_HOLD_REPAIR_SCOPE = internal\n',
+])
+def test_port_hold_refuses_changed_defaults(tmp_path, prior):
+    config = tmp_path / 'config.mk'
+    config.write_text(prior)
+    with pytest.raises(ValueError):
+        access.enable_port_hold(tmp_path)
+    assert config.read_text() == prior
+
+
+@pytest.mark.parametrize('extra', [
+    'override export OT_HOLD_MM = 1',
+    'override export OT_HOLD_MM := 0',
+    'OT_HOLD_MM=0',
+    'export OT_HOLD_MM ?= 1',
+])
+def test_refuse_duplicate_hold_mode(tmp_path, extra):
+    config = tmp_path / 'config.mk'
+    prior = f'override export OT_HOLD_MM = 1\n{extra}\n'
+    config.write_text(prior)
+    with pytest.raises(ValueError, match='two-mode'):
+        access.enable_port_hold(tmp_path)
+    assert config.read_text() == prior
