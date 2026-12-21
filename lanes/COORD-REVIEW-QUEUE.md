@@ -83841,3 +83841,6 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-dsdv-t6-between-1221.service
 intel3: ok
+- OPS-LANE 07:25 PST epyc13 canary 256 MB dsync: 1.371940131 s
+## 2026-12-21T15:25:42Z KITLESS-ECO: hd_st_turn judged sweep received; EXPORT ENQUEUED ONCE
+SWEEP-RUNNER (a25a8254ab4cc16d2) judged sweep of a627f983e54b: real 0, 62 markers (class A 44, B 0), hub markers/hd_st_turn/a627f983e54b/result.json sha256 b66446bde219210f. Checked: schema opentallas.drc_truth.v1, odb_sha256 = the full a627f983e54b66ced2a3673692a3266c515a106925458a291fc7d430df422ca5, real_candidates 0. Copied (sha b66446bde219210f verified after copy) to epyc10 .../hd_st_turn/so/drc_truth_a627f983e54b.json. Export, ONCE, OT_AUTO_EXPORT=1 only on that command: auto_export.py enqueue so/signoff.json --die s81_head --element hd_st_turn --kind t (rt-data/63c1631fb709): spool /home/ubuntu/.local/state/ot-auto-export/spool/d53e327c3a21dbc1.json on epyc10. No dp_ element. Next: INDEX row check (expect R-MINIMAL SIGNED, not TIER-ROUTED), then COUNT-AUDIT + R2.
