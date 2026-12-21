@@ -518,14 +518,26 @@ set tb_price {}; set tb_prev {}
 # M8+ (+91..+112 ps capture insertion).  The seed moves out of the strip, to the side of the tap's sink centroid, past the
 # clock-halo rows (OT_CLK_OBS_HALO_ROWS + 1), so the whole chain legalizes on one side.  A port outside every M1 obstruction
 # (or OT_TAP_SEED_SIDE=0) keeps the port seed byte for byte.
-proc tb_seed_side {bt tree x y} {
+proc tb_seed_side {bt tree x y {cache_var ""}} {
   global tb_blk
   if {[info exists ::env(OT_TAP_SEED_SIDE)] && $::env(OT_TAP_SEED_SIDE) eq "0"} { return [list $x $y] }
+  # The pass edits the tree but leaves block obstructions unchanged. Cache only
+  # the M1 rectangles, in database order, in the caller's pass-local variable.
+  # Four-argument callers retain a fresh lookup. An empty list is a valid cache.
+  if {$cache_var ne ""} { upvar 1 $cache_var strips }
+  if {![info exists strips]} {
+    set boxes {}
+    foreach o [$tb_blk getObstructions] {
+      set b [$o getBBox]; set L [$b getTechLayer]
+      if {$L eq "NULL" || [$L getName] ne "M1"} continue
+      lappend boxes [list [$b xMin] [$b yMin] [$b xMax] [$b yMax]]
+    }
+    set strips $boxes
+  }
   set hit ""
-  foreach o [$tb_blk getObstructions] {
-    set b [$o getBBox]; set L [$b getTechLayer]
-    if {$L eq "NULL" || [$L getName] ne "M1"} continue
-    if {$x >= [$b xMin] && $x <= [$b xMax] && $y >= [$b yMin] && $y <= [$b yMax]} { set hit [list [$b xMin] [$b yMin] [$b xMax] [$b yMax]]; break }
+  foreach rect $strips {
+    lassign $rect x0 y0 x1 y1
+    if {$x >= $x0 && $x <= $x1 && $y >= $y0 && $y <= $y1} { set hit $rect; break }
   }
   if {$hit eq ""} { return [list $x $y] }
   lassign $hit ox0 oy0 ox1 oy1
@@ -735,7 +747,7 @@ proc tb_tap_pass {it} {
     set tree [odb::dbNet_create $tb_blk "${n}_tb${tb_tag}${it}_tree"]
     $tree setSigType CLOCK
     foreach t [$root getITerms] { $t disconnect; $t connect $tree }
-    lassign [tb_seed_side $bt $tree $x $y] x y
+    lassign [tb_seed_side $bt $tree $x $y seed_strips] x y
     set prev $root
     set tb_ci {}; set tb_cn {}
     for {set b 0} {$b < $nb} {incr b} {

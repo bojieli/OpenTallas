@@ -128,7 +128,7 @@ def test_tap_chain_seed_leaves_the_reserved_strip_on_one_side():
     p = t.index("proc tb_tap_pass")
     assert "proc tb_seed_side" in t and t.index("proc tb_seed_side") < p
     body = t[p:]
-    assert body.index("lassign [tb_seed_side $bt $tree $x $y] x y") < body.index('dbInst_create $tb_blk $tb_master "${n}_tb${tb_tag}${it}_d$b"')
+    assert body.index("lassign [tb_seed_side $bt $tree $x $y seed_strips] x y") < body.index('dbInst_create $tb_blk $tb_master "${n}_tb${tb_tag}${it}_d$b"')
     assert "OT_TAP_SEED_SIDE" in t and "OT_CLK_OBS_HALO_ROWS" in t
 
 
