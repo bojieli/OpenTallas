@@ -193,11 +193,80 @@ proc ot_hei_choose {cx cy rad n} {
     return $chosen
 }
 
+# For a two-terminal macro net, keep a snapshot of the actual routed geometry.
+# Re-read the net after the ordinary pass. No route or endpoint edits here.
+proc ot_hei_wire_snapshot {net itr path ps} {
+  if {[llength [$net getBTerms]] || [llength [$net getITerms]] != 2} { return {} }
+  set drivers 0; set terminals {}
+  foreach t [$net getITerms] {
+    lappend terminals [list [[$t getInst] getName] [[$t getMTerm] getName]]
+    if {[[$t getMTerm] getIoType] eq "OUTPUT"} { incr drivers }
+  }
+  set wire [$net getWire]
+  if {$drivers != 1 || $wire eq "NULL"} { return {} }
+  set shapes {}
+  $itr begin $wire
+  while {[$itr getNextPath $path]} {
+    while {[$itr getNextShape $ps]} {
+      set s [$ps cget -shape]
+      set layer via
+      if {![$s isVia]} { set layer [[$s getTechLayer] getName] }
+      lappend shapes [list $layer [$s xMin] [$s yMin] [$s xMax] [$s yMax]]
+    }
+  }
+  if {![llength $shapes]} { return {} }
+  return [list [$net getName] $shapes [lsort $terminals]]
+}
+
+# Project each segment centreline onto the pin's Manhattan diamond. Trim the
+# half-width end caps. A rectangle with no remaining span contributes nothing.
+proc ot_hei_wire_anchors {before now cx cy radius} {
+  if {$before eq {} || $now ne $before} { return {} }
+  set points {}
+  foreach item [lindex $now 1] {
+    lassign $item layer x0 y0 x1 y1
+    set w [expr {$x1-$x0}]; set h [expr {$y1-$y0}]
+    if {$layer eq "via" || $w == $h || min($w,$h) <= 0} continue
+    set vertical [expr {$h>$w}]
+    set a $cx; set b $cy
+    if {$vertical} {
+      lassign [list $y0 $x0 $y1 $x1 $cy $cx] x0 y0 x1 y1 a b
+    }
+    set y [expr {($y1+$y0)/2}]
+    set trim [expr {($y1-$y0+1)/2}]
+    set reach [expr {$radius-abs($b-$y)}]
+    set lo [expr {max($a-$reach,$x0+$trim)}]
+    set hi [expr {min($a+$reach,$x1-$trim)}]
+    if {$lo > $hi} continue
+    foreach x [list $lo $hi] {
+      set d [expr {abs($a-$x)+abs($b-$y)}]
+      if {$vertical} { lappend points [list $d $y $x] } else { lappend points [list $d $x $y] }
+    }
+  }
+  return [lsort -integer -decreasing -index 0 [lsort -unique $points]]
+}
+
+# Insertion visits the chosen sites in order from the upstream driver toward
+# the capture. Limit the entire detour through their placement coordinates.
+proc ot_hei_window_fits {ax ay sites n mw limit} {
+  if {[llength $sites] != $n} { return 0 }
+  set length 0
+  foreach site $sites {
+    lassign $site x y
+    incr x [expr {$mw/2}]
+    incr length [expr {abs($ax-$x)+abs($ay-$y)}]
+    set ax $x; set ay $y
+  }
+  return [expr {$length <= $limit}]
+}
+
 proc ot_hei_run {} {
+  set window [info exists ::ot_hei_wire_window]
+  if {$window} { puts "OT_HEI wire_window enabled" }
   set entry_search [info exists ::ot_hei_macro_entry_search]
-  if {$entry_search} {
+  if {$entry_search || $window} {
     set itr [odb::dbWirePathItr]; set path [odb::dbWirePath]; set ps [odb::dbWirePathShape]
-    puts "OT_HEI macro_entry_search enabled"
+    if {$entry_search} { puts "OT_HEI macro_entry_search enabled" }
   }
   set plan [ot_hei_read_plan $::env(OT_PRD_HOLD_PLAN)]
   set radius [expr {[info exists ::env(OT_HOLD_SLOT_RADIUS_UM)] && $::env(OT_HOLD_SLOT_RADIUS_UM) ne "" ? $::env(OT_HOLD_SLOT_RADIUS_UM) : 7.2}]
@@ -275,8 +344,12 @@ proc ot_hei_run {} {
   set gone [dict create]; set allnames {}
   set total 0; set nruns 0; set removed 0; set skipped 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
   puts $out "capture\tstage\tname\tx_um\ty_um\torient"
-  foreach row $plan {
-    lassign $row capture n
+  # Append misses only after their original attempt. Never let a retry take
+  # a site from a later successful plan row, even when all share one edge.
+  set queue $plan
+  for {set index 0} {$index < [llength $queue]} {incr index} {
+    set again [expr {$index >= [llength $plan]}]
+    lassign [lindex $queue $index] capture n snapshot
     # OUT-PAD (opt-in plan rows "out:<port>"): delay cells on the branch to a block OUTPUT port, after the driver
     set isout [string match out:* $capture]
     if {$isout} {
@@ -315,8 +388,9 @@ proc ot_hei_run {} {
     set cx [expr {([$bb xMin] + [$bb xMax]) / 2}]; set cy [expr {([$bb yMin] + [$bb yMax]) / 2}]
     set rad [expr {round($radius * $dbu)}]
     if {$guard} { set current [$oldnet getName] }
-    set chosen [ot_hei_choose $cx $cy $rad $n]
-    if {[llength $chosen] < $n && $entry_search && !$isout && $has_pin && [[$inst getMaster] isBlock]} {
+    set chosen {}
+    if {!$again} { set chosen [ot_hei_choose $cx $cy $rad $n] }
+    if {!$again && [llength $chosen] < $n && $entry_search && !$isout && $has_pin && [[$inst getMaster] isBlock]} {
       set wire [$oldnet getWire]
       if {$wire ne "NULL"} {
         set box [$inst getBBox]
@@ -339,6 +413,27 @@ proc ot_hei_run {} {
           if {[llength $retry] == $n} {
             set chosen $retry
             puts "OT_HEI macro_entry $capture anchor_dbu $ax $ay"
+            break
+          }
+        }
+      }
+    }
+    if {$window && [llength $chosen] < $n && !$isout && $has_pin && [[$inst getMaster] isBlock]} {
+      set now [ot_hei_wire_snapshot $oldnet $itr $path $ps]
+      if {!$again && $now ne {}} {
+        lappend queue [list $capture $n $now]
+        continue
+      }
+      if {$again} {
+        # Bound both distances even when the ordinary radius is larger.
+        set reach [expr {min($rad,20*$dbu)}]
+        set limit [expr {min($reach,8*$dbu)}]
+        foreach point [ot_hei_wire_anchors $snapshot $now $cx $cy $reach] {
+          lassign $point distance ax ay
+          set retry [ot_hei_choose $ax $ay $limit $n]
+          if {[ot_hei_window_fits $ax $ay $retry $n $mw $limit]} {
+            set chosen $retry
+            puts "OT_HEI wire_window $capture anchor_dbu $ax $ay distance $distance"
             break
           }
         }
