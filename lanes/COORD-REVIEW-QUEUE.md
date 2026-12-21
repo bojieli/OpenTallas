@@ -87370,3 +87370,4 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
   2. Export ONCE, OT_AUTO_EXPORT=1 on that one command, s81_head / hd_turn_a / t.
   3. Fresh pin dump of the new db: it shares the counted pins, so it must FIT ports_HEAD (1162).
   4. Send COUNT-AUDIT the INDEX row + dump.
+- OPS-LANE 00:03 PST trend: epyc10 scratch2 568396 MB (floor 50 GB), epyc14 scratch2 1725139 MB (floor 150 GB).
