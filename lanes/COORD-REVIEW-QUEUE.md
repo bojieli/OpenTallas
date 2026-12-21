@@ -88824,3 +88824,5 @@ intel3: ok
 ## 2026-12-21 11:26:01 UTC
 PR #543 merged 4c48609262ce, nested package and reset work held at one per GENDRY slot and outer slots honor admitted threads. Independently verified direct and reuse paths. No running lease patched.
 E8 T5 21G disk until temp cleanup then re-evaluate, Ben incl Turn A 9.625, Turn B 3.25 after verified inactive checkpoint compression. Keep >150G net disk before new starts. E9 QC325 active, QC337 updated pilot preparation manifest 8ffd11b1bdef607f025e9f1a979c70d2a01fa3b95206ad881c3ec1c83296593e pending exact placement verification. E7 conditional hd_spn 28G4T14GB backfill instead of pending H28b48 if only smaller ask fits. No concurrent E10 copy. Tally unchanged.
+- OPS-LANE 03:26 PST trend: epyc10 scratch2 587639 MB (floor 50 GB), epyc14 scratch2 1684074 MB (floor 150 GB).
+- 2026-12-21 03:27 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797852416 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
