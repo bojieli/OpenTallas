@@ -44,3 +44,47 @@ views. A 16 nm Y perturbation produced 16 failures. All three checks judged
 all 16 placements. This was a focused placement check. Full parent bind,
 kit preflight, pin access, detailed routing, DRC and timing must run anew.
 No signed view, plan, gate or default generator is updated by this tool.
+
+## Optional M5 trial for 16 parent placements
+
+The M7-only T1 parent generation exposed a separate clock-entry problem.
+The stock pinband check counted 58 M5 rows under M6 power bands and moved
+XRT1 from y = 69.276 to 73.116 µm. The shift left 51 affected rows and
+put the M7 parent clock entry inside the child. None of the 58 affected
+rows at the intended location was a primary pin. The east and west
+extensions account for the entire difference.
+
+The follow-on command uses the stock pinband row test to reclassify
+only those supplemental M5 rectangles blocked at one or more of the listed
+placements. The stock core starts at y = 4.32 µm. The first M6 band
+starts at y = 6.144 µm, width 0.672 µm, pitch 4.32 µm. The pose table in
+`s81_xrt_m5_obs.POSES` is scoped to the trial plan above. Changed placements
+or PG patterns require a fresh assessment. The tool leaves the generator,
+pinband motion policy and PINTRACK checks untouched.
+
+Use the M7 output as input and make a fresh `$XRT_FINAL` directory. Keep
+`$XRT_SOURCE` pointing to the original routed abstracts. The final readback
+checks both layers in one comparison against those originals.
+
+```sh
+set -eu
+for i in 1 3; do
+    python3 tools/die_plan/s81_xrt_m5_obs.py "$XRT_STAGED/$i" "$XRT_FINAL/$i"
+done
+XRT_PINBAND=1 XRT_STAGED="$XRT_FINAL" openroad -threads 1 -no_init -exit \
+    -python tools/die_plan/s81_xrt_m7_obs_readback.py
+```
+
+On 2026-12-21 the same OT6 image verified both full-size views. XRT1
+has 58 affected R0 extensions and 57 MX extensions, 42 in common.
+The union moves 73 rectangles from 73 pins. The two XRT3 placements
+are both MX and share 82 affected rectangles from 81 pins. Every moved
+M5 rectangle overlaps retained same-pin M4 or M6 geometry. Native readback
+counted 428,642 and 549,979 obstruction rectangles respectively, preserving
+each primary, PG port, and all remaining pin geometry. The original
+M7 ledger and receipt remain in the output along with the new M5 pair.
+
+The 16 placement checks found zero blocked M5 rows and zero PINTRACK
+failures in this scoped assessment. These checks establish geometry only.
+Verify the final generated macro location, clock clearance and actual parent
+pin access again before considering route or signoff results.

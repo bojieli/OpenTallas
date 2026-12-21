@@ -5,6 +5,8 @@ each containing ot_s81sl_xrt{1,3}.lef respectively. Staged subdirectories
 must each also contain the utility's ownership ledger, marker and receipt.
 Use openroad -threads 1 -no_init -exit -python s81_xrt_m7_obs_readback.py.
 Comparisons are per port, with multiplicity, in native database units.
+For the M5 follow-on, set XRT_PINBAND=1 and supply the final staging
+directory with the original pre-M7 source LEFs.
 """
 
 from collections import Counter
@@ -67,25 +69,44 @@ def check(key, view):
         or json.loads((out / "obs-receipt.json").read_text()) != receipt
     ):
         raise ValueError("unexpected XRT provenance")
+    owners = Counter(
+        (r["owner"], r["port"], ("M7", *r["bbox_nm"])) for r in json.loads(ledger)
+    )
+    expected, count = view.output, view.extensions
+    mode = os.environ.get("XRT_PINBAND", "0")
+    if mode == "1":
+        from s81_xrt_m5_obs import VARIANTS, receipt as m5_receipt
+
+        variant = VARIANTS[view.master]
+        m5 = (out / "m5-ownership.json").read_bytes()
+        if digest(m5) != variant.ledger or json.loads(
+            (out / "m5-receipt.json").read_text()
+        ) != m5_receipt(view, json.loads(m5)):
+            raise ValueError("unexpected M5 provenance")
+        owners.update(
+            (r["owner"], r["port"], ("M5", *r["bbox_nm"])) for r in json.loads(m5)
+        )
+        expected = variant.output
+        count += variant.extensions
+    elif mode != "0":
+        raise ValueError("expected XRT_PINBAND=0 or 1")
     old, obs = read(src / name, key, view.master)
-    new, target = read(out / name, view.output, view.master)
+    new, target = read(out / name, expected, view.master)
     moved = Counter()
     for pin, (direction, use, ports) in old.items():
         if pin in {"VDD", "VSS"}:
             continue
         if len(ports) != 1:
             raise ValueError(f"expected one port on {pin}")
-        lower = tuple(b for b in ports[0] if b[0] != "M7")
-        if not lower:
-            raise ValueError(f"empty primary on {pin}")
-        moved.update((pin, 1, b) for b in ports[0] if b[0] == "M7")
-        old[pin] = direction, use, [lower]
+        before = Counter(ports[0])
+        after = Counter(new[pin][2][0])
+        if not after or after - before:
+            raise ValueError(f"missing access or new metal on {pin}")
+        moved.update((pin, 1, b) for b in (before - after).elements())
+        old[pin] = direction, use, [tuple(sorted(after.elements()))]
     if len(old) != view.pins + 2 or old != new:
         raise ValueError("native signal or PG port change")
-    owners = Counter(
-        (r["owner"], r["port"], ("M7", *r["bbox_nm"])) for r in json.loads(ledger)
-    )
-    if owners != moved or sum(moved.values()) != view.extensions:
+    if owners != moved or sum(moved.values()) != count:
         raise ValueError("native extension owner mismatch")
     obs.update(box for _, _, box in moved.elements())
     if target != obs:
@@ -94,9 +115,9 @@ def check(key, view):
         "PASS",
         view.master,
         key,
-        view.output,
+        expected,
         view.pins,
-        view.extensions,
+        count,
         sum(target.values()),
         flush=True,
     )
