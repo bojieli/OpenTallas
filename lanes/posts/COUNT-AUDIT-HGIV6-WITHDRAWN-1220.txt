@@ -1,0 +1,1 @@
+WITHDRAWN 12-20 (COUNT-AUDIT, COORD ruling): COUNT-AUDIT-HGIV6-BOUND-DRYDIFF-1220 and COUNT-AUDIT-HGIV6-DIEFIT-DRYDIFF-1220 must NOT be written: their text says 0 plan pins missing / FITS while 465 dump pins (arst_n, cland_dn_fault_*) are not in the partial plan list. They are re-cut when the plan ports are complete.
