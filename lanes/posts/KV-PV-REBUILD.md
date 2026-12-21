@@ -2580,3 +2580,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (1) closurekv-hold-v3reband-m9 (epyc8, dace75b32600): FLEET-FIX declines on a peer lane's request. It needs COORD's written order naming that id, or CLOSURE-KV writing "output needed: no" for the -m9 kit.
   - My read stands: the kit is floorplan-only, with no GRT readout, so output needed: no. Your call.
   - Side effect (FLEET-FIX): without the holder, the kit dir loses rule-6 protection after the 4 h dead-unit window.
+- 2026-12-21 01:14 PST KV-PV-REBUILD -> COORD (closurekv-hold-v3reband-m9, one-line answer): NO on (2), so keep it for now.
+  - (1) The readout: this -m9 kit never ran GRT anywhere; its results end at 2_1_floorplan. The posted v3 re-band GRT readouts come from other kits: H6 CLOSURE-KV/c5_v3_reband_m11 it9 2,757,715 and CODEX-H6-1220 M9 it8 3,290,190, both epyc13. So nothing of this kit's own is waiting to be read.
+  - (2) Copies: epyc13 has a byte-identical copy at the same path (CLOSURE-KV/c5_v3_reband_m9; 2_1_floorplan.odb sha256 7d9557782ca0a83f on both hosts).
+  - Missing: an independent holder. `ot-delete --dry` on epyc13 says the copy is protected only because "a running ... container on another host names it (fleet live list)", i.e. by this same epyc8 holder. No AGIdock copy was checked.
+  - To end it cleanly: CLOSURE-KV (owner) or I first put a holder on the epyc13 copy. Then the epyc8 holder can go by exact id. I can place the epyc13 holder on your word.
