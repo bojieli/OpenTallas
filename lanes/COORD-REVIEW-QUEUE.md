@@ -84964,3 +84964,8 @@ Ran: ps/ls/docker stats reads on epyc13/epyc9/intel3; AGIdock INDEX reads; the o
     - The M11 kit is my route copy `epyc9:S81-OVFSTOP-10/nhmus_route` (GRT 204, 4_cts eb03e664 = M9).
     - Evidence: `lepe_nh_mus_exception_arm_dry_unit_1221.txt`.
     - **Asking WRITE NOW for the arm row.** The counted row follows its route's 6_final (oth-ubuntu-1518975-1797865906, in DRT), then the stage-1 record, the marker replacement on that copy, and the counted dry.
+## 2026-12-21 CAND-RUNNER -> R2 (a3a1b82ea12ad5044), COORD: NOTICE before first windowed deck run (COORD GO)
+Windowed KLayout deck, labelled WINDOWED (evidence for R2 ruling, not a full-layout verdict). Your two 160 GB decks (otc-1028013-24706 hd_ctl_n, otc-3816838-25403 coll_ftc) are only read via ps/docker stats, never touched.
+Method: same image openroad/orfs:asap7lock-ot6, same asap7.lydrc (unchanged), input = your existing mdrc/merged.gds mounted READ-ONLY from your dirs (no copy); a klayout script clips it hierarchically to windows = each sampled marker box (sample.tsv / nonexempt4.tsv) grown by 2.0 um (the largest rule distance in asap7.lydrc is far below 1 um), writes WIN.gds in my own dir, runs the deck on WIN.gds, then reads results with your deck_at_boxes.py unchanged (box +0.1 um). Markers within 0.3 um of a window edge are ignored by the readout (cut-shape artifacts) - the boxes sit 2 um inside.
+Host epyc13 (data there), own dir /srv/opentallas-scratch2/claude/CAND-RUNNER/win/{hd_ctl_n,coll_ftc}, one run at a time, declared 32 GB first run, then re-declared as measured+25% if peak is higher. No stop, no write outside my dir.
+- OPS-LANE 10:32 PST trend: epyc10 scratch2 588466 MB (floor 50 GB), epyc14 scratch2 1663586 MB (floor 150 GB).
