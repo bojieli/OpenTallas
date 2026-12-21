@@ -1,4 +1,4 @@
-# 2026-12-20 16:29 tools/autopilot/stage1_tally.py
+# 2026-12-20 16:45 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					grt	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -240,7 +240,7 @@ S81	dsdv_idx_tx_n32	core	yes	EVIDENCE	yes		a307853e68a45be0d5b8428f1a73f88d0df6c
 S81	dsdv_slice_c1x_C__t1	type	no		no					route	RUNNING-IN-CTS (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t10	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t3	type	no		no					grt	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
-S81	dsdv_slice_c1x_C__t4	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-DSDV																							
+S81	dsdv_slice_c1x_C__t4	type	no		no					grt	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t5	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t6	type	no		no					grt	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t7	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
@@ -463,7 +463,7 @@ S81	svc_hi_dsdv_svc_rs__t3_rs	type	yes	EVIDENCE	no		8c13773939a8dd02ad5f47aae69e
 S81	svc_hi_dsdv_svc_rs__t4	type	yes	EVIDENCE	no		6507d2439a4c31ac37ce5a14b2284a834ef6e095f8c455e3c2d3f8039904e510	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0.0			S81-SVC				PENDING					DIE-PAD-HITS tap-pad hits on M9 kit with reservation: pg 0 / tap 108 in report mode (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 2660cd9b54cd); label only, count unchanged														
 S81	svc_hi_dsdv_svc_rs__t4_att	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t5	type	no		no					none	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																							
-S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER)	S81-SVC																							
+S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t6	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
