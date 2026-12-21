@@ -85497,3 +85497,13 @@ CAVEAT for COUNT-AUDIT/COORD: signoff.json is byte-identical so it still cites t
 - 12:22 DIE-QC epyc14 scratch2 free 1620 GB, falling 3 GB/h, floor ETA 530 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:23 PST trend: epyc10 scratch2 602435 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
 - OPS-LANE 12:23 PST trend: intel3 scratch2 279843 MB.
+- 2026-12-21 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 171G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 93% 589G; epyc7 52% 3.5T; intel3 92% 276G;
+# UNIT-FAIL 2026-12-21 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-bays49b.service,codex-sta51rc.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: codex-dsdv-t7-repair-1221.service
