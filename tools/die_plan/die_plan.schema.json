@@ -1154,6 +1154,13 @@
      "fully_fixed_macros": {
       "type": "boolean"
      },
+     "pg_die_phase": {
+      "type": "boolean"
+     },
+     "die_spots_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
      "phy_pg_offmodel": {
       "type": "string",
       "minLength": 1

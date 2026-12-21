@@ -3377,7 +3377,16 @@ def pg_pin_check_hook_tcl():
         "uplevel #0 {source /work/pg_pin_check.tcl}", ""])
 
 
-def pg_die_phase_on():
+def check_die_spots(t, path):
+    """A reviewed table must survive both source selection and copying to the kit."""
+    if 'die_spots_sha256' in t:
+        if not path or not path.is_file() or _hashlib.sha256(path.read_bytes()).hexdigest() != t['die_spots_sha256']:
+            raise ValueError("missing or mismatched die spots for this plan")
+
+
+def pg_die_phase_on(t=None):
+    if t and t.get("pg_die_phase") is True:
+        return True
     return os.environ.get("OT_PG_DIE_PHASE", "").strip() == "1"
 
 
@@ -7210,7 +7219,7 @@ def core_pg_unreached(pdn, macros, core_ll, root=None, exclude=(), published=())
 def core_pg_tile_pdn(t):
     """(tile-grid pdn.tcl text, core lower-left) of partition type dict `t`, as its kit carries the tile straps."""
     ca = kit_core_area(t) if t.get("outline_um") else (CORE_MARGIN_UM, CORE_MARGIN_UM)
-    return (pdn_die_phase(PDN, ca) if pg_die_phase_on() else PDN), ca[:2]
+    return (pdn_die_phase(PDN, ca) if pg_die_phase_on(t) else PDN), ca[:2]
 
 
 def core_pg_reach_line(f):
@@ -9437,6 +9446,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     """land_slots (opt-in, DIE-HEAD-21): face_guard declaration {"schema", "buses": {bus: {D, form}}} written as
     kit land_slots.json beside pins.json (clock_landings.Landings.land_slots); None: no file (byte-identical kits)."""
     t = P.types[tn]
+    if "die_spots_sha256" in t:
+        import die_bays
+        check_die_spots(t, die_bays.spot_list(P.name, tn))
     # S81-COL-HOLD-MARGIN 11-17 (COORD, FABLE-PD-S81-0720 B2): per-item knob.  OT_HOLD_FF_MARGIN_PS (kit_wave item_env) replaces the
     # GRT-stage FF hold margin of THIS kit only; unset or empty = the caller's value (today's behaviour).
     _hm = os.environ.get("OT_HOLD_FF_MARGIN_PS", "").strip()
@@ -9784,7 +9796,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                                                       for i in core_pg_halo_defaults(P, tn)}):
             print(ln, file=sys.stderr)
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
-    if pg_die_phase_on():
+    if pg_die_phase_on(t):
         pdn = pdn_die_phase(pdn, kit_core_area(t))
     # PG-CORECONN-4R: the final tile straps against every placed macro's supply pins, core_pg_connect: false included
     # (PHY-domain macros: their region grid; published M7 views: the die M8 grid).  Report-only; sign-off
@@ -11271,10 +11283,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         cts_row_seed.install(kd)
     import die_bays
     _spots = die_bays.spot_list(P.name, tn)     # the die's clock / relay spots of this type are reserved by default (HEAD-FIX 12-08)
+    check_die_spots(t, _spots)
     if _spots or os.environ.get("OT_GEN_DIE_BAYS", "0").strip() == "1":
         die_bays.patch(kd)
         if _spots:
             die_bays.add_spots(kd, _spots)
+            check_die_spots(t, Path(kd) / "die_spots.tsv")
     _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
     if _halo:        # STACK-TOOLS 12-10 (PLACE-S81-LEAF: 5 leaf arms had the plan key but no config line): written whenever the plan type has the key,
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
