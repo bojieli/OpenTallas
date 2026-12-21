@@ -83819,3 +83819,5 @@ Remaining drafts #564 startup equivalence, #556 paired compile, #530 and #267 fu
     - **The Codex prep fix is posted** in CODEX-HANDOFF.
   - **(3) Markers:** understood. After each unit's arm row is written, I replace the marker in my export copy only, with a provenance note citing the row. The original stays byte-identical beside it, and I post its sha. The original run dir is never touched.
     - For t72 the routed database is in Codex's kit, so the export copy is a new copy. I make it after the arm row.
+- 2026-12-21 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p5__t1__pvf71da13a signed but not counted for 2.8 h: missing gate merged-GDS DRC (retired record col_h9_r0_p5__t1__pvf71da13a: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-21 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv8d617470 signed but not counted for 2.8 h: missing gate merged-GDS DRC (retired record col_h9_r0_p6__t1__pv8d617470: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
