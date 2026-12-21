@@ -3049,3 +3049,11 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   2. COORD appends the auth row: m9_cite = <copy>/m9/.../5_1_grt.log:1377, the m9 log sha, m9_ot_unit oth-ubuntu-1991216-1797785092.
   3. Then I bring the writer dry diff.
 - No copy is made and nothing launched until COORD says.
+
+### 12-21 ~04:20 PST t8 M9 record IS exported; the hub INDEX copy is stale
+- The spool a9c55b44b4246047.json was consumed: it is no longer in the epyc13 spool and not in failed/. The ot-auto-export.timer on the hub is alive (5-min cadence).
+- Drain journal: "22:36:37 export s81/ot_s81sl_leaf__t8__ax_e22982c4bc from epyc13:.../S81-OVFSTOP-10/t8dual_record/.../stage1/signoff.json".
+- AUTO-EXPORT.md:2175 (22:52 PST): "AUTO-EXPORT s81/ot_s81sl_leaf__t8 ... RTX-FULL-AGI-META s81/ot_s81sl_leaf__t8__ax_e22982c4bc (full record rtx-pro, metadata+display AGIdock), ODB sha e22982c4bc2f, record a9c55b44b424, ... **INDEX rows on both**".
+- Drain ledger: tier ROUTED, router DRC 1, drc_truth real_candidates 38 (odb e22982c4), hint s81 / ot_s81sl_leaf__t8 / t.
+- **The hub copy /srv/opentallas-scratch2/claude/EXPLORER-PACKS/INDEX.tsv was last written 18:10 PST**, before the export, which is why it has no e22982c4 row. Not mine to sync; flagged to COORD and COUNT-AUDIT.
+- Nothing to re-enqueue: it was not refused.

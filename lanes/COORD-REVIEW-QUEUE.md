@@ -86903,3 +86903,14 @@ Notes: (1) No ERROR/Killed/OT_GRT_STOP line in any of the five (grep empty) - th
   3. Then I bring the writer dry diff.
 - No copy is made and nothing launched until COORD says.
 - 2026-12-20 22:58 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_col_h9_r0_p6__t1__pvb38a9d6c: PASS: extracted TT setup 75.76 >= -42, internal FF hold >= 0 | timed from /srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pvb38a9d6c/signoff_stage2_20261209_151936 | first {"tt_wns_ps": 75.76, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -132.36, "internal_hold_ends": 1740, "port_hold_ends_parent": 2355, "passed": false} | final {"tt_wns_ps": 75.76, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 2356, "passed": true} | steps: clock -> KEEP: margin -132.36 -> -22.96, failing ends 1740 -> 694; pads -> KEEP: margin -22.96 -> -4.13, failing ends 694 -> 29; pads -> KEEP: margin -4.13 -> -0.42, failing ends 29 -> 3; pads -> KEEP: margin -0.42 -> -0.26, failing ends 3 -> 1; pads -> KEEP: margin -0.26 -> 0.00, failing ends 1 -> 0 (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pvb38a9d6c/s2close/S2CLOSE.json)
+### 12-21 ~04:20 PST t8 M9 record IS exported; the hub INDEX copy is stale
+- The spool a9c55b44b4246047.json was consumed: it is no longer in the epyc13 spool and not in failed/. The ot-auto-export.timer on the hub is alive (5-min cadence).
+- Drain journal: "22:36:37 export s81/ot_s81sl_leaf__t8__ax_e22982c4bc from epyc13:.../S81-OVFSTOP-10/t8dual_record/.../stage1/signoff.json".
+- AUTO-EXPORT.md:2175 (22:52 PST): "AUTO-EXPORT s81/ot_s81sl_leaf__t8 ... RTX-FULL-AGI-META s81/ot_s81sl_leaf__t8__ax_e22982c4bc (full record rtx-pro, metadata+display AGIdock), ODB sha e22982c4bc2f, record a9c55b44b424, ... **INDEX rows on both**".
+- Drain ledger: tier ROUTED, router DRC 1, drc_truth real_candidates 38 (odb e22982c4), hint s81 / ot_s81sl_leaf__t8 / t.
+- **The hub copy /srv/opentallas-scratch2/claude/EXPLORER-PACKS/INDEX.tsv was last written 18:10 PST**, before the export, which is why it has no e22982c4 row. Not mine to sync; flagged to COORD and COUNT-AUDIT.
+- Nothing to re-enqueue: it was not refused.
+- OPS-LANE 22:58 PST trend: intel3 scratch2 338705 MB.
+## 2026-12-21 06:59:08 UTC
+T72 vp14 private diagnostic registered. SHA256 67599666429d92dd2a60cee5e7447177e24f81eb46203213e6bcc4976f71d010 for vp14.tgz. E13 2GiB 1T read and transfer after QC337, QC328 and BK5. E14 1GiB holder and 96GiB 8T 24GB GRT after controls and fresh resource checks. No production export.
+Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for the six-tap HEAD tile. Private HEAD 29-tap hold analysis over the 264 parent copies shows 1201 distinct FF endpoints exposed for move29 at either modeled load, compared with 575 without parent latency. These are model projections and require extracted verification.
