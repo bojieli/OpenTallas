@@ -146,3 +146,74 @@ def test_tall_rule_moves_a_pin_that_clears_only_by_nanometres():
     assert LC._pins_touch(a, b, 0.432, 0.768, True)
     assert not LC._pins_touch(a, b, 0.432, 0.768, False)
     assert not LC._pins_touch(a, (2.144, 815.12), 0.432, 0.768, True)
+
+
+def test_s81_t7_split_start_is_fixed_once_for_all_consumers(tmp_path, monkeypatch):
+    # S3c: the E-face START centre was exactly on the north outline. T8 uses a different slot.
+    name = "cland_fstart_in_sid_i0"
+    def typ(x, y):
+        return dict(outline_um=[1442.88, 1226.88],
+                    clock=dict(landing_contract=dict(pins=[_pin(name, x, y, d="in")])))
+    a, b = "dsdv_slice_c1x_C__t7", "dsdv_slice_c1x_C__t8"
+    types = {a: typ(1440.736, 1226.88), b: typ(2.144, 505.632)}
+    raw = dict(die=dict(name="t7_pin_fixture", outline_um=[33030.72, 25980.48], reach_um=405),
+               partition_types=types, partitions=[], ports=[], lanes=[])
+    before = copy.deepcopy(raw)
+    P = S.Plan(raw)
+    assert raw == before and P.types[b] is types[b]
+    assert LC.separate_pins(P, a) is None and LC.separate_pins(P, b) is None
+    xy = [1440.736, 1226.464]
+    assert GP.landing_contract_metadata(P, a)["pins"][0]["xy_um"] == xy
+    io = LC.io_tcl(P, a)
+    assert "-location {1440.7360 1226.4640} -pin_size {0.0800 0.4320}" in io
+    monkeypatch.setattr(GP, "tap_pins", lambda *_: [])
+    monkeypatch.setattr(GP, "reset_out_pins", lambda *_: [])
+    recs = GP.plan_pin_records(P, a, [])
+    assert recs == [dict(name=name, layer="M7", x=xy[0], y=xy[1])]
+    (tmp_path / "io.tcl").write_text(io)
+    assert GP.write_partition_freeze(P, a, tmp_path, recs)["pins"] == 1
+
+
+@pytest.mark.parametrize("x,y", [(0.04, 20), (777.56, 20), (10, 0), (10, 518.4)])
+def test_check_emitted_rectangle_after_track_snap(x, y):
+    # At .040 the requested rectangle fits, but the nearest M7 track is .032.
+    P = _plan([_pin("ctrl", x, y)])
+    assert LC.overlapping_pins(P, P.types["t"]) == ["ctrl"]
+    P.types["t"] = LC.separate_pins(P, "t")
+    pin = P.types["t"]["clock"]["landing_contract"]["pins"][0]
+    x, y = pin["xy_um"]
+    assert 0.04 <= x <= 777.56 and .216 <= y <= 518.184
+    assert LC.separate_pins(P, "t") is None
+
+
+def test_outside_never_uses_occupied_inset_or_bad_pg_snap(monkeypatch):
+    P = _plan([_pin("a", 20.064, 0), _pin("b", 20.064, .416)])
+    snap = GP._snap_tap
+    attempts = []
+    def shift(*args, **kwargs):
+        attempts.append(args)
+        return (24.416, .1) if len(attempts) == 2 else snap(*args, **kwargs)
+    monkeypatch.setattr(GP, "_snap_tap", shift)
+    t = LC.separate_pins(P, "t")
+    a, b = t["clock"]["landing_contract"]["pins"]
+    assert len(attempts) >= 3 and b["xy_um"] == [20.064, .416]
+    assert LC._site_clear(a["xy_um"], b["xy_um"]) and a["xy_um"][1] >= .216
+
+
+def test_extended_edge_tap_rectangle_moves_even_without_tall_overlap_policy():
+    p = _pin("fclk_in_a", 20.064, .416, "clock", "in")
+    P = _plan([p], [dict(port=p["name"], tap_um=p["xy_um"])])
+    P.types["t"]["clock"]["tap_pin_heights_um"] = {p["name"]: 1.2}
+    t = P.types["t"] = LC.separate_pins(P, "t")
+    xy = t["clock"]["landing_contract"]["pins"][0]["xy_um"]
+    assert t["clock"]["edge_clocks"][0]["tap_um"] == xy
+    assert GP.edge_clock_pins(P, "t")[0][1:3] == tuple(xy) and xy[1] >= .6
+    assert LC.separate_pins(P, "t") is None
+
+
+def test_no_legal_rectangle_cannot_be_emitted():
+    P = _plan([_pin("outside", .032, .1)])
+    P.types["t"]["outline_um"] = [.064, .2]
+    P.types["t"] = LC.separate_pins(P, "t")
+    with pytest.raises(ValueError, match="t.outside: placed pin rectangle"):
+        LC.io_tcl(P, "t")
