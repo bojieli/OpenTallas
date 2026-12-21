@@ -85373,3 +85373,4 @@ intel3: codex-dsdv-t7-repair-1221.service
 - 2026-12-21 11:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.18 avg60=0.46; load 21.07
 - 2026-12-21 11:49 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1890 min, rt/current 8089cca24fda: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-21 11:49 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797882568 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 11:50 PST FLEET epyc8 disk 11:50 PST: 98% used, 166 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
