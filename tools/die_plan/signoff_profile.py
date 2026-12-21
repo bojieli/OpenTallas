@@ -117,6 +117,10 @@ def internal_hold_measurement(rec):
         done = ff.get("done") is True and not ff.get("errors") and _census_num(ff.get("rc", 0)) == 0
         complete = done and _census_num(c.get("err")) == 0 and _census_num(c.get("trunc")) == 0
         w, n = _census_num(c.get("core_wns")), _census_num(c.get("core_n"))
+        # Older reports serialize failing slack as decimal text, including -0.00.
+        # Recover the measurement only for a positive numeric violation count.
+        if n is not None and n > 0 and isinstance(c.get("core_wns"), str):
+            w = _num(c["core_wns"])
         if "native_n" in c or "native_wns" in c:
             native_n, native_w = _census_num(c.get("native_n")), _census_num(c.get("native_wns"))
             complete = (complete and native_n is not None and n is not None and w is not None
