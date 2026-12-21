@@ -84445,3 +84445,4 @@ E8 HEAD trial53 independent DRC #592 on 2fb59cdef621 PASS, 0 real of 202. Trial4
   epyc14 | 618 / 1007 | 1630 | 7.30 / 96 | ? / ? | -
   intel3 | 813 / 1007 | 268 | 27.27 / 112 | ? / ? | -
   intel2 | 479 / 1007 | 256 | 142.74 / 112 | ? / ? | -
+- 2026-12-21 09:05 PST HOST-REPORT 2026-12-21 09:05 | tolera L161.94/112 units0 free257G | loved- L6.30/96 units5 free3540G | outgoi L17.41/96 units22 free179G | renewe L35.91/96 units34 free1234G | civil- L14.13/96 units20 free586G | mighty L15.43/96 units49 free2450G | exact- L7.25/96 units28 free1631G | helped L30.17/112 units19 free269G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
