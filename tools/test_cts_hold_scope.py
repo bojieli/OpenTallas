@@ -6,8 +6,6 @@ repair: headseg44 put 16,494 hold BUFx2 into port paths there.  Fixture: 40 inpu
 two internal flop-to-flop paths.  repair_timing pads every hold endpoint it can see, so the endpoint count seen by
 the repair body is the buffer count.
 """
-import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,14 +16,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "die_plan/post_route_drv"))
 import test_nonport_scope_sta as fixture  # noqa: E402
 
-OPENROAD = os.environ.get("OPENROAD_BIN") or shutil.which("openroad")
 NPORT = 40
 NETLIST = ("module top(input CK, input [%d:0] DIN, output R2O);\nwire q0, q1;\n" % (NPORT - 1)
            + "".join(f"DFF u_in{i}(.CK(CK), .D(DIN[{i}]), .Q());\n" for i in range(NPORT))
            + "DFF u_a(.CK(CK), .D(DIN[0]), .Q(q0));\nDFF u_b(.CK(CK), .D(q0), .Q(q1));\nDFF u_c(.CK(CK), .D(q1), .Q(R2O));\nendmodule\n")
 
 
-@unittest.skipUnless(OPENROAD, "OpenROAD required")
 class CtsHoldScope(unittest.TestCase):
     def endpoints_seen(self, stage, scope="reg2reg", env=""):
         with tempfile.TemporaryDirectory(prefix="cts-hold-scope-") as td:
@@ -49,7 +45,7 @@ class CtsHoldScope(unittest.TestCase):
                   f"-endpoint_path_count 1 -unique_paths_to_endpoint > {{{d}/seen.rpt}} }}\n")
             s += "ot_hold_repair_scope { ot_cts_hold_pad { seen } }\nexit\n"
             (d / "t.tcl").write_text(s)
-            p = subprocess.run([OPENROAD, "-no_init", "-exit", str(d / "t.tcl")], capture_output=True, text=True, timeout=60)
+            p = subprocess.run([*fixture.fixture_openroad(d), "-no_init", "-exit", str(d / "t.tcl")], capture_output=True, text=True, timeout=60)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             txt = (d / "seen.rpt").read_text()
             return sum(1 for ln in txt.splitlines() if ln.startswith("Endpoint:"))
