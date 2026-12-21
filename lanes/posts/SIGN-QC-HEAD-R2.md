@@ -1566,3 +1566,19 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
 - Base re-checked at write time: 6c880c1135e2 (757 rows), unchanged.
 - New master sha256 5740e87f9a9020b74a9ff931f6576b7612931b95a07a501029e98f13d5a93f0d, 772 lines; read-back = old + appended bytes.
 - Hub mirror (pid 910609 loop, not touched) showed the same sha and 772 lines 80 s later.
+
+## 2026-12-21 09:0xZ SIGN-QC-HEAD-R2: the two stale intel3 staged slots (COORD)
+- Who staged them: MY lane. stage_sqh2.sh (12-17 roster regen) staged both for the now-retired driver_sqh2.sh, todo ~/sweep2/todo_sqh2_1217_intel3.tsv:
+  - kv3_hg_v1p2: db 8ab4362a15e93634, staged 12-17 07:44.
+  - kv3_hg_v1p3__r8c662a835: db bd1554528d094f11, staged 12-18 16:04.
+  Both are 6.5 GB copies; the sha matches STAGED.ok.
+- State: NO OK row and NO harvested result.json for either sha.
+  - Each has three FAILED-rc1 ladder rows (64 / 110 / 140, the 140 one "final").
+  - Cause in run.log: subprocess.TimeoutExpired in the drc_truth container step (105 GB container). This is the old 5400 s timeout; driver_v5 now passes OT_DRC_TRUTH_TIMEOUT=21600.
+  - driver_sqh2 (retired) never set STAGED.ok aside, so the markers stayed and blocked my one-ahead stager.
+- Action: NOT deleted (unfinished work).
+  - Queued: RETRY=1 driver_v5 intel3 on both, ladder 140 (driver_v5's 21600 s timeout). It starts as soon as the three intel3 QC re-judge units have rows.
+  - On OK the driver removes its own staged odb + STAGED.ok. Rows and harvest get posted; any copy left after a GIVEN-UP is deleted by exact path with ot-delete after ps.
+- Source fix: ~/sqh2/stage_sqh2_v2.sh. Any STAGED.ok older than 6 h is REPORTED in the stager log and NOT counted in the AHEAD rule; it never deletes.
+  - Tested live on intel3: stale 2 (exactly these), fresh 1 (qfd_dv_s8_station_tail1_h16).
+  - The running stagers keep their file (never edit a running script); new launches use v2. AHEAD=3 on intel3 is the temporary fix.
