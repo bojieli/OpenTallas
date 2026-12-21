@@ -428,21 +428,36 @@ def pg_bad_pins(P,t):
     """[pin names] of t whose plan site breaks the PG access rule."""
     pins=t.get("clock",{}).get("landing_contract",{}).get("pins",[])
     return [p["name"] for p in pins if p.get("layer") and p.get("xy_um")
-            and not pg_pin_ok(P,t,p["layer"],on_track(P,p["layer"],*p["xy_um"]))]
+            and not _pin_pg_ok(P,t,p)]
 
 
-def _pin_inside(P,t,p,site=None):
-    """Check the emitted rectangle after snapping, including the separate die spine geometry for clock inputs."""
+def _pin_pg_ok(P,t,p,site=None):
+    """Preserve the plan guard and check forwarded inputs on the layer the kit uses."""
+    planned=on_track(P,p["layer"],*(p["xy_um"] if site is None else site))
+    if not pg_pin_ok(P,t,p["layer"],planned):return False
+    layer,xy,_,_=_placed_pin(P,t,p,site)
+    return (layer==p["layer"] and xy==planned) or pg_pin_ok(P,t,layer,xy)
+
+
+def _placed_pin(P,t,p,site=None):
+    """Return the layer, centre and dimensions io.tcl uses, including forwarded clock inputs."""
     edge=next((e for e in t.get("clock",{}).get("edge_clocks",[]) if e["port"]==p["name"]),None)
     if edge is not None and getattr(P,"layer_budget",None):
         import gen_phys as GP
         x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site))
-        width=GP.LAYER_W.get(P.layer_budget["partition_signal_max"],.04)
+        layer=P.layer_budget["partition_signal_max"]
+        width=GP.LAYER_W.get(layer,.04)
     else:
-        x,y=on_track(P,p["layer"],*(p["xy_um"] if site is None else site))
+        layer=p["layer"]
+        x,y=on_track(P,layer,*(p["xy_um"] if site is None else site))
         width=PIN_W_UM
     # io.tcl prints both coordinates and sizes to four decimal places.
     x,y,height=round(x,4),round(y,4),round(_pin_h(t,p["name"]),4)
+    return layer,(x,y),width,height
+
+
+def _pin_inside(P,t,p,site=None):
+    _,(x,y),width,height=_placed_pin(P,t,p,site)
     w,h=t["outline_um"]
     return min(x-width/2,w-x-width/2,y-height/2,h-y-height/2)>=-1e-8
 
@@ -455,13 +470,13 @@ def overlapping_pins(P,t):
     kept,out=[],[]
     for p in sorted(pins,key=lambda p:(p["name"] not in edge,p.get("kind")!="clock",p["name"])):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
-        xy=on_track(P,p["layer"],*p["xy_um"])
+        layer,xy,_,_=_placed_pin(P,t,p)
         if not t.get("hard") and not _pin_inside(P,t,p):
             out.append(p["name"])
             continue
         h=_pin_h(t,p["name"],pin_tall(P,t))
-        if any(l==p["layer"] and _pins_touch(xy,q,h,hq,pin_tall(P,t)) for l,q,hq in kept):out.append(p["name"])
-        else:kept.append((p["layer"],xy,h))
+        if any(l==layer and _pins_touch(xy,q,h,hq,pin_tall(P,t)) for l,q,hq in kept):out.append(p["name"])
+        else:kept.append((layer,xy,h))
     return out+[n for n in pg_bad_pins(P,t) if n not in out]
 
 
@@ -486,17 +501,18 @@ def separate_pins(P,tn):
     taken=[]
     for p in lc["pins"]:
         if not p.get("layer") or not p.get("xy_um") or p["name"] in move:continue
-        xy=on_track(P,p["layer"],*p["xy_um"])
-        if outside and p["name"] in edge:
-            xy=GP._snap_tap(P,*edge[p["name"]]["tap_um"])
-        taken.append((p["layer"],xy,_pin_h(t,p["name"],tall)))
+        layer,xy,_,_=_placed_pin(P,t,p)
+        taken.append((layer,xy,_pin_h(t,p["name"],tall)))
     for name in move:
-        layer=pins[name]["layer"];x0,y0=on_track(P,layer,*pins[name]["xy_um"])
+        layer,(x0,y0),_,_=_placed_pin(P,t,pins[name])
         along_x=min(y0,h-y0)<=min(x0,w-x0)    # nearest face S/N: slide in x; E/W: slide in y
-        if not pg_pin_ok(P,t,layer,(x0,y0)):
+        declared=pins[name]["layer"]
+        planned=on_track(P,declared,*pins[name]["xy_um"])
+        blocked=not pg_pin_ok(P,t,declared,planned)
+        if blocked or not pg_pin_ok(P,t,layer,(x0,y0)):
             # PG-AWARE-1: slide along the pin's own layer (a vertical pin moves in y onto legal tracks of the layer
             # below); 2.16 = half the M5/M6 pair pitch, never a multiple of 4.32 (FABLE-HARD-QCHEAD dead end)
-            along_x=bool(P.layers.get(layer,{}).get("dir")=="H") if getattr(P,"layers",None) else False
+            along_x=bool(P.layers.get(declared if blocked else layer,{}).get("dir")=="H") if getattr(P,"layers",None) else False
         sites=[]
         # T7: a scalar centre on the outline leaves half the metal outside. First try the same
         # track inset from the outline. A PG snap can leave the margin, so check the result too.
@@ -506,8 +522,8 @@ def separate_pins(P,tn):
         def legal(q):
             if not (.432<=q[0]<=w-.432 and margin<=q[1]<=h-margin):return None
             q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
-            xy=on_track(P,layer,*q)
-            if not _pin_inside(P,t,pins[name],q) or not pg_pin_ok(P,t,layer,xy):return None
+            _,xy,_,_=_placed_pin(P,t,pins[name],q)
+            if not _pin_inside(P,t,pins[name],q) or not _pin_pg_ok(P,t,pins[name],q):return None
             if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,tall),hb)
                    for l,b,hb in taken):return q
             return None
@@ -527,7 +543,9 @@ def separate_pins(P,tn):
             # A full band stops that one type at its GRT, never every consumer of the plan: the site stays as planned.
             print(f"LANDING_PIN_SITE_FULL {tn}.{name}: no free site near {x0:g},{y0:g}, site kept",file=sys.stderr)
             taken.append((layer,(x0,y0),_pin_h(t,name,tall)));continue
-        q=list(sites[0]);pins[name]["xy_um"]=q;taken.append((layer,on_track(P,layer,*q),_pin_h(t,name,tall)))
+        _,xy,_,_=_placed_pin(P,t,pins[name],sites[0])
+        q=list(xy);pins[name]["xy_um"]=q
+        taken.append((layer,xy,_pin_h(t,name,tall)))
         if name in edge:edge[name]["tap_um"]=q
     return t
 

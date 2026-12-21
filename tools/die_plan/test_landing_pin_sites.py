@@ -217,3 +217,33 @@ def test_no_legal_rectangle_cannot_be_emitted():
     P.types["t"] = LC.separate_pins(P, "t")
     with pytest.raises(ValueError, match="t.outside: placed pin rectangle"):
         LC.io_tcl(P, "t")
+
+
+@pytest.mark.parametrize("layer", ["M6", "M7"])
+@pytest.mark.parametrize("clock_at_edge", [False, True])
+def test_forwarded_clock_uses_spine_layer_for_fixed_and_candidate_sites(layer, clock_at_edge):
+    # A forwarded input always occupies the top routing layer, even with an M6 landing declaration.
+    clk = _pin("fclk_in_a", 20.064, 0. if clock_at_edge else .416, "clock", "in")
+    clk["layer"] = layer
+    ctrl = _pin("ctrl", 20.064, .416 if clock_at_edge else 0.)
+    t = _plan([ctrl, clk], [dict(port=clk["name"], tap_um=clk["xy_um"])]).types
+    P = S.Plan(dict(die=dict(name="fixture", outline_um=[777.6, 518.4], reach_um=405),
+                    partition_types=t, partitions=[], ports=[], lanes=[]))
+    scalar = P.types["t"]["clock"]["landing_contract"]["pins"][0]
+    c = LC.on_track(P, "M7", *scalar["xy_um"])
+    f = GP.edge_clock_pins(P, "t")[0][1:3]
+    assert LC._site_clear(c, f, .432, .768)
+    assert LC.separate_pins(P, "t") is None
+
+
+def test_forwarded_clock_declared_on_m6_does_not_repeat_pg_moves():
+    clk = _pin("fclk_in_a", 23.584, 27.36, "clock", "in")
+    clk["layer"] = "M6"
+    t = _plan([clk], [dict(port=clk["name"], tap_um=clk["xy_um"])]).types
+    t["t"]["pg_pin_rule"] = True
+    P = S.Plan(dict(die=dict(name="fixture", outline_um=[777.6, 518.4], reach_um=405),
+                    partition_types=t, partitions=[], ports=[], lanes=[]))
+    xy = GP.edge_clock_pins(P, "t")[0][1:3]
+    assert LC.pg_pin_ok(P, P.types["t"], "M7", xy)
+    assert not LC.pg_bad_pins(P, P.types["t"])
+    assert LC.separate_pins(P, "t") is None
