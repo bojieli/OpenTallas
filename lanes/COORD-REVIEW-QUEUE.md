@@ -87457,3 +87457,8 @@ QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private
 - 2026-12-21 00:18 PST DONE 00:17 hourly: 641 any / 503 current (+0 / +1 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 00:19 PST trend: epyc10 scratch2 565820 MB (floor 50 GB), epyc14 scratch2 1721717 MB (floor 150 GB).
 - 2026-12-21 00:19 PST FLEET load table: 2026-12-21T08:19:00Z | intel2 247.51/112 208GB MemAvailable, disk 90% used | epyc7 80.19/96 591GB MemAvailable, disk 50% used | epyc8 198.64/96 746GB MemAvailable, disk 98% used | epyc9 50.32/96 583GB MemAvailable, disk 82% used | epyc10 35.89/96 532GB MemAvailable, disk 93% used | epyc13 47.40/96 610GB MemAvailable, disk 65% used | epyc14 20.51/96 683GB MemAvailable, disk 77% used | intel3 28.66/112 766GB MemAvailable, disk 92% used
+## 2026-12-21 08:4xZ SIGN-QC-HEAD-R2: hd_turn_a ECO db 4a981d6631ad exported SIGNED
+- INDEX row: s81_head hd_turn_a t, record aed851dbf72f5e1c..., db 4a981d6631ad3f5c..., dir s81_head/hd_turn_a__ax_4a981d6631, annotation "R-MINIMAL SIGNED TT 145.64 FF -105.67" (not TIER-ROUTED: export gate passed).
+- Judged sweep: real 0, 13 markers (12 class A, 1 class C), hub markers/hd_turn_a/4a981d6631ad/result.json (sha256 ded2c3985a4e1bf6). Its drc_truth copy so/drc_truth_4a981d6631ad.json satisfied the export gate.
+- Pin dump: 1162 pins, identical to the counted pins; COUNT-AUDIT reads FITS 0/0/0 vs ports_HEAD.
+- Sent to COUNT-AUDIT for the DIE-BOUND repoint (line 13 -> 4a981d6631ad), the DIE-FIT row and SWAP-ALLOWED if the guard asks. I wrote nothing.

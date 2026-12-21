@@ -1554,3 +1554,9 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
   2. Export ONCE, OT_AUTO_EXPORT=1 on that one command, s81_head / hd_turn_a / t.
   3. Fresh pin dump of the new db: it shares the counted pins, so it must FIT ports_HEAD (1162).
   4. Send COUNT-AUDIT the INDEX row + dump.
+
+## 2026-12-21 08:4xZ SIGN-QC-HEAD-R2: hd_turn_a ECO db 4a981d6631ad exported SIGNED
+- INDEX row: s81_head hd_turn_a t, record aed851dbf72f5e1c..., db 4a981d6631ad3f5c..., dir s81_head/hd_turn_a__ax_4a981d6631, annotation "R-MINIMAL SIGNED TT 145.64 FF -105.67" (not TIER-ROUTED: export gate passed).
+- Judged sweep: real 0, 13 markers (12 class A, 1 class C), hub markers/hd_turn_a/4a981d6631ad/result.json (sha256 ded2c3985a4e1bf6). Its drc_truth copy so/drc_truth_4a981d6631ad.json satisfied the export gate.
+- Pin dump: 1162 pins, identical to the counted pins; COUNT-AUDIT reads FITS 0/0/0 vs ports_HEAD.
+- Sent to COUNT-AUDIT for the DIE-BOUND repoint (line 13 -> 4a981d6631ad), the DIE-FIT row and SWAP-ALLOWED if the guard asks. I wrote nothing.
