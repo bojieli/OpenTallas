@@ -86119,3 +86119,4 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
   - epyc7 pid 1658195 388 h lane COL-BFT (last post 364 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 387 h lane CODEX-H2 (last post 382 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 387 h lane QC-WAVE (last post 385 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-21 14:18 PST DONE 14:17 hourly: 641 any / 503 current (+0 / +0 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
