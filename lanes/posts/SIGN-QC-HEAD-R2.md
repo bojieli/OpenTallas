@@ -1409,3 +1409,14 @@ Memory sampler caveat:
 | 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
 | 2026-12-20T00:05Z | 29 | 15 | 0 | 14 | 173 | 56 | 0 | 117 | 71 | +5 |
 | 2026-12-21T00:05Z | 29 | 15 | 0 | 14 | 174 | 58 | 0 | 116 | 73 | +2 |
+
+## 2026-12-21 06:5xZ SIGN-QC-HEAD-R2 R92 L24/L25 registration (before any launch)
+Independent PRODUCTION re-sign (signoff.py run, rt/current, my own copy, sha-checked) + my own judged sweep (driver_v5 + harvest_v2 on intel3) of two Codex private dbs. Own subdir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/r92/<unit> on intel3 (sweep) and epyc14 (re-sign); not epyc13.
+1. HEAD hd_turn_a b3cef4d1c5c026b7 (epyc8 flow-canary s81_head_c147f1181_1220_114553_702168 gen/hd_turn_a s2close/i0_pads/eco/so_run base; kit gen/hd_turn_a).
+   PREDICTION: re-sign SIGNED (Codex so_out says SIGNED, DRC 0); judged sweep real 0 (Codex truth real 0 / 4 markers).
+   FALSIFIER: re-sign NOT SIGNED, or judged real > 0, or report_markers != 4 -> no credit claim, hand the reason back; no second try without COORD.
+   Note: so_out has REFUSED-COUNTED-NAME (second db of counted hd_turn_a 7abdc4548b41): any credit needs COORD SWAP-ALLOWED / DIE-BOUND rows; I write none.
+2. QC325 cbx_q10__cl94a12200_h 214f3ab84a1260dc (epyc9 CODEX-QC325-1220/fixed/drt/finished.odb; kit fixed/canonical/subject/kit).
+   Codex's own evidence already says NOT clean: truth.json real 5 / 319 markers, canonical/subject/NOT_RELEASEABLE_5_DRC, signoff NOT SIGNED (hold_ff WNS -53.63 ps).
+   PREDICTION: re-sign NOT SIGNED (hold_ff), judged real 5. FALSIFIER of the "+1" hope: any of those -> not creditable; I report it, no repair launched by me (Codex arm).
+Memory: re-sign 96 GB (hd_turn_a), 128 GB (QC325, 310k cells); sweep driver_v5 ladder from 64 GB.
