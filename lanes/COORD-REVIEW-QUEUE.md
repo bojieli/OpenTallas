@@ -86843,3 +86843,4 @@ Notes: (1) No ERROR/Killed/OT_GRT_STOP line in any of the five (grep empty) - th
   NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 41.2 h: no stage log, cpu idle 0.0 cores, job 41.2 h (hung)
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 27.5 h: no stage log, cpu idle 0.0 cores, job 27.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 41.5 h: no stage log, cpu idle 0.0 cores, job 41.5 h (hung)
+- OPS-LANE 22:52 PST trend: epyc10 scratch2 613106 MB (floor 50 GB), epyc14 scratch2 1753262 MB (floor 150 GB).
