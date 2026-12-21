@@ -13,6 +13,52 @@ import gen_phys as G
 import io_hold_qualification as IO
 import kit_contract as KC
 import schema as S
+import sdc_lint
+
+
+def stale_receipt(name):
+    """Only top-level results belong to the rebuilt partition."""
+    return re.fullmatch(
+        r"(?:io_hold_parent.*|signoff.*|kit_signoff_bind.*|pg_macro_reach.*|pg_rail_check.*|"
+        r"pg_pin_check.*|face_guard.*|pin_audit.*|preflight.*|kit_preflight.*|stage1.*)"
+        r"\.(?:json|tsv|rpt|log)(?:\..*)?|s2close|so_out|so_run|signoff|stage1|stage2", name
+    ) is not None
+
+
+def timing_inputs(kit, p, tn, pins):
+    lint = kit / "sdc_lint.json"
+    require(lint.is_file(), "missing hold context")
+    ctx = json.loads(lint.read_text())
+    expected = sdc_lint._io_hold_ctx(p, tn).get("hold_in_min_ports_ps")
+    require(ctx.get("hold_in_min_ports_ps") == expected, "hold port context changed")
+    require(ctx.get("ring_clock_ports", []) == sorted(G.ring_writer_clocks(p, tn)), "ring clocks changed")
+    require((kit / "constraint.sdc").read_bytes() == G.sdc(p, tn, pins).encode(), "TT or ring constraints changed")
+    ff = G.core_tap_ff_sdc(p, tn) + G.edge_clock_latency_tcl(p, tn, "ff")
+    overlay = kit / "core_taps_ff.sdc"
+    require((overlay.read_bytes() if overlay.exists() else b"") == ff.encode(), "FF constraints changed")
+    return expected
+
+
+def clock_placements(kit, c, b, t, p):
+    mk = (kit / "config.mk").read_text().splitlines()
+    settings = [r for r in mk if "IO_CONSTRAINTS" in r and not r.lstrip().startswith("#")]
+    require(settings == ["export IO_CONSTRAINTS = /work/io.tcl"], "ambiguous IO_CONSTRAINTS")
+    physical, error = KC._physical_clock_layer(b)
+    require(not error and physical == p.layer_budget["partition_signal_max"], "physical clock layer differs")
+    landing = kit / "landing_contract.json"
+    require((json.loads(landing.read_text()) if landing.exists() else None) == c.get("landing_contract"),
+            "landing contract differs")
+    for tap in b["clock"]["core_taps"]:
+        core = next((v for v in t.get("hard_cores", []) if G._core_is(v, tap["inst"])), {})
+        access = core.get("clock_entry_access")
+        require(access == tap.get("clock_entry_access") and (not access or access["pin"] == tap["pin"]),
+                "core clock access changed")
+    errors, report = KC._partition_clock_pin_geometry(kit, b)
+    require(not errors, str(errors[:3]))
+    ports = {r["name"] for r in b["clock"]["taps_snapped"] + b["clock"].get("edge_clocks", [])}
+    active = [n.strip("{}") for n in re.findall(r"^\s*place_pin\s+-pin_name\s+(\S+)", (kit / "io.tcl").read_text(), re.M)]
+    require(all(active.count(n) == report["placements"].get(n) == 1 for n in ports), "missing or duplicate physical clock")
+    return ports
 
 
 def require(ok, message):
@@ -28,6 +74,7 @@ def index(rows, key):
 
 def refresh(kit, plan, tn):
     kit, plan = Path(kit), Path(plan)
+    require(not any(stale_receipt(f.name) for f in kit.iterdir()), "stale signoff receipt")
     path = kit / "budget.json"
     require(not path.is_symlink(), "symlinked budget")
     before = path.read_bytes()
@@ -71,22 +118,21 @@ def refresh(kit, plan, tn):
     old["sink_taps"] = G.T.report(p, tn)["taps"]
     require(index(old["sink_taps"], "name").keys() == index(rows, "name").keys(), "sink taps differ")
     old.update(tap_um=c["tap_um"], tap_mode=c["tap_mode"], tap_pitch_um=S.tap_pitch(p, tn), grid_taps=grid)
+    hold_ports = timing_inputs(kit, p, tn, json.loads((kit / "pins.json").read_text()))
     parent = None
     if "io_hold" in b:
         h = b["io_hold"]
         require(set(h) == {"mode", "requires_parent", "plan_sha256"} and h["mode"] == "sender_min"
                 and h["requires_parent"] is True and G.io_hold_mode(p, tn) == "sender_min", "unsupported hold mode")
+        require(hold_ports and re.fullmatch("[a-f0-9]{64}", str(h["plan_sha256"])), "missing hold proof inputs")
         constraints = G.io_hold_tcl(p, tn)
         require(constraints and (kit / "io_hold.tcl").read_bytes() == constraints.encode(), "hold constraints changed")
         parent = {"previous": h["plan_sha256"], "required": IO.plan_digest(p.raw)}
         h["plan_sha256"] = parent["required"]
     else:
-        require(not G.io_hold_tcl(p, tn) and not G.ring_hold_obligation(p, tn) and not (kit / "io_hold.tcl").exists(),
+        require(not hold_ports and not G.io_hold_tcl(p, tn) and not G.ring_hold_obligation(p, tn) and not (kit / "io_hold.tcl").exists(),
                 "hold obligations missing")
-    errors, report = KC._partition_clock_pin_geometry(kit, b)
-    require(not errors, str(errors[:3]))
-    ports = {r["name"] for r in snap + edges}
-    require(ports <= set(report["placements"]), "unverified clock pins")
+    ports = clock_placements(kit, c, b, t, p)
     after = (json.dumps(b, indent=1) + "\n").encode()
     path.write_bytes(after)
     return dict(before=hashlib.sha256(before).hexdigest(), after=hashlib.sha256(after).hexdigest(),

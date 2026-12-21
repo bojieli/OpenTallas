@@ -129,7 +129,7 @@ def is_stale_top(rel):
     return bool(rel.parts) and ((len(rel.parts) == 1 and STALE_TOP.match(rel.parts[0]) is not None) or rel.parts[0] in STALE_DIRS)
 
 
-def copy_kit(src, out, keep_run=False, stripped=None):
+def copy_kit(src, out, keep_run=False, stripped=None, refresh_budget_geometry=False):
     src, out = Path(src), Path(out)
     if out.exists():
         raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
@@ -139,6 +139,12 @@ def copy_kit(src, out, keep_run=False, stripped=None):
         rel = p.relative_to(src)
         if rel.parts and rel.parts[0] in SKIP_TOP:
             continue
+        if refresh_budget_geometry:
+            from rebuild_budget import stale_receipt
+            if stale_receipt(rel.parts[0]):
+                if len(rel.parts) == 1:
+                    stripped.append(str(rel))
+                continue
         if is_stale_top(rel) or str(rel) == OLD_MANIFEST:
             if len(rel.parts) == 1 or rel.parts[0] not in STALE_DIRS:
                 stripped.append(str(rel))
@@ -682,7 +688,7 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change, accept_lib_change, allow_git_head_views)
     before = tree_shas(src)
     stripped = []
-    ncopied = copy_kit(src, out, keep_run, stripped)
+    ncopied = copy_kit(src, out, keep_run, stripped, refresh_budget_geometry)
     apply_views(out, views)
     if new:
         install_driver(new, out)
