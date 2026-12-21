@@ -85364,3 +85364,5 @@ intel3: codex-dsdv-t7-repair-1221.service
 - OPS-LANE 11:38 PST trend: epyc10 scratch2 605845 MB (floor 50 GB), epyc14 scratch2 1660922 MB (floor 150 GB).
 - OPS-LANE 11:38 PST trend: intel3 scratch2 278032 MB.
 - 2026-12-21 11:40 PST FLEET epyc8 disk 11:40 PST: 98% used, 166 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 11:43 PST trend: epyc10 scratch2 605845 MB (floor 50 GB), epyc14 scratch2 1660922 MB (floor 150 GB).
+- OPS-LANE 11:43 PST trend: intel3 scratch2 278032 MB.
