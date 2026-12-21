@@ -319,7 +319,7 @@ def pin_eol_fix(lef_in, lef_out, layers=STALE_LAYERS, drop_duplicates=True):
     return dict(moved=len(move), pins=len(ins), before=pin_eol_findings(lef_in), after=pin_eol_findings(lef_out))
 
 
-def regrow(lef_in, lef_out, layers, extra=None):
+def regrow(lef_in, lef_out, layers, extra=None, *, wide_obs_clearance=False):
     """v3 (Fable 11-25, = KV-PC-ABSTRACT v3): grow each OBS rect of `layers` by max(min spacing, pitch) (= merge gap 2 x pitch / 2),
     clip to the outline, merge, cut ONLY each signal pin's own shape (foreign metal and its spacing stay OBS), regrow slivers
     below the layer min width in place (never over a pin, never outside the macro) -> lef_out; -> per-layer stats"""
@@ -346,7 +346,11 @@ def regrow(lef_in, lef_out, layers, extra=None):
         clear = list(sig_pins.get(L, []))
         # PIN-EOL: grown OBS stops EOL_CLEAR short of every signal pin shape; real foreign metal inside that band stays OBS
         # at its exact (signed, DRC-clean) geometry: never exposed, never grown into the pin's line-end keep-out
-        zone = _grow(clear, _nm(EOL_CLEAR.get(L, 0.048)), Wn, Hn)
+        # ASAP7 M4/M5 parallel spacing rises to 72 nm at width 25 nm.
+        # A 24 nm jog 72 nm from a pin can otherwise become a synthetic
+        # 72 nm obstruction 48 nm away. Preserve all exact metal below.
+        clearance = 72 if wide_obs_clearance and L in ("M4", "M5") else _nm(EOL_CLEAR.get(L, 0.048))
+        zone = _grow(clear, clearance, Wn, Hn)
         # PIN-VIA 11-25 (hd_host_e re-route DRT-0073 in_data[127]): the grown halo of two real M6 wires 98 nm apart merged over
         # an M5 pin and left it no via landing; the halo is also cut over the signal pins of the layers below/above
         # (real metal there stays exact), so a pin keeps every access the real metal allows
@@ -655,7 +659,8 @@ def cut_lint(lef, cuts, near=CUT_NEAR_NM):
     return {cl: dict(core_selected=len(rs), view_obs=len(have.get(cl, ()))) for cl, rs in want.items() if not have.get(cl)}
 
 
-def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=None, require_cuts=False):
+def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=None, require_cuts=False, *,
+         wide_obs_clearance=False):
     """splice exact OBS of the blanket or stale routing layers (M4-M7), regrow, check, then add the core's cuts at the pins as
     cut OBS (--cuts) -> rc (0 ok, 1 nothing to do, 2 refused)"""
     base, detail, out = Path(base), Path(detail), Path(out)
@@ -749,7 +754,9 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
     _, _, _, bp0 = layer_rects(tmp)
     extra = {L: K.union_minus(xp0.get(L, []), bp0.get(L, [])) for L in sel}
     rec["pin_metal_to_obs"] = {L: len(v) for L, v in extra.items() if v}
-    rec["regrow"] = regrow(tmp, out, sel, extra)
+    if wide_obs_clearance:
+        rec["wide_obs_clearance_nm"] = {L: 72 for L in sel if L in ("M4", "M5")}
+    rec["regrow"] = regrow(tmp, out, sel, extra, wide_obs_clearance=wide_obs_clearance)
     tmp.unlink()
     _stage("check")
     # the check compares against the base with the same merged pin rects (only RECT lines added inside PIN sections)
@@ -876,6 +883,8 @@ def main(argv=None):
     f.add_argument("--layers", default="auto")
     f.add_argument("--pin-stack", help="pinstack_def.py json of the signed core DEF (same-net metal at each pin -> PIN)")
     f.add_argument("--cuts", help="the core's cuts (AE_CUTS_ODB export): those at the pins become cut-layer OBS")
+    f.add_argument("--wide-obs-clearance", action="store_true",
+                   help="keep synthetic M4/M5 OBS growth 72 nm from same-layer signal pins, preserving exact metal")
     f.add_argument("--require-cuts", action="store_true",
                    help="refuse (rc 2) when no --cuts are offered, instead of publishing a view with no cut layer")
     cl = sub.add_parser("cut-lint", help="FAIL when a view omits a cut layer its own core has at a pin stack or the outline")
@@ -894,7 +903,8 @@ def main(argv=None):
     t.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "form":
-        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack, a.cuts, a.require_cuts)
+        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack, a.cuts, a.require_cuts,
+                    wide_obs_clearance=a.wide_obs_clearance)
     if a.cmd == "cut-lint":
         miss = cut_lint(a.lef, json.loads(Path(a.cuts).read_text()))
         print(json.dumps(dict(lef=a.lef, lef_sha256=A._sha(a.lef), cuts=a.cuts, cuts_sha256=A._sha(a.cuts),
