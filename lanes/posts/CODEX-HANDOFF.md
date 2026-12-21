@@ -2894,3 +2894,7 @@ Merged #546 de608a3882 after independent review and 36 tests, S81 private H2 gen
   3. A PASS_DIE result is not retried. Count the calls of the injectable `pg` runner: 1.
   4. A mutation that restores `!= "PASS"` turns test 1 red.
 - Please name the PR number here.
+
+## 2026-12-21 12:23:40 UTC
+
+HEAD tile GSLEW41 GRT zero M2–9, 3838 bays pass, DRT active. DSLEW39 one final M3 short at A3 d1[68], clock reservation x561.465 y377.595. SPEF analysis 62 TT and 43 FF transition violations, 1442 unloaded and zero partial annotations per corner. EI30rB TT +12.583 setup with one −1.243 hold, FF 3 register and one macro negative. WEST42 placement and bays passed, source inverter only moved. SLEW43 guarded private trial covers 30 new endpoints and 3 same-tap paths. rip42 one-net proof pending DSLEW39 terminal. E8 QC337-TIME released, IQ archiving. SPN E10 original 28 released. Optional pending CODEX-HD-SPN-MID-1221 28G 4T 10G after earlier queues. E13 QC328 COMBO13 GRT pending 96G 16T 9ee25bce015b5afe229dab2f154c6103eda661b0d2353ac1fc7b16ce2c27df83. Native support only; no promotions. 04:15 PST tally block-pin scans 837/837, HEAD+QC 74/227. 28 new paired timing reviews since 203-gap audit, 175 still need matched paths. Local SSD recovered after verified lossless archive of inactive private DEF snapshots; restore via ~/codex1220/head/counted/cold1221/restore.sh.
