@@ -152,3 +152,48 @@ def test_pressure_mode_is_sealed_without_runtime_environment(tmp_path, monkeypat
         U.install(tmp_path)
     assert (tmp_path / "config.mk").read_bytes() == cfg
     assert (tmp_path / U.TCL).read_bytes() == contents
+
+
+@pytest.mark.parametrize("line", [
+    "export PRE_DETAIL_PLACE_TCL := /work/user.tcl",
+    "export PRE_DETAIL_PLACE_TCL += /work/user.tcl",
+    "export PRE_DETAIL_PLACE_TCL ?= /work/user.tcl",
+    "PRE_DETAIL_PLACE_TCL = /work/user.tcl",
+    "export PRE_DETAIL_PLACE_TCL = $(PRE)",
+    "export PRE_DETAIL_PLACE_TCL = /work/user.tcl;exit",
+    "export PRE_DETAIL_PLACE_TCL = /work/missing.tcl",
+    "export PRE_DETAIL_PLACE_TCL = /work/../user.tcl",
+    "export PRE_DETAIL_PLACE_TCL = /work/user.tcl \\",
+    "ifeq (x,x)\nexport PRE_DETAIL_PLACE_TCL = /work/user.tcl\nendif",
+    "override export PRE_DETAIL_PLACE_TCL = /work/user.tcl\nexport PRE_DETAIL_PLACE_TCL = /work/user.tcl",
+    "override export DETAIL_PLACEMENT_ARGS := -use_diamond_legalizer",
+    "export DETAIL_PLACEMENT_ARGS = -other # -use_diamond_legalizer",
+    "override export DETAIL_PLACEMENT_ARGS =\nexport DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer",
+])
+def test_pressure_rejects_ambiguous_make_before_mutation(tmp_path, monkeypatch, line):
+    monkeypatch.setenv("OT_DPL_ROW_SEED", "pressure")
+    cfg = tmp_path / "config.mk"
+    (tmp_path / "user.tcl").write_text("puts original\n")
+    text = f"export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer\n{line}\n"
+    cfg.write_text(text)
+    if "# -use_diamond" in line:
+        assert not U.install(tmp_path)
+    else:
+        with pytest.raises(ValueError):
+            U.install(tmp_path)
+    assert cfg.read_text() == text
+    assert not (tmp_path / U.CHAIN).exists() and not (tmp_path / U.TCL).exists()
+
+
+def test_pressure_keeps_original_literal_hook_and_detects_stale_chain(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_DPL_ROW_SEED", "pressure")
+    (tmp_path / "user.tcl").write_text("puts original\n")
+    (tmp_path / "config.mk").write_text(
+        "export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer\n"
+        "override export PRE_DETAIL_PLACE_TCL = /work/user.tcl # source first\n")
+    assert U.install(tmp_path) and U.install(tmp_path)
+    chain = tmp_path / U.CHAIN
+    assert chain.read_text().splitlines()[-2:] == ["source /work/user.tcl", "source /work/dpl_unstick.tcl"]
+    chain.write_text("source /work/dpl_unstick.tcl\n")
+    with pytest.raises(ValueError, match="fresh kit"):
+        U.install(tmp_path)
