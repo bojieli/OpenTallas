@@ -1,0 +1,8 @@
+# DIE-LEP-PAIR-1221 (read-only lane DIE-LEP-PAIR, filed by COORD; the lane could not write files)
+EXTRACTED unless marked ESTIMATE.
+1. The HEAD die binds the vE28s LEF (sha a18a0f164d45...) through types hd_lep0N and hd_lep0N_w (origin/main 1607e5b5a7c2: physical/die_plan/s81_head/diecomp/die_input.json lines 81-82, 86-87; types/hd_lep0N.json:141, types/hd_lep0N_w.json:99). LEF: physical/die_plan/s81_head/cores/views/ot_s81hd_lep_pair_vE28s/ot_s81hd_lep_pair.lef (rst_n line 17140): rst_n M5 (399.384, 0.096) south, clk M5 (397.464, 0.24) south.
+2. Counted database 44c8f27e422f (record 68e0bd3c34b6): rst_n M5 (388.824, 246.24), clk (388.92, 246.24): core centre. Pin set identical to the old head_lep_pair_views_1101 LEF on 2142/2142 pins. Dump: evidence/RECORDS-HYGIENE/slot/odbx.jsonl.gz (raw odb gone: SELECTED-DB-1210.tsv:394).
+3. Earlier database 488b201207: rst_n centre, clk south; equals vE_1106 LEF on 2142/2142.
+4. DIE-FIT PIN-MOVED (line 310) is a REAL mismatch: rst_n and clk of the counted db are ~246 um from the bound LEF and plan (ports_HEAD rst_n[0] M5 (399.384, 0.042)). Against the plan's 2136 common pins vE28s matches 2136/2136, every other source 2135.
+5. DIE-BOUND.tsv line 2 (COORD 12-08) is wrong about 44c8 (says rst_n south; it is at the centre). ESTIMATE: written against the older LEF lineage before vE28s was bound.
+6. Count-integrity finding: the counted 44c8 was built to the old 1101 pin layout, not the vE28s view the die binds. Not confirmed whether it blocks integration (depends on whether compose re-seats the pin). Not checked: who authored vE28s and why it moved rst_n and clk.

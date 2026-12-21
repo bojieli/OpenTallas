@@ -2650,3 +2650,13 @@ HEAD PAD2 post-CTS and CA1 projection at actual estimated tap loads show zero in
 Replacement QC328 registration supersedes earlier COMBO13 entries.
 QC328 COMBO13 PLACE epyc13 96G 8T cf218eb568ccb6f55220ad437dbdcf319b37fb5375b5be6b8c2e100293393536
 QC328 COMBO13 BIND2 epyc13 48G 2T 730b677b7d6cf8fe49980208b54d253f61ec7b29d4cda76f4d843c9f19c3626e
+
+## 2026-12-21 07:38:47 UTC
+
+119 verified first-parent merges through beb85b9bcd1. #519 preserves literal PRE_CTS_TCL hooks and rejects ambiguous assignments under opt-in seeding.
+
+HEAD PAD2 GRT ba3e3016 reached two residual zero-capacity bins and zero antenna hits. With GPS1 parent clocks and per-tap GRT loads there are 3 TT setup misses and 44 FF holds. The separate IO21 post-CTS trial clears 568 input and 574 output holds at the measured pin-register reference. Neither is signed.
+
+QC328 replacement after #519 promotion
+QC328 COMBO13 PLACE epyc13 96G 8T 29075286540b8320dcda0844644238b061c2a799852eb0c58c169d6783a3c82c
+QC328 COMBO13 BIND2 epyc13 48G 2T 0b8a341ea7a660c6af862168622bdff67cf6508d98a628d231a1e96c94fec89c
