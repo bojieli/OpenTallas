@@ -614,3 +614,4 @@ HEAD	hd_turn_a	no	no	4a981d6631ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row
 KV	kv3_hgi_v7	no	no	57f831116cf6	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_st_turn	no	no	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 S81	dsdv_slice_c1x_C__t1	yes	no	ed712f9ec241	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	cbx_q10__cl94a12200_h	yes	no	b46255cf0c0a	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
