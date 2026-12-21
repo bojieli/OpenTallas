@@ -85497,3 +85497,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
 - 2026-12-20 17:41 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 90 GB of 1007, scratch2 free 440 GB, load 337.09 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 17:42 PST trend: intel3 scratch2 301216 MB.
 - 2026-12-20 17:42 PST FLEET load table: 2026-12-21T01:42:12Z | intel2 335.60/112 90GB MemAvailable, disk 88% used | epyc7 220.18/96 245GB MemAvailable, disk 54% used | epyc8 154.98/96 615GB MemAvailable, disk 98% used | epyc9 12.80/96 869GB MemAvailable, disk 80% used | epyc10 31.81/96 551GB MemAvailable, disk 92% used | epyc13 44.02/96 510GB MemAvailable, disk 63% used | epyc14 21.41/96 554GB MemAvailable, disk 75% used | intel3 15.28/112 836GB MemAvailable, disk 92% used
+- OPS-LANE 17:43 PST trend: epyc10 scratch2 638817 MB (floor 50 GB), epyc14 scratch2 1797279 MB (floor 150 GB).
