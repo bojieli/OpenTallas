@@ -80,6 +80,17 @@ def test_the_small_files_travel_to_agidock_and_the_plan_is_rtx_bulk(tmp_path):
     assert u["kit_plan"]["path"].endswith("work/kit_plan.json") and u["kit_plan"]["size"] == 2
 
 
+def test_the_probe_names_the_binding_files_it_added_and_not_the_ones_main_already_carried(tmp_path):
+    kit, sod = plant(tmp_path)
+    r0 = json.loads((sod / "signoff.json").read_text())
+    r0["inputs"]["sdc"] = str(kit / "constraint.sdc")                                  # a record file on main (VIEWS-DRC 11-30)
+    (sod / "signoff.json").write_text(json.dumps(r0))
+    put(sod / "kit_env_provenance.json")                                              # and a sign-off-dir json
+    u = probe(tmp_path)
+    assert sorted(u["kit_binding_files"]) == ["config.mk", "kit_plan.json"], u["kit_binding_files"]
+    assert {"constraint.sdc", "sdc_lint.json", "kit_env_provenance.json"} <= {f for _, f in u["files"]}     # all travel, only the first two are best effort
+
+
 def test_a_21_mb_kit_plan_is_present_not_missing_in_default_and_strict(tmp_path):
     plant(tmp_path, sizes={"kit_plan.json": 21 * MB})
     for strict in (False, True):
@@ -185,9 +196,21 @@ def test_the_listed_unit_gets_one_runtime_log_line(monkeypatch):
 def test_a_strict_failure_is_logged_for_scan_and_counted_units(via):
     u = dict(via=via, host="epyc8", signoff="/s/signoff.json", record="c" * 64, die="S81", element="e", err="kit binding files missing (x): config.mk",
              kit_binding_missing=["config.mk"], kit_binding_fail=True)
-    line = AE.skip_note({}, u)
-    assert line and line.startswith("KIT-BINDING S81/e") and "REFUSED" in line and "config.mk" in line
+    L = {}
+    line = AE.skip_note(L, u)
+    assert line == "KIT-BINDING %s epyc8:/s/signoff.json skipped (strict, OT_EXPORT_KIT_BINDING): kit binding files missing (x): config.mk" % via     # host and path, not "-/-"
+    assert AE.skip_note(L, u) is None                                          # once per record, not on every tick of the 72 h window
     assert AE.skip_note({}, dict(u, kit_binding_fail=False)) is None            # an ordinary scan / counted skip stays silent
+
+
+def test_the_kit_binding_ledger_is_bounded():
+    old = 1000.0
+    L = {"kit_binding_said": {"old": old, "newer": old + AE.LANE_HOLD_SAY_S}}
+    AE.binding_note(L, dict(record="x", kit_binding_missing=["config.mk"]), "S81", "e")
+    assert set(L["kit_binding_said"]) <= {"newer", "x"} or "old" not in L["kit_binding_said"]
+    L2 = {"kit_binding_said": {"old": 1.0}}
+    AE.binding_note(L2, dict(record="x", kit_binding_missing=["config.mk"]), "S81", "e")
+    assert "old" not in L2["kit_binding_said"] and "x" in L2["kit_binding_said"]
 
 
 def test_a_strict_refusal_does_not_close_the_evidence_backfill_for_good(tmp_path, monkeypatch):
@@ -219,12 +242,15 @@ def test_edited_or_removed_binding_files_never_fail_the_pull_verification(tmp_pa
 
 
 def test_unreadable_binding_files_are_dropped_and_listed_but_a_core_file_still_stops_the_unit():
-    u = dict(files=[("/k", "6_final.odb"), ("/k", "signoff.json"), ("/k", "config.mk"), ("/k", "kit_plan.json")], kit_binding_missing=["sdc_lint.json"])
+    u = dict(files=[("/k", "6_final.odb"), ("/k", "signoff.json"), ("/k", "config.mk"), ("/k", "kit_plan.json")], kit_binding_missing=["sdc_lint.json"],
+             kit_binding_files=["config.mk", "kit_plan.json"])
     hs = {"/k/6_final.odb": ["a", 1], "/k/signoff.json": ["b", 1], "/k/config.mk": [None, "Permission denied"], "/k/kit_plan.json": [None, "No such file"]}
     dropped = AE.drop_unreadable_binding(u, hs)
     assert [f for _, f in dropped] == ["config.mk", "kit_plan.json"]
     assert u["files"] == [("/k", "6_final.odb"), ("/k", "signoff.json")] and u["kit_binding_missing"] == ["config.mk", "kit_plan.json", "sdc_lint.json"]
     assert AE.unreadable(u["files"], hs) == ""                                       # the unit goes on
+    already = dict(files=[("/k", "constraint.sdc")], kit_binding_files=[])                  # a record file on main (inputs.sdc): never dropped, still stops the unit
+    assert AE.drop_unreadable_binding(already, {"/k/constraint.sdc": [None, "gone"]}) == [] and AE.unreadable(already["files"], {"/k/constraint.sdc": [None, "gone"]})
     core = dict(files=[("/k", "signoff.json")])
     assert AE.drop_unreadable_binding(core, {"/k/signoff.json": [None, "gone"]}) == [] and AE.unreadable(core["files"], {"/k/signoff.json": [None, "gone"]})
 

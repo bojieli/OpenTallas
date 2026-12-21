@@ -82,7 +82,7 @@ def host_tar(d, fs):
 
 
 def is_bulk(name):
-    return os.path.basename(name).lower().endswith(BULK_SUFFIX) or os.path.basename(name) in KIT_BINDING
+    return os.path.basename(name).lower().endswith(BULK_SUFFIX) or os.path.basename(name) == 'kit_plan.json'
 
 
 def kit_binding_strict(environ=None):
@@ -91,10 +91,18 @@ def kit_binding_strict(environ=None):
     return str((os.environ if environ is None else environ).get('OT_EXPORT_KIT_BINDING', '')).strip().lower() in ('1', 'true')
 
 
+def deferred_binding(u):
+    """the kit binding files this unit's probe ADDED to the record (u['kit_binding_files']): best effort, after the INDEX row.  A file that was already a record file on main (inputs.sdc,
+    a sign-off-dir json) stays verified before the row, wherever its name is on the binding list"""
+    return set(u.get('kit_binding_files') or ())
+
+
 def sha_mismatches(shas, bulk_files, check_dir, stored=None):
-    """the files of a pulled unit whose stored sha differs from the hub's: a deferred file (bulk after the INDEX row, and every kit binding file) is best effort and never counted here"""
+    """the files of a pulled unit whose stored sha differs from the hub's.  Exactly the deferred files (bulk_files: the groups copied after the INDEX row) are not counted; every other
+    file, including a database that is not deferred (small-first off, stage_only), is compared"""
     stored = stored or stored_sha
-    return [f for f, s_ in shas.items() if not (bulk_files and is_bulk(f)) and stored(check_dir, f) != s_]
+    deferred = {f for fs in bulk_files.values() for f in fs}
+    return [f for f, s_ in shas.items() if f not in deferred and stored(check_dir, f) != s_]
 
 
 def binding_note(L, u, die, el):
@@ -103,9 +111,12 @@ def binding_note(L, u, die, el):
     if not (miss or over or u.get('kit_binding_fail')):
         return None
     said = L.setdefault('kit_binding_said', {})
+    now = time.time()
+    for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:        # bounded like lane_hold_said
+        del said[k_]
     if u.get('record') in said:
         return None
-    said[u.get('record')] = time.time()
+    said[u.get('record')] = now
     if u.get('kit_gone'):
         return 'KIT-BINDING %s/%s: kit gone (%s); its binding files are not archived with the record; export not blocked' % (die, el, u.get('kit_gone'))
     return 'KIT-BINDING %s/%s: kit files not archived with the record (missing: %s; over the small-file cap: %s); export %s' % (
@@ -505,8 +516,16 @@ def skip_note(L, u, now=None):
             return None
         said[u['record']] = now
         return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
-    if u.get('kit_binding_fail'):
-        return binding_note(L, u, u.get('die') or '-', u.get('element') or u.get('top') or '-') or '%s %s:%s skipped (kit binding, strict): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u.get('err'))
+    if u.get('kit_binding_fail') and isinstance(u.get('record'), str):
+        # a strict refusal returns before the die / element are known: name the unit by host and path, once per record
+        said = L.setdefault('kit_binding_said', {})
+        now = time.time() if now is None else now
+        for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:
+            del said[k_]
+        if u['record'] in said:
+            return None
+        said[u['record']] = now
+        return 'KIT-BINDING %s %s:%s skipped (strict, OT_EXPORT_KIT_BINDING): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u.get('err'))
     if u.get('via') == 'spool':
         return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
     return None
@@ -799,7 +818,7 @@ def unit(so, hint=None, counted=False, scan_hold=False):
     # MANIFEST.json records all three).  A small file over the cap is "over cap", never "missing".  Missing files are LISTED (kit_binding_missing; the drain logs one KIT-BINDING line)
     # and never block the export (OWNER: export never blocks waves).  Strict (KIT_BINDING_STRICT, the hub's OT_EXPORT_KIT_BINDING substituted by probe_script()): a signed export whose kit
     # directory is still there but lacks a file FAILS (err, printed by a scan).
-    kb_missing, kb_over = [], []
+    kb_missing, kb_over, kb_added = [], [], []
     for f in ("constraint.sdc", "sdc_lint.json", "config.mk", "kit_plan.json", "kit_env_provenance.json"):
         if f in have_f:
             if f == "kit_plan.json":
@@ -810,14 +829,15 @@ def unit(so, hint=None, counted=False, scan_hold=False):
             if not os.path.isfile(q):
                 continue
             if f == "kit_plan.json":
-                files.append((r, f)); have_f.add(f); o["kit_plan"] = dict(path=q, size=os.path.getsize(q)); break
+                files.append((r, f)); have_f.add(f); kb_added.append(f); o["kit_plan"] = dict(path=q, size=os.path.getsize(q)); break
             if os.path.getsize(q) < 20 << 20:
-                files.append((r, f)); have_f.add(f); break
+                files.append((r, f)); have_f.add(f); kb_added.append(f); break
             kb_over.append(f); break
         else:
             kb_missing.append(f)
     o["kit_binding_missing"] = kb_missing
     o["kit_binding_over_cap"] = kb_over
+    o["kit_binding_files"] = kb_added          # only these are best effort in the pull and on AGIdock: files already in the record on main stay verified
     if inp.get("kit") and not os.path.isdir(inp["kit"]):
         o["kit_gone"] = str(inp["kit"])
     if kb_missing and not tier and inp.get("kit") and os.path.isdir(inp["kit"]) and KIT_BINDING_STRICT:
@@ -1542,7 +1562,7 @@ def save_ledger(L):
     os.replace(tmp, p)
     pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes', 'superseded_die', 'codex_lift') if x in u})
+                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes', 'superseded_die', 'codex_lift', 'kit_binding_files') if x in u})
             for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
@@ -1607,8 +1627,9 @@ def export_agi_meta(u):
     mk = agi('mkdir -p %s/display' % shlex.quote(part))
     if mk.returncode:
         return 'mkdir failed: %s' % mk.stderr[-200:]
-    core = [(d, f) for d, f in meta_files(u) if f not in KIT_BINDING]
-    binding = [(d, f) for d, f in meta_files(u) if f in KIT_BINDING]
+    soft_names = deferred_binding(u)
+    core = [(d, f) for d, f in meta_files(u) if f not in soft_names]
+    binding = [(d, f) for d, f in meta_files(u) if f in soft_names]
     for files, sub, soft in ((core, '', False), ([tuple(x) for x in u.get('display') or ()], '/display', False), (binding, '', True)):
         groups = collections.OrderedDict()
         for d, f in files:
@@ -3000,7 +3021,7 @@ def send_rtx_verified(hub, report=None):
 def drop_unreadable_binding(u, hs):
     """the kit binding files the host could not hash (unreadable, removed or edited into an error since the probe) leave u['files'] and are listed in u['kit_binding_missing'];
     a core file of the record is left for unreadable() to refuse as before.  -> the dropped (dir, name) pairs"""
-    soft = [(d, f) for d, f in u['files'] if f in KIT_BINDING and (hs.get(os.path.join(d, f)) or [None])[0] is None]
+    soft = [(d, f) for d, f in u['files'] if f in deferred_binding(u) and (hs.get(os.path.join(d, f)) or [None])[0] is None]
     if soft:
         u['files'] = [x for x in u['files'] if x not in soft]
         u['kit_binding_missing'] = sorted(set(u.get('kit_binding_missing') or []) | {f for _, f in soft})
@@ -3537,8 +3558,9 @@ def rtx_pull(a):
         needs_copy = not os.path.exists(dest)
         small_first = SMALL_FIRST and u.get('mode') == 'host' and not u.get('stage_only')
         bulk_files = collections.OrderedDict()           # small-first: bulk files copied after the INDEX row (best effort)
+        soft_names = deferred_binding(u)
         for d, f in u['files']:
-            if (small_first and is_bulk(f)) or (u.get('mode') == 'host' and f in KIT_BINDING):
+            if (small_first and is_bulk(f)) or (u.get('mode') == 'host' and f in soft_names):
                 bulk_files.setdefault(d, []).append(f)
         if k in pending_lost():
             if needs_copy:
@@ -3578,7 +3600,7 @@ def rtx_pull(a):
                 err = None
                 groups = collections.OrderedDict()
                 for d, f in u['files']:
-                    if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)) and not f in KIT_BINDING:
+                    if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)) and not (u.get('mode') == 'host' and f in soft_names):
                         groups.setdefault(d, []).append(f)
                 for d, fs in groups.items():
                     src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)],
@@ -3633,8 +3655,13 @@ def rtx_pull(a):
                 fs = [f for f in fs if stored_sha(dest, f) != u['shas'][f]]
                 if not fs:
                     continue
-            err = copy_bulk(u['host'], d, fs, dest)
-            say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
+            # the kit binding files are a group of their own, tried once: a vanished one must not make the database group stream three times
+            main, soft = [f for f in fs if f not in soft_names], [f for f in fs if f in soft_names]
+            for part_files, tries in ((main, 3), (soft, 1)):
+                if not part_files:
+                    continue
+                err = copy_bulk(u['host'], d, part_files, dest, tries=tries)
+                say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
 
     pending.sort(key=lambda x: x.get('bytes', 0))          # small units first (an INDEX row never waits behind a big unit's bulk)
     def safe_pull(u):
