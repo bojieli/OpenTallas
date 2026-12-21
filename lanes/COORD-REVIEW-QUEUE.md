@@ -88390,3 +88390,13 @@ Launch: patched real_nets.py (sha 0ea9f93c...) copied over epyc10 hd_st_turn/rip
 QC328 COMBO13 PLACE epyc13 96G 8T df4cf8de34da7f23803f6c01d63c15df30a01c11e6675ef93ed94cb91274e45b
 Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibility required. E8 active Ben 72/20 plus Turn A retained 0.75 disk. Turn B 18/1.2 pending under separate fresh checks. #534 held on opt-in hook and resume defects. QRX C recovered, independent signed-source replay passed on staged replacement, parent checks pending.
 - 2026-12-21 02:09 PST 01:05 hourly: signed any plan 641 | current 503 (was 641/503 at 00:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-21 02:09 PST FLEET HOSTS TABLE 2026-12-21 02:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 541 / 1007 | 3701 | 90.45 / 96 | ? / ? | -
+  epyc8 | 790 / 1007 | 198 | 25.54 / 96 | ? / ? | -
+  epyc9 | 548 / 1007 | 1293 | 41.04 / 96 | ? / ? | -
+  epyc10 | 593 / 1007 | 537 | 28.88 / 96 | ? / ? | -
+  epyc13 | 655 / 1007 | 2602 | 36.98 / 96 | ? / ? | -
+  epyc14 | 570 / 1007 | 1657 | 13.24 / 96 | ? / ? | -
+  intel3 | 797 / 1007 | 268 | 27.22 / 112 | ? / ? | -
+  intel2 | 316 / 1007 | 318 | 232.65 / 112 | ? / ? | -
