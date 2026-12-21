@@ -88,10 +88,10 @@
  },
  "dsdv_eng_rr_h1.lef": {
   "base_sha256": "65f0fdaa2110de26cddde6e8aeeac24460f0b34ec1b8bf54221c435cf15b4eb8",
-  "sha256": "b287f4d58fb32d0b82f814896107221a90c46488c284c990c2db6420ac700223",
-  "md5": "516fa524cd53ad4f2b79d15790cb83bd",
+  "sha256": "c46d9fddaa1ac88852f7c27f5e7993e5b48803e02dc9de8e760c1c476864e66c",
+  "md5": "c359aa1f647bdd55e193d6e01848a9b5",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB fb5089a9f370 for dsdv_eng_rr_h1 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB fb5089a9f370 for dsdv_eng_rr_h1 (abstract_exact.py form, layers M4,M5, 663 V4 cut OBS, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
  },
  "dsdv_gunit_l0.lef": {
   "base_sha256": "882829706629dd1d4e554beec379f4a1b42985a8d4ee75d58b293bc736d8a6ed",
