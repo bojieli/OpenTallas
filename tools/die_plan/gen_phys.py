@@ -9600,6 +9600,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # (macro_grid_snap.py; OT_MACRO_GRID_SNAP=0 off; receipt macro_grid_snap.json)
         import macro_grid_snap as _MGS
         placed, snap_rows = _MGS.snap_all(placed, (w, h), _MGS.tracks_for(make_tracks_tcl(P)))
+        if (_KDR.cfg_of(t) or {}).get("v4n_channel"):
+            if macro_moves or tn != "kv3_pv_v4n":
+                raise ValueError("v4n_channel requires V4n with no other macro moves")
+            _KDR.check_v4n_snaps(placed, _MGS.tracks_for(make_tracks_tcl(P)))
         _MGS.write_receipt(kd, snap_rows)
         for r in snap_rows:
             print(f"OT_MACRO_GRID_SNAP type {tn}: {r['inst']} ({r['master']} {r['orient']}) {r['off_track_pins']} pin(s) "

@@ -69,7 +69,9 @@ def cfg_of(t):
         return None
     c = dict(DEFAULTS)
     if isinstance(v, dict):
-        unknown = set(v) - set(DEFAULTS)
+        unknown = set(v) - set(DEFAULTS) - {"v4n_channel"}
+        if type(v.get("v4n_channel", False)) is not bool:
+            raise ValueError("pad_ram.v4n_channel must be boolean")
         if unknown:
             raise ValueError(f"pad_ram: unknown keys {sorted(unknown)}")
         c.update(v)
@@ -299,9 +301,89 @@ def site(geom, target, placed, c):
     return None if best is None else (best[1], best[2])
 
 
+# The V4n VPORT and ASTK trunks independently choose the same four-consumer
+# centroid. Their residual flops and lockups meet between RAMs 0 and 2.
+# Only move these two RAMs after packing, never re-pack the other six.
+_V4N_CHANNEL = {
+    # index: (bus, physical width incl. strap, face, donor, trial, snapped)
+    0: ("i_vport_E_N_vo_d3", 544, "S", [1030.88, 672.32], [914.24, 737.12], [914.24, 737.10]),
+    2: ("i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p", 1025, "E",
+        [1030.88, 737.12], [1147.52, 819.20], [1147.52, 819.18]),
+}
+
+
+def _v4n_channel(chunks, t, pins, clocks, geom, c):
+    """Keep all stage counts, bit groupings and actual fanout. Reject drift before rewriting RTL."""
+    if (t.get("module") != "kv3_pv_v4n" or list(geom["outline"]) != [2160, 1520.64]
+            or len(chunks) != 8 or any(ch.get("kind") or ch.get("dead") for ch in chunks)
+            or (c["grid_um"], c["edge_um"], c["clear_um"], c["hop_um"]) != (4.32, 20, 20, 300)):
+        raise ValueError("v4n_channel requires the eight-ring V4n profile")
+    if len(clocks) != 174 or len({name for name, x, y in clocks if math.isfinite(x) and math.isfinite(y)}) != 174:
+        raise ValueError("v4n_channel missing clock or reset sites")
+    for i, ch in enumerate(chunks):
+        if ch["inst"] != f"u_pdram_{i}" or ch["physical_inst"] != f"u_bound.u_pdram_{i}.g_b[0].u_m":
+            raise ValueError("v4n_channel changed instance order")
+    for i, (bus, width, face, donor, trial, snapped) in _V4N_CHANNEL.items():
+        ch = chunks[i]
+        bits = [bit for name, bit, layer, x, y, side in pins if name == bus and side == face
+                and math.isfinite(x) and math.isfinite(y)]
+        if sorted(bits) != list(range(width)) or sum(name == bus for name, *_ in pins) != width:
+            raise ValueError(f"v4n_channel incomplete pins for {bus}")
+        stages = tuple(ch[k] for k in ("bits", "base", "lead", "ram_d", "trail", "resid"))
+        expected = (256, 131, 4, 127, 0, 896) if i == 0 else (128, 60, 5, 55, 0, 928)
+        expected_cores = [f"pvg{g}_p{p}" for g in (0, 2) for p in ((0, 2) if i == 0 else (1, 3))]
+        if (ch["bus"] != bus or ch["origin_um"] != donor or stages != expected or ch["cores"] != expected_cores
+                or ch["target"] != [1080, 691.2] or any(n not in geom["centre"] for n in ch["cores"])):
+            raise ValueError(f"v4n_channel stale placement or stage contract for {bus}")
+        fixed = geom["obstacles"] + list(c.get("keepout_um") or ())
+        for j, other in enumerate(chunks):
+            if i != j:
+                x, y = _V4N_CHANNEL[j][4] if j in _V4N_CHANNEL else other["origin_um"]
+                fixed.append((x, y, x + MACRO_UM[0], y + MACRO_UM[1]))
+        for x, y in (snapped, trial):
+            box = (x, y, x + MACRO_UM[0], y + MACRO_UM[1])
+            if not _free(box, fixed, c["clear_um"]) or not _free(box, geom["bands"], BAND_CLEAR_UM):
+                raise ValueError(f"v4n_channel obstructed site for {bus}")
+            cx, cy = x + MACRO_UM[0] / 2, y + MACRO_UM[1] / 2
+            px, py = geom["pins"][bus]
+            dist = abs(px - cx) + abs(py - cy)
+            off = abs(cx - 1080) + abs(cy - 691.2)
+            if math.ceil(dist / c["hop_um"]) != ch["lead"] + 1 or off > c["hop_um"]:
+                raise ValueError(f"v4n_channel changed hop budget for {bus}")
+        ch.update(origin_um=list(trial), dist_um=round(dist, 1), off_um=round(off, 1))
+
+
+def check_v4n_snaps(placed, tracks):
+    """Recheck both physical boxes, including other snapped SRAMs and actual pin tracks."""
+    import macro_grid_snap as snap
+    specs = {}
+    boxes = {}
+    for p in placed:
+        key = (p["lef"], p["master"])
+        if key not in specs:
+            specs[key] = snap.lef_master(*key)
+        spec = specs[key]
+        if not spec or p["inst"] in boxes:
+            raise ValueError("v4n_channel missing LEF or duplicate placed instance")
+        boxes[p["inst"]] = snap._box(spec, p["x"], p["y"], p["o"])
+    for i, entry in _V4N_CHANNEL.items():
+        name = f"u_bound.u_pdram_{i}.g_b[0].u_m"
+        row = next((q for q in placed if q["inst"] == name), None)
+        if not row or row["master"] != MACRO or row["o"] != "R0" or [row["x"], row["y"]] != entry[5]:
+            raise ValueError(f"v4n_channel unexpected snap for {name}")
+        spec = specs[row["lef"], MACRO]
+        if (tuple(spec[:2]) != MACRO_UM or not spec[2] or any(p[1] not in tracks for p in spec[2])
+                or any(snap.off_track(spec, row["x"], row["y"], "R0", tracks).values())):
+            raise ValueError(f"v4n_channel off-track pins on {name}")
+        if not _free(boxes[name], [box for n, box in boxes.items() if n != name], 20):
+            raise ValueError(f"v4n_channel insufficient snapped clearance for {name}")
+
+
 def plan(txt, t, pins=(), c=None, tag="", *, clock_sites=()):
     """-> (chunks [dict], record) without changing txt"""
     c = c or cfg_of(t) or dict(DEFAULTS)
+    if c.get("v4n_channel"):
+        pins, clock_sites = list(pins), list(clock_sites)
     cand, readers = scan(txt)
     geom = type_geom(t, pins, clock_sites)
     W, H = geom["outline"]
@@ -431,6 +513,8 @@ def plan(txt, t, pins=(), c=None, tag="", *, clock_sites=()):
                  wide_lines=len({x["line"] for x in wchunks}), wide_ram_flops=sum(x["bits"] * x["ram_d"] for x in wchunks if not x.get("dead")),
                  wide_lead_flops=sum(x["bits"] * x["lead"] for x in wchunks),
                  wide_resid_flops=sum(x["bits"] * x["resid"] for x in wchunks))
+    if c.get("v4n_channel"):
+        _v4n_channel(chunks, t, pins, clock_sites, geom, c)
     return chunks, stats, cand
 
 
@@ -554,6 +638,10 @@ def plan_kit(rtl_files, t, pins=(), *, clock_sites=()):
     out = {}
     if not c:
         return out
+    if c.get("v4n_channel"):
+        rtl_files = list(rtl_files)
+        if sum(Path(f).name.endswith("_bound.sv") for f in rtl_files) != 1:
+            raise ValueError("v4n_channel requires one bound source")
     for f in rtl_files:
         f = Path(f)
         if not f.name.endswith("_bound.sv"):
@@ -562,6 +650,8 @@ def plan_kit(rtl_files, t, pins=(), *, clock_sites=()):
         if "ot_dp_dly" not in txt:
             continue
         out[f.name] = (txt,) + plan(txt, t, pins, c, clock_sites=clock_sites)
+    if c.get("v4n_channel") and not out:
+        raise ValueError("v4n_channel missing delay lines")
     return out
 
 

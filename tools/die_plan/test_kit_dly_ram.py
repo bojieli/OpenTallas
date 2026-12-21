@@ -325,3 +325,95 @@ def test_read_bits_forms():
     t = "wire [9:0] q;\n x u (.a(q[3]), .b(q[8:6]));\n"
     assert kr.read_bits(t, "q", 10, (0, 0)) == {3, 6, 7, 8}
     assert kr.read_bits(t + " y v (.a(q));\n", "q", 10, (0, 0)) == set(range(10))
+
+
+def _v4n():
+    t = dict(module="kv3_pv_v4n", outline_um=[2160, 1520.64],
+             pad_ram=dict(v4n_channel=True, edge_um=20, clear_um=20))
+    sites = [(1030.88, 672.32), (1030.88, 607.52), (1030.88, 737.12), (1147.52, 672.32),
+             (914.24, 672.32), (1030.88, 542.72), (1030.88, 801.92), (1147.52, 607.52)]
+    chunks = [dict(inst=f"u_pdram_{i}", physical_inst=f"u_bound.u_pdram_{i}.g_b[0].u_m",
+                   origin_um=list(p), cores=[f"pvg{g}_p{p}" for g in (0, 2) for p in ((0, 2) if i == 0 else (1, 3))], target=[1080, 691.2])
+              for i, p in enumerate(sites)]
+    vport = "i_vport_E_N_vo_d3"
+    astk = "i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p"
+    chunks[0].update(bus=vport, bits=256, base=131, lead=4, ram_d=127, trail=0, resid=896)
+    chunks[2].update(bus=astk, bits=128, base=60, lead=5, ram_d=55, trail=0, resid=928)
+    pins = [(vport, bit, "M5", 493.63, 0, "S") for bit in range(544)]
+    pins += [(astk, bit, "M4", 2160, 1462.2, "E") for bit in range(1025)]
+    clocks = [(f"clk{n}", 5, n) for n in range(174)]
+    geom = kr.type_geom(t, pins, clocks)
+    geom["centre"] = dict.fromkeys((v for ch in chunks for v in ch["cores"]), (1080, 691.2))
+    return chunks, t, pins, clocks, geom, kr.cfg_of(t)
+
+
+def test_v4n_channel_sites():
+    import copy
+    import macro_grid_snap as snap
+    args = _v4n()
+    old = copy.deepcopy(args[0])
+    kr._v4n_channel(*args)
+    for i, row in enumerate(args[0]):
+        if i in (0, 2):
+            old[i].update(origin_um=[914.24, 737.12] if i == 0 else [1147.52, 819.2],
+                          off_um=184.8 if i == 0 else 263.5, dist_um=1225.7 if i == 0 else 1587.5)
+        assert row == old[i]
+    tracks = snap.tracks_for("\n".join(f"make_tracks M{i} -x_offset {p/2} -x_pitch {p} -y_offset {p/2} -y_pitch {p}"
+                                        for i, p in ((4, .048), (5, .048), (6, .064), (7, .064), (8, .08), (9, .08))))
+    rows = [dict(inst=u, master=d, lef=ROOT / v, x=x, y=y, o=o)
+            for u, d, v, _, x, y, o in kr.macros_of(args[0])]
+    placed, _ = snap.snap_all(rows, args[1]["outline_um"], tracks, env={})
+    kr.check_v4n_snaps(placed, tracks)
+    with pytest.raises(ValueError, match="unexpected snap"):
+        kr.check_v4n_snaps(rows, tracks)
+    with pytest.raises(ValueError, match="off-track"):
+        kr.check_v4n_snaps(placed, {})
+    placed[1]["x"], placed[1]["y"] = placed[0]["x"], placed[0]["y"]
+    with pytest.raises(ValueError, match="clearance"):
+        kr.check_v4n_snaps(placed, tracks)
+
+
+@pytest.mark.parametrize("edit", ["profile", "missing", "duplicate", "clock", "age", "cores", "stale", "macro",
+                                  "keepout", "band", "hop", "missing_tail"])
+def test_v4n_channel_drift(edit):
+    args = _v4n()
+    rows, t, pins, clocks, geom, c = args
+    if edit == "profile":
+        t["module"] += "e"
+    elif edit == "missing":
+        pins.pop()
+    elif edit == "duplicate":
+        pins[1] = pins[0]
+    elif edit == "clock":
+        clocks.pop()
+    elif edit == "age":
+        rows[0]["lead"] += 1
+    elif edit == "cores":
+        rows[2]["cores"].pop()
+    elif edit == "stale":
+        rows[0]["origin_um"][0] += 1
+    elif edit == "macro":
+        rows[4]["origin_um"] = [914, 720]
+    elif edit == "keepout":
+        c["keepout_um"] = [[1200, 810, 1220, 900]]
+    elif edit == "band":
+        geom["bands"] = [[1200, 810, 1220, 900]]
+    elif edit == "hop":
+        geom["pins"][rows[2]["bus"]] = (0, 0)
+    elif edit == "missing_tail":
+        rows.pop()
+    with pytest.raises(ValueError, match="v4n_channel"):
+        kr._v4n_channel(*args)
+
+
+def test_v4n_channel_is_explicit(tmp_path):
+    with pytest.raises(ValueError, match="boolean"):
+        kr.cfg_of({"pad_ram": {"v4n_channel": 1}})
+    f = tmp_path / "v_bound.sv"
+    f.write_text(bound_text())
+    assert kr.plan_kit([f], TYPE, PINS) == kr.plan_kit([f], dict(TYPE, pad_ram=dict(TYPE["pad_ram"], v4n_channel=False)), PINS)
+    t = _v4n()[1]
+    with pytest.raises(ValueError, match="one bound"):
+        kr.plan_kit([], t, PINS)
+    with pytest.raises(ValueError, match="eight-ring"):
+        kr.plan_kit([f], t, PINS)
