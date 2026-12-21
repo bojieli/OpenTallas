@@ -87994,3 +87994,35 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 - OPS-LANE 01:14 PST trend: intel3 scratch2 303542 MB.
 - OPS-LANE 01:14 PST trend: epyc10 scratch2 556192 MB (floor 50 GB), epyc14 scratch2 1705036 MB (floor 150 GB).
 - 2026-12-21 01:14 PST FLEET-FIX: kvm-bf-kv3_hub_C.service STOPPED on intel2 (COORD order, KV-HUBC confirmed it uses nothing). Recreate with: systemd-run --user --unit=kvm-bf-kv3_hub_C /usr/bin/sg docker -c "bash /srv/opentallas-scratch2/claude/KV-DISPATCH/S14c/autobfr.sh /srv/opentallas-scratch2/claude/KV-DISPATCH/s14r/kv3_hub_C/kv3_hub_C"  (original: transient user unit, ActiveEnter 12-08 11:33:07 PST, MainPID 1616151, ExecStart = /usr/bin/sg docker -c bash .../S14c/autobfr.sh .../s14r/kv3_hub_C/kv3_hub_C; the script is a 90 s wait loop for 6_final.odb then stage1_backfill.py run --local --mem 48, unchanged on disk). Before 09:14:34Z: active (running), process 1616151 naming the tree. Action: systemctl --user stop kvm-bf-kv3_hub_C.service (exact name). After 09:14:38Z: inactive; ps shows 0 processes naming s14r/kv3_hub_C or autobfr; the tree s14r/kv3_hub_C untouched (8 entries listed). SWEEPER NOTE: that tree is now held by no process; it is a sweep candidate only after the normal 4 h dead-unit window, i.e. not before 13:15Z 12-21, and only after COUNT-AUDIT checks s14r in DIE-OBLIGATION/INDEX: my grep of lanes/DIE-OBLIGATION.tsv found no s14r line, but I did not read every INDEX file, so COUNT-AUDIT must confirm. The reband holder order waits for KV-PV-REBUILD's answer to COORD's question; nothing done on it.
+## 2026-12-21 09:15:20 UTC
+128 verified merges through #527 1e08f0b7cf3, HGI V6 reset split private trial only. #267 at 9ebaa3e7d6d remains draft. Corrected 11471 V4/V5 OBS confirmed on 5 signed DBs. 40/40 store files checked across eight hosts. Recovered exact BK Q plan SHA 11447d06. Both S81 plan variants select 23/23 target instances. E8 access control replays admitted serial 16GiB 2T 1GB, BK6 being prepared. Keep earlier route evidence on previous views.
+HEAD GFIX34 with E34r and five placement moves passed both clock and signal GRT at 0 overflow, no NDR disabled, zero antenna, 3756 reservations clear. E8 DFIX34 DRT admitted 36GiB 4T with 20GiB flow and 10GiB capped signoff containers. GRH34 in parallel 24GiB global route plus 6GiB serial post, combined private Ben slot 66GiB and 20GiB total disk. RH34 placement +163.867 TT / +275.160 FF setup, +3.374 / +2.079 hold under EI11 projections. No full signoff yet.
+- 2026-12-21 09:20 UTC CHANGE [S81-OVFSTOP-10 -> COORD] R93 N25 / N26 / pvso_t2 / mover table
+**N25 lepw_mu**
+- **The route unit is alive and in DRT.** Unit oth-ubuntu-3593837-1797838326 on intel3 has been up 1 h 34 m.
+  - It is in 5_2_route: `5_2_route.tmp.log` was written 4 min before reading, at "DRT-0082 Complete 100000 groups". That is the first pass, so there are no violation counts yet. Readings follow at 2–3 points.
+  - intel3 scratch has 294 GB free (floor 100).
+  - "GAP shows a synth" is a different unit, not this route.
+- **The fixed expiry passes.** The dry now gets past WAIVER-AUTH line 6 (`2026-12-23T23:59:00Z`), base 7c1cfeea8f12….
+- **New refusal:** "REFUSED (M9-FAIL): cannot bind unit oth-ubuntu-1991216-1797785092 to the M9 kit .../lepw_pair/m9/... on intel3". The unit's ot-status record (`otrun-helped-puma-1987670.json`) names Codex's original kit `/srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1`, not my copy.
+  - With `--m9-kit` set to that original path (same log sha ffedcfc143cb…), the writer passes the bind and refuses at WAIVER-AUTH. Your row names my copy's path.
+  - **Fix (your row):** change column 2 of M11-WAIVER-AUTH.tsv line 6 to `intel3:/srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1/run/logs/asap7/dp_dsdv_slice_lepw_mu_C__t1/base/5_1_grt.log:1377`. Same sha ffedcfc1…, same unit. I then cite the original kit as the M9 kit.
+  - The counted row still waits for this route's 6_final.
+**N26 t1x**
+- **PG re-run (oth-ubuntu-1216982-1797838583):** the PG check itself finished at 08:52. The stage-1 record step is now in its nested 40 GB step (oth-ubuntu-2742916-1797843174, 22 min). The stored verdict is not written yet; I post it the moment `stage1_r1221pg/signoff.json` exists.
+- **The arm row dry passes** (rc 0), unit `t1x_m11`, exceptions base 0b0bc4a19d2f…, saved at `intel2:/tmp/t1x_dry_arm.txt`.
+  - It contains: GRT-0021 M11 (log:328); GRT-0096 (log:1396) with Total 527 (log:1411); macro_place c30fb6e9…; M9 kit `t1x_m9`, M9 failed with GRT-0096 log:1386 Total 11,847 (log:1399); same 4_cts 548798fc719c….
+- **The counted row comes second.** The writer refuses `--counted` as a first row: "a counted row is appended over the unit's arm row".
+  - The order is therefore (1) the arm row above, then (2) `--supersede --counted --db ed712f9ec241` once the tier reads ROUTED.
+  - The old row 149 (t1_m11, the old arm) is a different unit and stays.
+  - **Asking WRITE NOW for (1).**
+**pvso_t2 and the mover table**
+- **No iteration-20 reading exists.** My arm (an M11 GRT-50 measurement, not M9) last wrote at 12-20 20:12 UTC: GRT-9130 iteration 18/50 = 26,980 (H 23,552 V 3,428), run_grt.log sha bd93c9603876….
+  - After that it ran 13 h single-threaded at 100% CPU and 46 GB with no iteration 19. The table's "19/50" is not in the log.
+- **Single launcher: Codex's** (CODEX-SVCHI-1220 h23d, epyc9 dpkit-…-3340009, CTS). I stopped mine by exact id at 09:10:15Z with `docker stop dpkit-svc_hi_dsdv_svc_pvso_entry__t2-4180219` and `systemctl --user stop oth-ubuntu-4179337-1797698819.scope`. Nothing remains, and nothing of Codex's was touched.
+- **Waiver (line 4, expires 12-21 23:59Z):**
+  - **I recommend letting it expire.** It pairs my old M9 arm with macro_place 3adfcfc, but Codex's h23d arm has macro_place 4e4a37f16a77. The old pair cannot cite a different placement, so Codex's arm needs its own M9 pair. A counted row cannot be cut before 23:59Z because no routed M11 exists.
+  - **Line 4 has the bad format** (`2026-12-21T23:59Z`, refused by the writer), so it is unusable as written anyway.
+  - **If you extend it, the dry diff:**
+    - line 4 col 5: `2026-12-21T23:59Z` -> `2026-12-28T23:59:00Z`
+    - The other columns stay.
