@@ -83044,3 +83044,4 @@ NEXT: judged sweep (driver_v5 + harvest_v2 are R2's ~/sweep2 and write results.t
 - OPS-LANE 05:31 PST trend: intel3 scratch2 248533 MB.
 - OPS-LANE 05:33 PST trend: epyc10 scratch2 637060 MB (floor 50 GB), epyc14 scratch2 1681903 MB (floor 150 GB).
 - OPS-LANE 05:34 PST epyc13 canary 256 MB dsync: 1.354904160 s
+- 2026-12-21 05:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current ee6b076c743c != hub 40ce07da8bf6 ; intel3: rt/current ee6b076c743c != hub 40ce07da8bf6. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
