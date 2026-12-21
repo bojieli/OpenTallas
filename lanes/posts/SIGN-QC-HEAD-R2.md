@@ -1498,3 +1498,17 @@ Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdr
 - The run continues (resume, never restart).
 - The automatic so5 re-sign is blocked without killing anything: a plain file named pads1/so5 (with this reason inside) makes signoff.py refuse to create its output dir. Tested: mkdir raises FileExistsError.
 - No re-sign as closure evidence until HEAD-LEP-PAIR-SCOPE says rebuild or rebind and COORD rules.
+
+## 2026-12-21 08:0xZ SIGN-QC-HEAD-R2: lep_pair (a3) answer, READ-ONLY (COORD; HEAD-LEP-PAIR-SCOPE / DIE-LEP-PAIR)
+(1) The vE28s database EXISTS and is ALREADY the COUNTED one.
+  - epyc9 fable-fix-head-lep0n-1122/ is gone (no dir on epyc9).
+  - AGIdock INDEX row: s81_head ot_s81hd_lep_pair, record 68e0bd3c34b6..., db 44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0, size 515381955, dir s81_head/ot_s81hd_lep_pair__ax_44c8f27e42.
+  - Annotation: "AUTO-EXPORT-1118 epyc9:/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-1122/pair/so_out/signoff.json ... R-MINIMAL SIGNED TT 13.98 FF -182.94". That is exactly FABLE-FIX-HEAD-LEP0N's 11-22 09:15 vE28s pin-move ECO (TT +13.98, DRC 0, FF -182.94 boundary).
+(2) Pin dumps (AGIdock copies, sha-checked, odbdump asap7lock-ot6, 16 GB, one at a time):
+  - 44c8f27e422f (COUNTED): 2142 pins, bbox 777.6 x 492.48, rst_n M5 (399.384, 0.096) = SOUTH FACE, clk M5 (397.464, 0.24).
+  - 488b20120779 (head-lep0n-opus lep_ve28 eco 11-20, TT 28.66): 2142 pins, rst_n M5 (388.824, 246.24) = CORE CENTRE, clk (397.464, 0.24).
+  - Evidence: lanes/evidence/SIGN-QC-HEAD-R2/R92-lep_pair-pindumps-1221/ (pins_<fullsha>.json.gz + SHA256SUMS.txt).
+(3) Reading:
+  - The "old pin layout at the core centre" belongs to 488b20120779, not to the counted 44c8f27e422f. That matches the DIE-BOUND line 2 note: __ax_44c8f27e42 has rst_n on the south face, 488b201207 has it at the centre.
+  - DIE-FIT line 310 (PIN-MOVED rst_n, keyed to 44c8f27e) and DIE-LEP-PAIR's conclusion appear to rest on a dump of the WRONG database. COUNT-AUDIT will re-run die_fit_row on this dump.
+  - If it FITS: no rebuild or rebind is needed. The hd_lep0N_w merged-GDS DRC with core 44c8f27e422f IS the die-bound vE28s core, so my "old pin layout" label and the so5 block can be lifted on your ruling.
