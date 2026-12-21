@@ -66,3 +66,50 @@ def test_real_candidates(tmp_path):
         assert fields == [row["odb"], tool.digest((root / (master + ".lef")).read_bytes())]
     with pytest.raises(FileExistsError):
         tool.stage(root, out)
+
+
+def test_bfp_rejects_wrong_candidate(tmp_path):
+    from column_cut_proof import verify_bfp
+
+    (tmp_path / "6_final.odb").write_bytes(b"unrelated build")
+    with pytest.raises(ValueError, match="6_final.odb"):
+        verify_bfp(tmp_path, tmp_path / "candidate.lef", tool.restore_base)
+
+
+def test_complete_inventory(tmp_path):
+    if not os.environ.get("OT_COLUMN_CUT_FULL"):
+        pytest.skip("provide the BFP pilot and exact child exports")
+    pilot = Path(os.environ["OT_COLUMN_CUT_FULL"])
+    evidence = Path(os.environ["OT_COLUMN_BFP"])
+    result = tool.stage(pilot, tmp_path / "ordinary", bfp_evidence=evidence)
+    assert result["excluded"] == [] and len(result["verified"]) == 17
+    assert result["status"] == "sources_verified"
+    side = tmp_path / "ordinary" / (tool.UNRESOLVED + ".odb.sha")
+    assert side.read_text().split() == [tool.proof.BFP_DB, tool.proof.BFP_LEF]
+    for bad in ("b0.lef", "cuts.json"):
+        case = tmp_path / ("mixed-" + bad)
+        case.mkdir()
+        for name in ("6_final.odb", "b0.lef", "cuts.json"):
+            if name == bad:
+                (case / name).write_bytes(b"wrong")
+            else:
+                (case / name).symlink_to((evidence / name).resolve())
+        with pytest.raises(ValueError, match=bad):
+            tool.stage(pilot, case / "out", bfp_evidence=case)
+        assert not (case / "out").exists()
+
+
+def test_cfifo_access_requires_explicit_witness(tmp_path):
+    if not os.environ.get("OT_COLUMN_CUT_EDGE"):
+        pytest.skip("provide the CFIFO candidate and the original pilot window")
+    pilot = Path(os.environ["OT_COLUMN_CUT_EDGE"])
+    evidence = Path(os.environ["OT_CFIFO_PILOT"])
+    with pytest.raises(ValueError, match="CFIFO edge-port"):
+        tool.stage(pilot, tmp_path / "unauthorized")
+    assert not (tmp_path / "unauthorized").exists()
+    out = tmp_path / "verified"
+    receipt = tool.stage(pilot, out, bfp_evidence=Path(os.environ["OT_COLUMN_BFP"]), cfifo_evidence=evidence)
+    assert len(list(out.glob("*.odb.sha"))) == 17 and not receipt["excluded"]
+    row = receipt["verified"]["dsfd_cfifo_crs4"]
+    assert row["original"] != row["lef"] == tool.CFIFO_EDGE
+    assert (out / "dsfd_cfifo_crs4.odb.sha").read_text().split() == [row["odb"], tool.CFIFO_EDGE]

@@ -1,8 +1,8 @@
 """Recover source-ODB sidecars for the checked CL574/CL911 OBS-only views.
 
 Input is a candidate macros directory with the signed CFG7 cut overlay.
-Only the sixteen masters in column_cut_sources.json are in scope. The
-unresolved ot_s81_cfg7_seq_bfp view never receives a sidecar. Output is
+By default only sixteen OBS-only overlays qualify. The optional BFP and
+CFIFO proof inputs are documented in column_cut_proof.py. Output is
 a fresh, separate evidence directory. No kit or signoff record is edited.
 """
 import argparse
@@ -11,6 +11,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import column_cut_proof as proof
 
 HERE = Path(__file__).resolve().parent
 UNRESOLVED = "ot_s81_cfg7_seq_bfp"
@@ -76,19 +80,24 @@ def restore_base(data):
     return before + b"\n  OBS\n" + original + b"  END\n" + tail
 
 
-def check_master(directory, master, row):
+def _checked_row(directory, master, row, *, cfifo_evidence=None):
     """Reject mixed overlays, Liberty files, GDS files and conflicting sidecars."""
     def read(suffix, key):
         path = directory / (master + suffix)
         data = path.read_bytes()
         got = digest(data)
-        if key == "lef" and got == CFIFO_EDGE:
+        if key == "lef" and got == CFIFO_EDGE and cfifo_evidence is None:
             raise ValueError("CFIFO edge-port alternate is not an OBS-only overlay")
         require(got == row[key], f"{path} SHA-256 mismatch")
         return data
 
-    data = read(".lef", "lef")
-    require(digest(restore_base(data)) == row["base"], master + " producer LEF mismatch")
+    if cfifo_evidence is not None:
+        require(master == "dsfd_cfifo_crs4", "wrong CFIFO master")
+        row = proof.verify_cfifo(cfifo_evidence, row, restore_base)
+        read(".lef", "lef")
+    else:
+        data = read(".lef", "lef")
+        require(digest(restore_base(data)) == row["base"], master + " producer LEF mismatch")
     for corner in ("tt", "ff"):
         read("_" + corner + ".lib", corner)
     if "gds" in row:
@@ -100,17 +109,33 @@ def check_master(directory, master, row):
         fields = side.read_text().split()
         require(len(fields) == 2 and fields[0] == row["odb"] and fields[1] in (row["base"], row["lef"]),
                 master + " conflicting source statement")
+    return row
+
+
+def _statement(row):
     return row["odb"] + " " + row["lef"] + "\n"
 
 
-def stage(directory, dest):
+def check_master(directory, master, row):
+    return _statement(_checked_row(directory, master, row))
+
+
+def stage(directory, dest, *, bfp_evidence=None, cfifo_evidence=None):
     entries = verify_sources()
-    pending = {m: check_master(directory, m, row) for m, row in entries.items()}
+    if bfp_evidence is not None:
+        entries[UNRESOLVED] = proof.verify_bfp(bfp_evidence, directory / (UNRESOLVED + ".lef"), restore_base)
+    pending = {}
+    for master, row in entries.items():
+        alt = cfifo_evidence if master == "dsfd_cfifo_crs4" else None
+        verified = _checked_row(directory, master, row, cfifo_evidence=alt)
+        entries[master] = verified
+        pending[master] = _statement(verified)
     dest.mkdir(exist_ok=False)
     for name, text in pending.items():
         with (dest / (name + ".odb.sha")).open("x") as f:
             f.write(text)
-    result = dict(status="partial", excluded=[UNRESOLVED], verified=entries)
+    excluded = [UNRESOLVED] if bfp_evidence is None else []
+    result = dict(status="partial" if excluded else "sources_verified", excluded=excluded, verified=entries)
     with (dest / "column_cut_sources.json").open("x") as f:
         json.dump(result, f, indent=2, sort_keys=True)
     return result
@@ -120,6 +145,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("macros", type=Path)
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--bfp-evidence", type=Path, help="6_final.odb, b0.lef and cuts.json")
+    parser.add_argument("--cfifo-evidence", type=Path, help="original CFIFO LEF and macros_only_42.gds")
     args = parser.parse_args()
-    receipt = stage(args.macros, args.dest)
-    print(f'Partial source inventory. Verified {len(receipt["verified"])} masters. Unresolved {UNRESOLVED}.')
+    receipt = stage(args.macros, args.dest, bfp_evidence=args.bfp_evidence, cfifo_evidence=args.cfifo_evidence)
+    print(f'Source inventory {receipt["status"]}. Verified {len(receipt["verified"])} masters.')
+    for name in receipt["excluded"]:
+        print(f"Unresolved {name}")
