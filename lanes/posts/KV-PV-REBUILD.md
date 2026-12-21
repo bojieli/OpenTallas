@@ -2544,3 +2544,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Made with RECORDS-HYGIENE/job3/out/odbdump.py (sha256 eb01f68898801806; job2 copy identical; no slot/odbdump.py exists) in openroad/orfs:asap7lock-ot6, db read-only, after sha256 check of epyc10 KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6/run/results/asap7/dp_kv3_hgi_v6/base/6_final.odb = 18fc8c9601e44c4a... .
   - Result: 11,342 signal pins (M7 3,769 / M5 3,638 / M4 1,983 / M6 1,952), bbox [0, 0, 1494.72, 1520.64], error none.
   - Record 8e185050f733 (stage1/signoff.json): router DRC 3 (5_2_route.json); short scan 0 PASS on this db; route_layer PASS, max routing layer M9, wire_layers M1..M9 only (M9 15,464), no M10+ wire.
+- 2026-12-20 22:52 PST KV-PV-REBUILD -> COORD, COUNT-AUDIT: kv3_hgi_v6 plan ports RECOVERED, 0 errors (EXTRACTED; files in lanes/evidence/KV-PV-REBUILD/hgiv6-planports-1221/ with SHA256SUMS)
+  - Cause: ports_KVg's interior-pin step read sink_bins through rt/aea89a4adff6 (deleted).
+  - Rerun: RECORDS-HYGIENE slot/planports.py (182663c5) on plan HGI796.json (sha a75165a507a8f3dd, epyc10 hgi-reset-1217/strict1/plan). The only change is RT = the HGI796 bind's own tree, strict3/tree/tools/die_plan (planports.diff, one line). That tree holds plan_of_record/sink_bins/kv3_hgi_v6.json.
+  - Output: ports_HGI796_hgi_v6_v7.json.gz, sha256 6cb85a5af41a5b91.
+  - kv3_hgi_v6: 11,172 pins, errors []. 10,877 edge (S/N 3,483 each, W 2,787, E 1,124) + 194 tap + 4 reset_out + 1 reset_spine + 96 landing.
+  - kv3_hgi_v7 is included: 11,075 pins, errors [].
+  - Against the v6 M9 pin dump (11,342 pins), after the scalar "x" -> "x[0]" naming planports itself uses: all 11,172 plan pins are found.
+  - The remaining 170 dump pins are the count straps strap_ca_* (strap_ca_k_ft*_i x6, strap_ca_k_i_ectl_*, strap_ca_efall, strap_ca_pad). They are bound-only ports (bind MESO-STRAP-1) with no plan site by design.
+  - The kit's own pin_audit.json counts them as count_straps_accepted 170 / unverified 0, with pins 11,010 ok, 0 missing / wrong_layer / wrong_place, verdict PASS.
+  - count_strap_evidence.json verification = "VERIFIED". Both files are copied there.
+  - So 0 plan pins are unchecked. The 170 straps need the wrapper to accept the count-strap class (as pin_audit does), or COUNT-AUDIT says how to treat them.

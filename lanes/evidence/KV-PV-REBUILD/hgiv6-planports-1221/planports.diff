@@ -1,0 +1,4 @@
+4c4
+< RT='/srv/opentallas-scratch2/claude/rt/current/tools/die_plan'; sys.path.insert(0,RT)
+---
+> RT='/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/hgi-reset-1217/strict1/strict3/tree/tools/die_plan'; sys.path.insert(0,RT)
