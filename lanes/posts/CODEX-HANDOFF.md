@@ -2777,3 +2777,15 @@ E13 queued /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/c10 KV PV 
 E7 /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3y private T3 bounded-placement replay 24GiB 4T 5GB after validated bitmap. No exports. The offline seed covered 1215068 cells and 15103520 sites with zero overlap under the original 400µm limit. Awaiting native confirmation.
 
 131 verified merges through 83dafa63b73. #529 rejects malformed wrapped pins including duplicate scalar/bus aliases. #531 opt-in wire window retries on missed two-terminal macro inputs. #267 and #530 held for active parent access and PG proof. Robust34 global route active on E8 under prior reservation.
+
+## 2026-12-21 09:42:29 UTC
+
+132 verified merges through a55d341b57a (#532). #533 allocator matches randomized independent checks but installation must preserve existing Tcl hooks before merge. #267 and #530 remain draft for native parent validation. BK6 floorplan supply 4166/4166, no islands, placement active. H2 G isolated signal probe 3561/3561 both versions.
+
+HEAD tile GROBUST34 native 5_1_grt.odb 02d9e7058830, clock and signal overflow zero, all six historical overflow sites reviewed, 551 original guides split to 1274, maximum 290.13 to 161.88 µm. Post-route estimates active. E8 Ben reservation down to 42 GiB/20 GiB disk, plus separate turn 6/.75. Preliminary DRT DFIX34 active. QC326 34-wire branch clean native 97,339,821 shape scan, awaiting full corner timing. E7 conditional priority QC326 combined 80 GiB, T3 private 128 after capacity confirms. No private trial credited as routed or signed.
+
+## 2026-12-21 09:46:09 UTC
+
+133 verified merges through b35ae04769c. #533 reviewed again after correcting the ambiguous hook installer. No ready PRs at 09:45 UTC. #267 and #530 remain draft with native parent jobs active. Published HEAD+QC timing and DRC count now 74/227 after hd_turn_a replacement evidence reconciliation.
+
+HEAD tile GROBUST34 corrected signal RC TT and FF 0 slew and 0 capacitance. Under EI19 two FF projected holds remain. Independent EI21 readback after two parent clock trims shows no internal register or macro misses in the model, worst FF hold only +0.177 ps. Neither extracted signoff nor proof of all crossings. Private data alternative margin35 on E8 under Ben 42/20 (36+6). QC326 34-wire TT 39 to 16 below threshold, full combined validation pending.
