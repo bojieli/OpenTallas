@@ -131,3 +131,36 @@ def test_tabbed_pin_and_foreign_pin_blocker(case):
     spec['lef_sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
     with pytest.raises(ValueError, match='lacks M7 clearance'):
         G.core_tap_pins(p, TN)
+
+
+def test_two_measured_moves_and_combined_checks(case, monkeypatch, tmp_path):
+    p, spec, f = case
+    pin = """  PIN ck[0]
+    PORT
+      LAYER M5 ;
+        RECT 302.352 241.68 302.4 242.16 ;
+    END
+  END ck[0]
+"""
+    f.write_text(LEF.replace('  OBS', pin + '  OBS').replace(
+        '    LAYER M7 ;', '    LAYER M7 ;\n      RECT 301.904 241.029 301.936 241.979 ;'))
+    spec['lef_sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
+    first = dict(spec, port='clk_c0', pin='ck[0]', from_xy_um=[517.92, 1287.328], x_um=517.792)
+    clock = p.types[TN]['clock']
+    rows = [('clk_c0', INST, 'ck[0]', 0., 242.72), (PORT, INST, 'ck[1]', 0., 242.72)]
+    monkeypatch.setattr(G, 'core_tap_rows', lambda *_: rows)
+    monkeypatch.setattr(G.S, 'core_taps', lambda *_: [('clk_c0', 518.376, 1287.36, {}), (PORT, 406.056, 1118.88, {})])
+    for pair in ([first, spec], [spec, first]):
+        clock['core_tap_resite'] = pair
+        assert G.core_tap_pins(p, TN) == [('clk_c0', 517.792, 1287.328), (PORT, 405.472, 1118.88)]
+    row = dict(inst=INST, master='qkd_ahub', x=216., y=1045.44, o='R0', lef=f)
+    G._check_resite_placement(p, TN, [row], tmp_path)
+    for bad in ([], [None], [first, spec, spec], [first, dict(spec, port='clk_c0')],
+                [first, dict(spec, pin='ck[0]')], [first, dict(spec, lef_sha256='0'*64)]):
+        clock['core_tap_resite'] = bad
+        with pytest.raises(ValueError, match='core_tap_resite'):
+            G.core_tap_pins(p, TN)
+    with pytest.raises(ValueError, match='staged LEF'):
+        G._check_resite_placement(p, TN, [row], tmp_path)
+    with pytest.raises(ValueError, match='conflicts'):
+        G._check_resite_spacing(p, TN, [('clk_c0', 405.536, 1118.88), (PORT, 405.472, 1118.88)], [first, spec])

@@ -572,7 +572,10 @@ example uses the KV hub C abstract and type coordinates in µm.
 }
 ```
 
-The generator checks the original M5 pin, bound physical instance, selected
+For multiple moves, supply a nonempty array of these objects. Each port
+and each instance and pin pair must be unique. The generator checks spacing
+between the final positions of the moved pins and all other clock and reset
+taps. For each move it checks the original M5 pin, bound physical instance, selected
 LEF and old M7 overlap. It keeps the same y coordinate and requires a
 power-grid-safe x coordinate within 2 µm of both the tap and its original
 snapped location. The moved pin must clear M7 metal by at least one track
