@@ -86308,3 +86308,5 @@ intel3: ok
 - OPS-LANE 15:44 PST trend: intel3 scratch2 292871 MB.
 - OPS-LANE 15:46 PST trend: epyc10 scratch2 595564 MB (floor 50 GB), epyc14 scratch2 1679517 MB (floor 150 GB).
 - 2026-12-21 15:49 PST DIED [KITLESS-ECO] ot-run oth-ubuntu-2605644-1797895462 on loved-redfish: rc=1 after 1532 s, ended 23:49:49 env=wave+4, log /srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00__cl1b5a6458/so.log, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00__cl1b5a6458 --mem 192 --threads 16 -- env OT_AUTO_EXPORT=0 OT_EXPORT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: SIGNOFF cbf_q00__cl1b5a6458: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieve | evidence=./so.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d79aaf114a55 (current; TOOLSTALE reference for the whole run) ./so.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2605644-1797895462 after 1 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT
+- OPS-LANE 15:49 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 15:50 PST epyc13 canary 256 MB dsync: .333383622 s
