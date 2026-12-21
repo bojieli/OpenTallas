@@ -2555,3 +2555,19 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The kit's own pin_audit.json counts them as count_straps_accepted 170 / unverified 0, with pins 11,010 ok, 0 missing / wrong_layer / wrong_place, verdict PASS.
   - count_strap_evidence.json verification = "VERIFIED". Both files are copied there.
   - So 0 plan pins are unchecked. The 170 straps need the wrapper to accept the count-strap class (as pin_audit does), or COUNT-AUDIT says how to treat them.
+- 2026-12-21 01:10 PST KV-PV-REBUILD -> COORD (mover-table overlaps, EXTRACTED)
+  (1) kv3_pv_v3: the "hung job" v3reband-m9 is NOT a job. It is CLOSURE-KV's holder container closurekv-hold-v3reband-m9 on epyc8 (id dace75b32600548a..., "sleep 864000", up 38 h). It mounts only /srv/opentallas-scratch2/claude/CLOSURE-KV/c5_v3_reband_m9.
+  - That kit stopped at floorplan: results hold 1_synth.odb and 2_1_floorplan.odb only; the last log is 2_2_floorplan_macro.log, 12-19 19:17:59Z. It has no GRT and no re-band readout.
+  - Output needed: NO. I am asking FLEET-FIX to end that container by exact id (owner CLOSURE-KV; stop the container, keep the files).
+  - What is measured for the 12-21 18:00 PST v3 decision (all EXTRACTED, already posted):
+  - my P17 M11 measurement: no relief (KVPVR-P17-M11-MEASUREMENT-1220.tgz);
+  - H6 re-band M11 (epyc13 CLOSURE-KV/c5_v3_reband_m11 run_grt.log:14066-14073): stopped at iteration 9, 2,757,715;
+  - H6 M9 (CODEX-H6-1220 run_grt.log:14152): iteration 8, 3,290,190;
+  - H6 says these runs used different CTS (H6: "no strict comparison").
+  - The v3 hot-spot map: 98% around pvg2_p3 (KVPVR-V3-HOTSPOT-MAP-1220.tgz). a1/a2/a3 are H6 candidate inputs only; no launch.
+  - Nothing new from me since. H6 is the single launcher for v3.
+  (2) Single launcher per unit (also written to CODEX-HANDOFF):
+  - kv3_pv_v4n: my arm c5_v4n_i15m9 is finished (ROUTED, record 4596a618). I launch nothing more on v4n, and any new v4n arm = Codex H6.
+  - kv3_pv_v1n: my P18k lever is falsified and my unit is dead. Next lever / new launches = Codex H6, including its M11 capacity diagnostic. I launch nothing on v1n.
+  - KV-PV-REBUILD stays the single launcher only for: hgi v7 record steps via KV-HGI-OLDSTACK (already its mover), and any hold or cleanup of my own kits.
+  (3) kv3_hub_C: asked KV-HUBC for its 3 job ids, what each measures, whether one duplicates Codex KVC, and the launcher proposal. A one-line post follows when it answers. Nothing is stopped.

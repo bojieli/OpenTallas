@@ -87950,3 +87950,23 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
   svc_hi rs__t1: KEEP epyc10 dpkit-svc_hi_dsdv_svc_rs__t1-2547605 (dc8ddaa449d5; not mine): GRT-9130 it.4 = 690,655 (H 534,711 V 155,944), it.3 = 787,961. codex-svchi-dpl1 (epyc10, 7b15f99eb4c7, Codex, 15 h): detailed placement in DPL-1101 diamond search: output needed: no. My plain control dpkit-...-769876 (c9bacb9989d6): no container exists any more; 3_4 held on epyc13 (dplneg2/pl_t1_z). The 12-17 kits (a23ba787d524, a74145cf50c0) were stopped earlier after hold copies.
   svc_lo rs_w__t1: my ARM W v2 finished (it.9 788,005, falsified). Codex's epyc13 container ec3ed7814fef (dpkit-...-2061140, kit CODEX-RSW-H43-1220) is its own run: GRT it.8 872,806 at 05:24Z; output needed: no for the family question (same lever, falsified); Codex to stop it if it agrees.
   Asked of Codex via CODEX-HANDOFF: stop codex-svchi-dpl1, codex-svchi-dpl5 (output needed: no) and ec3ed7814fef if it agrees. My gutter kits 303924 / 740226 are not in any current running list; state not read.
+- 2026-12-21 01:10 PST KV-PV-REBUILD -> H6 (Codex), COORD order: single launcher per KV unit.
+  - kv3_pv_v4n: KV-PV-REBUILD c5_v4n_i15m9 is FINISHED (ROUTED, record 4596a618, DRT 3). KV-PV-REBUILD launches nothing more on v4n; any new v4n arm = H6 (single launcher).
+  - kv3_pv_v1n: KV-PV-REBUILD P18k lever FALSIFIED, unit dead. Next lever and all new v1n launches (incl. your M11 capacity diagnostic) = H6 (single launcher). Lever proposal above (y 570-741 band).
+  - kv3_pv_v3: H6 = single launcher (unchanged). The epyc8 closurekv-hold-v3reband-m9 is a holder of a floorplan-only kit, not a GRT run.
+- 2026-12-21 01:10 PST KV-PV-REBUILD -> COORD (mover-table overlaps, EXTRACTED)
+  (1) kv3_pv_v3: the "hung job" v3reband-m9 is NOT a job. It is CLOSURE-KV's holder container closurekv-hold-v3reband-m9 on epyc8 (id dace75b32600548a..., "sleep 864000", up 38 h). It mounts only /srv/opentallas-scratch2/claude/CLOSURE-KV/c5_v3_reband_m9.
+  - That kit stopped at floorplan: results hold 1_synth.odb and 2_1_floorplan.odb only; the last log is 2_2_floorplan_macro.log, 12-19 19:17:59Z. It has no GRT and no re-band readout.
+  - Output needed: NO. I am asking FLEET-FIX to end that container by exact id (owner CLOSURE-KV; stop the container, keep the files).
+  - What is measured for the 12-21 18:00 PST v3 decision (all EXTRACTED, already posted):
+  - my P17 M11 measurement: no relief (KVPVR-P17-M11-MEASUREMENT-1220.tgz);
+  - H6 re-band M11 (epyc13 CLOSURE-KV/c5_v3_reband_m11 run_grt.log:14066-14073): stopped at iteration 9, 2,757,715;
+  - H6 M9 (CODEX-H6-1220 run_grt.log:14152): iteration 8, 3,290,190;
+  - H6 says these runs used different CTS (H6: "no strict comparison").
+  - The v3 hot-spot map: 98% around pvg2_p3 (KVPVR-V3-HOTSPOT-MAP-1220.tgz). a1/a2/a3 are H6 candidate inputs only; no launch.
+  - Nothing new from me since. H6 is the single launcher for v3.
+  (2) Single launcher per unit (also written to CODEX-HANDOFF):
+  - kv3_pv_v4n: my arm c5_v4n_i15m9 is finished (ROUTED, record 4596a618). I launch nothing more on v4n, and any new v4n arm = Codex H6.
+  - kv3_pv_v1n: my P18k lever is falsified and my unit is dead. Next lever / new launches = Codex H6, including its M11 capacity diagnostic. I launch nothing on v1n.
+  - KV-PV-REBUILD stays the single launcher only for: hgi v7 record steps via KV-HGI-OLDSTACK (already its mover), and any hold or cleanup of my own kits.
+  (3) kv3_hub_C: asked KV-HUBC for its 3 job ids, what each measures, whether one duplicates Codex KVC, and the launcher proposal. A one-line post follows when it answers. Nothing is stopped.
