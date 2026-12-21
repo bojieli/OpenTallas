@@ -2797,3 +2797,9 @@ HEAD tile GROBUST34 corrected signal RC TT and FF 0 slew and 0 capacitance. Unde
 HEAD E8 private dfix34 and drobust34 detailed routes active 36+36, separate restparent 6/.75. Ben disk 20 includes compressed verified archive ben/cold35 for 4 retired private trial pairs. Gmargin35 5dd67e25e292 global route zero both and antenna zero. EI24 predicted internal register hold floor +3.006 ps GROBUST and +3.003 GMARGIN, setup +88.515 and +81.132. GROBUST measured input load before RC rebuild supersedes prior estimates. EI21→24 tile to Turn A 6792 direct contacts, FF 611→0 and TT 9→0, hold +5.880/+32.591. Projection only. Actual assembly and lower routes outstanding.
 
 QC326 34-wire plus VT358 SHA 57ea6b15b90d scanner clean. TT below −42ps 39→16→2, raw 269→244→64. FF and residual SXO work in progress. No new route or signoff credit from these trials.
+
+## 2026-12-21 10:07:02 UTC
+
+QC328 COMBO13 PLACE epyc13 96G 8T df4cf8de34da7f23803f6c01d63c15df30a01c11e6675ef93ed94cb91274e45b
+
+Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibility required. E8 active Ben 72/20 plus Turn A retained 0.75 disk. Turn B 18/1.2 pending under separate fresh checks. #534 held on opt-in hook and resume defects. QRX C recovered, independent signed-source replay passed on staged replacement, parent checks pending.

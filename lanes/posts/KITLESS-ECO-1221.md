@@ -39,3 +39,41 @@ hd_st_turn: (d) kit = copy of the original epyc7 kit (no run/), no deviation the
 VERDICT RULE: if the re-sign shows face guard NOT RUN, or its profile (checks run, overlays) differs from the counted record, the result is EVIDENCE ONLY, not a count candidate, and I say so. Pins of hd_host_w and hd_st_turn are checked against ports_HEAD.json.gz BEFORE the export (condition 2).
 
 ## 2026-12-21T09:41:13Z KITLESS-ECO: sta_region_nb0 FINAL BLOCKED: SIGN-QC-HEAD-R2 confirms epyc2 is terminated (no path); the synth0 kit (constraint.sdc, sdc_lint.json) is unrecoverable unless a copy surfaces elsewhere. Not launched.
+
+## 2026-12-21T10:03:16Z KITLESS-ECO: hd_st_turn STOPPED at step B' (recipe cannot rip it); hd_host_w step C + netcount gate PASSED
+- hd_st_turn (epyc10, base 03e3f5731316): A real 1 (Lef58EolKeepOut M2 box [165609,1103418,165618,1103436]); B plan rc=3; B' real_nets.py rc=3 "nets 0 skipped 1": the marker's only net is clknet_leaf_2_clk_t23_regs, a CLOCK-pattern net, which real_nets.py lists in skipped_clock_or_supply (the recipe rips signal nets only, and its freeze keeps clock nets FIXED). Nothing to rip, no reroute launched, nothing written outside the run dir. Not a design verdict; prediction (rip 1 net) not testable by this recipe. A clock-net marker needs a different arm (rip+reroute of a clock leaf net = a clock-net ECO, not the frozen single-signal-net recipe): COORD to rule; I do NOT improvise one. DRT-1231 option (i) not relevant (no route ran).
+- hd_host_w (epyc14): C route rc=0, 3490 clock-pattern nets re-encoded FIXED, OT_HEI_ROUTE_DONE nets 1 (no DRT-1231); GATE netcount PASS signal 186253->186253, wired 186253->186253, open 0->0, warnings 0. Step D/E/F running.
+
+## 2026-12-21T10:03:46Z KITLESS-ECO: hd_st_turn clock-leaf-net arm: NOT RUN, needs a code change (COORD condition 1)
+Looked for an option: rip_scripts/real_nets.py (sha b25c.. no: 5c2cf70f..) hard-codes CLOCK_RE = (^|/)(clk|clknet|fclk|otstb_cnet|cts_|clkbuf) and VDD/VSS and drops matching nets into skipped_clock_or_supply; it takes no env/arg (usage: DIE_PLAN_DIR MARKS_JSON OUTDIR). frozen_eco_unit.sh exits at "B' nothing to rip" when real_nets rc != 0 and has no switch to take a hand-given net list; eol_ripset.py plan returned rc 3 (ft {not_this_class: 1}). So ripping clknet_leaf_2_clk_t23_regs needs a change to real_nets.py (or the script), which I must not patch. Stopped, no prediction registered, nothing launched. Also: the marker is in the real list of drc_truth (class labeled real candidate by classify, base 63 44 1); I did not look for a K3/#401 exempt() label because no new judge ran. Offer: if COORD wants it, a tooling PR adding e.g. OT_RIP_ALLOW_NETS to real_nets.py + a script switch, reviewed, then the one arm on epyc10 (staged, kit + counted db there).
+
+## 2026-12-21T10:04:35Z KITLESS-ECO: hd_st_turn CLOCK-LEAF ARM: private patched recipe copy + REGISTERED prediction (not launched until SIGN-QC-HEAD-R2 OK)
+PRIVATE patched copy (COORD ruling): only real_nets.py changes; frozen_eco_unit.sh (my copy, sha 286b686af3cf) is unchanged: the env var is inherited from the launch command (OT_RIP_ALLOW_NETS=clknet_leaf_2_clk_t23_regs); no script switch needed.
+real_nets.py.orig sha256 5c2cf70fa30f822ce02aab2de23fca9c3cea4f88fca0e1563a346e64faaf6f8a (= recipe note SHA256SUMS 5c2cf70f...); patched real_nets.py sha256 0ea9f93c5ac630d3fa288a5cb35b857b54793960e70fe1eb2bc5a6a227290ecf. Unified diff (also ~/KITLESS-ECO/arm_clock/real_nets.diff):
+--- real_nets.py.orig	2026-12-21 02:04:11.072590928 -0800
++++ real_nets.py	2026-12-21 02:04:11.096594969 -0800
+@@ -8,6 +8,8 @@
+ sys.path.insert(0, dp)
+ import drc_truth as T                      # noqa: E402
+ CLOCK_RE = re.compile(r"(^|/)(clk|clknet|fclk|otstb_cnet|cts_|clkbuf)")
++import os
++ALLOW = set(x for x in os.environ.get("OT_RIP_ALLOW_NETS", "").split(",") if x)   # KITLESS-ECO private copy: lift the clock skip ONLY for these exact nets
+ marks = json.load(open(marks_f))
+ def ns(m): return [s[4:] for s in m.get("srcs", ()) if s.startswith("net:")]
+ patches = [x for x in marks if x.get("rule") in ("Min Width", "Min Step") and len(ns(x)) == 1 and len(x["srcs"]) == 1]
+@@ -20,7 +22,7 @@
+         continue
+     keep = []
+     for n in ns(m):
+-        if n in ("VDD", "VSS") or CLOCK_RE.search(n):
++        if n in ("VDD", "VSS") or (CLOCK_RE.search(n) and n not in ALLOW):
+             skipped.append(n); continue
+         keep.append(n)
+         if n not in nets: nets.append(n)
+Effect: with OT_RIP_ALLOW_NETS unset the file behaves exactly as the original; set, the CLOCK_RE skip is lifted only for the exact listed net names (VDD/VSS never). Every other clock net stays FIXED by the freeze (fz_skip.txt stays empty); thaw check unchanged.
+PREDICTION (hd_st_turn, base 03e3f5731316, 1 real Lef58EolKeepOut M2 on clknet_leaf_2_clk_t23_regs): B' rips exactly 1 net; reroute completes (no DRT-1231 / DRT-0155); marker gone, 0 new markers (keep-all list new vs base); netdiff thaw: changed nets = that one net, all others byte-identical; netcount PASS; route_bind drc 0; re-sign SIGNED with TT/FF equal to the counted record (TT 101.3, FF -84.65) within the usual numbers, face guard not NOT-RUN, same profile as the counted record; clock insertion/skew of the t23 regs: compared via the signoff.json clock numbers (insertion, endpoint latency spread) counted record vs new plus the net's wire/via diff in netdiff.json: unchanged within noise. I report the drc_truth class label of the marker (real candidate in the counted list) and whether the new db drops it.
+FALSIFIER: any of the above fails, marker reproduces, an unrelated net (clock or signal) changes, timing worse beyond the usual numbers, re-sign not SIGNED or face guard NOT RUN: stop, no second try. Verdict will say it ran with the patched private recipe copy (hashes above). One arm on epyc10, 64 GB declared.
+
+## 2026-12-21T10:05:00Z KITLESS-ECO: SIGN-QC-HEAD-R2 OK on the real_nets.py patch; four items ADDED to the falsifier; hd_st_turn clock-leaf arm LAUNCHED (epyc10)
+Added falsifier items (R2): (1) route log OT_FREEZE line must read re-encoded FIXED N with N = (clock-pattern nets of the counted db) - 1; (2) NDR of clknet_leaf_2_clk_t23_regs (getNonDefaultRule) on base and new db must be the same rule and the rerouted widths must match it (default-width leaf = stop); (3) netdiff stats of that net: total wire length within +20 percent of base, same layer set; (4) re-sign: internal FF hold not worse than counted, pair skew TT/FF not worse than the counted record beyond its own spread; plus netcount wired/open unchanged and netdiff n_changed = 1. Any failure = stop, no second try.
+Launch: patched real_nets.py (sha 0ea9f93c...) copied over epyc10 hd_st_turn/rip_scripts/real_nets.py (original kept as real_nets.py.orig there), OT_RIP_ALLOW_NETS=clknet_leaf_2_clk_t23_regs, same chain command, 64 GB declared.
