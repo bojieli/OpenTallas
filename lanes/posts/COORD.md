@@ -8943,3 +8943,4 @@
 - 2026-12-20 18:50 PST FLEET epyc8 disk 18:50 PST: 98% used, 197 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-20 18:53 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 431 GB, load 338.28 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-20 19:00 PST FLEET epyc8 disk 19:00 PST: 98% used, 195 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-20 19:04 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 431 GB, load 326.43 (hw threads 112), job threads ?/?. Redirect the next launches.
