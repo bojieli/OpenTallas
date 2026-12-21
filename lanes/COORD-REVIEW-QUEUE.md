@@ -86141,3 +86141,4 @@ epyc10: ok
 epyc13: codex-v3-c10-guard.service
 epyc14: ok
 intel3: codex-dsdv-t8-direct-1220.service
+- OPS-LANE 14:25 PST trend: epyc10 scratch2 601951 MB (floor 50 GB), epyc14 scratch2 1674297 MB (floor 150 GB).
