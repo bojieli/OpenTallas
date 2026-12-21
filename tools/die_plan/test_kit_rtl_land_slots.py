@@ -132,3 +132,15 @@ def test_rx_pin_plain_rrelay_origin_accepted_only_without_copies():
     ls["buses"]["cland_start_in"]["copies"] = ["u_cland_rstart_rx_p0"]
     assert refused(ls, text)
     assert refused(spec(origin="u_cland_rstart_rx_p0"), text.replace("ot_dp_rrelay u_cland", "ot_dp_rrelay_wrong u_cland"))
+
+
+def test_shared_writer_stage_targets_have_exact_kit_paths():
+    text = RTL.replace("ot_dp_landing_origin_s #(.PADW(1))", "ot_dp_landing_relay")
+    marker = "ot_dp_clk_landing #(.W(3))"
+    text = text.replace(marker, "".join(f"ot_dp_landing_relay {n} (.clk(clk));\n    "
+                                        for n in ("stage", "east", "west")) + marker)
+    ls = spec()
+    ls["buses"]["cland_start_in"].update(stages=["stage"], stage_fanout={"stage": ["east", "west"]})
+    got = run(ls, text)
+    assert got["buses"]["cland_start_in"]["stage_fanout"] == {"u_bound.stage": ["u_bound.east", "u_bound.west"]}
+    assert refused(ls, text.replace("ot_dp_landing_relay west", "unrelated_relay west"))

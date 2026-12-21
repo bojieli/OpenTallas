@@ -345,6 +345,13 @@ class Flat:
                 self.cells.append((typ, path, pins))
 
 
+class _HierarchyTypes(dict):
+    """Retain the exact leaf pins driven by the relay data formal for flat ODB checks."""
+    def __init__(self):
+        super().__init__()
+        self.relay_data_pins = set()
+
+
 def hier_module_types(text, top=None):
     """(top, {instance path: original module type}) of a HIERARCHICAL netlist (the kit 1_2_yosys.v). An ODB
     write_verilog netlist is flat (one module) yet keeps the same hierarchical instance paths, so the typed
@@ -356,13 +363,18 @@ def hier_module_types(text, top=None):
         if len(tops) != 1:
             raise ValueError(f"cannot pick the top module: {tops}")
         top = tops[0]
-    out = {}
+    out = _HierarchyTypes()
 
     def walk(mname, pfx):
         out[pfx.rstrip("/")] = mname
-        for typ, inst, _ in mods[mname].cells:
+        relay = "ot_dp_landing_relay" in mname.split("\\")
+        for typ, inst, ports in mods[mname].cells:
             if typ in mods:
                 walk(typ, pfx + inst + "/")
+            elif relay:
+                for pin, bits in ports.items():
+                    if pin not in OUT_PINS and bits == ["d"]:
+                        out.relay_data_pins.add((pfx + inst, pin))
     walk(top, "")
     return top, out
 
@@ -556,7 +568,7 @@ def ring_spec(v):
 
 def origin_spec(v):
     """One explicitly emitted count origin; its module type and clock are proved below."""
-    if (not {"form", "origin"} <= set(v) or set(v) - {"form", "origin", "copies", "stages"}
+    if (not {"form", "origin"} <= set(v) or set(v) - {"form", "origin", "copies", "stages", "stage_fanout"}
             or not isinstance(v.get("origin"), str) or not v["origin"]):
         raise ValueError(f"land_slots origin_start spec {v}: want exactly {{form: origin_start, origin: <instance>}}")
     if "copies" in v:
@@ -571,6 +583,17 @@ def origin_spec(v):
         if (not isinstance(st, list) or not st or not all(isinstance(x, str) and x for x in st)
                 or len(set(st)) != len(st) or v["origin"] in st or set(st) & set(v.get("copies", ()))):
             raise ValueError(f"land_slots origin_start stages {st}: want distinct nonempty instance names")
+    if "stage_fanout" in v:
+        shared = v["stage_fanout"]
+        if not isinstance(shared, dict) or not shared or not set(shared) <= set(v.get("stages", ())):
+            raise ValueError("stage_fanout must name declared writer stages")
+        used = {v["origin"], *v["stages"], *v.get("copies", ())}
+        for targets in shared.values():
+            if (not isinstance(targets, list) or len(targets) < 2
+                    or not all(isinstance(t, str) and t for t in targets)
+                    or len(set(targets)) != len(targets) or used.intersection(targets)):
+                raise ValueError("stage_fanout requires distinct private successor relays")
+            used.update(targets)
     return v["origin"]
 
 
@@ -898,7 +921,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     whose original module type must be ot_dp_landing_origin[_s] or the one-flop ot_dp_landing_relay; no ring writer is required for this separate input.
     Dedicated origin export copies are still checked independently as ordinary exclusive registered output pins.
     A "stages" list names writer START first stages on the same input (clock.landing_writer_start on a relay type):
-    typed relay, one sampler, same clock, start reset-masked on its own raw reset, sole load the next typed relay.
+    typed relay, one sampler, same clock, start reset-masked on its own raw reset, sole load the next typed relay
+    or an exact declared stage_fanout of typed successor relays for a shared trunk.
     Anything else fails class "land_slot". Matched flops: res["ring_start"].
     exports: declared forwarded clock outputs [(T, S)] (kit SDC create_generated_clock -source [get_ports S] -divide_by 1
     [get_ports T], DIE-HEAD-9 FACE (c)): T is an output port wired from clock port S through single-driver,
@@ -1644,7 +1668,49 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             net = F.find(outs[0][0])
         return None
 
-    def ring_start(b, r, rings, origin=None, copies=(), stages=()):
+    def _shared_successors(ci, targets):
+        """Check every leaf of a declared shared writer tree at its typed relay data input."""
+        source, _, ports = F.cells[ci]
+        outputs = [(p, F.find(b)) for p, (dr, bits) in ports.items() if dr == "out" for b in bits]
+        if len(outputs) != 1 or not native_inverted_ff(source, outputs[0][0]):
+            return False
+        # The supported RVT stage emits inverted QN. Its output inverter
+        # restores positive START before every successor data terminal.
+        pending = [(outputs[0][1], True)]
+        seen, found = set(), set()
+        while pending:
+            net, inverted = pending.pop()
+            if net in seen or net in roots_ports or len(drv[net]) != 1 or not loads[net]:
+                return False
+            seen.add(net)
+            for cj, pin in loads[net]:
+                master, path, pins = F.cells[cj]
+                child = _parent(path)
+                # Physical optimization can insert buffers *inside* a target
+                # hierarchy. Only its proven data terminal ends a branch.
+                if child in targets:
+                    formal = child + "/d"
+                    if types is not None:
+                        data = (path, pin) in getattr(types[1], "relay_data_pins", ())
+                    else:
+                        data = formal in F.par and F.find(formal) == net
+                    if data:
+                        if (inverted or child in found or not _module_is(child, "ot_dp_landing_relay")
+                                or (is_ff(master) and pin != "D")):
+                            return False
+                        found.add(child)
+                        continue
+                elif child != _parent(F.cells[ci][1]) and _module_is(child, "ot_dp_landing_relay"):
+                    return False
+                inputs = [b for d, bits in pins.values() if d == "in" for b in bits]
+                outputs = [b for d, bits in pins.values() if d == "out" for b in bits]
+                if not is_buf(master) or len(inputs) != 1 or len(outputs) != 1:
+                    return False
+                inv = master.upper().startswith(("INV", "$_NOT_"))
+                pending.append((F.find(outputs[0]), inverted ^ inv))
+        return found == set(targets)
+
+    def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):
         """(None, record) = OK, else (failure text, None)."""
         if drv[r]:
             return f"ring start net also driven by {F.cells[drv[r][0][0]][1]}", None
@@ -1818,6 +1884,12 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                     return f"writer stage {parent}: D cone {e.args[0]}", None
                 if not masked:
                     return f"writer stage {parent}: start is not reset-masked", None
+                if stage_fanout and parent in stage_fanout:
+                    targets = stage_fanout[parent]
+                    if not _shared_successors(ci, targets):
+                        return f"writer stage {parent}: typed relay fanout mismatch", None
+                    writer_stages[parent] = sorted(targets)
+                    continue
                 nxt = _stage_next_relay(ci)
                 if nxt is None:
                     return f"writer stage {parent}: output is not one private typed relay", None
@@ -2115,7 +2187,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 origin = origin_spec(land_raw[p]) if land_form[p] == "origin_start" else None
                 copies = land_raw[p].get("copies", ()) if origin is not None else ()
                 stages = land_raw[p].get("stages", ()) if origin is not None else ()
-                why, rec = ring_start(b, r, [] if origin else ring_spec(land_raw[p]), origin, copies, stages)
+                fanout = land_raw[p].get("stage_fanout") if origin is not None else None
+                why, rec = ring_start(b, r, [] if origin else ring_spec(land_raw[p]), origin, copies, stages, fanout)
                 if why:
                     fail("land_slot", b, why)
                     continue

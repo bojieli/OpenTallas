@@ -12700,6 +12700,18 @@ def kit_rtl_land_slots(lands, tn, rtl_files):
                     if sp is None:
                         raise gen_rtl.GenError(f"type {tn}: land_slots {b}: stage {stage} is not one bound relay instance")
                     stages.append(sp)
+                if "stage_fanout" in v:
+                    paths = dict(zip(v["stages"], stages))
+                    fanout = {}
+                    for stage, names in v["stage_fanout"].items():
+                        row = []
+                        for child in names:
+                            target = _kit_inst_path(txt, child, r"ot_dp_landing_relay")
+                            if target is None:
+                                raise gen_rtl.GenError(f"type {tn}: land_slots {b}: missing unique writer relay {child}")
+                            row.append(target)
+                        fanout[paths[stage]] = row
+                    v["stage_fanout"] = fanout
                 v["stages"] = stages
     # a FREG-1 ring is behind ordinary face registers (Landings.land_slots declares nothing for it)
     freg = {r for r in built if (clock_landings.ring_write_reg(getattr(lands, "plan", None) or {}, tn, r) or {}).get("freg")}
