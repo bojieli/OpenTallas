@@ -2611,6 +2611,9 @@
        "tap_landing_seam": {
         "type": "boolean"
        },
+       "tap_landing_seam_strict_radius": {
+        "type": "boolean"
+       },
        "tap_landing_seam_before_reset": {
         "type": "boolean"
        },
@@ -3115,6 +3118,47 @@
          "early",
          "internal"
         ]
+       },
+       "core_tap_resite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "port",
+         "inst",
+         "pin",
+         "lef_sha256",
+         "from_xy_um",
+         "x_um"
+        ],
+        "properties": {
+         "port": {
+          "type": "string",
+          "pattern": "^clk_c[0-9]+$"
+         },
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "pin": {
+          "type": "string",
+          "minLength": 1
+         },
+         "lef_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "from_xy_um": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+           "type": "number"
+          }
+         },
+         "x_um": {
+          "type": "number"
+         }
+        }
        },
        "insertion_target_override": {
         "type": "object",
