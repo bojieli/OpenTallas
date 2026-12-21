@@ -1,0 +1,11 @@
+--- lanes/DIE-FIT.tsv (live, base sha a1d4253ec4e7)
++++ lanes/DIE-FIT.tsv (dry: 3 stale duplicate rows to history comments)
+@@ -304 +304 @@
+-HEAD	hd_turn_a	yes	yes	d1ad21838626	FITS	0	0	0	
++# COUNT-AUDIT 12-21 superseded: db d1ad21838626 is an older hd_turn_a database; the counted one is checked by the later row of db 4a981d6631ad (after the swap) and the 1e604561ba5b dump FITS (12-21): HEAD hd_turn_a yes yes d1ad21838626 FITS 0 0 0 
+@@ -438 +438 @@
+-QC	sle_su_l1__clc6d66f5b	yes	yes	99885276b813	FITS	0	0	0	
++# COUNT-AUDIT 12-21 superseded by the row of db 290b70f4259f (counted since 12-20 23:15): QC sle_su_l1__clc6d66f5b yes yes 99885276b813 FITS 0 0 0 
+@@ -516 +516 @@
+-KV	kv3_hgi_v6	yes	no	2d85ec2141bd	FITS	0	0	0	
++# COUNT-AUDIT 12-21 superseded by the row of db 18fc8c9601e4 (counted since 12-20 23:33): KV kv3_hgi_v6 yes no 2d85ec2141bd FITS 0 0 0 
