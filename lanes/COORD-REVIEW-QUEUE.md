@@ -85903,3 +85903,38 @@ epyc13: ok
 epyc14: ok
 intel3: codex-dsdv-t8-direct-1220.service
 - 2026-12-21 13:26 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 4755 min (since 2026-12-18 06:11 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: lanes/.tally.last lanes/ALERTS-DISK.txt lanes/posts/COUNT-AUDIT-HGIV6-DIEFIT-DRYDIFF-1220.diff lanes/posts/COUNT-AUDIT-HGIV6-DIEFIT-DRYDIFF-1220.new.tsv lanes/posts/COUNT-AUDIT-SHADOW-DRCSERIES-DRYDIFF-1220.diff lanes/posts/COUNT-AUDIT-SHADOW-DRCSERIES-DRYDIFF-1220.new.tsv lanes/posts/COUNT-AUDIT-SHADOW-SERIES-DRYDIFF-1220.diff lanes/posts/COUNT-AUDIT-SHADOW-SERIES-DRYDIFF-1220.new.tsv lanes/posts/COUNT-AUDIT-SWAPHDR-DRYDIFF-1220.diff lanes/posts/COUNT-AUDIT-SWAPHDR-DRYDIFF-1220.new.tsv (writers: lanes/.tally.last[mtime 13:17:08] lanes/ALERTS-DISK.txt[mtime 13:25:07] lanes/posts/COUNT-AUDIT-HGIV6-DIEFIT-DRYDIFF-1220.diff[mtime 23:17:53] lanes/posts/COUNT-AUDIT-HGIV6-DIEFIT-DRYDIFF-1220.new.tsv[mtime 23:17:53] lanes/posts/COUNT-AUDIT-SHADOW-DRCSERIES-DRYDIFF-1220.diff[mtime 01:05:05] lanes/posts/COUNT-AUDIT-SHADOW-DRCSERIES-DRYDIFF-1220.new.tsv[mtime 01:05:05] lanes/posts/COUNT-AUDIT-SHADOW-SERIES-DRYDIFF-1220.diff[mtime 01:05:05] lanes/posts/COUNT-AUDIT-SHADOW-SERIES-DRYDIFF-1220.new.tsv[mtime 01:05:05] lanes/posts/COUNT-AUDIT-SWAPHDR-DRYDIFF-1220.diff[mtime 01:06:37] lanes/posts/COUNT-AUDIT-SWAPHDR-DRYDIFF-1220.new.tsv[mtime 01:06:37]). The autopilot reads a stale coord checkout until it clears.
+## 2026-12-21 21:26Z SWEEP-RUNNER: Y51 re-judge of the 75 DRC-proven HEAD+QC dbs with tool afbc5313 (rt/current; private results, no results.tsv write) - running table: done 32 / 75, rises above 0: 0
+| unit | db12 | old tool | old real | new real | old markers | new markers | host | rise |
+|---|---|---|---|---|---|---|---|---|
+| hd_mesh_e | 19b42862ae4e | df494675 | 0 | 0 | 5 | 5 | epyc10 |  |
+| qc_cland_w515_n_d8_local32_codex | 395b61bb6c66 | d0553ef5 | 0 | 0 | 74 | 74 | intel3 |  |
+| qc_cland_w515_n_d8_nb_codex | de26bc1017ae | df494675 | 0 | 0 | 69 | 69 | epyc10 |  |
+| qc_cland_w517_s_d4_bci00_codex | 490eda320d4e | df494675 | 0 | 0 | 42 | 42 | intel3 |  |
+| qc_cland_w517_s_d4_bci10_codex | adefc742cfcd | df494675 | 0 | 0 | 42 | 42 | epyc9 |  |
+| qfd_dv_s5_su8_rst3 | db3f2140b672 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
+| qfd_dv_s8_crh_rp1 | a6f9421e0a6d | df494675 | 0 | 0 | 128 | 128 | epyc9 |  |
+| qfd_dv_s8x_vmr | 4c6148c307af | df494675 | 0 | 0 | 107 | 107 | epyc10 |  |
+| sle_cland_w120_s_s3 | 26712989e610 | df494675 | 0 | 0 | 4 | 4 | epyc10 |  |
+| sle_cland_w257_e_s6 | 5175e2cf48c7 | df494675 | 0 | 0 | 27 | 27 | intel3 |  |
+| sle_cland_w269_w_s6 | b2e5faccabc3 | df494675 | 0 | 0 | 21 | 21 | epyc9 |  |
+| sle_cland_w2_e_200 | d300246f8720 | df494675 | 0 | 0 | 0 | 0 | epyc9 |  |
+| sle_cland_w457_e_s9 | dbc8f86a87b7 | d0553ef5 | 0 | 0 | 30 | 30 | epyc9 |  |
+| sle_cland_w457_s_s9 | 30dbd2e88292 | df494675 | 0 | 0 | 14 | 14 | intel3 |  |
+| sle_cland_w515_n | 205980c56fa4 | df494675 | 0 | 0 | 27 | 27 | epyc10 |  |
+| sle_cland_w515_n_301 | 2a8cf1b9ce6c | df494675 | 0 | 0 | 35 | 35 | intel3 |  |
+| sle_cland_w515_s_200 | c2ab3f6d9990 | df494675 | 0 | 0 | 37 | 37 | epyc10 |  |
+| sle_cland_w515_s_201 | 98a58c711347 | none | 0 | 0 |  | 39 | intel3 |  |
+| sle_cland_w517_n_200 | ee80414b943d | 5036f38f | 0 | 0 | 14 | 14 | epyc10 |  |
+| sle_cland_w517_n_s10 | dfa901519e28 | df494675 | 0 | 0 | 31 | 31 | epyc10 |  |
+| sle_cland_w517_n_s10_1 | d252a0b34577 | df494675 | 0 | 0 | 40 | 40 | epyc9 |  |
+| sle_cland_w517_s_301 | 6b8b334b2fcb | df494675 | 0 | 0 | 16 | 16 | epyc9 |  |
+| sle_cland_w537_e_s10 | 46a425d7916a | df494675 | 0 | 0 | 33 | 33 | epyc9 |  |
+| sle_cland_w537_w_s10 | ce8245d4bec2 | 5036f38f | 0 | 0 | 47 | 47 | epyc10 |  |
+| sle_cland_w653_w_s12 | 607df2b4b8d9 | df494675 | 0 | 0 | 53 | 53 | epyc10 |  |
+| sle_cland_w765_e_200 | ea34fa385307 | df494675 | 0 | 0 | 67 | 67 | epyc9 |  |
+| sle_cland_w767_e_200 | 0da2c80b2048 | df494675 | 0 | 0 | 72 | 72 | intel3 |  |
+| sta_cland_w1574_e_s26 | bdfecbb5b0de | 5036f38f | 0 | 0 | 142 | 142 | epyc9 |  |
+| sta_cland_w515_s_s10_1 | 5a3a9d44f130 | df494675 | 0 | 0 | 39 | 39 | epyc9 |  |
+| sta_cland_w515_s_s10_3 | f3098fd785ee | df494675 | 0 | 0 | 39 | 39 | intel3 |  |
+| sta_cland_w537_s_s10 | 491148c81e96 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
+| sta_cland_w537_s_s10_1 | 444e1bae166d | df494675 | 0 | 0 | 35 | 35 | epyc10 |  |
