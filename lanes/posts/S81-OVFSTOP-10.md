@@ -3015,3 +3015,7 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - #413 planner: start=grt; 4_cts sha 678e0b55c776f075 (t6) and eb03e664a72fd8a4 (nhmus), equal in both copies.
   - Launch on epyc9 with --mem 48 (M11 GRT peaks 37.6 GB + 25%), holders, staggered.
   - **Predictions:** t6 M9 total > 999 (M11 530 sits mid-range; the dsdv_slice t1x pair went M11 527 -> M9 11,847). lepe_nh_mus M9 total > 999 (M11 204, but V-dominated 201 of 204). Each falsifier is M9 total <= 999, which would mean no exception and an M9 route instead.
+- **Launched on epyc9** (STAGE_RESUME start step 4, #413 plans):
+  - t6 M9 pair arm **oth-ubuntu-3853072-1797836050** (holder oth-ubuntu-3850593-1797836047);
+  - lepe_nh_mus M9 pair arm **oth-ubuntu-3868747-1797836124** (holder oth-ubuntu-3866800-1797836122).
+  - --mem 48, 12 threads each.
