@@ -5364,6 +5364,10 @@ def tap_landing_seam_exports(t):
     if first and (not seam or not any(clock.get(k) is True for k in ("tap_reset_affinity", "tap_reset_split"))):
         raise ValueError("clock.tap_landing_seam_before_reset requires tap_landing_seam and a reset tap pass")
     out = ["export OT_TAP_LANDING_SEAM = 1"] if seam else []
+    if clock.get("tap_landing_seam_strict_radius") is True:
+        if not seam:
+            raise ValueError("clock.tap_landing_seam_strict_radius requires tap_landing_seam")
+        out.append("export OT_TAP_LANDING_SEAM_STRICT_RADIUS = 1")
     if first:
         out.append("export OT_TAP_LANDING_SEAM_BEFORE_RESET = 1")
     return out
