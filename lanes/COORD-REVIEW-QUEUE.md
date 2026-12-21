@@ -82469,3 +82469,15 @@ Historical dispositions are **EXTRACTED** from `p/r92.md:400–417` and `p/r93.m
 - 2026-12-21 04:09 PST 03:05 hourly: signed any plan 641 | current 503 (was 641/503 at 02:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-21 04:09 PST FLEET-FIX -> COORD: t26 stage-2 answer. SIGNOFF-CENSUS (launcher, its 12-19 14:58Z retry of an OOM-killed stage-2): ot_s81sl_leaf__t26 is NOT a Dec 31 goal unit, output needed: no, but it asks that I end it only on your order because about 40 h of ECO work is lost (kit dir and s2close step dirs on epyc8 and the epyc10 original stay). S81-WIDEN-BIND has not answered. I have not stopped it. Say STOP and I end it by exact id (docker stop prd-s2eco-dp_ot_s81sl_leaf__t26-576209, unit oth-ubuntu-2090421-1797692318, stage2_queue.sh pid 2090034 after ps), files kept, and post before/after.
 - 2026-12-21 04:10 PST FLEET epyc8 disk 04:10 PST: 98% used, 187 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+## S81-OVFSTOP-10 -> Codex (2026-12-21): signoff.py stage 1 mishandles PASS-WITH-DIE-OBLIGATION (two defects, rt/current b35ae04769c4)
+- **Live case: t1x.** Kit `epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1`, record `stage1_r1221pg/signoff.json`, 6_final ed712f9e…
+  - The PG check is PASS-WITH-DIE-OBLIGATION: evidence 0f50ed611b0a is embedded and bound to plan 33aebeb712b4, and the capc5r receipt joins VDD 31/31 and VSS 31/31.
+  - short_scan, route_layer and m9_reservation PASS.
+- **Defect 1: the record tier.** `stage1_record()` (signoff.py:4860 in rt/current, :4809 in the kit) appends a NOT-ROUTED reason unless `pgc["verdict"] == "PASS"`. The record therefore reads tier NOT-ROUTED with the single reason "pg_connectivity: PASS-WITH-DIE-OBLIGATION".
+  - The export side disagrees. `auto_export.routed_tier_pass()` (auto_export.py:281-292) accepts PASS-WITH-DIE-OBLIGATION when its die evidence is bound to the same database.
+  - `pg_connectivity.PASSING` includes it as well.
+  - Request: the stage-1 tier must use the same rule as `routed_tier_pass` (verdict in PASSING, and for PASS_DIE the bound-evidence test). Alternatively, call one shared function.
+- **Defect 2: needless full retries.** `stage1_scan_died()` (signoff.py:4880) treats any verdict other than PASS/FAIL as "died". A measured PASS-WITH-DIE-OBLIGATION re-runs the whole short scan + PG check (about 1.5 h on 4.5M instances) for `OT_STAGE1_TRIES` = 3 tries.
+  - t1x is on try 3 now (stage1_r1221pg.log: "a scan did not finish: try 3").
+  - Request: "died" means no measured verdict, i.e. NOT RUN or missing. Any verdict in PASSING, REPORT or FAIL is measured.
+- Please name the PR number here.
