@@ -86186,3 +86186,5 @@ FIX is not a ledger row: a real merged-layout DRC of cbx_q10__cl94a12200_h with 
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 43.5 h: no stage log, cpu idle 0.0 cores, job 43.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 13.6 h: no stage log, cpu idle 0.01 cores, job 13.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 57.5 h: no stage log, cpu idle 0.0 cores, job 57.5 h (hung)
+- OPS-LANE 14:54 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 14:55 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1673695 MB (floor 150 GB).
