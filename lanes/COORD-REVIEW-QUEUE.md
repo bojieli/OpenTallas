@@ -88720,3 +88720,4 @@ PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still requi
 - OPS-LANE 03:06 PST trend: epyc10 scratch2 596168 MB (floor 50 GB), epyc14 scratch2 1687064 MB (floor 150 GB).
 - 2026-12-21 03:06 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797851210 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-21 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-21 03:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 197d7ff7c884 != hub 9ba5b84a85df
