@@ -84286,3 +84286,6 @@ Baseline: the three touched test files all pass (EXTRACTED).
 ## 2026-12-21 16:13:07 UTC
 Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
 QC328 COMBO13 ROUTE epyc13 96G 16T c91de50bb16cb6461b7ef9bb9a0ee1c5a932c6e54ece5cb600a4074d33b246a7
+- OPS-LANE 08:15 PST trend: epyc10 scratch2 597068 MB (floor 50 GB), epyc14 scratch2 1670897 MB (floor 150 GB).
+- 2026-12-21 08:15 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 08:15 PST SMELL [SMELL-WATCH -> KVPVR-RESUME; cc COORD] 1 kit-class(es): kv3_pv_v4n s2close.queue [SILENT] epyc10: log silent 1.2 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n/smell_review/s2close.queue-1221-0815PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
