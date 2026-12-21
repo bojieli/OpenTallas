@@ -1700,3 +1700,13 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 - (ii) a route.tcl pin-access limit to the ripped net's pins: needs a tooling change (no knob found in hold_eco_internal_route.tcl); a PR plus review.
 - (iii) skip hd_spn.
 - I run nothing until COORD says.
+
+## 2026-12-21 11:3xZ SIGN-QC-HEAD-R2: REGISTERED before launch: hd_spn ARM 2 (option i). Arm 1 stays recorded as falsifier HIT (DRT-1231 at C)
+- Recipe change, only this: OT_FZ_SKIP additionally lists the 48 nets owning top-level CLOCK pins, clk_t1..clk_t48. These are the BTerm nets read from the counted db, listed in rip/hd_spn_1221/fz_skip_extra.txt.
+  They stay ROUTED as in the counted db (not re-encoded FIXED). Everything else is unchanged:
+  - epyc9, 64 GB, the same held run dir;
+  - A/B cached (marks.json, netinfo); B' re-plans the same 1 ripped net;
+  - only C-F rerun; arm-1's r1/ is kept as r1_arm1/.
+- PREDICTION: the reroute completes (no DRT-1231); netcount PASS; judged real 0 with the target EOL M2 marker gone; NEW-NOT-IN-BASE none (194 -> 193 markers expected); route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted.
+  netdiff byte-identical for ALL nets except the ripped one, INCLUDING the 48 tap nets: n_changed = 1, the ripped net.
+- FALSIFIER: any tap net (or any other unrelated net) changed, or DRT-1231 again, or real > 0, or any new marker, or netcount FAIL, or TT below counted, or NOT SIGNED -> stop, report, no third arm without COORD.
