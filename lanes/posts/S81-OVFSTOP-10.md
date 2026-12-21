@@ -2896,3 +2896,33 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - Dry diff: t8dual_dnc_lift_dry_1220.txt. It appends 1 line after line 2455.
   - **Base sha256 1448bdd222004305f987bff82e0f53967411e3ccfc5712bbdfe25cb63e57cfb3.**
   - NOT written; waiting for COORD "write now".
+
+### 12-20 ~22:40 PST BLOCKER-PUSH answers (record owner)
+
+**(1) dsdv_slice_c1x_C__t1, t1x_m11 route** (epyc13 oth-ubuntu-1865411-1797764428): **exit 0**. Router DRC 3 (INFO). max_layer_used M11, as designed.
+- stage1/signoff.json sha256 4665191514b3d621…; db 6_final.odb sha256 ed712f9ec2414e197890aa36dce330e484e4c5c975c624d8011efd8712dcb6cd.
+- Short scan clean: pg_hits 0, tap_hits 0, 1,096,277 shapes.
+- **Tier NOT-ROUTED, for one reason:** "pg_connectivity: FAIL die_obligation_unproven: 62 terminal-carrying supply island(s): no die-level evidence (…/pg_die_obligation.json)". PG itself is not blocking.
+  - The kit has no pg_die_obligation.json (schema opentallas.pg_die_obligation.v1, bound to die_plan_sha256 and to this odb sha).
+  - That evidence comes from the S81 die PG plan, as DIE-S81-KV did for kv3_sys_c. It is a DIE obligation, not a block fix.
+- **The counted-row dry diff waits until the record is ROUTED.** COORD: which lane writes the S81 die PG evidence for t1x's 62 islands?
+- No re-run needed: the stage-1 record is already on the exact db.
+
+**(2) ot_s81sl_leaf__t72, t72-combo (Codex; I am the single record owner):** epyc13 CODEX-LEAF-1220/t72-combo/gen/ot_s81sl_leaf__t72.
+- stage1/signoff.json: tier **ROUTED**, max layer **M11**; short scan pg_hits 0, tap_hits 0; PG not blocking; router DRC 1 (INFO).
+- db 6_final.odb sha256 a40f8b91b395280eb7ff551797c0e5c0e33fb5378641409ce33b0284899f2da7.
+- GRT-0021 M11; GRT-0096 final Total **0** (every layer 0). The route ended with 1 violation.
+- **Markers:** DO_NOT_COUNT, LAYER_PROBE and PROBE.json. The DO_NOT_COUNT text is CLOSURE-LEAF-COL 12-19 "M11 exact-view MEASUREMENT kit … never counted, never exported". **Private placement:** a floorplan resume from t72-grt with its own placement edits, so it gets an owed plan row.
+- **Missing before any lift:** it routes at **M11**, so counting needs an M10/M11 exception with a STRICT M9 pair (GRT-only M9 on a copy of its own 4_cts.odb, same iterations, GRT-0021 M9) via #413. There is none yet. No launch before COORD's word.
+- The DNC-LIFT dry row follows once the M9 pair reads. If M9 <= 999, it is a lift only with no exception, as for t8-dual.
+
+**(3) t8-dual:** the CODEX-DNC-LIFT row was written at COORD's "write now".
+- Guarded ow_apply --insert-after: 2455 -> 2456 lines, +1 / -0, hub commit d445899fd33. The row sits under the header line, not at the file end (this is the writer's insert form).
+- My host-side `auto_export.py enqueue` printed "not R-MINIMAL SIGNED: nothing queued". COORD reports the record counted at stage 1 via the 20:29 publish (record 46f05470f7f3), so the drain took it.
+- COUNT-AUDIT still gets the owed-plan-row note (below).
+
+**(4) BLOCKERS rows under my id:**
+| unit | row | arm | cause |
+|---|---|---|---|
+| dsdv_slice_iq_C__t1 | DEAD-AFTER-GRT-GRT-OVERFLOW-STOP | M11 (exact view; the latest probe is a Codex arm) | registered ITER_OVERFLOW watchdog, LOCAL-DENSITY (stop value 33,489); my iqx_m11 stopped at GRT-9130 it9 115,393; prediction falsified; no row possible |
+| dsdv_slice_lepw_mu_C__t1 | DEAD-AFTER-GRT-NO-ERROR-LINE | M11, **15 iterations** (Codex's #426 arm, intel3 CODEX-1220/lepwx-426/m11) | **not dead: a goal-grt arm that ended after GRT.** GRT-9130 it14 697, it15 **587**; final Total **587 <= 999**; 5_1_grt.odb written. A counting candidate: it needs its 15-iteration strict M9 pair, then a route. COORD/Codex decide the launcher. |
