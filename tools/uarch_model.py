@@ -1456,6 +1456,32 @@ BF16_MAC_UM2 = 509.352        # arch_budget_v41 unit_areas (ot_mac_bf16_fp32_pip
 DFF_UM2 = 0.2916              # DFFHQNx1 (W5 unit areas, results/floorplan/qwen_o4_unit_areas.json)
 
 
+def s81_svc_sel_pending_model():
+    """One S81 ATT scanner, one accepted rank update per edge, zero visible delay.
+
+    Price a single 12-bit command across the macro channel with no credit for
+    removing the old combinational fanout. The 512-bit committed mask already
+    exists. Charge an extra full bypass (0.2 um2 per mux, the model's planning
+    assumption) and an explicit decode proxy. Storage uses DFFHQNx1 for the
+    payload and DFFASRHQNx1 for valid. These are sizing estimates before mapping.
+    """
+    command_bits = 1 + 10 + 1
+    # ASAP7 1x M5 pitch, reserve 1/4 for PDN and limit signal demand to 55%.
+    tracks = math.ceil(command_bits / (0.75 * 0.55))
+    return dict(added_boundary_bits=0, added_macs=0, added_sram_ports=0,
+                added_external_bytes_per_cycle=0, added_latency_cycles=0,
+                accepted_writes_per_cycle=1, visible_mask_bits=512,
+                added_flops=command_bits, added_async_reset_sinks=1,
+                register_area_um2=11 * DFF_UM2 + 0.37908,
+                bypass_mux_area_um2=512 * 0.2,
+                decode_proxy_um2=512 * 0.2916,
+                command_bits=command_bits, minimum_raw_tracks=tracks,
+                minimum_channel_um=tracks * 0.048,
+                command_utilization=command_bits / (0.75 * tracks),
+                scope="Single command crossing only. Local decode, buffering, clock, "
+                      "read muxes and channel availability require physical checks.")
+
+
 def hbm_hub_face_chain_model(*, width_um, height_um, input_bits, output_bits,
                              lane_count, lane_width_um, lane_height_um,
                              channel_um, broadcast_bits, accumulator_bits,

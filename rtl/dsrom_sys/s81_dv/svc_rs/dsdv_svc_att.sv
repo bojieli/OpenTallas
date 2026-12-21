@@ -433,7 +433,11 @@ module dsdv_svc_att #(
     wire [4:0] sw_nc; wire [9:0] sw_bc;              // the current scanner entry's count / base (RDPIPE: registered)
     always @(posedge clk) if (hdr_mine && h_type == 4'd7) begin s_first <= q_d[9:0]; s_cnt <= q_d[19:10]; end
     wire sel_pay = pay_mine && f_type == 4'd7;
+`ifdef OT_SVC_SEL_PENDING
+    wire [511:0] sel_held;
+`else
     reg [511:0] sel_held;                            // rank -> the row is this stack's (all 16 tiles arrive)
+`endif
     reg [511:0] x_own;                               // S81-ROWX2: rank -> the row is held by this die / stack (RO export)
     // fetch FIFOs per PC {k 4, rank 10, block 12}
     reg [25:0] fq [0:1][0:15]; reg [4:0] fq_w [0:1], fq_r [0:1];
@@ -460,6 +464,11 @@ module dsdv_svc_att #(
     wire f_full = (fq_w[sid_g[8]] - fq_r[sid_g[8]]) >= 5'd16;
 `endif
     wire sw_step = sw_have && !(g_own && f_full);    // the fetch side waits on the elastic HBM boundary only
+`ifdef OT_SVC_SEL_PENDING
+    dsdv_svc_sel_mask u_sel_mask (
+        .clk(clk), .rst_n(rn_a), .accept(sw_step && sw_i < sw_nc),
+        .rank(s_rank), .owned(sid_g[7:6] == st_r), .visible(sel_held));
+`endif
 `ifdef OT_SVC_ATT_RDPIPE
     // DIE-S81-85 read-data retime (11-09): a head register per PC holds the head entry fq[p][fq_r[p]] (raw
     // {k, rank, block}), so the issue path starts at a flop (was fq_r -> 16:1 entry mux -> 9 x / 144 x / add -> qrq,
@@ -1087,7 +1096,11 @@ module dsdv_svc_att #(
                 cr[k] <= 4'(DQ); wk_w[k] <= 0; wk_r[k] <= 0; wr_on[k] <= 0; wr_r[k] <= 0; sc_n[k] <= 0;
                 fq_w[k] <= 0; fq_r[k] <= 0;
             end
-            sw_w <= 0; sw_r <= 0; sw_i <= 0; sel_held <= 0; pres <= 0; spres <= 0; q_have <= 0;
+            sw_w <= 0; sw_r <= 0; sw_i <= 0;
+`ifndef OT_SVC_SEL_PENDING
+            sel_held <= 0;
+`endif
+            pres <= 0; spres <= 0; q_have <= 0;
             x_n <= 0; x_arm <= 0; x_on <= 0; x_em <= 0; x_gc <= 0; xo <= 0; xc <= 0; nxw <= 0; xi <= 0; xb <= 0;
             x_last <= 0; x5 <= 0; x_ro <= 0; x_ovf <= 0; x_np <= 0; x_xp <= 0; x_t <= 0; x_wb <= 0; x_own <= 0;
 `ifdef OT_SVC_NATIVE_RT2_CALENDAR
@@ -1150,7 +1163,9 @@ module dsdv_svc_att #(
             if (sel_pay) begin sw_w <= sw_w + 1'b1; if (sw_w - sw_r >= 6'd32) fc[5] <= 1'b1; end
             if (sw_step) begin
                 if (sw_i < sw_nc) begin
+`ifndef OT_SVC_SEL_PENDING
                     sel_held[s_rank] <= sid_g[7:6] == st_r;
+`endif
                     if (g_own) fq_w[sid_g[8]] <= fq_w[sid_g[8]] + 1'b1;
                     if (RX) x_own[s_rank] <= g_own;                                   // RO held mask
                     if (RX && g_own) begin
@@ -1350,3 +1365,38 @@ module dsdv_pv_source_identity #(parameter integer ENABLE=0)(
   assign bad=launch && (!launch_ok || !valid || pending[17:0]!={user_id,tag_id});
  end endgenerate
 endmodule
+
+`ifdef OT_SVC_SEL_PENDING
+// Cross the scanner-to-mask channel with a write command. The latest command
+// overlays the committed table for all consumers, including the full-mask read.
+// At the next edge it commits while the following command takes its place.
+// The command payload is irrelevant whenever reset has cleared pending.
+module dsdv_svc_sel_mask (
+    input wire clk, rst_n, accept,
+    input wire [9:0] rank,
+    input wire owned,
+    output reg [511:0] visible
+);
+    reg [511:0] committed;
+    reg pending;
+    reg [9:0] pending_rank;
+    reg pending_owned;
+    always @(posedge clk) begin
+        pending_rank <= rank;
+        pending_owned <= owned;
+    end
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            committed <= 0;
+            pending <= 0;
+        end else begin
+            if (pending) committed[pending_rank] <= pending_owned;
+            pending <= accept;
+        end
+    end
+    always @* begin
+        visible = committed;
+        if (pending) visible[pending_rank] = pending_owned;
+    end
+endmodule
+`endif
