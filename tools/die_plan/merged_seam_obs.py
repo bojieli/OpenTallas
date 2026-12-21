@@ -135,7 +135,7 @@ def trim_edit(layer, pt, data, marks):
     return out
 
 
-def walk(odb_path, idx, tmarks=None, trims=None, *, on_patch=None):
+def walk(odb_path, idx, tmarks=None, trims=None, *, on_patch=None, clock_nets=None):
     import odb
     db = odb.dbDatabase.create()
     r = odb.read_db(db, odb_path)
@@ -157,6 +157,8 @@ def walk(odb_path, idx, tmarks=None, trims=None, *, on_patch=None):
         if w is None:
             continue
         net = n.getName()
+        if clock_nets is not None and n.getSigType() == "CLOCK":
+            clock_nets.add(net)
         pitr.begin(w)
         while pitr.getNextPath(path):
             while pitr.getNextShape(ps):

@@ -51,7 +51,7 @@ def test_tcl_detects_extra_sta_clock():
     tcl, _ = p.emit()
     script = 'set clk_names {data 1}\nif {[catch {\n' + tcl + '\n} why]} {puts $why}\n'
     result = subprocess.run(['tclsh'], input=script, text=True, capture_output=True, check=True)
-    assert 'unexpected frozen clock in seam trim: data' in result.stdout
+    assert 'unexpected frozen clock in seam trim' in result.stdout
 
 
 def test_reject_partial_or_wrong_window_even_when_one_edge_has_owner():
@@ -89,23 +89,47 @@ def test_extra_via_disqualifies_short_tip():
 def test_binds_parent_and_exact_witness_multiset():
     short = marker((90, 1, 101, 3), 'SHORT.M4')
     raw = '\n'.join(map(json.dumps, pair() + [short])).encode()
-    w = dict(schema='opentallas.merged_net_witness.v1', parent_def_sha256='def',
+    w = dict(schema='opentallas.merged_net_witness.v1', parent_def_sha256='d' * 64,
              markers_sha256=hashlib.sha256(raw).hexdigest(), witnessed=[short],
-             core_odb_sha256={'cfg': 'h'})
-    r = dict(schema='opentallas.merged_drc_record.v1', odb_sha256='odb',
-             mgd=dict(parent_def_sha256='def', new_hardcore=2, new_parent=0,
-                      new_unchecked=0, hard_cores=['cfg'], core_db_sha256={'cfg': 'h'},
+             core_odb_sha256={'cfg': 'a' * 64})
+    r = dict(schema='opentallas.merged_drc_record.v1', odb_sha256='b' * 64,
+             mgd=dict(parent_def_sha256='d' * 64, new_hardcore=2, new_parent=0,
+                      new_unchecked=0, hard_cores=['cfg'], core_db_sha256={'cfg': 'a' * 64},
                       gating_categories={'M4.S.5': 2}))
-    assert P.checked(raw, w, r, 'odb') == pair()
+    assert P.checked(raw, w, r, 'b' * 64) == pair()
+    r['static'] = {'cfg': {'core_odb_sha256': 'a' * 64}}
+    r['mgd']['core_db_sha256']['cfg'] = None
+    assert P.checked(raw, w, r, 'b' * 64) == pair()
+    for bad in ('x' * 64, '0', '', None, '1' * 64):
+        with pytest.raises(ValueError, match='core'):
+            P.checked(raw, dict(w, core_odb_sha256={'cfg': bad}), r, 'b' * 64)
+    r['mgd']['core_db_sha256']['cfg'] = '0' * 64
+    with pytest.raises(ValueError, match='core'):
+        P.checked(raw, w, r, 'b' * 64)
+    r['mgd']['core_db_sha256']['cfg'] = None
+    del r['static']
+    with pytest.raises(ValueError, match='core'):
+        P.checked(raw, w, r, 'b' * 64)
+    r['mgd']['core_db_sha256']['cfg'] = 'a' * 64
     for change in ([short, short], [dict(short, master='other')], []):
         with pytest.raises(ValueError):
-            P.checked(raw, dict(w, witnessed=change), r, 'odb')
+            P.checked(raw, dict(w, witnessed=change), r, 'b' * 64)
     with pytest.raises(ValueError, match='markers'):
-        P.checked(raw + b'\n', w, r, 'odb')
+        P.checked(raw + b'\n', w, r, 'b' * 64)
     with pytest.raises(ValueError, match='parent'):
         P.checked(raw, w, r, 'wrong')
     with pytest.raises(ValueError, match='core'):
-        P.checked(raw, dict(w, core_odb_sha256={'cfg': 'other'}), r, 'odb')
+        P.checked(raw, dict(w, core_odb_sha256={'cfg': 'other'}), r, 'b' * 64)
+
+
+def test_opposite_signal_owners_are_rerouted():
+    p = P.Plan(pair(), set())
+    patch(p)
+    hits = []
+    p.idx.add('data2', 'M4', (100, 48, 125, 72), 'rect_patch', matched=hits)
+    p.patch('data2', 0, 'M4', (111, 60), (-11, -12, 14, 12), 'SIGNAL', hits)
+    _, r = p.emit()
+    assert r['trims'] == 0 and r['nets'] == 2
 
 
 def test_real_odb_patch(tmp_path):
@@ -147,33 +171,53 @@ from pathlib import Path
 import sys
 import odb
 sys.path.insert(0, '.')
-db = odb.dbDatabase.create()
-odb.read_lef(db, 'test.lef')
-odb.read_def(db.getTech(), 'test.def')
-odb.write_db(db, 'test.odb')
-rows = [dict(window=0, master='child', zone='HARDCORE', count=1, category='M4.S.5',
-             bbox_dbu=[400, y, 404, y]) for y in (288, 384)]
-raw = chr(10).join(map(json.dumps, rows)).encode()
-w = dict(schema='opentallas.merged_net_witness.v1', parent_def_sha256='def',
-         markers_sha256=hashlib.sha256(raw).hexdigest(), witnessed=[], core_odb_sha256={'child': 'h'})
-r = dict(schema='opentallas.merged_drc_record.v1', exact='unknown',
-         odb_sha256=hashlib.sha256(Path('test.odb').read_bytes()).hexdigest(),
-         mgd=dict(parent_def_sha256='def', new_hardcore=2, new_parent=0, new_unchecked=0,
-                  hard_cores=['child'], core_db_sha256={'child': 'h'}, gating_categories={'M4.S.5': 2}))
-Path('witness').write_text(json.dumps(w))
-Path('record').write_text(json.dumps(r))
-Path('clocks').write_text('ck')
-Path('markers').write_bytes(raw)
-os.environ.update(ODB='test.odb', RECORD='record', WITNESS='witness', CLOCK_NETS='clocks',
-                  MARKERS='markers', OUT='candidate')
-exec(Path('merged_seam_pairs.py').read_text())
-report = json.loads(Path('candidate/obs.json').read_text())
-print(Path('candidate/obs.tcl').read_text())
-assert report['trims'] == 1 and report['trim_edges'] == 2 and report['nets'] == 0
-print('TEST_OK')
+if not hasattr(odb, 'dbWirePathItr'):
+    print('UNSUPPORTED_MISSING_DBWIREPATHITR')
+else:
+    from openroad import Tech, Design
+    tech = Tech()
+    tech.readLef('test.lef')
+    design = Design(tech)
+    design.readDef('test.def')
+    design.writeDb('test.odb')
+    rows = [dict(window=0, master='child', zone='HARDCORE', count=1, category='M4.S.5',
+                 bbox_dbu=[400, y, 404, y]) for y in (288, 384)]
+    raw = chr(10).join(map(json.dumps, rows)).encode()
+    w = dict(schema='opentallas.merged_net_witness.v1', parent_def_sha256='d' * 64,
+             markers_sha256=hashlib.sha256(raw).hexdigest(), witnessed=[], core_odb_sha256={'child': 'a' * 64})
+    r = dict(schema='opentallas.merged_drc_record.v1', exact='unknown',
+             odb_sha256=hashlib.sha256(Path('test.odb').read_bytes()).hexdigest(),
+             mgd=dict(parent_def_sha256='d' * 64, new_hardcore=2, new_parent=0, new_unchecked=0,
+                      hard_cores=['child'], core_db_sha256={'child': 'a' * 64}, gating_categories={'M4.S.5': 2}))
+    Path('witness').write_text(json.dumps(w))
+    Path('record').write_text(json.dumps(r))
+    Path('clocks').write_text('ck')
+    Path('markers').write_bytes(raw)
+    os.environ.update(ODB='test.odb', RECORD='record', WITNESS='witness', CLOCK_NETS='clocks',
+                      MARKERS='markers', OUT='candidate')
+    exec(Path('merged_seam_pairs.py').read_text())
+    report = json.loads(Path('candidate/obs.json').read_text())
+    print(Path('candidate/obs.tcl').read_text())
+    assert report['trims'] == 1 and report['trim_edges'] == 2 and report['nets'] == 0
+    print('TEST_OK')
 """)
 
     result = subprocess.run([cmd, '-no_init', '-threads', '1', '-python', 'test.py'],
                             cwd=tmp_path, text=True, capture_output=True, timeout=30)
+    if ('OT_SEAM_OPENROAD' not in os.environ and result.returncode == 0
+            and 'UNSUPPORTED_MISSING_DBWIREPATHITR' in result.stdout):
+        pytest.skip("installed OpenROAD lacks odb.dbWirePathItr, set OT_SEAM_OPENROAD to the project build")
     assert result.returncode == 0 and 'TEST_OK' in result.stdout, result.stdout + result.stderr
     assert '0 {-4 -12 26 12} {-4 -12 25 12}' in result.stdout
+
+
+def test_inventory_only_clock_errors_before_obstructions():
+    if not shutil.which('tclsh'):
+        pytest.skip('tclsh unavailable')
+    p = P.Plan(pair(), {'clk'})
+    p.idx.add('clk', 'M4', (80, 0, 101, 24), 'via')
+    tcl, r = p.emit()
+    assert r['protected_rips'] == ['clk']
+    script = 'set clk_names {}\nif {[catch {\n' + tcl + '\n} why]} {puts $why}\n'
+    result = subprocess.run(['tclsh'], input=script, text=True, capture_output=True, check=True)
+    assert 'missing protected clock' in result.stdout

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(globals().get("__file__", "/tool/merged_seam_pairs.py"))))
@@ -32,13 +33,19 @@ def checked(markers, witness, record, odb_hash):
     if record['schema'] != 'opentallas.merged_drc_record.v1' or witness['schema'] != 'opentallas.merged_net_witness.v1':
         raise ValueError('unknown evidence schema')
     v = record["mgd"]
+    for value in (record['odb_sha256'], v['parent_def_sha256']):
+        if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{64}', value):
+            raise ValueError("malformed parent identity")
     if record['odb_sha256'] != odb_hash or v['parent_def_sha256'] != witness["parent_def_sha256"]:
         raise ValueError("parent mismatch")
     if hashlib.sha256(markers).hexdigest() != witness['markers_sha256']:
         raise ValueError("markers mismatch")
     for master in v["hard_cores"]:
-        h = witness['core_odb_sha256'][master]
-        if not h or v['core_db_sha256'][master] not in (None, h):
+        h = witness['core_odb_sha256'].get(master)
+        measured = v['core_db_sha256'].get(master)
+        static = record.get('static', {}).get(master, {}).get('core_odb_sha256')
+        if (not isinstance(h, str) or not re.fullmatch('[0-9a-f]{64}', h)
+                or {d for d in (measured, static) if d is not None} != {h}):
             raise ValueError(f"core mismatch for {master}")
 
     def key(r):
@@ -118,7 +125,8 @@ class Plan:
                 raise ValueError(f"no parent for {self.idx.m[group[0]]}")
             wanted = Counter((i, h[0]) for i, h in hits)
             tips = [(i, t) for i in group for t in self.tips[i]]
-            if (len(group) != 2 or any(h[2] != 'rect_patch' for i, h in hits)
+            if (len(group) != 2 or len({h[0] for i, h in hits}) != 1
+                    or any(h[2] != 'rect_patch' for i, h in hits)
                     or Counter((i, t[0]) for i, t in tips) != wanted):
                 rip.extend(group)
                 continue
@@ -130,14 +138,15 @@ class Plan:
         tcl, report = seam.emit(sub, list(edits.values()))
         report['trim_edges'] = len(self.idx.m) - len(rip)
         report['protected_rips'] = sorted({n for hits in sub.hits for n, _, _ in hits} & self.clocks)
-        # eco2_session builds clk_names from both OpenDB and STA. A stale
-        # extra inventory must never allow a clock trim to be silently skipped.
-        tcl += """foreach seam_entry $::seam_trim {
-  if {[dict exists $::clk_names [lindex $seam_entry 0]]} {
-    error "unexpected frozen clock in seam trim: [lindex $seam_entry 0]"
-  }
-}
-"""
+        # Check the live ECO2 inventory before creating obstructions. Its
+        # clock opt-in only governs nets already present in ::clk_names.
+        checks = []
+        for name in report['protected_rips']:
+            checks.append('if {![dict exists $::clk_names {%s}]} {error "missing protected clock in ECO2"}' % name)
+        for name in sorted({e[0] for e in edits.values()}):
+            checks.append('if {[dict exists $::clk_names {%s}]} {error "unexpected frozen clock in seam trim"}'
+                          % name)
+        tcl = '\n'.join(checks + [tcl])
         return tcl, report
 
 
@@ -150,7 +159,7 @@ def main():
     if not clocks or '' in clocks:
         raise ValueError("provide a frozen clock inventory")
     plan = Plan(rows, clocks)
-    seam.walk(e['ODB'], plan.idx, on_patch=plan.patch)
+    seam.walk(e['ODB'], plan.idx, on_patch=plan.patch, clock_nets=plan.clocks)
     tcl, report = plan.emit()
     report.update(odb_sha256=record['odb_sha256'], markers_sha256=witness['markers_sha256'],
                   exact=record['exact'], core_odb_sha256=witness['core_odb_sha256'])
