@@ -26,20 +26,27 @@ class Wiring:
             if m[1]and m[2]!='0':raise ValueError('nonzero-based emitted wire range')
             self.widths[m[3]]=int(m[1])+1 if m[1]else 1
         self.drives={};self.delays={};self.inputs={};self.outputs={};self.landings={}
+        self.lane_pads = {}
         for name,expr in re.findall(r'^\s*assign\s+(\w+)\s*=\s*([^;]+);',text,re.M):
             if name in self.drives:raise ValueError('multiple emitted wire drivers')
             self.drives[name]=expr.strip()
         for kind,params,name,ports in re.findall(r'^\s*(ot_dp_dly|ot_dp_st)\s+#\((.*?)\)\s+(\w+)\s*\((.*?)\);',text,re.M):
             p=_params(params);c=_params(ports);w=BoundControl._integer(p['W'])
             if kind=='ot_dp_dly':
+                delay = BoundControl._integer(p['D'])
+                lane = None
+                if name.startswith('u_lpad_'):
+                    lane = name.removeprefix('u_lpad_')
+                    if lane in self.lane_pads:
+                        raise ValueError('duplicate receiver lane pad: ' + lane)
+                    self.lane_pads[lane] = (w, delay)
                 q_bits = self.bits(c['q'])
                 if len(q_bits) != w or len(set(q_bits)) != w:
                     raise ValueError('emitted delay output width or bit identity differs')
-                delay = BoundControl._integer(p['D'])
                 for index, bit in enumerate(q_bits):
                     if bit in self.delays:
                         raise ValueError('multiple emitted delay drivers')
-                    self.delays[bit] = (c['d'], index, delay, name.startswith('u_lpad_'))
+                    self.delays[bit] = (c['d'], index, delay, lane)
             elif name.startswith('u_bout_'):
                 self.outputs[name.removeprefix('u_bout_')]=(c['d'],w)
             elif name.startswith('u_bin_'):
@@ -67,16 +74,19 @@ class Wiring:
             indexes=range(lo,hi+1)
         return [(name,i)for i in indexes]
 
-    def trace(self, bit, terminals, stack=(), *, count_lane_padding=True):
+    def trace(self, bit, terminals, stack=(), *, count_lane_padding=True, crossed_pads=None):
         name, index = bit
         if name in terminals:
             return name, index, 0
         if bit in stack:
             raise ValueError('selected emitted wiring cycle')
         if bit in self.delays:
-            expr, index, delay, is_lane_pad = self.delays[bit]
-            if is_lane_pad and not count_lane_padding:
-                delay = 0
+            expr, index, delay, lane = self.delays[bit]
+            if lane is not None:
+                if crossed_pads is not None:
+                    crossed_pads.append(lane)
+                if not count_lane_padding:
+                    delay = 0
         elif name in self.drives:
             expr, delay = self.drives[name], 0
         else:
@@ -85,7 +95,7 @@ class Wiring:
         if index >= len(bits):
             raise ValueError('selected emitted driver width differs')
         target, j, age = self.trace(
-            bits[index], terminals, stack + (bit,), count_lane_padding=count_lane_padding)
+            bits[index], terminals, stack + (bit,), count_lane_padding=count_lane_padding, crossed_pads=crossed_pads)
         return target, j, age + delay
 
 
@@ -130,11 +140,23 @@ def collect(source,latency):
             producers={b[1]for b in up['source_bits']if b[0]=='leaf'and b[2]in('p_v','p_d')and b[1].startswith(sl+'.')and b[1].endswith('.u_vn.u_b')}
             if len(producers)!=1:raise ValueError('one actual native VN_b partial producer required per selected leaf lane')
             producer=next(iter(producers))
+            # bound_stages already prices both boundary flops, source stations,
+            # and this lane's packed receiver delay. Preserve the bit trace
+            # through the delay and count only the remaining local stages.
+            expected_pads = []
+            if up['bus_in'] in w.lane_pads:
+                pad_width, pad_depth = w.lane_pads[up['bus_in']]
+                if pad_width != up['width'] + 1 or not 0 < pad_depth <= up['bound_stages'] - 2:
+                    raise ValueError('partial lane pad width or depth differs from crossing')
+                expected_pads.append(up['bus_in'])
             pa=[];pv=[]
             for port,bits in [('p_v',[partial['p_v'][k]]),('p_d',partial['p_d'][32*k:32*(k+1)])]:
                 traced=[]
                 for bit in bits:
-                    q,index,age=w.trace(bit,set(inputs))
+                    crossed = []
+                    q, index, age = w.trace(bit, set(inputs), count_lane_padding=False, crossed_pads=crossed)
+                    if crossed != expected_pads:
+                        raise ValueError('partial bit does not traverse its priced lane pad')
                     ext,n=inputs[q];extbits=w.bits(ext);outside=extbits[index]
                     if outside[0]in w.landings:outside=w.bits(w.landings[outside[0]])[outside[1]]
                     if n!=up['width']or index>=n or outside!=(up['bus_in'],index):
