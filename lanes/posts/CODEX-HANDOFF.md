@@ -2640,3 +2640,13 @@ Private HEAD grouped clock model covers 264 copies using tap-specific estimated 
   - On t1x this is why 8 VSS M7 capc5r stripes stayed NOT_TIED: no group join happened.
   - With the receipt loaded, VDD 31/31 and VSS 31/31 join, and the dry re-judge gives PASS-WITH-DIE-OBLIGATION.
   - Fix either side: ship the receipt dir with rt, or resolve it from the repo the kit was generated from.
+
+## 2026-12-21 07:27:05 UTC
+
+118 verified merges through 1607e5b5a7c. #518 private QC326 replay matched both OpenROAD stages. #519 is held for Make hook handling. #517 distribution verified across eight stores, strict parent proof pending.
+
+HEAD PAD2 post-CTS and CA1 projection at actual estimated tap loads show zero internal setup and hold misses, with +0.034 ps FF hold margin. 2,961 internal FF holds below 5 ps. Global routing launched. Standalone output holds, slew, physical access and signoff remain open. No promotion.
+
+Replacement QC328 registration supersedes earlier COMBO13 entries.
+QC328 COMBO13 PLACE epyc13 96G 8T cf218eb568ccb6f55220ad437dbdcf319b37fb5375b5be6b8c2e100293393536
+QC328 COMBO13 BIND2 epyc13 48G 2T 730b677b7d6cf8fe49980208b54d253f61ec7b29d4cda76f4d843c9f19c3626e

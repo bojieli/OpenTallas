@@ -123,7 +123,7 @@ QC	sle_stm_v2__cl7b3062fa	die-obligation	DRC FAIL: 12 real markers (fresh drc_tr
 QC	sle_stm_v3	die-obligation	DRC FAIL: 8 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_stm_v3/result.json: 671 markers, class A 524, real 8, odb ccb3c413a6bd = the counted database	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_su_c	die-obligation	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original db f5f2206374bc; edited db 2d3912bedd33 (short scan 0, was 7; PG PASS; die bays P	QC-PLACE	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 QC	sle_su_l1__cl5ea486db	die-obligation	DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 9 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-2977484-1796980422); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard 	QC-STAGE	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
-QC	sle_su_l1__clc6d66f5b	die-obligation	DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 32 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-3988505-1796983995); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard	QC-STAGE	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
+QC	sle_su_l1__clc6d66f5b	die-obligation	DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 32 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-3988505-1796983995); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_fe_v1__clfe325744__cl08d14f0d	die-obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local SIGNED 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_fe_v2__clf110fab2	die-obligation	DRC FAIL: 15 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_fe_v2__clf110fab2/result.json: 1339 markers, class A 980, real 15, odb 635db093eaad = the co	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	die-obligation	die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08; signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/si	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
@@ -164,7 +164,7 @@ QC	tt_ctlm	die-obligation	DRC FAIL: 21 real markers (fresh drc_truth, SIGNED-DRC
 QC	sle_su_l0__cl086d85ba	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l0__cl7a55c676	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l1__cl5ea486db	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
-QC	sle_su_l1__clc6d66f5b	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
+QC	sle_su_l1__clc6d66f5b	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	slw_su_l0__cl1a1c1f8f	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	slw_su_l0__cl1e5219ea	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	slw_su_l0__cl76fb247e	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
@@ -230,7 +230,7 @@ QC	sle_stm_v2__cl55be2264	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE
 QC	sle_stm_v2__cl7b3062fa	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_su_l0__cl086d85ba	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
 QC	sle_su_l0__cl7a55c676	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
-QC	sle_su_l1__clc6d66f5b	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
+QC	sle_su_l1__clc6d66f5b	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v2__cl8537f156	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v2__cl8f84514c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v3	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -252,7 +252,7 @@ QC	cbn_q01__cld9ff4c40	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-
 QC	cbn_q01__cldd6ea846	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_st_a_v1__cl989804f6__cl18eece69	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_su_l1__cl5ea486db	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
-QC	sle_su_l1__clc6d66f5b	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
+QC	sle_su_l1__clc6d66f5b	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	cbf_q00_s2	record-DRC-rule FAIL	record DRC rule FAIL: 9 real DRC candidate(s) (class A 958, class B 0) of 1122 markers (router 0)	QC-PLACE	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	sle_ctl__cla4f6f12f	record-DRC-rule FAIL	record DRC rule FAIL: 27 real DRC candidate(s) (class A 1454, class B 0) of 1864 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
@@ -848,7 +848,6 @@ S81	ot_s81sl_leaf__t65	no-die-bay-readback	no die-bay read-back (unit launched w
 S81	ot_s81sl_leaf__t68	no-die-bay-readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)	S81-WIDEN-BIND	check-only	a die-bay read-back of the database (kit die_bays.tsv)	routed
 S81	ot_s81sl_leaf__t71	no-die-bay-readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)	S81-WIDEN-BIND	check-only	a die-bay read-back of the database (kit die_bays.tsv)	routed
 S81	dsdv_svc_sx_hrow	not-equivalent	equivalence verdict NOT-EQUIVALENT	S81-DSDV	re-route	repair or retire (owner answer): rebuild from the die RTL	routed
-S81	ot_s81sl_leaf__t8	old-stack	built on the old metal stack	S81-WIDEN-BIND	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	open-pins-cfg7_seq	open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)	COL-CREDIT	ECO	view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)	routed
 S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	open-pins-cfg7_seq	open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)	COL-CREDIT	ECO	view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)	routed
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	open-pins-cfg7_seq	open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)	COL-CREDIT	ECO	view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)	routed
@@ -1250,7 +1249,6 @@ KV	qkd_ectlk_q2	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	r
 KV	qkd_ectlk_q3	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_hgi_v1__cl141fc26e	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v6	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
@@ -1291,6 +1289,7 @@ KV	kv3_hg_v1p5	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_
 KV	kv3_hg_v1p6	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v3	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hgi_v6	router-DRC>0	router DRC 3	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Wi	router-DRC>0	router DRC 12	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed

@@ -1681,3 +1681,6 @@
 2026-12-20 14:16 run 1220141644-69d590ff	KV	kv3_hub_Wi	stage1 no signed no	stage1 yes signed no	new record / database b46b9bd960ad
 2026-12-20 20:29 run 1220202903-4b13c3fd	S81	ot_s81sl_leaf__t8	stage1 no signed no	stage1 yes signed no	new record / database 46f05470f7f3
 2026-12-20 23:15 run 1220231553-66a6aa96	QC	sle_su_l1__clc6d66f5b	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 99885276b813 -> 290b70f4259f, record 0ee7f2c48f3a -> 823ef975fe1e (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-20 23:18 run 1220233015-ed1b22fd	S81	ot_s81sl_leaf__t8	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 46f05470f7f3 -> e22982c4bc2f, record 3d1799d03d21 -> a9c55b44b424 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-20 23:18 run 1220233015-ed1b22fd	QC	sle_su_l1__clc6d66f5b	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 290b70f4259f
+2026-12-20 23:18 run 1220233015-ed1b22fd	KV	kv3_hgi_v6	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 2d85ec2141bd -> 18fc8c9601e4, record 26984f28dc55 -> 8e185050f733 (count unchanged); SWAP VIA DIE-BOUND PIN
