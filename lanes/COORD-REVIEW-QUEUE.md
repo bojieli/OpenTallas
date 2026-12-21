@@ -87494,3 +87494,8 @@ intel3: codex-svchi-h21.service,codex-svclo-vid1.service
 - Base re-checked at write time: 6c880c1135e2 (757 rows), unchanged.
 - New master sha256 5740e87f9a9020b74a9ff931f6576b7612931b95a07a501029e98f13d5a93f0d, 772 lines; read-back = old + appended bytes.
 - Hub mirror (pid 910609 loop, not touched) showed the same sha and 772 lines 80 s later.
+- OPS-LANE 00:31 PST epyc13 canary 256 MB dsync: .337974857 s
+## 2026-12-21 08:31:43 UTC
+123 verified merges through 74991bd2f6939ed17f1ae4c32889bf581b272f37 (#522). Dedicated 34-tap HEAD private trial e15febf758e5 has passed placement, all five OT_HEAD_CLOCK pins match clk_c0..4 before CTS. Physical post-CTS verification, full timing and routing pending.
+Separate 29-tap diagnostic GHM3 b12fcfd6deab global signal overflow zero, clock-only M7 loss 1, zero antenna. Under common GIO5 clocks, 24,891 internal endpoints now TT setup +95.588 FF hold +2.883 ps, 18 below 5 ps. Excludes unconnected child clocks. Do not promote.
+HEAD mesh b995800a32fc minimal signed 37c02a9f1b75, release qualification incomplete. QC326 central TT below −42 ps 132 to 57, 287 raw negatives. FF 4666 to 4671, no promotion. QC325 one FF miss. XRT3 native detailed route reached zero, verification pending.
