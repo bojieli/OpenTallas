@@ -85876,3 +85876,4 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
     - Pin-level proof for those three is pending: COUNT-AUDIT is generating their plan ports, then I diff each kit `plan_pins.json` (read-only) and post the counts before their routes finish.
     - A first try comparing the plan's raw `clock.added_taps` xy was **invalid**: it marked all 106 t1x taps as moved although t1x fits. That xy is not the pin position. It is discarded and not used for any statement here.
   - Nothing rebuilt or launched. The tap-position decision is yours.
+- 2026-12-21 13:20 PST FLEET epyc8 scratch2 free 170 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
