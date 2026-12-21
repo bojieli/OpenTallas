@@ -11256,6 +11256,30 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     return sp
 
 
+def _rt_skew_note(sp, bind_out, p):
+    """the INFO line(s) of bind_out_spec_check for a LOCAL bind dir p (may raise: the caller turns any exception into a "not compared" line)"""
+    try:
+        stamp = json.loads((p / "bind_tool.json").read_text())
+    except OSError:
+        return []                                         # no stamp: a bind written before it, run-item's checker accepts it
+    except ValueError:
+        stamp = ""                                        # a stamp that is not json
+    if stamp is None:
+        return []                                         # json null: the checker would crash on it (run-item fails bind_toolskew), here it stays silent
+    bsha, rsha = str(stamp.get("tools_sha") or "") if isinstance(stamp, dict) else "", str(sp.get("tools_sha") or "")
+    if bsha and rsha and bsha == rsha:                    # the checker's short cut: only an equal, non-empty tools_sha skips the generator comparison
+        return []
+    head = f"INFO rt skew: the bind {bind_out} was made with tools {bsha[:12] or '?'}, the spec rt is {rsha[:12] or '?'}"
+    if not isinstance(stamp, dict) or not isinstance(stamp.get("generators") or {}, dict):      # generators: null is {} for stamp_diff, not malformed
+        return [f"{head}; generators not compared (bind_tool.json is malformed: run-item's bind_toolskew will fail); not refused here"]
+    gens = rt_generator_hashes(sp["tools_rt"]) if sp.get("tools_rt") else {}
+    if not gens:
+        return [f"{head}; generators not compared (no rt tree {sp.get('tools_rt') or '-'} readable here); run-item decides; not refused here"]
+    kit_applied = set(getattr(_bts(), "KIT_APPLIED", ()) or ())
+    diff = [n for n in stamp_diff(stamp, gens) if n not in kit_applied]
+    return [f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here"] if diff else []
+
+
 def bind_out_spec_check(sp, bind_out, run=subprocess.run):
     """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
     REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
@@ -11277,26 +11301,10 @@ def bind_out_spec_check(sp, bind_out, run=subprocess.run):
             return (f"BIND-OUT-UNREADABLE: {p}/provenance_bind.json is unreadable or empty: private-spec cannot tell which plan the bind was made from (fail closed); "
                     f"bind strictly and pass that dir as --bind-out", warns)
     if p.is_dir() and not sp.get("gen_pins"):
-        try:
-            stamp = json.loads((p / "bind_tool.json").read_text())
-        except OSError:
-            stamp = None                                  # no stamp: a bind written before it, run-item's checker accepts it
-        except ValueError:
-            stamp = ""                                    # a stamp that is not json
-        if stamp is not None:
-            bsha, rsha = str(stamp.get("tools_sha") or "") if isinstance(stamp, dict) else "", str(sp.get("tools_sha") or "")
-            if not (bsha and rsha and bsha == rsha):      # the checker's short cut: only an equal, non-empty tools_sha skips the generator comparison
-                head = f"INFO rt skew: the bind {bind_out} was made with tools {bsha[:12] or '?'}, the spec rt is {rsha[:12] or '?'}"
-                gens = rt_generator_hashes(sp["tools_rt"]) if sp.get("tools_rt") else {}
-                if not isinstance(stamp, dict) or not isinstance(stamp.get("generators", {}), dict):
-                    warns.append(f"{head}; generators not compared (bind_tool.json is malformed: run-item's bind_toolskew will fail); not refused here")
-                elif not gens:
-                    warns.append(f"{head}; generators not compared (no rt tree {sp.get('tools_rt') or '-'} readable here); run-item decides; not refused here")
-                else:
-                    kit_applied = set(getattr(_bts(), "KIT_APPLIED", ()) or ())
-                    diff = [n for n in stamp_diff(stamp, gens) if n not in kit_applied]
-                    if diff:
-                        warns.append(f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here")
+        try:                                              # the note can never raise or change an exit code: whatever goes wrong becomes one "not compared" line
+            warns += _rt_skew_note(sp, bind_out, p)
+        except Exception as e:  # noqa: BLE001
+            warns.append(f"INFO rt skew: generators not compared (the note could not run: {type(e).__name__}); run-item decides; not refused here")
     return (bind_plan_refusal(sp, run) or "", warns)
 
 

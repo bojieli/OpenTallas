@@ -148,7 +148,7 @@ def test_no_rt_tree_to_hash_says_generators_not_compared(private_plan, monkeypat
         assert len(w) == 1 and "generators not compared" in w[0] and "b" * 12 in w[0] and "a" * 12 in w[0]
 
 
-@pytest.mark.parametrize("body", ["{not json", "[]", '"x"', '{"tools_sha": "b", "generators": []}'])
+@pytest.mark.parametrize("body", ["{not json", "[]", '"x"', '{"tools_sha": "b", "generators": ["x"]}'])
 def test_a_malformed_stamp_says_generators_not_compared(private_plan, rt_gens, body):
     (Path(private_plan["bind"]) / "bind_tool.json").write_text(body)
     w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])
@@ -324,3 +324,57 @@ def test_the_tools_sha_short_cut_is_a_full_equality_not_a_prefix(private_plan, r
     stamp(private_plan, "a" * 12 + "b" * 28, {"reset_tree.py": "old"})
     w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1]
     assert len(w) == 1 and "reset_tree.py" in w[0]
+
+
+# ---- the note can never raise or change an exit code
+def test_an_unreadable_generator_file_becomes_one_not_compared_line(private_plan, tmp_path):
+    import os
+    bound_on = real_rt(tmp_path, "b" * 12)
+    spec_rt = real_rt(tmp_path, "a" * 12)
+    real_stamp(private_plan, bound_on, "b" * 12)
+    gen = Path(spec_rt) / "tools" / "die_plan" / "reset_tree.py"
+    gen.chmod(0)
+    try:
+        if os.access(gen, os.R_OK):
+            pytest.skip("this user reads mode 000 files")
+        why, warns = KW.bind_out_spec_check(sp_of(private_plan, tools_rt=spec_rt), private_plan["bind"])
+    finally:
+        gen.chmod(0o644)
+    assert why == "" and len(warns) == 1 and "generators not compared" in warns[0] and "PermissionError" in warns[0]
+
+
+@pytest.mark.parametrize("raiser", ["rt_generator_hashes", "stamp_diff", "_bts"])
+def test_whatever_raises_inside_the_note_is_one_not_compared_line_and_the_cli_is_unchanged(private_plan, tmp_path, monkeypatch, capsys, raiser, rt_gens):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    prebuilt_spec(private_plan, monkeypatch, tools_sha="a" * 40, tools_rt="/rt/x")
+    monkeypatch.setattr(KW, raiser, boom)
+    rc, spec = cli(tmp_path, monkeypatch, "--plan", private_plan["plan"], "--bind-out", private_plan["bind"])
+    err = capsys.readouterr().err
+    assert rc == 0 and spec.is_file()                                                          # exit code and spec as without the note
+    assert err.count("INFO rt skew") == 1 and "generators not compared" in err and "RuntimeError" in err
+    assert "Traceback" not in err
+
+
+def test_a_raising_note_never_hides_the_plan_refusal(private_plan, monkeypatch):
+    write_prov(private_plan, plan_sha256=OTHER)
+    stamp(private_plan, "b" * 40, {"reset_tree.py": "old"})
+    monkeypatch.setattr(KW, "rt_generator_hashes", lambda rt: (_ for _ in ()).throw(RuntimeError("boom")))
+    why, warns = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])
+    assert "BIND-PLAN-MISMATCH" in why and len(warns) == 1
+
+
+def test_both_tools_sha_empty_is_compared_not_short_cut(private_plan, rt_gens):
+    """kills `bsha != rsha`: two empty shas are not 'equal and non-empty'"""
+    stamp(private_plan, "", {"reset_tree.py": "old"})
+    w = KW.bind_out_spec_check(dict(sp_of(private_plan, tools_rt="/rt/x"), tools_sha=""), private_plan["bind"])[1]
+    assert len(w) == 1 and "tools ?, the spec rt is ?" in w[0] and "reset_tree.py" in w[0]
+
+
+def test_generators_null_is_not_malformed_and_a_null_stamp_is_silent(private_plan, rt_gens):
+    (Path(private_plan["bind"]) / "bind_tool.json").write_text(json.dumps({"tools_sha": "b" * 40, "generators": None}))
+    w = KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1]
+    assert len(w) == 1 and "malformed" not in w[0] and "reset_tree.py" in w[0]              # stamp_diff reads null as {}: every generator of the rt differs
+    (Path(private_plan["bind"]) / "bind_tool.json").write_text("null")
+    assert KW.bind_out_spec_check(sp_of(private_plan, tools_rt="/rt/x"), private_plan["bind"])[1] == []
