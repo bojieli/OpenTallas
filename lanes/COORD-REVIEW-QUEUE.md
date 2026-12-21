@@ -83603,3 +83603,9 @@ Not merged; review and merge are COORD's.
 - 2026-12-21 07:10 PST FLEET epyc8 disk 07:10 PST: 98% used, 194 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 07:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1611 min, rt/current 3ebb61b26d34: exit 4 (see /home/ubuntu/merge-queue/log)
 - OPS-LANE 07:11 PST trend: intel3 scratch2 243451 MB.
+- OPS-LANE 07:14 PST trend: epyc10 scratch2 593539 MB (floor 50 GB), epyc14 scratch2 1676172 MB (floor 150 GB).
+- 2026-12-21 07:14 PST FLEET epyc8 scratch2 free 192 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+## 2026-12-21 15:14:42 UTC
+177 verified merges through 63c1631fb709. #581 CFIFO passes isolated AP and signed connectivity checks, full CL574 pending. #579 failed isolated export replay, #580 host binding validation failed. Corrective commits in progress.
+S81 T1 generator moved XRT1 +3.84um in Y over clk_c1. Hold T1/T3 until access revalidated. E9 NHMUS M11 already running on all seven matching inputs, duplicate avoided.
+HEAD DS45 passed all 1159 pins, one component per supply, zero DRT markers. Native truth found two real EOL violations on M4/M6. Private targeted reroute queued with seven FF hold inserts at verified sites, 17306 related power connections reconciled. QC326 grouped repair study and QC325 native verification active. KVC second M7 collision and c6 variant gap confirmed, joint private variant awaiting full verification. No private result promoted. Published 1221064608-1d575894 remains 837 routed, 74/227 HEAD+QC timing and DRC proven.
