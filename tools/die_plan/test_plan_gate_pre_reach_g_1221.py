@@ -11,10 +11,12 @@ def fixture(distance):
     return {"rev": 0, "clock": {"landing_reader_start": {"branches": {"branch": {"stages": [{"xy_um": [0, 0]}, {"xy_um": [200, distance - 200]}]}}}}}
 
 
-def run(tmp_path, monkeypatch, types, *extra):
+def run(tmp_path, monkeypatch, types, *extra, remap_env=None):
     monkeypatch.setenv("OT_PRE_RECORD", "off")
     monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
     monkeypatch.delenv("OT_PLAN_REMAP_BASE", raising=False)
+    if remap_env is not None:
+        monkeypatch.setenv("OT_PLAN_REMAP_BASE", remap_env)
     plan = tmp_path / "plan.json"
     plan.write_text(json.dumps({"partition_types": {n: fixture(d) for n, d in types.items()}}))
     args = ["check", "--tree", str(tmp_path), "--plan", str(plan), "--tier", "block"]
@@ -44,3 +46,12 @@ def test_the_types_scope_reaches_the_reader_gate(tmp_path, monkeypatch, capsys):
     assert "ADV-C2-REACH checked 1 changed types" in capsys.readouterr().out
     assert run(tmp_path, monkeypatch, {"a": 405, "b": 405}) == 0
     assert "ADV-C2-REACH checked 2 changed types" in capsys.readouterr().out
+
+
+def test_an_unreadable_remap_base_in_the_environment_is_unchecked_fail_not_a_pass(tmp_path, monkeypatch, capsys):
+    """$OT_PLAN_REMAP_BASE names a missing path: the or-chain hands it to the reader gate, which fails closed.  Without it in the chain, remap_base skips a non-file
+    candidate and the clean 405 um plan would be judged alone: rc 0 (review of PR G: this is NOT an equivalent mutant)"""
+    rc = run(tmp_path, monkeypatch, {"a": 405}, remap_env=str(tmp_path / "no-such-base.json"))
+    log = capsys.readouterr().out
+    assert "FAIL ADV-C2-REACH-UNCHECKED" in log and rc == 1, log
+    assert run(tmp_path, monkeypatch, {"a": 405}) == 0                              # control: no variable, nothing to compare with, clean

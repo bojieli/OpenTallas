@@ -120,6 +120,15 @@ def test_old_stack_row_of_the_same_type_but_another_database_makes_it_ambiguous(
     assert e.value.code == "LEGACY" and "ambiguous or missing exact OLD-STACK" in str(e.value)
 
 
+def test_old_stack_row_of_another_type_under_the_same_database_prefix_makes_it_ambiguous(legacy, pair):
+    """the first OLD-STACK selector: a row whose database starts with this pin's 12 hex but is another sha (and another type) is a second candidate, not ignored"""
+    stack = pair[2].with_name("OLD-STACK.tsv")
+    stack.write_text(stack.read_text() + "%s\tKV\tother_type\tM12\n" % (PIN[:12] + "f" * 52))
+    with pytest.raises(X.Refused) as e:
+        legacy()
+    assert e.value.code == "LEGACY" and "ambiguous or missing exact OLD-STACK" in str(e.value)
+
+
 def write_review(tmp_path, text):
     f = tmp_path / "review.tsv"
     f.write_text(text)
