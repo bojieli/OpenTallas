@@ -1140,3 +1140,4 @@ epyc8:/srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/Qbase	HOLD		2026-12-20
 epyc8:/srv/opentallas-scratch2/claude/CODEX-HEAD2-1220/r3/qualify	HOLD		2026-12-20
 epyc13:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/s3c	HOLD		2026-12-20
 epyc13:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/s3c/ot_s81sl_xrt3_rf1	HOLD		2026-12-20
+epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r2__t1__clb8d86cd5__pv6a2b031b/col_h9_r2__t1__clb8d86cd5__pv6a2b031b/stage1_bf_20261208_204822/	HOLD	KNOWN-DEFECT[C-MERGED-DRC]: col_h9_r2__t1__clb8d86cd5__pv6a2b031b: full merged-layout DRC of its own DEF FAILS (31 new markers at hard cores {'V4.S.1-2-3': 25, 'V4.M5.AUX.2': 3, 'M4.W.3': 3}; landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal; route DRC only saw the macro abstracts); MERGED-DRC 2026-12-21	2026-12-21
