@@ -85851,3 +85851,4 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
 | sta_cland_w515_s_s10_3 | f3098fd785ee | df494675 | 0 | 0 | 39 | 39 | intel3 |  |
 | sta_cland_w537_s_s10 | 491148c81e96 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
 | sta_cland_w537_s_s10_1 | 444e1bae166d | df494675 | 0 | 0 | 35 | 35 | epyc10 |  |
+- 2026-12-21 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
