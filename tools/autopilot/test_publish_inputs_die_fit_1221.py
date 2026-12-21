@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hub_coord  # noqa: E402
 import stage1_tally as S  # noqa: E402
+from test_stage1_tally import _publish, item, seed_required_ledgers  # noqa: E402
 
 
 def hashes(tmp_path, die_fit=None, other=None):
@@ -53,6 +54,18 @@ def test_the_hashed_file_is_the_file_the_tally_reads(tmp_path):
         if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "die_fit_fits":
             called += [n.value for a in node.args for n in ast.walk(a) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
     assert called == ["DIE-FIT.tsv"] and called[0] in S.PUBLISH_INPUTS
+
+
+def test_the_publish_path_reads_the_hashed_file(tmp_path, monkeypatch):
+    """the real publish (S.write): the path die_fit_fits is called with is the hub's lanes/DIE-FIT.tsv, the file PUBLISH_INPUTS hashes (a tally that read another path would hash one file and judge on another)"""
+    seed_required_ledgers(tmp_path)
+    lanes = hub_coord.lanes(tmp_path)
+    seen = []
+    real = S.die_fit_fits
+    monkeypatch.setattr(S, "die_fit_fits", lambda path: seen.append(Path(path)) or real(path))
+    _publish(tmp_path, [item("a")])
+    assert seen == [lanes / "DIE-FIT.tsv"]
+    assert "DIE-FIT.tsv" in S.PUBLISH_INPUTS and (lanes / "DIE-FIT.tsv").parent == lanes
 
 
 @pytest.mark.parametrize("rows", [0, 3])

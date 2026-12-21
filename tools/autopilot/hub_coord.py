@@ -89,10 +89,12 @@ SHRINK_EXEMPT = {
 # is worse than no list, because it reads as a considered decision.
 #
 # The membership rule is now AUTHORED ELSEWHERE, not by my judgement of 41 files:
-#   * every name in stage1_tally.PUBLISH_INPUTS is required.  That set already exists, and it exists
-#     precisely because its contents determine the published number -- stage1_tally hashes them into
-#     the header.  If a file's content changes the number, its ABSENCE changes the number.  A test
-#     enforces PUBLISH_INPUTS subset REQUIRED, so adding one there arms Gate A automatically.
+#   * every name in stage1_tally.PUBLISH_INPUTS is required, EXCEPT the ones that only permit credit.  That set
+#     already exists, and it exists precisely because its contents determine the published number --
+#     stage1_tally hashes them into the header.  If a file's content changes the number, its ABSENCE
+#     changes the number.  A test enforces PUBLISH_INPUTS subset REQUIRED, so adding one there arms
+#     Gate A automatically; the two exceptions named in that test are FLOOR_FILE (the collapse baseline
+#     itself) and DIE-FIT.tsv (hashed for visibility; absent = no swap, count kept, so it is OPTIONAL).
 #   * plus the tables that remove credit outright, read as hold / revoke / retire / dedupe sets:
 #     COUNT-DO-NOT-COUNT, COUNT-REVOKED, COUNT-ALIAS (one design counts once), COUNT-OWNER-RETIRED,
 #     MERGED-DRC (holds the databases whose merged DRC failed).
