@@ -83134,3 +83134,4 @@ QC337 revised static PRL 18,148 to 964 projected, plus 3 outside; no physical cr
 - 2026-12-21 06:07 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797862066 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 06:08 PST trend: epyc10 scratch2 628915 MB (floor 50 GB), epyc14 scratch2 1680081 MB (floor 150 GB).
 - 2026-12-21 06:09 PST 05:05 hourly: signed any plan 641 | current 503 (was 641/503 at 04:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-21 06:10 PST FLEET epyc8 disk 06:10 PST: 98% used, 208 GB free
