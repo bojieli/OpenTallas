@@ -12564,7 +12564,6 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     if [ -n \"\$TG5\" ]; then cp -p \"\$TG5\" /work/5_1_grt_pre_tt.odb; OT_TT_SETUP_RC=grt OT_TT_SETUP_GUIDE=\"\$(dirname \"\$TG5\")/route.guide.tt\" ODB=\"\$TG5\" OUT=\"\$TG5.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_repair_grt.log 2>&1; trc=\$?; grep -h 'OT_TT_SETUP_REPAIR' /work/tt_setup_repair_grt.log | tail -3; \
       if [ \$trc = 0 ] && [ -s \"\$TG5.tt\" ] && OT_TT_SETUP_RC=grt OT_TT_SETUP_MEASURE=1 ODB=\"\$TG5.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_measure_grt.log 2>&1 && ( KL=\$(python3 -I /work/tt_setup_keep.py /work/tt_setup_repair_grt.log /work/tt_setup_measure_grt.log); kk=\$?; echo \"\$KL\" | tee -a /work/tt_setup_keep.log; exit \$kk ); then mv -f \"\$TG5.tt\" \"\$TG5\"; [ ! -s \"\$(dirname \"\$TG5\")/route.guide.tt\" ] || mv -f \"\$(dirname \"\$TG5\")/route.guide.tt\" \"\$(dirname \"\$TG5\")/route.guide\"; else rm -f \"\$TG5.tt\" \"\$(dirname \"\$TG5\")/route.guide.tt\"; echo \"OT_TT_SETUP_REPAIR FALLBACK grt step rc \$trc (tt_setup_repair_grt.log): 5_1_grt.odb unchanged\" | tee -a /work/tt_setup_repair_fallback.log; \
         if [ \$trc != 0 ]; then echo \"OT_TT_SETUP_REPAIR FAIL class=tt_setup_repair_fallback\" | tee -a /work/tt_setup_repair_fallback.log; echo \"WARNING: OT_TT_SETUP_REPAIR GRT step failed (rc \$trc, $(grep -o 'RSZ-[0-9]*' /work/tt_setup_repair_grt.log 2>/dev/null | head -1)) after its re-route attempts: 5_1_grt.odb is the UNREPAIRED DB (tt_setup_repair_grt.log)\" | tee -a /work/tt_setup_repair_fallback.log; fi; fi; fi; fi; \
-  if [ \$rc = 0 ]; then echo \"OT_GRT_REPORT_CORNER FF (kit GRT reports are the FF corner at stock RC; the TT number is the post-CTS / post-route gate, never quote a kit GRT slack as TT)\"; fi; \
   if [ \$rc = 0 ] && [ -n \"\$HM\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; } && [ -f /work/hold_after_tt.sh ] && grep -q '^export OT_HOLD_AFTER_TT = 1' /work/config.mk && grep -Eq '^(grt|both)' /work/tt_setup_repair.on 2>/dev/null; then M=\"\$M\" MF=\"\${MF:-\$M}\" HM=\"\$HM\" bash /work/hold_after_tt.sh; fi; \
   if [ \$rc = 0 ] && [ -n \"\$HM\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; }; then O5=\$(ls /work/run/results/asap7/*/base/5_1_grt.odb | tail -1); \
     BG=\$(grep -c '^export OT_POSTCTS_BAND_GATE = 1' /work/config.mk); rm -f /work/postcts_advisory.log; \
@@ -12622,6 +12621,38 @@ if [ -n "$GRTM" ] && [ $rc = 0 ]; then GL=$(ls "$K"/run/logs/asap7/*/base/5_1_gr
   if [ -n "$GL" ] && ! grep -q "GRT-9103\] OT transition-layer mode $GRTM " "$GL"; then echo "FAIL_GRT_MODE $GRTM: $GL has no matching GRT-9103 (mode not applied)" | tee -a "$K/FAIL_GRT_MODE"; rc=1; fi  # GRTM
 fi  # GRTM
 docker run --rm -v "$K":/work "$IMAGE" chown -R $(id -u):$(id -g) /work >/dev/null 2>&1
+# Read the actual global route Liberty commands. The Stage 1 path uses the kit
+# default while repair can request BC. A resumed route can reuse the same log.
+if [ "$rc" = 0 ] && { [ "$GOAL" = route ] || [ "$GOAL" = finish ] || [ "$GOAL" = grt ]; }; then
+  python3 -I - "$K" >> "$K/run_$GOAL.log" <<'GRT_CORNER_EOF' || :
+import re
+import sys
+from pathlib import Path
+
+logs = list(Path(sys.argv[1]).glob("run/logs/asap7/*/base/5_1_grt.log"))
+loads = []
+if len(logs) == 1:
+    try:
+        with logs[0].open(errors="replace") as log:
+            for line in log:
+                cmd = line.split()
+                if not cmd or cmd[0] != "read_liberty":
+                    continue
+                name = Path(cmd[-1]).name
+                tags = set(re.findall(r"(?:^|[_.-])(TT|FF|SS)(?=$|[_.-])", name.upper()))
+                loads.append(tags.pop() if len(tags) == 1 else "UNKNOWN")
+    except OSError:
+        loads.clear()
+known = set(loads) - {"UNKNOWN"}
+if len(known) > 1:
+    corner = "MIXED"
+elif not known or "UNKNOWN" in loads:
+    corner = "UNKNOWN"
+else:
+    corner = known.pop()
+print(f"OT_GRT_REPORT_CORNER {corner} (5_1_grt.log Liberty filenames, {len(loads)} loads, estimate only)")
+GRT_CORNER_EOF
+fi
 tail -5 "$K/run_$GOAL.log"
 # PROBE-THROUGH-1122 (COORD 18:5x): a probe kit (OT_PROBE_THROUGH=1 at gen) ran past the triage stops; PROBE.json lists every class found.
 if [ -f "$K/probe_through.on" ] && [ -f "$K/probe_report.py" ]; then python3 -I "$K/probe_report.py" "$K" --goal "$GOAL" --rc "$rc" 2>&1 | tail -1; fi
