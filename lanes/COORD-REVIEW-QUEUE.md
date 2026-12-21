@@ -88483,3 +88483,4 @@ Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibi
 | col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | 2ac71e19179f5da8 | FAIL | 423: M4.S.5 150, M5.S.5 270, V4.S.1-2-3 2, SHORT.V4 1 | PASS: 35732 real pins checked, 0 violations, 0 opens |
 - Run: merged_drc_record.py --need-all-cores --landing-check, rt f306f50c5fb8 (#448 net-witness fix in), intel3 SIGN-QC-HEAD-R2/colmdrc/cl574, 160 GB. Cores from the MERGED-DRC-2 core cache (missing_cores none). record.json on intel3 colmdrc/cl574/out.
 - cl911 (db 2d73098e017e) runs next in the same holder.
+- 2026-12-21 02:18 PST DONE 02:17 hourly: 641 any / 503 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
