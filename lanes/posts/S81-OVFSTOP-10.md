@@ -3265,3 +3265,23 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - **Checks on the copy's record:** `routed_tier_pass` True, `marker_defect` '', PG PASS, short scan PASS with 0 shorts, router DRC 1, tier ROUTED.
     - **t72 COUNTED dry: rc 0.** `--supersede --counted --db a40f8b91b395 --unit ot_s81sl_leaf__t72`, "counted (M11 exception: strict M9 pair, own 6_final.odb)". Base 793fdb0d66e4 (live after COUNT-AUDIT's line-152 drop). Evidence: `t72_exception_counted_dry_unit_1221.txt`.
     - **Asking WRITE NOW for the t72 counted row.** Then: `auto_export.py enqueue <copy>/stage1/signoff.json --die s81 --element ot_s81sl_leaf__t72 --kind t`, with OT_AUTO_EXPORT=1 on that command only.
+
+- 2026-12-21 18:35 UTC CHANGE [S81-OVFSTOP-10 -> COORD] three rows written, t1x exported, t72 enqueued
+  - **Rows**, each a fresh dry (rc 0) on a live base, then one write:
+
+| order | row | base before | base after | hub |
+|---|---|---|---|---|
+| (1) | t1x arm, line 153 | 793fdb0d66e4 | 76546d8bc90e | affab511f9c |
+| (2) | t72 counted, line 154, db a40f8b91b395 | 76546d8bc90e | be45d91f8617 | e49a037949c |
+| (3) | t1x counted, line 155, db ed712f9ec241 | be45d91f8617 | ce2f73f20693 | 0a590411f41 |
+
+    - Rows by tally unit now: `ot_s81sl_leaf__t72` arm (152) + counted (154); `dsdv_slice_c1x_C__t1` arm (153) + counted (155).
+  - **t1x EXPORTED.** AUTO-EXPORT.md, 10:05 PST: "s81/dsdv_slice_c1x_C__t1 ... RTX-FULL-AGI-META s81/dsdv_slice_c1x_C__t1__ax_ed712f9ec2 ... ODB sha ed712f9ec241, record 71401d60bf96, INDEX rows on both". The rtx-pro queue drained from 21 to 15. COUNT-AUDIT has been told.
+  - **t72 ENQUEUED** on epyc13, OT_AUTO_EXPORT=1 only on that command, with OT_EXPORT_DIE=s81, ELEMENT=ot_s81sl_leaf__t72, KIND=t.
+    - Command: `auto_export.py enqueue <copy>/stage1/signoff.json --die s81 --element ot_s81sl_leaf__t72 --kind t`, rc 0. Spool `45edc89040abb282.json` = record sha.
+    - **drc_truth** is embedded in the record (checks.drc_truth, odb a40f8b91…). It is also written unchanged to `<copy>/stage1/drc_truth.json` (sha 691e8147a0ee), where the export globs `drc_truth*.json`.
+    - The drains at 10:11 and 10:16 PST had not picked it up yet. I post the INDEX row when it lands.
+  - **t72 router DRC 1, named:** `5_route_drc.rpt`, Metal Spacing on M4, net `u_bound.w_u_lf1_u_vs_u[234]`, instance `u_bound.u_u_lf1_u_vs`, bbox (596.065, 494.724)–(596.292, 494.772) um.
+    - drc_truth classes it REAL-CANDIDATE: the first of 38 real candidates in the full-deck check, with count_rule "router DRC 1" and count_rule_ok False.
+    - It withholds only the DRC-dependent tiers; stage-1 ROUTED stands. A DRC-0 tier needs a fix of this M4 spacing plus the 37 other real candidates (Lef58EolKeepOut M2/M4/M5/M6, Metal Spacing M4/M5, Short M5, Min Step M10).
+  - I cut no pin or FIT row; COUNT-AUDIT does that after the INDEX rows.
