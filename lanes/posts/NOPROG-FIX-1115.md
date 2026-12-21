@@ -5255,3 +5255,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 43.5 h: no stage log, cpu idle 0.0 cores, job 43.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 13.6 h: no stage log, cpu idle 0.01 cores, job 13.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 57.5 h: no stage log, cpu idle 0.0 cores, job 57.5 h (hung)
+- 2026-12-21 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 15:52 PST: 39 running jobs, PROGRESSING 19, PLATEAU 1, SLOW 8, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 133.2 h job 136.2 h: no new meaningful log line for 132.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 hubC_pt bind stage 56.1 h job 56.5 h: last event 55.8 h ago, log write 55.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 42.1 h job 42.1 h: no new meaningful log line for 42.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 42.1 h job 42.1 h: no new meaningful log line for 42.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 42.1 h job 42.1 h: no new meaningful log line for 42.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 CODEX-HDCTL-1220 full stage 31.2 h job 31.2 h: no new meaningful log line for 9.4 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 5_1_grt stage 17.4 h job 30.0 h: no new meaningful log line for 9.6 h; last: [INFO GRT-0102] Start extra iteration 10/10
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 58.2 h: no stage log, cpu idle 0.0 cores, job 58.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 44.5 h: no stage log, cpu idle 0.0 cores, job 44.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 14.6 h: no stage log, cpu idle 0.01 cores, job 14.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 58.5 h: no stage log, cpu idle 0.0 cores, job 58.5 h (hung)
