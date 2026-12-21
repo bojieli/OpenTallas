@@ -85253,3 +85253,13 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
 - This closes the S81-SVC-PLAN plan-sha request (this file :2669) and my tools_sha request. I do not merge it.
 - OPS-LANE 11:02 PST trend: epyc10 scratch2 594887 MB (floor 50 GB), epyc14 scratch2 1660121 MB (floor 150 GB).
 - OPS-LANE 11:03 PST trend: intel3 scratch2 276839 MB.
+- 2026-12-21 11:04 PST FLEET HOSTS TABLE 2026-12-21 11:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 889 / 1007 | 3549 | 11.08 / 96 | ? / ? | -
+  epyc8 | 935 / 1007 | 166 | 6.92 / 96 | ? / ? | -
+  epyc9 | 794 / 1007 | 1238 | 41.41 / 96 | ? / ? | -
+  epyc10 | 684 / 1007 | 580 | 21.55 / 96 | ? / ? | -
+  epyc13 | 718 / 1007 | 2382 | 36.07 / 96 | ? / ? | -
+  epyc14 | 504 / 1007 | 1621 | 21.52 / 96 | ? / ? | -
+  intel3 | 737 / 1007 | 270 | 32.11 / 112 | ? / ? | -
+  intel2 | 475 / 1007 | 224 | 175.54 / 112 | ? / ? | -

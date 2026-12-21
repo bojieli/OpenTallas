@@ -7223,3 +7223,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   12 vs 11: pending_lost.txt has exactly 11 lines and the logs show 11 distinct PENDING-LOST units. My earlier "12" was a miscount of mine; the twelfth thing in that pass is a different line, "signoff source holds another record, unit not copied" for qwen_compute/cbx_q10__cl89936551_h__ax_7a27d05e65 (not lost: a different record now sits at its path).
 - 2026-12-21 10:39 PST COUNT-AUDIT -> FLEET-FIX/COORD: PENDING-LOST 11 units checked against the 10:30 publish (1221103002-4786cec4), no ledger change. All 11 are counted at stage 1 (EVIDENCE) BUT on different records than the lost ones: counted records are 3e50533987f0 (dsfd_node_NNfu), 4b00224bb4ca (LLd), 0673fecd0116 (LLfd), 58632840934a (LLfu), 32da6c3b9dec (sle_hc0, signed), 518b98c62631 (cbx_q10__cl89936551, signed), 16640ae25329 (cbx_q10__cl94a12200_h, not signed), 7bb856a967b6 (col_h9_r0_p3 pv8d734760), 837f604364a2 (gunit__t1), 810ff26e62fd (t33), 7bf8f2796360 (t52); each is in the AGIdock INDEX with 6_final.odb + signoff.json present. None of the 11 lost record ids appears in STAGE1-TALLY/DIE-BOUND/DIE-FIT/CANDIDATES-WAITING (grep 0 each), so no count or proven state rests on a record that cannot be exported. HEAD+QC proven touches only the three QC units, via sweep rows on their counted databases.
 - 2026-12-21 10:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1822 min, rt/current b2a12da99f89: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-21 11:04 PST FLEET HOSTS TABLE 2026-12-21 11:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 889 / 1007 | 3549 | 11.08 / 96 | ? / ? | -
+  epyc8 | 935 / 1007 | 166 | 6.92 / 96 | ? / ? | -
+  epyc9 | 794 / 1007 | 1238 | 41.41 / 96 | ? / ? | -
+  epyc10 | 684 / 1007 | 580 | 21.55 / 96 | ? / ? | -
+  epyc13 | 718 / 1007 | 2382 | 36.07 / 96 | ? / ? | -
+  epyc14 | 504 / 1007 | 1621 | 21.52 / 96 | ? / ? | -
+  intel3 | 737 / 1007 | 270 | 32.11 / 112 | ? / ? | -
+  intel2 | 475 / 1007 | 224 | 175.54 / 112 | ? / ? | -
