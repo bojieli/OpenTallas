@@ -88340,3 +88340,4 @@ HEAD tile GROBUST34 corrected signal RC TT and FF 0 slew and 0 capacitance. Unde
 - PREDICTION: the reroute completes (no DRT-1231); netcount PASS; judged real 0 with the target EOL M2 marker gone; NEW-NOT-IN-BASE none (194 -> 193 markers expected); route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted.
   netdiff byte-identical for ALL nets except the ripped one, INCLUDING the 48 tap nets: n_changed = 1, the ripped net.
 - FALSIFIER: any tap net (or any other unrelated net) changed, or DRT-1231 again, or real > 0, or any new marker, or netcount FAIL, or TT below counted, or NOT SIGNED -> stop, report, no third arm without COORD.
+- OPS-LANE 02:02 PST epyc13 canary 256 MB dsync: .315343634 s
