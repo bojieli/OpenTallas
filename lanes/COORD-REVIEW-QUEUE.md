@@ -84924,3 +84924,6 @@ hgi_v6 M12 drop WRITTEN (base 68009c06656a -> 437474439590, hub f6ec9b44157). hd
     - drc_truth classes it REAL-CANDIDATE: the first of 38 real candidates in the full-deck check, with count_rule "router DRC 1" and count_rule_ok False.
     - It withholds only the DRC-dependent tiers; stage-1 ROUTED stands. A DRC-0 tier needs a fix of this M4 spacing plus the 37 other real candidates (Lef58EolKeepOut M2/M4/M5/M6, Metal Spacing M4/M5, Short M5, Min Step M10).
   - I cut no pin or FIT row; COUNT-AUDIT does that after the INDEX rows.
+- 10:22 DIE-QC epyc14 scratch2 free 1624 GB, falling 13 GB/h, floor ETA 122 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 10:22 PST trend: epyc10 scratch2 591685 MB (floor 50 GB), epyc14 scratch2 1662642 MB (floor 150 GB).
+- OPS-LANE 10:23 PST trend: intel3 scratch2 271895 MB.
