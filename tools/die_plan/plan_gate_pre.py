@@ -3222,7 +3222,7 @@ def gendry_jobs(env, ncpu=None, load=None):
 # it, 155 s vs 141 s; the replayed gen step took 2 s against 933 s).  The key includes cwd / PATH / LANG: a gate launched differently misses.
 # OT_PRE_GENDRY_REUSE=1 turns it on; it must be on for the first run too, which records (gen step about 5 % slower).
 GENDRY_ACTION = Path(__file__).resolve().parents[1] / "fleet" / "ot_action.py"
-GENDRY_SCRUB = ("OT_PRE_GENDRY_J", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_REUSE", "OT_PRE_GENDRY_TYPES", "OT_RESET_POOL_J")   # how it is scheduled, not what it builds
+GENDRY_SCRUB = ("OT_PRE_GENDRY_J", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_REUSE", "OT_PRE_GENDRY_TYPES")   # how it is scheduled, not what it builds
 
 
 def gendry_action_cmd(cmd, stage, work, roots):
