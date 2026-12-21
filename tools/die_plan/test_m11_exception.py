@@ -1292,3 +1292,38 @@ def test_relay_counted(env, monkeypatch, capsys, bad):
         line = exc.read_text().splitlines()[-1]
         assert "final-host=dest record=" + digest in line and "counted on 6_final.odb sha256 " + db in line
         assert UNIT in granted(exc)
+
+
+# TOOLFIX-B 12-21: --launch-host reads the ot-run record on the host the M9 unit was launched from (no ssh: the injected runner runs the remote command locally)
+def _launch_only(stopped, monkeypatch, record_text=None):
+    root, m11, m9, exc = stopped
+    st = root / "hub" / "ot-status"
+    rec = st / OTSTATUS.name
+    text = record_text if record_text is not None else rec.read_text()
+    rec.unlink()                                                      # the hub has no record of the unit
+    launch = root / "launch-status"
+    launch.mkdir()
+    (launch / OTSTATUS.name).write_text(text)
+    monkeypatch.setattr(X, "OT_STATUS_DIR", str(launch))              # the launch host's constant status dir
+    return root, m11, m9, exc, launch
+
+
+def test_record_only_on_launch_host_binds_and_prints_its_sha(stopped, monkeypatch, capsys):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    assert waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run") == 0, capsys.readouterr().err
+    out = capsys.readouterr().out
+    sha = hashlib.sha256((launch / OTSTATUS.name).read_bytes()).hexdigest()[:12]
+    assert "epyc14:%s/%s" % (launch, OTSTATUS.name) in out and "record sha256 %s" % sha in out
+
+
+def test_without_launch_host_the_hub_alone_is_read(stopped, monkeypatch, capsys):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--dry-run"))
+
+
+def test_launch_host_record_naming_another_kit_is_refused(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    other = (root / "hub" / "ot-status" / OTSTATUS.name).read_text().replace(str(m9.parent.parent), "/elsewhere/other_kit")
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch, other)
+    assert str(m9.parent.parent) not in (launch / OTSTATUS.name).read_text()
+    refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run"))
