@@ -1,4 +1,4 @@
-# 2026-12-20 20:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-20 20:29 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -358,6 +358,7 @@ S81	ot_s81sl_leaf__t71	4fe7675d95f6ce2e7e1fa10d967fc279f3dba537290672f5d67db9c5e
 S81	ot_s81sl_leaf__t73	5ea954cdeb757ec15d9a336bf723064da51f6e4cb6ef78c1609a65716aa4c0dd	0	274810	275013	9635	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t74	bd961f957426767b00d955d510aff11975d378bd9e44acc83b6b61b635736413	0	286996	287120	7078	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t75	2a5b5827b535550d4623590bb350ea96f1db545590a65160a7426cf708c6a9e5	0	403179	403353	14785	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+S81	ot_s81sl_leaf__t8	46f05470f7f3079531630a7ce18f4653e41d36f12fcac6c296045e6b75f82f01	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_s81sl_leaf__t9	acb58a66f7069d3cec309acea0071bb276e1cd2ada50c008a87a0f254f29a70a	0	276118	276317	9651	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_ve_m	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	0	189958	190741	1338	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_ve_s	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	0	164915	166637	564	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
