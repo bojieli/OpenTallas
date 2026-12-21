@@ -1515,3 +1515,45 @@ def test_gunit_trial_removes_old_pg_skip_and_keeps_place_mandatory(tmp_path):
     for _ in range(2):
         assert 'pg_macro_reach.tcl:place' not in F.apply(k)['applied']
         assert hook.read_text() == original
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_explicit_balance_keep_restores_only_generated_skips(tmp_path, legacy):
+    k = _kit(tmp_path)
+    bal = {n: (k / n).read_bytes() for n, (_, _, group) in F.HOOKS.items() if group == "balance"}
+    F.apply(k, balance="skip")
+    for n, body in bal.items():
+        f = k / n
+        if legacy:
+            f.write_bytes(F.guard(n, F.HOOKS[n][1]).encode() + body)
+        os.link(f, tmp_path / n)
+    guarded = {n: (k / n).read_bytes() for n in F.HOOKS}
+    dry = F.apply(k, balance="keep", dry=True)
+    assert all((k / n).read_bytes() == b for n, b in guarded.items())
+    result = F.apply(k, balance="keep")
+    assert all((k / n).read_bytes() == bal.get(n, b) for n, b in guarded.items())
+    assert not result["foreign_guards"] and result["restored_balance"] == dry["restored_balance"] == list(bal)
+    assert all((tmp_path / n).read_bytes() == guarded[n] for n in bal)
+    assert json.loads((k / "stage1_fast.jsonl").read_text().splitlines()[-1])["restored_balance"] == list(bal)
+    assert F.apply(k, balance="keep")["restored_balance"] == []
+    assert (k / F.FLAG).is_file()
+    if shutil.which("tclsh"):
+        out = subprocess.run(["tclsh"], input=f"set ::env(OT_S1) 1\nsource {k}/tap_balance.tcl\n"
+                             f"source {k}/tapbal_grt.tcl\nputs AFTER\n", text=True, capture_output=True, check=True)
+        assert out.stdout.splitlines() == ["FULL_tap_balance", "FULL_tapbal_grt", "AFTER"]
+
+
+@pytest.mark.parametrize("bad", ["partial", "edited", "duplicate", "wrong", "empty", "extra", "embedded"])
+def test_explicit_balance_keep_refuses_unverified_guard_before_any_rewrite(tmp_path, bad):
+    k = _kit(tmp_path)
+    F.apply(k, balance="skip")
+    f = k / "tapbal_grt.tcl"
+    text = f.read_text()
+    block = F.GUARD_BLOCK.match(text).group()
+    f.write_text({"partial": text.replace(F.END, ""), "edited": text.replace("exit 0", "exit 1"),
+                  "duplicate": block + text, "wrong": text.replace(block, F.guard("tap_balance.tcl", "")),
+                  "empty": block, "extra": text + F.END, "embedded": "puts OTHER\n" + text}[bad])
+    before = {p: p.read_bytes() for p in k.iterdir() if p.is_file()}
+    with pytest.raises(SystemExit, match="tapbal_grt.tcl"):
+        F.apply(k, balance="keep")
+    assert all(p.read_bytes() == b for p, b in before.items())

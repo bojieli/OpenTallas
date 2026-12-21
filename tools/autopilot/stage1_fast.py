@@ -8,6 +8,9 @@ Works on a kit that is already RUNNING (hooks are read when the flow reaches the
     python3 -I stage1_fast.py off KIT                            full flow again (guards stay, inert)
     python3 -I stage1_fast.py abstract KIT [--image IMG]         the exact-abstract view deferred by apply (die planning needs it; any time later)
 
+Explicit --balance keep restores prior balance skips only after checking the generated guard for each hook.
+It does not rerun any completed step. A later apply with auto or skip can disable balancing again.
+
 Removed (each only while the stage that runs it is not complete):
   CTS   subtree / tap / forwarded-clock / rck balancing and the GRT-RC tap pre-pass     stage-2 cost: clock not balanced -> more FF hold
         (--balance auto keeps them on S81 columns and spines: their open stage-2 item is cross-tap hold)
@@ -1080,6 +1083,25 @@ def early_record(kit):
     return False
 
 
+def _balance_restores(kit, texts, marks):
+    """Validate every stale balance guard before changing the first hook."""
+    restore = {}
+    for name, text in texts.items():
+        if HOOKS[name][2] != "balance" or (BEGIN not in text and END not in text):
+            continue
+        blocks = GUARD_BLOCK.findall(text)
+        # Mandatory adapters may prepend a marker. Their existing unguard path
+        # handles that case after this same exact guard check.
+        if (len(blocks) != 1 or blocks[0] not in own_blocks(name)
+                or text.count(BEGIN) != 1 or text.count(END) != 1
+                or (name not in marks and not text.startswith(blocks[0]))
+                or not strip_guard(text).strip() or (kit / name).read_bytes() != text.encode()):
+            raise SystemExit(f"STAGE1-FAST REFUSED: cannot verify prior balance guard in {name}")
+        if name not in marks:
+            restore[name] = text[len(blocks[0]):]
+    return restore
+
+
 def apply(kit, balance="auto", dry=False):
     kit = Path(kit).resolve()
     if not (kit / "config.mk").is_file():
@@ -1114,6 +1136,8 @@ def apply(kit, balance="auto", dry=False):
                 marks[name] = ["runs %s, which carries a mandatory step" % ", ".join(calls)]
                 grew = True
 
+    restore = _balance_restores(kit, texts, marks) if balance == "keep" else {}
+
     def unguard(f, text, m, where):
         """take this tool's guard out of a kept file; say so only when it really came out"""
         if BEGIN not in text:
@@ -1134,6 +1158,10 @@ def apply(kit, balance="auto", dry=False):
             m = list(marks[name])
             unguard(f, text, m, "above")
             kept.append("%s: %s" % (name, "; ".join(m)))
+            continue
+        if name in restore:
+            if not dry:
+                rewrite(f, restore[name])
             continue
         if until in done or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)) or BEGIN in text:
             continue      # nothing to ADD (the stage is past, the pass is kept, or the guard is already there)
@@ -1171,18 +1199,19 @@ def apply(kit, balance="auto", dry=False):
         foreign, edited = [], ["CHECK DID NOT RUN (%s: %s)" % (type(e).__name__, e)]
     if applied and not dry:
         write_new(kit / FLAG, "stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
-    if (applied or kept or foreign or edited) and not dry:
+    if (applied or kept or restore or foreign or edited) and not dry:
         # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
         # read as a fix result is checked against it without re-reading the flow logs
         advise(kit, (["STAGE1-FAST (balance %s): %s" % ("kept" if keep else "skipped", ", ".join(applied))] if applied else [])
+               + ["STAGE1-FAST restored balance hook %s" % n for n in restore]
                + ["STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s" % k for k in kept]
                + [FOREIGN_LINE % g for g in foreign] + [EDITED_LINE % g for g in edited])
         append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
-                                balance="kept" if keep else "skipped", guarded=applied, kept=kept,
+                                balance="kept" if keep else "skipped", guarded=applied, kept=kept, restored_balance=list(restore),
                                 foreign_guards=foreign, edited_hooks=edited,      # kit: a record a cp -al copy inherited names its source
                                 scanned=scanned))                                 # per-input sizes (THE VACUOUS-CHECK RULE)
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
-                applied=applied, kept=kept, foreign_guards=foreign, edited_hooks=edited)
+                applied=applied, kept=kept, restored_balance=list(restore), foreign_guards=foreign, edited_hooks=edited)
 
 
 FOREIGN_LINE = ("STAGE1-FAST FOREIGN GUARD (kit code reads OT_S1 in a line no shipped source carries: it can skip a step in "
