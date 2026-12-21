@@ -2829,3 +2829,13 @@ Supersedes prior attempt with confirmed release of QC337. 97G total pending with
 QC328 COMBO13 PLACE epyc13 96G 8T f77ceb932a0fae966dfbee555bfb1011e1d6ec30b2e6825e99b4e86895c65578
 
 Replaces prior spec with hash-specific compatibility check, deployment proof and strict sealed source requirements. No stale override. Same single reservation. E8 Ben 100 inclusive of Turn A and B RAM, 12.75 disk inclusive Turn A plus 2.5 Turn B disk. GLINE37 GRT clean, measured child with modeled parent EI28 TT setup +94.855 ps, hold +3.032 ps, FF setup +215.837 ps and hold +3.006 ps. GSLEW39 global routing active. No extraction or signoff credit for these trials.
+
+## 2026-12-21 11:04:57 UTC
+
+E7 h28bswap /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/h28bswap 48GiB 8T 40GB private GRT from 11:09:10 UTC subject to fresh net >150 and stagger, no E9 overlap. E8 Ben up to 106GiB including Turns A and B. Local isolated test ceilings 1GiB bay fixture, 2GiB SerDes fixture and 6GiB LEP repair with native guards.
+PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still require fresh parent access evidence. No signoff change.
+
+## 2026-12-21 11:10:17 UTC
+
+PR 541 merged at 2747031e6260 after independent review exposed an input delimiter mismatch. Revised helper passed 108 local tests and both M9/M11 reconstruction checks. Opt-in fresh standalone ECO only. #540 revised, native SerDes fixture pending. #267 and #530 still wait for parent pin access.
+HEAD GSLEW39 final global overflow zero, 3838 bays checked, both EI28/B models pass internal setup and hold (TT +94.855/+3.054 ps, FF +216.051/+3.011 ps). All 38 previously failing register captures covered. Extracted validation pending. E8 temporary Ben up to 122GiB ONLY with updated guards and room for T5, both Turn jobs and DROBUST truth, drops to 106 after DROBUST. Disk unchanged.
