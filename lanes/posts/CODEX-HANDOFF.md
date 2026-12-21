@@ -2902,3 +2902,7 @@ HEAD tile GSLEW41 GRT zero M2–9, 3838 bays pass, DRT active. DSLEW39 one final
 ## 2026-12-21 12:30:45 UTC
 
 E9 CODEX-QC337-ADAPT-1221 registered 48 GiB 8T 16G, replaces the QC337 128 request for this replay, gated by persisted checksum, controls, live guards. E8 BK7B 10 total disk, IQ run fixed +0.1, XRT serial 3 disk 32 RAM planned. HEAD Turn A90 native zero DRT, zero slew TT/FF, 568 port misses per corner, no signoff. #267 + #530 joint selector evidence only; pending instance AP, route and full parent proofs. 146 merges through de608a3882e, no ready PR. QC337 diagnostic 40 marker targets across 42 net rewrites pending full native replay. Six inactive private E8 trial directories archived with restore in ~/codex1220/headc147/tile/ben/cold43/restore.sh on coordinator.
+
+## 2026-12-21 12:33:49 UTC
+
+QC328 COMBO13 GRT epyc13 96G 16T 9ee25bce015b5afe229dab2f154c6103eda661b0d2353ac1fc7b16ce2c27df83
