@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-14 11:26:27	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1814	yes	-
 2026-12-14 11:56:40	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1813	yes	-
 2026-12-14 12:26:51	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1811	yes	-
 2026-12-14 12:57:04	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1813	yes	-
