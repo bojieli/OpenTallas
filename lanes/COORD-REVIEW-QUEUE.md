@@ -87230,3 +87230,4 @@ Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdr
 - The run continues (resume, never restart).
 - The automatic so5 re-sign is blocked without killing anything: a plain file named pads1/so5 (with this reason inside) makes signoff.py refuse to create its output dir. Tested: mkdir raises FileExistsError.
 - No re-sign as closure evidence until HEAD-LEP-PAIR-SCOPE says rebuild or rebind and COORD rules.
+- OPS-LANE 23:40 PST epyc13 canary 256 MB dsync: .322972778 s
