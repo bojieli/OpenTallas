@@ -1127,16 +1127,35 @@ def _fleet_hosts():
     """the host names of tools/autopilot/auto_export.py HOSTS, read as a literal from that file (not imported: it pulls in the whole exporter).  A file or literal
     that cannot be read gives (): then only the hub names are launch hosts (fail closed)"""
     import ast
+    here = Path(__file__).resolve().parent
+    if here.name != "die_plan" or here.parent.name != "tools":
+        return ()
+    source = here.parent / "autopilot" / "auto_export.py"
     try:
-        tree = ast.parse((Path(__file__).resolve().parent.parent / "autopilot" / "auto_export.py").read_text())
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and [getattr(t, "id", "") for t in node.targets] == ["HOSTS"]:
-                got = ast.literal_eval(node.value)
-                if isinstance(got, (tuple, list)) and all(isinstance(h, str) for h in got):
-                    return tuple(got)
-    except (OSError, SyntaxError, ValueError):
-        pass
-    return ()
+        if source.resolve() != source:
+            return ()
+        tree = ast.parse(source.read_text())
+        # Read only unambiguous top-level constants. Standalone copies
+        # without the matching exporter retain just the pinned hub.
+        def names(key):
+            writes = [n for n in ast.walk(tree) if isinstance(n, ast.Name)
+                      and n.id == key and isinstance(n.ctx, (ast.Store, ast.Del))]
+            if len(writes) != 1:
+                raise ValueError(key)
+            for stmt in tree.body:
+                if isinstance(stmt, ast.Assign) and stmt.targets == writes:
+                    hosts = ast.literal_eval(stmt.value)
+                    if (isinstance(hosts, tuple) and hosts and
+                            all(isinstance(h, str) and re.fullmatch(r"(?:intel|epyc)[1-9][0-9]*", h) for h in hosts)
+                            and len(set(hosts)) == len(hosts)):
+                        return hosts
+            raise ValueError(key)
+
+        active = names("HOSTS")
+        retired = names("TERMINATED_HOSTS")
+        return () if set(active).intersection(retired) else active
+    except (OSError, RuntimeError, SyntaxError, ValueError, TypeError):
+        return ()
 
 
 LAUNCH_HOSTS = frozenset(_fleet_hosts()) | {HUB_HOST, HUB_HOSTNAME}      # the exporter's fleet list plus the hub names (epyc11/12 are terminated and not in it)

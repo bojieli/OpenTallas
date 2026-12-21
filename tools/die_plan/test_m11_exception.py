@@ -1451,3 +1451,34 @@ def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeyp
     rc = add(m11, m9, exc, *a, cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("intel3", never))
     assert rc == 2 and "launch reader does not match --launch-host" in capsys.readouterr().err
     assert used == [str(launch)]
+
+
+def test_flat_tool_ignores_unrelated_exporter(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "__file__", str(tmp_path / "flat" / "m11_exception.py"))
+    source = tmp_path / "autopilot" / "auto_export.py"
+    source.parent.mkdir()
+    source.write_text("HOSTS=('epyc7',)\nTERMINATED_HOSTS=('epyc11',)\n")
+    assert X._fleet_hosts() == ()
+
+
+@pytest.mark.parametrize("invalid", [
+    "HOSTS=('epyc7',)\nHOSTS=('intel2',)",
+    "HOSTS=('epyc11',)",
+    "HOSTS=('INTEL3',)",
+    "HOSTS=('localhost',)",
+    "HOSTS=('epyc7', 'epyc7')",
+    "HOSTS=('epyc7',)\ndel HOSTS",
+    "HOSTS=('epyc7',)\nTERMINATED_HOSTS=('epyc12',)",
+])
+def test_registry_requires_unique_active_names(tmp_path, monkeypatch, invalid):
+    tools = tmp_path / "tools"
+    monkeypatch.setattr(X, "__file__", str(tools / "die_plan" / "m11_exception.py"))
+    source = tools / "autopilot" / "auto_export.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("TERMINATED_HOSTS=('epyc11',)\n" + invalid)
+    assert X._fleet_hosts() == ()
+    source.write_text("TERMINATED_HOSTS=('epyc11',)\nHOSTS=('epyc7', 'intel3')\n")
+    assert X._fleet_hosts() == ("epyc7", "intel3")
+    source.rename(tmp_path / "other.py")
+    source.symlink_to(tmp_path / "other.py")
+    assert X._fleet_hosts() == ()
