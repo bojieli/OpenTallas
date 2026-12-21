@@ -84,7 +84,7 @@ def test_five_reformed_views_bind_the_counted_source_databases():
     # Independent of the store and of the corrected view digests. A view
     # regenerated for the same macro must still come from its counted ODB.
     expected = {
-        "dsdv_bksel_c.lef": "11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89",
+        "dsdv_bksel_c.lef": "e1f3b821e2ab8dfd9e4bfac2b27794de9892e3393ce2318fbce85183a4afc3ca",
         "dsdv_bksel_q.lef": "ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993",
         "dsdv_gunit_l1f_bf.lef": "5a662c50270a42a94c687ba04df7ae79649a77abcc7094ecb37c3deb86ee31fb",
         "dsfd_coll_lane_e_safe8_ntf.lef": "78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff",
@@ -144,10 +144,10 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
     # Gate on the unchanged PLAN view. The new hashes include the signed
-    # core's cut OBS on top of the 12-18 exact metal and pin corrections.
+    # core's cut OBS and its metal and pin corrections, including the QRX C clock.
     ovr = {
         "dsdv_gunit_l1f_bf.lef": ("34e6eb6763947142", "fa6623e924b7eab1", {"V4": 2882, "V5": 494}),
-        "dsdv_bksel_c.lef": ("30d472575082edf3", "b0b9c6d485ee9576", {"V4": 2766, "V5": 99}),
+        "dsdv_bksel_c.lef": ("30d472575082edf3", "e63805a7e0039b68", {"V4": 3487, "V5": 631}),
         "dsdv_bksel_q.lef": ("11447d06bb79742f", "c64422b30fa74885", {"V4": 725, "V5": 11}),
         "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "b9ade13ac7b9313e", {"V4": 2218, "V5": 29}),
         "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "03271a8398bfd425", {"V4": 2218, "V5": 29}),

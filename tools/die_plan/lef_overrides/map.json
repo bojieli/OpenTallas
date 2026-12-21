@@ -21,10 +21,10 @@
  },
  "dsdv_bksel_c.lef": {
   "base_sha256": "30d472575082edf355f9f2f1e4abde2b39295ec789457fd2c284e91afb0a3a0b",
-  "sha256": "b0b9c6d485ee9576a0407e540dd4fdd4594eb51047236ddd20126c3cd70ca711",
-  "md5": "729fb4398754c721e5cbee01e95d2733",
+  "sha256": "e63805a7e0039b68d51086ae7347193f07059ff445d1444b31845cf288cf9489",
+  "md5": "a991e6e6512a801746f2e8dedb58c299",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 11f32154a370 for dsdv_bksel_c (abstract_exact.py form, layers M4,M5,M6, receipt verdict OK, pin_eol {}; formed on the lef_override base, replaces the old override row); store = content-addressed outside git. abstract_exact.add_cut_obs (41fbf403) on 339aaf8bb813fe9616e82afa4f27036f4b20a4de90c67e9be5b32744aa375b0e with cuts SHA256 7861ad2354753dcd71395fd18f7d36be20f307efd8017a5fdad9917afd71b817 from signed ODB"
+  "source": "QRX 1117 counted ODB e1f3b821e2ab for dsdv_bksel_c. 24nm clock strip, bloat 0 detail and restricted QRX pin stacks. abstract_exact.py form (41fbf403) M4,M5,M6 with cuts SHA256 921be6d1e66a31962254856e2dee6a670c659ffc967bcbf78a34cf69bdcbe7b5. 3487 V4, 631 V5, zero exposed metal, zero pin EOL findings."
  },
  "dsdv_bksel_q.lef": {
   "base_sha256": "11447d06bb79742f78bcf1ecf500c0ab0c3fe63a24fb9a72c72194ae08040772",
