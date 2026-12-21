@@ -165,16 +165,34 @@ def report(res, stage):
     return out + [f"{MARK} {stage} NOTE (report only): {n}" for n in res["notes"][:FIRST_N]]
 
 
-def run_judge(dump, stage, outdir):
-    """never raises; -> exit code (STOP_RC only for the measured defect)"""
+def _independent(lines):
+    # For the opt-in trial, an adjacent shape on the same LEF port must
+    # not conceal a gap in the parent grid.
+    for i, line in enumerate(lines):
+        if line.startswith("M\t"):
+            fields = line.split("\t")
+            fields[6] = str(i)
+            line = "\t".join(fields)
+        yield line
+
+
+def run_judge(dump, stage, outdir, gunit=False):
+    """Default runs stop on measured opens. Opt-in Gunit also requires a complete check."""
     try:
         if str(dump) == "-":
-            res = judge(sys.stdin)
+            res = judge(_independent(sys.stdin) if gunit else sys.stdin)
         else:
             with open(dump) as fh:
-                res = judge(fh)
+                res = judge(_independent(fh) if gunit else fh)
     except Exception as exc:  # noqa: BLE001 - paperwork never blocks: a check that cannot run is report-only
         res = dict(schema=SCHEMA, verdict="NOT_RUN", reason=f"{type(exc).__name__}: {str(exc)[:200]}")
+    if gunit:
+        res["independent_ports"] = True
+        if res["verdict"] == "PASS" and (res["notes"] or
+                res["macros"] != 22 or res["pin_shapes"] != 3518 or set(res["nets"]) != {"VDD", "VSS"}
+                or any(n["components"] != 1 or not n["terminal_boxes"] or n["macro_pin_shapes"] != 1759
+                       for n in res["nets"].values())):
+            res.update(verdict="NOT_RUN", reason="incomplete or split Gunit supply grid")
     res["stage"] = stage
     lines = report(res, stage)
     print("\n".join(lines), flush=True)
@@ -191,9 +209,13 @@ def run_judge(dump, stage, outdir):
                 fh.write(f"FAIL_PREFLOOR pg_macro_unpowered ({stage}): {lines[0]} ({rec.name})\n")
     except OSError as exc:
         print(f"{MARK} {stage} NOTE (report only): verdict file not written: {exc}")
+        if gunit:
+            return 1
     if str(dump) == "-":                        # the writer must not get EPIPE after an early parse failure
         for _ in sys.stdin:
             pass
+    if gunit and res["verdict"] not in ("PASS", "STOP"):
+        return 1
     return STOP_RC if res["verdict"] == "STOP" else 0
 
 
@@ -216,7 +238,7 @@ def patch(scripts, kit):
                 out.append(f"{name}: NOT_RUN (report only): anchor for {db}.odb not found exactly once")
                 continue
             hook = (f"# {MARK} (tools/die_plan/pg_macro_reach.py): stops only on measured unconnected macro supply pins\n"
-                    f"if {{[catch {{source {kit}/pg_macro_reach.tcl}} ot_pg_mr_e]}} {{ puts \"{MARK} {stage} NOT_RUN (report only): $ot_pg_mr_e\" }} "
+                    f"if {{[catch {{source {kit}/pg_macro_reach.tcl}} ot_pg_mr_e]}} {{ if {{[info exists ::env(OT_GUNIT_BF_PG)] && $::env(OT_GUNIT_BF_PG) eq \"1\"}} {{error $ot_pg_mr_e}}; puts \"{MARK} {stage} NOT_RUN (report only): $ot_pg_mr_e\" }} "
                     f"else {{ ot_pg_macro_reach {stage} {kit} $::env(RESULTS_DIR)/{db}-failed.odb }}\n")
             target.write_text(anchor.sub(lambda m: hook + m.group(0), text, count=1))
             out.append(f"{name}: patched")
@@ -230,6 +252,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("judge")
     j.add_argument("dump")
+    j.add_argument("--gunit", action="store_true")
     j.add_argument("--stage", required=True)
     j.add_argument("--out", required=True)
     p = sub.add_parser("patch")
@@ -237,7 +260,7 @@ def main(argv=None):
     p.add_argument("kit")
     a = ap.parse_args(argv)
     if a.cmd == "judge":
-        return run_judge(a.dump, a.stage, a.out)
+        return run_judge(a.dump, a.stage, a.out, a.gunit)
     for line in patch(a.scripts, a.kit):
         if "already patched" not in line:
             print(f"{MARK} hook {line}", flush=True)
