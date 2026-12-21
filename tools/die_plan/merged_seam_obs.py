@@ -77,7 +77,7 @@ class Index:
                     self.q[m["layer"], g, h].append(i)
         self.hits = [[] for _ in markers]
 
-    def add(self, net, layer, rect, kind):
+    def add(self, net, layer, rect, kind, *, matched=None):
         seen = set()
         for g in range(rect[0] // BIN, rect[2] // BIN + 1):
             for h in range(rect[1] // BIN, rect[3] // BIN + 1):
@@ -88,6 +88,8 @@ class Index:
                     r = match(self.m[i], rect)
                     if r:
                         self.hits[i].append((net, r, kind))
+                        if matched is not None:
+                            matched.append(i)
 
 
 def emit(idx, trims=()):
@@ -133,7 +135,7 @@ def trim_edit(layer, pt, data, marks):
     return out
 
 
-def walk(odb_path, idx, tmarks=None, trims=None):
+def walk(odb_path, idx, tmarks=None, trims=None, *, on_patch=None, clock_nets=None):
     import odb
     db = odb.dbDatabase.create()
     r = odb.read_db(db, odb_path)
@@ -155,6 +157,8 @@ def walk(odb_path, idx, tmarks=None, trims=None):
         if w is None:
             continue
         net = n.getName()
+        if clock_nets is not None and n.getSigType() == "CLOCK":
+            clock_nets.add(net)
         pitr.begin(w)
         while pitr.getNextPath(path):
             while pitr.getNextShape(ps):
@@ -184,7 +188,11 @@ def walk(odb_path, idx, tmarks=None, trims=None):
                 x, y = pt
                 layer = decoder.getLayer().getName()
                 nrect += 1
-                idx.add(net, layer, (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)), "rect_patch")
+                rect = (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d))
+                matched = [] if on_patch is not None else None
+                idx.add(net, layer, rect, "rect_patch", matched=matched)
+                if matched and layer in ("M4", "M5"):
+                    on_patch(net, nrect, layer, (x, y), (a, b, c, d), n.getSigType(), matched)
                 if tmarks and layer in ("M4", "M5"):
                     new = trim_edit(layer, (x, y), (a, b, c, d), tmarks)
                     if new:
