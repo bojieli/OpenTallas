@@ -431,7 +431,8 @@ BAYS_BUNDLE = ("die_bays.py", "die_real_block_check.py")
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("routed_tier_check.py",  # stage1 die evidence, absent in older kits (fail closed on this verdict only)
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -4888,7 +4889,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
     if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
-    if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+    if not (pgc.get("verdict") == "PASS" or stage1_pg_die_bound(pgc, ss, sha, drc, src)) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
         why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
     m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
@@ -4959,10 +4960,25 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
     return None
 
 
+def stage1_pg_die_bound(pgc, ss, sha, drc, src):
+    """A fresh PG die verdict requires bound evidence, even on historical exception hashes."""
+    if not isinstance(pgc, dict) or pgc.get("verdict") != "PASS-WITH-DIE-OBLIGATION":
+        return False
+    try:
+        from routed_tier_check import routed_tier_check
+        cand = dict(inputs=dict(odb_sha256=sha), pg_connectivity=pgc,
+                    checks=dict(drc=dict(count=drc, source=src), short_scan=ss, pg_connectivity=pgc))
+        return routed_tier_check(cand, fresh_die=True)
+    except Exception:  # noqa: BLE001 - cannot judge the binding = not bound
+        return False
+
+
 def stage1_scan_died(rec):
-    """True when the short scan or the PG check gave no verdict (killed / not run), as opposed to a measured PASS or FAIL"""
+    """True when the short scan or the PG check gave no verdict (killed / not run), as opposed to a measured verdict (PASS, FAIL, and the PG
+    PASS-WITH-DIE-OBLIGATION, which is measured and never re-run: TOOLFIX-A 12-21)"""
     ck = rec.get("checks") or {}
-    return any((ck.get(k) or {}).get("verdict") not in ("PASS", "FAIL") for k in ("short_scan", "pg_connectivity"))
+    ok = {"short_scan": ("PASS", "FAIL"), "pg_connectivity": ("PASS", "FAIL", "PASS-WITH-DIE-OBLIGATION")}
+    return any((ck.get(k) or {}).get("verdict") not in v for k, v in ok.items())
 
 
 def cmd_stage1(a):
