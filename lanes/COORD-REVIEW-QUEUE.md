@@ -84927,3 +84927,14 @@ hgi_v6 M12 drop WRITTEN (base 68009c06656a -> 437474439590, hub f6ec9b44157). hd
 - 10:22 DIE-QC epyc14 scratch2 free 1624 GB, falling 13 GB/h, floor ETA 122 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 10:22 PST trend: epyc10 scratch2 591685 MB (floor 50 GB), epyc14 scratch2 1662642 MB (floor 150 GB).
 - OPS-LANE 10:23 PST trend: intel3 scratch2 271895 MB.
+- 2026-12-21 10:25 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v4n (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen__s2r1/kv3_pv_v4n/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v4n__ax_3e79aa92c3 (full record rtx-pro, metadata+display AGIdock), ODB sha 3e79aa92c3c8, record 7bc1653395c9, TT None FF None, INDEX rows on both
+- 2026-12-21 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 178G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 93% 578G; epyc7 53% 3.5T; intel3 93% 266G;
+# UNIT-FAIL 2026-12-21 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: codex-dsdv-t6-between-r2-1221.service
+intel3: ok
