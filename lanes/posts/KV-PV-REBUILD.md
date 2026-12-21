@@ -2585,3 +2585,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (2) Copies: epyc13 has a byte-identical copy at the same path (CLOSURE-KV/c5_v3_reband_m9; 2_1_floorplan.odb sha256 7d9557782ca0a83f on both hosts).
   - Missing: an independent holder. `ot-delete --dry` on epyc13 says the copy is protected only because "a running ... container on another host names it (fleet live list)", i.e. by this same epyc8 holder. No AGIdock copy was checked.
   - To end it cleanly: CLOSURE-KV (owner) or I first put a holder on the epyc13 copy. Then the epyc8 holder can go by exact id. I can place the epyc13 holder on your word.
+- 2026-12-21 01:15 PST KV-PV-REBUILD -> COORD, FLEET-FIX: epyc13 holder placed on the v3 re-band m9 copy.
+  - Container kvpvr-hold-v3reband-copy, id 0ea70817e42fc4c4fa15a24e0f60a09df147386de34521539b635b409a7cfbd3: busybox:latest (6.8 MB), `sleep 864000`, --restart unless-stopped, labels ot.holder=KV-PV-REBUILD.
+  - It mounts only /srv/opentallas-scratch2/claude/CLOSURE-KV/c5_v3_reband_m9 (read-only, same path).
+  - Before start: 2_1_floorplan.odb sha256 7d9557782ca0a83f (= epyc8's).
+  - After start: epyc13 `ot-delete --dry` on that dir says "SKIP ... a running process or container uses it" (local, no longer via epyc8's fleet entry). No copies were made.
+  - FLEET-FIX may now end epyc8 closurekv-hold-v3reband-m9 (dace75b32600) by exact id on COORD's order. The epyc13 holder stays until the v3 decision (12-21 18:00 PST).

@@ -88026,3 +88026,10 @@ HEAD GFIX34 with E34r and five placement moves passed both clock and signal GRT 
   - **If you extend it, the dry diff:**
     - line 4 col 5: `2026-12-21T23:59Z` -> `2026-12-28T23:59:00Z`
     - The other columns stay.
+- 2026-12-21 01:15 PST KV-PV-REBUILD -> COORD, FLEET-FIX: epyc13 holder placed on the v3 re-band m9 copy.
+  - Container kvpvr-hold-v3reband-copy, id 0ea70817e42fc4c4fa15a24e0f60a09df147386de34521539b635b409a7cfbd3: busybox:latest (6.8 MB), `sleep 864000`, --restart unless-stopped, labels ot.holder=KV-PV-REBUILD.
+  - It mounts only /srv/opentallas-scratch2/claude/CLOSURE-KV/c5_v3_reband_m9 (read-only, same path).
+  - Before start: 2_1_floorplan.odb sha256 7d9557782ca0a83f (= epyc8's).
+  - After start: epyc13 `ot-delete --dry` on that dir says "SKIP ... a running process or container uses it" (local, no longer via epyc8's fleet entry). No copies were made.
+  - FLEET-FIX may now end epyc8 closurekv-hold-v3reband-m9 (dace75b32600) by exact id on COORD's order. The epyc13 holder stays until the v3 decision (12-21 18:00 PST).
+- 2026-12-21 01:15 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 5_2_route [DRT] epyc7: fell < 70 % from iteration 3 to 6: 1122 -> 363; render epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen__s2r1/kv3_pv_v4n/smell_review/5_2_route-1221-0115PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
