@@ -1,4 +1,4 @@
-# 2026-12-20 19:05 die	unit	counted record	candidate record	candidate database	tier of the candidate	generated (swap_allowed.py list-waiting)
+# 2026-12-20 19:29 die	unit	counted record	candidate record	candidate database	tier of the candidate	generated (swap_allowed.py list-waiting)
 S81	col_h10_r0_p4__t1__pvd8c0565f	dec545ae755b775740ef5162d0742c0e9d29d6965f851de3d5d0a20074e098bd	6a98fc90cf293cff22de1d209e54ab3ec5fc460dd0380c988163e5fddb64ca70	6e6ac23506d54921114c2f97d1999981e97a7b994ac946b7f1fc383bd128cf08	timing=yes drc=yes	2026-12-20T16:22:06+00:00
 S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	81d95dc648b53dead755b5ec0321c8dafc3ac85def04ac03c4f4fc35dbd27d45	d67cf5fb344713f2cdcffc1513008fc8641d0ed9389de6fb4734206d52f9ba4c	b8a8f942e08134233b9d793d8ff83dc860405bee8e7d16bfa281ae13d25ca0b8	timing=yes drc=yes	2026-12-21T01:53:59+00:00
 S81	col_h9_r0_p1__t1__pvb49c16c8	03b45c9010898c5c8726e7cd4c09de353cdfe14dfe11fc2e0a6d92c0468d1053	14f1e90b160deff1c42b95d3b6ad90a68506fd0045a3471754f4bd54aabaf311	3a03bd47db7922db0c0d920569e3299e29395d2bd8f2617d8326d64a74e3b8b3	timing=no drc=no	2026-12-19T01:58:26+00:00
