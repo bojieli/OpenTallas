@@ -1,0 +1,1 @@
+- 2026-12-21 05:21 PST DONE [CODEX-QC337-ADAPT-1221] ot-run oth-ubuntu-2212993-1797857569 on ubuntu: rc=0 after 1696 s, ended 05:21:00, log /home/ubuntu/codex1220/visual/qc336/adapt/launch.log, cmd: --strict-host --no-spill --hosts epyc9 --mem 48 --threads 8 --disk 16 --dir /srv/opentallas-scratch2/claude/CODEX-QC337-ADAPT-1221 -- bash a
