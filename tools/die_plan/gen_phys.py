@@ -9459,6 +9459,9 @@ def head_port_hold_budget(P, tn):
             or plan_digest(json.loads(Path(P.path).read_text())) != actual
             or P.raw != raw or P.types[tn] != raw["partition_types"][tn]):
         raise ValueError("OT_HEAD_PORT_HOLD_PLAN_SHA256 requires the matching complete HEAD plan")
+    reference = S.Plan(raw, P.path)
+    if P.parts != reference.parts or P.ports != reference.ports or P.types != reference.types:
+        raise ValueError("OT_HEAD_PORT_HOLD_PLAN_SHA256 requires unmodified resolved parent coverage")
     return dict(mode="legacy", kind="ff_hold_port_start_only", plan_sha256=actual, requires_parent=True)
 
 
