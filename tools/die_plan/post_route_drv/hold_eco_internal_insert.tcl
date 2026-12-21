@@ -312,6 +312,53 @@ proc ot_hei_order_path {start sites finish} {
   return [lmap i $order {lindex $sites $i}]
 }
 
+# Set ::ot_hei_special_pg to 1 before sourcing this script to inherit special
+# supply flags in a single-domain trial. Leave it unset for legacy behavior.
+# Validate both rails on all core peers before edits. A pin name alone cannot prove
+# which domain a newly inserted cell should join.
+proc ot_hei_special_rails {blk master} {
+  set rails {}
+  foreach mt [$master getMTerms] {
+    set type [$mt getSigType]
+    if {$type ni {POWER GROUND}} continue
+    set name [$mt getName]
+    set pg [$blk findNet $name]
+    if {[dict exists $rails $type] || $pg eq "NULL" || ![$pg isSpecial] || [$pg getSigType] ne $type} {
+      error "OT_HEI expected one matching special $type supply for $name"
+    }
+    dict set rails $type [list $name $pg]
+  }
+  if {[dict size $rails] != 2} { error "OT_HEI requires both special supply types" }
+  set count 0
+  foreach inst [$blk getInsts] {
+    if {[[$inst getMaster] getType] ne "CORE"} continue
+    foreach type {POWER GROUND} {
+      lassign [dict get $rails $type] name pg
+      set pin [$inst findITerm $name]
+      if {$pin eq "NULL" || [[$pin getMTerm] getSigType] ne $type ||
+          [$pin getNet] ne $pg || ![$pin isSpecial]} {
+        error "OT_HEI inconsistent core supply peer [$inst getName]/$name"
+      }
+    }
+    incr count
+  }
+  if {!$count} { error "OT_HEI no core supply peer" }
+  return $rails
+}
+proc ot_hei_mark_supplies {inst rails} {
+  foreach type {POWER GROUND} {
+    lassign [dict get $rails $type] name pg
+    set pin [$inst findITerm $name]
+    if {$pin eq "NULL" || [[$pin getMTerm] getSigType] ne $type || [$pin getNet] ne $pg} {
+      error "OT_HEI wrong $type connection on [$inst getName]/$name"
+    }
+  }
+  dict for {type rail} $rails {
+    set pin [$inst findITerm [lindex $rail 0]]
+    $pin setSpecial
+    if {![$pin isSpecial]} { error "OT_HEI failed to mark $type special" }
+  }
+}
 proc ot_hei_run {} {
   set window [info exists ::ot_hei_wire_window]
   if {$window && [info exists ::ot_hei_order_chain] && $::ot_hei_order_chain} {
@@ -333,6 +380,12 @@ proc ot_hei_run {} {
   set cnames {}
   foreach c $cells { lappend cnames [get_name $c] }
   if {![llength $cells] || [llength [lsort -unique $cnames]] != 1} { error "OT_HEI HB4 source is not unique: [lsort -unique $cnames]" }
+  set special_pg [expr {[info exists ::ot_hei_special_pg] && $::ot_hei_special_pg}]
+  if {$special_pg} {
+    set hb [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]
+    if {$hb eq "NULL"} { error "OT_HEI no HB4xp67 master in the DB" }
+    set rails [ot_hei_special_rails $blk $hb]
+  }
   unset_dont_use $cells
   set master [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]
   if {$master eq "NULL"} { error "OT_HEI no HB4xp67 master in the DB" }
@@ -549,6 +602,7 @@ proc ot_hei_run {} {
             [$ni findITerm [$mt getName]] connect $pg
           }
         }
+        if {$special_pg} { ot_hei_mark_supplies $ni $rails }
         [$ni findITerm A] connect $prevnet
         if {$k == [expr {$n - 1}]} {
           [$ni findITerm Y] connect $newnet
@@ -586,6 +640,7 @@ proc ot_hei_run {} {
         if {$pg eq "NULL"} { error "OT_HEI missing PG net [$mt getName]" }
         if {[[$ni findITerm [$mt getName]] getNet] eq "NULL"} { [$ni findITerm [$mt getName]] connect $pg }
       }
+      if {$special_pg} { ot_hei_mark_supplies $ni $rails }
       puts $out "$capture\t$k\t$name\t$x\t$y\t$ror"
       lappend allnames $name
       incr k; incr total
