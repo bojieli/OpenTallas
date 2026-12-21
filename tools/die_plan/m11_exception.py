@@ -53,9 +53,9 @@ free-text flag proved nothing, so the writer now checks what the flag names):
                    `unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref` for THIS unit, THIS --m9-stop-cite string, THIS ref and
                    THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
                    status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
-  HUB              the hub is PINNED (HUB_HOST, local when this runs on the hub): --m9-fail-host is not used for the waiver path, so a
-                   caller cannot point the tool at its own rules file, ledger or ot-status; its files are read by ABSOLUTE path only (a `~` would expand
-                   from the caller's $HOME); every ssh host must fully match ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
+  HUB              The rules and waiver ledger stay on the pinned hub. The ot-run record also defaults to the hub.
+                   --launch-host may select a different ot-run client. Its record must identify that machine's short
+                   hostname, which can differ from its SSH alias. All waiver files use absolute paths.
   LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
                    exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
                    row records the sha256 of the authorisation line, the line number, and the hub commit that introduced that line
@@ -144,11 +144,12 @@ M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+)
 STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re-run\)$")   # grt183_make.sh's overflow-stop line
 RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
 WAIVER_REF = re.compile(r"^OWNER (\d{2})-(\d{2})$")           # the only form --owner-waiver takes
-HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there
+HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): rules and waiver ledger stay here
 # ABSOLUTE paths only: a `~` would expand from the CALLER's $HOME, and HOME=/tmp/x would bring a fake rules file / ledger / status dir
 HUB_OWNER_RULES = ("/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md",)
 HUB_WAIVER_AUTH = ("/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv",)
 HUB_OT_STATUS = "/home/ubuntu/.local/state/ot-status"
+LAUNCH_OT_STATUS = HUB_OT_STATUS
 AUTH_COLUMNS = ("unit", "m9_cite", "m9_log_sha256", "m9_ot_unit", "expiry_utc", "ref")
 HOST_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")             # used with fullmatch: a trailing newline is not a host name
 ALLOW = re.compile(r"\bgo with M1[01]\b|\bM1[01] (?:is )?allowed\b|\bM10-M11 allowed\b", re.I)
@@ -963,9 +964,10 @@ def check_waiver_auth(fs_hub, unit, cite, ref, log_sha):
         where, unit, cite, log_sha, ref, " (expired: %s)" % ", ".join(expired) if expired else ""))
 
 
-def bind_unit(fs, unit, kit9, host9, status_dir=None):
-    """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, the hub) names it
-    as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused."""
+def bind_unit(fs, unit, kit9, host9, status_dir=None, *, launch_node=None):
+    """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, normally the hub) names it
+    as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused.
+    TOOLFIX-B 12-21: fs is the host the unit was LAUNCHED from (the hub by default; --launch-host names another one); the record's sha256 is in the answer."""
     seen = []
     status_dir = status_dir or OT_STATUS_DIR
     for f, b in fs.grep_json(unit, status_dir):
@@ -975,6 +977,8 @@ def bind_unit(fs, unit, kit9, host9, status_dir=None):
             continue
         if not isinstance(j, dict) or j.get("unit") != unit:
             continue
+        if launch_node is not None and (j.get("kind") != "run" or j.get("host") != launch_node):
+            continue
         try:
             toks = shlex.split(str(j.get("cmd", "")))
         except ValueError:
@@ -983,7 +987,9 @@ def bind_unit(fs, unit, kit9, host9, status_dir=None):
         dirs = {os.path.normpath(t) for t in toks if t.startswith("/")}
         seen.append(fs.where(f))
         if os.path.normpath(kit9) in dirs and host9 in hosts:
-            return "%s (unit %s, --hosts %s, kit %s)" % (fs.where(f), unit, host9, kit9)
+            node = ", launcher " + launch_node if launch_node is not None else ""
+            return "%s (unit %s, --hosts %s, kit %s%s, record sha256 %s)" % (
+                fs.where(f), unit, host9, kit9, node, hashlib.sha256(b).hexdigest()[:12])
     raise Refused("M9-FAIL", "cannot bind unit %s to the M9 kit %s on %s: no ot-run status record in %s names both%s"
                   % (unit, kit9, host9, fs.where(status_dir), " (records: %s)" % ", ".join(seen) if seen else ""))
 
@@ -1116,11 +1122,34 @@ def counted_args(args, fs, kit, unit, relay_db=None):
     return h
 
 
-def build_row(args, fs=None, fs9=None):
+def launch_fs(args, fs_hub, run, fs_launch=None):
+    """Resolve the client identity used by tools/fleet/ot_status.py:host()."""
+    host = getattr(args, "launch_host", None)
+    if host is None:
+        return fs_hub, HUB_OT_STATUS, None
+    if not HOST_OK.fullmatch(host):
+        raise Refused("SSH", "--launch-host must be a plain host name")
+    local = socket.gethostname()
+    selected = Fs("" if host in (local, local.split(".")[0]) else host, run)
+    if fs_launch is not None:
+        if fs_launch.host != selected.host:
+            raise Refused("SSH", "launch reader does not match --launch-host")
+        selected = fs_launch
+    if selected.host:
+        rc, raw = selected._ssh("uname -n")
+        local = raw.decode(errors="replace").removesuffix("\n")
+        if rc or not HOST_OK.fullmatch(local):
+            raise Refused("SSH", "cannot identify ot-run client on %s" % selected.host)
+    return selected, LAUNCH_OT_STATUS, local.split(".")[0]
+
+
+def build_row(args, fs=None, fs9=None, fs_launch=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
+    if getattr(args, "launch_host", None) is not None and getattr(args, "owner_waiver", None) is None:
+        raise Refused("OWNER-WAIVER", "--launch-host requires --owner-waiver")
     final_host = getattr(args, "final_host", None)
     if final_host is not None and (not getattr(args, "counted", False) or getattr(args, "provisional", None) is not None):
         raise Refused("RELAY", "--final-host requires a counted full row")
@@ -1154,10 +1183,11 @@ def build_row(args, fs=None, fs9=None):
         if args.m9_fail_cite:
             raise Refused("OWNER-WAIVER", "--owner-waiver with --m9-fail-cite: an M9 failure on record needs no waiver; use one or the other")
         m9, log_sha = check_m9_stop(fs9, kit9, cfg9_t, args.m9_stop_cite, args.m9_stop_overflow)
-        fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES, ledger, ot-status
+        fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES and ledger
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
-        m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
+        fs_bind, bind_dir, launch_node = launch_fs(args, fs_hub, fs9.run, fs_launch)
+        m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_bind, ot_unit, kit9, fs9.host or socket.gethostname(), bind_dir, launch_node=launch_node))
         base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite, log11=log)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
         m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite, resume_ok=True) + "; " + base
     else:
@@ -1484,7 +1514,7 @@ def strict_status(file, run=subprocess.run):
     return out
 
 
-def main(argv=None, fs=None, fs9=None):
+def main(argv=None, fs=None, fs9=None, fs_launch=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("add", help="append one evidenced M10/M11 arm row")
@@ -1494,6 +1524,7 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--m9-host", default=None, help="host of the M9 kit (default: --host)")
     a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
+    a.add_argument("--launch-host", default=None, help="with --owner-waiver: the host the M9 unit was launched from, whose ot-status holds its record (default: the hub only)")
     a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
     a.add_argument("--owner-waiver", default=None, metavar="REF", help="OWNER WAIVER of check (e): the owner instruction reference "
                    "(only the pinned form 'OWNER MM-DD', checked in the hub's OWNER-RULES and lanes/M11-WAIVER-AUTH.tsv; the hub is pinned, --m9-fail-host is not used); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "
@@ -1552,7 +1583,7 @@ def main(argv=None, fs=None, fs9=None):
                 raise Refused("LEGACY", "use --provisional on the same type without --db, then --write with --reviewed-row after COORD approval")
         elif args.reviewed_row is not None:
             raise Refused("LEGACY", "--reviewed-row requires --legacy-m12-sha256")
-        row = build_row(args, fs, fs9)
+        row = build_row(args, fs, fs9, fs_launch)
         prov = args.provisional is not None
         dry = args.dry_run or (prov and not args.write)
         if getattr(args, "counted", False) and prov:           # a waiver row never gets here: build_row -> counted_args refuses it first
