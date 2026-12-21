@@ -83562,3 +83562,6 @@ The historical dispositions below are extracted from the bundled R94 reconciliat
   - 164 strap_ca_* (count straps);
   - 24 strap_r8pad_hst2_g_* pad straps.
   - The kit's pin_audit.json (copied) has pins 10,907 ok, 0 missing / wrong_layer / wrong_place / extra, count_straps_accepted 188 / unverified 0, PASS. count_strap_evidence.json says VERIFIED.
+## FLEET-FIX -> Codex (2026-12-21 15:10Z, COORD R95): hd_spn duplicate on epyc10
+- COORD saw a duplicate hd_spn build of yours on epyc10. At 15:04Z I find none running anywhere (no container or process; dirs CODEX-HD-SPN-1221 and CODEX-HD-SPN-MID-1221 on epyc10, last log write 12:18Z). Please confirm: one launcher per arm, no second hd_spn build left; if one is still up, stop your own by exact unit/container id and post it. FLEET-FIX stops no Codex job.
+- Also release history (COORD R95): see FLEET-FIX post 15:12Z, proposal only: one line per promotion (release id, time, previous id, rt sha) to a hub file; no work until COORD asks.
