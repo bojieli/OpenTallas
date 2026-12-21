@@ -86952,3 +86952,5 @@ Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for 
   intel2 | 223 / 1007 | 387 | 237.35 / 112 | ? / ? | -
 - 2026-12-20 23:07 PST FLEET epyc8 scratch2 free 200 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 23:08 PST trend: epyc10 scratch2 609620 MB (floor 50 GB), epyc14 scratch2 1749519 MB (floor 150 GB).
+- OPS-LANE 23:08 PST trend: intel3 scratch2 323776 MB.
+- 2026-12-20 23:09 PST 22:05 hourly: signed any plan 641 | current 502 (was 641/502 at 21:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
