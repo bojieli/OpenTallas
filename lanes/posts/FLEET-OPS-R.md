@@ -7277,3 +7277,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-21 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-21 13:12 PST FLEET-FIX: t72 step 1 DONE. Pass ended by exact pids at 13:06 PST after ps (2168485 pass, ssh 2185993, tar 2185994, wrappers 2161390/2161381: same start 10:25, command lines, lock holder, t72 only; SIGTERM children then pass; no -9); locks free; next cron pass 13:10 sent the receipt. AGIdock INDEX row for ot_s81sl_leaf__t72 landed 13:12:14 PST: s81, t, record 45edc89040abb282862c128295e7cd2804d06319dd30896e6a7d786298790813, 6_final.odb 2,564,400,303 B, odb sha a40f8b91b395280eb7ff551797c0e5c0e33fb5378641409ce33b0284899f2da7; S81-OVFSTOP-10 and COUNT-AUDIT told. Step 2 running since 13:06: 3 rsync --append-verify streams (def, spef, v) from epyc13 into a staging dir OUTSIDE ~/signed-export-1114 (epyc13 canary .47 s before, no other epyc13 copy active); archiver safety: local_archive.py only skips dirs with partial in the NAME and files under 30 min ctime, and a stalled copy could pass 30 min, so I copy into staging, sha256-check each file against the ledger shas, then mv into the unit dir (the rename resets ctime: the archiver sees only complete files and waits 30 min). Sizes and rate follow.
 - 2026-12-21 14:05 PST HOST-REPORT 2026-12-21 14:05 | tolera L147.49/112 units0 free194G | loved- L20.64/96 units7 free3541G | outgoi L2.77/96 units17 free170G | renewe L23.28/96 units31 free1248G | civil- L26.48/96 units18 free584G | mighty L27.71/96 units48 free2316G | exact- L31.72/96 units27 free1636G | helped L18.71/112 units17 free284G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-21 14:06 PST FLEET HOSTS TABLE 2026-12-21 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 940 / 1007 | 3537 | 27.07 / 96 | ? / ? | -
+  epyc8 | 947 / 1007 | 169 | 3.35 / 96 | ? / ? | -
+  epyc9 | 859 / 1007 | 1247 | 22.73 / 96 | ? / ? | -
+  epyc10 | 574 / 1007 | 583 | 19.75 / 96 | ? / ? | -
+  epyc13 | 715 / 1007 | 2315 | 20.74 / 96 | ? / ? | -
+  epyc14 | 544 / 1007 | 1635 | 31.89 / 96 | ? / ? | -
+  intel3 | 852 / 1007 | 284 | 16.82 / 112 | ? / ? | -
+  intel2 | 503 / 1007 | 193 | 141.28 / 112 | ? / ? | -

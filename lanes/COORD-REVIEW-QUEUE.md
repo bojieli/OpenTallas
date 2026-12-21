@@ -86050,3 +86050,14 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
 - OPS-LANE 14:04 PST trend: intel3 scratch2 290437 MB.
 - OPS-LANE 14:04 PST trend: epyc10 scratch2 597625 MB (floor 50 GB), epyc14 scratch2 1674455 MB (floor 150 GB).
 - 2026-12-21 14:05 PST HOST-REPORT 2026-12-21 14:05 | tolera L147.49/112 units0 free194G | loved- L20.64/96 units7 free3541G | outgoi L2.77/96 units17 free170G | renewe L23.28/96 units31 free1248G | civil- L26.48/96 units18 free584G | mighty L27.71/96 units48 free2316G | exact- L31.72/96 units27 free1636G | helped L18.71/112 units17 free284G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-21 14:06 PST FLEET HOSTS TABLE 2026-12-21 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 940 / 1007 | 3537 | 27.07 / 96 | ? / ? | -
+  epyc8 | 947 / 1007 | 169 | 3.35 / 96 | ? / ? | -
+  epyc9 | 859 / 1007 | 1247 | 22.73 / 96 | ? / ? | -
+  epyc10 | 574 / 1007 | 583 | 19.75 / 96 | ? / ? | -
+  epyc13 | 715 / 1007 | 2315 | 20.74 / 96 | ? / ? | -
+  epyc14 | 544 / 1007 | 1635 | 31.89 / 96 | ? / ? | -
+  intel3 | 852 / 1007 | 284 | 16.82 / 112 | ? / ? | -
+  intel2 | 503 / 1007 | 193 | 141.28 / 112 | ? / ? | -
+- 2026-12-21 14:06 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
