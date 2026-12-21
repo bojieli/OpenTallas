@@ -85759,3 +85759,4 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
 - OPS-LANE 13:09 PST trend: epyc10 scratch2 599146 MB (floor 50 GB), epyc14 scratch2 1656586 MB (floor 150 GB).
 - 2026-12-21 13:09 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797887391 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-21 13:10 PST FLEET epyc8 disk 13:10 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 13:12 PST AUTO-EXPORT s81/ot_s81sl_leaf__t72 (spool epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t72__ax_a40f8b91b3 (full record rtx-pro, metadata+display AGIdock), ODB sha a40f8b91b395, record 45edc89040ab, TT None FF None, INDEX rows on both
