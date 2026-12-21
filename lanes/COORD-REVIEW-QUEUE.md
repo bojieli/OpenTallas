@@ -82856,3 +82856,4 @@ E9 /srv/opentallas-scratch2/claude/CODEX-QC337-MINIMAL-1221 registered after QC3
 - OPS-LANE 04:43 PST epyc13 canary 256 MB dsync: .977841902 s
 - 2026-12-21 04:45 PST NOTICE [NOPROG-WATCHDOG -> CODEX-HDCTL-1220] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/CODEX-HDCTL-1220 (epyc14 oth-ubuntu-3774325-1797784860 full, job 20.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (346/346 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3774325-1797784860 <why>.
 - 2026-12-21 04:45 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.81 avg60=1.41; load 21.04
+- OPS-LANE 04:46 PST trend: intel3 scratch2 249890 MB.
