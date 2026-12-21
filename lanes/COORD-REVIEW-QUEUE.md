@@ -85526,3 +85526,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
   NO-PROGRESS epyc14 mdrc run stage 20.1 h job 20.1 h: no new meaningful log line for 20.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 22.5 h: no stage log, cpu idle 0.0 cores, job 22.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 36.5 h: no stage log, cpu idle 0.0 cores, job 36.5 h (hung)
+- OPS-LANE 17:54 PST trend: epyc10 scratch2 637552 MB (floor 50 GB), epyc14 scratch2 1797279 MB (floor 150 GB).
