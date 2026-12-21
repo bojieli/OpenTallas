@@ -85230,3 +85230,4 @@ intel3: codex-lepwx-m9.service
 - OPS-LANE 16:06 PST trend: intel3 scratch2 310789 MB.
 - 2026-12-20 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 16:07 PST trend: epyc10 scratch2 586425 MB (floor 50 GB), epyc14 scratch2 1802488 MB (floor 150 GB).
+- 2026-12-20 16:09 PST 15:05 hourly: signed any plan 641 | current 502 (was 641/502 at 14:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
