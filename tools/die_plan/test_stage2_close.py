@@ -1372,3 +1372,76 @@ def test_keep_rule_more_setup_ends_need_no_larger_setup_total():
     assert keep and "totals setup -35.00 -> -6.00" in why
     larger_total = _c(hold=[-5.0, -4.0, -3.0], setup=[-55.0] * 5)          # worst +5, 2 -> 5 ends, total -65
     assert not S2.gain(before, larger_total)[0]
+
+
+@pytest.mark.parametrize("checkpoint", ["3_place.odb", "4_cts.odb", "5_1_grt.odb", "affinity"])
+def test_stage2_writes_cannot_change_source_kit(tmp_path, checkpoint):
+    gen = tmp_path / "gen"
+    kit = gen / "typ"
+    base = kit / "run/results/asap7/dp_typ/base"
+    base.mkdir(parents=True)
+    (gen / "run_kit.sh").write_text("#!/bin/bash\n")
+    acl = tmp_path / "acl.odb"
+    acl.write_text("cut")
+    srcs = ["config.mk", ".kit_resume_inputs.json", "run_route.log", "stage_odb_cap.log",
+            "run/reports/asap7/dp_typ/base/5_route_drc.rpt", "run/reports/asap7/dp_typ/base/6_finish.rpt",
+            "run/logs/asap7/dp_typ/base/3_place.log", "run/results/asap7/dp_typ/base/route.guide",
+            "run/results/asap7/dp_typ/base/1_synth.odb", "run/results/asap7/dp_typ/base/part_tt.lib"]
+    for name in srcs:
+        p = kit / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("baseline")
+    (kit / "extra.log").symlink_to(kit / "run_route.log")
+    for name in S2.RESUME_AFTER:
+        (base / name).write_text("old")
+    stamp = (base / "1_synth.odb").stat().st_mtime_ns
+    if checkpoint == "affinity":
+        result = S2.affinity_fork(kit, base, launch=False)
+    else:
+        result = S2.reroute_fork(kit, base, checkpoint, acl, 1, launch=False)
+    fork = Path(result["fork"])
+    assert (fork / "run/results/asap7/dp_typ/base/1_synth.odb").stat().st_mtime_ns == stamp
+    for name in srcs + ["extra.log"]:
+        p = fork / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("changed")
+    assert [(name, (kit / name).read_text()) for name in srcs] == [(name, "baseline") for name in srcs]
+
+
+def test_stage2_incomplete_fork_is_rejected(tmp_path):
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "config.mk").write_text("good")
+    (kit / "lost.sdc").symlink_to("missing")
+    assert not S2.link_tree(kit, tmp_path / "fork")
+
+
+def test_stage2_large_checkpoint_keeps_mtime_and_private_inode(tmp_path):
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    source = kit / "1_synth.odb"
+    source.write_bytes(b"a" * (1 << 20))
+    os.utime(source, ns=(1_600_000_000_000_000_000,) * 2)
+    os.link(source, kit / "other.odb")
+    fork = tmp_path / "fork"
+    assert S2.link_tree(kit, fork)
+    assert (fork / source.name).stat().st_mtime_ns == source.stat().st_mtime_ns
+    (fork / source.name).write_text("fork")
+    assert (fork / "other.odb").read_bytes() == source.read_bytes() == b"a" * (1 << 20)
+
+
+def test_stage2_copy_failure_never_launches(tmp_path, monkeypatch):
+    kit = tmp_path / "gen/kit"
+    base = kit / "run/results/asap7/dp_kit/base"
+    base.mkdir(parents=True)
+    (base / "1_synth.odb").write_bytes(b"a" * (1 << 20))
+    (kit.parent / "run_kit.sh").touch()
+    (base / "4_cts.odb").touch()
+
+    def no_space(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, "cp")
+
+    monkeypatch.setattr(S2.subprocess, "run", no_space)
+    monkeypatch.setattr(S2.subprocess, "Popen", lambda *a, **kw: pytest.fail("launched incomplete copy"))
+    for result in (S2.affinity_fork(kit, base), S2.reroute_fork(kit, base, "4_cts.odb", tmp_path / "acl", 1)):
+        assert result == {"why": "copy of the kit failed"}

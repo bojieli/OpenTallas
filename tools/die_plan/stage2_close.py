@@ -1048,7 +1048,7 @@ def affinity_fork(kit, base, launch=True):
     for f in gen.iterdir():
         if f.is_file() and f.stat().st_size < (8 << 20):
             shutil.copy2(f, fgen / f.name)
-    if not link_tree(kit, fkit):
+    if not link_tree(kit, fkit, base=base, discard=("4_", "5_", "6_", "route")):
         return {"why": "copy of the kit failed"}
     for d in list(fkit.glob("s2*")) + list(fkit.glob("signoff*")) + [fkit / n for n in ("resume.json", "resume_auto_none.json", ".no_stage2", ".resume_from")]:
         if d.is_dir():
@@ -1057,9 +1057,6 @@ def affinity_fork(kit, base, launch=True):
             d.unlink()
     for n in ("config.mk", "leaf_affinity.tcl", "STAGE1_ADVISORY.log"):
         own_copy(fkit / n)
-    for f in (fkit / base.relative_to(kit)).iterdir():
-        if f.name.startswith(("4_", "5_", "6_", "route")):
-            f.unlink()
     for f in fkit.glob("run/logs/*/*/base/*"):
         if f.name.startswith(("4_", "5_", "6_")):
             f.unlink()
@@ -1334,12 +1331,39 @@ RESUME_AFTER = {"4_cts.odb": "grt", "5_1_grt.odb": "route", "3_place.odb": "cts"
 LATER = {"4_cts.odb": ("5_", "6_"), "5_1_grt.odb": ("5_2", "5_3", "5_route", "6_"), "3_place.odb": ("4_", "5_", "6_")}
 
 
-def link_tree(src, dst):
-    """hard-link copy; what cannot be linked (root-owned container outputs: protected_hardlinks) is copied.  True when config.mk or any
-    file arrived and nothing is missing from run/results"""
-    if subprocess.run(["cp", "-al", str(src), str(dst)], stderr=subprocess.DEVNULL).returncode:
-        subprocess.run(["cp", "-an", str(src) + "/.", str(dst) + "/"], stderr=subprocess.DEVNULL)
-    return all((Path(dst) / f.relative_to(src)).exists() for f in Path(src).glob("run/results/*/*/base/*")) and Path(dst).is_dir()
+def _private_file(src, dst):
+    # Both tools follow file symlinks. Keep checkpoint mtimes for kit_resume.
+    if os.stat(src).st_size < (1 << 20):
+        return shutil.copy2(src, dst)
+    subprocess.run(["cp", "-L", "--reflink=auto", "--preserve=mode,timestamps",
+                    "--", str(src), str(dst)], check=True)
+    return dst
+
+
+def link_tree(src, dst, *, base=None, discard=()):
+    """Copy a mutable resume tree with private inodes, including reports and helper scripts.
+
+    OpenROAD truncates existing outputs in place, including files outside
+    run/results.  A list of known outputs to unlink cannot isolate a fork.
+    Skip expensive products that the caller would immediately discard.
+    """
+    src = Path(src)
+    base = Path(base) if base is not None else None
+
+    def skip(directory, names):
+        directory = Path(directory)
+        if directory == src:
+            return [n for n in names if n.startswith(("s2", "signoff")) and (src / n).is_dir()]
+        if directory == base:
+            return [n for n in names if n.startswith(discard)]
+        return []
+
+    try:
+        shutil.copytree(src, dst, copy_function=_private_file, ignore=skip)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print("S2CLOSE copy failed: %s" % exc, flush=True)
+        return False
+    return True
 
 
 def write_baseline(kit):
@@ -1356,7 +1380,7 @@ def write_baseline(kit):
 
 
 def reroute_fork(kit, base, sd, acl, n, launch=True):
-    """the register step's second half: a fork of the kit (hard links, its own gen dir with the runner) whose stage database SD is the
+    """the register step's second half: a fork of the kit (private files, its own gen dir with the runner) whose stage database SD is the
     register loop's acl.odb, restarted through the stage-1 flow from the next stage (stage1_resume.py --from).  The routed database of
     the original kit is never touched; the fork routes as an ordinary stage-1 job and enters stage 2 again through its own run / the
     host scan.  -> dict (fork, cmd, launched | why)"""
@@ -1373,7 +1397,7 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     for f in gen.iterdir():                                   # the runner and its small helpers; never sibling kits
         if f.is_file() and f.stat().st_size < (8 << 20):
             shutil.copy2(f, fgen / f.name)
-    if not link_tree(kit, fkit):
+    if not link_tree(kit, fkit, base=base, discard=LATER[sd]):
         return {"why": "copy of the kit failed"}
     fbase = fkit / base.relative_to(kit)
     for d in list(fkit.glob("s2*")) + list(fkit.glob("signoff*")) + list(fkit.glob("stage1*")) + [fkit / "resume.json", fkit / "resume_auto_none.json"]:
@@ -1381,9 +1405,6 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
             shutil.rmtree(d, ignore_errors=True)
         elif d.exists() and d.suffix != ".py":              # the runner's preflight wants signoff.py / signoff_profile.py
             d.unlink()
-    for f in fbase.iterdir():                                 # results of the stages that run again (links only: the original keeps its files)
-        if f.name.startswith(LATER[sd]):
-            f.unlink()
     (fbase / sd).unlink()
     shutil.copyfile(acl, fbase / sd)
     (fkit / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"reason": "stage-2 register insertion (autoclose cut-set loop) on %s" % sd, "from": str(acl)}) + "\n")
