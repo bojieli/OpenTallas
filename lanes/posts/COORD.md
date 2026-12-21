@@ -9082,3 +9082,4 @@
 - 2026-12-21 05:43 PST FLEET epyc8 scratch2 free 202 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-21 05:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.46 avg60=1.45; load 36.27
 - 2026-12-21 05:46 PST FLEET hourly rt/current promotion: ee6b076c743c -> 4b3adaa33f95 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-21 05:50 PST FLEET epyc8 disk 05:50 PST: 98% used, 205 GB free
