@@ -57,7 +57,48 @@ def reserve(rows, levels, x, y, width, snap, limit):
     return target
 
 
-def seeds(lines):
+def pressure_order(cells, rows, dx, limit):
+    """Prioritize cells whose neighbors compete for the same small row supply.
+
+    Count site origins in square tiles of 1/16 the movement limit. Aggregate
+    within five Manhattan tile steps so cells on opposite sides of a narrow
+    corridor share one estimate. Each fence domain has its own supply.
+    """
+    tile = max(dx, limit // 16)
+    demand, supply = {}, {}
+    for x, y, width, domain in cells:
+        key = domain, x // tile, y // tile
+        demand[key] = demand.get(key, 0) + width // dx
+    for domain, levels in enumerate(rows):
+        for y, row in levels.items():
+            for a, b in row:
+                while a < b:
+                    key = domain, a // tile, y // tile
+                    end = min(b, (a // tile + 1) * tile)
+                    sites = (end - a + dx - 1) // dx
+                    supply[key] = supply.get(key, 0) + sites
+                    a += sites * dx
+    pressure = {}
+    for key in demand:
+        domain, x, y = key
+        need = capacity = 0
+        for i in range(-5, 6):
+            r = 5 - abs(i)
+            for j in range(-r, r + 1):
+                neighbor = domain, x + i, y + j
+                need += demand.get(neighbor, 0)
+                capacity += supply.get(neighbor, 0)
+        # Decile buckets preserve wide-first ordering in comparable regions.
+        pressure[key] = min(20, 10 * need // max(1, capacity))
+
+    def priority(index):
+        x, y, width, domain = cells[index]
+        return -pressure[domain, x // tile, y // tile], -width
+
+    return sorted(range(len(cells)), key=priority)
+
+
+def seeds(lines, *, pressure=False):
     grid = origin = fence = None
     rows = ({}, {})
     cells = []
@@ -116,8 +157,10 @@ def seeds(lines):
         raise ValueError("no rows")
     levels = [sorted(domain) for domain in rows]
     out = [None] * len(cells)
-    # Reserve wide cells first to reduce fragmentation. Preserve input order on ties.
-    for index in sorted(range(len(cells)), key=lambda k: -cells[k][2]):
+    # Keep wide-first within each priority and preserve input order on ties.
+    order = (pressure_order(cells, rows, dx, limit) if pressure else
+             sorted(range(len(cells)), key=lambda k: -cells[k][2]))
+    for index in order:
         x, y, width, member = cells[index]
         snap = x + dx // 2
         snap -= (snap - x0) % dx
@@ -127,7 +170,7 @@ def seeds(lines):
 
 if __name__ == "__main__":
     with open(sys.argv[1]) as src:
-        positions = seeds(src)
+        positions = seeds(src, pressure=sys.argv[3:] == ["--pressure"])
     with open(sys.argv[2], "w") as dst:
         for x, y in positions:
             print(x, y, file=dst)
