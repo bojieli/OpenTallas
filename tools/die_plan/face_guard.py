@@ -1670,13 +1670,16 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
 
     def _shared_successors(ci, targets):
         """Check every leaf of a declared shared writer tree at its typed relay data input."""
-        pending = [F.find(bit) for direction, bits in F.cells[ci][2].values()
-                   if direction == "out" for bit in bits]
-        if len(pending) != 1:
+        source, _, ports = F.cells[ci]
+        outputs = [(p, F.find(b)) for p, (dr, bits) in ports.items() if dr == "out" for b in bits]
+        if len(outputs) != 1 or not native_inverted_ff(source, outputs[0][0]):
             return False
+        # The supported RVT stage emits inverted QN. Its output inverter
+        # restores positive START before every successor data terminal.
+        pending = [(outputs[0][1], True)]
         seen, found = set(), set()
         while pending:
-            net = pending.pop()
+            net, inverted = pending.pop()
             if net in seen or net in roots_ports or len(drv[net]) != 1 or not loads[net]:
                 return False
             seen.add(net)
@@ -1692,7 +1695,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                     else:
                         data = formal in F.par and F.find(formal) == net
                     if data:
-                        if (child in found or not _module_is(child, "ot_dp_landing_relay")
+                        if (inverted or child in found or not _module_is(child, "ot_dp_landing_relay")
                                 or (is_ff(master) and pin != "D")):
                             return False
                         found.add(child)
@@ -1703,7 +1706,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 outputs = [b for d, bits in pins.values() if d == "out" for b in bits]
                 if not is_buf(master) or len(inputs) != 1 or len(outputs) != 1:
                     return False
-                pending.append(F.find(outputs[0]))
+                inv = master.upper().startswith(("INV", "$_NOT_"))
+                pending.append((F.find(outputs[0]), inverted ^ inv))
         return found == set(targets)
 
     def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):

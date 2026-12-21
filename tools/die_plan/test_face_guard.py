@@ -1721,7 +1721,11 @@ endmodule
         buffered.replace(".A(leaf), .B(rq)", ".A(rq), .B(leaf)"),
         buffered.replace(".A(mid), .Y(leaf)", ".A(rq), .Y(leaf)"),
         buffered.replace("BUFx12f", "NOR2x2"),
+        buffered.replace("BUFx12f", "INVx1"),
+        buffered.replace("BUFx2", "INVx1", 1),
         buffered.replace("BUFx12f", f"DFFHQNx1{_X} leak (.D(leaf), .CLK(clk), .QN(dead)); BUFx12f"),
     ):
         assert mutant != buffered
         assert face_guard.guard(mutant, "top", land=spec, types=types)["verdict"] == "FAIL"
+    paired = buffered.replace("BUFx12f", "INVx1").replace(f"BUFx2{_X} \\far/", f"INVx1{_X} \\far/")
+    assert face_guard.guard(paired, "top", land=spec, types=types)["verdict"] == "PASS"
