@@ -168,3 +168,26 @@ def test_parent_check_requires_pair_skew():
         c.pop("pairskew")
     r = io_hold_parent.check(None, sta, all_seams=True)
     assert r["verdict"] == "INCOMPLETE" and r["counts"]["not_timed"] == 3
+
+
+def test_bound_names_do_not_change_receiver_plan_digest(tmp_path):
+    from io_hold_qualification import plan_digest
+
+    raw = _plan("sender_min").raw
+    sender = raw["partition_types"]["fa"]
+    sender["contents"] = [dict(inst="u_r0", module="col_r0")]
+    sender["hard_cores"] = [dict(inst="u_r0.u_bn0", module="bank", lef="bank.lef",
+                                 origin_um=[1, 2], outline_um=[3, 4])]
+    bound = tmp_path / "fa_bound.sv"
+    bound.write_text("module fa_bound(input clk);\n    // as-built top.u_r0.u_bn0\n"
+                     "    bank u_u_r0_u_bn0 (\n        .ck(clk)\n    );\nendmodule\n")
+    fl = tmp_path / "kit_rtl.f"
+    fl.write_text(f"{bound}\n")
+    (tmp_path / "kit_rtl.json").write_text(json.dumps(dict(bound_module="fa_bound")))
+    want = plan_digest(raw)
+    P, paths = gen_phys._bound_kit_plan(raw, {"fa": str(fl)}, None)
+    assert paths["fa"]["rows"][0]["physical_inst"] == "u_bound.u_u_r0_u_bn0"
+    assert plan_digest(P.raw) != want
+    gen_phys.write_type_kit(P, "fb", tmp_path, [])
+    hold = json.loads((tmp_path / "fb/budget.json").read_text())["io_hold"]
+    assert hold["requires_parent"] and hold["plan_sha256"] == want
