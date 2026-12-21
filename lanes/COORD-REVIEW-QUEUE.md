@@ -85971,3 +85971,4 @@ Owner-visible caveats: (1) the re-signed record 227dfd33fd2a is NOT INDEXed or e
 - OPS-LANE 13:38 PST epyc13 canary 256 MB dsync: .589763451 s
 - OPS-LANE 13:39 PST trend: intel3 scratch2 290285 MB.
 - OPS-LANE 13:39 PST trend: epyc10 scratch2 598167 MB (floor 50 GB), epyc14 scratch2 1656786 MB (floor 150 GB).
+- 2026-12-21 13:40 PST FLEET epyc8 disk 13:40 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
