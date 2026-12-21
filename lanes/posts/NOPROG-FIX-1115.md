@@ -5189,3 +5189,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 37.5 h: no stage log, cpu idle 0.0 cores, job 37.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 7.6 h: no stage log, cpu idle 0.01 cores, job 7.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 51.5 h: no stage log, cpu idle 0.0 cores, job 51.5 h (hung)
+- 2026-12-21 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 09:52 PST: 59 running jobs, PROGRESSING 41, PLATEAU 0, SLOW 9, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 127.2 h job 130.2 h: no new meaningful log line for 126.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 52.0 h job 52.2 h: last event 51.8 h ago, log write 51.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 50.1 h job 50.5 h: last event 49.8 h ago, log write 49.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 36.1 h job 36.1 h: no new meaningful log line for 36.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 36.1 h job 36.1 h: no new meaningful log line for 36.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 36.1 h job 36.1 h: no new meaningful log line for 36.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 38.5 h: no stage log, cpu idle 0.0 cores, job 38.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 8.6 h: no stage log, cpu idle 0.01 cores, job 8.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 52.5 h: no stage log, cpu idle 0.0 cores, job 52.5 h (hung)
