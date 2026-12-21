@@ -85544,3 +85544,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
   epyc14 | 531 / 1007 | 1755 | 15.13 / 96 | ? / ? | -
   intel3 | 847 / 1007 | 295 | 11.83 / 112 | ? / ? | -
   intel2 | 103 / 1007 | 435 | 297.38 / 112 | ? / ? | -
+- OPS-LANE 18:02 PST trend: intel3 scratch2 302250 MB.
