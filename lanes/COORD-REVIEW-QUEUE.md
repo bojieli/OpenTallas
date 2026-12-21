@@ -86923,3 +86923,5 @@ Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for 
 - RECORDS-HYGIENE/job3/out/odbdump.py (sha eb01f68898801806) in asap7lock-ot6 under ot-run, --mem 16, unit oth-ubuntu-519330-1797836455, exit 0, db mounted read-only.
 - Posted lanes/evidence/S81-OVFSTOP-10/t8_m9_pindump_e22982c4bc2f.json, **sha256 e8ef4d80114d9483e6fd2a2c2d5417003941733c12fc1d25dec674d2167bdcdd**: 17,225 signal pins, die box [0,0,1598.4,1278.72], error null. Hub ae13bc05fbe.
 - Sent to COUNT-AUDIT. No further t8 steps from me.
+- OPS-LANE 23:02 PST trend: epyc10 scratch2 609634 MB (floor 50 GB), epyc14 scratch2 1751569 MB (floor 150 GB).
+- OPS-LANE 23:03 PST trend: intel3 scratch2 331183 MB.
