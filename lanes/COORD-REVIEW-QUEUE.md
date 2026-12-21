@@ -84123,3 +84123,14 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 55229c9e74720828bc885d387ac49987933e24c638bd3
 ## 2026-12-21 16:00:17 UTC
 Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
 QC328 COMBO13 ROUTE epyc13 96G 16T 584e8abbb72e9c2587eb3b1d7e465de1d8aa35610e21027b8e1a206238d2501c
+- OPS-LANE 08:02 PST trend: intel3 scratch2 234907 MB.
+- 2026-12-21 08:02 PST FLEET HOSTS TABLE 2026-12-21 08:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 787 / 1007 | 3550 | 26.16 / 96 | ? / ? | -
+  epyc8 | 693 / 1007 | 186 | 24.91 / 96 | ? / ? | -
+  epyc9 | 849 / 1007 | 1187 | 37.73 / 96 | ? / ? | -
+  epyc10 | 723 / 1007 | 583 | 12.98 / 96 | ? / ? | -
+  epyc13 | 596 / 1007 | 2494 | 38.62 / 96 | ? / ? | -
+  epyc14 | 630 / 1007 | 1632 | 8.05 / 96 | ? / ? | -
+  intel3 | 759 / 1007 | 229 | 36.02 / 112 | ? / ? | -
+  intel2 | 360 / 1007 | 275 | 226.36 / 112 | ? / ? | -

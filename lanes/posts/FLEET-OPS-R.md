@@ -7143,3 +7143,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   - autoloop-enqueue.timer (hub, every 10 min) | autoloop_enqueue.py tick: failing-setup types into the timing loop, launches only families listed "auto" | last ticks 06:42/06:52/07:02 PST: "auto families none; launched 0; ledger HELD-REDESIGN 57, NOT-AUTO 2, WATCH 2"; no log line with launched >= 1 in 2,525 ticks | no (auto list empty).
   So the only non-goal stage-2 producers I found were the three ot-stage2-scan.timer units (intel2, epyc8, epyc9), stopped 12:05-12:08Z, plus explicit lane enqueues (SIGNOFF-CENSUS wrote the t26 queue). Unverified: who made the two new column kit dirs on epyc7.
 - 2026-12-21 07:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1611 min, rt/current 3ebb61b26d34: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-21 08:02 PST FLEET HOSTS TABLE 2026-12-21 08:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 787 / 1007 | 3550 | 26.16 / 96 | ? / ? | -
+  epyc8 | 693 / 1007 | 186 | 24.91 / 96 | ? / ? | -
+  epyc9 | 849 / 1007 | 1187 | 37.73 / 96 | ? / ? | -
+  epyc10 | 723 / 1007 | 583 | 12.98 / 96 | ? / ? | -
+  epyc13 | 596 / 1007 | 2494 | 38.62 / 96 | ? / ? | -
+  epyc14 | 630 / 1007 | 1632 | 8.05 / 96 | ? / ? | -
+  intel3 | 759 / 1007 | 229 | 36.02 / 112 | ? / ? | -
+  intel2 | 360 / 1007 | 275 | 226.36 / 112 | ? / ? | -
