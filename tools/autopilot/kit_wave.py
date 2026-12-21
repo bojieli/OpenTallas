@@ -11256,6 +11256,33 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     return sp
 
 
+def bind_out_spec_check(sp, bind_out, run=subprocess.run):
+    """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
+    REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
+    bind that is a LOCAL dir only, a fail-closed read of provenance_bind.json (the file that check reads): missing, unreadable, empty, {} or [] is refused.  A bind that is not a
+    local dir is left to bind_plan_refusal exactly as run-item calls it.  WARNING only (never a refusal, no gen-host call): the bind's tools_sha (bind_tool.json, local) differs
+    from the spec rt's, unless the spec is a BIND-PIN spec (gen_pins: its generators are the bind's by construction)."""
+    p = Path(str(bind_out))
+    warns = []
+    if p.is_dir():
+        try:
+            prov = json.loads((p / "provenance_bind.json").read_text())
+        except (OSError, ValueError):
+            prov = None
+        if not (isinstance(prov, dict) and isinstance(prov.get("provenance"), dict) and prov["provenance"]):
+            return (f"BIND-OUT-UNREADABLE: {p}/provenance_bind.json is missing, unreadable or empty: private-spec cannot tell which plan the bind was made from (fail closed); "
+                    f"bind strictly and pass that dir as --bind-out", warns)
+        try:
+            stamp = json.loads((p / "bind_tool.json").read_text())
+            bsha, rsha = str(stamp.get("tools_sha") or ""), str(sp.get("tools_sha") or "")
+            if bsha and rsha and bsha[:12] != rsha[:12] and not sp.get("gen_pins"):
+                warns.append(f"WARN rt skew: the bind {bind_out} was made with tools {bsha[:12]}, the spec rt is {rsha[:12]}: run-item may stop at bind_toolskew "
+                             f"(BIND-GEN-TOOLSKEW) or refit the rt; pass --rt {bsha[:12]} or rebind on this rt (not refused here)")
+        except (OSError, ValueError, AttributeError):
+            pass
+    return (bind_plan_refusal(sp, run) or "", warns)
+
+
 def bind_asbuilt(bind_out, src):
     """FLOW-STRIPBODY-R2 11-22: the as-built manifest a bind read (provenance_bind.json provenance.manifest, relative to the src
     tree), as an absolute path when it exists here, else None.  A private --bind-out made from another manifest than the wave bind
@@ -12196,6 +12223,13 @@ def private_spec_cmd(a):
             return 3
         if verdict == "UNKNOWN":
             print(f"private-spec: WARN {a.die}/{a.item}: {why} (spec written; kit_topology will check)", file=sys.stderr)
+        if a.bind_out:                                    # TOOLFIX-H: run-item's own plan check, now, with the same skips (--allow-bind-stale, reviewed station)
+            _why, _warns = bind_out_spec_check(sp, a.bind_out)
+            for _w in _warns:
+                print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
+            if _why:
+                print(f"private-spec: REFUSED {a.die}/{a.item}: {_why}; or pass --plan <the plan this bind was made from>", file=sys.stderr)
+                return 3
     out = Path(a.out or (AP_DIR / "private_specs" / re.sub(r"[^A-Za-z0-9_.-]", "_", lane or "lane") / f"{a.die}_{a.item}_{time.strftime('%m%d%H%M%S')}"))
     if reuse_early and out.resolve() == Path(sp["kit_rtl_reuse"]["attempt"]):
         print("private-spec: KIT_RTL predecessor and new attempt need distinct spec directories", file=sys.stderr)
