@@ -2452,7 +2452,7 @@ def _resite_core_tap(P, tn, taps, out, spec):
     data = _CR.resolve(lef, view_root()).read_bytes()
     if _hashlib.sha256(data).hexdigest() != spec["lef_sha256"]:
         raise ValueError(f"{tn}.{port}: core_tap_resite LEF mismatch")
-    blocks, target, (w, h) = entry.geometry(data.decode(), mod, pin, 7, (x, y, orient))
+    blocks, target, (w, h) = entry.resite_geometry(data.decode(), mod, pin, 7, (x, y, orient))
     if (list(core["outline_um"]) != [w, h] or not any(
             l == 5 and a <= tx <= u and b <= ty <= v for l, (a, b, u, v) in target)):
         raise ValueError(f"{tn}.{port}: expected original tap at the M5 clock pin")

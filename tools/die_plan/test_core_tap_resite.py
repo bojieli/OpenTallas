@@ -103,3 +103,31 @@ def test_generated_clocks_and_reset_keep_spacing(case, monkeypatch):
     monkeypatch.setattr(G, 'tap_points', lambda *_: [(36., 32.), (405.472, 1118.88)])
     with pytest.raises(ValueError, match='conflicts'):
         G.tap_pins(p, TN)
+
+
+@pytest.mark.parametrize('hidden', [
+    'LAYER\tM7 ;\n      RECT 189.456 73.1 189.488 74.0 ;',
+    'LAYER M7 ; RECT 189.456 73.1 189.488 74.0 ;',
+    'layer M7 ;\n      rect 189.456 73.1 189.488 74.0 ;',
+    'LAYER M7 ;\n      RECT 1 1 2 2 ; RECT 189.456 73.1 189.488 74.0 ;',
+    'LAYER M7 ;\n      POLYGON 189.456 73.1 189.488 73.1 189.488 74.0 189.456 74.0 ;',
+])
+def test_blockers_cannot_inherit_m6_or_disappear(case, hidden):
+    p, spec, f = case
+    f.write_text(LEF.replace('    LAYER M7 ;', '    ' + hidden + '\n    LAYER M7 ;'))
+    spec['lef_sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
+    with pytest.raises(ValueError):
+        G.core_tap_pins(p, TN)
+
+
+def test_tabbed_pin_and_foreign_pin_blocker(case):
+    p, spec, f = case
+    valid = LEF.replace('PIN ck', 'PIN\tck').replace('LAYER M7', 'LAYER\tM7').replace('RECT ', 'RECT\t')
+    f.write_text(valid)
+    spec['lef_sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
+    assert G.core_tap_pins(p, TN)[1] == (PORT, 405.472, 1118.88)
+    blocker = '  PIN\tVDD\n    PORT\n      LAYER M7 ;\n      RECT 189.456 73.1 189.488 74 ;\n    END\n  END VDD\n'
+    f.write_text(valid.replace('  OBS', blocker + '  OBS'))
+    spec['lef_sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='lacks M7 clearance'):
+        G.core_tap_pins(p, TN)
