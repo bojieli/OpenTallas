@@ -13,13 +13,12 @@ def test_guarded_pad_uses_nearest_clean_site():
     src = (HERE / "post_route_drv/hold_eco_internal_insert.tcl").read_text()
     # Run the production selector without an OpenROAD dependency. The first
     # site crosses a bin boundary. The next only touches the wire on its edge.
-    select = src[src.index("    set chosen {}"):src.index("    # SIGN-S81 12-07")]
     program = src[:src.index("proc ot_hei_run")] + """
 proc choose {guard current selected} {
-    set cands {{0 90 10 R0} {20 110 10 R0}}
+    set rows {{10 90 130 R0 20}}
     set mw 20; set mh 10; set dbu 100; set n 1; set rejects 0; set occ {}
     set m2 [dict create 1,0 {{104 19 110 22 frozen} {110 20 130 22 clock}}]
-""" + select + """
+    set chosen [ot_hei_choose 100 10 20 1]
     puts [list $chosen $rejects]
 }
 choose 0 target {}

@@ -118,7 +118,87 @@ proc ot_hei_avoid_shorts {boxes rows rowh dbu} {
   }
   puts "OT_HEI retry boxes [llength $boxes]"
 }
+# A routed rectangle must cross exactly one macro edge in its long direction.
+# Bound lateral detours relative to the nearest edge. For a crowded edge,
+# follow the existing wire outward by at most one radius before searching.
+proc ot_hei_entry {rect segment cx cy rad} {
+  lassign $rect l b r t
+  lassign $segment x0 y0 x1 y1
+  set depth [expr {min($cx-$l,$r-$cx,$cy-$b,$t-$cy)}]
+  if {$depth < 0} { return {} }
+  set dx [expr {$x1-$x0}]; set dy [expr {$y1-$y0}]
+  if {$dx == $dy || min($dx,$dy) <= 0} { return {} }
+  set vertical [expr {$dy > $dx}]
+  if {$vertical} {
+    lassign [list $b $l $t $r] l b r t
+    lassign [list $y0 $x0 $y1 $x1] x0 y0 x1 y1
+    lassign [list $cy $cx] cx cy
+  }
+  set y [expr {($y0+$y1)/2}]
+  if {$y <= $b || $y >= $t} { return {} }
+  if {$x0 < $l && $l < $x1 && $x1 <= $r} {
+    set edge $l
+    set x [expr {max($x0,$l-$rad)}]
+  } elseif {$x1 > $r && $r > $x0 && $x0 >= $l} {
+    set edge $r
+    set x [expr {min($x1,$r+$rad)}]
+  } else {
+    return {}
+  }
+  set d [expr {abs($edge-$cx)+abs($y-$cy)}]
+  if {$d > $depth+$rad} { return {} }
+  if {$vertical} { return [list $d $y $x] }
+  return [list $d $x $y]
+}
+
+proc ot_hei_choose {cx cy rad n} {
+    upvar 1 rows rows occ occ mw mw guard guard mh mh m2 m2 selected selected current current dbu dbu rejects rejects
+    set cands {}
+    foreach rw $rows {
+      lassign $rw ry rx0 rx1 ror sw
+      if {abs($ry - $cy) > $rad} continue
+      set busy [expr {[dict exists $occ $ry] ? [lsort -integer -index 0 [dict get $occ $ry]] : {}}]
+      set x $rx0
+      foreach b [concat $busy [list [list $rx1 $rx1]]] {
+        lassign $b b0 b1
+        if {$b0 > $rx1} { set b0 $rx1 }   ;# a row segment ends where its macro cut starts: never plan past the segment
+        # free gap [x, b0): candidate x positions snapped to the site grid
+        # Bound enumeration before walking sites: outside this horizontal radius the original
+        # Manhattan-distance filter cannot accept a site. Same accepted sites and stable order.
+        set pxlo [expr {max($x, $cx - $rad - $mw / 2)}]
+        set pxhi [expr {min($b0 - $mw, $cx + $rad - $mw / 2)}]
+        for {set px [expr {$rx0 + (($pxlo - $rx0 + $sw - 1) / $sw) * $sw}]} {$px <= $pxhi} {incr px $sw} {
+          set d [expr {abs($px + $mw / 2 - $cx) + abs($ry - $cy)}]
+          if {$d <= $rad} { lappend cands [list $d $px $ry $ror] }
+        }
+        if {$b1 > $x} { set x $b1 }
+      }
+    }
+    set cands [lsort -integer -index 0 $cands]
+    # Only exempt this net and successful earlier insertions. A later plan
+    # row can still be skipped, leaving its original net frozen.
+    set chosen {}
+    foreach c $cands {
+      lassign $c d px ry ror
+      set clash 0
+      foreach s $chosen { lassign $s sx sy; if {$sy == $ry && $px < $sx + $mw && $sx < $px + $mw} { set clash 1; break } }
+      if {$clash} continue
+      if {$guard && [ot_hei_m2_blocked $m2 $dbu $selected $current $px $ry [expr {$px+$mw}] [expr {$ry+$mh}]]} {
+        incr rejects
+        continue
+      }
+      lappend chosen [list $px $ry $ror]
+      if {[llength $chosen] == $n} break
+    }
+    return $chosen
+}
+
 proc ot_hei_run {} {
+  set entry_search [info exists ::ot_hei_macro_entry_search]
+  if {$entry_search} {
+    set itr [odb::dbWirePathItr]; set path [odb::dbWirePath]; set ps [odb::dbWirePathShape]
+    puts "OT_HEI macro_entry_search enabled"
+  }
   set plan [ot_hei_read_plan $::env(OT_PRD_HOLD_PLAN)]
   set radius [expr {[info exists ::env(OT_HOLD_SLOT_RADIUS_UM)] && $::env(OT_HOLD_SLOT_RADIUS_UM) ne "" ? $::env(OT_HOLD_SLOT_RADIUS_UM) : 7.2}]
   set blk [ord::get_db_block]
@@ -229,51 +309,48 @@ proc ot_hei_run {} {
     set inst [$it getInst]
     # the capture PIN decides the radius (a macro input pin sits at the macro edge, not at the macro centre)
     set bb [$it getBBox]
-    if {$bb eq "NULL" || $bb eq ""} { set bb [$inst getBBox] }
+    set has_pin [expr {$bb ne "NULL" && $bb ne ""}]
+    if {!$has_pin} { set bb [$inst getBBox] }
     }
     set cx [expr {([$bb xMin] + [$bb xMax]) / 2}]; set cy [expr {([$bb yMin] + [$bb yMax]) / 2}]
     set rad [expr {round($radius * $dbu)}]
-    set cands {}
-    foreach rw $rows {
-      lassign $rw ry rx0 rx1 ror sw
-      if {abs($ry - $cy) > $rad} continue
-      set busy [expr {[dict exists $occ $ry] ? [lsort -integer -index 0 [dict get $occ $ry]] : {}}]
-      set x $rx0
-      foreach b [concat $busy [list [list $rx1 $rx1]]] {
-        lassign $b b0 b1
-        if {$b0 > $rx1} { set b0 $rx1 }   ;# a row segment ends where its macro cut starts: never plan past the segment
-        # free gap [x, b0): candidate x positions snapped to the site grid
-        # Bound enumeration before walking sites: outside this horizontal radius the original
-        # Manhattan-distance filter cannot accept a site. Same accepted sites and stable order.
-        set pxlo [expr {max($x, $cx - $rad - $mw / 2)}]
-        set pxhi [expr {min($b0 - $mw, $cx + $rad - $mw / 2)}]
-        for {set px [expr {$rx0 + (($pxlo - $rx0 + $sw - 1) / $sw) * $sw}]} {$px <= $pxhi} {incr px $sw} {
-          set d [expr {abs($px + $mw / 2 - $cx) + abs($ry - $cy)}]
-          if {$d <= $rad} { lappend cands [list $d $px $ry $ror] }
-        }
-        if {$b1 > $x} { set x $b1 }
-      }
-    }
-    set cands [lsort -integer -index 0 $cands]
-    # Only exempt this net and successful earlier insertions. A later plan
-    # row can still be skipped, leaving its original net frozen.
     if {$guard} { set current [$oldnet getName] }
-    set chosen {}
-    foreach c $cands {
-      lassign $c d px ry ror
-      set clash 0
-      foreach s $chosen { lassign $s sx sy; if {$sy == $ry && $px < $sx + $mw && $sx < $px + $mw} { set clash 1; break } }
-      if {$clash} continue
-      if {$guard && [ot_hei_m2_blocked $m2 $dbu $selected $current $px $ry [expr {$px+$mw}] [expr {$ry+$mh}]]} {
-        incr rejects
-        continue
+    set chosen [ot_hei_choose $cx $cy $rad $n]
+    if {[llength $chosen] < $n && $entry_search && !$isout && $has_pin && [[$inst getMaster] isBlock]} {
+      set wire [$oldnet getWire]
+      if {$wire ne "NULL"} {
+        set box [$inst getBBox]
+        set rect [list [$box xMin] [$box yMin] [$box xMax] [$box yMax]]
+        set accesses {}
+        $itr begin $wire
+        while {[$itr getNextPath $path]} {
+          while {[$itr getNextShape $ps]} {
+            set shape [$ps cget -shape]
+            if {[$shape isVia]} continue
+            set seg [list [$shape xMin] [$shape yMin] [$shape xMax] [$shape yMax]]
+            set point [ot_hei_entry $rect $seg $cx $cy $rad]
+            if {$point ne {}} { lappend accesses $point }
+          }
+        }
+        # Never pool sites from different windows for the same chain.
+        foreach point [lsort -integer -index 0 [lsort -unique $accesses]] {
+          lassign $point distance ax ay
+          set retry [ot_hei_choose $ax $ay $rad $n]
+          if {[llength $retry] == $n} {
+            set chosen $retry
+            puts "OT_HEI macro_entry $capture anchor_dbu $ax $ay"
+            break
+          }
+        }
       }
-      lappend chosen [list $px $ry $ror]
-      dict lappend occ $ry [list $px [expr {$px + $mw}]]
-      if {[llength $chosen] == $n} break
     }
     # SIGN-S81 12-07: one end without a free site is that end's problem, not the pass's (2818 ends / 4236 pads were lost to one)
     if {[llength $chosen] < $n} { puts "OT_HEI skip no_site capture $capture: [llength $chosen] of $n within $radius um"; incr skipped $n; continue }
+    # Commit occupancy only for a complete chain. A failed plan consumes no sites.
+    foreach site $chosen {
+      lassign $site px ry
+      dict lappend occ $ry [list $px [expr {$px + $mw}]]
+    }
     if {$guard} { dict set selected $current 1 }
     # remove removable filler under the chosen slots
     foreach s $chosen {
