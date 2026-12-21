@@ -2997,3 +2997,9 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - (2) The counted --supersede dry on the re-cited file: rc 0, "counted (M11 exception: strict M9 pair, own 6_final.odb)".
   - Evidence: t7_*_1221.* (hub 9d5a43a39aa). Nothing written; COORD decides the bind.
 - **Orphan BLOCKERS rows** (S81-LEAF-OVF, PREFLOOR, OUTLINE, RELAUNCH-ALL-M9) are taken as owner of record. Units with GRT <= 999 in ORPHAN-BLOCKERS-1221.md get their record steps from me (strict M9 pair if M11) when it lands.
+- **COUNT-AUDIT cross-check of the t7 dry rows, on epyc10: ALL MATCH.**
+  - Live M10-M11-EXCEPTIONS.tsv base 27a99f8cc28c is unchanged.
+  - 4_cts.odb of it15_arm and m9_it15_arm: equal hashes in separate files.
+  - The counted 6_final.odb = eba5dfd8d8bff1c4..., the tally db.
+  - Log lines 333/1426 (M11 901) and 1402/1415 (M9 3,872) confirmed; the resume.json sha matches the row; 15 iterations in both.
+  - No objection to the two writes in order. Waiting for COORD's "write now".
