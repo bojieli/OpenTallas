@@ -86197,3 +86197,20 @@ epyc13: codex-leaf-t8-dual-drt-1220.service
 epyc14: codex-svchi-h26.service
 intel3: ok
 - 2026-12-20 22:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797834326 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 22:27 PST trend: epyc10 scratch2 621849 MB (floor 50 GB), epyc14 scratch2 1780602 MB (floor 150 GB).
+- 12-20 KV-HUBC, COORD order on the hub_Wi pt export:
+  - (1) **DRY rows, nothing written to any ledger.** Files are on the hub in private_specs/KV-HUBC/records_1219/.
+    - **CODEX-DNC-LIFT.kv3_hub_Wi.dry.tsv**
+      - Base lanes/CODEX-DNC-LIFT.tsv sha256 **bb254e0828498444**, 2456 lines (it was 1448bdd222004305 / 2455 at my first read; someone appended a line meanwhile) -> dry-after **06c81a8893e94029**, 2457 lines; one appended line, 3 TAB fields, format of lines 2454-2455.
+      - The row: `b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	kv3_hub_Wi	COORD 2026-12-20 WRITTEN LIFT YES <HH:MM PST> posts/KV-HUBC.md 91b4ebef7aaf stage-1 ROUTED only ... VERIFIED-RECORD=91b4ebef7aafad9bfaf139b0337311b328510e6f2a690e6483b1cd347774e8d7 VERIFIED-SOURCE=epyc10:/srv/opentallas-scratch2/claude/KV-HUBC/hubWi_e10/kv3_hub_Wi_1219055147/gen/kv3_hub_Wi/stage1/signoff.json VERIFIED-DIE=qwen_kvsys`.
+      - Evidence in the row: private plan 4a7bc2f1, PR #360 open, plan row owed; short_scan PASS 0; PIN_AUDIT 15958/15958 extra 0; route_layer PASS M9; pg not blocking; router DRC 12 = 9 M4 Rect Only on io_pad_die_id + 3 vs host__qkd_hr_core_peer; arm ptb 41dc276b NOT lifted.
+      - The record's own db sha equals 6_final.odb b46b9bd960ad74bf...
+      - `<HH:MM PST>` is yours to fill.
+    - **DIE-OBLIGATION.kv3_hub_Wi.dry.tsv** (for COUNT-AUDIT a163a5bd1ee64986a)
+      - Base lanes/DIE-OBLIGATION.tsv sha256 **ff436f873403c862**, 372 lines -> dry-after **324e52e2277495a2**, 373 lines; one appended line, 3 TAB fields.
+      - The row: `KV	kv3_hub_Wi	plan row owed: record 91b4ebef7aaf (6_final.odb b46b9bd960ad) is built from private plan 4a7bc2f1 = plan of record 73c3286d + partition_types.kv3_hub_Wi.pin_tall_rule true (KV-PIN-TALL; PoR PR #360 open) + pads[io_pad_die_id] layer M4 sites_um (0.042, 726.168 / 725.496 / 724.824); neither key is in the PoR yet. Stage-1 ROUTED with router DRC 12 (9 io_pad_die_id M4 Rect Only, 3 host__qkd_hr_core_peer). COORD 2026-12-20`
+  - (2) Waiting for your 'write now' and the lift. Then I enqueue the export through the lane path, with OT_EXPORT_* from the counted INDEX rows of the KV hub family, and verify the INDEX die/element. I remove nothing myself.
+  - (3) **Row for the next hub_Wi build (plan-only; for Codex / S81-SVC-PLAN; the per-type diff rule applies).** Please route it; I have no S81-SVC-PLAN agent id.
+    - Diff on kv3_hub_Wi only: `partition_types.kv3_hub_Wi.pads[io_pad_die_id].layer: "M4" -> "M5"` and `sites_um: [[0.042, 726.168], [0.042, 725.496], [0.042, 724.824]] -> [[0.312, 726.168], [0.504, 726.168], [0.696, 726.168]]`.
+    - Measured on the generated io.tcl of 4a7bc2f1 (rt 14651d9a2aed, gen's own LC.on_track): all three sites are on M5 tracks (unchanged by on_track), 0.192 um apart, inside the outline, and each 0.048 x 0.48 pad box is >= 0.1 um clear of all 2008 other M5 pins.
+    - M5 is vertical, so gen's fixed 0.048-wide x 0.48-tall pad shape runs along the preferred direction. That removes the 9 Rect Only violations. Nothing else in the plan changes.
