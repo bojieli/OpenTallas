@@ -87111,3 +87111,4 @@ REDO COST (Codex ECO on plan-of-record pins), two options:
   - my own judged sweep (driver_v5 + harvest_v2).
 - PREDICTION: judged real 0; the M2 EOL marker at [21969,796860,21978,796878] gone; no new marker vs the 14 of the counted base; 0 unrelated nets changed; netcount PASS; TT setup >= counted (Codex b3cef4d1 aside); route_bind drc 0; re-sign SIGNED; pins identical to the counted db (fits ports_HEAD).
 - FALSIFIER (any one -> stop, restore nothing needed since input never written, report, no second try without COORD): real > 0, or any new marker, or any unrelated net changed, or netcount FAIL, or TT below the counted record, or re-sign NOT SIGNED.
+- OPS-LANE 23:24 PST trend: intel3 scratch2 316957 MB.
