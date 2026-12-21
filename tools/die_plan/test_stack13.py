@@ -465,3 +465,64 @@ def test_the_scan_names_the_ports_its_rule_gives_no_pad():
     unpadded, edge = [], []
     pads = OSS.die_pads_of(Block(), unpadded, edge)
     assert [p[6] for p in pads] == ["clk_t0"] and unpadded == ["clk_t1", "arst_n"] and edge == ["clk_t1"]   # arst_n has no M7 box
+
+    class Wave(Block):
+        def getBTerms(self):
+            bt = BTerm("start_i", Box("M7", 19984, 19616, 20016, 20384))
+            bt.getNet = lambda: type("N", (), {"getName": lambda _: "start_i"})()
+            return [bt, BTerm("start_in", Box("M7", 21000, 20000, 21032, 20768))]
+
+    assert OSS.die_pads_of(Wave()) == []
+    boxes = {}
+    pads = OSS.die_pads_of(Wave(), head_start=boxes)
+    assert boxes == {"start_i": [19984, 19616, 20016, 20384]}
+    assert [p[:4] for p in pads] == [(19800, 19616, 20200, 20016), (19800, 19984, 20200, 20384)]
+
+    class Wires:
+        lay, special, owners = {"M8": [19980, 20320, 20020, 20360, 0]}, set(), ["other"]
+
+    assert OSS.die_pad_hits(Wires(), pads)["tap_hits"] == 1
+    Wires.owners = ["start_i"]
+    assert OSS.die_pad_hits(Wires(), pads)["own_net_excluded"] == 1
+
+
+def test_head_start_opt_in_uses_full_height_and_checks_abstract_and_scan(tmp_path):
+    k = make_kit(tmp_path)
+    with (k / "config.mk").open("a") as f:
+        f.write("export DIE_AREA = 0 0 172.8 1036.8\nexport CORE_AREA = 4.32 4.32 168.48 1032.48\n")
+    pins = [dict(name="arst_n", layer="M7", x=163.68, y=647.968),
+            dict(name="start_i", layer="M7", x=163.68, y=649.632),
+            dict(name="rst_o_10", layer="M7", x=25, y=80),
+            dict(name="start_o_10", layer="M7", x=25, y=82),
+            dict(name="start_index", layer="M7", x=40, y=60)]
+    (k / "plan_pins.json").write_text(json.dumps(dict(die="s81_head", pins=pins)))
+    old = S.patch(k, [])
+    assert "head_start_pads_nm" not in old and len(old["taps"]) == 2
+    rec = S.patch(k, [], pins=pins, head_start=True)
+    assert rec["clock_taps"] == 0 and rec["reset_pin_pads"] == 2
+    assert rec["head_start_pads_nm"] == {"start_i": [163664, 649248, 163696, 650016],
+                                         "start_o_10": [24984, 81616, 25016, 82384]}
+    assert rec["taps"][-4:] == [(163.68, 649.448), (163.68, 649.816), (25, 81.816), (25, 82.184)]
+    assert S.patch(k, [])["taps"] == rec["taps"]
+    assert len(S.kit_pads(k)) > 6
+    with pytest.raises(ValueError, match="START"):
+        S.kit_pads(k, old["taps"])
+    check = SO.m9_reservation_check(k)
+    assert check["verdict"] == "PASS", check
+    assert guard(k, pad_scan(k))["verdict"] == "NOT SIGNED"
+    scan = pad_scan(k, tap_terms=["arst_n", "rst_o_10", "start_i", "start_o_10"],
+                    tap_pads=6, head_start_pads_nm=rec["head_start_pads_nm"])
+    assert guard(k, scan)["verdict"] == "SIGNED OFF"
+    scan["die_pads"]["head_start_pads_nm"]["start_i"][1] += 1
+    assert guard(k, scan)["verdict"] == "NOT SIGNED"
+    pdn = k / "pdn.tcl"
+    pdn.write_text(pdn.read_text().replace("649.448", "649.449"))
+    assert SO.m9_reservation_check(k)["verdict"] == "FAIL"
+
+
+def test_head_start_requires_exact_broadcast_ports():
+    p = [dict(name="arst_n", layer="M7", x=15, y=20), dict(name="start_i", layer="M7", x=15, y=22)]
+    for bad in [p[:1], p + [p[1]], p + [dict(p[1], name="start_o_1")],
+                p + [dict(p[0], name="rst_o_1")], [p[0], dict(p[1], layer="M5")]]:
+        with pytest.raises(ValueError, match="START"):
+            S.head_start_boxes_nm(bad)

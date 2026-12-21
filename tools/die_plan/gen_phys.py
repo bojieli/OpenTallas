@@ -11265,8 +11265,16 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_svc_site_pack(kd, P.name, tn)
     import stack13
     _ceil = stack13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: default M1-M9; refuses a low stack / M10-M11 without the documented override / listed exception
+    if os.environ.get("OT_GEN_HEAD_START_PADS") == "1" and not _ceil["wanted"]:
+        raise ValueError("OT_GEN_HEAD_START_PADS requires stack13")
     if _ceil["wanted"]:   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation (the default since 12-17)
-        stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
+        if os.environ.get("OT_GEN_HEAD_START_PADS") == "1":
+            import reset_tree as start_tree
+            if P.name != "s81_head" or not start_tree.start_broadcast(P):
+                raise ValueError("OT_GEN_HEAD_START_PADS requires the HEAD START broadcast")
+            stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins, head_start=True)
+        else:
+            stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)

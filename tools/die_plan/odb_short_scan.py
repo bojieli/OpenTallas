@@ -506,7 +506,7 @@ CLOCK_TAP_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
 RESET_TAP_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
 
 
-def die_pads_of(block, unpadded=None, edge=None):
+def die_pads_of(block, unpadded=None, edge=None, head_start=None):
     """CONTENT-KEEPOUT 12-08: the pads the die needs in a block under the added-layer rule, read from the database itself (never from
     a kit's keepout script): PG via-stack sites every 4.32 um (from 2.16, none within 4.411 of the S / N edge) on each vertical M7
     supply strap, and 0.4 um squares over the clock-tap and reset pins.  -> [(x0, y0, x1, y1, 'pg' | 'tap', net, bterm)] dbu
@@ -533,6 +533,16 @@ def die_pads_of(block, unpadded=None, edge=None):
             y += um(4.32)
     for bt in block.getBTerms():
         name = bt.getName()
+        if head_start is not None and re.fullmatch(r"start_(?:i|o_[0-9]+)", name):
+            boxes = [b for bp in bt.getBPins() for b in bp.getBoxes()]
+            if u != 1000 or len(boxes) != 1 or boxes[0].getTechLayer().getName() != "M7":
+                raise ValueError("expected one M7 START pin in nm for " + name)
+            b = boxes[0]
+            head_start[name] = [b.xMin(), b.yMin(), b.xMax(), b.yMax()]
+            x = (b.xMin() + b.xMax()) // 2
+            for y in (b.yMin() + 200, b.yMax() - 200):
+                out.append((x - 200, y - 200, x + 200, y + 200, "tap", bt.getNet().getName(), name))
+            continue
         if name.startswith("strap_") or not (CLOCK_TAP_RE.search(name) or RESET_TAP_RE.search(name)):
             continue
         n0, m7 = len(out), False
@@ -615,6 +625,8 @@ def die_pads_record(S):
     pads = getattr(S, "die_pads", None)
     got = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0,
                                                   pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
+    if getattr(S, "head_start", None) is not None:
+        got["head_start_pads_nm"] = S.head_start
     got["checked"] = bool(pads)
     if not pads:
         got["reason"] = ("die pad collection did not run (OT_DIE_PADS was not 1 when this block was scanned): no pad site was examined"
@@ -654,7 +666,8 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True, die_top
         S.window([(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in (i.getBBox() for i in block.getInsts() if i.getMaster().isBlock())])
     S.cover = {}                                  # (obstruction owner, net owner, layer) -> that net's pin rects on that instance
     S.die_pads_unpadded, S.die_pads_edge = [], []
-    S.die_pads = die_pads_of(block, S.die_pads_unpadded, S.die_pads_edge) if os.environ.get("OT_DIE_PADS") == "1" else None
+    S.head_start = {} if os.environ.get("OT_SCAN_HEAD_START") == "1" else None
+    S.die_pads = die_pads_of(block, S.die_pads_unpadded, S.die_pads_edge, S.head_start) if os.environ.get("OT_DIE_PADS") == "1" else None
     via_cache = {}
 
     def via_boxes(v):
