@@ -67,3 +67,14 @@ def test_checkpoint():
             eco.verify_checkpoint(orig, ("top", rows, orig[2]), expected)
     with pytest.raises(ValueError):
         eco.verify_checkpoint(orig, ("top", orig[1] + additions, []), expected)
+
+
+@pytest.mark.parametrize("separator", ["\v", "\f", "\x1c", "\x1d", "\x1e", "\r", "\x00", "\x7f"])
+def test_only_canonical_separators(tmp_path, separator):
+    with pytest.raises(ValueError, match="control"):
+        prepare(tmp_path, HEADER + CLOCK.rstrip("\n") + separator + RELAY)
+
+
+def test_crlf(tmp_path):
+    text = HEADER + CLOCK + RELAY
+    assert prepare(tmp_path, text.replace("\n", "\r\n")) == prepare(tmp_path, text)

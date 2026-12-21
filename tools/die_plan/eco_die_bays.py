@@ -33,7 +33,12 @@ def reservations(path, digest, top):
         raise ValueError("die_bays.tsv digest mismatch")
     if top not in ("M9", "M10", "M11"):
         raise ValueError("expected die_bays.tcl clock ceiling M9, M10 or M11")
-    lines = raw.decode("ascii").splitlines()
+    # Match die_bays.read_tsv's LF records. str.splitlines() would also
+    # split e.g. a vertical tab and the final content gate would skip a bay.
+    records = raw.replace(b"\r\n", b"\n")
+    if re.search(rb"[^\t\n -~]", records):
+        raise ValueError("unexpected bay file control or non-ASCII byte")
+    lines = records.decode("ascii").removesuffix("\n").split("\n")
     if not lines or lines[0] != "x0_um\ty0_um\tx1_um\ty1_um\ttop_layer\tkind":
         raise ValueError("bad die_bays.tsv header")
     layers = defaultdict(list)
