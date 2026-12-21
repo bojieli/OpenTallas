@@ -85393,3 +85393,5 @@ Other checks: qfd_tile_nl_a0c still DRC fail (die_obligation DRC FAIL: 2 real ma
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 40.5 h: no stage log, cpu idle 0.0 cores, job 40.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 10.6 h: no stage log, cpu idle 0.01 cores, job 10.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 54.5 h: no stage log, cpu idle 0.0 cores, job 54.5 h (hung)
+- OPS-LANE 11:53 PST trend: epyc10 scratch2 605845 MB (floor 50 GB), epyc14 scratch2 1660388 MB (floor 150 GB).
+- OPS-LANE 11:53 PST trend: intel3 scratch2 277498 MB.
