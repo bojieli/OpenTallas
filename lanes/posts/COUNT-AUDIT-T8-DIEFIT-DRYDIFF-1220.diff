@@ -1,0 +1,4 @@
+--- lanes/DIE-FIT.tsv (live, base sha 39ca083aad00)
++++ lanes/DIE-FIT.tsv (dry: ot_s81sl_leaf__t8 FITS row, the CREDIT step)
+@@ -610,0 +611 @@
++S81	ot_s81sl_leaf__t8	no	no	e22982c4bc2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
