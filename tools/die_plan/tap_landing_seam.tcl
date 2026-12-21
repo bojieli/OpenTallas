@@ -34,6 +34,10 @@ namespace eval ::ot_landing_seam {
   set rad_um [expr {[info exists ::env(OT_TAP_REASSIGN_UM)] && $::env(OT_TAP_REASSIGN_UM) ne "" ? $::env(OT_TAP_REASSIGN_UM) : 200.0}]
   if {[info exists ::env(OT_TAP_SEAM_RADIUS_UM)] && $::env(OT_TAP_SEAM_RADIUS_UM) ne ""} { set rad_um $::env(OT_TAP_SEAM_RADIUS_UM) }
   set rad [expr {$rad_um*$dbu}]
+  # A sink box can be compact but far from its tap. Optionally bound the Manhattan
+  # distance from the landing centroid to the tap, independently of sink span.
+  set strict [expr {[info exists ::env(OT_TAP_LANDING_SEAM_STRICT_RADIUS)] &&
+                    $::env(OT_TAP_LANDING_SEAM_STRICT_RADIUS) eq "1"}]
   set span 0
   if {[info exists ::env(OT_TAP_SPAN_UM)] && [string is double -strict $::env(OT_TAP_SPAN_UM)] && $::env(OT_TAP_SPAN_UM) > 0} { set span [expr {$::env(OT_TAP_SPAN_UM)*$dbu}] }
   set tbox {}
@@ -80,6 +84,11 @@ namespace eval ::ot_landing_seam {
     if {$best eq "" || $cl < $bclass || ($cl == $bclass && $d < $bd)} { set best $nm; set bd $d; set bclass $cl }
    }
    if {$best eq ""} { puts "OT_TAP_LANDING_SEAM WARN $k: no hard-free tap[expr {$span > 0 ? { within the sink span (SPAN, landing left in place)} : {}}]"; incr nwarn; continue }
+   if {$strict && $bclass == 2} {
+    puts "OT_TAP_LANDING_SEAM WARN $k: $best dist_um=[format %.3f [expr {$bd/$dbu}]] exceeds radius $rad_um um (RADIUS, landing left in place)"
+    incr nwarn
+    continue
+   }
    if {$span > 0} { foreach p $gpts { dict set tbox $best [box_grow [expr {[dict exists $tbox $best] ? [dict get $tbox $best] : {}}] [lindex $p 0] [lindex $p 1]] } }
    if {$bclass > 0} { incr nwarn }
    set bnet [dict get $tapnet $best]; set mv 0

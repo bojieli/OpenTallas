@@ -56,6 +56,7 @@ def run(env):
         pytest.skip('tclsh unavailable')
     script = (MOCK + env + f'\nproc wrap {{}} {{ global ct_taps; source {{{HOOK}}} }}\n'
               + 'if {[catch wrap msg]} {puts stderr $msg; exit 1}\n'
+              + 'if {[info exists ct_pinned]} {puts "PINNED [dict size $ct_pinned] OWNED [dict size $ct_group_owned]"}\n'
               + 'foreach i [lsort -dictionary [array names NET]] {puts "NET $i $NET($i)"}\n')
     r = subprocess.run(['tclsh'], input=script, text=True, capture_output=True)
     assert r.returncode == 0, r.stderr
@@ -107,3 +108,64 @@ def test_typed_order_opt_in_exports_only_the_selected_dependency():
         "export OT_TAP_LANDING_SEAM = 1", "export OT_TAP_LANDING_SEAM_BEFORE_RESET = 1"]
     with pytest.raises(ValueError, match="requires tap_landing_seam and a reset tap pass"):
         tap_landing_seam_exports({"clock": {"tap_landing_seam_before_reset": True}})
+
+
+@pytest.mark.parametrize("bit,local_count,distance", [(32, 9, 1628), (44, 8, 1778)])
+def test_radius_guard_leaves_split_seam_unclaimed(bit, local_count, distance):
+    # KV hub C, reduced to distances and original tap counts. The two nearby
+    # boxes span 300 each. Neither can grow to include the other end of the
+    # seam. A remote tap with a compact box would accept all ten sinks.
+    group = f"i_pvw_N__u_sN_j_fault_d{bit}"
+    setup = r"""
+set ct_pinned {}
+set ct_group_owned {}
+array unset NET
+set N 0
+set ::env(OT_TAP_LANDING_SEAM) 1
+set ::env(OT_TAP_SPAN_UM) 300
+set ::env(OT_TAP_REASSIGN_UM) 400
+mk other/a -300 tA
+mk other/b 310 tB
+mk other/c 0 tC
+""" + f"""
+set ct_taps {{{{tA tA 0 0}} {{tB tB 10 0}} {{tC tC {10 - local_count} {distance}}}}}
+"""
+    for i in range(10):
+        side = "cland" if i < 8 else "bin"
+        assignment = "0 tA" if i < local_count else "10 tB"
+        setup += f"mk u_bound.u_{side}_{group}/sink{i} {assignment}\n"
+    old, moved = run(setup)
+    assert f"dist_um={distance} class=far moved=10" in old
+    assert all(moved[f"ck{i}"] == "tC" for i in range(4, 14))
+    guarded = setup + "set ::env(OT_TAP_LANDING_SEAM_STRICT_RADIUS) 1\n"
+    out, nets = run(guarded)
+    assert f"WARN {group}: tC dist_um={distance}.000" in out
+    assert "sinks moved 0, warn 1" in out
+    assert "PINNED 0 OWNED 0" in out
+    assert [nets[f"ck{i}"] for i in range(4, 14)] == ["tA"] * local_count + ["tB"] * (10 - local_count)
+    # A tap exactly at the explicit seam override is eligible.
+    out, nets = run(guarded + f"set ::env(OT_TAP_SEAM_RADIUS_UM) {distance}")
+    assert nets == moved and "class=room moved=10" in out
+    assert "PINNED 10 OWNED 10" in out
+
+
+def test_strict_radius_exports_require_enabled_seam():
+    from gen_phys import tap_landing_seam_exports
+
+    clock = {"tap_landing_seam_strict_radius": True}
+    with pytest.raises(ValueError, match="strict_radius requires tap_landing_seam"):
+        tap_landing_seam_exports({"clock": clock})
+    clock["tap_landing_seam"] = True
+    assert tap_landing_seam_exports({"clock": clock}) == [
+        "export OT_TAP_LANDING_SEAM = 1", "export OT_TAP_LANDING_SEAM_STRICT_RADIUS = 1"]
+
+
+def test_strict_radius_preserves_near_full_tap_fallback():
+    out, nets = run("""
+set ::env(OT_TAP_LANDING_SEAM) 1
+set ::env(OT_TAP_LANDING_SEAM_STRICT_RADIUS) 1
+set ::env(OT_TAP_MAX_SINKS) 4
+set ::env(OT_TAP_SEAM_RADIUS_UM) 200
+""")
+    assert "class=full moved=3" in out
+    assert [nets[f'ck{i}'] for i in range(2, 7)] == ['tB'] * 5
