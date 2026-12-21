@@ -2711,3 +2711,7 @@ QC337 physical replay 37 to 23 classified, zero new. QC326 placement trial inser
 HEAD private HI34 2a42fcabbbb6 native inverse and 3756 bays passed. The combined placement with parent EI8 has 0 negative across 24891 register and 1861 macro endpoints in each corner. Overall setup +139.376 TT / +275.160 FF ps, hold +3.406 / +0.502 ps. Nominal W2 projections on 496 tile pairs passed. Other 154 paths excluded. GHI34 global routing active. E34r is a separate placement trial clearing 33 data slew misses. Three clock crossings remain over 320 ps. No release credit.
 
 QC337 candidate 1b60f76851de cleared the 23 regional targets with exact DEF persistence. Await full replay. QC326 V3 8899 hold cells inserted with normalized connectivity checks, timing and route pending. QC325 joint reroute active. XRT3 provisional minimal signoff only, legacy DRV and parent IO hold outstanding.
+
+## 2026-12-21 09:06:22 UTC
+
+Queued behind existing E13 work, private HEAD mesh TERM27657 donor export 32GiB 4T 10GB then ILM 96GiB 4T 20GB serial. Preserve 150GiB net physical memory and disk floors after commitments, native admission, stagger and dsync. No export to production. BK6 on E8 supersedes BK5 only after terminal and retained controls, shared 144GiB 8T 36GB. QC337 E13 transfer priority after V1A, then full replay, before V1B. E14 VS/VQ private DRT serial after GRT same 96GiB 8T 24GB. HEAD GHI34 residual 4 signal and 2 clock, antenna 0, post timing EI8 TT 5 FF 14 hold misses including macro. Five-cell plus electrical trial GFIX34 now routing.
