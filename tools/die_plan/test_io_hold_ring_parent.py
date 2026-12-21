@@ -1,12 +1,12 @@
-"""DH56-IOHP: ring_hold kits carry the parent obligation's plan digest, and an ideal die spine is accepted only for
-source-synchronous ring inputs captured on the SENDER's forwarded clock in the same parent."""
+"""IO-HOLD ring clocks must be linked through a timed parent spine."""
+import pytest
 import copy
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import io_hold_parent as parent
-from test_io_hold import _plan
+from test_io_hold import _plan, bind_seam
 from test_io_hold_core_parent import core_sta
 
 
@@ -19,11 +19,54 @@ def ring_sta(fwd=True):
     return sta
 
 
-def test_ideal_spine_ring_inputs_on_sender_fclk_pass():
-    r = parent.check(_plan(), ring_sta(), core_receiver='pfb', core_type='cfg7', core_ports=['x_i', 'z_i'],
-                     ring_clocks={'x_i': 'fclk_in_x_i', 'z_i': 'fclk_in_x_i'})
-    assert r['verdict'] == 'PASS', r['ports']
-    assert all('ideal spine exact' in q['clock_basis'] for q in r['ports'])
+def add_transfer(sta, src, dst, clock, tap='clk_t104'):
+    sta.setdefault('clock_transfers', []).append(dict(
+        src=src, dst=dst, src_pin='fclk_out_data', dst_pin=clock,
+        kind='clock_transfer', source_clock_input=tap,
+        source_leaf_pin='cland_fwd/Y', receiver_leaf_pin='ring_buf/A'))
+    for corner in sta['corners'].values():
+        corner.setdefault('clock_transfers', {})[f'{src}->{dst}/{clock}'] = dict(
+            status='PASS', source_clocks='1', receiver_clocks='1', common='1')
+
+
+def check_ring(sta):
+    return parent.check(_plan(), sta, core_receiver='pfb', core_type='cfg7', core_ports=['x_i', 'z_i'],
+                        ring_clocks={'x_i': 'fclk_in_x_i', 'z_i': 'fclk_in_x_i'})
+
+
+@pytest.mark.parametrize('spine', ['ideal', 'branch', '', None, 'unknown'])
+def test_clock_name_does_not_prove_common_taps(spine):
+    sta = ring_sta()
+    sta['spine'] = spine
+    for c in sta['corners'].values():
+        c['seams']['pfa->pfb/fclk_in_x_i'] = {}
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('spine', ['tree', 'routed'])
+@pytest.mark.parametrize('clock', ['fclk_in_x_i', 'fclk_in_x_i[0]'])
+def test_forwarded_transfer_requires_both_corners_and_same_sender(spine, clock):
+    sta = ring_sta(False)
+    sta['spine'] = spine
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'pfa', 'pfb', clock)
+    assert check_ring(sta)['verdict'] == 'PASS'
+    for corner in ('TT', 'FF'):
+        for key, value in [('status', 'FAIL'), ('common', '0'), ('source_clocks', 2), ('receiver_clocks', '')]:
+            damaged = copy.deepcopy(sta)
+            damaged['corners'][corner]['clock_transfers'][f'pfa->pfb/{clock}'][key] = value
+            assert check_ring(damaged)['counts']['not_timed'] == 2
+        damaged = copy.deepcopy(sta)
+        del damaged['corners'][corner]['clock_transfers']
+        assert check_ring(damaged)['verdict'] == 'INCOMPLETE'
+    for key, value in [('src', 'wrong'), ('dst', 'wrong'), ('dst_pin', 'wrong'), ('source_clock_input', '')]:
+        damaged = copy.deepcopy(sta)
+        damaged['clock_transfers'][0][key] = value
+        assert check_ring(damaged)['verdict'] == 'INCOMPLETE'
+    add_transfer(sta, 'other', 'pfb', clock)
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
 
 
 def test_ideal_spine_never_passes_without_ring_forwarded_seam():
@@ -126,3 +169,145 @@ def test_ring_only_kit_signs_with_matching_receipt_and_keeps_contract_without(tm
     assert r['verdict'] == 'SIGNED' and r['parent_qualification']['status'] == 'CONTRACT'
     assert r['parent_qualification']['blocks_closure'] is False
     assert r['release_qualified'] is False
+
+def test_old_ideal_exception_cannot_release_a_kit(tmp_path):
+    import json
+    import io_hold_qualification as Q
+    r = _ring_record(tmp_path, receipt=True)
+    path = tmp_path / 'kit' / 'io_hold_parent.json'
+    old = json.loads(path.read_text())
+    old['ports'][0]['clock_basis'] = 'ideal spine exact: ring input captured on sender forwarded clock'
+    r['io_hold_parent_receipt'] = old
+    checked = Q.apply_obligation(r)
+    assert checked['verdict'] == 'SIGNED'
+    assert not checked['release_qualified']
+    assert checked['parent_qualification']['status'] == 'CONTRACT'
+
+
+def test_qc337_mixed_launch_taps_are_not_a_common_spine():
+    # Joint DEF 1b60f768, x_su_l0_stm_o. The 118 raw negative FF outputs
+    # share a forwarded tap, yet 32 launch on tap 103 and 86 on tap 104.
+    # Use actual endpoint names and a synthetic passing parent timing group.
+    sta = core_sta()
+    src, dst = 'sl_W5_su_c', 'sl_W5_stm'
+    bus, clock = 'x_su_l0_i', 'fclk_in_x_su_l0_i'
+    plan = _plan()
+    plan.clock['landing_network'] = dict(edges=[dict(
+        kind='clock', width=1, epoch=False, src=dict(part=src, bus='fclk_out_x_su_l0_stm_o'), dst=dict(part=dst, bus=clock))])
+    plan.ports['stm'] = dict(src=dict(part=src, bus='x_su_l0_stm_o'),
+                             dst=dict(part=dst, bus=bus), width=228, kind='data')
+    sta['instances'] = {src: sta['instances']['pfa'], dst: 'cfg7'}
+    for corner in sta['corners'].values():
+        key = f'{src}->{dst}/{bus}'
+        seam = corner['seams']['pfa->pfb/x_i']
+        for path in seam.values():
+            path.update(paths=118, bits=118, start=f'{src}/u_bound.u_ft_x_su_l0_stm_o_3/q[13]$_DFF_P_/QN')
+        corner['seams'] = {key: seam}
+        corner['pairskew'] = {key: dict(corner['pairskew']['pfa->pfb/x_i'], n=118)}
+        # Time the full bus, including the epoch bit, even for 118 affected outputs.
+        bind_seam(corner, key, 'x_su_l0_stm_o', 229)
+    add_transfer(sta, src, dst, clock)
+    transfer = sta['clock_transfers'][0]
+    transfer['src_pin'] = 'fclk_out_x_su_l0_stm_o[0]'
+
+    def verdict():
+        return parent.check(plan, sta, core_receiver=dst, core_type='cfg7', core_ports=[bus],
+                            ring_clocks={bus: clock})['verdict']
+
+    assert verdict() == 'PASS'
+    sta['spine'] = 'ideal'
+    assert verdict() == 'INCOMPLETE'
+    sta['spine'] = 'routed'
+    assert verdict() == 'PASS'
+    group = sta['corners']['TT']['seams'][key]['max']
+    for paths, bits in [(0, 0), (117, 118), (117, 117), (True, 1)]:
+        group.update(paths=paths, bits=bits)
+        assert verdict() == 'INCOMPLETE'
+    group.update(paths=229, bits=229)
+    pairs = sta['corners']['FF']['pairskew'][key]
+    pairs['n'] = 117
+    assert verdict() == 'INCOMPLETE'
+    pairs['n'] = 229
+    transfer['src_pin'] = 'fclk_out_x_sc_o'
+    assert verdict() == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('mode', ['core', 'all'])
+def test_partial_width_and_null_corner_never_pass(mode):
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    plan = _plan()
+    plan.types['fb']['clock'] = dict(landing_contract=dict(
+        bands={'x_i': {}}, pins=[dict(name='fclk_in_x_i', kind='clock', dir='in')]))
+    kwargs = dict(all_seams=True) if mode == 'all' else dict(
+        core_receiver='pfb', core_type='cfg7', core_ports=['x_i'], ring_clocks={})
+
+    def verdict(value):
+        return parent.check(plan, value, **kwargs)['verdict']
+
+    assert verdict(sta) == 'PASS'
+    for width in [1, 10, 275, 276, 278]:
+        bad = copy.deepcopy(sta)
+        for corner in bad['corners'].values():
+            bind_seam(corner, 'pfa->pfb/x_i', 'x_o', width)
+        assert verdict(bad) == 'INCOMPLETE'
+    for name in ('TT', 'FF'):
+        bad = copy.deepcopy(sta)
+        bad['corners'][name] = None
+        assert verdict(bad) == 'INCOMPLETE'
+    del sta['clock_transfers']
+    assert verdict(sta) == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('wiring, expected', [
+    ('{a,b}', 'PASS'), ('{b,a}', 'INCOMPLETE'), ('{a,a}', 'INCOMPLETE'),
+    ('{a,b,b}', 'INCOMPLETE'), ('b', 'INCOMPLETE')])
+def test_real_seam_bit_map(tmp_path, wiring, expected):
+    """Exercise actual die_seams allocation, Tcl table and report parser."""
+    import subprocess
+    import die_sta as D
+    plan = _plan()
+    plan.ports['x'].update(width=2, epoch=False)
+    parts = {}
+    for module, decl in [('tx', 'output [1:0] x_o'), ('rx', 'input [1:0] x_i')]:
+        d = tmp_path / module
+        d.mkdir()
+        (d / '6_final.v').write_text(f'module {module} (x);\n{decl};\nendmodule\n')
+        parts[module] = d
+    top = tmp_path / 'top.v'
+    top.write_text('module top ();\nwire a,b;\ntx pfa (.x_o({a,b}));\n'
+                   f'rx pfb (.x_i({wiring}));\nendmodule\n')
+    seams = D.die_seams(D.read_verilog(top)['top'], parts)
+    (key, pairs), = D.seam_groups(seams)
+    assert key == 'pfa->pfb/x_i'
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    for c, result in sta['corners'].items():
+        report = tmp_path / f'{c}.txt'
+        script = D.sta_tcl(str(top), 'top', {}, {}, c, [], str(report), 'flat', 833, [(key, pairs)])
+        loop = script.split('foreach g $OT_SEAMS {', 1)[1].splitlines()[:2]
+        code = f'source {tmp_path}/{c}_seams.tcl\nset fh stdout\nforeach g $OT_SEAMS {{' + '\n'.join(loop) + '\n}\n'
+        report.write_text(subprocess.check_output(['tclsh'], input=code, text=True))
+        bind_seam(result, key, 'x_o', len(pairs))
+        result['seam_pin_sha256'] = D.parse_sta(report)['seam_pin_sha256']
+    r = parent.check(plan, sta, core_receiver='pfb', core_type='cfg7', core_ports=['x_i'],
+                     ring_clocks={'x_i': 'fclk_in_x_i'})
+    assert r['verdict'] == expected, r['ports']
+
+
+@pytest.mark.parametrize('which', ['duplicate_destination', 'duplicate_pair', 'swapped_sources', 'unrelated_lane'])
+def test_matching_counts_do_not_prove_endpoint_identity(which):
+    from die_sta import seam_pin_digest
+    sta = core_sta()
+    add_transfer(sta, 'pfa', 'pfb', 'fclk_in_x_i')
+    pairs = [(f'pfb/x_i[{i}]', f'pfa/x_o[{i}]') for i in range(277)]
+    if which == 'duplicate_destination':
+        pairs[1] = pairs[0][0], pairs[1][1]
+    elif which == 'duplicate_pair':
+        pairs[1] = pairs[0]
+    elif which == 'swapped_sources':
+        pairs[0], pairs[1] = (pairs[0][0], pairs[1][1]), (pairs[1][0], pairs[0][1])
+    else:
+        pairs[0] = pairs[0][0], 'pfa/x_p1_o[0]'
+    sta['corners']['FF']['seam_pin_sha256']['pfa->pfb/x_i'] = seam_pin_digest(pairs)
+    assert check_ring(sta)['verdict'] == 'INCOMPLETE'
