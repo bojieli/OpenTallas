@@ -730,9 +730,8 @@ def _append(path, header, lines):
 
 
 PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
-                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",
+                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
                   "DIE-FIT.tsv",   # R93 N13: decides whether a DIE-BOUND pin may swap a counted unit (die_fit_fits); a change must show in the header
-                  # R50-20: the strict-DRC total reads the marks and the export holds
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
                   "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
                   # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
