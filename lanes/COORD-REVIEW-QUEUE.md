@@ -87219,3 +87219,4 @@ ot_s81hd_lep_pair: PIN-MOVED (rst_n, clk ~246 um) already filed (DIE-LEP-PAIR-12
   - **Next:** the stored PG verdict, then the tier check and record steps. Export only after the tier reads ROUTED.
   - **COUNT-AUDIT told:** rt/current has no `supply_join/`. The Codex handoff already says it (aaa0029b934), so nothing new was posted there.
   - **pvso_t2:** still at iteration 18 (26,980), with no log write in the last 2 h. I cancel oth-ubuntu-4179337-1797698819 by exact id after the iteration-20 line.
+- 2026-12-20 23:40 PST FLEET epyc8 disk 23:40 PST: 98% used, 188 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
