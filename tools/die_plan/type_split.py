@@ -609,7 +609,7 @@ class TypeSplit:
                    "verilog_defines", "port_buf_at_pin", "face_layers", "dead_inputs", "ft_track_frac",
                    "relay_depth", "relay_polylines", "relay_sites", "reset_replicate", "strip_body", "nets", "sources",
                    "id_straps", "private_reset_start_exports", "reset_start_raw_exports", "relay_split",
-                   "dly_alt_pol", "pad_ram", "place_regions"}
+                   "dly_alt_pol", "pad_ram", "place_regions", "pin_tall_rule"}
         unknown = set(t) - handled
         if unknown:
             raise SplitError(f"{self.tn}: unhandled type keys {sorted(unknown)} (extend type_split.py)")
@@ -619,7 +619,9 @@ class TypeSplit:
             o[cut.ax] = cut.ext(i)
             T[i]["outline_um"] = o
             T[i]["hard"] = False
-            for k in ("face_pins_per_um", "face_budget_g2", "landing_base_type",
+            # A landing height override follows the type, including False under a die-wide True.
+            # Omitted overrides stay omitted so each piece continues to inherit the die setting.
+            for k in ("face_pins_per_um", "face_budget_g2", "landing_base_type", "pin_tall_rule",
                       "verilog_defines", "port_buf_at_pin", "face_layers", "ft_track_frac", "sources",
                       "dly_alt_pol"):
                 if k in t:
