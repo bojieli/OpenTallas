@@ -158,3 +158,29 @@ def test_resume_from_floorplan_never_keeps_a_synthesis_that_differs_from_the_rec
     assert KR.auto_plan(str(k), "route", prior=prior) is None        # with and without a floorplan-input edit
     edit(k / "die_bays.tcl", T0 + 900)
     assert KR.auto_plan(str(k), "route", prior=prior) is None
+
+
+def test_repeat_refusal_does_not_bless_edits_between_synthesis_and_floorplan(tmp_path):
+    k = kit(tmp_path)
+    edit(k / "config.mk", T0 + 150)
+    for _ in range(2):
+        assert KR.auto_write(str(k), "route") is None
+        assert not (k / "resume.json").exists()
+    assert "config.mk" not in KR._load_baseline(str(k))
+
+
+def test_rechecking_edited_cts_hook_does_not_advance_to_route(tmp_path):
+    k = kit(tmp_path, "grt")
+    edit(k / "cts_post.tcl", T0 + 450)
+    for _ in range(2):
+        plan = KR.auto_write(str(k), "route")
+        assert plan["start"] == "cts" and "cts" not in plan["reused_steps"]
+    assert "cts_post.tcl" not in plan["input_sha"]
+
+
+def test_known_input_bytes_survive_touch_between_stages(tmp_path):
+    k = kit(tmp_path)
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    t = T0 + 150
+    os.utime(k / "config.mk", (t, t))
+    assert KR.auto_write(str(k), "route")["start"] == "grt"

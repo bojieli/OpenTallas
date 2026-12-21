@@ -1524,7 +1524,8 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
                 if s == "synth":
                     synth_ok = False           # a changed synthesis is never the kept synthesis of a .resume_from floorplan restart
                 break
-    # record the content baseline of every input whose mtime is not newer than the last complete step (trusted unchanged), keeping earlier entries
+    # An input changed after its first reader cannot become a trusted baseline just because
+    # a later step finished. Otherwise retrying the same refused plan can reuse stale outputs.
     nb = dict(base)
     try:
         t_last = max(v["end"] for v in ck["steps"].values() if v.get("end"))
@@ -1536,7 +1537,7 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
             se = (ck["steps"].get(stage.get(rel)) or {}).get("end")
             if se and t <= se + 2:
                 nb[rel] = _sha(os.path.join(K, rel))
-            elif t <= t_last + 2 and rel not in nb:
+            elif not se and t <= t_last + 2 and rel not in nb:
                 nb[rel] = _sha(os.path.join(K, rel))
         # FALSE-DISCARD 12-17: keep the variables config.mk has while its content still equals the recorded sha (newer mtime or not), for config_change_after
         cpath = os.path.join(K, "config.mk")
