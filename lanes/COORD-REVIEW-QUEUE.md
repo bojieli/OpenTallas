@@ -82946,3 +82946,5 @@ E (128 GB, same db a627f983e54b): route_bind drc 0, obstructions 7233 (merged ag
 - 2026-12-21 05:09 PST 04:05 hourly: signed any plan 641 | current 503 (was 641/503 at 03:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-21 05:10 PST FLEET epyc8 disk 05:10 PST: 98% used, 186 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 05:11 PST trend: intel3 scratch2 245373 MB.
+- OPS-LANE 05:13 PST trend: epyc10 scratch2 636554 MB (floor 50 GB), epyc14 scratch2 1683504 MB (floor 150 GB).
+- 2026-12-21 05:13 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
