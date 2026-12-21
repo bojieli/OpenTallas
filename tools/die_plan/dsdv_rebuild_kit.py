@@ -671,12 +671,14 @@ def ff_swap(out, no_ff_swap, src):
 
 
 def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None, keep_source_views=False,
-            allow_view_change=False, view_root=None, accept_lib_change=None, no_ff_swap=False, allow_git_head_views=None):
+            allow_view_change=False, view_root=None, accept_lib_change=None, no_ff_swap=False, allow_git_head_views=None, refresh_budget_geometry=False):
     src, out = Path(src).resolve(), Path(out).resolve()
     new, srcdrv = pick_driver(src, out, driver, rt)
     tn = tn or src.name
     if out.exists():
         raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
+    if refresh_budget_geometry and keep_run:
+        raise ValueError("geometry refresh requires a fresh physical run")
     views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change, accept_lib_change, allow_git_head_views)
     before = tree_shas(src)
     stripped = []
@@ -690,6 +692,9 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     rec = S13.patch(out, taps, max_layer)
     narrow_changed, defines = (set_narrow(out) if narrow else (False, None))
     ffs = ff_swap(out, no_ff_swap, src)
+    if refresh_budget_geometry:
+        from rebuild_budget import refresh
+        budget = refresh(out, plan, tn)
     after = tree_shas(out)
     changed = sorted(k for k in after if k in before and after[k] != before[k])
     added = sorted(k for k in after if k not in before)
@@ -699,6 +704,8 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
                max_routing_layer=max_layer, copied_files=ncopied, plan_taps=len(taps), stack13=dict(clock_taps=rec["clock_taps"], reset_pin_pads=rec["reset_pin_pads"]),
                narrow_requested=narrow, narrow_defines_added=narrow_changed, verilog_defines=defines,
                driver=dict(installed=new, source=srcdrv), macro_views=views, ff_swap=ffs, stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
+    if refresh_budget_geometry:
+        man["budget_geometry"] = budget
     (out / "dsdv_rebuild_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return ok, man
 
@@ -719,6 +726,9 @@ def main(argv=None):
     ap.add_argument("--keep-run", action="store_true")
     ap.add_argument("--driver")
     ap.add_argument("--rt")
+    ap.add_argument("--refresh-budget-geometry", action="store_true",
+                    help="refresh explicit clock tap and outline geometry from the staged plan and check physical pins. "
+                         "Sender-min constraints must match. Requires fresh parent qualification.")
     ap.add_argument("--keep-source-views", action="store_true", help="keep the source kit's macros/ (reproduce an old arm); recorded in the manifest")
     ap.add_argument("--allow-view-design-change", action="store_true", help="take a plan view whose SIZE / MACRO / pin-name set differs from the source kit's")
     ap.add_argument("--accept-lib-change", metavar="REASON", help="take plan .lib files that differ from the kit's current ones (a timing change); "
@@ -730,7 +740,7 @@ def main(argv=None):
                     "working copy lacks from its git HEAD (recorded per row with the commit); without it such views are refused")
     n = ap.parse_args(a)
     ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
-                      n.view_root, n.accept_lib_change, n.no_ff_swap, n.allow_git_head_views)
+                      n.view_root, n.accept_lib_change, n.no_ff_swap, n.allow_git_head_views, n.refresh_budget_geometry)
     c = man["check"]
     print("DSDV_REBUILD %s %s: changed %d added %d; stack13 block %s lef %s; pad hooks %s clock pins %s without hook %s" % (
         "PASS" if ok else "FAIL", n.out, len(man["changed"]), len(man["added"]), c["config_has_stack13_block"], c["stack13_lef"],
