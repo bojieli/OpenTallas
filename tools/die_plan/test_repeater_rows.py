@@ -74,7 +74,7 @@ def test_no_edits_on_source_or_stale_snapshot(tmp_path):
     code = f"""
 source {{{script}}}
 namespace eval ord {{proc get_db_block {{}} {{return block}}}}
-proc repeater_rows::write_snapshot {{f}} {{puts $f different; close $f}}
+proc repeater_rows::write_snapshot {{f mode}} {{puts $f different; close $f}}
 puts [catch {{repeater_rows::apply {{{path}}}}} msg]
 puts $msg
 """
@@ -121,8 +121,8 @@ def test_replay_preflights_entire_plan(tmp_path, extra, error):
     code = f"""
 source {{{script}}}
 namespace eval ord {{proc get_db_block {{}} {{return block}}}}
-proc repeater_rows::write_snapshot {{f}} {{puts $f snapshot; close $f; return {{wire1 1 wire2 1 wire3 1 wire4 1}}}}
-proc repeater_rows::movable {{i}} {{expr {{$i ne "wire3"}}}}
+proc repeater_rows::write_snapshot {{f mode}} {{puts $f snapshot; close $f; return {{wire1 1 wire2 1 wire3 1 wire4 1}}}}
+proc repeater_rows::movable {{i mode}} {{expr {{$i ne "wire3"}}}}
 namespace eval return_branch {{
     proc output {{i}} {{return $i}}
     proc key {{n}} {{return data}}
@@ -160,3 +160,109 @@ def test_conflicting_repeaters_can_use_distinct_sites():
     assert len(moves) == 4
     assert {(u, v) for _, _, _, u, v in moves} == {(500000, y) for y in rows}
     assert all(n not in {"wire0", "wire6"} for n, *_ in moves)
+
+
+def test_short_hops_detour_only_in_opt_in_mode():
+    # The longest hop is 120 um, but the path turns twice.
+    grid = [x for x in case() if x.startswith(("G", "R"))]
+    grid += ["B\t0\t0\t400\t250"]
+    seq = [400000, 300000, 180000, 260000, 360000, 450000, 550000]
+    cells = [f"W\t{x}\t0\t{x+400}\t250\twire{j}" for j, x in enumerate(seq)]
+    blocks = [x.replace("W", "B").rsplit("\t", 1)[0] for x in cells]
+    source = grid + blocks + cells
+    assert not solve(*load(source + ["E", "END"]))
+    moves = solve(*load(source + ["V4N", "END"]))
+    assert moves
+    assert {edit[0] for edit in moves}.isdisjoint({"wire0", "wire6"})
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_v4n_data_guard(tmp_path):
+    code = r"""
+source loop_strip.tcl
+source return_branch.tcl
+source repeater_rows.tcl
+proc obj {id method args} {
+    return [dict get $::test $id $method {*}$args]
+}
+proc put {id args} {
+    interp alias {} $id {} obj $id
+    dict set ::test $id {*}$args
+}
+set stem pd3_i_vport_E_N_vo_d3_161_pvg2_p2_141
+put src getName "u_bound.u_fl_${stem}_i/q\$_DLATCH_N_"
+put dst getName "u_bound.u_${stem}_sg0.q\$_DFF_P_"
+foreach {id name} {src DLLx3_ASAP7_75t_R dst DFFHQNx1_ASAP7_75t_R buf BUFx4_ASAP7_75t_L} {
+    put $id getMaster m$id
+    put m$id getName $name
+}
+foreach {id cell net name io} {q src ni Q OUTPUT a buf ni A INPUT y buf no Y OUTPUT d dst no D INPUT} {
+    put $id getInst $cell
+    put $id getNet $net
+    put $id getIoType $io
+    put $id isClocked 0
+    put $id getMTerm m$id
+    put m$id getName $name
+}
+foreach {id terms} {ni {q a} no {y d}} {
+    put $id getITerms $terms
+    put $id getSigType SIGNAL
+    put $id isDoNotTouch 0
+    put $id isSpecial 0
+    put $id getBTerms {}
+    put $id getName $id
+}
+put buf getName place502557
+put buf getPlacementStatus PLACED
+put buf isDoNotTouch 0
+put buf getITerms {a y}
+put buf findITerm A a
+put buf findITerm Y y
+proc allowed {} {
+    expr {[repeater_rows::movable buf v4n_data] && [repeater_rows::anchors {buf}] eq "src dst"}
+}
+if {![allowed] || [repeater_rows::movable buf]} {error "opt-in failure"}
+set valid $test
+foreach change {
+    {no getITerms {y d extra}} {ni getITerms {q a extra}} {no getBTerms port}
+    {ni getSigType POWER} {no getSigType GROUND} {ni getSigType CLOCK}
+    {ni getName u/rst_n} {no getName VDD} {no getName clk2}
+    {ni isSpecial 1} {no isDoNotTouch 1} {buf isDoNotTouch 1}
+    {buf getPlacementStatus LOCKED} {d isClocked 1} {md getName RESET}
+    {md getName SE} {mq getName QN} {mdst getName ICG}
+    {msrc getName INVx1_ASAP7_75t_R} {dst getName other}
+    {buf getName hold1} {buf getName x/place1}
+} {
+    set test $valid
+    put {*}$change
+    if {[allowed]} {error "unsafe move: $change"}
+}
+set test $valid
+put src getName {u_bound.u_fl_pd3_i_astk_W_u_strip_g_er_chain_u_er_g_owner_N_u_owner_response_data_p_154_pvg2_p1_71_i/q$_DLATCH_N_}
+if {[allowed]} {error "accepted mismatched launch and capture"}
+put dst getName {u_bound.u_pd3_i_astk_W_u_strip_g_er_chain_u_er_g_owner_N_u_owner_response_data_p_154_pvg2_p1_71_sg0.q$_DFF_P_}
+if {![allowed]} {error "matching ASTK pair rejected"}
+puts PASS
+"""
+    script = tmp_path / "guard.tcl"
+    script.write_text(code)
+    test = subprocess.run(["tclsh", script], cwd=Path(__file__).parent,
+                          capture_output=True, text=True, timeout=10)
+    assert test.returncode == 0, test.stderr
+    assert test.stdout.strip() == "PASS"
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+@pytest.mark.parametrize("top,mode", [("other", "v4n_data"), ("kv3_pv_v4n", "typo")])
+def test_mismatched_profile_fails_closed(tmp_path, top, mode):
+    script = Path(__file__).with_name("repeater_rows.tcl")
+    code = f"""
+source {{{script}}}
+namespace eval ord {{proc get_db_block {{}} {{return block}}}}
+proc block {{method}} {{return {top}}}
+puts [catch {{repeater_rows::export {{{tmp_path / "snapshot"}}} {mode}}} msg]
+puts $msg
+"""
+    result = subprocess.run(["tclsh"], input=code, text=True, capture_output=True, timeout=10)
+    assert result.stdout.splitlines() == ["1", "repeater_rows: unsupported mode or design"]
+    assert not result.stderr
