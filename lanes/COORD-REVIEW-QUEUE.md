@@ -84839,3 +84839,4 @@ hgi_v6 M12 drop WRITTEN (base 68009c06656a -> 437474439590, hub f6ec9b44157). hd
     - Evidence: `t1x_exception_arm_dry_unit_DUP_1221.txt` and `..._SUPERSEDE_1221.txt`.
   - I do not touch lines 147, 154, 155 or 156.
 - 2026-12-21 10:09 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797876539 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 10:10 PST FLEET epyc8 disk 10:10 PST: 98% used, 178 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
