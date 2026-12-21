@@ -2983,3 +2983,17 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - DIE-S81-KV's kv3_sys_c file is the schema reference (opentallas.pg_die_obligation.v1).
 - **Running now:** epyc13 S81-OVFSTOP-10/t1x_pg, unit oth-ubuntu-166222-1797835477 (--mem 40, DEF write + pic2, read-only on db ed712f9ec241). The evidence file and its TIED count follow.
 - **The tier-rule question goes to the tier owner (COORD forwards):** why does hub_Wi's 6 unreached pieces count as non-blocking while t1x's 62 terminal-carrying islands block as die_obligation_unproven?
+
+### 12-21 ~02:30 PST changes
+- **t72-combo strict M9 pair LAUNCHED on epyc13, not epyc14.** epyc14 lacks the kit's pinned image asap7lock-ot6-e13-0ccf995a ("NOT-RUN SETUP image ... missing on epyc14"); FLEET-FIX says images are equivalent, but the kit pins the tag. epyc13 has it.
+  - M9 arm **oth-ubuntu-217549-1797835656** (--mem 48, 12 threads); holder oth-ubuntu-217097-1797835656.
+  - Copy epyc13 S81-OVFSTOP-10/m9pair_t72 (#413 plan; 4_cts 52b36ae7fd59dbab in both); "STAGE_RESUME start step 4".
+  - The epyc14 staging copy (721 files verified, plan installed) is left idle.
+  - Prediction/falsifier as registered at 01:00.
+- **t1x die PG evidence:** pic2 run oth-ubuntu-166222-1797835477 on epyc13 (DEF write + pic2), running.
+- **pvso_entry__t2:** the two jobs are not duplicates (01:20 post). Mine ends after its iteration-20 reading unless COORD says now.
+- **t7 counted M11 exception (COORD: I own it):** dry rows sent to COUNT-AUDIT and COORD.
+  - (1) Re-cite arm row 151 from the epyc10 evidence: guarded ow_apply --replace DRY changes exactly line 151, base 27a99f8cc28c. The reason text is host-only changed plus the writer's own added M9-cts and resume.json shas.
+  - (2) The counted --supersede dry on the re-cited file: rc 0, "counted (M11 exception: strict M9 pair, own 6_final.odb)".
+  - Evidence: t7_*_1221.* (hub 9d5a43a39aa). Nothing written; COORD decides the bind.
+- **Orphan BLOCKERS rows** (S81-LEAF-OVF, PREFLOOR, OUTLINE, RELAUNCH-ALL-M9) are taken as owner of record. Units with GRT <= 999 in ORPHAN-BLOCKERS-1221.md get their record steps from me (strict M9 pair if M11) when it lands.
