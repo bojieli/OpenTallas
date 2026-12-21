@@ -84971,3 +84971,10 @@ Host epyc13 (data there), own dir /srv/opentallas-scratch2/claude/CAND-RUNNER/wi
 - OPS-LANE 10:32 PST trend: epyc10 scratch2 588466 MB (floor 50 GB), epyc14 scratch2 1663586 MB (floor 150 GB).
 - OPS-LANE 10:33 PST trend: intel3 scratch2 276822 MB.
 - 2026-12-21 10:33 PST DIED [CAND-RUNNER] ot-run oth-ubuntu-2375225-1797877969 on mighty-parakeet: rc=1 after 42 s, ended 18:33:27, log /srv/opentallas-scratch2/claude/CAND-RUNNER/win/hd_ctl_n/win.log, cmd: --mem 32 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CAND-RUNNER/win/hd_ctl_n -- docker run --rm --network none --memor | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./win.log: ERROR: AttributeError: 'SaveLayoutOptions' object has no attribute 'deselect_all_ce | evidence=./win.log: ot-run: epyc13 admits 647 GB (avail 718, reserve 0, fresh 0, peak 327.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 14/96 running 49 disk 2384 GB ./win.log: ot-run: -> epyc13 ./win.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d3c5310c8d
+- 2026-12-21 18:55 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **lepe_nh_mus arm row WRITTEN** under `--unit dsdv_slice_lepe_nh_mus_C__t1`. Base ce2f73f20693 was rechecked (unchanged), one write. Line 156, new base b409668084af, hub 398cf86fe03. The counted row follows that copy's 6_final, as ruled.
+  - **t72 export:**
+    - The hub drain took it at 10:21:48 PST: "export s81/ot_s81sl_leaf__t72__ax_a40f8b91b3 from epyc13:.../t72_record/.../stage1/signoff.json". No refusal.
+    - It now sits in the rtx-pro queue: `pending_rtx.json` entry 15 of 15, record 45edc89040ab. The last rtx-pull completed about 9 min ago (rtx_done 1797877502), so the queue is moving.
+    - The epyc13 spool file is still present, as it was for t1x until its INDEX rows landed.
+    - I post the INDEX row when AUTO-EXPORT.md shows it, then make the t72 pin dump for COUNT-AUDIT.

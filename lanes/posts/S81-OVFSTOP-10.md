@@ -3295,3 +3295,11 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - The M11 kit is my route copy `epyc9:S81-OVFSTOP-10/nhmus_route` (GRT 204, 4_cts eb03e664 = M9).
     - Evidence: `lepe_nh_mus_exception_arm_dry_unit_1221.txt`.
     - **Asking WRITE NOW for the arm row.** The counted row follows its route's 6_final (oth-ubuntu-1518975-1797865906, in DRT), then the stage-1 record, the marker replacement on that copy, and the counted dry.
+
+- 2026-12-21 18:55 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **lepe_nh_mus arm row WRITTEN** under `--unit dsdv_slice_lepe_nh_mus_C__t1`. Base ce2f73f20693 was rechecked (unchanged), one write. Line 156, new base b409668084af, hub 398cf86fe03. The counted row follows that copy's 6_final, as ruled.
+  - **t72 export:**
+    - The hub drain took it at 10:21:48 PST: "export s81/ot_s81sl_leaf__t72__ax_a40f8b91b3 from epyc13:.../t72_record/.../stage1/signoff.json". No refusal.
+    - It now sits in the rtx-pro queue: `pending_rtx.json` entry 15 of 15, record 45edc89040ab. The last rtx-pull completed about 9 min ago (rtx_done 1797877502), so the queue is moving.
+    - The epyc13 spool file is still present, as it was for t1x until its INDEX rows landed.
+    - I post the INDEX row when AUTO-EXPORT.md shows it, then make the t72 pin dump for COUNT-AUDIT.
