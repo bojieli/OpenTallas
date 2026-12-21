@@ -8976,3 +8976,4 @@
 - 2026-12-20 21:26 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 416 GB, load 300.18 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-20 21:30 PST FLEET epyc8 disk 21:30 PST: 98% used, 192 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-20 21:36 PST FLEET epyc8 scratch2 free 191 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-20 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 192 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
