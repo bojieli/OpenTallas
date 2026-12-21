@@ -263,17 +263,17 @@
  },
  "ot_s81_mu72_lnland.lef": {
   "base_sha256": "ffda109aeb2993191617082565305d816c021fb4093ea6a3bb99d1e6e3e3a325",
-  "sha256": "4d4c05c9236068da1d6ee08fa3e9880e4e89663a08c0425ed7a87726cfc1f2ed",
-  "md5": "d86b1330db7252a29c9b436fdb081011",
+  "sha256": "86a58963a6254aa1ae2e1b7b917c7a5006eb8408f874f39581d22f54df44ffd9",
+  "md5": "11de8a52a1d3e92cefe818da2d408687",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB cdf96f7c0c91 for ot_s81_mu72_lnland (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "Signed ot_s81_mu72_lnland ODB cdf96f7c0c91, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1409 V4 cut OBS), no exposed metal, unchanged pins"
  },
  "ot_s81_mu72_lnland_nst.lef": {
   "base_sha256": "0c347e3a3d10684d1fadade88c57638c64b2d5ac2ff26572ebe48d639f94db24",
-  "sha256": "4688af338b529fafed4e47eb2da3ac78249880d1ba570ee7cf40c44665d2dbd5",
-  "md5": "f65a031a01e079504dc9ecdbbc7f7dfc",
+  "sha256": "7e7386df54dc286fd689ab8be6963321e503448a10ffcf5bd5416565b8b2f5bc",
+  "md5": "141184a08cdf2f2ce14dc786c6401280",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 394a4bcc32e7 for ot_s81_mu72_lnland_nst (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "Signed ot_s81_mu72_lnland_nst ODB 394a4bcc32e7, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1405 V4 cut OBS), no exposed metal, unchanged pins"
  },
  "ot_s81_sstn_payload536.lef": {
   "base_sha256": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
