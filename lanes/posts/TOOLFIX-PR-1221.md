@@ -16,3 +16,7 @@ A2 PR #589 head 65fdb619a687 (toolfix-a2-1221): loud failure + routed_tier_check
 B2 PR #590 head 58ba49f98171 (toolfix-b2-1221): LAUNCH_HOSTS allow-list without epyc11/12 (terminated), refusal before contact, docs, tests. Not merged.
 
 PR D #599 (toolfix-d-1221 193d54c566ff): tests for inert guards #431 #427 #414 #452 #428 (test-only; mutations in the PR text).
+
+PR E #600 (toolfix-e-1221 32f52969f34d): export archives constraint.sdc/sdc_lint.json/config.mk/kit_plan.json/kit_env_provenance.json, loud fail when a live kit lacks any (default; OT_EXPORT_KIT_BINDING=0 relaxes; count risk named in PR).
+PR F #601 (toolfix-f-1221 4cd04c57381d): DIE-FIT.tsv in PUBLISH_INPUTS and REQUIRED_LEDGERS; RELEASE-HISTORY not done (not small).
+PR E #600 re-head b01615b5a40d (default LISTING + KIT-BINDING log line; strict opt-in OT_EXPORT_KIT_BINDING=1; env-var test patches reverted).
