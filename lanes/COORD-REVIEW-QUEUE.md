@@ -87058,3 +87058,28 @@ Private HEAD grouped clock model covers 264 copies using tap-specific estimated 
   - On t1x this is why 8 VSS M7 capc5r stripes stayed NOT_TIED: no group join happened.
   - With the receipt loaded, VDD 31/31 and VSS 31/31 join, and the dry re-judge gives PASS-WITH-DIE-OBLIGATION.
   - Fix either side: ship the receipt dir with rt, or resolve it from the repo the kit was generated from.
+## 2026-12-21 08:2xZ SIGN-QC-HEAD-R2: hd_turn_a pin-plan answers (COORD R92 (1)-(3), EXTRACTED, file evidence)
+CORRECTS my 07:5x post: it is NOT generator drift; it is a different PLAN FILE.
+(1) No generator commit moved the pins.
+  - Probe: COUNT-AUDIT's planports.py logic with RT = the commit's own tools/die_plan, on the repo plan physical/die_plan/s81_head/die_plan.json.
+  - 12-08 commit 88ed8999ceaf and c147f11817fd give the SAME hd_turn_a set: 1137 pins, arst_n at M7 (8.16, 8.608). That equals the Codex kit's plan_pins.json and the b3cef4d1 dump.
+  - c147 tools run on the COUNTED kit's own plan copy (epyc9 HEAD-FIX/hd_turn_a_r2/hd_turn_a/kit_plan.json, sha256 24ed59fea755d023, git blob 82efd4b445b1, found in NO repo commit) give 0 moved pins vs ports_HEAD for hd_turn_a / hd_turn_b / hd_st_turn / hd_spn_end.
+  - The only shortfall is interior pins whose asset prep/NF6/assets/sink_bins_8.json is not in the c147 tree.
+  - The counted kit's plan comes from snapshot kw45/snap_s81_head/s81_head_r18w14a_1130 (prep NF15f / prep_r18w14a_int_1130; referenced by its kit files). The Codex flow-canary (job.sh) generated from the raw repo die_plan.json, i.e. NOT the plan the HEAD types were built to.
+(2) Not special to hd_turn_a: plan drift across HEAD between the repo die_plan.json and the plan of record (c147 tools, repo plan, vs ports_HEAD):
+  - hd_turn_b: 21 missing, 1137/1137 moved
+  - hd_st_turn: 60 missing, 2076/2076 moved
+  - hd_spn_end: 158 missing, 5071/5071 moved
+  Any HEAD kit generated from the raw repo die_plan.json (as the flow-canary does) is built to the wrong pins.
+(3) The HEAD die uses the OLD (plan-of-record) pins.
+  - main physical/die_plan/s81_head/diecomp/die_input.json -> types/hd_turn_a.json (sha 0829f2c89c2b) -> views.lef = /srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d/base/ot_s81hd_turn_a.lef.
+  - That LEF is on intel2, sha256 8a91be7eca3f, matching the record. It has PIN t_i[0] RECT 0 1007.964 0.192 1007.988 and arst_n RECT 8.144 172.384 8.176 173.152: the ports_HEAD / counted-db positions.
+  => b3cef4d1 is not usable at die level; no credit (as ruled).
+REDO COST (Codex ECO on plan-of-record pins), two options:
+  (a) Cheapest: frozen ECO on the COUNTED db 1e604561ba5b. Its only real marker is 1x Lef58EolKeepOut M2 at box [21969,796860,21978,796878] on net u_cland_t_i/u_ring.dch[6].u_dsel/g_srep.dr[1][0].
+      - Kit: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r2/hd_turn_a (exists). Base: AGIdock hd_turn_a__ax_1e604561ba (stage2_kit.tar.gz archived).
+      - Steps: rip-reroute with both nets of the marker pair -> route_bind -> production re-sign -> judged sweep.
+      - About 1-2 h on one host at 64 GB.
+  (b) Rerun the Codex flow-canary with the plan-of-record plan (the counted kit_plan.json + its prep assets), not the raw die_plan.json.
+      - The Codex run took about 33 min synth to 6_final plus about 39 min stage-2 pads close and re-sign (file mtimes 19:48 to 21:00 on 12-20).
+      - About 1.5 h plus a 10 min sweep. Codex owns that arm; one launcher per arm.
