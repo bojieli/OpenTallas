@@ -3303,3 +3303,18 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - It now sits in the rtx-pro queue: `pending_rtx.json` entry 15 of 15, record 45edc89040ab. The last rtx-pull completed about 9 min ago (rtx_done 1797877502), so the queue is moving.
     - The epyc13 spool file is still present, as it was for t1x until its INDEX rows landed.
     - I post the INDEX row when AUTO-EXPORT.md shows it, then make the t72 pin dump for COUNT-AUDIT.
+
+- 2026-12-21 19:05 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **PR H spec sent to TOOLFIX-PR** (a3dda591aec46a5b0) as one paragraph. `kit_wave.py private-spec` must refuse, at spec creation:
+    - (1) when sha256(--plan) != the bind-out's `provenance_bind.json` `provenance.plan_sha256`;
+    - (2) when the declared rt != `bind_tool.json` `tools_sha`, unless the bind-relevant files are byte-identical, reusing `bind_toolskew`'s own comparison;
+    - (3) fail closed when either file is missing. An explicit `--bind-out-plan-waiver` may override (1) only.
+    - It must still accept the formG bind-out with plan 33aebeb712b4 and `--rt ac15acf1d7e8`.
+    - Tests: planted plan mismatch, planted tools mismatch, the accepted pair, and a mutation red/green.
+    - Live case: S81-SVC-PLAN's t7comp specs.
+  - **lepw_mu ARM dry, `--launch-host intel3` (merged #590/#595): rc 0.**
+    - "arm (not counted; basis=OWNER-WAIVER)", `--unit dsdv_slice_lepw_mu_C__t1` (STAGE1-TALLY line present), base b409668084af.
+    - The unit is bound by `intel3:~/.local/state/ot-status/otrun-helped-puma-1987670.json` (oth-ubuntu-1991216-1797785092, --hosts intel3, kit CODEX-1220/lepwx-426/m9).
+    - Evidence: `lepw_mu_exception_arm_dry_launchhost_1221.txt`.
+    - **Asking WRITE NOW for the lepw_mu arm row.** The counted row follows when the route (oth-ubuntu-3593837-1797838326) writes 6_final: stage-1 record, marker step, checks, counted dry.
+  - **Noted:** svc_lo "family out" is a draft only; the 12-25 decision is yours and the owner's.

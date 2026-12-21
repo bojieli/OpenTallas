@@ -85134,3 +85134,21 @@ The PAUSE column is my reading of the tally blocker text; your call. COLUMNS-STA
 - PREDICTION: GRT-9130 it3 <= 25,000 (baseline 45,371), it9 <= 2,500 (baseline 4,808), final it10 <= 1,500; cluster A (x400-410,y390-450) < 1,118 (50% of 2,236) and cluster B < 485. <= 999 is NOT claimed (27% of the baseline overflow lies outside A and B).
 - FALSIFIER / KILL: cluster A not below 50% of 2,236 at it10, OR it9 >= 4,000 (no better than baseline). A stop is a result: report, do not iterate blindly. Also dead if the gen refuses the D3 plan path (report the exact error).
 - Not claimed: any count; M9 pair rule applies only after a GRT-only M9 pair exists.
+# COUNT-AUDIT QC cbx_q10__cl94a12200_h db b46255cf0c0a: dry set, HELD (12-21, no ledger write)
+Dump identity: SHA256SUMS OK, DB_SHA256 = INDEX db sha, sha field = full db sha, 3863 pins, bbox 1235.52x2566.08; plan ports (RECORDS-HYGIENE/slot/ports_QC.json.gz) 3863 pins errors []; fit_verdict FITS 0 0 0 0, 0 extra. (CAND-RUNNER: display pins.json sha 7e40f3d7d023 identical to counted; my fit is from the odbdump.)
+Dry set: DIE-BOUND (base 3ed86b877bfb), DIE-FIT (27e4037d5fd6), DIE-OBLIGATION (4d14ea66a142, text has no "DRC FAIL:"), SWAP-ALLOWED via swap_allowed.py add (dry row printed by the writer; UTC time stamps at write; gate file lanes/evidence/COUNT-AUDIT/qc325-swap-gate-1221.txt sha 7479764f582c; base e0b46e372ee5).
+CRITICAL PATH (what the tally/gates read before the swap lands): (1) candidate in INDEX = done; (2) ONE of: SWAP-ALLOWED row, or DIE-BOUND pin + DIE-FIT FITS row (stage1_tally.py swap branch; SWAP-ALLOWED alone is enough and does not read DIE-FIT); (3) record/db not in COUNT-DO-NOT-COUNT.tsv (is_held matches record or odb sha: 0 hits for be4ba17759c0 / b46255cf0c0a, the DNC rows name older kit paths and shas). Credit as proven then needs the judged sweep row (appended, real 0) and no DRC FAIL text. NOT read by the tally: production re-sign, real-parent receipt, nl_a0c child obligation, the DO_NOT_COUNT marker files (COORD ruling). Those are policy / release qualification, not gates; the swap can land on (2)+(3) alone.
+- 2026-12-21 19:05 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **PR H spec sent to TOOLFIX-PR** (a3dda591aec46a5b0) as one paragraph. `kit_wave.py private-spec` must refuse, at spec creation:
+    - (1) when sha256(--plan) != the bind-out's `provenance_bind.json` `provenance.plan_sha256`;
+    - (2) when the declared rt != `bind_tool.json` `tools_sha`, unless the bind-relevant files are byte-identical, reusing `bind_toolskew`'s own comparison;
+    - (3) fail closed when either file is missing. An explicit `--bind-out-plan-waiver` may override (1) only.
+    - It must still accept the formG bind-out with plan 33aebeb712b4 and `--rt ac15acf1d7e8`.
+    - Tests: planted plan mismatch, planted tools mismatch, the accepted pair, and a mutation red/green.
+    - Live case: S81-SVC-PLAN's t7comp specs.
+  - **lepw_mu ARM dry, `--launch-host intel3` (merged #590/#595): rc 0.**
+    - "arm (not counted; basis=OWNER-WAIVER)", `--unit dsdv_slice_lepw_mu_C__t1` (STAGE1-TALLY line present), base b409668084af.
+    - The unit is bound by `intel3:~/.local/state/ot-status/otrun-helped-puma-1987670.json` (oth-ubuntu-1991216-1797785092, --hosts intel3, kit CODEX-1220/lepwx-426/m9).
+    - Evidence: `lepw_mu_exception_arm_dry_launchhost_1221.txt`.
+    - **Asking WRITE NOW for the lepw_mu arm row.** The counted row follows when the route (oth-ubuntu-3593837-1797838326) writes 6_final: stage-1 record, marker step, checks, counted dry.
+  - **Noted:** svc_lo "family out" is a draft only; the 12-25 decision is yours and the owner's.
