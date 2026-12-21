@@ -11067,7 +11067,7 @@ from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    
 
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
                  host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
-                 prep_dir=None, plan_bundle=True, bind_out_plan_waiver=None):
+                 prep_dir=None, plan_bundle=True):
     """FLOW-PROC-A (FABLE-FLOW-0800 class a): the spec of a PRIVATE kit of die/item = the item's wave spec computed NOW (spec_for + rt tools,
     the same functions launch() uses: env, gen args, flow_tag), with only plan, tree and overlay replaced.  Env values and kit_rtl / gen_args paths
     under the die tree are rewritten to the private tree (those env keys are plan_derived).  ab = ["KEY=VAL" | "KEY=" (unset)] is the deliberate A/B
@@ -11253,80 +11253,34 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if g not in PRIVATE_GOALS:
         raise ValueError(f"--goal {goal!r}: one of {', '.join(PRIVATE_GOALS)}")
     sp["goal"] = g                                       # FLOW-PRIVSPEC-R1 (item 7c): run-item drives the wave stage chain to this goal
-    if bind_out_plan_waiver is not None and not bind_out:
-        raise ValueError("--bind-out-plan-waiver needs --bind-out")
-    if bind_out:
-        _bind_out_checks(sp, bind_out, item=item, waiver=bind_out_plan_waiver)
     return sp
 
 
-def _bind_file_readable(bind_out, name, host, hub, run=subprocess.run):
-    """provenance_bind.json / bind_tool.json of a bind: readable (and valid json) here, else readable on the gen host over ssh (the bind lives where it was made)"""
-    p = Path(str(bind_out)) / name
-    try:
-        json.loads(p.read_text())
-        return True
-    except OSError:
-        pass
-    except ValueError:
-        return False
-    ssh = _ssh(host, hub)
-    if not ssh:
-        return False
-    try:
-        return run(ssh + ["test -r " + shlex.quote(str(p))], capture_output=True, timeout=60).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
-
-
-def _bind_rt_refusal(sp, bind_out, item, run=subprocess.run):
-    """the BIND-GEN-TOOLSKEW refusal run-item's bind_toolskew stage would make, or None.  It IS that stage's comparison: the checker of the spec's own tools rt
-    (tools/die_plan/bind_tool_stamp.py check --bind-out B --tools RT [--plan P --type T], the same arguments run-item passes), run here when the bind is a local dir,
-    else on the gen host.  Same tools_sha, or every bind-relevant generator byte-identical (or a semantic replay that reproduces the bound trees) = accepted."""
-    rt = sp.get("tools_rt")
-    if not rt:
-        return None
-    tsk = Path(str(rt)) / "tools/die_plan/bind_tool_stamp.py"
-    if not tsk.is_file():
-        return None                                      # run-item: "skipped: no checker in this rt"
-    plan = sp.get("plan")
-    args = ["check", "--bind-out", str(bind_out), "--tools", str(rt)]
-    if "semantic_replay" in tsk.read_text() and plan and item:
-        args += ["--plan", str(plan), "--type", str(item)]
-    host, hub = sp.get("gen_host"), sp.get("hub") or PRIVATE_HUB
-    ssh = [] if Path(str(bind_out)).is_dir() else _ssh(host, hub)
-    argv = (ssh + ["python3 -I " + shlex.quote(str(tsk)) + " " + " ".join(shlex.quote(x) for x in args)] if ssh
-            else [sys.executable, "-I", str(tsk)] + args)
-    try:
-        p = run(argv, capture_output=True, text=True, timeout=1800)
-    except (OSError, subprocess.SubprocessError) as e:
-        return f"BIND-GEN-TOOLSKEW check could not run ({type(e).__name__}: {e}); fail closed"
-    if p.returncode == 0:
-        return None
-    return ((p.stdout or "").strip() or (p.stderr or "").strip() or f"bind_tool_stamp check rc {p.returncode}")[:900]
-
-
-def _bind_out_checks(sp, bind_out, item=None, waiver=None, run=subprocess.run):
-    """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669; S81-OVFSTOP-10; COORD): an explicit private --bind-out is checked when the spec is made, not hours later at run-item.
-    (1) FAIL CLOSED: provenance_bind.json and bind_tool.json must be readable (here or on the gen host), naming the file.
-    (2) PLAN: the bind was made from the spec plan (bind_plan_refusal, run-item's own check: provenance plan_sha256, else the plan file its provenance names; an unknown
-        sha is not a refusal there and not here).  Waived only by an explicit COORD reference, recorded in the spec; the waiver never touches (3) or (1).
-    (3) RT: the bind's stamp fits the spec's tools rt: _bind_rt_refusal = run-item's bind_toolskew comparison, so no refusal here that run-item would not make later."""
-    host, hub = sp.get("gen_host"), sp.get("hub") or PRIVATE_HUB
-    for name in ("provenance_bind.json", "bind_tool.json"):
-        if not _bind_file_readable(bind_out, name, host, hub, run):
-            raise ValueError(f"private-spec --bind-out refused: {bind_out}/{name} is missing or unreadable (here and on {host or 'the hub'}); fail closed: "
-                             f"cannot tell which plan / tools the bind was made with.  Bind strictly and pass that dir as --bind-out")
-    why = bind_plan_refusal(sp, run)
-    if why:
-        if waiver is None or not str(waiver).strip():
-            raise ValueError(f"private-spec --bind-out refused: {why}; pass --plan <the plan this bind was made from>, or --bind-out-plan-waiver <COORD ref>")
-        sp.setdefault("private", {})["bind_out_plan_waiver"] = {"ref": str(waiver).strip(), "refused": why[:500]}
-        print(f"private-spec: --bind-out plan check WAIVED by {str(waiver).strip()!r}: {why[:200]}", file=sys.stderr, flush=True)
-    skew = _bind_rt_refusal(sp, bind_out, item, run)
-    if skew:
-        raise ValueError(f"private-spec --bind-out refused: the bind {bind_out} does not fit the spec rt {sp.get('tools_rt')}: {skew}; "
-                         f"declare --rt <the rt the bind was made on> or rebind on this rt (the plan waiver never waives this)")
+def bind_out_spec_check(sp, bind_out, run=subprocess.run):
+    """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
+    REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
+    bind that is a LOCAL dir only, a fail-closed read of provenance_bind.json (the file that check reads): missing, unreadable, empty, {} or [] is refused.  A bind that is not a
+    local dir is left to bind_plan_refusal exactly as run-item calls it.  WARNING only (never a refusal, no gen-host call): the bind's tools_sha (bind_tool.json, local) differs
+    from the spec rt's, unless the spec is a BIND-PIN spec (gen_pins: its generators are the bind's by construction)."""
+    p = Path(str(bind_out))
+    warns = []
+    if p.is_dir():
+        try:
+            prov = json.loads((p / "provenance_bind.json").read_text())
+        except (OSError, ValueError):
+            prov = None
+        if not (isinstance(prov, dict) and isinstance(prov.get("provenance"), dict) and prov["provenance"]):
+            return (f"BIND-OUT-UNREADABLE: {p}/provenance_bind.json is missing, unreadable or empty: private-spec cannot tell which plan the bind was made from (fail closed); "
+                    f"bind strictly and pass that dir as --bind-out", warns)
+        try:
+            stamp = json.loads((p / "bind_tool.json").read_text())
+            bsha, rsha = str(stamp.get("tools_sha") or ""), str(sp.get("tools_sha") or "")
+            if bsha and rsha and bsha[:12] != rsha[:12] and not sp.get("gen_pins"):
+                warns.append(f"WARN rt skew: the bind {bind_out} was made with tools {bsha[:12]}, the spec rt is {rsha[:12]}: run-item may stop at bind_toolskew "
+                             f"(BIND-GEN-TOOLSKEW) or refit the rt; pass --rt {bsha[:12]} or rebind on this rt (not refused here)")
+        except (OSError, ValueError, AttributeError):
+            pass
+    return (bind_plan_refusal(sp, run) or "", warns)
 
 
 def bind_asbuilt(bind_out, src):
@@ -12156,7 +12110,7 @@ def private_spec_cmd(a):
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
                           goal=a.goal, fork_of=fork_src, prep_dir=getattr(a, "prep_dir", None),
-                          plan_bundle=not getattr(a, "no_plan_bundle", False), bind_out_plan_waiver=getattr(a, "bind_out_plan_waiver", None))
+                          plan_bundle=not getattr(a, "no_plan_bundle", False))
         if getattr(a, "priority", None):
             sp["priority"] = a.priority
         if getattr(a, "probe_only", False):
@@ -12269,6 +12223,13 @@ def private_spec_cmd(a):
             return 3
         if verdict == "UNKNOWN":
             print(f"private-spec: WARN {a.die}/{a.item}: {why} (spec written; kit_topology will check)", file=sys.stderr)
+        if a.bind_out:                                    # TOOLFIX-H: run-item's own plan check, now, with the same skips (--allow-bind-stale, reviewed station)
+            _why, _warns = bind_out_spec_check(sp, a.bind_out)
+            for _w in _warns:
+                print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
+            if _why:
+                print(f"private-spec: REFUSED {a.die}/{a.item}: {_why}; or pass --plan <the plan this bind was made from>", file=sys.stderr)
+                return 3
     out = Path(a.out or (AP_DIR / "private_specs" / re.sub(r"[^A-Za-z0-9_.-]", "_", lane or "lane") / f"{a.die}_{a.item}_{time.strftime('%m%d%H%M%S')}"))
     if reuse_early and out.resolve() == Path(sp["kit_rtl_reuse"]["attempt"]):
         print("private-spec: KIT_RTL predecessor and new attempt need distinct spec directories", file=sys.stderr)
@@ -27616,8 +27577,6 @@ def main(argv=None):
     ps_.add_argument("--host", help="gen / place host of the private kit (default: the die gen host with the most headroom now; with --tree the wave pick)")
     ps_.add_argument("--wave-host", action="store_true", help="FLOW-FLEET-R2: keep the wave pick as the home host (no headroom default)")
     ps_.add_argument("--bind-out", help="private strict bind dir (kit_rtl bind_out; default: the wave bind, moved with --tree)")
-    ps_.add_argument("--bind-out-plan-waiver", metavar="COORD-REF", help="TOOLFIX-H: waive the PLAN check of --bind-out (the bind was made from another plan than --plan) under this COORD reference; "
-                     "recorded in the spec; never waives the rt check or the missing-file refusal")
     ps_.add_argument("--stdin", action="store_true", help="BINDOUT-LOUD-1124: keep stdin (default: /dev/null, so a `while read` loop over types is not eaten)")
     ps_.add_argument("--allow-bind-stale", action="store_true", help="KIT-TOPO-STALE-1122: write the spec although the bind probe finds the bind made from another plan")
     ps_.add_argument("--src-manifest", choices=("seal", "on", "off"), help="seal (default with --tree/--fork, FLOW-FLEET-R1): the tree's manifest at gen = parent main sha + "

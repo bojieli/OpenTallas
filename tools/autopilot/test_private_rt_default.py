@@ -62,7 +62,6 @@ def test_same_tree_private_spec_uses_the_explicit_bind_tools(monkeypatch, _no_pl
 
     monkeypatch.setattr(KW, "rt_tools_fields", rt_fields)
     monkeypatch.setattr(KW, "apply_bind_landing", lambda *a, **k: None)
-    monkeypatch.setattr(KW, "_bind_out_checks", lambda *a, **k: None)      # the bind-out checks have their own tests (test_kit_wave_private_bind_plan_1221); this one is about something else
     sp = KW.private_spec(c, D, I, "intel2", bind_out=scoped)
     assert calls == [scoped]
     assert sp["kit_rtl"]["bind_out"] == scoped and sp["tools_rt"] == "/rt/scoped"

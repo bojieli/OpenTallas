@@ -37,7 +37,6 @@ def private_plan(tmp_path, monkeypatch):
     bo.mkdir(parents=True)
     (bo / "provenance_bind.json").write_text(json.dumps({"provenance": {"manifest": str(ab), "plan": str(plan)}}))
     (bo / "native_topology.json").write_text(json.dumps({"asbuilt_sha256": hashlib.sha256(ab.read_bytes()).hexdigest()}))
-    (bo / "bind_tool.json").write_text(json.dumps({"tools_sha": "", "generators": {}}))                 # a bind has its tool stamp (private-spec fails closed without it)
     rt = tmp_path / "rt_die_plan"
     rt.mkdir()
     (rt / "kit_topology.py").write_text(FAKE_KT)
@@ -83,7 +82,6 @@ def test_private_bind_out_on_another_plan_reaches_kit_topology_without_bind_stal
 
 def test_unreadable_bind_keeps_the_wave_inputs_and_says_so(private_plan, monkeypatch, capsys):
     monkeypatch.setattr(KW, "BIND_LANDING_REMOTE", lambda *a: {})
-    monkeypatch.setattr(KW, "_bind_out_checks", lambda *a, **k: None)      # the bind-out checks have their own tests (test_kit_wave_private_bind_plan_1221); this one is about something else
     c = cfg_with_landing()
     sp = KW.private_spec(c, D, I, "intel2", plan=private_plan["plan"], bind_out="/nowhere/bind", host="epyc11")
     assert sp["kit_rtl"]["asbuilt"] == c["dies"][D]["kit_rtl"]["asbuilt"]

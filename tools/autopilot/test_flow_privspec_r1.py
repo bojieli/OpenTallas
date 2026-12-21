@@ -116,8 +116,7 @@ def test_tree_uses_its_own_bind_not_the_wave_bind(rts):
     assert ti["bind_from"] == "in-tree" and "fits the bind stamp" in ti["rt_from"]
 
 
-def test_tree_without_a_bind_is_refused_naming_bind_out(rts, monkeypatch):
-    monkeypatch.setattr(KW, "_bind_out_checks", lambda *a, **k: None)      # the bind-out checks have their own tests (test_kit_wave_private_bind_plan_1221)
+def test_tree_without_a_bind_is_refused_naming_bind_out(rts):
     T = "/srv/lane/tree_nobind"
     with pytest.raises(ValueError) as e:
         KW.private_spec(wave_cfg(), D, I, "intel2", tree=T, probe=probe_of(T), rt_root=rts["root"])
