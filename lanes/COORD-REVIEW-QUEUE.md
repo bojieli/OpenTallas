@@ -88593,3 +88593,27 @@ COUNT-AUDIT-REPAIR-RANK row: 2 real markers, two classes (Lef58EolKeepOut M2; Me
 - 2026-12-21 02:30 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 02:30 PST trend: epyc10 scratch2 550021 MB (floor 50 GB), epyc14 scratch2 1693128 MB (floor 150 GB).
 - 2026-12-21 02:31 PST SMELL [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t6 5_1_grt [GRT] epyc9: overflow 7606 at iteration 10 (> 1000 at iteration >= 10); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m9pair_t6/gen/dsdv_slice_c1x_C__t6/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+## 2026-12-21 13:0xZ SIGN-QC-HEAD-R2: hd_spn pin-access DIAGNOSIS (registered 12:2xZ, read-only, no routing; well inside the 90-min box)
+Run: arm-1 route.tcl cut after its own `pin_access` (same env as step C), counted db copy (sha 1bd3fd857837) read-only, epyc9, 48 GB. Then odb reads.
+- (a) Access points after pin_access: clk_t33 has 12 (clk_t1 12, clk_t32 12, clk_t34 12); taps with 0 APs: NONE of 48. So the pin-access STAGE is fine, which rules out a missing access point at pin_access time.
+- (b) Tracks: an M7 (vertical) track at x 415.584 lies inside the pin (x 415.568-415.6). M6 has 13 tracks across the pin; M8 has 9 horizontal tracks across it.
+- (c) Near the pin:
+  - the tap buffer clk_t33_tb0_d0 (BUFx4) right under it + decap fillers;
+  - NO special wire on M6-M8;
+  - full-width M8 OBSTRUCTIONS (x 0-587.52 um) every 0.08 um across y 1727.62-1728.38, exactly the pin's rows. The block holds 10176 M8 obstructions.
+- (d) Routing layers M2-M9 (ceiling = highest layer with tracks), so not a layer limit; there are no pad-keepout lines.
+- GUIDES (odb, read-only):
+  - clk_t33's net carries 14 stored global-route guides M1..M8. Its M8 guide box [415.53,1727.67,416.1,1728.24] overlaps 7 of those full-width M8 obstructions.
+  - clk_t1's guides stop at M7.
+  - Taps WITH M8 guides: clk_t12, clk_t15..t19, clk_t33 (others, e.g. clk_t1..t11, stop at M7).
+READING (evidence-based, not proven by a router trace):
+- The detailed router meets clk_t33's net with an M8 guide that sits entirely under full-width M8 obstructions. Those obstructions were evidently added after the original route (the counted db routed fine).
+- The router's per-net access selection on the guided layers then has no legal access -> DRT-1231.
+- That is why freezing or unfreezing the tap net (arms 1/2) made no difference. hd_turn_a's taps have no such M8-guide-under-obstruction.
+FIX candidates (each needs COORD; nothing run):
+- (i) Before ot_eco_detailed_route, clear the stored guides of NON-selected nets (or only their M8 guides under obstructions), so the router acts only on the ripped net.
+  - Thaw consequence: wires unchanged (netdiff still byte-compares). But the written db would carry fewer stored guides than the counted db: a db-content difference outside wires that route_bind/netdiff do not check. It must be declared and accepted.
+  - Cost: a 3-line private route.tcl insert + one reroute, about 1.5 h at 64 GB.
+- (ii) the same, but restore the cleared guides before write_db (save, then re-create the guide objects). The written db is then identical except the ripped net. More code (about 20 lines); the cleanest.
+- (iii) leave hd_spn and the other tap-heavy units (slw_st_a_v1 365 taps, sle_st_a_v2 245) to a full-flow repair.
+- The same check (tap nets with M8 guides under M8 obstructions) can screen every candidate read-only before launch.
