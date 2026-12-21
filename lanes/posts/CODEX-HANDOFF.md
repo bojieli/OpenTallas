@@ -2817,3 +2817,9 @@ E8 Ben 92/16.25 incl Turn A and Turn B RAM, Turn B disk 2.5 additional. DFIX34 N
 
 KV Wi fixed1 E9 128GiB 8T 40GB serial row rebind all 93 types/175 partitions, substitutes for T48 if eligible. Coordinate existing T7 and other earlier claims first. Require fresh host guards and exact tool snapshot 197d7ff7c884cb911dc8714c00ca216443f95255 or verified successor. No simultaneous Wi T48 slot.
 #538 corrected scoped fixed-depth checks, verified and merged. 138 verified merges. E8 Ben 92/15.75 inclusive TurnA plus 2.5 TurnB disk, further cold archival in progress. GESCAPE36 GRT exit0, no global overflow, 3838 bays clear. GLINE37 GRT and GESCAPE post timing live. DROBUST34 DRT 16893→997→389→15→8, iter5 includes recurrent 2 M3 pocket shorts. QC326 E7 zero final global-table overflow with 13812 selected nets and 368238 unchanged wires. Four retained report markers on frozen unrelated wires under review. No stage promotion.
+
+## 2026-12-21 10:50:35 UTC
+
+QC328 COMBO13 PLACE epyc13 96G 8T 62a63c2c5c53ca03b60193ba9def3022c474b6cfc9635d95438fc24c521bf4f6
+
+Supersedes prior attempt with confirmed release of QC337. 97G total pending with host charge, fresh eligibility required. #539 merged cd8868409513, 139 verified merges. E8 Ben now 13.25GiB disk incl TurnA following verified cold archival, plus TurnB 2.5 separately. GESCAPE36post28 TT setup +83.111, modeled hold +3.054 TT and +3.003 FF, electrical slew remains. DROBUST34 iter10 two M3 shorts confirmed on same inverter. HEAD pending sweep database 4a981d6631ad native v3 zero block-pin shorts, pins 1164, sweep receipt only.
