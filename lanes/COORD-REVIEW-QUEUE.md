@@ -85413,3 +85413,13 @@ CAVEAT for COUNT-AUDIT/COORD: signoff.json is byte-identical so it still cites t
 - 2026-12-21 12:03 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 7 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbn_q00__cl622f65d2: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type  | qwen_compute/coll_core: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type  | qwen_compute/sle_su_l0__cl086d85ba: CAUSE-CAP [owner QC-INT-R3]: attempt 1 failed on UNCLASSIFIED|stack13_ceiling|unclassified failure @stackN_ceiling (see log): LAUNCH-REFU and 1 automatic relaun | qwen_compute/sle_su_l0__cl7a55c676: CAUSE-CAP [owner QC-INT-R3]: attempt 2 failed on UNCLASSIFIED|stack13_ceiling|unclassified failure @stackN_ceiling (see log): LAUNCH-REFU and 1 automatic relaun | qwen_compute/slw_su_l0__cl1a1c1f8f: CAUSE-CAP [owner QC-INT-R3]: attempt 1 failed on UNCLASSIFIED|stack13_ceiling|unclassified failure @stackN_ceiling (see log): LAUNCH-REFU and 1 automatic relaun | qwen_compute/slw_su_l0__cl1e5219ea: CAUSE-CAP [owner QC-INT-R3]: attempt 1 failed on UNCLASSIFIED|stack13_ceiling|unclassified failure @stackN_ceiling (see log): LAUNCH-REFU and 1 automatic relaun | qwen_compute/slw_su_l0__cl76fb247e: CAUSE-CAP [owner QC-INT-R3]: attempt 2 failed on UNCLASSIFIED|stack13_ceiling|unclassified failure @stackN_ceiling (see log): LAUNCH-REFU and 1 automatic relaun
 - OPS-LANE 12:03 PST trend: epyc10 scratch2 605845 MB (floor 50 GB), epyc14 scratch2 1660870 MB (floor 150 GB).
 - OPS-LANE 12:03 PST trend: intel3 scratch2 278519 MB.
+- 2026-12-21 12:05 PST FLEET HOSTS TABLE 2026-12-21 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 886 / 1007 | 3554 | 13.54 / 96 | ? / ? | -
+  epyc8 | 836 / 1007 | 170 | 3.47 / 96 | ? / ? | -
+  epyc9 | 821 / 1007 | 1247 | 24.73 / 96 | ? / ? | -
+  epyc10 | 676 / 1007 | 591 | 25.44 / 96 | ? / ? | -
+  epyc13 | 732 / 1007 | 2396 | 22.70 / 96 | ? / ? | -
+  epyc14 | 545 / 1007 | 1621 | 15.69 / 96 | ? / ? | -
+  intel3 | 765 / 1007 | 271 | 32.14 / 112 | ? / ? | -
+  intel2 | 511 / 1007 | 215 | 150.77 / 112 | ? / ? | -
