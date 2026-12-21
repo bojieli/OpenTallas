@@ -339,15 +339,18 @@ def _v4n():
     astk = "i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p"
     chunks[0].update(bus=vport, bits=256, base=131, lead=4, ram_d=127, trail=0, resid=896)
     chunks[2].update(bus=astk, bits=128, base=60, lead=5, ram_d=55, trail=0, resid=928)
-    pins = [(vport, bit, "M5", 493.63, 0, "S") for bit in range(544)]
-    pins += [(astk, bit, "M4", 2160, 1462.2, "E") for bit in range(1025)]
-    clocks = [(f"clk{n}", 5, n) for n in range(174)]
+    pins = [(vport, bit, "M5", 493.63 + (bit - 271.5) * .048, 0, "S") for bit in range(544)]
+    pins += [(astk, bit, "M4", 2160, 1462.2 + (bit - 512) * .048, "E") for bit in range(1025)]
+    t["clock"] = {"edge_clocks": [{"port": f"fclk{n}"} for n in range(12)]}
+    names = ["clk", "arst_n", "start_i"] + [f"clk_t{n}" for n in range(1, 144)] + [f"clk_c{n}" for n in range(16)]
+    clocks = [(name, 5, n) for n, name in enumerate(names + [f"fclk{n}" for n in range(12)])]
+    t["clock"]["taps"] = [{"name": n, "xy": [x, y]} for n, x, y in clocks if n == "clk" or n.startswith("clk_t")]
     geom = kr.type_geom(t, pins, clocks)
     geom["centre"] = dict.fromkeys((v for ch in chunks for v in ch["cores"]), (1080, 691.2))
     return chunks, t, pins, clocks, geom, kr.cfg_of(t)
 
 
-def test_v4n_channel_sites():
+def test_v4n_channel_sites(tmp_path):
     import copy
     import macro_grid_snap as snap
     args = _v4n()
@@ -364,17 +367,23 @@ def test_v4n_channel_sites():
             for u, d, v, _, x, y, o in kr.macros_of(args[0])]
     placed, _ = snap.snap_all(rows, args[1]["outline_um"], tracks, env={})
     kr.check_v4n_snaps(placed, tracks)
+    with pytest.raises(ValueError, match="missing or unexpected"):
+        kr.check_v4n_snaps(placed[:3], tracks)
     with pytest.raises(ValueError, match="unexpected snap"):
         kr.check_v4n_snaps(rows, tracks)
     with pytest.raises(ValueError, match="off-track"):
         kr.check_v4n_snaps(placed, {})
+    broken = tmp_path / "no_clk.lef"
+    broken.write_text(placed[0]["lef"].read_text().replace("PIN clk", "PIN r_ce_in").replace("END clk", "END r_ce_in"))
+    with pytest.raises(ValueError, match="off-track"):
+        kr.check_v4n_snaps([dict(p, lef=broken) for p in placed], tracks)
     placed[1]["x"], placed[1]["y"] = placed[0]["x"], placed[0]["y"]
     with pytest.raises(ValueError, match="clearance"):
         kr.check_v4n_snaps(placed, tracks)
 
 
 @pytest.mark.parametrize("edit", ["profile", "missing", "duplicate", "clock", "age", "cores", "stale", "macro",
-                                  "keepout", "band", "hop", "missing_tail"])
+                                  "keepout", "band", "hop", "missing_tail", "net", "bounds", "layer", "edge", "alias", "shift"])
 def test_v4n_channel_drift(edit):
     args = _v4n()
     rows, t, pins, clocks, geom, c = args
@@ -386,6 +395,18 @@ def test_v4n_channel_drift(edit):
         pins[1] = pins[0]
     elif edit == "clock":
         clocks.pop()
+    elif edit == "net":
+        clocks[-1] = ("other", *clocks[-1][1:])
+    elif edit == "alias":
+        clocks[0] = ("clk", *clocks[3][1:])
+    elif edit == "shift":
+        clocks[0] = ("clk", 50, 50)
+    elif edit == "bounds":
+        clocks[-1] = (clocks[-1][0], -1, -1)
+    elif edit == "layer":
+        pins[0] = (*pins[0][:2], "M19", *pins[0][3:])
+    elif edit == "edge":
+        pins[0] = (*pins[0][:4], 1, "S")
     elif edit == "age":
         rows[0]["lead"] += 1
     elif edit == "cores":

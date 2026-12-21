@@ -318,16 +318,30 @@ def _v4n_channel(chunks, t, pins, clocks, geom, c):
             or len(chunks) != 8 or any(ch.get("kind") or ch.get("dead") for ch in chunks)
             or (c["grid_um"], c["edge_um"], c["clear_um"], c["hop_um"]) != (4.32, 20, 20, 300)):
         raise ValueError("v4n_channel requires the eight-ring V4n profile")
-    if len(clocks) != 174 or len({name for name, x, y in clocks if math.isfinite(x) and math.isfinite(y)}) != 174:
-        raise ValueError("v4n_channel missing clock or reset sites")
+    w, h = geom["outline"]
+    required = {"clk", "arst_n", "start_i"} | {f"clk_t{j}" for j in range(1, 144)} | {f"clk_c{j}" for j in range(16)}
+    required.update(edge["port"] for edge in t.get("clock", {}).get("edge_clocks", []))
+    if (len(clocks) != 174 or len(required) != 174
+            or {name for name, x, y in clocks if 0 <= x <= w and 0 <= y <= h} != required):
+        raise ValueError("v4n_channel missing or invalid clock or reset sites")
+    loc = {name: (x, y) for name, x, y in clocks}
+    if len(set(loc.values())) != len(loc):
+        raise ValueError("v4n_channel overlapping clock sites")
+    # The 144 die taps snap from their plan centres to the M7 grid.
+    taps = {tap["name"]: tap["xy"] for tap in t["clock"].get("taps", []) if tap["name"] in required}
+    if len(taps) != 144 or any(max(abs(x - a), abs(y - b)) > .032001
+                               for n, (x, y) in taps.items() for a, b in [loc[n]]):
+        raise ValueError("v4n_channel missing or shifted die taps")
     for i, ch in enumerate(chunks):
         if ch["inst"] != f"u_pdram_{i}" or ch["physical_inst"] != f"u_bound.u_pdram_{i}.g_b[0].u_m":
             raise ValueError("v4n_channel changed instance order")
     for i, (bus, width, face, donor, trial, snapped) in _V4N_CHANNEL.items():
         ch = chunks[i]
-        bits = [bit for name, bit, layer, x, y, side in pins if name == bus and side == face
-                and math.isfinite(x) and math.isfinite(y)]
-        if sorted(bits) != list(range(width)) or sum(name == bus for name, *_ in pins) != width:
+        group = [pin for pin in pins if pin[0] == bus]
+        sites = {(layer, x, y) for _, bit, layer, x, y, side in group if side == face and type(bit) is int
+                 and ((side == "S" and layer in ("M5", "M7") and y == 0 and 0 <= x <= w)
+                      or (side == "E" and layer in ("M4", "M6") and x == w and 0 <= y <= h))}
+        if len(sites) != width or sorted(p[1] for p in group) != list(range(width)):
             raise ValueError(f"v4n_channel incomplete pins for {bus}")
         stages = tuple(ch[k] for k in ("bits", "base", "lead", "ram_d", "trail", "resid"))
         expected = (256, 131, 4, 127, 0, 896) if i == 0 else (128, 60, 5, 55, 0, 928)
@@ -366,13 +380,20 @@ def check_v4n_snaps(placed, tracks):
         if not spec or p["inst"] in boxes:
             raise ValueError("v4n_channel missing LEF or duplicate placed instance")
         boxes[p["inst"]] = snap._box(spec, p["x"], p["y"], p["o"])
+    rams = {p["inst"] for p in placed if p["master"] == MACRO and p["inst"].startswith("u_bound.u_pdram_")}
+    if rams != {f"u_bound.u_pdram_{i}.g_b[0].u_m" for i in range(8)}:
+        raise ValueError("v4n_channel missing or unexpected delay RAM")
+    buses = {"r_addr_in": 7, "w_addr_in": 7, "rr_addr": 14, "rr_en": 2, "cr_en": 2,
+             "cr_sel": 16, "wd_in": 256, "w_mask_in": 256, "rd_out": 256}
+    pins = {"clk", "r_ce_in", "w_ce_in"} | {f"{n}[{i}]" for n, w in buses.items() for i in range(w)}
     for i, entry in _V4N_CHANNEL.items():
         name = f"u_bound.u_pdram_{i}.g_b[0].u_m"
         row = next((q for q in placed if q["inst"] == name), None)
         if not row or row["master"] != MACRO or row["o"] != "R0" or [row["x"], row["y"]] != entry[5]:
             raise ValueError(f"v4n_channel unexpected snap for {name}")
         spec = specs[row["lef"], MACRO]
-        if (tuple(spec[:2]) != MACRO_UM or not spec[2] or any(p[1] not in tracks for p in spec[2])
+        if (tuple(spec[:2]) != MACRO_UM or len(spec[2]) != len(pins)
+                or {pin[0] for pin in spec[2] if pin[1] in tracks} != pins
                 or any(snap.off_track(spec, row["x"], row["y"], "R0", tracks).values())):
             raise ValueError(f"v4n_channel off-track pins on {name}")
         if not _free(boxes[name], [box for n, box in boxes.items() if n != name], 20):
