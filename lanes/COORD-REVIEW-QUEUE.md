@@ -84996,3 +84996,18 @@ FALSIFIER: any marker reproduces or a new one appears; n_changed != 4 or an unre
 - OPS-LANE 10:37 PST trend: epyc10 scratch2 588443 MB (floor 50 GB), epyc14 scratch2 1661891 MB (floor 150 GB).
 - 2026-12-21 10:37 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 3 GB, top writers 4 h: COLUMNS-STAGE2 38 GB, moved 19 GB, SIGNOFF-CENSUS 14 GB, S81-LEAF-OVF 5 GB, SIGN-QC-HEAD-R2 3 GB | epyc7 freed 0 GB, top writers 4 h: KV-PV-REBUILD 14 GB, SIGNOFF-CENSUS 9 GB, COLUMNS-STAGE2 5 GB, CODEX-HD-SPN-SPLIT-1221 5 GB, CODEX-SVCHI-1220 4 GB | epyc8 freed 0 GB, top writers 4 h: CODEX-BK6-1221-R2 14 GB, CODEX-C147PAIR-1220 4 GB, S81-WIDEN-BIND 4 GB, CODEX-DSDV-1220 2 GB, explorer-2-work 1 GB | epyc9 freed 0 GB, top writers 4 h: KV-PV-STRAP 19 GB, CODEX-SVCHI-1220 7 GB, CODEX-QC337-MINIMAL-1221 6 GB, CODEX-QC325-1220 2 GB, S81-OVFSTOP-10 1 GB | epyc10 freed 0 GB, top writers 4 h: KV-HUBC 22 GB, KV-PV-REBUILD 8 GB, CODEX-KV-PV14-1221 7 GB, explorer-store-r1 4 GB, SWEEP-RUNNER 3 GB | epyc13 freed 0 GB, top writers 4 h: MERGED-DRC 64 GB, CODEX-LEAF-1220 18 GB, KV-PV-REBUILD 11 GB, explorer-store-r1 5 GB, S81-OVFSTOP-10 2 GB | epyc14 freed 0 GB, top writers 4 h: CODEX-LEAFT2-CLOCK-1220 3 GB, SWEEP-RUNNER 2 GB, KITLESS-ECO 2 GB, SIGNED-DRC-SWEEP2 0 GB, ADOPT-LANE 0 GB | intel3 freed 0 GB, top writers 4 h: KV-PV-REBUILD 16 GB, SIGNED-DRC-SWEEP2 7 GB, SWEEP-RUNNER 1 GB, CODEX-DSDV-1220 1 GB, AUTO-CLOSE 0 GB | FAILED UNITS: none
 - OPS-LANE 10:38 PST trend: intel3 scratch2 276623 MB.
+- 2026-12-21 10:39 PST FLEET-FIX: PENDING-LOST table (11 units; source: rtx pass logs 07:20-10:25 PST + hub ledger.json + pending_lost.txt; I touched none)
+  unit | die | source host | why lost (pending_lost.txt) | ledger verdict | record sha12
+  cbx_q10__cl89936551__ax_71edf2e605 | qwen_compute | epyc13 | source gone (kit-wave qwen_compute_qc_r002t_1205 item) | NOT SIGNED | 14568ce32ac1
+  cbx_q10__cl94a12200_h__ax_d13322e557 | qwen_compute | epyc10 | tar failure, source missing | NOT SIGNED | 053c40189476
+  sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304__ax_d9aa73be31 | qwen_compute | epyc8 | tar failure, source missing | SIGNED | 54df8aadde3d
+  col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760__ax_ae1cc41dc1 | s81 | epyc13 | source gone (CODEX-VISUAL-1212 worker recu2) | NOT SIGNED | 42ad4d05b76c
+  dsfd_node_LLd__ax_d68ed7431a | s81 | epyc10 | native/ base deleted, record demoted to diagnostic 11-27 (COORD 12-16) | SIGNED | 0e654ef057c9
+  dsfd_node_LLfd__ax_08a0b4869b | s81 | epyc10 | same as LLd | SIGNED | 2237431c07ab
+  dsfd_node_LLfu__ax_486a264b03 | s81 | epyc10 | same as LLd | SIGNED | 62ff9b48a574
+  dsfd_node_NNfu__ax_f0c1cd453b | s81 | epyc2 | epyc2 terminated host | SIGNED | 14cee1e4ac4c
+  gunit__t1__ax_6d487af902 | s81 | epyc7 | source gone (CODEX-VISUAL-1212 pad4 recu2) | NOT SIGNED | cf0bec8a2323
+  ot_s81sl_leaf__t33__ax_a4a4ef47d1 | s81 | epyc7 | source gone (CODEX-VISUAL-1212 variant t33) | NOT SIGNED | 953ecccef97e
+  ot_s81sl_leaf__t52__ax_603bdb1b76 | s81 | epyc7 | source gone (CODEX-VISUAL-1212 variant t52) | NOT SIGNED | 288792bee125
+  All 11 have ledger state "meta" (AGIdock metadata exported, rtx full copy never made). The three qwen_compute units: two cbx_q10 are NOT SIGNED in their own signoff.json; sle_hc0__cl929603c0 is SIGNED: COUNT-AUDIT must say whether it is a counted/proven unit (it may now be counted by another record).
+  12 vs 11: pending_lost.txt has exactly 11 lines and the logs show 11 distinct PENDING-LOST units. My earlier "12" was a miscount of mine; the twelfth thing in that pass is a different line, "signoff source holds another record, unit not copied" for qwen_compute/cbx_q10__cl89936551_h__ax_7a27d05e65 (not lost: a different record now sits at its path).
