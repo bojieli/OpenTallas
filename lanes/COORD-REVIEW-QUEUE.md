@@ -87167,3 +87167,4 @@ EXTRACTED unless marked ESTIMATE.
   - **Prediction:** DRT completes with final violations between 0 and 50 (lepw_mus siblings ended at 16–41), and the runner reaches the signoff result. Peak ≤ 88 GB. Wall about 6–12 h.
   - **Falsifiers:** final DRT violations > 100, a DRT abort or OOM, or peak > 88 GB. Any of these I post as is.
   - **Counted exception row:** it needs this run's own 6_final.odb and the WAIVER-AUTH expiry fix (`2026-12-23T23:59:00Z`). I bring the dry diff once both exist.
+- OPS-LANE 23:34 PST trend: intel3 scratch2 314172 MB.
