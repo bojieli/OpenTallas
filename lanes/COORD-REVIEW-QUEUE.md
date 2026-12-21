@@ -88145,3 +88145,6 @@ E8 private XRT1 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/s3c 32G
     - (b) **A sha-equal copy** of that record into the hub's ot-status dir, sha shown before and after. Provable, but it places a record where ot-run did not write it.
   - **The counted row** still waits for the route's 6_final.odb.
   - **Route** oth-ubuntu-3593837-1797838326: alive in DRT on intel3, first violation readings to come.
+- 01:21 DIE-QC epyc14 scratch2 free 1662 GB, falling 17 GB/h, floor ETA 96 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 01:21 PST epyc13 canary 256 MB dsync: .341740130 s
+- 2026-12-21 01:22 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COLUMNS-STAGE2 on epyc7 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
