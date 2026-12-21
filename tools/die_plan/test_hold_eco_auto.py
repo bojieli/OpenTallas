@@ -15,7 +15,6 @@ import hold_eco_internal as H  # noqa: E402
 import eco_loop  # noqa: E402
 
 PLAN = HERE / "post_route_drv/hold_eco_internal_plan.tcl"
-OPENROAD = os.environ.get("OPENROAD_BIN") or shutil.which("openroad")
 
 
 def tcl(script):
@@ -80,7 +79,6 @@ class Wiring(unittest.TestCase):
         self.assertIn('env["OT_PRD_HOLD_TARGETED"] = "1"', (HERE / "eco_loop.py").read_text())
 
 
-@unittest.skipUnless(OPENROAD, "OpenROAD required")
 class AutoPlanSta(unittest.TestCase):
     def test_port_paths_get_no_cells_internal_ones_do(self):
         sys.path.insert(0, str(HERE.parent))
@@ -97,7 +95,7 @@ class AutoPlanSta(unittest.TestCase):
                  "set_output_delay -clock clk -min 0 [all_outputs]\nset_output_delay -clock clk -max 0.1 [all_outputs]\n"
                  f"source {PLAN}\nset n [ot_hei_auto_plan {{}} {{}} {d}/plan.tsv]\nputs \"AUTO n=$n\"\nexit\n")
             (d / "t.tcl").write_text(s)
-            p = subprocess.run([OPENROAD, "-no_init", "-exit", str(d / "t.tcl")], capture_output=True, text=True, timeout=60)
+            p = subprocess.run([*F.fixture_openroad(d, PLAN), "-no_init", "-exit", str(d / "t.tcl")], capture_output=True, text=True, timeout=60)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             rows = H.read_plan((d / "plan.tsv").read_text())
             names = [e for e, _ in rows]

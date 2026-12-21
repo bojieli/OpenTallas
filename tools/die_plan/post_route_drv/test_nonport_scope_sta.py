@@ -1,6 +1,6 @@
 """Functional OpenSTA paths: input->register, register->output, macro->register.
 
-No P&R or timing thresholds are changed. The tiny Liberty models a clocked
+The fixture uses explicit Liberty reference percentages for OpenSTA. The tiny Liberty models a clocked
 macro and a standard flop; the same real timing graph is queried before,
 during and after the production repair-scope helper.
 """
@@ -11,9 +11,33 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-OPENROAD = shutil.which("openroad")
+IMAGE = "openroad/orfs:asap7lock"
+
+
+def fixture_openroad(tmp, *sources):
+    """Prefer an explicit binary, then the installed ORFS image, then PATH.
+
+    The old distro build crashes parsing empty output connections and lacks
+    set_mode. Select once before the test. A failed run is always a failure.
+    """
+    if binary := os.environ.get("OPENROAD_BIN"):
+        return [binary]
+    if docker := shutil.which("docker"):
+        found = subprocess.run([docker, "image", "inspect", "--format", "{{.Id}}", IMAGE],
+                               capture_output=True, text=True, timeout=10)
+        if found.returncode == 0:
+            cmd = [docker, "run", "--rm", "--pull=never", "--network=none",
+                   "--cpus=1", "--memory=1g", "--memory-swap=1g",
+                   "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{tmp}:{tmp}"]
+            for path in sources:
+                cmd.extend(["-v", f"{path}:{path}:ro"])
+            return [*cmd, found.stdout.strip(), "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"]
+    if binary := shutil.which("openroad"):
+        return [binary]
+    raise unittest.SkipTest("OpenROAD required for functional STA fixture")
 
 
 def cell(name, area):
@@ -43,6 +67,14 @@ def cell(name, area):
 
 LIB = ('''library (fixture) {
   delay_model : table_lookup;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  slew_lower_threshold_pct_rise : 20;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_upper_threshold_pct_fall : 80;
   time_unit : "1ns";
   voltage_unit : "1V";
   current_unit : "1mA";
@@ -88,7 +120,6 @@ def production_helper(mm):
     return text[text.index("proc ot_prd_hold_scope {body}"):text.index("\nset args [list -hold_margin")]
 
 
-@unittest.skipUnless(OPENROAD, "OpenROAD required for functional STA fixture")
 class NonportSTA(unittest.TestCase):
     def run_graph(self, scope, mm=False, body_error=False, extra_env=None):
         with tempfile.TemporaryDirectory(prefix="nonport-sta-") as td:
@@ -141,7 +172,7 @@ set_output_delay -clock clk -max 0.100 [all_outputs]
                 script += 'if {[sta::cmd_mode_name] ne "tc"} {error "entry mode not restored"}\n'
             script += "exit\n"
             (d / "fixture.tcl").write_text(script)
-            p = subprocess.run([OPENROAD, "-no_init", "-exit", str(d / "fixture.tcl")],
+            p = subprocess.run([*fixture_openroad(d), "-no_init", "-exit", str(d / "fixture.tcl")],
                                capture_output=True, text=True, timeout=30)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr + "\n" + script)
             self.assertTrue((d / "after.rpt").is_file(), p.stdout + p.stderr)
@@ -190,6 +221,27 @@ set_output_delay -clock clk -max 0.100 [all_outputs]
             for mm in (False, True):
                 before, during, _ = self.run_graph(None, mm=mm, extra_env=env)
                 self.assertEqual(before, during, env)
+
+class FixtureOpenRoad(unittest.TestCase):
+    def test_explicit_binary_wins(self):
+        with patch.dict(os.environ, OPENROAD_BIN="/custom/openroad"), patch.object(subprocess, "run") as run:
+            self.assertEqual(fixture_openroad("/tmp/x"), ["/custom/openroad"])
+            run.assert_not_called()
+
+    def test_image_local_and_pinned_by_id(self):
+        with patch.dict(os.environ, OPENROAD_BIN=""), patch.object(shutil, "which", return_value="docker"), \
+                patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "sha256:abc\n")) as run:
+            cmd = fixture_openroad("/tmp/x", "/plan.tcl")
+            self.assertEqual(run.call_args.args[0][:3], ["docker", "image", "inspect"])
+            self.assertEqual(run.call_count, 1)
+            for flag in ("--pull=never", "--network=none", "sha256:abc", "/plan.tcl:/plan.tcl:ro"):
+                self.assertIn(flag, cmd)
+
+    def test_missing_image_uses_path(self):
+        with patch.dict(os.environ, OPENROAD_BIN=""), patch.object(shutil, "which", side_effect=["docker", "ord"]), \
+                patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1)):
+            self.assertEqual(fixture_openroad("/tmp/x"), ["ord"])
+
 
 if __name__ == "__main__":
     unittest.main()
