@@ -1409,7 +1409,29 @@ def test_launch_host_outside_the_fleet_is_refused_and_never_contacted(stopped, m
 
 
 def test_launch_hosts_are_the_hub_and_the_build_hosts():
-    assert X.LAUNCH_HOSTS == {"intel2", X.HUB_HOSTNAME, "intel3", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"}
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import auto_export
+    assert X.LAUNCH_HOSTS == set(auto_export.HOSTS) | {X.HUB_HOST, X.HUB_HOSTNAME}        # derived from the exporter's list, not a copy
+    assert X.LAUNCH_HOSTS.isdisjoint({"epyc11", "epyc12"}) and {"intel3", "epyc14", "intel2"} <= X.LAUNCH_HOSTS
+
+
+def test_unreadable_fleet_list_leaves_only_the_hub(monkeypatch):
+    monkeypatch.setattr(X.Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(OSError("gone")))
+    assert X._fleet_hosts() == ()
+
+
+@pytest.mark.parametrize("host", ["INTEL3", "Epyc14", "EPYC7", "Intel2"])
+def test_launch_host_names_are_exact_not_case_folded(stopped, monkeypatch, capsys, host):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "client-node")
+    contacted = []
+
+    def run(argv, **kw):
+        contacted.append(argv[-2])
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+
+    refused(capsys, "LAUNCH-HOST", waive(m11, m9, exc, "--launch-host", host, "--dry-run", fs9=X.Fs("epyc14", run)))
+    assert host not in contacted
 
 
 def test_injected_launch_reader_is_used_and_must_match_the_host(stopped, monkeypatch, capsys):

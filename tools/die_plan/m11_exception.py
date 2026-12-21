@@ -1123,7 +1123,23 @@ def counted_args(args, fs, kit, unit, relay_db=None):
 
 
 # TOOLFIX-B 12-21 (review B2): the hosts an M9 unit can be launched from: the hub (alias or own host name) and the build hosts.  Nothing else is contacted or read.
-LAUNCH_HOSTS = frozenset(["intel2", HUB_HOSTNAME, "intel3"] + ["epyc%d" % i for i in (7, 8, 9, 10, 13, 14)])   # tools/autopilot/auto_export.py HOSTS; epyc11/12 are terminated (fleet/host_caps.TERMINATED_HOSTS)
+def _fleet_hosts():
+    """the host names of tools/autopilot/auto_export.py HOSTS, read as a literal from that file (not imported: it pulls in the whole exporter).  A file or literal
+    that cannot be read gives (): then only the hub names are launch hosts (fail closed)"""
+    import ast
+    try:
+        tree = ast.parse((Path(__file__).resolve().parent.parent / "autopilot" / "auto_export.py").read_text())
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and [getattr(t, "id", "") for t in node.targets] == ["HOSTS"]:
+                got = ast.literal_eval(node.value)
+                if isinstance(got, (tuple, list)) and all(isinstance(h, str) for h in got):
+                    return tuple(got)
+    except (OSError, SyntaxError, ValueError):
+        pass
+    return ()
+
+
+LAUNCH_HOSTS = frozenset(_fleet_hosts()) | {HUB_HOST, HUB_HOSTNAME}      # the exporter's fleet list plus the hub names (epyc11/12 are terminated and not in it)
 
 
 def launch_fs(args, fs_hub, run, fs_launch=None):

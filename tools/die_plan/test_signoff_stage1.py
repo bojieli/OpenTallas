@@ -286,3 +286,14 @@ def test_other_verdicts_never_report_an_unavailable_bound_check(tmp_path, monkey
     rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", docker="/bin/false", scan=_scan(), pg=_pg("FAIL"))
     assert rec["tier"] == "NOT-ROUTED" and not any("unavailable" in r for r in rec["reasons"])
     assert "unavailable" not in capsys.readouterr().err
+
+
+def test_other_database_pg_verdict_with_evidence_naming_no_database_is_not_bound():
+    """#589 gap: the PG result measured ANOTHER database (odb_sha256 differs from the short scan), and the evidence content names no database at all, so
+    the content check alone would pass: only the PG result's own sha ties it to this database"""
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
+    pg = _pg_die()(None, None, None, None)
+    pg["die_obligation_evidence"]["content"].pop("record_odb_sha256")
+    assert signoff.stage1_pg_die_bound(pg, ss, SHA, 5, "5_2_route.json") == (True, "")                  # same database, evidence without a sha: bound
+    assert not signoff.stage1_pg_die_bound(dict(pg, odb_sha256="0" * 64), ss, SHA, 5, "5_2_route.json")[0]
+    assert not signoff.stage1_pg_die_bound({k: v for k, v in pg.items() if k != "odb_sha256"}, ss, SHA, 5, "5_2_route.json")[0]
