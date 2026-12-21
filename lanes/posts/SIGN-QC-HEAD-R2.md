@@ -1582,3 +1582,56 @@ New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 
 - Source fix: ~/sqh2/stage_sqh2_v2.sh. Any STAGED.ok older than 6 h is REPORTED in the stager log and NOT counted in the AHEAD rule; it never deletes.
   - Tested live on intel3: stale 2 (exactly these), fresh 1 (qfd_dv_s8_station_tail1_h16).
   - The running stagers keep their file (never edit a running script); new launches use v2. AHEAD=3 on intel3 is the temporary fix.
+
+## 2026-12-21 09:3xZ SIGN-QC-HEAD-R2: re-judge batch 2 WRITTEN + FROZEN-ECO RECIPE (COORD R93 N04 template)
+### Batch 2 write
+- Appended exactly the 17 rows of REJUDGE-DRYDIFF2 (2b1a7b3f9b27eb80) to the MASTER ~/sweep2/results.tsv, under flock, append-only. Base 5740e87f9a90 (772) was unchanged at write time.
+- New master c13a1938ec66041e7d2833989f3698d8039da3ca6b11552deca8172340427c35, 789 lines. The hub mirror showed the same sha and 789 lines after 80 s (not touched).
+
+### Recipe: frozen ECO of a counted signed unit with few real DRC markers
+Script: lanes/evidence/SIGN-QC-HEAD-R2/frozen_eco_recipe/frozen_eco_unit.sh (+ rip_scripts/, SHA256SUMS.txt).
+- Usage: `frozen_eco_unit.sh DIRNAME SIGNOFF_NAME EXPORT_DIE EXPORT_ELEMENT [KIND]`, run under `ot-fleet-hold --dir <DIR>`.
+- Proven on hd_turn_a: counted 1e604561ba5b (real 1) -> 4a981d6631ad (real 0), exported SIGNED.
+
+INPUTS (stage into your own DIR; sha-check every copy; never edit the counted kit):
+- base.odb = the COUNTED db: AGIdock <die>/<unit>__ax_<sha10>/6_final.odb, or the kit's signed base.
+- base.ok = "unit<TAB>full sha".
+- kit/ = the counted record's kit (signoff.json inputs.kit) without run/ and s2close*/.
+- sobase/ = the counted record's signed base dir (signoff.json inputs.base: 6_final.v, 6_final.sdc, clock_period.txt, 1_2_yosys.v).
+- rip_scripts/ = the 5 helpers. Keep them INSIDE DIR: a sweeper removed an unheld copy mid-run.
+
+STEPS (all inside DIR; nothing exported):
+- A: drc_truth keep-all marker list of the base (dump_marks.py).
+- B: eol_ripset plan, which rips BOTH nets of each two-net EOL marker pair.
+  - B': if there is no pair (same-net "own-metal" class, as on hd_turn_a), real_nets.py rips each REAL marker's own signal net(s).
+- C: frozen-net reroute (hold_eco_internal_route.tcl + clk_freeze): every clock-pattern net FIXED except the ripped ones; no cells; ripped nets only.
+- GATE: netcount wired/open/signal unchanged, 0 STA-0361 / 'not found' warnings. FAIL stops here.
+- D: fresh drc_truth + merged short scan + netdiff thaw check (byte-level per-net wire diff vs base).
+- E: route_bind check MERGED against the counted base (--base-odb base.odb --base-sha256).
+- F: production re-sign (rt/current signoff.py on kit/ with sobase files + the new db + its route_binding), OT_AUTO_EXPORT=0, OT_EXPORT_DIE/ELEMENT/KIND set.
+  - rc 6 = EXPORT-GATE (signoff.py line 4574 EXPORT_GATE_RC): it needs a drc_truth bound to the db sha in the sign-off dir; see G.
+
+AFTER THE SCRIPT:
+- G: judged sweep with driver_v5 + harvest_v2 (stage the new db into SIGNED-DRC-SWEEP2/<unit> on a host where that slot holds no 6_final.odb).
+- H: copy the sweep result.json into so/ as drc_truth_<sha12>.json. Check that it binds the full sha with real 0.
+- I: export ONCE: `OT_AUTO_EXPORT=1 OT_EXPORT_DIE=.. OT_EXPORT_ELEMENT=.. OT_EXPORT_KIND=t auto_export.py enqueue so/signoff.json --die .. --element .. --kind t`.
+  - Check that the INDEX row reads "R-MINIMAL SIGNED", not TIER-ROUTED.
+- J: pin dump of the new db (odbdump.py, asap7lock-ot6, db read-only, 16 GB).
+- K: send COUNT-AUDIT the INDEX row + dump for the DIE-BOUND / DIE-FIT chain.
+
+GATES = FALSIFIER (register before launch; any one stops the unit, no second try without COORD):
+- judged real > 0;
+- any marker not in the base set (compare A vs a keep-all list of the new db);
+- netdiff changed nets != ripped nets;
+- netcount FAIL;
+- TT below the counted record;
+- re-sign NOT SIGNED;
+- route_bind drc > 0.
+
+COST (hd_turn_a, 1162 pins, small HEAD block, epyc14):
+- A-F about 25 min (A 3 min, C reroute about 5 min, D 5 min, E 3 min, F 2 min). G about 15 min, I 20-30 min drain, J 1 min.
+- About 1-1.5 h wall per unit. 64 GB declared (A, C, D, E, F each).
+- Larger QC blocks: expect 2-4x the time; declare 64-96 GB and measure.
+LIMITS:
+- Only for markers whose fix stays on the ripped nets. Shorts, PG, or a macro-pin landing are out of scope.
+- If the reroute recreates the marker, stop.
