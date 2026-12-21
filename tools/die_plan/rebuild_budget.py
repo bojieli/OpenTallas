@@ -40,14 +40,15 @@ def timing_inputs(kit, p, tn, pins):
     return expected
 
 
-def clock_placements(kit, c, b, t, p):
+def clock_placements(kit, c, b, t, p, tn):
     mk = (kit / "config.mk").read_text().splitlines()
     settings = [r for r in mk if "IO_CONSTRAINTS" in r and not r.lstrip().startswith("#")]
     require(settings == ["export IO_CONSTRAINTS = /work/io.tcl"], "ambiguous IO_CONSTRAINTS")
     physical, error = KC._physical_clock_layer(b)
     require(not error and physical == p.layer_budget["partition_signal_max"], "physical clock layer differs")
     landing = kit / "landing_contract.json"
-    require((json.loads(landing.read_text()) if landing.exists() else None) == c.get("landing_contract"),
+    expected = G.landing_contract_metadata(p, tn) if c.get("landing_contract") else None
+    require((json.loads(landing.read_text()) if landing.exists() else None) == expected,
             "landing contract differs")
     for tap in b["clock"]["core_taps"]:
         core = next((v for v in t.get("hard_cores", []) if G._core_is(v, tap["inst"])), {})
@@ -133,7 +134,7 @@ def refresh(kit, plan, tn):
     else:
         require(not hold_ports and not G.io_hold_tcl(p, tn) and not G.ring_hold_obligation(p, tn) and not (kit / "io_hold.tcl").exists(),
                 "hold obligations missing")
-    ports = clock_placements(kit, c, b, t, p)
+    ports = clock_placements(kit, c, b, t, p, tn)
     after = (json.dumps(b, indent=1) + "\n").encode()
     path.write_bytes(after)
     return dict(before=hashlib.sha256(before).hexdigest(), after=hashlib.sha256(after).hexdigest(),

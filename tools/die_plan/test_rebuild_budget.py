@@ -180,3 +180,13 @@ def test_integer_digest_refused(translated):
     (k / "budget.json").write_text(json.dumps(b))
     with pytest.raises(ValueError, match="proof inputs"):
         R.refresh(k, k / "kit_plan.json", "part")
+
+
+def test_nominal_landing_uses_generated_snap(translated):
+    k = translated
+    p = R.S.Plan()
+    c = p.types["part"]["clock"]
+    c["landing_contract"]["pins"][0]["xy_um"] = [79.99, 1]
+    c["edge_clocks"] = [dict(port="fclk_in", tap_um=[79.99, 1])]
+    assert R.G.landing_contract_metadata(p, "part") == json.loads((k / "landing_contract.json").read_text())
+    assert R.refresh(k, k / "kit_plan.json", "part")["clocks"] == 2
