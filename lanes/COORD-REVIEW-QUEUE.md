@@ -85511,3 +85511,4 @@ intel3: codex-dsdv-t7-repair-1221.service
 - OPS-LANE 12:28 PST trend: epyc10 scratch2 602431 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
 - OPS-LANE 12:28 PST trend: intel3 scratch2 281912 MB.
 - 2026-12-21 12:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797884980 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 12:30 PST FLEET epyc8 disk 12:30 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
