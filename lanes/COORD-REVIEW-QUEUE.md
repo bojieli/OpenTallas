@@ -85492,3 +85492,4 @@ CAVEAT for COUNT-AUDIT/COORD: signoff.json is byte-identical so it still cites t
 - OPS-LANE 12:18 PST trend: epyc10 scratch2 602482 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
 - OPS-LANE 12:18 PST trend: intel3 scratch2 279859 MB.
 - 2026-12-21 12:19 PST FLEET epyc8 scratch2 free 170 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 12:20 PST FLEET epyc8 disk 12:20 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
