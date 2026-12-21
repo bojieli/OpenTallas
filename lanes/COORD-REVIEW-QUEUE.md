@@ -87462,3 +87462,4 @@ QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private
 - Judged sweep: real 0, 13 markers (12 class A, 1 class C), hub markers/hd_turn_a/4a981d6631ad/result.json (sha256 ded2c3985a4e1bf6). Its drc_truth copy so/drc_truth_4a981d6631ad.json satisfied the export gate.
 - Pin dump: 1162 pins, identical to the counted pins; COUNT-AUDIT reads FITS 0/0/0 vs ports_HEAD.
 - Sent to COUNT-AUDIT for the DIE-BOUND repoint (line 13 -> 4a981d6631ad), the DIE-FIT row and SWAP-ALLOWED if the guard asks. I wrote nothing.
+- OPS-LANE 00:19 PST trend: intel3 scratch2 305082 MB.
