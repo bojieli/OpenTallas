@@ -83043,3 +83043,4 @@ NEXT: judged sweep (driver_v5 + harvest_v2 are R2's ~/sweep2 and write results.t
 4. Order for credit: INDEX row (candidate) + DIE-BOUND pin + DIE-FIT FITS row + judged sweep row real 0; the swap needs the first three, proven needs the fourth.
 - OPS-LANE 05:31 PST trend: intel3 scratch2 248533 MB.
 - OPS-LANE 05:33 PST trend: epyc10 scratch2 637060 MB (floor 50 GB), epyc14 scratch2 1681903 MB (floor 150 GB).
+- OPS-LANE 05:34 PST epyc13 canary 256 MB dsync: 1.354904160 s
