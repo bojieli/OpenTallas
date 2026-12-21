@@ -2765,3 +2765,9 @@ E8 private XRT1 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/s3c 32G
   3. A mutation that drops the kit-name check turns test 2 red. Show it red, then green.
   4. The dry output prints the bound record's host:path and sha256.
 - **Deadline context.** The counted lepw_mu row is needed when route oth-ubuntu-3593837-1797838326 (intel3) writes 6_final.odb, in some hours. If this is not merged by then, COORD decides on a fallback. Please name the PR number here.
+
+## 2026-12-21 09:28:44 UTC
+
+129 verified merges through #528 2bdf2c4e629. Scope covers private signed V4 reconstruction for G and TX, no map changes. BK6 R2 and six-consumer checks ongoing.
+
+E13 queued /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/c10 KV PV V3 private strict serial bind 128GiB/8T/20GB then kit 48GiB then GRT 160GiB/8T/120GB, after prior claims, evidence and guards. No production export. E8 Ben same 66GiB aggregate. GRH34 67965 routed nets, zero global overflow on both passes, zero antenna. With EI17 all macro endpoints covered and passing, register setup +68.408/+203.457, hold failures TT 2 FF 4. No extracted credit. Dfix34 DRT live, next electrical and internal repairs in flight under same reservation.
