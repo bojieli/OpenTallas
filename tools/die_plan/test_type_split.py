@@ -153,6 +153,25 @@ class _Ev:
         self.raw, self.spec, self.tag = raw, spec, "T"
 
 
+@pytest.mark.parametrize("override", [True, False, None])
+def test_pin_tall_override_and_die_inheritance_survive_split(override):
+    import landing_contract as LC
+    from types import SimpleNamespace
+
+    t = dict(outline_um=[120.0, 120.0], clock={})
+    if override is not None:
+        t["pin_tall_rule"] = override
+    die = dict(name="fixture", outline_um=[120.0, 120.0], reach_um=405.0, pin_tall_rule=not override)
+    raw = dict(die=die, partitions=[dict(name="p", type="T", origin_um=[0.0, 0.0])],
+               partition_types={"T": t}, ports=[], lanes=[])
+    spec = dict(axis="x", cuts_um=[60.48], parts=[{"suffix": ""}, {"suffix": "_e"}])
+    parts = TS.TypeSplit(_Ev(raw, spec), "T").split()
+    expected = die["pin_tall_rule"] if override is None else override
+    for piece in parts:
+        assert ("pin_tall_rule" in piece) == (override is not None)
+        assert LC.pin_tall(SimpleNamespace(die=die), piece) is expected
+
+
 @pytest.mark.skipif(not KV.exists(), reason="KV plan of record not present")
 @pytest.mark.parametrize("tn", ["kv3_hub_Wo", "kv3_hub_Eo"])
 def test_kv_hub_type_split(tn):
@@ -167,6 +186,18 @@ def test_kv_hub_type_split(tn):
     ts = TS.TypeSplit(_Ev(raw, spec), tn)
     T = ts.split()
     t = raw["partition_types"][tn]
+    # Wo adopts tall clock pins, Eo inherits the die setting. Every split piece retains the policy.
+    for piece in T:
+        assert ("pin_tall_rule" in piece) == ("pin_tall_rule" in t)
+        assert piece.get("pin_tall_rule") is t.get("pin_tall_rule")
+    # Rejoin the edge taps in the parent frame. Collector child numbers can change, but each
+    # original physical site and its effective height policy must appear exactly once.
+    def edge_sites(piece, offset):
+        return [(round(e["tap_um"][0], 6), round(e["tap_um"][1] + offset, 6), piece.get("pin_tall_rule"))
+                for e in piece["clock"]["edge_clocks"]]
+    original = edge_sites(t, 0)
+    assert original and sorted(original) == sorted(site for i, piece in enumerate(T)
+                                                    for site in edge_sites(piece, ts.cut.lo(i)))
     # every bus, core, content lands in exactly one piece; outlines tile the type
     assert sum(len([b for b in x["buses"] if not b["name"].endswith("_p") and "_p_" not in b["name"]]) for x in T) == len(t["buses"])
     assert sum(len(x["hard_cores"]) for x in T) == len(t["hard_cores"])
