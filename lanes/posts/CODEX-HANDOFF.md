@@ -2855,3 +2855,8 @@ E8 T5r nested concurrency observed 38 outer and 16 inner. Hold fresh starts pend
 
 PR #543 merged 4c48609262ce, nested package and reset work held at one per GENDRY slot and outer slots honor admitted threads. Independently verified direct and reuse paths. No running lease patched.
 E8 T5 21G disk until temp cleanup then re-evaluate, Ben incl Turn A 9.625, Turn B 3.25 after verified inactive checkpoint compression. Keep >150G net disk before new starts. E9 QC325 active, QC337 updated pilot preparation manifest 8ffd11b1bdef607f025e9f1a979c70d2a01fa3b95206ad881c3ec1c83296593e pending exact placement verification. E7 conditional hd_spn 28G4T14GB backfill instead of pending H28b48 if only smaller ask fits. No concurrent E10 copy. Tally unchanged.
+
+## 2026-12-21 11:31:34 UTC
+
+E8 BK7 place only /srv/opentallas-scratch2/claude/CODEX-BK7-PLACE-1221 64G 8T 9G aggregate, project.sha d35ecbf668bd83089581d885aeb7ee19e00c1ce9102c66827ef9868ebaa563a4, bk_sel__t2.sha 398f78b2b972d1d285be7157c46da0dbf3dcb3e069a62ea2636413c502626aae, exact corrected C/Q/G/TX private selector. BK6 remains separate 32G disk. T5r10 after checkpoint release, Ben9.625 inclusive TurnA plus TurnB3.25. No export.
+E7 HEAD alternate /srv/opentallas-scratch2/claude/CODEX-HD-SPN-1221 same 28G 4T 14G after H28b and fresh stagger, never concurrent with E10 copy.
