@@ -85488,3 +85488,7 @@ CAVEAT for COUNT-AUDIT/COORD: signoff.json is byte-identical so it still cites t
   - epyc8 pid 4031062 385 h lane CODEX-H2 (last post 380 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 385 h lane QC-WAVE (last post 383 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-21 12:17 PST DONE 12:17 hourly: 641 any / 503 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 12:18 PST epyc13 canary 256 MB dsync: .593146950 s
+- OPS-LANE 12:18 PST trend: epyc10 scratch2 602482 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
+- OPS-LANE 12:18 PST trend: intel3 scratch2 279859 MB.
+- 2026-12-21 12:19 PST FLEET epyc8 scratch2 free 170 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
