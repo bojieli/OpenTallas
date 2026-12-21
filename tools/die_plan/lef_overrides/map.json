@@ -67,10 +67,10 @@
  },
  "dsdv_bk_g.lef": {
   "base_sha256": "4ecce946fb82f68c748312a198150c50fd218910ad3f8b46fd2fb75022d2b890",
-  "sha256": "7f2292640e6f312a3467fe6461eadebe5fddb1db51deeba2401d00fcf6bab72b",
-  "md5": "781fe2d73bec92a9782494ba2e5d6b4d",
+  "sha256": "433fd3bbf497520125cef4ca6a8c50455182c9a1cc349196605a12f9e7584ac5",
+  "md5": "0e4259c1f59644987d54b2bd6d3f42fc",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 449a377934ec for dsdv_bk_g (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 449a377934ec for dsdv_bk_g (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git + 797 V4 OBS with abstract_exact.add_cut_obs on 7f2292640e6f312a3467fe6461eadebe5fddb1db51deeba2401d00fcf6bab72b from signed cuts SHA256 d44ea1ed27255879fbb65c7e6f632e50bda6323965848de0b016b1a6f044137e"
  },
  "dsdv_eng_rr_e_clkm5_1101.lef": {
   "base_sha256": "193a6c2a89ed5ed37b7ba855c7c9776930ce67e88addd58dac3c4a4d8bffd7eb",
@@ -228,10 +228,10 @@
  },
  "dsdv_idx_tx_n32.lef": {
   "base_sha256": "54748b045dc6745f238b67ba8aa0735024c647c0429fdacbcfbe1099d41306ab",
-  "sha256": "396516f68b693d09f354377fb551bfdc49d213aebdecf716498713d35cdeb3c4",
-  "md5": "004284c9c95c9325c601d315927536b1",
+  "sha256": "171c210542597a3115c9595f516ab51797fee25a3813c1b2ebfc2c468a105973",
+  "md5": "cb7b0d29072642fc42da2b22574f7279",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5cf8b78f6ea4 for dsdv_idx_tx_n32 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5cf8b78f6ea4 for dsdv_idx_tx_n32 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git + 437 V4 OBS with abstract_exact.add_cut_obs on 396516f68b693d09f354377fb551bfdc49d213aebdecf716498713d35cdeb3c4 from signed cuts SHA256 75a5047e78de090474a2c175b829f0b8253a312e4a742d243619ce010f191d11"
  },
  "dsfd_node_LLfu.lef": {
   "base_sha256": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
