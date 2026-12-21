@@ -881,6 +881,26 @@ def _spare_tie(F, drv, r, limit=16):
     return None
 
 
+def _wrapped_pin_rows(data):
+    """Validate all legacy declarations before clock and strap exemptions."""
+    rows = data.get("pins")
+    if not isinstance(rows, list):
+        raise ValueError("face_guard: expected a pins list in the pin envelope")
+    seen = set()
+    for i, row in enumerate(rows):
+        bus = row.get("bus") if isinstance(row, dict) else None
+        if not isinstance(bus, str) or not bus or not bus.isprintable() or any(c.isspace() for c in bus):
+            raise ValueError(f"face_guard: invalid pin bus at row {i}")
+        bit = row.get("bit")
+        if bit is not None and type(bit) is not int:
+            raise ValueError(f"face_guard: invalid pin bit at row {i}")
+        identity = bus if bit is None else f"{bus}[{bit}]"
+        if identity in seen:
+            raise ValueError(f"face_guard: duplicate pin {identity} at row {i}")
+        seen.add(identity)
+    return rows
+
+
 def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(), clocks=(), land=None, dead=(),
           exports=(), types=None, pad_clocks=(), native_clock_pins=(), spare=(), timed=(), seam=None, ring_reset=False):
     """types: (top, {path: module}) from hier_module_types of the hierarchical netlist this flat netlist was written
@@ -939,6 +959,9 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     reset port): rst_xn[k] bits are exempt from the one-load rule with any load type (COORD 11-15: the rule protects
     data-boundary landing, reset timing is STA + LATCHECK).  One check stays: every load lies in the transitive
     fan-in of a flop D or async set/reset pin and nothing reaches an output port combinationally (class "ring_reset")."""
+    wrapped = isinstance(pins, dict)
+    if wrapped:
+        pins = _wrapped_pin_rows(pins)
     # QC-KITS-R1 10-27: extra clock roles of a bound partition (e.g. coll clk_coll / clk_serdes) are clock ports, not
     # face data: the kit SDC create_clock list (generated from the plan) exempts them like clk / clk_tN.
     clocks = [c for c in (clocks or ()) if not re.fullmatch(skip_re, c)]
@@ -2330,6 +2353,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
         want = {x['bus'] if x.get('bit') is None else f"{x['bus']}[{x['bit']}]"
                 for x in pins if not re.match(skip_re, x['bus'])}
         have = {b for p in T.ports if not re.match(skip_re, p) for b in _bits_of(T, p)}
+        if wrapped and have and not want:
+            raise ValueError("face_guard: pin envelope contains no data pins for a type with data ports")
         for b in sorted(want - have)[:50]:
             fail("missing_port", b, "planned pin bit not a netlist port")
         miss = len(want - have)
@@ -2343,19 +2368,6 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     res["verdict"] = "PASS" if nf == 0 and (res["checked"] > 0 or empty) else "FAIL"
     res["flops"] = dict(list(res["flops"].items())[:20])
     return res
-
-
-def read_face_pins(path):
-    """Read a plan pin list or a legacy kit envelope, retaining every declared row."""
-    data = json.loads(Path(path).read_text())
-    if isinstance(data, dict):
-        data = data.get("pins")
-    if not isinstance(data, list):
-        raise ValueError(f"face_guard: expected a pin list or an object with a pins list in {path}")
-    for i, row in enumerate(data):
-        if not isinstance(row, dict) or not isinstance(row.get("bus"), str) or not row["bus"].strip():
-            raise ValueError(f"face_guard: invalid pin bus at row {i} in {path}")
-    return data
 
 
 def main(argv=None):
@@ -2375,7 +2387,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     stf = a.straps or (str(Path(a.pins).parent) if a.pins else None)
     sl = kit_strap_list(Path(stf).parent if stf.endswith(".json") else stf) if stf else []
-    pins = read_face_pins(a.pins) if a.pins else None
+    pins = json.loads(Path(a.pins).read_text()) if a.pins else None
     ftf = a.ft or (str(Path(a.pins).with_name("ft_stations.txt")) if a.pins else None)
     ft1 = read_ft1(ftf) if ftf and Path(ftf).exists() else set()
     bd = a.budget_dir or (str(Path(a.pins).parent) if a.pins else None)
