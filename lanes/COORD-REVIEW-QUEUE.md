@@ -84523,3 +84523,6 @@ epyc10: codex-dsdv-c3x-fence320.service,codex-pv14-v1n-spread22-1221.service
 epyc13: ok
 epyc14: codex-dsdv-t6-between-r-1221.service
 intel3: ok
+- OPS-LANE 09:26 PST trend: epyc10 scratch2 598112 MB (floor 50 GB), epyc14 scratch2 1669466 MB (floor 150 GB).
+- OPS-LANE 09:26 PST epyc13 canary 256 MB dsync: .640192452 s
+- OPS-LANE 09:27 PST trend: intel3 scratch2 272759 MB.
