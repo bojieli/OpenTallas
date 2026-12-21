@@ -83231,3 +83231,4 @@ Supersedes 9f833224 following dependency verification.
 QC328 COMBO13 ROUTE epyc13 96G 16T 80d23375acdb666aefd262f5744c8fa36a8f3e36f63bb3200500f77f52824cad
 - OPS-LANE 06:39 PST trend: epyc10 scratch2 619177 MB (floor 50 GB), epyc14 scratch2 1678950 MB (floor 150 GB).
 - 2026-12-21 06:40 PST FLEET epyc8 disk 06:40 PST: 98% used, 207 GB free
+- OPS-LANE 06:41 PST trend: intel3 scratch2 245560 MB.
