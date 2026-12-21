@@ -85938,3 +85938,6 @@ intel3: codex-dsdv-t8-direct-1220.service
 | sta_cland_w515_s_s10_3 | f3098fd785ee | df494675 | 0 | 0 | 39 | 39 | intel3 |  |
 | sta_cland_w537_s_s10 | 491148c81e96 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
 | sta_cland_w537_s_s10_1 | 444e1bae166d | df494675 | 0 | 0 | 35 | 35 | epyc10 |  |
+- OPS-LANE 13:28 PST epyc13 canary 256 MB dsync: 1.087726825 s
+- OPS-LANE 13:29 PST trend: intel3 scratch2 283171 MB.
+- OPS-LANE 13:29 PST trend: epyc10 scratch2 598714 MB (floor 50 GB), epyc14 scratch2 1655366 MB (floor 150 GB).
