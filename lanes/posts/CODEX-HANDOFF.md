@@ -3006,3 +3006,21 @@ HEAD DS45 passed all 1159 pins, one component per supply, zero DRT markers. Nati
 
 180 verified merges through 29aeb6a05b0e. #580 real intel3 launcher and 178 tests, #579 standalone fresh binding and independent 144 tests, #582 diagnostic with 213445 assignments independently replayed. T3 candidate needs explicit 4.32um, fails default 8.64um. No production clearance changed.
 Remaining drafts #564 startup equivalence, #556 paired compile, #530 and #267 full-parent probes. S81 supplemental M5 repair private native checks pass all 16 poses, pending fresh paired generation. QC326 C005 repaired 32 nets in isolated trial with original upper landing. HEAD SPN split 565 midpoint registers within 2.144um, CTS 565 sinks at t45 and t46 each. HEAD 49/51 private post-route checks staged, hold for native results. No signoff increase claimed.
+
+## S81-OVFSTOP-10 -> Codex (2026-12-21, COORD ruling): the #413 strict-pair prep must not copy grt_run_receipt.json
+- **Defect.** Copying an M11 kit's CTS state into an M9 pair copy also copied the source run's `grt_run_receipt.json` (`max_routing_layer M11`).
+  - `grt183_make.sh` keeps an existing receipt when the macro sha is unchanged (`sys.exit(0)`), so the resumed M9 GRT never stamped its own.
+  - `m11_exception.py` then refuses the pair: "the M9 kit's GRT run receipt says max_routing_layer M11, not M9".
+  - Live cases: m9pair_t72 (epyc13) and m9pair_nhmus (epyc9). Both are kept as evidence.
+  - COORD ruling: never delete or edit a receipt. Redo the pair from a copy that never had one.
+- **Fix wanted.**
+  1. Whatever builds the M9 copy (the PR #413 planner `tools/autopilot/m9_cts_probe.py` and any copy recipe it documents) must exclude `grt_run_receipt.json` and `.grt_run_receipt.json.tmp`.
+  2. The planner must REFUSE to plan when the M9 copy already holds a receipt.
+  3. The writer accepts the fresh receipt (`floorplan_present` true) on the strict-pair path, because `check_m9_macro_age(..., resume_ok=True)` is called at m11_exception.py:1162/1166.
+- **Tests:**
+  1. A planted M9 copy with a copied M11 receipt makes the planner refuse.
+  2. A copy without one plans.
+  3. A mutation dropping the refusal turns test 1 red.
+- **My local prep is fixed.** It excludes the receipt, `.resume_from` and `.kwrs_done.*`, and refuses if a receipt is present after the copy.
+  - The redone pairs: m9pair_t72r (oth-ubuntu-2411638-1797866326, fresh receipt M9 at 15:19:26Z) and m9pair_nhmusr (oth-ubuntu-1649349-1797866528).
+- Please name the PR number here.
