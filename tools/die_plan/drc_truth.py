@@ -118,29 +118,68 @@ def maximal(rects):
     return {r for r in out if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and o[2] >= r[2] and o[3] >= r[3] for o in out)}
 
 
-def _upper_spacing_nm(a, b, need):
-    """ASAP7 stack13 M6/M7 spacing table, in nm. The only PRL column starts at zero."""
-    # WIDTH is the shorter side of each merged rectangle. The larger width
-    # selects the row, regardless of which shape is the marker's first net.
-    # Keep borderline 33 nm and diagonal cases conservative when deciding
-    # whether to discard a marker. Nominal track width is 32 nm.
-    width = max(min(r[2] - r[0], r[3] - r[1]) for r in (a, b))
-    return max(need, 72 if width >= 33 else 32)
+def _wide_rectangles(rects):
+    """Cover every 33 nm square in the metal union, including staggered stripes.
+
+    Use the rectangle edges as grid lines. For each row the histogram holds
+    the continuous depth of metal below its upper edge. Popping a bar gives
+    its entire horizontal span at that depth. Every inscribed rectangle can
+    expand to grid edges and then to one of these spans.
+    """
+    xs = sorted({x for a, _, c, _ in rects for x in (a, c)})
+    ys = sorted({y for _, b, _, d in rects for y in (b, d)})
+    index = {x: i for i, x in enumerate(xs)}
+    heights = [0] * len(xs)
+    for bottom, top in zip(ys, ys[1:]):
+        delta = [0] * len(xs)
+        for a, b, c, d in rects:
+            if b <= bottom and top <= d:
+                delta[index[a]] += 1
+                delta[index[c]] -= 1
+        stack = []
+        active = 0
+        for i, x in enumerate(xs):  # final x returns to zero and drains the stack
+            active += delta[i]
+            heights[i] = heights[i] + top - bottom if active else 0
+            left = x
+            while stack and stack[-1][1] > heights[i]:
+                left, depth = stack.pop()
+                if depth >= 33 and x - left >= 33:
+                    yield left, top - depth, x, top
+            if heights[i] and (not stack or stack[-1][1] < heights[i]):
+                stack.append((left, heights[i]))
+
+
+def _wide_clear(A, B):
+    # The stack13 M6/M7 table has one PRL column starting at zero. The
+    # wide row requires 72 nm. Retain ambiguous boundary and diagonal
+    # cases conservatively. Test both owners; the opposing metal can be
+    # checked piece by piece because distance to a union is the minimum.
+    for a in _wide_rectangles(A):
+        for b in B:
+            dx = max(0, a[0] - b[2], b[0] - a[2])
+            dy = max(0, a[1] - b[3], b[1] - a[3])
+            if dx * dx + dy * dy < 72 ** 2:
+                return False
+    return True
 
 
 def table_ok(A, B, layer, need):
     """merged maximal rectangles of two nets against the spacing table (PRL form on M4/M5)"""
     prl_layer = layer in ("M4", "M5")
+    if layer in ("M6", "M7"):
+        need = max(32, need)
+        if not _wide_clear(A, B) or not _wide_clear(B, A):
+            return False
     for a in maximal(A):
         for b in maximal(B):
-            spacing = _upper_spacing_nm(a, b, need) if layer in ("M6", "M7") else need
             dx = max(0, a[0] - b[2], b[0] - a[2]); dy = max(0, a[1] - b[3], b[1] - a[3])
             if dx == 0 and dy == 0: return False
             if dx and dy:
-                if dx * dx + dy * dy < (25 if prl_layer else spacing) ** 2: return False
+                if dx * dx + dy * dy < (25 if prl_layer else need) ** 2: return False
             else:
                 gap = dx or dy; prl = (min(a[3], b[3]) - max(a[1], b[1])) if dx else (min(a[2], b[2]) - max(a[0], b[0]))
-                if gap < spacing or (prl_layer and gap < 25 and prl <= 43): return False
+                if gap < need or (prl_layer and gap < 25 and prl <= 43): return False
     return True
 
 # LEF58_EOLKEEPOUT of the ASAP7 tech LEF on the upper layers: (EOL width < nm, backward, side, forward extension nm), CORNERONLY; M4/M6 run horizontal, M5/M7 vertical
@@ -221,6 +260,8 @@ def judge(m, need=MIN_GAP_NM):
         ra = by.get(nets[0], [])
         rb = by.get(nets[-1], []) if len(nets) == 2 else ra
         ok, why = corner_judge(b, ra, rb, MINW.get(layer, 10 ** 6))
+        if ok and len(nets) == 2 and layer in ("M6", "M7") and not table_ok(ra, rb, layer, need):
+            return "REAL-CANDIDATE", "non-corner with insufficient metal spacing"
         return ("ARTIFACT-C" if ok else "REAL-CANDIDATE"), why
     if rule in ("Min Width", "Min Step") and len(nets) == 1:
         ok, why = patch_judge(b, by.get(nets[0], []), MINW.get(layer, 10 ** 6))
