@@ -85076,3 +85076,18 @@ Method: BLOCKERS rows, posts (S81-OVFSTOP-10, S81-SVC-DSDV-LANE, CODEX-DSDV-1220
 Other facts: no OOM or killed container for any of the five (t3/t4 peaks 37.9/37.5 GB, within budgets). The "no error line" label is a tool artifact: the GRT log ends with the normal metrics table, and the refusal happens at the next make step. Hosts: MemAvailable epyc8 970 GB, epyc9 812, epyc10 723, epyc13 795, epyc14 535, intel2 446, intel3 773 GB.
 Owner rules checked: M10-M11 only via listed M10-M11-EXCEPTIONS rows (12-18 owner "M11 immediately" covers the abstract-view types; none of these five has an M11 total <= 999, so no exception row is possible).
 Decision: launched 0 arms. Every arm that would change these results is a floorplan/placement/plan regeneration with S81-OVFSTOP-10 (a2fa52a98aeb34fd3) and S81-DSDV-OUTLINE as owners; a resume cannot help (GRT already finished) and a face-patch of a copied kit is forbidden. No duplicate started.
+## 2026-12-21 SWEEP-RUNNER: QC325 row WRITTEN (COORD go, COUNT-AUDIT verified)
+- Appended exactly 1 row (cbx_q10__cl94a12200_h b46255cf0c0a2b99... OK 0 312 ... epyc9) to master ~/sweep2/results.tsv under results.tsv.lock. Live base recheck: c118a202aa2f... (792 lines) = the sha I left after the hd_st_turn append; no earlier row for that sha. Previous copy saved as ~/sweep2/results.tsv.bak-qc325-1221; old file is a byte prefix of the new one.
+- After: sha256 9a13d58f9f37b0bfc9dc2684207fc3a1b3552facb3f6e1d7ccec71e7edad9c63, 793 lines.
+- Hub mirror (not touched): same sha 9a13d58f9f37..., 793 lines, row present.
+- 10:52 DIE-QC epyc14 scratch2 free 1623 GB, falling 1 GB/h, floor ETA 1593 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-21 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 10:52 PST: 60 running jobs, PROGRESSING 43, PLATEAU 0, SLOW 8, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 128.2 h job 131.2 h: no new meaningful log line for 127.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 53.0 h job 53.2 h: last event 52.8 h ago, log write 52.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 51.1 h job 51.5 h: last event 50.8 h ago, log write 50.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 37.1 h job 37.1 h: no new meaningful log line for 37.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 37.1 h job 37.1 h: no new meaningful log line for 37.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 37.1 h job 37.1 h: no new meaningful log line for 37.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 39.5 h: no stage log, cpu idle 0.0 cores, job 39.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 9.6 h: no stage log, cpu idle 0.01 cores, job 9.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 53.5 h: no stage log, cpu idle 0.0 cores, job 53.5 h (hung)
