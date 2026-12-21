@@ -2897,6 +2897,10 @@ def main(argv):
                         **({"exact_bank_sites": True} if exact is not None else {})))
         rep.extend(og_rows)
     txt = core_stations(t, txt, apply, htree, tcl, rep, source_sha, native_manifest, wrapper_sources)
+    if "passthrough_pad_copies" in t:
+        import kit_passthrough
+        txt, calls, man["passthrough_pad_copies"] = kit_passthrough.add_copies(t, txt, rep)
+        tcl.extend(calls)
     # plan cells with a FIRM site (no hard view): their flops at the site
     for c in soft_plan_cells(tn, t):
         ox, oy = c["origin_um"]

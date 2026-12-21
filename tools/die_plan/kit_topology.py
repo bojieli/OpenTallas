@@ -19,7 +19,8 @@ def contract(raw):
     types={}
     for name,typ in raw['partition_types'].items():
         clock={k:v for k,v in typ.get('clock',{}).items() if k.startswith('landing_')}
-        types[name]=digest(dict(internal_stations=typ.get('internal_stations',[]),
+        optional = {k: typ[k] for k in ['passthrough_pad_copies'] if k in typ}
+        types[name]=digest(dict(optional, internal_stations=typ.get('internal_stations',[]),
                                clock=clock,reset=typ.get('reset'),count_straps=typ.get('count_straps'),id_straps=typ.get('id_straps'),relay_sites=typ.get('relay_sites'),buses=[{k:b.get(k) for k in ['name','dir','width','kind']} for b in typ.get('buses',[])]))
     return dict(schema='opentallas.native_topology.v1',reset=digest(raw.get('reset')),types=types)
 
@@ -411,6 +412,18 @@ def source_census(raw,tn,rtl_dir, *, require_receipt=True):
             for name in row.get('stations',[]):
                 if len(_instance_type_spans(text,'ot_dp_st',name))!=1:problems.append(f'{name}: expected one canonical station instance')
                 required.append(dict(inst=name,master='ot_dp_st',kind=row['or_group']))
+    if "passthrough_pad_copies" in typ:
+        from kit_passthrough import add_copies
+        _, calls, copies = add_copies(typ, text, report, verify=True)
+        if man.get("passthrough_pad_copies") != copies:
+            problems.append("pass-through copy receipt does not match the plan")
+        placement = kd / "istations.tcl"
+        if not placement.exists() or placement.read_text().count("\n".join(calls)) != 1:
+            problems.append("pass-through placement does not match the plan")
+        for bus, copy in copies.items():
+            required.append(dict(inst=copy["instance"], master="ot_dp_dly", kind="passthrough:" + bus))
+    elif "passthrough_pad_copies" in man or re.search(r"\bu_fwd_pad_\w+\s*\(", text):
+        problems.append("unplanned pass-through copy")
     required=list({(r['inst'],r['master']):r for r in required}.values())
     return dict(schema='opentallas.kit_topology.v1',type=tn,source=str(source),
                 source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
