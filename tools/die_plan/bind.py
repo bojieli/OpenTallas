@@ -4685,6 +4685,11 @@ class Binder:
                 schema="opentallas.die_plan.bind_intra_stations.v1", option=self.ab[IS.KEY],
                 types=dict(sorted(getattr(self, "_intra_stations", {}).items()))), indent=1) + "\n")
         if getattr(self, "pc", None) is not None and self.pc.efs_cfg is not None:
+            import bind_efault_stage as ES
+            try:
+                ES.verify_fixed_depths(self.pc.efs_cfg, self.pc.efs_rec)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
             # EFAULT-STAGE receipt: per bound type and staged ot_dp_efault cell the depth, AGE, chains and pre-GPL site rows
             (out.parent / "bind_efault_stage.json").write_text(json.dumps(dict(
                 schema="opentallas.die_plan.bind_efault_stage.v1", option=self.ab["efault_stage"],

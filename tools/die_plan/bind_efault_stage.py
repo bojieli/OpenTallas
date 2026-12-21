@@ -12,12 +12,17 @@ Opt-in asbuilt key (absent = byte-identical bind output):
         "reach_um": 300,                    longest hop (source -> stage -> .. -> stage -> efault site)
         "cells": ["u_efault"],              optional: the ot_dp_efault cells to stage (default: every one in the type)
         "depth": 4,                         optional: minimum D (a computed need above it wins)
-        "sites": "<json>" | {..}            optional: {type: {cell: {"at_um": [x, y], "src_um": {bus: [x, y]}}}}
+        "sites": "<json>" | {..}            optional: {type: {cell: {"at_um": [x, y], "src_um": {bus: [x, y]}, "fixed_depth": 7}}}
         "avoid_macros": true                optional (default false): station sites off the type's placed macros and
                                             probe blockages (ft_seam_fix.macro_boxes; off_macro, 2 um gap) on the
                                             x-first L path, else the y-first one (per chain); D grown until every
                                             ACTUAL hop src -> stages -> at is <= reach_um (D + 8 at most)
     }
+
+A sites row can pin fixed_depth to the deployed number of relay stages. Use this when the observable fault
+cycle must survive a floorplan change. This optional exact count must meet both the global minimum depth
+and reach. The sites key must name an emitted bound type and cell. A stale target or an infeasible
+detour stops the bind.
 
 Per staged cell, every eq bit i (an {"epoch": bus} entry; any other entry kind is an error) has a source point src_i (the
 sites file src_um.<bus>, else the plan point of the in-boundary flop u_bin_<bus>: its relay_sites rows or the centre of
@@ -120,6 +125,20 @@ def staged_cells(cfg, cells):
     return sorted(cfg["cells"] & set(eff))
 
 
+def verify_fixed_depths(cfg, records):
+    """Require a matching emitted receipt even if a selector or site name has gone stale."""
+    for tn, sites in cfg["sites"].items():
+        if not isinstance(sites, dict):
+            continue
+        for inst, row in sites.items():
+            if not isinstance(row, dict) or "fixed_depth" not in row:
+                continue
+            value = row["fixed_depth"]
+            actual = records.get(tn, {}).get(inst, {}).get("depth")
+            if type(value) is not int or value < 0 or value != actual:
+                raise ValueError(f"{KEY} {tn}.{inst}: fixed_depth {value!r} does not match emitted depth {actual!r}")
+
+
 def md(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
@@ -218,8 +237,8 @@ def plan_cell(cfg, tn, inst, cell, src_of, type_sites=None, boxes=None):
         if v is not None and not (v in (0, "0") or (isinstance(v, str) and re.fullmatch(r"\d+'h0+", v))):
             raise ValueError(f"{KEY} {tn}.{inst}: {k} {v!r} is set; stations and the cell's own eq pipe do not combine")
     row = (type_sites or {}).get(inst) or {}
-    if not isinstance(row, dict) or set(row) - {"at_um", "src_um"}:
-        raise ValueError(f"{KEY} {tn}.{inst}: sites row must be {{at_um?, src_um?}}")
+    if not isinstance(row, dict) or set(row) - {"at_um", "src_um", "fixed_depth"}:
+        raise ValueError(f"{KEY} {tn}.{inst}: sites row must be {{at_um?, src_um?, fixed_depth?}}")
     given = row.get("src_um") or {}
     if not isinstance(given, dict):
         raise ValueError(f"{KEY} {tn}.{inst}: sites src_um must be {{bus: [x, y]}}")
@@ -245,9 +264,15 @@ def plan_cell(cfg, tn, inst, cell, src_of, type_sites=None, boxes=None):
         c = chains[b]
         c["dist_um"] = round(md(c["src_um"], at), 3)
         D = max(D, need(c["dist_um"], cfg["reach"]))
+    fixed = row.get("fixed_depth")
+    if "fixed_depth" in row:
+        if type(fixed) is not int or fixed < D:
+            raise ValueError(f"{KEY} {tn}.{inst}: fixed_depth must be an integer >= {D} for minimum depth and reach")
+        D = fixed
     moved = None
     if boxes is not None and D:          # avoid_macros: off-macro sites, D grown until every actual hop <= reach
-        for Dt in range(D, D + 9):
+        last = D if fixed is not None else D + 8
+        for Dt in range(D, last + 1):
             got = {b: off_macro_chain(boxes, chains[b]["src_um"], at, Dt, cfg["reach"]) for b in order}
             if any(g is None for g in got.values()):
                 continue
@@ -256,7 +281,7 @@ def plan_cell(cfg, tn, inst, cell, src_of, type_sites=None, boxes=None):
                 break
         else:
             raise ValueError(f"{KEY} {tn}.{inst}: no off-macro station sites with every hop <= {cfg['reach']} um "
-                             f"for depth {D}..{D + 8}")
+                             f"for depth {D}..{last}")
         moved = sum(1 for b in order for r, s in zip(regs[b], stage_sites(chains[b]["src_um"], at, Dt, got[b][1]))
                     if r != [round(c, 3) for c in s])
         D = Dt
