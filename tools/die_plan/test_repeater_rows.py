@@ -266,3 +266,81 @@ puts $msg
     result = subprocess.run(["tclsh"], input=code, text=True, capture_output=True, timeout=10)
     assert result.stdout.splitlines() == ["1", "repeater_rows: unsupported mode or design"]
     assert not result.stderr
+
+
+def corridor():
+    yield "G\t50\t250\t1000"
+    for y in range(0, 1210000, 10000):
+        yield f"R\t0\t{y}\t1000000\t{y+250}\t{'MX' if y % 20000 else 'R0'}"
+    yield "B\t650000\t250000\t1000000\t950000"
+    blocks = []
+    for i in range(2):
+        run = []
+        for j, x in enumerate((900000, 100000, 600000, 100000, 600000, 100000, 900000)):
+            x += 1000*i
+            y = j*200000
+            box = f"{x}\t{y}\t{x+400}\t{y+250}"
+            yield "B\t" + box
+            run.append(f"W\t{box}\tblock{i}/wire{j}")
+        blocks.extend(run + ["E"])
+    yield from blocks
+    yield "END"
+
+
+def test_refine_one_run_around_macro():
+    from repeater_rows import refine
+
+    args = load(corridor())
+    rows, orient, runs, pitch, origin, dbu = args
+    before = solve(*args)
+    after = refine(*args, first="block0/wire0")
+    assert after == refine(*load(corridor()), first="block0/wire0")
+    fixed = [m for m in before if m[0].startswith("block1/")]
+    assert fixed and after[:len(fixed)] == fixed
+    occupied = set()
+    for name, x, y, u, v in after:
+        assert not name.endswith(("wire0", "wire6"))
+        assert orient[v] == orient[y] and (u-origin) % pitch == 0
+        assert any(a <= u-pitch and u+400+pitch <= b for a, b in rows[v])
+        used = {(i, v) for i in range(u-pitch, u+400+pitch, pitch)}
+        assert not used & occupied
+        occupied.update(used)
+
+    def metrics(moves):
+        sites = {name: (u, v) for name, x, y, u, v in moves}
+        pts = [sites.get(n, (x, y)) for n, x, y, w in runs[0]]
+        lengths = [(abs(x-a)+abs(y-b))/dbu for (x, y), (a, b) in zip(pts, pts[1:])]
+        return sum(lengths), max(lengths), sum(v*v for v in lengths)
+
+    assert all(a < b for a, b in zip(metrics(after), metrics(before)))
+
+
+def test_refine_keeps_baseline_without_strict_improvement():
+    from repeater_rows import refine
+
+    args = load(case())
+    baseline = solve(*args)
+    assert baseline and refine(*args, first="block0/wire0") == baseline
+
+
+@pytest.mark.parametrize("kind", ["typo", "interior", "anchored", "no_base"])
+def test_refine_invalid_selection_no_output(tmp_path, monkeypatch, kind):
+    from repeater_rows import main
+
+    name = "block0/wire0"
+    records = list(case())
+    if kind == "typo":
+        name = "absent"
+    elif kind == "interior":
+        name = "block0/wire1"
+    elif kind == "anchored":
+        records[-2] = "V4N"
+    else:
+        records.insert(-1, "B\t0\t0\t1000000\t1210000")
+    source = tmp_path / "source"
+    out = tmp_path / "moves"
+    source.write_text("\n".join(records) + "\n")
+    monkeypatch.setattr("sys.argv", ["script", str(source), str(out), "--refine-run", name])
+    with pytest.raises(ValueError):
+        main()
+    assert not out.exists()
