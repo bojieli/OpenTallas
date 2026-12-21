@@ -2660,3 +2660,9 @@ HEAD PAD2 GRT ba3e3016 reached two residual zero-capacity bins and zero antenna 
 QC328 replacement after #519 promotion
 QC328 COMBO13 PLACE epyc13 96G 8T 29075286540b8320dcda0844644238b061c2a799852eb0c58c169d6783a3c82c
 QC328 COMBO13 BIND2 epyc13 48G 2T 0b8a341ea7a660c6af862168622bdff67cf6508d98a628d231a1e96c94fec89c
+
+## 2026-12-21 07:45:17 UTC
+
+121 merges verified through a70cf39b3d8. #520 adds an opt-in 72 nm exclusion for synthetic M4 and M5 growth. #517 activates the corrected H1 view following store verification on eight hosts, 645 retained contacts and fresh strict generation. The strict trial proves override selection only. Existing H0 and strap production checks remain separate.
+
+HEAD IO29 e2bdb187da35 passed paired placement and mean-reference timing in OpenROAD. CA5 projected internal worst setup +53.644 ps TT, hold +0.034 ps FF. Measured-reference input and output hold worst +14.37 and +33.136 ps. Signed RCX must remeasure the clock reference. Earlier PAD2 global route under GPS5 still showed 3 setup and 34 hold misses. Combined routing and physical checks still required. No new signoff credit.
