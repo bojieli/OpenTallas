@@ -85982,3 +85982,4 @@ E failed for MEMORY, my declaration: "ROUTE_BIND REFUSED oom c64e1f75a7ad re-che
 Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, rb_failed1, sobase2_failed1), then E+F ONLY at 192 GB on the same db c64e1f75a7ad (frozen_eco_EF192.sh sha 0dd1b77a2e50; diff to v3 = --mem 128 -> 192 on the route_bind and re-sign lines). MemAvailable epyc7 978 GB. Remaining prediction/falsifier unchanged: route_bind drc 0; re-sign SIGNED, TT/FF not worse than counted (TT 53.73/-112.29, FF 84.76/-114.04), sdc_lint PASS, face_guard PASS checked 4151 (else evidence only); leaf NDR/length/layers; pins unchanged.
 - OPS-LANE 13:48 PST epyc13 canary 256 MB dsync: .426302213 s
 - OPS-LANE 13:49 PST trend: intel3 scratch2 290058 MB.
+- OPS-LANE 13:49 PST trend: epyc10 scratch2 597668 MB (floor 50 GB), epyc14 scratch2 1657326 MB (floor 150 GB).
