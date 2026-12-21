@@ -100,3 +100,18 @@ def test_port_hold_refuses_changed_defaults(tmp_path, prior):
     with pytest.raises(ValueError):
         access.enable_port_hold(tmp_path)
     assert config.read_text() == prior
+
+
+@pytest.mark.parametrize('extra', [
+    'override export OT_HOLD_MM = 1',
+    'override export OT_HOLD_MM := 0',
+    'OT_HOLD_MM=0',
+    'export OT_HOLD_MM ?= 1',
+])
+def test_refuse_duplicate_hold_mode(tmp_path, extra):
+    config = tmp_path / 'config.mk'
+    prior = f'override export OT_HOLD_MM = 1\n{extra}\n'
+    config.write_text(prior)
+    with pytest.raises(ValueError, match='two-mode'):
+        access.enable_port_hold(tmp_path)
+    assert config.read_text() == prior

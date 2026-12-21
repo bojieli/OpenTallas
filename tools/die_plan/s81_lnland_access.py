@@ -103,7 +103,9 @@ def verify(kit):
 def enable_port_hold(kit):
     config = kit / 'config.mk'
     prior = config.read_text()
-    if 'override export OT_HOLD_MM = 1' not in prior.splitlines():
+    modes = [line.split('#', 1)[0].strip() for line in prior.splitlines()
+             if 'OT_HOLD_MM' in line.split('#', 1)[0]]
+    if modes != ['override export OT_HOLD_MM = 1']:
         raise ValueError('expected H2 two-mode hold repair')
     if any(key in prior for key in ('OT_HOLD_REPAIR_SCOPE', 'OT_HOLD_SKIP_PORTS')):
         raise ValueError('H2 port hold scope already specified')
