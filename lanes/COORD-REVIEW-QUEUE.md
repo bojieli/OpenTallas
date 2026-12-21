@@ -87126,3 +87126,4 @@ epyc10: codex-svclo-recover2b-release.service
 epyc13: codex-267-bk3.service,codex-rsw-h43-1220.service
 epyc14: codex-dsdv-t6-pair-1221.service,codex-leaft2-g5r14-1220.service,codex-leaft2-g5r15-1220.service,codex-leaft2-g5r16-1220.service
 intel3: codex-svclo-vid1.service
+- 2026-12-20 23:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797837944 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
