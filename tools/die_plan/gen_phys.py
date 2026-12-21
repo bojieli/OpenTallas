@@ -11263,6 +11263,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         stack14.patch(kd, stack14.taps_of(P, tn), os.environ.get("OT_GEN_STACK14_MAX", stack14.SIGNAL_TOP))
     import dpl_unstick                                   # R19 12-07: diamond kits start cells outside macros (3_5 stall)
     dpl_unstick.install(kd)
+    if os.environ.get("OT_CTS_ROW_SEED") == "1":
+        import cts_row_seed
+        cts_row_seed.install(kd)
     import die_bays
     _spots = die_bays.spot_list(P.name, tn)     # the die's clock / relay spots of this type are reserved by default (HEAD-FIX 12-08)
     if _spots or os.environ.get("OT_GEN_DIE_BAYS", "0").strip() == "1":
