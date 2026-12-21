@@ -2789,3 +2789,11 @@ HEAD tile GROBUST34 native 5_1_grt.odb 02d9e7058830, clock and signal overflow z
 133 verified merges through b35ae04769c. #533 reviewed again after correcting the ambiguous hook installer. No ready PRs at 09:45 UTC. #267 and #530 remain draft with native parent jobs active. Published HEAD+QC timing and DRC count now 74/227 after hd_turn_a replacement evidence reconciliation.
 
 HEAD tile GROBUST34 corrected signal RC TT and FF 0 slew and 0 capacitance. Under EI19 two FF projected holds remain. Independent EI21 readback after two parent clock trims shows no internal register or macro misses in the model, worst FF hold only +0.177 ps. Neither extracted signoff nor proof of all crossings. Private data alternative margin35 on E8 under Ben 42/20 (36+6). QC326 34-wire TT 39 to 16 below threshold, full combined validation pending.
+
+## 2026-12-21 10:02:25 UTC
+
+133 merges verified through b35ae04769c. Both remaining drafts held. E8 source 33a selector C uses signed QRX e1f3b821. Prior #267 C uses an earlier child with 2941 differing signal pin shapes. Re-form from QRX and replay parents before activation. Store repair added 66 missing immutable files (11 each on six hosts). 144/144 checked across eight hosts, no wave or runtime edits.
+
+HEAD E8 private dfix34 and drobust34 detailed routes active 36+36, separate restparent 6/.75. Ben disk 20 includes compressed verified archive ben/cold35 for 4 retired private trial pairs. Gmargin35 5dd67e25e292 global route zero both and antenna zero. EI24 predicted internal register hold floor +3.006 ps GROBUST and +3.003 GMARGIN, setup +88.515 and +81.132. GROBUST measured input load before RC rebuild supersedes prior estimates. EI21→24 tile to Turn A 6792 direct contacts, FF 611→0 and TT 9→0, hold +5.880/+32.591. Projection only. Actual assembly and lower routes outstanding.
+
+QC326 34-wire plus VT358 SHA 57ea6b15b90d scanner clean. TT below −42ps 39→16→2, raw 269→244→64. FF and residual SXO work in progress. No new route or signoff credit from these trials.
