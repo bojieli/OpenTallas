@@ -1205,7 +1205,66 @@ def _flat_pin_tokens(module, netlist, port_nets):
     return fixed
 
 
-def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=(), module_netlists=None):
+def _connected_rc(source, sinks, caps, res):
+    """Positive extracted RC with a conducting path to each specified terminal."""
+    import math
+    if not sinks or not caps or not all(math.isfinite(v) and v >= 0 for v in caps.values()):
+        return False
+    graph = defaultdict(set)
+    for a, b, r in res:
+        if not math.isfinite(r) or r <= 0:
+            return False
+        graph[a].add(b)
+        graph[b].add(a)
+    seen = set()
+    todo = [source]
+    while todo:
+        node = todo.pop()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(graph[node] - seen)
+    return source not in sinks and sinks <= seen and any(caps.get(k, 0) > 0 for k in seen)
+
+
+def _port_rc(port_nets, inst, pin):
+    net = port_nets.get(inst, {}).get(pin)
+    if not net:
+        return False
+    caps = defaultdict(float)
+    for a, _, v in net.caps:
+        caps[a] += v
+    return any(vnorm(p) == pin and _connected_rc(p, {k for k, _ in net.pins}, caps, net.res)
+               for p, _ in net.ports)
+
+
+def _witness_paths(seams, junction, caps, res, port_nets):
+    """Check die RC before adding the partition halves. An ideal hub cannot certify a pin."""
+    for seam in seams:
+        src = (seam['src'], seam['src_pin'])
+        dst = (seam['dst'], seam['dst_pin'])
+        if (junction.get(src) and junction.get(dst) and _port_rc(port_nets, *src)
+                and _port_rc(port_nets, *dst) and _connected_rc(junction[src], {junction[dst]}, caps, res)):
+            yield seam
+
+
+def _require_tap_rc(inst_mod, pdirs, net_of, port_nets):
+    """Require both halves of every HEAD turn and tile clock tap, including the ctree root."""
+    if not _port_rc(port_nets, CTREE_INST, 'root'):
+        raise SystemExit('missing extracted ctree root')
+    for inst, module in inst_mod.items():
+        if module not in {'ot_s81hd_tile_p', 'ot_s81hd_turn_a', 'ot_s81hd_turn_b'}:
+            continue
+        taps = {p for p, (d, _, _) in pdirs[module].items() if d == 'input' and re.fullmatch(r'clk(_[ct][0-9]+)?', p)}
+        if 'clk' not in taps:
+            raise SystemExit(f'{inst} has no root clock port')
+        for pin in taps:
+            tree = CTREE_INST, f't_{inst}__{pin}'
+            if (not _port_rc(port_nets, *tree) or not _port_rc(port_nets, inst, pin)
+                    or not net_of.get(tree) or net_of[tree] != net_of.get((inst, pin))):
+                raise SystemExit(f'missing extracted clock tap for {inst}/{pin}')
+
+
+def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=(), module_netlists=None, witness_seams=None):
     """die-level stitch SPEF.  inst_spef: {instance: partition SPEF} (the per-module SPEF of every instance read with
     -path); each module's SPEF is split once into OUT/<module>.core.spef (read with -path instead of the original) and
     its port nets.  leaf_insts: instances whose pins are leaf pins (ETM cells): attached at the junction as *I.
@@ -1263,6 +1322,11 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
          "*DESIGN_FLOW \"NAME_SCOPE LOCAL\" \"PIN_CAP NONE\"", "*DIVIDER /", "*DELIMITER :", "*BUS_DELIMITER []",
          "*T_UNIT 1 NS", "*C_UNIT 1 PF", "*R_UNIT 1 OHM", "*L_UNIT 1 HENRY", ""]
     head, L, used_ports = L, [], []
+    if witness_seams is not None and CTREE_INST in inst_mod:
+        _require_tap_rc(inst_mod, pdirs, net_of, port_nets)
+    audit, witnessed = defaultdict(list), []
+    for seam in witness_seams or ():
+        audit[seam["net"]].append(seam)
     for n in sorted(on):
         ends = on[n]
         segs = []
@@ -1319,6 +1383,8 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
                     return inmap[t]
                 return None
             _emit(dseg, dnode, caps, res)
+            if n in audit:
+                witnessed.extend(_witness_paths(audit[n], junction, caps, res, port_nets))
         for (inst, pb), j in list(junction.items()):
             if j is None:                            # partition pin not in the die segment: own (floating) junction
                 junction[(inst, pb)] = new_node()
@@ -1366,6 +1432,8 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
     path.write_text("\n".join(head + L) + "\n")
     if not stats["nets"]:
         path = None                                  # nothing crosses a port with parasitics: no stitch read
+    if witness_seams is not None:
+        stats['stitched_pin_sha256'] = {k: seam_pin_digest(bits) for k, bits in seam_groups(witnessed)}
     return path, core_of, (str(die_core) if die_core else None), stats
 
 
@@ -1792,7 +1860,7 @@ def evaluate_clock_endpoint_coverage(libs, corner_result, expected_sha256):
 # --------------------------------------------------------------------------------------------------------------- STA tcl
 def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mode, period_ps, groups, spine=None,
             die_spef=None, etm_libs=None, seam_paths=100000, reduce=False, spine_model="ports", stitch=None,
-            extra_verilog=(), crpr_pairs=200, intra_pairs=0, clock_transfers=(), entry_phase=()):
+            extra_verilog=(), crpr_pairs=200, intra_pairs=0, clock_transfers=(), entry_phase=(), witness_pairs=False):
     """OpenSTA script of one die run.  stitch: dict(core={instance: core SPEF}, spef=stitch SPEF, die_core=die SPEF
     without the stitched nets | None) from write_stitch; when given, the partition (and die-clock-tree) SPEFs are
     read as their core SPEFs with -path and the stitch SPEF (all port-crossing nets) after them.  crpr_pairs: CPPR
@@ -1867,9 +1935,11 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "return $r }",
           # CPPR credit of a path end (ps, magnitude): check_crpr (OpenSTA 2.6) or the report's 'clock reconvergence
           # pessimism' line (be771a0 has no check_crpr method)
-          "proc ot_crpr {pe} { if {![catch {set c [$pe check_crpr]}]} { return [expr {abs($c) * 1e12}] }; "
+          ("proc ot_crpr {pe {fallback 0.0}} { " if witness_pairs else "proc ot_crpr {pe} { ") +
+          "if {![catch {set c [$pe check_crpr]}]} { return [expr {abs($c) * 1e12}] }; "
           "sta::redirect_string_begin; catch {sta::report_path_end $pe}; set t [sta::redirect_string_end]; "
-          "if {[regexp {(-?[0-9.]+)\\s+-?[0-9.]+\\s+clock reconvergence pessimism} $t -> c]} { return [expr {abs($c)}] }; return 0.0 }",
+          "if {[regexp {(-?[0-9.]+)\\s+-?[0-9.]+\\s+clock reconvergence pessimism} $t -> c]} { return [expr {abs($c)}] }; return " +
+          ("$fallback }" if witness_pairs else "0.0 }"),
           "proc ot_p99 {v} { set n [llength $v]; if {!$n} { return 0.0 }; set s [lsort -real $v]; "
           "return [lindex $s [expr {max(0, int(ceil(0.99 * $n)) - 1)}]] }"]
     L.append(clock_endpoint_catalog_tcl())
@@ -1899,9 +1969,11 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "foreach g $OT_SEAMS { lassign $g gname bits pin_digest",
           '  puts $fh "SEAM_PINS $gname $pin_digest"',
           "  foreach dly {max min} { set n($dly) 0; set nneg($dly) 0; set tns($dly) 0.0; set w($dly) \"\"; set wb($dly) {} }",
+          *(["  set paired_bits 0"] if witness_pairs else []),
           "  set pn 0; set pmax \"\"; set pmin \"\"; set pmaxp {}; set pminp {}; set pabs {}; set p80 0",
           "  foreach b $bits { lassign $b d s; set lv [ot_leaf $d input]; set lo [ot_leaf $s output]",
           "    set cap [ot_ffarr $lv out]; set lau [ot_ffarr $lo in]",
+          *(["    if {[llength $cap] && [llength $lau]} { incr paired_bits }"] if witness_pairs else []),
           "    foreach x [concat $cap $lau] { lassign $x nm a; lappend ffarr([lindex [split $nm /] 0]) $a }",
           # related pairs: every launch register x every capture register of the bit (usually 1 x 1).  Signed skew =
           # capture - launch: hold side late capture - early launch (+ hurts hold), setup side early capture - late
@@ -1920,6 +1992,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "    if {[llength $lau]} { lassign [lindex $lau 0] sp la }; if {[llength $cap]} { lassign [lindex $cap 0] ep ca }",
           "    puts $fh [format \"SEAM %s %s paths %d worst %.3f neg %d tns %.3f launch %s capture %s from %s to %s bits %d\" "
           "$gname $dly $n($dly) $w($dly) $nneg($dly) $tns($dly) $la $ca $sp $ep [llength $bits]] }",
+          *(['  puts $fh "PAIRED_BITS $gname $paired_bits"'] if witness_pairs else []),
           "  if {$pn} { puts $fh [format \"PAIRSKEW %s n %d max %.2f maxl %s maxc %s min %.2f minl %s minc %s p99 %.2f over %d\" "
           "$gname $pn $pmax {*}$pmaxp $pmin {*}$pminp [ot_p99 $pabs] $p80]",
           "    lappend ot_cand [list $pmax hold $gname {*}$pmaxp] [list [expr {-$pmin}] setup $gname {*}$pminp] } }",
@@ -1928,10 +2001,13 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "$i [llength $ffarr($i)] $mn $mx [expr {$mx - $mn}]] }",
           # CPPR credit of the worst related seam pairs (one launch-CK -> capture-pin search each, worst |skew| first);
           # CPPR is signed by check (negative on hold paths): the credit is its magnitude
-          "set k 0; foreach c [lsort -real -decreasing -index 0 $ot_cand] { if {[incr k] > $ot_crpr_k} { break }",
+          "set k 0; foreach c [lsort -real -decreasing -index 0 $ot_cand] { " +
+          ("if {[incr k] > $ot_crpr_k && ![regexp -- {->turn[EW][0-5][ab]/} [lindex $c 2]]} { continue }"
+           if witness_pairs else "if {[incr k] > $ot_crpr_k} { break }"),
           "  lassign $c ab kind gname ln cn; set lc [ot_ckpin $ln]; set dly [expr {$kind eq \"hold\" ? \"min\" : \"max\"}]",
           "  if {$lc eq \"\" || [catch {set pes [ot_ftp $dly 1 -from $lc -to [get_pins $cn]]}] || ![llength $pes]} { puts $fh \"CRPR $gname $kind NA\"; continue }",
-          "  puts $fh [format \"CRPR %s %s %.3f\" $gname $kind [ot_crpr [lindex $pes 0]]] }",
+          ('  puts $fh "CRPR $gname $kind [ot_crpr [lindex $pes 0] NA]" }' if witness_pairs else
+           '  puts $fh [format "CRPR %s %s %.3f" $gname $kind [ot_crpr [lindex $pes 0]]] }'),
           # intra-partition related pairs: worst-K internal setup / hold paths of every partition instance; skew =
           # capture CK arrival - launch CK arrival + CPPR (setup) / - CPPR (hold); register-to-register paths only
           "if {$ot_intra_k > 0} { foreach inst $ot_parts { set cells [get_cells -quiet $inst/*]; if {![llength $cells]} { continue }",
@@ -2000,6 +2076,8 @@ def parse_sta(txt):
             d = dict(zip(f[2::2], f[3::2]))
             res.setdefault("ffspread", {})[f[1]] = dict(n=int(d["n"]), min=float(d["min"]), max=float(d["max"]),
                                                        spread=float(d["spread"]))
+        elif f[0] == "PAIRED_BITS":
+            res.setdefault("paired_bits", {})[f[1]] = int(f[2])
         elif f[0] == "PAIRSKEW":
             d = dict(zip(f[2::2], f[3::2]))
             res.setdefault("pairskew", {})[f[1]] = dict(
@@ -2168,7 +2246,13 @@ def ctree_top(top, ctree_v, path):
 
 
 def cmd_run(a):
+    witness = getattr(a, 'witness_seam_rc', False)
+    if witness and (not a.die_spef or a.no_stitch or not a.spine_tree
+                    or not (Path(a.spine_tree) / 'ctree.spef').is_file() or a.mode not in ('flat', 'ilm')):
+        raise SystemExit('--witness-seam-rc requires stitched flat/ilm, --die-spef and extracted --spine-tree')
     out = Path(a.out)
+    if witness and out.is_dir() and any(out.iterdir()):
+        raise SystemExit('--witness-seam-rc requires a fresh output directory')
     out.mkdir(parents=True, exist_ok=True)
     tops = read_verilog(a.top)
     top = tops[a.top_module] if a.top_module else next(iter(tops.values()))
@@ -2263,9 +2347,14 @@ def cmd_run(a):
         stop = next(iter(read_verilog(top_path).values()))
         leaf = set(inst_mods) if a.mode == "etm" else set()
         sp, core, die_core, st = write_stitch(stop, pdirs, inst_spef, out / "stitch", a.die_spef, leaf_insts=leaf,
+                                             witness_seams=seams if witness else None,
                                              module_netlists={m: d["v"] for m, d in mod_files.items()})
         stitch = dict(core=core, spef=str(sp.resolve()) if sp else None, die_core=die_core)
         res["stitch"] = st
+        if witness:
+            from io_hold_qualification import digest
+            res["seam_rc_sources"] = dict(top_v=digest(a.top), die_spef=digest(a.die_spef),
+                                          tree_spef=digest(td / 'ctree.spef'), tree_v=digest(td / 'ctree.v'))
     else:
         res["stitch"] = "off"
     for corner in a.corner:
@@ -2301,7 +2390,7 @@ def cmd_run(a):
                                a.period_ps, groups, spine, a.die_spef, etm_libs, reduce=a.reduce,
                                spine_model=a.spine_model, stitch=stitch, extra_verilog=extra_v,
                                crpr_pairs=a.crpr_pairs, intra_pairs=a.intra_pairs if a.mode == "flat" else 0,
-                               clock_transfers=clock_transfers,
+                               clock_transfers=clock_transfers, witness_pairs=witness,
                                entry_phase=json.loads(Path(a.entry_phase).read_text())["rows"] if a.entry_phase else ()))
         if a.no_stitch and a.spine_tree and CTREE_INST in inst_spef:
             t = tcl.read_text().replace("puts \"OT_PARASITICS", f"read_spef -path {CTREE_INST} {inst_spef[CTREE_INST]}\nputs \"OT_PARASITICS", 1)
@@ -2630,6 +2719,8 @@ def main(argv=None):
     r.add_argument("--die-spef", help="routed die SPEF (spine + channel seams)")
     r.add_argument("--spine-tree", help="DIR with ctree.v (module die_ctree: root -> t_<inst>__<port>) + ctree.spef "
                                          "(die_clock.py): real die clock tree as instance u_dieclk (CPPR sees the common path)")
+    r.add_argument("--witness-seam-rc", action="store_true",
+                   help="record stitched die RC, paired bits and measured CPPR (include all HEAD turn pairs)")
     r.add_argument("--no-stitch", action="store_true", help="old parasitics: partition SPEFs only (port nets lose RC)")
     r.add_argument("--crpr-pairs", type=int, default=200, help="CPPR search for the N worst related seam pairs")
     r.add_argument("--entry-phase", help="pin_entry_phase rows JSON (pin_entry_phase.py rows --plan): declared reset/"
