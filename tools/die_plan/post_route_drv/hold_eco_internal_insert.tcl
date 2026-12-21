@@ -260,6 +260,58 @@ proc ot_hei_window_fits {ax ay sites n mw limit} {
   return [expr {$length <= $limit}]
 }
 
+# Keep the selected sites and their row orientations. Only the order of the
+# internal, non-inverting delay cells changes. The endpoints stay fixed.
+# A state holds the shortest path through exactly 'mask' ending at site i.
+proc ot_hei_order_path {start sites finish} {
+  set n [llength $sites]
+  if {$n < 2} { return $sites }
+  if {$n > 10} { error "OT_HEI order_path supports at most ten cells" }
+  set points [concat $sites [list $start $finish]]
+  for {set i 0} {$i < $n} {incr i} {
+    lassign [lindex $points $i] x y
+    set j 0
+    foreach p $points {
+      lassign $p u v
+      set dist($i,$j) [expr {abs($x - $u) + abs($y - $v)}]
+      incr j
+    }
+  }
+  set all [expr {(1 << $n) - 1}]
+  for {set mask 1} {$mask <= $all} {incr mask} {
+    for {set i 0} {$i < $n} {incr i} {
+      if {!($mask & (1 << $i))} continue
+      set prev [expr {$mask ^ (1 << $i)}]
+      if {!$prev} {
+        set cost($mask,$i) $dist($i,$n)
+        set path($mask,$i) [list $i]
+        continue
+      }
+      set best Inf
+      for {set j 0} {$j < $n} {incr j} {
+        if {!($prev & (1 << $j))} continue
+        set v [expr {$cost($prev,$j) + $dist($i,$j)}]
+        if {$v < $best} {
+          set best $v
+          set parent $j
+        }
+      }
+      set cost($mask,$i) $best
+      set path($mask,$i) [linsert $path($prev,$parent) end $i]
+    }
+  }
+  set end [expr {$n + 1}]
+  set best Inf
+  for {set i 0} {$i < $n} {incr i} {
+    set v [expr {$cost($all,$i) + $dist($i,$end)}]
+    if {$v < $best} {
+      set best $v
+      set order $path($all,$i)
+    }
+  }
+  return [lmap i $order {lindex $sites $i}]
+}
+
 proc ot_hei_run {} {
   set window [info exists ::ot_hei_wire_window]
   if {$window} { puts "OT_HEI wire_window enabled" }
@@ -441,6 +493,20 @@ proc ot_hei_run {} {
     }
     # SIGN-S81 12-07: one end without a free site is that end's problem, not the pass's (2818 ends / 4236 pads were lost to one)
     if {[llength $chosen] < $n} { puts "OT_HEI skip no_site capture $capture: [llength $chosen] of $n within $radius um"; incr skipped $n; continue }
+    if {[info exists ::ot_hei_order_chain] && $::ot_hei_order_chain && !$isout && $n > 1} {
+      set drivers {}
+      foreach pin [$oldnet getITerms] {
+        if {[[$pin getMTerm] getIoType] eq "OUTPUT"} { lappend drivers [$pin getInst] }
+      }
+      if {[llength $drivers] != 1 || [llength [$oldnet getBTerms]] || [llength [$oldnet getITerms]] != 2} {
+        error "OT_HEI order_chain requires a single internal driver and load on $capture"
+      }
+      set srcbox [[lindex $drivers 0] getBBox]
+      set dstbox [$inst getBBox]
+      set start [list [$srcbox xMin] [$srcbox yMin]]
+      set finish [list [$dstbox xMin] [$dstbox yMin]]
+      set chosen [ot_hei_order_path $start $chosen $finish]
+    }
     # Commit occupancy only for a complete chain. A failed plan consumes no sites.
     foreach site $chosen {
       lassign $site px ry
