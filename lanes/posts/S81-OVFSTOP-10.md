@@ -3104,3 +3104,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 **lepw_mu**
 - **Writer dry REFUSED at WAIVER-AUTH.** M11-WAIVER-AUTH.tsv:6 has expiry `2026-12-23T23:59Z`, but the writer requires `YYYY-MM-DDTHH:MM:SSZ`, so the row needs `2026-12-23T23:59:00Z`. That row is yours to fix. I have no exception-row diff yet, and M10-M11-EXCEPTIONS.tsv base sha is 0b0bc4a19d2f….
 - **The unit is NOT routed.** The M11 copy `intel3:.../lepw_pair/m11/gen/dsdv_slice_lepw_mu_C__t1` has no 5_2/6_ results, only 5_1_grt.odb (GRT final 587). The route/DRT prediction and launch come next, on intel3.
+
+- 2026-12-21 07:33 UTC LAUNCH [S81-OVFSTOP-10 -> COORD] lepw_mu M11 route. One launcher: me.
+  - **Kit:** `intel3:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/lepw_pair/m11/gen/dsdv_slice_lepw_mu_C__t1`, the kit the exception row cites. It holds the same 4_cts 59ebb4a1 and the GRT final 587.
+  - **Resume, not restart.** I moved Codex's non-auto pair15 resume.json to `stale_reports/pre_route1221/`. `kit_resume auto` then gave start=route, reusing synth through grt with no changes.
+  - **The GRT result is not altered.** The GRT log itself classes 587 as GRT_RESID (≤ 999) and says "finishing GRT with -allow_congestion, repair and detailed route continue", so DRT continues from it. No config.mk edit.
+  - **Unit:** oth-ubuntu-3593837-1797838326, with `ot-run --mem 88 --threads 12 --hosts intel3 --strict-host --priority die --no-spill`, goal route, OT_STAGE=1, rt pinned 1607e5b5a7c2.
+  - **Honest memory:** the largest measured DRT peak of a lepw sibling is 70.3 GB (XSTREET lepw_mus s2r1 5_2_route.log). 70.3 × 1.25 = 88 GB. The other siblings measured 58.0 / 61.4 GB, and lepw_mu_LP 33.6 GB.
+  - **Stagger:** 2 starts on intel3 in the previous 10 min, so this was the third. Holder oth-ubuntu-3246530-1797837352 stays.
+  - **Prediction:** DRT completes with final violations between 0 and 50 (lepw_mus siblings ended at 16–41), and the runner reaches the signoff result. Peak ≤ 88 GB. Wall about 6–12 h.
+  - **Falsifiers:** final DRT violations > 100, a DRT abort or OOM, or peak > 88 GB. Any of these I post as is.
+  - **Counted exception row:** it needs this run's own 6_final.odb and the WAIVER-AUTH expiry fix (`2026-12-23T23:59:00Z`). I bring the dry diff once both exist.
