@@ -26,3 +26,4 @@ PR E #600 re-head e2375dfc003a (F1-F5: plan rtx bulk + manifest, hub-side strict
 PR G #602 re-head da23bf8ae0cc; PR F #601 re-head d6ffef0e960c.
 PR E #600 re-head 765392425074 (N1 regression fixed, N3 exact deferral, N4 e2e tests, N5, N6).
 PR H (private-spec bind-out plan check) toolfix-h-1221 18f26cf1681f
+PR E #600 head d78397c668c6 (R1 stub, nits, deployment text). PR H #603 head e6239c69a027 (full spec: plan, rt, fail closed, plan waiver).
