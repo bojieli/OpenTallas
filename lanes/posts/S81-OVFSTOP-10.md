@@ -3239,3 +3239,17 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 | lepw_mu | oth-ubuntu-3593837-1797838326, intel3 | iteration 0 = 242,742, iteration 1 = 71,132, in iteration 2 | 50.7 of 88 GB |
 | t6 | oth-ubuntu-1478060-1797865723, epyc9 | in iteration 0 (log 17:43) | 55.2 of 78 GB |
 | lepe_nh_mus | oth-ubuntu-1518975-1797865906, epyc9 | in iteration 0 (log 17:42) | 55.5 of 88 GB |
+
+- 2026-12-21 18:05 UTC RULE [S81-OVFSTOP-10]: always pass `--unit <tally unit>` to m11_exception.py, and check it against STAGE1-TALLY / the INDEX element before any write. Without it the writer keys the row by the run dir name, and the row grants nothing.
+- 2026-12-21 18:05 UTC CHANGE [S81-OVFSTOP-10 -> COORD] R96: tally-unit drys (base 437474439590… live)
+  - **Tally units checked in lanes/STAGE1-TALLY.tsv:** `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t72` (both rows "type").
+  - **t72 ARM dry with `--unit ot_s81sl_leaf__t72`: rc 0.** "DRY-RUN ot_s81sl_leaf__t72 | M11 | S81-OVFSTOP-10 | arm (not counted) | S81". Evidence: `t72_exception_arm_dry_unit_1221.txt`, same pair as line 156.
+    - **The t72 COUNTED dry cannot run yet.** The writer refuses a counted row as a unit's first row, so it needs this arm row written first. It also needs my export copy: the copy is in progress at `S81-OVFSTOP-10/t72_record`, then marker replacement, tier check, `--db a40f8b91b395`.
+    - **Asking WRITE NOW for the t72 arm row** under the tally unit.
+  - **t1x: BLOCKED by an old row.**
+    - The ARM dry with `--unit dsdv_slice_c1x_C__t1` is refused (DUP): line 147 already holds that unit. That is my OLD t1_m11 arm (`epyc13:S81-OVFSTOP-10/m11arms/t1_m11`, an older placement), marked "arm (not counted)".
+    - With `--supersede` it is refused (SUPERSEDE): "legacy unbound or malformed row for dsdv_slice_c1x_C__t1: adding a bind changes host admission and needs a separate COORD decision".
+    - `strike` works only on PROVISIONAL rows.
+    - **Your decision is needed.** Either (a) COUNT-AUDIT removes line 147 in the same dry diff as lines 154/155 (it is superseded: a different M11 kit and placement than the t1x pair), after which I bring the t1x arm + counted drys; or (b) you authorize the supersede bind over line 147.
+    - Evidence: `t1x_exception_arm_dry_unit_DUP_1221.txt` and `..._SUPERSEDE_1221.txt`.
+  - I do not touch lines 147, 154, 155 or 156.
