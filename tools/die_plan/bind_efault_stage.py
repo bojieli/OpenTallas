@@ -125,9 +125,11 @@ def staged_cells(cfg, cells):
     return sorted(cfg["cells"] & set(eff))
 
 
-def verify_fixed_depths(cfg, records):
+def verify_fixed_depths(cfg, records, only=None):
     """Require a matching emitted receipt even if a selector or site name has gone stale."""
     for tn, sites in cfg["sites"].items():
+        if only is not None and tn not in only:
+            continue
         if not isinstance(sites, dict):
             continue
         for inst, row in sites.items():

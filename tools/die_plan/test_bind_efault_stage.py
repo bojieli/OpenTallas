@@ -364,3 +364,26 @@ def test_fixed_depth_requires_emitted_target():
         with pytest.raises(ValueError, match="fixed_depth"):
             ES.verify_fixed_depths(key, records)
     ES.verify_fixed_depths(cfg(sites=SITES), {})
+
+
+@needs_yosys
+@pytest.mark.parametrize("scope, stale, probe_top", [
+    ("ta", None, "1"), ("ts", None, "1"), ("ts", "cell", "0"),
+    ("ts", "cell", "1"), (None, "type", "1"), (None, "cell", "1"),
+])
+def test_fixed_depth_bind_scope(tmp_path, monkeypatch, scope, stale, probe_top):
+    monkeypatch.setenv("OT_HCPARAM_ALL", "0")
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "")
+    monkeypatch.setenv("OT_BIND_PROBE_TOP", probe_top)
+    sites = {"ts": {"u_efault": dict(SITES["ts"]["u_efault"], fixed_depth=3)}}
+    if stale == "type":
+        sites["missing"] = {"u_efault": {"fixed_depth": 3}}
+    elif stale == "cell":
+        sites["ts"]["missing"] = {"fixed_depth": 3}
+    plan = _plan(tmp_path, {"types": ["ts"], "reach_um": 300, "sites": sites})
+    out = tmp_path / "out"
+    assert _bind(plan, out, "elab") == 0
+    args = ["bind", str(plan), "--out", str(out), "--mem", "4", "--strict"]
+    if scope:
+        args.extend(["--types", scope])
+    assert bind.main(args) == int(stale is not None)
