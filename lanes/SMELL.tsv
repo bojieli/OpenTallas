@@ -8241,3 +8241,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797880505	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen__s2r1/kv3_hgi_v7	?	kv3_hgi_v7	GRT	CHECKPOINT	GRT render rendering	epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen__s2r1/kv3_hgi_v7/vis_review/grt-1221-1115PST	KV-PV-REBUILD
 1797883205	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armV	?	armV	otrun	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
 1797883205	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW	?	armW	otrun	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797887705	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen__s2r1/kv3_pv_v4n	?	kv3_pv_v4n	5_2_route	DRT	iteration-3 violations 1512 (> 1500)	epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen__s2r1/kv3_pv_v4n/smell_review/5_2_route-1221-1315PST (rendering)	KVPVR-RESUME
