@@ -443,6 +443,10 @@ def kit_pads(kit, taps=None):
     taps = taps if taps is not None else [tuple(p) for p in rec.get("taps", [])]
     if not taps:
         raise ValueError("stack14 fixlef: the kit record has no tap list; give --taps")
+    if HEAD_START_FLAG in cfg.splitlines() or "head_start_pads_nm" in rec:
+        starts = head_start_boxes_nm(_pins(kit, None))
+        if starts != rec.get("head_start_pads_nm") or not set(head_start_sites(starts)).issubset(map(tuple, taps)):
+            raise ValueError("missing or stale START pads in abstract")
     return pad_rects((die[2], die[3]), straps, core[0], taps)
 
 
@@ -590,7 +594,37 @@ def write_ceiling_receipt(kit, res, via):
     return rec
 
 
-def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
+HEAD_START_FLAG = "override export OT_HEAD_START_PADS = 1"
+START_PORT = re.compile(r"start_(?:i|o_[0-9]+)")
+
+
+def head_start_boxes_nm(pins):
+    """C147 START pins mirror the reset fanout. Pin metal is 32 nm by 768 nm."""
+    names = {p["name"] for p in pins}
+    expected = {"start_i"} | {"start_" + n[4:] for n in names if re.fullmatch(r"rst_o_[0-9]+", n)}
+    boxes = {}
+    for p in pins:
+        n = p["name"]
+        if not START_PORT.fullmatch(n):
+            continue
+        if n in boxes or p.get("layer") != "M7":
+            raise ValueError("duplicate or non-M7 START pad " + n)
+        x, y = [float(p[k]) * 1000 for k in ("x", "y")]
+        if any(abs(v - round(v)) > 1e-6 for v in (x, y)):
+            raise ValueError("non-integral START coordinate in nm")
+        x, y = round(x), round(y)
+        boxes[n] = [x - 16, y - 384, x + 16, y + 384]
+    if "arst_n" not in names or set(boxes) != expected:
+        raise ValueError("incomplete or unexpected START ports")
+    return boxes
+
+
+def head_start_sites(boxes):
+    """Two overlapping standard tap windows cover the full height of each pin."""
+    return [((x + 16) / 1000, (y + d) / 1000) for x, y, _, _ in boxes.values() for d in (200, 568)]
+
+
+def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None, head_start=False):
     """pins: the die-plan pin records, for a generator that has not written plan_pins.json yet"""
     kit, files = Path(kit), Path(files)
     if pins is None and not (kit / "plan_pins.json").is_file():
@@ -598,6 +632,12 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
         raise ValueError("stack13: no plan_pins.json and no pin records: the die clock / reset tap pads cannot be listed")
     if max_layer not in ("M7", "M8", "M9", "M10", "M11"):
         raise ValueError(f"stack13: max layer {max_layer}: no block signal on M12 or above")
+    cfg = (kit / "config.mk").read_text()
+    starts = None
+    if head_start or HEAD_START_FLAG in cfg.splitlines():
+        if max_layer not in ("M9", "M10", "M11"):
+            raise ValueError("HEAD START pads require M9 or above")
+        starts = head_start_boxes_nm(_pins(kit, pins))
     man = json.loads((files / "stack13.json").read_text())
     ref = os.stat(kit / "config.mk")
     for n, sha in man["sha256"].items():
@@ -615,6 +655,8 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     cfg += ("\n# STACK13 BEGIN %s: ASAP7 + 4 added layers (opt-in)\noverride export TECH_LEF = /work/stack13.lef\n"
             "override export KLAYOUT_TECH_FILE = /work/stack13.lyt\noverride export KLAYOUT_DRC_FILE = /work/stack13.lydrc\n"
             "override export RCX_RULES = /work/stack13.rcx.rules\n# STACK13 END\n" % VERSION)
+    if starts and HEAD_START_FLAG not in cfg.splitlines():
+        cfg += HEAD_START_FLAG + "\n"
     _rewrite(kit / "config.mk", cfg, ref)
     tr = (kit / "make_tracks.tcl").read_text()
     tr = re.sub(r"(?m)^make_tracks M1[0-4] [^\n]*\n", "", tr)
@@ -631,6 +673,11 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < PAD_SAME_UM and abs(p[1] - b) < PAD_SAME_UM for a, b in taps)]
     resets = [p for p in reset_pin_points(kit, pins) if p not in taps]
     taps = list(taps) + resets
+    non_start_count = len(taps)
+    if starts:
+        for site in head_start_sites(starts):
+            if site not in taps:
+                taps.append(site)
     pdn += keepout_tcl(m7_straps(pdn), taps, max_layer)
     _rewrite(kit / "pdn.tcl", pdn, ref)
     # the run script rewrites the abstract's M8 / M9 OBS to the die grant when m8_grant.json exists: there is no grant any more
@@ -642,9 +689,12 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
         if f.exists():
             os.replace(f, f.with_name(f.name + ".superseded"))
     check_no_fine_80nm(kit)
-    rec = dict(version=VERSION, max_routing_layer=max_layer, die_reservation_removed=removed, clock_taps=len(taps) - len(resets),
+    rec = dict(version=VERSION, max_routing_layer=max_layer, die_reservation_removed=removed, clock_taps=non_start_count - len(resets),
                reset_pin_pads=len(resets), taps=taps, pg_v4_bar=PG_V4_BAR in pdn,
                files=man["sha256"], assumptions=ASSUMPTIONS)
+    if starts:
+        rec["head_start_pads_nm"] = starts
+        rec["start_pad_sites"] = len(taps) - non_start_count
     (kit / "stack13_kit.json").write_text(json.dumps(rec, indent=1) + "\n")
     return rec
 

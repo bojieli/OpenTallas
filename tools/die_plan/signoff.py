@@ -2733,6 +2733,10 @@ TAP_SAME_UM = 0.05           # DIAGNOSTIC ONLY (listed_distinct / listed_not_por
 #                              differ by ~0.02 um (col_h9_r0_p5: y 154.44 / 154.46); the pad rule itself stays stack13.PAD_SAME_UM
 
 
+def _head_start_enabled(cfg):
+    return "override export OT_HEAD_START_PADS = 1" in cfg.splitlines()
+
+
 def tap_ports(kit, cfg=None, taps=()):
     """TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): the unit's OWN clock / reset tap ports, by name, from the kit's
     plan_pins.json: every pin (not strap_*) whose name matches the database pad rule's clock / reset patterns.  Which of them gets a
@@ -2755,9 +2759,11 @@ def tap_ports(kit, cfg=None, taps=()):
     except (OSError, ValueError, TypeError, AttributeError):
         return out
     names, m7, sites = set(), set(), []
+    head_start = cfg and _head_start_enabled(cfg)
     for p in rows:
         name = str(p.get("name", ""))
-        if name.startswith("strap_") or not (TAP_PORT_CLOCK_RE.search(name) or TAP_PORT_RESET_RE.search(name)):
+        start = head_start and re.fullmatch(r"start_(?:i|o_[0-9]+)", name)
+        if name.startswith("strap_") or not (TAP_PORT_CLOCK_RE.search(name) or TAP_PORT_RESET_RE.search(name) or start):
             continue
         names.add(name)
         if p.get("layer") == "M7":
@@ -2824,6 +2830,20 @@ def stack13_keepout_check(kit, cfg, top, n=13):
         taps = [None] * rec["clock_taps"]
     if not taps or not listed or len(re.findall(r"\{[^{}]+\}", listed[1])) != len(taps):
         return fail("clock / reset tap pads missing or not those of stack%d_kit.json (%d)" % (n, len(taps)))
+    if _head_start_enabled(cfg) or "head_start_pads_nm" in rec:
+        try:
+            import stack13
+            plan = json.loads((kit / "plan_pins.json").read_text())
+            starts = stack13.head_start_boxes_nm(plan["pins"])
+            expected = stack13.keepout_tcl(stack13.m7_straps(pdn), list(map(tuple, taps)), top)
+            if (not _head_start_enabled(cfg) or n != 13 or plan["die"] != "s81_head"
+                    or starts != rec.get("head_start_pads_nm")
+                    or not set(stack13.head_start_sites(starts)).issubset(map(tuple, taps))
+                    or expected.strip() != blk[0].strip()):
+                return fail("incomplete or stale HEAD START keepouts")
+            out["head_start_pads_nm"] = starts
+        except (ImportError, OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
+            return fail("invalid HEAD START geometry (%s)" % exc)
     logs = glob.glob(str(kit / "run/logs/asap7/*/base/2_4_floorplan_pdn.log"))
     out.update(tap_pads=len(taps), layers=sorted(need))
     if not logs:
@@ -2889,6 +2909,8 @@ def m9_reservation_check(kit):
     top = _kit_max_routing_layer(cfg)
     if top == _UNRESOLVED_LAYER:
         return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
+    if _head_start_enabled(cfg) and (top not in ("M9", "M10", "M11") or not (Path(kit) / "stack13_kit.json").is_file()):
+        return dict(verdict="FAIL", reason="HEAD START pads require stack13 and M9 or higher")
     for n in (13, 14):
         if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
             return stack13_keepout_check(kit, cfg, top, n)
@@ -2972,6 +2994,12 @@ def reservation_geometry(kit, check, scan, db_sha=None):
     with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays.  The one FAIL this can
     turn into a PASS is a stack13 / stack14 file check that failed only for a missing floorplan PDN log (evidence_missing): see
     LOG-OR-GEOMETRY below; the file FAIL is kept in the result as file_check."""
+    if check.get("head_start_pads_nm"):
+        dp = scan.get("die_pads") if isinstance(scan, dict) else None
+        if (not isinstance(dp, dict) or dp.get("head_start_pads_nm") != check["head_start_pads_nm"]
+                or not set(check["head_start_pads_nm"]).issubset(dp.get("tap_terms") or [])
+                or not db_sha or scan.get("odb_sha256") != db_sha or scan.get("verdict") != "PASS"):
+            return dict(check, verdict="FAIL", reason="missing or mismatched HEAD START routed geometry")
     if check.get("verdict") == "NA" or not isinstance(scan, dict) or scan.get("verdict") not in ("PASS", "FAIL"):
         return check
     # M9-UNUSED (COORD 12-11, QC-KEEPOUT / AUTO-CLOSE2 rip-only ECO of slw_hc1__cl68f9248e__cle683a076: kitless kit, MAX_ROUTING_LAYER M9, no die
@@ -3302,7 +3330,8 @@ def prior_geometry_results(disc):
     if not recs:
         return out
     sha = _sha_file(odb)
-    names_needed = bool(m9_reservation_check(kit).get("evidence_missing"))
+    reservation = m9_reservation_check(kit)
+    names_needed = bool(reservation.get("evidence_missing"))
     for f in reversed(recs):
         try:
             r = json.loads(f.read_text())
@@ -3315,6 +3344,8 @@ def prior_geometry_results(disc):
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
         # nor one without the pad map this kit needs (R25 B6)
         pads_ok = die_pad_rule(kit) is None or "own_net_excluded" in (ss.get("die_pads") or {})
+        if reservation.get("head_start_pads_nm"):
+            pads_ok = pads_ok and (ss.get("die_pads") or {}).get("head_start_pads_nm") == reservation["head_start_pads_nm"]
         # nor one by an older scanner (SCANNER-KEY 12-16): the database sha does not change when the scanner is fixed, so without this
         # number a PASS that read nothing (die_pads unchecked, before #132) was reused for ever
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
@@ -3356,6 +3387,10 @@ def run_short_scan(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         info.update(odb_sha256=_sha_file(db), tool_sha256=_sha_file(od / SHORT_SCAN_TOOL), tool=str(tool), log=str(od / "scan.log"))
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         pmount, pargs, info["pins_expected"] = short_scan_pin_args(disc)
+        if disc.get("kit"):
+            cfg = Path(disc["kit"]) / "config.mk"
+            if cfg.is_file() and _head_start_enabled(cfg.read_text()):
+                pmount += "-e OT_SCAN_HEAD_START=1 "
         if info["pins_expected"] == "unknown":
             print("short_scan: pins expected: unknown (no kit pins.json); pin count not gated", flush=True)
         cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
