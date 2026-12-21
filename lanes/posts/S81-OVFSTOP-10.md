@@ -3057,3 +3057,9 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - Drain ledger: tier ROUTED, router DRC 1, drc_truth real_candidates 38 (odb e22982c4), hint s81 / ot_s81sl_leaf__t8 / t.
 - **The hub copy /srv/opentallas-scratch2/claude/EXPLORER-PACKS/INDEX.tsv was last written 18:10 PST**, before the export, which is why it has no e22982c4 row. Not mine to sync; flagged to COORD and COUNT-AUDIT.
 - Nothing to re-enqueue: it was not refused.
+
+### 12-21 ~07:05 PST t8 M9 pin dump (COORD one-step lift)
+- db sha checked = e22982c4bc2f... on my epyc13 copy.
+- RECORDS-HYGIENE/job3/out/odbdump.py (sha eb01f68898801806) in asap7lock-ot6 under ot-run, --mem 16, unit oth-ubuntu-519330-1797836455, exit 0, db mounted read-only.
+- Posted lanes/evidence/S81-OVFSTOP-10/t8_m9_pindump_e22982c4bc2f.json, **sha256 e8ef4d80114d9483e6fd2a2c2d5417003941733c12fc1d25dec674d2167bdcdd**: 17,225 signal pins, die box [0,0,1598.4,1278.72], error null. Hub ae13bc05fbe.
+- Sent to COUNT-AUDIT. No further t8 steps from me.
