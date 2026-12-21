@@ -88520,3 +88520,42 @@ C route rc=0 (1 net ripped, 3490 clock-pattern nets FIXED, no DRT-1231), netcoun
 Facts already read (no run): neither route.log shows the pad keepout (no OT_PAD lines). route.log has the pin_access pass COMPLETING (DRT-0076..0082) before global route.
 DRT-1231 comes inside detailed_route at the 0th optimization iteration. That points to a net containing clk_t33's pin being worked on by the router while that pin has no stored access point. (a) tests exactly this.
 - 2026-12-21 02:24 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-21T01:03:15-08:00; HEAD: to-run 27, done 29, real 0 18, real>0 7 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_st_n3_turn', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 52, real>0 96 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sta_cland_w515_s_s10', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'sle_st_a_v1__cl67389ecd', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'cbx_q10__cl89936551_h', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 22
+- OPS-LANE 02:25 PST trend: intel3 scratch2 275202 MB.
+--- frozen_eco_unit.sh.orig	2026-12-21 02:24:38.765193945 -0800
++++ frozen_eco_unit.sh	2026-12-21 02:24:38.790031073 -0800
+@@ -52,7 +52,7 @@
+   PLAN=$R/plan_real
+ elif [ $prc != 0 ]; then echo "B FAILED rc $prc (plan.log)"; exit 2; fi
+ # C  (fixfz.sh recipe with this unit's paths; the route Tcl is the current rt's, freeze injected as in fixfz)
+-W=$R/r1; mkdir -p $W/out; cp $R/base.odb $W/in.odb; : > $W/libs.txt; printf 'x\tx\tnone\n' > $W/cells.tsv
++W=$R/r1; mkdir -p $W/blk; cp $R/block_M2.tsv $W/blk/block_M2.tsv; mkdir -p $W/out; cp $R/base.odb $W/in.odb; : > $W/libs.txt; printf 'x\tx\tnone\n' > $W/cells.tsv
+ python3 - "$DP" "$W" <<'PY'
+ import sys
+ dp, w = sys.argv[1:3]
+@@ -77,7 +77,7 @@
+ $RUN --mem 64 --threads 8 -- docker run --rm --network none --memory 64g --user $(id -u):$(id -g) -v $W:/w -v $DP:/dp:ro \
+   -e OT_HEI_IN=/w/in.odb -e OT_HEI_CELLS=/w/cells.tsv -e OT_HEI_OUT=/w/out -e OT_HEI_LIBS=/w/libs.txt -e OT_HEI_THREADS=8 \
+   -e "OT_HEI_EXTRA_NETS=$(cat $PLAN/nets.txt)" -e "OT_FZ_SKIP=$(cat $PLAN/fz_skip.txt 2>/dev/null)" -e OT_HEI_ALLOW_CONGESTION=50 \
+-  -e "OT_HEI_FORCE_TOP=$(cat $PLAN/ft.txt 2>/dev/null)" $IMG $OR -threads 8 -no_init -exit /w/route.tcl > $W/route.log 2>&1
++  -e "OT_HEI_FORCE_TOP=$(cat $PLAN/ft.txt 2>/dev/null)" -e OT_HEI_BLOCK_DIR=/w/blk $IMG $OR -threads 8 -no_init -exit /w/route.tcl > $W/route.log 2>&1
+ echo "C route rc=$? $(grep -h -E 'OT_FREEZE|OT_HEI_ROUTE_DONE|OT_HEI_ROUTE ceiling|DRT-0155' $W/route.log | tr '\n' ' ' | cut -c1-300)"
+ [ -s $W/out/hei_routed.odb ] || { echo "C FAILED: no routed odb"; exit 4; }
+ # GATE (COORD 12-18, the pv1a6ec9c2 trap: a reroute that lost bracketed net names left 94 nets WITHOUT WIRE while DRC and
+Run dir: epyc14 .../KITLESS-ECO/hd_host_w_blk (hardlinked counted base.odb, kit, marks.json, netinfo cached), arm-1 dir hd_host_w kept untouched. rt/current now resolves to a newer rt (920cd88cb445) than arm 1 (1e08f0b7cf39): deviation, noted. Launch only after the arm-1 chain on epyc14 ends (one run per host) and after R2's OK.
+PREDICTION: reroute completes (no DRT-1231), route.log shows 'blocked 1 rect(s) on M2' and 'obstructions base N written N temporary 1'; netcount PASS; thaw: n_changed = 1 (the ripped net5631, whose wiring now differs) and all other nets byte-identical; marker (Corner Spacing M2 near net5631) gone, 0 new markers (keep-all new vs base), judged real 0; route_bind drc 0; re-sign SIGNED, TT/FF not worse than counted (34.55 / -107.99), face guard not NOT-RUN, same profile; pins unchanged vs ports_HEAD.
+FALSIFIER: marker reproduces (or any new marker, incl. one created by the detour), n_changed != 1 or any unrelated net changes, netcount FAIL, obstruction count differs from base (blockage left in the db), DRT-1231/DRT error, re-sign not SIGNED/face guard NOT RUN/timing worse: stop, no second try. Ran with a private patched script copy: hashes above.
+- 2026-12-21 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 198G; epyc14 77% 1.7T; epyc9 82% 1.3T; epyc10 93% 538G; epyc7 51% 3.7T; intel3 92% 269G;
+# UNIT-FAIL 2026-12-21 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: codex-svclo-choose7.service,codex-svclo-row3z.service,codex-svclo-seed3.service
+epyc8: codex-267-bk5.service,codex-dfix34rc.service
+epyc9: codex-kv-T48-1221.service,codex-kv-Wi-phys3-1221.service,codex-lp-eco1-1221.service,codex-lp-rcx1-1221.service,codex-qc328-combo13-1220-place.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
+## 2026-12-21T10:25:07Z KITLESS-ECO: hd_host_w ONE PERTURBATION ARM (COORD ruling): temporary M2 routing blockage around the marker; REGISTERED before launch (review by SIGN-QC-HEAD-R2 requested)
+Choice (a). (b) does not apply: the Corner Spacing M2 marker box [52367,197496,52375,197514] is own-metal: srcs = net5631 + its own flop inst u_core.u_lane0.u_ln.u.u_gb.g_cc[21].cs[2] (RESETN pin of net5631, SETN pin = net38999 is 3 tracks away); there is no second neighbour NET to rip.
+Mechanism = existing, no route.tcl change: hold_eco_internal_route.tcl OT_HEI_BLOCK_DIR (block_M2.tsv, um rects): obstructions created for this route only, destroyed before write_db hei_routed.odb, then the script ERRORS if the obstruction count != base (OT_HEI_ROUTE obstructions base N written N temporary 1 line in route.log), and step E route_bind check --base-odb enforces the same set. So a left-behind blockage is a stop (c=base count check + route_bind).
+Rect: marker box expanded by 36 nm (2 x M2 min spacing 18 nm) each side: 52.331 197.460 52.411 197.550 um, layer M2 (block_M2.tsv sha 58ca455b0d55).
+Private patched copy of the script (R2 OK requested): ~/KITLESS-ECO/arm_blk/frozen_eco_unit.sh (sha 66fa4dae0ccb; base copy frozen_eco_unit.sh.orig sha 286b686af3cf = my arm-1 copy of the recipe 8749fba5...): two lines: mkdir/cp of block_M2.tsv into r1/blk before the route, and -e OT_HEI_BLOCK_DIR=/w/blk on the docker run. Unified diff: ~/KITLESS-ECO/arm_blk/frozen_eco_unit_blk.diff (below).
