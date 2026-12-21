@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import abstract_exact as ae
 import rrh1_cut_view as view
 
 
@@ -29,7 +30,7 @@ def test_stage_keeps_source_and_refuses_overwrite(tmp_path, monkeypatch):
     cuts.write_text(json.dumps({"V4": [[x, 20, x + 24, 44] for x in range(100, 66400, 100)]}))
     original = src.read_bytes()
     expected = tmp_path / "reference.lef"
-    assert view.ae.add_cut_obs(src, expected, json.loads(cuts.read_bytes())) == {"V4": 663}
+    assert ae.add_cut_obs(src, expected, json.loads(cuts.read_bytes())) == {"V4": 663}
     for field, file in [("PREVIOUS", src), ("CUTS", cuts), ("EXPECTED", expected)]:
         monkeypatch.setattr(view, field, hashlib.sha256(file.read_bytes()).hexdigest())
     out = view.stage(src, cuts, dest)
