@@ -87394,3 +87394,4 @@ QC328 COMBO13 PLACE epyc13 96G 8T 031a97b9883ce1e91b85f407d7eb9934789010b76ea03f
   epyc14 | 664 / 1007 | 1683 | 18.55 / 96 | ? / ? | -
   intel3 | 763 / 1007 | 298 | 23.74 / 112 | ? / ? | -
   intel2 | 187 / 1007 | 363 | 231.04 / 112 | ? / ? | -
+- 2026-12-21 00:08 PST FLEET epyc8 scratch2 free 191 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
