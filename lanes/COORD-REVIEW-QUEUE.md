@@ -82879,3 +82879,4 @@ E9 /srv/opentallas-scratch2/claude/CODEX-QC337-MINIMAL-1221 registered after QC3
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 33.5 h: no stage log, cpu idle 0.0 cores, job 33.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 3.6 h: no stage log, cpu idle 0.0 cores, job 3.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 47.5 h: no stage log, cpu idle 0.0 cores, job 47.5 h (hung)
+- OPS-LANE 04:52 PST trend: epyc10 scratch2 636562 MB (floor 50 GB), epyc14 scratch2 1684080 MB (floor 150 GB).
