@@ -1,0 +1,1 @@
+odbdump.py sha256 prefix eb01f68898801806 (same copy as the t1x/t8 dumps); ot-run unit oth-ubuntu-1486026-1797887582 exit 0; image openroad/orfs:asap7lock-ot6; db mounted read-only from the sha-checked copy of epyc13 S81-OVFSTOP-10/t72_record (itself sha-equal to CODEX-LEAF-1220/t72-combo 6_final)
