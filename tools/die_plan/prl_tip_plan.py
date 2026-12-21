@@ -41,10 +41,43 @@ def _validate(section):
             raise ValueError("expected sorted disjoint merged intervals")
 
 
+def _owner(name):
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("nonblank string owner required")
+
+
+def _check_signal(merged, signal, tips, allowances):
+    """Signal metal may be covered by pins, never missing from the union."""
+    named = {tip: owner for tip, (owner, _) in tips.items()}
+    for tip, (owner, cap) in allowances.items():
+        _owner(owner)
+        if (not isinstance(tip, tuple) or len(tip) != 2
+                or any(type(v) is not int for v in tip)
+                or type(cap) is not int or cap < 0):
+            raise ValueError(f"invalid allowance at {tip}")
+        if named.setdefault(tip, owner) != owner:
+            raise ValueError(f"inconsistent allowance at {tip}")
+    for track, edges in signal.items():
+        cover = merged.get(track, ())
+        j = 0
+        for i in range(0, len(edges), 2):
+            start, end = edges[i], edges[i + 1]
+            while j < len(cover) and cover[j + 1] <= start:
+                j += 2
+            if j == len(cover) or cover[j] > start or cover[j + 1] < end:
+                raise ValueError(f"missing merged coverage at {track}, {start}")
+            a = named.get((track, start))
+            b = named.get((track, end))
+            if a is not None and b is not None and a != b:
+                raise ValueError(f"conflicting owners on signal bar at {track}, {start}")
+
+
 def _tips(section, pair):
     """Orient the two opposing tips and reject stale or nested pairs."""
     p = pair
-    if (p.layer not in ("M4", "M5") or not p.lower or not p.upper
+    _owner(p.lower)
+    _owner(p.upper)
+    if (p.layer not in ("M4", "M5")
             or any(type(v) is not int for v in (p.start, p.end, p.low, p.high))
             or p.high - p.low != 24 or not 0 < p.end - p.start < 44):
         raise ValueError(f"invalid adjacent-track pair {p}")
@@ -106,35 +139,55 @@ def _check_projection(section, changes):
                 j += 2
 
 
-def plan(merged, signal, pairs, allowances):
+def _mask_key(name):
+    _owner(name)
+    # SPEF and timing names may omit DEF escapes. Overprotect ambiguous
+    # aliases for exclusions only. Never use this key to assign ownership.
+    key = name.replace(chr(92), "")
+    _owner(key)
+    return key
+
+
+def plan(merged, signal, pairs, allowances, *, protected=()):
     """Return (sorted edits, residual pairs) for one layer.
 
     An edit is (track center, original tip, proposed tip, signal owner).
-    Prefer shorter repairs, then physical order. A failed trial rolls back
+    The protected names override allowances. Matching strips backslashes
+    from both sides conservatively, preserving exact names for edits.
+    Residuals cover only declared pairs. No search for missing pairs is
+    performed. Prefer shorter repairs, then physical order. A failed trial rolls back
     all changes it propagated. The greedy subset need not be optimal.
     """
     _validate(merged)
     _validate(signal)
     tips = {}
     requests = []
+    seen = set()
     layer = None
     for pair in pairs:
         if layer is not None and layer != pair.layer:
             raise ValueError("mixed layers")
         layer = pair.layer
         (right, a), (left, b) = _tips(merged, pair)
+        if pair in seen:
+            raise ValueError(f"duplicate pair {pair}")
+        seen.add(pair)
         for tip, meta in ((right, (a, 1)), (left, (b, -1))):
             if tips.setdefault(tip, meta) != meta:
                 raise ValueError(f"inconsistent tip ownership at {tip}")
         requests.append((44 - pair.end + pair.start, pair, right, left))
 
+    _check_signal(merged, signal, tips, allowances)
+    if isinstance(protected, (str, bytes)):
+        raise ValueError("expected a collection of protected names")
+    excluded = {_mask_key(name) for name in protected}
     limits = {}
     conflicts = defaultdict(list)
     for tip, (owner, direction) in tips.items():
         track, pos = tip
-        allowed, cap = allowances.get(tip, (owner, 0))
-        if allowed != owner or type(cap) is not int or cap < 0:
-            raise ValueError(f"invalid allowance at {tip}")
+        _, cap = allowances.get(tip, (owner, 0))
+        if _mask_key(owner) in excluded:
+            cap = 0
         edges = signal.get(track, ())
         j = bisect_left(edges, pos)
         if j == len(edges) or edges[j] != pos or j % 2 != (direction == 1):

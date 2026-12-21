@@ -74,7 +74,7 @@ def test_reject_wrong_owner_or_malformed_geometry():
     with pytest.raises(ValueError, match="sorted"):
         plan(BARS, {0: [1, 2, 2, 5]}, [PAIR], BOTH)
     with pytest.raises(ValueError, match="matching metal"):
-        plan({0: BARS[0]}, BARS, [PAIR], BOTH)
+        plan({0: BARS[0]}, {0: BARS[0]}, [PAIR], BOTH)
     with pytest.raises(ValueError, match="mixed"):
         plan(BARS, BARS, [PAIR, Pair("M5", 99, 100, 12, 36, "x", "y")], BOTH)
 
@@ -100,3 +100,63 @@ def test_legal_44_nm_and_zero_overlap_are_outside_planner():
         pair = Pair("M4", 100 - length, 100, 12, 36, "patch", "tail")
         with pytest.raises(ValueError, match="invalid adjacent-track pair"):
             plan(BARS, BARS, [pair], BOTH)
+
+
+@pytest.mark.parametrize("metal", [{96: [30, 50]}, {0: [-10, 50]}, {0: [50, 101]}])
+def test_signal_must_be_subset_of_merged_geometry(metal):
+    with pytest.raises(ValueError, match="missing merged coverage"):
+        plan(BARS, {**BARS, **metal}, [PAIR], BOTH)
+
+
+def test_signal_cannot_bridge_gap_in_merged_view():
+    with pytest.raises(ValueError, match="missing merged coverage"):
+        plan({0: [0, 80, 90, 120]}, {0: [5, 100]}, [], {})
+    assert plan({0: [0, 120]}, {0: [5, 80, 90, 120]}, [], {}) == ([], [])
+
+
+@pytest.mark.parametrize("owner", ["", "  ", None, 1])
+def test_nonblank_owner_required(owner):
+    with pytest.raises(ValueError, match="nonblank"):
+        plan(BARS, BARS, [Pair("M4", 99, 100, 12, 36, owner, "tail")], {})
+    with pytest.raises(ValueError, match="nonblank"):
+        plan(BARS, BARS, [PAIR], {(48, 99): (owner, 20)})
+
+
+def test_conflicting_owners_at_opposite_ends_of_one_signal_bar():
+    bars = {0: [0, 100, 159, 280], 48: [99, 183]}
+    other = Pair("M4", 159, 183, 12, 36, "right", "alien")
+    with pytest.raises(ValueError, match="conflicting owners"):
+        plan(bars, bars, [PAIR, other], BOTH)
+    with pytest.raises(ValueError, match="conflicting owners"):
+        plan(bars, bars, [PAIR], {**BOTH, (48, 183): ("alien", 1)})
+
+
+@pytest.mark.parametrize("key", [(False, 100), (0, 100.0), (0, "100")])
+def test_allowance_coordinates_must_be_integer_nm(key):
+    with pytest.raises(ValueError, match="invalid allowance"):
+        plan(BARS, BARS, [PAIR], {key: ("patch", 12)})
+
+
+def test_reject_duplicate_and_float_rows():
+    with pytest.raises(ValueError, match="duplicate pair"):
+        plan(BARS, BARS, [PAIR, PAIR], BOTH)
+    with pytest.raises(ValueError, match="invalid adjacent-track pair"):
+        plan(BARS, BARS, [Pair("M4", 99., 100, 12, 36, "patch", "tail")], BOTH)
+
+
+def test_residuals_only_describe_declared_pairs():
+    bars = {0: [0, 100, 300, 400], 48: [99, 220, 399, 520]}
+    assert plan(bars, bars, [PAIR], {}) == ([], [PAIR])
+
+
+@pytest.mark.parametrize("owner,guard", [
+    (r"bus\[282\]", "bus[282]"), ("bus[282]", r"bus\[282\]"),
+    ("bus[282]", "bus[282]")])
+def test_protected_names_block_def_and_timing_aliases(owner, guard):
+    pair = Pair("M4", 99, 100, 12, 36, "patch", owner)
+    caps = {(48, 99): (owner, 43)}
+    assert plan(BARS, BARS, [pair], caps, protected=[guard]) == ([], [pair])
+    assert plan(BARS, BARS, [pair], caps, protected=["different"]) == (
+        [(48, 99, 56, owner)], [])
+    with pytest.raises(ValueError, match="collection"):
+        plan(BARS, BARS, [pair], caps, protected=guard)
