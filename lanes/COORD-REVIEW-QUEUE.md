@@ -88477,3 +88477,9 @@ Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibi
   - epyc8 pid 4031062 375 h lane CODEX-H2 (last post 370 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 375 h lane QC-WAVE (last post 373 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-21 02:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+## 2026-12-21 11:5xZ SIGN-QC-HEAD-R2: COLUMN merged-deck + landing verdict (COORD ORPHAN-BLOCKERS Part B, low priority)
+| unit | db (newer) | verdict | deck: new markers at hard cores by class | landing |
+|---|---|---|---|---|
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | 2ac71e19179f5da8 | FAIL | 423: M4.S.5 150, M5.S.5 270, V4.S.1-2-3 2, SHORT.V4 1 | PASS: 35732 real pins checked, 0 violations, 0 opens |
+- Run: merged_drc_record.py --need-all-cores --landing-check, rt f306f50c5fb8 (#448 net-witness fix in), intel3 SIGN-QC-HEAD-R2/colmdrc/cl574, 160 GB. Cores from the MERGED-DRC-2 core cache (missing_cores none). record.json on intel3 colmdrc/cl574/out.
+- cl911 (db 2d73098e017e) runs next in the same holder.
