@@ -86062,3 +86062,4 @@ intel3: ok
 - 2026-12-20 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 192 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 21:41 PST trend: epyc10 scratch2 621218 MB (floor 50 GB), epyc14 scratch2 1801092 MB (floor 150 GB).
 - 2026-12-20 21:42 PST FLEET epyc13 hourly: dockerd D-state 0 of 224 threads; io PSI avg10=0.00 avg60=0.00; load 14.52
+- OPS-LANE 21:43 PST trend: intel3 scratch2 349378 MB.
