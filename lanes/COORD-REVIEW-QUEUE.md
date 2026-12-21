@@ -85321,3 +85321,5 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
 - OPS-LANE 11:17 PST epyc13 canary 256 MB dsync: 1.058419500 s
 - OPS-LANE 11:17 PST trend: epyc10 scratch2 609211 MB (floor 50 GB), epyc14 scratch2 1660924 MB (floor 150 GB).
 - 2026-12-21 11:18 PST DONE 11:17 hourly: 641 any / 503 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 11:18 PST trend: intel3 scratch2 276313 MB.
+- 2026-12-21 11:18 PST FLEET epyc8 scratch2 free 165 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
