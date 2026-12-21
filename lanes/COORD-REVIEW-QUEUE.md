@@ -85890,3 +85890,15 @@ STATUS: R2 (a3a1b82ea12ad5044) asked whether it takes the run or hands it to me;
   - t6 (oth-ubuntu-1478060-1797865723, epyc9): iteration 1 = 57,885, in iteration 2; 54.4 GB (declared 78).
   - lepe_nh_mus (oth-ubuntu-1518975-1797865906, epyc9): iteration 1 = 58,881, in iteration 2; 55.3 / 88 GB.
   - No 6_final yet on any of the three. Counted rows follow each 6_final, then the pin dump + fit by COUNT-AUDIT.
+- OPS-LANE 13:24 PST trend: intel3 scratch2 283107 MB.
+- OPS-LANE 13:24 PST trend: epyc10 scratch2 593114 MB (floor 50 GB), epyc14 scratch2 1655366 MB (floor 150 GB).
+- 2026-12-21 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 171G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 93% 580G; epyc7 52% 3.5T; intel3 92% 277G;
+# UNIT-FAIL 2026-12-21 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-truth49.service
+epyc9: ok
+epyc10: codex-pv14-v1n-cts-1221.service
+epyc13: ok
+epyc14: ok
+intel3: codex-dsdv-t8-direct-1220.service
