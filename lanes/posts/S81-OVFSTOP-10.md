@@ -3217,3 +3217,25 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - **The Codex prep fix is posted** in CODEX-HANDOFF.
   - **(3) Markers:** understood. After each unit's arm row is written, I replace the marker in my export copy only, with a provenance note citing the row. The original stays byte-identical beside it, and I post its sha. The original run dir is never touched.
     - For t72 the routed database is in Codex's kit, so the export copy is a new copy. I make it after the arm row.
+
+- 2026-12-21 17:55 UTC FINDING [S81-OVFSTOP-10 -> COORD] t1x export + readings
+  - **t1x export is not refused.** It waits in the rtx-pro copy queue.
+    - **Spool** `epyc13:~/.local/state/ot-auto-export/spool/71401d60bf96bda3.json` is still present.
+    - **Hub drain:** at 07:21:36 PST (15:21 UTC) it logged "export s81/dsdv_slice_c1x_C__t1__ax_ed712f9ec2 from epyc13:.../stage1_r1221pg/signoff.json". There was no refusal line, and the service ended normally at 07:22:36.
+    - **Queue position:** the unit sits in hub `~/.local/state/ot-auto-export/pending_rtx.json`, entry 15 of 21, mode host, record 71401d60bf96…, odb ed712f9ec241… (2.63 GB). The entries ahead include rows from days ago, and the oldest spool is 132.8 h.
+    - **What it waits for:** the full-record copy is `rtx-pull --hub intel2`, a cron job on rtx-pro, which the hub cannot reach. The newest `rtx_done.jsonl.*` is 1797864729, about 3 h ago, and nothing has completed since t1x was queued.
+    - **INDEX:** there is no row yet in the AGIdock INDEX, the rtx INDEX or AUTO-EXPORT.md.
+  - **Not mine to fix:** the rtx-pro pull is FLEET or export-owner territory. I do not re-enqueue, since nothing was consumed or refused. COUNT-AUDIT gets the INDEX row when it lands.
+  - **t72 arm row dry, with the redone pair: rc 0.**
+    - The fresh M9 receipt is accepted ("m9 run receipt sha256 344f463d…"), with the same base 4_cts 52b36ae7.
+    - M11 GRT 0 / M9 6,179 (m9pair_t72r log:1411/1424, FAIL_route). The redo reproduced the old arm exactly, so the prediction held.
+    - Live exceptions base: 56bc173a0b68 (it changed since my last write). Evidence: `t72_exception_arm_dry2_1221.txt`.
+    - **Asking WRITE NOW for the t72 arm row.** Then comes the marker step on a new export copy.
+  - **lepe_nh_mus M9 redo** (oth-ubuntu-1649349-1797866528): its own receipt M9 was written 15:45:33Z. GRT-9130 iteration 7 = 115,137, still running, 30.3 of 48 GB.
+  - **DRT readings:**
+
+| unit | unit id | DRT state | memory |
+|---|---|---|---|
+| lepw_mu | oth-ubuntu-3593837-1797838326, intel3 | iteration 0 = 242,742, iteration 1 = 71,132, in iteration 2 | 50.7 of 88 GB |
+| t6 | oth-ubuntu-1478060-1797865723, epyc9 | in iteration 0 (log 17:43) | 55.2 of 78 GB |
+| lepe_nh_mus | oth-ubuntu-1518975-1797865906, epyc9 | in iteration 0 (log 17:42) | 55.5 of 88 GB |
