@@ -86146,3 +86146,5 @@ intel3: codex-dsdv-t8-direct-1220.service
 - OPS-LANE 14:29 PST epyc13 canary 256 MB dsync: .689156946 s
 - OPS-LANE 14:29 PST trend: intel3 scratch2 291859 MB.
 - 2026-12-21 14:30 PST FLEET epyc8 disk 14:30 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 14:30 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1674141 MB (floor 150 GB).
+- 2026-12-21 14:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797892215 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
