@@ -239,3 +239,8 @@ puts [ot_crpr unavailable NA]
 """
     out = subprocess.check_output(['tclsh'], input=script, text=True)
     assert out.splitlines() == ['0.0', 'NA', 'NA', '0.0', '0.0', 'NA', '1.23']
+
+
+def test_tns_range_scales_with_seam_width(case):
+    case[1]['corners']['TT']['seams'][DATA]['max'].update(worst=-3000, tns=-1100000, neg=500)
+    assert I.check(*case, head_turn_inputs=True)['verdict'] == 'FAIL'

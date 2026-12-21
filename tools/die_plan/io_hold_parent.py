@@ -246,7 +246,7 @@ def _turn_evidence(sta, row, corners):
             row[f'pair_{kind}_credit_{c}'] = credit
         group = ((result.get('seams') or {}).get(name) or {}).get('max' if c == 'TT' else 'min') or {}
         if (type(group.get('neg')) is not int or group['neg'] < 0 or
-                not Q._finite_ps(group.get('tns')) or not Q._finite_ps(group.get('worst'))
+                not Q._finite_ps(group.get('tns'), group.get('paths')) or not Q._finite_ps(group.get('worst'))
                 or not str(group.get('start')).startswith(row['src'] + '/')
                 or not str(group.get('end')).startswith(row['dst'] + '/')):
             return [f'{c} incomplete timing metrics']
