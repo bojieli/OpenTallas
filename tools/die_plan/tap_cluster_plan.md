@@ -45,3 +45,19 @@ The reviewed input snapshot SHA-256 was `8cda68c164c95d7a6dfea5158cb5f9478ed94e1
 | Peak FF direct pin sum, fF | 3,770.965 | 469.030 |
 
 The candidate minimum M7 separation was 7,872 nm between clock taps, 160 nm to other pin boxes and 160 nm to supply shapes. The assignments.tsv SHA-256 was `e1233ca36db4a2f034961e191e519943d153bdaf702c73b859e8c25bfc605c15`.
+
+## Screening the parent geometry
+
+Run `tap_cluster_geometry.py` to check a proposed T3 layout against the parent type as well as the placed design. Extract `child.json` from the reviewed plan's `partition_types["svc_lo_dsdv_svc_rs__t3"]` and retain its digest with the source plan. Use the original snapshot from the same kit. The command checks the original 295 positions, 32 early clock positions within half a track, macro keepouts, and proposed explicit tap sites. It produces the same report files as above and a separate `parent_geometry.json` with the required original reset consumer list in plan order.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tools/die_plan/tap_cluster_geometry.py \
+    snapshot child.json parent_trial --snapshot-sha256 "$reviewed_manifest_sha256" \
+    --type-sha256 "$reviewed_type_sha256" --clearance-nm 4320
+```
+
+The default keeps the original 8,640 nm clearance. The optional 4,320 nm setting explicitly studies a tighter clearance in a private type copy. Each trial uses one lattice phase for all moving sites. The algorithm keeps fixed taps and register clusters, then matches each moving cluster to a distinct site within 400 µm of every register. Failure means this search found no match at the requested clearance. It does not establish general infeasibility.
+
+The measured 4,320 nm trial on child SHA-256 `bef1362708f491b0aa2fad9b032a8d1c011b957f881d784c416273eaa6637deb` had 788 sinks on the busiest tap, a mean distance of 66.069 µm and a maximum register distance of 387.206 µm. The 13 longer hard pins remain fixed. Minimum peer, pin and PG gaps were 4,320, 160 and 160 nm. Nearest-only replay would still overload 109 ports.
+
+The reset list checks that the original consumer order can be retained using `reset.consumer_sites_um`. It conveys no authorization to move clock ports or change a halo. Full plan validation, parent clock binding, a new pin freeze, reset affinity and cloning, recovery and removal, skew, detailed routing, and sender hold qualification are still required. No kit or plan is emitted.
