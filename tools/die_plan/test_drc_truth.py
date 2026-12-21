@@ -123,7 +123,7 @@ def test_class_b_upper_metal_uses_merged_width_and_stricter_override():
 
 
 def test_class_b_pad_measured_alone_is_artifact_b():
-    v, why = T.judge(mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR))
+    v, why = T.judge(mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR), historical=True)
     assert v == "ARTIFACT-B" and "via pad" in why
 
 
@@ -152,7 +152,7 @@ def test_everything_else_is_real_never_waved_through(m):
 def test_totals_and_rule_by_rule_split():
     marks = [mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN), mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR),
              mk("Short", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR), mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN[:2])]
-    r = T.classify(marks)
+    r = T.classify(marks, historical=True)
     assert (r["report_markers"], r["class_a"], r["class_b"], r["real_candidates"]) == (4, 1, 1, 2)
     assert sum(r["by_rule"].values()) == 4 and len(r["real_first"]) == 2
 
@@ -385,7 +385,7 @@ E_WANT = ["ARTIFACT-D", "ARTIFACT-E", "ARTIFACT-D", "REAL-CANDIDATE"]
 
 @pytest.mark.parametrize("want, m", CASES)
 def test_real_site_and_planted_twin(want, m):
-    got = T.classify([m])
+    got = T.classify([m], historical=True)
     key = {"ARTIFACT-A": "class_a", "ARTIFACT-B": "class_b", "ARTIFACT-C": "class_c", "ARTIFACT-D": "class_d", "ARTIFACT-E": "class_e"}.get(want)
     if want == "REAL-CANDIDATE":
         assert got["real_candidates"] == 1, got["by_rule"]
@@ -590,3 +590,102 @@ def test_special_wire_via_supplies_actual_pad_and_cut_geometry(tmp_path, monkeyp
     assert cut["near"] == [dict(box=[10855, 116898, 10879, 116922], kind="via", owner="VDD")]
     assert center["near"] == []
     assert T.judge(cut)[0] == T.judge(center)[0] == "REAL-CANDIDATE"
+
+
+def _measured(layer, prl=False):
+    narrow = [25, 25, 24, 24, 24] if prl else [24] * 5
+    return dict(layer=layer, dbu=1000, widths=[24, 25, 26, 120], runs=[20, 43, 44, 106, 1632],
+                spacing=[narrow[:], narrow[:], [72] * 5, [72] * 5])
+
+
+@pytest.mark.parametrize("layer", ["M4", "M5"])
+@pytest.mark.parametrize("prl", [True, False])
+@pytest.mark.parametrize("gap,width,legal", [(48, 120, False), (24, 120, False), (72, 120, True),
+                                             (24, 24, True), (48, 25, True), (48, 26, False)])
+@pytest.mark.parametrize("rule,run", [("Metal Spacing", 1656), ("Metal Spacing", 40), ("Corner Spacing", 10)])
+def test_measured_width_row(layer, prl, gap, width, legal, rule, run):
+    # OpenROAD reports (2508,1044)-(4164,1068) between the 120 nm supply
+    # stripe and 24 nm wire. Transpose to test the M5 preferred direction.
+    def orient(a, b, c, d):
+        return [a, b, c, d] if layer == "M4" else [b, a, d, c]
+    rail = orient(2120, 1068 - gap - width, 4552, 1068 - gap)
+    wire = orient(2508, 1068, 4164, 1092)
+    left = 3000 if rule == "Corner Spacing" else 2508
+    m = mk(rule, orient(left, 1068 - gap, left + run, 1068), layer,
+           ["net:VDD", "net:signal"], [(rail, "VDD"), (wire, "signal")])
+    m["spacing_probe"] = _measured(layer, prl)
+    result = T.classify([m])
+    assert result["spacing_probes"] == {layer: m["spacing_probe"]}
+    assert result["real_candidates"] == int(not legal)
+
+
+@pytest.mark.parametrize("layer", ["M4", "M5"])
+def test_measured_stagger_diagonal_and_partial_probe(layer):
+    def marker(gap):
+        # A full-width 120 nm by 120 nm common region exists in the staggered union.
+        near = [([i*4, i*24, i*4+160, i*24+24], "a") for i in range(5)]
+        near += [([176+gap, 120+gap, 376+gap, 144+gap], "b")]
+        return mk("Metal Spacing", [176, 120, 176+gap, 120+gap], layer, ["net:a", "net:b"], near)
+    m = marker(30)
+    assert T.judge(m, historical=True)[0] == "ARTIFACT-B"
+    assert T.judge(m)[0] == "REAL-CANDIDATE"
+    m["spacing_probe"] = _measured(layer)
+    assert T.judge(m)[0] == "REAL-CANDIDATE"
+    m = marker(60)
+    valid = _measured(layer)
+    m["spacing_probe"] = valid
+    assert T.judge(m)[0] == "ARTIFACT-B"
+    for bad in (None, {}, dict(valid, layer="M3"), dict(valid, dbu=2000), dict(valid, runs=[20]),
+                dict(valid, spacing=[[24]*5]*4), dict(valid, dbu=1000.0)):
+        m["spacing_probe"] = bad
+        assert T.judge(m)[0] == T.judge(m, historical=True)[0] == "REAL-CANDIDATE"
+    with pytest.raises(ValueError, match="inconsistent"):
+        T.classify([dict(m, spacing_probe=valid), dict(m, spacing_probe=_measured(layer, True))])
+
+
+@pytest.mark.parametrize("bad", [False, True])
+def test_fresh_truth_cannot_drop_or_unprofile_m4_marker(tmp_path, monkeypatch, bad):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    text = ("violation type: Metal Spacing\n srcs: net:n1 net:n2\n"
+            " bbox = (0.1000, 1.0000) - (0.1400, 1.0240) on Layer M4\n")
+    m = mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR)
+
+    def docker(cmd, **kwargs):
+        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+        if "-python" in cmd:
+            (scratch / "geo.json").write_text(json.dumps([] if bad else [m]))
+        else:
+            (scratch / "c.rpt").write_text(text)
+    monkeypatch.setattr(T.subprocess, "check_call", docker)
+    if bad:
+        with pytest.raises(ValueError, match="raw DRC markers"):
+            T.run(odb)
+    else:
+        assert T.run(odb)["real_candidates"] == 1
+
+
+@pytest.mark.parametrize("layer", ["M4", "M5"])
+@pytest.mark.parametrize("run,gap", [(32, 24), (43, 24), (44, 24), (32, 25)])
+@pytest.mark.parametrize("prl", [True, False])
+def test_measured_noncorner_checks_short_prl(layer, run, gap, prl):
+    def orient(a, b, c, d):
+        return [a, b, c, d] if layer == "M4" else [b, a, d, c]
+    a = orient(0, 0, 108, 24)
+    b = orient(108-run, 24+gap, 208, 48+gap)
+    m = mk("Corner Spacing", orient(80, 24, 100, 24+gap), layer,
+           ["net:a", "net:b"], [(a, "a"), (b, "b")])
+    m["spacing_probe"] = _measured(layer, prl)
+    expect = "REAL-CANDIDATE" if prl and run < 44 and gap < 25 else "ARTIFACT-C"
+    assert T.judge(m)[0] == expect
+    assert T.judge(m, need=30)[0] == "REAL-CANDIDATE"
+
+
+def test_measured_diagonal_respects_stricter_minimum():
+    a = [0, 0, 108, 24]
+    b = [128, 44, 208, 68]
+    m = mk("Metal Spacing", [108, 24, 128, 44], "M4",
+           ["net:a", "net:b"], [(a, "a"), (b, "b")])
+    m["spacing_probe"] = _measured("M4", True)
+    assert T.judge(m)[0] == "ARTIFACT-B"
+    assert T.judge(m, need=30)[0] == "REAL-CANDIDATE"
