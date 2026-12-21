@@ -88682,3 +88682,14 @@ Supersedes prior attempt with confirmed release of QC337. 97G total pending with
 - 2026-12-21 02:51 PST FLEET load table: 2026-12-21T10:51:09Z | intel2 265.16/112 294GB MemAvailable, disk 92% used | epyc7 74.61/96 599GB MemAvailable, disk 51% used | epyc8 30.72/96 790GB MemAvailable, disk 98% used | epyc9 32.58/96 679GB MemAvailable, disk 82% used | epyc10 40.07/96 554GB MemAvailable, disk 93% used | epyc13 14.41/96 646GB MemAvailable, disk 65% used | epyc14 15.78/96 582GB MemAvailable, disk 77% used | intel3 33.10/112 767GB MemAvailable, disk 93% used
 - 02:51 DIE-QC epyc14 scratch2 free 1651 GB, falling 11 GB/h, floor ETA 147 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-21 02:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current 197d7ff7c884 != hub 9ba5b84a85df. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-21 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 02:52 PST: 95 running jobs, PROGRESSING 72, PLATEAU 2, SLOW 11, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 120.2 h job 123.2 h: no new meaningful log line for 119.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 45.0 h job 45.2 h: last event 44.8 h ago, log write 44.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 43.1 h job 43.5 h: last event 42.8 h ago, log write 42.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 29.1 h job 29.1 h: no new meaningful log line for 29.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 29.1 h job 29.1 h: no new meaningful log line for 29.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 29.1 h job 29.1 h: no new meaningful log line for 29.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 CODEX-HDCTL-1220 full stage 18.2 h job 18.2 h: no new meaningful log line for 10.2 h; last: "enclosing" in: asap7.lydrc:162
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 31.5 h: no stage log, cpu idle 0.0 cores, job 31.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 1.6 h: no stage log, cpu idle 0.0 cores, job 1.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 45.5 h: no stage log, cpu idle 0.0 cores, job 45.5 h (hung)
