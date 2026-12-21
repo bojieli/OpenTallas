@@ -1,6 +1,8 @@
 """GENDRY-1123: types that differ from the baseline run the kit generator dry; a crash is FAIL GENDRY at PRE."""
 import json
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -282,3 +284,49 @@ def test_wave_mode_kit_rtl_sends_every_nonhard_type_through_kit_rtl(tmp_path):
     assert P.gendry_wave_mode(plan, {"OT_KIT_WAVE_JSON": str(tmp_path / "none.json")})[0] == "bind"      # named die, no kit_wave.json
     assert P.gendry_wave_mode(plan, {"OT_PRE_KIT_RTL_MODE": "plan"})[0] == "plan"
     assert P.gendry_wave_mode({"partition_types": {}}, env)[0] is None
+
+
+@pytest.mark.parametrize("reuse", ["0", "1"])
+def test_nested_package_workers_use_one_slot_per_bound_type(tmp_path, monkeypatch, reuse):
+    import concurrent.futures as futures
+    import os
+    import subprocess
+
+    pn, pb, _ = kplans(tmp_path)
+    bo = tmp_path / "bind"
+    bo.mkdir()
+    (bo / "bind_report.json").write_text("{}")
+    monkeypatch.syspath_prepend(str(P.GENDRY_ACTION.parent))
+    import ot_action
+    workers = []
+    pool = futures.ThreadPoolExecutor
+
+    def executor(max_workers):
+        workers.append(max_workers)
+        return pool(max_workers=max_workers)
+
+    monkeypatch.setattr(futures, "ThreadPoolExecutor", executor)
+    monkeypatch.setenv("OT_HEAVY_THREADS", "1")
+    monkeypatch.setenv("OT_BIND_GATE_JOBS", "16")
+    monkeypatch.setenv("OT_RESET_POOL_J", "12")
+    calls = []
+
+    def run(cmd, *, env, **kwargs):
+        wrapped = str(P.GENDRY_ACTION) in cmd
+        assert wrapped == (reuse == "1" and "kit-rtl" not in cmd)
+        if wrapped:
+            scrub = {cmd[k + 1] for k, a in enumerate(cmd) if a == "--env-scrub"}
+            monkeypatch.setattr(ot_action, "SCRUB", scrub)
+            env = ot_action.stage_env(env)
+        assert env["OT_HEAVY_THREADS"] == "1"
+        assert env["OT_BIND_GATE_JOBS"] == env["OT_RESET_POOL_J"] == "1"
+        calls.append("bind" if "kit-rtl" in cmd else cmd[cmd.index("--types") + 1])
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    out = P.check_gendry(tmp_path, pn, pb, env={"OT_PRE_GENDRY_J": "48", "OT_PRE_GENDRY_REUSE": reuse}, elab_dir=bo)
+    assert not any(x.startswith("FAIL") for x in out)
+    assert sorted(calls) == ["bind", "k", "m", "n", "nb"]
+    assert workers == [1]
+    assert os.environ["OT_BIND_GATE_JOBS"] == "16"
+    assert os.environ["OT_RESET_POOL_J"] == "12"

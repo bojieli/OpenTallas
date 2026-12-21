@@ -236,7 +236,7 @@ GENDRY-1123 (COORD 17:25, FABLE flow review; HEAD E pin-move row cab67: every ga
   --rtl-root TREE, --clock-landing SIDECAR or <plan dir>/source_sidecar.json) into a temp dir; rc != 0 is FAIL GENDRY with the
   generator's error line.  $OT_PRE_GENDRY_TYPES=T1,T2 names the types (also without a baseline); EVERY such type is
   generated (no cap: P-FALSE-GREEN R3-GATEFAIL 11-27, 3 only_items skipped over a cap of 24 and the gate exited 0), $OT_PRE_GENDRY_J in
-  parallel (default min(48, idle CPUs), at least 4: gendry_jobs; $OT_PRE_GENDRY_SAMPLE=family|type generates one type per family: publish_gate fast mode), $OT_PRE_GENDRY_TIMEOUT_S (1800) each.  A type that was NOT generated for any reason (kit-RTL type
+  parallel (limited by the thread lease, otherwise host load per gendry_jobs; $OT_PRE_GENDRY_SAMPLE=family|type generates one type per family: publish_gate fast mode), $OT_PRE_GENDRY_TIMEOUT_S (1800) each.  A type that was NOT generated for any reason (kit-RTL type
   without a finished bind OUT, timeout) ends FAIL GENDRY-SKIPPED naming the types.
   No baseline and no list: not run.  The plan_gate_pre CLI runs it by default ($OT_PRE_GENDRY=0 or --skip GENDRY: off);
   library callers pass gendry=True.  Minutes.
@@ -3196,21 +3196,21 @@ def gendry_sample(types, mode):
 
 
 def gendry_jobs(env, ncpu=None, load=None):
-    """GENDRY generator processes in parallel: $OT_PRE_GENDRY_J, else min(32, CPUs) cut to the host's idle cores (CPUs - 1-minute
-    load), never under the threads this run was admitted with ($OT_HEAVY_THREADS / $OT_RUN_THREADS, up to 32) and never under 4:
-    several unadmitted gates on one host otherwise each start 32 (epyc13 load 336/96, 11-29).  The pool is sized once, so a load
-    sample taken while the same gate's topology workers started left the whole GENDRY pass at 4 workers (S81 11-30: load 96 on
-    96 cores at the start, 374 types, PRE 8198 s of which all other classes took ~400 s)."""
-    if env.get("OT_PRE_GENDRY_J"):
-        return max(1, int(env["OT_PRE_GENDRY_J"]))
+    """Use the admitted parallelism even on a loaded host. Only sample load without a lease."""
     ncpu = ncpu or os.cpu_count() or 8
+    leases = [str(env.get(k, "")).strip() for k in ("OT_HEAVY_THREADS", "OT_RUN_THREADS")]
+    limits = [int(v) for v in leases if v.isdecimal() and int(v) > 0]
+    if env.get("OT_PRE_GENDRY_J"):
+        requested = max(1, int(env["OT_PRE_GENDRY_J"]))
+        return min(requested, ncpu, *limits) if limits else requested
+    if limits:
+        return min(GENDRY_MAX_J, ncpu, *limits)
     if load is None:
         try:
             load = os.getloadavg()[0]
         except OSError:
             load = 0.0
-    admitted = str(env.get("OT_HEAVY_THREADS") or env.get("OT_RUN_THREADS") or "")
-    floor = min(GENDRY_MAX_J, ncpu, max(4, int(admitted) if admitted.isdigit() else 0))
+    floor = min(GENDRY_MAX_J, ncpu, 4)
     return max(floor, min(GENDRY_MAX_J, ncpu, int(ncpu - load)))
 
 
@@ -3222,7 +3222,7 @@ def gendry_jobs(env, ncpu=None, load=None):
 # it, 155 s vs 141 s; the replayed gen step took 2 s against 933 s).  The key includes cwd / PATH / LANG: a gate launched differently misses.
 # OT_PRE_GENDRY_REUSE=1 turns it on; it must be on for the first run too, which records (gen step about 5 % slower).
 GENDRY_ACTION = Path(__file__).resolve().parents[1] / "fleet" / "ot_action.py"
-GENDRY_SCRUB = ("OT_PRE_GENDRY_J", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_REUSE", "OT_PRE_GENDRY_TYPES", "OT_RESET_POOL_J")   # how it is scheduled, not what it builds
+GENDRY_SCRUB = ("OT_PRE_GENDRY_J", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_REUSE", "OT_PRE_GENDRY_TYPES")   # how it is scheduled, not what it builds
 
 
 def gendry_action_cmd(cmd, stage, work, roots):
@@ -3248,7 +3248,8 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     types = gendry_types(raw, base, env)
     if not types:
         return []
-    jobs = gendry_jobs(env)
+    genv = dict(os.environ, **env)
+    jobs = gendry_jobs(genv)
     tmo = int(env.get("OT_PRE_GENDRY_TIMEOUT_S") or 1800)
     run, skipped = list(types), []                       # no cap; every type that does not run is named in FAIL GENDRY-SKIPPED
     run, sampled_out = gendry_sample(run, env.get("OT_PRE_GENDRY_SAMPLE", ""))   # FAST-PUBLISH: the rest is report-only (full mode generates all)
@@ -3301,7 +3302,11 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
             return None, f"timeout after {timeout} s"
     # GENDRY-REPOROOT-1123 (QC cC): these tools may run from rt/<sha> or a lane checkout; repository-relative plan inputs (sink
     # bins, view LEFs) resolve in --tree like the wave's own tree-local tools (REPO-ROOT-1123), not beside the tools
-    genv = dict(os.environ, **env)
+    # Each dry-run slot already owns a worker. bind.py kit-rtl calls plan_package.gate
+    # for every type, which otherwise forks up to 16 JSON readers per slot. Keep the
+    # same package checks and reset solves in the worker process.
+    genv["OT_BIND_GATE_JOBS"] = "1"
+    genv["OT_RESET_POOL_J"] = "1"
     genv["OT_REPO_ROOT"] = str(Path(tree).resolve())
     runner = runner or _run
     reuse = env.get("OT_PRE_GENDRY_REUSE") == "1" and GENDRY_ACTION.is_file()

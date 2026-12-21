@@ -52,3 +52,16 @@ def test_without_the_bind_the_kitrtl_row_would_be_skipped(tmp_path):
     pn, pb, _ = TG.kplans(tmp_path)
     out = P.check_gendry(tmp_path, pn, pb, env={}, runner=lambda c, cwd, timeout: (0, ""))
     assert any(x.startswith("FAIL GENDRY-SKIPPED") for x in out)   # the old gate path: why the bound pass is needed
+
+
+def test_gendry_lease_survives_cached_gate_and_pre_launch(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(P.GENDRY_ACTION.parent))
+    import ot_action
+    env = ot_action.stage_env({"OT_HEAVY_THREADS": "6", "OT_RUN_THREADS": "8"})
+    log = tmp_path / "pre.log"
+    code = ("import os,sys; sys.path.insert(0,sys.argv[1]); import plan_gate_pre as p; "
+            "print(p.gendry_jobs(os.environ,ncpu=96,load=0))")
+    rc, _ = RG.run_logged([sys.executable, "-I", "-c", code, str(Path(P.__file__).parent)],
+                          str(tmp_path), env, str(log))
+    assert rc == 0
+    assert log.read_text().splitlines()[-1] == "6"
