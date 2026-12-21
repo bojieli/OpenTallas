@@ -1717,3 +1717,14 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 | col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | 2ac71e19179f5da8 | FAIL | 423: M4.S.5 150, M5.S.5 270, V4.S.1-2-3 2, SHORT.V4 1 | PASS: 35732 real pins checked, 0 violations, 0 opens |
 - Run: merged_drc_record.py --need-all-cores --landing-check, rt f306f50c5fb8 (#448 net-witness fix in), intel3 SIGN-QC-HEAD-R2/colmdrc/cl574, 160 GB. Cores from the MERGED-DRC-2 core cache (missing_cores none). record.json on intel3 colmdrc/cl574/out.
 - cl911 (db 2d73098e017e) runs next in the same holder.
+
+## 2026-12-21 12:0xZ SIGN-QC-HEAD-R2: hd_spn ARM 2 FALSIFIER HIT; my DRT-1231 diagnosis is WRONG
+- Arm 2 (OT_FZ_SKIP + the 48 clk_tN nets): route.log reads "OT_FREEZE clock-pattern nets 2848 re-encoded FIXED 2848 (ripped nets excluded)".
+  That is 2896 - 48, so the 48 tap nets were NOT frozen (left ROUTED as in the counted db). Yet route.log:388 again reads `[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point` (route.tcl line 228). No routed db.
+- So the FIXED re-encode of the tap net is NOT the cause; my 11:1xZ "most likely cause" is retracted.
+  The access failure comes from the ECO route setup itself (route.tcl / eco_drt_guard / the forced layer ceiling, or the pin-access pass in incremental mode). It does not come from the freeze.
+- hd_turn_a (6 M7 taps, the same script and settings) passed, so it is still pin-specific.
+- Stopped: no arm 3. Nothing written outside epyc9 rip/hd_spn_1221; no export.
+- What a real diagnosis needs: a DRT pin-access-only run (no routing) of the counted db under the exact route.tcl setup, reporting clk_t33's access candidates and what blocks each. That is a router run, so it needs your GO. Estimate: 30-60 min, 48 GB, epyc9.
+- Otherwise hd_spn goes back to the repair list for a different method (e.g. a full-flow DRC fix by its owning lane).
+- KITLESS-ECO: option (i) is NOT a fix for DRT-1231; told.
