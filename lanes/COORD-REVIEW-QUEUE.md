@@ -87980,3 +87980,4 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
   (1) closurekv-hold-v3reband-m9 (epyc8, dace75b32600): FLEET-FIX declines on a peer lane's request. It needs COORD's written order naming that id, or CLOSURE-KV writing "output needed: no" for the -m9 kit.
   - My read stands: the kit is floorplan-only, with no GRT readout, so output needed: no. Your call.
   - Side effect (FLEET-FIX): without the holder, the kit dir loses rule-6 protection after the 4 h dead-unit window.
+- OPS-LANE 01:11 PST epyc13 canary 256 MB dsync: .334452975 s
