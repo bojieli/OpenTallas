@@ -87454,3 +87454,4 @@ QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private
   - epyc7 pid 1658195 374 h lane COL-BFT (last post 350 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 373 h lane CODEX-H2 (last post 368 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 373 h lane QC-WAVE (last post 371 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-21 00:18 PST DONE 00:17 hourly: 641 any / 503 current (+0 / +1 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
