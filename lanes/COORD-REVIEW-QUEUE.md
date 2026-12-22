@@ -86857,3 +86857,4 @@ intel3: ok
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 60.5 h: no stage log, cpu idle 0.0 cores, job 60.5 h (hung)
 - 17:52 DIE-QC epyc14 scratch2 free 1631 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 17:52 PST trend: epyc10 scratch2 615612 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
+- 2026-12-21 17:54 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
