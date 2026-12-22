@@ -1,0 +1,1 @@
+- 2026-12-22 02:23 PST DONE [DIE-KV] ot-run oth-ubuntu-1864545-1797934727 on mighty-parakeet: rc=0 after 307 s, ended 10:23:52, log /srv/opentallas-scratch2/claude/DIE-KV/k1222/ot_A.log, cmd: --mem 64 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DIE-KV/k1222 -- bash kit_A.sh
