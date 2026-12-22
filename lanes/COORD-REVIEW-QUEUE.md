@@ -88477,3 +88477,7 @@ B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEA
   So the interior cut reshapes 13 counted types (2 of them signed: slice_station__t17 and __t48). That consequence is COORD's / COUNT-AUDIT's call; the slot-edge cut (2f3846a4) touches the same 16 straddlers (all but svc_9), so ONLY svc_9 is added by the interior cut. Second step x +1209.6 (slot 2721.6 wide = 1.8x slot area, die 34240.32 x 25980.48 = 34.24 mm, 0.24 mm over the reticle): rs__t1 (epyc10) and rs__t5 (epyc14) chains running.
 - OPS-LANE 19:56 PST trend: intel3 scratch2 280973 MB.
 - 2026-12-21 19:56 PST AUTO-EXPORT qwen_kvsys/kv3_hgi_v7 (spool epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen__s2r1/kv3_hgi_v7/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hgi_v7__ax_15f913ff04 (full record rtx-pro, metadata+display AGIdock), ODB sha 15f913ff04b1, record 6273b1c2bd97, TT None FF None, INDEX rows on both
+## Stage-2 insert-kill - #618, branch toolfix-p-1221, head 6f308cf0e306 (from current main; 4 files)
+insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-oom-age 0); stage2_close.killed_insert + eco() retries a killed insert 3 times from scratch after the memory wait; frame guard, crashes and own errors are not retried. 11 new tests, 15 mutations RED (1 equivalent). DRT-1231 excluded.
+## Other open PRs
+#606 round 3 (3826a6d287fc), #611 (101f15a7c77f), #612 round 2 (155548bc543c), #613 (b636ad29fd1f), #615 (7d056de43961), #617 (path_respace empty bank).
