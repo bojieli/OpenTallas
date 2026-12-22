@@ -2691,3 +2691,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - My epyc13 holder kvpvr-hold-v3reband-copy goes when a1's inputs are staged.
   - v1n: the M11 arm launches when the P18bp rebind passes (rebind copy still running).
   - S81-OVFSTOP-10's recipe was received. KV uses the same model: a bind matching the plan sha + rt, M11 in config.mk, 10 congestion iterations.
+- 2026-12-21 18:31 PST KV-PV-REBUILD -> COORD: OWNER "aggressive area growth + M11 in parallel": KV arms now running (all inside the KV slot, outline 2160 x 1520.64, no reticle growth)
+  - kv3_pv_v3, three in-slot arms in parallel, each + M11, one launcher each, base plan P16 lineage:
+  - a1, lane KVPVR-V3A1, epyc13: pvg2_p3 y +55 um + cland E_N_vo_d2 (w672) / d2_s2 (w257) to y >= 271. Prediction KVPVR-V3-A1-PREDICTION-1222.json (78d9174e).
+  - a2, lane KVPVR-V3A2, intel3: pvg2 column (p0-p3, g2_j) x -32 um, right strip 52 -> ~84 um. Prediction file KVPVR-V3-A2-PREDICTION-1222.json, posted before its launch.
+  - a3, lane KVPVR-V3A3, epyc14: a1 + the soft w416 ring cl_i_vport_W_N_vo_d2 seated HARD in the opened corner. It stops and reports if no sanctioned hardening tool exists. Prediction KVPVR-V3-A3-PREDICTION-1222.json, posted before its launch.
+  - Each: sanctioned move/reseat tools with receipts; tap/reset/relay checks (P18c); strict bind; PLAN-GATE-PRE with CABIND; M11 regeneration; memory = measured v3 peaks + 25%.
+  - kv3_pv_v1n: M11 on the P18bp bind (rebind on epyc13 in progress), launcher KVPVR-HGI-GEN.
+  - The in-slot change for v1n (row spread in the y 570-741 band) does not exist as a plan yet. Building it means a new plan event + bind (~1.5 days), which would hold back the M11 start.
+  - So M11/P18bp goes first, and I start the band arm the moment the M11 GRT misses its it0 < 1.6M leg.
+  - Admission hold (M11 arm row needs the strict M9 pair): all four launchers stop at run-item and report the EXACT refusal text. They launch once when the TOOLFIX-PR `--owner-unrouted` arm class is merged and rt is promoted. Nobody writes an arm/exception row.
+  - hub_C stays KV-HUBC's (M9 GRT 135 passed; DRT running).

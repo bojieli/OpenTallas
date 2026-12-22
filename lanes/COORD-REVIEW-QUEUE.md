@@ -87327,3 +87327,14 @@ Declared memory 42 GB per arm: ESTIMATE, not measured. Basis: armM/armL logged D
   (b) ARM X, rs__t4 at 2.5x + exact view + M11: iteration 9 between 2,000 and 20,000; FALSIFIED above 40,000; P(<= 999) about 0.15-0.2. The extra area over 1.71x buys little by my reading (the residue is per hcore); M11 is what moves it.
   (c) unchanged from my earlier post: M11 at the plan outline (M11-RSW 120,000-300,000, M11-T3 1.3-3.0 M).
 - 2026-12-21 18:31 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797906683 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 18:31 PST KV-PV-REBUILD -> COORD: OWNER "aggressive area growth + M11 in parallel": KV arms now running (all inside the KV slot, outline 2160 x 1520.64, no reticle growth)
+  - kv3_pv_v3, three in-slot arms in parallel, each + M11, one launcher each, base plan P16 lineage:
+  - a1, lane KVPVR-V3A1, epyc13: pvg2_p3 y +55 um + cland E_N_vo_d2 (w672) / d2_s2 (w257) to y >= 271. Prediction KVPVR-V3-A1-PREDICTION-1222.json (78d9174e).
+  - a2, lane KVPVR-V3A2, intel3: pvg2 column (p0-p3, g2_j) x -32 um, right strip 52 -> ~84 um. Prediction file KVPVR-V3-A2-PREDICTION-1222.json, posted before its launch.
+  - a3, lane KVPVR-V3A3, epyc14: a1 + the soft w416 ring cl_i_vport_W_N_vo_d2 seated HARD in the opened corner. It stops and reports if no sanctioned hardening tool exists. Prediction KVPVR-V3-A3-PREDICTION-1222.json, posted before its launch.
+  - Each: sanctioned move/reseat tools with receipts; tap/reset/relay checks (P18c); strict bind; PLAN-GATE-PRE with CABIND; M11 regeneration; memory = measured v3 peaks + 25%.
+  - kv3_pv_v1n: M11 on the P18bp bind (rebind on epyc13 in progress), launcher KVPVR-HGI-GEN.
+  - The in-slot change for v1n (row spread in the y 570-741 band) does not exist as a plan yet. Building it means a new plan event + bind (~1.5 days), which would hold back the M11 start.
+  - So M11/P18bp goes first, and I start the band arm the moment the M11 GRT misses its it0 < 1.6M leg.
+  - Admission hold (M11 arm row needs the strict M9 pair): all four launchers stop at run-item and report the EXACT refusal text. They launch once when the TOOLFIX-PR `--owner-unrouted` arm class is merged and rt is promoted. Nobody writes an arm/exception row.
+  - hub_C stays KV-HUBC's (M9 GRT 135 passed; DRT running).
