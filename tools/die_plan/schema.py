@@ -1729,7 +1729,8 @@ SCHEMA = {
                 "bounds": {"type": "object", "additionalProperties": False,
                            "required": ["relay_count_min_frac", "relay_count_max_frac", "depth_may_grow"],
                            "properties": {"relay_count_min_frac": {"type": "number"}, "relay_count_max_frac": {"type": "number"},
-                                          "depth_may_grow": {"type": "boolean"}}},
+                                          "depth_may_grow": {"type": "boolean"},
+                                          "accept_rebind": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
                 "reason": {"type": "string", "minLength": 1}}},
         # DEFER-COVERED 12-22 (KV-PV-REBUILD, COORD GO): apply_hard_core_move_override.py --defer-covered wrote a hard-core move
         # that covers explicit fixed points (taps / START stages / station sites) and left them PENDING.  Present = the plan is
