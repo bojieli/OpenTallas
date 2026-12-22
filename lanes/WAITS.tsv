@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-15 06:32:57	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v4n_1215002344/gen/kv3_pv_v4n:grt	1	1028	no	-
 2026-12-15 08:18:55	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:cts	0	362	no	-
 2026-12-15 08:49:02	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:grt	124	1807	yes	-
 2026-12-15 08:55:06	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t39_1215072234/gen/ot_s81sl_leaf__t39:cts	0	422	no	-
@@ -2502,4 +2501,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-21 17:45:03	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1807	yes	-
 2026-12-21 18:15:12	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1809	yes	-
 2026-12-21 18:39:18	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	1	1446	no	-
+2026-12-22 06:39:03	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl76fb247e_1222052116/gen/slw_su_l0__cl76fb247e:cts	0	926	no	-
 2026-12-22 12:25:45	mighty-parakeet	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/hgi_v1_cl42_1222/work/gen/kv3_hgi_v1__cl42bc8b12:cts	0	666	no	-
