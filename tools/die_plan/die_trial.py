@@ -7522,6 +7522,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     for (tn, bays, k2), r_ in zip(todo, _res):
         rep["types"][tn] = r_
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    rep["types"] = dict(sorted(rep["types"].items()))     # hits came first, misses after: the report is in type order either way (warm == cold)
     BO.HALO_NM = halo_all
     if halo_all:
         rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
@@ -7557,6 +7558,45 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     (Path(out) / "bay_openings.json").write_text(json.dumps(rep, indent=1) + "\n")
     return dict(types=len(rep["types"]), access_total=rep["access_total"], report="bay_openings.json",
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
+
+
+def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infra, block_metal, merge_nm, ab):
+    """the closed-view abstract of one type (--abstract-cache: by content of the view, windows, landing pins, block-metal map).
+    Writes out/abstracts/<smod>.lef, fills ab[tn]; -> (raw text before block metal, cache hit)"""
+    out = Path(out)
+    view_bytes = v.read_bytes()
+    _w = {}
+    for bus, bit, *_r in gen_phys.type_pins(P, tn):
+        _w[bus] = max(_w.get(bus, 0), bit + 1)
+    _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
+    _bmf = BM_find_map_safe(block_metal, tn)
+    _k1 = _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), t["module"], smod_tn, sorted(_sc), iw_tn, low_tn,
+                   landing_infra, merge_nm, hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None,
+                   sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
+    _hit = _abs_cache_get("view", _k1)
+    if _hit:
+        (out / "abstracts" / f"{smod_tn}.lef").write_bytes(_hit["final.lef"])
+        ab[tn] = json.loads(_hit["rec.json"])
+        ab[tn].update(path=str(v), abstract_cache="hit", abstract_key=_k1)
+        return _hit["raw.lef"].decode(), True
+    txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod_tn)
+    txt = scalar_view_pins(txt, _sc)
+    if iw_tn or low_tn:      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
+        txt, cst = cut_reserved_lef(txt, iw_tn or [], low_tn)
+        ab[tn] = dict(closed_view_cut=cst)
+    if landing_infra:
+        expected = {p['name'] for p in t.get('clock',{}).get('landing_contract',{}).get('pins',[])}
+        found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
+        if expected-found:
+            raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
+    raw_txt = txt          # --bay-openings opens a real view too, only where its map proves it free
+    txt = block_metal_obs(block_metal, tn, txt, ab, merge_nm)
+    (out / "abstracts" / f"{smod_tn}.lef").write_text(txt)
+    ab.setdefault(tn, {}).update(source="closed view", path=str(v),
+                                 source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
+    _abs_cache_put("view", _k1, {"raw.lef": raw_txt, "final.lef": txt, "rec.json": json.dumps(ab[tn], default=str)})
+    ab[tn].update(abstract_cache="miss", abstract_key=_k1)
+    return raw_txt, False
 
 
 def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.72, density=0.15, island_sites=None,
@@ -7642,42 +7682,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn, t in sorted(P.types.items()):
         v = view_ok.get(tn)
         if v:
-            view_bytes = v.read_bytes()
-            _w = {}
-            for bus, bit, *_r in gen_phys.type_pins(P, tn):
-                _w[bus] = max(_w.get(bus, 0), bit + 1)
-            _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
-            _bmf = BM_find_map_safe(block_metal, tn)
-            _k1 = _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), t["module"], smod[tn], sorted(_sc), iw.get(tn), low.get(tn),
-                           landing_infra, block_metal_merge_nm, hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None,
-                           sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
-            _hit = _abs_cache_get("view", _k1)
-            if _hit:
-                raw_abs[tn] = _hit["raw.lef"].decode()
-                (out / "abstracts" / f"{smod[tn]}.lef").write_bytes(_hit["final.lef"])
-                ab[tn] = json.loads(_hit["rec.json"])
-                ab[tn].update(path=str(v), abstract_cache="hit", abstract_key=_k1)
-                ab[tn]["physical_module"] = smod[tn]
-                lefs.append(f"{smod[tn]}.lef")
-                type_bits[tn] = dict(_w)
-                continue
-            txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod[tn])
-            txt = scalar_view_pins(txt, _sc)
-            if iw.get(tn) or low.get(tn):      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
-                txt, cst = cut_reserved_lef(txt, iw.get(tn) or [], low.get(tn))
-                ab[tn] = dict(closed_view_cut=cst)
-            if landing_infra:
-                expected = {p['name'] for p in t.get('clock',{}).get('landing_contract',{}).get('pins',[])}
-                found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
-                if expected-found:
-                    raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
-            raw_abs[tn] = txt          # --bay-openings opens a real view too, only where its map proves it free
-            txt = block_metal_obs(block_metal, tn, txt, ab, block_metal_merge_nm)
-            (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
-            ab.setdefault(tn, {}).update(source="closed view", path=str(v),
-                                         source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
-            _abs_cache_put("view", _k1, {"raw.lef": raw_abs[tn], "final.lef": txt, "rec.json": json.dumps(ab[tn], default=str)})
-            ab[tn].update(abstract_cache="miss", abstract_key=_k1)
+            raw_abs[tn], _view_hit = _closed_view_abstract(P, tn, t, v, smod[tn], out, iw.get(tn), low.get(tn), landing_infra,
+                                                           block_metal, block_metal_merge_nm, ab)
         else:
             txt, st = _abs[tn]
             txt = phy_supply_pins(P, tn, txt, st)

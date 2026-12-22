@@ -170,3 +170,100 @@ def test_bay_one_sets_the_halo_it_is_given(tmp_path, monkeypatch):
     finally:
         _O.set_halo(False)
     assert seen == [h, None]
+
+
+# ---- COORD review of #761: the cache is USED by bay_openings_apply and the closed-view stage, and cold == warm == partly warm ----
+import json, types, hashlib
+
+
+def _apply_env(tmp_path, monkeypatch, cache=True, halo=None):
+    """a bay_openings_apply run with two types (u, t) of one map and stand-in clock sites; -> (call, counter)"""
+    import clock_bay_legal as BL
+    m, mp, bays = _setup(tmp_path)
+    m.path = str(mp)
+    P = types.SimpleNamespace(parts={"p0": {"type": "t"}, "p1": {"type": "u"}}, types={})
+    class _Parts:
+        def __init__(self, P): pass
+        def at(self, x, y): return "p0" if x < 100 else "p1"
+        def to_type_ll(self, n, x, y): return (x % 100 if x >= 100 else x, y)
+    monkeypatch.setattr(BL, "Parts", _Parts)
+    sites = {}
+    for i, (x, y) in enumerate(bays):
+        sites[f"a{i}"] = (x / 1000, y / 1000)
+        sites[f"b{i}"] = (100 + x / 1000, y / 1000)
+    monkeypatch.setattr(DT, "BAY_MAPS", {"t": m, "u": m}); monkeypatch.setattr(DT, "DIE_CELLS", []); monkeypatch.setattr(DT, "DIE_CELL_MAPS", {})
+    monkeypatch.setattr(DT, "BAY_COLUMNS", {"t": _O.Columns(m, {"M5": []}), "u": _O.Columns(m, {"M5": []})})
+    monkeypatch.setattr(DT, "KIT_WORKERS", 1)
+    monkeypatch.setattr(DT, "ABS_CACHE", str(tmp_path / "cache") if cache else None)
+    calls = []
+    orig = DT._bay_one
+    monkeypatch.setattr(DT, "_bay_one", lambda *a, **k: (calls.append(a[0]), orig(*a, **k))[1])
+    monkeypatch.setattr(DT, "halo_for_type", lambda halo_, bm, tn: halo_)         # no block-metal map in the fixture: keep the halo
+    def run(name, halo_=None, raw_t=_LEF):
+        out = tmp_path / name
+        (out / "clock").mkdir(parents=True); (out / "abstracts").mkdir()
+        (out / "clock" / "tree.json").write_text(json.dumps(dict(sites=sites)))
+        monkeypatch.setattr(_O, "HALO_NM", halo_)
+        rec = {}
+        DT.bay_openings_apply(P, out, {"t": "t_m", "u": "u_m"}, {"t": raw_t, "u": _LEF + "\n"}, None, 20000, rec)
+        return out, rec
+    return run, calls
+
+
+def _snap(out):
+    return {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file() and p.name != "tree.json"}
+
+
+def test_bay_apply_cold_warm_and_partly_warm_are_byte_identical_and_hit(tmp_path, monkeypatch):
+    run, calls = _apply_env(tmp_path, monkeypatch)
+    cold, rc = run("cold"); assert sorted(calls) == ["t", "u"]
+    calls.clear()
+    warm, rw = run("warm")
+    assert calls == [] and all(rw[t]["bay_openings"].get("abstract_cache") == "hit" for t in "tu")   # hit USED: no recompute
+    assert _snap(warm) == _snap(cold)
+    import shutil                                                                  # partly warm: only "t" recomputed, "u" is a hit (hit first)
+    keys = sorted((tmp_path / "cache" / "bay").iterdir())
+    assert len(keys) == 2
+    shutil.rmtree(keys[0]); calls.clear()
+    part, _ = run("part")
+    assert len(calls) == 1
+    assert _snap(part) == _snap(cold)                                              # bay_openings.json type order = cold order
+
+
+def test_bay_apply_halo_is_part_of_the_key(tmp_path, monkeypatch):
+    run, calls = _apply_env(tmp_path, monkeypatch)
+    run("off"); calls.clear()
+    run("on", halo_=dict(_O.SPACING_HALO_NM))
+    assert sorted(calls) == ["t", "u"]                                             # a halo kit never takes the no-halo entries
+    calls.clear(); run("on2", halo_=dict(_O.SPACING_HALO_NM)); assert calls == []
+    run("raw", halo_=dict(_O.SPACING_HALO_NM), raw_t=_LEF + " "); assert calls == ["t"]
+
+
+# the closed-view stage (write_kit's view branch is _closed_view_abstract): hit used, key moves with low windows / landing_infra / windows
+_VIEW = "MACRO m_v\n  SIZE 10.8 BY 1.08 ;\n  PIN a\n    USE SIGNAL ;\n    PORT\n      LAYER M5 ;\n        RECT 0 0 1 0.27 ;\n    END\n  END a\n  OBS\n    LAYER M1 ;\n      RECT 0 0 10.8 1.08 ;\n  END\nEND m_v\n"
+
+
+def _view_env(tmp_path, monkeypatch):
+    monkeypatch.setattr(DT, "ABS_CACHE", str(tmp_path / "cache"))
+    v = tmp_path / "m_v.lef"; v.write_text(_VIEW)
+    monkeypatch.setattr(DT.gen_phys, "type_pins", lambda P, tn: [("a", 0, 0, 0)])
+    cuts = []
+    monkeypatch.setattr(DT, "cut_reserved_lef", lambda txt, iw, low: (cuts.append((iw, low)), (txt + "* cut\n", {"n": 1}))[1])
+    t = {"module": "m_v", "clock": {"landing_contract": {"pins": []}}}
+    def run(name, iw=None, low=None, landing=None):
+        out = tmp_path / name; (out / "abstracts").mkdir(parents=True); ab = {}
+        raw, hit = DT._closed_view_abstract(None, "t", t, v, "m_phys", out, iw, low, landing, None, 20000, ab)
+        return raw, hit, (out / "abstracts" / "m_phys.lef").read_bytes(), ab
+    return run, cuts
+
+
+def test_closed_view_cold_warm_hit_and_key_inputs(tmp_path, monkeypatch):
+    run, cuts = _view_env(tmp_path, monkeypatch)
+    r0, h0, f0, a0 = run("c", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)]); assert not h0
+    n = len(cuts)
+    r1, h1, f1, a1 = run("w", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)])
+    assert h1 and len(cuts) == n and (r1, f1) == (r0, f0) and a1["t"]["closed_view_cut"] == a0["t"]["closed_view_cut"]   # hit USED, same bytes
+    assert not run("low", iw=[(0, 0, 1, 1)], low=[(0, 0, 3, 3)])[1]                 # low windows are in the key
+    assert not run("iw", iw=[(0, 0, 5, 5)], low=[(0, 0, 2, 2)])[1]                  # windows are in the key
+    assert not run("land", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)], landing=True)[1]   # landing_infra is in the key
+    assert run("w2", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)])[1]
