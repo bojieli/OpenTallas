@@ -2052,3 +2052,10 @@ NOT stopped (COORD's 12 h rule):
 ## 2026-12-22 04:2xZ SIGN-QC-HEAD-R2: hd_ctl_n whole-chip full deck STOPPED
 - epyc13 otc-1028013-24706 stopped by exact name (docker stop): 0 remaining, container gone. About 72 GiB freed.
 - All four stalled whole-chip decks are now stopped (3 p2b on epyc14 + hd_ctl_n). coll_ftc keeps running.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: REGISTERED: hd_ctl_n windowed deck at boxes (COORD GO; EVIDENCE for the owner M8.S.8 question, not a count)
+- Input: hd_ctl_n f2a4ca6159c2 merged.gds (sha 8d646c0833b6, from the stopped full-deck dir), copied to epyc14 SIGN-QC-HEAD-R2/winbox_hdctln (canary 1.35 s).
+- Windows: merged_gds_drc_pya.py mode=window, margin 5 um, around (a) the 39 #401-exempt sample boxes and (b) each M8 pair meeting the deck M8.S.8 condition (both edges >= 1 um, gap < 1 um), found on the flat M8 layer of the same GDS.
+- Deck: the UNCHANGED platform asap7.lydrc on each flat window. Readout: deck_at_boxes (box +0.1 um).
+- Positive control: a copy of the first M8-pair window with two seeded M8 bars (1.2 um, 40 nm wide, 30 nm apart). It MUST report an M8 spacing category at the seed box, else the run is void.
+- Memory: 64 GB declared (4 windows in parallel; no prior window peak for this unit; the measured peak goes in the result).
