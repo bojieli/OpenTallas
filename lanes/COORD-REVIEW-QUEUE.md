@@ -88088,3 +88088,4 @@ Per-arm PLATEAU-ALLOW.json honoured for the DRT-PLATEAU rise rule only; ALLOWED 
   - epyc7 pid 1658195 393 h lane COL-BFT (last post 369 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 392 h lane CODEX-H2 (last post 387 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 392 h lane QC-WAVE (last post 390 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-21 19:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 21.016151579 s (samples 21.016151579,9.009752865,21.311840284, io PSI avg10/avg60 7.30 6.96) at 03:16Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
