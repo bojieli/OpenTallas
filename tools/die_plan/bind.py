@@ -9014,6 +9014,11 @@ def cmd_kit_rtl(a):
         import kit_transport_keep
         btxt, kit_tk_rep = kit_transport_keep.apply(btxt, t.get("transport_keep"), (out / "rtl" / "bind_cells.sv").read_text()
                                                     if t.get("transport_keep") else "")
+        # SLE-CTL-RTL 12-22 (opt-in plan partition_types[T].pad_lookahead, class PAD-LOOKAHEAD): a soft leaf with a look-ahead
+        # form holds the last `pre` stages of the R8 pad in front of it (one kept chain per reader, select products
+        # registered); pad + leaf depth per bit unchanged, 0 added cycles (kit_pad_lookahead.py); absent = byte-identical
+        import kit_pad_lookahead
+        btxt, kit_pl_rep = kit_pad_lookahead.apply(btxt, tn, t.get("pad_lookahead"), lambda inst: short_id("u_" + sv_id(inst), 90))
     except ValueError as exc:
         raise BindError(f"kit-rtl {tn}: {exc}") from exc
     bports = [(m.group(1), int(m.group(2)) + 1 if m.group(2) else 1, m.group(3)) for m in
@@ -9207,7 +9212,7 @@ def cmd_kit_rtl(a):
     except (ValueError, KeyError, OSError) as exc:
         raise BindError(f"kit-rtl HBM SPB {tn}: {exc}") from exc
     native_bound_source, native_bound_module = bfile, bmod
-    if bmod == mod or kit_core_swaps or kit_core_adapters or kit_param_wraps or kit_ln_rep or (kit_rd_rep or {}).get("applied") or kit_soft_clones or kit_core_clocks.rtl_wired(kit_core_clock_rows):  # private kit-only source; source bind is immutable
+    if bmod == mod or kit_core_swaps or kit_core_adapters or kit_param_wraps or kit_ln_rep or kit_pl_rep or (kit_rd_rep or {}).get("applied") or kit_soft_clones or kit_core_clocks.rtl_wired(kit_core_clock_rows):  # private kit-only source; source bind is immutable
         nb = bmod + "_bound" if bmod == mod else bmod + "_coreclk"
         (kd / f"{nb}.sv").write_text(re.sub(rf"\b(module|endmodule\s*:)\s+{bmod}\b", rf"\1 {nb}", btxt))
         bfile, bmod = kd / f"{nb}.sv", nb
@@ -9338,6 +9343,8 @@ def cmd_kit_rtl(a):
         (kd / "kit_relay_depth.json").write_text(json.dumps(kit_rd_rep, indent=1) + "\n")
     if kit_tk_rep:      # KV-PCIN-R2: which transport lines are kept (cycles_changed 0)
         (kd / "kit_transport_keep.json").write_text(json.dumps(dict(kit_tk_rep, type=tn), indent=1) + "\n")
+    if kit_pl_rep:      # SLE-CTL-RTL: which pad stages moved into which look-ahead leaf (cycles_changed 0)
+        (kd / "kit_pad_lookahead.json").write_text(json.dumps(kit_pl_rep, indent=1) + "\n")
     if kit_ln_rep:      # S81-LNB-1: the generated copy modules + the receipt (cycles_changed 0)
         (kd / "kit_ln_copies.sv").write_text(kit_ln_mods)
         (kd / "kit_ln_copies.json").write_text(json.dumps(kit_ln_rep, indent=1) + "\n")
