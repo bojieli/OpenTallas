@@ -1808,3 +1808,22 @@ Files: lanes/evidence/SIGN-QC-HEAD-R2/frozen_eco_recipe/option_ii/ (guide_patch.
 | 2026-12-20T00:05Z | 29 | 15 | 0 | 14 | 173 | 56 | 0 | 117 | 71 | +5 |
 | 2026-12-21T00:05Z | 29 | 15 | 0 | 14 | 174 | 58 | 0 | 116 | 73 | +2 |
 | 2026-12-22T00:05Z | 29 | 17 | 0 | 12 | 175 | 58 | 0 | 117 | 75 | +2 |
+
+## 2026-12-21 14:2xZ SIGN-QC-HEAD-R2: option (ii) DRY-RUN PASS + REGISTERED hd_spn ARM 3 (before launch)
+Review fixes (KITLESS-ECO):
+- odb::Rect-in-loop replaced by an anonymous [odb::new_Rect x0 y0 x1 y1] (probe OK in the pinned image). guide_patch.py sha now 77d2a9242f5266c9.
+- Dry-run in openroad/orfs:asap7lock-ot6 on a REAL small db (counted hd_turn_a 1e604561ba5b, read-only, epyc14), via guide_dryrun.tcl:
+  - snapshot -> clearGuides on ALL 22755 nets with guides (0 left) -> restore all -> 0 mismatches -> write_db;
+  - guidecmp.py on base vs written copy: 22766 nets, mismatches 0, new_nets 0.
+  - This exercises clearGuides, dbGuide_create(net, layer, via_layer, rect, congested), setIsJumper/setIsConnectedToTerm and the order.
+ARM 3 (hd_spn, counted 1bd3fd857837; arms 1-2 recorded as falsifier hits):
+- Recipe: frozen_eco_unit_guides.sh (option ii) with guide_patch.py 77d2a9242f5266c9. No OT_FZ_SKIP extras (arm-2's skip list NOT used). epyc9, 64 GB, cached A-B, r1_arm2/ kept.
+- PREDICTION:
+  - no DRT-1231; route OK;
+  - OT_GUIDE_SNAP restore mismatches 0;
+  - netcount PASS;
+  - netdiff wires: exactly the ripped net (u_cland_hd_i/_0589_) changed;
+  - GATE guides: mismatches 0, new_nets 0 (all non-ripped nets' guides = counted db's);
+  - judged real 0, target EOL M2 marker gone, 0 new markers (194 -> 193);
+  - route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted.
+- FALSIFIER: DRT-1231 again, OR any guide/wire diff on another net, OR the marker reproduces, OR any other gate fails -> stop, no more tries.

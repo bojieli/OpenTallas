@@ -20,7 +20,7 @@ proc ot_grestore {net snap} {
   foreach s [lreverse $snap] {
     lassign $s L VL x0 y0 x1 y1 cg jp ct
     set vl [expr {$VL eq "-" ? "NULL" : [$tech findLayer $VL]}]
-    set g [odb::dbGuide_create $net [$tech findLayer $L] $vl [odb::Rect x $x0 $y0 $x1 $y1] $cg]
+    set g [odb::dbGuide_create $net [$tech findLayer $L] $vl [odb::new_Rect $x0 $y0 $x1 $y1] $cg]
     if {$jp} { $g setIsJumper 1 }
     if {$ct} { $g setIsConnectedToTerm 1 }
   }
