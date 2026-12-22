@@ -9469,3 +9469,4 @@
 - 2026-12-22 07:37 PST MERGED 15:42Z: #683 b629884526f, #681 ccb831c6958, #678 (memory-sized fork pools). TOOLFIX deploys all three together. Until the rt is live: OT_RESET_POOL_MAX=4 and OT_BIND_EMIT_JMAX=3 stay for binds.
 - 2026-12-22 07:40 PST FLEET epyc14 MemAvailable 78 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-22 07:40 PST FLEET watch: epyc14 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 63 GB /otc-1688528-4562 paused=false oth-ubuntu-1688087-1797943927;54 GB /dpkit-dsdv_slice_iq_C__t1-1851872 paused=false oth-ubuntu-1851706-1797926287;52 GB /dpkit-ot_s81sl_kv_leaf__t2-3043490 paused=false oth-ubuntu-3043425-1797931398; No action by me.
+- 2026-12-22 07:40 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 293 GB, load 182.25 (hw threads 96), job threads ?/?. Redirect the next launches.
