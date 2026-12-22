@@ -86507,3 +86507,4 @@ Problem: in `pull_unit` the receipt that makes the hub write the AGIdock INDEX r
   intel3 | 860 / 1007 | 286 | 5.66 / 112 | ? / ? | -
   intel2 | 613 / 1007 | 207 | 75.56 / 112 | ? / ? | -
 - 2026-12-21 16:09 PST 15:05 hourly: signed any plan 641 | current 503 (was 641/503 at 14:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- OPS-LANE 16:09 PST trend: intel3 scratch2 292871 MB.
