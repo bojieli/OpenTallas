@@ -89045,3 +89045,13 @@ intel3: ok
 - 2026-12-21 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-21 22:09 PST 21:05 hourly: signed any plan 641 | current 503 (was 641/503 at 20:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-21 22:09 PST FLEET load table: 2026-12-22T06:09:02Z | intel2 11.84/112 865GB MemAvailable, disk 96% used | epyc7 8.76/96 936GB MemAvailable, disk 53% used | epyc8 7.73/96 942GB MemAvailable, disk 98% used | epyc9 50.26/96 710GB MemAvailable, disk 84% used | epyc10 13.05/96 451GB MemAvailable, disk 93% used | epyc13 6.64/96 676GB MemAvailable, disk 78% used | epyc14 7.90/96 923GB MemAvailable, disk 84% used | intel3 17.62/112 802GB MemAvailable, disk 84% used
+- 2026-12-21 22:09 PST FLEET HOSTS TABLE 2026-12-21 22:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 936 / 1007 | 3487 | 8.13 / 96 | ? / ? | -
+  epyc8 | 942 / 1007 | 189 | 7.24 / 96 | ? / ? | -
+  epyc9 | 706 / 1007 | 1146 | 49.37 / 96 | ? / ? | -
+  epyc10 | 450 / 1007 | 570 | 14.89 / 96 | ? / ? | -
+  epyc13 | 676 / 1007 | 1635 | 6.47 / 96 | ? / ? | -
+  epyc14 | 925 / 1007 | 1123 | 6.65 / 96 | ? / ? | -
+  intel3 | 803 / 1007 | 557 | 17.38 / 112 | ? / ? | -
+  intel2 | 873 / 1007 | 159 | 12.12 / 112 | ? / ? | -
