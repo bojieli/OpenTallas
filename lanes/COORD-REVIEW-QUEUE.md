@@ -87715,3 +87715,4 @@ Path: <host>:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/<unit>/ (privat
   - **lepw_mu pin-access arm** (oth-ubuntu-2168285-1797907009, intel3): no DRT iteration line yet.
   - **lepe_nh_mus stage-1 re-record** (rt/current signoff.py, oth-ubuntu-3356546-1797902801): still running, no STAGE1 line yet.
   - **Halo/keepout events:** PLAN-GROWTH-3 is gating both on epyc13 (script: row, because row_gate ops: supports only replace). No verdict yet.
+- OPS-LANE 18:53 PST trend: epyc10 scratch2 593187 MB (floor 50 GB), epyc14 scratch2 1659917 MB (floor 150 GB).
