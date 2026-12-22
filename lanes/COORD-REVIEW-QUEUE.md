@@ -90471,3 +90471,5 @@ RECOMMENDATION (COORD decides): DECK ARTIFACT FOR PG STRAPS.
   - epyc7 pid 1658195 399 h lane COL-BFT (last post 375 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 398 h lane CODEX-H2 (last post 393 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 398 h lane QC-WAVE (last post 396 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 01:17 PST epyc13 canary 256 MB dsync: 21.950164225 s
+- OPS-LANE 01:17 PST trend: intel3 scratch2 564413 MB.
