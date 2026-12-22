@@ -223,6 +223,8 @@ def main():
         nkv = sum(TS)
         rows_per_word = P["TD"] // P["H"]
         np_ = sum((t + rows_per_word - 1) // rows_per_word for t in TS)
+        if a.golden:                         # the golden counts are part of the verdict: draw the same vectors again (same bytes)
+            nkv, np_ = vectors(a.work / "vec_gold", a.seed, True, a.root)
     else:
         nkv, np_ = vectors(a.work / ("vec_gold" if a.golden else "vec"), a.seed, a.golden, a.root)
     from concurrent.futures import ThreadPoolExecutor
