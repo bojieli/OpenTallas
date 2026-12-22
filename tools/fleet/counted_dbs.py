@@ -4,8 +4,8 @@ usage: counted_dbs.py [--tally lanes/STAGE1-TALLY.tsv] [--out counted_dbs.txt] [
 Writes '# built <epoch> enabled <0|1>' then one line per counted unit: <odb_sha256>\t<unit>\t<die>.  A counted unit is a STAGE1-TALLY row with stage1 == yes and
 a 64-hex odb_sha256.  The guard (ot_delete_guard.counted_db_refusal) refuses a tree that holds such a database until the sha is in a trusted archived_dbs.txt
 (archive bytes verified, ARCHIVED-BYTES 12-16).
-  counted_dbs.py --warm DIR... [--warm-budget-s N]   (each build host) pre-hash every *.odb under DIR into the guard's sha cache"""
-  daily cron per host (one process, flock): 17 3 * * * python3 ~/rt/current/tools/fleet/counted_dbs.py --warm <build dirs> --warm-budget-s 3000
+  counted_dbs.py --warm DIR... [--warm-budget-s N]   (each build host) pre-hash every *.odb under DIR into the guard's sha cache
+  daily cron per host (one process, flock): 17 3 * * * python3 ~/rt/current/tools/fleet/counted_dbs.py --warm <build dirs> --warm-budget-s 3000"""
 import argparse, csv, os, re, sys, time
 
 
