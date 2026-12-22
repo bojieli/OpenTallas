@@ -31,6 +31,8 @@ FIELDS = ("type", "tol_um", "coord_ref", "plan_sha12", "registered_by", "expires
 TOL_CAP = 600.0
 MAX_AHEAD_S = 72 * 3600
 MAX_BYTES = 1 << 20
+# TRUST NOTE (COORD 12-22): this guard protects against a lane's own mistake (a variable, a plan field, a local copy naming another authority).  It does not
+# defend against a hostile lane: the ssh alias "intel2" resolves through the caller's own ssh config and is trusted.
 HUB = "intel2"                       # ssh alias of the hub: a constant (a caller must not choose the authority)
 HUB_HOSTNAMES = ("intel2", "tolerant-swine")   # what socket.gethostname() answers on the hub itself
 KEY = "reset_tree_anchor"
