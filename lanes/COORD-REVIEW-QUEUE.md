@@ -98046,3 +98046,64 @@ intel3: ok
   < M-W1 chain=1 stage= grt=0 fails=0
   ---
   > M-W1 chain=3 stage= grt=0 fails=0
+- 2026-12-22 13:03 PST SVC-LO-RTL to COORD: ALL 416 landings of die_b178.v (die_j6_h8_gp1076.v has the identical 416 (N,K,tile)). Rule = mk_land_plan_g7 MODEL: E=max(2,ceil(0.47N)+1), D4 if E<=7 else D8 (long tile 276l). Per-row file: epyc9 /srv/opentallas-scratch2/claude/SVC-LO-RTL/landsim/landings_b178.csv (inst,width,N,tile,K,rule_E,rule_tile,dK). Summary: 97 on rule, 319 off; 175 have K <= rule-4 (all N>=8); 138 sit on the D4 tile with N>=20 (rule: D8 once E>7, N>=15).
+  CAVEAT: the rule is the G7 fit for SCOPE links only (hrrq/hrrd/hrq/hrd/iq/is/erq/erd/erc/epc/eks/tvN_eng/tvS_eng/tvN_s_6S/tvS_s_6N); other rows are die-STA rows of the plan, so off-rule is the list to check against the plan row, not proof of error. All 21406 relay stations are half-cycle (dvrlyh), none full-cycle. The plan file itself is still not found; dv_bind gives K=1 for a link with no row, K=2 means a row with E=2.
+  family(width) count | N range | K range | tiles | dK=K-rule
+  cw_seqhost(276) 1 | 29-29 | 12-12 | D8 | -3..-3
+  eks_#N(276) 1 | 13-13 | 3-3 | D4 | -5..-5
+  epc_#(276) 16 | 1-72 | 2-33 | D4/D8 | -2..0
+  erc_#(276) 16 | 1-76 | 2-33 | D4/D8 | -4..0
+  erd_#(562) 16 | 1-9 | 2-5 | D4 | -1..0
+  erq_#(276) 16 | 1-8 | 2-4 | D4 | -1..0
+  hbc_forward_l#(276) 3 | 26-28 | 15-16 | D8 | 0..2
+  hbc_reverse_l#(276) 1 | 24-24 | 13-13 | D8 | 0..0
+  hf_#N_l#(276) 3 | 18-19 | 28-28 | D8 | 18..18
+  hrd_#(562) 16 | 2-24 | 2-4 | D4 | -9..1
+  hrq_#(682) 16 | 2-24 | 2-4 | D4 | -9..1
+  hrrd_#(562) 16 | 7-15 | 4-6 | D4 | -3..1
+  hrrq_#(276) 16 | 8-16 | 4-6 | D4 | -3..0
+  ht_#N(276) 1 | 20-20 | 28-28 | D8 | 17..17
+  iq_#_#_l#(276) 14 | 0-29 | 2-14 | D4/D8 | -2..4
+  iq_qf_l#(276) 2 | 7-7 | 4-4 | D4 | -1..-1
+  iq_src_l#(276) 2 | 67-71 | 34-34 | D8 | -1..1
+  is_#_#(276) 7 | 0-30 | 2-14 | D4/D8 | -3..3
+  is_tail(276) 1 | 62-62 | 46-46 | D8 | 15..15
+  jd_E(276) 1 | 52-52 | 12-12 | D8 | -14..-14
+  jd_W(276) 1 | 61-61 | 15-15 | D8 | -15..-15
+  jw_E_l#(276) 2 | 50-57 | 12-12 | D8 | -16..-13
+  jw_W_l#(276) 2 | 54-60 | 16-16 | D8 | -14..-11
+  lr_lk_EN#(562) 2 | 30-33 | 3-3 | D4 | -14..-13
+  lr_lk_ES#(562) 2 | 32-33 | 3-3 | D4 | -14..-14
+  lr_lk_WN#(562) 4 | 11-30 | 3-3 | D4 | -13..-4
+  lr_lk_WS#(562) 2 | 32-44 | 3-3 | D4 | -19..-14
+  lt_lk_EN#(512) 2 | 30-32 | 3-3 | D4 | -14..-13
+  lt_lk_ES#(512) 2 | 34-36 | 3-3 | D4 | -15..-14
+  lt_lk_WN#(512) 4 | 11-31 | 3-3 | D4 | -13..-4
+  lt_lk_WS#(512) 2 | 37-45 | 3-3 | D4 | -20..-16
+  mu_#N(276) 1 | 17-17 | 1-1 | D4 | -8..-8
+  mu_#S(276) 2 | 61-64 | 1-1 | D4 | -31..-29
+  pv_E(pvrd) 1 | 37-37 | 2-2 | D4 | -17..-17
+  pv_W(pvrd) 1 | 31-31 | 2-2 | D4 | -14..-14
+  pvso_E_peer_l#(276) 3 | 16-16 | 9-9 | D8 | 0..0
+  pvso_W_peer_l#(276) 3 | 16-16 | 9-9 | D8 | 0..0
+  q_E_l#(276) 2 | 39-43 | 2-2 | D4 | -20..-18
+  q_W_l#(276) 2 | 30-32 | 2-2 | D4 | -15..-14
+  r_f_#L#(70) 36 | 33-116 | 1-4 | D4 | -54..-15
+  r_f_#R#(70) 36 | 32-89 | 1-4 | D4 | -41..-13
+  rt_#N(276) 1 | 18-18 | 1-1 | D4 | -9..-9
+  tvN_bk_col(276) 1 | 39-39 | 4-4 | D4 | -16..-16
+  tvN_bk_sel(276) 1 | 87-87 | 2-2 | D4 | -40..-40
+  tvN_eng(276) 1 | 37-37 | 17-17 | D8 | -2..-2
+  tvN_gunit(276) 1 | 88-88 | 2-2 | D4 | -41..-41
+  tvN_s_#S(276) 8 | 1-90 | 1-8 | D4/D8 | -43..0
+  tvN_seqhost(276) 1 | 42-42 | 1-1 | D4 | -20..-20
+  tvS_bk_col(276) 1 | 14-14 | 1-1 | D4 | -7..-7
+  tvS_bk_sel(276) 1 | 89-89 | 1-1 | D4 | -42..-42
+  tvS_eng(276) 1 | 14-14 | 8-8 | D8 | 0..0
+  tvS_gunit(276) 1 | 29-29 | 4-4 | D4 | -11..-11
+  tvS_s_#N(276) 8 | 1-74 | 1-17 | D4/D8 | -34..0
+  tvS_seqhost(276) 1 | 85-85 | 2-2 | D4 | -39..-39
+  xrE_#N_l#(276) 28 | 0-25 | 2-5 | D4 | -9..3
+  xrE_#S_l#(276) 28 | 1-24 | 4-8 | D4/D8 | -9..6
+  xrW_#N_l#(276) 28 | 0-25 | 4-5 | D4 | -9..3
+  xrW_#S_l#(276) 28 | 0-25 | 5-5 | D4 | -8..3
