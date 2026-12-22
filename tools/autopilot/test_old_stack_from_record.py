@@ -1,5 +1,6 @@
 """COORD 12-19 (durable old-stack fix): the old-stack mark of a counted record is DERIVED at every publish from the record's OWN wire census
-(checks.route_layer.wire_layers, else short_scan.wire_layers): signal wire on M10 or above and no counted M10-M11 exception row => old_stack (reroute owed).  Not from a hand-kept
+(checks.route_layer.wire_layers, else short_scan.wire_layers): signal wire on M12 or above => old_stack (reroute owed).  OWNER 12-22 / #635 follow-up: wire on M10 / M11 is the 124 nm stack13's current stack and needs no exception row; the census has no pitch, so an
+off-pitch M10 / M11 database is marked by the measured rows (OLD-STACK.tsv), not by the census.  Not from a hand-kept
 OLD-STACK.tsv (layers_measured left 5369 of 6637 counted databases UNMEASURED, and rewrites the file each run, so a hand row is dropped).  An exception row bound to the
 database (unit + die + the sha12 it names) suppresses it; M12+ is never excepted; an arm / provisional row grants nothing at the count.
 End to end: record -> routed_tier.classify_record (wire_top) -> the REAL publish (stage1_tally.write) -> the mark, the summary line.
@@ -52,31 +53,30 @@ def publish(tmp_path, layers_by_unit):
     return by_unit(S.write(items, cache, tmp_path, "now"))
 
 
-def test_a_counted_record_with_m10_m11_wire_and_no_exception_row_is_marked_with_no_old_stack_file(tmp_path):
-    """the v2ne case: no OLD-STACK.tsv row, no exception row, record wire on M10 / M11: counted AND marked, from the record alone"""
+def test_a_counted_record_with_m10_m11_wire_and_no_exception_row_is_not_marked_and_m12_is(tmp_path):
+    """the v2ne case under OWNER 12-22: record wire on M10 / M11, no OLD-STACK.tsv row, no exception row: counted, NOT marked (124 nm stack13); M12 is marked, from the record alone"""
     seed_required_ledgers(tmp_path)
     lanes = tmp_path / "lanes"
     assert not (lanes / "OLD-STACK.tsv").exists() or "mod_d" not in (lanes / "OLD-STACK.tsv").read_text()
     rows = publish(tmp_path, {"mod_d": V2NE, "core_x": {"M2": 9, "M9": 4}, "b": {"M2": 3, "M12": 2}, "c": {"M2": 7, "M10": 5}})
-    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["yes", "", "yes", "yes"], {u: r["old_stack"] for u, r in rows.items()}
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "yes", ""], {u: r["old_stack"] for u, r in rows.items()}
     assert all(rows[u]["stage1"] == "yes" for u in ("d", "core_x", "b", "c"))               # a mark, never a count change
-    assert "reroute pending; counted below, shown apart): stage 1 3," in (lanes / "STAGE1-SUMMARY.txt").read_text()
+    assert "reroute pending; counted below, shown apart): stage 1 1," in (lanes / "STAGE1-SUMMARY.txt").read_text()
 
 
-def test_an_exception_row_bound_to_the_database_suppresses_the_derived_mark(tmp_path):
+def test_an_exception_row_changes_nothing_for_m10_m11_and_never_clears_m12(tmp_path):
     seed_required_ledgers(tmp_path)
     lanes = tmp_path / "lanes"
-    layers = {"mod_d": V2NE, "core_x": V2NE, "b": {"M12": 2}, "c": V2NE}
+    layers = {"mod_d": V2NE, "core_x": V2NE, "b": {"M12": 2}, "c": {"M12": 2, "M11": 1}}
     (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(
         EXC_HEAD
-        + "d\tM11\tstack13 arm\tKV\tcounted at stage 1 (cited db)\tkv\t%s\n" % SHA["mod_d"][:12]                    # granted at M11, its sha: clears
-        + "core_x\tM11\tstack13 arm\tKV\tcounted at stage 1 (cited db)\tkv\t%s\n" % ("0" * 12)                          # granted for ANOTHER database sha: no
+        + "d\tM11\tstack13 arm\tKV\tcounted at stage 1 (cited db)\tkv\t%s\n" % SHA["mod_d"][:12]
         + "b\tM12\tabove the grant ceiling\tKV\tcounted\tKV\t-\n"                                                       # M12 is never excepted
-        + "c\tM11\tarm row\tKV\tarm (not counted; basis=PROVISIONAL)\tKV\t-\n")                                         # an arm / provisional row grants nothing at the count
+        + "c\tM11\tcounted\tKV\tcounted\tKV\t%s\n" % SHA["c"][:12])                                                    # a grant at M11 does not clear an M12 database
     rows = publish(tmp_path, layers)
-    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "yes", "yes", "yes"]
-    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD + "d\tM10\tM10 only\tKV\tcounted\tKV\t-\n")                # granted at M10, the record is on M11: above the grant
-    assert publish(tmp_path, layers)["d"]["old_stack"] == "yes"
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "yes", "yes"]
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                  # no row at all: M10 / M11 still not marked
+    assert [publish(tmp_path, layers)[u]["old_stack"] for u in ("d", "core_x")] == ["", ""]
 
 
 def test_the_derived_and_the_listed_mark_are_one_mark_and_old_records_are_unchanged(tmp_path):
@@ -104,17 +104,29 @@ def test_a_malformed_wire_top_never_marks_and_never_crashes(tmp_path):
         assert rows["d"]["old_stack"] == "", bad
 
 
-def test_the_threshold_is_m10(tmp_path):
+def test_the_threshold_is_m12(tmp_path):
     seed_required_ledgers(tmp_path)
-    rows = publish(tmp_path, {"mod_d": {"M2": 1, "M9": 400}, "core_x": {"M9": 1, "M10": 1}})
-    assert rows["d"]["old_stack"] == "" and rows["core_x"]["old_stack"] == "yes"
+    rows = publish(tmp_path, {"mod_d": {"M2": 1, "M9": 400}, "core_x": {"M9": 1, "M10": 1}, "b": {"M9": 1, "M11": 1}, "c": {"M9": 1, "M12": 1}})
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "", "yes"]
+
+
+def test_a_census_record_with_no_pitch_measured_is_not_marked_but_a_measured_off_pitch_row_still_is(tmp_path):
+    """M10 / M11 census, nothing measured: not marked (the census has no pitch).  The same database listed by layers_measured as off-pitch (p11 = 123) IS marked, through the listed file"""
+    seed_required_ledgers(tmp_path)
+    lanes = tmp_path / "lanes"
+    assert publish(tmp_path, {"mod_d": V2NE, "core_x": {"M10": 3}})["d"]["old_stack"] == ""
+    import layers_measured as L
+    assert L.classify(11, 124, 123) and L.classify(10, 123, 0) and L.classify(11, 124, 124) is None
+    (lanes / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tmod_d\tM11\n" % SHA["mod_d"])
+    rows = publish(tmp_path, {"mod_d": V2NE, "core_x": {"M10": 3}})
+    assert rows["d"]["old_stack"] == "yes" and rows["core_x"]["old_stack"] == ""
 
 
 def test_the_net_line_and_the_old_stack_line_count_the_derived_marks(tmp_path):
     """the summary lines used only the listed file's shas: a derived mark must be subtracted from NET and counted in the OLD-STACK line too"""
     seed_required_ledgers(tmp_path)
     lanes = tmp_path / "lanes"
-    rows = publish(tmp_path, {"mod_d": V2NE, "core_x": {"M2": 1}})
+    rows = publish(tmp_path, {"mod_d": dict(V2NE, M12=4), "core_x": {"M2": 1}})
     text = (lanes / "STAGE1-SUMMARY.txt").read_text()
     assert " - 1 old-stack - " in text and "reroute pending; counted below, shown apart): stage 1 1," in text
     assert not (lanes / "OLD-STACK.tsv").exists() or "mod_d" not in (lanes / "OLD-STACK.tsv").read_text()

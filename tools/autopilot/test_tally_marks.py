@@ -853,16 +853,13 @@ def test_the_sha_is_matched_by_prefix_not_by_substring():
     assert not M.granted([("u", "", 11, sha[:12])], "u", "KV", "ff" + sha, 11)
 
 
-def test_the_derived_mark_looks_up_the_unit_with_and_without_the_core_suffix(tmp_path):
+def test_the_derived_mark_is_m12_and_above_only_whatever_the_exception_rows_say(tmp_path):
+    """OWNER 12-22: census wire on M10 / M11 (124 nm stack13) is never marked, with or without an exception row of any unit spelling; M12 and above is always marked"""
     sha = "34" * 32
-    exc = lambda u: [(u, "kv", 11, sha[:12])]
-    for row_unit, granted_unit in (("u#core", "u"), ("u#core", "u#core"), ("u", "u")):
-        rows = [dict(die="KV", unit=row_unit, stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
-        (tmp_path / "OLD-STACK.tsv").write_text("# h\n")
-        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
-        M.apply(rows, tmp_path)
-        assert rows[0]["old_stack"] == "", (row_unit, granted_unit)
-    rows = [dict(die="KV", unit="u#core", stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
-    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "other\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, sha[:12]))
-    M.apply(rows, tmp_path)
-    assert rows[0]["old_stack"] == "yes"
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n")
+    for top, want in ((10, ""), (11, ""), (12, "yes"), (13, "yes")):
+        for row_unit, granted_unit in (("u#core", "u"), ("u#core", "u#core"), ("u", "u"), ("u", "other")):
+            rows = [dict(die="KV", unit=row_unit, stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=top, record="r", old_stack="")]
+            (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
+            M.apply(rows, tmp_path)
+            assert rows[0]["old_stack"] == want, (top, row_unit, granted_unit)

@@ -1040,10 +1040,12 @@ def apply(rows, lanes):
             top = int(r.get("wire_top") or 0)
         except (TypeError, ValueError):
             top = 0
-        if not r["old_stack"] and top >= 10 and not granted(exc, _unit(r["unit"]), r["die"], r.get("odb_sha256") or "", top) \
+        if not r["old_stack"] and top >= 12 and not granted(exc, _unit(r["unit"]), r["die"], r.get("odb_sha256") or "", top) \
                 and not granted(exc, r["unit"], r["die"], r.get("odb_sha256") or "", top):
             # COORD 12-19 (kv3_pv_v2ne counted with wire on M10 7167 / M11 1904 and no mark): derived from the record's OWN wire census every publish, not from a hand-kept
             # file.  Signal wire on M10+ with no counted M10-M11 exception row (unit + die + the database's sha when the row names one) = old stack, reroute owed
+            # OWNER 12-22 / #635 follow-up: the 124 nm stack13 keeps signal wire on M10 / M11 (no exception row needed), so the census alone marks only M12 and above (no block signal
+            # above M11).  The census has no pitch: an OFF-pitch M10 / M11 database is marked by the measured rows (lanes/OLD-STACK.tsv from layers_measured.classify), as before
             r["old_stack"] = "yes"
         why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
         r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
