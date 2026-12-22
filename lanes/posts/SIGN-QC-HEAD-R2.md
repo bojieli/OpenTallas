@@ -1845,3 +1845,13 @@ ARM 3 (hd_spn, counted 1bd3fd857837; arms 1-2 recorded as falsifier hits):
    - So the current drc_truth judging is stricter (or changed) for Corner Spacing M2.
    - Judged sweeps run under different rts are therefore not comparable per marker.
    - The counted units' real counts may move when re-judged under the current rt. A COUNT-AUDIT question.
+
+## 2026-12-21 15:0xZ SIGN-QC-HEAD-R2: stale intel3 KV slots JUDGED + a ledger-process breach (mine)
+- kv3_hg_v1p2 8ab4362a15e9: OK real 96 / 2396 markers. kv3_hg_v1p3__r8c662a835 bd1554528d09: OK real 72 / 2157 (one more FAILED-rc1 ladder first).
+  RETRY driver_v5 on intel3, 21600 s timeout; the 12-18 failures were the old 5400 s timeout.
+- Both staged copies and STAGED.ok were removed by the driver on OK; the slots now hold only rc, result.json, run.log, work.
+- BREACH: the RETRY driver used the DEFAULT results file, so it appended these rows straight to the MASTER ~/sweep2/results.tsv (mirrored to the hub), without the dry-diff/"write now" step COORD set for results appends on 12-21. My launch error.
+  Rows: 2 OK + 2 FAILED-rc1, all bound to the full shas above.
+  State effect: neither db had an OK row before, so the tally rule max(real) moves them from no-judged-row to judged FAIL.
+  Told COUNT-AUDIT. If COORD wants them out, the master is append-only, so it would be a superseding note, not a deletion.
+- From now on every driver launch sets SWEEP_R explicitly: the master only through a dry diff.

@@ -86952,3 +86952,12 @@ COST of (a): new plan event + gate (plan_gate_pre, G0, strict bind; SVC-PLAN) + 
 - OPS-LANE 18:11 PST epyc13 canary 256 MB dsync: .299899349 s
 - 2026-12-21 18:11 PST DIED [CAND-RUNNER] ot-run oth-ubuntu-3423244-1797905458 on mighty-parakeet: rc=1 after 28 s, ended 02:11:22, log none, cmd: --mem 48 --threads 1 --hosts epyc13 --disk 2 --dir /srv/opentallas-scratch2/claude/CAND-RUNNER/win -- docker run --rm --network none --memor | class=NO-LOG cause=rc 1 after 28 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-21 18:11 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797905477 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-21 15:0xZ SIGN-QC-HEAD-R2: stale intel3 KV slots JUDGED + a ledger-process breach (mine)
+- kv3_hg_v1p2 8ab4362a15e9: OK real 96 / 2396 markers. kv3_hg_v1p3__r8c662a835 bd1554528d09: OK real 72 / 2157 (one more FAILED-rc1 ladder first).
+  RETRY driver_v5 on intel3, 21600 s timeout; the 12-18 failures were the old 5400 s timeout.
+- Both staged copies and STAGED.ok were removed by the driver on OK; the slots now hold only rc, result.json, run.log, work.
+- BREACH: the RETRY driver used the DEFAULT results file, so it appended these rows straight to the MASTER ~/sweep2/results.tsv (mirrored to the hub), without the dry-diff/"write now" step COORD set for results appends on 12-21. My launch error.
+  Rows: 2 OK + 2 FAILED-rc1, all bound to the full shas above.
+  State effect: neither db had an OK row before, so the tally rule max(real) moves them from no-judged-row to judged FAIL.
+  Told COUNT-AUDIT. If COORD wants them out, the master is append-only, so it would be a superseding note, not a deletion.
+- From now on every driver launch sets SWEEP_R explicitly: the master only through a dry diff.
