@@ -1,4 +1,4 @@
-"""COORD 12-22: ot-delete --db-copy FILE.odb... and ot-delete --approved-list LIST FOLDER (approved_delete.py).  Each refusal has a test that goes red without it."""
+"""COORD 12-22 (reworked after PR-REVIEW-3 on #744): ot-delete --db-copy FILE.odb... and ot-delete --approved FOLDER (approved_delete.py).  Each refusal has a test that goes red without it."""
 import hashlib, importlib.machinery, importlib.util, os, time
 from pathlib import Path
 
@@ -22,6 +22,11 @@ class Guard:
     def __init__(self, **kw):
         self.kw = kw
         self.names_path, self.canon_text, self.canon = G.names_path, G.canon_text, G.canon
+        self.refused = []
+
+    def refuse(self, p, *a, **k):
+        self.refused.append(p)
+        return self.kw.get("refuse")
 
     def live_text(self, skip=(), ttl=20):
         t = Txt(self.kw.get("procs", ""))
@@ -52,6 +57,9 @@ class Guard:
     def load_archived(self, path=None, now=None):
         return self.kw.get("archived", set()), None
 
+    def archived_paths(self, sha):
+        return self.kw.get("agi_paths", [])
+
 
 def lane(tmp_path):
     return Path(os.path.realpath(tmp_path)) / "srv" / "opentallas-scratch2" / "claude"
@@ -66,186 +74,299 @@ def mkdb(tmp_path, name="a.odb", data=b"database bytes"):
 @pytest.fixture(autouse=True)
 def roots(tmp_path, monkeypatch):
     monkeypatch.setattr(A, "ROOTS", (str(lane(tmp_path).parent) + "/",))
-    monkeypatch.setenv("OT_APPROVED_TEST_ROOTS", str(lane(tmp_path).parent) + "/")
     monkeypatch.setenv("OT_DELETE_MANIFEST_DIR", str(tmp_path / "mf"))
+    monkeypatch.setattr(A.socket, "gethostname", lambda: "hostA")
 
 
-def run_db(files, execute=False, g=None, **kw):
+def other_ok(sha, size, st, g, locals_):
+    return "/other/copy.odb", None
+
+
+def other_none(sha, size, st, g, locals_):
+    return None, "no other copy"
+
+
+def db(tmp_path, g=None, execute=True, other=other_ok, **gk):
+    p, sha = mkdb(tmp_path)
+    g = g or Guard(index={sha}, **gk)
     out = []
-    rc = A.db_copy_delete([str(f) for f in files], execute, g or Guard(), out=out.append, **kw)
-    return rc, "\n".join(out)
+    rc = A.db_copy_delete([str(p)], execute, g, other_hash=other, out=out.append)
+    return p, rc, out, g
 
 
-def test_db_copy_in_index_is_deleted_by_name_only(tmp_path):
-    p, sha = mkdb(tmp_path)
-    other = tmp_path / "other_link"; os.link(p, other)
-    rc, out = run_db([p], True, Guard(index={sha}))
-    assert rc == 0 and "DELETED" in out and not p.exists() and other.read_bytes() == b"database bytes"
+def run1(p, g, **kw):
+    out = []
+    rc = A.db_copy_delete([str(p)], True, g, other_hash=kw.pop("other_hash", other_ok), out=out.append, **kw)
+    return rc, out
 
 
-def test_dry_run_is_the_default(tmp_path):
-    p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], False, Guard(index={sha}))
-    assert rc == 0 and "WOULD-DELETE" in out and p.exists()
+def test_db_copy_with_proof_and_other_copy_is_deleted_by_name(tmp_path):
+    p, rc, out, g = db(tmp_path)
+    assert rc == 0 and not p.exists() and "DELETED" in out[-1] and str(p) in g.refused
 
 
-def test_archived_list_also_proves_it(tmp_path):
-    p, sha = mkdb(tmp_path)
-    assert run_db([p], True, Guard(archived={sha}))[0] == 0 and not p.exists()
+def test_dry_run_keeps_it(tmp_path):
+    p, rc, out, g = db(tmp_path, execute=False)
+    assert rc == 0 and p.exists() and "WOULD-DELETE" in out[-1]
+
+
+def test_guard_refuse_is_called_in_full_and_its_refusal_stands(tmp_path):
+    p, rc, out, g = db(tmp_path, refuse="counted-db guard: sha not verified")
+    assert rc == 1 and p.exists() and "counted-db guard" in out[-1]
+
+
+def test_no_other_copy_hashed_now_refuses_even_when_sha_is_in_the_index(tmp_path):
+    p, rc, out, g = db(tmp_path, other=other_none)
+    assert rc == 1 and p.exists() and "no other copy could be opened and hashed now" in out[-1]
 
 
 def test_sha_in_neither_list_refuses(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={"0" * 64}))
-    assert rc == 1 and "neither the signed INDEX" in out and p.exists()
+    rc, out = run1(p, Guard(index=set()))
+    assert rc == 1 and p.exists() and "neither" in out[0]
 
 
-def test_no_lists_at_all_refuses_fail_closed(tmp_path):
+def test_hard_link_refuses(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard())
-    assert rc == 1 and "fail closed" in out and p.exists()
+    os.link(p, p.with_name("b.odb"))
+    rc, out = run1(p, Guard(index={sha}))
+    assert rc == 1 and p.exists() and "st_nlink 2" in out[0]
 
 
-def test_symlink_directory_and_non_odb_refuse(tmp_path):
-    p, sha = mkdb(tmp_path); ln = p.parent / "ln.odb"; ln.symlink_to(p); txt, _ = mkdb(tmp_path, "a.txt", b"x")
-    for f in (ln, p.parent, txt):
-        rc, out = run_db([f], True, Guard(index={sha, hashlib.sha256(b"x").hexdigest()}))
-        assert rc == 1 and "SKIP" in out and f.exists()
+def test_symlink_and_non_odb_refuse(tmp_path):
+    p, sha = mkdb(tmp_path)
+    ln = p.with_name("l.odb"); ln.symlink_to(p)
+    t = p.with_name("c.txt"); t.write_text("x")
+    out = []
+    assert A.db_copy_delete([str(ln), str(t)], True, Guard(index={sha}), other_hash=other_ok, out=out.append) == 1
+    assert p.exists() and ln.is_symlink() and t.exists()
 
 
 def test_open_handle_or_command_line_refuses(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={sha}, procs=f"openroad {p}\n"))
-    assert rc == 1 and "holds it open or names its path" in out and p.exists()
-    rc, out = run_db([p], True, Guard(index={sha}, mounts=f"-v {p}:/in/x.odb"))
+    rc, out = run1(p, Guard(index={sha}, procs=f"cmd {p}"))
     assert rc == 1 and p.exists()
-
-
-def test_directory_in_use_does_not_block_a_file_nobody_holds(tmp_path):
-    p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={sha}, procs=f"bash cwd {p.parent}\n"))
-    assert rc == 0 and not p.exists()
 
 
 def test_unreadable_process_list_refuses(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={sha}, blind="permission denied"))
-    assert rc == 1 and "fail closed" in out and p.exists()
+    rc, out = run1(p, Guard(index={sha}, blind="EACCES"))
+    assert rc == 1 and p.exists() and "fail closed" in out[0]
 
 
-@pytest.mark.parametrize("flag", ["keeptree", "keep", "lease"])
-def test_keep_markers_and_leases_stay(tmp_path, flag):
+def test_inode_swapped_after_the_hash_is_refused_and_kept(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={sha}, **{flag: "held"}))
-    assert rc == 1 and "held" in out and p.exists()
+
+    def swap(path):                       # runs between the hash and the unlink (the manifest step): the name now is another file
+        os.unlink(path); Path(path).write_bytes(b"another file")
+        return "m"
+    rc, out = run1(p, Guard(index={sha}), manifest=swap)
+    assert rc == 1 and p.read_bytes() == b"another file" and "no longer is the file" in out[0]
 
 
-def test_hash_bound_counts_only_uncached_bytes(tmp_path):
+def test_hard_link_made_after_the_hash_is_refused(tmp_path):
     p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], False, Guard(index={sha}), hash_max=3)
-    assert rc == 1 and "hash bound" in out
-    st = os.lstat(p)
-    cache = {"%s|%d|%d" % (p, st.st_size, st.st_mtime_ns): sha}
-    assert run_db([p], False, Guard(index={sha}), cache=cache, hash_max=3)[0] == 0
 
-
-def test_no_manifest_no_delete(tmp_path):
-    p, sha = mkdb(tmp_path)
-    rc, out = run_db([p], True, Guard(index={sha}), manifest=lambda f: None)
-    assert rc == 1 and "manifest could not be written" in out and p.exists()
+    def link(path):
+        os.link(path, path + ".x"); return "m"
+    rc, out = run1(p, Guard(index={sha}), manifest=link)
+    assert rc == 1 and p.exists()
 
 
 def test_file_that_became_busy_after_the_manifest_is_kept(tmp_path):
     p, sha = mkdb(tmp_path)
     g = Guard(index={sha})
-    def late(f):
-        g.kw["procs"] = f"openroad {f}\n"
-        return "mf"
-    rc, out = run_db([p], True, g, manifest=late)
-    assert rc == 1 and "in use now" in out and p.exists()
+
+    def busy(path):
+        g.kw["procs"] = f"cmd {path}"; return "m"
+    rc, out = run1(p, g, manifest=busy)
+    assert rc == 1 and p.exists()
 
 
-# ---- (b) approved top-level folders
-def approval(tmp_path, folder, header=None, mode=0o644, age_days=0):
-    day = time.strftime("%Y-%m-%d", time.localtime(time.time() - age_days * 86400))
-    f = tmp_path / "approved.txt"
-    f.write_text((header or f"# approved-by COORD {day}") + f"\n{folder}\n"); os.chmod(f, mode)
-    return f
+def test_no_manifest_no_delete(tmp_path):
+    p, sha = mkdb(tmp_path)
+    rc, out = run1(p, Guard(index={sha}), manifest=lambda x: None)
+    assert rc == 1 and p.exists()
 
 
-def top(tmp_path, name="tmpt30-rm60"):
-    d = lane(tmp_path) / name
-    (d / "sub").mkdir(parents=True); (d / "sub" / "f").write_text("x")
+def test_local_other_copy_is_opened_and_hashed(tmp_path):
+    p, sha = mkdb(tmp_path)
+    n = p.stat().st_size
+    q = tmp_path / "copy.odb"; q.write_bytes(p.read_bytes())
+    assert A.local_other_copy(sha, n, os.stat(p), [str(q)]) == (str(q), None)
+    q.write_bytes(b"X" * n)                                      # same size, other bytes
+    assert A.local_other_copy(sha, n, os.stat(p), [str(q)])[0] is None
+    assert A.local_other_copy(sha, n, os.stat(p), [str(p)])[0] is None      # itself is no other copy
+
+
+def test_agidock_other_copy_must_match_size_and_sha():
+    class R:
+        def __init__(s, rc, out): s.returncode, s.stdout = rc, out
+    good = lambda c: R(0, "14\nabc  -\n")
+    assert A.agidock_other_copy("abc", 14, ["/archive/x/6_final.odb"], runner=good)[0] == "/archive/x/6_final.odb"
+    assert A.agidock_other_copy("abd", 14, ["/archive/x/6_final.odb"], runner=good)[0] is None
+    assert A.agidock_other_copy("abc", 15, ["/archive/x/6_final.odb"], runner=good)[0] is None
+    assert A.agidock_other_copy("abc", 14, ["/etc/passwd", "/archive/../etc/x"], runner=good)[0] is None
+
+    def down(c):
+        raise OSError("ssh down")
+    assert A.agidock_other_copy("abc", 14, ["/archive/x"], runner=down)[0] is None
+
+
+# ---- approved folders: the line lives on origin/main
+def mkgit(tmp_path, lines):
+    import subprocess
+    gd = tmp_path / "main.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True)
+    wt = tmp_path / "wt"; wt.mkdir()
+    env = dict(os.environ, GIT_DIR=str(gd), GIT_WORK_TREE=str(wt), GIT_AUTHOR_NAME="x", GIT_AUTHOR_EMAIL="x@x", GIT_COMMITTER_NAME="x", GIT_COMMITTER_EMAIL="x@x")
+    (wt / "tools" / "fleet").mkdir(parents=True)
+    (wt / A.APPROVAL_REL).write_text("# approved deletes (COORD)\n" + "".join(l + "\n" for l in lines))
+    subprocess.run(["git", "add", A.APPROVAL_REL], env=env, check=True)
+    subprocess.run(["git", "commit", "-qm", "a"], env=env, check=True)
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], env=env, check=True)
+    return str(gd)
+
+
+def folder(tmp_path):
+    d = lane(tmp_path) / "OLD"; (d / "sub").mkdir(parents=True); (d / "sub" / "f").write_text("x")
     return d
 
 
-def run_ap(folder, lst, execute=False, g=None, **kw):
+def line(d, host="hostA", approver="COORD", date=None, dev=None, ino=None, kind="tree"):
+    st = os.lstat(d)
+    date = date or time.strftime("%Y-%m-%d")
+    return "\t".join((kind, str(d), host, "1", "test reason", date, approver, str(st.st_dev if dev is None else dev), str(st.st_ino if ino is None else ino)))
+
+
+def run_ad(tmp_path, d, lines, g=None, execute=True, **kw):
+    gd = mkgit(tmp_path, lines)
     out = []
-    rc = A.approved_delete(str(folder), str(lst), execute, g or Guard(), out=out.append, **kw)
-    return rc, "\n".join(out)
+    ap = A.read_approvals(gitdirs=[gd])
+    rc = A.approved_delete(str(d), execute, g or Guard(), out=out.append, approvals=ap, **kw)
+    return rc, out
 
 
 def test_approved_folder_dry_then_deleted(tmp_path):
-    d = top(tmp_path); lst = approval(tmp_path, d)
-    rc, out = run_ap(d, lst)
-    assert rc == 0 and "WOULD-DELETE" in out and d.exists()
-    rc, out = run_ap(d, lst, True)
-    assert rc == 0 and "DELETED" in out and not d.exists() and any((tmp_path / "mf").rglob("*.jsonl.gz"))
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d, [line(d)], execute=False)
+    assert rc == 0 and d.exists() and "WOULD-DELETE" in out[-1] and "sha256" in out[0] and "origin/main" in out[0]
+    import shutil; shutil.rmtree(tmp_path / "main.git"); shutil.rmtree(tmp_path / "wt")
+    rc, out = run_ad(tmp_path, d, [line(d)])
+    assert rc == 0 and not d.exists()
 
 
-def test_symlink_inside_and_top_level_removes_only_the_link(tmp_path):
-    outside = tmp_path / "keep"; outside.mkdir(); (outside / "f").write_text("keep")
-    d = top(tmp_path); (d / "ln").symlink_to(outside)
-    assert run_ap(d, approval(tmp_path, d), True)[0] == 0 and not d.exists() and (outside / "f").read_text() == "keep"
-    lnk = lane(tmp_path) / "toplink"; lnk.symlink_to(outside)
-    rc, out = run_ap(lnk, approval(tmp_path, lnk), True)
-    assert rc == 0 and "link only" in out and not os.path.lexists(lnk) and (outside / "f").read_text() == "keep"
+@pytest.mark.parametrize("kw,word", [(dict(host="hostB"), "host"), (dict(approver="lane"), "approver"), (dict(ino=1), "another object"),
+                                      (dict(dev=1), "another object"), (dict(date="2020-01-01"), "older than 7 days"), (dict(kind="file"), "no line")])
+def test_line_must_match_everything(tmp_path, kw, word):
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d, [line(d, **kw)])
+    assert rc == 1 and d.exists() and word in out[-1]
 
 
-def test_folder_not_in_the_list_refuses(tmp_path):
-    d = top(tmp_path); e = top(tmp_path, "other")
-    rc, out = run_ap(e, approval(tmp_path, d), True)
-    assert rc == 1 and "not named" in out and e.exists()
+def test_no_origin_main_no_approval(tmp_path):
+    d = folder(tmp_path)
+    out = []
+    assert A.approved_delete(str(d), True, Guard(), out=out.append, approvals=A.read_approvals(gitdirs=[str(tmp_path / "nogit")])) == 1
+    assert d.exists() and "cannot check" in out[0]
 
 
-@pytest.mark.parametrize("header,mode,age", [("# approved-by lane7 2026-12-22", 0o644, 0), (None, 0o666, 0), (None, 0o644, 9), ("no header", 0o644, 0),
-                                               ("# approved-by COORD 2999-01-01", 0o644, 0)])
-def test_bad_lists_refuse(tmp_path, header, mode, age):
-    d = top(tmp_path)
-    rc, out = run_ap(d, approval(tmp_path, d, header, mode, age), True)
-    assert rc == 1 and d.exists()
+def test_an_edited_working_copy_is_not_the_source(tmp_path):
+    d = folder(tmp_path)
+    gd = mkgit(tmp_path, [line(d, host="hostB")])
+    (tmp_path / "wt" / A.APPROVAL_REL).write_text(line(d) + "\n")       # a lane edits a checkout: origin/main is what counts
+    ent, info, err = A.read_approvals(gitdirs=[gd])
+    assert A.line_for(ent, str(d), os.lstat(d), host="hostA")[0] is None
+
+
+def test_guard_refuse_stands_for_folders(tmp_path):
+    d = folder(tmp_path)
+    g = Guard(refuse="kit around it is live")
+    rc, out = run_ad(tmp_path, d, [line(d)], g=g)
+    assert rc == 1 and d.exists() and "kit around it is live" in out[-1] and str(d) in g.refused
+
+
+def test_symlink_below_and_top_level_remove_only_the_link(tmp_path):
+    d = folder(tmp_path)
+    tgt = tmp_path / "target"; tgt.mkdir(); (tgt / "keep").write_text("k")
+    (d / "ln").symlink_to(tgt)
+    rc, out = run_ad(tmp_path, d, [line(d)])
+    assert rc == 0 and not d.exists() and (tgt / "keep").exists()
+    import shutil; shutil.rmtree(tmp_path / "main.git"); shutil.rmtree(tmp_path / "wt")
+    ln = lane(tmp_path) / "LNK"; ln.symlink_to(tgt)
+    rc, out = run_ad(tmp_path, ln, [line(ln)])
+    assert rc == 0 and not ln.is_symlink() and (tgt / "keep").exists()
 
 
 def test_only_top_level_folders(tmp_path):
-    d = top(tmp_path); sub = d / "sub"
-    rc, out = run_ap(sub, approval(tmp_path, sub), True)
-    assert rc == 1 and "top-level" in out and sub.exists()
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d / "sub", [line(d / "sub")])
+    assert rc == 1 and (d / "sub").exists() and "top-level" in out[-1]
 
 
 @pytest.mark.parametrize("flag", ["keeptree", "keep", "lease", "live"])
 def test_in_use_and_keep_markers_stay(tmp_path, flag):
-    d = top(tmp_path)
-    rc, out = run_ap(d, approval(tmp_path, d), True, Guard(**{flag: "held"}))
-    assert rc == 1 and "held" in out and d.exists()
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d, [line(d)], g=Guard(**{flag: "x"}))
+    assert rc == 1 and d.exists()
 
 
 def test_no_manifest_no_delete_and_busy_after_manifest(tmp_path):
-    d = top(tmp_path); lst = approval(tmp_path, d)
-    rc, out = run_ap(d, lst, True, manifest=lambda f: None)
-    assert rc == 1 and "manifest" in out and d.exists()
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d, [line(d)], manifest=lambda x: None)
+    assert rc == 1 and d.exists()
+    import shutil; shutil.rmtree(tmp_path / "main.git"); shutil.rmtree(tmp_path / "wt")
     g = Guard()
-    def late(f):
-        g.kw["live"] = "opened after the manifest"
-        return "mf"
-    rc, out = run_ap(d, lst, True, g, manifest=late)
-    assert rc == 1 and "opened after the manifest" in out and d.exists()
+
+    def busy(x):
+        g.kw["live"] = "now busy"; return "m"
+    rc, out = run_ad(tmp_path, d, [line(d)], g=g, manifest=busy)
+    assert rc == 1 and d.exists() and "now busy" in out[-1]
 
 
-def test_cli_flags(tmp_path, monkeypatch):
-    p, sha = mkdb(tmp_path); d = top(tmp_path); lst = approval(tmp_path, d)
+def test_cli_flags(tmp_path):
+    p, sha = mkdb(tmp_path); d = folder(tmp_path)
     assert D.main(["--execute", str(p)], guard=Guard()) == 2
-    assert D.main(["--db-copy", "--approved-list", str(lst), str(d)], guard=Guard()) == 2
-    assert D.main(["--approved-list", str(lst), "a", "b"], guard=Guard()) == 2
+    assert D.main(["--db-copy", "--approved", str(d)], guard=Guard()) == 2
+    assert D.main(["--approved", "a", "b"], guard=Guard()) == 2
     assert D.main(["--allow-all-reference", str(p)], guard=Guard()) == 2
-    assert D.main(["--approved-list", str(lst), str(d)], guard=Guard()) == 0 and d.exists()          # dry
-    assert D.main(["--approved-list=" + str(lst), "--execute", str(d)], guard=Guard()) == 0 and not d.exists()
+
+
+def test_no_environment_override_in_the_module():
+    src = Path(A.__file__).read_text()
+    code = src.split('"""', 2)[2]
+    assert "os.environ" not in code and "getenv" not in code
+
+
+def test_guard_archived_paths_only_from_a_trusted_list(tmp_path):
+    sha = "a" * 64
+    now = int(time.time())
+    f = tmp_path / "l.txt"
+    f.write_text("# archived-bytes-verified %d x\n%s\tagidock\t/archive/x/6.odb\t5\t%d\n%s\trtx-pro\t/r\t5\t%d\n" % (now, sha, now, sha, now))
+    assert G.archived_paths(sha, str(f), now) == ["/archive/x/6.odb"]
+    f.write_text("# archived-bytes-UNVERIFIED %d x\n%s\tagidock\t/archive/x/6.odb\t5\t%d\n" % (now, sha, now))
+    assert G.archived_paths(sha, str(f), now) == []
+
+
+def test_a_local_branch_ahead_of_origin_main_is_not_the_source(tmp_path):
+    import subprocess
+    d = folder(tmp_path)
+    gd = mkgit(tmp_path, [line(d, host="hostB")])                    # origin/main: a line for another host
+    env = dict(os.environ, GIT_DIR=gd, GIT_WORK_TREE=str(tmp_path / "wt"), GIT_AUTHOR_NAME="x", GIT_AUTHOR_EMAIL="x@x", GIT_COMMITTER_NAME="x", GIT_COMMITTER_EMAIL="x@x")
+    (tmp_path / "wt" / A.APPROVAL_REL).write_text(line(d) + "\n")
+    subprocess.run(["git", "commit", "-qam", "b", "--allow-empty"], env=env, check=True)
+    subprocess.run(["git", "update-ref", "HEAD", "HEAD"], env=env)
+    subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/master"], env=env)
+    r = subprocess.run(["git", "--git-dir", gd, "show", "HEAD:" + A.APPROVAL_REL], capture_output=True, text=True)
+    ent, info, err = A.read_approvals(gitdirs=[gd])
+    assert A.line_for(ent, str(d), os.lstat(d), host="hostA")[0] is None
+
+
+def test_folder_replaced_after_the_checks_is_not_deleted(tmp_path):
+    d = folder(tmp_path)
+
+    def swap(x):
+        os.rename(d, str(d) + ".old"); d.mkdir(); (d / "new").write_text("n")      # the old one stays: its inode number cannot be reused
+        return "m"
+    rc, out = run_ad(tmp_path, d, [line(d)], manifest=swap)
+    assert rc == 1 and (d / "new").exists() and "changed identity" in out[-1]
