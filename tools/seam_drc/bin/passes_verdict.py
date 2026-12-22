@@ -19,7 +19,7 @@ Exit 0 = pass 1 has no REAL and no UNDECIDED marker; 1 = it has; 2 = ANOMALY: a 
 COMPLETENESS (hard condition, exit 3 before any verdict): a pass that lost entries would turn a real marker into an ARTEFACT (it looks like
 "seen near a line in the other passes, absent in a clear pass"), so every pass dir must prove it is whole: done.txt "rc=0 markers=N ... rpt_md5=M"
 written by chk.sh after the run, own=K the checker's own in-memory count (equal to N when present; --require-own makes it mandatory), N = entries in c.rpt, M = md5 of c.rpt, the last entry of c.rpt complete (ends with its bbox line), the grid line in
-check.log. Dirs from before this check (no rpt_md5) are refused unless --legacy-done is given as first argument (then rc=0 and N are checked only).
+check.log. The checker's own count (own=, from the tool's in-memory marker category, not from c.rpt) is mandatory: without it (or own=-1) no marker may be dismissed, a verdict with ARTEFACT exits 3. --legacy-done (old dirs without own=/rpt_md5) judges on rc and N only and has the same rule: never ARTEFACT.
 Analysis only: this changes no count and no classifier."""
 import re, sys, json, hashlib
 TOL, CLEAR, CLEAR_HI, NEAR, MT, LONG = 60, 200, 1100, 100, 2000, 1000
@@ -27,7 +27,8 @@ HI = ("M8", "M9", "Pad", "V8", "V9")
 MINCUT = re.compile(r"min(imum)?\s*-?\s*cut", re.I)  # drt names the rule "Minimum Cut" (frConstraint.cc): never dismissed
 LOCAL = ("Min Step", "Min Width", "Min Area", "Rect Only")  # rules that look at one shape only
 def clear(m): return CLEAR_HI if (m[1] in HI and m[0] not in LOCAL) else CLEAR
-LEGACY = "--legacy-done" in sys.argv[1:3]; REQ_OWN = "--require-own" in sys.argv[1:3]
+LEGACY = "--legacy-done" in sys.argv[1:3]; REQ_OWN = not LEGACY   # the checker's own count is mandatory; --require-own is accepted and ignored
+UNPROVEN = []   # passes whose completeness no independent number proves (own=-1 or --legacy-done): they may not dismiss anything
 sys.argv = [a for i, a in enumerate(sys.argv) if not (i in (1, 2) and a in ("--legacy-done", "--require-own"))]
 def whole(d):
     """None if the pass dir proves a complete run, else the reason."""
@@ -38,13 +39,15 @@ def whole(d):
     if m.group(1) != "0": return "done.txt rc=%s" % m.group(1)
     n = rpt.count(b"violation type:")
     if int(m.group(2)) != n: return "done.txt markers=%s but c.rpt has %d entries" % (m.group(2), n)
-    o = re.search(r" own=(-?\d+)", dn)
-    if o and int(o.group(1)) != n and not (int(o.group(1)) == -1 and n == 0): return "the checker's own count is %s, c.rpt has %d entries" % (o.group(1), n)
-    if REQ_OWN and not o: return "done.txt has no own= (the checker's own marker count)"
     h = re.search(r"rpt_md5=(\w+)", dn)
     if h and h.group(1) != hashlib.md5(rpt).hexdigest(): return "c.rpt changed after done.txt (md5)"
     if not h and not LEGACY: return "done.txt has no rpt_md5 (pre-hardening run; --legacy-done to accept the weaker check)"
+    if re.search(rb"no space left|enospc|disk full|disk quota|write error", open(d + "/check.log", "rb").read(), re.I): return "disk-full trace in check.log"
     if n and not re.search(rb"bbox = \([^\n]*\) - \([^\n]*\) on Layer \S+\s*$", rpt): return "last entry of c.rpt is cut"
+    o = re.search(r" own=(-?\d+)", dn)
+    if o and int(o.group(1)) != n and not (int(o.group(1)) == -1 and n == 0): return "the checker's own count is %s, c.rpt has %d entries" % (o.group(1), n)
+    if REQ_OWN and not o: return "done.txt has no own= (the checker's own marker count): completeness not provable (--legacy-done: judge, but never ARTEFACT)"
+    if not o or int(o.group(1)) == -1: UNPROVEN.append(d)
     return None
 def load(d):
     w = whole(d)
@@ -85,6 +88,8 @@ for i, (g, M) in enumerate(P):
         if m in seen: continue
         seen.add(m); cnt[(i + 1, v)] = cnt.get((i + 1, v), 0) + 1
         rows.append((i + 1, v, m[0], m[1], "%d,%d,%d,%d" % m[2], ";".join(map(str, ds)), "".join("Y" if h else "-" for h in has), src))
+if UNPROVEN and any(k[1] == "ARTEFACT" for k in cnt):
+    print("ARTEFACT not proven: no independent count (own=) for", UNPROVEN, "- nothing is dismissed, exit 3"); sys.exit(3)
 with open(sys.argv[1], "w") as f:
     f.write("first_pass\tverdict\trule\tlayer\tbox_nm\tnm_to_lines_per_pass\treported_per_pass\tsources\n")
     for r in rows: f.write("\t".join(map(str, r)) + "\n")

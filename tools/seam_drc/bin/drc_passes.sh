@@ -9,12 +9,12 @@
 set -u; P=$1; D=$2; T=$3; M=$4; S=$(cd "$(dirname "$0")/.." && pwd); mkdir -p $D
 rm -f $D/verdict.json $D/verdict.tsv $D/verdict.partial.json $D/verdict.partial.tsv
 sha=$(sha256sum "$P" | cut -c1-64); echo "$sha  $P" > $D/source.sha
-$S/bin/chk.sh $P $D/p1 $T $M; grep -q "^rc=0 " $D/p1/done.txt || exit 3
+$S/bin/chk.sh $P $D/p1 $T $M || exit 3; grep -q "^rc=0 " $D/p1/done.txt || exit 3
 step=$(sed -n 's/.*GCELLGRID X -\?[0-9]* DO [0-9]* STEP \([0-9]*\).*/\1/p' $D/p1/check.log | head -1); x0=$(sed -n 's/.*GCELLGRID X \(-\?[0-9]*\) DO.*/\1/p' $D/p1/check.log | head -1)
 [ -n "$step" ] || exit 3
 pass() { # name origin-shift
   $S/bin/orpy.sh regrid2.py $(dirname $P) $D/$1 $M "ODB=/d/$(basename $P) OUT=/w/g.odb STEP=$step START=$((x0 + $2)) CLEAR=1" || return 3
-  $S/bin/chk.sh $D/$1/g.odb $D/$1/chk $T $M; rm -f $D/$1/g.odb; grep -q "^rc=0 " $D/$1/chk/done.txt || return 3; }
+  $S/bin/chk.sh $D/$1/g.odb $D/$1/chk $T $M; crc=$?; rm -f $D/$1/g.odb; [ $crc = 0 ] || return 3; grep -q "^rc=0 " $D/$1/chk/done.txt || return 3; }
 pass p2 $((7 * step / 2)) || exit 3
 python3 $S/bin/passes_verdict.py --require-own $D/verdict.partial.tsv $D/p1 $D/p2/chk > $D/verdict.partial.json; rc=$?
 [ $rc = 3 ] && exit 3

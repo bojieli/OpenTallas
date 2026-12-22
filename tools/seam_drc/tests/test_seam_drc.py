@@ -7,11 +7,13 @@ LOG = "\n".join(["[INFO DRT-0033] M2 shape region query size = 5.", "[INFO DRT-0
 def entry(box, layer="M2", rule="Metal Spacing"):  # box in nm
     x1, y1, x2, y2 = (v / 1000.0 for v in box)
     return "violation type: %s\n\tsrcs: net:a net:b\n\tbbox = (%.3f, %.3f) - (%.3f, %.3f) on Layer %s\n" % (rule, x1, y1, x2, y2, layer)
-def mkpass(d, origin, boxes, rc=0, md5=True, markers=None, legacy=False, own=None):
+def mkpass(d, origin, boxes, rc=0, md5=True, markers=None, legacy=False, own="auto"):
     os.makedirs(d); rpt = "".join(entry(b) for b in boxes)
     open(d + "/c.rpt", "w").write(rpt); open(d + "/check.log", "w").write(LOG.replace("%d", str(origin)))
     n = len(boxes) if markers is None else markers
     line = "rc=%d markers=%d sha=abc threads=8 peak=1GiB" % (rc, n)
+    if legacy: own = None
+    if own == "auto": own = n if markers is None else len(boxes)
     if own is not None: line += " own=%d" % own
     if md5 and not legacy: line += " rpt_md5=" + hashlib.md5(rpt.encode()).hexdigest()
     open(d + "/done.txt", "w").write(line + "\n")
@@ -63,12 +65,11 @@ class Complete(unittest.TestCase):
     def test_checker_own_count_must_equal_entries(self):  # independent of c.rpt: count the tool itself held in memory
         mkpass(self.t + "/p1", 0, [REAL, ART], own=2); mkpass(self.t + "/p2", 1995, [REAL, ART], own=3)
         rc, out, _, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertIn("own count is 3", out)
-    def test_checker_own_count_equal_is_accepted_and_required_on_request(self):
+    def test_checker_own_count_equal_is_accepted_and_required(self):
         mkpass(self.t + "/p1", 0, [REAL, ART], own=2); mkpass(self.t + "/p2", 1995, [REAL, ART], own=2)
-        self.assertEqual(verdict(self.t, ["p1", "p2"], ["--require-own"])[0], 1)
-        shutil.rmtree(self.t + "/p2"); mkpass(self.t + "/p2", 1995, [REAL, ART])
-        rc, out, _, _ = verdict(self.t, ["p1", "p2"], ["--require-own"]); self.assertEqual(rc, 3); self.assertIn("no own=", out)
         self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 1)
+        shutil.rmtree(self.t + "/p2"); mkpass(self.t + "/p2", 1995, [REAL, ART], own=None)
+        rc, out, _, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertIn("no own=", out)
     def test_own_count_catches_a_report_cut_before_md5_was_taken(self):  # c.rpt cut by a full disk, done.txt and md5 written from the cut file
         mkpass(self.t + "/p1", 0, [REAL, ART], own=2); mkpass(self.t + "/p2", 1995, [REAL, ART], own=2)
         mkpass(self.t + "/p2c", 1995, [REAL], own=2)   # file has 1 entry, done.txt/md5 consistent with it, the tool counted 2
@@ -78,6 +79,24 @@ class Complete(unittest.TestCase):
         self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 3)
         shutil.rmtree(self.t + "/p1"); shutil.rmtree(self.t + "/p2"); mkpass(self.t + "/p1", 0, [], own=-1); mkpass(self.t + "/p2", 1995, [], own=-1)
         self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 0)
+    def test_report_truncated_at_an_entry_border_with_rc0_is_refused(self):  # reviewer's attack 1: writer stops, chk.sh counts what is there
+        mkpass(self.t + "/p1", 0, [ART, REAL, REAL], own=3); mkpass(self.t + "/p2", 1995, [REAL], own=3)   # file has 1 entry; done.txt/md5 consistent with the file; the tool counted 3
+        rc, out, v, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertEqual(v, set())
+    def test_border_cut_without_independent_count_never_gives_artefact(self):
+        mkpass(self.t + "/p1", 0, [ART, REAL], own=None); mkpass(self.t + "/p2", 1995, [REAL], own=None)
+        rc, out, v, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertNotIn("ARTEFACT", v)
+        rc, out, v, _ = verdict(self.t, ["p1", "p2"], ["--legacy-done"]); self.assertEqual(rc, 3); self.assertIn("not proven", out)
+    def test_empty_clear_pass_cannot_dismiss_anything(self):  # reviewer's attack 2: p2 empty, rc=0, own=-1 (no category) or missing
+        for own in (-1, None):
+            for p in ("p1", "p2"): shutil.rmtree(self.t + "/" + p, ignore_errors=True)
+            mkpass(self.t + "/p1", 0, [ART], own=1); mkpass(self.t + "/p2", 1995, [], own=own)
+            rc, out, v, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3, own); self.assertNotIn("ARTEFACT", v)
+    def test_legacy_without_artefact_still_judges(self):
+        mkpass(self.t + "/p1", 0, [REAL], legacy=True); mkpass(self.t + "/p2", 1995, [REAL], legacy=True)
+        rc, out, v, _ = verdict(self.t, ["p1", "p2"], ["--legacy-done"]); self.assertEqual((rc, v), (1, {"REAL"}))
+    def test_disk_full_trace_in_the_log_is_refused(self):
+        mkpass(self.t + "/p1", 0, [REAL]); mkpass(self.t + "/p2", 1995, [REAL]); open(self.t + "/p2/check.log", "a").write("[ERROR] No space left on device\n")
+        rc, out, _, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertIn("disk-full", out)
     def test_zero_marker_pass_is_fine(self):
         mkpass(self.t + "/p1", 0, []); mkpass(self.t + "/p2", 1995, [])
         rc, out, _, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 0)
@@ -90,7 +109,7 @@ echo "verdict.json present when $D ran: $([ -e $(dirname $D)/verdict.json ] || [
 printf '[INFO DRT-0176] GCELLGRID X 0 DO 515 STEP 570 ;\n[INFO DRT-0177] GCELLGRID Y 0 DO 272 STEP 570 ;\n' > $D/check.log
 : > $D/c.rpt
 rc=0; [ -n "${STUB_FAIL:-}" ] && case "$D" in *$STUB_FAIL*) rc=137;; esac
-echo "rc=$rc markers=0 sha=$(sha256sum $1 | cut -c1-12) threads=$3 peak= rpt_md5=$(md5sum < $D/c.rpt | cut -c1-32)" > $D/done.txt
+echo "rc=$rc markers=0 sha=$(sha256sum $1 | cut -c1-12) threads=$3 peak= image= own=0 rpt_md5=$(md5sum < $D/c.rpt | cut -c1-32)" > $D/done.txt
 '''
 STUB_ORPY = '#!/bin/bash\necho "orpy $3" >> $(dirname $0)/calls.log; mkdir -p $3; : > $3/g.odb\n'
 STUB_VERDICT = r'''#!/usr/bin/env python3
@@ -110,9 +129,9 @@ class Drivers(unittest.TestCase):
             open(self.b + "/" + n, "w").write(txt); os.chmod(self.b + "/" + n, 0o755)
         for n in ("drc_passes.sh", "drc_passes_seeded.sh"): shutil.copy(BIN + "/" + n, self.b + "/" + n)
         self.out = self.t + "/out"
-    def run_(self, script, **env):
+    def run_(self, script, threads="2", **env):
         e = dict(os.environ); e.update(env); open(self.b + "/calls.log", "w").close()
-        r = subprocess.run(["bash", self.b + "/" + script, self.db, self.out, "2", "4"], capture_output=True, text=True, env=e)
+        r = subprocess.run(["bash", self.b + "/" + script, self.db, self.out, threads, "4"], capture_output=True, text=True, env=e)
         return r.returncode, r.stdout, open(self.b + "/calls.log").read()
     def stale(self):
         os.makedirs(self.out, exist_ok=True)
@@ -145,6 +164,11 @@ class Drivers(unittest.TestCase):
         _, _, calls = self.run_("drc_passes_seeded.sh"); self.assertEqual(calls.count("orpy"), 1)       # foreign stamp: rerun
         os.remove(self.out + "/p2/stamp")
         _, _, calls = self.run_("drc_passes_seeded.sh"); self.assertEqual(calls.count("orpy"), 1)       # no stamp: rerun
+    def test_seeded_stamp_carries_threads_and_step(self):
+        self.run_("drc_passes_seeded.sh")
+        _, _, calls = self.run_("drc_passes_seeded.sh", threads="4"); self.assertEqual(calls.count("orpy"), 1)   # other thread count: p2 rerun
+        self.assertIn("chk %s/p1" % self.out, calls)                                                                 # and p1 (done.txt threads=)
+        s = open(self.out + "/p2/stamp").read(); self.assertIn("threads=4", s); self.assertIn("step=", s); self.assertIn("image=", s)
     def test_seeded_p1_of_another_database_is_rerun(self):
         self.run_("drc_passes_seeded.sh"); d = open(self.out + "/p1/done.txt").read().replace("sha=", "sha=0000"); open(self.out + "/p1/done.txt", "w").write(d)
         _, _, calls = self.run_("drc_passes_seeded.sh"); self.assertIn("chk %s/p1" % self.out, calls)
@@ -152,10 +176,13 @@ class Drivers(unittest.TestCase):
         self.stale(); self.run_("drc_passes_seeded.sh", STUB_FAIL="p1"); self.assertEqual([n for n in os.listdir(self.out) if n.startswith("verdict")], [])
 FAKE_DOCKER = r'''#!/bin/bash
 # fake docker: "docker run ... -v DIR:/w ..." writes a c.rpt of FAKE_ENTRIES entries into DIR and prints the checker's own count FAKE_OWN; "docker stats" prints nothing
+if [ "$1" = image ]; then echo "sha256:abcdef0123456789"; exit 0; fi
 [ "$1" = run ] || exit 0
 for a in "$@"; do case "$a" in *:/w) W=${a%%:/w};; esac; done
+[ -n "${FAKE_SLEEP:-}" ] && sleep $FAKE_SLEEP
 [ -n "${FAKE_DIE:-}" ] && exit 137
 for i in $(seq 1 ${FAKE_ENTRIES:-2}); do printf 'violation type: Metal Spacing\n\tsrcs: net:a net:b\n\tbbox = (1.000, 1.000) - (1.010, 1.020) on Layer M2\n' >> $W/c.rpt; done
+[ -n "${FAKE_ENOSPC:-}" ] && echo "Error: No space left on device"
 echo "DRC_OWN_COUNT ${FAKE_OWN:-2}"
 '''
 class ChkSh(unittest.TestCase):
@@ -165,16 +192,28 @@ class ChkSh(unittest.TestCase):
         open(self.t + "/x.odb", "w").write("db"); self.d = self.t + "/out"
     def chk(self, **env):
         e = dict(os.environ, PATH=self.t + "/fb:" + os.environ["PATH"]); e.update(env)
-        subprocess.run(["bash", BIN + "/chk.sh", self.t + "/x.odb", self.d, "2", "4"], capture_output=True, env=e, timeout=60)
-        return open(self.d + "/done.txt").read()
+        self.last = subprocess.run(["bash", BIN + "/chk.sh", self.t + "/x.odb", self.d, "2", "4"], capture_output=True, env=e, timeout=60)
+        return open(self.d + "/done.txt").read() if os.path.exists(self.d + "/done.txt") else None
     def test_done_txt_carries_count_own_count_and_md5(self):
         dn = self.chk(); self.assertTrue(dn.startswith("rc=0 markers=2 ")); self.assertIn(" own=2 ", dn)
         self.assertIn("rpt_md5=" + hashlib.md5(open(self.d + "/c.rpt", "rb").read()).hexdigest(), dn)
     def test_old_files_are_removed_so_a_dead_run_leaves_nothing_to_judge(self):
         self.chk(); self.assertTrue(os.path.exists(self.d + "/c.rpt"))
         dn = self.chk(FAKE_DIE="1"); self.assertTrue(dn.startswith("rc=137 markers=")); self.assertFalse(os.path.exists(self.d + "/c.rpt")); self.assertIn("rpt_md5=\n", dn)
+    def test_exit_status_is_the_checkers_and_done_txt_has_the_image(self):
+        dn = self.chk(FAKE_DIE="1"); self.assertEqual(self.last.returncode, 137); self.assertIn("image=abcdef012345", dn)
+        self.chk(); self.assertEqual(self.last.returncode, 0)
+    def test_disk_full_trace_makes_the_run_fail(self):
+        dn = self.chk(FAKE_ENOSPC="1"); self.assertTrue(dn.startswith("rc=28 ")); self.assertEqual(self.last.returncode, 28)
+    def test_second_run_in_a_busy_folder_touches_nothing(self):
+        e = dict(os.environ, PATH=self.t + "/fb:" + os.environ["PATH"], FAKE_SLEEP="3")
+        a = subprocess.Popen(["bash", BIN + "/chk.sh", self.t + "/x.odb", self.d, "2", "4"], env=e, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        import time; time.sleep(1.5)
+        b = subprocess.run(["bash", BIN + "/chk.sh", self.t + "/x.odb", self.d, "2", "4"], capture_output=True, env=e, timeout=30)
+        self.assertEqual(b.returncode, 75); self.assertIn("in use", b.stderr.decode()); self.assertEqual(a.wait(timeout=30), 0)
+        self.assertTrue(open(self.d + "/done.txt").read().startswith("rc=0 markers=2 "))
     def test_own_count_differs_from_report_when_the_report_lost_entries(self):
         dn = self.chk(FAKE_OWN="5"); self.assertIn("markers=2", dn); self.assertIn(" own=5 ", dn)
-        r = subprocess.run([sys.executable, VERDICT, "--require-own", self.t + "/v.tsv", self.d, self.d], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, VERDICT, self.t + "/v.tsv", self.d, self.d], capture_output=True, text=True)
         self.assertEqual(r.returncode, 3); self.assertIn("own count is 5", r.stdout)
 if __name__ == "__main__": unittest.main()
