@@ -86836,3 +86836,4 @@ intel3: ok
 - OPS-LANE 17:42 PST trend: epyc10 scratch2 615615 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - OPS-LANE 17:45 PST trend: intel3 scratch2 292871 MB.
 - 2026-12-21 17:45 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): s81__ot_s81sl_leaf__t51__f1deca60 def [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 17:47 PST trend: epyc10 scratch2 615615 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
