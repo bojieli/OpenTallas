@@ -808,3 +808,29 @@ def test_signoff_hands_its_own_rt_tree_to_the_flow(tmp_path, monkeypatch):
         monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
         out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
     assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r" in out["die_pg_flow"][-1] and "does not run from an rt tree" in out["die_pg_flow"][-1]
+
+
+def test_a_kit_copy_carries_its_receipts_and_needs_no_rt_tree(tmp_path, monkeypatch):
+    """copy_signoff_bundle ships supply_join/ with the kit: the kit's copy of the flow finds the receipt with no rt tree and no OT_RT_CURRENT; a kit copied before that fails by name with the refresh hint"""
+    import signoff as S
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    kit = tmp_path / "kit"
+    S.copy_signoff_bundle(kit, HERE)
+    assert (kit / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == (HERE / "supply_join" / "ot_s81sl_capc5r.json").read_bytes()
+    (kit / "supply_join" / "kit_own.json").write_text("{}")
+    monkeypatch.setattr(DPF, "HERE", kit)                                    # the flow as the kit runs it: its own dir, no rt tree above it
+    assert DPF.masters_without_receipt(base_result(), kit) == []
+    copied, kept = DPF.stage_receipts(kit)                                    # source dir == kit dir: nothing to copy, nothing differs
+    assert not copied and not kept
+    # a receipt the kit holds with other bytes survives a bundle refresh
+    (kit / "supply_join" / "ot_s81sl_capc5r.json").write_text('{"own": 1}')
+    S.copy_signoff_bundle(kit, HERE)
+    assert json.loads((kit / "supply_join" / "ot_s81sl_capc5r.json").read_text()) == {"own": 1}
+    # an old kit (copied before): no receipts -> fails by name, with the hint
+    old = tmp_path / "oldkit"
+    S.copy_signoff_bundle(old, HERE)
+    shutil.rmtree(old / "supply_join")
+    monkeypatch.setattr(DPF, "HERE", old)
+    k = planted_kit(tmp_path)
+    out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r" in out["die_pg_flow"][-1] and "refresh its tool bundle" in out["die_pg_flow"][-1]

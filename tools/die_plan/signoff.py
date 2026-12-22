@@ -560,6 +560,15 @@ def copy_signoff_bundle(destination, source=HERE, extra=()):
         target = destination / name
         if path.resolve() != target.resolve():
             shutil.copyfile(path, target)
+    # KIT_NOT_SELF_CONTAINED 12-22: the die PG flow (die_pg_flow.py, shipped above) stages the supply-join receipts from the supply_join/ beside it; a kit copy has no rt tree to fall back on,
+    # so the receipts travel with the bundle.  A receipt the kit already holds with other bytes is the kit's own and is kept (die_pg_flow reports it).
+    receipts = source / "supply_join"
+    if receipts.is_dir() and receipts.resolve() != (destination / "supply_join").resolve():
+        for path in sorted(receipts.glob("*.json")):
+            target = destination / "supply_join" / path.name
+            if not target.exists():
+                target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(path, target)
     # Keep the kit-specific NOMCAP payload if the kit already staged one.
     nomcap_source = source / "nomcap_libs"
     nomcap_target = destination / "nomcap_libs"

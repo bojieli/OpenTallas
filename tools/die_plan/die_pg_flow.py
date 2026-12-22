@@ -303,7 +303,7 @@ def _ensure(res, kit, odb, image, docker, repo_receipts, writer, runner):
     miss = masters_without_receipt(res, kit)
     if miss:
         return dict(res, die_pg_flow=notes + ["no supply-join receipt for %s (looked in %s%s): the die obligations stay unproven" % (", ".join(miss), ", ".join(str(s) for s in receipt_sources()),
-                                                   "" if (os.environ.get("OT_RT_CURRENT") or "").strip() else "; OT_RT_CURRENT is not set and this tool does not run from an rt tree")])
+                                                   "" if (os.environ.get("OT_RT_CURRENT") or "").strip() else "; OT_RT_CURRENT is not set and this tool does not run from an rt tree: this kit was copied before supply_join/ shipped with the bundle, refresh its tool bundle (signoff.py copy_signoff_bundle)")])
     path = Path(evidence_path(kit))
     wrote = False
     if path.is_file():
