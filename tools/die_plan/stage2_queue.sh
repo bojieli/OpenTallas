@@ -110,7 +110,8 @@ case "$K" in
 esac
 if [ "$IS_HQ" = 1 ]; then HQ_MARK="$LOCKDIR/hq-waiting.$$"; : > "$HQ_MARK"; trap 'rm -f "$HQ_MARK"' EXIT; fi
 hq_waiting() { local f p; for f in "$LOCKDIR"/hq-waiting.*; do [ -e "$f" ] || continue; p=${f##*.}; if kill -0 "$p" 2>/dev/null; then return 0; fi; rm -f "$f"; done; return 1; }
-ot_s2_take() { # 0 = a host slot is held on fd 9 and the host has the memory now; HOW says which rule let it start
+kit_free_gb() { df -BG --output=avail "$K" 2>/dev/null | tail -1 | tr -dc 0-9; }
+ot_s2_take() { # 0 = a host slot is held on fd 9 and the host has the memory now AND the kit's filesystem has the room; HOW says which rule let it start
   local j w n k extra=0
   if [ "$IS_HQ" = 0 ] && hq_waiting; then extra=${OT_STAGE2_LOW_EXTRA_GB:-200}; fi
   j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
@@ -124,6 +125,14 @@ print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64
   for k in $(seq 0 $((n - 1))); do
     exec 9>"$LOCKDIR/slot.$k.lock" || continue
     if flock -n 9; then
+      # DISK AT THE SLOT 12-22 (COORD, reviewer: s2close folders reach 71 GB (leaf t2) and 48 GB (col_h10)): a kit that has its slot and its memory still needs the room; too little free
+      # space = release the slot and keep waiting (no start, no drop; the give-up below is only for a filesystem that is nearly full)
+      fr=$(kit_free_gb)
+      if [ -n "$fr" ] && [ "$fr" -lt "${OT_STAGE2_DISK_FREE_GB:-80}" ]; then
+        exec 9>&-
+        DISK_WAIT="$fr GB free on the kit's filesystem < ${OT_STAGE2_DISK_FREE_GB:-80} GB needed to start"
+        return 1
+      fi
       [ "$IS_HQ" = 1 ] && rm -f "$HQ_MARK"
       HOW="slot $k of this host"; [ "$w" = 0 ] || HOW="the reserved stage-2 slot of this host (stage 1 has $w memory waiter(s))"
       return 0
@@ -132,18 +141,19 @@ print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64
   done
   return 1
 }
-t0=$(date +%s); last=0; HOW=
+t0=$(date +%s); last=0; HOW=; DISK_WAIT=
 until ot_s2_take; do
   ot_s2_needed
   now=$(date +%s)
-  if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N waits (no free stage-2 slot or less than $MEM + ${OT_STAGE2_SLOT_HEADROOM_GB:-64} GB really available), waited $(( (now - t0) / 60 )) min"; last=$now; fi
-  # DISK GUARD 12-22 (COORD): free space, not a percentage (a 99 %-full 3 TB disk has hundreds of GB free and a sign-off needs 2-4 GB; the 85 % rule dropped every waiting kit
-  # on six of seven hosts).  Give up only below OT_STAGE2_DISK_FREE_GB (40) GB free on the kit's filesystem; the line is named so the log search finds it.
-  free=$(df -BG --output=avail "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
-  if [ -n "$free" ] && [ "$free" -lt "${OT_STAGE2_DISK_FREE_GB:-40}" ]; then
-    echo "STAGE2-QUEUE-DISK-FREE $N gives the kit up: ${free} GB free on the kit's filesystem (< ${OT_STAGE2_DISK_FREE_GB:-40} GB), stage 2 not run"
+  if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N waits (no free stage-2 slot or less than $MEM + ${OT_STAGE2_SLOT_HEADROOM_GB:-64} GB really available), waited $(( (now - t0) / 60 )) min${DISK_WAIT:+; STAGE2-QUEUE-DISK-WAIT: slot and memory ok but $DISK_WAIT}"; last=$now; fi
+  # DISK GUARD 12-22 (COORD): free space, not a percentage (a 99 %-full 3 TB disk has hundreds of GB free; the 85 % rule dropped every waiting kit on six of seven hosts).
+  # A kit STARTS only with OT_STAGE2_DISK_FREE_GB (80) GB free (the s2close folders measured 71 GB and 48 GB; a plain sign-off needs 2-4 GB but stage 2 is the closing run) and is
+  # given up only on a nearly full filesystem, below OT_STAGE2_DISK_GIVEUP_GB (20) GB free; the line is named so the log search finds it.
+  free=$(kit_free_gb)
+  if [ -n "$free" ] && [ "$free" -lt "${OT_STAGE2_DISK_GIVEUP_GB:-20}" ]; then
+    echo "STAGE2-QUEUE-DISK-FREE $N gives the kit up: ${free} GB free on the kit's filesystem (< ${OT_STAGE2_DISK_GIVEUP_GB:-20} GB), stage 2 not run"
     # the loss must be visible: a kit given up leaves a row in the host ledger (rc 4, GIVEN-UP-DISK, free GB, floor GB) like every other run
-    [ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\tGIVEN-UP-DISK\tfree_gb=%s\tfloor_gb=%s\n' "$(date -u +%FT%TZ)" 4 "$N" "$K" "$free" "${OT_STAGE2_DISK_FREE_GB:-40}" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
+    [ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\tGIVEN-UP-DISK\tfree_gb=%s\tfloor_gb=%s\n' "$(date -u +%FT%TZ)" 4 "$N" "$K" "$free" "${OT_STAGE2_DISK_GIVEUP_GB:-20}" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
     exit 4
   fi
   sleep "$POLL"

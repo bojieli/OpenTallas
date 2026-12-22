@@ -212,7 +212,7 @@ def test_queue_lets_the_kit_go_on_a_full_disk(tmp_path):
                        env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "FAKE_DF_AVAIL_GB": "10", "HOME": str(tmp_path / "home")})
     assert r.returncode == 4 and "STAGE2-QUEUE-DISK-FREE" in r.stdout and "10 GB free" in r.stdout and not (tmp_path / "heavy.txt").exists()
     row = (tmp_path / "home" / ".local" / "state" / "ot-stage2" / "results.tsv").read_text().splitlines()[-1].split("\t")
-    assert row[1] == "4" and row[2] == "dp_x" and row[3] == str(kit) and row[4:] == ["GIVEN-UP-DISK", "free_gb=10", "floor_gb=40"]       # the loss is a row in the host ledger
+    assert row[1] == "4" and row[2] == "dp_x" and row[3] == str(kit) and row[4:] == ["GIVEN-UP-DISK", "free_gb=10", "floor_gb=20"]       # the loss is a row in the host ledger
 
 
 def test_queue_keeps_a_waiting_kit_on_a_99_percent_full_disk_with_much_free_space(tmp_path):
@@ -231,9 +231,32 @@ def test_queue_keeps_a_waiting_kit_on_a_99_percent_full_disk_with_much_free_spac
         p.kill()
         p.wait()
         return rc
-    assert run(1, FAKE_DF_AVAIL_GB="500") is None and run(2, FAKE_DF_AVAIL_GB="40") is None and run(3, FAKE_DF_AVAIL_GB="100000") is None   # waits
-    assert run(4, FAKE_DF_AVAIL_GB="39") == 4                                          # under 40 GB free: given up
-    assert run(5, FAKE_DF_AVAIL_GB="500", OT_STAGE2_DISK_FREE_GB="1000") == 4          # the threshold is the variable
+    assert run(1, FAKE_DF_AVAIL_GB="500") is None and run(2, FAKE_DF_AVAIL_GB="40") is None and run(3, FAKE_DF_AVAIL_GB="100000") is None and run(6, FAKE_DF_AVAIL_GB="20") is None   # waits
+    assert run(4, FAKE_DF_AVAIL_GB="19") == 4                                          # under 20 GB free (nearly full): given up
+    assert run(5, FAKE_DF_AVAIL_GB="500", OT_STAGE2_DISK_GIVEUP_GB="1000") == 4        # the threshold is the variable
+
+
+def test_a_kit_with_its_slot_and_memory_starts_only_with_the_room_for_stage_2(tmp_path):
+    """s2close folders reach 71 GB: slot + memory but under 80 GB free = no start and no drop (keeps waiting); with the room it starts"""
+    import time
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500, "avail_gb": 900}')
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+
+    def run(n, **extra):
+        kit = tmp_path / ("k%d" % n)
+        base = kit / "run" / "results" / "asap7" / ("dp_y%d" % n) / "base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_bytes(b"x")
+        p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True, env=dict(env, **extra))
+        time.sleep(3)
+        rc, started = p.poll(), (tmp_path / "heavy.txt").exists()
+        p.kill()
+        p.wait()
+        return rc, started
+    assert run(1, FAKE_DF_AVAIL_GB="79") == (None, False)                              # slot + memory, 79 GB free: waits, not started, not dropped
+    assert run(2, FAKE_DF_AVAIL_GB="500")[1] is True                                    # room: starts
+    (tmp_path / "heavy.txt").unlink()
+    assert run(3, FAKE_DF_AVAIL_GB="60", OT_STAGE2_DISK_FREE_GB="50")[1] is True       # the floor is the variable
 
 
 def _fake_tools(tmp_path, free_json):
