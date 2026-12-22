@@ -1514,6 +1514,31 @@ def test_freeze_unrelated_is_default_for_s81_flat_columns_only():
         assert not S2.freeze_default(n, on=True, off=True)
 
 
-def test_run_wires_freeze_default_into_the_runner_command():
-    src = (HERE / "stage2_close.py").read_text()
-    assert "HEI_FREEZE_UNRELATED = freeze_default(a.name" in src and "--hei-no-freeze-unrelated" in src
+def _main_setting(monkeypatch, name, *flags):
+    """the HEI_FREEZE_UNRELATED setting main() leaves for `run` of this unit (run() itself is stubbed)"""
+    monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", None)
+    monkeypatch.setattr(S2, "run", lambda a: 0)
+    assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+    return S2.HEI_FREEZE_UNRELATED
+
+
+def test_main_sets_freeze_default_for_columns_and_honours_both_flags(monkeypatch):
+    """no flag at all (the new default, not the explicit flag the proofs used), other units, and the explicit opposite flag"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_col_h10_r0_p4__t1__pvc9270d09"):
+        assert _main_setting(monkeypatch, n) is True
+        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
+        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
+    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e"):
+        assert _main_setting(monkeypatch, n) is False
+        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
+        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
+
+
+def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for on in (True, False):
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", on)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert "--freeze-unrelated" in seen[0] and "--freeze-unrelated" not in seen[1]
