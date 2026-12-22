@@ -144,6 +144,11 @@ def _monitor_segments(net):
     return by_edge, relays
 
 
+def _bind_anchor(anchor, bound):
+    """a START stage anchor's pin bindings: its landing wires + (die wavefront form) its reset input on the EXISTING reset net"""
+    anchor['bindings'] = {**bound, **anchor.pop('reset_wires', {})}
+
+
 def network(P):
     """Return scalar wire declarations, per-instance binds and provisional nets."""
     import landing_contract as LC
@@ -247,7 +252,7 @@ def network(P):
     for inst, relay in relays.items():
         relay['bindings'] = bindings.pop(inst)
     for inst, anchor in anchors.items():
-        anchor['bindings'] = {**bindings.pop(inst, {}), **anchor.pop('reset_wires', {})}
+        _bind_anchor(anchor, bindings.pop(inst, {}))
     return dict(wires=wires, bindings=dict(bindings), provisional=provisional,
                 **({'monitor_relays': relays} if relays else {}),
                 **({'start_anchors': anchors, 'start_edges': len(edges) - landing_edges} if anchors else {}),
