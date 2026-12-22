@@ -26,3 +26,4 @@
 - 2026-12-22 09:59 PST t57 DETAILED PLACEMENT DONE (MEASURED): 3_5_place_dp.odb and 3_place.odb exist on intel3 (about 17:58Z, earlier than the 18:30-19:30Z estimate); chain is now in CTS, then the GRT M11 number (estimate 19:30-20:30Z). Census at 3_4 was 8.9 % inside macros, so the legalizer was short.
 - 2026-12-22 10:31 PST t57 CTS DONE 18:31Z (MEASURED): 4_cts.odb on intel3 (kit t57p_m11, DIE 1546.56 x 1226.88, M11, density 0.1); global-route M11 probe started 18:31Z (OT_LAYER_PROBE, 64 GB), number expected within about 1-2 h (estimate). t3+rs bind epyc13 still running at 1h52m, move script waiting.
 - 2026-12-22 10:35 PST WATCH t57p_m11 on intel3: 2026-12-22T18:31:09Z RUNITEM rc=0
+- 2026-12-22 10:36 PST WATCH t57p_m11 on intel3: 2026-12-22T18:31:09Z KIT /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57p_m11/gen/ot_s81sl_leaf__t57 export DIE_AREA = 0 0 1546.56 1226.88 export MAX_ROUTING_LAYER = M11 export PLACE_DENSITY = 0.1
