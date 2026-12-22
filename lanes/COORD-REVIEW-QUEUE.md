@@ -94174,3 +94174,14 @@ intel3: oth-ubuntu-3871448-1797947706.scope
   D) Tile compare: bin/cutcmp.py OLD NEW (+tile_inhash.py): per tile hash of die/insts/nets/pins/conn/PG wires/wires/obstructions + sha of drt.tcl, route.guide, internal_nets; lists equal/changed(+sections)/only_old/only_new, reroute list and seam pairs old-vs-new. Test on kit 1 cut: against itself 4/4 equal; with one pin moved 24 nm in t0_3: 3 equal, 1 changed, section 'pins' only. Seam pairs untested for neighbours (test tiles not adjacent).
   E) Kit 2c reuse: PR #696 (draft) die_trial kit --abstract-cache DIR: closed-view abstract per type keyed by sha of view bytes + maps + windows + tool sha; bay-opening result per type keyed by raw abstract + used bays + maps. Unit tests + mutation check. kit 2b was started without cache so it cannot seed; I started a seed run kit2seed (same argv + cache, patched copy of rt 749d, 26 GB, ot-run) that also proves byte equality with kit 2b abstracts; warm vs cold time will be measured then. For kit 2c call: same argv + --abstract-cache $W/abscache, after #696 is reviewed/merged (or my patched rt copy).
   F) Pockets substitute: not started; needs kit 2b end (all abstracts, bay_openings).
+- OPS-LANE 08:25 PST trend: intel3 scratch2 333359 MB.
+- 2026-12-22 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 97% 236G; epyc9 95% 378G; epyc10 98% 171G; epyc7 80% 1.5T; intel3 91% 326G;
+# UNIT-FAIL 2026-12-22 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: runitem-sle_ctl__cla4f6f12f-s2.service
+epyc7: ok
+epyc8: oth-ubuntu-2564981-1797952030.scope
+epyc9: ok
+epyc10: ok
+epyc13: kvhgiwide-cl141_m11fix-1222.service,kvhgiwide-cl141_m9fix-1222.service,kvhgiwide-cl42_m11fix-1222.service,kvhgiwide-cl42_m9fix2-1222.service
+epyc14: ok
+intel3: ok
