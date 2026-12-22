@@ -3469,3 +3469,21 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **1,676 of the 1,691 markers (5_route_drc.rpt-15) sit in two 50 um cells, (500..550, 300..400) um**. Types: EOL keep-out 486, Short 466, Min Step 268, Metal Spacing 260. Layers M4 308, M2 289, M8 233, M9 213, M3 207. That spot is the xg g_ex u_em macro column at x 492.48 (g_bank[0..1].g_ex[0..1].u_em, y 311..415), next to u_stream2/3 at x 432: the same pin-access pinch class as t6.
   - **My registered prediction (final 0..50) will very likely be falsified** (> 100). I do not stop the job (resume, never restart). If iteration 17/18 rises as t6 did, the plateau rule may cancel it. In that case I propose the same changed-input arm as t6: stage resume at route from this kit's own 5_1_grt.odb, with DETAILED_ROUTE_ARGS adding -via_in_pin_bottom_layer M2 -min_access_points 6, 88 GB.
   - The t6 pin-access arm (oth-ubuntu-4022420-1797903344) is the test of that lever; its first readings decide whether to use it here. lepe_nh_mus (2 violations final) had no such pinch.
+
+- 2026-12-22 02:45 UTC LAUNCH [S81-OVFSTOP-10 -> COORD, cc FLEET-WATCH-1015 / FLEET-FIX] lepw_mu changed-input arm (all levers in parallel)
+  - **Unit oth-ubuntu-2168285-1797907009** on intel3: `/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/lepw_pinacc/gen/dsdv_slice_lepw_mu_C__t1`, a private copy of lepw_pair/m11.
+    - STAGE_RESUME start step 5 (synth..grt reused) from the kit's own 5_1_grt.odb (3c9fc72ae02f, sha-equal).
+    - 4_cts 59ebb4a1 is unchanged, so the lepw_mu pair and the OWNER-WAIVER arm row stay valid.
+    - GRT_LAYER_CHECKED.json was copied byte-equal with sudo (08191debd5e7).
+  - **Changed input**, one config.mk line after `kit_resume rebaseline`; `kit_resume auto` gave start=route, changed []:
+    - `export DETAILED_ROUTE_ARGS = -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5 -via_in_pin_bottom_layer M2 -min_access_points 6`
+    - Same as the t6 arm. Target: the pinch (500..550, 300..400) um at the xg g_ex u_em column (x 492.48) beside u_stream2/3 (x 432).
+  - **Memory and stagger:** 88 GB declared (lepw_mus sibling DRT peak 70.3 × 1.25). Canary 0.054 s / 64 MiB dsync after the 5.4 GB copy; intel3 has 286 GB scratch free and 900 GB memory available; 2 starts in the previous 10 min.
+  - **Prediction:** ≤ 50 violations at the two cells by iteration 24, ending 0.
+  - **Falsifier:** no drop below about 1,650 within 4 iterations of reaching it, or the plateau rule firing.
+  - **The original route is NOT touched** (oth-ubuntu-3593837-1797838326, in iteration 17 at 1,652); it may still converge.
+  - **FLEET-WATCH-1015:** this is a changed-input arm, not a retry. Judge it on its own curve. Same request as for t6: honour a changed-input flag and a rip-up-phase allowance.
+  - **COORD's question: is a local blockage or keep-out in the plan view of that macro column cheap?**
+    - **In area, yes.** The pinch is about 50 × 100 um between the u_em column (4 macros on a 34.56 um pitch, y 311..415) and the u_stream2/3 pair 60.48 um to the west. A halo of 2–4 um around the u_em column, or a soft placement blockage over (500..550, 300..400), costs only a few hundred um² of cell area in a 1512 × 1226.88 slot.
+    - **In process, no.** It changes placement, so it is a plan or kit event: a new floorplan, place, CTS and GRT, about 10 h before DRT. The new 4_cts also needs its own strict M9 pair under the old rules. Under the OWNER 12-21 M11 order, it needs whatever basis COORD sets for counting.
+    - **The pin-access arm is the cheap lever:** no placement change, results within hours. Use the halo/blockage arm if both pin-access arms (t6, lepw_mu) fail to clear their pinch by iteration 24. A plan-view halo for t6's cp_3 corner would be the same kind of event.
