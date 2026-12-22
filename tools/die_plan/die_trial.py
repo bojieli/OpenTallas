@@ -772,12 +772,20 @@ def clock_port_lines(P, root_xy, tap_ports):
                 lef = TAP_TERMINAL_LEF(part)
                 if not lef:
                     continue
-                ok = lambda cx, cy, tp=tp, part=part: reg.ok(tp, cx, cy) and not (
-                    TAP_STUB_OBS is not None and TAP_STUB_OBS(part, stub_box(cx, cy)))
+                why = set()
+
+                def ok(cx, cy, tp=tp, part=part, why=why):
+                    if not reg.ok(tp, cx, cy):
+                        why.add("another tap stub within M8 spacing")
+                        return False
+                    if TAP_STUB_OBS is not None and TAP_STUB_OBS(part, stub_box(cx, cy)):
+                        why.add("an M8 obstruction of the abstract")
+                        return False
+                    return True
                 try:
                     nxy = stub_on_terminal(P, stripes, part, pin, x, y, lef, ok=ok)
                 except ValueError as e:
-                    raise ValueError(f"--tap-stub-on-terminal: {tp}: {e}") from None
+                    raise ValueError(f"--tap-stub-on-terminal: {tp}: {e}" + (f" (refused by: {'; '.join(sorted(why))})" if why else "")) from None
                 if nxy != base[tp]:
                     reg.remove(tp, *base[tp])
                     reg.add(tp, *nxy)

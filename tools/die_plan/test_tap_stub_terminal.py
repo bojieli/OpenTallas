@@ -163,3 +163,26 @@ def test_write_kit_wires_the_hook_before_the_clock_stage_and_records_the_move():
     assert rec and rec > stage_line, (rec, stage_line)
     guarded = [n for n in ast.walk(fn) if isinstance(n, ast.If) and getattr(n.test, "id", "") == "TAP_STUB_ON_TERMINAL"]
     assert len(guarded) >= 2
+
+
+def test_stubs_20_and_30_nm_apart_are_refused_and_spacing_is_exact():
+    r = DT.StubRegistry()
+    r.add("a", 10.0, 20.0)
+    for dy in (0.0, 0.02, 0.03, 0.11):                      # centre offsets: touching, 20 nm, 30 nm, 110 nm (< 80 + 40 nm)
+        assert not r.ok("b", 10.0, 20.0 + dy), dy
+    assert r.ok("b", 10.0, 20.0 + 0.12) and r.ok("a", 10.0, 20.0)      # exactly width + gap clear; own place is fine
+    assert not r.ok("b", 10.0 + 0.30, 20.02) and r.ok("b", 10.0 + 0.36 + 0.04, 20.02)
+
+
+def test_two_stubs_20_nm_apart_through_the_writer_split_and_the_refusal_names_the_obstruction(on, tmp_path):
+    setup(on, tmp_path)
+    taps = [("t_a__clk_t3", 10.116, 20.868, "pa", "clk_t3", 0), ("t_b__clk_t3", 10.116, 20.868 + 0.02, "pb", "clk_t3", 1)]
+    got = lines(taps)
+    assert abs(got["t_a__clk_t3"][1] - got["t_b__clk_t3"][1]) >= W + DT.TAP_STUB_GAP_UM - 1e-9
+    setup(on, tmp_path, obs=[(0.0, -0.05, 0.3, 0.80)])
+    with pytest.raises(ValueError, match="refused by: an M8 obstruction of the abstract"):
+        lines(taps[:1])
+    setup(on, tmp_path)                                     # one terminal, room for ~9 tracks; fill it with 12 taps
+    many = [(f"t_{i}__clk_t3", 10.116, 20.868, "pa", "clk_t3", i) for i in range(12)]
+    with pytest.raises(ValueError, match="refused by: another tap stub within M8 spacing"):
+        lines(many)
