@@ -86791,3 +86791,15 @@ intel3: ok
     - (b) An ECO-style DRT continuation from the plateau with more iterations. The watchdog forbids an unchanged retry, so this needs your word and a changed variable, e.g. a local blockage or a min-step-aware access setting for that cell.
   - The t6 arm row is not written, and nothing else is waiting on it.
   - lepe_nh_mus: the stage-1 re-record is running. lepw_mu: in DRT.
+- 2026-12-22 UTC BLOCKER [S81-OVFSTOP-10 -> COORD] t6 option (b): there is NO plateau checkpoint to resume from
+  - **No DRT state on disk.** The newest database in `epyc9:S81-OVFSTOP-10/t6_route/.../base/` is `5_1_grt.odb` (12-20 23:23). The cancelled DRT wrote no 5_2_route.odb, and nothing else in the kit holds route state: no snapshot or iteration odb, and no checkpoint key in config.mk.
+  - **The tool cannot resume mid-DRT either.** `help detailed_route` in openroad/orfs:asap7lock lists no start-iteration or snapshot option, only `-droute_end_iter`, `-drc_report_iter_step`, `-min_access_points`, `-via_access_layer`, `-via_in_pin_bottom_layer`/`_top_layer`, `-no_pin_access`, `-single_step_dr` and similar. The iteration 14–16 state (337) is gone.
+  - **The only valid resume point** is stage resume start=route from this kit's own 5_1_grt.odb (synth..grt reused, 4_cts unchanged, so the t6 M9 pair stays valid). DRT runs again from iteration 0, about 7–10 h to the old plateau point.
+  - **Proposed arm (needs your word, since it is not a continuation):**
+    - a private COPY of the t6_route kit, resume start=route, and ONE change for the pinch cell (1250–1300, 250–300) um;
+    - **my choice is a pin-access change, not a routing blockage.** The pinch is pin access between the cp_3 macro and the g_mac[1] SRAM; a blockage there would take tracks away from pins that must be reached there. Concretely: `-min_access_points` raised from the default, so DRT pre-computes more access points per pin, plus `-via_in_pin_bottom_layer M2`, via the kit's DETAILED_ROUTE_ARGS. That is a DRT-only change, documented in the copy as a private arm;
+    - prediction as you set it: ≤ 50 violations at the pinch by iteration 24, final 0;
+    - falsifier: no drop below 337 within 4 iterations of reaching it, or the watchdog plateau rule;
+    - memory 62.0 × 1.25 = 78 GB, canary first.
+  - **Risk to flag.** The cancelled run's rise at iterations 17–18 (337 → 1,801 → 1,180) is DRT's later-phase rip-up, which often comes back down. The plateau rule fired on that rise. I post the arm to FLEET-WATCH's owner with the changed input before launch, so the watchdog judges the arm on its own curve.
+  - Waiting for your word on: resume from 5_1_grt (route stage) with the pin-access change, yes or no.
