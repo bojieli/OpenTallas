@@ -963,6 +963,100 @@ def merge():
 
 
 # ------------------------------------------------------------------------------------------------------------ host
+STALL_RUNS, STALL_PCT = 3, 2.0
+
+
+def drt_iteration_counts(log):
+    """the violation count the router reports after each iteration, in order"""
+    return [int(v) for v in re.findall(r'Number of violations = (\d+)', log)]
+
+
+def stalled(counts, runs=STALL_RUNS, pct=STALL_PCT):
+    """True when the last `runs` iterations in a row each improved the violation count by less than `pct` percent (no change or worse included);
+    a count of 0 is finished, not stalled"""
+    if len(counts) < runs + 1 or not counts[-1]:
+        return False
+    tail = counts[-(runs + 1):]
+    return all(prev > 0 and (prev - cur) * 100.0 < pct * prev for prev, cur in zip(tail, tail[1:]))
+
+
+def chunked_tcl(threads, top, iters, step, start, source):
+    """drt.tcl that routes in chunks of `step` iterations and writes /work/ckpt.odb + ckpt.iter after each, so a tile that hits its time limit resumes from the last
+    chunk (start > 0: `source` is the checkpoint).  UNMEASURED: whether detailed_route continues from the wires of a read checkpoint is not proven (switch --ckpt-iters, off by default)"""
+    lines = [f'set_thread_count {threads}', f'read_db /work/{source}', f'set_routing_layers -signal M2-{top} -clock M2-{top}']
+    end = start
+    while end < iters:
+        end = min(end + step, iters)
+        lines.append(f'detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {end}')
+        if end < iters:
+            lines += ['write_db /work/ckpt.odb.part', 'file rename -force /work/ckpt.odb.part /work/ckpt.odb',
+                      f'set f [open /work/ckpt.iter w]; puts $f {end}; close $f']
+    return '\n'.join(lines + ['write_db /work/routed.odb', 'puts OT_FLOW_DONE', ''])
+
+
+IMAGE_PROBE = r"""source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+b=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+echo binary_sha256 $(sha256sum $b 2>/dev/null | cut -d' ' -f1)
+echo env_sh_sha256 $(sha256sum /OpenROAD-flow-scripts/env.sh 2>/dev/null | cut -d' ' -f1)
+p=/OpenROAD-flow-scripts/tools/install/OpenROAD/ot_patches
+echo patch_set_sha256 $( [ -d "$p" ] && (cd $p && find . -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) )"""
+# what a tile executes: from the IMAGE: the openroad binary, its patch set, env.sh; from the RUN DIRECTORY (not compared against the image): the tile's own drt.tcl
+# and the tech / LEF it loads (they are inside region.odb, cut from the die checkpoint)
+FROM_RUN_DIR = ('drt.tcl', 'region.odb (tech + LEF cut from the die checkpoint)')
+CONTENT_KEYS = ('binary_sha256', 'patch_set_sha256', 'env_sh_sha256', 'label')
+
+
+def image_id(image):
+    """the id the local docker daemon gives this image name, '' when it has none (information only: hosts that build their top layers themselves differ)"""
+    r = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image], capture_output=True, text=True)
+    return (getattr(r, 'stdout', '') or '').strip().replace('sha256:', '') if r.returncode == 0 else ''
+
+
+def docker_probe(image):
+    """{binary_sha256, patch_set_sha256, env_sh_sha256, label} read from the image on this host; a key is '' when it could not be read"""
+    out = {k: '' for k in CONTENT_KEYS}
+    r = subprocess.run(['docker', 'run', '--rm', image, 'bash', '-lc', IMAGE_PROBE], capture_output=True, text=True)
+    for line in (getattr(r, 'stdout', '') or '').splitlines():
+        k, _, v = line.partition(' ')
+        if k in out:
+            out[k] = v.strip()
+    lab = subprocess.run(['docker', 'image', 'inspect', '--format', '{{index .Config.Labels "org.opentallas.openroad"}}', image], capture_output=True, text=True)
+    out['label'] = (getattr(lab, 'stdout', '') or '').strip() if lab.returncode == 0 else ''
+    return out
+
+
+def image_content(image, probe=docker_probe, ident=image_id, cache_dir=None):
+    """the content record of an image: the probe result plus the docker id (information only), read once per docker id on a host (cached in a file)"""
+    iid = ident(image)
+    cdir = Path(cache_dir or os.environ.get('OT_DRD_IMAGE_CACHE') or Path.home() / '.cache' / 'drd_image')
+    cached = cdir / f'{iid}.json'
+    if iid and cached.is_file():
+        try:
+            return json.loads(cached.read_text())
+        except ValueError:
+            pass
+    rec = dict(probe(image), docker_id=iid)
+    if iid and all(rec.get(k) for k in CONTENT_KEYS):
+        cdir.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(rec))
+    return rec
+
+
+def pin_image(a, planned, resolve=image_content):
+    """every tile of one die route runs the same OpenROAD CONTENT: the planned binary / patch-set / env.sh hashes and label are compared with this host's image and a
+    difference (or an unreadable value) refuses the host by name.  The docker id is not compared: one tag carries five ids on seven hosts (each built its top two
+    layers), the bytes are the same.  A run planned without a content record keeps going unpinned"""
+    if not planned or not any(planned.get(k) for k in CONTENT_KEYS):
+        return a
+    here = resolve(a.image)
+    bad = [f'{k}: planned {planned.get(k)}, here {here.get(k) or "UNREADABLE"}' for k in CONTENT_KEYS
+           if planned.get(k) and planned.get(k) != here.get(k)]
+    if bad:
+        raise ValueError(f'OpenROAD image content mismatch on image {a.image} (docker id {here.get("docker_id", "")[:12] or "absent"}): ' + '; '.join(bad)
+                         + '; refusing to mix OpenROAD builds in one die route')
+    return a
+
+
 def docker(a, name, vols, cmd, mem, cpus, env=(), user=None):
     v = ' '.join(f'-v {x}' for x in vols)
     e = ' '.join(f'-e {x}' for x in env)
@@ -1015,7 +1109,10 @@ def host_plan(a):
         check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
         local_pin_obs=getattr(a, "local_pin_obs", False),
         reuse_plan='/reuse' if reuse else None)))
-    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, gcell_um=a.gcell)))
+    content = image_content(a.image)
+    if not all(content.get(k) for k in CONTENT_KEYS):
+        print(f'DRD_WARN image {a.image}: could not read {[k for k in CONTENT_KEYS if not content.get(k)]}; this die route is only partly pinned', flush=True)
+    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, image_content=content, executed_from_run_dir=list(FROM_RUN_DIR), gcell_um=a.gcell)))
     cmd = docker(a, tag(out) + '_plan', mounts,
                  'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
                  ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'),
@@ -1023,14 +1120,39 @@ def host_plan(a):
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
+def run_watched(cmd, name, log, timeout_s, runs, pct, poll=20):
+    """cmd with the old time limit; rc 'stalled' (container stopped) when drt.log shows `runs` iterations in a row under `pct` percent better.  -> (rc, counts)"""
+    proc = subprocess.Popen(cmd, shell=True)
+    t0 = time.time()
+    while True:
+        try:
+            return proc.wait(timeout=poll), None
+        except subprocess.TimeoutExpired:
+            pass
+        counts = drt_iteration_counts(log.read_text(errors='replace')) if log.exists() else []
+        if stalled(counts, runs, pct):
+            subprocess.run(f'docker stop {name} >/dev/null 2>&1', shell=True)
+            proc.wait()
+            return 'stalled', counts
+        if time.time() - t0 > timeout_s:
+            subprocess.run(f'docker stop {name} >/dev/null 2>&1', shell=True)
+            proc.wait()
+            return 'timeout', None
+
+
 def route_tile(a, out, t):
-    """one tile: up to 1 + retries attempts, each bounded; True when it finished"""
+    """one tile: up to 1 + retries attempts, each bounded; True when it finished.  Switches (all off by default, so a run without them is the old run):
+    --stall-stop (a tile stops after --stall-iters iterations under --stall-pct percent better and is marked stalled.json with its remaining count, never clean),
+    --ckpt-iters K (chunked route; a retry after a time limit resumes from the last checkpoint instead of region.odb)"""
     d = out / t
-    (d / 'drt.tcl').write_text(re.sub(r'set_thread_count \d+', f'set_thread_count {a.threads}',
-                                      (d / 'drt.tcl').read_text()))
+    ckpt_iters = getattr(a, 'ckpt_iters', 0) or 0
+    if not ckpt_iters:
+        (d / 'drt.tcl').write_text(re.sub(r'set_thread_count \d+', f'set_thread_count {a.threads}',
+                                          (d / 'drt.tcl').read_text()))
     name = f'{tag(out)}_{t}'
+    script = 'drt_run.tcl' if ckpt_iters else 'drt.tcl'
     cmd = docker(a, name, [f'{d}:/work'],
-                 f'/usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1',
+                 f'/usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/{script} > /work/drt.log 2>&1',
                  a.mem, a.threads)
     for attempt in range(a.retries + 1):
         if tile_done(d):
@@ -1038,16 +1160,28 @@ def route_tile(a, out, t):
         subprocess.run(f'docker rm -f {name} >/dev/null 2>&1', shell=True)     # a left-over of this very tile
         if (d / 'routed.odb').exists():
             (d / 'routed.odb').unlink()
-        try:
-            rc = subprocess.run(cmd, shell=True, timeout=a.timeout_min * 60).returncode
-        except subprocess.TimeoutExpired:
-            subprocess.run(f'docker stop {name} >/dev/null 2>&1', shell=True)
-            rc = 'timeout'
+        if ckpt_iters:
+            done_it = int((d / 'ckpt.iter').read_text()) if (d / 'ckpt.iter').exists() and (d / 'ckpt.odb').exists() else 0
+            top = re.search(r'-signal M2-(M\d+)', (d / 'drt.tcl').read_text()).group(1)
+            iters = int(re.search(r'-droute_end_iter (\d+)', (d / 'drt.tcl').read_text()).group(1))
+            (d / script).write_text(chunked_tcl(a.threads, top, iters, ckpt_iters, done_it, 'ckpt.odb' if done_it else 'region.odb'))
+        stall = None
+        if getattr(a, 'stall_stop', False):
+            rc, stall = run_watched(cmd, name, d / 'drt.log', a.timeout_min * 60, a.stall_iters, a.stall_pct)
+        else:
+            try:
+                rc = subprocess.run(cmd, shell=True, timeout=a.timeout_min * 60).returncode
+            except subprocess.TimeoutExpired:
+                subprocess.run(f'docker stop {name} >/dev/null 2>&1', shell=True)
+                rc = 'timeout'
         print(time.strftime('%F %T'), t, 'attempt', attempt, 'rc', rc, 'done', tile_done(d), flush=True)
+        if rc == 'stalled':
+            (d / 'stalled.json').write_text(json.dumps(dict(remaining=stall[-1], counts=stall, runs=a.stall_iters, pct=a.stall_pct)))
+            break
     return tile_done(d)
 
 
-RESULTS = ('routed.odb', 'drt.log', 'drt_drc.rpt')
+RESULTS = ('routed.odb', 'drt.log', 'drt_drc.rpt', 'stalled.json', 'ckpt.odb', 'ckpt.iter')
 
 
 def host_work(a):
@@ -1070,6 +1204,8 @@ def host_work(a):
             time.sleep(30)
         return False
     man = json.loads(m(f'cat {out}/tiles.json').stdout)
+    run = m(f'cat {out}/run.json')
+    pin_image(a, json.loads(run.stdout).get('image_content') if run.returncode == 0 and run.stdout.strip() else None)
     m(f'mkdir -p {out}/claims')
     if a.reclaim:
         r = m(f'cd {out}/claims && for f in *.[0-9]; do t=${{f%.*}}; [ -e $t.done ] || echo $f; done').stdout.split()
@@ -1124,6 +1260,7 @@ def host_work(a):
 def host_route(a):
     out = a.dir.resolve()
     man = json.loads((out / 'tiles.json').read_text())
+    pin_image(a, json.loads((out / 'run.json').read_text()).get('image_content') if (out / 'run.json').exists() else None)
     todo = [t for t in shard_tiles(man['tiles'], a.shard) if not tile_done(out / t)]
     if a.only:
         todo = [t for t in a.only.split(',') if not tile_done(out / t)]
@@ -1140,6 +1277,7 @@ def host_route(a):
 def host_merge(a):
     out = a.dir.resolve()
     run = json.loads((out / 'run.json').read_text())
+    pin_image(a, run.get('image_content'))
     ck = Path(run['ckpt'])
     cmd = docker(a, tag(out) + '_merge', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
                  'cd /work && openroad -python -exit /work/tiles.py > /work/merge.log 2>&1', a.mem, a.threads,
@@ -1166,7 +1304,8 @@ def tile_result(d):
     rss = re.search(r'Maximum resident set size \(kbytes\): (\d+)', log)
     cpu = [float(v) for v in re.findall(r'(?:User|System) time \(seconds\): ([\d.]+)', log)]
     wl = re.findall(r'Total wire length = (\d+) um', log)
-    return dict(done=tile_done(d), cpu_s=sum(cpu) if cpu else None, wl_um=int(wl[-1]) if wl else None,
+    stall = json.loads((d / 'stalled.json').read_text()) if (d / 'stalled.json').exists() and not tile_done(d) else None
+    return dict(done=tile_done(d), stalled=stall and stall['remaining'], cpu_s=sum(cpu) if cpu else None, wl_um=int(wl[-1]) if wl else None,
                 drc=sum(R.drc_classes(d / 'drt_drc.rpt').values()) if (d / 'drt_drc.rpt').exists() else None,
                 wall=el.group(1) if el else None, rss_gb=round(int(rss.group(1)) / 1e6, 1) if rss else None)
 
@@ -1181,6 +1320,7 @@ def report(a):
                tile_drc_total=sum(r['drc'] or 0 for r in done),
                tiles_with_drc={t: r['drc'] for t, r in tiles.items() if r['done'] and r['drc']},
                not_routed=[t for t, r in tiles.items() if not r['done']],
+               stalled={t: r['stalled'] for t, r in tiles.items() if r.get('stalled') is not None},     # tile -> violations left when it was stopped; never clean
                peak_tile_rss_gb=max((r['rss_gb'] or 0 for r in done), default=None),
                tile_core_hours=round(sum(r['cpu_s'] or 0 for r in done) / 3600, 1),
                tile_wirelength_um=sum(r['wl_um'] or 0 for r in done),
@@ -1238,6 +1378,13 @@ def main(argv=None):
     m = sub.add_parser('merge')
     m.add_argument('--dir', type=Path, required=True)
     sub.add_parser('report').add_argument('--dir', type=Path, required=True)
+    for q in (r, w):
+        q.add_argument('--stall-stop', action='store_true', help='stop a tile after --stall-iters iterations in a row under --stall-pct percent better; '
+                       'it is marked stalled.json with its remaining count and never counts as clean (default off)')
+        q.add_argument('--stall-iters', type=int, default=STALL_RUNS)
+        q.add_argument('--stall-pct', type=float, default=STALL_PCT)
+        q.add_argument('--ckpt-iters', type=int, default=0, help='route in chunks of K iterations with a checkpoint after each; a retry resumes from it (default 0: off; '
+                       'UNMEASURED that detailed_route continues from a read checkpoint)')
     for q, mem, th in ((p, 128, None), (r, 24, 8), (w, 16, 4), (m, 128, 8)):
         q.add_argument('--mem', type=int, default=mem)
         q.add_argument('--image', default='openroad/orfs:latest')
