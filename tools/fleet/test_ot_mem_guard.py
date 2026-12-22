@@ -167,7 +167,7 @@ def test_cli_prints_new_mem_and_line(tmp_path):
     t = tmp_path / "s.json"; t.write_text(json.dumps(T))
     cmd = [sys.executable, "-I", str(H / "ot_mem_guard.py"), "--mem", "300", "--"] + so("run", 300)
     r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t)))
-    assert r.stdout.strip() == "16" and r.stderr.startswith("MEM-GUARD")
+    assert r.stdout.strip() == "22" and r.stderr.startswith("MEM-GUARD")
     r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_FORCE="x"))
     assert r.stdout.strip() == "300"
 
@@ -188,5 +188,5 @@ def test_ot_heavy_end_to_end_lowering(tmp_path):
     def go(env):
         return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
                               env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_GUARD_PY=str(H / "ot_mem_guard.py"), **env))
-    r = go({}); assert "MEM=16" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
+    r = go({}); assert "MEM=22" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
     r = go({"OT_MEM_GUARDED": "1"}); assert "MEM=300" in r.stdout and "MEM-GUARD" not in r.stderr
