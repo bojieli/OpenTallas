@@ -86607,3 +86607,4 @@ intel3: ok
 - OPS-LANE 16:30 PST epyc13 canary 256 MB dsync: .627833645 s
 - OPS-LANE 16:31 PST trend: epyc10 scratch2 605943 MB (floor 50 GB), epyc14 scratch2 1679517 MB (floor 150 GB).
 - 2026-12-21 16:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797899449 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 16:34 PST FLEET load table: 2026-12-22T00:34:27Z | intel2 64.92/112 676GB MemAvailable, disk 94% used | epyc7 14.12/96 896GB MemAvailable, disk 53% used | epyc8 6.87/96 946GB MemAvailable, disk 98% used | epyc9 9.36/96 898GB MemAvailable, disk 83% used | epyc10 16.97/96 690GB MemAvailable, disk 92% used | epyc13 12.40/96 643GB MemAvailable, disk 70% used | epyc14 8.06/96 502GB MemAvailable, disk 77% used | intel3 3.77/112 861GB MemAvailable, disk 92% used
