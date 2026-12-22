@@ -1,6 +1,7 @@
 """tests for sweep_done.sh (skip check keyed by unit+sha) and driver.sh (wiring, run with stubbed ssh / scp / ot-run)."""
 import os
 import re
+import pytest
 import subprocess
 from pathlib import Path
 
@@ -820,3 +821,24 @@ def test_only_the_value_one_names_the_master(tmp_path):
     for v in ("0", "yes", "true", "2"):
         argv, env, master = _retry_env(tmp_path / ("v" + v), RETRY="1", SWEEP_ALLOW_MASTER=v) if (tmp_path / ("v" + v)).mkdir() is None else (None, None, None)
         assert _go(argv, env).returncode == 3, v
+
+
+def test_a_hard_link_to_the_master_is_refused_too(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    hl = tmp_path / "hardlink.tsv"
+    os.link(master, hl)
+    env["SWEEP_R"] = str(hl)
+    assert _go(argv, env).returncode == 3
+
+
+@pytest.mark.parametrize("val", ["yes", "true", "01", "2", "retry"])
+def test_an_unknown_retry_value_is_refused_not_run_as_a_normal_sweep(tmp_path, val):
+    argv, env, master = _retry_env(tmp_path, RETRY=val)
+    p = _go(argv, env)
+    assert p.returncode == 3 and "is not 0 or 1" in p.stderr and master.read_text() == ""
+
+
+def test_a_refused_run_does_not_create_its_results_file(tmp_path):
+    (tmp_path / "x").mkdir()
+    argv, env, master = _retry_env(tmp_path / "x", RETRY="yes", SWEEP_R=str(tmp_path / "x" / "new_results.tsv"))
+    assert _go(argv, env).returncode == 3 and not (tmp_path / "x" / "new_results.tsv").exists()

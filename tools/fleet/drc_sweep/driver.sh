@@ -63,16 +63,18 @@ RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATC
 ME_HOST=${SWEEP_HOST_ID:-$(hostname -s)-$(head -c 8 /etc/machine-id 2>/dev/null || hostname -f)}; MINE=()
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
 MODE=final; [ "$RETRY" = 1 ] && MODE=ok
-ROSTER=$HOME/sweep2/roster.tsv; touch "$R"
+ROSTER=$HOME/sweep2/roster.tsv
 log(){ echo "$(date -Is) $H $*" >> "$LOG"; }
 # TOOLFIX 12-21 (REVIEW-R99 Y127): the RETRY driver's default output used to be the master results.tsv, and a lane's retry appended four rows to it by default.  A retry (RETRY=1) now refuses the
 # master path unless SWEEP_ALLOW_MASTER=1 names it; the normal sweep keeps its own master.  Point a retry at its own file with SWEEP_R=<file>.
 MASTER=$HOME/sweep2/results.tsv
-if [ "$RETRY" = 1 ] && [ "${SWEEP_ALLOW_MASTER:-0}" != 1 ] && [ "$(realpath -m "$R")" = "$(realpath -m "$MASTER")" ]; then
+case "$RETRY" in 0|1) ;; *) echo "driver.sh: RETRY='$RETRY' is not 0 or 1 (a retry written as yes/true/01 used to run as a normal sweep and append to the master); refused." >&2; exit 3;; esac
+if [ "$RETRY" = 1 ] && [ "${SWEEP_ALLOW_MASTER:-0}" != 1 ] && { [ "$R" -ef "$MASTER" ] || [ "$(realpath -m "$R")" = "$(realpath -m "$MASTER")" ]; }; then
   echo "driver.sh: RETRY=1 would append to the MASTER results file $MASTER; refused. Give the retry its own file (SWEEP_R=<file>) or name the master on purpose (SWEEP_ALLOW_MASTER=1)." >&2
   log "REFUSED RETRY=1 with the master results file $R (set SWEEP_R, or SWEEP_ALLOW_MASTER=1)"
   exit 3
 fi
+touch "$R"
 num(){ case "$1" in ''|*[!0-9]*) return 1;; esac; return 0; }
 MINFREE=${MINFREE:-500}; HARDFLOOR=${HARDFLOOR:-20}
 num "$MINFREE" || { log "WARN MINFREE '$MINFREE' is not a number: using 500"; MINFREE=500; }
