@@ -1717,6 +1717,46 @@
         "existing_port": {
          "type": "string",
          "minLength": 1
+        },
+        "counted_db": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "odb_sha256",
+          "db_port",
+          "relay_cell",
+          "cell_xy_um",
+          "chain_end",
+          "distance_um"
+         ],
+         "properties": {
+          "odb_sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "db_port": {
+           "type": "string",
+           "minLength": 1
+          },
+          "relay_cell": {
+           "type": "string"
+          },
+          "cell_xy_um": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "chain_end": {
+           "type": "string"
+          },
+          "distance_um": {
+           "type": "number",
+           "minimum": 0
+          }
+         }
         }
        }
       }

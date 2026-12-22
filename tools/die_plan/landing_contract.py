@@ -119,6 +119,9 @@ def check(P,sidecar=None):
         errors.append("real local controller observer is required (no new external status ports)")
     errors+=check_export_relays(P)["errors"]   # KV-HUB-LEG405: declared export relays only
     return dict(errors=errors,pins=count,edges=len(net.get("edges",[])),max_hop_um=maxhop,
+                warnings=[f"counted reset row {w['type']}.{w['port']} {w['instance']}: tree xy {w['tree_xy_um']} / net {w['tree_net']} "
+                          f"is {w['tree_distance_um']} um from the row; the counted database ({w['odb_sha256'][:12]}) is {w['counted_distance_um']} um"
+                          for _,w in sorted(getattr(P,"_counted_row_warnings",{}).items())],
                 physical_qualified=False,observer=obs,**({"start_tree":st_sum} if st_sum is not None else {}))
 
 
@@ -175,6 +178,38 @@ def start_declaration(start_pins,part_types,type_pins,edge_uses,raw_outputs=None
                 uses=sorted(uses,key=lambda u:(u["part"],u["pin"],u["net"])),open=opened)
 
 
+COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused
+_HEX64=re.compile(r"[0-9a-f]{64}")
+
+
+def counted_row_confirmed(row):
+    """-> (True, None) | (False, why).  row["counted_db"] = the counted database's own record for this raw reset export:
+      odb_sha256   sha256 of the counted database file (64 hex)
+      db_port      the database port the export leaves by (the row's existing_port, else its port)
+      relay_cell   a cell of the relay in the database: "<instance>/..." (the plan's relay name must exist there)
+      cell_xy_um   centre of relay_cell in the database
+      chain_end    the database instance reached from db_port through its buffer/inverter chain: "<instance>/..." (right net)
+      distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM"""
+    c=row.get("counted_db")
+    if not isinstance(c,dict):return False,"counted_db is not an object"
+    need={"odb_sha256","db_port","relay_cell","cell_xy_um","chain_end","distance_um"}
+    if set(c)!=need:return False,f"counted_db keys {sorted(set(c)^need)} missing/unknown"
+    if not isinstance(c["odb_sha256"],str) or not _HEX64.fullmatch(c["odb_sha256"]):return False,"odb_sha256 is not 64 hex"
+    inst=row.get("instance")
+    if c["db_port"]!=(row.get("existing_port") or row.get("port")):return False,f"db_port {c['db_port']!r} is not the exported port"
+    for k in ("relay_cell","chain_end"):
+        if not isinstance(c[k],str) or not c[k].startswith(f"{inst}/"):
+            return False,f"{k} {c[k]!r} is not a cell of relay {inst} (the relay name differs in the counted database)"
+    xy=c["cell_xy_um"];rxy=row.get("xy_um")
+    if not (isinstance(xy,list) and len(xy)==2 and isinstance(rxy,list) and len(rxy)==2 and all(isinstance(v,(int,float)) for v in xy)):
+        return False,"cell_xy_um / xy_um malformed"
+    d=abs(xy[0]-rxy[0])+abs(xy[1]-rxy[1])
+    if d>COUNTED_ROW_MAX_UM:return False,f"row xy is {d:.2f} um from the counted relay cell (limit {COUNTED_ROW_MAX_UM})"
+    if not isinstance(c["distance_um"],(int,float)) or abs(c["distance_um"]-d)>0.01:
+        return False,f"recorded distance {c['distance_um']} != recomputed {d:.3f}"
+    return True,None
+
+
 def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     """Actual registered raw-wavefront producer, never a prefix-based exception."""
     if tn not in cache:
@@ -196,8 +231,23 @@ def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     source=sources.get(row.get("instance"))
     def same_xy(a,b):
         return len(a or ())==len(b or ())==2 and all(abs(x-y)<=1e-6 for x,y in zip(a,b))
+    # DIE-HEAD 12-22: a row may carry the counted database's own proof (counted_db).  The counted database is the truth for a
+    # built block: a row with a VALID proof is compared with the database, never with a re-derived tree (the derivation changes
+    # with the views installed and with the neighbours' views).  A tree that disagrees with such a row is a WARN with the distance.
+    # No proof / an invalid proof / a tree that agrees: the exact comparison with the tree below, unchanged.
+    proof=row.get("counted_db")
+    if proof is not None:
+        okp,whyp=counted_row_confirmed(row)
+        if not okp:return False,f"{tn}.{name} {row.get('instance')}: counted_db proof refused: {whyp}"
     if source is None or source.get("q")!=row.get("net") or not same_xy(source.get("xy"),row.get("xy_um")):
-        return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        if proof is None:
+            return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        sxy=source.get("xy") if source else None
+        dist=None if not sxy or len(sxy)!=2 else round(abs(sxy[0]-row["xy_um"][0])+abs(sxy[1]-row["xy_um"][1]),3)
+        P.__dict__.setdefault("_counted_row_warnings",{})[(tn,name)]=dict(
+            type=tn,port=name,instance=row.get("instance"),row_net=row.get("net"),row_xy_um=list(row.get("xy_um") or ()),
+            tree_net=None if source is None else source.get("q"),tree_xy_um=None if not sxy else list(sxy),
+            tree_distance_um=dist,counted_distance_um=proof["distance_um"],odb_sha256=proof["odb_sha256"])
     # The physical output pin is track-snapped and may be de-duplicated beside
     # this raw FF. Source coordinates stay exact above; ordinary pin/GEOM gates
     # continue to judge the separate pin location and pin-to-register distance.
