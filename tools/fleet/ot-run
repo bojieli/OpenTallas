@@ -559,14 +559,22 @@ _skip = [s.rstrip("/") for s in (a.get("skip") or []) if s]
 def _seqs(toks):
     t0 = os.path.basename(toks[0]) if toks else ""
     rest = toks[1:]
+    payload = None
     if t0 in ("bash", "sh") and len(rest) >= 2 and _re.fullmatch(r"-[a-z]*c[a-z]*", rest[0]):
+        payload = rest[1]
+    elif t0 == "sg" and len(rest) >= 3 and rest[1] in ("-c", "--command"):
+        payload = rest[2]           # `sg GROUP -c "VAR=x python3 script ..."`: the payload is a shell line like bash -c's; as ONE token its VAR= prefix was split at the first "=" and the rest taken for ONE input path
+    if payload is not None:
         try:
-            lx = _shlex.shlex(rest[1], posix=True, punctuation_chars=True)
+            lx = _shlex.shlex(payload, posix=True, punctuation_chars=True)
             lx.whitespace_split = True
             return list(lx)
         except Exception:
             return list(toks[:1])
     return list(toks)
+
+
+_src = {}          # candidate input path -> the argument token it was taken from (named in the refusal)
 
 
 def _cands(seq):
@@ -600,10 +608,14 @@ def _cands(seq):
         isout = prev == ">" or bool(flag and _OUTFLAG.search(flag.lstrip("-"))) or bool(prev.startswith("-") and _OUTFLAG.search(prev.lstrip("-"))) or cmd in _OUTCMD
         isout = isout or bool(_FMTFLAG.match(flag or prev))
         w = word.strip("\"',;")
+        if _re.search(r"\s", w):
+            prev = "arg"
+            continue                     # a word with white space is a command line or a message, never ONE input path (the sg -c / --opt=value split left such "paths")
         if w.startswith(_ROOTS) and ":" in w:
             w = w.split(":", 1)[0]       # docker -v SRC:DST[:ro] volume spec: only the host side is an input path
         if w.startswith(_ROOTS) and not _re.search(r"[*?\[\]{}$`~]|://", w):
             (made if isout else cand).append(w.rstrip("/"))
+            _src.setdefault(w.rstrip("/"), t)
         prev = "arg"
     return made, cand
 
@@ -633,7 +645,8 @@ for p in dict.fromkeys(cand):
     if p == _tail and os.path.isdir(os.path.dirname(p)):
         out.append(["warn", "last argument %s does not exist yet: taken as the output of the script" % p])
         continue
-    out.append(["refuse", "NOT-RUN SETUP missing input %s" % p])
+    _t = _src.get(p, p)
+    out.append(["refuse", "NOT-RUN SETUP missing input %s" % p + ("" if _t == p or _t.split(":", 1)[0] == p else " (from argument %r: the path does not exist here)" % (_t if len(_t) <= 160 else _t[:157] + "..."))])
 # P-LAUNCH-SETUP-FAIL b11 (COORD 11-27 patterns 2 and 4): (a) RELATIVE input files (file args of grep/cat/head/tail/sed/awk/python3/bash, redirect-in
 # sources, script args after input-ish flags) resolved against --dir (skipped when --dir is not here: spill / autostage), (b) `. FILE` / `source FILE`
 # (a `.` with no file is itself a setup error), (c) an absolute path whose first component is no known root (an empty $VAR expanded).  Files made

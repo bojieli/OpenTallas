@@ -309,3 +309,60 @@ def test_trailing_output_rule_text():
         assert [x[0] for x in r] == ["warn"] and "taken as the output" in r[0][1]
         r = q(["bash", d + "/netjson.sh", d + "/absent_kit", d + "/net/v2.json"])
         assert [x for x in r if x[0] == "refuse" and "absent_kit" in x[1]]
+
+
+# ---- FLEET-FIX 12-21 (gate_t1.launch.log): `sg ubuntu -c "OT_TOOLSTALE_RT=<rt> python3 -I <rt>/tools/... --local"` was ONE token, split at its first "=" into one "path" with spaces
+@needs_r2
+def test_an_sg_c_payload_with_a_var_prefix_is_a_shell_line_not_one_input_path(tmp_path):
+    payload = "OT_TOOLSTALE_RT=%s python3 -I -c pass --die s81 --src %s --out %s/zz_out_dir/gate_t1 --local" % (R2, R2, R2)
+    assert run_local(tmp_path, ["sg", "ubuntu", "-c", payload], str(tmp_path)) == []                      # the repro: refused with 'missing input <rt> python3 -I ...' before
+
+
+@needs_r2
+def test_a_real_missing_input_inside_an_sg_c_payload_still_refuses_and_names_its_argument(tmp_path):
+    miss = R2 + "/zz_pf_x/input.json"
+    r = run_local(tmp_path, ["sg", "ubuntu", "-c", "OT_X=1 python3 -I -c pass --in %s" % miss], str(tmp_path))
+    assert r and r[0][0] == "refuse" and r[0][1] == "NOT-RUN SETUP missing input " + miss
+    r = run_local(tmp_path, ["sg", "ubuntu", "-c", "python3 -c pass --cfg=%s" % miss], str(tmp_path))
+    assert r and r[0][0] == "refuse" and r[0][1].startswith("NOT-RUN SETUP missing input " + miss) and "from argument '--cfg=%s'" % miss in r[0][1]
+    r = run_local(tmp_path, ["sg", "ubuntu", "--command", "cat " + miss], str(tmp_path))
+    assert r and r[0][1] == "NOT-RUN SETUP missing input " + miss
+
+
+@needs_r2
+def test_the_refusal_names_the_argument_it_took_the_path_from(tmp_path):
+    miss = R2 + "/zz_pf_x/input.json"
+    r = run_local(tmp_path, ["python3", "-c", "pass", "--cfg=" + miss], str(tmp_path))
+    assert "from argument '--cfg=%s'" % miss in r[0][1] and "does not exist here" in r[0][1]
+    r = run_local(tmp_path, ["python3", "-c", "pass", "--in", miss], str(tmp_path))
+    assert r[0][1] == "NOT-RUN SETUP missing input " + miss                                    # the token IS the path: nothing to add
+    r = run_local(tmp_path, ["docker", "run", "-v", miss + ":/r:ro", "img"], str(tmp_path))
+    assert ":/r:ro" not in r[0][1]                                                             # a docker volume spec is not echoed
+
+
+@needs_r2
+def test_a_word_with_white_space_is_never_one_input_path(tmp_path):
+    msg = R2 + "/zz_pf_x/input.json is the file to read"
+    assert run_local(tmp_path, ["python3", "-c", "pass", "--msg=" + msg], str(tmp_path)) == []
+    assert run_local(tmp_path, ["python3", "-c", "pass", msg], str(tmp_path)) == []
+
+
+@needs_r2
+def test_an_assignment_prefix_inside_the_payload_is_not_an_input(tmp_path):
+    miss = R2 + "/zz_pf_x/never"
+    assert run_local(tmp_path, ["sg", "ubuntu", "-c", "FOO=%s python3 -c pass" % miss], str(tmp_path)) == []
+    assert run_local(tmp_path, ["sg", "ubuntu", "python3", "-c", "pass"], str(tmp_path)) == []   # not the -c form: unchanged
+
+
+@needs_r2
+def test_sg_without_dash_c_keeps_its_arguments_as_they_were(tmp_path):
+    miss = R2 + "/zz_pf_x/input.json"
+    r = run_local(tmp_path, ["sg", "ubuntu", "cat", miss], str(tmp_path))
+    assert r and r[0][1] == "NOT-RUN SETUP missing input " + miss
+
+
+@needs_r2
+def test_a_very_long_argument_is_shortened_in_the_refusal(tmp_path):
+    miss = R2 + "/zz_pf_x/" + "a" * 400
+    r = run_local(tmp_path, ["python3", "-c", "pass", "--cfg=" + miss], str(tmp_path))
+    assert "..." in r[0][1] and len(r[0][1]) < len(miss) * 2 + 120 and r[0][1].count("a" * 400) == 1
