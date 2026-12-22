@@ -176,8 +176,8 @@ def test_main_defer_still_refuses_a_real_derivedname_fail(tmp_path, monkeypatch)
 
 
 # ------------------------------------------------------------------------------------------------ 3. the gate
-def pending_plan():
-    out, rep = HC.apply_moves(plan(), "T", MOVE, defer=True, **KW)
+def pending_plan(base=None):
+    out, rep = HC.apply_moves((base or plan)(), "T", MOVE, defer=True, **KW)
     out["pending_covered"] = HC.pending_record("0" * 64, "T", rep, 0.5, "out.json.receipt.json")
     return out, rep
 
@@ -259,12 +259,12 @@ def resolved(raw):
     return r
 
 
-def setup(tmp_path, mutate=None, edit=None):
+def setup(tmp_path, mutate=None, edit=None, base=None):
     """-> (BEFORE, the repaired plan still carrying the record, an invariant stand-in, the move receipt)"""
-    before = plan()
+    before = (base or plan)()
     bp = tmp_path / "before.json"
     bp.write_text(json.dumps(before))
-    raw, _rep = pending_plan()
+    raw, _rep = pending_plan(base)
     bsha = hashlib.sha256(bp.read_bytes()).hexdigest()
     raw["pending_covered"] = pc = HC.pending_record(bsha, "T", _rep, 0.5, "moved.json.receipt.json")
     rp = tmp_path / "moved.json.receipt.json"                     # the shape apply_hard_core_move_override writes
@@ -986,7 +986,7 @@ def test_stations_refuse_coincident_registers():
     _regs(both)[1] = [55.0, 9.0]
     _regs(both)[3] = [55.0, 9.0]
     p = R.station_problems(both, b, "T")
-    assert len(p) == 1 and "5 registers on 4 distinct sites (BEFORE 5): coincident registers" in p[0]
+    assert len(p) == 1 and "1 pair(s) of registers share a site (BEFORE 0): two or more registers on one site" in p[0]
     apart = copy.deepcopy(b)                                         # moved onto two distinct new sites: fine
     _regs(apart)[1] = [55.0, 9.0]
     _regs(apart)[3] = [65.0, 9.0]
@@ -999,7 +999,7 @@ def test_stations_refuse_coincident_bit_sites():
     c["partition_types"]["T"]["internal_stations"][0]["bit_sites_um"][2][1] = [77.0, 7.0]
     c["partition_types"]["T"]["internal_stations"][0]["bit_sites_um"][4][0] = [77.0, 7.0]
     p = R.station_problems(c, b, "T")
-    assert len(p) == 1 and "coincident bit sites" in p[0]
+    assert len(p) == 1 and "two or more bit sites on one site" in p[0]
 
 
 def test_stations_refuse_a_swapped_register_order():
@@ -1007,7 +1007,7 @@ def test_stations_refuse_a_swapped_register_order():
     s = copy.deepcopy(b)
     _regs(s)[1], _regs(s)[2] = _regs(s)[2], _regs(s)[1]
     p = R.station_problems(s, b, "T")
-    assert len(p) == 1 and "regs_um[1] sits on the BEFORE site of regs_um[2]" in p[0] and "register order changed" in p[0]
+    assert len(p) == 1 and "registers [1, 2] took each other's BEFORE sites" in p[0] and "register order changed" in p[0]
 
 
 @pytest.mark.parametrize("key", ["launch", "capture"])
@@ -1062,3 +1062,218 @@ def test_allow_file_with_a_utf8_bom_is_read(tmp_path, allow_file):
     allow_file.write_bytes(b"\xef\xbb\xbf" + f"{hashlib.sha256(out.read_bytes()).hexdigest()} COORD 12-22 bom\n".encode())
     fs = G.pending_covered_findings(str(out))
     assert fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:") and "COORD 12-22 bom" in fs[0]
+
+
+# ------------------------------------------------------------------------------------------------ PR (b) 12-22: station endpoints
+END_PATH = "internal_stations[0].from_um"
+
+
+def plan_end():
+    """plan() with station 0's launch endpoint where A's NEW footprint (20..60 x 123..153, +0.5) covers it, as P16's
+    internal_stations[27].from_um under pvg2_p3"""
+    p = plan()
+    p["partition_types"]["T"]["internal_stations"][0]["from_um"] = [25.0, 140.0]
+    return p
+
+
+def end_fixed(r):
+    r["partition_types"]["T"]["internal_stations"][0]["from_um"] = [25.0, 118.0]   # re-derived below the footprint (y < 122.5)
+
+
+def test_without_the_flag_a_covered_endpoint_still_refuses():
+    with pytest.raises(ValueError, match=r"internal_stations\[0\]\.from_um .* inside the new footprint"):
+        HC.apply_moves(plan_end(), "T", MOVE, **KW)
+
+
+def test_defer_lists_a_covered_endpoint_as_station_end():
+    out, rep = HC.apply_moves(plan_end(), "T", MOVE, defer=True, **KW)
+    d = [x for x in rep["pending_covered"] if x["path"] == END_PATH]
+    assert d == [{"class": "station_end", "type": "T", "path": END_PATH, "name": "bus:s6", "xy_um": [25.0, 140.0], "core": "A"}]
+    assert out["partition_types"]["T"]["internal_stations"][0]["from_um"] == [25.0, 140.0]           # left where it was
+    assert HC.defer_class("internal_stations[3].to_um") == "station_end" and HC.defer_class("internal_stations[3].from_um_x") is None
+
+
+# station_move: the endpoint op and index addressing
+def _sm_plan():
+    st = lambda y: {"conn": "bus:p", "from_um": [0.0, y], "to_um": [100.0, y], "regs_um": [[50.0, y]]}   # noqa: E731
+    return {"partition_types": {"T": {"internal_stations": [st(10.0), st(20.0)]}}}
+
+
+def test_station_move_endpoint_op_moves_only_that_endpoint_and_is_idempotent():
+    import station_move as SM
+    raw = _sm_plan()
+    rec = SM.apply(raw, [{"op": "endpoint", "type": "T", "station": 1, "end": "from_um", "to": [5.0, 20.0], "conn": "bus:p"}])
+    ist = raw["partition_types"]["T"]["internal_stations"]
+    assert ist[1]["from_um"] == [5.0, 20.0] and ist[0]["from_um"] == [0.0, 10.0] and ist[1]["regs_um"] == [[50.0, 20.0]]
+    assert rec["endpoints"] == [{"type": "T", "station": 1, "conn": "bus:p", "end": "from_um", "from_um": [0.0, 20.0], "to_um": [5.0, 20.0]}]
+    rec2 = SM.apply(raw, [{"op": "endpoint", "type": "T", "station": 1, "end": "from_um", "to": [5.0, 20.0]}])
+    assert "endpoints" not in rec2                                     # idempotent
+
+
+@pytest.mark.parametrize("op,word", [({"station": 1, "end": "from_um", "to": [1.0, 1.0], "conn": "bus:q"}, "not 'bus:q'"),
+                                     ({"station": 7, "end": "from_um", "to": [1.0, 1.0]}, r"no internal_stations\[7\]"),
+                                     ({"station": 1, "end": "mid_um", "to": [1.0, 1.0]}, "end must be one of"),
+                                     ({"station": 1, "end": "from_um"}, "needs to")])
+def test_station_move_endpoint_op_refuses_bad_ops(op, word):
+    import station_move as SM
+    with pytest.raises(SM.MoveError, match=word):
+        SM.apply(_sm_plan(), [dict(op, op="endpoint", type="T")])
+
+
+def test_station_move_index_addresses_one_of_two_same_conn_rows():
+    import station_move as SM
+    raw = _sm_plan()
+    with pytest.raises(SM.MoveError, match="2 internal_stations rows"):          # as before: a pair needs an index
+        SM.apply(copy.deepcopy(raw), [{"op": "move", "type": "T", "slot": "bus:p", "from": [50.0, 20.0], "to": [60.0, 20.0]}],
+                 taps_fn=lambda r, t: {})
+    SM.apply(raw, [{"op": "move", "type": "T", "slot": "bus:p", "index": 1, "from": [50.0, 20.0], "to": [60.0, 20.0]}],
+             taps_fn=lambda r, t: {})
+    ist = raw["partition_types"]["T"]["internal_stations"]
+    assert ist[1]["regs_um"] == [[60.0, 20.0]] and ist[0]["regs_um"] == [[50.0, 10.0]]
+    with pytest.raises(SM.MoveError, match=r"internal_stations\[0\] is not a row"):
+        SM.apply(raw, [{"op": "move", "type": "T", "slot": "bus:other", "index": 0, "from": [50.0, 10.0], "to": [1.0, 1.0]}])
+
+
+# the derived endpoint site and the chain step
+def test_endpoint_target_is_the_nearest_legal_site_outside_every_core():
+    raw, _rep = pending_plan(plan_end)
+    t = raw["partition_types"]["T"]                                     # A now 20..60 x 123..153, B 120..160 x 20..50
+    q = R.endpoint_target(t, [25.0, 140.0], 0.5)
+    assert q == [19.492, 140.0]                                         # 102 whole 0.054 sites west: just past 19.5 (A + halo)
+    assert not HC.inside(q, HC.rect(t["hard_cores"][0]), 0.5)
+    tiny = {"outline_um": [30.0, 30.0], "hard_cores": [{"inst": "X", "origin_um": [4.0, 4.0], "outline_um": [22.0, 22.0]}]}
+    assert R.endpoint_target(tiny, [15.0, 15.0], 0.5) is None           # no exit inside the outline less the edge
+
+
+def test_endpoint_ops_derives_or_takes_the_callers_op(tmp_path):
+    raw, _rep = pending_plan(plan_end)
+    pc = raw["pending_covered"]
+    ops = R.endpoint_ops(raw, pc)
+    assert ops == [{"op": "endpoint", "type": "T", "station": 0, "end": "from_um", "to": [19.492, 140.0], "conn": "bus:s6"}]
+    mine = tmp_path / "ops.json"
+    mine.write_text(json.dumps([{"op": "endpoint", "type": "T", "station": 0, "end": "from_um", "to": [25.0, 110.0]}]))
+    assert R.endpoint_ops(raw, pc, mine)[0]["to"] == [25.0, 110.0]
+
+
+def test_endpoint_ops_refuses_an_endpoint_with_no_legal_site(monkeypatch):
+    raw, _rep = pending_plan(plan_end)
+    monkeypatch.setattr(R, "endpoint_target", lambda *a, **k: None)
+    with pytest.raises(ValueError, match="no legal endpoint site"):
+        R.endpoint_ops(raw, raw["pending_covered"])
+
+
+def test_chain_has_a_station_end_step_after_the_station_step(tmp_path):
+    raw, _rep = pending_plan(plan_end)
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(raw))
+    so = tmp_path / "ops.json"
+    so.write_text("[]")
+    steps = R.chain_steps(raw["pending_covered"], p, "b.json", tmp_path, station_ops=str(so), stem="o.json")
+    assert [s[0] for s in steps] == ["tap", "start_stage", "station", "station_end"]
+    st = steps[3][1]
+    assert Path(st[2]).name == "station_move.py" and st[3] == steps[2][2] and st[4].endswith("o.json.4_station_end.json")
+    ops = json.loads(Path(st[st.index("--ops") + 1]).read_text())
+    assert ops[0]["op"] == "endpoint" and ops[0]["station"] == 0 and ops[0]["end"] == "from_um"
+
+
+# verify on endpoints
+def test_resolve_passes_a_re_derived_endpoint(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path, edit=end_fixed, base=plan_end)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 0, capsys.readouterr().err
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    it = next(i for i in rc["report"]["items"] if i["class"] == "station_end")
+    assert it["now_xy_um"] == [25.0, 118.0] and it["state"] == "resolved"
+
+
+@pytest.mark.parametrize("to,word", [([25.0, 140.0], "inside the new footprint"),           # left under the moved core (HALO)
+                                     ([130.0, 35.0], "inside hard core B"),                 # moved into an UNMOVED core
+                                     ([25.0, 118.0], "hop to its adjacent register")])      # its register moved out of reach
+def test_resolve_refuses_a_bad_endpoint(tmp_path, capsys, to, word):
+    def edit(r):
+        r["partition_types"]["T"]["internal_stations"][0]["from_um"] = to
+        r["partition_types"]["T"]["internal_stations"][0]["regs_um"] = [[500.0, 100.0]] if "hop" in word else \
+            r["partition_types"]["T"]["internal_stations"][0]["regs_um"]
+    bp, pp, inv, rp = setup(tmp_path, edit=edit, base=plan_end)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert word in capsys.readouterr().err
+
+
+def test_resolve_refuses_a_deleted_endpoint(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path, edit=lambda r: r["partition_types"]["T"]["internal_stations"][0].pop("from_um"), base=plan_end)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert f"ITEMS station_end {END_PATH}" in capsys.readouterr().err
+
+
+def test_endpoint_problems_judges_the_hop_and_every_core_directly():
+    raw, _rep = pending_plan(plan_end)
+    items = raw["pending_covered"]["items"]
+    r = copy.deepcopy(raw)
+    r["partition_types"]["T"]["internal_stations"][0]["from_um"] = [25.0, 118.0]
+    assert R.endpoint_problems(r, "T", items, 0.5) == []
+    r["partition_types"]["T"]["internal_stations"][0]["from_um"] = [125.0, 30.0]
+    assert R.endpoint_problems(r, "T", items, 0.5)[0].startswith(f"ENDPOINTS {END_PATH} = [125.0, 30.0] lies inside hard core B")
+
+
+@pytest.mark.skipif(not KV_PLAN.is_file(), reason="physical/die_plan/qwen_kvsys/die_plan.json not in this checkout")
+def test_real_shaped_endpoint_on_kv3_pv_v3():
+    """real kv3_pv_v3; its station endpoints sit on the outline face (no core can cover them), so one is relocated next to a core
+    as P16's interior internal_stations[27].from_um; the core moves over it (--defer-covered semantics), the endpoint is re-derived
+    by station_move's endpoint op, and every judge passes, the real invariants included"""
+    import station_move as SM
+    tn = "kv3_pv_v3"
+    raw0 = json.loads(KV_PLAN.read_text())
+    before = copy.deepcopy(raw0)
+    e = before["partition_types"][tn]["internal_stations"][0]
+    r = next(HC.rect(h) for h in before["partition_types"][tn]["hard_cores"] if h["inst"] == "pvg0_p3")
+    e["from_um"] = [round(r[2] + 5.0, 3), round((r[1] + r[3]) / 2, 3)]        # 5 um east of pvg0_p3, as found on the real plan
+    moved, rep = HC.apply_moves(before, tn, {"pvg0_p3": (6.048, 0.0)}, 10.8, 0.5, 4.32, defer=True)
+    assert [d["class"] for d in rep["pending_covered"]] == ["station_end"]
+    pc = HC.pending_record("0" * 64, tn, rep, 0.5, "r.json")
+    ops = R.endpoint_ops(moved, pc)
+    assert ops[0]["station"] == 0 and ops[0]["end"] == "from_um"
+    res_ = copy.deepcopy(moved)
+    assert SM.apply(res_, ops)["endpoints"][0]["to_um"] == ops[0]["to"]
+    assert R.station_problems(res_, before, tn) == [] and R.endpoint_problems(res_, tn, pc["items"], 0.5) == []
+    assert R.halo_problems(before, res_, pc) == [] and R.item_problems(res_, tn, pc["items"], (), before)[0] == []
+    assert R.invariant_problems(R.invariants(before, str(KV_PLAN), tn), R.invariants(res_, str(KV_PLAN), tn)) == []
+    left = copy.deepcopy(moved)                                         # not re-derived: still under the core
+    assert R.halo_problems(before, left, pc) and R.endpoint_problems(left, tn, pc["items"], 0.5)
+
+
+# #623 review nits on station registers
+def test_order_a_slide_along_the_channel_passes():
+    b = _five()
+    s = copy.deepcopy(b)
+    _regs(s)[:] = [[x + 10.0, y] for x, y in _regs(s)]                  # every register onto its neighbour's old site, last new
+    assert R.station_problems(s, b, "T") == []
+
+
+@pytest.mark.parametrize("perm", [[1, 2, 0, 3, 4], [4, 3, 2, 1, 0], [0, 1, 4, 3, 2]])
+def test_order_a_rotation_or_reversal_refuses(perm):
+    b = _five()
+    s = copy.deepcopy(b)
+    _regs(s)[:] = [list(_regs(b)[i]) for i in perm]
+    p = R.station_problems(s, b, "T")
+    assert len(p) == 1 and "register order changed" in p[0]
+
+
+def test_sites_within_one_cell_count_as_one_site():
+    b = _five()
+    s = copy.deepcopy(b)                                                # a swap, each 0.002 um off the other's site
+    _regs(s)[1], _regs(s)[2] = [20.002, 1.0], [10.002, 1.0]
+    assert "register order changed" in R.station_problems(s, b, "T")[0]
+    d = copy.deepcopy(b)                                                # a register 0.002 um from its neighbour
+    _regs(d)[2] = [10.002, 1.0]
+    assert "two or more registers on one site" in R.station_problems(d, b, "T")[0]
+    ok = copy.deepcopy(b)                                               # one full site apart: distinct
+    _regs(ok)[2] = [10.054, 1.0]
+    assert R.station_problems(ok, b, "T") == []
+
+
+def test_coincident_face_bit_sites_refuse():
+    b = _five()
+    b["partition_types"]["T"]["internal_stations"][0]["face_bit_sites_um"] = [[1.0, 50.0], [2.0, 50.0]]
+    c = copy.deepcopy(b)
+    c["partition_types"]["T"]["internal_stations"][0]["face_bit_sites_um"][1] = [1.0, 50.0]
+    p = R.station_problems(c, b, "T")
+    assert len(p) == 1 and "two or more bit sites on one site" in p[0]
