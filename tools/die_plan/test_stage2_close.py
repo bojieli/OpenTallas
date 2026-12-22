@@ -209,8 +209,10 @@ def test_queue_lets_the_kit_go_on_a_full_disk(tmp_path):
     (base / "6_final.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "FAKE_DF_AVAIL_GB": "10"})
+                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "FAKE_DF_AVAIL_GB": "10", "HOME": str(tmp_path / "home")})
     assert r.returncode == 4 and "STAGE2-QUEUE-DISK-FREE" in r.stdout and "10 GB free" in r.stdout and not (tmp_path / "heavy.txt").exists()
+    row = (tmp_path / "home" / ".local" / "state" / "ot-stage2" / "results.tsv").read_text().splitlines()[-1].split("\t")
+    assert row[1] == "4" and row[2] == "dp_x" and row[3] == str(kit) and row[4:] == ["GIVEN-UP-DISK", "free_gb=10", "floor_gb=40"]       # the loss is a row in the host ledger
 
 
 def test_queue_keeps_a_waiting_kit_on_a_99_percent_full_disk_with_much_free_space(tmp_path):

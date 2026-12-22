@@ -140,7 +140,12 @@ until ot_s2_take; do
   # DISK GUARD 12-22 (COORD): free space, not a percentage (a 99 %-full 3 TB disk has hundreds of GB free and a sign-off needs 2-4 GB; the 85 % rule dropped every waiting kit
   # on six of seven hosts).  Give up only below OT_STAGE2_DISK_FREE_GB (40) GB free on the kit's filesystem; the line is named so the log search finds it.
   free=$(df -BG --output=avail "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
-  if [ -n "$free" ] && [ "$free" -lt "${OT_STAGE2_DISK_FREE_GB:-40}" ]; then echo "STAGE2-QUEUE-DISK-FREE $N gives the kit up: ${free} GB free on the kit's filesystem (< ${OT_STAGE2_DISK_FREE_GB:-40} GB), stage 2 not run"; exit 4; fi
+  if [ -n "$free" ] && [ "$free" -lt "${OT_STAGE2_DISK_FREE_GB:-40}" ]; then
+    echo "STAGE2-QUEUE-DISK-FREE $N gives the kit up: ${free} GB free on the kit's filesystem (< ${OT_STAGE2_DISK_FREE_GB:-40} GB), stage 2 not run"
+    # the loss must be visible: a kit given up leaves a row in the host ledger (rc 4, GIVEN-UP-DISK, free GB, floor GB) like every other run
+    [ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\tGIVEN-UP-DISK\tfree_gb=%s\tfloor_gb=%s\n' "$(date -u +%FT%TZ)" 4 "$N" "$K" "$free" "${OT_STAGE2_DISK_FREE_GB:-40}" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
+    exit 4
+  fi
   sleep "$POLL"
 done
 ot_s2_needed
