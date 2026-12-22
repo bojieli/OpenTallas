@@ -13,6 +13,7 @@ DISKS = ["/srv/opentallas-scratch2", "/srv/opentallas-scratch"]
 HIST = os.path.expanduser("~/.local/state/disk-rate.json")
 FLOOR_GB, HORIZON_H, WINDOW_S, ALERT_EVERY_S = 50.0, 6.0, 3600, 3600
 AUTO_HOURS = 2.0
+WARN_GB = float(os.environ.get("OT_DISK_WARN_GB", "150"))      # COORD 12-22: a static warning below this many free GB on any scratch disk, whatever the rate (the rate alert needs 15 min of falling history); the 50 GB floor alert stays
 AUTO_SWITCH = os.path.expanduser('~/.config/ot-auto-retire/ON')
 AUTO_WRAPPER = '/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-auto-retire-run.sh'
 
@@ -204,6 +205,18 @@ def save_history(history):
     os.replace(tmp, HIST)
 
 
+def warn_low(h, k, host, disk, free, now):
+    """-> a WARN text once per host+disk per ALERT_EVERY_S while free < WARN_GB (read-only: posts only, no hold, no stop, no retire); re-arms when the disk recovers"""
+    w = h.setdefault("warned", {})
+    if free >= WARN_GB * 1e9:
+        w.pop(k, None)
+        return None
+    if now - w.get(k, 0) < ALERT_EVERY_S:
+        return None
+    w[k] = now
+    return "DISK-WARN %s %s: only %.0f GB free (warning below %.0f GB, alert floor %.0f GB)" % (host, disk, free / 1e9, WARN_GB, FLOOR_GB)
+
+
 def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None):
     now = now or time.time()
     try:
@@ -220,6 +233,11 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
                 (pusher or push_eta)(host, pr[1] if pr else 0.0, now)
                 if not (pr and pr[0] <= STOP_HOURS):
                     (clearer or clear_lane_hold)(host)        # recovered (or never held): the lane hold ends
+            wt = warn_low(h, k, host, disk, free, now)
+            if wt:
+                print(wt)
+                if post:
+                    subprocess.run(["bash", os.path.expanduser("~/coord/bin/post.sh"), "FLEET-OPS-R", wt + " (cron disk_rate.py; read-only)"], capture_output=True, timeout=120)
             lv = level(pr[0] if pr else None)
             prev = h.setdefault("level", {}).get(k, 0)
             if lv > prev:
