@@ -16,6 +16,8 @@ PLAIN = "- 2026-12-21 OWNER go with M11 for all unrouted types.\n"
 USE_NOW = ("- 2026-12-21 OWNER (via COORD, verbatim): \"use M11 immediately for all unrouted types, no prior M9 GRT-only pair is required\" "
            "COORD consequences: arm rows only.\n")
 HEAD = "unit\tdie\tstage1\trecord\todb_sha256\n"
+TYPE = "dsdv_slice_c1x_C__t6"                       # the kit dir name = the tally unit; NEW (the arm dir) is the other token
+UNROUTED_ROW = "%s\tKV\tno\t-\t-\n" % TYPE
 
 
 @pytest.fixture
@@ -25,7 +27,7 @@ def unrouted(prov, monkeypatch):
     rules = root / "hub" / "OWNER-RULES-1206.md"
     rules.write_text("# OWNER RULES\n" + PLAIN)
     tally = root / "hub" / "STAGE1-TALLY.tsv"
-    tally.write_text(HEAD)
+    tally.write_text(HEAD + UNROUTED_ROW + "other_unit\tS81\tyes\t%s\t%s\n" % ("a" * 64, "b" * 64))      # a tally that spells KV and S81 and has the unit with stage1 no
     monkeypatch.setattr(X, "HUB_TALLY", str(tally))
     return root, m11, exc, rules, tally
 
@@ -75,17 +77,54 @@ def test_the_row_expires_after_48_hours_and_a_forged_longer_expiry_grants_nothin
 
 def test_a_unit_with_a_stage1_record_in_the_hub_tally_is_refused(unrouted, capsys):
     root, m11, exc, rules, tally = unrouted
-    tally.write_text(HEAD + "%s\tKV\tyes\t%s\t%s\n" % (NEW, "a" * 64, "b" * 64))
+    tally.write_text(HEAD + "%s\tKV\tyes\t%s\t%s\n" % (TYPE, "a" * 64, "b" * 64))
     before = exc.read_bytes()
     assert run(m11, exc) == 2 and exc.read_bytes() == before
     err = capsys.readouterr().err
     assert "REFUSED (UNROUTED)" in err and "already has a stage-1 record" in err
 
 
-def test_stage1_no_rows_other_dies_and_other_units_do_not_block(unrouted):
+def test_other_dies_and_other_units_do_not_block(unrouted):
     root, m11, exc, rules, tally = unrouted
-    tally.write_text(HEAD + "%s\tKV\tno\t-\t-\n" % NEW + "%s\tHEAD\tyes\t%s\t%s\n" % (NEW, "a" * 64, "b" * 64) + "other_unit\tKV\tyes\t%s\t%s\n" % ("a" * 64, "b" * 64))
-    assert run(T.Path(str(unrouted[1])), exc) == 0
+    tally.write_text(HEAD + UNROUTED_ROW + "%s\tHEAD\tyes\t%s\t%s\n" % (TYPE, "a" * 64, "b" * 64) + "other_unit\tKV\tyes\t%s\t%s\n" % ("a" * 64, "b" * 64))
+    assert run(m11, exc) == 0                                                    # a routed unit of ANOTHER die with the same name, and another unit of the die: no matter
+
+
+YES = "%s\tKV\tyes\t%s\t%s\n" % (TYPE, "a" * 64, "b" * 64)
+
+
+@pytest.mark.parametrize("why,die,rows,msg", [
+    ("die spelled in lower case", "kv", UNROUTED_ROW, "is no die of the hub tally"),
+    ("die with a leading blank", " KV", UNROUTED_ROW, "is no die of the hub tally"),
+    ("the long die name", "qwen_kvsys", UNROUTED_ROW, "is no die of the hub tally"),
+    ("a die the tally does not know", "XYZ", UNROUTED_ROW, "is no die of the hub tally"),
+    ("a header-only tally", "KV", "", "tally has no rows"),
+    ("the unit is not a tally unit", "KV", "some_other_unit\tKV\tno\t-\t-\n", "has no KV row for"),
+    ("the unit's row says nothing about stage1", "KV", "%s\tKV\t\t-\t-\n" % TYPE, "not 'no'"),
+    ("the unit's row says stage1 maybe", "KV", "%s\tKV\tmaybe\t-\t-\n" % TYPE, "not 'no'"),
+    ("one row no, one row yes (yes second)", "KV", UNROUTED_ROW + YES, "already has a stage-1 record"),
+    ("one row yes, one row no (yes first)", "KV", YES + UNROUTED_ROW, "already has a stage-1 record"),
+    ("one row no, one row blank", "KV", UNROUTED_ROW + "%s\tKV\t \t-\t-\n" % TYPE, "not 'no'"),
+])
+def test_the_tally_must_positively_say_stage1_no_for_the_unit_under_this_die_spelling(unrouted, capsys, why, die, rows, msg):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + rows)
+    before = exc.read_bytes()
+    assert run(m11, exc, die=die) == 2 and exc.read_bytes() == before, why
+    err = capsys.readouterr().err
+    assert "REFUSED (UNROUTED)" in err and msg in err, err
+
+
+def test_a_short_tally_row_without_a_stage1_value_refuses(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + "%s\tKV\n" % TYPE)
+    assert run(m11, exc) == 2 and "REFUSED (UNROUTED)" in capsys.readouterr().err
+
+
+def test_the_arm_dir_token_alone_is_enough_when_the_tally_names_it(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + "%s\tKV\tno\t-\t-\n" % NEW)
+    assert run(m11, exc) == 0
 
 
 @pytest.mark.parametrize("content", [None, "", "no header here\n", "unit\tdie\n"])
@@ -98,7 +137,7 @@ def test_an_unreadable_or_malformed_tally_fails_closed(unrouted, capsys, content
 def test_the_owner_rules_reference_must_exist_and_allow_m11(unrouted, capsys):
     root, m11, exc, rules, tally = unrouted
     rules.write_text("# OWNER RULES\n" + USE_NOW)                                                    # the 12-21 line that matches no ALLOW form and holds negations: fails closed
-    assert run(m11, exc) == 2 and "REFUSED (OWNER-WAIVER)" in capsys.readouterr().err
+    assert run(m11, exc) == 2 and "REFUSED (UNROUTED)" in capsys.readouterr().err
     rules.write_text("# OWNER RULES\n- 2026-12-20 OWNER go with M11 for all unrouted types.\n")      # another date
     assert run(m11, exc) == 2
     rules.write_text("# OWNER RULES\n")
@@ -174,3 +213,103 @@ def test_a_copy_of_the_kit_with_the_same_placement_does_not_inherit_a_second_arm
     assert run(m11, exc) == 0
     copy = make_kit(root / "copy_arm", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
     assert run(copy, exc) == 2                                                                      # same macro_place sha256 as the row's bind: DUP
+
+
+# ---- N1: the reference is specific to the unrouted order, with its own refusal text
+def test_the_12_18_entry_does_not_pass_for_the_unrouted_order(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text(PROV_RULES)                                                                    # "go with M11 immediately for all these types": did not waive the M9 pair
+    before = exc.read_bytes()
+    assert run(m11, exc, ref="OWNER 12-18") == 2 and exc.read_bytes() == before
+    err = capsys.readouterr().err
+    assert "REFUSED (UNROUTED)" in err and "--owner-unrouted" in err and "--owner-waiver" not in err and "unrouted" in err
+
+
+def test_the_refusal_text_of_the_other_paths_is_unchanged(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    with pytest.raises(X.Refused) as e:
+        X.check_owner_ref(X.hub_fs(__import__("subprocess").run), "OWNER 99-99")
+    assert e.value.code == "OWNER-WAIVER" and "--owner-waiver" in str(e.value)
+    assert "go with M11" in X.check_owner_ref(X.hub_fs(__import__("subprocess").run), "OWNER 12-21")      # the plain `go with M11` line passes where nothing more is required
+
+
+# ---- F2: renewal
+def renew(m11, exc, **kw):
+    return run(m11, exc, "--renew", **kw)
+
+
+def expire(exc):
+    """rewrite the row's expiry to the past (a copy of the row 49 h later): the hold then grants nothing"""
+    b = H.parse_bind(last(exc)[2])
+    exc.write_text(exc.read_text().replace(b["expires"], "2020-01-01T00:00:00Z"))
+
+
+def test_a_renewal_after_48_h_binds_the_same_kit_again_and_stays_uncounted(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    old_bind = H.parse_bind(last(exc)[2])
+    expire(exc)
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and run(m11, exc) == 2          # the first row is spent and a second plain add is a DUP
+    assert renew(m11, exc) == 0, capsys.readouterr().err
+    row = last(exc)
+    nb = H.parse_bind(row[2])
+    assert H.refusal(str(m11), BUILD, env={}) == "" and nb["kit"] == old_bind["kit"] and nb["sha"] == old_bind["sha"] and nb["expires"] > "2026"
+    assert row[4] == X.UNROUTED_COUNTED and "RENEWAL" in row[2] and "renews row sha256 " in row[2]
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import tally_marks
+    assert NEW not in {u for u, *_ in tally_marks.m10_m11_exceptions(exc.parent)}                  # never counted
+    assert exc.read_text().count(NEW + "\tM11") == 2                                                # append-only: both rows are in the file
+
+
+def test_a_renewal_is_a_dry_run_by_default(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    expire(exc)
+    before = exc.read_bytes()
+    assert renew(m11, exc, write=False) == 0 and exc.read_bytes() == before and H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_a_renewal_needs_the_tally_to_still_say_stage1_no(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    expire(exc)
+    tally.write_text(HEAD + "%s\tKV\tyes\t%s\t%s\n" % (TYPE, "a" * 64, "b" * 64))               # the type routed meanwhile
+    before = exc.read_bytes()
+    assert renew(m11, exc) == 2 and exc.read_bytes() == before and "already has a stage-1 record" in capsys.readouterr().err
+
+
+def test_a_renewal_runs_every_check_of_the_first_row_again(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    expire(exc)
+    rules.write_text("# OWNER RULES\n")
+    assert renew(m11, exc) == 2                                                                     # the OWNER-RULES entry is gone
+    rules.write_text("# OWNER RULES\n" + PLAIN)
+    tally.unlink()
+    assert renew(m11, exc) == 2                                                                     # the tally is unreadable
+    tally.write_text(HEAD + UNROUTED_ROW)
+    assert renew(m11, exc, die="kv") == 2                                                           # another die spelling
+
+
+def test_only_an_existing_unrouted_row_renews(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert renew(m11, exc) == 2 and "only an unrouted arm row" in capsys.readouterr().err             # no row at all
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "abandoned", "--file", str(exc), "--write"]) == 0
+    assert renew(m11, exc) == 2 and "only an unrouted arm row" in capsys.readouterr().err             # a struck unit stays struck
+
+
+def test_a_renewal_of_another_kit_or_placement_is_refused(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    expire(exc)
+    other = make_kit(root / "other_arm", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
+    assert renew(other, exc) == 2 and "keeps the same kit" in capsys.readouterr().err                   # another kit dir (same name, other path)
+    (Path(str(m11)) / "macro_place.tcl").write_text("# another placement\n")
+    assert renew(m11, exc) == 2 and "keeps the same kit" in capsys.readouterr().err                     # the same dir, another macro_place sha256: a new arm
+
+
+def test_renew_needs_the_unrouted_flag(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rc = X.main(["add", "--kit", str(m11), "--m9-kit", str(m11), "--coord-ref", "C", "--file", str(exc), "--renew", "--unit", NEW])
+    assert rc == 2 and "--renew goes with --owner-unrouted" in capsys.readouterr().err
