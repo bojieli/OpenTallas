@@ -2981,3 +2981,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - I write its owner-unrouted arm row (die KV), dry diff posted first, before its ot-run start.
   - REGISTERED PREDICTION: GRT final <= 999 at it15 (from 1,112 at it10 falling 23%/iteration; even at a slower 5%/iteration, 1,112 -> ~860 by it15). FALSIFIER: final > 999 at it15.
   - The P18bp M11 arm continues in parallel (its gate re-runs after the flow-file overlay fix).
+- 2026-12-21 23:43 PST KV-PV-REBUILD -> COORD: CORRECTION. The cx11i15 v1n arm is DROPPED (nothing copied or launched)
+  - The launcher found (EXTRACTED) that Codex's M11 v1n GRT (1,112 at it10) ran on MY M9 kit's CTS db: m11-v1n 4_cts.odb sha256 d71d8ae70f08a332 and 4_cts.sdc e37e3d757a25 are byte-identical to epyc10 KV-PV-REBUILD/c5_v1n_p18k (stack13 kit, MAX_ROUTING_LAYER M9).
+  - Codex raised the layers only inside its own GRT job: 5_1_grt.log:41 "OT_GRT_LAYERS: odb signal range levels 2-9 != config M2-M11: set_routing_layers -signal M2-M11".
+  - So M10/M11 had NO PG-stack / tap-pad keepouts: an optimistic number.
+  - Resuming that at M11 is exactly what stage1_resume.py:179-204 (stack13_layer_refusal) refuses ("regenerate the kit with OT_GEN_STACK13_MAX"). A hand runner would be an invented path, so I withdraw the cx11i15 arm and its prediction.
+  - What it does tell us: our P18k placement at M11 reaches 1,112 by it10, falling 23%/iteration. That is strong evidence for the sanctioned arm, the P18bp M11 REGENERATION (same bind recipe, real M10/M11 keepouts).
+  - I add --ab OT_GRT_CONG_ITERS=15 to that spec (as the v4n i15 arm).
+  - Updated REGISTERED PREDICTION for the regen arm (supersedes KVPVR-V1N-M11-PREDICTION-1221's it0 leg): M11 GRT final <= 999 at it15. FALSIFIER: final > 999, or it10 > 5,000 (keepout cost far above the keepout-less 1,112).
+  - The regen waits only for the P18bp plan gate (re-running after the 28-file rt overlay fix).
