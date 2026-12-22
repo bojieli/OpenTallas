@@ -9,7 +9,7 @@ The RTL checks availability and conflicts as faults only; the bench requires eve
 
 Golden: results/arch/qwen_tp8_1012/SPEC.md section 3 via tools/hdc_golden (same as tools/qwen_coll_tp8_bench.py):
   Pp = part(p, die 0) + part(p, die 1);  sum = ((P0 + P1) + P2) + P3;  all-gather word k = TP8 rank k mod 8, index k / 8.
---mutant-define D (OT_TP8S_MUT_OWNER / _GATHER / _RANK / _RLAT): some positive case must FAIL.
+--mutant-define D (OT_TP8S_MUT_OWNER / _GATHER / _RANK / _RLAT / _PFX with --pf-pipe): some positive case must FAIL.
 Exit 0 iff every case passes (positive cases exact; fault cases raise their fault class)."""
 import argparse
 import hashlib

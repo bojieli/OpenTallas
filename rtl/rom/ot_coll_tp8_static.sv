@@ -281,7 +281,11 @@ module ot_coll_tp8_static #(
             else begin pvo_q[gs] <= pf_v_o[gs]; peo_q[gs] <= pf_e_o[gs]; end
     end endgenerate
     assign ps_sum = pfo_q; assign ps_v = pvo_q; assign ps_e = peo_q;
+`ifdef OT_TP8S_MUT_PFX
+    localparam integer PFX = 0;           // mutant: the token is not delayed with the data -> the bench must go red
+`else
     localparam integer PFX = 1;
+`endif
 `else
     assign ps_sum = pf_sum_o; assign ps_v = pf_v_o; assign ps_e = pf_e_o;
     localparam integer PFX = 0;
