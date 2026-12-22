@@ -178,7 +178,8 @@ def start_declaration(start_pins,part_types,type_pins,edge_uses,raw_outputs=None
                 uses=sorted(uses,key=lambda u:(u["part"],u["pin"],u["net"])),open=opened)
 
 
-COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused
+COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused.
+#                           A SCREEN chosen by DIE-HEAD 12-22 (the 167 HEAD rows: 154 within it), NOT an electrical or wire-length limit; the timing row was not measured
 _HEX64=re.compile(r"[0-9a-f]{64}")
 
 
