@@ -91968,3 +91968,13 @@ intel3: ok
 - 2026-12-22 05:02 PST c5 13-layer GRT (measured, private DO_NOT_COUNT): overflow 0 all layers M4-M11, usage 0.05% max; c4 1565 overflow was blanket abstract OBS of hgi_v4 (1243) + hgi_v3 (172) over landing nets = my own gap (no wire dump), stripped in c5. OPTIMISTIC: 20 types without wire data. Settle 796 plan copy: DIE-KV/r1222/plan796 (receipt, sha 85dccdba; adopted_plans.json in rt/current already 85dccdba on all hosts). c3 9-layer final: overflow M7 59962 M8 169211 (stopped at 50).
 - 2026-12-22 05:03 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-679064-1797944576 on outgoing-giraffe: rc=1 after 11 s, ended 13:03:02, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/pc/t5_R4.log, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=TOOL-TRACEBACK cause=NameError: name 'env' is not defined
 - 2026-12-22 05:03 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-679073-1797944576 on outgoing-giraffe: rc=1 after 11 s, ended 13:03:02, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/pc/kv512_D2.log, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=TOOL-TRACEBACK cause=NameError: name 'env' is not defined
+- 2026-12-22 05:03 PST FLEET HOSTS TABLE 2026-12-22 05:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 598 / 1007 | 2735 | 146.98 / 96 | ? / ? | -
+  epyc8 | 310 / 1007 | 110 | 165.86 / 96 | ? / ? | -
+  epyc9 | 322 / 1007 | 546 | 156.29 / 96 | ? / ? | -
+  epyc10 | 231 / 1007 | 167 | 74.60 / 96 | ? / ? | -
+  epyc13 | 379 / 1007 | 638 | 238.92 / 96 | ? / ? | -
+  epyc14 | 347 / 1007 | 444 | 171.46 / 96 | ? / ? | -
+  intel3 | 269 / 1007 | 470 | 169.88 / 112 | ? / ? | -
+  intel2 | 953 / 1007 | 320 | 10.81 / 112 | ? / ? | -
