@@ -90495,3 +90495,5 @@ epyc10: codex-svchi-dpl1.service,codex-svchi-dpl5.service
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 01:27 PST trend: intel3 scratch2 564107 MB.
+- OPS-LANE 01:27 PST epyc13 canary 256 MB dsync: 25.116395330 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
