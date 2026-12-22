@@ -531,6 +531,19 @@ def check_geometry(P, R):
         chan += max(0.0, r[2] - r[0]) * max(0.0, r[3] - r[1])
         if "ports" in c:
             vert = (r[2] - r[0]) < (r[3] - r[1])            # vertical channel: wires cross it horizontally
+            _bt = c.get("between") or []
+            if len(_bt) == 2 and _bt[0] in rects and _bt[1] in rects:
+                # the partitions the channel lies between decide the orientation (a gap wider than the
+                # partitions are tall, e.g. s_1N_x06 | s_2N_x06 after a refloor, is still a vertical channel)
+                _a, _b = rects[_bt[0]], rects[_bt[1]]
+                _xsep = _a[2] <= _b[0] + EPS or _b[2] <= _a[0] + EPS
+                _ysep = _a[3] <= _b[1] + EPS or _b[3] <= _a[1] + EPS
+                _xov = min(_a[2], _b[2]) - max(_a[0], _b[0]) > EPS
+                _yov = min(_a[3], _b[3]) - max(_a[1], _b[1]) > EPS
+                if _xsep and _yov and not _ysep:
+                    vert = True
+                elif _ysep and _xov and not _xsep:
+                    vert = False
             along, wdir = ((r[3] - r[1]), "H") if vert else ((r[2] - r[0]), "V")
             tr = sum(along / P.layers[L]["pitch_um"] for L in c["layers"] if P.layers[L]["dir"] == wdir)
             bits = sum(S.port_pins_count(P.ports[q]) for q in c["ports"])
