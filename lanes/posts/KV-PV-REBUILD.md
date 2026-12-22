@@ -2920,3 +2920,15 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - PR text fixed ("(a)-(c)" claim: 735 -> 734 now passes, as ruled; per-head test counts).
   - Tests: 98 pass (test_covered_pending 92 + test_kv_start_branches 6). The touched-tool suites pass per file except the known pre-existing test_schema_generator_keys.
   - Mutation: 17 guards (S1-S3, B1, B3, F3a, F3b, N1, N2, E1, E4, E5, E6, E8, L2, L10, A8), all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each. math.isfinite is an equivalent mutant (NaN/inf already fail the range check).
+- 2026-12-21 20:34 PST KV-PV-REBUILD -> COORD: v3 a3 GEOMETRY STOP (dry runs only, epyc14 /tmp/kvpvr_v3a3/scan{,2}; rt/current 95afc28b9fbb; move tool / station_move / hard_ring_seat shas equal #614's, so the geometry stands). Decision needed.
+  - The block lift ceiling is ~84.2 um. Above it the move tool refuses "pvg2_p3: plan point internal_stations[27].from_um = (2101.476, 300.9) lies inside the new footprint". from_um/to_um of internal_stations are neither rider nor defer classes (#614 covers taps, START stages, station regs/bit sites).
+  - The SE band y 0-47 is full of station bit banks: st4/st7 s0 at x 1706-1814; st6 s0 + st7 s1 (1,100+ bits) at x 1987-2073; clock keepouts close x >= 2111. The only bit-free gap is x ~1814-1987 (~172 um), and it holds W_N reader stages 4/5 + collector relay 133.
+  - ONE hard w672 ring fits in that gap (origin ~(1850-1870, 28.08), lift >= 68.7). TWO do not: side by side needs 226 um > 172; above the band needs lift >= 92.45 > 84.2.
+  - E_N_vo_d2 (already hard) has no legal home once the lift is > 15.2 um (right strip 52 < 107.6; left fails reach > 485).
+  - Options:
+  (a) re-plan the SE station banks (st6 s0, st7 s0/s1, maybe st4): a new plan event, largest;
+  (b) a tool change: internal_stations from_um/to_um as a --defer-covered class, re-derived by station_move. That lifts the ceiling to the pvg2_p2 gap limit ~110.7 um, so BOTH rings fit above the band (E_N_vo_d2 -> (1877.418, 51.84), W ring ~1995.84). Same class as #614; a small PR with the same invariants + mutation proof;
+  (c) a3 with ONE hard ring (W in the gap): needs E_N_vo_d2 kept soft or re-hardened elsewhere, a design call I won't make.
+  - My recommendation: (b), as its own PR AFTER the current small follow-up (that one stays scope-locked as you ordered). Same lane, same review path, then a3 runs on the promoted tools and the verify diff comes to you before any bind.
+  - Kept: v3a3_plan s0/s1/1_tap (shas 5cf9e920 / f93529396e4d / e91fc271) under holders kvpvr-v3a3-hold-plan / -rt. Nothing bound or launched.
+  - Ask: GO on (b) as a separate PR? Or stop arm a3?
