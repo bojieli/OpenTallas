@@ -6,14 +6,20 @@
 // (as in test/tb_svc_pv_drain.sv) that returns the 8 P.V beats of a job with data hashed from (job, beat, tile, head).
 // Per job: random start offset of the beats (PVO), stride 1 or 2 between beats, random p-phase, random wait before the next
 // job (so the next job can start while the drain runs, or after), warm resets mid-job.  Every output of f and m compared every
-// cycle (m must equal f); mm must differ.  MODE 0 = fixed offset 100 and full wait (quick path), MODE 1 = randomised.
+// cycle (m must equal f); mm must differ.  MODE 0 = fixed offset 100 and full wait (quick path), MODE 1 = randomised (also
+// outside the contract: faults 6/19/22 etc. are expected), MODE 2 = random but LEGAL (MEASURED boundary: beat 0 written at pvo 1022 is exactly one cycle before the first drain slot = the only
+// legal alignment where the write bypass is observable; pvo 1023 gives fault 19 'beat not produced at its slot'; resets every job because
+// the rt2 calendar phase must be aligned to the job, else fault 12): offsets and strides from +pvolo/+pvohi/+strmax
+// (defaults 990..1022 with 1022 pinned in 1 job of 4, stride 1..2), next job only after done, resets only between jobs, and the run FAILS if any fault bit is set.
+// Fault bits are sticky observation flags of dsdv_svc_att: they gate no output and no data (grep fc in the module), so equality in
+// a faulty cycle is real equality, but only fault-free cycles count as in-contract: err_clean / err_mm_clean count those.
 module tb_svc_att_pvq_lock;
     parameter integer NJOB = 400;
     parameter integer MODE = 1;
     integer SEED = 1;
     reg clk = 0; always #0.5 clk = ~clk;
     reg rst_n = 0, qv = 0; reg [511:0] q = 0;
-    integer cyc = 0, err = 0, err_mm = 0, chk = 0, first_err = -1, first_mm = -1, job_no = 0, nrst = 0, ndone = 0, nfault = 0;
+    integer pvolo = 990, pvohi = 1022, strmax = 2, waitdone = 0, err_clean = 0, err_mm_clean = 0, chk_clean = 0, cyc = 0, err = 0, err_mm = 0, chk = 0, first_err = -1, first_mm = -1, job_no = 0, nrst = 0, ndone = 0, nfault = 0;
     integer pvo = 100, pvstride = 1;
     reg [31:0] rng;
     function automatic [31:0] rnd(); rng = rng ^ (rng << 13); rng = rng ^ (rng >> 17); rng = rng ^ (rng << 5); rnd = rng; endfunction
@@ -42,15 +48,16 @@ module tb_svc_att_pvq_lock;
     task automatic word(input [511:0] w); @(negedge clk); qv = 1; q = w; endtask
     task automatic gap; @(negedge clk); qv = 0; q = 0; repeat (4) @(negedge clk); endtask
     function automatic [511:0] hdr(input integer typ, input integer len); reg [511:0] h; h = 0; h[511:508] = 4'(typ); h[503] = 1; h[491:480] = 12'(len); return h; endfunction
-    integer w, j, wait_n, p;
+    integer w, j, wait_n, p, tmo;
+    integer ev [0:31]; reg [31:0] prev_fc = 0; integer ib;
     reg [511:0] h;
     initial begin
-        if ($value$plusargs("seed=%d", SEED)) ; rng = 32'h9E37_79B9 ^ SEED;
+        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
         repeat (4) @(negedge clk); rst_n = 1;
         for (job_no = 1; job_no <= NJOB; job_no++) begin
             p = (MODE == 0) ? job_no % 2 : rnd() % 2;
-            pvo = (MODE == 0) ? 100 : 20 + rnd() % 120; pvstride = (MODE == 0) ? 1 : 1 + rnd() % 2;
-            if (MODE == 0 || rnd() % 3 == 0) begin @(negedge clk); qv = 0; rst_n = 0; repeat (4) @(negedge clk); rst_n = 1; nrst++; end
+            pvo = (MODE == 0) ? 100 : (MODE == 2) ? ((rnd() % 4 == 0) ? pvohi : pvolo + rnd() % (pvohi - pvolo + 1)) : 20 + rnd() % 120; pvstride = (MODE == 0) ? 1 : (MODE == 2) ? 1 + rnd() % strmax : 1 + rnd() % 2;
+            if (MODE == 0 || (MODE == 1 && rnd() % 3 == 0) || MODE == 2) begin @(negedge clk); qv = 0; rst_n = 0; repeat (4) @(negedge clk); rst_n = 1; nrst++; end
             h = hdr(12, 0); h[32] = 1; word(h); gap();
             h = hdr(2, 0); h[98:89] = 32; word(h); gap();
             h = hdr(7, 2); h[19:10] = 32; word(h);
@@ -62,21 +69,26 @@ module tb_svc_att_pvq_lock;
             repeat (p) @(negedge clk);
             h = hdr(13, 0); h[15:0] = 64; h[31:16] = 1024; word(h); gap();
             wait_n = (MODE == 0) ? 1100 : 150 + rnd() % 1000;
+            if (MODE == 2) begin tmo = 0; while (!f_o[29] && tmo < 3000) begin @(negedge clk); tmo++; end if (tmo >= 3000) waitdone++; wait_n = rnd() % 30; end
             if (MODE == 1 && rnd() % 6 == 0) begin repeat (rnd() % wait_n) @(negedge clk); rst_n = 0; nrst++; repeat (1 + rnd() % 40) @(negedge clk); rst_n = 1; end
             repeat (wait_n) @(negedge clk);
         end
         repeat (1500) @(negedge clk);
-        $display("PVQ_LOCK seed=%0d mode=%0d jobs=%0d cycles=%0d checks=%0d warm_resets=%0d done_cycles=%0d fault_cycles=%0d", SEED, MODE, NJOB, cyc, chk, nrst, ndone, nfault);
+        $display("PVQ_LOCK seed=%0d mode=%0d jobs=%0d cycles=%0d checks=%0d warm_resets=%0d done_cycles=%0d fault_cycles=%0d done_timeouts=%0d", SEED, MODE, NJOB, cyc, chk, nrst, ndone, nfault, waitdone);
+        $display("PVQ_LOCK_CLEAN fault_free_checks=%0d macro_mismatch_fault_free=%0d mutant_mismatch_fault_free=%0d", chk_clean, err_clean, err_mm_clean);
+        for (ib = 0; ib < 32; ib++) if (ev[ib] != 0) $display("PVQ_LOCK_FAULT_EVENTS bit=%0d first_set_events=%0d", ib, ev[ib]);
         $display("%s macro form vs flop form: mismatching cycles=%0d first=%0d", err == 0 ? "PASS" : "FAIL", err, first_err);
         $display("%s mutant (macro read one cycle late) vs flop form: mismatching cycles=%0d first=%0d", err_mm != 0 ? "CAUGHT" : "MISSED", err_mm, first_mm);
         $finish;
     end
     always @(posedge clk) begin
         cyc <= cyc + 1;
+        prev_fc <= f_fc; for (ib = 0; ib < 32; ib++) if (rst_n && f_fc[ib] && !prev_fc[ib]) ev[ib] = ev[ib] + 1;
         if (rst_n) begin
             chk = chk + 1;
             if (f_all !== m_all) begin err = err + 1; if (first_err < 0) first_err = cyc; end
             if (f_all !== mm_all) begin err_mm = err_mm + 1; if (first_mm < 0) first_mm = cyc; end
+            if (f_fc == 0) begin chk_clean = chk_clean + 1; if (f_all !== m_all) err_clean = err_clean + 1; if (f_all !== mm_all) err_mm_clean = err_mm_clean + 1; end
             if (f_o[29]) ndone = ndone + 1;
             if (f_o[42]) nfault = nfault + 1;
         end

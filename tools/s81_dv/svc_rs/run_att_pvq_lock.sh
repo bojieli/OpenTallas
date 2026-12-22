@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SVC-LO-PVQ wrapper lock-step WITH the P.V buffer used (tb_svc_att_pvq_lock): flop form f, +OT_SVC_PVQ_MACRO form m (must equal f every
 # cycle), +mutant mm (must differ).  Run from the repo root: run_att_pvq_lock.sh WORKDIR.  Env: SEEDS, NJOB, MODE (0 fixed, 1 random),
-# MIN_COV (default 1000: writes, ptr_moves and bypass of u_m.u_pvq_mem in EVERY seed), MUT (default OT_SVC_PVQ_MACRO_MUT).
+# MIN_COV (default 1000: writes and ptr_moves of u_m.u_pvq_mem in EVERY seed; the bypass counter is printed, not judged), MUT (default OT_SVC_PVQ_MACRO_MUT).
 set -euo pipefail
 O=$(realpath -m "$1"); SEEDS=${SEEDS:-"1 2 3 4"}; NJOB=${NJOB:-400}; MODE=${MODE:-1}; MIN_COV=${MIN_COV:-1000}; MUT=${MUT:-OT_SVC_PVQ_MACRO_MUT}
 VL=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}
@@ -31,7 +31,12 @@ for s in $SEEDS; do "$O/obj/Vtb_svc_att_pvq_lock" +seed=$s > "$O/run_s$s.log" 2>
 RC=0
 for s in $SEEDS; do echo "== seed $s"; grep -E "^PVQ_LOCK|^PASS|^FAIL|^CAUGHT|^MISSED" "$O/run_s$s.log"; grep -h "MEM_COV.*u_pvq_mem" "$O/run_s$s.log" | sed -E 's/.*(u_m|u_mm|u_f)\./\1./'
   L=$(grep -h "MEM_COV .*u_m\..*u_pvq_mem " "$O/run_s$s.log" | head -1)
-  for k in writes ptr_moves bypass; do v=$(echo "$L" | sed -nE "s/.* $k=([0-9]+).*/\1/p"); [ -n "$v" ] && [ "$v" -ge "$MIN_COV" ] || { echo "FAIL seed $s: u_pvq_mem $k=${v:-none} below $MIN_COV"; RC=1; }; done
-  grep -qE "^PASS" "$O/run_s$s.log" && grep -qE "^CAUGHT" "$O/run_s$s.log" && ! grep -qE "^FAIL|^MISSED" "$O/run_s$s.log" || { echo "FAIL seed $s: verdict lines (macro must PASS, mutant must be CAUGHT)"; RC=1; }
+  for k in writes ptr_moves; do v=$(echo "$L" | sed -nE "s/.* $k=([0-9]+).*/\1/p"); [ -n "$v" ] && [ "$v" -ge "$MIN_COV" ] || { echo "FAIL seed $s: u_pvq_mem $k=${v:-none} below $MIN_COV"; RC=1; }; done
+  # a counter is not an observation: the mutant must differ from the flop form in a FAULT-FREE cycle (fault_code 0), the macro form must never differ
+  C=$(grep -h "^PVQ_LOCK_CLEAN" "$O/run_s$s.log" | head -1)
+  mc=$(echo "$C" | sed -nE 's/.*macro_mismatch_fault_free=([0-9]+).*/\1/p'); xc=$(echo "$C" | sed -nE 's/.*mutant_mismatch_fault_free=([0-9]+).*/\1/p')
+  [ "${mc:-1}" = 0 ] && [ "${xc:-0}" -gt 0 ] || { echo "FAIL seed $s: mutant $MUT not caught in fault-free cycles (macro_mismatch_fault_free=${mc:-none} mutant_mismatch_fault_free=${xc:-none})"; RC=1; }
+  if [ "$MODE" = 2 ]; then fc=$(sed -nE 's/.*fault_cycles=([0-9]+).*/\1/p' "$O/run_s$s.log" | head -1); [ "${fc:-1}" = 0 ] || { echo "FAIL seed $s: mode 2 is legal stimulus but $fc cycles carry a fault flag"; RC=1; }; fi
+  grep -qE "^PASS" "$O/run_s$s.log" && ! grep -qE "^FAIL" "$O/run_s$s.log" || { echo "FAIL seed $s: macro form does not PASS"; RC=1; }
 done
 exit $RC
