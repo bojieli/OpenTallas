@@ -437,7 +437,7 @@ PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.c
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
-                           "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
+                           "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
 
 def _common_flow(source, name):
@@ -2671,6 +2671,11 @@ def run_pg_connectivity(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
             if result.get("reason"):
                 stale["reason"] += " " + str(result["reason"])
             return stale
+        try:                  # DIE-PG-FLOW 12-22: a result with ONLY die obligations gets its die evidence + receipts from the flow (no hand step); anything else is returned as is
+            import die_pg_flow as DPF
+            result = DPF.ensure_die_pg(result, disc.get("kit"), disc.get("odb"), image, docker)
+        except ImportError:   # an older staged bundle without the module: the result stays as it was (NOT-ROUTED while the obligations are unproven)
+            pass
         return result
     except Exception as exc:  # noqa: BLE001
         return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))
