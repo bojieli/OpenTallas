@@ -1,0 +1,54 @@
+PVQMINI seed=1 mode=0 cycles=2000000 writes=402546 unowned_writes=9311 drained_beats=247817 drain_words=1241267 empty_beat_starts=16271 full_cycles=120130 overflow_writes=196480 write_to_read_row=16316 write_to_next_row_at_move=3392 own_flip_in_drain=28227 resets=1289 one_cycle_resets=466 resets_in_drain=846 flt_final=11
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=744
+PVQMINI form 2 CAUGHT mismatch cycles=235809 first=38 (pb during drain=206508) pb differs while in reset=1137
+PVQMINI form 3 CAUGHT mismatch cycles=52774 first=67 (pb during drain=32789) pb differs while in reset=7360
+PVQMINI form 4 CAUGHT mismatch cycles=1967126 first=9 (pb during drain=1241267) pb differs while in reset=32755
+PVQMINI form 5 CAUGHT mismatch cycles=154398 first=58 (pb during drain=154398) pb differs while in reset=744
+PVQMINI form 6 CAUGHT mismatch cycles=153206 first=68 (pb during drain=153206) pb differs while in reset=744
+PVQMINI form 7 CAUGHT mismatch cycles=5557 first=1534 (pb during drain=5557) pb differs while in reset=744
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=744
+PVQMINI seed=2 mode=0 cycles=2000000 writes=405943 unowned_writes=9311 drained_beats=247647 drain_words=1239442 empty_beat_starts=15888 full_cycles=120407 overflow_writes=198580 write_to_read_row=16196 write_to_next_row_at_move=3251 own_flip_in_drain=27587 resets=1316 one_cycle_resets=461 resets_in_drain=824 flt_final=11
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=733
+PVQMINI form 2 CAUGHT mismatch cycles=235741 first=17 (pb during drain=206405) pb differs while in reset=1082
+PVQMINI form 3 CAUGHT mismatch cycles=52747 first=31 (pb during drain=32903) pb differs while in reset=7734
+PVQMINI form 4 CAUGHT mismatch cycles=1965156 first=9 (pb during drain=1239442) pb differs while in reset=34722
+PVQMINI form 5 CAUGHT mismatch cycles=154265 first=37 (pb during drain=154265) pb differs while in reset=733
+PVQMINI form 6 CAUGHT mismatch cycles=152967 first=47 (pb during drain=152967) pb differs while in reset=733
+PVQMINI form 7 CAUGHT mismatch cycles=5594 first=1487 (pb during drain=5594) pb differs while in reset=734
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=733
+PVQMINI seed=3 mode=0 cycles=2000000 writes=405695 unowned_writes=9188 drained_beats=247427 drain_words=1237766 empty_beat_starts=16159 full_cycles=119148 overflow_writes=199210 write_to_read_row=16411 write_to_next_row_at_move=3285 own_flip_in_drain=27672 resets=1266 one_cycle_resets=438 resets_in_drain=807 flt_final=11
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=722
+PVQMINI form 2 CAUGHT mismatch cycles=235381 first=18 (pb during drain=206156) pb differs while in reset=1081
+PVQMINI form 3 CAUGHT mismatch cycles=52833 first=12 (pb during drain=32812) pb differs while in reset=7636
+PVQMINI form 4 CAUGHT mismatch cycles=1965854 first=12 (pb during drain=1237766) pb differs while in reset=34029
+PVQMINI form 5 CAUGHT mismatch cycles=154101 first=38 (pb during drain=154101) pb differs while in reset=722
+PVQMINI form 6 CAUGHT mismatch cycles=152802 first=50 (pb during drain=152802) pb differs while in reset=722
+PVQMINI form 7 CAUGHT mismatch cycles=5724 first=1119 (pb during drain=5724) pb differs while in reset=722
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=722
+PVQMINI seed=1 mode=1 cycles=2000000 writes=220437 unowned_writes=0 drained_beats=236257 drain_words=1182779 empty_beat_starts=10228 full_cycles=111570 overflow_writes=80167 write_to_read_row=2297 write_to_next_row_at_move=608 own_flip_in_drain=0 resets=1281 one_cycle_resets=412 resets_in_drain=759 flt_final=10
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=662
+PVQMINI form 2 CAUGHT mismatch cycles=235091 first=19 (pb during drain=205696) pb differs while in reset=1083
+PVQMINI form 3 CAUGHT mismatch cycles=28072 first=10 (pb during drain=6685) pb differs while in reset=7315
+PVQMINI form 4 CAUGHT mismatch cycles=1963273 first=9 (pb during drain=1182779) pb differs while in reset=36619
+PVQMINI form 5 CAUGHT mismatch cycles=147102 first=39 (pb during drain=147102) pb differs while in reset=662
+PVQMINI form 6 CAUGHT mismatch cycles=146200 first=117 (pb during drain=146200) pb differs while in reset=662
+PVQMINI form 7 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=662
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=662
+PVQMINI seed=2 mode=1 cycles=2000000 writes=220915 unowned_writes=0 drained_beats=236203 drain_words=1182677 empty_beat_starts=9982 full_cycles=109024 overflow_writes=78434 write_to_read_row=2209 write_to_next_row_at_move=589 own_flip_in_drain=0 resets=1278 one_cycle_resets=458 resets_in_drain=798 flt_final=11
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=694
+PVQMINI form 2 CAUGHT mismatch cycles=235131 first=20 (pb during drain=205749) pb differs while in reset=1134
+PVQMINI form 3 CAUGHT mismatch cycles=27909 first=15 (pb during drain=6335) pb differs while in reset=7058
+PVQMINI form 4 CAUGHT mismatch cycles=1965585 first=9 (pb during drain=1182667) pb differs while in reset=34294
+PVQMINI form 5 CAUGHT mismatch cycles=147113 first=35 (pb during drain=147113) pb differs while in reset=694
+PVQMINI form 6 CAUGHT mismatch cycles=146112 first=140 (pb during drain=146112) pb differs while in reset=694
+PVQMINI form 7 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=694
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=694
+PVQMINI seed=3 mode=1 cycles=2000000 writes=220668 unowned_writes=0 drained_beats=236011 drain_words=1181743 empty_beat_starts=9766 full_cycles=109726 overflow_writes=77967 write_to_read_row=2192 write_to_next_row_at_move=593 own_flip_in_drain=0 resets=1316 one_cycle_resets=452 resets_in_drain=815 flt_final=11
+PVQMINI form 1   PASS mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=713
+PVQMINI form 2 CAUGHT mismatch cycles=234877 first=32 (pb during drain=205526) pb differs while in reset=1170
+PVQMINI form 3 CAUGHT mismatch cycles=28069 first=20 (pb during drain=6472) pb differs while in reset=7526
+PVQMINI form 4 CAUGHT mismatch cycles=1963202 first=20 (pb during drain=1181741) pb differs while in reset=36662
+PVQMINI form 5 CAUGHT mismatch cycles=146958 first=47 (pb during drain=146958) pb differs while in reset=713
+PVQMINI form 6 CAUGHT mismatch cycles=145971 first=57 (pb during drain=145971) pb differs while in reset=713
+PVQMINI form 7 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=713
+PVQMINI form 8 MISSED mismatch cycles=0 first=-1 (pb during drain=0) pb differs while in reset=713
