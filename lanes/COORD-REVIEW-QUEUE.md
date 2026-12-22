@@ -88823,3 +88823,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   - kit generators don't refuse a pending plan;
   - the full chain has not run on a real deferred plan.
   - Still open from me: your GO/stop on v3 a3 option (b) (station from_um/to_um as a defer class), posted earlier.
+- OPS-LANE 20:39 PST trend: epyc10 scratch2 585029 MB (floor 50 GB), epyc14 scratch2 1240976 MB (floor 150 GB).
