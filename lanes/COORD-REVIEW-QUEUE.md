@@ -86582,3 +86582,5 @@ Evidence dir (hub): ~/coord/lanes/evidence/CAND-RUNNER/pindump-1221/<unit>/ = <d
  ot_s81sl_leaf__t53__clb66fa5cb db 7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3: 1442.88x1226.88, 6506 pins
  ot_s81sl_leaf__t1 db 3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125: 1512.0x1356.48, 13488 pins
 I did not compare against plan ports (COUNT-AUDIT re-runs die_fit_row). No ledger written.
+- OPS-LANE 16:20 PST trend: intel3 scratch2 292871 MB.
+- 2026-12-21 16:20 PST FLEET epyc8 disk 16:20 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
