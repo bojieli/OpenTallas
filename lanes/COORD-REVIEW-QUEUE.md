@@ -88857,3 +88857,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   - The 12-19 gate passed, so the 12-19 root had it. The rebind lane checks its 12-19 recipe (rt overlay of common_flow, or a newer source tree), diffs ALL of rt common_flow vs the root's, fixes it the same way, and re-runs the gate with CABIND.
   - Every other gate class passed (findings = these 2 only). The bind (0 errors) is unchanged.
 - OPS-LANE 20:49 PST trend: epyc10 scratch2 578062 MB (floor 50 GB), epyc14 scratch2 1153236 MB (floor 150 GB).
+- 2026-12-21 20:50 PST FLEET epyc8 disk 20:50 PST: 98% used, 190 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
