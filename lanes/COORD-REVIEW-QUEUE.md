@@ -90706,3 +90706,30 @@ Both FAIL with the same 34 markers as pv7808008f {V4.S.1-2-3 31, M4.W.3 2, V4.M5
 - It runs on the existing windows. Its 18 nm-bar seed must go red first, and each marker box is compared with its control box.
 - 2026-12-22 01:42 PST FLEET load table: 2026-12-22T09:41:55Z | intel2 42.74/112 850GB MemAvailable, disk 93% used | epyc7 22.52/96 816GB MemAvailable, disk 55% used | epyc8 4.70/96 948GB MemAvailable, disk 96% used | epyc9 43.91/96 659GB MemAvailable, disk 89% used | epyc10 14.70/96 641GB MemAvailable, disk 93% used | epyc13 47.72/96 398GB MemAvailable, disk 85% used | epyc14 35.84/96 767GB MemAvailable, disk 92% used | intel3 21.30/112 797GB MemAvailable, disk 84% used
 - 2026-12-22 01:42 PST FLEET-FIX KEEP-TREE markers placed (rt ea2ae5b54814, #640, flipped on all 7 hosts 01:40 PST; ot-delete --dry now prints PROTECTED). One file KEEP-TREE (mode 444, content: owner: COORD (placed by FLEET-FIX, 2026-12-22) / reason: bind-source tree ..., NO expires line) at the top of each tree under /srv/opentallas-scratch2/claude/S81-INT-R3/formG/; dir mode restored after each write. Per host (all verified with ot-delete --dry = PROTECTED): epyc8, epyc10, epyc14, intel3: source_s81_formG2g_nonsvc_1203, _postbind_1203103800, rt_tools_launch (epyc10/8/14 as listed); epyc9: nonsvc_1203, _postbind, kvt2hard0_1206, rt_tools_launch (svcdsdv_t40row is empty there: no marker); epyc13 and intel2: nonsvc_1203, _postbind, svcdsdv_t40row, rt_tools_launch; epyc7: none (no formG trees). NOTE each marked tree now has +1 file (nonsvc_1203 = 336,604 on every host; markers inherit into copies by design). The 7 sleep 172800 holders stay as a second layer (expire 12-24 08:30Z). REAPERS: workstation old reaper /home/ubuntu/bin/ot-reaper.py (cron */30; HAND/UMBRELLA/GATE rules, never asks the guard) now refuses any rm of S81-INT-R3 or S81-INT-R3/formG or anything below or above on scratch, scratch2, scratch3 (EXCL list, backup ot-reaper.py.bak-fleetfix-1222, dry run 0 errors); hub ot-reaper.py (cron */15 --released-manifest) = manifest rows only; sweep.py = only via fleet_sweep.py, no cron/timer/process on any host. Also done: gate-copy deletes 154.8 GB (gateH2 57.6, gate-event2 32.9, epyc7 gate7 64.3 on scratch3); gate-gopad refused (live row_gate pid 1285561 on epyc8, left). Hub flat WAIVED gate prepared, not deployed (post 063bf5e3).
+## ITER-WATCH 10:00 UTC correction
+rs__t5 (epyc13) and rs__t6_rs (epyc10) gen failure cause CORRECTED by M11-SVC-HI from result.json: not missing placement_guides (that line is informational, rc 0, region_guide.py:435) but "N explicit FT site(s) overlap final macro placement": rs__t5 364 sites (e.g. ft0,2,0 at (349.92,2180.25) inside u_hrow of g_r[3].g_h[1]); rs__t6_rs 8 sites (e.g. ft7,1,27 at (60.48,1212.84) inside u_hrow of g_r[3].g_h[0]), on plan of record 33aebeb712b4. Fix = plan (feedthrough site or hrow placement), not spec. M11-SVC-HI asked S81-SVC-PLAN for a feedthrough-clean plan; escalate at ~10:30Z if no answer.
+- OPS-LANE 01:42 PST trend: intel3 scratch2 563572 MB.
+- OPS-LANE 01:43 PST trend: epyc10 scratch2 541994 MB (floor 50 GB), epyc14 scratch2 581662 MB (floor 150 GB).
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 option (c) M2 SCREEN PROBE, NOT DECK, REGISTERED BEFORE RUNNING (COORD GO; no credit; every output labelled "screen probe, not deck")
+PROBE (m2probe.lydrc, KLayout DSL, M2 20/0 merged):
+  - PROBE.M2.S18: M2 spacing below 18 nm, projection, with none of the platform deck's edge-length discards (tech LEF M2 SPACING 0.018).
+  - PROBE.M2.EOLKO: tech LEF M2 LEF58_EOLKEEPOUT "EOLKEEPOUT 0.025 EXTENSION 0.0 0.0125 0.031 CORNERONLY".
+    - For every M2 end edge shorter than 25 nm, the keep-out reaches 31 nm forward and 12.5 nm to each side.
+    - CORNERONLY: only the two side corner parts count.
+    - Any M2 area overlap in a corner part is reported. GDS has no nets, so same-net and other-net metal are both reported.
+SEEDS (an empty layout per unit at the window's dbu; m2seed.py):
+  - S18: two 18 nm bars, 8 nm apart.
+  - EOL: a wire end with a bar 8 nm above, starting 10 nm past the end, so there is no projection overlap.
+  - NEG: legal geometry: bars exactly 18 nm apart, and a wire end with its neighbour 13 nm above (outside the 12.5 nm corner).
+KNOWN REAL VIOLATION: the only real M2 "Metal Spacing" in the hub dumps, kv3_hg_v1__r88f4bfb40 023767de79c3, box (388.787,1338.192)-(388.800,1338.210), 1 net, "short or non-net source".
+  - Its merged GDS is built and windowed the same way, after the five.
+PREDICTION:
+  - In every unit: SEED_S18 shows PROBE.M2.S18; SEED_EOL shows PROBE.M2.EOLKO; SEED_NEG is clean.
+  - The kv3_hg box shows PROBE.M2.S18.
+  - At the 5 M2 router markers: PROBE.M2.EOLKO at the marker box (the probe re-implements the router's LEF rule) and no PROBE.M2.S18.
+  - Control boxes: no probe item, or the same as the marker box (then background).
+FALSIFIERS (stop, report, no further arm):
+  - SEED_S18 or SEED_EOL not red, or SEED_NEG red, in ANY unit;
+  - the known kv3_hg violation not red.
+  - If PROBE.M2.EOLKO is absent at a marker box with valid seeds: report it as "probe does not reproduce the router" for that marker (not a falsifier of the method; no class claim for it).
+SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to the other 58 only if all five validate; at most 5 merged builds at a time, 64 GB each, spread over epyc14/epyc10/epyc13 by free RAM.

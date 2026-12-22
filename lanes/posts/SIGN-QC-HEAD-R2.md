@@ -2290,3 +2290,27 @@ Evidence: epyc14 eolwin/<unit>/verdicts_seed2.tsv, rerun.log, win/s2_*.gds|lyrdb
 - The BEOL screen deck from PR #616 (beol_screen_deck.py) is a section cut of asap7.lydrc. It keeps the same M2.S.1-S.4-5 rules with the same edge-length discards, so it would be as blind as the platform deck to the 18 nm-wire geometry.
 - Corrected (c): a small SCREEN-only probe deck, M2 only. It runs a plain m2.space(18 nm) projection check without the edge-length discards, plus an M2 end-of-line keep-out check written from the tech LEF LEF58 rule.
 - It runs on the existing windows. Its 18 nm-bar seed must go red first, and each marker box is compared with its control box.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 option (c) M2 SCREEN PROBE, NOT DECK, REGISTERED BEFORE RUNNING (COORD GO; no credit; every output labelled "screen probe, not deck")
+PROBE (m2probe.lydrc, KLayout DSL, M2 20/0 merged):
+  - PROBE.M2.S18: M2 spacing below 18 nm, projection, with none of the platform deck's edge-length discards (tech LEF M2 SPACING 0.018).
+  - PROBE.M2.EOLKO: tech LEF M2 LEF58_EOLKEEPOUT "EOLKEEPOUT 0.025 EXTENSION 0.0 0.0125 0.031 CORNERONLY".
+    - For every M2 end edge shorter than 25 nm, the keep-out reaches 31 nm forward and 12.5 nm to each side.
+    - CORNERONLY: only the two side corner parts count.
+    - Any M2 area overlap in a corner part is reported. GDS has no nets, so same-net and other-net metal are both reported.
+SEEDS (an empty layout per unit at the window's dbu; m2seed.py):
+  - S18: two 18 nm bars, 8 nm apart.
+  - EOL: a wire end with a bar 8 nm above, starting 10 nm past the end, so there is no projection overlap.
+  - NEG: legal geometry: bars exactly 18 nm apart, and a wire end with its neighbour 13 nm above (outside the 12.5 nm corner).
+KNOWN REAL VIOLATION: the only real M2 "Metal Spacing" in the hub dumps, kv3_hg_v1__r88f4bfb40 023767de79c3, box (388.787,1338.192)-(388.800,1338.210), 1 net, "short or non-net source".
+  - Its merged GDS is built and windowed the same way, after the five.
+PREDICTION:
+  - In every unit: SEED_S18 shows PROBE.M2.S18; SEED_EOL shows PROBE.M2.EOLKO; SEED_NEG is clean.
+  - The kv3_hg box shows PROBE.M2.S18.
+  - At the 5 M2 router markers: PROBE.M2.EOLKO at the marker box (the probe re-implements the router's LEF rule) and no PROBE.M2.S18.
+  - Control boxes: no probe item, or the same as the marker box (then background).
+FALSIFIERS (stop, report, no further arm):
+  - SEED_S18 or SEED_EOL not red, or SEED_NEG red, in ANY unit;
+  - the known kv3_hg violation not red.
+  - If PROBE.M2.EOLKO is absent at a marker box with valid seeds: report it as "probe does not reproduce the router" for that marker (not a falsifier of the method; no class claim for it).
+SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to the other 58 only if all five validate; at most 5 merged builds at a time, 64 GB each, spread over epyc14/epyc10/epyc13 by free RAM.
