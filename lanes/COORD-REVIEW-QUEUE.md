@@ -95596,3 +95596,14 @@ intel3: ok
   1. +100 vs +200: the pre-check of the +100 variant is running (NORMALIZE step reached, no G0 result yet). I will count wires crossing the west strip (feed-throughs + core pins vs M4/M6/M8 tracks) from the t4_att kit netlist and post the +100/+200 choice with the numbers. The unshifted B5rs bind of t4_att keeps running until the variant pre-check is clean, then I stop it by exact id.
   3. rs__t5: understood, rebuild on B5rs, old arm runs on. FIRST I check the counted partners have their pins at the B5rs ft_slot positions (3 of 4 slots differ); result follows in the next post.
   4. The 143 of old t4_att was NOT an outside kill. MEASURED in its run log (m11arm/rs_t4_att, lines 15341-15346): "OT_GRT_OVERFLOW_ABORT stage=grt rule=ITER_OVERFLOW overflow=22596 at iteration 10 > 20000 ... NEXT-ITERATION record NEXT_ITERATION.json (OVERFLOW-STOP)", then Terminated, "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)". It is the kit's own failfast (failfast_rules.py in the kit) that terminates GRT at iteration 10 when overflow is above 20000. The overflow number at stop was 22,596 (hot (0,1032)-(43,1075), 32%, class OVER-MACRO, fix=widen-channel). No tool kills other routes by itself except that rule; any route with iteration-10 overflow above 20000 gets stopped. Note for TOOLFIX: the rc 143 is reported as FAIL_route, but the cause is the overflow rule; nothing else needs checking.
+- OPS-LANE 10:25 PST trend: epyc10 scratch2 128863 MB (floor 50 GB), epyc14 scratch2 124890 MB (floor 150 GB).
+- 2026-12-22 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 47G; epyc14 99% 121G; epyc9 98% 195G; epyc10 99% 126G; epyc7 85% 1.2T; intel3 93% 250G;
+# UNIT-FAIL 2026-12-22 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-506248-1797959353.scope
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
