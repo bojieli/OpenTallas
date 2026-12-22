@@ -2108,3 +2108,15 @@ B. sle_sc_v2 EVIDENCE ARM (registered; DO_NOT_COUNT) on epyc10:
 C. S81 col_h9_r0_p6__t1__pv7808008f merged deck + landing (epyc7, counted 1d1dffa020fc; for the S81 columns lane):
 - FAIL: 34 new markers at hard cores {V4.S.1-2-3: 31, M4.W.3: 2, V4.M5.AUX.2: 1}. Landing PASS (0 foreign shapes, 0 open pins). missing_cores none. record.json sha 743b490a3d44.
 - As the lane predicted (V4 cut OBS missing in the old views); sent to it.
+
+## 2026-12-22 06:5xZ SIGN-QC-HEAD-R2: cl911 COLUMN merged-deck verdict (finished 12-21 13:23Z; missed by an expired watch) + the M4/M5 .S.5 class
+| unit | db (newer) | verdict | new markers at hard cores by class | landing |
+|---|---|---|---|---|
+| col_h10_r0_p1__t1__cl911743eb | 2d73098e017e | FAIL | 432: M5.S.5 298, M4.S.5 132, V4.S.1-2-3 2 | PASS (0 foreign shapes, 0 opens) |
+- merged_drc_record.py --need-all-cores --landing-check, rt with the #448 net-witness fix, intel3, 160 GB, missing_cores none. record.json sha e2ff227f7dd2.
+- No SHORT class this time: the older db run had 1190 SHORT.M4 + 1139 SHORT.M5 unresolved (net-witness crash); the #448 reader resolved it.
+- CLASS NOTE (both columns): cl911 430 of 432 and cl574 420 of 423 are M4.S.5 / M5.S.5.
+  - The deck rules (asap7.lydrc lines 392 / 410) are "Min. parallel run length of two M4/M5 on adjacent tracks: 44nm".
+  - The tech LEF M4 and M5 have SPACING 0.024 + EOL + CORNERSPACING + a wide-metal SPACINGTABLE, and NO min-PRL rule, so the router cannot see them.
+  - This is the same deck-only class I classified at the hd_ctl_n M8-pair windows. With M8.S.8 it is a second owner question (keep / qualify / deck-only).
+  - Only the V4.S.1-2-3 items (2 in cl911, 3 V4 in cl574) are outside that class.
