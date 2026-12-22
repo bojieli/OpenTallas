@@ -207,3 +207,30 @@ def test_type_without_block_metal_map_gets_no_halo(tmp_path):
     assert DT.halo_for_type(table, str(tmp_path), "t2") is None           # no map: no halo
     assert DT.halo_for_type(table, None, "t1") is None and DT.halo_for_type(None, str(tmp_path), "t1") is None
     assert BM.find_map(str(tmp_path), "t2") is None
+
+
+def test_halo_check_runs_on_every_layer_of_the_table(tmp_path):
+    m = wires(tmp_path)
+    x = next(x for x in (0, 1620, 3780, 5994) if m.free(x, 0))
+    far = (x + 100000, 0, x + 100100, 100)
+    for L, h in O.SPACING_HALO_NM.items():
+        c = O.Columns(m, {L: [far]})(x, 0)[0]
+        near = (c[2] + h - 10, c[1], c[2] + h + 20, c[3])          # real metal inside this layer's halo, outside the column
+        assert c in O.Columns(m, {L: [near, far]})(x, 0), L        # halo off: still taken
+        _halo(True)
+        try:
+            assert c not in O.Columns(m, {L: [near, far]})(x, 0), L
+            ok = (c[2] + h, c[1], c[2] + h + 30, c[3])               # exactly at the halo edge: legal spacing, kept
+            assert c in O.Columns(m, {L: [ok, far]})(x, 0), L
+        finally:
+            _halo(False)
+
+
+def test_grow_clamps_at_zero_and_columns_outside_the_table_never_widen():
+    assert O.grow((10, 5, 100, 50), 72) == (0, 0, 172, 122)
+    assert O.grow((200, 200, 300, 300), 72) == (128, 128, 372, 372)
+    _halo(True)
+    try:
+        assert set(O.HALO_NM) == {"M4", "M5", "M6", "M7", "M8", "M9"}
+    finally:
+        _halo(False)
