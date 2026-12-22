@@ -2155,6 +2155,16 @@ class Landings:
             self._collect_err(tn, None, None, None, LandingError(f"{tn}: landing_control_status_copy must be a boolean"))   # BIND-ALL-ERRORS: type-level, collect
         if status_copy and not cat:
             self._collect_err(tn, None, None, None, LandingError(f"{tn}: landing_control_status_copy needs count-aligned rings"))   # BIND-ALL-ERRORS: type-level, collect
+        # QC-PIPE-RTL 12-22 (opt-in, default absent = byte-identical emission): landed buses whose count-aligned ring reads
+        # out through per-slot capture flops (ot_meso_dsel RCAP: slot flop -> capture flop, the one-hot select after it).
+        # Same cycles as the default readout; it only shortens the half-period crossing arc.
+        rcap_buses = self.types[key].get("landing_ring_slot_capture", [])
+        if (not isinstance(rcap_buses, list) or not all(isinstance(x, str) for x in rcap_buses)
+                or len(set(rcap_buses)) != len(rcap_buses)):
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: landing_ring_slot_capture must be a list of distinct landed bus names"))   # BIND-ALL-ERRORS: type-level, collect
+            rcap_buses = []
+        if rcap_buses and not cat:
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: landing_ring_slot_capture needs count-aligned rings"))   # BIND-ALL-ERRORS: type-level, collect
         # STATUS-REG-1 (KV-SLGLAND-2 11-07, opt-in): ring status crossings end at private per-slot flops; no data cycle
         status_reg = self.types[key].get("landing_status_reg", False)
         if not isinstance(status_reg, bool):
@@ -2409,6 +2419,10 @@ class Landings:
                 if ring_read_lockup(self.plan, key) or ring_read_lockup(self.plan, tn):
                     ring_mod = ring_mod[:-1] + ", .SELLK(1))"
                     self.reset_placements[tn][b].update(read_lockup=True, read_lockup_added_cycles=0)
+                # QC-PIPE-RTL: per-slot capture readout of this landed bus (0 added cycles)
+                if b in rcap_buses:
+                    ring_mod = ring_mod[:-1] + ", .RCAP(1))"
+                    self.reset_placements[tn][b].update(ring_slot_capture=True, slot_capture_added_cycles=0)
                 # WREG-1 (DIE-HEAD-58 TURNB): registered writer start + per-(slot, chunk) write-enable flops; strap form
                 # only (the strap K carries the +1, count_align_bind.strap_ties)
                 # a hard child's ring is built without the die-wide fanout knobs (DSREP / WRITE_CHUNK raise)

@@ -641,6 +641,22 @@ proc cland_ffkey {nm {rev 0} {wch 0} {nbits 0} {wwc 0} {rwc 0} {tail_groups 0} {
  # di selects sit at their chunk centre.  wch 0 (no chunked dsel registers in the band) = the old raw-name key.  Word bits
  # at or above nbits (the band bus's port width, when known) are the ring's own status/tag bits: they keep the raw-name
  # key (band low corner, where the plan sites the status stages), as before.
+ # QC-PIPE-RTL 12-22 (ot_meso_dsel RCAP=1, opt-in): the per-slot capture flops dch[c].u_dsel/g_cap[d].ys[i] (slot d of word
+ # bit c*WCH+i) take the key of their word bit right after that bit's slots (before the one-hot selects), so each capture
+ # flop sits beside its own slot flop (the half-period arc is slot -> wire -> this flop); dq[k] (delayed select copy) is
+ # keyed at the chunk centre like di.  Names without RCAP never match, the keys of every other ring are unchanged.
+ if {$wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.u_dsel/g_cap\\?\[([0-9]+)\\?\]\.ys\\?\[([0-9]+)\\?\](.*)$} $nm -> b c d i t]} {
+  set bit [expr {$c*$wch+$i}]
+  if {$nbits > 0 && $bit >= $nbits} { return $nm }
+  if {$rev} { set bit [expr {999999999-$bit}] }
+  return [format {%s|%09d|%09d|%s} "${b}s_d" $bit [expr {999999980+$d}] $t]
+ }
+ if {$wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.u_dsel/dq\\?\[([0-9]+)\\?\](.*)$} $nm -> b c k t]} {
+  set bit [expr {$c*$wch+$wch/2}]
+  if {$nbits > 0 && $bit >= $nbits} { return $nm }
+  if {$rev} { set bit [expr {999999999-$bit}] }
+  return [format {%s|%09d|%09d|%s} "${b}s_d" $bit [expr {999999960+$k}] $t]
+ }
  if {$wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.u_dsel/(y|di)\\?\[([0-9]+)\\?\](.*)$} $nm -> b c kind i t]} {
   if {$kind eq "y"} {
    set bit [expr {$c*$wch+$i}]; set s 999999998
@@ -753,7 +769,7 @@ proc cland_wcc_w {names} {
 proc cland_dsel_wch {names} {
  set w 0
  foreach nm $names {
-  if {[regexp {[/.]dch\\?\[[0-9]+\\?\]\.u_dsel/y\\?\[([0-9]+)\\?\]} $nm -> i]} { set w [expr {max($w,$i+1)}] }
+  if {[regexp {[/.]dch\\?\[[0-9]+\\?\]\.u_dsel/(?:y|g_cap\\?\[[0-9]+\\?\]\.ys)\\?\[([0-9]+)\\?\]} $nm -> i]} { set w [expr {max($w,$i+1)}] }
  }
  return $w
 }
