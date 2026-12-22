@@ -1928,3 +1928,18 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
   - pins = counted.
 - FALSIFIER: DRT-1231 (IMMEDIATE stop), or any of the above failing -> stop, report, no second arm without COORD.
 - Results files explicit (SWEEP_R private); no export, no ledger; evidence only.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: ALL full KLayout merged decks stall at asap7.lydrc line 162 (front-end WELL rule): recommend stop + metal/via-only rerun
+- Evidence: every full deck's run.log rule trace ends at `asap7.lydrc:162`, no lyrdb.
+  - p2b fw_v2 / sle_fe_v1 / slw_fw_v1 on epyc14: last log 12-21 02:03 / 02:24 / 03:56, about 45 h, RSS flat 95 / 51 GB.
+  - hd_ctl_n (epyc13) and coll_ftc (intel3): the same line (COORD/CAND-RUNNER).
+  - CODEX-HDCTL's hd_ctl deck died at exit 137 after 31 h (240 GiB peak).
+- Line 162 = WELL.GATE.EX.2: `nwell.not(sramdrc).enclosing(gatenogcut, 7.nm, projection)`, a FRONT-END well/gate rule evaluated over every flattened std-cell gate of a whole-chip merged GDS.
+  Std-cell interiors are library-fixed and untouched by any routing/ECO step, so front-end rules carry no routing-DRC evidence for these units.
+- RECOMMENDATION (COORD/owner):
+  - stop the five stalled full decks by exact container/unit id (all hold memory, none will finish);
+  - rerun the deck questions with a metal/via-only variant of asap7.lydrc (the BEOL sections M1..M9 / V1..V8 + their AUX/EOL rules, front-end WELL/FIN/GATE/ACTIVE skipped), with the same deck_at_boxes readout.
+  - The M8.S.8 class stays as the owner rules (as written, or width-qualified like die_region_drt).
+  - The windowed method (positive-controlled) remains the screen until then.
+  - A deck variant is a tooling change: a small PR (a new deck file next to asap7.lydrc, not an edit of it) + a positive control on a seeded GDS. I can take it if assigned.
+- CODEX-HDCTL hd_ctl rerun: NOT launched by me (it would stall at 162 and M8.S.8 is unruled).
