@@ -25,6 +25,7 @@ import csv
 HEX64_RE = __import__("re").compile(r"^[0-9a-f]{64}$")
 import fnmatch
 import fcntl
+import gzip
 import hashlib
 import json
 import os
@@ -1040,6 +1041,46 @@ def mdrc_deck_only_line(rows, lanes):
     return "MERGED-DRC DECK-ONLY CLASS (owner ruling 12-22: M4.S.5 / M5.S.5 only, NOT a measured PASS; DRC proven above counts measured rows only): deck-only class %d (%s)\n" % (len(hit), by)
 
 
+def _tier_record(rid):
+    """the signed record body by its 64-hex id from the counter's hash-checked tier cache (count_hourly.STATE/tier_record_cache); None = not readable here"""
+    import count_hourly
+    try:
+        raw = gzip.decompress((count_hourly.STATE / "tier_record_cache" / (rid + ".json.gz")).read_bytes())
+        if hashlib.sha256(raw).hexdigest() != rid:
+            return None
+        d = json.loads(raw)
+        return d if isinstance(d, dict) else None
+    except (OSError, EOFError, ValueError):
+        return None
+
+
+def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
+    """COORD 12-22 (COUNT-AUDIT table): of the units counted as 'timing + DRC proven' (HEAD / QC, stage1 yes, signed yes, drc_state proven), how many carry hard macros (merged_drc_gate.mgd_hard_macros of
+    their counted record, date-independent) and have neither a measured PASS nor a WAIVED row in force for exactly the counted database or record.  REPORT LINE ONLY: it changes no count and no rule.
+    A record with no macro data at all (blind) or one not readable here is not claimed clean: each is reported as its own number.  -> a text line ending in a newline, empty when no unit is proven"""
+    import merged_drc_gate as G
+    record_of = record_of or _tier_record
+    proven = proven or (lambda r: tally_marks.drc_state(r) == "proven")
+    done = G.load_gate_passed(Path(lanes) / "MERGED-DRC.tsv")
+    pr = [r for r in rows if r["die"] in ("HEAD", "QC") and r["stage1"] == "yes" and r["signed"] == "yes" and proven(r)]
+    if not pr:
+        return ""
+    hard, blind, unread = [], 0, 0
+    for r in pr:
+        rec = r.get("record") or ""
+        body = record_of(rec) if len(rec) == 64 else None
+        if body is None:
+            unread += 1
+        elif G.mgd_hard_macros(body):
+            if not G.passed((r.get("odb_sha256"), rec), done):
+                hard.append(r)
+        elif G.mgd_blind(body):
+            blind += 1
+    by = ", ".join("%s %d" % (d, sum(r["die"] == d for r in hard)) for d in ("HEAD", "QC"))
+    return ("OF THE PROVEN (%d), report line only, no change of the count rule: %d with hard macros without merged-layout DRC on the counted database (%s); "
+            "%d proven records carry no macro data (blind, children unknown), %d proven records not readable here (not counted in the %d)\n") % (len(pr), len(hard), by, blind, unread, len(hard))
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -1268,7 +1309,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + mdrc_deck_only_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
