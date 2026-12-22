@@ -1057,17 +1057,29 @@ def _tier_record(rid):
 def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
     """COORD 12-22 (COUNT-AUDIT table): of the units counted as 'timing + DRC proven' (HEAD / QC, stage1 yes, signed yes, drc_state proven), how many carry hard macros (merged_drc_gate.mgd_hard_macros of
     their counted record, date-independent) and have neither a measured PASS nor a WAIVED row in force for exactly the counted database or record.  REPORT LINE ONLY: it changes no count and no rule.
-    A record with no macro data at all (blind) or one not readable here is not claimed clean: each is reported as its own number.  -> a text line ending in a newline, empty when no unit is proven"""
+    A record with no macro data at all (blind) is not claimed clean unless lanes/evidence/MDRC-MASTERS/CHECKED.tsv names its database + record with result 'none' (instance masters read from the database);
+    a record not readable here makes the number UNKNOWN ('at least n'), never 0.  -> a text line ending in a newline, empty when no unit is proven"""
     import merged_drc_gate as G
     record_of = record_of or _tier_record
     proven = proven or (lambda r: tally_marks.drc_state(r) == "proven")
     done = G.load_gate_passed(Path(lanes) / "MERGED-DRC.tsv")
+    checked = set()
+    try:
+        for ln in (Path(lanes) / "evidence" / "MDRC-MASTERS" / "CHECKED.tsv").read_text().splitlines():
+            f = ln.split("\t")
+            if ln and not ln.startswith("#") and len(f) >= 4 and f[3] == "none":
+                checked.add((f[0], f[1]))                                       # odb sha256, record sha256: exactly the counted pair
+    except OSError:
+        pass
     pr = [r for r in rows if r["die"] in ("HEAD", "QC") and r["stage1"] == "yes" and r["signed"] == "yes" and proven(r)]
     if not pr:
         return ""
-    hard, blind, unread = [], 0, 0
+    hard, blind, unread, by_masters = [], 0, 0, 0
     for r in pr:
         rec = r.get("record") or ""
+        if (r.get("odb_sha256"), rec) in checked:
+            by_masters += 1
+            continue
         body = record_of(rec) if len(rec) == 64 else None
         if body is None:
             unread += 1
@@ -1077,8 +1089,9 @@ def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
         elif G.mgd_blind(body):
             blind += 1
     by = ", ".join("%s %d" % (d, sum(r["die"] == d for r in hard)) for d in ("HEAD", "QC"))
-    return ("OF THE PROVEN (%d), report line only, no change of the count rule: %d with hard macros without merged-layout DRC on the counted database (%s); "
-            "%d proven records carry no macro data (blind, children unknown), %d proven records not readable here (not counted in the %d)\n") % (len(pr), len(hard), by, blind, unread, len(hard))
+    n = ("%d" % len(hard)) if not unread else "UNKNOWN (at least %d)" % len(hard)
+    return ("OF THE PROVEN (%d), report line only, no change of the count rule: %s with hard macros without merged-layout DRC on the counted database (%s); "
+            "%d proven records carry no macro data (blind, children unknown), %d checked by instance masters (no hard macro), %d proven records not readable here\n") % (len(pr), n, by, blind, by_masters, unread)
 
 
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):

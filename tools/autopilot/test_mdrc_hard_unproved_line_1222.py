@@ -63,7 +63,25 @@ def test_blind_and_unreadable_records_are_their_own_numbers_not_clean(lanes):
     rows = [r("blind", rec="1", db="1"), r("gone", rec="2", db="2"), r("norec", rec="", db="3")]
     rows[2]["record"] = ""
     out = line(rows, lanes, {sha("1"): BLIND})
-    assert ": 0 with hard" in out and "1 proven records carry no macro data" in out and "2 proven records not readable here" in out
+    assert "1 proven records carry no macro data" in out and "2 proven records not readable here" in out
+    assert "UNKNOWN (at least 0) with hard" in out and ": 0 with hard" not in out         # an unreadable record makes the number unknown, never 0
+
+
+def test_an_unreadable_cache_never_prints_zero(lanes):
+    rows = [r("h", rec="1", db="1"), r("x", rec="2", db="2")]
+    out = line(rows, lanes, {sha("1"): HARD})
+    assert "UNKNOWN (at least 1) with hard" in out and "1 proven records not readable here" in out
+
+
+def test_instance_masters_evidence_settles_a_blind_or_unreadable_record_only_for_the_exact_pair(lanes):
+    rows = [r("blind", rec="1", db="1"), r("gone", rec="2", db="2")]
+    ev = lanes / "evidence" / "MDRC-MASTERS"
+    ev.mkdir(parents=True)
+    (ev / "CHECKED.tsv").write_text("# odb\trecord\tunit\tresult\n" + "\t".join([sha("1"), sha("1"), "blind", "none"]) + "\n" + "\t".join([sha("2"), sha("9"), "gone", "none"]) + "\n")
+    out = line(rows, lanes, {sha("1"): BLIND})
+    assert "1 checked by instance masters" in out and "1 proven records carry" not in out and "1 proven records not readable here" in out     # second pair names another record: no credit
+    (ev / "CHECKED.tsv").write_text("\t".join([sha("1"), sha("1"), "blind", "hard: ot_x"]) + "\n")                                          # only 'none' is honoured
+    assert "0 checked by instance masters" in line(rows[:1], lanes, {sha("1"): BLIND})
 
 
 def test_only_proven_signed_counted_head_qc_rows_are_looked_at(lanes):
