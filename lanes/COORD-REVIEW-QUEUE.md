@@ -91017,3 +91017,4 @@ intel3: ok
 - 2026-12-22 02:48 PST DIED [M11-SVC-HI] ot-run otrun-mighty-parakeet-2823253 on mighty-parakeet: rc=78 after 0 s, ended 10:48:46, log /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/pvso_t2/route.launch.log, cmd: --mem 64 --threads 12 --hosts epyc13 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/pvso_t2 | class=SSH-DROP cause=NOT-RUN HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is ref
 - OPS-LANE 02:49 PST epyc13 canary 256 MB dsync: 3.044067056 s
 - OPS-LANE 02:49 PST trend: epyc10 scratch2 484311 MB (floor 50 GB), epyc14 scratch2 527058 MB (floor 150 GB).
+- 2026-12-22 02:49 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
