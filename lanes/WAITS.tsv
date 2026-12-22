@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-15 11:52:36	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215073859/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1810	yes	-
-2026-12-15 11:55:37	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215073859/gen/dsdv_slice_lepw_mu_C__t1:cts	0	181	no	-
 2026-12-15 15:31:58	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1807	yes	-
 2026-12-15 16:02:11	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1813	yes	-
 2026-12-15 16:05:12	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:cts	0	181	no	-
@@ -2518,9 +2516,13 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-22 10:54:08	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1e5219ea_1222054641/gen/slw_su_l0__cl1e5219ea:route	124	1812	yes	-
 2026-12-22 11:22:31	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1a1c1f8f_1222054531/gen/slw_su_l0__cl1a1c1f8f:route	124	1813	yes	-
 2026-12-22 11:24:21	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1e5219ea_1222054641/gen/slw_su_l0__cl1e5219ea:route	124	1812	yes	-
+2026-12-22 11:39:28	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_su_l0__cl7a55c676_1222054435/gen/sle_su_l0__cl7a55c676:cts	0	676	no	-
+2026-12-22 11:52:43	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1a1c1f8f_1222054531/gen/slw_su_l0__cl1a1c1f8f:route	124	1811	yes	-
+2026-12-22 11:54:32	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1e5219ea_1222054641/gen/slw_su_l0__cl1e5219ea:route	124	1811	yes	-
 2026-12-22 12:25:45	mighty-parakeet	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/hgi_v1_cl42_1222/work/gen/kv3_hgi_v1__cl42bc8b12:cts	0	666	no	-
 2026-12-22 17:48:07	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1816	yes	-
 2026-12-22 18:18:17	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1810	yes	-
 2026-12-22 18:31:08	helped-puma	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57p_m11/gen/ot_s81sl_leaf__t57:cts	0	1620	no	-
 2026-12-22 18:48:25	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1808	yes	-
 2026-12-22 19:18:34	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1809	yes	-
+2026-12-22 19:44:42	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	0	1568	no	-
