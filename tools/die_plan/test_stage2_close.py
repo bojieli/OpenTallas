@@ -1607,10 +1607,28 @@ def test_eco_command_carries_the_release_pass_with_the_freeze_unless_switched_of
     assert "--release-pass" in seen[0] and "--release-pass" not in seen[1] and "--release-pass" not in seen[2]
 
 
-def test_main_turns_the_release_pass_off_only_by_its_switch(monkeypatch):
-    def setting(*flags):
+def test_main_release_pass_default_is_for_s81_columns_only(monkeypatch):
+    def setting(name, *flags):
         monkeypatch.setattr(S2, "HEI_RELEASE_PASS", None)
         monkeypatch.setattr(S2, "run", lambda a: 0)
-        assert S2.main(["run", "--kit", "/k/dp_col_h9_x", "--base", "/k/b", "--name", "dp_col_h9_x", "--steps", "pads", *flags]) == 0
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
         return S2.HEI_RELEASE_PASS
-    assert setting() is True and setting("--hei-no-release-pass") is False
+    col = "dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd"
+    assert setting(col) is True and setting(col, "--hei-no-release-pass") is False
+    assert setting("dp_hd_serdes") is False and setting("dp_hd_serdes", "--hei-freeze-unrelated") is False
+    assert setting("dp_hd_serdes", "--hei-release-pass") is True
+
+
+def test_no_freeze_switch_restores_the_old_route_completely(monkeypatch):
+    """PR-REVIEW 12-22: --hei-no-freeze-unrelated on a column = no freeze, no end iteration 16, no released-net pass; an explicit end iteration still wins"""
+    def setting(*flags):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", None)
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", None)
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        name = "dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd"
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_FREEZE_UNRELATED, S2.HEI_DRT_END_ITER, S2.HEI_RELEASE_PASS
+    assert setting("--hei-no-freeze-unrelated") == (False, 0, False)
+    assert setting() == (True, 16, True)
+    assert setting("--hei-no-freeze-unrelated", "--hei-drt-end-iter", "12")[1] == 12
