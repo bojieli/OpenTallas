@@ -121,8 +121,8 @@ class CappedGrowth(unittest.TestCase):
                 led.append((f"oth-{k}", decl, "ordinary", rnd.randint(5, 300)))
                 un.append((f"oth-{k}", float(decl), "c.sh:x", held))
                 if rnd.random() < 0.8:
-                    g[f"oth-{k}"] = rnd.uniform(0, 70)
-            env = {"GROWTH_CAP_FRAC": rnd.choice(("0.1", "0.25", "0.5", "1"))}
+                    g[f"oth-{k}"] = rnd.uniform(20, 90)
+            env = {"GROWTH_CAP_FRAC": rnd.choice(("0.03", "0.05", "0.1", "0.25", "0.5", "1"))}
             avail = rnd.randint(110, 400)
             on = adm(run(avail, 8, led, un, g, env=env))
             off = adm(run(avail, 8, led, un, g, env=dict(env, LEDGER_STAGE_MAX="0")))
@@ -132,3 +132,19 @@ class CappedGrowth(unittest.TestCase):
                 continue
             self.assertLessEqual(off, on + 1, (i, on, off))                       # never stricter than the old sum is impossible, never looser than ... see next
             self.assertLessEqual(on, min(l_only, g_only) + 1, (i, avail, env, led, un, g, on, l_only, g_only))   # charge >= max(ledger, capped growth)
+
+
+class NegativeLedger(unittest.TestCase):
+    def test_with_the_ordinary_cap_on_the_ledger_figure_never_goes_negative(self):
+        # LEDGER_ORDINARY_CAP_FRAC > 0 shrinks _led below the sum of the rows; the credit must stay inside what is left of it
+        env = {"LEDGER_ORDINARY_CAP_FRAC": "0.1", "GROWTH_CAP_FRAC": "1"}
+        run(300, 40, [("oth-a", 60, "ordinary", 100), ("oth-b", 60, "ordinary", 100)], [("oth-a", 60.0, "c.sh:x", 1.0), ("oth-b", 60.0, "c.sh:x", 1.0)],
+            {"oth-a": 50.0, "oth-b": 50.0}, env=env)
+        self.assertGreaterEqual(R.FIG["ledger"], 0.0)
+
+
+class CapIsTheCredit(unittest.TestCase):
+    def test_credit_equals_the_capped_growth_when_the_cap_binds(self):
+        # decl 60, held 1 (remainder 59), growth 90, cap 0.1 x (300 - 59) = 24.1: credit exactly 24.1, ledger left 59 - 24.1 = 34.9 (cap + 5 would leave 29.9)
+        run(300, 40, [("oth-a", 60, "ordinary", 100)], [("oth-a", 60.0, "c.sh:x", 1.0)], {"oth-a": 90.0}, env={"GROWTH_CAP_FRAC": "0.1"})
+        self.assertAlmostEqual(R.FIG["ledger"], 34.9, delta=0.3)
