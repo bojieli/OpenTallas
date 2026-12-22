@@ -971,3 +971,21 @@ def test_channel_wider_than_tall_is_vertical_by_between():
         p["die"]["channels"] = [{"name": "wide_gap", "between": ["pa", "pm1"], "layers": ["M4", "M6"], "ports": [],
                                  "width_um": gap, "rect_um": [864.0, 0.0, 864.0 + gap, 864.0], "reason": "test"}]
     assert not [m for m in errs(mut, "geometry") if "wide_gap" in m]
+
+
+def test_channel_narrower_than_tall_unchanged():
+    """reverse case: a gap narrower than the partitions are tall keeps its old reading (vertical, width = the gap)."""
+    def mut(p):
+        gap = 200.0
+        p["die"]["outline_um"][0] += gap
+        for q in p["partitions"]:
+            if q["name"] != "pa":
+                q["origin_um"][0] += gap
+        p["die"]["channels"] = [{"name": "narrow_gap", "between": ["pa", "pm1"], "layers": ["M4", "M6"], "ports": [],
+                                 "width_um": gap, "rect_um": [864.0, 0.0, 864.0 + gap, 864.0], "reason": "test"},]
+    assert not [m for m in errs(mut, "geometry") if "narrow_gap" in m]
+
+    def bad(p):
+        mut(p)
+        p["die"]["channels"][0]["width_um"] = 150.0       # wrong width still reported
+    assert [m for m in errs(bad, "geometry") if "narrow_gap" in m and "gap between" in m]
