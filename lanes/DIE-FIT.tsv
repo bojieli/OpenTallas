@@ -621,3 +621,6 @@ S81	ot_s81sl_leaf__t11	yes	no	475c690a5338	STRAP-OR-TAP-POSITION	0	0	0	clk_t14[0
 S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_c0[0] strap/tap-moved 2 | fresh sha-checked dump 2400388b3ab7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
 S81	ot_s81sl_leaf__t53__clb66fa5cb	yes	no	7033f322dce6	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t6[0],clk_t9[0],clk_t10[0] strap/tap-moved 27 | fresh sha-checked dump bcc3a1c84d95 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
 S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	STRAP-OR-TAP-POSITION	0	0	0	clk_c0[0] strap/tap-moved 1 | fresh sha-checked dump 6c8603578781 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+HEAD	hd_mesh_e	yes	yes	19b42862ae4e	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_spn_eshim_rx	yes	yes	cce5171cc52d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_spn_wshim_rx	yes	yes	2876fb6bb389	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
