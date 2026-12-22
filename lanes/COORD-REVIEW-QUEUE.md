@@ -99340,3 +99340,4 @@ intel3: ot-disk-autoprune.service
   intel2 | 948 / 1007 | 264 | 7.40 / 112 | ? / ? | -
 - OPS-LANE 15:02 PST trend: intel3 scratch2 21672 MB.
 - 2026-12-22 15:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=15.52 avg60=17.54; load 178.84
+- 2026-12-22 15:02 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 51.064855180 s (samples 69.751433136,33.352704147,51.064855180, io PSI avg10/avg60 16.64 16.38) at 23:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
