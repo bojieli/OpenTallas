@@ -1364,7 +1364,7 @@ def _last(rows, unit):
 
 def _is_arm(row):
     """an unrouted ARM row (written by --owner-unrouted, its renewal or its strike): decided per (unit, kit, placement), never the unit's own row"""
-    return row is not None and len(row) > 4 and (UNROUTED_BASIS in row[4] or UNROUTED_BASIS in row[2])
+    return row is not None and len(row) > 4 and (UNROUTED_BASIS in row[4] or row[2].startswith(UNROUTED_BASIS))       # the reason STARTS with the basis (free text in --why / --coord-ref can carry it anywhere else)
 
 
 def _last_unit(rows, unit):
@@ -1638,7 +1638,11 @@ def strike_row(path, unit, why, dry_run=False, kit=None, sha=None):
             arms[_key(r)] = r                                                  # the last row of each arm (kit + placement)
     live = {k: r for k, r in arms.items() if _kind(r) == "provisional"}
     want = os.path.normpath(os.path.abspath(kit)) if kit else None
-    if sha and not re.fullmatch(r"[0-9a-f]{6,64}", sha):
+    if sha is not None:
+        sha = sha.lower()
+    if sha and not kit:
+        raise Refused("STRIKE", "--sha names a placement of ONE kit: give --kit with it (without --kit the sha was ignored)")
+    if sha is not None and not re.fullmatch(r"[0-9a-f]{6,64}", sha):
         raise Refused("STRIKE", "--sha %r is not a hex prefix (6-64) of the macro_place sha256" % sha)
     if want:
         pick = [r for k, r in live.items() if os.path.normpath(k[1]) == want and (not sha or k[2].startswith(sha))]
@@ -1648,7 +1652,7 @@ def strike_row(path, unit, why, dry_run=False, kit=None, sha=None):
                           " (a kit regenerated in place holds one row per placement: name the one with --sha)"))
         last = pick[0]
     elif len(live) > 1:
-        raise Refused("STRIKE", "%s holds %d live bound arms of %s (%s): name the one to strike with --kit" % (path, len(live), unit, ", ".join(sorted(k[1] for k in live))))
+        raise Refused("STRIKE", "%s holds %d live bound arms of %s (%s): name the one to strike with --kit" % (path, len(live), unit, ", ".join(sorted("%s sha %s" % (k[1], k[2][:12]) for k in live))))
     else:
         last = next(iter(live.values())) if live else _last(rows, unit)
     if last is None or len(last) < 7:

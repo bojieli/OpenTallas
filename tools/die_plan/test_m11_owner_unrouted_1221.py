@@ -594,3 +594,44 @@ def test_m2_a_sha_that_is_not_hex_is_named(unrouted, capsys):
     assert run(m11, exc) == 0
     assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", "zz", "--why", "x", "--file", str(exc), "--write"]) == 2
     assert "not a hex prefix" in capsys.readouterr().err
+
+
+# ---- REVIEW-PR615 F1-F3 and nits
+def test_f1_free_text_with_the_unrouted_basis_in_why_does_not_turn_a_provisional_row_into_an_arm(prov, capsys):
+    from test_m11_exception_provisional import addp, strike
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+    assert strike(exc, NEW, "abandoned; see basis=OWNER-M11-UNROUTED notes", "--write") == 0, capsys.readouterr().err
+    assert last(exc)[4] == X.STRUCK_COUNTED
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")                       # the strike revokes it (before: the hold kept granting to expiry)
+    assert grants(m11, exc) is None
+
+
+def test_f1_arm_detection_by_prefix_only_in_both_places():
+    basis = "basis=OWNER-M11-UNROUTED"
+    arm = ["u", "M11", basis + " ref=OWNER 12-21 [bind kit=/k sha=%s expires=2099-01-01T00:00:00Z]" % ("a" * 64), "TF", X.UNROUTED_COUNTED, "KV", "-"]
+    prov_row = ["u", "M11", "basis=PROVISIONAL x " + basis + " [bind kit=/k sha=%s expires=2099-01-01T00:00:00Z]" % ("a" * 64), "TF", "arm (not counted; basis=PROVISIONAL)", "KV", "-"]
+    struck_arm = list(arm[:2]) + [arm[2].replace(" [bind", " | STRUCK: x [bind")] + ["TF", X.STRUCK_COUNTED, "KV", "-"]
+    assert X._is_arm(arm) and X._is_arm(struck_arm) and not X._is_arm(prov_row)
+    assert H.row_key(arm)[1] == "/k" and H.row_key(prov_row) == ("u", "", "") and H.row_key(struck_arm)[1] == "/k"
+
+
+def test_f2_strike_sha_without_kit_is_refused_not_ignored(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--sha", "abcdef", "--why", "x", "--file", str(exc), "--write"]) == 2
+    assert "--sha names a placement of ONE kit" in capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}) == ""                                    # nothing struck
+
+
+def test_nit_sha_is_case_insensitive_and_the_refusal_lists_each_arm_with_its_sha(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    assert run(m11, exc) == 0 and run(other, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "x", "--file", str(exc), "--write"]) == 2
+    err = capsys.readouterr().err
+    assert "sha " + X._key(X._rows_of(exc.read_bytes())[-1])[2][:12] in err
+    sha_a = X._key([r for r in X._rows_of(exc.read_bytes()) if r[0] == NEW and X._bind_of(r) and X._bind_of(r)["kit"] == str(m11)][0])[2]
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", sha_a[:10].upper(), "--why", "x", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and H.refusal(str(other), BUILD, env={}) == ""
