@@ -2016,3 +2016,11 @@ NOT stopped (COORD's 12 h rule):
   - no front-end category appears.
 - FINDING (platform deck): M1-M3 .S.1 does NOT flag two MIN-WIDTH (18 nm) bars 8 nm apart: the rule drops markers touching edges <= 36 nm. This affects full-deck merged reports too (the control uses 40 nm bars).
 - SCREEN evidence only: no count, no MERGED-DRC PASS row without an owner ruling. Independent Fable review before merge (requested now).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: PR #616 independent Fable review = CHANGES REQUESTED (being fixed; not merged)
+- Confirmed correct today: the cut loses no metal/via rule (all 163 M1-M9 / V0-V8 .output labels survive; only the banner, the 2 report titles and the dropped FEOL / V9 regions differ); the generated deck runs (KLayout 0.30.7 rc 0); the guards fire on a perturbed real deck.
+- Blocking:
+  - (1) nine guards/contracts are INERT under the tests (repeated marker / DRC mark, EOF, GRID, own-rule, report anchor, <text>, construction-block lost-rule, verbatim body). Each needs a red test, plus a source-vs-output contract test.
+  - (2) the lost-metal-rule check is blind to the platform blank-label M1.S.2, SRAM.* labels, continuation-line .output( and numeric outputs. It must also match the description strings and fail closed on any dropped m1..m9 / v0..v8 statement.
+- Deck-gap finding confirmed and refined: the M1-M3 S.1 discard is for edges UNDER 36 nm, and no M3 S.2-S.6 rule fires on those cases either. A clean M1-M3 S.1 result from EITHER deck (platform full or screen) is weak evidence for minimum-width wire pairs.
+- The author lane is fixing it in the same branch; re-review follows before any merge.
