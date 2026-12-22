@@ -17,6 +17,7 @@ import math
 import os
 import re
 import shlex
+import sys
 
 SIZES_FLEET = "/var/tmp/ot-heavy/sizes.fleet.json"
 FACTOR = 1.5
@@ -205,3 +206,21 @@ def check(words, mem, env=None, table=None):
             return mem, "MEM-GUARD: --mem %g kept (OT_MEM_FORCE=%s); suggestion %d (%s); %s" % (mem, reason, sugg, how_s, NOTE)
         return sugg, "MEM-GUARD: --mem %g lowered to %d (%s; request above %.1f x the suggestion; OT_MEM_FORCE=<reason> keeps it; %s)" % (mem, sugg, how_s, FACTOR, NOTE)
     return mem, ""
+
+
+def main(argv):
+    """CLI for ot-heavy: `ot_mem_guard.py --mem N -- CMD...` prints the --mem to use on stdout, the MEM-GUARD / MEM-WARN line on stderr"""
+    mem = int(argv[argv.index("--mem") + 1])
+    words = argv[argv.index("--") + 1:] if "--" in argv else []
+    try:
+        new, msg = check(words, mem)
+    except Exception as e:                          # never block a job on the guard
+        new, msg = mem, "MEM-GUARD skipped (%s: %s)" % (type(e).__name__, e)
+    if msg:
+        print(msg, file=sys.stderr)
+    print(new)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

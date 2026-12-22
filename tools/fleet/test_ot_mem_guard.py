@@ -159,3 +159,34 @@ def test_ot_run_really_calls_the_guard(tmp_path):
     assert "MEM-WARN" in err and "NOT lowered" in err and "MEM-GUARD: --mem" not in err
     err = ot_run_stderr(tmp_path, so("run", 300), 192, {"OT_MEM_FORCE": "owner asked"})
     assert "kept (OT_MEM_FORCE=owner asked)" in err
+
+
+# ---- ot-heavy (#692): the same guard for direct callers, once
+def test_cli_prints_new_mem_and_line(tmp_path):
+    import json
+    t = tmp_path / "s.json"; t.write_text(json.dumps(T))
+    cmd = [sys.executable, "-I", str(H / "ot_mem_guard.py"), "--mem", "300", "--"] + so("run", 300)
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t)))
+    assert r.stdout.strip() == "22" and r.stderr.startswith("MEM-GUARD")
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_FORCE="x"))
+    assert r.stdout.strip() == "300"
+
+
+def test_ot_heavy_calls_guard_once_and_ot_run_marks_it():
+    h = (H / "ot-heavy").read_text(); r = (H / "ot-run").read_text()
+    assert 'OT_MEM_GUARDED:-}" != 1' in h and "ot_mem_guard.py" in h and h.index("ot_mem_guard.py") < h.index("HEADROOM_GB=32")
+    assert "OT_MEM_GUARDED=1 /usr/local/bin/ot-heavy" in r
+
+
+def test_ot_heavy_end_to_end_lowering(tmp_path):
+    """the bash block of ot-heavy, cut out and run against a fake table: one line, new MEM; guarded env skips it"""
+    import json
+    t = tmp_path / "s.json"; t.write_text(json.dumps(T))
+    s = (H / "ot-heavy").read_text()
+    blk = s[s.index("_MG=\"${OT_MEM_GUARD_PY"):s.index("HEADROOM_GB=32")]
+    script = 'MEM=300; set -- python3 signoff.py run --odb %s\n' % odb(300) + blk + 'echo MEM=$MEM\n'
+    def go(env):
+        return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                              env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_GUARD_PY=str(H / "ot_mem_guard.py"), **env))
+    r = go({}); assert "MEM=22" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
+    r = go({"OT_MEM_GUARDED": "1"}); assert "MEM=300" in r.stdout and "MEM-GUARD" not in r.stderr
