@@ -77,3 +77,42 @@ def test_bounded_reset_provider_joins_only_real_local_exports():
     joined,_=P.integrate(top,'die',provider,doc,'rst_n')
     assert '.rraw_a(rraw_a)' in joined and '.rst_raw_n(' not in joined
     with pytest.raises(P.ProviderError):P.integrate(top.replace('output rraw_a,',''),'die',provider,doc,'rst_n')
+
+
+WTOP = '''module die (rst_n, clk, pst_a, y);
+    input wire rst_n;
+    input wire clk;
+    input wire pst_a;
+    output wire y;
+    wire rstw_p_rst_o_0;
+    ot_part u_p (.clk(clk), .rst_o_0(rstw_p_rst_o_0), .cland_tstart_in(pst_a), .y(y));
+endmodule
+'''
+WPROV = ('module ot_die_start_stages(input t_st_s0__clk, input t_st_s0_rr1__clk, input wrst_p__rst_o_0, output pst_a);\n'
+         'endmodule\n')
+WDOC = dict(schema='ot_start_stages/1', reset_form='die_wavefront', counts=dict(flops=2), die_outputs=[dict(net='pst_a')],
+            stages=[dict(id='s0', clock_port='t_st_s0__clk', reset_port='wrst_p__rst_o_0',
+                         reset_source=dict(net='rstw_p_rst_o_0'), reset_relays=[dict(id='s0_rr1')])])
+
+
+def test_wavefront_join_has_no_open_input():
+    text, rec = P.integrate_wavefront(WTOP, 'die', WPROV, WDOC)
+    top = P._module(text, 'die')
+    assert set(top.ports) == {'rst_n', 'clk', 'y', 't_st_s0__clk', 't_st_s0_rr1__clk'}
+    assert '.wrst_p__rst_o_0(rstw_p_rst_o_0)' in text and '.pst_a(pst_a)' in text and 'wire pst_a;' in text
+    assert rec['open_inputs'] == 0 and rec['driven_start_inputs'] == 1 and rec['reset_nets'] == 1
+
+
+@pytest.mark.parametrize('mutant', ['no_driver', 'two_drivers', 'undeclared_net', 'start_input_unused', 'no_reset_source',
+                                    'relay_clock_missing', 'pst_not_covered'])
+def test_wavefront_join_rejects_open_or_undriven_inputs(mutant):
+    top, prov, doc = WTOP, WPROV, copy.deepcopy(WDOC)
+    if mutant == 'no_driver': top = top.replace('.rst_o_0(rstw_p_rst_o_0)', '.rst_o_9(rstw_p_rst_o_0)'.replace('rst_o_9', 'q'))
+    if mutant == 'two_drivers': top = top.replace('endmodule', '    assign rstw_p_rst_o_0 = rst_n;\nendmodule')
+    if mutant == 'undeclared_net': top = top.replace('    wire rstw_p_rst_o_0;\n', '')
+    if mutant == 'start_input_unused': top = top.replace('.cland_tstart_in(pst_a), ', '')
+    if mutant == 'no_reset_source': doc['stages'][0]['reset_source'] = None
+    if mutant == 'relay_clock_missing': prov = prov.replace('input t_st_s0_rr1__clk, ', '')
+    if mutant == 'pst_not_covered': doc['die_outputs'] = []
+    with pytest.raises(P.ProviderError):
+        P.integrate_wavefront(top, 'die', prov, doc)
