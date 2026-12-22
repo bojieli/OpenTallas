@@ -15,3 +15,24 @@
   TARGET UNCHANGED = VOID FOR THE GROWTH LEVER (may be valid only as 'room beside'): PLAN-GROWTH-2's plan_final_t1b (pvso_entry__t1, die 33289.92), plan_final_t1rs (pvso_entry__t1_rs, die 33229.44), plan_final_t2rs (pvso_entry__t2_rs, die 33281.28), plan_final_t5att (rs__t5_att, die 33583.68): in each, the OTHER types on the cut line grew (e.g. c1x_C__t3/t4 +13-17 %, c1x_C__t8/t9 +16-36 %, bk_sel__t2) but the named target type's outline is identical to base. PLAN-GROWTH-2 must regenerate these with the unit's own rect row.
   NOT CHECKED (no sealed file found on epyc13): PLAN-GROWTH (t10/iq/t4/t5/t3/t9/t8: already voided by PLAN-GROWTH itself), t6/lepw_mu OVFSTOP events (no outline change by design), the new interior-cut and y-cut plans (pending).
   Each future row must carry this column; I will re-run the check on every sealed plan before a row is accepted.
+- 2026-12-22 01:10 PST COMPOSITE UPDATE 12-22 (S81-SVC-PLAN, composite plan owner). Die width = 33030.72 + sum of x cuts when every cut sits in its own column (different columns add; a shared column grows once by the max dx). All numbers are the lanes' own reports; nothing here is READY or adopted; no sidecar exists except where listed.
+  
+  CUTS BY LANE (unit | cut x | dx um | status | gate verdict)
+  svc_lo step 1, PLAN-GROWTH-4 (8 x 604.8 = 4838.4, alone 37.87 mm):
+  - rs__t1 slot edge | +604.8 | dcdb gate unusable (no 13-layer code); not regated
+  - rs__t2 | interior 14299.2 | +604.8 | 0 over/0 unresolved | not gated (the west cut 13737.6 was worse: 22 over)
+  - rs__t3 | interior 15811.2 | +604.8 | 0 unresolved | not gated
+  - rs__t4 | interior 17781.12 | +604.8 | v1 gate NOT-READY at normalize (9 types' reset anchors, old serdes rows); v2 non-relay plan (nudged, seal_phy v2) gate running (epyc9, unit oth-ubuntu-3314834-1797924692); probe cut 16632.0 NOT-READY (kv_leaf__t2 anchor, 5 geometry errors)
+  - rs__t5 slot edge | +604.8 | NOT-READY (die rows, landremap); not regated
+  - rs__t6 | interior 20407.68 | +604.8 | 0 unresolved | not gated
+  - rs__t7 | interior 21919.68 | +604.8 | passes through lk_EN2; old gate NOT-READY (landremap 8 types, landing_band_core 16); needs the t7 band row
+  - rs_w__t1 | interior 11249.28 | +604.8 | 0 unresolved | not gated
+  svc_hi, PLAN-GROWTH-2 (1650.24): pvso_entry__t1 +561.6 BLOCKED (kv_leaf__t2 reset anchors, gaps up to 468.1 um > 300; cut inside the s_3N_L0 column); pvso_entry__t1_rs +198.72 gate NOT-READY, same reason (G0 0 errors, relay plan 07d2b7af + sidecar 6db3cadc); pvso_entry__t2_rs +250.56 cut 19638.72 nudged plan gate running (epyc13, oth-ubuntu-173545-1797930422); rs__t5_att +552.96 BLOCKED (c1x_C__t9 964.4 um > 600 cap); rs__t5 +86.4 unsealed.
+  PLAN-GROWTH (2764.8): t10 +725.76 gate NOT-READY (tooling: epyc7 tree), iq_t1 +725.76, t4 +751.68, t3 +302.4 (interior chains running); t5, t8, t9 +86.4 each (edge, bank-blocked lanes).
+  PLAN-GROWTH-3 (181.44): c3x +60.48, kv512 +60.48 (NOT-READY, kv_leaf__t2 geometry), lepe_mu + t6_rs +60.48 one shared cut x 22300 (gate running on epyc14, lk_EN2 straddle_unmoved awaiting your word).
+  
+  SUM IF ALL ADOPTED: 4838.4 + 1650.24 + 2764.8 + 181.44 = 9434.88 um -> die 42465.6 um = 42.47 mm. Over the 40.2 mm rule by 2265.6 um. y is unchanged (25980.48); the abutment with neighbouring dies is not measured.
+  
+  DROP FIRST (fail their gates anyway, under your rule): rs__t5_att 552.96 + pvso_entry__t1 561.6 + pvso_entry__t1_rs 198.72 = 1313.28 -> 41152 um, still 0.95 mm over. Next ranked: PLAN-GROWTH iq_t1 725.76 and t4 751.68 (their chains are not gated and each needs its own interior cut to clear banks), then t3 302.4 and the three +86.4 edge cuts (259.2) which have 3 bank-blocked lanes each. Dropping iq_t1 + t3 + the three 86.4 cuts gives 41152 - 1287.36 = 39864.6 um = 39.86 mm, under 40.2. Alternatives: dropping t4 + iq_t1 gives 39.67 mm. The svc_lo step 1 cuts (4838.4) are the bulk and I would not trim them first.
+  Shared-column saving not counted above: cuts in the same column (svc_lo and svc_hi units that cut the same x range) grow once by the max dx, not the sum. I have not checked the 8 + 5 + 7 cuts' x ranges against each other, so the 42.47 mm sum is an upper bound.
+  Re the two long gates: my rs__t4 interior gate (epyc9) and rs__t7 minimal gate (epyc13) run with --rt 395038ab57c8; the unit pins rt/current 3fb41211f8fd only as its tool-staleness reference (both rts have the same 13-layer generation files). The 'unusable verdict' finding of PLAN-GROWTH-4 (posts/PLAN-GROWTH-4-1221.md) is about gates run under rt dcdb0ae28da3, which has no 13-layer stack generation; it does not apply to these two. Their ROW-READY records the rt actually used.
