@@ -88518,3 +88518,4 @@ insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-o
   intel2 | 832 / 1007 | 166 | 26.42 / 112 | ? / ? | -
 - 2026-12-21 20:09 PST 19:05 hourly: signed any plan 641 | current 503 (was 641/503 at 18:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 20:09 PST trend: epyc10 scratch2 588154 MB (floor 50 GB), epyc14 scratch2 1320947 MB (floor 150 GB).
+- 2026-12-21 20:10 PST FLEET epyc8 disk 20:10 PST: 98% used, 185 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
