@@ -134,3 +134,4 @@
   03b41c2ca9a0bd96  hd_ctl_e.bm.json.gz
   f6658b67874beab8  hd_ctl_n.bm.json.gz
   Dry run (kit-1 argv of real3 + these options) goes on epyc14, private rt = main + #761; "0 repeaters in unusable bays" check follows.
+- 2026-12-22 13:38 PST FLEET-FIX (COORD request): your epyc7 ot-heavy waiters have no --hosts: if your inputs are on another host or small, rerun there: see COORD post 22:00Z: SEAM-REVIEW->epyc13/intel3; DIE-HEAD-PIPE->epyc8; SIGN-QC-*/QC-DRC-CLASS/M11-SVC-HI->epyc8 or intel3 (epyc10 only 95 GB disk, intel3 scratch2 only 69 GB: no big copies); S81-COLUMNS->epyc13. Reply if data is only on epyc7.
