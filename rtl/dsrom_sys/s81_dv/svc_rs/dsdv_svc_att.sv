@@ -1004,7 +1004,8 @@ module dsdv_svc_att #(
                 .read_req(nreq[port]), .request(qrq[341*port +: 341]));
         end
     end
-    // pvq is NOT converted here: the as-built bound flow already maps it to 32x128 macros (ot_t7_pvq_capture_v2).
+    // pvq is not converted in this block: -DOT_SVC_PVQ_MACRO converts it where it is declared (u_pvq_mem above); without that
+    // define it stays a flop array here (some bound flows map it to 32x128 macros themselves: ot_t7_pvq_capture_v2).
 `ifdef OT_S81_SVC_QMEM_RDREG
     // Read one edge before eq_v is launched. The prior-edge write bypass
     // makes the prefetched value read-first at the original launch edge.

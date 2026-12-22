@@ -16,7 +16,7 @@ def test_off_by_default_keeps_the_flop_queue():
     assert arm.count("`else\n") == 1
     assert arm.split("`else\n")[1] == ("    always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};\n"
                                         "    wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];\n")
-    assert ATT.count("u_pvq_mem") == 1 and ATT.count("pvr_n") == 2
+    assert ATT.count("u_pvq_mem (") == 1 and ATT.count("pvr_n") == 2
 
 
 def test_macro_form_reads_the_next_pointer_and_keeps_depth_and_width():
@@ -35,3 +35,6 @@ def test_macro_form_reads_the_next_pointer_and_keeps_depth_and_width():
 def test_negative_controls_are_defines_of_their_own():
     assert "`ifdef OT_SVC_PVQ_MACRO_MUT\n    localparam integer PVQ_MUT = 2;" in ATT
     assert "`elsif OT_SVC_PVQ_MACRO_MUT1\n    localparam integer PVQ_MUT = 1;" in ATT
+    # without a control define the macro form is the unmutated one
+    assert "`elsif OT_SVC_PVQ_MACRO_MUT1\n    localparam integer PVQ_MUT = 1;\n`else\n    localparam integer PVQ_MUT = 0;\n`endif\n" in ATT
+    assert ATT.count("localparam integer PVQ_MUT = ") == 3

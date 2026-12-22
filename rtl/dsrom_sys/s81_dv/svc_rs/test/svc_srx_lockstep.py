@@ -272,7 +272,8 @@ def main():
                 rst_ok = rst_ok and ok
                 rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, beats_after_last_reset=post,
                                               resets_seen=(len(rr["RST"]), len(rd["RST"])),
-                                              setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr))
+                                              setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr,
+                                              summary_ref=sr, summary_dut=sd))
     # PASS = every output / input stream bit-identical in value and order, the first job exactly +n / +2n, the bank-set
     # checker clean, every negative control breaks the data; strict per-beat lock-step (lockstep) is reported, not
     # required: with NSTAGE 2 back-to-back jobs the staging double buffer couples the front end to the later P.V drain
@@ -283,13 +284,26 @@ def main():
             v = sm.get("V41XATTN", {})
             return dict(sc_checked=int(v.get("sc_checked", 0)), sc_errors=int(v.get("sc_errors", -1)), pv_checked=int(v.get("pv_checked", 0)), pv_errors=int(v.get("pv_errors", -1)), timeout=int(v.get("timeout", 1)))
         gv = dict(reference=val(rs), **{t: val(r["summary"]) for t, r in rec["runs"].items()})
-        clean = lambda x: x["sc_checked"] > 0 and x["pv_checked"] > 0 and x["sc_errors"] == 0 and x["pv_errors"] == 0 and x["timeout"] == 0
+        # the bench checks only the beats that arrive and stops at the last P.V beat, so a build that loses beats would be
+        # "clean" on errors alone: the checked counts must be exactly the golden's (all scores and all P.V values of the jobs)
+        st = GOLD.get("stats") or {}
+        clean = lambda x: x["sc_checked"] == st.get("scores", -1) and x["pv_checked"] == st.get("pv", -1) and x["sc_errors"] == 0 and x["pv_errors"] == 0 and x["timeout"] == 0
+        # after a mid-run reset the bench starts again from job 0: every value once more, plus those checked before the reset
+        clean_rst = lambda x: x["sc_checked"] >= st.get("scores", 1 << 62) and x["pv_checked"] >= st.get("pv", 1 << 62) and x["sc_errors"] == 0 and x["pv_errors"] == 0 and x["timeout"] == 0
         m0t = [t for t, r in rec["runs"].items() if not r["srxmut"]][0]
         rec["golden"] = dict(values=gv, stats=GOLD.get("stats"), reference_clean=clean(gv["reference"]), dut_clean=clean(gv[m0t]),
                              mutants_with_value_errors=[t for t, r in rec["runs"].items() if r["srxmut"] and not clean(gv[t])])
-        if not (rec["golden"]["reference_clean"] and rec["golden"]["dut_clean"]):
+        rst_gold = []
+        for r in rec.get("reset_pass", []):
+            vr, vd = val(r["summary_ref"]), val(r["summary_dut"])
+            rst_gold.append(dict(resets=r["resets"], reference=vr, dut=vd, clean=clean_rst(vr) and clean_rst(vd) and vr == vd))
+        rec["golden"]["resets"] = rst_gold
+        rec["golden"]["resets_clean"] = all(r["clean"] for r in rst_gold)
+        # a value checker that cannot fail proves nothing: at least one negative control must run and show value errors
+        rec["golden"]["checker_can_fail"] = bool(rec["golden"]["mutants_with_value_errors"])
+        if not (rec["golden"]["reference_clean"] and rec["golden"]["dut_clean"] and rec["golden"]["resets_clean"] and rec["golden"]["checker_can_fail"]):
             rec["status"] = "FAIL"
-        print("golden", {k: rec["golden"][k] for k in ("reference_clean", "dut_clean", "mutants_with_value_errors")}, gv["reference"])
+        print("golden", {k: rec["golden"][k] for k in ("reference_clean", "dut_clean", "resets_clean", "checker_can_fail", "mutants_with_value_errors")}, gv["reference"])
     report.write_text(json.dumps(rec, indent=1) + "\n")
     if a.ref_current:
         print("reset scenarios", [(r["resets"], r["lockstep"]) for r in rec.get("reset_pass", [])], "mutants", {t: (not r["lockstep"]) for t, r in rec["runs"].items() if r["srxmut"]})
