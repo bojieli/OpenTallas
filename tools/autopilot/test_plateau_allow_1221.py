@@ -602,3 +602,136 @@ def test_marks_survive_two_days_and_the_row_is_not_written_again(kit, hub):
     seen = {}
     assert len(nw.plateau_allowed_pass([row], seen, NOW)) == 1
     assert nw.plateau_allowed_pass([row], seen, NOW + 2 * 86400) == []
+
+
+# ---- follow-up (REVIEW-PR612-R3): grants survive expiry, exact 12-hex pin, replay path check
+RECOVERED = CURVE + [900, 600, 300, 120, 60, 40]                                         # rose at 18 inside the window, then fully recovered
+
+
+def forwarded(kit, vals):
+    return prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(vals), plateau_class=nw.DRT_PLATEAU, plateau_allow_raw=(kit / nw.PLATEAU_ALLOW).read_text(),
+                plateau_vals=vals, plateau_kit_real=os.path.realpath(kit), plateau_allow_kit_real=os.path.realpath(kit))
+
+
+def test_a_fully_recovered_run_stays_allowed_after_the_allowance_expires(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    r1 = forwarded(kit, RECOVERED)
+    nw.apply_plateau_allowances([r1], now, seen=seen)
+    assert "plateau" not in r1 and r1["plateau_allowed"]["iters"] == [18]            # inside the allowance
+    assert seen["plateau_grants"][f"{r1.get('host')}|{UNIT}"]["last"] == 18
+    later = now + 7 * 3600                                                           # the file's 6 h are over; the host still forwards the (now expired) file
+    r2 = forwarded(kit, RECOVERED)
+    nw.apply_plateau_allowances([r2], later, seen=seen)
+    assert "plateau" not in r2 and r2["plateau_allowed"]["iters"] == [18]            # N1: the already-allowed rise is not cancelled one minute after expiry
+    r3 = prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(RECOVERED), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in RECOVERED])
+    nw.apply_plateau_allowances([r3], later, seen=seen)                              # the file is gone: the host forwards the curve only (drt_vals)
+    assert "plateau" not in r3 and r3["plateau_allowed"]["iters"] == [18]
+
+
+def test_without_a_grant_an_expired_allowance_cancels_as_before(kit, hub):
+    allow(kit, issue_to=hub)
+    r = forwarded(kit, RECOVERED)
+    nw.apply_plateau_allowances([r], time.time() + 7 * 3600, seen={})
+    assert r["plateau"] == nw.drt_plateau_evidence(RECOVERED) and "plateau_allowed" not in r
+    r = forwarded(kit, RECOVERED)
+    nw.apply_plateau_allowances([r], time.time() + 7 * 3600)                         # no seen state at all
+    assert r["plateau"].startswith("DRT-PLATEAU")
+
+
+def test_a_new_rise_after_the_expiry_cancels_even_with_a_grant(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([forwarded(kit, CURVE)], now, seen=seen)
+    new_rise = CURVE + [900, 700, 800, 3500, 3600]                                   # a second rise (iteration 22) after the grant's last allowed iteration (18)
+    r = prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(new_rise), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in new_rise])
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+    assert r["plateau"].startswith("DRT-PLATEAU rise") and "plateau_allowed" not in r
+
+
+def test_a_grant_of_unit_a_does_not_cover_unit_b_and_is_pruned_after_three_days(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([forwarded(kit, CURVE)], now, seen=seen)
+    other = prow(unit="oth-ubuntu-2-2", kit=str(kit), plateau=GOLDEN, plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in CURVE])
+    nw.apply_plateau_allowances([other], now + 7 * 3600, seen=seen)
+    assert other["plateau"] == GOLDEN
+    nw.apply_plateau_allowances([], now + 3 * 86400 + 60, seen=seen)
+    assert seen["plateau_grants"] == {}
+    again = prow(unit=UNIT, kit=str(kit), plateau=GOLDEN, plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in CURVE])
+    nw.apply_plateau_allowances([again], now + 3 * 86400 + 120, seen=seen)
+    assert again["plateau"] == GOLDEN
+
+
+def test_the_hub_keeps_the_grants_in_its_seen_state_file(tmp_path, monkeypatch, kit):
+    coord_dir, state = tmp_path / "coord", tmp_path / "state"
+    (coord_dir / "lanes").mkdir(parents=True)
+    state.mkdir()
+    monkeypatch.setattr(nw, "COORD", str(coord_dir))
+    monkeypatch.setattr(nw, "STATE_DIR", str(state))
+    monkeypatch.setattr(nw, "HOSTS", ["epyc9"])
+    monkeypatch.setattr(nw, "unsignable_pass", lambda *a, **k: ("report", [], []))
+    monkeypatch.setattr(nw, "grt_flat_pass", lambda *a, **k: ("report", [], []))
+    allow(kit)
+    (coord_dir / nw.PLATEAU_ALLOW_REFS).write_text("\t".join([REF, UNIT, LANE, utc(time.time() + 3600), file_sha(kit)]) + "\n")
+    row = prow(unit=UNIT, kit=str(kit), plateau=GOLDEN, plateau_class=nw.DRT_PLATEAU, verdict="PROGRESS", why="x", detail="", metric="x", stage_age_h=5, log_age_h=0, lines=1,
+               plateau_allow_raw=(kit / nw.PLATEAU_ALLOW).read_text(), plateau_vals=CURVE, plateau_kit_real=os.path.realpath(kit), plateau_allow_kit_real=os.path.realpath(kit))
+    monkeypatch.setattr(nw, "run_host", lambda host, cmd, **kw: subprocess.CompletedProcess(cmd, 0, json.dumps({"rows": [row]}) if "report.json" in cmd else "", ""))
+    monkeypatch.setattr(nw.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "PUSHED abcdef\n" if cmd[0] == "bash" else "", ""))
+    monkeypatch.setattr(nw, "ot_run_cancel", lambda u: (0, "x"))
+    nw.hub(now=time.time(), post=True)
+    saved = json.loads((state / "hub_seen.json").read_text())
+    assert saved["plateau_grants"][f"epyc9|{UNIT}"]["last"] == 18
+
+
+@pytest.mark.parametrize("pin", ["", "abc", "0123456789a", "0123456789abc", "ABCDEF012345", "zzzzzzzzzzzz"])
+def test_the_pin_is_exactly_twelve_lower_case_hex_characters(kit, hub, pin):
+    allow(kit)
+    full = hashlib.sha256((kit / nw.PLATEAU_ALLOW).read_bytes()).hexdigest()
+    exp = utc(time.time() + 3600)
+    for p in (pin, full[:8], full[:11], full, full[:12].upper()):                       # a prefix of the real hash, the full hash, upper case: none is the pin
+        (hub / nw.PLATEAU_ALLOW_REFS).write_text("\t".join([REF, UNIT, LANE, exp, p]) + "\n")
+        assert judge(kit) == (GOLDEN, None), p
+    (hub / nw.PLATEAU_ALLOW_REFS).write_text("\t".join([REF, UNIT, LANE, exp, full[:12]]) + "\n")
+    assert judge(kit)[0] == ""                                                         # exactly 12 hex: the pin
+
+
+def test_the_replay_path_check_holds_even_when_coord_issued_the_line(tmp_path, hub):
+    """N3: a COORD line for the unit named in an allowance found above a log whose path does not name that unit: the replay does not pick it up"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    other = "oth-ubuntu-7-7"
+    work = tmp_path / "ws" / UNIT / "logs"
+    work.mkdir(parents=True)
+    log = work / "5_2_route.log"
+    log.write_text("".join(f"[INFO DRT-0199] Number of violations = {v}\n" for v in CURVE))
+    kitdir = tmp_path / "ws" / UNIT
+    now = time.time()
+    st = tmp_path / "state.json"
+    st.write_text(json.dumps({"jobs": {f"abc123|{log}": {"samples": [[now - 7200, 5], [now - 60, len(CURVE)]]}}}))
+    allow(kitdir, kit=str(kitdir), unit=other)
+    issue(hub, kitdir, unit=other)                                                      # COORD issued it for `other`, whose id the log path does not hold
+
+    def replay():
+        p = subprocess.run([sys.executable, os.path.join(here, "noprog_plateau_replay.py"), "--hours", "24", "--state", str(st)],
+                           capture_output=True, text=True, env=dict(os.environ, NOPROG_HOST="h1", OT_COORD_DIR=str(hub)))
+        return [json.loads(x) for x in p.stdout.splitlines() if x.startswith("{")]
+    out = replay()
+    assert len(out) == 1 and out[0]["evidence"] == GOLDEN
+
+
+def test_a_grant_is_refreshed_while_the_run_is_seen_and_a_later_rise_inside_the_old_window_still_cancels(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([forwarded(kit, CURVE)], now, seen=seen)
+    for days in (2, 4, 6):                                                           # seen every 2 days (each inside 3 days of the last sighting): the grant lives as long as the run
+        r = prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(RECOVERED), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in RECOVERED])
+        nw.apply_plateau_allowances([r], now + days * 86400, seen=seen)
+        assert "plateau" not in r and r["plateau_allowed"]["iters"] == [18], days
+    second = CURVE + [900, 700, 800, 2000, 2100]                                     # a second rise at iteration 22: inside the old window (<= 24) and the factor (8 x 337), AFTER the last allowed 18
+    r = prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(second), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in second])
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen={"plateau_grants": json.loads(json.dumps(seen["plateau_grants"]))})
+    assert r["plateau"].startswith("DRT-PLATEAU rise") and "plateau_allowed" not in r
