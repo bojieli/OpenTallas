@@ -204,6 +204,42 @@ def lane_state(lp, lane, active_since, idle_since, running, integrator=False):
     return "dead"
 
 
+DATE_SUFFIX = re.compile(r"^(?P<base>.+)-(?P<mm>0[1-9]|1[0-2])(?P<dd>0[1-9]|[12][0-9]|3[01])$")
+
+
+def successor_lanes(posts_dir, lane):
+    """COORD 12-22: a lane that restarts under `<LANE>-MMDD` (S81-COLUMNS-1222 after S81-COLUMNS-1221 after S81-COLUMNS) is the same lane.  Only an exact
+    base + dash + a valid MMDD date counts: S81-COLUMNS-EXTRA, PLAN-GROWTH-2 (for PLAN-GROWTH-1) and a lane that merely starts with the same words do not."""
+    base = lane.casefold()
+    found = []
+    for d in (posts_dir, posts_dir.rstrip("/") + "-auto"):
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for f in names:
+            m = DATE_SUFFIX.match(f[:-3]) if f.endswith(".md") else None
+            if m and m.group("base").casefold() == base and f[:-3].casefold() != base:
+                found.append(f[:-3])
+    return sorted(set(found))
+
+
+def with_successors(rows, posts_dir, active_since, idle_since, running):
+    """a row takes the newest post / running unit of its date-suffixed successors, so a notice to the base name reaches the live successor"""
+    for x in rows:
+        if x["lane"] in INTEGRATOR.values():
+            continue
+        succ = successor_lanes(posts_dir, x["lane"])
+        if not succ:
+            continue
+        lp = max([x["last_post"]] + [last_post(posts_dir, s) for s in succ])
+        succ_running = any(s.casefold() in running for s in succ)
+        x["last_post"] = lp
+        if active_since:
+            x["status"] = lane_state(lp, x["lane"], active_since, idle_since, running | ({x["lane"].casefold()} if succ_running else set()))
+    return rows
+
+
 def build(spec, dead_rows, posts_dir, active_since="", running=(), pins=None, heartbeats=None, idle_since=""):
     """status per lane_state(): live / live-with-jobs (a unit of the lane runs: `running`, casefolded lane dir names) / idle (last post newer than `idle_since`) / dead; die integrators are live"""
     running = {x.casefold() for x in running}
@@ -256,7 +292,7 @@ def build(spec, dead_rows, posts_dir, active_since="", running=(), pins=None, he
             out.append({"lane": lane, "die": d, "classes": "", "agent": "-", "last_post": lp,
                         "status": lane_state(lp, lane, active_since, idle_since, running), "integrator": INTEGRATOR.get(d, "COORD"), "evidence": ""})
             have.add(lane.casefold())
-    return fin(out)
+    return fin(with_successors(out, posts_dir, active_since, idle_since, running))
 
 
 def resolve(name, rows):
