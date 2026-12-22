@@ -208,3 +208,13 @@ class ColumnChannel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChannelReset(unittest.TestCase):
+    def test_reset_points_ride_with_the_columns(self):
+        t = dict(reset=dict(local_taps_um=[[120.96, 8.64], [457.92, 120.96], [1062.72, 120.96]],
+                            consumer_sites_um=[["clk", 272.16, 250.56], ["clk_t1", 591.84, 250.56]]))
+        n = H.shift_reset_points(t, 501.12, 56.16)
+        self.assertEqual(n, 2)
+        self.assertEqual(t["reset"]["local_taps_um"], [[120.96, 8.64], [457.92, 120.96], [1118.88, 120.96]])   # street tap west of the cut stays
+        self.assertEqual(t["reset"]["consumer_sites_um"], [["clk", 272.16, 250.56], ["clk_t1", 648.0, 250.56]])

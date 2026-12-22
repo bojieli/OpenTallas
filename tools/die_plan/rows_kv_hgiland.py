@@ -177,7 +177,25 @@ def column_channel_moves(t, want_um, first_column=r"^head\d+_e\d+$"):
     xend = max(h["origin_um"][0] + d * (h["inst"] in moves) + h["outline_um"][0] for h in hc)
     if xend > W - CORE_INSET + 1e-6:
         raise SystemExit("KV_HGILAND: column channel %.2f um: last macro ends at %.2f, beyond the core (%.2f)" % (want_um, xend, W - CORE_INSET))
-    return moves, dict(gap_um=gap, widen_um=d, new_gap_um=round(gap + d, 4), moved=len(moves), last_xend_um=round(xend, 4), outline_w_um=W)
+    return moves, dict(gap_um=gap, widen_um=d, new_gap_um=round(gap + d, 4), moved=len(moves), last_xend_um=round(xend, 4), outline_w_um=W,
+                       reset_cut_x_um=xs[1])
+
+
+def shift_reset_points(t, cut_x, d):
+    """the reset rows ride with the columns: every local tap / consumer site at or east of the first moved HEAD column's origin x moves east by d
+    (a tap in the street west of that column keeps its place: the street only got wider).  Returns the number of points moved."""
+    r = t.get("reset") or {}
+    n = 0
+    for key in ("local_taps_um", "consumer_sites_um"):
+        rows = r.get(key)
+        if not rows:
+            continue
+        for row in rows:
+            xi = 1 if isinstance(row[0], str) else 0
+            if row[xi] >= cut_x - 1e-6:
+                row[xi] = round(row[xi] + d, 4)
+                n += 1
+    return n
 
 
 def params_of(tn):
@@ -363,6 +381,14 @@ def main(argv):
             targets[tn] = moves
         print("KV_HGILAND", tn, "moves", len(moves), "flags", len(before), "->", len(after),
               "with a landing macro", len(rec[tn]["landing_flags_after"]), flush=True)
+    if widen:
+        # the reset taps / consumer sites of the widened types ride with their columns (v8: a tap in the street east of column 2 sat 0.54 um
+        # from the moved column and was refused as blocked): written into the legalizer's input copy, the original plan file stays as it is
+        for tn, rec_w in widen.items():
+            if rec_w.get("widen_um"):
+                rec_w["reset_points_moved"] = shift_reset_points(plan["partition_types"][tn], rec_w["reset_cut_x_um"], rec_w["widen_um"])
+        pre = str(R.plan_dir_of(pin, root) / (Path(pin).stem + "_hgichan_pre.json"))
+        Path(pre).write_text(json.dumps(plan))
     for tn in types:
         p = params_of(tn)
         if p and p.get("drop_sites_under_moved") and targets.get(tn):
