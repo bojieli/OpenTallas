@@ -29,6 +29,8 @@ mt = odb.dbMTerm.create(ms, "A", "INPUT", "SIGNAL"); mp = odb.dbMPin.create(mt);
 inst = odb.dbInst.create(blk, ms, "u1"); inst.setLocation(5000, 6000); inst.setPlacementStatus("PLACED")
 inst.findITerm("A").connect(c)
 odb.dbObstruction.create(blk, M7, 3000, 3000, 3100, 3100)
+if os.environ.get("AP") == "1":
+    ap = odb.dbAccessPoint.create(c.getBTerms()[0].getBPins()[0]); ap.setPoint(odb.Point(1056, 700)); ap.setLayer(M7)
 if os.environ.get("NDR") == "1":
     rule = odb.dbTechNonDefaultRule.create(blk, "wide"); lr = odb.dbTechLayerRule.create(rule, M7); lr.setWidth(64); c.setNonDefaultRule(rule)
 if os.environ.get("MULTI") == "1":
@@ -108,3 +110,13 @@ def test_no_output_file_unless_comparison_is_clean(tmp_path):
 def test_two_pin_boxes_of_one_net_on_the_layer_stop(tmp_path):
     p, rep = repair(tmp_path, make(tmp_path, MULTI="1", SAMELAYER="1"))
     assert p.returncode == 2 and "need exactly 1" in p.stdout and not (tmp_path / "out.odb").exists()
+
+
+def test_access_points_of_the_edited_bpin_refuse_unless_allowed(tmp_path):
+    odb_in = make(tmp_path, AP="1")
+    p, rep = repair(tmp_path, odb_in)
+    assert p.returncode == 3 and "access point" in rep["refused"] and rep["access_points_of_edited_bpin_dropped"] == [{"point": [1056, 700], "layer": "M7"}]
+    assert not (tmp_path / "out.odb").exists()
+    p, rep = repair(tmp_path, odb_in, ALLOW_AP_DROP="1")
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert rep["verdict"] == "ONLY_ONE_BPIN_BOX_CHANGED_APS_DROPPED:1" and rep["access_points_after"] == 0
