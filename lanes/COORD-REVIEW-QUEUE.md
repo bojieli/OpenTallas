@@ -89339,3 +89339,16 @@ cl911743eb newer db 2d73098e017e: merged deck FAIL, 432 new markers at hard core
 - OPS-LANE 23:01 PST trend: epyc10 scratch2 572671 MB (floor 50 GB), epyc14 scratch2 979900 MB (floor 150 GB).
 - 2026-12-21 23:01 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 1028 GB, falling 178 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): PLAN-GROWTH-3 2 GB/h; S81-COLUMNS-1221 1 GB/h units oth-ubuntu-1124756-1797922753,oth-ubuntu-1326697-1797879559,oth-ubuntu-2164589-1797906935; PLAN-GROWTH 1 GB/h; PLAN-GROWTH-2 0 GB/h; ADOPT-LANE 0 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 23:02 PST trend: intel3 scratch2 569318 MB.
+- 2026-12-21 23:05 PST HOST-REPORT 2026-12-21 23:05 | tolera L11.72/112 units0 free156G | loved- L49.93/96 units11 free3470G | outgoi L3.85/96 units15 free195G | renewe L48.33/96 units46 free1051G | civil- L25.79/96 units17 free616G | mighty L23.83/96 units36 free1600G | exact- L13.81/96 units20 free957G | helped L17.61/112 units15 free556G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+### 2026-12-22 07:05 UTC RE-RUNS LAUNCHED (STAGE2-ECO-FIX; COORD decision: rename whole s2close/, epyc7 + epyc9 only, max 3 per host, epyc8 and intel2 excluded)
+Method: per unit canary (0.33-0.38 s), `mv s2close s2close.prev-<UTC>` (bytes unchanged, nothing deleted), then stage2_queue.sh KIT MEM 16 with OT_KIT_ORFS_IMAGE=openroad/orfs:asap7lock-ot6-e13-0ccf995a. MEM = queue formula max(48, 24 + 28 x db GB). Logs: <host>:/srv/opentallas-scratch2/claude/STAGE2-ECO-FIX/rerun/<unit>.log. Verdicts will be at KIT/s2close/S2CLOSE.json.
+NOTE FOR COLUMNS-STAGE2's OWNER: these six kits now have s2close.prev-<UTC> beside the live s2close; the old S2CLOSE.json is inside the .prev dir, unchanged.
+| host | unit | renamed to | rt |
+|---|---|---|---|
+| epyc7 | col_h9_r1__t1__cl49d7a23e__pv0a45e191 | s2close.prev-20261222T064415Z | c098344e128a (has killed_insert) |
+| epyc7 | col_h9_r0_p5__t1__pvee6f8140 | s2close.prev-20261222T064435Z | c098344e128a |
+| epyc7 | col_h9_r2__t1__clb8d86cd5__pvf0595d0f | s2close.prev-20261222T064456Z | c098344e128a |
+| epyc9 | col_h9_r1__t1__clf32cde8d__pv63f488e9 (MEM 61) | s2close.prev-20261222T070259Z | 5562cf05aa37 |
+| epyc9 | col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5 (MEM 57) | s2close.prev-20261222T070320Z | 5562cf05aa37 |
+| epyc9 | col_h10_r0_p1__t1__cl574cc59d__pv67036687 (MEM 63) | s2close.prev-20261222T070340Z | 5562cf05aa37 |
+All six admitted at once. DRT-1231 variants (own scratch, epyc7, 40 GB declared each, from the saved hei_grt.odb): pin_access before detailed_route, and OT_ECO_DRT_MAX_ITER=1, running; the third (remove the abutting HB4) is NOT run: the cell sits in a chain between flop and fanout, removing it breaks connectivity and I have no safe edit. Both variants share epyc7 because the unit kit exists only there.
