@@ -128,6 +128,7 @@ def sync_plan_clock_pins(tn, t, lef):
         p["xy_um"] = list(q)
         fixed.add(p["name"])
         REPORT["landing_pins"] = REPORT.get("landing_pins", 0) + 1
+    fixed = {n for n in fixed if (tn, n) not in UNFIX}
     if fixed:
         # a counted block's pin does not move: the plan loader (landing_contract.separate_pins) may move the OTHER pin of a close pair
         # but never these (stop when two fixed pins touch)
@@ -137,6 +138,9 @@ def sync_plan_clock_pins(tn, t, lef):
             # grid+explicit "added" taps are superseded by clock.view_taps (schema.tap_grid returns the view pins first), so a plan
             # tap the counted view does not have never reaches the die clock: reported, not a stop
             ABSENT.append((tn, a["name"]))
+
+
+UNFIX = set()      # {(type, pin)}: view pins the plan builder is told to leave movable (named on the command line, reported)
 
 
 def apply(plan, views):
@@ -191,9 +195,15 @@ def main():
             print("LOADED_PLAN_PIN_OFF_VIEW", *b)
         print(f"LOADED_PLAN_VS_VIEWS differences {len(bad)}")
         sys.exit(1 if bad else 0)
-    plan = json.loads(Path(sys.argv[1]).read_text())
-    changed, missing, taps = apply(plan, sys.argv[2])
-    Path(sys.argv[3]).write_text(json.dumps(plan, indent=1) + "\n")
+    args = [a for a in sys.argv[1:] if not a.startswith("--unfix=")]
+    for a in sys.argv[1:]:
+        if a.startswith("--unfix="):
+            UNFIX.add(tuple(a[8:].split(":", 1)))      # --unfix=TYPE:PIN (a view pin the loader may move; named in the report)
+    plan = json.loads(Path(args[0]).read_text())
+    changed, missing, taps = apply(plan, args[1])
+    if UNFIX:
+        print("VIEW_TAPS_UNFIXED (pins the loader may move)", sorted(UNFIX))
+    Path(args[2]).write_text(json.dumps(plan, indent=1) + "\n")
     print(f"VIEW_TAPS types from views {len(changed)} (taps {taps}), kept plan taps {len(missing)}; synced from the view: {dict(REPORT)}; plan added taps without a view pin (superseded): {len(ABSENT)}")
 
 

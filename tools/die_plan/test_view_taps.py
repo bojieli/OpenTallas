@@ -202,3 +202,15 @@ def test_added_tap_without_view_pin_is_reported_not_a_stop(tmp_path):
     V.ABSENT.clear()
     V.apply(raw, tmp_path)                                       # view_taps supersedes added taps: no stop
     assert V.ABSENT == [("fa", "clk_t116")]
+
+
+def test_unfix_leaves_a_named_view_pin_movable(tmp_path, monkeypatch):
+    import view_taps as VT
+    monkeypatch.setattr(VT, "UNFIX", {("t", "b")})
+    monkeypatch.setattr(VT, "pin_centres", lambda f: {"a": (1.0, 2.0), "b": (3.0, 4.0)})
+    t = {"clock": {"landing_contract": {"pins": [{"name": "a", "xy_um": [0, 0]}, {"name": "b", "xy_um": [0, 0]}]}}}
+    VT.sync_plan_clock_pins("t", t, "x.lef")
+    assert t["clock"]["view_fixed_pins"] == ["a"]
+    monkeypatch.setattr(VT, "UNFIX", set())
+    VT.sync_plan_clock_pins("t", t, "x.lef")
+    assert t["clock"]["view_fixed_pins"] == ["a", "b"]
