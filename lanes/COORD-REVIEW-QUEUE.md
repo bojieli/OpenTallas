@@ -88910,3 +88910,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   epyc14 | 789 / 1007 | 1116 | 28.12 / 96 | ? / ? | -
   intel3 | 783 / 1007 | 548 | 40.53 / 112 | ? / ? | -
   intel2 | 830 / 1007 | 164 | 25.72 / 112 | ? / ? | -
+- 2026-12-21 21:10 PST FLEET epyc8 disk 21:10 PST: 98% used, 190 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
