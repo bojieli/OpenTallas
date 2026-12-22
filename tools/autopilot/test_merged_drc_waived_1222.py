@@ -223,9 +223,9 @@ def test_without_a_count_direct_row_or_the_flag_the_waiver_does_not_pass(lanes):
 
 def test_a_count_direct_row_naming_the_record_or_the_database_frees_it_and_the_flag_alone_does(lanes):
     p = put(lanes, row(), allow=allow_line(direct=None))
-    put_direct(lanes, "epyc10\t/srv/x/%s/signoff.json\n" % REC[:12])
+    put_direct(lanes, "epyc10\t/srv/x/signoff.json\t%s\n" % REC[:12])
     assert G.passed((DB,), G.load_gate_passed(p))                                          # the record id is named
-    put_direct(lanes, "epyc10\t/srv/x/%s/signoff.json\n" % DB[:12])
+    put_direct(lanes, "epyc10\t/srv/x/signoff.json\t%s\n" % DB[:12])
     assert G.passed((DB,), G.load_gate_passed(p))                                          # the database id is named
     put_direct(lanes, "# %s\n" % REC[:12])
     assert G.load_gate_passed(p) == set()                                                  # a comment line names nothing
@@ -249,7 +249,7 @@ def test_the_counter_gate_refuses_the_qc325_shape_without_a_direct_row(tmp_path,
     (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text(allow_line(rec12=rid[:12], direct=None))
     (lanes / "MDRC-WAIVER-RULED.tsv").write_text(ruled_of(allow_line()))
     assert "merged-layout DRC pass missing" in {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"]
-    (lanes / "COUNT-DIRECT.tsv").write_text("epyc10\t/srv/q/%s/signoff.json\n" % rid[:12])
+    (lanes / "COUNT-DIRECT.tsv").write_text("epyc10\t/srv/q/signoff.json\t%s\n" % rid[:12])
     assert {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"] is None
 
 
@@ -348,7 +348,7 @@ def test_the_publish_line_keys_on_the_record_id_and_splits_by_die(lanes):
 def test_the_publish_line_follows_the_count_direct_rule(lanes):
     put(lanes, row(), allow=allow_line(direct=None))
     assert S.mdrc_waived_line([dict(die="QC", stage1="yes", signed="yes", odb_sha256=DB, record=REC)], lanes) == ""
-    put_direct(lanes, "epyc10\t/srv/%s/signoff.json\n" % REC[:12])
+    put_direct(lanes, "epyc10\t/srv/signoff.json\t%s\n" % REC[:12])
     assert ": 1 (QC 1)" in S.mdrc_waived_line([dict(die="QC", stage1="yes", signed="yes", odb_sha256=DB, record=REC)], lanes)
 
 
@@ -363,7 +363,7 @@ def test_merged_drc_gate_is_a_stdlib_only_flat_file():
 def test_an_explicit_direct_path_is_the_one_read(lanes, tmp_path):
     p = put(lanes, row(), allow=allow_line(direct=None))
     other = tmp_path / "elsewhere.tsv"
-    other.write_text("epyc10\t/srv/%s/signoff.json\n" % REC[:12])
+    other.write_text("epyc10\t/srv/signoff.json\t%s\n" % REC[:12])
     assert G.load_gate_passed(p) == set()
     assert G.passed((DB,), G.load_gate_passed(p, direct_path=other)) and G.passed((DB,), G.load_waived(p, direct_path=other)) and len(G.waived_rows(p, direct_path=other)) == 1
 
@@ -427,3 +427,52 @@ def test_the_ruled_match_is_the_whole_database_id_not_a_prefix_and_an_explicit_r
     p = put(lanes, row(), allow=allow_line(), ruled="")
     assert G.load_gate_passed(p) == set()
     assert G.passed((DB,), G.load_gate_passed(p, ruled_path=other)) and G.passed((DB,), G.load_waived(p, ruled_path=other)) and len(G.waived_rows(p, ruled_path=other)) == 1
+
+
+
+# ---- COUNT-DIRECT THIRD column (REVIEW-637-638 item 6)
+@pytest.mark.parametrize("text,names", [
+    ("epyc10\t/srv/x/signoff.json\t%s\n" % REC[:12], True),
+    ("epyc10\t/srv/x/signoff.json\t%s\n" % REC, True),                                            # a full 64-hex id
+    ("epyc10\t/srv/x/signoff.json\tother %s, more\n" % REC[:12], True),                           # several ids in the column
+    ("epyc10\t/srv/x/signoff.json\tabc\t%s\n" % REC[:12], False),                                # the id in the FOURTH column
+    ("epyc10\t/srv/%s/signoff.json\n" % REC[:12], False),                                          # in the path (the old any-token rule)
+    ("epyc10\t/srv/%s/signoff.json\tnothing\n" % REC[:12], False),
+    ("%s\t/srv/x/signoff.json\t\n" % REC[:12], False),                                             # in the host column
+    ("# epyc10\t/srv/x\t%s\n" % REC[:12], False),                                                  # a comment line
+    ("epyc10\t/srv/x/signoff.json\t%s\n" % REC[:11], False),                                       # 11 hex
+    ("epyc10\t/srv/x/signoff.json\tx%s\n" % REC[:12], False),                                       # glued to a longer token of other characters
+    ("epyc10\t/srv/x/signoff.json\t%sg\n" % REC[:12], False),
+    ("epyc10\t/srv/x/signoff.json\t%s\n" % REC[:12].upper(), False),                              # upper case
+    ("", False)])
+def test_only_the_third_column_of_a_count_direct_row_names_an_id(lanes, text, names):
+    put_direct(lanes, text)
+    assert (REC[:12] in G.direct_ids(lanes / "COUNT-DIRECT.tsv")) is names, text
+
+
+def test_a_waiver_without_the_flag_passes_only_through_the_third_column(lanes):
+    p = put(lanes, row(), allow=allow_line(direct=None))
+    put_direct(lanes, "epyc10\t/srv/%s/signoff.json\n" % REC[:12])
+    assert G.load_gate_passed(p) == set()                                                       # the id only in the path: no row names it
+    put_direct(lanes, "epyc10\t/srv/x/signoff.json\t%s\n" % DB[:12])
+    assert G.passed((DB,), G.load_gate_passed(p))                                               # the database id in the third column
+    put_direct(lanes, "epyc10\t/srv/x/signoff.json\n")
+    assert G.load_gate_passed(p) == set()
+
+
+# ---- a 64-hex value anywhere but the FIRST column never rules a database
+@pytest.mark.parametrize("line", ["QC\t" + "b" * 64, "note\tx\t" + "b" * 64, "\t" + "b" * 64, "- " + "b" * 64, "x " + "b" * 64 + "\tQC", "QC parent " + "b" * 64])
+def test_a_64_hex_outside_the_first_column_cannot_rule_a_database(lanes, line):
+    line = line.replace("b" * 64, DB)
+    assert G.parse_waiver_ruled([line + "\n"]) == set()
+    p = put(lanes, row(), allow=allow_line(), ruled=line + "\n")                                   # the ruled file names DB, but not in column 1
+    assert G.load_gate_passed(p) == set() and G.load_waived(p) == set() and G.waived_rows(p) == []
+
+
+def test_the_db_in_a_later_column_of_the_ruled_file_does_not_rule_it(lanes):
+    text = "# odb\tdie\tnote\n" + "e" * 64 + "\tQC\t" + DB + "\n"
+    p = put(lanes, row(), allow=allow_line(), ruled="")
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(text)
+    assert G.load_gate_passed(p) == set()
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(DB + "\tQC\n")
+    assert G.passed((DB,), G.load_gate_passed(p))
