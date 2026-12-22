@@ -9805,3 +9805,4 @@
 - 2026-12-22 14:51 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 67 GB, load 264.27 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 14:57 PST FLEET load table: 2026-12-22T22:57:00Z | intel2 10.47/112 948GB MemAvailable, disk 93% used | epyc7 92.88/96 228GB MemAvailable, disk 95% used | epyc8 236.83/96 112GB MemAvailable, disk 100% used | epyc9 95.81/96 334GB MemAvailable, disk 96% used | epyc10 48.28/96 545GB MemAvailable, disk 100% used | epyc13 186.17/96 433GB MemAvailable, disk 99% used | epyc14 185.38/96 240GB MemAvailable, disk 98% used | intel3 46.40/112 720GB MemAvailable, disk 100% used
 - 2026-12-22 15:00 PST FLEET epyc14 scratch2 free 141 GB (< 150): fleet floor alarm
+- 2026-12-22 15:01 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 51 GB (< 60). Biggest writers (10 s): none above 1 MB/s
