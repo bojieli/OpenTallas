@@ -64,8 +64,10 @@ def main(argv):
     print(f'TAPGATE taps {taps} connected {conn} geometry_overlap {ovl} expected {expect}')
     [print('TAPGATE_BAD', b) for b in bad[:60]]
     ok = not bad and taps > 0
-    if ok and allow:
+    notreal = sorted(m for m in d['taps'] if 'NOTREAL' in m)     # route-only stand-in masters (start_clk_anchor.py): never countable
+    if ok and (allow or notreal):
         [print(f'TAPGATE_EXCEPTION {m}:{p}={n}') for (m, p), n in sorted(allow.items())]
+        [print(f'TAPGATE_NOTREAL_MASTER {m}') for m in notreal]
         print('TAPGATE_NOT_COUNTABLE excepted cells are stand-ins: replace them before a countable run')
         print('TAPGATE PASS_EXCEPTED'); return 0
     print('TAPGATE', 'PASS' if ok else 'FAIL'); return 0 if ok else 1
