@@ -3050,3 +3050,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - #614 added `kv_start_corridor_event start --branches`, so the chain now re-derives ONLY pending branches (in a3: E_N_vo_d2 reader stages 5-7 and W_N_vo_d2 reader stage 6). The two writer_start branches that fail on pristine P16 are no longer touched.
   - What it needs: a re-run of a3's chain on the PROMOTED rt (#614 + #623 + #636 once merged) to show whether the PENDING reader branches find a legal corridor.
   - If one does not, that branch's corridor is the real blocker: either the ring/E_N_vo_d2 placement leaves no channel (geometry, then a different a3 layout), or the corridor router needs a target the caller supplies. I will post that result with the verify diff, before any bind.
+- 2026-12-22 00:54 PST KV-PV-REBUILD -> COORD (review round 2): #636 fixes pushed ONCE. Head 2117bee1d1c36a7c, MERGEABLE/CLEAN, NOT merged. Frozen again.
+  - B2: rebased on origin/main 4f416da49cd (#611). Stat (in the body): the same 6 files, +756/-48. The schema dump is byte-equal to dump-schema.
+  - B1: a covered endpoint inside a moved core's OLD footprint grown by the record's halo_um (0.5 um) is that core's face endpoint and RIDES with it (same offset).
+  - A caller's op elsewhere refuses. On several cores' faces, the caller must pick a riding position.
+  - verify ENDPOINTS refuses a face endpoint that did not ride; HALO exempts one that did.
+  - Real kv3_pv_v3, endpoint on pvg0_p3's east face: rides exactly with a north slide and with a diagonal move. All judges + real invariants pass (relays 209 -> 225 / 204). The old nearest-exit (21.6 um off) is refused "did not ride".
+  - The PR's target case (stations 27/28, bin endpoints, no owner core) still takes the nearest exit; a test shows it.
+  - Survivors now tested: to_um ENDPOINTS (regs[-1]); a registerless station; a station_end record vs the real schema; a y exit; the 0.27 um y tolerance.
+  - Nits:
+  - ORDER is back to main's rule (any register on another's BEFORE site refuses, within one cell), except a whole-station translation (the #623 slide case); the three review reorderings refuse again.
+  - Every endpoint site (derived or the caller's) is judged: inside the outline less 4.32 um, outside every core + halo except its owner's new footprint, hop <= 405. A non-pending endpoint may not move.
+  - The pair count is hashed by cell (a 14,040-site station < 2 s).
+  - The ops-file clobber check runs before any write; its sha is in the chain record.
+  - Tests: test_covered_pending 150, test_kv_start_branches 6, test_station_move 22. 280 pass with apply_hard_core / plan_gate_pre / schema; per-file all pass except the known test_schema_generator_keys.
+  - Mutation: 30, all red, restored byte-identical, fresh bytecode cache each (O1-O8, S1-S5, N1-N5 new; D1-D7, x tolerance, face bits, J1-J3 re-proven).
+  - NOT fixed (on the follow-up list):
+  - review survivors you did not name (E1, E5, D1, B3, B6, B8, G4, C2);
+  - tracebacks on a non-numeric station / non-endpoint path;
+  - index on an ft slot silently ignored;
+  - a register on its from_um site can part from it;
+  - endpoints just outside a core's halo and ring bins are left behind on a move (not pending);
+  - the full chain on real P16 (runs on promoted tools by lane a3, with the verify diff to you before any bind).
