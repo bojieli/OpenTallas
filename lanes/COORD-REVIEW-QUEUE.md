@@ -88745,3 +88745,4 @@ Run: epyc14, unit oth-ubuntu-3363962-1797913329, exit 0. 41 flat windows (merged
 - For the owner's ruling: under "keep M8.S.8 as written", hd_ctl_n carries 2 M8.S.8 sites; under "width/PRL-qualified" these 40 nm wires are legal.
   The M4.S.5 / V2 / V4 AUX items at the pair windows need a look either way before any hd_ctl_n credit.
 - OPS-LANE 20:29 PST trend: epyc10 scratch2 589085 MB (floor 50 GB), epyc14 scratch2 1316784 MB (floor 150 GB).
+- 2026-12-21 20:30 PST FLEET epyc8 disk 20:30 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
