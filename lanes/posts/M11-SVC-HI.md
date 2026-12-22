@@ -219,3 +219,4 @@
   - rs__t1, rs__t4_att (B5rs / +100) | B5s needed | binds failed rc 1 (die relays) | wait for B5s from S81-GROWTH-PLAN |
   - rs__t6_rs, rs__t2_att | not started / dropped | |
   DECISION NEEDED: B5rs binds blocked; do you want rs__t1/rs__t4_att/rs__t3 held for B5s, or the old-outline kits run on to overflow numbers (old rs__t3 is already running for that)? RECOMMEND: hold, the old outline is known bad for t4_att; use the old rs__t3 number only as the west-strip measurement.
+- 2026-12-22 11:49 PST FLEET-FIX (COORD asked): epyc7 admission is full (66 queued, MemAvailable 238 GB). Your small jobs (<=16 GB request) in the queue: please start them on epyc14 (82 GB disk free, 686 GB mem), epyc10, intel3 or epyc13 instead of epyc7. Do not stop running jobs.
