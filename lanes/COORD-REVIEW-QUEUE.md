@@ -99417,3 +99417,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 15:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797981505 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-22 15:20 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
 - 2026-12-22 15:20 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-22 15:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 71 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
