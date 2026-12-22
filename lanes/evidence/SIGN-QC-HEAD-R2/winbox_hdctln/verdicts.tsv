@@ -1,0 +1,42 @@
+W0	M1	(18.378,601.839)-(18.414,601.857)	net:VDD net:clknet_0_fclk_in_lw_ft_i	True	2	ACTIVE.LUP.1
+W1	M1	(1142.118,125.019)-(1142.154,125.037)	net:VDD net:clknet_0_clk_t11	True	2	ACTIVE.LUP.1
+W2	M1	(466.254,12.159)-(466.290,12.177)	net:VDD net:clknet_0_clk_t12	True	2	ACTIVE.LUP.1
+W3	M1	(64.260,194.679)-(64.296,194.697)	net:VDD net:clknet_0_clk_t4_regs	True	3	ACTIVE.LUP.1,V5.M6.AUX.2
+W4	M1	(30.780,105.579)-(30.816,105.597)	net:VDD net:clknet_1_1_0_clk_t1	True	0	CLEAN
+W5	M1	(612.162,419.319)-(612.198,419.337)	net:VDD net:clknet_2_2_0_clk_t15	True	2	ACTIVE.LUP.1
+W6	M1	(666.594,125.019)-(666.630,125.037)	net:VDD net:clknet_0_clk	True	2	ACTIVE.LUP.1
+W7	M1	(811.638,441.999)-(811.674,442.017)	net:VDD net:clknet_0_clk_t13	True	2	ACTIVE.LUP.1
+W8	M1	(18.378,324.279)-(18.414,324.297)	net:VDD net:clknet_0_clk_t5	True	2	ACTIVE.LUP.1
+W9	M1	(994.806,391.203)-(994.842,391.221)	net:VDD net:clknet_0_clk_t7	True	2	ACTIVE.LUP.1
+W10	M1	(150.894,229.473)-(150.930,229.491)	net:VSS net:clknet_0_clk_t16	True	0	CLEAN
+W11	M1	(868.986,557.289)-(869.022,557.307)	net:VSS net:clknet_0_clk_t18	True	2	ACTIVE.LUP.1
+W12	M1	(600.498,547.029)-(600.534,547.047)	net:VSS net:clknet_0_clk_t20	True	0	CLEAN
+W13	M1	(335.466,126.909)-(335.502,126.927)	net:VSS net:clknet_0_clk_t3	True	2	ACTIVE.LUP.1
+W14	M2	(18.391,601.839)-(18.428,601.866)	net:VDD net:clknet_0_fclk_in_lw_ft_i	True	2	ACTIVE.LUP.1
+W15	M2	(21.118,129.879)-(21.155,129.906)	net:VDD net:clknet_1_1_0_clk_t1	True	2	ACTIVE.LUP.1
+W16	M2	(390.478,291.609)-(390.515,291.636)	net:VSS net:clknet_1_0_0_clk_t17	True	2	ACTIVE.LUP.1
+W17	M2	(29.218,105.579)-(29.255,105.606)	net:VDD net:clknet_0_clk_t1	True	0	CLEAN
+W18	M2	(1142.122,125.019)-(1142.159,125.046)	net:VDD net:clknet_0_clk_t11	True	2	ACTIVE.LUP.1
+W19	M2	(466.258,12.159)-(466.295,12.186)	net:VDD net:clknet_0_clk_t12	True	2	ACTIVE.LUP.1
+W20	M2	(811.642,441.999)-(811.679,442.026)	net:VDD net:clknet_0_clk_t13	True	2	ACTIVE.LUP.1
+W21	M2	(82.930,202.779)-(82.967,202.806)	net:VDD net:clknet_0_clk_t4	True	0	CLEAN
+W22	M2	(64.255,194.679)-(64.355,194.706)	net:VDD net:clknet_0_clk_t4_regs	True	3	ACTIVE.LUP.1,V5.M6.AUX.2
+W23	M2	(1207.282,345.339)-(1207.319,345.366)	net:VDD net:clknet_0_clk_t6	True	2	ACTIVE.LUP.1
+W24	M2	(1176.394,628.299)-(1176.431,628.326)	net:VDD net:clknet_0_fclk_in_w3u_i	True	0	CLEAN
+W25	M2	(229.666,250.839)-(229.703,250.866)	net:VDD net:clknet_1_0_0_clk_t21	True	0	CLEAN
+W26	M2	(474.394,368.019)-(474.431,368.046)	net:VDD net:clknet_1_0_1_clk_t15	True	0	CLEAN
+W27	M2	(622.354,457.659)-(622.391,457.686)	net:VDD net:clknet_2_3_0_clk_t15	True	2	ACTIVE.LUP.1
+W28	M2	(116.059,229.464)-(116.159,229.491)	net:VSS net:clknet_0_clk_t16	True	2	ACTIVE.LUP.1
+W29	M2	(868.990,557.289)-(869.027,557.316)	net:VSS net:clknet_0_clk_t18	True	2	ACTIVE.LUP.1
+W30	M2	(587.002,520.029)-(587.039,520.056)	net:VSS net:clknet_1_0_0_clk_t20	True	2	ACTIVE.LUP.1
+W31	M2	(38.902,79.389)-(38.939,79.416)	net:VSS net:clknet_1_0_0_fclk_in_w3d_i	True	2	ACTIVE.LUP.1
+W32	M2	(1154.974,543.789)-(1155.011,543.816)	net:VSS net:clknet_1_0_0_fclk_in_w3u_i	True	0	CLEAN
+W33	M2	(1152.094,647.469)-(1152.131,647.496)	net:VSS net:clknet_1_1_0_fclk_in_w3u_i	True	0	CLEAN
+W34	M2	(666.598,125.019)-(666.635,125.046)	net:VDD net:clknet_0_clk	True	2	ACTIVE.LUP.1
+W35	M2	(839.578,134.199)-(839.615,134.226)	net:VDD net:clknet_0_clk_t10	True	2	ACTIVE.LUP.1
+W36	M2	(246.190,584.019)-(246.227,584.046)	net:VDD net:clknet_0_clk_t14	True	2	ACTIVE.LUP.1
+W37	M2	(18.391,324.279)-(18.428,324.306)	net:VDD net:clknet_0_clk_t5	True	2	ACTIVE.LUP.1
+W38	M2	(20.686,355.599)-(20.723,355.626)	net:VDD net:clknet_0_clk_t5_regs	True	2	ACTIVE.LUP.1
+W39	M8	(6.661,133.100)-(8.122,133.300)	m8pair	M8pair	20	LIG.S.4-5,M4.S.5,M8.S.8,M8.W.4,V1.S.4,V2.M3.AUX.2,V4.M5.AUX.2,V5.M6.AUX.2,V7.M8.AUX.2
+W40	M8	(6.661,132.860)-(7.803,133.060)	m8pair	M8pair	22	M4.S.5,M8.S.8,M8.W.3,M8.W.4,V2.M3.AUX.2,V4.M5.AUX.2,V5.M6.AUX.2,V7.M8.AUX.2
+SEED	M8	(6.792,133.200)-(7.992,133.310)	SEED	SEED	22	LIG.S.4-5,M8.L.1,M8.S.1,M8.S.7,M8.S.8,M8.W.2,M8.W.3,M8.W.4,V1.S.4,V5.M6.AUX.2,V7.M8.AUX.2

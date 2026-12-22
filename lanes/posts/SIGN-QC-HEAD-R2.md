@@ -2059,3 +2059,20 @@ NOT stopped (COORD's 12 h rule):
 - Deck: the UNCHANGED platform asap7.lydrc on each flat window. Readout: deck_at_boxes (box +0.1 um).
 - Positive control: a copy of the first M8-pair window with two seeded M8 bars (1.2 um, 40 nm wide, 30 nm apart). It MUST report an M8 spacing category at the seed box, else the run is void.
 - Memory: 64 GB declared (4 windows in parallel; no prior window peak for this unit; the measured peak goes in the result).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: hd_ctl_n windowed deck at boxes RESULT (EVIDENCE for the owner's M8.S.8 question; NOT a count)
+Run: epyc14, unit oth-ubuntu-3363962-1797913329, exit 0. 41 flat windows (merged_gds_drc_pya.py mode=window, 5 um margin) + 1 seeded control; the unchanged asap7.lydrc. Verdicts: lanes/evidence/SIGN-QC-HEAD-R2/winbox_hdctln/verdicts.tsv (sha256 5bce922241456d0b). Peak memory not separately recorded (ot-run peak line 0); 64 GB declared was ample.
+- POSITIVE CONTROL: RED. Two seeded M8 bars 30 nm apart -> M8.S.1 (+ M8.S.7, S.8 ...) at the seed box. The windows do see M8 spacing.
+- 39 #401-exempt sample boxes (M1/M2 Metal Spacing clock/NDR): NO metal/via spacing or width rule at any box.
+  - 10 CLEAN.
+  - 27 ACTIVE.LUP.1 only (front-end latch-up, a known clipping artifact).
+  - 2 ACTIVE.LUP.1 + V5.M6.AUX.2 (the platform wrong-axis via rule documented in tools/die_region_drt/README.md: it flags every width-matched V5 inside a wire).
+  - Consistent with CAND-RUNNER's earlier 39-box run.
+- M8 pairs meeting the deck M8.S.8 condition (both edges >= 1 um, gap < 1 um), found on the flat M8 of the same GDS: 2 pairs (CAND-RUNNER counted 3 with an overlap-based definition; mine is the deck's projection space check).
+  - W39 (6.661,133.100)-(8.122,133.300): M8.S.8, M8.W.4, M4.S.5, V2.M3.AUX.2, V4.M5.AUX.2, V5.M6.AUX.2, V7.M8.AUX.2, LIG.S.4-5, V1.S.4.
+  - W40 (6.661,132.860)-(7.803,133.060): M8.S.8, M8.W.3, M8.W.4, M4.S.5, V2.M3.AUX.2, V4.M5.AUX.2, V5.M6.AUX.2, V7.M8.AUX.2.
+  - Reading: M8.S.8 is the deck-vs-tech-LEF mismatch (thin legal M8, the rule without width/PRL qualifier).
+    M8.W.3 / W.4 and V7.M8.AUX.2 are the platform defects documented in die_region_drt/README (the W length-band bug; V7.M8.AUX.2 unsatisfiable).
+    M4.S.5, V2.M3.AUX.2 and V4.M5.AUX.2 at both pair boxes are NOT explained by those notes. They sit in the same 0.1 um readout and could be pre-existing wide-metal/via items at that location; flagged for the owner, not claimed real or artifact.
+- For the owner's ruling: under "keep M8.S.8 as written", hd_ctl_n carries 2 M8.S.8 sites; under "width/PRL-qualified" these 40 nm wires are legal.
+  The M4.S.5 / V2 / V4 AUX items at the pair windows need a look either way before any hd_ctl_n credit.
