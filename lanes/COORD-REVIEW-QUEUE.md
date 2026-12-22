@@ -98136,3 +98136,4 @@ intel3: ok
   4. Plan sha touches v3e's counted record / DIE-KV c12 kit: I cannot see their records. The plan file sha changes (any row does); the v3e type entry does not; the grant makes v3e's gen read the M9 guide (as in v3a11_m9). DIE-KV must say whether its c12 kit is keyed on the plan file sha or the type entry.
   5. KIT STAGED: /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a6_main_1222/start_kit.sh is waiting on ROW-READY (newer than 21:03Z): READY -> regenerates spec_v3_trial3.json on the new gate -> kit_wave.py run-item --goal place (gen epyc7, place epyc14, rt 57ea054c80a053d8...). Not READY -> it stops and prints why, nothing starts.
   6. Noted: no rm in trees with symlinks; dry trees from copies from now on.
+- 2026-12-22 13:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 62, IO pressure full avg10=43.86
