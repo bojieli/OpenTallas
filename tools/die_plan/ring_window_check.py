@@ -197,6 +197,10 @@ def run(rows, lag, T, ap, mode="ring"):
     for r in rows:
         if mode == "qfd":
             depth, kt = num(r["ring_depth"]), num(r["ring_k"])
+            if r.get("wreg") not in (None, ""):          # ot_qfd_land has no WREG: a wreg column would be ignored silently
+                out.append(dict(status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None, port=r["port"],
+                                depth=depth, k=kt, why="wreg column given in --mode qfd (ot_qfd_land has no WREG): refused"))
+                continue
             c = classify_qfd(kt, lag.get(r["port"]), T, ap, depth) if depth is not None and kt is not None else dict(
                 status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None, why="depth / tie K not integers")
             c.update(port=r["port"], depth=depth, k=kt)
@@ -269,6 +273,12 @@ def main(argv=None):
         problems.append(f"duplicate ports {dup[:5]}")
     if unused:
         problems.append(f"{len(unused)} lag ports not in the crossings file: {unused[:5]}")
+    why = {}
+    for x in res:
+        if x["status"] == "UNKNOWN":
+            why[x["why"]] = why.get(x["why"], 0) + 1
+    for w, n in sorted(why.items(), key=lambda kv: -kv[1])[:5]:
+        print(f"UNKNOWN x{n}: {w}")
     for p in problems:
         print("PROBLEM:", p)
     if a.csv:
