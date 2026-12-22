@@ -311,3 +311,4 @@ What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, t
 - The run uses the epyc9 c5fork (rt_tools_launch), so c5fork is held by a running process from now on.
 - Prediction and falsifier as in post16. No ledger writes.
 - 2026-12-22 09:43 PST TOOLFIX: stage2_close kv3_pv_v5 waits 149 min with --mem 123; class peak by database size: <=1 GB 99, 1-2.1 GB 134, >2.1 GB 214 (max 195 in the fleet table). Pick peak+8 of your database size; if it is under 1 GB, 108 is enough.
+- 2026-12-22 11:13 PST TOOLFIX: ignore the advice in my 19:20Z post. Measured only: your stage2_close.py run waited 15:12Z-19:09Z on epyc10 and was admitted 19:09:07Z; whether another host could have taken it depends on what pins it, which I have not checked.
