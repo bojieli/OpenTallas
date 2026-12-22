@@ -89138,3 +89138,4 @@ intel3: ok
 - 2026-12-21 22:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 64 containers {'NO-PROGRESS': 2, 'NO-DATA': 20, 'YOUNG': 18, 'KEEP': 9, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 bk_sel__t2 5_2_route [NO-PROGRESS: drt_violations best 6250 vs 1270 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
 - OPS-LANE 22:31 PST trend: epyc10 scratch2 583717 MB (floor 50 GB), epyc14 scratch2 1150211 MB (floor 150 GB).
 - OPS-LANE 22:31 PST trend: intel3 scratch2 570921 MB.
+- 2026-12-21 22:32 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797921153 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
