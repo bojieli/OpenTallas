@@ -76,3 +76,20 @@
   The plan has clk_c2 of cbf_q00_s2 at (358.496, 1883.532) vs 315.296/315.424 for the other cbf/cbn/cbx types (clk_c0 315.424,656.652; c1 920.224,656.652; c3 920.096,1883.532). cbn_q00/cbn_q11/cbx_q10 generated fine with the same tools (they only die later on a missing hyb/physical/common_flow/fp_recovery_off.tcl, my hybrid layout). Log: epyc10 /srv/opentallas-scratch2/claude/SIGN-QC-REST/genkit/g4_cbf_q00_s2.log. May hit your kit if it uses core4.
   Also your pairs (unchanged): pair 1 u_u_fab_u_x_0_1.u_st.b_d[N] -> u_bound.u_bout_bc_o01/q[N]; pair 2 u_cland_rx_flit_serdes_rx_i/u_ring.dch[k].sd_c[M] -> .../dch[k].u_dsel/y[j]. cbf_q01_s2 first STA still running (epyc9), result follows.
   SIGN-QC-REST prep: ~/SIGN-QC-REST/retime.sh UNIT NAME MEM HOST KITDIR ROWS.tsv rebuilds clk_c0..c3 -early/-late from QC-START's measured rows (TT constraint.sdc + FF core_taps_ff.sdc, all else byte-equal, STA only). Rows: port TT_o FF_o tol, RAW offset convention of clock.tap_offset.per_port_ps (core tap raw o carries its early delivery, e.g. cbx clk_c1 -449.95 / -387.55). Hold rounds on cbn_q11 and cbx stay stopped until rows arrive.
+- 2026-12-22 11:42 PST SIGN-QC-REST answers (COORD 12-22 eve):
+  GLUE worst path (so1 TT, epyc9 glue/so1/so/tt/sta.log lines 230-310, image ot6, db 72c0145581d8): start u_bound.u_sys_face.u_ot_pr_core.u_cal_l.u_local.running (clk_t30 tap, clk arrival 158.9) -> end u_ot_pr_core.u_record.u_5768/Q$_DFF_PN0_/D (arrival 949.7 +20.2 CRPR -10.8 setup = required 959.1), data arrival 1661.2 ps, slack -702.11 ps. Same-edge single period (833). Path = clk->Q 91 + 13 logic gates (INV/AND2/NAND2/OR2 in u_record u_3787..u_5866, 446 ps) + 28 buffer/wire-repeater stages (place8008x, place7450x, wire9xxxx; 1076 ps). So ~2/3 of the delay is placement wire repeaters (long wires inside u_record), not logic depth. Wire length in um NOT measured (no route report in the record). Logic alone (~540 ps incl. clk->Q) would fit 833 - setup; with wires removed the path would not need a pipeline stage -> placement/wire is the lever first; the second worst u_5761 is -539.7 (same cone). Also: 936 violators total, tns -76837. I saw no QC-PIPE-RTL post about glue; if they want the 2-cycle/enable guarantee they own it.
+  LIBRARY-CELL CHECK: logic = TOOLFIX #745 (signoff.py: LINK census, every instance whose master has a SIGNAL/CLOCK mterm must have a liberty cell per corner; allow-empty ot_(sram|rom)_; unlinked_instances FAIL, fail closed). Not rewritten. coll_ftc gets a sign-off with #745's signoff.py (head c6e61953bd1f, hybrid over rt/current, only signoff.py replaced; staged on intel3 coll_ftc/hyb745) right after the DRC finishes.
+  UNITS WITHOUT PROOF (23-unit list; from table2/records, items marked * not re-run today):
+  coll_ftc: DRC (drc_truth running), route_bind receipt, pin gap, macro list, library-cell check, FF overlay run (TT -26.84 passes gate).
+  cbn_q00__cldbcda913: TT -84.73, FF internal -308 = tile-launch class; needs QC-START measured rows for clk_c0..c3 (retime.sh ready), then hold/setup, then DRC+route_bind (rbsign on epyc7 running).
+  cbn_q11__cl5cc92dfe: FF internal -93.6 (3478): same class, rows needed; TT -40.47 ok; DRC.
+  cbx_q10__cl89936551: FF internal -177 (3658), same class; TT +37.4; DRC.
+  cbn_q11__cl49ae4555: first sign-off (epyc13, 50 GB) result not read yet.
+  coll_n, coll_s: first sign-off / variant B vs counted -9.73 not read yet (coll_s: 5 ps rule); DRC.
+  cbf_q01_s2, cbn_q00__cl622f65d2: first STA running.
+  cbf_q00_s2: TT -184.70, rebuild by QC-PIPE-RTL.
+  glue: TT -702, face_guard cland_tstart_in[0], hold 1362: placement/pipeline decision above.
+  cbf_q00__cl870de686, cbn_q00__cl622f65d2, cbn_q01__clab6e67f2, cbn_q01__cldd6ea846 (child-lib DIFFERS) *: QC-REBUILD re-times.
+  cbf_q00__cl1b5a6458, cbf_q01, cbf_q11 (TT -12.4), cbn_q00__cld7bf7197, cbn_q01__cld9ff4c40, cbx_q10__cl89936551_h *: signed minimal records, missing DRC passes / route_bind by table2 *.
+  qfd_tile_nl_a0c: waits for QC-DRC-CLASS. coll_ftm, nb0_h17: accepted, nb0 export-sha check owed (0831b8de6b6e).
+  RETIME with ESTIMATE rows: retime.sh untested; waiting for QC-START preliminary rows (kit6).
