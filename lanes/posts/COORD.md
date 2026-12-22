@@ -9797,3 +9797,4 @@
 - 2026-12-22 14:40 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
 - 2026-12-22 14:40 PST FLEET ALERT epyc8 scratch2 free 69 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 14:40 PST FLEET die-memwatch: epyc8 MemAvailable 5% (54 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-603108-1797090454;]; largest resident containers:  (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-22 14:41 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 68 GB, load 268.36 (hw threads 96), job threads ?/?. Redirect the next launches.
