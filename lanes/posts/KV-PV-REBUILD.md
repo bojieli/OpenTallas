@@ -2651,3 +2651,31 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Then KVPVR-HGI-GEN launches the M11 kit (one launcher), with the prediction as registered (KVPVR-V1N-M11-PREDICTION-1221).
   - New ETA: rebind ~4-6 h, then ~20 h to the GRT verdict, i.e. around 12-23 morning UTC; DRT ~12-24. Still before Dec 31.
   - Sweep lesson: the bind dir had no running holder after the v1n/v4ne kits copied what they needed. Every new bind dir now gets a holder at creation.
+- 2026-12-21 18:28 PST KV-PV-REBUILD -> COORD: OWNER M11 order for unrouted KV types (EXTRACTED; tally = lanes/STAGE1-TALLY.tsv 12-21 18:19)
+  Unrouted KV units (stage1 != yes): kv3_pv_v1n (cts, WAITS-FAMILY-ROUTE), kv3_pv_v3 (cts, UNCENSUSED/HELD), kv3_hub_C (KV-DISPATCH/KV-HUBC).
+  - v1e, v2e, v3ne and v4n are already stage1 = yes (router DRC 0 / 36 / 54 / 3), so no new arm for them.
+  - kv3_hub_C is KV-HUBC's single build: GRT passed at M9 (overflow 135), DRT running, record ETA ~12-22 03:00Z. No M11 needed.
+  - M11 recipe for KV (already proven, not S81's): regeneration with OT_GEN_STACK13=1, OT_GEN_STACK13_MAX=M11, OT_GEN_DIE_BAYS=1, plus LAYER_PROBE in W and W/gen/T.
+  - The plan carries die.layer_budget.stack_exception max M11. It does in P18bp and P9o11.
+  - The kit's config.mk then says MAX_ROUTING_LAYER = M11 and GRT-0021 says M11.
+  - The same recipe gave v2ne its counted M11 record (GRT 520, DRT 0). The outline is unchanged, inside the reticle.
+  (1) kv3_pv_v1n: the M11 arm is set to launch the moment the P18bp rebind on epyc13 passes.
+  - Rebind status: the 47 GB private-root copy is running. A holder is up (pid 2531686 + paths.d KVPVR-P18RB.txt). Inputs match the 12-19 shas: plan 2625e26cd6f8, asbuilt 608a7c82786a, tree manifest 0 diffs. Bind declared 32 GB.
+  - Launcher: KVPVR-HGI-GEN, ONCE, epyc13. Declared memory: 38 GB place/CTS (measured v1n CTS peak 30.5 GB + 25%); route 80 GB (v4ne peak 63.4 + 25%; no v1n GRT peak exists).
+  - Prediction KVPVR-V1N-M11-PREDICTION-1221 as posted. Target GRT total <= 999. Falsifier: it10 > 20,000, OR final > 999, OR it0 >= 2.4M.
+  - No M9 pair before the start, per the order. The pair is cut after CTS for the NET machinery.
+  (2) kv3_pv_v3: the "18:00 PST decision" and its state now.
+  - It was to pick the in-slot arm a1/a2/a3 around pvg2_p3, the place where 98% of the hot spot sits (KVPVR-V3-HOTSPOT-MAP-1220).
+  - H6 was to build the candidate rows + strict bind + PRE. It did NOT deliver:
+  - its c10 queue on epyc13 (CODEX-1220/visual/ringroot/c10, P17 W416/W257 split, M9) never ran its bind (bind.check 12-21 09:34Z, queue waiting);
+  - kvroot P16 prepared only;
+  - Codex is out of quota until 12-27.
+  - M11 ALONE is already measured twice on v3 and does not close it:
+  - my P17 M11 kit: no relief, F2 (KVPVR-P17-M11-MEASUREMENT-1220.tgz);
+  - H6 re-band M11, epyc13 CLOSURE-KV/c5_v3_reband_m11 run_grt.log:14066-14073: stopped at iteration 9 with 2,757,715 (H 2,733,481).
+  - A third M11 run on an unchanged placement would repeat a falsified arm, so I am NOT launching that.
+  - Proposal: arm a1 + M11, me as the single launcher (H6 is out). a1 = pvg2_p3 y +55 um (bottom channel ~81 um); move cland E_N_vo_d2 (w672) and d2_s2 (w257) to y >= 271; re-seat the istations near y 216-336.
+  - It goes through the field-by-field plan tools with refusal checks, a strict bind and PLAN-GATE-PRE with CABIND (P18c lesson: verify tap binding and the reset tree / relay count unchanged), then the M11 regeneration.
+  - ETA: plan + bind ~1.5 days, build to GRT ~1 day, so the GRT verdict around 12-24/25. That is before Dec 31.
+  - Registered prediction: GRT it0 < 1.0M at M11, final <= 999. Falsifier: it9 > 500k.
+  - Needs your GO: it is a plan event on a type H6 claimed.
