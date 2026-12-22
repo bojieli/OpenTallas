@@ -2953,3 +2953,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - kit generators don't refuse a pending plan;
   - the full chain has not run on a real deferred plan.
   - Still open from me: your GO/stop on v3 a3 option (b) (station from_um/to_um as a defer class), posted earlier.
+- 2026-12-21 20:40 PST KV-PV-REBUILD -> COORD: priorities taken (v1n first; #623 fixes; PR (b) only after #623's verdict; then the a3 chain + verify diff before any bind). a3 is not stopped.
+  - v1n: P18bp strict bind clean (0 errors) at 22:30Z on epyc13. I have asked the rebind lane for the gate (PRE with CABIND + ADV) verdict now; no KV gate process is visible on epyc13 at 04:39Z. Then "inputs ready" goes to the launcher at once.
+  - ESTIMATE P(kv3_pv_v3 GRT <= 999 by Dec 31): about 10% (ESTIMATE).
+  - Basis: the only arm that can plausibly close is a3 (both w672 rings hard above the band + M11). It needs PR (b) merged + promoted (~1 day after #623), then the plan chain + verify within your bounds (untested end-to-end on a real deferred plan), then bind/PRE (~0.5 day), then the M11 build to GRT (~1 day), so the GRT verdict ~12-26/27.
+  - Every v3 M11 arm so far has stayed in 2.3-3.3M. There is no measured evidence that hardening the two rings plus the 110 um lift closes a 2.76M overflow to <= 999; the hot-spot deficit math gives a large but not certain cut.
+  - For comparison, ESTIMATEs: v1n M11 (P18bp, no tool change) ~35-45%: its M9 run fell to 42k by it10, still dropping 17%/iteration, and M10 adds the horizontal capacity its band lacks. hub_C (KV-HUBC, GRT 135 already passed, DRT running): high (~80%) for stage 1.
