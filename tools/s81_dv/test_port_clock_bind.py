@@ -24,7 +24,7 @@ class PortClockBind(unittest.TestCase):
  def link(self,port,source=True):
   ends=[[0,port,0,0,'box'],[1,'i',100,0,'box']] if source else [[1,'o',100,0,'box'],[0,port,0,0,'box']]
   return dict(i='clock_probe',e=ends)
- def emitted(self,wrong=False,zero=False,forwarded=False,prune=None,force_zero=False,quantized=False,kit_rl=None):
+ def emitted(self,wrong=False,zero=False,forwarded=False,prune=None,force_zero=False,quantized=False,kit_rl=None,strict=False):
   table=copy.deepcopy(self.table)
   if kit_rl is not None:table['kit_reset_landing_stages']=kit_rl
   table.setdefault('clock_regions', {'mode':'logical'})
@@ -80,8 +80,12 @@ class PortClockBind(unittest.TestCase):
    lp=None
    if force_zero:
     lp=root/'land.json';lp.write_text(json.dumps({'links':[{'link':l['i'],'E':2,'K':2,'D':4,'force_landing':True} for l in links]}))
-   with patch.object(D,'reset_tree',return_value=reset):D.emit(plan,root/'out',tp,dirs,chains,run_bind=False,land_plan=lp)
+   with patch.object(D,'reset_tree',return_value=reset):D.emit(plan,root/'out',tp,dirs,chains,run_bind=False,land_plan=lp,placeholder_k1=() if strict else tuple(l['i'].replace('-','_') for l in links))
    return (root/'out/die.v').read_text()
+ def test_landing_without_plan_row_stops_the_bind_not_k1(self):
+  with self.assertRaises(SystemExit) as cm:self.emitted(strict=True)
+  self.assertIn('no land-plan row',str(cm.exception))
+
  def test_production_emission_A_A_B_B_C(self):
   text=self.emitted()
   for i,root in enumerate(('ck_A','ck_A','ck_B','ck_B')):
