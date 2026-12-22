@@ -86632,3 +86632,7 @@ intel3: ok
 - OPS-LANE 16:45 PST trend: intel3 scratch2 292871 MB.
 - OPS-LANE 16:46 PST trend: epyc10 scratch2 605756 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - 2026-12-21 16:50 PST FLEET epyc8 disk 16:50 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 16:50 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 16:50 PST epyc13 canary 256 MB dsync: .492567011 s
+- 2026-12-21 16:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=2.21 avg60=2.33; load 10.85
+- 2026-12-21 16:51 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797900655 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
