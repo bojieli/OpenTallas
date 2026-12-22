@@ -100,13 +100,13 @@ def test_spool_file_of_a_superseding_record_is_kept(monkeypatch):
     assert AE.spool_triage(L, [cand()], rows=rows)[2] == {'h1': ['7458.json']}           # done: dropped
 
 
-def _drain(tmp_path, monkeypatch, L, rows, cands, list_only=False):
+def _drain(tmp_path, monkeypatch, L, rows, cands, list_only=False, die_el=('s81', 'wing')):
     monkeypatch.setattr(AE, 'STATE', str(tmp_path))
     for f in ('write_guard_exported', 'save_ledger', 'finish', 'kick_view_packs'):
         monkeypatch.setattr(AE, f, lambda *a, **k: None)
     monkeypatch.setattr(AE, 'load_ledger', lambda: L)
     monkeypatch.setattr(AE, 'agi_index', lambda: rows)
-    monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', 'wing', 't', 'INDEX element'))
+    monkeypatch.setattr(AE, 'infer', lambda u, rows: (die_el[0], die_el[1], 't', 'INDEX element'))
     monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts, **k: [])
     monkeypatch.setattr(AE, 'release_held', lambda L, **k: False)
 
@@ -218,3 +218,25 @@ def test_the_drain_exports_it_as_its_own_unit_and_the_old_row_stays(tmp_path, mo
     L = ledger()
     out = _drain(tmp_path, monkeypatch, L, [irow(SIGNED)], [cand()])
     assert len(out) == 1 and [k for k in L['units'] if '#record=' in k]
+
+
+def test_a_new_measured_record_is_a_record_of_the_same_unit_never_a_new_unit(tmp_path, monkeypatch):
+    """COORD 12-22: unit count and denominators do not move by a re-export; a result that would land under another die / element is refused"""
+    L = ledger()
+    out = _drain(tmp_path, monkeypatch, L, [irow(SIGNED)], [cand()])
+    assert len(out) == 1 and (out[0]['die'], out[0]['element']) == ('s81', 'wing') and out[0]['supersedes'] == [OLD]       # = die / element of the indexed row
+    L2 = ledger()
+    assert _drain(tmp_path, monkeypatch, L2, [irow(SIGNED)], [cand()], die_el=('s81', 'wing_other')) == []               # another element: refused, nothing exported
+    assert not [k for k in L2['units'] if '#record=' in k]
+    assert _drain(tmp_path, monkeypatch, ledger(), [irow(SIGNED)], [cand()], die_el=('hbm', 'wing')) == []               # another die: refused
+
+
+def test_the_count_does_not_move_when_the_new_record_is_exported():
+    """tally over the INDEX items before and after the re-export: same units, same stage-1 / signed numbers (the new row is a record of the same die / element)"""
+    import stage1_tally as S
+    from test_stage1_tally import CACHE, item
+    before = [item("wing", odb_sha256="e" * 64, record="r_old", src="x:/a/signoff.json")]
+    after = before + [item("wing", odb_sha256="e" * 64, record="r_new", src="x:/b/signoff.json")]
+    n = lambda items: (lambda rows: (len(rows), sum(r["stage1"] == "yes" for r in rows), sum(r["signed"] == "yes" for r in rows)))(S.tally(items, CACHE))
+    assert n(after) == n(before)
+    assert sum(r["unit"] == "wing" for r in S.tally(after, CACHE)) <= 1

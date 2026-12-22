@@ -3527,6 +3527,15 @@ def drain(a):
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
+        # COORD 12-22 (#758): a record exported because it has its OWN measured result on an indexed database is a new RECORD of the SAME unit (replacement or addition),
+        # never a new unit: its INDEX row carries the die and element of the rows of that database.  Anything else is refused here (unit count and denominators must not move).
+        if u.get('supersedes') and not u.get('superseded_die') and not u.get('regate') and any(not row_not_signed(r) for r in rows if r[7] == osha):
+            _units = {(r[0], r[1]) for r in rows if r[7] == osha}
+            if (die, el) not in _units:
+                say('supersede %s record %s: not exported, it would be a NEW unit %s/%s; the indexed database belongs to %s' % (
+                    key, str(u.get('record'))[:12], die, el, ', '.join('%s/%s' % x for x in sorted(_units))))
+                u.pop('supersedes')
+                return
         mark = signed_drc_gate(u, osha, die, shas.get('6_final.v'))
         if mark:      # EXPORT-GATE 12-11: routed, not signed, not counted signed; shown with the mark
             if not (u.get('routed_ok') and u.get('short_sha') == osha):
