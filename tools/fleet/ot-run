@@ -3344,6 +3344,36 @@ def stop_remote_unit(host, unit, tag, run=subprocess.run):
     return False, f"stop not confirmed: {first}"
 
 
+# SAFETY-ENV 12-21 (COORD, REVIEW-R99): the remote command line is built from an allow-list of env words, so a safety variable set in the caller's
+# environment (OT_AUTO_EXPORT, OT_EXPORT_*, OT_RIP_ALLOW_NETS) silently never reached the job.  Nothing is forwarded by default (OT_AUTO_EXPORT=1 only on the single
+# enqueue command, OWNER rule); the caller says so with --forward-env NAME[,NAME], which logs each word it passes.  A set variable that is not passed is named.
+SAFETY_ENV_RE = re.compile(r"OT_AUTO_EXPORT|OT_EXPORT_[A-Z0-9_]+|OT_RIP_ALLOW_NETS")
+SAFETY_VALUE_RE = re.compile(r"[A-Za-z0-9_.,:#/+=\[\]x-]{1,400}")
+FORWARD_ENV = []
+_SAFETY_SAID = set()
+
+
+def forward_safety_env(environ, env, forward):
+    """-> env with the --forward-env words (name=value, value checked, OT_AUTO_EXPORT only 0 or 1) prefixed; prints which words were passed and which set safety
+    variables were NOT passed (once per variable and value), with the workaround.  Pure apart from the stderr lines."""
+    for k in forward:
+        v = environ.get(k, "")
+        ok = SAFETY_ENV_RE.fullmatch(k) and SAFETY_VALUE_RE.fullmatch(v) and (k != "OT_AUTO_EXPORT" or v in ("0", "1"))
+        if not ok:
+            print(f"ot-run: --forward-env {k}: NOT passed (not a safety variable, unset in this shell, or an unsafe value)", file=sys.stderr, flush=True)
+        elif (k + "=") not in env:
+            env = f"{k}={shlex.quote(v)} " + env
+            print(f"ot-run: --forward-env: passing {k}={v} to the job", file=sys.stderr, flush=True)
+    gone = sorted(k for k, v in environ.items() if SAFETY_ENV_RE.fullmatch(k) and v != "" and not re.search(rf"(?:^|\s){re.escape(k)}=", env))
+    for k in gone:
+        if (k, environ[k]) in _SAFETY_SAID:
+            continue
+        _SAFETY_SAID.add((k, environ[k]))
+        print(f"ot-run: WARNING {k}={environ[k]} is set in this shell but is NOT passed to the job (the job env is an allow-list). To pass it on purpose: ot-run --forward-env {k} ...; "
+              f"to set it for the command only: ot-run ... -- env {k}=<value> <cmd>", file=sys.stderr, flush=True)
+    return env
+
+
 def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun=False, on_start=None, disk=None):
     """run cmd under ot-heavy on host; return (status, ran).  status is the command's only when ran is True."""
     tag = "otrun-%s-%d-%d" % (os.uname().nodename, os.getpid(), int(time.time() * 1000) % 10 ** 9)
@@ -3362,6 +3392,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         _v = os.environ.get(_k, "")
         if re.fullmatch(r"[A-Za-z0-9_.#x-]{1,120}", _v) and (_k + "=") not in env:
             env = f"{_k}={_v} " + env
+    env = forward_safety_env(os.environ, env, FORWARD_ENV)      # SAFETY-ENV 12-21: --forward-env names pass (logged); any other safety var set here is named as NOT passed
     # GRT-ABORT-PASS 12-18 (COORD): the stage-local GRT knobs (grt_env_pass.GRT_PASS_ENV, the same list run_kit.sh passes into
     # the container) reach the remote unit when set non-empty; an unsafe value is dropped and named.  Unset adds nothing.
     try:
@@ -3953,6 +3984,11 @@ def main():
                     STAGE.append(path)
         elif o == "--max-wait": max_wait = int(a.pop(0))
         elif o == "--threads": threads = int(a.pop(0))
+        elif o == "--forward-env":      # SAFETY-ENV 12-21: pass these safety variables (OT_AUTO_EXPORT, OT_EXPORT_*, OT_RIP_ALLOW_NETS) from this shell to the job; logged
+            for x in (a.pop(0) if a else "").split(","):
+                if not SAFETY_ENV_RE.fullmatch(x):
+                    sys.exit(f"ot-run: --forward-env takes OT_AUTO_EXPORT, OT_EXPORT_<NAME> or OT_RIP_ALLOW_NETS, not {x!r}")
+                FORWARD_ENV.append(x)
         elif o == "--crit": os.environ["OT_RUN_CRIT"] = "1"
         elif o == "--direct": os.environ["OT_RUN_CRIT"] = os.environ["OT_RUN_DIRECT"] = "1"
         elif o == "--die":           # DIECLASS_1125 (OWNER 11-24 00:05): die-level job (compose, PRE / gate, bind, bind-check, R8, census) = --priority die
