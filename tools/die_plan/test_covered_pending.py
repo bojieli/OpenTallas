@@ -511,6 +511,25 @@ def test_chain_order_and_station_ops(tmp_path):
     assert [Path(s[1][2]).name for s in steps] == ["added_tap_recentre.py", "kv_start_corridor_event.py", "station_move.py"]
     assert "--covered-from" in steps[0][1] and steps[1][1][3:5] == ["start", steps[0][2]]
     assert steps[2][1][3] == steps[1][2] and steps[2][2].endswith("o.json.3_station.json")
+    st = steps[1][1]                                                   # only the pending START branch is re-derived
+    assert st[st.index("--branches") + 1] == "landing_reader_start.b0"
+
+
+def test_refusal_detail_names_rebound_sinks_and_relay_changes(tmp_path, capsys):
+    def mutate(a):
+        a["binding"].update({"clk_t49": ["s0", "s1", "s2", "relay:rst_rl_1"], "clk_t50": ["s3", "s4"]})
+        a["relays"] = 736
+    bp, pp, inv, rp = setup(tmp_path, mutate=mutate)
+    base = inv
+
+    def inv2(raw, path, tn):
+        d = base(raw, path, tn)
+        d["relay_sites"] = {"rst_rl_1": [1.0, 1.0]} if str(path) == str(bp) else {"rst_rl_1": [2.0, 1.0], "rst_rl_9": [3.0, 3.0]}
+        return d
+    assert res(pp, bp, tmp_path / "o.json", inv2, rp) == 1
+    err = capsys.readouterr().err
+    assert "DETAIL (not a separate check) sinks rebound 1 (data 0, relay 1)" in err
+    assert "['relay:rst_rl_1', 'clk_t50', 'clk_t49']" in err and "relays +1 -0 re-sited 1" in err and "rst_rl_9" in err
 
 
 def test_run_executes_the_chain_then_verifies(tmp_path, capsys):

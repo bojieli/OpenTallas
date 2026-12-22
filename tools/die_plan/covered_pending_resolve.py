@@ -20,8 +20,9 @@ run: the repair chain, in this order, each step only when an item of its class i
 this file, every intermediate plan in --work (default PLAN's folder, named <OUT name>.<k>_<class>.json):
   1 taps         added_tap_recentre.py PLAN --out W1 --types T --covered-from BEFORE (COVERED-TAP-1129: re-site the covered
                  taps from the sinks they served on BEFORE); rc != 0 stops the chain;
-  2 start stages kv_start_corridor_event.py start W1 W2 REPORT --types T (re-derive landing_reader_start / writer_start on the
-                 MOVED macros);
+  2 start stages kv_start_corridor_event.py start W1 W2 REPORT --types T --branches <the pending branches> (re-derive ONLY those
+                 START branches on the MOVED macros; the full step re-derives every branch and refused on pristine kv3_pv_v3
+                 writer branches nobody moved -- lane a3, P16, 12-22);
   3 stations     station_move.py W2 W3 --ops OPS.json (--station-ops: the caller states where each covered station goes; a
                  pending station with no --station-ops refuses -- a station target is a design choice, not derived here).
   then verify on the chain's last plan.
@@ -115,7 +116,8 @@ def reset_shape(raw, plan_path, tn):
     import schema as S
     import reset_tree as RT
     T = RT.for_type(S.Plan(raw, plan_path), tn)
-    return {"reset_depth": T["depth"], "relays": len(T["relays"])}
+    return {"reset_depth": T["depth"], "relays": len(T["relays"]),
+            "relay_sites": {str(r["name"]): [round(float(v), 3) for v in r["xy"]] for r in T["relays"]}}
 
 
 def invariants(raw, plan_path, tn):
@@ -146,6 +148,22 @@ def invariant_problems(b, a):
     if a["relays"] != b["relays"]:
         out.append(f"RELAYS reset relay count {b['relays']} -> {a['relays']}")
     return out
+
+
+def invariant_diff(b, a, keep=24):
+    """what changed between BEFORE and resolved invariants (receipt / refusal detail for a COORD ruling; judges nothing):
+    rebound sinks (id, BEFORE tap -> tap), split data / relay, and relay names added / removed / re-sited"""
+    tb = {s: n for n, v in (b.get("binding") or {}).items() for s in v}
+    ta = {s: n for n, v in (a.get("binding") or {}).items() for s in v}
+    rebound = sorted((s, tb[s], ta[s]) for s in set(tb) & set(ta) if tb[s] != ta[s])
+    rb, ra = b.get("relay_sites") or {}, a.get("relay_sites") or {}
+    return {"sinks_rebound": len(rebound), "relay_sinks_rebound": sum(1 for s, _x, _y in rebound if s.startswith("relay:")),
+            "data_sinks_rebound": sum(1 for s, _x, _y in rebound if not s.startswith("relay:")),
+            "sinks_only_before": len(set(tb) - set(ta)), "sinks_only_after": len(set(ta) - set(tb)),
+            "rebound_sample": [list(x) for x in rebound[:keep]],
+            "relays_added": sorted(set(ra) - set(rb))[:keep], "relays_removed": sorted(set(rb) - set(ra))[:keep],
+            "relays_added_n": len(set(ra) - set(rb)), "relays_removed_n": len(set(rb) - set(ra)),
+            "relays_resited_n": sum(1 for k in set(ra) & set(rb) if ra[k] != rb[k])}
 
 
 def _type_points(raw, tn):
@@ -316,11 +334,18 @@ def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants,
     except Exception as e:  # noqa: BLE001
         return probs + [f"INVARIANT PLAN could not be computed (a covered point still breaks the tap / reset rules?): "
                         f"{type(e).__name__}: {str(e)[:200]}"], rep
-    rep["invariants"] = {"before": {k: v for k, v in b.items() if k != "binding"},
-                         "after": {k: v for k, v in a.items() if k != "binding"},
+    rep["invariants"] = {"before": {k: v for k, v in b.items() if k not in ("binding", "relay_sites")},
+                         "after": {k: v for k, v in a.items() if k not in ("binding", "relay_sites")},
                          "binding_sha256": [hashlib.sha256(json.dumps(x["binding"], sort_keys=True).encode()).hexdigest()
-                                            for x in (b, a)]}
-    probs += invariant_problems(b, a)
+                                            for x in (b, a)],
+                         "diff": invariant_diff(b, a)}
+    ip = invariant_problems(b, a)
+    if ip:
+        dd = rep["invariants"]["diff"]
+        ip.append(f"DETAIL (not a separate check) sinks rebound {dd['sinks_rebound']} (data {dd['data_sinks_rebound']}, relay "
+                  f"{dd['relay_sinks_rebound']}), e.g. {dd['rebound_sample'][:4]}; relays +{dd['relays_added_n']} "
+                  f"-{dd['relays_removed_n']} re-sited {dd['relays_resited_n']}, added {dd['relays_added'][:6]}")
+    probs += ip
     if probs:
         for it in rep["items"]:
             it["state"] = "pending"
@@ -344,7 +369,10 @@ def chain_steps(pc, plan, before, work, station_ops=None, stem="resolved"):
         if cls == "tap":
             argv = exe + [cur, "--out", nxt, "--types", tn, "--covered-from", str(before), "--report", rep]
         elif cls == "start_stage":
-            argv = exe + ["start", cur, nxt, rep, "--types", tn]
+            # only the pending branches: a full start step re-derives (and may refuse on) branches nobody moved
+            br = sorted({re.sub(r"^clock\.(landing_(?:reader|writer)_start)\.branches\.(.+)\.stages\[\d+\]\.xy_um$", r"\1.\2", d["path"])
+                         for d in pc.get("items") or [] if d["class"] == "start_stage"})
+            argv = exe + ["start", cur, nxt, rep, "--types", tn, "--branches", ",".join(br)]
         else:
             if not station_ops:
                 raise ValueError("a covered station is pending: give --station-ops OPS.json (station_move ops: where each "
