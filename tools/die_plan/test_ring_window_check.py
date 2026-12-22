@@ -253,6 +253,30 @@ class Main(unittest.TestCase):
         write_tsv(self.tsv, [("p1", 4, 1, 2)], header=hdr)                   # illegal wreg
         self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 2)
 
+    def test_wreg_tie_outside_strap_range_is_unknown(self):
+        hdr = ("port", "ring_depth", "ring_k", "wreg")
+        self.put({"p1": dict(A=3, d_lo=0.1 * T, d_hi=0.1 * T)})
+        # D4 strap range -32..31: tie 32 minus wreg 1 would be K 31 (in range): must still be UNKNOWN (exit 2), not judged
+        write_tsv(self.tsv, [("p1", 4, 32, 1)], header=hdr)
+        rc, out = main_rc(self.tsv, self.lag, 1)
+        self.assertEqual(rc, 2)
+        self.assertIn("UNKNOWN", out)
+        write_tsv(self.tsv, [("p1", 4, -33, 1)], header=hdr)
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 2)
+        write_tsv(self.tsv, [("p1", 8, 64, 1)], header=hdr)                    # D8 range -64..63
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 2)
+        write_tsv(self.tsv, [("p1", 4, 31, 1)], header=hdr)                    # edge in range: judged (K_eff 30 -> L 33.1T, OUT)
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 1)
+
+    def test_qfd_mode_refuses_a_wreg_column(self):
+        write_tsv(self.tsv, [("p1", 4, 2, 1)], header=("port", "ring_depth", "ring_k", "wreg"))
+        json.dump({"unit": "ps", "ports": {"p1": dict(k_abs=2, x_lo=0, x_hi=100)}}, open(self.lag, "w"))
+        rc, out = main_rc(self.tsv, self.lag, 1, ["--mode", "qfd"])
+        self.assertEqual(rc, 2)
+        self.assertIn("wreg", out)
+        write_tsv(self.tsv, [("p1", 4, 2)])                                    # without the column it is judged (IN)
+        self.assertEqual(main_rc(self.tsv, self.lag, 1, ["--mode", "qfd"])[0], 0)
+
     def test_bad_cli_numbers(self):
         write_tsv(self.tsv, [("p1", 4, 0)])
         self.put({"p1": self.GOOD})
