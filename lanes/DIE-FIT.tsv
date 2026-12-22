@@ -678,3 +678,4 @@ QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	d76815d11287	FITS	0	0	0	plan port
 QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	yes	6a8404ddec6b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c2a599781181 (CAND-RUNNER pindump-1221)
 QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	yes	3d152b307e71	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3e9bb70ced24 (CAND-RUNNER pindump-1221)
 QC	sle_st_a_v2__pv4242de79	yes	yes	6f9520954736	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5b7a76bf1ca3 (CAND-RUNNER pindump-1221)
+S81	dsdv_slice_lepe_nh_mus_C__t1	yes	no	130cd6c21470	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump a383672c11d4 (S81-OVFSTOP-10 nh-pindump-1222); 62 dump pins not in the plan list (strap_ca_*, unchecked)
