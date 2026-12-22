@@ -591,7 +591,7 @@ def test_relay_rebind_and_a_stable_tap_names_freeze_do_not_refuse_taps():
 
 def test_bounds_have_one_home_and_cli_overrides(tmp_path, capsys):
     assert (R.RELAY_COUNT_MIN_FRAC, R.RELAY_COUNT_MAX_FRAC, R.DEPTH_MAY_GROW) == (0.90, 1.15, False)
-    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False}
+    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False, "accept_rebind": []}
     assert R.invariant_problems(relay_inv(1000), relay_inv(899), {"relay_count_min_frac": 0.80}) == []
     bp, pp, _inv, rp = setup(tmp_path)
     table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
@@ -1536,3 +1536,60 @@ def test_halo_never_exempts_an_endpoint_that_was_not_on_the_face():
     res_ = copy.deepcopy(raw)                                                            # left in place, under A's new footprint
     got = [x for x in R.halo_problems(before, res_, raw["pending_covered"]) if "internal_stations[0].from_um" in x]
     assert len(got) == 1 and "(station_end)" in got[0]
+
+
+# KV-PV-REBUILD 12-22 (COORD: a covered tap with no binding-preserving site may re-bind data sinks to its neighbour): the exception is
+# named per tap, loosens the bounds (needs a reason, receipted), and never excuses any other tap.
+MOVED = copy.deepcopy(INV)
+MOVED["binding"] = {"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"]}
+
+
+def test_a_rebind_of_a_tap_is_refused_unless_that_tap_is_accepted():
+    assert any("TAPS" in p and "clk_t49" in p for p in R.invariant_problems(INV, MOVED))
+    assert R.invariant_problems(INV, MOVED, {"accept_rebind": ["clk_t49", "clk_t50"]}) == []
+
+
+def test_accepting_one_tap_does_not_excuse_another():
+    third = copy.deepcopy(INV)
+    third["taps"] = ["clk_t49", "clk_t50", "clk_t51"]
+    third["binding"]["clk_t51"] = ["s5"]
+    after = copy.deepcopy(third)
+    after["binding"] = {"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"], "clk_t51": ["s5"]}
+    after["binding"]["clk_t51"] = ["s6"]
+    assert any("clk_t51" in p for p in R.invariant_problems(third, after, {"accept_rebind": ["clk_t49", "clk_t50"]}))
+
+
+def test_accept_rebind_is_a_loosening_and_must_be_a_name_list():
+    assert R.loosened({"accept_rebind": ["clk_t40"]}) and not R.loosened({"accept_rebind": []})
+    assert R.bounds_problems({"accept_rebind": "clk_t40"}) and not R.bounds_problems({"accept_rebind": ["clk_t40"]})
+
+
+def _accept_setup(tmp_path, record):
+    bp, pp, inv, rp = setup(tmp_path)
+    raw = json.loads(pp.read_text())
+    if record:
+        raw.setdefault("tap_remap", {}).setdefault("T", {})["clk_t50"] = {"to": "clk_t50", "from_um": [1.0, 2.0]}
+    pp.write_text(json.dumps(raw))
+    table = {str(bp): INV, str(pp): MOVED}
+    return bp, pp, (lambda raw_, path, tn: copy.deepcopy(table[str(path)])), rp
+
+
+def test_accept_rebind_needs_its_tap_remap_record(tmp_path, capsys):
+    bp, pp, inv, rp = _accept_setup(tmp_path, record=False)
+    out = tmp_path / "out.json"
+    kw = dict(bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test")
+    assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN, **kw) == 2
+    assert "has no tap_remap record" in capsys.readouterr().err and not out.exists()
+
+
+def test_accept_rebind_with_the_records_passes_and_is_marked_loosened(tmp_path, capsys):
+    bp, pp, inv, rp = _accept_setup(tmp_path, record=True)
+    raw = json.loads(pp.read_text())
+    raw["tap_remap"]["T"]["clk_t49"] = {"to": "clk_t49", "from_um": [3.0, 4.0]}
+    pp.write_text(json.dumps(raw))
+    table = {str(bp): INV, str(pp): MOVED}
+    inv = lambda raw_, path, tn: copy.deepcopy(table[str(path)])     # noqa: E731
+    out = tmp_path / "out.json"
+    assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test") == 0, capsys.readouterr().err
+    assert json.loads(out.read_text())["covered_resolve_loosened"]["loosened"][0].startswith("accept_rebind")
