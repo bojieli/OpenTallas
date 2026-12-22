@@ -18,9 +18,12 @@ import pin_gap_repair as R  # noqa: E402
 import pin_gap_rules as PR  # noqa: E402
 
 
+LOGGER = utl.Logger()   # kept alive for the whole run: a temporary was garbage-collected and write_db of a 1.7 GB database then segfaulted (pushScope)
+
+
 def load(path):
     db = odb.dbDatabase.create()
-    db.setLogger(utl.Logger())
+    db.setLogger(LOGGER)
     odb.read_db(db, path)
     return db, db.getChip().getBlock()
 

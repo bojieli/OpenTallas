@@ -139,3 +139,10 @@ def test_edited_database_is_freed_before_the_reload():
     src = open(os.path.join(HERE, "pin_gap_odb.py")).read()
     w, d, r = src.index("odb.write_db(db, tmp)"), src.index("odb.dbDatabase.destroy(db)"), src.index("db2, blk2 = load(tmp)")
     assert w < d < r
+
+
+def test_logger_is_kept_alive_not_a_temporary():
+    """PIN-GAP 12-22: db.setLogger(utl.Logger()) left the logger to the garbage collector; write_db of a 1.7 GB database then segfaulted in
+    pushScope (unedited read+write crashed too; a kept logger or the Tcl write works).  Source guard."""
+    src = open(os.path.join(HERE, "pin_gap_odb.py")).read()
+    assert "setLogger(utl.Logger())" not in src and "setLogger(LOGGER)" in src and "\nLOGGER = utl.Logger()" in src
