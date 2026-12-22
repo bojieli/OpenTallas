@@ -23,6 +23,14 @@ This tool writes a separate candidate plan; it never edits a plan in place and a
 
 Arm A changes no latency.  Arm B adds one cycle on ri / mu_rt / landing write (the RXH provider copy of the die).
 
+AFTER this delta, before the plan is generated: a macro move re-solves the reset tree of the type (measured on this row:
+534 of 703 relays move, 6 are added), so the five reset_start_raw_exports rows name relays that no longer exist and
+gen phys stops at "START raw reset rst_rl_<n> has no registered wavefront driver".  Re-derive them with the standard tool,
+inside the plan's prep bundle:
+    head_reset_exports.py fix KIT_PLAN.json CANDIDATE.json CANDIDATE_RX.json ; head_reset_exports.py check CANDIDATE_RX.json
+(12-22: four rows keep the same physical relay under a new index, rst_start_raw_4 takes another relay 156 um from its pin;
+pin sites, ports and reset outs do not change).
+
   head_lep0n_bankseat_delta.py PLAN.json --arm A|B --out CANDIDATE.json [--receipt R.json]
 """
 import argparse, copy, hashlib, json, math, re
