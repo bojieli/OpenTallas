@@ -1,0 +1,299 @@
+"""SEALED-DELETE 12-22: ot-delete --sealed-receipt R [--execute] TREE.  Every refusal has a test that goes red when its check is removed (see MUTANTS in the PR)."""
+import hashlib, importlib.machinery, importlib.util, json, os, subprocess, tarfile, time
+from pathlib import Path
+
+import pytest
+
+import ot_delete_guard as G
+import sealed_delete as S
+
+P = str(Path(__file__).with_name("ot-delete"))
+_l = importlib.machinery.SourceFileLoader("ot_delete_sealed", P)
+D = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_sealed", _l))
+_l.exec_module(D)
+
+OLD = time.time() - 5 * 86400
+
+
+class Guard:
+    """the guard contract sealed_delete uses; flags switch each refusal on"""
+    def __init__(self, **kw):
+        self.kw, self.sealed_ok_seen = kw, []
+
+    def refuse(self, t, protected=None, sealed_ok=False):
+        self.sealed_ok_seen.append(sealed_ok)
+        return self.kw.get("refuse")
+
+    def live_usage_refusal(self, t, *, fresh=False):
+        return self.kw.get("live_now")
+
+    def keep_refusal(self, t):
+        return self.kw.get("keep")
+
+    def lease_refusal(self, t):
+        return self.kw.get("lease")
+
+
+def age(root):
+    for dp, dns, fns in os.walk(root):
+        for n in dns + fns:
+            p = os.path.join(dp, n)
+            os.utime(p, (OLD, OLD), follow_symlinks=False)
+    os.utime(root, (OLD, OLD))
+
+
+def reage(tree):
+    age(tree)
+
+
+def mk(tmp_path, monkeypatch):
+    """lane/area/tree (sealed, with a parent tree beside it holding the identical files) + an archive of the unique files on 'archhost'"""
+    monkeypatch.setenv("OT_SEALED_DELETE_DIR", str(tmp_path / "records"))
+    monkeypatch.setenv("OT_DELETE_MANIFEST_DIR", str(tmp_path / "mf"))
+    base = Path(os.path.realpath(tmp_path)) / "srv" / "claude" / "lane" / "area"
+    tree, parent = base / "var" / "tree", base / "ref" / "tree"
+    for t in (tree, parent):
+        (t / "physical" / "a").mkdir(parents=True)
+    for rel, txt in (("physical/a/same.txt", "shared bytes"), ("physical/a/same2.txt", "more shared")):
+        (tree / rel).write_text(txt); (parent / rel).write_text(txt)
+    (tree / ".fork.json").write_text('{"sealed": 1}')
+    (tree / "physical/a/own1.txt").write_text("only in the fork 1")
+    (tree / "physical/a/own2.bin").write_bytes(os.urandom(5000))
+    (tree / "link").symlink_to("physical/a/own1.txt")
+    age(tree); age(parent)
+    uniq = [".fork.json", "physical/a/own1.txt", "physical/a/own2.bin", "link"]
+    arch = tmp_path / "arch" / "tree_unique.tar"
+    arch.parent.mkdir()
+    with tarfile.open(arch, "w") as tf:
+        for r in uniq:
+            tf.add(tree / r, arcname=r)
+    rc = S.build_receipt(str(tree), dict(host="archhost", path=str(arch), sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size),
+                         [str(parent)], [], str(tmp_path / "receipt.json"))
+    return tree, parent, arch, tmp_path / "receipt.json"
+
+
+def runner(host, argv):
+    r = subprocess.run(argv, capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def go(tree, receipt, execute=False, g=None, **kw):
+    out = []
+    rc = S.sealed_delete(str(tree), str(receipt), execute, g or Guard(), runner=runner, out=out.append, rmtree=kw.pop("rmtree", None), **kw)
+    return rc, "\n".join(out)
+
+
+def refused(tree, receipt, why, **kw):
+    rc, out = go(tree, receipt, **kw)
+    assert rc == 1 and "sealed delete refused" in out and why in out, out
+    assert tree.exists()
+
+
+def test_receipt_builder_splits_unique_from_parent_identical(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc = json.loads(rcp.read_text())
+    uniq = dict(l.split("\t")[::-1] for l in (tmp_path / "receipt.json.unique.tsv").read_text().split("\n") if l)
+    assert set(uniq) == {".fork.json", "physical/a/own1.txt", "physical/a/own2.bin", "link"} and rc["schema"] == S.SCHEMA
+
+
+def test_dry_run_is_the_default_and_writes_a_record(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc, out = go(tree, rcp)
+    assert rc == 0 and "VERIFIED" in out and "WOULD-DELETE" in out and "DELETED" not in out and (tree / "physical").exists()
+    rec = json.loads(next((tmp_path / "records").glob("*dry-*.json")).read_text())
+    assert rec["dry_run"] is True and rec["receipt_sha256"] == S.sha_file(str(rcp)) and rec["files"] == 6
+
+
+def test_execute_deletes_only_the_tree_and_records_first(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    g = Guard()
+    rc, out = go(tree, rcp, execute=True, g=g)
+    assert rc == 0 and "DELETED" in out and not tree.exists()
+    assert (parent / "physical/a/same.txt").read_text() == "shared bytes" and arch.exists()
+    assert any(tmp_path.joinpath("records").glob("*delete-*.json")) and any((tmp_path / "mf").rglob("*.jsonl.gz"))
+    assert g.sealed_ok_seen and all(g.sealed_ok_seen)                      # the guard was asked with the sealed marker allowed, nothing else relaxed
+
+
+def test_cli_flags_dry_by_default_and_execute(tmp_path, monkeypatch, capsys):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    fake = tmp_path / "fakessh"; fake.write_text('#!/bin/sh\nshift\nexec sh -c "$1"\n'); fake.chmod(0o755)     # "ssh HOST CMD": runs CMD here
+    monkeypatch.setenv("OT_SEALED_SSH", str(fake))
+    assert D.main(["--sealed-receipt", str(rcp), str(tree)], guard=Guard()) == 0 and tree.exists()
+    assert D.main(["--sealed-receipt=" + str(rcp), "--execute", str(tree)], guard=Guard()) == 0 and not tree.exists()
+    assert D.main(["--execute", str(tree)], guard=Guard()) == 2             # --execute alone is not an ordinary delete
+    assert D.main(["--sealed-receipt", str(rcp), "a", "b"], guard=Guard()) == 2
+
+
+def test_refuse_receipt_for_another_tree(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    refused(parent, rcp, "receipt is for")
+
+
+def test_refuse_archive_on_this_host(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc = json.loads(rcp.read_text()); rc["archive"]["host"] = S.me(); rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "on THIS host")
+
+
+def test_refuse_archive_sha_mismatch(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc = json.loads(rcp.read_text()); rc["archive"]["sha256"] = "0" * 64; rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "sha256")
+
+
+def test_refuse_archive_size_or_missing(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc = json.loads(rcp.read_text()); rc["archive"]["bytes"] += 1; rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "missing or")
+    arch.unlink()
+    refused(tree, rcp, "missing or")
+
+
+def test_refuse_archive_lacking_a_unique_member(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    with tarfile.open(arch, "w") as tf:
+        tf.add(tree / ".fork.json", arcname=".fork.json")               # the other unique files are not in it
+    rc = json.loads(rcp.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "archive lacks")
+
+
+def test_refuse_file_added_after_the_receipt(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (tree / "late.txt").write_text("new"); reage(tree)
+    refused(tree, rcp, "changed since the receipt")
+
+
+def test_refuse_file_modified_after_the_receipt(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (tree / "physical/a/own1.txt").write_text("only in the fork 9"); reage(tree)
+    refused(tree, rcp, "changed since the receipt")
+
+
+def test_refuse_parent_identical_file_whose_parent_changed(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (parent / "physical/a/same.txt").write_text("different")
+    refused(tree, rcp, "not in the receipt and not identical")
+
+
+def test_refuse_parent_tree_gone(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    subprocess.run(["rm", "-rf", str(parent)])
+    refused(tree, rcp, "not in the receipt and not identical")
+
+
+def test_store_object_counts_as_a_parent(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    sha = S.sha_file(str(tree / "physical/a/same2.txt"))
+    obj = tmp_path / "store" / "objects" / sha[:2] / sha
+    obj.parent.mkdir(parents=True); obj.write_text("more shared")
+    rc = json.loads(rcp.read_text()); rc["references"] = [{"tree": str(tmp_path / "nowhere")}, {"store": str(tmp_path / "store")}]
+    rc["_dummy"] = 1; rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "same.txt")                                          # same2.txt is covered by the store, same.txt by nothing now
+
+
+def test_refuse_young_tree(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    os.utime(tree / "physical/a/own2.bin", None)
+    refused(tree, rcp, "written 0 h ago", min_age_s=48 * 3600)
+    rc, out = go(tree, rcp, min_age_s=0)
+    assert rc == 0
+
+
+def test_young_default_is_48_hours():
+    assert S.MIN_AGE_S == 48 * 3600
+
+
+@pytest.mark.parametrize("flag,why", [("refuse", "a running process"), ("keep", ".keep file"), ("lease", "leased by")])
+def test_guard_refusals_stay(tmp_path, monkeypatch, flag, why):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    refused(tree, rcp, why, g=Guard(**{flag: why}))
+
+
+def test_refuse_process_that_starts_after_verification(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc, out = go(tree, rcp, execute=True, g=Guard(live_now="a running process uses it"))
+    assert rc == 1 and "a running process uses it" in out and tree.exists()
+
+
+def test_refuse_kit_file_naming_the_tree(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    kit = tree.parent.parent.parent
+    (kit / "config.mk").write_text(f"BASE={tree}\n")
+    refused(tree, rcp, "names the tree")
+
+
+def test_refuse_symlinked_tree_and_noncanonical(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    ln = tree.parent / "lnk"; ln.symlink_to(tree)
+    rc, out = go(ln, rcp)
+    assert rc == 1 and "not a real directory" in out
+
+
+def test_refuse_fifo_in_tree(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    os.mkfifo(tree / "pipe")
+    refused(tree, rcp, "fifo")
+
+
+def test_symlink_pointing_outside_is_never_followed(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    outside = tmp_path / "outside"; outside.mkdir(); (outside / "keep.txt").write_text("keep")
+    (tree / "evil").symlink_to(outside); reage(tree)
+    refused(tree, rcp, "changed since the receipt")                         # the new link is not in the receipt
+    (tree / "evil").unlink()
+    (tree / "link").unlink(); (tree / "link").symlink_to(outside); reage(tree)   # a receipt-listed name now pointing elsewhere
+    refused(tree, rcp, "changed since the receipt")
+    assert (outside / "keep.txt").read_text() == "keep"
+
+
+def test_hard_links_to_outside_files_survive(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    outside = tmp_path / "store_obj"; outside.write_bytes((tree / "physical/a/own2.bin").read_bytes())
+    os.unlink(tree / "physical/a/own2.bin"); os.link(outside, tree / "physical/a/own2.bin"); os.utime(outside, (OLD, OLD)); reage(tree)
+    sha_before = S.sha_file(str(outside))
+    rc, out = go(tree, rcp, execute=True)
+    assert rc == 0 and not tree.exists() and outside.exists() and S.sha_file(str(outside)) == sha_before and outside.stat().st_nlink == 1
+
+
+def test_tree_changed_between_verification_and_delete(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    real = S.walk_stat
+    def late(t):
+        (Path(t) / "appeared.txt").write_text("x")
+        return real(t)
+    monkeypatch.setattr(S, "walk_stat", late)
+    rc, out = go(tree, rcp, execute=True)
+    assert rc == 1 and "changed while it was being verified" in out and (tree / "physical").exists()
+
+
+def test_unusable_receipt(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc = json.loads(rcp.read_text()); rc["schema"] = "sealed-tree-archive-receipt-v0"; rcp.write_text(json.dumps(rc))
+    rc_, out = go(tree, rcp)
+    assert rc_ == 1 and "receipt unusable" in out and tree.exists()
+
+
+def test_unique_list_must_match_its_sha(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (tmp_path / "receipt.json.unique.tsv").write_text("0" * 64 + "\tphysical/a/own1.txt\n")
+    rc_, out = go(tree, rcp)
+    assert rc_ == 1 and "does not match its sha256" in out
+
+
+# the real guard: only the TREE'S OWN sealed marker is answered by the receipt
+def _lane(tmp_path):
+    return Path(os.path.realpath(tmp_path)) / "srv" / "claude" / "lane"
+
+
+def test_real_guard_ordinary_delete_still_refuses_a_sealed_tree(tmp_path):
+    t = _lane(tmp_path) / "a" / "tree"; t.mkdir(parents=True); (t / ".fork.json").write_text("{}")
+    assert "sealed source tree" in G.sealed_refusal(str(t))
+    assert G.sealed_refusal(str(t), root_marker_ok=True) is None
+
+
+def test_real_guard_ancestor_marker_and_source_dirs_still_refuse(tmp_path):
+    top = _lane(tmp_path) / "a"; top.mkdir(parents=True); (top / "sealed.json").write_text("{}")
+    t = top / "b" / "tree"; t.mkdir(parents=True); (t / ".fork.json").write_text("{}")
+    assert "sealed source tree" in (G.sealed_refusal(str(t), root_marker_ok=True) or "")
+    src = _lane(tmp_path) / "x" / "tree_mat" / "source_1"
+    assert "tree_mat/source_" in (G.sealed_refusal(str(src), root_marker_ok=True) or "")
