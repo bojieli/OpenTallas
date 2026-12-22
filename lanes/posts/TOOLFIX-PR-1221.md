@@ -76,3 +76,10 @@ insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-o
 - #619 toolfix-u-1221 head 0f28ccd584a6 (rebased; RETRY=1 no-master test; both mutants RED)
 - #620 toolfix-v-1221 head 9592fe0aed9f (plan_lane empty_banks_addable; rigid_refloor passes it; CLI still refuses; valid F2 fixture; 4 mutations RED)
 - #611 toolfix-r-1221 head e2bb8d0e4f8c (RESETID in kit_wave private-spec on --bind-out; no-RTL types not capture errors; 14 mutations RED)
+
+## 12-22 round 4
+- #637 toolfix-net2-1222 e73754eb077f (wire-census old-stack mark M12+ only)
+- #638 toolfix-wv2-1222 0bdf1196274f (#634 follow-ups a,c,d,e; finding b: hub flat release_tree_plan.py sha 7a851f4f..., NOT edited)
+- #639 toolfix-deck-1222 b4725c15f778 (deck-only M4.S.5/M5.S.5 class)
+- #629 toolfix-dpg-1221 9d6209a946ae (round 3: net count fix, real OpenROAD run on epyc14, 14 survivors killed)
+- epyc14 private dir /srv/opentallas-scratch2/claude/TOOLFIX-PR-REAL/ (~60 MB) still to delete: ot-delete skips files <15 min old
