@@ -667,13 +667,15 @@ SITE_RELAYS = False
 # first.  No check is loosened: a site is taken only through the same place() / hop / occupancy tests as before.
 SITE_REGION_SEARCH = False
 REGION_STEP = 13.5       # lattice pitch in (x+y, x-y); every die point is within 13.5 um (Manhattan) of a lattice point
-BAY_SEARCH = 60.0        # place(): bay search radius around a requested point
 
 
-def region_points(pos, fixed, reach, step=REGION_STEP, grow=BAY_SEARCH):
+def region_points(pos, fixed, reach, step=REGION_STEP):
     """lattice points of the box that holds every point within `reach` (centre distance) of every fixed neighbour,
-    grown by the bay search radius (a bay inside the region may be found from a point just outside it), nearest to
-    `pos` first.  A superset of the legal region: the caller's own reach test decides."""
+    grown by one pitch (the lattice point next to a site of the region may lie just outside it; place() searches
+    bays 60 um around the point it is given), nearest to `pos` first.  A superset of the legal region: the caller's
+    own reach test decides.  Not grown further: a bay search around a point whose whole neighbourhood is out of
+    reach visits every bay of it for nothing (measured on HEAD: minutes per stage)."""
+    grow = step
     ul = vl = -math.inf
     uh = vh = math.inf
     for f in fixed:

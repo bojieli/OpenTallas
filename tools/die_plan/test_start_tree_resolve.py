@@ -394,14 +394,14 @@ def test_region_points_cover_the_reach_region_nearest_first():
         x, y = rnd.uniform(195, 405), rnd.uniform(-205, 205)
         if all(R.md((x, y), R.centre(f)) <= 405.0 for f in fixed):
             assert min(R.md((x, y), q) for q in pts) <= R.REGION_STEP + 1e-9
-    far = [q for q in pts if min(R.md(q, R.centre(f)) for f in fixed) > 405.0 + R.BAY_SEARCH * 2 + R.REGION_STEP]
+    far = [q for q in pts if max(R.md(q, R.centre(f)) for f in fixed) > 405.0 + 2 * R.REGION_STEP]
     assert not far                                                             # and the lattice ends with the grown region
     assert R.region_points((0.0, 0.0), [[0.0, 0.0, 0.0, 0.0], [900.0, 0.0, 900.0, 0.0]], 405.0) == []     # no common region
     assert R.region_points((0.0, 0.0), [], 405.0) == []
 
 
 def test_region_search_takes_no_site_of_the_grown_lattice_that_is_out_of_reach(flags):
-    """the lattice is grown by the bay search radius, so it holds points beyond the reach: the hop test must still refuse them"""
+    """the lattice is grown by one pitch, so it holds points beyond the reach: the hop test must still refuse them"""
     class Fringe(R.Placer):                                                    # the only sites are 410 um or more from both START pins
         def place(self, xy, n, allow_rect=None):
             got = super().place(xy, n, allow_rect)
