@@ -149,3 +149,28 @@
   ESTIMATE: build 6 h, tests + 2 mutations (bank cell on a macro still caught; pin/window change caught) 3 h, review + one gate per class 4 h: about 13 h elapsed.
   WHO: TOOLFIX-PR (a3dda591aec46a5b0) writes it with test + mutation (the tool lands in the repo and rt via PR; I open no PRs). I supply the spec above, the proposals (rs__t4, c3x, rs__t2, rs__t6) and run the first gates on epyc9. Independent review before use.
   TRIGGER (COORD): GO only if >= 2 interior-cut variants still leave an exact-bank unresolved lane.
+- 2026-12-21 22:45 PST REVIEW PACKAGE (S81-SVC-PLAN 12-22): seal_phy_rows.py and anchor_tol.py. Plan-side scratch scripts, not repo tools. Nothing gated depends on them as final until the review clears.
+  
+  FILES (read-only, scp from epyc9, /srv/opentallas-scratch2/claude/S81-SVC-PLAN/; same copies on epyc13 for seal_phy_rows and anchor_tol)
+  - seal_phy_rows.py sha256 d9b122ee4a97f8a079f0b2ef49f61e901b24d82d3e2d837b28cf3ec171267d2a
+  - anchor_tol.py sha256 b0793d8ab2ad4cd6041c69b756754b14271fe6005d63a46940d1421b7fe029e7
+  - tests: test_seal_phy_rows.py sha 4b99881aca5bc29c7dcbd44e5663c29c54f9de055c9cc3353480dd154f96ff8b (4 tests), test_anchor_tol.py sha a1c51552ff82cdcc1d4aa0523196cd78549245bb8d11d2a231fcd9bfa88a0e45 (4 tests). These two are on the workstation only at /tmp/sprt/; I will copy them to epyc9 S81-SVC-PLAN/tests/ if the reviewer wants them on a host. Run: SPR=<path> python3 -m pytest test_seal_phy_rows.py ; AT=<path> python3 -m pytest test_anchor_tol.py.
+  - inputs: D3 plan epyc9/epyc13 /srv/opentallas-scratch2/claude/S81-PLAN-D3/plan_s81_formG2g_D3.json (base); rs__t4 probe cut plan /srv/opentallas-scratch2/claude/PLAN-GROWTH-4/plan_t4pr_x605_sealed.json (sha 7dd6c489...).
+  - outputs: probe16632/plan_t4pr_serdes.json (8293c70b), probe16632/plan_t4pr_serdes_tol400.json (46446934), probe16632/serdes_report.json, probe16632/anchor_tol_t4pr.json; rs__t4 interior: serdes_rows/plan_t4cx_x605_serdes.json (cee61ff5), ..._tol600.json (423d17d0), serdes_rows/anchor_tol_t4cx.json; rs__t5 edge: serdes_rows/plan_t5_x605_serdes.json (ff1ece15).
+  
+  seal_phy_rows.py PLAN_IN BASE_PLAN PLAN_OUT [--report R] [--dry]
+  - Purpose: the die rows that rigid_refloor and seal_rows do not move: die.io[] rect_um + bump_exclude_um, and die.pg.domains[] rect_um, phy_macro_um, esd_um[], core_strip_um[], bumps.rect_um/exclude_um[], core_band_bumps.rects_um[]/exclude_um[]. Each moves by the origin displacement (PLAN_IN minus BASE_PLAN) of its host partition (io entry 'part'; a domain takes the hosts of its io entries).
+  - Refuses (rc 3) when a row already differs from the base (never shifts twice); rc 4 when a host is missing/mixed or the domain carries a rect-like list it does not handle. Writes only die.io and die.pg.domains. seal_rows.py is unchanged (sha 564c48fa).
+  - Report keys: moved_io, moved_domains (domain, delta, rects, phy_macro old/new), unclassified, untouched, refused. Probe result: moved_io 6, moved_domains 6, unclassified 0, refused 0, delta [604.8, 0] on lk_ES0/ES1/EN0..EN3.
+  - Measured effect (check.py G0, rt 774870d96e69): rs__t5 edge 97 errors to 55 (the 6 die_io + 36 pg_domain are gone); rs__t4 interior 47 remaining.
+  - Not covered: reset.keep_outs rects (frame not verified), clock landing rows. Other die rows that shift with a cut: die.channels (seal_rows.py), partitions/types/ports/reset relays/latency (rigid_refloor).
+  - Mutations: (1) drop shifting of bumps.exclude_um: 3 of 4 tests red; (2) remove the already-shifted guards: test_double_shift_refused red.
+  - Questions for the reviewer: is a domain whose io hosts differ correctly refused rather than split; does keying the displacement on origin_um alone miss partitions that also grew (rect_um)?
+  
+  anchor_tol.py set|measure|apply PLAN [OUT] --types T,.. [--tol N] [--report R]
+  - 'set' (the mode in use, COORD 12-21): raises clock.reset_tree_anchor.tol_um of the named types to --tol; refuses tol above 600 (rc 4), a type without an anchor (rc 3), an unknown type; never lowers a tol (a type already >= tol is left, NOTE). Changes only that one key. Report: {"raised": [{type, old_tol_um, new_tol_um, basis}]} (example: kv_leaf__t2 300 -> 400, basis 'empirical (gate normalize pass/fail), not measured').
+  - 'measure'/'apply' exist but measure was unreliable on a narrow prep dir (contradicted the gate), so they are not used; the reviewer may ask to delete them.
+  - Effect: the bind (reset_anchor.resolve) then re-picks each anchored relay name to the nearest same-depth non-ported relay within the new tol; relays move up to that distance, so the reset START/local-reset hop changes. What judges it: the gate's landing_remap/plan_gate_pre LANDREMAP, the generator's RESET_IDENTITY step, and stage-2 reset timing. None is run yet on a raised plan.
+  - Mutations: (1) cap check removed: test_cap_refused red; (2) never-lower check removed: test_never_lowers red.
+  
+  Pending evidence: the rs__t4 probe gate (x 16632 + serdes rows + kv_leaf__t2 tol 400) is running on epyc9 (PLAN-GROWTH-4).
