@@ -112,6 +112,149 @@ def ring_check(side, A):
     return dict(crossings=len(side["count_aligned"]["ports"]), components=comps, identity_failures=len(bad), first=bad[:10])
 
 
+class RingOrigins(dict):
+    """part origins of a STRAP-form bind (S81; --origins ring): A[part] = potential of the part in its ring component.
+    The crossing identities sched_lat = K + 1 + N_dst - N_src (+ FREG) and the intra-region relay steps fix N only up to
+    one constant per connected component of the crossing graph: parts of different components exchange no counted word,
+    so each component takes its own boot offset.  rebase(n0) moves every component as early as the tree's arrivals n0
+    allow (the latest part of a component decides); the dict then holds potential - (Dmax - D_component), so the
+    die-wide relation got == A + D of equalise / verify is unchanged."""
+
+    def __init__(self, pot, comp):
+        super().__init__(pot)
+        self.pot, self.comp, self.shift = dict(pot), dict(comp), {}
+
+    def rebase(self, n0):
+        d = collections.defaultdict(lambda: None)
+        for q, v in n0.items():
+            c = self.comp[q]
+            x = v - self.pot[q]
+            d[c] = x if d[c] is None else max(d[c], x)
+        dmax = max(d.values())
+        self.shift = {c: v - dmax for c, v in d.items()}
+        for q in self.pot:
+            if self.comp[q] in self.shift:
+                self[q] = self.pot[q] + self.shift[self.comp[q]]
+
+
+def ring_edges(side):
+    """[(src part, dst part, N_dst - N_src, name)] the bind fixes: every counted crossing and every intra-region relay"""
+    rows = {r["port"]: r for r in side["ports"]}
+    ca = side["count_aligned"]
+    out = [(rows[pid]["src"], rows[pid]["dst"], c["sched_lat"] - c["K"] - 1 - int(c.get("freg", 0)), pid)
+           for pid, c in sorted(ca["ports"].items())]
+    out += [(p["src"], q, int(p["stages"]), f"relay:{q}") for q, p in sorted(ca.get("parts", {}).items())
+            if p.get("role") == "relay"]
+    return out
+
+
+def ring_origins(side):
+    """-> (RingOrigins of every part region and relay part, report).  Refuses a bind whose identities contradict each
+    other around a loop (no START tree can serve it)."""
+    ca = side["count_aligned"]
+    adj = collections.defaultdict(list)
+    edges = ring_edges(side)
+    for s, d, n, pid in edges:
+        adj[s].append((d, n, pid))
+        adj[d].append((s, -n, pid))
+    names = sorted(set(adj) | {x for x in ca["regions"] if not x.startswith("st:")})
+    pot, comp, bad, k = {}, {}, [], 0
+    for s0 in names:
+        if s0 in pot:
+            continue
+        pot[s0], comp[s0] = 0, k
+        st = [s0]
+        while st:
+            x = st.pop()
+            for y, n, pid in adj[x]:
+                if y not in pot:
+                    pot[y], comp[y] = pot[x] + n, k
+                    st.append(y)
+                elif pot[y] - pot[x] != n:
+                    bad.append(pid)
+        k += 1
+    bad = sorted(set(bad))
+    if bad:
+        raise ResolveError(f"ring identities contradict each other on {len(bad)} crossings: {bad[:5]}")
+    low = collections.defaultdict(lambda: 10 ** 9)
+    for q, v in pot.items():
+        low[comp[q]] = min(low[comp[q]], v)
+    pot = {q: v - low[comp[q]] for q, v in pot.items()}
+    size = collections.Counter(comp.values())
+    span = collections.Counter()
+    for q, v in pot.items():
+        span[comp[q]] = max(span[comp[q]], v)
+    return RingOrigins(pot, comp), dict(crossings=len(ca["ports"]), relay_steps=len(edges) - len(ca["ports"]), components=k,
+                                        identity_failures=0, first=[], origins="ring", largest_component=max(size.values()),
+                                        max_potential_span=max(span.values()))
+
+
+def ring_verify(side, got):
+    """independent re-check on the solved origins: every crossing / relay identity of the bind, with the relay parts
+    taken from their origin part.  -> [failing names]"""
+    n = dict(got)
+    for q, p in side["count_aligned"].get("parts", {}).items():
+        if p.get("role") == "relay" and p["src"] in n:
+            n[q] = n[p["src"]] + int(p["stages"])
+    return sorted(pid for s, d, k, pid in ring_edges(side) if s not in n or d not in n or n[d] - n[s] != k)
+
+
+def seed_stages(side, pins):
+    """ot_start_stages/1 seed of a bind that never had a physical START provider (S81 strap form): the bound tree shape
+    and output map, every stage at the centre of the START pins below it.  Sites are only a start point: resolve moves
+    every stage and adds the relays."""
+    R = side["count_aligned"]["regions"]
+    virt = sorted(x for x in R if x.startswith("st:"))
+    roots = [x for x in virt if R[x]["parent"] is None]
+    if len(roots) != 1:
+        raise ResolveError(f"seed: the bind needs one virtual START root, found {len(roots)}")
+    kids = collections.defaultdict(list)
+    for x, r in R.items():
+        if r["parent"] is not None:
+            if r["parent"] not in R or not r["parent"].startswith("st:"):
+                raise ResolveError(f"seed: region {x} has a parent that is not a virtual stage ({r['parent']})")
+            kids[r["parent"]].append(x)
+    below = {}
+
+    def leaves(x):
+        if x not in below:
+            below[x] = [x] if not x.startswith("st:") else [q for k in sorted(kids[x]) for q in leaves(k)]
+        return below[x]
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 10000))
+    ids = {x: f"s{i}" for i, x in enumerate(virt)}
+    stages = []
+    for x in virt:
+        ps = [pins[q] for q in leaves(x)]
+        if not ps:
+            raise ResolveError(f"seed: stage {x} feeds no part")
+        cx, cy = sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps)
+        stages.append(dict(id=ids[x], region=x, parent=R[x]["parent"], root=R[x]["parent"] is None,
+                           rect_um=[cx - 2 * FLOP_W, cy, cx + 2 * FLOP_W, cy + ROW]))
+    outs = [dict(port=start_pid(R[q]["parent"], q), dst_region=q, dst_part=q, net="pst_" + re.sub(r"\W", "_", q),
+                 stage=ids[R[q]["parent"]]) for q in sorted(R) if not q.startswith("st:")]
+    return dict(schema="ot_start_stages/1", seed="sidecar bind tree, stages at the centre of their START pins",
+                stages=stages, die_inputs=[], die_outputs=outs)
+
+
+def wavefront_exports(P):
+    """registered raw reset sources of a die without declared raw exports (S81): every native wavefront output pin that
+    already drives a child's reset in the die reset network (reset_route.network).  A stage is one more load on that
+    existing net; no type, pin or RTL changes.  -> ([(part, pin, [x, y, x, y], release)], {(part, pin): die net})"""
+    import reset_route as RR
+    net = RR.network(P)
+    rel, wire = {}, {}
+    for e in net["edges"]:
+        k = (e["src"]["part"], e["src"]["pin"])
+        rel[k] = max(rel.get(k, 0), int(e["release_cycles"]))
+        wire[k] = e["net"]
+    out = []
+    for (part, pin), r in sorted(rel.items()):
+        q = next(x for x in RR.scalar_pins(P, P.parts[part]["type"]) if x["name"] == pin)
+        xy = [round(v, 4) for v in P.to_die(part, q["xy_um"])]
+        out.append((part, pin, xy + xy, r))
+    return out, wire
+
+
 class Arrivals:
     """built clock arrivals (die_sta_related tap_arrivals_<C>.json): nearest tap of any part / of one part"""
     B = 200.0
@@ -208,6 +351,7 @@ class Tree:
         """stages: ot_start_stages/1 rows; pins {part: die xy of its START pin}; exports [(part, port, xy, release)]"""
         self.reach = reach
         self.pins, self.exports = pins, exports
+        self.reset_nets = None          # --reset-source wavefront: {(part, pin): existing die reset net}
         by = {s["region"]: s for s in stages["stages"]}
         self.N = {}
         for s in stages["stages"]:
@@ -577,6 +721,8 @@ def equalise(tree, cyc, A):
                 u.neg.add(q)
             edges[q] = e
             n0[q] = base[x] + 2 + e[cyc.main][0]
+    if isinstance(A, RingOrigins):
+        A.rebase(n0)
     D = max(n0[q] - A[q] for q in n0)
     need = {q: D - (n0[q] - A[q]) for q in n0}
     return D, n0, need, edges
@@ -606,7 +752,8 @@ def push_pads(tree, need):
     return bad
 
 
-def flops_of(n, settle=SETTLE):
+def flops_of(n, settle=None):
+    settle = SETTLE if settle is None else settle        # run() may set the bind's own root SETTLE (--root-settle)
     return (int(settle).bit_length() + 1 if n.root else 3 + n.pad + int(n.fall)) + len(n.neg)
 
 
@@ -835,7 +982,9 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
                  start_port_in=None if n.root else start_pid(n.parent, x),
                  children=list(n.kids), start_ports_out=[start_pid(x, k) for k in n.kids] + [start_pid(x, q) for q in n.parts],
                  neg_outputs=sorted(n.neg),
-                 reset_source=dict(part=n.reset[0], port=n.reset[1], raw_release=n.reset[2]),
+                 reset_source=dict(part=n.reset[0], port=n.reset[1], raw_release=n.reset[2],
+                                   **({"wavefront": True, "net": tree.reset_nets[n.reset[0], n.reset[1]]}
+                                      if tree.reset_nets else {})),
                  reset_port="wrst_" + re.sub(r"\W", "_", f"{n.reset[0]}__{n.reset[1]}"))
         if n.rrel:
             s["reset_relays"] = n.rrel
@@ -850,7 +999,7 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
         raise ResolveError(f"raw reset span {span} + 4 exceeds root settle {settle}")
     doc = dict(schema="ot_start_stages/1", stage_module="ot_dp_landing_origin", root_module="ot_dp_landing_root",
                root_settle=settle, flop_w_um=FLOP_W, stages=out, die_inputs=[], die_outputs=outs, direct_ports=[],
-               reset_form="local_wavefront",
+               reset_form="die_wavefront" if tree.reset_nets else "local_wavefront",
                reset_ports={s["reset_port"]: {k: s["reset_source"][k] for k in ("part", "port")} for s in out},
                reset_relays=sum(len(s.get("reset_relays", ())) for s in out),
                root_settle_guard=dict(raw_relative_span=span, guard_cycles=4, settle=settle),
@@ -1012,21 +1161,43 @@ def run(a):
     path = Path(a.plan)
     raw = S.load(path)
     side = json.loads(Path(a.sidecar).read_text())
-    stages = json.loads(Path(a.stages).read_text())
+    if bool(a.stages) == bool(getattr(a, "seed", False)):
+        raise ResolveError("give exactly one of --stages (manifest of the bound tree) and --seed (no provider was ever emitted)")
+    stages = None if a.seed else json.loads(Path(a.stages).read_text())
+    global SETTLE
+    if getattr(a, "root_settle", None):
+        if a.root_settle == "sidecar":
+            SETTLE = int(side["count_aligned"]["root_settle_cycles"])
+        else:
+            SETTLE = int(a.root_settle)
+        if SETTLE < 1:
+            raise ResolveError("root SETTLE must be >= 1")
     base = copy.deepcopy(raw)
     if "provider" in base["clock"]["landing_network"]["start_tree"]:
         raise ResolveError("plan already carries a START provider")
     P = S.Plan(base, path)
-    A, ring = bound_origins(side)
-    if ring["identity_failures"]:
-        raise ResolveError(f"base sidecar origins do not satisfy its ring identities: {ring}")
-    exports = SP.declared_raw_exports(P)
+    ring_mode = getattr(a, "origins", "tree") == "ring"
+    if ring_mode:
+        A, ring = ring_origins(side)
+    else:
+        A, ring = bound_origins(side)
+        if ring["identity_failures"]:
+            raise ResolveError(f"base sidecar origins do not satisfy its ring identities: {ring}")
+    reset_nets = None
+    if getattr(a, "reset_source", "exports") == "wavefront":
+        exports, reset_nets = wavefront_exports(P)
+        if not exports:
+            raise ResolveError("the die reset network has no registered wavefront output")
+    else:
+        exports = SP.declared_raw_exports(P)
     ex = [(p, q, centre(r), rel) for p, q, r, rel in exports]
-    outs = sorted({o["dst_part"] for o in stages["die_outputs"]})
     part_regions = sorted(x for x in side["count_aligned"]["regions"] if not x.startswith("st:"))
+    outs = part_regions if a.seed else sorted({o["dst_part"] for o in stages["die_outputs"]})
     if outs != part_regions:
         raise ResolveError(f"START outputs ({len(outs)}) differ from the sidecar part regions ({len(part_regions)})")
     pins = {q: tuple(SP.pin_rect(P, q, PIN_IN)[:2]) for q in outs}
+    if a.seed:
+        stages = seed_stages(side, pins)
     corners = {}
     for x in a.arr:
         c, f = x.split("=", 1)
@@ -1059,6 +1230,7 @@ def run(a):
     if keep:
         stages = json.loads(Path(a.keep_sites).read_text())
     tree = Tree(stages, pins, ex)
+    tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok
     if keep:
         D, n0, edges = retime(tree, stages, cyc, A, log)
@@ -1073,9 +1245,17 @@ def run(a):
     ver, n, got = verify(tree, cyc, A, D)
     if ver["origin_errors"] or ver["max_start_hop_um"] > REACH:
         raise ResolveError(f"verification failed: {ver}")
-    doc = manifest(tree, stages, D, cyc)
+    if ring_mode:
+        broken = ring_verify(side, got)
+        ver["ring_identity_failures"] = len(broken)
+        if broken:
+            raise ResolveError(f"solved origins break {len(broken)} ring identities: {broken[:5]}")
+    doc = manifest(tree, stages, D, cyc, settle=SETTLE)
     nside = new_sidecar(side, tree, D)
-    used = rewrite_uses(base, doc, exports)
+    if reset_nets is None:
+        used = rewrite_uses(base, doc, exports)
+    else:                               # existing die reset nets: the declared START uses do not change
+        used = len({(s_["reset_source"]["part"], s_["reset_source"]["port"]) for s_ in doc["stages"]})
     mat = SP.materialize(base, doc, path)
     pv = mat["clock"]["landing_network"]["start_tree"]["provider"]
     chk = SP.check(S.Plan(mat, path), pv)
@@ -1115,6 +1295,10 @@ def run(a):
             s["pad"] for s in doc["stages"]).items())), relay_stages=sum("@y" in s["region"] for s in doc["stages"]),
         final_split_stages=sum("@f" in s["region"] for s in doc["stages"]),
         part_start_cycle_added={"all_parts": D},
+        **({"origins": "ring", "component_boot_shift_hist": dict(sorted(collections.Counter(A.shift.values()).items())),
+            "part_boot_cycle_min_max": [min(got.values()), max(got.values())]} if ring_mode else {}),
+        **({"reset_source": "die reset wavefront outputs (existing nets)"} if reset_nets is not None else {}),
+        root_settle=SETTLE,
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
         bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
@@ -1136,7 +1320,17 @@ def main(argv=None):
     r = sub.add_parser("resolve")
     r.add_argument("--plan", required=True)
     r.add_argument("--sidecar", required=True)
-    r.add_argument("--stages", required=True, help="START provider manifest of the bound tree (tree shape and output map)")
+    r.add_argument("--stages", help="START provider manifest of the bound tree (tree shape and output map)")
+    r.add_argument("--seed", action="store_true", help="no provider was ever emitted for this bind (S81): seed the manifest "
+                   "from the sidecar's bound tree, every stage at the centre of its START pins (instead of --stages)")
+    r.add_argument("--origins", choices=("tree", "ring"), default="tree", help="tree (default): origins from the bound tree "
+                   "steps PAD + 2 + EDGE_FALL (HEAD W-frame).  ring: STRAP-form bind (S81): origins from the crossing "
+                   "identities, one boot offset per ring component")
+    r.add_argument("--reset-source", choices=("exports", "wavefront"), default="exports", help="exports (default): declared "
+                   "raw reset exports of the types.  wavefront: the registered outputs of the die reset wavefront "
+                   "(reset_route network; existing nets, no type change)")
+    r.add_argument("--root-settle", help="root counter SETTLE cycles: a number, or 'sidecar' = the bind's "
+                   "root_settle_cycles (default: the module constant)")
     r.add_argument("--arr", action="append", required=True, metavar="CORNER=tap_arrivals.json")
     r.add_argument("--stage-arr", action="append", metavar="CORNER=arr.txt", help="arrivals of the BUILT stage taps "
                    "t_st_<id>__clk on the die clock of record ('T port late early' lines; F = falling edge)")

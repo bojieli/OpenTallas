@@ -29,6 +29,15 @@ def pin_rect(P, part, name):
     return list(xy) + list(xy)
 
 
+def wavefront_pin_rect(P, part, name):
+    """die point of a native registered output of the die reset wavefront (reset_route.scalar_pins), rounded exactly as
+    start_tree_resolve.wavefront_exports writes it.  StopIteration when the type has no such pin."""
+    import reset_route as RR
+    q = next(x for x in RR.scalar_pins(P, P.parts[part]['type']) if x['name'] == name)
+    xy = [round(v, 4) for v in P.to_die(part, q['xy_um'])]
+    return xy + xy
+
+
 def declared_raw_exports(P):
     """every declared registered raw reset export of the placed parts that is its own pin: [(part, port, rect, depth)];
     depth = the part's reset release at the exporting raw relay (head_start_reset_exports formula)."""
@@ -309,6 +318,13 @@ def materialize(raw, stages, plan_path=None):
         src=s.get('reset_source')
         if not src:continue
         key=(src['part'],src['port'])
+        if src.get('wavefront'):
+            # die reset wavefront form (S81, start_tree_resolve --reset-source wavefront): the stage is one more load on
+            # the EXISTING die reset net of a native registered wavefront output; nothing is declared as a START use
+            if not src.get('net'):raise ValueError(f"stage {s['id']}: wavefront reset source without its die net")
+            edges.append(dict(signal='reset',part=key[0],pin=key[1],dst_stage=s['id'],src_rect_um=wavefront_pin_rect(P,*key),
+                dst_rect_um=s['rect_um'],net=src['net'],existing=True,wavefront=True))
+            continue
         edges.append(dict(signal='reset',part=key[0],pin=key[1],dst_stage=s['id'],src_rect_um=pin_rect(P,*key),
             dst_rect_um=s['rect_um'],**(dict(net=uses[key]) if key in uses else dict(existing=True))))
     # start_tree_resolve manifests: die reset relays (1 flop, own clock tap) between a raw export and a stage
@@ -330,6 +346,12 @@ def materialize(raw, stages, plan_path=None):
     st['provider']=dict(form='emitted_start_stage_rows',nodes=nodes,edges=edges,
                         physical_qualified=False,rtl_module='ot_die_start_stages')
     return out
+
+
+def wavefront_nets(P):
+    """{(part, pin): die net} of every native registered wavefront output that drives a reset in the die reset network"""
+    import reset_route as RR
+    return {(e['src']['part'],e['src']['pin']):e['net'] for e in RR.network(P)['edges']}
 
 
 def feed_region(n):
@@ -382,6 +404,7 @@ def check(P, contract):
                     raise ValueError('stage parent is not materialized')
         except (KeyError,ValueError,TypeError) as ex:errors.append(f"stage {n.get('id')}: {ex}")
     boundary=set();incoming={n:0 for n in by};maximum=0;adj={n:[] for n in by};seeds={n['id'] for n in roots}
+    wf=None;fed=set()
     for e in edges:
         try:
             a,b=e['src_rect_um'],e['dst_rect_um']
@@ -393,7 +416,13 @@ def check(P, contract):
             if 'part' in e:
                 reset=e.get('signal')=='reset'          # a raw reset export pin of any declared name drives a stage
                 if not reset and e['pin'] not in ('cland_tstart_in','cland_tstart_out','cland_raw_reset_out'):raise ValueError('invalid START boundary pin')
-                r=pin_rect(P,e['part'],e['pin'])
+                if e.get('wavefront'):
+                    if not (reset and e.get('existing') and e.get('net')):raise ValueError('wavefront edge must be an existing die reset net')
+                    wf=wavefront_nets(P) if wf is None else wf
+                    if wf.get((e['part'],e['pin']))!=e['net']:raise ValueError('wavefront reset net differs from the die reset network')
+                    r=wavefront_pin_rect(P,e['part'],e['pin'])
+                else:
+                    r=pin_rect(P,e['part'],e['pin'])
                 if r!=(b if e['pin']=='cland_tstart_in' else a):raise ValueError('boundary pin geometry mismatch')
                 if not e.get('existing'):boundary.add((e['part'],e['pin'],e['net']))
                 if e['pin']=='cland_tstart_out':seeds.add(e['dst_stage'])
@@ -402,6 +431,7 @@ def check(P, contract):
             h=hop(a,b);maximum=max(maximum,h)
             if h>405+1e-6:raise ValueError(f'physical START row envelope hop {h:.3f}um exceeds405')
             if 'dst_stage' in e and e.get('signal')!='reset':incoming[e['dst_stage']]+=1
+            if 'dst_stage' in e and e.get('signal')=='reset':fed.add(e['dst_stage'])
         except (KeyError,ValueError,TypeError,StopIteration) as ex:errors.append(str(ex))
     for n,c in incoming.items():
         if by[n].get('kind')=='reset_relay':continue
@@ -411,6 +441,10 @@ def check(P, contract):
         n=todo.pop()
         if n not in seen:seen.add(n);todo.extend(adj[n])
     if seen!={n for n,x in by.items() if x.get('kind')!='reset_relay'}:errors.append('START provider has unreachable physical stages')
+    if any(e.get('wavefront') for e in edges):
+        # die reset wavefront form: no stage may be left without its registered reset feed
+        dry=sorted(set(by)-fed)
+        if dry:errors.append(f'START stages without a reset feed: {dry[:5]} ({len(dry)})')
     declared={(u['part'],u['pin'],u['net']) for u in P.clock['landing_network']['start_tree'].get('uses',[])}
     if boundary!=declared:errors.append('physical START provider boundary differs from declared START uses')
     return dict(errors=errors,stages=len(nodes),edges=len(edges),max_hop_um=maximum,max_clock_access_um=clock_access,physical_qualified=False,

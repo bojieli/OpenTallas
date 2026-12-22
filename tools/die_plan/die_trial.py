@@ -5504,6 +5504,15 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
     if reset_infra:
         import reset_route
         reset = reset_route.network(P) if start_infra else reset_route.network(P, start=False)
+    if landing:
+        # START stages fed from the die reset wavefront (S81 form) name nets of the reset network: refuse a netlist
+        # that would leave them as undeclared (floating) wires
+        known = set(landing['wires']) | set(landing['provisional']) | (set(reset['wires']) | {'rst_n'} if reset else set())
+        loose = sorted((inst, w) for inst, a in landing.get('start_anchors', {}).items()
+                       for w in a['bindings'].values() if w not in known)
+        if loose:
+            raise ValueError(f"route_netlist: {len(loose)} START stage pins name a net the netlist does not have "
+                             f"(die reset wavefront feeds need --reset-infra): {loose[:3]}")
     if route_form(form) == "abut":
         ends, width, chan = port_nets(P, type_bits)
         if not channel_nets:
