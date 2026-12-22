@@ -39,3 +39,14 @@ def test_bay_pool_equals_serial(tmp_path, monkeypatch):
     monkeypatch.setattr(DT, "KIT_WORKERS", 3)
     pooled = DT.kit_map(calls); files2 = {t: (tmp_path / f"{t}.lef").read_text() for t in "abcde"}
     assert serial == pooled and files1 == files2
+
+
+def test_stage1_code_pin_keeps_closed_view_keys_but_not_bay_keys(monkeypatch):
+    import die_trial as DT
+    monkeypatch.setattr(DT, "_CODE_SHA", ["codeA"])
+    a_view, a_bay = DT._abs_key("closed_view", 1), DT._abs_key("bay", 1)
+    monkeypatch.setattr(DT, "_CODE_SHA", ["codeB"])
+    assert DT._abs_key("closed_view", 1) != a_view and DT._abs_key("bay", 1) != a_bay          # a tool change invalidates both
+    monkeypatch.setenv("OT_ABS_STAGE1_CODE_SHA", "codeA")
+    assert DT._abs_key("closed_view", 1) == a_view                                              # pinned: the view entries are reused
+    assert DT._abs_key("bay", 1) != a_bay                                                       # the bay stage is recomputed with the new code
