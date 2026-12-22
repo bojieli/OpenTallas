@@ -99194,3 +99194,5 @@ intel3: ok
   ---
   > M-T4 chain=6 stage=src_manifest grt=0 fails=0
 - OPS-LANE 14:22 PST trend: intel3 scratch2 29555 MB.
+- 2026-12-22 14:22 PST AUTO-EXPORT s81_head/hd_st_n3_turn (spool epyc10:/srv/opentallas-scratch2/claude/SIGN-HEAD/pg_n3/so/signoff.json) RTX-FULL-AGI-META s81_head/hd_st_n3_turn__ax_07a7448ff8 (full record rtx-pro, metadata+display AGIdock), ODB sha 07a7448ff872, record 7c81f31242df, TT 161.02 FF -114.22 (hold, input-port starts only; internal >= 0), INDEX rows on both
+  AUTO-EXPORT s81/dsdv_gunit_l0r (spool epyc9:/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsdv_gunit_l0r/so_X3/signoff.json) RTX-FULL-AGI-META s81/dsdv_gunit_l0r__ax_235eca69b8 (full record rtx-pro, metadata+display AGIdock), ODB sha 235eca69b83a, record 131235db9aa4, TT 145.31 FF 3.12, INDEX rows on both
