@@ -87,6 +87,7 @@ class Grants(set):
 
 
 PROVISIONAL_MARK = "basis=PROVISIONAL"
+BOUND_BASES = (PROVISIONAL_MARK, "basis=OWNER-M11-UNROUTED")     # arm rows that grant only their bound kit and only until their expiry (OWNER 12-21: unrouted types)
 PROVISIONAL_MAX_S = 48 * 3600 + 300
 BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
 
@@ -158,11 +159,18 @@ def ledger_note(now=None):
     return "exception ledger: no hub ledger here and %s%s" % (why, local)
 
 
+def row_key(r):
+    """(unit, bound kit dir, bound macro_place sha256) of a ledger row; a row with no bind keys by its unit alone.  OWNER 12-21: one unit can hold SEVERAL bound arm rows (one per kit and placement: plan of
+    record, growth, halo events), each decided by its own LAST row (a strike or a full row of that kit supersedes only that kit's row)"""
+    b = parse_bind(r[2]) if len(r) > 2 else None
+    return (r[0], b["kit"].rstrip("/"), b["sha"]) if b else (r[0], "", "")
+
+
 def exception_rows(path=None, now=None):
     """the ARM rows of the exceptions file that grant (layer M10 / M11, counted starting "arm", a grantable unit), as dicts
     unit / layer / reason / counted / provisional / bind.  P9 12-18: ONE reader for the hold (exceptions) and for tools/die_plan/stack13_postgen.py.
     The file is APPEND-ONLY and the LAST row of a unit decides: a later `struck` row (counted does not start with "arm") or a later full row
-    supersedes an earlier provisional one.  A PROVISIONAL row (counted `arm (not counted; basis=PROVISIONAL)`) grants only while its
+    supersedes an earlier provisional one; since OWNER 12-21 "the last row" is the last row of a (unit, bound kit, macro_place sha256), so a unit can hold several bound arms.  A PROVISIONAL row (counted `arm (not counted; basis=PROVISIONAL)`) grants only while its
     `[bind ... expires=UTC]` has not passed (48 h from the writer) and only the kit it names; one with no readable bind grants nothing.
     An unreadable file grants none."""
     try:
@@ -176,16 +184,16 @@ def exception_rows(path=None, now=None):
         if len(r) > 4 and r[0] and r[0] != "unit":
             if r[4].startswith("counted"):
                 continue            # m11_exception.py add --supersede --counted (COORD 12-19): the COUNTED row grants the old-stack exception (tally_marks); the unit's admission row stays the last one here
-            last[r[0]] = r
+            last[row_key(r)] = r
     if used == SNAPSHOT:
         # a snapshot grants BOUND rows only: a row with no bind grants by unit name, which a forged host copy could use for any kit; the older unbound rows are
         # honoured on the hub (where the ledger is) and, as before this change, not on a build host
-        last = {u: r for u, r in last.items() if parse_bind(r[2]) is not None}
+        last = {k: r for k, r in last.items() if parse_bind(r[2]) is not None}
     out = []
     for r in last.values():
         if not (r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])):
             continue
-        prov = PROVISIONAL_MARK in r[4]
+        prov = any(b in r[4] for b in BOUND_BASES)
         bind = parse_bind(r[2])
         if prov and (bind is None or "expires" not in bind or _expired(bind, now)):
             continue
