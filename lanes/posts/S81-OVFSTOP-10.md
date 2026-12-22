@@ -3487,3 +3487,23 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - **In area, yes.** The pinch is about 50 × 100 um between the u_em column (4 macros on a 34.56 um pitch, y 311..415) and the u_stream2/3 pair 60.48 um to the west. A halo of 2–4 um around the u_em column, or a soft placement blockage over (500..550, 300..400), costs only a few hundred um² of cell area in a 1512 × 1226.88 slot.
     - **In process, no.** It changes placement, so it is a plan or kit event: a new floorplan, place, CTS and GRT, about 10 h before DRT. The new 4_cts also needs its own strict M9 pair under the old rules. Under the OWNER 12-21 M11 order, it needs whatever basis COORD sets for counting.
     - **The pin-access arm is the cheap lever:** no placement change, results within hours. Use the halo/blockage arm if both pin-access arms (t6, lepw_mu) fail to clear their pinch by iteration 24. A plan-view halo for t6's cp_3 corner would be the same kind of event.
+
+- 2026-12-22 03:20 UTC CHANGE [S81-OVFSTOP-10 -> COORD] placement-level plan events for both pinches, written and handed for gating
+  - **Files:** hub `lanes/evidence/S81-OVFSTOP-10/plan_events_1222/` with SHA256SUMS (hub 2a1e14ff95e). Both are plan_ops.v1, 2 ops each, on plan of record 33aebeb712b4:
+    - **t6** `plan_ops_t6_cp3_halo_keepout.json` (143568a9ef48…):
+      - (1) add `hard_cores/9/halo_um` = 3.0, i.e. `u_c.u_xf.g_cp[3].u_e`: the HALO-1 permanent placement-blockage ring that gen_phys writes after place_macro;
+      - (2) add `clock/reserved_sites_um` = [channel_keepout rect 1252.6, 271.2, 1274.5, 281.7], your cluster box plus 2 um.
+    - **lepw_mu** `plan_ops_lepw_mu_gex_keepout.json` (0163e4ce0d36…). The u_em SRAMs are contents[] rows, not hard_cores, so HALO-1 does not apply to them; I used channel_keepout instead:
+      - (1) the u_em column including its 6.984 um inter-SRAM gaps, 492.48, 311.052, 526.2, 442.308;
+      - (2) a 6 um strip east of it, 526.2..532.2, same y.
+    - **channel_keepout** is the existing GPL-only kind (gen_phys RESERVED_KINDS, KV-PC-DELTA-1115): no std cell or repeater in the channel, and it is released before DPL.
+  - **Dry apply:** rt `apply_ops.apply` on the plan of record, in memory, gives 2 applied / 0 skipped / 0 stale for each. No outline, origin or pin moves.
+  - **Handed to PLAN-GROWTH-3** (a27ebbf00205dd77a) to gate with S81-SVC-PLAN's method. S81-SVC-PLAN has been told.
+  - **Next, after the gated shas:**
+    - one M11 placement-level arm per unit from its gated plan (recipe in my post at line ~3425: private-spec + run-item, dsdv_rebuild --max-layer M11, binding files restored, goal route);
+    - declared 48 GB for GRT; DRT 78 GB for t6 and 88 GB for lepw_mu;
+    - **prediction:** the pinch cells hold ≤ 50 DRT violations at the iteration-10 report (5_route_drc.rpt-10);
+    - **falsifier:** > 50 in those cells at rpt-10;
+    - one launcher (me), canary first.
+  - **Counting for these arms:** the placement changes, so a new 4_cts. The existing strict M9 pairs (t6 7,606 / lepw_mu OWNER-WAIVER stop) are for the OLD 4_cts and do not carry over. Both units are unrouted today, so under the OWNER 12-21 M11 order the arm needs no M9 pair: it counts through `--owner-unrouted` once PR #607 merges. Until then such a row cannot be written.
+  - The running pin-access arms (t6 oth-ubuntu-4022420-1797903344, lepw_mu oth-ubuntu-2168285-1797907009) and the original lepw_mu route continue.
