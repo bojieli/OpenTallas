@@ -253,7 +253,7 @@ def test_without_any_receipt_source_the_staged_layout_says_where_it_looked(tmp_p
 
 
 # ---- the DEF step: a cut-short DEF never becomes evidence
-def fake_docker(def_text, done="WDEF_DONE comps 3 nets 2", rc=0, write=True):
+def fake_docker(def_text, done="WDEF_DONE comps 3 nets 2 snets 0", rc=0, write=True):
     def runner(cmd, **kw):
         work = Path(cmd[cmd.index("-v", cmd.index("-v") + 1) + 1].split(":")[0])
         if write:
@@ -300,7 +300,7 @@ def test_write_def_command_reads_the_database_read_only_and_survives_a_multi_wor
     def runner(cmd, **kw):
         seen.append(cmd)
         (tmp_path / "w" / "base.def").write_text(GOOD_DEF)
-        return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2\n", stderr=""))()
+        return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2 snets 0\n", stderr=""))()
     (tmp_path / "w").mkdir()
     assert DPF.write_def(link, tmp_path / "w", "img", "sudo -n docker", runner) == (True, "")
     cmd = seen[0]
@@ -327,7 +327,7 @@ def pic2_runner(ev_over=None, rc=0, write=True, def_text=GOOD_DEF):
         if cmd[0] == "docker":
             work = Path(cmd[cmd.index("-v", cmd.index("-v") + 1) + 1].split(":")[0])
             (work / "base.def").write_text(def_text)
-            return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2\n", stderr=""))()
+            return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2 snets 0\n", stderr=""))()
         if write:
             Path(cmd[-1]).write_text(json.dumps(ev))
         return type("R", (), dict(returncode=rc, stdout="", stderr="boom"))()
@@ -438,3 +438,202 @@ def test_run_pg_connectivity_really_calls_the_flow_on_a_fresh_result_and_not_on_
     monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(fresh, tcl_sha256="0" * 64))
     out = S.run_pg_connectivity(disc, tmp_path, "IMG", "dk")
     assert calls == [] and out.get("stale_extractor")                                                 # a stale extractor never reaches the flow
+
+
+# ================= round 3 (REVIEW-DELTA-626-629-632): the net count, the real tool, the 14 survivors
+SHA_ODB = hashlib.sha256(b"odb").hexdigest()
+
+
+def test_the_tcl_counts_signal_and_special_nets_apart_and_prints_its_marker_after_the_write():
+    t = DPF.WDEF_TCL
+    lines = t.splitlines()
+    assert "isSpecial" in t and "getInsts" in t and "snets" in t and "[llength [$b getNets]]" not in t        # not the 42 of the real tool (VDD / VSS counted)
+    assert next(i for i, ln in enumerate(lines) if ln.startswith("write_def")) < next(i for i, ln in enumerate(lines) if "WDEF_DONE" in ln)   # a write that died prints no marker
+
+
+SPECIAL_DEF = GOOD_DEF.replace("NETS 2 ;", "SPECIALNETS 1 ;\n- VDD + USE POWER ;\nEND SPECIALNETS\nNETS 2 ;")
+
+
+def test_the_special_nets_header_is_checked_apart_from_the_signal_nets(tmp_path):
+    odb = odb_file(tmp_path)
+    w = lambda name, text, done: DPF.write_def(odb, tmp_path / name, "img", "docker", fake_docker(text, done=done))
+    assert w("ok", SPECIAL_DEF, "WDEF_DONE comps 3 nets 2 snets 1") == (True, "")
+    ok, why = w("fewer", SPECIAL_DEF, "WDEF_DONE comps 3 nets 2 snets 2")
+    assert not ok and "1 special nets" in why and "2 special nets" not in why.split("database has")[0]
+    ok, why = w("none", GOOD_DEF, "WDEF_DONE comps 3 nets 2 snets 1")                                    # the database has a special net, the DEF has no section
+    assert not ok and "0 special nets" in why
+    ok, why = w("old", SPECIAL_DEF, "WDEF_DONE comps 3 nets 3")                                          # the old marker (all nets, no snets) is no marker
+    assert not ok and "done marker" in why
+    assert DPF.def_complete(tmp_path / "ok" / "base.def", 3, 2, 1) == (True, "")
+
+
+def test_end_design_must_be_the_end_of_the_file_not_anywhere_in_the_tail(tmp_path):
+    odb = odb_file(tmp_path)
+    ok, why = DPF.write_def(odb, tmp_path / "t", "img", "docker", fake_docker(GOOD_DEF + "VIAS 1 ;\n- v ;\n"))        # END DESIGN is followed by more text
+    assert not ok and "END DESIGN" in why
+    assert DPF.write_def(odb, tmp_path / "t2", "img", "docker", fake_docker(GOOD_DEF.rstrip("\n") + "\n\n  \n")) == (True, "")                  # trailing blanks are fine
+
+
+def test_write_def_never_reads_a_database_left_in_the_work_dir(tmp_path):
+    odb = odb_file(tmp_path, b"the judged database")
+    w = tmp_path / "w"
+    (w / "in").mkdir(parents=True)
+    (w / "in" / "base.odb").write_bytes(b"something else left here")
+    assert DPF.write_def(odb, w, "img", "docker", fake_docker(GOOD_DEF)) == (True, "")
+    assert (w / "in" / "base.odb").read_bytes() == b"the judged database"
+
+
+def test_the_record_handed_to_pic2_carries_the_database_sha(tmp_path):
+    seen = {}
+    base = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+
+    def fake(cmd, **kw):
+        if cmd[0] != "docker":
+            seen["rec"] = json.loads(Path(cmd[6]).read_text())
+        return base(cmd, **kw)
+    k, (ok, why) = run_real(tmp_path, fake)
+    assert ok, why
+    assert seen["rec"]["checks"]["pg_connectivity"]["odb_sha256"] == SHA_ODB and seen["rec"]["checks"]["pg_connectivity"]["die_obligations"]
+
+
+def test_a_kit_naming_no_block_type_never_reaches_docker(tmp_path):
+    fake = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+    k = pic2_kit(tmp_path)
+    (k / "freeze.json").write_text(json.dumps({}))
+    odb = odb_file(tmp_path)
+    ok, why = DPF.run_pic2(dict(base_result(), odb_sha256=SHA_ODB), k, odb, "img", "docker", fake)
+    assert not ok and "no block type" in why and fake.seen == []
+
+
+@pytest.mark.parametrize("gone", ["stack13.lef", "macros", "pic2.py", "die_pg_stack14.py"])
+def test_a_missing_kit_input_is_named_and_docker_is_not_called(tmp_path, monkeypatch, gone):
+    fake = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+    k = pic2_kit(tmp_path)
+    if gone in ("stack13.lef", "macros"):
+        (k / gone).unlink() if (k / gone).is_file() else shutil.rmtree(k / gone)
+    elif gone == "pic2.py":
+        monkeypatch.setattr(DPF, "PIC2", tmp_path / "no_pic2.py")
+    else:
+        monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")                                            # a tool dir without die_pg_stack14.py
+        (tmp_path / "flat").mkdir()
+    odb = odb_file(tmp_path)
+    ok, why = DPF.run_pic2(dict(base_result(), odb_sha256=SHA_ODB), k, odb, "img", "docker", fake)
+    assert not ok and why.startswith("missing ") and fake.seen == []
+
+
+def test_unreadable_pic2_evidence_is_never_installed(tmp_path):
+    base = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+
+    def fake(cmd, **kw):
+        r = base(cmd, **kw)
+        if cmd[0] != "docker":
+            Path(cmd[-1]).write_text("{not json")
+        return r
+    k, (ok, why) = run_real(tmp_path, fake)
+    assert not ok and "not readable JSON" in why and not (k / PGC.OBLIGATION_NAME).exists()
+
+
+def test_the_install_is_atomic_a_failed_copy_leaves_no_target(tmp_path, monkeypatch):
+    k = tmp_path / "k"
+    k.mkdir()
+    src = tmp_path / "ev.json"
+    src.write_text("x" * 1000)
+
+    def half(s, d):
+        Path(d).write_text("x" * 10)
+        raise OSError("disk full")
+    monkeypatch.setattr(DPF.shutil, "copyfile", half)
+    with pytest.raises(OSError):
+        DPF.install_evidence(k, src)
+    assert not (k / PGC.OBLIGATION_NAME).exists() and not list(k.glob("*.tmp.*"))                         # nothing half-written is ever the evidence
+    monkeypatch.undo()
+    assert DPF.install_evidence(k, src) == (True, "") and (k / PGC.OBLIGATION_NAME).read_text() == "x" * 1000
+    assert DPF.install_evidence(k, src)[0] is False                                                       # never over an existing file
+
+
+def test_hand_placed_evidence_that_fails_the_judge_is_not_deleted(tmp_path):
+    k = planted_kit(tmp_path)
+    ev = json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    ev["record_odb_sha256"] = base_result()["odb_sha256"]
+    ev.pop("schema")
+    (k / PGC.OBLIGATION_NAME).write_text(json.dumps(ev))                                                  # names this database but has no schema: the judge fails it
+    ran = []
+    out = flow(tmp_path, k, writer=lambda *a: ran.append(1) or (False, "must not run"))
+    assert not ran and out["verdict"] != PGC.PASS_DIE and (k / PGC.OBLIGATION_NAME).is_file()             # this run wrote nothing, so it deletes nothing
+
+
+def test_an_existing_stale_aside_file_is_never_overwritten(tmp_path):
+    k = planted_kit(tmp_path)
+    ev = json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    (k / PGC.OBLIGATION_NAME).write_text(json.dumps(dict(ev, record_odb_sha256="f" * 64)))
+    aside = k / (PGC.OBLIGATION_NAME + ".stale-ffffffff")
+    aside.write_text("THE FIRST STALE EVIDENCE")
+    flow(tmp_path, k, writer=lambda *a: (False, "x"))
+    assert aside.read_text() == "THE FIRST STALE EVIDENCE"
+
+
+def test_the_environment_evidence_path_is_the_one_checked_and_judged(tmp_path, monkeypatch):
+    k = planted_kit(tmp_path)
+    mine = tmp_path / "elsewhere.json"
+    mine.write_text((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    monkeypatch.setenv("OT_PG_DIE_OBLIGATION", str(mine))
+    assert DPF.evidence_path(k) == str(mine)
+    ran = []
+    out = flow(tmp_path, k, writer=lambda *a: ran.append(1) or (False, "must not run"))
+    assert not ran and out["verdict"] == PGC.PASS_DIE                                                     # the evidence named by the environment was found: nothing is written
+    monkeypatch.delenv("OT_PG_DIE_OBLIGATION")
+    assert DPF.evidence_path(k) == str(k / PGC.OBLIGATION_NAME)
+
+
+def test_two_processes_never_write_the_evidence_at_once(tmp_path):
+    """a REAL lock test: this process holds the kit lock; a second interpreter running the flow must wait for it"""
+    import fcntl
+    import subprocess
+    import time
+    k = planted_kit(tmp_path)
+    marker = tmp_path / "writer_ran"
+    code = ("import json, sys; sys.path.insert(0, %r); import die_pg_flow as D; res = json.load(open(%r)); "
+            "D.ensure_die_pg(res, %r, '/x', 'img', repo_receipts=%r, writer=lambda r, k, o: (open(%r, 'w').write('1'), (False, 'x'))[1])"
+            % (str(HERE), str(DATA / "lepw_mus_base_pg_connectivity.json"), str(k), str(repo_receipts(tmp_path)), str(marker)))
+    with open(k / ".die_pg_flow.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        p = subprocess.Popen([sys.executable, "-I", "-c", code], stderr=subprocess.PIPE)
+        time.sleep(2.0)
+        assert p.poll() is None and not marker.exists()                                                  # blocked on the lock
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    assert p.wait(timeout=60) == 0, p.stderr.read()[-300:]
+    assert marker.exists()                                                                                # it ran as soon as the lock was free
+
+
+def test_only_an_import_error_of_the_flow_module_leaves_the_result_alone(tmp_path, monkeypatch):
+    import builtins
+    import signoff as S
+    fresh = dict(base_result(), tcl_sha256=S.PG_CONNECTIVITY_TCL_SHA256)
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(fresh))
+    real = builtins.__import__
+
+    def fake_import(name, *a, **k):
+        if name == "die_pg_flow":
+            raise fake_import.exc
+        return real(name, *a, **k)
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    disc = {"odb": "/x/6_final.odb", "base": "b", "kit": "/k"}
+    fake_import.exc = ImportError("an older bundle")
+    assert S.run_pg_connectivity(disc, tmp_path, "IMG", "dk")["verdict"] == "FAIL"                       # an older bundle: the measured result stays
+    fake_import.exc = RuntimeError("module is broken")
+    out = S.run_pg_connectivity(disc, tmp_path, "IMG", "dk")
+    assert out["verdict"] == "NOT RUN" and "RuntimeError" in out["reason"]                               # anything else is an error, never a silent skip
+
+
+def test_a_relative_work_dir_reaches_docker_as_an_absolute_mount(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    odb = odb_file(tmp_path)
+    seen = []
+
+    def runner(cmd, **kw):
+        seen.append(cmd)
+        (tmp_path / "rel" / "base.def").write_text(GOOD_DEF)
+        return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2 snets 0\n", stderr=""))()
+    assert DPF.write_def(odb, "rel", "img", "docker", runner) == (True, "")
+    mounts = [seen[0][i + 1] for i, x in enumerate(seen[0]) if x == "-v"]
+    assert all(m.startswith("/") for m in mounts), mounts                       # docker refuses a relative host path as a volume name

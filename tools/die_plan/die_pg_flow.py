@@ -35,9 +35,13 @@ RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
 PIC2 = HERE / "pic2.py"
 PIC2_SHA256 = "fcebb1304a40971e0ef520b23e09388581dadb136968d294e9c8abaf7dabeae8"      # S81-DSDV-XSTREET pic2.py, reviewed; checked before every run
 DEF_MEM_GB, DEF_CPUS = 40, 4
-WDEF_TCL = ("read_db /in/base.odb\nset b [ord::get_db_block]\nwrite_def /pg/base.def\n"
-            "puts \"WDEF_DONE comps [llength [$b getInsts]] nets [llength [$b getNets]]\"\n")
-WDEF_DONE = re.compile(r"^WDEF_DONE comps (\d+) nets (\d+)\s*$", re.M)
+# The DEF writer puts power / ground (special) nets under SPECIALNETS and counts only the others under NETS (measured with the real OpenROAD: header 40 components / 40 nets / 2 special vs
+# getNets = 42), so the proof counts them apart: signal nets = not isSpecial, special nets = isSpecial.  The marker is printed AFTER write_def: a write that died prints none.
+WDEF_TCL = ("read_db /in/base.odb\nset b [ord::get_db_block]\nset n 0\nset sn 0\n"
+            "foreach x [$b getNets] { if {[$x isSpecial]} { incr sn } else { incr n } }\n"
+            "write_def /pg/base.def\n"
+            "puts \"WDEF_DONE comps [llength [$b getInsts]] nets $n snets $sn\"\n")
+WDEF_DONE = re.compile(r"^WDEF_DONE comps (\d+) nets (\d+) snets (\d+)\s*$", re.M)
 
 
 def _sha(path):
@@ -110,8 +114,9 @@ def evidence_for_other_db(path, res):
     return str(got)[:12] if got is not None and got != res.get("odb_sha256") else ""
 
 
-def def_complete(path, comps, nets):
-    """-> (ok, why): the DEF ends with END DESIGN and its COMPONENTS / NETS headers equal the counts the writing step printed (a cut-short file has no trailer)"""
+def def_complete(path, comps, nets, snets=0):
+    """-> (ok, why): the DEF ends with END DESIGN and its COMPONENTS / NETS / SPECIALNETS headers equal the counts the writing step printed (signal nets and special nets apart; a missing
+    SPECIALNETS section counts 0); a cut-short file has no trailer"""
     p = Path(path)
     try:
         size = p.stat().st_size
@@ -123,12 +128,12 @@ def def_complete(path, comps, nets):
         if not re.search(r"END DESIGN\s*$", tail):
             return False, "DEF has no END DESIGN trailer (cut short?)"
         with open(p, "rb") as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-            c, n = re.search(rb"\nCOMPONENTS (\d+) ;", mm), re.search(rb"\nNETS (\d+) ;", mm)
-            hc, hn = (int(c.group(1)) if c else None), (int(n.group(1)) if n else None)          # read while the map is open
+            c, n, sp = re.search(rb"\nCOMPONENTS (\d+) ;", mm), re.search(rb"\nNETS (\d+) ;", mm), re.search(rb"\nSPECIALNETS (\d+) ;", mm)
+            hc, hn, hs = (int(c.group(1)) if c else None), (int(n.group(1)) if n else None), (int(sp.group(1)) if sp else 0)          # read while the map is open
         if hc is None or hn is None:
             return False, "DEF has no COMPONENTS / NETS header"
-        if hc != comps or hn != nets:
-            return False, "DEF header says %d components / %d nets, the database has %d / %d" % (hc, hn, comps, nets)
+        if hc != comps or hn != nets or hs != snets:
+            return False, "DEF header says %d components / %d nets / %d special nets, the database has %d / %d / %d" % (hc, hn, hs, comps, nets, snets)
     except (OSError, ValueError) as e:
         return False, "DEF unreadable: %s" % e
     return True, ""
@@ -136,15 +141,16 @@ def def_complete(path, comps, nets):
 
 def write_def(odb, work, image, docker="docker", runner=subprocess.run):
     """routed database -> <work>/base.def and PROVEN COMPLETE (def_complete against the counts the docker step prints); the database is mounted read only.  -> (ok, why)"""
-    work = Path(work)
+    work = Path(work).resolve()                                    # docker -v wants absolute host paths
     (work / "in").mkdir(parents=True, exist_ok=True)
     base = work / "in" / "base.odb"
     src = os.path.realpath(odb)                                       # a symlinked database: the real file
-    if not base.exists():
-        try:
-            os.link(src, base)
-        except OSError:
-            shutil.copy2(src, base)
+    if os.path.lexists(base):
+        os.unlink(base)                                               # never read a database left in the work dir by something else: it is always the judged file
+    try:
+        os.link(src, base)
+    except OSError:
+        shutil.copy2(src, base)
     (work / "wdef.tcl").write_text(WDEF_TCL)
     try:
         dk = shlex.split(docker) if isinstance(docker, str) else list(docker)       # SIGNOFF_DOCKER may be several words ("sudo docker")
@@ -162,7 +168,7 @@ def write_def(odb, work, image, docker="docker", runner=subprocess.run):
     m = WDEF_DONE.search(out)
     if not m:
         return False, "write_def did not print its done marker with the block counts (log %s)" % (work / "wdef.log")
-    ok, why = def_complete(work / "base.def", int(m.group(1)), int(m.group(2)))
+    ok, why = def_complete(work / "base.def", int(m.group(1)), int(m.group(2)), int(m.group(3)))
     return (True, "") if ok else (False, "write_def: " + why)
 
 
