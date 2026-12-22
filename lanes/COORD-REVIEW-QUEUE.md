@@ -95323,3 +95323,5 @@ intel3: ok
   epyc14 | 421 / 1007 | 158 | 117.70 / 96 | ? / ? | -
   intel3 | 177 / 1007 | 251 | 150.68 / 112 | ? / ? | -
   intel2 | 923 / 1007 | 290 | 16.74 / 112 | ? / ? | -
+- 2026-12-22 10:08 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc8: rt/current 99f9e89154e9 != hub d943f5afc6e4. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-22 10:08 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current 99f9e89154e9 != hub eac842b3990b
