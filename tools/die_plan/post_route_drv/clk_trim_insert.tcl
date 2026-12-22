@@ -67,6 +67,50 @@ namespace eval ::s2 {
       set bb [$b getBBox]
       foreach rw $rows { set ry [lindex $rw 0]; if {$ry < [$bb yMax] && $ry + $rowh > [$bb yMin]} { dict lappend occ $ry [list [$bb xMin] [$bb xMax]] } }
     }
+    if {[env OT_CLKTRIM_KEEPOUT_NM 0] > 0} { keepout_build [env OT_CLKTRIM_KEEPOUT_NM 0] }
+  }
+  # S81-COL-STAGE2 12-22 (COORD arm B): a trim cell and its wires never sit within OT_CLKTRIM_KEEPOUT_NM of a wire on M1-M3 of an ORIGINAL clock or reset net
+  # (sigtype CLOCK, or a name with clk / rst / reset, that is not one of our own clktrim_* nets): those nets stay frozen in the ECO route, so a trim net that
+  # lands on them can only short (pva2370bfd: 6 M2 shorts, all trim net against such a net).  Each such wire marks the rows it touches busy over its x extent
+  # plus the margin.  0 = off (the old behaviour).
+  # axis-aligned segments {layer x0 y0 x1 y1} of the routed wire of NET (decoder walk; the wire's width is not included)
+  proc wire_segs {net} {
+    set w [$net getWire]; if {$w eq "NULL"} { return {} }
+    set out {}; set dec [odb::dbWireDecoder]; $dec begin $w
+    set lay ""; set px ""; set py ""
+    for {set g 0} {$g < 1000000} {incr g} {
+      set op [$dec next]
+      if {$op == $odb::dbWireDecoder_END_DECODE} break
+      if {$op in [list $odb::dbWireDecoder_PATH $odb::dbWireDecoder_SHORT $odb::dbWireDecoder_VWIRE]} {
+        set lay [[$dec getLayer] getName]; set px ""
+      } elseif {$op in [list $odb::dbWireDecoder_POINT $odb::dbWireDecoder_POINT_EXT $odb::dbWireDecoder_JUNCTION]} {
+        set p [$dec getPoint]; set x [lindex $p 0]; set y [lindex $p 1]
+        if {$px ne "" && $lay ne ""} { lappend out [list $lay [expr {min($px,$x)}] [expr {min($py,$y)}] [expr {max($px,$x)}] [expr {max($py,$y)}]] }
+        set px $x; set py $y
+      } elseif {$op in [list $odb::dbWireDecoder_VIA $odb::dbWireDecoder_TECH_VIA]} {
+        if {![catch {set l [[$dec getLayer] getName]}]} { set lay $l }
+      }
+    }
+    return $out
+  }
+  proc keepout_build {nm} {
+    variable occ; variable rows; variable rowh
+    set blk [ord::get_db_block]; set m [expr {int($nm * [$blk getDbUnitsPerMicron] / 1000.0)}]
+    set n_wire 0; set n_net 0
+    foreach net [$blk getNets] {
+      set nn [$net getName]
+      if {[string match clktrim_* $nn]} continue
+      if {!([$net getSigType] eq "CLOCK" || [regexp -nocase {clk|rst|reset} $nn])} continue
+      incr n_net
+      foreach sg [wire_segs $net] {
+        lassign $sg lay sx0 sy0 sx1 sy1
+        if {$lay ni {M1 M2 M3}} continue
+        set x0 [expr {$sx0 - $m}]; set x1 [expr {$sx1 + $m}]; set y0 [expr {$sy0 - $m}]; set y1 [expr {$sy1 + $m}]
+        incr n_wire
+        foreach rw $rows { set ry [lindex $rw 0]; if {$ry < $y1 && $ry + $rowh > $y0} { dict lappend occ $ry [list $x0 $x1] } }
+      }
+    }
+    puts "OT_CLKTRIM keepout ${nm}nm: $n_wire wire shapes of $n_net original clock/reset nets"
   }
   # nearest free legal site for a cell of width mw around (cx, cy): {x y orient}; removes filler under it; error when none within 8 x radius
   proc site {cx cy mw rad0} {

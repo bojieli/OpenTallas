@@ -1632,3 +1632,22 @@ def test_no_freeze_switch_restores_the_old_route_completely(monkeypatch):
     assert setting("--hei-no-freeze-unrelated") == (False, 0, False)
     assert setting() == (True, 16, True)
     assert setting("--hei-no-freeze-unrelated", "--hei-drt-end-iter", "12")[1] == 12
+
+
+def test_clock_step_command_carries_the_trim_keepout_for_columns_only(monkeypatch, tmp_path):
+    """S81-COL-STAGE2 12-22 arm B: --clktrim-keepout-nm goes to the runner for the clock (clk_trim_insert.tcl) step only, default 100 nm on S81 columns"""
+    def setting(name, *flags):
+        monkeypatch.setattr(S2, "HEI_CLKTRIM_KEEPOUT_NM", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_CLKTRIM_KEEPOUT_NM
+    col = "dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd"
+    assert setting(col) == 100.0 and setting(col, "--hei-clktrim-keepout-nm", "0") == 0.0 and setting(col, "--hei-clktrim-keepout-nm", "150") == 150.0
+    assert setting(col, "--hei-no-freeze-unrelated") == 0.0 and setting("dp_hd_serdes") == 0.0
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    monkeypatch.setattr(S2, "HEI_CLKTRIM_KEEPOUT_NM", 100.0)
+    for tcl in ("/x/clk_trim_insert.tcl", "/x/other_insert.tcl", None):
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv", insert_tcl=tcl)
+    assert "--clktrim-keepout-nm" in seen[0] and "--clktrim-keepout-nm" not in seen[1] and "--clktrim-keepout-nm" not in seen[2]

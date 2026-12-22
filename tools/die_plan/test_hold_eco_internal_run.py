@@ -586,3 +586,12 @@ def test_main_runs_the_release_pass_after_the_frozen_route_only():
     """the route step calls release_pass only when --release-pass and the freeze are on, and before the obstruction check"""
     i = SRC.index("if a.release_pass and freeze_unrelated_on(a.freeze_unrelated):")
     assert i < SRC.index('obs_in, obs_out = obstructions(out / "in", "6_final.odb")', i - 200)
+
+
+def test_custom_driver_sets_the_trim_keepout_only_when_asked():
+    """S81-COL-STAGE2 12-22 arm B: --clktrim-keepout-nm reaches the insert session as OT_CLKTRIM_KEEPOUT_NM, before the insert script is sourced"""
+    on = H.custom_drv_tcl("clk_trim_insert.tcl", None, 100)
+    off = H.custom_drv_tcl("clk_trim_insert.tcl")
+    assert "set ::env(OT_CLKTRIM_KEEPOUT_NM) 100\n" in on and "OT_CLKTRIM_KEEPOUT_NM" not in off
+    assert on.index("OT_CLKTRIM_KEEPOUT_NM") < on.index("source /ins_tcl/clk_trim_insert.tcl")
+    assert "--clktrim-keepout-nm" in SRC and "a.clktrim_keepout_nm" in SRC
