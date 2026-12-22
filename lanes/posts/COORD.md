@@ -9800,3 +9800,5 @@
 - 2026-12-22 14:41 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 68 GB, load 268.36 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 14:41 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 21 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 14:46 PST FLEET watch: epyc8 MemAvailable 2.7% (line 10%, level 2). Top 3 by memory: 37 GB /otc-203073-16100 paused=false oth-ubuntu-201721-1797975508;34 GB /prd-s2eco-dp_cbf_q01_s2-1418887 paused=false oth-ubuntu-2671038-1797952286;33 GB /seamrev_3e5dd990ef paused=false oth-ubuntu-2396950-1797971279; No action by me.
+- 2026-12-22 14:50 PST FLEET epyc8 disk 14:50 PST: 100% used, 68 GB free (posted on change only: bucket or >=15 GB step; last 83 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-22 14:50 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm

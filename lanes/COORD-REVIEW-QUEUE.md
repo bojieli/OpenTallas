@@ -99294,3 +99294,4 @@ intel3: ot-disk-autoprune.service
   ---
   > M-T5 chain=4 stage=geom 2026-12- grt=0 fails=0
 - 2026-12-22 14:49 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 51.009070996 s (samples 62.808046465,39.320211099,51.009070996, io PSI avg10/avg60 20.86 21.88) at 22:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-22 14:50 PST FLEET epyc8 disk 14:50 PST: 100% used, 68 GB free (posted on change only: bucket or >=15 GB step; last 83 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
