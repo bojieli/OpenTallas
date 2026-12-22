@@ -5372,8 +5372,13 @@ def reset_bound_agreement(P, reset, bound):
                          "(the bound top is the truth; the solve must follow it): " + "; ".join(
                              f"{d[0]} takes {d[1]} (bound net {d[3]}), bound top gives it net {d[2]}" for d in hit[:40])
                          + (f"; and {len(hit) - 40} more" if len(hit) > 40 else ""))
+    over = list(getattr(P, "_counted_bound_overrides", []))
+    if over:
+        print(f"RESET_PLAN_PIN_OVERRIDDEN {len(over)} plan reset.parent_pins rows give way to the bound top's source of a "
+              f"counted block, e.g. {over[0]['consumer']}: plan {over[0]['plan_parent']}, bound "
+              f"{over[0]['bound_parent']}.{over[0]['bound_output']}", flush=True)
     return dict(edges=len(rows), same=same, open_in_bound=opened, differ=differ, counted_differ=0,
-                counted_types=len(counted),
+                counted_types=len(counted), plan_parent_pins_overridden=over,
                 **({"bound_renumber": {tn: {str(a_): b_ for a_, b_ in sorted(m.items())} for tn, m in
                                        sorted(P._counted_bound_renumber.items())}}
                    if getattr(P, "_counted_bound_renumber", None) else {}))

@@ -284,12 +284,19 @@ def test_bound_source_only_binds_outputs_a_counted_block_has(tmp_path):
     assert net(p) == net(plan())
 
 
-def test_plan_parent_pin_against_the_bound_source_stops_by_name(tmp_path):
+def test_bound_source_wins_over_a_plan_parent_pin_and_the_override_is_recorded(tmp_path, capsys):
     views = twin_output_views(tmp_path)
-    p = plan(parent_pins={"pb": "pm1"})
-    RT.install_counted_view_pins(p, views, {"pb": ("pm2", 2)})
-    with pytest.raises(RT.ResetError, match=r"reset.parent_pins pb: pm1 contradicts the bound top's source pm2.rst_o_2"):
-        RT.wf_plan(p)
+    ref = plan()
+    RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})
+    bound = AN.Top(route_text(ref))
+    p = plan(parent_pins={"pb": "pm1", "pm1": "pm2"})       # pb: another parent; pm1: the bound parent (no override)
+    DT.install_counted_views(p, views, bound)
+    w = RT.wf_plan(p)
+    assert w["parts"]["pb"]["source"] == "pm2.rst_o_2" and not w["unreachable"]
+    rep = DT.reset_bound_agreement(p, RR.network(p), bound)
+    assert rep["differ"] == [] and rep["plan_parent_pins_overridden"] == [
+        dict(consumer="pb", type="sink", plan_parent="pm1", bound_parent="pm2", bound_output="rst_o_2")]
+    assert "RESET_PLAN_PIN_OVERRIDDEN 1 plan reset.parent_pins rows" in capsys.readouterr().out
 
 
 def test_declared_renumbering_follows_the_bound_top_by_site_not_by_number(tmp_path, monkeypatch, capsys):

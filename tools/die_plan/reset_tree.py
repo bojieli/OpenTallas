@@ -1399,17 +1399,21 @@ def install_counted_view_pins(P, views, bound_sources=None):
 
 
 def _bound_parent_pins(P):
-    """{consumer: [parent, face site]} the bound top's sources at counted blocks (install_counted_view_pins); a plan
-    reset.parent_pins entry that names another parent or site for such a consumer is a contradiction (ResetError)."""
+    """{consumer: [parent, face site]} the bound top's sources at counted blocks (install_counted_view_pins).  For a
+    counted source the bound top wins over a plan reset.parent_pins row that names another parent or site (S81: 97 of
+    375 plan rows differ from the solve on main too); every such override is recorded, never an error:
+    P._counted_bound_overrides [{consumer, type, plan_parent, bound_parent, bound_output}] (kit receipt)."""
     out = {}
     plan = P.reset.get("parent_pins") or {}
+    over = []
     for p, (q, k) in getattr(P, "_counted_bound_sources", {}).items():
         pin = [q, _counted_out_sites(P, P.parts[q]["type"])[k]]
         old = plan.get(p)
         if old is not None and (old != q if isinstance(old, str) else list(old) != pin):
-            raise ResetError(f"reset.parent_pins {p}: {old} contradicts the bound top's source {q}.rst_o_{k} "
-                             f"(face site {pin[1]}) of a counted block")
+            over.append(dict(consumer=p, type=P.parts[p]["type"], plan_parent=old, bound_parent=q,
+                             bound_output=f"rst_o_{k}"))
         out[p] = pin
+    P._counted_bound_overrides = over
     return out
 
 
