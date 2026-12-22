@@ -88205,3 +88205,4 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-svclo-se5-guard-v2.service
 intel3: ok
+- OPS-LANE 19:25 PST trend: intel3 scratch2 282600 MB.
