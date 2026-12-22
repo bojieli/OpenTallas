@@ -9535,3 +9535,4 @@
 - 2026-12-22 09:04 PST FLEET ALERT epyc8 scratch2 free 56 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 09:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 74, IO pressure full avg10=0.03
 - 2026-12-22 09:09 PST FLEET watch: epyc10 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 76 GB /prd-s2eco-dp_kv3_pv_v4n-582141 paused=false oth-ubuntu-3898206-1797902908;62 GB /so_3574064_tt_85642 paused=false oth-ubuntu-3572259-1797891295;62 GB /so_3574064_ff_85642 paused=false oth-ubuntu-3572259-1797891295; No action by me.
+- 2026-12-22 09:10 PST FLEET epyc8 disk 09:10 PST: 100% used, 53 GB free (posted on change only: bucket or >=15 GB step; last 80 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
