@@ -977,7 +977,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0, DIE_MAX_WAIT_S=600.0,       # OWNER 10-22 20:10: growth reservation 0 %
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
-                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
+                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
                 CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
@@ -1924,7 +1924,7 @@ def ramp_figures(mem, cls, avail, units=None, hist=None, young=None, *, ordinary
     return (avail, need, free, charged, rows)
 
 
-def ledger_charge(now=None, d=None, live=None):
+def ledger_charge(now=None, d=None, live=None, avail=None):
     """FLEET-FIX 12-17: (GB, rows) that jobs admitted under the ledger are still going to take (declared size minus what they hold now, until
     they have ramped or LEDGER_RAMP_S passed).  LEDGER=0 turns it off; LEDGER_ALL=1 charges every class, the default only die / plan / bypass
     jobs (the memory gate does not see them; ordinary jobs keep SIMPLE_PEAK)"""
@@ -1936,8 +1936,19 @@ def ledger_charge(now=None, d=None, live=None):
         return 0.0, []
     if live is None:
         live = {u: n for u, _r, _c, n in running_units_light()}
-    return _AL.unramped_gb(ent, now, live, None if conf("LEDGER_ALL") else _AL.DEFAULT_PRIOS,
-                           ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None)
+    total, rows = _AL.unramped_gb(ent, now, live, None if conf("LEDGER_ALL") else _AL.DEFAULT_PRIOS,
+                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None)
+    # FLEET-FIX 12-22 (COORD): the ORDINARY entries (not die / plan / bypass) are charged their declared size minus what they hold for LEDGER_RAMP_S
+    # whatever they really use: epyc8 10:49Z, 7 visible entries held 0-2 GB and were charged 343 GB with 518 GB available, three gates waited at
+    # "29 GB admissible".  Their sum is bounded like the growth of running units (v16 GROWTH_CAP): LEDGER_ORDINARY_CAP_FRAC x MemAvailable.  DEFAULT 0 = OFF (PR-REVIEW #649: a fixed fraction removes the burst bound for jobs that get a scope fast and grow late; a cap needs a bound that grows with the number of unramped entries before any host gets it).
+    # Die / plan / bypass entries (the 12-17 epyc7 OOM) and a lone large ordinary entry (PR-REVIEW-189 S1) stay charged in full.
+    frac = conf("LEDGER_ORDINARY_CAP_FRAC")
+    if frac > 0 and avail is not None and rows:
+        ordn = sum(c for u, _d, _c, c in rows if ent[u]["prio"] not in _AL.DEFAULT_PRIOS)
+        cap = frac * float(avail)
+        if ordn > cap:
+            total -= ordn - cap
+    return total, rows
 
 
 def ledger_add(unit, mem, cls, prio, now=None, d=None):
@@ -1960,7 +1971,7 @@ def gate_locked(mem, argv):
     a = admit_size(mem, cls, table, argv)
     res, note = (a[0], a[1]) if a else (mem, "")       # CHARGEMAX_1111: a specific uncapped class peak may raise the charge
     total, avail = meminfo()
-    _led, _ledrows = ledger_charge()     # FLEET-FIX 12-17: what die / plan jobs admitted a moment ago (and ordinary jobs of >= LEDGER_ORDINARY_MIN_GB) are still going to take
+    _led, _ledrows = ledger_charge(avail=avail)     # FLEET-FIX 12-17: what die / plan jobs admitted a moment ago (and ordinary jobs of >= LEDGER_ORDINARY_MIN_GB) are still going to take
     _env = [f"OT_HEAVY_PRIO={os.environ['OT_HEAVY_PRIO']}"] if os.environ.get("OT_HEAVY_PRIO") else []
     # the class the gate gives this job (recorded in the ledger by ot-heavy): die / plan by env OR by command line, bypass, else ordinary
     _gclass = ("bypass" if conf("PLAN_BYPASS") and bypass_like(argv, _env) else "die" if die_like(argv, os.getcwd(), _env)
@@ -2062,6 +2073,7 @@ def gate_locked(mem, argv):
             _need = math.ceil(expected_peak(cls, mem, _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")))
             _units = running_units_light()
             _grow = peak_reserve(_units, _h, conf("PEAK_GROWTH_FRAC"), conf("PEAK_PCT"), conf("PEAK_MIN_N"), conf("PEAK_FALLBACK_SHARE"))
+            _yu = {}     # unit -> its charge inside _young
             _young = 0   # res files younger than SIMPLE_FRESH_S with no scope yet: whole expected peak
             _live = {u for u, _, _, _ in _units}
             for _f in glob.glob(f"{D}/res.*"):
@@ -2070,7 +2082,9 @@ def gate_locked(mem, argv):
                         _u, _m = open(_f).read().split()[:2]
                         if _u not in _live:
                             _mm = rd(f"{D}/meta.{_u}").split()
-                            _young += charge_gb(expected_peak(_mm[1] if len(_mm) > 1 else "?", int(_m), _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")), int(_m))
+                            _yc = charge_gb(expected_peak(_mm[1] if len(_mm) > 1 else "?", int(_m), _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")), int(_m))
+                            _young += _yc
+                            _yu[_u] = _yc
                 except (OSError, ValueError, IndexError):
                     pass
             _sg, _sn = (stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC")) if conf("STAGE_PEAK") else (0.0, 0))
@@ -2080,9 +2094,14 @@ def gate_locked(mem, argv):
                     _need = min(_need, math.ceil(_fs))
             _need = charge_gb(_need, mem)           # after every estimate: never below the stated size
             _grow += min(_sg, growth_cap(avail))    # GROWTH_CAP_FRAC 12-06; STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
-            _free = avail - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
+            # FLEET-FIX 12-22 (COORD): a unit admitted < SIMPLE_FRESH_S ago with no scope is charged twice, by _young and by its ledger entry (epyc8 10:49Z:
+            # 100 of the 116 GB "unstarted" were also in the ledger).  The larger of the two stands, the smaller is credited back (ordinary jobs only: the
+            # ledger is subtracted from avail for them alone).
+            _dup = min(_led, sum(min(_c, _yu[_u]) for _u, _d, _cur, _c in _ledrows if _u in _yu)) if _gclass == "ordinary" else 0.0
+            _free = avail + _dup - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
             _ok = _free >= _need
             FIG["grow"] = _grow + _young
+            FIG["ledger"] = _led - _dup
             _cpu_note = ""
             if _ok and conf("CPU_CHARGE") and not lec_subjob(argv) and not os.environ.get("OT_HEAVY_CPU") == "crit" and not os.environ.get("OT_HEAVY_DIRECT") == "1" and os.environ.get("OT_HEAVY_PRIO") not in ("die", "plan"):   # DIECLASS_1125
                 try:     # FLOW-FLEET-R2 F1: CPU charged by measured class cores, like memory by stage peak
