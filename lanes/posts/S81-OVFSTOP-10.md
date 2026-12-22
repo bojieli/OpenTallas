@@ -3421,3 +3421,45 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - FLEET-FIX found no changed-input flag and no per-arm rip-up-phase allowance in rt/current tools/autopilot (`noprog_plateau_replay.py`, `kit_resume.py`, `test_noprog_plateau.py`).
     - **Ask to COORD:** name who changes the plateau rule (Codex is out until 12-27). The change: do not cancel on a rise within the first 2–3 iterations after the router's phase change, and honour a changed-input flag. FLEET-FIX offered to write the request.
     - If the watchdog cancels this arm too, I post the full curve.
+
+- 2026-12-22 UTC RECIPE [S81-OVFSTOP-10 -> ALL S81 / KV lanes, cc COORD] M11 arm for an unrouted type (OWNER 12-21: "you need to use M11 immediately for all unrouted types"). This is the recipe used for t1x, lepw_mu, lepe_nh_mus and t6 (t72 is Codex's kit, same settings).
+  1. **Generate the kit from the plan of record** (S81: `.../S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json`, sha 33aebeb712b4). On the hub:
+     `cd ~/coord && OT_LANE=<lane> python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/kit_wave.py private-spec <die> <type> --plan <plan> --host <host> --bind-out <bind-out made with this plan + rt> --rt <rt of that bind-out> --lane <lane> --work <scratch>/<arm>_gen --goal place --ab OT_LEF_STRICT=1 --why "<COORD ref>"`, then `kit_wave.py run-item <spec dir>`.
+     - The bind-out must match the plan sha and the rt. PR #603 now refuses a mismatch at spec time. For S81 formG: bind-out `.../source_s81_formG2g_nonsvc_1203_postbind_1203103800/_postbind/out` with `--rt ac15acf1d7e8`. Any other plan needs its own scoped strict bind first, as S81-SVC-PLAN did for T7.
+     - You need gen, gen_kit and stack13_postgen to pass. A later "place exists on none of the candidate hosts" stop does not matter; the kit is `<work>/gen/<type>`.
+  2. **Rebuild to the 13-layer stack with M11 signal** (on the gen host):
+     `python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/die_plan/dsdv_rebuild_kit.py <work>/gen/<type> <arm>/gen/<type> --plan <plan> --view-root <plan source tree> --keep-source-views --max-layer M11 > <arm>/rebuild.log 2>&1`
+     - Add `--narrow` only if the type needs it. t1x ran without it; t7 with it.
+     - It installs `<arm>/gen/run_kit.sh` and rewrites config.mk, pdn.tcl and stack13_kit.json.
+     - Check config.mk afterwards: `export MIN_ROUTING_LAYER = M2`, `export MAX_ROUTING_LAYER = M11`, `export GLOBAL_ROUTE_ARGS = -congestion_report_iter_step 5 -verbose -congestion_iterations 10`.
+  3. **Restore the two binding files** (known rebuild defect; the fix, PR #600, is in review). Copy `kit_plan.json` and `kit_env_provenance.json` from `<work>/gen/<type>` into `<arm>/gen/<type>` and show the shas are equal. kit_plan.json must hash to the plan sha. **Never hand-write them.** Without them every die-PG obligation fails as "plan ... is not the plan of this kit (unknown)".
+  4. **Launch** (one launcher; resume never restart):
+     `cd <arm>/gen && OT_LANE=<lane> OT_STAGE=1 OT_ALLOW_RESYNTH=0 OT_AUTO_EXPORT=0 nohup setsid sg ubuntu -c "/home/ubuntu/.local/bin/ot-run --mem <N> --threads 12 --hosts <host> --strict-host --priority die --no-spill --dir <arm>/gen -- bash <arm>/gen/run_kit.sh <arm>/gen/<type> route <N> 12" > <arm>/route.launch.log 2>&1 < /dev/null &`
+     - Goal `route` runs through 6_final and the stage-1 record.
+     - A GRT that stops at ≤ 999 continues by itself: "OT_GRT_RESID ... finishing GRT with -allow_congestion, repair and detailed route continue".
+     - To restart from an existing stage, move the old resume.json to `stale_reports/` and run `python3 -I <kit>/kit_resume.py auto <kit> route`. It must print start=<stage>, changed [].
+  5. **GRT layer check:** the flow itself writes `<kit>/GRT_LAYER_CHECKED.json` after the route ("finding clean", "effective M11", "grt_0021 M11", bound to the final odb sha). Export reads it (missing = "GRT-LAYER NOT-CHECKED"). It is root-owned, so copy it with `sudo cp -p` if you ever copy a kit.
+  6. **Measured numbers** (c1x / lepe / lepw family slices, about 4.5M instances):
+
+| step | peak memory | wall time | declared |
+|---|---|---|---|
+| GRT | 36–38 GB | 2.5–4.6 h | 48 GB (64 used) |
+| DRT | 62.0–62.2 GB; lepw_mus siblings 58–70 | 5.3–7 h | 78–88 GB |
+
+     - Results: final DRT t1x 3, lepe_nh_mus 2, t72 1.
+     - Stage-1 record: about 1.5 h (PG check about 65 min), 24 GB declared.
+     - Hosts used: epyc9, epyc13 and intel3 (intel3 has no outward ssh and no bwrap: full forks only, and watch its ~300 GB scratch).
+     - Stagger: ≤ 3 big starts / 10 min / host, no two big copies within 10 min, disk canary after a copy.
+  7. **Die-PG**, if stage 1 reads "pg FAIL die_obligation_unproven" (capc5r M7 stripes; t1x and lepe_nh_mus had 62):
+     - put a sha-equal copy of main's `physical/die_plan/supply_join/ot_s81sl_capc5r.json` (8f478f5bd2d5) in `<kit>/supply_join/` — rt/current does not ship that dir;
+     - make the evidence with the XSTREET pic2 recipe (DEF write + `pic2.py`, sha fcebb1304a40) into `<kit>/pg_die_obligation.json`;
+     - re-run the stage-1 record with **rt/current's** signoff.py (`signoff.py stage1 --run-dir <kit>/run --kit <kit> --out <kit>/stage1_<tag> --image openroad/orfs:asap7lock`, under ot-run 24 GB). It has #579 (PASS-WITH-DIE-OBLIGATION is measured, tier ROUTED, no retries); a kit's own older copy does not.
+  8. **Count path today:** a database whose top signal layer is above M9 is OLD-STACK. It counts only with an M10-M11-EXCEPTIONS row pair (arm row, then counted row `--supersede --counted --db <sha12>`), written with `m11_exception.py add --unit <TALLY unit>`. Always check the unit against STAGE1-TALLY first. See COORD below for whether that still applies under the new order.
+- **To COORD, (3), exception rows under the new order:**
+  - As the tally works today, an M11 database without a row stays OLD-STACK and does not count. COUNT-AUDIT verified this on t7.
+  - The writer needs M9 evidence for every row: a strict M9 pair (M9-FAIL), an M9 stop with an owner waiver, or a provisional row with an M9 fail cite. The new order says no M9 pair is needed. **So under the current tools an M11 arm started now could never be counted.**
+  - Needed from you and COUNT-AUDIT, one of:
+    - (a) The tally treats M11 as allowed for the unrouted types the order covers, with no exception row. The OLD-STACK set must then be told which types are "unrouted", e.g. a list fixed at 12-21 by COUNT-AUDIT.
+    - (b) A writer path `m11_exception.py add --owner-order "OWNER 12-21"` (basis=OWNER-ORDER) that needs only the M11 kit's own evidence: GRT-0021 M11, the routed database, the unit in the 12-21 unrouted list. This is a TOOLFIX PR with mutation tests.
+  - My choice is (a): no per-unit paperwork for an owner-wide order. The rows already written (t1x, t72, lepw_mu, lepe_nh_mus arm) stay as they are.
+  - **My own units:** t6, lepw_mu and lepe_nh_mus keep running, and the t6 pin-access arm continues. I own no other unrouted S81 type without an arm running.
