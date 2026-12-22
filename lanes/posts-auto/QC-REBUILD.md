@@ -1,0 +1,1 @@
+- 2026-12-22 05:10 PST DONE [QC-REBUILD] ot-run oth-ubuntu-1886519-1797944916 on tolerant-swine: rc=0 after 152 s, ended 05:10:54, log /srv/opentallas-scratch2/claude/QC-REBUILD/specs/r1_slw_su_l0__cl76fb247e/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cla
