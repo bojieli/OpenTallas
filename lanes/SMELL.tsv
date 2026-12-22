@@ -8247,3 +8247,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797895805	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t44__clf6cf8492__9d2c8cba/mgd	?	mgd	deck_pin	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	MERGED-DRC
 1797903904	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t51__f1deca60	?	s81__ot_s81sl_leaf__t51__f1deca60	def	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	MERGED-DRC
 1797910204	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t71__ed74db0f/mgd	?	mgd	deck_pin	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	MERGED-DRC
+1797911104	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t24__cl81374cd8__4fcc5bf3/mgd	?	mgd	deck_pin	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	MERGED-DRC
+1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armP9	?	armP9	otrun	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armV11	?	armV11	otrun	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armB11	?	armB11	otrun	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armP11	?	armP11	otrun	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
