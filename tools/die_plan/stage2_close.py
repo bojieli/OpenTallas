@@ -663,7 +663,9 @@ def killed_route(res, out):
 
 
 def killed_insert(res):
-    """the ECO ended because its INSERT container was killed (earlyoom / docker kill, rc 137 or 143): nothing is wrong with the plan, run it again.  Not the setup step's own S2S_FRAME_UNRELIABLE refusal."""
+    """the ECO ended because its INSERT container was killed (earlyoom / docker kill, rc 137 or 143): nothing is wrong with the plan, run it again.  Not the setup step's own S2S_FRAME_UNRELIABLE refusal.
+    Known limits: a DELIBERATE `docker stop` of the container (operator, eco_loop.stop_eco_container, a hold) also ends rc 137 / 143 and is retried too; a killed docker CLIENT (negative rc) is
+    not recognised (clients sit at adj -100, so it is rare)."""
     why = str(res.get("why", ""))
     return why.startswith("insert failed") and ("SIGKILL" in why or "SIGTERM" in why) and "S2S_FRAME_UNRELIABLE" not in why
 
@@ -682,7 +684,7 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
         if rc == 3 and killed_insert(res):
             print("S2CLOSE insert killed (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)
-            previous = None            # no insert checkpoint exists: the next attempt starts the step again, after the host has room
+            # no insert checkpoint exists: a resumed attempt skips the insert, so `previous` is already None whenever an insert runs; the next attempt starts the step again, after the host has room
             continue
         if not (rc == 3 and killed_route(res, o)):
             break
