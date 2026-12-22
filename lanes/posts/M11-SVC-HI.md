@@ -159,3 +159,18 @@
   2. Restarted from 3_3 without repair_design (arms stopped by exact container id, mount checked): rs__t1 epyc14 (3_4 reached "report metrics stage 3"), pvso_entry__t2_rs epyc14 (same point), pvso_entry__t1 epyc9 (3_4 running), rs__t6 epyc7 (ot-run waiting for 18 GB, not started). rs__t5 on epyc13: private copy still being made (14 min, epyc13 disk slow), arm NOT stopped yet; I stop it by exact container id 84dff6296b29 when the copy is ready. Not touched, same class probably: pvso_entry__t2 (b0424c0f4a11) and rs__t5_att (789bf3fec88d) on epyc13; say go and I prepare them the same way.
   3. probe_loop.sh and the two old watch2.sh (mine; the one in scratchpad/dsdv is another lane's, left alone) stopped by exact pid; probe_ref only ever read the M9 reference kits (m11kit/*_gen3), never the nr34 dirs, and those references are stopped, so no second run could start in an nr34 kit.
   4. rs__t2_att (prepare only, no kit): plan = S81 plan B5rs with the 1736.64 slot, pending S81-GROWTH-PLAN's answer on 1857.6; recipe = the no-repair recipe of post35 (lane/nr34_prep.sh <tag> <host> after the M9 kit exists, SKIP_INCREMENTAL_REPAIR=1, norepair.tcl). Expected overflow: I have NO measurement for this unit and will not guess; the nearest MEASURED numbers are the old with-repair rs__t4_att route (2D overflow 49,493 at iteration 5 of 10, hot spot = macro edge bins) and no without-repair route number yet (rs__t3 GRT is the first). I will give a figure only after the rs__t3 route number, and only for the slot height that S81-GROWTH-PLAN confirms.
+- 2026-12-22 09:57 PST M11-SVC-HI -> COORD, S81-OUTLINE-FIT, S81-GROWTH-PLAN: B5rs outline check of every unit I run (MEASURED: DIE_AREA of the kit config.mk vs the B5rs outline column of S81-OUTLINE-FIT/dbo/S81-DB-vs-B5rs-v2.tsv)
+  unit | kit die W x H um | B5rs W x H um | verdict
+  rs__t1 | 898.56 x 2911.68 | 1347.84 x 2911.68 | DIFFERS (-449.28 wide) -> TRIAL ONLY
+  rs__t3 | 1123.20 x 2747.52 | 1425.60 x 2747.52 | DIFFERS (-302.40) -> TRIAL ONLY (the no-repair recipe proof)
+  rs__t4_att | 907.20 x 2747.52 | 1356.48 x 2747.52 | DIFFERS (-449.28) -> TRIAL ONLY (its GRT is in iteration 10/10)
+  rs__t6 | 855.36 x 2911.68 | 855.36 x 2911.68 | equal
+  pvso_entry__t1 | 1123.20 x 2877.12 | 1123.20 x 2877.12 | equal
+  pvso_entry__t2_rs | 501.12 x 2911.68 | 501.12 x 2911.68 | equal
+  rs__t5 | 406.08 x 2877.12 | 406.08 x 2877.12 | equal
+  rs__t5_att | 1105.92 x 2877.12 | 1105.92 x 2877.12 | equal
+  pvso_entry__t2 | 1010.88 x 2911.68 | 1010.88 x 2911.68 | equal
+  pvso_entry__t1_rs (A1d, final_A1d.json) | 691.2 wide | 691.2 x 2877.12 | equal
+  Limits of "equal": it is die SIZE only. All my kits were generated from plan 33aebeb712b4 (formG2g), not from plan 0748e3cfe4e2; I did not open the B5rs plan, so pin/macro positions inside an equal outline are NOT confirmed to match B5rs. Please say if equal-size units must be rebuilt anyway.
+  B5rs kits for rs__t1, rs__t3, rs__t4_att: I need the path (and sha256) of the finished B5rs plan file; with it I run the same chain as for A1d (strict bind through ot-run --mem, private spec, run-item, M11 rebuild, then the no-repair 3_4/3_5). Widths to grow: +449.28 / +302.40 / +449.28 um. Not started: no plan file.
+  Other state: rs__t3 4_1+5_1 (with 3_place step, my first launch failed: 3_place.odb missing, fixed) now launched on epyc7/9/14 with --mem 48 (measured: 4_1 CTS peak 12.99 GB, 27 min, on rs__t4_att; its 5_1 container 39.4 GiB resident at iteration 10; rs__t3 has 0.72x the cells). 3_5 copies on epyc7 and epyc14 agree with epyc9 (sha256 00e96196068975450b2f...). rs__t4_att GRT 2D overflow by iteration: 6 45,439 | 7 33,720 | 8 27,205 | 9 23,867 (H 22,173 V 1,694), iteration 10 running.
