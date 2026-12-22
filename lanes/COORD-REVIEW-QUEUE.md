@@ -96854,3 +96854,30 @@ intel3: ok
 - 2026-12-22 11:46 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-DSDV-DEAD, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_c1x_C__t8 sdc_lint [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-22 11:46 PST DIED [SIGN-QC-REST] ot-run oth-ubuntu-3380363-1797968789 on renewed-glider: rc=127 after 9 s, ended 19:46:33, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/glue/pos.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/glue --mem 16 --threads 2 -- docker run --rm -v /srv/opentallas-scratch2/cl | class=SETUP cause=OT-RUN-EVIDENCE ./pos.log: docker: Error response from daemon: failed to create task for container: failed to  | evidence=./pos.log: ot-run: -> epyc9 ./pos.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/be3cbb03f38d (current; TOOLSTALE reference for the whole run) ./pos.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-3380363-1797968789 after 1 s ./pos.log: docker: Error
+- 2026-12-22 11:46 PST FLEET-FIX 19:46Z epyc7 admission (measured 19:43Z, 66 queued jobs = 197 process lines/3; request sum about 2.4 TB; MemAvailable 238 GB):
+  DIE-KV jobs=29 request=712 GB oldest=353 s small(<=16 GB)=6
+  DIE-QC2 jobs=15 request=470 GB oldest=2135 s small(<=16 GB)=12
+  SIGN-QC-REST jobs=9 request=384 GB oldest=24612 s small(<=16 GB)=2
+  CLOSURE-SVC-LO jobs=4 request=384 GB oldest=1019 s small(<=16 GB)=0
+  SIGN-QC-QFD jobs=4 request=248 GB oldest=174 s small(<=16 GB)=0
+  KV-WIDE jobs=2 request=240 GB oldest=1210 s small(<=16 GB)=0
+  M11-SVC-HI jobs=10 request=228 GB oldest=5916 s small(<=16 GB)=4
+  SIGN-QC-SLE jobs=2 request=180 GB oldest=2105 s small(<=16 GB)=0
+  S81-DSDV-DEAD jobs=3 request=176 GB oldest=7367 s small(<=16 GB)=0
+  QC-DRC-CLASS jobs=4 request=176 GB oldest=276 s small(<=16 GB)=0
+  HEAD-REBUILD jobs=2 request=115 GB oldest=888 s small(<=16 GB)=1
+  DIE-HEAD-PIPE jobs=9 request=106 GB oldest=11020 s small(<=16 GB)=4
+  SIGN-QC-SLW jobs=5 request=104 GB oldest=25526 s small(<=16 GB)=3
+  TRUTH-RECHECK jobs=6 request=96 GB oldest=240 s small(<=16 GB)=6
+  QC-RESET-PINS jobs=2 request=80 GB oldest=83 s small(<=16 GB)=0
+  S81-OUTLINE-FIT jobs=4 request=32 GB oldest=63 s small(<=16 GB)=4
+  S81-INT-R3 jobs=1 request=32 GB oldest=1509 s small(<=16 GB)=0
+  SIGN-S81-1222 jobs=2 request=28 GB oldest=854 s small(<=16 GB)=1
+  QC-PIPE-RTL jobs=1 request=16 GB oldest=1761 s small(<=16 GB)=1
+  PIN-GAP jobs=3 request=16 GB oldest=240 s small(<=16 GB)=3
+  KV-HGI-WIDE jobs=2 request=8 GB oldest=22 s small(<=16 GB)=2
+  HEAD-LEP0N jobs=1 request=0 GB oldest=0 s small(<=16 GB)=1
+  DIE-S81 jobs=2 request=0 GB oldest=0 s small(<=16 GB)=2
+  Lanes with small jobs (<=16 GB request, would write < ~5 GB): DIE-QC2 12, DIE-KV 6, TRUTH-RECHECK 6, DIE-HEAD-PIPE 4 (pipe_runs tiles 20g drt), M11-SVC-HI 4, S81-OUTLINE-FIT 4, SIGN-QC-SLW 3, PIN-GAP 3, KV-HGI-WIDE 2, DIE-S81 2 (tiles 10g), QC-PIPE-RTL 1, HEAD-REBUILD 1, SIGN-S81-1222 1: please start them on epyc14 (82 GB disk, 686 GB mem), epyc10, intel3 or epyc13 (host exact-sole etc.), not epyc7.
+  Five largest declared-vs-used on epyc7 now (running containers; right-size candidates, no stop): prd-s2eco-slw_su_l0__cl1e5219ea (limit 100G, used 44) 56; prd-s2eco-sle_su_l0__cl7a55c676 (100G, used 46) 54; otc-1204333 (limit 96G/ledger 64, used 48) 48; dpkit-dsdv_slice_c1x_C__t8 (48G, used 1 GB) 47; so_2729071_ff/tt_18715 (52G each, used 9 GB) 43+43. Largest unstarted declarations: DIE-QC2 bm_rev.sh 200 G x2, kit6_main 150 G x2.
+  epyc8 status: gate-gopad DELETED (free 47 -> 124 GB). gate-event2 and KV-AREA/gateH2 no longer exist (gone before I got there). t3_uxr_north_77p76, t4_bank1_west_25p92 and the six epyc9 folders are in progress (del11.log); results saved on the hub for all.
