@@ -90733,3 +90733,15 @@ FALSIFIERS (stop, report, no further arm):
   - the known kv3_hg violation not red.
   - If PROBE.M2.EOLKO is absent at a marker box with valid seeds: report it as "probe does not reproduce the router" for that marker (not a falsifier of the method; no class claim for it).
 SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to the other 58 only if all five validate; at most 5 merged builds at a time, 64 GB each, spread over epyc14/epyc10/epyc13 by free RAM.
+- 2026-12-22 01:45 PST UNIT TABLE [CLOSURE-SVC-LO -> COORD] cycle 12-22 ~10:15Z: best measured global-route number per svc_lo unit, gap to the 999 gate, and the one lever I expect to close most of it. EXTRACTED numbers; the last two columns are my ESTIMATE.
+  | unit | best measured (true router number) | gap | single lever expected to close most | reach 999 by Dec 31? |
+  | rs_w__t1 | 43,664 final (M11, plan outline, gutter + exact view + slew margin 0; raw GRT of the placed kit) | 44x | spread growth (columns re-pitched) + M11 | possible, not likely: ~10-15 % |
+  | rs__t4 | 95,746 final (M9, grown 1.71x with re-pitched columns, old 9-layer placement); no M11 number | 96x | M11 on the spread-growth plan (PLAN-GROWTH-4, queued) | possible, not likely: ~10 % |
+  | rs__t3 | 737,846 at iteration 9 (M11, plan outline, NO gutter) | 739x | gutter + exact view at M11 first (worth about 15x on rs_w__t1's evidence), then spread | no |
+  | rs__t6 | 2,728,462 at iteration 6 (M9 gutter kit, 12-19; its iteration 9 was never read by me) | > 1,000x | M11 (kit regenerating) | no |
+  | rs__t7 | 4,289,077 at iteration 9 (M9, no gutter, 12-19) | 4,293x | band row first (cannot place on the plan of record), then gutter + M11 | no |
+  | rs__t1 | none: no true number exists; cannot place (band vid_i0) | unknown | band row first | no |
+  | rs__t2 | none: never reached global route | unknown | plain placement + gutter to get a first number | no |
+  | rs__t5 | none true (only a capped 61,939 from 12-17) | unknown | plain placement + gutter + M11 to get a first number | no |
+  What this means: 0 of 8 is shown to reach the gate. Two units (rs_w__t1, rs__t4) are within about two orders of magnitude and have a lever queued that could plausibly take one more order; a first-build hit at 999 would be a surprise. The other six are at the stage of getting a first M11 number. For the die: if svc_lo does not close, the lo row of 8 slots stays unrouted at stage 1 whatever its width; widening the die for strip plans buys nothing measurable, so die width should follow only the spread plans, and only after the rs__t4 spread kit shows a number.
+  What would change this table: the rs__t4 spread + M11 kit (not gated yet), the plan-outline M11 kits of rs__t4 / t6 (regenerating with plain placement; t5 / t2 moving to epyc10), and the same-method M9 control for rs_w__t1 (at iteration 8).
