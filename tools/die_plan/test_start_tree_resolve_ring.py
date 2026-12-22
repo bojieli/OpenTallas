@@ -249,3 +249,28 @@ def test_reset_feed_goes_round_a_blocked_field():
     tree, n = one_stage([A])
     with pytest.raises(R.ResolveError, match='no reset relay site'):
         R.reset_feed(tree, R.Placer(prects, legal=field))
+
+
+def test_clock_leaves_bound_the_sites():
+    """S81 kit 2 (12-22) failed in die_owned.attach_late after 50 min: a stage 472 um from the nearest clock leaf.  The
+    resolver takes the kit's tree and treats a point beyond the limit as no site; a manifest that still has one is named."""
+    tree = dict(nodes={'0': dict(x=0.0, y=0.0, kids=[1, 2]), '1': dict(x=100.0, y=0.0, kids=[]),
+                       '2': dict(x=3000.0, y=0.0, kids=[]), '3': dict(x=9000.0, y=0.0, kids=[])},
+                taps=[dict(node=1, part='a', tap='clk', xy=[100, 0]), dict(node=2, part='b', tap='clk', xy=[3000, 0]),
+                      dict(node=0, part='c', tap='clk', xy=[0, 0])])
+    L = R.ClockLeaves(tree, 350.0)
+    assert L.count == 2                               # node 0 has kids, node 3 drives no tap: neither is a leaf
+    assert L.near((440.0, 5.0)) and not L.near((460.0, 5.0)) and not L.near((9000.0, 0.0))
+    assert L.dist((3100.0, 50.0)) == 150.0
+    doc = dict(stages=[dict(id='s0', clock_pin_xy_um=[300.0, 0.0], reset_relays=[dict(id='s0_rr1', rect_um=[1500.0, 0.0, 1501.08, 0.27])]),
+                       dict(id='s1', clock_pin_xy_um=[2000.0, 0.0])])
+    assert L.far(doc) == [('s0_rr1', float('inf')), ('s1', float('inf'))]
+    doc['stages'][1]['clock_pin_xy_um'] = [2700.0, 0.0]
+    doc['stages'][0]['reset_relays'][0]['rect_um'][0] = 480.0
+    assert L.far(doc) == [('s0_rr1', 380.0)]
+    with pytest.raises(R.ResolveError, match='no leaf node'):
+        R.ClockLeaves(dict(nodes={'0': dict(x=0, y=0, kids=[])}, taps=[]), 350.0)
+    # the placer with the leaf bound refuses a site an unbound placer takes
+    prects = [('grid', 'g', (0, -2000, 5000, 2000))]
+    assert R.Placer(prects).place((1500.0, 0.0), 1) is not None
+    assert R.Placer(prects, legal=L.near).place((1500.0, 0.0), 1) is None

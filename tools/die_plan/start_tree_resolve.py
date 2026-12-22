@@ -550,6 +550,42 @@ class Tree:
             raise ResolveError(f"{len(ov)} START edges still over reach: {[(e[2], round(e[3])) for e in ov[:5]]}")
 
 
+class ClockLeaves:
+    """leaf nodes of a built die clock tree (kit clock/tree.json: nodes that drive taps and no node).  A START stage or a
+    reset relay gets its clock as a late leaf of that tree (die_trial --extra-taps, die_owned.attach_late: at most
+    reach - 15 um from a leaf node), so a site farther than limit_um from every leaf is not a site (S81 kit 2, 12-22:
+    the kit failed after 50 min on a stage 472 um from the nearest leaf)."""
+    B = 200.0
+
+    def __init__(self, tree, limit_um):
+        fed = {int(t["node"]) for t in tree["taps"]}
+        self.limit = float(limit_um)
+        self.grid = collections.defaultdict(list)
+        self.count = 0
+        for k, n in tree["nodes"].items():
+            if int(k) in fed and not n.get("kids"):
+                self.grid[int(n["x"] // self.B), int(n["y"] // self.B)].append((n["x"], n["y"]))
+                self.count += 1
+        if not self.count:
+            raise ResolveError("--clock-leaves: the tree has no leaf node")
+
+    def dist(self, xy):
+        """Manhattan distance to the nearest leaf node; inf beyond the limit"""
+        i, j, r = int(xy[0] // self.B), int(xy[1] // self.B), int(self.limit // self.B) + 1
+        d = min((abs(x - xy[0]) + abs(y - xy[1]) for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1)
+                 for x, y in self.grid.get((a, b), ())), default=float("inf"))
+        return d if d <= self.limit + 2 * self.B else float("inf")
+
+    def near(self, xy):
+        return self.dist(xy) <= self.limit
+
+    def far(self, doc):
+        """[(tap id, distance)] of every stage / reset relay clock pin of a manifest beyond the limit"""
+        rows = [(s["id"], s["clock_pin_xy_um"]) for s in doc["stages"]]
+        rows += [(r["id"], r["rect_um"][:2]) for s in doc["stages"] for r in s.get("reset_relays", ())]
+        return sorted((i, round(self.dist(xy), 1)) for i, xy in rows if not self.near(xy))
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
@@ -1235,6 +1271,11 @@ def run(a):
     if not a.no_sitemap:
         import die_trial as DT
         legal = DT.SiteMap(P).legal
+    leaves = None
+    if a.clock_leaves:
+        leaves = ClockLeaves(json.loads(Path(a.clock_leaves).read_text()), a.clock_leaf_um)
+        site_legal = legal
+        legal = (lambda p: leaves.near(p) and site_legal(p)) if site_legal else leaves.near
     if a.bays:
         import clock_free_bays as CFB
         bays = {t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays)}
@@ -1277,6 +1318,13 @@ def run(a):
         used = rewrite_uses(base, doc, exports)
     else:                               # existing die reset nets: the declared START uses do not change
         used = len({(s_["reset_source"]["part"], s_["reset_source"]["port"]) for s_ in doc["stages"]})
+    leaf_rep = None
+    if leaves is not None:
+        far = leaves.far(doc)
+        leaf_rep = dict(tree=str(a.clock_leaves), leaves=leaves.count, limit_um=leaves.limit, beyond=len(far))
+        if far:
+            raise ResolveError(f"{len(far)} stage / reset relay clock pins are more than {leaves.limit:g} um from every "
+                               f"clock leaf node: {far[:5]}")
     mat = SP.materialize(base, doc, path)
     pv = mat["clock"]["landing_network"]["start_tree"]["provider"]
     chk = SP.check(S.Plan(mat, path), pv)
@@ -1319,7 +1367,7 @@ def run(a):
         **({"origins": "ring", "component_boot_shift_hist": dict(sorted(collections.Counter(A.shift.values()).items())),
             "part_boot_cycle_min_max": [min(got.values()), max(got.values())]} if ring_mode else {}),
         **({"reset_source": "die reset wavefront outputs (existing nets)"} if reset_nets is not None else {}),
-        root_settle=SETTLE,
+        root_settle=SETTLE, clock_leaves=leaf_rep,
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
         bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
@@ -1342,6 +1390,9 @@ def main(argv=None):
     r.add_argument("--plan", required=True)
     r.add_argument("--sidecar", required=True)
     r.add_argument("--stages", help="START provider manifest of the bound tree (tree shape and output map)")
+    r.add_argument("--clock-leaves", help="kit clock/tree.json: every site must lie within --clock-leaf-um of a leaf node "
+                                          "of that tree (the stages' clocks are late leaves of it, die_trial --extra-taps)")
+    r.add_argument("--clock-leaf-um", type=float, default=350.0)
     r.add_argument("--seed", action="store_true", help="no provider was ever emitted for this bind (S81): seed the manifest "
                    "from the sidecar's bound tree, every stage at the centre of its START pins (instead of --stages)")
     r.add_argument("--origins", choices=("tree", "ring"), default="tree", help="tree (default): origins from the bound tree "
