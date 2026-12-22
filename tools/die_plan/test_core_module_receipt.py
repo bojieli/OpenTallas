@@ -275,17 +275,29 @@ def test_kit_root_receipt_is_counting_evidence(tmp_path):
 import coll_fold_core_receipt as CF  # noqa: E402
 
 
-def test_fold_slice_instantiates_the_core_specific_leaf_and_the_shared_leaf_is_untouched():
+def test_shared_fold_slice_and_leaf_are_untouched_and_the_core_copy_is_generated():
+    import qc_coll_fold_sync as FG
     t = (REPO / "rtl/rom/ot_coll_fold_slice.sv").read_text()
-    assert re.search(r"(?m)ot_qc_coll_rst_leaf u_rs ", t) and not re.search(r"\bot_coll_rst_leaf\b", t)
-    assert "posedge clk or negedge arst_n" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()    # shared leaf stays asynchronous
+    assert "ot_coll_rst_leaf u_rs" in t and "ot_qc_coll_rst_leaf" not in t                # ~25 builds / benches / pinned lists name it
+    assert "posedge clk or negedge arst_n" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()
+    assert FG.main(["--check", "--repo", str(REPO)]) == 0
+
+
+def test_core_copy_check_is_red_when_stale(tmp_path):
+    import qc_coll_fold_sync as FG
+    for f in (FG.FOLD, FG.OUT):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / f, tmp_path / f)
+    p = tmp_path / FG.OUT
+    p.write_text(p.read_text().replace("s <= {s[0], 1'b1}", "s <= {s[0], 1'b0}"))
+    assert FG.main(["--check", "--repo", str(tmp_path)]) == 1
 
 
 def test_new_fold_kits_are_unpatched_and_the_counted_patch_is_kept():
     sys.path.insert(0, str(REPO / "physical/die_plan/qwen_compute/cores"))
     import qc_core_wave as W
     assert W.COLL_FOLD_PATCHES == [] and len(W.COLL_FOLD_COUNTED_PATCHES) == 1
-    assert "rtl/rom/ot_qc_coll_rst_leaf.sv" in W.COLL_FOLD_SOURCES and "rtl/rom/ot_coll_rst_leaf.sv" not in W.COLL_FOLD_SOURCES
+    assert W.COLL_FOLD_SOURCES[0] == "rtl/physical/ot_qc_coll_fold_slice.sv" and not {"rtl/rom/ot_coll_rst_leaf.sv", "rtl/rom/ot_coll_fold_slice.sv"} & set(W.COLL_FOLD_SOURCES)
 
 
 @need
@@ -301,7 +313,7 @@ def _fold_repo(tmp_path):
     repo = tmp_path / "repo"
     sys.path.insert(0, str(REPO / "physical/die_plan/qwen_compute/cores"))
     import qc_core_wave as W
-    for f in set(W.COLL_FOLD_SOURCES) | set(W.COLL_FOLD_COUNTED_SOURCES):
+    for f in set(W.COLL_FOLD_SOURCES) | set(W.COLL_FOLD_COUNTED_SOURCES) | {"rtl/rom/ot_coll_fold_slice.sv"}:
         (repo / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / f, repo / f)
     shutil.copytree(REPO / "physical/die_plan/qwen_compute/cores", repo / "physical/die_plan/qwen_compute/cores", ignore=shutil.ignore_patterns("a0*", "su", "__pycache__"))
@@ -314,9 +326,10 @@ def test_coll_fold_mutants_are_red(tmp_path, mutant):
     repo = _fold_repo(tmp_path)
     kit = tmp_path / "kit"
     CF.build_counted_kit(REPO, kit)          # the counted kit does not change with a mutant die
-    leaf, top = repo / CF.NEW, repo / "rtl/rom/ot_coll_fold_slice.sv"
+    leaf = repo / CF.NEW
     if mutant == "shared_leaf_back":
-        top.write_text(top.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
+        leaf.write_text(leaf.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
+        shutil.copy(REPO / "rtl/rom/ot_coll_rst_leaf.sv", repo / "rtl/rom/ot_coll_rst_leaf.sv")
     elif mutant == "depth":
         leaf.write_text(leaf.read_text().replace("reg [1:0] s;", "reg [2:0] s;").replace("{s[0], 1'b1}", "{s[1:0], 1'b1}").replace("s <= 2'b00", "s <= 3'b000").replace("assign q = s[1]", "assign q = s[2]"))
     elif mutant == "polarity":
@@ -329,13 +342,13 @@ def test_coll_fold_mutants_are_red(tmp_path, mutant):
 @need
 def test_coll_fold_die_before_this_change_is_refused(tmp_path):
     repo = _fold_repo(tmp_path)
-    top = repo / "rtl/rom/ot_coll_fold_slice.sv"
-    top.write_text(top.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
-    (repo / CF.NEW).unlink()
     W, _ = CF.SL.load_wave(REPO)
     kit = tmp_path / "kit"
     CF.build_counted_kit(REPO, kit)
     (tmp_path / "f.txt").write_text("\n".join(W.COLL_FOLD_COUNTED_SOURCES))
+    for f in W.COLL_FOLD_COUNTED_SOURCES:
+        (repo / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / f, repo / f)       # the die side before this change = the shared sources
     (tmp_path / "m.json").write_text(json.dumps(dict(name_map={})))
     rc = C.main(["--top", "ot_coll_fold_slice", "--kit-files", str(tmp_path / "f.txt"), "--die-files", str(tmp_path / "f.txt"), "--kit-root", str(kit),
                  "--die-root", str(repo), "--map", str(tmp_path / "m.json"), "--out", str(tmp_path / "o.json")])

@@ -4,7 +4,8 @@ against the RTL the die elaborates now (core_module_receipt.py), no core rebuilt
 
 Kit side  = the COUNTED kit: qc_core_wave.COLL_FOLD_COUNTED_SOURCES with COLL_FOLD_COUNTED_PATCHES applied (the synchronous
             landing patched into the shared ot_coll_rst_leaf), or --kit-root DIR = the real kit rtl copies (counting evidence).
-Die side  = qc_core_wave.COLL_FOLD_SOURCES (ot_coll_fold_slice instantiates the core-specific ot_qc_coll_rst_leaf).
+Die side  = qc_core_wave.COLL_FOLD_SOURCES: the core-only copy rtl/physical/ot_qc_coll_fold_slice.sv (module ot_coll_fold_slice + ot_qc_coll_rst_leaf);
+            the shared rtl/rom/ot_coll_fold_slice.sv / ot_coll_rst_leaf.sv are not touched.
 Map       = ot_coll_rst_leaf -> ot_qc_coll_rst_leaf.
 Formal    = shared asynchronous ot_coll_rst_leaf against the new form (same release); counted kit text against the new form (strict).
 usage: coll_fold_core_receipt.py --out DIR [--kit-root DIR] [--repo DIR]"""
@@ -22,7 +23,7 @@ import su_lane_core_receipt as SL  # noqa: E402
 TOP = "ot_coll_fold_slice"
 NAME_MAP = {"ot_coll_rst_leaf": "ot_qc_coll_rst_leaf"}
 LEAF = "rtl/rom/ot_coll_rst_leaf.sv"
-NEW = "rtl/rom/ot_qc_coll_rst_leaf.sv"
+NEW = "rtl/physical/ot_qc_coll_fold_slice.sv"
 PORTS = "ports=clk,arst_n,q"
 
 
@@ -33,8 +34,6 @@ def build_counted_kit(repo, dest):
         d = Path(dest) / f
         d.parent.mkdir(parents=True, exist_ok=True)
         t = (Path(repo) / f).read_text()
-        if f == "rtl/rom/ot_coll_fold_slice.sv":       # the fold slice of the counted build instantiated the shared leaf
-            t = t.replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs")
         if f in patches:
             t = G.apply_patch(t, patches[f]["edits"], f)
         d.write_text(t)

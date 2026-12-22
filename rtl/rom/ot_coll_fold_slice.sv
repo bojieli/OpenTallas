@@ -13,7 +13,7 @@ module ot_coll_fold_slice #(parameter integer N = 4, parameter integer ADD_LAT =
     output wire             e_out
 );
     wire rs;
-    (* keep_hierarchy *) ot_qc_coll_rst_leaf u_rs (.clk(clk), .arst_n(rst_n), .q(rs));
+    (* keep_hierarchy *) ot_coll_rst_leaf u_rs (.clk(clk), .arst_n(rst_n), .q(rs));
     wire             vi;
     wire [N*128-1:0] di;
     generate if (SEAM != 0) begin : g_si
