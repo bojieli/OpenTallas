@@ -154,7 +154,7 @@ def test_refuse_archive_lacking_a_unique_member(tmp_path, monkeypatch):
     with tarfile.open(arch, "w") as tf:
         tf.add(tree / ".fork.json", arcname=".fork.json")               # the other unique files are not in it
     rc = json.loads(rcp.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rcp.write_text(json.dumps(rc))
-    refused(tree, rcp, "archive lacks")
+    refused(tree, rcp, "not a member of the archive")
 
 
 def test_refuse_file_added_after_the_receipt(tmp_path, monkeypatch):
@@ -178,7 +178,7 @@ def test_refuse_parent_identical_file_whose_parent_changed(tmp_path, monkeypatch
 def test_refuse_parent_tree_gone(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     subprocess.run(["rm", "-rf", str(parent)])
-    refused(tree, rcp, "not in the receipt and not identical")
+    refused(tree, rcp, "does not exist")
 
 
 def test_store_object_counts_as_a_parent(tmp_path, monkeypatch):
@@ -186,7 +186,8 @@ def test_store_object_counts_as_a_parent(tmp_path, monkeypatch):
     sha = S.sha_file(str(tree / "physical/a/same2.txt"))
     obj = tmp_path / "store" / "objects" / sha[:2] / sha
     obj.parent.mkdir(parents=True); obj.write_text("more shared")
-    rc = json.loads(rcp.read_text()); rc["references"] = [{"tree": str(tmp_path / "nowhere")}, {"store": str(tmp_path / "store")}]
+    rc = json.loads(rcp.read_text()); rc["references"] = [{"tree": str(parent)}, {"store": str(tmp_path / "store")}]
+    (parent / "physical/a/same.txt").write_text("changed")
     rc["_dummy"] = 1; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "same.txt")                                          # same2.txt is covered by the store, same.txt by nothing now
 
@@ -340,3 +341,84 @@ def test_ordinary_refuse_never_allows_the_sealed_marker(monkeypatch, tmp_path):
     t = str(Path(os.path.realpath(tmp_path)) / "a" / "b" / "c" / "d" / "tree")
     os.makedirs(t)
     assert G.refuse(t) == "sealed" and G.refuse(t, sealed_ok=True) == "sealed" and seen == [False, True]
+
+
+def _rewrite_archive(rc_path, arch, members):
+    with tarfile.open(arch, "w") as tf:
+        for name, data in members:
+            ti = tarfile.TarInfo(name); ti.size = len(data)
+            import io
+            tf.addfile(ti, io.BytesIO(data))
+    rc = json.loads(rc_path.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rc_path.write_text(json.dumps(rc))
+
+
+def test_archive_member_with_other_content_is_refused(tmp_path, monkeypatch):
+    """PR-REVIEW #729 hole 1: right names, right size, WRONG bytes (a file changed after archiving)"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    members = [(".fork.json", (tree / ".fork.json").read_bytes()), ("physical/a/own1.txt", b"X" * len((tree / "physical/a/own1.txt").read_bytes())),
+               ("physical/a/own2.bin", (tree / "physical/a/own2.bin").read_bytes())]
+    _rewrite_archive(rcp, arch, members + [("link", b"")])
+    refused(tree, rcp, "differs from the tree file")
+
+
+def test_archive_with_empty_members_is_refused(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    _rewrite_archive(rcp, arch, [(".fork.json", b""), ("physical/a/own1.txt", b""), ("physical/a/own2.bin", b""), ("link", b"")])
+    refused(tree, rcp, "differs from the tree file")
+
+
+def test_archive_member_of_other_size_is_refused(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    _rewrite_archive(rcp, arch, [(".fork.json", (tree / ".fork.json").read_bytes()), ("physical/a/own1.txt", (tree / "physical/a/own1.txt").read_bytes() + b"+"),
+                                 ("physical/a/own2.bin", (tree / "physical/a/own2.bin").read_bytes()), ("link", b"")])
+    refused(tree, rcp, "differs from the tree file")
+
+
+def test_archive_of_a_file_changed_on_the_tree_side_is_refused_even_when_receipt_matches(tmp_path, monkeypatch):
+    """tree file changed AND receipt rebuilt from the changed tree, archive still old: only the member hash check catches it"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (tree / "physical/a/own2.bin").write_bytes(os.urandom(5000)); reage(tree)
+    S.build_receipt(str(tree), json.loads(rcp.read_text())["archive"], [str(parent)], [], str(rcp))
+    refused(tree, rcp, "differs from the tree file")
+
+
+def test_build_refuses_the_tree_itself_or_inside_or_above_as_a_parent(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    a = json.loads(rcp.read_text())["archive"]
+    for ref in (tree, tree / "physical", tree.parent, tree.parent.parent):
+        with pytest.raises(SystemExit, match="is the tree, contains it or lies inside it"):
+            S.build_receipt(str(tree), a, [str(ref)], [], str(tmp_path / "x.json"))
+
+
+def test_verify_refuses_such_references_in_a_receipt_too_symlink_and_bind_alike(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    alias = tmp_path / "alias"; alias.symlink_to(tree)                      # a path that resolves to the tree (a bind mount shows the same dev/ino)
+    for ref in (str(tree), str(tree / "physical"), str(tree.parent), str(alias)):
+        rc = json.loads(rcp.read_text()); rc["references"] = [{"tree": ref}]; r2 = tmp_path / "r2.json"; r2.write_text(json.dumps(rc))
+        refused(tree, r2, "is the tree, contains it or lies inside it")
+
+
+def test_all_reference_receipt_needs_the_explicit_switch(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    for r in ("physical/a/own1.txt", "physical/a/own2.bin", ".fork.json"):                  # make every file a copy in the parent
+        (parent / r).write_bytes((tree / r).read_bytes()); os.utime(parent / r, (OLD, OLD))
+    os.unlink(tree / "link"); (tree / "link").symlink_to("physical/a/own1.txt")
+    os.unlink(tree / "link"); reage(tree)
+    rc = S.build_receipt(str(tree), json.loads(rcp.read_text())["archive"], [str(parent)], [], str(rcp))
+    refused(tree, rcp, "nothing in this receipt is archived")
+    out = []
+    code = S.sealed_delete(str(tree), str(rcp), False, Guard(), runner=runner, out=out.append, allow_all_reference=True)
+    assert code == 0 and "WOULD-DELETE" in "\n".join(out)
+
+
+def test_cli_switch_allow_all_reference_belongs_to_the_receipt_mode(tmp_path):
+    assert D.main(["--allow-all-reference", str(tmp_path)], guard=Guard()) == 2
+
+
+def test_failed_manifest_write_stops_before_the_first_unlink(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    blocker = tmp_path / "blocker"; blocker.write_text("a file, not a directory")
+    monkeypatch.setenv("OT_DELETE_MANIFEST_DIR", str(blocker / "sub"))
+    gone = []
+    rc, out = go(tree, rcp, execute=True, rmtree=lambda t: gone.append(t))
+    assert rc == 1 and "manifest could not be written" in out and gone == [] and (tree / "physical").exists()

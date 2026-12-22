@@ -110,6 +110,41 @@ def signature(ents):
     return {r: (v[0], v[1], v[4], v[3]) for r, v in ents.items()}
 
 
+def _chain(p):
+    """(st_dev, st_ino) of p and every directory above it (bind mounts and hard-linked dirs show up as the same pair)"""
+    out, d = set(), os.path.realpath(p)
+    while True:
+        try:
+            st = os.stat(d)
+            out.add((st.st_dev, st.st_ino))
+        except OSError:
+            pass
+        n = os.path.dirname(d)
+        if n == d:
+            return out
+        d = n
+
+
+def reference_problems(tree, refs):
+    """a reference that is the tree, contains it or lies inside it proves nothing: its bytes go with the tree"""
+    bad = []
+    tr = os.path.realpath(tree)
+    tchain = _chain(tr)
+    for ref in refs:
+        q = ref.get("tree") or ref.get("store")
+        if not q:
+            bad.append(f"reference {ref!r} names neither tree nor store"); continue
+        rp = os.path.realpath(q)
+        if not os.path.isdir(rp):
+            bad.append(f"reference {q} does not exist"); continue
+        rchain = _chain(rp)
+        rs = os.stat(rp)
+        ts = os.stat(tr)
+        if rp == tr or rp.startswith(tr + "/") or tr.startswith(rp.rstrip("/") + "/") or (rs.st_dev, rs.st_ino) in tchain or (ts.st_dev, ts.st_ino) in rchain:
+            bad.append(f"reference {q} is the tree, contains it or lies inside it (its bytes would go with the tree)")
+    return bad
+
+
 def load_receipt(path):
     with open(path) as f:
         rc = json.load(f)
@@ -145,7 +180,48 @@ def run_on(host, argv, runner=None):
     return r.returncode, r.stdout
 
 
-def archive_problems(rc, uniq, runner=None):
+STREAM_PY = r"""
+import hashlib, sys, tarfile
+src = sys.argv[1]
+f = sys.stdin.buffer if src == "-" else open(src, "rb")
+tf = tarfile.open(fileobj=f, mode="r|")
+for m in tf:
+    if m.isreg():
+        h = hashlib.sha256(); x = tf.extractfile(m)
+        while True:
+            b = x.read(1 << 22)
+            if not b:
+                break
+            h.update(b)
+        print("f\t%s\t%d\t%s" % (h.hexdigest(), m.size, m.name))
+    elif m.issym():
+        print("l\t%s\t0\t%s" % (hashlib.sha256(m.linkname.encode()).hexdigest(), m.name))
+"""
+
+
+def archive_members(rc, runner=None):
+    """-> ({name: (kind, sha256, size)}, error): the archive's own bytes hashed ONCE on the archive host, member by member (every file, however small)"""
+    a = rc["archive"]
+    q = shlex.quote(a["path"])
+    py = "python3 -I -c " + shlex.quote(STREAM_PY)
+    cmd = f"zstd -dc {q} | {py} -" if a["path"].endswith(".zst") else f"{py} {q}"
+    code, so = run_on(a["host"], ["sh", "-c", cmd], runner)
+    if code:
+        return None, f"archive {a['host']}:{a['path']} member hashing failed (rc {code})"
+    mem = {}
+    for ln in so.split("\n"):
+        if not ln:
+            continue
+        k, sha, size, name = ln.split("\t", 3)
+        name = name[2:] if name.startswith("./") else name
+        if name in mem and mem[name] != (k, sha, int(size)):
+            return None, f"archive member {name} appears twice with different content"
+        mem[name] = (k, sha, int(size))
+    return mem, None
+
+
+def archive_problems(rc, ents, runner=None):
+    """the archive file (host, size, sha256) and then EVERY unique file of the tree against the archive's member of that name: kind, size and sha256 of the content"""
     a, out = rc["archive"], []
     if a["host"] == me():
         return [f"the archive is on THIS host ({a['host']}); it must be on another one"]
@@ -155,14 +231,22 @@ def archive_problems(rc, uniq, runner=None):
     code, so = run_on(a["host"], ["sha256sum", a["path"]], runner)
     if code or so.split()[:1] != [a["sha256"]]:
         return [f"archive {a['host']}:{a['path']} sha256 {so.split()[:1]} != receipt {a['sha256']}"]
-    lister = ["sh", "-c", f"zstd -dc {shlex.quote(a['path'])} | tar -t" if a["path"].endswith(".zst") else f"tar -tf {shlex.quote(a['path'])}"]
-    code, so = run_on(a["host"], lister, runner)
-    if code:
-        return [f"archive {a['host']}:{a['path']} member list failed (rc {code})"]
-    names = {n[2:] if n.startswith("./") else n for n in so.split("\n") if n}
-    miss = [r for r in uniq if r not in names]
-    if miss:
-        out.append(f"archive lacks {len(miss)} unique file(s), e.g. {miss[0]}")
+    mem, err = archive_members(rc, runner)
+    if err:
+        return [err]
+    bad = []
+    for r in sorted(rc["_unique"]):
+        if r not in ents:
+            continue
+        k, size, v, _n, _m = ents[r]
+        want = (("l", hashlib.sha256(v.encode()).hexdigest(), 0) if k == "l" else ("f", v, size))
+        got = mem.get(r)
+        if got is None:
+            bad.append(f"{r}: not a member of the archive")
+        elif got != want:
+            bad.append(f"{r}: archive member differs from the tree file (archive {got[1][:12]} {got[2]} B, tree {want[1][:12]} {want[2]} B)")
+    if bad:
+        out.append(f"archive does not hold {len(bad)} unique file(s) byte-for-byte, e.g. " + "; ".join(bad[:5]))
     return out
 
 
@@ -263,13 +347,16 @@ def refusals(tree, ents, g, protected=None, now=None, min_age_s=None):
     return kit_reference_refusal(tree)
 
 
-def verify(tree, receipt, g, protected=None, runner=None, now=None, min_age_s=None):
+def verify(tree, receipt, g, protected=None, runner=None, now=None, min_age_s=None, allow_all_reference=False):
     """-> (problems, info, ents).  Cheap refusals first (nothing is hashed for a tree a process uses)."""
     tree = os.path.abspath(tree)
     if os.path.islink(tree) or os.path.realpath(tree) != tree or not os.path.isdir(tree):
         return ["not a real directory (symlink or non-canonical path)"], {}, {}
     if receipt["tree"].rstrip("/") != tree:
         return [f"receipt is for {receipt['tree']}, not {tree}"], {}, {}
+    rp_ = reference_problems(tree, receipt.get("references") or [])
+    if rp_:
+        return rp_, {}, {}
     ents, bad = walk(tree)
     why = refusals(tree, ents, g, protected, now, min_age_s)
     if why:
@@ -282,7 +369,9 @@ def verify(tree, receipt, g, protected=None, runner=None, now=None, min_age_s=No
     probs, counts = classify(tree, ents, receipt)
     if probs:
         return probs, counts, ents
-    probs = archive_problems(receipt, {r: s for r, s in receipt["_unique"].items() if r in ents}, runner)
+    if counts["unique"] == 0 and not allow_all_reference:
+        return ["every file is only a reference to a parent: nothing in this receipt is archived (add --allow-all-reference if the parents are the copy)"], counts, ents
+    probs = archive_problems(receipt, ents, runner)
     if probs:
         return probs, counts, ents
     counts.update(files=sum(1 for v in ents.values() if v[0] != "d"), dirs=sum(1 for v in ents.values() if v[0] == "d"),
@@ -309,14 +398,14 @@ def make_writable(t):
     subprocess.run(["find", t, "-type", "d", "-exec", "chmod", "u+w", "{}", "+"], check=False)
 
 
-def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, now=None, min_age_s=None, rmtree=None, out=print):
+def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, now=None, min_age_s=None, rmtree=None, out=print, allow_all_reference=False):
     """-> exit code; prints SKIP/WOULD-DELETE/DELETED lines"""
     tree = os.path.abspath(tree)
     try:
         rc = load_receipt(receipt_path)
     except (OSError, ValueError, KeyError) as e:
         out(f"SKIP {tree}: receipt unusable: {e}"); return 1
-    probs, info, ents = verify(tree, rc, g, protected, runner, now, min_age_s)
+    probs, info, ents = verify(tree, rc, g, protected, runner, now, min_age_s, allow_all_reference)
     if probs:
         out(f"SKIP {tree}: sealed delete refused: " + "; ".join(probs)); return 1
     rec = write_record(tree, receipt_path, rc, info, dry=not execute)
@@ -332,14 +421,15 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
     why = g.live_usage_refusal(tree, fresh=True)
     if why:
         out(f"SKIP {tree}: {why}"); return 1
-    try:
+    try:                                               # the per-file record of what goes MUST exist before the first unlink: no record, no delete
         sp = importlib.util.spec_from_file_location("delete_manifest", os.path.join(HERE, "delete_manifest.py"))
         m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
         mf = m.write(tree, "ot-delete-sealed")
-        if mf:
-            out(f"MANIFEST {tree} -> {mf}")
     except Exception as e:                             # noqa: BLE001
-        out(f"ot-delete: manifest not written for {tree}: {e}")
+        mf, why = None, str(e)
+    if not mf or not os.path.isfile(mf):
+        out(f"SKIP {tree}: the delete manifest could not be written; nothing deleted"); return 1
+    out(f"MANIFEST {tree} -> {mf}")
     if hasattr(g, "log_liveness"):
         g.log_liveness(g.liveness_row(tree, "ot-delete", "delete-sealed", receipt=os.path.abspath(receipt_path)))
     if rmtree is None:
@@ -379,6 +469,9 @@ def walk_stat(tree):
 def build_receipt(tree, archive, parents, stores, out_path, unique_list_path=None):
     """FLEET-FIX helper: the v1 receipt for tree from its walk: files identical in a parent are references, the rest unique (written as a sidecar TSV with its sha256)"""
     tree = os.path.abspath(tree)
+    rp_ = reference_problems(tree, [{"tree": p} for p in parents] + [{"store": x} for x in stores])
+    if rp_:
+        raise SystemExit("cannot build: " + "; ".join(rp_))
     ents, bad = walk(tree)
     if bad:
         raise SystemExit("cannot build: " + "; ".join(bad[:5]))
