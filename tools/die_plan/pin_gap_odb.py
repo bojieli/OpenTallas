@@ -247,6 +247,8 @@ def main():
         ob, nb_ = (layer, *e["old"]), (layer, *e["new"])
         exp_pins = [(r[0], r[1], *e["new"]) if (r[0], *r[2:]) == ob and r[1] == e["net"] else r for r in exp_pins]
         exp_groups = [(n, tuple(sorted(tuple(sorted(nb_ if (n == e["net"] and b == ob) else b for b in grp)) for grp in groups))) for n, groups in exp_groups]
+    if os.environ.get("FORCE_BAD_PINS") == "1" and exp_pins:      # test hook: one expected pin box is wrong
+        exp_pins[0] = (*exp_pins[0][:2], exp_pins[0][2] + 1, *exp_pins[0][3:])
     got = [(n, tuple(sorted(g))) for n, g in after_groups]
     exp = [(n, tuple(sorted(g))) for n, g in exp_groups]
     rep.update(fingerprint_before=before_fp, fingerprint_after=after_fp, pins_removed=rem, pins_added=add,

@@ -33,6 +33,8 @@ if os.environ.get("SECOND") == "1":
     for name, r in (("R2", [5000, 0, 5032, 432]), ("C2", [5040, 0, 5072, 900])):
         n2 = odb.dbNet.create(blk, name); b2 = odb.dbBTerm.create(n2, name); q = odb.dbBPin.create(b2); odb.dbBox.create(q, M7, *r); q.setPlacementStatus("FIRM")
     w2 = odb.dbWire.create(n2); e2 = odb.dbWireEncoder(); e2.begin(w2); e2.newPath(M7, "ROUTED"); e2.addPoint(5056, 784); e2.addPoint(5056, 1200); e2.end()
+if os.environ.get("THIRD") == "1":
+    n3 = odb.dbNet.create(blk, "R3"); b3 = odb.dbBTerm.create(n3, "R3"); q3 = odb.dbBPin.create(b3); odb.dbBox.create(q3, M7, 1080, 0, 1112, 432); q3.setPlacementStatus("FIRM")
 if os.environ.get("AP") == "1":
     ap = odb.dbAccessPoint.create(c.getBTerms()[0].getBPins()[0]); ap.setPoint(odb.Point(1056, 700)); ap.setLayer(M7)
 if os.environ.get("NDR") == "1":
@@ -146,3 +148,20 @@ def test_logger_is_kept_alive_not_a_temporary():
     pushScope (unedited read+write crashed too; a kept logger or the Tcl write works).  Source guard."""
     src = open(os.path.join(HERE, "pin_gap_odb.py")).read()
     assert "setLogger(utl.Logger())" not in src and "setLogger(LOGGER)" in src and "\nLOGGER = utl.Logger()" in src
+
+
+def test_a_pin_in_two_pairs_is_chained(tmp_path):
+    """C has R on its left and R3 on its right, both at 8 nm.  Pair 1 (R,C) trims C's bottom to clear R (R carries the via pad); that edit also clears R3
+    (R3 is below).  Pair 2 (C,R3) must be planned on the ALREADY trimmed C and refuse 'already clean'.  Without the chain update (cur[net] = new)
+    pair 2 is planned on the original C, yields a second edit whose old box is not in the database, and the run is not that refusal."""
+    p, rep = repair(tmp_path, make(tmp_path, THIRD="1"), nets="R,C;C,R3")
+    assert p.returncode == 3, p.stdout + p.stderr
+    assert "already clean" in rep["refused"] and len(rep["edits_planned_before_refusal"]) == 1, rep.get("refused")
+    assert rep["edits_planned_before_refusal"][0]["net"] == "C" and not (tmp_path / "out.odb").exists()
+
+
+def test_pins_as_expected_turns_false_when_an_expected_box_is_wrong(tmp_path):
+    """the expected-state comparison must be able to fail: FORCE_BAD_PINS shifts one expected box, the run must report DIFF_NOT_CLEAN and write nothing."""
+    p, rep = repair(tmp_path, make(tmp_path), FORCE_BAD_PINS="1")
+    assert rep is not None and rep["pins_as_expected"] is False and rep["verdict"] == "DIFF_NOT_CLEAN"
+    assert not (tmp_path / "out.odb").exists()
