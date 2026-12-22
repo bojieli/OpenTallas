@@ -41,7 +41,7 @@ KEEP_S = 24 * 3600
 
 def item_key(name):
     """container name -> job key: dpkit-<item>-<client pid> -> dpkit-<item> (a resubmitted job is a new container with a new pid suffix)"""
-    return re.sub(r"-\d+(?:-ins)?$", "", name) if name else None
+    return re.sub(r"-\d+(?:-ins)?$" if name.startswith("prd-s2eco-") else r"-\d+$", "", name) if name else None      # `-ins` is the stage-2 insert container's suffix only
 
 
 def container_inventory():
@@ -221,7 +221,7 @@ def container_owner_in(pid, names, plans):
     """PROOF-SPARE-1119 (epyc10: t27keep / t27stb killed although listed): the victim is an openroad INSIDE a docker container (cgroup docker-<id>.scope, name dpkit-<item>-<pid>[-lec] / prd-s2eco-<name>-<pid>-ins / kqc- / otc-<pid>-<n>); its
     process ancestors end at containerd-shim, never at the ot-heavy launcher.  The pid carried in the container name is a host process of the job's scope: spared when it is, or descends from, a marked launcher."""
     nm = names.get(container_id(pid) or "", "")
-    m = re.match(r"otc-(\d+)-\d+$", nm) or re.search(r"-(\d+)(?:-lec|-ins)?$", nm)
+    m = re.match(r"otc-(\d+)-\d+$", nm) or re.match(r"prd-s2eco-.*-(\d+)-ins$", nm) or re.search(r"-(\d+)(?:-lec)?$", nm)      # `-ins` only after prd-s2eco-<name>-<pid>: otc-<pid>-<n>-ins is no owner pid
     if not m:
         return False
     return m.group(1) in plans or bool(plan_ancestor(m.group(1), plans))

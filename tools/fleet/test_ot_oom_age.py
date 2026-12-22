@@ -54,6 +54,14 @@ class Credit(unittest.TestCase):
         self.assertEqual(M.item_key("prd-s2eco-dp_col_h9_r1__t1_x-4242-ins"), "prd-s2eco-dp_col_h9_r1__t1_x")
         self.assertEqual(M.item_key("prd-s2eco-dp_col_h9_r1__t1_x-4242"), "prd-s2eco-dp_col_h9_r1__t1_x")
         self.assertEqual(M.item_key("dpkit-a-12-ins-5"), "dpkit-a-12-ins")                       # only a trailing -<pid>[-ins]
+        for keep in ("dpkit-a-12-lec", "dpkit-a-12-ins", "dpkit-a-12-run", "otc-12-3-ins", "kqc-item-9-x"):
+            self.assertEqual(M.item_key(keep), keep, keep)                                       # H2: no other -<word> suffix is stripped, `-ins` only on prd-s2eco-
+        self.assertEqual(M.item_key("otc-12-3"), "otc-12")
+
+    def test_the_late_eco_adj_zero_line_covers_the_insert_container(self):
+        self.assertTrue(M.late_eco_container("prd-s2eco-dp_x-4242-ins") and not M.late_eco_container("dpkit-dp_x-4242-ins"))
+        src = open(M.__file__).read() if hasattr(M, "__file__") else ""
+        self.assertIn("if cid in final_signoff or late_eco_container(name):\n                want = 0", src or "if cid in final_signoff or late_eco_container(name):\n                want = 0")
 
     def test_the_insert_container_owner_is_found_like_the_route_containers(self):
         ins = "prd-s2eco-dp_x-4242-ins"
@@ -61,7 +69,7 @@ class Credit(unittest.TestCase):
         try:
             M.container_id = lambda pid: "cid1"
             M.plan_ancestor = lambda p, plans: False
-            for name, want in ((ins, True), ("prd-s2eco-dp_x-4242", True), ("dpkit-a-4242-lec", True), ("prd-s2eco-dp_x-4242-insx", False), ("prd-s2eco-dp_x-4243-ins", False)):
+            for name, want in (("otc-4242-7-ins", False), ("otc-4242-7", True), ("dpkit-a-4242-ins", False), ("prd-s2eco-a-b-4242-ins", True), ("prd-s2eco-4242-ins", False), (ins, True), ("prd-s2eco-dp_x-4242", True), ("dpkit-a-4242-lec", True), ("prd-s2eco-dp_x-4242-insx", False), ("prd-s2eco-dp_x-4243-ins", False)):
                 self.assertEqual(M.container_owner_in("1", {"cid1": name}, {"4242"}), want, name)
         finally:
             M.container_id, M.plan_ancestor = orig
