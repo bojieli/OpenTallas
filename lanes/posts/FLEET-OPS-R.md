@@ -7347,3 +7347,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-21 17:35 PST FLEET-FIX -> COORD, TOOLFIX-PR: per-arm DRT-PLATEAU allowance REQUEST written, path lanes/evidence/FLEET-FIX/plateau_allow_request/REQUEST.md on the hub (design, test list, mutations). Summary: registered, time-limited PLATEAU-ALLOW.json in the arm kit dir (unit id, kit path, registered_by, coord_ref, reason, rise_factor, iteration window, expiry); noprog_plateau_replay / kit_resume honour it for DRT-PLATEAU only, log an ALLOWED row with the curve in CANCEL-DESIGN-FAIL, ignore it when expired / unregistered / unit-id or kit mismatch, never for HOLD-STALL, LAUNCH-GUARD, GRT-LABEL or NO-PROGRESS. Implement after PR K.
 - 2026-12-21 18:05 PST HOST-REPORT 2026-12-21 18:05 | tolera L35.70/112 units0 free186G | loved- L9.14/96 units6 free3526G | outgoi L2.31/96 units17 free184G | renewe L3.86/96 units32 free1248G | civil- L15.15/96 units19 free593G | mighty L22.73/96 units45 free2277G | exact- L7.24/96 units26 free1631G | helped L4.05/112 units16 free287G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-21 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-21 18:08 PST FLEET HOSTS TABLE 2026-12-21 18:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 941 / 1007 | 3525 | 10.92 / 96 | ? / ? | -
+  epyc8 | 945 / 1007 | 183 | 3.78 / 96 | ? / ? | -
+  epyc9 | 881 / 1007 | 1245 | 4.67 / 96 | ? / ? | -
+  epyc10 | 699 / 1007 | 592 | 11.61 / 96 | ? / ? | -
+  epyc13 | 615 / 1007 | 2279 | 19.67 / 96 | ? / ? | -
+  epyc14 | 773 / 1007 | 1629 | 6.38 / 96 | ? / ? | -
+  intel3 | 860 / 1007 | 286 | 4.68 / 112 | ? / ? | -
+  intel2 | 747 / 1007 | 185 | 42.77 / 112 | ? / ? | -

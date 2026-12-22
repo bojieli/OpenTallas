@@ -86919,3 +86919,13 @@ OPTION (a) EVENTS (ESTIMATE, not gated):
 PREDICTION if a2 is built: markers in the 18x6.6 box follow cp_3 (new box ~ y 303-309); total DRC < 100 not claimed; FALSIFIER of the "gap" hypothesis: marker box stays at y 273-280 or the count in the new box is >= 100. A one-line prior: moving geometry that is not the limiting number will not cure it.
 COST of (a): new plan event + gate (plan_gate_pre, G0, strict bind; SVC-PLAN) + its own narrow prep dir (path now proven for D3) + new kit regen + floorplan/place/CTS/GRT/route (t6 route previously ~6 h, GRT ~2-4 h) on epyc13 (32-48 GB) + a NEW strict M9 pair (GRT-only M9 arm, ~4 h) before any exception row. About 12-16 h wall clock versus option (b)'s local change on the existing kit. RECOMMENDATION: (b) stays the lead; (a) only if (b) leaves the 18x6.6 box > 100 markers. Better lever to examine for (b)/(c): the 614 M5 pins at 0.24 um pitch on cp_3's bottom edge (pin-access rule/guide for that edge) rather than any macro move.
 - OPS-LANE 18:07 PST trend: epyc10 scratch2 606969 MB (floor 50 GB), epyc14 scratch2 1668923 MB (floor 150 GB).
+- 2026-12-21 18:08 PST FLEET HOSTS TABLE 2026-12-21 18:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 941 / 1007 | 3525 | 10.92 / 96 | ? / ? | -
+  epyc8 | 945 / 1007 | 183 | 3.78 / 96 | ? / ? | -
+  epyc9 | 881 / 1007 | 1245 | 4.67 / 96 | ? / ? | -
+  epyc10 | 699 / 1007 | 592 | 11.61 / 96 | ? / ? | -
+  epyc13 | 615 / 1007 | 2279 | 19.67 / 96 | ? / ? | -
+  epyc14 | 773 / 1007 | 1629 | 6.38 / 96 | ? / ? | -
+  intel3 | 860 / 1007 | 286 | 4.68 / 112 | ? / ? | -
+  intel2 | 747 / 1007 | 185 | 42.77 / 112 | ? / ? | -
