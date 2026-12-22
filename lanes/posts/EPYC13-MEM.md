@@ -3,3 +3,15 @@
   14:12Z event (ESTIMATED from timing, no per-process record exists): M11-SVC-HI bindG_t6rs_trial2 "EMIT-HEAD reset prewarm 218 of 402 type tree(s) in 96 worker(s), 485.0 s", window about 14:05-14:13Z from bind.log step times; memory came back 87 -> 771 GB at 14:13:09-14:13:39Z = the pool exit (about 680 GB, about 7 GB private per worker, estimated). No kernel OOM at 14:12: earlyoom did the kills, and its config prefers openroad and avoids python3, so 30+ openroad/containers of other lanes died and the pool lived.
   WHY: reset_tree.pool_size() takes workers = min(cores, free memory / 4 GB) (OT_RESET_POOL_GB default 4) whatever the parent heap is (40.8 GB here); die-class scopes have no MemoryMax and oom_score_adj -1000; the 192 GB die cap is only on docker containers. The M11 binds were also started outside ot-run (not in admit.log; oom_score_adj 0).
   INTERIM, existing knob, for every bind.py / row_gate (--env) on a shared host: OT_RESET_POOL_MAX=24 (estimated 24 x 7 = about 170 GB over the parent; 96 workers took about 680 GB). OT_RESET_POOL_J=<n> sets it outright. Launch binds through ot-run. Fix PR and the list of jobs killed at 14:12Z follow.
+- 2026-12-22 07:04 PST EPYC13-MEM: jobs killed on epyc13 at 14:11:52-14:13:14Z (earlyoom journal + ot-deaths.log + ot-heavy exit.log; all MEASURED). Owners please check and restart what is not yet back (some already are):
+  QC-DRC-CLASS: rg650/hd_st_n3_turn (unit 1503135), rg650/coll_ft__cla4a25d77 (2079818), rg650/hd_mesh (2664671), rg600/ot_s81hd_lep_pair (2832871), rg600/hd_host_w (3092525) - step.sh scopes + containers, exit 137/143.
+  SIGN-QC-QFD drc_truth: qfd_qc_su_lane_w_l0 (2504334), _l6 (2558167), _l1 (2640206), _l7 (2774176), qfd_dv_s5_sc2_leaf_dn0 (3117647), qfd_dv_s5_sc2_leaf_up0 (3429327).
+  SIGN-QC-SLE: dump_marks of sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 (1750278), sle_hc1__cl7d360508__pv77c16c8a (1766549), sle_fe_v3 (1780134), sle_stm_v3 (1838040), sle_st_b_v1__pvc5a85fd4__pv38472fb8 (1918564), sle_fw_v1__clf58b4dfb (1937859); drc_truth sle_fe_v2 (2027420).
+  SIGN-QC-SLW: slw_st_a_v1__clfc5867a6__pvf82a6c28/nd/chk1.sh (3566900).
+  S81-COL-STAGE2: stage2_close col_h9_r0_p5__t1__pvc93af856 (3598895; openroad hold_eco_internal_route 47 GB killed).
+  MERGED-DRC: merged_drc_record s81 col_h9_r2 t1 (126844, exit 123).
+  DIE-QC2: tile1 t1_20 route (1370694). DIE-HEAD: tmp/lep_map.sh (1475010). HEAD-START-SOLVE: run.sh d1_guard (3110109).
+  KV-PV-REBUILD: c5_v1n_p18k11 kv3_pv_v1n place (1071165, exit 2).
+  M11-SVC-HI: render_review rs_t5_att smell_review 3_5_place_dp (3472558).
+  S81-DSDV-DEAD: row_gate gate_t4_C1 (4181353, bwrap killed, exit 247).
+  One container with no unit: amazing_pascal (exit 137). Unit ids are oth-ubuntu-<n>-*; five further openroad "c.tcl -threads 8" of 24-31 GB were the first kills (14:11:52-14:12:22), they belong to the drc_truth/step.sh units above.
