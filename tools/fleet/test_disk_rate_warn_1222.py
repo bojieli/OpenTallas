@@ -52,7 +52,7 @@ class MainPath(unittest.TestCase):
         self.saved = []
         with mock.patch.object(D, "HIST", hist), mock.patch.object(D, "HOSTS", ["epyc8"]), \
                 mock.patch.object(D, "sample", lambda host: {"/srv/s2": free * GB}), \
-                mock.patch.object(D.subprocess, "run", lambda *a, **k: calls.append(a[0]) or self.saved.append(os.path.exists(hist)) or mock.Mock(returncode=0)):
+                mock.patch.object(D.subprocess, "run", lambda *a, **k: calls.append(a[0]) or self.saved.append(json.load(open(hist)).get('warned', {}).get('epyc8|/srv/s2', {}).get('lvl')) or mock.Mock(returncode=0)):
             D.main(post=post, now=now, pusher=lambda *a: None, clearer=lambda *a: None, stopper=lambda *a: "", holder=lambda *a: "", writers=lambda *a: "")
         return calls
 
@@ -65,7 +65,7 @@ class MainPath(unittest.TestCase):
             self.assertEqual(c, [])
             c = self.run_main(60, T + 180, True, hist)                                # crossed below 75
             self.assertEqual(len(c), 1); self.assertIn("DISK-WARN", c[0][-1])
-            self.assertEqual(self.saved, [True])                                      # the history was on disk when the post ran
+            self.assertEqual(self.saved, [3])                                      # the history was on disk when the post ran
             self.assertEqual(json.load(open(hist))["warned"]["epyc8|/srv/s2"]["lvl"], 3)
 
     def test_now_zero_is_respected(self):
