@@ -99204,3 +99204,13 @@ intel3: ok
 - 14:23 DIE-QC epyc14 scratch2 free 150 GB, falling 199 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 14:23 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3487436-1797977552 on mighty-parakeet: rc=1 after 679 s, ended 22:23:46, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/he_epc4b/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/he_epc4b --mem 56 --threads 8 -- env OT_LANE=HEAD-DRC-FIX python3 -I /srv/ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: DRC_TRUTH markers 248 class_a 214 class_b 0 real 1 odb 33890965faf8 | evidence=./r1/v/drc_truth.log: ot-run: ADVISORY epyc13 (admitted, not held; disk is not an admission limit): disk-ETA: 139 GB free falling 109 GB/h, minus 20 GB this job's peak writes, leaves 10 GB < floor 50 GB within 1 h ./r1/v/drc_truth.log: ot-run: -> epyc13 ./r1/v/drc_truth.log: ot-run: rt pinned for th
 - 2026-12-22 14:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbx_q10__cl89936551 signed but not counted for 381.6 h: missing gate merged-GDS DRC (retired record cbx_q10__cl89936551: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-22 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 73G; epyc14 98% 148G; epyc9 96% 327G; epyc10 99% 81G; epyc7 95% 426G; intel3100% 28G;
+# UNIT-FAIL 2026-12-22 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ot-store-gc.service
+epyc14: ok
+intel3: ot-disk-autoprune.service
