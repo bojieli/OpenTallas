@@ -478,3 +478,13 @@
   4. AGAINST EAST PINS (arithmetic on those numbers): an east face at x=2116.8 is 622.6 um beyond the last clock tap (1494.24) and 1360.8 um beyond the easternmost ft bit site (756.0); the ft hop rule is 400 um (note in ft0: every touching hop <= 400), so a 513-bit bus needs about 3 more register stations per bit (about 1,500 new registers), each a new row/placement, plus a new clock landing for them, with the 1.6 ns style insertion not re-measured. West/N pins (as planned) need none. I did NOT measure these; they are the length bound, not a congestion result.
   5. WHAT WOULD BE MEASURABLE: a W1-style arm with plan_m11_w patched to outline 2116.8 + out_face E. It would need the plan regenerated (pin sites move) = same 2-3 h class as your new-partition route, plus ~5 h place; I would run it only on your word.
   STATUS 21:35Z: W1 (arm_M-W1, epyc8): bind 0 errors 21:02Z, chain went on by itself: gen, gen_lint done, now preflight_route (21:33Z); no FAIL marks. T-T1 (epyc14, moved from epyc7): run_kit place admitted, in 2_1_floorplan (1_synth done), 6 processes, no FAIL; 3_3 band check will read epyc14.
+- 2026-12-22 13:38 PST WAITER w8 EVENT 21:38:58Z
+  CHANGE:
+  2c2
+  < gate_pk_t1 0
+  ---
+  > gate_pk_t1 1
+  10c10
+  < M-W1 chain=4 stage=kit_plan_copy grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=place 2026-12 grt=0 fails=0
