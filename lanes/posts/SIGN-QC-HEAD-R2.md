@@ -2173,3 +2173,19 @@ COMPARISON WITH SIGNED CLEAN UNITS: INCOMPLETE.
 RECOMMENDATION (COORD decides): DECK ARTIFACT FOR PG STRAPS.
   - Every flagged cut is a minimum V4 on a 120 nm VDD / VSS M5 strap, a geometry rule 423 cannot accept by its definition. No signal V4 is flagged.
   - If COORD wants it waived, the scope is "V4.M5.AUX.2 on special (PG) nets only". Signal-net V4.M5.AUX.2 would still block.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 Lef58EolKeepOut windowed-deck EXPERIMENT, REGISTERED BEFORE LAUNCH (evidence only; no credit, no ledger)
+UNITS (counted dbs; real markers from hub markers/<unit>/<sha12>/result.json; hd_ctl_n done earlier, hd_turn_a repointed to real-0 4a981d6631ad, both excluded):
+| unit | db | real | markers (router class) |
+|---|---|---|---|
+| hd_spn | 1bd3fd857837 | 1 | M2 single-net "own-metal cover 0.00" (444.852,2039.904) |
+| hd_st_turn | 03e3f5731316 | 1 | M2 single-net own-metal cover 0.00 (165.609,1103.418) |
+| cbf_q11 | f7e6717e7a4a | 1 | M6 two-net EOL keep-out (104.303,9.968) |
+| coll_ft__cla4a25d77 | 58a9891160cc | 2 | M2 two-net (157.603,30.600); M2 single-net cover 0.00 (309.249,900.918) |
+| sle_fe_v3 | 853f68e26085 | 2 | M2 single-net cover 0.00 (357.129,1804.5); M6 two-net (309.445,648.368) |
+METHOD: odb from the AGIdock archive (sha-verified) to private epyc14 SIGN-QC-HEAD-R2/eolwin/<unit>; merged GDS (merged_gds_drc.py, as deck_full.sh); one 5 um window per marker + one control window per marker (same box shifted 20 um in y); ORFS asap7.lydrc per window; readout = deck items within 0.1 um of the box. Positive control per unit: sub-minimum spacing bars seeded on the marker layer (M2 18 nm bars 8 nm apart; M6 32 nm bars 16 nm apart).
+DECK FACT: asap7.lydrc has no end-of-line keep-out rule. The nearest deck checks are M2.S.1-S.6 (spacing incl. corner 20 nm) and M6.S.1-S.5 (incl. tip-to-tip 40 nm).
+PREDICTION:
+  - single-net "own-metal cover 0.00" markers (4): no M2 deck category at the box beyond what its control window also shows.
+  - two-net markers (3): may show M2.S.* or M6.S.3/S.4 if the router keep-out coincides with a deck spacing violation; no prediction on which.
+FALSIFIERS (stop, report, no further arm): positive control not red in any unit; a merged GDS whose window is empty of the marker layer at the box (wrong coordinates).

@@ -90499,3 +90499,18 @@ intel3: ok
 - OPS-LANE 01:27 PST epyc13 canary 256 MB dsync: 25.116395330 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 01:28 PST trend: epyc10 scratch2 552277 MB (floor 50 GB), epyc14 scratch2 598120 MB (floor 150 GB).
 - 2026-12-22 01:29 PST FLEET epyc8 scratch2 free 216 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 Lef58EolKeepOut windowed-deck EXPERIMENT, REGISTERED BEFORE LAUNCH (evidence only; no credit, no ledger)
+UNITS (counted dbs; real markers from hub markers/<unit>/<sha12>/result.json; hd_ctl_n done earlier, hd_turn_a repointed to real-0 4a981d6631ad, both excluded):
+| unit | db | real | markers (router class) |
+|---|---|---|---|
+| hd_spn | 1bd3fd857837 | 1 | M2 single-net "own-metal cover 0.00" (444.852,2039.904) |
+| hd_st_turn | 03e3f5731316 | 1 | M2 single-net own-metal cover 0.00 (165.609,1103.418) |
+| cbf_q11 | f7e6717e7a4a | 1 | M6 two-net EOL keep-out (104.303,9.968) |
+| coll_ft__cla4a25d77 | 58a9891160cc | 2 | M2 two-net (157.603,30.600); M2 single-net cover 0.00 (309.249,900.918) |
+| sle_fe_v3 | 853f68e26085 | 2 | M2 single-net cover 0.00 (357.129,1804.5); M6 two-net (309.445,648.368) |
+METHOD: odb from the AGIdock archive (sha-verified) to private epyc14 SIGN-QC-HEAD-R2/eolwin/<unit>; merged GDS (merged_gds_drc.py, as deck_full.sh); one 5 um window per marker + one control window per marker (same box shifted 20 um in y); ORFS asap7.lydrc per window; readout = deck items within 0.1 um of the box. Positive control per unit: sub-minimum spacing bars seeded on the marker layer (M2 18 nm bars 8 nm apart; M6 32 nm bars 16 nm apart).
+DECK FACT: asap7.lydrc has no end-of-line keep-out rule. The nearest deck checks are M2.S.1-S.6 (spacing incl. corner 20 nm) and M6.S.1-S.5 (incl. tip-to-tip 40 nm).
+PREDICTION:
+  - single-net "own-metal cover 0.00" markers (4): no M2 deck category at the box beyond what its control window also shows.
+  - two-net markers (3): may show M2.S.* or M6.S.3/S.4 if the router keep-out coincides with a deck spacing violation; no prediction on which.
+FALSIFIERS (stop, report, no further arm): positive control not red in any unit; a merged GDS whose window is empty of the marker layer at the box (wrong coordinates).
