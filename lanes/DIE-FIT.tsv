@@ -605,14 +605,14 @@ KV	qkd_kvs_pcc_h_head_p	yes	yes	a71fc358dc74	FITS	0	0	0
 KV	qkd_kvs_pcf	yes	yes	bd980c620872	FITS	0	0	0	
 KV	qkd_kvs_pcf_h_head_p	yes	yes	a5b1e197a4d5	FITS	0	0	0	
 KV	qkd_pv_fin_s8_pin	yes	yes	91bf0827f206	FITS	0	0	0	
-QC	sle_cland_w517_n_200	no	no	ee80414b943d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-QC	slw_su_l1__clcc9d0155	no	no	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-QC	sle_su_l1__clc6d66f5b	no	no	290b70f4259f	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-S81	ot_s81sl_leaf__t8	no	no	e22982c4bc2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
-KV	kv3_hgi_v6	no	no	18fc8c9601e4	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-HEAD	hd_turn_a	no	no	4a981d6631ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-KV	kv3_hgi_v7	no	no	57f831116cf6	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-HEAD	hd_st_turn	no	no	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC sle_cland_w517_n_200 no no ee80414b943d FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC slw_su_l1__clcc9d0155 no no 54dc3460bb4b FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC sle_su_l1__clc6d66f5b no no 290b70f4259f FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): S81 ot_s81sl_leaf__t8 no no e22982c4bc2f FITS 0 0 0 plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): KV kv3_hgi_v6 no no 18fc8c9601e4 FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): HEAD hd_turn_a no no 4a981d6631ad FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): KV kv3_hgi_v7 no no 57f831116cf6 FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): HEAD hd_st_turn no no a627f983e54b FITS 0 0 0 plan ports vs pin dump (die_fit_row)
 S81	dsdv_slice_c1x_C__t1	yes	no	ed712f9ec241	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	cbx_q10__cl94a12200_h	yes	no	b46255cf0c0a	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 S81	ot_s81sl_leaf__t72	yes	no	a40f8b91b395	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_t184[0],clk_c0[0],clk_c4[0] strap/tap-moved 9
@@ -625,3 +625,11 @@ HEAD	hd_mesh_e	yes	yes	19b42862ae4e	FITS	0	0	0	plan ports vs pin dump (die_fit_r
 HEAD	hd_spn_eshim_rx	yes	yes	cce5171cc52d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_spn_wshim_rx	yes	yes	2876fb6bb389	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	qfd_dv_s8_crh_rp1	yes	yes	a6f9421e0a6d	FITS	0	0	0	plan ports vs pin dump (die_fit_row); fresh sha-checked dump CAND-RUNNER pindump-1221, 4 extra dump pins not in the plan list (ft_ck_i, ft_ck_o, ft_rst_i, ft_rst_o) unchecked
+QC	sle_cland_w517_n_200	yes	yes	ee80414b943d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	slw_su_l1__clcc9d0155	yes	yes	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	sle_su_l1__clc6d66f5b	yes	yes	290b70f4259f	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+S81	ot_s81sl_leaf__t8	yes	no	e22982c4bc2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
+KV	kv3_hgi_v6	yes	no	18fc8c9601e4	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_turn_a	yes	yes	4a981d6631ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+KV	kv3_hgi_v7	yes	no	57f831116cf6	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_st_turn	yes	yes	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
