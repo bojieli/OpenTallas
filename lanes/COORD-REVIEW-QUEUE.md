@@ -88744,3 +88744,4 @@ Run: epyc14, unit oth-ubuntu-3363962-1797913329, exit 0. 41 flat windows (merged
     M4.S.5, V2.M3.AUX.2 and V4.M5.AUX.2 at both pair boxes are NOT explained by those notes. They sit in the same 0.1 um readout and could be pre-existing wide-metal/via items at that location; flagged for the owner, not claimed real or artifact.
 - For the owner's ruling: under "keep M8.S.8 as written", hd_ctl_n carries 2 M8.S.8 sites; under "width/PRL-qualified" these 40 nm wires are legal.
   The M4.S.5 / V2 / V4 AUX items at the pair windows need a look either way before any hd_ctl_n credit.
+- OPS-LANE 20:29 PST trend: epyc10 scratch2 589085 MB (floor 50 GB), epyc14 scratch2 1316784 MB (floor 150 GB).
