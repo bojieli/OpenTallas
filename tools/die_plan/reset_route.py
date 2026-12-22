@@ -23,6 +23,30 @@ def relay_lef():
     return '\n'.join([*lines, f'END {RELAY_MACRO}', 'END LIBRARY', ''])
 
 
+def start_relay_sites(part, decl, sites):
+    """die xy of the START relay of every die relay stage of one hop (reset.die_relays.<part>).  The reset relay and the
+    START relay of a stage are two cells: the same position for both (before 12-22) put two anchors on one spot, their
+    M7 pins shorted.  start_sites_um in the plan row gives the START sites; without it the START relay abuts its reset
+    relay on the right (one anchor width)."""
+    own=decl.get('start_sites_um')
+    if own is None:
+        return [[float(x)+RELAY_W_UM,float(y)] for x,y in sites]
+    if len(own)!=len(sites):
+        raise ValueError(f'reset die relays of {part}: {len(own)} start_sites_um for {len(sites)} stages')
+    return [[float(x),float(y)] for x,y in own]
+
+
+def _relays_clear(relays, start_relays):
+    """no START relay anchor may overlap another die relay anchor (ValueError by name)"""
+    box=lambda r:(*relay_origin(r),relay_origin(r)[0]+RELAY_W_UM,relay_origin(r)[1]+RELAY_H_UM)
+    rows=[(n,box(r)) for n,r in relays.items() if 'xy_um' in r]
+    for s in start_relays:
+        a=box(relays[s])
+        for n,b in rows:
+            if n!=s and a[0]<b[2]-1e-6 and b[0]<a[2]-1e-6 and a[1]<b[3]-1e-6 and b[1]<a[3]-1e-6:
+                raise ValueError(f'die relay anchors overlap: {s} at {relays[s]["xy_um"]} and {n} at {relays[n]["xy_um"]}')
+
+
 def relay_origin(relay):
     x, y = relay['xy_um']
     return x - RELAY_W_UM / 2, y - RELAY_H_UM / 2
@@ -93,18 +117,30 @@ def network(P, start=True):
             if wire in wires:raise ValueError('reset net identifier collision '+wire)
             wires.add(wire);b[pin['name']]=wire
         bindings[part]=b
-    def chain(wire,part,r,kind):
-        """reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree._die_relay_chain"""
+    def chain(wire,part,r,kind,ends=None):
+        """reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree._die_relay_chain.
+        kind stw = the START relay of each stage: its own site (start_relay_sites), never the reset relay's; ends =
+        (source pin, consumer pin) die xy, every START segment is checked against the hop."""
         n=int(r.get('die_relays') or 0)
         if not n:return wire
-        sites=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{}).get('sites_um') or []
+        decl=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{})
+        sites=decl.get('sites_um') or []
         if len(sites)!=n:raise ValueError(f'reset die relays of {part}: {len(sites)} sites for {n} stages')
+        if kind=='stw':
+            sites=start_relay_sites(part,decl,sites)
+            path=[ends[0],*sites,ends[1]]
+            for i,(u,v) in enumerate(zip(path,path[1:])):
+                d=abs(u[0]-v[0])+abs(u[1]-v[1])
+                if d>W['hop_um']+1e-6:
+                    raise ValueError(f'START die relays of {part}: segment {i+1} of {len(path)-1} is {d:.1f} um, hop limit {W["hop_um"]:g}')
         tag=re.sub(r'\W','_',part)
         for i,xy in enumerate(sites,1):
             q=f'{kind}_rl_{tag}_{i}';inst=f'u_{q}'
             if q in wires or inst in P.parts:raise ValueError('reset relay identifier collision '+q)
             wires.add(q);relays[inst]=dict(xy_um=[float(v) for v in xy],bindings=dict(d=wire,q=q));wire=q
+            if kind=='stw':start_relays.append(inst)
         return wire
+    start_relays=[]
     for part,r in W['parts'].items():
         if r['parent'] is None:
             if part!=root:raise ValueError('multiple reset roots')
@@ -132,7 +168,9 @@ def network(P, start=True):
             cv=RT.counted_view_pins(P,r['type'])
             if cv is not None and cv['start_i'] is None:
                 raise ValueError(f'START consumer {part}: counted view of type {r["type"]} has no start_i pin')
-            bindings[part]['start_i']=chain(wire,part,r,'stw')
+            sxy=next((x,y) for nm,x,y in RT.start_out_pins(P,P.parts[parent]['type']) if nm==pin)
+            bindings[part]['start_i']=chain(wire,part,r,'stw',(P.to_die(parent,sxy),P.to_die(part,RT.start_in_pin(P,r['type']))))
+        _relays_clear(relays,start_relays)
     import spine_relays
     sw, sr = spine_relays.route_network(P)
     wires.update(sw); relays.update(sr)

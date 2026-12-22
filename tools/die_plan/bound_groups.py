@@ -114,10 +114,17 @@ def materialize(binder, tn, frame):
         if target is None:
             raise BoundGroupError('group has no planned reset target '+hc['inst'])
         lane=int(re.fullmatch(r'u_lane(\d+)',hc['inst'])[1])
-        knobs=dict(kv_wr_pipe=c.get('kv_wr_pipe',0),memory_read_extra=c.get('memory_read_extra',0),segmented_memory_delay=c.get('segmented_memory_delay',0))
+        reference=Path(binder.base)/'rtl/physical'/(hc['module']+'.sv')
+        # core-specific synchronous landing (ot_qc_su_qfd_dv_s5_lrly.sv): a plan row `sync_landing` 0/1 is enforced; without the row the
+        # committed lane module decides, so a plan older than the committed cut files still binds
+        sync=c.get('sync_landing')
+        if sync is None:
+            sync=int(reference.is_file() and bool(re.search(r'(?m)^    ot_qc_su_qfd_dv_s5_lrly u_u_lrly\d',reference.read_text())))
+        if sync not in (0,1):
+            raise BoundGroupError('sync_landing requires explicit 0 or 1')
+        knobs=dict(kv_wr_pipe=c.get('kv_wr_pipe',0),memory_read_extra=c.get('memory_read_extra',0),segmented_memory_delay=c.get('segmented_memory_delay',0),sync_landing=sync)
         explicit=input_abi_contract(binder.base,tn,hc['module'],c.get('input_abi'))
         rtl,new,report=C.cut(text,lane,hc['module'],memory_alignment=c['memory_alignment'],input_abi=explicit,**knobs)
-        reference=Path(binder.base)/'rtl/physical'/(hc['module']+'.sv')
         derived=None
         if explicit is None and reference.is_file() and _code(reference.read_text())!=_code(rtl):
             # P-SU-LANE-COMMITTED-STALE: R8 landing pads outside the lane renamed its inputs; keep the committed module

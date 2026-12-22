@@ -55,7 +55,7 @@ def test_combo_rise_only_is_the_old_form_and_opt_in(monkeypatch):
 def test_combo_script_end_to_end(tmp_path, monkeypatch):
     k, c, o = tmp_path / "kit", tmp_path / "clk", tmp_path / "out"
     (k / "grt").mkdir(parents=True); c.mkdir()
-    (k / "grt" / "route.v").write_text("module die_route (p0);\n  input p0;\nendmodule\n")
+    (k / "grt" / "route.v").write_text("module die_route (p0);\n  input p0;\n  ot_x a ();\n  ot_x b ();\nendmodule\n")
     (k / "grt" / "grt.tcl").write_text("set t0 [clock seconds]\nread_verilog /work/grt/route.v\nlink_design die_route\n"
                                        "source /work/grt/obs.tcl\nglobal_route\n")
     (c / "ctree.v").write_text(INV2)

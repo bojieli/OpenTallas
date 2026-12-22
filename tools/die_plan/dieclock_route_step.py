@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import die_clock as DC  # noqa: E402
 import dieclock_routed as DR  # noqa: E402
+import tap_terminals as TT  # noqa: E402
 
 LIBDIR = "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM"
 
@@ -61,6 +62,7 @@ def combo(K, C, O, corner="TT", adj="0.75", adj7="0", sigl="M4-M7", ndr_src=None
     cbody = cv[mc.end():cv.rindex("endmodule")]
     if set(rports) & set(cports):
         raise SystemExit("combo: clock and signal kit share port names")
+    rbody = TT.apply(K, rbody, cports, O)      # instance clk_tN terminals join their die tap nets (shared with mk_combo_kv)
     P = set(cports)
 
     def f(n):
@@ -90,6 +92,7 @@ def combo(K, C, O, corner="TT", adj="0.75", adj7="0", sigl="M4-M7", ndr_src=None
     t = open(K + "/grt/grt.tcl").read()
     ct = open(C + "/ctree_ck89.tcl").read()
     pins = [ln for ln in ct.split("\n") if ln.startswith("place_pin")]
+    pins = TT.keep_pins(pins)
     insts = [re.sub(r"-name (\S+)", r"-name ck_\1", ln) for ln in ct.split("\n") if ln.startswith("place_inst")]
     pre = t.split("source /work/grt/obs.tcl")[0]
     pre = pre.replace("read_verilog /work/grt/route.v",
