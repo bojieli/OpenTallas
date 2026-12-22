@@ -126,3 +126,25 @@ def test_write_guard_archived_keeps_last_full_list_only(arch, tmp_path, monkeypa
     os.unlink(arch["f"])
     h = WGA(rows, [], push=False, lookup=boom, now=now + 9)
     assert (gd / "archived_dbs.txt").read_text().count("\tagidock\t") == 0
+
+
+def test_search_size_that_differs_from_the_listed_row_is_not_listed(arch):
+    """PR-REVIEW 12-22: the size filter of agidock_recheck (`sz == s[1]`): the wanted record is 999 bytes, the last VERIFIED row says 1000: another object"""
+    assert AE.agidock_recheck([[arch["sha"], 999, []]], arch["prev"])[0][1] == "pending"
+    assert AE.agidock_recheck(arch["S"], arch["prev"])[0][1] == "ok"       # the same file with the right size is listed (the test is not vacuous)
+
+
+def test_only_the_row_of_the_wanted_size_is_looked_at(arch, tmp_path):
+    other = tmp_path / "arch" / "b.odb"
+    other.write_bytes(b"x" * 1000)                                           # unchanged file under another path, never hashed: no cache entry
+    prev = {arch["sha"]: [(str(other), 5), (str(arch["f"]), 1000)]}          # a 5-byte row of the same sha must not be used for the 1000-byte search
+    r = AE.agidock_recheck(arch["S"], prev)[0]
+    assert r[1] == "ok" and r[2] == str(arch["f"])
+    assert AE.agidock_recheck([[arch["sha"], 5, []]], prev)[0][1] == "pending"   # the 5-byte row names a 1000-byte file: size differs on disk too
+
+
+def test_file_that_grew_after_the_listed_size_is_not_listed(arch):
+    time.sleep(0.05)
+    with open(arch["f"], "ab") as fh:
+        fh.write(b"z")
+    assert AE.agidock_recheck(arch["S"], arch["prev"])[0][1] == "pending"
