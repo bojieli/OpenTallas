@@ -90108,3 +90108,4 @@ Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process o
   epyc14 | 707 / 1007 | 602 | 39.72 / 96 | ? / ? | -
   intel3 | 797 / 1007 | 551 | 16.33 / 112 | ? / ? | -
   intel2 | 847 / 1007 | 139 | 39.14 / 112 | ? / ? | -
+- 2026-12-22 01:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 77 containers {'NO-PROGRESS': 4, 'YOUNG': 24, 'NO-DATA': 17, 'KEEP': 15, 'PROGRESS': 17}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 3637790 run2 [NO-PROGRESS: no new non-iteration log line for 25.7 h] REPORT-ONLY: lane-own kit (S; epyc13 bk_sel__t2 5_2_route [NO-PROGRESS: drt_violations best 5078 vs 1270 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 65.5 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
