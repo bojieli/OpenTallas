@@ -57,8 +57,41 @@ class TapPitchGate(unittest.TestCase):
                 json.dump(plan([("a", 2.144, 100.0), ("b", 2.144, 100.0)]), f)
             with open(ok, "w") as f:
                 json.dump(plan([("a", 2.144, 100.0), ("b", 2.144, 101.0)]), f)
-            run = lambda f: subprocess.run([sys.executable, "-I", os.path.join(HERE, "tap_pitch_gate.py"), f], capture_output=True).returncode
+            run = lambda f: subprocess.run([sys.executable, "-I", os.path.join(HERE, "tap_pitch_gate.py"), "--raw", f], capture_output=True).returncode
             self.assertEqual((run(bad), run(ok), run(os.path.join(d, "none.json"))), (1, 0, 2))
+
+
+QC = os.path.join(HERE, "..", "..", "physical/die_plan/qwen_compute/plan_of_record/plan_qc52.json")
+
+
+class EffectivePlan(unittest.TestCase):
+    """PR-REVIEW-2: the verdict is on the plan as schema.Plan loads it (separate_pins slides overlapping landing pins), not on the JSON text."""
+
+    def test_default_loads_through_schema_plan_and_raw_is_opt_in(self):
+        from types import SimpleNamespace
+        import landing_contract as LC
+        p = plan([], landing=[("a", 20.064, 50.0), ("b", 20.064, 50.0)], w=777.6, h=518.4)
+        for q in p["partition_types"]["t"]["clock"]["landing_contract"]["pins"]:
+            q.update(dir="out", kind="ctl", layer="M7", epoch=False)
+        P = SimpleNamespace(types=p["partition_types"], layers={"M7": {"dir": "V", "pitch_um": 0.064, "offset_um": 0.032}}, layer_budget={"partition_signal_max": "M7"})
+        slid = LC.separate_pins(P, "t")
+        self.assertIsNotNone(slid)
+        old = G.load_effective
+        G.load_effective = lambda path: {"partition_types": {"t": slid}}
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                f = os.path.join(d, "p.json")
+                json.dump(p, open(f, "w"))
+                self.assertEqual(G.main([f, "--sources", "landing_contract"]), 0)           # effective: the loader already separated them
+                self.assertEqual(G.main([f, "--sources", "landing_contract", "--raw"]), 1)   # the text still has the two on one site
+        finally:
+            G.load_effective = old
+
+    @unittest.skipUnless(os.path.exists(QC), "QC plan of record not in this checkout")
+    def test_real_qc_plan_text_has_more_hits_than_the_plan_the_kit_sees(self):
+        raw = G.check_plan(json.load(open(QC)), sources=("edge_clocks",))
+        eff = G.check_plan(G.load_effective(QC), sources=("edge_clocks",))
+        self.assertGreater(len(raw), len(eff))
 
 
 if __name__ == "__main__":
