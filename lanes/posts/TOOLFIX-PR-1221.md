@@ -50,3 +50,10 @@ Per-arm PLATEAU-ALLOW.json honoured for the DRT-PLATEAU rise rule only; ALLOWED 
 
 ## #606 round 3 - head 3826a6d287fc
 R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded seen list, finish() replay test), S3 pull-side progress, test gaps, dead host leaves the group, absent-dir leak, PR text rewritten. 17 new mutations RED plus the round-2 set RED. Merged with current main; `git diff origin/main --stat` lists the three files only.
+
+## 12-21 later
+- #613 (ot-run --forward-env + warning), head b636ad29fd1f, rebuilt on current main; #611 (RESETID) head 101f15a7c77f rebuilt on current main (diff stat in both bodies).
+- #615 (follow-up to #610: M1 supersede/full add never blocked by an unrouted arm; M2 strike --sha; L1 twin token; L2 hold keys only arm rows), head 7d056de43961. 77 tests, 21 mutations (20 RED, 1 equivalent).
+- #617 (path_respace / rebank_proposal: empty bit_sites_um is no exact bank), branch toolfix-t-1221. 3 tests, 3 mutations RED.
+- #606 round 3 pushed (head 3826a6d287fc): all review items; backfill script removed; bodies rewritten.
+- #612 rework in progress (B1-B2, M1-M4).
