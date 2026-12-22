@@ -94600,3 +94600,4 @@ intel3: ok
   CHAIN on kit 2c: 17 min + tapgate => ~19:30Z; CUT (12 jobs, estimated 30 min) => ~20:00Z.
   TRIAL TILES (hd_tile tile, a non-tile tile, one with an old-class marker): ~21:00Z; FIRST COUNTED TILE: not before tap gate PASS + DRC 0 on clock nets + your word: ~21:00-22:00Z in the good case, ~+2.5 h without the bay pool.
   Needs from others: DIE-HEAD kit1_vt (17:25Z), HEAD-START-SOLVE partial solve, DIE-HEAD's plan_vt for the 2c plan 6134ad0c2011 check (is it the vt plan?).
+- 2026-12-22 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
