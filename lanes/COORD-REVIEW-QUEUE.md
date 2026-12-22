@@ -89010,3 +89010,19 @@ intel3: ok
 - OPS-LANE 21:50 PST trend: epyc10 scratch2 589360 MB (floor 50 GB), epyc14 scratch2 1150212 MB (floor 150 GB).
 - OPS-LANE 21:51 PST trend: intel3 scratch2 570921 MB.
 - 2026-12-21 21:51 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-21 21:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 21:52 PST: 49 running jobs, PROGRESSING 24, PLATEAU 1, SLOW 9, NO-PROGRESS 15, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 64.0 h job 64.2 h: last event 63.8 h ago, log write 63.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 62.1 h job 62.5 h: last event 61.8 h ago, log write 61.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 5_1_grt stage 24.1 h job 37.4 h: no new meaningful log line for 11.2 h; last: [INFO GRT-0102] Start extra iteration 10/10
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 5_1_grt stage 23.4 h job 36.0 h: no new meaningful log line for 15.6 h; last: [INFO GRT-0102] Start extra iteration 10/10
+  NO-PROGRESS epyc10 out run stage 23.2 h job 23.2 h: no new meaningful log line for 23.2 h; last: bash: line 1:  9297 Killed                  klayout -b -r /OpenROAD-flow-scripts/flow/platforms/asap
+  NO-PROGRESS epyc14 armV otrun stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: STAGE1_RC_OK
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 7.6 h job 7.6 h: no new meaningful log line for 7.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 7.6 h job 7.6 h: no new meaningful log line for 7.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc14 v3a3_plan v3a3_s2_resolve stage 2.5 h job 2.6 h: last event 2.5 h ago, log write 2.5 h ago (5 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 50.5 h: no stage log, cpu idle 0.0 cores, job 50.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 3.3 h: no stage log, cpu idle 0.0 cores, job 3.3 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 20.6 h: no stage log, cpu idle 0.0 cores, job 20.6 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 2.6 h: no stage log, cpu idle 0.0 cores, job 2.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 64.5 h: no stage log, cpu idle 0.0 cores, job 64.5 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 3.3 h: no stage log, cpu idle 0.0 cores, job 3.3 h (hung)
