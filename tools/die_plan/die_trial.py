@@ -453,6 +453,51 @@ def kit_pg_m7(t):
     return out
 
 
+_CODE_SHA = []
+
+
+def _abs_code_sha():
+    """a tool change invalidates every cache entry: sha of the files that shape an abstract"""
+    if not _CODE_SHA:
+        h = hashlib.sha256()
+        for n in ("die_trial.py", "clock_bay_openings.py", "block_metal.py", "abstract_cutout.py", "clock_bay_legal.py"):
+            f = Path(__file__).with_name(n)
+            h.update(n.encode() + (f.read_bytes() if f.exists() else b"-"))
+        _CODE_SHA.append(h.hexdigest())
+    return _CODE_SHA[0]
+
+
+def _abs_key(*parts):
+    return hashlib.sha256(json.dumps([_abs_code_sha(), *parts], sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _abs_cache_get(kind, key):
+    """-> {name: bytes} of the entry or None (missing / incomplete entries are a miss)"""
+    if not ABS_CACHE:
+        return None
+    d = Path(ABS_CACHE) / kind / key
+    if not (d / "DONE").exists():
+        return None
+    return {f.name: f.read_bytes() for f in d.iterdir() if f.name != "DONE"}
+
+
+def _abs_cache_put(kind, key, files):
+    if not ABS_CACHE:
+        return
+    import os, shutil
+    d = Path(ABS_CACHE) / kind / key
+    if (d / "DONE").exists():
+        return
+    tmp = Path(ABS_CACHE) / kind / f".{key}.{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for n, b in files.items():
+        (tmp / n).write_bytes(b if isinstance(b, bytes) else b.encode())
+    (tmp / "DONE").write_text("1")
+    shutil.rmtree(d, ignore_errors=True)
+    tmp.rename(d)
+
+
 def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, landing_infra=False, reset_infra=False,
                  low_islands=None):
     """partition abstract (see module doc).  Returns (lef text, stats).  islands (CLOCK-128-R7, opt-in): type-frame
@@ -2168,6 +2213,7 @@ def build_slice_spine_tree(P, taps, regions, leaf_um=600.0, site=None, top_leaf_
     return nodes, info
 
 
+ABS_CACHE = None     # --abstract-cache DIR: finished per-type abstracts / bay-opening results taken over by input hash
 KIT_WORKERS = 1     # DIE-PROTO-1 opt-in --kit-workers: per-type abstracts + STA stand-ins in a fork pool (same bytes, order kept)
 _KIT_POOL = None
 
@@ -6763,6 +6809,13 @@ def closed_view_candidates(P, views):
 
 
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
+def BM_find_map_safe(directory, tn):
+    if not directory:
+        return None
+    import block_metal as BM
+    return BM.find_map(directory, tn)
+
+
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
     no directory or no map for the type: `text` unchanged (the gate records the type as unverified)."""
@@ -6871,6 +6924,19 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             if want != have:
                 raise ValueError(f"--bay-openings: {tn}: the bay map ({str(have)[:12]}) and the block-metal map ({want[:12]}) "
                                  "describe different databases")
+        _k2 = None
+        if ABS_CACHE:
+            _bmf = BM_find_map_safe(block_metal, tn)
+            _k2 = _abs_key("bay", hashlib.sha256(raw[tn].encode()).hexdigest(), smod[tn], sorted(bays), sorted(cells.get(tn, ())),
+                           hashlib.sha256(Path(m.path).read_bytes()).hexdigest(),
+                           hashlib.sha256(Path(DIE_CELL_MAPS[tn].path).read_bytes()).hexdigest() if tn in cells else None,
+                           hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None, merge_nm, BAY_COLUMNS.get(tn))
+            _hit = _abs_cache_get("bay", _k2)
+            if _hit:
+                (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_bytes(_hit["final.lef"])
+                rep["types"][tn] = json.loads(_hit["rep.json"])
+                rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays), abstract_cache="hit")
+                continue
         opens = BO.openings(m, bays, columns=BAY_COLUMNS.get(tn)) if bays else {}
         fm = fcols = None
         if tn in cells:                       # flop-sized bays of die-owned cells: their own map, columns (3) and openings
@@ -6897,6 +6963,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+        if _k2:
+            _abs_cache_put("bay", _k2, {"final.lef": txt, "rep.json": json.dumps(rep["types"][tn], default=str)})
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
@@ -7006,12 +7074,26 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         v = view_ok.get(tn)
         if v:
             view_bytes = v.read_bytes()
-            txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod[tn])
             _w = {}
             for bus, bit, *_r in gen_phys.type_pins(P, tn):
                 _w[bus] = max(_w.get(bus, 0), bit + 1)
-            txt = scalar_view_pins(txt, {b for b, n in _w.items() if n == 1}
-                                   | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])})
+            _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
+            _bmf = BM_find_map_safe(block_metal, tn)
+            _k1 = _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), t["module"], smod[tn], sorted(_sc), iw.get(tn), low.get(tn),
+                           landing_infra, block_metal_merge_nm, hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None,
+                           sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
+            _hit = _abs_cache_get("view", _k1)
+            if _hit:
+                raw_abs[tn] = _hit["raw.lef"].decode()
+                (out / "abstracts" / f"{smod[tn]}.lef").write_bytes(_hit["final.lef"])
+                ab[tn] = json.loads(_hit["rec.json"])
+                ab[tn].update(path=str(v), abstract_cache="hit", abstract_key=_k1)
+                ab[tn]["physical_module"] = smod[tn]
+                lefs.append(f"{smod[tn]}.lef")
+                type_bits[tn] = dict(_w)
+                continue
+            txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod[tn])
+            txt = scalar_view_pins(txt, _sc)
             if iw.get(tn) or low.get(tn):      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
                 txt, cst = cut_reserved_lef(txt, iw.get(tn) or [], low.get(tn))
                 ab[tn] = dict(closed_view_cut=cst)
@@ -7025,6 +7107,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
             ab.setdefault(tn, {}).update(source="closed view", path=str(v),
                                          source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
+            _abs_cache_put("view", _k1, {"raw.lef": raw_abs[tn], "final.lef": txt, "rec.json": json.dumps(ab[tn], default=str)})
+            ab[tn].update(abstract_cache="miss", abstract_key=_k1)
         else:
             txt, st = _abs[tn]
             txt = phy_supply_pins(P, tn, txt, st)
@@ -7856,6 +7940,9 @@ def main(argv=None):
                         "fitted on routed legs of the clock cell (TT ps); replaces the BUFx24 1x-ladder STAGE_1X_TT in the "
                         "DME delay model and adds kf at every binary merge node (two-leg load). --region-dme-early RATIOs "
                         "are then measured/calibrated-model (about 1.0 TT). Default: uncalibrated model")
+    k.add_argument("--abstract-cache", default=None, metavar="DIR",
+                   help="take over finished per-type abstracts and bay-opening results by input hash (view bytes, maps, windows, "
+                        "used bays, tool sha); a miss computes and stores them; same output bytes as without")
     k.add_argument("--kit-workers", type=int, default=1, metavar="N",
                    help="DIE-PROTO-1: per-type abstracts + STA stand-ins in N fork workers (identical output)")
     k.add_argument("--region-dme-workers", type=int, default=1, metavar="N",
@@ -8127,7 +8214,10 @@ def main(argv=None):
         raise SystemExit("--region-dme-street-vlayer needs --region-dme-street-column")
     if DME_ACTUAL_MAX_UM is not None and (not math.isfinite(DME_ACTUAL_MAX_UM) or DME_ACTUAL_MAX_UM <= 0):
         raise ValueError("--region-dme-actual-max needs finite positive reach")
-    global DME_WORKERS, KIT_WORKERS
+    global DME_WORKERS, KIT_WORKERS, ABS_CACHE
+    ABS_CACHE = getattr(a, "abstract_cache", None)
+    if ABS_CACHE:
+        Path(ABS_CACHE).mkdir(parents=True, exist_ok=True)
     DME_WORKERS = max(1, int(getattr(a, "region_dme_workers", 1) or 1))
     KIT_WORKERS = max(1, int(getattr(a, "kit_workers", 1) or 1))
     if getattr(a, "region_dme_stage_cal", None):
