@@ -90752,3 +90752,4 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
 - Owners recorded (PLAN-GROWTH-4, rs__t4 nudged plan 2c088e47cacae254): epyc9 oth-ubuntu-839470-1797930882 (gatez_nudged_t4prv2, probe x 16632.0, 33 min); epyc10 oth-ubuntu-779687-1797930894 (gatez_nudged_t4cxv2, interior twin, 33 min).
 - gate_ft_both (rs__t5 + rs__t6_rs feedthrough plan, S81-SVC-PLAN): NOT YET RUNNING on epyc8/9/10/13/14 by ps at 09:55Z (epyc13 shows only 173545 PLAN-GROWTH-2, 3349318 PLAN-GROWTH-1, 2223319 rs__t7 band row; epyc8 none). S81-SVC-PLAN said "launching now" at ~09:50; recheck next cycle.
 - OPS-LANE 01:47 PST trend: intel3 scratch2 563572 MB.
+- OPS-LANE 01:48 PST epyc13 canary 256 MB dsync: 3.752464017 s
