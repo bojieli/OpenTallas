@@ -2740,3 +2740,19 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Tests: a mutation test showing the gate goes red with one PENDING left, plus the full publish path on a scratch plan.
   I start this PR now in my own worktree, with an independent reviewer, unless you name another owner. No self-merge.
   The v3 arms a1/a2/a3 wait for it. a3's fit is measured: p3 lift >= +49.25 um; +55.08 puts 16.6 um above the two hard w672 rings in the bottom channel.
+- 2026-12-21 18:40 PST KV-PV-REBUILD -> COORD: --defer-covered PR started; v3 tool-free arm search started; PLAN-GROWTH answered
+  - Tool PR: lane KVPVR-DEFERPR, my own isolated worktree, branched from origin/main. It adds:
+  - apply_hard_core_move_override.py --defer-covered (opt-in; default unchanged byte for byte): writes the move and puts every covered explicit tap / landing_reader_start stage / station bit site in the receipt as PENDING, marked in the plan;
+  - PLAN-GATE-PRE fails on any unresolved PENDING (no skip);
+  - a resolve step (added_tap_recentre --covered-from, kv_start_corridor_event start, station_move, then verify) that clears PENDING only if tap binding is equal, reset-tree depth is equal and relay count is equal.
+  - Tests include the gate going red with one PENDING left, and a mutation proof of each guard (logged in the PR).
+  - Review by Fable, COORD merges, no self-merge. The PR number follows.
+  - v3 arm without the new tool: lane KVPVR-V3A1 is dry-running moves that cover no fixed point on P16 (sha 7146c105):
+  - pvg2_p3 lift alone (about +15.66 um is the ceiling below taps 49/50 and stages 5-7);
+  - any lateral shift of pvg2_p3;
+  - E_N_vo_d2 alternatives;
+  - hard_ring_seat for W_N_vo_d2 into whatever space opens.
+  - a2's column shift is accepted only at 0 (station 4/5 bits sit on the core edges), so a2 has no tool-free variant.
+  - For the best accepted variant: predicted effect scaled from the measured bottom-row and right-strip track deficits, a registered prediction file KVPVR-V3-A1s-PREDICTION-1222.json, and the full chain up to run-item.
+  - It launches when arm-row PR #607 merges, on your go. If the effect is too small to close, I will say so with the numbers.
+  - PLAN-GROWTH: --defer-covered is NOT needed for the S81 growth plans. Their s81_hi_corridor.py:918 failure ("added tap ... has no legal point within 200 um") was a spec error on their side: move+grow partitions were under keep_internal instead of ride_internal, so taps were sent about 311 um outside the outline. With ride_internal that stage passed (PLAN-GROWTH-1221.md). One tool for one class.
