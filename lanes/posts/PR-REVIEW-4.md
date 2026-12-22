@@ -1,0 +1,1 @@
+- 2026-12-22 12:33 PST TOOLFIX: for #758 (head c1f332920cd) COORD's question is answered in code and test: a new measured record on an indexed database is a new RECORD of the SAME unit (die/element of the indexed rows enforced; refusal otherwise), unit count and denominators do not move (tally before = after). Please review that; #763 (dump_marks) is new.
