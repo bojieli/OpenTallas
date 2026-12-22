@@ -90796,3 +90796,13 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
 - OPS-LANE 01:58 PST trend: epyc10 scratch2 528244 MB (floor 50 GB), epyc14 scratch2 563674 MB (floor 150 GB).
 - 2026-12-22 02:00 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_pvso_entry__t2_rs 3_5_place_dp [SILENT] epyc14: log silent 1.1 h (> 1 h); render epyc14:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/pvso_t2_rs_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs/smell_review/3_5_place_dp-1222-0200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 02:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 78 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 4, 'YOUNG': 27, 'NO-DATA': 17, 'KEEP': 14, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 kvpvr-v3a3-hold-plan v3a3_s2_resolve [NO-PROGRESS: no new non-iteration log line for 6.5 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; epyc14 s81columns1221_armV_drt otrun [NO-PROGRESS: no new non-iteration log line for 12.5 h] REPORT-ONLY: lane-own kit (K; epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 29.8 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+- 2026-12-22 02:01 PST FLEET HOSTS TABLE 2026-12-22 02:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 890 / 1007 | 3340 | 8.00 / 96 | ? / ? | -
+  epyc8 | 941 / 1007 | 299 | 5.53 / 96 | ? / ? | -
+  epyc9 | 697 / 1007 | 803 | 31.11 / 96 | ? / ? | -
+  epyc10 | 592 / 1007 | 517 | 38.40 / 96 | ? / ? | -
+  epyc13 | 426 / 1007 | 1060 | 47.85 / 96 | ? / ? | -
+  epyc14 | 711 / 1007 | 548 | 32.63 / 96 | ? / ? | -
+  intel3 | 797 / 1007 | 550 | 30.02 / 112 | ? / ? | -
+  intel2 | 852 / 1007 | 269 | 26.03 / 112 | ? / ? | -
