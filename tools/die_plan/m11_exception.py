@@ -923,7 +923,8 @@ def check_owner_ref(fs_hub, ref, flag="--owner-waiver", code="OWNER-WAIVER", req
     if not m:
         raise Refused(code, "%s %r is not the pinned form 'OWNER MM-DD' (e.g. 'OWNER 12-21')" % (flag, ref))
     where, raw = hub_read(fs_hub, HUB_OWNER_RULES, "OWNER-RULES file")
-    pat = re.compile(r"^- \d{4}-%s-%s OWNER\b" % (m.group(1), m.group(2)))
+    yr = time.gmtime(_now()).tm_year
+    pat = re.compile(r"^- (?:%d|%d)-%s-%s OWNER\b" % (yr, yr - 1, m.group(1), m.group(2)))      # an entry of this year or last (a 12-xx order used in January); not any year
     seen = 0
     for x in raw.decode(errors="replace").split("\n"):
         if not pat.match(x):
@@ -1065,7 +1066,7 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
     return [clean(vals[c]) for c in COLUMNS]
 
 
-UNROUTED_WORD = re.compile(r"\bunrouted\b", re.I)
+UNROUTED_WORD = re.compile(r"\bunrouted\s+types?\b", re.I)
 
 
 def tally_unrouted_check(hub, die, tokens):
@@ -1344,6 +1345,22 @@ def _last(rows, unit):
     return hit[-1] if hit else None
 
 
+def _bind_of(row):
+    return HOLD.parse_bind(row[2]) if len(row) > 2 else None
+
+
+def _key(row):
+    """(unit, kit dir, macro_place sha256) of a row: the identity of ONE bound arm of a unit (OWNER 12-21: several arms per unrouted type)"""
+    b = _bind_of(row)
+    return (row[0].strip(), b["kit"].rstrip("/"), b["sha"]) if b else (row[0].strip(), "", "")
+
+
+def _last_key(rows, key):
+    """the last row of one arm (unit + kit + placement), or None"""
+    hit = [r for r in rows if len(r) > 4 and r[0].strip() == key[0] and _key(r) == key]
+    return hit[-1] if hit else None
+
+
 def _kind(row):
     """provisional / struck / full / None of a row's counted column"""
     if row is None or len(row) < 5:
@@ -1515,19 +1532,26 @@ def append_row(path, row, dry_run=False, mode="full", also=(), fs=None, legacy_m
             if seen:
                 raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
                               "kit; a struck unit is reopened only by a full `add` with the kit's own GRT" % (path, ", ".join(seen), _kind(_last(rows, seen[0]))))
+        elif mode == "unrouted":
+            # OWNER 12-21: a unit can hold several bound arm rows, one per (kit dir, macro_place sha256): plan of record, x-only growth, two-axis growth, halo events.  Only the SAME arm
+            # (unit + kit + placement) is a duplicate: renew it, or strike it (a strike forbids that arm only, never another kit of the unit)
+            same = _last_key(rows, _key(row))
+            if same is not None:
+                raise Refused("DUP", "%s already has a row for %s bound to kit %s and macro_place sha256 %s (%s): that arm is renewed with --renew, struck with `strike --kit`; "
+                              "a NEW kit or placement of the unit gets its own row" % (path, row[0], _key(row)[1], _key(row)[2][:12], _kind(same)))
         elif mode == "renew":
-            # OWNER 12-21: only the unit's own unrouted arm row renews (expired or not), for the same kit and the same macro_place sha256; the new row is appended (the old stays)
-            if last is None or _kind(last) != "provisional" or UNROUTED_BASIS not in last[4]:
-                raise Refused("RENEW", "the last row of %s is %s: only an unrouted arm row (basis=OWNER-M11-UNROUTED) renews" % (row[0], _kind(last) or "absent"))
-            ob, nb = HOLD.parse_bind(last[2]) or {}, HOLD.parse_bind(row[2]) or {}
-            if not ob.get("kit") or ob.get("kit") != nb.get("kit") or ob.get("sha") != nb.get("sha"):
-                raise Refused("RENEW", "the row of %s is bound to kit %s sha %s; this kit / placement is %s %s: a renewal keeps the same kit and macro_place sha256, "
-                              "anything else is a new arm (strike the old row first)" % (row[0], ob.get("kit"), str(ob.get("sha"))[:12], nb.get("kit"), str(nb.get("sha"))[:12]))
+            # OWNER 12-21: only the unit's own unrouted arm row of THIS kit and placement renews (expired or not); the new row is appended (the old stays).  No limit on renewals: each
+            # one re-runs every check of the first row (the tally still says stage1 no, the OWNER-RULES entry, M11 stack13)
+            same = _last_key(rows, _key(row))
+            if same is None or _kind(same) != "provisional" or UNROUTED_BASIS not in same[4]:
+                raise Refused("RENEW", "%s has no live unrouted arm row (basis=OWNER-M11-UNROUTED) for %s bound to kit %s and macro_place sha256 %s (%s): a renewal keeps the same kit and "
+                              "placement; a new kit or placement is a new row (`add --owner-unrouted` without --renew)" % (path, row[0], _key(row)[1], _key(row)[2][:12], _kind(same) or "absent"))
             row = list(row)
-            row[2] = row[2].replace(" [bind ", "; renews row sha256 %s [bind " % hashlib.sha256("\t".join(last).encode()).hexdigest()[:12], 1)
+            row[2] = row[2].replace(" [bind ", "; renews row sha256 %s [bind " % hashlib.sha256("\t".join(same).encode()).hexdigest()[:12], 1)
         elif mode == "supersede":
             row = supersede_row(last, row, path, fs)
         elif mode == "strike":
+            last = _last_key(rows, _key(row)) or last                     # the arm the struck copy is bound to; one arm's strike leaves the unit's other arms alone
             if _kind(last) != "provisional":
                 raise Refused("STRIKE", "the last row of %s is %s: only a provisional row is struck" % (row[0], _kind(last) or "absent"))
         elif last is not None and _kind(last) == "full":
@@ -1562,15 +1586,30 @@ def append_row(path, row, dry_run=False, mode="full", also=(), fs=None, legacy_m
         os.close(dfd)
 
 
-def strike_row(path, unit, why, dry_run=False):
+def strike_row(path, unit, why, dry_run=False, kit=None):
     """P9: strike a unit's PROVISIONAL row by APPENDING its copy with counted STRUCK_COUNTED and ` | STRUCK: why` (the provisional row stays in the
-    file as the record; the last row decides, so the hold and stack13_postgen grant nothing afterwards)"""
+    file as the record; the last row decides, so the hold and stack13_postgen grant nothing afterwards).  OWNER 12-21: a unit can hold several bound arms; `kit` names the one to
+    strike (without it the unit's only live arm; several: refused, naming them); a strike forbids that arm only"""
     if not why.strip():
         raise Refused("STRIKE", "--why is empty: a struck row names its reason")
     raw = _read(path)
     header_columns(raw.decode(errors="replace"))
     rows = _rows_of(raw)
-    last = _last(rows, unit)
+    arms = {}
+    for r in rows:
+        if len(r) > 4 and r[0].strip() == unit and _bind_of(r):
+            arms[_key(r)] = r                                                  # the last row of each arm (kit + placement)
+    live = {k: r for k, r in arms.items() if _kind(r) == "provisional"}
+    want = os.path.normpath(kit) if kit else None
+    if want:
+        pick = [r for k, r in live.items() if os.path.normpath(k[1]) == want]
+        if len(pick) != 1:
+            raise Refused("STRIKE", "%s has %d live bound arm(s) of %s on kit %s%s" % (path, len(pick), unit, want, ("; arms: " + ", ".join(sorted(k[1] for k in live))) if live else ""))
+        last = pick[0]
+    elif len(live) > 1:
+        raise Refused("STRIKE", "%s holds %d live bound arms of %s (%s): name the one to strike with --kit" % (path, len(live), unit, ", ".join(sorted(k[1] for k in live))))
+    else:
+        last = next(iter(live.values())) if live else _last(rows, unit)
     if last is None or len(last) < 7:
         raise Refused("STRIKE", "%s has no row for unit %s" % (path, unit))
     cols = list(last)
@@ -1681,6 +1720,7 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
                    "the new cite; refused unless only the M9 cite differs)")
     k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
     k.add_argument("--unit", required=True)
+    k.add_argument("--kit", default=None, help="OWNER 12-21: the kit dir of the bound arm to strike (a unit can hold several; required when it holds more than one)")
     k.add_argument("--why", required=True, help="why the provisional row is struck (the kit's GRT result, or the arm is abandoned)")
     k.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     k.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default)")
@@ -1699,7 +1739,7 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
         return 0
     if args.cmd == "strike":
         try:
-            line = strike_row(args.file, args.unit, args.why, args.dry_run or not args.write)
+            line = strike_row(args.file, args.unit, args.why, args.dry_run or not args.write, kit=getattr(args, "kit", None))
         except Refused as e:
             print(str(e), file=sys.stderr)
             return 2
@@ -1723,7 +1763,7 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
             raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing")
         if args.supersede and prov:
             raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
-        line = append_row(args.file, row, dry, mode="renew" if renew else "provisional" if prov else "supersede" if args.supersede else "full",
+        line = append_row(args.file, row, dry, mode="renew" if renew else "unrouted" if getattr(args, "owner_unrouted", None) is not None else "provisional" if prov else "supersede" if args.supersede else "full",
                           legacy_m12=args.legacy_m12_sha256, reviewed=args.reviewed_row,
                           fs=fs or Fs(args.host), also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
     except Refused as e:
