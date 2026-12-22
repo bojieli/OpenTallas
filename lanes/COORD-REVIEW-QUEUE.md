@@ -99491,3 +99491,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:54 PST epyc13 canary 256 MB dsync: 39.298046088 s
 - OPS-LANE 15:57 PST trend: intel3 scratch2 16075 MB. ALARM intel3 below 20 GB;
 - 2026-12-22 15:57 PST FLEET load table: 2026-12-22T23:57:53Z | intel2 10.28/112 947GB MemAvailable, disk 93% used | epyc7 87.10/96 275GB MemAvailable, disk 95% used | epyc8 198.45/96 304GB MemAvailable, disk 100% used | epyc9 56.73/96 575GB MemAvailable, disk 96% used | epyc10 38.97/96 615GB MemAvailable, disk 99% used | epyc13 219.03/96 245GB MemAvailable, disk 100% used | epyc14 142.31/96 301GB MemAvailable, disk 99% used | intel3 54.33/112 651GB MemAvailable, disk 100% used
+- OPS-LANE 15:59 PST trend: epyc10 scratch2 131172 MB (floor 50 GB), epyc14 scratch2 126538 MB (floor 150 GB).
+- 2026-12-22 15:58 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797983918 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
