@@ -11573,6 +11573,9 @@
       "nearest"
      ]
     },
+    "far_parent_pins": {
+     "type": "boolean"
+    },
     "parent_pins": {
      "type": "object",
      "additionalProperties": {
@@ -12155,6 +12158,13 @@
       },
       "depth_may_grow": {
        "type": "boolean"
+      },
+      "accept_rebind": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
       }
      }
     },

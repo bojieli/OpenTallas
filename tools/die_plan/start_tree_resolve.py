@@ -21,7 +21,7 @@ Result is physical-arrival dependent: re-run on the die clock of record (same co
 stay, only die PAD / EDGE_FALL (and D) move.  --keep-sites does that.
 
   resolve --plan P --sidecar S --stages start_stages.json --arr TT=tap_arrivals_TT.json [--arr FF=...] --out DIR
-          [--bays TYPE=map.json.gz] [--keep-sites OUT/start_stages.json]
+          [--bays TYPE=map.json.gz | --bay-maps DIR [--bay-maps-keep N]] [--keep-sites OUT/start_stages.json]
 """
 import argparse
 import bisect
@@ -218,6 +218,9 @@ class Tree:
             if n.parent is not None:
                 self.N[n.parent].kids.append(r)
         rid = {n.id: r for r, n in self.N.items()}
+        if len(rid) != len(self.N):
+            raise ResolveError("input stage manifest repeats a stage id")
+        self.ids = set(rid)
         for o in stages["die_outputs"]:
             self.N[rid[o["stage"]]].parts.append(o["dst_part"])
         self.site_ok = None
@@ -240,14 +243,19 @@ class Tree:
         return min(self.exports_near(xy), key=lambda e: (md(e[2], xy), e[0], e[1]))
 
     def new_node(self, parent_region, tag, pos):
+        """a new die stage under `parent_region`.  Its serial is the next one that is free against EVERY stage of the
+        tree: the input manifest may be an earlier solve's output and then already holds <id>_y1 / <id>_f1 names
+        (HEAD kit1dry 12-22: the first relay under b64 collided with the b64_y1 of the 12-08 manifest)."""
         base = self.N[parent_region]
-        self.serial[base.id] += 1
-        nid = f"{base.id}_{tag}{self.serial[base.id]}"
-        reg = f"{base.region}@{tag}{self.serial[base.id]}_{base.id}"
-        if reg in self.N or any(n.id == nid for n in self.N.values()):
-            raise ResolveError(f"duplicate new stage {nid}")
+        while True:
+            self.serial[base.id] += 1
+            nid = f"{base.id}_{tag}{self.serial[base.id]}"
+            reg = f"{base.region}@{tag}{self.serial[base.id]}_{base.id}"
+            if reg not in self.N and nid not in self.ids:
+                break
         n = Node(nid, reg, parent_region, pos)
         self.N[reg] = n
+        self.ids.add(nid)
         return n
 
     def split_output(self, region, part):
@@ -402,11 +410,42 @@ class Tree:
             raise ResolveError(f"{len(ov)} START edges still over reach: {[(e[2], round(e[3])) for e in ov[:5]]}")
 
 
+class BayDir(dict):
+    """bay maps of a directory (DIR/<type>.json.gz, ot_clock_bay_map/1), read when a type is first asked for.  A die with
+    many block types (qwen_compute: 126 maps, about 0.8 GB each in memory) need not name them one by one, and with
+    keep > 0 at most that many stay loaded (the one read longest ago is dropped and read again when asked for).  A
+    type without a file has no map, exactly as a type left out of --bays.  Occupancy lives in the Placer, not here."""
+
+    def __init__(self, directory, keep=0, load=None):
+        super().__init__()
+        self.dir, self.keep, self.load, self.absent, self.reads, self.seen = Path(directory), int(keep), load, set(), 0, set()
+
+    def get(self, ty, default=None):
+        if ty is None or ty in self.absent:
+            return default
+        if ty in self:
+            return self[ty]
+        f = self.dir / f"{ty}.json.gz"
+        if not f.is_file():
+            self.absent.add(ty)
+            return default
+        if self.keep > 0:
+            while len(self) >= self.keep:
+                del self[next(iter(self))]
+        if self.load is None:
+            import clock_free_bays as CFB
+            self.load = lambda path: CFB.BayMap(CFB.load_json(path), path)
+        self[ty] = self.load(str(f))
+        self.seen.add(ty)
+        self.reads += 1
+        return self[ty]
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
     def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None):
-        self.legal, self.bays, self.to_type, self.to_die = legal, bays or {}, to_type, to_die
+        self.legal, self.bays, self.to_type, self.to_die = legal, ({} if bays is None else bays), to_type, to_die
         self.rects = collections.defaultdict(list)
         for name, ty, r in parts_rects:
             for i in range(int(r[0] // 500), int(r[2] // 500) + 1):
@@ -652,22 +691,68 @@ def spiral(p, r_max=90.0):
 # reconstructed from the two overlays that solve ran with, start_tree_resolve_fit.py and start_tree_resolve_flops.py).
 SITE_REACH_GUARD = False
 SITE_RELAYS = False
+# Opt-in (default off, --site-region-search; HEAD kit1dry 12-22).  The spiral around a stage's wanted point ends at 90 um
+# and the bay search at 60 um more.  Inside a macro block the next free row can be farther than that while it is still
+# within the reach of every neighbour (hd_tile: 6 of 10 unplaced stages had 81..481 such sites, the nearest 147..522 um
+# away).  With the flag a stage the spiral could not seat is tried on every lattice point of its reach region, nearest
+# first.  No check is loosened: a site is taken only through the same place() / hop / occupancy tests as before.
+SITE_REGION_SEARCH = False
+REGION_STEP = 13.5       # lattice pitch in (x+y, x-y); every die point is within 13.5 um (Manhattan) of a lattice point
 
 
-def legalise(tree, placer_factory, cyc, A, log):
+def region_points(pos, fixed, reach, step=REGION_STEP):
+    """lattice points of the box that holds every point within `reach` (centre distance) of every fixed neighbour,
+    grown by one pitch (the lattice point next to a site of the region may lie just outside it; place() searches
+    bays 60 um around the point it is given), nearest to `pos` first.  A superset of the legal region: the caller's
+    own reach test decides.  Not grown further: a bay search around a point whose whole neighbourhood is out of
+    reach visits every bay of it for nothing (measured on HEAD: minutes per stage)."""
+    grow = step
+    ul = vl = -math.inf
+    uh = vh = math.inf
+    for f in fixed:
+        c = centre(f)
+        u, v = c[0] + c[1], c[0] - c[1]
+        ul, uh, vl, vh = max(ul, u - reach), min(uh, u + reach), max(vl, v - reach), min(vh, v + reach)
+    if not fixed or ul > uh or vl > vh:
+        return []
+    ul, uh, vl, vh = ul - grow, uh + grow, vl - grow, vh + grow
+    out = []
+    for i in range(int((uh - ul) // step) + 1):
+        for j in range(int((vh - vl) // step) + 1):
+            u, v = ul + i * step, vl + j * step
+            out.append(((u + v) / 2, (u - v) / 2))
+    out.sort(key=lambda q: (md(q, pos), q))
+    return out
+
+
+def legalise(tree, placer_factory, cyc, A, log, frozen=None):
+    """frozen (--keep-sites with --free-part): regions whose rect and flop sites are kept as they are.  They hold their
+    sites in the placer and are fixed neighbours at their real rectangle; a frozen stage that needs more flops than its
+    sites hold is thawed and seated like the others (logged)."""
+    frozen = set(frozen or ())
+    thawed = []
     for attempt in range(8):
         placer = placer_factory()
-        failed = []
+        failed, region_seated = [], []
         for x in tree.order():
             n = tree.N[x]
-            n.rect = None
+            if x in frozen:
+                for f in n.sites["flops"]:
+                    placer.take(f)
+            else:
+                n.rect = None
         for x in tree.order():
             n = tree.N[x]
+            if x in frozen:
+                continue
             fixed = []
             if n.parent is not None:
                 fixed.append(tree.N[n.parent].rect)
             for k in n.kids:
                 c = tree.N[k]
+                if k in frozen:
+                    fixed.append(list(c.rect))
+                    continue
                 w, h = c.size()
                 fixed.append([c.pos[0] - w / 2, c.pos[1] - h / 2, c.pos[0] + w / 2, c.pos[1] + h / 2])
             fixed += [list(tree.pins[q]) * 2 for q in n.parts]
@@ -676,25 +761,35 @@ def legalise(tree, placer_factory, cyc, A, log):
 
             allow = within_reach if SITE_REACH_GUARD else None
             best = None
-            for xy in spiral(n.pos):
-                if any(md(xy, centre(r)) > tree.reach for r in fixed):
-                    continue
-                got = placer.place(xy, n.flops, allow_rect=allow)
-                if got is None:
-                    continue
-                r = got[0]
-                if any(hop(r, f) > tree.reach - 1e-6 for f in fixed):
-                    continue
-                dirty = 0
-                if n.parts:
-                    for q in n.parts:
-                        e = cyc.launch(centre(r), q, tap_of(n))[1]
-                        if len({v[0] for v in e.values()}) != 1 or min(v[1] for v in e.values()) < CLEAN_PS:
-                            dirty = 1
-                if best is None or dirty < best[0]:
-                    best = (dirty, got)
-                if not best[0]:
-                    break
+
+            def seat(points, centre_test):
+                """the first clean site of `points` (else the first one): the reach, legality and occupancy tests"""
+                nonlocal best
+                for xy in points:
+                    if centre_test and any(md(xy, centre(r)) > tree.reach for r in fixed):
+                        continue
+                    got = placer.place(xy, n.flops, allow_rect=allow)
+                    if got is None:
+                        continue
+                    r = got[0]
+                    if any(hop(r, f) > tree.reach - 1e-6 for f in fixed):
+                        continue
+                    dirty = 0
+                    if n.parts:
+                        for q in n.parts:
+                            e = cyc.launch(centre(r), q, tap_of(n))[1]
+                            if len({v[0] for v in e.values()}) != 1 or min(v[1] for v in e.values()) < CLEAN_PS:
+                                dirty = 1
+                    if best is None or dirty < best[0]:
+                        best = (dirty, got)
+                    if not best[0]:
+                        break
+            seat(spiral(n.pos), True)
+            if best is None and SITE_REGION_SEARCH:
+                # the lattice point may lie outside the region while the bay found from it lies inside: no centre test
+                seat(region_points(n.pos, fixed, tree.reach), False)
+                if best is not None:
+                    region_seated.append(x)
             if best is None:
                 failed.append(x)
                 import os
@@ -718,10 +813,21 @@ def legalise(tree, placer_factory, cyc, A, log):
         # cycles on the final sites (arrivals follow the sites); new splits / over-reach -> another geometry pass
         D, n0, need, edges = equalise(tree, cyc, A)
         bad = push_pads(tree, need)
-        grew = [x for x, n in tree.N.items() if flops_of(n) > n.flops]
+        grew = [x for x, n in tree.N.items() if flops_of(n) > (len(n.sites["flops"]) if x in frozen else n.flops)]
         shrunk = [x for x, n in tree.N.items() if flops_of(n) < n.flops]
         log.append(dict(legalise=attempt, D=D, unplaced=len(failed), split=len(bad), grew=len(grew), shrunk=len(shrunk),
                         stages=len(tree.N)))
+        thaw = sorted(x for x in grew if x in frozen)
+        if thaw:                                    # its kept sites are too few for the new arrivals: seat it again
+            frozen -= set(thaw)
+            thawed += [tree.N[x].id for x in thaw]
+            log[-1]["thawed_ids"] = [tree.N[x].id for x in thaw]
+        if frozen or thawed:
+            log[-1]["frozen"] = len(frozen)
+        if failed:
+            log[-1]["unplaced_ids"] = [tree.N[x].id for x in failed[:25]]
+        if region_seated:
+            log[-1]["region_seated"] = len(region_seated)
         if not failed and not bad and not grew:
             for n in tree.N.values():           # PAD may drop after the final arrivals: free the surplus flops
                 f = flops_of(n)
@@ -759,7 +865,57 @@ def legalise(tree, placer_factory, cyc, A, log):
                 n = tree.N[x]
                 n.pos = (n.pos[0] + 7.0, n.pos[1] + 3.0)
             tree.solve_geometry()
+            for x in frozen:                        # the geometry sweep moves model points only: a frozen stage stays on its site
+                tree.N[x].pos = centre(tree.N[x].rect)
     raise ResolveError(f"legal placement did not converge: {log[-1]}")
+
+
+def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects):
+    """--keep-sites with --free-part: every stage keeps its site, except those that belong to the legs of the free
+    parts: a stage with a START output to a free part, or sited inside a free part.  Those are seated again against
+    the frozen rest (same site tests, region search and relays as a free solve).  -> (D, n0, edges, initially free ids)"""
+    boxes = [r for name, _ty, r in part_rects if name in free_parts]
+    free = []
+    for s in stages["stages"]:
+        n = tree.N[s["region"]]
+        n.rect = list(s["rect_um"])
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.pos = centre(n.rect)
+        n.flops = len(n.sites["flops"])
+        if set(n.parts) & set(free_parts) or any(b[0] <= n.pos[0] < b[2] and b[1] <= n.pos[1] < b[3] for b in boxes):
+            free.append(s["region"])
+    if not free:
+        raise ResolveError(f"--free-part {sorted(free_parts)}: no stage feeds or sits in these parts")
+    log.append(dict(partial=True, free_parts=sorted(free_parts), free=len(free), frozen=len(tree.N) - len(free)))
+    D, n0, edges = legalise(tree, placer_factory, cyc, A, log, frozen=set(tree.N) - set(free))
+    return D, n0, edges, [tree.N[x].id for x in free]
+
+
+def site_changes(old, doc, free_ids):
+    """stage by stage, the kept manifest against the new one: -> counts and ids, split by inside (initially free) and
+    outside.  site_changed = the new flop sites are not the first sites of the old stage (a stage that only lost
+    surplus flops keeps its site); cell_changed = PAD, edge or flop count differ on an unchanged site."""
+    a = {s["id"]: s for s in old["stages"]}
+    out = dict(stages_before=len(a), stages_after=len(doc["stages"]))
+    rows = collections.defaultdict(list)
+    for s in doc["stages"]:
+        where = "inside" if s["id"] in free_ids else "outside"
+        o = a.get(s["id"])
+        if o is None:
+            rows["new_stages"].append(s["id"])
+            continue
+        if s["flop_rects_um"] != o["flop_rects_um"][:len(s["flop_rects_um"])]:
+            rows[f"site_changed_{where}"].append(s["id"])
+        elif (s["pad"], s["edge_fall"], s["flops"]) != (o["pad"], o["edge_fall"], o["flops"]):
+            rows[f"cell_changed_{where}"].append(s["id"])
+        if s.get("parent") != o.get("parent"):
+            rows[f"parent_changed_{where}"].append(s["id"])
+    rows["removed_stages"] = sorted(set(a) - {s["id"] for s in doc["stages"]})
+    for k in ("new_stages", "removed_stages", "site_changed_inside", "site_changed_outside", "cell_changed_inside",
+              "cell_changed_outside", "parent_changed_inside", "parent_changed_outside"):
+        out[k] = len(rows[k])
+        out[k + "_ids"] = rows[k][:60]
+    return out
 
 
 def retime(tree, stages, cyc, A, log):
@@ -1003,8 +1159,9 @@ def tap_rows(doc, tree, cyc):
 
 
 def run(a):
-    global SITE_REACH_GUARD, SITE_RELAYS
+    global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
+    SITE_REGION_SEARCH = bool(getattr(a, "site_region_search", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import schema as S
     import start_provider_plan as SP
@@ -1043,9 +1200,15 @@ def run(a):
     if not a.no_sitemap:
         import die_trial as DT
         legal = DT.SiteMap(P).legal
+    if a.bays and getattr(a, "bay_maps", None):
+        raise ResolveError("--bays and --bay-maps: give one of them")
     if a.bays:
         import clock_free_bays as CFB
         bays = {t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays)}
+    elif getattr(a, "bay_maps", None):
+        if not Path(a.bay_maps).is_dir():
+            raise ResolveError(f"--bay-maps {a.bay_maps}: not a directory")
+        bays = BayDir(a.bay_maps, getattr(a, "bay_maps_keep", 0) or 0)
     prects = []
     for pn, p in P.parts.items():
         w, h = P.types[p["type"]]["outline_um"]
@@ -1060,7 +1223,16 @@ def run(a):
         stages = json.loads(Path(a.keep_sites).read_text())
     tree = Tree(stages, pins, ex)
     tree.site_ok = placer().site_ok
-    if keep:
+    free_parts = sorted(set(getattr(a, "free_part", None) or []))
+    free_ids = None
+    if free_parts and not keep:
+        raise ResolveError("--free-part needs --keep-sites (the solve whose other sites are kept)")
+    if free_parts:
+        unknown = sorted(set(free_parts) - set(P.parts))
+        if unknown:
+            raise ResolveError(f"--free-part: not a part of the plan: {unknown}")
+        D, n0, edges, free_ids = partial(tree, stages, placer, cyc, A, log, free_parts, prects)
+    elif keep:
         D, n0, edges = retime(tree, stages, cyc, A, log)
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
@@ -1074,6 +1246,7 @@ def run(a):
     if ver["origin_errors"] or ver["max_start_hop_um"] > REACH:
         raise ResolveError(f"verification failed: {ver}")
     doc = manifest(tree, stages, D, cyc)
+    changes = site_changes(stages, doc, set(free_ids)) if free_ids is not None else None
     nside = new_sidecar(side, tree, D)
     used = rewrite_uses(base, doc, exports)
     mat = SP.materialize(base, doc, path)
@@ -1115,9 +1288,10 @@ def run(a):
             s["pad"] for s in doc["stages"]).items())), relay_stages=sum("@y" in s["region"] for s in doc["stages"]),
         final_split_stages=sum("@f" in s["region"] for s in doc["stages"]),
         part_start_cycle_added={"all_parts": D},
-        falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
+        falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window, partial_freeze=changes,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
-        bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+        bay_maps=sorted(set(bays) | set(getattr(bays, "seen", ()))) if bays is not None else [],
+        bay_map_reads=getattr(bays, "reads", None), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
         arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
                       "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
         stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
@@ -1142,10 +1316,14 @@ def main(argv=None):
                    "t_st_<id>__clk on the die clock of record ('T port late early' lines; F = falling edge)")
     r.add_argument("--crossings", help="count_align_plan --out document of the same arrivals (ring window re-check of the frozen K)")
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
+    r.add_argument("--bay-maps", metavar="DIR", help="directory of <type>.json.gz bay maps, read when a type is first needed (instead of --bays)")
+    r.add_argument("--bay-maps-keep", type=int, default=0, metavar="N", help="with --bay-maps: hold at most N maps in memory (0 = all)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
+    r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")
     r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
+    r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")
     r.add_argument("--out", required=True)
     return run(ap.parse_args(argv))
 

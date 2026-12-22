@@ -7097,8 +7097,8 @@ def _wf_prewarm(P):
         if len(need) < 2:
             return
         st = RT.prewarm(P, need)
-        print(f"bind: EMIT-HEAD reset prewarm {st['todo']} of {len(need)} type tree(s) in {st['jobs']} worker(s), {st['seconds']} s",
-              flush=True)
+        print(f"bind: EMIT-HEAD reset prewarm {st['todo']} of {len(need)} type tree(s) in {st['jobs']} worker(s), {st['seconds']} s"
+              f"{RT.prewarm_note(st)}", flush=True)
     except Exception as exc:  # noqa: BLE001 - a prewarm failure only costs time: wf_plan solves on demand (and raises its own error)
         print(f"bind: EMIT-HEAD reset prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
@@ -7120,7 +7120,8 @@ def _reset_anchor_prewarm(B, raw):
         return
     try:
         st = RT.prewarm(schema.Plan(copy.deepcopy(B.plan), B.plan_dir / "die_plan.json"), anchored)
-        print(f"bind: RESET-ANCHOR prewarm {st['todo']} anchored type tree(s) in {st['jobs']} worker(s), {st['seconds']} s", flush=True)
+        print(f"bind: RESET-ANCHOR prewarm {st['todo']} anchored type tree(s) in {st['jobs']} worker(s), {st['seconds']} s"
+              f"{RT.prewarm_note(st)}", flush=True)
     except Exception as exc:  # noqa: BLE001 - a prewarm failure only costs time: the anchor pass solves on demand
         print(f"bind: RESET-ANCHOR prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
