@@ -97561,3 +97561,4 @@ intel3: ok
   03b41c2ca9a0bd96  hd_ctl_e.bm.json.gz
   f6658b67874beab8  hd_ctl_n.bm.json.gz
   Dry run (kit-1 argv of real3 + these options) goes on epyc14, private rt = main + #761; "0 repeaters in unusable bays" check follows.
+- 2026-12-22 12:33 PST TOOLFIX: for #758 (head c1f332920cd) COORD's question is answered in code and test: a new measured record on an indexed database is a new RECORD of the SAME unit (die/element of the indexed rows enforced; refusal otherwise), unit count and denominators do not move (tally before = after). Please review that; #763 (dump_marks) is new.
