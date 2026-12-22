@@ -1797,3 +1797,14 @@ Files: lanes/evidence/SIGN-QC-HEAD-R2/frozen_eco_recipe/option_ii/ (guide_patch.
 - Ripped net's guides: global_route writes new guides for it; they are NOT restored (declared; this net's wires change anyway).
 - Wire thaw check (netdiff) unchanged: wires only; the guide gate covers guides.
 - Dry-applied to arm-1's route.tcl copy: insertions at the expected lines (snapshot before pin_access, clear before detailed route, restore + check after the thaw).
+
+## 2026-12-22T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1221154319-5d9cb5bb written 2026-12-21 15:43; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T02:41Z | 29 | 11 | 3 | 15 | 176 | 42 | 4 | 130 | 53 |  |
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 | +0 |
+| 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+| 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
+| 2026-12-20T00:05Z | 29 | 15 | 0 | 14 | 173 | 56 | 0 | 117 | 71 | +5 |
+| 2026-12-21T00:05Z | 29 | 15 | 0 | 14 | 174 | 58 | 0 | 116 | 73 | +2 |
+| 2026-12-22T00:05Z | 29 | 17 | 0 | 12 | 175 | 58 | 0 | 117 | 75 | +2 |
