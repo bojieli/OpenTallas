@@ -45,6 +45,16 @@ run nf15f_k12   FAIL $F -DKCRED_DUT=12 -DRXH_DUT=1
 run rxh_only    PASS -DKTX_DUT=16\'h0000 -DKRX_DUT=16\'h0000 -DTXI_DUT=16\'h0000 -DPIN_DUT=0 -DPOUT_DUT=0 -DPLW_DUT=0 -DRXH_DUT=1
 run mut_rxhbit  FAIL -DOT_S81HD_LEPK_MUT_RXHBIT  $F $K -DRXH_DUT=1
 run mut_rxhskew FAIL -DOT_S81HD_LEPK_MUT_RXHSKEW $F $K -DRXH_DUT=1
+# HEAD-LEP0N 12-22: RXH 2 / 3 = pre-ranks ahead of the RXH rank (tools/s81_head/head_lep_rxhn.py).  The production tuple at
+# RXH 2 and 3, RXH 2 alone, the two RXH 1 mutants again at RXH 2, and two pre-rank mutants (one data bit of lane 2 skips
+# pre-rank 0; the control pre-rank is skipped while the data keeps it).  Every mutant must FAIL.
+run nf15f_rxh2     PASS $F $K -DRXH_DUT=2
+run nf15f_rxh3     PASS $F $K -DRXH_DUT=3
+run rxh2_only      PASS -DKTX_DUT=16\'h0000 -DKRX_DUT=16\'h0000 -DTXI_DUT=16\'h0000 -DPIN_DUT=0 -DPOUT_DUT=0 -DPLW_DUT=0 -DRXH_DUT=2
+run mut_rxh2bit    FAIL -DOT_S81HD_LEPK_MUT_RXHBIT    $F $K -DRXH_DUT=2
+run mut_rxh2skew   FAIL -DOT_S81HD_LEPK_MUT_RXHSKEW   $F $K -DRXH_DUT=2
+run mut_rxhpre     FAIL -DOT_S81HD_LEPK_MUT_RXHPRE    $F $K -DRXH_DUT=2
+run mut_rxhprectl  FAIL -DOT_S81HD_LEPK_MUT_RXHPRECTL $F $K -DRXH_DUT=2
 # AUTOLOOP/CONS-HEAD: opt-in case "die" = parameters generated from a die's lane table, never typed:
 #   HEAD_LANE_DEFS="$(python3 tools/diecomp/head_loops.py bench [--record R])"   (unset: no such case)
 [ -n "${HEAD_LANE_DEFS:-}" ] && run die PASS $HEAD_LANE_DEFS

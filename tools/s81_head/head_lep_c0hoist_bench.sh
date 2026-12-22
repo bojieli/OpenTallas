@@ -37,7 +37,7 @@ RFPL_HOIST="512'h000000000000000000000102020404000003030303000004040404040404000
 RFPL_A="512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301"
 RTGS="752'h03bc03bb03ba03b903a90389036903490329030902fb02e802e502df02bf029f029b0287027b026d024d02350229021b01fb01eb01cb01c701bf01b101a701a50191017c015c013c011c011600f600d600c000a000800060004000200000"
 RTRM="188'h23130000002002203111111111110101110032213333010"
-COM=(-DKTX_DUT="16'h1111" -DKTR_DUT="16'h3112" -DTXI_DUT="16'h2222" -DPIN_DUT=6 -DPOUT_DUT=8 -DPLW_DUT=3 -DRXH_DUT=1 -DCOL0_DUT=2
+COM=(-DKTX_DUT="16'h1111" -DKTR_DUT="16'h3112" -DTXI_DUT="16'h2222" -DPIN_DUT=6 -DPOUT_DUT=8 -DPLW_DUT=3 -DCOL0_DUT=2
   -DRFAN_DUT=5 -DRFN1_DUT=2 -DRFN2_DUT=4 -DRFN3_DUT=6 -DRFMX_DUT=1 -DRFPM_DUT="32'h00000100" -DRFPQ_DUT="48'h020300010103"
   -DRTG_DUT=47 -DRTR_DUT=4 -DRTGS_DUT="$RTGS" -DRTRM_DUT="$RTRM")
 # W14a die form: coll0 in the hub, West KR = RA = 4, 2 die ranks on lanes 1 / 2
@@ -50,6 +50,7 @@ NOFIX=("${SPL[@]}" -DKRX_DUT="16'h2440" -DRXA_DUT="16'h0440" -DW_KR_DUT=4 -DSEAM
 
 run() { # name defines...
   local n=$1; shift; local d=$W/case_$n; mkdir -p $d
+  [[ " $* " == *" -DRXH_DUT="* ]] || set -- "$@" -DRXH_DUT=1      # HEAD-LEP0N 12-22: RXH 1 unless the case names its own
   printf '%s\n' "$@" > $d/defines.txt
   verilator --cc --exe --main --timing -Wno-fatal -Wno-lint -Wno-style --top-module tb_head_lepk_split --Mdir $d/obj \
     -DSYNTHESIS -DOT_COLL_NATIVE32 -DOT_COLL_NATIVE32_OFF -DOT_HEAD_LEP_EAST_RX_NZ_PREDICT "${COM[@]}" ${STAT[@]+"${STAT[@]}"} "$@" \
@@ -75,6 +76,14 @@ dispatch() {
     opta_c0x2)    run $1 $K "${OPTA[@]}" -DOT_S81HD_LEPK_MUT_C0HOIST=2 ;;
     opta_c0x4)    run $1 $K "${OPTA[@]}" -DOT_S81HD_LEPK_MUT_C0HOIST=4 ;;
     opta_k12)     run $1 -DKCRED_DUT=12 "${OPTA[@]}" ;;
+    # HEAD-LEP0N 12-22: the deployed split form at RXH 2 / 3 (pre-ranks, head_lep_rxhn.py) and its mutants (must FAIL)
+    w14a_rxh2)        run $1 $K "${W14A[@]}" -DRXH_DUT=2 ;;
+    w14a_rxh3)        run $1 $K "${W14A[@]}" -DRXH_DUT=3 ;;
+    opta_rxh2)        run $1 $K "${OPTA[@]}" -DRXH_DUT=2 ;;
+    w14a_rxh2_pre)    run $1 $K "${W14A[@]}" -DRXH_DUT=2 -DOT_S81HD_LEPK_MUT_RXHPRE ;;
+    w14a_rxh2_prectl) run $1 $K "${W14A[@]}" -DRXH_DUT=2 -DOT_S81HD_LEPK_MUT_RXHPRECTL ;;
+    w14a_rxh2_bit)    run $1 $K "${W14A[@]}" -DRXH_DUT=2 -DOT_S81HD_LEPK_MUT_RXHBIT ;;
+    w14a_rxh2_skew)   run $1 $K "${W14A[@]}" -DRXH_DUT=2 -DOT_S81HD_LEPK_MUT_RXHSKEW ;;
     # PLAN=<plan.json>: option A with the per-bus seam ranks of that plan (relay stations per cut lane)
     plan)         run $1 $K "${OPTA[@]}" $(python3 -I $R/tools/s81_head/head_lep_seam_defines.py "$PLAN") ;;
     plan_vdepth)  run $1 $K "${OPTA[@]}" $(python3 -I $R/tools/s81_head/head_lep_seam_defines.py "$PLAN") -DOT_S81HD_LEPK_MUT_VDEPTH ;;

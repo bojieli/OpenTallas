@@ -78,6 +78,7 @@ module ot_s81hd_lep_rxh_ctl #(parameter integer W = 44) (input wire clk, rn, inp
     always @(posedge clk or negedge rn) if (!rn) d_o <= '0; else d_o <= d_i;
 endmodule"""
 
+
 def rxh_core(core):
  old="    parameter [15:0]  TXI = 16'h0000   // DIE-HEAD-84: per-lane TX ingress stages (see g_tx); 0 = none\n) ("
  new=("    parameter [15:0]  TXI = 16'h0000,  // DIE-HEAD-84: per-lane TX ingress stages (see g_tx); 0 = none\n"
@@ -95,7 +96,7 @@ def rxh_core(core):
   if k==0:raise ValueError('RXH: g_rxm no longer reads '+n)
  return core[:a]+blk+core[b:]
 
-def derive(root,txp=None):
+def derive(root,txp=None,rxhn=False):
  src=[(root/p).read_text() for p in SOURCES]
  core=module(src[0],'ot_s81sl_lep_core').replace('module ot_s81sl_lep_core','module ot_s81hd_lep_core_nr',1)
  # Slang requires a declared generate index even in the inactive SAFE_FIFO branch.
@@ -265,10 +266,16 @@ endmodule"""
   elif _h.txp_value(txp):
    text=_h.apply(text,'nr',txp);record['txp']=_h.txp_value(txp)
    record['changes'].append(f"LEP-PUSHDUP-3: opt-in TXP TX pre-stage, head wrapper default TXP {record['txp']} (+1 cycle on each TXP lane; the plan TXI drops 1 there)")
+ # HEAD-LEP0N 12-22 (opt-in knob rxhn, default off = the text above): RXH 2..3 = pre-ranks ahead of u_st / u_ctl.  The one
+ # rewrite lives in tools/s81_head/head_lep_rxhn.py; the tree-only split form takes the same rewrite.
+ if rxhn:
+  _sp=_iu.spec_from_file_location('head_lep_rxhn',ROOT/'tools/s81_head/head_lep_rxhn.py');_h=_iu.module_from_spec(_sp);_sp.loader.exec_module(_h)
+  text=_h.apply(text);record['rxhn']=_h.RXH_MAX
+  record['changes'].append(f'RXH-N: RXH 2..{_h.RXH_MAX} = RXH-1 pre-ranks g_rxh.g_l[t].g_p[r].u_sp / g_rxh.g_cp[r].u_cp ahead of u_st / u_ctl (HEAD-LEP0N 12-22; RXH 0 / 1 = unchanged cells; +1 cycle on ri / mu_rt / ml_wd per pre-rank)')
  return text,record
 
 if __name__=='__main__':
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--build-macro',action='store_true');ap.add_argument('--out',type=Path,default=ROOT/'rtl/dsrom_sys/s81_head/generated/ot_s81hd_lep_nr.sv');ap.add_argument('--record',type=Path,required=True);ap.add_argument('--check',action='store_true');ap.add_argument('--txp',default=None,help="LEP-PUSHDUP-3 head wrapper default TXP, e.g. 4'b1000 (W8); default off");a=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--build-macro',action='store_true');ap.add_argument('--out',type=Path,default=ROOT/'rtl/dsrom_sys/s81_head/generated/ot_s81hd_lep_nr.sv');ap.add_argument('--record',type=Path,required=True);ap.add_argument('--check',action='store_true');ap.add_argument('--txp',default=None,help="LEP-PUSHDUP-3 head wrapper default TXP, e.g. 4'b1000 (W8); default off");ap.add_argument('--rxhn',action='store_true',help='HEAD-LEP0N: RXH 2..3 pre-ranks (head_lep_rxhn.py); default off');a=ap.parse_args()
  if a.build_macro:
   import sys
   sys.path.insert(0,str(ROOT/'tools/mem_compiler'))
@@ -279,7 +286,7 @@ if __name__=='__main__':
    with A.patched(sram_gen,macro_outline=A.aligned_outline,write_lef=A.aligned_write_lef,GENERATOR_VERSION=f"{sram_gen.GENERATOR_VERSION}+{A.ALIGN_VERSION}"):
     sheet=sram_gen.compile_macro(spec,out)
    area=sheet['area'];A.finish(out,spec.name,None,(area['macro_width_um'],area['macro_height_um']),{'kind':'sram','spec':{k:getattr(spec,k) for k in ('name','words','bits','mux','banks','ports','spare_rows','spare_cols')},'head_new_shape':True})
- text,record=derive(ROOT,txp=a.txp)
+ text,record=derive(ROOT,txp=a.txp,rxhn=a.rxhn)
  if a.check:
   if a.out.read_text()!=text:raise SystemExit('STALE head LEP derived source')
  else:a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(text)

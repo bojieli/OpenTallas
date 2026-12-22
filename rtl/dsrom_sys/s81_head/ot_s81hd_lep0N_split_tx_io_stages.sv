@@ -845,6 +845,9 @@ module ot_s81hd_lep_core_nr_txext #(
     // beats, same order, same tags.  The replay word (ml_rv / ml_rd) is not delayed: a ring beat behaves as if its K link were
     // one cycle longer (as one more KRX stage, without the credit round trip).  FIFO pops, credits, rxv and the perr / pair
     // parity checks still read the undelayed head.  Supported at MU_EN 1 + RX_SRAM 1 + NATIVE32 1 + AB_EN 1 (hd_lep0N) only.
+    // HEAD-LEP0N 12-22 (RXH 2..3): RXH - 1 pre-ranks g_l[t].g_p[r].u_sp ahead of the last rank u_st (pre-rank 0 is seated
+    // beside the lane's RX SRAM banks: macro clock-to-output + the trunk did not fit one cycle), and the same RXH - 1
+    // pre-ranks g_cp[r].u_cp ahead of u_ctl, so data and control still arrive together, +RXH edges.  RXH 1 = no pre-rank.
     wire [NL*(H+1)-1:0] rhd_h; wire [NL-1:0] rhk_h, rne_return_h, rnex_h, rringx_h, rhkx_h, rtagx_h;
     wire [NL*4-1:0] ring_meta_regions_h; wire [1:0] relp_h; wire rpb_h; wire [3:0] active_ring_flags_h; wire [1103:0] rb_h;
     generate if (RXH == 0) begin : g_rxh0
@@ -852,11 +855,23 @@ module ot_s81hd_lep_core_nr_txext #(
         assign rringx_h = rringx; assign rhkx_h = rhkx; assign rtagx_h = rtagx; assign ring_meta_regions_h = ring_meta_regions;
         assign relp_h = relp; assign rpb_h = rpb; assign active_ring_flags_h = active_ring_flags; assign rb_h = rb;
     end else begin : g_rxh
-        initial if (RXH != 1 || MU_EN == 0 || RX_SRAM == 0 || NATIVE32 == 0 || NL != 4) $fatal(1, "RXH 1 needs MU_EN, RX_SRAM, NATIVE32, AB_EN 1");
+        initial if (RXH < 1 || RXH > 3 || MU_EN == 0 || RX_SRAM == 0 || NATIVE32 == 0 || NL != 4) $fatal(1, "RXH 1..3 needs MU_EN, RX_SRAM, NATIVE32, AB_EN 1");
         wire [NL-1:0] rne_q;
         for (genvar t = 0; t < NL; t = t + 1) begin : g_l
             wire [H-1:0] hq;
-            ot_s81hd_lep_rxh_st #(.W(H)) u_st(.clk(clk), .d_i(rhd[t*(H+1)+:H]), .d_o(hq));
+            wire [RXH*H-1:0] hp;                       // hp[r*H+:H] = input of rank r; rank RXH-1 is u_st
+            assign hp[0+:H] = rhd[t*(H+1)+:H];
+            for (genvar r = 0; r < RXH - 1; r = r + 1) begin : g_p
+                wire [H-1:0] pq;
+                ot_s81hd_lep_rxh_st #(.W(H)) u_sp(.clk(clk), .d_i(hp[r*H+:H]), .d_o(pq));
+`ifdef OT_S81HD_LEPK_MUT_RXHPRE
+                if (t == 2 && r == 0) begin : g_mut assign hp[(r+1)*H+:H] = {pq[H-1:78], hp[r*H+77], pq[76:0]}; end   // MUTANT: lane 2 bit 77 skips pre-rank 0
+                else begin : g_ok assign hp[(r+1)*H+:H] = pq; end
+`else
+                assign hp[(r+1)*H+:H] = pq;
+`endif
+            end
+            ot_s81hd_lep_rxh_st #(.W(H)) u_st(.clk(clk), .d_i(hp[(RXH-1)*H+:H]), .d_o(hq));
 `ifdef OT_S81HD_LEPK_MUT_RXHBIT
             if (t == 1) begin : g_mut assign rhd_h[t*(H+1)+:H] = {hq[H-1:41], rhd[t*(H+1)+40], hq[39:0]}; end   // MUTANT: lane 1 bit 40 skips the rank
             else begin : g_ok assign rhd_h[t*(H+1)+:H] = hq; end
@@ -866,8 +881,19 @@ module ot_s81hd_lep_core_nr_txext #(
             assign rhd_h[t*(H+1)+H] = 1'b0;            // lane sequence-parity bit: g_rxm reads [H-1:0] of each lane only
         end
         wire [43:0] cd = {rtagx, rhkx, rringx, rnex, rhk, ring_meta_regions, rne_return, rne};
+        wire [RXH*44-1:0] cp;                          // cp[r*44+:44] = input of control rank r; rank RXH-1 is u_ctl
+        assign cp[0+:44] = cd;
+        for (genvar r = 0; r < RXH - 1; r = r + 1) begin : g_cp
+            wire [43:0] pq;
+            ot_s81hd_lep_rxh_ctl #(.W(44)) u_cp(.clk(clk), .rn(rnx), .d_i(cp[r*44+:44]), .d_o(pq));
+`ifdef OT_S81HD_LEPK_MUT_RXHPRECTL
+            assign cp[(r+1)*44+:44] = cp[r*44+:44];    // MUTANT: the control pre-rank is skipped, the data keeps it
+`else
+            assign cp[(r+1)*44+:44] = pq;
+`endif
+        end
         wire [43:0] cq;
-        ot_s81hd_lep_rxh_ctl #(.W(44)) u_ctl(.clk(clk), .rn(rnx), .d_i(cd), .d_o(cq));
+        ot_s81hd_lep_rxh_ctl #(.W(44)) u_ctl(.clk(clk), .rn(rnx), .d_i(cp[(RXH-1)*44+:44]), .d_o(cq));
 `ifdef OT_S81HD_LEPK_MUT_RXHSKEW
         assign {rtagx_h, rhkx_h, rringx_h, rnex_h} = {rtagx, rhkx, rringx, rnex};   // MUTANT: look-ahead selects skip the rank
         assign {rhk_h, ring_meta_regions_h, rne_return_h, rne_q} = cq[27:0];
