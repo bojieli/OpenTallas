@@ -488,3 +488,14 @@
   < M-W1 chain=4 stage=kit_plan_copy grt=0 fails=0
   ---
   > M-W1 chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-22 14:01 PST WAITER w8 EVENT 22:01:22Z
+  DEATH M-T3: M-T3 chain=5 stage=place_probe 2 grt=0 fails=0 procs=0 cpu=0 files20=8
+  CHANGE:
+  5c5
+  < M-T6 chain=4 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T6 chain=4 stage=geom_tools_ve grt=0 fails=0
+  7c7
+  < M-T3 chain=3 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T3 chain=5 stage=place_probe 2 grt=0 fails=0
