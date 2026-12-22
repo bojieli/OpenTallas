@@ -4,7 +4,7 @@
   "max": 144
  },
  "COUNT-ALIAS.tsv": {
-  "last": 22,
+  "last": 21,
   "max": 22
  },
  "COUNT-DO-NOT-COUNT.tsv": {
@@ -64,7 +64,7 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 636,
+  "last": 635,
   "max": 637
  },
  "UNIT-LEFT-ACK.tsv": {
