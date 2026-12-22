@@ -30,7 +30,7 @@ jobs (bind / LATCHECK / G0 / die-proto / chain), and anything matched by a NOPRO
 
 Cancel = fairshare hold (pause) of the exact unit id since R34-1209 (never --match, never a kill); OT_NOPROG_STOP=1 restores ot-heavy-stop --unit.
 """
-import argparse, glob, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, glob, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 WINDOW_S = 6 * 3600
 # PREGRT-HOLD-WATCHDOG-1123 (COORD 17:25, FABLE flow review; owner 12.22 2-h hung-job watchdog): kit steps that are bounded
@@ -2616,15 +2616,17 @@ def plateau_allowance_from(raw, unit, kit_real, now, refs=None, claimed_kit_real
         return None, f"unreadable: {type(e).__name__}"
 
 
-def drt_plateau_judge(vals, allowance=None):
+def drt_plateau_judge(vals, allowance=None, extra=()):
     """-> (evidence, allowed): drt_plateau_evidence() with a parsed ALLOWANCE (plateau_allowance_from) applied, per prefix of the curve: a prefix at iteration n inside the allowance window whose
     ONLY matching rule is RISE, with the last two totals within rise_factor x best, is ALLOWED; a prefix where flat or high also matches is evidence, as without the file.  The first prefix that is
     not allowed is the (sticky) evidence.  Flat / high compare with the total 3 iterations back: until that point lies at or after the first RISEN total (the rise rule's own first match) the comparison
     is against the pre-rise level ('did not fall' is trivially true after a rise) and says nothing about a plateau, so they do not count; from then on they count again as without the file.
+    EXTRA: more allowance windows (dicts like ALLOWANCE: iter_from, iter_to, rise_factor, best_ref) whose iterations count as allowed too (the union: grants of earlier allowances).
     allowed = {curve, best, factor, sha, iters, ...} when something was allowed and nothing cancelled, else None.  Pure."""
     if not allowance:
         return drt_plateau_evidence(vals), None
     a = allowance
+    wins = [a] + [w for w in (extra or ()) if isinstance(w, dict)]
     hit = []
     rise_start = None
     for n in range(2, len(vals) + 1):
@@ -2638,10 +2640,15 @@ def drt_plateau_judge(vals, allowance=None):
         if not rules:
             continue
         own_best = min(pre[:-2] or pre[:-1])
-        best = a["best_ref"] if a.get("best_ref") else own_best
-        if (set(rules) == {"rise"} and a["iter_from"] <= it <= a["iter_to"] and max(pre[-1], pre[-2]) <= a["rise_factor"] * best
-                and best <= PLATEAU_ALLOW_BEST_REF_X * own_best):
-            hit.append((it, best))
+        ok = None
+        for w in wins:
+            best = w["best_ref"] if w.get("best_ref") else own_best
+            if (set(rules) == {"rise"} and w["iter_from"] <= it <= w["iter_to"] and max(pre[-1], pre[-2]) <= w["rise_factor"] * best
+                    and best <= PLATEAU_ALLOW_BEST_REF_X * own_best):
+                ok = best
+                break
+        if ok is not None:
+            hit.append((it, ok))
             continue
         return rules.get("rise") or rules.get("high") or rules.get("flat"), None
     if not hit:
@@ -4346,46 +4353,101 @@ def apply_drt_plateau(row, log_text, log, now):
         pass
 
 
+GRANT_KEEP = 32                   # grants kept per host|unit|container (one per allowance file); a drop of the oldest is logged
+
+
+def _grant_entries(grants, key, row):
+    """the grant list of KEY.  COMPAT: #624 wrote ONE dict per `host|unit` (no container, no curve hash); such an entry is read as a list entry of this row (no prefix hash: it was given
+    on the unit's one curve) and never cancels anything by being old; it is rewritten in the list form the next time the unit is judged allowed."""
+    got = grants.get(key)
+    if isinstance(got, list):
+        return got
+    old = grants.get(f"{row.get('host')}|{row.get('unit')}")
+    if isinstance(old, dict) and isinstance(old.get("allow"), dict) and "last" in old:
+        return [dict(allow=old["allow"], last=old["last"], psha=None, t=old.get("t", 0))]
+    return None
+
+
+def _prefix_sha(vals, last):
+    return hashlib.sha256(json.dumps([int(v) for v in vals[:last + 1]]).encode()).hexdigest()[:16]
+
+
+def _grant_windows(entries, vals):
+    """-> the allowance windows of the grants that belong to THIS curve (its prefix up to the grant's last allowed iteration is the one the grant was given on), each cut where the granted
+    rise ends: at the last allowed iteration, plus the consecutive iterations after it whose totals keep falling (a slow recovery of the SAME rise is not a new one)"""
+    out = []
+    for g in entries if isinstance(entries, list) else []:
+        try:
+            last = int(g["last"])
+            if last >= len(vals) or (g.get("psha") is not None and g.get("psha") != _prefix_sha(vals, last)):
+                continue                                          # another curve (or a rewritten one) under the same unit: not what was granted
+            cut = last
+            while cut + 1 < len(vals) and vals[cut + 1] <= vals[cut]:
+                cut += 1
+            w = dict(g["allow"])
+            w["iter_to"] = min(int(w["iter_to"]), cut)
+            w["iter_from"], w["rise_factor"] = int(w["iter_from"]), float(w["rise_factor"])
+            out.append(w)
+        except Exception:  # noqa: BLE001 - a damaged grant is no grant
+            continue
+    return out
+
+
 def apply_plateau_allowances(rows, now, refs=None, seen=None):
     """HUB: judge every row's forwarded PLATEAU-ALLOW.json against the hub's own COORD list.  An allowed curve leaves the row (plateau evidence removed, `plateau_allowed` set); anything else leaves
     the evidence as the host computed it (or the judge's, when it differs).  The forwarded text is dropped.  Never raises.
-    GRANTS (seen['plateau_grants'], per host|unit): what was allowed stays allowed after the allowance expires or its file goes: the plain evidence is sticky, so without this a run that rose inside
-    the window and then fully recovered was cancelled for that rise one minute after expiry.  A grant covers only the iterations already allowed (the window is cut at the last one); a NEW rise
-    after expiry cancels.  Grants are dropped 3 days after they were last seen."""
-    grants = seen.setdefault("plateau_grants", {}) if isinstance(seen, dict) else {}
-    try:
-        for k in [k for k, g in grants.items() if not isinstance(g, dict) or now - float(g.get("t", 0)) > 3 * 86400]:
+    GRANTS (seen['plateau_grants'], per host|unit|container, a list of entries): what was allowed stays allowed after the allowance expires, its file goes, or a RENEWED allowance with another
+    window replaces it (the union is judged): the plain evidence is sticky, so without this a run that rose inside the window and then recovered was cancelled for that rise one minute after
+    expiry.  A grant covers the iterations already allowed plus the consecutive falling iterations of the same rise (never a new rise), only on the curve it was given on (prefix hash), only
+    for its own container.  Grants are dropped 3 days after they were last seen; damaged grant state is reset, never a reason to cancel."""
+    if isinstance(seen, dict) and not isinstance(seen.get("plateau_grants"), dict):
+        seen["plateau_grants"] = {}                               # a list / string / null there made every fresh allowance cancel
+    grants = seen["plateau_grants"] if isinstance(seen, dict) else {}
+    for k in list(grants):
+        try:
+            v = grants[k]
+            v = v if isinstance(v, list) else [v] if isinstance(v, dict) else None         # the old one-dict-per-unit form of #624 is pruned by age like the new one
+            if v is None or now - float(max(float(g.get("t", 0)) for g in v)) > 3 * 86400:
+                del grants[k]
+        except Exception:  # noqa: BLE001 - one damaged entry must not stop the pruning of the others
             del grants[k]
-    except Exception:  # noqa: BLE001
-        pass
     for r in rows:
         try:
             raw = r.pop("plateau_allow_raw", None)
             vals, kit_real, claimed = r.pop("plateau_vals", None), r.pop("plateau_kit_real", None), r.pop("plateau_allow_kit_real", None)
             if r.get("plateau_class") not in (None, DRT_PLATEAU):
                 continue
-            key = f"{r.get('host')}|{r.get('unit')}"
-            vals = vals or [int(v) for v in r.get("drt_vals") or []]
+            key = f"{r.get('host')}|{r.get('unit')}|{r.get('container')}"
+            vals = [int(v) for v in (vals or r.get("drt_vals") or [])]
             if not vals:
                 continue
             a = None
             if raw:
                 a, _ = plateau_allowance_from(raw, r.get("unit"), kit_real, now, refs, claimed_kit_real=claimed)
             fresh = a is not None
-            g = grants.get(key)
-            if a is None and r.get("unit") and isinstance(g, dict) and isinstance(g.get("allow"), dict):
-                a = dict(g["allow"], iter_to=min(int(g["allow"]["iter_to"]), int(g["last"])))        # expired or gone: only what was already allowed
-            if not a:
-                continue
-            pev, pal = drt_plateau_judge(vals, a)
+            entries = _grant_entries(grants, key, r) if r.get("unit") else None
+            extra = _grant_windows(entries, vals)
+            if a is None:
+                if not extra:
+                    continue
+                a, extra = extra[0], extra[1:]
+            pev, pal = drt_plateau_judge(vals, a, extra)
             if pal:
                 r["plateau_allowed"] = pal
                 for k in ("plateau", "plateau_class", "drc_summary"):
                     r.pop(k, None)
-                if fresh and r.get("unit") and isinstance(seen, dict):
-                    grants[key] = dict(allow=dict(a), last=max(pal["iters"]), t=now)
-                elif isinstance(g, dict):
-                    g["t"] = now
+                if r.get("unit") and isinstance(seen, dict):
+                    last = max(pal["iters"])
+                    ent = [g for g in (entries if isinstance(entries, list) else []) if isinstance(g, dict) and not (fresh and (g.get("allow") or {}).get("sha") == a.get("sha"))]
+                    if fresh:                                      # a FRESH (valid, COORD-issued) allowance: its grant is (re)written; a replayed grant window adds nothing
+                        ent.append(dict(allow={k2: a[k2] for k2 in ("unit", "kit", "registered_by", "coord_ref", "sha", "iter_from", "iter_to", "rise_factor", "best_ref") if k2 in a},
+                                        last=last, psha=_prefix_sha(vals, last), t=now))
+                    for g in ent:
+                        g["t"] = now
+                    if len(ent) > GRANT_KEEP:
+                        print(f"noprog plateau grants: {key} holds {len(ent)} grants, dropping the {len(ent) - GRANT_KEEP} oldest", file=sys.stderr)
+                    grants[key] = ent[-GRANT_KEEP:]
+                    grants.pop(f"{r.get('host')}|{r.get('unit')}", None)             # the old-form entry of this unit is now in the list form
             elif pev:
                 r["plateau"] = pev
         except Exception:  # noqa: BLE001
