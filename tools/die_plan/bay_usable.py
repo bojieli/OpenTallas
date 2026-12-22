@@ -29,8 +29,9 @@ def usable_stats(bm, metal, bays, need=2, halo=True, search_um=200.0):
     try:
         cols = BO.Columns(bm, metal)
         ok = lambda x, y: len(cols(x, y)) >= need           # the legaliser: len == 2
+        bays = sorted(set(bays))                              # a bay counts once however often a die cell sits on it
         res = dict(bays=len(bays), usable=0, one_or_more=0, unusable_distance_um=[])
-        for x, y in sorted(set(bays)):
+        for x, y in bays:
             n = len(cols(x, y))
             res["one_or_more"] += n >= 1
             if n >= need:
