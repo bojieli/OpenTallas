@@ -24,8 +24,8 @@
   "max": 1397
  },
  "DIE-BOUND.tsv": {
-  "last": 83,
-  "max": 83
+  "last": 86,
+  "max": 86
  },
  "DIE-OBLIGATION.tsv": {
   "last": 380,
@@ -88,7 +88,7 @@
   "max": 49
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 798,
-  "max": 798
+  "last": 801,
+  "max": 801
  }
 }
