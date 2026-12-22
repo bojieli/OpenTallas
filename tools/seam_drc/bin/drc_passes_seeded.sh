@@ -17,11 +17,11 @@ pass() { # name origin-shift
   $S/bin/chk.sh $D/$1/g.odb $D/$1/chk $T $M; rm -f $D/$1/g.odb; grep -q "^rc=0 " $D/$1/chk/done.txt || return 3
   echo "$want" > $D/$1/stamp; }
 pass p2 $((7 * step / 2)) || exit 3
-python3 $S/bin/passes_verdict.py $D/verdict.partial.tsv $D/p1 $D/p2/chk > $D/verdict.partial.json; rc=$?
+python3 $S/bin/passes_verdict.py --require-own $D/verdict.partial.tsv $D/p1 $D/p2/chk > $D/verdict.partial.json; rc=$?
 [ $rc = 3 ] && exit 3
 if [ $rc = 1 ] && grep -q '"pass1_undecided": [1-9]' $D/verdict.partial.json; then
   pass p3 $((7 * step / 4)) || exit 3
-  python3 $S/bin/passes_verdict.py $D/verdict.partial.tsv $D/p1 $D/p2/chk $D/p3/chk > $D/verdict.partial.json; rc=$?
+  python3 $S/bin/passes_verdict.py --require-own $D/verdict.partial.tsv $D/p1 $D/p2/chk $D/p3/chk > $D/verdict.partial.json; rc=$?
   [ $rc = 3 ] && exit 3
 fi
 [ "$(sha256sum "$P" | cut -c1-64)" = "$sha" ] || exit 3

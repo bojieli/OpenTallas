@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""passes_verdict.py [--legacy-done] OUT.tsv PASS1_DIR PASS2_DIR [PASS3_DIR ...]
+"""passes_verdict.py [--legacy-done] [--require-own] OUT.tsv PASS1_DIR PASS2_DIR [PASS3_DIR ...]
 Each dir holds c.rpt and check.log of one bare drt::check_drc run (chk.sh) on the SAME metal:
 pass 1 = database as built; pass 2 = private copy with the gcell origin moved by half a window (regrid2.py START=1995 at step 570, CLEAR=1);
 pass 3, needed only while UNDECIDED markers remain = origin moved by a quarter window (START=997). Three such passes always decide every marker:
@@ -18,7 +18,7 @@ Exit 0 = pass 1 has no REAL and no UNDECIDED marker; 1 = it has; 2 = ANOMALY: a 
 (the DRT-0033 loaded-shape counts of every pass must equal those of pass 1; otherwise no marker is dismissed, all stay UNDECIDED).
 COMPLETENESS (hard condition, exit 3 before any verdict): a pass that lost entries would turn a real marker into an ARTEFACT (it looks like
 "seen near a line in the other passes, absent in a clear pass"), so every pass dir must prove it is whole: done.txt "rc=0 markers=N ... rpt_md5=M"
-written by chk.sh after the run, N = entries in c.rpt, M = md5 of c.rpt, the last entry of c.rpt complete (ends with its bbox line), the grid line in
+written by chk.sh after the run, own=K the checker's own in-memory count (equal to N when present; --require-own makes it mandatory), N = entries in c.rpt, M = md5 of c.rpt, the last entry of c.rpt complete (ends with its bbox line), the grid line in
 check.log. Dirs from before this check (no rpt_md5) are refused unless --legacy-done is given as first argument (then rc=0 and N are checked only).
 Analysis only: this changes no count and no classifier."""
 import re, sys, json, hashlib
@@ -27,8 +27,8 @@ HI = ("M8", "M9", "Pad", "V8", "V9")
 MINCUT = re.compile(r"min(imum)?\s*-?\s*cut", re.I)  # drt names the rule "Minimum Cut" (frConstraint.cc): never dismissed
 LOCAL = ("Min Step", "Min Width", "Min Area", "Rect Only")  # rules that look at one shape only
 def clear(m): return CLEAR_HI if (m[1] in HI and m[0] not in LOCAL) else CLEAR
-LEGACY = len(sys.argv) > 1 and sys.argv[1] == "--legacy-done"
-if LEGACY: del sys.argv[1]
+LEGACY = "--legacy-done" in sys.argv[1:3]; REQ_OWN = "--require-own" in sys.argv[1:3]
+sys.argv = [a for i, a in enumerate(sys.argv) if not (i in (1, 2) and a in ("--legacy-done", "--require-own"))]
 def whole(d):
     """None if the pass dir proves a complete run, else the reason."""
     try: dn = open(d + "/done.txt").read(); rpt = open(d + "/c.rpt", "rb").read()
@@ -38,6 +38,9 @@ def whole(d):
     if m.group(1) != "0": return "done.txt rc=%s" % m.group(1)
     n = rpt.count(b"violation type:")
     if int(m.group(2)) != n: return "done.txt markers=%s but c.rpt has %d entries" % (m.group(2), n)
+    o = re.search(r" own=(-?\d+)", dn)
+    if o and int(o.group(1)) != n and not (int(o.group(1)) == -1 and n == 0): return "the checker's own count is %s, c.rpt has %d entries" % (o.group(1), n)
+    if REQ_OWN and not o: return "done.txt has no own= (the checker's own marker count)"
     h = re.search(r"rpt_md5=(\w+)", dn)
     if h and h.group(1) != hashlib.md5(rpt).hexdigest(): return "c.rpt changed after done.txt (md5)"
     if not h and not LEGACY: return "done.txt has no rpt_md5 (pre-hardening run; --legacy-done to accept the weaker check)"
