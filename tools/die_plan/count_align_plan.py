@@ -732,7 +732,49 @@ def solved_leg_um(g):
     return sum(abs(float(p) - float(q)) for p, q in zip(a, b))
 
 
-def load_start_solved(path, plan_path):
+def verify_solved_stages(parts, stages_doc, tol_um=1e-3):
+    """the solved leg list of every part must be the root-to-part chain of the PLACED stages: one leg per stage of the chain (leg i from the clock pin of
+    chain stage i, to the clock pin of stage i+1; the last leg from the last stage's pin to the part pin, which only the landing contract knows).
+    -> list of problems (empty = the legs, their number and their end points agree with the stages)"""
+    st = stages_doc.get("stages") or []
+    by_region = {s_["region"]: s_ for s_ in st}
+    by_id = {s_["id"]: s_ for s_ in st}
+    outs = defaultdict(list)
+    for o in stages_doc.get("die_outputs") or []:
+        if o.get("dst_part") in parts and o.get("stage") in by_id:
+            outs[o["dst_part"]].append(o["stage"])
+    bad = []
+    for part, legs in sorted(parts.items()):
+        if not outs.get(part):
+            bad.append(f"{part}: no placed stage feeds this part")
+            continue
+        problems = []
+        for sid in outs[part]:
+            chain, s_ = [], by_id[sid]
+            while s_ is not None and len(chain) <= len(st):
+                chain.append(s_)
+                s_ = by_region.get(s_.get("parent")) if s_.get("parent") is not None else None
+            chain.reverse()
+            pins = [c["clock_pin_xy_um"] for c in chain]
+            why = None
+            if len(legs) != len(pins):
+                why = f"{len(legs)} legs, the placed chain to stage {sid} has {len(pins)}"
+            else:
+                for i, g in enumerate(legs):
+                    exp_to = pins[i + 1] if i + 1 < len(pins) else None
+                    if any(abs(float(a) - float(b)) > tol_um for a, b in zip(g["from"], pins[i])) or \
+                            (exp_to is not None and any(abs(float(a) - float(b)) > tol_um for a, b in zip(g["to"], exp_to))):
+                        why = f"leg {i} end points differ from the placed stages of {sid}"
+                        break
+            if why is None:
+                problems = []
+                break
+            problems.append(why)
+        bad += [f"{part}: {p}" for p in problems]
+    return bad
+
+
+def load_start_solved(path, plan_path, stages_path=None):
     """--start-solved FILE (ot_start_solved/1, written from HEAD-START-SOLVE's solved stages): {schema, plan_sha256, stages_sha256 (optional, recorded),
     parts: {"<dst part>": [{"from": [x, y], "to": [x, y]}, ... the solved root-to-part legs]}} in die um (the solved tree is rebuilt, so its
     stages are not the plan's start nodes: the file is keyed by the destination part).  Fail closed (ValueError) on a missing or unreadable file,
@@ -748,6 +790,17 @@ def load_start_solved(path, plan_path):
         raise ValueError(f"--start-solved {path}: not an ot_start_solved/1 file with parts")
     if d.get("plan_sha256") != plan_sha:
         raise ValueError(f"--start-solved {path}: made for plan {str(d.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
+    if not d.get("stages_sha256"):
+        raise ValueError(f"--start-solved {path}: no stages_sha256 (the placed stages the legs were made from)")
+    if not stages_path:
+        raise ValueError("--start-solved needs --start-solved-stages (the start_stages.json the legs were made from)")
+    try:
+        sraw = open(stages_path, "rb").read()
+        sdoc = json.loads(sraw)
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--start-solved-stages {stages_path}: unreadable ({e})")
+    if hashlib.sha256(sraw).hexdigest() != d["stages_sha256"]:
+        raise ValueError(f"--start-solved {path}: stages_sha256 {d['stages_sha256'][:12]} is not the sha of {stages_path} ({hashlib.sha256(sraw).hexdigest()[:12]})")
     for port, legs in d["parts"].items():
         if not isinstance(legs, list) or not legs:
             raise ValueError(f"--start-solved {path}: part {port} has no legs")
@@ -755,7 +808,11 @@ def load_start_solved(path, plan_path):
             pts = [g.get("from"), g.get("to")] if isinstance(g, dict) else [None]
             if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts):
                 raise ValueError(f"--start-solved {path}: part {port} has a leg without finite from/to coordinates")
-    return dict(parts=d["parts"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d.get("stages_sha256"))
+    problems = verify_solved_stages(d["parts"], sdoc)
+    if problems:
+        raise ValueError(f"--start-solved {path}: {len(problems)} parts do not match the placed stages of {stages_path} (e.g. {problems[:3]})")
+    return dict(parts=d["parts"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d["stages_sha256"],
+                stages_path=str(stages_path), stages_verified_parts=len(d["parts"]))
 
 
 def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew=(0.0, 0.0), skew_clean=False,
@@ -1171,7 +1228,7 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
                              "the solved file does not describe this plan's start tree")
         hit = [e for e in edges if "solved_legs" in e]
         info["start_solved"] = dict(path=solved["path"], sha256=solved["sha256"], plan_sha256=solved["plan_sha256"],
-                                    stages_sha256=solved.get("stages_sha256"), parts=len(solved["parts"]), edges_remeasured=len(hit),
+                                    stages_sha256=solved.get("stages_sha256"), stages_path=solved.get("stages_path"), stages_verified_parts=solved.get("stages_verified_parts"), parts=len(solved["parts"]), edges_remeasured=len(hit),
                                     max_leg_um=max((e["hop_um"] for e in hit), default=None), over_max_hop=sum(e["hop_um"] > max_hop_um for e in hit))
     if data_delay is not None:
         used = {e["port"] for e in edges}
@@ -1421,6 +1478,8 @@ def add_start_tree_args(ap):
                     help="opt-in (--start-tree clock + --start-max-hop-um): ot_start_solved/1 = the solved root-to-part START legs (coordinates) per destination part; the final edge "
                          "into every listed part is re-measured from them; the file must be made for --sta-plan (sha); a missing / other-plan / unreadable file is an error; "
                          "a part that is not listed keeps the pre-solve geometry (and its reach failure)")
+    ap.add_argument("--start-solved-stages", metavar="JSON",
+                    help="the start_stages.json the --start-solved legs were made from (its sha must be the file's stages_sha256; leg count and end points per part must agree with its placed stages)")
     ap.add_argument("--start-leaf-origins", action="store_true", help="opt-in: each data START origin is a leaf of the virtual clock-node tree; needed for nested physical clock groups")
     ap.add_argument("--start-lift", action="store_true",
                     help="--start-tree clock (opt-in, HBM-CLKLOC-7): an unclean START into a region with no capture-side "
@@ -1464,7 +1523,7 @@ def check_start_tree_args(a, err):
             err("--start-max-hop-um needs --start-tree clock")
         if getattr(a, "start_data_delay", None):
             err("--start-data-delay needs --start-tree clock")
-        if getattr(a, "start_solved", None):
+        if getattr(a, "start_solved", None) or getattr(a, "start_solved_stages", None):
             err("--start-solved needs --start-tree clock")
         return
     if not (a.sta_proof and a.sta_plan):
@@ -1474,6 +1533,8 @@ def check_start_tree_args(a, err):
         err("--start-tree clock needs --sta-clock-ocv table (12.16b(iv): reset release under the same CA rule)")
     if getattr(a, "start_solved", None) and getattr(a, "start_max_hop_um", None) is None:
         err("--start-solved needs --start-max-hop-um (the reach it re-measures)")
+    if bool(getattr(a, "start_solved", None)) != bool(getattr(a, "start_solved_stages", None)):
+        err("--start-solved and --start-solved-stages go together (the legs are only believed against the placed stages)")
     if a.tree_parent:
         err("--start-tree clock and --tree-parent exclude each other (the clock tree fixes every start edge)")
 
@@ -1512,7 +1573,7 @@ def start_tree_from_args(a, rows, err):
                                           load_start_data_delay(a.start_data_delay)
                                           if getattr(a, "start_data_delay", None) else None,
                                           getattr(a, "start_lift", False),
-                                          load_start_solved(a.start_solved, a.sta_plan) if getattr(a, "start_solved", None) else None)
+                                          load_start_solved(a.start_solved, a.sta_plan, a.start_solved_stages) if getattr(a, "start_solved", None) else None)
     if native is not None:
         info["native_origin_clocks"] = native
     return edges, root, info

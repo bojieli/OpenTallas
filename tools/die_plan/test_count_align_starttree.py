@@ -538,29 +538,91 @@ def test_start_solved_missing_stage_stays_a_failure_and_unknown_port_is_an_error
         cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(dict(part, **{"nope": _leg(5)})))
 
 
-def _write_solved(tmp_path, plan_sha, parts=None, **over):
-    d = dict(schema="ot_start_solved/1", plan_sha256=plan_sha, stages_sha256="a" * 64, parts=parts or {"P1": _leg(10)}); d.update(over)
-    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f
+def _stages_doc():
+    st = [dict(id="b0", region="st:h", parent=None, clock_pin_xy_um=[0.0, 0.0]),
+          dict(id="b1", region="st:h0", parent="st:h", clock_pin_xy_um=[100.0, 0.0]),
+          dict(id="b2", region="st:h00", parent="st:h0", clock_pin_xy_um=[200.0, 0.0])]
+    return dict(schema="ot_start_stages/1", stages=st, die_outputs=[dict(dst_part="P1", stage="b2")])
 
 
-def test_load_start_solved_fails_closed(tmp_path):
-    plan = tmp_path / "plan.json"; plan.write_text("{\"a\":1}"); sha = hashlib.sha256(plan.read_bytes()).hexdigest()
-    ok = cap.load_start_solved(_write_solved(tmp_path, sha), plan)
-    assert ok["plan_sha256"] == sha and ok["sha256"] == hashlib.sha256((tmp_path / "solved.json").read_bytes()).hexdigest() and ok["stages_sha256"] == "a" * 64
+GOOD_LEGS = [{"from": [0.0, 0.0], "to": [100.0, 0.0]}, {"from": [100.0, 0.0], "to": [200.0, 0.0]}, {"from": [200.0, 0.0], "to": [250.0, 10.0]}]
+
+
+def _mk(tmp_path, parts=None, stages_mut=None, **over):
+    """-> (solved file, plan file, stages file): a consistent trio unless overridden"""
+    plan = tmp_path / "plan.json"; plan.write_text("{\"a\":1}")
+    sd = _stages_doc()
+    if stages_mut: stages_mut(sd)
+    stages = tmp_path / "start_stages.json"; stages.write_text(json.dumps(sd))
+    d = dict(schema="ot_start_solved/1", plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest(),
+             stages_sha256=hashlib.sha256(stages.read_bytes()).hexdigest(), parts=parts if parts is not None else {"P1": GOOD_LEGS})
+    d.update(over)
+    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f, plan, stages
+
+
+def test_load_start_solved_accepts_a_consistent_trio_and_records_the_stages(tmp_path):
+    f, plan, stages = _mk(tmp_path)
+    ok = cap.load_start_solved(f, plan, stages)
+    assert ok["stages_sha256"] == hashlib.sha256(stages.read_bytes()).hexdigest() and ok["stages_verified_parts"] == 1 and ok["stages_path"] == str(stages)
+    assert ok["sha256"] == hashlib.sha256(f.read_bytes()).hexdigest() and ok["plan_sha256"] == hashlib.sha256(plan.read_bytes()).hexdigest()
+
+
+def test_load_start_solved_fails_closed_on_the_file(tmp_path):
+    f, plan, stages = _mk(tmp_path)
     with pytest.raises(ValueError, match="made for plan"):                       # another plan's sha
-        cap.load_start_solved(_write_solved(tmp_path, "b" * 64), plan)
+        cap.load_start_solved(_mk(tmp_path / "a" if (tmp_path / "a").mkdir() is None else tmp_path, plan_sha256="b" * 64)[0], plan, stages)
     with pytest.raises(ValueError, match="unreadable"):                          # missing file
-        cap.load_start_solved(tmp_path / "none.json", plan)
+        cap.load_start_solved(tmp_path / "none.json", plan, stages)
     with pytest.raises(ValueError, match="unreadable"):                          # missing plan
-        cap.load_start_solved(_write_solved(tmp_path, sha), tmp_path / "noplan.json")
-    with pytest.raises(ValueError, match="ot_start_solved/1"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, schema="x/1"), plan)
-    with pytest.raises(ValueError, match="no legs"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": []}), plan)
-    with pytest.raises(ValueError, match="finite"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": [{"from": [0, 0], "to": [float("nan"), 1]}]}), plan)
-    with pytest.raises(ValueError, match="finite"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": [{"from": [0, 0]}]}), plan)
+        cap.load_start_solved(f, tmp_path / "noplan.json", stages)
+    for k, (kw, msg) in enumerate(((dict(schema="x/1"), "ot_start_solved/1"), (dict(parts={"P1": []}), "no legs"),
+                    (dict(parts={"P1": [{"from": [0, 0], "to": [float("nan"), 1]}]}), "finite"), (dict(parts={"P1": [{"from": [0, 0]}]}), "finite"))):
+        sub = tmp_path / f"v{k}"; sub.mkdir()
+        g, p, s = _mk(sub, **kw)
+        with pytest.raises(ValueError, match=msg):
+            cap.load_start_solved(g, p, s)
+
+
+def test_stages_sha256_is_required_and_must_be_the_sha_of_the_stages_given(tmp_path):
+    f, plan, stages = _mk(tmp_path)
+    d = json.loads(f.read_text()); del d["stages_sha256"]; f.write_text(json.dumps(d))
+    with pytest.raises(ValueError, match="no stages_sha256"):                    # missing: never a PASS
+        cap.load_start_solved(f, plan, stages)
+    d["stages_sha256"] = "c" * 64; f.write_text(json.dumps(d))
+    with pytest.raises(ValueError, match="is not the sha of"):                   # another stages file than the one given
+        cap.load_start_solved(f, plan, stages)
+    f2, plan2, stages2 = _mk(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)
+    with pytest.raises(ValueError, match="--start-solved-stages"):               # no stages given alongside
+        cap.load_start_solved(f2, plan2, None)
+    with pytest.raises(ValueError, match="unreadable"):
+        cap.load_start_solved(f2, plan2, tmp_path / "nostages.json")
+
+
+def test_legs_must_match_the_placed_stages_in_number_and_end_points(tmp_path):
+    n = [0]
+    def run(parts=None, mut=None):
+        n[0] += 1; sub = tmp_path / f"c{n[0]}"; sub.mkdir()
+        f, plan, stages = _mk(sub, parts=parts, stages_mut=mut)
+        return cap.load_start_solved(f, plan, stages)
+    run()                                                                          # the control passes
+    with pytest.raises(ValueError, match="2 legs, the placed chain"):             # one leg fewer than the chain
+        run(parts={"P1": GOOD_LEGS[:2]})
+    with pytest.raises(ValueError, match="4 legs"):                                # one leg more
+        run(parts={"P1": GOOD_LEGS + [{"from": [250.0, 10.0], "to": [260.0, 10.0]}]})
+    moved = [dict(g) for g in GOOD_LEGS]; moved[1] = {"from": [100.0, 0.0], "to": [200.0, 5.0]}
+    with pytest.raises(ValueError, match="leg 1 end points differ"):               # a middle end point is not the placed pin
+        run(parts={"P1": moved})
+    start = [dict(g) for g in GOOD_LEGS]; start[0] = {"from": [1.0, 0.0], "to": [100.0, 0.0]}
+    with pytest.raises(ValueError, match="leg 0 end points differ"):
+        run(parts={"P1": start})
+    last = [dict(g) for g in GOOD_LEGS]; last[2] = {"from": [201.0, 0.0], "to": [250.0, 10.0]}
+    with pytest.raises(ValueError, match="leg 2 end points differ"):               # the last leg must start at the last placed stage
+        run(parts={"P1": last})
+    with pytest.raises(ValueError, match="no placed stage feeds"):                 # a part no placed stage feeds
+        run(parts={"P1": GOOD_LEGS, "P9": GOOD_LEGS})
+    def move_stage(sd): sd["stages"][1]["clock_pin_xy_um"] = [100.0, 3.0]          # the placed stage moved: the old leg list is wrong
+    with pytest.raises(ValueError, match="end points differ"):
+        run(mut=move_stage)
 
 
 def test_start_solved_cli_needs_clock_tree_and_reach(tmp_path):
