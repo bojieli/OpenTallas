@@ -5471,3 +5471,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 12.3 h: no stage log, cpu idle 0.01 cores, job 12.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 11.6 h: no stage log, cpu idle 0.0 cores, job 11.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 12.3 h: no stage log, cpu idle 0.0 cores, job 12.3 h (hung)
+- 2026-12-22 07:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-22 07:52 PST: 197 running jobs, PROGRESSING 180, PLATEAU 2, SLOW 7, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 74.0 h job 74.2 h: last event 73.8 h ago, log write 73.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 72.1 h job 72.5 h: last event 71.8 h ago, log write 71.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS intel3 gen 5_2_route stage 31.1 h job 32.3 h: drt_violations best 1652 last 3972 rows 21 window-gain 0.0%; stagnant 13.5 h; last event 1.3 h ago, log write 1.5 h ago (1835 lines)
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 17.6 h job 17.6 h: no new meaningful log line for 17.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 17.6 h job 17.6 h: no new meaningful log line for 17.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 60.5 h: no stage log, cpu idle 0.0 cores, job 60.5 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 12.6 h: no stage log, cpu idle 0.0 cores, job 12.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 13.3 h: no stage log, cpu idle 0.0 cores, job 13.3 h (hung)
