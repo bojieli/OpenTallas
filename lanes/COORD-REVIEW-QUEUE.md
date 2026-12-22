@@ -86686,3 +86686,5 @@ intel3: ok
 - OPS-LANE 17:10 PST trend: intel3 scratch2 292871 MB.
 - OPS-LANE 17:10 PST epyc13 canary 256 MB dsync: 1.387792157 s
 - 2026-12-21 17:11 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797901860 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 17:12 PST trend: epyc10 scratch2 605597 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
+- 2026-12-21 17:13 PST DONE 17:13 hourly: 641 any / 503 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
