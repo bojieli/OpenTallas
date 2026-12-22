@@ -96,8 +96,12 @@ PIN_ALIASES = {
 COORD_DIR = pathlib.Path(os.environ.get('OT_COORD_DIR') or pathlib.Path(__file__).resolve().parent.parent)
 # PARITY 12-22 (TOOLFIX): every lane table (COUNT-DO-NOT-COUNT, -REVOKED, -CREDIT, -STRAP-EVIDENCE, RETIRED_SIGNOFFS, COUNT-DIRECT ...) is read below COORD_DIR.  Run from rt/current this file's
 # parent.parent is the rt tree, which holds no lanes/: every table then read as EMPTY (a dry run counted 38 held units).  OT_COORD_DIR (count_hourly sets it) names the coordination checkout.
-if not (COORD_DIR / 'lanes').is_dir():
-    print('WARN release_tree_plan: %s has no lanes/ -- set OT_COORD_DIR to the coordination checkout; every lane table reads empty' % COORD_DIR, file=sys.stderr)
+
+
+def require_lanes():
+    """a counter whose coordination directory has no lanes/ reads every hold table as EMPTY and counts every held unit: stop, never warn"""
+    if not (COORD_DIR / 'lanes').is_dir():
+        raise SystemExit('release_tree_plan: STOP: %s has no lanes/ -- set OT_COORD_DIR to the coordination checkout (every hold table would read empty and every held unit would count)' % COORD_DIR)
 WAVE_CFG = pathlib.Path(os.environ.get('OT_COUNT_WAVE_CFG') or COORD_DIR / 'autopilot' / 'kit_wave.json')
 WAVE_STAGES = pathlib.Path(os.environ.get('OT_COUNT_WAVE_STAGES') or COORD_DIR / 'autopilot' / 'kit_wave_stages.tsv')
 PLAN_INDEX = pathlib.Path(os.environ.get('OT_COUNT_PLAN_INDEX') or CACHE.with_name('release_tree_plan_index.json'))
@@ -816,6 +820,19 @@ def split_mgd(recs, done, failed=frozenset()):
         else:
             kept.append(r)
     return kept, gone
+
+
+def split_ported_holds(recs, coord=None):
+    """the hub counter's holds that follow COUNT-DO-NOT-COUNT, in its order: merged DRC (a database with ANY FAIL / LANDING-FAIL row is held, as the flat counter does; a PASS or an
+    owner-accepted deck-only FAIL (#639) releases a record that needs the check; waivers are NOT read here), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
+    coord = pathlib.Path(coord or COORD_DIR)
+    gate = _mdrc_gate()
+    mgd_file = coord / gate.VERDICTS
+    recs, gone = split_mgd(recs, gate.load_passed(mgd_file) | gate.load_deck_only(mgd_file), gate.load_failed(mgd_file))
+    held = list(gone)
+    recs, gone = split_pc_unchecked(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
+    recs, gone = split_wrong_outline(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
+    return recs, held
 
 
 def revoked_module(m, rows):
@@ -2150,6 +2167,7 @@ def inherit_credit(die, st, tm, rows, ok=inherit_record_ok):
 
 
 def refresh(log=lambda *a: None, old=None):
+    require_lanes()
     errs = []
     for g in sweep_stale_tmp():
         log('removed stale scratch dir %s' % g)
@@ -2276,13 +2294,7 @@ def refresh(log=lambda *a: None, old=None):
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
         recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
-        mgd_file = COORD_DIR / _mdrc_gate().VERDICTS
-        recs, gone = split_mgd(recs, _mdrc_gate().load_passed(mgd_file), _mdrc_gate().load_failed(mgd_file))
-        res['retired_records'] += gone
-        recs, gone = split_pc_unchecked(recs)
-        res['retired_records'] += gone
-        recs, gone = split_wrong_outline(recs)
-        res['retired_records'] += gone
+        recs, gone = split_ported_holds(recs); res['retired_records'] += gone
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()

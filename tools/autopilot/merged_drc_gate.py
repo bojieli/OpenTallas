@@ -226,9 +226,11 @@ def load_deck_only(path):
 
 
 def load_failed(path):
-    """the routed databases whose LATEST decisive verdict is a FAIL / LANDING-FAIL (a later PASS of the same database replaces the hold; the ledger is
-    append-only, file order is time order): every record of such a database is a known defect, whatever directory it sits in"""
-    return {odb for odb, f in latest_verdicts(_rows(path)).items() if f[5] in ("FAIL", "LANDING-FAIL")}
+    """the routed databases with ANY FAIL / LANDING-FAIL row, as the hub's flat counter holds them (a later PASS of the same database does not release it: that is a separate change with its
+    own evidence), except the databases whose deck-only FAIL the owner accepted (deck_free, #639): every record of such a database is a known defect, whatever directory it sits in"""
+    rows = _rows(path)
+    freed = {f[0] for f in deck_only_rows(rows)}
+    return {f[0] for f in rows if f[5] in ("FAIL", "LANDING-FAIL") and f[0]} - freed
 
 
 def load_passed(path):

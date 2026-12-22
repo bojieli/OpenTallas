@@ -135,6 +135,8 @@ def stored_mgd_need(e):
     """OWNER 11-30: the record sha of a stored sign-off that counts only with a merged-DRC PASS, else None.  The store's scan fields never carried
     it, so every stored record of a new macro block counted without the check (RECORDS 12-01).  Only records generated since the rule are decoded."""
     gen = str((e.get("scan") or {}).get("generated") or e.get("generated") or "")
+    if not re.match(r"\d{4}-\d{2}-\d{2}", gen):
+        return e["id"]            # no readable date: the rule's start cannot be ruled out, so the record needs the check (fail closed; the hub's flat copy let it count)
     if gen < "2026-11-29":
         return None
     try:

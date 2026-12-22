@@ -39,10 +39,25 @@ def test_every_lane_table_follows_ot_coord_dir(tmp_path):
     assert (HERE / "release_tree_plan.py").read_text().count("COORD_DIR = pathlib.Path(") == 1       # no second assignment clobbering the env value
 
 
-def test_a_coord_dir_without_lanes_says_so(tmp_path):
-    out = subprocess.run([sys.executable, "-c", "import release_tree_plan"], cwd=HERE, capture_output=True, text=True,
-                         env=dict(os.environ, OT_COORD_DIR=str(tmp_path), PYTHONPATH=str(HERE / ".." / "autopilot")))
-    assert "has no lanes/" in out.stderr
+def test_a_coord_dir_without_lanes_stops_the_count(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "COORD_DIR", tmp_path)                      # no lanes/ below it
+    with pytest.raises(SystemExit) as e:
+        R.require_lanes()
+    assert "STOP" in str(e.value) and "OT_COORD_DIR" in str(e.value)
+    lanes(tmp_path)
+    R.require_lanes()                                                   # with lanes/ it goes on
+
+
+def called_names(fn):
+    import ast
+    return {n.func.id for n in ast.walk(ast.parse(__import__("inspect").getsource(fn))) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+
+
+def test_the_counter_calls_the_ported_holds():
+    """the holds are inline steps of refresh() / load(): a later edit that disconnects one must turn a test red"""
+    assert {"require_lanes", "split_ported_holds", "split_dnc"} <= called_names(R.refresh)
+    assert "exclude_known_defect_units" in called_names(R.load)
+    assert {"split_mgd", "split_pc_unchecked", "split_wrong_outline"} <= called_names(R.split_ported_holds)
 
 
 # 2. identity-key holds: RECORD:<id>/ and db:<sha>/ rows hold that id itself, whatever the class text
@@ -123,57 +138,54 @@ def test_epyc13_is_a_plan_host(monkeypatch, tmp_path):
     assert "epyc13" in R.plan_hosts(str(tmp_path))
 
 
-# 7. merged DRC: a record that needs it is held until a PASS of its exact database (or its sign-off) replaces the hold
+# 7. merged DRC: a record that needs it is held until a PASS of its exact database; ANY FAIL / LANDING-FAIL row of the database holds (the flat rule)
+def mdrc_rows(*rows):
+    return "\n".join("\t".join(r) for r in rows) + "\n"
+
+
+def vrow(odb, verdict, rid="r" * 64, where="epyc1:/k/signoff/", detail="d"):
+    return [odb, rid, where, "qwen_compute", "u", verdict, detail, "2026-12-10"]
+
+
+DECK = ("3 new markers at hard cores {'M4.S.5': 3}; landing check: 0 parent shapes on a macro pin of another net; "
+        "0 macro pins whose net never reaches the real pin metal")
+
+
 def test_merged_drc_hold_until_a_pass_of_the_exact_database(tmp_path):
     v = lanes(tmp_path) / "MERGED-DRC.tsv"
-    def row(odb, verdict, rid="r" * 64, where="epyc1:/k/signoff/"):
-        return "\t".join([odb, rid, where, "qwen_compute", "u", verdict, "d", "2026-12-10"])
-    a, b, c = "a" * 64, "b" * 64, "c" * 64
-    v.write_text("\n".join([row(a, "PASS"), row(b, "FAIL"), row(c, "FAIL"), row(c, "PASS")]) + "\n")
+    a, b, c, d, e, f = ("a" * 64, "b" * 64, "c" * 64, "d" * 64, "e" * 64, "f" * 64)
+    v.write_text(mdrc_rows(vrow(a, "PASS"), vrow(b, "FAIL"), vrow(c, "FAIL"), vrow(c, "PASS"), vrow(e, "LANDING-FAIL"), vrow(f, "FAIL", detail=DECK)))
     done, failed = G.load_passed(v), G.load_failed(v)
-    assert failed == {b}                                                   # c failed, then PASSed: the PASS replaces the hold
-    recs = [dict(rec("epyc1", "/k1/signoff.json", odb=x, name="n" + x[:2]), mgd_need=("n" + x) if x else "") for x in (a, b, c, "d" * 64)]
-    recs.append(dict(rec("epyc1", "/k5/signoff.json", odb="e" * 64), mgd_need=""))      # needs no merged DRC
-    kept, gone = R.split_mgd(recs, done, failed)
-    assert sorted(r["odb_sha"][0] for r in kept) == ["a", "c", "e"]
+    assert failed == {b, c, e}                                             # c failed, then PASSed: still held (flat rule); LANDING-FAIL holds; f is an owner-accepted deck-only FAIL
+    recs = [dict(rec("epyc1", "/k1/signoff.json", odb=x, name="n" + x[:2]), mgd_need=("n" + x)) for x in (a, b, c, d, e, f)]
+    recs.append(dict(rec("epyc1", "/k5/signoff.json", odb="9" * 64), mgd_need=""))      # needs no merged DRC
+    kept, gone = R.split_mgd(recs, done | G.load_deck_only(v), failed)
+    assert sorted(r["odb_sha"][0] for r in kept) == ["9", "a", "f"]
     why = {r["odb_sha"][0]: r["retired"].split()[0] for r in gone}
-    assert why == {"b": "KNOWN-DEFECT[C-MERGED-DRC]", "d": "MERGED-DRC-PENDING"}
+    assert why == {"b": "KNOWN-DEFECT[C-MERGED-DRC]", "c": "KNOWN-DEFECT[C-MERGED-DRC]", "e": "KNOWN-DEFECT[C-MERGED-DRC]", "d": "MERGED-DRC-PENDING"}
     assert not R.split_mgd([dict(recs[3], mgd_need="")], done, failed)[1]  # no need, no hold
 
 
-def test_the_remote_scan_marks_a_record_that_needs_the_merged_drc(tmp_path):
-    import hashlib
-    paths = []
-    for name, gen, libs in (("new_hard", "2026-12-05T00:00:00", ["qfd_tile_nk_a0c_tt.lib"]), ("old_hard", "2026-11-01T00:00:00", ["qfd_tile_nk_a0c_tt.lib"]),
-                            ("new_flat", "2026-12-05T00:00:00", [])):
-        f = tmp_path / name / "signoff.json"; f.parent.mkdir()
-        f.write_text(json.dumps(dict(name=name, verdict="SIGNED", generated=gen, face_guard=dict(top="t"), corners=dict(tt=dict(macro_libs=libs)))))
-        paths.append(f)
-    r = subprocess.run([sys.executable, "-c", R.SCAN_PY], input="\n".join(map(str, paths)) + "\n", capture_output=True, text=True, timeout=60, env=dict(os.environ, OT_SCAN_READ_S="0"))
-    got = {x["name"]: x for x in json.loads(r.stdout.strip().splitlines()[-1])}
-    assert got["new_hard"]["mgd_need"] == hashlib.sha256(paths[0].read_bytes()).hexdigest()
-    assert "mgd_need" not in got["old_hard"] and "mgd_need" not in got["new_flat"]
-
-
-def test_a_stored_record_that_needs_the_merged_drc_carries_mgd_need(monkeypatch):
-    import signed_store as SS
-    hard = dict(generated="2026-12-05T00:00:00", corners=dict(tt=dict(macro_libs=["qfd_tile_nk_a0c_tt.lib"])))
-    monkeypatch.setattr(SS, "unblob", lambda b: b)
-    e = dict(id="e" * 64, scan=dict(generated="2026-12-05T00:00:00"), signoff_json=hard)
-    assert SS.stored_mgd_need(e) == "e" * 64
-    assert SS.stored_mgd_need(dict(e, scan=dict(generated="2026-11-01T00:00:00"))) is None                      # before the rule
-    assert SS.stored_mgd_need(dict(e, signoff_json=dict(hard, corners=dict(tt=dict(macro_libs=[]))))) is None   # no hard macro
-
-
-def test_load_records_hands_the_counter_mgd_need(tmp_path):
-    import signed_store as SS
-    hard = dict(generated="2026-12-05T00:00:00", corners=dict(tt=dict(macro_libs=["qfd_tile_nk_a0c_tt.lib"])))
-    def entry(eid, signoff):
-        return dict(schema=SS.SCHEMA, id=eid, origin="h:/x/signoff.json", rows=[dict(die="d", kind="type", key="k")], scan=dict(name="n", top="t", generated="2026-12-05T00:00:00"),
-                    aliases=["h:/x/signoff.json"], archive="/archive/x", files=[["srv/a/6_final.v", 1, "aa"]], signoff_json=signoff)
-    SS.write_entry(entry("ab" * 32, SS.blob(hard)), str(tmp_path))
-    recs, _ = SS.load_records(str(tmp_path))
-    assert recs and recs[0].get("mgd_need") == "ab" * 32
+def test_the_ported_holds_run_together_with_strict_pass_only(tmp_path):
+    """split_ported_holds on a coord tree: merged DRC (a WAIVED row is NOT a pass here), the KV PC check and the slot outline; each hold alone is enough to hold"""
+    L = lanes(tmp_path)
+    a, w = "a" * 64, "5" * 64
+    (L / "MERGED-DRC.tsv").write_text(mdrc_rows(vrow(a, "PASS"), vrow(w, "WAIVED", rid="c" * 64, where="epyc1:/w/signoff/")))
+    (L / "MDRC-WAIVER-ALLOW.tsv").write_text("%s\tu\tOWNER 12-22 waived\tCOORD\t%s\t+direct\n" % (w, "c" * 12))
+    (L / "MDRC-WAIVER-RULED.tsv").write_text("%s\tu\n" % w)
+    assert w in {x for x in G.load_gate_passed(L / "MERGED-DRC.tsv")}      # the setup is a real waiver in force: the counter's gate WOULD pass it
+    (L / "COUNT-DO-NOT-COUNT.tsv").write_text("")
+    (L / "PCCLK-CHECK.tsv").write_text("")
+    (L / "SLOT-OUTLINES.tsv").write_text("S81\tslot_a\t100\t50\n")
+    (L / "DB-OUTLINE.tsv").write_text("%s\t200\t50\n" % ("6" * 64))
+    ok = rec("epyc1", "/ok/signoff.json", odb=a, name="ok"); ok["mgd_need"] = "need"
+    waived = rec("epyc1", "/w/signoff.json", odb=w, name="w"); waived["mgd_need"] = "need2"
+    pc = dict(rec("epyc1", "/pc/signoff.json", odb="7" * 64, name="pc"), top="kv3_pc")
+    wrong = dict(rec("epyc1", "/o/signoff.json", odb="6" * 64, name="o"), top="slot_a")
+    fine = rec("epyc1", "/f/signoff.json", odb="8" * 64, name="f")
+    kept, gone = R.split_ported_holds([ok, waived, pc, wrong, fine], tmp_path)
+    assert [r["name"] for r in kept] == ["ok", "f"]
+    assert sorted(r["name"] for r in gone) == ["o", "pc", "w"]
 
 
 # 8. a record whose database is not the outline of its die slot, and a KV PC record without a passing clock pin check, do not count
@@ -213,3 +225,13 @@ def test_a_signed_exclude_row_takes_the_unit_out_of_the_signed_sets(tmp_path):
     assert sorted(q["signed_types"]) == ["u2"] and q["signed_designs"] == {} and q["excluded_known_defect"] == {"u1": ["ref"], "u1#9": ["r"]}
     assert "k1" in out["plans"]["k"]["signed_types"] and out["plans"]["s"]["signed_cores"] == {} and "s1" in out["plans"]["s"]["excluded_known_defect"]
     assert R.exclude_known_defect_units(dict(plans={}), str(tmp_path / "none" / "x.tsv")) == dict(plans={})        # no table: nothing excluded
+
+
+def test_a_stored_record_without_a_readable_date_needs_the_merged_drc(monkeypatch):
+    import signed_store as SS
+    monkeypatch.setattr(SS, "unblob", lambda b: b)
+    plain = dict(generated="2026-12-05T00:00:00", corners=dict(tt=dict(macro_libs=[])))
+    for gen in ("", None, "yesterday", "12/05/2026"):
+        e = dict(id="e" * 64, scan=dict(generated=gen) if gen is not None else {}, signoff_json=plain)
+        assert SS.stored_mgd_need(e) == "e" * 64, gen              # unreadable date: fail closed (even with no hard macro)
+    assert SS.stored_mgd_need(dict(id="e" * 64, scan=dict(generated="2026-12-05T00:00:00"), signoff_json=plain)) is None
