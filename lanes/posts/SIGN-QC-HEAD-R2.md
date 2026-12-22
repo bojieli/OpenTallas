@@ -1892,3 +1892,14 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
    - My own r92_resign.sh had the dropped form. Its only finished run was hd_turn_a b3cef4d1, exported deliberately anyway, so there was no stray export.
    - Spool check now: no stray SIGN-QC-HEAD-R2 entries (epyc10 holds 3 entries of KV-PV-REBUILD/CODEX-VISUAL; epyc13 holds 2 others).
    - Fix (Codex is limited until 12-27, so a Claude lane): add OT_AUTO_EXPORT (and OT_AUTO_EXPORT_SPOOL) to ot-run's allow-list, with a test that a remote job sees OT_AUTO_EXPORT=0. A small PR; I can take it if COORD assigns.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: hd_spn ARM 3 FALSIFIER HIT. Option (ii) does NOT fix DRT-1231; the guide hypothesis is WRONG. hd_spn STOPPED (no more tries)
+- Arm 3 (rt pinned 6b2a267b0107, plan 1 marker / 1 net): guide_patch applied. OT_GUIDE_SNAP: 127375 nets snapshotted, and ALL 127375 non-selected nets' guides cleared before detailed_route.
+  Yet route.log:371 `[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point` (route.tcl line 255 = ot_eco_detailed_route). No routed db. Restore never reached, nothing written outside the run dir.
+- So neither the freeze (arm 2) nor the stored guides (arm 3) cause it. My 13:0xZ "reading" is RETRACTED as well.
+  Still true (measured): pin_access finds 12 access points for clk_t33. The failure is inside the detailed router's own per-net access selection for that BTerm under the incremental ECO route. I cannot localise it further without a router-internal trace.
+- Consequences:
+  - hd_spn goes back to the repair list for a non-frozen method (e.g. a full-flow DRC fix of its owning type).
+  - The tap screen's "affected" flag (guides under obstructions) is NOT a validated predictor. The 4 units flagged (cbf_q11, slw_st_a_v1, sle_st_a_v2, sle_sc_v3) have no proven frozen-ECO path.
+  - Even sle_sc_v2 (screen clean) carries the same unexplained DRT-1231 risk (169 CLOCK-BTerm nets): if COORD GOes it, run it as a registered evidence arm with DRT-1231 as an immediate falsifier.
+- What would localise it: a DRT debug run on the counted db with the ECO setup and `detailed_route_debug -net clk_t33` / pin-access debug output (one router run, about 30-60 min, 48 GB). COORD's call; nothing launched.
