@@ -35,3 +35,20 @@
   | s_4N_x06 | slice_station__t48 | yes | YES | 2a3ee84beba4 | 1442.88 -> 2047.68 x 319.68 |
   Not counted (stage1 no): svc_8 svc_lo_dsdv_svc_rs__t4 (the target), s_3N_L0 ot_s81sl_kv_leaf__t2, s_4S_C dsdv_slice_c3x_C__t1, s_4N_C dsdv_slice_c1x_C__t5. phy_hbm phy__t1 8717.76 -> 9322.56 x 1226.88 has no S81 row in STAGE1-TALLY.
   So the interior cut reshapes 13 counted types (2 of them signed: slice_station__t17 and __t48). That consequence is COORD's / COUNT-AUDIT's call; the slot-edge cut (2f3846a4) touches the same 16 straddlers (all but svc_9), so ONLY svc_9 is added by the interior cut. Second step x +1209.6 (slot 2721.6 wide = 1.8x slot area, die 34240.32 x 25980.48 = 34.24 mm, 0.24 mm over the reticle): rs__t1 (epyc10) and rs__t5 (epyc14) chains running.
+- 2026-12-22 PLAN-GROWTH-4 UPDATE 3 (dated entry; all numbers EXTRACTED from the tool logs named; nothing is READY, nothing handed over).
+  INTERIOR-CUT TABLE (+604.8 x-only, mid-slot cut = slot x0 + 751.68, cutstretch + seal_rows 564c48fa + patched path_respace 64818adb --no-add, die 33635.52 x 25980.48, target area +40.0 %: 1512 -> 2116.8 wide at unchanged height):
+  | unit | cut x | partitions shifted / reshaped (incl. slot) | lanes over | unresolved | sealed plan sha256 | host |
+  | rs__t2 | 14299.2 | 218 / 18 | 0 | 0 | f16ee925692da0d31170fad3fee7879ca188285d4c08e195351792a11e62e213 | epyc10 |
+  | rs__t3 | 15811.2 | 202 / 18 | 0 | 0 | e819331d0f70ede076247e1f205ae33490cdeddf34edea2afa2852302079e407 | epyc10 |
+  | rs__t4 | 17781.12 | 185 / 18 | 0 | 0 | b299c3bd34fe5d0254eeeb042faa92cc8d85b25eaae36f428b1925868a246a24 | epyc13, epyc9 |
+  | rs__t6 | 20407.68 | 152 / 18 | 0 | 0 | 68952aec6ac18753da04b791747c2d2933e5f4af3e7392d96a36230c0170323e | epyc10 |
+  | rs__t7 | 21919.68 | 133 / 18 | 0 | 0 | bb3830f3caef69699e3023b6cddecf4c4bb210cf099dc0d6fee1aabfd18e9f54 | epyc14 |
+  | rs_w__t1 | 11249.28 | 255 / 18 | 0 | 0 | 840d2aa1fd045a29c63d9882ec53dac6e09832b5564628586673f1ec2890bb1e | epyc14 |
+  Slot-edge cuts: rs__t1 0 over (3433e374), rs__t5 0 over (e514389b); rs__t2/t3/t6/t7/t1w need adds (S81-SVC-PLAN's station adds); rs__t4 1 unresolved (attn__svc_11__svc_5). S81-SVC-PLAN withdrew its attn block marks for rs__t2 x 14299.2 and rs__t3 x 15811.2 (they clear). Added stations: 0 in every row (--no-add).
+  SECOND STEP (+1209.6, slot 2721.6 wide = +80 % slot area, die 34240.32 x 25980.48 = 34.24 mm, 0.24 mm over the 34 mm reticle): rs__t5 slot-edge 0 over (3dcde785616e4f2eeec9d39af903ecc879a7a5a7e41fba11fd3679736c1e571b, epyc14); rs__t1 slot-edge 1 needs_add (8a3b2d79a68edcd3794aeb69ce782828f99ef17628c89cf9fb0489e8cc80df53, epyc10). Not gated.
+  GATE FAILURES (row_gate merge row; first two under rt dcdb0ae28da3, which has no 13-layer generation: verdicts NOT usable for the composite, failures still plan-level):
+  - rs__t5 slot-edge (epyc14 gate_t5_x605/ROW-READY.json): NOT-READY at G0: 96 errors, 44 blocking = pg_domain 36 + die_io 6 + geometry 2 (leaf t62 ft3/ft6 stations vs macro u_lf.u_vsw: base status not checked). The serdes partitions lk_ES0/ES1/EN0..EN3 shift +604.8 but die.io[*] windows and die.pg.domains[*] rects (phy_lk_*) do not. Also normalize could not legalise landremap for 12 straddler types.
+  - rs__t4 interior cut (epyc10 gate_t4cx_x605): NOT-READY at normalize: landremap not legalised for dsdv_slice_c1x_C__t5, dsdv_slice_c3x_C__t1, ot_s81sl_kv_leaf__t2, leaf t36, t39, t41, t43, t44__clf6cf8492, slice_station__t48; 'repriced lane transport requires explicit --types all'.
+  - rs__t4 interior cut under rt 395038ab57c8 (epyc9 gate9_t4cx_x605, unit oth-ubuntu-2186829-1797912968): running at the time of writing.
+  - rs__t1 slot-edge (epyc13, dcdb): running, not usable.
+  NEEDED: S81-SVC-PLAN's opt-in die-row shift pass (COORD GO) for io windows and pg_domain rows of shifted serdes partitions; landremap probe (rs__t4 cut at x 16632.0 avoids the s_4 column, chain running on epyc14, tag t4pr_x605; its straddlers are the s_3 column + bk_sel + phy_hbm + seqhost + svc_9_att); gating with --types all. Counted types touched by the rs__t4 interior cut: 13 (list in UPDATE 2). Reset identity unproven for every plan.
