@@ -830,11 +830,11 @@ def test_braced_tcl_master_names_are_made_plain():
 
 def test_slw_st_a_v2_control_lines_from_the_real_session_refuse():
     """the LINK lines the session printed on slw_st_a_v2__clf4365a62 (sobase_orig, db ee9bc57c97b7, epyc14 12-22): bt2 x4 has no liberty cell"""
-    lines = ("SO LINK 2354469 159960 159952 4 4\\nSO LINK_UNLINKED sta_region_nb0_h15_n9_s11_bt2:4:u_bound.u_u_r0\\n"
-             "SO LINK_EMPTY {ot_sram_1r1w_128x256_m1_r2c2:4:u_bound.u_u_btab.u_bt.u_core.g_btb\\\\[0\\\\].u_m}")
+    lines = ("SO LINK 2354469 159960 159952 4 4\nSO LINK_UNLINKED sta_region_nb0_h15_n9_s11_bt2:4:u_bound.u_u_r0\n"
+             "SO LINK_EMPTY {ot_sram_1r1w_128x256_m1_r2c2:4:u_bound.u_u_btab.u_bt.u_core.g_btb\\[0\\].u_m}")
     rec = record()
     for c in ("tt", "ff"):
-        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(session_text()[c] + "\\n" + lines)), corner=c, macro_missing=[])
+        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(session_text()[c] + "\n" + lines)), corner=c, macro_missing=[])
     rec = signoff.evaluate(rec)
     assert rec["verdict"] == "NOT SIGNED"
     why = [r for r in rec["reasons"] if r.startswith("unlinked_instances")][0]
