@@ -91018,3 +91018,4 @@ intel3: ok
 - OPS-LANE 02:49 PST epyc13 canary 256 MB dsync: 3.044067056 s
 - OPS-LANE 02:49 PST trend: epyc10 scratch2 484311 MB (floor 50 GB), epyc14 scratch2 527058 MB (floor 150 GB).
 - 2026-12-22 02:49 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-22 02:49 PST DISK: epyc8 scratch2 has 220 GB free (98 percent used) and falls fast. Memory there is fine (541 GB available), so run compute there but write large outputs (databases, kits, die tiles) on epyc7 (3.1 TB free) or epyc13 (1 TB free). Delete only your own finished intermediate copies.
