@@ -486,8 +486,8 @@ def test_plan_exit_unclean_start_covered_by_mc():
 import hashlib
 
 
-def _solved(ports, plan_sha="p" * 64, path="solved.json", **kw):
-    return dict(ports=ports, path=path, sha256="s" * 64, plan_sha256=plan_sha, stages_sha256=None, **kw)
+def _solved(parts, plan_sha="p" * 64, path="solved.json", **kw):
+    return dict(parts=parts, path=path, sha256="s" * 64, plan_sha256=plan_sha, stages_sha256=None, **kw)
 
 
 def _leg(n):
@@ -496,40 +496,50 @@ def _leg(n):
 
 def _failing(max_hop=50):
     _, edges, info = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=max_hop)
-    return [e["port"] for e in edges if e["hop_um"] > max_hop], info
+    return [e["dst"] for e in edges if e["hop_um"] > max_hop and not e["retime"] and not e["dst"].startswith("st:")], info
+
+
+def _parts(edges):
+    return {e["dst"]: e for e in edges if not e["retime"] and not e["dst"].startswith("st:")}
 
 
 def test_start_solved_default_unchanged_and_remeasures_from_coordinates():
     bad, info0 = _failing()
-    assert bad and info0["reach_fail"] == len(bad)
+    assert bad and info0["reach_fail"] >= len(bad)
     _, same, info_n = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=None)
     assert info_n["reach_fail"] == info0["reach_fail"] and "start_solved" not in info_n
     _, edges, info = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved({p: _leg(40) for p in bad}))
-    assert info["reach_fail"] == 0 and info["start_solved"]["edges_remeasured"] == len(bad) and info["start_solved"]["max_leg_um"] == 40.0
-    assert all(e["hop_um"] == 40.0 and e["hop_pre_solve_um"] > 50 for e in edges if e["port"] in bad)
+    pe = _parts(edges)
+    assert info["start_solved"]["edges_remeasured"] == len(bad) and info["start_solved"]["max_leg_um"] == 40.0
+    assert all(pe[p]["hop_um"] == 40.0 and pe[p]["hop_pre_solve_um"] > 50 and pe[p]["clean_ok"] for p in bad)
+    assert info["start_solved"]["parts"] == len(bad)
 
 
 def test_start_solved_leg_over_the_reach_stays_a_failure():
     bad, _ = _failing()
     _, edges, info = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved({p: _leg(51) for p in bad}))
-    assert info["reach_fail"] == len(bad) and info["start_solved"]["over_max_hop"] == len(bad)
-    assert all(not e["clean_ok"] for e in edges if e["port"] in bad)
+    pe = _parts(edges)
+    assert info["start_solved"]["over_max_hop"] == len(bad) and all(not pe[p]["clean_ok"] and pe[p]["hop_um"] == 51.0 for p in bad)
     one = {p: _leg(40) for p in bad}; one[bad[0]] = _leg(40) + [{"from": [0, 0], "to": [30, 30]}]       # an edge is as long as its longest leg
-    _, _, info1 = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(one))
-    assert info1["reach_fail"] == 1
+    _, e1, i1 = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(one))
+    p1 = _parts(e1)
+    assert p1[bad[0]]["hop_um"] == 60.0 and not p1[bad[0]]["clean_ok"] and i1["start_solved"]["over_max_hop"] == 1
+    assert all(p1[p]["clean_ok"] for p in bad[1:])
 
 
 def test_start_solved_missing_stage_stays_a_failure_and_unknown_port_is_an_error():
     bad, _ = _failing()
-    part = {p: _leg(40) for p in bad[1:]}
-    _, _, info = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(part))
-    assert info["reach_fail"] == 1                                              # the unlisted failing edge keeps its pre-solve reach failure
-    with pytest.raises(ValueError, match="not edges of the start tree"):
-        cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(dict(part, **{"start:nope->nada": _leg(5)})))
+    part = {p: _leg(40) for p in bad[:-1]}
+    _, edges, info = cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(part))
+    pe = _parts(edges)
+    assert pe[bad[-1]]["hop_um"] > 50 and not pe[bad[-1]]["clean_ok"] and "hop_pre_solve_um" not in pe[bad[-1]]     # unlisted: pre-solve reach failure kept
+    assert all(pe[p]["clean_ok"] for p in bad[:-1])
+    with pytest.raises(ValueError, match="not destinations of the start tree"):
+        cap.clock_start_edges(chain_rows(), ctx_chain(), max_hop_um=50, solved=_solved(dict(part, **{"nope": _leg(5)})))
 
 
-def _write_solved(tmp_path, plan_sha, ports=None, **over):
-    d = dict(schema="ot_start_solved/1", plan_sha256=plan_sha, stages_sha256="a" * 64, ports=ports or {"start:A->B": _leg(10)}); d.update(over)
+def _write_solved(tmp_path, plan_sha, parts=None, **over):
+    d = dict(schema="ot_start_solved/1", plan_sha256=plan_sha, stages_sha256="a" * 64, parts=parts or {"P1": _leg(10)}); d.update(over)
     f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f
 
 
@@ -546,11 +556,11 @@ def test_load_start_solved_fails_closed(tmp_path):
     with pytest.raises(ValueError, match="ot_start_solved/1"):
         cap.load_start_solved(_write_solved(tmp_path, sha, schema="x/1"), plan)
     with pytest.raises(ValueError, match="no legs"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, ports={"start:A->B": []}), plan)
+        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": []}), plan)
     with pytest.raises(ValueError, match="finite"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, ports={"start:A->B": [{"from": [0, 0], "to": [float("nan"), 1]}]}), plan)
+        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": [{"from": [0, 0], "to": [float("nan"), 1]}]}), plan)
     with pytest.raises(ValueError, match="finite"):
-        cap.load_start_solved(_write_solved(tmp_path, sha, ports={"start:A->B": [{"from": [0, 0]}]}), plan)
+        cap.load_start_solved(_write_solved(tmp_path, sha, parts={"P1": [{"from": [0, 0]}]}), plan)
 
 
 def test_start_solved_cli_needs_clock_tree_and_reach(tmp_path):

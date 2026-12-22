@@ -734,8 +734,9 @@ def solved_leg_um(g):
 
 def load_start_solved(path, plan_path):
     """--start-solved FILE (ot_start_solved/1, written from HEAD-START-SOLVE's solved stages): {schema, plan_sha256, stages_sha256 (optional, recorded),
-    ports: {"start:SRC->DST": [{"from": [x, y], "to": [x, y]}, ...]}} in die um.  Fail closed (ValueError) on a missing or unreadable file,
-    another schema, a plan sha that is not the sha of --sta-plan, or any port without legs / without finite coordinates."""
+    parts: {"<dst part>": [{"from": [x, y], "to": [x, y]}, ... the solved root-to-part legs]}} in die um (the solved tree is rebuilt, so its
+    stages are not the plan's start nodes: the file is keyed by the destination part).  Fail closed (ValueError) on a missing or unreadable file,
+    another schema, a plan sha that is not the sha of --sta-plan, or any part without legs / without finite coordinates."""
     import hashlib
     try:
         raw = open(path, "rb").read()
@@ -743,18 +744,18 @@ def load_start_solved(path, plan_path):
         plan_sha = hashlib.sha256(open(plan_path, "rb").read()).hexdigest()
     except (OSError, ValueError) as e:
         raise ValueError(f"--start-solved {path}: unreadable ({e})")
-    if not isinstance(d, dict) or d.get("schema") != "ot_start_solved/1" or not isinstance(d.get("ports"), dict) or not d["ports"]:
-        raise ValueError(f"--start-solved {path}: not an ot_start_solved/1 file with ports")
+    if not isinstance(d, dict) or d.get("schema") != "ot_start_solved/1" or not isinstance(d.get("parts"), dict) or not d["parts"]:
+        raise ValueError(f"--start-solved {path}: not an ot_start_solved/1 file with parts")
     if d.get("plan_sha256") != plan_sha:
         raise ValueError(f"--start-solved {path}: made for plan {str(d.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
-    for port, legs in d["ports"].items():
+    for port, legs in d["parts"].items():
         if not isinstance(legs, list) or not legs:
-            raise ValueError(f"--start-solved {path}: port {port} has no legs")
+            raise ValueError(f"--start-solved {path}: part {port} has no legs")
         for g in legs:
             pts = [g.get("from"), g.get("to")] if isinstance(g, dict) else [None]
             if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts):
-                raise ValueError(f"--start-solved {path}: port {port} has a leg without finite from/to coordinates")
-    return dict(ports=d["ports"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d.get("stages_sha256"))
+                raise ValueError(f"--start-solved {path}: part {port} has a leg without finite from/to coordinates")
+    return dict(parts=d["parts"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d.get("stages_sha256"))
 
 
 def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew=(0.0, 0.0), skew_clean=False,
@@ -939,8 +940,8 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
     def ival(a, b, src, dst):
         by_corner = {} if data_delay is not None and "corners" in data_delay else None
         r = interval(a, b, by_corner)
-        legs = (solved or {}).get("ports", {}).get(f"start:{src}->{dst}")
-        if legs is not None:        # --start-solved: the hop is RE-MEASURED from the solved coordinates (never a stored number)
+        legs = None if str(dst).startswith("st:") else (solved or {}).get("parts", {}).get(dst)
+        if legs is not None:        # --start-solved: the hop of the FINAL edge into this part is RE-MEASURED from the solved root-to-part chain (never a stored number)
             r = dict(r, hop_pre_solve_um=r.get("hop_um"), hop_um=max(solved_leg_um(g) for g in legs), solved_legs=len(legs))
         if data_delay is None:
             return r
@@ -1163,14 +1164,14 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
     if max_hop_um is not None:
         info.update(max_hop_um=max_hop_um, reach_fail=sum(e["hop_um"] > max_hop_um for e in edges))
     if solved is not None:
-        used = {e["port"] for e in edges}
-        unused = sorted(set(solved["ports"]) - used)
+        used = {e["dst"] for e in edges if not e["retime"]}
+        unused = sorted(set(solved["parts"]) - used)
         if unused:
-            raise ValueError(f"--start-solved {solved['path']}: {len(unused)} ports are not edges of the start tree (e.g. {unused[:3]}): "
+            raise ValueError(f"--start-solved {solved['path']}: {len(unused)} parts are not destinations of the start tree (e.g. {unused[:3]}): "
                              "the solved file does not describe this plan's start tree")
         hit = [e for e in edges if "solved_legs" in e]
         info["start_solved"] = dict(path=solved["path"], sha256=solved["sha256"], plan_sha256=solved["plan_sha256"],
-                                    stages_sha256=solved.get("stages_sha256"), ports=len(solved["ports"]), edges_remeasured=len(hit),
+                                    stages_sha256=solved.get("stages_sha256"), parts=len(solved["parts"]), edges_remeasured=len(hit),
                                     max_leg_um=max((e["hop_um"] for e in hit), default=None), over_max_hop=sum(e["hop_um"] > max_hop_um for e in hit))
     if data_delay is not None:
         used = {e["port"] for e in edges}
@@ -1417,9 +1418,9 @@ def add_start_tree_args(ap):
     ap.add_argument("--start-max-hop-um", type=float,
                     help="opt-in physical START reach bound: keep/split clock-tree stages until each Manhattan tap-to-tap hop fits; requires physical proof coordinates; final emitted placement still needs GEOM")
     ap.add_argument("--start-solved", metavar="JSON",
-                    help="opt-in (--start-tree clock + --start-max-hop-um): ot_start_solved/1 = the solved START legs (coordinates) per start port; the hop of every "
-                         "listed port is re-measured from them; the file must be made for --sta-plan (sha); a missing / other-plan / unreadable file is an error; "
-                         "a port that is not listed keeps the pre-solve geometry (and its reach failure)")
+                    help="opt-in (--start-tree clock + --start-max-hop-um): ot_start_solved/1 = the solved root-to-part START legs (coordinates) per destination part; the final edge "
+                         "into every listed part is re-measured from them; the file must be made for --sta-plan (sha); a missing / other-plan / unreadable file is an error; "
+                         "a part that is not listed keeps the pre-solve geometry (and its reach failure)")
     ap.add_argument("--start-leaf-origins", action="store_true", help="opt-in: each data START origin is a leaf of the virtual clock-node tree; needed for nested physical clock groups")
     ap.add_argument("--start-lift", action="store_true",
                     help="--start-tree clock (opt-in, HBM-CLKLOC-7): an unclean START into a region with no capture-side "
