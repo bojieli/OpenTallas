@@ -1,0 +1,12 @@
+{
+ "schema": "kvpvr.prediction.v1",
+ "registered_utc": "2026-12-22",
+ "lane": "KV-PV-REBUILD",
+ "unit": "kv3_pv_v3",
+ "arm": "a1 + M11 (COORD GO 12-22; OWNER 12-21 'use M11 immediately for all unrouted types')",
+ "change": "plan-only placement: hard core pvg2_p3 y +55 um (origin [1728.0, 25.92] -> ~[1728.0, 80.9]); cland i_vport_E_N_vo_d2 (w672) and d2_s2 (w257) to y >= 271; istations near y 216-336 re-seated; via sanctioned plan tools (apply_hard_core_move_override.py, reseat tools), strict bind, PLAN-GATE-PRE with CABIND; then regeneration with OT_GEN_STACK13_MAX=M11. Outline/slot unchanged (2160 x 1520.64, inside the reticle); only placement changes.",
+ "baseline": {"M11_reband_it9": 2757715, "M9_H6_it8": 3290190, "P17_M11": "no relief", "hot_spot": "98% around u_pvg2_p3 (KVPVR-V3-HOTSPOT-MAP-1220.tgz 1d4be73c37779238)"},
+ "prediction": {"grt_signal_iter0_lt": 1000000, "grt_final_le": 999},
+ "falsifier": {"grt_iter9_gt": 500000},
+ "checks_before_launch": ["tap binding equal", "reset tree depth unchanged", "relay count unchanged (P18c lesson)", "bind 0 errors", "PLAN-GATE-PRE with CABIND PASS"]
+}

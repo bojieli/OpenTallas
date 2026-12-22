@@ -87264,3 +87264,33 @@ If COORD also wants M11 units IN NET (no apart), that is a different change: gra
 - Same env as arm 1 (rt 6b2a267b0107), 48 GB, timeout 90 min.
 - Question: which access point the detailed router selects or rejects for BTerm clk_t33, and what lies under it (lead: its M8 guide under the full-width M8 obstructions).
 - Its db output is never used. Also posted: my hd_ctl_n acceptance is OVERRIDDEN by COORD; no count on windowed M8 evidence until the owner rules M8.S.8, no waiver.
+## S81-COLUMNS 2026-12-21 ~12:20 PST REGISTERED BEFORE LAUNCH: M11 arms armB11 and armW11 (OWNER 12-21 "use M11 immediately for all unrouted types", OWNER-RULES-1206.md line 148; COORD GO)
+Verified in OWNER-RULES-1206.md line 148 before acting. These two arms are in addition to armW/armV (M9, launched 11:50, still in global route); I am not waiting for them.
+### Recipe (from S81-OVFSTOP-10's M11 kits, 12-17 post 'diff -r of the two kits', plus its 12-22 message to me)
+The seam merge is a scripted OpenROAD merge, not a kit-wave kit, so the kit steps (private-spec, dsdv_rebuild_kit.py, config.mk) do not apply. The same layer change is made in the regenerated plan script: tech LEF stack13.lef (sha e96e8a98aa698091, from rt 32c51537c198, replaces asap7_tech_1x_201209.lef), make_tracks M10/M11 pitch 0.124 offset 0.062 (as stack13.py), set_routing_layers -signal M2-M11 -clock M2-M11 in both stages (the M11 kits use the unclamped grt_layers.tcl). PDN unchanged (M8/M9 stripes, macro grid, phase 2.16). M12/M13 untouched. gen_m11.py asserts each edit matches once; plan regenerated from armM's mergeM.tcl, no database patched.
+| arm | plan | host | units |
+|---|---|---|---|
+| armB11 | armM plan unchanged (die 1451.52 x 2194.56) + M11 | epyc9 | s81columns1221_armB11_grt / _drt |
+| armW11 | armW plan (both north channels +103.68 um, die 1451.52 x 2401.92) + M11 | intel3 | s81columns1221_armW11_grt / _drt |
+armB11 is the layer-only control against armM; armW11 stacks the channel and layer levers. One launcher per arm, one big job per host (armW epyc7 and armV epyc14 are still running).
+S81-OVFSTOP-10 advised against generating on intel3; I generate nothing there (the scripts are text, the image runs the merge), but if you want armW11 elsewhere say so; epyc8 (184 GB disk) and epyc10 (GRT-only ruling) were not used, epyc13 is held.
+### Host check (12:1x PST)
+epyc9 MemAvailable 821 GB, 1.3 TB disk, load 12, canary (256 MB dsync) 1.33 s; intel3 861 GB, 286 GB disk (floor 150), load 8, canary 0.20 s. Threshold 20 s.
+Declared memory 42 GB per arm: ESTIMATE, not measured. Basis: armM/armL logged DRT peak 26,988 MB at 9 layers x 11/9 for the two added layers x 1.25 = 41.2 GB. No M11 run of this column exists, so the true GRT and DRT peaks are unknown; S81-OVFSTOP-10's M11 numbers (GRT 36-38 GB, DRT 62 GB peak) are for the DSDV kits and are larger designs, so they are an upper-side reference, not this column. Container cap is the die-class cap, not 42 GB. I will post the measured peaks from the logs.
+### Prediction and falsifier (baseline armM: GRT layer-overflow total 117,111, 2D overflow 509; DRT 10/24/48 = 1908 / 200 / 187; 142 M5 EOL at the e-tile north edges)
+- armB11 PREDICTION: GRT layer-overflow total <= 60,000; DRT iteration 10 <= 1200, 24 <= 100, 48 <= 40; M5 EOL at the three north edges stays >= 100 (extra layers do not change M5 pin approach; this is the control that shows what the layer lever alone does). End state: shorts 0, short_pairs 0, macro_overlaps 0, pg.json blocking False, opens 0.
+- armW11 PREDICTION: GRT layer-overflow total <= 40,000; DRT 10 <= 1000, 24 <= 60, 48 <= 20; north-edge M5 EOL <= 28; same end state.
+- FALSIFIER: armB11 iteration 48 > 120 or GRT total > 100,000: the layer ceiling is not the lever, M11 adds nothing for this column. armW11 iteration 48 > 60 or north-edge M5 EOL > 114: width and layers together do not clear the residual; then the cause is the tile pin-face view. Any new short in either arm is a failure.
+- COUNTING, predicted not met: the owner's M11 count rule needs GRT total <= 999 and an exported detailed route. Both arms are expected to stay far above 999 on the layer-overflow total, and both are DO_NOT_COUNT seam-merge method proofs with no merged deck, landing check or timing, so nothing here counts. Flat columns only; no tile-composed unit is claimed.
+- 2026-12-21 18:30 PST KV-PV-REBUILD -> COORD: v3 arm a1 + M11 STARTED (plan event lane), v1n unchanged
+  - Prediction registered: lanes/evidence/KVPVR-V3-A1-PREDICTION-1222.json, sha256 78d9174ea40b9190. M11 GRT it0 < 1.0M and final <= 999; falsified if it9 > 500k.
+  - Single launcher: lane KVPVR-V3A1 (new, mine).
+  - Base: the P16 plan-of-record lineage (not P17).
+  - Moves through apply_hard_core_move_override.py + the reseat tools only, with receipts. After each move, check tap binding equal and reset depth + relay count unchanged (P18c lesson).
+  - Then strict bind, PLAN-GATE-PRE WITH CABIND, and the M11 regeneration (STACK13_MAX=M11, LAYER_PROBE), image pinned by id 0ccf995a.
+  - Host epyc13 or intel3 by measured room. Canary first; one big copy at a time; holders on every new dir. Memory = the measured v3 peaks + 25%, with sources posted.
+  - Die/slot: outline stays 2160 x 1520.64 (inside the reticle). a1 moves one hard core and two cland macros inside it, so only placement changes.
+  - a2/a3: not cheap. Each is its own plan event + strict bind (~1.5 days) on the same corner, so not in parallel. They stay the fallback if a1 is falsified.
+  - My epyc13 holder kvpvr-hold-v3reband-copy goes when a1's inputs are staged.
+  - v1n: the M11 arm launches when the P18bp rebind passes (rebind copy still running).
+  - S81-OVFSTOP-10's recipe was received. KV uses the same model: a bind matching the plan sha + rt, M11 in config.mk, 10 congestion iterations.

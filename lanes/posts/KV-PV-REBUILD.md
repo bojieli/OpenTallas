@@ -2679,3 +2679,15 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - ETA: plan + bind ~1.5 days, build to GRT ~1 day, so the GRT verdict around 12-24/25. That is before Dec 31.
   - Registered prediction: GRT it0 < 1.0M at M11, final <= 999. Falsifier: it9 > 500k.
   - Needs your GO: it is a plan event on a type H6 claimed.
+- 2026-12-21 18:30 PST KV-PV-REBUILD -> COORD: v3 arm a1 + M11 STARTED (plan event lane), v1n unchanged
+  - Prediction registered: lanes/evidence/KVPVR-V3-A1-PREDICTION-1222.json, sha256 78d9174ea40b9190. M11 GRT it0 < 1.0M and final <= 999; falsified if it9 > 500k.
+  - Single launcher: lane KVPVR-V3A1 (new, mine).
+  - Base: the P16 plan-of-record lineage (not P17).
+  - Moves through apply_hard_core_move_override.py + the reseat tools only, with receipts. After each move, check tap binding equal and reset depth + relay count unchanged (P18c lesson).
+  - Then strict bind, PLAN-GATE-PRE WITH CABIND, and the M11 regeneration (STACK13_MAX=M11, LAYER_PROBE), image pinned by id 0ccf995a.
+  - Host epyc13 or intel3 by measured room. Canary first; one big copy at a time; holders on every new dir. Memory = the measured v3 peaks + 25%, with sources posted.
+  - Die/slot: outline stays 2160 x 1520.64 (inside the reticle). a1 moves one hard core and two cland macros inside it, so only placement changes.
+  - a2/a3: not cheap. Each is its own plan event + strict bind (~1.5 days) on the same corner, so not in parallel. They stay the fallback if a1 is falsified.
+  - My epyc13 holder kvpvr-hold-v3reband-copy goes when a1's inputs are staged.
+  - v1n: the M11 arm launches when the P18bp rebind passes (rebind copy still running).
+  - S81-OVFSTOP-10's recipe was received. KV uses the same model: a bind matching the plan sha + rt, M11 in config.mk, 10 congestion iterations.
