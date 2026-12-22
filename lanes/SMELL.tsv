@@ -8255,3 +8255,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797913804	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a3_plan	?	v3a3_plan	v3a3_s2_resolve	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-PV-REBUILD
 1797917404	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t45__883264ca/mgd	?	mgd	deck_pin	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	MERGED-DRC
 1797921004	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen__s2r1__s2r1/kv3_hgi_v7	?	kv3_hgi_v7	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen__s2r1__s2r1/kv3_hgi_v7/vis_review/place-gp-1221-2230PST	KV-PV-REBUILD
+1797921904	/srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3zz/work	?	work	4_1_cts	SILENT	log silent 1.2 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3zz/work/DO_NOT_COUNT	CODEX-SVCHI-1220
