@@ -5267,3 +5267,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 44.5 h: no stage log, cpu idle 0.0 cores, job 44.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 14.6 h: no stage log, cpu idle 0.01 cores, job 14.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 58.5 h: no stage log, cpu idle 0.0 cores, job 58.5 h (hung)
+- 2026-12-21 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 16:52 PST: 42 running jobs, PROGRESSING 20, PLATEAU 1, SLOW 10, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 134.2 h job 137.2 h: no new meaningful log line for 133.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 59.0 h job 59.2 h: last event 58.8 h ago, log write 58.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 57.1 h job 57.5 h: last event 56.8 h ago, log write 56.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 43.1 h job 43.1 h: no new meaningful log line for 43.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 43.1 h job 43.1 h: no new meaningful log line for 43.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 43.1 h job 43.1 h: no new meaningful log line for 43.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 5_1_grt stage 18.4 h job 31.0 h: no new meaningful log line for 10.6 h; last: [INFO GRT-0102] Start extra iteration 10/10
+  NO-PROGRESS epyc10 mdrc run2 stage 18.2 h job 18.2 h: no new meaningful log line for 18.2 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3635760-1797835367 after 1 s
+  NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 45.5 h: no stage log, cpu idle 0.0 cores, job 45.5 h (hung)
+  NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 15.6 h: no stage log, cpu idle 0.01 cores, job 15.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 59.5 h: no stage log, cpu idle 0.0 cores, job 59.5 h (hung)
