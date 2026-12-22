@@ -91276,3 +91276,4 @@ epyc13: oth-ubuntu-1023489-1797932854.scope,oth-ubuntu-124777-1797895536.scope,o
 epyc14: ok
 intel3: ok
 - 2026-12-22 03:25 PST HOST-UP epyc13 after 5 min
+- 2026-12-22 03:25 PST WORKSTATION DISK 97 percent (110 GB left). All lanes: no full repository checkouts on the workstation (49 GB each: physical 32, results 16). Use git sparse-checkout with only the folders you need, or work on a build host. Remove finished worktrees with git worktree remove. No databases, SPEF or LEF sets under /tmp on the workstation. Good news: measured memory peaks of KV core pipelines are 7 to 12 GB against 128 requested, so look at /var/tmp/ot-heavy/peaks.tsv before you request.
