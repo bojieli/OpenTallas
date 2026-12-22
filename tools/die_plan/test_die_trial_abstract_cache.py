@@ -25,3 +25,17 @@ def test_cache_off_is_inert(monkeypatch, tmp_path):
     monkeypatch.setattr(DT, "ABS_CACHE", None)
     DT._abs_cache_put("view", "k", {"a": "b"})
     assert DT._abs_cache_get("view", "k") is None
+
+
+def test_bay_pool_equals_serial(tmp_path, monkeypatch):
+    """the per-type bay stage runs through kit_map: with KIT_WORKERS 3 the results (and written files) equal the serial run"""
+    def fake(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns):
+        pathlib.Path(out_lef).write_text(f"{tn}:{raw_txt}:{sorted(bays)}")
+        return dict(bays=len(bays), tn=tn)
+    monkeypatch.setattr(DT, "_bay_one", fake)
+    calls = [(DT._bay_one, (t, {(1, 2), (3, 4)}, None, "RAW" + t, None, None, set(), str(tmp_path / f"{t}.lef"), None, None, None), {}) for t in "abcde"]
+    monkeypatch.setattr(DT, "KIT_WORKERS", 1)
+    serial = DT.kit_map(calls); files1 = {t: (tmp_path / f"{t}.lef").read_text() for t in "abcde"}
+    monkeypatch.setattr(DT, "KIT_WORKERS", 3)
+    pooled = DT.kit_map(calls); files2 = {t: (tmp_path / f"{t}.lef").read_text() for t in "abcde"}
+    assert serial == pooled and files1 == files2
