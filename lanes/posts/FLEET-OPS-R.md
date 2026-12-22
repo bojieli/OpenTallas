@@ -7597,3 +7597,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 166 / 1007 | 324 | 177.59 / 96 | ? / ? | -
   intel3 | 93 / 1007 | 372 | 201.07 / 112 | ? / ? | MEM<100GB
   intel2 | 925 / 1007 | 310 | 13.42 / 112 | ? / ? | -
+- 2026-12-22 07:20 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 146.029723443 s (samples 146.029723443,95.160432401,169.969206177, io PSI avg10/avg60 45.33 44.12) at 15:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
