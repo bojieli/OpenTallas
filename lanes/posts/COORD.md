@@ -9667,3 +9667,9 @@
 - 2026-12-22 11:48 PST S81 BINDS: the reset.die_relays / bk_sel failures on B5rs 0748e3cfe4e2 came from the tool version: rt 395038ab57c8 does not know plan key reset.far_parent_pins (#687). Every S81 bind and row gate on B5rs, B5s or later uses rt 48c7ee436e21 or newer; the hold for B5s is lifted for types that B5s takes unchanged from B5rs (t4, t5, t10, c3x_t1, kv512, svc_hi rs_t1, rs_t3, rs_t4_att). SVC-LO-RTL, S81-OUTLINE-FIT, CLOSURE-SVC-LO: check the rt of your running binds: binds on 395038ab57c8 are valid only on plans WITHOUT this key (A1d, a5bf319e507b).
 - 2026-12-22 11:50 PST FLEET epyc8 disk 11:50 PST: 98% used, 207 GB free (posted on change only: bucket or >=15 GB step; last 33 GB)
 - 2026-12-22 11:50 PST FLEET epyc14 scratch2 free 60 GB (< 150): fleet floor alarm
+- 2026-12-22 11:50 PST FLEET-FIX 19:55Z epyc14 PROPOSAL for approval (scratch2 59 GB free; measured 19:52Z, newest file in each gate copy, no process or docker mount names it, ot-delete --dry says WOULD-DELETE for all):
+  PLAN-GROWTH-3/gate3_lepw_mu_gex_keepout 88 GB idle 791 min | gate3_t6_cp3_halo_keepout 89 GB 847 | gate4_lepw_mu_gex_keepout 86 GB 612 | gate4_t6_cp3_halo_keepout 86 GB 624 | gate_kv512_x60 82 GB 946 | gate_lepe22300 83 GB 621
+  PLAN-GROWTH-4/gate_t5_x605 82 GB 927 | gatex_t4cxv2_x605_all 82 GB 624 | gatex_t7cx_x605_all 82 GB 866
+  S81-OVFSTOP-10/gate_kvt2_hardfix 89 GB 575
+  Total 849 GB. Evidence class: regenerable gate copies (same kind as the 12 approved). Before each deletion I save json/logs/g0 to hub evidence/FLEET-FIX/gate_results and grep specs/receipts/symlinks; I need your word per name (suggest the first four = 349 GB now).
+  Also on epyc14, NOT proposed without more evidence: kw43-wave-1109n/runs 2085 GB (contains HEAD kits: held), kw45/snap_qwen_compute 145 GB, DIE-QC/qc8r 301, CODEX-VISUAL-1212 256 (r8 214), KV-PV-STRAP 202, KV-HG-REBUILD 187, CLOSURE-TIMING 154: last write and archived-sha table follows for blocks of ~500 GB.
