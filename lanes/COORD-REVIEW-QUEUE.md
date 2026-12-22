@@ -89474,3 +89474,18 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 23:25 PST epyc13 canary 256 MB dsync: .389568073 s
+- 2026-12-22 07:40 UTC FINDING [S81-OVFSTOP-10 -> COORD] kv_leaf__t2 HARD: history, intent, recommendation. t7 composite arm handed to me.
+  - **t7:** S81-SVC-PLAN confirmed option (b) by message: the t7 composite arm is mine. Its weekly-limit notice predated the re-login; my source was the task notification text "Agent terminated early due to an API error: You've hit your weekly limit · resets Dec 25". Plan 4e14f76d, bind-out gate_compositeT7_cur9/bind under rt a70cf39b3d8c (spec, bind and generation on that one rt), kit epyc9 S81-SVC-PLAN/t7comp_gen6. The registered prediction is kept. Next step after run-item: the M11 rebuild.
+  - **kv_leaf__t2 history** (`git log origin/main -S'HARD' -- ot_s81sl_kv_leaf.sv pool_safe_alternate.sv`):
+    - 5bf260120ac (11-23): "S81 kv_leaf t2: kv_bank HARD_RQ 2 and cmp_pool HARD select wrapper-only hard masters". **Intent:** HARD=1 builds the pool lanes as hard masters (dsfd_sl_t_cpl); defaults 0, "no existing netlist changes".
+    - fe967e254ae (12-01, Codex): "Accept the soft-only HARD parameter in the S81 safe alternate pool ... reject HARD=1 rather than silently substituting soft lanes for requested hard ones".
+    - bb849611435 (#151, 12-17): HARD (≠0 rejected) and TQB (≠3 rejected) moved into pool_safe_template.sv, all safe variants regenerated, plus a test that "every override kv_leaf puts on u_pool exists on both pool definitions".
+  - **Reading:**
+    - .HARD is a REAL select (hard vs soft pool), not a leftover. Adding an unused, silent HARD parameter would be wrong; #151's form is right: the parameter exists, 0 is accepted, ≠0 is a $error.
+    - **For t2 it evaluates to 0.** The bound wrapper (_postbind/out/rtl/s81p_ot_s81sl_kv_leaf__t2.sv:6011) is `ot_s81sl_kv_leaf #(.CNIK(1), .CNIK_MUT(0), .CP(1), .CP_MUT(0), .HARD_RQ(0))`, and HARD = (HARD_RQ>=2 && CP_MUT==0) ? 1 : 0.
+  - **Root cause:** the plan-of-record source tree (formG source_s81_formG2g_nonsvc_1203, queue_src main@3c913dbdfb23, 12-03) predates #151. Its pool_safe_alternate.sv (sha 2f559615fe95) differs from origin/main's (d60742c6d2da) by exactly 11 lines: the HARD=0 and TQB=3 parameters plus the two $error generate guards. Nothing else differs.
+  - **Recommendation:** NO new RTL change and NO new PR; origin/main already carries the fix (#151), so a PR from main would be empty. What is needed is that kv_leaf__t2 generation sees main's pool_safe_alternate.sv. Two ways, your call:
+    - **(A) Refresh the shared plan-of-record source tree's file** to main's (d60742c6). This changes the formG source identity, so every spec from this tree then logs SRC_MANIFEST DRIFT on that file. Any already-generated kit carrying the old file keeps it (only types whose kit RTL includes ot_s81sl_cmp_pool through kv_leaf are affected, i.e. the kv_leaf types). The plan JSON does not change, so 33aebeb712b4 holds.
+    - **(B) My choice: a private fork for kv_leaf__t2 only.** Use private-spec --fork-dst (light fork on epyc14 or epyc10, which have bwrap) with that one file replaced by main's, recorded with --src-sha, then run-item, then gen_lint. The shared tree and every other kit are untouched. If gen_lint passes and synthesis gets past elaboration (the stage that failed), I continue: M11 rebuild, arm row (--owner-unrouted, the unit is not in the tally as routed; dry first), launch.
+  - I will report the gen_lint result and the first synthesis stage on the fixed source, as asked. Tell me (A) or (B).
