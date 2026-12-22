@@ -91432,3 +91432,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 8.6 h: no stage log, cpu idle 0.0 cores, job 8.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 70.5 h: no stage log, cpu idle 0.0 cores, job 70.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 9.3 h: no stage log, cpu idle 0.0 cores, job 9.3 h (hung)
+- 2026-12-22 03:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc8 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy)
