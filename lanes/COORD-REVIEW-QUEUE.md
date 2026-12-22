@@ -87045,3 +87045,4 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
 | sle_st_a_v2__pv30dda31f__pvd2ec7769 | 3d152b307e71 | 250 | 11036 (M8) | 31 (clk_t100, ...) | affected: needs option (ii) |
 - "Affected" means at risk of DRT-1231 under the plain recipe (as hd_spn), not proven to fail. Option (ii) is the fix in trial: hd_spn arm 3 is running; its result decides these four.
 - sle_sc_v2: a candidate for the plain recipe once its marker classes and nets fit one pass (check the rank row before registering).
+- 2026-12-21 18:20 PST FLEET epyc8 disk 18:20 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
