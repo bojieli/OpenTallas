@@ -146,3 +146,25 @@ def test_indexed_cut_preserves_exact_lef_and_statistics(monkeypatch):
     indexed = A.cut_lef_text(source, windows)
     monkeypatch.setattr(A._WindowIndex, "near", lambda self, r: A._holes_near(r, self.windows))
     assert indexed == A.cut_lef_text(source, windows)
+
+
+def test_closed_type_without_view_taps_is_listed():
+    """DIE-HEAD 12-22 (all dies): a closed view in use without clock.view_taps = the die clock taps are plan-generated and
+    can sit hundreds of um from the counted clock pins (hd_tile: 43 plan taps, 75 view pins); die_trial stops on it."""
+    import die_trial as D
+
+    class P:
+        types = {"has": dict(hard=False, clock=dict(view_taps=[["clk", 1.0, 2.0]])),
+                 "lacks": dict(hard=False, clock={}), "lacks2": dict(hard=False)}
+    assert D.closed_types_without_view_taps(P, {"has": 1, "lacks": 1, "lacks2": 1}) == ["lacks", "lacks2"]
+    assert D.closed_types_without_view_taps(P, {"has": 1}) == []
+    assert D.closed_types_without_view_taps(P, {}) == []
+
+
+def test_kit_stops_on_closed_type_without_view_taps():
+    """the kit entry calls the check right after closed_view_candidates and before the counted views are installed"""
+    src = (Path(__file__).resolve().parent / "die_trial.py").read_text()
+    a = src.index("view_ok, view_refused = closed_view_candidates(P, views)")
+    b = src.index("closed_types_without_view_taps(P, view_ok)", a)
+    c = src.index("counted_views = install_counted_views(", a)
+    assert a < b < c and "raise SystemExit(\"closed type without clock.view_taps" in src[b:c]

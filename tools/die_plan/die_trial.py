@@ -7125,6 +7125,15 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def closed_types_without_view_taps(P, view_ok):
+    """Types whose counted view is used (closed_view_candidates) but whose clock taps are not the view's pins
+    (no clock.view_taps).  DIE-HEAD 12-22: hd_tile's 43 plan-generated taps sat up to 540 um from its 75 counted clock
+    pins, the plan-generated abstract agreed with them by construction and nothing flagged it.  A bare single-tap hard
+    macro keeps its one tap_um and is exempt.  -> sorted type names."""
+    return sorted(tn for tn in view_ok
+                  if not (P.types[tn].get("clock", {}) or {}).get("view_taps") and not S.bare_hard_single_tap(P.types[tn]))
+
+
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
@@ -7307,6 +7316,10 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
+    _no_vt = closed_types_without_view_taps(P, view_ok)
+    if _no_vt:
+        raise SystemExit("closed type without clock.view_taps: the die clock taps do not follow the counted view's clock pins "
+                         "(run view_taps.py on the plan): " + ", ".join(_no_vt))
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
