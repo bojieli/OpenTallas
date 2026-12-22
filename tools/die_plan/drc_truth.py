@@ -26,6 +26,15 @@ another pass on the same metal (private copy, gcell origin moved by half a windo
 box are never dismissed.  Everything undecided stays real.  A marker that a pass reports away from its own lines and another pass does not
 report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines,
 clearances and every dismissed marker.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
+
+PG-STRAP OBSTRUCTION HALO (SEAM-REVIEW 12-22), DEFAULT OFF, second switch: OT_DRC_TRUTH_OBS_HALO=1.  The power-grid generator leaves a block-level
+dbObstruction over each M6 PG strap that is the strap plus a fixed halo (48 nm on one side, 16 nm on the other, same length).  drt counts that
+obstruction as metal, so a clock wire 80 nm from the strap (rule 72 nm) is reported at 32 nm.  With the switch on a "Metal Spacing" marker
+(one net, one obstruction, M6 only) becomes class H only if ALL of: (a) the obstruction is a block-level dbObstruction (no instance, no slot,
+no fill, no min-spacing, no effective width) that equals exactly one PG special-wire strap of >= 34 nm width plus one of the two fixed halos;
+(b) the halo (obstruction minus strap) holds no metal of positive area in the marker's neighbourhood (HALO nm round the marker); (c) the spacing
+of the net's own metal against the strap alone passes the table (72 nm for the wide strap).  Everything else stays real.  Whether the owner
+accepts this rule is NOT decided: nothing is credited on it.
 """
 import argparse
 import collections
@@ -65,12 +74,22 @@ odb.write_db(db, os.environ["OUT"])
 """
 
 
+OBS_HALO_ENV = "OT_DRC_TRUTH_OBS_HALO"     # "1" = judge M6 spacing markers against a PG-strap obstruction halo; anything else = off (the default)
+OH_LAYERS = ("M6",)        # the only layer the class was measured on
+OH_MARGINS = ((48, 16), (16, 48))        # nm the obstruction exceeds the strap: (below or left, above or right)
+OH_MIN_STRAP = 34          # strap width above the 33 nm row of the spacing table: 72 nm applies
+
+
 class LoadBoxStop(ValueError):
     """a marker reported with full context is missing in another pass: hidden or non-deterministic violation, never count"""
 
 
 def load_box_enabled(flag=None):
     return (os.environ.get(LOAD_BOX_ENV) == "1") if flag is None else bool(flag)
+
+
+def obs_halo_enabled(flag=None):
+    return (os.environ.get(OBS_HALO_ENV) == "1") if flag is None else bool(flag)
 
 
 def parse_grid(log):
@@ -462,6 +481,51 @@ def _geometry_verdict(m, need=MIN_GAP_NM):
     return "REAL-CANDIDATE", "two-net non-spacing" if len(nets) == 2 else "not a judged class"
 
 
+def _oh_pos(a, b):
+    return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
+
+
+def _oh_touch(a, b):
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+def _oh_strap(o, s):
+    """-> strip rectangles (obstruction minus strap) if o is the horizontal strap s plus one fixed halo (M6 runs horizontal), else None"""
+    if s[0] == o[0] and s[2] == o[2] and s[3] - s[1] >= OH_MIN_STRAP and (s[1] - o[1], o[3] - s[3]) in OH_MARGINS:
+        return [[o[0], o[1], o[2], s[1]], [o[0], s[3], o[2], o[3]]]
+    return None
+
+
+def halo_judge(m, need=MIN_GAP_NM):
+    """one marker with its `near` shapes (kinds incl. bobs = block-level obstruction, swire = PG strap) -> (dismissed?, why); see the docstring"""
+    b, layer, near = m.get("box"), str(m.get("layer")), m.get("near") or []
+    nets = [s[4:] for s in m.get("srcs", []) if s.startswith("net:")]
+    if not b or layer not in OH_LAYERS or m.get("rule") != "Metal Spacing" or len(nets) != 1 or [s for s in m["srcs"] if not s.startswith("net:")] != ["obstruction:"]:
+        return False, "not a one-net spacing marker against one obstruction on %s" % "/".join(OH_LAYERS)
+    obs = [n["box"] for n in near if n["kind"] == "bobs" and _oh_touch(n["box"], b)]
+    if len(obs) != 1:
+        return False, "%d block-level obstruction(s) at the marker, need exactly 1" % len(obs)
+    o = obs[0]
+    cands = [(n["box"], _oh_strap(o, n["box"])) for n in near if n["kind"] == "swire"]
+    cands = [(s, st) for s, st in cands if st is not None]
+    if len(cands) != 1:
+        return False, "%d PG strap(s) with the fixed halo equal to the obstruction, need exactly 1 (a)" % len(cands)
+    s, strips = cands[0]
+    if _oh_pos(b, s):
+        return False, "marker overlaps the strap"
+    for n in near:
+        if n["kind"] == "bobs" or n["box"] == s:
+            continue
+        if any(_oh_pos(n["box"], st) for st in strips):
+            return False, "%s metal %s inside the halo (b)" % (n["kind"], n["box"])
+    own = _by_owner(m).get(nets[0], [])
+    if not own:
+        return False, "no metal of the net near the marker"
+    if not table_ok(own, [s], layer, max(need, MINW.get(layer, 10 ** 6))):
+        return False, "net metal against the strap alone fails the spacing table (c)"
+    return True, "obstruction = strap %s + halo %s, no metal in the halo, net metal vs strap alone meets the table" % (s, [o[i] - s[i] if i < 2 else s[i] - o[i] for i in range(4)])
+
+
 def _real_examples(rows, limit=32):
     """Keep the first real marker per rule and layer, prioritizing shorts when capped."""
     groups = {}
@@ -473,7 +537,7 @@ def _real_examples(rows, limit=32):
     return [groups[k] for k in keys[:limit]], max(0, len(keys) - limit)
 
 
-def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None):
+def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None, obs_halo=None):
     """Classify measured markers. Only explicit offline historical replay may omit spacing probes.
     load_box: None (off, the default) or a function rows -> receipt that may turn REAL-CANDIDATE rows into ARTIFACT-L (run())."""
     rows = []
@@ -502,13 +566,22 @@ def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None):
             hit = [d for d in dbox.get((layer, nets[0]), []) if d[0] <= b[0] and b[2] <= d[2] and d[1] <= b[1] and b[3] <= d[3] and (b[1] in (d[1], d[3]) or b[0] in (d[0], d[2]))]
             if hit:
                 r.update(verdict="ARTIFACT-D", why="edge of class-D patch %s" % (hit[0],))
+    halo_rows = []
+    if obs_halo_enabled(obs_halo):
+        for r, m in zip(rows, marks):
+            if r["verdict"] == "REAL-CANDIDATE":
+                ok, why = halo_judge(m, need)
+                if ok:
+                    r.update(verdict="ARTIFACT-H", why="PG-strap obstruction halo: %s (was: %s)" % (why, r["why"][:80]))
+                    halo_rows.append(dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"]))
     receipt = load_box(rows) if load_box is not None else None
     # Stage 1 trims real_first to five rows. Save a separate sample after all reclassifications.
     examples, omitted = _real_examples(rows)
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
     return dict(**({"spacing_probes": profiles} if profiles else {}), report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
-                class_e=cnt["ARTIFACT-E"], **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}), real_candidates=cnt["REAL-CANDIDATE"],
+                class_e=cnt["ARTIFACT-E"], **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}),
+                **({"class_h": cnt["ARTIFACT-H"], "obs_halo": dict(switch=OBS_HALO_ENV, margins_nm=[list(x) for x in OH_MARGINS], layers=list(OH_LAYERS), dismissed=halo_rows)} if obs_halo_enabled(obs_halo) else {}), real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
                 real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
                 real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20])
@@ -574,7 +647,7 @@ def sha256_file(p):
 TIMEOUT_S = int(os.environ.get("OT_DRC_TRUTH_TIMEOUT", "5400"))      # bounded wait of each container step
 
 
-def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None, load_box=None):
+def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None, load_box=None, obs_halo=None):
     """check_drc + geometry dump + classification of one database.  -> result dict (schema, odb_sha256, the three numbers, tool shas)"""
     odb = Path(odb).resolve()
     sha = sha256_file(odb)
@@ -600,7 +673,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         marks = parse_report(rpt)
         if marks:
             (d / "c.rpt").write_text(rpt)
-            subprocess.check_call(base + mounts + ["-e", "ODB=/d/%s" % odb.name, "-e", "RPT=/w/c.rpt", "-e", "OUT=/w/geo.json", "-e", "HALO=%d" % halo,
+            subprocess.check_call(base + mounts + ["-e", "ODB=/d/%s" % odb.name, "-e", "RPT=/w/c.rpt", "-e", "OUT=/w/geo.json", "-e", "HALO=%d" % halo] + (["-e", "OBS_HALO=1"] if obs_halo_enabled(obs_halo) else []) + [
                                                    image, OR, "-python", "-no_init", "-exit", "/w/drc_truth_geo.py"], stdout=subprocess.DEVNULL, timeout=timeout)
             measured = json.loads((d / "geo.json").read_text())
             if len(measured) != len(marks) or any(any(raw[k] != item.get(k) for k in raw)
@@ -639,7 +712,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             if marks and grid is None:
                 raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
             dismiss = lambda rows: load_box_apply(rows, marks, grid, more)       # noqa: E731
-        res = classify(marks, load_box=dismiss)
+        res = classify(marks, load_box=dismiss, obs_halo=obs_halo)
         if lb and sha256_file(odb) != sha:
             raise ValueError("the database changed while it was checked")
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
