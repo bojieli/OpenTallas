@@ -1,5 +1,6 @@
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -417,3 +418,56 @@ def test_region_search_takes_no_site_of_the_grown_lattice_that_is_out_of_reach(f
         assert log[-1]["unplaced"] >= 1
         lattice = R.region_points((300.0, 0.0), [list(PINS_HOLE['p']) * 2], R.REACH)
         assert any(410.0 <= min(R.md(q, p) for p in PINS_HOLE.values()) for q in lattice)      # the fixture does offer such points
+
+
+# --- bay maps of a directory, read when a type is first needed (QC: 126 maps) ------------------------------------------
+
+def bay_dir(tmp_path, types, keep=0):
+    for t in types:
+        (tmp_path / f"{t}.json.gz").write_bytes(b"x")
+    read = []
+
+    def load(path):
+        read.append(Path(path).name)
+        return FakeBayMap()
+    return R.BayDir(tmp_path, keep, load=load), read
+
+
+def test_bay_dir_reads_a_map_only_when_its_type_is_asked_for(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T", "U", "V"])
+    assert read == [] and len(bays) == 0
+    m = bays.get("T")
+    assert isinstance(m, FakeBayMap) and bays.get("T") is m and read == ["T.json.gz"]       # the second ask reads nothing
+    assert bays.get("none_such") is None and bays.get(None) is None and bays.get("none_such") is None
+    assert read == ["T.json.gz"] and bays.reads == 1 and sorted(bays) == ["T"] and bays.absent == {"none_such"}
+
+
+def test_bay_dir_keep_drops_the_map_read_longest_ago_and_reads_it_again(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T", "U", "V"], keep=2)
+    for t in ("T", "U", "V"):
+        assert bays.get(t) is not None
+    assert sorted(bays) == ["U", "V"] and bays.seen == {"T", "U", "V"}
+    assert bays.get("T") is not None and read == ["T.json.gz", "U.json.gz", "V.json.gz", "T.json.gz"] and sorted(bays) == ["T", "V"]
+    all_, read2 = bay_dir(tmp_path, [], keep=0)
+    for t in ("T", "U", "V", "T"):
+        all_.get(t)
+    assert sorted(all_) == ["T", "U", "V"] and read2 == ["T.json.gz", "U.json.gz", "V.json.gz"]      # keep 0 = all stay
+
+
+def test_placer_uses_a_bay_dir_that_has_loaded_nothing_yet(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T"])
+    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays=bays, to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert pl.bays is bays                                    # an empty mapping is still THE mapping (it fills on demand)
+    r, flops, ty = pl.place((104.0, 0.0), 1)
+    assert round(flops[0][0], 3) == 100.0 and ty == "T" and read == ["T.json.gz"]     # the bay at 100 um, not the free point 104 um
+    assert R.Placer([('grid', 'T', (0, -50, 5000, 50))]).bays == {}
+
+
+def test_main_parses_bay_maps_dir(monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, "run", lambda a: seen.append(a) or 0)
+    base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
+    R.main(base)
+    R.main(base + ["--bay-maps", "/maps", "--bay-maps-keep", "12"])
+    assert (seen[0].bay_maps, seen[0].bay_maps_keep) == (None, 0)
+    assert (seen[1].bay_maps, seen[1].bay_maps_keep) == ("/maps", 12)

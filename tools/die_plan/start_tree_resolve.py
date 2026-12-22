@@ -21,7 +21,7 @@ Result is physical-arrival dependent: re-run on the die clock of record (same co
 stay, only die PAD / EDGE_FALL (and D) move.  --keep-sites does that.
 
   resolve --plan P --sidecar S --stages start_stages.json --arr TT=tap_arrivals_TT.json [--arr FF=...] --out DIR
-          [--bays TYPE=map.json.gz] [--keep-sites OUT/start_stages.json]
+          [--bays TYPE=map.json.gz | --bay-maps DIR [--bay-maps-keep N]] [--keep-sites OUT/start_stages.json]
 """
 import argparse
 import bisect
@@ -410,11 +410,42 @@ class Tree:
             raise ResolveError(f"{len(ov)} START edges still over reach: {[(e[2], round(e[3])) for e in ov[:5]]}")
 
 
+class BayDir(dict):
+    """bay maps of a directory (DIR/<type>.json.gz, ot_clock_bay_map/1), read when a type is first asked for.  A die with
+    many block types (qwen_compute: 126 maps, about 0.8 GB each in memory) need not name them one by one, and with
+    keep > 0 at most that many stay loaded (the one read longest ago is dropped and read again when asked for).  A
+    type without a file has no map, exactly as a type left out of --bays.  Occupancy lives in the Placer, not here."""
+
+    def __init__(self, directory, keep=0, load=None):
+        super().__init__()
+        self.dir, self.keep, self.load, self.absent, self.reads, self.seen = Path(directory), int(keep), load, set(), 0, set()
+
+    def get(self, ty, default=None):
+        if ty is None or ty in self.absent:
+            return default
+        if ty in self:
+            return self[ty]
+        f = self.dir / f"{ty}.json.gz"
+        if not f.is_file():
+            self.absent.add(ty)
+            return default
+        if self.keep > 0:
+            while len(self) >= self.keep:
+                del self[next(iter(self))]
+        if self.load is None:
+            import clock_free_bays as CFB
+            self.load = lambda path: CFB.BayMap(CFB.load_json(path), path)
+        self[ty] = self.load(str(f))
+        self.seen.add(ty)
+        self.reads += 1
+        return self[ty]
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
     def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None):
-        self.legal, self.bays, self.to_type, self.to_die = legal, bays or {}, to_type, to_die
+        self.legal, self.bays, self.to_type, self.to_die = legal, ({} if bays is None else bays), to_type, to_die
         self.rects = collections.defaultdict(list)
         for name, ty, r in parts_rects:
             for i in range(int(r[0] // 500), int(r[2] // 500) + 1):
@@ -1098,9 +1129,15 @@ def run(a):
     if not a.no_sitemap:
         import die_trial as DT
         legal = DT.SiteMap(P).legal
+    if a.bays and getattr(a, "bay_maps", None):
+        raise ResolveError("--bays and --bay-maps: give one of them")
     if a.bays:
         import clock_free_bays as CFB
         bays = {t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays)}
+    elif getattr(a, "bay_maps", None):
+        if not Path(a.bay_maps).is_dir():
+            raise ResolveError(f"--bay-maps {a.bay_maps}: not a directory")
+        bays = BayDir(a.bay_maps, getattr(a, "bay_maps_keep", 0) or 0)
     prects = []
     for pn, p in P.parts.items():
         w, h = P.types[p["type"]]["outline_um"]
@@ -1172,7 +1209,8 @@ def run(a):
         part_start_cycle_added={"all_parts": D},
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
-        bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+        bay_maps=sorted(set(bays) | set(getattr(bays, "seen", ()))) if bays is not None else [],
+        bay_map_reads=getattr(bays, "reads", None), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
         arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
                       "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
         stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
@@ -1197,6 +1235,8 @@ def main(argv=None):
                    "t_st_<id>__clk on the die clock of record ('T port late early' lines; F = falling edge)")
     r.add_argument("--crossings", help="count_align_plan --out document of the same arrivals (ring window re-check of the frozen K)")
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
+    r.add_argument("--bay-maps", metavar="DIR", help="directory of <type>.json.gz bay maps, read when a type is first needed (instead of --bays)")
+    r.add_argument("--bay-maps-keep", type=int, default=0, metavar="N", help="with --bay-maps: hold at most N maps in memory (0 = all)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--no-sitemap", action="store_true")
     r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
