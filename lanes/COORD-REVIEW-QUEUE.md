@@ -99250,3 +99250,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 14:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 35.639884776 s (samples 90.640877725,17.822237205,35.639884776, io PSI avg10/avg60 22.28 23.91) at 22:33Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 14:37 PST trend: intel3 scratch2 22202 MB.
 - 2026-12-22 14:37 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-3679095-1797977565 on renewed-glider: rc=1 after 1489 s, ended 22:37:29 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_w/armR2/so.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_w/armR2 --mem 64 --threads 16 -- env OT_AUTO_EXPORT=0 OT_EXPORT_DI | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-3679095-1797977565 after 130 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flo
+- 2026-12-22 14:37 PST WAITER w8 EVENT 22:37:52Z
+  CHANGE:
+  5c5
+  < M-T6 chain=4 stage=cts 2026-12-2 grt=0 fails=0
+  ---
+  > M-T6 chain=6 stage=chain_receipt grt=0 fails=0
