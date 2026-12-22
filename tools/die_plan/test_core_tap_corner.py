@@ -135,3 +135,25 @@ def test_generator_refuses_to_write_a_comment_only_overlay(monkeypatch):
     monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "")
     monkeypatch.setattr(G, "edge_clock_latency_tcl", lambda P, tn, c: "set_clock_latency -source -early 1 [get_clocks e]\n")
     assert G.ff_overlay_text(None, "t")
+
+
+def test_generator_each_refusal_alone(monkeypatch):
+    import gen_phys as G
+    monkeypatch.setattr(G, "edge_clock_latency_tcl", lambda P, tn, c: "")
+    # (a) no early core tap rows, overlay without any command line
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [])
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "# only a comment\n")
+    with pytest.raises(ValueError, match="no clock latency"):
+        G.ff_overlay_text(None, "t")
+    # (b) early core taps, the overlay has a command but none sets a source latency
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [("clk_c0", "u", "CLK", 568.1, 10.0)])
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "set_input_delay 1 -clock vclk [get_ports a]\n")
+    with pytest.raises(ValueError, match="no clock latency"):
+        G.ff_overlay_text(None, "t")
+
+
+def test_the_kit_writer_goes_through_the_checked_overlay():
+    import inspect
+    import gen_phys as G
+    src = inspect.getsource(G.write_type_kit)
+    assert "ff_overlay_text(P, tn)" in src and "core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl" not in src
