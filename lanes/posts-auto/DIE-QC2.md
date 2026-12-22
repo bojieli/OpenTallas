@@ -1,0 +1,1 @@
+- 2026-12-22 02:43 PST DONE [DIE-QC2] ot-run oth-ubuntu-4075333-1797934886 on loved-redfish: rc=0 after 1310 s, ended 10:43:14, log /srv/opentallas-scratch2/claude/DIE-QC2/ot_restore2.log, cmd: --mem 2 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/DIE-QC2 -- ./restore_all2.sh

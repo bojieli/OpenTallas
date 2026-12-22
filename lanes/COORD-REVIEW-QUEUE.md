@@ -90973,3 +90973,4 @@ intel3: ok
 - 2026-12-22 02:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2784 min, rt/current c691e7d7eebf: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-22 02:42 PST FLEET load table: 2026-12-22T10:42:51Z | intel2 20.26/112 882GB MemAvailable, disk 93% used | epyc7 141.38/96 624GB MemAvailable, disk 58% used | epyc8 49.44/96 696GB MemAvailable, disk 97% used | epyc9 53.61/96 477GB MemAvailable, disk 89% used | epyc10 45.16/96 418GB MemAvailable, disk 94% used | epyc13 60.26/96 406GB MemAvailable, disk 86% used | epyc14 93.24/96 570GB MemAvailable, disk 93% used | intel3 73.22/112 556GB MemAvailable, disk 84% used
 - 2026-12-22 02:43 PST FLEET hourly rt/current promotion: ea2ae5b54814 -> c691e7d7eebf (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 02:43 PST trend: intel3 scratch2 548451 MB.
