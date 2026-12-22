@@ -400,6 +400,12 @@ def fault(directory, e):
         if e.get("antenna") is not None and check_only_log:
             if type(e["antenna"]) is not int or check_antenna_count(tail) != e["antenna"]:
                 return "antenna", str(paths["log"]), "check-only antenna count disagrees with the saved router log"
+        wb, named = e.get("work_box"), box_size_of(tail)       # WORKBOX-1222: receipt and saved log name the same box size
+        if wb is not None or named is not None:
+            if not isinstance(wb, dict) or wb.get("size") not in BOX_SIZES or wb.get("size") != named or wb.get("offset") != 0 \
+                    or wb.get("reason") != "DRT-1231" or not wb.get("tried") \
+                    or not all(isinstance(x, dict) and x.get("pin") and isinstance(x.get("size"), int) for x in wb["tried"]):
+                return "work_box", str(paths["log"]), "work-box size: receipt and saved router log do not name the same size and pin"
         if e.get("report_sha256") != ev["rpt_sha256"]:
             return "report_sha256", str(paths["rpt"]), "the receipt does not name this report's sha256"
         if e.get("report") != ev["rpt"]:
@@ -479,7 +485,7 @@ def add_receipt(base, entry):
 
 
 def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None,
-                   design_obstructions=None, exempt_info=None):
+                   design_obstructions=None, exempt_info=None, work_box=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
     obstructions = blockages the database holds (None: not measured).  open_nets / nets_checked = the signal nets the open check found without a wire / the
     signal nets it checked (None: not measured): a repair that lost wires passes every marker count (R84).
@@ -493,6 +499,8 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     ev = write_evidence(odb.parent, s, text, log)
     total, free = n_markers(text), (exempt_info or {}).get("free") or []
     extra = {"design_obstructions": design_obstructions} if design_obstructions else {}
+    if work_box:
+        extra["work_box"] = work_box                          # WORKBOX-1222: a check with another box size names it and the pin
     if free:
         if len(free) > total:
             raise ValueError("route receipt: %d exempt markers of %d in the report" % (len(free), total))
@@ -900,6 +908,43 @@ def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
 CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n'
                               + OBS_LIST_TCL, 1) \
     .replace("OT_ITER0_DONE", "OT_CHECK_DONE").replace("iter0.drc.rpt", "check.drc.rpt")
+# WORKBOX-1222 (COORD; hd_spn, "[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point" on the COUNTED 1bd3fd857837 itself,
+# control route_binding.1bd3fd857837cf2c.check, and on its repair db3e142513b9): the router iteration works in boxes of 7 x 7
+# routing-grid cells from cell 0.  A worker that takes a pin into a net keeps only the access points INSIDE its box
+# (FlexDRWorker::initNet_term) and raises DRT-1231 when none is: a pin that straddles a box border with all its access points on the
+# other side stops the whole check, although pin access itself is complete (clk_t33: 12 points; border y 1727670 = grid line
+# 7 x 433 cuts 22 dbu off the pin).  That is a property of the box grid, not of the database, so the check is repeated with another
+# box SIZE (9, then 11 cells; offset stays 0: a negative offset aborts iteration 0 in initDR_mergeBoundaryPin, a positive one
+# leaves the first cells unchecked), in single-step mode with the parameters of iteration 0 as FlexDR::main() runs it on a routed
+# database (maze end 3, shape cost 8, marker cost 0, fixed shape cost 8, decay 0.95, rip-up mode 3 = INCR, follow guide).
+# ONLY after DRT-1231, never for another error; every other limit of check_only (report count, open nets, geometry equal,
+# obstruction set) is applied to that run unchanged, and the receipt names the size and the pin (work_box).  The log names the
+# size again beside OT_CHECK_DONE so fault() can hold the receipt to it.
+BOX_SIZE0 = 7
+BOX_SIZES = (9, 11)
+BOX_STEP = "%d 0 3 8 0 8 0.95 3 1"
+BOX_TAG = "OT_CHECK_BOX_SIZE"
+_ROUTE_LINE = "detailed_route -droute_end_iter 0 -output_drc /w/check.drc.rpt -verbose 1\n"
+DRT1231 = re.compile(r"^\[ERROR DRT-1231\] Pin (\S+) does not have access point\s*$", re.M)
+
+
+def check_tcl(size=None):
+    """the check-only script: size None = the router's own iteration 0 (boxes of 7 cells); an int = the same iteration in single-step
+    mode with work boxes of `size` cells"""
+    t = CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK)
+    if size is None:
+        return t
+    if size not in BOX_SIZES or t.count(_ROUTE_LINE) != 1 or t.count("puts OT_CHECK_DONE\n") != 1:
+        raise ValueError("check_tcl: no script for work-box size %r" % (size,))
+    return t.replace(_ROUTE_LINE, _ROUTE_LINE.replace(" -output_drc", " -single_step_dr -output_drc")
+                     + "drt::step_dr %s\ndrt::step_end\n" % (BOX_STEP % size)) \
+        .replace("puts OT_CHECK_DONE\n", 'puts "%s %d"\nputs OT_CHECK_DONE\n' % (BOX_TAG, size))
+
+
+def box_size_of(log):
+    """the work-box size a finished single-step check-only log names (None: the plain iteration; 'conflict': more than one value)"""
+    got = set(re.findall(r"^%s (\d+)\s*$" % BOX_TAG, log, re.M))
+    return None if not got else int(got.pop()) if len(got) == 1 else "conflict"
 
 
 def check_exemption(s, odb, rpt, work):
@@ -952,13 +997,27 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     work.mkdir(parents=True, exist_ok=True)
     s = Session(work, image, docker, runner, mem or mem_cap_gb())
     s.fits("iter0", odb)
-    (work / "check.tcl").write_text(CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK))
     rpt, after = work / "check.drc.rpt", work / "after.odb"
-    rpt.unlink(missing_ok=True)
-    after.unlink(missing_ok=True)
+    box, tried = None, []
     try:
-        rc, log = s.run("check", [(odb, "/in/final.odb", True)], ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/check.tcl"],
-                        size=os.path.getsize(odb), kind="iter0")
+        for box in (None,) + BOX_SIZES:
+            (work / "check.tcl").write_text(check_tcl(box))
+            rpt.unlink(missing_ok=True)
+            after.unlink(missing_ok=True)
+            rc, log = s.run("check", [(odb, "/in/final.odb", True)],
+                            ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/check.tcl"],
+                            size=os.path.getsize(odb), kind="iter0")
+            pins = DRT1231.findall(log)
+            if not (rc and pins and "OT_CHECK_DONE" not in log):
+                break                                         # it ran, or failed for another reason: no retry
+            tried.append(dict(size=box or BOX_SIZE0, pin=pins[0]))  # WORKBOX-1222: only DRT-1231 changes the box size
+            shutil.copyfile(work / "check.log", work / ("check.size%d.log" % (box or BOX_SIZE0)))
+        else:
+            raise RuntimeError("router check-only stopped with DRT-1231 at every work-box size (%s): %s"
+                               % (", ".join("%d: %s" % (x["size"], x["pin"]) for x in tried), work / "check.log"))
+        if box_size_of(log) != box:
+            raise RuntimeError("router check-only: the log names work-box size %r, the run asked for %r (%s)"
+                               % (box_size_of(log), box, work / "check.log"))
         n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
         if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
             raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
@@ -999,6 +1058,11 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
            "count = its DRC report")
     if ex["free"]:
         how += "; %d of %d markers clock/NDR M1/M2 exempt (measured)" % (len(ex["free"]), ex["total"])
+    work_box = None
+    if tried:
+        work_box = dict(size=box, offset=0, step=BOX_STEP % box, reason="DRT-1231", tried=tried)
+        how += "; work boxes of %d cells after DRT-1231 (%s)" % (
+            box, ", ".join("size %d: pin %s" % (x["size"], x["pin"]) for x in tried))
     if design:
         how += "; holds the %d design obstructions of the counted base %s identically (set %s)" % (
             design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
@@ -1007,7 +1071,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     if antenna is not None and check_antenna_count(log_tail(work / "check.log").decode(errors="replace")) != antenna:
         antenna = None
     return router_receipt(odb, rpt, tool, work / "check.log", antenna=antenna, obstructions=design["count"] if design else 0, how=how,
-                          open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design, exempt_info=ex)
+                          open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design, exempt_info=ex,
+                          work_box=work_box)
 
 
 def receipt_for(base, odb_sha):
