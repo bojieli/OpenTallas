@@ -71,7 +71,7 @@ QC	coll_ftc	die-obligation	DRC FAIL: 8 real markers (fresh drc_truth, SIGNED-DRC
 QC	coll_ftm	die-obligation	DRC FAIL: 4 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/coll_ftm/result.json: 234 markers, class A 181, real 4, odb f7e5e165a742 = the counted database, 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	coll_n	die-obligation	DRC FAIL: 3 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/coll_n/result.json: 154 markers, class A 115, real 3, odb 35798622b3a6 = the counted database, to	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	coll_s	die-obligation	DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/coll_s/result.json: 557 markers, class A 462, real 11, odb 58d05a2d1e29 = the counted database, 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
-QC	glue	die-obligation	DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/glue/result.json: 518 markers, class A 419, real 11, odb 72c0145581d8 = the counted database, to	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
+QC	glue	die-obligation	DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/glue/result.json: 518 markers, class A 419, real 11, odb 72c0145581d8 = the counted database, to	ATTEND	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 QC	native59	die-obligation	DRC FAIL: 16 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/native59/result.json: 1330 markers, class A 1044, real 16, odb 09acdbb56187 = the counted databa	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	qc_cland_w515_n_d8_local32_codex	die-obligation	DRC: fresh drc_truth real 0 on the counted database 395b61bb6c66 (QC-HEAD-LANE 12-13, 74 markers: A 63 C 9 D 1 E 1; the seed 68f35d566ff0 had real 1 (M4 Lef58EolKeepOut d[487]/net2059), repaired by a 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	qfd_dv_s5_ctl_repair4_leaf	die-obligation	LEC on pre-route netlist (no routed-netlist LEC); QC-STAGE 12-09	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
@@ -181,7 +181,7 @@ QC	cbn_q00__cl622f65d2	keepout	die keepout violated	QC-PLACE	ECO	die keepout / c
 QC	sle_fe_v1__cl1cbb7497	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fe_v1__cl8210183c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fe_v2	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
-QC	sle_fw_v1__cl9d029624	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
+QC	sle_fw_v1__cl9d029624	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 QC	sle_fw_v2__cl6740750e	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fw_v2__cl69f5e854	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_hc0__cl05696ed1	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -221,13 +221,13 @@ QC	cbx_q10__cl94a12200_h	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	SIGN-QC-H
 QC	coll_core	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG	SIGN-QC-HEAD	re-route	replacement layout of the block (owner of the type)	routed
 QC	coll_n	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	coll_s	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
-QC	glue	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
+QC	glue	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG	ATTEND	re-route	replacement layout of the block (owner of the type)	routed
 QC	qfd_dv_s8x_btab	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	qfd_tile_nk_a0c	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	qfd_tile_nl_a0c	layout-to-replace	PD-LINT HIGH: LONG-RESET-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_fe_v1__cl8210183c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_fe_v2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
-QC	sle_fw_v1__cl9d029624	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
+QC	sle_fw_v1__cl9d029624	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
 QC	sle_st_a_v1__cl989804f6__cl18eece69	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_st_a_v2__pv30dda31f__pv88773f93	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -265,11 +265,11 @@ QC	cbf_q00_s2	record-DRC-rule FAIL	record DRC rule FAIL: 9 real DRC candidate(s)
 QC	sle_ctl__cla4f6f12f	record-DRC-rule FAIL	record DRC rule FAIL: 27 real DRC candidate(s) (class A 1454, class B 0) of 1864 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	slw_su_c__cl92142dac	record-DRC-rule FAIL	record DRC rule FAIL: 37 real DRC candidate(s) (class A 1340, class B 0) of 1719 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'	QC-PLACE	ECO	route-step or fresh check_drc violations to repair	routed
-QC	sle_fw_v1__cl9d029624	signed-source-unverified	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
+QC	sle_fw_v1__cl9d029624	signed-source-unverified	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8	QC-PLACE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	routed
 QC	sle_sc_v1__cl115da35f	signed-source-unverified	signed: counter source unverified (1 gone on live hosts; alternative witness: yes: current archive record b2aa7858e3a7 db 1c4c88463481 tier SIGNED-OFF, router DRC 0, complete internal FF hold 0, merge	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	coll_ft__cla4a25d77	slot-fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	coll_ftc	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
-QC	glue	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
+QC	glue	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	ATTEND	re-route	outline / slot fit of the counted database against the die plan	routed
 QC	sle_hc2__clcc5e3e61	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	slw_fe_v1__clfe325744__cl08d14f0d	slot-fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	PRL	PRL table not loaded in the route	COL-CREDIT	re-route	PRL table loaded in the route (COL-CREDIT / column family)	routed
@@ -611,7 +611,7 @@ S81	dsdv_slice_lepw_mu_LP__t2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG
 S81	dsdv_slice_lepw_mus_LP__t2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL	S81-DSDV	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_kv_leaf__t1	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_kv_leaf__t4	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
-S81	ot_s81sl_kv_leaf__t5	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	PLACE-S81-SVC	re-route	replacement layout of the block (owner of the type)	signed
+S81	ot_s81sl_kv_leaf__t5	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t10	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t15	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t16	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
@@ -1136,7 +1136,7 @@ S81	dsdv_slice_lepe_nh_mus_C__t1	router-DRC>0	router DRC 2	S81-DSDV	ECO	route-st
 S81	dsdv_slice_lepe_nh_mus_LP__t1	router-DRC>0	router DRC 4	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepw_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepw_mus_LP__t2	router-DRC>0	router DRC 8	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
-S81	ot_s81sl_kv_leaf__t5	router-DRC>0	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	PLACE-S81-SVC	ECO	route-step or fresh check_drc violations to repair	signed
+S81	ot_s81sl_kv_leaf__t5	router-DRC>0	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t16	router-DRC>0	router DRC 3	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t25__cl55642d17	router-DRC>0	fresh bare check_drc 594 markers on database 1ed7b1db553d (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t33	router-DRC>0	router DRC 74	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
