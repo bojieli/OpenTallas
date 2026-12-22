@@ -3360,10 +3360,12 @@ def stop_remote_unit(host, unit, tag, run=subprocess.run):
 # SAFETY-ENV 12-21 (COORD, REVIEW-R99): the remote command line is built from an allow-list of env words, so OT_AUTO_EXPORT set in the caller's environment silently never reached the job.
 # Nothing is forwarded by default (OT_AUTO_EXPORT=1 only on the single enqueue command, OWNER rule); the caller says so with --forward-env OT_AUTO_EXPORT, which is checked AT PARSE TIME (an
 # unset or refused value exits: a job the caller decided must carry the variable never starts without it) and logs the word it passes.  A set OT_AUTO_EXPORT that is not passed is named.
-# Only a variable a JOB-SIDE tool reads is in the family: OT_AUTO_EXPORT (signoff.py's export hook).  OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without a flag (OPS-LANE 12-13);
-# OT_EXPORT_* others (OT_EXPORT_KIT_BINDING, OT_EXPORT_HOLD) are read on the hub / archive host only, and OT_RIP_ALLOW_NETS has no reader: none of them is warned about.
-SAFETY_ENV_RE = re.compile(r"OT_AUTO_EXPORT")
+# Only a variable a JOB-SIDE tool reads is in the family, all three read by signoff.py's export hook INSIDE the job: OT_AUTO_EXPORT (0 / 1), OT_EXPORT_HOLD (a hold-list path: it
+# STOPS an export) and OT_AUTO_EXPORT_SPOOL (the spool dir).  OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without a flag (OPS-LANE 12-13); OT_EXPORT_KIT_BINDING is read on the hub /
+# archive host only and OT_RIP_ALLOW_NETS has no reader: neither is warned about.
+SAFETY_ENV_RE = re.compile(r"OT_AUTO_EXPORT|OT_EXPORT_HOLD|OT_AUTO_EXPORT_SPOOL")
 SAFETY_VALUE_RE = re.compile(r"[01]")
+SAFETY_PATH_RE = re.compile(r"/[A-Za-z0-9_./+=:,-]{0,399}")      # the two path variables: an absolute path of a safe alphabet
 FORWARD_ENV = []
 _SAFETY_SAID = set()
 
@@ -3371,12 +3373,15 @@ _SAFETY_SAID = set()
 def forward_env_error(name, environ):
     """-> '' when NAME may be forwarded from ENVIRON (a family name, set, with a safe value), else why not"""
     if not SAFETY_ENV_RE.fullmatch(name or ""):
-        return f"--forward-env takes OT_AUTO_EXPORT, not {name!r} (OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without it; other variables are not job-side)"
+        return f"--forward-env takes OT_AUTO_EXPORT, OT_EXPORT_HOLD or OT_AUTO_EXPORT_SPOOL, not {name!r} (OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without it; other variables are not job-side)"
     v = environ.get(name, "")
     if not v:
         return f"--forward-env {name}: {name} is not set in this shell (nothing to forward; the job would start without it)"
-    if not SAFETY_VALUE_RE.fullmatch(v):
-        return f"--forward-env {name}: the value {v!r} is refused (only 0 or 1): the job would start without it"
+    if name == "OT_AUTO_EXPORT":
+        if not SAFETY_VALUE_RE.fullmatch(v):
+            return f"--forward-env {name}: the value {v!r} is refused (only 0 or 1): the job would start without it"
+    elif not SAFETY_PATH_RE.fullmatch(v):
+        return f"--forward-env {name}: the value {v!r} is refused (an absolute path of letters, digits and _ . / + = : , - only): the job would start without it"
     return ""
 
 
@@ -3399,7 +3404,9 @@ def forward_safety_env(environ, env, forward, cmd=()):
         if err:
             print("ot-run: " + err, file=sys.stderr, flush=True)
         elif re.search(rf"(?:^|\s){re.escape(k)}=", env):
-            print(f"ot-run: --forward-env: {k} is already in the job env (event env / hint): not added twice", file=sys.stderr, flush=True)
+            held = re.search(rf"(?:^|\s){re.escape(k)}=(\S*)", env).group(1)
+            print(f"ot-run: --forward-env: {k} is already in the job env (event env / hint) as {held}: not added again, the job gets THAT value"
+                  + ("" if held == shlex.quote(environ[k]) else f", not this shell's {environ[k]}"), file=sys.stderr, flush=True)
         else:
             env = f"{k}={shlex.quote(environ[k])} " + env
             print(f"ot-run: --forward-env: passing {k}={environ[k]} to the job", file=sys.stderr, flush=True)
