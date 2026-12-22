@@ -9483,3 +9483,4 @@
 - 2026-12-22 07:56 PST FLEET watch: epyc7 MemAvailable 8.8% (line 10%, level 1). Top 3 by memory: 68 GB /otc-1577548-16389 paused=false oth-ubuntu-1576575-1797944008;63 GB /otc-1634249-32036 paused=false oth-ubuntu-1605271-1797944067;48 GB /otc-1204333-10919 paused=false oth-ubuntu-1185011-1797943153; No action by me.
 - 2026-12-22 07:56 PST FLEET hourly rt/current promotion: a94f0acb2d71 -> 49a7e0232f92 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-22 07:57 PST FLEET watch: epyc8 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 74 GB /otc-2222457-27343 paused=false oth-ubuntu-2218762-1797939755;55 GB /otc-3447916-15339 paused=false oth-ubuntu-3177179-1797940459;48 GB /otc-2875095-3470 paused=false oth-ubuntu-2871751-1797943209; No action by me.
+- 2026-12-22 07:57 PST FLEET epyc13 hourly: dockerd D-state 40 of 220 threads; io PSI avg10=38.32 avg60=37.62; load 231.95
