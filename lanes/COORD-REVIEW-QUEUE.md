@@ -86948,3 +86948,7 @@ COST of (a): new plan event + gate (plan_gate_pre, G0, strict bind; SVC-PLAN) + 
    - So the current drc_truth judging is stricter (or changed) for Corner Spacing M2.
    - Judged sweeps run under different rts are therefore not comparable per marker.
    - The counted units' real counts may move when re-judged under the current rt. A COUNT-AUDIT question.
+- OPS-LANE 18:10 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 18:11 PST epyc13 canary 256 MB dsync: .299899349 s
+- 2026-12-21 18:11 PST DIED [CAND-RUNNER] ot-run oth-ubuntu-3423244-1797905458 on mighty-parakeet: rc=1 after 28 s, ended 02:11:22, log none, cmd: --mem 48 --threads 1 --hosts epyc13 --disk 2 --dir /srv/opentallas-scratch2/claude/CAND-RUNNER/win -- docker run --rm --network none --memor | class=NO-LOG cause=rc 1 after 28 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-21 18:11 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797905477 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
