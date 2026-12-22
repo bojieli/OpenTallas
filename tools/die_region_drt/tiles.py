@@ -994,22 +994,66 @@ def chunked_tcl(threads, top, iters, step, start, source):
     return '\n'.join(lines + ['write_db /work/routed.odb', 'puts OT_FLOW_DONE', ''])
 
 
+IMAGE_PROBE = r"""source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+b=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+echo binary_sha256 $(sha256sum $b 2>/dev/null | cut -d' ' -f1)
+echo env_sh_sha256 $(sha256sum /OpenROAD-flow-scripts/env.sh 2>/dev/null | cut -d' ' -f1)
+p=$(find / -xdev -maxdepth 4 -type d -name ot_patches 2>/dev/null | head -1)
+echo patch_set_sha256 $( [ -n "$p" ] && (cd $p && find . -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) )"""
+# what a tile executes: from the IMAGE: the openroad binary, its patch set, env.sh; from the RUN DIRECTORY (not compared against the image): the tile's own drt.tcl
+# and the tech / LEF it loads (they are inside region.odb, cut from the die checkpoint)
+FROM_RUN_DIR = ('drt.tcl', 'region.odb (tech + LEF cut from the die checkpoint)')
+CONTENT_KEYS = ('binary_sha256', 'patch_set_sha256', 'env_sh_sha256', 'label')
+
+
 def image_id(image):
-    """the id the local docker daemon gives this image name, '' when it has none"""
+    """the id the local docker daemon gives this image name, '' when it has none (information only: hosts that build their top layers themselves differ)"""
     r = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image], capture_output=True, text=True)
     return (getattr(r, 'stdout', '') or '').strip().replace('sha256:', '') if r.returncode == 0 else ''
 
 
-def pin_image(a, pinned, resolve=image_id):
-    """every tile of one die route runs the OpenROAD image of the plan: a host whose tag names another id is refused (one tag has carried two ids on two hosts,
-    0ccf995aeaef and bb6f6068fa3b).  A run without a pinned id (planned before the pin) keeps its tag.  Sets a.image to the pinned id"""
-    if not pinned:
+def docker_probe(image):
+    """{binary_sha256, patch_set_sha256, env_sh_sha256, label} read from the image on this host; a key is '' when it could not be read"""
+    out = {k: '' for k in CONTENT_KEYS}
+    r = subprocess.run(['docker', 'run', '--rm', image, 'bash', '-lc', IMAGE_PROBE], capture_output=True, text=True)
+    for line in (getattr(r, 'stdout', '') or '').splitlines():
+        k, _, v = line.partition(' ')
+        if k in out:
+            out[k] = v.strip()
+    lab = subprocess.run(['docker', 'image', 'inspect', '--format', '{{index .Config.Labels "org.opentallas.openroad"}}', image], capture_output=True, text=True)
+    out['label'] = (getattr(lab, 'stdout', '') or '').strip() if lab.returncode == 0 else ''
+    return out
+
+
+def image_content(image, probe=docker_probe, ident=image_id, cache_dir=None):
+    """the content record of an image: the probe result plus the docker id (information only), read once per docker id on a host (cached in a file)"""
+    iid = ident(image)
+    cdir = Path(cache_dir or os.environ.get('OT_DRD_IMAGE_CACHE') or Path.home() / '.cache' / 'drd_image')
+    cached = cdir / f'{iid}.json'
+    if iid and cached.is_file():
+        try:
+            return json.loads(cached.read_text())
+        except ValueError:
+            pass
+    rec = dict(probe(image), docker_id=iid)
+    if iid and all(rec.get(k) for k in CONTENT_KEYS):
+        cdir.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(rec))
+    return rec
+
+
+def pin_image(a, planned, resolve=image_content):
+    """every tile of one die route runs the same OpenROAD CONTENT: the planned binary / patch-set / env.sh hashes and label are compared with this host's image and a
+    difference (or an unreadable value) refuses the host by name.  The docker id is not compared: one tag carries five ids on seven hosts (each built its top two
+    layers), the bytes are the same.  A run planned without a content record keeps going unpinned"""
+    if not planned or not any(planned.get(k) for k in CONTENT_KEYS):
         return a
     here = resolve(a.image)
-    if not here or here[:12] != pinned[:12]:
-        raise ValueError(f'OpenROAD image id mismatch: this run was planned with {pinned[:12]}, image {a.image} here is {here[:12] or "absent"}; '
-                         'refusing to mix ids in one die route')
-    a.image = pinned
+    bad = [f'{k}: planned {planned.get(k)}, here {here.get(k) or "UNREADABLE"}' for k in CONTENT_KEYS
+           if planned.get(k) and planned.get(k) != here.get(k)]
+    if bad:
+        raise ValueError(f'OpenROAD image content mismatch on image {a.image} (docker id {here.get("docker_id", "")[:12] or "absent"}): ' + '; '.join(bad)
+                         + '; refusing to mix OpenROAD builds in one die route')
     return a
 
 
@@ -1065,10 +1109,10 @@ def host_plan(a):
         check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
         local_pin_obs=getattr(a, "local_pin_obs", False),
         reuse_plan='/reuse' if reuse else None)))
-    pinned = image_id(a.image)
-    if not pinned:
-        print(f'DRD_WARN image {a.image} has no id here: this die route is NOT pinned to one image id', flush=True)
-    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, image_id=pinned, gcell_um=a.gcell)))
+    content = image_content(a.image)
+    if not all(content.get(k) for k in CONTENT_KEYS):
+        print(f'DRD_WARN image {a.image}: could not read {[k for k in CONTENT_KEYS if not content.get(k)]}; this die route is only partly pinned', flush=True)
+    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, image_content=content, executed_from_run_dir=list(FROM_RUN_DIR), gcell_um=a.gcell)))
     cmd = docker(a, tag(out) + '_plan', mounts,
                  'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
                  ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'),
@@ -1161,7 +1205,7 @@ def host_work(a):
         return False
     man = json.loads(m(f'cat {out}/tiles.json').stdout)
     run = m(f'cat {out}/run.json')
-    pin_image(a, json.loads(run.stdout).get('image_id', '') if run.returncode == 0 and run.stdout.strip() else '')
+    pin_image(a, json.loads(run.stdout).get('image_content') if run.returncode == 0 and run.stdout.strip() else None)
     m(f'mkdir -p {out}/claims')
     if a.reclaim:
         r = m(f'cd {out}/claims && for f in *.[0-9]; do t=${{f%.*}}; [ -e $t.done ] || echo $f; done').stdout.split()
@@ -1216,7 +1260,7 @@ def host_work(a):
 def host_route(a):
     out = a.dir.resolve()
     man = json.loads((out / 'tiles.json').read_text())
-    pin_image(a, json.loads((out / 'run.json').read_text()).get('image_id', '') if (out / 'run.json').exists() else '')
+    pin_image(a, json.loads((out / 'run.json').read_text()).get('image_content') if (out / 'run.json').exists() else None)
     todo = [t for t in shard_tiles(man['tiles'], a.shard) if not tile_done(out / t)]
     if a.only:
         todo = [t for t in a.only.split(',') if not tile_done(out / t)]
@@ -1233,7 +1277,7 @@ def host_route(a):
 def host_merge(a):
     out = a.dir.resolve()
     run = json.loads((out / 'run.json').read_text())
-    pin_image(a, run.get('image_id', ''))
+    pin_image(a, run.get('image_content'))
     ck = Path(run['ckpt'])
     cmd = docker(a, tag(out) + '_merge', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
                  'cd /work && openroad -python -exit /work/tiles.py > /work/merge.log 2>&1', a.mem, a.threads,

@@ -4,8 +4,8 @@ import types
 import pytest
 import tiles as T
 
-A = "0ccf995aeaef" + "1" * 52
-B = "bb6f6068fa3b" + "2" * 52
+ID1, ID2 = "0ccf995aeaef" + "1" * 52, "bb6f6068fa3b" + "2" * 52
+CONTENT = dict(binary_sha256="578970804b7b" + "a" * 52, patch_set_sha256="8da89794ecd3" + "b" * 52, env_sh_sha256="e" * 64, label="OpenROAD 6cb3f2b7 + patches 00..30")
 
 
 def ns(**k):
@@ -23,46 +23,69 @@ def test_the_stall_rule():
     assert not T.stalled([5, 3, 2, 1]) and T.drt_iteration_counts("x\n[INFO DRT-0199]   Number of violations = 90.\n... Number of violations = 12.\n") == [90, 12]
 
 
-def test_pin_image_refuses_a_mixed_id_and_pins_the_id():
+def here(**over):
+    return lambda image: dict(CONTENT, docker_id=ID2, **over)
+
+
+def test_two_docker_ids_with_the_same_content_pass_and_another_binary_refuses():
     a = ns()
-    assert T.pin_image(a, A, lambda image: A).image == A
-    for here in (B, ""):
-        with pytest.raises(ValueError, match="mismatch.*0ccf995aeaef.*bb6f6068fa3b|mismatch.*0ccf995aeaef.*absent"):
-            T.pin_image(ns(), A, lambda image, h=here: h)
-    assert T.pin_image(ns(), "", lambda image: B).image == "openroad/orfs:latest"           # planned before the pin: the tag stays
+    assert T.pin_image(a, dict(CONTENT, docker_id=ID1), here()).image == "openroad/orfs:latest"          # ids differ (host-built top layers), content equal: fine
+    for key in ("binary_sha256", "patch_set_sha256", "env_sh_sha256", "label"):
+        with pytest.raises(ValueError, match=f"content mismatch.*{key}: planned"):
+            T.pin_image(ns(), dict(CONTENT, docker_id=ID1), here(**{key: "other"}))
+    with pytest.raises(ValueError, match="binary_sha256.*UNREADABLE"):
+        T.pin_image(ns(), CONTENT, here(binary_sha256=""))
+    assert T.pin_image(ns(), None, here(binary_sha256="x")) and T.pin_image(ns(), {}, here(binary_sha256="x"))      # planned without a record: unpinned, as before
 
 
-def tree(tmp_path, pinned):
+def test_the_content_is_read_once_per_docker_id(tmp_path):
+    calls = []
+    probe = lambda image: calls.append(image) or dict(CONTENT)
+    one = T.image_content("img", probe, lambda i: ID1, tmp_path)
+    two = T.image_content("img", probe, lambda i: ID1, tmp_path)
+    assert one == two and one["docker_id"] == ID1 and len(calls) == 1
+    T.image_content("img", probe, lambda i: ID2, tmp_path)                                    # another id on this host: read again
+    assert len(calls) == 2
+    T.image_content("img", lambda i: dict(CONTENT, binary_sha256=""), lambda i: "i3", tmp_path)       # an unreadable probe is not cached
+    T.image_content("img", probe, lambda i: "i3", tmp_path)
+    assert len(calls) == 3
+
+
+def test_the_probe_reads_the_binary_patch_set_env_and_label(monkeypatch):
+    out = "binary_sha256 aa\nenv_sh_sha256 bb\npatch_set_sha256 cc\nnoise x\n"
+    monkeypatch.setattr(T.subprocess, "run", lambda cmd, *a, **k: types.SimpleNamespace(returncode=0, stdout="LBL\n" if "inspect" in cmd else out))
+    assert T.docker_probe("img") == dict(binary_sha256="aa", env_sh_sha256="bb", patch_set_sha256="cc", label="LBL")
+    assert "ot_patches" in T.IMAGE_PROBE and "bin/openroad" in T.IMAGE_PROBE and any("drt.tcl" in x for x in T.FROM_RUN_DIR)
+
+
+def tree(tmp_path, planned):
     (tmp_path / "t0").mkdir()
     (tmp_path / "tiles.json").write_text(json.dumps(dict(tiles=["t0"])))
-    (tmp_path / "run.json").write_text(json.dumps(dict(ckpt="/x/ck.odb", image_id=pinned) if pinned else dict(ckpt="/x/ck.odb")))
+    (tmp_path / "run.json").write_text(json.dumps(dict(ckpt="/x/ck.odb", image_content=planned) if planned else dict(ckpt="/x/ck.odb")))
     return tmp_path
 
 
-def test_route_work_and_merge_refuse_a_host_with_another_id(tmp_path, monkeypatch):
-    monkeypatch.setattr(T, "image_id", lambda image: B)
-    t = tree(tmp_path, A)
+def test_route_work_and_merge_refuse_a_host_with_another_binary(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "image_content", here(binary_sha256="f" * 64))
+    t = tree(tmp_path, dict(CONTENT, docker_id=ID1))
     monkeypatch.setattr(T, "route_tile", lambda *a: pytest.fail("a tile was routed with the wrong image"))
     monkeypatch.setattr(T.subprocess, "run", lambda cmd, *a, **k: types.SimpleNamespace(returncode=0, stdout=(t / "run.json").read_text() if "run.json" in str(cmd) else (t / "tiles.json").read_text(), stderr=""))
     for fn in (T.host_route, T.host_work, T.host_merge):
-        with pytest.raises(ValueError, match="image id mismatch"):
+        with pytest.raises(ValueError, match="content mismatch.*binary_sha256"):
             fn(ns(dir=t, shard="0/1"))
 
 
-def test_the_plan_pins_the_id_it_ran_with(tmp_path, monkeypatch):
+def test_the_plan_records_the_content_and_where_the_rest_comes_from(tmp_path, monkeypatch):
     (tmp_path / "ck").mkdir()
     (tmp_path / "ck" / "ckpt.odb").write_bytes(b"x")
-    monkeypatch.setattr(T, "image_id", lambda image: A)
+    monkeypatch.setattr(T, "image_content", lambda image: dict(CONTENT, docker_id=ID1))
     monkeypatch.setattr(T.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0))
     a = ns(out=tmp_path / "o", ckpt=tmp_path / "ck" / "ckpt.odb", reuse_plan=None, gcell=1.35, tile_um=600, offset_um=5.4, jobs=1, drt_iters=12, clock_ndr="footprint", region="",
            check_only=False, legacy_seams=False, thin_um=3.0)
     with pytest.raises(SystemExit):
         T.host_plan(a)
-    assert json.loads((tmp_path / "o" / "run.json").read_text())["image_id"] == A
-    monkeypatch.setattr(T, "image_id", lambda image: "")
-    with pytest.raises(SystemExit):
-        T.host_plan(a)
-    assert json.loads((tmp_path / "o" / "run.json").read_text())["image_id"] == ""                  # no id to read: unpinned, said so
+    run = json.loads((tmp_path / "o" / "run.json").read_text())
+    assert run["image_content"] == dict(CONTENT, docker_id=ID1) and run["executed_from_run_dir"] == list(T.FROM_RUN_DIR)
 
 
 def tile(tmp_path):
