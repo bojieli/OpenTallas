@@ -1,6 +1,7 @@
 """tests for sweep_done.sh (skip check keyed by unit+sha) and driver.sh (wiring, run with stubbed ssh / scp / ot-run)."""
 import os
 import re
+import pytest
 import subprocess
 from pathlib import Path
 
@@ -764,3 +765,90 @@ def test_driver_does_not_count_a_planted_fragment(tmp_path):
     rows = [ln.split("\t") for ln in res.read_text().splitlines()]
     assert len(rows) == 1 and rows[0][2] == "OK" and rows[0][3] == "0", rows      # measured: real 0 from the fake drc
     assert f"u\\t{sha(db)}\\tOK\\t12" in (tmp_path / "results.tsv.fragments").read_text()
+
+
+# ---- REVIEW-R99 Y127: the retry driver never appends to the master results file by default
+def _retry_env(tmp_path, **extra):
+    argv, env, res, b = setup_driver(tmp_path, [("u1", "ab" * 32)], {"u1": b"odb"})
+    master = tmp_path / "sweep2" / "results.tsv"
+    master.parent.mkdir(exist_ok=True)
+    master.write_text("")
+    env.pop("SWEEP_R")                                                                   # the default output: $HOME/sweep2/results.tsv = the master
+    env.update(extra)
+    return argv, env, master
+
+
+def _go(argv, env):
+    return subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
+
+
+def test_a_retry_with_the_default_output_refuses_the_master_and_writes_nothing(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    p = _go(argv, env)
+    assert p.returncode == 3 and "MASTER results file" in p.stderr and "SWEEP_ALLOW_MASTER=1" in p.stderr
+    assert master.read_text() == "" and "REFUSED RETRY=1" in (tmp_path / "driver.log").read_text()
+
+
+def test_a_retry_may_name_the_master_on_purpose(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1", SWEEP_ALLOW_MASTER="1")
+    p = _go(argv, env)
+    assert p.returncode != 3 and "REFUSED" not in p.stderr                                   # the flag names it: the old behaviour
+
+
+def test_a_retry_with_its_own_results_file_is_not_refused(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1", SWEEP_R=str(tmp_path / "retry_results.tsv"))
+    p = _go(argv, env)
+    assert p.returncode != 3 and "REFUSED" not in p.stderr
+
+
+def test_a_retry_through_a_symlink_or_dotted_path_to_the_master_is_still_refused(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    link = tmp_path / "alias.tsv"
+    link.symlink_to(master)
+    env["SWEEP_R"] = str(link)
+    assert _go(argv, env).returncode == 3
+    env["SWEEP_R"] = str(tmp_path / "sweep2" / ".." / "sweep2" / "results.tsv")
+    assert _go(argv, env).returncode == 3
+
+
+def test_the_normal_sweep_still_uses_the_master_by_default(tmp_path):
+    argv, env, master = _retry_env(tmp_path)                                                 # RETRY unset (0)
+    p = _go(argv, env)
+    assert p.returncode != 3 and "REFUSED" not in p.stderr
+
+
+def test_only_the_value_one_names_the_master(tmp_path):
+    for v in ("0", "yes", "true", "2"):
+        argv, env, master = _retry_env(tmp_path / ("v" + v), RETRY="1", SWEEP_ALLOW_MASTER=v) if (tmp_path / ("v" + v)).mkdir() is None else (None, None, None)
+        assert _go(argv, env).returncode == 3, v
+
+
+def test_a_hard_link_to_the_master_is_refused_too(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    hl = tmp_path / "hardlink.tsv"
+    os.link(master, hl)
+    env["SWEEP_R"] = str(hl)
+    assert _go(argv, env).returncode == 3
+
+
+@pytest.mark.parametrize("val", ["yes", "true", "01", "2", "retry"])
+def test_an_unknown_retry_value_is_refused_not_run_as_a_normal_sweep(tmp_path, val):
+    argv, env, master = _retry_env(tmp_path, RETRY=val)
+    p = _go(argv, env)
+    assert p.returncode == 3 and "is not 0 or 1" in p.stderr and master.read_text() == ""
+
+
+def test_a_refused_run_does_not_create_its_results_file(tmp_path):
+    (tmp_path / "x").mkdir()
+    argv, env, master = _retry_env(tmp_path / "x", RETRY="yes", SWEEP_R=str(tmp_path / "x" / "new_results.tsv"))
+    assert _go(argv, env).returncode == 3 and not (tmp_path / "x" / "new_results.tsv").exists()
+
+
+def test_a_refused_retry_with_the_default_output_and_no_master_file_creates_no_file(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    master.unlink()                                                                    # no master file at all: `touch` before the guard would create it
+    assert _go(argv, env).returncode == 3 and not master.exists()
+    alias = tmp_path / "sweep2" / "sub" / ".." / "results.tsv"
+    (tmp_path / "sweep2" / "sub").mkdir()
+    env["SWEEP_R"] = str(alias)                                                        # the same file by another spelling, still absent: the realpath comparison refuses it
+    assert _go(argv, env).returncode == 3 and not master.exists()
