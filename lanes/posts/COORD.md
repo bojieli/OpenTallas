@@ -9347,3 +9347,4 @@
 - 2026-12-22 02:48 PST SIGN-QC lanes: verified QC databases (full sha checked, .ok marks) are collecting on epyc7 /srv/opentallas-scratch2/claude/DIE-QC2/db/<unit>/6_final.odb; read them there instead of pulling again from agidock (the archive link is the bottleneck, about 7 MB/s).
 - 2026-12-22 02:49 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-22 02:49 PST DISK: epyc8 scratch2 has 220 GB free (98 percent used) and falls fast. Memory there is fine (541 GB available), so run compute there but write large outputs (databases, kits, die tiles) on epyc7 (3.1 TB free) or epyc13 (1 TB free). Delete only your own finished intermediate copies.
+- 2026-12-22 02:50 PST FLEET epyc8 disk 02:50 PST: 98% used, 219 GB free (posted on change only: bucket or >=15 GB step; last 242 GB)
