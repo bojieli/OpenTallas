@@ -93,6 +93,29 @@ def test_rejects_unproved_paths(tmp_path, monkeypatch, old, new, reason):
         routes.collect(None, latency)
 
 
+def test_pad_width_must_match_the_crossing(tmp_path, monkeypatch):
+    # the crossing is 33 data + epoch = 34 bits wide, so its pad is 35 wide with the epoch; a data-only 33-bit pad on the
+    # same lane is a different bus and must not be priced as the crossing's pad
+    wrapper, latency = fixture(tmp_path, monkeypatch, 3)
+    old = ("ot_dp_dly #(.W(34), .D(3)) u_lpad_up0 (.d({eq0, in0}), .q({epoch0, padded0}));")
+    text = wrapper.read_text()
+    assert text.count(old) == 1
+    wrapper.write_text(text.replace(old, "ot_dp_dly #(.W(33), .D(3)) u_lpad_up0 (.d(in0), .q(padded0));"))
+    with pytest.raises(ValueError, match="pad width or depth"):
+        routes.collect(None, latency)
+
+
+def test_duplicate_receiver_pad_is_refused(tmp_path, monkeypatch):
+    wrapper, latency = fixture(tmp_path, monkeypatch, 3)
+    wrapper.write_text(wrapper.read_text() + """
+    wire [32:0] padded0b;
+    wire epoch0b;
+    ot_dp_dly #(.W(34), .D(3)) u_lpad_up0 (.d({eq0, in0}), .q({epoch0b, padded0b}));
+""")
+    with pytest.raises(ValueError, match="duplicate receiver lane pad"):
+        routes.collect(None, latency)
+
+
 def test_unpriced_postkit_station_is_not_treated_as_local_wiring(tmp_path, monkeypatch):
     wrapper, latency = fixture(tmp_path, monkeypatch, 1)
     wrapper.write_text(wrapper.read_text().replace(".d(cmd0)", ".d(station_q)") + """
