@@ -28,8 +28,11 @@ AFTER this delta, before the plan is generated: a macro move re-solves the reset
 gen phys stops at "START raw reset rst_rl_<n> has no registered wavefront driver".  Re-derive them with the standard tool,
 inside the plan's prep bundle:
     head_reset_exports.py fix KIT_PLAN.json CANDIDATE.json CANDIDATE_RX.json ; head_reset_exports.py check CANDIDATE_RX.json
-(12-22: four rows keep the same physical relay under a new index, rst_start_raw_4 takes another relay 156 um from its pin;
-pin sites, ports and reset outs do not change).
+    head_reset_stage_rekey.py KIT_PLAN.json CANDIDATE_RX.json hd_lep0N --out CANDIDATE_RX2.json
+(12-22: four export rows keep the same physical relay under a new index, rst_start_raw_4 takes another relay 156 um from
+its pin; of the 53 stage / local reset rows 52 keep their physical relay under a new name and one takes a same-depth relay
+37.6 um away; pin sites, ports and reset outs do not change).  Without the second step 51 of those 53 names still exist in
+the new tree and would bind to a different relay without any error.
 
   head_lep0n_bankseat_delta.py PLAN.json --arm A|B --out CANDIDATE.json [--receipt R.json]
 """
