@@ -1,0 +1,1 @@
+odbdump.py sha256 prefix eb01f68898801806 (same copy as t1x/t72/t8); ot-run unit oth-ubuntu-1717202-1797911153 exit 0 on epyc9; image openroad/orfs:asap7lock-ot6; db mounted read-only from the sha-checked copy of nhmus_route 6_final.odb
