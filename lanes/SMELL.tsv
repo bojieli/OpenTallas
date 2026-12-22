@@ -8319,3 +8319,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797953404	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_fe_v1__clfe325744__cl08d14f0d/work_a/tmpb6y05zvs	?	slw_fe_v1__clfe325744__cl08d14f0d	base.drc	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
 1797954304	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/pvso_t1/gen	?	pvso_t1	3_5_place_dp	SILENT	log silent 1.2 h (> 1 h)	render-skipped: MemAvailable 112 GB < 150 GB	M11-SVC-HI
 1797954304	/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/work2/gen/kv3_pc__cl254f2e73__r8b421e514	?	kv3_pc__cl254f2e73	GRT	CHECKPOINT	GRT render rendering	epyc10:/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/work2/gen/kv3_pc__cl254f2e73__r8b421e514/vis_review/grt-1222-0745PST	KV-PC-STUCK
+1797955204	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_sc_v1__cl64543eaf__cl4590432d/r1	?	r1	route	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
+1797955204	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/nd2	?	nd2	netdiff2.json	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	SIGN-HEAD
+1797955204	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/passes/sle_fw_v1__clf58b4dfb/p2	?	sle_fw_v1__clf58b4dfb	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
+1797955204	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbf_q01_s2	?	cbf_q01_s2	base.drc	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-REST
