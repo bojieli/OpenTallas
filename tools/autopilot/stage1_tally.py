@@ -363,22 +363,25 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for die, short in DIES:
         for key, u in sorted(units.get(die, {}).items()):
             recs = [c for n in u["names"] for c in by_name.get((die, n), ())]
+            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
+            # NOTREAL-GATE 12-22 (COORD): a unit whose counter-signed record names a placeholder database is NOT signed, so it has no SIGNOFF basis either
+            sg = u["signed"] and not any(x and x in notreal for x in own)
             if recs:
                 basis = EVIDENCE
-            elif u["signed"]:
+            elif sg:
                 basis = SIGNOFF
             else:
                 basis = ""
             prov = u["composed"] and not recs
             # 12-08: a row never cites a held record while an unheld one exists (qfd_tile_nk_a0c cited its logic-empty database)
             cite = [c for c in recs if not is_held(c, held)]
-            if recs and not cite and u["signed"]:
+            if recs and not cite and sg:
                 cite = [c for n in u["names"] for c in signed_by_name.get((die, n), ())]
                 if cite and not any(c.get("short_scan") == "PASS" and c.get("power") == "POWERED" for c in cite):
                     basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
             cite = cite or recs
             want = (bound or {}).get((short, key))          # 12-08: the database the die view is bound to is the one to cite
-            if want and u["signed"] and not any((c.get("odb_sha256") or "") == want for c in cite):
+            if want and sg and not any((c.get("odb_sha256") or "") == want for c in cite):
                 alt = [c for n in u["names"] for c in signed_by_name.get((die, n), ()) if (c.get("odb_sha256") or "") == want]
                 if alt:                                      # the bound database is signed but carries no routed evidence of its own
                     cite, basis = alt, SIGNOFF
@@ -410,9 +413,9 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
-                if not u["signed"]:                          # COORD 12-08: only held records left = not stage 1; returns by itself
+                if not sg:                          # COORD 12-08: only held records left = not stage 1; returns by itself
                     basis = ""
-            if basis == EVIDENCE and not u["signed"]:
+            if basis == EVIDENCE and not sg:
                 if u["unmatched"] or all(PRIVATE_OUTLINE.search(c.get("src") or "") for c in recs):
                     private = "PRIVATE-OUTLINE"
                 elif all(PRIVATE_KIT.search(c.get("src") or "") for c in recs):
@@ -424,17 +427,14 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # sign-off held (OWNER 11-30 merged DRC) only when the COUNTER'S OWN signed records of the unit all name a database a
             # merged-deck FAIL holds or marks (re-review of PR 29: an exported record is not the counter's; a signed record still in
             # the store, or one whose database is unknown, keeps the sign-off)
-            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
-            if any(x and x in notreal for x in own):
-                deck_held_signoff = True       # NOTREAL-GATE: the counter's own signed record names a placeholder database: not signed
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
-                            signed="yes" if u["signed"] and not deck_held_signoff else "no",
+                            signed="yes" if sg and not deck_held_signoff else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", grt_overflow=best.get("grt_overflow", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner=owner_list.owner_of(short, key) if (not basis or not u["signed"]) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
+                            owner=owner_list.owner_of(short, key) if (not basis or not sg) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
     return out
 
 

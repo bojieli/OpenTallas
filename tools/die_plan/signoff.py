@@ -5253,17 +5253,30 @@ _NOTREAL_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
 def notreal_masters(rec):
     """NOTREAL-GATE 12-22 (COORD, review of #768): the OT_NOTREAL_* master names in the BYTES of the record's database (inputs.odb) and of the netlist /
     DEF beside it (6_final.v, 6_final.def): stand-in cells of a START placeholder (start_clk_anchor.py).  Inline, so every kit copy of signoff.py carries it
-    (same rule as export_gate.notreal_scan_file).  -> sorted names ([] clean); a file that is not there is not scanned (the hub drain scans what it exports)."""
+    (same rule as export_gate.notreal_scan_file).  -> sorted names ([] clean).  FAIL CLOSED (COORD review of #768): the database named by inputs.odb
+    that is not there, or a database / netlist / DEF that is compressed (its bytes cannot show a master name), is reported as 'UNSCANNED: ...'
+    -- never skipped as clean.  A record with no inputs.odb at all has no database to scan."""
     odb = (rec.get("inputs") or {}).get("odb")
     if not odb:
         return []
     d = Path(odb).parent
     found = set()
+    if not Path(odb).is_file():
+        found.add("UNSCANNED: database %s is not a readable file" % odb)
     for q in (Path(odb), d / "6_final.v", d / "6_final.def"):
+        for ext in (".gz", ".zst", ".xz", ".bz2"):        # a compressed twin beside the plain name: what is exported may be that one
+            if q.with_name(q.name + ext).exists():
+                found.add("UNSCANNED: %s is compressed" % (q.name + ext))
         if not q.is_file():
             continue
         tail = b""
         with open(q, "rb") as fh:
+            head = fh.read(6)
+            fh.seek(0)
+            if head[:2] == b"\x1f\x8b" or head[:4] == b"\x28\xb5\x2f\xfd" \
+                    or head[:6] == b"\xfd7zXZ\x00" or head[:3] == b"BZh" or head[:4] == b"PK\x03\x04":
+                found.add("UNSCANNED: %s is compressed" % q.name)
+                continue
             for b in iter(lambda: fh.read(1 << 22), b""):
                 w = tail + b
                 found.update(m.group(0).decode() for m in _NOTREAL_RX.finditer(w))

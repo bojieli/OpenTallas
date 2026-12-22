@@ -2324,9 +2324,12 @@ def test_the_counters_own_signed_record_on_a_notreal_database_is_not_signed(monk
     die = S.DIES[0][0]
     monkeypatch.setattr(S, "plan_units", lambda cache: {die: {"u": dict(names=["u"], signed=True, composed=False, unmatched=False, kind="type")}})
     cache = _counter(NR_SHA, die=die, unit="u")
-    assert S.tally([], cache)[0]["signed"] == "yes"                                             # control: signed without the file
-    assert S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path)))[0]["signed"] == "no"
-    assert S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path, "f" * 64)))[0]["signed"] == "yes"
+    ctl = S.tally([], cache)[0]
+    assert (ctl["signed"], ctl["stage1"], ctl["basis"]) == ("yes", "yes", "SIGNOFF")           # control: signed, stage 1 by SIGNOFF without the file
+    r = S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path)))[0]
+    assert (r["signed"], r["stage1"], r["basis"]) == ("no", "no", "")                          # COORD 12-22: stage1=no, not yes/SIGNOFF
+    o = S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path, "f" * 64)))[0]               # another database listed: this one still counts
+    assert (o["signed"], o["stage1"], o["basis"]) == ("yes", "yes", "SIGNOFF")
 
 
 def test_write_passes_the_file_to_the_tally(tmp_path, monkeypatch):

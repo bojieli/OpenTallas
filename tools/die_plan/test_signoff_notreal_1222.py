@@ -61,5 +61,40 @@ def test_scanner_is_the_same_rule_as_export_gate_across_chunk_edges(tmp_path):
     assert S.notreal_masters(rec) == EG.notreal_scan_file(d / "6_final.odb") == [NAME.decode() + "_2" + "b" * 20]
 
 
-def test_missing_database_is_not_scanned_and_not_blocked(tmp_path):
-    assert S.notreal_masters(dict(inputs=dict(odb=str(tmp_path / "nope.odb")))) == [] and S.notreal_masters({}) == []
+def test_missing_database_is_fail_closed_and_a_record_without_one_has_nothing_to_scan(tmp_path):
+    r = S.notreal_masters(dict(inputs=dict(odb=str(tmp_path / "nope.odb"))))
+    assert len(r) == 1 and r[0].startswith("UNSCANNED: database ") and "nope.odb" in r[0]
+    assert S.notreal_masters({}) == [] and S.notreal_masters(dict(inputs={})) == []
+
+
+def test_missing_database_blocks_the_record_and_the_spool(tmp_path):
+    p, rec = mk(tmp_path)
+    Path(rec["inputs"]["odb"]).unlink()
+    assert S.auto_export_enqueue(p, rec) is None and not (tmp_path / "spool").exists()
+    assert S.export_gate_rc(rec, p, 0) == S.NOTREAL_RC
+    got = json.loads(p.read_text())
+    assert got["verdict"] == "NOT SIGNED" and got["notreal_masters"][0].startswith("UNSCANNED: database")
+
+
+@pytest.mark.parametrize("magic,suffix", [(b"\x1f\x8b\x08\x00", ""), (b"\x28\xb5\x2f\xfd", ""), (b"\xfd7zXZ\x00", ""), (b"BZh9", ""), (b"PK\x03\x04", "")])
+@pytest.mark.parametrize("which", ["odb", "v"])
+def test_compressed_files_are_refused_not_skipped(tmp_path, magic, suffix, which):
+    d = tmp_path / "kit"; d.mkdir()
+    (d / "6_final.odb").write_bytes(magic + b"x" * 40 if which == "odb" else b"clean")
+    (d / "6_final.v").write_bytes(b"module m; endmodule\n" if which == "odb" else magic + b"x" * 40)
+    rec = dict(inputs=dict(odb=str(d / "6_final.odb")))
+    r = S.notreal_masters(rec)
+    assert len(r) == 1 and r[0].startswith("UNSCANNED: ") and "compressed" in r[0]
+
+
+def test_a_gzipped_netlist_beside_a_clean_database_blocks_the_export_rc(tmp_path):
+    p, rec = mk(tmp_path, v=b"\x1f\x8b\x08\x00" + b"z" * 30)
+    assert S.export_gate_rc(rec, p, 0) == S.NOTREAL_RC
+
+
+@pytest.mark.parametrize("twin", ["6_final.odb.gz", "6_final.v.zst", "6_final.def.xz"])
+def test_a_compressed_twin_beside_the_plain_name_is_refused(tmp_path, twin):
+    p, rec = mk(tmp_path)
+    (Path(rec["inputs"]["odb"]).parent / twin).write_bytes(b"\x1f\x8b\x08\x00zz")
+    r = S.notreal_masters(rec)
+    assert len(r) == 1 and r[0] == "UNSCANNED: %s is compressed" % twin
