@@ -1,0 +1,1 @@
+- 2026-12-22 06:43 PST DONE [S81-START-PROVIDER] ot-run oth-ubuntu-247370-1797950044 on mighty-parakeet: rc=0 after 559 s, ended 14:43:13, log /srv/opentallas-scratch2/claude/S81-START-PROVIDER/logs/arr.otrun.log, cmd: --priority die --mem 40 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-START-PROVIDER -- env DMEM=40 bash /srv/opental
