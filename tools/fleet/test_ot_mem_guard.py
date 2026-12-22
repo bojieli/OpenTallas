@@ -1,14 +1,12 @@
-"""MEM-GUARD 12-22: ot-run lowers an over-sized --mem of a measured class (route_bind check asked 136 GB, peak 31.8 GB)."""
-import importlib.machinery, importlib.util, os, pathlib, tempfile
+"""MEM-GUARD 12-22: ot-run lowers an over-sized --mem of a measured class (route_bind check asked 136 GB, peak 31.8 GB); COORD review rules of #690."""
+import os, pathlib, subprocess, sys, tempfile, time
 H = pathlib.Path(__file__).parent
-import sys
 sys.path.insert(0, str(H))
 import ot_mem_guard as G
 
 T = {"route_bind.py:check": dict(peak_gb=43.5, n=66, suggest_gb=55), "stage#_close.py:run": dict(peak_gb=195, n=84, suggest_gb=244),
      "signoff.py:run": dict(peak_gb=67.1, n=22, suggest_gb=84), "signoff.py:stage#": dict(peak_gb=99.9, n=105, suggest_gb=125),
      "drc_truth.py": dict(peak_gb=52, n=80, suggest_gb=65), "drc_passes.sh": dict(peak_gb=28, n=4, suggest_gb=35)}
-RB = ["python3", "-I", "/rt/tools/die_plan/route_bind.py", "check", "--odb", "{odb}", "--image", "x"]
 
 
 def odb(mb):
@@ -18,21 +16,27 @@ def odb(mb):
 
 
 def rb(mb):
-    o = odb(mb)
-    return [w.replace("{odb}", o) for w in RB]
+    return ["python3", "-I", "/rt/tools/die_plan/route_bind.py", "check", "--odb", odb(mb), "--image", "x"]
+
+
+def dt(mb):
+    return ["env", "OT_LANE=X", "python3", "-I", "/rt/tools/die_plan/drc_truth.py", "--odb", odb(mb), "--threads", "8"]
+
+
+def so(sub, mb):
+    return ["python3", "-I", "/k/signoff.py", sub, "--odb", odb(mb)]
 
 
 def test_hd_spn_case_is_lowered_by_size():
     mem, msg = G.check(rb(300), 136, env={}, table=T)       # 300 MB: measured peak 26.5 -> suggestion 32; 136 > 48
-    assert mem == 32 and msg.startswith("MEM-GUARD") and "lowered to 32" in msg
+    assert mem == 32 and msg.startswith("MEM-GUARD") and "lowered to 32" in msg and "threads are not considered" in msg
 
 
 def test_size_table_never_below_measured_peak_of_that_size():
     for mb, peak in ((40, 4.94), (200, 17.56), (1000, 29.26), (2000, 43.55)):
         assert G.route_bind_peak(mb) >= peak
     assert G.route_bind_peak(3600) > 43.55 * 3600 / 2100 - 1e-6
-    mem, msg = G.check(rb(2000), 136, env={}, table=T)       # 52.3 suggested, 136 > 78
-    assert mem == 53
+    assert G.check(rb(2000), 136, env={}, table=T)[0] == 53
 
 
 def test_request_within_1p5x_is_kept_and_below_peak_warns():
@@ -55,17 +59,51 @@ def test_stage2_close_never_below_class_peak():
     assert G.check(cmd, 100, env={}, table=T)[1].startswith("MEM-WARN")
 
 
-def test_classes_and_unknowns():
-    assert G.command_class(["bash", "-c", "cd /x && python3 -I signoff.py run --kit k"]) == "signoff.py:run"
-    assert G.command_class(["python3", "signoff.py", "stage2", "k"]) == "signoff.py:stage#"
-    assert G.command_class(["bash", "drc_passes_seeded.sh"]) == "drc_passes_seeded.sh"
-    assert G.command_class(["python3", "drc_truth.py"]) == "drc_truth.py"
+# ---- COORD review: the class comes only from the program really run
+def test_class_only_from_the_program_really_run():
+    P = G.program
+    assert P(["env", "A=1", "nohup", "python3", "-I", "-B", "/x/signoff.py", "run", "--odb", "o"]) == ("signoff.py:run", "")
+    assert P(["timeout", "3600", "python3", "signoff.py", "stage2", "k"]) == ("signoff.py:stage#", "")
+    assert P(["bash", "-c", "python3 -I drc_truth.py --odb x"]) == ("drc_truth.py", "")                     # one simple command inside -c
+    assert P(["bash", "drc_passes_seeded.sh"]) == ("drc_passes_seeded.sh", "")
+    assert P(["python3", "-I", "/x/route_bind.py", "check"]) == ("route_bind.py:check", "")
+    # the class word anywhere else is not the program
+    assert P(["python3", "other.py", "--note", "signoff.py", "run"]) == ("", "wrapper")
+    assert P(["python3", "mytool.py", "route_bind.py", "check"]) == ("", "wrapper")
+    assert P(["python3", "route_bind.py", "digest"]) == ("", "wrapper")          # not the check subcommand
+    assert P(["echo", "stage2_close.py", "run"]) == ("", "wrapper")
+
+
+def test_chain_and_unknown_wrapper_are_never_lowered_only_warned():
+    for cmd in (["bash", "-c", "cd /x && python3 -I signoff.py run --odb %s" % odb(300)],
+                ["bash", "-c", "python3 signoff.py run --odb %s; echo done" % odb(300)],
+                ["python3", "-I", "/x/peak.py", "python3", "-I", "signoff.py", "run", "--odb", odb(300)],
+                ["python3", "-m", "signoff", "run"]):
+        mem, msg = G.check(cmd, 300, env={}, table=T)
+        assert mem == 300, cmd
+    mem, msg = G.check(["bash", "-c", "cd /x && python3 signoff.py run --odb %s" % odb(300)], 300, env={}, table=T)
+    assert msg.startswith("MEM-WARN") and "NOT lowered" in msg and "shell chain" in msg
+    mem, msg = G.check(["python3", "peak.py", "python3", "drc_truth.py", "--odb", odb(300)], 300, env={}, table=T)
+    assert msg.startswith("MEM-WARN") and "unknown wrapper" in msg
     assert G.check(["bash", "other.sh"], 500, env={}, table=T) == (500, "")
+
+
+def test_signoff_and_drc_truth_use_database_size_and_range():
+    # inside the measured range: lowered by size (signoff run 300 MB peak 13.23 -> 16)
+    mem, msg = G.check(so("run", 300), 192, env={}, table=T)
+    assert mem == 16 and "MEM-GUARD" in msg
+    assert G.check(dt(800), 150, env={}, table=T)[0] == 42                      # 34.32 x 1.2
+    assert G.check(so("stage2", 1800), 250, env={}, table=T)[0] == 72           # 59.58 x 1.2
+    # above the largest measured size / below the smallest / size unknown: NO lowering, a warning
+    for cmd, mem0 in ((so("run", 2600), 192), (dt(3000), 150), (dt(100), 150), (so("stage2", 500), 250),
+                      (["python3", "signoff.py", "run", "--kit", "/nonexistent"], 192)):
+        mem, msg = G.check(cmd, mem0, env={}, table=T)
+        assert mem == mem0 and msg.startswith("MEM-WARN") and "outside the measured range" in msg, cmd
 
 
 def test_thin_class_and_missing_table_are_not_lowered():
     assert G.check(["bash", "drc_passes.sh"], 200, env={}, table=T) == (200, "")       # n=4 < MIN_RUNS
-    assert G.check(["python3", "drc_truth.py"], 200, env={"OT_SIZES_FLEET": "/nonexistent"}) == (200, "")
+    assert G.check(rb(300), 200, env={"OT_SIZES_FLEET": "/nonexistent"}) == (200, "")
 
 
 def test_unreadable_odb_falls_back_to_class():
@@ -73,23 +111,36 @@ def test_unreadable_odb_falls_back_to_class():
     assert mem == 55
 
 
-def test_ot_run_calls_the_guard_before_admission():
-    s = (H / "ot-run").read_text()
-    assert s.index("ot_mem_guard") < s.index("_ew = emit_mem_refusal(os.environ")
+def ot_run_stderr(tmp, cmd, mem, extra=None):
+    """run the real ot-run against a host that does not exist: the MEM-GUARD line comes before placement, then ot-run waits and is killed"""
+    import json
+    t = pathlib.Path(tmp) / "s.json"; t.write_text(json.dumps(T))
+    env = dict(os.environ, OT_SIZES_FLEET=str(t), OT_RUN_ALLOW_TMPFS_DIR="1", **(extra or {}))
+    p = subprocess.Popen([sys.executable, str(H / "ot-run"), "--hosts", "nosuchhost", "--dir", str(tmp), "--mem", str(mem), "--"] + cmd,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, env=env, cwd=tmp)
+    time.sleep(8)
+    p.kill()
+    return p.communicate()[1]
 
 
-def run_cli(*args, env=None):
-    import subprocess
-    e = dict(os.environ, OT_SIZES_FLEET=str(H / "_t_sizes.json")); e.update(env or {})
-    return subprocess.run([sys.executable, "-I", str(H / "ot_mem_guard.py"), *args], capture_output=True, text=True, env=e)
+def test_ot_run_really_calls_the_guard(tmp_path):
+    """fails when the call in ot-run is removed: the real ot-run prints the MEM-GUARD line for a lowerable request, nothing for a kept one"""
+    err = ot_run_stderr(tmp_path, so("run", 300), 192)
+    assert "ot-run: MEM-GUARD: --mem 192 lowered to 16" in err, err[-600:]
+    err = ot_run_stderr(tmp_path, ["bash", "-c", "cd /x && python3 signoff.py run --odb %s" % odb(300)], 192)
+    assert "MEM-WARN" in err and "NOT lowered" in err and "MEM-GUARD: --mem" not in err
+    err = ot_run_stderr(tmp_path, so("run", 300), 192, {"OT_MEM_FORCE": "owner asked"})
+    assert "kept (OT_MEM_FORCE=owner asked)" in err
 
 
-def test_cli_prints_new_mem_and_line(tmp_path, monkeypatch):
+# ---- ot-heavy (#692): the same guard for direct callers, once
+def test_cli_prints_new_mem_and_line(tmp_path):
     import json
     t = tmp_path / "s.json"; t.write_text(json.dumps(T))
-    r = run_cli("--mem", "300", "--", "python3", "signoff.py", "run", env={"OT_SIZES_FLEET": str(t)})
-    assert r.stdout.strip() == "84" and r.stderr.startswith("MEM-GUARD")
-    r = run_cli("--mem", "300", "--", "python3", "signoff.py", "run", env={"OT_SIZES_FLEET": str(t), "OT_MEM_FORCE": "x"})
+    cmd = [sys.executable, "-I", str(H / "ot_mem_guard.py"), "--mem", "300", "--"] + so("run", 300)
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t)))
+    assert r.stdout.strip() == "16" and r.stderr.startswith("MEM-GUARD")
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_FORCE="x"))
     assert r.stdout.strip() == "300"
 
 
@@ -101,13 +152,13 @@ def test_ot_heavy_calls_guard_once_and_ot_run_marks_it():
 
 def test_ot_heavy_end_to_end_lowering(tmp_path):
     """the bash block of ot-heavy, cut out and run against a fake table: one line, new MEM; guarded env skips it"""
-    import json, subprocess
+    import json
     t = tmp_path / "s.json"; t.write_text(json.dumps(T))
     s = (H / "ot-heavy").read_text()
     blk = s[s.index("_MG=\"${OT_MEM_GUARD_PY"):s.index("HEADROOM_GB=32")]
-    script = 'MEM=300; set -- python3 signoff.py run\n' + blk + 'echo MEM=$MEM\n'
+    script = 'MEM=300; set -- python3 signoff.py run --odb %s\n' % odb(300) + blk + 'echo MEM=$MEM\n'
     def go(env):
         return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
                               env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_GUARD_PY=str(H / "ot_mem_guard.py"), **env))
-    r = go({}); assert "MEM=84" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
+    r = go({}); assert "MEM=16" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
     r = go({"OT_MEM_GUARDED": "1"}); assert "MEM=300" in r.stdout and "MEM-GUARD" not in r.stderr
