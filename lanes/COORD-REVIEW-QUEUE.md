@@ -99452,3 +99452,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:32 PST trend: intel3 scratch2 16404 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 15:33 PST epyc13 canary 256 MB dsync: 29.741029752 s
 - OPS-LANE 15:33 PST trend: epyc10 scratch2 135685 MB (floor 50 GB), epyc14 scratch2 133772 MB (floor 150 GB).
+- 2026-12-22 15:37 PST STATE NOT-READY [KV-HGI-WIDE] ot-run oth-ubuntu-1894557-1797977415 on loved-redfish: rc=1 after 5538 s, ended 23:37:24, log /srv/opentallas-scratch2/claude/KV-HGI-WIDE/gate/gate_hgi2.log, cmd: --die --mem 48 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind/tree_cl -- /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/93db | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-HGI-WIDE die=qwen_kvsys plan=7abfe7fef5d5 seconds=5152.8 why=BOUND PRE (GENDRY + bi
