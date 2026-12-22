@@ -1671,3 +1671,14 @@ def test_walk_follow_keeps_stack_windows_inside_rect():
     CP.walk_follow(row, fol)
     assert row["rect_um"] == [15.0, 20.0, 19.0, 29.0]
     assert row["stack_um"] == [[15.0, 20.0, 17.0, 21.0]]
+
+
+def test_moved_local_reset_tap_is_cleared_to_the_reset_check_margin():
+    """kv3_hgi_v8 12-22: the free map parked a moved local tap 0.54 um off a core face, the reset check wants 4.32 + 1.08: 'local reset tap is blocked'"""
+    rects = [(859.68, 17.28, 1075.68, 233.28)]
+    old = [[1062.72, 120.96], [120.96, 8.64]]
+    mapped = [list(SR._push_out(1062.72, 120.96, rects, 1494.72, 1520.64)), [120.96, 8.64]]
+    assert abs(mapped[0][0] - 1076.22) < 1e-6                                  # the 0.54 um park
+    out = SR.clear_moved_local_taps(old, mapped, rects, 1494.72, 1520.64)
+    assert out[0][0] >= 1075.68 + SR.LOCAL_TAP_CLEAR_UM - 1e-6 and out[0][1] == 120.96
+    assert out[1] == [120.96, 8.64]                                            # an unmoved tap is untouched (default output unchanged)
