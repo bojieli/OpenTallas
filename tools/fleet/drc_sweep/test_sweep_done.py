@@ -842,3 +842,13 @@ def test_a_refused_run_does_not_create_its_results_file(tmp_path):
     (tmp_path / "x").mkdir()
     argv, env, master = _retry_env(tmp_path / "x", RETRY="yes", SWEEP_R=str(tmp_path / "x" / "new_results.tsv"))
     assert _go(argv, env).returncode == 3 and not (tmp_path / "x" / "new_results.tsv").exists()
+
+
+def test_a_refused_retry_with_the_default_output_and_no_master_file_creates_no_file(tmp_path):
+    argv, env, master = _retry_env(tmp_path, RETRY="1")
+    master.unlink()                                                                    # no master file at all: `touch` before the guard would create it
+    assert _go(argv, env).returncode == 3 and not master.exists()
+    alias = tmp_path / "sweep2" / "sub" / ".." / "results.tsv"
+    (tmp_path / "sweep2" / "sub").mkdir()
+    env["SWEEP_R"] = str(alias)                                                        # the same file by another spelling, still absent: the realpath comparison refuses it
+    assert _go(argv, env).returncode == 3 and not master.exists()
