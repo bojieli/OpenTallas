@@ -86855,3 +86855,5 @@ intel3: ok
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 46.5 h: no stage log, cpu idle 0.0 cores, job 46.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 16.6 h: no stage log, cpu idle 0.01 cores, job 16.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 60.5 h: no stage log, cpu idle 0.0 cores, job 60.5 h (hung)
+- 17:52 DIE-QC epyc14 scratch2 free 1631 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 17:52 PST trend: epyc10 scratch2 615612 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
