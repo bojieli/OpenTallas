@@ -86496,3 +86496,13 @@ Problem: in `pull_unit` the receipt that makes the hub write the AGIdock INDEX r
 - OPS-LANE 16:06 PST trend: epyc10 scratch2 608600 MB (floor 50 GB), epyc14 scratch2 1679517 MB (floor 150 GB).
 - 2026-12-21 16:06 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-21 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-21 16:07 PST FLEET HOSTS TABLE 2026-12-21 16:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 923 / 1007 | 3532 | 13.39 / 96 | ? / ? | -
+  epyc8 | 947 / 1007 | 169 | 5.65 / 96 | ? / ? | -
+  epyc9 | 874 / 1007 | 1269 | 4.46 / 96 | ? / ? | -
+  epyc10 | 694 / 1007 | 594 | 11.17 / 96 | ? / ? | -
+  epyc13 | 698 / 1007 | 2294 | 22.48 / 96 | ? / ? | -
+  epyc14 | 501 / 1007 | 1640 | 8.77 / 96 | ? / ? | -
+  intel3 | 860 / 1007 | 286 | 5.66 / 112 | ? / ? | -
+  intel2 | 613 / 1007 | 207 | 75.56 / 112 | ? / ? | -
