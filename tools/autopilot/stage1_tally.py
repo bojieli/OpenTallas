@@ -141,7 +141,7 @@ def apply_aliases(rows, aliases):
         if r["stage1"] == "no" and r["basis"] != COMPOSED and rep and rep["basis"] == EVIDENCE and rep["record"] and rep["odb_sha256"]:
             r.update(stage1="yes", basis=ALIAS, alias_of=rep["unit"], record=rep["record"], odb_sha256=rep["odb_sha256"],
                      drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""), record_drc=rep.get("record_drc", ""),
-                     wire_top=rep.get("wire_top", ""))
+                     wire_top=rep.get("wire_top", ""), grt_overflow=rep.get("grt_overflow", ""))
     return rows
 
 
@@ -204,6 +204,16 @@ def old_stack_line(rows, lanes):
     hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and (r["odb_sha256"] in top or r.get("old_stack") == "yes")]
     return "OLD-STACK (signal wire on M10 or above, reroute pending; counted below, shown apart): stage 1 %d, of which signed off %d (%s)\n" % (
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
+
+
+def grt_gate_line(rows):
+    """R100: the "GRT total <= 999" gate for EVERY counted route with wire on M11 or above (routed_tier.grt_gate_why refuses an overflow above 999 before the row is counted): how many counted
+    M11 rows carry a recorded last-GRT overflow (<= 999 by construction) and how many do not (an older record, or a kit without a GRT report: read as unread, never as clean)"""
+    four = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and _wire_top(r) >= 11]
+    read = [r for r in four if str(r.get("grt_overflow", "")).strip() != ""]
+    over = [r for r in read if int(r["grt_overflow"]) > 999]
+    return "GRT GATE (counted M11 rows, last GRT-0096 Total overflow <= 999): %d counted M11 rows, overflow read on %d (above 999: %d), NOT read on %d (%s)\n" % (
+        len(four), len(read), len(over), len(four) - len(read), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in four if r not in read).items())) or "none")
 
 
 def wire_census_line(rows):
@@ -409,7 +419,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] and not deck_held_signoff else "no",
-                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", grt_overflow=best.get("grt_overflow", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
@@ -1221,7 +1231,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     from routed_tier import pin_sweep
     swept = pin_sweep(lanes)
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes, swept) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_layer_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes, swept) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_gate_line(rows) + grt_layer_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))

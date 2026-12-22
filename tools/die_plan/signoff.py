@@ -2953,6 +2953,31 @@ def grt_max_layer(kit):
     return best
 
 
+GRT_TOTAL = re.compile(r"^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
+GRT_FINAL_REPORT = "[INFO GRT-0096] Final congestion report:"
+
+
+def grt_final_overflow(kit):
+    """COUNT-AUDIT R100 (the "GRT total <= 999" count gate of m11_exception.check_grt_gate reached only M10-M11 EXCEPTION rows, and a 124 nm M11 unit needs none since #635): the Total overflow of
+    the LAST `[INFO GRT-0096] Final congestion report` of the NEWEST 5_1_grt[.tmp].log of the kit -> int, or None when there is no log / no report / no Total row (unread, never zero)"""
+    logs = [f for pat in ("5_1_grt.log", "5_1_grt.tmp.log") for f in glob.glob(str(Path(kit or "/nonexistent") / "run/logs/asap7/*/base" / pat))]
+    if not logs:
+        return None
+    newest = max(logs, key=lambda f: (os.path.getmtime(f), f.endswith(".tmp.log")))
+    try:
+        lines = Path(newest).read_text(errors="replace").split("\n")
+    except OSError:
+        return None
+    last = max((i for i, ln in enumerate(lines) if ln.startswith(GRT_FINAL_REPORT)), default=None)
+    if last is None:
+        return None
+    for ln in lines[last + 1:last + 41]:
+        m = GRT_TOTAL.match(ln.strip())
+        if m:
+            return int(m.group(6))
+    return None
+
+
 def max_layer_used(scan):
     """R23 L2: the highest metal a routed signal / clock wire of the database is on, from the scan's wire census (never from
     config.mk) -> "Mx" | "NOT MEASURED" """
@@ -3146,6 +3171,9 @@ def route_layer_check(kit, scan):
         top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only
     if not (isinstance(used, dict) and used):          # no census: the router's own statement of the range it used
         out = dict(max_routing_layer="M%d" % top, grt_max_layer="M%d" % grt)
+        ov0 = grt_final_overflow(kit)
+        if ov0 is not None:
+            out["grt_overflow"] = ov0
         if grt > top:
             return dict(out, verdict="FAIL", reason="global route ran to M%d (GRT-0021) above the kit MAX_ROUTING_LAYER M%d" % (grt, top))
         return dict(verdict="NA", reason="no wire-layer census in the short scan")
@@ -3156,6 +3184,9 @@ def route_layer_check(kit, scan):
     out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted), **({"basis": basis} if basis else {}))
     if grt:
         out["grt_max_layer"] = "M%d" % grt
+    ov = grt_final_overflow(kit)
+    if ov is not None:
+        out["grt_overflow"] = ov
     if above:
         return dict(out, verdict="FAIL", above=above, reason="routed above the kit MAX_ROUTING_LAYER M%d: %s" % (
             top, ", ".join("%s on %d net(s)" % kv for kv in sorted(above.items()))))
