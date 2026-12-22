@@ -90497,3 +90497,5 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 01:27 PST trend: intel3 scratch2 564107 MB.
 - OPS-LANE 01:27 PST epyc13 canary 256 MB dsync: 25.116395330 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 01:28 PST trend: epyc10 scratch2 552277 MB (floor 50 GB), epyc14 scratch2 598120 MB (floor 150 GB).
+- 2026-12-22 01:29 PST FLEET epyc8 scratch2 free 216 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
