@@ -372,11 +372,15 @@ class Tree:
         for e in exports:
             self.eb[int(e[2][0] // self.B), int(e[2][1] // self.B)].append(e)
 
-    def exports_near(self, xy):
+    def exports_near(self, xy, more=0):
+        """exports of the smallest box around xy that holds any (more: that many 200 um rings farther out as well)"""
         i, j = int(xy[0] // self.B), int(xy[1] // self.B)
         for r in range(2, 200, 2):
             got = [e for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1) for e in self.eb.get((a, b), ())]
             if got:
+                if more:
+                    r += more
+                    got = [e for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1) for e in self.eb.get((a, b), ())]
                 return got
         raise ResolveError("no raw reset export")
 
@@ -932,34 +936,51 @@ def retime(tree, stages, cyc, A, log):
 
 
 def reset_feed(tree, placer, reach=REACH):
-    """nearest declared raw export per stage; reset relays (1 flop, +1 raw release each) beyond the reach"""
+    """nearest declared raw export per stage; reset relays (1 flop, +1 raw release each) beyond the reach.  When the
+    relay chain from the nearest export finds no legal site (a hard core or macro field on the straight line), the next
+    exports around the stage are tried, each with a wider site search (before: ResolveError on the first)."""
     rows = []
     for x in tree.order():
         n = tree.N[x]
-        cand = tree.exports_near(n.pos)
-        part, port, xy, rel = min(cand, key=lambda e: (max(0, math.ceil((hop(list(e[2]) * 2, n.rect) - 1e-6) / reach) - 1),
-                                                       md(e[2], n.pos), e[0], e[1]))
-        src = list(xy) * 2
-        h = hop(src, n.rect)
+        key = lambda e: (max(0, math.ceil((hop(list(e[2]) * 2, n.rect) - 1e-6) / reach) - 1), md(e[2], n.pos), e[0], e[1])
+        cand = sorted(tree.exports_near(n.pos), key=key)
+        wide = [e for e in sorted(tree.exports_near(n.pos, more=6), key=key) if e not in cand]
+        got = None
+        for e, r_max in [(cand[0], 90.0)] + [(e, 240.0) for e in cand + wide][:40]:
+            got = reset_chain(n, e, placer, reach, r_max)
+            if got is not None:
+                break
+        if got is None:
+            raise ResolveError(f"no reset relay site for {n.id}")
+        (part, port, xy, rel), n.rrel, h = got
+        for r in n.rrel:
+            placer.take(r["rect_um"])
         n.reset = (part, port, rel)
-        n.rrel = []
-        k = 0 if h <= reach else math.ceil(h / (reach - 8)) - 1
-        prev = src
-        for i in range(1, k + 1):
-            f = i / (k + 1)
-            tgt = (xy[0] + f * (n.pos[0] - xy[0]), xy[1] + f * (n.pos[1] - xy[1]))
-            for p in spiral(tgt):
-                got = placer.place(p, 1)
-                if got and hop(prev, got[0]) <= reach and hop(got[0], n.rect) <= reach * (k - i + 1):
-                    break
-            else:
-                raise ResolveError(f"no reset relay site for {n.id}")
-            placer.take(got[0])
-            n.rrel.append(dict(id=f"{n.id}_rr{i}", rect_um=[round(v, 4) for v in got[0]], bay_type=got[2]))
-            prev = got[0]
-        if k:
-            rows.append(dict(stage=n.id, part=part, port=port, hop_um=round(h, 1), relays=k))
+        if n.rrel:
+            rows.append(dict(stage=n.id, part=part, port=port, hop_um=round(h, 1), relays=len(n.rrel)))
     return rows
+
+
+def reset_chain(n, e, placer, reach, r_max=90.0):
+    """relay sites from export e to stage n (nothing is taken): (e, [relay rows], hop) or None"""
+    part, port, xy, rel = e
+    src = list(xy) * 2
+    h = hop(src, n.rect)
+    k = 0 if h <= reach else math.ceil(h / (reach - 8)) - 1
+    prev, out = src, []
+    for i in range(1, k + 1):
+        f = i / (k + 1)
+        tgt = (xy[0] + f * (n.pos[0] - xy[0]), xy[1] + f * (n.pos[1] - xy[1]))
+        for p in spiral(tgt, r_max):
+            got = placer.place(p, 1)
+            if got and not any(Placer.hit_local(got[0], [r["rect_um"]]) for r in out) \
+                    and hop(prev, got[0]) <= reach and hop(got[0], n.rect) <= reach * (k - i + 1):
+                break
+        else:
+            return None
+        out.append(dict(id=f"{n.id}_rr{i}", rect_um=[round(v, 4) for v in got[0]], bay_type=got[2]))
+        prev = got[0]
+    return e, out, h
 
 
 def start_pid(a, b):

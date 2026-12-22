@@ -216,3 +216,36 @@ def test_cli_modes_are_opt_in():
     assert R.SETTLE == 88                                               # HEAD default untouched
     with pytest.raises(SystemExit):
         R.main(['resolve', '--plan', 'x', '--sidecar', 'y', '--arr', 'TT=z', '--out', 'o', '--origins', 'nope'])
+
+
+def one_stage(exports):
+    st = dict(stages=[dict(id='s0', region='st:h', parent=None, root=True, rect_um=[1997.84, 0.0, 2002.16, 0.27])],
+              die_outputs=[dict(stage='s0', dst_part='a')])
+    tree = R.Tree(st, {'a': (2000.0, 0.0)}, exports)
+    n = tree.N['st:h']
+    n.rect, n.sites = [1997.84, 0.0, 2002.16, 0.27], dict(flops=[], bay_type=None)
+    return tree, n
+
+
+def test_reset_feed_goes_round_a_blocked_field():
+    """S81 solve1 12-22: 'no reset relay site' when the straight line from the nearest wavefront output to the stage
+    crosses a hard-core field.  The next output around the stage is taken instead; nothing is reported as fed when no
+    chain is legal."""
+    A, B = ('p', 'A', (1200.0, 0.0), 5), ('p', 'B', (2000.0, 1000.0), 9)
+    field = lambda p: not (1350.0 < p[0] < 1850.0)                      # 500 um wide: no relay site near x = 1600
+    prects = [('grid', 'g', (0, -2000, 5000, 2000))]
+    tree, n = one_stage([A, B])
+    assert R.reset_chain(n, A, R.Placer(prects, legal=field), 405.0, 240.0) is None
+    pl = R.Placer(prects, legal=field)
+    rows = R.reset_feed(tree, pl)
+    assert n.reset == ('p', 'B', 9) and len(n.rrel) == 2 and rows[0]['relays'] == 2
+    assert all(pl.hit(r['rect_um']) for r in n.rrel)                    # the relay sites are taken
+    hops = [R.hop([2000.0, 1000.0] * 2, n.rrel[0]['rect_um']), R.hop(n.rrel[0]['rect_um'], n.rrel[1]['rect_um']),
+            R.hop(n.rrel[1]['rect_um'], n.rect)]
+    assert max(hops) <= 405.0
+    tree, n = one_stage([A, B])                                          # open field: the nearest output, as before
+    R.reset_feed(tree, R.Placer(prects))
+    assert n.reset == ('p', 'A', 5) and len(n.rrel) == 2             # 798 um at 397 um per hop
+    tree, n = one_stage([A])
+    with pytest.raises(R.ResolveError, match='no reset relay site'):
+        R.reset_feed(tree, R.Placer(prects, legal=field))
