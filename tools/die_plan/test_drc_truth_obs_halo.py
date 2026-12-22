@@ -194,3 +194,48 @@ def test_real_dumped_markers_planted_halo_metal_or_64nm_wire_stay_real(i):
             w = n["box"][2] - n["box"][0]
             n["box"][0] = max(n["box"][0], strap[0] + 100); n["box"][2] = n["box"][0] + w      # make it face the strap along its run
     assert T.classify([p], obs_halo=True)["class_h"] == 0
+
+
+# ---- PR-REVIEW 12-22: run() must hand the switch to the geometry dump, and the margin set is exactly two pairs ----
+def _run_with(monkeypatch, tmp_path, flag):
+    import json
+    import test_drc_truth as TT
+    calls = []
+    rpt = "violation type: Metal Spacing\n srcs: net:clknet_a obstruction:\n bbox = (6.6610, 771.5040) - (6.7670, 771.5360) on Layer M6\n"
+    geo = [dict(rule="Metal Spacing", srcs=["net:clknet_a", "obstruction:"], box=UP["box"], layer="M6", near=UP["near"])]
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.delenv(T.OBS_HALO_ENV, raising=False)
+    monkeypatch.delenv(T.LOAD_BOX_ENV, raising=False)
+    monkeypatch.setattr(T.subprocess, "check_call", TT._fake_docker(tmp_path, dict(c=rpt), geo, calls))
+    res = T.run(odb, obs_halo=flag)
+    geo_calls = [c for c in calls if any(s.endswith("drc_truth_geo.py") for s in c)]
+    return res, geo_calls
+
+
+def test_run_hands_the_switch_to_the_geometry_dump_only_when_on(monkeypatch, tmp_path):
+    res, geo = _run_with(monkeypatch, tmp_path, True)
+    assert len(geo) == 1 and "OBS_HALO=1" in geo[0] and res["class_h"] == 1 and res["real_candidates"] == 0
+    res, geo = _run_with(monkeypatch, tmp_path, False)
+    assert len(geo) == 1 and not any(s.startswith("OBS_HALO") for s in geo[0]) and "class_h" not in res and res["real_candidates"] == 1
+
+
+def test_run_reads_the_env_switch(monkeypatch, tmp_path):
+    import test_drc_truth as TT
+    monkeypatch.setenv(T.OBS_HALO_ENV, "1")
+    calls = []
+    monkeypatch.setattr(T.subprocess, "check_call", TT._fake_docker(tmp_path, dict(c="violation type: Short\n srcs: net:a net:b\n bbox = (1.0, 1.0) - (1.1, 1.1) on Layer M1\n"), [dict(rule="Short", srcs=["net:a", "net:b"], box=[1000, 1000, 1100, 1100], layer="M1", near=[])], calls))
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    T.run(odb)
+    assert any("OBS_HALO=1" in c for c in calls)
+
+
+def test_the_margin_set_is_exactly_two_pairs_and_a_third_pair_is_refused():
+    assert T.OH_MARGINS == ((48, 16), (16, 48))
+    for extra in ((32, 32), (64, 0), (0, 64), (24, 24), (48, 48)):                  # an additional pair that is not a measured halo
+        m = copy.deepcopy(UP); o = m["near"][0]["box"]; s = m["near"][1]["box"]
+        o[1] = s[1] - extra[0]; o[3] = s[3] + extra[1]
+        y0 = max(o[3] + 32, s[3] + 80)
+        m["box"] = [6661, o[3], 6767, y0]; m["near"][2]["box"] = [6672, y0, 6760, y0 + 32]
+        assert not T.halo_judge(m)[0], extra
