@@ -83,3 +83,12 @@ def test_same_net_ignored_and_empty_rule_table_stops():
     assert P.analyse("blk", [box("M7", 0, 0, 32, 100, "a"), box("M7", 10, 0, 42, 100, "a")], rule, 1000)[0] == []
     with pytest.raises(KeyError):
         P.analyse("blk", [box("M9", 0, 0, 32, 100, "a"), box("M9", 40, 0, 72, 100, "b")], rule, 1000)
+
+
+def test_shared_rule_function_of_pin_gap():
+    import pin_gap_rules as R
+    assert R.min_gap_nm("M7", "x") == 32 and R.min_gap_nm("M7", "y") == 40
+    rep, _ = P.analyse("blk", [box("M7", 0, 0, 32, 500, "a"), box("M7", 0, 536, 32, 1000, "b")], R.min_gap_nm, 1000)
+    assert rep and rep[0]["rule_y_nm"] == 40
+    with pytest.raises(R.RuleError):
+        P.analyse("blk", [box("M99", 0, 0, 32, 500, "a")], R.min_gap_nm, 1000)

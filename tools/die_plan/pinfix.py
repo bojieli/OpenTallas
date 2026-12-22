@@ -15,23 +15,17 @@ dbu = block.getDbUnitsPerMicron()
 
 
 def load_rule():
-    """the shared per-layer, per-direction rule function (nm; stops on an empty table), PIN-GAP #707: PINFIX_RULE_FN=module:function (default pin_gap_rules:min_spacing_nm).
-    PINFIX_RULE_NM="M7:x=32,M7:y=40" is an explicit per-run table (an input, not a built-in default) and wins; nothing else is assumed."""
+    """the shared rule function of PIN-GAP (pin_gap_rules.min_gap_nm(layer, axis) -> nm; RuleError on an unknown layer / empty table): no table here.
+    PINFIX_RULE_NM="M7:x=32,M7:y=40" is an explicit per-run table (input) that wins; PINFIX_RULE_FN=module:function replaces the function."""
     tab = {}
     for kv in filter(None, os.environ.get("PINFIX_RULE_NM", "").split(",")):
-        k, v = kv.split("="); L, ax = k.split(":"); tab[(L, ax)] = float(v)
+        k, v = kv.split("="); L, ax = k.split(":"); tab[L] = {**tab.get(L, {}), ax: float(v)}
     if tab:
-        def rule(layer, axis):
-            if (layer, axis) not in tab:
-                raise SystemExit(f"pinfix: PINFIX_RULE_NM has no {layer}:{axis}")
-            return tab[(layer, axis)]
-        return rule
+        import pin_gap_rules as R
+        return lambda layer, axis: R.min_gap_nm(layer, axis, {l: (v["x"], v["y"]) for l, v in tab.items()})
     import importlib
-    mod, fn = os.environ.get("PINFIX_RULE_FN", "pin_gap_rules:min_spacing_nm").split(":")
-    try:
-        return getattr(importlib.import_module(mod), fn)
-    except (ImportError, AttributeError) as e:
-        raise SystemExit(f"pinfix: no rule function ({mod}:{fn}: {e}); set PINFIX_RULE_FN or PINFIX_RULE_NM")
+    mod, fn = os.environ.get("PINFIX_RULE_FN", "pin_gap_rules:min_gap_nm").split(":")
+    return getattr(importlib.import_module(mod), fn)
 
 
 rule = load_rule()
