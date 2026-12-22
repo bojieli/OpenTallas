@@ -99244,3 +99244,5 @@ intel3: ot-disk-autoprune.service
   ---
   > M-T4 chain=6 stage=gen 2026-12-2 grt=0 fails=0
 - 2026-12-22 14:32 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
+- OPS-LANE 14:33 PST trend: epyc10 scratch2 56734 MB (floor 50 GB), epyc14 scratch2 148001 MB (floor 150 GB).
+- 2026-12-22 14:33 PST STATE NOT-READY [KV-PV-REBUILD] ot-run oth-ubuntu-3396565-1797973808 on loved-redfish: rc=1 after 5314 s, ended 22:33:22, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a6_main_1222/gate_c6v3.log6, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/KV-WIDE/m11/tree -- /usr/bin/python3 -I /srv/opentallas-scratch2/claude/r | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-PV-REBUILD die=qwen_kvsys plan=2abc80a58bb0 seconds=4889.8 why=PRE-DIFF: 1 new find
