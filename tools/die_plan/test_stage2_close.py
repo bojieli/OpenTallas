@@ -1445,3 +1445,59 @@ def test_stage2_copy_failure_never_launches(tmp_path, monkeypatch):
     monkeypatch.setattr(S2.subprocess, "Popen", lambda *a, **kw: pytest.fail("launched incomplete copy"))
     for result in (S2.affinity_fork(kit, base), S2.reroute_fork(kit, base, "4_cts.odb", tmp_path / "acl", 1)):
         assert result == {"why": "copy of the kit failed"}
+
+
+def test_killed_insert_truth_table():
+    killed = "insert failed (ins/drv.log): rc 137 SIGKILL (memory kill or docker kill); host MemAvailable 26 GB; cause not classified"
+    assert S2.killed_insert(dict(why=killed))
+    assert S2.killed_insert(dict(why=killed.replace("rc 137 SIGKILL (memory kill or docker kill)", "rc 143 SIGTERM (earlyoom / stop)")))
+    assert not S2.killed_insert(dict(why=killed.replace("SIGKILL", "SIGSEGV")))                                          # a crash is not a kill
+    assert not S2.killed_insert(dict(why="insert failed (ins/drv.log): rc 137 SIGKILL; cause (b) S2S_FRAME_UNRELIABLE: the setup-repair frame guard refused, not a crash"))
+    assert not S2.killed_insert(dict(why="incremental route failed (ins/route.log)"))                                    # the route has its own rule
+    assert not S2.killed_insert(dict(why="NOT SIGNED (so.log): SIGKILL"))
+    assert not S2.killed_insert({}) and not S2.killed_insert(dict(why=None))
+
+
+def test_a_killed_insert_is_run_again_from_scratch_after_memory_is_back(tmp_path, monkeypatch):
+    calls, resumed = [], []
+    killed = "insert failed (ins/drv.log): rc 137 SIGKILL (memory kill or docker kill); host MemAvailable 26 GB; cause not classified"
+
+    def fake_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, **kw):
+        calls.append(out.name)
+        resumed.append(kw.get("resume_from"))
+        (out / "ins").mkdir(parents=True)
+        if len(calls) < 3:
+            return 3, {"why": killed}
+        return 1, {"why": "NOT SIGNED (so.log)"}
+    monkeypatch.setattr(S2, "eco_once", fake_once)
+    waits = []
+    monkeypatch.setattr(S2, "wait_for_memory", lambda need_gb: waits.append(need_gb) or 0)
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "eco", 4, tmp_path / "p")
+    assert rc == 1 and calls == ["eco", "eco_try2", "eco_try3"] and res["attempt"] == 3 and res["dir"].endswith("eco_try3")
+    assert len(waits) == 3                                                                    # the host has room again before EVERY attempt, the retries included
+    assert resumed == [None, None, None]                                                    # an insert has no checkpoint: never resumed from the killed directory
+    # the third kill is final (3 tries), the result keeps the kill text
+    calls.clear()
+    resumed.clear()
+    monkeypatch.setattr(S2, "eco_once", lambda *a, **k: (calls.append(a[4].name), (3, {"why": killed}))[1])
+    for d in ("e2", "e2_try2", "e2_try3"):
+        (tmp_path / d / "ins").mkdir(parents=True)
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "e2", 4, tmp_path / "p")
+    assert rc == 3 and calls == ["e2", "e2_try2", "e2_try3"] and res["why"] == killed and res["attempt"] == 3
+
+
+def test_an_insert_that_failed_with_its_own_error_or_the_frame_guard_is_not_retried(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, **kw):
+        calls.append(out.name)
+        (out / "ins").mkdir(parents=True)
+        return 3, {"why": "insert failed (ins/drv.log): rc 1 error; cause (b) S2S_FRAME_UNRELIABLE: refused, not a crash"}
+    monkeypatch.setattr(S2, "eco_once", fake_once)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda need_gb: 0)
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "eco", 4, tmp_path / "p")
+    assert rc == 3 and calls == ["eco"]
+    calls.clear()
+    monkeypatch.setattr(S2, "eco_once", lambda *a, **k: (calls.append(a[4].name), (1, {"why": "insert failed (x): rc 137 SIGKILL"}))[1])
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "e3", 4, tmp_path / "p")
+    assert rc == 1 and calls == ["e3"]                                                      # only rc 3 (a failed step) is retried

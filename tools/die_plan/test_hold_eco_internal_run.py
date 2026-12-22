@@ -449,3 +449,22 @@ foreach row $rows {
     assert subprocess.check_output(["tclsh", str(script)], text=True).splitlines() == [
         "OT_HEI retry boxes 3", "227880 {10 20} {438025 438215}",
         "541080 {436297 436415}", "551880 {440023 440159}"]
+
+
+def test_insert_container_is_named_as_late_eco_like_the_route_container():
+    from pathlib import Path
+    common = ["docker", "run", "--rm", "-u", "1:1"]
+    cmd = H.insert_cmd(common, "dp_col_h9_r1__t1/x", 42, Path("/o"), Path("/ro"), Path("/k"), None, "img")
+    i = cmd.index("--name")
+    assert cmd[i + 1] == H.eco_container("dp_col_h9_r1__t1/x", 42) + "-ins" and cmd[i + 1].startswith("prd-s2eco-") and cmd[i + 1].endswith("-42-ins")
+    assert cmd[:5] == common and cmd.count("--name") == 1 and cmd[-5:] == ["img", H.OPENROAD, "-no_init", "-exit", "/out/drv.tcl"]
+    assert "/o/ins:/out" in cmd and "/k:/work:ro" in cmd
+    assert cmd[i + 1] != H.eco_container("dp_col_h9_r1__t1/x", 42)                      # not the route container's name: docker names are unique
+    with_custom = H.insert_cmd(common, "n", 7, Path("/o"), Path("/ro"), Path("/k"), Path("/c/x.tcl"), "img")
+    assert "/c:/ins_tcl:ro" in with_custom and "--name" in with_custom
+
+
+def test_the_insert_run_goes_through_insert_cmd():
+    src = SRC
+    assert 'ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image), out / "ins" / "drv.log")' in src
+    assert src.count('"-exit", "/out/drv.tcl"') == 1                                      # the only place that builds the insert command
