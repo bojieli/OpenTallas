@@ -1,0 +1,1 @@
+- 2026-12-22 02:42 PST DONE [SIGN-QC-REST] ot-run oth-ubuntu-2823847-1797935517 on civil-redfish: rc=0 after 639 s, ended 10:42:34, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_n/base.drc.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_n --mem 64 --threads 8 -- env OT_LANE=SIGN-QC-REST python3 -I /srv/op
