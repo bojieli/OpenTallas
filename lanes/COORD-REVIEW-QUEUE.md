@@ -94154,3 +94154,4 @@ intel3: oth-ubuntu-3871448-1797947706.scope
   Both: COORD accepted the port-only hold census 12-22 (no control needed). Marker question open (QC-DRC-CLASS passes).
 - 08:23 DIE-QC epyc14 scratch2 free 246 GB, falling 71 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 08:23 PST trend: epyc10 scratch2 175274 MB (floor 50 GB), epyc14 scratch2 252558 MB (floor 150 GB).
+- 2026-12-22 08:23 PST DIED [HEAD-START-SOLVE] ot-run oth-ubuntu-356140-1797956531 on ubuntu: rc=1 after 115 s, ended 08:23:38, log /tmp/claude-1000/s/283140731038/scratchpad/HEAD-START-SOLVE/otrun_p0.log, cmd: --mem 12 --threads 1 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-START-SOLVE -- bash /srv/opentallas-scratch2/cl | class=NO-PATTERN cause=rc 1 after 115 s; the log holds only ot-run lines (the command wrote its output to its own files)
