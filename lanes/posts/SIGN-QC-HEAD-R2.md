@@ -2002,3 +2002,17 @@ NOT stopped (COORD's 12 h rule):
 - Not obtained: which access point the router selects or rejects, and what blocks it. Getting that needs a GUI session (X / offscreen) with detailed_route_debug, or an OpenROAD build with the debug print in batch: a tooling task, not another run.
 - Shared with STAGE2-ECO-FIX (17 units with the same DRT-1231 class).
 - Untried variant (STAGE2-ECO-FIX's list): keep every non-ripped net out of the router's rip set.
+
+## 2026-12-22 04:1xZ SIGN-QC-HEAD-R2: screen deck PR #616 opened (NOT merged; Fable review requested)
+- https://github.com/bojieli/OpenTallas/pull/616, branch sign-qc-head-r2/beol-screen-deck.
+- tools/die_region_drt/beol_screen_deck.py writes asap7_beol_screen.lydrc from the platform asap7.lydrc, cut by its ### section markers like die_deck.py.
+  - Kept: header (tiles/deep/threads, layer defs), V0-V8 / M1-M9 incl. AUX and enclosure rules.
+  - Dropped: WELL, FIN, GATE, ACTIVE, GCUT, N/PSELECT, SDT, LISD, LIG, V9.
+  - SCREEN-ONLY banner plus report title "ASAP7 BEOL SCREEN - not a sign-off deck". Fails closed on missing / moved / repeated markers or cross-section dependencies.
+- Tests: 10 pass + 1 skipped (it needs the real deck; 11/11 with OT_ASAP7_DECK). Mutate check: 5 conditions broken one at a time, each turned a test red.
+- Positive control (docker, openroad/orfs:asap7lock: the same KLayout 0.30.7 and 561-line deck):
+  - seeded M3.S.1 / M4.S.1 / M6.S.1 / V4.M4.EN.1 / V4.AUX.1 all RED;
+  - the platform deck gives identical categories and counts on the same GDS;
+  - no front-end category appears.
+- FINDING (platform deck): M1-M3 .S.1 does NOT flag two MIN-WIDTH (18 nm) bars 8 nm apart: the rule drops markers touching edges <= 36 nm. This affects full-deck merged reports too (the control uses 40 nm bars).
+- SCREEN evidence only: no count, no MERGED-DRC PASS row without an owner ruling. Independent Fable review before merge (requested now).
