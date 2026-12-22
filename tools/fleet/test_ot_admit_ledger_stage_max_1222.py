@@ -41,7 +41,7 @@ class StageMax(unittest.TestCase):
     def test_the_larger_charge_still_stands(self):
         # credit = min(ledger remainder, stage growth): with growth 60 > ledger 38 the whole ledger part is credited (the 60 stays charged as growth);
         # with growth 28 < 38 only 28 is credited and 10 of the ledger stays: the memory is never freed below the larger of the two
-        run(130, 40, LED, UN, {"oth-a": 60.0})
+        run(130, 40, LED, UN, {"oth-a": 60.0}, env={"GROWTH_CAP_FRAC": "1"})        # cap not binding
         self.assertAlmostEqual(R.FIG["ledger"], 0.0, delta=2.5)
         run(130, 40, LED, UN, {"oth-a": 28.0})
         self.assertAlmostEqual(R.FIG["ledger"], 10.0, delta=2.5)
@@ -91,3 +91,44 @@ class ByUnit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import random  # noqa: E402
+import re  # noqa: E402
+
+
+def adm(out):
+    m = re.search(r"admissible (\d+) GB", out)
+    return int(m.group(1)) if m else None
+
+
+class CappedGrowth(unittest.TestCase):
+    """PR-REVIEW #700: the growth is charged as min(stage growth, GROWTH_CAP_FRAC x MemAvailable); the credit must be bounded by what is CHARGED"""
+
+    def test_review_example_declared_40_held_2_growth_60_small_cap(self):
+        env = {"GROWTH_CAP_FRAC": "0.25"}
+        out = run(118, 40, LED, UN, {"oth-a": 60.0}, env=env)
+        self.assertTrue(out.startswith("NO "), out)       # charged max(38, capped 29.9) = 38: 118 - 38 - 48 = 32 < 40; the unclamped credit gave 29.9 and OK
+        self.assertTrue(run(118, 40, LED, UN, {"oth-a": 60.0}, env=dict(env, LEDGER_STAGE_MAX="0")).startswith("NO "))   # old sum: also NO (never looser than that)
+
+    def test_property_charge_is_between_the_larger_and_the_old_sum_for_one_to_three_units(self):
+        rnd = random.Random(1222)
+        for i in range(300):
+            n = rnd.choice((1, 2, 3))
+            led, un, g = [], [], {}
+            for k in range(n):
+                decl, held = rnd.choice((24, 32, 40, 48, 64)), rnd.uniform(0, 6)
+                led.append((f"oth-{k}", decl, "ordinary", rnd.randint(5, 300)))
+                un.append((f"oth-{k}", float(decl), "c.sh:x", held))
+                if rnd.random() < 0.8:
+                    g[f"oth-{k}"] = rnd.uniform(0, 70)
+            env = {"GROWTH_CAP_FRAC": rnd.choice(("0.1", "0.25", "0.5", "1"))}
+            avail = rnd.randint(110, 400)
+            on = adm(run(avail, 8, led, un, g, env=env))
+            off = adm(run(avail, 8, led, un, g, env=dict(env, LEDGER_STAGE_MAX="0")))
+            l_only = adm(run(avail, 8, led, un, {}, total_growth=0.0, env=env))
+            g_only = adm(run(avail, 8, [], un, g, env=env))
+            if None in (on, off, l_only, g_only):
+                continue
+            self.assertLessEqual(off, on + 1, (i, on, off))                       # never stricter than the old sum is impossible, never looser than ... see next
+            self.assertLessEqual(on, min(l_only, g_only) + 1, (i, avail, env, led, un, g, on, l_only, g_only))   # charge >= max(ledger, capped growth)

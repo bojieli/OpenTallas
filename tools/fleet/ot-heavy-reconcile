@@ -2132,7 +2132,7 @@ def gate_locked(mem, argv):
                     _ent = _AL.parse(_AL.read(f"{D}/ledger.tsv"))
                     _dup2 = sum(min(_c, _sgu.get(_u, 0.0)) for _u, _d, _cur, _c in _ledrows
                                 if _u in _live and _u not in _yu and _ent.get(_u, {}).get("prio") == "ordinary")
-                    _dup2 = max(0.0, min(_dup2, _led - _dup, _sg))
+                    _dup2 = max(0.0, min(_dup2, min(_sg, growth_cap(avail))))      # the growth is CHARGED capped (below): never credit more than what is charged
                 except (OSError, ValueError, TypeError):
                     _dup2 = 0.0
             _dup += _dup2
