@@ -9,7 +9,9 @@ PROOF=$1; PLAN=$2; OUT=$3; CC=${4:-inv2}; shift $(( $# > 3 ? 4 : $# ))
 HERE=$(cd "$(dirname "$0")" && pwd); T=${CA_TOOLS:-$HERE}; H=$T/../s81_head
 mkdir -p "$OUT"; log(){ echo "$1 $(date '+%F %T')" >> "$OUT/CHAIN.log"; }
 rc=0
-python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1
+# CA_REGIONS=regions.json ({part_region}): the OCV rows (and so the plan and the bind) are keyed by the DECLARED region, not the finer partition
+PRA=(); [ -n "${CA_REGIONS:-}" ] && PRA=(--part-region "$CA_REGIONS")
+python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" ${PRA[@]+"${PRA[@]}"} --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1
 # S81-DIE-R3 11-17: a plan that declares the falling-edge ring write (clock.ring_hold.write_edge fall) is timed in that
 # form (--ca-write-fall); without it the CA check times the rise-write form the die does not build (S81 D7w: -198.9 / 247
 # fail rise-write vs +217.6 / 0 fail fall-write on the same bind)

@@ -68,3 +68,25 @@ def test_signoff_exit_code_stays_zero_with_fresh_zero_other_dies_and_unknown_die
     assert SO.export_gate_rc(r, p, 0) == 0
     monkeypatch.setenv("OT_EXPORT_DIE", "s81_head")
     assert SO.export_gate_rc(r, p, 1) == 1                           # NOT SIGNED exit kept
+
+
+def test_a_record_made_with_the_load_box_rule_is_not_a_measured_record():
+    # LOAD-BOX 12-22 (PR #680 review C5): until the owner has ruled, real 0 after dismissals must not sign a unit
+    lb = dict(t(), class_l=2, load_box=dict(dismissed=2))
+    assert EG.drc_mark([lb], A).startswith("DRC-NOT-RUN (record made with the load-box rule")
+    assert EG.drc_mark([dict(t(), load_box=True)], A).startswith("DRC-NOT-RUN (record made")       # the slim form of the host probe
+    assert EG.drc_mark([dict(t(), class_l=0)], A).startswith("DRC-NOT-RUN (record made")           # switch on, nothing dismissed: still not ruled
+    assert EG.gate(dict(drc_truth=[lb]), A, "qwen_compute", A).startswith("DRC-NOT-RUN")
+    assert EG.drc_mark([lb, t()], A) is None                                                        # an ordinary record of the same database decides
+    assert EG.drc_mark([lb, t(real=3)], A) == "DRC-FAIL real 3"
+    assert EG.drc_mark([dict(t(real=0), load_box=True), t(real=0)], A) is None
+
+
+def test_the_host_probe_passes_the_load_box_flag_on():
+    import re
+    src = (Path(__file__).resolve().parents[1] / "autopilot" / "auto_export.py").read_text()
+    line = src[src.index('o["drc_truth"] = [dict('):].split("for t in cands")[0]
+    make = eval("lambda t: " + re.sub(r"\s+", " ", line.split("= [", 1)[1]))
+    assert make(dict(odb_sha256=A, real_candidates=0, load_box={}))["load_box"] is True
+    assert make(dict(odb_sha256=A, real_candidates=0, class_l=0))["load_box"] is True
+    assert make(dict(odb_sha256=A, real_candidates=0)) == dict(odb_sha256=A, real_candidates=0, error=None)

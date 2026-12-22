@@ -7097,8 +7097,8 @@ def _wf_prewarm(P):
         if len(need) < 2:
             return
         st = RT.prewarm(P, need)
-        print(f"bind: EMIT-HEAD reset prewarm {st['todo']} of {len(need)} type tree(s) in {st['jobs']} worker(s), {st['seconds']} s",
-              flush=True)
+        print(f"bind: EMIT-HEAD reset prewarm {st['todo']} of {len(need)} type tree(s) in {st['jobs']} worker(s), {st['seconds']} s"
+              f"{RT.prewarm_note(st)}", flush=True)
     except Exception as exc:  # noqa: BLE001 - a prewarm failure only costs time: wf_plan solves on demand (and raises its own error)
         print(f"bind: EMIT-HEAD reset prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
@@ -7120,7 +7120,8 @@ def _reset_anchor_prewarm(B, raw):
         return
     try:
         st = RT.prewarm(schema.Plan(copy.deepcopy(B.plan), B.plan_dir / "die_plan.json"), anchored)
-        print(f"bind: RESET-ANCHOR prewarm {st['todo']} anchored type tree(s) in {st['jobs']} worker(s), {st['seconds']} s", flush=True)
+        print(f"bind: RESET-ANCHOR prewarm {st['todo']} anchored type tree(s) in {st['jobs']} worker(s), {st['seconds']} s"
+              f"{RT.prewarm_note(st)}", flush=True)
     except Exception as exc:  # noqa: BLE001 - a prewarm failure only costs time: the anchor pass solves on demand
         print(f"bind: RESET-ANCHOR prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
@@ -9014,6 +9015,11 @@ def cmd_kit_rtl(a):
         import kit_transport_keep
         btxt, kit_tk_rep = kit_transport_keep.apply(btxt, t.get("transport_keep"), (out / "rtl" / "bind_cells.sv").read_text()
                                                     if t.get("transport_keep") else "")
+        # SLE-CTL-RTL 12-22 (opt-in plan partition_types[T].pad_lookahead, class PAD-LOOKAHEAD): a soft leaf with a look-ahead
+        # form holds the last `pre` stages of the R8 pad in front of it (one kept chain per reader, select products
+        # registered); pad + leaf depth per bit unchanged, 0 added cycles (kit_pad_lookahead.py); absent = byte-identical
+        import kit_pad_lookahead
+        btxt, kit_pl_mods, kit_pl_rep = kit_pad_lookahead.apply(btxt, tn, t.get("pad_lookahead"), lambda inst: short_id("u_" + sv_id(inst), 90))
     except ValueError as exc:
         raise BindError(f"kit-rtl {tn}: {exc}") from exc
     bports = [(m.group(1), int(m.group(2)) + 1 if m.group(2) else 1, m.group(3)) for m in
@@ -9207,7 +9213,7 @@ def cmd_kit_rtl(a):
     except (ValueError, KeyError, OSError) as exc:
         raise BindError(f"kit-rtl HBM SPB {tn}: {exc}") from exc
     native_bound_source, native_bound_module = bfile, bmod
-    if bmod == mod or kit_core_swaps or kit_core_adapters or kit_param_wraps or kit_ln_rep or (kit_rd_rep or {}).get("applied") or kit_soft_clones or kit_core_clocks.rtl_wired(kit_core_clock_rows):  # private kit-only source; source bind is immutable
+    if bmod == mod or kit_core_swaps or kit_core_adapters or kit_param_wraps or kit_ln_rep or kit_pl_rep or (kit_rd_rep or {}).get("applied") or kit_soft_clones or kit_core_clocks.rtl_wired(kit_core_clock_rows):  # private kit-only source; source bind is immutable
         nb = bmod + "_bound" if bmod == mod else bmod + "_coreclk"
         (kd / f"{nb}.sv").write_text(re.sub(rf"\b(module|endmodule\s*:)\s+{bmod}\b", rf"\1 {nb}", btxt))
         bfile, bmod = kd / f"{nb}.sv", nb
@@ -9297,6 +9303,11 @@ def cmd_kit_rtl(a):
         for m in kit_wrap_srcs:
             idx[m] = [str(wf.resolve())]
         leafm = sorted(set(leafm) | {x["base"] for x in kit_param_wraps})
+    if kit_pl_rep:      # SLE-CTL-RTL: the look-ahead leaf forms are a kit file of their own; the closure takes them from it
+        pf = kd / "kit_pad_lookahead.sv"
+        pf.write_text(kit_pl_mods)
+        for m in kit_pl_rep["leaf_modules"]:
+            idx[m] = [str(pf.resolve())]
     if kit_soft_clones:  # KV-HG-SPLIT-1: master = exact renamed text of the one non-sim definition of its base
         def _clone_base(m):
             fs = sorted({str(Path(f).resolve()) for f in idx.get(m, []) if not SIM_FILE.search(str(f))})
@@ -9338,6 +9349,8 @@ def cmd_kit_rtl(a):
         (kd / "kit_relay_depth.json").write_text(json.dumps(kit_rd_rep, indent=1) + "\n")
     if kit_tk_rep:      # KV-PCIN-R2: which transport lines are kept (cycles_changed 0)
         (kd / "kit_transport_keep.json").write_text(json.dumps(dict(kit_tk_rep, type=tn), indent=1) + "\n")
+    if kit_pl_rep:      # SLE-CTL-RTL: which pad stages moved into which look-ahead leaf (cycles_changed 0)
+        (kd / "kit_pad_lookahead.json").write_text(json.dumps(kit_pl_rep, indent=1) + "\n")
     if kit_ln_rep:      # S81-LNB-1: the generated copy modules + the receipt (cycles_changed 0)
         (kd / "kit_ln_copies.sv").write_text(kit_ln_mods)
         (kd / "kit_ln_copies.json").write_text(json.dumps(kit_ln_rep, indent=1) + "\n")

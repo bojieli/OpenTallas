@@ -1,5 +1,6 @@
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -179,9 +180,9 @@ PRECTS650 = [('grid', 'g', (0, -50, 5000, 50))]
 
 @pytest.fixture
 def flags():
-    keep = (R.SITE_REACH_GUARD, R.SITE_RELAYS)
+    keep = (R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH)
     yield
-    R.SITE_REACH_GUARD, R.SITE_RELAYS = keep
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = keep
 
 
 def solve650(factory, guard, relays):
@@ -268,5 +269,349 @@ def test_main_parses_the_two_flags_default_off(monkeypatch, flags):
     base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
     R.main(base)
     R.main(base + ["--site-reach-guard", "--site-relays"])
-    assert (seen[0].site_reach_guard, seen[0].site_relays) == (False, False)
-    assert (seen[1].site_reach_guard, seen[1].site_relays) == (True, True)
+    R.main(base + ["--site-region-search"])
+    assert (seen[0].site_reach_guard, seen[0].site_relays, seen[0].site_region_search) == (False, False, False)
+    assert (seen[1].site_reach_guard, seen[1].site_relays, seen[1].site_region_search) == (True, True, False)
+    assert seen[2].site_region_search is True
+
+
+# --- serials of new stages against a manifest that is itself a solve output (HEAD kit1dry 12-22: duplicate new stage b64_y1) ----------
+
+def stages_resolved():
+    """the manifest of an earlier solve: b1 already has the relay b1_y1 and the final stage b1_f2 (names this tool gave them)"""
+    doc = stages()
+    def s(i, reg, parent, x):
+        return dict(id=i, region=reg, parent=parent, rect_um=[x, 0, x + 4.32, 0.27], root=False)
+    doc['stages'] += [s('b1_y1', 'st:ha@y1_b1', 'st:ha', 500), s('b1_f2', 'st:ha@f2_b1', 'st:ha@y1_b1', 700)]
+    doc['die_outputs'] = [dict(stage='b1_y1', dst_part='p'), dict(stage='b1_f2', dst_part='q')]
+    return doc
+
+
+def tree_resolved():
+    pins = {'p': (600.0, 0.0), 'q': (800.0, 0.0)}
+    return R.Tree(stages_resolved(), pins, [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)])
+
+
+def test_a_new_stage_takes_a_serial_no_stage_of_the_input_manifest_has():
+    tree = tree_resolved()
+    tree.relay('st:ha', 'st:ha@y1_b1', None, 2)                                # used to raise: duplicate new stage b1_y1
+    ids = [n.id for n in tree.N.values()]
+    assert len(ids) == len(set(ids)) == 6 and len(tree.N) == 6
+    assert tree.N['st:ha'].kids == ['st:ha@y2_b1'] and tree.N['st:ha@y2_b1'].id == 'b1_y2'     # y1 is taken, the relay is y2
+    second = tree.N['st:ha@y2_b1'].kids[0]
+    assert tree.N[second].kids == ['st:ha@y1_b1'] and tree.N['st:ha@y1_b1'].parent == second   # the chain ends at the old relay
+    assert tree.order()[0] == 'st:h' and len(tree.order()) == 6                # still one spanning tree
+
+
+def test_the_serial_skips_a_taken_name_of_either_tag_and_stays_unique_afterwards():
+    tree = tree_resolved()
+    tree.split_output('st:ha@y1_b1', 'p')                                      # serial of b1_y1 is its own: b1_y1_f1
+    assert tree.N['st:ha@y1_b1'].kids[-1] == 'st:ha@y1_b1@f1_b1_y1'
+    a = tree.new_node('st:ha', 'y', (0.0, 0.0))                                # y1 taken -> y2
+    b = tree.new_node('st:ha', 'f', (0.0, 0.0))                                # shared counter: f3 (f2 is in the manifest too)
+    c = tree.new_node('st:ha', 'y', (0.0, 0.0))
+    assert (a.id, b.id, c.id) == ('b1_y2', 'b1_f3', 'b1_y4')
+    assert (a.region, b.region) == ('st:ha@y2_b1', 'st:ha@f3_b1')
+    ids = [n.id for n in tree.N.values()]
+    assert len(ids) == len(set(ids))
+
+
+def test_a_manifest_that_repeats_a_stage_id_is_refused():
+    doc = stages_resolved()
+    doc['stages'][3]['id'] = 'b1_y1'
+    with pytest.raises(R.ResolveError, match="repeats a stage id"):
+        R.Tree(doc, {'p': (600.0, 0.0), 'q': (800.0, 0.0)}, [('p', 'rst', (0.0, 5.0), 3)])
+
+
+# --- --site-region-search: a stage whose free sites lie beyond the 90 um spiral but inside its reach region (HEAD kit1dry 12-22) ------
+
+PINS_HOLE = {'p': (500.0, 0.0), 'q': (500.0, 10.0)}
+HOLE_C, HOLE_R = (300.0, 0.0), 180.0
+
+
+def hole_placer(radius):
+    class Hole(R.Placer):
+        """no site within `radius` um (Manhattan) of the point the stage b1 wants: a macro under the wanted point"""
+
+        def place(self, xy, n, allow_rect=None):
+            got = super().place(xy, n, allow_rect)
+            if got is not None and R.md(R.centre(got[0]), HOLE_C) <= radius:
+                return None
+            return got
+    return Hole
+
+
+def solve_hole(radius, region, guard=False, relays=False):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = guard, relays, region
+    tree, cyc = build(dict(PINS_HOLE))
+    log = []
+    P = hole_placer(radius)
+    try:
+        D, n0, edges = R.solve(tree, lambda: P([('grid', 'g', (0, -50, 5000, 50))]), cyc, {'p': 5, 'q': 6}, log)
+    except R.ResolveError as e:
+        return tree, cyc, log, None, str(e)
+    return tree, cyc, log, D, ""
+
+
+def test_region_search_is_off_by_default_and_the_spiral_alone_does_not_leave_the_hole(flags):
+    assert R.SITE_REGION_SEARCH is False
+    tree, cyc, log, D, err = solve_hole(HOLE_R, False)
+    assert D is None and "did not converge" in err
+    assert log[-1]["unplaced"] >= 1 and "b1" in log[-1]["unplaced_ids"]      # the failure names its stages
+    assert solve_hole(0.0, False)[4] == ""                                    # the same tree without the hole converges
+
+
+def test_region_search_seats_the_stage_on_a_site_of_its_reach_region(flags):
+    tree, cyc, log, D, err = solve_hole(HOLE_R, True)
+    assert not err and log[-1]["unplaced"] == 0 and log[-1]["region_seated"] >= 1
+    ver, n, got = R.verify(tree, cyc, {'p': 5, 'q': 6}, D)
+    assert ver["origin_errors"] == 0 and ver["max_start_hop_um"] <= R.REACH    # arrival alignment and the 405 um reach, the solver's own checks
+    b1 = tree.N['st:ha']
+    assert R.md(R.centre(b1.rect), HOLE_C) > HOLE_R                            # outside the macro, farther than the spiral reaches
+    assert R.md(R.centre(b1.rect), HOLE_C) > 90.0
+    rects = [f for x in tree.N.values() for f in x.sites["flops"]]
+    for i, a in enumerate(rects):                                             # no two flops on one site
+        assert not R.Placer.hit_local(a, rects[:i])
+    same = solve_hole(0.0, True)                                              # nothing blocked: the flag changes no site
+    off = solve_hole(0.0, False)
+    assert {k: v.rect for k, v in same[0].N.items()} == {k: v.rect for k, v in off[0].N.items()} and "region_seated" not in same[2][-1]
+
+
+def test_region_search_loosens_no_reach_a_region_without_a_site_stays_unplaced(flags):
+    for guard in (False, True):
+        tree, cyc, log, D, err = solve_hole(3000.0, True, guard=guard)        # every site within reach of the pins is under the macro
+        assert D is None and "did not converge" in err and "b1" in log[-1]["unplaced_ids"]
+        assert "region_seated" not in log[-1]
+
+
+def test_region_points_cover_the_reach_region_nearest_first():
+    fixed = [[0.0, 0.0, 0.0, 0.0], [600.0, 0.0, 600.0, 0.0]]
+    pts = R.region_points((300.0, 0.0), fixed, 405.0)
+    d = [R.md(q, (300.0, 0.0)) for q in pts]
+    assert d == sorted(d) and len(pts) == len(set(pts))
+    import random
+    rnd = random.Random(7)
+    for _ in range(300):                                                      # every point of the region is next to a lattice point
+        x, y = rnd.uniform(195, 405), rnd.uniform(-205, 205)
+        if all(R.md((x, y), R.centre(f)) <= 405.0 for f in fixed):
+            assert min(R.md((x, y), q) for q in pts) <= R.REGION_STEP + 1e-9
+    far = [q for q in pts if max(R.md(q, R.centre(f)) for f in fixed) > 405.0 + 2 * R.REGION_STEP]
+    assert not far                                                             # and the lattice ends with the grown region
+    assert R.region_points((0.0, 0.0), [[0.0, 0.0, 0.0, 0.0], [900.0, 0.0, 900.0, 0.0]], 405.0) == []     # no common region
+    assert R.region_points((0.0, 0.0), [], 405.0) == []
+
+
+def test_region_search_takes_no_site_of_the_grown_lattice_that_is_out_of_reach(flags):
+    """the lattice is grown by one pitch, so it holds points beyond the reach: the hop test must still refuse them"""
+    class Fringe(R.Placer):                                                    # the only sites are 410 um or more from both START pins
+        def place(self, xy, n, allow_rect=None):
+            got = super().place(xy, n, allow_rect)
+            if got is not None and min(R.md(R.centre(got[0]), p) for p in PINS_HOLE.values()) < 410.0:
+                return None
+            return got
+    for guard in (False, True):
+        R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = guard, False, True
+        tree, cyc = build(dict(PINS_HOLE))
+        log = []
+        with pytest.raises(R.ResolveError, match="did not converge"):
+            R.solve(tree, lambda: Fringe([('grid', 'g', (0, -50, 5000, 50))]), cyc, {'p': 5, 'q': 6}, log)
+        assert log[-1]["unplaced"] >= 1
+        lattice = R.region_points((300.0, 0.0), [list(PINS_HOLE['p']) * 2], R.REACH)
+        assert any(410.0 <= min(R.md(q, p) for p in PINS_HOLE.values()) for q in lattice)      # the fixture does offer such points
+
+
+# --- bay maps of a directory, read when a type is first needed (QC: 126 maps) ------------------------------------------
+
+def bay_dir(tmp_path, types, keep=0):
+    for t in types:
+        (tmp_path / f"{t}.json.gz").write_bytes(b"x")
+    read = []
+
+    def load(path):
+        read.append(Path(path).name)
+        return FakeBayMap()
+    return R.BayDir(tmp_path, keep, load=load), read
+
+
+def test_bay_dir_reads_a_map_only_when_its_type_is_asked_for(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T", "U", "V"])
+    assert read == [] and len(bays) == 0
+    m = bays.get("T")
+    assert isinstance(m, FakeBayMap) and bays.get("T") is m and read == ["T.json.gz"]       # the second ask reads nothing
+    assert bays.get("none_such") is None and bays.get(None) is None and bays.get("none_such") is None
+    assert read == ["T.json.gz"] and bays.reads == 1 and sorted(bays) == ["T"] and bays.absent == {"none_such"}
+
+
+def test_bay_dir_keep_drops_the_map_read_longest_ago_and_reads_it_again(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T", "U", "V"], keep=2)
+    for t in ("T", "U", "V"):
+        assert bays.get(t) is not None
+    assert sorted(bays) == ["U", "V"] and bays.seen == {"T", "U", "V"}
+    assert bays.get("T") is not None and read == ["T.json.gz", "U.json.gz", "V.json.gz", "T.json.gz"] and sorted(bays) == ["T", "V"]
+    all_, read2 = bay_dir(tmp_path, [], keep=0)
+    for t in ("T", "U", "V", "T"):
+        all_.get(t)
+    assert sorted(all_) == ["T", "U", "V"] and read2 == ["T.json.gz", "U.json.gz", "V.json.gz"]      # keep 0 = all stay
+
+
+def test_placer_uses_a_bay_dir_that_has_loaded_nothing_yet(tmp_path):
+    bays, read = bay_dir(tmp_path, ["T"])
+    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays=bays, to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert pl.bays is bays                                    # an empty mapping is still THE mapping (it fills on demand)
+    r, flops, ty = pl.place((104.0, 0.0), 1)
+    assert round(flops[0][0], 3) == 100.0 and ty == "T" and read == ["T.json.gz"]     # the bay at 100 um, not the free point 104 um
+    assert R.Placer([('grid', 'T', (0, -50, 5000, 50))]).bays == {}
+
+
+def test_main_parses_bay_maps_dir(monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, "run", lambda a: seen.append(a) or 0)
+    base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
+    R.main(base)
+    R.main(base + ["--bay-maps", "/maps", "--bay-maps-keep", "12"])
+    assert (seen[0].bay_maps, seen[0].bay_maps_keep) == (None, 0)
+    assert (seen[1].bay_maps, seen[1].bay_maps_keep) == ("/maps", 12)
+
+
+# --- --keep-sites with --free-part: a solve whose sites are kept, except the legs of one part (HEAD hd_lep0N taps, 12-22) ----
+
+A_PF = {'p': 5, 'q': 6}
+PRECTS_PF = [('grid', 'g', (0, -50, 5000, 50))]
+PINS_PF = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+
+
+class EastPlacer(R.Placer):
+    """every stage it seats lands 5.4 um east of the asked point: a stage that is seated again is seen to move"""
+
+    def place(self, xy, n, allow_rect=None):
+        return super().place((xy[0] + 5.4, xy[1]), n, allow_rect)
+
+
+def solved_manifest():
+    tree, cyc = build(dict(PINS_PF))
+    D, n0, edges = R.solve(tree, lambda: R.Placer(PRECTS_PF), cyc, A_PF, [])
+    R.reset_feed(tree, R.Placer(PRECTS_PF))
+    return json.loads(json.dumps(R.manifest(tree, stages(), D, cyc)))
+
+
+def partial_run(doc, pins, free=('p',), part_rects=PRECTS_PF, placer=EastPlacer):
+    ex = [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)]
+    tree = R.Tree(doc, pins, ex)
+    cyc = R.Cycles(dict(TT=arrivals(xy=[pins['p'], pins['q']])), {'p': False, 'q': True}, pins)
+    log = []
+    D, n0, edges, free_ids = R.partial(tree, doc, lambda: placer(part_rects), cyc, A_PF, log, set(free), part_rects)
+    R.reset_feed(tree, R.Placer(part_rects))
+    return tree, cyc, log, D, free_ids
+
+
+def test_partial_keeps_every_site_outside_the_legs_of_the_free_part(flags):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    feeds_p = {o["stage"] for o in doc["die_outputs"] if o["dst_part"] == "p"}
+    assert len(doc["stages"]) > 4 and len(feeds_p) == 1
+    old = {s["id"]: s for s in doc["stages"]}
+    pins = dict(PINS_PF, p=(2500.0 + 180.0, 0.0))             # the START pin of p moves 180 um: its final stage is out of reach
+    assert R.hop(old[next(iter(feeds_p))]["rect_um"], list(pins['p']) * 2) > R.REACH
+    tree, cyc, log, D, free_ids = partial_run(doc, pins)
+    assert set(free_ids) == feeds_p and log[0]["partial"] and log[0]["frozen"] == len(doc["stages"]) - 1
+    new = R.manifest(tree, doc, D, cyc)
+    ch = R.site_changes(doc, new, set(free_ids))
+    assert ch["site_changed_outside"] == 0 and ch["site_changed_inside"] == 1 and ch["site_changed_inside_ids"] == sorted(feeds_p)
+    for s in new["stages"]:
+        if s["id"] in old and s["id"] not in feeds_p:
+            assert s["flop_rects_um"] == old[s["id"]]["flop_rects_um"][:len(s["flop_rects_um"])]
+    ver, n, got = R.verify(tree, cyc, A_PF, D)
+    assert ver["origin_errors"] == 0 and ver["max_start_hop_um"] <= R.REACH and got['p'] - got['q'] == A_PF['p'] - A_PF['q']
+    rects = [f for x in tree.N.values() for f in x.sites["flops"]]
+    assert all(not (a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6)
+               for i, a in enumerate(rects) for b in rects[:i])                      # no site used twice
+
+
+def test_partial_frees_a_stage_sited_inside_the_free_part_and_refuses_a_part_without_stages(flags):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    inside = [s["id"] for s in doc["stages"] if 1000 <= (s["rect_um"][0] + s["rect_um"][2]) / 2 < 1400]
+    assert inside
+    rects = PRECTS_PF + [('blk', 'b', (1000, -50, 1400, 50))]
+    tree, cyc, log, D, free_ids = partial_run(doc, dict(PINS_PF), free=('blk',), part_rects=rects)
+    assert sorted(free_ids) == sorted(inside)
+    with pytest.raises(R.ResolveError, match="no stage feeds or sits"):
+        partial_run(doc, dict(PINS_PF), free=('nowhere',), part_rects=rects + [('nowhere', 'n', (4500, 20, 4600, 40))])
+
+
+def test_partial_thaws_a_frozen_stage_whose_sites_are_too_few(flags):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    feeds = {o["stage"] for o in doc["die_outputs"]}
+    victim = next(s for s in doc["stages"] if not s["root"] and s["id"] not in feeds and len(s["flop_rects_um"]) >= 3)
+    full = len(victim["flop_rects_um"])
+    victim["flop_rects_um"] = victim["flop_rects_um"][:full - 1]                     # the kept manifest holds one site too few
+    victim["flops"] = full - 1
+    tree, cyc, log, D, free_ids = partial_run(doc, dict(PINS_PF))
+    assert victim["id"] not in free_ids
+    assert any(victim["id"] in e.get("thawed_ids", []) for e in log)                  # named, not silently kept short
+    n = next(x for x in tree.N.values() if x.id == victim["id"])
+    assert len(n.sites["flops"]) == R.flops_of(n) >= full
+    new = R.manifest(tree, doc, D, cyc)
+    ch = R.site_changes(doc, new, set(free_ids))
+    assert victim["id"] in ch["site_changed_outside_ids"]                             # and counted as a change outside
+
+
+def test_site_changes_tells_site_from_cell_and_inside_from_outside():
+    def st(i, sites, pad=0, fall=False, parent='r'):
+        return dict(id=i, flop_rects_um=sites, pad=pad, edge_fall=fall, flops=len(sites), parent=parent)
+    s1, s2, s3 = [[0, 0, 1, 1]], [[5, 0, 6, 1]], [[9, 0, 10, 1]]
+    old = dict(stages=[st('a', s1 + s2), st('b', s2), st('c', s3), st('d', s1), st('gone', s3)])
+    new = dict(stages=[st('a', s1), st('b', s3), st('c', s3, pad=1), st('d', s1, parent='x'), st('fresh', s2)])
+    ch = R.site_changes(old, new, {'b'})
+    assert (ch["stages_before"], ch["stages_after"], ch["new_stages_ids"], ch["removed_stages"]) == (5, 5, ['fresh'], 1)
+    assert ch["site_changed_inside_ids"] == ['b'] and ch["site_changed_outside"] == 0
+    assert ch["cell_changed_outside_ids"] == ['a', 'c'] and ch["cell_changed_inside"] == 0      # a lost a surplus flop on its own site
+    assert ch["parent_changed_outside_ids"] == ['d']
+
+
+def test_main_parses_free_part(monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, "run", lambda a: seen.append(a) or 0)
+    base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
+    R.main(base)
+    R.main(base + ["--keep-sites", "k", "--free-part", "lep0N", "--free-part", "x"])
+    assert seen[0].free_part is None and seen[1].free_part == ["lep0N", "x"]
+
+
+def test_partial_names_what_changes_outside_when_the_leg_needs_a_relay(flags):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    tree, cyc, log, D, free_ids = partial_run(doc, dict(PINS_PF, p=(2800.0, 0.0)))    # 300 um: no site reaches both the parent and the pin
+    new = R.manifest(tree, doc, D, cyc)
+    ch = R.site_changes(doc, new, set(free_ids))
+    assert ch["new_stages"] == 1 and any(e.get("site_relays") for e in log)             # one relay stage on the leg
+    ver, n, got = R.verify(tree, cyc, A_PF, D)
+    assert ver["origin_errors"] == 0 and ver["max_start_hop_um"] <= R.REACH
+    thawed = [i for e in log for i in e.get("thawed_ids", [])]
+    assert sorted(ch["site_changed_outside_ids"]) == sorted(thawed)                     # every change outside is a named thaw, nothing else moved
+    old = {s["id"]: s for s in doc["stages"]}
+    kept = [s for s in new["stages"] if s["id"] in old and s["id"] not in thawed and s["id"] not in free_ids]
+    assert len(kept) >= 6 and all(s["flop_rects_um"] == old[s["id"]]["flop_rects_um"][:len(s["flop_rects_um"])] for s in kept)
+    for n in tree.N.values():                     # the geometry sweep after the failed attempt left no stage off its site
+        assert R.md(n.pos, R.centre(n.rect)) < 1e-6, n.id
+
+
+def test_partial_never_seats_a_stage_on_the_site_of_a_frozen_one(flags):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    by = {s["id"]: s for s in doc["stages"]}
+    free_c, frozen_c = R.centre(by["b1_f2"]["rect_um"]), R.centre(by["b1"]["rect_um"])
+    assert R.md(free_c, frozen_c) < 60                         # b1 sits 24 um from b1_f2 and stays frozen
+    rects = PRECTS_PF + [('blk', 'b', (free_c[0] - 2, -50, free_c[0] + 2, 50))]
+
+    class Onto(R.Placer):
+        """offers the site of the frozen neighbour first, then the asked point"""
+
+        def place(self, xy, n, allow_rect=None):
+            return super().place(frozen_c, n, allow_rect) or super().place(xy, n, allow_rect)
+    tree, cyc, log, D, free_ids = partial_run(doc, dict(PINS_PF), free=('blk',), part_rects=rects, placer=Onto)
+    assert free_ids == ["b1_f2"]
+    sites = [f for x in tree.N.values() for f in x.sites["flops"]]
+    assert all(not (a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6)
+               for i, a in enumerate(sites) for b in sites[:i])

@@ -654,3 +654,19 @@ def test_shared_reset_parent_reuses_equal_age_while_retaining_terminal_names():
     tree["relays"].append(relay(5, before, alternate, 2))
     with pytest.raises(RT.ResetError, match="another consumer"):
         RT.shared_relay_parent(plan, "leaf", tree)
+
+
+def test_view_taps_do_not_move_reset_relays():
+    """DIE-HEAD 12-22 (needed by QC and KV too): clock.view_taps (real clock pins, die clock side) must not change the
+    reset tree; the counted block's relays were built on the grid taps. Control: tap_grid itself follows view_taps."""
+    raw = piped(PAIR)
+    P0 = schema.Plan(copy.deepcopy(raw))
+    base_taps = schema.tap_grid(P0, "fa")
+    base = RT.for_type(P0, "fa")
+    shifted = copy.deepcopy(raw)
+    shifted["partition_types"]["fa"].setdefault("clock", {})["view_taps"] = [[n, x + 37.0, y + 41.0] for n, x, y in base_taps]
+    P1 = schema.Plan(shifted)
+    assert [list(t) for t in schema.tap_grid(P1, "fa")] != [list(t) for t in base_taps]      # control: die clock follows
+    T1 = RT.for_type(P1, "fa")
+    assert [(r["name"], r["q"], r["xy"]) for r in T1["relays"]] == [(r["name"], r["q"], r["xy"]) for r in base["relays"]]
+    assert "view_taps" in P1.types["fa"]["clock"]                                            # restored after the call

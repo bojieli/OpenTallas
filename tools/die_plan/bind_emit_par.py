@@ -106,6 +106,38 @@ def _mem_limit_bytes():
     return min(lims) if lims else None
 
 
+UNRESERVED_JOBS = 4       # EPYC13-MEM 12-22: fork workers of a process with no memory of its own (see has_own_memory_limit)
+
+
+def has_own_memory_limit(env=None):
+    """-> True when this process runs inside a memory reservation or limit of its own: $OT_HEAVY_MEM_GB (ot-run / ot-heavy) or a
+    finite cgroup memory.max up the tree.  Without one the only bound left is the host's MemAvailable, which every other job on
+    the host shares: a pool sized on it took epyc13 twice on 12-22 (binds started outside ot-run forked 65, 75 and 96 workers)."""
+    env = os.environ if env is None else env
+    if positive_int(env.get("OT_HEAVY_MEM_GB")):
+        return True
+    try:
+        rel = [ln.split(":", 2)[2].strip() for ln in open("/proc/self/cgroup") if ln.startswith("0::")]
+        p = "/sys/fs/cgroup" + (rel[0] if rel else "")
+        while p.startswith("/sys/fs/cgroup"):
+            try:
+                if open(os.path.join(p, "memory.max")).read().strip() != "max":
+                    return True
+            except OSError:
+                pass
+            if p == "/sys/fs/cgroup":
+                break
+            p = os.path.dirname(p)
+    except OSError:
+        pass
+    return False
+
+
+def unreserved_cap(env=None):
+    """-> UNRESERVED_JOBS for a process without a memory limit of its own, else None (no extra cap)"""
+    return None if has_own_memory_limit(env) else UNRESERVED_JOBS
+
+
 def _rss_bytes():
     try:
         for ln in open("/proc/self/status"):
@@ -177,11 +209,11 @@ def jobs(scoped=False, bounded=False):
     setting = os.environ.get("OT_BIND_EMIT_J", DEFAULT_J).strip() or DEFAULT_J
     if setting == "auto":
         cpu = allocated_cpus()
-        cap = positive_int(os.environ.get("OT_BIND_EMIT_JMAX")) or (8 if scoped else cpu)
+        cap = positive_int(os.environ.get("OT_BIND_EMIT_JMAX")) or min(8 if scoped else cpu, unreserved_cap() or cpu)
         return max(1, min(cap, cpu, mem_jobs()))
     requested = positive_int(setting) or 1
     if bounded and requested > 1:
-        return min(requested, allocated_cpus(), mem_jobs())
+        return min(requested, allocated_cpus(), mem_jobs(), positive_int(os.environ.get("OT_BIND_EMIT_JMAX")) or unreserved_cap() or requested)
     return requested
 
 

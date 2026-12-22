@@ -64,3 +64,37 @@ def test_arrival_source_check_ok_mismatch_missing(tmp_path):
     assert LP.arrival_source_check(tmp_path, "TT", arr)[1][0]["port"] == "t_c__clk"
     n, bad = LP.arrival_source_check(tmp_path / "nowhere", "TT", arr)
     assert bad and "missing" in bad[0]["reason"]
+
+
+def _multi(tmp_path):
+    """real HEAD regions.json: lep0N_w is a relay part of lep0N, ctl_estrip / ctl_nstrip belong to ctl"""
+    reg = LP.load_part_region(HERE / "test_data" / "head_regions.json")
+    assert len(reg) == 359 and reg["lep0N_w"] == "lep0N" and reg["ctl_estrip"] == "ctl" and reg["ctl_nstrip"] == "ctl"
+    parts = ["lep0N", "lep0N_w", "ctl", "ctl_estrip", "host_e"]
+    tree = {"taps": [{"port": f"t_{p}__clk", "part": p, "xy": [i * 500, 0], "node": i + 1} for i, p in enumerate(parts)],
+            "node_buf": {str(i + 1): f"b{i + 1}" for i in range(len(parts))} | {"0": "b0"},
+            "parent_of": {f"b{i + 1}": "b0" for i in range(len(parts))},
+            "sites": {"b0": [0, 0]} | {f"b{i + 1}": [i * 500, 0] for i in range(len(parts))}}
+    pairs = [("lep0N", "lep0N_w"), ("lep0N_w", "ctl_estrip"), ("ctl_estrip", "ctl"), ("ctl", "host_e")]
+    plan = {"ports": [{"id": f"p{i}", "src": {"part": a}, "dst": {"part": b}} for i, (a, b) in enumerate(pairs)]}
+    T = CA.load(HERE.parent / "die_plan" / "clk_aocv_table_g021.json")
+    arr = ({f"t_{p}__clk": 1000.0 + 10 * i for i, p in enumerate(parts)}, {"b0": 100.0} | {f"b{i + 1}": 900.0 for i in range(len(parts))})
+    return plan, tree, arr, T, reg
+
+
+def test_rows_keyed_by_declared_region_not_partition(tmp_path):
+    plan, tree, arr, T, reg = _multi(tmp_path)
+    fine = LP.analyse(plan, tree, arr, CA, T, "TT", 0.0, 416.5, "regions")
+    assert {(r["src"], r["dst"]) for r in fine} == {("lep0N", "lep0N_w"), ("lep0N_w", "ctl_estrip"), ("ctl_estrip", "ctl"), ("ctl", "host_e")}
+    rows = LP.analyse(plan, tree, arr, CA, T, "TT", 0.0, 416.5, "regions", part_region=reg)
+    assert {(r["src"], r["dst"]) for r in rows} == {("lep0N", "ctl"), ("ctl", reg["host_e"])}      # same-region ports are no crossings
+    assert LP.analyse.dropped_same_region == 2
+    assert {(r["src_part"], r["dst_part"]) for r in rows} == {("lep0N_w", "ctl_estrip"), ("ctl", "host_e")}
+
+
+def test_partition_without_region_fails_closed(tmp_path):
+    import pytest
+    plan, tree, arr, T, reg = _multi(tmp_path)
+    reg = {k: v for k, v in reg.items() if k != "host_e"}
+    with pytest.raises(ValueError, match="host_e"):
+        LP.analyse(plan, tree, arr, CA, T, "TT", 0.0, 416.5, "regions", part_region=reg)

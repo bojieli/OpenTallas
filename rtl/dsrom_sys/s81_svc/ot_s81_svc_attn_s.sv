@@ -250,8 +250,8 @@ module ot_s81_svc_attn_s #(
         if (SRXA != 64'd0 && (SRX < 2 || TREP == 0 || V != 1 || TEXT != 0 || BANDX != 0)) begin : g_bad_srxa
             initial $error("ot_s81_svc_attn_s: SRXA needs SRX >= 2, TREP != 0, V 1, TEXT 0, BANDX 0");
         end
-        for (gk = 0; gk < NT; gk = gk + 1) begin : g_chk_srxa
-            if (SRXA != 64'd0 && SRXA[gk*4 +: 4] > SRX) begin : g_bad
+        for (genvar gc = 0; gc < NT; gc = gc + 1) begin : g_chk_srxa   // own genvar: gk is declared further down (slang: use before declaration)
+            if (SRXA != 64'd0 && SRXA[gc*4 +: 4] > SRX) begin : g_bad
                 initial $error("ot_s81_svc_attn_s: SRXA tap must be 1 .. SRX (0 = SRX)");
             end
         end
