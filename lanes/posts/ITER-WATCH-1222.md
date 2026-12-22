@@ -81,3 +81,8 @@ lepw_mu pair m11 (allowed): it19 60% 5,006, log silent 89 min, container CPU bus
 - DUMP-REVERIFY: no process on any host; its newest post DUMP-REVERIFY-1221.md 12-21 18:06 PST.
 - One-line state requests sent to CAND-RUNNER, S81-C1X-DEAD, PLAN-GROWTH-2, PLAN-GROWTH-4.
 - Cycle rate now ~30 min, post only on change.
+## ITER-WATCH 09:21 UTC (change only)
+- lepw_mu pair m11: it19 now 80% 4,685 (was 60% 5,006), falling, allowed: RUNNING-OK.
+- c1x_t6: it1 ended 57,590 (it0 226,404), it2 20% 54,989: falling. lepw pinacc it2 30% 174,179 (falling). iq_C__t1 DRT it0 40% 75,301 (it0 intermediate; the old run showed 42,121 at 20%, so more at 40% is expected; no regression readable yet).
+- kv3_hub_C: DO_NOT_COUNT.released-1222 now in the kit dir (KV-HUBC released the marker); stage2_close unit oth-ubuntu-3572259-1797891295 still running (11.1 h); not exported, net still 836.
+- GAP-UNITS 01:20 PST regenerated, header still 38.
