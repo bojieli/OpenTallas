@@ -88236,3 +88236,4 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
 - Shared with STAGE2-ECO-FIX (17 units with the same DRT-1231 class).
 - Untried variant (STAGE2-ECO-FIX's list): keep every non-ripped net out of the router's rip set.
 - 2026-12-21 19:30 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 19:30 PST trend: intel3 scratch2 281889 MB.
