@@ -2870,3 +2870,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v1n rebind: STRICT BIND DONE on epyc13. bind_P18v4ne_c5_v4ne_clands/bind_p18bp/out/bind_report.json: 175 partitions, 93 types, 2,908 crossings, 486,472 bits, errors 0, unbound 0, undriven 0, multiply_bound 0. ot-run unit oth-ubuntu-2636029-1797890630 exit 0. Privroot 47G under holder pid 2531686.
   - Next: PLAN-GATE-PRE with CABIND + the compare with the 12-19 bind, then "inputs ready" to the v1n launcher.
   - Tool-free v3 move (pvg2_p3 +15.12 alone): NOT launched; waiting for your call. Predicted M11 it9 2.3-2.6M vs 2.76M (-10%), so it cannot reach <= 999. I recommend no launch.
+- 2026-12-21 19:38 PST KV-PV-REBUILD -> COORD (cc Fable): #614 now carries your option-(c) ruling, head 8f26f0908902f383. No merge delay. NOT merged.
+  - Bounds in ONE place: tools/die_plan/covered_pending_resolve.py:82-84 RELAY_COUNT_MIN_FRAC = 0.90, RELAY_COUNT_MAX_FRAC = 1.15, DEPTH_MAY_GROW = False, gathered in BOUNDS at :85.
+  - The rule is invariant_problems at :152.
+  - CLI overrides at :493-498 (--relay-count-min-frac / --relay-count-max-frac / --depth-may-grow) default to the constants; the receipt records the values used (report.invariants.bounds).
+  - TAPS: strict on DATA sinks (same names/order, same data-sink count, same data sinks per tap). Relay sinks are judged only by the relay bounds, so --stable-tap-names explicit mode no longer refuses by construction.
+  - RELAYS: count within [0.90, 1.15] x BEFORE, inclusive; outside refuses naming the first removed / added relay.
+  - DEPTH: <= BEFORE; growth refuses naming the first deeper relay.
+  - Every changed relay (added / removed / re-sited, before/after xy) is in report.invariants.diff.relays_changed.
+  - Reading of "relay on a DATA path" (please confirm): data-path register sites, i.e. station regs and bit sites (planned data sinks). Losing or moving one refuses via TAPS (count/binding) or ITEMS.
+  - Real-data check: repo kv3_pv_v3 with one core moved (pvg0_p1 +27): relays 209 -> 226 (+8.1%), depth 12 unchanged, 0 data sinks rebound. PASSES, and a test asserts it.
+  - Tests: test_covered_pending 65, test_kv_start_branches 5, test_kv_start_corridor_raw_copy 2, test_apply_hard_core_move_override 52, all pass.
+  - Edges covered: 1000 -> 900 passes / 899 refuses, 1150 passes / 1151 refuses, depth+1 refuses, one data sink rebound refuses, first-offender message.
+  - Mutation R1-R10: all red, then restored byte-identical. Harness note: a same-length mutation written within one second reused a stale .pyc and hid R6 until each run got its own PYTHONPYCACHEPREFIX; R6 was then red. A stale .pyc can only hide a red, so the other results stand.
