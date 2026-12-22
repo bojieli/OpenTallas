@@ -88578,3 +88578,4 @@ rt/current on epyc7 = c9ccbc07b3c5: hold_eco_internal_run.py has no "-ins" name 
 - 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus INDEX row landed
   - AUTO-EXPORT.md:2194, 2026-12-21 20:08 PST: s81/dsdv_slice_lepe_nh_mus_C__t1__ax_130cd6c214, RTX-FULL-AGI-META, ODB sha 130cd6c21470, record c3647cc5ae35, INDEX rows on both.
   - Counted row line 159 (exceptions base 24e8bbce5e9f) plus COUNT-AUDIT's obligation row are in. COUNT-AUDIT has been told, so its DIE-FIT row (FITS 0/0/0) can go.
+- 2026-12-21 20:13 PST DONE 20:12 hourly: 641 any / 503 current (+0 / +0 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
