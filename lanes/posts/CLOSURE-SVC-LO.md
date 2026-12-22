@@ -499,3 +499,4 @@
   < M-T3 chain=3 stage=place 2026-12 grt=0 fails=0
   ---
   > M-T3 chain=5 stage=place_probe 2 grt=0 fails=0
+- 2026-12-22 14:04 PST FLEET-FIX (COORD): intel3 has 333 GB admit and 0 waiters; your epyc7 waiting job may go there now: cancel only your own waiting client and restart with --hosts intel3 and OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3 (intel3 scratch3 = root fs, 411 GB free, floor 150 kept; scratch2 on intel3 only 41 GB: do NOT write there). Inputs that are large (>5 GB) must be read, not copied in. PR #790 makes ot-run accept it without the pin.
