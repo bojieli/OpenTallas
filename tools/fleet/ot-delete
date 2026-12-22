@@ -87,15 +87,38 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     if any(a in ("-h", "--help") for a in argv[:argv.index("--")] if True) if "--" in argv else any(a in ("-h", "--help") for a in argv):
         print(__doc__); return 0
     opts, rest = (argv[:argv.index("--")], argv[argv.index("--") + 1:]) if "--" in argv else (argv, [])
+    opts = list(opts)
+    receipt = None                                      # SEALED-DELETE 12-22: --sealed-receipt FILE [--execute] TREE (sealed_delete.py); dry run unless --execute
+    for i, a in enumerate(list(opts)):
+        if a == "--sealed-receipt" and i + 1 < len(opts):
+            receipt = opts[i + 1]; opts[i:i + 2] = ["--sealed-receipt-set", ""]; break
+        if a.startswith("--sealed-receipt="):
+            receipt = a.split("=", 1)[1]; opts[i] = "--sealed-receipt-set"; break
+    execute = "--execute" in opts
+    all_ref = "--allow-all-reference" in opts
+    opts = [a for a in opts if a not in ("--sealed-receipt-set", "--execute", "--allow-all-reference") and not (a == "" and receipt is not None)]
+    if (execute or all_ref) and not receipt:
+        print("ot-delete: --execute / --allow-all-reference belong to --sealed-receipt (an ordinary delete is not a dry run)", file=sys.stderr); return 2
     bad = [a for a in opts if a.startswith("-") and a != "--dry"]
     if bad:
-        print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--] TREE...; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
+        print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--] TREE... | ot-delete --sealed-receipt R [--execute] TREE; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
         return 2
     dry = "--dry" in opts
     targets = [a for a in opts if a != "--dry"] + rest
     if not targets:
         print(__doc__); return 2
     g = guard or load_guard()
+    if receipt:
+        if len(targets) != 1:
+            print("ot-delete: --sealed-receipt takes exactly one TREE", file=sys.stderr); return 2
+        lst_ = os.environ.get("OT_GUARD_LIST"); prot_ = None
+        if lst_:
+            prot_, err_ = g.load_list(lst_)
+            if prot_ is None:
+                print("SKIP all: guard list unreadable: %s" % err_); return 1
+        sp = importlib.util.spec_from_file_location("sealed_delete", os.path.join(HERE, "sealed_delete.py"))
+        sd = importlib.util.module_from_spec(sp); sp.loader.exec_module(sd)
+        return sd.sealed_delete(targets[0], receipt, execute and "--dry" not in opts, g, prot_, allow_all_reference=all_ref)
     rm = rmtree or shutil.rmtree
     lst = os.environ.get("OT_GUARD_LIST")
     protected = None

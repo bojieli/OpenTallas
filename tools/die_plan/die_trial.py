@@ -4698,11 +4698,41 @@ def sink_offsets_model(path, P, ratio=1.0):
     return out
 
 
+TREE_FORMS = ("htree", "spine_fishbone", "link_fishbone", "link_htree")
+# schema clock.spine.topology -> die_trial --tree-form values that build that topology (schema enum: htree, fishbone, mesh, link_htree)
+TOPOLOGY_FORMS = {"htree": ("htree",), "link_htree": ("link_htree",), "fishbone": ("spine_fishbone", "link_fishbone"), "mesh": ()}
+
+
+def check_tree_form(P, tree_form, waiver=None):
+    """DIE-QC2 12-22: the plan declares its die clock topology (clock.spine.topology; QC link_htree with region map + feed: K, DEPTH and
+    sched_lat are planned for exactly that form).  The form the kit builds (the DEFAULT htree included) must be one the topology allows:
+    htree: htree; link_htree: link_htree; fishbone: spine_fishbone, or link_fishbone only when the plan carries clock.spine.region_map AND
+    feed; mesh or an unknown value: none.  A tree of record used directly (--tree-json) replaces the built tree and is not judged here.
+    Anything else is refused unless waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; TRIAL kits only).
+    A plan without clock.spine.topology is not judged."""
+    spine = (P.clock.get("spine") if isinstance(P.clock, dict) else None) or {}
+    topo = spine.get("topology")
+    if topo is None or STAMPED_TREE_JSON:
+        return None
+    ok = TOPOLOGY_FORMS.get(topo, ())
+    if topo == "fishbone" and tree_form == "link_fishbone" and not (spine.get("region_map") and spine.get("feed")):
+        ok = tuple(f for f in ok if f != "link_fishbone")
+    if tree_form in ok:
+        return None
+    waived = set((waiver if waiver is not None else os.environ.get("OT_TREE_FORM_WAIVER", "")).replace(" ", "").split(","))
+    if f"{topo}:{tree_form}" in waived:
+        return f"{topo}:{tree_form}"
+    raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (allowed: {', '.join(ok) or 'none'}; its K / "
+                     f"DEPTH / region map / feed are planned for that form); build with one of them or waive by name: "
+                     f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None):
+    check_tree_form(P, tree_form)
     global DME_TEMPLATE_TYPES
     DME_TEMPLATE_TYPES = {n: q["type"] for n, q in P.parts.items()} if DME_TEMPLATE else None
     global EVEN_LEGS, DME_STREET_VGAPS, DME_STREET_VGAP_HALF
@@ -5764,6 +5794,15 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
     if reset_infra:
         import reset_route
         reset = reset_route.network(P) if start_infra else reset_route.network(P, start=False)
+    if landing:
+        # START stages fed from the die reset wavefront (S81 form) name nets of the reset network: refuse a netlist
+        # that would leave them as undeclared (floating) wires
+        known = set(landing['wires']) | set(landing['provisional']) | (set(reset['wires']) | {'rst_n'} if reset else set())
+        loose = sorted((inst, w) for inst, a in landing.get('start_anchors', {}).items()
+                       for w in a['bindings'].values() if w not in known)
+        if loose:
+            raise ValueError(f"route_netlist: {len(loose)} START stage pins name a net the netlist does not have "
+                             f"(die reset wavefront feeds need --reset-infra): {loose[:3]}")
     if route_form(form) == "abut":
         ends, width, chan = port_nets(P, type_bits)
         if not channel_nets:
@@ -7125,6 +7164,107 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def ensure_view_taps(P, view_ok, views, waiver=()):
+    """a closed type (view in use) without clock.view_taps STOPS the kit, unless it is named in `waiver` (trial waiver, recorded by the
+    caller in kit.json meta).  The plan ON DISK must already carry the view taps: report, render, clock, regen_route_netlist and bind read
+    the plan file again, so an in-memory repair would give two truths in one kit.  Bare single-tap hard macros are exempt
+    (closed_types_without_view_taps).  -> (types the reader ran on = always [], waived types)."""
+    no_vt = closed_types_without_view_taps(P, view_ok)
+    waived = sorted(set(no_vt) & set(waiver))
+    stop = [tn for tn in no_vt if tn not in waived]
+    if stop:
+        raise SystemExit("closed type without clock.view_taps: " + ", ".join(stop) + "; the plan file must carry the counted views' clock pins: "
+                         f"python3 tools/die_plan/view_taps.py PLAN.json {views} PLAN_with_view_taps.json  (or plan_pins_from_views.py), then use that plan; "
+                         "trial waiver: --allow-no-view-taps TYPE")
+    return [], waived
+
+
+def _lef_pin_rects(path, want):
+    """({pin: [(layer, x0, y0, x1, y1)]}, (W, H)) of the pins named in `want` (name[0] matches name) of the first MACRO of a LEF,
+    streamed up to its OBS (pins come first in an abstract)."""
+    out, size, cur, layer = {}, None, None, None
+    names = {}
+    for n in want:
+        names[n] = n
+        names[n + "[0]"] = n
+    with open(path) as fh:
+        for ln in fh:
+            t = ln.split()
+            if not t:
+                continue
+            if t[0] == "SIZE" and size is None:
+                size = (float(t[1]), float(t[3]))
+            elif t[0] == "OBS":
+                break
+            elif t[0] == "PIN":
+                cur = names.get(t[1])
+            elif cur and t[0] == "LAYER":
+                layer = t[1]
+            elif cur and t[0] == "RECT":
+                x0, y0, x1, y1 = map(float, t[-5:-1])
+                out.setdefault(cur, []).append((layer, x0, y0, x1, y1))
+    return out, size
+
+
+TAP_PIN_TOL_UM = 0.5
+
+
+def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
+    """HARD GATE (all dies, DIE-KV 12-22: four counted blocks with a tap layout of another plan, joined by name to pins up to 2.1 mm
+    away): for EVERY instance of a closed type (view in use, clock.view_taps) every plan tap sits within `tol` um of a rectangle of the
+    view pin of the SAME NAME, in the DIE frame (instance origin + orientation, _orient_pt on both).  A tap whose pin is missing in
+    the view is a finding too.  -> list of (type, instance, tap, nearest_um | None)."""
+    bad, n = [], 0
+    for tn, lef in sorted(view_ok.items()):
+        t = P.types[tn]
+        if tn in waiver or not (t.get("clock") or {}).get("view_taps"):
+            continue
+        taps = [(str(nm), float(x), float(y)) for nm, x, y in t["clock"]["view_taps"]]
+        rects, size = _lef_pin_rects(lef, {nm for nm, _x, _y in taps})
+        w, h = size if size else t["outline_um"]
+        for inst, part in [(i, p) for i, p in P.parts.items() if p["type"] == tn]:
+            o = part.get("orient", "R0")
+            for nm, x, y in taps:
+                n += 1
+                best = None
+                tx, ty = _orient_pt(o, t["outline_um"][0], t["outline_um"][1], x, y)
+                for _l, x0, y0, x1, y1 in rects.get(nm, ()):
+                    a = _orient_pt(o, w, h, x0, y0)
+                    b = _orient_pt(o, w, h, x1, y1)
+                    lx, hx = sorted((a[0], b[0]))
+                    ly, hy = sorted((a[1], b[1]))
+                    d = max(lx - tx, 0.0, tx - hx) + max(ly - ty, 0.0, ty - hy)
+                    best = d if best is None or d < best else best
+                if best is None or best > tol:
+                    bad.append((tn, inst, nm, None if best is None else round(best, 3)))
+    check_taps_on_pins.checked = n
+    return bad
+
+
+check_taps_on_pins.checked = 0
+
+
+def require_taps_on_pins(P, view_ok, waiver=()):
+    """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
+    bad = check_taps_on_pins(P, view_ok, waiver)
+    if bad:
+        raise SystemExit(f"TAP_ON_PIN: {len(bad)} plan taps are not on the counted view pin of the same name (> {TAP_PIN_TOL_UM} um, die frame); first: "
+                         + "; ".join(f"{t}/{i}.{n} {'no pin in view' if d is None else str(d) + ' um'}" for t, i, n, d in bad[:10]))
+    print(f"TAP_ON_PIN ok: {check_taps_on_pins.checked} taps of closed types on their view pins (<= {TAP_PIN_TOL_UM} um)", flush=True)
+
+
+NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
+
+
+def closed_types_without_view_taps(P, view_ok):
+    """Types whose counted view is used (closed_view_candidates) but whose clock taps are not the view's pins
+    (no clock.view_taps).  DIE-HEAD 12-22: hd_tile's 43 plan-generated taps sat up to 540 um from its 75 counted clock
+    pins, the plan-generated abstract agreed with them by construction and nothing flagged it.  A bare single-tap hard
+    macro keeps its one tap_um and is exempt.  -> sorted type names."""
+    return sorted(tn for tn in view_ok
+                  if not (P.types[tn].get("clock", {}) or {}).get("view_taps") and not S.bare_hard_single_tap(P.types[tn]))
+
+
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
@@ -7190,6 +7330,12 @@ def clock_bay_body_nm():
     return FB.BODY_W, FB.ROW
 
 
+def halo_for_type(halo, block_metal, tn):
+    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked)"""
+    import block_metal as BM
+    return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -7223,8 +7369,13 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             off.append(dict(cell=name, part=n, type=tn, die_um=[x0, y0], type_nm=list(at)))
     for tn in sorted(cells):
         used.setdefault(tn, set())
+    halo_all, halo_skipped = BO.HALO_NM, []
     for tn, bays in sorted(used.items()):
         m = BAY_MAPS[tn]
+        # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
+        BO.HALO_NM = halo_for_type(halo_all, block_metal, tn)
+        if halo_all and BO.HALO_NM is None:
+            halo_skipped.append(tn)
         bad = [b for b in bays if not m.free(*b)]
         if bad:
             raise ValueError(f"--bay-openings: {tn}: {len(bad)} die clock cells are not on a bay of its map, e.g. {bad[:4]}")
@@ -7260,6 +7411,9 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    BO.HALO_NM = halo_all
+    if halo_all:
+        rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
@@ -7279,6 +7433,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         for k in ("bays", "two", "one", "none", "body_blocked"):
             tot[k] += r["access"][k]
     rep["access_total"] = dict(tot)
+    if halo_all:
+        rep["halo_nm"] = dict(halo_all)
     if DIE_CELLS:
         ft = defaultdict(int)
         for r in rep["types"].values():
@@ -7307,6 +7463,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
+    _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
+    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
@@ -7362,6 +7520,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn_, r_ in sorted(view_refused.items()):
         print(f"CLOSED_VIEW_REFUSED {tn_}: view SIZE {r_['view_size_um']} != outline {r_['outline_um']}: plan abstract used", flush=True)
     meta["closed_views_refused"] = view_refused
+    meta["view_taps_reader_run"] = _vt_run
+    meta["view_taps_waived"] = _vt_waived
     _abs_calls = [(tn, (abstract_lef, (P, tn), dict(islands=iw.get(tn), module_name=smod[tn], landing_infra=landing_infra,
                                                    reset_infra=reset_infra, low_islands=low.get(tn))))
                   for tn, t in sorted(P.types.items())
@@ -7592,15 +7752,28 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     # ABSOBS 12-01 gate on the FINAL abstract files (after any cut): real block metal must be OBS or pin
     _kit_stage("block metal gate")
     meta["block_metal"] = block_metal_check(P, out, smod, block_metal, block_metal_require)
+    meta.update(bay_count_policy(bay_openings, meta["block_metal"]["status"]))
+    if meta.get("count_policy"):
+        (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
-        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}", flush=True)
+        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}" + (" -- " + meta["count_policy"]["why"] if meta.get("count_policy") else ""),
+              flush=True)
         if bm["status"] == "FAIL" and block_metal_gate == "fail":
             raise SystemExit(f"die_trial kit: block metal gate FAIL ({bm['why']}); see kit.json block_metal "
                              "(--block-metal-gate report keeps the kit as a diagnostic)")
     _kit_stage("done")
     return meta
+
+
+def bay_count_policy(bay_openings, block_metal_status):
+    """DIE-S81 12-22: bay openings cut the view's obstruction shapes; only --block-metal puts the real metal back.  A kit with
+    openings and a block-metal status other than PASS must not count (kit.json count_policy, DO_NOT_COUNT, every gate line)"""
+    if bay_openings and block_metal_status != "PASS":
+        return dict(count_policy=dict(counts=False, why=f"bay openings with block_metal {block_metal_status}: the openings may sit "
+                                      "on real metal, no die result from this kit may count"))
+    return {}
 
 
 _KIT_T0 = []
@@ -8100,6 +8273,31 @@ def load_tap_pad(path):
     return raw
 
 
+def strap_sidecar_gate(a):
+    """STRAP-AGREE (COORD 12-22, 'solve and netlist from different sources' must not pass silently): a kit that takes
+    die-owned START cells (--die-cells) of a count-aligned plan needs --solve-sidecar and --top-straps, and
+    strap_sidecar_agree must find every instance and cycle equal; rc 1 of the check = the kit stops.  --strap-check-waive
+    REASON is the only way around and is recorded in kit.json."""
+    if not a.die_cells:
+        return {}
+    plan = json.loads(Path(a.plan).read_text())
+    if plan.get("clock", {}).get("landing_network", {}).get("data_cycles_per_crossing") != "count_aligned":
+        return {}
+    if a.strap_check_waive:
+        return {"record": dict(status="WAIVED", reason=a.strap_check_waive)}
+    if not (a.solve_sidecar and a.top_straps):
+        return {"stop": "--die-cells on a count-aligned plan needs --solve-sidecar and --top-straps (or --strap-check-waive REASON)"}
+    import strap_sidecar_agree
+    r = strap_sidecar_agree.check(json.loads(Path(a.solve_sidecar).read_text()), plan, json.loads(Path(a.top_straps).read_text()))
+    rec = dict(status="PASS" if not (r["instance_diffs"] or r["cycle_diffs"]) else "FAIL", sidecar=str(a.solve_sidecar),
+               top=str(a.top_straps), instances=r["instances"], ports=r["ports"],
+               instance_diffs=len(r["instance_diffs"]), cycle_diffs=len(r["cycle_diffs"]))
+    if rec["status"] != "PASS":
+        return {"stop": f"{rec['instance_diffs']} strap instances and {rec['cycle_diffs']} cycle rows differ between the solve "
+                        f"sidecar and the bound top (first: {(r['instance_diffs'] or r['cycle_diffs'])[0]})", "record": rec}
+    return {"record": rec}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -8107,6 +8305,7 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--allow-no-view-taps", action="append", default=[], metavar="TYPE", help="trial waiver: this closed type keeps plan-generated taps; recorded in kit.json meta")
     k.add_argument("--block-metal", metavar="DIR",
                    help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
@@ -8167,6 +8366,10 @@ def main(argv=None):
                    help="CLKBAY opt-in (with --bay-maps): open each mapped type's abstract at the bays its die clock cells use, "
                         "only what the map proves free (M1/M2 body, two via columns above), then add --block-metal; writes "
                         "bay_openings.json (rectangle counts, bay access in the final abstract)")
+    k.add_argument("--bay-halo", action="store_true",
+                   help="with --bay-openings: grow the via-column openings M3..M14 by the layer spacing (clock_bay_openings."
+                        "SPACING_HALO_NM, wide-metal values) and choose only columns whose halo holds no real block metal "
+                        "(--block-metal); bay_openings.json records halo_nm.  Off: openings byte-identical to before")
     k.add_argument("--extra-taps", metavar="TSV",
                    help="CLKBAY: die-owned clock taps (tap_port t_<id>__<pin>, x_um, y_um, flops) as ordinary tree taps of the "
                         "region of the nearest block tap; tree.json marks them die_owned")
@@ -8175,6 +8378,12 @@ def main(argv=None):
                         "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
+    k.add_argument("--solve-sidecar", metavar="JSON",
+                   help="STRAP-AGREE (kit with --die-cells of a count-aligned plan, required): the sidecar the START solve read; "
+                        "its per-instance count straps and cycles must equal --top-straps and the plan, else the kit stops")
+    k.add_argument("--top-straps", metavar="JSON", help="STRAP-AGREE: the bound top's gen_clock_landings.json (count_straps.instances)")
+    k.add_argument("--strap-check-waive", metavar="REASON",
+                   help="STRAP-AGREE: skip the check; the REASON is written to kit.json strap_sidecar_check (no silent skip)")
     k.add_argument("--die-cell-bays", metavar="DIR",
                    help="CLKBAY (with --die-cells and --bay-openings): flop-sized bay maps; the abstracts open at those cells "
                         "too (cells off a bay are listed in bay_openings.json)")
@@ -8434,6 +8643,9 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
+        ap.error("--bay-halo needs --bay-openings and --block-metal: the halo opening cuts view obstruction and only the "
+                 "block-metal maps put the real metal back")
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
     DME_ACTUAL_MAX_REGION = parse_region_um(getattr(a, "region_dme_actual_max_region", None)) or None
@@ -8611,6 +8823,7 @@ def main(argv=None):
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["NO_VIEW_TAPS_WAIVER"] = tuple(a.allow_no_view_taps)
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
             globals()["EXTRA_TAPS"] = a.extra_taps
@@ -8623,6 +8836,13 @@ def main(argv=None):
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
+        strap_gate = strap_sidecar_gate(a)
+        if strap_gate.get("stop"):
+            print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
+            return 2
+        if a.bay_halo:
+            import clock_bay_openings as _BO
+            _BO.set_halo(True)
         try:
             m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                           a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
@@ -8652,6 +8872,9 @@ def main(argv=None):
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
             globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
+        if strap_gate.get("record"):       # STRAP-AGREE evidence travels with the kit
+            m["strap_sidecar_check"] = strap_gate["record"]
+            (Path(a.out) / "kit.json").write_text(json.dumps(m, indent=1) + "\n")
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
         if (m.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":

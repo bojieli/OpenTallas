@@ -466,9 +466,10 @@ def overlapping_pins(P,t):
     """[pin names] that must leave their site, in keep order: clock inputs, clocks, then name order keep theirs;
     exclude out-of-bounds soft pins first, then (PG-AWARE-1) every interior pin whose site has no PG-legal via path."""
     edge={e["port"] for e in t.get("clock",{}).get("edge_clocks",[])}
+    fixed=set(t.get("clock",{}).get("view_fixed_pins") or [])     # VIEW-FIXED: a counted block's pins keep their sites (first)
     pins=t.get("clock",{}).get("landing_contract",{}).get("pins",[])
     kept,out=[],[]
-    for p in sorted(pins,key=lambda p:(p["name"] not in edge,p.get("kind")!="clock",p["name"])):
+    for p in sorted(pins,key=lambda p:(p["name"] not in fixed,p["name"] not in edge,p.get("kind")!="clock",p["name"])):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
         layer,xy,_,_=_placed_pin(P,t,p)
         if not t.get("hard") and not _pin_inside(P,t,p):
@@ -489,6 +490,27 @@ def separate_pins(P,tn):
     import copy
     import gen_phys as GP
     t=P.types[tn];move=overlapping_pins(P,t)
+    fixed=set(t.get("clock",{}).get("view_fixed_pins") or [])
+    if fixed:
+        pgb=set(pg_bad_pins(P,t))
+        stuck=[n for n in move if n in fixed and n not in pgb]
+        bad=[]
+        for n in stuck:
+            # two VIEW-FIXED pins are judged by their REAL view boxes (pin_gap_rules: M7 32 nm in x, 40 nm in y), not by the nominal
+            # pin height: a trimmed pin passes, a defective pair is refused by name; a named pair waiver is for TRIAL kits only
+            bx=t["clock"].get("view_fixed_boxes") or {}
+            if n not in bx:bad.append((n,"no view box"));continue
+            import pin_gap_rules as PGR
+            waived={tuple(sorted(w)) for w in t["clock"].get("view_fixed_waived_pairs") or []}
+            for m in sorted(fixed-{n}):
+                if m not in bx or bx[m][0]!=bx[n][0]:continue
+                a=[round(v*1000) for v in bx[n][1:]];b=[round(v*1000) for v in bx[m][1:]]
+                gap,kind,need=PGR.pair_gap_nm(a,b,bx[n][0])
+                if gap<need and tuple(sorted((n,m))) not in waived:bad.append((n,f"{m}: gap {gap:g} nm {kind} < {need} nm"))
+        if bad:
+            raise ValueError(f"{tn}: counted-view pins violate the gap rule (real view boxes), a routed block's pin cannot move; repair the "
+                             f"block or waive the pair by name for a TRIAL kit: {bad}")
+        move=[n for n in move if n not in fixed]
     if not move:return None
     t=dict(t);t["clock"]=dict(t["clock"]);lc=t["clock"]["landing_contract"]=dict(t["clock"]["landing_contract"])
     lc["pins"]=copy.deepcopy(lc["pins"])

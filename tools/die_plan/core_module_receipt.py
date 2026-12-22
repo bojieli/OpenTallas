@@ -16,7 +16,8 @@ other modules are used by non-core builds.  This receipt compares what the core 
      ambiguous map (a key twice, a value twice, a value that is also an un-mapped module of the kit side, a key that is
      not in the kit hierarchy, a name defined in two files of a side), a module whose text or tree differs.
      A shared file whose un-prefixed module is suddenly in the hierarchy is an ADDED module and refuses.
-  4. A receipt is COUNTING EVIDENCE only with --kit-source kit-root (the real kit rtl copies); a rebuilt kit side only proves
+  4. A receipt is COUNTING EVIDENCE only with --kit-source kit-root AND --kit-record (the real kit rtl copies, each file's sha256
+     equal to the core receipt the kit wrote); a rebuilt kit side only proves
      the die RTL equals what the repo says the counted kit was.  --prove-landing is optional here: a PASS without it has no
      release-cycle proof (the tree and text comparison stay mandatory: the formal check does not see the clock edge).
   5. --prove-landing OLD:NEW: formal equivalence (yosys, sat -seq) of a reset landing of the old form against the new
@@ -26,7 +27,7 @@ other modules are used by non-core builds.  This receipt compares what the core 
 Usage:
   core_module_receipt.py --top TOP --kit-files LIST --die-files LIST --map MAP.json --out RECEIPT.json
       [--kit-define K=V ...] [--die-define K=V ...] [--kit-incdir D ...] [--die-incdir D ...]
-      [--prove-landing OLDFILE:OLDMOD:NEWFILE:NEWMOD[:strict] ...] [--verilator PATH] [--yosys PATH]
+      [--prove-landing OLDFILE:OLDMOD:NEWFILE:NEWMOD[:strict][:ports=CLK,RSTN,OUT] ...] [--verilator PATH] [--yosys PATH]
 LIST = one path per line (as given to the kit).  MAP.json = {"name_map": {"kit_module": "die_module", ...}}.
 """
 import argparse
@@ -54,11 +55,12 @@ def sha12(b):
     return hashlib.sha256(b).hexdigest()[:12]
 
 
-def elaborate(top, files, incdirs, defines, verilator, tmp, root):
+def elaborate(top, files, incdirs, defines, verilator, tmp, root, params=()):
     """-> {module name: (origName, tree)} of the elaborated hierarchy under top."""
     out = Path(tmp) / "tree.json"
     cmd = [verilator, "--json-only", "--json-only-output", str(out), "--Mdir", str(Path(tmp) / "obj"), "-Wno-fatal", "-Wno-lint", "-Wno-style",
            "--top-module", top]
+    cmd += [f"-G{p}" for p in params]
     cmd += [f"-I{d}" for d in incdirs] + [f"-D{d}" for d in defines] + [str(Path(f)) for f in files]
     env = dict(os.environ)
     env.setdefault("VERILATOR_ROOT", str(Path(verilator).resolve().parents[1] / "share/verilator"))
@@ -131,7 +133,23 @@ def check_map(nm, kit_origs):
             raise Refuse(f"ambiguous map: {v} (target of {k}) is also an un-mapped module of the kit hierarchy")
 
 
-def compare(top, kit, die, nm, kit_files, die_files, kit_root, die_root):
+def cells(node, rename):
+    """sorted (instance name without generate-scope prefix, module name) of every CELL below node."""
+    out = []
+    def walk(n):
+        if isinstance(n, list):
+            for x in n:
+                walk(x)
+        elif isinstance(n, dict):
+            if n.get("type") == "CELL":
+                out.append((n.get("name", "").split(".")[-1], rename(n.get("modName", ""))))
+            for v in n.values():
+                walk(v)
+    walk(node)
+    return sorted(out)
+
+
+def compare(top, kit, die, nm, kit_files, die_files, kit_root, die_root, text_edits=None):
     """-> (rows, refusals)"""
     kit_origs = {o for o, _ in kit.values()}
     check_map(nm, kit_origs)
@@ -162,7 +180,12 @@ def compare(top, kit, die, nm, kit_files, die_files, kit_root, die_root):
             continue
         ko, km = kit[kn]
         do, dm = die[dn]
-        tree_eq = canon(km, rename_kit) == canon(dm, ident)
+        if text_edits and ko in text_edits:
+            # declared parametrised module: its own tree differs by design (parameter + generate scope); the cells below it must
+            # be the same (instance name without scope, module), and its text must give the kit text back (checked below)
+            tree_eq = cells(km, rename_kit) == cells(dm, ident)
+        else:
+            tree_eq = canon(km, rename_kit) == canon(dm, ident)
         # text: one check per original module (variants share the text)
         row = dict(kit=kn, die=dn, status="OK" if tree_eq else "DIFF", tree_equal=tree_eq)
         rows.append(row)
@@ -181,14 +204,26 @@ def compare(top, kit, die, nm, kit_files, die_files, kit_root, die_root):
         mapped = kt
         for a, b in sorted(nm.items(), key=lambda x: -len(x[0])):
             mapped = re.sub(r"\b" + re.escape(a) + r"\b", b, mapped)
-        eq = mapped == dt
+        if text_edits and ko in text_edits:
+            # the declared edits (die text -> kit text) must each apply exactly once and give the kit text back byte for byte
+            back = dt
+            for new, old in text_edits[ko]:
+                if back.count(new) != 1:
+                    ref.append(f"TEXT-EDIT: declared edit of {ko} does not apply exactly once ({back.count(new)}x)")
+                back = back.replace(new, old, 1)
+            for a, b in sorted(nm.items(), key=lambda x: -len(x[0])):
+                back = re.sub(r"\b" + re.escape(b) + r"\b", a, back)
+            mapped = re.sub(r"\b" + re.escape(a) + r"\b", a, kt)
+            eq = back == kt
+        else:
+            eq = mapped == dt
         texts[ko] = dict(die=do, kit_file=kf, die_file=df, text_equal=eq, kit_sha=sha12(kt.encode()), die_sha=sha12(dt.encode()))
         if not eq:
             ref.append(f"TEXT-DIFF: module {ko} (die {do}): text differs after the declared map")
     return rows, texts, ref
 
 
-def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, strict=False):
+def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, strict=False, ports=("ck", "rst_n", "rst")):
     """formal (yosys sat -seq): reset landing 'new' against 'old' (ports ck, rst_n, rst).
     claim: after a reset low in cycles 0 and 1, rst of both is equal in every later cycle except the first cycle of
     an assertion (rst_n falls in the cycle; the synchronous form follows one clock later).  Releases are equal."""
@@ -201,13 +236,14 @@ def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, st
     old, new = grab(old_file, old_mod), grab(new_file, new_mod)
     old = re.sub(r"\bmodule\s+" + re.escape(old_mod) + r"\b", "module old_form", old)
     new = re.sub(r"\bmodule\s+" + re.escape(new_mod) + r"\b", "module new_form", new)
+    pc, pr, po = ports
     wrap = f"""{old}
 {new}
 module miter (input wire ck, input wire rst_n, output wire ok);
     wire a, b;
     reg pv;
-    old_form o (.ck(ck), .rst_n(rst_n), .rst(a));
-    new_form n (.ck(ck), .rst_n(rst_n), .rst(b));
+    old_form o (.{pc}(ck), .{pr}(rst_n), .{po}(a));
+    new_form n (.{pc}(ck), .{pr}(rst_n), .{po}(b));
     always @(posedge ck) pv <= rst_n;
     assign ok = (a == b) || ({'0' if strict else '1'} && !rst_n && pv);
 endmodule
@@ -224,10 +260,39 @@ endmodule
                 yosys_tail=(r.stdout + r.stderr).strip()[-300:])
 
 
+def check_kit_record(path, kit_root, kit_files, top):
+    """kit copies against the core receipt the kit wrote: same module, every file's sha256 as recorded (name-keyed)."""
+    r = json.loads(Path(path).read_text())
+    refusals, rows = [], {}
+    if r.get("module") != top:
+        refusals.append(f"KIT-RECORD: core receipt is for module {r.get('module')}, not {top}")
+    files = r.get("rtl_files") or {}
+    for f in kit_files:
+        name = Path(f).name
+        p = Path(kit_root) / f
+        got = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+        want = (files.get(name) or {}).get("kit_sha256")
+        rows[name] = dict(got=got and got[:12], recorded=want and want[:12])
+        if want is None:
+            refusals.append(f"KIT-RECORD: {name} is not in the core receipt rtl_files")
+        elif got != want:
+            refusals.append(f"KIT-RECORD: {name} sha differs from the core receipt ({(got or 'missing')[:12]} vs {want[:12]})")
+    listed = {Path(f).as_posix() for f in kit_files}
+    on_disk = sorted(q.relative_to(kit_root).as_posix() for q in (Path(kit_root) / "rtl").rglob("*") if q.is_file()) if (Path(kit_root) / "rtl").is_dir() else []
+    stray = [f for f in on_disk if f not in listed]
+    if stray:
+        refusals.append(f"KIT-EXTRA: files in the kit rtl directory that are not in the kit file list: {stray}")
+    extra = sorted(set(files) - {Path(f).name for f in kit_files})
+    if extra:
+        refusals.append(f"KIT-RECORD: core receipt lists files the kit list lacks: {extra}")
+    return dict(record=str(path), record_sha=sha12(Path(path).read_bytes()), rows=rows, refusals=refusals)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--top", required=True)
     ap.add_argument("--kit-top")
+    ap.add_argument("--kit-record", help="core_receipt.json of the kit: every kit file must have the sha256 it records (rtl_files[<name>].kit_sha256)")
     ap.add_argument("--kit-source", choices=("rebuilt", "kit-root"), default="rebuilt",
                     help="kit-root = the real kit rtl copies of a core receipt (the only counting evidence); rebuilt = rebuilt from the repo's own declared patches")
     ap.add_argument("--kit-files", required=True)
@@ -238,25 +303,40 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--kit-define", action="append", default=[])
     ap.add_argument("--die-define", action="append", default=[])
+    ap.add_argument("--die-param", action="append", default=[], help="NAME=VALUE top parameter of the die elaboration (what the QC die instance / kit spec passes)")
+    ap.add_argument("--kit-param", action="append", default=[])
     ap.add_argument("--kit-incdir", action="append", default=[])
     ap.add_argument("--die-incdir", action="append", default=[])
+    ap.add_argument("--text-edits", help="JSON {module: [[die text, kit text], ...]}: a declared parametrised module (SYNC_RST) whose text minus the edits is the kit text")
     ap.add_argument("--prove-landing", action="append", default=[])
     ap.add_argument("--verilator", default=VERILATOR)
     ap.add_argument("--yosys", default=YOSYS)
     a = ap.parse_args(argv)
     rd = lambda p: [x.strip() for x in Path(p).read_text().splitlines() if x.strip() and not x.startswith("#")]   # noqa: E731
     kit_files, die_files = rd(a.kit_files), rd(a.die_files)
+    text_edits = json.loads(Path(a.text_edits).read_text()) if a.text_edits else None
+    # recorded below
     nm = json.loads(Path(a.map).read_text())["name_map"]
-    rec = dict(kit_source=a.kit_source, counting_evidence=(a.kit_source == "kit-root"), top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define,
+    rec = dict(kit_source=a.kit_source, counting_evidence=(a.kit_source == "kit-root" and bool(a.kit_record)), top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define, die_params=a.die_param, text_edits=text_edits, kit_params=a.kit_param,
                kit_files={f: sha12((Path(a.kit_root) / f).read_bytes()) for f in kit_files if (Path(a.kit_root) / f).is_file()},
                die_files={f: sha12((Path(a.die_root) / f).read_bytes()) for f in die_files if (Path(a.die_root) / f).is_file()})
     verdict, why = "PASS", []
+    if a.kit_source == "kit-root" and not (a.kit_record and Path(a.kit_record).is_file()):
+        # a kit copy without the core receipt the kit wrote cannot be checked against anything: its own verdict, never a PASS
+        rec["verdict"], rec["counting_evidence"] = "NO-KIT-RECORD", False
+        rec["refusals"] = [f"NO-KIT-RECORD: --kit-source kit-root needs the kit's core_receipt.json (--kit-record {a.kit_record or 'not given'}, not a file)"]
+        Path(a.out).write_text(json.dumps(rec, indent=1, sort_keys=True))
+        print("NO-KIT-RECORD", *rec["refusals"], sep="\n  ")
+        return 2
+    if a.kit_record:
+        rec["kit_record_check"] = check_kit_record(a.kit_record, a.kit_root, kit_files, a.kit_top or a.top)
+        why += rec["kit_record_check"]["refusals"]
     try:
         with tempfile.TemporaryDirectory(prefix="cmr_") as t1, tempfile.TemporaryDirectory(prefix="cmr_") as t2:
-            kit = elaborate(a.kit_top or a.top, kit_files, a.kit_incdir, a.kit_define, a.verilator, t1, a.kit_root)
-            die = elaborate(a.top, die_files, a.die_incdir, a.die_define, a.verilator, t2, a.die_root)
+            kit = elaborate(a.kit_top or a.top, kit_files, a.kit_incdir, a.kit_define, a.verilator, t1, a.kit_root, a.kit_param)
+            die = elaborate(a.top, die_files, a.die_incdir, a.die_define, a.verilator, t2, a.die_root, a.die_param)
         rec["kit_modules"], rec["die_modules"] = len(kit), len(die)
-        rows, texts, ref = compare(a.top, kit, die, nm, kit_files, die_files, a.kit_root, a.die_root)
+        rows, texts, ref = compare(a.top, kit, die, nm, kit_files, die_files, a.kit_root, a.die_root, text_edits)
         rec["modules"] = rows
         rec["texts"] = texts
         why += ref
@@ -265,7 +345,10 @@ def main(argv=None):
             for spec in a.prove_landing:
                 parts = spec.split(":")
                 of, om, nf, nmod = parts[:4]
-                f = prove_landing(of, om, nf, nmod, a.yosys, t3, strict=parts[4:] == ["strict"])
+                opts = parts[4:]
+                pp = [o for o in opts if o.startswith("ports=")]
+                f = prove_landing(of, om, nf, nmod, a.yosys, t3, strict="strict" in opts,
+                                  ports=tuple(pp[0][6:].split(",")) if pp else ("ck", "rst_n", "rst"))
                 rec["formal"].append(f)
                 if not f["equal"]:
                     why.append(f"FORMAL: {spec} not equivalent")
@@ -274,6 +357,7 @@ def main(argv=None):
     if why:
         verdict = "REFUSE"
     rec["verdict"], rec["refusals"] = verdict, why
+    rec["counting_evidence"] = bool(rec["counting_evidence"] and verdict == "PASS")
     Path(a.out).write_text(json.dumps(rec, indent=1, sort_keys=True))
     print(verdict, f"kit {rec.get('kit_modules')} die {rec.get('die_modules')} modules", *why[:12], sep="\n  ")
     return 0 if verdict == "PASS" else 1

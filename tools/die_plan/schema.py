@@ -779,6 +779,12 @@ SCHEMA = {
                         # DIE-ASSEMBLY 12-07: the block's REAL clock pins [name, x, y] (type frame), taken from its exported
                         # view (view_taps.py); the die clock feeds exactly these, whatever tap_mode says
                         "view_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
+                        # DIE-QC2 12-22: the block's real clk_c<k> (early core tap) pins [name, x, y], from its view
+                        # (view_taps.py): core_taps() returns exactly these positions
+                        "view_core_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
+                        "view_fixed_pins": {"type": "array", "items": {"type": "string"}},
+                        "view_fixed_boxes": {"type": "object"},
+                        "view_fixed_waived_pairs": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}},
                         # opt-in per type: density taps as frozen plans solved them (pre-0ddc1ccd8c8 anchor lattice, see taps.density_taps)
                         "tap_model": {"enum": ["consumed", "frozen_anchor"]},
                         # C-TAP-DENSITY-GROUPED-NOLEVER: a density type frozen to explicit taps keeps the density kit recipe (gen_phys._density)
@@ -3368,7 +3374,9 @@ class Plan:
             types = dict(self.types)
             self.types = types
             for tn in sorted(hit):
-                types[tn] = LC.separate_pins(self, tn)
+                moved = LC.separate_pins(self, tn)
+                if moved is not None:       # None: every flagged pin is view-fixed and its pair passes or is waived: the type stays as read
+                    types[tn] = moved
 
     # -- port geometry from the type's bus declaration
     def _type_geom(self, part, bus):
@@ -3824,7 +3832,15 @@ def core_taps(P, tn):
         if tp.get("kind") == "core":
             out.append((f"clk_c{len(out)}", float(tp["xy"][0]), float(tp["xy"][1]), tp))
     import core_clock_groups as CG
-    return CG.merge_taps(P, tn, out)
+    out = CG.merge_taps(P, tn, out)
+    vc = ck.get("view_core_taps")
+    if vc:
+        pos = {str(n): (float(x), float(y)) for n, x, y in vc}
+        miss = [p for p, *_ in out if p not in pos]
+        if miss:
+            raise ValueError(f"{tn}: core tap(s) {miss} have no pin in clock.view_core_taps (the view has none: stop)")
+        out = [(p, pos[p][0], pos[p][1], tp) for p, _x, _y, tp in out]
+    return out
 
 
 # = gen_phys.FF_TT_INSERTION_RATIO (routed RCX FF/TT pin-register mean ratio); used only when a plan gives no FF value
