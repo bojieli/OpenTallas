@@ -8289,3 +8289,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797943504	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_fe_v2__clf110fab2	?	slw_fe_v2__clf110fab2	base.drc	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
 1797943504	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/db	?	db	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797943504	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q01__cld9ff4c40	?	cbn_q01__cld9ff4c40	base.drc	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797944404	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t3/gen	?	rs_t3	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t3/gen/svc_hi_dsdv_svc_rs__t3/vis_review/place-gp-1222-0500PST	M11-SVC-HI
+1797944404	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t1/gen	?	rs_t1	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc14:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t1/gen/svc_hi_dsdv_svc_rs__t1/vis_review/place-gp-1222-0500PST	M11-SVC-HI
+1797944404	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t2_gen3/gen/svc_lo_dsdv_svc_rs__t2	?	svc_lo_dsdv_svc_rs__t2	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc9:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t2_gen3/gen/svc_lo_dsdv_svc_rs__t2/vis_review/place-gp-1222-0500PST	CLOSURE-SVC-LO
