@@ -90897,3 +90897,4 @@ epyc10: codex-svchi-dpl1.service,codex-svchi-dpl5.service
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-22 02:25 PST COORD Q t1_rs: two DIFFERENT arms, both kept. epyc7 oth-ubuntu-3769462 / dpkit-...-3770383 = Codex h22cross34/continue, its own placement+CTS db, M11 GRT probe (DO_NOT_COUNT/LAYER_PROBE markers; I own it now), GRT phase-2 2D ovf 3.22M at it7/10. epyc14 oth-ubuntu... dpkit-...-2050281 = my fresh M9 stack13 kit in 3_3 place_gp, rebuild to M11 after place. Same plan 33aebeb712b4 and die 388.8x2877.12. Not duplicates; the Codex arm stays a probe (no countable claim) until its markers are cleared by COORD.
