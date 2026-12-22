@@ -2940,6 +2940,8 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
 
 
 AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_RECHECK_TIMEOUT_S = float(os.environ.get('OT_AGI_RECHECK_TIMEOUT_S', 300))
+AGI_EXTRA_S = float(os.environ.get('OT_AGI_LOOKUP_EXTRA_S', 1800))            # TOOLFIX 12-22: the walk of the archive root may take this long on top of the hash budget (was 900)
 AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
 
 
@@ -2964,9 +2966,9 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
     # a first attempt that used the whole timeout is not retried.
     t_start = time.time()
-    deadline = t_start + budget_s + 900 + AGI_RETRY_S
+    deadline = t_start + budget_s + AGI_EXTRA_S + AGI_RETRY_S
     for attempt in (1, 2):
-        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        left = deadline - time.time() if attempt == 2 else budget_s + AGI_EXTRA_S
         if attempt == 2 and left < AGI_MIN_RETRY_S:
             break
         try:
@@ -2987,6 +2989,54 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
         raise RuntimeError('AGIdock archive lookup: malformed answer')
     return res
+
+
+AGI_RECHECK_DRIVER = '''
+import json, os, sys
+d = json.load(sys.stdin)
+json.dump(verify_bytes(d["items"], os.path.expanduser(d["cache"]), 0, d["reverify"]), sys.stdout)
+'''
+
+
+def agidock_recheck(searches, prev, runner=None):
+    """TOOLFIX 12-22, the fallback when the full lookup (agidock_lookup) failed: no walk of the archive root and no new hash.  prev {sha: [(path, size)]} are the
+    rows of the last VERIFIED list; each is looked at on AGIdock with the SAME bytes_check as the full lookup, budget 0: ok only when the file is still there,
+    its size equal and its sha cache entry (keyed by path, inode, ctime_ns, size, mtime_ns, inside the re-verify window) says the wanted sha, i.e. the file is
+    unchanged since a hash.  A file that changed, moved or whose cache entry expired is 'pending' (not listed).  -> the agidock_lookup answer shape.
+    Raises when AGIdock cannot be reached or the answer is malformed."""
+    items = [[p, sz, s[0]] for s in searches for p, sz in prev.get(s[0], ()) if sz == s[1]]
+    if not items:
+        return [[s[0], 'pending', None, None] for s in searches]
+    script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, verify_bytes)) + AGI_RECHECK_DRIVER
+    payload = json.dumps(dict(items=items, cache=AGI_VERIFY_CACHE, reverify=ARCHIVE_REVERIFY_S))
+    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=AGI_RECHECK_TIMEOUT_S)
+    if r.returncode:
+        lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+        raise RuntimeError('AGIdock recheck rc %s: %s' % (r.returncode, lines[-1][:200] if lines else 'no stderr'))
+    res = json.loads(r.stdout)
+    if not isinstance(res, list) or len(res) != len(items) or not all(isinstance(x, list) and len(x) == 2 for x in res):
+        raise RuntimeError('AGIdock recheck: malformed answer')
+    got = {}
+    for (p, sz, sha), (st, seen) in zip(items, res):
+        if st == 'ok' and sha not in got:
+            got[sha] = [sha, 'ok', p, seen]
+    return [got.get(s[0]) or [s[0], 'pending', None, None] for s in searches]
+
+
+def read_verified_rows(path, now=None):
+    """the rows of a previous VERIFIED archived_dbs list -> {sha: [(path, size)]} (agidock rows only; {} when missing, unparseable or not a VERIFIED list)"""
+    out = {}
+    try:
+        with open(path) as f:
+            if not f.readline().startswith(ARCHIVED_HEADER + ' '):
+                return {}
+            for ln in f:
+                a = ln.rstrip('\n').split('\t')
+                if len(a) == 5 and a[1] == 'agidock' and SHA64.fullmatch(a[0]) and a[3].isdigit():
+                    out.setdefault(a[0], []).append((a[2], int(a[3])))
+    except OSError:
+        return {}
+    return out
 
 
 def index_searches(rows, shas):
@@ -3065,13 +3115,14 @@ def row_fresh(seen, now):
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
 
 
-def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None):
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None):
     """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
     A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
     with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
     -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row."""
     now = time.time() if now is None else now
     searches = index_searches(rows, set(counted))
+    fallback = False
     rtx_rows = set((sha, p, size) for p, size, sha in index_db_items(rows, 5, RTX_ROOT))
 
     def unverified(why):
@@ -3080,8 +3131,18 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
         res = (lookup or agidock_lookup)(searches)
         if len(res) != len(searches):
             raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
-    except Exception as e:      # noqa: BLE001 -- any failure: nothing is verified
-        return unverified('AGIdock archive lookup failed: %s' % e)
+    except Exception as e:      # noqa: BLE001 -- the full lookup failed: only the stat-only recheck of the last VERIFIED rows may still verify
+        res = None
+        if prev:
+            try:
+                res = (recheck or agidock_recheck)(searches, prev)
+                if len(res) != len(searches):
+                    raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
+                fallback = True
+            except Exception as e2:     # noqa: BLE001
+                return unverified('AGIdock archive lookup failed: %s; recheck of the last verified rows failed: %s' % (e, e2))
+        if res is None:
+            return unverified('AGIdock archive lookup failed: %s' % e)
     rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
     if rtx is None:
         return unverified(why)
@@ -3090,9 +3151,10 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)
-    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)\n' % (
+    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)%s\n' % (
         ARCHIVED_HEADER, now, st['ok'], len(searches), len(rtx_ok), len(rtx_rows),
-        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())))
+        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())),
+        ' FALLBACK-RECHECK (full lookup failed; rows re-checked unchanged by cache, none newly hashed)' if fallback else '')
     return head + ''.join(sorted(lines))
 
 
@@ -3133,7 +3195,7 @@ def push_guard_file(out, name, hosts, epoch):
     return bad
 
 
-def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
+def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
     d = os.path.join(HOME, '.local/state/ot-delete-guard')
@@ -3150,11 +3212,16 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
             counted = {l.split('\t')[0] for l in open(os.path.join(d, 'counted_dbs.txt')) if SHA64.match(l)}
         except OSError:
             pass
-        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now)
+        last = os.path.join(d, 'archived_dbs.last_verified.txt')
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck)
         out = os.path.join(d, 'archived_dbs.txt')
         with open(out + '.tmp', 'w') as f:
             f.write(text)
         os.replace(out + '.tmp', out)
+        if text.startswith(ARCHIVED_HEADER + ' ') and ' FALLBACK-RECHECK' not in text.split('\n', 1)[0]:
+            with open(last + '.tmp', 'w') as f:     # only a list from the FULL lookup is the base of later rechecks (a fallback list never feeds itself)
+                f.write(text)
+            os.replace(last + '.tmp', last)
     head = text.split('\n', 1)[0]
     if not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
