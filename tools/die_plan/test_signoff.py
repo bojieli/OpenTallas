@@ -741,3 +741,83 @@ set instances {good good filler decap spare macro}
         else:
             assert proc.returncode != 0
             assert f"OT_TIMING_LIBS {corner.upper()}: missing Liberty cell BUF_ASAP7_75t_{vt}" in proc.stderr
+
+
+# ---- COORD 12-22 (SIGN-QC-SLW slw_st_a_v2__clf4365a62): an instance without a liberty cell must never be timed as nothing
+def link_rec(tt=None, ff=None):
+    """record() whose corners carry LINK census lines: tt/ff = (instances, logical, linked, empty, unlinked, unlinked_masters, empty_masters) or None (no census, fresh run)"""
+    rec = record()
+    for c, v in (("tt", tt), ("ff", ff)):
+        if v is None:
+            rec["corners"][c]["link"] = None                    # what run_corner stores for a fresh session without the census
+            continue
+        txt = session_text()[c] + "\n" + "\n".join((f"SO LINK {v[0]} {v[1]} {v[2]} {v[3]} {v[4]}", f"SO LINK_UNLINKED {' '.join(v[5])}", f"SO LINK_EMPTY {' '.join(v[6])}"))
+        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(txt)), corner=c, macro_missing=[])
+    return rec
+
+
+OK_LINK = (5000, 4000, 4000, 0, 0, [], [])
+
+
+def test_link_census_parsed():
+    r = signoff.corner_result(signoff.parse_session(session_text()["tt"] + "\nSO LINK 9 8 6 1 1\nSO LINK_UNLINKED m_bt2:4:u_r0\nSO LINK_EMPTY ot_sram_x:1:u_s"))
+    assert r["link"] == dict(instances=9.0, logical=8.0, linked=6.0, allowed_empty=1.0, unlinked=1.0, unlinked_masters=["m_bt2:4:u_r0"], allowed_empty_masters=["ot_sram_x:1:u_s"])
+
+
+def test_instance_without_liberty_cell_is_not_signed_with_names_and_count():
+    rec = signoff.evaluate(link_rec((5000, 4000, 3996, 0, 4, ["sta_region_bt2:4:u_bound.u_u_r0"], []), OK_LINK))
+    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["unlinked_instances"]["verdict"] == "FAIL"
+    assert any("unlinked_instances" in r and "4 instance(s) without a liberty cell" in r and "sta_region_bt2:4:u_bound.u_u_r0" in r and "TT" in r for r in rec["reasons"])
+
+
+def test_ff_corner_alone_is_enough():
+    rec = signoff.evaluate(link_rec(OK_LINK, (5000, 4000, 3999, 0, 1, ["m_bt2:1:u"], [])))
+    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["unlinked_instances"]["unlinked_count"] == {"ff": 1.0}
+
+
+def test_allow_empty_sram_rom_are_listed_not_refused():
+    rec = signoff.evaluate(link_rec((5000, 4000, 3990, 10, 0, [], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]), OK_LINK))
+    c = rec["checks"]["unlinked_instances"]
+    assert rec["verdict"] == "SIGNED" and c["verdict"] == "PASS" and c["allowed_empty_masters"] == {"tt": ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]}
+
+
+def test_fresh_session_without_the_census_fails_closed():
+    rec = signoff.evaluate(link_rec(None, OK_LINK))
+    assert rec["verdict"] == "NOT SIGNED" and "no LINK census" in " ".join(rec["reasons"])
+
+
+def test_record_of_an_older_tool_without_the_key_is_not_judged():
+    rec = signoff.evaluate(record())
+    assert "unlinked_instances" not in rec["checks"] and rec["verdict"] == "SIGNED"
+
+
+def test_all_linked_passes_and_reports_counts():
+    c = signoff.evaluate(link_rec(OK_LINK, OK_LINK))["checks"]["unlinked_instances"]
+    assert c["verdict"] == "PASS" and c["by_corner"]["tt"]["instances"] == 5000 and c["by_corner"]["tt"]["linked"] == 4000
+
+
+def test_session_tcl_carries_the_census_and_the_allow_empty_regex():
+    t = signoff.session_tcl("tt", [], "x.spef")
+    assert "so LINK $so_link_total" in t and "get_lib_cells -quiet */$name" in t and "ot_(sram|rom)_" in t and "@ALLOW_EMPTY@" not in t
+    assert "my_empty_" in signoff.session_tcl("tt", [], "x.spef", allow_empty="my_empty_")
+
+
+def test_library_files_and_sdc_record(tmp_path):
+    d = tmp_path / "tt"; d.mkdir()
+    (d / "libraries.json").write_text(json.dumps({"libraries": [{"path": "/w/a.lib", "sha256": "ab" * 32}]}))
+    sdc = tmp_path / "g.sdc"; sdc.write_text("create_clock\n")
+    assert signoff.library_files_record(tmp_path, {"tt": {}, "ff": {}}) == {"tt": [{"path": "/w/a.lib", "sha256": "ab" * 32}], "ff": None}
+    r = signoff.sdc_file_record({"sdc": str(sdc)})
+    assert r["size"] == 13 and len(r["sha256"]) == 64 and signoff.sdc_file_record({}) is None
+
+
+def test_fresh_corner_without_a_census_gets_the_marker_and_old_log_does_not():
+    assert signoff.corner_result(signoff.parse_session(session_text()["tt"]), fresh=True)["link"] is None
+    assert "link" not in signoff.corner_result(signoff.parse_session(session_text()["tt"]))
+
+
+def test_run_paths_use_the_fresh_marker_and_record_the_library_and_sdc_files():
+    import inspect
+    assert "fresh=True" in inspect.getsource(signoff.run_corner)
+    src = inspect.getsource(signoff)
+    assert 'rec["library_files"] = library_files_record(' in src and 'rec["sdc_file"] = sdc_file_record(disc)' in src
