@@ -150,6 +150,9 @@ def main():
                     'bind table, real F1 relay masters on every link, regional reset relay tree, sourced forwarded clocks; '
                     'writes <out>/bind/ and runs the STRICT die_port_bind')
     ap.add_argument('--bind-table', default=str(ROOT / 'results/arch/s81_dv_1016/bind/bind_table.json'))
+    ap.add_argument('--placeholder-k1', nargs='*', default=[], metavar='LINK',
+                    help='links (by name only) that may take the old K 1 placeholder when the land plan has no row; '
+                         'every other landing without a plan row stops the bind')
     ap.add_argument('--land-plan', default=None, help='LANDFIX-SQ: per-link landing E / tile (dv_land_pilot plan) for --bind real; '
                     'default = the bind table land_plan')
     a = ap.parse_args()
@@ -202,7 +205,8 @@ def main():
             raise SystemExit('dv_diecase: --bind real is a full-die netlist (no --region)')
         import dv_bind
         rec = dv_bind.emit(plan, out / 'bind', Path(a.bind_table), sdir, chain_pts,
-                           land_plan=Path(a.land_plan) if a.land_plan else None)
+                           land_plan=Path(a.land_plan) if a.land_plan else None,
+                           placeholder_k1=tuple(a.placeholder_k1))
         print(json.dumps({k: v for k, v in rec.items() if k in ('relay_masters', 'clock_forward_cells', 'reset', 'port_bind_rc')}, indent=1))
         # A caller must never launch physical work after a failed strict bind.
         # emit() keeps its failure record; propagate that verdict to the shell.
