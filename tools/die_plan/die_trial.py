@@ -7316,7 +7316,7 @@ def bay_columns(block_metal):
         f = BM.find_map(block_metal, tn)
         if f is not None:
             d = BM.load_map(f)
-            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.LAYERS})
+            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)})
     return res
 
 
@@ -7396,7 +7396,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 if d_["odb_sha256"] != have:
                     raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
                                      f"({d_['odb_sha256'][:12]}) describe different databases")
-                blk = {L: BM.layer_rects(d_, L) for L in BM.LAYERS}
+                blk = {L: BM.layer_rects(d_, L) for L in BM.map_layers(d_)}
             fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
             for L, v in BO.openings(fm, cells[tn], columns=fcols).items():
                 opens[L] = opens.get(L, []) + v
