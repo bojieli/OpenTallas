@@ -99193,3 +99193,4 @@ intel3: ok
   < M-T4 chain=3 stage= grt=0 fails=0
   ---
   > M-T4 chain=6 stage=src_manifest grt=0 fails=0
+- OPS-LANE 14:22 PST trend: intel3 scratch2 29555 MB.
