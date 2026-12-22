@@ -102,6 +102,7 @@ import gzip
 import hashlib
 import glob
 import json
+import contextlib
 import os
 import math
 import re
@@ -440,6 +441,27 @@ OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: ne
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
 
+def rt_tree_of(path):
+    """the rt tree a tool file runs from: <...>/rt/<sha>/tools/die_plan/<file> -> the realpath of <...>/rt/<sha> (the pinned sha dir, never the moving `current` link: realpath resolves it);
+    None for a kit copy or a checkout (no rt tree above the file)"""
+    p = Path(path).resolve()
+    tools, sha_dir = p.parent.parent, p.parent.parent.parent
+    return str(sha_dir) if p.parent.name == "die_plan" and tools.name == "tools" and sha_dir.parent.name == "rt" else None
+
+
+@contextlib.contextmanager
+def rt_tree_env(rt):
+    """OT_RT_CURRENT = rt for the duration of the block when the caller did not set it (a set, non-blank one wins); no rt tree -> nothing is set and die_pg_flow fails by name on a missing receipt"""
+    if not rt or (os.environ.get("OT_RT_CURRENT") or "").strip():
+        yield
+        return
+    os.environ["OT_RT_CURRENT"] = rt
+    try:
+        yield
+    finally:
+        os.environ.pop("OT_RT_CURRENT", None)
+
+
 def _common_flow(source, name):
     """physical/common_flow/<name> of the checkout that holds tools/die_plan `source`; a sparse checkout without
     physical/common_flow reads it from git HEAD (common_flow_src.py, DIE-KV-62 11-02).  A standalone kit copy has no
@@ -538,6 +560,15 @@ def copy_signoff_bundle(destination, source=HERE, extra=()):
         target = destination / name
         if path.resolve() != target.resolve():
             shutil.copyfile(path, target)
+    # KIT_NOT_SELF_CONTAINED 12-22: the die PG flow (die_pg_flow.py, shipped above) stages the supply-join receipts from the supply_join/ beside it; a kit copy has no rt tree to fall back on,
+    # so the receipts travel with the bundle.  A receipt the kit already holds with other bytes is the kit's own and is kept (die_pg_flow reports it).
+    receipts = source / "supply_join"
+    if receipts.is_dir() and receipts.resolve() != (destination / "supply_join").resolve():
+        for path in sorted(receipts.glob("*.json")):
+            target = destination / "supply_join" / path.name
+            if not target.exists():
+                target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(path, target)
     # Keep the kit-specific NOMCAP payload if the kit already staged one.
     nomcap_source = source / "nomcap_libs"
     nomcap_target = destination / "nomcap_libs"
@@ -2673,7 +2704,8 @@ def run_pg_connectivity(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
             return stale
         try:                  # DIE-PG-FLOW 12-22: a result with ONLY die obligations gets its die evidence + receipts from the flow (no hand step); anything else is returned as is
             import die_pg_flow as DPF
-            result = DPF.ensure_die_pg(result, disc.get("kit"), disc.get("odb"), image, docker)
+            with rt_tree_env(rt_tree_of(__file__)):      # the supply_join receipts of the rt tree this tool runs from (pinned sha dir), unless the caller named one
+                result = DPF.ensure_die_pg(result, disc.get("kit"), disc.get("odb"), image, docker)
         except ImportError:   # an older staged bundle without the module: the result stays as it was (NOT-ROUTED while the obligations are unproven)
             pass
         return result

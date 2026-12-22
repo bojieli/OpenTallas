@@ -4,7 +4,7 @@ A routed block whose PG check ends with ONLY die obligations (terminal-carrying 
 (a) die-level evidence <kit>/pg_die_obligation.json (opentallas.pg_die_obligation.v1) ties them, and (b) the macro's supply-join receipt joins the stripes that cannot be tied alone.
 Both used to be made by hand on every unit.  ensure_die_pg() does, in order, and only for a result that really is "die obligations only" (no blocking defect beside it):
   1. the kit's binding files (kit_plan.json, kit_env_provenance.json) must exist BEFORE the check: the stored result binds the plan sha at check time; missing -> a note, nothing written
-  2. the supply_join receipts are staged into <kit>/supply_join/ from where the tool RUNS: tools/die_plan/supply_join/ of this tool dir, of rt/current ($OT_RT_CURRENT or the fleet default),
+  2. the supply_join receipts are staged into <kit>/supply_join/ from where the tool RUNS: tools/die_plan/supply_join/ of this tool dir, of the rt tree $OT_RT_CURRENT names (set by the CALLER; NO built-in default path: a kit script that names an absolute path outside the kit stops kit_wave's SELFCONT check, KIT_NOT_SELF_CONTAINED),
      and last the repo's physical/ (a full checkout only: rt's sparse cone has no physical/); a different file already in the kit is kept, never overwritten
   3. every macro master of the obligations must have a receipt, else a note and nothing is written (the 62 islands stay unproven: NOT-ROUTED, as before)
   4. no (or stale) evidence: the routed database's sha256 must equal the PG result's; a DEF is written from it (docker, database mounted read only) and PROVEN COMPLETE (the same docker step
@@ -31,7 +31,6 @@ sys.path.insert(0, str(HERE))
 import pg_connectivity as PGC  # noqa: E402
 
 BINDING_FILES = ("kit_plan.json", "kit_env_provenance.json")
-RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
 PIC2 = HERE / "pic2.py"
 PIC2_SHA256 = "fcebb1304a40971e0ef520b23e09388581dadb136968d294e9c8abaf7dabeae8"      # S81-DSDV-XSTREET pic2.py, reviewed; checked before every run
 DEF_MEM_GB, DEF_CPUS = 40, 4
@@ -58,9 +57,13 @@ def _sha(path):
 
 
 def receipt_sources():
-    """directories the receipts are staged from, in order: this tool dir's supply_join/, rt/current's, the repo's physical/ (full checkouts only)"""
-    rt = Path(os.environ.get("OT_RT_CURRENT") or RT_CURRENT_DEFAULT)
-    return [HERE / PGC.RECEIPT_DIR, rt / "tools" / "die_plan" / PGC.RECEIPT_DIR, HERE.parents[1] / "physical" / "die_plan" / PGC.RECEIPT_DIR]
+    """directories the receipts are staged from, in order: this tool dir's supply_join/, the rt tree $OT_RT_CURRENT names (only when the caller set it), the repo's physical/ (full checkouts only).
+    The shipped file carries no absolute path of its own; with the variable unset only its own supply_join/ is searched and a missing receipt fails by name (masters_without_receipt)"""
+    out = [HERE / PGC.RECEIPT_DIR]
+    rt = (os.environ.get("OT_RT_CURRENT") or "").strip()
+    if rt:
+        out.append(Path(rt) / "tools" / "die_plan" / PGC.RECEIPT_DIR)
+    return out + [HERE.parents[1] / "physical" / "die_plan" / PGC.RECEIPT_DIR]
 
 
 def is_die_only(res):
@@ -299,7 +302,8 @@ def _ensure(res, kit, odb, image, docker, repo_receipts, writer, runner):
         notes.append("kit receipt(s) differ from the shipped ones and were kept: %s" % ", ".join(kept))
     miss = masters_without_receipt(res, kit)
     if miss:
-        return dict(res, die_pg_flow=notes + ["no supply-join receipt for %s (looked in %s): the die obligations stay unproven" % (", ".join(miss), ", ".join(str(s) for s in receipt_sources()))])
+        return dict(res, die_pg_flow=notes + ["no supply-join receipt for %s (looked in %s%s): the die obligations stay unproven" % (", ".join(miss), ", ".join(str(s) for s in receipt_sources()),
+                                                   "" if (os.environ.get("OT_RT_CURRENT") or "").strip() else "; OT_RT_CURRENT is not set and this tool does not run from an rt tree: this kit was copied before supply_join/ shipped with the bundle, refresh its tool bundle (signoff.py copy_signoff_bundle)")])
     path = Path(evidence_path(kit))
     wrote = False
     if path.is_file():
