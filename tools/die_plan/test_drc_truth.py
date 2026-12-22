@@ -1026,3 +1026,24 @@ def test_failed_line_names_step_and_status_and_summary_prints_class_l(tmp_path, 
     monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, []))
     T.main(["--odb", str(odb)])
     assert "class_l" not in capsys.readouterr().out                                 # default off: the summary line is as before
+
+
+# ---- COORD 12-22: a report cut short is never read as a smaller one (every pass) ----
+def test_a_truncated_report_in_pass_one_or_a_moved_pass_is_exit_3_not_clean(tmp_path, monkeypatch):
+    cut = LB_RPT[: LB_RPT.rindex("bbox")] + "bbox = (2.0"                       # killed mid-entry
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": cut}, LB_GEO, []))
+    with pytest.raises(ValueError, match="pass 1 report is cut short"):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 3
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": cut}, LB_GEO, []))
+    with pytest.raises(ValueError, match="cut short"):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+def test_report_complete_unit():
+    assert T.report_complete("") and T.report_complete(LB_RPT)
+    assert not T.report_complete(LB_RPT.rstrip("\n")) and not T.report_complete(LB_RPT + "violation type: Metal Spacing\n")

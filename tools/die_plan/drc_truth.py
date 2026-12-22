@@ -163,6 +163,16 @@ def parse_report(text):
     return out
 
 
+def report_complete(text):
+    """a check_drc report that was cut short (killed run, full disk) must never be read as a smaller, cleaner one:
+    empty, or ends with a newline and its last entry carries its box.  (The check log of this OpenROAD build prints no violation
+    count to compare with; measured on every pass log of the lane, 12-22.)"""
+    if not text.strip():
+        return True
+    last = text.rsplit("violation type: ", 1)[-1]
+    return text.endswith("\n") and re.search(r"bbox = \(.*\) - \(.*\) on Layer \S+", last) is not None
+
+
 def area_cov(box, rects):
     x0, y0, x1, y1 = box
     if x1 == x0 or y1 == y0:      # zero-width marker = a line: covered if every point of it lies in (or on the edge of) own metal
@@ -585,6 +595,8 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         else:
             subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=subprocess.DEVNULL, timeout=timeout)
         rpt = (d / "c.rpt").read_text()
+        if lb and not report_complete(rpt):
+            raise ValueError("pass 1 report is cut short (last entry incomplete): nothing counted")
         marks = parse_report(rpt)
         if marks:
             (d / "c.rpt").write_text(rpt)
@@ -613,7 +625,10 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
                 if not shapes or parse_shapes(text) != shapes:   # proof that the moved pass loaded the same metal as pass 1
                     raise ValueError("load-box pass %s did not load the same shapes as pass 1 (%d layer counts against %d)"
                                      % (n, len(parse_shapes(text)), len(shapes)))
-                return parse_report((d / (n + ".rpt")).read_text())
+                rtext = (d / (n + ".rpt")).read_text()
+                if not report_complete(rtext):
+                    raise ValueError("load-box pass %s report is cut short (last entry incomplete)" % n)
+                return parse_report(rtext)
             finally:
                 (d / (n + ".odb")).unlink(missing_ok=True)
 
