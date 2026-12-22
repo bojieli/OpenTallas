@@ -8312,3 +8312,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797950704	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t5/gen	?	t5	3_5_place_dp	SILENT	log silent 1.1 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t5/gen/svc_hi_dsdv_svc_rs__t5/DO_NOT_COUNT	M11-SVC-HI
 1797950704	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t6/gen	?	rs_t6	3_5_place_dp	SILENT	log silent 1.0 h (> 1 h)	render-skipped: MemAvailable 100 GB < 150 GB	M11-SVC-HI
 1797950704	/srv/opentallas-scratch2/claude/DIE-S81/pg_a3	?	pg_a3	pg	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DIE-S81
+1797951604	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/pvso_t2/gen	?	pvso_t2	3_5_place_dp	SILENT	log silent 1.2 h (> 1 h)	epyc13:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/pvso_t2/gen/svc_hi_dsdv_svc_pvso_entry__t2/smell_review/3_5_place_dp-1222-0701PST (rendering)	M11-SVC-HI
+1797951604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/rg650/sle_hc0__cl929603c0__cl38badc56	?	sle_hc0	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
+1797951604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/rg600/cbn_q01__clab6e67f2	?	cbn_q01__clab6e67f2	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
