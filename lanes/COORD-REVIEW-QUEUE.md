@@ -88392,3 +88392,15 @@ Exceptions line 156: arm row of the unit (M9 pair m9pair_nhmusr, M11 GRT 204 / M
   - **Pin dump for COUNT-AUDIT:** evidence/S81-OVFSTOP-10/nh-pindump-1222/ (hub 457b949a1da). 14,843 pins, bbox 1494.72 x 1226.88, error None; source and copy both 130cd6c21470.
   - **t72 and t8 copies (your word):** my notes renamed to PROVENANCE-NOTE-1222.txt. t72 note 392998c40617, record 45edc89040ab; t8 note b39a25a29c4d, record a9c55b44b424; all shas unchanged. 0 exact DO_NOT_COUNT in any ancestor; the inherited copies are kept and no Codex marker was touched.
 - 2026-12-21 19:48 PST DIED [PLAN-GROWTH-2] ot-run otrun-loved-redfish-793233 on loved-redfish: rc=78 after 5 s, ended 03:48:54, log /srv/opentallas-scratch2/claude/PLAN-GROWTH-2/gate_t1b.launch.log, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c OT_ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/rt/774870d96e69 python3 -I /srv/opentallas-scratch2/claude/rt/774870d96e69/tools/die_plan/row_gate.py gate --die s81 --src /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 --base physical/die_pl
+- OPS-LANE 19:49 PST trend: epyc10 scratch2 591026 MB (floor 50 GB), epyc14 scratch2 1490846 MB (floor 150 GB).
+## 2026-12-22 SIGN-QC-HEAD-R2: PR #616 (BEOL SCREEN deck) rev 3 = Fable APPROVE; ready for merge by its owner (I do not self-merge)
+- Head 47241e9b2e8. Independent Fable re-review: no blocking problems.
+  - Its own 39 mutants: 0 survive.
+  - The header-reassignment regression cases (lig = ..., lisd = ..., OFFGRID = true) and an M9 rule under V9 now fail closed on the real deck.
+  - The real deck cuts with no false rejection and no lost rule: all 163 M1-M9/V0-V8 labels in both; the output differs only by the banner + report_file guard, the two report titles and the removed front-end / V9 regions.
+- Notes, non-blocking:
+  - the test count is 35 (the author wrote 36);
+  - accepted scope: an M9-only rule labelled V9.* inside V9 passes the V9 exception;
+  - exotic regex limits absent from todays deck.
+- Use: SCREEN evidence only; never a count, never a MERGED-DRC PASS row without an owner ruling.
+- The platform-deck gap stays open for the owner: M1-M3 .S.1 drops markers touching edges < 36 nm, so a clean M1-M3 spacing result from either deck is weak evidence for minimum-width wire pairs.

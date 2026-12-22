@@ -2029,3 +2029,15 @@ NOT stopped (COORD's 12 h rule):
 - Confirmed resolved: all 9 round-1 inert-guard mutants and the 2nd report() mutant now go red; all round-1 BLOCKING-2 cases fail closed on the real deck; the real deck cuts with no false reject and no lost rule (163 M/V labels both sides); the report_file guard works; the positive control PASS (KLayout 0.30.7).
 - New blocking regression: line 141 subtracts the header/tail assignments from the dropped-name set, so a dropped-section reassignment of a header name (lig = ..., lisd = ..., OFFGRID = true) would now cut silently. Fix: drop the subtraction, add red tests.
 - The author claim "24 mutants 0 survive" was NOT reproduced: the reviewer found 7 of 39 surviving (4 equivalent/stricter, 3 = this regression).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: PR #616 (BEOL SCREEN deck) rev 3 = Fable APPROVE; ready for merge by its owner (I do not self-merge)
+- Head 47241e9b2e8. Independent Fable re-review: no blocking problems.
+  - Its own 39 mutants: 0 survive.
+  - The header-reassignment regression cases (lig = ..., lisd = ..., OFFGRID = true) and an M9 rule under V9 now fail closed on the real deck.
+  - The real deck cuts with no false rejection and no lost rule: all 163 M1-M9/V0-V8 labels in both; the output differs only by the banner + report_file guard, the two report titles and the removed front-end / V9 regions.
+- Notes, non-blocking:
+  - the test count is 35 (the author wrote 36);
+  - accepted scope: an M9-only rule labelled V9.* inside V9 passes the V9 exception;
+  - exotic regex limits absent from todays deck.
+- Use: SCREEN evidence only; never a count, never a MERGED-DRC PASS row without an owner ruling.
+- The platform-deck gap stays open for the owner: M1-M3 .S.1 drops markers touching edges < 36 nm, so a clean M1-M3 spacing result from either deck is weak evidence for minimum-width wire pairs.
