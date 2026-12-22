@@ -127,3 +127,6 @@
   Recommendation: until SIGN-HEAD has the 16 constraint files secured: keep autoclean off, keep .keep on the HEAD lane folders (I can add KEEP-TREE markers to every host folder named by those 16 kits: tell me to).
 - 2026-12-22 11:08 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 11:09 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 11:10 PST 19:10:05 replies: 
+  cid=a31c0f716a4a
+  a31c0f716a4a
