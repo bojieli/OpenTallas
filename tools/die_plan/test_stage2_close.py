@@ -209,8 +209,29 @@ def test_queue_lets_the_kit_go_on_a_full_disk(tmp_path):
     (base / "6_final.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": "0", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
-    assert r.returncode == 4 and "gives the kit up" in r.stdout and not (tmp_path / "heavy.txt").exists()
+                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "FAKE_DF_AVAIL_GB": "10"})
+    assert r.returncode == 4 and "STAGE2-QUEUE-DISK-FREE" in r.stdout and "10 GB free" in r.stdout and not (tmp_path / "heavy.txt").exists()
+
+
+def test_queue_keeps_a_waiting_kit_on_a_99_percent_full_disk_with_much_free_space(tmp_path):
+    import time
+    b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0, "avail_gb": 10}')      # no memory: the kit waits
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+
+    def run(n, **extra):
+        kit = tmp_path / ("k%d" % n)                                                  # one kit name each: a second holder of a name is dropped as a duplicate
+        base = kit / "run" / "results" / "asap7" / ("dp_x%d" % n) / "base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_bytes(b"x")
+        p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True, env=dict(env, **extra))
+        time.sleep(3)
+        rc = p.poll()
+        p.kill()
+        p.wait()
+        return rc
+    assert run(1, FAKE_DF_AVAIL_GB="500") is None and run(2, FAKE_DF_AVAIL_GB="40") is None and run(3, FAKE_DF_AVAIL_GB="100000") is None   # waits
+    assert run(4, FAKE_DF_AVAIL_GB="39") == 4                                          # under 40 GB free: given up
+    assert run(5, FAKE_DF_AVAIL_GB="500", OT_STAGE2_DISK_FREE_GB="1000") == 4          # the threshold is the variable
 
 
 def _fake_tools(tmp_path, free_json):
@@ -219,6 +240,8 @@ def _fake_tools(tmp_path, free_json):
     (b / "ot-heavy-reconcile").write_text("#!/bin/bash\ncat %s\n" % (tmp_path / "free.json"))
     (tmp_path / "free.json").write_text(free_json)
     (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY $OT_HEAVY_STAGE $*" > %s\nexit 7\n' % (tmp_path / "heavy.txt"))
+    # the disk guard reads `df`: a fake one, 99 % full with FAKE_DF_AVAIL_GB (default 500) GB free, so no test depends on the disk of the machine it runs on
+    (b / "df").write_text('#!/bin/bash\necho "Avail"\necho "${FAKE_DF_AVAIL_GB:-500}G"\n')
     for f in b.iterdir():
         f.chmod(0o755)
     return b
@@ -924,7 +947,8 @@ def test_unmeasured_record_never_closes(tmp_path):
 
 def test_route_script_blocks_spots_only_for_its_own_route():
     tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
-    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.rindex("write_db $out/hei_routed.odb")
+    # the route's own removal statement (the CKPT-BLOCKS procs above the route also name dbObstruction_destroy: test_hei_ckpt_blocks.py)
+    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }") < tcl.rindex("write_db $out/hei_routed.odb")
 
 
 def _nodb_line():

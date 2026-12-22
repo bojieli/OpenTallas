@@ -159,6 +159,7 @@ OPTIONAL_LEDGERS = {
     "STAGE2-TIMING.tsv": "stage-2 receipts; absent, timing is not credited",
     "DIE-FIT.tsv": "a fit report that only permits DIE-BOUND swaps and is hashed into the publish header (PUBLISH_INPUTS): absent, no pin swaps, the count is kept (fail closed), so it must never stall the hourly count",
     "MDRC-WAIVER-ALLOW.tsv": "COORD-issued owner-ruling allowlist that only PERMITS credit (merged-DRC WAIVED rows; the FIRST valid line of a database wins, a later line never widens it): absent, no waived row passes the gate, nothing is lost",
+    "MDRC-WAIVER-RULED.tsv": "COORD-written CLOSED list of the databases the owner ruled a merged-DRC waiver for (the seven QC parents + QC325); the allowlist must be a subset of it: absent, no waived row passes the gate, nothing is lost",
     "COUNT-DIRECT.tsv": "host / signoff.json / record-or-database id(s) (THIRD column) rows the counter reads directly; the merged-DRC WAIVED gate matches the id in the third column only (QC325 rule): absent, no waiver without +direct passes, nothing is lost",
     "DIEBAY-GATE.tsv": "a pre-check report, read for marks only",
     "DIEBAY-READBACK.tsv": "evidence: absent, a unit carries the no-readback mark rather than losing it",

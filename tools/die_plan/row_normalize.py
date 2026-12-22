@@ -433,7 +433,7 @@ def _restore(t, keep):
             ck[k] = v
 
 
-def step_landremap(braw, raw, tree, plan_path, types):
+def step_landremap(braw, raw, tree, plan_path, types, tol_allow=None):
     """landing_remap.remap_plan (anchor resets) on the types whose tap set changed, BEFORE retap, while every tap reference still
     carries the OLD names (KV-SINKBINS 11-25: retap first left 23 DERIVEDNAME stale rst_rl_<k>; anchor mode refuses renamed refs)
     -> ({type: n records} or {type: {failed}}, protected sections to restore after retap)"""
@@ -446,7 +446,7 @@ def step_landremap(braw, raw, tree, plan_path, types):
     snap = copy.deepcopy(raw)
     while todo:
         try:
-            rec = LM.remap_plan(braw, raw, str(tree or os.getcwd()), Path(plan_path).parent, set(todo), resets="anchor", bound_old=True)
+            rec = LM.remap_plan(braw, raw, str(tree or os.getcwd()), Path(plan_path).parent, set(todo), resets="anchor", bound_old=True, tol_allow=tol_allow)
             break
         except Exception as e:  # noqa: BLE001 - named, fails the gate (fail closed)
             raw.clear()
@@ -645,6 +645,14 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
             if lr["moved"]:           # the re-seated types are changed types now: legal / tapname / landremap / retap must see them
                 types = touched_types(raw, braw)
                 rep["touched_types"] = types
+        tol_allow = {}
+        if "landremap" not in hooks:        # ANCHOR-TOL-ALLOW: COORD-issued raises only, read from the hub (never a lane-writable file)
+            import anchor_tol_allow as ATA
+            tol_allow, why = ATA.for_plan(braw, raw, plan_path, text=hooks.get("tol_allow_text"))
+            if why:
+                rep["anchor_tol_refused"] = why
+            if tol_allow:
+                rep["anchor_tol_allowed"] = tol_allow
         for name in STEPS:
             t0 = time.time()
             if name in skip:
@@ -667,7 +675,7 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
                     ch = tapset_changed(braw, raw, base_path, plan_path, types, readers=readers) if types else []
                     if "retap" not in skip and "retap" not in hooks:
                         base_trees = _prepare_base_reset_trees(base_workers, braw, raw, base_path, ch)
-                    r, prot = step_landremap(braw, raw, tree, plan_path, ch)
+                    r, prot = step_landremap(braw, raw, tree, plan_path, ch, tol_allow)
             else:
                 if "retap" in hooks:
                     r = hooks["retap"](braw, raw, types)

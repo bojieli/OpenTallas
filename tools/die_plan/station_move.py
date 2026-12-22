@@ -23,13 +23,18 @@ Ops (all idempotent: applying the same op to its own output changes nothing):
   move(raw, type, slot, frm, to)       the station at site frm goes to site to (no station at frm and one at to: no-op)
   remove(raw, type, slot, at)          the station at site at leaves (none there: no-op); the last station never leaves
   reseat(raw, type, slot, sites)       the slot's stations become exactly sites (count may change; same sites: no-op)
+  endpoint (PR (b) 12-22)              internal_stations[station].from_um / to_um (the chain's launch / capture point) goes to `to`;
+                                       addressed by index, "conn" checked when given; registers / bit sites / banks / lanes untouched
+  An op on a "bus:<name>" slot may carry "index": the internal_stations row at that index (it must be a row of that bus) -- the
+  way to address one of two same-conn rows; without it the bus needs exactly one row, as before.
   Library: apply(raw, ops, taps_fn=None, price_fn=None) -> receipt; raw is changed in place.
 
 CLI:  python3 -I tools/die_plan/station_move.py PLAN_IN PLAN_OUT --ops OPS.json [--receipt R.json] [--no-check]
           [--taps-from-rtl TYPE=BOUND_PART.sv ...] [--plan-path P] [--no-follow-pins]
   OPS.json = [{"op": "move", "type": T, "slot": S, "from": [x, y], "to": [x, y]},
               {"op": "remove", "type": T, "slot": S, "at": [x, y]},
-              {"op": "reseat", "type": T, "slot": S, "sites": [[x, y], ...]}]   ("slot": "bus:<name>" = internal stations)
+              {"op": "reseat", "type": T, "slot": S, "sites": [[x, y], ...]},   ("slot": "bus:<name>" = internal stations)
+              {"op": "endpoint", "type": T, "station": K, "end": "from_um"|"to_um", "to": [x, y], "conn": C (optional)}]
           [--no-regen] [--regen-lat DIR ...] [--regen-schedule RECEIPT.json[=SIDECAR.json] ...] [--tree TREE]
   DERIVED FILES (regen_derived, after PLAN_OUT is written): the records that live OUTSIDE the plan are regenerated from PLAN_OUT
   in the same call, so no copy-forward stays behind (HEAD w3 prep a74be4f5 package 85 values behind, S81 c8 s81_latency.json 787
@@ -79,12 +84,20 @@ def _same(a, b, tol=TOL_UM):
     return man(a, b) <= tol
 
 
-def _slot(t, slot):
-    """-> (entry, kind, inst prefix): ft slot by name, or internal_stations row for 'bus:<name>'"""
+def _slot(t, slot, index=None):
+    """-> (entry, kind, inst prefix): ft slot by name, or internal_stations row for 'bus:<name>'.  index (an op's "index", PR (b)
+    12-22): the internal_stations row at that index, which must carry conn == slot -- the only way to address one of two rows of
+    the same bus (22 of the 23 kv3_pv_v3 stations sit in same-conn pairs); without it a bus needs exactly one row (as before)"""
     if slot.startswith("bus:"):
-        rows = [e for e in t.get("internal_stations") or [] if e.get("conn") == slot]
+        ist = t.get("internal_stations") or []
+        if index is not None:
+            k = int(index)
+            if not (0 <= k < len(ist)) or ist[k].get("conn") != slot:
+                raise MoveError(f"{slot}: internal_stations[{index}] is not a row of this bus")
+            return ist[k], "ist", f"u_ist_{slot[4:]}_"
+        rows = [e for e in ist if e.get("conn") == slot]
         if len(rows) != 1:
-            raise MoveError(f"{slot}: {len(rows)} internal_stations rows (need exactly 1)")
+            raise MoveError(f"{slot}: {len(rows)} internal_stations rows (need exactly 1; give the op an \"index\")")
         return rows[0], "ist", f"u_ist_{slot[4:]}_"
     s = next((x for x in t.get("ft_slots") or [] if x.get("name") == slot), None)
     if s is None:
@@ -125,8 +138,25 @@ def _nearest(old, q):
     return min(range(len(old)), key=lambda i: (man(old[i], q), i))
 
 
-def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True):
-    s, kind, pre = _slot(t, slot)
+def _ist_pairs(old, new, m, what):
+    """internal-station bit patterns: new index -> old index whose pattern it takes (exact site match first, then the nearest unused
+    old station).  More new stations than old ones leaves no pattern to take: a named refusal, never a bare ValueError."""
+    pair = {j: m[j] for j in range(len(new)) if m[j] is not None}
+    free = [i for i in range(len(old)) if i not in set(pair.values())]
+    for j in range(len(new)):
+        if j in pair:
+            continue
+        if not free:
+            raise MoveError(f"{what}: new station {j} at {_xy(new[j])} has no unused old station to take its bit-site pattern from "
+                            f"({len(new)} new stations, {len(old)} old)")
+        i = min(free, key=lambda k: (man(old[k], new[j]), k))
+        free.remove(i)
+        pair[j] = i
+    return pair
+
+
+def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True, index=None):
+    s, kind, pre = _slot(t, slot, index)
     old = [tuple(map(float, r)) for r in s.get("regs_um") or []]
     new = [tuple(map(float, q)) for q in new_sites]
     if not new:
@@ -149,6 +179,17 @@ def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True):
                 continue
             dx, dy = new[j][0] - old[i][0], new[j][1] - old[i][1]
             nb.append([[round(b[0] + dx, 4), round(b[1] + dy, 4)] for b in bits[i - 1]])
+        s["bit_sites_um"] = nb
+    # internal stations (KV-PV-REBUILD 12-22): bit_sites_um[j] is the bank of regs_um[j] (one pattern per station, j from 0), so a
+    # moved station takes its pattern along by its own delta; left behind it stayed inside the ring that took the station's place
+    # (v3 stations 6/7: 687 HALO refusals).  Unmatched new sites pair with the unused old stations nearest to them.
+    if kind == "ist" and bits is not None and len(bits) == len(old):
+        pair = _ist_pairs(old, new, m, f"{tn} {slot}")
+        nb = []
+        for j in range(len(new)):
+            i = pair[j]
+            dx, dy = new[j][0] - old[i][0], new[j][1] - old[i][1]
+            nb.append([[round(b[0] + dx, 4), round(b[1] + dy, 4)] for b in bits[i]])
         s["bit_sites_um"] = nb
     s["regs_um"] = [_xy(q) for q in new]
     if kind == "ft":
@@ -217,20 +258,47 @@ def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True):
     return True
 
 
+ENDS = ("from_um", "to_um")
+
+
 def _norm_ops(ops):
     out = []
     for o in ops:
-        if o.get("op") not in ("move", "remove", "reseat"):
+        if o.get("op") not in ("move", "remove", "reseat", "endpoint"):
             raise MoveError(f"unknown op {o.get('op')!r}")
-        for k in ("type", "slot"):
-            if not o.get(k):
+        need = ("type", "station", "end", "to") if o["op"] == "endpoint" else ("type", "slot")
+        for k in need:
+            if o.get(k) is None or o.get(k) == "":
                 raise MoveError(f"op {o['op']} needs {k}")
+        if o["op"] == "endpoint" and (o["end"] not in ENDS or not isinstance(o["to"], (list, tuple)) or len(o["to"]) != 2):
+            raise MoveError(f"op endpoint: end must be one of {ENDS} and to an [x, y] pair")
         out.append(o)
     return out
 
 
+def _endpoint(t, tn, o, rec):
+    """endpoint op (PR (b) 12-22): internal_stations[station].<end> (from_um / to_um, the chain's launch / capture point) goes to
+    `to`; the row is addressed by index (same-conn pairs), "conn" when given must match.  Registers, bit sites, bank taps and
+    lanes are not touched (an endpoint is not a register).  Idempotent.  -> True when it changed."""
+    ist = t.get("internal_stations") or []
+    k = int(o["station"])
+    if not (0 <= k < len(ist)):
+        raise MoveError(f"{tn}: no internal_stations[{k}]")
+    e = ist[k]
+    if o.get("conn") and e.get("conn") != o["conn"]:
+        raise MoveError(f"{tn}: internal_stations[{k}] is {e.get('conn')!r}, not {o['conn']!r}")
+    if not isinstance(e.get(o["end"]), list):
+        raise MoveError(f"{tn}: internal_stations[{k}] has no {o['end']}")
+    old, new = list(e[o["end"]]), _xy(o["to"])
+    if _same(old, new):
+        return False
+    e[o["end"]] = new
+    rec.setdefault("endpoints", []).append(dict(type=tn, station=k, conn=e.get("conn"), end=o["end"], from_um=old, to_um=new))
+    return True
+
+
 def _target(t, o):
-    s, _, _ = _slot(t, o["slot"])
+    s, _, _ = _slot(t, o["slot"], o.get("index"))
     regs = [tuple(map(float, r)) for r in s.get("regs_um") or []]
     if o["op"] == "reseat":
         return o["sites"]
@@ -266,7 +334,9 @@ def apply(raw, ops, taps_fn=None, price_fn=None, follow_pins=True, plan_path=Non
         t = (raw.get("partition_types") or {}).get(o["type"])
         if t is None:
             raise MoveError(f"no type {o['type']}")
-        s, _, _ = _slot(t, o["slot"])
+        if o["op"] == "endpoint":
+            continue
+        s, _, _ = _slot(t, o["slot"], o.get("index"))
         n0 = len(s.get("regs_um") or [])
         if n0 != len(_target(t, o)):
             need_price = True
@@ -275,7 +345,10 @@ def apply(raw, ops, taps_fn=None, price_fn=None, follow_pins=True, plan_path=Non
     changed = False
     for o in ops:
         t = raw["partition_types"][o["type"]]
-        changed |= _reseat_entry(t, o["type"], o["slot"], _target(t, o), taps_fn, raw, rec, follow_pins)
+        if o["op"] == "endpoint":
+            _endpoint(t, o["type"], o, rec)
+            continue
+        changed |= _reseat_entry(t, o["type"], o["slot"], _target(t, o), taps_fn, raw, rec, follow_pins, o.get("index"))
     if before is not None and changed:
         after = price(raw)
         for lid, b in before.items():

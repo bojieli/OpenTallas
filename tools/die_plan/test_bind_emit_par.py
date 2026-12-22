@@ -247,6 +247,7 @@ def test_jobs_auto_cap_env_bounded_by_memory_and_cpus(monkeypatch):
     monkeypatch.delenv("OT_BIND_EMIT_JMAX", raising=False)
     monkeypatch.setattr(EP, "allocated_cpus", lambda: 48)
     monkeypatch.setattr(EP, "mem_jobs", lambda: 60)
+    monkeypatch.setattr(EP, "has_own_memory_limit", lambda env=None: True)   # inside an ot-run reservation (EPYC13-MEM 12-22: outside one, 4)
     assert EP.jobs() == 48
     assert EP.jobs(scoped=True) == 8
     monkeypatch.setenv("OT_BIND_EMIT_JMAX", "16")

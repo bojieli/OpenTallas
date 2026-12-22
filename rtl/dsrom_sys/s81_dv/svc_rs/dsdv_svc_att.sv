@@ -819,6 +819,13 @@ module dsdv_svc_att #(
                          .ILV(1), .REPL(2), .NSTAGE(E_NSTAGE), .FPL(E_FPL), .FML(E_FML), .NBANKP(0), .TILE_S(E_TS),
                          .NARROW(E_NAR), .MFAN(E_MF), .TRX(E_TRX), .F12(E_F12), .FPLX(E_FX),
                          .SC_CRED(0), .PV_CRED(0), .SRX(E_SRX), .SRXT(E_SRXT)
+`ifdef OT_SVC_SRXA
+                         // SVC-LO-STG (SVC-LO-RTL 12-22, opt-in; needs -DOT_SVC_MERGE_H4, -DOT_SVC_BCAST, OT_SVC_SRX >= 2):
+                         // per-tile taps of the relay tree, 4 bits per tile as ONE plain integer (no quote for the kit
+                         // define line), e.g. 4951 = 16'h1357: tile 0 stage 7, tile 1 stage 5, tile 2 stage 3, tile 3
+                         // stage 1.  Zero added cycles: no compiler move beyond OT_SVC_SRX.
+                         , .SRXA(`OT_SVC_SRXA)
+`endif
 `ifdef OT_SVC_BAND
                          // HARD-S81-SVC-1 11-13 (COORD svc option A): each engine lane band = one registered module
                          // ot_s81_svc_band (needs -DOT_SVC_MERGE_H4 and -DOT_SVC_SRX >= 1): scores +2, P.V +2 more.

@@ -751,8 +751,8 @@ def write_origin_raw(new_raw, names, plan_dir=None):
 
 def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False, tree_fn=None, groups_fn=None, tol_um=None,
                ported_fn=RA.ported, resets="resel", resel_fn=None, adopt=True, keep_xy=True, max_um=405.0, ident_fn=None,
-               bound_rtl=None, bound_old=True):
-    """rewrite new_raw in place.  resets: 'resel' (street_rule.reset_resel: raw exports, pin sources, START stages, local
+               bound_rtl=None, bound_old=True, tol_allow=None):
+    """rewrite new_raw in place.  tol_allow {type: tol}: COORD-allowed raised anchor tol (anchor_tol_allow.py), the only way the NEW plan's tol outranks the OLD one's.  resets: 'resel' (street_rule.reset_resel: raw exports, pin sources, START stages, local
     resets) or 'anchor' (reset_anchor record on the OLD tree + resolve on the NEW tree: START stages / local resets only).
     tree_fn(raw, tn) -> reset tree (anchor mode), groups_fn(raw, tn) -> tap groups, resel_fn(old, new, names, dir):
     injectable for tests.  bound_old (default): anchor mode takes the OLD identity from bound_old_tree (bound_rtl DIR / the OLD
@@ -884,6 +884,11 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         if [c[k] for c, k in RA.refs(t_old)] != [c[k] for c, k in RA.refs(t_new)]:
             raise RemapError(f"{tn}: OLD and NEW plans reference different relay names; remap needs the same event base")
         tol = tol_um or float(((t_old.get("clock") or {}).get(RA.KEY) or {}).get("tol_um") or 0) or None
+        raised = float((tol_allow or {}).get(tn) or 0)           # ANCHOR-TOL-ALLOW: never lowers, cap 600
+        if raised > (tol or 0) and raised <= 600.0:
+            tol = raised
+        else:
+            raised = 0.0
         if tol is None:
             import reset_tree as RT
             tol = RT.relay_um(plan(old_raw))
@@ -896,7 +901,7 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         if not keep_anchor:
             del t_new["clock"][RA.KEY]
             if (t_old.get("clock") or {}).get(RA.KEY):
-                t_new["clock"][RA.KEY] = t_old["clock"][RA.KEY]
+                t_new["clock"][RA.KEY] = dict(t_old["clock"][RA.KEY], tol_um=raised) if raised else t_old["clock"][RA.KEY]
     rstnode_finish(new_raw, rn_maps, rn_trees, rec)
     rec["anchors"] = rerecord_anchors(old_raw, new_raw, names, root, tree_fn, _relay_um)
     return rec

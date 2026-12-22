@@ -140,7 +140,10 @@ def _site_rows(P, tn):
     legality check of _sites (a covered tap makes taps.grid_explicit_sites raise for the whole type)"""
     ck = P.types[tn].get("clock", {})
     if _mode(P, tn) == "explicit":
-        return [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("taps") or []]
+        # explicit_tap_sites budgets and judges only the non-core rows (kind "core" rows are core clock pins that sit inside their
+        # own core by construction): judging them here made every core tap look covered and resite_covered moved 15 of them
+        # (kv3_pv_v3 12-22, V3-PLAN-REVIEW) up to 126 um off their clock pins whenever any other tap was covered
+        return [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("taps") or [] if e.get("kind") != "core"]
     return ([(n, float(x), float(y)) for n, x, y in S._grid_taps(P, tn)]
             + [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("added_taps") or []])
 
@@ -310,8 +313,13 @@ def _matches_or_false(P, raw, tn):
 
 
 def S_reset_cache(P):
-    """drop the per-plan reset-tree memo and the taps per-type memo (both key on the plan object / type name)"""
+    """drop the per-plan reset-tree memo and the taps per-type memo (both key on the plan object / type name), and the plan's for_type digest memo (reset_tree._xp_key).
+    LIMIT: the digests are memoised for speed, so a plan whose raw is edited IN PLACE without a call to this function is still served the process cache entry of its
+    state before the edit (result or covered-tap error); every in-place editor of a plan must call it."""
     P.__dict__.pop("_reset_tree_cache", None)
+    # the process-wide for_type cache (reset_tree._XP_TREES) is keyed by digests memoised ON the plan; the taps / cores just edited are in those digests, so a stale memo served the
+    # result (or the covered-tap error) of the plan before the edit (KV-PV-REBUILD 12-22: a tap moved off a core still raised "covered")
+    P.__dict__.pop("_xp_digests", None)
     getattr(taps, "_CACHE", {}).clear()
     import reset_tree as RT
     getattr(RT, "_TAPS", {}).clear()      # reset_tree memoises the geometry-only tap read per (plan, type)

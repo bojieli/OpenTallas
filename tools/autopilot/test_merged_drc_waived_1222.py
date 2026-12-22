@@ -37,10 +37,16 @@ def lanes(tmp_path):
     return d
 
 
-def put(lanes, rows="", allow=None):
+def ruled_of(allow):
+    """the closed list COORD would write for these allowlist lines: every database they name (a test of the subset rule passes ruled= itself)"""
+    return "".join(ln.split("\t")[0] + "\tQC\tOWNER 12-22\n" for ln in (allow or "").splitlines() if ln and not ln.startswith("#"))
+
+
+def put(lanes, rows="", allow=None, ruled=None):
     (lanes / "MERGED-DRC.tsv").write_text("# odb\trecord\tdir\tdie\telement\tverdict\tdetail\tdate\n" + rows)
     if allow is not None:
         (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text("# odb\tunit\tcoord_ref\tregistered_by\trecord12\n" + allow)
+        (lanes / "MDRC-WAIVER-RULED.tsv").write_text("# odb\tdie\tnote\n" + (ruled if ruled is not None else ruled_of(allow)))
     return lanes / "MERGED-DRC.tsv"
 
 
@@ -128,6 +134,7 @@ def index_with(tmp_path, monkeypatch, rows, allow):
     (coord / "lanes" / "MERGED-DRC.tsv").write_text(rows)
     if allow is not None:
         (coord / "lanes" / "MDRC-WAIVER-ALLOW.tsv").write_text(allow)
+        (coord / "lanes" / "MDRC-WAIVER-RULED.tsv").write_text(ruled_of(allow))
     monkeypatch.setattr(CH, "COORD", coord)
     monkeypatch.setattr(CH, "STATE", tmp_path)
     record = {"verdict": "SIGNED", "generated": "2026-12-10T00:00:00Z", "checks": {"merged_gds_drc": {"verdict": "NOT RUN"}}}
@@ -149,6 +156,7 @@ def test_the_counter_frees_a_waived_record_only_with_the_allowlist(tmp_path, mon
     index, rid = index_with(tmp_path / "ok", monkeypatch, "", None)
     (tmp_path / "ok" / "coord" / "lanes" / "MERGED-DRC.tsv").write_text(row(rec=rid))
     (tmp_path / "ok" / "coord" / "lanes" / "MDRC-WAIVER-ALLOW.tsv").write_text(allow_line(rec12=rid[:12]))
+    (tmp_path / "ok" / "coord" / "lanes" / "MDRC-WAIVER-RULED.tsv").write_text(ruled_of(allow_line()))
     assert {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"] is None        # waived + allowlisted: counted
     (tmp_path / "ok" / "coord" / "lanes" / "MERGED-DRC.tsv").write_text(row(rec=rid) + row(rec=rid, verdict="FAIL"))
     assert "merged-layout DRC pass missing" in {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"]
@@ -171,6 +179,7 @@ def test_the_publish_names_the_waived_units_as_their_own_number_and_drc_proven_d
     assert "MERGED-DRC WAIVED" not in base
     (lanes / "MERGED-DRC.tsv").write_text(row())
     (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text(allow_line())
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(ruled_of(allow_line()))
     S.write([item("a", odb_sha256=DB, record=REC)], cache, tmp_path, "now2")
     text = (lanes / "PUBLISHED-COUNT.txt").read_text()
     waived = [ln for ln in text.splitlines() if ln.startswith("MERGED-DRC WAIVED")]
@@ -238,6 +247,7 @@ def test_the_counter_gate_refuses_the_qc325_shape_without_a_direct_row(tmp_path,
     lanes = tmp_path / "coord" / "lanes"
     (lanes / "MERGED-DRC.tsv").write_text(row(rec=rid))
     (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text(allow_line(rec12=rid[:12], direct=None))
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(ruled_of(allow_line()))
     assert "merged-layout DRC pass missing" in {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"]
     (lanes / "COUNT-DIRECT.tsv").write_text("epyc10\t/srv/q/signoff.json\t%s\n" % rid[:12])
     assert {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"] is None
@@ -360,7 +370,63 @@ def test_an_explicit_direct_path_is_the_one_read(lanes, tmp_path):
 
 def test_the_queue_main_passes_the_hub_allowlist_to_pending():
     """wiring (source text, as the repo's other main() wiring tests): the queue's main builds the todo list with the hub allowlist"""
-    assert "pending(units, hub_rows(), reopen=reopened(holds), allow=hub_waiver_allow())" in (Path(__file__).resolve().parent / "merged_drc_queue.py").read_text()
+    assert "pending(units, hub_rows(), reopen=reopened(holds), allow=hub_waiver_allow(), ruled=hub_waiver_ruled())" in (Path(__file__).resolve().parent / "merged_drc_queue.py").read_text()
+
+
+
+# ---- R100 (2): the allowlist must be a subset of COORD's closed ruled list
+def test_a_waiver_for_a_database_outside_the_ruled_list_passes_nothing(lanes):
+    other = "d" * 64
+    p = put(lanes, row(), allow=allow_line(), ruled=ruled_of(allow_line(odb=other)))               # the list rules ANOTHER database
+    assert G.load_gate_passed(p) == set() and G.load_waived(p) == set() and G.waived_rows(p) == []
+    p = put(lanes, row(), allow=allow_line(), ruled="")                                            # an empty list
+    assert G.load_gate_passed(p) == set()
+    p = put(lanes, row(), allow=allow_line(), ruled=ruled_of(allow_line()))
+    assert G.passed((DB,), G.load_gate_passed(p))
+    p = put(lanes, row(), allow=allow_line(), ruled=ruled_of(allow_line(odb=other) + allow_line()))   # a longer list that includes it
+    assert G.passed((DB,), G.load_gate_passed(p))
+
+
+def test_a_missing_ruled_file_rules_nothing(lanes):
+    p = put(lanes, row(), allow=allow_line())
+    (lanes / "MDRC-WAIVER-RULED.tsv").unlink()
+    assert G.load_gate_passed(p) == set() and G.load_waiver_ruled(lanes / "MDRC-WAIVER-RULED.tsv") == set()
+
+
+@pytest.mark.parametrize("line", ["# " + "b" * 64, "bbbb", "B" * 64, "b" * 63, "b" * 65, " " + "b" * 64 + "x", "g" * 64, ""])
+def test_only_a_64_lower_hex_first_column_rules_a_database(line):
+    assert G.parse_waiver_ruled([line + "\tQC\n"]) == (set() if not line.strip() == "b" * 64 else {"b" * 64})
+    assert G.parse_waiver_ruled(["b" * 64 + "\tQC\n", "c" * 64 + "\n", "# x\n"]) == {"b" * 64, "c" * 64}
+
+
+def test_the_queue_does_not_treat_an_unruled_waiver_as_a_verdict(tmp_path):
+    import merged_drc_queue as Q
+    from test_coregds_pack_retry import unit
+    u = unit(tmp_path, "cbf_q00", DB)
+    u["record"] = REC
+    wrow = row().rstrip("\n").split("\t")
+    allow = G.parse_waiver_allow(allow_line().splitlines())
+    assert Q.pending([u], [wrow], allow=allow, ruled={DB}) == []                                   # ruled + allowlisted: a verdict
+    assert Q.pending([u], [wrow], allow=allow, ruled=set()) == [u]                                 # not ruled: measured as before
+    assert Q.pending([u], [wrow], allow=allow, ruled={"d" * 64}) == [u]
+    assert "ruled=hub_waiver_ruled()" in (Path(__file__).resolve().parent / "merged_drc_queue.py").read_text()
+
+
+def test_the_ruled_file_is_a_registered_count_input_and_ledger():
+    import count_inputs
+    import hub_coord
+    assert "lanes/MDRC-WAIVER-RULED.tsv" in count_inputs.INPUTS and "MDRC-WAIVER-RULED.tsv" in hub_coord.OPTIONAL_LEDGERS
+
+
+def test_the_ruled_match_is_the_whole_database_id_not_a_prefix_and_an_explicit_ruled_path_is_the_one_read(lanes, tmp_path):
+    near = DB[:12] + "d" * 52                                                                      # the same first 12 hex, another database
+    p = put(lanes, row(), allow=allow_line(), ruled=ruled_of(allow_line(odb=near)))
+    assert G.load_gate_passed(p) == set()
+    other = tmp_path / "elsewhere.tsv"
+    other.write_text(ruled_of(allow_line()))
+    p = put(lanes, row(), allow=allow_line(), ruled="")
+    assert G.load_gate_passed(p) == set()
+    assert G.passed((DB,), G.load_gate_passed(p, ruled_path=other)) and G.passed((DB,), G.load_waived(p, ruled_path=other)) and len(G.waived_rows(p, ruled_path=other)) == 1
 
 
 
@@ -392,3 +458,21 @@ def test_a_waiver_without_the_flag_passes_only_through_the_third_column(lanes):
     assert G.passed((DB,), G.load_gate_passed(p))                                               # the database id in the third column
     put_direct(lanes, "epyc10\t/srv/x/signoff.json\n")
     assert G.load_gate_passed(p) == set()
+
+
+# ---- a 64-hex value anywhere but the FIRST column never rules a database
+@pytest.mark.parametrize("line", ["QC\t" + "b" * 64, "note\tx\t" + "b" * 64, "\t" + "b" * 64, "- " + "b" * 64, "x " + "b" * 64 + "\tQC", "QC parent " + "b" * 64])
+def test_a_64_hex_outside_the_first_column_cannot_rule_a_database(lanes, line):
+    line = line.replace("b" * 64, DB)
+    assert G.parse_waiver_ruled([line + "\n"]) == set()
+    p = put(lanes, row(), allow=allow_line(), ruled=line + "\n")                                   # the ruled file names DB, but not in column 1
+    assert G.load_gate_passed(p) == set() and G.load_waived(p) == set() and G.waived_rows(p) == []
+
+
+def test_the_db_in_a_later_column_of_the_ruled_file_does_not_rule_it(lanes):
+    text = "# odb\tdie\tnote\n" + "e" * 64 + "\tQC\t" + DB + "\n"
+    p = put(lanes, row(), allow=allow_line(), ruled="")
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(text)
+    assert G.load_gate_passed(p) == set()
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text(DB + "\tQC\n")
+    assert G.passed((DB,), G.load_gate_passed(p))

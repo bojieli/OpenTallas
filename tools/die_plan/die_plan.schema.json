@@ -12236,7 +12236,8 @@
         "enum": [
          "tap",
          "start_stage",
-         "station"
+         "station",
+         "station_end"
         ]
        },
        "type": {

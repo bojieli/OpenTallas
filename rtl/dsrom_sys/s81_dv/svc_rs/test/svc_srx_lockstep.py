@@ -14,6 +14,11 @@ vectors and checks, beat by beat:
 Each SRXMUT negative control (1 tags not delayed, 2 load line one stage short, 3 tile 0 fill one stage short) must
 FAIL.  Usage: svc_srx_lockstep.py --root <repo> --work <dir> --srx 7 [--srxt <hex>] [--dut hdc|s81] [--mut 1,2,3] [--nstage 3]
 With --nstage 3 the end_cycle pair should match (the third buffer covers the back-to-back slip).
+SVC-LO-STG (SVC-LO-RTL 12-22): --srxa <int> gives the DUT per-tile taps of the relay trunk (engine SRXA, kit define
+OT_SVC_SRXA); --ref-current makes the reference the DUT's own configuration at SRXA 0, so nothing may move: every
+stream must match in value and cycle (strict lock-step required), also under --bub random input bubbles and across the
+--resets mid-run resets; SRXMUT 4 (the last tile's output wait one stage off) and 5 (the last tile's transposer bundle
+tapped one stage off its controls) join the controls and every control must break the lock-step.  run_svc_lo_stg.sh.
 """
 import argparse, json, os, random, re, shlex, subprocess, sys, hashlib
 from pathlib import Path
@@ -42,10 +47,14 @@ def vectors(d: Path, seed: int):
 
 
 def build(a, srx, mut, nkv, np_, ref=False):
+    cur = ref and a.ref_current          # --ref-current: the reference is the DUT's own form at SRXA 0 (shift 0)
+    if cur:
+        srx, ref = a.srx, False
+    srxa = 0 if (cur or not srx) else a.srxa
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_bub{a.bub}" if a.bub else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
@@ -58,6 +67,10 @@ def build(a, srx, mut, nkv, np_, ref=False):
         prm.update(SRXMUT=0, BANDX=band, BANDM=a.bandm, BANDT=a.bandt, BANDMUT=mut)
     if srx and a.srxt:
         prm["SRXT"] = f"1024'h{a.srxt}"
+    if srxa:
+        prm["SRXA"] = f"64'd{srxa}"
+    if a.bub:
+        prm["BUB"] = a.bub
     r = "/work/root"
     ys = ["rtl/hdc/v41x", "rtl/hdc", "rtl/dsrom_sys/s81_svc", "rtl/dsrom_sys/s81_dv"]
     files = ["rtl/hdc/v41x/ot_hdc_v41x_kreg.sv", "rtl/hdc/v41x/ot_hdc_v41x_attn_tile.sv",
@@ -101,14 +114,17 @@ def build(a, srx, mut, nkv, np_, ref=False):
     return tag
 
 
-def run(a, tag):
-    log = a.work / f"run_{tag}.log"
+def run(a, tag, rst=()):
+    # rst: ((cycle, cycles low), ...) mid-run resets (+rstat<i> / +rstlen<i> of the bench); the log gets its own name
+    sfx = "".join(f"_r{c}x{n}" for c, n in rst)
+    plus = "".join(f" +rstat{i}={c} +rstlen{i}={n}" for i, (c, n) in enumerate(rst))
+    log = a.work / f"run_{tag}{sfx}.log"
     dk = ["docker", "run", "--rm", "--memory", "8g", "--cpus", "1", "-u", f"{os.getuid()}:{os.getgid()}",
           "-v", f"{a.work}:/work/out", "-e", "HOME=/work/out", "-e", "CCACHE_DISABLE=1", "--entrypoint", "bash", a.image, "-c",
-          f"timeout 900 /work/out/obj_{tag}/Vtb +dir=/work/out/vec > /work/out/run_{tag}.log 2>&1"]
+          f"timeout 900 /work/out/obj_{tag}/Vtb +dir=/work/out/vec{plus} > /work/out/run_{tag}{sfx}.log 2>&1"]
     if not a.analyze_only:
         subprocess.run(dk, check=False)
-    ev = {"BSC": [], "BPV": [], "IJ": [], "IQ": [], "IKV": [], "IP": []}
+    ev = {"BSC": [], "BPV": [], "IJ": [], "IQ": [], "IKV": [], "IP": [], "RST": []}
     summ = {}
     for ln in log.read_text().splitlines():
         f = ln.split()
@@ -153,6 +169,10 @@ def main():
     ap.add_argument("--eng-xs", action="store_true", help="DUT only: +define+OT_SVC_ENG_XS (two kept engine stages; the SRX signature with n = SRX + 2); the reference stays as built")
     ap.add_argument("--tile-core", action="store_true", help="DUT only (needs --hcore, no --bandt): +define+OT_S81C_TILE_PAIR +define+OT_S81C_TILE_CORE, one tile sender and reset register per core (PAIR 3), 0 cycles: the DUT must keep the same shifts")
     ap.add_argument("--tile-mut", action="store_true", help="with --tile-core: negative control, core 3 never loaded; the run must report FAIL")
+    ap.add_argument("--srxa", type=int, default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
+    ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
+    ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
+    ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
     ap.add_argument("--image", default="verilator/verilator:v5.032")
     ap.add_argument("--analyze-only", action="store_true", help="read existing build/run logs without executing tools; requires a fresh --report")
     ap.add_argument("--report", type=Path, help="new report filename under --work (default lockstep.json)")
@@ -162,6 +182,10 @@ def main():
         sys.exit("--band needs --dut s81")
     if (a.tile_core and (a.dut != "s81" or not a.hcore or a.bandt)) or (a.tile_mut and not a.tile_core):
         sys.exit("--tile-core needs --dut s81 --hcore and no --bandt; --tile-mut needs --tile-core")
+    if a.srxa and (a.dut != "s81" or not a.bcast or a.band):
+        sys.exit("--srxa needs --dut s81 --bcast and no --band")
+    if a.resets and not a.ref_current:
+        sys.exit("--resets needs --ref-current")
     n = a.srx + ((a.band + 1 + a.bandt) if a.band else 0)     # scores +n (band: capture stages + output register)
     if a.eng_xs:
         if a.band or a.dut != "s81":
@@ -173,6 +197,8 @@ def main():
     # to its next II=2 slot. The tile then adds n and the optional merge stage.
     p_feed_shift = 2 * ((n + 1) // 2) if fixed_rt2_calendar else n
     npv = n + p_feed_shift + (a.bandm if a.band else 0)
+    if a.ref_current:
+        n = npv = p_feed_shift = 0                            # same form on both sides: nothing may move
     report = a.work / (a.report or Path("lockstep.json"))
     if a.analyze_only and (a.report is None or report.exists()):
         sys.exit("--analyze-only requires a fresh --report; existing verdicts are preserved")
@@ -188,7 +214,7 @@ def main():
         tags = list(ex.map(lambda sm: build(a, sm[0], sm[1], nkv, np_, sm[2]), [(0, 0, True)] + [(a.srx, m, False) for m in muts]))
     ref_tag = tags[0]
     ref, rs = run(a, ref_tag)
-    rec = dict(tool="svc_srx_lockstep.py", tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
+    rec = dict(tool="svc_srx_lockstep.py", srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
                ref=dict(tag=ref_tag, summary=rs, beats_sc=len(ref["BSC"]), beats_pv=len(ref["BPV"])), runs={})
     rec["analyze_only"] = a.analyze_only
     rec["p_feed_shift"] = p_feed_shift
@@ -208,11 +234,36 @@ def main():
                                 setcheck_errors=setchk, summary=s, compare=c)
     m0r = rec["runs"][tags[1]]
     caught = all(not r["data_equal"] for r in rec["runs"].values() if r["srxmut"])
+    rst_ok = True
+    if a.ref_current:
+        # the reference's own p stream moves with nothing here: compare() gave IP the score shift (0), as wanted.
+        # strict lock-step is required, and every mutant must break it
+        caught = all(not r["lockstep"] for r in rec["runs"].values() if r["srxmut"])
+        rec["mutants_break_data"] = {t: (not r["data_equal"]) for t, r in rec["runs"].items() if r["srxmut"]}
+        if a.resets:
+            length = ref["BPV"][-1][0] if ref["BPV"] else 0
+            rec["reset_pass"] = []
+            for scen in a.resets.split(";"):
+                rst = tuple((int(float(f) * length), int(c)) for f, c in (x.split(":") for x in scen.split(",")))
+                rr, sr = run(a, ref_tag, rst)
+                rd, sd = run(a, tags[1], rst)
+                cr = compare(rr, rd, 0, 0)
+                last = rst[-1][0] + rst[-1][1]
+                post = sum(1 for c, _ in rr["BSC"] if c > last), sum(1 for c, _ in rr["BPV"] if c > last)
+                ok = (all(v["ok"] for v in cr.values()) and len(rr["RST"]) == len(rst) and len(rd["RST"]) == len(rst)
+                      and post[0] > 0 and post[1] > 0)   # the set checker's shadow is not reset: reported only
+                rst_ok = rst_ok and ok
+                rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, beats_after_last_reset=post,
+                                              resets_seen=(len(rr["RST"]), len(rd["RST"])),
+                                              setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr))
     # PASS = every output / input stream bit-identical in value and order, the first job exactly +n / +2n, the bank-set
     # checker clean, every negative control breaks the data; strict per-beat lock-step (lockstep) is reported, not
     # required: with NSTAGE 2 back-to-back jobs the staging double buffer couples the front end to the later P.V drain
-    rec["status"] = "PASS" if (m0r["data_equal"] and m0r["first_job_shift_ok"] and caught and rec["ref"]["beats_pv"] > 0) else "FAIL"
+    rec["status"] = "PASS" if (m0r["data_equal"] and m0r["first_job_shift_ok"] and caught and rec["ref"]["beats_pv"] > 0
+                               and (not a.ref_current or (m0r["lockstep"] and rst_ok))) else "FAIL"
     report.write_text(json.dumps(rec, indent=1) + "\n")
+    if a.ref_current:
+        print("reset scenarios", [(r["resets"], r["lockstep"]) for r in rec.get("reset_pass", [])], "mutants", {t: (not r["lockstep"]) for t, r in rec["runs"].items() if r["srxmut"]})
     print("status", rec["status"], "data_equal", m0r["data_equal"], "strict_lockstep", m0r["lockstep"], "end_cycle",
           m0r["end_cycle"], "mutants_caught", caught,
           "sc/pv beats", rec["ref"]["beats_sc"], rec["ref"]["beats_pv"])

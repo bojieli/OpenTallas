@@ -308,10 +308,10 @@ def reopened(text):
             for k in re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2])}
 
 
-def pending(units, rows, since=G.SINCE, reopen=frozenset(), allow=None):
+def pending(units, rows, since=G.SINCE, reopen=frozenset(), allow=None, ruled=None):
     """units that need a merged DRC and have no verdict row yet; one per ODB.  A WAIVED row is a verdict only when it is in force (COORD-allowlisted, record-pinned, the latest of its
     database: merged_drc_gate.waived_in_force); any other WAIVED row decides nothing, so the database is still measured and a later FAIL can end a waiver.  allow = the parsed allowlist"""
-    inforce = {id(f) for f in G.waived_in_force(rows, allow or {})}
+    inforce = {id(f) for f in G.waived_in_force(rows, allow or {}, None, ruled)}      # ruled=None skips the closed-list test (callers without the hub file)
     rows = [r for r in rows if r[5] != G.WAIVED or id(r) in inforce]
     have = {x for r in rows if r[5] not in RETRYABLE for x in (r[0], r[1]) if x}
     out, seen = [], set()
@@ -591,6 +591,11 @@ def publish(results):
 def hub_rows():
     text = sh(HUB, "cat ~/coord/lanes/MERGED-DRC.tsv 2>/dev/null || true")
     return [f for f in (l.split("\t") for l in text.splitlines() if not l.startswith("#")) if len(f) >= 6]
+
+
+def hub_waiver_ruled():
+    """the hub's CLOSED list of ruled databases (lanes/MDRC-WAIVER-RULED.tsv), parsed; absent = empty = no waiver is a verdict"""
+    return G.parse_waiver_ruled(sh(HUB, "cat ~/coord/lanes/MDRC-WAIVER-RULED.tsv 2>/dev/null || true").splitlines())
 
 
 def hub_waiver_allow():
@@ -938,7 +943,7 @@ def main(argv=None):
         return 0
     live_prefetch(units)                  # one ssh round trip per host, ahead of the per-unit present()/has_def() scans below
     holds = hub_holds()
-    todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds), allow=hub_waiver_allow())
+    todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds), allow=hub_waiver_allow(), ruled=hub_waiver_ruled())
     skip = os.environ.get("MDRC_SKIP")       # records another lane judges and publishes itself (regex on <die>__<element>__<sha8>)
     if skip:
         todo = [u for u in todo if not re.search(skip, name_of(u))]

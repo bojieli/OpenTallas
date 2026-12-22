@@ -600,13 +600,13 @@ def test_added_markers_measured_after_route_fail_and_stay_failed_from_the_receip
 def test_need_table_grows_with_the_database():
     import route_bind as RB
     assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
-    assert RB.need_gb("iter0", 957_000_000) == 64 and RB.need_gb("check_drc", 3_600_000_000) > 64
+    assert RB.need_gb("iter0", 957_000_000) == 44 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
 def test_need_table_grows_with_the_database():
     import route_bind as RB
     assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
-    assert RB.need_gb("iter0", 957_000_000) == 64 and RB.need_gb("check_drc", 3_600_000_000) > 64
+    assert RB.need_gb("iter0", 957_000_000) == 44 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
 def test_a_reported_violation_still_fails_when_unbound(tmp_path):
@@ -1158,3 +1158,29 @@ def test_the_router_receipt_carries_the_open_and_checked_net_counts(tmp_path):
     src = (HERE / "route_bind.py").read_text()
     assert re.search(r'open_nets=o\["open"\], nets_checked=o\.get\("checked"\)[,)]', src)                       # check_only passes the open check's numbers
 
+
+
+# ---- 12-22 memory floor follows the measurement (COORD urgent): (database MB, peak GB) of finished `route_bind.py check` jobs, rc 0 / 1 / 3
+MEASURED_CHECK_PEAKS = [(107, 14.43), (110, 8.28), (113, 9.04), (132, 10.24), (132, 10.55), (189, 17.56), (493, 26.52), (674, 18.09), (674, 18.12), (829, 27.38), (829, 28.74), (829, 28.87), (848, 24.3), (848, 25.14), (848, 25.21), (849, 24.45), (867, 28.08), (867, 29.26), (933, 28.57), (949, 28.89), (987, 20.15), (987, 22.01), (992, 25.37), (997, 28.96), (998, 28.5), (1002, 25.93), (1003, 25.93), (1027, 27.81), (1049, 26.4), (1049, 28.27), (1053, 26.18), (1094, 27.25), (1169, 22.25), (1169, 22.65), (1169, 22.72), (1326, 29.63), (1326, 29.64), (1326, 31.38), (1326, 32.33), (1425, 35.31), (1567, 29.37), (1706, 35.29), (1789, 24.16), (1853, 39.45), (1902, 39.05), (1902, 39.68), (1913, 41.95), (1913, 42.97), (1943, 41.03), (1943, 41.19), (1943, 42.81), (2007, 38.51), (2082, 42.41), (2111, 43.55), (2315, 38.74)]
+
+
+def test_the_floor_has_a_clear_margin_over_every_measured_peak_and_is_not_inflated():
+    import route_bind as RB
+    for mb, peak in MEASURED_CHECK_PEAKS:
+        need = max(RB.need_gb(k, mb * 10 ** 6) for k in ("digest", "check_drc", "iter0"))
+        assert need >= 1.3 * peak, (mb, peak, need)          # a clear margin: never below the measured peak + 30 %
+        assert need <= 3.0 * peak or mb < 300, (mb, peak, need)    # and not the old 4-5x (64 / 128 GB for a 27 GB peak)
+
+
+def test_a_1094_mb_database_fits_a_72_gb_job_and_a_huge_one_still_asks_for_a_lot():
+    import route_bind as RB
+    for kind in ("digest", "check_drc", "iter0"):
+        assert RB.need_gb(kind, 1094 * 10 ** 6) <= 72
+    assert RB.need_gb("iter0", 2112 * 10 ** 6) <= 72 and RB.need_gb("iter0", 5_000_000_000) >= 128    # scaled by size above 2 GB
+
+
+def test_the_floor_never_falls_with_the_size():
+    import route_bind as RB
+    for kind in ("digest", "check_drc", "iter0"):
+        v = [RB.need_gb(kind, mb * 10 ** 6) for mb in range(1, 6000, 7)]
+        assert v == sorted(v), kind

@@ -50,6 +50,8 @@ def install(env, patch):
         raw["normalized"] = raw["v"] * 10
         if failing("normalize"):
             raise ValueError("deliberate normalize failure")
+        if failing("normfail"):                                   # a step reports a type it could not legalise (no crash)
+            return dict(steps=dict(landremap={"a": {"failed": "landing_remap boom"}}), changed={}, seconds={})
         return dict(steps={}, changed={}, seconds={})
 
     def g0(L, tree, plan, base, out, **kw):
@@ -402,3 +404,16 @@ def test_autoclean_guard_paths_do_not_change_gate_inputs(tmp_path):
     assert RG.RZ.env_inputs({}, [], set(), env, tmp_path / "gate") == before
     plan.write_text('{"changed": true}')
     assert RG.RZ.env_inputs({}, [], set(), env, tmp_path / "gate") != before
+
+
+def test_a_type_normalize_could_not_legalise_stops_the_gate_before_g0(w):
+    """S81-DSDV-DEAD 12-22: landremap failed after 37 s and G0 ran on for 97 minutes on a plan that could never be READY"""
+    w.fail("normfail")
+    rc, ran, rec = w.run()
+    assert rc == 1 and rec["verdict"] == "NOT-READY"
+    assert ran == ["apply", "normalize"], ran                  # g0 / pre / elab / bind never started
+    assert any("normalize could not legalise" in x for x in rec["why"])
+    assert rec["normalize"]["failed"] == {"landremap": ["a"]}
+    w.fail("normfail", False)
+    rc, ran, rec = w.run()                                     # the fork is kept: the rerun resumes at normalize and then goes on
+    assert (rc, rec["verdict"]) == (0, "READY") and ran[0] == "normalize" and "g0" in ran

@@ -1747,7 +1747,7 @@ SCHEMA = {
                                    "new_rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}}}},
                 "items": {"type": "array", "minItems": 1, "items": {
                     "type": "object", "additionalProperties": False, "required": ["class", "type", "path", "xy_um", "core"],
-                    "properties": {"class": {"enum": ["tap", "start_stage", "station"]}, "type": {"type": "string"},
+                    "properties": {"class": {"enum": ["tap", "start_stage", "station", "station_end"]}, "type": {"type": "string"},
                                    "path": {"type": "string"}, "name": {"type": "string"}, "xy_um": _xy,
                                    "core": {"type": "string"}}}}}},
         "budgets": {"type": "object", "additionalProperties": False, "properties": dict(

@@ -1432,7 +1432,7 @@ def part_depth(P):
 # plan outside partition_types; the whole partition_types too when the type's tree depends on other types: wavefront release, or
 # pipelined without reset.part_depth), the plan folder, cwd / OT_REPO_ROOT (repo-relative inputs) and the OT_* environment, plus reach.
 # Every caller gets a deep copy; a solve error is cached and raised again.  A Plan carrying bound native contracts (gen_phys installs
-# them on the Plan object) is never cached.  prewarm() solves many types in a fork pool sized to the cores and the free memory.
+# them on the Plan object) is never cached.  prewarm() solves many types in forked workers, as many as the cores and the measured memory allow.
 # OT_RESET_TREE_CACHE=0 turns the cache off (every call solves, as before).
 _XP_TREES = {}
 XP_STATS = {"hit": 0, "miss": 0, "pool": 0}
@@ -1546,9 +1546,25 @@ def for_type(P, tn, reach=None):
     return _with_export_seats(P, tn, copy.deepcopy(hit[1]))
 
 
+POOL_COW_FRAC = 0.25      # EPYC13-MEM 12-22: a fork worker's private memory grows with the PARENT heap (refcount writes copy the pages it
+#                           reads): measured 3.9 GB (11:20Z kernel task dump, pools cut short) and about 7 GB (14:12Z, estimated) per worker
+#                           of a 40.8 GB bind = 10-17 %; the flat 4 GB charge gave 65-96 workers and took the host twice
+
+
+def worker_charge_bytes(env=None, rss=None):
+    """-> the memory one fork worker is charged before any worker was measured: max($OT_RESET_POOL_GB or 4 GB,
+    $OT_RESET_POOL_COW_FRAC (0.25) x the parent's resident memory)"""
+    env = os.environ if env is None else env
+    from bind_emit_par import _rss_bytes
+    rss = _rss_bytes() if rss is None else rss
+    flat = float(env.get("OT_RESET_POOL_GB") or 4) * 2 ** 30
+    return int(max(flat, float(env.get("OT_RESET_POOL_COW_FRAC") or POOL_COW_FRAC) * rss))
+
+
 def pool_size(n_todo, env=None):
-    """RESET-TREE-CACHE-1124: workers = min(allocated CPUs, available/admitted memory per worker,
-    optional $OT_RESET_POOL_MAX, the types to solve); $OT_RESET_POOL_J sets it outright"""
+    """RESET-TREE-CACHE-1124: workers = min(allocated CPUs, available/admitted memory per worker (worker_charge_bytes),
+    optional $OT_RESET_POOL_MAX, the types to solve); $OT_RESET_POOL_J sets it outright.  A process with no memory reservation or
+    limit of its own (bind_emit_par.has_own_memory_limit) gets bind_emit_par.UNRESERVED_JOBS workers unless $OT_RESET_POOL_MAX is set."""
     env = os.environ if env is None else env
     if env.get("OT_RESET_POOL_J"):
         return max(1, min(int(env["OT_RESET_POOL_J"]), n_todo))
@@ -1558,10 +1574,97 @@ def pool_size(n_todo, env=None):
     limit = _mem_limit_bytes()
     if reserve:
         limit = min(limit or reserve << 30, reserve << 30)
-    available = max(0, limit - _rss_bytes()) / 2 ** 30 if limit is not None else 8
-    mem = int(available // float(env.get("OT_RESET_POOL_GB") or 4))
-    cap = positive_int(env.get("OT_RESET_POOL_MAX")) or cores
+    rss = _rss_bytes()
+    mem = int(max(0, limit - rss) // worker_charge_bytes(env, rss)) if limit is not None else 2
+    from bind_emit_par import unreserved_cap
+    cap = positive_int(env.get("OT_RESET_POOL_MAX")) or unreserved_cap(env) or cores   # no memory of its own: 4 workers, not the host
     return max(1, min(cores, mem, cap, n_todo))
+
+
+def _private_bytes(pid="self"):
+    """-> the memory only this process holds (Private_Dirty + Private_Clean + Swap of /proc/PID/smaps_rollup; RSS counts the pages
+    a fork still shares with its parent), None when it cannot be read"""
+    try:
+        n = 0
+        for ln in open("/proc/%s/smaps_rollup" % pid):
+            if ln.startswith(("Private_Dirty:", "Private_Clean:", "Swap:")):
+                n += int(ln.split()[1]) * 1024
+        return n
+    except (OSError, ValueError):
+        return None
+
+
+def _pool_free_bytes():
+    """-> the bytes this process tree may still take now (host MemAvailable and the cgroup limits, read live), None = unknown"""
+    from bind_emit_par import _mem_limit_bytes, _rss_bytes
+    limit = _mem_limit_bytes()
+    return None if limit is None else max(0, limit - _rss_bytes())
+
+
+_POOL_TICK_S = 1.0
+
+
+def _pool_child(conn, tn):
+    try:
+        out = _pool_one(tn)
+        conn.send((out[0], out[1], _private_bytes()))
+    finally:
+        conn.close()
+
+
+def _pool_run(todo, n, stats, charge=None):
+    """EPYC13-MEM 12-22: one fork per type, at most n at a time, and a new one only while the memory fits: every running worker is
+    charged est = max(charge, 1.25 x the largest private memory measured in any worker so far), minus what it already holds, and
+    the next start needs est more than that in _pool_free_bytes().  One worker always runs, so the pool never waits on memory it
+    cannot get.  A worker that dies (killed at a memory limit) yields None: the parent then solves that type itself when asked.
+    -> yields (tn, result or None); fills stats = {"peak_jobs", "peak_jobs_measured" (the most at a time once a worker was
+    measured), "worker_gb" (largest private memory measured in a worker), "died" (workers that ended without a result)}"""
+    import multiprocessing as _mp
+    from multiprocessing.connection import wait as _wait
+    ctx = _mp.get_context("fork")
+    charge = worker_charge_bytes() if charge is None else charge
+    stats.update(peak_jobs=0, peak_jobs_measured=0, worker_gb=0.0, died=0)
+    pending, live, held, seen, turn = list(todo), {}, {}, 0, 0
+    try:
+        while pending or live:
+            while pending and len(live) < n:
+                if live:
+                    est = max(charge, int(1.25 * seen))
+                    free = _pool_free_bytes()
+                    if free is not None and free - sum(max(0, est - held.get(c, 0)) for c in live) < est:
+                        break
+                rx, tx = ctx.Pipe(duplex=False)
+                proc = ctx.Process(target=_pool_child, args=(tx, pending[0]), daemon=True)
+                proc.start()
+                tx.close()
+                live[rx] = (proc, pending.pop(0))
+                stats["peak_jobs"] = max(stats["peak_jobs"], len(live))
+                if seen:
+                    stats["peak_jobs_measured"] = max(stats["peak_jobs_measured"], len(live))
+            for rx in _wait(list(live), timeout=_POOL_TICK_S):
+                proc, tn = live.pop(rx)
+                held.pop(rx, None)
+                try:
+                    _tn, res, priv = rx.recv()
+                except (EOFError, OSError):
+                    res, priv = None, None
+                    stats["died"] += 1
+                rx.close()
+                proc.join()
+                seen = max(seen, priv or 0)
+                yield tn, res
+            if live:                                    # one running worker measured per turn (smaps_rollup walks its page tables)
+                order = list(live)
+                rx = order[turn % len(order)]
+                turn += 1
+                priv = _private_bytes(live[rx][0].pid)
+                if priv:
+                    held[rx] = priv
+                    seen = max(seen, priv)
+            stats["worker_gb"] = round(seen / 2 ** 30, 2)
+    finally:
+        for proc, _tn in live.values():
+            proc.terminate()
 
 
 _POOL_PLAN = []
@@ -1605,17 +1708,16 @@ def prewarm(P, types, jobs=None):
             except Exception:  # noqa: BLE001 - cached, raised again to the caller that asks
                 pass
         return {"todo": len(todo), "jobs": 1, "seconds": round(_time.time() - t0, 1)}
-    import multiprocessing as _mp
     _POOL_PLAN[:] = [P]
+    stats = {}
     try:
-        with _mp.get_context("fork").Pool(n) as pool:
-            for tn, res in pool.imap_unordered(_pool_one, todo):
-                if res is not None:
-                    _XP_TREES[keys[tn]] = res
-                    XP_STATS["pool"] += 1
+        for tn, res in _pool_run(todo, n, stats):
+            if res is not None:
+                _XP_TREES[keys[tn]] = res
+                XP_STATS["pool"] += 1
     finally:
         _POOL_PLAN[:] = []
-    return {"todo": len(todo), "jobs": n, "seconds": round(_time.time() - t0, 1)}
+    return dict({"todo": len(todo), "jobs": n, "seconds": round(_time.time() - t0, 1)}, **stats)
 
 
 def cache_report():
@@ -4385,3 +4487,11 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def prewarm_note(st):
+    """-> the tail of a prewarm log line: the most workers at a time, the largest private memory measured in one, and died=N
+    (workers that ended without a result, for example killed at a memory limit: the parent solves those types on demand)"""
+    if "died" not in st:
+        return ""
+    return f" (at most {st['peak_jobs']} at a time, {st['worker_gb']} GB per worker, died={st['died']})"

@@ -168,3 +168,48 @@ def test_uncovered_type_is_untouched(monkeypatch):
     p = _cov_plan([("clk_t1", (30.0, 30.0))], {"u_core": (80.0, 80.0, 120.0, 120.0)})
     _cov_env(monkeypatch, p, {"clk_t1": [(30.0, 35.0)]})
     assert A.resite_covered(p, p, dict(partition_types=p.types), "ty") == []
+
+
+def test_explicit_core_taps_are_never_covered_or_moved(monkeypatch):
+    # explicit table: a core clock pin tap sits inside its own core (kind "core"); clk_t1 is the one tap the moved core covers
+    import schema as S
+    p = _cov_plan([], {"u_core": (80.0, 80.0, 120.0, 120.0)})
+    p.types["ty"]["clock"] = dict(tap_mode="explicit", taps=[
+        dict(name="u_core.clk", xy=[100.0, 100.0], kind="core"), dict(name="clk_t1", xy=[100.0, 110.0])])
+    _cov_env(monkeypatch, p, {"clk_t1": [(135.0, 100.0)]})
+    monkeypatch.setattr(S, "core_taps", lambda P, tn: [])
+    raw = dict(partition_types=p.types)
+    assert A.covered(p, "ty") == ["clk_t1"]                          # the core tap is not judged
+    moves = A.resite_covered(p, p, raw, "ty", step=0.054)
+    assert [m["tap"] for m in moves] == ["clk_t1"]
+    rows = {e["name"]: e["xy"] for e in raw["partition_types"]["ty"]["clock"]["taps"]}
+    assert rows["u_core.clk"] == [100.0, 100.0]                      # the core tap stays on its core's clock pin
+
+
+def test_a_moved_tap_is_not_served_the_covered_tap_error_of_the_process_cache(monkeypatch):
+    """reset_tree.for_type caches by digests memoised on the plan: after a covered tap is moved (S_reset_cache), the same process solves the edited plan; a truly covered tap still refuses"""
+    import types as _t
+    import reset_tree as RT
+    RT.cache_clear()
+    monkeypatch.setattr(RT, "_CBC", _t.SimpleNamespace(reset_hop_cap_um=lambda plan=None: 405.0))
+    solves = []
+
+    def uncached(P, tn, reach=None):
+        solves.append(P.raw["partition_types"][tn]["tap_xy"])
+        if P.raw["partition_types"][tn]["tap_xy"] == [10.0, 10.0]:             # the tap sits under a core
+            raise ValueError("ty: tap t0 is covered by a core")
+        return {"relays": [], "tap": P.raw["partition_types"][tn]["tap_xy"]}
+    monkeypatch.setattr(RT, "for_type_uncached", uncached)
+    monkeypatch.setattr(RT, "_with_export_seats", lambda P, tn, T: T)
+    P = _t.SimpleNamespace(path=None, raw={"partition_types": {"ty": {"tap_xy": [10.0, 10.0]}}}, types={"ty": {}})
+    for _ in range(2):
+        with pytest.raises(ValueError, match="covered by a core"):
+            RT.for_type(P, "ty")
+    assert len(solves) == 1                                                       # the error is cached while nothing changed
+    A.S_reset_cache(P)
+    with pytest.raises(ValueError, match="covered by a core"):                    # truly still covered: refuses again
+        RT.for_type(P, "ty")
+    P.raw["partition_types"]["ty"]["tap_xy"] = [20.0, 10.0]                       # the tap is moved to a free place
+    A.S_reset_cache(P)
+    assert RT.for_type(P, "ty")["tap"] == [20.0, 10.0]                            # same process: solved, not the cached error
+    RT.cache_clear()

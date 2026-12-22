@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import zlib
 import shlex
 import subprocess
 import sys
@@ -131,6 +132,23 @@ def _gate():
     raise RuntimeError("merged_drc_gate.py not found beside %s or in ../autopilot" % here)
 
 
+def stored_mgd_need(e):
+    """OWNER 11-30: the record sha of a stored sign-off that counts only with a merged-DRC PASS, else None.  The store's scan fields never carried
+    it, so every stored record of a new macro block counted without the check (RECORDS 12-01).  Only records generated since the rule are decoded."""
+    gen = str((e.get("scan") or {}).get("generated") or e.get("generated") or "")
+    if not re.match(r"\d{4}-\d{2}-\d{2}", gen):
+        return e["id"]            # no readable date: the rule's start cannot be ruled out, so the record needs the check (fail closed; the hub's flat copy let it count)
+    if gen < "2026-11-29":
+        return None
+    try:
+        record = unblob(e.get("signoff_json"))
+    except (OSError, ValueError, TypeError, AttributeError, EOFError, zlib.error):
+        record = None
+    if not isinstance(record, dict):
+        return e["id"]            # the blob cannot be decoded: whether it needs the check cannot be told, so it needs it (fail closed)
+    return e["id"] if _gate().mgd_needed(record) else None
+
+
 def load_records(store=None, eligible=None):
     """-> (records, pins): one scan-format record per alias (the same dicts scan_host returned, so RETIRED / COUNT-REVOKED /
     COUNT-CREDIT keep working on their host:path keys) and pins {(scan_host, pins_path): stored pin table}.  No host is read."""
@@ -158,11 +176,14 @@ def load_records(store=None, eligible=None):
             except (OSError, EOFError, ValueError):
                 own = None
             odb_sha = gate.record_db_sha(own, e.get("id") or "", sidecar)
+        need = stored_mgd_need(e)
         for a in e.get("aliases") or [e["origin"]]:
             h, ap = _alias_split(a)
             r = dict(s, path=ap, scan_host=h, store_id=e["id"], archive=e.get("archive"), netlist_sha=e.get("netlist_sha"))
             if odb_sha:
                 r["odb_sha"] = odb_sha
+            if need:
+                r["mgd_need"] = need
             r.setdefault("versioned", bool(r.get("src_commit") and r.get("flow_tag")))
             recs.append(r)
             if p is not None and r.get("pins_path"):

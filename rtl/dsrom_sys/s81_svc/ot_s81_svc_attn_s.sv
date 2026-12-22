@@ -85,6 +85,17 @@ module ot_s81_svc_attn_s #(
     // transposer pins (fill words trimmed to the tile's dims, raw q.k word of its lane).  0 = one shared chain.
     parameter integer SRX = 0,
     parameter [1023:0] SRXT = 1024'd0,
+    // SVC-LO-STG (SVC-LO-RTL 12-22, opt-in; 0 = as built; needs SRX >= 2, TREP != 0, V 1, TEXT 0, BANDX 0): PER-TILE TAPS
+    // of the relay tree.  4 bits per tile k at [k*4 +: 4] = a_k (1 .. SRX; 0 = SRX): tile k's subsystem (transposer,
+    // tile, load / issue controls and load word) takes stage a_k of the tree instead of stage SRX, and its outputs
+    // {ov, oy, oflt} wait SRX - a_k kept stages (g_v1.g_xsc[k].g_s[1 ..]) ahead of the merges and score lanes.  Each
+    // tile is a function of its own inputs only, so every tile output lands on the same edge as with a_k = SRX: the
+    // tags, the guards, sc_* / pv_* and every handshake are unchanged, cycle for cycle (bench svc_srx_lockstep.py
+    // --srxa).  What moves is where the registers can sit: a tile near the staging SRAM taps an early stage and the
+    // trunk register of stage j keeps only the bits of the tiles with a_k >= j, so no stage is a pure delay beside
+    // the source.  With SRXA != 0 the load word rides the same tree (g_srx.g_lt.g_st[j].g_n[L].g_r, leader table
+    // SRXT) instead of the one shared u_ld line.
+    parameter [63:0] SRXA = 64'd0,
     // SVC-BCAST-STAGE (rc16, 11-23, opt-in; 0 = as built; V = 1, TEXT = 0 and BANDX = 0 only, else ignored): PER-TILE copies of
     // the broadcast tile controls.  The E1 load / issue controls {ld_v, iv} (reset) and {ld_mode, ld_w2v, ld_bank,
     // ibank, ld_grp} were ONE register each driving every tile (S81 svc: e_iv / e_ibank one driver to all 32 head
@@ -96,7 +107,9 @@ module ot_s81_svc_attn_s #(
     // after release (every control is reset or idle), so the outputs are unchanged.
     parameter integer TREP = `OT_SVC_TREP_D,
     parameter integer SRXMUT = 0,      // SRX bench negative controls: 1 = output tags not delayed, 2 = load / issue line one
-                                       //   stage short, 3 = tile 0's fill rows one stage short (controls on time)
+                                       //   stage short, 3 = tile 0's fill rows one stage short (controls on time),
+                                       //   4 = the last tile's output wait one stage off (SRXA), 5 = the last tile's
+                                       //   transposer bundle tapped one stage off its controls (SRXA)
     // S81 svc BAND (HARD-S81-SVC-1 11-13, COORD "svc option A", R-CAP-3 point 2; opt-in, 0 = as built): every tile's
     // transposer + head-group tile + p.v merge become ONE module ot_s81_svc_band (u_eng.g_tr[k].g_xb.u_band) with a
     // registered boundary both ways, so the die plan can cut the svc tile into band partitions.  The band captures the
@@ -233,6 +246,14 @@ module ot_s81_svc_attn_s #(
         if (SRX != 0 && (SRX < 0 || SRX > 16 || TRX == 0 || REPL < 2 || NSTAGE < 2 || S != 1 || V != 1 || TEXT != 0 ||
                          PHYS != 0 || NT > 16)) begin : g_bad_srx
             initial $error("ot_hdc_v41x_attn_s: SRX 1..16 needs TRX 1, REPL 2, NSTAGE 2, S 1, V 1, TEXT 0, PHYS 0, NT <= 16");
+        end
+        if (SRXA != 64'd0 && (SRX < 2 || TREP == 0 || V != 1 || TEXT != 0 || BANDX != 0)) begin : g_bad_srxa
+            initial $error("ot_s81_svc_attn_s: SRXA needs SRX >= 2, TREP != 0, V 1, TEXT 0, BANDX 0");
+        end
+        for (genvar gc = 0; gc < NT; gc = gc + 1) begin : g_chk_srxa   // own genvar: gk is declared further down (slang: use before declaration)
+            if (SRXA != 64'd0 && SRXA[gc*4 +: 4] > SRX) begin : g_bad
+                initial $error("ot_s81_svc_attn_s: SRXA tap must be 1 .. SRX (0 = SRX)");
+            end
         end
         if (BANDX != 0 && (SRX < 1 || TRX == 0 || REPL < 2 || TILE_S == 0 || MFAN == 0 || TD != 32 || H != 8 ||
                            SRXMUT == 3)) begin : g_bad_band
@@ -752,6 +773,7 @@ module ot_s81_svc_attn_s #(
     wire [BW-1:0]     z_ld_bank, z_ibank;
     wire [7:0]        z_ld_grp;
     wire [PWORDS*TD*16-1:0] z_ldw;
+    wire [NT*PWORDS*TD*16-1:0] zt_ldw;   // per-tile load word (SRXA 0: the shared z_ldw)
     // SVC-BCAST-STAGE: per-tile control copies and reset relays (TREP 0: the shared z_* / rst_n)
     localparam bit TR_ON = (TREP != 0) && (V == 1) && (TEXT == 0) && (BANDX == 0);
     wire [NT-1:0]    zt_ld_v, zt_ld_mode, zt_ld_w2v, zt_iv, zt_rn;
@@ -798,11 +820,40 @@ module ot_s81_svc_attn_s #(
         localparam integer SRXL = (SRXMUT == 2) ? SRX - 1 : SRX;
         ot_hdc_v41x_vdly #(.D(SRXL)) u_lv (.clk(clk), .rst_n(rst_n), .d(e_ld_v), .q(z_ld_v));
         ot_hdc_v41x_vdly #(.D(SRX)) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(z_iv));
-        ot_hdc_v41x_dly #(.W(2 + 2*BW + 8 + PWORDS*TD*16), .D(SRXL)) u_ld (.clk(clk),
+        // (SRXA != 0: the shared line carries nothing; the tiles take g_lt and their own g_trep copies)
+        ot_hdc_v41x_dly #(.W(2 + 2*BW + 8 + PWORDS*TD*16), .D((SRXA != 64'd0) ? 0 : SRXL)) u_ld (.clk(clk),
             .d({e_ld_mode, e_ld_w2v, e_ld_bank, e_ibank, e_ld_grp, ldw_c}),
             .q({z_ld_mode, z_ld_w2v, z_ld_bank, z_ibank, z_ld_grp, z_ldw}));
+        // SVC-LO-STG: the load word on the relay tree (same leader table as the transposer bundle), tapped per tile
+        localparam integer LDW = PWORDS*TD*16;
+        if (SRXA != 64'd0) begin : g_lt
+            wire [(SRX + 1)*NT*LDW-1:0] lw;
+            for (gk = 0; gk < NT; gk = gk + 1) begin : g_s0
+                assign lw[gk*LDW +: LDW] = ldw_c;
+            end
+            for (gs = 1; gs <= SRX; gs = gs + 1) begin : g_st
+                for (gk = 0; gk < NT; gk = gk + 1) begin : g_n
+                    localparam integer L = SRXT[(gk*16 + gs - 1)*4 +: 4];
+                    if (L == gk) begin : g_r
+                        reg [LDW-1:0] w;
+                        always @(posedge clk) w <= lw[((gs - 1)*NT + gk)*LDW +: LDW];
+                        assign lw[(gs*NT + gk)*LDW +: LDW] = w;
+                    end else begin : g_m
+                        assign lw[(gs*NT + gk)*LDW +: LDW] = lw[(gs*NT + L)*LDW +: LDW];
+                    end
+                end
+            end
+            for (gk = 0; gk < NT; gk = gk + 1) begin : g_tap
+                localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];
+                localparam integer AL = (SRXMUT == 2) ? ((A > 1) ? A - 1 : A + 1) : A;
+                assign zt_ldw[gk*LDW +: LDW] = lw[(AL*NT + gk)*LDW +: LDW];
+            end
+        end else begin : g_lt0
+            assign zt_ldw = {NT{z_ldw}};
+        end
     end else begin : g_srx0
         assign srx_sv = 1'b0;
+        assign zt_ldw = '0;
         assign z_ld_v = e_ld_v; assign z_ld_mode = e_ld_mode; assign z_ld_w2v = e_ld_w2v; assign z_iv = e_iv;
         assign z_ld_bank = e_ld_bank; assign z_ibank = e_ibank; assign z_ld_grp = e_ld_grp; assign z_ldw = '0;
     end endgenerate
@@ -852,8 +903,10 @@ module ot_s81_svc_attn_s #(
                 wire [TD*18-1:0] qk_x;
                 wire [SRXW-1:0]  zo;               // SRX > 0: this tile's stage-SRX bundle
                 if (SRX > 0) begin : g_bz
-                    assign zo = srx_sv[(SRX*NT + gk)*SRXW +: SRXW];
-                    wire [SRXW-1:0] zf_m = srx_sv[((SRX - 1)*NT + gk)*SRXW +: SRXW];   // SRXMUT 3 only
+                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];   // SVC-LO-STG tap
+                    localparam integer AZ = (SRXMUT == 5 && gk == NT - 1) ? ((A < SRX) ? A + 1 : A - 1) : A;
+                    assign zo = srx_sv[(AZ*NT + gk)*SRXW +: SRXW];
+                    wire [SRXW-1:0] zf_m = srx_sv[((A - 1)*NT + gk)*SRXW +: SRXW];   // SRXMUT 3 only
                     wire [NL*ROWW-1:0] zf = ((SRXMUT == 3) && (gk == 0)) ? zf_m[20 + 2*NL +: NL*ROWW] : zo[20 + 2*NL +: NL*ROWW];
                     wire [NL*ROWW-1:0] zq = zo[20 + 2*NL + NL*ROWW +: NL*ROWW];
                     wire [NL-1:0]      zqp = zo[20 + NL +: NL];
@@ -992,13 +1045,14 @@ module ot_s81_svc_attn_s #(
                     ot_hdc_v41x_kreg #(.W(TRC), .R(0)) u_c (.clk(clk), .rst_n(rst_n),
                         .d({n_ld_mode, n_ld_w2v, n_ld_bank, n_ibank, n_ld_grp}), .q(cq));
                 end else begin : g_sx
-                    localparam integer SRXL_T = (SRXMUT == 2) ? SRX - 1 : SRX;
+                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];   // SVC-LO-STG tap (0: SRX)
+                    localparam integer SRXL_T = (SRXMUT == 2) ? ((SRXA != 64'd0 && A == 1) ? A + 1 : A - 1) : A;
                     ot_hdc_v41x_vdly #(.D(SRXL_T)) u_lv (.clk(clk), .rst_n(rst_n), .d(e_ld_v), .q(zt_ld_v[gk]));
 `ifdef OT_SVC_TREP_MUT
                     // bench negative control only: tile 0's issue-valid line one stage long
-                    ot_hdc_v41x_vdly #(.D(SRX + ((gk == 0) ? 1 : 0))) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(zt_iv[gk]));
+                    ot_hdc_v41x_vdly #(.D(A + ((gk == 0) ? 1 : 0))) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(zt_iv[gk]));
 `else
-                    ot_hdc_v41x_vdly #(.D(SRX)) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(zt_iv[gk]));
+                    ot_hdc_v41x_vdly #(.D(A)) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(zt_iv[gk]));
 `endif
                     wire [TRC-1:0] cs [0:SRXL_T];
                     assign cs[0] = {e_ld_mode, e_ld_w2v, e_ld_bank, e_ibank, e_ld_grp};
@@ -1037,8 +1091,15 @@ module ot_s81_svc_attn_s #(
         assign ck_ld_bank = g_tr[0].g_xb.u_band.l_bank; assign ck_iv = g_tr[0].g_xb.u_band.i_v;
         assign ck_ibank = g_tr[0].g_xb.u_band.i_bank;   assign ck_eib = g_tr[0].g_xb.u_band.eib;
     end else begin : g_ck0
-        assign ck_ld_v = z_ld_v; assign ck_ld_w2v = z_ld_w2v; assign ck_ld_mode = z_ld_mode; assign ck_ld_grp = z_ld_grp;
-        assign ck_ld_bank = z_ld_bank; assign ck_iv = z_iv; assign ck_ibank = z_ibank; assign ck_eib = e_ib[TD*18-1:0];
+        if (SRXA != 64'd0) begin : g_a     // SVC-LO-STG: tile 0's own lines (the shared z_* carry nothing)
+            assign ck_ld_v = zt_ld_v[0]; assign ck_ld_w2v = zt_ld_w2v[0]; assign ck_ld_mode = zt_ld_mode[0];
+            assign ck_ld_grp = zt_ld_grp[7:0]; assign ck_ld_bank = zt_ld_bank[BW-1:0]; assign ck_iv = zt_iv[0];
+            assign ck_ibank = zt_ibank[BW-1:0];
+        end else begin : g_z
+            assign ck_ld_v = z_ld_v; assign ck_ld_w2v = z_ld_w2v; assign ck_ld_mode = z_ld_mode; assign ck_ld_grp = z_ld_grp;
+            assign ck_ld_bank = z_ld_bank; assign ck_iv = z_iv; assign ck_ibank = z_ibank;
+        end
+        assign ck_eib = e_ib[TD*18-1:0];
     end endgenerate
     integer sck_blkset [0:BD-1];
     integer sck_rdset, sck_rdset2, sck_issset, sck_issset_d, sck_issset_dd, e_ld_set, e_iset;
@@ -1050,6 +1111,7 @@ module ot_s81_svc_attn_s #(
     reg [TD-1:0] sck_ipad [0:63];
     integer sck_n = 0, sck_i, sck_h, sck_k, sck_d, sck_c, sck_g;
     integer sck_lq [0:15], sck_iq [0:15];
+    localparam integer SCK_A = (SRXA[3:0] == 4'd0) ? SRX : SRXA[3:0];   // tile 0's tap (SRXA 0: SRX)
     integer sck_q;
     always @(posedge clk) begin
         for (sck_q = 15; sck_q > 0; sck_q = sck_q - 1) begin sck_lq[sck_q] <= sck_lq[sck_q - 1]; sck_iq[sck_q] <= sck_iq[sck_q - 1]; end
@@ -1075,9 +1137,9 @@ module ot_s81_svc_attn_s #(
         // (SRX: the tile side, SRX edges after the E1 register; the set ids ride the same delay)
         // (BANDX: the band's own time base, one edge after the SRX stage -- its captured load / issue line and operand)
         sck_w[(sck_n + 2) % 64] = {ck_ld_v, ck_ld_w2v, ck_ld_mode, ck_ld_grp, ck_ld_bank};
-        sck_wset[(sck_n + 2) % 64] = (SRX > 0) ? sck_lq[SRX - 1 + BANDX] : e_ld_set;
+        sck_wset[(sck_n + 2) % 64] = (SRX > 0) ? sck_lq[SCK_A - 1 + BANDX] : e_ld_set;
         sck_ib[sck_n % 64] = {ck_iv, ck_ibank};
-        sck_iset[sck_n % 64] = (SRX > 0) ? sck_iq[SRX - 1 + BANDX] : e_iset;
+        sck_iset[sck_n % 64] = (SRX > 0) ? sck_iq[SCK_A - 1 + BANDX] : e_iset;
         for (sck_k = 0; sck_k < TD; sck_k = sck_k + 1) sck_ipad[sck_n % 64][sck_k] = ck_eib[sck_k*18 + 17];
         // writes visible from this cycle
         if (sck_w[sck_n % 64][BW+10]) begin
@@ -1147,17 +1209,42 @@ module ot_s81_svc_attn_s #(
                 assign p_ibank[gk*BW +: BW] = zt_ibank[gk*BW +: BW];
                 assign p_ib[gk*TD*18 +: TD*18] = e_ib[gk*TD*18 +: TD*18];
             end
+            // SVC-LO-STG: tile k's outputs wait SRX - a_k stages (SRXA 0: none, c_* = p_*)
+            wire [NT-1:0]      c_ov;
+            wire [NT*H*32-1:0] c_y;
+            wire [NT*H-1:0]    c_f;
+            for (gk = 0; gk < NT; gk = gk + 1) begin : g_xsc
+                localparam integer A = (SRX == 0 || SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];
+                localparam integer C0 = SRX - A;
+                localparam integer C = (SRXMUT == 4 && gk == NT - 1) ? ((C0 > 0) ? C0 - 1 : 1) : C0;
+                wire [(C + 1)*(H*32 + H)-1:0] cy;
+                wire [C:0] cv;
+                assign cy[0 +: H*32 + H] = {p_f[gk*H +: H], p_y[gk*H*32 +: H*32]};
+                assign cv[0] = p_ov[gk];
+                for (gs = 1; gs <= C; gs = gs + 1) begin : g_s
+                    reg [H*32+H-1:0] y;
+                    reg              v;
+                    always @(posedge clk) y <= cy[(gs - 1)*(H*32 + H) +: H*32 + H];
+                    always @(posedge clk or negedge rst_n)
+                        if (!rst_n) v <= 1'b0;
+                        else v <= cv[gs - 1];
+                    assign cy[gs*(H*32 + H) +: H*32 + H] = y;
+                    assign cv[gs] = v;
+                end
+                assign {c_f[gk*H +: H], c_y[gk*H*32 +: H*32]} = cy[C*(H*32 + H) +: H*32 + H];
+                assign c_ov[gk] = cv[C];
+            end
 `ifdef OT_SVC_ENG_XS
             for (gk = 0; gk < NT; gk = gk + 1) begin : g_xso
-                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rst_n), .d(p_ov[gk]), .q(t_ov[gk]));
+                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rst_n), .d(c_ov[gk]), .q(t_ov[gk]));
                 for (gh = 0; gh < 2; gh = gh + 1) begin : g_h
                     ot_hdc_v41x_kreg #(.W((H/2)*32 + H/2), .R(0)) u_y (.clk(clk), .rst_n(rst_n),
-                        .d({p_f[gk*H + gh*(H/2) +: H/2], p_y[(gk*H + gh*(H/2))*32 +: (H/2)*32]}),
+                        .d({c_f[gk*H + gh*(H/2) +: H/2], c_y[(gk*H + gh*(H/2))*32 +: (H/2)*32]}),
                         .q({t_f[gk*H + gh*(H/2) +: H/2], t_y[(gk*H + gh*(H/2))*32 +: (H/2)*32]}));
                 end
             end
 `else
-            assign t_ov = p_ov; assign t_y = p_y; assign t_f = p_f;
+            assign t_ov = c_ov; assign t_y = c_y; assign t_f = c_f;
 `endif
         end else begin : g_vm
             // sub-beat sequencer: e_iv starts V sub-beats (beats are >= V cycles apart: vbusy)
@@ -1216,7 +1303,7 @@ module ot_s81_svc_attn_s #(
         end
         for (gk = 0; gk < NTQ; gk = gk + 1) begin : g_t
             localparam integer SL = gk % S;
-            wire [PWORDS*TD*16-1:0] ldw = (SRX > 0) ? z_ldw : (TR_ON ? zt_ld_mode[gk] : e_ld_mode) ? e_p_w :
+            wire [PWORDS*TD*16-1:0] ldw = (SRX > 0) ? zt_ldw[(gk % NT)*PWORDS*TD*16 +: PWORDS*TD*16] : (TR_ON ? zt_ld_mode[gk] : e_ld_mode) ? e_p_w :
                                                 (PWORDS*TD*16)'(e_q_w[SL*TD*16 +: TD*16]);
             wire          b_ov;
             wire [H*32-1:0] b_y;
