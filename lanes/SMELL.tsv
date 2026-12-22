@@ -8323,3 +8323,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797955204	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/nd2	?	nd2	netdiff2.json	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	SIGN-HEAD
 1797955204	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/passes/sle_fw_v1__clf58b4dfb/p2	?	sle_fw_v1__clf58b4dfb	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797955204	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbf_q01_s2	?	cbf_q01_s2	base.drc	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797956104	/srv/opentallas-scratch2/claude/SIGN-KV2/units/kv3_io_ft_v1	?	kv3_io_ft_v1	truth	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	COORD
+1797956104	/srv/opentallas-scratch2/claude/SIGN-S81-1222/slice_station__t17/rec	?	rec	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-S81-1222
