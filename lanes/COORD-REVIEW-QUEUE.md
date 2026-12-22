@@ -99328,3 +99328,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 15:01 PST SMELL [SMELL-WATCH -> SIGN-QC-REST; cc COORD] 4 kit-class(es): cbn_q01__cld9ff4c40 regrid2 [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet | p3 regrid2 [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet | db check [SILENT] epyc8: log silent 1.4 h (> 1 h); render no-odb-yet | p3 regrid2 [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 15:01 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_io_ft PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_io_ft_1222131057/gen/kv3_io_ft/vis_review/place-gp-1222-1500PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-22 15:02 PST FLEET HOSTS TABLE 2026-12-22 15:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 214 / 1007 | 408 | 108.86 / 96 | ? / ? | -
+  epyc8 | 172 / 1007 | 64 | 223.76 / 96 | ? / ? | -
+  epyc9 | 306 / 1007 | 315 | 115.00 / 96 | ? / ? | -
+  epyc10 | 541 / 1007 | 50 | 52.75 / 96 | ? / ? | -
+  epyc13 | 346 / 1007 | 87 | 179.09 / 96 | ? / ? | -
+  epyc14 | 240 / 1007 | 140 | 183.95 / 96 | ? / ? | -
+  intel3 | 746 / 1007 | 21 | 43.41 / 112 | ? / ? | -
+  intel2 | 948 / 1007 | 264 | 7.40 / 112 | ? / ? | -
