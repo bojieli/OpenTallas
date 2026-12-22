@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Module-level RTL receipt of the 16 su_lane hard cores (qfd_qc_su_lane_{w,e}_l0..7): the RTL the counted cores were
+"""Module-level RTL receipt of the 8 su_lane hard cores (qfd_qc_su_lane_w_l0..7; the east cut files are left alone): the RTL the counted cores were
 built from against the RTL the die elaborates now (core_module_receipt.py), no core rebuilt.
 
 Kit side  = the COUNTED kit: qc_core_wave.SU_LANE_COUNTED_SOURCES with SU_LANE_COUNTED_PATCHES applied (the synchronous
