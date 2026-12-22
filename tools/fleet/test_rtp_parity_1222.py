@@ -198,3 +198,18 @@ def test_a_kv_pc_record_needs_a_passing_clock_pin_check(tmp_path):
             dict(top="kv3_pcx", odb_sha="d" * 64), dict(top="kv3_pc", odb_sha="e" * 64)]
     kept, gone = R.split_pc_unchecked(recs, f)
     assert [r["odb_sha"][0] for r in kept] == ["a", "d"] and len(gone) == 4          # a: pass; kv3_pcx is no PC; b fail, c pass-then-fail, d never checked, e fail-then-pass (any FAIL holds)
+
+
+# 9. lanes/SIGNED-EXCLUDE.tsv: a unit with a measured defect leaves the signed sets (the sign-off definition: no known defect)
+def test_a_signed_exclude_row_takes_the_unit_out_of_the_signed_sets(tmp_path):
+    L = lanes(tmp_path)
+    (L / "SIGNED-EXCLUDE.tsv").write_text("# die\tunit\treason\nQC\tu1\tmeasured mismatch in its database\nKV\tk1\t\nS81\ts1\twhy\n")
+    f = str(L / "COUNT-DO-NOT-COUNT.tsv")
+    new = dict(plans=dict(q=dict(die="qwen_compute", signed_types={"u1": ["ref"], "u2": ["ref"]}, signed_designs={"u1#9": ["r"]}, signed_cores={}),
+                          k=dict(die="qwen_kvsys", signed_types={"k1": ["ref"]}),             # empty reason: row ignored
+                          s=dict(die="s81", signed_cores={"s1": ["ref"]})))
+    out = R.exclude_known_defect_units(new, f)
+    q = out["plans"]["q"]
+    assert sorted(q["signed_types"]) == ["u2"] and q["signed_designs"] == {} and q["excluded_known_defect"] == {"u1": ["ref"], "u1#9": ["r"]}
+    assert "k1" in out["plans"]["k"]["signed_types"] and out["plans"]["s"]["signed_cores"] == {} and "s1" in out["plans"]["s"]["excluded_known_defect"]
+    assert R.exclude_known_defect_units(dict(plans={}), str(tmp_path / "none" / "x.tsv")) == dict(plans={})        # no table: nothing excluded
