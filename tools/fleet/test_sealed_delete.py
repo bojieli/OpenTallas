@@ -297,3 +297,46 @@ def test_real_guard_ancestor_marker_and_source_dirs_still_refuse(tmp_path):
     assert "sealed source tree" in (G.sealed_refusal(str(t), root_marker_ok=True) or "")
     src = _lane(tmp_path) / "x" / "tree_mat" / "source_1"
     assert "tree_mat/source_" in (G.sealed_refusal(str(src), root_marker_ok=True) or "")
+
+
+def test_receipt_sha_of_a_unique_file_is_checked_not_just_the_name(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    tsv = tmp_path / "receipt.json.unique.tsv"
+    tsv.write_text(tsv.read_text().replace(S.sha_file(str(tree / "physical/a/own1.txt")), "1" * 64))
+    rc = json.loads(rcp.read_text()); rc["unique_list"]["sha256"] = S.sha_file(str(tsv)); rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "in the receipt with another sha256")
+
+
+def test_parent_file_of_the_same_size_but_other_bytes_is_not_identical(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    (parent / "physical/a/same.txt").write_text("shared bytez")           # same length as 'shared bytes'
+    refused(tree, rcp, "same.txt")
+
+
+def test_directory_mtime_alone_is_enough_to_refuse(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    os.utime(tree, None)
+    refused(tree, rcp, "tree directory itself")
+
+
+def test_fifo_is_reported_not_skipped(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    os.mkfifo(tree / "pipe"); reage(tree)
+    refused(tree, rcp, "fifo")
+
+
+def test_guard_list_form_is_asked_with_the_sealed_marker_allowed_too(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    g = Guard()
+    rc, out = go(tree, rcp, g=g, protected=set())
+    assert rc == 0 and g.sealed_ok_seen == [True]
+
+
+def test_ordinary_refuse_never_allows_the_sealed_marker(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(G, "sealed_refusal", lambda t, ptext=None, root_marker_ok=False: seen.append(root_marker_ok) or "sealed")
+    monkeypatch.setattr(G, "keep_tree_up", lambda t, now=None: None)
+    monkeypatch.setenv("OT_GUARD_LEGACY", "")
+    t = str(Path(os.path.realpath(tmp_path)) / "a" / "b" / "c" / "d" / "tree")
+    os.makedirs(t)
+    assert G.refuse(t) == "sealed" and G.refuse(t, sealed_ok=True) == "sealed" and seen == [False, True]
