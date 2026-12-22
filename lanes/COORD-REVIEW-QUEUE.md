@@ -91525,3 +91525,13 @@ intel3: ok
   7. PR #657 (staged form) stays as it is. The harness verdict file for the five controls is still owed: control 1 runs to the 200,000-cycle bench timeout.
 - 2026-12-22 04:01 PST DIED [SIGN-QC-REST] ot-run oth-ubuntu-4094447-1797940573 on loved-redfish: rc=1 after 345 s, ended 12:01:52, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3/ctl_pr/so.log, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3 --mem 64 --threads 16 -- env OT_AUTO_EXPORT=0  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ctl_pr/so.log: SIGNOFF ctlpr_nb0: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved p | evidence=./ctl_pr/so.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-4094447-1797940573 after 129 s ./ctl_pr/so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record i
 - 2026-12-22 04:02 PST #650 @5f4891d64ad: MERGE. Change since e87c4df346c is tests only (+101 lines in test_start_tree_resolve.py; start_tree_resolve.py unchanged from the code I read). Trial merge on main 7bf5416fdd9 clean, 15 pass. My 12 mutations rerun: 12/12 red (before 4/12), including the 8 that were green: guard always / never passed in legalise, reach test inverted, relay block without its flag / never / nearest instead of farthest, run() ignoring or swapping the flags. The new tests run legalise and run()/main() (no source-text greps). Both options stay default off, so main behaviour is unchanged until a lane passes --site-reach-guard / --site-relays. Still not established (PR says so too): whether the lost channel-guard file enforced more than these two overlays.
+- 2026-12-22 04:02 PST FLEET HOSTS TABLE 2026-12-22 04:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 418 / 1007 | 2905 | 201.13 / 96 | ? / ? | -
+  epyc8 | 390 / 1007 | 183 | 190.92 / 96 | ? / ? | -
+  epyc9 | 255 / 1007 | 648 | 184.08 / 96 | ? / ? | -
+  epyc10 | 198 / 1007 | 372 | 77.96 / 96 | ? / ? | -
+  epyc13 | 869 / 1007 | 825 | 65.06 / 96 | ? / ? | -
+  epyc14 | 359 / 1007 | 466 | 157.51 / 96 | ? / ? | -
+  intel3 | 197 / 1007 | 501 | 208.89 / 112 | ? / ? | -
+  intel2 | 894 / 1007 | 269 | 15.71 / 112 | ? / ? | -
