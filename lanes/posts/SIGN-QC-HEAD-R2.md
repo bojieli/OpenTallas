@@ -2206,3 +2206,33 @@ OWNER CLASS QUESTION (evidence, no waiver assumed): "V4.M5.AUX.2 on power-net V4
 EVIDENCE: epyc14 SIGN-QC-HEAD-R2/r423cmp/hd_turn_a_4a981d.log sha256 928e9988d72aaccd; epyc13 SIGN-QC-HEAD-R2/r423cmp/hd_ctl_n_f2a4ca.log sha256 368d1f5fbd01bb86.
 hd_ctl_n credit stays held.
 R100 Lef58EolKeepOut: 5 units launched 09:30Z on epyc14 (registered above; merged builds admitted).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 Lef58EolKeepOut windowed experiment, RESULT. FALSIFIER HIT (positive control), STOPPED. Evidence only; no credit, no ledger.
+Ran 09:30-09:35Z on epyc14 SIGN-QC-HEAD-R2/eolwin/<unit>.
+  - merged.gds sha16: hd_spn db1082d9c709493c, hd_st_turn 2797d7dbda8f988f, cbf_q11 df3f311b3c7bab32, coll_ft cd7b6913c7039964, sle_fe_v3 e7e2c54e63e982ff.
+  - Readout = deck items within 0.1 um of the box.
+  - Coordinates verified: 2 marker-layer shapes touch every marker box in its window, so the wrong-coordinate falsifier is not hit.
+| unit | marker (router class) | deck at marker box | deck at control box (+-20 um) | seeded positive control |
+|---|---|---|---|---|
+| hd_spn | E0 M2 single-net cover 0.00 | ACTIVE.LUP.1 only | ACTIVE.LUP.1 | M2: RED (M2.S.2, M2.S.6, M2.W.1) |
+| hd_st_turn | E0 M2 single-net | ACTIVE.LUP.1, V1.S.4 | ACTIVE.LUP.1 | M2: NOT RED (LIG.S.4-5, V1.S.4, V5.M6.AUX.2 only) |
+| cbf_q11 | E0 M6 two-net | V5.M6.AUX.2 | clean | M6: RED (M6.S.1, M6.AUX.3) |
+| coll_ft__cla4a25d77 | E0 M2 two-net | clean | clean | M2: NOT RED (V1/V2/V4 AUX.2 only) |
+| coll_ft__cla4a25d77 | E1 M2 single-net | ACTIVE.LUP.1 | ACTIVE.LUP.1 | (same seed) |
+| sle_fe_v3 | E0 M2 single-net | clean | clean | M2: NOT RED (V1/V2/V4 AUX.2 only) |
+| sle_fe_v3 | E1 M6 two-net | ACTIVE.LUP.1, V5.M6.AUX.2 | ACTIVE.LUP.1 | (seed was M2) |
+READING:
+  - No M2.* or M6.* deck category at any of the 7 router EOL markers. The deck has no EOL keep-out rule.
+  - Extra items vs control:
+    - hd_st_turn: V1.S.4.
+    - cbf_q11 and sle_fe_v3 E1: V5.M6.AUX.2, the platform rule documented as checking the wrong axis.
+  - Geometry classes:
+    - 4 of 7 markers are the same: single-net "own-metal cover 0.00", a 9 x 18 nm box on M2 (hd_spn, hd_st_turn, coll_ft E1, sle_fe_v3 E0).
+    - 3 of 7 are two-net keep-outs (cbf_q11 M6, coll_ft E0 M2, sle_fe_v3 E1 M6).
+FALSIFIER HIT: the M2 positive control did not go red in 3 of the 4 units that seeded M2. So the "no M2 deck hit" readings are validated only for hd_spn, and the M6 reading only for cbf_q11.
+  - Probable cause, my design error: the seed sits at the window centre, which is the marker itself. The bars overlap real M2 there and merge with it (only via-AUX categories appear) instead of forming an isolated sub-minimum gap.
+  - Fix (NOT run; awaiting COORD go): seed into an M2-free spot of the window, or into an empty copy.
+OWNER CLASS QUESTION (proposal; numbers once the control is fixed):
+  - "A router Lef58EolKeepOut marker at which the windowed platform deck shows no M2-M6 spacing or width category (control red, pair-free control comparable) is a router-only EOL rule (the tech-LEF LEF58 keep-out), not a sign-off DRC: count."
+  - Scope if adopted: the 63 Lef58EolKeepOut-only signed HEAD+QC units. Today validated for 2 of 5 units (hd_spn, cbf_q11); 3 need the re-seeded control.
+Evidence: epyc14 eolwin/<unit>/verdicts.tsv, boxes.tsv, win/*.lyrdb; scripts eol_unit.sh, eol_prep.py, eol_seed.py, boxmetal.py.
