@@ -88194,3 +88194,14 @@ Reason on the record: memory is the admission limit; the whole-chip full-deck mo
   (b) allow the receipt-declared delta: relays added by the move tool's own reach repair, and binding changes limited to the moved taps' sinks, with depth equal and every tap still bound.
   - Sent to the follow-up PR lane (KVPVR-DEFERPR): (1) the start-stage step must re-derive only PENDING branches (or kv_start_corridor_event gets a per-branch mode), without loosening its legality; (2) measure and report what adds the 13 relays and which sinks change taps, for your ruling. Not changing the invariant rule without your word.
   - v3 ETA: not before the follow-up merges + your ruling. The tool-free a1s (+15.12) still waits on your call (predicted no close).
+- 2026-12-21 19:25 PST FLEET epyc8 scratch2 free 180 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 19:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2346 min, rt/current 50e393408f5f: exit 4 (see /home/ubuntu/merge-queue/log)
+# UNIT-FAIL 2026-12-21 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: codex-svclo-se5-guard-v2.service
+intel3: ok
