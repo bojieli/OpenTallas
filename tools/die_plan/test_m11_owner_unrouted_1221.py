@@ -208,11 +208,11 @@ def test_an_unrouted_row_is_a_provisional_class_row_it_can_be_struck_and_then_gr
     assert run(m11, exc) == 2                                                                      # a struck unit is not re-added under the flag either
 
 
-def test_a_copy_of_the_kit_with_the_same_placement_does_not_inherit_a_second_arm_row(unrouted):
+def test_a_copy_of_the_kit_in_another_arm_dir_is_its_own_arm(unrouted):
     root, m11, exc, rules, tally = unrouted
     assert run(m11, exc) == 0
     copy = make_kit(root / "copy_arm", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
-    assert run(copy, exc) == 2                                                                      # same macro_place sha256 as the row's bind: DUP
+    assert run(copy, exc) == 0                                                                      # same unit and placement, other kit dir: its own bound row
 
 
 # ---- N1: the reference is specific to the unrouted order, with its own refusal text
@@ -293,10 +293,10 @@ def test_a_renewal_runs_every_check_of_the_first_row_again(unrouted, capsys):
 
 def test_only_an_existing_unrouted_row_renews(unrouted, capsys):
     root, m11, exc, rules, tally = unrouted
-    assert renew(m11, exc) == 2 and "only an unrouted arm row" in capsys.readouterr().err             # no row at all
+    assert renew(m11, exc) == 2 and "no live unrouted arm row" in capsys.readouterr().err             # no row at all
     assert run(m11, exc) == 0
     assert X.main(["strike", "--unit", NEW, "--why", "abandoned", "--file", str(exc), "--write"]) == 0
-    assert renew(m11, exc) == 2 and "only an unrouted arm row" in capsys.readouterr().err             # a struck unit stays struck
+    assert renew(m11, exc) == 2 and "no live unrouted arm row" in capsys.readouterr().err             # a struck unit stays struck
 
 
 def test_a_renewal_of_another_kit_or_placement_is_refused(unrouted, capsys):
@@ -313,3 +313,141 @@ def test_renew_needs_the_unrouted_flag(unrouted, capsys):
     root, m11, exc, rules, tally = unrouted
     rc = X.main(["add", "--kit", str(m11), "--m9-kit", str(m11), "--coord-ref", "C", "--file", str(exc), "--renew", "--unit", NEW])
     assert rc == 2 and "--renew goes with --owner-unrouted" in capsys.readouterr().err
+
+
+# ---- OWNER 12-21 (review of #608, O1): several bound arms per unit, one per (kit dir, macro_place sha256)
+def grown(root, name, cfg=None, placement="# grown outline\n"):
+    """another arm of the same unit: its own kit dir and its own macro placement (a regenerated kit with a grown outline)"""
+    k = make_kit(root / name, NEW, cfg or (FIX / "m11_config.mk").read_text(), grt=False)
+    (Path(str(k)) / "macro_place.tcl").write_text(placement)
+    return k
+
+
+def rows_of(exc):
+    return [ln.split("\t") for ln in exc.read_text().splitlines() if ln.startswith(NEW + "\t")]
+
+
+def test_a_second_arm_of_the_unit_on_another_placement_is_accepted_and_both_grant_their_own_kit(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    third = grown(root, "growth_two_axis", placement="# two axes\n")
+    assert run(m11, exc) == 0 and run(other, exc) == 0 and run(third, exc) == 0, capsys.readouterr().err
+    assert len(rows_of(exc)) == 3
+    binds = [H.parse_bind(r[2]) for r in rows_of(exc)]
+    assert len({b["kit"] for b in binds}) == 3 and len({b["sha"] for b in binds}) == 3
+    for k in (m11, other, third):
+        assert H.refusal(str(k), BUILD, env={}) == ""                                                # the hold grants each kit by its own row
+    assert H.refusal(str(make_kit(root / "stranger", NEW, (FIX / "m11_config.mk").read_text(), grt=False)), BUILD, env={}).startswith("HELD")
+
+
+def test_the_same_kit_and_placement_twice_is_refused(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    before = exc.read_bytes()
+    assert run(m11, exc) == 2 and exc.read_bytes() == before and "DUP" in capsys.readouterr().err
+
+
+def test_the_same_kit_path_regenerated_with_another_placement_is_a_new_arm(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    (Path(str(m11)) / "macro_place.tcl").write_text("# the kit was regenerated with a grown outline\n")
+    assert run(m11, exc) == 0 and len(rows_of(exc)) == 2                                            # new (kit, sha): no renewal needed, no strike needed
+
+
+def test_a_strike_names_its_arm_and_leaves_the_other_arms_granting(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    assert run(m11, exc) == 0 and run(other, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "x", "--file", str(exc), "--write"]) == 2          # two live arms: name one
+    assert "name the one to strike with --kit" in capsys.readouterr().err
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--why", "plan of record dead", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")                                       # that arm is struck
+    assert H.refusal(str(other), BUILD, env={}) == ""                                                  # the other still grants
+    third = grown(root, "growth_two_axis", placement="# two axes\n")
+    assert run(third, exc) == 0                                                                        # and a strike forbids no NEW kit of the unit
+    assert run(m11, exc) == 2                                                                          # the struck arm itself stays struck
+
+
+def test_strike_of_a_kit_that_has_no_live_arm_is_refused(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", "/no/such/kit", "--why", "x", "--file", str(exc), "--write"]) == 2 and "0 live bound arm" in capsys.readouterr().err
+
+
+def test_a_single_arm_strikes_without_naming_the_kit(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "x", "--file", str(exc), "--write"]) == 0 and H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_a_renewal_renews_its_own_arm_only(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    assert run(m11, exc) == 0 and run(other, exc) == 0
+    lines = exc.read_text().replace(H.parse_bind(rows_of(exc)[0][2])["expires"], "2020-01-01T00:00:00Z", 1)      # the first arm's 48 h are spent (first occurrence: both rows may share a second)
+    exc.write_text(lines)
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and H.refusal(str(other), BUILD, env={}) == ""
+    assert renew(m11, exc) == 0
+    assert H.refusal(str(m11), BUILD, env={}) == "" and H.refusal(str(other), BUILD, env={}) == ""
+    assert len(rows_of(exc)) == 3 and "RENEWAL" in rows_of(exc)[-1][2] and H.parse_bind(rows_of(exc)[-1][2])["kit"] == str(m11)
+
+
+def test_the_hold_decides_by_unit_kit_and_placement_not_by_unit_alone(tmp_path, monkeypatch):
+    """ot_m12_hold.exception_rows: the last row of each (unit, kit, sha) decides; a struck row of one kit supersedes only that kit's row"""
+    import time as t
+    now = t.time()
+    exp = t.strftime("%Y-%m-%dT%H:%M:%SZ", t.gmtime(now + 3600))
+    f = tmp_path / "exc.tsv"
+
+    def row(kit, sha, counted="arm (not counted; basis=OWNER-M11-UNROUTED)"):
+        return "u\tM11\tbasis=OWNER-M11-UNROUTED x [bind kit=%s sha=%s expires=%s]\tTF\t%s\tKV\t-\n" % (kit, sha, exp, counted)
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + row("/k/a", "a" * 64) + row("/k/b", "b" * 64) + row("/k/a", "a" * 64, "struck (not counted; basis=PROVISIONAL-STRUCK)"))
+    got = {r["bind"]["kit"] for r in H.exception_rows(str(f), now)}
+    assert got == {"/k/b"}                                                                            # a's strike removed a only; b still grants
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + row("/k/a", "a" * 64) + row("/k/a", "c" * 64))
+    assert [r["bind"]["sha"][0] for r in H.exception_rows(str(f), now)] == ["a", "c"]                    # the same kit path under two placements: two rows
+
+
+# ---- T1: renew over a row that is not an unrouted arm row; N2: the entry's year; N2: the unrouted wording
+def test_renew_over_a_provisional_m9_row_is_refused(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    unit_row = "%s\tM11\tbasis=PROVISIONAL ref=OWNER 12-18 x [bind kit=%s sha=%s expires=2099-01-01T00:00:00Z]\tTF\tarm (not counted; basis=PROVISIONAL)\tKV\t-\n" % (
+        NEW, m11, X.macro_sha(X.Fs(""), str(m11), (Path(str(m11)) / "config.mk").read_text())[0])
+    exc.write_text(exc.read_text() + unit_row)
+    assert renew(m11, exc) == 2 and "no live unrouted arm row" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("entry,ok", [
+    ("- 2026-12-21 OWNER go with M11 for all unrouted types.", True),
+    ("- 2025-12-21 OWNER go with M11 for all unrouted types.", True),                                   # last year: a 12-xx order used in January
+    ("- 2023-12-21 OWNER go with M11 for all unrouted types.", False),
+    ("- 2099-12-21 OWNER go with M11 for all unrouted types.", False),
+    ("- 2026-12-21 OWNER go with M11 for unrouted-looking things.", False),
+    ("- 2026-12-21 OWNER go with M11 for all unrouted.", False),
+])
+def test_the_entry_must_be_of_this_or_last_year_and_name_unrouted_types(unrouted, entry, ok):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + entry + "\n")
+    assert (run(m11, exc, write=False) == 0) is ok
+
+
+def test_a_strike_of_one_arm_works_after_another_arm_of_the_unit_was_struck(unrouted, capsys):
+    """the unit's LAST row is the other arm's strike: the arm named by --kit is judged by its own last row"""
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    assert run(m11, exc) == 0 and run(other, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", str(other), "--why", "b first", "--file", str(exc), "--write"]) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--why", "then a", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and H.refusal(str(other), BUILD, env={}).startswith("HELD")
+
+
+def test_two_kits_with_the_same_placement_are_two_arms_in_the_hold_and_in_a_snapshot(tmp_path, monkeypatch):
+    import time as t
+    now = t.time()
+    exp = t.strftime("%Y-%m-%dT%H:%M:%SZ", t.gmtime(now + 3600))
+    f = tmp_path / "exc.tsv"
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + "".join(
+        "u\tM11\tbasis=OWNER-M11-UNROUTED x [bind kit=%s sha=%s expires=%s]\tTF\tarm (not counted; basis=OWNER-M11-UNROUTED)\tKV\t-\n" % (k, "a" * 64, exp) for k in ("/k/a", "/k/b")))
+    assert sorted(r["bind"]["kit"] for r in H.exception_rows(str(f), now)) == ["/k/a", "/k/b"]
+    monkeypatch.setattr(H, "SNAPSHOT", str(f))                                                      # a build host reads the verified snapshot: bound rows only, same keys
+    assert sorted(r["bind"]["kit"] for r in H.exception_rows(str(f), now)) == ["/k/a", "/k/b"]
