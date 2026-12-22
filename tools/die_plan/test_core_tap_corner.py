@@ -79,3 +79,81 @@ def test_bare_hard_wrapper_core_tap_names_its_contents_instance():
         assert "names no hard_cores[]" in str(e)
     else:
         raise AssertionError("unmatched core tap accepted")
+
+
+# ---- SIGN-QC-REST 12-22: a comment-only core_taps_ff.sdc must never reach an FF run (cbn_q11__cl5cc92dfe) ----
+import pytest  # noqa: E402
+import signoff as SO  # noqa: E402
+
+
+def _kit(tmp_path, golden_extra, overlay):
+    g = tmp_path / "constraint.sdc"
+    g.write_text("# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc\n" + golden_extra)
+    (tmp_path / "core_taps_ff.sdc").write_text(overlay)
+    return g
+
+
+EARLY = "# CP2 early core tap clk_c0 (u/CLK: internal 10 ps): the spine delivers it 568.1 ps early\nset_clock_latency -source -clock clk -568.1 [get_ports clk_c0]\n"
+
+
+def test_comment_only_overlay_is_refused_at_sign_off(tmp_path):
+    g = _kit(tmp_path, EARLY, "# CP2 FF core taps: none\n")
+    with pytest.raises(ValueError, match="holds no command"):
+        SO.copy_core_tap_overlay(g, tmp_path / "out")
+    assert not (tmp_path / "out" / "core_taps_ff.sdc").exists()
+
+
+def test_early_core_taps_with_an_overlay_that_sets_no_latency_are_refused(tmp_path):
+    g = _kit(tmp_path, EARLY, "set_input_delay 5 -clock vclk [get_ports a]\n")
+    with pytest.raises(ValueError, match="sets no clock latency"):
+        SO.copy_core_tap_overlay(g, tmp_path / "out")
+
+
+def test_overlay_with_the_ff_latency_is_copied(tmp_path):
+    g = _kit(tmp_path, EARLY, "# CP2 FF core tap clk_c0\nset_clock_latency -source -clock clk -455.57 [get_ports clk_c0]\n")
+    assert SO.copy_core_tap_overlay(g, tmp_path / "out") is True
+    assert "-455.57" in (tmp_path / "out" / "core_taps_ff.sdc").read_text()
+
+
+def test_unmarked_kit_is_untouched_by_the_new_refusal(tmp_path):
+    g = tmp_path / "constraint.sdc"
+    g.write_text(EARLY)
+    (tmp_path / "core_taps_ff.sdc").write_text("# stale\n")
+    assert SO.copy_core_tap_overlay(g, tmp_path / "out") is False
+
+
+def test_generator_refuses_to_write_a_comment_only_overlay(monkeypatch):
+    import gen_phys as G
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [("clk_c0", "u", "CLK", 568.1, 10.0)])
+    monkeypatch.setattr(G, "edge_clock_latency_tcl", lambda P, tn, c: "")
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "# CP2 FF core taps: none\n")
+    with pytest.raises(ValueError, match="no clock latency"):
+        G.ff_overlay_text(None, "t")
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "# CP2 FF core tap\nset_clock_latency -source -clock clk -455.57 [get_ports clk_c0]\n")
+    assert "-455.57" in G.ff_overlay_text(None, "t")
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [])           # edge clocks only: any command line is enough
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "")
+    monkeypatch.setattr(G, "edge_clock_latency_tcl", lambda P, tn, c: "set_clock_latency -source -early 1 [get_clocks e]\n")
+    assert G.ff_overlay_text(None, "t")
+
+
+def test_generator_each_refusal_alone(monkeypatch):
+    import gen_phys as G
+    monkeypatch.setattr(G, "edge_clock_latency_tcl", lambda P, tn, c: "")
+    # (a) no early core tap rows, overlay without any command line
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [])
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "# only a comment\n")
+    with pytest.raises(ValueError, match="no clock latency"):
+        G.ff_overlay_text(None, "t")
+    # (b) early core taps, the overlay has a command but none sets a source latency
+    monkeypatch.setattr(G, "core_tap_rows", lambda P, tn, corner="TT", pending=None: [("clk_c0", "u", "CLK", 568.1, 10.0)])
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: "set_input_delay 1 -clock vclk [get_ports a]\n")
+    with pytest.raises(ValueError, match="no clock latency"):
+        G.ff_overlay_text(None, "t")
+
+
+def test_the_kit_writer_goes_through_the_checked_overlay():
+    import inspect
+    import gen_phys as G
+    src = inspect.getsource(G.write_type_kit)
+    assert "ff_overlay_text(P, tn)" in src and "core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl" not in src

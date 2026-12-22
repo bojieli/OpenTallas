@@ -623,6 +623,13 @@ def copy_core_tap_overlay(golden, destination):
     overlay = golden.with_name("core_taps_ff.sdc")
     if not overlay.is_file():
         raise ValueError("signoff: missing marked core_taps_ff.sdc")
+    commands = [l for l in overlay.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    if not commands:
+        # SIGN-QC-REST 12-22 (cbn_q11__cl5cc92dfe): the marked overlay was a one-line comment, so the FF run silently used the TT early delivery
+        # (-568.1 instead of -455.57 on clk_c0..c3).  A marker promises FF values: an overlay without one command is a NOT SIGNED, not a TT-timed FF corner.
+        raise ValueError("signoff: core_taps_ff.sdc is marked but holds no command (comments only): the FF corner would use the TT early delivery")
+    if "# CP2 early core tap" in text and not any(l.lstrip().startswith("set_clock_latency") for l in commands):
+        raise ValueError("signoff: the kit has early core taps but core_taps_ff.sdc sets no clock latency: the FF corner would use the TT early delivery")
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(overlay, destination / overlay.name)
     return True
