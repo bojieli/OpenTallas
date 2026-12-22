@@ -9488,3 +9488,4 @@
 - 2026-12-22 08:00 PST FLEET epyc8 disk 08:00 PST: 99% used, 97 GB free (posted on change only: bucket or >=15 GB step; last 120 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-22 08:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 1563 GB, load 279.11 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 08:03 PST FLEET ALERT epyc8 scratch2 free 96 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-22 08:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 102, IO pressure full avg10=6.83
