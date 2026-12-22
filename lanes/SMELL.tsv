@@ -8416,3 +8416,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797981304	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/sle_fw_v1__clf58b4dfb/p3	?	sle_fw_v1__clf58b4dfb	regrid2	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1797981304	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/cbn_q11__cl49ae4555/p3	?	cbn_q11__cl49ae4555	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1797981304	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/p6Acand/deck/out	?	out	landing	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797982204	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbf_q11/dp/p3	?	p3	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797982204	/srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_stm_v2__cl9beb65e6/passes/p3	?	p3	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-MARKS-SLW
+1797982204	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbf_q01/pass/dp/p3	?	cbf_q01	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-REST
