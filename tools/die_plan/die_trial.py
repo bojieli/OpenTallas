@@ -7291,6 +7291,12 @@ def clock_bay_body_nm():
     return FB.BODY_W, FB.ROW
 
 
+def halo_for_type(halo, block_metal, tn):
+    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked)"""
+    import block_metal as BM
+    return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -7324,8 +7330,13 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             off.append(dict(cell=name, part=n, type=tn, die_um=[x0, y0], type_nm=list(at)))
     for tn in sorted(cells):
         used.setdefault(tn, set())
+    halo_all, halo_skipped = BO.HALO_NM, []
     for tn, bays in sorted(used.items()):
         m = BAY_MAPS[tn]
+        # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
+        BO.HALO_NM = halo_for_type(halo_all, block_metal, tn)
+        if halo_all and BO.HALO_NM is None:
+            halo_skipped.append(tn)
         bad = [b for b in bays if not m.free(*b)]
         if bad:
             raise ValueError(f"--bay-openings: {tn}: {len(bad)} die clock cells are not on a bay of its map, e.g. {bad[:4]}")
@@ -7361,6 +7372,9 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    BO.HALO_NM = halo_all
+    if halo_all:
+        rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
@@ -7380,8 +7394,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         for k in ("bays", "two", "one", "none", "body_blocked"):
             tot[k] += r["access"][k]
     rep["access_total"] = dict(tot)
-    if BO.HALO_NM:
-        rep["halo_nm"] = dict(BO.HALO_NM)
+    if halo_all:
+        rep["halo_nm"] = dict(halo_all)
     if DIE_CELLS:
         ft = defaultdict(int)
         for r in rep["types"].values():

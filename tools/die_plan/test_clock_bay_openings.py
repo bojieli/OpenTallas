@@ -143,9 +143,13 @@ def test_halo_grows_columns_by_layer_spacing_and_leaves_the_body(tmp_path):
     finally:
         _halo(False)
     assert got["M1"] == base["M1"] and got["M2"] == base["M2"]
-    for L in ("M3", "M4", "M5", "M6", "M7", "M8", "M9"):
+    for L in ("M4", "M5", "M6", "M7", "M8", "M9"):
         h = O.SPACING_HALO_NM[L]
         assert got[L] == [O.grow(r, h) for r in base[L]], L
+    for L in ("M3", "M10", "M11", "M12", "M13", "M14"):               # no real-metal map there: never widened
+        assert L not in O.SPACING_HALO_NM and got[L] == base[L], L
+    import block_metal as BM
+    assert set(O.SPACING_HALO_NM) <= set(BM.LAYERS)                    # the halo never outgrows what the map covers
     assert O.SPACING_HALO_NM["M5"] == 72 and O.SPACING_HALO_NM["M9"] == 40
 
 
@@ -192,3 +196,14 @@ def test_bay_halo_refuses_without_block_metal_and_unverified_kit_does_not_count(
     assert DT.bay_count_policy(True, "UNVERIFIED")["count_policy"]["counts"] is False
     assert DT.bay_count_policy(True, "FAIL")["count_policy"]["counts"] is False
     assert DT.bay_count_policy(True, "PASS") == {} and DT.bay_count_policy(False, "UNVERIFIED") == {}
+
+
+def test_type_without_block_metal_map_gets_no_halo(tmp_path):
+    import die_trial as DT
+    import block_metal as BM
+    (tmp_path / "t1.bm.json.gz").write_bytes(b"x")
+    table = dict(O.SPACING_HALO_NM)
+    assert DT.halo_for_type(table, str(tmp_path), "t1") == table
+    assert DT.halo_for_type(table, str(tmp_path), "t2") is None           # no map: no halo
+    assert DT.halo_for_type(table, None, "t1") is None and DT.halo_for_type(None, str(tmp_path), "t1") is None
+    assert BM.find_map(str(tmp_path), "t2") is None
