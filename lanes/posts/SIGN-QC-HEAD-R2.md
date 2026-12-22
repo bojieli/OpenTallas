@@ -1909,3 +1909,22 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
 - Same env as arm 1 (rt 6b2a267b0107), 48 GB, timeout 90 min.
 - Question: which access point the detailed router selects or rejects for BTerm clk_t33, and what lies under it (lead: its M8 guide under the full-width M8 obstructions).
 - Its db output is never used. Also posted: my hd_ctl_n acceptance is OVERRIDDEN by COORD; no count on windowed M8 evidence until the owner rules M8.S.8, no waiver.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: REGISTERED before launch: sle_sc_v2 EVIDENCE ARM (COORD GO; evidence only, DO_NOT_COUNT marker in the run dir)
+- Unit: QC sle_sc_v2, counted 85583f4ccb19.
+  - 6 real markers, ALL two-net EOL keep-out (M2, M5, M6; COUNT-AUDIT rank 2;2;2;2;2;2).
+  - Tap screen: 169 CLOCK-BTerm nets, 0 with guides under obstructions.
+- Inputs: the counted kit alive on intel3 (kw43-wave .../QC-PLACE/sle_sc_v2_1208070033/gen/sle_sc_v2, copied without run/ and s2close*/). Signed base dir s2close/i4_pads/eco/so_run/.../base.
+  base.odb sha-checked = the counted db. Run dir: epyc10 SIGN-QC-HEAD-R2/rip/sle_sc_v2_1222, 64 GB.
+- Recipe: plain frozen_eco_unit.sh (NOT option ii). Step B: eol_ripset rips both nets of each EOL pair (at most 12 nets). rt pinned to the arms-1-2 rt 6b2a267b0107 for comparability.
+- PREDICTION:
+  - B plans the 6 markers as pairs (no B' fallback);
+  - route completes WITHOUT DRT-1231;
+  - netcount PASS;
+  - netdiff changed = exactly the ripped nets;
+  - judged real 0, the 6 targets gone, 0 new markers;
+  - route_bind drc 0;
+  - re-sign SIGNED with TT >= counted;
+  - pins = counted.
+- FALSIFIER: DRT-1231 (IMMEDIATE stop), or any of the above failing -> stop, report, no second arm without COORD.
+- Results files explicit (SWEEP_R private); no export, no ledger; evidence only.

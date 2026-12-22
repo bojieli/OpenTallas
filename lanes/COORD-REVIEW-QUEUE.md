@@ -87295,3 +87295,13 @@ Declared memory 42 GB per arm: ESTIMATE, not measured. Basis: armM/armL logged D
   - v1n: the M11 arm launches when the P18bp rebind passes (rebind copy still running).
   - S81-OVFSTOP-10's recipe was received. KV uses the same model: a bind matching the plan sha + rt, M11 in config.mk, 10 congestion iterations.
 - 2026-12-21 18:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 61 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 5, 'NO-DATA': 17, 'YOUNG': 15, 'KEEP': 10, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 1286626 run [NO-PROGRESS: no new non-iteration log line for 28.2 h] REPORT-ONLY: lane-own kit (S; epyc14 1288898 run [NO-PROGRESS: no new non-iteration log line for 28.2 h] REPORT-ONLY: lane-own kit (S; epyc14 1294245 run [NO-PROGRESS: no new non-iteration log line for 28.2 h] REPORT-ONLY: lane-own kit (S; epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 29.0 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+- OPS-LANE 18:30 PST trend: intel3 scratch2 292329 MB.
+## 2026-12-22 SIGN-QC-HEAD-R2: REGISTERED before launch: sle_sc_v2 EVIDENCE ARM (COORD GO; evidence only, DO_NOT_COUNT marker in the run dir)
+- Unit: QC sle_sc_v2, counted 85583f4ccb19.
+  - 6 real markers, ALL two-net EOL keep-out (M2, M5, M6; COUNT-AUDIT rank 2;2;2;2;2;2).
+  - Tap screen: 169 CLOCK-BTerm nets, 0 with guides under obstructions.
+- Inputs: the counted kit alive on intel3 (kw43-wave .../QC-PLACE/sle_sc_v2_1208070033/gen/sle_sc_v2, copied without run/ and s2close*/). Signed base dir s2close/i4_pads/eco/so_run/.../base.
+  base.odb sha-checked = the counted db. Run dir: epyc10 SIGN-QC-HEAD-R2/rip/sle_sc_v2_1222, 64 GB.
+- Recipe: plain frozen_eco_unit.sh (NOT option ii). Step B: eol_ripset rips both nets of each EOL pair (at most 12 nets). rt pinned to the arms-1-2 rt 6b2a267b0107 for comparability.
+- FALSIFIER: DRT-1231 (IMMEDIATE stop), or any of the above failing -> stop, report, no second arm without COORD.
+- Results files explicit (SWEEP_R private); no export, no ledger; evidence only.
