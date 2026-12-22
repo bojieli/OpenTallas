@@ -1,4 +1,4 @@
-# 2026-12-21 22:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-21 23:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -812,7 +812,7 @@ KV	kv_cland_w781_ns_9f2d9	d3fa5c917a8d7a997de8166aedbdc8b55973f241bda28db80216cd
 KV	kv_cland_w800_ns_d4b51	9f324c9700ccac9cd19bc68186fadc3267bc52e2ee2982cb346e16d84b2b628e	0	22362	22368	1697	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv_cland_w83_ew_4b021	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	0	2800	2808	201	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv_cland_w909_ns_e56d0	48ab4a56b79c742a1d69e6a56c718ccaef181200e0c40435ffc1c607ac7e1ca3	0	25333	25339	1927	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	0	72449	72451	4697	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	0	80986	80986	4697	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	0	72449	72451	4697	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_ahub	3b7ea319e6bd7ee03930df5d6bd156900b3f0298e7eeb63c757da339b017dd66	0	20386	20516	1331	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	0	103044	103054	186	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
