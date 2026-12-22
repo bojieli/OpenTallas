@@ -8246,3 +8246,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797891305	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1	?	dsdv_slice_lepe_nh_mus_C__t1	5_2_route	DRT	iteration-3 violations 3793 (> 1500)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/DO_NOT_COUNT	S81-OVFSTOP-10
 1797895805	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t44__clf6cf8492__9d2c8cba/mgd	?	mgd	deck_pin	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	MERGED-DRC
 1797903904	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t51__f1deca60	?	s81__ot_s81sl_leaf__t51__f1deca60	def	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	MERGED-DRC
+1797910204	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t71__ed74db0f/mgd	?	mgd	deck_pin	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	MERGED-DRC
