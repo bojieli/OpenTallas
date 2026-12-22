@@ -320,10 +320,12 @@ PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-CO
   kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the sanctioned way to clear it; the
   record is a marker inside the plan, so a hand edit can drop it -- caught here only when the move tool's sibling receipt
   (<plan>.receipt.json) still lists pending items.  FAIL PENDING-COVERED-LOOSENED (blocking, kept by --types, never inherited): a
-  plan whose covered_pending_resolve receipt (<plan>.resolve.json) says loosened true (bounds looser than the COORD 12-22
-  constants, given with --bounds-reason) -- unless COORD listed the plan's sha256 in the hub allow file ($OT_LOOSEN_ALLOW, default
-  /home/ubuntu/coord/LOOSENED-ALLOW.tsv; one line '<plan sha256> <COORD ref>'), when it is WARN PENDING-COVERED-LOOSENED naming
-  the ref (the PLATEAU-ALLOW pattern: exact id + COORD ref).  A missing / unreadable file allows nothing.
+  plan resolved by covered_pending_resolve under bounds looser than the COORD 12-22 constants (given with --bounds-reason):
+  the plan's own covered_resolve_loosened key (schema.py; travels with every copy), or a sibling <plan>.resolve.json that says
+  loosened true -- unless COORD listed the plan's sha256 in the hub allow file ($OT_LOOSEN_ALLOW, default
+  /home/ubuntu/coord/LOOSENED-ALLOW.tsv; one line '<plan sha256><space or TAB><COORD ref>'), when it is WARN
+  PENDING-COVERED-LOOSENED naming the ref (the PLATEAU-ALLOW pattern: exact id + COORD ref).  A missing, unreadable or non-UTF-8
+  file allows nothing.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3532,13 +3534,13 @@ def loosen_allow():
     without a ref, a malformed sha or an unreadable / missing file allows nothing (fail closed)"""
     try:
         lines = Path(loosen_allow_path()).read_text().splitlines()
-    except OSError:
+    except (OSError, ValueError):                        # missing, a directory, not UTF-8: allows nothing, never a crash
         return {}
     out = {}
     for x in lines:
-        sha, _, ref = x.split("#", 1)[0].strip().partition(" ")
-        if re.fullmatch(r"[0-9a-f]{64}", sha) and ref.strip():
-            out[sha] = ref.strip()
+        f = x.split("#", 1)[0].split(None, 1)            # sha, then the ref after a space OR a TAB
+        if len(f) == 2 and re.fullmatch(r"[0-9a-f]{64}", f[0]) and f[1].strip():
+            out[f[0]] = f[1].strip()
     return out
 
 
@@ -3565,17 +3567,24 @@ def pending_covered_findings(plan):
                     f"{len(rc['pending'])} pending covered point(s) (id {str(rc.get('pending_covered_id'))[:12]}): the record was "
                     f"dropped from the plan; resolve with tools/die_plan/covered_pending_resolve.py"]
         # COORD 12-22: a plan resolved under bounds looser than the constants BLOCKS unless COORD named its sha in the allow
-        # file (PLATEAU-ALLOW pattern: exact id + COORD ref); then WARN naming the ref
+        # file (PLATEAU-ALLOW pattern: exact id + COORD ref); then WARN naming the ref.  #614 review F3: the mark is IN the
+        # plan (covered_resolve_loosened, schema.py), so a copy without its receipt still carries it; a sibling receipt that
+        # says loosened is a second net for a plan whose key was dropped by hand
+        mark = raw.get("covered_resolve_loosened") if isinstance(raw, dict) else None
         sp = Path(str(plan) + ".resolve.json") if not isinstance(plan, dict) else None
         try:
             sr = json.loads(sp.read_text()) if sp is not None and sp.is_file() else None
         except (OSError, ValueError):
             sr = None
-        if isinstance(sr, dict) and sr.get("loosened"):
-            lw = "; ".join(sr.get("loosened_what") or []) or sr.get("bounds")
-            what = (f"resolved by covered_pending_resolve under LOOSENED bounds ({lw}), reason: {sr.get('bounds_reason')!r} "
-                    f"(receipt {sp.name})")
-            sha = file_sha(plan) or "?"
+        if mark is not None or (isinstance(sr, dict) and sr.get("loosened")):
+            if mark is not None:
+                lw = "; ".join(mark.get("loosened") or []) if isinstance(mark, dict) else repr(mark)
+                why = mark.get("reason") if isinstance(mark, dict) else None
+                src = "covered_resolve_loosened in the plan"
+            else:
+                lw, why, src = "; ".join(sr.get("loosened_what") or []) or sr.get("bounds"), sr.get("bounds_reason"), f"receipt {sp.name}"
+            what = f"resolved by covered_pending_resolve under LOOSENED bounds ({lw}), reason: {why!r} ({src})"
+            sha = (file_sha(plan) if not isinstance(plan, dict) else None) or "?"
             ref = loosen_allow().get(sha)
             if ref:
                 return [f"WARN {PENDING_CLASS}-LOOSENED plan: {what}; allowed by COORD ({ref}) in {loosen_allow_path()}"]

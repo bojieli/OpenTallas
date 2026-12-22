@@ -38,6 +38,9 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           station at that index keeping its conn; a START stage at its path with its branch keeping BEFORE's stage count, or --
           only when this run's chain ran kv_start_corridor_event start with rc 0 (a sanctioned re-derivation of the START
           records) -- its branch still existing with at least one stage (every stage is then judged by HALO);
+  STATIONS internal-station registers are data-path registers but not clock sinks (taps.planned_sinks counts face registers and
+          ft_slots only), so TAPS cannot see one that was lost: the type's station list must keep, in order, every station's
+          conn, register count, bit sites per register and face bit sites against BEFORE (#614 review F1);
   TAPS    tap binding equal: schema.tap_grid names identical (same names, same order), and each tap bound to the same sink set.
           Binding = taps.assign (the Python mirror of the kit's clock_taps.tcl sink -> tap split that G0 / review use) with the
           type's tap_max_sinks / tap_radius_um, over the sinks added_tap_recentre.tap_sinks binds: taps.sink_sites (planned /
@@ -53,7 +56,9 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           offending relay (the first removed / added name); every changed relay (added / removed / re-sited, before / after
           xy) is listed in the receipt (report.invariants.diff.relays_changed);
   DEPTH   reset-tree depth (reset_tree.for_type(...)["depth"]) <= BEFORE's (DEPTH_MAY_GROW False), the first relay deeper than
-          BEFORE's depth named.  The three bounds are module constants with CLI overrides (receipted);
+          BEFORE's depth named.  The three bounds are module constants with CLI overrides (receipted).  An override must be
+          a finite number with 0 < min <= 1 <= max <= 2 (else refused); one looser than the constants needs --bounds-reason,
+          prints BOUNDS LOOSENED, and OUT carries covered_resolve_loosened (plan_gate_pre FAILs it unless COORD allows the sha);
   DERIVEDNAME  plan_gate_pre's DERIVEDNAME (derived_drop.findings, scope T, base BEFORE, via apply_hard_core_move_override
           .derivedname_lines) re-run on the resolved plan: ANY FAIL DERIVEDNAME line, any "not checked" line and a budget summary
           with types not checked refuse (the move tool deferred its "not checked" lines to here).  Stricter than the move tool,
@@ -64,6 +69,7 @@ pending record, exit 1 (usage / unreadable input: 2).  An invariant that cannot 
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -84,6 +90,19 @@ RELAY_COUNT_MAX_FRAC = 1.15      # relay count <= 115 % of BEFORE's (+15 %)
 DEPTH_MAY_GROW = False           # reset-tree depth <= BEFORE's
 BOUNDS = {"relay_count_min_frac": RELAY_COUNT_MIN_FRAC, "relay_count_max_frac": RELAY_COUNT_MAX_FRAC,
           "depth_may_grow": DEPTH_MAY_GROW}
+
+
+def bounds_problems(bounds):
+    """#614 review F2: an override must be a finite number with 0 < min <= 1 <= max <= 2 and a bool depth flag (NaN compares
+    false everywhere and switched the relay bound off silently); -> [problem]"""
+    bd = dict(BOUNDS, **(bounds or {}))
+    lo, hi, dg = bd["relay_count_min_frac"], bd["relay_count_max_frac"], bd["depth_may_grow"]
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)   # noqa: E731
+    if not (num(lo) and num(hi) and 0 < lo <= 1 <= hi <= 2):
+        return [f"relay count bounds min {lo!r} / max {hi!r}: need finite numbers with 0 < min <= 1 <= max <= 2"]
+    if not isinstance(dg, bool):
+        return [f"depth_may_grow {dg!r}: need a bool"]
+    return []
 
 
 def loosened(bounds):
@@ -341,6 +360,32 @@ def item_problems(clean, tn, items, chain=(), before=None):
     return probs, rep
 
 
+def _station_sig(e):
+    """a station's register identity: conn, register count, bit sites per register, face bit sites"""
+    e = e if isinstance(e, dict) else {}
+    bits = e.get("bit_sites_um") or []
+    return (str(e.get("conn") or ""), len(e.get("regs_um") or []), [len(b) if isinstance(b, list) else -1 for b in bits],
+            len(e.get("face_bit_sites_um") or []))
+
+
+def station_problems(clean, before, tn):
+    """STATIONS (#614 review F1): internal-station registers are data-path registers but NOT clock sinks (taps.planned_sinks
+    counts face registers and ft_slots), so TAPS cannot see a lost one, and a path index can point at the next register after
+    a deletion.  The type's station list must keep, in order, every station's conn, register count, bit sites per register and
+    face bit sites against BEFORE: a deleted, added or reshaped station register refuses (moving a register keeps its
+    identity).  The first difference is named."""
+    s0 = (((before or {}).get("partition_types") or {}).get(tn) or {}).get("internal_stations") or []
+    s1 = (clean["partition_types"][tn]).get("internal_stations") or []
+    if len(s0) != len(s1):
+        return [f"STATIONS {tn}: {len(s0)} internal stations on BEFORE, {len(s1)} now: a station was deleted or added"]
+    for k, (a, b) in enumerate(zip(s0, s1)):
+        if _station_sig(a) != _station_sig(b):
+            (c0, r0, bs0, f0), (c1, r1, bs1, f1) = _station_sig(a), _station_sig(b)
+            return [f"STATIONS {tn}: internal_stations[{k}] ({c0}) changed identity: conn {c0!r} -> {c1!r}, registers {r0} -> {r1}, "
+                    f"bit sites per register {bs0} -> {bs1}, face bit sites {f0} -> {f1} (a lost register is not resolved)"]
+    return []
+
+
 def derivedname_problems(clean, plan_path, tn, before_path, tree=None, sidecar=None):
     """DERIVEDNAME on the resolved plan (written beside plan_path for plan-relative inputs, then removed): every refusing line"""
     import tempfile
@@ -373,6 +418,7 @@ def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants,
     rep = {"type": tn, "pending_id": pc.get("id")}
     ip, rep["items"] = item_problems(clean, tn, pc.get("items") or [], chain, before)
     probs += ip
+    probs += station_problems(clean, before, tn)
     try:
         dl = dn(clean, plan_path, tn, before_path, tree, sidecar)
     except Exception as e:  # noqa: BLE001 - a judge that cannot run refuses
@@ -465,6 +511,10 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
     receipt.  -> rc.  Bounds looser than the constants need a bounds_reason (else rc 2), print BOUNDS LOOSENED and are
     receipted (loosened true); plan_gate_pre FAILs PENDING-COVERED-LOOSENED on such an OUT unless COORD lists its sha256 in
     the hub allow file (then WARN naming the COORD ref)."""
+    bad = bounds_problems(bounds)
+    if bad:
+        print(f"COVERED-PENDING-RESOLVE REFUSED: {'; '.join(bad)}", file=sys.stderr)
+        return 2
     loose = loosened(bounds)
     if loose and not (bounds_reason or "").strip():
         print(f"COVERED-PENDING-RESOLVE REFUSED: bounds looser than the COORD 12-22 constants ({'; '.join(loose)}) need "
@@ -491,6 +541,11 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
         print(f"COVERED-PENDING-RESOLVE VERIFY OK type={rep['type']} items={len(rep['items'])} (no --out: nothing written)")
         return 0
     pc = raw.pop("pending_covered")
+    if loose:
+        # #614 review F3: the mark travels WITH the plan (a copy without its receipt still carries it); plan_gate_pre FAILs
+        # PENDING-COVERED-LOOSENED on it unless COORD lists the plan sha in the allow file
+        raw["covered_resolve_loosened"] = {"pending_id": pc["id"], "type": pc["type"], "loosened": loose,
+                                           "bounds": dict(BOUNDS, **(bounds or {})), "reason": bounds_reason.strip()}
     Path(out).write_text(json.dumps(raw, indent=1) + "\n")
     receipt = {"schema": SCHEMA, "tool": "covered_pending_resolve.py", "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
                "pending_id": pc["id"], "pending_record": pc, "move_receipt": str(Path(receipt_path).resolve()),
@@ -544,7 +599,7 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
     kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar,
               bounds={"relay_count_min_frac": a.relay_count_min_frac, "relay_count_max_frac": a.relay_count_max_frac,
                       "depth_may_grow": a.depth_may_grow}, bounds_reason=a.bounds_reason)
-    if loosened(kw["bounds"]) and not (a.bounds_reason or "").strip():      # refuse before a chain runs
+    if bounds_problems(kw["bounds"]) or (loosened(kw["bounds"]) and not (a.bounds_reason or "").strip()):   # refuse before a chain runs
         return resolve(a.plan, a.before, None, **kw)
     if a.cmd == "verify":
         return resolve(a.plan, a.before, a.out, **kw)

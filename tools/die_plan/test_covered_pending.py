@@ -772,3 +772,193 @@ def test_library_resolve_cannot_loosen_silently(tmp_path, capsys):
     assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp), dn=NO_DN,
                      bounds={"depth_may_grow": True}) == 2
     assert "need --bounds-reason" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------------------------ #614 review round 1
+# F1: a lost station register is not resolved
+def test_station_identity_refuses_a_lost_added_or_reshaped_register():
+    st = lambda conn, n, bits=1, face=0: {"conn": conn, "regs_um": [[float(i), 1.0] for i in range(n)],   # noqa: E731
+                                          "bit_sites_um": [[[0.0, 0.0]] * bits for _ in range(n)],
+                                          "face_bit_sites_um": [[0.0, 0.0]] * face}
+    mk = lambda *s: {"partition_types": {"T": {"internal_stations": list(s)}}}                             # noqa: E731
+    b = mk(st("bus:a", 5), st("bus:a", 5), st("bus:b", 3, face=2))
+    assert R.station_problems(copy.deepcopy(b), b, "T") == []
+    moved = copy.deepcopy(b)
+    moved["partition_types"]["T"]["internal_stations"][0]["regs_um"][2] = [9.0, 9.0]                       # moved: same identity
+    assert R.station_problems(moved, b, "T") == []
+    for edit, word in ((lambda s: s[0]["regs_um"].pop(2), "registers 5 -> 4"),
+                       (lambda s: s[2]["regs_um"].append([7.0, 7.0]), "registers 3 -> 4"),
+                       (lambda s: s[1]["bit_sites_um"][0].pop(), "bit sites per register"),
+                       (lambda s: s[2]["face_bit_sites_um"].pop(), "face bit sites 2 -> 1"),
+                       (lambda s: s.pop(1), "3 internal stations on BEFORE, 2 now"),                 # a same-conn neighbour
+                       (lambda s: s.__setitem__(2, dict(s[2], conn="bus:c")), "conn 'bus:b' -> 'bus:c'")):
+        c = copy.deepcopy(b)
+        edit(c["partition_types"]["T"]["internal_stations"])
+        probs = R.station_problems(c, b, "T")
+        assert len(probs) == 1 and probs[0].startswith("STATIONS T:") and word in probs[0], (word, probs)
+
+
+def test_resolve_refuses_a_lost_station_register(tmp_path, capsys):
+    def add_reg(r):                                                    # an extra register on the pending station
+        r["partition_types"]["T"]["internal_stations"][0]["regs_um"].append([100.0, 60.0])
+    bp, pp, inv, rp = setup(tmp_path, edit=add_reg)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "STATIONS T: internal_stations[0] (bus:s6) changed identity" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not KV_PLAN.is_file(), reason="physical/die_plan/qwen_kvsys/die_plan.json not in this checkout")
+def test_review_probe_a_deleted_pending_register_on_real_kv3_pv_v3():
+    """the #614 review probe (probe_reg.py): station 4 of kv3_pv_v3 loses its pending register regs_um[2]; ITEMS alone and the
+    real TAPS / DEPTH / RELAYS solver all pass it -- STATIONS refuses"""
+    raw = json.loads(KV_PLAN.read_text())
+    tn = "kv3_pv_v3"
+    sts = raw["partition_types"][tn]["internal_stations"]
+    k, j = 4, 2
+    path = f"internal_stations[{k}].regs_um[{j}]"
+    item = {"class": "station", "path": path, "name": str(sts[k]["conn"]), "xy_um": R._at(raw, tn, path)}
+    clean = copy.deepcopy(raw)
+    clean["partition_types"][tn]["internal_stations"][k]["regs_um"].pop(j)
+    assert R.item_problems(clean, tn, [item], (), raw)[0] == []        # the path now names the next register: blind
+    assert R.invariant_problems(R.invariants(raw, str(KV_PLAN), tn), R.invariants(clean, str(KV_PLAN), tn)) == []   # blind
+    probs = R.station_problems(clean, raw, tn)
+    assert len(probs) == 1 and f"internal_stations[{k}]" in probs[0] and f"registers {len(sts[k]['regs_um'])} -> " in probs[0]
+    whole = copy.deepcopy(raw)
+    whole["partition_types"][tn]["internal_stations"].pop(k)
+    assert R.station_problems(whole, raw, tn)[0].startswith(f"STATIONS {tn}: {len(sts)} internal stations on BEFORE")
+
+
+# F2: non-finite / out-of-range overrides refuse
+@pytest.mark.parametrize("flag", [["--relay-count-min-frac", "nan"], ["--relay-count-max-frac", "nan"], ["--relay-count-min-frac", "inf"],
+                                  ["--relay-count-max-frac", "inf"], ["--relay-count-min-frac", "-0.1"], ["--relay-count-min-frac", "0"],
+                                  ["--relay-count-min-frac", "1.1"], ["--relay-count-max-frac", "0.9"], ["--relay-count-max-frac", "2.5"]])
+def test_a_non_finite_or_out_of_range_bound_refuses(tmp_path, capsys, flag):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    rc = R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--bounds-reason", "x", *flag],
+                inv=inv, dn=NO_DN)
+    assert rc == 2 and not out.exists() and "need finite numbers with 0 < min <= 1 <= max <= 2" in capsys.readouterr().err
+
+
+def test_bounds_problems_accepts_the_valid_range():
+    assert R.bounds_problems(None) == [] and R.bounds_problems({"relay_count_min_frac": 1.0, "relay_count_max_frac": 2.0}) == []
+    assert R.bounds_problems({"relay_count_min_frac": float("nan")}) and R.bounds_problems({"depth_may_grow": "yes"})
+    assert R.bounds_problems({"relay_count_min_frac": True})            # a bool is not a number here
+
+
+def test_library_resolve_refuses_nan(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"relay_count_min_frac": float("nan")}) == 2
+
+
+# F3: the loosened mark travels with the plan
+def _loosened_out(tmp_path):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--relay-count-min-frac", "0.85",
+                   "--bounds-reason", "P16 a3"], inv=inv, dn=NO_DN) == 0
+    return out
+
+
+def test_a_loosened_out_carries_the_mark_and_a_copy_without_its_receipt_still_fails(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    raw = json.loads(out.read_text())
+    m = raw["covered_resolve_loosened"]
+    assert m["reason"] == "P16 a3" and m["bounds"]["relay_count_min_frac"] == 0.85 and m["loosened"] == ["relay_count_min_frac 0.85 < 0.9"]
+    copy_ = tmp_path / "promoted" / "die_plan.json"                       # promoted / renamed, no .resolve.json beside it
+    copy_.parent.mkdir()
+    copy_.write_bytes(out.read_bytes())
+    fs = G.pending_covered_findings(str(copy_))
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:") and "covered_resolve_loosened in the plan" in fs[0]
+    assert G.pending_covered_findings(raw)[0].startswith("FAIL PENDING-COVERED-LOOSENED")   # a dict plan: no sha, FAIL
+    sha = hashlib.sha256(copy_.read_bytes()).hexdigest()
+    allow_file.write_text(f"{sha}\tCOORD 12-22 promoted copy\n")          # TAB separator accepted
+    assert G.pending_covered_findings(str(copy_))[0].startswith("WARN PENDING-COVERED-LOOSENED plan:")
+    import subprocess
+    chk = subprocess.run([sys.executable, "-I", "-c", "import json, sys; sys.path.insert(0, sys.argv[1]); import schema as S; "
+                          "e = []; S._check(json.load(open(sys.argv[2]))['covered_resolve_loosened'], "
+                          "S.SCHEMA['properties']['covered_resolve_loosened'], '$.x', e); print(json.dumps(e))",
+                          str(HERE), str(out)], capture_output=True, text=True, check=True)
+    assert json.loads(chk.stdout) == []
+
+
+def test_a_default_out_carries_no_mark(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert res(pp, bp, out, inv, rp) == 0
+    assert "covered_resolve_loosened" not in json.loads(out.read_text())
+
+
+# nits: the allow file
+def test_allow_file_not_utf8_fails_closed_without_a_crash(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    allow_file.write_bytes(b"\xff\xfe" + hashlib.sha256(out.read_bytes()).hexdigest().encode() + b" COORD\n")
+    fs = G.pending_covered_findings(str(out))
+    assert fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+
+
+def test_a_plan_edited_after_listing_fails_again(tmp_path, allow_file):
+    """A8: the allow keys on the plan FILE's sha256 (not the receipt's out_sha256)"""
+    out = _loosened_out(tmp_path)
+    allow_file.write_text(f"{hashlib.sha256(out.read_bytes()).hexdigest()} COORD 12-22 ok\n")
+    assert G.pending_covered_findings(str(out))[0].startswith("WARN ")
+    out.write_text(out.read_text().replace('"P16 a3"', '"P16 a3 (edited)"'))
+    assert G.pending_covered_findings(str(out))[0].startswith("FAIL PENDING-COVERED-LOOSENED")
+
+
+# inert mutations of the review: E1 E4 E6 E8 L2 L10 (E5 is in test_kv_start_branches.py)
+def test_e1_receipt_of_another_plan_in_refuses(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+    r = json.loads(rp.read_text())
+    r["plan_in_sha256"] = "1" * 64                                      # the record still names BEFORE: only the receipt differs
+    rp.write_text(json.dumps(r))
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "receipt 111111111111" in capsys.readouterr().err
+
+
+def test_e4_a_derivedname_judge_that_cannot_run_refuses(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+
+    def boom(*a):
+        raise RuntimeError("derived_drop crashed")
+    assert res(pp, bp, tmp_path / "o.json", inv, rp, dn=boom) == 1
+    assert "DERIVEDNAME could not be checked: RuntimeError" in capsys.readouterr().err
+
+
+def test_e6_only_a_start_step_sanctions_a_start_rederivation(tmp_path, capsys):
+    def rederived(r):
+        r["partition_types"]["T"]["clock"]["landing_reader_start"]["branches"]["b0"]["stages"] = [{"xy_um": [90.0, 110.0], "raw_reset": "rst"}]
+    bp, pp, inv, rp = setup(tmp_path, edit=rederived)
+    other = [{"class": "tap", "rc": 0, "out_sha256": "x"}, {"class": "station", "rc": 0, "out_sha256": "y"}]
+    assert res(pp, bp, tmp_path / "o.json", inv, rp, chain=other) == 1
+    assert "without a kv_start_corridor_event start re-derivation" in capsys.readouterr().err
+
+
+def test_e8_before_invariants_that_cannot_be_computed_refuse(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+
+    def boom(raw, path, tn):
+        if str(path) == str(bp):
+            raise ValueError("BEFORE tap rules raise")
+        return inv(raw, path, tn)
+    assert res(pp, bp, tmp_path / "o.json", boom, rp) == 1
+    assert "INVARIANT BEFORE could not be computed" in capsys.readouterr().err
+
+
+def test_l2_a_loosened_run_without_a_reason_refuses_before_the_chain(tmp_path, capsys):
+    bp, pp, _inv, rp = setup(tmp_path)
+    ran = []
+
+    def runner(argv, **k):
+        ran.append(argv)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    rc = R.main(["run", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(tmp_path / "o.json"), "--station-ops", "ops.json",
+                 "--depth-may-grow"], runner=runner)
+    assert rc == 2 and ran == [] and not list(tmp_path.glob("o.json.*"))
+
+
+def test_l10_a_blank_reason_is_no_reason(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    rc = R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--relay-count-min-frac", "0.85", "--bounds-reason", "   "],
+                inv=inv, dn=NO_DN)
+    assert rc == 2 and "need --bounds-reason" in capsys.readouterr().err

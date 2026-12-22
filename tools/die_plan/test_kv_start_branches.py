@@ -77,3 +77,12 @@ def test_branches_refuses_an_unknown_bus_and_a_bad_spec(stub_router, tmp_path):
         K.main(["start", "a.json", "b.json", "r.json", "--branches", "reader.rb"])
     with pytest.raises(SystemExit, match="start step only"):
         K.main(["raw", "a.json", "b.json", "r.json", "--branches", "landing_reader_start.rb"])
+
+
+def test_e5_a_named_writer_branch_that_no_longer_needs_a_chain_refuses(stub_router):
+    """--branches never drops a branch the way the full step would: a short writer corridor (<= need_um) refuses"""
+    t = type_rec()
+    t["clock"]["landing_contract"]["pins"].append({"name": "cland_fstart_out_wshort", "xy_um": [150.0, 50.0]})
+    t["clock"]["landing_writer_start"]["branches"]["wshort"] = {"stages": [stage(120.0, 30.0)]}
+    with pytest.raises(SystemExit, match="no longer needs a writer START chain"):
+        K.start_type(None, "T", t, 4.32, 10.8, only={("landing_writer_start", "wshort")})
