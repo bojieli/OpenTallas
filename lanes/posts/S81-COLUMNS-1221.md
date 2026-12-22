@@ -148,3 +148,68 @@ Deck is in every row: nothing signs without it.
 1. The merged deck on the 8 col_h9_r0_p6 units, after the V4 cut-OBS (PR #85) is applied to the parent: 8 signed ceiling for 8 deck runs and one parent-side change shared by all 214. Without the cut OBS the deck cannot pass (V4 is 82% of markers in all 8 units measured), so the run alone is not enough. Effort: one reviewed PR plus 8 deck runs at about 160 GB each. Owner: me for the V4 change (S81-COLMERGE-R2 not live), SIGN-QC-HEAD-R2 for the deck.
 2. The stage-2 clock-ECO "step failed" class (51 of the 99 timing failures are the same two mechanisms, insert failed and incremental route failed): lifts the deck+timing cohort from 8 to 35 (+27), no new route. Effort: a tool fix in stage2_close ECO, no design change. Owner: none named; COLUMNS-STAGE2 can run it, someone must own the fix.
 Cheap side item: re-measure the 31 unmeasured DRC rows (15 are a permission error): +6 to the deck+DRC cohort (8 to 14). The PRL spacing class (M4.S.5 / M5.S.5, 37 units not loaded plus the deck-FAIL ones) waits for S81-LANE ARM1/ARM2 (t74 route not finished at my last read), so I do not propose it as a first lever.
+
+## S81-COLUMNS 2026-12-21 ~15:30 PST HAND-OFF LISTS (COORD decisions on the pivot table)
+
+### To SIGN-QC-HEAD-R2: merged deck on the 8 col_h9_r0_p6 units (timing pass, pins ok, DRC ok, deck not run). Counted db = kits/<unit>/run/results/asap7/dp_<unit>/base/6_final.odb, sha = roster record sha; first stage-2 sign-off equals final (no ECO), so the counted db is the signing db.
+| unit | host | db sha256 (tally) | TT setup ps |
+|---|---|---|---|
+| col_h9_r0_p6__t1__pv6398a5b7 | epyc7 | 25ccf311eaed026848cb76f4be0aab423a6161611ba6ed8193eb3695068291ab | 32.40 |
+| col_h9_r0_p6__t1__pv7808008f | epyc7 | 1d1dffa020fc9db09edf83725f8e313136fabc583048d241d9b1e2dfd4fda1d9 | 75.76 |
+| col_h9_r0_p6__t1__pv8241ebb8 | intel2 | d98d25b7d3b1e23f72a5971e7e6f5beee0c971a8d16636b5a217d21068b7d635 | 75.76 |
+| col_h9_r0_p6__t1__pv9da72aa7 | epyc7 | 9a6d47c0181e7cf5545e631fed8b3c0dbed2c4192aed1505b2a0e238eccb0f15 | 32.40 |
+| col_h9_r0_p6__t1__pvb38a9d6c | epyc7 | eb2bcbada60e0897f2596a32df3892a73e2b2c26040bfc62f083bb4e78142ac4 | 75.76 |
+| col_h9_r0_p6__t1__pvbdbd69f2 | epyc7 | 776604a8dccc47ecb38b3eabb4464fe8ddae3c32711800f73c03f0ac66975676 | 75.76 |
+| col_h9_r0_p6__t1__pvde240d6d | epyc7 | 6015e83c92b2dc7b55be50fe616c39cd179513f395521f719150a7e9c5dea6aa | 75.76 |
+| col_h9_r0_p6__t1__pvea45abf3 | epyc7 | 07b8d5669bab3862b176c7b95218f59d41801225369fd48fdfb9185873fe7813 | 32.40 |
+Path: <host>:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/<unit>/ (private marker-free copy; the original kits are untouched).
+
+### To STAGE2-ECO-FIX: run dirs of the 51 'step failed' stage-2 closures (verdict kits/<unit>/s2close/S2CLOSE.json, per-iteration dirs i0_clock, i1_pads ... under the same s2close/, log claude/COLUMNS-STAGE2/logs/<unit>.log on the same host)
+- insert failed (41): epyc7:col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e; epyc7:col_h9_r0_p5__t1__pvee6f8140; epyc7:col_h9_r1__t1__cl49d7a23e__pv0a45e191; epyc7:col_h9_r1__t1__cl49d7a23e__pv0bab1162; epyc7:col_h9_r1__t1__cl49d7a23e__pv15cef3f7; epyc7:col_h9_r1__t1__cl49d7a23e__pv4593e8e5; epyc7:col_h9_r1__t1__cl49d7a23e__pv62bca836; epyc7:col_h9_r1__t1__cl49d7a23e__pv7466df46; epyc7:col_h9_r1__t1__cl49d7a23e__pv8ea75ee5; epyc7:col_h9_r1__t1__cl49d7a23e__pv9c5966b7; epyc7:col_h9_r1__t1__cl49d7a23e__pva7e46565; epyc7:col_h9_r1__t1__cl49d7a23e__pvc25aad1b; epyc7:col_h9_r1__t1__cl49d7a23e__pve3f8a86c; epyc7:col_h9_r2__t1__clce45cab5__pv37074264; epyc7:col_h9_r2__t1__clce45cab5__pv8b5a5980; epyc7:col_h9_r2__t1__clce45cab5__pvb11188eb; epyc7:col_h9_r2__t1__clce45cab5__pvb7e88dd2; epyc7:col_h9_r2__t1__clce45cab5__pve0bffaf8; epyc7:col_h9_r2__t1__clce45cab5__pvfb42a1ad; epyc8:col_h9_r0_p5__t1__pvf731e6ec; epyc8:col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3; epyc8:col_h9_r1__t1__cl49d7a23e__pv152ea348; epyc8:col_h9_r1__t1__cl49d7a23e__pv461b5256; epyc8:col_h9_r1__t1__cl49d7a23e__pv58f6356d; epyc8:col_h9_r1__t1__cl49d7a23e__pv6c1e320a; epyc8:col_h9_r1__t1__cl49d7a23e__pv8aaf8508; epyc8:col_h9_r1__t1__cl49d7a23e__pvadb6c679; epyc8:col_h9_r1__t1__cl49d7a23e__pvadbd1880; epyc8:col_h9_r1__t1__clf32cde8d__pv387d6579; epyc8:col_h9_r2__t1__clc9ad8f7e__pvcf44b14c; epyc8:col_h9_r2__t1__clce45cab5__pv1aac64f0; epyc8:col_h9_r2__t1__clce45cab5__pv2f87774f; epyc8:col_h9_r2__t1__clce45cab5__pv7b8853b5; epyc8:col_h9_r2__t1__clce45cab5__pve171243a; epyc9:col_h10_r0_p1__t1__cl574cc59d__pv67036687; epyc9:col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5; epyc9:col_h9_r1__t1__cl49d7a23e__pv4ef1b59c; epyc9:col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b; epyc9:col_h9_r1__t1__cl49d7a23e__pvcb813ee7; intel2:col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f; intel2:col_h9_r2__t1__clce45cab5__pvd2454d1a
+- incremental route failed (10): epyc7:col_h9_r1__t1__cl49d7a23e__pv637e5d47; epyc7:col_h9_r2__t1__clce45cab5__pv7a260fc0; epyc9:col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9; epyc9:col_h9_r1__t1__clf32cde8d__pv63f488e9; intel2:col_h10_r1__t1__cl95b37463__pva3a8bfd1; intel2:col_h10_r1__t1__cl95b37463__pvce76611c; intel2:col_h9_r1__t1__cl49d7a23e__pve273b259; intel2:col_h9_r1__t1__clf32cde8d__pv48cfde67; intel2:col_h9_r1__t1__clf32cde8d__pvee46d7b8; intel2:col_h9_r2__t1__clce45cab5__pvdc7d4221
+
+### To FLEET-FIX: 15 units whose whole-chip record DRC reads 'NOT MEASURED: PermissionError' (permission fix, no deletion). unit / odb sha12 / record sha12
+- col_h10_r0_p4__t1__pv07945c1e 0bf4facd8e9e fa705be42a9e
+- col_h10_r0_p4__t1__pv5b623e07 fe0ee74f2ce3 79716d532177
+- col_h10_r0_p4__t1__pvc9270d09 f9a844c6fa31 0b4958f52432
+- col_h10_r0_p4__t1__pvd11cc58b d272492bb9e2 3eb33ddfb151
+- col_h10_r2__t1__cl1f5d6c2a__pvec003743 0fcaa31d2d43 b62c4c1f2fb0
+- col_h10_r2__t1__cl8b686b3e 4264c707faf2 86f7c9e4793c
+- col_h10_r2__t1__clac068e56 4cbe8dd5e47b 5f85143bb876
+- col_h9_r0_p1__t1__pva2e3974f a645e533c46c ca777ecda84e
+- col_h9_r0_p5__t1__pvf71da13a f6f1ca21d9ab 7cf68a539ec1
+- col_h9_r0_p6__t1__pv082a7609 a8b459f2b26a e822c96fce69
+- col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9 d637d4c0ffcd e8b96fd628d2
+- col_h9_r1__t1__cl49d7a23e__pv36da905c da759d5ef3f3 df93221308e6
+- col_h9_r2__t1__cl774acf45__pv11b6518d cb07f83643a7 2d2ff4a0759a
+- col_h9_r2__t1__cl774acf45__pv858fb2ba b1535bdcab70 87b5ea1d0de0
+- col_h9_r2__t1__cl774acf45__pve3ab90e7 458ea7d87b5e 381bc14e8bab
+
+### To SWEEP-RUNNER: 16 units 'NOT MEASURED' for a tool reason (TimeoutExpired 11, CalledProcessError 5): re-measure drc_truth
+- col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760 916ae6446f08 7bb856a967b6 TimeoutExpired
+- col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 156725189dee 2386f4c0c795 TimeoutExpired
+- col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 465e57d4e49f c87e9ee2dc10 CalledProcessError
+- col_h9_r0_p5__t1__pvc93af856 980df6e7f636 4cb23fc9ff54 TimeoutExpired
+- col_h9_r1__t1__cl49d7a23e__pvac06e607 cf7e74ebb639 b119f3d2cad7 TimeoutExpired
+- col_h9_r1__t1__clf32cde8d__pv63f488e9 4e1ccc2d0987 bd67f1b4e6c1 CalledProcessError
+- col_h9_r1__t1__clf32cde8d__pvd9381c1d 2ee381d808e0 4ee8b4b61596 CalledProcessError
+- col_h9_r2__t1__clb8d86cd5__pvf1445dce f28f5b652513 0e2d8cb12f2f TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv14626557 f611675c7741 3c3e468170da TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv40e9fb5a 9a048ecff444 c38efdd86289 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv4937edd4 c0c8cb357298 ed6382530947 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv7c30fd4e aa7bd57f3726 2e8119780017 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv9cc104a8 3f29bfa5bbc8 be1a8d6cab20 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pvb6ec679e 6be730b5e570 c181a5b9406a CalledProcessError
+- col_h9_r2__t1__clce45cab5__pvcd1d9f5f a4317523803e c36e04aae29a TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pvf9c773d5 32da61da9a65 66ad3cb1bfc8 CalledProcessError
+
+## S81-COLUMNS 2026-12-21 ~16:10 PST lever 1 state (V4 cut OBS) and hand-offs done
+- PR #85 is MERGED (12-17 02:45Z, d896c64da5f): it closes the generator hole (abstract_exact cut_lint, form --require-cuts, kit_gen_lint abstract_via_obs); it changes no existing view or kit. Its own text: "does not by itself move a column from marked to clean ... every affected unit needs a re-route". The p6 kit views I read (col_h9_r0_p6 pv6398a5b7 macros/*.lef, 18 masters) still carry no V layer (0 "LAYER V" in all 18), so the 8 p6 units are cut-blind and need a re-route against cut-bearing views.
+- Cut-bearing views already exist as tooling, merged 12-21: #574 (CFG7 V4 cut overlay, 110 obstructions from the signed GDS), #584 (16 OBS-only candidate views verified, sidecars) and #586 (BFP + CFIFO proofs: 17 column sources). All opt-in, existing kits never updated. I build no new cut views.
+- Evidence on what the cut views buy: Codex S3C 574-control (cut-bearing views, db 2ac71e19179f5da8) merged deck = 423 markers of which V4.S.1-2-3 is 2 and SHORT.V4 1; the other 420 are M4.S.5 150 and M5.S.5 270. So the V4 class collapses with the cut views, and what then gates is the PRL spacing class (S81-LANE ARM1/ARM2). My earlier "8 signed ceiling for lever 1" therefore needs BOTH: cut views + re-route and the PRL spacing fix; the V4 cut OBS alone is not predicted to clear the 8.
+- Next, in this order, nothing launched yet: (1) one first-screen deck on a p6 unit (pv7808008f, epyc7) to see which classes the p6 db carries; slot requested from SIGN-QC-HEAD-R2 (a3a1b82ea12ad5044), no answer yet; (2) only if V4 dominates there, an ECO re-route of its marker nets with the #574/#586 views; (3) if M4.S.5 / M5.S.5 dominates, p6 waits for the PRL result.
+- Hand-offs: FLEET-FIX (a66c88b0c5bf1702f) found NO permission problem: the PermissionError is inside the 12-11 records (a path in the original COL-FP kit), immutable; 13 of the 15 counted dbs sit in COLUMNS-STAGE2 kits (epyc7 4, epyc9 6, intel2 3, sha-checked) and can be re-measured today; 2 have no kit on any host (col_h10_r2 cl1f5d6c2a pvec003743, col_h9_r0_p1 pva2e3974f). FLEET-FIX gave SWEEP-RUNNER (a25a8254ab4cc16d2) that 13+2 list; I gave SWEEP-RUNNER the 16 tool-reason units with full shas (6 with a kit path, 10 not found) and the 5 CalledProcessError units. STAGE2-ECO-FIX is not reachable by message from this lane: its run-dir list (41 insert failed + 10 incremental route failed, host:unit, plus the path pattern) is in the HAND-OFF LISTS section above for whoever reads it.
+
+## S81-COLUMNS 2026-12-21 ~16:40 PST arm progress (read-only)
+- M11 global route finished in 3 min per arm with layer-overflow total 0 (armB11 3:03, armP11 3:47, armV11 3:17; M4 use 1.8 to 2.0 percent, no overflow on any layer), against 2h21 to 5h and a total of 101,663 to 112,984 on the M9 arms (armW 112,984, armV 101,663, armM 117,111). The registered prediction was <= 60,000 (armB11) and <= 40,000 (armW11): beaten by a wide margin, the layer ceiling is a very large lever on GRT. armB11 and armP11 are now in detailed route (s81columns1221_armB11_drt, _armP11_drt); armW11 on intel3 not yet read. Detailed-route numbers (iteration 10 / 24 / 48, M5 EOL at the north edges) will decide the rest; no count claim (DO_NOT_COUNT method proofs, no merged deck, landing or timing).
+- armW (M9) at DRT iteration 50: 1883 / 194 / 180 (falsified earlier). armV (M9) at iteration 25: 2316 at 10, 537 at 24 against prediction <= 1800 / 150 and armM 1908 / 200: worse than armM, so a narrower fix than armW did not help either. armP9 (M9 pin-face) still in global route.
