@@ -86829,3 +86829,4 @@ intel3: ok
     - FLEET-FIX found no changed-input flag and no per-arm rip-up-phase allowance in rt/current tools/autopilot (`noprog_plateau_replay.py`, `kit_resume.py`, `test_noprog_plateau.py`).
     - **Ask to COORD:** name who changes the plateau rule (Codex is out until 12-27). The change: do not cancel on a rise within the first 2–3 iterations after the router's phase change, and honour a changed-input flag. FLEET-FIX offered to write the request.
     - If the watchdog cancels this arm too, I post the full curve.
+- 2026-12-21 17:40 PST FLEET epyc8 disk 17:40 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
