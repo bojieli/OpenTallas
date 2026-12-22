@@ -57,3 +57,11 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
 - #617 (path_respace / rebank_proposal: empty bit_sites_um is no exact bank), branch toolfix-t-1221. 3 tests, 3 mutations RED.
 - #606 round 3 pushed (head 3826a6d287fc): all review items; backfill script removed; bodies rewritten.
 - #612 rework in progress (B1-B2, M1-M4).
+
+## #612 round 2 (PLATEAU-ALLOW) - head 155548bc543c, rebuilt on current main (diff: 3 files)
+B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEAU-ALLOW-REFS.tsv + safe read; M2 written_at + COORD expiry, clamps; M3 never stops a cancel; M4 own ledger lanes/PLATEAU-ALLOWED.tsv, committed by the hub pass. 53 tests, 46 mutations RED (4 equivalent documented, 1 hang-by-design).
+
+## Stage-2 insert-kill - #618, branch toolfix-p-1221, head 6f308cf0e306 (from current main; 4 files)
+insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-oom-age 0); stage2_close.killed_insert + eco() retries a killed insert 3 times from scratch after the memory wait; frame guard, crashes and own errors are not retried. 11 new tests, 15 mutations RED (1 equivalent). DRT-1231 excluded.
+## Other open PRs
+#606 round 3 (3826a6d287fc), #611 (101f15a7c77f), #612 round 2 (155548bc543c), #613 (b636ad29fd1f), #615 (7d056de43961), #617 (path_respace empty bank).
