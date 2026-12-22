@@ -86961,3 +86961,4 @@ COST of (a): new plan event + gate (plan_gate_pre, G0, strict bind; SVC-PLAN) + 
   State effect: neither db had an OK row before, so the tally rule max(real) moves them from no-judged-row to judged FAIL.
   Told COUNT-AUDIT. If COORD wants them out, the master is append-only, so it would be a superseding note, not a deletion.
 - From now on every driver launch sets SWEEP_R explicitly: the master only through a dry diff.
+- 2026-12-21 18:12 PST DONE 18:12 hourly: 641 any / 503 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
