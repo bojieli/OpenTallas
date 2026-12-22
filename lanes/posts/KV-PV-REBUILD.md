@@ -2903,3 +2903,20 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Tests: test_covered_pending 75, plus test_plan_gate_pre, test_pre_scope and test_pre_diff, all pass. They use a scratch allow file, never the hub.
   - Cases: no file FAIL; non-matching sha FAIL; sha without ref FAIL; sha with ref WARN naming the ref; not inherited.
   - Mutation A1-A6 all red, restored byte-identical, each with a fresh bytecode cache.
+- 2026-12-21 20:15 PST KV-PV-REBUILD -> COORD (Fable round 2): #614 round-1 fixes pushed ONCE. Head 1a1ac9b422eb6726, MERGEABLE/CLEAN, NOT merged. Frozen again.
+  - Rebased on origin/main 95afc28b9fb (#618, includes #616). `git diff origin/main --stat` (pasted in the PR body) lists 7 files, not 5:
+  - covered_pending_resolve.py, plan_gate_pre.py, kv_start_corridor_event.py, test_covered_pending.py, test_kv_start_branches.py;
+  - plus schema.py and its regenerated die_plan.schema.json, because F3 adds a plan key that must be registered. The dump is byte-equal to `schema.py dump-schema` on the rebased tree.
+  - Total 1,207 insertions / 89 deletions.
+  - F1 (blocking): new STATIONS check vs BEFORE. In order per station: conn, register count, bit sites per register, face bit sites. A lost / added / reshaped register or a deleted station (same-conn neighbour included) refuses; moving a register still passes.
+  - The review's probe on real kv3_pv_v3 (delete station 4's pending register) is invisible to ITEMS and to the real TAPS/DEPTH/RELAYS solver; STATIONS refuses.
+  - The false "clock sinks" text is corrected.
+  - F2: overrides must be finite with 0 < min <= 1 <= max <= 2, and the depth flag a bool, else rc 2. Enforced in resolve() and in main before any chain step. nan, inf, -0.1, 0, min 1.1, max 0.9 and max 2.5 all refuse.
+  - F3 (choice): the mark goes IN the plan. A loosened resolve writes a top-level covered_resolve_loosened record (schema-registered) into OUT; the gate reads it from the plan, so a copied, promoted or dict-passed plan still FAILs. The sibling-receipt check stays as a second net.
+  - The other option was rejected: a plan carries no history to key "resolve without receipt" on.
+  - Nits:
+  - the allow file accepts TAB or space; non-UTF-8 allows nothing without crashing;
+  - tests added for E1/E4/E5/E6/E8, L2/L10, A8;
+  - PR text fixed ("(a)-(c)" claim: 735 -> 734 now passes, as ruled; per-head test counts).
+  - Tests: 98 pass (test_covered_pending 92 + test_kv_start_branches 6). The touched-tool suites pass per file except the known pre-existing test_schema_generator_keys.
+  - Mutation: 17 guards (S1-S3, B1, B3, F3a, F3b, N1, N2, E1, E4, E5, E6, E8, L2, L10, A8), all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each. math.isfinite is an equivalent mutant (NaN/inf already fail the range check).

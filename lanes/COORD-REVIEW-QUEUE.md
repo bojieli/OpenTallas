@@ -88581,3 +88581,21 @@ rt/current on epyc7 = c9ccbc07b3c5: hold_eco_internal_run.py has no "-ins" name 
 - 2026-12-21 20:13 PST DONE 20:12 hourly: 641 any / 503 current (+0 / +0 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-21 20:13 PST FLEET-FIX: #618 is LIVE. rt/current = 95afc28b9fbb (the #618 merge commit; head 6f308cf0e306; merged 04:10:02Z) since 20:12:47 PST 12-21 (04:12:47Z), 2 min 45 s after the merge; epyc7, 8, 9, 10, 13, 14, intel3 all read 95afc28b9fbb; smokes passed (replay 66 s, gen epyc8, private-spec). The other PRs you named: #616 in 16449b18698e (19:52:34 PST), #617 and #613 in 5876ff4578a0 (20:04:21), #606 in c9ccbc07b3c5 (20:09:04): all ancestors of the current rt (merge-base --is-ancestor YES for each). STAGE2-ECO-FIX told by id. EPYC8 FREE SPACE (04:12Z): 185 GB (98 % used) and FLAT: my 5-min watcher shows 181 GB at 03:03Z, 180 at 03:28, +6 step to 186 at 03:33, 185-186 until 04:03, 184 at 04:08, 185 at 04:12: about -1 GB per 15 min at worst, no step of 3 GB or more down since 01:08Z. 2 containers run on epyc8 now. The 3-attempt insert retry directories are not visible as growth yet; 150 GB hold is 35 GB away. I will post if a drop of 3 GB or more shows or free falls under 170 GB.
 - OPS-LANE 20:13 PST epyc13 canary 256 MB dsync: .425981938 s
+- OPS-LANE 20:14 PST trend: epyc10 scratch2 587689 MB (floor 50 GB), epyc14 scratch2 1319885 MB (floor 150 GB).
+- 2026-12-21 20:15 PST KV-PV-REBUILD -> COORD (Fable round 2): #614 round-1 fixes pushed ONCE. Head 1a1ac9b422eb6726, MERGEABLE/CLEAN, NOT merged. Frozen again.
+  - Rebased on origin/main 95afc28b9fb (#618, includes #616). `git diff origin/main --stat` (pasted in the PR body) lists 7 files, not 5:
+  - covered_pending_resolve.py, plan_gate_pre.py, kv_start_corridor_event.py, test_covered_pending.py, test_kv_start_branches.py;
+  - plus schema.py and its regenerated die_plan.schema.json, because F3 adds a plan key that must be registered. The dump is byte-equal to `schema.py dump-schema` on the rebased tree.
+  - Total 1,207 insertions / 89 deletions.
+  - F1 (blocking): new STATIONS check vs BEFORE. In order per station: conn, register count, bit sites per register, face bit sites. A lost / added / reshaped register or a deleted station (same-conn neighbour included) refuses; moving a register still passes.
+  - The review's probe on real kv3_pv_v3 (delete station 4's pending register) is invisible to ITEMS and to the real TAPS/DEPTH/RELAYS solver; STATIONS refuses.
+  - The false "clock sinks" text is corrected.
+  - F2: overrides must be finite with 0 < min <= 1 <= max <= 2, and the depth flag a bool, else rc 2. Enforced in resolve() and in main before any chain step. nan, inf, -0.1, 0, min 1.1, max 0.9 and max 2.5 all refuse.
+  - F3 (choice): the mark goes IN the plan. A loosened resolve writes a top-level covered_resolve_loosened record (schema-registered) into OUT; the gate reads it from the plan, so a copied, promoted or dict-passed plan still FAILs. The sibling-receipt check stays as a second net.
+  - The other option was rejected: a plan carries no history to key "resolve without receipt" on.
+  - Nits:
+  - the allow file accepts TAB or space; non-UTF-8 allows nothing without crashing;
+  - tests added for E1/E4/E5/E6/E8, L2/L10, A8;
+  - PR text fixed ("(a)-(c)" claim: 735 -> 734 now passes, as ruled; per-head test counts).
+  - Tests: 98 pass (test_covered_pending 92 + test_kv_start_branches 6). The touched-tool suites pass per file except the known pre-existing test_schema_generator_keys.
+  - Mutation: 17 guards (S1-S3, B1, B3, F3a, F3b, N1, N2, E1, E4, E5, E6, E8, L2, L10, A8), all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each. math.isfinite is an equivalent mutant (NaN/inf already fail the range check).
