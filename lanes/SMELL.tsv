@@ -8284,3 +8284,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797941704	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t4_gen4/gen/svc_lo_dsdv_svc_rs__t4	?	svc_lo_dsdv_svc_rs__t4	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc9:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t4_gen4/gen/svc_lo_dsdv_svc_rs__t4/vis_review/place-gp-1222-0415PST	CLOSURE-SVC-LO
 1797942604	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/pvso_t1_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t1	?	svc_hi_dsdv_svc_pvso_entry__t1	3_5_place_dp	SILENT	log silent 1.1 h (> 1 h)	epyc14:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/pvso_t1_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t1/smell_review/3_5_place_dp-1222-0430PST (rendering)	M11-SVC-HI
 1797942604	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_sc_v1__cl64543eaf__cl4590432d/work_a/tmpvry5q2_e	?	tmpvry5q2_e	base.drc	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
+1797943504	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/rs_t3_gen3/gen/svc_hi_dsdv_svc_rs__t3	?	svc_hi_dsdv_svc_rs__t3	3_5_place_dp	SILENT	log silent 1.1 h (> 1 h)	render-skipped: MemAvailable 142 GB < 150 GB	M11-SVC-HI
+1797943504	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_fe_v2__cle312294d	?	slw_fe_v2__cle312294d	base.drc	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
+1797943504	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_fe_v2__clf110fab2	?	slw_fe_v2__clf110fab2	base.drc	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
+1797943504	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/db	?	db	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
+1797943504	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q01__cld9ff4c40	?	cbn_q01__cld9ff4c40	base.drc	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-REST
