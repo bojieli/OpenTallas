@@ -637,3 +637,104 @@ def test_a_relative_work_dir_reaches_docker_as_an_absolute_mount(tmp_path, monke
     assert DPF.write_def(odb, "rel", "img", "docker", runner) == (True, "")
     mounts = [seen[0][i + 1] for i, x in enumerate(seen[0]) if x == "-v"]
     assert all(m.startswith("/") for m in mounts), mounts                       # docker refuses a relative host path as a volume name
+
+
+# ================= round 4 (REVIEW-PR629-R3): the NETS rule of the real DEF writer, the body count, six survivors
+def test_the_tcl_counts_a_special_net_in_nets_only_with_a_non_special_instance_terminal():
+    t = DPF.WDEF_TCL
+    assert "getITerms" in t and "isSpecial" in t and "incr n; break" in t and "incr sn" in t
+    assert "snets 2" not in t and "nets 2" not in t                                          # no hard-wired special count
+
+
+def small_chunks_def():
+    return ("VERSION 5.8 ;\nDESIGN d ;\nCOMPONENTS 4 ;\n" + "".join("- c%d m + PLACED ( 0 0 ) N ;\n" % i for i in range(4)) + "END COMPONENTS\n"
+            "SPECIALNETS 2 ;\n- VDD + USE POWER\n  + ROUTED M9 40 ( 0 0 ) ( 5 * ) ;\n- VSS + USE GROUND\n  + ROUTED M9 40 ( 0 0 ) ( 5 * ) ;\nEND SPECIALNETS\n"
+            "NETS 3 ;\n- VDD ( c0 VDD ) ;\n" + "".join("- n%d ( c0 Y ) ( c1 A )\n  + ROUTED M4 ( 0 0 ) ( 5 * ) ;\n" % i for i in range(2)) + "END NETS\nEND DESIGN\n").replace("\\\n", "\n")
+
+
+@pytest.mark.parametrize("chunk", [1, 2, 3, 5, 7, 11, 13, 17, 29, 64, 1 << 20])
+def test_the_body_statements_are_counted_exactly_whatever_the_chunk_boundaries(tmp_path, chunk):
+    p = tmp_path / "x.def"
+    p.write_text(small_chunks_def())
+    assert [DPF._section_statements(p, s, chunk) for s in ("COMPONENTS", "SPECIALNETS", "NETS")] == [4, 2, 3]
+    assert DPF._section_statements(p, "PINS", chunk) is None
+
+
+def test_a_body_one_statement_short_of_its_header_or_a_half_special_body_is_refused(tmp_path):
+    good = small_chunks_def()
+    p = tmp_path / "g.def"
+    p.write_text(good)
+    assert DPF.def_complete(p, 4, 3, 2) == (True, "")
+    for sec, stmt in (("COMPONENTS", "- c3 m + PLACED ( 0 0 ) N ;\n"), ("NETS", "- VDD ( c0 VDD ) ;\n"), ("SPECIALNETS", "- VSS + USE GROUND\n  + ROUTED M9 40 ( 0 0 ) ( 5 * ) ;\n")):
+        q = tmp_path / ("short_%s.def" % sec)
+        q.write_text(good.replace(stmt, "", 1))                                                # header untouched, one statement removed
+        ok, why = DPF.def_complete(q, 4, 3, 2)
+        assert not ok and "body holds" in why and sec in why, (sec, why)
+    h = tmp_path / "half.def"
+    h.write_text(good.replace("- VSS + USE GROUND\n  + ROUTED M9 40 ( 0 0 ) ( 5 * ) ;\n", ""))                    # half the SPECIALNETS body, END SPECIALNETS and the rest intact
+    assert not DPF.def_complete(h, 4, 3, 2)[0]
+
+
+def test_a_body_with_more_statements_than_its_header_is_refused_too(tmp_path):
+    p = tmp_path / "more.def"
+    p.write_text(small_chunks_def().replace("END COMPONENTS", "- c9 m + PLACED ( 0 0 ) N ;\nEND COMPONENTS"))
+    assert not DPF.def_complete(p, 4, 3, 2)[0]
+
+
+def test_the_def_handed_to_pic2_is_the_one_that_was_proven(tmp_path):
+    seen = {}
+    base = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+
+    def fake(cmd, **kw):
+        if cmd[0] != "docker":
+            seen["cmd"] = cmd
+            seen["def"] = Path(cmd[3]).read_text()
+        return base(cmd, **kw)
+    k, (ok, why) = run_real(tmp_path, fake)
+    assert ok, why
+    assert Path(seen["cmd"][3]).name == "base.def" and seen["def"] == GOOD_DEF and Path(seen["cmd"][3]).parent.parent == k      # the proven file, in the work dir inside the kit
+
+
+def test_the_work_dir_is_inside_the_kit_and_the_docker_command_has_the_memory_cap_and_the_calling_user(tmp_path):
+    k = pic2_kit(tmp_path)
+    odb = odb_file(tmp_path)
+    cmds = []
+    base = pic2_runner(ev_over=dict(record_odb_sha256=SHA_ODB))
+
+    def fake(cmd, **kw):
+        if cmd[0] == "docker":
+            cmds.append(cmd)
+        return base(cmd, **kw)
+    ok, why = DPF.run_pic2(dict(base_result(), odb_sha256=SHA_ODB), k, odb, "img", "docker", fake)
+    assert ok, why
+    c = cmds[0]
+    assert "--memory=%dg" % DPF.DEF_MEM_GB in c and "--cpus=%d" % DPF.DEF_CPUS in c and DPF.DEF_MEM_GB == 40
+    assert c[c.index("-u") + 1] == "%d:%d" % (os.getuid(), os.getgid())
+    mounts = [c[i + 1] for i, x in enumerate(c) if x == "-v"]
+    assert all(m.split(":")[0].startswith(str(k) + "/dpgflow.") for m in mounts), mounts          # the 1.6 GB DEF lands in the kit, not in $TMPDIR
+
+
+def test_failing_evidence_this_run_wrote_is_deleted_at_the_path_the_judge_read(tmp_path, monkeypatch):
+    k = planted_kit(tmp_path)
+    mine = tmp_path / "elsewhere.json"
+    monkeypatch.setenv("OT_PG_DIE_OBLIGATION", str(mine))
+    ev = json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    ev["record_odb_sha256"] = base_result()["odb_sha256"]
+    ev.pop("schema")                                                                          # names this database, has no schema: the judge fails it
+
+    def writer(res, kit, odb):
+        mine.write_text(json.dumps(ev))
+        return True, ""
+    out = flow(tmp_path, k, writer=writer)
+    assert out["verdict"] != PGC.PASS_DIE and not mine.exists() and any("deleted" in n for n in out["die_pg_flow"])
+    assert not (k / PGC.OBLIGATION_NAME).exists()
+
+
+@pytest.mark.parametrize("chunk", [1, 5, 13, 64, 1 << 20])
+def test_the_real_writers_four_blank_indent_is_counted_and_continuation_lines_are_not(tmp_path, chunk):
+    p = tmp_path / "ind.def"
+    p.write_text(small_chunks_def().replace("\n- ", "\n    - ").replace("\n  + ", "\n      + "))
+    assert [DPF._section_statements(p, s, chunk) for s in ("COMPONENTS", "SPECIALNETS", "NETS")] == [4, 2, 3]
+    no_nl = tmp_path / "nonl.def"
+    no_nl.write_text(small_chunks_def().rstrip("\n"))                                           # a file without a final newline
+    assert DPF._section_statements(no_nl, "NETS", chunk) == 3

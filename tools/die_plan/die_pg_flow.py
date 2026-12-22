@@ -35,10 +35,15 @@ RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
 PIC2 = HERE / "pic2.py"
 PIC2_SHA256 = "fcebb1304a40971e0ef520b23e09388581dadb136968d294e9c8abaf7dabeae8"      # S81-DSDV-XSTREET pic2.py, reviewed; checked before every run
 DEF_MEM_GB, DEF_CPUS = 40, 4
-# The DEF writer puts power / ground (special) nets under SPECIALNETS and counts only the others under NETS (measured with the real OpenROAD: header 40 components / 40 nets / 2 special vs
-# getNets = 42), so the proof counts them apart: signal nets = not isSpecial, special nets = isSpecial.  The marker is printed AFTER write_def: a write that died prints none.
+# What OpenROAD's DEF writer puts under NETS and SPECIALNETS (measured with the real tool, epyc14 image 16470cea1d34, small databases AND the real S81 units lepw_mus t1 / p6B):
+#   SPECIALNETS = every special net (isSpecial), with or without special wiring;
+#   NETS        = every non-special net PLUS every special net that has at least one INSTANCE terminal that is not marked special (cells added late, e.g. the rtap_clk taps, connect VDD / VSS
+#                 that way: lepw_mus t1 has 84 per net, header 615545 = 615543 signal + 2).  A non-special BTERM on a special net does not move it into NETS.
+# The marker is printed AFTER write_def: a write that died prints none.
 WDEF_TCL = ("read_db /in/base.odb\nset b [ord::get_db_block]\nset n 0\nset sn 0\n"
-            "foreach x [$b getNets] { if {[$x isSpecial]} { incr sn } else { incr n } }\n"
+            "foreach x [$b getNets] {\n"
+            "  if {[$x isSpecial]} {\n    incr sn\n    foreach it [$x getITerms] { if {![$it isSpecial]} { incr n; break } }\n  } else { incr n }\n"
+            "}\n"
             "write_def /pg/base.def\n"
             "puts \"WDEF_DONE comps [llength [$b getInsts]] nets $n snets $sn\"\n")
 WDEF_DONE = re.compile(r"^WDEF_DONE comps (\d+) nets (\d+) snets (\d+)\s*$", re.M)
@@ -114,6 +119,38 @@ def evidence_for_other_db(path, res):
     return str(got)[:12] if got is not None and got != res.get("odb_sha256") else ""
 
 
+def _section_statements(path, sec, chunk=1 << 26):
+    """-> the number of statements (lines whose first non-blank characters are "- ") between the "<sec> <n> ;" header line and the "END <sec>" line of the DEF, or None when the section is not
+    there.  Read in 64 MB chunks cut at line ends (the real DEFs are 1.6 GB).  OpenROAD indents statements by four blanks; their continuation lines start with "+" and are not counted"""
+    start_re = re.compile(rb"^" + sec.encode() + rb" \d+ ;[^\n]*\n", re.M)
+    end_re = re.compile(rb"^END " + sec.encode() + rb"[ \t]*$", re.M)
+    stmt_re = re.compile(rb"^[ \t]*- ", re.M)
+    n, inside, left = 0, False, b""
+    with open(path, "rb") as fh:
+        while True:
+            data = fh.read(chunk)
+            buf = left + data
+            if not data:
+                seg, left = buf + (b"\n" if buf and not buf.endswith(b"\n") else b""), b""
+            else:
+                cut = buf.rfind(b"\n")
+                if cut < 0:
+                    left = buf
+                    continue
+                seg, left = buf[:cut + 1], buf[cut + 1:]
+            if not inside:
+                m = start_re.search(seg)
+                if m:
+                    inside, seg = True, seg[m.end():]
+            if inside:
+                e = end_re.search(seg)
+                if e:
+                    return n + len(stmt_re.findall(seg[:e.start()]))
+                n += len(stmt_re.findall(seg))
+            if not data:
+                return None
+
+
 def def_complete(path, comps, nets, snets=0):
     """-> (ok, why): the DEF ends with END DESIGN and its COMPONENTS / NETS / SPECIALNETS headers equal the counts the writing step printed (signal nets and special nets apart; a missing
     SPECIALNETS section counts 0); a cut-short file has no trailer"""
@@ -134,6 +171,12 @@ def def_complete(path, comps, nets, snets=0):
             return False, "DEF has no COMPONENTS / NETS header"
         if hc != comps or hn != nets or hs != snets:
             return False, "DEF header says %d components / %d nets / %d special nets, the database has %d / %d / %d" % (hc, hn, hs, comps, nets, snets)
+        for sec, hdr in (("COMPONENTS", hc), ("SPECIALNETS", hs if sp else None), ("NETS", hn)):                  # the body must hold as many statements as its header says
+            if hdr is None:
+                continue
+            got = _section_statements(p, sec)
+            if got != hdr:
+                return False, "DEF %s body holds %s statements, its header says %d" % (sec, "an unreadable number of" if got is None else got, hdr)
     except (OSError, ValueError) as e:
         return False, "DEF unreadable: %s" % e
     return True, ""
