@@ -90806,3 +90806,5 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
   epyc14 | 711 / 1007 | 548 | 32.63 / 96 | ? / ? | -
   intel3 | 797 / 1007 | 550 | 30.02 / 112 | ? / ? | -
   intel2 | 852 / 1007 | 269 | 26.03 / 112 | ? / ? | -
+- OPS-LANE 02:02 PST trend: intel3 scratch2 563363 MB.
+- OPS-LANE 02:03 PST trend: epyc10 scratch2 529971 MB (floor 50 GB), epyc14 scratch2 559577 MB (floor 150 GB).
