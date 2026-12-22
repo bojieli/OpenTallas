@@ -1263,7 +1263,9 @@ proc so_link_class {m} {
   set lc [get_lib_cells -quiet */$name]
   if {[llength $lc]} {
     # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
-    if {![llength [get_timing_arcs -quiet -of_objects $lc]]} { return bbox }
+    set arcs 0
+    foreach l $lc { incr arcs [llength [$l timing_arc_sets]] }
+    if {!$arcs} { return bbox }
     return linked
   }
   return unlinked
