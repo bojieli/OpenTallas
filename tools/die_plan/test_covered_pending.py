@@ -720,7 +720,15 @@ def test_a_tighter_override_needs_no_reason(tmp_path, capsys):
     assert "need --bounds-reason" not in capsys.readouterr().err
 
 
-def test_a_loosened_resolve_is_loud_receipted_and_warned_by_the_gate(tmp_path, capsys):
+@pytest.fixture
+def allow_file(tmp_path, monkeypatch):
+    """the COORD allow file, pointed at a scratch path (the tests never read the hub's)"""
+    f = tmp_path / "LOOSENED-ALLOW.tsv"
+    monkeypatch.setenv("OT_LOOSEN_ALLOW", str(f))
+    return f
+
+
+def test_a_loosened_resolve_is_loud_receipted_and_blocked_by_the_gate(tmp_path, capsys, allow_file):
     bp, pp, rp, inv = _loose_setup(tmp_path)
     out = tmp_path / "o.json"
     assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--relay-count-min-frac", "0.85",
@@ -729,9 +737,26 @@ def test_a_loosened_resolve_is_loud_receipted_and_warned_by_the_gate(tmp_path, c
     assert "BOUNDS LOOSENED: relay_count_min_frac 0.85 < 0.9 -- reason: P16 a3" in o
     rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
     assert rc["loosened"] is True and rc["bounds"]["relay_count_min_frac"] == 0.85 and rc["bounds_reason"].startswith("P16 a3")
-    fs = G.pending_covered_findings(str(out))
-    assert len(fs) == 1 and fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:") and "0.85" in fs[0]
-    assert fs[0].startswith(G.SCOPE_KEEP)                               # kept by --types
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
+    fs = G.pending_covered_findings(str(out))                          # no allow file: FAIL (blocking)
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:") and "0.85" in fs[0] and sha in fs[0]
+    assert fs[0].startswith(G.SCOPE_KEEP) and GP.token_class(fs[0].split()[1]) is None   # kept by --types; not report-only
+    allow_file.write_text(f"# COORD allow list\n{'0' * 64} COORD 12-22 another plan\n")
+    fs = G.pending_covered_findings(str(out))                          # a non-matching sha: still FAIL
+    assert fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+    allow_file.write_text(f"{sha}\n")                                  # the sha without a COORD ref allows nothing
+    assert G.pending_covered_findings(str(out))[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+    allow_file.write_text(f"{sha} COORD 12-22 P16 a3 loosen ok  # registered by KV-PV-REBUILD\n")
+    fs = G.pending_covered_findings(str(out))                          # the plan's sha + a ref: WARN naming the ref
+    assert len(fs) == 1 and fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:")
+    assert "allowed by COORD (COORD 12-22 P16 a3 loosen ok)" in fs[0] and fs[0].startswith(G.SCOPE_KEEP)
+
+
+def test_a_loosened_fail_is_never_inherited_by_pre_diff():
+    import pre_diff as PD
+    line = "FAIL PENDING-COVERED-LOOSENED plan: resolved ... not in the COORD allow file"
+    d = G.pending_never_inherited(PD.diff([line], [line]))
+    assert d["new"] == [line] and d["inherited"] == []
 
 
 def test_a_default_resolve_is_not_loosened_and_not_warned(tmp_path):

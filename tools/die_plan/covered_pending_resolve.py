@@ -463,7 +463,8 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
             sidecar=None, bounds=None, bounds_reason=None):
     """verify plan_path against before_path and the move receipt; on a pass write OUT (pending_covered removed) and its
     receipt.  -> rc.  Bounds looser than the constants need a bounds_reason (else rc 2), print BOUNDS LOOSENED and are
-    receipted (loosened true); plan_gate_pre WARNs PENDING-COVERED-LOOSENED on such an OUT."""
+    receipted (loosened true); plan_gate_pre FAILs PENDING-COVERED-LOOSENED on such an OUT unless COORD lists its sha256 in
+    the hub allow file (then WARN naming the COORD ref)."""
     loose = loosened(bounds)
     if loose and not (bounds_reason or "").strip():
         print(f"COVERED-PENDING-RESOLVE REFUSED: bounds looser than the COORD 12-22 constants ({'; '.join(loose)}) need "

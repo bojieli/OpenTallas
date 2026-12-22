@@ -319,9 +319,11 @@ PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-CO
   moved hard core), naming every item.  Runs first, in every tier, NOT skippable (--skip is ignored and said so; the CLI rejects it),
   kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the sanctioned way to clear it; the
   record is a marker inside the plan, so a hand edit can drop it -- caught here only when the move tool's sibling receipt
-  (<plan>.receipt.json) still lists pending items.  WARN PENDING-COVERED-LOOSENED (not blocking, kept by --types): a plan whose
-  covered_pending_resolve receipt (<plan>.resolve.json) says loosened true (bounds looser than the COORD 12-22 constants,
-  given with --bounds-reason).
+  (<plan>.receipt.json) still lists pending items.  FAIL PENDING-COVERED-LOOSENED (blocking, kept by --types, never inherited): a
+  plan whose covered_pending_resolve receipt (<plan>.resolve.json) says loosened true (bounds looser than the COORD 12-22
+  constants, given with --bounds-reason) -- unless COORD listed the plan's sha256 in the hub allow file ($OT_LOOSEN_ALLOW, default
+  /home/ubuntu/coord/LOOSENED-ALLOW.tsv; one line '<plan sha256> <COORD ref>'), when it is WARN PENDING-COVERED-LOOSENED naming
+  the ref (the PLATEAU-ALLOW pattern: exact id + COORD ref).  A missing / unreadable file allows nothing.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3518,6 +3520,26 @@ def reset_cache_line():
 
 
 PENDING_CLASS = "PENDING-COVERED"
+LOOSEN_ALLOW_DEFAULT = "/home/ubuntu/coord/LOOSENED-ALLOW.tsv"     # hub-side, COORD-issued; $OT_LOOSEN_ALLOW overrides the path
+
+
+def loosen_allow_path():
+    return os.environ.get("OT_LOOSEN_ALLOW") or LOOSEN_ALLOW_DEFAULT
+
+
+def loosen_allow():
+    """{plan sha256: COORD ref} from the allow file: one line '<64-hex plan sha256> <COORD ref text>', '#' comments; a line
+    without a ref, a malformed sha or an unreadable / missing file allows nothing (fail closed)"""
+    try:
+        lines = Path(loosen_allow_path()).read_text().splitlines()
+    except OSError:
+        return {}
+    out = {}
+    for x in lines:
+        sha, _, ref = x.split("#", 1)[0].strip().partition(" ")
+        if re.fullmatch(r"[0-9a-f]{64}", sha) and ref.strip():
+            out[sha] = ref.strip()
+    return out
 
 
 def pending_covered_findings(plan):
@@ -3542,17 +3564,23 @@ def pending_covered_findings(plan):
             return [f"FAIL {PENDING_CLASS} plan: no pending_covered record, but its move receipt {rp.name} lists "
                     f"{len(rc['pending'])} pending covered point(s) (id {str(rc.get('pending_covered_id'))[:12]}): the record was "
                     f"dropped from the plan; resolve with tools/die_plan/covered_pending_resolve.py"]
-        # COORD 12-22: a plan resolved under bounds looser than the constants is surfaced (WARN, not blocking: the loosening
-        # was explicit, reasoned and receipted; COORD asked for at least a WARN)
+        # COORD 12-22: a plan resolved under bounds looser than the constants BLOCKS unless COORD named its sha in the allow
+        # file (PLATEAU-ALLOW pattern: exact id + COORD ref); then WARN naming the ref
         sp = Path(str(plan) + ".resolve.json") if not isinstance(plan, dict) else None
         try:
             sr = json.loads(sp.read_text()) if sp is not None and sp.is_file() else None
         except (OSError, ValueError):
             sr = None
         if isinstance(sr, dict) and sr.get("loosened"):
-            return [f"WARN {PENDING_CLASS}-LOOSENED plan: resolved by covered_pending_resolve under LOOSENED bounds "
-                    f"({'; '.join(sr.get('loosened_what') or []) or sr.get('bounds')}), reason: {sr.get('bounds_reason')!r} "
-                    f"(receipt {sp.name})"]
+            lw = "; ".join(sr.get("loosened_what") or []) or sr.get("bounds")
+            what = (f"resolved by covered_pending_resolve under LOOSENED bounds ({lw}), reason: {sr.get('bounds_reason')!r} "
+                    f"(receipt {sp.name})")
+            sha = file_sha(plan) or "?"
+            ref = loosen_allow().get(sha)
+            if ref:
+                return [f"WARN {PENDING_CLASS}-LOOSENED plan: {what}; allowed by COORD ({ref}) in {loosen_allow_path()}"]
+            return [f"FAIL {PENDING_CLASS}-LOOSENED plan: {what}; plan sha256 {sha} is not in the COORD allow file "
+                    f"{loosen_allow_path()} (one line: <plan sha256> <COORD ref>)"]
         return []
     items = (pc.get("items") or []) if isinstance(pc, dict) else []
     pid = str(pc.get("id", "?"))[:12] if isinstance(pc, dict) else "?"
@@ -3949,7 +3977,8 @@ def parse_types(spec, names):
 
 # whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
 SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",
-                                                                                                      f"WARN {PENDING_CLASS}-LOOSENED ")
+                                                                                                      f"WARN {PENDING_CLASS}-LOOSENED ",
+                                                                                                      f"FAIL {PENDING_CLASS}-LOOSENED ")
 
 
 def scope_lines(lines, scope, names):
@@ -4771,7 +4800,7 @@ def main(argv=None):
 def pending_never_inherited(pdiff):
     """DEFER-COVERED 12-22: a PENDING-COVERED line is never inherited from a PRE-DIFF base that is pending too (both plans
     unresolved is still unresolved): such lines move from pdiff["inherited"] back to pdiff["new"] (in place; returns pdiff)"""
-    keep = [x for x in pdiff["inherited"] if x.startswith(f"FAIL {PENDING_CLASS} ")]
+    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED "))]
     if keep:
         pdiff["inherited"] = [x for x in pdiff["inherited"] if x not in keep]
         pdiff["new"] = pdiff["new"] + keep
