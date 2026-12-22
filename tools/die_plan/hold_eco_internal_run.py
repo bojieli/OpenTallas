@@ -582,6 +582,119 @@ def freeze_unrelated_on(flag, environ=None):
     return bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
 
 
+RELEASE_CAP = 200
+RELEASE_END_ITER = 12
+_RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
+
+
+def drc_markers(rpt_text):
+    """the router's DRC report as [(type, layer, [src, ...])]; a src is "net:NAME" or "inst:NAME" (nets without the backslashes of the odb names)"""
+    out, typ, src = [], None, []
+    for ln in rpt_text.splitlines():
+        if ln.startswith("violation type:"):
+            typ, src = ln.split(":", 1)[1].strip(), []
+        elif ln.strip().startswith("srcs:"):
+            src = [s.replace("\\", "") for s in ln.strip()[5:].split()]
+        else:
+            m = re.search(r"on Layer (\w+)", ln)
+            if m and typ is not None and "bbox" in ln:
+                out.append((typ, m.group(1), list(src)))
+    return out
+
+
+def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
+    """S81-COL-STAGE2 12-22 (COORD): the frozen nets to release for a second route pass.  A marker between a selected net and a frozen net names that
+    frozen net; markers on a cell pin / macro / power net / one net alone, and markers between two selected or two frozen nets, name nothing.  Names that
+    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, at most `cap`."""
+    sel = {s.replace("\\", "") for s in selected}
+    rel = set()
+    for _t, _layer, src in drc_markers(rpt_text):
+        nets = [s[4:] for s in src if s.startswith("net:")]
+        if any(s.startswith("inst:") for s in src) or len(nets) < 2 or any(re.match(r"^(VDD|VSS)", n) for n in nets):
+            continue
+        flags = [n in sel for n in nets[:2]]
+        if any(flags) and not all(flags):
+            rel.update(n for n in nets[:2] if n not in sel and not _RELEASE_SKIP_NAME.search(n))
+    return sorted(rel)[:cap]
+
+
+def relchk_ok(text):
+    """the nets release_check.tcl accepted, in order"""
+    return [ln.split()[1] for ln in text.splitlines() if ln.startswith("RELCHK ") and ln.split()[2:3] == ["OK"]]
+
+
+def release_extra_nets(names):
+    """OT_HEI_EXTRA_NETS value: Tcl list of odb net names, [ ] escaped"""
+    return " ".join("{%s}" % n.replace("[", "\\[").replace("]", "\\]") for n in names)
+
+
+def release_env(env, extra, end_iter=RELEASE_END_ITER):
+    """the second pass's container env: the first pass's env with input / cells / output moved to /out/pass2, the released nets added, the end iteration set"""
+    drop = ("OT_HEI_IN=", "OT_HEI_CELLS=", "OT_HEI_OUT=", "OT_ECO_DRT_MAX_ITER=", "OT_HEI_EXTRA_NETS=", "OT_HEI_GRT_IN=")
+    kept, i = [], 0
+    while i < len(env):
+        if env[i] == "-e" and env[i + 1].startswith(drop):
+            i += 2
+        elif env[i] == "-v" and env[i + 1].endswith(":/resume:ro"):
+            i += 2
+        else:
+            kept.append(env[i]); i += 1
+    return kept + ["-e", "OT_HEI_IN=/out/pass2/in.odb", "-e", "OT_HEI_CELLS=/out/pass2/cells.tsv", "-e", "OT_HEI_OUT=/out/pass2/route",
+                   "-e", "OT_ECO_DRT_MAX_ITER=%d" % end_iter, "-e", "OT_HEI_EXTRA_NETS=" + release_extra_nets(extra)]
+
+
+def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile):
+    """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
+    (database-checked, cap 200) and route once more from the routed database (end iteration 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
+    ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
+    markers; the first stays in ins/route_pass1.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
+    route = ins / "route"
+    rpt = (route / "hei_drc.rpt").read_text(errors="replace") if (route / "hei_drc.rpt").is_file() else ""
+    n1 = len(drc_markers(rpt))
+    rec = {"markers_pass1": n1}
+    if n1 == 0:
+        rec["skipped"] = "no DRC markers"
+        return rec
+    names = release_candidates(rpt, (route / "selected_nets.txt").read_text().split())
+    rec["candidates"] = len(names)
+    if not names:
+        rec["skipped"] = "no selected-vs-frozen marker names a releasable net"
+        return rec
+    p2 = ins / "pass2"
+    p2.mkdir(exist_ok=True)
+    (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
+    chk = p2 / "relchk.log"
+    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
+                          image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
+    ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+    rec["released"] = len(ok)
+    rec["dropped"] = len(names) - len(ok)
+    if rc or not ok:
+        rec["skipped"] = "release check failed or accepted no net (pass2/relchk.log)"
+        return rec
+    copy(route / "hei_routed.odb", p2 / "in.odb")
+    (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
+    (p2 / "route").mkdir(exist_ok=True)
+    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + release_env(env, ok) +
+                [image, openroad, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], p2 / "route.log")
+    r2 = p2 / "route"
+    log2 = (p2 / "route.log").read_text(errors="replace") if (p2 / "route.log").is_file() else ""
+    if rc or "OT_HEI_ROUTE_DONE" not in log2 or not (r2 / "hei_routed.odb").is_file() or not (r2 / "hei_drc.rpt").is_file():
+        rec["skipped"] = "second route failed (pass2/route.log): the first result stays"
+        return rec
+    n2 = len(drc_markers((r2 / "hei_drc.rpt").read_text(errors="replace")))
+    rec["markers_pass2"] = n2
+    if n2 >= n1:
+        rec["skipped"] = "second route has no fewer markers: the first result stays"
+        return rec
+    (ins / "route_pass1").mkdir(exist_ok=True)
+    for f in ("hei_routed.odb", "hei_drc.rpt"):
+        os.replace(route / f, ins / "route_pass1" / f)
+        os.replace(r2 / f, route / f)
+    rec["adopted"] = True
+    return rec
+
+
 def route_exit_note(rc, meminfo):
     """why the router's container stopped (a kill leaves no line in its own log): exit status + host memory just after it"""
     what = {0: "ok", 137: "SIGKILL (memory kill or docker kill)", 143: "SIGTERM (earlyoom / stop)", 139: "SIGSEGV", 134: "abort",
@@ -667,6 +780,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
+    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
@@ -939,6 +1053,9 @@ def main(argv=None):
             if ln.startswith("LIM obstructions"):
                 return int(ln.split()[-1])
         return None
+    if a.release_pass and freeze_unrelated_on(a.freeze_unrelated):
+        res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
+                                                     lambda cmd, log: run(cmd, log))
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
     res["limits"]["obstructions_in"], res["limits"]["obstructions_out"] = obs_in, obs_out
     if obs_in is None or obs_out is None or obs_in != obs_out:

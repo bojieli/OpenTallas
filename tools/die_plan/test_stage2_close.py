@@ -1593,3 +1593,24 @@ def test_eco_command_carries_the_end_iteration_and_the_runner_turns_it_into_rout
     assert HR.drt_end_iter_env(16) == ["-e", "OT_ECO_DRT_MAX_ITER=16"]      # the value the router guard reads
     assert HR.drt_end_iter_env(0) == [] and HR.drt_end_iter_env(None) == []
     assert "env += drt_end_iter_env(a.drt_end_iter)" in (HERE / "hold_eco_internal_run.py").read_text()
+
+
+def test_eco_command_carries_the_release_pass_with_the_freeze_unless_switched_off(monkeypatch, tmp_path):
+    """S81-COL-STAGE2 12-22: the released-net second route pass is on wherever the freeze is on; --hei-no-release-pass and no freeze both drop it"""
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for freeze, rel in ((True, True), (True, False), (False, True)):
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", freeze)
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", rel)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert "--release-pass" in seen[0] and "--release-pass" not in seen[1] and "--release-pass" not in seen[2]
+
+
+def test_main_turns_the_release_pass_off_only_by_its_switch(monkeypatch):
+    def setting(*flags):
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/dp_col_h9_x", "--base", "/k/b", "--name", "dp_col_h9_x", "--steps", "pads", *flags]) == 0
+        return S2.HEI_RELEASE_PASS
+    assert setting() is True and setting("--hei-no-release-pass") is False
