@@ -111,6 +111,29 @@ def test_main_exit_code_and_map_sha_cross_check():
             BM.find_map, BM.load_map = f, l
 
 
+def test_verify_refuses_without_maps_and_a_tampered_sidecar_with_proof():
+    import json
+    import tempfile
+    import block_metal as BM
+    row = dict(port="rst_start_raw_0", instance="u_rrl_4", net="rst_rl_4", xy_um=[10.0, 20.0])
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = _dump(tmp, [dict(row)])
+        assert CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", maps=None)[1] == 0
+        json.dump(plan, open(f"{tmp}/plan.json", "w"))
+        assert CR.main(["x", "--verify", f"{tmp}/plan.json", f"{tmp}/rows", f"{tmp}/sha"]) == 2             # no --maps: refused
+        fake = "ff" * 32                                                                                     # edit sidecar AND proof together
+        open(f"{tmp}/sha/t/odb.sha256", "w").write(fake + "\n")
+        plan["partition_types"]["t"]["reset_start_raw_exports"][0]["counted_db"]["odb_sha256"] = fake
+        json.dump(plan, open(f"{tmp}/plan.json", "w"))
+        f, l = BM.find_map, BM.load_map
+        try:
+            BM.find_map = lambda d, tn: "m"
+            BM.load_map = lambda path: {"odb_sha256": SHA}                                                   # the real database
+            assert CR.main(["x", "--verify", f"{tmp}/plan.json", f"{tmp}/rows", f"{tmp}/sha", "--maps", "/m"]) == 1
+        finally:
+            BM.find_map, BM.load_map = f, l
+
+
 if __name__ == "__main__":
     n = 0
     for k, v in sorted(globals().items()):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DIE-HEAD 12-22: build / verify the counted_db proof of reset_start_raw_exports rows from a dump of the COUNTED databases.
   counted_reset_rows.py PLAN.json ROWS_DIR SHA_DIR [--maps BM_DIR] [--stand-in TYPE].. [--out NEW_PLAN.json]      build (prints every row; exit 1 if any row has no proof)
-  counted_reset_rows.py --verify PLAN.json ROWS_DIR SHA_DIR [--maps BM_DIR]                  recompute every proof of the plan, exit 1 on any difference
+  counted_reset_rows.py --verify PLAN.json ROWS_DIR SHA_DIR --maps BM_DIR                  recompute every proof of the plan, exit 1 on any difference; --maps is REQUIRED here (exit 2 without)
 ROWS_DIR/rows<N>_<type>.json (highest N wins): per type one record per plan row: {port, instance, net, xy_um, existing_port, bterm, chain, cells, near}
   (cells = [{inst, xy}] of the relay in the counted database; chain = [{net, inst, xy}] from the exported port back through buffers/inverters)
 SHA_DIR/<type>/odb.sha256: sha256 of the counted database the dump was taken from; with --maps it must equal the block-metal map's odb_sha256 of the type.
@@ -115,6 +115,9 @@ def main(argv):
             else:
                 maps = val
     plan_path, rows_dir, sha_dir = argv[1:4]
+    if verify and not maps:
+        print("REFUSED: --verify needs --maps BM_DIR (the sha of the counted database must come from a source other than the dump's own sidecar)")
+        return 2
     plan = json.load(open(plan_path))
     n_ok, n_bad, maxd, lines = run(plan, rows_dir, sha_dir, maps, verify, stand_ins)
     print("\n".join(lines))
