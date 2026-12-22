@@ -114,7 +114,7 @@ def src_file(tmp_path, size=3_000_000):
 def test_a_part_resumes_where_it_stopped_and_only_the_rest_is_streamed(tmp_path, shim):
     d, f, dest, h = src_file(tmp_path)
     put_part(dest, "6_final.odb", f.read_bytes()[:1_000_000])                       # a pass that was cut after 1 MB
-    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == ""
+    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), tries=1, shas={"6_final.odb": h}) == ""          # ONE try: a part that is not resumed at open cannot be repaired by a second one
     assert (dest / "6_final.odb").read_bytes() == f.read_bytes() and not Path(AE.part_path(str(dest), "6_final.odb")).exists()
     assert "tail -c +1000001 " in shim.read_text()                                                  # the source was asked for the rest only
 
@@ -392,3 +392,149 @@ def test_s6_a_database_edited_after_the_hash_is_not_stored_by_the_bulk_copy(tmp_
     r = pull(tmp_path, monkeypatch, after_hash=edit)
     assert r["row"] and not (r["dest"] / "6_final.odb").exists()                                      # the hub's sha is checked in the pull itself
     assert "6_final.odb" in r["receipts"][-1]["bulk_left"] and any("sha mismatch" in x for x in r["said"])
+
+
+# ---- review of #606 round 2 (REVIEW-PR606-R2)
+def test_r1_a_stored_file_with_other_bytes_is_never_deleted_before_its_replacement_exists(tmp_path, shim):
+    d, f, dest, h = src_file(tmp_path, 200_000)
+    (dest / "6_final.odb").write_bytes(b"old tar stream, truncated")
+    f.unlink()                                                                                          # the kit is gone: no replacement can come
+    err = AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h})
+    assert err.startswith("source gone") and (dest / "6_final.odb").read_bytes() == b"old tar stream, truncated"
+    f.write_bytes(os.urandom(200_000))
+    h2 = sha(f)
+    err = AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h2}, budget_s=0.0)   # no time: the old file stays too
+    assert err.startswith("budget") and (dest / "6_final.odb").read_bytes() == b"old tar stream, truncated"
+    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h2}) == "" and sha(dest / "6_final.odb") == h2       # the verified file replaces it
+
+
+def test_r2_the_first_receipt_carries_a_pass_id(tmp_path, monkeypatch):
+    r = pull(tmp_path, monkeypatch, copy_bulk_stub=lambda host, d, fs, dest, **kw: "budget exhausted (x)")
+    first = r["receipts"][0]
+    assert first.get("bulk_left") and first.get("pass") and first["pass"] != r["receipts"][-1]["pass"]
+
+
+def stuck_batch(tmp_path, monkeypatch, receipts, rounds=8):
+    """a batch that finish() keeps as .inflight because another unit's AGIdock append fails, replayed ROUNDS times"""
+    monkeypatch.setattr(AE, "STATE", str(tmp_path))
+    monkeypatch.setattr(AE, "say", lambda *a: None)
+    monkeypatch.setattr(AE, "index_row", lambda u: u["unit"])
+
+    def append(row, *a, **k):
+        if row == "uX":
+            raise RuntimeError("AGIdock volume full")
+        return True
+    monkeypatch.setattr(AE, "append_agi_index", append)
+    u1 = unit_done()
+    u1.update(state="meta", record="r" * 64)
+    ux = unit_done()
+    ux.update(state="meta", record="r" * 64, unit="uX")
+    L = {"units": {"k1": u1, "kX": ux}}
+    (tmp_path / "rtx_done.jsonl").write_text("".join(json.dumps(x) + "\n" for x in receipts + [dict(key="kX", ok=True)]))
+    hist = []
+    for _ in range(rounds):
+        try:
+            AE.finish(L, set())
+        except Exception:
+            pass
+        hist.append(L["units"]["k1"].get("bulk_tries", 0))
+    return L, hist
+
+
+def test_r2_replaying_a_stuck_batch_through_finish_counts_the_first_receipt_once(tmp_path, monkeypatch):
+    L, hist = stuck_batch(tmp_path, monkeypatch, [dict(key="k1", ok=True, bulk_left=["6_final.odb"], **{"pass": "e1"})])
+    assert (tmp_path / "rtx_done.jsonl.inflight").exists()                                                # the batch really was replayed
+    assert max(hist) == 0 and L["units"]["k1"]["bulk_pending"] == ["6_final.odb"] and "bulk_lost" not in L["units"]["k1"]
+
+
+def test_r2_first_receipt_and_pass_receipts_all_count_once_over_many_replays(tmp_path, monkeypatch):
+    rc = [dict(key="k1", ok=True, bulk_left=["6_final.odb"], **{"pass": "e1"}),
+          dict(key="k1", ok=True, bulk_left=["6_final.odb"], progress=False, **{"pass": "p1"}),
+          dict(key="k1", ok=True, bulk_left=["6_final.odb"], progress=False, **{"pass": "p2"})]
+    L, hist = stuck_batch(tmp_path, monkeypatch, rc, rounds=10)
+    assert hist[-1] == 2 and set(hist) <= {0, 1, 2} and "bulk_lost" not in L["units"]["k1"] and L["units"]["k1"]["bulk_pending"]
+
+
+def test_r2_the_seen_list_is_bounded_and_every_receipt_kind_is_remembered():
+    u = unit_done()
+    for i in range(AE.RTX_BULK_SEEN + 20):
+        AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": True, "pass": "p%d" % i})
+    assert len(u["bulk_seen"]) == AE.RTX_BULK_SEEN and u["bulk_seen"][-1] == "p%d" % (AE.RTX_BULK_SEEN + 19)
+    u = unit_done()
+    AE.apply_bulk_receipt(u, {"ok": True, "bulk_lost": ["6_final.odb"], "pass": "l1"})
+    assert u["bulk_seen"] == ["l1"]
+
+
+def test_s3_progress_is_more_finished_files_or_more_part_bytes_never_a_dropped_part():
+    assert AE.grew((0, 0), (1, 0)) and AE.grew((0, 5), (0, 6)) and AE.grew((1, 100), (2, 0))
+    assert not AE.grew((0, 1000000), (0, 0)) and not AE.grew((1, 5), (1, 5)) and not AE.grew((2, 9), (1, 9))
+
+
+def test_s3_bulk_progress_counts_finished_files_and_part_bytes(tmp_path):
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    (dest / "a.odb").write_bytes(b"x" * 10)
+    put_part(dest, "b.odb", b"y" * 700)
+    put_part(dest, "c.odb", b"z" * 300)
+    assert AE.bulk_progress(str(dest), ["a.odb", "b.odb", "c.odb"], {}) == (1, 1000)
+
+
+def test_s3_a_pass_that_receives_bytes_says_progress(tmp_path, monkeypatch):
+    def stub(host, d, fs, dest, **kw):
+        p = Path(AE.part_path(dest, fs[0]))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"q" * 500)
+        return "budget exhausted (kept)"
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb"]), copy_bulk_stub=stub)
+    assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and r["receipts"][-1]["progress"] is True
+
+
+def test_s3_a_pass_that_finishes_a_file_says_progress(tmp_path, monkeypatch):
+    import shutil as sh
+
+    def stub(host, d, fs, dest, **kw):
+        if "6_final.def" in fs:
+            sh.copy(os.path.join(d, "6_final.def"), os.path.join(dest, "6_final.def"))
+        return "budget exhausted (x)"
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb", "6_final.def"]), copy_bulk_stub=stub)
+    assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and r["receipts"][-1]["progress"] is True
+
+
+def test_s3_a_dropped_part_is_not_progress(tmp_path, monkeypatch):
+    def hook(home, rtx):
+        put_part(rtx / "d" / "u1", "6_final.odb", b"o" * 1000)                                           # a part of an older pass
+
+    def stub(host, d, fs, dest, **kw):
+        os.unlink(AE.part_path(dest, "6_final.odb"))                                                     # the source changed: the part is dropped
+        return "sha mismatch after resume"
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb"]), bulk_hook=hook, copy_bulk_stub=stub)
+    assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and r["receipts"][-1]["progress"] is False
+
+
+def test_b3_mark_done_keeps_the_files_recorded_before(tmp_path):
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    AE.mark_done(str(dest), "a.odb", "1" * 64)
+    AE.mark_done(str(dest), "b.def", "2" * 64)
+    assert AE.read_done(str(dest)) == {"a.odb": "1" * 64, "b.def": "2" * 64}
+
+
+def test_a_host_that_does_not_answer_costs_one_file_s_tries_not_one_per_file(tmp_path, monkeypatch):
+    s = tmp_path / "dead.sh"
+    s.write_text('#!/bin/sh\nprintf x >> ' + str(tmp_path / "calls") + '\nexit 255\n')
+    s.chmod(s.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setattr(AE, "SSH", [str(s)])
+    slept = []
+    monkeypatch.setattr(AE.time, "sleep", lambda x: slept.append(x))
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    err = AE.copy_bulk("h", "/src", ["a.odb", "b.odb", "c.odb", "d.odb"], str(dest), tries=3, shas={})
+    assert err.startswith("source rc 255")
+    assert (tmp_path / "calls").read_text() == "xxx" and len(slept) == 2                                  # the first file's three tries, then the group is left
+
+
+def test_round1_leak_a_pending_unit_whose_directory_is_absent_is_resumed(tmp_path, monkeypatch):
+    import shutil as sh
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb", "6_final.def"]),
+             after_hash=lambda kit, base, sod: sh.rmtree(kit.parent / "rtx" / "d" / "u1"))
+    assert r["odb_ok"] and r["receipts"][-1].get("bulk_done") is True
