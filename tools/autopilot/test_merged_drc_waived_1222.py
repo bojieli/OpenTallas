@@ -25,8 +25,9 @@ def row(odb=DB, rec=REC, verdict="WAIVED", where=DIR, die="QC", el="cbf_q00", de
     return "\t".join([odb, rec, where, die, el, verdict, detail, date]) + "\n"
 
 
-def allow_line(odb=DB, unit="cbf_q00", ref=REF, by="COORD", rec12=REC[:12]):
-    return "\t".join([odb, unit, ref, by, rec12]) + "\n"
+def allow_line(odb=DB, unit="cbf_q00", ref=REF, by="COORD", rec12=REC[:12], direct="+direct"):
+    """direct = the optional 6th column; the default carries the explicit +direct flag (the COUNT-DIRECT test has its own tests below)"""
+    return "\t".join([odb, unit, ref, by, rec12] + ([direct] if direct is not None else [])) + "\n"
 
 
 @pytest.fixture
@@ -193,3 +194,170 @@ def test_mdrc_waived_line_counts_only_counted_signed_rows_of_waived_databases(la
     line = S.mdrc_waived_line(rows, lanes)
     assert line.startswith("MERGED-DRC WAIVED") and ": 2 (" in line and line.endswith("\n")
     assert S.mdrc_waived_line([], lanes) == ""
+
+
+# ================= TOOLFIX-PR 12-22 follow-up (REVIEW-634-635)
+def put_direct(lanes, text):
+    (lanes / "COUNT-DIRECT.tsv").write_text(text)
+
+
+# ---- (c) QC325: a waiver for a database whose INDEX record has no COUNT-DIRECT row needs the explicit +direct flag
+def test_without_a_count_direct_row_or_the_flag_the_waiver_does_not_pass(lanes):
+    p = put(lanes, row(), allow=allow_line(direct=None))
+    assert G.load_gate_passed(p) == set() and G.load_waived(p) == set() and G.waived_rows(p) == []
+    put_direct(lanes, "epyc10\t/srv/x/some_other_unit/signoff.json\n")                      # a COUNT-DIRECT row that names neither the record nor the database
+    assert G.load_gate_passed(p) == set()
+    for bad in ("direct", "+Direct", "+direct-ok", "yes", ""):
+        p = put(lanes, row(), allow=allow_line(direct=bad))
+        assert G.load_gate_passed(p) == set(), bad
+
+
+def test_a_count_direct_row_naming_the_record_or_the_database_frees_it_and_the_flag_alone_does(lanes):
+    p = put(lanes, row(), allow=allow_line(direct=None))
+    put_direct(lanes, "epyc10\t/srv/x/%s/signoff.json\n" % REC[:12])
+    assert G.passed((DB,), G.load_gate_passed(p))                                          # the record id is named
+    put_direct(lanes, "epyc10\t/srv/x/%s/signoff.json\n" % DB[:12])
+    assert G.passed((DB,), G.load_gate_passed(p))                                          # the database id is named
+    put_direct(lanes, "# %s\n" % REC[:12])
+    assert G.load_gate_passed(p) == set()                                                  # a comment line names nothing
+    put_direct(lanes, "")
+    p = put(lanes, row(), allow=allow_line())                                              # +direct: COORD accepts it without a row
+    assert G.passed((DB,), G.load_gate_passed(p))
+
+
+def test_the_queue_does_not_ask_for_the_direct_row(lanes):
+    """the queue calls waived_in_force without a COUNT-DIRECT set: only the allowlist decides whether a WAIVED row is a verdict there"""
+    rows = [r.rstrip("\n").split("\t") for r in [row()]]
+    allow = G.parse_waiver_allow(allow_line(direct=None).splitlines())
+    assert len(G.waived_in_force(rows, allow)) == 1 and G.waived_in_force(rows, allow, set()) == []
+    assert len(G.waived_in_force(rows, allow, {REC[:12]})) == 1
+
+
+def test_the_counter_gate_refuses_the_qc325_shape_without_a_direct_row(tmp_path, monkeypatch):
+    index, rid = index_with(tmp_path, monkeypatch, "", None)
+    lanes = tmp_path / "coord" / "lanes"
+    (lanes / "MERGED-DRC.tsv").write_text(row(rec=rid))
+    (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text(allow_line(rec12=rid[:12], direct=None))
+    assert "merged-layout DRC pass missing" in {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"]
+    (lanes / "COUNT-DIRECT.tsv").write_text("epyc10\t/srv/q/%s/signoff.json\n" % rid[:12])
+    assert {r["element"]: w for r, w in CH.index_row_states(index)}["cbf_q00"] is None
+
+
+# ---- (a) the measurement queue: only a waiver in force is a verdict
+def test_the_queue_still_measures_a_database_whose_waived_row_is_not_in_force(tmp_path):
+    import merged_drc_queue as Q
+    from test_coregds_pack_retry import unit
+    u = unit(tmp_path, "cbf_q00", DB)
+    u["record"] = REC
+    wrow = row().rstrip("\n").split("\t")
+    allow = G.parse_waiver_allow(allow_line().splitlines())
+    assert Q.pending([u], [wrow]) == [u]                                                   # no allowlist: the typed row decides nothing, measure
+    assert Q.pending([u], [wrow], allow={}) == [u]
+    assert Q.pending([u], [wrow], allow=G.parse_waiver_allow(allow_line(odb="d" * 64).splitlines())) == [u]     # another database
+    assert Q.pending([u], [wrow], allow=G.parse_waiver_allow(allow_line(rec12="e" * 12).splitlines())) == [u]   # another record
+    assert Q.pending([u], [wrow], allow=allow) == []                                       # in force: a verdict, not queued
+    fail = row(verdict="FAIL").rstrip("\n").split("\t")
+    assert Q.pending([u], [wrow, fail], allow=allow) == []                                  # the FAIL is a verdict of its own (as on main)
+
+
+def test_the_queue_reads_the_hub_allowlist(monkeypatch):
+    import merged_drc_queue as Q
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: allow_line())
+    assert list(Q.hub_waiver_allow()) == [DB]
+    assert "MDRC-WAIVER-ALLOW.tsv" in (Path(__file__).resolve().parent / "merged_drc_queue.py").read_text()
+
+
+# ---- (d) the ten survivors of the review
+def test_an_empty_or_short_record_column_never_passes(lanes):
+    for rec in ("", "c" * 11, "c" * 12 + ""[:0]):
+        p = put(lanes, row(rec=rec), allow=allow_line())
+        if len(rec) == 12:
+            assert G.passed((DB,), G.load_gate_passed(p))                                   # exactly the pinned prefix is enough (the pin is a prefix)
+        else:
+            assert G.load_gate_passed(p) == set(), repr(rec)
+
+
+def test_the_record_alone_is_an_identity_of_the_waived_row(lanes):
+    p = put(lanes, row(), allow=allow_line())
+    gate = G.load_gate_passed(p)
+    assert G.passed((REC,), gate) and G.passed(("x" * 64, REC), gate) and not G.passed(("x" * 64, "y" * 64), gate)
+
+
+@pytest.mark.parametrize("odb", ["b" * 63, "b" * 65, "b", "B" * 64, "g" * 64])
+def test_the_allowlist_database_is_exactly_64_lowercase_hex(lanes, odb):
+    p = put(lanes, row(odb=odb), allow=allow_line(odb=odb))
+    assert G.load_gate_passed(p) == set() and G.load_waiver_allow(lanes / "MDRC-WAIVER-ALLOW.tsv") == {}
+
+
+def test_the_first_valid_allowlist_line_of_a_database_wins(lanes):
+    first = allow_line(rec12="e" * 12)
+    p = put(lanes, row(), allow=first + allow_line())                                       # the first line pins another record: the later one cannot widen it
+    assert G.load_gate_passed(p) == set()
+    p = put(lanes, row(rec="e" * 64), allow=first + allow_line())
+    assert G.passed((DB,), G.load_gate_passed(p))
+    p = put(lanes, row(), allow=allow_line(ref="owner said so") + allow_line())             # an INVALID first line is skipped: the first valid one is used
+    assert G.passed((DB,), G.load_gate_passed(p))
+
+
+def test_allowlist_fields_are_stripped_and_verdict_fields_are_not(lanes):
+    p = put(lanes, row(), allow="\t".join([" " + DB, " cbf_q00 ", REF + " ", " COORD", " " + REC[:12] + " ", " +direct "]) + "\n")
+    assert G.passed((DB,), G.load_gate_passed(p))                                           # a padded allowlist line is read
+    p = put(lanes, row(verdict="WAIVED ") + row(verdict=" WAIVED"), allow=allow_line())
+    assert G.load_gate_passed(p) == set()                                                   # a padded verdict is no WAIVED
+
+
+@pytest.mark.parametrize("ref", ["OWNER 12-22x", "owner 12-22", "Owner 12-22", "OWNER 1-22", "OWNER 12-2", "OWNER12-22"])
+def test_the_coord_ref_must_be_the_upper_case_owner_date_form(lanes, ref):
+    p = put(lanes, row(), allow=allow_line(ref=ref))
+    assert G.load_gate_passed(p) == set(), ref
+    assert G.passed((DB,), G.load_gate_passed(put(lanes, row(), allow=allow_line(ref="OWNER 12-22"))))
+    assert G.passed((DB,), G.load_gate_passed(put(lanes, row(), allow=allow_line(ref="OWNER 12-22: yes"))))
+
+
+def test_an_upper_case_record_pin_is_refused(lanes):
+    p = put(lanes, row(rec="C" * 64), allow=allow_line(rec12="C" * 12))
+    assert G.load_gate_passed(p) == set()
+    p = put(lanes, row(), allow=allow_line(rec12=REC[:12].upper()))
+    assert G.load_gate_passed(p) == set()
+
+
+# ---- (e) the publish line keys on the record id too, and splits per die
+def test_the_publish_line_keys_on_the_record_id_and_splits_by_die(lanes):
+    put(lanes, row(), allow=allow_line())
+    rows = [dict(die="QC", stage1="yes", signed="yes", odb_sha256=DB, record=""),
+            dict(die="QC", stage1="yes", signed="yes", odb_sha256="f" * 64, record=REC[:12]),         # another database, the waived RECORD (the gate credits it)
+            dict(die="KV", stage1="yes", signed="yes", odb_sha256="f" * 64, record=REC),
+            dict(die="KV", stage1="yes", signed="yes", odb_sha256="f" * 64, record="d" * 12),        # neither
+            dict(die="S81", stage1="yes", signed="yes", odb_sha256="f" * 64, record="c" * 5)]       # a short id matches nothing
+    line = S.mdrc_waived_line(rows, lanes)
+    assert ": 3 (" in line and "KV 1" in line and "QC 2" in line and "S81" not in line, line
+    one = S.mdrc_waived_line(rows[:1] + rows[3:4], lanes)
+    assert ": 1 (QC 1)" in one
+
+
+def test_the_publish_line_follows_the_count_direct_rule(lanes):
+    put(lanes, row(), allow=allow_line(direct=None))
+    assert S.mdrc_waived_line([dict(die="QC", stage1="yes", signed="yes", odb_sha256=DB, record=REC)], lanes) == ""
+    put_direct(lanes, "epyc10\t/srv/%s/signoff.json\n" % REC[:12])
+    assert ": 1 (QC 1)" in S.mdrc_waived_line([dict(die="QC", stage1="yes", signed="yes", odb_sha256=DB, record=REC)], lanes)
+
+
+# ---- the hub's flat copy: merged_drc_gate.py must stay copyable as one stdlib-only file
+def test_merged_drc_gate_is_a_stdlib_only_flat_file():
+    import ast
+    tree = ast.parse((Path(__file__).resolve().parent / "merged_drc_gate.py").read_text())
+    mods = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert mods <= set(sys.stdlib_module_names), sorted(mods - set(sys.stdlib_module_names))
+
+
+def test_an_explicit_direct_path_is_the_one_read(lanes, tmp_path):
+    p = put(lanes, row(), allow=allow_line(direct=None))
+    other = tmp_path / "elsewhere.tsv"
+    other.write_text("epyc10\t/srv/%s/signoff.json\n" % REC[:12])
+    assert G.load_gate_passed(p) == set()
+    assert G.passed((DB,), G.load_gate_passed(p, direct_path=other)) and G.passed((DB,), G.load_waived(p, direct_path=other)) and len(G.waived_rows(p, direct_path=other)) == 1
+
+
+def test_the_queue_main_passes_the_hub_allowlist_to_pending():
+    """wiring (source text, as the repo's other main() wiring tests): the queue's main builds the todo list with the hub allowlist"""
+    assert "pending(units, hub_rows(), reopen=reopened(holds), allow=hub_waiver_allow())" in (Path(__file__).resolve().parent / "merged_drc_queue.py").read_text()
