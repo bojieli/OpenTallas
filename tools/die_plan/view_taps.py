@@ -3,7 +3,14 @@
 
 For every partition type with an exported view VIEWDIR/<type>/<module>.lef, clock.view_taps = its clk / clk_t<k> pins
 (centre of the first PORT rect, type frame).  schema.tap_grid then returns exactly these, so no routed block is rebuilt
-for a tap mismatch.  Types without a view keep the plan's taps.  Write OUT beside the plan (plan-relative sidecars)."""
+for a tap mismatch.  Types without a view keep the plan's taps.  Write OUT beside the plan (plan-relative sidecars).
+
+DIE-QC2 12-22: EVERY clock pin the plan names follows the view, not only clk / clk_t<k>:
+  clock.view_core_taps  the clk_c<k> pins of a type with clock.core_taps == early (schema.core_taps returns them);
+  clock.edge_clocks[].tap_um and clock.landing_contract.pins[].xy_um are set to the view pin centres in place (PHY edge clocks
+  fclk_in_*, landing pins cland_*: 70 and 122 differed on the QC plan, up to 66.4 um).
+A clock pin of the plan that has no pin in the view, a pin defined twice, or a clock table this reader does not know
+(clock.child_root_taps) is a STOP (ValueError), never a skip."""
 import json
 import re
 import sys
@@ -66,6 +73,62 @@ def core_pins(lef):
     return [pins[k] for k in sorted(pins, key=lambda n: int(CORE.match(n).group(1)))]
 
 
+def pin_centres(lef):
+    """{pin name without [0]: [x, y]} centre of the first PORT rect of every pin of a macro LEF (OBS excluded).  The same name
+    twice (pin and pin[0], or a pin defined twice) is AMBIGUOUS: ValueError."""
+    out, cur = {}, None
+    with open(lef) as f:
+        for line in f:
+            s = line.split()
+            if not s:
+                continue
+            if s[0] == "OBS":
+                break
+            if s[0] == "PIN":
+                cur = s[1].replace("[0]", "")
+                if cur in out:
+                    raise ValueError(f"{lef}: pin {cur} is defined twice (ambiguous)")
+                out[cur] = None
+            elif cur and s[0] == "END" and len(s) > 1:
+                cur = None
+            elif cur and out.get(cur) is None:
+                m = RECT.search(line)
+                if m:
+                    x0, y0, x1, y1 = map(float, m.groups())
+                    out[cur] = [round((x0 + x1) / 2, 4), round((y0 + y1) / 2, 4)]
+    return {k: v for k, v in out.items() if v}
+
+
+REPORT = {}      # {"edge_clocks": n set, "landing_pins": n set, "core_taps": n} of the last apply() (for the CLI line)
+
+
+def sync_plan_clock_pins(tn, t, lef):
+    """edge clocks (clock.edge_clocks[].tap_um, the PHY fclk_in_* pins) and landing pins (clock.landing_contract.pins[].xy_um)
+    := the view's pin centres, in place.  Every clock pin the plan names must exist in the view; a clock table this reader
+    does not know (clock.child_root_taps) is a STOP, not a skip."""
+    ck = t.get("clock") or {}
+    if ck.get("child_root_taps") is not None:
+        raise ValueError(f"{tn}: clock.child_root_taps is not read by view_taps (its clock pins would keep plan positions): stop")
+    pc = pin_centres(lef)
+    for e in ck.get("edge_clocks") or []:
+        q = pc.get(e["port"])
+        if q is None:
+            raise ValueError(f"{tn}: plan edge clock {e['port']} has no pin in the view")
+        e["tap_um"] = list(q)
+        REPORT["edge_clocks"] = REPORT.get("edge_clocks", 0) + 1
+    for p in (ck.get("landing_contract") or {}).get("pins") or []:
+        if "xy_um" not in p:
+            continue
+        q = pc.get(p["name"])
+        if q is None:
+            raise ValueError(f"{tn}: plan landing pin {p['name']} has no pin in the view")
+        p["xy_um"] = list(q)
+        REPORT["landing_pins"] = REPORT.get("landing_pins", 0) + 1
+    for a in ck.get("added_taps") or []:
+        if a["name"] not in pc:
+            raise ValueError(f"{tn}: plan added tap {a['name']} has no pin in the view")
+
+
 def apply(plan, views):
     """set clock.view_taps in the plan dict; -> (types changed, types without view, tap-name differences)"""
     changed, missing, added = [], [], 0
@@ -76,6 +139,7 @@ def apply(plan, views):
             missing.append(tn)
             continue
         t.setdefault("clock", {})["view_taps"] = pins
+        sync_plan_clock_pins(tn, t, lef)
         if t["clock"].get("core_taps") == "early":
             # core taps (clock.taps[] kind core -> ports clk_c<k>) follow the view's clk_c<k> pins as well (DIE-QC2 12-22:
             # 139 of 302 plan core taps were off their pin, up to 150.7 um).  No pin / an ambiguous pin = stop.
@@ -83,6 +147,7 @@ def apply(plan, views):
             if not cps:
                 raise ValueError(f"{tn}: the plan has early core taps but the view has no clk_c<k> pin")
             t["clock"]["view_core_taps"] = cps
+            REPORT["core_taps"] = REPORT.get("core_taps", 0) + len(cps)
         added += len(pins)
         changed.append(tn)
     return changed, missing, added
@@ -92,7 +157,7 @@ def main():
     plan = json.loads(Path(sys.argv[1]).read_text())
     changed, missing, taps = apply(plan, sys.argv[2])
     Path(sys.argv[3]).write_text(json.dumps(plan, indent=1) + "\n")
-    print(f"VIEW_TAPS types from views {len(changed)} (taps {taps}), kept plan taps {len(missing)}")
+    print(f"VIEW_TAPS types from views {len(changed)} (taps {taps}), kept plan taps {len(missing)}; synced from the view: {dict(REPORT)}")
 
 
 if __name__ == "__main__":

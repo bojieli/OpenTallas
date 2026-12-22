@@ -139,3 +139,58 @@ def test_types_without_early_core_taps_unchanged(tmp_path):
     raw["partition_types"]["fa"]["clock"].pop("core_taps")
     V.apply(raw, tmp_path)
     assert "view_core_taps" not in raw["partition_types"]["fa"]["clock"]
+
+
+EDGE_LEF = CORE_LEF.replace("  OBS", """  PIN fclk_in_b_hw_i
+    PORT
+      LAYER M7 ;
+        RECT 140.176 1.0 140.208 1.864 ;
+    END
+  END fclk_in_b_hw_i
+  PIN cland_x[0]
+    PORT
+      LAYER M7 ;
+        RECT 10 20 10.032 20.4 ;
+    END
+  END cland_x[0]
+  OBS""", 1)
+
+
+def _edge_plan(tmp_path):
+    raw = _plan_with_view(tmp_path, lef=EDGE_LEF)
+    ck = raw["partition_types"]["fa"]["clock"]
+    ck["edge_clocks"] = [{"port": "fclk_in_b_hw_i", "tap_um": [206.624, 1.422245]}]
+    ck["landing_contract"] = {"pins": [{"name": "cland_x", "xy_um": [11.0, 21.0]}]}
+    return raw
+
+
+def test_phy_edge_clock_66um_off_and_landing_pin_are_corrected(tmp_path):
+    raw = _edge_plan(tmp_path)
+    V.REPORT.clear()
+    V.apply(raw, tmp_path)
+    ck = raw["partition_types"]["fa"]["clock"]
+    assert ck["edge_clocks"][0]["tap_um"] == [140.192, 1.432]
+    assert ck["landing_contract"]["pins"][0]["xy_um"] == [10.016, 20.2]
+    assert V.REPORT == {"edge_clocks": 1, "landing_pins": 1, "core_taps": 1}
+    S.Plan(raw)                                                                           # still a valid plan
+
+
+def test_edge_clock_without_view_pin_is_refused(tmp_path):
+    raw = _edge_plan(tmp_path)
+    raw["partition_types"]["fa"]["clock"]["edge_clocks"][0]["port"] = "fclk_in_missing"
+    with pytest.raises(ValueError, match="edge clock fclk_in_missing has no pin"):
+        V.apply(raw, tmp_path)
+
+
+def test_landing_pin_without_view_pin_is_refused(tmp_path):
+    raw = _edge_plan(tmp_path)
+    raw["partition_types"]["fa"]["clock"]["landing_contract"]["pins"][0]["name"] = "cland_gone"
+    with pytest.raises(ValueError, match="landing pin cland_gone has no pin"):
+        V.apply(raw, tmp_path)
+
+
+def test_unknown_clock_table_is_a_stop(tmp_path):
+    raw = _edge_plan(tmp_path)
+    raw["partition_types"]["fa"]["clock"]["child_root_taps"] = {"parent_ffs": 0, "rule": "x"}
+    with pytest.raises(ValueError, match="child_root_taps is not read"):
+        V.apply(raw, tmp_path)
