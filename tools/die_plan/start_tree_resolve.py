@@ -1158,6 +1158,14 @@ def tap_rows(doc, tree, cyc):
     return "\n".join(rows) + "\n"
 
 
+
+def start_part_regions(raw_plan, regions):
+    """ONE definition of "a part the START tree serves": the non-stage regions whose origin part has a START capture
+    pin (plan start_tree.uses, PIN_IN).  A region whose origin part has none (hd_lep0N_w: fed by its sister's relay) is
+    no START output of the die; the solver compares the die outputs with exactly this list."""
+    capture = {u["part"] for u in raw_plan["clock"]["landing_network"]["start_tree"]["uses"] if u["pin"] == PIN_IN}
+    return sorted(x for x, v in regions.items() if not x.startswith("st:") and v.get("origin_part", x) in capture)
+
 def run(a):
     global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
@@ -1180,7 +1188,7 @@ def run(a):
     exports = SP.declared_raw_exports(P)
     ex = [(p, q, centre(r), rel) for p, q, r, rel in exports]
     outs = sorted({o["dst_part"] for o in stages["die_outputs"]})
-    part_regions = sorted(x for x in side["count_aligned"]["regions"] if not x.startswith("st:"))
+    part_regions = start_part_regions(base, side["count_aligned"]["regions"])
     if outs != part_regions:
         raise ResolveError(f"START outputs ({len(outs)}) differ from the sidecar part regions ({len(part_regions)})")
     pins = {q: tuple(SP.pin_rect(P, q, PIN_IN)[:2]) for q in outs}
