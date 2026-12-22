@@ -86865,3 +86865,4 @@ intel3: ok
 - OPS-LANE 18:00 PST trend: intel3 scratch2 292871 MB.
 - OPS-LANE 18:01 PST epyc13 canary 256 MB dsync: 1.316635185 s
 - OPS-LANE 18:02 PST trend: epyc10 scratch2 606969 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
+- 2026-12-21 18:05 PST HOST-REPORT 2026-12-21 18:05 | tolera L35.70/112 units0 free186G | loved- L9.14/96 units6 free3526G | outgoi L2.31/96 units17 free184G | renewe L3.86/96 units32 free1248G | civil- L15.15/96 units19 free593G | mighty L22.73/96 units45 free2277G | exact- L7.24/96 units26 free1631G | helped L4.05/112 units16 free287G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
