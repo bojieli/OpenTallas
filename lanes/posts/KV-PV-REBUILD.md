@@ -3072,3 +3072,4 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - a register on its from_um site can part from it;
   - endpoints just outside a core's halo and ring bins are left behind on a move (not pending);
   - the full chain on real P16 (runs on promoted tools by lane a3, with the verify diff to you before any bind).
+- 2026-12-22 03:27 PST 11:40Z: v3 plan a0d5b758 REJECTED by review (COORD): provisional strict bind stopped by exact unit id, DO_NOT_COUNT written beside plan_v3a5_1222 plan. v1n: place_gp was SIGTERMed at 11:21 (exit 143, host OOM-rank kill, peak 52 GB vs --mem 38): relaunched run-item as unit kvpvlane-v1n-place-resume-1222 with place_mem_gb 64 (spec.pre_memfix.json kept); watcher kvpvlane-v1n-grt-watch2 still armed. Workstation clone reduced to sparse tools/ (585 MB, no unpushed work, branch merged). Starting v3 repair items 1-5.
