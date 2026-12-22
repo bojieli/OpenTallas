@@ -9489,3 +9489,4 @@
 - 2026-12-22 08:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 1563 GB, load 279.11 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 08:03 PST FLEET ALERT epyc8 scratch2 free 96 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 08:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 102, IO pressure full avg10=6.83
+- 2026-12-22 08:05 PST TOOLFIX: 749d11703e13 live on all 8 (one rollout; the sync pushes all hosts together, epyc13 not last, it was not a second sync). #692 = ot-heavy MEM-GUARD, stacked on #690; /usr/local/bin/ot-heavy is a root copy, needs sudo install on 8 hosts - your word. Worker line still waits for the first real bind (KV-WIDE io_ft_v1 / S81-GROWTH-PLAN / SVC-LO-RTL).
