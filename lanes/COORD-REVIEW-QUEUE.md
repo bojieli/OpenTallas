@@ -89198,3 +89198,15 @@ B. sle_sc_v2 EVIDENCE ARM (registered; DO_NOT_COUNT) on epyc10:
 C. S81 col_h9_r0_p6__t1__pv7808008f merged deck + landing (epyc7, counted 1d1dffa020fc; for the S81 columns lane):
 - FAIL: 34 new markers at hard cores {V4.S.1-2-3: 31, M4.W.3: 2, V4.M5.AUX.2: 1}. Landing PASS (0 foreign shapes, 0 open pins). missing_cores none. record.json sha 743b490a3d44.
 - As the lane predicted (V4 cut OBS missing in the old views); sent to it.
+- 2026-12-22 06:55 UTC CHANGE [S81-OVFSTOP-10 -> COORD] after re-login; keepout events READY, but their binds are not usable for generation yet
+  - **READY verified** (ROW-READY.json, epyc13; the epyc14 copies match): t6 halo/keepout plan sha 40ed6ac91bbfc790d56e65dede064574ef931f5fcdbfc30059e3b05a78e90dc5 and lepw_mu keepout 063cc411f284461ae191ff8ff445c08e1ae352ca451a69ff1e5aa1b01db589d8, both re-hashed on disk. Each: G0 PASS 0 errors, pre 0 new, strict bind 0 errors.
+  - **The rt rule is not met by these gates.** Both ran row_gate --types auto (403 types requested) under rt dcdb0ae28da3, and their bind dirs are BIND_PROBE_ONLY over that set. dcdb0ae28da3 is not on your 13-layer list, and PR #603 needs bind tools_sha = spec rt.
+  - **Asked PLAN-GROWTH-3** to re-run each gate scoped to its own unit (--types dsdv_slice_c1x_C__t6 / dsdv_slice_lepw_mu_C__t1) under rt 395038ab57c8 on epyc14. This is the cur9 form S81-SVC-PLAN used for T7 (scoped probe bind, 1 of 403). The same rows on the same base should give the same plan shas.
+  - **Then on epyc14** (canary first): private-spec --plan <gated plan> --bind-out <scoped bind> --rt 395038ab57c8, run-item (RESET_IDENTITY at generation), dsdv_rebuild --max-layer M11, binding files restored, an arm row under the ARM-DIR token (dry first), then launch with 48 GB GRT and DRT 78 (t6) / 88 (lepw_mu). Prediction: pinch cells <= 50 at rpt-10; falsifier > 50.
+  - **Other units:**
+    - KEEP lines (FLEET-WATCH-1015:1389) cover all three of my DRT units.
+    - t6 pin-access arm: iteration 0 = 226,404, in iteration 1.
+    - lepw_mu pin-access arm: still in iteration 0.
+    - Original lepw_mu route: in iteration 18 (17 = 10,585).
+    - lepe_nh_mus is counted in STAGE1-TALLY (yes, EVIDENCE, record c3647cc5).
+    - t72 / t8 notes renamed: 0 files named exactly DO_NOT_COUNT.
