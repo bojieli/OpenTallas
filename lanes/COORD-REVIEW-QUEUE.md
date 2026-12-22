@@ -93858,3 +93858,4 @@ intel3: oth-ubuntu-3871448-1797947706.scope
   3 Pockets: I CANNOT count them: both-edge-logic-site-pockets.json is lost (frozen-fit dir), no source for its generator found in DIE-HEAD/src. Not modelled in kit 2 and no chain patch possible without the file or its generator. DIE-HEAD must say how it was made (sites of both-edge logic reserved as clock keepouts, assemble259b.py monkey-patched die_owned.load_die_cells). Effect expected: clock cells placed in those sites -> M1 shorts as in t5_3 (clock net vs obstruction), not measured.
   4 Bay openings: kit 2 has written 10 abstracts so far, bay_openings.json does not exist yet. I will show t5_3 vs the kit 2 views when the file appears (before kit 2 ends if possible).
   5 No action (DIE-HEAD sidecar). 3252 count-strap ties wait for it.
+- 2026-12-22 07:56 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 3097 min, rt/current 49a7e0232f92: exit 4 (see /home/ubuntu/merge-queue/log)
