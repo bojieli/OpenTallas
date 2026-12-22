@@ -1,0 +1,177 @@
+"""hd_lep0N bank-side seats tied to the macro sites (HEAD-LEP0N 2026-12-22, tools/s81_head/head_lep0n_bankseat_delta.py).
+
+Fixture = the hd_lep0N row of the plan the counted 12-08 kit was generated from, and the die spot list of that kit.
+The checks below recompute the rule from the result (they do not read the tool's receipt): a seat named for a bank
+lies at that bank, no tap is inside a macro clearance, no seat is on a macro.  The input plan fails the same checks,
+so they are not vacuous.
+"""
+import copy
+import gzip
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "testdata" / "lep0n_bankseat"
+sp = importlib.util.spec_from_file_location("head_lep0n_bankseat_delta", HERE / "head_lep0n_bankseat_delta.py")
+D = importlib.util.module_from_spec(sp)
+sp.loader.exec_module(D)
+
+RAW = json.loads(gzip.open(DATA / "kit_plan_row.json.gz").read())
+SPOTS = D.read_spots(DATA / "die_spots_v8.tsv")
+T = "hd_lep0N"
+
+
+def row(plan):
+    return plan["partition_types"][T]
+
+
+def rect(h):
+    o, s = h["origin_um"], h["outline_um"]
+    return [o[0], o[1], o[0] + s[0], o[1] + s[1]]
+
+
+def gap(a, b):
+    return max(a[0] - b[2], b[0] - a[2], 0.0) + max(a[1] - b[3], b[1] - a[3], 0.0)
+
+
+def bank_of(prefix):
+    """(macro instance, bank index) a seat row is named for, from its own regex; None for a row with no bank"""
+    p = prefix.replace("\\", "")
+    m = re.match(r"u_core\.u\.u_lep\.u\.g_rx\[(\d)\]\.(?:dq|g_sa\.g_true_sram\.u_rx_mem\.(?:wdata|prevdata))\[", p) or \
+        re.match(r"u_core\.u\.u_lep\.u\.g_rxh\.g_l\[(\d)\]\.g_p\[0\]\.u_sp\[/\.\]d_o\[", p)
+    tx = re.match(r"u_rg(\d)\.u_txl\.g_tx\[\d\]\.(?:g_safe_write\.u_m\.wdata|g_rp\.odr)\[", p)
+    if not (m or tx):
+        return None
+    bits = [int(x) for x in re.findall(r"(\d+)\]\$", p[(m or tx).end() - 1:].replace("[5(?:", "[").replace("(?:", ""))]
+    first = int(re.search(r"\[(5?)\(\?:(\d+)\]", p).expand(r"\1\2"))
+    b = first // 128
+    if m:
+        return "u_core.u.u_lep.u.g_rx[%s].g_sa.g_true_sram.u_rx_mem.g_bank[%d].u_m" % (m.group(1), b), b
+    return "u_rg%s.u_txl.g_tx[%s].g_safe_write.u_m.g_bank[%d].u_m" % (tx.group(1), tx.group(1), b), b
+
+
+def bank_gaps(plan):
+    t = row(plan)
+    mac = {h["inst"]: rect(h) for h in t["hard_cores"]}
+    out = []
+    for g in t["clock"]["landing_contract"]["native_stage_groups"]["groups"]:
+        k = bank_of(g["prefix"])
+        if k:
+            out.append((g["tag"], gap(g["rect_um"], mac[k[0]])))
+    return out
+
+
+def taps_covered(plan):
+    t = row(plan)
+    taps = [(q["name"], float(q["xy"][0]), float(q["xy"][1])) for q in t["clock"]["taps"] if q.get("kind") != "core"]
+    return [(n, h["inst"]) for h in t["hard_cores"] for n, x, y in taps
+            if rect(h)[0] - 8.64 < x < rect(h)[2] + 8.64 and rect(h)[1] - 8.64 < y < rect(h)[3] + 8.64]
+
+
+@pytest.fixture(scope="module", params=["A", "B"])
+def out(request):
+    return request.param, D.apply(RAW, request.param, SPOTS)
+
+
+def test_input_plan_breaks_the_rule():
+    g = bank_gaps(RAW)
+    assert len(g) == 20 * 3 + 10 + 10                      # RX dq / wdata / prevdata, TX wdata, TX odr
+    assert max(x for _, x in g) > 500 and sum(1 for _, x in g if x > 12.0) > 60
+
+
+def test_every_bank_row_sits_at_its_bank(out):
+    arm, (plan, _) = out
+    g = bank_gaps(plan)
+    assert len(g) == 20 * 3 + 10 + 10 + (20 if arm == "B" else 0)
+    assert max(x for _, x in g) <= 12.0, sorted(g, key=lambda r: -r[1])[:3]
+
+
+def test_as_built_sites_alone_cover_ten_taps_and_the_result_none(out):
+    _, (plan, rec) = out
+    hand = copy.deepcopy(RAW)
+    for h in row(hand)["hard_cores"]:
+        if h["inst"] in D.ASBUILT_SITES:
+            h["origin_um"] = list(D.ASBUILT_SITES[h["inst"]])
+    assert not taps_covered(RAW) and len({n for n, _ in taps_covered(hand)}) == 10
+    assert not taps_covered(plan) and len(rec["tap_sites"]) == 4
+
+
+def test_macros_and_seats_are_legal(out):
+    _, (plan, _) = out
+    t = row(plan)
+    mac = [rect(h) for h in t["hard_cores"]]
+    for i, a in enumerate(mac):
+        assert not any(D.hit(a, b, 0.0) for b in mac[i + 1:])
+        assert not any(D.hit(a, s, 0.0) for s in SPOTS)     # no macro on a die clock spot
+        assert D.inside(a)
+    moved = {g["tag"] for g in t["clock"]["landing_contract"]["native_stage_groups"]["groups"]} - \
+            {g["tag"] for g in row(RAW)["clock"]["landing_contract"]["native_stage_groups"]["groups"]
+             if g in t["clock"]["landing_contract"]["native_stage_groups"]["groups"]}
+    assert len(moved) >= 32
+    for g in t["clock"]["landing_contract"]["native_stage_groups"]["groups"]:
+        if g["tag"] in moved:
+            assert not any(D.hit(g["rect_um"], m, 0.0) for m in mac), g["tag"]
+            assert D.inside(g["rect_um"])
+
+
+def test_arm_a_changes_no_parameter_and_nothing_outside_sites_and_seats():
+    plan, _ = D.apply(RAW, "A", SPOTS)
+    a, b = row(RAW), row(plan)
+    assert a["contents"] == b["contents"] and a["outline_um"] == b["outline_um"] and a["clock"]["taps"] == b["clock"]["taps"]
+    assert a["clock"]["landing_contract"]["native_stage_groups"]["contents"] == b["clock"]["landing_contract"]["native_stage_groups"]["contents"]
+    assert [g["prefix"] for g in a["clock"]["landing_contract"]["native_stage_groups"]["groups"]] == \
+           [g["prefix"] for g in b["clock"]["landing_contract"]["native_stage_groups"]["groups"]]
+    assert [(h["inst"], h["outline_um"], h["orient"]) for h in a["hard_cores"]] == [(h["inst"], h["outline_um"], h["orient"]) for h in b["hard_cores"]]
+
+
+def test_arm_b_is_rxh_2_everywhere_with_pre_rank_seats():
+    plan, rec = D.apply(RAW, "B", SPOTS)
+    t = row(plan)
+    nsg = t["clock"]["landing_contract"]["native_stage_groups"]
+    assert [c["params"]["RXH"] for c in t["contents"] if "RXH" in c["params"]] == [2, 2, 2]
+    assert [c["params"]["RXH"] for c in nsg["contents"] if "RXH" in c["params"]] == [2, 2, 2]
+    name = r"u_core.u.u_lep.u.g_rxh.g_l\[3\].g_p\[0\].u_sp/d_o\[300\]$_DFF_P_"      # OpenDB name of lane 3 bit 300 (bank 2)
+    hits = [g for g in nsg["groups"] if re.fullmatch(g["prefix"], name)]
+    assert len(hits) == 1 and hits[0]["tag"] == "stage:rxbank_l3b2"
+    last = r"u_core.u.u_lep.u.g_rxh.g_l\[3\].u_st/d_o\[300\]$_DFF_P_"
+    assert [g["tag"] for g in nsg["groups"] if re.fullmatch(g["prefix"], last)] == ["stage:rxh_l3"]
+    cp = r"u_core.u.u_lep.u.g_rxh.g_cp\[0\].u_cp/d_o\[7\]$_DFF_PN0_"
+    assert [g["tag"] for g in nsg["groups"] if re.fullmatch(g["prefix"], cp)] == ["stage:rxh_cp0"]
+    assert rec["rxh"] == 2
+
+
+def test_refuses_another_outline_a_missing_row_and_a_wrong_rxh():
+    bad = copy.deepcopy(RAW)
+    row(bad)["outline_um"] = [1071.36, 1408.32]
+    with pytest.raises(D.Refused):
+        D.apply(bad, "A", SPOTS)
+    bad = copy.deepcopy(RAW)
+    g = row(bad)["clock"]["landing_contract"]["native_stage_groups"]["groups"]
+    row(bad)["clock"]["landing_contract"]["native_stage_groups"]["groups"] = [x for x in g if x["tag"] != "stage:txwd_l3b4"]
+    with pytest.raises(D.Refused):
+        D.apply(bad, "A", SPOTS)
+    bad = copy.deepcopy(RAW)
+    row(bad)["contents"][0]["params"]["RXH"] = 0
+    with pytest.raises(D.Refused):
+        D.apply(bad, "B", SPOTS)
+
+
+def test_no_free_seat_is_a_refusal_not_a_far_seat():
+    """a bank walled in by spots-sized blocks: the tool must refuse, never seat the rows far away"""
+    fl = D.Floor({"m": [100.0, 100.0, 150.0, 120.0], "wall": [20.0, 20.0, 400.0, 99.0], "wall2": [20.0, 121.0, 400.0, 300.0],
+                  "wall3": [20.0, 99.0, 99.0, 121.0], "wall4": [151.0, 99.0, 400.0, 121.0]}, {})
+    with pytest.raises(D.Refused):
+        fl.beside([100.0, 100.0, 150.0, 120.0], 384, "t")
+
+
+def test_cli_never_writes_in_place(tmp_path):
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(RAW))
+    with pytest.raises(D.Refused):
+        D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(p)])
+    assert D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(tmp_path / "o.json"), "--receipt", str(tmp_path / "r.json")]) == 0
+    assert json.loads((tmp_path / "r.json").read_text())["arm"] == "A" and json.loads(p.read_text()) == RAW
