@@ -998,8 +998,8 @@ IMAGE_PROBE = r"""source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
 b=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
 echo binary_sha256 $(sha256sum $b 2>/dev/null | cut -d' ' -f1)
 echo env_sh_sha256 $(sha256sum /OpenROAD-flow-scripts/env.sh 2>/dev/null | cut -d' ' -f1)
-p=$(find / -xdev -maxdepth 4 -type d -name ot_patches 2>/dev/null | head -1)
-echo patch_set_sha256 $( [ -n "$p" ] && (cd $p && find . -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) )"""
+p=/OpenROAD-flow-scripts/tools/install/OpenROAD/ot_patches
+echo patch_set_sha256 $( [ -d "$p" ] && (cd $p && find . -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) )"""
 # what a tile executes: from the IMAGE: the openroad binary, its patch set, env.sh; from the RUN DIRECTORY (not compared against the image): the tile's own drt.tcl
 # and the tech / LEF it loads (they are inside region.odb, cut from the die checkpoint)
 FROM_RUN_DIR = ('drt.tcl', 'region.odb (tech + LEF cut from the die checkpoint)')

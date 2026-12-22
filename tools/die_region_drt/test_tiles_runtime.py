@@ -55,7 +55,7 @@ def test_the_probe_reads_the_binary_patch_set_env_and_label(monkeypatch):
     out = "binary_sha256 aa\nenv_sh_sha256 bb\npatch_set_sha256 cc\nnoise x\n"
     monkeypatch.setattr(T.subprocess, "run", lambda cmd, *a, **k: types.SimpleNamespace(returncode=0, stdout="LBL\n" if "inspect" in cmd else out))
     assert T.docker_probe("img") == dict(binary_sha256="aa", env_sh_sha256="bb", patch_set_sha256="cc", label="LBL")
-    assert "ot_patches" in T.IMAGE_PROBE and "bin/openroad" in T.IMAGE_PROBE and any("drt.tcl" in x for x in T.FROM_RUN_DIR)
+    assert "install/OpenROAD/ot_patches" in T.IMAGE_PROBE and "bin/openroad" in T.IMAGE_PROBE and any("drt.tcl" in x for x in T.FROM_RUN_DIR)
 
 
 def tree(tmp_path, planned):
