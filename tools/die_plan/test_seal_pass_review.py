@@ -216,6 +216,30 @@ def test_run_spec_y_defaults_and_outline_agreement():
     assert rep["blocking"]
 
 
+def test_cut_values_must_be_numbers_in_the_hook():
+    base, new = _grown()
+    out, rep = SP.run_spec(base, new, {"rows": {"cut_x": "east"}})
+    assert rep["blocking"] and "numbers" in rep["blocking"][0] and out is new
+    out, rep = SP.run_spec(base, new, {"rows": {"cut_x": "0", "cut_y": 0}})
+    assert rep["blocking"] == []
+
+
+def test_corner_keepout_is_selected_by_x0_and_y0_not_the_far_edge():
+    base = _plan()
+    base["die"]["channels"].append({"reason": "die-corner mid keepout", "rect_um": [W0 / 2 - 50, H0 / 2 - 50, W0 / 2 + 50, H0 / 2 + 50]})
+    rc, out, _ = SP.seal_rows(base, D, 86.4, base_outline=[W0, H0])
+    assert out["die"]["channels"][7]["rect_um"] == [W0 / 2 - 50, H0 / 2 - 50, W0 / 2 + 50, H0 / 2 + 50]   # starts west/south of the middle: stays
+
+
+def test_rows_cli_default_cut_and_pinned_base_outline(tmp_path):
+    assert SP.BASE_OUTLINE == [33030.72, 25980.48]
+    i, o = tmp_path / "i.json", tmp_path / "o.json"
+    i.write_text(json.dumps(_plan()))
+    assert _cli("rows", i, o, "--dx", D, "--base-outline", str(W0), str(H0)).returncode == 0
+    ch = json.loads(o.read_text())["die"]["channels"]
+    assert ch[5]["rect_um"] == [0, 0, 100, 100] and ch[4]["rect_um"][0] == W0 - 300 + D     # default cut-x = W/2, not 0
+
+
 def test_run_spec_passes_cuts_through():
     base, new = _grown(dy=86.4)
     ko = {"reason": "die-corner NE keepout", "rect_um": [W0 - 100, H0 - 100, W0, H0]}

@@ -6,7 +6,7 @@
 
   rows  (was seal_rows.py): die.outline_um [W, H] -> [W+dx, H+dy]; die.channels[] reason 'seal ring' (east ring x0, x1 += dx,
         north ring y0, y1 += dy, a ring that spans the die x1 += dx, side rings stop at the north ring) and 'die-corner ...'
-        keepouts (shifted by dx when x0 >= cut-x, by dy when y0 >= cut-y; defaults cut-x = W/2, cut-y = H/2: only the keep-outs on the GROWN
+        keepouts (shifted by dx when x0 >= cut-x, by dy when y0 >= cut-y; defaults cut-x = W/2, cut-y = H/2 (a rule of thumb: the east half moves in x, the north half in y; a cut east of a keep-out, or growth on the west / south side, needs an explicit cut-x / cut-y): only the keep-outs on the GROWN
         side move, in x and in y.  The plan-side seal_rows.py default was cut-x 0 / no y move: pass --cut-x 0 for that).  INPUT CONTRACT: the
         plan's die.outline_um is still the BASE die (--base-outline, default the 33aebeb7 die): an already-grown plan is
         REFUSED (rc 3) so the growth cannot be applied twice.  A ring it cannot classify is left alone and listed UNCLASSIFIED.
@@ -481,7 +481,12 @@ def run_spec(base, new, opts):
         dx, dy = float(o.get("dx", no[0] - bo[0])), float(o.get("dy", no[1] - bo[1]))
         tmp = copy.deepcopy(cur)
         tmp["die"]["outline_um"] = list(bo)              # the outline-reset contract: rows see the BASE die
-        rc, out, r = seal_rows(tmp, dx, dy, o.get("cut_x"), o.get("cut_y"), base_outline=bo)
+        try:
+            cx_, cy_ = [None if o.get(k) is None else float(o[k]) for k in ("cut_x", "cut_y")]
+        except (TypeError, ValueError):
+            rep["blocking"].append("SEAL-PASS rows: cut_x / cut_y must be numbers, got %r / %r" % (o.get("cut_x"), o.get("cut_y")))
+            return cur, rep
+        rc, out, r = seal_rows(tmp, dx, dy, cx_, cy_, base_outline=bo)
         rep["rows"] = r
         if rc:
             rep["blocking"].append("SEAL-PASS rows refused: %s" % r["refused"])
