@@ -247,3 +247,38 @@ def test_forwarded_clock_declared_on_m6_does_not_repeat_pg_moves():
     assert LC.pg_pin_ok(P, P.types["t"], "M7", xy)
     assert not LC.pg_bad_pins(P, P.types["t"])
     assert LC.separate_pins(P, "t") is None
+
+
+def test_view_fixed_pin_keeps_site_the_other_moves():
+    """DIE-QC2 12-22 PR-REVIEW-2: the loader moved sle_fe_v2 landing pins that sit at their counted view position (1.7-4.3 um)."""
+    pins = [_pin("a_ctl_fixed", 20.064, 2.656), _pin("fclk_out_b", 20.064, 2.656, "clock")]
+    P = _plan(pins)
+    t0 = LC.separate_pins(P, "t")                      # without the mark the (ctl, name-first) pin... the clock keeps its site
+    assert {p["name"]: p["xy_um"] for p in t0["clock"]["landing_contract"]["pins"]}["a_ctl_fixed"] != [20.064, 2.656]
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a_ctl_fixed"]
+    t = LC.separate_pins(P, "t")
+    got = {p["name"]: p["xy_um"] for p in t["clock"]["landing_contract"]["pins"]}
+    assert got["a_ctl_fixed"] == [20.064, 2.656] and got["fclk_out_b"] != [20.064, 2.656]
+
+
+def test_two_view_fixed_pins_that_touch_stop():
+    P = _plan([_pin("a", 20.064, 2.656), _pin("b", 20.064, 2.656)])
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a", "b"]
+    with pytest.raises(ValueError, match="two fixed pins"):
+        LC.separate_pins(P, "t")
+
+
+def test_loaded_plan_check_reports_a_moved_fixed_pin(monkeypatch, tmp_path):
+    import view_taps as VT
+    lef = tmp_path / "t" / "m.lef"
+    lef.parent.mkdir()
+    monkeypatch.setattr(VT, "pin_centres", lambda f: {"a": (20.064, 2.656)})
+    P = _plan([_pin("a", 22.0, 2.656)])
+    P.types["t"]["module"] = "m"
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a"]
+    monkeypatch.setattr(S, "Plan", lambda raw, path: P)
+    monkeypatch.setattr(S, "load", lambda p: {})
+    bad = VT.check_loaded("x.json", tmp_path)
+    assert [b[:2] for b in bad] == [("t", "a")]
+    P.types["t"]["clock"]["landing_contract"]["pins"][0]["xy_um"] = [20.064, 2.656]
+    assert VT.check_loaded("x.json", tmp_path) == []

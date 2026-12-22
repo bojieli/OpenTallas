@@ -2386,6 +2386,20 @@
          "maxItems": 3
         }
        },
+       "view_core_taps": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3
+        }
+       },
+       "view_fixed_pins": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
        "tap_model": {
         "enum": [
          "consumed",

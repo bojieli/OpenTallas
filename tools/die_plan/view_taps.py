@@ -111,11 +111,13 @@ def sync_plan_clock_pins(tn, t, lef):
     if ck.get("child_root_taps") is not None:
         raise ValueError(f"{tn}: clock.child_root_taps is not read by view_taps (its clock pins would keep plan positions): stop")
     pc = pin_centres(lef)
+    fixed = set()
     for e in ck.get("edge_clocks") or []:
         q = pc.get(e["port"])
         if q is None:
             raise ValueError(f"{tn}: plan edge clock {e['port']} has no pin in the view")
         e["tap_um"] = list(q)
+        fixed.add(e["port"])
         REPORT["edge_clocks"] = REPORT.get("edge_clocks", 0) + 1
     for p in (ck.get("landing_contract") or {}).get("pins") or []:
         if "xy_um" not in p:
@@ -124,7 +126,12 @@ def sync_plan_clock_pins(tn, t, lef):
         if q is None:
             raise ValueError(f"{tn}: plan landing pin {p['name']} has no pin in the view")
         p["xy_um"] = list(q)
+        fixed.add(p["name"])
         REPORT["landing_pins"] = REPORT.get("landing_pins", 0) + 1
+    if fixed:
+        # a counted block's pin does not move: the plan loader (landing_contract.separate_pins) may move the OTHER pin of a close pair
+        # but never these (stop when two fixed pins touch)
+        ck["view_fixed_pins"] = sorted(fixed)
     for a in ck.get("added_taps") or []:
         if a["name"] not in pc:
             # grid+explicit "added" taps are superseded by clock.view_taps (schema.tap_grid returns the view pins first), so a plan
@@ -156,7 +163,34 @@ def apply(plan, views):
     return changed, missing, added
 
 
+def check_loaded(plan_path, views, tol=1e-3):
+    """the plan AS LOADED (schema.Plan: separate_pins and every other loader step applied) against the counted views:
+    -> [(type, pin, plan xy, view xy)] of landing pins / edge-clock taps that are not at their view pin (0 expected)"""
+    import schema as S
+    P = S.Plan(S.load(plan_path), Path(plan_path))
+    bad = []
+    for tn, t in P.types.items():
+        ck = t.get("clock") or {}
+        fixed = set(ck.get("view_fixed_pins") or [])
+        if not fixed:
+            continue
+        pc = pin_centres(Path(views) / tn / (t["module"] + ".lef"))
+        for p in (ck.get("landing_contract") or {}).get("pins") or []:
+            if p["name"] in fixed and "xy_um" in p and max(abs(a - b) for a, b in zip(p["xy_um"], pc[p["name"]])) > tol:
+                bad.append((tn, p["name"], p["xy_um"], list(pc[p["name"]])))
+        for e in ck.get("edge_clocks") or []:
+            if e["port"] in fixed and max(abs(a - b) for a, b in zip(e["tap_um"], pc[e["port"]])) > tol:
+                bad.append((tn, e["port"], e["tap_um"], list(pc[e["port"]])))
+    return bad
+
+
 def main():
+    if len(sys.argv) >= 4 and sys.argv[1] == "check":
+        bad = check_loaded(sys.argv[2], sys.argv[3])
+        for b in bad:
+            print("LOADED_PLAN_PIN_OFF_VIEW", *b)
+        print(f"LOADED_PLAN_VS_VIEWS differences {len(bad)}")
+        sys.exit(1 if bad else 0)
     plan = json.loads(Path(sys.argv[1]).read_text())
     changed, missing, taps = apply(plan, sys.argv[2])
     Path(sys.argv[3]).write_text(json.dumps(plan, indent=1) + "\n")
