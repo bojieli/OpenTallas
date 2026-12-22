@@ -131,3 +131,11 @@ def test_two_pairs_of_one_database_one_new_database(tmp_path):
     assert p.returncode == 0, p.stdout + p.stderr
     assert rep["verdict"] == "ONLY_2_BPIN_BOXES_CHANGED" and rep["pins_as_expected"] and len(rep["edits"]) == 2
     assert {e["net"] for e in rep["edits"]} == {"C", "C2"} and (tmp_path / "out.odb").exists()
+
+
+def test_edited_database_is_freed_before_the_reload():
+    """PR-REVIEW-3 / PIN-GAP 12-22: two loaded 1-2 GB databases at once segfaulted write_db at 16 GB; the edited one is destroyed after the
+    write and before the reload.  Source-order guard (the run itself is covered by the other tests)."""
+    src = open(os.path.join(HERE, "pin_gap_odb.py")).read()
+    w, d, r = src.index("odb.write_db(db, tmp)"), src.index("odb.dbDatabase.destroy(db)"), src.index("db2, blk2 = load(tmp)")
+    assert w < d < r
