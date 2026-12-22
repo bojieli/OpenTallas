@@ -99412,3 +99412,4 @@ intel3: ot-disk-autoprune.service
   - epyc8 pid 4031062 412 h lane CODEX-H2 (last post 407 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 412 h lane QC-WAVE (last post 410 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-22 15:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 168 containers {'DRT-BOX-STALL': 2, 'GRT-LABEL': 1, 'YOUNG': 109, 'NO-DATA': 38, 'KEEP': 11, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: intel3 dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1801 at round 10 > 1000] 
+- OPS-LANE 15:17 PST trend: intel3 scratch2 21228 MB.
