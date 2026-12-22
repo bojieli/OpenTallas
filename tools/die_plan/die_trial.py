@@ -7125,6 +7125,22 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def ensure_view_taps(P, view_ok, views, waiver=()):
+    """a closed type (view in use) without clock.view_taps gets the view_taps reader run on the loaded plan (in place, in memory),
+    unless it is named in `waiver` (trial waiver, recorded by the caller in kit.json).  A view with no clk pin to read is a stop
+    (SystemExit).  -> (types the reader ran on, waived types).  Bare single-tap hard macros are exempt (closed_types_without_view_taps)."""
+    no_vt = closed_types_without_view_taps(P, view_ok)
+    waived = sorted(set(no_vt) & set(waiver))
+    run = [tn for tn in no_vt if tn not in waived]
+    if run:
+        import view_taps as _VT
+        chg, miss, _ = _VT.apply(dict(partition_types={tn: P.types[tn] for tn in run}), views)
+        if miss:
+            raise SystemExit("closed type without clock.view_taps and the view has no clk pin to read: " + ", ".join(miss))
+        print(f"VIEW_TAPS_READER_RUN {len(chg)} types: {', '.join(chg)}", flush=True)
+    return run, waived
+
+
 NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
 
 
@@ -7319,16 +7335,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
-    _no_vt = closed_types_without_view_taps(P, view_ok)
-    _vt_waived = sorted(set(_no_vt) & set(NO_VIEW_TAPS_WAIVER))
-    _vt_run = [tn for tn in _no_vt if tn not in _vt_waived]
-    if _vt_run:
-        # a closed type without clock.view_taps gets the reader run (view_taps.apply on the loaded plan, in memory), never an exception
-        import view_taps as _VT
-        _chg, _miss, _ = _VT.apply(dict(partition_types={tn: P.types[tn] for tn in _vt_run}), views)
-        if _miss:
-            raise SystemExit("closed type without clock.view_taps and the view has no clk pin to read: " + ", ".join(_miss))
-        print(f"VIEW_TAPS_READER_RUN {len(_chg)} types: {', '.join(_chg)}", flush=True)
+    _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)

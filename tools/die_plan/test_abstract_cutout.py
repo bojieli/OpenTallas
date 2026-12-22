@@ -161,25 +161,42 @@ def test_closed_type_without_view_taps_is_listed():
     assert D.closed_types_without_view_taps(P, {}) == []
 
 
-def test_kit_runs_the_view_taps_reader_on_closed_type_without_view_taps():
-    """the kit entry runs the reader (view_taps.apply) on a closed type without clock.view_taps, right after
-    closed_view_candidates and before the counted views are installed; the only way around it is the named, recorded waiver"""
+def _vt_world(tmp_path):
+    """three closed views (clk pin) + one bare hard single-tap type, none with clock.view_taps"""
+    lef = LEF.replace("PIN sig", "PIN clk")
+    types = {}
+    for tn in ("a", "b", "c"):
+        (tmp_path / tn).mkdir()
+        (tmp_path / tn / f"m_{tn}.lef").write_text(lef)
+        types[tn] = dict(module=f"m_{tn}", hard=False, clock={})
+    (tmp_path / "h").mkdir()
+    (tmp_path / "h" / "m_h.lef").write_text(lef)
+    types["h"] = dict(module="m_h", hard=True, clock=dict(tap_um=[1.0, 1.0]))
+    return type("P", (), dict(types=types))
+
+
+def test_ensure_view_taps_runs_the_reader_not_a_stop(tmp_path):
+    """the REAL function: closed types without view_taps get the reader (taps from the view pins); the bare hard exemption and the
+    named waiver leave their types alone and are reported; a view without clk pin is a stop"""
+    import die_trial as D
+    P = _vt_world(tmp_path)
+    run, waived = D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("c",))
+    assert run == ["a", "b"] and waived == ["c"]
+    assert P.types["a"]["clock"]["view_taps"][0][0] == "clk" and P.types["b"]["clock"]["view_taps"]
+    assert "view_taps" not in P.types["c"]["clock"]                 # waived: untouched
+    assert "view_taps" not in P.types["h"]["clock"]                 # bare hard single tap: exempt, untouched
+    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("c",)) == ([], ["c"])   # already read: nothing to do
+    (tmp_path / "c" / "m_c.lef").write_text(LEF)                      # no clk pin
+    try:
+        D.ensure_view_taps(P, {"c": 1}, tmp_path)
+        assert False, "must stop"
+    except SystemExit as e:
+        assert "no clk pin" in str(e)
+
+
+def test_kit_entry_calls_ensure_view_taps_and_records_the_waiver():
     src = (Path(__file__).resolve().parent / "die_trial.py").read_text()
     a = src.index("view_ok, view_refused = closed_view_candidates(P, views)")
-    b = src.index("closed_types_without_view_taps(P, view_ok)", a)
+    b = src.index("ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)", a)
     c = src.index("counted_views = install_counted_views(", a)
-    assert a < b < c and "_VT.apply(" in src[b:c] and "NO_VIEW_TAPS_WAIVER" in src[b:c]
-    assert 'meta["view_taps_waived"]' in src and "--allow-no-view-taps" in src
-
-
-def test_view_taps_reader_fills_taps_from_the_view(tmp_path):
-    import die_trial as D
-    import view_taps as V
-    (tmp_path / "ty").mkdir()
-    (tmp_path / "ty" / "m_ty.lef").write_text(LEF.replace("PIN sig", "PIN clk").replace("RECT 4.0000 0.0000 4.3000 10.0000", "RECT 4.0000 0.0000 4.2000 10.0000"))
-    t = dict(module="m_ty", hard=False, clock={})
-    P = type("P", (), dict(types={"ty": t}))
-    assert D.closed_types_without_view_taps(P, {"ty": 1}) == ["ty"]
-    chg, miss, _ = V.apply(dict(partition_types={"ty": t}), tmp_path)
-    assert chg == ["ty"] and not miss and t["clock"]["view_taps"][0][0] == "clk"
-    assert D.closed_types_without_view_taps(P, {"ty": 1}) == []
+    assert a < b < c and 'meta["view_taps_waived"]' in src and "--allow-no-view-taps" in src
