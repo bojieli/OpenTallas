@@ -1,0 +1,1 @@
+- 2026-12-22 04:01 PST DONE [SIGN-QC-QFD] ot-run oth-ubuntu-4047030-1797939858 on mighty-parakeet: rc=0 after 1056 s, ended 12:01:52, log /srv/opentallas-scratch2/claude/SIGN-QC-QFD/qfd_dv_s5_sc2_leaf_dn0/base.drc.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-QFD/qfd_dv_s5_sc2_leaf_dn0 --mem 48 --threads 8 -- env OT_LANE=SIGN-QC-QFD pyth
