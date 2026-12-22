@@ -531,3 +531,13 @@
   < M-T4 chain=3 stage= grt=0 fails=0
   ---
   > M-T4 chain=6 stage=src_manifest grt=0 fails=0
+- 2026-12-22 14:26 PST WAITER w8 EVENT 22:26:24Z
+  CHANGE:
+  1c1
+  < gate_t4 0
+  ---
+  > gate_t4 1
+  11c11
+  < M-T4 chain=6 stage=src_manifest grt=0 fails=0
+  ---
+  > M-T4 chain=6 stage=kit_topology grt=0 fails=0
