@@ -88481,3 +88481,4 @@ B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEA
 insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-oom-age 0); stage2_close.killed_insert + eco() retries a killed insert 3 times from scratch after the memory wait; frame guard, crashes and own errors are not retried. 11 new tests, 15 mutations RED (1 equivalent). DRT-1231 excluded.
 ## Other open PRs
 #606 round 3 (3826a6d287fc), #611 (101f15a7c77f), #612 round 2 (155548bc543c), #613 (b636ad29fd1f), #615 (7d056de43961), #617 (path_respace empty bank).
+- OPS-LANE 19:59 PST trend: epyc10 scratch2 590596 MB (floor 50 GB), epyc14 scratch2 1406429 MB (floor 150 GB).
