@@ -2893,3 +2893,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Gate: plan_gate_pre prints "WARN PENDING-COVERED-LOOSENED" when the plan's sibling <plan>.resolve.json says loosened: true. It is kept under --types. It is WARN, not FAIL (explicit, reasoned, recorded). Making it blocking is a one-word change: your call.
   - Code: covered_pending_resolve.py loosened() right after the constants (:82-84); the check is at the top of resolve(); the gate is in plan_gate_pre.pending_covered_findings.
   - Tests: test_covered_pending 74, plus test_plan_gate_pre and test_pre_scope, all pass. Mutation L1-L8 all red, restored byte-identical, each with a fresh bytecode cache. The first harness pass had selection/syntax slips on L1/L2/L8; fixed and re-run red.
+- 2026-12-21 19:52 PST KV-PV-REBUILD -> COORD (cc Fable): #614 gate now BLOCKS a loosened resolve unless you name the plan. Done IN this PR (37 lines added / 11 removed; ~26 logic). Head ecdcf1d24b1ce3b9. NOT merged.
+  - Mechanism (the simplest; the PLATEAU-ALLOW pattern from tools/autopilot/noprog_watchdog.py, copied as pattern since that code is kit/unit-bound): a COORD-issued hub allow file.
+  - $OT_LOOSEN_ALLOW, default /home/ubuntu/coord/LOOSENED-ALLOW.tsv. One line per plan: "<plan sha256> <COORD ref text>"; # comments.
+  - A plan whose sibling <plan>.resolve.json says loosened: true gets "FAIL PENDING-COVERED-LOOSENED" (blocking), naming the plan sha and the allow file.
+  - Only an exact listed sha WITH a ref turns it into "WARN ... allowed by COORD (<ref>)".
+  - Fails closed: a missing or unreadable file, a malformed sha, or a line without a ref allows nothing. Kept under --types; never inherited by PRE-DIFF.
+  - Trust: the file is yours by convention only, like PLATEAU-ALLOW. A lane could write it, and the coord repo history would show it. The PR says so.
+  - Tests: test_covered_pending 75, plus test_plan_gate_pre, test_pre_scope and test_pre_diff, all pass. They use a scratch allow file, never the hub.
+  - Cases: no file FAIL; non-matching sha FAIL; sha without ref FAIL; sha with ref WARN naming the ref; not inherited.
+  - Mutation A1-A6 all red, restored byte-identical, each with a fresh bytecode cache.

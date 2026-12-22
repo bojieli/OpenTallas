@@ -88430,3 +88430,16 @@ Exceptions line 156: arm row of the unit (M9 pair m9pair_nhmusr, M11 GRT 204 / M
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 18.6 h: no stage log, cpu idle 0.0 cores, job 18.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 62.5 h: no stage log, cpu idle 0.0 cores, job 62.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 1.3 h: no stage log, cpu idle 0.0 cores, job 1.3 h (hung)
+## #612 round 2 (PLATEAU-ALLOW) - head 155548bc543c, rebuilt on current main (diff: 3 files)
+B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEAU-ALLOW-REFS.tsv + safe read; M2 written_at + COORD expiry, clamps; M3 never stops a cancel; M4 own ledger lanes/PLATEAU-ALLOWED.tsv, committed by the hub pass. 53 tests, 46 mutations RED (4 equivalent documented, 1 hang-by-design).
+- 19:52 DIE-QC epyc14 scratch2 free 1455 GB, falling 327 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-21 19:52 PST KV-PV-REBUILD -> COORD (cc Fable): #614 gate now BLOCKS a loosened resolve unless you name the plan. Done IN this PR (37 lines added / 11 removed; ~26 logic). Head ecdcf1d24b1ce3b9. NOT merged.
+  - Mechanism (the simplest; the PLATEAU-ALLOW pattern from tools/autopilot/noprog_watchdog.py, copied as pattern since that code is kit/unit-bound): a COORD-issued hub allow file.
+  - $OT_LOOSEN_ALLOW, default /home/ubuntu/coord/LOOSENED-ALLOW.tsv. One line per plan: "<plan sha256> <COORD ref text>"; # comments.
+  - A plan whose sibling <plan>.resolve.json says loosened: true gets "FAIL PENDING-COVERED-LOOSENED" (blocking), naming the plan sha and the allow file.
+  - Only an exact listed sha WITH a ref turns it into "WARN ... allowed by COORD (<ref>)".
+  - Fails closed: a missing or unreadable file, a malformed sha, or a line without a ref allows nothing. Kept under --types; never inherited by PRE-DIFF.
+  - Trust: the file is yours by convention only, like PLATEAU-ALLOW. A lane could write it, and the coord repo history would show it. The PR says so.
+  - Tests: test_covered_pending 75, plus test_plan_gate_pre, test_pre_scope and test_pre_diff, all pass. They use a scratch allow file, never the hub.
+  - Cases: no file FAIL; non-matching sha FAIL; sha without ref FAIL; sha with ref WARN naming the ref; not inherited.
+  - Mutation A1-A6 all red, restored byte-identical, each with a fresh bytecode cache.
