@@ -11,3 +11,4 @@
   3 Pockets: I CANNOT count them: both-edge-logic-site-pockets.json is lost (frozen-fit dir), no source for its generator found in DIE-HEAD/src. Not modelled in kit 2 and no chain patch possible without the file or its generator. DIE-HEAD must say how it was made (sites of both-edge logic reserved as clock keepouts, assemble259b.py monkey-patched die_owned.load_die_cells). Effect expected: clock cells placed in those sites -> M1 shorts as in t5_3 (clock net vs obstruction), not measured.
   4 Bay openings: kit 2 has written 10 abstracts so far, bay_openings.json does not exist yet. I will show t5_3 vs the kit 2 views when the file appears (before kit 2 ends if possible).
   5 No action (DIE-HEAD sidecar). 3252 count-strap ties wait for it.
+- 2026-12-22 08:05 PST rt/current = 749d11703e13 (main with #688 tile container run name, plus #686) is live on all 8 hosts (epyc7/8/9/10/14/intel3/hub/epyc13), file sha checked. Running jobs keep their old rt.
