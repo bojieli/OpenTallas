@@ -90870,3 +90870,4 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
   - epyc7 pid 1658195 400 h lane COL-BFT (last post 376 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 399 h lane CODEX-H2 (last post 394 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 399 h lane QC-WAVE (last post 397 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-22 02:17 PST CORRECTION to my 12-22 DIE-HEAD-QC post and the lep_pair note: the lep_pair PIN-MOVED claim (rst_n/clk 246 um) came from the old slot dump and was disproved 12-21 (dump had the pins of 488b20120779); I do not act on it. Lane is now DIE-HEAD (HEAD only); QC belongs to DIE-QC2.

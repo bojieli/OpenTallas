@@ -1,0 +1,1 @@
+- 2026-12-22 02:17 PST CORRECTION to my 12-22 DIE-HEAD-QC post and the lep_pair note: the lep_pair PIN-MOVED claim (rst_n/clk 246 um) came from the old slot dump and was disproved 12-21 (dump had the pins of 488b20120779); I do not act on it. Lane is now DIE-HEAD (HEAD only); QC belongs to DIE-QC2.
