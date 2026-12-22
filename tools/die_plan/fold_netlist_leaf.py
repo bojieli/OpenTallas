@@ -134,6 +134,55 @@ def rtl_loads(repo, files, top, leaf_inst, params, yosys=CMR.YOSYS):
     return out
 
 
+ALIAS = {"a2_in": "u_ca.q", "b2_in": "u_cb.q", "c2_in": "u_cc.q", "d2_in": "u_cd.q"}   # RTL register of u_add -> the name its flops carry in the netlist (the hardened u_add input registers)
+
+
+def _reg_name(aliases):
+    keep = sorted(x for x in aliases if not x.startswith("$") and re.search(r"u_add\.|edl|vq|e_out|s[12]_v|valid|err|g_si|u_rs", x))
+    x = keep[0] if keep else sorted(aliases)[0]
+    for k, v in ALIAS.items():
+        x = re.sub(r"\." + k + r"(?=\[|$)", "." + v, x)
+    return x
+
+
+def rtl_flop_names(repo, files, top, params, mode, yosys=CMR.YOSYS):
+    """names (register[bit], netlist spelling) of the async-reset flop bits of the die module; mode proc = all RTL registers, synth = after generic yosys synth"""
+    tail = "proc; opt_clean -purge" if mode == "proc" else f"synth -top {top}; opt_clean -purge"
+    with tempfile.TemporaryDirectory() as t:
+        js = Path(t) / "n.json"
+        ps = " ".join(f"-G {p}" for p in params)
+        r = subprocess.run([yosys, "-q", "-p", f"read_slang --top {top} {ps} {' '.join(str(Path(repo) / f) for f in files)}; flatten; {tail}; write_json {js}"],
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit("yosys rtl read failed: " + (r.stdout + r.stderr)[-300:])
+        m = json.loads(js.read_text())["modules"][top]
+    al = collections.defaultdict(set)
+    for n, nn in m["netnames"].items():
+        for i, b in enumerate(nn["bits"]):
+            if isinstance(b, int):
+                al[b].add(n if len(nn["bits"]) == 1 else f"{n}[{i + nn.get('offset', 0)}]")
+    out = []
+    for n, c in m["cells"].items():
+        if "dff" in c["type"].lower() and any(p in c["connections"] for p in ("ARST", "R", "ALOAD")):
+            out += [_reg_name(al.get(b, {f"?{n}"})) for b in c["connections"]["Q"]]
+    return out
+
+
+def flop_name_check(cells, repo, files, top, params):
+    """every async-reset flop of the netlist must be a register bit of the RTL (names, after the alias map): netlist_only must be empty; the RTL bits the
+    netlist lacks are listed per register (removed by synthesis: constants, merged copies)."""
+    nl = {re.sub(r"\$_\w+$", "", n.lstrip("\\").strip()) for t, n, p in cells if t.startswith("DFFASRHQN")}
+    res = {}
+    for mode in ("proc", "synth"):
+        r = rtl_flop_names(repo, files, top, params, mode)
+        rs = set(r)
+        only_nl, only_rtl = sorted(nl - rs), sorted(rs - nl)
+        reg = collections.Counter(re.sub(r"\[\d+\]", "", x) for x in only_rtl)
+        res[mode] = dict(rtl_bits=len(r), duplicate_names=len(r) - len(rs), netlist_bits=len(nl), netlist_only=only_nl, rtl_only_count=len(only_rtl),
+                         rtl_only_by_register=dict(reg), rtl_only=only_rtl)
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--netlist", required=True)
@@ -171,8 +220,10 @@ def main(argv=None):
     if a.rtl_files:
         rec["rtl_loads"] = rtl_loads(a.repo, a.rtl_files, a.top, a.leaf_inst, a.rtl_param)
         rec["loads_equal"] = rec["rtl_loads"].get("synth", {}).get("total") == rec["netlist_loads"]["total"]
+        rec["flop_names"] = flop_name_check(cells, a.repo, a.rtl_files, a.top, a.rtl_param)
+        rec["every_netlist_flop_is_an_rtl_register_bit"] = not rec["flop_names"]["proc"]["netlist_only"]
         rec["loads_note"] = "informational: generic yosys synthesis is not the flow that built the database; the count is reported, not a verdict condition"
-    ok = all(f["ok"] for f in rec["formal"])
+    ok = all(f["ok"] for f in rec["formal"]) and rec.get("every_netlist_flop_is_an_rtl_register_bit", True)
     rec["verdict"] = "PASS" if ok else "REFUSE"
     (out / "fold_netlist_leaf.json").write_text(json.dumps(rec, indent=1, sort_keys=True))
     print(rec["verdict"], "cells", len(lc), "netlist loads", rec["netlist_loads"]["total"], rec["netlist_loads"]["sinks"])
