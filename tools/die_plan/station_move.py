@@ -138,6 +138,23 @@ def _nearest(old, q):
     return min(range(len(old)), key=lambda i: (man(old[i], q), i))
 
 
+def _ist_pairs(old, new, m, what):
+    """internal-station bit patterns: new index -> old index whose pattern it takes (exact site match first, then the nearest unused
+    old station).  More new stations than old ones leaves no pattern to take: a named refusal, never a bare ValueError."""
+    pair = {j: m[j] for j in range(len(new)) if m[j] is not None}
+    free = [i for i in range(len(old)) if i not in set(pair.values())]
+    for j in range(len(new)):
+        if j in pair:
+            continue
+        if not free:
+            raise MoveError(f"{what}: new station {j} at {_xy(new[j])} has no unused old station to take its bit-site pattern from "
+                            f"({len(new)} new stations, {len(old)} old)")
+        i = min(free, key=lambda k: (man(old[k], new[j]), k))
+        free.remove(i)
+        pair[j] = i
+    return pair
+
+
 def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True, index=None):
     s, kind, pre = _slot(t, slot, index)
     old = [tuple(map(float, r)) for r in s.get("regs_um") or []]
@@ -167,16 +184,7 @@ def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True, i
     # moved station takes its pattern along by its own delta; left behind it stayed inside the ring that took the station's place
     # (v3 stations 6/7: 687 HALO refusals).  Unmatched new sites pair with the unused old stations nearest to them.
     if kind == "ist" and bits is not None and len(bits) == len(old):
-        free = [i for i in range(len(old)) if i not in {m[j] for j in range(len(new)) if m[j] is not None}]
-        pair = {}
-        for j in range(len(new)):
-            if m[j] is not None:
-                pair[j] = m[j]
-        for j in range(len(new)):
-            if j not in pair:
-                i = min(free, key=lambda k: (man(old[k], new[j]), k))
-                free.remove(i)
-                pair[j] = i
+        pair = _ist_pairs(old, new, m, f"{tn} {slot}")
         nb = []
         for j in range(len(new)):
             i = pair[j]

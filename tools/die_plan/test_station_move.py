@@ -346,3 +346,10 @@ def test_ist_swap_pairs_by_site_not_by_index():
     row = raw["partition_types"]["T"]["internal_stations"][0]
     assert row["bit_sites_um"][0] == _bits(900.0, 50.0)
     assert row["bit_sites_um"][1][0] == [round(450.0 - 0.7, 4), round(60.0 - 0.1, 4)]
+
+
+def test_ist_pairs_more_new_than_old_is_a_named_refusal():
+    old = [(900.0, 50.0), (500.0, 50.0)]
+    new = [(900.0, 50.0), (500.0, 50.0), (300.0, 50.0)]
+    with pytest.raises(SM.MoveError, match="no unused old station"):
+        SM._ist_pairs(old, new, SM._match(old, new), "T bus:b1")
