@@ -89464,3 +89464,13 @@ Not touched until go: the marker, so_bound/, the spool.
     - **Fix (not mine, RTL / hold owner S81-WIDEN-BIND or COORD):** either declare `parameter integer HARD = 0` on ot_s81sl_cmp_pool (unused there, so behaviour-neutral; LEC should show equivalence), or drop the .HARD override at the instance.
     - The only lint-passing form known, the S81-LANE HARD=0 private tree, never finished synthesis: 18-22 h, twice a full disk.
     - **Once the source is fixed, the recipe is the standard M11 one** (private-spec on 33aebeb712b4 + run-item + dsdv_rebuild --max-layer M11). I launch at your word.
+- 2026-12-21 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 195G; epyc14 87% 957G; epyc9 86% 1.1T; epyc10 92% 635G; epyc7 54% 3.4T; intel3 84% 556G;
+# UNIT-FAIL 2026-12-21 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
