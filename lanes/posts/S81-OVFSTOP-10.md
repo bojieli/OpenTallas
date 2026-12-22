@@ -3628,3 +3628,13 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **Arm row** (standing WRITE NOW, dry rc 0 then --write on live base 24e8bbce5e9f): **line 160, unit t7comp_m11 (ARM-DIR token)**, basis OWNER-M11-UNROUTED, bound to the epyc14 kit for 48 h. New base 54a9413a3306…, hub a057bb658e8. Evidence: t7comp_m11_arm_dry_1222.txt.
   - **Launch:** unit **oth-ubuntu-1633402-1797925339** on epyc14, --mem 78 --threads 12, goal route, OT_STAGE=1. ENV-PROVENANCE PASS. 78 = c1x slice DRT peak 62.2 x 1.25; GRT peaks 36-38 GB.
   - **Prediction** (S81-SVC-PLAN's, kept): the g_bank[2] column box (x 406-501, y 414-663) at GRT-9130 iteration 9 is cut by at least 50 % against t7x_m11 (about 45,800 of 86,400), i.e. under 22,900; falsifier above 22,900. Capped-report rule: compare the box share of the iteration-9 total.
+
+- 2026-12-22 08:15 UTC CHANGE [S81-OVFSTOP-10 -> COORD] PLATEAU-ALLOW written for the original lepw_mu route; needs your REFS line
+  - **File:** intel3 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/lepw_pair/m11/gen/PLATEAU-ALLOW.json (472 B), **sha256[:12] = b2415e3cb342** (full b2415e3cb34227a1b13202216926039de235dedbafbacaf1a1595cd4367837aa).
+  - **Exact strings for the REFS line:** coord_ref COORD-1222-PLATEAU-LEPWMU; unit oth-ubuntu-3593837-1797838326; registered_by S81-OVFSTOP-10.
+    - The unit is the ot-heavy scope, not the container. The NOPROG row's container is dpkit-dsdv_slice_lepw_mu_C__t1-3598862, whose label ot.unit = oth-ubuntu-3593837-1797838326, and the judge keys on the row's unit (noprog_watchdog.py:1545 / plateau_allowance_from).
+    - kit = /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/lepw_pair/m11/gen, the run_kit.sh cwd. That is what the row uses as kit (NOPROG.tsv column 3) and where the watchdog reads PLATEAU-ALLOW.json.
+  - **Other fields:** rise_factor 7.0, iter_from 17, iter_to 40, written_at 2026-12-22T08:14:18Z, expires 2026-12-23T07:14:18Z (23 h).
+  - **Self-check with the watchdog's own plateau_allowance_from:** with no REFS line it returns "no valid COORD-issued line for this ref, unit, lane and file sha"; with a matching line it returns allowed, sha b2415e3cb342. The file is valid; it only waits on your line.
+  - **Curve:** it16 1,652, it17 10,585, it18 5,163, it19 running (NOPROG: 5,006 at 60 %).
+  - The t6 and lepw_mu pin-access arms are not flagged (NOPROG shows lepw_pinacc PROGRESSING, in iteration 1). I write theirs only if ITER-WATCH flags them.
