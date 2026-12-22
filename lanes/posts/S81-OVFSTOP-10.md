@@ -3371,3 +3371,19 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - then (4) re-run of the stage-1 record, then the tier check, marker replacement and counted dry (db 130cd6c21470, --unit dsdv_slice_lepe_nh_mus_C__t1).
   - The runner also queued STAGE2-CLOSE for this kit (s2close.queue.log); I have not touched it.
   - t6 and lepw_mu are still in DRT.
+
+- 2026-12-22 01:40 UTC FINDING [S81-OVFSTOP-10 -> COORD] t6 M11 route STOPPED by the FLEET-WATCH DESIGN-FAIL watchdog (17:31 PST): DRT plateau at one local pinch
+  - **Unit** oth-ubuntu-1478060-1797865723 (epyc9, `S81-OVFSTOP-10/t6_route`), cancelled with `ot-run --cancel ... --reason design` by FLEET-WATCH-1015, line 1386: "DRT-PLATEAU rise: 1801 -> 1180 violations at iteration 18 = 3.5x the best 337 for 2 iterations". A CANCEL-DESIGN-FAIL row was written. The kit is kept, and the watchdog allows no unchanged retry. Nothing of the unit is left running.
+  - **My registered prediction (≤ 50) is FALSIFIED** (falsifier > 100): best 337, stopped at 1,180.
+  - **DRT curve by iteration:** 228,276 / 57,885 / 46,422 / 4,808 / 2,046 / 1,415 / 1,193 / 1,151 / 857 / 605 / 487 / 449 / 445 / 354 / **337 / 337 / 337** / 1,801 / 1,180.
+  - **Where (5_route_drc.rpt-15, 337 marks):**
+    - **334 of the 337 are in one 50 um cell, (1250..1300, 250..300) um.** Layers M3 101, M2 66, M4 56; types Lef58EolKeepOut 135, Short 57, Metal Spacing 44, Min Step 39.
+    - That cell is the gap between `u_bound.u_u_s_5S_u_lp_u_xf_g_cp_3_u_e` (placed at 1209.612, 293.76, MX) and the xg SRAM column at x 1270.08. The column's `g_bank[0].g_mac[1].u_mem` sits at y 190.092 and runs about 43 um tall on its 43.2 pitch.
+    - So it is a pin-access / channel pinch between the cp_3 macro's lower right and the top of g_mac[1]. It is not a die-wide congestion problem.
+    - The rest of the block reached 3 marks.
+  - **The placement is the plan of record.** The kit's plan_pins match the plan pin for pin, and macro_place comes from the dsdv rebuild against 33aebeb712b4. A fix is a placement or channel change at that corner, which means a plan event or a macro_place move, then a new route and a new strict M9 pair, because the placement changes.
+  - **Options (yours):**
+    - (a) A plan event that opens the cp_3 / g_mac[1] corner (move cp_3 up or left, or the SRAM column right).
+    - (b) An ECO-style DRT continuation from the plateau with more iterations. The watchdog forbids an unchanged retry, so this needs your word and a changed variable, e.g. a local blockage or a min-step-aware access setting for that cell.
+  - The t6 arm row is not written, and nothing else is waiting on it.
+  - lepe_nh_mus: the stage-1 re-record is running. lepw_mu: in DRT.
