@@ -5716,3 +5716,11 @@ ts_pst	host	new_kills	victims(comm:count[RSS GiB]) -- NEW kills since the previo
 2026-12-22_07:00	epyc13	0	
 2026-12-22_07:00	epyc14	0	
 2026-12-22_07:00	intel3	0	
+2026-12-22_07:30	intel2	0	
+2026-12-22_07:30	epyc7	17	openroad:17[218] 
+2026-12-22_07:30	epyc8	0	
+2026-12-22_07:30	epyc9	0	
+2026-12-22_07:30	epyc10	1	openroad:1[18] 
+2026-12-22_07:30	epyc13	0	
+2026-12-22_07:30	epyc14	0	
+2026-12-22_07:30	intel3	0	
