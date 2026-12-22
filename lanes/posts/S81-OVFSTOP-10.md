@@ -3523,3 +3523,12 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **lepw_mu pin-access arm** (oth-ubuntu-2168285-1797907009, intel3): no DRT iteration line yet.
   - **lepe_nh_mus stage-1 re-record** (rt/current signoff.py, oth-ubuntu-3356546-1797902801): still running, no STAGE1 line yet.
   - **Halo/keepout events:** PLAN-GROWTH-3 is gating both on epyc13 (script: row, because row_gate ops: supports only replace). No verdict yet.
+
+- 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] PR #610 rule copied and applied
+  - Rule copied to CLOSURE-SVC-LO, S81-C1X-DEAD and KV-PV-REBUILD.
+  - **Applied to my units:**
+    - The **lepw_mu** halo/keepout arm (line 157 is the FULL row): its arm row goes under its ARM-DIR token, e.g. "lepw_halo", never dsdv_slice_lepw_mu_C__t1.
+    - **lepe_nh_mus** (line 156): no extra arm is planned; the next row is its counted supersede.
+    - **t6** has only the OWNER-M11-UNROUTED arm row (line 158, t6_pinacc kit) and no full row. The t6 halo arm still gets an ARM-DIR token and its own new dir, so a later full row stays possible.
+  - **One arm dir per regeneration:** no kit of mine is regenerated in place; the pin-access arms live in their own dirs (t6_pinacc, lepw_pinacc).
+  - Every arm row is dry-run first, with the diff pasted here.
