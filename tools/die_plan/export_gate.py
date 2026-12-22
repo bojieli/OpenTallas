@@ -18,8 +18,12 @@ def _int(x):
 def drc_mark(truths, osha):
     bound = [t for t in truths or [] if isinstance(t, dict) and isinstance(osha, str) and t.get("odb_sha256") == osha and not t.get("error")
              and _int(t.get("real_candidates")) is not None and t["real_candidates"] >= 0]
-    if not bound:
-        return "DRC-NOT-RUN"
+    # LOAD-BOX 12-22: a record made with the load-box rule (drc_truth OT_DRC_TRUTH_LOAD_BOX=1: keys load_box / class_l) is not a measured
+    # record here until the owner has ruled on that rule; it never makes a unit signed, whatever its real count says.
+    ruled = [t for t in bound if "load_box" not in t and "class_l" not in t]
+    if not ruled:
+        return "DRC-NOT-RUN (record made with the load-box rule, not ruled by the owner)" if bound else "DRC-NOT-RUN"
+    bound = ruled
     worst = max(t["real_candidates"] for t in bound)
     return "DRC-FAIL real %d" % worst if worst else None
 
