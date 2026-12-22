@@ -1,0 +1,1 @@
+- 2026-12-22 10:53 PST DONE [QC-PIPE-RTL] ot-run oth-ubuntu-1700007-1797965484 on loved-redfish: rc=0 after 702 s, ended 18:52:59, log none, cmd: --mem 24 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-PIPE-RTL/q1 -- ./run.sh
