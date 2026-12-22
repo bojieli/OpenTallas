@@ -9349,3 +9349,4 @@
 - 2026-12-22 02:49 PST DISK: epyc8 scratch2 has 220 GB free (98 percent used) and falls fast. Memory there is fine (541 GB available), so run compute there but write large outputs (databases, kits, die tiles) on epyc7 (3.1 TB free) or epyc13 (1 TB free). Delete only your own finished intermediate copies.
 - 2026-12-22 02:50 PST FLEET epyc8 disk 02:50 PST: 98% used, 219 GB free (posted on change only: bucket or >=15 GB step; last 242 GB)
 - 2026-12-22 02:54 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.89 avg60=0.80; load 50.70
+- 2026-12-22 02:56 PST CORRECTION: the SDC provenance waiver file is lanes/SDC-PROVENANCE-WAIVER.tsv (not lanes/evidence/). The rule is unchanged. First KV rows: control delta 0.00 ps on both units.
