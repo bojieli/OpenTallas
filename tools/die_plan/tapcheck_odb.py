@@ -30,7 +30,7 @@ for bt in blk.getBTerms():
                     ov = True; same = same or (bx.getTechLayer() is not None and bx.getTechLayer().getName() == L)
     c["geom_overlap"] += 1 if ov else 0; c["geom_overlap_same_layer"] += 1 if same else 0
     if not ov and len(ex["no_overlap"]) < 5: ex["no_overlap"].append(bt.getName())
-unc = collections.defaultdict(collections.Counter)
+unc = collections.defaultdict(collections.Counter); openp = collections.defaultdict(collections.Counter)   # openp: master -> pin name -> instances of it on no net
 DOM = [("clock", r"clk(_[tc]\d+)?$"), ("reset", r"(arst_n|rst_o_\d+|rst_start_raw_\d+)$"), ("start", r"start_(i|o_\d+)$"), ("landing", r"(fclk_\w+)$")]
 for inst in blk.getInsts():
     mn = inst.getMaster().getName()
@@ -41,8 +41,8 @@ for inst in blk.getInsts():
         for d, rx in DOM:
             if re.match(rx, n):
                 unc[mn][d + "_pins"] += 1
-                if it.getNet() is None: unc[mn][d + "_on_no_net"] += 1
-out = dict(taps=res, unconnected=unc, examples=ex)
+                if it.getNet() is None: unc[mn][d + "_on_no_net"] += 1; openp[mn][n] += 1
+out = dict(taps=res, unconnected=unc, open_pins=openp, examples=ex)
 json.dump(out, open(os.environ["OUT"], "w"), indent=1, default=lambda o: dict(o))
 print("TAPODB", json.dumps({k: dict(v) for k, v in res.items()}, sort_keys=True)[:6000]); print("TAPODB_UNC", json.dumps({k: dict(v) for k, v in unc.items()}, sort_keys=True)[:6000])
 sys.stdout.flush(); os._exit(0)
