@@ -99305,3 +99305,6 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 20.3 h: no stage log, cpu idle 0.0 cores, job 20.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 19.6 h: no stage log, cpu idle 0.0 cores, job 19.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 20.3 h: no stage log, cpu idle 0.01 cores, job 20.3 h (hung)
+- OPS-LANE 14:52 PST trend: intel3 scratch2 21281 MB.
+- 2026-12-22 14:52 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
+- 2026-12-22 14:52 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-2145182-1797974675 on mighty-parakeet: rc=1 after 5306 s, ended 22:52:56 env=wave+1, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2/so.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2 --mem 80 --threads 16 -- env OT_AUTO_EXPORT=1 OT_EXPORT_DIE=qwen_ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - hold_ff: FAIL WNS -132.64 ps < 0 | evidence=./so.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-2145182-1797974675 after 43 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flo
