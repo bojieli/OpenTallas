@@ -88885,3 +88885,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
 - 2026-12-21 20:55 PST FLEET epyc8 scratch2 free 189 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 20:56 PST trend: intel3 scratch2 561189 MB.
 - OPS-LANE 20:59 PST trend: epyc10 scratch2 577679 MB (floor 50 GB), epyc14 scratch2 1146946 MB (floor 150 GB).
+- 2026-12-21 21:00 PST FLEET epyc8 disk 21:00 PST: 98% used, 190 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
