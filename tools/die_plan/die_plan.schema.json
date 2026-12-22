@@ -1225,6 +1225,13 @@
      "landing_control_status_copy": {
       "type": "boolean"
      },
+     "landing_ring_slot_capture": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+     },
      "landing_relay_start_copy": {
       "type": "boolean"
      },

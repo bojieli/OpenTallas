@@ -604,7 +604,7 @@ endmodule
 // One chunk of the data-ring read: its own one-hot copy of the slot index (placed and advanced with rp), then a
 // one-hot AND-OR of the DEPTH slots.  Kept hierarchy keeps the replicated index registers from being merged.
 (* keep_hierarchy *)
-module ot_meso_dsel #(parameter int W = 64, parameter int DEPTH = 4, parameter bit REG = 0, parameter bit SPLIT = 0) (
+module ot_meso_dsel #(parameter int W = 64, parameter int DEPTH = 4, parameter bit REG = 0, parameter bit SPLIT = 0, parameter bit RCAP = 0) (
     input  logic                    clk,
     input  logic                    align,
     input  logic                    on,
@@ -622,7 +622,37 @@ module ot_meso_dsel #(parameter int W = 64, parameter int DEPTH = 4, parameter b
         y_c = '0;
         for (int i = 0; i < DEPTH; i++) y_c = y_c | (sd[i*W +: W] & {W{di[i]}});
     end
-    if (REG && SPLIT) begin : g_split
+    if (REG && RCAP) begin : g_rcap
+        // RCAP (QC-PIPE-RTL 12-22, opt-in, default 0 = the g_reg form below): per-slot capture.  The crossing arc is
+        // slot flop -> wire -> ONE capture flop per slot bit (no select logic on it: cbf_q00_s2 TT -184.70 ps was
+        // slot -> buffers -> AO222 -> AO21 -> 2 buffers -> y_q against the half-period bound 416.5 ps).  The one-hot
+        // select is applied AFTER the capture flops, with a copy dq of di taken at the same edge, so y after the edge
+        // is exactly the word the single readout flop y_q would hold: ZERO added cycles, same pointer / guards.
+        logic [DEPTH-1:0] dq;
+        always_ff @(posedge clk) dq <= di;
+        logic [W-1:0] y_r;
+        logic [DEPTH*W-1:0] ys_all;
+        for (genvar i = 0; i < DEPTH; i++) begin : g_cap
+            logic [W-1:0] ys;
+            always_ff @(posedge clk) ys <= sd[i*W +: W];
+            assign ys_all[i*W +: W] = ys;
+        end
+        always_comb begin
+            y_r = '0;
+            for (int i = 0; i < DEPTH; i++) y_r = y_r | (ys_all[i*W +: W] & {W{dq[i]}});
+        end
+`ifdef OT_MESO_MUTANT_RCAP_DI
+        assign y = y_r | (ys_all[0 +: W] & {W{di[0]}} & {W{~dq[0]}});   // MUTANT: undelayed select leaks into y
+`elsif OT_MESO_MUTANT_RCAP_LAT
+        logic [W-1:0] y_late;                                          // MUTANT: one extra stage (wrong stage count)
+        always_ff @(posedge clk) y_late <= y_r;
+        assign y = y_late;
+`elsif OT_MESO_MUTANT_RCAP_SLOT
+        assign y = y_r & ~(ys_all[(DEPTH-1)*W +: W] & {W{dq[DEPTH-1]}});  // MUTANT: last slot never delivered
+`else
+        assign y = y_r;
+`endif
+    end else if (REG && SPLIT) begin : g_split
         // SPLIT: the crossing arc is slot -> one AO22 level -> a half-select flop (mcast_r6 Q1: m -> AO22 -> AO221 ->
         // y_q -63.9 ps against the 356.667 ps crossing bound); the two halves are ORed in rclk after the flops, the
         // same edge the single readout flop would present (one-hot di: at most one half is non-zero)

@@ -47,7 +47,8 @@ module ot_dp_clk_landing_ca #(
     // consumed: never ready, previously no fault) now raises fault (fv_ca2 A_TMO).
     parameter integer TIMEOUT  = (K > 0 ? K : 0) + ARM + 2 * DEPTH + 8,
     parameter bit CONTROL_STATUS_COPY = 0, // optional private status bank; same cycles
-    parameter bit WFALL = 0 // DIE-HEAD-48 ring-write hold: writer on the falling edge of fclk (see wclk)
+    parameter bit WFALL = 0, // DIE-HEAD-48 ring-write hold: writer on the falling edge of fclk (see wclk)
+    parameter bit RCAP = 0   // QC-PIPE-RTL: per-slot capture flops, select after them (ot_meso_dsel RCAP); same cycles, default 0
 ) (
     input  wire         fclk,
     input  wire         t_rst_n,     // sender start, forwarded with fclk (synchronous to fclk)
@@ -100,7 +101,7 @@ module ot_dp_clk_landing_ca #(
     localparam integer KNT = 1 << KTW;
     localparam integer KM  = ((K % KNT) + KNT) % KNT;
     ot_meso_ring_ca #(.W(RW), .DEPTH(DEPTH), .GUARD_LO(GUARD_LO), .GUARD_HI(GUARD_HI),
-                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY)) u_ring (
+                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY), .RCAP(RCAP)) u_ring (
         .tclk(wclk), .t_rst_n(t_rst_n), .t_d({{(RW-W){1'b0}}, d}), .rclk(clk), .r_rst_n(rst_n), .k_s(KTW'(KM)),
         .r_d(ring_q), .r_v(rv), .r_lap_ok(lap_ok), .r_glo_ok(glo_ok), .r_ghi_ok(ghi_ok)
 `ifdef OT_MESO_CA_FV
@@ -138,7 +139,8 @@ module ot_dp_clk_landing_cas #(
     // strap form: K is any value of strap_k, so the timeout covers the largest, 2^KW - 1 (D4 91, D8 171 cycles)
     parameter integer TIMEOUT  = (1 << ($clog2(DEPTH) + 4)) - 1 + ARM + 2 * DEPTH + 8,
     parameter bit CONTROL_STATUS_COPY = 0, // appended to preserve positional parameters
-    parameter bit WFALL = 0 // as ot_dp_clk_landing_ca
+    parameter bit WFALL = 0, // as ot_dp_clk_landing_ca
+    parameter bit RCAP = 0   // as ot_dp_clk_landing_ca
 ) (
     input  wire         fclk,
     input  wire         t_rst_n,     // sender start, forwarded with fclk (synchronous to fclk)
@@ -189,7 +191,7 @@ module ot_dp_clk_landing_cas #(
         end
     end
     ot_meso_ring_ca #(.W(RW), .DEPTH(DEPTH), .GUARD_LO(GUARD_LO), .GUARD_HI(GUARD_HI),
-                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY)) u_ring (
+                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY), .RCAP(RCAP)) u_ring (
         .tclk(wclk), .t_rst_n(t_rst_n), .t_d({{(RW-W){1'b0}}, d}), .rclk(clk), .r_rst_n(rst_n), .k_s(strap_k),
         .r_d(ring_q), .r_v(rv), .r_lap_ok(lap_ok), .r_glo_ok(glo_ok), .r_ghi_ok(ghi_ok)
 `ifdef OT_MESO_CA_FV
@@ -218,7 +220,8 @@ module ot_meso_ring_ca #(
     parameter int GUARD_HI = 4,
     parameter int LAPX     = 3,     // extra lap-tag bits per slot: a consumed word from the wrong lap is caught for
                                     // origin errors up to 2^(AW+1+LAPX) counts (the 1-bit lap aliases every 2*DEPTH)
-    parameter bit CONTROL_STATUS_COPY = 0
+    parameter bit CONTROL_STATUS_COPY = 0,
+    parameter bit RCAP = 0           // per-slot capture readout (ot_meso_dsel RCAP), same cycles
 ) (
     input  logic         tclk,
     input  logic         t_rst_n,
@@ -312,7 +315,7 @@ module ot_meso_ring_ca #(
         for (genvar i = 0; i < DEPTH; i++) begin : sl
             assign sd_c[i*WCH +: WCH] = s_d[i][c*WCH +: WCH];
         end
-        ot_meso_dsel #(.W(WCH), .DEPTH(DEPTH), .REG(1), .SPLIT(0)) u_dsel (.clk(rclk), .align(!r_rst_n), .on(r_rst_n),
+        ot_meso_dsel #(.W(WCH), .DEPTH(DEPTH), .REG(1), .SPLIT(0), .RCAP(RCAP)) u_dsel (.clk(rclk), .align(!r_rst_n), .on(r_rst_n),
             .place(RP0[AW-1:0]), .sd(sd_c), .y(rd_q[c*WCH +: WCH]));
     end
     logic r_v_c, r_lap_c, r_lap1_c;

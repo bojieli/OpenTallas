@@ -867,6 +867,15 @@ class Landings:
             raise LandingError(f"{tn}: landing_control_status_copy must be a boolean")
         if status_copy and not cat:
             raise LandingError(f"{tn}: landing_control_status_copy needs count-aligned rings")
+        # QC-PIPE-RTL 12-22 (opt-in, default absent = byte-identical emission): landed buses whose count-aligned ring reads
+        # out through per-slot capture flops (ot_meso_dsel RCAP: slot flop -> capture flop, the one-hot select after it).
+        # Same cycles as the default readout; it only shortens the half-period crossing arc.
+        rcap_buses = self.types[key].get("landing_ring_slot_capture", [])
+        if (not isinstance(rcap_buses, list) or not all(isinstance(x, str) for x in rcap_buses)
+                or len(set(rcap_buses)) != len(rcap_buses)):
+            raise LandingError(f"{tn}: landing_ring_slot_capture must be a list of distinct landed bus names")
+        if rcap_buses and not cat:
+            raise LandingError(f"{tn}: landing_ring_slot_capture needs count-aligned rings")
         if inst is not None:
             # MESO-STRAP-1 LEC reference: the parameter wrapper of ONE copy (ca_variants), ring DEPTH from `depth`
             # (the strap master's per-bus DEPTH) so the two forms differ only in parameters vs tied straps
@@ -1036,6 +1045,9 @@ class Landings:
                     ring_mod = (f"ot_dp_clk_landing_ca #(.W({{w}}), .DEPTH({cat['rings'][b]['depth']}), "
                                 f".K({cat['rings'][b]['K']}))")
                     ring_rst = f".t_rst_n(cland_fstart_in_{b}), .clk(clk), .rst_n({reader_start})"
+                if b in rcap_buses:
+                    ring_mod = ring_mod[:-1] + ", .RCAP(1))"
+                    self.reset_placements.setdefault(tn, {}).setdefault(b, {}).update(ring_slot_capture=True, slot_capture_added_cycles=0)
                 if status_copy:
                     ring_mod = ring_mod[:-1] + ", .CONTROL_STATUS_COPY(1))"
                     self.reset_placements[tn][b].update(control_status_copy=True,
