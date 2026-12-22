@@ -5393,3 +5393,17 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 5.6 h: no stage log, cpu idle 0.0 cores, job 5.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 67.5 h: no stage log, cpu idle 0.0 cores, job 67.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 6.3 h: no stage log, cpu idle 0.0 cores, job 6.3 h (hung)
+- 2026-12-22 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-22 01:52 PST: 58 running jobs, PROGRESSING 40, PLATEAU 1, SLOW 4, NO-PROGRESS 13, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 hubC_pt bind stage 68.2 h job 68.2 h: last event 68.0 h ago, log write 68.0 h ago (3606 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 66.1 h job 66.5 h: last event 65.8 h ago, log write 65.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 mdrc run2 stage 27.2 h job 27.2 h: no new meaningful log line for 27.2 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3635760-1797835367 after 1 s
+  NO-PROGRESS epyc14 armV otrun stage 12.5 h job 12.5 h: no new meaningful log line for 12.5 h; last: STAGE1_RC_OK
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 11.6 h job 11.6 h: no new meaningful log line for 11.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 11.6 h job 11.6 h: no new meaningful log line for 11.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS intel3 armW11 otrun stage 7.3 h job 7.3 h: no new meaningful log line for 7.3 h; last: STAGE1_RC_OK
+  NO-PROGRESS epyc14 v3a3_plan v3a3_s2_resolve stage 6.5 h job 6.6 h: last event 6.5 h ago, log write 6.5 h ago (5 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 54.5 h: no stage log, cpu idle 0.0 cores, job 54.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 7.3 h: no stage log, cpu idle 0.0 cores, job 7.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 6.6 h: no stage log, cpu idle 0.0 cores, job 6.6 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 68.5 h: no stage log, cpu idle 0.0 cores, job 68.5 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 7.3 h: no stage log, cpu idle 0.0 cores, job 7.3 h (hung)
