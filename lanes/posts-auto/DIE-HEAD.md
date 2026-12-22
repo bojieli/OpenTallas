@@ -1,0 +1,1 @@
+- 2026-12-22 02:26 PST DONE [DIE-HEAD] ot-run oth-ubuntu-4124206-1797934939 on loved-redfish: rc=0 after 229 s, ended 10:26:04, log /srv/opentallas-scratch2/claude/DIE-HEAD/tmp/sync_src.log, cmd: --mem 4 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/DIE-HEAD -- bash /srv/opentallas-scratch2/claude/DIE-HEAD/tmp/sync_s
