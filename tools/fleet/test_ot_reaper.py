@@ -382,6 +382,41 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(calls, [])
             self.assertTrue(any(l.startswith("SKIP: nothing is reaped") and "fleet_live.txt" in l for l in logs), logs)
 
+
+    def _alert_env(self, td):
+        st = Path(td) / "stamp"
+        post = Path(td) / "post.sh"
+        post.write_text('#!/bin/bash\necho "$@" >> %s/posted.txt\n' % td)
+        return patch.multiple(R, ALERT_STAMP=str(st), ALERT_LOG=str(Path(td) / "alerts.log"), ALERT_POST=str(post)), st
+
+    def test_skip_goes_to_stderr_and_a_rate_limited_alert(self):
+        import io
+        with tempfile.TemporaryDirectory() as td:
+            env, st = self._alert_env(td)
+            err = io.StringIO()
+            with env, patch.object(R, "log", lambda m: None), patch.object(sys, "stderr", err):
+                self.assertTrue(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0))
+                self.assertFalse(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0 + 3600))       # within 6 h: stderr only
+                self.assertTrue(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0 + 7 * 3600))    # after 6 h: alerted again
+            self.assertEqual(err.getvalue().count("ot-reaper: SKIP: nothing is reaped, X"), 3)
+            self.assertEqual(len((Path(td) / "posted.txt").read_text().splitlines()), 2)
+            self.assertEqual(len((Path(td) / "alerts.log").read_text().splitlines()), 2)
+            self.assertIn("OT-REAPER ALERT", (Path(td) / "posted.txt").read_text())
+
+    def test_main_stops_with_stderr_and_an_alert_when_a_list_is_missing(self):
+        import io
+        with tempfile.TemporaryDirectory() as td:
+            h = guard_home(td, live=None)
+            env, st = self._alert_env(td)
+            err, calls = io.StringIO(), []
+            with env, patch.dict(os.environ, {"HOME": str(h)}), patch.object(R, "log", lambda m: None), patch.object(sys, "stderr", err), \
+                    patch.object(R, "table", lambda: ({}, [])), patch.object(R.subprocess, "run", lambda *a, **k: calls.append(a)), \
+                    patch.object(sys, "argv", ["ot-reaper.py", "--host", "h1"]):
+                R.main()
+            self.assertIn("fleet_live.txt", err.getvalue())
+            self.assertTrue((Path(td) / "alerts.log").exists())
+            self.assertEqual([c for c in calls if c and "ssh" in str(c[0])], [])        # the stop stays: no host run (the only subprocess is the alert post)
+
     def test_master_with_both_lists_has_no_bad_entry(self):
         with tempfile.TemporaryDirectory() as td:
             with patch.dict(os.environ, {"HOME": str(guard_home(td))}), patch.object(R, "log", lambda m: None):

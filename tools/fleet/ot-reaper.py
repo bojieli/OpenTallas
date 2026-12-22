@@ -63,6 +63,34 @@ POSTROUTE_STAGES = {"collect", "verdict", "meas_resta", "export", "record"}
 POSTROUTE_GRACE_H = 24
 
 GUARD_LISTS = ("protected.txt", "fleet_live.txt")
+ALERT_STAMP = os.path.expanduser("~/.local/state/ot-reaper-skip-alert.stamp")
+ALERT_LOG = os.path.expanduser("~/.local/state/ot-reaper-alerts.log")
+ALERT_POST = os.path.expanduser("~/coord/bin/post.sh")
+ALERT_EVERY_S = 6 * 3600
+
+
+def skip_alert(msg, now=None):
+    """PR-REVIEW #770: the master's stop for an unusable guard list is written to the log, to STDERR (cron mails / journals it) and, at most once every 6 hours, as an
+    alert: a line in ~/.local/state/ot-reaper-alerts.log and a post to COORD when the coord post script exists here.  The stop itself is unchanged."""
+    now = time.time() if now is None else now
+    log(msg)
+    print(f"ot-reaper: {msg}", file=sys.stderr, flush=True)
+    try:
+        if now - os.stat(ALERT_STAMP).st_mtime < ALERT_EVERY_S:
+            return False
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(ALERT_STAMP), exist_ok=True)
+        with open(ALERT_LOG, "a") as f: f.write(f"{dt.datetime.fromtimestamp(now).isoformat(timespec='seconds')} {msg}\n")
+        with open(ALERT_STAMP, "w") as f: f.write(str(now))
+        os.utime(ALERT_STAMP, (now, now))
+    except OSError:
+        pass
+    if os.path.exists(ALERT_POST):
+        try: subprocess.run(["bash", ALERT_POST, "COORD", "OT-REAPER ALERT: " + msg[:600]], capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError): pass
+    return True
 
 
 def guard_inputs(bad=None):
@@ -736,7 +764,7 @@ def main():
     bad = []
     GUARD_INPUTS = guard_inputs(bad)
     if bad:
-        log("SKIP: nothing is reaped, the ot-delete guard list is not usable here: " + "; ".join(bad)); return
+        skip_alert("SKIP: nothing is reaped, the ot-delete guard list is not usable here: " + "; ".join(bad)); return
     def one(h):
         arg = dict(refs=REFS, inputs=GUARD_INPUTS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
                    hand=[] if "--no-hand" in sys.argv else [(r, HAND_NEVER) for r in HAND_ROOTS],
