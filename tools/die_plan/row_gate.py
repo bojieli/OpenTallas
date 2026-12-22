@@ -1693,7 +1693,7 @@ def under_ot_run():
 # BOUND RTL / elab (--elab-dir; without it they fall back to <plan dir>/bind_of_record, the tree's LAST bind) runs only in the bound PRE,
 # after this gate's strict bind and with --elab-dir forced to that bind.  The parallel PRE skips them.
 BOUND_PRE_CLASSES = ("GENDRY", "MACROGHOST", "SEATMATCH", "RELAYSINK", "LEAFPARAM", "ROWSINK", "MODULES", "RSTREACH", "DERIVEDNAME",
-                     "ENTRYFOOT", "TREEPRE")
+                     "ENTRYFOOT", "TREEPRE", "RESETID")
 
 
 def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):

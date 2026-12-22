@@ -2599,8 +2599,15 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
     import bound_reset_contract as BRC
     import gen_phys
     findings, skipped = [], []
+    n = dict(solved=0, same=0, hard=0, not_emitted=0, no_receipt=0)
+    if rep.get("errors") or rep.get("n_errors"):
+        findings.append("WARN RESETID bind OUT has errors (bind_report.json): its captured trees may be incomplete; the types it did emit are judged")
     for tn, ty in sorted((raw.get("partition_types") or {}).items()):
-        if not isinstance(ty, dict) or ty.get("hard") or tn not in rep["types"]:
+        if not isinstance(ty, dict) or ty.get("hard"):
+            n["hard"] += 1
+            continue
+        if tn not in rep["types"]:
+            n["not_emitted"] += 1
             continue
         bfile = out / "rtl" / f"{rep['types'][tn].get('module')}.sv"
         try:
@@ -2609,8 +2616,12 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
             skipped.append(f"{tn} ({type(e).__name__}: {str(e)[:80]})")
             continue
         declared = ((ty.get("clock") or {}).get("landing_contract") or {}).get("collector_tree")
-        if not src or declared is None or all(src["tree"].get(k) == v for k, v in declared.items()):
-            continue                                     # no native reset, or the plan tree is the captured one: the generator does not solve either
+        if not src:
+            n["no_receipt"] += 1
+            continue                                     # no native reset receipt: the generator does not solve either
+        if declared is None or all(src["tree"].get(k) == v for k, v in declared.items()):
+            n["same"] += 1
+            continue                                     # the plan tree is the captured one: the generator does not solve either
         try:
             if solve_fn is not None:
                 captured, solved, err = solve_fn(tn, src)
@@ -2620,6 +2631,7 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
         except Exception as e:  # noqa: BLE001
             findings.append(f"FAIL RESETID-UNCHECKED {tn}: reset identity not solved ({type(e).__name__}: {str(e)[:160]})")
             continue
+        n["solved"] += 1
         if solved == captured:
             continue
         d = gen_phys.reset_identity_detail(tn, captured, solved, err)
@@ -2631,6 +2643,8 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
             why += f"; first changed relay {fr.get('name')}: captured kind {a.get('kind')} xy {a.get('xy')}, solved kind {b.get('kind')} xy {b.get('xy')}"
         findings.append(f"FAIL RESETID {tn}: the captured bound reset tree is not the tree solved on this plan ({why}); the generator stops at RESET_IDENTITY -- re-solve and "
                         f"republish the reset rows with the plan (retap.py --republish-reset) before it is called READY")
+    findings.append("LIST RESETID solved %d, plan tree = captured %d, no receipt %d, not emitted by the bind %d, hard %d, capture error %d (the generator's RESET_IDENTITY solve ran on the first number only)"
+                    % (n["solved"], n["same"], n["no_receipt"], n["not_emitted"], n["hard"], len(skipped)))
     if skipped:
         findings.append(f"WARN RESETID not checked for {len(skipped)} type(s): {', '.join(skipped[:4])}")
     return findings
