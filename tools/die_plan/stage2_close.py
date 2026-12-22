@@ -662,8 +662,14 @@ def killed_route(res, out):
     return not any(k in tail for k in ("[ERROR", "Error:", "OT_HEI_ROUTE_DONE"))
 
 
+def killed_insert(res):
+    """the ECO ended because its INSERT container was killed (earlyoom / docker kill, rc 137 or 143): nothing is wrong with the plan, run it again.  Not the setup step's own S2S_FRAME_UNRELIABLE refusal."""
+    why = str(res.get("why", ""))
+    return why.startswith("insert failed") and ("SIGKILL" in why or "SIGTERM" in why) and "S2S_FRAME_UNRELIABLE" not in why
+
+
 def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64, corner="ff", sign_image=None):
-    """one ECO step (insert -> incremental route -> refill -> sign-off); a route that was killed is run again (up to tries) in a new
+    """one ECO step (insert -> incremental route -> refill -> sign-off); a route or insert that was killed is run again (up to tries) in a new
     directory, each time after the host has need_gb really free"""
     rc, res = 3, {}
     previous = None
@@ -674,6 +680,10 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
         rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl,
                            **dict(restart, **({"corner": corner} if corner != "ff" else {}), **({"sign_image": sign_image} if sign_image else {})))
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
+        if rc == 3 and killed_insert(res):
+            print("S2CLOSE insert killed (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)
+            previous = None            # no insert checkpoint exists: the next attempt starts the step again, after the host has room
+            continue
         if not (rc == 3 and killed_route(res, o)):
             break
         print("S2CLOSE route killed without an error (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)

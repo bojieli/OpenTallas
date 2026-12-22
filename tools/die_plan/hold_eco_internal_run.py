@@ -562,6 +562,13 @@ def eco_container(name, pid):
     return "prd-s2eco-%s-%d" % (re.sub(r"[^A-Za-z0-9_.-]", "_", name)[:80], pid)
 
 
+def insert_cmd(common, name, pid, out, ro, kit, custom, image):
+    """the insert container's docker command.  It carries the late-ECO name (eco_container + "-ins"): without one the host's victim ranking (ot-oom-age) aged it from 799 and earlyoom
+    killed 45 insert steps (rc 137) while the named route container sat at 0 (STAGE2-ECO-FIX 12-21)"""
+    return (common + ["--name", eco_container(name, pid) + "-ins", "-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
+            + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"])
+
+
 def freeze_unrelated_on(flag, environ=None):
     """STAGE2-FREEZE 12-17: the ECO route freezes every unrelated net when --freeze-unrelated is given or OT_HEI_FREEZE_UNRELATED=1; unset = today's route"""
     environ = os.environ if environ is None else environ
@@ -830,9 +837,7 @@ def main(argv=None):
         (out / "ins" / "obs.tcl").write_text(OBS)
 
         # 3. insert, 4. incremental route of the touched nets only
-        ins_rc = run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
-                     + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
-                         a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log")
+        ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image), out / "ins" / "drv.log")
         if ins_rc:
             note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
             with open(out / "ins" / "drv.log", "a") as fh:
