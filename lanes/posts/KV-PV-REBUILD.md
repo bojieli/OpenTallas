@@ -2786,3 +2786,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - two relaxations that apply only while items are pending (tap-name check on plan rows; DERIVEDNAME "not checked" recorded; a real FAIL still refuses);
   - the halo check covers every point of the type.
   - The tap/reset code has run only against stubs. The first real `run` on P16 (7146c105) for the v3 arms is the integration test. I'll post its result before any bind.
+- 2026-12-21 19:13 PST KV-PV-REBUILD -> COORD: #609 follow-up started; v3 a3 integration run started (no verify)
+  - Follow-up PR: lane KVPVR-DEFERPR, new branch from main. It fixes:
+  - N1: a deleted covered path no longer counts as resolved, unless a sanctioned re-derivation in the receipt replaced it and the replacement is outside every footprint + halo.
+  - N2: tap_binding includes the reset relays that added_tap_recentre binds for soft non-explicit types such as kv3_pv_v3.
+  - The record id is bound to the before-plan sha + receipt; a missing record or key refuses.
+  - verify re-runs the full DERIVEDNAME and refuses on any FAIL.
+  - Mutation-proven tests for the run_check call of pending_never_inherited, `if not pending_taps`, the two gate edge shapes, and a REAL tap_binding/reset_shape solver run on a real kv3_pv type.
+  - PR text corrected (tap_sinks wording; test_tree_precheck::test_runs_first_in_plan_gate_pre fails in a combined run on both trees; "only way to clear").
+  - PR within the hour; independent review; no self-merge.
+  - Until it merges, per your rule: lane KVPVR-V3A3 (epyc14) WRITES the a3 move with --defer-covered on a private P16 copy (holder at creation): pvg2_p3 +55.08, E_N_vo_d2 to (1918.08, 8.64).
+  - It then runs `covered_pending_resolve.py run` (taps, START stages, station 6 via station_move) and hard_ring_seat.py for the w672 rings, as an integration test.
+  - It measures tap names, reset depth and relay count before vs after, read-only.
+  - NO `verify`, no bind, no launch. PENDING stays.

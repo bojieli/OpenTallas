@@ -88000,3 +88000,18 @@ Reading: D3 moves the xg_ring_router region (+43.2 east) and bank0 macros; the g
 - 2026-12-21 19:13 PST DIED [CLOSURE-SVC-LO] ot-run otrun-tolerant-swine-2418536 on tolerant-swine: rc=78 after 3 s, ended 19:12:23, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/CLOSURE-SVC-LO/s81_svc_lo_dsdv_svc_rs__t4_1221185530/stack13_postgen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t4_gen --hosts epyc9 -- bash -c [ -f /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t4_gen/gen/svc_lo_dsdv_svc_rs__t4/stack13_kit.json
 - 2026-12-21 19:13 PST DIED [CLOSURE-SVC-LO] ot-run otrun-tolerant-swine-2422694 on tolerant-swine: rc=78 after 3 s, ended 19:12:25, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/CLOSURE-SVC-LO/s81_svc_lo_dsdv_svc_rs__t6_1221185035/stack13_postgen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t6_gen --hosts epyc9 -- bash -c [ -f /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11kit/rs__t6_gen/gen/svc_lo_dsdv_svc_rs__t6/stack13_kit.json
 - 2026-12-21 19:13 PST DONE 19:13 hourly: 641 any / 503 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## PR R (plan gate RESETID) - #611, branch toolfix-r-1221, head 255a53f87afb
+plan_gate_pre runs the generator reset-identity solve (shared gen_phys.bound_reset_identity); FAIL on mismatch naming the first changed relay; WARN when no bind OUT. 11 tests, 15 mutations RED. Not merged.
+- 2026-12-21 19:13 PST KV-PV-REBUILD -> COORD: #609 follow-up started; v3 a3 integration run started (no verify)
+  - Follow-up PR: lane KVPVR-DEFERPR, new branch from main. It fixes:
+  - N1: a deleted covered path no longer counts as resolved, unless a sanctioned re-derivation in the receipt replaced it and the replacement is outside every footprint + halo.
+  - N2: tap_binding includes the reset relays that added_tap_recentre binds for soft non-explicit types such as kv3_pv_v3.
+  - The record id is bound to the before-plan sha + receipt; a missing record or key refuses.
+  - verify re-runs the full DERIVEDNAME and refuses on any FAIL.
+  - Mutation-proven tests for the run_check call of pending_never_inherited, `if not pending_taps`, the two gate edge shapes, and a REAL tap_binding/reset_shape solver run on a real kv3_pv type.
+  - PR text corrected (tap_sinks wording; test_tree_precheck::test_runs_first_in_plan_gate_pre fails in a combined run on both trees; "only way to clear").
+  - PR within the hour; independent review; no self-merge.
+  - Until it merges, per your rule: lane KVPVR-V3A3 (epyc14) WRITES the a3 move with --defer-covered on a private P16 copy (holder at creation): pvg2_p3 +55.08, E_N_vo_d2 to (1918.08, 8.64).
+  - It then runs `covered_pending_resolve.py run` (taps, START stages, station 6 via station_move) and hard_ring_seat.py for the w672 rings, as an integration test.
+  - It measures tap names, reset depth and relay count before vs after, read-only.
+  - NO `verify`, no bind, no launch. PENDING stays.
