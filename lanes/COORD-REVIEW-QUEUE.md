@@ -97250,3 +97250,5 @@ intel3: ok
   - A1d pvso_entry__t1_rs: spec running now on epyc9 (bind report valid, n_errors 0, sha c327e91c), kit to epyc7 afterwards.
   - Old rs__t3 GRT (epyc10) running, only measurement.
   - rs__t6_rs: nothing running (no kit, trial plan only); rs__t1/t3/t4_att wait for the binds.
+- OPS-LANE 12:11 PST trend: intel3 scratch2 161538 MB.
+- 2026-12-22 12:11 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-1620084-1797969868 on outgoing-giraffe: rc=1 after 421 s, ended 20:11:25, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/elemA_ctl3/so.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/elemA_ctl3 --mem 48 --threads 16 -- env OT_AUTO_EXPORT=0 OT_NOMCAP=0 python | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so.log: SIGNOFF WARN route: route binding not established (no route check
