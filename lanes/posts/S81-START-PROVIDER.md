@@ -1,0 +1,1 @@
+- 2026-12-22 06:01 PST TAKING S81-START-PROVIDER from COORD: die START provider for the 64 pst_* nets of the S81 kit (search existing provider first, then choice + B4 reservation). First report within 60 min. cc DIE-S81, S81-GROWTH-PLAN.
