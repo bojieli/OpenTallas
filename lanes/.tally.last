@@ -1,4 +1,4 @@
-# 2026-12-22 12:41 tools/autopilot/stage1_tally.py
+# 2026-12-22 13:11 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -242,7 +242,7 @@ S81	dsdv_slice_c1x_C__t10	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (
 S81	dsdv_slice_c1x_C__t3	type	no		no					grt	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t4	type	no		no					grt	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t5	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
-S81	dsdv_slice_c1x_C__t6	type	no		no					route	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
+S81	dsdv_slice_c1x_C__t6	type	no		no					grt	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t7	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t8	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t9	type	no		no					cts	FAILED-GRT-OVERFLOW-6410-t9row_e8	S81-DSDV																							
@@ -453,7 +453,7 @@ S81	slice_station__t8	type	yes	EVIDENCE	yes		796a43488aa7fcb0b52a669b2ac78cf3119
 S81	svc_hi_dsdv_svc_pvso_entry__t1	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_hi_dsdv_svc_pvso_entry__t2	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
-S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	type	no		no					place	RUNNING-IN-FLOORPLAN (S81-SVC-OWNER)	S81-SVC																							
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	type	no		no					cts	RUNNING-IN-FLOORPLAN (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t1	type	no		no					cts	SILENT-3H-IN-PLACE (DPL-HANG)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t1_rs	type	yes	EVIDENCE	no		de37dbd77b58aed7e0b398445ef79e4150cfa28816004ea12bf0e9ded10e0c0f	a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9	0.0			S81-SVC				PENDING			die relay spot near a macro edge / tapcell column (2 relay spots on a macro edge (0 um); DIE-S81-KV 12-09); block-contains-reservation: unchecked																
 S81	svc_hi_dsdv_svc_rs__t2	type	yes	EVIDENCE	no	PRIVATE-KIT	37909b72477508f17266100527abb507c6becbd01e67e35299370a609329dc54	b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b	0.0			S81-SVC				PENDING																			
@@ -463,15 +463,15 @@ S81	svc_hi_dsdv_svc_rs__t3_rs	type	yes	EVIDENCE	no		8c13773939a8dd02ad5f47aae69e
 S81	svc_hi_dsdv_svc_rs__t4	type	yes	EVIDENCE	no		6507d2439a4c31ac37ce5a14b2284a834ef6e095f8c455e3c2d3f8039904e510	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0.0			S81-SVC				PENDING					DIE-PAD-HITS tap-pad hits on M9 kit with reservation: pg 0 / tap 108 in report mode (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 2660cd9b54cd); label only, count unchanged														
 S81	svc_hi_dsdv_svc_rs__t4_att	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t5	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																							
-S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER)	S81-SVC																							
+S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t2	type	no		no					cts	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					place	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					place	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t6	type	no		no					place	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t7	type	no		no					place	SILENT-3H-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs_w__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 HEAD	hd_ctl	type	yes	EVIDENCE	yes		787a60c16d8b8e863d5a7abd6b23e99c8de08acf43423f5ed0ac97c4e374b48c	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	0.0							PENDING			die clock spots not reserved in the kit: 123 of 856 occupied (HEAD-FIX old arm, measured); being rebuilt with the reservation (clkspot-v2); die obligation: ECO reroute then re-time. Unit-level		DRC bound by ECO router report receipt; real DRC claim rests on fresh drc_truth (real 0 twice); pins, PG pins and macros identical to f0936b698c (HEAD-FIX digests); equivalence PENDING													787a60c16d8b8e863d5a7abd6b23e99c8de08acf43423f5ed0ac97c4e374b48c	
