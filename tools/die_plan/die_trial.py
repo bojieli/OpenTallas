@@ -5243,6 +5243,48 @@ def netlist_gate(P, type_bits, out, rv, bound_top=None, **infra):
     return {k: v for k, v in rep.items() if k != "mismatch_examples"}
 
 
+def install_counted_views(P, view_ok):
+    """QC-RESET-PINS 12-22: tell the reset wavefront which types the kit takes as built (closed views), BEFORE the first
+    solve, so it drives the die only from reset / START outputs those blocks really have
+    (reset_tree.install_counted_view_pins).  -> {type: {view, rst_o, start_o}} for kit.json."""
+    import reset_tree as RT
+    rows = RT.install_counted_view_pins(P, view_ok)
+    return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"])) for tn, r in sorted(rows.items())}
+
+
+def reset_bound_agreement(P, reset, bound):
+    """Every reset / START edge of the route netlist against the bound die top: -> dict(edges, same, open_in_bound,
+    differ [[consumer pin, route source, bound net of the consumer, bound net of the source]], counted_differ).  An edge
+    whose consumer pin the bound top leaves open is counted, not judged.  The bound top is the truth for a BUILT block:
+    a differing edge whose consumer or source is a counted view stops the kit by name (ValueError).  Between two plan
+    abstracts a differing parent stays the latency advisory of abut_netlist.reset_parent_only (OWNER 12-06), listed here."""
+    counted = getattr(P, "_counted_view_reset_pins", {})
+    rows = [(e["dst"]["part"], "arst_n", e["src"]["part"], e["src"]["pin"]) for e in reset["edges"]]
+    rows += [(c, "start_i", q, pin.replace("rst_o_", "start_o_")) for c, _a, q, pin in rows
+             if "start_i" in reset["bindings"].get(c, {})]
+    same = opened = 0
+    differ = []
+    for child, cpin, parent, ppin in rows:
+        a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), ppin)
+        if a is None:
+            opened += 1
+        elif a == b:
+            same += 1
+        else:
+            differ.append([f"{child}.{cpin}", f"{parent}.{ppin}", repr(a), repr(b)])
+    hit = [d for d in differ if P.parts[d[0].split(".")[0]]["type"] in counted
+           or P.parts[d[1].split(".")[0]]["type"] in counted]
+    for d in differ:
+        print(f"RESET_BOUND_DIFF {d[0]}: route source {d[1]} (bound net {d[3]}), bound top source net {d[2]}", flush=True)
+    if hit:
+        raise ValueError(f"reset / START wavefront differs from the bound top on {len(hit)} edges of counted blocks "
+                         "(the bound top is the truth; the solve must follow it): " + "; ".join(
+                             f"{d[0]} takes {d[1]} (bound net {d[3]}), bound top gives it net {d[2]}" for d in hit[:40])
+                         + (f"; and {len(hit) - 40} more" if len(hit) > 40 else ""))
+    return dict(edges=len(rows), same=same, open_in_bound=opened, differ=differ, counted_differ=0,
+                counted_types=len(counted))
+
+
 def infra_default(P, form, landing_infra=None, reset_infra=None):
     """(landing_infra, reset_infra): None = the `abut` form exports every die-level infra connection the plan declares
     (landing network, registered reset wavefront); `ft_slots` keeps the old default (off).  True / False = as given."""
@@ -5254,7 +5296,8 @@ def infra_default(P, form, landing_infra=None, reset_infra=None):
     return bool(landing_infra), bool(reset_infra)
 
 
-def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None, reset_infra=None, form=None):
+def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None, reset_infra=None, form=None,
+                        views=None):
     """route netlist of an EXISTING kit regenerated from its plan (abstracts, placements, obstructions and tcl are the
     kit's own): OUT = copy of the kit (grt/ with the new route.v, abstracts, clock, sta) + grt/netlist_report.json.
     A netlist that needs pins or instances the kit does not have (infra left out, new route anchors) is refused:
@@ -5262,6 +5305,18 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
     import shutil
     form = route_form(form)
     P = S.Plan(S.load(plan_path), Path(plan_path))
+    kit_json = Path(kit) / "kit.json"
+    if views:                                # the closed views the kit was (or is to be) built with
+        view_ok, _refused = closed_view_candidates(P, views)
+    elif kit_json.is_file():                 # as the kit recorded them
+        view_ok = {tn: Path(r["path"]) for tn, r in (json.loads(kit_json.read_text()).get("abstracts") or {}).items()
+                   if r.get("source") == "closed view" and tn in P.types}
+        gone = sorted(tn for tn, v in view_ok.items() if not v.is_file())
+        if gone:
+            raise SystemExit(f"route-netlist: closed views of the kit are gone ({', '.join(gone[:8])}): pass --views")
+    else:
+        view_ok = {}
+    counted = install_counted_views(P, view_ok)
     type_bits = {}
     for tn in P.types:
         bits = defaultdict(int)
@@ -5291,7 +5346,12 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
                             start_infra=start_infra, spine_infra=spine_infra)
     (out / "grt" / "route.v").write_text(rv)
     rec = dict(plan=str(plan_path), kit=str(kit), form=form, landing_infra=landing_infra, reset_infra=reset_infra,
+               **({"reset_counted_views": counted} if counted else {}),
                start_broadcast_pins_in_kit=start_infra, reset_spine_pins_in_kit=spine_infra, ft_bits=nft, channel_nets=dict(route_netlist.channel))
+    if reset_infra and bound is not None and counted:
+        import reset_route
+        rec["reset_bound_top"] = reset_bound_agreement(
+            P, reset_route.network(P) if start_infra else reset_route.network(P, start=False), bound)
     if form == "abut":
         rec["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top, landing_infra=landing_infra,
                                             reset_infra=reset_infra)
@@ -6943,6 +7003,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
+    view_ok, view_refused = closed_view_candidates(P, views)
+    counted_views = install_counted_views(P, view_ok)      # before the first reset solve (landing network, abstracts)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
     landing = None
     if landing_infra:
@@ -6992,7 +7054,6 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     iw = {tn: sorted(set(list(iw.get(tn, [])) + rsv.get(tn, []))) for tn in set(iw) | set(rsv)}
     low = {tn: reserved_low_windows(P, tn) for tn in P.types}          # CLKSITE-SPLIT-1120
     low = {k: v for k, v in low.items() if v}
-    view_ok, view_refused = closed_view_candidates(P, views)
     for tn_, r_ in sorted(view_refused.items()):
         print(f"CLOSED_VIEW_REFUSED {tn_}: view SIZE {r_['view_size_um']} != outline {r_['outline_um']}: plan abstract used", flush=True)
     meta["closed_views_refused"] = view_refused
@@ -7098,6 +7159,10 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             (out / 'abstracts' / 'reset_die_relays.lef').write_text(reset_route.relay_lef())
         meta['reset_infra'] = {key: reset_net[key] for key in
                                ('root','max_release_cycles','max_hop_um','raw_loads','scope')}
+        if counted_views:
+            meta['reset_infra']['counted_views'] = counted_views
+            if bound is not None:
+                meta['reset_infra']['bound_top'] = reset_bound_agreement(P, reset_net, bound)
     if landing_infra:
         meta['landing_infra'] = dict(edges=landing['edges'], wires=len(landing['wires']),
             provisional_start_inputs=len(landing['boundary_inputs']),
@@ -8047,6 +8112,8 @@ def main(argv=None):
     n.add_argument("--landing-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="default: as the kit was built")
     n.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None)
+    n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
+                                   "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
@@ -8203,7 +8270,8 @@ def main(argv=None):
         print(json.dumps(dict(cell=die_sta.bhold_cell(a.tol_ps), types=len(tot), input_bits=sum(tot.values())), indent=1))
         return 0
     if a.cmd == "route-netlist":
-        rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist)
+        rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist,
+                                  views=a.views)
         print(json.dumps(rec, indent=1))
         return 0
     if a.cmd == "kit":

@@ -37,15 +37,35 @@ def scalar_pins(P, tn):
                  xy_um=[float(x),float(y)]) for n,x,y in rows]
 
 
+def _no_source(P, W):
+    """QC-RESET-PINS 12-22: name every consumer the wavefront left without a legal source (no parent at all, or only one
+    beyond the hop), with the nearest source it was offered; says when the die runs on counted view pins."""
+    rows=[]
+    hop=W['hop_um']
+    for part in sorted(set(P.parts)-set(W['parts'])):
+        rows.append(f'{part} ({P.parts[part]["type"]}): no reset output of any partition is offered to it')
+    for part in sorted(set(W['unreachable'])&set(W['parts'])):
+        r=W['parts'][part]
+        if r.get('hop_um',0.0)>hop+1e-6:
+            rows.append(f'{part} ({r["type"]}): nearest source {r["source"]} is {r["hop_um"]} um away, hop limit {hop:g}')
+        else:
+            rows.append(f'{part} ({r["type"]}): its source {r["source"]} is itself unreachable')
+    if not rows:
+        rows=[f'{p} ({W["parts"][p]["type"]}): source {s} is {d} um away, hop limit {hop:g}' for p,s,d in W.get('long_hops',[])]
+    counted=sorted(getattr(P,'_counted_view_reset_pins',{}))
+    tail=(f' [{len(counted)} types use the reset outputs of their counted views only]' if counted else '')
+    return ': no legal reset source for '+'; '.join(rows[:40])+(f'; and {len(rows)-40} more' if len(rows)>40 else '')+tail
+
+
 def network(P, start=True):
     """start=False: a kit built before the START broadcast pins existed (die_trial route-netlist on it)."""
     if not RT.wavefront(P):
         raise ValueError('reset infrastructure requires reset.release wavefront')
     W=RT.wf_plan(P)
     if W['unreachable'] or set(W['parts'])!=set(P.parts):
-        raise ValueError('reset infrastructure has unreachable partitions')
+        raise ValueError('reset infrastructure has unreachable partitions'+_no_source(P,W))
     if W.get('long_hops'):
-        raise ValueError('reset infrastructure has long native wavefront hops')
+        raise ValueError('reset infrastructure has long native wavefront hops'+_no_source(P,W))
     root=W['root'];bindings={};wires=set();edges=[];relays={}
     for part,p in P.parts.items():
         tn=p['type'];b={}
@@ -91,6 +111,9 @@ def network(P, start=True):
                 raise ValueError('START source lacks native output '+src)
             wire='stw_'+re.sub(r'\W','_',src)
             wires.add(wire);bindings[parent][pin]=wire
+            cv=RT.counted_view_pins(P,r['type'])
+            if cv is not None and cv['start_i'] is None:
+                raise ValueError(f'START consumer {part}: counted view of type {r["type"]} has no start_i pin')
             bindings[part]['start_i']=chain(wire,part,r,'stw')
     import spine_relays
     sw, sr = spine_relays.route_network(P)
