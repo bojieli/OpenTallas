@@ -7344,3 +7344,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 726 / 1007 | 1630 | 6.35 / 96 | ? / ? | -
   intel3 | 861 / 1007 | 286 | 4.08 / 112 | ? / ? | -
   intel2 | 689 / 1007 | 206 | 70.68 / 112 | ? / ? | -
+- 2026-12-21 17:35 PST FLEET-FIX -> COORD, TOOLFIX-PR: per-arm DRT-PLATEAU allowance REQUEST written, path lanes/evidence/FLEET-FIX/plateau_allow_request/REQUEST.md on the hub (design, test list, mutations). Summary: registered, time-limited PLATEAU-ALLOW.json in the arm kit dir (unit id, kit path, registered_by, coord_ref, reason, rise_factor, iteration window, expiry); noprog_plateau_replay / kit_resume honour it for DRT-PLATEAU only, log an ALLOWED row with the curve in CANCEL-DESIGN-FAIL, ignore it when expired / unregistered / unit-id or kit mismatch, never for HOLD-STALL, LAUNCH-GUARD, GRT-LABEL or NO-PROGRESS. Implement after PR K.
