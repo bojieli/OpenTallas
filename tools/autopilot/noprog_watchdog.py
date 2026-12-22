@@ -4353,7 +4353,19 @@ def apply_drt_plateau(row, log_text, log, now):
         pass
 
 
-GRANT_KEEP = 8                    # grants kept per host|unit|container (one per allowance file)
+GRANT_KEEP = 32                   # grants kept per host|unit|container (one per allowance file); a drop of the oldest is logged
+
+
+def _grant_entries(grants, key, row):
+    """the grant list of KEY.  COMPAT: #624 wrote ONE dict per `host|unit` (no container, no curve hash); such an entry is read as a list entry of this row (no prefix hash: it was given
+    on the unit's one curve) and never cancels anything by being old; it is rewritten in the list form the next time the unit is judged allowed."""
+    got = grants.get(key)
+    if isinstance(got, list):
+        return got
+    old = grants.get(f"{row.get('host')}|{row.get('unit')}")
+    if isinstance(old, dict) and isinstance(old.get("allow"), dict) and "last" in old:
+        return [dict(allow=old["allow"], last=old["last"], psha=None, t=old.get("t", 0))]
+    return None
 
 
 def _prefix_sha(vals, last):
@@ -4367,7 +4379,7 @@ def _grant_windows(entries, vals):
     for g in entries if isinstance(entries, list) else []:
         try:
             last = int(g["last"])
-            if last >= len(vals) or g.get("psha") != _prefix_sha(vals, last):
+            if last >= len(vals) or (g.get("psha") is not None and g.get("psha") != _prefix_sha(vals, last)):
                 continue                                          # another curve (or a rewritten one) under the same unit: not what was granted
             cut = last
             while cut + 1 < len(vals) and vals[cut + 1] <= vals[cut]:
@@ -4393,7 +4405,9 @@ def apply_plateau_allowances(rows, now, refs=None, seen=None):
     grants = seen["plateau_grants"] if isinstance(seen, dict) else {}
     for k in list(grants):
         try:
-            if not isinstance(grants[k], list) or now - float(max(float(g.get("t", 0)) for g in grants[k])) > 3 * 86400:
+            v = grants[k]
+            v = v if isinstance(v, list) else [v] if isinstance(v, dict) else None         # the old one-dict-per-unit form of #624 is pruned by age like the new one
+            if v is None or now - float(max(float(g.get("t", 0)) for g in v)) > 3 * 86400:
                 del grants[k]
         except Exception:  # noqa: BLE001 - one damaged entry must not stop the pruning of the others
             del grants[k]
@@ -4411,7 +4425,7 @@ def apply_plateau_allowances(rows, now, refs=None, seen=None):
             if raw:
                 a, _ = plateau_allowance_from(raw, r.get("unit"), kit_real, now, refs, claimed_kit_real=claimed)
             fresh = a is not None
-            entries = grants.get(key) if r.get("unit") else None
+            entries = _grant_entries(grants, key, r) if r.get("unit") else None
             extra = _grant_windows(entries, vals)
             if a is None:
                 if not extra:
@@ -4430,7 +4444,10 @@ def apply_plateau_allowances(rows, now, refs=None, seen=None):
                                         last=last, psha=_prefix_sha(vals, last), t=now))
                     for g in ent:
                         g["t"] = now
+                    if len(ent) > GRANT_KEEP:
+                        print(f"noprog plateau grants: {key} holds {len(ent)} grants, dropping the {len(ent) - GRANT_KEEP} oldest", file=sys.stderr)
                     grants[key] = ent[-GRANT_KEEP:]
+                    grants.pop(f"{r.get('host')}|{r.get('unit')}", None)             # the old-form entry of this unit is now in the list form
             elif pev:
                 r["plateau"] = pev
         except Exception:  # noqa: BLE001

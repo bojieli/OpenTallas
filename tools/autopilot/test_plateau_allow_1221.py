@@ -869,3 +869,45 @@ def test_g1_a_second_fresh_pass_of_the_same_file_keeps_one_grant_entry(kit, hub)
     for i in range(3):
         nw.apply_plateau_allowances([fwd(kit, CURVE)], now + i, seen=seen)
     assert [len(v) for v in seen["plateau_grants"].values()] == [1]
+
+
+# ---- COMPAT with the grant state the merged #624 code wrote (one dict per host|unit, no container, no curve hash)
+def main_written_state(kit, hub, stamp):
+    a, _ = nw.plateau_allowance_from((kit / nw.PLATEAU_ALLOW).read_bytes(), UNIT, os.path.realpath(kit), time.time(), nw.plateau_refs())
+    assert a
+    return {"plateau_grants": {"h1|%s" % UNIT: dict(allow=dict(a), last=18, t=stamp)}}
+
+
+def test_a_grant_written_by_the_merged_624_code_still_allows_the_unit_after_expiry_and_is_migrated(kit, hub):
+    allow(kit, issue_to=hub)
+    now = time.time()
+    seen = main_written_state(kit, hub, now)
+    r = curve_row(RECOVERED)
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)                       # the allowance has expired; main would still allow this
+    assert "plateau" not in r and r["plateau_allowed"]["iters"] == [18]
+    assert "h1|%s" % UNIT not in seen["plateau_grants"]                                # migrated: the old key is gone ...
+    assert [g["last"] for e in seen["plateau_grants"].values() for g in e] == [18]    # ... the list form holds it
+
+
+def test_the_old_form_is_pruned_by_age_like_the_new_one_and_a_damaged_one_never_cancels(kit, hub):
+    allow(kit, issue_to=hub)
+    now = time.time()
+    seen = main_written_state(kit, hub, now - 4 * 86400)
+    nw.apply_plateau_allowances([], now, seen=seen)
+    assert seen["plateau_grants"] == {}                                                # 4 days old: dropped
+    seen = {"plateau_grants": {"h1|%s" % UNIT: dict(allow="x", last="y", t=now)}}
+    r = curve_row(CURVE)
+    nw.apply_plateau_allowances([r], now, seen=seen)
+    assert r["plateau"] == GOLDEN                                                      # a damaged old entry is no grant: cancel as without it, no crash
+
+
+def test_dropping_the_oldest_grant_is_logged_and_the_cap_is_wide(kit, hub, capsys):
+    assert nw.GRANT_KEEP >= 32
+    allow(kit, issue_to=hub)
+    now = time.time()
+    entries = [dict(allow=dict(sha="%012d" % i, iter_from=1, iter_to=2, rise_factor=2.0), last=1, psha="x", t=now) for i in range(nw.GRANT_KEEP)]
+    seen = {"plateau_grants": {"h1|%s|dpkit-a-1" % UNIT: entries}}
+    r = fwd(kit, CURVE)
+    nw.apply_plateau_allowances([r], now, seen=seen)
+    assert "plateau_allowed" in r and len(list(seen["plateau_grants"].values())[0]) == nw.GRANT_KEEP
+    assert "dropping the 1 oldest" in capsys.readouterr().err
