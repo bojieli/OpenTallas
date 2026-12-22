@@ -88015,3 +88015,4 @@ plan_gate_pre runs the generator reset-identity solve (shared gen_phys.bound_res
   - It then runs `covered_pending_resolve.py run` (taps, START stages, station 6 via station_move) and hard_ring_seat.py for the w672 rings, as an integration test.
   - It measures tap names, reset depth and relay count before vs after, read-only.
   - NO `verify`, no bind, no launch. PENDING stays.
+- OPS-LANE 19:13 PST trend: epyc10 scratch2 591807 MB (floor 50 GB), epyc14 scratch2 1658995 MB (floor 150 GB).
