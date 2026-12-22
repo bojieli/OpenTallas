@@ -50,7 +50,7 @@ def test_short_pin_inside_long_pins_range_hd_st_n3_turn():
 def test_via_pad_at_the_edge_refuses():
     pa, pb = pins([0, 0, 80, 432], [0, 440, 80, 800])
     pads = {"A": [[0, 380, 80, 432]], "B": [[0, 440, 80, 492]]}
-    with pytest.raises(R.RefuseError, match="pad"):
+    with pytest.raises(R.RefuseError, match="contact"):
         R.plan_trim(pa, pb, "M7", ctx(pads=pads))
 
 
@@ -100,3 +100,29 @@ def test_pin_diff_shows_only_the_changed_box():
     a = [("M7", "a", 0, 0, 80, 432), ("M7", "b", 0, 480, 80, 864)]
     assert R.pin_diff(b, a) == ([("M7", "b", 0, 440, 80, 864)], [("M7", "b", 0, 480, 80, 864)])
     assert R.pin_diff(b, b) == ([], [])
+
+
+def test_partly_covered_pad_is_not_cut():
+    # PR-REVIEW-3 probe 1: A's pad sticks out of the pin at the top and is only partly covered: A's top may not be cut (overlap would
+    # shrink); B's bottom is trimmed instead.  When B has such a pad too, nothing is left: refuse
+    pa, pb = pins([0, 0, 32, 200], [40, 150, 72, 600])
+    r = R.plan_trim(pa, pb, "M7", ctx(pads={"A": [[0, 150, 32, 230]]}))
+    assert r["net"] == "B" and r["new"][1] == 240
+    with pytest.raises(R.RefuseError, match="contact"):
+        R.plan_trim(pa, pb, "M7", ctx(pads={"A": [[0, 150, 32, 230]], "B": [[40, 150, 72, 260]]}))
+
+
+def test_pad_only_connection_is_kept():
+    # PR-REVIEW-3 probe 2: the pin touches its net only through a via pad, no wire; the pad sits in the part that a trim would cut
+    pa, pb = pins([0, 0, 32, 200], [40, 150, 72, 200 + 150])
+    pads = {"A": [[0, 100, 32, 200]], "B": [[40, 150, 72, 250]]}        # both pins have their pad in the upper part
+    with pytest.raises(R.RefuseError, match="contact"):
+        R.plan_trim(pa, pb, "M7", ctx(pads=pads))
+
+
+def test_contact_intersection_must_stay_equal():
+    pa, pb = pins([0, 0, 32, 200], [40, 100, 72, 400])
+    # A's wire overlaps the pin top by 30 nm: cutting A's top by even 1 nm shrinks that overlap
+    wire = {"A": [[0, 170, 32, 300]], "B": [[40, 300, 72, 500]]}
+    with pytest.raises(R.RefuseError, match="contact"):
+        R.plan_trim(pa, pb, "M7", ctx(metal=wire, pads={"B": [[40, 100, 72, 160]]}))

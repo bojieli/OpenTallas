@@ -24,6 +24,10 @@ def pin(name, rect):
 r = pin("R", [1000, 0, 1032, 432]); c = pin("C", [1040, -100, 1072, 900])
 w = odb.dbWire.create(r); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M8, "ROUTED"); e.addPoint(900, 200); e.addPoint(1016, 200); e.addTechVia(tech.findVia("VIA78")); e.end()
 w = odb.dbWire.create(c); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M7, "ROUTED"); e.addPoint(1056, 784); e.addPoint(1056, 1200); e.end()
+if os.environ.get("NDR") == "1":
+    rule = odb.dbTechNonDefaultRule.create(blk, "wide"); lr = odb.dbTechLayerRule.create(rule, M7); lr.setWidth(64); c.setNonDefaultRule(rule)
+if os.environ.get("MULTI") == "1":
+    bt = c.getBTerms()[0]; bp2 = odb.dbBPin.create(bt); odb.dbBox.create(bp2, (M7 if os.environ.get("SAMELAYER") == "1" else M8), 1040, 2000, 1072, 2300); bp2.setPlacementStatus("FIRM")
 odb.write_db(db, os.environ["OUT"])
 '''
 
@@ -74,3 +78,28 @@ def test_refusal_writes_no_database(tmp_path):
 def test_unknown_net_stops(tmp_path):
     p, rep = repair(tmp_path, make(tmp_path), nets="R,NOPE")
     assert p.returncode == 2 and not (tmp_path / "out.odb").exists()
+
+
+def test_wire_width_comes_from_the_net_rule(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path, NDR="1"), DRY="1")
+    assert p.returncode == 0, p.stdout + p.stderr
+    m = rep["ctx"]["metal"]["C"][0]
+    assert m[2] - m[0] == 64          # NDR width 64 on M7, not the layer default 32
+
+
+def test_several_bpins_on_one_bterm_keep_their_grouping(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path, MULTI="1"))
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert rep["bpin_grouping_as_expected"] and rep["verdict"] == "ONLY_ONE_BPIN_BOX_CHANGED"
+
+
+def test_no_output_file_unless_comparison_is_clean(tmp_path):
+    odb_in = make(tmp_path)
+    p, rep = repair(tmp_path, odb_in, FORCE_BAD_COMPARE="1")
+    assert p.returncode == 4 and rep["verdict"] == "DIFF_NOT_CLEAN"
+    assert not (tmp_path / "out.odb").exists() and not (tmp_path / "out.odb.tmp").exists()
+
+
+def test_two_pin_boxes_of_one_net_on_the_layer_stop(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path, MULTI="1", SAMELAYER="1"))
+    assert p.returncode == 2 and "need exactly 1" in p.stdout and not (tmp_path / "out.odb").exists()

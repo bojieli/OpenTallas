@@ -11,8 +11,9 @@ inside the orfs image, imports this file).  Planner rules (every one is a test):
   * clean pair = the x separation >= x minimum OR the y separation >= y minimum (projection test, stricter than euclid, so a
     corner pair cannot slip through) with the minimums of pin_gap_rules (M7 32 x / 40 y);
   * remaining pin width and height >= layer min width; area of the pin merged with the same-net metal it touches >= layer min area;
-  * every via pad that the ORIGINAL pin covered completely stays completely covered; the pin keeps touching the same-net metal
-    it touched (connectivity) ;
+  * CONTACTS (PR-REVIEW-3): every same-net via pad or wire shape that touches the ORIGINAL pin keeps exactly its contact: the
+    intersection of the trimmed pin with that shape equals the intersection of the original pin with it (a pad covered completely stays
+    covered completely, a partly covered pad keeps its overlap, a pad-only connection is kept; a trim never cuts into a contact);
   * choose the candidate with the smallest pin-centre shift, then the smallest trim; optional --max-centre-shift-nm;
   * no candidate -> RefuseError with the reason counts per rule (CLI exit 3).
 """
@@ -42,6 +43,12 @@ def touches(a, b):
     """rects share area or an edge segment/corner point"""
     dx, dy = sep(a, b)
     return dx <= 0 and dy <= 0
+
+
+def inter(a, b):
+    """intersection rect of two touching rects (may be a line or a point), None when they do not touch"""
+    x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    return (x0, y0, x1, y1) if x0 <= x1 and y0 <= y1 else None
 
 
 def covers(outer, inner):
@@ -98,25 +105,21 @@ def plan_trim(pa, pb, layer, ctx, table=None, grid=1, max_shift=None):
     if gap_clean(pa["rect"], pb["rect"], layer, table):
         raise RefuseError(f"pair {pa['net']} / {pb['net']} is already clean on {layer}: nothing to repair")
     minw, mina = ctx["min_width"], ctx["min_area"]
-    fails = {"gap": 0, "width": 0, "area": 0, "pad": 0, "connect": 0, "shift": 0}
+    fails = {"gap": 0, "width": 0, "area": 0, "contact": 0, "shift": 0}
     best = None
     for vic, fix in ((pa, pb), (pb, pa)):
         old = tuple(vic["rect"])
         metal = [tuple(r) for r in ctx.get("metal", {}).get(vic["net"], [])]
         pads = [tuple(r) for r in ctx.get("pads", {}).get(vic["net"], [])]
-        full_pads = [p for p in pads if covers(old, p)]
-        touched = [m for m in metal if touches(old, m)]
+        contacts = [(m, inter(old, m)) for m in metal + pads if touches(old, m)]
         for edge, t, n in candidates(old, grid, minw):
             if not gap_clean(n, fix["rect"], layer, table):
                 fails["gap"] += 1
                 continue
-            if any(not covers(n, p) for p in full_pads):
-                fails["pad"] += 1
+            if any(inter(n, m) != i0 for m, i0 in contacts):
+                fails["contact"] += 1
                 continue
-            if touched and not any(touches(n, m) for m in touched):
-                fails["connect"] += 1
-                continue
-            comp = component(n, metal)
+            comp = component(n, metal + pads)
             if union_area(comp) < mina:
                 fails["area"] += 1
                 continue
@@ -130,7 +133,7 @@ def plan_trim(pa, pb, layer, ctx, table=None, grid=1, max_shift=None):
             break      # smallest t of this edge found: larger t only shrinks more
     if best is None:
         raise RefuseError(f"no single-edge trim of {pa['net']} or {pb['net']} on {layer} satisfies gap, width>={minw}, area>={mina}, "
-                          f"via pads and connectivity; candidates rejected by rule: {fails}")
+                          f"contacts and min area; candidates rejected by rule: {fails}")
     _, vic, old, n, edge, t, shift, fix = best
     d0, d1 = sep(old, fix["rect"]), sep(n, fix["rect"])
     return {"net": vic["net"], "other_net": fix["net"], "layer": layer, "old": list(old), "new": list(n), "edge": edge, "trim_nm": t,

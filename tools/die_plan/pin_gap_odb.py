@@ -1,6 +1,6 @@
 """pin_gap_odb.py: database part of pin_gap_repair (runs under `openroad -python -no_init -exit pin_gap_odb.py`, orfs image).
 
-env: ODB (input, read only), OUT_ODB (new database, must not exist), REPORT (json), LAYER (default M7), NETS "netA,netB",
+env: ODB (input, read only), OUT_ODB (new database, must not exist; written to OUT_ODB.tmp and renamed only after a clean comparison), REPORT (json), LAYER (default M7), NETS "netA,netB",
      TOOLDIR (folder with pin_gap_repair.py / pin_gap_rules.py), OPTS (json: grid, max_shift), DRY=1 (plan only, write no database)
 Steps: read -> collect both pins and the same-net metal (wire paths, via pads, special wires, other pin boxes) -> plan_trim ->
 fingerprint everything but the BPin boxes -> replace ONE BPin box -> write -> reload the written file -> fingerprint again ->
@@ -29,23 +29,32 @@ def net_shapes(blk, tech, net, layer):
     """(metal rects on layer, via pads on layer) of a net: wire paths (layer default width), vias, special wires"""
     metal, pads = [], []
     lw = tech.findLayer(layer).getWidth()
+    ndr = net.getNonDefaultRule()          # actual width: the net's non-default rule on this layer, else the layer default
+    if ndr:
+        lr = ndr.getLayerRule(tech.findLayer(layer))
+        if lr and lr.getWidth():
+            lw = lr.getWidth()
     w = net.getWire()
     if w:
         dec = odb.dbWireDecoder()
         dec.begin(w)
-        cur, prev = None, None
+        cur, prev, lw_path = None, None, lw
         while True:
             op = dec.next()
             if op == odb.dbWireDecoder.END_DECODE:
                 break
             if op == odb.dbWireDecoder.PATH:
                 cur, prev = dec.getLayer().getName(), None
+                lw_path = lw
+            elif op == odb.dbWireDecoder.RULE:
+                r = dec.getRule()               # per-path rule (wire-level NDR)
+                lw_path = r.getWidth() if r and r.getWidth() else lw
             elif op == odb.dbWireDecoder.JUNCTION:
                 cur = dec.getLayer().getName()
             elif op in (odb.dbWireDecoder.POINT, odb.dbWireDecoder.POINT_EXT):
                 p = dec.getPoint()
                 if prev is not None and cur == layer and prev != (p[0], p[1]):
-                    h = lw // 2
+                    h = lw_path // 2
                     metal.append([min(prev[0], p[0]) - h, min(prev[1], p[1]) - h, max(prev[0], p[0]) + h, max(prev[1], p[1]) + h])
                 prev = (p[0], p[1])
             elif op in (odb.dbWireDecoder.TECH_VIA, odb.dbWireDecoder.VIA):
@@ -69,6 +78,27 @@ def pin_rows(blk):
             for b in bp.getBoxes():
                 rows.append((b.getTechLayer().getName(), n.getName() if n else bt.getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
     return rows
+
+
+def pin_groups(blk):
+    """per bterm: the BPins as sorted tuples of boxes (grouping of boxes into BPins; order of BPins is not kept)"""
+    out = []
+    for bt in blk.getBTerms():
+        g = sorted(tuple(sorted((b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in bp.getBoxes()))
+                   for bp in bt.getBPins())
+        out.append((bt.getName(), tuple(g)))
+    return sorted(out)
+
+
+def access_points(blk):
+    n = 0
+    for bt in blk.getBTerms():
+        for bp in bt.getBPins():
+            try:
+                n += len(bp.getAccessPoints())
+            except Exception:    # noqa: BLE001  (API absent in this build: counted as unknown below)
+                return None
+    return n
 
 
 def fingerprint(blk):
@@ -109,6 +139,7 @@ def fingerprint(blk):
     put("special_wires", sl)
     put("bterms", [f"{t.getName()} {t.getNet().getName() if t.getNet() else '-'} {t.getIoType()} {t.getSigType()} "
                    f"{[p.getPlacementStatus() for p in t.getBPins()]}" for t in blk.getBTerms()])
+    put("bpin_status", [f"{t.getName()} {sorted(str(p.getPlacementStatus()) for p in t.getBPins())}" for t in blk.getBTerms()])
     put("obstructions", [f"{o.getTechLayer().getName() if o.getTechLayer() else '-'} {o.xMin()} {o.yMin()} {o.xMax()} {o.yMax()}"
                          for o in blk.getObstructions()])
     return cats
@@ -137,7 +168,7 @@ def main():
         metal[nn], pads[nn] = m, p
     ctx = {"min_width": L.getMinWidth() or L.getWidth(), "min_area": L.getArea(), "metal": metal, "pads": pads}
     rep = {"schema": "ot_pin_gap_repair/1", "odb": os.environ["ODB"], "layer": layer, "pins_before": pins, "ctx": ctx,
-           "pad_note": "wire widths = layer default width (approximation); via pads = via boxes on the layer at the via point"}
+           "shape_note": "wire width = net NDR width on the layer, a per-path rule, else the layer default; via pads = via boxes on the layer at the via point"}
     try:
         edit = R.plan_trim(pins[0], pins[1], layer, ctx, grid=opts.get("grid", 1), max_shift=opts.get("max_shift"))
     except R.RefuseError as e:
@@ -150,7 +181,15 @@ def main():
         json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
         print("DRY:", json.dumps(edit))
         return 0
-    before_fp, before_pins = fingerprint(blk), pin_rows(blk)
+    before_fp, before_pins, before_groups, ap_before = fingerprint(blk), pin_rows(blk), pin_groups(blk), access_points(blk)
+    rep["access_points_before"] = ap_before
+    if ap_before is None:
+        rep["access_points_note"] = "NOT COVERED: this OpenROAD build has no dbBPin.getAccessPoints; the rebuilt BPin carries none"
+    elif ap_before:
+        rep["refused"] = f"{ap_before} BPin access point(s) in the database: rebuilding the BPin would drop them (not preserved by this tool)"
+        json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
+        print("REFUSE:", rep["refused"])
+        return 3
     done = 0
     for bt in blk.getBTerms():
         if not bt.getNet() or bt.getNet().getName() != edit["net"]:
@@ -170,17 +209,32 @@ def main():
     if done != 1:
         print("STOP: matched", done, "boxes to replace")
         return 2
-    if os.path.exists(os.environ["OUT_ODB"]):
-        print("STOP: OUT_ODB exists")
+    out = os.environ["OUT_ODB"]
+    tmp = out + ".tmp"
+    if os.path.exists(out) or os.path.exists(tmp):
+        print("STOP: OUT_ODB or its .tmp exists")
         return 2
-    odb.write_db(db, os.environ["OUT_ODB"])
-    db2, blk2 = load(os.environ["OUT_ODB"])
-    after_fp, after_pins = fingerprint(blk2), pin_rows(blk2)
+    odb.write_db(db, tmp)
+    db2, blk2 = load(tmp)
+    after_fp, after_pins, after_groups = fingerprint(blk2), pin_rows(blk2), pin_groups(blk2)
+    if os.environ.get("FORCE_BAD_COMPARE") == "1":      # test hook: pretend the reloaded database differs
+        after_fp["insts"] = [0, "forced"]
     rem, add = R.pin_diff(before_pins, after_pins)
+    old_box, new_box = (layer, *edit["old"]), (layer, *edit["new"])
+    exp = sorted((n, tuple(sorted(tuple(sorted(new_box if b == old_box else b for b in grp)) for grp in groups))) for n, groups in before_groups)
+    exp = [(n, tuple(sorted(g))) for n, g in exp]
+    got = [(n, tuple(sorted(g))) for n, g in after_groups]
     rep.update(fingerprint_before=before_fp, fingerprint_after=after_fp, pins_removed=rem, pins_added=add,
-               other_categories_equal=before_fp == after_fp, n_pin_boxes=[len(before_pins), len(after_pins)])
-    ok = before_fp == after_fp and len(rem) == 1 and len(add) == 1 and list(rem[0][2:]) == edit["old"] and list(add[0][2:]) == edit["new"]
+               other_categories_equal=before_fp == after_fp, n_pin_boxes=[len(before_pins), len(after_pins)],
+               bpin_grouping_as_expected=sorted(exp) == sorted(got), access_points_after=access_points(blk2))
+    ok = (before_fp == after_fp and len(rem) == 1 and len(add) == 1 and list(rem[0][2:]) == edit["old"] and list(add[0][2:]) == edit["new"]
+          and rep["bpin_grouping_as_expected"] and rep["access_points_after"] == ap_before)
     rep["verdict"] = "ONLY_ONE_BPIN_BOX_CHANGED" if ok else "DIFF_NOT_CLEAN"
+    if ok:
+        os.rename(tmp, out)             # the new database appears under its name only after a clean comparison
+    else:
+        os.remove(tmp)
+        rep["new_database"] = "NOT WRITTEN (comparison not clean)"
     json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
     print(rep["verdict"], json.dumps(edit))
     return 0 if ok else 4
