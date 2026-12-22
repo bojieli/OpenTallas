@@ -91042,3 +91042,4 @@ intel3: ok
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 69.5 h: no stage log, cpu idle 0.0 cores, job 69.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 8.3 h: no stage log, cpu idle 0.0 cores, job 8.3 h (hung)
 - 2026-12-22 02:52 PST 12-22 02:55 COUNT-AUDIT: WRITTEN (COORD write now) DIE-FIT.tsv +1 row kv3_hub_C OUTLINE, base a7cec56221ab -> 0eabce5340b5, 870 -> 871 lines, identical to the dry .new.tsv, commit 239ee65376f; count_alarm OK 02:50. hd_ctl_n V4 cuts per via MEASURED (odb): PG V4 772714 vias x 2 cuts = 1545428 (= R2 flagged), signal V4 11434 vias x 1 cut; PG V2 772714 x 3, signal V2 402815 x 1. Watcher on INDEX row c07e876b0b2c running (60 min max).
+- 02:53 DIE-QC epyc14 scratch2 free 511 GB, falling 55 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
