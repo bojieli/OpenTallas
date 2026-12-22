@@ -27,10 +27,15 @@ this file, every intermediate plan in --work (default PLAN's folder, named <OUT 
                  pending station with no --station-ops refuses -- a station target is a design choice, not derived here; an op
                  may carry "index" to address one of two same-conn rows);
   4 endpoints    station_move.py W3 W4 --ops <derived ops> (PR (b) 12-22): an "endpoint" op per pending station_end item (a
-                 station's from_um / to_um under a new footprint).  The caller's own endpoint op in --station-ops wins; else
-                 endpoint_target: the nearest point stepped from the endpoint in whole placement sites along +-x / +-y that is
-                 outside EVERY hard core of the type (+halo) and inside the outline less ENDPOINT_EDGE_UM; none -> refused.
-                 The derived ops file is kept beside the step's plan (receipted in the chain record).
+                 station's from_um / to_um under a new footprint).  OWNER RULE (#636 review B1): an endpoint ON the face of a
+                 moved core -- inside its OLD footprint grown by the record's halo_um (0.5) -- is that core's own launch /
+                 capture point and RIDES with it (same offset); a caller's op elsewhere refuses; on the faces of several moved
+                 cores the caller's op must pick one riding position.  Any other endpoint (a soft relay-site / bin endpoint,
+                 P16 kv3_pv_v3 stations 27 / 28): the caller's own endpoint op in --station-ops, else endpoint_target, the
+                 nearest point stepped from the endpoint in whole placement sites along +-x / +-y that is outside EVERY hard core
+                 of the type (+halo) and inside the outline less ENDPOINT_EDGE_UM; none -> refused.  Every site, derived or the
+                 caller's, is judged (endpoint_judge) before the step.  The ops file is kept beside the step's plan, never
+                 clobbered, and its sha is in the chain record.
   then verify on the chain's last plan.
 verify (also run's last step): RECORD -- the plan carries the record, its id = sha256 of the record body, and the record equals
 the one the move receipt holds (receipt pending_covered_id, report.pending_record, plan_in_sha256 = BEFORE's sha256): a record
@@ -49,11 +54,14 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           round 2; the receipt's report.stations_judged repeats it): names (conn, launch, capture), register count, bit sites per
           register, face bit sites; DISTINCT sites (no more pairs of registers, or of bit sites incl. face bit sites, of a
           station within one placement cell 0.054 x 0.27 um than BEFORE had: a register dropped and its neighbour duplicated
-          keeps the count, not the sites); register ORDER (no swap, rotation or reversal: no cycle of registers taking each
-          other's BEFORE sites; a slide along the channel is a path, not a cycle, and passes).  A register moved to a new site
-          passes;
-  ENDPOINTS each pending station endpoint (station_end) lies outside EVERY hard core of the type (+halo) and its hop to the
-          adjacent register is <= ENDPOINT_MAX_HOP_UM 405 (G0's internal_station hop rule); a deleted one is ITEMS' refusal;
+          keeps the count, not the sites); register ORDER (no register on the BEFORE site of another register of its station,
+          within one cell -- main's #623 rule -- unless the whole station slid by one common vector, as a slide along the
+          channel by its own pitch does).  A register moved to a new site passes;
+  ENDPOINTS each pending station endpoint (station_end) on a moved core's face sits at its riding position (did it not
+          ride: refused); and it lies inside the outline less ENDPOINT_EDGE_UM, outside EVERY hard core of the type (+halo)
+          except the new footprint of the core it rode with, with a hop to its adjacent register <= ENDPOINT_MAX_HOP_UM 405
+          (G0's internal_station hop rule).  Every endpoint that is NOT pending keeps its BEFORE value (or rode in the move
+          tool).  A deleted one is ITEMS' refusal;
   TAPS    tap binding equal: schema.tap_grid names identical (same names, same order), and each tap bound to the same sink set.
           Binding = taps.assign (the Python mirror of the kit's clock_taps.tcl sink -> tap split that G0 / review use) with the
           type's tap_max_sinks / tap_radius_um, over the sinks added_tap_recentre.tap_sinks binds: taps.sink_sites (planned /
@@ -263,14 +271,18 @@ def _key(xy):
 def halo_problems(before, raw, pc):
     """HALO: points of the resolved type inside a moved core's new footprint (+halo) that did not ride with it"""
     tn, halo = pc["type"], float(pc["halo_um"])
-    rode = {}
+    rode, rode_end = {}, {}
     for m in pc["moves"]:
         old, (dx, dy) = tuple(m["old_rect_um"]), m["offset_um"]
         rode[m["inst"]] = {_key((xy[0] + dx, xy[1] + dy)) for _p, xy, _r, _i in _type_points(before, tn) if HC.inside(xy, old, 0.0)}
+        # #636 review B1: a station endpoint ON its core's face (inside the old footprint grown by the halo) rides with the core
+        rode_end[m["inst"]] = {(p, _key((xy[0] + dx, xy[1] + dy))) for p, xy, _r, _i in _type_points(before, tn)
+                               if HC.defer_class(p) == "station_end" and HC.inside(xy, old, halo)}
     out = []
     for p, xy, _r, _i in _type_points(raw, tn):
         for m in pc["moves"]:
-            if HC.inside(xy, tuple(m["new_rect_um"]), halo) and _key(xy) not in rode[m["inst"]]:
+            if (HC.inside(xy, tuple(m["new_rect_um"]), halo) and _key(xy) not in rode[m["inst"]]
+                    and (p, _key(xy)) not in rode_end[m["inst"]]):
                 out.append(f"HALO {p} = {list(xy)} ({HC.defer_class(p) or 'other'}) lies inside the new footprint of {m['inst']} "
                            f"(+{halo} um halo)")
     return out
@@ -377,8 +389,9 @@ def item_problems(clean, tn, items, chain=(), before=None):
 SIG_KEYS = ("conn", "launch", "capture", "registers", "bit sites per register", "face bit sites")
 STATIONS_JUDGES = ("per station, in order against BEFORE: names (conn, launch, capture), register count, bit sites per register, "
                    "face bit sites; distinct sites (no more pairs of registers, or of bit sites incl. face bit sites, of one "
-                   "station within one placement cell 0.054 x 0.27 um than BEFORE had); register order (no swap, rotation or "
-                   "reversal: no cycle of registers taking each other's BEFORE sites; a slide along the channel passes)")
+                   "station within one placement cell 0.054 x 0.27 um than BEFORE had); register order (no register on the "
+                   "BEFORE site of another register of its station, within one cell, unless the whole station slid by one "
+                   "common vector)")
 ENDPOINT_MAX_HOP_UM = 405.0      # a re-derived from_um / to_um: hop to its adjacent register (the move tool's --max-hop-um default)
 ENDPOINT_EDGE_UM = 4.32          # and inside the outline less this (the move tool's --edge-um default, the kit core margin)
 
@@ -401,28 +414,45 @@ def _near(p, q):
     return p is not None and q is not None and abs(p[0] - q[0]) < HC.SITE_X - 1e-9 and abs(p[1] - q[1]) < HC.SITE_Y - 1e-9
 
 
+def _cell(p):
+    return (math.floor(p[0] / HC.SITE_X), math.floor(p[1] / HC.SITE_Y))
+
+
 def _coincident(points):
-    """pairs of points on one site (_near)"""
+    """pairs of points on one site (_near), counted near-linearly (#636 review: 19 s on a 14,040-bit-site station): points are
+    hashed by placement cell, and only the 3 x 3 neighbouring cells are compared"""
     pts = [p for p in (_site(x) for x in points) if p is not None]
-    return sum(1 for i in range(len(pts)) for j in range(i + 1, len(pts)) if _near(pts[i], pts[j]))
+    grid = {}
+    for i, p in enumerate(pts):
+        grid.setdefault(_cell(p), []).append(i)
+    n = 0
+    for i, p in enumerate(pts):
+        cx, cy = _cell(p)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n += sum(1 for j in grid.get((cx + dx, cy + dy), ()) if j > i and _near(p, pts[j]))
+    return n
 
 
-def _order_cycle(r0, r1):
-    """a register order change (#623 review): register j now on the BEFORE site of register i != j defines j -> i; a CYCLE (a swap,
-    a rotation, a reversal) refuses.  A slide along the channel (every register onto its neighbour's old site, the last onto a new
-    site) is a path, not a cycle, and passes.  -> the cycle as [j, i, ...] or None"""
-    m = {}
+def _translation(r0, r1):
+    """True when every register moved by one common vector (within one placement cell): the whole station slid"""
+    if not r0 or len(r0) != len(r1) or any(p is None or q is None for p, q in zip(r0, r1)):
+        return False
+    d = (r1[0][0] - r0[0][0], r1[0][1] - r0[0][1])
+    return all(_near((q[0] - p[0], q[1] - p[1]), d) for p, q in zip(r0, r1))
+
+
+def _order_change(r0, r1):
+    """a register order change: register j on the BEFORE site of another register i of its station (the BEFORE sites distinct)
+    refuses -- main's #623 rule, with the one-cell tolerance -- EXCEPT a translation of the whole station (#623 review: a station
+    slid by its own pitch lands each register on its neighbour's old site).  -> (j, i) or None"""
+    if _translation(r0, r1):
+        return None
     for j, q in enumerate(r1):
-        hit = [i for i, p in enumerate(r0) if i != j and _near(q, p) and not _near(p, r0[j] if j < len(r0) else None)]
-        if hit:
-            m[j] = hit[0]
-    for start in m:
-        seen, j = [start], m[start]
-        while j in m and j not in seen:
-            seen.append(j)
-            j = m[j]
-        if j == start:
-            return seen
+        own = r0[j] if j < len(r0) else None
+        hit = [i for i, p in enumerate(r0) if i != j and _near(q, p) and not _near(p, own)]
+        if q is not None and hit:
+            return j, hit[0]
     return None
 
 
@@ -452,10 +482,10 @@ def station_problems(clean, before, tn):
         if _coincident(b1) > _coincident(b0):
             return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): {_coincident(b1)} pair(s) of bit sites share a site "
                     f"(BEFORE {_coincident(b0)}): two or more bit sites on one site"]
-        cyc = _order_cycle(r0, r1)
-        if cyc:
-            return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): registers {cyc} took each other's BEFORE sites (a swap, "
-                    f"rotation or reversal): register order changed"]
+        oc = _order_change(r0, r1)
+        if oc:
+            return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): regs_um[{oc[0]}] sits on the BEFORE site of regs_um[{oc[1]}] "
+                    f"and the station did not slide as a whole: register order changed"]
     return []
 
 
@@ -493,7 +523,7 @@ def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants,
     probs += ip
     probs += station_problems(clean, before, tn)
     rep["stations_judged"] = STATIONS_JUDGES
-    probs += endpoint_problems(clean, tn, pc.get("items") or [], float(pc.get("halo_um") or 0.0))
+    probs += endpoint_problems(clean, pc, before)
     try:
         dl = dn(clean, plan_path, tn, before_path, tree, sidecar)
     except Exception as e:  # noqa: BLE001 - a judge that cannot run refuses
@@ -556,6 +586,8 @@ def chain_steps(pc, plan, before, work, station_ops=None, stem="resolved"):
             argv = exe + [cur, nxt, "--ops", str(station_ops), "--receipt", rep]
         else:                                          # station_end: endpoint ops, derived here unless the caller gave one
             ops_path = Path(work) / f"{stem}.{k}_{cls}.ops.json"
+            if ops_path.exists() or Path(nxt).exists():          # #636 review: never clobber, checked BEFORE anything is written
+                raise ValueError(f"{ops_path if ops_path.exists() else nxt} exists (never clobbers)")
             ops = endpoint_ops(json.loads(Path(plan).read_text()), pc, station_ops)
             ops_path.write_text(json.dumps(ops, indent=1) + "\n")
             argv = exe + [cur, nxt, "--ops", str(ops_path), "--receipt", rep]
@@ -595,11 +627,54 @@ def endpoint_target(t, xy, halo, edge=ENDPOINT_EDGE_UM):
     return best[1] if best else None
 
 
+def endpoint_owners(pc, xy):
+    """#636 review B1: the moved cores whose OLD footprint, grown by the record's halo, holds the endpoint -- an endpoint ON a
+    core's face (or within the halo outside it) is that core's own launch / capture point and must ride with it.  (Strictly
+    inside the old footprint it already rode in the move tool and is not pending.)"""
+    halo = float(pc.get("halo_um") or 0.0)
+    return [m for m in pc.get("moves") or [] if HC.inside(xy, tuple(m["old_rect_um"]), halo)]
+
+
+def _ride(xy, m):
+    return [round(float(xy[0]) + float(m["offset_um"][0]), 4), round(float(xy[1]) + float(m["offset_um"][1]), 4)]
+
+
+def _same_xy(a, b, tol=1e-3):
+    return isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)) and abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+
+def endpoint_judge(t, k, end, q, halo, owner=None, max_hop=ENDPOINT_MAX_HOP_UM, edge=ENDPOINT_EDGE_UM):
+    """the site rules for an endpoint at q (a derived target, a caller's op, or the resolved plan's value): inside the outline
+    less edge; outside every hard core grown by halo -- except the new footprint of the core it rode with (owner); hop to the
+    adjacent register (from_um -> regs[0], regs[-1] -> to_um, no registers: the other endpoint) <= max_hop.  -> [problem]"""
+    W, H = (float(v) for v in t["outline_um"])
+    path = f"internal_stations[{k}].{end}"
+    out = []
+    if not (edge - 1e-9 <= q[0] <= W - edge + 1e-9 and edge - 1e-9 <= q[1] <= H - edge + 1e-9):
+        out.append(f"ENDPOINTS {path} = {list(q)} is outside the outline less {edge:g} um")
+    for h in t.get("hard_cores") or []:
+        if h["inst"] != owner and HC.inside(q, HC.rect(h), halo):
+            out.append(f"ENDPOINTS {path} = {list(q)} lies inside hard core {h['inst']} (+{halo} um halo)")
+            break
+    ist = t.get("internal_stations") or []
+    e = ist[k] if 0 <= k < len(ist) and isinstance(ist[k], dict) else {}
+    regs = e.get("regs_um") or []
+    nb = (regs[0] if regs else e.get("to_um")) if end == "from_um" else (regs[-1] if regs else e.get("from_um"))
+    if isinstance(nb, list) and len(nb) == 2 and HC.manhattan(q, nb) > max_hop + 1e-6:
+        out.append(f"ENDPOINTS {path} = {list(q)}: hop to its adjacent register {nb} is {HC.manhattan(q, nb):.1f} um (> {max_hop:g})")
+    return out
+
+
 def endpoint_ops(raw, pc, station_ops=None):
-    """station_move endpoint ops for every pending station_end item: the caller's own endpoint op for that station / end when
-    --station-ops has one, else endpoint_target.  ValueError when an endpoint has no legal site."""
+    """station_move endpoint ops for every pending station_end item (#636 review B1):
+    - on the face of ONE moved core (endpoint_owners): it RIDES with that core (same offset); a caller's op elsewhere refuses;
+    - on the faces of SEVERAL moved cores: the caller's op is required and must be the riding position of one of them;
+    - otherwise (a soft relay-site / bin endpoint, P16 kv3_pv_v3 stations 27 / 28): the caller's op when --station-ops has one,
+      judged by endpoint_judge, else endpoint_target, the nearest legal site.
+    ValueError on any refusal."""
     tn = pc["type"]
     t = raw["partition_types"][tn]
+    halo = float(pc.get("halo_um") or 0.0)
     given = {}
     if station_ops:
         for o in json.loads(Path(station_ops).read_text()):
@@ -610,40 +685,76 @@ def endpoint_ops(raw, pc, station_ops=None):
         if d["class"] != "station_end":
             continue
         k, end = _end_of(d["path"])
-        if (k, end) in given:
-            out.append(given[(k, end)])
-            continue
-        q = endpoint_target(t, d["xy_um"], float(pc.get("halo_um") or 0.0))
-        if q is None:
-            raise ValueError(f"{tn} {d['path']} ({d.get('name')}): no legal endpoint site outside every hard core + halo inside "
-                             f"the outline; give an endpoint op in --station-ops")
+        mine = given.get((k, end))
+        owners = endpoint_owners(pc, d["xy_um"])
+        rides = {m["inst"]: _ride(d["xy_um"], m) for m in owners}
+        if len(owners) == 1:
+            (inst, q), = rides.items()
+            if mine is not None and not _same_xy(list(map(float, mine["to"])), q):
+                raise ValueError(f"{tn} {d['path']}: on the face of moved core {inst}, it rides to {q}; the caller's op to "
+                                 f"{mine['to']} is refused")
+        elif owners:
+            hit = [i for i, q in rides.items() if mine is not None and _same_xy(list(map(float, mine["to"])), q)]
+            if not hit:
+                raise ValueError(f"{tn} {d['path']}: on the faces of moved cores {sorted(rides)}; give an endpoint op to the riding "
+                                 f"position of one of them: {rides}")
+            inst, q = hit[0], rides[hit[0]]
+        elif mine is not None:
+            inst, q = None, [float(v) for v in mine["to"]]
+        else:
+            inst, q = None, endpoint_target(t, d["xy_um"], halo)
+            if q is None:
+                raise ValueError(f"{tn} {d['path']} ({d.get('name')}): no legal endpoint site outside every hard core + halo "
+                                 f"inside the outline; give an endpoint op in --station-ops")
+        bad = endpoint_judge(t, k, end, q, halo, owner=inst)
+        if bad:
+            raise ValueError(f"{tn} {d['path']}: the {'riding' if inst else ('caller' if mine is not None else 'derived')} "
+                             f"site is not legal: {'; '.join(bad)}")
         out.append({"op": "endpoint", "type": tn, "station": k, "end": end, "to": q, "conn": d.get("name") or None})
     return out
 
 
-def endpoint_problems(clean, tn, items, halo, max_hop=ENDPOINT_MAX_HOP_UM):
-    """ENDPOINTS (PR (b) 12-22): every pending station endpoint, at its path, lies outside EVERY hard core of the type grown by
-    halo (moved or not) and its hop to the adjacent register (from_um -> regs[0], regs[-1] -> to_um; no registers: from_um ->
-    to_um) is <= max_hop (G0 judges every such hop, check.py internal_station).  A missing endpoint is ITEMS' refusal."""
+def endpoint_problems(clean, pc, before=None):
+    """ENDPOINTS (PR (b) 12-22, #636 review): every pending station endpoint, at its path in the resolved plan,
+    - on the face of a moved core (endpoint_owners): must sit at its riding position (endpoint + that core's offset); an endpoint
+      of a moved core's face that did not ride refuses;
+    - passes endpoint_judge (outline less margin, outside every core + halo but its owner's new footprint, hop <= 405).
+    And every endpoint that is NOT pending keeps its BEFORE value, or rode in the move tool (strictly inside a moved core's old
+    footprint, shifted by its offset): a caller's op cannot move it.  A missing pending endpoint is ITEMS' refusal."""
+    tn = pc["type"]
     t = clean["partition_types"][tn]
-    cores = {h["inst"]: HC.rect(h) for h in t.get("hard_cores") or []}
-    out = []
-    for d in items:
+    halo = float(pc.get("halo_um") or 0.0)
+    ist = t.get("internal_stations") or []
+    out, pending = [], set()
+    for d in pc.get("items") or []:
         if d["class"] != "station_end":
             continue
         k, end = _end_of(d["path"])
-        e = (t.get("internal_stations") or [])[k] if k < len(t.get("internal_stations") or []) else {}
-        q = e.get(end) if isinstance(e, dict) else None
+        pending.add((k, end))
+        q = ist[k].get(end) if 0 <= k < len(ist) and isinstance(ist[k], dict) else None
         if not isinstance(q, list) or len(q) != 2:
             continue
-        hit = [n for n, r in cores.items() if HC.inside(q, r, halo)]
-        if hit:
-            out.append(f"ENDPOINTS {d['path']} = {q} lies inside hard core {hit[0]} (+{halo} um halo)")
-        regs = e.get("regs_um") or []
-        nb = (regs[0] if regs else e.get("to_um")) if end == "from_um" else (regs[-1] if regs else e.get("from_um"))
-        if isinstance(nb, list) and len(nb) == 2 and HC.manhattan(q, nb) > max_hop + 1e-6:
-            out.append(f"ENDPOINTS {d['path']} = {q}: hop to its adjacent register {nb} is {HC.manhattan(q, nb):.1f} um "
-                       f"(> {max_hop:g})")
+        owners = endpoint_owners(pc, d["xy_um"])
+        inst = None
+        if owners:
+            hit = [m["inst"] for m in owners if _same_xy(q, _ride(d["xy_um"], m))]
+            if not hit:
+                out.append(f"ENDPOINTS {d['path']} = {q}: on the face of moved core {owners[0]['inst']} (within the {halo} um halo of "
+                           f"its old footprint) and did not ride with it to {_ride(d['xy_um'], owners[0])}")
+                continue
+            inst = hit[0]
+        out += endpoint_judge(t, k, end, q, halo, owner=inst)
+    s0 = ((((before or {}).get("partition_types") or {}).get(tn) or {}).get("internal_stations") or []) if before else []
+    for k, (a, b) in enumerate(zip(s0, ist)):
+        for end in ("from_um", "to_um"):
+            if (k, end) in pending or not isinstance(a, dict) or not isinstance(b, dict):
+                continue
+            p0, p1 = a.get(end), b.get(end)
+            if p0 == p1 or not (isinstance(p0, list) and isinstance(p1, list)):
+                continue
+            if any(HC.inside(p0, tuple(m["old_rect_um"]), 0.0) and _same_xy(p1, _ride(p0, m)) for m in pc.get("moves") or []):
+                continue
+            out.append(f"ENDPOINTS internal_stations[{k}].{end} is not pending and changed {p0} -> {p1}")
     return out
 
 
@@ -654,6 +765,8 @@ def run_chain(steps, runner=subprocess.run, env=None):
         r = runner(argv, capture_output=True, text=True, env=env)
         rec = {"class": cls, "argv": [str(x) for x in argv], "rc": r.returncode, "out": nxt,
                "stdout_tail": (r.stdout or "")[-600:], "stderr_tail": (r.stderr or "")[-600:]}
+        if "--ops" in argv and Path(argv[argv.index("--ops") + 1]).is_file():     # the ops the step ran, receipted
+            rec["ops_sha256"] = sha256_file(argv[argv.index("--ops") + 1])
         if r.returncode == 0 and Path(nxt).is_file():
             rec["out_sha256"] = sha256_file(nxt)
             recs.append(rec)
