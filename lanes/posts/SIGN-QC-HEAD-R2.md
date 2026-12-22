@@ -1903,3 +1903,9 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
   - The tap screen's "affected" flag (guides under obstructions) is NOT a validated predictor. The 4 units flagged (cbf_q11, slw_st_a_v1, sle_st_a_v2, sle_sc_v3) have no proven frozen-ECO path.
   - Even sle_sc_v2 (screen clean) carries the same unexplained DRT-1231 risk (169 CLOCK-BTerm nets): if COORD GOes it, run it as a registered evidence arm with DRT-1231 as an immediate falsifier.
 - What would localise it: a DRT debug run on the counted db with the ECO setup and `detailed_route_debug -net clk_t33` / pin-access debug output (one router run, about 30-60 min, 48 GB). COORD's call; nothing launched.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: REGISTERED: hd_spn router debug pass (COORD GO; diagnosis only, no falsifier, no ledger, no export)
+- Input: counted db copy (sha 1bd3fd857837) in epyc9 rip/hd_spn_1221/dbg. arm-1 route.tcl unchanged except: before ot_eco_detailed_route, `set_debug_level DRT {pin_access,pa,ta,dr,io,gr,route} 3` and a print of clk_t33 guide count.
+- Same env as arm 1 (rt 6b2a267b0107), 48 GB, timeout 90 min.
+- Question: which access point the detailed router selects or rejects for BTerm clk_t33, and what lies under it (lead: its M8 guide under the full-width M8 obstructions).
+- Its db output is never used. Also posted: my hd_ctl_n acceptance is OVERRIDDEN by COORD; no count on windowed M8 evidence until the owner rules M8.S.8, no waiver.
