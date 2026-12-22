@@ -821,3 +821,22 @@ def test_run_paths_use_the_fresh_marker_and_record_the_library_and_sdc_files():
     assert "fresh=True" in inspect.getsource(signoff.run_corner)
     src = inspect.getsource(signoff)
     assert 'rec["library_files"] = library_files_record(' in src and 'rec["sdc_file"] = sdc_file_record(disc)' in src
+
+
+def test_braced_tcl_master_names_are_made_plain():
+    r = signoff.corner_result(signoff.parse_session(session_text()["tt"] + "\nSO LINK 9 8 6 1 1\nSO LINK_UNLINKED \nSO LINK_EMPTY {ot_sram_x:4:u.g_btb\\[0\\].u_m}"))
+    assert r["link"]["allowed_empty_masters"] == ["ot_sram_x:4:u.g_btb[0].u_m"] and r["link"]["unlinked_masters"] == []
+
+
+def test_slw_st_a_v2_control_lines_from_the_real_session_refuse():
+    """the LINK lines the session printed on slw_st_a_v2__clf4365a62 (sobase_orig, db ee9bc57c97b7, epyc14 12-22): bt2 x4 has no liberty cell"""
+    lines = ("SO LINK 2354469 159960 159952 4 4\\nSO LINK_UNLINKED sta_region_nb0_h15_n9_s11_bt2:4:u_bound.u_u_r0\\n"
+             "SO LINK_EMPTY {ot_sram_1r1w_128x256_m1_r2c2:4:u_bound.u_u_btab.u_bt.u_core.g_btb\\\\[0\\\\].u_m}")
+    rec = record()
+    for c in ("tt", "ff"):
+        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(session_text()[c] + "\\n" + lines)), corner=c, macro_missing=[])
+    rec = signoff.evaluate(rec)
+    assert rec["verdict"] == "NOT SIGNED"
+    why = [r for r in rec["reasons"] if r.startswith("unlinked_instances")][0]
+    assert "TT: 4 instance(s)" in why and "FF: 4 instance(s)" in why and "sta_region_nb0_h15_n9_s11_bt2:4:u_bound.u_u_r0" in why
+    assert rec["checks"]["unlinked_instances"]["allowed_empty_masters"]["tt"] == ["ot_sram_1r1w_128x256_m1_r2c2:4:u_bound.u_u_btab.u_bt.u_core.g_btb[0].u_m"]

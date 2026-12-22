@@ -2374,6 +2374,11 @@ def check_setup_counts(text, ft_out=(), static_strap_endpoints=(), hard_signed=(
     return c
 
 
+def _tcl_words(v):
+    """a Tcl list as printed by `so` (an element with [ ] is braced and its brackets backslashed): plain words"""
+    return [w.strip("{}").replace("\\", "") for w in (v or "").split()]
+
+
 def corner_result(parsed, hard_signed=(), fresh=False):
     kv = parsed["kv"]
     allck = [a for _, a, _ in parsed["ck"]]
@@ -2432,7 +2437,7 @@ def corner_result(parsed, hard_signed=(), fresh=False):
         out["link"] = None                             # a session of THIS tool prints the census: none = unlinked_instances FAILs (fail closed)
     if len(lk) >= 5:                                   # absent in the log of an older session script: no key (run_corner marks a fresh run without a census)
         out["link"] = dict(instances=_f(lk[0]), logical=_f(lk[1]), linked=_f(lk[2]), allowed_empty=_f(lk[3]), unlinked=_f(lk[4]),
-                           unlinked_masters=(kv.get("LINK_UNLINKED") or "").split(), allowed_empty_masters=(kv.get("LINK_EMPTY") or "").split())
+                           unlinked_masters=_tcl_words(kv.get("LINK_UNLINKED")), allowed_empty_masters=_tcl_words(kv.get("LINK_EMPTY")))
     out["insertion_all"] = stats(allck)
     out["insertion_pinflops"] = stats(bnd)
     if parsed.get("ckp"):
