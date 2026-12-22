@@ -287,3 +287,71 @@ def test_two_rows_that_name_no_tool_cannot_be_compared_and_the_earlier_failure_s
 @pytest.mark.parametrize("d,total", [({"M4.S.5": 0}, 0), ({"M4.S.5": 0, "M5.S.5": 3}, 3), ({"M4.S.5": 3, "M5.S.5": 0}, 3)])
 def test_a_zero_count_blocks_even_when_the_total_agrees(d, total):
     assert G.deck_only(detail(d, total=total)) is False
+
+
+# ---- ledger column 10 as the queue really writes it (rows copied verbatim from the hub ledger, fixtures/merged_drc_real_rows_1222.tsv)
+REAL = [ln.rstrip("\n").split("\t") for ln in (Path(__file__).resolve().parent / "fixtures" / "merged_drc_real_rows_1222.tsv").read_text().splitlines() if not ln.startswith("#")]
+REAL_FREE, REAL_BLOCK = REAL[:2], REAL[2:]
+
+
+def real_put(lanes, rows):
+    return put(lanes, "".join("\t".join(f) + "\n" for f in rows))
+
+
+def test_the_real_rows_carry_the_queues_exact_mark_in_column_10():
+    assert all(len(f) == 10 and f[9].startswith("exact=") and ";" in f[9] for f in REAL)
+    import re
+    import merged_drc_queue as Q
+    assert Q.exact_mark.__doc__.startswith("ledger column 10") and all(re.fullmatch(G._EXACT_MARK.pattern, f[9]) for f in REAL)
+
+
+@pytest.mark.parametrize("f", REAL_FREE, ids=lambda f: f[4])
+def test_a_real_deck_only_row_with_the_exact_mark_is_freed(lanes, f):
+    p = real_put(lanes, [f])
+    assert G.passed((f[0], f[1]), G.load_gate_passed(p)) and G.load_deck_only(p) == G.load_gate_passed(p)
+    assert G.load_passed(p) == set() and G.latest_verdicts(G._rows(p))[f[0]][5] == "FAIL"           # still a FAIL, never a measured PASS
+
+
+@pytest.mark.parametrize("f", REAL_BLOCK, ids=lambda f: f[4])
+def test_the_real_blocking_rows_stay_blocked(lanes, f):
+    assert G.load_gate_passed(real_put(lanes, [f])) == set()
+
+
+@pytest.mark.parametrize("tamper", [";open pin u_a at M5", ";reason=1 open macro pin", ";reason=wrong deck", " open pin", ";m=zz:zz",
+                                    ";x=" + "g" * 64 + ":-"])
+def test_anything_in_column_10_beyond_the_exact_mark_still_blocks(lanes, tamper):
+    f = list(REAL_FREE[0])
+    f[9] += tamper
+    assert G.load_gate_passed(real_put(lanes, [f])) == set(), tamper
+    g = list(REAL_FREE[0])
+    g[9] = "free text from a hand: " + g[9]
+    assert G.load_gate_passed(real_put(lanes, [g])) == set()
+    g[9] = "exact=maybe;x=-:-"                                                                       # not a value the queue writes
+    assert G.load_gate_passed(real_put(lanes, [g])) == set()
+
+
+def test_a_reason_in_the_exact_mark_is_judged_as_text_not_dropped(lanes):
+    f = list(REAL_FREE[0])
+    f[9] += ";reason=in-kit verdict core_sha256 (file kind not recognised)"
+    assert G.load_gate_passed(real_put(lanes, [f])) == set()
+    f[9] = f[9].split(";reason=")[0] + ";reason=2026-12-15"
+    assert G.passed((f[0],), G.load_gate_passed(real_put(lanes, [f])))
+
+
+def test_a_column_beyond_10_is_read(lanes):
+    assert G.load_gate_passed(real_put(lanes, [REAL_FREE[0] + ["open pin u_a at M5"]])) == set()
+
+
+def test_the_publish_counts_a_real_exact_marked_deck_only_row(tmp_path):
+    f = REAL_FREE[1]
+    seed_required_ledgers(tmp_path)
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("".join("\t".join(x) + "\n" for x in [f]))
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", odb_sha256=f[0], record=f[1])], cache, tmp_path, "real")
+    text = (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").read_text()
+    line = [ln for ln in text.splitlines() if ln.startswith("MERGED-DRC DECK-ONLY CLASS")]
+    assert len(line) == 1 and "deck-only class 1 (" in line[0]
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("".join("\t".join(x) + "\n" for x in [REAL_BLOCK[1]]))
+    S.write([item("a", odb_sha256=REAL_BLOCK[1][0], record=REAL_BLOCK[1][1])], cache, tmp_path, "real2")
+    assert "DECK-ONLY CLASS" not in (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").read_text()

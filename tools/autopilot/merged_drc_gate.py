@@ -169,9 +169,26 @@ def deck_only(detail):
     return not (_DECK_DEFECT_WORDS.search(rest) or _DECK_COUNTED_PHRASE.search(rest) or not _deck_provenance_only(rest))
 
 
+# ledger column 10 as merged_drc_queue.exact_mark writes it: "exact=<true|false|unknown>;<master>=<view odb|->:<judged odb|->;...[;reason=<text>]" (557 of 672 live rows, 12-22).  It is
+# provenance, not a verdict: the strict form is dropped from the deck text, except its free-text reason=, which still goes through the whole-text grammar.  Anything that is not that
+# exact form (a hand-written note, another writer's tag) stays in the text and so blocks unless the grammar knows every token (fail closed).
+_EXACT_MARK = re.compile(r"exact=(?:true|false|unknown)(?:;[A-Za-z0-9_.\-]+=(?:-|[0-9a-f]{64}):(?:-|[0-9a-f]{64}))*")
+
+
+def _col10_text(col):
+    col = str(col).strip()
+    m = _EXACT_MARK.match(col)
+    if not m:
+        return col
+    rest = col[m.end():]
+    if not rest:
+        return ""
+    return rest[len(";reason="):] if rest.startswith(";reason=") else col
+
+
 def _deck_text(f):
-    """the row's detail column plus any column beyond the tool sha (col 7 = date, col 8 = tool sha are provenance, read apart)"""
-    return " ".join([f[6]] + list(f[9:]))
+    """the row's detail column plus any column beyond the tool sha (col 7 = date, col 8 = tool sha are provenance, read apart; col 10 = the queue's exact mark, see _col10_text)"""
+    return " ".join([f[6]] + ([_col10_text(f[9])] if len(f) > 9 else []) + list(f[10:]))
 
 
 def deck_free(rows, f):
