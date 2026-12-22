@@ -456,3 +456,9 @@
   < M-W1 chain=4 stage=seal_derived grt=0 fails=0
   ---
   > M-W1 chain=4 stage=gen 2026-12-2 grt=0 fails=0
+- 2026-12-22 13:27 PST WAITER w8 EVENT 21:27:04Z
+  CHANGE:
+  10c10
+  < M-W1 chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=flow_refresh_ grt=0 fails=0
