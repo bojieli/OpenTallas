@@ -99236,3 +99236,11 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 14:30 PST SMELL [SMELL-WATCH -> SEAM-REVIEW; cc COORD] 4 kit-class(es): cbf_q00__cl870de686 check [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | slw_fw_v3 check [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | cbf_q01 regrid2 [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet | p2 regrid2 [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 14:31 PST SMELL [SMELL-WATCH -> SIGN-QC-REST; cc COORD] 1 kit-class(es): chk check [SILENT] epyc8: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 14:31 PST RENDER [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 checkpoint render(s) started: closure-svc-lo-qgrt-Q-T6 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T6/kit/gen/svc_lo_dsdv_svc_rs__t6/vis_review/place-gp-1222-1430PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 14:32 PST trend: intel3 scratch2 23401 MB.
+- 2026-12-22 14:32 PST WAITER w8 EVENT 22:32:06Z
+  CHANGE:
+  11c11
+  < M-T4 chain=6 stage=kit_topology grt=0 fails=0
+  ---
+  > M-T4 chain=6 stage=gen 2026-12-2 grt=0 fails=0
+- 2026-12-22 14:32 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
