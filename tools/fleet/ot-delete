@@ -94,11 +94,22 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             receipt = opts[i + 1]; opts[i:i + 2] = ["--sealed-receipt-set", ""]; break
         if a.startswith("--sealed-receipt="):
             receipt = a.split("=", 1)[1]; opts[i] = "--sealed-receipt-set"; break
+    approved = None                                     # COORD 12-22: --approved-list LIST [--execute] FOLDER (approved_delete.py); --db-copy [--execute] FILE.odb...
+    for i, a in enumerate(list(opts)):
+        if a == "--approved-list" and i + 1 < len(opts):
+            approved = opts[i + 1]; opts[i:i + 2] = ["--approved-list-set", ""]; break
+        if a.startswith("--approved-list="):
+            approved = a.split("=", 1)[1]; opts[i] = "--approved-list-set"; break
+    db_copy = "--db-copy" in opts
     execute = "--execute" in opts
     all_ref = "--allow-all-reference" in opts
-    opts = [a for a in opts if a not in ("--sealed-receipt-set", "--execute", "--allow-all-reference") and not (a == "" and receipt is not None)]
-    if (execute or all_ref) and not receipt:
-        print("ot-delete: --execute / --allow-all-reference belong to --sealed-receipt (an ordinary delete is not a dry run)", file=sys.stderr); return 2
+    opts = [a for a in opts if a not in ("--sealed-receipt-set", "--approved-list-set", "--execute", "--allow-all-reference", "--db-copy") and not (a == "" and (receipt is not None or approved is not None))]
+    if all_ref and not receipt:
+        print("ot-delete: --allow-all-reference belongs to --sealed-receipt", file=sys.stderr); return 2
+    if execute and not (receipt or approved or db_copy):
+        print("ot-delete: --execute belongs to --sealed-receipt / --approved-list / --db-copy (an ordinary delete is not a dry run)", file=sys.stderr); return 2
+    if sum(bool(x) for x in (receipt, approved, db_copy)) > 1:
+        print("ot-delete: --sealed-receipt, --approved-list and --db-copy do not combine", file=sys.stderr); return 2
     bad = [a for a in opts if a.startswith("-") and a != "--dry"]
     if bad:
         print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--] TREE... | ot-delete --sealed-receipt R [--execute] TREE; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
@@ -119,6 +130,14 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         sp = importlib.util.spec_from_file_location("sealed_delete", os.path.join(HERE, "sealed_delete.py"))
         sd = importlib.util.module_from_spec(sp); sp.loader.exec_module(sd)
         return sd.sealed_delete(targets[0], receipt, execute and "--dry" not in opts, g, prot_, allow_all_reference=all_ref)
+    if approved or db_copy:
+        sp = importlib.util.spec_from_file_location("approved_delete", os.path.join(HERE, "approved_delete.py"))
+        ad = importlib.util.module_from_spec(sp); sp.loader.exec_module(ad)
+        if approved:
+            if len(targets) != 1:
+                print("ot-delete: --approved-list takes exactly one FOLDER", file=sys.stderr); return 2
+            return ad.approved_delete(targets[0], approved, execute, g)
+        return ad.db_copy_delete(targets, execute, g)
     rm = rmtree or shutil.rmtree
     lst = os.environ.get("OT_GUARD_LIST")
     protected = None
