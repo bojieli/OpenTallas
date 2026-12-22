@@ -923,7 +923,8 @@ def docker(a, name, vols, cmd, mem, cpus, env=(), user=None):
 
 
 def tag(d):
-    return re.sub(r'[^A-Za-z0-9_.-]', '_', f'tiles_{d.parent.name}_{d.name}')
+    # grandparent (the run name) too: two runs on one host must not share a container name
+    return re.sub(r'[^A-Za-z0-9_.-]', '_', f'tiles_{d.parent.parent.name}_{d.parent.name}_{d.name}')
 
 
 def file_sha256(path):
