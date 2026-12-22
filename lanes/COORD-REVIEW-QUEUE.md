@@ -90015,3 +90015,11 @@ Not a plan unit: the current S81 plan (plan_s81_formG2g_nonsvc 33aebeb712b4) has
 - Top-rules/bbox for t6, pinacc, iq: no iteration report yet (the first 5_route_drc.rpt-5 appears after 5 iterations).
 - PLAN-GROWTH-3 (c1x t10, c3x_t1, kv512, lepe_mu): last post 19:05 PST, still idle at 00:40 PST: escalated to COORD (not in my live-lane id list).
 - 2026-12-22 00:41 PST FLEET load table: 2026-12-22T08:41:03Z | intel2 46.35/112 836GB MemAvailable, disk 96% used | epyc7 45.90/96 789GB MemAvailable, disk 55% used | epyc8 3.53/96 942GB MemAvailable, disk 98% used | epyc9 84.93/96 579GB MemAvailable, disk 88% used | epyc10 32.52/96 649GB MemAvailable, disk 92% used | epyc13 45.58/96 442GB MemAvailable, disk 83% used | epyc14 52.86/96 736GB MemAvailable, disk 91% used | intel3 18.35/112 797GB MemAvailable, disk 84% used
+## ITER-WATCH cycle 7 plan-lane table (00:41 PST)
+| lane | newest 1222 post | gate units running (host, age) |
+| PLAN-GROWTH-1 | 00:14 (PLAN-GROWTH-1-1222.md) | epyc13 oth-ubuntu-3349318-1797927270 (27 min, row_gate); t4i/t3i pipelines also on epyc14/epyc10 per post |
+| PLAN-GROWTH-2 | none in 1222; PLAN-GROWTH-2-1221 20:31 | epyc13 oth-ubuntu-2115333-1797924371 (75 min, row_gate) |
+| PLAN-GROWTH-3 | 00:22 | epyc14 oth-ubuntu-961145-1797921851 (117 min), oth-ubuntu-1074032-1797922471 (107 min), oth-ubuntu-2432735-1797928723 (3 min) |
+| PLAN-GROWTH-4 | none in 1222; PLAN-GROWTH-4-1221 20:32 | epyc14 oth-ubuntu-2418118-1797928668 (4 min, row_gate) |
+| S81-SVC-PLAN | 23:31 (S81-SVC-PLANROWS 23:45) | epyc9 oth-ubuntu-3314834-1797924692 (70 min), epyc13 oth-ubuntu-2223319-1797924558 (72 min, rs__t7 band row gate) |
+Note: epyc8 shows two row_gate processes S81-LEAF-REG-RAD6-RD100/RD200 (oth-ubuntu-3086876-1796581442, oth-ubuntu-3086845-1796581442) at 1.35M s (15.6 days): not stopped; flagged to COORD as likely dead leftovers (exact-id stop needs COORD go).
