@@ -173,5 +173,38 @@ class Banks(unittest.TestCase):
         self.assertFalse(any("under the moved" in x for x in H.check_type(t, "x", self.root, set(), False)))
 
 
+class ColumnChannel(unittest.TestCase):
+    """KV-HGI-WIDE 12-22: opt-in widening of the street after the first head column"""
+
+    @staticmethod
+    def typ(gap=95.04, W=1494.72):
+        hc = []
+        for i, x in enumerate((190.08, 190.08 + 216.0 + gap, 812.16, 1123.2)):
+            hc.append(dict(inst="head2_e%d" % i, outline_um=[216.0, 216.0], origin_um=[x, 17.28]))
+        hc.append(dict(inst="cl_ft2_i", outline_um=[165.0, 57.0], origin_um=[207.36, 587.52]))
+        return dict(outline_um=[W, 1520.64], hard_cores=hc)
+
+    def test_moves_whole_columns_on_the_lattice(self):
+        moves, rec = H.column_channel_moves(self.typ(), 140.0)
+        self.assertEqual(set(moves), {"head2_e1", "head2_e2", "head2_e3"})      # landing macro west of the street stays
+        self.assertAlmostEqual(rec["widen_um"], 47.52)                            # 11 lattice steps, not 44.96
+        self.assertGreaterEqual(rec["new_gap_um"], 140.0)
+        self.assertAlmostEqual(rec["widen_um"] / H.STEP, round(rec["widen_um"] / H.STEP))
+
+    def test_no_move_when_wide_enough(self):
+        self.assertEqual(H.column_channel_moves(self.typ(gap=142.56), 140.0)[0], {})
+
+    def test_refuses_to_leave_the_core(self):
+        with self.assertRaises(SystemExit):
+            H.column_channel_moves(self.typ(W=1380.0), 140.0)
+
+    def test_default_off_and_params_untouched(self):
+        os.environ.pop("KV_HGILAND_CHANNEL_UM", None)
+        self.assertIsNone(H.column_channel_um())
+        self.assertIsNone(H.params_of("kv3_hgi_v8"))                              # strict bank checks stay off for v8
+        self.assertIsNotNone(H.channel_params_of("kv3_hgi_v8"))
+
+
+
 if __name__ == "__main__":
     unittest.main()

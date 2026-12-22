@@ -139,6 +139,47 @@ PARAMS = {
 }
 
 
+# COLUMN CHANNEL (KV-HGI-WIDE 12-22, COORD order): the head columns of the hgi types sit at a fixed street (86.4 / 95.04 um); the PLACE-KV
+# measurement (cl141 / cl42 M9 global route 39,333 over, hot channel x406-501) needs about 140 um.  OPT-IN: only with env KV_HGILAND_CHANNEL_UM=<um>
+# AND a `column_channel` key in the type's PARAMS; without it the row is byte-identical to before.  Every hard core whose origin x lies at or
+# beyond the right edge of the first head column moves east by one multiple of the 4.32 um lattice (>= the missing width); nothing moves
+# in y, the outline and every pin face stay where the die plan has them.  The legalize pass (rows_kv_hubrepack) re-sites what the moved
+# place covers, as for any landing move.
+COLUMN_CHANNEL = {r"^kv3_hgi_v1__cl(141fc26e|42bc8b12)$": dict(first_column=r"^head\d+_e\d+$"),
+                  r"^kv3_hgi_v8$": dict(first_column=r"^head\d+_e\d+$")}     # kept apart from PARAMS: a PARAMS hit switches the strict bank checks on
+
+
+def channel_params_of(tn):
+    return next((p for rx, p in COLUMN_CHANNEL.items() if re.search(rx, tn)), None)
+
+
+def column_channel_um():
+    v = os.environ.get("KV_HGILAND_CHANNEL_UM")
+    return float(v) if v else None
+
+
+def column_channel_moves(t, want_um, first_column=r"^head\d+_e\d+$"):
+    """({inst: [dx, 0]}, record).  The street is the gap between the first head column (smallest origin x) and the next head column."""
+    hc = t.get("hard_cores") or []
+    heads = sorted((h for h in hc if re.match(first_column, h["inst"])), key=lambda h: h["origin_um"][0])
+    xs = sorted({round(h["origin_um"][0], 4) for h in heads})
+    if len(xs) < 2:
+        raise SystemExit("KV_HGILAND: column channel: fewer than two head columns")
+    w0 = next(h for h in heads if round(h["origin_um"][0], 4) == xs[0])["outline_um"][0]
+    edge = xs[0] + w0
+    gap = round(xs[1] - edge, 4)
+    steps = max(0, math.ceil((want_um - gap) / STEP - 1e-9))
+    d = round(steps * STEP, 4)
+    if not d:
+        return {}, dict(gap_um=gap, widen_um=0.0, new_gap_um=gap)
+    moves = {h["inst"]: [d, 0.0] for h in hc if h["origin_um"][0] >= edge - 1e-6}
+    W = t["outline_um"][0]
+    xend = max(h["origin_um"][0] + d * (h["inst"] in moves) + h["outline_um"][0] for h in hc)
+    if xend > W - CORE_INSET + 1e-6:
+        raise SystemExit("KV_HGILAND: column channel %.2f um: last macro ends at %.2f, beyond the core (%.2f)" % (want_um, xend, W - CORE_INSET))
+    return moves, dict(gap_um=gap, widen_um=d, new_gap_um=round(gap + d, 4), moved=len(moves), last_xend_um=round(xend, 4), outline_w_um=W)
+
+
 def params_of(tn):
     for rx, p in PARAMS.items():
         if re.search(rx, tn):
@@ -302,9 +343,21 @@ def main(argv):
     targets, rec = {}, {}
     pre = pin
     dropped = {}
+    want, widen = column_channel_um(), {}
     for tn in types:
-        moves, before, after = solve(plan["partition_types"][tn], root)
-        rec[tn] = dict(moves=moves, flags_before=before, flags_after=after,
+        tt = plan["partition_types"][tn]
+        pc = channel_params_of(tn)
+        shift = {}
+        if want and pc:
+            shift, widen[tn] = column_channel_moves(tt, want, pc["first_column"])
+            tt = json.loads(json.dumps(tt))
+            for h in tt["hard_cores"]:
+                if h["inst"] in shift:
+                    h["origin_um"] = [round(h["origin_um"][0] + shift[h["inst"]][0], 4), h["origin_um"][1]]
+        moves, before, after = solve(tt, root)
+        for k, v in shift.items():
+            moves[k] = [round(v[0] + (moves.get(k) or [0.0, 0.0])[0], 4), (moves.get(k) or [0.0, 0.0])[1]]
+        rec[tn] = dict(moves=moves, flags_before=before, flags_after=after, **({"column_channel": widen[tn]} if tn in widen else {}),
                        landing_flags_after=[f for f in after if f[0].startswith("cl_") or f[1].startswith("cl_")])
         if moves:
             targets[tn] = moves
