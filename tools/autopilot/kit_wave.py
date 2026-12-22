@@ -11256,6 +11256,58 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     return sp
 
 
+def _rt_skew_note(sp, bind_out, p):
+    """the INFO line(s) of bind_out_spec_check for a LOCAL bind dir p (may raise: the caller turns any exception into a "not compared" line)"""
+    try:
+        stamp = json.loads((p / "bind_tool.json").read_text())
+    except OSError:
+        return []                                         # no stamp: a bind written before it, run-item's checker accepts it
+    except ValueError:
+        stamp = ""                                        # a stamp that is not json
+    if stamp is None:
+        return []                                         # json null: the checker would crash on it (run-item fails bind_toolskew), here it stays silent
+    bsha, rsha = str(stamp.get("tools_sha") or "") if isinstance(stamp, dict) else "", str(sp.get("tools_sha") or "")
+    if bsha and rsha and bsha == rsha:                    # the checker's short cut: only an equal, non-empty tools_sha skips the generator comparison
+        return []
+    head = f"INFO rt skew: the bind {bind_out} was made with tools {bsha[:12] or '?'}, the spec rt is {rsha[:12] or '?'}"
+    if not isinstance(stamp, dict) or not isinstance(stamp.get("generators") or {}, dict):      # generators: null is {} for stamp_diff, not malformed
+        return [f"{head}; generators not compared (bind_tool.json is malformed: run-item's bind_toolskew will fail); not refused here"]
+    gens = rt_generator_hashes(sp["tools_rt"]) if sp.get("tools_rt") else {}
+    if not gens:
+        return [f"{head}; generators not compared (no rt tree {sp.get('tools_rt') or '-'} readable here); run-item decides; not refused here"]
+    kit_applied = set(getattr(_bts(), "KIT_APPLIED", ()) or ())
+    diff = [n for n in stamp_diff(stamp, gens) if n not in kit_applied]
+    return [f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here"] if diff else []
+
+
+def bind_out_spec_check(sp, bind_out, run=subprocess.run):
+    """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
+    REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
+    bind that is a LOCAL dir whose provenance_bind.json EXISTS, a fail-closed read of it: refused when the file is unreadable, empty, not valid json, not a json object (a list,
+    null, a number, a string), an object without a "provenance" key, or one whose "provenance" is not a non-empty object ({}, [], null).  A bind that is not a local dir, or a
+    local dir without that file (the real bind may be on the gen host, which bind_plan_refusal probes as run-item does), is left to bind_plan_refusal.  INFORMATION only (never a
+    refusal, no gen-host call), for a local bind with a bind_tool.json stamp, unless the spec is a BIND-PIN spec (gen_pins: its generators are the bind's by construction):
+    when the stamp and the spec do not share one non-empty tools_sha (the checker's own short cut), the bind-relevant generators that differ from the spec rt's (identical
+    generators say nothing: run-item accepts them); "generators not compared" when they cannot be compared (no rt tree here, or a malformed stamp, which makes run-item's
+    bind_toolskew fail); a bind without a stamp is silent (a bind written before the stamp)."""
+    p = Path(str(bind_out))
+    warns = []
+    if p.is_dir() and (p / "provenance_bind.json").exists():
+        try:
+            prov = json.loads((p / "provenance_bind.json").read_text())
+        except (OSError, ValueError):
+            prov = None
+        if not (isinstance(prov, dict) and isinstance(prov.get("provenance"), dict) and prov["provenance"]):
+            return (f"BIND-OUT-UNREADABLE: {p}/provenance_bind.json is unreadable or empty: private-spec cannot tell which plan the bind was made from (fail closed); "
+                    f"bind strictly and pass that dir as --bind-out", warns)
+    if p.is_dir() and not sp.get("gen_pins"):
+        try:                                              # the note can never raise or change an exit code: whatever goes wrong becomes one "not compared" line
+            warns += _rt_skew_note(sp, bind_out, p)
+        except Exception as e:  # noqa: BLE001
+            warns.append(f"INFO rt skew: generators not compared (the note could not run: {type(e).__name__}); run-item decides; not refused here")
+    return (bind_plan_refusal(sp, run) or "", warns)
+
+
 def bind_asbuilt(bind_out, src):
     """FLOW-STRIPBODY-R2 11-22: the as-built manifest a bind read (provenance_bind.json provenance.manifest, relative to the src
     tree), as an absolute path when it exists here, else None.  A private --bind-out made from another manifest than the wave bind
@@ -12196,6 +12248,13 @@ def private_spec_cmd(a):
             return 3
         if verdict == "UNKNOWN":
             print(f"private-spec: WARN {a.die}/{a.item}: {why} (spec written; kit_topology will check)", file=sys.stderr)
+        if a.bind_out:                                    # TOOLFIX-H: run-item's own plan check, now, with the same skips (--allow-bind-stale, reviewed station)
+            _why, _warns = bind_out_spec_check(sp, a.bind_out)
+            for _w in _warns:
+                print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
+            if _why:
+                print(f"private-spec: REFUSED {a.die}/{a.item}: {_why}" + ("; or pass --plan <the plan this bind was made from>" if _why.startswith("BIND-PLAN-MISMATCH") else ""), file=sys.stderr)
+                return 3
     out = Path(a.out or (AP_DIR / "private_specs" / re.sub(r"[^A-Za-z0-9_.-]", "_", lane or "lane") / f"{a.die}_{a.item}_{time.strftime('%m%d%H%M%S')}"))
     if reuse_early and out.resolve() == Path(sp["kit_rtl_reuse"]["attempt"]):
         print("private-spec: KIT_RTL predecessor and new attempt need distinct spec directories", file=sys.stderr)

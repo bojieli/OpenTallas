@@ -490,3 +490,27 @@ def test_partial_plan_ports_refuse_dry_run_and_write(tmp_path, capsys, errors):
         assert D.main(args(*files, *extra)) == 2
         assert "NOT-CHECKED" in capsys.readouterr().err
         assert files[-1].read_bytes() == before
+
+
+# ---- #428 MUTATION-CHECK-1221: the duplicate-header and mixed-header refusals of is_candidate each held by a case the other refusal cannot catch
+def _index(tmp_path, header, fields):
+    ix = tmp_path / "archive.json"
+    ix.write_text(json.dumps({"agidock_index_tsv": "\t".join(header) + "\n" + "\t".join(fields) + "\n"}))
+    return ix
+
+
+def test_legacy_index_row_matches_on_odb_sha256(tmp_path):
+    ix = _index(tmp_path, ["die", "element", "odb_sha256"], ["s81_head", "hd_lep0N_w", SHA])
+    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) is True
+
+
+def test_a_header_naming_a_column_twice_never_qualifies(tmp_path):
+    """no sha256 column, so only the duplicate check can refuse: dict(zip) would take the LAST odb_sha256 (= SHA) and qualify the export"""
+    ix = _index(tmp_path, ["die", "element", "odb_sha256", "odb_sha256"], ["s81_head", "hd_lep0N_w", OTHER, SHA])
+    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) is False
+
+
+def test_a_non_fleet_header_with_a_sha256_column_never_qualifies(tmp_path):
+    """odb_sha256 matches, a stray sha256 column is present and the header is not the exact fleet schema: refused (an unrelated digest must not qualify)"""
+    ix = _index(tmp_path, ["die", "element", "odb_sha256", "sha256"], ["s81_head", "hd_lep0N_w", SHA, OTHER])
+    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) is False

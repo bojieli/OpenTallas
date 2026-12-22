@@ -811,7 +811,8 @@ def test_every_published_input_is_required():
     PUBLISH_INPUTS into the header precisely because their content moves the number.  If content moves
     it, absence moves it.  Adding a name there must arm Gate A automatically."""
     import stage1_tally
-    published = set(stage1_tally.PUBLISH_INPUTS) - {hub_coord.FLOOR_FILE}
+    # FLOOR_FILE is the collapse baseline itself; DIE-FIT.tsv is hashed for visibility only (absent = no swap, count kept: fail closed, must not stall the count)
+    published = set(stage1_tally.PUBLISH_INPUTS) - {hub_coord.FLOOR_FILE, "DIE-FIT.tsv"}
     missing = published - set(hub_coord.REQUIRED_LEDGERS)
     assert not missing, "hashed into the published header but absence is tolerated: %s" % sorted(missing)
 
