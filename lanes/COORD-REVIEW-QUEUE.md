@@ -98244,3 +98244,9 @@ intel3: ok
   5. RL per tile (--rl-map, '*' default). The bind table landing_reset_stages is not in the tree I can read; inferred from the netlist: R0-G == N mod 2 holds for ALL 414 readable landings with RL=2 on every tile except dsfd_dvland_682 where RL=0 (= your 16 ld_hrq_*). Please confirm RL 2 / 682:0 from the table; --rl-map {"*":2,"dsfd_dvland_682":0}.
   Tests: 19, each hole has a test; mutating each guard turns its test red (h shift, UNCHECKED, --only, RL, roots, station count, count reconciliation).
   Still open from your list: hop delay (no STA numbers found), lane bench coverage (dv_land_pilot.py plans E from a pilot case's stand-in lanes; I have not found its case.json lane list; q lanes have no committed row), repair units for the four q lanes. Doing those next.
+- 2026-12-22 13:09 PST S81-COLUMNS-1222 21:10Z
+  - p6Acand deck (core swap, p6A db 6b0dd78e6cc4fcd0, NNfd core 4bcf0ec3 only, DO_NOT_COUNT) moved to intel3: epyc7 queue had waited 30+ min. Staged db sha16 verified 6b0dd78e6cc4fcd0 (equals source). Admitted 21:08Z as oth-ubuntu-2093660-1797973713, 106 GB, ~2.3 h expected. epyc7 client pid 2116272 cancelled by exact id after checking its args. Log intel3 .../S81-COLUMNS-1221/p6Acand/deck/run.log. ADVISORY: intel3 disk 100 GB free falling 81 GB/h; deck writes ~20 GB.
+  - cl574 ECO finished and gated: DRT violations 0, open 0, kept_lost 0, kept_changed 0, exit 0; db sha16 d53b346e4e5e5097; its deck chain (pipe.sh 574, epyc7) is running now. 
+  - cl911 size-9 ECO still running (the "exit 137" seen earlier was my stopped older run), 40% with 0 violations.
+  - AUX.2 evidence file: epyc7 .../lonecell/EVIDENCE-AUX2-VIA-CELL.txt (standalone 2, lone cell 2, in context 0).
+  - Landing scan of the other columns and the V4-on-ck count still running.
