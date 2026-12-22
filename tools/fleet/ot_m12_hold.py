@@ -87,6 +87,7 @@ class Grants(set):
 
 
 PROVISIONAL_MARK = "basis=PROVISIONAL"
+BOUND_BASES = (PROVISIONAL_MARK, "basis=OWNER-M11-UNROUTED")     # arm rows that grant only their bound kit and only until their expiry (OWNER 12-21: unrouted types)
 PROVISIONAL_MAX_S = 48 * 3600 + 300
 BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
 
@@ -185,7 +186,7 @@ def exception_rows(path=None, now=None):
     for r in last.values():
         if not (r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])):
             continue
-        prov = PROVISIONAL_MARK in r[4]
+        prov = any(b in r[4] for b in BOUND_BASES)
         bind = parse_bind(r[2])
         if prov and (bind is None or "expires" not in bind or _expired(bind, now)):
             continue

@@ -160,6 +160,10 @@ WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 PROVISIONAL_BASIS = HOLD.PROVISIONAL_MARK          # P9 12-18: a row written before the M11 kit's own GRT exists
 PROVISIONAL_HOURS = 48                              # a provisional row grants for at most this long (UTC expiry in its [bind ...])
 PROVISIONAL_COUNTED = "arm (not counted; %s)" % PROVISIONAL_BASIS
+# OWNER 12-21 "go with M11 for all unrouted types": an arm row for a type that has NO routed stage-1 record yet, so it has no M9 pair to show.  Counts nothing (arm rows never count);
+# bound to its kit and 48 h like a provisional row (ot_m12_hold.BOUND_BASES makes the hold enforce that).
+UNROUTED_BASIS = "basis=OWNER-M11-UNROUTED"
+UNROUTED_COUNTED = "arm (not counted; %s)" % UNROUTED_BASIS
 STRUCK_COUNTED = "struck (not counted; basis=PROVISIONAL-STRUCK)"   # no longer starts with "arm": the hold and postgen grant nothing
 ARM_LABEL = "# ARM-SETTING"
 ARM_EXPORT = re.compile(r"^\s*export\s+([A-Za-z_]\w*)\s*=\s*\S.*$")
@@ -1059,6 +1063,50 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
     return [clean(vals[c]) for c in COLUMNS]
 
 
+def tally_has_stage1(hub, die, tokens):
+    """-> the hub STAGE1-TALLY row (as a dict) of a unit of `die` named by one of `tokens` whose stage1 is `yes`, else None.  An unreadable or malformed tally refuses (fail closed)."""
+    raw = hub.read(HUB_TALLY)
+    if not raw:
+        raise Refused("UNROUTED", "cannot read the hub tally %s: whether the unit already has a stage-1 record is unknown (fail closed)" % HUB_TALLY)
+    try:
+        rd = csv.DictReader((ln for ln in raw.decode().splitlines() if not ln.startswith("#")), delimiter="\t")
+        if not {"unit", "die", "stage1"} <= set(rd.fieldnames or ()):
+            raise ValueError("no unit / die / stage1 columns")
+        rows = list(rd)
+    except (ValueError, csv.Error, UnicodeDecodeError) as e:
+        raise Refused("UNROUTED", "the hub tally is malformed (%s): fail closed" % e) from e
+    for r in rows:
+        if r.get("die") == die and r.get("unit") in tokens and (r.get("stage1") or "").strip() == "yes":
+            return r
+    return None
+
+
+def unrouted_row(args, fs, kit, unit, tokens, layer, text):
+    """OWNER 12-21: the arm row of an UNROUTED type's M11 kit.  Checks: the kit is stack13 at M11 (layer, from check_stack13), the unit has no stage-1 record in the hub tally,
+    the OWNER-RULES entry named by the reference allows M11, the kit has a macro placement to bind.  SKIPS the M9 pair and the M9 failure cite (there is no M9 kit).  Counted column
+    `arm (not counted; basis=OWNER-M11-UNROUTED)`, last reason token = [bind kit=... sha=... expires=<48 h>]."""
+    if layer != "M11":
+        raise Refused("UNROUTED", "the kit is stack13 at %s: --owner-unrouted is for M11 arms only" % layer)
+    if not args.die:
+        raise Refused("UNROUTED", "--die is required (the tally is read by die and unit)")
+    ref = args.owner_unrouted.strip()
+    hub = hub_fs(fs.run)
+    rule = check_owner_ref(hub, ref)
+    hit = tally_has_stage1(hub, args.die, set(tokens))
+    if hit:
+        raise Refused("UNROUTED", "%s/%s already has a stage-1 record in the hub tally (record %s, stage1 yes): an unrouted-type arm is for types without one; "
+                      "use the M9 pair rows (add / --provisional) for it" % (hit.get("die"), hit.get("unit"), str(hit.get("record"))[:12]))
+    sha, where, _mp = macro_sha(fs, kit, text)
+    if sha is None:
+        raise Refused("UNROUTED", "kit has no macro placement file at %s to bind the row to" % where)
+    expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
+    reason = ("%s ref=%s (%s); no routed stage-1 record in the hub tally; stack13 %s arm; M9 pair and M9 failure cite not required; at most %d h, this kit only; coord-ref %s"
+              % (UNROUTED_BASIS, clean(ref), rule, layer, PROVISIONAL_HOURS, args.coord_ref))
+    reason = with_bind(reason, bind_text(kit, sha, expires))
+    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": UNROUTED_COUNTED, "die": args.die, "db_sha12": args.db or "-"}
+    return [clean(vals[c]) for c in COLUMNS]
+
+
 COUNTED_TEXT = "counted (M11 exception: strict M9 pair, own 6_final.odb)"      # starts with `counted`: tally_marks.m10_m11_exceptions reads it; ot_m12_hold.exception_rows does not (arm rows only)
 FINAL_DB = "6_final.odb"
 
@@ -1186,7 +1234,13 @@ def launch_fs(args, fs_hub, run, fs_launch=None):
 
 def build_row(args, fs=None, fs9=None, fs_launch=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
-    kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
+    unr = getattr(args, "owner_unrouted", None) is not None
+    if unr:                                              # OWNER 12-21: no M9 kit exists: every flag of the M9 / waiver / counted paths is refused rather than half-honoured
+        bad = [f for f in ("provisional", "owner_waiver", "m9_fail_cite", "m9_stop_cite", "final_host", "legacy_m12_sha256", "launch_host") if getattr(args, f, None)]
+        bad += [f for f in ("counted", "supersede") if getattr(args, f, False)]
+        if bad:
+            raise Refused("UNROUTED", "--owner-unrouted does not combine with: %s" % ", ".join("--" + b.replace("_", "-") for b in bad))
+    kit, kit9 = args.kit.rstrip("/"), (args.m9_kit or "").rstrip("/")
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
     if getattr(args, "launch_host", None) is not None and getattr(args, "owner_waiver", None) is None:
@@ -1198,8 +1252,8 @@ def build_row(args, fs=None, fs9=None, fs_launch=None):
     if not tokens:
         raise Refused("UNIT", "%s is not a kit directory <arm>/gen/<unit> with a grantable name: a row for a lane or arm dir "
                       "would admit every M10/M11 kit under it" % kit)
-    if getattr(args, "provisional", None) is not None and not args.unit:
-        raise Refused("UNIT", "--provisional needs --unit, exactly one of %s: a provisional row is bound to this one kit, never to a default token" % ", ".join(tokens))
+    if (getattr(args, "provisional", None) is not None or unr) and not args.unit:
+        raise Refused("UNIT", "--provisional / --owner-unrouted needs --unit, exactly one of %s: a provisional row is bound to this one kit, never to a default token" % ", ".join(tokens))
     unit = args.unit or tokens[0]
     if unit not in tokens:
         raise Refused("UNIT", "unit %r is not the arm dir or the kit dir of %s (allowed: %s): judge() admits every kit whose "
@@ -1207,6 +1261,8 @@ def build_row(args, fs=None, fs9=None, fs_launch=None):
                       "every M10/M11 kit" % (unit, kit, ", ".join(tokens)))
     text = kit_text(fs, kit)
     layer = check_stack13(text, fs.where(os.path.join(kit, "config.mk")))
+    if unr:
+        return unrouted_row(args, fs, kit, unit, tokens, layer, text)
     if getattr(args, "provisional", None) is not None:
         return provisional_row(args, fs, fs9, kit9, unit, layer, text)
     log, l21, l96, ltot, tot, fresh = check_grt(fs, kit, layer, text)
@@ -1275,7 +1331,7 @@ def _kind(row):
     if row is None or len(row) < 5:
         return None
     c = row[4].strip()
-    return "provisional" if (c.startswith("arm") and PROVISIONAL_BASIS in c) else "struck" if c.startswith("struck") else "full"
+    return "provisional" if (c.startswith("arm") and (PROVISIONAL_BASIS in c or UNROUTED_BASIS in c)) else "struck" if c.startswith("struck") else "full"
 
 
 def _sha(row):
@@ -1561,7 +1617,10 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
     a = sub.add_parser("add", help="append one evidenced M10/M11 arm row")
     a.add_argument("--kit", required=True, help="the M10/M11 kit dir (holds config.mk)")
     a.add_argument("--host", default="", help="host the kit is on (default: local)")
-    a.add_argument("--m9-kit", required=True, help="the M9 comparison kit dir")
+    a.add_argument("--m9-kit", default=None, help="the M9 comparison kit dir (required except with --owner-unrouted)")
+    a.add_argument("--owner-unrouted", default=None, metavar="REF", help="OWNER 12-21 'go with M11 for all unrouted types': write an ARM row (counts nothing) for an M11 kit of a type with "
+                   "no stage-1 record in the hub tally, with no M9 kit / pair / fail cite; needs the pinned REF 'OWNER MM-DD' (an OWNER-RULES entry that allows M11), --unit, --die; "
+                   "bound to this kit for 48 h; dry run unless --write")
     a.add_argument("--m9-host", default=None, help="host of the M9 kit (default: --host)")
     a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
@@ -1599,6 +1658,8 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
     st = sub.add_parser("status", help="READ-ONLY: every existing row's strict M9-pair status (same placed database); re-measure deadline " + STRICT_DEADLINE)
     st.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     args = ap.parse_args(argv)
+    if args.cmd == "add" and not args.m9_kit and getattr(args, "owner_unrouted", None) is None:
+        ap.error("--m9-kit is required (except with --owner-unrouted)")
     if args.cmd == "status":
         rows = strict_status(args.file, (fs9 or fs or Fs()).run)
         for unit, status, detail in rows:
@@ -1625,7 +1686,7 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
         elif args.reviewed_row is not None:
             raise Refused("LEGACY", "--reviewed-row requires --legacy-m12-sha256")
         row = build_row(args, fs, fs9, fs_launch)
-        prov = args.provisional is not None
+        prov = args.provisional is not None or getattr(args, "owner_unrouted", None) is not None     # an unrouted arm row is written like a provisional one: dry unless --write, new unit only
         dry = args.dry_run or (prov and not args.write)
         if getattr(args, "counted", False) and prov:           # a waiver row never gets here: build_row -> counted_args refuses it first
             raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing")
