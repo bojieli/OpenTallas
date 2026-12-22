@@ -624,3 +624,4 @@ S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	STRAP-OR-TAP-POSITION	0	0	0	clk_c0[0] 
 HEAD	hd_mesh_e	yes	yes	19b42862ae4e	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_spn_eshim_rx	yes	yes	cce5171cc52d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_spn_wshim_rx	yes	yes	2876fb6bb389	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	qfd_dv_s8_crh_rp1	yes	yes	a6f9421e0a6d	FITS	0	0	0	plan ports vs pin dump (die_fit_row); fresh sha-checked dump CAND-RUNNER pindump-1221, 4 extra dump pins not in the plan list (ft_ck_i, ft_ck_o, ft_rst_i, ft_rst_o) unchecked
