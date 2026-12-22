@@ -126,3 +126,22 @@
   CORE TAPS clk_c0..c3: arrival -567.8 TT / -455.2 FF at the tile CK = the 'delivered early' lines (cbx clk_c1 -434.6 / -372.2), i.e. the tile pin sits where the SDC puts it; its flat window early is -W on top: cbn_q00 W 222.3, cbn_q11 228.2, cbx 122.3.
   CONCLUSION: for cbn/cbx/coll_s the per-tap spread between GLUE taps is 46-83 ps, NOT the 222/228/122/117 ps flat window charged on the cores / taps. So here the cause is NOT the su_c pattern (273 of 312 ps from insertion differences): the dominant term is the flat window on the four core taps (tile-launch class, census p23); measured per-tap rows for clk_c0..c3 (kit 6) do help these types. What this cannot show: the unit's own local-tree insertion BEYOND the registers measured (only boundary regs carry SO_CKP; tile-internal arrival is the lib model). The retime ESTIMATE runs (wide tol rows) will show the reaction; not read yet. Method: python3 over sta.log SO_CKP, script scratchpad ckp2.py.
 - 2026-12-22 12:22 PST FLEET-FIX (COORD ordered): epyc10 has 42 GB and epyc14 is low on scratch2. Please start new jobs/fetches on epyc8 (214 GB free, 617 GB memory): ot-run --hosts epyc8. Do not stop running ones.
+- 2026-12-22 12:42 PST SIGN-QC-REST HOURLY (20:50 PST). 
+  1. WAITING on epyc8: only the cbn_q11__cl49ae4555 STA (84 GB; two ot-run clients, one a stale duplicate of my ks_sign.sh that went on after a failed kit build): cancelled BOTH by exact PID (1672708, 1730113), restarted on epyc14 (sha 9d13c03eed0d checked, kit built K rc=0 with lint donor dnC, ot-run admitted on epyc14). All other epyc8 jobs are admitted (6 drc_passes 28 GB: cbn_q00__cld7bf7197, cbf_q01, cbn_q01__cld9ff4c40, cbf_q11, cbf_q00__cl1b5a6458, cbx_q10__cl89936551_h); left alone. No su_c jobs of mine.
+  2. TABLE (unit: finished TT / internal FF | running | waiting) MEASURED first runs on the counted db:
+  coll_ftc: -26.84 / 0.0 | route_bind, DRC (drc_truth 1h+, intel3), lib-cell check, FF overlay run | -
+  cbf_q00_s2: -184.70 / -119.43 (6169) | stopped, QC-PIPE-RTL rebuild | -
+  cbn_q00__cldbcda913: -84.73 / -307.97 (3759) | retime ESTIMATE (epyc10), rbsign (epyc7) | measured rows kit6
+  cbn_q11__cl5cc92dfe: -40.47 / -93.61 (3478) | retime ESTIMATE (epyc9) | measured rows kit6
+  cbx_q10__cl89936551: +37.37 / -177.43 (3658) | retime ESTIMATE (epyc10) | measured rows kit6
+  cbn_q11__cl49ae4555: -14.44 (2) / -104.82 (3306), sdc_lint FAIL (donor) | STA with fixed lint donor, epyc14 | rows kit6
+  coll_s: B -83.47 / -117.33 discarded; counted -9.73 basis | - | kit6 rows
+  glue: -702.11 / -81.22 (1362) | - | QC-PIPE-RTL / placement decision
+  nb0_h17: accepted (port-start FF only) | - | COUNT-AUDIT
+  coll_ftm: accepted | - | -
+  coll_n: - | first sign-off (epyc10 s2start3) | -
+  cbf_q01_s2, cbn_q00__cl622f65d2: - | first STA (epyc9, epyc10 84 GB) | -
+  cbn_q01__cldd6ea846 (child-lib control), cbf_q00__cl870de686, cbn_q01__clab6e67f2: - | db/kit fetch to epyc8/7 | after fetch
+  qfd_tile_nl_a0c: - | - | QC-DRC-CLASS
+  3. cbn_q11__cl49ae4555 STA: first (bad-lint) result above; the re-run with the 14-strap donor is running on epyc14.
+  4. SEAM ONLY (a) in UNITS-123-INTERIM among mine: cbf_q11, cbx_q10__cl89936551, coll_ftc. Timing: coll_ftc TT -26.84 passes the -42 gate, internal 0.0 (FF overlay run and library-cell check missing); cbf_q11 record TT -12.37, internal 0.0 (archived minimal record, not re-timed with the current tool; its drc_passes+route_bind run on epyc8); cbx_q10__cl89936551 TT +37.37 but internal FF -177 fails (tile-launch class, rows kit6). So timing decides first for coll_ftc and cbf_q11.
