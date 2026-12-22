@@ -141,10 +141,10 @@ def test_lane_writable_paths_are_never_read(tmp_path, monkeypatch):
     def run(cmd, **kw):
         calls.append(cmd)
         return type("R", (), dict(returncode=1, stdout=""))()
-    assert ATA.fetch(hub="hub1", host="builder7", run=run) is None            # a build host: ssh to the hub only, local copies ignored
+    assert ATA._fetch("hub1", ("hub1",), "builder7", None, run) is None            # a build host: ssh to the hub only, local copies ignored
     assert calls and calls[0][-2] == "hub1" and calls[0][-1].endswith("lanes/ANCHOR-TOL-ALLOW.tsv")
     base, c = cand()
-    ok, _ = ATA.for_plan(base, c, None, fetch_fn=lambda: ATA.fetch(hub="hub1", host="builder7", run=run), now=NOW)
+    ok, _ = ATA.for_plan(base, c, None, fetch_fn=lambda: ATA._fetch("hub1", ("hub1",), "builder7", None, run), now=NOW)
     assert ok == {}
 
 
@@ -154,10 +154,57 @@ def test_hub_reads_its_own_regular_file_not_a_symlink(tmp_path):
     real.write_text(line())
     link = tmp_path / "lanes" / "ANCHOR-TOL-ALLOW.tsv"
     link.symlink_to(real)
-    assert ATA.fetch(hub="h", host="h", coord=str(tmp_path)) is None
+    assert ATA._fetch("h", ("h",), "h", str(tmp_path), None) is None
     link.unlink()
     link.write_text(line())
-    assert ATA.fetch(hub="h", host="h", coord=str(tmp_path)) == line()
+    assert ATA._fetch("h", ("h",), "h", str(tmp_path), None) == line()
+
+
+@pytest.mark.parametrize("var", ["OT_ROW_GATE_HUB", "OT_HUB", "OT_COORD_DIR", "OT_COORD", "COORD_DIR", "OT_ANCHOR_TOL_ALLOW", "OT_ROW_GATE_KW_JSON"])
+def test_lane_cannot_make_itself_the_authority_by_environment(tmp_path, monkeypatch, var):
+    """a lane on a build host sets the hub variable (and every similar one) to its own host name and plants a valid line in its own ~/coord:
+    the reader must still ssh to the fixed hub and must never read the local file."""
+    import importlib
+    import socket
+    (tmp_path / "coord" / "lanes").mkdir(parents=True)
+    (tmp_path / "coord" / "lanes" / "ANCHOR-TOL-ALLOW.tsv").write_text(line())
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv(var, "builder7" if var.endswith("HUB") else str(tmp_path / "coord"))
+    monkeypatch.setattr(socket, "gethostname", lambda: "builder7")
+    mod = importlib.reload(ATA)
+    try:
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append(cmd)
+            return type("R", (), dict(returncode=1, stdout=""))()
+        monkeypatch.setattr(mod.subprocess, "run", run)
+        assert mod.fetch() is None                                   # refused: the local file was not read
+        assert calls and calls[0][-2] == "intel2"                   # ... the fixed hub was asked instead
+        base, c = cand()
+        ok, why = mod.for_plan(base, c, None, now=NOW)
+        assert ok == {} and why
+        assert mod.HUB == "intel2"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(ATA)
+
+
+def test_hub_local_read_ignores_home_env(tmp_path, monkeypatch):
+    """on the hub the file comes from the password-database home, not $HOME"""
+    (tmp_path / "coord" / "lanes").mkdir(parents=True)
+    (tmp_path / "coord" / "lanes" / "ANCHOR-TOL-ALLOW.tsv").write_text(line())
+    monkeypatch.setenv("HOME", str(tmp_path))
+    import pwd
+    real = pwd.getpwuid(ATA.os.getuid()).pw_dir
+    assert real != str(tmp_path)
+    assert str(tmp_path) not in inspect.getsource(ATA._read_hub_local)
+    assert "expanduser" not in inspect.getsource(ATA._read_hub_local) and "HOME" not in inspect.getsource(ATA._read_hub_local)
+
+
+def test_production_fetch_has_no_caller_chosen_source():
+    assert not inspect.signature(ATA.fetch).parameters
+    assert "OT_ROW_GATE_HUB" not in inspect.getsource(ATA)
 
 
 def test_production_reader_takes_no_source_from_env_or_plan():
@@ -218,7 +265,7 @@ def test_allowed_tols_alone_refuses_a_hand_made_line(kw):
 def test_hub_file_of_another_owner_is_refused(tmp_path, monkeypatch):
     (tmp_path / "lanes").mkdir()
     (tmp_path / "lanes" / "ANCHOR-TOL-ALLOW.tsv").write_text(line())
-    assert ATA.fetch(hub="h", host="h", coord=str(tmp_path)) == line()
+    assert ATA._fetch("h", ("h",), "h", str(tmp_path), None) == line()
     me = ATA.os.getuid()
     monkeypatch.setattr(ATA.os, "getuid", lambda: me + 1)
-    assert ATA.fetch(hub="h", host="h", coord=str(tmp_path)) is None
+    assert ATA._fetch("h", ("h",), "h", str(tmp_path), None) is None

@@ -18,6 +18,7 @@ Effective tol of an allowed type = the candidate's recorded tol (it must be <= t
 import hashlib
 import json
 import os
+import pwd
 import re
 import socket
 import stat
@@ -30,7 +31,8 @@ FIELDS = ("type", "tol_um", "coord_ref", "plan_sha12", "registered_by", "expires
 TOL_CAP = 600.0
 MAX_AHEAD_S = 72 * 3600
 MAX_BYTES = 1 << 20
-HUB = os.environ.get("OT_ROW_GATE_HUB", "intel2")
+HUB = "intel2"                       # ssh alias of the hub: a constant (a caller must not choose the authority)
+HUB_HOSTNAMES = ("intel2", "tolerant-swine")   # what socket.gethostname() answers on the hub itself
 KEY = "reset_tree_anchor"
 
 
@@ -69,8 +71,10 @@ def parse(text, now=None):
     return out
 
 
-def _read_hub_local(coord):
-    p = os.path.join(os.path.expanduser(coord), REL)
+def _read_hub_local(coord=None):
+    # the hub's own coord dir: the home comes from the password database only (a lane controls its process state)
+    base = coord if coord is not None else os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "coord")
+    p = os.path.join(base, REL)
     fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         st = os.fstat(fd)
@@ -82,18 +86,21 @@ def _read_hub_local(coord):
         os.close(fd)
 
 
-def fetch(hub=None, host=None, coord="~/coord", run=subprocess.run):
-    """-> text of the HUB's list, or None (no list = no allowance).  On the hub: its own file; elsewhere ssh to the hub (read only)."""
-    hub = hub or HUB
-    host = host if host is not None else socket.gethostname()
+def _fetch(hub, hub_hosts, host, coord, run):
     try:
-        if host.split(".")[0] == hub:
+        if host.split(".")[0] in hub_hosts:
             return _read_hub_local(coord)
         r = run(["timeout", "40", "ssh", "-o", "ConnectTimeout=20", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", hub,
-                 f"cat {coord}/{REL}"], capture_output=True, text=True, timeout=60)
+                 "cat ~/coord/" + REL], capture_output=True, text=True, timeout=60)
         return r.stdout if r.returncode == 0 and len(r.stdout) <= MAX_BYTES else None
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+def fetch():
+    """-> text of the HUB's list, or None (no list = no allowance).  On the hub: its own file; elsewhere ssh to the hub (read only).
+    No parameter and no process-state input: the authority (hub name, hub host names, path) is fixed in this module."""
+    return _fetch(HUB, HUB_HOSTNAMES, socket.gethostname(), None, subprocess.run)
 
 
 def _anchor(t):
