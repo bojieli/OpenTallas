@@ -1,0 +1,5 @@
+# COUNT-AUDIT 12-22 alias note (COORD decision): sle_cland_w517_n_s10 vs sle_ctl__cla4f6f12f
+sle_cland_w517_n_s10 (QC): counted db dfa901519e28f705e8d0f9d365a54c4f92c124bf390ddba60823f873cef8cf4e, sweep real 0 of 31, proven; tally record column empty on purpose-no-harm. Its signed record bc6130f064dd (INDEX element sle_ctl__cla4f6f12f, same db) is left unbound: no pin, no alias.
+sle_ctl__cla4f6f12f (QC): a unit of its own in the tally, record 2925446b50d7, db e27a4a4b96368e36430a7e9d270c6ff320104417d9e95162c840db77ff19c333, stage1 yes, signed no.
+An alias row sle_ctl__cla4f6f12f -> sle_cland_w517_n_s10 (written c2b889de885d, reverted 631535d8fb55) folded the second unit into the first, replaced its db by e27a4a4b9636 (no sweep row) and moved the headline 80 of 227 -> 79 of 226, routed 841 -> 840.
+RULE for every alias row: the dry run lists the alias element's own tally row (exists? which database?) and a full test publish on a copy with the headline before/after.
