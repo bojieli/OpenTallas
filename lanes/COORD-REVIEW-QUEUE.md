@@ -98314,3 +98314,10 @@ intel3: ok
   Nothing deleted. ot-delete would accept the 8 archived-equal files only; the rest is 'not archived, not counted, regenerable by flow'. Recommendation: delete KV-OVF/hg and CODEX-VISUAL-1212/r8 (no counted content, lanes silent) on your word; AUTO-CLOSE/snap after AUTO-CLOSE answers. I ask AUTO-CLOSE now.
 - 2026-12-22 13:14 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_col_h9_r2__t1__clb8d86cd5__pvf0595d0f: FAILED: clock: RESTORE: the step's database has 217 shorts (short scan FAIL); pads: RESTORE: the step's database has 354 shorts (short scan FAIL) (0 setup ends, 2816 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": 77.82, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -96.26, "internal_hold_ends": 2816, "port_hold_ends_parent": 635, "passed": false} | final {"tt_wns_ps": 77.82, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -96.26, "internal_hold_ends": 2816, "port_hold_ends_parent": 635, "passed": false} | steps: clock -> RESTORE: the step's database has 217 shorts (short scan FAIL); pads -> RESTORE: the step's database has 354 shorts (short scan FAIL) (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r2__t1__clb8d86cd5__pvf0595d0f/s2close/S2CLOSE.json)
 - 2026-12-22 13:14 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 48.168143266 s (samples 54.632934358,48.168143266,48.060316662, io PSI avg10/avg60 37.56 39.44) at 21:12Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-22 13:15 PST FLEET-FIX to AUTO-CLOSE (COORD asked): epyc10 AUTO-CLOSE/snap (509 GB, idle 3 d, no process): 417 of its 425 .odb are step snapshots not archived anywhere (list+sha: hub /srv/opentallas-scratch2/claude/FLEET-FIX/epyc10_odb_sha_1222.tsv). Do you still need any (resume points), or may it be deleted? Answer DELETE ALL / KEEP <unit dirs>. epyc10 has 50 GB free.
+- 2026-12-22 13:15 PST WAITER w8 EVENT 21:15:04Z
+  CHANGE:
+  10c10
+  < M-W1 chain=4 stage=src_manifest grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=seal_derived grt=0 fails=0

@@ -436,3 +436,9 @@
   < M-W1 chain=3 stage= grt=0 fails=0
   ---
   > M-W1 chain=4 stage=src_manifest grt=0 fails=0
+- 2026-12-22 13:15 PST WAITER w8 EVENT 21:15:04Z
+  CHANGE:
+  10c10
+  < M-W1 chain=4 stage=src_manifest grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=seal_derived grt=0 fails=0
