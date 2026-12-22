@@ -283,10 +283,14 @@ class HostTableIntel3(unittest.TestCase):
         self.assertEqual((row['scratch_disk'], row['scratch_disk_gb']), (S3, 261))
         self.assertEqual(d.host_refusal(row), '')
 
-    def test_intel3_refuses_when_root_is_near_the_floor(self):
+    def test_intel3_floor_is_applied_not_just_any_refusal(self):
+        """turns red when the floor is not subtracted: root 200 free, floor 150 -> usable exactly 50 (not 200)"""
         d = self.default_table()
-        row = d.scratch_disk({'disk_gb': 41}, self.D, probe_out(41, 160, 60), 'intel3')
-        self.assertIn('floor', d.host_refusal(row))
+        row = d.scratch_disk({'disk_gb': 41}, self.D, probe_out(41, 200, 8), 'intel3')
+        self.assertEqual((row['scratch_disk'], row['scratch_disk_gb']), (S3, 50))
+        self.assertEqual(row['root_floor_gb'], 150)
+        flat = d.scratch_disk({'disk_gb': 41}, self.D, probe_out(41, 150, 8), 'intel3')   # root exactly at the floor: scratch3 is not offered
+        self.assertEqual((flat['scratch_disk'], flat['scratch_disk_gb']), ('/srv/opentallas-scratch2', 41))
 
 
 if __name__ == '__main__':
