@@ -9,6 +9,7 @@ line per lane to ~/.local/state/ot-kill-notices.jsonl; with --post it also posts
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -17,7 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_kill_ledger as KL  # noqa: E402
 
 EO_RE = re.compile(r"^(\S+) .*earlyoom\[\d+\]: sending (SIG\w+) to process (\d+) uid \d+ \"([^\"]*)\".*?VmRSS (\d+) MiB")
-STATE = os.path.expanduser("~/.local/state/earlyoom-ledger.state")
+STATE = os.path.expanduser("~/.local/state/earlyoom-ledger.json")      # {"since": "YYYY-mm-dd HH:MM:SS", "seen": {"<pid>:<start>": epoch}}
+KEEP_S = 2 * 86400
+OVERLAP_S = 120        # each run re-reads this much of the last window; the seen set removes the repeats
 NOTICES = os.path.expanduser("~/.local/state/ot-kill-notices.jsonl")
 PIDDIR = "/var/tmp/ot-heavy"
 
@@ -31,6 +34,18 @@ def parse_kills(lines):
             seen.add(m[3])
             out.append((m[1], m[2], int(m[3]), m[4], int(m[5])))
     return out
+
+
+def proc_start(pid):
+    """the start time (clock ticks since boot) of a live process, '' when it is gone: a pid is only the same victim with the same start"""
+    try:
+        return open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return ""
+
+
+def kill_key(pid, t):
+    return f"{pid}:{proc_start(pid) or t[:13]}"      # a dead victim: the hour of its first SIGTERM
 
 
 def lane_of_text(text):
@@ -59,10 +74,15 @@ def owner_of(pid, piddir=PIDDIR):
     return "", ""
 
 
-def record_kills(kills, ledger=None, notices=None, piddir=PIDDIR, lane_of=None, host=None):
-    """write one ledger line per kill + one notice line; -> [notice]"""
+def record_kills(kills, ledger=None, notices=None, piddir=PIDDIR, lane_of=None, host=None, seen=None):
+    """write one ledger line per kill + one notice line; -> [notice].  seen: {key: epoch} of the kills of earlier runs (updated here)"""
     out = []
     for t, sig, pid, comm, rss in kills:
+        if seen is not None:
+            k = kill_key(pid, t)
+            if k in seen:
+                continue
+            seen[k] = time.time()
         unit, lane = owner_of(pid, piddir)
         if not lane and lane_of:
             lane = lane_of(pid) or ""
@@ -90,31 +110,62 @@ def journal_lines(since):
     return []
 
 
-def post(n):
-    """best effort: a post to the lane on the hub (hosts without outward ssh keep the notice file)"""
-    lane = n["lane"] if n["lane"] != "unknown" else "COORD"        # a victim whose lane cannot be named still gets reported, to COORD
-    txt = f"[EARLYOOM] {n['host']} killed {n['comm']} (pid {n['pid']}, {n['rss_gib']} GiB) {('of unit ' + n['unit']) if n['unit'] else ''} at {n['t']}: host memory was exhausted, resume from the last stage; see ~/.local/state/ot-kill-ledger.jsonl"
+def post_text(lane, ns):
+    by = {}
+    for n in ns:
+        by.setdefault(n["comm"], []).append(n)
+    host = ns[0]["host"]
+    parts = ", ".join(f"{c} x{len(v)}" for c, v in sorted(by.items()))
+    units = sorted({n["unit"] for n in ns if n["unit"]})
+    return (f"[EARLYOOM] {host}: {len(ns)} process(es) killed for host memory between {ns[0]['t']} and {ns[-1]['t']}: {parts}"
+            + (f"; units {' '.join(units)}" if units else "")
+            + f" (lane {lane}). A result of this window with exit 137/143 is void: resume from the last stage. Ledger: ~/.local/state/ot-kill-ledger.jsonl on {host}")
+
+
+def post(lane, ns, run=None):
+    """ONE post per run and lane; every argument is quoted for the remote shell (a comm or unit name may hold anything)"""
+    run = run or (lambda cmd: subprocess.run(cmd, capture_output=True, timeout=30).returncode == 0)
+    remote = "~/coord/bin/post.sh " + shlex.quote(lane) + " " + shlex.quote(post_text(lane, ns))
     try:
-        return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "intel2", "~/coord/bin/post.sh", lane, json.dumps(txt)], capture_output=True, timeout=30).returncode == 0
+        return run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "intel2", remote])
     except (OSError, subprocess.SubprocessError):
         return False
 
 
-def main(argv):
+def load_state(path=None):
     try:
-        since = open(STATE).read().strip()
-    except OSError:
-        since = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - 1800))
-    now = time.strftime("%Y-%m-%d %H:%M:%S")
-    for n in record_kills(parse_kills(journal_lines(since))):
-        if "--post" in argv:
-            post(n)
-        print(json.dumps(n, sort_keys=True))
+        d = json.load(open(path or STATE))
+        return d.get("since", ""), d.get("seen", {})
+    except (OSError, ValueError, AttributeError):
+        return "", {}
+
+
+def save_state(since, seen, path=None):
+    now = time.time()
+    seen = {k: v for k, v in seen.items() if now - v < KEEP_S}
     try:
-        os.makedirs(os.path.dirname(STATE), exist_ok=True)
-        open(STATE, "w").write(now)
+        p = path or STATE
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump({"since": since, "seen": seen}, open(p, "w"))
     except OSError:
         pass
+
+
+def main(argv, journal=None, poster=None, state=None, **kw):
+    since, seen = load_state(state)
+    if not since:
+        since = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - 1800))
+    now = time.time()
+    ns = record_kills(parse_kills((journal or journal_lines)(since)), seen=seen, **kw)
+    if "--post" in argv:
+        lanes = {}
+        for n in ns:
+            lanes.setdefault(n["lane"] if n["lane"] != "unknown" else "COORD", []).append(n)      # a victim whose lane cannot be named is reported to COORD
+        for lane, v in sorted(lanes.items()):
+            (poster or post)(lane, v)
+    for n in ns:
+        print(json.dumps(n, sort_keys=True))
+    save_state(time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - OVERLAP_S)), seen, state)
     return 0
 
 
