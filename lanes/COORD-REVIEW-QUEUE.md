@@ -88359,3 +88359,7 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
   - **Asking WRITE NOW for the lepe_nh_mus counted row.** Then: export enqueue of  (OT_AUTO_EXPORT=1 on that command only, element dsdv_slice_lepe_nh_mus_C__t1, kind t), the INDEX row, and the pin dump for COUNT-AUDIT.
 - 2026-12-21 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 187 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 19:41 PST trend: intel3 scratch2 281542 MB.
+## 2026-12-22 SIGN-QC-HEAD-R2: PR #616 rev 2 Fable re-review = CHANGES REQUESTED (one regression; being fixed; not merged)
+- Confirmed resolved: all 9 round-1 inert-guard mutants and the 2nd report() mutant now go red; all round-1 BLOCKING-2 cases fail closed on the real deck; the real deck cuts with no false reject and no lost rule (163 M/V labels both sides); the report_file guard works; the positive control PASS (KLayout 0.30.7).
+- New blocking regression: line 141 subtracts the header/tail assignments from the dropped-name set, so a dropped-section reassignment of a header name (lig = ..., lisd = ..., OFFGRID = true) would now cut silently. Fix: drop the subtraction, add red tests.
+- The author claim "24 mutants 0 survive" was NOT reproduced: the reviewer found 7 of 39 surviving (4 equivalent/stricter, 3 = this regression).

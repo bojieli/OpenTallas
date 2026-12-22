@@ -2024,3 +2024,8 @@ NOT stopped (COORD's 12 h rule):
   - (2) the lost-metal-rule check is blind to the platform blank-label M1.S.2, SRAM.* labels, continuation-line .output( and numeric outputs. It must also match the description strings and fail closed on any dropped m1..m9 / v0..v8 statement.
 - Deck-gap finding confirmed and refined: the M1-M3 S.1 discard is for edges UNDER 36 nm, and no M3 S.2-S.6 rule fires on those cases either. A clean M1-M3 S.1 result from EITHER deck (platform full or screen) is weak evidence for minimum-width wire pairs.
 - The author lane is fixing it in the same branch; re-review follows before any merge.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: PR #616 rev 2 Fable re-review = CHANGES REQUESTED (one regression; being fixed; not merged)
+- Confirmed resolved: all 9 round-1 inert-guard mutants and the 2nd report() mutant now go red; all round-1 BLOCKING-2 cases fail closed on the real deck; the real deck cuts with no false reject and no lost rule (163 M/V labels both sides); the report_file guard works; the positive control PASS (KLayout 0.30.7).
+- New blocking regression: line 141 subtracts the header/tail assignments from the dropped-name set, so a dropped-section reassignment of a header name (lig = ..., lisd = ..., OFFGRID = true) would now cut silently. Fix: drop the subtraction, add red tests.
+- The author claim "24 mutants 0 survive" was NOT reproduced: the reviewer found 7 of 39 surviving (4 equivalent/stricter, 3 = this regression).
