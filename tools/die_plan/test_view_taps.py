@@ -36,3 +36,106 @@ def test_apply_sets_view_taps_and_keeps_others(tmp_path):
     assert changed == ["a"] and missing == ["b"] and taps == 2
     assert plan["partition_types"]["a"]["clock"]["view_taps"][0][0] == "clk"
     assert "view_taps" not in plan["partition_types"]["b"]["clock"]
+
+
+# ---- DIE-QC2 12-22: early core taps (clk_c<k>) follow the view as well -------------------------------------------------
+import json  # noqa: E402
+import pytest  # noqa: E402
+import schema as S  # noqa: E402
+from test_corelat import pair_with_core  # noqa: E402
+
+CORE_LEF = """MACRO m
+  SIZE 622.08 1339.2 ;
+  PIN clk
+    PORT
+      LAYER M7 ;
+        RECT 1 1 1.032 1.4 ;
+    END
+  END clk
+  PIN clk_c0
+    PORT
+      LAYER M7 ;
+        RECT 340 1000 340.032 1000.4 ;
+    END
+  END clk_c0
+  OBS
+  END
+END m
+"""
+
+
+def _plan_with_view(tmp_path, lef=CORE_LEF, plan_xy=(300.0, 900.0)):
+    raw = pair_with_core()
+    raw["partition_types"]["fa"]["clock"]["taps"][0]["xy"] = list(plan_xy)
+    mod = raw["partition_types"]["fa"]["module"]
+    (tmp_path / "fa").mkdir(exist_ok=True)
+    (tmp_path / "fa" / (mod + ".lef")).write_text(lef)
+    return raw
+
+
+def test_core_pins_ordered_and_only_core(tmp_path):
+    p = tmp_path / "a.lef"
+    p.write_text(CORE_LEF)
+    assert V.core_pins(p) == [["clk_c0", 340.016, 1000.2]]
+
+
+def test_core_tap_off_by_43um_is_corrected(tmp_path):
+    raw = _plan_with_view(tmp_path, plan_xy=(340.016 - 43.0, 1000.2))     # plan 43 um left of the view pin
+    P0 = S.Plan(json.loads(json.dumps(raw)))
+    assert abs(S.core_taps(P0, "fa")[0][1] - 340.016) == pytest.approx(43.0)                             # before: the plan point
+    V.apply(raw, tmp_path)
+    assert raw["partition_types"]["fa"]["clock"]["view_core_taps"] == [["clk_c0", 340.016, 1000.2]]
+    P = S.Plan(raw)                                                                       # loads: returned unchanged
+    port, x, y, tp = S.core_taps(P, "fa")[0]
+    assert (port, x, y) == ("clk_c0", 340.016, 1000.2)
+    assert tp["name"] == "u_c"                                                            # the tap row itself is untouched
+
+
+def test_core_tap_view_point_is_type_frame_under_MX(tmp_path):
+    raw = _plan_with_view(tmp_path)
+    V.apply(raw, tmp_path)
+    parts = raw["partitions"]
+    for part in (parts.values() if isinstance(parts, dict) else parts):
+        part["orient"] = "MX"
+    P = S.Plan(raw)
+    n = next(iter(P.parts))
+    S_orient = P.orient(n)
+    assert S_orient == "MX"
+    _, x, y, _ = S.core_taps(P, P.parts[n]["type"])[0]
+    # the corrected point is a TYPE-frame point; the mirror is applied by to_die, exactly as for the view pin
+    w, h = P.ptype(n)["outline_um"]
+    X, Y = P.to_die(n, (x, y))
+    o = P.parts[n]["origin_um"]
+    want = {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y)}[S_orient]
+    assert (round(X - o[0], 6), round(Y - o[1], 6)) == (round(want[0], 6), round(want[1], 6))
+    assert (x, y) == (340.016, 1000.2)
+
+
+def test_missing_core_pin_is_refused(tmp_path):
+    lef = CORE_LEF.replace("PIN clk_c0", "PIN clk_x0").replace("END clk_c0", "END clk_x0")
+    raw = _plan_with_view(tmp_path, lef=lef)
+    with pytest.raises(ValueError, match="no clk_c<k> pin"):
+        V.apply(raw, tmp_path)
+
+
+def test_core_tap_without_view_pin_in_plan_is_refused_at_use(tmp_path):
+    raw = _plan_with_view(tmp_path)
+    raw["partition_types"]["fa"]["clock"]["view_core_taps"] = [["clk_c7", 1.0, 2.0]]
+    with pytest.raises(ValueError, match="no pin in clock.view_core_taps"):
+        S.core_taps(S.Plan(raw), "fa")
+
+
+def test_ambiguous_core_pin_is_refused(tmp_path):
+    dup = "  PIN clk_c0[0]\n    PORT\n      LAYER M7 ;\n        RECT 9 9 9.032 9.4 ;\n    END\n  END clk_c0[0]\n"
+    lef = CORE_LEF.replace("  OBS", dup + "  OBS", 1)
+    p = tmp_path / "dup.lef"
+    p.write_text(lef)
+    with pytest.raises(ValueError, match="ambiguous"):
+        V.core_pins(p)
+
+
+def test_types_without_early_core_taps_unchanged(tmp_path):
+    raw = _plan_with_view(tmp_path)
+    raw["partition_types"]["fa"]["clock"].pop("core_taps")
+    V.apply(raw, tmp_path)
+    assert "view_core_taps" not in raw["partition_types"]["fa"]["clock"]
