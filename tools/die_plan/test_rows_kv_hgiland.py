@@ -125,10 +125,18 @@ class Banks(unittest.TestCase):
         self.assertEqual(len({tuple(p) for p in pts}), 1560)
         pts = H.bank_points(1560, dict(rect=[340.0, 968.0, 570.0, 986.0], pitch=1.35))
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        self.assertGreaterEqual(min(xs), 340.0)
-        self.assertLessEqual(max(xs), 570.0 + 1e-6)
-        self.assertLessEqual(max(ys), 986.0 + 1e-6)
+        self.assertGreaterEqual(min(xs), 340.0 - 0.054)  # one site of snap
+        self.assertLessEqual(max(xs), 570.0 + 0.054)
+        self.assertLessEqual(max(ys), 986.0 + 0.27)
         self.assertEqual(len({tuple(p) for p in pts}), 1560)
+
+    def test_rect_bank_seats_lie_on_the_site_grid(self):
+        for st in H.PARAMS[r"^kv3_hgi_v1__cl(141fc26e|42bc8b12)$"]["stations"][0]["stages"]:
+            pts = H.bank_points(1560, st)
+            self.assertEqual(len({tuple(p) for p in pts}), 1560)
+            for x, y in pts:
+                self.assertLess(abs((x - 4.32) / 0.054 - round((x - 4.32) / 0.054)), 1e-3)
+                self.assertLess(abs((y - 4.32) / 0.27 - round((y - 4.32) / 0.27)), 1e-3)
 
     def test_parameters_are_per_type(self):
         for tn in ("kv3_hgi_v5", "kv3_hgi_v1__cl141fc26e", "kv3_hgi_v1__cl42bc8b12"):

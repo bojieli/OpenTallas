@@ -187,14 +187,22 @@ def params_of(tn):
     return None
 
 
+SITE_X0, SITE_DX, SITE_Y0, SITE_DY = 4.32, 0.054, 4.32, 0.27      # the die site grid (plan_gate_pre SITEGRID)
+
+
+def snap_site(v, v0, step):
+    return round(v0 + round((v - v0) / step) * step, 4)
+
+
 def bank_points(n, spec):
-    """n per-bit seats of a bank spec -> [[x, y]]"""
+    """n per-bit seats of a bank spec -> [[x, y]]; the seats of a RECTANGLE bank are snapped to the site grid"""
     if "rect" in spec:
         x0, y0, x1, y1 = spec["rect"]
         cols = int((x1 - x0) / spec["pitch"] + 1e-9) + 1
         rows = -(-n // cols)
         dx, dy = spec["pitch"], ((y1 - y0) / (rows - 1) if rows > 1 else 0.0)
         ox, oy = x0, y0
+        return [[snap_site(ox + (b % cols) * dx, SITE_X0, SITE_DX), snap_site(oy + (b // cols) * dy, SITE_Y0, SITE_DY)] for b in range(n)]
     else:
         (ox, oy), cols, dx, dy = spec["origin"], spec["cols"], spec["dx"], spec["dy"]
     return [[round(ox + (b % cols) * dx, 4), round(oy + (b // cols) * dy, 4)] for b in range(n)]
