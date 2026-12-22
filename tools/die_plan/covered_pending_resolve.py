@@ -807,6 +807,15 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
         print(msg)
         print(msg, file=sys.stderr)
     raw, before = _load(plan_path), _load(before_path)
+    acc = list((bounds or {}).get("accept_rebind") or [])
+    if acc:                         # #689 review: "each needs a tap_remap record" is enforced, not just said
+        tn_ = (raw.get("pending_covered") or {}).get("type")
+        have = ((raw.get("tap_remap") or {}).get(tn_) or {}) if tn_ else {}
+        miss = [n for n in acc if not (isinstance(have.get(n), dict) and isinstance(have[n].get("to"), str) and isinstance(have[n].get("from_um"), list))]
+        if miss:
+            print(f"COVERED-PENDING-RESOLVE REFUSED: --accept-rebind {','.join(miss)} has no tap_remap record "
+                  f"(plan tap_remap[{tn_}][<tap>] = {{to, from_um}}) in the plan being resolved: nothing written", file=sys.stderr)
+            return 2
     try:
         receipt = _load(receipt_path) if receipt_path else None
     except (OSError, ValueError) as e:

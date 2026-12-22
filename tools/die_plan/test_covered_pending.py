@@ -1562,3 +1562,34 @@ def test_accepting_one_tap_does_not_excuse_another():
 def test_accept_rebind_is_a_loosening_and_must_be_a_name_list():
     assert R.loosened({"accept_rebind": ["clk_t40"]}) and not R.loosened({"accept_rebind": []})
     assert R.bounds_problems({"accept_rebind": "clk_t40"}) and not R.bounds_problems({"accept_rebind": ["clk_t40"]})
+
+
+def _accept_setup(tmp_path, record):
+    bp, pp, inv, rp = setup(tmp_path)
+    raw = json.loads(pp.read_text())
+    if record:
+        raw.setdefault("tap_remap", {}).setdefault("T", {})["clk_t50"] = {"to": "clk_t50", "from_um": [1.0, 2.0]}
+    pp.write_text(json.dumps(raw))
+    table = {str(bp): INV, str(pp): MOVED}
+    return bp, pp, (lambda raw_, path, tn: copy.deepcopy(table[str(path)])), rp
+
+
+def test_accept_rebind_needs_its_tap_remap_record(tmp_path, capsys):
+    bp, pp, inv, rp = _accept_setup(tmp_path, record=False)
+    out = tmp_path / "out.json"
+    kw = dict(bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test")
+    assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN, **kw) == 2
+    assert "has no tap_remap record" in capsys.readouterr().err and not out.exists()
+
+
+def test_accept_rebind_with_the_records_passes_and_is_marked_loosened(tmp_path, capsys):
+    bp, pp, inv, rp = _accept_setup(tmp_path, record=True)
+    raw = json.loads(pp.read_text())
+    raw["tap_remap"]["T"]["clk_t49"] = {"to": "clk_t49", "from_um": [3.0, 4.0]}
+    pp.write_text(json.dumps(raw))
+    table = {str(bp): INV, str(pp): MOVED}
+    inv = lambda raw_, path, tn: copy.deepcopy(table[str(path)])     # noqa: E731
+    out = tmp_path / "out.json"
+    assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test") == 0, capsys.readouterr().err
+    assert json.loads(out.read_text())["covered_resolve_loosened"]["loosened"][0].startswith("accept_rebind")
