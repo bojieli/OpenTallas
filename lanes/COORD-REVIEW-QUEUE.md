@@ -90554,3 +90554,32 @@ WRITTEN: 108 new FITS rows (135 FITS units, 27 already written from b07-b10), ba
 - 2026-12-22 01:33 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797932005 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-22 01:34 PST FLEET-FIX epyc8 waiters stopped (COORD authorised), exact pid after ps: 2236558 ppid 1 etimes 1361208 (15.75 d) bash -c cd .../SVC-ARRIVAL/fable/ladder; until grep -qh ^RUN gen9_*.log ... ; 3724068 ppid 1 etimes 1359769 bash -c cd .../ladder; until [ $(grep -l LADDER-GEN DONE gens_*.log | wc -l) -ge 3 ]; do sleep 15; done ...; both killed, verified gone (alive=0). Earlier today also, by exact pid after ps: 10 stale KV-AREA c5land tail -F followers on epyc8 (347350 616456 929530 1223039 1410247 2962847 3736728 4070814 4091260 4121696, each a plain tail -n.. -F on a c5land log, logs unwritten 255 h, parents bash -c monitor loops that ended with them), and my own stuck greps (hub 280650, 482469; epyc8 1099798). Gate-copy deletes still running; GB per path follows.
 - 2026-12-22 01:34 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-2571907-1797922304 on tolerant-swine: rc=1 after 9754 s, ended 01:34:16, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/colmdrc_p6/col_h9_r0_p6__t1__pv8241ebb8/run.log, cmd: --mem 160 --threads 8 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/colmdrc_p6/col_h9_r0_p6__t1__pv8241ebb8 -- python | class=VERDICT-FAIL cause=OT-RUN-EVIDENCE ./run.log: MDRC_RECORD FAIL {"design": "col_h9_r0_p6__t1__pv8241ebb8", "why": "34 new markers  | evidence=./run.log: ot-run: -> localhost ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5ae17b0f3a4c (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2571907-1797922304 after 1 s ./run.log: NET-WITNE
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 Lef58EolKeepOut windowed experiment, RESULT. FALSIFIER HIT (positive control), STOPPED. Evidence only; no credit, no ledger.
+Ran 09:30-09:35Z on epyc14 SIGN-QC-HEAD-R2/eolwin/<unit>.
+  - merged.gds sha16: hd_spn db1082d9c709493c, hd_st_turn 2797d7dbda8f988f, cbf_q11 df3f311b3c7bab32, coll_ft cd7b6913c7039964, sle_fe_v3 e7e2c54e63e982ff.
+  - Readout = deck items within 0.1 um of the box.
+  - Coordinates verified: 2 marker-layer shapes touch every marker box in its window, so the wrong-coordinate falsifier is not hit.
+| unit | marker (router class) | deck at marker box | deck at control box (+-20 um) | seeded positive control |
+|---|---|---|---|---|
+| hd_spn | E0 M2 single-net cover 0.00 | ACTIVE.LUP.1 only | ACTIVE.LUP.1 | M2: RED (M2.S.2, M2.S.6, M2.W.1) |
+| hd_st_turn | E0 M2 single-net | ACTIVE.LUP.1, V1.S.4 | ACTIVE.LUP.1 | M2: NOT RED (LIG.S.4-5, V1.S.4, V5.M6.AUX.2 only) |
+| cbf_q11 | E0 M6 two-net | V5.M6.AUX.2 | clean | M6: RED (M6.S.1, M6.AUX.3) |
+| coll_ft__cla4a25d77 | E0 M2 two-net | clean | clean | M2: NOT RED (V1/V2/V4 AUX.2 only) |
+| coll_ft__cla4a25d77 | E1 M2 single-net | ACTIVE.LUP.1 | ACTIVE.LUP.1 | (same seed) |
+| sle_fe_v3 | E0 M2 single-net | clean | clean | M2: NOT RED (V1/V2/V4 AUX.2 only) |
+| sle_fe_v3 | E1 M6 two-net | ACTIVE.LUP.1, V5.M6.AUX.2 | ACTIVE.LUP.1 | (seed was M2) |
+READING:
+  - No M2.* or M6.* deck category at any of the 7 router EOL markers. The deck has no EOL keep-out rule.
+  - Extra items vs control:
+    - hd_st_turn: V1.S.4.
+    - cbf_q11 and sle_fe_v3 E1: V5.M6.AUX.2, the platform rule documented as checking the wrong axis.
+  - Geometry classes:
+    - 4 of 7 markers are the same: single-net "own-metal cover 0.00", a 9 x 18 nm box on M2 (hd_spn, hd_st_turn, coll_ft E1, sle_fe_v3 E0).
+    - 3 of 7 are two-net keep-outs (cbf_q11 M6, coll_ft E0 M2, sle_fe_v3 E1 M6).
+FALSIFIER HIT: the M2 positive control did not go red in 3 of the 4 units that seeded M2. So the "no M2 deck hit" readings are validated only for hd_spn, and the M6 reading only for cbf_q11.
+  - Probable cause, my design error: the seed sits at the window centre, which is the marker itself. The bars overlap real M2 there and merge with it (only via-AUX categories appear) instead of forming an isolated sub-minimum gap.
+  - Fix (NOT run; awaiting COORD go): seed into an M2-free spot of the window, or into an empty copy.
+OWNER CLASS QUESTION (proposal; numbers once the control is fixed):
+  - "A router Lef58EolKeepOut marker at which the windowed platform deck shows no M2-M6 spacing or width category (control red, pair-free control comparable) is a router-only EOL rule (the tech-LEF LEF58 keep-out), not a sign-off DRC: count."
+  - Scope if adopted: the 63 Lef58EolKeepOut-only signed HEAD+QC units. Today validated for 2 of 5 units (hd_spn, cbf_q11); 3 need the re-seeded control.
+Evidence: epyc14 eolwin/<unit>/verdicts.tsv, boxes.tsv, win/*.lyrdb; scripts eol_unit.sh, eol_prep.py, eol_seed.py, boxmetal.py.
