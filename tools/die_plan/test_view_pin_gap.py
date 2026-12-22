@@ -120,3 +120,21 @@ def test_strict_guard_exit_codes(tmp_path):
     assert G.main([str(tmp_path)]) == 0                       # report only
     assert G.main([str(tmp_path), "--strict"]) == 1           # guard: pair a-b stops
     assert G.main([str(tmp_path), "--strict", "--min", "M7=0.001"]) == 0
+def test_tech_spacing_never_lowers_the_directional_minimum(tmp_path):
+    # PR-REVIEW-3: tech plain SPACING 0.032 must not turn M7 y 40 nm into 32 nm: a 36 nm tip-to-tip pair is still reported
+    tech = tmp_path / "tech.lef"
+    tech.write_text("LAYER M7\n  TYPE ROUTING ;\n  SPACING 0.032 ;\nEND M7\n")
+    lef = LEF.replace("RECT 2.104 7.067 2.184 7.499", "RECT 2.104 7.089 2.184 7.499")      # a-b gap 0.036
+    (tmp_path / "v" / "t").mkdir(parents=True)
+    (tmp_path / "v" / "t" / "m.lef").write_text(lef)
+    out = tmp_path / "o.json"
+    assert G.main([str(tmp_path / "v"), "--tech", str(tech), "--out", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert r["pairs"] == 1 and r["detail"][0]["gap_um"] == 0.036 and r["rules_um"]["M7"] == [0.032, 0.04]
+
+
+def test_pin_on_a_layer_without_a_rule_stops(tmp_path):
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "m.lef").write_text(LEF.replace("LAYER M7 ;\n        RECT 2.104 7.6", "LAYER M11 ;\n        RECT 2.104 7.6"))
+    assert G.main([str(tmp_path)]) == 2
+    assert G.main([str(tmp_path), "--min", "M11=0.05"]) == 0

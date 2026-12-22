@@ -6,7 +6,7 @@ closer than the deck minimum are a defect of the block's pin placement that the 
 (the merged-DRC tool copies every pin shape to drawing metal, where the deck flags the pair).
 The minimum is DIRECTIONAL (asap7.lydrc): side by side in x the x value applies, tip to tip in y the y value (M7: 32 nm in x,
 40 nm in y; M4 40x/24y; M5 24x/40y; M6 40x/32y; M8/M9 40; M1-M3 18).  A corner pair uses the value of the axis with the larger gap.
---tech supplies a plain SPACING for the layers it names (isotropic, it replaces both values of a layer that it names); a tech file
+--tech supplies a plain SPACING for the layers it names; it can only RAISE the directional minimum (never lower the 40 nm of M7 in y); a tech file
 that gives no plain SPACING for any M layer, an unknown --types name, a layer without a rule value or an unreadable view STOP the run
 (exit 2): a silent '0 pairs' would be read as clean.  Only SIGNAL / CLOCK pins are compared (USE POWER / GROUND skipped).
 Exit 0 = ran and read at least one view (pairs are only reported), 2 = input problem; with --strict (GUARD) exit 1 when a pair exists.
@@ -126,8 +126,9 @@ def build_rules(tech, mins):
         sp = {L: v for L, v in tech_spacing(tech).items() if L.startswith("M") and L[1:].isdigit()}
         if not sp:
             raise InputError(f"--tech {tech}: no plain SPACING for any M layer; refusing to run with an empty table")
-        for L, v in sp.items():
-            rules[L] = (v, v)
+        for L, v in sp.items():          # a tech SPACING can only RAISE a directional minimum (M7 keeps 40 nm in y whatever the plain value)
+            x, y = rules.get(L, (0.0, 0.0))
+            rules[L] = (max(x, v), max(y, v))
     for kv in mins:
         k, _, v = kv.partition("=")
         vals = [float(x) for x in v.split(",") if x]
@@ -161,6 +162,9 @@ def main(argv=None):
             except OSError as e:
                 raise InputError(f"cannot read {f}: {e}")
             n += 1
+            missing = sorted({r[1] for r in rows if re.fullmatch(r"M\d+", r[1]) and r[1] not in rules})
+            if missing:
+                raise InputError(f"{f}: signal pins on metal layer(s) {missing} that have no gap rule (add --min LAYER=x_um,y_um): refusing a silent pass")
             found += [dict(type=t, pin_a=p, pin_b=q, layer=L, gap_um=g, rect_a=ra, rect_b=rb, kind=k, min_um=mn)
                       for p, q, L, g, ra, rb, k, mn in check(rows, rules)]
         if n == 0:
