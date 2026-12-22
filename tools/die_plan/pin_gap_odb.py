@@ -183,10 +183,20 @@ def main():
         return 0
     before_fp, before_pins, before_groups, ap_before = fingerprint(blk), pin_rows(blk), pin_groups(blk), access_points(blk)
     rep["access_points_before"] = ap_before
+    allow_drop = os.environ.get("ALLOW_AP_DROP") == "1"
     if ap_before is None:
         rep["access_points_note"] = "NOT COVERED: this OpenROAD build has no dbBPin.getAccessPoints; the rebuilt BPin carries none"
-    elif ap_before:
-        rep["refused"] = f"{ap_before} BPin access point(s) in the database: rebuilding the BPin would drop them (not preserved by this tool)"
+    drop = []                                   # access points OF THE EDITED BPIN: rebuilding it drops them
+    for bt in blk.getBTerms():
+        if bt.getNet() and bt.getNet().getName() == edit["net"]:
+            for bp in bt.getBPins():
+                if any(b.getTechLayer().getName() == layer and [b.xMin(), b.yMin(), b.xMax(), b.yMax()] == edit["old"] for b in bp.getBoxes()):
+                    for ap in bp.getAccessPoints():
+                        drop.append({"point": list(ap.getPoint()), "layer": ap.getLayer().getName() if ap.getLayer() else None})
+    rep["access_points_of_edited_bpin_dropped"] = drop
+    if drop and not allow_drop:
+        rep["refused"] = (f"the edited BPin carries {len(drop)} access point(s); rebuilding it drops them (this tool cannot copy them). "
+                          "Re-run with ALLOW_AP_DROP=1 only if COORD accepts the loss (derived router data; the list is in the report)")
         json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
         print("REFUSE:", rep["refused"])
         return 3
@@ -228,8 +238,8 @@ def main():
                other_categories_equal=before_fp == after_fp, n_pin_boxes=[len(before_pins), len(after_pins)],
                bpin_grouping_as_expected=sorted(exp) == sorted(got), access_points_after=access_points(blk2))
     ok = (before_fp == after_fp and len(rem) == 1 and len(add) == 1 and list(rem[0][2:]) == edit["old"] and list(add[0][2:]) == edit["new"]
-          and rep["bpin_grouping_as_expected"] and rep["access_points_after"] == ap_before)
-    rep["verdict"] = "ONLY_ONE_BPIN_BOX_CHANGED" if ok else "DIFF_NOT_CLEAN"
+          and rep["bpin_grouping_as_expected"] and (ap_before is None or rep["access_points_after"] == ap_before - len(drop)))
+    rep["verdict"] = ("ONLY_ONE_BPIN_BOX_CHANGED" + (f"_APS_DROPPED:{len(drop)}" if drop else "")) if ok else "DIFF_NOT_CLEAN"
     if ok:
         os.rename(tmp, out)             # the new database appears under its name only after a clean comparison
     else:
