@@ -2523,6 +2523,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-22 12:10:39	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1e5219ea_1222054641/gen/slw_su_l0__cl1e5219ea:route	0	967	no	-
 2026-12-22 12:11:50	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/slw_su_l0__cl1a1c1f8f_1222054531/gen/slw_su_l0__cl1a1c1f8f:route	0	1147	no	-
 2026-12-22 12:25:45	mighty-parakeet	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/hgi_v1_cl42_1222/work/gen/kv3_hgi_v1__cl42bc8b12:cts	0	666	no	-
+2026-12-22 12:39:49	tolerant-swine	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_su_l0__cl7a55c676_1222054435/gen/sle_su_l0__cl7a55c676:route	124	1840	yes	-
 2026-12-22 17:48:07	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1816	yes	-
 2026-12-22 18:18:17	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1810	yes	-
 2026-12-22 18:31:08	helped-puma	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57p_m11/gen/ot_s81sl_leaf__t57:cts	0	1620	no	-
