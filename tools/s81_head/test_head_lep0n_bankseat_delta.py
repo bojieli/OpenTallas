@@ -121,7 +121,9 @@ def test_macros_and_seats_are_legal(out):
 def test_arm_a_changes_no_parameter_and_nothing_outside_sites_and_seats():
     plan, _ = D.apply(RAW, "A", SPOTS)
     a, b = row(RAW), row(plan)
-    assert a["contents"] == b["contents"] and a["outline_um"] == b["outline_um"] and a["clock"]["taps"] == b["clock"]["taps"]
+    assert a["contents"] == b["contents"] and a["outline_um"] == b["outline_um"] 
+    assert [x for x in a["clock"]["taps"] if x.get("kind") != "core"] == [x for x in b["clock"]["taps"] if x.get("kind") != "core"]
+    assert a["clock"]["landing_contract"].get("pins") == b["clock"]["landing_contract"].get("pins")
     assert a["clock"]["landing_contract"]["native_stage_groups"]["contents"] == b["clock"]["landing_contract"]["native_stage_groups"]["contents"]
     assert [g["prefix"] for g in a["clock"]["landing_contract"]["native_stage_groups"]["groups"]] == \
            [g["prefix"] for g in b["clock"]["landing_contract"]["native_stage_groups"]["groups"]]
@@ -227,3 +229,17 @@ def test_a_seat_partly_under_a_macro_passes_only_while_its_cells_fit():
     assert D.seat_gate(t) == []
     g["rect_um"][0] += 1.0                                                                     # 39 um2 less: no longer
     assert [b["tag"] for b in D.seat_gate(t)] == ["stage:wdq_bank0"]
+
+
+def test_core_tap_pins_are_the_as_built_ones_and_no_other_tap_moves():
+    """Interface freeze 12-22: clk_c0 / clk_c1 of the counted database sit at (544.35, 1097.50) / (527.01, 518.18)."""
+    old = {x["name"]: x["xy"] for x in row(RAW)["clock"]["taps"]}
+    for arm in "AB":
+        new = {x["name"]: x["xy"] for x in row(D.apply(RAW, arm, SPOTS)[0])["clock"]["taps"]}
+        assert new["u_rg0.u_pair.clk"] == [544.352, 1097.504] and new["u_rg3.u_pair.clk"] == [527.008, 518.176]
+        assert {k for k in old if old[k] != new[k]} == {"u_rg0.u_pair.clk", "u_rg3.u_pair.clk"} and set(old) == set(new)
+        # each core tap within 60 um of its pair (the plan sites were 450 um away)
+        t = row(D.apply(RAW, arm, SPOTS)[0])
+        for h in t["hard_cores"]:
+            if h["inst"].endswith("u_pair"):
+                assert gap(rect(h), new[h["inst"] + ".clk"] * 2) <= 60.0

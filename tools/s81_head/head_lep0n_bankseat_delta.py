@@ -80,6 +80,10 @@ ASBUILT_SITES = {
     'u_rg3.u_txl.g_tx[3].g_safe_write.u_m.g_bank[2].u_m': [442.332, 825.132],
 }
 
+# The two core clock tap pins as built (counted database 9c649b1d45d5, io.tcl of the 12-08 kit as patched 12-09): the kit plan
+# still names the pre-growth sites (499.44, 648.0) / (489.84, 648.0), 450 um from the pairs.  These are PINS of the block:
+# with them the generated pin script equals the counted database on all 6,931 signal pins (COORD interface freeze 12-22).
+ASBUILT_CORE_TAPS = {'u_rg0.u_pair.clk': [544.352, 1097.504], 'u_rg3.u_pair.clk': [527.008, 518.176]}
 RXP = 'u_core.u.u_lep.u.g_rx[%d]'
 RX_BANK = RXP + '.g_sa.g_true_sram.u_rx_mem.g_bank[%d].u_m'
 TX_BANK = 'u_rg%d.u_txl.g_tx[%d].g_safe_write.u_m.g_bank[%d].u_m'
@@ -333,6 +337,16 @@ def apply(raw, arm, spots):
                 rec['sites'].append(dict(inst=h['inst'], old=h['origin_um'], new=new))
                 h['origin_um'] = list(new)
     need(not left, f'ASBUILT_SITES rows without a hard_cores row: {sorted(left)}')
+    left = dict(ASBUILT_CORE_TAPS)
+    rec['core_taps'] = []
+    for tap in t['clock']['taps']:
+        if tap.get('kind') == 'core':
+            need(tap['name'] in left, f'core tap {tap["name"]} has no as-built site')
+            new = left.pop(tap['name'])
+            if tap['xy'] != new:
+                rec['core_taps'].append(dict(name=tap['name'], old=tap['xy'], new=new))
+                tap['xy'] = list(new)
+    need(not left, f'ASBUILT_CORE_TAPS without a core tap row: {sorted(left)}')
     # 2. bank-side seats
     moved = set()
     rx = {(L, b): 'rxbank_l%db%d' % (L, b) for L in range(4) for b in range(NBANK)}
