@@ -6,7 +6,7 @@ Window (RTL-derived: repo bench rtl/test/meso/ca at 1 ps, half-cycle-chain sim w
                              d = arrival(receiver clk at the ring) - arrival(writer edge of word 0 at the ring), ps
     PASS iff (GUARD_LO + 0.5) T < L < (GUARD_HI - 0.5) T, minus the aperture ap on both sides.
     RTL parameter rules (ot_dp_clk_landing_ca $fatal): DEPTH a power of two >= 4, 0 <= GUARD_LO, GUARD_LO + 2 <= GUARD_HI <= DEPTH;
-    defaults GUARD_LO 0, GUARD_HI DEPTH -> D4 0.5..3.5 T, D8 0.5..7.5 T.  Optional TSV columns guard_lo / guard_hi per instance.
+    defaults GUARD_LO 0, GUARD_HI DEPTH -> D4 0.5..3.5 T, D8 0.5..7.5 T.  Optional TSV columns guard_lo / guard_hi per instance; optional `wreg` (0/1): effective K = tie - wreg (see run()).
     K: the ring takes KM = K mod 2^(log2 DEPTH + 4) (D4 64, D8 128); the tie holds K in [-KNT/2, KNT/2).  A K outside that range is
     REFUSED (UNKNOWN), never reduced silently (K 64 with A -64 would read at K 0, true lag -64 T).
     Outside the window the ring raises its sticky fault (or ready never comes), never silent wrong data -- except the 2*DEPTH*... alias
@@ -209,7 +209,17 @@ def run(rows, lag, T, ap, mode="ring"):
             c = dict(status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None,
                      why="depth / K / guards are not integers in the TSV")
         else:
-            c = classify(depth, k, lag.get(r["port"]), T, ap, glo, ghi)
+            wr = num(r["wreg"]) if r.get("wreg") not in (None, "") else 0
+            if wr not in (0, 1):
+                c = dict(status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None, why="wreg must be 0 or 1")
+            else:
+                # WREG=1 starts the writer one fclk edge late (== the WREG=0 ring fed through one flop, results/dh58_turnb_1103/wreg_equiv):
+                # the tie is K_plan + 1, so with A counted from the undelayed start origins the effective K is tie - wreg.
+                kk = k - wr
+                if wr and not strap_range(depth)[0] <= k <= strap_range(depth)[1]:
+                    c = dict(status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None, why="tie outside strap range")
+                else:
+                    c = classify(depth, kk, lag.get(r["port"]), T, ap, glo, ghi)
         c.update(port=r["port"], depth=depth, k=k)
         out.append(c)
     return out
