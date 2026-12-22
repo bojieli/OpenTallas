@@ -88482,3 +88482,4 @@ insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-o
 ## Other open PRs
 #606 round 3 (3826a6d287fc), #611 (101f15a7c77f), #612 round 2 (155548bc543c), #613 (b636ad29fd1f), #615 (7d056de43961), #617 (path_respace empty bank).
 - OPS-LANE 19:59 PST trend: epyc10 scratch2 590596 MB (floor 50 GB), epyc14 scratch2 1406429 MB (floor 150 GB).
+- 2026-12-21 20:00 PST FLEET epyc8 disk 20:00 PST: 98% used, 186 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
