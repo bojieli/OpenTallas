@@ -302,13 +302,13 @@ def test_resolve_clears_pending_only_when_every_invariant_holds(tmp_path, capsys
 
 
 @pytest.mark.parametrize("what,mutate,word", [
-    ("tap binding", lambda a: a["binding"].update({"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"]}), "TAPS"),
-    ("relay binding", lambda a: a["binding"].update({"clk_t49": ["s0", "s1", "s2", "relay:rst_rl_1"], "clk_t50": ["s3", "s4"]}), "TAPS"),
+    ("one data sink rebound", lambda a: a["binding"].update({"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"]}),
+     "TAPS"),
     ("tap names", lambda a: a.update(taps=["clk_t50", "clk_t49"]), "TAPS"),
     ("sink count", lambda a: a.update(sinks=6), "TAPS"),
-    ("relay sink count", lambda a: a.update(relay_sinks=2), "TAPS"),
-    ("reset depth", lambda a: a.update(reset_depth=5), "DEPTH"),
-    ("relay count", lambda a: a.update(relays=734), "RELAYS"),
+    ("reset depth + 1", lambda a: a.update(reset_depth=5), "DEPTH"),
+    ("relay count -10.1 %", lambda a: a.update(relays=660), "RELAYS"),          # 735 x 0.90 = 661.5
+    ("relay count +15.1 %", lambda a: a.update(relays=846), "RELAYS"),          # 735 x 1.15 = 845.25
 ])
 def test_resolve_refuses_a_broken_invariant(tmp_path, capsys, what, mutate, word):
     bp, pp, inv, rp = setup(tmp_path, mutate=mutate)
@@ -498,7 +498,17 @@ def test_real_solver_on_kv3_pv_v3():
     ck["sink_sites_um"] = list(ck.get("sink_sites_um") or []) + [[10.0, 10.0]]
     inv2 = R.invariants(raw2, str(KV_PLAN), "kv3_pv_v3")
     assert inv2["sinks"] == inv["sinks"] + 1
-    assert any(x.startswith("TAPS sink count") for x in R.invariant_problems(inv, inv2))
+    assert any(x.startswith("TAPS data sink count") for x in R.invariant_problems(inv, inv2))
+    # COORD 12-22 on real data: one hard core moved alone re-solves the reset tree (relays re-sited / added, relay sinks
+    # rebound, no data sink rebound); within the bounds that passes, and every changed relay is listed
+    raw3 = copy.deepcopy(raw)
+    h = next(x for x in raw3["partition_types"]["kv3_pv_v3"]["hard_cores"] if x["inst"] == "pvg0_p1")
+    h["origin_um"] = [h["origin_um"][0], round(h["origin_um"][1] + 27.0, 6)]
+    inv3 = R.invariants(raw3, str(KV_PLAN), "kv3_pv_v3")
+    d = R.invariant_diff(inv, inv3)
+    assert inv3["relays"] != inv["relays"] and d["data_sinks_rebound"] == 0 and d["relay_sinks_rebound"] > 0
+    assert len(d["relays_changed"]) == d["relays_added_n"] + d["relays_removed_n"] + d["relays_resited_n"] > 0
+    assert R.invariant_problems(inv, inv3) == []                       # measured: 209 -> 226 relays (+8.1 %), depth 12 -> 12
 
 
 def test_chain_order_and_station_ops(tmp_path):
@@ -516,8 +526,8 @@ def test_chain_order_and_station_ops(tmp_path):
 
 
 def test_refusal_detail_names_rebound_sinks_and_relay_changes(tmp_path, capsys):
-    def mutate(a):
-        a["binding"].update({"clk_t49": ["s0", "s1", "s2", "relay:rst_rl_1"], "clk_t50": ["s3", "s4"]})
+    def mutate(a):                                                     # one DATA sink rebound (refuses) + a relay rebind
+        a["binding"].update({"clk_t49": ["s0", "s1", "relay:rst_rl_1"], "clk_t50": ["s2", "s3", "s4"]})
         a["relays"] = 736
     bp, pp, inv, rp = setup(tmp_path, mutate=mutate)
     base = inv
@@ -528,8 +538,74 @@ def test_refusal_detail_names_rebound_sinks_and_relay_changes(tmp_path, capsys):
         return d
     assert res(pp, bp, tmp_path / "o.json", inv2, rp) == 1
     err = capsys.readouterr().err
-    assert "DETAIL (not a separate check) sinks rebound 1 (data 0, relay 1)" in err
-    assert "['relay:rst_rl_1', 'clk_t50', 'clk_t49']" in err and "relays +1 -0 re-sited 1" in err and "rst_rl_9" in err
+    assert "TAPS 2 tap(s) bound to another DATA sink set" in err
+    assert "DETAIL (not a separate check) sinks rebound 2 (data 1, relay 1)" in err
+    assert "['s2', 'clk_t49', 'clk_t50']" in err and "relays +1 -0 re-sited 1" in err and "rst_rl_9" in err
+
+
+# ------------------------------------------------------------------------------------------------ COORD ruling 12-22 (option c)
+def relay_inv(n, depth=4, names=None, relay_sinks=None):
+    """invariants with n named relays u_rl_000.. and the relay sinks bound to clk_t50 (data sinks as INV)"""
+    names = names if names is not None else [f"u_rl_{i:03d}" for i in range(n)]
+    d = copy.deepcopy(INV)
+    d.update(relays=n, reset_depth=depth, relay_sites={k: [float(i), 1.0] for i, k in enumerate(names)},
+             relay_depth={k: 1 + i % depth for i, k in enumerate(names)}, relay_sinks=n if relay_sinks is None else relay_sinks)
+    d["binding"] = {"clk_t49": ["s0", "s1", "s2"], "clk_t50": ["s3", "s4"] + [f"relay:{k}" for k in names]}
+    return d
+
+
+@pytest.mark.parametrize("n1,ok", [(900, True), (899, False), (1150, True), (1151, False), (1000, True)])
+def test_relay_count_bounds_are_inclusive_at_minus_10_and_plus_15_percent(n1, ok):
+    probs = R.invariant_problems(relay_inv(1000), relay_inv(n1))
+    assert (probs == []) is ok, probs
+    if not ok:
+        assert probs[0].startswith("RELAYS reset relay count 1000 -> ") and "first offending relay: u_rl_" in probs[0]
+
+
+def test_relay_count_first_offender_is_named():
+    few = R.invariant_problems(relay_inv(1000), relay_inv(899))         # u_rl_899.. removed: the first is u_rl_899
+    assert "first offending relay: u_rl_899 (removed)" in few[0]
+    many = R.invariant_problems(relay_inv(1000), relay_inv(1151))       # u_rl_1000.. added
+    assert "first offending relay: u_rl_1000 (added)" in many[0]
+
+
+def test_depth_may_not_grow_and_the_deepest_relay_is_named():
+    b, a = relay_inv(100, depth=4), relay_inv(100, depth=5)
+    probs = R.invariant_problems(b, a)
+    assert len(probs) == 1 and probs[0].startswith("DEPTH reset tree depth 4 -> 5 (may not grow); first offending relay: u_rl_")
+    deep = sorted(k for k, v in a["relay_depth"].items() if v > 4)
+    assert probs[0].endswith(deep[0])
+    assert R.invariant_problems(b, relay_inv(100, depth=3)) == []          # shallower is fine
+    assert R.invariant_problems(b, a, {"depth_may_grow": True}) == []    # CLI override
+
+
+def test_relay_rebind_and_a_stable_tap_names_freeze_do_not_refuse_taps():
+    b = relay_inv(100)
+    moved = copy.deepcopy(b)                                           # relays re-solved onto the other tap
+    moved["binding"] = {"clk_t49": ["s0", "s1", "s2", "relay:u_rl_000"], "clk_t50": ["s3", "s4"] + [f"relay:u_rl_{i:03d}" for i in range(1, 100)]}
+    assert R.invariant_problems(b, moved) == []
+    frozen = relay_inv(100, relay_sinks=0)                             # tap_mode explicit: no relay sinks in the binding
+    frozen["binding"] = {"clk_t49": ["s0", "s1", "s2"], "clk_t50": ["s3", "s4"]}
+    assert R.invariant_problems(b, frozen) == []
+
+
+def test_bounds_have_one_home_and_cli_overrides(tmp_path, capsys):
+    assert (R.RELAY_COUNT_MIN_FRAC, R.RELAY_COUNT_MAX_FRAC, R.DEPTH_MAY_GROW) == (0.90, 1.15, False)
+    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False}
+    assert R.invariant_problems(relay_inv(1000), relay_inv(899), {"relay_count_min_frac": 0.80}) == []
+    bp, pp, _inv, rp = setup(tmp_path)
+    table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
+    inv = lambda raw, path, tn: copy.deepcopy(table[str(path)])         # noqa: E731
+    args = ["verify", str(pp), "--before", str(bp), "--receipt", str(rp)]
+    assert R.main(args, inv=inv, dn=NO_DN) == 1
+    assert "outside [0.9, 1.15]" in capsys.readouterr().err
+    out = tmp_path / "o.json"
+    assert R.main(args + ["--relay-count-min-frac", "0.85", "--out", str(out)], inv=inv, dn=NO_DN) == 0
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    assert rc["report"]["invariants"]["bounds"]["relay_count_min_frac"] == 0.85
+    ch = rc["report"]["invariants"]["diff"]["relays_changed"]
+    assert len(ch) == 101 and {c["kind"] for c in ch} == {"removed"}       # every changed relay listed, not a sample
+    assert ch[0] == {"name": "u_rl_899", "kind": "removed", "before_xy": [899.0, 1.0], "after_xy": None}
 
 
 def test_run_executes_the_chain_then_verifies(tmp_path, capsys):

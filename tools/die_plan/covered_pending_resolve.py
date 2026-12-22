@@ -44,9 +44,16 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           binned data + control sinks) plus, for a type that is not hard and not tap_mode explicit, the reset relays of
           reset_tree.for_type.  One difference from tap_sinks: the tap list is schema.tap_grid (the bind's port list; tap_sinks'
           _sites exists only for explicit / grid+explicit types).  A data sink is identified by its index in sink_sites (record
-          position: a sink that moved with a station keeps its identity; the count must be equal), a relay by its name;
-  DEPTH   reset tree depth equal (reset_tree.for_type(...)["depth"], the field reset_tree.summary reports);
-  RELAYS  reset relay count equal (len(reset_tree.for_type(...)["relays"]), reset_tree.summary "relays"; P18c 735 -> 734);
+          position: a sink that moved with a station keeps its identity; the count must be equal), a relay by its name.
+          COORD ruling 12-22 (option c): the DATA-sink binding is strict (same tap names and order, same data-sink count, every
+          tap bound to the same data sinks); reset relay sinks are not judged here but under RELAYS / DEPTH (a hard-core move
+          re-solves the reset tree; a --stable-tap-names freeze to tap_mode explicit drops relays from the binding);
+  RELAYS  the reset tree may re-solve: relay count (len(reset_tree.for_type(...)["relays"]), reset_tree.summary "relays") within
+          [RELAY_COUNT_MIN_FRAC, RELAY_COUNT_MAX_FRAC] = [0.90, 1.15] x BEFORE's count; outside refuses, naming the first
+          offending relay (the first removed / added name); every changed relay (added / removed / re-sited, before / after
+          xy) is listed in the receipt (report.invariants.diff.relays_changed);
+  DEPTH   reset-tree depth (reset_tree.for_type(...)["depth"]) <= BEFORE's (DEPTH_MAY_GROW False), the first relay deeper than
+          BEFORE's depth named.  The three bounds are module constants with CLI overrides (receipted);
   DERIVEDNAME  plan_gate_pre's DERIVEDNAME (derived_drop.findings, scope T, base BEFORE, via apply_hard_core_move_override
           .derivedname_lines) re-run on the resolved plan: ANY FAIL DERIVEDNAME line, any "not checked" line and a budget summary
           with types not checked refuse (the move tool deferred its "not checked" lines to here).  Stricter than the move tool,
@@ -69,6 +76,14 @@ sys.path.insert(0, str(HERE))  # -I drops the script dir
 import apply_hard_core_move_override as HC  # noqa: E402
 
 SCHEMA = "opentallas.covered_pending_resolve.v1"
+# COORD ruling 12-22 (option c, bounded): data-sink tap binding stays strict; the reset tree may re-solve within these bounds,
+# judged against the ORIGINAL (BEFORE) plan.  The ONE place the bounds live; --relay-count-min-frac / --relay-count-max-frac /
+# --depth-may-grow override them per run (defaults = these constants) and the receipt records the values used.
+RELAY_COUNT_MIN_FRAC = 0.90      # relay count >= 90 % of BEFORE's (-10 %)
+RELAY_COUNT_MAX_FRAC = 1.15      # relay count <= 115 % of BEFORE's (+15 %)
+DEPTH_MAY_GROW = False           # reset-tree depth <= BEFORE's
+BOUNDS = {"relay_count_min_frac": RELAY_COUNT_MIN_FRAC, "relay_count_max_frac": RELAY_COUNT_MAX_FRAC,
+          "depth_may_grow": DEPTH_MAY_GROW}
 CHAIN = (("tap", "added_tap_recentre.py"), ("start_stage", "kv_start_corridor_event.py"), ("station", "station_move.py"))
 EPS = 1e-6
 
@@ -117,7 +132,8 @@ def reset_shape(raw, plan_path, tn):
     import reset_tree as RT
     T = RT.for_type(S.Plan(raw, plan_path), tn)
     return {"reset_depth": T["depth"], "relays": len(T["relays"]),
-            "relay_sites": {str(r["name"]): [round(float(v), 3) for v in r["xy"]] for r in T["relays"]}}
+            "relay_sites": {str(r["name"]): [round(float(v), 3) for v in r["xy"]] for r in T["relays"]},
+            "relay_depth": {str(r["name"]): r.get("depth") for r in T["relays"]}}
 
 
 def invariants(raw, plan_path, tn):
@@ -128,25 +144,44 @@ def invariants(raw, plan_path, tn):
     return out
 
 
-def invariant_problems(b, a):
-    """the TAPS / DEPTH / RELAYS lines of BEFORE invariants b vs resolved invariants a"""
+def _data(binding):
+    """the data-sink part of a binding ({tap: sorted data sink ids}); reset relay sinks (relay:<name>) are judged by RELAYS"""
+    return {n: sorted(s for s in v if not str(s).startswith("relay:")) for n, v in (binding or {}).items()}
+
+
+def invariant_problems(b, a, bounds=None):
+    """the TAPS / DEPTH / RELAYS lines of BEFORE invariants b vs resolved invariants a (COORD ruling 12-22, option c):
+    TAPS   strict: same tap names in the same order, same data-sink count, every tap bound to the same DATA sinks.  Reset relay
+           sinks are not judged here (a re-solved relay may re-bind; a tap_mode explicit freeze drops them from the binding);
+    RELAYS relay count within [min_frac, max_frac] x BEFORE's count, the first offending relay named;
+    DEPTH  reset-tree depth <= BEFORE's (unless depth_may_grow), the first relay deeper than BEFORE's depth named."""
+    bd = dict(BOUNDS, **(bounds or {}))
     out = []
     if a["taps"] != b["taps"]:
         gone, new = sorted(set(b["taps"]) - set(a["taps"])), sorted(set(a["taps"]) - set(b["taps"]))
         out.append(f"TAPS tap names differ from BEFORE: removed {gone[:8]}, added {new[:8]}"
                    + ("" if gone or new else " (same names, other order)"))
-    if a["sinks"] != b["sinks"] or a.get("relay_sinks") != b.get("relay_sinks"):
-        out.append(f"TAPS sink count {b['sinks']} -> {a['sinks']} (relay sinks {b.get('relay_sinks')} -> {a.get('relay_sinks')}): "
-                   f"the binding cannot be compared sink by sink")
+    if a["sinks"] != b["sinks"]:
+        out.append(f"TAPS data sink count {b['sinks']} -> {a['sinks']}: the binding cannot be compared sink by sink")
     else:
-        moved = sorted(n for n in set(b["binding"]) & set(a["binding"]) if sorted(b["binding"][n]) != sorted(a["binding"][n]))
+        db, da = _data(b["binding"]), _data(a["binding"])
+        moved = sorted(n for n in set(db) & set(da) if db[n] != da[n])
         if moved:
-            out.append(f"TAPS {len(moved)} tap(s) bound to another sink set than on BEFORE: "
-                       + ", ".join(f"{n} ({len(b['binding'][n])} -> {len(a['binding'][n])} sinks)" for n in moved[:8]))
-    if a["reset_depth"] != b["reset_depth"]:
-        out.append(f"DEPTH reset tree depth {b['reset_depth']} -> {a['reset_depth']}")
-    if a["relays"] != b["relays"]:
-        out.append(f"RELAYS reset relay count {b['relays']} -> {a['relays']}")
+            out.append(f"TAPS {len(moved)} tap(s) bound to another DATA sink set than on BEFORE: "
+                       + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
+    rb, ra = b.get("relay_sites") or {}, a.get("relay_sites") or {}
+    n0, n1 = b["relays"], a["relays"]
+    lo, hi = n0 * bd["relay_count_min_frac"], n0 * bd["relay_count_max_frac"]
+    if n1 < lo - 1e-9 or n1 > hi + 1e-9:
+        few = n1 < lo - 1e-9
+        first = sorted(set(rb) - set(ra) if few else set(ra) - set(rb))
+        out.append(f"RELAYS reset relay count {n0} -> {n1} ({(n1 - n0) / n0 * 100 if n0 else float('inf'):+.1f} %) outside "
+                   f"[{bd['relay_count_min_frac']:g}, {bd['relay_count_max_frac']:g}] x BEFORE ({lo:g}..{hi:g}); first "
+                   f"offending relay: {first[0] if first else '(names not available)'} ({'removed' if few else 'added'})")
+    if a["reset_depth"] > b["reset_depth"] and not bd["depth_may_grow"]:
+        deep = sorted(k for k, v in (a.get("relay_depth") or {}).items() if v is not None and v > b["reset_depth"])
+        out.append(f"DEPTH reset tree depth {b['reset_depth']} -> {a['reset_depth']} (may not grow); first offending relay: "
+                   f"{deep[0] if deep else '(no relay depth above ' + str(b['reset_depth']) + ' recorded)'}")
     return out
 
 
@@ -157,7 +192,12 @@ def invariant_diff(b, a, keep=24):
     ta = {s: n for n, v in (a.get("binding") or {}).items() for s in v}
     rebound = sorted((s, tb[s], ta[s]) for s in set(tb) & set(ta) if tb[s] != ta[s])
     rb, ra = b.get("relay_sites") or {}, a.get("relay_sites") or {}
-    return {"sinks_rebound": len(rebound), "relay_sinks_rebound": sum(1 for s, _x, _y in rebound if s.startswith("relay:")),
+    changed = sorted([{"name": k, "kind": "added", "before_xy": None, "after_xy": ra[k]} for k in set(ra) - set(rb)]
+                     + [{"name": k, "kind": "removed", "before_xy": rb[k], "after_xy": None} for k in set(rb) - set(ra)]
+                     + [{"name": k, "kind": "re-sited", "before_xy": rb[k], "after_xy": ra[k]}
+                        for k in set(ra) & set(rb) if ra[k] != rb[k]], key=lambda d: d["name"])
+    return {"relays_changed": changed,                       # COORD 12-22: EVERY changed relay, before / after xy and kind
+            "sinks_rebound": len(rebound), "relay_sinks_rebound": sum(1 for s, _x, _y in rebound if s.startswith("relay:")),
             "data_sinks_rebound": sum(1 for s, _x, _y in rebound if not s.startswith("relay:")),
             "sinks_only_before": len(set(tb) - set(ta)), "sinks_only_after": len(set(ta) - set(tb)),
             "rebound_sample": [list(x) for x in rebound[:keep]],
@@ -302,8 +342,9 @@ def derivedname_problems(clean, plan_path, tn, before_path, tree=None, sidecar=N
 
 
 def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants, receipt=None, chain=(), dn=derivedname_problems,
-           tree=None, sidecar=None):
+           tree=None, sidecar=None, bounds=None):
     """-> (problems, report).  raw: the plan carrying pending_covered (not changed); receipt: the move receipt (dict);
+    bounds: overrides of BOUNDS (the reset re-solve bounds, COORD 12-22);
     chain: run's step records.  inv(raw, plan_path, tn) / dn(clean, plan_path, tn, before_path, tree, sidecar) are the
     invariant solver and the DERIVEDNAME judge (tests inject them)."""
     pc = raw.get("pending_covered")
@@ -334,12 +375,13 @@ def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants,
     except Exception as e:  # noqa: BLE001
         return probs + [f"INVARIANT PLAN could not be computed (a covered point still breaks the tap / reset rules?): "
                         f"{type(e).__name__}: {str(e)[:200]}"], rep
-    rep["invariants"] = {"before": {k: v for k, v in b.items() if k not in ("binding", "relay_sites")},
-                         "after": {k: v for k, v in a.items() if k not in ("binding", "relay_sites")},
+    rep["invariants"] = {"bounds": dict(BOUNDS, **(bounds or {})),
+                         "before": {k: v for k, v in b.items() if k not in ("binding", "relay_sites", "relay_depth")},
+                         "after": {k: v for k, v in a.items() if k not in ("binding", "relay_sites", "relay_depth")},
                          "binding_sha256": [hashlib.sha256(json.dumps(x["binding"], sort_keys=True).encode()).hexdigest()
                                             for x in (b, a)],
                          "diff": invariant_diff(b, a)}
-    ip = invariant_problems(b, a)
+    ip = invariant_problems(b, a, bounds)
     if ip:
         dd = rep["invariants"]["diff"]
         ip.append(f"DETAIL (not a separate check) sinks rebound {dd['sinks_rebound']} (data {dd['data_sinks_rebound']}, relay "
@@ -405,7 +447,7 @@ def _load(p):
 
 
 def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=None, dn=derivedname_problems, tree=None,
-            sidecar=None):
+            sidecar=None, bounds=None):
     """verify plan_path against before_path and the move receipt; on a pass write OUT (pending_covered removed) and its
     receipt.  -> rc"""
     raw, before = _load(plan_path), _load(before_path)
@@ -415,7 +457,7 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
         print(f"COVERED-PENDING-RESOLVE REFUSED: cannot read --receipt: {e}", file=sys.stderr)
         return 2
     probs, rep = verify(before, before_path, raw, plan_path, before_sha=sha256_file(before_path), inv=inv, receipt=receipt,
-                        chain=chain, dn=dn, tree=tree, sidecar=sidecar)
+                        chain=chain, dn=dn, tree=tree, sidecar=sidecar, bounds=bounds)
     for x in probs:
         print(f"   {x}", file=sys.stderr)
     if probs:
@@ -433,8 +475,11 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
                "plan_sha256": sha256_file(plan_path), "out": str(Path(out).resolve()), "out_sha256": sha256_file(out),
                "chain": list(chain), "report": rep}
     Path(str(out) + ".resolve.json").write_text(json.dumps(receipt, indent=1) + "\n")
+    dd = rep["invariants"]["diff"]
     print(f"COVERED-PENDING-RESOLVE OK type={rep['type']} items={len(rep['items'])} id={pc['id'][:12]} out={out} "
-          f"out_sha256={receipt['out_sha256'][:12]}")
+          f"out_sha256={receipt['out_sha256'][:12]} relays {rep['invariants']['before']['relays']} -> "
+          f"{rep['invariants']['after']['relays']} (+{dd['relays_added_n']} -{dd['relays_removed_n']} re-sited "
+          f"{dd['relays_resited_n']}, all in report.invariants.diff.relays_changed)")
     return 0
 
 
@@ -445,6 +490,12 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
     ap.add_argument("--before", required=True)
     ap.add_argument("--receipt", required=True, help="the --defer-covered move receipt (apply_hard_core_move_override OUT.receipt.json)")
     ap.add_argument("--sidecar", help="DERIVEDNAME: the landing sidecar plan_gate_pre passes (judges RESETCHAIN too)")
+    ap.add_argument("--relay-count-min-frac", type=float, default=RELAY_COUNT_MIN_FRAC,
+                    help=f"RELAYS: least relay count as a fraction of BEFORE's (default {RELAY_COUNT_MIN_FRAC}, COORD 12-22)")
+    ap.add_argument("--relay-count-max-frac", type=float, default=RELAY_COUNT_MAX_FRAC,
+                    help=f"RELAYS: largest relay count as a fraction of BEFORE's (default {RELAY_COUNT_MAX_FRAC}, COORD 12-22)")
+    ap.add_argument("--depth-may-grow", action="store_true", default=DEPTH_MAY_GROW,
+                    help=f"DEPTH: allow a reset-tree depth above BEFORE's (default {DEPTH_MAY_GROW}, COORD 12-22)")
     ap.add_argument("--out")
     ap.add_argument("--station-ops", help="run: station_move ops for the pending stations")
     ap.add_argument("--work", help="run: folder of the intermediate plans (default PLAN's folder: plan-relative inputs resolve "
@@ -464,7 +515,9 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
     except (OSError, ValueError) as e:
         print(f"COVERED-PENDING-RESOLVE REFUSED: cannot read input: {e}", file=sys.stderr)
         return 2
-    kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar)
+    kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar,
+              bounds={"relay_count_min_frac": a.relay_count_min_frac, "relay_count_max_frac": a.relay_count_max_frac,
+                      "depth_may_grow": a.depth_may_grow})
     if a.cmd == "verify":
         return resolve(a.plan, a.before, a.out, **kw)
     pc = raw.get("pending_covered")
