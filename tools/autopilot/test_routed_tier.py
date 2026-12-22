@@ -458,7 +458,7 @@ def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
     assert "record_drc" in T.COLS
     head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
     cols = head.split("\t")
-    assert cols.index("record_drc") == len(cols) - 2 and cols[-1] == "wire_top"                      # wire_top (COORD 12-19) follows it
+    assert cols.index("record_drc") == len(cols) - 3 and cols[-2:] == ["wire_top", "grt_overflow"]      # wire_top (COORD 12-19) and grt_overflow (R100) follow it
     assert line.split("\t")[cols.index("record_drc")] == "record DRC NOT MEASURED: PermissionError"
 
 

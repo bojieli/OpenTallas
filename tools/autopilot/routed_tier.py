@@ -199,6 +199,23 @@ def wire_top(rec):
     return 0
 
 
+M11_GRT_GATE = 999        # = m11_exception.M9_FAIL_GATE: a count at exactly 999 passes
+
+
+def grt_overflow(rec):
+    """-> the Total overflow of the kit's LAST GRT-0096 report as signoff.route_layer_check recorded it (checks.route_layer.grt_overflow), or None (not recorded: an older record or a kit without a GRT log)"""
+    v = (((rec or {}).get("checks") or {}).get("route_layer") or {}).get("grt_overflow")
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+
+
+def grt_gate_why(top, ov):
+    """R100 / COUNT-AUDIT 12-21 item 2, for EVERY counted route whose top wire is M11 or above (the exception writer's check_grt_gate only ran for exception rows, and a 124 nm M11 unit needs none):
+    a last GRT overflow above 999 means GRT was not closed: not ROUTED.  Unread (no number recorded) is not a refusal here: it is counted in the publish (`GRT GATE` line), never read as 0"""
+    if top >= 11 and ov is not None and ov > M11_GRT_GATE:
+        return "GRT overflow %d (last GRT-0096 Total) is above the gate %d on a route with wire on M%d: a run that did not close GRT is not counted" % (ov, M11_GRT_GATE, top)
+    return ""
+
+
 def kit_hooks_gate(rec):
     """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
     spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
@@ -353,7 +370,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
         else:
             top = NONE
         return dict(out, tier=top, reason=reason)
-    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean, recheck)
+    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean, recheck) or grt_gate_why(wire_top(rec), grt_overflow(rec))
     if why:
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
@@ -364,6 +381,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
     out["wire_top"] = wire_top(rec)
+    out["grt_overflow"] = "" if grt_overflow(rec) is None else grt_overflow(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
     if out["record_drc"].startswith("record DRC NOT MEASURED") and not out.get("verified_recheck"):
@@ -1214,7 +1232,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow")
 
 
 def to_tsv(items):
