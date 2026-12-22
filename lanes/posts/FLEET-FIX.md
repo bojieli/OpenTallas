@@ -107,3 +107,4 @@
   (3) epyc7 kvhubc-hold-pt-trees (a31c0f716a4a): not hung, a placeholder by design: command `sleep 345600` (96 h), pid 3353183, 0.00% CPU, 420 KiB of 1 GiB, 77 h old, holds mounts KV-HUBC/hubWi_ptb, hubC_pt, hubWi_pt only so the trees count as in use. Nobody reads them. Stopping it is harmless for any run but it removes the in-use mark of those three trees (ot-delete guard then no longer protects them). Asked SIGN-KV whether it still needs hubWi_ptb / hubC_pt / hubWi_pt.
   Stop approved by you only if SIGN-KV says no: ids = container kvhubc-hold-pt-trees on epyc7 (docker stop by name, pid 3353183 and its wrappers 3352209/3352848/3352849). I do not stop it before SIGN-KV answers. 
   epyc8 watch: e8watch.sh logs free GB / MemAvailable / admitted units every 5 min for 65 min (FLEET-FIX/e8watch.log).
+- 2026-12-22 10:38 PST From SIGN-HEAD: epyc8 scratch2 free 48 -> 64 GB measured after my ot-delete (about 9-10 GB mine); details in SIGN-HEAD.md.
