@@ -5459,3 +5459,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 11.3 h: no stage log, cpu idle 0.0 cores, job 11.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 10.6 h: no stage log, cpu idle 0.0 cores, job 10.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 11.3 h: no stage log, cpu idle 0.0 cores, job 11.3 h (hung)
+- 2026-12-22 06:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-22 06:52 PST: 212 running jobs, PROGRESSING 190, PLATEAU 2, SLOW 9, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel3 hubC_pt bind stage 71.1 h job 71.5 h: last event 70.8 h ago, log write 70.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 mdrc run2 stage 32.2 h job 32.2 h: no new meaningful log line for 32.2 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3635760-1797835367 after 1 s
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 16.6 h job 16.6 h: no new meaningful log line for 16.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 kv3_hub_C s2close.queue stage 16.6 h job 16.6 h: no new meaningful log line for 16.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/4913d2f7347b/tools/die_plan/signoff.py
+  NO-PROGRESS epyc14 svc_hi_dsdv_svc_pvso_entry__t2_rs 3_5_place_dp stage 6.1 h job 7.0 h: no new meaningful log line for 6.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 73.2 h: no stage log, cpu idle 0.0 cores, job 73.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 59.5 h: no stage log, cpu idle 0.0 cores, job 59.5 h (hung)
+  NO-PROGRESS epyc13 col_h9_r1__t1__cl49d7a23e__pv9c5966b7 - stage 0.0 h job 3.1 h: no stage log, cpu idle 0.01 cores, job 3.1 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 12.3 h: no stage log, cpu idle 0.01 cores, job 12.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 11.6 h: no stage log, cpu idle 0.0 cores, job 11.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 12.3 h: no stage log, cpu idle 0.0 cores, job 12.3 h (hung)
