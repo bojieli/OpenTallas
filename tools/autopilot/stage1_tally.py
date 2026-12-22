@@ -330,8 +330,14 @@ def counter_signed_dbs(cache):
     return out
 
 
+def notreal_dbs(path):
+    """NOTREAL-GATE 12-22, second line: the database shas lanes/NOTREAL-MASTER.tsv (written by the export drain when a file of the unit held an OT_NOTREAL_*
+    master: time, host, odb, sha, why) names.  Such a database is never counted at stage 1 or signed, whatever an INDEX row or a counter record says."""
+    return frozenset(f[3].strip() for f in tally_marks._lines(path) if len(f) >= 4 and f[3].strip() not in ("", "-"))
+
+
 def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
-          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None):
+          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None, notreal=frozenset()):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -342,6 +348,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for c in items:
         if c.get("source", "INDEX") != "INDEX":
             continue
+        if c.get("odb_sha256") and c.get("odb_sha256") in notreal:
+            continue                       # NOTREAL-GATE: a placeholder database is neither stage-1 evidence nor a signed export
         die, element = c.get("die"), c.get("element") or ""
         stem = VARIANT.sub("", element)
         alias = aliases.get((die, element)) or aliases.get((die, stem))
@@ -418,6 +426,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # the store, or one whose database is unknown, keeps the sign-off)
             own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
+            if any(x and x in notreal for x in own):
+                deck_held_signoff = True       # NOTREAL-GATE: the counter's own signed record names a placeholder database: not signed
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] and not deck_held_signoff else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", grt_overflow=best.get("grt_overflow", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
@@ -740,7 +750,7 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+PUBLISH_INPUTS = ("NOTREAL-MASTER.tsv", "RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
                   "DIE-FIT.tsv",   # R93 N13: decides whether a DIE-BOUND pin may swap a counted unit (die_fit_fits); a change must show in the header
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
@@ -1235,7 +1245,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     fits = die_fit_fits(lanes / "DIE-FIT.tsv")
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
                  keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
-                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits)
+                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits,
+                 notreal=notreal_dbs(lanes / "NOTREAL-MASTER.tsv"))
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())

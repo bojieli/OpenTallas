@@ -47,3 +47,32 @@ def gate(u, osha, die, final_v_sha=None):
         return None
     marks = [m for m in (drc_mark(u.get("drc_truth"), osha), netlist_mark(u.get("netlist"), final_v_sha)) if m]
     return ", ".join(marks) or None
+
+
+# ---- NOT-REAL masters (S81 START placeholders, tools/die_plan/start_clk_anchor.py) ------------------------------------------------------------
+# A database that holds a master named OT_NOTREAL_* contains stand-ins for cells that do not exist yet: it is never exported as counted and never
+# signed, in ANY die and tier (the gate above is for two dies and exempts tier ROUTED; this one has no exemption and no environment opt-out).
+# The test is on the database's own bytes (the master names are strings in an ODB / DEF / LEF / verilog / GDS), not on a manifest.
+import re as _re
+
+NOTREAL_PREFIX = b"OT_NOTREAL_"
+_NOTREAL_NAME = _re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+NOTREAL_CARRY = 160          # bytes kept between chunks: longer than any master name
+
+
+def notreal_scan_file(path, chunk=1 << 22):
+    """sorted OT_NOTREAL_* master names found anywhere in the file's bytes (streamed; a name cut by a chunk edge is found in the next window)"""
+    found, tail = set(), b""
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(chunk), b""):
+            w = tail + b
+            found.update(m.group(0) for m in _NOTREAL_NAME.finditer(w))
+            tail = w[-NOTREAL_CARRY:]
+    return sorted(n.decode() for n in found if not any(m != n and m.startswith(n) for m in found))
+
+
+def notreal_mark(masters):
+    """masters: names found in the exported files (list), or None = not scanned -> mark text or None"""
+    if masters is None:
+        return "NOTREAL-NOT-SCANNED the database was not scanned for OT_NOTREAL_ masters"
+    return "NOTREAL-MASTER %s: placeholder cells, not a countable database" % ",".join(sorted(masters)[:4]) if masters else None

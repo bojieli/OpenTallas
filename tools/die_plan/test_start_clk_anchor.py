@@ -46,8 +46,22 @@ def test_cli_fails_loudly(tmp_path):
 def test_tapgate_never_counts_a_db_with_the_notreal_anchor(capsys, tmp_path):
     d = {"taps": {A.MASTER: {"taps": 2, "connected_same_net": 2, "geom_overlap": 2}}, "unconnected": {}}
     f = tmp_path / "t.json"; f.write_text(json.dumps(d))
-    assert tapgate.main(["tapgate", str(f), "--expect-taps", "2"]) == 0
+    assert tapgate.main(["tapgate", str(f), "--expect-taps", "2"]) == tapgate.RC_EXCEPTED
     out = capsys.readouterr().out
     assert "TAPGATE PASS_EXCEPTED" in out and "TAPGATE_NOT_COUNTABLE" in out and "\nTAPGATE PASS\n" not in out
     d["taps"] = {"REAL": d["taps"][A.MASTER]}; f.write_text(json.dumps(d))
     assert tapgate.main(["tapgate", str(f), "--expect-taps", "2"]) == 0 and "NOT_COUNTABLE" not in capsys.readouterr().out
+
+
+def test_notreal_master_only_under_unconnected_or_open_pins_is_still_not_countable(capsys, tmp_path):
+    for where in ("unconnected", "open_pins"):
+        d = {"taps": {"REAL": {"taps": 2, "connected_same_net": 2, "geom_overlap": 2}}, "unconnected": {}}
+        d[where] = {A.MASTER: {}}
+        f = tmp_path / f"{where}.json"; f.write_text(json.dumps(d))
+        assert tapgate.main(["tapgate", str(f), "--expect-taps", "2"]) == tapgate.RC_EXCEPTED, where
+        out = capsys.readouterr().out
+        assert "TAPGATE PASS_EXCEPTED" in out and "TAPGATE_NOT_COUNTABLE" in out and f"TAPGATE_NOTREAL_MASTER {A.MASTER}" in out
+
+
+def test_excepted_exit_code_is_neither_pass_nor_fail():
+    assert tapgate.RC_EXCEPTED not in (0, 1)

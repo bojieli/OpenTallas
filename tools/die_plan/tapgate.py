@@ -5,8 +5,10 @@ terminal on the same net) AND overlaps the terminal geometry  AND  no tap lacks 
 AND no clock/landing/reset/start INPUT terminal of an instance sits on no net.  Missing/unreadable json or a missing --expect-taps = FAIL.
 --allow-open-pin MASTER:PIN=N (repeatable) waives an INPUT terminal that sits on no net ONLY as an exact exception: master + pin name + the exact number of
 instances (tapodb "open_pins"); any other number, any other pin of that master, or a json without "open_pins" fails.  A run that used an exception ends
-`TAPGATE PASS_EXCEPTED` and prints TAPGATE_NOT_COUNTABLE: the excepted cells are stand-ins and must be replaced before a countable run."""
+`TAPGATE PASS_EXCEPTED` (exit code 3, never 0) and prints TAPGATE_NOT_COUNTABLE: the excepted cells are stand-ins and must be replaced before a countable run."""
 import json, sys
+
+RC_EXCEPTED = 3      # PASS_EXCEPTED is not a pass: a script that tests `rc == 0` (or `|| exit`) cannot take it for one
 
 
 def verdict(d, expect, allow=None):
@@ -64,12 +66,12 @@ def main(argv):
     print(f'TAPGATE taps {taps} connected {conn} geometry_overlap {ovl} expected {expect}')
     [print('TAPGATE_BAD', b) for b in bad[:60]]
     ok = not bad and taps > 0
-    notreal = sorted(m for m in d['taps'] if 'NOTREAL' in m)     # route-only stand-in masters (start_clk_anchor.py): never countable
+    notreal = sorted({m for k in ('taps', 'unconnected', 'open_pins') for m in (d.get(k) or {}) if 'NOTREAL' in m})   # stand-in masters (start_clk_anchor.py), wherever the db lists them: never countable
     if ok and (allow or notreal):
         [print(f'TAPGATE_EXCEPTION {m}:{p}={n}') for (m, p), n in sorted(allow.items())]
         [print(f'TAPGATE_NOTREAL_MASTER {m}') for m in notreal]
         print('TAPGATE_NOT_COUNTABLE excepted cells are stand-ins: replace them before a countable run')
-        print('TAPGATE PASS_EXCEPTED'); return 0
+        print('TAPGATE PASS_EXCEPTED'); return RC_EXCEPTED
     print('TAPGATE', 'PASS' if ok else 'FAIL'); return 0 if ok else 1
 
 

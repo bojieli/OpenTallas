@@ -84,7 +84,7 @@ def test_exception_does_not_hide_another_pin_or_master():
 
 def test_cli_exception_ends_excepted_and_not_countable(tmp_path, capsys):
     f = tmp_path / "t.json"; f.write_text(json.dumps(BASE))
-    assert tapgate.main(["tapgate", str(f), "--expect-taps", "1", "--allow-open-pin", "ANCH:start_i=3"]) == 0
+    assert tapgate.main(["tapgate", str(f), "--expect-taps", "1", "--allow-open-pin", "ANCH:start_i=3"]) == tapgate.RC_EXCEPTED
     out = capsys.readouterr().out
     assert "TAPGATE PASS_EXCEPTED" in out and "TAPGATE_NOT_COUNTABLE" in out and "TAPGATE_EXCEPTION ANCH:start_i=3" in out
     assert tapgate.main(["tapgate", str(f), "--expect-taps", "1", "--allow-open-pin", "ANCH:start_i=2"]) == 1
