@@ -11,6 +11,7 @@ For every plan port between two placed partitions (Plan.port_pins: bit, layer, t
                         dst pin shapes of the bit do not overlap on the same layer: an OPEN in the die (a gap = routed net: not checked)
 usage: datapin_fit.py PLAN.json VIEWDIR OUT.json [--types a,b] [--tol-nm N]
        VIEWDIR/<type>/<anything>.lef (one macro) or VIEWDIR/<type>.lef.
+A, P and L are checked for EVERY port bit (abutting or not: a routed port's pin layer/position is what the die router uses); T only where the faces abut.
 Exit 0 only when no A/P/L/S/T finding exists."""
 import argparse
 import collections
@@ -88,6 +89,7 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
         views[t] = v
     res = {t: collections.Counter() for t in need}
     ex = {t: collections.defaultdict(list) for t in need}
+    faced = {t: {} for t in need}   # type -> face -> [P count, max distance um of the plan coordinate to the nearest view pin shape]
     for pid, pr in sorted(plan.ports.items()):
         ends = [pr["src"], pr["dst"]]
         if any(e["part"] == SC.DIE_PART or e["part"] not in plan.parts for e in ends):
@@ -128,6 +130,11 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
                 near = [r for r in s if (r[1] - tol_nm <= cn <= r[3] + tol_nm if alongx else r[2] - tol_nm <= cn <= r[4] + tol_nm)]
                 if not near:
                     res[t]["P"] += 1
+                    dist = min((r[1] - cn if cn < r[1] else cn - r[3] if cn > r[3] else 0) if alongx else
+                               (r[2] - cn if cn < r[2] else cn - r[4] if cn > r[4] else 0) for r in s) / 1000.0
+                    fd = faced[t].setdefault(f, [0, 0.0])
+                    fd[0] += 1
+                    fd[1] = max(fd[1], dist)
                     if len(ex[t]["P"]) < examples:
                         r = s[0]
                         ex[t]["P"].append(f"{pid} {nm} plan {c} um {f}, view {(r[1] + r[3]) / 2000 if alongx else (r[2] + r[4]) / 2000} um")
@@ -138,18 +145,21 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
                 got.append([r for r in near if r[0] == ly] or None)
             if ab and got[0] is not None and got[1] is not None:
                 for t in types:
-                    res[t]["abut_bits"] += 1
+                    if t in res:
+                        res[t]["abut_bits"] += 1
                 if not any(overlap(x, y) for x in got[0] for y in got[1]):
-                    for t in set(types):
+                    for t in set(types) & set(res):
                         res[t]["T"] += 1
                         if len(ex[t]["T"]) < examples:
                             ex[t]["T"].append(f"{pid} {pin_name(ends[0]['bus'], w, b)}({ends[0]['part']}) / {pin_name(ends[1]['bus'], w, b)}({ends[1]['part']})")
             elif not ab:
                 for t in types:
-                    res[t]["routed_bits"] += 1
+                    if t in res:
+                        res[t]["routed_bits"] += 1
     out = {}
     for t in need:
-        out[t] = dict(view=vstat[t], counts=dict(res[t]), examples={k: v for k, v in ex[t].items()})
+        out[t] = dict(view=vstat[t], counts=dict(res[t]), p_by_face={f: dict(pins=v[0], max_um=round(v[1], 3)) for f, v in faced[t].items()},
+                      examples={k: v for k, v in ex[t].items()})
     return out
 
 
@@ -169,8 +179,9 @@ def main(argv=None):
         c = r["counts"]
         n = sum(c.get(k, 0) for k in "APLT") + (1 if r["view"].get("S") else 0)
         bad += n
-        print(t, c.get("bits", 0), c.get("abut_bits", 0), c.get("routed_bits", 0), *(c.get(k, 0) for k in "APLT"), r["view"].get("S") or "ok")
-    print("DATAPIN_FIT findings", bad)
+        print(t, c.get("bits", 0), c.get("abut_bits", 0), c.get("routed_bits", 0), *(c.get(k, 0) for k in "APLT"), r["view"].get("S") or "ok",
+              " ".join(f"P:{f}={v['pins']}(max {v['max_um']}um)" for f, v in sorted(r["p_by_face"].items())))
+    print("DATAPIN_FIT types with findings", sum(1 for r in out.values() if any(r["counts"].get(k) for k in "APLT") or r["view"].get("S")), "of", len(out), "findings", bad)
     return 1 if bad else 0
 
 
