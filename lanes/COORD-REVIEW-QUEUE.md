@@ -88746,3 +88746,4 @@ Run: epyc14, unit oth-ubuntu-3363962-1797913329, exit 0. 41 flat windows (merged
   The M4.S.5 / V2 / V4 AUX items at the pair windows need a look either way before any hd_ctl_n credit.
 - OPS-LANE 20:29 PST trend: epyc10 scratch2 589085 MB (floor 50 GB), epyc14 scratch2 1316784 MB (floor 150 GB).
 - 2026-12-21 20:30 PST FLEET epyc8 disk 20:30 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 20:30 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): v3a3_plan v3a3_s2_resolve [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
