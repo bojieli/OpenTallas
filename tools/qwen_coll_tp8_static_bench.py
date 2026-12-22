@@ -27,6 +27,7 @@ import hdc_golden as G  # noqa: E402
 from qwen_coll_tp8_bench import rand_f32  # noqa: E402
 
 ND, LANES, SL, GC = 8, 16, 23, 8
+PF_EXTRA = 0       # OT_TP8S_PFPIPE: one added stage after the package fold (reduce W and output, +1 each)
 REDUCE_EXTRA = 0   # OT_TP8S_XRPIPE: one added stage after the cross fold (reduce output only)
 SRC = [ROOT / p for p in (
     "rtl/hdc/ot_hdc_prefix.sv", "rtl/hdc/ot_hdc_fastfp.sv", "rtl/hdc/ot_hdc_fp32_add_lat.sv",
@@ -67,8 +68,8 @@ def word_events(mode, c, n, lu, ls):
     if mode == 0:
         slots = [c + 1 + w for w in range(n)]
         b = [c + lu + 4 + w for w in range(n)]
-        wr = [x + SL + 2 for x in b]
-        out = [c + 2 * lu + 2 * SL + ls + 12 + w + REDUCE_EXTRA for w in range(n)]
+        wr = [x + SL + 2 + PF_EXTRA for x in b]
+        out = [c + 2 * lu + 2 * SL + ls + 12 + w + REDUCE_EXTRA + PF_EXTRA for w in range(n)]
         hold = []
     else:
         slots = [c + 1 + GC * i for i in range(n)]
@@ -182,6 +183,7 @@ def main():
     ap.add_argument("--input-lockup", action="store_true", help="OT_TP8S_INLOCK: falling-edge staging of every input pin register (0 cycles)")
     ap.add_argument("--ring-wd-reg", action="store_true", help="OT_TP8S_RRWD: R ring write-data register (0 cycles)")
     ap.add_argument("--xr-pipe", action="store_true", help="OT_TP8S_XRPIPE: stage after the cross fold (+1 cycle, reduce only)")
+    ap.add_argument("--pf-pipe", action="store_true", help="OT_TP8S_PFPIPE: register after the package fold (+1 cycle, reduce only; row PF-RETURN)")
     ap.add_argument("--xe-pre", action="store_true", help="OT_TP8S_XEPRE (needs --xr-pipe): per-slice (e & v) register before the OR (0 cycles)")
     ap.add_argument("--rd-pipe", action="store_true", help="OT_TP8S_RDPIPE (needs --sring-io-regs): tag-check operand registers (+1 cycle on f_md only) + per-slice gather select registers (0 cycles)")
     ap.add_argument("--physical-define", action="append", default=[],
@@ -207,7 +209,10 @@ def main():
         defines += ("OT_TP8S_INLOCK",)
     if a.ring_wd_reg:
         defines += ("OT_TP8S_RRWD",)
-    global REDUCE_EXTRA
+    global REDUCE_EXTRA, PF_EXTRA
+    if a.pf_pipe:
+        defines += ("OT_TP8S_PFPIPE",)
+        PF_EXTRA = 1
     if a.xr_pipe:
         defines += ("OT_TP8S_XRPIPE",)
         REDUCE_EXTRA = 1

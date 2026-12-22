@@ -260,14 +260,34 @@ module ot_coll_tp8_static #(
     assign red_s = {NS{red_q}};
 `endif
     wire [NS-1:0] ps_v, ps_e; wire [FW-1:0] ps_sum;
+    wire [NS-1:0] pf_v_o, pf_e_o; wire [FW-1:0] pf_sum_o;     // fold-slice outputs (before the optional PFPIPE stage)
     genvar gs;
     generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pf
         (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_pfold[gs] : clk), .rst_n(FSRST ? rst_pfold[gs] : rst_n), .red_in(red_s[gs]),
             .src({256'd0, hi_q[gs*128 +: 128], lo_q[gs*128 +: 128]}),
-            .sum(ps_sum[gs*128 +: 128]), .v_out(ps_v[gs]), .e_out(ps_e[gs]));
+            .sum(pf_sum_o[gs*128 +: 128]), .v_out(pf_v_o[gs]), .e_out(pf_e_o[gs]));
     end endgenerate
+`ifdef OT_TP8S_PFPIPE
+    // QC-REBUILD 12-22 (class PF-RETURN, +1 CYCLE on the package-fold return, reduce only, opt-in): the fold slice (hard
+    // macro, clk->out ~370 ps) is up to 700 um from the package-word register pf_q / the S-ring write mux; one register
+    // per slice (sum, v, e) next to the slice output cuts that wire.  Producer = g_pf[*].u_fs {sum, v_out, e_out}, consumer =
+    // pf_q / pe_q / pev_q / pfe_r (every lane of the 512-bit word, v and e together).  The B->C token delay DBC is one
+    // longer, so the reduce word is written to the S ring / SerDes one cycle later and every later stage of that word
+    // (D, E, F, output) is one cycle later; gather (hi_q / lo_q path) is untouched.
+    reg [FW-1:0] pfo_q; reg [NS-1:0] pvo_q, peo_q;
+    generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pfo
+        always @(posedge clk) pfo_q[gs*128 +: 128] <= pf_sum_o[gs*128 +: 128];
+        always @(posedge clk or negedge rs_p) if (!rs_p) begin pvo_q[gs] <= 1'b0; peo_q[gs] <= 1'b0; end
+            else begin pvo_q[gs] <= pf_v_o[gs]; peo_q[gs] <= pf_e_o[gs]; end
+    end endgenerate
+    assign ps_sum = pfo_q; assign ps_v = pvo_q; assign ps_e = peo_q;
+    localparam integer PFX = 1;
+`else
+    assign ps_sum = pf_sum_o; assign ps_v = pf_v_o; assign ps_e = pf_e_o;
+    localparam integer PFX = 0;
+`endif
     // reduce token B -> C (SL + 2 edges): {v, own, last, tag}
-    localparam integer DBC = SL + 2, TBW = TAGW + 3;
+    localparam integer DBC = SL + 2 + PFX, TBW = TAGW + 3;
     reg [TBW*DBC-1:0] tbc;
     always @(posedge clk or negedge rs_p) if (!rs_p) tbc <= 0;
         else tbc <= {tbc[TBW*(DBC-1)-1:0], tb_v && !tb_m, own_b, tb_l, pr_rd[FW+2 +: TAGW]};
