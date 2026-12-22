@@ -88702,3 +88702,14 @@ PREDICTION: SIGNED, children bound 1 unbound 0 (source child_binding.json), TT/F
 (4) Clock quality: re-sign pair skew TT 914.06 / FF 754.48, TT 53.73, FF -114.04 tns -528.03 28 violators: identical to the counted record; internal hold same (port-only).
 - 2026-12-21 20:24 PST DIED [PLAN-GROWTH-2] ot-run otrun-outgoing-giraffe-3401250 on outgoing-giraffe: rc=78 after 2 s, ended 04:24:29, log /srv/opentallas-scratch2/claude/PLAN-GROWTH-2/gate_t1.launch.log, cmd: --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c OT_ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/rt/774870d96e69 python3 -I /srv/opentallas-scratch2/claude/rt/774870d96e69/tools/die_plan/row_gate.py gate --die s81 --src /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 --base physical/die_pl
 - 2026-12-21 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv8241ebb8 signed but not counted for 6.0 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record 65ec502d722a: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 20:24 PST trend: epyc10 scratch2 587500 MB (floor 50 GB), epyc14 scratch2 1318237 MB (floor 150 GB).
+- 2026-12-21 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 184G; epyc14 82% 1.3T; epyc9 84% 1.2T; epyc10 93% 573G; epyc7 53% 3.5T; intel3 92% 273G;
+# UNIT-FAIL 2026-12-21 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
