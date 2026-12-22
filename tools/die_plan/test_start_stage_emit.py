@@ -145,7 +145,7 @@ def test_stage_rows_clear_clock_cells_and_each_other():
     cells = [(30.0, 31.62, 60.0), (33.78, 35.4, 60.0), (50.0, 51.62, 60.0), (50.0, 51.62, 50.0)]
     rects = [s["rect_um"] for s in doc["stages"]]
     for x0, y0, x1, y1 in rects:
-        assert abs((x1 - x0) - E.FLOP_W_UM * [s for s in doc["stages"] if s["rect_um"][0] == x0][0]["flops"]) < 1e-6
+        assert abs((x1 - x0) - E.G.row_width_um([s for s in doc["stages"] if s["rect_um"][0] == x0][0]["flops"])) < 1e-6
         for a, b, cy in cells:
             assert not (abs(cy - y0) < 1e-6 and x0 < b and x1 > a)
     (a0, ay, a1, _), (b0, by, b1, _) = rects

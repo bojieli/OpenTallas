@@ -169,3 +169,30 @@ def test_wavefront_reset_wire_is_bound_on_the_stage_anchor():
     plain = dict(stage='s1')
     LR._bind_anchor(plain, {})
     assert plain['bindings'] == {}
+
+
+def test_real_cell_rows_are_the_default_and_the_manifest_says_so(env):
+    import start_cell_geom as G
+    rc, rep, doc = env()                                   # no cell_model in the namespace: the module default
+    assert rc == 0 and doc['cell_model'] == 'real' and doc['flop_w_um'] == pytest.approx(1.296)
+    for s in doc['stages']:
+        r, fr = s['rect_um'], s['flop_rects_um']
+        assert r[2] - r[0] >= G.row_width_um(min(s['flops'], R.ROW_FLOPS), s['flops']) - 1e-3
+        assert all(abs((f[2] - f[0]) - 1.296) < 1e-3 for f in fr) and len(fr) == s['flops']
+        assert all(r[0] - 1e-3 <= f[0] and f[2] <= r[2] + 1e-3 for f in fr)             # every flop inside the reserved rectangle
+
+
+def test_legacy_cell_model_is_still_selectable_and_marked(env):
+    rc, rep, doc = env(cell_model='legacy')
+    assert rc == 0 and doc['cell_model'] == 'legacy' and doc['flop_w_um'] == 1.08
+
+
+def test_bays_are_refused_with_real_cells():
+    import start_cell_geom as G
+    class Bay:
+        body = (1080, 270)
+        def nearest(self, x, y, max_um=12): return (x, y)
+    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': Bay()}, to_type=lambda n, xy: xy, to_die=lambda n, xy: xy)
+    G.set_model('real')
+    with pytest.raises(R.ResolveError, match="flop-sized"):
+        pl.place((100.0, 0.0), 1)
