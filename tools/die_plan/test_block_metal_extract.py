@@ -75,21 +75,29 @@ class Net:
     def getWire(self): return self
 
 
+class Obs:
+    def __init__(self, layer, r):
+        self.b = Box(layer, *r)
+
+    def getBBox(self):
+        return self.b
+
+
 class Block:
-    def __init__(self, nets):
-        self.nets = nets
+    def __init__(self, nets, obs=()):
+        self.nets, self.obs = nets, list(obs)
 
     def getDbUnitsPerMicron(self): return 1000
     def getDieArea(self): return Box("M1", 0, 0, 40000, 40000)
     def getNets(self): return self.nets
     def getInsts(self): return []
-    def getObstructions(self): return []
+    def getObstructions(self): return self.obs
     def getName(self): return "top"
 
 
-def fake_odb(nets):
+def fake_odb(nets, obs=()):
     m = types.ModuleType("odb")
-    blk = Block(nets)
+    blk = Block(nets, obs)
     db = types.SimpleNamespace(getChip=lambda: types.SimpleNamespace(getBlock=lambda: blk), getTech=lambda: None)
     m.dbDatabase = types.SimpleNamespace(create=lambda: db)
     m.read_db = lambda d, path: None
@@ -132,8 +140,8 @@ def run(tmp_path, monkeypatch):
     db = tmp_path / "x.odb"
     db.write_bytes(b"odb")
 
-    def go(nets, *args, raw=False):
-        monkeypatch.setitem(sys.modules, "odb", fake_odb(nets))
+    def go(nets, *args, raw=False, obs=()):
+        monkeypatch.setitem(sys.modules, "odb", fake_odb(nets, obs))
         out, rp = tmp_path / "t.bm.json.gz", tmp_path / "t.raw.gz"
         for f in (out, rp):
             f.unlink(missing_ok=True)
@@ -186,6 +194,17 @@ def test_the_output_layers_are_the_requested_ones_not_the_fixed_ones(run):
     assert "'M12': 1" in str(e.value) and "'M10'" not in str(e.value).split("layer M10")[-1]
     rc, out, rp = run(WIRES, "--layers", "M8,M10,M12", raw=True)
     assert rc == 0 and B.map_layers(B.load_map(out)) == ("M8", "M10", "M12") and list(B.load_raw(rp)[1]) == ["M8", "M10", "M12"]
+
+
+def test_a_routing_obstruction_above_the_mapped_top_is_unmapped_too(run):
+    """only an OBS on M10 (no metal above M9): error by default, kept in route_obs with --layers M4..M10, dropped by --allow-unmapped"""
+    obs = [Obs("M10", (100, 100, 900, 900))]
+    with pytest.raises(ValueError, match="'M10': 1"):
+        run(VIA_ONLY[:1], obs=obs)
+    rc, out, _ = run(VIA_ONLY[:1], "--layers", ",".join("M%d" % k for k in range(4, 11)), obs=obs)
+    assert rc == 0 and B.load_map(out)["route_obs"]["M10"] == [100, 100, 900, 900]
+    rc, out, _ = run(VIA_ONLY[:1], "--allow-unmapped", obs=obs)
+    assert rc == 0 and "M10" not in B.load_map(out).get("route_obs", {})
 
 
 # ---- readers: a map / raw file with M10-M13 is read, or refused, never dropped --------------------------------------------
