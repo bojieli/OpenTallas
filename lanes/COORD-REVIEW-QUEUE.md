@@ -98036,3 +98036,13 @@ intel3: ok
 - OPS-LANE 13:01 PST trend: intel3 scratch2 111901 MB.
 - OPS-LANE 13:02 PST trend: epyc10 scratch2 47545 MB (floor 50 GB), epyc14 scratch2 220425 MB (floor 150 GB).
 - 2026-12-22 13:03 PST SU_C leaf split (measured, FF, su_c_tapq_ffi leaf.tsv, 5131 leaves, all BUFx24): the clk_t21/t129 spread is NOT leaf load. Leaf-to-CK-pin wire is <=14 ps (median 3). Leaf OUTPUT arrival already spreads: t21 43 leaves 228..440 ps (median 366), t129 32 leaves 238..412 (median 247), versus clk_t4 34 leaves 89..102, clk_t135 156..200. All leaves hold 30 sinks (sink_clustering_size 30) so the cause sits in the tree ABOVE the leaves: long trunk-to-leaf routes of 549/504 um sink boxes (depth 5-6) plus unbalanced branches. Experiment B is running on epyc14 (CTS only, span 300 enforced, natural target 174 ps; first attempt hit a preflight stop because 1_2_yosys.v was not copied, fixed); A queued behind it. No route.
+- 2026-12-22 13:03 PST WAITER w8 EVENT 21:03:15Z
+  CHANGE:
+  8c8
+  < M-T7b chain=4 stage=gen_lint 2026 grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=preflight 202 grt=0 fails=0
+  10c10
+  < M-W1 chain=1 stage= grt=0 fails=0
+  ---
+  > M-W1 chain=3 stage= grt=0 fails=0
