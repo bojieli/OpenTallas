@@ -2120,3 +2120,14 @@ C. S81 col_h9_r0_p6__t1__pv7808008f merged deck + landing (epyc7, counted 1d1dff
   - The tech LEF M4 and M5 have SPACING 0.024 + EOL + CORNERSPACING + a wide-metal SPACINGTABLE, and NO min-PRL rule, so the router cannot see them.
   - This is the same deck-only class I classified at the hd_ctl_n M8-pair windows. With M8.S.8 it is a second owner question (keep / qualify / deck-only).
   - Only the V4.S.1-2-3 items (2 in cl911, 3 V4 in cl574) are outside that class.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: owner rulings applied; hd_ctl_n evidence package to COUNT-AUDIT
+Owner (via COORD): "1. yes. 2. yes. 3. yes. 4. yes.": width-qualified M8.S.8 ADOPTED; merged-DRC gate WAIVED for the seven QC parents signed on another db + QC325; the M4/M5 min-PRL deck-only class NOT ruled (keep measuring, do not count).
+- hd_ctl_n f2a4ca6159c2 package sent to COUNT-AUDIT:
+  - verdicts.tsv sha 5bce922241456d0b; verdicts2_classify.tsv sha e18bf18df039a831 (lanes/evidence/SIGN-QC-HEAD-R2/winbox_hdctln/, SHA256SUMS.txt);
+  - judged sweep real 0; hard_core_insts 0 (merged-DRC macro rule N/A);
+  - CAND-RUNNER's 39-box run + positive control.
+- CAVEAT stated to COUNT-AUDIT: M8.S.8 at the 2 pair windows is cleared by ruling (2), but M4.S.5 (min PRL, deck line 392, absent from the tech LEF) sits at BOTH pair windows. That is the class the owner did NOT rule.
+  So hd_ctl_n's credit row should wait for COORD to say whether M4.S.5 counts as deck-only. I do not recommend writing it on (2) alone.
+- Ruling (4): I hold evidence only for QC325 b46255cf0c0a (CAND-RUNNER signed2 227dfd33fd2a). Its PG landing on the counted children's M5 power pins stays OPEN; the waiver covers the merged-DRC gate, not PG connection. The seven other parents are COUNT-AUDIT's / CAND-RUNNER's list.
+- coll_ftc: its M8.S.8 box is cleared by (2); the full deck is still running (10:22Z re-check); no credit claim yet.
