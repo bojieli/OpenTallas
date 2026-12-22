@@ -92,3 +92,23 @@ def test_a_hold_that_names_a_record_id_is_not_dir_only(tmp_path, monkeypatch):
     hold = "epyc9:/srv/opentallas-scratch2/claude/L/a/signoff/\tHOLD\tKNOWN-DEFECT[C-X] record %s is bad\t2026-11-30\n" % REC[:16]
     setup(tmp_path, dnc=hold)
     assert "WARN MERGED-DRC" not in publish(tmp_path, "now")[1]      # hold_identities applies it by id: not this block's job
+
+
+def test_a_waived_row_in_force_is_not_listed_and_a_superseded_hold_is_not_listed(tmp_path, monkeypatch):
+    from test_merged_drc_waived_1222 import allow_line, ruled_of, row as wrow
+    monkeypatch.delenv(S.WITHHOLD_ENV, raising=False)
+    lanes = setup(tmp_path, merged=mrow() + wrow(where=SRC, el="a"))
+    allow = allow_line(odb=DB, unit="a", rec12=REC[:12])
+    (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text("# odb\tunit\tcoord_ref\tregistered_by\trecord12\n" + allow)
+    (lanes / "MDRC-WAIVER-RULED.tsv").write_text("# odb\tdie\tnote\n" + ruled_of(allow))
+    assert S.merged_drc_gate.load_waived(lanes / "MERGED-DRC.tsv")                       # the waiver is in force
+    assert "WARN MERGED-DRC" not in publish(tmp_path, "now")[1]
+    (lanes / "MDRC-WAIVER-ALLOW.tsv").write_text("")
+    assert "WARN MERGED-DRC" in publish(tmp_path, "now2")[1]                              # without the allowlist the FAIL stands
+
+
+def test_a_c_merged_drc_hold_whose_database_has_a_later_pass_is_not_listed(tmp_path, monkeypatch):
+    monkeypatch.delenv(S.WITHHOLD_ENV, raising=False)
+    hold = "epyc9:/srv/opentallas-scratch2/claude/L/a/signoff/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC] full merged-layout DRC of its own DEF FAILS\t2026-11-30\n"
+    setup(tmp_path, merged=mrow() + mrow("PASS", "clean"), dnc=hold)
+    assert "WARN MERGED-DRC" not in publish(tmp_path, "now")[1]
