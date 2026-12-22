@@ -99274,3 +99274,4 @@ intel3: ot-disk-autoprune.service
   < M-T4 chain=6 stage=gen 2026-12-2 grt=0 fails=0
   ---
   > M-T4 chain=8 stage=stack13_postg grt=0 fails=0
+- 2026-12-22 14:45 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): lepw_sprA 5_1_grt [GRT] intel3: overflow 1801 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 20 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
