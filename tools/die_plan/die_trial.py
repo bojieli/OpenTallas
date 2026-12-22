@@ -6880,6 +6880,38 @@ def clock_bay_body_nm():
     return FB.BODY_W, FB.ROW
 
 
+def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns):
+    """one type of --bay-openings (pure in its inputs; writes its abstract and its cache entry, returns the report entry)"""
+    import block_metal as BM
+    import clock_bay_openings as BO
+    opens = BO.openings(m, bays, columns=columns) if bays else {}
+    if fm is not None:                    # flop-sized bays of die-owned cells: their own map, columns (3) and openings
+        blk = None
+        if block_metal and BM.find_map(block_metal, tn):
+            d_ = BM.load_map(BM.find_map(block_metal, tn))
+            have = (fm.d.get("source") or {}).get("sha256")
+            if d_["odb_sha256"] != have:
+                raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
+                                 f"({d_['odb_sha256'][:12]}) describe different databases")
+            blk = {L: BM.layer_rects(d_, L) for L in BM.LAYERS}
+        fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
+        for L, v in BO.openings(fm, cell_at, columns=fcols).items():
+            opens[L] = opens.get(L, []) + v
+    txt, st = BO.open_lef(raw_txt, opens)
+    bm = {}
+    txt = block_metal_obs(block_metal, tn, txt, bm, merge_nm)
+    Path(out_lef).write_text(txt)
+    obs = BM.lef_parts(txt)[2]
+    rp = dict(bays=len(bays), obs_rects={L: v for L, v in sorted(st.items())},
+              obs_rects_final=sum(len(v) for v in obs.values()), access=BO.access(m, bays, obs),
+              **({} if fm is None else dict(die_cells=BO.access(fm, cell_at, obs, fm.d["criterion"]["columns"]),
+                 die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
+              map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
+    if k2:
+        _abs_cache_put("bay", k2, {"final.lef": txt, "rep.json": json.dumps(rp, default=str)})
+    return rp
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -6913,6 +6945,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             off.append(dict(cell=name, part=n, type=tn, die_um=[x0, y0], type_nm=list(at)))
     for tn in sorted(cells):
         used.setdefault(tn, set())
+    todo = []
     for tn, bays in sorted(used.items()):
         m = BAY_MAPS[tn]
         bad = [b for b in bays if not m.free(*b)]
@@ -6937,34 +6970,14 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 rep["types"][tn] = json.loads(_hit["rep.json"])
                 rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays), abstract_cache="hit")
                 continue
-        opens = BO.openings(m, bays, columns=BAY_COLUMNS.get(tn)) if bays else {}
-        fm = fcols = None
-        if tn in cells:                       # flop-sized bays of die-owned cells: their own map, columns (3) and openings
-            fm = DIE_CELL_MAPS[tn]
-            blk = None
-            if block_metal and BM.find_map(block_metal, tn):
-                d_ = BM.load_map(BM.find_map(block_metal, tn))
-                have = (fm.d.get("source") or {}).get("sha256")
-                if d_["odb_sha256"] != have:
-                    raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
-                                     f"({d_['odb_sha256'][:12]}) describe different databases")
-                blk = {L: BM.layer_rects(d_, L) for L in BM.LAYERS}
-            fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
-            for L, v in BO.openings(fm, cells[tn], columns=fcols).items():
-                opens[L] = opens.get(L, []) + v
-        txt, st = BO.open_lef(raw[tn], opens)
-        bm = {}
-        txt = block_metal_obs(block_metal, tn, txt, bm, merge_nm)
-        (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
-        obs = BM.lef_parts(txt)[2]
-        rep["types"][tn] = dict(bays=len(bays), obs_rects={L: v for L, v in sorted(st.items())},
-                                obs_rects_final=sum(len(v) for v in obs.values()), access=BO.access(m, bays, obs),
-                                **({} if fm is None else dict(die_cells=BO.access(fm, cells[tn], obs, fm.d["criterion"]["columns"]),
-                                   die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
-                                map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
+        todo.append((tn, bays, _k2))
+    # the per-type work is independent: run it in the kit fork pool (KIT_WORKERS) -- identical bytes to the serial loop
+    _res = kit_map([(_bay_one, (tn, bays, k2, raw[tn], BAY_MAPS[tn], DIE_CELL_MAPS.get(tn) if tn in cells else None, cells.get(tn, set()),
+                               str(Path(out) / "abstracts" / f"{smod[tn]}.lef"), block_metal, merge_nm, BAY_COLUMNS.get(tn)), {})
+                    for tn, bays, k2 in todo])
+    for (tn, bays, k2), r_ in zip(todo, _res):
+        rep["types"][tn] = r_
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
-        if _k2:
-            _abs_cache_put("bay", _k2, {"final.lef": txt, "rep.json": json.dumps(rep["types"][tn], default=str)})
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
