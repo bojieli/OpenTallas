@@ -267,3 +267,15 @@ def test_closed_view_cold_warm_hit_and_key_inputs(tmp_path, monkeypatch):
     assert not run("iw", iw=[(0, 0, 5, 5)], low=[(0, 0, 2, 2)])[1]                  # windows are in the key
     assert not run("land", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)], landing=True)[1]   # landing_infra is in the key
     assert run("w2", iw=[(0, 0, 1, 1)], low=[(0, 0, 2, 2)])[1]
+
+
+def test_write_kit_calls_closed_view_abstract_with_the_kit_inputs():
+    """source-shape test (PR-REVIEW on #761): the call in write_kit passes the kit's own windows / merge / landing flag, and the stage is not inlined again"""
+    import ast, inspect, textwrap
+    tree = ast.parse(textwrap.dedent(inspect.getsource(DT.write_kit)))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_closed_view_abstract"]
+    assert len(calls) == 1
+    a = [ast.unparse(x) for x in calls[0].args]
+    assert a == ["P", "tn", "t", "v", "smod[tn]", "out", "iw.get(tn)", "low.get(tn)", "landing_infra", "block_metal", "block_metal_merge_nm", "ab"], a
+    names = {getattr(n.func, "id", "") for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    assert not names & {"retarget_lef_macro", "scalar_view_pins", "cut_reserved_lef"}
