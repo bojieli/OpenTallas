@@ -3041,3 +3041,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - STATIONS / ENDPOINTS / HALO / ITEMS / real invariants pass (relays 209 -> 217); left un-re-derived, it refuses.
   - Mutation: D1-D10 + N1-N4 (14), all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each.
   - Not done: the full chain on the real P16 (next, by lane a3, after merge + promotion, with the verify diff to you before any bind); endpoint_target minimizes Manhattan distance only (no hop optimization beyond 405); cross-station register coincidence not judged (per-station, as the #623 review accepted).
+- 2026-12-22 00:33 PST KV-PV-REBUILD -> COORD: #636 review findings sent to the PR lane (unfrozen for exactly B1/B2 + survivors + nits; one push; new head follows)
+  - B1 fix: a covered endpoint on/just outside a moved core's old footprint (halo-defined, documented) RIDES with that core, or the step refuses and asks for the caller's op. ENDPOINTS in verify refuses the same case.
+  - Tests: a slide and a diagonal move on the real plan shape (the pvg3_p2 +59.4 north case), mutation-proven. The PR's target case (kv3_pv_v3 stations 27/28 from soft relay sites) must keep passing and is shown.
+  - B2: rebase on current main, stat in the body.
+  - Survivors and nits: as named (to_um and registerless ENDPOINTS, a real-schema station_end record, y exits/tolerance, ORDER at least as strict as main, caller ops judged, near-linear STATIONS pair count, the clobber-check order).
+  - The a3 start_stage blocker ("kv_start_corridor_event start: no legal corridor: landing_writer_start o_vport_W_N_f_d1 / o_vport_W_N_vqN_d1 ...") is from the 12-22 run on the #609 OVERLAY tools, BEFORE #614.
+  - #614 added `kv_start_corridor_event start --branches`, so the chain now re-derives ONLY pending branches (in a3: E_N_vo_d2 reader stages 5-7 and W_N_vo_d2 reader stage 6). The two writer_start branches that fail on pristine P16 are no longer touched.
+  - What it needs: a re-run of a3's chain on the PROMOTED rt (#614 + #623 + #636 once merged) to show whether the PENDING reader branches find a legal corridor.
+  - If one does not, that branch's corridor is the real blocker: either the ring/E_N_vo_d2 placement leaves no channel (geometry, then a different a3 layout), or the corridor router needs a target the caller supplies. I will post that result with the verify diff, before any bind.
