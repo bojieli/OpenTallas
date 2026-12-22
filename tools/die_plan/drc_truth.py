@@ -75,11 +75,19 @@ def load_box_enabled(flag=None):
 
 def parse_grid(log):
     """check_drc log -> (x origin, x step, y origin, y step) of the gcell grid the check used, or None"""
-    gx = re.search(r"GCELLGRID X (-?\d+) DO \d+ STEP (\d+)", log)
-    gy = re.search(r"GCELLGRID Y (-?\d+) DO \d+ STEP (\d+)", log)
-    if not gx or not gy or int(gx.group(2)) <= 0 or int(gy.group(2)) <= 0:
+    gx = set(re.findall(r"GCELLGRID X (-?\d+) DO \d+ STEP (\d+)", log))
+    gy = set(re.findall(r"GCELLGRID Y (-?\d+) DO \d+ STEP (\d+)", log))
+    if len(gx) != 1 or len(gy) != 1:                   # none, or two different grids in one log
         return None
-    return int(gx.group(1)), int(gx.group(2)), int(gy.group(1)), int(gy.group(2))
+    (x0, sx), (y0, sy) = gx.pop(), gy.pop()
+    if int(sx) <= 0 or int(sy) <= 0:
+        return None
+    return int(x0), int(sx), int(y0), int(sy)
+
+
+def parse_shapes(log):
+    """check_drc log -> ((layer, number of shapes loaded into the region query), ...): equal in every pass over the same metal"""
+    return tuple((layer, int(n)) for layer, n in re.findall(r"DRT-0033\] (\S+) shape region query size = (\d+)", log))
 
 
 def _lb_axis(lo, hi, origin, step):
@@ -598,9 +606,13 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
                 subprocess.check_call(base + mounts + env + [image, OR, "-python", "-no_init", "-exit", "/w/%s.py" % n], stdout=subprocess.DEVNULL, timeout=timeout)
                 with open(d / (n + ".log"), "w") as log:
                     subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/%s.tcl" % n], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
-                got = parse_grid((d / (n + ".log")).read_text())
+                text = (d / (n + ".log")).read_text()
+                got = parse_grid(text)
                 if got != tuple(grid):
                     raise ValueError("load-box pass ran on grid %s, wanted %s" % (got, tuple(grid)))
+                if not shapes or parse_shapes(text) != shapes:   # proof that the moved pass loaded the same metal as pass 1
+                    raise ValueError("load-box pass %s did not load the same shapes as pass 1 (%d layer counts against %d)"
+                                     % (n, len(parse_shapes(text)), len(shapes)))
                 return parse_report((d / (n + ".rpt")).read_text())
             finally:
                 (d / (n + ".odb")).unlink(missing_ok=True)
@@ -608,8 +620,9 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         dismiss = None
         if lb:
             grid = parse_grid((d / "check.log").read_text()) if marks else None
+            shapes = parse_shapes((d / "check.log").read_text())
             if marks and grid is None:
-                raise ValueError("load-box passes: the check log names no single gcell grid")
+                raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
             dismiss = lambda rows: load_box_apply(rows, marks, grid, more)       # noqa: E731
         res = classify(marks, load_box=dismiss)
         if lb and sha256_file(odb) != sha:
@@ -636,13 +649,17 @@ def main(argv=None):
             print("DRC_TRUTH STOP %s" % exc)
             return 2
         except (subprocess.SubprocessError, OSError, ValueError) as exc:
-            print("DRC_TRUTH FAILED %s: %s" % (type(exc).__name__, str(exc)[:300]))
+            step = ""
+            if isinstance(exc, subprocess.CalledProcessError):      # step and exit status first, the command line after
+                step = "step %s exit %s: " % (Path(str(exc.cmd[-1])).name if exc.cmd else "?", exc.returncode)
+            print("DRC_TRUTH FAILED %s: %s%s" % (type(exc).__name__, step, str(exc)[-300:] if step else str(exc)[:300]))
             return 3
     else:
         r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
-    print("DRC_TRUTH markers %d class_a %d class_b %d real %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"], r["real_candidates"], r["odb_sha256"][:12]))
+    print("DRC_TRUTH markers %d class_a %d class_b %d %sreal %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"],
+          ("class_l %d " % r["class_l"]) if "class_l" in r else "", r["real_candidates"], r["odb_sha256"][:12]))
     return 0 if r["real_candidates"] == 0 else 1
 
 

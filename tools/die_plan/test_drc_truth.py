@@ -810,7 +810,10 @@ def test_a_planted_violation_that_one_pass_loses_stops_the_run():
     assert T.load_box_judge([(G1, marks), (G2, [m for m in marks if m is not victim])])[1]
 
 
-def _fake_docker(tmp_path, reports, geo, calls):
+SHAPES = "[INFO DRT-0033] M4 shape region query size = 746278.\n[INFO DRT-0033] V4 shape region query size = 12.\n"
+
+
+def _fake_docker(tmp_path, reports, geo, calls, shapes=None, grids=None):
     """reports: {'c': text of pass 1, 'lb_<x0>_<y0>': text of a moved pass}; the log of every check names its grid"""
     def docker(cmd, **kwargs):
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
@@ -825,7 +828,9 @@ def _fake_docker(tmp_path, reports, geo, calls):
             (scratch / (name + ".rpt")).write_text(reports[name])
             x0, y0 = (0, 0) if name == "c" else map(int, name.split("_")[1:])
             if kwargs.get("stdout") not in (None, T.subprocess.DEVNULL):
+                x0, y0 = (grids or {}).get(name, (x0, y0))
                 kwargs["stdout"].write("[INFO DRT-0176] GCELLGRID X %d DO 560 STEP 570 ;\n[INFO DRT-0177] GCELLGRID Y %d DO 560 STEP 570 ;\n" % (x0, y0))
+                kwargs["stdout"].write((shapes or {}).get(name, SHAPES))
     return docker
 
 
@@ -922,3 +927,102 @@ def test_switch_on_third_pass_decides_and_an_undecided_marker_stays_real(tmp_pat
     r = T.run(odb)
     assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1 and len(r["load_box"]["passes"]) == 3
     assert T.main(["--odb", str(odb)]) == 1
+
+
+# ---- PR #680 review (SEAM-REVIEW C3, C4): guards that had no red test, and the proof that a moved pass loaded the same metal ----
+def _lb_run(tmp_path, monkeypatch, **kw):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": "", "lb_997_997": ""}, LB_GEO, [], **kw))
+    return odb
+
+
+def test_a_moved_pass_on_another_grid_than_asked_fails(tmp_path, monkeypatch):
+    odb = _lb_run(tmp_path, monkeypatch, grids={"lb_1995_1995": (0, 0)})          # the copy kept the grid of pass 1: nothing was moved
+    with pytest.raises(ValueError, match="ran on grid"):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+@pytest.mark.parametrize("log", ["", "[INFO DRT-0033] M4 shape region query size = 746277.\n" + SHAPES.splitlines()[1] + "\n", SHAPES.splitlines()[0] + "\n"])
+def test_a_moved_pass_that_loaded_other_metal_fails_and_dismisses_nothing(tmp_path, monkeypatch, log):
+    # an empty report of a pass that loaded nothing, less, or other metal must never read as "clean"
+    odb = _lb_run(tmp_path, monkeypatch, shapes={"lb_1995_1995": log})
+    with pytest.raises(ValueError, match="did not load the same shapes"):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+def test_pass_1_without_shape_counts_cannot_dismiss(tmp_path, monkeypatch):
+    odb = _lb_run(tmp_path, monkeypatch, shapes={"c": "", "lb_1995_1995": ""})
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+def test_parse_shapes_and_two_grids_in_one_log():
+    assert T.parse_shapes(SHAPES) == (("M4", 746278), ("V4", 12))
+    one = "GCELLGRID X 0 DO 5 STEP 570 ;\nGCELLGRID Y 0 DO 5 STEP 570 ;\n"
+    assert T.parse_grid(one) == (0, 570, 0, 570) and T.parse_grid(one + one) == (0, 570, 0, 570)
+    assert T.parse_grid(one + "GCELLGRID X 1995 DO 5 STEP 570 ;\n") is None
+
+
+def test_a_database_that_changes_during_the_run_fails(tmp_path, monkeypatch):
+    odb = _lb_run(tmp_path, monkeypatch)
+    inner = T.subprocess.check_call
+
+    def docker(cmd, **kwargs):
+        inner(cmd, **kwargs)
+        if cmd[-1].endswith("lb_1995_1995.tcl"):
+            odb.write_bytes(b"changed")
+    monkeypatch.setattr(T.subprocess, "check_call", docker)
+    with pytest.raises(ValueError, match="changed while it was checked"):
+        T.run(odb)
+    odb.write_bytes(b"test")
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+@pytest.mark.parametrize("layer", ["M8", "M9", "Pad", "V8", "V9"])
+def test_every_thick_layer_needs_1100_nm(layer):
+    g_mid = (500, 570, 500, 570)
+    rule = "Cut Spacing" if layer.startswith("V") else "Metal Spacing"
+    m = lbm(rule, layer, ON_LINE)
+    assert T.load_box_judge([(G1, [m]), (g_mid, [])])[0][(rule, layer, tuple(ON_LINE))][0] == "UNDECIDED"
+    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][(rule, layer, tuple(ON_LINE))][0] == "ARTEFACT"
+
+
+def test_a_line_through_the_box_counts_as_distance_0():
+    assert T.load_box_dist([1900, 500, 2100, 520], G1) == 0                        # both ends 90 to 100 nm from the lines, the lines inside
+    assert T.load_box_dist([1500, 500, 1600, 2500], G1) == 0                       # crossed in y
+    assert T.load_box_dist([3800, 1200, 4200, 1218], G2) == 0                      # holds the lines 3985 / 3995 of the moved pass
+
+
+def test_only_real_candidates_are_relabelled(tmp_path):
+    rows = [dict(rule="Lef58EolKeepOut", layer="M4", box=list(ON_LINE), nets=["a", "b"], verdict="ARTIFACT-A", why="class a"),
+            dict(rule="Metal Spacing", layer="M4", box=list(OFF_LINE), nets=["a", "b"], verdict="REAL-CANDIDATE", why="x")]
+    marks = [lbm(r["rule"], r["layer"], r["box"]) for r in rows]
+    called = []
+    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [marks[1]])
+    assert rows[0]["verdict"] == "ARTIFACT-A" and rows[1]["verdict"] == "REAL-CANDIDATE"
+    assert called == [] and rec["dismissed"] == 0 and len(rec["passes"]) == 1      # a class A row on a line asks for no extra pass
+    rows[1].update(box=list(ON_LINE), rule="Corner Spacing")
+    marks[1] = lbm("Corner Spacing", "M4", ON_LINE)
+    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [])
+    assert [r["verdict"] for r in rows] == ["ARTIFACT-A", "ARTIFACT-L"] and rec["dismissed"] == 1 and rec["real_before"] == 1
+
+
+def test_failed_line_names_step_and_status_and_summary_prints_class_l(tmp_path, monkeypatch, capsys):
+    odb = _lb_run(tmp_path, monkeypatch)
+    assert T.main(["--odb", str(odb)]) == 0
+    assert "class_l 1 real 0" in capsys.readouterr().out
+
+    def broken(cmd, **kwargs):
+        if cmd[-1].endswith("lb_1995_1995.tcl"):
+            raise T.subprocess.CalledProcessError(137, cmd)
+        return _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, [])(cmd, **kwargs)
+    monkeypatch.setattr(T.subprocess, "check_call", broken)
+    assert T.main(["--odb", str(odb)]) == 3
+    assert "FAILED CalledProcessError: step lb_1995_1995.tcl exit 137" in capsys.readouterr().out
+    monkeypatch.delenv(T.LOAD_BOX_ENV)
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, []))
+    T.main(["--odb", str(odb)])
+    assert "class_l" not in capsys.readouterr().out                                 # default off: the summary line is as before
