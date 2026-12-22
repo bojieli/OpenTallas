@@ -85,10 +85,14 @@ def test_the_hub_writes_the_row_only_after_it_reads_the_database_on_the_archive(
     rc = r["receipts"][-1]
     u = dict(die="d", unit="u1", odb_sha=rc["archive_stream"]["sha"], odb_size=300000)
     assert AE.archive_stream_receipt_ok(u, rc)
+    good = (root / "d" / "u1" / "6_final.odb").read_bytes()
     (root / "d" / "u1" / "6_final.odb").write_bytes(b"x" * 300000)      # same size, other bytes: not believed
     assert not AE.archive_stream_receipt_ok(u, rc)
-    assert not AE.archive_stream_receipt_ok(dict(u, odb_sha="0" * 64), rc)                       # a receipt whose sha is not the unit's
+    (root / "d" / "u1" / "6_final.odb").write_bytes(good)                                         # right bytes again: now ONLY the receipt itself can be wrong
+    assert AE.archive_stream_receipt_ok(u, rc)
+    assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], sha="0" * 64)))          # a receipt whose sha is not the unit's
     assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], path="/elsewhere/6_final.odb")))
+    assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], size=1)))
 
 
 def test_finish_does_not_index_an_unconfirmed_stream_and_indexes_a_confirmed_one(tmp_path, monkeypatch):
@@ -112,6 +116,40 @@ def test_finish_does_not_index_an_unconfirmed_stream_and_indexes_a_confirmed_one
         AE.finish(L, set())
     except Exception:
         pass
-    assert len(appended) == 1 and L["units"]["k1"]["state"] == "done" and L["units"]["k1"]["how_stored"] == "ARCHIVED-BOTH"
+    assert len(appended) == 1 and L["units"]["k1"]["state"] == "done" and L["units"]["k1"]["how_stored"] == "ARCHIVED-STREAM"
     row = appended[0].rstrip("\n").split("\t")
-    assert row[4].endswith("/d/u1/6_final.odb") and row[10] == "ARCHIVED-BOTH"                # the AGIdock db column is filled: the full copy IS on AGIdock
+    assert row[4].endswith("/d/u1/6_final.odb") and row[10] == "ARCHIVED-STREAM"              # the AGIdock db column is filled: the full copy IS on AGIdock; own status
+    assert row[5] == ""                                                                      # no local copy: rtx_db is EMPTY (no path that does not exist)
+    assert L["units"]["k1"]["how_stored"] == "ARCHIVED-STREAM"
+
+
+def test_the_live_order_metadata_folder_made_by_the_drain_before_the_pull(tmp_path, monkeypatch):
+    """the drain writes <archive>/<die>/<unit>/ (signoff.json) BEFORE the pull: the stream must land its files INTO that folder, never replace what is there"""
+    root = agi_shim(tmp_path, monkeypatch)
+    (root / "d" / "u1").mkdir(parents=True)
+    (root / "d" / "u1" / "signoff.json").write_text(json.dumps(dict(verdict="SIGNED")))      # the drain's copy: the same bytes the unit carries
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    rc = r["receipts"][-1]
+    assert rc["ok"] and rc["archive_stream"]["size"] == 300000, rc
+    assert sha(root / "d" / "u1" / "6_final.odb") == rc["archive_stream"]["sha"]
+    assert (root / "d" / "u1" / "signoff.json").read_text() == json.dumps(dict(verdict="SIGNED"))
+    assert not (root / "d" / "u1.partial").exists()
+
+
+def test_a_metadata_file_with_other_bytes_in_the_existing_folder_is_a_conflict_and_nothing_is_replaced(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    (root / "d" / "u1").mkdir(parents=True)
+    (root / "d" / "u1" / "signoff.json").write_text('{"meta": "other"}')
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    assert r["receipts"][-1]["ok"] is False and "CONFLICT" in r["receipts"][-1]["err"]
+    assert (root / "d" / "u1" / "signoff.json").read_text() == '{"meta": "other"}' and not (root / "d" / "u1.partial").exists()
+
+
+def test_index_row_of_a_streamed_unit_has_its_own_status_and_empty_rtx_db():
+    u = dict(die="d", unit="u1", element="e", kind="t", record="r", odb_size=5, odb_sha="a" * 64, src="s", state="meta", mode="host", archive_stream=True)
+    c = AE.index_row(u).rstrip("\n").split("\t")
+    assert c[10] == "ARCHIVED-STREAM" and c[5] == "" and c[4].endswith("/d/u1/6_final.odb")
+    c2 = AE.index_row(dict(u, archive_stream=False, state="agi", mode="x")).rstrip("\n").split("\t")
+    assert c2[10] == "ARCHIVED-BOTH" and c2[5].endswith("/d/u1/6_final.odb")

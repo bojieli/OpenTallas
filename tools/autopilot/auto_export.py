@@ -1703,6 +1703,7 @@ def save_ledger(L):
     os.replace(tmp, os.path.join(STATE, 'pending_rtx.json'))
 
 
+STREAM_STATUS = 'ARCHIVED-STREAM'   # full copy streamed to AGIdock, NO local copy: rtx_db empty (COORD PR-REVIEW-2 12-22)
 SPLIT_STATUS = 'RTX-FULL-AGI-META'   # full record on rtx-pro, metadata + display on AGIdock (OWNER export split 11-18)
 
 
@@ -1713,8 +1714,9 @@ def index_row(u):
     split = (u.get('state') == 'meta' or u.get('mode') == 'host') and not u.get('archive_stream')     # a streamed unit has its FULL copy on AGIdock: the old 'agi' row
     db = '' if split else '%s/%s/6_final.odb' % (AGI_ROOT, k)
     pack = '%s/display' % k if split and u.get('display') else ''
-    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '%s/%s/6_final.odb' % (RTX_ROOT, k),
-                      str(u['odb_size']), u['odb_sha'], pack, meta, SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
+    streamed = bool(u.get('archive_stream'))
+    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '' if streamed else '%s/%s/6_final.odb' % (RTX_ROOT, k),
+                      str(u['odb_size']), u['odb_sha'], pack, meta, STREAM_STATUS if streamed else SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
 
 
 def lec_index_row(u):
@@ -2259,7 +2261,7 @@ def finish(L, have):
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
                     failed = True
                     continue
-                u['how_stored'] = SPLIT_STATUS if (u['state'] == 'meta' and not u.get('archive_stream')) else 'ARCHIVED-BOTH'
+                u['how_stored'] = STREAM_STATUS if u.get('archive_stream') else SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 apply_bulk_receipt(u, d, count=False)               # the receipt that made the row: the first pass starts, it is not a failed pass
                 done.append(u)
@@ -3680,8 +3682,11 @@ def stream_to_archive(u, k):
     final, part = '%s/%s' % (AGI_ROOT, k), '%s/%s.partial' % (AGI_ROOT, k)
     names = [f for _d, f in u['files']]
     ex = subprocess.run(AGI + ['test -e %s' % shlex.quote(final)], capture_output=True, timeout=120)
-    if ex.returncode == 0:
-        return agi_sha_check(final, u['shas'], names) or ''
+    final_exists = ex.returncode == 0
+    if final_exists and not agi_sha_check(final, u['shas'], names):
+        return ''                    # every file is already there with the right sha: streamed before
+    # The live order: the drain makes <final> (signoff.json, metadata) BEFORE the pull, so an existing <final> is normal.  The files are streamed and verified in .partial and then
+    # moved INTO <final> one by one, never over an existing file: a file that is already there must have the same bytes, else the unit is an error and nothing is replaced.
     mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
     if mk.returncode:
         return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
@@ -3698,9 +3703,15 @@ def stream_to_archive(u, k):
             err = 'archive stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
             break
     err = err or agi_sha_check(part, u['shas'], names)
-    if not err:
+    if not err and not final_exists:
         mv = subprocess.run(AGI + ['mv -T %s %s' % (shlex.quote(part), shlex.quote(final))], capture_output=True, text=True, timeout=120)
         err = ('archive rename rc %d %s' % (mv.returncode, mv.stderr[-200:])) if mv.returncode else ''
+    elif not err:
+        merge = ('cd %s && find . -type f | while read -r f; do if [ -e %s/"$f" ]; then cmp -s "$f" %s/"$f" || { echo "CONFLICT $f"; exit 3; }; '
+                 'else mkdir -p "%s/$(dirname "$f")" && mv -n "$f" %s/"$f" || exit 4; fi; done && cd / && rm -rf %s'
+                 % (shlex.quote(part), shlex.quote(final), shlex.quote(final), final.replace('"', ''), shlex.quote(final), shlex.quote(part)))
+        mv = subprocess.run(AGI + [merge], capture_output=True, text=True, timeout=3600)
+        err = ('archive merge rc %d %s' % (mv.returncode, (mv.stdout + mv.stderr)[-200:])) if mv.returncode else ''
     if err:
         subprocess.run(AGI + ['rm -rf %s' % shlex.quote(part)], capture_output=True, timeout=300)
     return err
