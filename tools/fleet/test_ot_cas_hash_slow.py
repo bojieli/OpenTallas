@@ -67,3 +67,10 @@ def test_hash_db_path_override(tmp_path, monkeypatch):
     hc = C.HashCache(str(tmp_path / "store"))
     assert other.exists() and not (tmp_path / "store" / "index" / "hash.sqlite").exists()
     assert hc.db is not None
+
+
+def test_malformed_slow_ms_uses_the_default(tmp_path, monkeypatch):
+    for bad in ("fast", "", "20ms", "nan-ish"):
+        monkeypatch.setenv("OT_CAS_HASH_SLOW_MS", bad)
+        hc = C.HashCache(str(tmp_path / ("s" + str(len(bad)))))
+        assert hc.slow_ms == 20.0 and hc.db is not None
