@@ -1,0 +1,1 @@
+- 2026-12-22 03:31 PST URGENT PR-REVIEW: route_bind memory floor PR head 9ed43faf1f1 (branch toolfix-rbfloor-1222): NEED table follows 55 measured check peaks (max 43.6 GB at 2.1 GB), 1094 MB fits 72 GB; check unchanged; mutations red.
