@@ -194,3 +194,11 @@ def test_unknown_clock_table_is_a_stop(tmp_path):
     raw["partition_types"]["fa"]["clock"]["child_root_taps"] = {"parent_ffs": 0, "rule": "x"}
     with pytest.raises(ValueError, match="child_root_taps is not read"):
         V.apply(raw, tmp_path)
+
+
+def test_added_tap_without_view_pin_is_reported_not_a_stop(tmp_path):
+    raw = _edge_plan(tmp_path)
+    raw["partition_types"]["fa"]["clock"]["added_taps"] = [{"name": "clk_t116", "xy": [1.0, 2.0]}]
+    V.ABSENT.clear()
+    V.apply(raw, tmp_path)                                       # view_taps supersedes added taps: no stop
+    assert V.ABSENT == [("fa", "clk_t116")]

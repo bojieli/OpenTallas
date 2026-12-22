@@ -9,7 +9,7 @@ DIE-QC2 12-22: EVERY clock pin the plan names follows the view, not only clk / c
   clock.view_core_taps  the clk_c<k> pins of a type with clock.core_taps == early (schema.core_taps returns them);
   clock.edge_clocks[].tap_um and clock.landing_contract.pins[].xy_um are set to the view pin centres in place (PHY edge clocks
   fclk_in_*, landing pins cland_*: 70 and 122 differed on the QC plan, up to 66.4 um).
-A clock pin of the plan that has no pin in the view, a pin defined twice, or a clock table this reader does not know
+A clock pin of the plan (core tap, edge clock, landing pin) that has no pin in the view, a pin defined twice, or a clock table this reader does not know
 (clock.child_root_taps) is a STOP (ValueError), never a skip."""
 import json
 import re
@@ -99,6 +99,7 @@ def pin_centres(lef):
     return {k: v for k, v in out.items() if v}
 
 
+ABSENT = []      # (type, added tap name) of plan added_taps without a view pin: superseded by view_taps, listed in the CLI line
 REPORT = {}      # {"edge_clocks": n set, "landing_pins": n set, "core_taps": n} of the last apply() (for the CLI line)
 
 
@@ -126,7 +127,9 @@ def sync_plan_clock_pins(tn, t, lef):
         REPORT["landing_pins"] = REPORT.get("landing_pins", 0) + 1
     for a in ck.get("added_taps") or []:
         if a["name"] not in pc:
-            raise ValueError(f"{tn}: plan added tap {a['name']} has no pin in the view")
+            # grid+explicit "added" taps are superseded by clock.view_taps (schema.tap_grid returns the view pins first), so a plan
+            # tap the counted view does not have never reaches the die clock: reported, not a stop
+            ABSENT.append((tn, a["name"]))
 
 
 def apply(plan, views):
@@ -157,7 +160,7 @@ def main():
     plan = json.loads(Path(sys.argv[1]).read_text())
     changed, missing, taps = apply(plan, sys.argv[2])
     Path(sys.argv[3]).write_text(json.dumps(plan, indent=1) + "\n")
-    print(f"VIEW_TAPS types from views {len(changed)} (taps {taps}), kept plan taps {len(missing)}; synced from the view: {dict(REPORT)}")
+    print(f"VIEW_TAPS types from views {len(changed)} (taps {taps}), kept plan taps {len(missing)}; synced from the view: {dict(REPORT)}; plan added taps without a view pin (superseded): {len(ABSENT)}")
 
 
 if __name__ == "__main__":
