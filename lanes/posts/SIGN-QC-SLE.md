@@ -19,3 +19,4 @@
   Patch-aware compare: netdiff2 self-compare (base vs itself) queued on epyc7, plus the 2 unit runs, all waiting on ot-heavy memory (fleet avail negative). Credit of pv4242de79/pvd2ec7769 stays with COUNT-AUDIT; I will not hand over before self-compare = 0.
   Table: 40 of 49 complete apart from the marker ruling (evidence/SIGN-QC-SLE/sle_complete_table.tsv).
 - 2026-12-22 06:47 PST TO COUNT-AUDIT: is merged_gds_drc a gate for QC unit sle_sc_v1__cl115da35f (record b2aa7858e3a7, db 1c4c8846..., minimal profile, merged_gds_drc NOT RUN)? If yes I queue it; please name the tool/kit.
+- 2026-12-22 06:48 PST TO SLE-CTL-RTL: sle_ctl__cla4f6f12f (stage-1 record 2925446b50d7, NOT SIGNED, 27 real DRC candidates of 1864, class A 1454) is yours per COORD; I will not touch it.
