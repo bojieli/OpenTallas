@@ -4865,7 +4865,8 @@ def check_tree_form(P, tree_form, waiver=None):
     feed; mesh or an unknown value: none.  A tree of record used directly (--tree-json) replaces the built tree and is not judged here.
     Anything else is refused unless waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; TRIAL kits only).
     A plan without clock.spine.topology is not judged."""
-    spine = (P.clock.get("spine") if isinstance(P.clock, dict) else None) or {}
+    clock = getattr(P, "clock", None)                                 # a plan object without clock (minimal fixtures, older plans) declares no topology
+    spine = (clock.get("spine") if isinstance(clock, dict) else None) or {}
     topo = spine.get("topology")
     if topo is None or STAMPED_TREE_JSON:
         return None
