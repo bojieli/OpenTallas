@@ -86509,3 +86509,6 @@ Problem: in `pull_unit` the receipt that makes the hub write the AGIdock INDEX r
 - 2026-12-21 16:09 PST 15:05 hourly: signed any plan 641 | current 503 (was 641/503 at 14:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 16:09 PST trend: intel3 scratch2 292871 MB.
 - 2026-12-21 16:10 PST FLEET epyc8 disk 16:10 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 16:10 PST epyc13 canary 256 MB dsync: 1.350921392 s
+- OPS-LANE 16:11 PST trend: epyc10 scratch2 608423 MB (floor 50 GB), epyc14 scratch2 1679517 MB (floor 150 GB).
+- 2026-12-21 16:10 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797898244 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
