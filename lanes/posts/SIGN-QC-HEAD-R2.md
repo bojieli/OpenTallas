@@ -1991,3 +1991,14 @@ NOT stopped (COORD's 12 h rule):
   - (b) p2b fw_v2 / sle_fe_v1 / slw_fw_v1: windows at each NEW marker box (fw_v2 M2 net1162, M6 x_stm_i[134]/[132]; fw_v1 M6 x_ctl_p1_i[80]/[78]; sle_fe_v1's new marker), from their merged.gds already on epyc14.
   - Runner: CAND-RUNNER holds the clip tooling + positive control. Else I run it, one host, about 1 h, 32 GB.
 - hd_ctl_n full deck (epyc13 otc-1028013-24706): 12 h re-check at 04:16; stopped then if still silent (recorded first). coll_ftc full deck keeps running (past line 162).
+
+## 2026-12-22 04:0xZ SIGN-QC-HEAD-R2: hd_spn router debug pass RESULT (COORD GO; inside the 90 min box): NO access-point trace obtainable in batch
+- Pass 1: `set_debug_level DRT {pin_access,pa,ta,dr,io,gr,route} 3` was accepted, but printed no DRT debug line.
+- Pass 2: `detailed_route_debug -pa -pin clk_t33 -net clk_t33` was accepted ("DBG detailed_route_debug set"), but printed no trace either (log 393 lines).
+- Both passes reproduced DRT-1231 on clk_t33 at the 0th DR iteration, after about 6.5 min. In this OpenROAD build (26Q3-1510-g6cb3f2b704, asap7lock-ot6) the DRT pin-access debug goes to the GUI debugger, not to batch text.
+- New facts from the passes:
+  - Track assignment covered 466,571 vertical + 297,487 horizontal wires, so the ECO detailed route works across the design's guided nets, not only the ripped net.
+  - clk_t33's net still holds 14 guides at DRT start.
+- Not obtained: which access point the router selects or rejects, and what blocks it. Getting that needs a GUI session (X / offscreen) with detailed_route_debug, or an OpenROAD build with the debug print in batch: a tooling task, not another run.
+- Shared with STAGE2-ECO-FIX (17 units with the same DRT-1231 class).
+- Untried variant (STAGE2-ECO-FIX's list): keep every non-ripped net out of the router's rip set.

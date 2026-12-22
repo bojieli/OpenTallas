@@ -88225,3 +88225,13 @@ intel3: ok
 R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded seen list, finish() replay test), S3 pull-side progress, test gaps, dead host leaves the group, absent-dir leak, PR text rewritten. 17 new mutations RED plus the round-2 set RED. Merged with current main; `git diff origin/main --stat` lists the three files only.
 - 2026-12-21 19:30 PST FLEET epyc8 disk 19:30 PST: 98% used, 181 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 19:30 PST DIED [SWEEP-RUNNER] ot-run oth-ubuntu-384205-1797909128 on civil-redfish: rc=1 after 1109 s, ended 03:30:32, log /srv/opentallas-scratch2/claude/SWEEP-RUNNER/bcol/col_h9_r2__t1__clce45cab5__pv14626557/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SWEEP-RUNNER/bcol/col_h9_r2__t1__clce45cab5__pv14626557 -- e | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 436 class_a 366 class_b 0 real 5 odb f611675c7741 | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/536dc9e1c702 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-384205-1797909128 after 0 s ./run.log: ot-heavy:
+## 2026-12-22 04:0xZ SIGN-QC-HEAD-R2: hd_spn router debug pass RESULT (COORD GO; inside the 90 min box): NO access-point trace obtainable in batch
+- Pass 1: `set_debug_level DRT {pin_access,pa,ta,dr,io,gr,route} 3` was accepted, but printed no DRT debug line.
+- Pass 2: `detailed_route_debug -pa -pin clk_t33 -net clk_t33` was accepted ("DBG detailed_route_debug set"), but printed no trace either (log 393 lines).
+- Both passes reproduced DRT-1231 on clk_t33 at the 0th DR iteration, after about 6.5 min. In this OpenROAD build (26Q3-1510-g6cb3f2b704, asap7lock-ot6) the DRT pin-access debug goes to the GUI debugger, not to batch text.
+- New facts from the passes:
+  - Track assignment covered 466,571 vertical + 297,487 horizontal wires, so the ECO detailed route works across the design's guided nets, not only the ripped net.
+  - clk_t33's net still holds 14 guides at DRT start.
+- Not obtained: which access point the router selects or rejects, and what blocks it. Getting that needs a GUI session (X / offscreen) with detailed_route_debug, or an OpenROAD build with the debug print in batch: a tooling task, not another run.
+- Shared with STAGE2-ECO-FIX (17 units with the same DRT-1231 class).
+- Untried variant (STAGE2-ECO-FIX's list): keep every non-ripped net out of the router's rip set.
