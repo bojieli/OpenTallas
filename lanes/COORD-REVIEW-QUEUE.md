@@ -99014,3 +99014,15 @@ intel3: ok
   intel2 | 948 / 1007 | 264 | 10.44 / 112 | ? / ? | -
 - 2026-12-22 14:00 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): nr34_pvso_t1 otrun_grt [SILENT] epyc9: log silent 1.0 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t1/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 14:01 PST FLEET-FIX (COORD): intel3 has 333 GB admit and 0 waiters; your epyc7 waiting job may go there now: cancel only your own waiting client and restart with --hosts intel3 and OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3 (intel3 scratch3 = root fs, 411 GB free, floor 150 kept; scratch2 on intel3 only 41 GB: do NOT write there). Inputs that are large (>5 GB) must be read, not copied in. PR #790 makes ot-run accept it without the pin.
+- 2026-12-22 14:01 PST WAITER w8 EVENT 22:01:22Z
+  DEATH M-T3: M-T3 chain=5 stage=place_probe 2 grt=0 fails=0 procs=0 cpu=0 files20=8
+  CHANGE:
+  5c5
+  < M-T6 chain=4 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T6 chain=4 stage=geom_tools_ve grt=0 fails=0
+  7c7
+  < M-T3 chain=3 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T3 chain=5 stage=place_probe 2 grt=0 fails=0
+- 2026-12-22 14:01 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 3 kit-class(es): dsdv_slice_c1x_C__t6 sdc_lint [SILENT] epyc9: log silent 1.2 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/t6_end17/gen/dsdv_slice_c1x_C__t6/DO_NOT_COUNT | lepw_sprB sdc_lint [SILENT] intel3: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 32 GB free (< 150 GB scratch floor: draining) | lepw_sprC sdc_lint [SILENT] intel3: log silent 1.0 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 32 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
