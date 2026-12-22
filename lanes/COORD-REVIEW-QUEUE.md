@@ -88206,3 +88206,14 @@ epyc13: ok
 epyc14: codex-svclo-se5-guard-v2.service
 intel3: ok
 - OPS-LANE 19:25 PST trend: intel3 scratch2 282600 MB.
+## 2026-12-22 03:4xZ SIGN-QC-HEAD-R2: the windowed merged_gds_drc.py rerun is N/A for all five units (0 hard cores); the right method is windowed deck at BOXES
+- Read from each run's parent_cells.json (written by the earlier merged stage): hard_core_insts = 0 for fw_v2_p2b, sle_fe_v1_p2b, slw_fw_v1_p2b, hd_ctl_n (f2a4ca6159c2) and coll_ftc (1702d0cd7597).
+  The three p2b merged runs ended verdict ERROR "merged-GDS DRC run rc 2", i.e. no windows to make.
+- So these are not macro blocks. The merged-DRC requirement (owner 11-30: macro blocks need full-layout merged DRC) does not apply to their counts; their DRC state is drc_truth.
+- The whole-chip decks I ran were answering a narrower question: are specific markers real deck violations? (p2b: the NEW drc_truth markers vs base; hd_ctl_n: the #401-exempt sample; coll_ftc: the 4 non-exempt + sample.)
+  The proper method is the windowed deck AT THOSE BOXES (clip box +2 um, the same asap7.lydrc, deck_at_boxes readout), which CAND-RUNNER positive-controlled.
+- Proposed (COORD):
+  - (a) hd_ctl_n: add windows on its 3 parallel-M8 pairs (CAND-RUNNER's count, min gap 0.20 um) to the existing 39-box set. The M8.S.8 reading stays the owner's ruling.
+  - (b) p2b fw_v2 / sle_fe_v1 / slw_fw_v1: windows at each NEW marker box (fw_v2 M2 net1162, M6 x_stm_i[134]/[132]; fw_v1 M6 x_ctl_p1_i[80]/[78]; sle_fe_v1's new marker), from their merged.gds already on epyc14.
+  - Runner: CAND-RUNNER holds the clip tooling + positive control. Else I run it, one host, about 1 h, 32 GB.
+- hd_ctl_n full deck (epyc13 otc-1028013-24706): 12 h re-check at 04:16; stopped then if still silent (recorded first). coll_ftc full deck keeps running (past line 162).
