@@ -442,3 +442,17 @@
   < M-W1 chain=4 stage=src_manifest grt=0 fails=0
   ---
   > M-W1 chain=4 stage=seal_derived grt=0 fails=0
+- 2026-12-22 13:20 PST WAITER w8 EVENT 21:20:53Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=place 2026-12 grt=0 fails=0
+  8c8
+  < M-T7b chain=4 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=0 fails=0
+  10c10
+  < M-W1 chain=4 stage=seal_derived grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=gen 2026-12-2 grt=0 fails=0
