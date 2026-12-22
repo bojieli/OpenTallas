@@ -1867,7 +1867,6 @@ def hub(now=None, post=True):
         except (subprocess.SubprocessError, OSError, ValueError):
             missing.append(h)
     table, rows = md_table(reports)
-    apply_plateau_allowances(rows, now)                        # PLATEAU-ALLOW: judged here, against COORD's own list
     stamp = time.strftime("%Y-%m-%d %H:%M PST", time.localtime(now))
     flagged = [r for r in rows if r["verdict"] in ("NO-PROGRESS", "CANCEL-NOW", "DESIGN-FAIL", GRT_LABEL, UNSIGNABLE, GRT_STUCK)]
     counts = {}
@@ -1881,6 +1880,7 @@ def hub(now=None, post=True):
         seen = json.load(open(seen_path))
     except (OSError, ValueError):
         seen = {"offset": {}, "posted": [], "table_sig": ""}
+    apply_plateau_allowances(rows, now, seen=seen)             # PLATEAU-ALLOW: judged here, against COORD's own list
     new_actions = []
     offsets = dict(seen["offset"])
     for h in HOSTS:
@@ -2603,7 +2603,7 @@ def plateau_allowance_from(raw, unit, kit_real, now, refs=None, claimed_kit_real
         ok = None
         for f in (plateau_refs() if refs is None else refs):                  # ANY valid matching line (a renewed line may follow an expired one)
             try:
-                if f[0] == a["coord_ref"] and f[1] == unit and f[2] == a["registered_by"] and f[4] and a["sha"].startswith(f[4]) and now < _utc(f[3]) <= now + PLATEAU_ALLOW_REF_MAX_S:
+                if f[0] == a["coord_ref"] and f[1] == unit and f[2] == a["registered_by"] and re.fullmatch(r"[0-9a-f]{12}", f[4] or "") and a["sha"] == f[4] and now < _utc(f[3]) <= now + PLATEAU_ALLOW_REF_MAX_S:
                     ok = f
                     break
             except (ValueError, IndexError, OverflowError):
@@ -4346,16 +4346,35 @@ def apply_drt_plateau(row, log_text, log, now):
         pass
 
 
-def apply_plateau_allowances(rows, now, refs=None):
+def apply_plateau_allowances(rows, now, refs=None, seen=None):
     """HUB: judge every row's forwarded PLATEAU-ALLOW.json against the hub's own COORD list.  An allowed curve leaves the row (plateau evidence removed, `plateau_allowed` set); anything else leaves
-    the evidence as the host computed it (or the judge's, when it differs).  The forwarded text is dropped.  Never raises."""
+    the evidence as the host computed it (or the judge's, when it differs).  The forwarded text is dropped.  Never raises.
+    GRANTS (seen['plateau_grants'], per host|unit): what was allowed stays allowed after the allowance expires or its file goes: the plain evidence is sticky, so without this a run that rose inside
+    the window and then fully recovered was cancelled for that rise one minute after expiry.  A grant covers only the iterations already allowed (the window is cut at the last one); a NEW rise
+    after expiry cancels.  Grants are dropped 3 days after they were last seen."""
+    grants = seen.setdefault("plateau_grants", {}) if isinstance(seen, dict) else {}
+    try:
+        for k in [k for k, g in grants.items() if not isinstance(g, dict) or now - float(g.get("t", 0)) > 3 * 86400]:
+            del grants[k]
+    except Exception:  # noqa: BLE001
+        pass
     for r in rows:
         try:
             raw = r.pop("plateau_allow_raw", None)
             vals, kit_real, claimed = r.pop("plateau_vals", None), r.pop("plateau_kit_real", None), r.pop("plateau_allow_kit_real", None)
-            if not raw or not vals or r.get("plateau_class") not in (None, DRT_PLATEAU):
+            if r.get("plateau_class") not in (None, DRT_PLATEAU):
                 continue
-            a, _ = plateau_allowance_from(raw, r.get("unit"), kit_real, now, refs, claimed_kit_real=claimed)
+            key = f"{r.get('host')}|{r.get('unit')}"
+            vals = vals or [int(v) for v in r.get("drt_vals") or []]
+            if not vals:
+                continue
+            a = None
+            if raw:
+                a, _ = plateau_allowance_from(raw, r.get("unit"), kit_real, now, refs, claimed_kit_real=claimed)
+            fresh = a is not None
+            g = grants.get(key)
+            if a is None and r.get("unit") and isinstance(g, dict) and isinstance(g.get("allow"), dict):
+                a = dict(g["allow"], iter_to=min(int(g["allow"]["iter_to"]), int(g["last"])))        # expired or gone: only what was already allowed
             if not a:
                 continue
             pev, pal = drt_plateau_judge(vals, a)
@@ -4363,6 +4382,10 @@ def apply_plateau_allowances(rows, now, refs=None):
                 r["plateau_allowed"] = pal
                 for k in ("plateau", "plateau_class", "drc_summary"):
                     r.pop(k, None)
+                if fresh and r.get("unit") and isinstance(seen, dict):
+                    grants[key] = dict(allow=dict(a), last=max(pal["iters"]), t=now)
+                elif isinstance(g, dict):
+                    g["t"] = now
             elif pev:
                 r["plateau"] = pev
         except Exception:  # noqa: BLE001
