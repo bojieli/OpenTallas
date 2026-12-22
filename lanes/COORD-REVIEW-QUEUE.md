@@ -88876,3 +88876,5 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 1.6 h: no stage log, cpu idle 0.0 cores, job 1.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 63.5 h: no stage log, cpu idle 0.0 cores, job 63.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 2.3 h: no stage log, cpu idle 0.0 cores, job 2.3 h (hung)
+- 20:52 DIE-QC epyc14 scratch2 free 1123 GB, falling 329 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-21 20:52 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.29 avg60=0.96; load 27.88
