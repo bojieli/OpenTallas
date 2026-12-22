@@ -90040,3 +90040,4 @@ Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process o
 - OPS-LANE 00:46 PST epyc13 canary 256 MB dsync: 2.202803958 s
 - OPS-LANE 00:47 PST trend: intel3 scratch2 565483 MB.
 - OPS-LANE 00:47 PST trend: epyc10 scratch2 641188 MB (floor 50 GB), epyc14 scratch2 615567 MB (floor 150 GB).
+- 2026-12-22 00:49 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
