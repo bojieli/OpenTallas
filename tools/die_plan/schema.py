@@ -1602,6 +1602,9 @@ SCHEMA = {
             "relay_rule": {"enum": ["slew_safe"]},
             "in_sites": {"type": "object", "additionalProperties": _xy}, "root_part": _name,
             "attach_order": {"enum": ["alphabetical", "nearest"]},
+            # GROWTH-FARPIN-1222: a part whose [parent, site] pin fell out of hop (growth strip) keeps exactly that edge;
+            # the long hop needs its reset.die_relays.  A site pin that cannot be kept is an error (reset_tree.wf_solve).
+            "far_parent_pins": {"type": "boolean"},
             "parent_pins": {"type": "object", "additionalProperties": {"oneOf": [_name, {"type": "array", "minItems": 2, "maxItems": 2}]}},
             "keep_outs": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "integer"}}},
             # Exact named reset BTerms and fresh-wavefront instance guards for

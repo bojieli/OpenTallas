@@ -2470,14 +2470,21 @@ def _wf_solve_once(P):
     # another set of reset outputs (S81 B5p: 104 parents, the outputs of 139 types, kv_leaf__t2 depth 19 -> 24).  With
     # the key set, an unreachable part whose pin names [parent, site] is attached to exactly that edge once its parent
     # is released; the long hop is a declared die-relay bridge (reset.die_relays, wf_plan prices it) like every other
-    # far part.  Parts without such a pin, and plans without the key, take the fallback unchanged.
+    # far part.  Such a part never takes the fallback: the far pass runs before it and again after it (a parent that
+    # the fallback released), and a [parent, site] pin the result does not keep is a ResetError naming the part (a
+    # dropped pin would give a finished block another reset output unseen).  Parts whose pin names no site, strict
+    # boundary roles and plans without the key take the fallback unchanged.
     far = set()
-    if P.reset.get("far_parent_pins"):
-        _fp = [p for p in sorted(unr) if p not in strict and isinstance(pins.get(p), list) and len(pins[p]) == 2]
-        _moved = True
-        while _moved and _fp:
-            _moved = False
-            for p in list(_fp):
+    far_on = bool(P.reset.get("far_parent_pins"))
+    site_pinned = {p for p in P.parts if p not in strict and isinstance(pins.get(p), list) and len(pins[p]) == 2} \
+        if far_on else set()
+
+    def far_pass():
+        todo = sorted(p for p in unr if p in site_pinned and p not in far)
+        moved = True
+        while moved and todo:
+            moved = False
+            for p in list(todo):
                 q, j = pins[p]
                 if q not in rel or q in hard:
                     continue
@@ -2489,9 +2496,11 @@ def _wf_solve_once(P):
                 rel[p] = rel[q] + (hdep[p] if p in hard else entry(p) + est[(P.parts[p]["type"],
                                                                               choice[P.parts[p]["type"]])])
                 far.add(p)
-                _fp.remove(p)
-                _moved = True
-    unr_fb = [p for p in unr if p not in far]
+                todo.remove(p)
+                moved = True
+
+    far_pass()
+    unr_fb = [p for p in unr if p not in site_pinned]
     if P.reset.get("attach_order", "alphabetical") == "nearest":
         _sd = {}
 
@@ -2544,6 +2553,14 @@ def _wf_solve_once(P):
                 par[p] = (q, b[2], round(b[0], 1))
                 rel[p] = rel[q] + (hdep[p] if p in hard else entry(p) + est[(P.parts[p]["type"],
                                                                               choice[P.parts[p]["type"]])])
+    if far_on:
+        far_pass()                              # parents the fallback has released since
+        lost = sorted(p for p in site_pinned if p != root and (par.get(p) is None or list(par[p][:2]) != list(pins[p])))
+        if lost:
+            p = lost[0]
+            raise ResetError(f"reset.far_parent_pins: {len(lost)} pinned [parent, site] edge(s) cannot be kept: {p} is "
+                             f"pinned to {pins[p]} (parent not released, a hard parent, no such rst_o site, or the "
+                             f"parent's own reset IN site); all: {lost[:12]}")
     outs = {tn: set() for tn in stypes}
     for p, pr in par.items():
         if pr is not None:
