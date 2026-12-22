@@ -116,3 +116,19 @@ def test_wavefront_join_rejects_open_or_undriven_inputs(mutant):
     if mutant == 'pst_not_covered': doc['die_outputs'] = []
     with pytest.raises(P.ProviderError):
         P.integrate_wavefront(top, 'die', prov, doc)
+
+
+def test_wavefront_join_changes_only_the_start_nets():
+    text, rec = P.integrate_wavefront(WTOP, 'die', WPROV, WDOC)
+    assert rec['non_start_text_identical']
+    joined_top = text[:text.index('module ot_die_start_stages')]
+    back = P.undo_wavefront_join(joined_top, 'die', ['pst_a'], ['t_st_s0__clk', 't_st_s0_rr1__clk'], ['rst_n', 'clk', 'pst_a', 'y'])
+    assert back.rstrip() == WTOP.rstrip()
+    # a join that also touched a part connection must be refused
+    with pytest.raises(P.ProviderError):
+        orig = P.undo_wavefront_join
+        try:
+            P.undo_wavefront_join = lambda *a, **k: orig(*a, **k).replace('.y(y)', '.y(q)')
+            P.integrate_wavefront(WTOP, 'die', WPROV, WDOC)
+        finally:
+            P.undo_wavefront_join = orig

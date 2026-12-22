@@ -99,6 +99,23 @@ def _body_uses(body, name):
     return n
 
 
+def undo_wavefront_join(joined_top_text, top, outs, clock_ports, header_order):
+    """Independent inverse of integrate_wavefront on the TOP module text only (no provider module): put the pst_* inputs
+    back, drop the stage clock inputs and the provider instance.  Equal to the original top text <=> the join changed
+    nothing but the drivers of the pst_* nets, i.e. every non-START gate, wire and pin of the bound top is the same text."""
+    m = re.search(r'\bmodule\s+' + re.escape(top) + r'\b', joined_top_text)
+    e = joined_top_text.find('endmodule', m.end())
+    body = joined_top_text[m.end():e]
+    head = re.match(r'(\s*(?:#\s*\([^)]*\)\s*)?\()([^;]*?)(\)\s*;)', body, re.S)
+    rest = body[head.end():]
+    for c in clock_ports:
+        rest = rest.replace(f'    input wire {c};\n', '', 1)
+    for n in outs:
+        rest = re.sub(r'^(\s*)wire ' + re.escape(n) + r';', r'\1input wire ' + n + ';', rest, count=1, flags=re.M)
+    rest = re.sub(r'    // GENERATED physical START-provider join[^\n]*\n    ot_die_start_stages u_start_provider \([^\n]*\);\n', '', rest, count=1)
+    return joined_top_text[:m.end()] + head.group(1) + ', '.join(header_order) + head.group(3) + rest + joined_top_text[e:]
+
+
 def integrate_wavefront(top_text, top, provider_text, stages):
     """S81 die-wavefront form: stage resets are existing INTERNAL nets of the bound top (rstw_*), so the provider is
     instantiated inside the top.  pst_* inputs become wires driven by the provider, stage clocks become top inputs.
@@ -167,6 +184,8 @@ def integrate_wavefront(top_text, top, provider_text, stages):
     inst = ('    // GENERATED physical START-provider join (S81 die wavefront reset): no added logic or cycles.\n'
             '    ot_die_start_stages u_start_provider (' + ', '.join(f'.{n}({binds[n]})' for n in provider.order) + ');\n')
     new_top = top_text[:m.end()] + head.group(1) + ', '.join(keep) + head.group(3) + decl + rest + inst + top_text[e:]
+    if undo_wavefront_join(new_top, top, outs, clock_ports, order) != top_text:
+        raise ProviderError('joined top differs from the bound top outside the START nets (non-START text changed)')
     final = _module(new_top, top)
     if set(final.ports) != (set(original.ports) - set(outs)) | set(clock_ports) or any(n.startswith('pst_') for n in final.ports):
         raise ProviderError('joined top ports differ from the expected set')
@@ -174,6 +193,7 @@ def integrate_wavefront(top_text, top, provider_text, stages):
                    stage_clock_inputs=len(clock_ports), driven_start_inputs=len(outs), reset_nets=len(set(wnet.values())),
                    reset_ports=len(wnet), open_inputs=0, logical_cycles_added=0,
                    physical_stage_count=len(stages['stages']), physical_flops=stages['counts']['flops'],
+                   non_start_text_identical=True,
                    physical_timing='NOT RUN: clock/load/phase gates must run on the integrated physical source')
     return new_top.rstrip('\n') + '\n\n' + provider_text, receipt
 
