@@ -15,3 +15,176 @@
   (5) netpre2 'provisional 0 / boundary_inputs 0' CLEARED FROM THE CODE: landing_route.network, loop over start_tree.uses: `if provider: <require a provider connection, else raise 'START use without a provider connection'>; continue`. With a provider the boundary lists are empty BY DESIGN; the guard is the raise. My netpre only printed the empty lists, so it proved little. New check netpre3 (bin/netpre3.py, exits 1 on uses==0, any use not bound, any use bound to an undeclared wire, any loose anchor binding, no anchors) on solve3 plan.json (MEASURED, epyc13): uses 233, unbound 0, bound to undeclared wire 0, start anchors 4771, loose 0 -> PASS. It does not check wire-level timing or the join; #708 checks the join.
   (6) S81 clock taps on kit a3 (DIE-S81/a3): ANSWER FOR DIE-S81: SAME DEFECT AS HEAD/QC. (a) tapcheck_odb.py (sha 3d439acc10da, from epyc7 DIE-HEAD-PIPE/bin) + tapgate.py on a3/combo/ckpt_grt.odb (sha f76102f5.. of the db; GRT checkpoint, there is no ckpt_drt for a3), MEASURED: 37746 die clock taps over 403 types, connected_same_net 0, instance clock terminal on NO net 37746 of 37746, geometry overlap 37606 of 37746 (same layer 0), 16 taps name a terminal that does not exist (e.g. t_s_0S_x00__clk_t101). TAPGATE FAIL. Record tc/tapodb_a3.json sha 6a86e123. (b) netlist level, a3/combo/combo.v: 0 instance pin connections .clk / .clk_t<k>( , while 37762 'assign t_<inst>__clk... = ck_nXXXX' tap ports exist: the combo joins the clock tree to the die bterms but not to the instance clock pins. (c) clock.view_taps: 0 of 403 types used in the solve3 plan carry view_taps (the plan has none; the kit takes taps from views via --views/--snap-tap-pins, geometry agrees for 99.6 percent). Consequence: the a3 route's clock is not proven connected to a single block; whatever DIE-S81 counted from a3 for clock needs this fixed in the combo (instance clk pins joined to the tap nets), then re-run tapcheck. The kit 3 I run inherits kit2.sh = die_s81.sh recipe, so it will show the same unless the combo step changes: I will check its combo.v for .clk( connections when it gets there and say so. Not found / not understood: where HEAD's combo adds the instance pin joins (DIE-HEAD-PIPE bin/chain.sh) - I did not read it.
 - 2026-12-22 10:02 PST 2026-12-22 18:05Z S81-START-PROVIDER: KIT 3 FAILED (MEASURED, a3s/k3/kit.log, 51 min): the clock-leaf bound WORKED (die_owned.attach_late passed for all stage taps, the k2 failure is gone), the next step failed: die_trial tree_netlist 'inv2: node 4 odd polarity (even legs violated)'. Cause (from code, not yet proven by a minimal repro): kit2.sh passed --tree-json = the a3 tree as a STAMPED tree; a3 itself was built without it (die_s81.sh has no --tree-json), and the stamped path (load_stamped_tree + fix_parity) does not give inv2 an even-leg tree. This is not caused by the START taps (late taps do not take part in the solve). Fix: kit2nf.sh = kit2.sh without --tree-json, tree rebuilt exactly as DIE-S81 a3 (same recipe line for line), START taps as late leaves. RUNNING: k4 (kit2nf.sh a3s solve3 k4), epyc13 unit oth-ubuntu-1621353-1797962505, started 18:02Z, ~50 min to the clock tree, ~1.3 h to kit end; then combo + 13-layer GRT. Risk: a rebuilt tree may differ from a3's (leaf positions the resolver used came from a3 tree.json; margin 350 vs 390 um); k4's own tree.json will be compared with a3's. sim3 (solve3) PASS: record a3s/solve3.sim/start_order_sim.json sha 20575708.
+- 2026-12-22 11:01 PST 2026-12-22 S81-START-PROVIDER -> COORD, PR-REVIEW. #694 CONFLICT WITH MAIN dfdc62d22603 RESOLVED BY HAND (no ours/theirs).
+  HEADS: #694 = d2c27a811ea74b072308926a88a0352479f10cfa (branch s81-start-provider-1222, merge of origin/main into it, one conflicted file tools/die_plan/start_tree_resolve.py, 4 regions). #708 = d5a3d1aa9e44552bd15ecf38d29bb46719283cc1 (branch s81-start-join-1222; contains the new #694 head; base now main). Follow-up PR with the nine guard tests: branch s81-start-run-tests-1222 (base #694 branch).
+  RESOLUTION: (1) ClockLeaves (mine) and BayDir (main) both kept; (2) in run(): my --clock-leaves block (wraps legal) first, then main's '--bays and --bay-maps: give one of them' check; (3) manifest(tree, stages, D, cyc, settle=SETTLE) (mine) + changes = site_changes(...) if free_ids is not None (main's); (4) report: main's partial_freeze=changes added to the falling_edge_start_outputs line, my origins/reset_source/root_settle/clock_leaves keys kept. --clock-leaves legality therefore also holds for --keep-sites / --free-part (the placer used for the partial re-seat is the same wrapped one).
+  TESTS: test_start_tree_resolve + _ring + provider_bind + driver_check + order_sim: 63 passed on the merge (this workstation). test_start_stage_emit 4 iverilog tests fail HERE only: iverilog 11 cannot parse $error in rtl/common/ot_dp_clk_landing_ca.sv:641 (file not changed by this merge or by me; environment, not the merge). I did not run the whole tools/die_plan suite.
+  BYTE COMPARISON (MEASURED, epyc13, merged code from a private copy of the merged tree, 'solve3m' same args as solve3): start_stages.json, start_stages.sv, plan.json, taps.tsv, bind.json, sidecar.json byte-identical to solve3 (sha edbdc9f6 / 5dc4370b / 390dd2f1); report.json differs only by two new null keys from main (partial_freeze, bay_map_reads). 31 min, peak 1.85 GB RSS.
+  CONFLICT SECTION (git show --cc d2c27a811ea -- tools/die_plan/start_tree_resolve.py), file on the hub-reachable workstation path /tmp/claude-1000/s/283140731038/scratchpad/conflict.diff, 5 hunks; pasted here:
+  commit d2c27a811ea74b072308926a88a0352479f10cfa
+  Merge: 252cc83cb91 dfdc62d2260
+  Author: FLEET-OPS-R5 <noreply@anthropic.com>
+  Date:   Tue Dec 22 10:20:50 2026 -0800
+  
+  Merge origin/main into s81-start-provider-1222 (start_tree_resolve: keep ClockLeaves and BayDir, --clock-leaves with --keep-sites/--free-part)
+  
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_013YLBbUATCZneZawcYAXPhW
+  
+  diff --cc tools/die_plan/start_tree_resolve.py
+  index bfbc7d486ac,e1a0209007a..32a6b75bf02
+  --- a/tools/die_plan/start_tree_resolve.py
+  +++ b/tools/die_plan/start_tree_resolve.py
+  @@@ -550,42 -410,37 +558,73 @@@ class Tree
+  raise ResolveError(f"{len(ov)} START edges still over reach: {[(e[2], round(e[3])) for e in ov[:5]]}")
+  
+  
+  +class ClockLeaves:
+  +    """leaf nodes of a built die clock tree (kit clock/tree.json: nodes that drive taps and no node).  A START stage or a
+  +    reset relay gets its clock as a late leaf of that tree (die_trial --extra-taps, die_owned.attach_late: at most
+  +    reach - 15 um from a leaf node), so a site farther than limit_um from every leaf is not a site (S81 kit 2, 12-22:
+  +    the kit failed after 50 min on a stage 472 um from the nearest leaf)."""
+  +    B = 200.0
+  +
+  +    def __init__(self, tree, limit_um):
+  +        fed = {int(t["node"]) for t in tree["taps"]}
+  +        self.limit = float(limit_um)
+  +        self.grid = collections.defaultdict(list)
+  +        self.count = 0
+  +        for k, n in tree["nodes"].items():
+  +            if int(k) in fed and not n.get("kids"):
+  +                self.grid[int(n["x"] // self.B), int(n["y"] // self.B)].append((n["x"], n["y"]))
+  +                self.count += 1
+  +        if not self.count:
+  +            raise ResolveError("--clock-leaves: the tree has no leaf node")
+  +
+  +    def dist(self, xy):
+  +        """Manhattan distance to the nearest leaf node; inf beyond the limit"""
+  +        i, j, r = int(xy[0] // self.B), int(xy[1] // self.B), int(self.limit // self.B) + 1
+  +        d = min((abs(x - xy[0]) + abs(y - xy[1]) for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1)
+  +                 for x, y in self.grid.get((a, b), ())), default=float("inf"))
+  +        return d if d <= self.limit + 2 * self.B else float("inf")
+  +
+  +    def near(self, xy):
+  +        return self.dist(xy) <= self.limit
+  +
+  +    def far(self, doc):
+  +        """[(tap id, distance)] of every stage / reset relay clock pin of a manifest beyond the limit"""
+  +        rows = [(s["id"], s["clock_pin_xy_um"]) for s in doc["stages"]]
+  +        rows += [(r["id"], r["rect_um"][:2]) for s in doc["stages"] for r in s.get("reset_relays", ())]
+  +        return sorted((i, round(self.dist(xy), 1)) for i, xy in rows if not self.near(xy))
+  +
+  +
+  + class BayDir(dict):
+  +     """bay maps of a directory (DIR/<type>.json.gz, ot_clock_bay_map/1), read when a type is first asked for.  A die with
+  +     many block types (qwen_compute: 126 maps, about 0.8 GB each in memory) need not name them one by one, and with
+  +     keep > 0 at most that many stay loaded (the one read longest ago is dropped and read again when asked for).  A
+  +     type without a file has no map, exactly as a type left out of --bays.  Occupancy lives in the Placer, not here."""
+  + 
+  +     def __init__(self, directory, keep=0, load=None):
+  +         super().__init__()
+  +         self.dir, self.keep, self.load, self.absent, self.reads, self.seen = Path(directory), int(keep), load, set(), 0, set()
+  + 
+  +     def get(self, ty, default=None):
+  +         if ty is None or ty in self.absent:
+  +             return default
+  +         if ty in self:
+  +             return self[ty]
+  +         f = self.dir / f"{ty}.json.gz"
+  +         if not f.is_file():
+  +             self.absent.add(ty)
+  +             return default
+  +         if self.keep > 0:
+  +             while len(self) >= self.keep:
+  +                 del self[next(iter(self))]
+  +         if self.load is None:
+  +             import clock_free_bays as CFB
+  +             self.load = lambda path: CFB.BayMap(CFB.load_json(path), path)
+  +         self[ty] = self.load(str(f))
+  +         self.seen.add(ty)
+  +         self.reads += 1
+  +         return self[ty]
+  + 
+  + 
+  class Placer:
+  """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
+  
+  @@@ -1271,11 -1200,8 +1428,13 @@@ def run(a)
+  if not a.no_sitemap:
+  import die_trial as DT
+  legal = DT.SiteMap(P).legal
+  +    leaves = None
+  +    if a.clock_leaves:
+  +        leaves = ClockLeaves(json.loads(Path(a.clock_leaves).read_text()), a.clock_leaf_um)
+  +        site_legal = legal
+  +        legal = (lambda p: leaves.near(p) and site_legal(p)) if site_legal else leaves.near
+  +     if a.bays and getattr(a, "bay_maps", None):
+  +         raise ResolveError("--bays and --bay-maps: give one of them")
+  if a.bays:
+  import clock_free_bays as CFB
+  bays = {t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays)}
+  @@@ -1292,9 -1222,17 +1455,18 @@@
+  if keep:
+  stages = json.loads(Path(a.keep_sites).read_text())
+  tree = Tree(stages, pins, ex)
+  +    tree.reset_nets = reset_nets
+  tree.site_ok = placer().site_ok
+  -     if keep:
+  +     free_parts = sorted(set(getattr(a, "free_part", None) or []))
+  +     free_ids = None
+  +     if free_parts and not keep:
+  +         raise ResolveError("--free-part needs --keep-sites (the solve whose other sites are kept)")
+  +     if free_parts:
+  +         unknown = sorted(set(free_parts) - set(P.parts))
+  +         if unknown:
+  +             raise ResolveError(f"--free-part: not a part of the plan: {unknown}")
+  +         D, n0, edges, free_ids = partial(tree, stages, placer, cyc, A, log, free_parts, prects)
+  +     elif keep:
+  D, n0, edges = retime(tree, stages, cyc, A, log)
+  else:
+  D, n0, edges = solve(tree, placer, cyc, A, log)
+  @@@ -1307,24 -1245,10 +1479,25 @@@
+  ver, n, got = verify(tree, cyc, A, D)
+  if ver["origin_errors"] or ver["max_start_hop_um"] > REACH:
+  raise ResolveError(f"verification failed: {ver}")
+  -    doc = manifest(tree, stages, D, cyc)
+  +    if ring_mode:
+  +        broken = ring_verify(side, got)
+  +        ver["ring_identity_failures"] = len(broken)
+  +        if broken:
+  +            raise ResolveError(f"solved origins break {len(broken)} ring identities: {broken[:5]}")
+  +    doc = manifest(tree, stages, D, cyc, settle=SETTLE)
+  +     changes = site_changes(stages, doc, set(free_ids)) if free_ids is not None else None
+  nside = new_sidecar(side, tree, D)
+  -    used = rewrite_uses(base, doc, exports)
+  +    if reset_nets is None:
+  +        used = rewrite_uses(base, doc, exports)
+  +    else:                               # existing die reset nets: the declared START uses do not change
+  +        used = len({(s_["reset_source"]["part"], s_["reset_source"]["port"]) for s_ in doc["stages"]})
+  +    leaf_rep = None
+  +    if leaves is not None:
+  +        far = leaves.far(doc)
+  +        leaf_rep = dict(tree=str(a.clock_leaves), leaves=leaves.count, limit_um=leaves.limit, beyond=len(far))
+  +        if far:
+  +            raise ResolveError(f"{len(far)} stage / reset relay clock pins are more than {leaves.limit:g} um from every "
+  +                               f"clock leaf node: {far[:5]}")
+  mat = SP.materialize(base, doc, path)
+  pv = mat["clock"]["landing_network"]["start_tree"]["provider"]
+  chk = SP.check(S.Plan(mat, path), pv)
+  @@@ -1364,13 -1288,10 +1537,14 @@@
+  s["pad"] for s in doc["stages"]).items())), relay_stages=sum("@y" in s["region"] for s in doc["stages"]),
+  final_split_stages=sum("@f" in s["region"] for s in doc["stages"]),
+  part_start_cycle_added={"all_parts": D},
+  +        **({"origins": "ring", "component_boot_shift_hist": dict(sorted(collections.Counter(A.shift.values()).items())),
+  +            "part_boot_cycle_min_max": [min(got.values()), max(got.values())]} if ring_mode else {}),
+  +        **({"reset_source": "die reset wavefront outputs (existing nets)"} if reset_nets is not None else {}),
+  +        root_settle=SETTLE, clock_leaves=leaf_rep,
+  -         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
+  +         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window, partial_freeze=changes,
+  stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
+  -         bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+  +         bay_maps=sorted(set(bays) | set(getattr(bays, "seen", ()))) if bays is not None else [],
+  +         bay_map_reads=getattr(bays, "reads", None), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+  arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
+  "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
+  stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
