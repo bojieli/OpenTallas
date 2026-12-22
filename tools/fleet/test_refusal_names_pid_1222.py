@@ -26,8 +26,9 @@ def test_users_of_names_pid_and_command_for_a_cmdline_that_names_the_folder(tmp_
         p.kill(); p.wait()
 
 
-def test_users_of_finds_a_cwd_inside_and_excludes_itself(tmp_path):
+def test_users_of_finds_a_cwd_inside_and_excludes_itself(tmp_path, monkeypatch):
     base = mk(tmp_path)
+    monkeypatch.chdir(base / "run")                  # this process itself sits inside: it is the delete request, never a user
     p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], cwd=str(base / "run" / "child"))
     try:
         time.sleep(0.3)
