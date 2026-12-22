@@ -679,8 +679,7 @@ def stub_on_terminal(P, stripes, part, pin, x, y, lef, width=TAP_PIN_W_UM, lengt
     nx = sx if (sx - length / 2 < r[2] and sx + length / 2 > r[0]) else snap_track((r[0] + r[2]) / 2)
     lo, hi = r[1] + width / 2, r[3] - width / 2
     ywin = (lo, hi) if hi >= lo else ((r[1] + r[3]) / 2,) * 2
-    ty = min(max(y, ywin[0]), ywin[1])
-    return tap_pin_pg_clear(stripes, nx, ty, ywin=(ywin[0] - 0.04, ywin[1] + 0.04) if hi < lo else ywin)
+    return tap_pin_pg_clear(stripes, nx, y, ywin=(ywin[0] - 0.04, ywin[1] + 0.04) if hi < lo else ywin)
 
 
 def clock_port_lines(P, root_xy, tap_ports):
