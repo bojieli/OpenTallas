@@ -3344,27 +3344,54 @@ def stop_remote_unit(host, unit, tag, run=subprocess.run):
     return False, f"stop not confirmed: {first}"
 
 
-# SAFETY-ENV 12-21 (COORD, REVIEW-R99): the remote command line is built from an allow-list of env words, so a safety variable set in the caller's
-# environment (OT_AUTO_EXPORT, OT_EXPORT_*, OT_RIP_ALLOW_NETS) silently never reached the job.  Nothing is forwarded by default (OT_AUTO_EXPORT=1 only on the single
-# enqueue command, OWNER rule); the caller says so with --forward-env NAME[,NAME], which logs each word it passes.  A set variable that is not passed is named.
-SAFETY_ENV_RE = re.compile(r"OT_AUTO_EXPORT|OT_EXPORT_[A-Z0-9_]+|OT_RIP_ALLOW_NETS")
-SAFETY_VALUE_RE = re.compile(r"[A-Za-z0-9_.,:#/+=\[\]x-]{1,400}")
+# SAFETY-ENV 12-21 (COORD, REVIEW-R99): the remote command line is built from an allow-list of env words, so OT_AUTO_EXPORT set in the caller's environment silently never reached the job.
+# Nothing is forwarded by default (OT_AUTO_EXPORT=1 only on the single enqueue command, OWNER rule); the caller says so with --forward-env OT_AUTO_EXPORT, which is checked AT PARSE TIME (an
+# unset or refused value exits: a job the caller decided must carry the variable never starts without it) and logs the word it passes.  A set OT_AUTO_EXPORT that is not passed is named.
+# Only a variable a JOB-SIDE tool reads is in the family: OT_AUTO_EXPORT (signoff.py's export hook).  OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without a flag (OPS-LANE 12-13);
+# OT_EXPORT_* others (OT_EXPORT_KIT_BINDING, OT_EXPORT_HOLD) are read on the hub / archive host only, and OT_RIP_ALLOW_NETS has no reader: none of them is warned about.
+SAFETY_ENV_RE = re.compile(r"OT_AUTO_EXPORT")
+SAFETY_VALUE_RE = re.compile(r"[01]")
 FORWARD_ENV = []
 _SAFETY_SAID = set()
 
 
-def forward_safety_env(environ, env, forward):
-    """-> env with the --forward-env words (name=value, value checked, OT_AUTO_EXPORT only 0 or 1) prefixed; prints which words were passed and which set safety
-    variables were NOT passed (once per variable and value), with the workaround.  Pure apart from the stderr lines."""
+def forward_env_error(name, environ):
+    """-> '' when NAME may be forwarded from ENVIRON (a family name, set, with a safe value), else why not"""
+    if not SAFETY_ENV_RE.fullmatch(name or ""):
+        return f"--forward-env takes OT_AUTO_EXPORT, not {name!r} (OT_EXPORT_DIE / _ELEMENT / _KIND are forwarded without it; other variables are not job-side)"
+    v = environ.get(name, "")
+    if not v:
+        return f"--forward-env {name}: {name} is not set in this shell (nothing to forward; the job would start without it)"
+    if not SAFETY_VALUE_RE.fullmatch(v):
+        return f"--forward-env {name}: the value {v!r} is refused (only 0 or 1): the job would start without it"
+    return ""
+
+
+def parse_forward_env(spec, environ):
+    """--forward-env NAME[,NAME] -> [names]; exits (sys.exit) at parse time on an unknown name, an unset variable or a refused value"""
+    out = []
+    for x in (spec or "").split(","):
+        err = forward_env_error(x, environ)
+        if err:
+            sys.exit("ot-run: " + err)
+        out.append(x)
+    return out
+
+
+def forward_safety_env(environ, env, forward, cmd=()):
+    """-> env with the --forward-env words (name=value) prefixed unless the word is already there; prints which words were passed and which set safety variables were NOT passed (once per
+    variable and value), with the workaround.  A variable the command sets itself (`-- env NAME=... cmd`) or the event env carries (ENV already holds it) is passed, not a gap."""
     for k in forward:
-        v = environ.get(k, "")
-        ok = SAFETY_ENV_RE.fullmatch(k) and SAFETY_VALUE_RE.fullmatch(v) and (k != "OT_AUTO_EXPORT" or v in ("0", "1"))
-        if not ok:
-            print(f"ot-run: --forward-env {k}: NOT passed (not a safety variable, unset in this shell, or an unsafe value)", file=sys.stderr, flush=True)
-        elif (k + "=") not in env:
-            env = f"{k}={shlex.quote(v)} " + env
-            print(f"ot-run: --forward-env: passing {k}={v} to the job", file=sys.stderr, flush=True)
-    gone = sorted(k for k, v in environ.items() if SAFETY_ENV_RE.fullmatch(k) and v != "" and not re.search(rf"(?:^|\s){re.escape(k)}=", env))
+        err = forward_env_error(k, environ)
+        if err:
+            print("ot-run: " + err, file=sys.stderr, flush=True)
+        elif re.search(rf"(?:^|\s){re.escape(k)}=", env):
+            print(f"ot-run: --forward-env: {k} is already in the job env (event env / hint): not added twice", file=sys.stderr, flush=True)
+        else:
+            env = f"{k}={shlex.quote(environ[k])} " + env
+            print(f"ot-run: --forward-env: passing {k}={environ[k]} to the job", file=sys.stderr, flush=True)
+    gone = sorted(k for k, v in environ.items() if SAFETY_ENV_RE.fullmatch(k) and v != "" and not re.search(rf"(?:^|\s){re.escape(k)}=", env)
+                  and not any(str(w).startswith(k + "=") for w in cmd))
     for k in gone:
         if (k, environ[k]) in _SAFETY_SAID:
             continue
@@ -3392,7 +3419,6 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         _v = os.environ.get(_k, "")
         if re.fullmatch(r"[A-Za-z0-9_.#x-]{1,120}", _v) and (_k + "=") not in env:
             env = f"{_k}={_v} " + env
-    env = forward_safety_env(os.environ, env, FORWARD_ENV)      # SAFETY-ENV 12-21: --forward-env names pass (logged); any other safety var set here is named as NOT passed
     # GRT-ABORT-PASS 12-18 (COORD): the stage-local GRT knobs (grt_env_pass.GRT_PASS_ENV, the same list run_kit.sh passes into
     # the container) reach the remote unit when set non-empty; an unsafe value is dropped and named.  Unset adds nothing.
     try:
@@ -3420,6 +3446,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         env = "BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh " + env     # first: the disk / ot-heavy tail stays as it was
     if EVENT:
         env += EVM.env_prefix(EVENT[0])          # EVENT-ENV-PREFLIGHT 11-24: the event env, before ot-heavy (the unit inherits it)
+    env = forward_safety_env(os.environ, env, FORWARD_ENV, cmd)      # SAFETY-ENV 12-21: after the event env, so a word it carries counts as passed
     inner = f"{env}/usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
         + " -- " + " ".join(shlex.quote(x) for x in cmd)
     # Recheck before output placement: never recreate an input directory that
@@ -3984,11 +4011,8 @@ def main():
                     STAGE.append(path)
         elif o == "--max-wait": max_wait = int(a.pop(0))
         elif o == "--threads": threads = int(a.pop(0))
-        elif o == "--forward-env":      # SAFETY-ENV 12-21: pass these safety variables (OT_AUTO_EXPORT, OT_EXPORT_*, OT_RIP_ALLOW_NETS) from this shell to the job; logged
-            for x in (a.pop(0) if a else "").split(","):
-                if not SAFETY_ENV_RE.fullmatch(x):
-                    sys.exit(f"ot-run: --forward-env takes OT_AUTO_EXPORT, OT_EXPORT_<NAME> or OT_RIP_ALLOW_NETS, not {x!r}")
-                FORWARD_ENV.append(x)
+        elif o == "--forward-env":      # SAFETY-ENV 12-21: pass OT_AUTO_EXPORT from this shell to the job; unset / refused value or another name exits here; logged
+            FORWARD_ENV.extend(parse_forward_env(a.pop(0) if a else "", os.environ))
         elif o == "--crit": os.environ["OT_RUN_CRIT"] = "1"
         elif o == "--direct": os.environ["OT_RUN_CRIT"] = os.environ["OT_RUN_DIRECT"] = "1"
         elif o == "--die":           # DIECLASS_1125 (OWNER 11-24 00:05): die-level job (compose, PRE / gate, bind, bind-check, R8, census) = --priority die
