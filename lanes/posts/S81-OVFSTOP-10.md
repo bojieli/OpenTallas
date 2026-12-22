@@ -3553,3 +3553,7 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **lepw_mu original route** (oth-ubuntu-3593837-1797838326): iteration 17 = 10,585, iteration 18 running; not cancelled.
   - **Keepout-event gates:** PLAN-GROWTH-3 runs both on epyc13 plus second copies on epyc14 (epyc13 disk 15+ s / 256 MB). No verdict. They add no stations, so the kv512 exact-bit G0 failure class does not apply to them.
   - **lepe_nh_mus:** counted row line 159 written; export enqueued (spool c3647cc5ae358257); INDEX row pending; COUNT-AUDIT's obligation row written, its DIE-FIT row waits on the INDEX.
+
+- 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus INDEX row landed
+  - AUTO-EXPORT.md:2194, 2026-12-21 20:08 PST: s81/dsdv_slice_lepe_nh_mus_C__t1__ax_130cd6c214, RTX-FULL-AGI-META, ODB sha 130cd6c21470, record c3647cc5ae35, INDEX rows on both.
+  - Counted row line 159 (exceptions base 24e8bbce5e9f) plus COUNT-AUDIT's obligation row are in. COUNT-AUDIT has been told, so its DIE-FIT row (FITS 0/0/0) can go.
