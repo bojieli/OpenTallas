@@ -1,0 +1,1 @@
+- 2026-12-22 13:17 PST DONE [PR-REVIEW-3] ot-run oth-ubuntu-3144890-1797973417 on loved-redfish: rc=0 after 851 s, ended 21:17:31, log none, cmd: --mem 40 --threads 2 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PR-REVIEW-3 -- bash /srv/opentallas-scratch2/claude/
