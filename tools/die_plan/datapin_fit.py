@@ -7,12 +7,15 @@ For every plan port between two placed partitions (Plan.port_pins: bit, layer, t
   L  layer              the view pin is not on the plan layer of that bit
   S  size               the LEF SIZE of the view is not the plan outline of the partition type (whole type refused: every pin is
                         then in another frame)
+  F  face            the pin is at the right place along the face but does not reach the face line of its partition
+  N  no plan pin     a port bit has no plan pin (port width vs Plan.port_pins): counted, not skipped
   T  touch              both partitions ABUT on this face (face lines within 1 nm, overlapping along the face) and the src pin and
                         dst pin shapes of the bit do not overlap on the same layer: an OPEN in the die (a gap = routed net: not checked)
 usage: datapin_fit.py PLAN.json VIEWDIR OUT.json [--types a,b] [--tol-nm N]
        VIEWDIR/<type>/<anything>.lef (one macro) or VIEWDIR/<type>.lef.
 A, P and L are checked for EVERY port bit (abutting or not: a routed port's pin layer/position is what the die router uses); T only where the faces abut.
-Exit 0 only when no A/P/L/S/T finding exists."""
+A type with 0 checked bits is NOT-CHECKED and fails; a --types name that is not a placed type of the plan is an error.
+Exit 0 only when no A/P/L/F/T/N/S finding exists and every type had bits checked."""
 import argparse
 import collections
 import glob
@@ -77,6 +80,9 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
     need = sorted({plan.parts[p]["type"] for pr in plan.ports.values() for p in (pr["src"]["part"], pr["dst"]["part"])
                    if p != SC.DIE_PART and p in plan.parts})
     if only:
+        unknown = sorted(only - set(need))
+        if unknown:
+            raise SystemExit(f"datapin_fit: --types names not a placed type of the plan: {unknown[:8]}{' ...' if len(unknown) > 8 else ''}")
         need = [t for t in need if t in only]
     for t in need:
         path = view_path(vd, t)
@@ -101,17 +107,24 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
         pins = {b: (ly, c) for b, ly, c in plan.port_pins(pid)}
         ab, f_src = abuts(plan, pr, tol_nm)
         sh = []
+        faceline = []
         for side, e, t in zip(("src", "dst"), ends, types):
             f = f_src if side == "src" else OPP[f_src]
             p = plan.parts[e["part"]]
             org = tuple(round(x * 1000) for x in p["origin_um"])
             sh.append((t, f, e, org, p.get("orient", "R0")))
+            faceline.append(round({"E": plan.rect(e["part"])[2], "W": plan.rect(e["part"])[0], "N": plan.rect(e["part"])[3],
+                                   "S": plan.rect(e["part"])[1]}[f] * 1000))
         for b in range(w):
             if b not in pins:
+                for t in set(types) & set(res):
+                    res[t]["N"] += 1
+                    if len(ex[t]["N"]) < examples:
+                        ex[t]["N"].append(f"{pid} bit {b} has no plan pin (port width {w})")
                 continue
             ly, c = pins[b]
             got = []
-            for t, f, e, org, ori in sh:
+            for (t, f, e, org, ori), fl in zip(sh, faceline):
                 if t not in views or vstat[t]["S"]:
                     got.append(None)
                     continue
@@ -138,11 +151,25 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
                     if len(ex[t]["P"]) < examples:
                         r = s[0]
                         ex[t]["P"].append(f"{pid} {nm} plan {c} um {f}, view {(r[1] + r[3]) / 2000 if alongx else (r[2] + r[4]) / 2000} um")
-                elif not any(r[0] == ly for r in near):
+                    got.append(None)
+                    continue
+                onlayer = [r for r in near if r[0] == ly]
+                if not onlayer:
                     res[t]["L"] += 1
                     if len(ex[t]["L"]) < examples:
                         ex[t]["L"].append(f"{pid} {nm} plan {ly}, view {sorted({r[0] for r in near})}")
-                got.append([r for r in near if r[0] == ly] or None)
+                    got.append(None)
+                    continue
+                # F: the face coordinate: the pin must reach the face line of its partition (it is an abutment / routing pin)
+                reach = [r for r in onlayer if (r[2] - tol_nm <= fl <= r[4] + tol_nm if alongx else r[1] - tol_nm <= fl <= r[3] + tol_nm)]
+                if not reach:
+                    res[t]["F"] += 1
+                    if len(ex[t]["F"]) < examples:
+                        r = onlayer[0]
+                        ex[t]["F"].append(f"{pid} {nm} face {f} line {fl / 1000} um, pin spans {(r[2] / 1000, r[4] / 1000) if alongx else (r[1] / 1000, r[3] / 1000)}")
+                    got.append(None)
+                    continue
+                got.append(reach)
             if ab and got[0] is not None and got[1] is not None:
                 for t in types:
                     if t in res:
@@ -174,14 +201,15 @@ def main(argv=None):
     out = run(a.plan, a.views, set(a.types.split(",")) if a.types else None, a.tol_nm)
     json.dump(out, open(a.out, "w"), indent=1)
     bad = 0
-    print("type bits abut_bits routed_bits A P L T size")
+    print("type bits abut_bits routed_bits A P L F T N size")
     for t, r in sorted(out.items()):
         c = r["counts"]
-        n = sum(c.get(k, 0) for k in "APLT") + (1 if r["view"].get("S") else 0)
+        nc = not c.get("bits") and not r["view"].get("S")      # a type with 0 checked bits is NOT checked, never a pass
+        n = sum(c.get(k, 0) for k in "APLFTN") + (1 if r["view"].get("S") else 0) + (1 if nc else 0)
         bad += n
-        print(t, c.get("bits", 0), c.get("abut_bits", 0), c.get("routed_bits", 0), *(c.get(k, 0) for k in "APLT"), r["view"].get("S") or "ok",
+        print(t, c.get("bits", 0), c.get("abut_bits", 0), c.get("routed_bits", 0), *(c.get(k, 0) for k in "APLFTN"), r["view"].get("S") or ("NOT-CHECKED(0 bits)" if nc else "ok"),
               " ".join(f"P:{f}={v['pins']}(max {v['max_um']}um)" for f, v in sorted(r["p_by_face"].items())))
-    print("DATAPIN_FIT types with findings", sum(1 for r in out.values() if any(r["counts"].get(k) for k in "APLT") or r["view"].get("S")), "of", len(out), "findings", bad)
+    print("DATAPIN_FIT types with findings", sum(1 for r in out.values() if any(r["counts"].get(k) for k in "APLFTN") or r["view"].get("S") or not r["counts"].get("bits")), "of", len(out), "findings", bad)
     return 1 if bad else 0
 
 
