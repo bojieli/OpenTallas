@@ -9300,3 +9300,4 @@
 - 2026-12-21 23:10 PST FLEET epyc8 disk 23:10 PST: 98% used, 195 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 23:20 PST FLEET epyc8 disk 23:20 PST: 98% used, 195 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 195G; epyc14 87% 957G; epyc9 86% 1.1T; epyc10 92% 635G; epyc7 54% 3.4T; intel3 84% 556G;
+- 2026-12-21 23:27 PST FLEET epyc8 scratch2 free 194 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
