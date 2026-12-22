@@ -88308,3 +88308,4 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
   - (2) the lost-metal-rule check is blind to the platform blank-label M1.S.2, SRAM.* labels, continuation-line .output( and numeric outputs. It must also match the description strings and fail closed on any dropped m1..m9 / v0..v8 statement.
 - Deck-gap finding confirmed and refined: the M1-M3 S.1 discard is for edges UNDER 36 nm, and no M3 S.2-S.6 rule fires on those cases either. A clean M1-M3 S.1 result from EITHER deck (platform full or screen) is weak evidence for minimum-width wire pairs.
 - The author lane is fixing it in the same branch; re-review follows before any merge.
+- OPS-LANE 19:36 PST trend: intel3 scratch2 281542 MB.
