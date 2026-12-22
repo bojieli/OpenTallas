@@ -9436,3 +9436,4 @@
 - 2026-12-22 06:54 PST FLEET watch: epyc10 MemAvailable 8.5% (line 10%, level 1). Top 3 by memory: 243 GB /otc-3637790-13888 paused=false oth-ubuntu-3635760-1797835367;77 GB /prd-s2eco-dp_kv3_pv_v4n-582141 paused=false oth-ubuntu-3898206-1797902908;62 GB /so_3574064_tt_85642 paused=false oth-ubuntu-3572259-1797891295; No action by me.
 - 2026-12-22 06:54 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 261 GB, load 61.34 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 06:55 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 375 GB, load 218.23 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-22 06:57 PST FLEET epyc13 hourly: dockerd D-state 14 of 220 threads; io PSI avg10=37.52 avg60=38.40; load 212.22
