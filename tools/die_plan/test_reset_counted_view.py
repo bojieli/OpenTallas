@@ -299,65 +299,434 @@ def test_bound_source_wins_over_a_plan_parent_pin_and_the_override_is_recorded(t
     assert "RESET_PLAN_PIN_OVERRIDDEN 1 plan reset.parent_pins rows" in capsys.readouterr().out
 
 
-def test_declared_renumbering_follows_the_bound_top_by_site_not_by_number(tmp_path, monkeypatch, capsys):
-    """coll_ftc: the counted block numbers its outputs otherwise than the bound top (bind rst_o_1 = block rst_o_2)"""
-    views = twin_output_views(tmp_path)
-    ref = plan()                                    # the bound top: pb from pm2.rst_o_2, pm1 from pm2.rst_o_1
-    RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})
+def swapped_block(tmp_path):
+    """coll_ftc: -> (views, bound top, bind sites).  The bound top is of a die whose mid block has outputs 0, 1, 2 (pb
+    from pm2.rst_o_2, pm1 from pm2.rst_o_1); the counted mid block has the same pins with rst_o_1 and rst_o_2 (and their
+    START twins) named the other way round."""
+    views = twin_output_views(tmp_path / "views")
+    ref = plan()
+    bind = RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})["mid"]["rst_o"]
     bound = AN.Top(route_text(ref))
-    # the counted mid block has the same pins with rst_o_1 and rst_o_2 (and their START twins) named the other way round
+    (tmp_path / "bound.sv").write_text(route_text(ref))
     text = views["mid"].read_text()
     for a, b in (("rst_o_1", "X1"), ("rst_o_2", "rst_o_1"), ("X1", "rst_o_2"),
                  ("start_o_1", "Y1"), ("start_o_2", "start_o_1"), ("Y1", "start_o_2")):
         text = re.sub(rf"\b{a}\b", b, text)
     views["mid"].write_text(text)
-    # undeclared: the bound numbers point at pins out of the hop -> named stop, nothing is moved silently
+    (views["mid"].parent / DT.VIEW_DATABASE_SHA).write_text("d" * 64 + "  6_final.odb\n")
+    return views, bound, {k: list(xy) for k, xy in enumerate(bind)}
+
+
+def renumber_file(tmp_path, views, sites, **over):
+    row = dict(type="mid", database_sha256="d" * 64, view_sha256=DT.hashlib.sha256(views["mid"].read_bytes()).hexdigest(),
+               mapping={"1": 2, "2": 1}, bound_sites_um={"1": sites[1], "2": sites[2]} if sites else None,
+               reason="counted block numbers its outputs otherwise than the bind")
+    row.update(over)
+    f = tmp_path / "renumber.json"
+    f.write_text(json.dumps(dict(schema=DT.BOUND_RENUMBER_SCHEMA, rows=[row])))
+    return f
+
+
+@pytest.fixture
+def alias(monkeypatch):
+    monkeypatch.setattr(AN, "BOUND_PIN_ALIAS", dict(AN.BOUND_PIN_ALIAS))
+
+
+def test_checked_renumber_row_follows_the_bound_top_by_site_not_by_number(tmp_path, monkeypatch, capsys, alias):
+    views, bound, sites = swapped_block(tmp_path)
+    # no row: the bound numbers point at pins out of the hop -> named stop, nothing is moved silently
     p = plan()
     DT.install_counted_views(p, views, bound)
     with pytest.raises(ValueError, match=r"no legal reset source for .*nearest source pm\d\.rst_o_\d is"):
         RR.network(p)
-    # declared: the solve follows the bound top's connections under the block's own numbers
-    monkeypatch.setattr(AN, "BOUND_PIN_ALIAS", dict(AN.BOUND_PIN_ALIAS))
-    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=2,2=1")
+    monkeypatch.setattr(DT, "BOUND_RENUMBER", str(renumber_file(tmp_path, views, sites)))
     p = plan()
-    rec = DT.install_counted_views(p, views, bound)
-    assert rec["mid"]["bound_renumber"] == {"1": 2, "2": 1}
-    assert "RESET_BOUND_RENUMBER mid: bound top output k -> counted block output: rst_o_1 -> rst_o_2, rst_o_2 -> rst_o_1" \
-        in capsys.readouterr().out
+    rec = DT.install_counted_views(p, views, bound)["mid"]["bound_renumber"]
+    assert rec["mapping"] == {"1": 2, "2": 1} and rec["confirmed_by_site"] == [1, 2] and rec["site_gone"] == []
+    assert rec["database_sha256"] == "d" * 64 and rec["view"] == str(views["mid"]) and len(rec["view_sha256"]) == 64
+    assert "RESET_BOUND_RENUMBER mid (counted database dddddddddddd): bound top output -> counted block output: " \
+        "rst_o_1 -> rst_o_2, rst_o_2 -> rst_o_1" in capsys.readouterr().out
     w = RT.wf_plan(p)
     assert not w["unreachable"] and not w["long_hops"]
     assert w["parts"]["pb"]["source"] == "pm2.rst_o_1" and w["parts"]["pm1"]["source"] == "pm2.rst_o_2"
-    n = RR.network(p)
-    rep = DT.reset_bound_agreement(p, n, bound)
-    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6 and rep["bound_renumber"] == {"mid": {"1": 2, "2": 1}}
-    assert AN.BOUND_PIN_ALIAS[(plan().types["mid"]["module"], "rst_o_2")] == "rst_o_1"
-    assert AN.BOUND_PIN_ALIAS[(plan().types["mid"]["module"], "start_o_1[0]")] == "start_o_2"
-    # same release, same hops as the die the bound top describes: a renaming, not a rewiring
+    rep = DT.reset_bound_agreement(p, RR.network(p), bound)
+    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6 and rep["bound_renumber"]["mid"] == rec
+    mod = plan().types["mid"]["module"]
+    assert AN.BOUND_PIN_ALIAS[(mod, "rst_o_2")] == "rst_o_1" and AN.BOUND_PIN_ALIAS[(mod, "start_o_1[0]")] == "start_o_2"
+    # same release and hops as the die the bound top describes: a renaming, not a rewiring
+    ref = plan()
+    RT.install_counted_view_pins(ref, twin_output_views(tmp_path / "ref"), {"pb": ("pm2", 2)})
     wr = RT.wf_plan(ref)
     assert {k: (r["release"], r.get("hop_um")) for k, r in w["parts"].items()} == \
         {k: (r["release"], r.get("hop_um")) for k, r in wr["parts"].items()}
-    # mutation: the pair declared the wrong way round (identity) is the undeclared case -> red
-    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=1,2=2")
+
+
+def test_renumber_row_is_refused_when_sha_or_pin_positions_do_not_fit(tmp_path, monkeypatch, alias):
+    views, bound, sites = swapped_block(tmp_path)
+
+    def refused(match, **over):
+        monkeypatch.setattr(DT, "BOUND_RENUMBER", str(renumber_file(tmp_path, views, sites, **over)))
+        with pytest.raises(ValueError, match=match):
+            DT.install_counted_views(plan(), views, bound)
+    refused("row is for view sha256 000000000000, the kit reads", view_sha256="0" * 64)
+    refused("row is for counted database sha256 eeeeeeeeeeee, .*database.sha256 says dddddddddddd", database_sha256="e" * 64)
+    # the bind site of bound rst_o_0 holds rst_o_0 of the block: a row that moves it is contradicted by the pins
+    refused("bind site .* of bound rst_o_0 holds rst_o_0 of the counted block, the row says rst_o_1",
+            mapping={"0": 1, "1": 0}, bound_sites_um={"0": sites[0], "1": sites[1]})
+    # sites that belong to no pin of the block confirm nothing
+    refused("no moved output is confirmed by a pin of the counted block", bound_sites_um={"1": [1.0, 1.0], "2": [2.0, 2.0]})
+    refused("counted view has reset outputs 0..2, the row maps", mapping={"1": 3, "3": 1},
+            bound_sites_um={"1": sites[1], "3": sites[2]})
+    refused("mapping must be a permutation that moves an output", mapping={"1": 2, "2": 2})
+    refused("mapping must be a permutation that moves an output", mapping={"1": 1, "2": 2})
+    refused("mapping must be a permutation that moves an output", bound_sites_um={"1": sites[1]})
+    refused("row 'mid' lacks reason", reason="")
+    refused("is not one plan type, once", type="nosuch")
+    (views["mid"].parent / DT.VIEW_DATABASE_SHA).unlink()
+    refused("database.sha256 says nothing")
+    monkeypatch.setattr(DT, "BOUND_RENUMBER", str(renumber_file(tmp_path, views, sites)))
+    (views["mid"].parent / DT.VIEW_DATABASE_SHA).write_text("d" * 64)
+    del views["mid"]
+    with pytest.raises(ValueError, match="the kit takes no counted view of this type"):
+        DT.install_counted_views(plan(), views, bound)
+
+
+def test_a_bind_site_the_counted_block_gave_up_is_the_leftover_of_the_permutation(tmp_path, monkeypatch, alias):
+    """coll_ftc: bind rst_o_2 at (8.16, 900) is no pin of the counted block; bind rst_o_1's site holds block rst_o_2"""
+    views, bound, sites = swapped_block(tmp_path)
+    monkeypatch.setattr(DT, "BOUND_RENUMBER", str(renumber_file(
+        tmp_path, views, sites, bound_sites_um={"1": sites[1], "2": [sites[2][0], sites[2][1] - 40.0]})))
+    rec = DT.install_counted_views(plan(), views, bound)["mid"]["bound_renumber"]
+    assert rec["confirmed_by_site"] == [1] and rec["site_gone"] == [2]
+
+
+def test_renumber_direction_is_bound_number_to_block_number(tmp_path, monkeypatch, alias):
+    """a rotation tells the two directions apart (a swapped pair reads the same both ways): the block calls the bind's
+    rst_o_0 rst_o_1, its rst_o_1 rst_o_2, its rst_o_2 rst_o_0"""
+    views = twin_output_views(tmp_path / "views")
+    ref = plan()
+    bind = RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})["mid"]["rst_o"]
+    bound = AN.Top(route_text(ref))
+    text = views["mid"].read_text()
+    for a, b in (("_o_0", "_o_A"), ("_o_1", "_o_B"), ("_o_2", "_o_0"), ("_o_A", "_o_1"), ("_o_B", "_o_2")):
+        text = re.sub(rf"\b(rst|start){a}\b", rf"\1{b}", text)
+    views["mid"].write_text(text)
+    (views["mid"].parent / DT.VIEW_DATABASE_SHA).write_text("d" * 64)
+    f = renumber_file(tmp_path, views, None, mapping={"0": 1, "1": 2, "2": 0},
+                      bound_sites_um={str(k): list(bind[k]) for k in range(3)})
+    monkeypatch.setattr(DT, "BOUND_RENUMBER", str(f))
     p = plan()
-    DT.install_counted_views(p, views, bound)
-    with pytest.raises(ValueError, match="no legal reset source for"):
-        RR.network(p)
+    rec = DT.install_counted_views(p, views, bound)["mid"]["bound_renumber"]
+    assert rec["confirmed_by_site"] == [0, 1, 2]
+    w = RT.wf_plan(p)
+    assert not w["unreachable"] and w["parts"]["pb"]["source"] == "pm2.rst_o_0"        # the bind's rst_o_2
+    assert w["parts"]["pm1"]["source"] == "pm2.rst_o_2"                                # the bind's rst_o_1
+    rep = DT.reset_bound_agreement(p, RR.network(p), bound)
+    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6
+    mod = plan().types["mid"]["module"]
+    assert AN.BOUND_PIN_ALIAS[(mod, "rst_o_0")] == "rst_o_2" and AN.BOUND_PIN_ALIAS[(mod, "rst_o_1[0]")] == "rst_o_0"
+    assert AN.BOUND_PIN_ALIAS[(mod, "start_o_2")] == "start_o_1"
+    # the inverse rotation is refused by the block's own pins
+    g = renumber_file(tmp_path, views, None, mapping={"1": 0, "2": 1, "0": 2},
+                      bound_sites_um={str(k): list(bind[k]) for k in range(3)})
+    monkeypatch.setattr(DT, "BOUND_RENUMBER", str(g))
+    with pytest.raises(ValueError, match="of bound rst_o_0 holds rst_o_1 of the counted block, the row says rst_o_2"):
+        DT.install_counted_views(plan(), views, bound)
 
 
-@pytest.mark.parametrize("spec", ["mid:1=2", "mid:1=2,2=2", "nosuch:0=1,1=0", "mid:a=b", "mid:1=2,2=1;mid:1=2,2=1"])
-def test_renumbering_must_be_a_permutation_of_a_plan_type(spec):
-    with pytest.raises(ValueError, match="OT_RESET_BOUND_RENUMBER"):
-        DT.bound_renumber(plan(), spec)
+def test_route_netlist_command_with_a_rotation_row_passes_the_abutment_check(tmp_path, cli, alias):
+    views = twin_output_views(tmp_path / "views")
+    ref = plan()
+    bind = RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})["mid"]["rst_o"]
+    (tmp_path / "bound.sv").write_text(route_text(ref))
+    text = views["mid"].read_text()
+    for a, b in (("_o_0", "_o_A"), ("_o_1", "_o_B"), ("_o_2", "_o_0"), ("_o_A", "_o_1"), ("_o_B", "_o_2")):
+        text = re.sub(rf"\b(rst|start){a}\b", rf"\1{b}", text)
+    views["mid"].write_text(text)
+    (views["mid"].parent / DT.VIEW_DATABASE_SHA).write_text("d" * 64)
+    f = renumber_file(tmp_path, views, None, mapping={"0": 1, "1": 2, "2": 0},
+                      bound_sites_um={str(k): list(bind[k]) for k in range(3)})
+    pf, vd = tiny_inputs(tmp_path, views)
+    rc = DT.main(["route-netlist", pf, "--kit", tiny_kit(tmp_path, views), "--views", vd, "--bound-top",
+                  str(tmp_path / "bound.sv"), "--route-netlist", "abut", "--out", str(tmp_path / "o"),
+                  "--reset-bound-renumber", str(f)])
+    rec = json.loads((tmp_path / "o" / "route_netlist.json").read_text())
+    assert rc == 0 and rec["netlist_check"]["verdict"] == "PASS" and rec["reset_bound_top"]["same"] == 6
 
 
-def test_renumbering_needs_a_counted_view_with_those_outputs(tmp_path, monkeypatch):
+def test_bound_top_that_leaves_a_counted_input_open_stops_by_name(tmp_path):
     views = built_views(tmp_path)
+    p = plan()
+    RT.install_counted_view_pins(p, views)
+    n = RR.network(p)
+    rv = route_text(p)
+    cut = re.sub(r"\.arst_n\(rstw_pm2_rst_o_0\),?", "", rv)
+    assert cut != rv
+    with pytest.raises(ValueError, match=r"bound top leaves 1 reset / START inputs of counted blocks open.*: pb\.arst_n$"):
+        DT.reset_bound_agreement(p, n, AN.Top(cut))
+    q = plan()                                    # pb's type is a plan abstract: counted and listed, not judged
+    RT.install_counted_view_pins(q, {k: v for k, v in views.items() if k != "sink"})
+    rep = DT.reset_bound_agreement(q, RR.network(q), AN.Top(cut))
+    assert rep["open_in_bound"] == 1 and rep["open_in_bound_pins"] == ["pb.arst_n"] and rep["same"] == 5
+
+
+def test_differing_edge_stops_when_only_the_source_is_a_counted_block(tmp_path):
+    views = built_views(tmp_path)
+    only_mid = {"mid": views["mid"]}
+    p = plan()
+    RT.install_counted_view_pins(p, only_mid)
+    n = RR.network(p)
+    rv = route_text(p)
+    moved = rv.replace(".arst_n(rstw_pm2_rst_o_0)", ".arst_n(rstw_pm1_rst_o_0)")       # pb (plan abstract) <- counted pm2
+    assert moved != rv
+    with pytest.raises(ValueError, match=r"differs from the bound top on 1 edges of counted blocks.*pb\.arst_n takes pm2\.rst_o_0"):
+        DT.reset_bound_agreement(p, n, AN.Top(moved))
+    q = plan()                                    # neither end counted (another type's view): the OWNER 12-06 advisory
+    RT.install_counted_view_pins(q, {"src": views["src"]})
+    moved_pa = rv.replace(".arst_n(rstw_pm1_rst_o_1)", ".arst_n(rstw_pm2_rst_o_0)")    # pa (counted src) is the consumer
+    with pytest.raises(ValueError, match="pa.arst_n takes pm1.rst_o_1"):
+        DT.reset_bound_agreement(q, RR.network(q), AN.Top(moved_pa))
+    rep = DT.reset_bound_agreement(q, RR.network(q), AN.Top(moved))                    # pb <- pm2: sink and mid abstracts
+    assert len(rep["differ"]) == 1 and rep["differ"][0][0] == "pb.arst_n"
+
+
+def test_bound_sources_are_read_through_the_bound_tops_die_relays(tmp_path):
+    decl, _rows = RT.plan_die_relays(far_bound_plan(tmp_path))
+    p = far_bound_plan(tmp_path, die_relays=decl)
+    bound = AN.Top(route_text(p).replace(RR.RELAY_MACRO, "ot_dp_rrelay"))
+    src = DT.bound_reset_sources(plan(), bound)
+    assert src == {"pa": ("pm2", 1), "pm1": ("pm2", 1), "pb": ("pm2", 0)}
+    q = plan(die_relays=decl)                     # the kit reads them from that bound top and solves the same die
+    DT.install_counted_views(q, built_views(tmp_path / "v2"), bound)
+    assert q._counted_bound_sources["pa"] == ("pm2", 1) and net(q) == net(p)
+
+
+def test_install_skips_hard_types_and_refuses_what_it_cannot_represent(tmp_path):
+    views = built_views(tmp_path)
+    p = plan()
+    p.types["sink"]["hard"] = True                # a hard type's pins are its own contract, not the view's
+    assert sorted(RT.install_counted_view_pins(p, views)) == ["mid", "src"]
+    p = plan(boundary_roles=dict(outputs={"mid": {}}, parents={}))
+    with pytest.raises(RT.ResetError, match="type mid: a counted view and reset.boundary_roles both fix its reset pins"):
+        RT.install_counted_view_pins(p, views)
+    p = plan(boundary_roles=dict(outputs={}, parents={"pm1": dict(type="mid")}))
+    with pytest.raises(RT.ResetError, match="type mid: a counted view and reset.boundary_roles both fix"):
+        RT.install_counted_view_pins(p, views)
+    text = views["sink"].read_text()
+    pin = re.search(r"  PIN arst_n\n.*?  END arst_n\n", text, re.S).group(0)
+    views["sink"].write_text(text.replace(pin, pin + pin))
+    with pytest.raises(RT.ResetError, match="reset pin arst_n is declared twice"):
+        RT.install_counted_view_pins(plan(), views)
+    views["sink"].write_text(text.replace(pin, re.sub(r"        RECT .*\n", "", pin)))
+    with pytest.raises(RT.ResetError, match="reset pin arst_n has no RECT shape"):
+        RT.install_counted_view_pins(plan(), views)
+
+
+def test_bound_source_with_an_output_number_the_view_lacks_is_not_pinned(tmp_path):
+    views = built_views(tmp_path)                 # mid is counted and has rst_o_0..1
+    p = plan()
+    RT.install_counted_view_pins(p, views, {"pb": ("pm2", 2), "pa": ("pm1", -1), "pm1": ("pm2", 1), "ghost": ("pm2", 0),
+                                            "pm2": ("ghost", 0)})
+    assert p._counted_bound_sources == {"pm1": ("pm2", 1)}
+    assert net(p) == net(plan())                  # and the solve runs: no pin outside the view is addressed
+
+
+def test_a_view_pin_one_micron_off_a_plan_site_is_not_that_site(tmp_path):
+    """VIEW_PIN_TOL_UM: the real pin is taken where the block has it, never where the plan would have put it"""
+    assert RT.VIEW_PIN_TOL_UM <= 0.05
+    views = built_views(tmp_path)
+    text = views["mid"].read_text()
+    pin = re.search(r"  PIN rst_o_0\n.*?  END rst_o_0\n", text, re.S).group(0)
+    moved = pin.replace("323.6160", "324.6160").replace("324.3840", "325.3840")
+    assert moved != pin
+    views["mid"].write_text(text.replace(pin, moved))
+    p = plan()
+    RT.install_counted_view_pins(p, views)
+    w, ref = RT.wf_plan(p), RT.wf_plan(plan())
+    assert ref["types"]["mid"]["outs"][0] == ["rst_o_0", 854.88, 324.0]
+    assert w["types"]["mid"]["outs"][0] == ["rst_o_0", 854.88, 325.0]
+    assert not w["unreachable"] and w["parts"]["pb"]["source"] == "pm2.rst_o_0"
+    assert w["parts"]["pb"]["hop_um"] == pytest.approx(ref["parts"]["pb"]["hop_um"] - 1.0, abs=0.11)
+    n = RR.network(p)
+    assert n["bindings"]["pb"]["arst_n"] == "rstw_pm2_rst_o_0"
+
+
+# ------------------------------------------------------------------ the real commands (what a die kit run relies on)
+def tiny_inputs(tmp_path, views, **reset):
+    """plan file + views directory for `die_trial kit` / `route-netlist` on the tiny plan"""
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw.setdefault("reset", {}).update(release="wavefront", start="broadcast", **reset)
+    (tmp_path / "plan.json").write_text(json.dumps(raw))
+    return str(tmp_path / "plan.json"), str(next(iter(views.values())).parent.parent)
+
+
+def tiny_kit(tmp_path, views):
+    """a kit directory as route-netlist needs it: route.v, abstracts, placements"""
+    kit = tmp_path / "kit0"
+    (kit / "grt").mkdir(parents=True)
+    (kit / "abstracts").mkdir()
+    p = plan()
+    (kit / "grt" / "route.v").write_text(route_text(p))
+    for f in views.values():
+        (kit / "abstracts" / f.name).write_text(f.read_text())
+    (kit / "grt" / "grt.tcl").write_text(
+        "".join(f"read_lef /work/abstracts/{f.name}\n" for f in views.values())
+        + "".join(f"ot_place {DT.sv(n)} {q['origin_um'][0]} {q['origin_um'][1]} {q.get('orient', 'R0')}\n"
+                  for n, q in p.parts.items()))
+    return str(kit)
+
+
+@pytest.fixture
+def cli(monkeypatch):
+    for g in ("REPORT_REACH", "BOUND_RENUMBER"):
+        monkeypatch.setattr(DT, g, None)
+
+
+def test_route_netlist_command_with_a_renumber_row_passes_the_abutment_check(tmp_path, cli, alias):
+    views, _bound, sites = swapped_block(tmp_path)
+    pf, vd = tiny_inputs(tmp_path, views)
+    args = ["route-netlist", pf, "--kit", tiny_kit(tmp_path, views), "--views", vd, "--bound-top",
+            str(tmp_path / "bound.sv"), "--route-netlist", "abut"]
+    with pytest.raises(ValueError, match="no legal reset source for"):                  # default: no row, named stop
+        DT.main(args + ["--out", str(tmp_path / "o1")])
+    rc = DT.main(args + ["--out", str(tmp_path / "o2"), "--reset-bound-renumber", str(renumber_file(tmp_path, views, sites))])
+    rec = json.loads((tmp_path / "o2" / "route_netlist.json").read_text())
+    assert rc == 0 and "provisional_reach" not in rec
+    assert rec["netlist_check"]["verdict"] == "PASS" and rec["netlist_check"]["mismatches"] == {}
+    assert rec["reset_bound_top"]["same"] == rec["reset_bound_top"]["edges"] == 6
+    assert rec["reset_counted_views"]["mid"]["bound_renumber"]["database_sha256"] == "d" * 64
+    assert rec["reset_counted_views"]["mid"]["view"].endswith("tiny_mid_part.lef")
+    rv = (tmp_path / "o2" / "grt" / "route.v").read_text()
+    assert ".arst_n(rstw_pm2_rst_o_1)" in re.sub(r"\s", "", rv.split(" pb ")[1].split(";")[0])
+
+
+def test_route_netlist_command_abutment_check_is_red_without_the_alias(tmp_path, cli, alias, monkeypatch):
+    """the bound top keeps ITS numbers: read without the renaming, the renumbered nets are two different bound nets"""
+    views, _bound, sites = swapped_block(tmp_path)
+    pf, vd = tiny_inputs(tmp_path, views)
+
+    class Deaf(dict):
+        def __setitem__(self, k, v):
+            pass
+    monkeypatch.setattr(AN, "BOUND_PIN_ALIAS", Deaf(AN.BOUND_PIN_ALIAS))
+    with pytest.raises(AN.AbutMismatch, match="route_pair_not_one_bound_net"):
+        DT.main(["route-netlist", pf, "--kit", tiny_kit(tmp_path, views), "--views", vd, "--bound-top",
+                 str(tmp_path / "bound.sv"), "--route-netlist", "abut", "--out", str(tmp_path / "o"),
+                 "--reset-bound-renumber", str(renumber_file(tmp_path, views, sites))])
+
+
+def far_inputs(tmp_path):
+    """views as built + a bound top that feeds pa from pm2.rst_o_1, a leg over the hop"""
+    views = built_views(tmp_path / "views")
+    ref = plan()
+    RT.install_counted_view_pins(ref, views, {"pa": ("pm2", 1)})
+    ref._reset_report_reach = True
+    (tmp_path / "bound.sv").write_text(route_text(ref))
+    return views, *tiny_inputs(tmp_path, views)
+
+
+def test_route_netlist_command_report_reach_exit_code_and_receipt(tmp_path, cli, capsys):
+    views, pf, vd = far_inputs(tmp_path)
+    args = ["route-netlist", pf, "--kit", tiny_kit(tmp_path, views), "--views", vd, "--bound-top",
+            str(tmp_path / "bound.sv"), "--route-netlist", "abut"]
+    with pytest.raises(ValueError, match="no legal reset source for pa"):               # default: stop
+        DT.main(args + ["--out", str(tmp_path / "o1")])
+    assert not (tmp_path / "o1" / "route_netlist.json").exists()
+    out = tmp_path / "o2"
+    rc = DT.main(args + ["--out", str(out), "--report-reach", str(tmp_path / "reach.json")])
+    assert rc == DT.PROVISIONAL_REACH_EXIT == 4
+    rec = json.loads((out / "route_netlist.json").read_text())
+    assert rec["provisional_reach"]["verdict"] == "PROVISIONAL-REACH"
+    assert [r["consumer"] for r in rec["provisional_reach"]["legs"]] == ["pa"]
+    assert json.loads((tmp_path / "reach.json").read_text()) == rec["provisional_reach"]
+    assert (out / "PROVISIONAL-REACH").is_file() and (out / "DO_NOT_COUNT").is_file()
+    assert rec["netlist_check"]["verdict"] == "PASS" and rec["reset_bound_top"]["same"] == 6
+    assert "private kit, DO NOT COUNT" in capsys.readouterr().out
+
+
+def test_route_netlist_command_report_reach_on_a_legal_die_is_exit_0(tmp_path, cli):
+    views = built_views(tmp_path / "views")
     ref = plan()
     RT.install_counted_view_pins(ref, views)
-    bound = AN.Top(route_text(ref))
-    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=2,2=1")          # the built mid has rst_o_0..1 only
-    with pytest.raises(ValueError, match="type mid has no counted view with reset outputs"):
-        DT.install_counted_views(plan(), views, bound)
+    (tmp_path / "bound.sv").write_text(route_text(ref))
+    pf, vd = tiny_inputs(tmp_path, views)
+    out = tmp_path / "o"
+    rc = DT.main(["route-netlist", pf, "--kit", tiny_kit(tmp_path, views), "--views", vd, "--bound-top",
+                  str(tmp_path / "bound.sv"), "--route-netlist", "abut", "--out", str(out),
+                  "--report-reach", str(tmp_path / "reach.json")])
+    rec = json.loads((out / "route_netlist.json").read_text())
+    assert rc == 0 and rec["provisional_reach"]["verdict"] == "REACH-OK"
+    assert not (out / "PROVISIONAL-REACH").exists() and not (out / "DO_NOT_COUNT").exists()
+    assert sorted(rec["reset_counted_views"]) == ["mid", "sink", "src"]
+
+
+def moved_inputs(tmp_path):
+    """the defect as a kit sees it: blocks built from the tiny plan, bound top of that die, plan moved afterwards"""
+    views = built_views(tmp_path / "views")
+    ref = plan()
+    RT.install_counted_view_pins(ref, views)
+    (tmp_path / "bound.sv").write_text(route_text(ref))
+    return views, *tiny_inputs(tmp_path, views, in_sites=moved_plan().reset["in_sites"])
+
+
+def test_route_netlist_command_takes_the_views_the_kit_recorded(tmp_path, cli):
+    """no --views: the closed views of kit.json are installed; the same kit without them is the defect"""
+    views, pf, _vd = moved_inputs(tmp_path)
+    kit = tiny_kit(tmp_path, views)
+    args = ["route-netlist", pf, "--kit", kit, "--bound-top", str(tmp_path / "bound.sv"), "--route-netlist", "abut"]
+    with pytest.raises(AN.AbutMismatch, match="route_pin_not_in_abstract"):
+        DT.main(args + ["--out", str(tmp_path / "o1")])
+    (Path(kit) / "kit.json").write_text(json.dumps(dict(abstracts={
+        tn: dict(source="closed view", path=str(f)) for tn, f in views.items()})))
+    rc = DT.main(args + ["--out", str(tmp_path / "o2")])
+    rec = json.loads((tmp_path / "o2" / "route_netlist.json").read_text())
+    assert rc == 0 and sorted(rec["reset_counted_views"]) == ["mid", "sink", "src"]
+    assert rec["netlist_check"]["verdict"] == "PASS" and rec["reset_bound_top"]["same"] == 6
+
+
+KIT = ["--reset-infra", "--tree-site-legal", "--route-netlist", "abut"]
+
+
+def test_kit_command_installs_counted_views_and_records_them(tmp_path, cli):
+    views, pf, vd = moved_inputs(tmp_path)
+    args = ["kit", pf, "--bound-top", str(tmp_path / "bound.sv")] + KIT
+    with pytest.raises(AN.AbutMismatch, match="abutment netlist mismatch"):
+        DT.main(args + ["--out", str(tmp_path / "k1")])
+    rc = DT.main(args + ["--out", str(tmp_path / "k2"), "--views", vd])
+    meta = json.loads((tmp_path / "k2" / "kit.json").read_text())
+    assert not rc and "provisional_reach" not in meta
+    assert sorted(meta["reset_infra"]["counted_views"]) == ["mid", "sink", "src"]
+    assert meta["reset_infra"]["counted_views"]["mid"]["view"] == str(views["mid"])
+    assert meta["reset_infra"]["bound_top"]["same"] == meta["reset_infra"]["bound_top"]["edges"] == 6
+    assert not (tmp_path / "k2" / "DO_NOT_COUNT").exists()
+
+
+def test_kit_command_report_reach_exit_code_and_receipt(tmp_path, cli):
+    _views, pf, vd = far_inputs(tmp_path)
+    args = ["kit", pf, "--views", vd, "--bound-top", str(tmp_path / "bound.sv")] + KIT
+    with pytest.raises(ValueError, match="no legal reset source for pa"):               # default: stop
+        DT.main(args + ["--out", str(tmp_path / "k1")])
+    assert not (tmp_path / "k1" / "kit.json").exists()
+    rc = DT.main(args + ["--out", str(tmp_path / "k2"), "--report-reach", str(tmp_path / "reach.json")])
+    meta = json.loads((tmp_path / "k2" / "kit.json").read_text())
+    assert rc == 4 and meta["provisional_reach"]["verdict"] == "PROVISIONAL-REACH"
+    assert [r["consumer"] for r in meta["provisional_reach"]["legs"]] == ["pa"]
+    assert json.loads((tmp_path / "reach.json").read_text()) == meta["provisional_reach"]
+    assert "pa (src) <- pm2.rst_o_1" in (tmp_path / "k2" / "DO_NOT_COUNT").read_text()
+    assert (tmp_path / "k2" / "PROVISIONAL-REACH").is_file()
+
+
+def test_kit_command_with_a_renumber_row(tmp_path, cli, alias):
+    views, _bound, sites = swapped_block(tmp_path)
+    pf, vd = tiny_inputs(tmp_path, views)
+    args = ["kit", pf, "--views", vd, "--bound-top", str(tmp_path / "bound.sv")] + KIT
+    with pytest.raises(ValueError, match="no legal reset source for"):
+        DT.main(args + ["--out", str(tmp_path / "k1")])
+    rc = DT.main(args + ["--out", str(tmp_path / "k2"), "--reset-bound-renumber", str(renumber_file(tmp_path, views, sites))])
+    meta = json.loads((tmp_path / "k2" / "kit.json").read_text())
+    assert not rc and meta["reset_infra"]["counted_views"]["mid"]["bound_renumber"]["mapping"] == {"1": 2, "2": 1}
+    assert meta["reset_infra"]["bound_top"]["differ"] == []
+    assert meta["reset_infra"]["bound_top"]["bound_renumber"]["mid"]["database_sha256"] == "d" * 64
 
 
 def far_bound_plan(tmp_path, **reset):

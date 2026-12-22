@@ -5249,29 +5249,85 @@ def _bound_relay_d(bound):
             if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
 
 
-BOUND_RENUMBER_ENV = "OT_RESET_BOUND_RENUMBER"
+BOUND_RENUMBER = None        # die_trial kit / route-netlist --reset-bound-renumber FILE (bound_renumber)
+BOUND_RENUMBER_SCHEMA = "ot_reset_bound_renumber/1"
+BOUND_RENUMBER_TOL_UM = 0.5
+VIEW_DATABASE_SHA = "database.sha256"     # next to a closed view: sha256 of the counted database it was written from
 
 
-def bound_renumber(P, spec=None):
-    """{type: {k in the bound top: k in the counted block}} declared in OT_RESET_BOUND_RENUMBER
-    ("type:1=2,2=1;type2:0=1,1=0"; default none).  A counted block whose reset outputs are NUMBERED otherwise than the
-    bound top numbers them (qwen_compute coll_ftc: the bind called the output at (8.16, 180) rst_o_1, the counted block
-    calls it rst_o_2) cannot follow the bound top's numbers: the bound output would be the pin 822 um away.  All rst_o_<k>
-    of one partition are the same registered reset released at the same cycle (one release per part, wf_plan), so the
-    declaration renames, it does not rewire.  It is explicit, per type, a permutation, recorded in the kit and printed;
-    without it nothing is renumbered and such a block stops by name (no legal reset source)."""
-    spec = os.environ.get(BOUND_RENUMBER_ENV, "") if spec is None else spec
+def bound_renumber(P, path=None):
+    """--reset-bound-renumber FILE -> {type: row}; no file: {}.  A counted block whose reset outputs are NUMBERED
+    otherwise than the bound top numbers them (qwen_compute coll_ftc: the bind called the output at (8.16, 180) rst_o_1,
+    the counted block calls it rst_o_2) cannot follow the bound top's numbers: the bound output would be the pin 822 um
+    away.  All rst_o_<k> of one partition are the same registered reset at the same depth, so a row renames, it does not
+    rewire.  FILE = {"schema": "ot_reset_bound_renumber/1", "rows": [{"type", "database_sha256" (the counted database),
+    "view_sha256" (its view LEF), "mapping" {k in the bound top: k in the counted block}, "bound_sites_um" {k in the
+    bound top: [x, y] of that output in the bind}, "reason"}]}.  Every row is checked against the view the kit reads
+    (check_bound_renumber) and recorded in the kit; a regenerated bound top replaces the row."""
+    path = BOUND_RENUMBER if path is None else path
+    if not path:
+        return {}
+    raw = json.loads(Path(path).read_text())
+    if raw.get("schema") != BOUND_RENUMBER_SCHEMA or not isinstance(raw.get("rows"), list):
+        raise ValueError(f"reset bound renumber {path}: schema {BOUND_RENUMBER_SCHEMA} with rows expected")
     out = {}
-    for item in [x.strip() for x in spec.split(";") if x.strip()]:
-        tn, _, pairs = item.partition(":")
+    for row in raw["rows"]:
+        tn = row.get("type")
+        need = [k for k in ("type", "database_sha256", "view_sha256", "mapping", "bound_sites_um", "reason") if not row.get(k)]
+        if need:
+            raise ValueError(f"reset bound renumber {path}: row {tn!r} lacks {', '.join(need)}")
         try:
-            m = {int(a): int(b) for a, b in (q.split("=") for q in pairs.split(",") if q)}
-        except ValueError:
-            raise ValueError(f"{BOUND_RENUMBER_ENV}: cannot read {item!r} (type:k_bound=k_block,...)") from None
-        if tn not in P.types or not m or sorted(m) != sorted(m.values()) or tn in out:
-            raise ValueError(f"{BOUND_RENUMBER_ENV}: {item!r} is not a permutation of the reset outputs of one plan type")
-        out[tn] = m
+            m = {int(a): int(b) for a, b in row["mapping"].items()}
+            sites = {int(a): [float(x) for x in xy] for a, xy in row["bound_sites_um"].items()}
+        except (ValueError, TypeError):
+            raise ValueError(f"reset bound renumber {path}: row {tn!r}: mapping / bound_sites_um are not numbers") from None
+        if tn not in P.types or tn in out:
+            raise ValueError(f"reset bound renumber {path}: {tn!r} is not one plan type, once")
+        if sorted(m) != sorted(m.values()) or all(a == b for a, b in m.items()) or set(sites) != set(m):
+            raise ValueError(f"reset bound renumber {path}: row {tn}: mapping must be a permutation that moves an output, "
+                             "with the bind site of each of its outputs")
+        out[tn] = dict(type=tn, database_sha256=row["database_sha256"], view_sha256=row["view_sha256"], mapping=m,
+                       bound_sites_um=sites, reason=row["reason"], file=str(path),
+                       file_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest())
     return out
+
+
+def check_bound_renumber(tn, row, view, pins):
+    """a renumber row against the view the kit reads (pins: reset_tree counted view pins of the type); ValueError when
+    the view or database sha is another one or the block's own pin positions do not confirm the mapping: every bound
+    output's bind site must hold the block output the row names, or no block output at all (a site the counted block
+    gave up); a site that holds a DIFFERENT block output refuses the row, and at least one moved output must be confirmed
+    by its site."""
+    view = Path(view)
+    got = hashlib.sha256(view.read_bytes()).hexdigest()
+    if got != row["view_sha256"]:
+        raise ValueError(f"reset bound renumber {tn}: row is for view sha256 {row['view_sha256'][:12]}, the kit reads "
+                         f"{view} sha256 {got[:12]}")
+    side = view.parent / VIEW_DATABASE_SHA
+    db = side.read_text().split()[0] if side.is_file() and side.read_text().split() else None
+    if db != row["database_sha256"]:
+        raise ValueError(f"reset bound renumber {tn}: row is for counted database sha256 {row['database_sha256'][:12]}, "
+                         f"{side} says {db[:12] if db else 'nothing (file missing)'}")
+    outs = pins["rst_o"]
+    at = lambda xy: [j for j, w in enumerate(outs) if math.hypot(xy[0] - w[0], xy[1] - w[1]) <= BOUND_RENUMBER_TOL_UM]
+    if not set(row["mapping"]) <= set(range(len(outs))):
+        raise ValueError(f"reset bound renumber {tn}: the counted view has reset outputs 0..{len(outs) - 1}, "
+                         f"the row maps {sorted(row['mapping'])}")
+    confirmed = []
+    for kb, kr in sorted(row["mapping"].items()):
+        here = at(row["bound_sites_um"][kb])
+        if here and here != [kr]:
+            raise ValueError(f"reset bound renumber {tn}: the bind site {row['bound_sites_um'][kb]} of bound rst_o_{kb} "
+                             f"holds rst_o_{here[0]} of the counted block, the row says rst_o_{kr}")
+        if here and kb != kr:
+            confirmed.append(kb)
+    if not confirmed:
+        raise ValueError(f"reset bound renumber {tn}: no moved output is confirmed by a pin of the counted block at its "
+                         "bind site")
+    return dict(mapping={str(a): b for a, b in sorted(row["mapping"].items())}, confirmed_by_site=confirmed,
+                site_gone=sorted(kb for kb in row["mapping"] if not at(row["bound_sites_um"][kb])),
+                view=str(view), view_sha256=got, database_sha256=db, reason=row["reason"], file=row["file"],
+                file_sha256=row["file_sha256"])
 
 
 def bound_reset_sources(P, bound, renumber=None):
@@ -5304,33 +5360,36 @@ def install_counted_views(P, view_ok, bound_top=None):
     top (bound_top: path or abut_netlist.Top) connects a counted block's output, from exactly that output
     (reset_tree.install_counted_view_pins).  -> {type: {view, rst_o, start_o}} for kit.json."""
     import reset_tree as RT
-    sources = None
     renumber = {}
     if bound_top is not None and view_ok and RT.wavefront(P):
         import abut_netlist
         if isinstance(bound_top, (str, Path)):
             bound_top = abut_netlist.Top(Path(bound_top).read_text())
-        renumber = bound_renumber(P)
-        sources = bound_reset_sources(P, bound_top, renumber)
-    rows = RT.install_counted_view_pins(P, view_ok, sources)
-    for tn, m in sorted(renumber.items()):
-        if tn not in rows or not set(m) <= set(range(len(rows[tn]["rst_o"]))):
-            raise ValueError(f"{BOUND_RENUMBER_ENV}: type {tn} has no counted view with reset outputs {sorted(m)}")
-        smod = standin_module_names(P)[tn]
-        for kb, kr in m.items():             # the abutment check reads the bound top through the same renaming
-            for kind in ("rst_o_", "start_o_"):
-                for tail in ("", "[0]"):
-                    abut_netlist.BOUND_PIN_ALIAS[(smod, f"{kind}{kr}{tail}")] = f"{kind}{kb}"
-        print(f"RESET_BOUND_RENUMBER {tn}: bound top output k -> counted block output: "
-              + ", ".join(f"rst_o_{a} -> rst_o_{b}" for a, b in sorted(m.items())), flush=True)
-    P._counted_bound_renumber = renumber
-    if renumber:
-        for tn, m in renumber.items():
-            rows[tn]["bound_renumber"] = {str(a): b for a, b in sorted(m.items())}
-        return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"]),
-                         **({"bound_renumber": r["bound_renumber"]} if "bound_renumber" in r else {}))
-                for tn, r in sorted(rows.items())}
-    return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"])) for tn, r in sorted(rows.items())}
+        rows_in = bound_renumber(P)
+        views_pins = RT.install_counted_view_pins(P, view_ok)        # the views alone first: the rows are checked on them
+        for tn, row in sorted(rows_in.items()):
+            if tn not in views_pins:
+                raise ValueError(f"reset bound renumber {tn}: the kit takes no counted view of this type")
+            renumber[tn] = check_bound_renumber(tn, row, view_ok[tn], views_pins[tn])
+        maps = {tn: {int(a): b for a, b in r["mapping"].items()} for tn, r in renumber.items()}
+        rows = RT.install_counted_view_pins(P, view_ok, bound_reset_sources(P, bound_top, maps))
+        smod = standin_module_names(P)
+        for tn, m in sorted(maps.items()):
+            for kb, kr in m.items():         # the abutment check reads the bound top through the same renaming
+                for kind in ("rst_o_", "start_o_"):
+                    for tail in ("", "[0]"):
+                        abut_netlist.BOUND_PIN_ALIAS[(smod[tn], f"{kind}{kr}{tail}")] = f"{kind}{kb}"
+            print(f"RESET_BOUND_RENUMBER {tn} (counted database {renumber[tn]['database_sha256'][:12]}): bound top "
+                  "output -> counted block output: " + ", ".join(f"rst_o_{a} -> rst_o_{b}" for a, b in sorted(m.items())),
+                  flush=True)
+        P._counted_bound_renumber = maps
+    else:
+        rows = RT.install_counted_view_pins(P, view_ok, None)
+        P._counted_bound_renumber = {}
+    P._counted_bound_renumber_rows = renumber
+    return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"]),
+                     **({"bound_renumber": renumber[tn]} if tn in renumber else {}))
+            for tn, r in sorted(rows.items())}
 
 
 def reset_bound_agreement(P, reset, bound):
@@ -5345,8 +5404,8 @@ def reset_bound_agreement(P, reset, bound):
     rows = [(e["dst"]["part"], "arst_n", e["src"]["part"], e["src"]["pin"]) for e in reset["edges"]]
     rows += [(c, "start_i", q, pin.replace("rst_o_", "start_o_")) for c, _a, q, pin in rows
              if "start_i" in reset["bindings"].get(c, {})]
-    same = opened = 0
-    differ = []
+    same = 0
+    opened, differ = [], []
     relay_d = _bound_relay_d(bound)          # bound net of a die relay's q -> bound net of its d
     back = {tn: {b_: a_ for a_, b_ in m.items()} for tn, m in getattr(P, "_counted_bound_renumber", {}).items()}
     for child, cpin, parent, ppin in rows:
@@ -5358,13 +5417,17 @@ def reset_bound_agreement(P, reset, bound):
                 break
             a = relay_d[a]
         if a is None:
-            opened += 1
+            opened.append(f"{child}.{cpin}")
         elif a == b:
             same += 1
         else:
             differ.append([f"{child}.{cpin}", f"{parent}.{ppin}", repr(a), repr(b)])
     hit = [d for d in differ if P.parts[d[0].split(".")[0]]["type"] in counted
            or P.parts[d[1].split(".")[0]]["type"] in counted]
+    left = [o for o in opened if P.parts[o.split(".")[0]]["type"] in counted]
+    if left:                                 # a built block's reset / START input the bound die leaves unconnected
+        raise ValueError(f"the bound top leaves {len(left)} reset / START inputs of counted blocks open that the route "
+                         "netlist drives: " + ", ".join(left[:40]) + (f" and {len(left) - 40} more" if len(left) > 40 else ""))
     for d in differ:
         print(f"RESET_BOUND_DIFF {d[0]}: route source {d[1]} (bound net {d[3]}), bound top source net {d[2]}", flush=True)
     if hit:
@@ -5377,11 +5440,11 @@ def reset_bound_agreement(P, reset, bound):
         print(f"RESET_PLAN_PIN_OVERRIDDEN {len(over)} plan reset.parent_pins rows give way to the bound top's source of a "
               f"counted block, e.g. {over[0]['consumer']}: plan {over[0]['plan_parent']}, bound "
               f"{over[0]['bound_parent']}.{over[0]['bound_output']}", flush=True)
-    return dict(edges=len(rows), same=same, open_in_bound=opened, differ=differ, counted_differ=0,
+    return dict(edges=len(rows), same=same, open_in_bound=len(opened), open_in_bound_pins=opened, differ=differ,
+                counted_differ=0,
                 counted_types=len(counted), plan_parent_pins_overridden=over,
-                **({"bound_renumber": {tn: {str(a_): b_ for a_, b_ in sorted(m.items())} for tn, m in
-                                       sorted(P._counted_bound_renumber.items())}}
-                   if getattr(P, "_counted_bound_renumber", None) else {}))
+                **({"bound_renumber": P._counted_bound_renumber_rows}
+                   if getattr(P, "_counted_bound_renumber_rows", None) else {}))
 
 
 def provisional_reach(P, out, arm=None):
@@ -8257,6 +8320,10 @@ def main(argv=None):
                    help="default: as the kit was built")
     n.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None)
     for q in (k, n):
+        q.add_argument("--reset-bound-renumber", metavar="FILE",
+                       help="checked rows for counted blocks that number their reset outputs otherwise than the bound top "
+                            f"(schema {BOUND_RENUMBER_SCHEMA}: type, database_sha256, view_sha256, mapping, bound_sites_um, "
+                            "reason); a row the view's sha or pin positions do not confirm is refused")
         q.add_argument("--report-reach", metavar="FILE",
                        help="PROVISIONAL kit only: list the reset / START legs over the hop limit in FILE instead of "
                             "stopping; with any such leg the kit is marked PROVISIONAL-REACH + DO_NOT_COUNT and the "
@@ -8420,6 +8487,7 @@ def main(argv=None):
         return 0
     if a.cmd == "route-netlist":
         globals()["REPORT_REACH"] = a.report_reach
+        globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist,
                                   views=a.views)
         print(json.dumps(rec, indent=1))
@@ -8431,6 +8499,7 @@ def main(argv=None):
     if a.cmd == "kit":
         globals()["BAND_SHARE_FORM"] = a.band_share_form
         globals()["REPORT_REACH"] = a.report_reach
+        globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["STAMPED_TREE_JSON"] = a.tree_json
