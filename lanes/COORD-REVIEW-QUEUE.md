@@ -99358,3 +99358,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 15:10 PST FLEET epyc14 scratch2 free 141 GB (< 150): fleet floor alarm
 - 2026-12-22 15:10 PST FLEET ALERT epyc8 scratch2 free 60 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 15:11 PST epyc13 canary 256 MB dsync: 12.277247332 s
+- 2026-12-22 15:12 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 21 GB (< 60). Biggest writers (10 s): none above 1 MB/s
