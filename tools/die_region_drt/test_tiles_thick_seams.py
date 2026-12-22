@@ -36,7 +36,7 @@ class Obs:
 
 class SW:
     def __init__(s, layer, b): s.layer, s.b = layer, b
-    def getWires(s): return [types.SimpleNamespace(getTechLayer=lambda: Lay(s.layer), getBox=lambda: Box(s.b))]
+    def getWires(s): return [types.SimpleNamespace(getTechLayer=lambda: Lay(s.layer), xMin=lambda: s.b[0], yMin=lambda: s.b[1], xMax=lambda: s.b[2], yMax=lambda: s.b[3])]    # like a real dbSBox: the corners, no getBox()
 
 
 class Net:
@@ -106,3 +106,22 @@ def test_a_crossing_that_finds_a_track_plans_the_same_seams_with_or_without_the_
     assert [x[3] for x in plain[1]] == ["M8", "M8"] and "thick_seam_terminals" not in plain[2]
     monkeypatch.setattr(T, "thick_seam_layer", lambda *a: None)
     assert plan([Net("ck_rn1"), Net("w_data[1]")], [], monkeypatch)[1:] == plain[1:]
+
+
+def test_special_layer_boxes_reads_every_stripe_of_the_layer_from_a_real_shaped_sbox():
+    """the reader returns one box per M12 / M13 stripe wire (via boxes have no tech layer and are skipped), power nets only"""
+    class Via:
+        def getTechLayer(s): return None
+    stripes = [("M13", (i * 21600, 0, i * 21600 + 1800, 9000)) for i in range(7)] + [("M12", (0, j * 4320, 9000, j * 4320 + 1080)) for j in range(5)]
+
+    class Net:
+        def __init__(s, special, sws): s.sp, s.sws = special, sws
+        def isSpecial(s): return s.sp
+        def getSWires(s): return s.sws
+
+    class SWV(SW):
+        def getWires(s): return SW.getWires(s) + [Via()]
+    nets = [Net(True, [SWV(l, b) for l, b in stripes]), Net(False, [SWV("M13", (1, 1, 2, 2))])]
+    blk = types.SimpleNamespace(getNets=lambda: nets)
+    assert sorted(T.special_layer_boxes(blk, "M13")) == sorted(b for l, b in stripes if l == "M13")
+    assert len(T.special_layer_boxes(blk, "M12")) == 5
