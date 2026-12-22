@@ -87033,3 +87033,15 @@ Item 1 (QC325 re-sign bound to the counted children) was already done under COOR
   - epyc7 pid 1658195 392 h lane COL-BFT (last post 368 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 391 h lane CODEX-H2 (last post 386 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 391 h lane QC-WAVE (last post 389 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 18:18 PST trend: epyc10 scratch2 606969 MB (floor 50 GB), epyc14 scratch2 1663382 MB (floor 150 GB).
+## 2026-12-22 SIGN-QC-HEAD-R2: TAP SCREEN of the 5 kit-alive tap-heavy candidates (read-only; AGIdock counted db copies sha-checked, deleted after)
+Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstruction on the same layer (the hd_spn DRT-1231 condition).
+| unit | counted db | CLOCK-BTerm nets | obstructions | nets with guides under obstructions | verdict |
+|---|---|---|---|---|---|
+| sle_sc_v2 | 85583f4ccb19 | 169 | 118436 (M8 59218, M9 59218) | 0 | NOT affected: plain recipe can run now |
+| sle_sc_v3 | 1d09c5f62d59 | 102 | 118312 (M8/M9) | 1 (clk_t54 M8) | affected: needs option (ii) |
+| cbf_q11 | f7e6717e7a4a | 99 | 20932 (M8) | 25 (clk_c0, clk_c1, clk_t11, ...) | affected: needs option (ii) |
+| slw_st_a_v1__clfc5867a6__pvdf8e5ca4 | dc021ef13ce5 | 370 | 11036 (M8) | 42 (clk_c5, clk_t1, ...) | affected: needs option (ii) |
+| sle_st_a_v2__pv30dda31f__pvd2ec7769 | 3d152b307e71 | 250 | 11036 (M8) | 31 (clk_t100, ...) | affected: needs option (ii) |
+- "Affected" means at risk of DRT-1231 under the plain recipe (as hd_spn), not proven to fail. Option (ii) is the fix in trial: hd_spn arm 3 is running; its result decides these four.
+- sle_sc_v2: a candidate for the plain recipe once its marker classes and nets fit one pass (check the rank row before registering).
