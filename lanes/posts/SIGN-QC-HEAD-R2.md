@@ -1943,3 +1943,21 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
   - The windowed method (positive-controlled) remains the screen until then.
   - A deck variant is a tooling change: a small PR (a new deck file next to asap7.lydrc, not an edit of it) + a positive control on a seeded GDS. I can take it if assigned.
 - CODEX-HDCTL hd_ctl rerun: NOT launched by me (it would stall at 162 and M8.S.8 is unruled).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: why the five full decks stall and the passing ones did not (COORD (1)-(4), from evidence)
+(1) How the PASSING merged decks ran (the same image openroad/orfs:asap7lock-ot6, KLayout 0.30.7, the SAME 561-line asap7.lydrc):
+- MERGED-DRC PASS rows (merged_drc_record.py -> merged_gds_drc.py) NEVER run the deck on a whole chip. run.sh (e.g. my hd_lep0N_w mdrc out/run.sh):
+  - merged_gds_drc_pya.py mode=window clips merged.gds, parent_only.gds and macros_only.gds into WINDOWS around each hard-core instance (parent_cells.json, margin 5 um), files of about 60 MB;
+  - then `klayout -b -r asap7.lydrc -rd in_gds=<window>` per window, xargs -P 6 (small) / -P 1 (large), plus retry.
+  - hd_lep0N_w: 21 window files.
+- Whole-die HEAD deck 12-04 (34,445 markers) = tools/die_region_drt/die_deck.py. It cuts asap7.lydrc by an awk program to the sections M4-M9 / V3-V8 (SECTIONS, line 21) and runs that on a die-METAL-only GDS ("Block bodies are not in the layout"). Again never front-end rules on a whole chip.
+- The 75 proven units' DRC state comes from drc_truth (OpenROAD router DRC + classification), not KLayout.
+- The five STUCK decks (my deck_*_p2b and the hd_ctl_n / coll_ftc decks via ftc_deck_sample.sh; CODEX-HDCTL likewise) run the FULL 561-line deck ONCE on the WHOLE merged.gds: every std cell's FEOL shapes across the full block (hd_ctl_n merged.gds 474 MB).
+  This mode has no completed precedent in the fleet record. So it is an INPUT/MODE difference (whole chip + front-end), not a regression of the deck, image or KLayout.
+(2) The deck header sets tiles(1000.um) then `deep`, so every run (window or whole) is deep/hierarchical mode with threads(8).
+  Whether WELL.GATE.EX.2 (nwell.not(sramdrc).enclosing(gatenogcut, 7nm, projection)) stays per-cell or flattens on the whole-chip input is NOT measured; I do not claim it.
+  Measured only: the whole-chip runs sit at line 162 (logs unchanged since 12-21 02:03-03:56) at 100% of ONE core with flat RSS, while windows of the same deck finish.
+(3) Acknowledged: a metal/via-only (BEOL section-cut) deck is a SCREEN. It can be filed as decision evidence; it can NOT make a count or a MERGED-DRC PASS row without an owner ruling. I will never call it a "merged deck pass".
+  I take the small PR: a new deck file beside asap7.lydrc, produced by a section cut like die_deck.py's (M1..M9 / V1..V8, no edit of the original), plus a seeded positive control (M3/M4/M6 spacing + a V-enclosure) that must go red.
+(4) Not stopped. No whole-chip full-deck run has ever completed, and these show no rule progress for about 45 h: I read the stall as real, but it is your call.
+  On your word I stop each by exact container id after ps: otc-1294245-29267, otc-1288898-4136, otc-1286626-3862 (p2b, epyc14), and the hd_ctl_n (epyc13) / coll_ftc (intel3) deck containers, ids read at the time.
