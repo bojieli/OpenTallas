@@ -269,3 +269,75 @@ def test_kit_root_receipt_is_counting_evidence(tmp_path):
     assert L.receipt(REPO, "w_l0", tmp_path / "o", kit_root=kit) == 0
     r = json.loads((tmp_path / "o" / "w_l0.receipt.json").read_text())
     assert r["kit_source"] == "kit-root" and r["counting_evidence"] is True
+
+
+# ---- coll_fold cores -------------------------------------------------------------------------------------------
+import coll_fold_core_receipt as CF  # noqa: E402
+
+
+def test_fold_slice_instantiates_the_core_specific_leaf_and_the_shared_leaf_is_untouched():
+    t = (REPO / "rtl/rom/ot_coll_fold_slice.sv").read_text()
+    assert re.search(r"(?m)ot_qc_coll_rst_leaf u_rs ", t) and not re.search(r"\bot_coll_rst_leaf\b", t)
+    assert "posedge clk or negedge arst_n" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()    # shared leaf stays asynchronous
+
+
+def test_new_fold_kits_are_unpatched_and_the_counted_patch_is_kept():
+    sys.path.insert(0, str(REPO / "physical/die_plan/qwen_compute/cores"))
+    import qc_core_wave as W
+    assert W.COLL_FOLD_PATCHES == [] and len(W.COLL_FOLD_COUNTED_PATCHES) == 1
+    assert "rtl/rom/ot_qc_coll_rst_leaf.sv" in W.COLL_FOLD_SOURCES and "rtl/rom/ot_coll_rst_leaf.sv" not in W.COLL_FOLD_SOURCES
+
+
+@need
+def test_counted_coll_fold_core_matches_the_die_rtl_module_by_module(tmp_path):
+    assert CF.receipt(REPO, tmp_path) == 0
+    r = json.loads((tmp_path / "coll_fold.receipt.json").read_text())
+    assert r["verdict"] == "PASS" and r["kit_modules"] == r["die_modules"] and r["name_map"] == CF.NAME_MAP
+    assert [f["equal"] for f in r["formal"]] == [True, True] and [f["strict"] for f in r["formal"]] == [False, True]
+    assert r["counting_evidence"] is False
+
+
+def _fold_repo(tmp_path):
+    repo = tmp_path / "repo"
+    sys.path.insert(0, str(REPO / "physical/die_plan/qwen_compute/cores"))
+    import qc_core_wave as W
+    for f in set(W.COLL_FOLD_SOURCES) | set(W.COLL_FOLD_COUNTED_SOURCES):
+        (repo / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / f, repo / f)
+    shutil.copytree(REPO / "physical/die_plan/qwen_compute/cores", repo / "physical/die_plan/qwen_compute/cores", ignore=shutil.ignore_patterns("a0*", "su", "__pycache__"))
+    return repo
+
+
+@need
+@pytest.mark.parametrize("mutant", ["shared_leaf_back", "depth", "polarity", "async_form"])
+def test_coll_fold_mutants_are_red(tmp_path, mutant):
+    repo = _fold_repo(tmp_path)
+    kit = tmp_path / "kit"
+    CF.build_counted_kit(REPO, kit)          # the counted kit does not change with a mutant die
+    leaf, top = repo / CF.NEW, repo / "rtl/rom/ot_coll_fold_slice.sv"
+    if mutant == "shared_leaf_back":
+        top.write_text(top.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
+    elif mutant == "depth":
+        leaf.write_text(leaf.read_text().replace("reg [1:0] s;", "reg [2:0] s;").replace("{s[0], 1'b1}", "{s[1:0], 1'b1}").replace("s <= 2'b00", "s <= 3'b000").replace("assign q = s[1]", "assign q = s[2]"))
+    elif mutant == "polarity":
+        leaf.write_text(leaf.read_text().replace("if (!arst_n)", "if (arst_n)"))
+    else:
+        leaf.write_text(leaf.read_text().replace("posedge clk)", "posedge clk or negedge arst_n)"))
+    assert CF.receipt(repo, tmp_path / "o", kit_root=kit) == 1
+
+
+@need
+def test_coll_fold_die_before_this_change_is_refused(tmp_path):
+    repo = _fold_repo(tmp_path)
+    top = repo / "rtl/rom/ot_coll_fold_slice.sv"
+    top.write_text(top.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
+    (repo / CF.NEW).unlink()
+    W, _ = CF.SL.load_wave(REPO)
+    kit = tmp_path / "kit"
+    CF.build_counted_kit(REPO, kit)
+    (tmp_path / "f.txt").write_text("\n".join(W.COLL_FOLD_COUNTED_SOURCES))
+    (tmp_path / "m.json").write_text(json.dumps(dict(name_map={})))
+    rc = C.main(["--top", "ot_coll_fold_slice", "--kit-files", str(tmp_path / "f.txt"), "--die-files", str(tmp_path / "f.txt"), "--kit-root", str(kit),
+                 "--die-root", str(repo), "--map", str(tmp_path / "m.json"), "--out", str(tmp_path / "o.json")])
+    r = json.loads((tmp_path / "o.json").read_text())
+    assert rc == 1 and any("ot_coll_rst_leaf" in x for x in r["refusals"])

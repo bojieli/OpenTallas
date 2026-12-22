@@ -71,13 +71,17 @@ SU_LANE_PATCHES = []
 
 
 COLL_FOLD = "ot_coll_fold_slice"   # DIE-QC-75 coll_fold family: g_pf / g_xf fold slices out of coll_core
-COLL_FOLD_SOURCES = ["rtl/rom/ot_coll_fold_slice.sv", "rtl/rom/ot_coll_rst_leaf.sv", "rtl/hdc/ot_hdc_fp32_add_lat.sv",
-                     "rtl/hdc/ot_hdc_prefix.sv", "rtl/hdc/ot_hdc_fastfp.sv"]
-COLL_FOLD_PATCHES = [
+COLL_FOLD_COUNTED_SOURCES = ["rtl/rom/ot_coll_fold_slice.sv", "rtl/rom/ot_coll_rst_leaf.sv", "rtl/hdc/ot_hdc_fp32_add_lat.sv",
+                     "rtl/hdc/ot_hdc_prefix.sv", "rtl/hdc/ot_hdc_fastfp.sv"]   # the source list of the COUNTED fold cores
+# New kits: the synchronous landing is core-specific RTL (rtl/rom/ot_qc_coll_rst_leaf.sv, instantiated by ot_coll_fold_slice);
+# the shared ot_coll_rst_leaf (9 other users, built and counted asynchronous) is neither in the kit nor patched.
+COLL_FOLD_SOURCES = [("rtl/rom/ot_qc_coll_rst_leaf.sv" if f == "rtl/rom/ot_coll_rst_leaf.sv" else f) for f in COLL_FOLD_COUNTED_SOURCES]
+COLL_FOLD_COUNTED_PATCHES = [   # kit-local text patch of the COUNTED fold cores; NOT applied to new kits (COLL_FOLD_PATCHES = [])
     {"file": "rtl/rom/ot_coll_rst_leaf.sv", "why": D13 + " ot_coll_rst_leaf (fold slice u_rs).", "edits": [[
         "    (* async_reg = \"true\" *) reg [1:0] s;\n    always @(posedge clk or negedge arst_n) if (!arst_n) s <= 2'b00;",
         "    reg [1:0] s;   // QC kit patch (OWNER DECISION 13): synchronous 2-stage relay, same release depth\n"
         "    always @(posedge clk) if (!arst_n) s <= 2'b00;"]]}]
+COLL_FOLD_PATCHES = []
 
 
 SLE_CTL = "qfd_dv_s5_ctl_repair4_leaf"   # QC-SLECTL-B 11-05 sle_ctl split: u_ctl hard child (ctl family)

@@ -26,7 +26,7 @@ other modules are used by non-core builds.  This receipt compares what the core 
 Usage:
   core_module_receipt.py --top TOP --kit-files LIST --die-files LIST --map MAP.json --out RECEIPT.json
       [--kit-define K=V ...] [--die-define K=V ...] [--kit-incdir D ...] [--die-incdir D ...]
-      [--prove-landing OLDFILE:OLDMOD:NEWFILE:NEWMOD[:strict] ...] [--verilator PATH] [--yosys PATH]
+      [--prove-landing OLDFILE:OLDMOD:NEWFILE:NEWMOD[:strict][:ports=CLK,RSTN,OUT] ...] [--verilator PATH] [--yosys PATH]
 LIST = one path per line (as given to the kit).  MAP.json = {"name_map": {"kit_module": "die_module", ...}}.
 """
 import argparse
@@ -188,7 +188,7 @@ def compare(top, kit, die, nm, kit_files, die_files, kit_root, die_root):
     return rows, texts, ref
 
 
-def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, strict=False):
+def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, strict=False, ports=("ck", "rst_n", "rst")):
     """formal (yosys sat -seq): reset landing 'new' against 'old' (ports ck, rst_n, rst).
     claim: after a reset low in cycles 0 and 1, rst of both is equal in every later cycle except the first cycle of
     an assertion (rst_n falls in the cycle; the synchronous form follows one clock later).  Releases are equal."""
@@ -201,13 +201,14 @@ def prove_landing(old_file, old_mod, new_file, new_mod, yosys, tmp, depth=12, st
     old, new = grab(old_file, old_mod), grab(new_file, new_mod)
     old = re.sub(r"\bmodule\s+" + re.escape(old_mod) + r"\b", "module old_form", old)
     new = re.sub(r"\bmodule\s+" + re.escape(new_mod) + r"\b", "module new_form", new)
+    pc, pr, po = ports
     wrap = f"""{old}
 {new}
 module miter (input wire ck, input wire rst_n, output wire ok);
     wire a, b;
     reg pv;
-    old_form o (.ck(ck), .rst_n(rst_n), .rst(a));
-    new_form n (.ck(ck), .rst_n(rst_n), .rst(b));
+    old_form o (.{pc}(ck), .{pr}(rst_n), .{po}(a));
+    new_form n (.{pc}(ck), .{pr}(rst_n), .{po}(b));
     always @(posedge ck) pv <= rst_n;
     assign ok = (a == b) || ({'0' if strict else '1'} && !rst_n && pv);
 endmodule
@@ -265,7 +266,10 @@ def main(argv=None):
             for spec in a.prove_landing:
                 parts = spec.split(":")
                 of, om, nf, nmod = parts[:4]
-                f = prove_landing(of, om, nf, nmod, a.yosys, t3, strict=parts[4:] == ["strict"])
+                opts = parts[4:]
+                pp = [o for o in opts if o.startswith("ports=")]
+                f = prove_landing(of, om, nf, nmod, a.yosys, t3, strict="strict" in opts,
+                                  ports=tuple(pp[0][6:].split(",")) if pp else ("ck", "rst_n", "rst"))
                 rec["formal"].append(f)
                 if not f["equal"]:
                     why.append(f"FORMAL: {spec} not equivalent")
