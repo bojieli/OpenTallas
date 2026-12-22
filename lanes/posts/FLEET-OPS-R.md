@@ -7587,3 +7587,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-22 07:04 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 1999 GB, falling 641 GB/h, floor 50 GB in 3.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): DIE-HEAD-PIPE 309 GB/h units oth-ubuntu-1452093-1797951660,oth-ubuntu-1453295-1797951661,oth-ubuntu-1455730-1797951662,oth-ubuntu-1462189-1797951665 +7; DIE-S81 129 GB/h units oth-ubuntu-1118285-1797943005,oth-ubuntu-2643338-1797946055; DIE-KV 36 GB/h; TRUTH-RECHECK 8 GB/h units oth-ubuntu-1244456-1797951316,oth-ubuntu-1246661-1797951319,oth-ubuntu-193586-1797949403,oth-ubuntu-252886-1797949512 +1; S81-OUTLINE-FIT 4 GB/h (cron disk_rate.py; read-only)
 - 2026-12-22 07:05 PST HOST-REPORT 2026-12-22 07:05 | tolera L12.52/112 units0 free311G | loved- L230.09/96 units46 free1823G | outgoi L158.22/96 units41 free125G | renewe L167.84/96 units54 free443G | civil- L76.32/96 units29 free266G | mighty L181.19/96 units60 free537G | exact- L163.72/96 units46 free330G | helped L217.99/112 units51 free374G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-22 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-22 07:07 PST FLEET HOSTS TABLE 2026-12-22 07:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 164 / 1007 | 1808 | 263.31 / 96 | ? / ? | -
+  epyc8 | 254 / 1007 | 123 | 175.54 / 96 | ? / ? | -
+  epyc9 | 103 / 1007 | 441 | 154.57 / 96 | ? / ? | -
+  epyc10 | 136 / 1007 | 265 | 70.52 / 96 | ? / ? | -
+  epyc13 | 282 / 1007 | 535 | 188.46 / 96 | ? / ? | -
+  epyc14 | 166 / 1007 | 324 | 177.59 / 96 | ? / ? | -
+  intel3 | 93 / 1007 | 372 | 201.07 / 112 | ? / ? | MEM<100GB
+  intel2 | 925 / 1007 | 310 | 13.42 / 112 | ? / ? | -
