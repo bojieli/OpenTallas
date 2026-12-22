@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Seeded POSITIVE CONTROL for the SCREEN-ONLY BEOL deck (beol_screen_deck.py).  Not part of CI; needs docker.
 #
-#   tools/die_region_drt/beol_screen_control.sh OUTDIR [IMAGE]      (IMAGE default openroad/orfs:asap7lock-ot6)
+#   tools/die_region_drt/beol_screen_control.sh OUTDIR [IMAGE]      (IMAGE default openroad/orfs:asap7lock)
 #
 # In the image: cut the platform asap7.lydrc into OUTDIR/asap7_beol_screen.lydrc, build OUTDIR/control.gds with known
 # violations, run the screen deck on it (OUTDIR/control.lyrdb) and check that every seeded rule category is reported:
 #   M3.S.1      two 40 nm M3 bars 8 nm apart (rule 18 nm).  40 nm, not 18: the platform M1-M3 S.1 code drops a marker
-#               that touches an edge <= 36 nm, and the 18 nm end edges of minimum-width bars touch it, so the
-#               platform deck itself reports nothing for two 18 nm bars 8 nm apart (checked 12-21, KLayout 0.30.7).
+#               that touches an edge under 36 nm (with_length(0..36.nm)), and the 18 nm end edges of minimum-width
+#               bars always touch it.  So the platform deck itself reports no M3 marker at all (no S.1, nor S.2-S.6)
+#               for two 18 nm bars 8 nm apart (checked 12-21, KLayout 0.30.7).  A clean M1-M3 S.1 from either deck
+#               is weak evidence.
 #   M4.S.1      two 24 nm M4 bars 10 nm apart (rule 24 nm)
 #   M6.S.1      two 32 nm M6 bars 10 nm apart (rule 32 nm)
 #   V4.M4.EN.1  a V4 at the flush end of an M4 wire of via width: no M4 enclosure on any side
@@ -18,7 +20,7 @@
 # A pass proves the screen deck fires on those seeded rules; it is never sign-off evidence.
 set -euo pipefail
 out=$(mkdir -p "$1" && cd "$1" && pwd)
-image=${2:-openroad/orfs:asap7lock-ot6}
+image=${2:-openroad/orfs:asap7lock}
 here=$(cd "$(dirname "$0")" && pwd)
 cp "$here/beol_screen_deck.py" "$out/"
 cat > "$out/control_gds.py" <<'EOF'

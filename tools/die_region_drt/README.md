@@ -61,6 +61,25 @@ merged-GDS sign-off) cut to M4-M9 / V3-V8, on the wires, vias and block pins of 
 router stacks NDR vias on different tracks (VIA78 on the M7 track, VIA89 on the M9 track): deck M8.L.1.  Patches only,
 routes unchanged.  HEAD rule windows: M8.L.1 13 / 6 / 3 -> 0 with 14 / 6 / 3 patches, no other class changed.
 
+## BEOL SCREEN deck (`beol_screen_deck.py`; SCREEN evidence only)
+
+`beol_screen_deck.py --src asap7.lydrc --out asap7_beol_screen.lydrc` copies the platform deck without its front-end
+sections (WELL FIN GATE ACTIVE GCUT NSELECT/PSELECT SDT LISD LIG, their construction layers) and V9. Every M1-M9 /
+V0-V8 section is kept verbatim. The front-end rules are the ones that stall for more than 45 h on a whole-chip merged
+GDS. The cut fails closed (exit 2) when a section marker moved or a dropped statement touches a metal / via rule or layer.
+
+- **Not a sign-off deck.** Its report is never a merged deck pass, and it cannot make a count or a MERGED-DRC PASS row
+  without an owner ruling.
+- **Not screened:** V9 / PAD.
+- **Platform defects kept:** e.g. the wrong-axis V5.M6 / V7.M8 AUX.2 rules.
+
+`beol_screen_control.sh OUTDIR [IMAGE]` is a seeded positive control. It runs in docker and is not part of CI.
+
+Known platform-deck gap (applies to both decks): M1-M3 S.1 discards any marker that touches an edge under 36 nm
+(`with_length(0..36.nm)`). The end edges of 18 nm minimum-width bars always touch it. So two 18 nm M3 bars 8 nm apart
+give no M3 marker at all: no S.1, and S.2-S.6 do not fire either. A clean M1-M3 S.1 from either deck is therefore weak
+evidence.
+
 ## M8 / M9 deck corrections (HEAD-NDR 2026-12-05; reviewed by CODEX-DECKREV, fixed by HEAD-DECKFIX the same day)
 
 Checked against the ASAP7 DRM (`asap7_pdk_r1p7/docs/asap7_drm_201207a.pdf`, 3.18, Tables 3.18.1 / 3.18.2 and Fig.
