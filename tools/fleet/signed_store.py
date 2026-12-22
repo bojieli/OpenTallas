@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import zlib
 import shlex
 import subprocess
 import sys
@@ -141,9 +142,11 @@ def stored_mgd_need(e):
         return None
     try:
         record = unblob(e.get("signoff_json"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError, AttributeError, EOFError, zlib.error):
         record = None
-    return e["id"] if record and _gate().mgd_needed(record) else None
+    if not isinstance(record, dict):
+        return e["id"]            # the blob cannot be decoded: whether it needs the check cannot be told, so it needs it (fail closed)
+    return e["id"] if _gate().mgd_needed(record) else None
 
 
 def load_records(store=None, eligible=None):

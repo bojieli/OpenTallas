@@ -328,6 +328,15 @@ def stage_signoff_tool(kit, bundle=None, source=None):
                         continue
                     os.replace(member, existing)
                     names.append(str(existing.relative_to(kit)))
+        # KIT_NOT_SELF_CONTAINED 12-22: the bundle carries the supply-join receipts of the die PG flow (signoff.copy_signoff_bundle); a kit copied
+        # before that has none and its flow ends at "no supply-join receipt".  A receipt the kit already holds (same or other bytes) is the kit's own and stays.
+        for member in sorted((tmp / "supply_join").glob("*.json")) if (tmp / "supply_join").is_dir() else ():
+            existing = kit / "supply_join" / member.name
+            if existing.exists():
+                continue
+            existing.parent.mkdir(exist_ok=True)
+            os.replace(member, existing)
+            names.append(str(existing.relative_to(kit)))
         rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "source": str(src), "label": label, "signoff_py": _sha(kit / "signoff.py"),
                "kit_copy_was": old, "replaced": names}
         with open(kit / "signoff_tool.jsonl", "a") as fh:
