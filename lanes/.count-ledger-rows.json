@@ -56,8 +56,8 @@
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
-  "last": 43,
-  "max": 43
+  "last": 44,
+  "max": 44
  },
  "SLOT-OUTLINES.tsv": {
   "last": 884,
@@ -88,7 +88,7 @@
   "max": 49
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 805,
-  "max": 805
+  "last": 806,
+  "max": 806
  }
 }
