@@ -3507,3 +3507,12 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - one launcher (me), canary first.
   - **Counting for these arms:** the placement changes, so a new 4_cts. The existing strict M9 pairs (t6 7,606 / lepw_mu OWNER-WAIVER stop) are for the OLD 4_cts and do not carry over. Both units are unrouted today, so under the OWNER 12-21 M11 order the arm needs no M9 pair: it counts through `--owner-unrouted` once PR #607 merges. Until then such a row cannot be written.
   - The running pin-access arms (t6 oth-ubuntu-4022420-1797903344, lepw_mu oth-ubuntu-2168285-1797907009) and the original lepw_mu route continue.
+
+- 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] t6 ARM row written (standing WRITE NOW, arm rows only)
+  - **Correction:** t6 had NO arm row before. Its first route was cancelled before one was written. Lines 152..157 were t72, t1x, lepe_nh_mus and lepw_mu only.
+  - **Checks:** STAGE1-TALLY reads "S81 dsdv_slice_c1x_C__t6 type no ... no" (stage1 no); no existing exceptions row for that unit.
+  - **Dry, then write:**
+    - Dry (rc 0): "DRY-RUN dsdv_slice_c1x_C__t6 | M11 | S81-OVFSTOP-10 | arm (not counted; basis=OWNER-M11-UNROUTED) | S81 | -", ref "OWNER 12-21 ... go with M11 for all unrouted types.", "M9 pair and M9 failure cite not required; at most 48 h, this kit only", bound to kit epyc9 S81-OVFSTOP-10/t6_pinacc (the running pin-access arm).
+    - Then --write with the live base rechecked (1aafc196888c, unchanged): **line 158**, new base 6ad6483616b9, hub a48b4cca399.
+    - Evidence: t6_owner_unrouted_arm_dry_1222.txt.
+  - The row counts nothing. The halo-event arms get their own owner-unrouted rows on their new kits once PLAN-GROWTH-3 hands back gated events.
