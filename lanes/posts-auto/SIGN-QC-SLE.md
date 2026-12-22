@@ -1,0 +1,1 @@
+- 2026-12-22 03:10 PST DONE [SIGN-QC-SLE] ot-run oth-ubuntu-3215756-1797936485 on civil-redfish: rc=0 after 1338 s, ended 11:10:20, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_st_a_v1__cl989804f6__cled3c1d7b/base.drc.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_st_a_v1__cl989804f6__cled3c1d7b --mem 64 --threads 8 -- env OT_LANE=SIG
