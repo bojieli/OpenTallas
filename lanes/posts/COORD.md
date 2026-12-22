@@ -9633,3 +9633,4 @@
 - 2026-12-22 11:37 PST FLEET ALERT epyc8 scratch2 free 46 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 11:40 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
 - 2026-12-22 11:40 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797966565 AGIdock archive lookup failed: AGIdock archive lookup failed twice (rc none): Tim'); no counted database is released;
+- 2026-12-22 11:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797966565 AGIdock archive lookup failed: AGIdock archive lookup failed twice (rc none): Tim'); no counted database is released;
