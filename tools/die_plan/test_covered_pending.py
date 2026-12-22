@@ -962,3 +962,103 @@ def test_l10_a_blank_reason_is_no_reason(tmp_path, capsys):
     rc = R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--relay-count-min-frac", "0.85", "--bounds-reason", "   "],
                 inv=inv, dn=NO_DN)
     assert rc == 2 and "need --bounds-reason" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------------------------ #614 review round 2 (COORD)
+def _five(conn="bus:a", launch="u_l", capture="u_c", bits=False):
+    regs = [[10.0 * i, 1.0] for i in range(5)]
+    e = {"conn": conn, "launch": launch, "capture": capture, "regs_um": regs}
+    if bits:
+        e["bit_sites_um"] = [[[10.0 * i, 2.0], [10.0 * i, 3.0]] for i in range(5)]
+    return {"partition_types": {"T": {"internal_stations": [e]}}}
+
+
+def _regs(p):
+    return p["partition_types"]["T"]["internal_stations"][0]["regs_um"]
+
+
+def test_stations_refuse_coincident_registers():
+    b = _five()
+    dup = copy.deepcopy(b)                                           # the review's case: regs[2] dropped, regs[1] duplicated
+    _regs(dup)[2] = list(_regs(dup)[1])
+    assert R.station_problems(dup, b, "T")
+    both = copy.deepcopy(b)                                          # two registers moved onto ONE new site (count kept)
+    _regs(both)[1] = [55.0, 9.0]
+    _regs(both)[3] = [55.0, 9.0]
+    p = R.station_problems(both, b, "T")
+    assert len(p) == 1 and "5 registers on 4 distinct sites (BEFORE 5): coincident registers" in p[0]
+    apart = copy.deepcopy(b)                                         # moved onto two distinct new sites: fine
+    _regs(apart)[1] = [55.0, 9.0]
+    _regs(apart)[3] = [65.0, 9.0]
+    assert R.station_problems(apart, b, "T") == []
+
+
+def test_stations_refuse_coincident_bit_sites():
+    b = _five(bits=True)
+    c = copy.deepcopy(b)
+    c["partition_types"]["T"]["internal_stations"][0]["bit_sites_um"][2][1] = [77.0, 7.0]
+    c["partition_types"]["T"]["internal_stations"][0]["bit_sites_um"][4][0] = [77.0, 7.0]
+    p = R.station_problems(c, b, "T")
+    assert len(p) == 1 and "coincident bit sites" in p[0]
+
+
+def test_stations_refuse_a_swapped_register_order():
+    b = _five()
+    s = copy.deepcopy(b)
+    _regs(s)[1], _regs(s)[2] = _regs(s)[2], _regs(s)[1]
+    p = R.station_problems(s, b, "T")
+    assert len(p) == 1 and "regs_um[1] sits on the BEFORE site of regs_um[2]" in p[0] and "register order changed" in p[0]
+
+
+@pytest.mark.parametrize("key", ["launch", "capture"])
+def test_stations_refuse_a_renamed_launch_or_capture(key):
+    b = _five()
+    c = copy.deepcopy(b)
+    c["partition_types"]["T"]["internal_stations"][0][key] = "u_other"
+    p = R.station_problems(c, b, "T")
+    assert len(p) == 1 and f"{key} 'u_{key[0]}' -> 'u_other'" in p[0]
+
+
+def test_the_receipt_states_what_stations_judges(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 0
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    assert rc["report"]["stations_judged"] == R.STATIONS_JUDGES
+    assert all(w in R.STATIONS_JUDGES for w in ("conn, launch, capture", "distinct sites", "register order"))
+
+
+# the three inert mutations of round 2
+def test_l2b_bad_bounds_refuse_in_main_before_the_chain(tmp_path):
+    bp, pp, _inv, rp = setup(tmp_path)
+    ran = []
+
+    def runner(argv, **k):
+        ran.append(argv)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    rc = R.main(["run", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(tmp_path / "o.json"), "--station-ops", "ops.json",
+                 "--relay-count-min-frac", "nan"], runner=runner)
+    assert rc == 2 and ran == [] and not list(tmp_path.glob("o.json.*"))
+
+
+def test_f3c_the_sibling_receipt_net_fails_a_plan_whose_mark_was_dropped(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    raw = json.loads(out.read_text())
+    raw.pop("covered_resolve_loosened")                              # dropped by hand; the receipt is still beside the plan
+    out.write_text(json.dumps(raw, indent=1) + "\n")
+    fs = G.pending_covered_findings(str(out))
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:") and "(receipt o.json.resolve.json)" in fs[0]
+
+
+@pytest.mark.parametrize("mark", [False, {}, [], "", 0])
+def test_f3d_a_false_or_empty_mark_still_fails(tmp_path, allow_file, mark):
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(dict(plan(), covered_resolve_loosened=mark)))
+    fs = G.pending_covered_findings(str(p))
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+
+
+def test_allow_file_with_a_utf8_bom_is_read(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    allow_file.write_bytes(b"\xef\xbb\xbf" + f"{hashlib.sha256(out.read_bytes()).hexdigest()} COORD 12-22 bom\n".encode())
+    fs = G.pending_covered_findings(str(out))
+    assert fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:") and "COORD 12-22 bom" in fs[0]
