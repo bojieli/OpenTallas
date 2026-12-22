@@ -220,4 +220,25 @@ def test_killed_worker_is_not_a_hang(monkeypatch):
     import os
     import signal
     monkeypatch.setattr(RT, "_pool_one", lambda tn: os.kill(os.getpid(), signal.SIGKILL) if tn == "b" else (tn, ("ok", tn)))
-    assert dict(RT._pool_run(["a", "b", "c"], 2, {}, charge=1)) == {"a": ("ok", "a"), "b": None, "c": ("ok", "c")}
+    stats = {}
+    assert dict(RT._pool_run(["a", "b", "c"], 2, stats, charge=1)) == {"a": ("ok", "a"), "b": None, "c": ("ok", "c")}
+    assert stats["died"] == 1 and RT.prewarm_note(stats).endswith(", died=1)")      # the prewarm log line says so
+    assert RT.prewarm_note({"todo": 3, "jobs": 1, "seconds": 0.1}) == ""           # serial solve: no workers, no note
+
+
+def test_bind_prewarm_line_prints_died(monkeypatch, capsys):
+    """a real pool with one worker killed: the EMIT-HEAD line of bind says died=1"""
+    import os
+    import signal
+    import bind
+    raw = _raw("wavefront")
+    monkeypatch.delenv("OT_RESET_TREE_CACHE", raising=False)
+    monkeypatch.setenv("OT_RESET_POOL_J", "2")
+    RT.cache_clear()
+    P = schema.Plan(copy.deepcopy(raw), HERE / "examples/die_plan.json")
+    victim = sorted(P.types)[0]
+    one = RT._pool_one
+    monkeypatch.setattr(RT, "_pool_one", lambda tn: os.kill(os.getpid(), signal.SIGKILL) if tn == victim else one(tn))
+    bind._wf_prewarm(P)
+    out = capsys.readouterr().out
+    assert "EMIT-HEAD reset prewarm" in out and "died=1)" in out, out
