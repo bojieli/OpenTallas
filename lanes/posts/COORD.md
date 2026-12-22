@@ -9231,3 +9231,4 @@
 - 2026-12-21 17:35 PST FLEET load table: 2026-12-22T01:35:14Z | intel2 47.50/112 705GB MemAvailable, disk 95% used | epyc7 14.56/96 895GB MemAvailable, disk 53% used | epyc8 4.14/96 944GB MemAvailable, disk 98% used | epyc9 5.71/96 940GB MemAvailable, disk 83% used | epyc10 11.79/96 677GB MemAvailable, disk 92% used | epyc13 34.73/96 597GB MemAvailable, disk 70% used | epyc14 6.54/96 704GB MemAvailable, disk 77% used | intel3 4.87/112 861GB MemAvailable, disk 92% used
 - 2026-12-21 17:40 PST FLEET epyc8 disk 17:40 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-21 17:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.00 avg60=0.00; load 23.78
