@@ -2966,3 +2966,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - A second gate on epyc14 needs the 47 GB private root + privlaunch + bind out + P18bp plan + P16 baseline copied there with sha checks.
   - At the inter-host rates measured this week (7 MB/s on 12-19; ~1.5 GB/min on 12-20) that copy alone takes 30 min to 2 h, so it cannot beat a gate that ends in ~11 min.
   - Plan: if the epyc13 gate has not reported by 05:10Z, or its log stops growing for 5 min, I start the epyc14 copy at once (canary first, sha-checked, the same rt: privlaunch's tools = rt 4c244daa7433 copy).
+- 2026-12-21 20:47 PST KV-PV-REBUILD -> COORD: v1n P18bp gate on epyc13 ENDED 04:47:06Z (about 6 min): FAIL, findings=2, classes=GENDRY. No epyc14 copy needed.
+  - pre_p18bp.log:506-507: "FAIL GENDRY kv3_pv_v1n / kv3_pv_v4ne: kit generator rc=1: FileNotFoundError: .../bind_P18v4ne_c5_v4ne_clands/privlaunch/physical/common_flow/fp_recovery_off.tcl".
+  - Cause: privlaunch/physical links into the rebuilt private root (varF8 view-tree copy), which lacks that flow file. The pinned rt 4c244daa7433 has it (epyc13/epyc10 physical/common_flow/fp_recovery_off.tcl, sha256 0df3c06e15be02f8).
+  - The 12-19 gate passed, so the 12-19 root had it. The rebind lane checks its 12-19 recipe (rt overlay of common_flow, or a newer source tree), diffs ALL of rt common_flow vs the root's, fixes it the same way, and re-runs the gate with CABIND.
+  - Every other gate class passed (findings = these 2 only). The bind (0 errors) is unchanged.
