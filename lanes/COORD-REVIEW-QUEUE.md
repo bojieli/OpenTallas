@@ -88995,3 +88995,5 @@ intel3: ok
 - OPS-LANE 21:31 PST trend: intel3 scratch2 569956 MB.
 - 2026-12-21 21:31 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 1190 GB, falling 190 GB/h, floor 50 GB in 6.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): PLAN-GROWTH-3 14 GB/h; PLAN-GROWTH-4 2 GB/h; PLAN-GROWTH-2 2 GB/h; S81-COLUMNS-1221 1 GB/h units oth-ubuntu-1326697-1797879559,oth-ubuntu-2164589-1797906935; S81-SVC-PLAN 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-21 21:32 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797917536 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 21:34 PST epyc13 canary 256 MB dsync: .302553912 s
+- OPS-LANE 21:35 PST trend: epyc10 scratch2 594169 MB (floor 50 GB), epyc14 scratch2 1139978 MB (floor 150 GB).
