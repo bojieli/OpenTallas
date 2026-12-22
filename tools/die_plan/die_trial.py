@@ -7125,6 +7125,9 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
+
+
 def closed_types_without_view_taps(P, view_ok):
     """Types whose counted view is used (closed_view_candidates) but whose clock taps are not the view's pins
     (no clock.view_taps).  DIE-HEAD 12-22: hd_tile's 43 plan-generated taps sat up to 540 um from its 75 counted clock
@@ -7317,9 +7320,15 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
     _no_vt = closed_types_without_view_taps(P, view_ok)
-    if _no_vt:
-        raise SystemExit("closed type without clock.view_taps: the die clock taps do not follow the counted view's clock pins "
-                         "(run view_taps.py on the plan): " + ", ".join(_no_vt))
+    _vt_waived = sorted(set(_no_vt) & set(NO_VIEW_TAPS_WAIVER))
+    _vt_run = [tn for tn in _no_vt if tn not in _vt_waived]
+    if _vt_run:
+        # a closed type without clock.view_taps gets the reader run (view_taps.apply on the loaded plan, in memory), never an exception
+        import view_taps as _VT
+        _chg, _miss, _ = _VT.apply(dict(partition_types={tn: P.types[tn] for tn in _vt_run}), views)
+        if _miss:
+            raise SystemExit("closed type without clock.view_taps and the view has no clk pin to read: " + ", ".join(_miss))
+        print(f"VIEW_TAPS_READER_RUN {len(_chg)} types: {', '.join(_chg)}", flush=True)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
@@ -7375,6 +7384,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn_, r_ in sorted(view_refused.items()):
         print(f"CLOSED_VIEW_REFUSED {tn_}: view SIZE {r_['view_size_um']} != outline {r_['outline_um']}: plan abstract used", flush=True)
     meta["closed_views_refused"] = view_refused
+    meta["view_taps_reader_run"] = _vt_run
+    meta["view_taps_waived"] = _vt_waived
     _abs_calls = [(tn, (abstract_lef, (P, tn), dict(islands=iw.get(tn), module_name=smod[tn], landing_infra=landing_infra,
                                                    reset_infra=reset_infra, low_islands=low.get(tn))))
                   for tn, t in sorted(P.types.items())
@@ -8120,6 +8131,7 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--allow-no-view-taps", action="append", default=[], metavar="TYPE", help="trial waiver: this closed type keeps plan-generated taps; recorded in kit.json meta")
     k.add_argument("--block-metal", metavar="DIR",
                    help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
@@ -8624,6 +8636,7 @@ def main(argv=None):
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["NO_VIEW_TAPS_WAIVER"] = tuple(a.allow_no_view_taps)
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
             globals()["EXTRA_TAPS"] = a.extra_taps
