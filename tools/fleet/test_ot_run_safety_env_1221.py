@@ -14,7 +14,7 @@ HEAD = lambda r: r[:r.index("/usr/local/bin/ot-heavy")]      # noqa: E731
 @pytest.fixture
 def m(monkeypatch):
     mod = load()
-    for k in ("OT_AUTO_EXPORT", "OT_RIP_ALLOW_NETS", "OT_EXPORT_DIE", "OT_EXPORT_ELEMENT", "OT_EXPORT_KIND", "OT_EXPORT_KIT_BINDING", "OT_EXPORT_HOLD"):
+    for k in ("OT_AUTO_EXPORT", "OT_AUTO_EXPORT_SPOOL", "OT_RIP_ALLOW_NETS", "OT_EXPORT_DIE", "OT_EXPORT_ELEMENT", "OT_EXPORT_KIND", "OT_EXPORT_KIT_BINDING", "OT_EXPORT_HOLD"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(mod, "_SAFETY_SAID", set())
     monkeypatch.setattr(mod, "FORWARD_ENV", [])
