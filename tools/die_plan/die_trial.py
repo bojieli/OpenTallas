@@ -467,13 +467,28 @@ def _abs_code_sha():
     return _CODE_SHA[0]
 
 
+_STAGE1_FUNCS = ("retarget_lef_macro", "scalar_view_pins", "cut_reserved_lef", "block_metal_obs", "BM_find_map_safe")
+_STAGE1_SHA = []
+
+
+def _abs_stage1_sha():
+    """sha of the code that shapes the CLOSED-VIEW abstract (stage 1): the sources of the functions the stage calls + block_metal.py / abstract_cutout.py.
+    A change in the bay-opening code does not move it, so a bay-stage change reuses cached abstracts; a change in any stage-1 function invalidates them."""
+    if not _STAGE1_SHA:
+        import inspect
+        h = hashlib.sha256()
+        for n in _STAGE1_FUNCS:
+            h.update(n.encode() + inspect.getsource(globals()[n]).encode())
+        for n in ("block_metal.py", "abstract_cutout.py"):
+            f = Path(__file__).with_name(n)
+            h.update(n.encode() + (f.read_bytes() if f.exists() else b"-"))
+        _STAGE1_SHA.append(h.hexdigest())
+    return _STAGE1_SHA[0]
+
+
 def _abs_key(*parts):
-    """OT_ABS_STAGE1_CODE_SHA=<sha> (explicit, logged): the closed-view entries keep the code sha of the run that built them, so a change that touches ONLY the bay
-    stage (e.g. bay openings with a halo) recomputes the bay stage and reuses the cached abstracts.  The caller owns the claim; the bay keys always use the current code."""
-    code = _abs_code_sha()
-    pin = os.environ.get("OT_ABS_STAGE1_CODE_SHA")
-    if pin and parts and parts[0] == "closed_view":
-        code = pin
+    """closed_view entries key on the stage-1 code sha, every other kind (bay) on the whole abstract-shaping code sha"""
+    code = _abs_stage1_sha() if parts and parts[0] == "closed_view" else _abs_code_sha()
     return hashlib.sha256(json.dumps([code, *parts], sort_keys=True, default=str).encode()).hexdigest()
 
 
