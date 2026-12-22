@@ -1658,9 +1658,7 @@ def scan(now=None, act=False, probe_s=4):
             except (OSError, ValueError, IndexError):
                 row["smell"] = []
             if kind == "drt" and log:
-                pev = drt_plateau_evidence(drt_totals(log_text))
-                if pev:
-                    row.update(plateau=pev, plateau_class=DRT_PLATEAU, drc_summary=latest_drc_summary(log)[:700])
+                apply_drt_plateau(row, log_text, log, now)
             elif kind == "other" and log:
                 pev = hold_stall_evidence(stage, res, v, why, detail, anchors, now, sw if exact else sw * EST_MARGIN)
                 if pev:
@@ -1869,6 +1867,7 @@ def hub(now=None, post=True):
         except (subprocess.SubprocessError, OSError, ValueError):
             missing.append(h)
     table, rows = md_table(reports)
+    apply_plateau_allowances(rows, now)                        # PLATEAU-ALLOW: judged here, against COORD's own list
     stamp = time.strftime("%Y-%m-%d %H:%M PST", time.localtime(now))
     flagged = [r for r in rows if r["verdict"] in ("NO-PROGRESS", "CANCEL-NOW", "DESIGN-FAIL", GRT_LABEL, UNSIGNABLE, GRT_STUCK)]
     counts = {}
@@ -1946,6 +1945,8 @@ def hub(now=None, post=True):
         files.append("lanes/CANCEL-UNSIGNABLE-1120.tsv")
     gmode, gcand, gdone = grt_flat_pass(rows, seen, now, post=post)
     ddone = design_fail_pass(rows, seen, now, post=post)
+    if plateau_allowed_pass(rows, seen, now):
+        files.append(PLATEAU_ALLOW_LEDGER)
     try:
         smode, sfired = smell_pass(rows, seen, now, post=post, render=lambda r, t: host_smell_render(dict(r, smell=[(c, x) for c, x in r["smell"] if x in t])) if post else ("dry", ""))
         if sfired:
@@ -2476,28 +2477,35 @@ def drt_totals(text):
     return [int(m.group(1)) for m in DRT_ITER.finditer(text)]
 
 
-def drt_plateau_at(vals):
-    """-> evidence text when the detailed-route violation totals VALS (iteration 0 first) match DRT-PLATEAU, else ''.  Pure.
+def drt_plateau_rules(vals):
+    """-> {rule: evidence} of every DRT-PLATEAU rule ('rise', 'high', 'flat') that matches the violation totals VALS (iteration 0 first).  Pure.
     (a) FLAT: after iteration 6, still > 1k and the total fell < 5 % over the last 3 iterations (v[n] > 0.95 v[n-3]);
     (b) HIGH: after iteration 6, > 10k, unless it fell >= 10 % over the last 3 iterations (the dry run showed 10k+ counts that went on to fall 60-90 %) or just rose / just fell > 5 % in the last step (a spike or its recovery is rule (c)'s);
     (c) RISE: more than 3x the best total, on two consecutive totals (the dry run showed a one-iteration 4x spike that recovered below the best); not when the best is <= DRT_NEAR."""
+    out = {}
     n = len(vals) - 1
     if n < 2:
-        return ""
+        return out
     last = vals[-1]
     if n >= 2 and len(vals) >= 3:
         best = min(vals[:-2])
         if best > DRT_NEAR and last > DRT_RISE * best and vals[-2] > DRT_RISE * best:
-            return f"DRT-PLATEAU rise: {vals[-2]} -> {last} violations at iteration {n} = {last / best:.1f}x the best {best} for 2 iterations (> {DRT_RISE:g}x)"
+            out["rise"] = f"DRT-PLATEAU rise: {vals[-2]} -> {last} violations at iteration {n} = {last / best:.1f}x the best {best} for 2 iterations (> {DRT_RISE:g}x)"
     if n > DRT_MIN_ITER:
         k = DRT_FLAT_ITERS
         ref = vals[n - k]
         if last > DRT_HIGH and vals[-2] * 0.95 < last <= vals[-2] and last > ref * 0.90:
-            return f"DRT-PLATEAU high: {last} violations at iteration {n} (> {DRT_HIGH} after iteration {DRT_MIN_ITER}), fell {100 * (1 - last / ref):.1f} % over the last {k} iterations (< 10 %)"
+            out["high"] = f"DRT-PLATEAU high: {last} violations at iteration {n} (> {DRT_HIGH} after iteration {DRT_MIN_ITER}), fell {100 * (1 - last / ref):.1f} % over the last {k} iterations (< 10 %)"
         if last > DRT_FLAT_OVER and vals[-2] * 0.95 < last <= vals[-2] and last > ref * (1 - DRT_FLAT_FALL):
-            return (f"DRT-PLATEAU flat: {last} violations at iteration {n}, fell {100 * (1 - last / ref):.1f} % (< {DRT_FLAT_FALL * 100:g} %) over the last {k} iterations "
-                    f"({'->'.join(str(v) for v in vals[-k - 1:])}), still > {DRT_FLAT_OVER}")
-    return ""
+            out["flat"] = (f"DRT-PLATEAU flat: {last} violations at iteration {n}, fell {100 * (1 - last / ref):.1f} % (< {DRT_FLAT_FALL * 100:g} %) over the last {k} iterations "
+                           f"({'->'.join(str(v) for v in vals[-k - 1:])}), still > {DRT_FLAT_OVER}")
+    return out
+
+
+def drt_plateau_at(vals):
+    """-> evidence text when the detailed-route violation totals VALS match DRT-PLATEAU, else '' (the first matching rule: rise, high, flat).  Pure."""
+    r = drt_plateau_rules(vals)
+    return r.get("rise") or r.get("high") or r.get("flat") or ""
 
 
 def drt_plateau_evidence(vals):
@@ -2509,6 +2517,150 @@ def drt_plateau_evidence(vals):
         if ev:
             return ev
     return ""
+
+
+# ---------------------------------------------------------------- PLATEAU-ALLOW (COORD 12-21, FLEET-FIX request): a registered per-arm allowance for the DRT-PLATEAU RISE rule ONLY.
+# <kit>/PLATEAU-ALLOW.json (unit, kit, registered_by, coord_ref, reason, rise_factor, iter_from, iter_to, written_at, expires, optional best_ref) is JUDGED ON THE HUB: the host scan only
+# reads the file (safely) and forwards its text and the curve on the row; the hub judges it against COORD's own list lanes/PLATEAU-ALLOW-REFS.tsv, which never leaves the hub, so a lane that
+# writes files on a build host cannot issue its own allowance.  A line `coord_ref <TAB> unit <TAB> registered_by <TAB> expires_utc <TAB> sha12` (the sha pin is mandatory: an edited file
+# is no longer COORD's) must exist for the same ref, unit and lane; expiry at most 72 h ahead; the allowance ends at the earlier of the two expiries.  Inside the window a rise within factor
+# x best is ALLOWED when it is the ONLY DRT-PLATEAU rule matching (a rise that then sits flat or high still cancels).  HOLD-STALL, GRT-LABEL and NO-PROGRESS never read the file.  Nothing
+# here may stop a cancel: every error means "no allowance".  The tool never creates the file.
+PLATEAU_ALLOW = "PLATEAU-ALLOW.json"
+PLATEAU_ALLOW_REFS = "lanes/PLATEAU-ALLOW-REFS.tsv"
+PLATEAU_ALLOW_LEDGER = "lanes/PLATEAU-ALLOWED.tsv"
+PLATEAU_ALLOW_MAX_S = 24 * 3600
+PLATEAU_ALLOW_REF_MAX_S = 72 * 3600
+PLATEAU_ALLOW_MAX_BYTES = 8192
+PLATEAU_ALLOW_FIELDS = ("unit", "kit", "registered_by", "coord_ref", "reason", "rise_factor", "iter_from", "iter_to", "written_at", "expires")
+PLATEAU_ALLOW_MAX_FACTOR = 10.0
+PLATEAU_ALLOW_MAX_ITER = 200
+PLATEAU_ALLOW_BEST_REF_X = 3.0         # best_ref may not be more than this many times the curve's own best (it replaces the best the factor applies to, it must not defeat it)
+
+
+def _utc(text):
+    import calendar
+    return calendar.timegm(time.strptime(str(text), "%Y-%m-%dT%H:%M:%SZ"))
+
+
+def read_small_regular(path, cap=PLATEAU_ALLOW_MAX_BYTES):
+    """-> bytes of a regular file owned by this user, at most CAP bytes, never following a symlink and never blocking on a FIFO / device; else None"""
+    import stat
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+            return None
+        data = os.read(fd, cap + 1)
+        return data if len(data) <= cap else None
+    finally:
+        os.close(fd)
+
+
+def plateau_refs(coord=None):
+    """-> [fields] of the COORD-issued allowance lines (ref, unit, registered_by, expires, sha12) of the HUB's committed list; [] when it cannot be read"""
+    try:
+        raw = read_small_regular(os.path.join(coord or COORD, PLATEAU_ALLOW_REFS), cap=1 << 20)
+    except OSError:
+        return []
+    out = []
+    for ln in (raw or b"").decode(errors="replace").splitlines():
+        f = [x.strip() for x in ln.split("\t")]
+        if len(f) >= 5 and f[0] and not f[0].startswith("#"):
+            out.append(f)
+    return out
+
+
+def plateau_allowance_from(raw, unit, kit_real, now, refs=None, claimed_kit_real=None):
+    """-> (allowance dict with 'sha', '') when RAW (the bytes of a kit's PLATEAU-ALLOW.json) is a valid, unexpired allowance for exactly UNIT and the kit KIT_REAL that COORD issued (a line of REFS
+    with this ref, unit, lane and the file's sha), else (None, why-ignored).  Never raises.  CLAIMED_KIT_REAL: the real path of the kit the file names, as the host resolved it."""
+    import hashlib
+    try:
+        if not raw or not unit or not kit_real:
+            return None, "nothing to judge"
+        if isinstance(raw, str):
+            raw = raw.encode()
+        a = json.loads(raw.decode())
+        if not isinstance(a, dict) or any(a.get(k) in (None, "") for k in PLATEAU_ALLOW_FIELDS):
+            return None, "missing field"
+        if any(not isinstance(a[k], str) or len(a[k].strip()) < 3 for k in ("unit", "kit", "registered_by", "coord_ref", "reason")):
+            return None, "empty text field"
+        if a["unit"] != unit or (claimed_kit_real if claimed_kit_real is not None else os.path.realpath(a["kit"])) != kit_real:
+            return None, "other unit or kit"
+        written, exp = _utc(a["written_at"]), _utc(a["expires"])
+        if now >= exp:
+            return None, "expired"
+        if written > now + 60 or exp - written > PLATEAU_ALLOW_MAX_S:
+            return None, "written in the future, or an expiry more than 24 h after it was written"
+        factor, lo, hi = float(a["rise_factor"]), int(a["iter_from"]), int(a["iter_to"])
+        if not (1.0 < factor <= PLATEAU_ALLOW_MAX_FACTOR) or not (0 <= lo <= hi <= PLATEAU_ALLOW_MAX_ITER):
+            return None, "factor or window out of range"
+        if a.get("best_ref") not in (None, ""):
+            a["best_ref"] = float(a["best_ref"])
+            if not (0 < a["best_ref"] < 1e9):
+                return None, "best_ref out of range"
+        a["sha"] = hashlib.sha256(raw).hexdigest()[:12]
+        ok = None
+        for f in (plateau_refs() if refs is None else refs):                  # ANY valid matching line (a renewed line may follow an expired one)
+            try:
+                if f[0] == a["coord_ref"] and f[1] == unit and f[2] == a["registered_by"] and f[4] and a["sha"].startswith(f[4]) and now < _utc(f[3]) <= now + PLATEAU_ALLOW_REF_MAX_S:
+                    ok = f
+                    break
+            except (ValueError, IndexError, OverflowError):
+                continue
+        if ok is None:
+            return None, "no valid COORD-issued line for this ref, unit, lane and file sha"
+        a["rise_factor"], a["iter_from"], a["iter_to"] = factor, lo, hi
+        return a, ""
+    except Exception as e:  # noqa: BLE001 - bad JSON, deep nesting, bad time text: no allowance, the rule as today
+        return None, f"unreadable: {type(e).__name__}"
+
+
+def drt_plateau_judge(vals, allowance=None):
+    """-> (evidence, allowed): drt_plateau_evidence() with a parsed ALLOWANCE (plateau_allowance_from) applied, per prefix of the curve: a prefix at iteration n inside the allowance window whose
+    ONLY matching rule is RISE, with the last two totals within rise_factor x best, is ALLOWED; a prefix where flat or high also matches is evidence, as without the file.  The first prefix that is
+    not allowed is the (sticky) evidence.  Flat / high compare with the total 3 iterations back: until that point lies at or after the first RISEN total (the rise rule's own first match) the comparison
+    is against the pre-rise level ('did not fall' is trivially true after a rise) and says nothing about a plateau, so they do not count; from then on they count again as without the file.
+    allowed = {curve, best, factor, sha, iters, ...} when something was allowed and nothing cancelled, else None.  Pure."""
+    if not allowance:
+        return drt_plateau_evidence(vals), None
+    a = allowance
+    hit = []
+    rise_start = None
+    for n in range(2, len(vals) + 1):
+        pre = vals[:n]
+        rules = drt_plateau_rules(pre)
+        it = n - 1
+        if "rise" in rules and rise_start is None:
+            rise_start = it - 1                                    # the first risen total
+        if rise_start is not None and it - DRT_FLAT_ITERS < rise_start:
+            rules = {k: v for k, v in rules.items() if k == "rise"}
+        if not rules:
+            continue
+        own_best = min(pre[:-2] or pre[:-1])
+        best = a["best_ref"] if a.get("best_ref") else own_best
+        if (set(rules) == {"rise"} and a["iter_from"] <= it <= a["iter_to"] and max(pre[-1], pre[-2]) <= a["rise_factor"] * best
+                and best <= PLATEAU_ALLOW_BEST_REF_X * own_best):
+            hit.append((it, best))
+            continue
+        return rules.get("rise") or rules.get("high") or rules.get("flat"), None
+    if not hit:
+        return "", None
+    return "", {"unit": a["unit"], "kit": a["kit"], "registered_by": a["registered_by"], "coord_ref": a["coord_ref"], "factor": a["rise_factor"], "sha": a["sha"],
+                "best": hit[-1][1], "iters": [h[0] for h in hit], "curve": [float(x) for x in vals[-40:]]}
+
+
+def plateau_judge_kit(vals, kit, unit, now=None, refs=None):
+    """read KIT's PLATEAU-ALLOW.json safely and judge it (hub list REFS, default this host's COORD): -> (evidence, allowed).  For the replay tool and tests; the live path is the hub's
+    apply_plateau_allowances over the row the host scan forwards."""
+    if not kit:
+        return drt_plateau_evidence(vals), None
+    try:
+        raw = read_small_regular(os.path.join(kit, PLATEAU_ALLOW))
+    except OSError:
+        raw = None
+    a, _ = plateau_allowance_from(raw, unit, os.path.realpath(kit), time.time() if now is None else now, refs)
+    return drt_plateau_judge(vals, a)
 
 
 def lec_exempt(kind, verdict, why):
@@ -4175,6 +4327,92 @@ def design_fail_evidence(r, track, now):
     if now - float(track["first"]) >= max(DF_FLAT_S, 1.5 * float(r.get("grt_round_s") or 0)):
         return f"GRT-LABEL {why}; overflow {float(track['ov0']):.0f} -> {ov:.0f}, no 2 % fall in {(now - float(track['first'])) / 3600:.1f} h; {str(r.get('detail') or '')[:100]}"
     return ""
+
+
+def apply_drt_plateau(row, log_text, log, now):
+    """the DRT-PLATEAU half of a scan row: the evidence exactly as without any allowance, plus (when the kit holds a PLATEAU-ALLOW.json) the file's text, the curve and the resolved kit paths for
+    the HUB to judge against COORD's own list (apply_plateau_allowances).  Never raises."""
+    vals = drt_totals(log_text)
+    pev = drt_plateau_evidence(vals)
+    if pev:
+        row.update(plateau=pev, plateau_class=DRT_PLATEAU, drc_summary=latest_drc_summary(log)[:700])
+    try:
+        kit = row.get("kit")
+        raw = read_small_regular(os.path.join(kit, PLATEAU_ALLOW)) if kit and row.get("unit") else None
+        if raw:
+            claimed = os.path.realpath(str(json.loads(raw.decode()).get("kit") or ""))
+            row.update(plateau_allow_raw=raw.decode(errors="replace"), plateau_allow_kit_real=claimed, plateau_kit_real=os.path.realpath(kit), plateau_vals=[int(v) for v in vals[-300:]])
+    except Exception:  # noqa: BLE001 - an unreadable allowance is no allowance
+        pass
+
+
+def apply_plateau_allowances(rows, now, refs=None):
+    """HUB: judge every row's forwarded PLATEAU-ALLOW.json against the hub's own COORD list.  An allowed curve leaves the row (plateau evidence removed, `plateau_allowed` set); anything else leaves
+    the evidence as the host computed it (or the judge's, when it differs).  The forwarded text is dropped.  Never raises."""
+    for r in rows:
+        try:
+            raw = r.pop("plateau_allow_raw", None)
+            vals, kit_real, claimed = r.pop("plateau_vals", None), r.pop("plateau_kit_real", None), r.pop("plateau_allow_kit_real", None)
+            if not raw or not vals or r.get("plateau_class") not in (None, DRT_PLATEAU):
+                continue
+            a, _ = plateau_allowance_from(raw, r.get("unit"), kit_real, now, refs, claimed_kit_real=claimed)
+            if not a:
+                continue
+            pev, pal = drt_plateau_judge(vals, a)
+            if pal:
+                r["plateau_allowed"] = pal
+                for k in ("plateau", "plateau_class", "drc_summary"):
+                    r.pop(k, None)
+            elif pev:
+                r["plateau"] = pev
+        except Exception:  # noqa: BLE001
+            continue
+
+
+def plateau_allowed_pass(rows, seen, now):
+    """HUB: one row per (unit, allowance file sha, last allowed iteration) in lanes/PLATEAU-ALLOWED.tsv (not CANCEL-DESIGN-FAIL.tsv: its readers take every row there as a watchdog stop) with
+    the curve.  A unit with several DRT containers logs ONE row (the one with the latest iteration).  Never raises (an allowance must not stop a cancel); the row is written BEFORE its mark is
+    set; marks older than 3 days are dropped.  -> [row dict]"""
+    out = []
+    try:
+        logged = seen.setdefault("plateau_allowed", {})
+        for k in [k for k, v in logged.items() if not isinstance(v, list) or now - float(v[1]) > 3 * 86400]:
+            del logged[k]
+        best = {}
+        for r in rows:
+            pa = r.get("plateau_allowed")
+            if not pa or not r.get("unit"):
+                continue
+            key = f"{r.get('host')}|{r['unit']}"
+            last = max(pa.get("iters") or [0])
+            if key not in best or last > best[key][0]:
+                best[key] = (last, pa, r)
+        pend = {}
+        for key, (last, pa, r) in best.items():
+            mark = f"{pa.get('sha')}|{last}"
+            if (logged.get(key) or [None])[0] == mark:
+                continue
+            ev = (f"ALLOWED DRT-PLATEAU rise: iterations {pa.get('iters')}, best {pa.get('best'):g}, factor {pa.get('factor'):g}, allowance {PLATEAU_ALLOW} sha {pa.get('sha')} "
+                  f"registered_by {pa.get('registered_by')} coord_ref {pa.get('coord_ref')}; curve {','.join('%g' % x for x in pa.get('curve') or [])}")
+            pend[key] = (mark, {"t": now, "unit": r["unit"], "host": r.get("host"), "type": r.get("type", ""), "plan": plan_of(r.get("kit")), "evidence": ev,
+                                "owner": owner_of([r]), "age_h": r.get("age_h"), "stage": r.get("stage")})
+        if not pend:
+            return out
+        path = os.path.join(COORD, PLATEAU_ALLOW_LEDGER)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        new = not os.path.exists(path)
+        cols = ("t", "unit", "host", "type", "plan", "stage", "age_h", "evidence", "owner")
+        with open(path, "a") as f:
+            if new:
+                f.write("\t".join(cols) + "\n")
+            for key, (mark, d) in pend.items():
+                f.write("\t".join(str(d[k]).replace("\t", " ").replace("\n", " ") for k in cols) + "\n")
+        for key, (mark, d) in pend.items():
+            logged[key] = [mark, now]
+            out.append(d)
+    except Exception as e:  # noqa: BLE001
+        print(f"noprog plateau-allowed pass failed: {e!r}", file=sys.stderr)
+    return out
 
 
 def design_fail_pass(rows, seen, now, post=True, cancel=ot_run_cancel, wave_cancel=wave_cancel_rows):

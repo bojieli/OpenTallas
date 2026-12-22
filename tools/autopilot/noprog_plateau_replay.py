@@ -41,6 +41,21 @@ def anchors_at(lbirth, samples, upto_i, nlines, mt):
     return an
 
 
+def allow_of(p, key):
+    """-> (kit, unit) of the PLATEAU-ALLOW.json found above the log whose unit id appears in the log path or the state key, else (None, None): the same file the live scan reads"""
+    d = os.path.dirname(os.path.abspath(p))
+    for _ in range(8):
+        f = os.path.join(d, w.PLATEAU_ALLOW)
+        if os.path.isfile(f):
+            try:
+                u = str(json.loads((w.read_small_regular(f) or b"{}").decode()).get("unit") or "")
+            except Exception:
+                return None, None
+            return (d, u) if u and (u in p or u in key) else (None, None)
+        d = os.path.dirname(d)
+    return None, None
+
+
 def first_sample_t(samples):
     return samples[0][0] if samples else None
 
@@ -67,11 +82,12 @@ for key, job in st["jobs"].items():
     out = None
     if kind == "drt":
         vals = w.drt_totals(text)
+        akit, aunit = allow_of(p, key)
         idxs = [i for i, ln in enumerate(lines) if w.DRT_ITER.search(ln)]
         an_full = anchors_at(lbirth, samples, len(samples), len(lines), mt) + [(max(mt, samples[-1][0] + 1), len(lines))]
         an_full = sorted(set(an_full))
         for n in range(1, len(vals) + 1):
-            ev = w.drt_plateau_evidence(vals[:n])
+            ev = w.plateau_judge_kit(vals[:n], akit, aunit, now)[0]
             if ev:
                 ft = w.interp_time(idxs[n - 1], an_full)
                 after = vals[n - 1:]
