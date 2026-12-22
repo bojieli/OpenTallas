@@ -112,3 +112,11 @@ def test_pins_after_obs_are_kept(tmp_path):
 
 def test_empty_view_dir_stops(tmp_path):
     assert G.main([str(tmp_path)]) == 2
+
+
+def test_strict_guard_exit_codes(tmp_path):
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "m.lef").write_text(LEF)
+    assert G.main([str(tmp_path)]) == 0                       # report only
+    assert G.main([str(tmp_path), "--strict"]) == 1           # guard: pair a-b stops
+    assert G.main([str(tmp_path), "--strict", "--min", "M7=0.001"]) == 0
