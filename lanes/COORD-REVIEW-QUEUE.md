@@ -86770,3 +86770,7 @@ intel3: ok
   - t6 and lepw_mu are still in DRT.
 - OPS-LANE 17:27 PST trend: epyc10 scratch2 605596 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - 2026-12-21 17:30 PST FLEET epyc8 disk 17:30 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 17:30 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 17:30 PST epyc13 canary 256 MB dsync: .370493222 s
+- 2026-12-21 17:31 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797903066 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 17:31 PST CANCELLED [FLEET-WATCH-1015 -> S81-OVFSTOP-10] DESIGN-FAIL watchdog (LAUNCH-GUARD 11-23; STAGE-PLATEAU 11-25 DRT-PLATEAU / HOLD-STALL): 1 container unit(s) measured unable to sign (GRT failed, DRT plateau or flat pregrt_ff_hold TNS) epyc9 oth-ubuntu-1478060-1797865723 dsdv_slice_c1x_C__t6 5_2_route 10.3 h [DRT-PLATEAU] (DRT-PLATEAU rise: 1801 -> 1180 violations at iteration 18 = 3.5x the best 337 for 2 iterations (> 3x); 5_route_drc.rpt-15.rpt: DRC 337 marks; types: Lef58EolKeepOut 135, Short 57, Metal Spacing 44, Min Step 39, Lef58SpacingEndOfLine 31; layers: M3 101, M2 66, M4 56, M8 25, M5 24; bbox clusters (50 um cells): (1250..1300,250..300) um 334, (300..350,400..450) um 2, (500..550,950..1000) um 1; 51.8 GB; cope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-DESIGN-FAIL.tsv; kit dirs kept; no unchanged retry.
