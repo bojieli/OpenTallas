@@ -233,6 +233,7 @@ def main():
         print("STOP: OUT_ODB or its .tmp exists")
         return 2
     odb.write_db(db, tmp)
+    odb.dbDatabase.destroy(db)           # free the edited database before the reload: halves the peak memory
     db2, blk2 = load(tmp)
     after_fp, after_pins, after_groups = fingerprint(blk2), pin_rows(blk2), pin_groups(blk2)
     if os.environ.get("FORCE_BAD_COMPARE") == "1":      # test hook: pretend the reloaded database differs
