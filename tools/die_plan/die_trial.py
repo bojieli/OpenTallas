@@ -5384,6 +5384,20 @@ def bound_reset_sources(P, bound, renumber=None):
     return out
 
 
+def install_counted_db_shas(P, directory):
+    """DIE-HEAD 12-22 (#756): P._counted_db_shas {type: sha256 of the counted database} read from the --block-metal maps, a source
+    independent of the plan: landing_contract.counted_row_confirmed refuses a counted_db proof whose sha is not here or differs."""
+    shas = {}
+    if directory:
+        import block_metal as BM
+        for tn in P.types:
+            f = BM.find_map(directory, tn)
+            if f:
+                shas[tn] = BM.load_map(f)["odb_sha256"]
+    P._counted_db_shas = shas
+    return shas
+
+
 def install_counted_views(P, view_ok, bound_top=None):
     """QC-RESET-PINS 12-22: tell the reset wavefront which types the kit takes as built (closed views), BEFORE the first
     solve, so it drives the die only from reset / START outputs those blocks really have, and wherever the bound die
@@ -7465,6 +7479,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
+    install_counted_db_shas(P, block_metal)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
