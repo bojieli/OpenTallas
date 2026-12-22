@@ -66,8 +66,7 @@ def special_layer_boxes(block, layer):
             for sb in sw.getWires():
                 lay = sb.getTechLayer()
                 if lay is not None and lay.getName() == layer:
-                    b = sb.getBox()
-                    out.append((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+                    out.append((sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax()))    # dbSBox is a dbBox: no getBox() (its dbBox.getBox takes a Rect argument and raises TypeError here)
     return out
 
 
