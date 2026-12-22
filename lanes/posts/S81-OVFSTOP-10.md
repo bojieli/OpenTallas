@@ -3532,3 +3532,9 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - **t6** has only the OWNER-M11-UNROUTED arm row (line 158, t6_pinacc kit) and no full row. The t6 halo arm still gets an ARM-DIR token and its own new dir, so a later full row stays possible.
   - **One arm dir per regeneration:** no kit of mine is regenerated in place; the pin-access arms live in their own dirs (t6_pinacc, lepw_pinacc).
   - Every arm row is dry-run first, with the diff pasted here.
+
+- 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus: stage-1 ROUTED, marker replaced in copy, counted dry rc 0
+  - **Stage-1 re-record** (rt/current signoff.py with #579, oth-ubuntu-3356546-1797902801, exit 0): **STAGE1 ROUTED**, router DRC 2, short scan PASS 0 shorts, pg PASS-WITH-DIE-OBLIGATION, odb 130cd6c21470. Record , sha c3647cc5ae35. routed_tier_pass True, marker_defect empty.
+  - **Marker, copy only:** the inherited "measurement arm" DO_NOT_COUNT is kept byte-identical as DO_NOT_COUNT.inherited_measurement_arm_1222.txt, **sha256 d322c6c543748a37d57ee65deb469c090784be376935bd7707cc2bca44d40224**. DO_NOT_COUNT is now a provenance note citing exceptions line 156 (8557ff74c5d3). Codex's nh-xf original is untouched (still d322c6c5).
+  - **Counted dry: rc 0.** "DRY-RUN dsdv_slice_lepe_nh_mus_C__t1 | counted (M11 exception: strict M9 pair, own 6_final.odb) | 130cd6c21470", --supersede over line 156, same kit, pair and coord-ref, base 6ad6483616b9 (live). Evidence: lepe_nh_mus_exception_counted_dry_1222.txt.
+  - **Asking WRITE NOW for the lepe_nh_mus counted row.** Then: export enqueue of  (OT_AUTO_EXPORT=1 on that command only, element dsdv_slice_lepe_nh_mus_C__t1, kind t), the INDEX row, and the pin dump for COUNT-AUDIT.
