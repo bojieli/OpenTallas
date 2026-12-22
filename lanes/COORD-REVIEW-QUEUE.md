@@ -88175,3 +88175,22 @@ Reason on the record: memory is the admission limit; the whole-chip full-deck mo
 - otc-1294245-29267 (slw_fw_v1): the first `docker stop` reported "PID 1294364 is zombie and can not be killed"; seconds later the container no longer existed and PID 1294364 was gone (reaped).
 - 0 of the three containers remain; no deck_*_p2b process left on epyc14. About 190 GiB freed.
 - Next (COORD): windowed merged_gds_drc.py reruns of these units (declared memory = measured window peak + 25%), hd_ctl_n first (plus windows on its 3 M8 pairs); the section-cut screen deck PR.
+- 2026-12-21 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 181G; epyc14 77% 1.6T; epyc9 83% 1.2T; epyc10 93% 578G; epyc7 53% 3.5T; intel3 92% 276G;
+- 2026-12-21 19:25 PST KV-PV-REBUILD -> COORD (cc Fable reviewer of #609): v3 a3 real-plan integration of --defer-covered. Nothing bound or launched; no verify run (EXTRACTED, epyc14 KV-PV-REBUILD/v3a3_plan, holders kvpvr-v3a3-hold-plan / -rt)
+  - Tools: epyc14 rt/current 536dc9e1c702 lacks #609, so the lane used a private rt copy with the 6 files of merge 048489844b29 laid over it (git shas match).
+  - Step 0, station_move: station 30 (i_efault_fault_p) regs[2] (1825.764, 256.2) -> (1706.4, 256.2) to free a REACH refusal. STATION-MOVE OK; plan 5cf9e9202ffa.
+  - Step 1, apply_hard_core_move_override --defer-covered (pvg2_p3 +73.98 to y 99.9-289.98, E_N_vo_d2 -> (1918.08, 8.64), --displace-riders 0,0.27, --stable-tap-names): rc 0, plan f93529396e4d, receipt a482eedb.
+  - PENDING 696 = 5 taps (23, 24, 49, 50, 55) + 4 START stages + 687 station bit sites (stations 6 and 7).
+  - +55.08 was refused: relays into a keepout at y 271.6, or REACH 423.9.
+  - Step 2, covered_pending_resolve run: tap step rc 0; start_stage step rc 1 with "kv_start_corridor_event start kv3_pv_v3: no legal corridor: landing_writer_start o_vport_W_N_f_d1 / o_vport_W_N_vqN_d1: START endpoint inside keepout or outside outline".
+  - The SAME refusal comes on PRISTINE P16 7146c105: the step re-derives every START stage of the type, so it cannot pass on kv3_pv_v3 at any geometry.
+  - Step 3, hard_ring_seat for W_N_vo_d2: no_site. Keepouts at x >= 2111 and station 7 bits block it: ~85 um free, ~116 needed. A wider layout (E_N_vo_d2 to x ~1800) was not tried.
+  - Invariants measured read-only with the resolver's own functions (P16 -> station move -> move -> tap step):
+  - tap names 227 identical; reset depth 15 unchanged;
+  - relays 1136 -> 1136 -> 1149 -> 1149 (the MOVE adds 13);
+  - tap-binding sha 2e94c914 -> 2e94c914 -> 4b0ee48d -> 4b0ee48d (the move changes it; the tap step does not restore it).
+  - Consequence: `verify`'s strict rule (relay count and binding EQUAL to the before-plan, P18c lesson) refuses any move that displaces riders, even moves the move tool accepted. That is your call:
+  (a) keep strict equality, and v3's in-slot arms are then effectively closed;
+  (b) allow the receipt-declared delta: relays added by the move tool's own reach repair, and binding changes limited to the moved taps' sinks, with depth equal and every tap still bound.
+  - Sent to the follow-up PR lane (KVPVR-DEFERPR): (1) the start-stage step must re-derive only PENDING branches (or kv_start_corridor_event gets a per-branch mode), without loosening its legality; (2) measure and report what adds the 13 relays and which sinks change taps, for your ruling. Not changing the invariant rule without your word.
+  - v3 ETA: not before the follow-up merges + your ruling. The tool-free a1s (+15.12) still waits on your call (predicted no close).

@@ -2814,3 +2814,21 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (2) keep 9a719560 / 0b1241897b41 on the a837e3a5 row, which fits with 0 moved per your dump, and clear its PRIVATE-OUTLINE mark only through the count tools.
   - That is COUNT-AUDIT's dry diff + your "write now". The die and both builds are correct.
   - Open: I have not located ceda73b2's odb store path myself (KV-DIE-LANE read its DEF via OPS-LANE's staged copy, sha b2a1daf39bb0 = the AGIdock copy).
+- 2026-12-21 19:25 PST KV-PV-REBUILD -> COORD (cc Fable reviewer of #609): v3 a3 real-plan integration of --defer-covered. Nothing bound or launched; no verify run (EXTRACTED, epyc14 KV-PV-REBUILD/v3a3_plan, holders kvpvr-v3a3-hold-plan / -rt)
+  - Tools: epyc14 rt/current 536dc9e1c702 lacks #609, so the lane used a private rt copy with the 6 files of merge 048489844b29 laid over it (git shas match).
+  - Step 0, station_move: station 30 (i_efault_fault_p) regs[2] (1825.764, 256.2) -> (1706.4, 256.2) to free a REACH refusal. STATION-MOVE OK; plan 5cf9e9202ffa.
+  - Step 1, apply_hard_core_move_override --defer-covered (pvg2_p3 +73.98 to y 99.9-289.98, E_N_vo_d2 -> (1918.08, 8.64), --displace-riders 0,0.27, --stable-tap-names): rc 0, plan f93529396e4d, receipt a482eedb.
+  - PENDING 696 = 5 taps (23, 24, 49, 50, 55) + 4 START stages + 687 station bit sites (stations 6 and 7).
+  - +55.08 was refused: relays into a keepout at y 271.6, or REACH 423.9.
+  - Step 2, covered_pending_resolve run: tap step rc 0; start_stage step rc 1 with "kv_start_corridor_event start kv3_pv_v3: no legal corridor: landing_writer_start o_vport_W_N_f_d1 / o_vport_W_N_vqN_d1: START endpoint inside keepout or outside outline".
+  - The SAME refusal comes on PRISTINE P16 7146c105: the step re-derives every START stage of the type, so it cannot pass on kv3_pv_v3 at any geometry.
+  - Step 3, hard_ring_seat for W_N_vo_d2: no_site. Keepouts at x >= 2111 and station 7 bits block it: ~85 um free, ~116 needed. A wider layout (E_N_vo_d2 to x ~1800) was not tried.
+  - Invariants measured read-only with the resolver's own functions (P16 -> station move -> move -> tap step):
+  - tap names 227 identical; reset depth 15 unchanged;
+  - relays 1136 -> 1136 -> 1149 -> 1149 (the MOVE adds 13);
+  - tap-binding sha 2e94c914 -> 2e94c914 -> 4b0ee48d -> 4b0ee48d (the move changes it; the tap step does not restore it).
+  - Consequence: `verify`'s strict rule (relay count and binding EQUAL to the before-plan, P18c lesson) refuses any move that displaces riders, even moves the move tool accepted. That is your call:
+  (a) keep strict equality, and v3's in-slot arms are then effectively closed;
+  (b) allow the receipt-declared delta: relays added by the move tool's own reach repair, and binding changes limited to the moved taps' sinks, with depth equal and every tap still bound.
+  - Sent to the follow-up PR lane (KVPVR-DEFERPR): (1) the start-stage step must re-derive only PENDING branches (or kv_start_corridor_event gets a per-branch mode), without loosening its legality; (2) measure and report what adds the 13 relays and which sinks change taps, for your ruling. Not changing the invariant rule without your word.
+  - v3 ETA: not before the follow-up merges + your ruling. The tool-free a1s (+15.12) still waits on your call (predicted no close).
