@@ -90090,3 +90090,6 @@ Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process o
   - a register on its from_um site can part from it;
   - endpoints just outside a core's halo and ring bins are left behind on a move (not pending);
   - the full chain on real P16 (runs on promoted tools by lane a3, with the verify diff to you before any bind).
+- OPS-LANE 00:56 PST epyc13 canary 256 MB dsync: 2.320285550 s
+- OPS-LANE 00:57 PST trend: intel3 scratch2 564948 MB.
+- OPS-LANE 00:57 PST trend: epyc10 scratch2 630857 MB (floor 50 GB), epyc14 scratch2 611155 MB (floor 150 GB).
