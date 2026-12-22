@@ -1,0 +1,6 @@
+COUNT-AUDIT 12-22 citation check (MEASURED on the INDEX copies /home/ubuntu/signed-export-1114, signoff.json bytes; sha256 of the file = the record id)
+unit	counted_db12	cited_now	verdict_now	proposed	verdict	generated	route_binding_odb12	TT_ps	FF_hold_ps	internal_hold_ps
+QC sle_fw_v2__cl69f5e854	b41b1774cd54	568e7b305391	NOT SIGNED (stage 1 record, timing/LEC/merged DRC not run)	af6e69a5d348	SIGNED	2026-12-08T09:28	b41b1774cd54	21.9	-100.22	0.0
+QC slw_fw_v1__clf51c11d8__cl592e3d37	eedf68201d98	4ce8d61ec21b	NOT SIGNED (stage 1 record)	5542ca0f411c	SIGNED	2026-12-08T09:28	eedf68201d98	3.56	-30.84	0.0
+KV kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c	71c1c786efe9	NOT SIGNED (stage 1 record)	067b8d620059	SIGNED	2026-12-09T03:03	2818b490504c	126.61	-18.53	0.0
+Note: the tally's independent signed-record for the first two is e46ac11c7e70 / 0c7ed5d829ae (not in the INDEX); the proposed ids are the INDEX records that bind the counted database.

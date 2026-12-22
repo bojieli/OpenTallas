@@ -1,0 +1,12 @@
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha 1799004788a9)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -805,0 +806 @@
++ot_s81sl_vn_b	6f5aa3e40382a34fa3aac532a9c2943df2cb6c576e5139443b36862b52012efe	OK	0	412	2026-12-22T13:04:54-08:00	1	64	final	not measured	epyc9
+--- DIE-BOUND.tsv (live, base sha a167d89cc432)
++++ DIE-BOUND.tsv (dry)
+@@ -89,0 +90 @@
++S81	ot_s81sl_vn_b	6f5aa3e40382a34fa3aac532a9c2943df2cb6c576e5139443b36862b52012efe	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 80cea5049402; judged sweep real 0 of 412 (tool afbc5313f50d); measured: drc_truth real 0 of 412 under afbc5313f50d; SIGNED r708 TT +47.06 FF +11.45 internal hold 0; SDC e25b362c06ce = byte copy of the counted build's own post-route 6_final.sdc (waiver row), no rebuilt SDC; old pin: S81 ot_s81sl_vn_b counted 5f7472e81291
+--- DIE-FIT.tsv (live, base sha fc65cdc6e6ef)
++++ DIE-FIT.tsv (dry)
+@@ -882,0 +883 @@
++S81	ot_s81sl_vn_b	yes	yes	6f5aa3e40382	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 80cea5049402; dump sha 6f5aa3e40382; 953 pins, bbox [0.0, 0.0, 356.4, 172.8]; measured: drc_truth real 0 of 412 under afbc5313f50d; SIGNED r708 TT +47.06 FF +11.45 internal hold 0; SDC e25b362c06ce = byte copy of the counted build's own post-route 6_final.sdc (waiver row), no rebuilt SDC

@@ -1,0 +1,12 @@
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha 1799004788a9)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -805,0 +806 @@
++sta_cland_w515_s_s10	b8d431264282ab42c6990e29de914160841de18f12411f0a8b1b33bc1ab2b9b5	OK	0	17	2026-12-22T13:02:48-08:00	1	64	final	not measured	epyc8
+--- DIE-BOUND.tsv (live, base sha a167d89cc432)
++++ DIE-BOUND.tsv (dry)
+@@ -89,0 +90 @@
++QC	sta_cland_w515_s_s10	b8d431264282ab42c6990e29de914160841de18f12411f0a8b1b33bc1ab2b9b5	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record a0706be3c1d0; judged sweep real 0 of 17 (tool 61cc00834b7b); measured: drc_truth real 0 of 17 under 61cc00834b7b (drc_truth.py of main, OT_DRC_TRUTH_LOAD_BOX off: no class_l/load_box in the result); SIGNED under the unit's own archived SDC 78118fa26656 TT +144.39 FF +11.08; old pin: QC sta_cland_w515_s_s10 counted b12800051d24
+--- DIE-FIT.tsv (live, base sha fc65cdc6e6ef)
++++ DIE-FIT.tsv (dry)
+@@ -882,0 +883 @@
++QC	sta_cland_w515_s_s10	yes	yes	b8d431264282	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record a0706be3c1d0; dump sha b8d431264282; 1052 pins, bbox [0.0, 0.0, 88.56, 51.84]; measured: drc_truth real 0 of 17 under 61cc00834b7b (drc_truth.py of main, OT_DRC_TRUTH_LOAD_BOX off: no class_l/load_box in the result); SIGNED under the unit's own archived SDC 78118fa26656 TT +144.39 FF +11.08
