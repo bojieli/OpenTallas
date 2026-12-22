@@ -8409,3 +8409,7 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-21 15:30 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-21 17:45 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): s81__ot_s81sl_leaf__t51__f1deca60 def [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-21 19:15 PST PLATEAU-REPAIR [SMELL-WATCH -> PLACE-KV, QC-DRT-TAIL, KV-LANE, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel3 oth-ubuntu-411643-1797140021: DRT plateau at 9 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] PLACE-KV -> COORD (chain end KV-LANE is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] PLACE-KV -> KV-LANE (stood down; chain PLACE-KV > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
