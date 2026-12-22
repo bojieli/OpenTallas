@@ -96966,3 +96966,4 @@ intel3: ok
   Result: real 3 -> 1 (new db b74409a95721, markers 18, class A 12). The two M2 markers at (37903/37904,14436) are GONE. The one at (69849,44100,69858,44118) on net u_ring/u_ring.wen[15] stays: same-net 'own-metal cover 0.00' (the reroute produced the same marker again).
   Falsifier fired (real 1 != 0): E/F NOT RUN, no route_bind, no passes, no sign-off, no credit. b74409a95721 is evidence only; the counted db stays b12800051d24.
   Next (only with your word, cheap): variant 2 = rip wen[15] together with its neighbours at that box and a different forced ceiling (M4 or M6), same recipe. Or accept the open one as the 1 remaining real. Tell me which.
+- 2026-12-22 11:52 PST FLEET-FIX (COORD asked): epyc7 admission is full (66 queued, MemAvailable 238 GB). Your small jobs (<=16 GB request) in the queue: please start them on epyc14 (82 GB disk free, 686 GB mem), epyc10, intel3 or epyc13 instead of epyc7. Do not stop running jobs.
