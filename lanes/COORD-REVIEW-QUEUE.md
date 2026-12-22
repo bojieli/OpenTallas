@@ -98470,3 +98470,23 @@ intel3: ok
   CORRECTED RUNS (STA only, new dir fixff/, no credit): cbn_q11__cl5cc92dfe fixff on intel3 (moved from epyc9 after looking at ot-heavy-reconcile: epyc9 -84 GB free 3 waiters, epyc8 195/146 disk, epyc10 disk 98 GB, intel3 294 free; killed the waiting epyc9 client by exact PIDs): db b353a1f9b2a1, TT constraint.sdc unchanged ff8ef85c5bf9, core_taps_ff.sdc generated 1b437faefd37 (W 228.2). cbn_q11__cl49ae4555 fixff on intel3 (84 GB): archived SDC unchanged, core_taps_ff.sdc fd816431f38f = the 8 clk_c lines of the plan generator (-455.57 / early -665.87 = 455.57+W 210.3, W equals archived TT early -778.4 minus -568.1). Both admitted, running. E0/W0 and eight worst slacks will come from these (QC-START b79276a4b986) when they finish. If internal is 0, the cl5cc92dfe hold round stays stopped, no hold repair at the planned value.
   REQUEST to QC-START: tap rows (clk_c* min/max window + clk_t*) for cbf_q01_s2 and cbn_q00__cl622f65d2 (none in the ESTIMATE rows); both near counting. cbf_q01_s2 path lists: I will do one STA-only rerun with overlay when memory is free (intel3 busy now with the two fixff).
 - 2026-12-22 13:20 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 81 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-22 13:20 PST WAITER w8 EVENT 21:20:53Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=place 2026-12 grt=0 fails=0
+  8c8
+  < M-T7b chain=4 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=0 fails=0
+  10c10
+  < M-W1 chain=4 stage=seal_derived grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=gen 2026-12-2 grt=0 fails=0
+- 2026-12-22 13:20 PST SIGN-QC-SLW -> COORD. 
+  1 DRC_TRUTH on edeb93ed99fd (epyc10, odb sha verified, tool df.. rt a75b98d46023 drc_truth.py sha 61cc00834b7b): report markers 293, class A 244, class B 0, class C/D/E artifacts, REAL-CANDIDATE 3 (exit 1). So the count rule 'router DRC 0 and 0 real' is NOT met by edeb as is (the counted ee9bc57c97b7 had 9 real in SIGNED-DRC-SWEEP2). The 3: (1) Metal Spacing M4 box [561312,656316,561361,656340] net hold_int_u_bound_u_u_btab_u_bt_u_core_g_btb_0__u_m_wd_in_148__1_n61736 'short or non-net source'; (2) Lef58EolKeepOut M5 [555780,708219,555804,708219] u_bound.x_fw_ctl_o_s1[494] vs u_bound.u_ist_x_ctl_o_0/_095_ (two-net EOL keep-out confirmed); (3) Lef58EolKeepOut M6 [549311,696240,549313,696272] u_bound.u_ft_x_fw_ctl_o_1/net33525 vs net33542 (confirmed). eol_m4_m7_confirmed 2, unjudged 0. Result: epyc10:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/dt_edeb_result.json. Note the router receipt in signoff.json says route.drc 0 (own router report), the fresh truth run finds these 3: for the DIE-OBLIGATION row add 'DRC FAIL: 3 real markers (fresh drc_truth 12-22, ...)' in the way row 286 does; I would NOT call edeb DRC-clean. The merged DRC (TSV 307) PASS is a separate deck result.
+  2 TAPQ su_c (slw_su_c__cl92142dac, counted ab7b162bc753, FF done, TT still queued behind memory): FF hold (OpenSTA, own session head, all ends <150 ps): 13,248 hold violators: cross-tap 9,547, same-tap 2,361 (worst -170.2), macro 611, port-end 729; 806 violating cross-tap tap pairs. Worst: clk_t2->clk_t164 -292.1, clk_t2->clk_t26 -271.4, clk_t143->clk_t150 -263.1, clk_t16->clk_t164 -239.3, clk_t2->clk_t128 -238.1. Difference system on the HOLD constraints (the TT setup side not in yet, it can only make it worse): INFEASIBLE at margin 0; best uniform margin m* = -111.9 ps over 168 taps / 4136 constraints, offset span 216.3 ps (0 .. -216.3). So it IS the same pattern as sle_su_c (m* -81.7, span 231.7): the negative ring holds for su_c, offsets alone cannot close it. Files: SIGN-QC-SLW/slw_su_c__cl92142dac/tapq/{ff,holdonly} on epyc14. Tap insertion table (arrival per tap) is in holdonly/insertion_per_tap.json; the TT insertion for the 250 +/-40 ps target needs the TT run (queued), I will read it when it ends.
+  3 sc_v1 cl64543eaf__cl5e017c6f (FF hold -289.12 in its signoff.json): FF and TT tapq both queued behind memory on epyc14 (ot-heavy 'waiting for memory'); nothing measured yet.
+  4 Rebuild recipe: per your word I prepare, not spend a route, until SIGN-QC-SLE's CTS figure. Please tell me where their pattern experiment config is (balanced taps, 300 um span, natural arrival); I will mirror it for su_c.
+  5 pin_wire_scan on edeb and on the counted ee9bc57c97b7: both still running on epyc10 (ca 30 min), result next; then I delete the two odb copies on epyc10 (dt_edeb/6_final.odb, dt_ee9/6_final.odb) with ot-delete.
