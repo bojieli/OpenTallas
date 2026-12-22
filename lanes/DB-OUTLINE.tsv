@@ -1397,3 +1397,42 @@ c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	162	162	record 
 7cb4e4e38c9b957b3d3985d3b3a8d9c4403caee7b0b5a5233abbf7831949f4e0	4320.0	1676.16	bbox of the fresh sha-checked pin dump lanes/evidence/KV-HUBC/hubC-pindump-1222/out/7cb4e4e38c9b957b...json (bbox [0,0,4320.0,1676.16]; db sha-checked on epyc10 before the dump); equals SLOT-OUTLINES kv3_hub_C 4320 x 1676.16 (plan_row_KV-AREA-C5)
 babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	734.4	570.24	bbox of the fresh sha-checked pin dump (COUNT-AUDIT 12-22, odbdump eb01f688, sobase2/6_final.odb on epyc10 HEAD-REBUILD/hd_host_w/armA_move, db sha checked; bbox [0,0,734.4,570.24], equal to the earlier hd_host_w outline 734.4 x 570.24)
 aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9	293.76	155.52	bbox of the fresh sha-checked pin dump (COUNT-AUDIT 12-22, odbdump eb01f688, exported 6_final.odb of codex_btab_mif1_1847__ax_aba225c442, db sha checked; bbox [0,0,293.76,155.52], equal to the slot outline of qfd_dv_s8x_btab)
+6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	1589.76	1278.72	agidock:/archive/opentallas-signed-1114/s81/col_h10_r0_p1__t1__cl574cc59d__pv67036687__ax_6238d9779d/signoff.json die_um
+d5e1b006d791520682e9b047b7481b6bccfe38b993d3241c72752f31a1dea460	1589.76	1278.72	agidock:/archive/opentallas-signed-1114/s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f__ax_d5e1b006d7/signoff.json die_um
+b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	1589.76	1278.72	agidock:/archive/opentallas-signed-1114/s81/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531__ax_b3c4be0018/signoff.json die_um
+c2bc6ea0e7b04c89ec021d9740767d46ff829823668422570bae3929ffa22b0d	1589.76	1278.72	agidock:/archive/opentallas-signed-1114/s81/col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc__ax_c2bc6ea0e7/signoff.json die_um
+90516563fd894736e99c960d11ba7a4dad1f1f951c8ea34780f7738313577e1b	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clb8d86cd5__pv6a2b031b__ax_90516563fd/signoff.json die_um
+f3cf8a5e5d3300ee8f9bf31f2ed5f5c5152c432d92cad652408b7d8c32029a3e	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clce45cab5__pva8c07948__ax_f3cf8a5e5d/signoff.json die_um
+3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125	1512.0	1356.48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t1__ax_3869239eef/signoff.json die_um
+475c690a5338bdabcdf4fe746c4099c09694f95c37f8b03b641cab70f6a14c4c	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t11__ax_475c690a53/signoff.json die_um
+85075eb0b8242bdeccdb46d8e54f77626fd6f5d508eb531805626a80ec85041e	1442.88	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t14__ax_85075eb0b8/signoff.json die_um
+5fa4a3d71f4e2fc512cf7ffdd7d9380d0be962aea65db168e8ac260ec2e5a19a	1494.72	1356.48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t21__ax_5fa4a3d71f/signoff.json die_um
+54b95015e78af945b53570ee4cad1cd998c47635c198bb99d56afd00453eecbe	1494.72	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t22__ax_54b95015e7/signoff.json die_um
+ebb81c9c6efc67e4f5daf7a84f7f7581b77e00821b81615e5a7a11cb2f0f7c80	1494.72	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t26__ax_ebb81c9c6e/signoff.json die_um
+5e58af2ff1d48de160a73f019704667806786386a7cb02ff5bbcd60259e91dfe	1494.72	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t29__ax_5e58af2ff1/signoff.json die_um
+8ad69f8c62e0e2a4077bf1cbd4015da3fea86d4dd8054c7755ccfd1f10247a95	1442.88	1356.48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t36__ax_8ad69f8c62/signoff.json die_um
+2181cf1b5bc1c57f634821a30a433b042393e907a00d696aec8d9d9cd406d1b6	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t37__ax_2181cf1b5b/signoff.json die_um
+e993ad3343c6f02d968a59cd0e6daf45936eb1618d81e62072dc9bf2dc6fd6ff	1503.36	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t43__ax_e993ad3343/signoff.json die_um
+b587cf5c10a6dd46b6d0a2ffb010fe7417e9fdb8e2c0da32c6d98bb31219d8f5	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t44__clf4ea6d4b__ax_b587cf5c10/signoff.json die_um
+c698b80cd870a5894dca2475a7e0ae2477eb3fb26dd0c98d6f234a3d7d61fd49	1442.88	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t44__clf6cf8492__ax_c698b80cd8/signoff.json die_um
+b11b28ddae4d3e127bdab8a62ea75aefb6d204eb045ab37128e75cecb0580005	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t46__ax_b11b28ddae/signoff.json die_um
+326e7a0b8a8567d03049d4b7cd73b99f325ba91531c49f483d048c26117c7edb	1442.88	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t47__ax_326e7a0b8a/signoff.json die_um
+f9095e2b42710d3029c3e1cdd15e1f07cf240f7ea29ee2cfc79604b7b1ca484e	1512.0	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t5__ax_f9095e2b42/signoff.json die_um
+7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t53__clb66fa5cb__ax_7033f322dc/signoff.json die_um
+d9c0e21cae1ca3ed535a11300f85236b5e1bf1eb6e9011541972df0ac6410c73	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t54__cl706d9749__ax_d9c0e21cae/signoff.json die_um
+8edab3c04255ff0b4127a46e4b493ed069f34c3eaccb3234553bf2dac26ebe46	1546.56	1356.48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t56__ax_8edab3c042/signoff.json die_um
+8ac5a3cc729fa36b2380fe7aef3d7d56b9553c54db07e0729caab6cbec9d896f	1546.56	1369.44	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t57__ax_8ac5a3cc72/signoff.json die_um
+cf3fe2bf8a83639e228ca65155d7baa4e904e46d250a72dac907cc9474c50343	1658.88	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t6__ax_cf3fe2bf8a/signoff.json die_um
+5d085c234677363f089393b1d44eac29c0409e2d2dab9ca8deb3537accc80341	1546.56	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t61__ax_5d085c2346/signoff.json die_um
+531813074fefdea5596d873da4f58018ae0c1b1d297d70ddfe266d38b6a1b005	1494.72	1356.48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t65__ax_531813074f/signoff.json die_um
+869e27818e3f01ba53ca9c04c35df19617055e8b38d4066f8d106d02e7d16046	1494.72	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t69__ax_869e27818e/signoff.json die_um
+eba5dfd8d8bff1c4a54fb3809b0b95d541698b89e091436ef63edd647990466c	1512.0	1226.88	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t7__ax_eba5dfd8d8/signoff.json die_um
+a40f8b91b395280eb7ff551797c0e5c0e33fb5378641409ce33b0284899f2da7	1494.72	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t72__ax_a40f8b91b3/signoff.json die_um
+2a5b5827b535550d4623590bb350ea96f1db545590a65160a7426cf708c6a9e5	1555.2	1278.72	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t75__ax_2a5b5827b5/signoff.json die_um
+225750b3054b4b631066d4c2b089105e75d231ccb4ea3bde823abfe8847f80e3	1512.0	1857.6	agidock:/archive/opentallas-signed-1114/s81/svc_hi_dsdv_svc_rs__t2_att__ax_225750b305/signoff.json die_um
+d6c6ee205b1ba83468bb36a4f96e401afae8e12b711a03973f3a87fe4c4eda19	1442.88	1278.72	agidock:/archive/opentallas-signed-1114/S81/ot_s81sl_leaf__t33__ax_d6c6ee205b/signoff.json die_um
+d201d2c183adc6add614db6e30170a0155976f3927bf65dbe614057a7cab22c1	1442.88	1226.88	agidock:/archive/opentallas-signed-1114/S81/ot_s81sl_leaf__t52__ax_d201d2c183/signoff.json die_um
+ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d49905ced62	1546.56	1226.88	agidock:/archive/opentallas-signed-1114/s81/s81p_ot_s81sl_leaf__t59__ax_ac960ddeb9/signoff.json die_um
+086790649becaa2e2191283bd3698899ff54f6d1e3b2098d8a9306d6b5f8a610	345.6	216.0	agidock:/archive/opentallas-signed-1114/s81/dsdv_gunit_l1__ax_086790649b/signoff.json die_um
+aa3bd19808065211f3e610f65d179765d650be79f4b8e1094879adf56df7cc0e	345.6	43.2	agidock:/archive/opentallas-signed-1114/s81/dsdv_gunit_l2__ax_aa3bd19808/signoff.json die_um
+1d90495c546d326d5bdd16b73d9f79b7819c3281b3a3107952942f90fc89e709	138.24	164.16	agidock:/archive/opentallas-signed-1114/s81/dsdv_svc_sx_hrow__ax_1d90495c54/6_final.def DIEAREA (file head)
