@@ -48,9 +48,9 @@ def main(argv=None):
             if not moved and len(tp) == cr["k"]:
                 continue
             slots.append(dict(slot=f"{cr['part']}.{cr['slot']}", type=cr["tn"], stations_before=cr["k"], stations_after=len(tp),
-                              regs_um=tp, exact_bank="bit_sites_um" in sl,
+                              regs_um=tp, exact_bank=bool(sl.get("bit_sites_um")),
                               bank=f"regenerate bit_sites_um: {len(tp) - 1} stages x {sl.get('width', 0) + 1} sites, current "
-                                   f"bank shape as template, one stage anchored at each regs_um[1:]" if "bit_sites_um" in sl else None))
+                                   f"bank shape as template, one stage anchored at each regs_um[1:]" if sl.get("bit_sites_um") else None))
             sl["regs_um"], sl["stations"] = tp, len(tp)
             sl.pop("bit_sites_um", None)
             sl.pop("bit_site_cell_um", None)
