@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -738,3 +739,39 @@ def test_the_real_writers_four_blank_indent_is_counted_and_continuation_lines_ar
     no_nl = tmp_path / "nonl.def"
     no_nl.write_text(small_chunks_def().rstrip("\n"))                                           # a file without a final newline
     assert DPF._section_statements(no_nl, "NETS", chunk) == 3
+
+
+# ---- KIT_NOT_SELF_CONTAINED 12-22: the shipped file names no absolute path (kit_wave's SELFCONT check runs over every script a kit ships)
+def test_the_shipped_die_plan_files_pass_kit_wave_selfcont(tmp_path):
+    """the REAL SELFCONT_PY of kit_wave over a kit that holds the die_plan files signoff.py ships: it flagged `RT_CURRENT_DEFAULT = "/srv/.../rt/current"` of die_pg_flow.py
+    (IMPOSSIBLE BIGDIR on the hub, MISSING anywhere else) and stopped every such kit; no SELFCONT row may name any of them"""
+    import subprocess
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import kit_wave
+    kit, work = tmp_path / "kit", tmp_path / "work"
+    kit.mkdir(); work.mkdir()
+    shipped = ("die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "pg_connectivity.py", "merged_gds_drc.py", "signoff.py")
+    for n in shipped:
+        if (HERE / n).is_file():
+            shutil.copy2(HERE / n, kit / n)
+    assert (kit / "die_pg_flow.py").is_file()
+    for mode in ("copy", "list"):
+        out = subprocess.run([sys.executable, "-I", "-c", kit_wave.SELFCONT_PY, str(kit), str(work), mode], capture_output=True, text=True)
+        rows = [ln for ln in out.stdout.splitlines() if ln.startswith("SELFCONT\t") and "die_pg_flow.py" in ln]
+        assert rows == [], (mode, rows)
+        assert re.search(r"SELFCONT_COUNT \d+ BAD 0", out.stdout) or "die_pg_flow" not in out.stdout, out.stdout[-400:]
+
+
+def test_no_variable_searches_only_its_own_receipts_and_a_set_one_adds_the_rt_tree(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
+    got = [str(p) for p in DPF.receipt_sources()]
+    assert got[0] == str(tmp_path / "flat" / "supply_join") and not any("rt/current" in g or "/srv/" in g for g in got)
+    monkeypatch.setenv("OT_RT_CURRENT", str(tmp_path / "rtdir"))
+    assert str(tmp_path / "rtdir" / "tools" / "die_plan" / "supply_join") in [str(p) for p in DPF.receipt_sources()]
+    monkeypatch.setenv("OT_RT_CURRENT", "  ")
+    assert len(DPF.receipt_sources()) == 2                       # blank = unset
+    monkeypatch.delenv("OT_RT_CURRENT")
+    k = planted_kit(tmp_path)
+    out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r (looked in" in out["die_pg_flow"][-1]       # fails by name, never silently
