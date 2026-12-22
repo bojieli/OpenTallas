@@ -1205,7 +1205,16 @@ def _clock_taps(P, tn):
             import taps
             sites = taps.grid_explicit_sites(P, tn)     # geometry only, as explicit
         else:
-            sites = _S_TAP_GRID(P, tn)
+            # clock.view_taps = the real clock pins of the counted block, the DIE clock side only. The block's reset
+            # relays were built on the grid taps, so the reset tree must not follow view_taps (DIE-HEAD 12-22: with
+            # view_taps the relay positions moved 65-1434 um off the counted block and every raw export mismatched).
+            _ck = P.types[tn].get("clock", {})
+            _vt = _ck.pop("view_taps", None)
+            try:
+                sites = _S_TAP_GRID(P, tn)
+            finally:
+                if _vt is not None:
+                    _ck["view_taps"] = _vt
         e = _TAPS[(id(P), tn)] = (P, sites)
     return list(e[1])
 
