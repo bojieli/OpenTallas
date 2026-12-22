@@ -4,12 +4,17 @@ KV-PV-REBUILD / COORD GO; OWNER 11-28 "build/extend tooling instead of hand-seat
 
 apply_hard_core_move_override.py --defer-covered writes a moved plan whose new footprints still cover explicit fixed points (taps,
 landing reader / writer START stages, internal-station sites) and marks it with a top-level pending_covered record; plan_gate_pre
-FAILs PENDING-COVERED on it.  This tool is the only step that removes that record, and only after it has verified the repair.
+FAILs PENDING-COVERED on it.  This tool is the sanctioned step that removes that record, and only after it has verified the
+repair.  The record is a marker inside the plan, so a hand edit can still drop it: the receipt binding below and the gate's
+sibling-receipt check (plan_gate_pre PENDING-COVERED) catch that on the move tool's own OUT, not on an arbitrary copy.
 
-    covered_pending_resolve.py run    PLAN --before BEFORE.json --out OUT.json [--station-ops OPS.json] [--work DIR] [--tree T]
-    covered_pending_resolve.py verify PLAN --before BEFORE.json [--out OUT.json] [--tree T]
+    covered_pending_resolve.py run    PLAN --before BEFORE.json --receipt MOVE_RECEIPT.json --out OUT.json [--station-ops OPS.json]
+                                      [--work DIR] [--tree T] [--sidecar SC.json]
+    covered_pending_resolve.py verify PLAN --before BEFORE.json --receipt MOVE_RECEIPT.json [--out OUT.json] [--tree T] [--sidecar SC.json]
 
-BEFORE is the plan the move started from (its sha256 must equal pending_covered.before_sha256).
+BEFORE is the plan the move started from (its sha256 must equal pending_covered.before_sha256).  MOVE_RECEIPT is the
+apply_hard_core_move_override receipt of the --defer-covered move (its OUT.receipt.json).  Not checked: plan edits that are not
+covered points (the resolved plan is not tied byte-wise to "moved plan + chain output").
 
 run: the repair chain, in this order, each step only when an item of its class is pending, each a subprocess of the tool beside
 this file, every intermediate plan in --work (default PLAN's folder, named <OUT name>.<k>_<class>.json):
@@ -20,19 +25,31 @@ this file, every intermediate plan in --work (default PLAN's folder, named <OUT 
   3 stations     station_move.py W2 W3 --ops OPS.json (--station-ops: the caller states where each covered station goes; a
                  pending station with no --station-ops refuses -- a station target is a design choice, not derived here).
   then verify on the chain's last plan.
-verify (also run's last step): the plan's pending_covered record is intact (its id = sha256 of the record body), BEFORE is the
-plan it names, and against BEFORE, for type T:
+verify (also run's last step): RECORD -- the plan carries the record, its id = sha256 of the record body, and the record equals
+the one the move receipt holds (receipt pending_covered_id, report.pending_record, plan_in_sha256 = BEFORE's sha256): a record
+edited and re-hashed, or a record dropped while the receipt says pending, refuses.  Then against BEFORE, for type T:
   CORES   every moved core sits at its recorded new_rect_um (BEFORE: old_rect_um): no further core edit slipped in;
   HALO    no point of the type record (every [x, y] apply_hard_core_move_override.pairs scans, hard_cores excluded) lies inside a
           moved core's new footprint grown by halo_um, except a point that rode with its core (a BEFORE point strictly inside
           the core's old footprint, shifted by the core offset) -- the same verify the override applies without --defer-covered;
+  ITEMS   every pending item still exists after the repair (a deleted point is NOT resolved; a path index alone could point at
+          another point after a deletion): a tap by NAME (clock.taps / added_taps row); a station site at its path with the
+          station at that index keeping its conn; a START stage at its path with its branch keeping BEFORE's stage count, or --
+          only when this run's chain ran kv_start_corridor_event start with rc 0 (a sanctioned re-derivation of the START
+          records) -- its branch still existing with at least one stage (every stage is then judged by HALO);
   TAPS    tap binding equal: schema.tap_grid names identical (same names, same order), and each tap bound to the same sink set.
-          Binding = taps.assign (the Python mirror of the kit's clock_taps.tcl sink -> tap split that G0 / review use) of
-          taps.sink_sites (the type's planned / binned data + control sinks), with the type's tap_max_sinks / tap_radius_um as
-          added_tap_recentre.tap_sinks calls it; a sink is identified by its index in sink_sites (its record position), so a
-          sink that moved with a station keeps its identity, and the sink count must be equal;
+          Binding = taps.assign (the Python mirror of the kit's clock_taps.tcl sink -> tap split that G0 / review use) with the
+          type's tap_max_sinks / tap_radius_um, over the sinks added_tap_recentre.tap_sinks binds: taps.sink_sites (planned /
+          binned data + control sinks) plus, for a type that is not hard and not tap_mode explicit, the reset relays of
+          reset_tree.for_type.  One difference from tap_sinks: the tap list is schema.tap_grid (the bind's port list; tap_sinks'
+          _sites exists only for explicit / grid+explicit types).  A data sink is identified by its index in sink_sites (record
+          position: a sink that moved with a station keeps its identity; the count must be equal), a relay by its name;
   DEPTH   reset tree depth equal (reset_tree.for_type(...)["depth"], the field reset_tree.summary reports);
-  RELAYS  reset relay count equal (len(reset_tree.for_type(...)["relays"]), reset_tree.summary "relays"; P18c 735 -> 734).
+  RELAYS  reset relay count equal (len(reset_tree.for_type(...)["relays"]), reset_tree.summary "relays"; P18c 735 -> 734);
+  DERIVEDNAME  plan_gate_pre's DERIVEDNAME (derived_drop.findings, scope T, base BEFORE, via apply_hard_core_move_override
+          .derivedname_lines) re-run on the resolved plan: ANY FAIL DERIVEDNAME line, any "not checked" line and a budget summary
+          with types not checked refuse (the move tool deferred its "not checked" lines to here).  Stricter than the move tool,
+          which ignores FAILs PLAN_IN already carries.
 Pass: OUT = the plan without pending_covered (never clobbers), plus OUT + ".resolve.json" (receipt: pending id, BEFORE / PLAN /
 OUT sha256, every item resolved, invariants before / after, the chain steps).  Any failure: refuse, write no OUT, keep the
 pending record, exit 1 (usage / unreadable input: 2).  An invariant that cannot be computed on either plan refuses."""
@@ -40,6 +57,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -78,11 +96,18 @@ def tap_binding(raw, plan_path, tn):
     cap = int(ck.get("tap_max_sinks", 1500))
     radius = float(ck.get("tap_radius_um", 200.))
     names = [str(n) for n, _x, _y in grid]
+    ids = [f"s{i}" for i in range(len(sinks))]
+    relays = []
+    if not P.types[tn].get("hard") and ck.get("tap_mode") != "explicit":     # added_tap_recentre.tap_sinks: relays are sinks too
+        import reset_tree as RT
+        relays = list(RT.for_type(P, tn).get("relays", []))
+        sinks = list(sinks) + [(float(r["xy"][0]), float(r["xy"][1]), 1.0) for r in relays]
+        ids += [f"relay:{r['name']}" for r in relays]
     _load, _far, asg = TP.assign([(n, float(x), float(y)) for n, x, y in grid], sinks, cap, radius, max_distance_um=radius)
     binding = {n: [] for n in names}
     for i, j in enumerate(asg):
-        binding[names[j]].append(i)
-    return {"taps": names, "binding": binding, "sinks": len(sinks)}
+        binding[names[j]].append(ids[i])
+    return {"taps": names, "binding": binding, "sinks": len(ids) - len(relays), "relay_sinks": len(relays)}
 
 
 def reset_shape(raw, plan_path, tn):
@@ -108,8 +133,9 @@ def invariant_problems(b, a):
         gone, new = sorted(set(b["taps"]) - set(a["taps"])), sorted(set(a["taps"]) - set(b["taps"]))
         out.append(f"TAPS tap names differ from BEFORE: removed {gone[:8]}, added {new[:8]}"
                    + ("" if gone or new else " (same names, other order)"))
-    if a["sinks"] != b["sinks"]:
-        out.append(f"TAPS sink count {b['sinks']} -> {a['sinks']}: the binding cannot be compared sink by sink")
+    if a["sinks"] != b["sinks"] or a.get("relay_sinks") != b.get("relay_sinks"):
+        out.append(f"TAPS sink count {b['sinks']} -> {a['sinks']} (relay sinks {b.get('relay_sinks')} -> {a.get('relay_sinks')}): "
+                   f"the binding cannot be compared sink by sink")
     else:
         moved = sorted(n for n in set(b["binding"]) & set(a["binding"]) if sorted(b["binding"][n]) != sorted(a["binding"][n]))
         if moved:
@@ -168,28 +194,119 @@ def _at(raw, tn, path):
     return None
 
 
-def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants):
-    """-> (problems, report).  raw: the plan carrying pending_covered (not changed).  inv(raw, plan_path, tn) is the invariant
-    solver (tests inject one)."""
-    pc = raw.get("pending_covered")
+def record_problems(pc, receipt, before_sha):
+    """RECORD: the plan's record against the move receipt (the receipt holds the record and its id; the plan cannot hold the
+    receipt's sha, which names the plan)"""
+    if not isinstance(receipt, dict) or not receipt.get("defer_covered"):
+        return ["RECORD --receipt is not an apply_hard_core_move_override --defer-covered receipt"]
+    pend = [d for d in receipt.get("pending") or [] if isinstance(d, dict)]
     if not isinstance(pc, dict):
-        return ["RECORD the plan carries no pending_covered record (nothing to resolve)"], {}
-    probs = []
+        if pend:
+            return [f"RECORD the plan carries no pending_covered record while the move receipt lists {len(pend)} pending "
+                    f"item(s) (id {str(receipt.get('pending_covered_id'))[:12]}): the record was dropped"]
+        return ["RECORD the plan carries no pending_covered record (nothing to resolve)"]
+    out = []
     if pc.get("id") != HC.pending_id(pc):
-        return [f"RECORD pending_covered id {str(pc.get('id'))[:12]} does not match its body (record altered)"], {}
-    if before_sha is not None and before_sha != pc.get("before_sha256"):
-        probs.append(f"RECORD --before sha256 {before_sha[:12]} is not the plan the move started from "
-                     f"({str(pc.get('before_sha256'))[:12]})")
+        out.append(f"RECORD pending_covered id {str(pc.get('id'))[:12]} does not match its body (record altered)")
+    if receipt.get("pending_covered_id") != pc.get("id") or ((receipt.get("report") or {}).get("pending_record") != pc):
+        out.append(f"RECORD pending_covered (id {str(pc.get('id'))[:12]}) is not the record the move receipt holds "
+                   f"(id {str(receipt.get('pending_covered_id'))[:12]}): record edited")
+    if before_sha is not None and (before_sha != pc.get("before_sha256") or before_sha != receipt.get("plan_in_sha256")):
+        out.append(f"RECORD --before sha256 {before_sha[:12]} is not the plan the move started from "
+                   f"(record {str(pc.get('before_sha256'))[:12]}, receipt {str(receipt.get('plan_in_sha256'))[:12]})")
+    return out
+
+
+def _start_rederived(chain):
+    return any(c.get("class") == "start_stage" and c.get("rc") == 0 and c.get("out_sha256") for c in chain or ())
+
+
+def _stages(t, path):
+    """the stage list of the START branch a stage path names, or None"""
+    m = re.match(r"^clock\.(landing_(?:reader|writer)_start)\.branches\.(.+)\.stages\[\d+\]\.xy_um$", path)
+    if not m:
+        return None
+    st = ((((t.get("clock") or {}).get(m[1]) or {}).get("branches") or {}).get(m[2]) or {}).get("stages")
+    return st if isinstance(st, list) else None
+
+
+def item_problems(clean, tn, items, chain=(), before=None):
+    """ITEMS: -> (problems, [item report]).  A pending item whose point no longer exists is not resolved.  A path index can
+    silently point at another point after a deletion, so: a tap is found by NAME; a station site needs the station at its index
+    to keep its conn; a START stage needs its branch to keep BEFORE's stage count -- unless this chain ran kv_start_corridor_event
+    start (rc 0: a sanctioned re-derivation of the START records), when the branch only has to exist with >= 1 stage (HALO judges
+    every stage)."""
+    t = clean["partition_types"][tn]
+    ck = t.get("clock") or {}
+    bt = ((before or {}).get("partition_types") or {}).get(tn) or {}
+    probs, rep = [], []
+    for d in items:
+        now, how, why = _at(clean, tn, d["path"]), "at path", ""
+        if d["class"] == "tap":
+            rows = {str(r.get("name")): r for k in ("taps", "added_taps") for r in ck.get(k) or [] if isinstance(r, dict)}
+            r = rows.get(d.get("name") or "")
+            now = list(r["xy"]) if r and isinstance(r.get("xy"), list) else None
+            how = "by name"
+        elif d["class"] == "start_stage":
+            st, st0 = _stages(t, d["path"]), _stages(bt, d["path"])
+            if _start_rederived(chain):
+                if st:
+                    now, how = (now if now is not None else [s.get("xy_um") for s in st]), "re-derived branch (kv_start_corridor_event start)"
+                else:
+                    now, why = None, " (re-derived, but its branch has no stages)"
+            elif st is None or st0 is None or len(st) != len(st0):
+                now, why = None, (f" (branch stages {len(st0) if st0 is not None else None} -> {len(st) if st is not None else None} "
+                                  f"without a kv_start_corridor_event start re-derivation)")
+        else:
+            m = re.match(r"^internal_stations\[(\d+)\]", d["path"])
+            sts = t.get("internal_stations") or []
+            k = int(m[1]) if m else -1
+            if not (0 <= k < len(sts) and isinstance(sts[k], dict) and str(sts[k].get("conn") or "") == (d.get("name") or "")):
+                now, why = None, f" (no station {d.get('name')!r} at index {k} any more)"
+        if now is None:
+            probs.append(f"ITEMS {d['class']} {d['path']} ({d.get('name', '')}) is gone after the repair{why}: a deleted point is "
+                         f"not resolved")
+        rep.append(dict(d, now_xy_um=now, found=how if now is not None else None, state="resolved"))
+    return probs, rep
+
+
+def derivedname_problems(clean, plan_path, tn, before_path, tree=None, sidecar=None):
+    """DERIVEDNAME on the resolved plan (written beside plan_path for plan-relative inputs, then removed): every refusing line"""
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".json", dir=str(Path(plan_path).resolve().parent), delete=False) as f:
+        json.dump(clean, f)
+        tmp = f.name
+    try:
+        lines = HC.derivedname_lines(clean, tmp, tn, tree, sidecar, base_path=before_path)
+    finally:
+        os.unlink(tmp)
+    return [f"DERIVEDNAME {x}" for x in HC.derivedname_refusals(lines, ())]
+
+
+def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants, receipt=None, chain=(), dn=derivedname_problems,
+           tree=None, sidecar=None):
+    """-> (problems, report).  raw: the plan carrying pending_covered (not changed); receipt: the move receipt (dict);
+    chain: run's step records.  inv(raw, plan_path, tn) / dn(clean, plan_path, tn, before_path, tree, sidecar) are the
+    invariant solver and the DERIVEDNAME judge (tests inject them)."""
+    pc = raw.get("pending_covered")
+    probs = record_problems(pc, receipt, before_sha)
+    if probs:
+        return probs, {}
     tn = pc.get("type")
     if tn not in (raw.get("partition_types") or {}) or tn not in (before.get("partition_types") or {}):
         return probs + [f"RECORD type {tn} is not in both plans"], {}
     probs += core_problems(before, raw, pc)
     probs += halo_problems(before, raw, pc)
     clean = {k: v for k, v in raw.items() if k != "pending_covered"}
-    rep = {"type": tn, "pending_id": pc.get("id"), "items": []}
-    for d in pc.get("items") or []:
-        now = _at(clean, tn, d["path"])
-        rep["items"].append(dict(d, now_xy_um=now, state="resolved"))
+    rep = {"type": tn, "pending_id": pc.get("id")}
+    ip, rep["items"] = item_problems(clean, tn, pc.get("items") or [], chain, before)
+    probs += ip
+    try:
+        dl = dn(clean, plan_path, tn, before_path, tree, sidecar)
+    except Exception as e:  # noqa: BLE001 - a judge that cannot run refuses
+        dl = [f"DERIVEDNAME could not be checked: {type(e).__name__}: {str(e)[:200]}"]
+    rep["derivedname"] = dl
+    probs += dl
     try:
         b = inv(before, before_path, tn)
     except Exception as e:  # noqa: BLE001 - an invariant that cannot be computed refuses, never passes
@@ -259,10 +376,18 @@ def _load(p):
     return json.loads(Path(p).read_text())
 
 
-def resolve(plan_path, before_path, out, chain=(), inv=invariants):
-    """verify plan_path against before_path; on a pass write OUT (pending_covered removed) and its receipt.  -> rc"""
+def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=None, dn=derivedname_problems, tree=None,
+            sidecar=None):
+    """verify plan_path against before_path and the move receipt; on a pass write OUT (pending_covered removed) and its
+    receipt.  -> rc"""
     raw, before = _load(plan_path), _load(before_path)
-    probs, rep = verify(before, before_path, raw, plan_path, before_sha=sha256_file(before_path), inv=inv)
+    try:
+        receipt = _load(receipt_path) if receipt_path else None
+    except (OSError, ValueError) as e:
+        print(f"COVERED-PENDING-RESOLVE REFUSED: cannot read --receipt: {e}", file=sys.stderr)
+        return 2
+    probs, rep = verify(before, before_path, raw, plan_path, before_sha=sha256_file(before_path), inv=inv, receipt=receipt,
+                        chain=chain, dn=dn, tree=tree, sidecar=sidecar)
     for x in probs:
         print(f"   {x}", file=sys.stderr)
     if probs:
@@ -274,7 +399,8 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants):
     pc = raw.pop("pending_covered")
     Path(out).write_text(json.dumps(raw, indent=1) + "\n")
     receipt = {"schema": SCHEMA, "tool": "covered_pending_resolve.py", "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
-               "pending_id": pc["id"], "pending_record": pc, "before": str(Path(before_path).resolve()),
+               "pending_id": pc["id"], "pending_record": pc, "move_receipt": str(Path(receipt_path).resolve()),
+               "move_receipt_sha256": sha256_file(receipt_path), "before": str(Path(before_path).resolve()),
                "before_sha256": sha256_file(before_path), "plan": str(Path(plan_path).resolve()),
                "plan_sha256": sha256_file(plan_path), "out": str(Path(out).resolve()), "out_sha256": sha256_file(out),
                "chain": list(chain), "report": rep}
@@ -284,11 +410,13 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants):
     return 0
 
 
-def main(argv=None, runner=subprocess.run, inv=invariants):
+def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_problems):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("run", "verify"))
     ap.add_argument("plan")
     ap.add_argument("--before", required=True)
+    ap.add_argument("--receipt", required=True, help="the --defer-covered move receipt (apply_hard_core_move_override OUT.receipt.json)")
+    ap.add_argument("--sidecar", help="DERIVEDNAME: the landing sidecar plan_gate_pre passes (judges RESETCHAIN too)")
     ap.add_argument("--out")
     ap.add_argument("--station-ops", help="run: station_move ops for the pending stations")
     ap.add_argument("--work", help="run: folder of the intermediate plans (default PLAN's folder: plan-relative inputs resolve "
@@ -308,8 +436,9 @@ def main(argv=None, runner=subprocess.run, inv=invariants):
     except (OSError, ValueError) as e:
         print(f"COVERED-PENDING-RESOLVE REFUSED: cannot read input: {e}", file=sys.stderr)
         return 2
+    kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar)
     if a.cmd == "verify":
-        return resolve(a.plan, a.before, a.out, inv=inv)
+        return resolve(a.plan, a.before, a.out, **kw)
     pc = raw.get("pending_covered")
     if not isinstance(pc, dict):
         print("COVERED-PENDING-RESOLVE REFUSED: the plan carries no pending_covered record", file=sys.stderr)
@@ -331,7 +460,7 @@ def main(argv=None, runner=subprocess.run, inv=invariants):
         print(f"COVERED-PENDING-RESOLVE REFUSED: chain step {recs[-1]['class']} failed (rc {recs[-1]['rc']}):\n"
               f"{recs[-1]['stderr_tail']}", file=sys.stderr)
         return 1
-    return resolve(last or a.plan, a.before, a.out, chain=recs, inv=inv)
+    return resolve(last or a.plan, a.before, a.out, chain=recs, **kw)
 
 
 if __name__ == "__main__":

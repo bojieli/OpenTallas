@@ -317,7 +317,9 @@ COMPOSEDROP (COMPOSE-GUARD-1124, QC-COMPOSE-GUARD / COORD 11-24; QC C1k lost the
 PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-COVERED plan: ... when the plan carries a top-level
   pending_covered record (apply_hard_core_move_override.py --defer-covered: explicit taps / START stages / station sites left under a
   moved hard core), naming every item.  Runs first, in every tier, NOT skippable (--skip is ignored and said so; the CLI rejects it),
-  kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the only way to clear it.
+  kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the sanctioned way to clear it; the
+  record is a marker inside the plan, so a hand edit can drop it -- caught here only when the move tool's sibling receipt
+  (<plan>.receipt.json) still lists pending items.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3528,6 +3530,16 @@ def pending_covered_findings(plan):
         return [f"FAIL {PENDING_CLASS} plan {plan}: unreadable, pending state not checked ({type(e).__name__}: {str(e)[:120]})"]
     pc = raw.get("pending_covered") if isinstance(raw, dict) else None
     if pc is None:
+        # the move tool's own OUT with the record dropped by hand: its sibling receipt still lists pending items
+        rp = Path(str(plan) + ".receipt.json") if not isinstance(plan, dict) else None
+        try:
+            rc = json.loads(rp.read_text()) if rp is not None and rp.is_file() else None
+        except (OSError, ValueError):
+            rc = None
+        if isinstance(rc, dict) and rc.get("defer_covered") and rc.get("pending"):
+            return [f"FAIL {PENDING_CLASS} plan: no pending_covered record, but its move receipt {rp.name} lists "
+                    f"{len(rc['pending'])} pending covered point(s) (id {str(rc.get('pending_covered_id'))[:12]}): the record was "
+                    f"dropped from the plan; resolve with tools/die_plan/covered_pending_resolve.py"]
         return []
     items = (pc.get("items") or []) if isinstance(pc, dict) else []
     pid = str(pc.get("id", "?"))[:12] if isinstance(pc, dict) else "?"
@@ -3536,7 +3548,7 @@ def pending_covered_findings(plan):
                       for d in items[:24] if isinstance(d, dict))
     return [f"FAIL {PENDING_CLASS} plan: {len(items)} unresolved covered point(s) from apply_hard_core_move_override "
             f"--defer-covered (id {pid}): {named or 'record without items'}{' ...' if len(items) > 24 else ''}; "
-            f"resolve with tools/die_plan/covered_pending_resolve.py run|verify PLAN --before BEFORE.json --out OUT"]
+            f"resolve with tools/die_plan/covered_pending_resolve.py run|verify PLAN --before BEFORE.json --receipt MOVE_RECEIPT.json --out OUT"]
 
 
 def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
