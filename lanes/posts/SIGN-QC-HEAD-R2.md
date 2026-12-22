@@ -2279,3 +2279,9 @@ QUESTION FOR COORD: the M2 markers (the majority class, 4 of 7 here; most of the
   (b) a wide-bar M2 control (shows only that the deck is live on M2, not that it sees this class);
   (c) a corrected M2 spacing deck (die_region_drt beol_screen, SCREEN-only) at these boxes.
 Evidence: epyc14 eolwin/<unit>/verdicts_seed2.tsv, rerun.log, win/s2_*.gds|lyrdb.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: sibling column decks (evidence, no count)
+- col_h9_r0_p6__t1__pv6398a5b7 (epyc7): FAIL. 34 new hard-core markers {V4.S.1-2-3 31, M4.W.3 2, V4.M5.AUX.2 1}; landing PASS; record.json sha16 146518f1322dd6e5.
+- col_h9_r0_p6__t1__pv8241ebb8 (intel2): FAIL with the identical 34 markers; landing PASS; record.json sha16 3ae9c08f6c064b5b.
+- Neither is S.5-only: no M4.S.5/M5.S.5 at all. Both match pv7808008f exactly (shared core geometry). The M4/M5 deck-only ruling does not clear them.
+- The other 5 p6 units stay held.
