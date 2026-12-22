@@ -51,3 +51,21 @@ Recount GAP-UNITS 00:20 PST: 38 open units (RUNNING 19, DEAD 19 in the table; ta
 | svc_lo rs__t1 (OT_CLAND) | DEAD no run | CLOSURE-SVC-LO + S81-SVC-PLAN band row | 22:43 / 23:31 |
 | svc_lo rs__t7 | NO-RUN, waits band plan | M11-SVC-HI | 00:04 |
 | ot_s81sl_kv_leaf__t2 | DEAD, fork + gate | S81-OVFSTOP-10 | 00:14 |
+## ITER-WATCH cycle 6 (08:40 UTC) DRT refresh
+- lepw_mu pair m11 (allowed): still DRT it19 at 60% 5,006; log silent 68 min (< 3 h rule): RUNNING-OK, recheck.
+- lepw_mu pinacc: it2 in progress, 10% 201,860 (it1 end 191,188): falling slowly. c1x_t6: it1 80% 90,176 (it0 226,404): falling. iq_C__t1: DRT iteration 0 running, peak 39.8 GB of 96 declared, no violation count yet. c1x_t7 comp m11: route log written just now, no iteration yet.
+- Columns (DO_NOT_COUNT): armB11 it57 87,87,87 plateau by design; armV11 it60 81,81,81 plateau by design; armP11 it15 1244 -> 555 -> 210 falling; armW11 it11 3358 -> 3201 -> 2719 falling.
+- Top-rules/bbox for t6, pinacc, iq: no iteration report yet (the first 5_route_drc.rpt-5 appears after 5 iterations).
+- PLAN-GROWTH-3 (c1x t10, c3x_t1, kv512, lepe_mu): last post 19:05 PST, still idle at 00:40 PST: escalated to COORD (not in my live-lane id list).
+## ITER-WATCH cycle 7 plan-lane table (00:41 PST)
+| lane | newest 1222 post | gate units running (host, age) |
+| PLAN-GROWTH-1 | 00:14 (PLAN-GROWTH-1-1222.md) | epyc13 oth-ubuntu-3349318-1797927270 (27 min, row_gate); t4i/t3i pipelines also on epyc14/epyc10 per post |
+| PLAN-GROWTH-2 | none in 1222; PLAN-GROWTH-2-1221 20:31 | epyc13 oth-ubuntu-2115333-1797924371 (75 min, row_gate) |
+| PLAN-GROWTH-3 | 00:22 | epyc14 oth-ubuntu-961145-1797921851 (117 min), oth-ubuntu-1074032-1797922471 (107 min), oth-ubuntu-2432735-1797928723 (3 min) |
+| PLAN-GROWTH-4 | none in 1222; PLAN-GROWTH-4-1221 20:32 | epyc14 oth-ubuntu-2418118-1797928668 (4 min, row_gate) |
+| S81-SVC-PLAN | 23:31 (S81-SVC-PLANROWS 23:45) | epyc9 oth-ubuntu-3314834-1797924692 (70 min), epyc13 oth-ubuntu-2223319-1797924558 (72 min, rs__t7 band row gate) |
+Note: epyc8 shows two row_gate processes S81-LEAF-REG-RAD6-RD100/RD200 (oth-ubuntu-3086876-1796581442, oth-ubuntu-3086845-1796581442) at 1.35M s (15.6 days): not stopped; flagged to COORD as likely dead leftovers (exact-id stop needs COORD go).
+## ITER-WATCH epyc8 row_gate leftover check (08:45 UTC) -- NOT STOPPED
+Units oth-ubuntu-3086876-1796581442 (RD100, ot-heavy-exit pid 3086876, row_gate pid 3087306, python RSS 3.5 GB under bwrap pid 3276442/3508797) and oth-ubuntu-3086845-1796581442 (RD200, pid 3086845, row_gate 3087295, 3.5 GB pid 3312157/3755360). Started Sun Dec 6 18:24:02 (etimes 1,347,473 s), state S, 0.0% cpu, futex wait, utime+stime ticks constant over 10 s. Work dirs LEAF-REG/RAD6/RD100 and RD200: newest file 12-06 18:38 / 18:46 (> 24 h). Launched by LEAF-REG2 (posts/LEAF-REG.md:98, 12-06 11:30 PST); LEAF-REG not in LIVE-LANES, last post 12-07. Memory held ~7.1 GB RSS total (declared mem not read).
+BLOCKER: both ids ARE referenced by a ledger row: FLEET-FIX KEEP-SWEEP of 12-22 00:17 PST (posts/FLEET-WATCH-1015.md:1405, "ALL KEEP-LISTED IDS (64)") lists oth-ubuntu-3086845-1796581442 and oth-ubuntu-3086876-1796581442. Per COORD's condition (no ledger row references them) the evidence is not clear: no stop issued.
+Pre-note stop command if COORD/FLEET-FIX confirms and removes them from the KEEP list: ssh epyc8 (after ps): ot-run --cancel oth-ubuntu-3086876-1796581442 --reason dead-leftover; same for oth-ubuntu-3086845-1796581442; verify with ps that pids 3086876/3086845 trees are gone; expect ~7 GB released.
