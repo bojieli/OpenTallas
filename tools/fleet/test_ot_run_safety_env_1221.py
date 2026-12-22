@@ -31,11 +31,11 @@ def test_by_default_the_allow_list_is_unchanged_and_the_gap_is_named(m, monkeypa
 
 
 def test_variables_no_job_reads_are_not_warned_about(m, monkeypatch, capsys):
-    for k in ("OT_RIP_ALLOW_NETS", "OT_EXPORT_KIT_BINDING", "OT_EXPORT_HOLD"):         # N2: no reader at head / hub-only / archive-only
+    for k in ("OT_RIP_ALLOW_NETS", "OT_EXPORT_KIT_BINDING"):         # N2: no reader at head / hub-only
         monkeypatch.setenv(k, "1")
     remote_of(m, monkeypatch)
     assert "WARNING" not in capsys.readouterr().err
-    assert not m.SAFETY_ENV_RE.fullmatch("OT_RIP_ALLOW_NETS") and not m.SAFETY_ENV_RE.fullmatch("OT_EXPORT_KIT_BINDING") and m.SAFETY_ENV_RE.fullmatch("OT_AUTO_EXPORT")
+    assert not m.SAFETY_ENV_RE.fullmatch("OT_RIP_ALLOW_NETS") and not m.SAFETY_ENV_RE.fullmatch("OT_EXPORT_KIT_BINDING") and m.SAFETY_ENV_RE.fullmatch("OT_AUTO_EXPORT") and m.SAFETY_ENV_RE.fullmatch("OT_EXPORT_HOLD") and m.SAFETY_ENV_RE.fullmatch("OT_AUTO_EXPORT_SPOOL")
 
 
 def test_nothing_set_nothing_said(m, monkeypatch, capsys):
@@ -176,3 +176,70 @@ def test_the_flag_branch_feeds_the_module_list_through_the_parser():
 def test_a_name_that_only_starts_like_the_family_is_refused(m):
     for bad in ("OT_AUTO_EXPORTS", "XOT_AUTO_EXPORT", "OT_AUTO_EXPORT_X"):
         assert "takes OT_AUTO_EXPORT" in m.forward_env_error(bad, {bad: "1"}), bad
+
+
+# ---- REVIEW-PR621 F1-F3
+def run_line(m, monkeypatch, cmd):
+    seen = {}
+
+    class P:
+        def __init__(self, argv, **kw):
+            if "--tag " not in argv[-1]:
+                self.stderr = iter([])
+                return
+            seen["remote"] = argv[-1]
+            self.stderr = iter([])
+
+        def wait(self):
+            return 255
+
+        def kill(self):
+            pass
+    with monkeypatch.context() as mp:
+        mp.setattr(m.subprocess, "Popen", P)
+        mp.setattr(m, "_OTS", None)
+        m.run("h", 1, cmd, quiet=True)
+    return seen["remote"]
+
+
+def test_f1_the_job_side_hold_and_spool_variables_warn_and_forward(m, monkeypatch, capsys):
+    monkeypatch.setenv("OT_EXPORT_HOLD", "/x/hold.tsv")
+    monkeypatch.setenv("OT_AUTO_EXPORT_SPOOL", "/x/spool")
+    r = remote_of(m, monkeypatch)
+    err = capsys.readouterr().err
+    assert "WARNING OT_EXPORT_HOLD=/x/hold.tsv is set in this shell but is NOT passed" in err and "WARNING OT_AUTO_EXPORT_SPOOL=/x/spool" in err
+    assert "OT_EXPORT_HOLD" not in HEAD(r) and "OT_AUTO_EXPORT_SPOOL" not in HEAD(r)
+    monkeypatch.setattr(m, "FORWARD_ENV", ["OT_EXPORT_HOLD", "OT_AUTO_EXPORT_SPOOL"])
+    head = HEAD(remote_of(m, monkeypatch))
+    assert re.search(r"(?:^|\s)OT_EXPORT_HOLD=/x/hold.tsv ", head) and re.search(r"(?:^|\s)OT_AUTO_EXPORT_SPOOL=/x/spool ", head)
+
+
+@pytest.mark.parametrize("name,value,ok", [("OT_EXPORT_HOLD", "/a/b-c_d.tsv", True), ("OT_EXPORT_HOLD", "relative.tsv", False), ("OT_EXPORT_HOLD", "/a b", False),
+                                            ("OT_AUTO_EXPORT_SPOOL", "/a;rm", False), ("OT_AUTO_EXPORT_SPOOL", "/a$(x)", False), ("OT_AUTO_EXPORT_SPOOL", "/ok/spool", True),
+                                            ("OT_AUTO_EXPORT", "/a", False), ("OT_AUTO_EXPORT", "1", True)])
+def test_f1_path_variables_take_a_safe_absolute_path_and_the_export_flag_only_0_or_1(m, name, value, ok):
+    assert (m.forward_env_error(name, {name: value}) == "") is ok, (name, value)
+
+
+def test_f2_a_conflicting_event_env_value_is_named(m, capsys):
+    out = m.forward_safety_env({"OT_AUTO_EXPORT": "1"}, "OT_AUTO_EXPORT=0 ", ["OT_AUTO_EXPORT"])
+    assert out == "OT_AUTO_EXPORT=0 "
+    err = capsys.readouterr().err
+    assert "the job gets THAT value" in err and "as 0" in err and "not this shell's 1" in err
+    m.forward_safety_env({"OT_AUTO_EXPORT": "1"}, "OT_AUTO_EXPORT=1 ", ["OT_AUTO_EXPORT"])
+    err = capsys.readouterr().err
+    assert "as 1" in err and "not this shell's" not in err                                 # the same value: no conflict named
+
+
+def test_f3_the_env_command_exemption_holds_through_run(m, monkeypatch, capsys):
+    monkeypatch.setenv("OT_AUTO_EXPORT", "1")
+    line = run_line(m, monkeypatch, ["env", "OT_AUTO_EXPORT=0", "signoff.py"])
+    assert "WARNING" not in capsys.readouterr().err and "OT_AUTO_EXPORT=1" not in HEAD(line)
+    run_line(m, monkeypatch, ["signoff.py"])
+    assert "WARNING OT_AUTO_EXPORT=1" in capsys.readouterr().err
+
+
+def test_f3_the_duplicate_guard_is_by_word_not_by_substring(m):
+    env = "MY_OT_AUTO_EXPORT=1 "
+    out = m.forward_safety_env({"OT_AUTO_EXPORT": "1"}, env, ["OT_AUTO_EXPORT"])
+    assert out == "OT_AUTO_EXPORT=1 " + env                                                 # another word that merely ENDS with the name is not the variable
