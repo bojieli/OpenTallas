@@ -88878,3 +88878,6 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 2.3 h: no stage log, cpu idle 0.0 cores, job 2.3 h (hung)
 - 20:52 DIE-QC epyc14 scratch2 free 1123 GB, falling 329 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-21 20:52 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.29 avg60=0.96; load 27.88
+- OPS-LANE 20:54 PST epyc13 canary 256 MB dsync: 2.996503750 s
+- OPS-LANE 20:54 PST trend: epyc10 scratch2 577710 MB (floor 50 GB), epyc14 scratch2 1148627 MB (floor 150 GB).
+- 2026-12-21 20:55 PST STATE NOT-READY [PLAN-GROWTH-4] ot-run oth-ubuntu-2660124-1797914386 on renewed-glider: rc=1 after 925 s, ended 04:55:09, log /srv/opentallas-scratch2/claude/PLAN-GROWTH-4/gatex_t4pr_x605_auto.launch.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PLAN-GROWTH-4 die=s81 plan=b829a39c618e seconds=707.1 why=normalize could not legalise
