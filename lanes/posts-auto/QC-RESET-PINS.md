@@ -1,0 +1,1 @@
+- 2026-12-22 05:55 PST DONE [QC-RESET-PINS] ot-run oth-ubuntu-3236851-1797947516 on tolerant-swine: rc=0 after 247 s, ended 05:55:54, log none, cmd: --mem 24 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-RESET-PINS -- bash -c cd /srv/opentallas-scratch2/claude/kw45/s
