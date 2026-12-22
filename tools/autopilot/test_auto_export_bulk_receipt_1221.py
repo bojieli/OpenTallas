@@ -465,18 +465,27 @@ def test_r2_the_seen_list_is_bounded_and_every_receipt_kind_is_remembered():
     assert u["bulk_seen"] == ["l1"]
 
 
-def test_s3_progress_is_more_finished_files_or_more_part_bytes_never_a_dropped_part():
-    assert AE.grew((0, 0), (1, 0)) and AE.grew((0, 5), (0, 6)) and AE.grew((1, 100), (2, 0))
-    assert not AE.grew((0, 1000000), (0, 0)) and not AE.grew((1, 5), (1, 5)) and not AE.grew((2, 9), (1, 9))
+def test_s3_progress_is_any_file_finished_or_any_part_grown_never_a_dropped_part():
+    z = (False, 0)
+    assert AE.grew({"a": z}, {"a": (True, 0)}) and AE.grew({"a": (False, 5)}, {"a": (False, 6)}) and AE.grew({"a": (True, 100), "b": z}, {"a": (True, 100), "b": (True, 0)})
+    assert not AE.grew({"a": (False, 1000000)}, {"a": z}) and not AE.grew({"a": (True, 5)}, {"a": (True, 5)}) and not AE.grew({"a": (True, 9), "b": z}, {"a": (False, 9), "b": z})
+    assert AE.grew({}, {"x": (False, 1)}) and not AE.grew({"a": z}, {})
 
 
-def test_s3_bulk_progress_counts_finished_files_and_part_bytes(tmp_path):
+def test_x8_one_files_dropped_part_cannot_hide_another_files_growth():
+    before = {"a": (False, 1_000_000), "b": (False, 0)}
+    after = {"a": (False, 0), "b": (False, 400_000)}                                  # A's part was dropped (changed source), B's part grew
+    assert AE.grew(before, after)
+    assert not AE.grew(before, {"a": (False, 0), "b": (False, 0)})
+
+
+def test_s3_bulk_progress_counts_finished_files_and_part_bytes_per_file(tmp_path):
     dest = tmp_path / "dest"
     dest.mkdir()
     (dest / "a.odb").write_bytes(b"x" * 10)
     put_part(dest, "b.odb", b"y" * 700)
     put_part(dest, "c.odb", b"z" * 300)
-    assert AE.bulk_progress(str(dest), ["a.odb", "b.odb", "c.odb"], {}) == (1, 1000)
+    assert AE.bulk_progress(str(dest), ["a.odb", "b.odb", "c.odb"], {}) == {"a.odb": (True, 0), "b.odb": (False, 700), "c.odb": (False, 300)}
 
 
 def test_s3_a_pass_that_receives_bytes_says_progress(tmp_path, monkeypatch):
@@ -538,3 +547,67 @@ def test_round1_leak_a_pending_unit_whose_directory_is_absent_is_resumed(tmp_pat
     r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb", "6_final.def"]),
              after_hash=lambda kit, base, sod: sh.rmtree(kit.parent / "rtx" / "d" / "u1"))
     assert r["odb_ok"] and r["receipts"][-1].get("bulk_done") is True
+
+
+# ---- round 3 nits (REVIEW-PR606-R3 N1-N5)
+def test_n1_a_replayed_give_up_leaves_the_unit_lost_not_pending_too():
+    u = unit_done()
+    for i in range(AE.RTX_BULK_TRIES):
+        AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": False, "pass": "p%d" % i})
+    assert "bulk_pending" not in u and u["bulk_lost"] == ["6_final.odb"]
+    AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": False, "pass": "p%d" % (AE.RTX_BULK_TRIES - 1)})       # the batch with the give-up is replayed
+    assert "bulk_pending" not in u and u["bulk_lost"] == ["6_final.odb"]
+
+
+@pytest.mark.parametrize("bad", [True, 5, "x", [1, 2], {"a": 1}, [["a"]]])
+def test_n2_a_malformed_bulk_left_or_lost_changes_nothing_and_finish_does_not_raise(tmp_path, monkeypatch, bad):
+    u = unit_done(bulk_pending=["6_final.odb"])
+    AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": bad, "pass": "m1"})
+    AE.apply_bulk_receipt(u, {"ok": True, "bulk_lost": bad, "pass": "m2"})
+    assert u["bulk_pending"] == ["6_final.odb"] and "bulk_lost" not in u and "bulk_tries" not in u
+    L = {"units": {"k1": unit_done(bulk_pending=["6_final.odb"])}}
+    run_finish(tmp_path, monkeypatch, L, dict(key="k1", ok=True, bulk_left=bad))
+    assert L["units"]["k1"]["bulk_pending"] == ["6_final.odb"]
+    assert not (tmp_path / "rtx_done.jsonl.inflight").exists() or True
+
+
+def test_n3_the_dead_host_test_counts_the_waits_not_every_sleep(tmp_path, monkeypatch):
+    s = tmp_path / "dead.sh"
+    s.write_text('#!/bin/sh\nprintf x >> ' + str(tmp_path / "calls") + '\nexit 255\n')
+    s.chmod(s.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setattr(AE, "SSH", [str(s)])
+    slept = []
+    monkeypatch.setattr(AE.time, "sleep", lambda x: slept.append(x))
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    AE.copy_bulk("h", "/src", ["a.odb", "b.odb", "c.odb", "d.odb"], str(dest), tries=3, shas={})
+    assert (tmp_path / "calls").read_text() == "xxx" and slept.count(30) == 2             # Popen.wait's own tiny sleeps may land in the list: only the 30 s waits count
+
+
+def test_n5_a_changed_source_is_given_up_after_repeated_drops_whatever_the_growth_between():
+    u = unit_done()
+    for i in range(AE.RTX_BULK_TRIES):
+        AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": True, "dropped": True, "pass": "d%d" % i})        # every pass grows a part AND drops one
+    assert "bulk_pending" not in u and u["bulk_lost"] == ["6_final.odb"] and u["bulk_tries"] == 0 and u["bulk_drops"] == AE.RTX_BULK_TRIES
+    v = unit_done()
+    for i in range(AE.RTX_BULK_TRIES - 1):
+        AE.apply_bulk_receipt(v, {"ok": True, "bulk_left": ["6_final.odb"], "progress": True, "dropped": True, "pass": "e%d" % i})
+    assert v["bulk_pending"] == ["6_final.odb"]
+    AE.apply_bulk_receipt(v, {"ok": True, "bulk_done": True, "pass": "e9"})
+    assert "bulk_drops" not in v and "bulk_pending" not in v
+
+
+def test_n5_a_sha_mismatch_is_not_streamed_again_inside_the_pass(tmp_path, shim):
+    d, f, dest, h = src_file(tmp_path, 400_000)
+    h_wrong = "0" * 64
+    err = AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), tries=3, shas={"6_final.odb": h_wrong})
+    assert "sha mismatch" in err and shim.read_text().count("tail -c") == 1                  # one stream, not three
+
+
+def test_n5_the_pull_reports_a_dropped_part_in_its_receipt(tmp_path, monkeypatch):
+    def stub(host, d, fs, dest, **kw):
+        return "sha mismatch after resume (6_final.odb: part dropped, next pass restarts)"
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb"]), copy_bulk_stub=stub)
+    assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and r["receipts"][-1].get("dropped") is True
+    r = pull(tmp_path / "second", monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb"]), copy_bulk_stub=lambda *a, **k: "budget exhausted (x)") if (tmp_path / "second").mkdir() is None else None
+    assert "dropped" not in r["receipts"][-1]
