@@ -99226,3 +99226,4 @@ intel3: ot-disk-autoprune.service
   < M-T4 chain=6 stage=src_manifest grt=0 fails=0
   ---
   > M-T4 chain=6 stage=kit_topology grt=0 fails=0
+- 2026-12-22 14:26 PST FLEET load table: 2026-12-22T22:26:30Z | intel2 11.23/112 948GB MemAvailable, disk 93% used | epyc7 145.83/96 166GB MemAvailable, disk 95% used | epyc8 264.85/96 105GB MemAvailable, disk 100% used | epyc9 124.22/96 279GB MemAvailable, disk 96% used | epyc10 56.30/96 605GB MemAvailable, disk 100% used | epyc13 175.91/96 361GB MemAvailable, disk 99% used | epyc14 182.73/96 159GB MemAvailable, disk 98% used | intel3 80.22/112 665GB MemAvailable, disk 100% used
