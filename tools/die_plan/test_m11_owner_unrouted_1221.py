@@ -1,0 +1,161 @@
+"""OWNER 12-21 "go with M11 for all unrouted types": `m11_exception.py add --owner-unrouted "OWNER 12-21" --unit U --die D` writes an ARM row (counts nothing) for an M11 kit of a type with NO
+stage-1 record in the hub tally and no M9 kit, so the admission hold (ot_m12_hold) lets the arm start.  Each check is proven by breaking it in the source (the PR text lists the mutations)."""
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "autopilot"))
+import test_m11_exception as T                       # noqa: E402
+from test_m11_exception import BUILD, FIX, H, X, make_kit   # noqa: E402,F401
+from test_m11_exception_provisional import NEW, PROV_RULES, env, grants, last, prov   # noqa: E402,F401  (fixtures)
+
+PLAIN = "- 2026-12-21 OWNER go with M11 for all unrouted types.\n"
+USE_NOW = ("- 2026-12-21 OWNER (via COORD, verbatim): \"use M11 immediately for all unrouted types, no prior M9 GRT-only pair is required\" "
+           "COORD consequences: arm rows only.\n")
+HEAD = "unit\tdie\tstage1\trecord\todb_sha256\n"
+
+
+@pytest.fixture
+def unrouted(prov, monkeypatch):
+    """prov: an M11 kit that has not run, the real exceptions file, a hub OWNER-RULES file; plus the 12-21 plain line and an empty hub tally"""
+    root, m11, m9, exc = prov
+    rules = root / "hub" / "OWNER-RULES-1206.md"
+    rules.write_text("# OWNER RULES\n" + PLAIN)
+    tally = root / "hub" / "STAGE1-TALLY.tsv"
+    tally.write_text(HEAD)
+    monkeypatch.setattr(X, "HUB_TALLY", str(tally))
+    return root, m11, exc, rules, tally
+
+
+def run(m11, exc, *extra, ref="OWNER 12-21", unit=NEW, die="KV", write=True, drop=()):
+    argv = ["add", "--kit", str(m11), "--coord-ref", "COORD-12-21-UNROUTED", "--owner", "TF", "--file", str(exc), "--owner-unrouted", ref]
+    argv += ["--unit", unit] if unit else []
+    argv += ["--die", die] if die else []
+    argv += ["--write"] if write else []
+    return X.main(argv + list(extra))
+
+
+def test_a_row_is_written_without_any_m9_kit_and_the_hold_admits_exactly_that_kit(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+    assert run(m11, exc) == 0, capsys.readouterr().err
+    row = last(exc)
+    assert row[0] == NEW and row[1] == "M11" and row[4] == X.UNROUTED_COUNTED == "arm (not counted; basis=OWNER-M11-UNROUTED)" and row[5] == "KV" and len(row) == 7
+    assert "basis=OWNER-M11-UNROUTED ref=OWNER 12-21" in row[2] and "no routed stage-1 record" in row[2] and "M9 pair and M9 failure cite not required" in row[2]
+    b = H.parse_bind(row[2])
+    assert b["kit"] == str(m11) and len(b["sha"]) == 64 and b["expires"].endswith("Z")
+    assert H.refusal(str(m11), BUILD, env={}) == ""                                                 # the admission hold grants the bound kit
+    other = make_kit(root / "ANOTHER-LANE" / "t5", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
+    assert H.refusal(str(other), BUILD, env={}).startswith("HELD")                                  # the same token on another kit: not granted (bound by the hold)
+    assert grants(m11, exc) and grants(other, exc) is None                                          # and stack13_postgen reads it the same way
+
+
+def test_the_dry_run_is_the_default_and_writes_nothing(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    before = exc.read_bytes()
+    assert run(m11, exc, write=False) == 0 and exc.read_bytes() == before
+    assert capsys.readouterr().out.startswith("DRY-RUN ") and H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_the_row_expires_after_48_hours_and_a_forged_longer_expiry_grants_nothing(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    b = H.parse_bind(last(exc)[2])
+    t0 = time.time()
+    exp = __import__("calendar").timegm(time.strptime(b["expires"], "%Y-%m-%dT%H:%M:%SZ"))
+    assert 47.5 * 3600 < exp - t0 <= 48 * 3600 + 120                                                # written with now + 48 h
+    assert grants(m11, exc, t0) and grants(m11, exc, exp + 1) is None                                  # past the expiry: nothing
+    forged = exc.read_text().replace(b["expires"], "2099-01-01T00:00:00Z")
+    exc.write_text(forged)
+    assert grants(m11, exc, t0) is None                                                                # a row far beyond the 48 h cap is no grant (the hold's own rule)
+
+
+def test_a_unit_with_a_stage1_record_in_the_hub_tally_is_refused(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + "%s\tKV\tyes\t%s\t%s\n" % (NEW, "a" * 64, "b" * 64))
+    before = exc.read_bytes()
+    assert run(m11, exc) == 2 and exc.read_bytes() == before
+    err = capsys.readouterr().err
+    assert "REFUSED (UNROUTED)" in err and "already has a stage-1 record" in err
+
+
+def test_stage1_no_rows_other_dies_and_other_units_do_not_block(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + "%s\tKV\tno\t-\t-\n" % NEW + "%s\tHEAD\tyes\t%s\t%s\n" % (NEW, "a" * 64, "b" * 64) + "other_unit\tKV\tyes\t%s\t%s\n" % ("a" * 64, "b" * 64))
+    assert run(T.Path(str(unrouted[1])), exc) == 0
+
+
+@pytest.mark.parametrize("content", [None, "", "no header here\n", "unit\tdie\n"])
+def test_an_unreadable_or_malformed_tally_fails_closed(unrouted, capsys, content):
+    root, m11, exc, rules, tally = unrouted
+    tally.unlink() if content is None else tally.write_text(content)
+    assert run(m11, exc) == 2 and "REFUSED (UNROUTED)" in capsys.readouterr().err
+
+
+def test_the_owner_rules_reference_must_exist_and_allow_m11(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + USE_NOW)                                                    # the 12-21 line that matches no ALLOW form and holds negations: fails closed
+    assert run(m11, exc) == 2 and "REFUSED (OWNER-WAIVER)" in capsys.readouterr().err
+    rules.write_text("# OWNER RULES\n- 2026-12-20 OWNER go with M11 for all unrouted types.\n")      # another date
+    assert run(m11, exc) == 2
+    rules.write_text("# OWNER RULES\n")
+    assert run(m11, exc) == 2
+    assert run(m11, exc, ref="12-21") == 2 and run(m11, exc, ref="owner 12-21") == 2                 # not the pinned form
+    rules.write_text("# OWNER RULES\n" + USE_NOW + PLAIN)                                            # the plain line is enough: its own sentence allows, the others are not read for it
+    assert run(m11, exc) == 0
+
+
+def test_the_plain_line_wording_passes_the_reference_check(unrouted):
+    import subprocess
+    out = X.check_owner_ref(X.hub_fs(subprocess.run), "OWNER 12-21")
+    assert "OWNER-RULES-1206.md entry '- 2026-12-21 OWNER go with M11" in out
+
+
+def test_only_an_m11_stack13_kit_is_accepted(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    cfg = (FIX / "m11_config.mk").read_text()
+    m10 = make_kit(root, "t_m10_arm", cfg.replace("MAX_ROUTING_LAYER = M11", "MAX_ROUTING_LAYER = M10"), grt=False)
+    assert run(m10, exc, unit="t_m10_arm") == 2 and "M11 arms only" in capsys.readouterr().err
+    m9 = make_kit(root, "t_m9_arm", cfg.replace("MAX_ROUTING_LAYER = M11", "MAX_ROUTING_LAYER = M9"), grt=False)
+    assert run(m9, exc, unit="t_m9_arm") == 2 and "REFUSED (STACK13)" in capsys.readouterr().err
+    plain = make_kit(root, "t_plain_arm", "export MAX_ROUTING_LAYER = M11\n", grt=False)             # M11 but no stack13 block
+    assert run(plain, exc, unit="t_plain_arm") == 2 and "REFUSED (STACK13)" in capsys.readouterr().err
+
+
+def test_unit_and_die_are_required_and_the_unit_must_be_a_token_of_the_kit(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc, unit="") == 2 and run(m11, exc, die="") == 2 and run(m11, exc, unit="not_a_token") == 2
+    assert not exc.read_text().endswith("%s\tM11" % NEW) and NEW not in {r.split("\t")[0] for r in exc.read_text().splitlines()}
+
+
+@pytest.mark.parametrize("flag", [["--provisional", "OWNER 12-18"], ["--owner-waiver", "OWNER 12-18"], ["--counted"], ["--supersede"], ["--m9-fail-cite", "/x:1"],
+                                  ["--final-host", "h"], ["--launch-host", "intel3"]])
+def test_it_does_not_combine_with_the_m9_waiver_or_counted_paths(unrouted, capsys, flag):
+    root, m11, exc, rules, tally = unrouted
+    before = exc.read_bytes()
+    assert run(m11, exc, *flag) == 2 and exc.read_bytes() == before and "does not combine" in capsys.readouterr().err
+
+
+def test_a_unit_that_already_has_a_row_gets_no_second_one(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    before = exc.read_bytes()
+    assert run(m11, exc) == 2 and exc.read_bytes() == before
+
+
+def test_the_row_counts_nothing_in_the_tally(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import tally_marks
+    assert NEW not in {u for u, *_ in tally_marks.m10_m11_exceptions(exc.parent)}
+
+
+def test_the_m9_kit_is_still_required_without_the_flag(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    with pytest.raises(SystemExit) as e:
+        X.main(["add", "--kit", str(m11), "--coord-ref", "C", "--file", str(exc), "--provisional", "OWNER 12-18", "--unit", NEW])
+    assert e.value.code == 2
