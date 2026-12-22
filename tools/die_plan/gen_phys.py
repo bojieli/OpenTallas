@@ -2838,6 +2838,18 @@ def core_tap_ff_sdc(P, tn):
     return "".join(lines)
 
 
+def ff_overlay_text(P, tn):
+    """the FF corner overlay core_taps_ff.sdc of the type.  SIGN-QC-REST 12-22: a comment-only overlay made the FF sign-off use the TT early delivery
+    (cbn_q11__cl5cc92dfe: -568.1 instead of -455.57 on clk_c0..c3), so a type with early core taps / edge clocks / tap offsets whose overlay holds no
+    command (or, with early core taps, no set_clock_latency) is an error here, never a file."""
+    text = core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff")
+    if not any(l.strip() and not l.lstrip().startswith("#") for l in text.splitlines()) or (
+            core_tap_rows(P, tn) and "set_clock_latency" not in text):
+        raise ValueError(f"gen_phys: {tn}: the FF core-tap overlay core_taps_ff.sdc has no clock latency although the type has early core taps / edge clocks / "
+                         "tap offsets: refusing to write it (the FF sign-off would use the TT early delivery)")
+    return text
+
+
 def edge_clock_pins(P, tn):
     """[(port, x, y, period_mult)]: the type's PHY-edge clocks (schema clock.edge_clocks), snapped like taps."""
     return [(e["port"],) + _snap_tap(P, *e["tap_um"]) + (int(e.get("period_mult", 1)),)
@@ -10046,7 +10058,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     (kd / "make_tracks.tcl").write_text(make_tracks_tcl(P))
     (kd / "constraint.sdc").write_text(sdc(P, tn, pins))
     if core_tap_rows(P, tn) or edge_clock_latency(P, tn) or tap_offset_table(P, tn):
-        (kd / "core_taps_ff.sdc").write_text(core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff"))
+        ff_overlay = ff_overlay_text(P, tn)
+        (kd / "core_taps_ff.sdc").write_text(ff_overlay)
     ioh = io_hold_tcl(P, tn)            # IO-HOLD option A: per-port min input delays for the hold_gate / sign-off overlays
     if ioh:
         (kd / "io_hold.tcl").write_text(ioh)
