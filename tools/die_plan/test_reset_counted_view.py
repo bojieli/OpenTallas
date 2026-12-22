@@ -209,3 +209,84 @@ def test_bound_top_agreement_lists_every_differing_edge(tmp_path, capsys):
     q = plan()
     rep = DT.reset_bound_agreement(q, RR.network(q), AN.Top(moved))
     assert [d[:2] for d in rep["differ"]] == [["pa.arst_n", "pm1.rst_o_1"]] and rep["counted_differ"] == 0
+
+
+def twin_output_views(tmp_path):
+    """mid is built with a third output on its east face, as near to pb as rst_o_0 (coll_f4 -> native59 / tt_ctlm)"""
+    views = built_views(tmp_path)
+    mod = plan().types["mid"]["module"]
+    extra = "".join(f"  PIN {n}\n    DIRECTION OUTPUT ;\n    USE SIGNAL ;\n    PORT\n      LAYER M7 ;\n"
+                    f"        RECT {x - .016:.4f} 755.7840 {x + .016:.4f} 756.2160 ;\n    END\n  END {n}\n"
+                    for n, x in (("rst_o_2", 854.88), ("start_o_2", 852.72)))
+    views["mid"].write_text(views["mid"].read_text().replace("END " + mod, extra + "END " + mod))
+    return views
+
+
+def route_text(p):
+    bits = {}
+    for tn in p.types:
+        bits[tn] = {}
+        for bus, bit, *_ in DT.gen_phys.type_pins(p, tn):
+            bits[tn][bus] = max(bits[tn].get(bus, 0), bit + 1)
+    return DT.route_netlist(p, bits, channel_nets=False, reset_infra=True)[0]
+
+
+def test_bound_top_output_number_wins_over_an_equal_free_choice(tmp_path):
+    views = twin_output_views(tmp_path)
+    free = plan()
+    RT.install_counted_view_pins(free, views)
+    assert RT.wf_plan(free)["parts"]["pb"]["source"] == "pm2.rst_o_0"         # the free solve's pick of the two
+    # the bound top of the built die feeds pb from the OTHER output
+    ref = plan()
+    RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})
+    bound = AN.Top(route_text(ref))
+    assert DT.bound_reset_sources(plan(), bound) == {"pa": ("pm1", 1), "pb": ("pm2", 2), "pm1": ("pm2", 1)}
+    p = plan()
+    DT.install_counted_views(p, views, bound)
+    w = RT.wf_plan(p)
+    assert w["parts"]["pb"]["source"] == "pm2.rst_o_2" and not w["unreachable"] and not w["long_hops"]
+    n = RR.network(p)
+    assert n["bindings"]["pb"]["arst_n"] == "rstw_pm2_rst_o_2" and n["bindings"]["pb"]["start_i"] == "stw_pm2_start_o_2"
+    rep = DT.reset_bound_agreement(p, n, bound)
+    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6
+    # same signal, same depth: either output releases pb at the same cycle; the bound choice is still the one emitted
+    assert w["parts"]["pb"]["release"] == RT.wf_plan(free)["parts"]["pb"]["release"]
+    assert w["parts"]["pb"]["hop_um"] == RT.wf_plan(free)["parts"]["pb"]["hop_um"]
+
+
+def test_the_swapped_pair_is_red(tmp_path):
+    """mutation of the case above: the solve left free (the two outputs swapped against the bound top) stops by name"""
+    views = twin_output_views(tmp_path)
+    ref = plan()
+    RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})
+    bound = AN.Top(route_text(ref))
+    free = plan()
+    RT.install_counted_view_pins(free, views)
+    with pytest.raises(ValueError, match=r"differs from the bound top on 2 edges of counted blocks.*"
+                                         r"pb\.arst_n takes pm2\.rst_o_0 .*pb\.start_i takes pm2\.start_o_0"):
+        DT.reset_bound_agreement(free, RR.network(free), bound)
+
+
+def test_bound_source_out_of_the_hop_stops_by_name_and_is_never_replaced(tmp_path):
+    views = built_views(tmp_path)
+    p = plan()
+    RT.install_counted_view_pins(p, views, {"pa": ("pm2", 0)})
+    with pytest.raises(ValueError, match=r"no legal reset source for pa \(src\): nearest source pm2\.rst_o_0 is"):
+        RR.network(p)
+
+
+def test_bound_source_only_binds_outputs_a_counted_block_has(tmp_path):
+    views = built_views(tmp_path)
+    del views["mid"]                                  # mid is a plan abstract: its consumers are solved freely
+    p = plan()
+    RT.install_counted_view_pins(p, views, {"pb": ("pm2", 7), "pa": ("pm1", 0)})
+    assert p._counted_bound_sources == {}
+    assert net(p) == net(plan())
+
+
+def test_plan_parent_pin_against_the_bound_source_stops_by_name(tmp_path):
+    views = twin_output_views(tmp_path)
+    p = plan(parent_pins={"pb": "pm1"})
+    RT.install_counted_view_pins(p, views, {"pb": ("pm2", 2)})
+    with pytest.raises(RT.ResetError, match=r"reset.parent_pins pb: pm1 contradicts the bound top's source pm2.rst_o_2"):
+        RT.wf_plan(p)

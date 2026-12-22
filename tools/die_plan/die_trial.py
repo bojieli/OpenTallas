@@ -5243,12 +5243,47 @@ def netlist_gate(P, type_bits, out, rv, bound_top=None, **infra):
     return {k: v for k, v in rep.items() if k != "mismatch_examples"}
 
 
-def install_counted_views(P, view_ok):
+def _bound_relay_d(bound):
+    """{bound net of a registered die reset / START relay's q: bound net of its d} (u_rstw_rl_* / u_stw_rl_*)"""
+    return {bound.bit(inst, "q"): bound.bit(inst, "d") for (inst, port) in list(bound.pins)
+            if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
+
+
+def bound_reset_sources(P, bound):
+    """{consumer part: (source part, k)}: the rst_o_<k> that drives each part's arst_n in the bound die top (die relays
+    walked back).  A consumer the bound top drives from anything else (the die reset, an open pin) is not listed."""
+    name = {sv(n): n for n in P.parts}
+    driver = {}
+    for (inst, port) in list(bound.pins):
+        m = re.fullmatch(r"rst_o_(\d+)", port)
+        if m and inst in name and bound.bit(inst, port) is not None:
+            driver[bound.bit(inst, port)] = (name[inst], int(m.group(1)))
+    relay_d = _bound_relay_d(bound)
+    out = {}
+    for n in sorted(P.parts):
+        a = bound.bit(sv(n), "arst_n")
+        for _ in range(len(relay_d)):
+            if a in driver or a not in relay_d:
+                break
+            a = relay_d[a]
+        if a in driver and driver[a][0] != n:
+            out[n] = driver[a]
+    return out
+
+
+def install_counted_views(P, view_ok, bound_top=None):
     """QC-RESET-PINS 12-22: tell the reset wavefront which types the kit takes as built (closed views), BEFORE the first
-    solve, so it drives the die only from reset / START outputs those blocks really have
+    solve, so it drives the die only from reset / START outputs those blocks really have, and wherever the bound die
+    top (bound_top: path or abut_netlist.Top) connects a counted block's output, from exactly that output
     (reset_tree.install_counted_view_pins).  -> {type: {view, rst_o, start_o}} for kit.json."""
     import reset_tree as RT
-    rows = RT.install_counted_view_pins(P, view_ok)
+    sources = None
+    if bound_top is not None and view_ok and RT.wavefront(P):
+        if isinstance(bound_top, (str, Path)):
+            import abut_netlist
+            bound_top = abut_netlist.Top(Path(bound_top).read_text())
+        sources = bound_reset_sources(P, bound_top)
+    rows = RT.install_counted_view_pins(P, view_ok, sources)
     return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"])) for tn, r in sorted(rows.items())}
 
 
@@ -5266,10 +5301,7 @@ def reset_bound_agreement(P, reset, bound):
              if "start_i" in reset["bindings"].get(c, {})]
     same = opened = 0
     differ = []
-    relay_d = {}                             # bound net of a die relay's q -> bound net of its d
-    for (inst, port) in list(bound.pins):
-        if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_")):
-            relay_d[bound.bit(inst, "q")] = bound.bit(inst, "d")
+    relay_d = _bound_relay_d(bound)          # bound net of a die relay's q -> bound net of its d
     for child, cpin, parent, ppin in rows:
         a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), ppin)
         for _ in range(len(relay_d)):
@@ -5326,7 +5358,7 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
             raise SystemExit(f"route-netlist: closed views of the kit are gone ({', '.join(gone[:8])}): pass --views")
     else:
         view_ok = {}
-    counted = install_counted_views(P, view_ok)
+    counted = install_counted_views(P, view_ok, bound_top if form == "abut" else None)
     type_bits = {}
     for tn in P.types:
         bits = defaultdict(int)
@@ -7014,7 +7046,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
-    counted_views = install_counted_views(P, view_ok)      # before the first reset solve (landing network, abstracts)
+    counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
+        P, view_ok, bound_top if netlist_form == "abut" else None)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
     landing = None
     if landing_infra:

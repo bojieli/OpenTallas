@@ -1352,14 +1352,19 @@ def _view_reset_pins(text, name):
     return out
 
 
-def install_counted_view_pins(P, views):
+def install_counted_view_pins(P, views, bound_sources=None):
     """QC-RESET-PINS 12-22.  views {type: counted view LEF path}: the die kit takes these blocks as built, so the die
     reset wavefront must use the reset / START pins they REALLY have, never the pins a fresh plan solve would give them.
     For every soft type of a wavefront plan in `views` the solve then takes
       * the view's arst_n as the type's only reset entry,
       * the view's rst_o_<k> as the type's only reset outputs, under their real names (an unused one stays a pin),
       * the view's start_i / start_o_<k> as its START pins,
-    and solves the die again with these drivers (wf_solve).  A view the solve cannot represent stops by name
+    and solves the die again with these drivers (wf_solve).
+    bound_sources {consumer part: (source part, k)} = the bound die top's reset connections (die_trial.bound_reset_sources).
+    The connections of a built block are fixed: wherever the bound top feeds a consumer from rst_o_<k> of a part whose
+    type has a counted view with that output, the solve takes exactly that parent and that output number (it is
+    pinned like reset.parent_pins, and no fallback may move it); every other consumer is solved freely.  A bound
+    source out of the hop leaves the consumer without a legal source (named stop).  A view the solve cannot represent stops by name
     (ResetError): no arst_n, rst_o_<k> not numbered 0..n-1, a reset pin declared twice or without shape, a type that
     also has named boundary roles.  A consumer left without a legal real source stops by name in reset_route.network.
     No view installed (every other caller, every plan without closed views): nothing here is read and every result
@@ -1386,8 +1391,26 @@ def install_counted_view_pins(P, views):
                         start_o={int(n.rsplit("_", 1)[1]): xy for n, xy in pins.items() if n.startswith("start_o_")})
     if rows:
         P._counted_view_reset_pins = rows
+        P._counted_bound_sources = {
+            p: (q, int(k)) for p, (q, k) in sorted((bound_sources or {}).items())
+            if p in P.parts and q in P.parts and P.parts[q]["type"] in rows and 0 <= int(k) < len(rows[P.parts[q]["type"]]["rst_o"])}
         P.__dict__.pop("_reset_tree_cache", None)
     return rows
+
+
+def _bound_parent_pins(P):
+    """{consumer: [parent, face site]} the bound top's sources at counted blocks (install_counted_view_pins); a plan
+    reset.parent_pins entry that names another parent or site for such a consumer is a contradiction (ResetError)."""
+    out = {}
+    plan = P.reset.get("parent_pins") or {}
+    for p, (q, k) in getattr(P, "_counted_bound_sources", {}).items():
+        pin = [q, _counted_out_sites(P, P.parts[q]["type"])[k]]
+        old = plan.get(p)
+        if old is not None and (old != q if isinstance(old, str) else list(old) != pin):
+            raise ResetError(f"reset.parent_pins {p}: {old} contradicts the bound top's source {q}.rst_o_{k} "
+                             f"(face site {pin[1]}) of a counted block")
+        out[p] = pin
+    return out
 
 
 def _counted_out_sites(P, tn):
@@ -2373,6 +2396,8 @@ def _wf_solve_once(P):
     # an untouched type that no instance uses any more, so the type's tree stays as signed.
     pins = dict(P.reset.get("parent_pins") or {})
     pins.update(cache.get("column_parent", {}))            # column instances: parent chosen by geometry (wf_solve)
+    bound_pins = _bound_parent_pins(P)                     # counted blocks: the bound top's parent and output, as given
+    pins.update(bound_pins)
     pinned = lambda p, rows: (rows if p not in pins else [r for r in rows if r[0] == pins[p]] if isinstance(pins[p], str)
                               else [r for r in rows if r[0] == pins[p][0] and r[1] == pins[p][1]])
     for p in soft:
@@ -2469,6 +2494,8 @@ def _wf_solve_once(P):
         # Strict roles may be descendants of declared die-relay bridges.
         # Preserve only the exact eligible direct edge here; wf_plan still
         # qualifies the physical bridge, root reachability and release ages.
+        if p in bound_pins:                  # never another source than the bound one; too far = named stop later
+            return bound_pins[p] == [q, j]
         return p not in strict or (pins[p] == [q, j] and span <= hp + 1e-6)
 
     if P.reset.get("attach_order", "alphabetical") == "nearest":
