@@ -49,6 +49,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import anchor_tol_allow as AT  # ANCHOR-TOL-ALLOW 12-22
 import reset_anchor as RA  # noqa: E402
 
 TAP = re.compile(r"^clk_t\d+$")
@@ -751,12 +752,14 @@ def write_origin_raw(new_raw, names, plan_dir=None):
 
 def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False, tree_fn=None, groups_fn=None, tol_um=None,
                ported_fn=RA.ported, resets="resel", resel_fn=None, adopt=True, keep_xy=True, max_um=405.0, ident_fn=None,
-               bound_rtl=None, bound_old=True):
+               bound_rtl=None, bound_old=True, tol_allow=None, plan_sha12=None):
     """rewrite new_raw in place.  resets: 'resel' (street_rule.reset_resel: raw exports, pin sources, START stages, local
     resets) or 'anchor' (reset_anchor record on the OLD tree + resolve on the NEW tree: START stages / local resets only).
     tree_fn(raw, tn) -> reset tree (anchor mode), groups_fn(raw, tn) -> tap groups, resel_fn(old, new, names, dir):
     injectable for tests.  bound_old (default): anchor mode takes the OLD identity from bound_old_tree (bound_rtl DIR / the OLD
-    plan's reset_tree_anchor) before tree_fn(old_raw, tn); receipt old_tree = {type: source}.  -> receipt dict."""
+    plan's reset_tree_anchor) before tree_fn(old_raw, tn); receipt old_tree = {type: source}.
+    ANCHOR-TOL-ALLOW 12-22 (COORD A1): anchor mode takes the tolerance from the BASE plan; the CANDIDATE plan's own anchor tol_um counts ONLY for a
+    (type, tol, plan sha12) triple of tol_allow (the parsed hub list, anchor_tol_allow.parse / load_hub; plan_sha12 = the candidate plan FILE's) -- see anchor_tol_allow.  -> receipt dict."""
     import schema
     plans = {}
 
@@ -887,6 +890,11 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         if tol is None:
             import reset_tree as RT
             tol = RT.relay_um(plan(old_raw))
+        cand_tol = ((t_new.get("clock") or {}).get(RA.KEY) or {}).get("tol_um")       # the candidate's own anchor tolerance, read BEFORE the record below overwrites that anchor
+        base_tol = tol
+        tol, note = AT.effective_tol(tn, base_tol, cand_tol, plan_sha12, tol_allow)
+        if note:
+            rec.setdefault("anchor_tol_allow", []).append(dict(type=tn, was=base_tol, now=tol, note=note))
         src = bound_old_tree(tn, t_old, bound_rtl) if bound_old else None
         rec["old_tree"][tn] = src[0] if src else "rebuilt"
         t_new["clock"][RA.KEY] = RA.record(t_new, src[1] if src else tree_fn(old_raw, tn), root, tol)
@@ -896,7 +904,8 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         if not keep_anchor:
             del t_new["clock"][RA.KEY]
             if (t_old.get("clock") or {}).get(RA.KEY):
-                t_new["clock"][RA.KEY] = t_old["clock"][RA.KEY]
+                # an allowlisted raise stays on the written anchor: the bind reads THIS key (reset_anchor.resolve), so gate and bind judge the same tolerance
+                t_new["clock"][RA.KEY] = dict(t_old["clock"][RA.KEY], tol_um=tol) if note else t_old["clock"][RA.KEY]
     rstnode_finish(new_raw, rn_maps, rn_trees, rec)
     rec["anchors"] = rerecord_anchors(old_raw, new_raw, names, root, tree_fn, _relay_um)
     return rec
@@ -946,6 +955,13 @@ def remap_plan(old_raw, new_raw, root, plan_dir, types=None, *a, origin_raw=Fals
     return rec
 
 
+def cli_tol_allow(new_path):
+    """-> (rows, plan_sha12) for the CLI: the hub's ANCHOR-TOL-ALLOW list (a fixed hub path, empty on every other host; no flag, no environment variable) and the sha12 of the CANDIDATE plan file"""
+    import hashlib
+    import time
+    return AT.load_hub(time.time()), hashlib.sha256(Path(new_path).read_bytes()).hexdigest()[:12]
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -973,8 +989,10 @@ def main(argv):
     a.root = a.root or os.environ.get("OT_REPO_ROOT") or str(Path(__file__).resolve().parents[2])
     old = json.loads(Path(a.old).read_text())
     new = json.loads(Path(a.new).read_text())
+    tol_allow, plan_sha12 = cli_tol_allow(a.new)
     rec = remap_plan(old, new, a.root, Path(a.new).parent, set(filter(None, a.types.split(","))), a.keep_anchor,
-                     resets=a.resets, adopt=not a.no_adopt, keep_xy=not a.move_pins, bound_rtl=a.bound_rtl, bound_old=not a.rebuilt_old, origin_raw=a.origin_raw)
+                     resets=a.resets, adopt=not a.no_adopt, keep_xy=not a.move_pins, bound_rtl=a.bound_rtl, bound_old=not a.rebuilt_old, origin_raw=a.origin_raw,
+                     tol_allow=tol_allow, plan_sha12=plan_sha12)
     Path(a.out).write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n")
     if a.receipt:
         Path(a.receipt).write_text(json.dumps(rec, indent=1) + "\n")
@@ -994,6 +1012,8 @@ def main(argv):
         print(f"  reset {r['type']}: " + json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in r.items() if k != 'type'}))
         for where, name in (r["kept"] if isinstance(r.get("kept"), list) else []):   # anchor-mode receipts carry kept = a count
             print(f"  kept {r['type']}: {where} = {name} (not a relay of the OLD tree)")
+    for r in rec.get("anchor_tol_allow") or []:
+        print(f"  ANCHOR-TOL-ALLOW {r['type']}: {r['note']}")
     if rec.get("old_tree"):
         import collections
         print("  old tree source (anchor mode): " + json.dumps(dict(collections.Counter(rec["old_tree"].values()))))
