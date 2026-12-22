@@ -166,7 +166,10 @@ class HashCache:
 
     def __init__(self, store, path=None):
         p = path or os.environ.get("OT_CAS_HASH_DB") or os.path.join(store, "index", "hash.sqlite")
-        self.slow_ms = float(os.environ.get("OT_CAS_HASH_SLOW_MS", "20"))
+        try:
+            self.slow_ms = float(os.environ.get("OT_CAS_HASH_SLOW_MS", "20"))
+        except ValueError:                           # a malformed value must never stop the action cache: the default
+            self.slow_ms = 20.0
         self.n_slow = 0
         self.t_slow = 0.0
         self.disabled = ""
