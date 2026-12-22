@@ -186,3 +186,14 @@ def test_two_stubs_20_nm_apart_through_the_writer_split_and_the_refusal_names_th
     many = [(f"t_{i}__clk_t3", 10.116, 20.868, "pa", "clk_t3", i) for i in range(12)]
     with pytest.raises(ValueError, match="refused by: another tap stub within M8 spacing"):
         lines(many)
+
+
+def test_main_passes_the_switch_on():
+    """AST: the CLI main() copies a.tap_stub_on_terminal into globals()["TAP_STUB_ON_TERMINAL"] (removing it leaves the flag inert)"""
+    import ast, pathlib
+    tree = ast.parse(pathlib.Path(DT.__file__).read_text())
+    hits = [n for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Subscript)
+            and isinstance(n.targets[0].value, ast.Call) and getattr(n.targets[0].value.func, "id", "") == "globals"
+            and getattr(n.targets[0].slice, "value", None) == "TAP_STUB_ON_TERMINAL"
+            and isinstance(n.value, ast.Attribute) and n.value.attr == "tap_stub_on_terminal"]
+    assert len(hits) == 1
