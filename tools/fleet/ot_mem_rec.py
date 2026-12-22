@@ -2,7 +2,7 @@
 """ot_mem_rec.py: READ-ONLY memory curves of the ot-run jobs of this host (COORD 12-22: without curves nobody can judge a ramp-release rule).
 Every INTERVAL seconds (30) one line per job scope oth-*.scope: ts, unit, class, declared_gb, current_mb (memory.current), peak_mb (memory.peak),
 scope age s, to DIR/mem-YYYYMMDD.tsv (rotated daily by the file name; the oldest day files go first when the directory is over MAX_MB, 50 by default).
-The class and the declared size come from the admission ledger (DIR_HEAVY/ledger.tsv); a unit not in it gets class '-'.  It only reads /sys/fs/cgroup and the ledger and
+The class (ledger col 5: ordinary/die/..) and the declared size come from the admission ledger (DIR_HEAVY/ledger.tsv); a unit not in it gets class '-'.  It only reads /sys/fs/cgroup and the ledger and
 writes its own files; it never signals, stops or limits anything.  usage: ot_mem_rec.py [--once] [--dir D] [--interval S] [--cgroup ROOT] [--ledger F]"""
 import glob
 import os
@@ -15,17 +15,20 @@ OUT = os.environ.get("OT_MEM_REC_DIR", "/var/tmp/ot-mem-rec")
 CGROUP = os.environ.get("OT_MEM_REC_CGROUP", f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service/app.slice")
 
 
+LEDGER_TAIL = 16 << 20      # a job's ledger line is written once at admission; a long job's line may be far back
+
+
 def ledger(path):
-    """{unit: (class, declared_gb)} from the tail of the ledger"""
+    """{unit: (class, declared_gb, command)} from the tail of the ledger.  Ledger line: ts, unit, declared_gb, COMMAND (script[:target]), CLASS (ordinary/die/...), expiry."""
     out = {}
     try:
         with open(path, "rb") as f:
             f.seek(0, 2)
-            f.seek(max(0, f.tell() - (1 << 20)))
+            f.seek(max(0, f.tell() - LEDGER_TAIL))
             for ln in f.read().decode("latin1").splitlines():
                 p = ln.split("\t")
-                if len(p) >= 4:
-                    out[p[1]] = (p[3], p[2])
+                if len(p) >= 5:
+                    out[p[1]] = (p[4], p[2], p[3])
     except OSError:
         pass
     return out
@@ -50,8 +53,8 @@ def sample(cgroup, led, now):
             age = int(now - os.stat(d).st_mtime)
         except OSError:
             age = -1
-        cls, dec = led.get(unit, ("-", "-"))
-        rows.append("\t".join((str(int(now)), unit, cls, dec, str(int(cur) >> 20), str(int(peak) >> 20) if peak and peak.isdigit() else "-", str(age))))
+        cls, dec, cmd = led.get(unit, ("-", "-", "-"))
+        rows.append("\t".join((str(int(now)), unit, cls, dec, str(int(cur) >> 20), str(int(peak) >> 20) if peak and peak.isdigit() else "-", str(age), cmd)))
     return rows
 
 
@@ -73,16 +76,22 @@ def once(out=OUT, cgroup=CGROUP, ledger_path=None, now=None, max_mb=MAX_MB):
 
 
 def main(argv):
-    a = dict(zip(argv[::2], argv[1::2])) if "--once" not in argv else dict(zip([x for x in argv if x != "--once"][::2], [x for x in argv if x != "--once"][1::2]))
-    out, cg, led, iv = a.get("--dir", OUT), a.get("--cgroup", CGROUP), a.get("--ledger"), float(a.get("--interval", "30"))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--once", action="store_true")
+    ap.add_argument("--dir", default=OUT)
+    ap.add_argument("--cgroup", default=CGROUP)
+    ap.add_argument("--ledger")
+    ap.add_argument("--interval", type=float, default=30)
+    a = ap.parse_args(argv)
     while True:
         try:
-            once(out, cg, led)
+            once(a.dir, a.cgroup, a.ledger)
         except OSError as e:
             print("ot_mem_rec:", e, file=sys.stderr)
-        if "--once" in argv:
+        if a.once:
             return 0
-        time.sleep(iv)
+        time.sleep(a.interval)
 
 
 if __name__ == "__main__":

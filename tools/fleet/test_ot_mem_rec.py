@@ -12,12 +12,19 @@ def scope(root, unit, cur, peak):
 def test_one_line_per_job_scope_with_class_and_ask(tmp_path):
     cg = tmp_path / "cg"; cg.mkdir()
     scope(cg, "oth-ubuntu-1-100", 1500, 2000); scope(cg, "oth-ubuntu-2-200", 30, 31); scope(cg, "other-thing", 5, 5)
-    led = tmp_path / "ledger.tsv"; led.write_text("1\toth-ubuntu-1-100\t128\ta5d.sh:x\tordinary\t99\n")
+    led = tmp_path / "ledger.tsv"; led.write_text("1\toth-ubuntu-1-100\t128\ta5d.sh:x\tdie\t99\n")
     n = M.once(str(tmp_path / "o"), str(cg), str(led), now=1_800_000_000)
     lines = next((tmp_path / "o").glob("mem-*.tsv")).read_text().splitlines()
     assert n == 2 and len(lines) == 2
     f = lines[0].split("\t")
-    assert f[1:6] == ["oth-ubuntu-1-100", "a5d.sh:x", "128", "1500", "2000"] and lines[1].split("\t")[2] == "-"
+    assert f[1:6] == ["oth-ubuntu-1-100", "die", "128", "1500", "2000"] and f[7] == "a5d.sh:x" and lines[1].split("\t")[2] == "-"
+
+
+def test_old_job_line_far_back_in_a_big_ledger_is_found(tmp_path):
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-old", 1, 1)
+    led = tmp_path / "l.tsv"; led.write_text("1\toth-old\t8\tx.sh:t\tordinary\t9\n" + "2\toth-z\t1\ty\tordinary\t9\n" * 100000)
+    M.once(str(tmp_path / "o"), str(cg), str(led), now=1_800_000_000)
+    assert next((tmp_path / "o").glob("mem-*.tsv")).read_text().split("\t")[2] == "ordinary"
 
 
 def test_daily_file_name_and_appends(tmp_path):
