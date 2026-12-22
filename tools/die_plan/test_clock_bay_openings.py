@@ -112,3 +112,70 @@ def test_margin_widens_every_opening_in_x_only():
     assert BO.widen([(1000, 5, 2620, 275)], 200) == [(800, 5, 2820, 275)]
     assert BO.widen([(100, 5, 300, 275)], 200) == [(0, 5, 500, 275)]
     assert BO.widen([(1, 2, 3, 4)], 0) == [(1, 2, 3, 4)]
+
+
+# ---- DIE-S81 12-22: landing halo (die_trial --bay-halo); off = byte-identical -------------------------------------------------
+def _halo(on):
+    O.set_halo(on)
+
+
+def test_halo_off_is_byte_identical(tmp_path):
+    m = wires(tmp_path)
+    bays = [(x, 0) for x in (0, 1620, 3780) if m.free(x, 0)]
+    base = O.openings(m, bays)
+    _halo(False)
+    assert O.HALO_NM is None and O.openings(m, bays) == base
+    _halo(True)
+    try:
+        assert O.openings(m, bays) != base                        # the switch does something
+    finally:
+        _halo(False)
+    assert O.openings(m, bays) == base
+
+
+def test_halo_grows_columns_by_layer_spacing_and_leaves_the_body(tmp_path):
+    m = wires(tmp_path)
+    bays = [(x, 0) for x in (0, 1620) if m.free(x, 0)]
+    base = O.openings(m, bays)
+    _halo(True)
+    try:
+        got = O.openings(m, bays)
+    finally:
+        _halo(False)
+    assert got["M1"] == base["M1"] and got["M2"] == base["M2"]
+    for L in ("M3", "M4", "M5", "M6", "M7", "M8", "M9"):
+        h = O.SPACING_HALO_NM[L]
+        assert got[L] == [O.grow(r, h) for r in base[L]], L
+    assert O.SPACING_HALO_NM["M5"] == 72 and O.SPACING_HALO_NM["M9"] == 40
+
+
+def test_halo_refuses_a_column_with_real_block_metal_in_the_halo(tmp_path):
+    m = wires(tmp_path)
+    x = next(x for x in (0, 1620, 3780, 5994) if m.free(x, 0))
+    far = (x + 100000, 0, x + 100100, 100)
+    c = O.Columns(m, {"M5": [far]})(x, 0)[0]
+    near = (c[2] + 30, c[1], c[2] + 60, c[3])                    # real metal 30 nm beside the column: legal spacing 24, halo 72
+    blocked = {"M5": [near, far]}
+    assert c in O.Columns(m, blocked)(x, 0)                      # without the halo the column is still taken
+    _halo(True)
+    try:
+        got = O.Columns(m, blocked)(x, 0)
+        assert c not in got                                      # with it: another column, or none
+        op = O.openings(m, [(x, 0)], columns=O.Columns(m, blocked)) if got else {"M5": []}
+        assert not any(overlap(o, near) for o in op["M5"])       # the opening never covers the planted metal
+    finally:
+        _halo(False)
+
+
+def test_halo_access_counts_real_metal_in_the_halo(tmp_path):
+    m = wires(tmp_path)
+    x = next(x for x in (0, 1620, 3780, 5994) if m.free(x, 270))
+    # two bands 10 nm below / above the bay (columns y 270..540): every column is within 72 nm of one, none is touched
+    final = {"M5": [(x - 100, 250, x + 1720, 260), (x - 100, 550, x + 1720, 560)]}
+    a0 = O.access(m, [(x, 270)], final)
+    _halo(True)
+    try:
+        a1 = O.access(m, [(x, 270)], final)
+    finally:
+        _halo(False)
+    assert a0["two"] == 1 and a1["two"] == 0 and a1["none"] == 1

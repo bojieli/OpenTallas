@@ -22,6 +22,24 @@ MERGE_GAP_NM = 20000
 # QC-DIE 12-09: the router's via enclosure and pin-access via are wider than the exact cell body / via column; every rect of an
 # opening grows by this much in x on each side (stand-in cover only: the real block metal is added after the cut).  0 = exact.
 OPEN_MARGIN_NM = int(os.environ.get("OT_BAY_OPEN_MARGIN_NM", "0"))
+# DIE-S81 12-22 (a5c tiles t6_5 / t6_6: 271 of 272 die-clock M4-M7 residue rows sit at a die repeater landing, 219 overlap or touch
+# block cover beside the 0.162 x 0.180 um column): the router's landing pad needs the layer's SPACING around the column.  OFF by
+# default (HALO_NM None: output byte-identical); die_trial --bay-halo sets it.  Values nm, stack13.lef: wide-metal (width >= 25 / 33 nm)
+# spacing 72 on M4-M7, 40 on M8 / M9, 62 on M10 / M11; M3 36 (its LEF58 table was not read: the pitch is used); M12-M14 thick 360.
+SPACING_HALO_NM = {"M3": 36, "M4": 72, "M5": 72, "M6": 72, "M7": 72, "M8": 40, "M9": 40, "M10": 62, "M11": 62,
+                   "M12": 360, "M13": 360, "M14": 360}
+HALO_NM = None
+
+
+def set_halo(on=True, table=None):
+    """switch the landing halo on (table {layer: nm}, default SPACING_HALO_NM) or off"""
+    global HALO_NM
+    HALO_NM = dict(table or SPACING_HALO_NM) if on else None
+
+
+def grow(r, nm):
+    """r grown by nm on all four sides (never below 0)"""
+    return (max(0, r[0] - nm), max(0, r[1] - nm), r[2] + nm, r[3] + nm)
 
 
 def _run_of(runs, starts, x):
@@ -75,6 +93,9 @@ class Columns:
         import block_metal as BM
         self.bm, self.cache, self.n = bm, {}, n
         self.idx = [BM.Index(rs) for L, rs in (blocked or {}).items() if L in COLUMN_LAYERS and rs]
+        # halo on: a column is only chosen when the layer-spacing halo around it holds no real block metal either (else the
+        # bay's other column, or no column: the opening would sit on real metal)
+        self.hidx = {L: BM.Index(rs) for L, rs in (blocked or {}).items() if HALO_NM and L in HALO_NM and rs}
 
     def __call__(self, x, y):
         got = self.cache.get((x, y))
@@ -84,6 +105,8 @@ class Columns:
                 if got and c[0] < got[-1][2]:
                     continue
                 if any(True for i in self.idx for _ in i.near(c)):
+                    continue
+                if any(True for L, i in self.hidx.items() for _ in i.near(grow(c, HALO_NM[L]))):
                     continue
                 got.append(c)
                 if len(got) == self.n:
@@ -126,6 +149,9 @@ def openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None, margin_nm=None):
     """{layer: [rect nm]} for the used bays [(x, y)] of one type"""
     m = OPEN_MARGIN_NM if margin_nm is None else margin_nm
     body, cols = widen(body_openings(bm, bays, max_gap_nm), m), widen(column_openings(bm, bays, max_gap_nm, columns), m)
+    if HALO_NM:
+        return {**{L: body for L in BODY_LAYERS}, **{L: [grow(r, HALO_NM[L]) for r in cols] if L in HALO_NM else cols
+                                                      for L in COLUMN_LAYERS}}
     return {**{L: body for L in BODY_LAYERS}, **{L: cols for L in COLUMN_LAYERS}}
 
 
@@ -220,7 +246,7 @@ def access(bm, bays, final_obs, n=2):
         for c in sorted(bm.columns(x, y)):
             if got and c[0] < got[-1][2]:
                 continue
-            hit = next((L for L in COLUMN_LAYERS if not free(L, c)), None)
+            hit = next((L for L in COLUMN_LAYERS if not free(L, grow(c, HALO_NM[L]) if HALO_NM and L in HALO_NM else c)), None)
             if hit is None:
                 got.append(c)
                 if len(got) == n:

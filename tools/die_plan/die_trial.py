@@ -7380,6 +7380,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         for k in ("bays", "two", "one", "none", "body_blocked"):
             tot[k] += r["access"][k]
     rep["access_total"] = dict(tot)
+    if BO.HALO_NM:
+        rep["halo_nm"] = dict(BO.HALO_NM)
     if DIE_CELLS:
         ft = defaultdict(int)
         for r in rep["types"].values():
@@ -8298,6 +8300,10 @@ def main(argv=None):
                    help="CLKBAY opt-in (with --bay-maps): open each mapped type's abstract at the bays its die clock cells use, "
                         "only what the map proves free (M1/M2 body, two via columns above), then add --block-metal; writes "
                         "bay_openings.json (rectangle counts, bay access in the final abstract)")
+    k.add_argument("--bay-halo", action="store_true",
+                   help="with --bay-openings: grow the via-column openings M3..M14 by the layer spacing (clock_bay_openings."
+                        "SPACING_HALO_NM, wide-metal values) and choose only columns whose halo holds no real block metal "
+                        "(--block-metal); bay_openings.json records halo_nm.  Off: openings byte-identical to before")
     k.add_argument("--extra-taps", metavar="TSV",
                    help="CLKBAY: die-owned clock taps (tap_port t_<id>__<pin>, x_um, y_um, flops) as ordinary tree taps of the "
                         "region of the nearest block tap; tree.json marks them die_owned")
@@ -8765,6 +8771,11 @@ def main(argv=None):
         if strap_gate.get("stop"):
             print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
             return 2
+        if a.bay_halo:
+            if not a.bay_openings:
+                raise SystemExit("--bay-halo needs --bay-openings")
+            import clock_bay_openings as _BO
+            _BO.set_halo(True)
         try:
             m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                           a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
