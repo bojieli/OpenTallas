@@ -760,10 +760,20 @@ def test_thick_layers_need_1100_nm_clearance_for_spacing_but_not_for_one_shape_r
     assert T.load_box_judge([(G1, [m7]), (g_mid, [])])[0][("Metal Spacing", "M7", tuple(box))][0] == "ARTEFACT"
 
 
-@pytest.mark.parametrize("rule", ["Min Cut", "MinCut", "Lef58MinCut", "min-cut"])
+@pytest.mark.parametrize("rule", ["Min Cut", "MinCut", "Lef58MinCut", "min-cut", "Minimum Cut"])
 def test_min_cut_is_never_dismissed(rule):
     m = lbm(rule, "V8", ON_LINE)
     assert T.load_box_judge([(G1, [m]), (G2, [])])[0][(rule, "V8", tuple(ON_LINE))][0] == "NEVER"
+
+
+@pytest.mark.parametrize("length,want", [(1000, "ARTEFACT"), (1001, "NEVER")])
+def test_a_box_longer_than_1000_nm_is_never_dismissed(length, want):
+    # a long box crosses load-box lines in every pass: it stays real whatever the passes say
+    x0, y0 = ON_LINE[0], ON_LINE[1]
+    box = [x0, y0, x0 + 20, y0 + length]
+    m = lbm("Metal Spacing", "M4", box)
+    v = T.load_box_judge([(G1, [m]), (G2, [])])[0][("Metal Spacing", "M4", tuple(box))][0]
+    assert v == want
 
 
 def _plant():

@@ -50,6 +50,7 @@ LB_MT = 2000               # MTSAFEDIST of drt (drt-global.h): the load box of a
 LB_TOL = 60                # a false marker lies within this distance of a load-box line (99.92 % of 116,364 measured raw markers)
 LB_NEAR = 100              # "no marker there" = no marker on that layer within this distance of the box
 LB_CLEAR = 200             # the deciding pass must keep its lines at least this far away (M1 to M7)
+LB_LONG = 1000             # a marker box longer than this is never dismissed
 LB_CLEAR_HI = 1100         # ... and this far for spacing and cut rules on the thick layers, whose rule distances reach 1000 nm
 LB_HI_LAYERS = ("M8", "M9", "Pad", "V8", "V9")
 LB_LOCAL_RULES = ("Min Step", "Min Width", "Min Area", "Rect Only")       # rules that look at one shape only
@@ -101,7 +102,10 @@ def _lb_key(m):
 
 
 def _lb_never(m):
-    return m.get("box") is None or m.get("layer") is None or re.search(r"min\s*-?\s*cut", m["rule"], re.I) is not None
+    # no box or layer; a min-cut rule (the router names it "Minimum Cut"); a box longer than LB_LONG, which crosses lines in every pass
+    b = m.get("box")
+    return (b is None or m.get("layer") is None or re.search(r"min(imum)?\s*-?\s*cut", m["rule"], re.I) is not None
+            or max(b[2] - b[0], b[3] - b[1]) > LB_LONG)
 
 
 def _lb_clear(m):
@@ -536,7 +540,7 @@ def load_box_apply(rows, marks, grid, more):
     return dict(rule="dismiss only within %d nm of a load-box line of every reporting pass AND absent (no marker on the layer within %d nm) in a pass whose lines are >= clearance away"
                      % (LB_TOL, LB_NEAR),
                 mtsafedist_nm=LB_MT, tol_nm=LB_TOL, near_nm=LB_NEAR, clearance_nm={"M1-M7": LB_CLEAR, "M8/M9/Pad/V8/V9 spacing and cut rules": LB_CLEAR_HI},
-                never_dismissed=["min-cut rules", "markers without a box or layer"],
+                never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
                 passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
                 real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone)
 
