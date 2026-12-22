@@ -389,6 +389,7 @@ def test_signoff_runs_the_flow_after_the_pg_check_and_ships_the_modules():
     import signoff as S
     src = (HERE / "signoff.py").read_text()
     assert "result = DPF.ensure_die_pg(result, disc.get(\"kit\"), disc.get(\"odb\"), image, docker)" in src
+    assert "with rt_tree_env(rt_tree_of(__file__)):" in src
     assert {"die_pg_flow.py", "pic2.py", "die_pg_stack14.py"} <= set(S.OPTIONAL_SIGNOFF_BUNDLE)
 
 
@@ -775,3 +776,35 @@ def test_no_variable_searches_only_its_own_receipts_and_a_set_one_adds_the_rt_tr
     k = planted_kit(tmp_path)
     out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
     assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r (looked in" in out["die_pg_flow"][-1]       # fails by name, never silently
+
+
+def test_signoff_hands_its_own_rt_tree_to_the_flow(tmp_path, monkeypatch):
+    """signoff.py run from <rt>/<sha>/tools/die_plan exports that pinned sha dir as OT_RT_CURRENT for the flow (not the moving link); a kit copy has no rt tree: nothing is set and the flow fails by name"""
+    import signoff as S
+    sha = tmp_path / "rt" / "abc123"
+    (sha / "tools" / "die_plan").mkdir(parents=True)
+    os.symlink(sha, tmp_path / "rt" / "current")
+    f = sha / "tools" / "die_plan" / "signoff.py"
+    f.write_text("")
+    assert S.rt_tree_of(f) == str(sha.resolve())
+    assert S.rt_tree_of(tmp_path / "rt" / "current" / "tools" / "die_plan" / "signoff.py") == str(sha.resolve())     # through the link: still the sha dir
+    kit_copy = tmp_path / "kit" / "signoff.py"
+    kit_copy.parent.mkdir()
+    kit_copy.write_text("")
+    assert S.rt_tree_of(kit_copy) is None and S.rt_tree_of(HERE / "signoff.py") is None                              # kit copy, checkout
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    with S.rt_tree_env(S.rt_tree_of(f)):
+        assert os.environ["OT_RT_CURRENT"] == str(sha.resolve())
+        seen = [str(p) for p in DPF.receipt_sources()]
+    assert "OT_RT_CURRENT" not in os.environ and str(sha.resolve() / "tools" / "die_plan" / "supply_join") in seen
+    monkeypatch.setenv("OT_RT_CURRENT", "/caller/rt")                                                                # the caller's value wins and stays
+    with S.rt_tree_env(S.rt_tree_of(f)):
+        assert os.environ["OT_RT_CURRENT"] == "/caller/rt"
+    assert os.environ["OT_RT_CURRENT"] == "/caller/rt"
+    monkeypatch.delenv("OT_RT_CURRENT")
+    with S.rt_tree_env(S.rt_tree_of(kit_copy)):                                                                      # kit copy: nothing set, the flow names what is missing
+        assert "OT_RT_CURRENT" not in os.environ
+        k = planted_kit(tmp_path)
+        monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
+        out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r" in out["die_pg_flow"][-1] and "does not run from an rt tree" in out["die_pg_flow"][-1]

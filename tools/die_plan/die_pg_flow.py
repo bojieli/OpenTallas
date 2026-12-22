@@ -302,7 +302,8 @@ def _ensure(res, kit, odb, image, docker, repo_receipts, writer, runner):
         notes.append("kit receipt(s) differ from the shipped ones and were kept: %s" % ", ".join(kept))
     miss = masters_without_receipt(res, kit)
     if miss:
-        return dict(res, die_pg_flow=notes + ["no supply-join receipt for %s (looked in %s): the die obligations stay unproven" % (", ".join(miss), ", ".join(str(s) for s in receipt_sources()))])
+        return dict(res, die_pg_flow=notes + ["no supply-join receipt for %s (looked in %s%s): the die obligations stay unproven" % (", ".join(miss), ", ".join(str(s) for s in receipt_sources()),
+                                                   "" if (os.environ.get("OT_RT_CURRENT") or "").strip() else "; OT_RT_CURRENT is not set and this tool does not run from an rt tree")])
     path = Path(evidence_path(kit))
     wrote = False
     if path.is_file():
