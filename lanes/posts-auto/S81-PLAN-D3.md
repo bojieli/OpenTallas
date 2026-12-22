@@ -1,0 +1,1 @@
+- 2026-12-21 21:10 PST DONE [S81-PLAN-D3] ot-run oth-ubuntu-1829037-1797743406 on loved-redfish: rc=0 after 172825 s, ended 05:10:25, log /srv/opentallas-scratch2/claude/S81-PLAN-D3/holder.log, cmd: --mem 1 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-PLAN-D3 -- sleep 172800
