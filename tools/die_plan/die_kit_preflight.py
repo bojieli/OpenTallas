@@ -58,12 +58,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
     ap.add_argument("--plan-root", action="append", default=[])
+    ap.add_argument("--resolve-as", help="path whose directory resolves plan-relative files (sink_bins, pins_file) when PLAN is a copy outside plan_of_record")
     a = ap.parse_args(argv)
     import plan_inputs
     import schema
     if a.plan_root:
         plan_inputs.set_roots(a.plan_root)
-    P = schema.Plan(schema.load(a.plan), Path(a.plan))
+    P = schema.Plan(schema.load(a.plan), Path(a.resolve_as or a.plan))
     fails = run(P)
     n_entry = len(entry_types(P))
     for f in fails:

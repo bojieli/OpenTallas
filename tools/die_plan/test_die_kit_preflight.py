@@ -90,3 +90,15 @@ def test_missing_reset_tree_is_allowed_only_for_a_hard_type():
     P = SimpleNamespace(types={"h": {"hard": True}, "s": {}})
     out = KP.run(P, core_tap_pins=lambda *a: None, landing_check=lambda P: {"errors": []}, reset_for_type=rt)
     assert [o[:2] for o in out] == [("RESET_TREE", "s")]
+
+
+def test_resolve_as_changes_the_plan_path_used_for_sidecars(monkeypatch, tmp_path):
+    import schema, plan_inputs
+    seen = {}
+    monkeypatch.setattr(schema, "load", lambda p: {"x": 1})
+    monkeypatch.setattr(schema, "Plan", lambda raw, path: seen.setdefault("path", path) or SimpleNamespace(types={}))
+    monkeypatch.setattr(plan_inputs, "set_roots", lambda r: None)
+    monkeypatch.setattr(KP, "run", lambda P: [])
+    monkeypatch.setattr(KP, "entry_types", lambda P: [])
+    KP.main(["a.json", "--resolve-as", str(tmp_path / "plan_of_record" / "p.json")])
+    assert seen["path"] == tmp_path / "plan_of_record" / "p.json"
