@@ -853,5 +853,5 @@ def test_blackbox_masters_are_parsed_and_listed_apart_never_blocking():
 
 
 def test_session_tcl_counts_arcless_liberty_cells_apart():
-    t = session_text()["tt"]
+    t = signoff.SESSION_TCL
     assert "[$l timing_arc_sets]" in t and "return bbox" in t and "so LINK_BBOX $so_l_bbox" in t
