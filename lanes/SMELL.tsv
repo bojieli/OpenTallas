@@ -8279,3 +8279,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797939904	/srv/opentallas-scratch2/claude/SIGN-QC-REST/child_rawfault	?	child_rawfault	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/SIGN-QC-REST/child_rawfault/ot_qwen_tile_lsl_rawfault_m3_a0k7s/vis_review/place-gp-1222-0345PST	SIGN-QC-REST
 1797940804	/srv/opentallas-scratch2/claude/QC-KEEPOUT/sle_fw_v1__cl9d029624/K/base	?	sle_fw_v1__cl9d029624	check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797940804	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/p6A/deck/out	?	out	landing	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
+1797940804	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t4_att/gen	?	rs_t4_att	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t4_att/gen/svc_hi_dsdv_svc_rs__t4_att/vis_review/place-gp-1222-0400PST	M11-SVC-HI
