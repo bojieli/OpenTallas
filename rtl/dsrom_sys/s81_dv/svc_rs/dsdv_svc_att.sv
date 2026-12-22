@@ -851,12 +851,34 @@ module dsdv_svc_att #(
     // ------------------------------------------------------------------ P.V words (owner slices)
     localparam integer PVB = 8 + NT*H*32 + NT*H;
     localparam integer PA = $clog2(PVQ);
+`ifndef OT_SVC_PVQ_MACRO
     reg [PVB-1:0] pvq [0:PVQ-1];
+`endif
     reg [PA:0] pvw, pvr;
     reg [2:0] p_i;
     reg [3:0] pv_n;
+`ifdef OT_SVC_PVQ_MACRO
+    // SVC-LO-PVQ (SVC-LO-RTL 12-22, opt-in; undefined = as built): the P.V buffer (PVQ x PVB flops and a PVQ:1 read mux of
+    // PVB bits; 8 x 1,064 on the H8 kits) as generated 1R1W macros, cycle-exact (dsdv_svc_mem_ar, SYNC 0): the D input of
+    // the read pointer addresses the macro, and a write of the cycle before to that row is bypassed, so pb is the
+    // combinational flop-array read at every cycle.  Zero added cycles; same depth, order and faults 15 / 19.  pvr moves
+    // only at the last word of a drained beat (below); both pointers reset to 0 with the wrapper (rn_a).
+    // Bench negative controls: OT_SVC_PVQ_MACRO_MUT = macro read one cycle late, OT_SVC_PVQ_MACRO_MUT1 = no write bypass.
+`ifdef OT_SVC_PVQ_MACRO_MUT
+    localparam integer PVQ_MUT = 2;
+`elsif OT_SVC_PVQ_MACRO_MUT1
+    localparam integer PVQ_MUT = 1;
+`else
+    localparam integer PVQ_MUT = 0;
+`endif
+    wire [PA:0] pvr_n = (pvown && dr_on && p_i == 3'd4) ? pvr + 1'b1 : pvr;
+    wire [PVB-1:0] pb;
+    dsdv_svc_mem_ar #(.W(PVB), .DEPTH(PVQ), .AW(PA), .MUT(PVQ_MUT)) u_pvq_mem (
+        .clk(clk), .ra_n(pvr_n[PA-1:0]), .we(pv_v), .wa(pvw[PA-1:0]), .wd({pv_c, pv_y, pv_f}), .rd(pb));
+`else
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
+`endif
     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
         xhalf = v ? {88'd0, b[127:89], 9'd0, b[88:0], b[143:128], r, t, 1'b1} : 256'd0;
@@ -982,7 +1004,8 @@ module dsdv_svc_att #(
                 .read_req(nreq[port]), .request(qrq[341*port +: 341]));
         end
     end
-    // pvq is NOT converted here: the as-built bound flow already maps it to 32x128 macros (ot_t7_pvq_capture_v2).
+    // pvq is not converted in this block: -DOT_SVC_PVQ_MACRO converts it where it is declared (u_pvq_mem above); without that
+    // define it stays a flop array here (some bound flows map it to 32x128 macros themselves: ot_t7_pvq_capture_v2).
 `ifdef OT_S81_SVC_QMEM_RDREG
     // Read one edge before eq_v is launched. The prior-edge write bypass
     // makes the prefetched value read-first at the original launch edge.
