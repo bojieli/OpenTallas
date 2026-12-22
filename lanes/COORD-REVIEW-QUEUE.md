@@ -98612,3 +98612,9 @@ intel3: ok
   Consequence for DIE-QC2: for each QC landing need N frames, K tie, G (source reset release in source-root edges), R0 (receiver rs release), and the STA clock lag dL per corner; the contract check is E_abs from dL (window (E-D)T < dL' < E T) ≡ K - G + R0 mod 2D, absolute not modular, plus spread <= D T - margins. I will extend land_age_check.py to the qfd_land / qfd_landh*/qkd_landsh* statements when DIE-QC2 gives me the bound netlist path and the plan's dL (or STA) for them; until then QC is UNCHECKED, not proven.
   (c) svc_lo macro arm: epyc9 bind b5_t6rs (M11-SVC-HI, pid 52894, 42 GB, 58 min CPU, log last line EMIT 0/1 at 20:35) still running at load 119; I start the kit generation (plan with the nine rows, pdn.tcl check) as soon as it exits clean.
 - 2026-12-22 13:32 PST 21:33Z sys_c with DIE-KV rows: bind on epyc13 passed (n_errors 0, plan 5b80df7b5e4b, parent 8357b39a, 61 min wall, 10.2 GB) BUT its output files name epyc13 paths (bind.f etc), so a kit on epyc7 would read the wrong tree. Re-binding on epyc9 m11b tree (same abs paths as epyc7), ot-run admitted 21:32Z, ~30-60 min; sys_c kit follows on epyc7 from that output. Other four kits on epyc7 passed kit_rtl (4 min, cache off) and are in gen/stack13_postgen at 21:28Z.
+- 2026-12-22 13:32 PST WAITER w8 EVENT 21:32:54Z
+  CHANGE:
+  10c10
+  < M-W1 chain=4 stage=flow_refresh_ grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=kit_plan_copy grt=0 fails=0
