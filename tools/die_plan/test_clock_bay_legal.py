@@ -83,6 +83,17 @@ def test_reach_is_a_constraint_of_the_choice():
                    reach_um=95.0)
 
 
+def test_refusal_lists_every_cell_with_the_distance_to_its_nearest_legal_bay():
+    P = Plan()
+    place = [("root", 150.0, 11.0), ("leaf", 60.0, 11.0), ("leaf2", 62.0, 11.0)]
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, {"leaf": "root", "leaf2": "root"}, maps={"t": bay_map((10800,))}, reach_um=95.0)
+    got = {f["cell"]: f for f in ei.value.failed}
+    assert set(got) == {"leaf", "leaf2"}                             # ALL of them, not the first only
+    assert all(f["nearest_legal_bay_um"] is not None and f["nearest_legal_bay_um"] > 0 for f in got.values())
+    assert "leaf2" in str(ei.value) and "nearest legal bay" in str(ei.value)
+
+
 def test_snap_tree_refreezes_and_states_origin(tmp_path):
     P = Plan()
     tree = dict(meta={}, nodes={"0": dict(x=20.011, y=120.013)}, node_buf={"0": "b0"}, parent_of={},
