@@ -86866,3 +86866,5 @@ intel3: ok
 - OPS-LANE 18:01 PST epyc13 canary 256 MB dsync: 1.316635185 s
 - OPS-LANE 18:02 PST trend: epyc10 scratch2 606969 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - 2026-12-21 18:05 PST HOST-REPORT 2026-12-21 18:05 | tolera L35.70/112 units0 free186G | loved- L9.14/96 units6 free3526G | outgoi L2.31/96 units17 free184G | renewe L3.86/96 units32 free1248G | civil- L15.15/96 units19 free593G | mighty L22.73/96 units45 free2277G | exact- L7.24/96 units26 free1631G | helped L4.05/112 units16 free287G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 18:05 PST trend: intel3 scratch2 292871 MB.
+- 2026-12-21 18:05 PST FLEET load table: 2026-12-22T02:05:37Z | intel2 32.78/112 766GB MemAvailable, disk 95% used | epyc7 9.73/96 943GB MemAvailable, disk 53% used | epyc8 2.28/96 945GB MemAvailable, disk 98% used | epyc9 3.83/96 895GB MemAvailable, disk 83% used | epyc10 13.54/96 714GB MemAvailable, disk 92% used | epyc13 21.37/96 617GB MemAvailable, disk 70% used | epyc14 7.18/96 738GB MemAvailable, disk 77% used | intel3 4.24/112 861GB MemAvailable, disk 92% used
