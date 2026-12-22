@@ -3360,3 +3360,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - t6 (oth-ubuntu-1478060-1797865723, epyc9): iteration 1 = 57,885, in iteration 2; 54.4 GB (declared 78).
   - lepe_nh_mus (oth-ubuntu-1518975-1797865906, epyc9): iteration 1 = 58,881, in iteration 2; 55.3 / 88 GB.
   - No 6_final yet on any of the three. Counted rows follow each 6_final, then the pin dump + fit by COUNT-AUDIT.
+
+- 2026-12-21 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus ROUTED; stage-1 PG same as t1x
+  - **Route** oth-ubuntu-1518975-1797865906 (epyc9) wrote 6_final 130cd6c21470…: DRT final 2 violations (prediction <= 50 held), 5_2_route peak 62.0 GB of 88 declared, 7 h 03 m.
+  - **Stage-1 record:** NOT-ROUTED. Router DRC 2, short scan PASS with 0 shorts, PG FAIL die_obligation_unproven: 62 terminal-carrying supply islands, all ot_s81sl_capc5r M7 stripes (31 VDD, 31 VSS), the same class as t1x.
+  - **Applying the t1x sequence, my kit copy only:**
+    - (1) binding files copied sha-equal from the generating kit S81-DSDV-PREFLOOR/livegen_lepe_nh_mus_t1 (kit_plan 33aebeb712b4 = plan of record; kit_env_provenance d8a53d57743e);
+    - (2) receipt supply_join/ot_s81sl_capc5r.json, sha 8f478f5bd2d5 = main; the kit capc5r LEF is c26c50e8 = the receipt;
+    - (3) die evidence by the XSTREET pic2 recipe on this database, oth-ubuntu-3158029-1797902664 (epyc9, 40 GB, pic2.py fcebb1304a40, plan read from the sha-checked kit_plan.json);
+    - then (4) re-run of the stage-1 record, then the tier check, marker replacement and counted dry (db 130cd6c21470, --unit dsdv_slice_lepe_nh_mus_C__t1).
+  - The runner also queued STAGE2-CLOSE for this kit (s2close.queue.log); I have not touched it.
+  - t6 and lepw_mu are still in DRT.
