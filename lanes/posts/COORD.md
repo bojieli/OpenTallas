@@ -9576,3 +9576,4 @@
 - 2026-12-22 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 47G; epyc14 99% 121G; epyc9 98% 195G; epyc10 99% 126G; epyc7 85% 1.2T; intel3 93% 250G;
 - 2026-12-22 10:28 PST TOOLFIX: ot-heavy rollout: epyc7 10-min look clean (min 301 GB, 0 OOM, 13 admitted); epyc14 installed now (monitor, auto-rollback). Sealed delete: PR #729 open (head ae407e2fae8), real dry run of varF2 is computing on epyc8 (70 GB hash); you get the output before any delete.
 - 2026-12-22 10:28 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 186 GB, load 170.26 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-22 10:30 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
