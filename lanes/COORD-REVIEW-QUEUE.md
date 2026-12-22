@@ -87528,3 +87528,136 @@ Cheap side item: re-measure the 31 unmeasured DRC rows (15 are a permission erro
     - one launcher (me), canary first.
   - **Counting for these arms:** the placement changes, so a new 4_cts. The existing strict M9 pairs (t6 7,606 / lepw_mu OWNER-WAIVER stop) are for the OLD 4_cts and do not carry over. Both units are unrouted today, so under the OWNER 12-21 M11 order the arm needs no M9 pair: it counts through `--owner-unrouted` once PR #607 merges. Until then such a row cannot be written.
   - The running pin-access arms (t6 oth-ubuntu-4022420-1797903344, lepw_mu oth-ubuntu-2168285-1797907009) and the original lepw_mu route continue.
+## S81-COLUMNS 2026-12-21 ~15:30 PST HAND-OFF LISTS (COORD decisions on the pivot table)
+### To SIGN-QC-HEAD-R2: merged deck on the 8 col_h9_r0_p6 units (timing pass, pins ok, DRC ok, deck not run). Counted db = kits/<unit>/run/results/asap7/dp_<unit>/base/6_final.odb, sha = roster record sha; first stage-2 sign-off equals final (no ECO), so the counted db is the signing db.
+| unit | host | db sha256 (tally) | TT setup ps |
+|---|---|---|---|
+| col_h9_r0_p6__t1__pv6398a5b7 | epyc7 | 25ccf311eaed026848cb76f4be0aab423a6161611ba6ed8193eb3695068291ab | 32.40 |
+| col_h9_r0_p6__t1__pv7808008f | epyc7 | 1d1dffa020fc9db09edf83725f8e313136fabc583048d241d9b1e2dfd4fda1d9 | 75.76 |
+| col_h9_r0_p6__t1__pv8241ebb8 | intel2 | d98d25b7d3b1e23f72a5971e7e6f5beee0c971a8d16636b5a217d21068b7d635 | 75.76 |
+| col_h9_r0_p6__t1__pv9da72aa7 | epyc7 | 9a6d47c0181e7cf5545e631fed8b3c0dbed2c4192aed1505b2a0e238eccb0f15 | 32.40 |
+| col_h9_r0_p6__t1__pvb38a9d6c | epyc7 | eb2bcbada60e0897f2596a32df3892a73e2b2c26040bfc62f083bb4e78142ac4 | 75.76 |
+| col_h9_r0_p6__t1__pvbdbd69f2 | epyc7 | 776604a8dccc47ecb38b3eabb4464fe8ddae3c32711800f73c03f0ac66975676 | 75.76 |
+| col_h9_r0_p6__t1__pvde240d6d | epyc7 | 6015e83c92b2dc7b55be50fe616c39cd179513f395521f719150a7e9c5dea6aa | 75.76 |
+| col_h9_r0_p6__t1__pvea45abf3 | epyc7 | 07b8d5669bab3862b176c7b95218f59d41801225369fd48fdfb9185873fe7813 | 32.40 |
+Path: <host>:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/<unit>/ (private marker-free copy; the original kits are untouched).
+### To STAGE2-ECO-FIX: run dirs of the 51 'step failed' stage-2 closures (verdict kits/<unit>/s2close/S2CLOSE.json, per-iteration dirs i0_clock, i1_pads ... under the same s2close/, log claude/COLUMNS-STAGE2/logs/<unit>.log on the same host)
+- insert failed (41): epyc7:col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e; epyc7:col_h9_r0_p5__t1__pvee6f8140; epyc7:col_h9_r1__t1__cl49d7a23e__pv0a45e191; epyc7:col_h9_r1__t1__cl49d7a23e__pv0bab1162; epyc7:col_h9_r1__t1__cl49d7a23e__pv15cef3f7; epyc7:col_h9_r1__t1__cl49d7a23e__pv4593e8e5; epyc7:col_h9_r1__t1__cl49d7a23e__pv62bca836; epyc7:col_h9_r1__t1__cl49d7a23e__pv7466df46; epyc7:col_h9_r1__t1__cl49d7a23e__pv8ea75ee5; epyc7:col_h9_r1__t1__cl49d7a23e__pv9c5966b7; epyc7:col_h9_r1__t1__cl49d7a23e__pva7e46565; epyc7:col_h9_r1__t1__cl49d7a23e__pvc25aad1b; epyc7:col_h9_r1__t1__cl49d7a23e__pve3f8a86c; epyc7:col_h9_r2__t1__clce45cab5__pv37074264; epyc7:col_h9_r2__t1__clce45cab5__pv8b5a5980; epyc7:col_h9_r2__t1__clce45cab5__pvb11188eb; epyc7:col_h9_r2__t1__clce45cab5__pvb7e88dd2; epyc7:col_h9_r2__t1__clce45cab5__pve0bffaf8; epyc7:col_h9_r2__t1__clce45cab5__pvfb42a1ad; epyc8:col_h9_r0_p5__t1__pvf731e6ec; epyc8:col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3; epyc8:col_h9_r1__t1__cl49d7a23e__pv152ea348; epyc8:col_h9_r1__t1__cl49d7a23e__pv461b5256; epyc8:col_h9_r1__t1__cl49d7a23e__pv58f6356d; epyc8:col_h9_r1__t1__cl49d7a23e__pv6c1e320a; epyc8:col_h9_r1__t1__cl49d7a23e__pv8aaf8508; epyc8:col_h9_r1__t1__cl49d7a23e__pvadb6c679; epyc8:col_h9_r1__t1__cl49d7a23e__pvadbd1880; epyc8:col_h9_r1__t1__clf32cde8d__pv387d6579; epyc8:col_h9_r2__t1__clc9ad8f7e__pvcf44b14c; epyc8:col_h9_r2__t1__clce45cab5__pv1aac64f0; epyc8:col_h9_r2__t1__clce45cab5__pv2f87774f; epyc8:col_h9_r2__t1__clce45cab5__pv7b8853b5; epyc8:col_h9_r2__t1__clce45cab5__pve171243a; epyc9:col_h10_r0_p1__t1__cl574cc59d__pv67036687; epyc9:col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5; epyc9:col_h9_r1__t1__cl49d7a23e__pv4ef1b59c; epyc9:col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b; epyc9:col_h9_r1__t1__cl49d7a23e__pvcb813ee7; intel2:col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f; intel2:col_h9_r2__t1__clce45cab5__pvd2454d1a
+- incremental route failed (10): epyc7:col_h9_r1__t1__cl49d7a23e__pv637e5d47; epyc7:col_h9_r2__t1__clce45cab5__pv7a260fc0; epyc9:col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9; epyc9:col_h9_r1__t1__clf32cde8d__pv63f488e9; intel2:col_h10_r1__t1__cl95b37463__pva3a8bfd1; intel2:col_h10_r1__t1__cl95b37463__pvce76611c; intel2:col_h9_r1__t1__cl49d7a23e__pve273b259; intel2:col_h9_r1__t1__clf32cde8d__pv48cfde67; intel2:col_h9_r1__t1__clf32cde8d__pvee46d7b8; intel2:col_h9_r2__t1__clce45cab5__pvdc7d4221
+### To FLEET-FIX: 15 units whose whole-chip record DRC reads 'NOT MEASURED: PermissionError' (permission fix, no deletion). unit / odb sha12 / record sha12
+- col_h10_r0_p4__t1__pv07945c1e 0bf4facd8e9e fa705be42a9e
+- col_h10_r0_p4__t1__pv5b623e07 fe0ee74f2ce3 79716d532177
+- col_h10_r0_p4__t1__pvc9270d09 f9a844c6fa31 0b4958f52432
+- col_h10_r0_p4__t1__pvd11cc58b d272492bb9e2 3eb33ddfb151
+- col_h10_r2__t1__cl1f5d6c2a__pvec003743 0fcaa31d2d43 b62c4c1f2fb0
+- col_h10_r2__t1__cl8b686b3e 4264c707faf2 86f7c9e4793c
+- col_h10_r2__t1__clac068e56 4cbe8dd5e47b 5f85143bb876
+- col_h9_r0_p1__t1__pva2e3974f a645e533c46c ca777ecda84e
+- col_h9_r0_p5__t1__pvf71da13a f6f1ca21d9ab 7cf68a539ec1
+- col_h9_r0_p6__t1__pv082a7609 a8b459f2b26a e822c96fce69
+- col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9 d637d4c0ffcd e8b96fd628d2
+- col_h9_r1__t1__cl49d7a23e__pv36da905c da759d5ef3f3 df93221308e6
+- col_h9_r2__t1__cl774acf45__pv11b6518d cb07f83643a7 2d2ff4a0759a
+- col_h9_r2__t1__cl774acf45__pv858fb2ba b1535bdcab70 87b5ea1d0de0
+- col_h9_r2__t1__cl774acf45__pve3ab90e7 458ea7d87b5e 381bc14e8bab
+### To SWEEP-RUNNER: 16 units 'NOT MEASURED' for a tool reason (TimeoutExpired 11, CalledProcessError 5): re-measure drc_truth
+- col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760 916ae6446f08 7bb856a967b6 TimeoutExpired
+- col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 156725189dee 2386f4c0c795 TimeoutExpired
+- col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 465e57d4e49f c87e9ee2dc10 CalledProcessError
+- col_h9_r0_p5__t1__pvc93af856 980df6e7f636 4cb23fc9ff54 TimeoutExpired
+- col_h9_r1__t1__cl49d7a23e__pvac06e607 cf7e74ebb639 b119f3d2cad7 TimeoutExpired
+- col_h9_r1__t1__clf32cde8d__pv63f488e9 4e1ccc2d0987 bd67f1b4e6c1 CalledProcessError
+- col_h9_r1__t1__clf32cde8d__pvd9381c1d 2ee381d808e0 4ee8b4b61596 CalledProcessError
+- col_h9_r2__t1__clb8d86cd5__pvf1445dce f28f5b652513 0e2d8cb12f2f TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv14626557 f611675c7741 3c3e468170da TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv40e9fb5a 9a048ecff444 c38efdd86289 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv4937edd4 c0c8cb357298 ed6382530947 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv7c30fd4e aa7bd57f3726 2e8119780017 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pv9cc104a8 3f29bfa5bbc8 be1a8d6cab20 TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pvb6ec679e 6be730b5e570 c181a5b9406a CalledProcessError
+- col_h9_r2__t1__clce45cab5__pvcd1d9f5f a4317523803e c36e04aae29a TimeoutExpired
+- col_h9_r2__t1__clce45cab5__pvf9c773d5 32da61da9a65 66ad3cb1bfc8 CalledProcessError
+- OPS-LANE 18:41 PST epyc13 canary 256 MB dsync: .328216313 s
+## 2026-12-22 02:41Z SWEEP-RUNNER: Y51 re-judge of the 75 DRC-proven HEAD+QC dbs with tool afbc5313 (rt/current; private results, no results.tsv write) - running table: done 75 / 75, rises above 0: 0
+| unit | db12 | old tool | old real | new real | old markers | new markers | host | rise |
+|---|---|---|---|---|---|---|---|---|
+| coll_ft__cl78c7b300 | 31f31d5c3f20 | 5036f38f | 0 | 0 | 121 | 121 | epyc9 |  |
+| coll_ftn | 08d954a4d337 | df494675 | 0 | 0 | 76 | 76 | intel3 |  |
+| hd_ctl | 2504eecda99a | d0553ef5 | 0 | 0 | 584 | 584 | epyc10 |  |
+| hd_ctl_e | a350408a6122 | df494675 | 0 | 0 | 5 | 5 | epyc9 |  |
+| hd_host_n | e028b95da2a8 | df494675 | 0 | 0 | 56 | 56 | intel3 |  |
+| hd_mesh_e | 19b42862ae4e | df494675 | 0 | 0 | 5 | 5 | epyc10 |  |
+| hd_spn_eshim_rx | cce5171cc52d | d0553ef5 | 0 | 0 | 30 | 30 | epyc10 |  |
+| hd_spn_eshim_tx | e430faed255b | df494675 | 0 | 0 | 0 | 0 | epyc14 |  |
+| hd_spn_wshim_rx | 2876fb6bb389 | d0553ef5 | 0 | 0 | 32 | 32 | epyc14 |  |
+| hd_spn_wshim_tx | 6123686adf0f | df494675 | 0 | 0 | 0 | 0 | epyc14 |  |
+| hd_st_k5 | db22e890b443 | df494675 | 0 | 0 | 92 | 92 | epyc14 |  |
+| hd_st_m | 3a540500bed0 | df494675 | 0 | 0 | 2 | 2 | epyc14 |  |
+| hd_st_n3_transit | 1835e54c14a4 | df494675 | 0 | 0 | 34 | 34 | epyc10 |  |
+| hd_st_n4 | 112bac378925 | df494675 | 0 | 0 | 291 | 291 | epyc9 |  |
+| hd_st_str | 1ca61e990b40 | df494675 | 0 | 0 | 66 | 66 | intel3 |  |
+| hd_st_turn | a627f983e54b | 5036f38f | 0 | 0 | 62 | 62 | epyc10 |  |
+| hd_turn_a | 4a981d6631ad | 5036f38f | 0 | 0 | 13 | 13 | intel3 |  |
+| hd_turn_b | 5aa3c8cabf9c | d0553ef5 | 0 | 0 | 46 | 46 | intel3 |  |
+| ot_coll_fold_slice | 182b8bf904a9 | df494675 | 0 | 0 | 85 | 85 | intel3 |  |
+| ot_s81hd_elemB_cv | ec8e457d9732 | df494675 | 0 | 0 | 199 | 199 | epyc10 |  |
+| qc_cland_w515_n_d8_local32_codex | 395b61bb6c66 | d0553ef5 | 0 | 0 | 74 | 74 | intel3 |  |
+| qc_cland_w515_n_d8_nb_codex | de26bc1017ae | df494675 | 0 | 0 | 69 | 69 | epyc10 |  |
+| qc_cland_w515_n_d8_rsf_codex | 214a7e3e12bd | df494675 | 0 | 0 | 85 | 85 | epyc14 |  |
+| qc_cland_w517_s_d4_bci00_codex | 490eda320d4e | df494675 | 0 | 0 | 42 | 42 | intel3 |  |
+| qc_cland_w517_s_d4_bci10_codex | adefc742cfcd | df494675 | 0 | 0 | 42 | 42 | epyc9 |  |
+| qfd_dv_s5_ctl_repair4_leaf | 4a7cfd4f3e83 | d0553ef5 | 0 | 0 | 136 | 136 | epyc9 |  |
+| qfd_dv_s5_red2_leaf | 468d77ec169e | df494675 | 0 | 0 | 233 | 233 | epyc14 |  |
+| qfd_dv_s5_sc2_leaf | 09dbfae5cdcd | df494675 | 0 | 0 | 479 | 479 | epyc9 |  |
+| qfd_dv_s5_su8_rst3 | db3f2140b672 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
+| qfd_dv_s8_crh_rp1 | a6f9421e0a6d | df494675 | 0 | 0 | 128 | 128 | epyc9 |  |
+| qfd_dv_s8_station_tail1_h15_n9_s11_bt3 | 2e448249c932 | 5036f38f | 0 | 0 | 91 | 91 | epyc14 |  |
+| qfd_dv_s8_station_tail1_h16_n9_s11_bt3 | efc7816ca503 | 5036f38f | 0 | 0 | 102 | 102 | epyc9 |  |
+| qfd_dv_s8_station_tail1_h17_n7_s8_bt3 | c69d4268f0d7 | 5036f38f | 0 | 0 | 86 | 86 | epyc10 |  |
+| qfd_dv_s8_station_tail1_h17_n9_s10_bt3 | c6f80412a2d8 | 5036f38f | 0 | 0 | 74 | 74 | epyc10 |  |
+| qfd_dv_s8_tap_bounded | 790e3201db00 | df494675 | 0 | 0 | 77 | 77 | epyc14 |  |
+| qfd_dv_s8x_prog | 66fba7457844 | df494675 | 0 | 0 | 21 | 21 | intel3 |  |
+| qfd_dv_s8x_vmr | 4c6148c307af | df494675 | 0 | 0 | 107 | 107 | epyc10 |  |
+| qfd_tile_nk_a0c | f13163598a4b | 5036f38f | 0 | 0 | 426 | 426 | epyc9 |  |
+| sle_cland_w120_s_s3 | 26712989e610 | df494675 | 0 | 0 | 4 | 4 | epyc10 |  |
+| sle_cland_w2104_s_s34 | 346edbc718db | d0553ef5 | 0 | 0 | 103 | 103 | epyc14 |  |
+| sle_cland_w257_e_s6 | 5175e2cf48c7 | df494675 | 0 | 0 | 27 | 27 | intel3 |  |
+| sle_cland_w269_w_s6 | b2e5faccabc3 | df494675 | 0 | 0 | 21 | 21 | epyc9 |  |
+| sle_cland_w2_e_200 | d300246f8720 | df494675 | 0 | 0 | 0 | 0 | epyc9 |  |
+| sle_cland_w457_e_s9 | dbc8f86a87b7 | d0553ef5 | 0 | 0 | 30 | 30 | epyc9 |  |
+| sle_cland_w457_s_s9 | 30dbd2e88292 | df494675 | 0 | 0 | 14 | 14 | intel3 |  |
+| sle_cland_w515_n | 205980c56fa4 | df494675 | 0 | 0 | 27 | 27 | epyc10 |  |
+| sle_cland_w515_n_300 | 2e19de443f80 | df494675 | 0 | 0 | 17 | 17 | epyc14 |  |
+| sle_cland_w515_n_301 | 2a8cf1b9ce6c | df494675 | 0 | 0 | 35 | 35 | intel3 |  |
+| sle_cland_w515_s_200 | c2ab3f6d9990 | df494675 | 0 | 0 | 37 | 37 | epyc10 |  |
+| sle_cland_w515_s_201 | 98a58c711347 | none | 0 | 0 |  | 39 | intel3 |  |
+| sle_cland_w517_n_200 | ee80414b943d | 5036f38f | 0 | 0 | 14 | 14 | epyc10 |  |
+| sle_cland_w517_n_s10 | dfa901519e28 | df494675 | 0 | 0 | 31 | 31 | epyc10 |  |
+| sle_cland_w517_n_s10_1 | d252a0b34577 | df494675 | 0 | 0 | 40 | 40 | epyc9 |  |
+| sle_cland_w517_n_s10_2 | fc082a9674e9 | d0553ef5 | 0 | 0 | 21 | 21 | epyc14 |  |
+| sle_cland_w517_s_300 | 367a8fa384c3 | df494675 | 0 | 0 | 49 | 49 | epyc14 |  |
+| sle_cland_w517_s_301 | 6b8b334b2fcb | df494675 | 0 | 0 | 16 | 16 | epyc9 |  |
+| sle_cland_w537_e_s10 | 46a425d7916a | df494675 | 0 | 0 | 33 | 33 | epyc9 |  |
+| sle_cland_w537_s_s10 | 6d023b78b1ab | 5036f38f | 0 | 0 | 19 | 19 | epyc14 |  |
+| sle_cland_w537_w_s10 | ce8245d4bec2 | 5036f38f | 0 | 0 | 47 | 47 | epyc10 |  |
+| sle_cland_w653_w_s12 | 607df2b4b8d9 | df494675 | 0 | 0 | 53 | 53 | epyc10 |  |
+| sle_cland_w765_e_200 | ea34fa385307 | df494675 | 0 | 0 | 67 | 67 | epyc9 |  |
+| sle_cland_w767_e_200 | 0da2c80b2048 | df494675 | 0 | 0 | 72 | 72 | intel3 |  |
+| sle_cland_w94_s_s3 | ec9cb20bdffa | df494675 | 0 | 0 | 3 | 3 | epyc14 |  |
+| slw_su_l1__clcc9d0155 | 54dc3460bb4b | d0553ef5 | 0 | 0 | 862 | 862 | epyc10 |  |
+| sta_cland_w1081_e_s18 | 2953fa25cd1a | df494675 | 0 | 0 | 90 | 90 | epyc14 |  |
+| sta_cland_w1574_e_s26 | bdfecbb5b0de | 5036f38f | 0 | 0 | 142 | 142 | epyc9 |  |
+| sta_cland_w259_s_s6 | 8f56ce7d8309 | none | 0 | 0 |  | 7 | epyc14 |  |
+| sta_cland_w515_s_s10_1 | 5a3a9d44f130 | df494675 | 0 | 0 | 39 | 39 | epyc9 |  |
+| sta_cland_w515_s_s10_2 | 2476841408a9 | df494675 | 0 | 0 | 33 | 33 | epyc14 |  |
+| sta_cland_w515_s_s10_3 | f3098fd785ee | df494675 | 0 | 0 | 39 | 39 | intel3 |  |
+| sta_cland_w537_s_s10 | 491148c81e96 | df494675 | 0 | 0 | 36 | 36 | intel3 |  |
+| sta_cland_w537_s_s10_1 | 444e1bae166d | df494675 | 0 | 0 | 35 | 35 | epyc10 |  |
+| sta_cland_w632_e_s11 | 4a6e0c9c7169 | df494675 | 0 | 0 | 28 | 28 | epyc14 |  |
+| sta_region_nb0_h15_n9_s11_bt3 | 084734b4b147 | df494675 | 0 | 0 | 134 | 134 | intel3 |  |
+| sta_region_nb0_h18_n7_s8_bt3 | 55d011c83e63 | df494675 | 0 | 0 | 93 | 93 | epyc9 |  |
+## 2026-12-21 SWEEP-RUNNER FINAL: #592 replay (15) and Y51 re-judge (75) DONE: no verdict changed
+- #592 replay of the 15 exposed counted dbs: all 15 OK real 0, markers identical to the recorded rows (hd_ctl 584, slw_su_l1 862, hd_st_n4 291, t46 43, t29cl2e 175, hd_st_k5 92, kv3_io_ft 154, n3_transit 34, eshim_rx 30, t21 89, t24 66, t29c777 93, t47 85, wshim_rx 32, hd_st_str 66). Dry rows only (private results_592.tsv, nothing appended).
+- Y51: all 75 DRC-proven HEAD+QC counted dbs re-judged with the current tool: 75 / 75 OK, every one real 0, rises above 0: 0, no sha mismatch left, no failed row. Table above (every unit: old tool, old real, new real, old/new markers).
+- Tool check on all 90 result.json files (75 + 15): tool_sha256 afbc5313 in every one (rt/current moved d3c5310c8dfa -> 69ab97306ad2 -> d79aaf114a55 during the runs; same drc_truth.py bytes). Per-file list: sweeprunner/y51/toolsha.txt (local).
+- Verdict for Y51: the 157-proven series is NOT overstated by the judge drift: no proven unit turns real > 0 under afbc5313 (qfd_tile_nl_a0c, which is not in the proven set, is the only drifted unit seen: real 2 -> 4).
