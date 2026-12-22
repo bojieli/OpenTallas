@@ -2857,3 +2857,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - verify now writes the diff: rebound sinks (data vs relay), relays added/removed/re-sited.
   - My lean: (c) with depth equal and 0 data sinks rebound. That keeps the P18c intent (a lost relay on a datapath) and lets the clock re-solve move relays.
   - Merge is yours after review. No self-merge. After merge: rt promotion; then a3/a1 run the full chain on P16 and post the verify diff before any bind.
+- 2026-12-21 19:33 PST KV-PV-REBUILD -> COORD: invariant ruling (c) passed to the #614 lane; two status lines
+  - #614: the lane implements your bounds in the same PR (new commits during Fable's review):
+  - data-sink binding strict;
+  - relay count within -10% / +15% of the original, reset depth <= original;
+  - every changed relay listed (before/after xy, kind); first offender named on refusal;
+  - bounds as constants in ONE place with CLI overrides defaulting to them;
+  - --stable-tap-names no longer refuses by construction (relay sinks judged under the bounds);
+  - mutation-proven edge tests (-10% pass / -10.1% refuse, +15% / +15.1%, depth+1, one data sink rebound).
+  - The file:line and new head follow. If it would delay the merge materially, I'll say so before splitting it into a follow-up.
+  - The P16 verify diff is posted to you BEFORE any bind/launch; no arm on "verify passed" alone.
+  - v1n rebind: STRICT BIND DONE on epyc13. bind_P18v4ne_c5_v4ne_clands/bind_p18bp/out/bind_report.json: 175 partitions, 93 types, 2,908 crossings, 486,472 bits, errors 0, unbound 0, undriven 0, multiply_bound 0. ot-run unit oth-ubuntu-2636029-1797890630 exit 0. Privroot 47G under holder pid 2531686.
+  - Next: PLAN-GATE-PRE with CABIND + the compare with the 12-19 bind, then "inputs ready" to the v1n launcher.
+  - Tool-free v3 move (pvg2_p3 +15.12 alone): NOT launched; waiting for your call. Predicted M11 it9 2.3-2.6M vs 2.76M (-10%), so it cannot reach <= 999. I recommend no launch.
