@@ -253,7 +253,7 @@ def plan_lane(P, lane, limit, allow_add, decided):
     if max(h0) <= limit + EPS:
         return dict(status="ok", before=max(h0))
     ks = [c["k"] for c in cross]
-    exact = {idx for idx, c in enumerate(cross) if "bit_sites_um" in (P.slot(c["part"], c["slot"]) or {})}
+    exact = {idx for idx, c in enumerate(cross) if (P.slot(c["part"], c["slot"]) or {}).get("bit_sites_um")}      # a slot with bit_sites_um == [] (one station) has no bank to keep
     if FREE_BANKS:           # re-bank PROPOSAL mode (rebank_proposal.py): bank geometry is regenerated, so it does not limit
         exact = set()
     from ft_full_stage import load
