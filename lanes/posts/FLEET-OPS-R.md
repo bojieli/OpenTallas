@@ -7370,3 +7370,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-21 18:52 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 0 GB, top writers 4 h: moved 19 GB, COLUMNS-STAGE2 17 GB, PLACE-S81-LEAF 12 GB, SIGNOFF-CENSUS 11 GB, SWEEP-RUNNER 1 GB | epyc7 freed 0 GB, top writers 4 h: KITLESS-ECO 12 GB, STAGE2-ECO-FIX 2 GB, SWEEP-RUNNER 1 GB, S81-COLUMNS-1221 1 GB, SIGN-QC-HEAD-R2 0 GB | epyc8 freed 0 GB, top writers 4 h: explorer-2-work 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, BLK-S81-LPADRST 0 GB, CLOSURE-DRC 0 GB | epyc9 freed 0 GB, top writers 4 h: S81-OVFSTOP-10 22 GB, CAND-RUNNER 8 GB, SIGN-QC-HEAD-R2 7 GB, S81-SVC-PLAN 2 GB, S81-COLUMNS-1221 2 GB | epyc10 freed 0 GB, top writers 4 h: KV-PV-REBUILD 19 GB, SWEEP-RUNNER 2 GB, SIGN-QC-HEAD-R2 2 GB, kw43-wave-1109n 0 GB, ARMD-PUBLISH 0 GB | epyc13 freed 6 GB, top writers 4 h: MERGED-DRC 54 GB, KV-PV-REBUILD 6 GB, PLAN-GROWTH-3 1 GB, CAND-RUNNER 0 GB, AUTO-CLOSE 0 GB | epyc14 freed 5 GB, top writers 4 h: CODEX-LEAFT2-CLOCK-1220 17 GB, SWEEP-RUNNER 1 GB, SIGN-QC-HEAD-R2 0 GB, CLOSURE-SVC-LO 0 GB, ADOPT-LANE 0 GB | intel3 freed 0 GB, top writers 4 h: S81-COLUMNS-1221 1 GB, KV-PV-REBUILD 0 GB, SWEEP-RUNNER 0 GB, AUTO-CLOSE 0 GB, CAND-RUNNER 0 GB | FAILED UNITS: none
 - 2026-12-21 19:05 PST HOST-REPORT 2026-12-21 19:05 | tolera L24.97/112 units0 free174G | loved- L47.09/96 units10 free3510G | outgoi L3.96/96 units18 free182G | renewe L95.62/96 units42 free1231G | civil- L42.27/96 units21 free585G | mighty L50.50/96 units51 free2039G | exact- L12.91/96 units28 free1622G | helped L29.98/112 units19 free278G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-21 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-21 19:08 PST FLEET HOSTS TABLE 2026-12-21 19:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 862 / 1007 | 3503 | 52.50 / 96 | ? / ? | -
+  epyc8 | 910 / 1007 | 181 | 5.60 / 96 | ? / ? | -
+  epyc9 | 750 / 1007 | 1230 | 98.89 / 96 | ? / ? | -
+  epyc10 | 664 / 1007 | 584 | 34.20 / 96 | ? / ? | -
+  epyc13 | 538 / 1007 | 2023 | 48.99 / 96 | ? / ? | -
+  epyc14 | 679 / 1007 | 1620 | 17.33 / 96 | ? / ? | -
+  intel3 | 830 / 1007 | 277 | 28.69 / 112 | ? / ? | -
+  intel2 | 816 / 1007 | 173 | 28.97 / 112 | ? / ? | -
