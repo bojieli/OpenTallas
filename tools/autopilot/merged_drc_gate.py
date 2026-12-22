@@ -12,6 +12,7 @@ never a PASS, exactly like FAIL.
 
 Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
 """
+import os
 import re
 
 GENERATED = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g|ot_s81_pma_|ot_qkvd_ucie_)"
@@ -105,6 +106,63 @@ def load_passed(path):
             if ":" in f[2]:
                 out.add(f[2].rstrip("/") + "/")
     return out
+
+
+# MERGED-DRC WAIVED 12-22 (OWNER "4. yes.", COORD): the owner waived the merged-DRC gate for seven QC parents signed on another database and QC325.  A WAIVED row is NEVER a PASS:
+#   * it is accepted by the COUNTER'S GATE only (load_gate_passed -> count_hourly / autopilot), and only when lanes/MDRC-WAIVER-ALLOW.tsv (COORD-issued, like PLATEAU-ALLOW-REFS) lists
+#     the database: `odb_sha256 <tab> unit <tab> coord_ref ("OWNER MM-DD ...") <tab> registered_by <tab> record_sha12`, the record sha12 pinning the row to its record;
+#   * every other reader (load_passed, latest_verdicts, DRC proven, the merged-deck marks, retire, queue) keeps reading PASS | FAIL | LANDING-FAIL only: WAIVED is not PASS for them;
+#   * a LATER decisive FAIL / LANDING-FAIL row of the same database ends the waiver (file order is time order); a hand-typed WAIVED row alone passes nothing.
+WAIVED = "WAIVED"
+WAIVER_ALLOW = "lanes/MDRC-WAIVER-ALLOW.tsv"
+_OWNER_REF = re.compile(r"^OWNER \d\d-\d\d\b")
+
+
+def load_waiver_allow(path):
+    """-> {odb sha256: (unit, coord_ref, registered_by, record_sha12)} of the valid lines of the COORD-issued allowlist; a missing or unreadable file allows nothing"""
+    out = {}
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = [x.strip() for x in line.rstrip("\n").split("\t")]
+                if line.startswith("#") or len(f) < 5:
+                    continue
+                if re.fullmatch(r"[0-9a-f]{64}", f[0]) and f[1] and _OWNER_REF.match(f[2]) and len(f[3]) >= 3 and re.fullmatch(r"[0-9a-f]{12}", f[4]):
+                    out[f[0]] = (f[1], f[2], f[3], f[4])
+    except OSError:
+        pass
+    return out
+
+
+def waived_rows(verdicts_path, allow_path=None):
+    """-> [row] of the WAIVED rows that are in force: the LATEST of {PASS, FAIL, LANDING-FAIL, WAIVED} of the database is that WAIVED row, the database is on the allowlist and the row's
+    record sha starts with the allowlist's record_sha12"""
+    allow = load_waiver_allow(allow_path or os.path.join(os.path.dirname(str(verdicts_path)), os.path.basename(WAIVER_ALLOW)))
+    last = {}
+    for f in _rows(verdicts_path):
+        if f[0] and f[5] in ("PASS", "FAIL", "LANDING-FAIL", WAIVED):
+            last[f[0]] = f
+    out = []
+    for odb, f in last.items():
+        a = allow.get(odb)
+        if f[5] == WAIVED and a and (f[1] or "").startswith(a[3]):
+            out.append(f)
+    return out
+
+
+def load_waived(verdicts_path, allow_path=None):
+    """-> set of identities (odb sha, record sha, host:signoff_dir/) of the waived rows in force (see waived_rows)"""
+    out = set()
+    for f in waived_rows(verdicts_path, allow_path):
+        out.update(x for x in (f[0], f[1]) if x)
+        if ":" in f[2]:
+            out.add(f[2].rstrip("/") + "/")
+    return out
+
+
+def load_gate_passed(verdicts_path, allow_path=None):
+    """what the counter's GATE accepts: measured PASS identities plus the waived rows in force.  DRC proven and every measuring reader use load_passed instead"""
+    return load_passed(verdicts_path) | load_waived(verdicts_path, allow_path)
 
 
 # ECO-SHORT 12-05 (COORD decision): a HOLD row is written beside ONE copy of a record (host:dir/), and a scan copy of the same record

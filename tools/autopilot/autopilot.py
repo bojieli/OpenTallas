@@ -5237,7 +5237,7 @@ def sign_rate_not_counted(so, host=None, coord=None):
     if not MDG.mgd_needed(mgd):
         return ""
     try:
-        done = MDG.load_passed(str((coord or COORD) / MDG.VERDICTS))
+        done = MDG.load_gate_passed(str((coord or COORD) / MDG.VERDICTS))
     except Exception:
         done = set()
     ids = {so.get("record_sha")}

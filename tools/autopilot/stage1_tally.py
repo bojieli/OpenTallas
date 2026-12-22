@@ -1001,6 +1001,18 @@ def _headline_goal(rows):
             f"(HEAD {h} of {nh}, QC {q} of {nq})")
 
 
+def mdrc_waived_line(rows, lanes):
+    """OWNER 12-22 "4. yes.": counted units whose merged-DRC gate passed on a COORD-allowlisted WAIVED row, as their OWN number (never a measured PASS: DRC proven counts measured rows only).
+    -> a text line ending in a newline, empty when there is none"""
+    import merged_drc_gate as G
+    db = {f[0] for f in G.waived_rows(Path(lanes) / "MERGED-DRC.tsv")}
+    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["signed"] == "yes" and r.get("odb_sha256") in db]
+    if not hit:
+        return ""
+    by = ", ".join("%s %d" % (s, sum(r["die"] == s for r in hit)) for _, s in DIES[:4] if any(r["die"] == s for r in hit))
+    return "MERGED-DRC WAIVED (owner ruling 12-22, NOT a measured PASS; DRC proven above counts measured rows only): %d (%s)\n" % (len(hit), by)
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -1229,7 +1241,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
