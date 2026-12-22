@@ -1,0 +1,76 @@
+"""synthetic block database test of pin_gap_odb.py (needs `openroad` with python and an asap7 tech lef; skipped otherwise)"""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OPENROAD = os.environ.get("OPENROAD_BIN") or shutil.which("openroad")
+TECH = os.environ.get("ASAP7_TECH_LEF") or next(iter(glob.glob(os.path.expanduser("~/.local/opentallas-pdk-asap7-platform/asap7/lef/asap7_tech_1x_201209.lef"))), None)
+pytestmark = pytest.mark.skipif(not (OPENROAD and TECH and os.path.exists(TECH)), reason="no openroad / asap7 tech lef")
+
+MK = r'''
+import odb, os, sys, utl
+db = odb.dbDatabase.create(); db.setLogger(utl.Logger()); odb.read_lef(db, os.environ["TECH"]); tech = db.getTech()
+blk = odb.dbBlock.create(odb.dbChip.create(db), "top")
+M7 = tech.findLayer("M7"); M8 = tech.findLayer("M8")
+def pin(name, rect):
+    n = odb.dbNet.create(blk, name); bt = odb.dbBTerm.create(n, name); bp = odb.dbBPin.create(bt)
+    odb.dbBox.create(bp, M7, *rect); bp.setPlacementStatus("FIRM"); return n
+r = pin("R", [1000, 0, 1032, 432]); c = pin("C", [1040, -100, 1072, 900])
+w = odb.dbWire.create(r); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M8, "ROUTED"); e.addPoint(900, 200); e.addPoint(1016, 200); e.addTechVia(tech.findVia("VIA78")); e.end()
+w = odb.dbWire.create(c); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M7, "ROUTED"); e.addPoint(1056, 784); e.addPoint(1056, 1200); e.end()
+odb.write_db(db, os.environ["OUT"])
+'''
+
+
+def run(tmp, script, env):
+    e = dict(os.environ, **env)
+    p = subprocess.run([OPENROAD, "-python", "-no_init", "-exit", script], env=e, capture_output=True, text=True, timeout=300)
+    return p
+
+
+def make(tmp, **kw):
+    s = tmp / "mk.py"
+    s.write_text(MK)
+    out = tmp / "in.odb"
+    p = run(tmp, str(s), dict(TECH=TECH, OUT=str(out), **kw))
+    assert out.exists(), p.stdout + p.stderr
+    return out
+
+
+def repair(tmp, odb_in, nets="R,C", **kw):
+    rep = tmp / "rep.json"
+    env = dict(ODB=str(odb_in), OUT_ODB=str(tmp / "out.odb"), REPORT=str(rep), NETS=nets, TOOLDIR=HERE, **kw)
+    p = run(tmp, os.path.join(HERE, "pin_gap_odb.py"), env)
+    return p, json.loads(rep.read_text()) if rep.exists() else None
+
+
+def test_repair_changes_exactly_one_bpin_box(tmp_path):
+    odb_in = make(tmp_path)
+    p, rep = repair(tmp_path, odb_in)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert rep["verdict"] == "ONLY_ONE_BPIN_BOX_CHANGED" and rep["other_categories_equal"]
+    assert rep["edit"]["net"] == "C" and rep["edit"]["edge"] == "B" and rep["edit"]["new"] == [1040, 472, 1072, 900]
+    assert rep["pins_removed"] == [["M7", "C", 1040, -100, 1072, 900]] and len(rep["pins_added"]) == 1
+    assert (tmp_path / "out.odb").exists() and odb_in.exists()
+
+
+def test_dry_run_writes_no_database(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path), DRY="1")
+    assert p.returncode == 0 and rep["edit"]["new"][1] == 472
+    assert not (tmp_path / "out.odb").exists()
+
+
+def test_refusal_writes_no_database(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path), OPTS=json.dumps({"max_shift": 1}))
+    assert p.returncode == 3 and "shift" in rep["refused"] and not (tmp_path / "out.odb").exists()
+
+
+def test_unknown_net_stops(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path), nets="R,NOPE")
+    assert p.returncode == 2 and not (tmp_path / "out.odb").exists()
