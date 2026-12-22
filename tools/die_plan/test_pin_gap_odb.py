@@ -29,6 +29,10 @@ mt = odb.dbMTerm.create(ms, "A", "INPUT", "SIGNAL"); mp = odb.dbMPin.create(mt);
 inst = odb.dbInst.create(blk, ms, "u1"); inst.setLocation(5000, 6000); inst.setPlacementStatus("PLACED")
 inst.findITerm("A").connect(c)
 odb.dbObstruction.create(blk, M7, 3000, 3000, 3100, 3100)
+if os.environ.get("SECOND") == "1":
+    for name, r in (("R2", [5000, 0, 5032, 432]), ("C2", [5040, 0, 5072, 900])):
+        n2 = odb.dbNet.create(blk, name); b2 = odb.dbBTerm.create(n2, name); q = odb.dbBPin.create(b2); odb.dbBox.create(q, M7, *r); q.setPlacementStatus("FIRM")
+    w2 = odb.dbWire.create(n2); e2 = odb.dbWireEncoder(); e2.begin(w2); e2.newPath(M7, "ROUTED"); e2.addPoint(5056, 784); e2.addPoint(5056, 1200); e2.end()
 if os.environ.get("AP") == "1":
     ap = odb.dbAccessPoint.create(c.getBTerms()[0].getBPins()[0]); ap.setPoint(odb.Point(1056, 700)); ap.setLayer(M7)
 if os.environ.get("NDR") == "1":
@@ -115,8 +119,15 @@ def test_two_pin_boxes_of_one_net_on_the_layer_stop(tmp_path):
 def test_access_points_of_the_edited_bpin_refuse_unless_allowed(tmp_path):
     odb_in = make(tmp_path, AP="1")
     p, rep = repair(tmp_path, odb_in)
-    assert p.returncode == 3 and "access point" in rep["refused"] and rep["access_points_of_edited_bpin_dropped"] == [{"point": [1056, 700], "layer": "M7"}]
+    assert p.returncode == 3 and "access point" in rep["refused"] and rep["access_points_of_edited_bpins_dropped"] == [{"net": "C", "point": [1056, 700], "layer": "M7"}]
     assert not (tmp_path / "out.odb").exists()
     p, rep = repair(tmp_path, odb_in, ALLOW_AP_DROP="1")
     assert p.returncode == 0, p.stdout + p.stderr
     assert rep["verdict"] == "ONLY_ONE_BPIN_BOX_CHANGED_APS_DROPPED:1" and rep["access_points_after"] == 0
+
+
+def test_two_pairs_of_one_database_one_new_database(tmp_path):
+    p, rep = repair(tmp_path, make(tmp_path, SECOND="1"), nets="R,C;R2,C2")
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert rep["verdict"] == "ONLY_2_BPIN_BOXES_CHANGED" and rep["pins_as_expected"] and len(rep["edits"]) == 2
+    assert {e["net"] for e in rep["edits"]} == {"C", "C2"} and (tmp_path / "out.odb").exists()
