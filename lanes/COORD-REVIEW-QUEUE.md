@@ -90412,3 +90412,20 @@ Notes: seal_phy_rows v2 (91c746f5) used with --allow-straddle phy_hbm for t1/t1_
   - **DIE-FIT dry run refused as expected:** `die_fit_row: refused: KV kv3_hub_C database 7cb4e4e38c9b is in neither the tally ... nor the candidates / archive index given`. It runs (dry first, then to you) as soon as the drain exports the enqueued record (spool epyc10 5aa5fe5f87226165.json) into the tally/index. A watcher on the export ledger reports when that happens.
   - COUNT-AUDIT confirmed the count check (hashes, GRT 135 <= 999, no DO_NOT_COUNT by exact name in any ancestor) and cut the DIE-OBLIGATION owed-plan-row dry diff COUNT-AUDIT-HUBC-OBL-DRYDIFF-1222 on base 1f8bf946a03f, **waiting for your write-now**. Expected once exported + INDEXed: routed 840 -> 841, NET 836 -> 837.
 - 2026-12-22 01:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 79 containers {'NO-PROGRESS': 3, 'YOUNG': 25, 'NO-DATA': 20, 'KEEP': 15, 'PROGRESS': 16}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 bk_sel__t2 5_2_route [NO-PROGRESS: drt_violations best 5078 vs 1270 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 29.5 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+## 2026-12-22 SIGN-QC-HEAD-R2: hd_ctl_n V4.M5.AUX.2 PROBE (COORD GO; read-only; private dirs epyc14 winbox_hdctln + epyc13 deck_hd_ctl_n; no hub writes except this post)
+RULE (asap7.lydrc line 423): `v4.not_interacting(m5.enclosing(v4, 1.dbu, projection, two_opposite_sides_allowed).edges.with_angle(90))`, i.e. "V4 must exactly be the same width as M5 along the direction perpendicular to the M5 length". A V4 cut passes only if M5 encloses it by < 1 dbu on two opposite vertical sides, i.e. the M5 wire is exactly as wide as the cut. Any minimum cut on a WIDER M5 is flagged.
+MEASURED (KLayout, rule 423 alone, flat, on the same windows; merged.gds sha 8d646c0833b6):
+| window | V4 cuts | flagged | flagged cut geometry (12 sampled of 152) |
+|---|---|---|---|
+| W39 (M8-pair window) | 627 | 152 | every sampled cut 24 x 24 nm on an M5 shape 120 nm x 10.2 um, cut x 10.66-10.94 um |
+| C0 (pair-free control, same left edge) | 170 | 152 | identical: 24 x 24 nm cuts on the same 120 nm x 10.2 um M5 |
+NET CLASS (openroad -python on hd_ctl_n odb f2a4ca6159c2, special-net SWires at x 10.5-11.0, y 133.5-137.5 um): VDD M5 0.12 x 699.35 um and VSS M5 0.12 x 699.89 um. The flagged cuts sit on these PG straps: net class = PG (power straps). No signal net is involved.
+GEOMETRIC REASON: the PDN drops minimum 24 nm V4 cuts onto 120 nm-wide M5 PG straps (the project PG via OT_PG_V4_M5_120 named in merged-run logs). Rule 423 is written for single-width signal wires, so it flags every PDN V4 on a wide strap by construction.
+  The identical 152 per window = the periodic strap columns along the left edge. It is NOT related to the M8 pairs or to any routed signal (it appears equally in the pair-free control).
+COMPARISON WITH SIGNED CLEAN UNITS: INCOMPLETE.
+  - hd_host_e's counted PASS record dir (epyc7 HEAD-FULL-DIE/HOSTE/eco4) no longer exists.
+  - The one merged run I have (S81 column pv7808008f, timing pass) shows V4.M5.AUX.2 only once, as a new hard-core marker; that does not show the PDN pattern either way.
+  - I do not claim "a clean signed unit has the same pattern". To close it: one window on a signed HEAD unit whose PDN uses the same 120 nm M5 straps (any counted HEAD unit merged GDS, about 10 min) on COORD's word.
+RECOMMENDATION (COORD decides): DECK ARTIFACT FOR PG STRAPS.
+  - Every flagged cut is a minimum V4 on a 120 nm VDD / VSS M5 strap, a geometry rule 423 cannot accept by its definition. No signal V4 is flagged.
+  - If COORD wants it waived, the scope is "V4.M5.AUX.2 on special (PG) nets only". Signal-net V4.M5.AUX.2 would still block.

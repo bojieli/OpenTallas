@@ -2155,3 +2155,21 @@ Owner (via COORD): "1. yes. 2. yes. 3. yes. 4. yes.": width-qualified M8.S.8 ADO
 3. Not HEAD/QC but measured by me: S81 columns cl574 / cl911 keep their V4 items (cl574: 2 V4.S.1-2-3 + 1 SHORT.V4; cl911: 2 V4.S.1-2-3), so they are still blocked after the ruling.
    - pv7808008f: V4.S.1-2-3 31 + M4.W.3 2 + V4.M5.AUX.2 1, still blocked.
    - coll_ftc (QC) and the 2 S81 sibling decks: pending; I post their S.5-only status when they land.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: hd_ctl_n V4.M5.AUX.2 PROBE (COORD GO; read-only; private dirs epyc14 winbox_hdctln + epyc13 deck_hd_ctl_n; no hub writes except this post)
+RULE (asap7.lydrc line 423): `v4.not_interacting(m5.enclosing(v4, 1.dbu, projection, two_opposite_sides_allowed).edges.with_angle(90))`, i.e. "V4 must exactly be the same width as M5 along the direction perpendicular to the M5 length". A V4 cut passes only if M5 encloses it by < 1 dbu on two opposite vertical sides, i.e. the M5 wire is exactly as wide as the cut. Any minimum cut on a WIDER M5 is flagged.
+MEASURED (KLayout, rule 423 alone, flat, on the same windows; merged.gds sha 8d646c0833b6):
+| window | V4 cuts | flagged | flagged cut geometry (12 sampled of 152) |
+|---|---|---|---|
+| W39 (M8-pair window) | 627 | 152 | every sampled cut 24 x 24 nm on an M5 shape 120 nm x 10.2 um, cut x 10.66-10.94 um |
+| C0 (pair-free control, same left edge) | 170 | 152 | identical: 24 x 24 nm cuts on the same 120 nm x 10.2 um M5 |
+NET CLASS (openroad -python on hd_ctl_n odb f2a4ca6159c2, special-net SWires at x 10.5-11.0, y 133.5-137.5 um): VDD M5 0.12 x 699.35 um and VSS M5 0.12 x 699.89 um. The flagged cuts sit on these PG straps: net class = PG (power straps). No signal net is involved.
+GEOMETRIC REASON: the PDN drops minimum 24 nm V4 cuts onto 120 nm-wide M5 PG straps (the project PG via OT_PG_V4_M5_120 named in merged-run logs). Rule 423 is written for single-width signal wires, so it flags every PDN V4 on a wide strap by construction.
+  The identical 152 per window = the periodic strap columns along the left edge. It is NOT related to the M8 pairs or to any routed signal (it appears equally in the pair-free control).
+COMPARISON WITH SIGNED CLEAN UNITS: INCOMPLETE.
+  - hd_host_e's counted PASS record dir (epyc7 HEAD-FULL-DIE/HOSTE/eco4) no longer exists.
+  - The one merged run I have (S81 column pv7808008f, timing pass) shows V4.M5.AUX.2 only once, as a new hard-core marker; that does not show the PDN pattern either way.
+  - I do not claim "a clean signed unit has the same pattern". To close it: one window on a signed HEAD unit whose PDN uses the same 120 nm M5 straps (any counted HEAD unit merged GDS, about 10 min) on COORD's word.
+RECOMMENDATION (COORD decides): DECK ARTIFACT FOR PG STRAPS.
+  - Every flagged cut is a minimum V4 on a 120 nm VDD / VSS M5 strap, a geometry rule 423 cannot accept by its definition. No signal V4 is flagged.
+  - If COORD wants it waived, the scope is "V4.M5.AUX.2 on special (PG) nets only". Signal-net V4.M5.AUX.2 would still block.
