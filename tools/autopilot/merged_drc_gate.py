@@ -225,6 +225,14 @@ def load_deck_only(path):
     return out
 
 
+def load_failed(path):
+    """the routed databases with ANY FAIL / LANDING-FAIL row, as the hub's flat counter holds them (a later PASS of the same database does not release it: that is a separate change with its
+    own evidence), except the databases whose deck-only FAIL the owner accepted (deck_free, #639): every record of such a database is a known defect, whatever directory it sits in"""
+    rows = _rows(path)
+    freed = {f[0] for f in deck_only_rows(rows)}
+    return {f[0] for f in rows if f[5] in ("FAIL", "LANDING-FAIL") and f[0]} - freed
+
+
 def load_passed(path):
     """-> set of identities (odb sha, record sha, host:signoff_dir/) whose LATEST decisive verdict is PASS"""
     out = set()

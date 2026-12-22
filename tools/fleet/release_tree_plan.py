@@ -27,7 +27,7 @@ release-tree-render.timer calls this through release_tree_render.py). On any fai
 kept and the error is reported (the page keeps rendering).
 Run alone: python3 tools/release_tree_plan.py [--force] [--print]
 """
-import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, concurrent.futures as cf
+import argparse, hashlib, inspect, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, concurrent.futures as cf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from count_signoff import REMOTE_PY
@@ -94,6 +94,14 @@ PIN_ALIASES = {
 # 'PLAN DRIFT' error until its plan event is merged.  ent['plan_sha'] / ent['wave_plan_sha'] / ent['plan_drift']
 # record it per plan; cache['plans_resolved'] is the list the other tools read through current_plans().
 COORD_DIR = pathlib.Path(os.environ.get('OT_COORD_DIR') or pathlib.Path(__file__).resolve().parent.parent)
+# PARITY 12-22 (TOOLFIX): every lane table (COUNT-DO-NOT-COUNT, -REVOKED, -CREDIT, -STRAP-EVIDENCE, RETIRED_SIGNOFFS, COUNT-DIRECT ...) is read below COORD_DIR.  Run from rt/current this file's
+# parent.parent is the rt tree, which holds no lanes/: every table then read as EMPTY (a dry run counted 38 held units).  OT_COORD_DIR (count_hourly sets it) names the coordination checkout.
+
+
+def require_lanes():
+    """a counter whose coordination directory has no lanes/ reads every hold table as EMPTY and counts every held unit: stop, never warn"""
+    if not (COORD_DIR / 'lanes').is_dir():
+        raise SystemExit('release_tree_plan: STOP: %s has no lanes/ -- set OT_COORD_DIR to the coordination checkout (every hold table would read empty and every held unit would count)' % COORD_DIR)
 WAVE_CFG = pathlib.Path(os.environ.get('OT_COUNT_WAVE_CFG') or COORD_DIR / 'autopilot' / 'kit_wave.json')
 WAVE_STAGES = pathlib.Path(os.environ.get('OT_COUNT_WAVE_STAGES') or COORD_DIR / 'autopilot' / 'kit_wave_stages.tsv')
 PLAN_INDEX = pathlib.Path(os.environ.get('OT_COUNT_PLAN_INDEX') or CACHE.with_name('release_tree_plan_index.json'))
@@ -202,7 +210,7 @@ def resolve_plans(plans, wave, index, prev=None):
 # counted; the pinned main plan remains the fallback when no host has it.  OT_COUNT_NO_HOST_PLAN=1 turns this off.
 # COUNT-PLAN-TREE-1116 (COORD): a published marker tree (kw45/src_<die>_pin_*) carries the die plan in-tree and sits on the gen hosts the marker
 # lists (epyc8/9/10 are not scan hosts), so the plan search also asks every host a tree_switch marker names, not only the scan HOSTS.
-PLAN_EXTRA_HOSTS = ['epyc10', 'epyc9', 'epyc8']
+PLAN_EXTRA_HOSTS = ['epyc10', 'epyc13', 'epyc9', 'epyc8']
 
 
 def plan_hosts(handoff=None):
@@ -364,6 +372,18 @@ def hard_ip_types(T):
     return out
 
 
+def owner_retired_types(die, T):
+    """types of die's plan the owner retired from the type count (lanes/COUNT-OWNER-RETIRED.tsv) -> {type: reason}"""
+    import importlib.util
+    here = pathlib.Path(__file__).resolve().parent
+    for p in (here / 'count_alias.py', here.parent / 'autopilot' / 'count_alias.py'):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location('count_alias', p)
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return {t: why for (d, t), (_, why) in m.retired(COORD_DIR / 'lanes' / 'COUNT-OWNER-RETIRED.tsv').items() if d == die and t in (T or {})}
+    raise RuntimeError('count_alias.py not found beside %s or in ../autopilot' % here)
+
+
 def plan_label(src):
     """cache / page key of a plan of record: its path below physical/die_plan (else the repo path), without .gz"""
     s = src[:-3] if src.endswith('.gz') else src
@@ -432,8 +452,18 @@ SCAN_ROOTS = '/srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-s
 # walk has a budget on the host itself (a killed ssh used to leave the remote find running); when it is cut, the records of
 # the last cache are still read by path, so credit only moves on what was really read.  ionice -c3 changes nothing on the
 # fleet nvme (scheduler none) and could starve on another scheduler, hence best-effort lowest.
-SCAN_WALK_S = 900
-SCAN_SSH_S = SCAN_WALK_S + 180   # + reading the records; count_hourly gives the whole refresh 25 min
+# SIGNED-INGEST 12-16: epyc10 holds 42,791 signoff.json paths.  Its WALK finishes inside its own 900 s host-side cap, but the
+# SERIAL record READ that follows (stat + json.load + PROVENANCE + sha256 per path, host at load 118) had no cap of its own and
+# did not fit the 180 s the ssh budget left: scan_host raised TimeoutExpired at exactly 1080 s and the ingest threw the whole
+# host away as 'unreachable' (04:53 and 05:53 on 12-16), losing every epyc10 record.  The walk already handles its own overrun
+# by marking the host PARTIAL and keeping what it found; the read now does the same.  All three are settable so the ingest can
+# be given room without moving the counter's refresh.
+SCAN_WALK_S = int(os.environ.get('OT_SCAN_WALK_S') or 900)
+SCAN_READ_S = int(os.environ.get('OT_SCAN_READ_S') or 180)    # host-side cap on reading the records; a cut read -> OT_READ_RC=124 -> PARTIAL
+# The ssh budget must EXCEED walk + read, never equal it: the walk's own host-side cap is `timeout -k 10 900`, so a walk that
+# uses all of it would leave the read exactly 0 s of ssh budget and scan_host would raise TimeoutExpired again.  The 60 s is
+# ssh setup plus the stdout transfer of the record list.  (This is a deliberate +60 s on the old 1080 s default.)
+SCAN_SSH_S = int(os.environ.get('OT_SCAN_SSH_S') or (SCAN_WALK_S + SCAN_READ_S + 60))   # + reading the records; count_hourly gives the whole refresh 25 min
 # Directories never holding a sign-off record, by exact name.  epyc4 census 11-07: rtl, tools, arch and uarch of repo copies are
 # about 29 of 53 M directory entries; 0 of the 57,620 + 44,946 records in the 11-06 21:30 and 11-07 01:53 caches sit below any of
 # these names.  Not 'specs': physical/die_plan/s81/cores/legacy/specs/*/views holds records.  Check before adding a name.
@@ -448,7 +478,7 @@ SCAN_PRUNE = ('.git', '__pycache__', 'rtl', 'tools', 'arch', 'uarch', 'logs', 'r
 #  (b) NAME line 'name:<die>:<type key or module>\t<date>\t<lane>\t<reason>' (<die> = release-tree die key, e.g. s81)
 #      retires every SIGNED record of that die type / hard core generated BEFORE <date> ('YYYY-MM-DD[ HH:MM[ TZ]]', local
 #      time; a record without a readable 'generated' is retired).  A fresh build signed off after <date> counts again.
-RETIRED = pathlib.Path(__file__).resolve().parent.parent / 'RETIRED_SIGNOFFS.tsv'
+RETIRED = COORD_DIR / 'RETIRED_SIGNOFFS.tsv'
 
 
 def _retired_lines(path=None):
@@ -517,7 +547,7 @@ def name_retired(r_, die, names, keys):
 # of that name on that netlist, wherever it was re-signed) or '<scan_host>:<view dir>' (a record there, or whose routed_db
 # is there).  A new signed view of the same type has another netlist and path, so it counts again.  The routed DB and its
 # signoff.json stay untouched; matches go to retired_records (visible).  <die> is documentation: name + key do the match.
-COUNT_REVOKED = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-REVOKED.tsv'
+COUNT_REVOKED = COORD_DIR / 'lanes' / 'COUNT-REVOKED.tsv'
 
 
 def revoked_rows(path=None):
@@ -578,7 +608,7 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 # '<scan_host>:<dir>\t<HOLD|PENDING|CLEARED>\t<marker text>\t<date>'.  Only HOLD stops a record; PENDING is a marker found by
 # the 11-09 audit that waits for COORD's ruling, CLEARED a marker ruled stale, CLEARED-SUPERSEDED (COORD 11-29) a marker whose type a newer
 # signed job covers (no rebuild).  A hit drops every alias of the record.
-COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
+COUNT_DNC = COORD_DIR / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 
 def _mdrc_gate():
@@ -611,6 +641,17 @@ def _mdrc_superseded(dnc_path):
         return set()
 
 
+def ledger_defect_rows(path=None):
+    """OWNER 11-29: AUTO-EXPORT sets known_defect on a unit from checks that already ran; such a record is held like a KNOWN-DEFECT row."""
+    try:
+        units = json.loads(pathlib.Path(path or pathlib.Path.home() / '.local/state/ot-auto-export/ledger.json').read_text()).get('units') or {}
+    except Exception:
+        return []
+    return [dict(host=u['host'], dir=os.path.dirname(u['signoff']) + '/', state='HOLD', date=str(u.get('generated') or '')[:10],
+                 reason='KNOWN-DEFECT[%s]: set by AUTO-EXPORT: %s' % (u['known_defect'], str(u.get('defect_evidence') or '')[:300]))
+            for u in units.values() if isinstance(u, dict) and u.get('known_defect') and u.get('host') and u.get('signoff')]
+
+
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
@@ -633,9 +674,13 @@ def dnc_rows(path=None):
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
             if st == 'HOLD' and gate is not None:      # ECO-SHORT 12-05: the record id (and, for geometry defects, the database) the row names
                 out[-1]['rec_ids'], out[-1]['odb_ids'] = gate.hold_ids(out[-1]['reason'])
+            if st == 'HOLD' and gate is not None:      # 12-08: an identity KEY (RECORD:<id>/ or db:<sha>/) holds that id itself, whatever the class of the hold
+                key_recs, key_odbs = gate.key_ids(f[0])
+                out[-1]['rec_ids'] = set(out[-1].get('rec_ids') or ()) | key_recs
+                out[-1]['odb_ids'] = set(out[-1].get('odb_ids') or ()) | key_odbs
             if h == 'INDEX' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln:
                 out[-1]['ids'] = indexed.get(h + ':' + d.rstrip('/') + '/', set())
-    return out
+    return out + ([] if path else ledger_defect_rows())
 
 
 def dnc_hit(r, rows):
@@ -662,7 +707,7 @@ def _id_match(value, prefixes):
 # signed_store_ingest strap_sweep copies the verdicts to lanes/COUNT-STRAP-EVIDENCE.tsv
 # '<scan_host>:<kit dir>\t<VERIFIED|UNVERIFIED|...>\t<kit plan sha256>\t<bind plan sha256>\t<date>'.  No row = not counted (fail closed).
 STRAP_EVIDENCE_TYPES = ('hd_lep0N', 'hd_lep0N_w')
-COUNT_STRAP = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-STRAP-EVIDENCE.tsv'
+COUNT_STRAP = COORD_DIR / 'lanes' / 'COUNT-STRAP-EVIDENCE.tsv'
 
 
 def strap_rows(path=None):
@@ -707,6 +752,43 @@ def strap_filter(st, vrefs):
     return out
 
 
+def split_pc_unchecked(recs, path=None):
+    """KV PC 12-08: a PC record counts only when its database passed the pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv).  -> (kept, gone)"""
+    try: lines = pathlib.Path(path or COUNT_DNC).with_name('PCCLK-CHECK.tsv').read_text().splitlines()
+    except Exception: lines = []
+    seen = {}
+    for ln in lines:
+        f = ln.split('\t')
+        if len(f) >= 2 and re.fullmatch(r'[0-9a-f]{64}', f[0]): seen[f[0]] = seen.get(f[0], True) and f[1].strip() == 'PASS'
+    kept, gone = [], []
+    for r in recs:
+        if re.match(r'^(dp_)?kv3_pc($|_)', str(r.get('top') or r.get('name') or '')) and not seen.get(str(r.get('odb_sha') or '')):
+            gone.append(dict(r, retired='KV PC record without a passing pcc / pcf clock pin check of its database'))
+        else: kept.append(r)
+    return kept, gone
+
+
+def split_wrong_outline(recs, path=None):
+    """COORD 12-08: a record whose database is not the outline of its die slot does not count (lanes/DB-OUTLINE.tsv against
+    SLOT-OUTLINES.tsv, agreed outlines in OUTLINE-AGREED.tsv).  Only a read, differing outline refuses here.  -> (kept, gone)"""
+    base = pathlib.Path(path or COUNT_DNC)
+    def tsv(name, n):
+        try: return [f for f in (ln.split('\t') for ln in base.with_name(name).read_text().splitlines() if not ln.startswith('#')) if len(f) >= n]
+        except Exception: return []
+    slots = {}
+    for f in tsv('SLOT-OUTLINES.tsv', 4): slots.setdefault(f[1], set()).add((float(f[2]), float(f[3])))
+    for f in tsv('OUTLINE-AGREED.tsv', 4): slots.setdefault(f[1], set()).add((float(f[2]), float(f[3])))
+    dbs = {f[0]: (float(f[1]), float(f[2])) for f in tsv('DB-OUTLINE.tsv', 3) if re.fullmatch(r'[0-9a-f]{64}', f[0])}   # a record without a database sha matches nothing
+    kept, gone = [], []
+    for r in recs:
+        top = re.sub(r'^dp_', '', str(r.get('top') or r.get('name') or ''))
+        wh, want = dbs.get(str(r.get('odb_sha') or '')), slots.get(top)
+        if wh and want and not any(abs(wh[0] - w) < 0.01 and abs(wh[1] - h) < 0.01 for w, h in want):
+            gone.append(dict(r, retired='outline %gx%g is not the die slot of %s' % (wh[0], wh[1], top)))
+        else: kept.append(r)
+    return kept, gone
+
+
 def split_dnc(recs, rows):
     """-> (kept, held).  The record is one identity across its aliases: a marker beside any copy holds all of them."""
     if not any(row['state'] == 'HOLD' for row in rows): return recs, []
@@ -723,6 +805,36 @@ def split_dnc(recs, rows):
     return kept, gone
 
 
+def split_mgd(recs, done, failed=frozenset()):
+    """OWNER 11-30: -> (kept, pending). A record that needs the merged-layout DRC counts only when lanes/MERGED-DRC.tsv passes its
+    sign-off sha, or its host:dir, or the routed database; a routed database whose LATEST decisive verdict is a FAIL is a known defect."""
+    gate = _mdrc_gate()
+    kept, gone = [], []
+    for r in recs:
+        need = r.get('mgd_need')
+        here = '%s:%s/' % (r.get('scan_host'), os.path.dirname(str(r.get('path') or '')))
+        if r.get('odb_sha') in failed:
+            gone.append(dict(r, retired='KNOWN-DEFECT[C-MERGED-DRC] (full merged-layout DRC FAIL of this routed database)'))
+        elif need and not gate.passed((need, here, r.get('odb_sha')), done):     # a PASS is of the routed database
+            gone.append(dict(r, retired='MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)'))
+        else:
+            kept.append(r)
+    return kept, gone
+
+
+def split_ported_holds(recs, coord=None):
+    """the hub counter's holds that follow COUNT-DO-NOT-COUNT, in its order: merged DRC (a database with ANY FAIL / LANDING-FAIL row is held, as the flat counter does; a PASS or an
+    owner-accepted deck-only FAIL (#639) releases a record that needs the check; waivers are NOT read here), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
+    coord = pathlib.Path(coord or COORD_DIR)
+    gate = _mdrc_gate()
+    mgd_file = coord / gate.VERDICTS
+    recs, gone = split_mgd(recs, gate.load_passed(mgd_file) | gate.load_deck_only(mgd_file), gate.load_failed(mgd_file))
+    held = list(gone)
+    recs, gone = split_pc_unchecked(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
+    recs, gone = split_wrong_outline(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
+    return recs, held
+
+
 def revoked_module(m, rows):
     """an unreachable host's credit of a revoked name is not carried: its netlist cannot be checked on this refresh"""
     return any(row['name'] == m for row in rows)
@@ -734,7 +846,7 @@ def revoked_module(m, rows):
 # origin; a row whose tag is not a flow tag on origin credits nothing).  Pins / outline / RETIRED / COUNT-REVOKED still
 # apply; the ref carries 'COUNT-CREDIT <ruling>' so the credit stays visible.  One row = one view; remove it once a tool
 # path versions the view.
-COUNT_CREDIT = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-CREDIT.tsv'
+COUNT_CREDIT = COORD_DIR / 'lanes' / 'COUNT-CREDIT.tsv'
 FLOW_TAG_RE = re.compile(r'^flow-\d{8}-[a-z]+(?:-(qc|s81|head|kv|hbm))?$')
 
 
@@ -835,14 +947,32 @@ def prov(p, d, load):
     return {}
 '''
 SCAN_PY = r'''
-import json, os, sys
-''' + PROV_PY + r'''
+import json, os, stat as _stat, sys, time
+''' + PROV_PY + inspect.getsource(_mdrc_gate().mgd_hard_macros) + inspect.getsource(_mdrc_gate().mgd_blind) + inspect.getsource(_mdrc_gate().mgd_needed) + r'''
 out = []
-walk_rc, seen = None, set()
-for p in sys.stdin.read().split():
+walk_rc, seen, read_rc, cand = None, set(), 0, []
+# SIGNED-INGEST 12-16: two passes.  Pass 1 de-duplicates in the ORIGINAL order (walk names first, so 'first name wins' is
+# unchanged) and stats each file -- cheap.  Pass 2 reads the records NEWEST FIRST under OT_SCAN_READ_S, because every consumer
+# of a cut read wants the newest records (the ingest selects on a 96 h window) and find order is arbitrary.  A cut read prints
+# OT_READ_RC=124 and the records it did reach, exactly as a cut walk prints OT_WALK_RC=124: the host is PARTIAL, never dropped.
+_paths = sys.stdin.read().split()
+# The deadline starts HERE, because sys.stdin.read() returns only when the walk has reached EOF: OT_SCAN_READ_S
+# is the budget for everything AFTER the walk, stat pass included.  The stat pass may take at most half of it,
+# so the read pass is always left at least half.  (Pass 1 costs the same two stats per path the old single loop
+# paid -- os.stat(dirname) + os.stat(file) in place of os.stat(dirname) + os.path.getsize -- it is only paid up
+# front now.)
+_read_s = float(os.environ.get('OT_SCAN_READ_S') or 0)
+_t0 = time.time()
+_stat_end = (_t0 + _read_s / 2.0) if _read_s > 0 else None
+_end = (_t0 + _read_s) if _read_s > 0 else None
+for p in _paths:
     if p.startswith('OT_WALK_RC='):
         walk_rc = p[len('OT_WALK_RC='):]
         continue
+    if _stat_end is not None and time.time() > _stat_end:
+        read_rc = 124
+        sys.stderr.write('OT_READ_CUT in the stat pass: %d paths kept\n' % len(cand))
+        break
     try:
         # one record per directory, under the first name given: walk names come first, a known path naming the same dir
         # through a bind mount or symlink adds nothing.  A directory, because a signoff.json may be hard-linked into
@@ -850,7 +980,25 @@ for p in sys.stdin.read().split():
         st = os.stat(os.path.dirname(p))
         if (st.st_dev, st.st_ino, os.path.basename(p)) in seen: continue
         seen.add((st.st_dev, st.st_ino, os.path.basename(p)))
-        if os.path.getsize(p) > 8 << 20: continue
+        f = os.stat(p)
+        # SIGNED-INGEST 12-16: NEVER OPEN A NON-REGULAR FILE.  open() on a FIFO blocks for ever waiting for a
+        # writer (wchan wait_for_partner), and no time budget can cut it: the read deadline is tested between
+        # iterations and the process never returns from the call.  Measured on epyc10: walk 369 s and complete,
+        # then the read blocked 1839 s on a FIFO named signoff.json with 1.27 s of CPU and 0 bytes of output,
+        # which is why four scans in a row died at exactly their budget (1080, 1080, 1080, 1560 s).  `find
+        # -size -8M` cannot filter it because find reports size 0 for a FIFO.  os.stat is already called here
+        # and, unlike open, never blocks, so the mode test is free.
+        if not _stat.S_ISREG(f.st_mode): continue
+        if f.st_size > 8 << 20: continue
+        cand.append((f.st_mtime, p))
+    except Exception: continue
+cand.sort(reverse=True)
+for _i, (_mt, p) in enumerate(cand):
+    if _end is not None and time.time() > _end:
+        read_rc = 124
+        sys.stderr.write('OT_READ_CUT after %d of %d records\n' % (_i, len(cand)))
+        break
+    try:
         d = json.load(open(p))
     except Exception: continue
     if not isinstance(d, dict) or not counts_signed(d): continue
@@ -858,7 +1006,14 @@ for p in sys.stdin.read().split():
     r = dict(path=p, name=d.get('name'), top=fg.get('top') if isinstance(fg, dict) else None,
              generated=d.get('generated'), host=d.get('host'), pins_path=fg.get('pins') if isinstance(fg, dict) else None)
     if d.get('signed_period_ps') is not None: r['signed_period_ps'] = d.get('signed_period_ps')
-    r.update(prov(p, d, lambda f: json.load(open(f))))
+    if mgd_needed(d):   # OWNER 11-30: a new block with hard-core macros counts only with a full merged-layout DRC PASS
+        import hashlib
+        r['mgd_need'] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+    # SIGNED-INGEST 12-16: prov() probes PROVENANCE.json / AUTOPILOT.json up to six levels up and
+    # resign() loads a named lec.json, so those opens need the same non-regular guard.  os.path.isfile
+    # is True only for a regular file, follows symlinks, and never blocks; prov() and resign() both
+    # already treat a non-dict / None result as 'no provenance here'.
+    r.update(prov(p, d, lambda f: json.load(open(f)) if os.path.isfile(f) else None))
     # SIGNOFF-SPRINT-19 11-01: an INTERNAL_CORE face_guard (endpoint census, signoff 9242a82) names no pins file, so the
     # record was never pin-fetched ('pins not readable', HEAD kp4_dchn e13a).  Key it on <record>/../pins.json: the
     # fetch reads the routed DEF of the PROVENANCE routed_db first anyway, then the kit pins / signed LEF as before.
@@ -867,6 +1022,7 @@ for p in sys.stdin.read().split():
     r['versioned'] = bool(r.get('src_commit') and r.get('flow_tag'))
     out.append(r)
 print('OT_WALK_RC=%s' % walk_rc)
+print('OT_READ_RC=%s' % read_rc)
 print(json.dumps(out))
 '''
 
@@ -932,7 +1088,7 @@ def scan_cmd(roots=None, walk_s=None, prune=None):
     skip = '\\( %s \\) -prune -o ' % ' -o '.join("-name '%s'" % n for n in prune) if prune else ''
     find = ("timeout -k 10 %d nice -n 15 ionice -c2 -n7 find $R -xdev %s\\( -name signoff.json -o -name '*.signoff.json' \\) "
             "-size -8M -print 2>/dev/null" % (SCAN_WALK_S if walk_s is None else walk_s, skip))
-    return 'R=$(%s); { [ -n "$R" ] && %s; echo OT_WALK_RC=$?; cat; } | python3 -c %s' % (distinct, find, shlex_quote(SCAN_PY))
+    return 'R=$(%s); { [ -n "$R" ] && %s; echo OT_WALK_RC=$?; cat; } | OT_SCAN_READ_S=%d python3 -c %s' % (distinct, find, SCAN_READ_S, shlex_quote(SCAN_PY))
 
 
 def scan_host(h, known=()):
@@ -948,7 +1104,7 @@ def scan_host(h, known=()):
         raise RuntimeError('%s: rc %d %s' % (h, r.returncode, r.stderr.strip()[-200:]))
     lines = r.stdout.strip().splitlines()
     recs = json.loads(lines[-1])
-    if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137') for l in lines):
+    if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137', 'OT_READ_RC=124') for l in lines):   # a cut READ marks the host PARTIAL too
         PARTIAL.add(h)
     for x in recs: x['scan_host'] = h
     return recs
@@ -960,7 +1116,6 @@ def scan_host(h, known=()):
 # R-MINIMAL gates).  A host that does not answer keeps its last read (direct_records.json).  The ingest still archives them for later.
 DIRECT_STATUS = ('SIGNED-UNVERSIONED', 'WAIT-PARENT', 'TRIAL-SIGNED')
 DIRECT_READ_S = 120
-COORD_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 
 def direct_paths():
@@ -1065,6 +1220,7 @@ def read_archive_local(paths):
         fg = d.get('face_guard') if isinstance(d.get('face_guard'), dict) else {}
         out.append(dict(path=p, name=d.get('name'), top=fg.get('top'), generated=d.get('generated'), host='AGIdock', pins_path=None,
                         versioned=False, scan_host='AGIdock', direct=True, hard_ip=d.get('verdict') == 'HARD-IP'))
+        if _mdrc_gate().mgd_needed(d): out[-1]['mgd_need'] = 'AGIdock'
         if d.get('signed_period_ps') is not None: out[-1]['signed_period_ps'] = d.get('signed_period_ps')
     return out
 
@@ -2011,6 +2167,7 @@ def inherit_credit(die, st, tm, rows, ok=inherit_record_ok):
 
 
 def refresh(log=lambda *a: None, old=None):
+    require_lanes()
     errs = []
     for g in sweep_stale_tmp():
         log('removed stale scratch dir %s' % g)
@@ -2073,9 +2230,12 @@ def refresh(log=lambda *a: None, old=None):
                     # route) is out of BOTH the type numerator and denominator; the die uses its committed LEF/libs
                     hip = hard_ip_types(T)
                     ent['hard_ip_types'] = hip; ent['types_incl_hard_ip'] = len(T)
-                    ent['types'] = len(T) - len(hip); ent['partitions'] = len(P.get('partitions') or [])
-                    ent['type_modules'] = {k: (v.get('module') or k) for k, v in T.items() if k not in hip}
-                    ent['type_blocks'] = {k: b for k, b in type_blocks(P).items() if k not in hip}
+                    gone_t = owner_retired_types(key, T)
+                    ent['owner_retired_types'] = gone_t
+                    out_t = set(hip) | set(gone_t)     # out of both the type numerator and denominator
+                    ent['types'] = len(T) - len(out_t); ent['partitions'] = len(P.get('partitions') or [])
+                    ent['type_modules'] = {k: (v.get('module') or k) for k, v in T.items() if k not in out_t}
+                    ent['type_blocks'] = {k: b for k, b in type_blocks(P).items() if k not in out_t}
                     ent['hard_cores'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and not is_mem_macro(h)})
                     ent['memory_macros'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and is_mem_macro(h)})
                     ent['designs'], design_rows[d] = plan_designs(P, pj.parent, strict=bool(COMMITTED_POR_RE.search(src)))
@@ -2083,7 +2243,7 @@ def refresh(log=lambda *a: None, old=None):
                     # RTP-PAR-1102 (FLOW-22): the five G0C checks run in parallel (sequential 12.8 min > the render
                     # unit's 600 s start timeout since 11-01 21:40, so the cache froze at a0f8f0ad60); materialization
                     # above stays sequential (shared tmp tree)
-                    if not SKIP_G0C: g0c_jobs.append((d, ent, [k for k in T if k not in hip], out, g0c_ex.submit(_g0c_run, tmp, pj, out)))
+                    if not SKIP_G0C: g0c_jobs.append((d, ent, [k for k in T if k not in out_t], out, g0c_ex.submit(_g0c_run, tmp, pj, out)))
                 except Exception as e:
                     errs.append('plan %s: %s' % (d, e)); ent['error'] = str(e)
                 res['plans'][d] = dict(ent, die=key)
@@ -2134,6 +2294,7 @@ def refresh(log=lambda *a: None, old=None):
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
         recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
+        recs, gone = split_ported_holds(recs); res['retired_records'] += gone
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()
@@ -2336,6 +2497,21 @@ def merge_with_cache(new, old):
     return new
 
 
+def exclude_known_defect_units(new, path=None):
+    """OWNER sign-off definition: no known defect.  lanes/SIGNED-EXCLUDE.tsv  die <tab> unit <tab> reason  takes a unit out of the signed
+    sets (its measured mismatch is in the database it is counted on); delete the row once a proven record counts.  Applied last."""
+    try: lines = pathlib.Path(path or COUNT_DNC).with_name('SIGNED-EXCLUDE.tsv').read_text().splitlines()
+    except Exception: return new
+    die = {'S81': 's81', 'HEAD': 's81_head', 'QC': 'qwen_compute', 'KV': 'qwen_kvsys', 'HBM': 'hbm'}
+    out = {(die.get(f[0], f[0]), f[1]) for f in (ln.split('\t') for ln in lines if ln and not ln.startswith('#')) if len(f) >= 3 and f[2].strip()}
+    for ent in (new.get('plans') or {}).values():
+        for key in ('signed_types', 'signed_designs', 'signed_cores'):
+            hit = [u for u in (ent.get(key) or {}) if (ent.get('die'), u.split('#')[0]) in out or (ent.get('die'), u) in out]
+            for u in hit:
+                ent.setdefault('excluded_known_defect', {})[u] = ent[key].pop(u)
+    return new
+
+
 def load(force=False, log=lambda *a: None, refresh_stale=True):
     """returns (cache dict or None, error string or None); refreshes when the cache is older than REFRESH_S."""
     old = None
@@ -2351,7 +2527,7 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         import importlib.util as _ilu   # by path: the count runs under python3 -I (the script dir is not on sys.path)
         _sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py'); archive_gate = _ilu.module_from_spec(_sp); _sp.loader.exec_module(archive_gate)
         cred = archive_gate.ungate(old)
-        new = archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred))
+        new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
         return new, ('; '.join(new['errors']) or None)
