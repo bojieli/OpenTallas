@@ -88444,3 +88444,5 @@ B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEA
   - Cases: no file FAIL; non-matching sha FAIL; sha without ref FAIL; sha with ref WARN naming the ref; not inherited.
   - Mutation A1-A6 all red, restored byte-identical, each with a fresh bytecode cache.
 - OPS-LANE 19:53 PST epyc13 canary 256 MB dsync: 9.729405221 s
+- OPS-LANE 19:54 PST trend: epyc10 scratch2 591030 MB (floor 50 GB), epyc14 scratch2 1407385 MB (floor 150 GB).
+- 2026-12-21 19:55 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
