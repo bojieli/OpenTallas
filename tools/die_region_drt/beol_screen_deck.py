@@ -16,8 +16,10 @@ assumption is checked and the cut fails closed (exit 2, message on stderr) when 
   - every kept section carries a rule of its own name and none of another layer's;
   - no dropped statement (construction block, front-end section, V9) references a kept layer m1-m9 / v0-v8 as code,
     or names an M1-M9 / V0-V8 rule anywhere in a string (label or description, e.g. the platform's blank-label
-    `output("  ", "M1.S.2 : ...")`, SRAM.M2.S.1); the one exception is V9's own use of m9 and its V9.* labels;
-  - no kept section or the OFFGRID tail uses a name (lower- or upper-case, or a def) assigned only in dropped text;
+    `output("  ", "M1.S.2 : ...")`, SRAM.M2.S.1); the one exception is V9's own use of m9 and its V9.* labels (accepted scope: an
+    M9-only rule labelled V9.* inside the V9 section would pass that exception);
+  - no kept section or the OFFGRID tail uses a name (lower- or upper-case, or a def) assigned or REassigned in
+    dropped text (e.g. a dropped `lig = ...` would change what the kept V0 rules read; `OFFGRID = true`);
   - the report title anchor and the <text> line are found.
 The header (source / report / tiles / deep / threads / layer inputs / helpers), the kept sections and the OFFGRID tail
 are copied verbatim; the only changes are the SCREEN-ONLY banner, the renamed report titles and a guard that stops the
@@ -119,30 +121,30 @@ def cut(text, src='the platform asap7.lydrc'):
     missing = [n for n in KEEP + DROP if n not in names]
     if dup or unknown or missing:
         raise CutError(f'section marker moved: repeated {dup}, unknown {unknown}, missing {missing}')
-    tails = [b for n, b in regions if n == '<tail>']
-    if len(tails) != 1 or regions[-1][0] != '<tail>' or not any(l.strip() == GRID_MARK for l in tails[0]):
+    # the tail, once entered, takes every later line, so it is the last region when it exists at all
+    if regions[-1][0] != '<tail>' or not any(l.strip() == GRID_MARK for l in regions[-1][1]):
         raise CutError(f'OFFGRID tail ({GRID_MARK} after the last section) not found: marker moved')
 
     kept_body, dropped_body = [], []
     for n, body in regions:
         labels = OUTPUT.findall('\n'.join(body))
         if n in KEEP:
-            own = [x for x in labels if x.startswith(n + '.')]
-            alien = [x for x in labels if x.strip() and not x.startswith(n + '.')]
-            if not own or alien:
-                raise CutError(f'section {n}: own rules {len(own)}, other rules {alien}: marker moved')
+            named = [x for x in labels if x.strip()]                  # the platform has one blank label (M1.S.2)
+            alien = [x for x in named if not x.startswith(n + '.')]
+            if not named or alien:
+                raise CutError(f'section {n}: own rules {len(named) - len(alien)}, other rules {alien}: marker moved')
             kept_body += body
         elif n != '<tail>':
             lost = _metal_in_dropped(n, body)
             if lost:
                 raise CutError(f'dropped section {n} carries metal/via rules {lost}: marker moved')
             dropped_body += body
-    tail = tails[0]
-    gone = _assigned(dropped_body) - _assigned(kept_body + tail + head)
+    tail = regions[-1][1]
+    gone = _assigned(dropped_body)            # a dropped (re)assignment of any name the kept text reads
     kept_text = '\n'.join(STRING.sub('""', l) for l in kept_body + tail if not l.lstrip().startswith('#'))
     used = sorted(g for g in gone if re.search(r'\b%s\b' % re.escape(g), kept_text))
     if used:
-        raise CutError(f'kept sections use names assigned only in dropped text: {used}')
+        raise CutError(f'kept text uses names (re)assigned in dropped text: {used}')
 
     if not any(REPORT_ANCHOR in l for l in head) or not any(l.strip() == 'if $report_file' for l in head):
         raise CutError(f'report anchor {REPORT_ANCHOR} / if $report_file not found: header moved')

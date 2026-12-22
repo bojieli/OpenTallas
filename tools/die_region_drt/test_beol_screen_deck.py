@@ -27,7 +27,7 @@ HEAD = ('<?xml version="1.0" encoding="utf-8"?>\n<klayout-macro>\n <text>\r\n'
         'if $report_file\n  report("ASAP7 DRC runset", $report_file)\nelse\n'
         '  report("ASAP7 DRC runset", File.join(File.dirname(RBA::CellView::active.filename), "6_drc_count.rpt"))\nend\n'
         'OFFGRID = false\ntiles(1000.um)\ndeep\nthreads(8)\n'
-        'nwell = input(1, 0)\nm1 = input(19, 0)\nm4 = input(40, 0)\n'
+        'nwell = input(1, 0)\nlig = input(16, 0)\nlisd = input(17, 0)\nm1 = input(19, 0)\nm4 = input(40, 0)\n'
         'def classify_by_width(layer, *dimensions)\n  dimensions\nend\n########################\n')
 TAIL = ('#   ONGRID\n#####################\nif OFFGRID\ninfo("GRID section")\n'
         'm4.ongrid(24.nm, 0).output("M4.AUX.1", "x")\ngrid = 1.nm\nend\n</text>\n</klayout-macro>\n')
@@ -42,6 +42,8 @@ def metal(n):
     else:
         rules += (f'{lo}long = {lo}.space(20.nm, projection).polygons\n'
                   f'{lo}.space(20.nm).not_interacting({lo}long).output("{n}.S.6", "x")\n')
+    if n == 'V0':                                      # V0 reads header layers lig / lisd, as on the platform deck
+        rules += '(v0 - lig.sized(1.nm) - lisd).output("V0.AUX.1-2" "V0.AUX.1-2 : with LISD or LIG")\n'
     if n == 'M1':                                      # the platform's blank-label rule (asap7.lydrc M1.S.2)
         rules += 'm1.space(25.nm).output("  ", "M1.S.2 : platform blank label")\n'
     return rules
@@ -127,6 +129,11 @@ def test_moved_marker_fails_closed():
         B.cut(deck().replace('###   M6\n', ''))
 
 
+def test_kept_section_label_must_be_its_name_and_a_dot():
+    with pytest.raises(B.CutError, match=r"section M1: .*'M1X.W.1'"):
+        B.cut(deck(body={'M1': metal('M1') + 'm1.width(1.nm).output("M1X.W.1", "x")\n'}))
+
+
 def test_kept_section_without_its_own_rule_fails_closed():
     with pytest.raises(B.CutError, match='section M2: own rules 0'):
         B.cut(deck(body={'M2': '# no rule left here\n'}))
@@ -196,17 +203,56 @@ def test_v9_may_read_m9_only():
     ('M2', 'FE_GRID = 3\n', 'm2.ongrid(FE_GRID).output("M2.X.1", "x")\n'),
     ('M2', 'def fe_helper(l)\n  l\nend\n', 'fe_helper(m2).output("M2.X.1", "x")\n'),
     ('tail', 'FE_GRID = 3\n', 'm4.ongrid(FE_GRID)\n'),
+    ('M2', 'lignosram', 'm2.and(lignosram).output("M2.X.1", "x")\n'),       # second name of '(a , b) = ...'
 ])
 def test_kept_text_using_a_dropped_name_fails_closed(where, define, use):
-    body = {'WELL': FRONT['WELL'] + (define if define != 'gatenogcut' else '')}
+    body = {'WELL': FRONT['WELL'] + (define if define not in ('gatenogcut', 'lignosram') else '')}
     tail = TAIL
     if where == 'tail':
         tail = TAIL.replace('grid = 1.nm\n', 'grid = 1.nm\n' + use)
     else:
         body[where] = metal(where) + use
-    name = 'gatenogcut' if define == 'gatenogcut' else re.search(r'(FE_GRID|fe_helper)', define).group(1)
-    with pytest.raises(B.CutError, match=f'assigned only in dropped text: .*{name}'):
+    name = define if define in ('gatenogcut', 'lignosram') else re.search(r'(FE_GRID|fe_helper)', define).group(1)
+    with pytest.raises(B.CutError, match=f'assigned in dropped text: .*{name}'):
         B.cut(deck(body=body, tail=tail))
+
+
+@pytest.mark.parametrize('where,stmt,name', [
+    ('LIG', 'lig = lig - sramdrc\n', 'lig'),          # changes what the kept V0 rules read
+    ('LISD', 'lisd = lisd.sized(1.nm)\n', 'lisd'),
+    ('WELL', 'OFFGRID = true\n', 'OFFGRID'),          # switches the kept OFFGRID tail on
+])
+def test_dropped_reassignment_of_a_header_name_fails_closed(where, stmt, name):
+    with pytest.raises(B.CutError, match=f"assigned in dropped text: .*'{name}'"):
+        B.cut(deck(body={where: FRONT[where] + stmt}))
+
+
+def test_v9_label_exception_covers_v9_labels_only():
+    with pytest.raises(B.CutError, match='dropped section V9 carries'):
+        B.cut(deck(body={'V9': FRONT['V9'] + 'v9.width(1.nm).output("M9.S.9", "x")\n'}))
+
+
+def test_dropped_name_shared_with_a_kept_assignment_still_fails_closed():
+    # M2 reads `shared` before M3 assigns its own: the value M2 sees comes from the dropped WELL section
+    with pytest.raises(B.CutError, match="assigned in dropped text: .*'shared'"):
+        B.cut(deck(body={'WELL': FRONT['WELL'] + 'shared = gate\n',
+                         'M2': metal('M2') + 'm2.and(shared).output("M2.X.1", "x")\n',
+                         'M3': metal('M3') + 'shared = m3\n'}))
+
+
+def test_prose_and_comments_do_not_trip_the_checks():
+    # dropped text: a comment naming a metal rule / layer, a description mentioning m1 in prose
+    # kept text: a comment and a description naming a dropped construction layer
+    out, _, _ = B.cut(deck(body={
+        'LIG': FRONT['LIG'] + '# rule M1.S.2 and m1 are checked elsewhere\n'
+                              'lig.width(1.nm).output("LIG.X.1", "LIG.X.1 : lig over an m1 track")\n',
+        'M2': metal('M2') + '# unlike gatenogcut\nm2.width(1.nm).output("M2.X.1", "M2.X.1 : not gatenogcut")\n'}))
+    assert 'M2.X.1 : not gatenogcut' in out and 'LIG.X.1' not in out
+
+
+def test_everything_after_the_tail_marker_stays_in_the_tail():
+    out, _, _ = B.cut(deck(tail=TAIL.replace('grid = 1.nm\n', 'grid = 1.nm\n###   M4 grid comment\n')))
+    assert '###   M4 grid comment' in out
 
 
 # ---- CLI -----------------------------------------------------------------------------------------------------------
@@ -217,7 +263,11 @@ def test_cli(tmp_path, capsys):
     assert o.startswith('SCREEN-ONLY deck (not sign-off)') and 'kept   : V0 M1' in o and 'dropped: <construction> WELL' in o
     assert 'V9 / PAD not screened' in o
     s = (tmp_path / 'asap7_beol_screen.lydrc').read_text()
-    assert str(tmp_path / 'ok.lydrc') in s and B.REPORT_GUARD in s
+    assert s == B.cut(deck(), src=str(tmp_path / 'ok.lydrc'))[0] and B.REPORT_GUARD in s
+    (tmp_path / 'a&b.lydrc').write_text(deck())                       # the banner sits in XML: the path is escaped
+    assert B.main(['--src', str(tmp_path / 'a&b.lydrc'), '--out', str(tmp_path / 'BEOL_SCREEN.lydrc')]) == 0
+    assert 'a&amp;b.lydrc' in (tmp_path / 'BEOL_SCREEN.lydrc').read_text()
+    capsys.readouterr()
     (tmp_path / 'bad.lydrc').write_text(deck(order=[n for n in ORDER if n != 'M3']))
     assert B.main(['--src', str(tmp_path / 'bad.lydrc'), '--out', str(tmp_path / 'b_screen.lydrc')]) == 2
     assert 'FAIL CLOSED' in capsys.readouterr().err and not (tmp_path / 'b_screen.lydrc').exists()
