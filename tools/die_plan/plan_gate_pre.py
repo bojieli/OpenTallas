@@ -317,7 +317,15 @@ COMPOSEDROP (COMPOSE-GUARD-1124, QC-COMPOSE-GUARD / COORD 11-24; QC C1k lost the
 PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-COVERED plan: ... when the plan carries a top-level
   pending_covered record (apply_hard_core_move_override.py --defer-covered: explicit taps / START stages / station sites left under a
   moved hard core), naming every item.  Runs first, in every tier, NOT skippable (--skip is ignored and said so; the CLI rejects it),
-  kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the only way to clear it.
+  kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the sanctioned way to clear it; the
+  record is a marker inside the plan, so a hand edit can drop it -- caught here only when the move tool's sibling receipt
+  (<plan>.receipt.json) still lists pending items.  FAIL PENDING-COVERED-LOOSENED (blocking, kept by --types, never inherited): a
+  plan resolved by covered_pending_resolve under bounds looser than the COORD 12-22 constants (given with --bounds-reason):
+  the plan's own covered_resolve_loosened key (schema.py; travels with every copy), or a sibling <plan>.resolve.json that says
+  loosened true -- unless COORD listed the plan's sha256 in the hub allow file ($OT_LOOSEN_ALLOW, default
+  /home/ubuntu/coord/LOOSENED-ALLOW.tsv; one line '<plan sha256><space or TAB><COORD ref>'), when it is WARN
+  PENDING-COVERED-LOOSENED naming the ref (the PLATEAU-ALLOW pattern: exact id + COORD ref).  A missing, unreadable or non-UTF-8
+  file allows nothing.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3514,6 +3522,26 @@ def reset_cache_line():
 
 
 PENDING_CLASS = "PENDING-COVERED"
+LOOSEN_ALLOW_DEFAULT = "/home/ubuntu/coord/LOOSENED-ALLOW.tsv"     # hub-side, COORD-issued; $OT_LOOSEN_ALLOW overrides the path
+
+
+def loosen_allow_path():
+    return os.environ.get("OT_LOOSEN_ALLOW") or LOOSEN_ALLOW_DEFAULT
+
+
+def loosen_allow():
+    """{plan sha256: COORD ref} from the allow file: one line '<64-hex plan sha256> <COORD ref text>', '#' comments; a line
+    without a ref, a malformed sha or an unreadable / missing file allows nothing (fail closed)"""
+    try:
+        lines = Path(loosen_allow_path()).read_text().splitlines()
+    except (OSError, ValueError):                        # missing, a directory, not UTF-8: allows nothing, never a crash
+        return {}
+    out = {}
+    for x in lines:
+        f = x.split("#", 1)[0].split(None, 1)            # sha, then the ref after a space OR a TAB
+        if len(f) == 2 and re.fullmatch(r"[0-9a-f]{64}", f[0]) and f[1].strip():
+            out[f[0]] = f[1].strip()
+    return out
 
 
 def pending_covered_findings(plan):
@@ -3528,6 +3556,40 @@ def pending_covered_findings(plan):
         return [f"FAIL {PENDING_CLASS} plan {plan}: unreadable, pending state not checked ({type(e).__name__}: {str(e)[:120]})"]
     pc = raw.get("pending_covered") if isinstance(raw, dict) else None
     if pc is None:
+        # the move tool's own OUT with the record dropped by hand: its sibling receipt still lists pending items
+        rp = Path(str(plan) + ".receipt.json") if not isinstance(plan, dict) else None
+        try:
+            rc = json.loads(rp.read_text()) if rp is not None and rp.is_file() else None
+        except (OSError, ValueError):
+            rc = None
+        if isinstance(rc, dict) and rc.get("defer_covered") and rc.get("pending"):
+            return [f"FAIL {PENDING_CLASS} plan: no pending_covered record, but its move receipt {rp.name} lists "
+                    f"{len(rc['pending'])} pending covered point(s) (id {str(rc.get('pending_covered_id'))[:12]}): the record was "
+                    f"dropped from the plan; resolve with tools/die_plan/covered_pending_resolve.py"]
+        # COORD 12-22: a plan resolved under bounds looser than the constants BLOCKS unless COORD named its sha in the allow
+        # file (PLATEAU-ALLOW pattern: exact id + COORD ref); then WARN naming the ref.  #614 review F3: the mark is IN the
+        # plan (covered_resolve_loosened, schema.py), so a copy without its receipt still carries it; a sibling receipt that
+        # says loosened is a second net for a plan whose key was dropped by hand
+        mark = raw.get("covered_resolve_loosened") if isinstance(raw, dict) else None
+        sp = Path(str(plan) + ".resolve.json") if not isinstance(plan, dict) else None
+        try:
+            sr = json.loads(sp.read_text()) if sp is not None and sp.is_file() else None
+        except (OSError, ValueError):
+            sr = None
+        if mark is not None or (isinstance(sr, dict) and sr.get("loosened")):
+            if mark is not None:
+                lw = "; ".join(mark.get("loosened") or []) if isinstance(mark, dict) else repr(mark)
+                why = mark.get("reason") if isinstance(mark, dict) else None
+                src = "covered_resolve_loosened in the plan"
+            else:
+                lw, why, src = "; ".join(sr.get("loosened_what") or []) or sr.get("bounds"), sr.get("bounds_reason"), f"receipt {sp.name}"
+            what = f"resolved by covered_pending_resolve under LOOSENED bounds ({lw}), reason: {why!r} ({src})"
+            sha = (file_sha(plan) if not isinstance(plan, dict) else None) or "?"
+            ref = loosen_allow().get(sha)
+            if ref:
+                return [f"WARN {PENDING_CLASS}-LOOSENED plan: {what}; allowed by COORD ({ref}) in {loosen_allow_path()}"]
+            return [f"FAIL {PENDING_CLASS}-LOOSENED plan: {what}; plan sha256 {sha} is not in the COORD allow file "
+                    f"{loosen_allow_path()} (one line: <plan sha256> <COORD ref>)"]
         return []
     items = (pc.get("items") or []) if isinstance(pc, dict) else []
     pid = str(pc.get("id", "?"))[:12] if isinstance(pc, dict) else "?"
@@ -3536,7 +3598,7 @@ def pending_covered_findings(plan):
                       for d in items[:24] if isinstance(d, dict))
     return [f"FAIL {PENDING_CLASS} plan: {len(items)} unresolved covered point(s) from apply_hard_core_move_override "
             f"--defer-covered (id {pid}): {named or 'record without items'}{' ...' if len(items) > 24 else ''}; "
-            f"resolve with tools/die_plan/covered_pending_resolve.py run|verify PLAN --before BEFORE.json --out OUT"]
+            f"resolve with tools/die_plan/covered_pending_resolve.py run|verify PLAN --before BEFORE.json --receipt MOVE_RECEIPT.json --out OUT"]
 
 
 def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
@@ -3923,7 +3985,9 @@ def parse_types(spec, names):
 
 
 # whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
-SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",)
+SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",
+                                                                                                      f"WARN {PENDING_CLASS}-LOOSENED ",
+                                                                                                      f"FAIL {PENDING_CLASS}-LOOSENED ")
 
 
 def scope_lines(lines, scope, names):
@@ -4745,7 +4809,7 @@ def main(argv=None):
 def pending_never_inherited(pdiff):
     """DEFER-COVERED 12-22: a PENDING-COVERED line is never inherited from a PRE-DIFF base that is pending too (both plans
     unresolved is still unresolved): such lines move from pdiff["inherited"] back to pdiff["new"] (in place; returns pdiff)"""
-    keep = [x for x in pdiff["inherited"] if x.startswith(f"FAIL {PENDING_CLASS} ")]
+    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED "))]
     if keep:
         pdiff["inherited"] = [x for x in pdiff["inherited"] if x not in keep]
         pdiff["new"] = pdiff["new"] + keep

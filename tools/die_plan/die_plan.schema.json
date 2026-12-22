@@ -12084,6 +12084,58 @@
     }
    }
   },
+  "covered_resolve_loosened": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pending_id",
+    "type",
+    "loosened",
+    "bounds",
+    "reason"
+   ],
+   "properties": {
+    "pending_id": {
+     "type": "string",
+     "minLength": 64
+    },
+    "type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "loosened": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    },
+    "bounds": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "relay_count_min_frac",
+      "relay_count_max_frac",
+      "depth_may_grow"
+     ],
+     "properties": {
+      "relay_count_min_frac": {
+       "type": "number"
+      },
+      "relay_count_max_frac": {
+       "type": "number"
+      },
+      "depth_may_grow": {
+       "type": "boolean"
+      }
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
   "pending_covered": {
    "type": "object",
    "additionalProperties": false,

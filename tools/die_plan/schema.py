@@ -1715,6 +1715,19 @@ SCHEMA = {
         # required=true -> gen.py phys / core kit generators refuse a sign-off kit without a slice (master_slice.py)
         "master_plan": {"type": "object", "properties": {"required": {"type": "boolean"}, "sha256": {"type": "string"},
                                                          "path": {"type": "string"}}},
+        # #614 review F3 (COORD 12-22): covered_pending_resolve.py cleared pending_covered under reset bounds LOOSER than its
+        # constants (--bounds-reason given).  Present = plan_gate_pre FAILs PENDING-COVERED-LOOSENED unless COORD lists this
+        # plan's sha256 in the hub allow file.  In the plan, so a copy without the resolve receipt still carries it.
+        "covered_resolve_loosened": {
+            "type": "object", "additionalProperties": False, "required": ["pending_id", "type", "loosened", "bounds", "reason"],
+            "properties": {
+                "pending_id": {"type": "string", "minLength": 64}, "type": {"type": "string", "minLength": 1},
+                "loosened": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                "bounds": {"type": "object", "additionalProperties": False,
+                           "required": ["relay_count_min_frac", "relay_count_max_frac", "depth_may_grow"],
+                           "properties": {"relay_count_min_frac": {"type": "number"}, "relay_count_max_frac": {"type": "number"},
+                                          "depth_may_grow": {"type": "boolean"}}},
+                "reason": {"type": "string", "minLength": 1}}},
         # DEFER-COVERED 12-22 (KV-PV-REBUILD, COORD GO): apply_hard_core_move_override.py --defer-covered wrote a hard-core move
         # that covers explicit fixed points (taps / START stages / station sites) and left them PENDING.  Present = the plan is
         # NOT done: plan_gate_pre FAILs PENDING-COVERED (not skippable) until covered_pending_resolve.py clears the record.

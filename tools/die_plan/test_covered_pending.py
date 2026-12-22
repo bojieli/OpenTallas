@@ -244,8 +244,9 @@ def test_gate_line_is_never_inherited_by_pre_diff():
 
 
 # ------------------------------------------------------------------------------------------------ 4. resolve / verify
-INV = {"taps": ["clk_t49", "clk_t50"], "binding": {"clk_t49": [0, 1, 2], "clk_t50": [3, 4]}, "sinks": 5,
-       "reset_depth": 4, "relays": 735}
+INV = {"taps": ["clk_t49", "clk_t50"], "binding": {"clk_t49": ["s0", "s1", "s2"], "clk_t50": ["s3", "s4", "relay:rst_rl_1"]},
+       "sinks": 5, "relay_sinks": 1, "reset_depth": 4, "relays": 735}
+NO_DN = lambda *a: []                                                  # noqa: E731  DERIVEDNAME stand-in: clean
 
 
 def resolved(raw):
@@ -259,11 +260,16 @@ def resolved(raw):
 
 
 def setup(tmp_path, mutate=None, edit=None):
+    """-> (BEFORE, the repaired plan still carrying the record, an invariant stand-in, the move receipt)"""
     before = plan()
     bp = tmp_path / "before.json"
     bp.write_text(json.dumps(before))
     raw, _rep = pending_plan()
-    raw["pending_covered"] = HC.pending_record(hashlib.sha256(bp.read_bytes()).hexdigest(), "T", _rep, 0.5, "r.json")
+    bsha = hashlib.sha256(bp.read_bytes()).hexdigest()
+    raw["pending_covered"] = pc = HC.pending_record(bsha, "T", _rep, 0.5, "moved.json.receipt.json")
+    rp = tmp_path / "moved.json.receipt.json"                     # the shape apply_hard_core_move_override writes
+    rp.write_text(json.dumps({"defer_covered": True, "pending_covered_id": pc["id"], "plan_in_sha256": bsha,
+                              "pending": [dict(d, state="pending") for d in pc["items"]], "report": {"pending_record": pc}}))
     r = resolved(raw)
     if edit:
         edit(r)
@@ -273,33 +279,41 @@ def setup(tmp_path, mutate=None, edit=None):
     if mutate:
         mutate(after)
     table = {str(bp): INV, str(pp): after}
-    return bp, pp, (lambda raw_, path, tn: copy.deepcopy(table[str(path)]))
+    return bp, pp, (lambda raw_, path, tn: copy.deepcopy(table[str(path)])), rp
+
+
+def res(pp, bp, out, inv, rp, dn=NO_DN, chain=()):
+    return R.resolve(str(pp), str(bp), str(out), chain=chain, inv=inv, receipt_path=str(rp), dn=dn)
 
 
 def test_resolve_clears_pending_only_when_every_invariant_holds(tmp_path, capsys):
-    bp, pp, inv = setup(tmp_path)
+    bp, pp, inv, rp = setup(tmp_path)
     out = tmp_path / "out.json"
-    assert R.resolve(str(pp), str(bp), str(out), inv=inv) == 0, capsys.readouterr().err
+    assert res(pp, bp, out, inv, rp) == 0, capsys.readouterr().err
     new = json.loads(out.read_text())
     assert "pending_covered" not in new
     rc = json.loads((tmp_path / "out.json.resolve.json").read_text())
     assert [i["state"] for i in rc["report"]["items"]] == ["resolved"] * 3
     assert rc["out_sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
-    assert rc["report"]["items"][0]["now_xy_um"] == [30.0, 115.0]
+    assert rc["report"]["items"][0]["now_xy_um"] == [30.0, 115.0] and rc["report"]["items"][0]["found"] == "by name"
+    assert rc["move_receipt_sha256"] == hashlib.sha256(rp.read_bytes()).hexdigest()
     assert G.pending_covered_findings(new) == []                         # the gate passes the resolved plan
+    assert G.pending_covered_findings(str(out)) == []                    # OUT has no sibling move receipt
 
 
 @pytest.mark.parametrize("what,mutate,word", [
-    ("tap binding", lambda a: a["binding"].update({"clk_t49": [0, 1], "clk_t50": [2, 3, 4]}), "TAPS"),
+    ("one data sink rebound", lambda a: a["binding"].update({"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"]}),
+     "TAPS"),
     ("tap names", lambda a: a.update(taps=["clk_t50", "clk_t49"]), "TAPS"),
     ("sink count", lambda a: a.update(sinks=6), "TAPS"),
-    ("reset depth", lambda a: a.update(reset_depth=5), "DEPTH"),
-    ("relay count", lambda a: a.update(relays=734), "RELAYS"),
+    ("reset depth + 1", lambda a: a.update(reset_depth=5), "DEPTH"),
+    ("relay count -10.1 %", lambda a: a.update(relays=660), "RELAYS"),          # 735 x 0.90 = 661.5
+    ("relay count +15.1 %", lambda a: a.update(relays=846), "RELAYS"),          # 735 x 1.15 = 845.25
 ])
 def test_resolve_refuses_a_broken_invariant(tmp_path, capsys, what, mutate, word):
-    bp, pp, inv = setup(tmp_path, mutate=mutate)
+    bp, pp, inv, rp = setup(tmp_path, mutate=mutate)
     out = tmp_path / "out.json"
-    assert R.resolve(str(pp), str(bp), str(out), inv=inv) == 1, what
+    assert res(pp, bp, out, inv, rp) == 1, what
     err = capsys.readouterr().err
     assert f"   {word} " in err and "pending_covered kept" in err and not out.exists()
 
@@ -307,44 +321,194 @@ def test_resolve_refuses_a_broken_invariant(tmp_path, capsys, what, mutate, word
 def test_resolve_refuses_a_point_still_under_the_new_footprint(tmp_path, capsys):
     def leave_one(r):
         r["partition_types"]["T"]["internal_stations"][0]["bit_sites_um"][0][0] = [50.0, 122.8]   # inside the 0.5 um halo
-    bp, pp, inv = setup(tmp_path, edit=leave_one)
-    assert R.resolve(str(pp), str(bp), str(tmp_path / "out.json"), inv=inv) == 1
+    bp, pp, inv, rp = setup(tmp_path, edit=leave_one)
+    assert res(pp, bp, tmp_path / "out.json", inv, rp) == 1
     err = capsys.readouterr().err
     assert "HALO internal_stations[0].bit_sites_um[0][0]" in err and "(station)" in err
 
 
-def test_resolve_refuses_an_altered_record_a_wrong_before_and_a_further_core_move(tmp_path, capsys):
+# N1: a deleted covered point is not resolved
+def _del_stage(r):
+    r["partition_types"]["T"]["clock"]["landing_reader_start"]["branches"]["b0"]["stages"].pop(0)
+
+
+def _del_reader(r):
+    r["partition_types"]["T"]["clock"].pop("landing_reader_start")
+
+
+def _del_station(r):
+    r["partition_types"]["T"].pop("internal_stations")
+
+
+def _del_tap(r):
+    r["partition_types"]["T"]["clock"]["taps"].pop(1)
+
+
+def _del_station_shift(r):
+    sts = r["partition_types"]["T"]["internal_stations"]
+    sts[0] = {"conn": "bus:other", "from_um": [10.0, 60.0], "to_um": [190.0, 60.0], "regs_um": [[100.0, 60.0]],
+              "bit_sites_um": [[[50.0, 60.0]]]}                       # station 6 deleted, another one now sits at index 0
+
+
+@pytest.mark.parametrize("edit,cls", [(_del_stage, "start_stage"), (_del_reader, "start_stage"), (_del_station, "station"),
+                                      (_del_station_shift, "station"), (_del_tap, "tap")])
+def test_resolve_refuses_a_deleted_covered_point(tmp_path, capsys, edit, cls):
+    bp, pp, inv, rp = setup(tmp_path, edit=edit)
+    assert res(pp, bp, tmp_path / "out.json", inv, rp) == 1
+    err = capsys.readouterr().err
+    assert f"ITEMS {cls} " in err and "is gone after the repair" in err
+
+
+CHAIN_OK = [{"class": "start_stage", "rc": 0, "out_sha256": "x"}]
+
+
+def test_a_sanctioned_start_rederivation_may_change_the_stage_count(tmp_path, capsys):
+    def rederived(r):                                                  # kv_start re-derived b0 with ONE stage, outside A
+        r["partition_types"]["T"]["clock"]["landing_reader_start"]["branches"]["b0"]["stages"] = [
+            {"xy_um": [90.0, 110.0], "raw_reset": "rst"}]
+    bp, pp, inv, rp = setup(tmp_path, edit=rederived)
+    assert res(pp, bp, tmp_path / "o1.json", inv, rp) == 1             # no re-derivation in this chain: count 2 -> 1 refuses
+    assert "without a kv_start_corridor_event start re-derivation" in capsys.readouterr().err
+    assert res(pp, bp, tmp_path / "o2.json", inv, rp, chain=CHAIN_OK) == 0, capsys.readouterr().err
+    assert res(pp, bp, tmp_path / "o3.json", inv, rp, chain=[dict(CHAIN_OK[0], rc=1)]) == 1   # a failed step sanctions nothing
+
+
+@pytest.mark.parametrize("edit", [_del_reader,
+                                  lambda r: r["partition_types"]["T"]["clock"]["landing_reader_start"]["branches"]["b0"].update(stages=[])])
+def test_a_sanctioned_rederivation_still_needs_the_branch_and_its_stages(tmp_path, capsys, edit):
+    bp, pp, inv, rp = setup(tmp_path, edit=edit)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp, chain=CHAIN_OK) == 1
+    assert "ITEMS start_stage" in capsys.readouterr().err
+
+
+# N3: the record is bound to the move receipt
+def test_resolve_refuses_an_edited_and_rehashed_record(tmp_path, capsys):
+    def relax(r):
+        pc = r["pending_covered"]
+        pc["halo_um"] = 0.0
+        pc["id"] = HC.pending_id(pc)                                    # re-hashed: the self-hash alone would pass
+    bp, pp, inv, rp = setup(tmp_path, edit=relax)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "not the record the move receipt holds" in capsys.readouterr().err
+
+
+def test_resolve_refuses_a_dropped_record_while_the_receipt_says_pending(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path, edit=lambda r: r.pop("pending_covered"))
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "the record was dropped" in capsys.readouterr().err
+
+
+def test_gate_fails_a_move_out_whose_record_was_dropped_by_hand(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    moved = tmp_path / "moved.json"                                     # the move tool's OUT, sibling of its receipt
+    raw = json.loads(pp.read_text())
+    raw.pop("pending_covered")
+    moved.write_text(json.dumps(raw))
+    fs = G.pending_covered_findings(str(moved))
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED ") and "dropped" in fs[0]
+
+
+def test_resolve_refuses_an_altered_record_a_wrong_before_a_foreign_receipt_and_a_further_core_move(tmp_path, capsys):
     def alter(r):
         r["pending_covered"]["items"] = r["pending_covered"]["items"][:1]
-    bp, pp, inv = setup(tmp_path, edit=alter)
-    assert R.resolve(str(pp), str(bp), str(tmp_path / "o1.json"), inv=inv) == 1
+    bp, pp, inv, rp = setup(tmp_path, edit=alter)
+    assert res(pp, bp, tmp_path / "o1.json", inv, rp) == 1
     assert "record altered" in capsys.readouterr().err
-    bp, pp, inv = setup(tmp_path)
+    bp, pp, inv, rp = setup(tmp_path)
     other = tmp_path / "other_before.json"
     other.write_text(json.dumps(plan(), indent=2))
-    assert R.resolve(str(pp), str(other), str(tmp_path / "o2.json"), inv=lambda *a: copy.deepcopy(INV)) == 1
+    assert res(pp, other, tmp_path / "o2.json", lambda *a: copy.deepcopy(INV), rp) == 1
     assert "not the plan the move started from" in capsys.readouterr().err
+    foreign = tmp_path / "foreign.json"
+    foreign.write_text(json.dumps({"schema": "x"}))
+    assert res(pp, bp, tmp_path / "o2b.json", inv, foreign) == 1
+    assert "not an apply_hard_core_move_override --defer-covered receipt" in capsys.readouterr().err
 
     def move_again(r):
         r["partition_types"]["T"]["hard_cores"][0]["origin_um"] = [20.0, 120.0]
-    bp, pp, inv = setup(tmp_path, edit=move_again)
-    assert R.resolve(str(pp), str(bp), str(tmp_path / "o3.json"), inv=inv) == 1
+    bp, pp, inv, rp = setup(tmp_path, edit=move_again)
+    assert res(pp, bp, tmp_path / "o3.json", inv, rp) == 1
     assert "CORES PLAN" in capsys.readouterr().err
 
 
+# N4: DERIVEDNAME re-run on the resolved plan
+@pytest.mark.parametrize("line", ["FAIL DERIVEDNAME T: stale landing_raw_branches -- 13 chain(s)",
+                                  "WARN DERIVEDNAME T not checked: ValueError: x",
+                                  "WARN DERIVED summary 3 checked, 1 not checked"])
+def test_resolve_refuses_on_derivedname(tmp_path, capsys, monkeypatch, line):
+    bp, pp, inv, rp = setup(tmp_path)
+    monkeypatch.setattr(R.HC, "derivedname_lines", lambda raw, plan_path, tn, tree=None, sidecar=None, base_path=None: [line])
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp)) == 1   # the real dn wiring
+    err = capsys.readouterr().err
+    assert "   DERIVEDNAME " in err and line in err
+
+
+def test_resolve_passes_a_clean_derivedname_through_the_real_wiring(tmp_path, capsys, monkeypatch):
+    bp, pp, inv, rp = setup(tmp_path)
+    seen = {}
+
+    def lines(raw, plan_path, tn, tree=None, sidecar=None, base_path=None):
+        seen.update(tn=tn, base=base_path, has_record="pending_covered" in raw, beside=Path(plan_path).parent == pp.parent)
+        return ["WARN RSTREACH other: info"]
+    monkeypatch.setattr(R.HC, "derivedname_lines", lines)
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp)) == 0, capsys.readouterr().err
+    assert seen == {"tn": "T", "base": str(bp), "has_record": False, "beside": True}
+
+
 def test_resolve_refuses_when_an_invariant_cannot_be_computed(tmp_path, capsys):
-    bp, pp, inv = setup(tmp_path)
+    bp, pp, inv, rp = setup(tmp_path)
 
     def boom(raw, path, tn):
         if str(path) == str(pp):
             raise ValueError("explicit tap clk_t49 violates outline/halo/tap spacing")
         return inv(raw, path, tn)
-    assert R.resolve(str(pp), str(bp), str(tmp_path / "out.json"), inv=boom) == 1
+    assert res(pp, bp, tmp_path / "out.json", boom, rp) == 1
     assert "INVARIANT PLAN could not be computed" in capsys.readouterr().err
 
 
 def test_invariant_problems_on_equal_invariants_is_empty():
     assert R.invariant_problems(INV, copy.deepcopy(INV)) == []
+
+
+# N2 + X12 / X13: the REAL solver on a real kv3_pv type (soft, tap_mode unset: relays are tap sinks)
+KV_PLAN = HERE.parents[1] / "physical" / "die_plan" / "qwen_kvsys" / "die_plan.json"
+
+
+@pytest.mark.skipif(not KV_PLAN.is_file(), reason="physical/die_plan/qwen_kvsys/die_plan.json not in this checkout")
+def test_real_solver_on_kv3_pv_v3():
+    import reset_tree as RT
+    import schema as S
+    import taps as TP
+    raw = json.loads(KV_PLAN.read_text())
+    t = raw["partition_types"]["kv3_pv_v3"]
+    assert not t.get("hard") and (t.get("clock") or {}).get("tap_mode") != "explicit"
+    inv = R.invariants(raw, str(KV_PLAN), "kv3_pv_v3")
+    P = S.Plan(raw, str(KV_PLAN))
+    T = RT.for_type(P, "kv3_pv_v3")
+    assert inv["taps"] == [n for n, _x, _y in S.tap_grid(P, "kv3_pv_v3")] and len(inv["taps"]) > 1
+    assert inv["sinks"] == len(TP.sink_sites(P, "kv3_pv_v3")) > 0
+    assert inv["reset_depth"] == T["depth"] > 0 and inv["relays"] == len(T["relays"]) == inv["relay_sinks"] > 0
+    bound = [x for v in inv["binding"].values() for x in v]
+    assert len(bound) == len(set(bound)) == inv["sinks"] + inv["relay_sinks"]              # every sink bound exactly once
+    assert {x for x in bound if x.startswith("relay:")} == {f"relay:{r['name']}" for r in T["relays"]}
+    assert R.invariant_problems(inv, R.invariants(raw, str(KV_PLAN), "kv3_pv_v3")) == []    # deterministic
+    # one more sink: the real solver sees it and TAPS refuses
+    raw2 = copy.deepcopy(raw)
+    ck = raw2["partition_types"]["kv3_pv_v3"].setdefault("clock", {})
+    ck["sink_sites_um"] = list(ck.get("sink_sites_um") or []) + [[10.0, 10.0]]
+    inv2 = R.invariants(raw2, str(KV_PLAN), "kv3_pv_v3")
+    assert inv2["sinks"] == inv["sinks"] + 1
+    assert any(x.startswith("TAPS data sink count") for x in R.invariant_problems(inv, inv2))
+    # COORD 12-22 on real data: one hard core moved alone re-solves the reset tree (relays re-sited / added, relay sinks
+    # rebound, no data sink rebound); within the bounds that passes, and every changed relay is listed
+    raw3 = copy.deepcopy(raw)
+    h = next(x for x in raw3["partition_types"]["kv3_pv_v3"]["hard_cores"] if x["inst"] == "pvg0_p1")
+    h["origin_um"] = [h["origin_um"][0], round(h["origin_um"][1] + 27.0, 6)]
+    inv3 = R.invariants(raw3, str(KV_PLAN), "kv3_pv_v3")
+    d = R.invariant_diff(inv, inv3)
+    assert inv3["relays"] != inv["relays"] and d["data_sinks_rebound"] == 0 and d["relay_sinks_rebound"] > 0
+    assert len(d["relays_changed"]) == d["relays_added_n"] + d["relays_removed_n"] + d["relays_resited_n"] > 0
+    assert R.invariant_problems(inv, inv3) == []                       # measured: 209 -> 226 relays (+8.1 %), depth 12 -> 12
 
 
 def test_chain_order_and_station_ops(tmp_path):
@@ -357,10 +521,95 @@ def test_chain_order_and_station_ops(tmp_path):
     assert [Path(s[1][2]).name for s in steps] == ["added_tap_recentre.py", "kv_start_corridor_event.py", "station_move.py"]
     assert "--covered-from" in steps[0][1] and steps[1][1][3:5] == ["start", steps[0][2]]
     assert steps[2][1][3] == steps[1][2] and steps[2][2].endswith("o.json.3_station.json")
+    st = steps[1][1]                                                   # only the pending START branch is re-derived
+    assert st[st.index("--branches") + 1] == "landing_reader_start.b0"
+
+
+def test_refusal_detail_names_rebound_sinks_and_relay_changes(tmp_path, capsys):
+    def mutate(a):                                                     # one DATA sink rebound (refuses) + a relay rebind
+        a["binding"].update({"clk_t49": ["s0", "s1", "relay:rst_rl_1"], "clk_t50": ["s2", "s3", "s4"]})
+        a["relays"] = 736
+    bp, pp, inv, rp = setup(tmp_path, mutate=mutate)
+    base = inv
+
+    def inv2(raw, path, tn):
+        d = base(raw, path, tn)
+        d["relay_sites"] = {"rst_rl_1": [1.0, 1.0]} if str(path) == str(bp) else {"rst_rl_1": [2.0, 1.0], "rst_rl_9": [3.0, 3.0]}
+        return d
+    assert res(pp, bp, tmp_path / "o.json", inv2, rp) == 1
+    err = capsys.readouterr().err
+    assert "TAPS 2 tap(s) bound to another DATA sink set" in err
+    assert "DETAIL (not a separate check) sinks rebound 2 (data 1, relay 1)" in err
+    assert "['s2', 'clk_t49', 'clk_t50']" in err and "relays +1 -0 re-sited 1" in err and "rst_rl_9" in err
+
+
+# ------------------------------------------------------------------------------------------------ COORD ruling 12-22 (option c)
+def relay_inv(n, depth=4, names=None, relay_sinks=None):
+    """invariants with n named relays u_rl_000.. and the relay sinks bound to clk_t50 (data sinks as INV)"""
+    names = names if names is not None else [f"u_rl_{i:03d}" for i in range(n)]
+    d = copy.deepcopy(INV)
+    d.update(relays=n, reset_depth=depth, relay_sites={k: [float(i), 1.0] for i, k in enumerate(names)},
+             relay_depth={k: 1 + i % depth for i, k in enumerate(names)}, relay_sinks=n if relay_sinks is None else relay_sinks)
+    d["binding"] = {"clk_t49": ["s0", "s1", "s2"], "clk_t50": ["s3", "s4"] + [f"relay:{k}" for k in names]}
+    return d
+
+
+@pytest.mark.parametrize("n1,ok", [(900, True), (899, False), (1150, True), (1151, False), (1000, True)])
+def test_relay_count_bounds_are_inclusive_at_minus_10_and_plus_15_percent(n1, ok):
+    probs = R.invariant_problems(relay_inv(1000), relay_inv(n1))
+    assert (probs == []) is ok, probs
+    if not ok:
+        assert probs[0].startswith("RELAYS reset relay count 1000 -> ") and "first offending relay: u_rl_" in probs[0]
+
+
+def test_relay_count_first_offender_is_named():
+    few = R.invariant_problems(relay_inv(1000), relay_inv(899))         # u_rl_899.. removed: the first is u_rl_899
+    assert "first offending relay: u_rl_899 (removed)" in few[0]
+    many = R.invariant_problems(relay_inv(1000), relay_inv(1151))       # u_rl_1000.. added
+    assert "first offending relay: u_rl_1000 (added)" in many[0]
+
+
+def test_depth_may_not_grow_and_the_deepest_relay_is_named():
+    b, a = relay_inv(100, depth=4), relay_inv(100, depth=5)
+    probs = R.invariant_problems(b, a)
+    assert len(probs) == 1 and probs[0].startswith("DEPTH reset tree depth 4 -> 5 (may not grow); first offending relay: u_rl_")
+    deep = sorted(k for k, v in a["relay_depth"].items() if v > 4)
+    assert probs[0].endswith(deep[0])
+    assert R.invariant_problems(b, relay_inv(100, depth=3)) == []          # shallower is fine
+    assert R.invariant_problems(b, a, {"depth_may_grow": True}) == []    # CLI override
+
+
+def test_relay_rebind_and_a_stable_tap_names_freeze_do_not_refuse_taps():
+    b = relay_inv(100)
+    moved = copy.deepcopy(b)                                           # relays re-solved onto the other tap
+    moved["binding"] = {"clk_t49": ["s0", "s1", "s2", "relay:u_rl_000"], "clk_t50": ["s3", "s4"] + [f"relay:u_rl_{i:03d}" for i in range(1, 100)]}
+    assert R.invariant_problems(b, moved) == []
+    frozen = relay_inv(100, relay_sinks=0)                             # tap_mode explicit: no relay sinks in the binding
+    frozen["binding"] = {"clk_t49": ["s0", "s1", "s2"], "clk_t50": ["s3", "s4"]}
+    assert R.invariant_problems(b, frozen) == []
+
+
+def test_bounds_have_one_home_and_cli_overrides(tmp_path, capsys):
+    assert (R.RELAY_COUNT_MIN_FRAC, R.RELAY_COUNT_MAX_FRAC, R.DEPTH_MAY_GROW) == (0.90, 1.15, False)
+    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False}
+    assert R.invariant_problems(relay_inv(1000), relay_inv(899), {"relay_count_min_frac": 0.80}) == []
+    bp, pp, _inv, rp = setup(tmp_path)
+    table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
+    inv = lambda raw, path, tn: copy.deepcopy(table[str(path)])         # noqa: E731
+    args = ["verify", str(pp), "--before", str(bp), "--receipt", str(rp)]
+    assert R.main(args, inv=inv, dn=NO_DN) == 1
+    assert "outside [0.9, 1.15]" in capsys.readouterr().err
+    out = tmp_path / "o.json"
+    assert R.main(args + ["--relay-count-min-frac", "0.85", "--bounds-reason", "test", "--out", str(out)], inv=inv, dn=NO_DN) == 0
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    assert rc["report"]["invariants"]["bounds"]["relay_count_min_frac"] == 0.85
+    ch = rc["report"]["invariants"]["diff"]["relays_changed"]
+    assert len(ch) == 101 and {c["kind"] for c in ch} == {"removed"}       # every changed relay listed, not a sample
+    assert ch[0] == {"name": "u_rl_899", "kind": "removed", "before_xy": [899.0, 1.0], "after_xy": None}
 
 
 def test_run_executes_the_chain_then_verifies(tmp_path, capsys):
-    bp, pp, inv = setup(tmp_path)
+    bp, pp, inv, rp = setup(tmp_path)
     pend = json.loads(pp.read_text())
     unrepaired = tmp_path / "pending.json"
     raw, _rep = pending_plan()
@@ -375,8 +624,8 @@ def test_run_executes_the_chain_then_verifies(tmp_path, capsys):
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
     out = tmp_path / "out.json"
     inv2 = lambda raw_, path, tn: copy.deepcopy(INV)                  # noqa: E731
-    rc = R.main(["run", str(unrepaired), "--before", str(bp), "--out", str(out), "--station-ops", "ops.json"],
-                runner=runner, inv=inv2)
+    rc = R.main(["run", str(unrepaired), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--station-ops", "ops.json"],
+                runner=runner, inv=inv2, dn=NO_DN)
     assert rc == 0, capsys.readouterr().err
     assert seen == ["added_tap_recentre.py", "kv_start_corridor_event.py", "station_move.py"]
     rcpt = json.loads((tmp_path / "out.json.resolve.json").read_text())
@@ -384,10 +633,332 @@ def test_run_executes_the_chain_then_verifies(tmp_path, capsys):
 
 
 def test_run_stops_at_a_failing_step(tmp_path, capsys):
-    bp, pp, _inv = setup(tmp_path)
+    bp, pp, _inv, rp = setup(tmp_path)
 
     def runner(argv, **k):
         return types.SimpleNamespace(returncode=1, stdout="", stderr="covered tap clk_t49 has no legal site")
     out = tmp_path / "out.json"
-    rc = R.main(["run", str(pp), "--before", str(bp), "--out", str(out), "--station-ops", "ops.json"], runner=runner)
+    rc = R.main(["run", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--station-ops", "ops.json"],
+                runner=runner)
     assert rc == 1 and not out.exists() and "chain step tap failed" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------------------------ 5. inert guards of #609
+def test_run_check_does_not_inherit_a_pending_line_from_a_pending_base(tmp_path, monkeypatch, capsys):
+    """the pending_never_inherited CALL inside run_check (not only the helper): base and row both pending"""
+    import pre_diff as PD
+    tree = toy_tree(tmp_path / "t")
+    p = toy_plan(tmp_path, True)
+    base_lines = [x for x in G.check(tree, p, skip=("TAPREBIND", "ASBUILT")) if x.startswith("FAIL ")]
+    assert any(x.startswith("FAIL PENDING-COVERED") for x in base_lines)
+
+    class Base:
+        def __init__(self, *a, **k):
+            pass
+
+        def result(self):
+            return list(base_lines), "stub base"
+    monkeypatch.setattr(PD, "BaseRun", Base)
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "rec"))
+    monkeypatch.setenv("OT_PRE_LANE_CAP", "0")
+    j = tmp_path / "pre.json"
+    rc = G.main(["check", "--tree", str(tree), "--plan", str(p), "--base", str(p), "--skip", "TAPREBIND", "--skip", "ASBUILT",
+                 "--json", str(j)])
+    out = capsys.readouterr().out
+    rec = json.loads(j.read_text())
+    assert rc == 1 and "PLAN-GATE-PRE FAIL" in out
+    assert any(x.startswith("FAIL PENDING-COVERED") for x in rec["findings"])
+    assert not any("PENDING-COVERED" in x for x in rec["inherited"])
+
+
+def test_tap_name_fallback_only_for_deferred_taps(tmp_path, monkeypatch):
+    """`if not pending_taps: raise`: with --defer-covered but no deferred TAP, a tap_grid ValueError is not absorbed"""
+    p = plan()
+    t = p["partition_types"]["T"]
+    t["clock"]["taps"] = [t["clock"]["taps"][0], t["clock"]["taps"][2]]   # no covered tap row; stage + station still covered
+    m = stub_schema()
+    m.tap_grid = lambda P, tn: (_ for _ in ()).throw(ValueError("taps.explicit_taps: some other illegal tap"))  \
+        if P.types[tn]["hard_cores"][0]["origin_um"] == [20.0, 123.0] else [("clk_t50", 150.0, 150.0)]
+    monkeypatch.setitem(sys.modules, "schema", m)
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd([]))
+    pin = tmp_path / "plan.json"
+    pin.write_text(json.dumps(p))
+    with pytest.raises(ValueError, match="some other illegal tap"):
+        HC.main([str(pin), str(tmp_path / "out.json"), "--type", "T", "--move", "A=0,-27", "--why", "t", "--defer-covered"])
+    assert not (tmp_path / "out.json").exists()
+
+
+@pytest.mark.parametrize("pc,count", [({}, "0 unresolved"), ({"id": "f" * 64, "type": "T"}, "0 unresolved"),
+                                      ({"items": []}, "0 unresolved")])
+def test_gate_edge_shapes_still_fail(pc, count):
+    raw = plan()
+    raw["pending_covered"] = pc
+    fs = G.pending_covered_findings(raw)
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED ") and count in fs[0]
+
+
+# ------------------------------------------------------------------------------------------------ COORD 12-22: no silent loosening
+def _loose_setup(tmp_path):
+    bp, pp, _inv, rp = setup(tmp_path)
+    table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
+    return bp, pp, rp, (lambda raw, path, tn: copy.deepcopy(table[str(path)]))
+
+
+@pytest.mark.parametrize("flag", [["--relay-count-min-frac", "0.85"], ["--relay-count-max-frac", "1.2"], ["--depth-may-grow"]])
+def test_a_looser_override_without_a_reason_refuses(tmp_path, capsys, flag):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), *flag], inv=inv, dn=NO_DN) == 2
+    assert "need --bounds-reason" in capsys.readouterr().err and not out.exists()
+
+
+def test_a_tighter_override_needs_no_reason(tmp_path, capsys):
+    assert R.loosened({"relay_count_min_frac": 0.95, "relay_count_max_frac": 1.10}) == []
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--relay-count-min-frac", "0.95"],
+                  inv=inv, dn=NO_DN) == 1                               # judged (and refused on the count), not a usage refusal
+    assert "need --bounds-reason" not in capsys.readouterr().err
+
+
+@pytest.fixture
+def allow_file(tmp_path, monkeypatch):
+    """the COORD allow file, pointed at a scratch path (the tests never read the hub's)"""
+    f = tmp_path / "LOOSENED-ALLOW.tsv"
+    monkeypatch.setenv("OT_LOOSEN_ALLOW", str(f))
+    return f
+
+
+def test_a_loosened_resolve_is_loud_receipted_and_blocked_by_the_gate(tmp_path, capsys, allow_file):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--relay-count-min-frac", "0.85",
+                   "--bounds-reason", "P16 a3: reach relays re-solved, COORD ok 12-22"], inv=inv, dn=NO_DN) == 0
+    o = capsys.readouterr().out
+    assert "BOUNDS LOOSENED: relay_count_min_frac 0.85 < 0.9 -- reason: P16 a3" in o
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    assert rc["loosened"] is True and rc["bounds"]["relay_count_min_frac"] == 0.85 and rc["bounds_reason"].startswith("P16 a3")
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
+    fs = G.pending_covered_findings(str(out))                          # no allow file: FAIL (blocking)
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:") and "0.85" in fs[0] and sha in fs[0]
+    assert fs[0].startswith(G.SCOPE_KEEP) and GP.token_class(fs[0].split()[1]) is None   # kept by --types; not report-only
+    allow_file.write_text(f"# COORD allow list\n{'0' * 64} COORD 12-22 another plan\n")
+    fs = G.pending_covered_findings(str(out))                          # a non-matching sha: still FAIL
+    assert fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+    allow_file.write_text(f"{sha}\n")                                  # the sha without a COORD ref allows nothing
+    assert G.pending_covered_findings(str(out))[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+    allow_file.write_text(f"{sha} COORD 12-22 P16 a3 loosen ok  # registered by KV-PV-REBUILD\n")
+    fs = G.pending_covered_findings(str(out))                          # the plan's sha + a ref: WARN naming the ref
+    assert len(fs) == 1 and fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:")
+    assert "allowed by COORD (COORD 12-22 P16 a3 loosen ok)" in fs[0] and fs[0].startswith(G.SCOPE_KEEP)
+
+
+def test_a_loosened_fail_is_never_inherited_by_pre_diff():
+    import pre_diff as PD
+    line = "FAIL PENDING-COVERED-LOOSENED plan: resolved ... not in the COORD allow file"
+    d = G.pending_never_inherited(PD.diff([line], [line]))
+    assert d["new"] == [line] and d["inherited"] == []
+
+
+def test_a_default_resolve_is_not_loosened_and_not_warned(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert res(pp, bp, out, inv, rp) == 0
+    assert json.loads((tmp_path / "o.json.resolve.json").read_text())["loosened"] is False
+    assert G.pending_covered_findings(str(out)) == []
+
+
+def test_library_resolve_cannot_loosen_silently(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"depth_may_grow": True}) == 2
+    assert "need --bounds-reason" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------------------------ #614 review round 1
+# F1: a lost station register is not resolved
+def test_station_identity_refuses_a_lost_added_or_reshaped_register():
+    st = lambda conn, n, bits=1, face=0: {"conn": conn, "regs_um": [[float(i), 1.0] for i in range(n)],   # noqa: E731
+                                          "bit_sites_um": [[[0.0, 0.0]] * bits for _ in range(n)],
+                                          "face_bit_sites_um": [[0.0, 0.0]] * face}
+    mk = lambda *s: {"partition_types": {"T": {"internal_stations": list(s)}}}                             # noqa: E731
+    b = mk(st("bus:a", 5), st("bus:a", 5), st("bus:b", 3, face=2))
+    assert R.station_problems(copy.deepcopy(b), b, "T") == []
+    moved = copy.deepcopy(b)
+    moved["partition_types"]["T"]["internal_stations"][0]["regs_um"][2] = [9.0, 9.0]                       # moved: same identity
+    assert R.station_problems(moved, b, "T") == []
+    for edit, word in ((lambda s: s[0]["regs_um"].pop(2), "registers 5 -> 4"),
+                       (lambda s: s[2]["regs_um"].append([7.0, 7.0]), "registers 3 -> 4"),
+                       (lambda s: s[1]["bit_sites_um"][0].pop(), "bit sites per register"),
+                       (lambda s: s[2]["face_bit_sites_um"].pop(), "face bit sites 2 -> 1"),
+                       (lambda s: s.pop(1), "3 internal stations on BEFORE, 2 now"),                 # a same-conn neighbour
+                       (lambda s: s.__setitem__(2, dict(s[2], conn="bus:c")), "conn 'bus:b' -> 'bus:c'")):
+        c = copy.deepcopy(b)
+        edit(c["partition_types"]["T"]["internal_stations"])
+        probs = R.station_problems(c, b, "T")
+        assert len(probs) == 1 and probs[0].startswith("STATIONS T:") and word in probs[0], (word, probs)
+
+
+def test_resolve_refuses_a_lost_station_register(tmp_path, capsys):
+    def add_reg(r):                                                    # an extra register on the pending station
+        r["partition_types"]["T"]["internal_stations"][0]["regs_um"].append([100.0, 60.0])
+    bp, pp, inv, rp = setup(tmp_path, edit=add_reg)
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "STATIONS T: internal_stations[0] (bus:s6) changed identity" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not KV_PLAN.is_file(), reason="physical/die_plan/qwen_kvsys/die_plan.json not in this checkout")
+def test_review_probe_a_deleted_pending_register_on_real_kv3_pv_v3():
+    """the #614 review probe (probe_reg.py): station 4 of kv3_pv_v3 loses its pending register regs_um[2]; ITEMS alone and the
+    real TAPS / DEPTH / RELAYS solver all pass it -- STATIONS refuses"""
+    raw = json.loads(KV_PLAN.read_text())
+    tn = "kv3_pv_v3"
+    sts = raw["partition_types"][tn]["internal_stations"]
+    k, j = 4, 2
+    path = f"internal_stations[{k}].regs_um[{j}]"
+    item = {"class": "station", "path": path, "name": str(sts[k]["conn"]), "xy_um": R._at(raw, tn, path)}
+    clean = copy.deepcopy(raw)
+    clean["partition_types"][tn]["internal_stations"][k]["regs_um"].pop(j)
+    assert R.item_problems(clean, tn, [item], (), raw)[0] == []        # the path now names the next register: blind
+    assert R.invariant_problems(R.invariants(raw, str(KV_PLAN), tn), R.invariants(clean, str(KV_PLAN), tn)) == []   # blind
+    probs = R.station_problems(clean, raw, tn)
+    assert len(probs) == 1 and f"internal_stations[{k}]" in probs[0] and f"registers {len(sts[k]['regs_um'])} -> " in probs[0]
+    whole = copy.deepcopy(raw)
+    whole["partition_types"][tn]["internal_stations"].pop(k)
+    assert R.station_problems(whole, raw, tn)[0].startswith(f"STATIONS {tn}: {len(sts)} internal stations on BEFORE")
+
+
+# F2: non-finite / out-of-range overrides refuse
+@pytest.mark.parametrize("flag", [["--relay-count-min-frac", "nan"], ["--relay-count-max-frac", "nan"], ["--relay-count-min-frac", "inf"],
+                                  ["--relay-count-max-frac", "inf"], ["--relay-count-min-frac", "-0.1"], ["--relay-count-min-frac", "0"],
+                                  ["--relay-count-min-frac", "1.1"], ["--relay-count-max-frac", "0.9"], ["--relay-count-max-frac", "2.5"]])
+def test_a_non_finite_or_out_of_range_bound_refuses(tmp_path, capsys, flag):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    rc = R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--bounds-reason", "x", *flag],
+                inv=inv, dn=NO_DN)
+    assert rc == 2 and not out.exists() and "need finite numbers with 0 < min <= 1 <= max <= 2" in capsys.readouterr().err
+
+
+def test_bounds_problems_accepts_the_valid_range():
+    assert R.bounds_problems(None) == [] and R.bounds_problems({"relay_count_min_frac": 1.0, "relay_count_max_frac": 2.0}) == []
+    assert R.bounds_problems({"relay_count_min_frac": float("nan")}) and R.bounds_problems({"depth_may_grow": "yes"})
+    assert R.bounds_problems({"relay_count_min_frac": True})            # a bool is not a number here
+
+
+def test_library_resolve_refuses_nan(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"relay_count_min_frac": float("nan")}) == 2
+
+
+# F3: the loosened mark travels with the plan
+def _loosened_out(tmp_path):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--relay-count-min-frac", "0.85",
+                   "--bounds-reason", "P16 a3"], inv=inv, dn=NO_DN) == 0
+    return out
+
+
+def test_a_loosened_out_carries_the_mark_and_a_copy_without_its_receipt_still_fails(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    raw = json.loads(out.read_text())
+    m = raw["covered_resolve_loosened"]
+    assert m["reason"] == "P16 a3" and m["bounds"]["relay_count_min_frac"] == 0.85 and m["loosened"] == ["relay_count_min_frac 0.85 < 0.9"]
+    copy_ = tmp_path / "promoted" / "die_plan.json"                       # promoted / renamed, no .resolve.json beside it
+    copy_.parent.mkdir()
+    copy_.write_bytes(out.read_bytes())
+    fs = G.pending_covered_findings(str(copy_))
+    assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:") and "covered_resolve_loosened in the plan" in fs[0]
+    assert G.pending_covered_findings(raw)[0].startswith("FAIL PENDING-COVERED-LOOSENED")   # a dict plan: no sha, FAIL
+    sha = hashlib.sha256(copy_.read_bytes()).hexdigest()
+    allow_file.write_text(f"{sha}\tCOORD 12-22 promoted copy\n")          # TAB separator accepted
+    assert G.pending_covered_findings(str(copy_))[0].startswith("WARN PENDING-COVERED-LOOSENED plan:")
+    import subprocess
+    chk = subprocess.run([sys.executable, "-I", "-c", "import json, sys; sys.path.insert(0, sys.argv[1]); import schema as S; "
+                          "e = []; S._check(json.load(open(sys.argv[2]))['covered_resolve_loosened'], "
+                          "S.SCHEMA['properties']['covered_resolve_loosened'], '$.x', e); print(json.dumps(e))",
+                          str(HERE), str(out)], capture_output=True, text=True, check=True)
+    assert json.loads(chk.stdout) == []
+
+
+def test_a_default_out_carries_no_mark(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert res(pp, bp, out, inv, rp) == 0
+    assert "covered_resolve_loosened" not in json.loads(out.read_text())
+
+
+# nits: the allow file
+def test_allow_file_not_utf8_fails_closed_without_a_crash(tmp_path, allow_file):
+    out = _loosened_out(tmp_path)
+    allow_file.write_bytes(b"\xff\xfe" + hashlib.sha256(out.read_bytes()).hexdigest().encode() + b" COORD\n")
+    fs = G.pending_covered_findings(str(out))
+    assert fs[0].startswith("FAIL PENDING-COVERED-LOOSENED plan:")
+
+
+def test_a_plan_edited_after_listing_fails_again(tmp_path, allow_file):
+    """A8: the allow keys on the plan FILE's sha256 (not the receipt's out_sha256)"""
+    out = _loosened_out(tmp_path)
+    allow_file.write_text(f"{hashlib.sha256(out.read_bytes()).hexdigest()} COORD 12-22 ok\n")
+    assert G.pending_covered_findings(str(out))[0].startswith("WARN ")
+    out.write_text(out.read_text().replace('"P16 a3"', '"P16 a3 (edited)"'))
+    assert G.pending_covered_findings(str(out))[0].startswith("FAIL PENDING-COVERED-LOOSENED")
+
+
+# inert mutations of the review: E1 E4 E6 E8 L2 L10 (E5 is in test_kv_start_branches.py)
+def test_e1_receipt_of_another_plan_in_refuses(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+    r = json.loads(rp.read_text())
+    r["plan_in_sha256"] = "1" * 64                                      # the record still names BEFORE: only the receipt differs
+    rp.write_text(json.dumps(r))
+    assert res(pp, bp, tmp_path / "o.json", inv, rp) == 1
+    assert "receipt 111111111111" in capsys.readouterr().err
+
+
+def test_e4_a_derivedname_judge_that_cannot_run_refuses(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+
+    def boom(*a):
+        raise RuntimeError("derived_drop crashed")
+    assert res(pp, bp, tmp_path / "o.json", inv, rp, dn=boom) == 1
+    assert "DERIVEDNAME could not be checked: RuntimeError" in capsys.readouterr().err
+
+
+def test_e6_only_a_start_step_sanctions_a_start_rederivation(tmp_path, capsys):
+    def rederived(r):
+        r["partition_types"]["T"]["clock"]["landing_reader_start"]["branches"]["b0"]["stages"] = [{"xy_um": [90.0, 110.0], "raw_reset": "rst"}]
+    bp, pp, inv, rp = setup(tmp_path, edit=rederived)
+    other = [{"class": "tap", "rc": 0, "out_sha256": "x"}, {"class": "station", "rc": 0, "out_sha256": "y"}]
+    assert res(pp, bp, tmp_path / "o.json", inv, rp, chain=other) == 1
+    assert "without a kv_start_corridor_event start re-derivation" in capsys.readouterr().err
+
+
+def test_e8_before_invariants_that_cannot_be_computed_refuse(tmp_path, capsys):
+    bp, pp, inv, rp = setup(tmp_path)
+
+    def boom(raw, path, tn):
+        if str(path) == str(bp):
+            raise ValueError("BEFORE tap rules raise")
+        return inv(raw, path, tn)
+    assert res(pp, bp, tmp_path / "o.json", boom, rp) == 1
+    assert "INVARIANT BEFORE could not be computed" in capsys.readouterr().err
+
+
+def test_l2_a_loosened_run_without_a_reason_refuses_before_the_chain(tmp_path, capsys):
+    bp, pp, _inv, rp = setup(tmp_path)
+    ran = []
+
+    def runner(argv, **k):
+        ran.append(argv)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    rc = R.main(["run", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(tmp_path / "o.json"), "--station-ops", "ops.json",
+                 "--depth-may-grow"], runner=runner)
+    assert rc == 2 and ran == [] and not list(tmp_path.glob("o.json.*"))
+
+
+def test_l10_a_blank_reason_is_no_reason(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    rc = R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--relay-count-min-frac", "0.85", "--bounds-reason", "   "],
+                inv=inv, dn=NO_DN)
+    assert rc == 2 and "need --bounds-reason" in capsys.readouterr().err

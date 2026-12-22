@@ -37,6 +37,9 @@ K-R, count_align_bind); reset depth 0.
            follows the band (--bands type.bus,... --sidecar eW_sidecar.json).
   istations existing internal_stations chains with sites inside macros: same count, re-laid on a corridor (report the
            ones that need more stations: cycles are TYPE-SAFE-2's relay event).
+  start --branches G.BUS,... (DEFER-COVERED 12-22): re-derive only the named START branches (covered_pending_resolve's chain
+           passes the pending ones), same router and legality rules; every other branch is not routed and stays byte-identical;
+           refused when the group depth would change or a named writer branch no longer needs a chain.
 usage (repo root): kv_start_corridor_event.py channel|start|raw|istations|edge|selfband PLAN_IN PLAN_OUT REPORT.json [--types a,b]
                    [--bind-rtl DIR (raw)] [--core-margin-um 4.32] [--min-channel-um 10.8]"""
 import argparse
@@ -351,7 +354,11 @@ def istations_type(t, margin, min_um):
     return rep
 
 
-def start_type(P, tn, t, margin, min_um):
+def start_type(P, tn, t, margin, min_um, only=None):
+    """only (--branches, DEFER-COVERED 12-22): a set of (group, bus) -- re-derive ONLY those branches with the same router and
+    legality rules; every other branch and group is left byte-identical and is not routed.  The group's depth must not change
+    (the unchanged branches keep their stage count) and a named writer branch must still need a START chain; otherwise
+    SystemExit.  None = every branch (unchanged behaviour)."""
     import reset_tree as RT
     from start_obstacle_path import length, relay_sites
     W, H = t["outline_um"]
@@ -378,6 +385,13 @@ def start_type(P, tn, t, margin, min_um):
                                    (lc["bands"][b]["rect_um"][0] + lc["bands"][b]["rect_um"][2]) / 2,
                                    (lc["bands"][b]["rect_um"][1] + lc["bands"][b]["rect_um"][3]) / 2))):
         routes = {}
+        if only is not None:
+            missing = sorted(b for g, b in only if g == key and b not in names)
+            if missing:
+                raise SystemExit(f"kv_start_corridor_event start {tn}: --branches {key} {missing}: no such START bus")
+            names = [b for b in names if (key, b) in only]
+            if not names:
+                continue
         for b in names:
             tgt = tgt_of(b)
             if key == "landing_reader_start":
@@ -391,10 +405,16 @@ def start_type(P, tn, t, margin, min_um):
                 fails.append(dict(group=key, bus=b, error=str(e)))
                 continue
             if key == "landing_writer_start" and length(r) <= need_um():
+                if only is not None:
+                    fails.append(dict(group=key, bus=b, error="--branches: corridor no longer needs a writer START chain "
+                                                              "(a full start re-derivation would drop it)"))
                 continue
             routes[b] = r
         old = (ck.get(key) or {}).get("depth", 0)
         depth = max([max(0, math.ceil(length(r) / step_um()) - 1) for r in routes.values()] + [old])
+        if only is not None and depth != old:
+            fails.append(dict(group=key, error=f"--branches: group depth {old} -> {depth}; the unchanged branches would keep "
+                                               f"{old} stages (run the full start step)"))
         groups[key] = (routes, depth, tgt_of)
     if fails:
         raise SystemExit(f"kv_start_corridor_event start {tn}: no legal corridor: {fails[:3]}")
@@ -419,6 +439,10 @@ def start_type(P, tn, t, margin, min_um):
             sub[b] = dict(corridor_um=round(length(r), 1), max_hop_um=round(max(man(a, c) for a, c in zip(pts, pts[1:])), 1))
         if fails:
             raise SystemExit(f"kv_start_corridor_event start {tn}: no legal relay sites: {fails}")
+        if only is not None:                         # only the named branches change; the rest of the group stays as it was
+            ck[key]["branches"].update(branches)
+            rep[key] = dict(depth=depth, branches=len(branches), only=sorted(branches))
+            continue
         cfg = dict(depth=depth, branches=branches)
         if key == "landing_reader_start":
             cfg["origin_rect_um"] = [round(o[0] - 8.64, 3), 6.48, round(o[0] + 8.64, 3), 19.44]
@@ -769,7 +793,20 @@ def main(argv=None):
     ap.add_argument("--bind-rtl")
     ap.add_argument("--core-margin-um", type=float, default=4.32)
     ap.add_argument("--min-channel-um", type=float, default=10.8)
+    ap.add_argument("--branches", default="",
+                    help="start: re-derive ONLY these START branches, comma list of <group>.<bus> (group landing_reader_start | "
+                         "landing_writer_start); every other branch stays byte-identical; the group depth must not change")
     a = ap.parse_args(argv)
+    only = None
+    if a.branches:
+        if a.step != "start":
+            raise SystemExit("--branches applies to the start step only")
+        only = set()
+        for x in a.branches.split(","):
+            g, dot, b = x.strip().partition(".")
+            if not dot or g not in ("landing_reader_start", "landing_writer_start") or not b:
+                raise SystemExit(f"--branches {x!r}: <landing_reader_start|landing_writer_start>.<bus>")
+            only.add((g, b))
     import schema as S
     text = Path(a.plan_in).read_text()
     raw = json.loads(text)
@@ -790,7 +827,7 @@ def main(argv=None):
         elif a.step == "istations":
             rep["types"][tn] = istations_type(t, a.core_margin_um, a.min_channel_um)
         elif a.step == "start":
-            rep["types"][tn] = start_type(P, tn, t, a.core_margin_um, a.min_channel_um)
+            rep["types"][tn] = start_type(P, tn, t, a.core_margin_um, a.min_channel_um, only=only)
         else:
             if not a.bind_rtl:
                 raise SystemExit("raw needs --bind-rtl")
