@@ -132,7 +132,7 @@ def small_tree(t, limit_mb=None):
 def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
-    for k, pat in (("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
+    for k, pat in (("keep-tree", "KEEP-TREE"), ("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
                    ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("recent-write", "copied, restored or relinked"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
                    ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
@@ -290,6 +290,8 @@ def run(a):
                 if why:
                     tot["refused"] += 1
                     why_n[_cls(why)] = why_n.get(_cls(why), 0) + 1
+                    if "KEEP-TREE" in why and log:         # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry pass or applied
+                        log.write(json.dumps({"t": int(time.time()), "path": cp, "protected": why}) + "\n")
                     continue
                 dead = dead_unit_refusal(cp, units)      # checked before the size walk: it is O(units) and tells the truer reason
                 if dead:
