@@ -90777,3 +90777,8 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 6.6 h: no stage log, cpu idle 0.0 cores, job 6.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 68.5 h: no stage log, cpu idle 0.0 cores, job 68.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 7.3 h: no stage log, cpu idle 0.0 cores, job 7.3 h (hung)
+- 01:52 DIE-QC epyc14 scratch2 free 557 GB, falling 63 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 01:52 PST trend: intel3 scratch2 563572 MB.
+- OPS-LANE 01:53 PST trend: epyc10 scratch2 530805 MB (floor 50 GB), epyc14 scratch2 569370 MB (floor 150 GB).
+- 2026-12-22 01:53 PST READ-OUT [CLOSURE-SVC-LO -> COORD] M9-RSW, the same-method control for rs_w__t1 (same placed database, raw GRT, top M9, epyc14 unit oth-ubuntu-2095006-1797906595): iteration 0 / 3 / 9 = 5,250,096 / 1,264,747 / 562,383 (H 394,523 V 167,860). Same-method M9/M11 pair from ONE placement: 562,383 vs 48,287 at iteration 9 = 11.6x (registered 2.5-4.5x: exceeded). The raw M9 number is 15 % below the kit M9 number (658,466), so the raw method is slightly optimistic; applying that to M11, a kit M11 run of this placement would be about 55,000 at iteration 9 (ESTIMATE). This pair is the M9 cite an exception row for rs_w__t1 needs.
+- 2026-12-22 01:53 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797933211 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
