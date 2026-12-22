@@ -41,12 +41,29 @@ def test_bay_pool_equals_serial(tmp_path, monkeypatch):
     assert serial == pooled and files1 == files2
 
 
-def test_stage1_code_pin_keeps_closed_view_keys_but_not_bay_keys(monkeypatch):
+def test_closed_view_key_follows_the_stage1_code_only(monkeypatch):
     import die_trial as DT
-    monkeypatch.setattr(DT, "_CODE_SHA", ["codeA"])
+    monkeypatch.setattr(DT, "_CODE_SHA", ["codeA"]); monkeypatch.setattr(DT, "_STAGE1_SHA", ["s1A"])
     a_view, a_bay = DT._abs_key("closed_view", 1), DT._abs_key("bay", 1)
-    monkeypatch.setattr(DT, "_CODE_SHA", ["codeB"])
-    assert DT._abs_key("closed_view", 1) != a_view and DT._abs_key("bay", 1) != a_bay          # a tool change invalidates both
-    monkeypatch.setenv("OT_ABS_STAGE1_CODE_SHA", "codeA")
-    assert DT._abs_key("closed_view", 1) == a_view                                              # pinned: the view entries are reused
-    assert DT._abs_key("bay", 1) != a_bay                                                       # the bay stage is recomputed with the new code
+    monkeypatch.setattr(DT, "_CODE_SHA", ["codeB"])                                  # bay-stage / other code changed
+    assert DT._abs_key("closed_view", 1) == a_view and DT._abs_key("bay", 1) != a_bay
+    monkeypatch.setattr(DT, "_STAGE1_SHA", ["s1B"])                                  # a stage-1 function changed
+    assert DT._abs_key("closed_view", 1) != a_view
+
+
+def test_stage1_sha_moves_with_every_stage1_function_and_not_with_others(monkeypatch):
+    import die_trial as DT
+    assert {"retarget_lef_macro", "scalar_view_pins", "cut_reserved_lef", "block_metal_obs", "BM_find_map_safe"} <= set(DT._STAGE1_FUNCS)
+    base = DT._abs_stage1_sha()
+    for n in DT._STAGE1_FUNCS:
+        assert callable(getattr(DT, n)), n
+        orig = getattr(DT, n)
+        def patched(*a, **k): return orig(*a, **k)           # different source text
+        monkeypatch.setattr(DT, n, patched); DT._STAGE1_SHA.clear()
+        assert DT._abs_stage1_sha() != base, n
+        monkeypatch.setattr(DT, n, orig)
+    DT._STAGE1_SHA.clear()
+    assert DT._abs_stage1_sha() == base
+    monkeypatch.setattr(DT, "bay_openings_apply", lambda *a, **k: None) if hasattr(DT, "bay_openings_apply") else None
+    DT._STAGE1_SHA.clear()
+    assert DT._abs_stage1_sha() == base                                              # bay code is not part of it
