@@ -50,9 +50,15 @@ class MainPath(unittest.TestCase):
     def run_main(self, free, now, post, hist):
         calls = []
         self.saved = []
+
+        def fake_run(*a, **k):
+            if not any('post.sh' in str(x) for x in a[0]):
+                return mock.Mock(returncode=0, stdout='', stderr='')
+            calls.append(a[0]); self.saved.append(json.load(open(hist)).get('warned', {}).get('epyc8|/srv/s2', {}).get('lvl'))
+            return mock.Mock(returncode=0)
         with mock.patch.object(D, "HIST", hist), mock.patch.object(D, "HOSTS", ["epyc8"]), \
                 mock.patch.object(D, "sample", lambda host: {"/srv/s2": free * GB}), \
-                mock.patch.object(D.subprocess, "run", lambda *a, **k: calls.append(a[0]) or self.saved.append(json.load(open(hist)).get('warned', {}).get('epyc8|/srv/s2', {}).get('lvl')) or mock.Mock(returncode=0)):
+                mock.patch.object(D.subprocess, "run", fake_run):
             D.main(post=post, now=now, pusher=lambda *a: None, clearer=lambda *a: None, stopper=lambda *a: "", holder=lambda *a: "", writers=lambda *a: "")
         return calls
 
