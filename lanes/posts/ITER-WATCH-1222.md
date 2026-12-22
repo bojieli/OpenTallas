@@ -72,3 +72,5 @@ Pre-note stop command if COORD/FLEET-FIX confirms and removes them from the KEEP
 ## ITER-WATCH epyc8 leftover stop (08:43 UTC, COORD GO)
 Commands (on epyc8, exact ids, no pattern): `ot-run --cancel oth-ubuntu-3086876-1796581442` then `ot-run --cancel oth-ubuntu-3086845-1796581442` (signals.log 08:43:10 / 08:43:16 "no client"; ot-heavy-stop ran on the unit scopes).
 Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process on epyc8. Memory used on epyc8 went 64 GB -> 55 GB (about 9 GB released; 437 -> 447 GB free).
+## ITER-WATCH cycle 8 (09:01 UTC) DRT refresh
+lepw_mu pair m11 (allowed): it19 60% 5,006, log silent 89 min, container CPU busy (see report): RUNNING-OK. pinacc: it2 20% 190,844 (falling slowly). c1x_t6: it1 90% 77,391 (falling). iq_C__t1: DRT it0 20% 42,121, peak 39.8 GB / 96 declared, RUNNING-OK. c1x_t7: no iteration yet. Columns: armB11 it60 87 plateau by design, armV11 it60 81 plateau by design, armP11 it27 89 (was 1244, 555, 210) falling to plateau, armW11 it12 3201,2719,1314 falling. No new failures; table counts unchanged (38 open, net 836).
