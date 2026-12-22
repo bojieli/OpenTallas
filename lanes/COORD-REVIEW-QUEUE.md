@@ -97914,3 +97914,17 @@ intel3: ok
 - 2026-12-22 12:54 PST 12-22 QC-MARKS-SLE per COORD: (1) cancelled by exact pid on epyc8: 11 marker-dump ot-run clients + 6 passes clients (hc0 cl05696ed1, pve289215f, pvcf529cc9, pv7b7fafb4, pvcd986c42, cl7b3062fa) + their stageA parents; dump/docker children gone (docker ps checked). Kept running on epyc8: pv48712631 e105111a9e51 dump + passes (already admitted, no move). (2) Timing from each counted record's archived signoff.json (MEASURED from archive, not re-run): TT FAIL at 833 ps but SIGNED at relaxed achieved period: sle_hc0__cl05696ed1 wns -16.95 (period 849.95), pve289215f -18.83/tns -131.14 (851.83), sle_stm_v2__cl55be2264 -22.29/-64.02 (855.29), sle_stm_v2__cl7b3062fa -36.0/-107.32 (869.0). Other 9: TT PASS wns +7.12..+62.53. Internal FF census complete, wns 0, 0 violators, all 13. FF hold verdict PASS with port-only negative wns -26..-220 (needs parent). DRV FAIL in record: pvcf529cc9, pvcd986c42, clbe630b9c, cl55be2264, cl7b3062fa. (3) Took sle_st_b_v1__pvc5a85fd4__pv38472fb8 (1bdf50fc52fc): staged on epyc8 (sha verified), A-D chain started (frozen_eco_unit_v10 copy, rt be3cbb03f38d, STOPD). Archive record dir has NO constraint.sdc and NO stage2_kit.tar.gz (only 6_final.sdc/.v, signoff.json, MANIFEST, face_guard, land_slots): sign-off with its own constraint.sdc/kit is not possible; I do not substitute.
 - 2026-12-22 12:54 PST 20:58Z pv81a5dbf4 clock step FAILED at once: my own error: the stage2 python had been started through the rt-pr652 symlink and called the runner of the SHARED rt (restored, no --drt-end-iter): hold_eco_internal_run.py: error unrecognized arguments --drt-end-iter 16. No work lost (first sign-off so0 reused by sha: TT +84.45 ps, internal hold -22.26 ps, 59 ends). Relaunched from the real private rt copy (rt-s81col, reviewed head 1172b2827ede files), resumed from so0. pv0713a75a will fail the same way when its first sign-off ends (it still runs it); I relaunch it then from rt-s81col. pvec137455 (intel3, overlay copy) and P4 (epyc9, real copy) are not affected.
 - 2026-12-22 12:55 PST FLEET load table: 2026-12-22T20:54:58Z | intel2 12.05/112 949GB MemAvailable, disk 93% used | epyc7 106.59/96 312GB MemAvailable, disk 91% used | epyc8 188.36/96 239GB MemAvailable, disk 98% used | epyc9 119.48/96 163GB MemAvailable, disk 94% used | epyc10 57.56/96 605GB MemAvailable, disk 100% used | epyc13 115.86/96 494GB MemAvailable, disk 97% used | epyc14 120.69/96 501GB MemAvailable, disk 97% used | intel3 92.77/112 338GB MemAvailable, disk 97% used
+- 2026-12-22 12:55 PST WAITER w8 EVENT 20:55:26Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=stack13_postg grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=gen_lint 2026 grt=0 fails=0
+  8c8
+  < M-T7b chain=4 stage=stack13_postg grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=gen_lint 2026 grt=0 fails=0
+  11c11
+  < ZZ-TEST chain=2 stage= grt=0 fails=0
+  ---
+  > ZZ-TEST chain=3 stage= grt=0 fails=0
