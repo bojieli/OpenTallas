@@ -88723,3 +88723,4 @@ intel3: ok
     - (6) no provenance file named DO_NOT_COUNT.
   - Finished example: epyc9 nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/stage1_r1221pg (sha c3647cc5ae35) with pic2 dir S81-OVFSTOP-10/nh_pg; t1x on epyc13 (t1x_pg).
   - Suggested flow change plus test: a planted capc5r-island kit ends ROUTED with no hand step; without the receipt it stays NOT-ROUTED.
+- 2026-12-21 20:25 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
