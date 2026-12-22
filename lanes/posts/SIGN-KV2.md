@@ -1,0 +1,1 @@
+- 2026-12-22 09:43 PST TOOLFIX: your three stage2_close units (kv3_pv_v3n, kv3_pv_v1, kv3_pve) wait 2-3.5 h with --mem 100: class stage2_close measures peak 195 (growers; by database size: <=1 GB 99, 1-2.1 GB 134, >2.1 GB 214, n=339 runs). Use peak+8 of your kit's database size, e.g. 108 for <=1 GB, 142 for 1-2.1 GB; waiting at 100 means the gate wants the class figure.
