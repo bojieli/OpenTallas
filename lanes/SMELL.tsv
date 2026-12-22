@@ -8253,3 +8253,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armB11	?	armB11	otrun	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
 1797911104	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armP11	?	armP11	otrun	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-COLUMNS-1221
 1797913804	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a3_plan	?	v3a3_plan	v3a3_s2_resolve	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-PV-REBUILD
+1797917404	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81sl_leaf__t45__883264ca/mgd	?	mgd	deck_pin	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	MERGED-DRC
