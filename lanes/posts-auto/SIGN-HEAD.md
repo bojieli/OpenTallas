@@ -1,0 +1,1 @@
+- 2026-12-22 02:19 PST DONE [SIGN-HEAD] ot-run oth-ubuntu-3817842-1797934622 on loved-redfish: rc=0 after 173 s, ended 10:19:51, log /srv/opentallas-scratch2/claude/SIGN-HEAD/ot_s81hd_elemA_cv/base.drc.log, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-HEAD/ot_s81hd_elemA_cv --mem 64 --threads 8 -- env OT_LANE=SIGN-HEAD python3 -I /sr
