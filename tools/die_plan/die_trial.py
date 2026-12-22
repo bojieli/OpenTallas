@@ -4698,11 +4698,29 @@ def sink_offsets_model(path, P, ratio=1.0):
     return out
 
 
+TREE_FORMS = ("htree", "spine_fishbone", "link_fishbone", "link_htree")
+
+
+def check_tree_form(P, tree_form, waiver=None):
+    """DIE-QC2 12-22: the plan declares its die clock topology (clock.spine.topology, e.g. QC link_htree with region map + feed; K, DEPTH and
+    sched_lat are planned for exactly that form).  A kit built with another --tree-form is not the plan's die: refuse it unless the pair
+    is waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; the kit then belongs in a TRIAL receipt)."""
+    topo = ((P.clock.get("spine") if isinstance(P.clock, dict) else None) or {}).get("topology")
+    if topo not in TREE_FORMS or topo == tree_form:
+        return None
+    waived = set((waiver if waiver is not None else os.environ.get("OT_TREE_FORM_WAIVER", "")).replace(" ", "").split(","))
+    if f"{topo}:{tree_form}" in waived:
+        return f"{topo}:{tree_form}"
+    raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (its K / DEPTH / region map / feed are "
+                     f"planned for {topo}); build with --tree-form {topo} or waive by name: OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None):
+    check_tree_form(P, tree_form)
     global DME_TEMPLATE_TYPES
     DME_TEMPLATE_TYPES = {n: q["type"] for n, q in P.parts.items()} if DME_TEMPLATE else None
     global EVEN_LEGS, DME_STREET_VGAPS, DME_STREET_VGAP_HALF
