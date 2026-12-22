@@ -21,6 +21,7 @@ module tb_hdc_v41x_attn (input wire clk);
     parameter integer SRX = 0;
     parameter [1023:0] SRXT = 1024'd0;
     parameter integer SRXMUT = 0;
+    parameter [63:0] SRXA = 64'd0;         // S81 DUT only: SVC-LO-STG per-tile taps (svc_srx_lockstep.py --srxa)
     parameter integer BANDX = 0;           // S81 DUT only: ot_s81_svc_band form (svc_srx_lockstep.py --band)
     parameter integer BANDMUT = 0;
     parameter integer BANDM = 0;
@@ -116,7 +117,7 @@ module tb_hdc_v41x_attn (input wire clk);
                        #(.H(H), .D(D), .TD(TD), .NL(NL), .TROWS(TROWS),
                         .SRAM_MACRO(SRAM_MACRO != 0), .PWORDS(PWORDS), .ILV(ILV), .FPL(FPL), .FML(FML), .SC_CRED(SC_CRED), .PV_CRED(PV_CRED), .NBANKP(NBANKP), .REPL(REPL), .NSTAGE(NSTAGE), .TILE_S(TILE_S), .NARROW(NARROW), .MFAN(MFAN), .F12(F12), .FPLX(FPLX), .TRX(TRX), .SRX(SRX), .SRXT(SRXT), .SRXMUT(SRXMUT)
 `ifdef SRX_DUT_S81
-                        , .BANDX(BANDX), .BANDMUT(BANDMUT), .BANDM(BANDM), .BANDT(BANDT)
+                        , .BANDX(BANDX), .BANDMUT(BANDMUT), .BANDM(BANDM), .BANDT(BANDT), .SRXA(SRXA)
 `endif
                         ) dut (
         .clk(clk), .rst_n(rst_n), .job_v(job_v), .job_t(job_t), .job_ready(job_ready),
@@ -147,6 +148,19 @@ module tb_hdc_v41x_attn (input wire clk);
     integer qk_rows_iss = 0, pv_beats_iss = 0;
     integer sc_pend = 0, pv_pend = 0, sc_hold = 0, pv_hold = 0;
     integer i, l, h, k, tt, ok;
+    // mid-run resets (+rstat0=<cycle> +rstlen0=<cycles low>, also 1 and 2; none = as before): rst_n falls after the
+    // edge of cycle rstat, stays low rstlen cycles, and the drivers / checkers restart from job 0
+    integer rst_at [0:2], rst_len [0:2];
+    integer rst_i = 0, rst_hold = 0, in_rst = 0;
+    initial begin
+        rst_at[0] = -1; rst_at[1] = -1; rst_at[2] = -1; rst_len[0] = 1; rst_len[1] = 1; rst_len[2] = 1;
+        if ($value$plusargs("rstat0=%d", rst_at[0])) ;
+        if ($value$plusargs("rstat1=%d", rst_at[1])) ;
+        if ($value$plusargs("rstat2=%d", rst_at[2])) ;
+        if ($value$plusargs("rstlen0=%d", rst_len[0])) ;
+        if ($value$plusargs("rstlen1=%d", rst_len[1])) ;
+        if ($value$plusargs("rstlen2=%d", rst_len[2])) ;
+    end
 
     function automatic bit bub();
         bub = (BUB > 0) && (($urandom % 100) < BUB);
@@ -155,6 +169,13 @@ module tb_hdc_v41x_attn (input wire clk);
     always @(posedge clk) begin
         cyc <= cyc + 1;
         if (cyc == 3) rst_n <= 1'b1;
+        if (in_rst != 0) begin
+            rst_hold = rst_hold - 1;
+            if (rst_hold <= 0) begin rst_n <= 1'b1; in_rst = 0; end
+        end else if (rst_i < 3 && rst_at[rst_i] >= 0 && cyc == rst_at[rst_i]) begin
+            rst_n <= 1'b0; rst_hold = rst_len[rst_i]; in_rst = 1; rst_i = rst_i + 1;
+            $display("RST %0d %0d", cyc, rst_hold);
+        end
         // ---------------- trace ----------------
         if (rst_n && job_v && job_ready) $display("IJ %0d %h", cyc, job_t);
         if (rst_n && q_v && q_ready) $display("IQ %0d", cyc);
@@ -346,6 +367,14 @@ module tb_hdc_v41x_attn (input wire clk);
         if (pv_pend > 0) begin
             if (pv_hold > 0) pv_hold = pv_hold - 1;
             else begin pv_cr <= 1'b1; pv_pend = pv_pend - 1; if (BUB > 0) pv_hold = $urandom % 4; end
+        end
+        if (in_rst != 0) begin
+            // restart: every driver / checker variable back to its initial value (the last assignment of the cycle)
+            job_v <= 1'b0; q_v <= 1'b0; kv_v <= 1'b0; p_v <= 1'b0; sc_cr <= 1'b0; pv_cr <= 1'b0;
+            dj = 0; st = 0; qn = 0; kvr = 0; pn = 0; pwait = 0; psupplied = 0; pnw = 0;
+            fj = 0; fst = 0; pj = 0; staged = 0; su_free = 0;
+            sj = 0; srows = 0; vj = 0; vdims = 0; ij_qk = 0; ij_pv = 0; qk_rows_iss = 0; pv_beats_iss = 0;
+            sc_pend = 0; pv_pend = 0; sc_hold = 0; pv_hold = 0;
         end
         if (vj >= NJOB || cyc >= MAXCYC) begin
             $display("V41XATTN jobs=%0d sc_checked=%0d sc_errors=%0d pv_checked=%0d pv_errors=%0d faults=%0d lat_score_max=%0d lat_score_min=%0d lat_pv_max=%0d cycles=%0d timeout=%0d",
