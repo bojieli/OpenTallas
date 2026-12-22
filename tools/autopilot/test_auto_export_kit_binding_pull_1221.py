@@ -5,6 +5,7 @@ import builtins
 import hashlib
 import json
 import os
+import shutil
 import stat
 import sys
 from pathlib import Path
@@ -23,7 +24,8 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def pull(tmp_path, monkeypatch, after_hash=None, small_first=True, stage_only=False, soft=SOFT, extra_core=("constraint.sdc",), soft_in_db_dir=()):
+def pull(tmp_path, monkeypatch, after_hash=None, small_first=True, stage_only=False, soft=SOFT, extra_core=("constraint.sdc",), soft_in_db_dir=(), bulk_hook=None, unit_extra=None,
+         pre_indexed=False, copy_bulk_stub=None):
     t = tmp_path
     home, rtx, kit = t / "home", t / "rtx", t / "kit"
     base, sod = kit / "base", t / "signoff"
@@ -43,6 +45,14 @@ def pull(tmp_path, monkeypatch, after_hash=None, small_first=True, stage_only=Fa
              mode="host", host="h", files=files, shas=shas, lec={"v": 0}, counted=True, bytes=1, kit_binding_files=list(soft))
     if stage_only:
         u["stage_only"] = True
+    u.update(unit_extra or {})
+    if pre_indexed:                                                  # the INDEX row and the small files are there, the bulk is not (a pass that was cut after the row)
+        dd = rtx / "d" / "u1"
+        dd.mkdir(parents=True)
+        for d_, f_ in files:
+            if not AE.is_bulk(f_) and f_ not in soft:
+                shutil.copy(Path(d_) / f_, dd / f_)
+        (rtx / "INDEX.tsv").write_text(INDEX_HEAD + AE.index_row(u))
     (home / ".local/state/ot-auto-export/pending_rtx.json").write_text(json.dumps([u]))
     if after_hash:
         after_hash(kit, base, sod)
@@ -59,9 +69,13 @@ def pull(tmp_path, monkeypatch, after_hash=None, small_first=True, stage_only=Fa
     monkeypatch.setattr(AE, "_PROBE_SCRIPT", [0.0, None])
     real = AE.copy_bulk
 
-    def copy_bulk(host, d, fs, dest, tries=3, wait=0):
+    def copy_bulk(host, d, fs, dest, tries=3, wait=0, **kw):
         calls.append((os.path.relpath(d, t), list(fs), tries))
-        return real(host, d, fs, dest, tries=tries, wait=0)
+        if bulk_hook:
+            bulk_hook(home, rtx)
+        if copy_bulk_stub:
+            return copy_bulk_stub(host, d, fs, dest, tries=tries, wait=wait, **kw)
+        return real(host, d, fs, dest, tries=tries, wait=0, **kw)
     monkeypatch.setattr(AE, "copy_bulk", copy_bulk)
     AE.rtx_pull(argparse.Namespace(hub="hub"))
     dest = rtx / "d" / "u1"
