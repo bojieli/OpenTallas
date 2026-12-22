@@ -91734,3 +91734,13 @@ intel3: ok
   So: the pvso and dsdv part is NOT ready for its gate yet; no gate of mine is running at this minute.
   (3) GATE ORDER (row_gate --types all, 128 GB each, started automatically when the plan's reset freeze ends clean): 1st A1c, start about 13:05Z plus memory admission (epyc8 admitted nothing over 117 GB during the last 40 min; if it still waits at 13:20Z I move it to the host with the most room); 2nd B2 (about 13:40Z); 3rd A2. Beside them: the proof gate of the reset fix on the old 587.52 plan (epyc13, t1rs587/gate_frz_t1rs587, blocked on memory since 12:07Z). If memory allows only one gate, B2 goes first and A1c / A2 / the proof gate wait, because B2 contains the others.
   COORD: a host slot of 128 GB for the B2 gate at about 13:40Z is what I need most.
+- 2026-12-22 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 144G; epyc14 94% 460G; epyc9 92% 572G; epyc10 96% 344G; epyc7 62% 2.8T; intel3 86% 489G;
+# UNIT-FAIL 2026-12-22 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: kvpvlane-v1n-place-resume-1222b.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1023489-1797932854.scope,oth-ubuntu-124777-1797895536.scope,oth-ubuntu-1674362-1797812617.scope,oth-ubuntu-2438715-1797935701.scope,oth-ubuntu-2697442-1797855234.scope,oth-ubuntu-2916708-1797936791.scope,oth-ubuntu-3349318-1797927270.scope,oth-ubuntu-3349620-1797938025.scope,oth-ubuntu-3350278-1797938026.scope,oth-ubuntu-3365816-1797938065.scope,oth-ubuntu-3371727-1797927323.scope,oth-ubuntu-3653317-1797928101.scope,oth-ubuntu-675722-1797920416.scope,codex-267-bk2.service,kvpvlane-v1n-grt-watch2.service
+epyc14: ok
+intel3: ok
