@@ -201,3 +201,24 @@ def test_incomplete_start_provider_is_refused(monkeypatch, mutant):
     p.clock['landing_network']['start_tree']['provider'] = provider
     with pytest.raises(ValueError, match='valid START provider'):
         landing_route.network(p)
+
+
+def test_route_netlist_refuses_a_start_stage_pin_on_a_net_it_does_not_have(monkeypatch):
+    """S81 form (12-22): a stage reset may name a net of the die reset wavefront.  Without --reset-infra that net does
+    not exist in the netlist; the stage's rst_i would float on an undeclared wire.  Refused by name."""
+    import die_trial as DT
+    p, provider = provider_fixture(monkeypatch)
+    p.name = 't'; p.ports = {}
+    monkeypatch.setattr(DT, 'standin_module_names', lambda p: {tn: 'm_' + tn for tn in p.types})
+    p.clock['landing_network']['start_tree']['provider'] = provider
+    real = landing_route.network
+
+    def with_wavefront_feed(P, *a, **k):
+        n = real(P, *a, **k)
+        n['start_anchors']['u_st_h_0']['bindings']['rst_i'] = 'rstw_a_rst_o_0'
+        return n
+    monkeypatch.setattr(landing_route, 'network', with_wavefront_feed)
+    with pytest.raises(ValueError, match='START stage pins name a net the netlist does not have.*rstw_a_rst_o_0'):
+        DT.route_netlist(p, {tn: {} for tn in p.types}, landing_infra=True)
+    monkeypatch.setattr(landing_route, 'network', real)
+    DT.route_netlist(p, {tn: {} for tn in p.types}, landing_infra=True)      # the declared form still builds

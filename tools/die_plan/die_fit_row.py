@@ -235,7 +235,7 @@ def is_candidate(die, unit, sha, candidates=None, index=None):
             r = dict(zip(head, fields))
             if fleet and (r["status"] not in {"RTX-FULL-AGI-META", "ARCHIVED-BOTH", "ARCHIVED-BOTH-NO-VIEWPACK",
                                               "ARCHIVED-NO-VIEWPACK", "ARCHIVED-AGIDOCK-1106-RTX-PENDING",
-                                              "ARCHIVED-BOTH-VIEWPACK"} or not (r["db"] or r["rtx_db"])):
+                                              "ARCHIVED-BOTH-VIEWPACK", "ARCHIVED-STREAM"} or not (r["db"] or r["rtx_db"])):
                 continue
             if (r.get("die"), r.get("element"), r.get(key)) == (TALLY_TO_ARCHIVE.get(die), unit, sha):
                 return True

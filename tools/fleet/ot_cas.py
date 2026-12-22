@@ -159,9 +159,20 @@ class HashCache:
     A file changed in the last 2 s is never cached (an mtime tick can hide a same-size rewrite)."""
 
     BUSY_TIMEOUT_S = 0.25
+    # SLOW-LOOKUP breaker (COORD 12-22, epyc13): a hit on a 5 GB cache file on the slow disk cost 190 ms (cold random page reads, measured on 300 keys; 0.1 ms on
+    # scratch3, 0.9 ms for a miss), so a walk over 20k files took an hour and hashing the file would have been faster.  After SLOW_MIN lookups that found a row,
+    # an average above SLOW_MS ms switches this process's cache off (it hashes; nothing else changes).  OT_CAS_HASH_SLOW_MS=0 turns the breaker off.
+    SLOW_MIN = 20
 
     def __init__(self, store, path=None):
-        p = path or os.path.join(store, "index", "hash.sqlite")
+        p = path or os.environ.get("OT_CAS_HASH_DB") or os.path.join(store, "index", "hash.sqlite")
+        try:
+            self.slow_ms = float(os.environ.get("OT_CAS_HASH_SLOW_MS", "20"))
+        except ValueError:                           # a malformed value must never stop the action cache: the default
+            self.slow_ms = 20.0
+        self.n_slow = 0
+        self.t_slow = 0.0
+        self.disabled = ""
         self.n_hash = self.n_hit = 0
         self.db = None
         self.pending, self.t_flush = {}, time.time()
@@ -187,10 +198,20 @@ class HashCache:
         k = self._k(st, salt)
         if k in self.pending:
             return self.pending[k]
+        t0 = time.perf_counter()
         try:
             r = self.db.execute("select sha from h2 where dev=? and ino=? and size=? and mtime=? and ctime=? and salt=?", self._k(st, salt)).fetchone()
         except sqlite3.Error:
             return None
+        if r and self.slow_ms > 0:
+            self.n_slow += 1
+            self.t_slow += time.perf_counter() - t0
+            if self.n_slow >= self.SLOW_MIN and self.t_slow / self.n_slow * 1000 > self.slow_ms:
+                self.disabled = "OT-CAS hash cache off for this process: %d lookups averaged %.0f ms (> %g ms, slow disk or huge file)" % (
+                    self.n_slow, self.t_slow / self.n_slow * 1000, self.slow_ms)
+                print(self.disabled, file=sys.stderr)
+                self.flush()
+                self.db = None
         return r[0] if r else None
 
     def put(self, st, salt, sha):

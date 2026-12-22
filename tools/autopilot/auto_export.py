@@ -1054,7 +1054,9 @@ def unit(so, hint=None, counted=False, scan_hold=False):
             try: j = json.load(open(q))
             except (OSError, ValueError): continue
             cands.append(j.get("drc_truth") if isinstance(j, dict) and isinstance(j.get("drc_truth"), dict) else j)
-    o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error")) for t in cands if isinstance(t, dict)]
+    # LOAD-BOX 12-22: a record made with the load-box rule (drc_truth OT_DRC_TRUTH_LOAD_BOX=1) says so; export_gate does not take it as measured
+    o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error"),
+                           **({"load_box": True} if ("load_box" in t or "class_l" in t) else {})) for t in cands if isinstance(t, dict)]
     nl_sha, nl_cnt = [], []
     for q in sorted(set(glob.glob(os.path.join(sod, "lec.json")) + [x for kk in (inp.get("kit"),) if kk for pat in ("lec_routed*", "lec") for x in glob.glob(os.path.join(kk, pat, "lec.json"))]))[:8]:
         try: j = json.load(open(q))
@@ -1437,13 +1439,31 @@ def superseded_records(L, u, osha, rows):
     if u.get('verdict') != 'SIGNED':
         return stronger_evidence_supersedes(L, u, osha, rows)
     mine = [r for r in rows or () if r[7] == osha]
-    if not mine or any(r[3] == rec for r in mine) or not all(row_not_signed(r) for r in mine):
+    if not mine or any(r[3] == rec for r in mine):
         return None
+    if not all(row_not_signed(r) for r in mine) and not new_measured_result(u, mine):
+        return None            # SIGNED / legacy rows of this database exist: only a record with its OWN measured result (below) is a new export
     for x in L['units'].values():
         if isinstance(x, dict) and x.get('odb_sha') == osha and (
                 rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done'))):
             return None
     return sorted({r[3] for r in mine if r[3]}) or ['-']
+
+
+def new_measured_result(u, rows):
+    """COORD 12-22 (COUNT-AUDIT, S81 ba0: db 97866b7d4f8e indexed since 11-17, new record b80f6e817266 consumed with no INDEX row): the export key is RECORD sha + DATABASE sha.  A SIGNED
+    record whose record id is in no row of an indexed database is a new export, unless an indexed row of that database carries the SAME measured TT and FF (the equivalent-copy path,
+    claim_equivalent_record, still applies).  A candidate without figures, or rows without figures (legacy), cannot prove equivalence: then the record is exported."""
+    tt, ff = _num(u.get('tt')), _num(u.get('ff'))
+    if tt is None or ff is None:
+        return False
+    if any('TIER-ROUTED' in (r[11] if len(r) > 11 else '') for r in rows):
+        return False           # a ROUTED (not signed off) archive row is replaced only by the regate rule with its drc_truth receipts, never by this one
+    for r in rows:
+        itt, iff = indexed_tt_ff(r)
+        if None not in (itt, iff) and abs(itt - tt) <= 1e-6 and abs(iff - ff) <= 1e-6:
+            return False
+    return True
 
 
 def stronger_evidence_supersedes(L, u, osha, rows):
@@ -1703,6 +1723,7 @@ def save_ledger(L):
     os.replace(tmp, os.path.join(STATE, 'pending_rtx.json'))
 
 
+STREAM_STATUS = 'ARCHIVED-STREAM'   # full copy streamed to AGIdock, NO local copy: rtx_db empty (COORD PR-REVIEW-2 12-22)
 SPLIT_STATUS = 'RTX-FULL-AGI-META'   # full record on rtx-pro, metadata + display on AGIdock (OWNER export split 11-18)
 
 
@@ -1710,11 +1731,12 @@ def index_row(u):
     """one INDEX row, the same on both stores.  Split units: db (the AGIdock DB column) is empty, pack = display dir."""
     k = '%s/%s' % (u['die'], u['unit'])
     meta = '%s/%s/signoff.json' % (AGI_ROOT, k)
-    split = u.get('state') == 'meta' or u.get('mode') == 'host'
+    split = (u.get('state') == 'meta' or u.get('mode') == 'host') and not u.get('archive_stream')     # a streamed unit has its FULL copy on AGIdock: the old 'agi' row
     db = '' if split else '%s/%s/6_final.odb' % (AGI_ROOT, k)
     pack = '%s/display' % k if split and u.get('display') else ''
-    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '%s/%s/6_final.odb' % (RTX_ROOT, k),
-                      str(u['odb_size']), u['odb_sha'], pack, meta, SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
+    streamed = bool(u.get('archive_stream'))
+    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '' if streamed else '%s/%s/6_final.odb' % (RTX_ROOT, k),
+                      str(u['odb_size']), u['odb_sha'], pack, meta, STREAM_STATUS if streamed else SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
 
 
 def lec_index_row(u):
@@ -2245,7 +2267,12 @@ def finish(L, have):
                 say('receipt for superseding unit %s/%s ignored: the rtx-pro pull does not know the record rule yet' % (u['die'], u['unit']))
             elif u and u.get('state') == 'done' and d.get('ok') and ('bulk_done' in d or 'bulk_left' in d or 'bulk_lost' in d):
                 apply_bulk_receipt(u, d)                          # TOOLFIX-K: the bulk of an already indexed unit finished / continues / is lost
+            elif u and u.get('state') in ('agi', 'meta') and d.get('ok') and d.get('archive_stream') and not archive_stream_receipt_ok(u, d):
+                u['rtx_err'] = 'archive_stream receipt not confirmed on AGIdock (sha/size/path)'
+                say('archive_stream receipt NOT confirmed', u['die'], u['unit'])
             elif u and u.get('state') in ('agi', 'meta') and d.get('ok'):
+                if d.get('archive_stream'):
+                    u['archive_stream'] = True
                 try:
                     if (append_agi_index(index_row(u), u['odb_sha'], u['record'], die=u['die']) if u.get('superseded_die')
                             else append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None)):
@@ -2254,7 +2281,7 @@ def finish(L, have):
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
                     failed = True
                     continue
-                u['how_stored'] = SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
+                u['how_stored'] = STREAM_STATUS if u.get('archive_stream') else SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 apply_bulk_receipt(u, d, count=False)               # the receipt that made the row: the first pass starts, it is not a failed pass
                 done.append(u)
@@ -2938,6 +2965,8 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
 
 
 AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_RECHECK_TIMEOUT_S = float(os.environ.get('OT_AGI_RECHECK_TIMEOUT_S', 300))
+AGI_EXTRA_S = float(os.environ.get('OT_AGI_LOOKUP_EXTRA_S', 1800))            # TOOLFIX 12-22: the walk of the archive root may take this long on top of the hash budget (was 900)
 AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
 
 
@@ -2962,9 +2991,9 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
     # a first attempt that used the whole timeout is not retried.
     t_start = time.time()
-    deadline = t_start + budget_s + 900 + AGI_RETRY_S
+    deadline = t_start + budget_s + AGI_EXTRA_S + AGI_RETRY_S
     for attempt in (1, 2):
-        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        left = deadline - time.time() if attempt == 2 else budget_s + AGI_EXTRA_S
         if attempt == 2 and left < AGI_MIN_RETRY_S:
             break
         try:
@@ -2985,6 +3014,54 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
         raise RuntimeError('AGIdock archive lookup: malformed answer')
     return res
+
+
+AGI_RECHECK_DRIVER = '''
+import json, os, sys
+d = json.load(sys.stdin)
+json.dump(verify_bytes(d["items"], os.path.expanduser(d["cache"]), 0, d["reverify"]), sys.stdout)
+'''
+
+
+def agidock_recheck(searches, prev, runner=None):
+    """TOOLFIX 12-22, the fallback when the full lookup (agidock_lookup) failed: no walk of the archive root and no new hash.  prev {sha: [(path, size)]} are the
+    rows of the last VERIFIED list; each is looked at on AGIdock with the SAME bytes_check as the full lookup, budget 0: ok only when the file is still there,
+    its size equal and its sha cache entry (keyed by path, inode, ctime_ns, size, mtime_ns, inside the re-verify window) says the wanted sha, i.e. the file is
+    unchanged since a hash.  A file that changed, moved or whose cache entry expired is 'pending' (not listed).  -> the agidock_lookup answer shape.
+    Raises when AGIdock cannot be reached or the answer is malformed."""
+    items = [[p, sz, s[0]] for s in searches for p, sz in prev.get(s[0], ()) if sz == s[1]]
+    if not items:
+        return [[s[0], 'pending', None, None] for s in searches]
+    script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, verify_bytes)) + AGI_RECHECK_DRIVER
+    payload = json.dumps(dict(items=items, cache=AGI_VERIFY_CACHE, reverify=ARCHIVE_REVERIFY_S))
+    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=AGI_RECHECK_TIMEOUT_S)
+    if r.returncode:
+        lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+        raise RuntimeError('AGIdock recheck rc %s: %s' % (r.returncode, lines[-1][:200] if lines else 'no stderr'))
+    res = json.loads(r.stdout)
+    if not isinstance(res, list) or len(res) != len(items) or not all(isinstance(x, list) and len(x) == 2 for x in res):
+        raise RuntimeError('AGIdock recheck: malformed answer')
+    got = {}
+    for (p, sz, sha), (st, seen) in zip(items, res):
+        if st == 'ok' and sha not in got:
+            got[sha] = [sha, 'ok', p, seen]
+    return [got.get(s[0]) or [s[0], 'pending', None, None] for s in searches]
+
+
+def read_verified_rows(path, now=None):
+    """the rows of a previous VERIFIED archived_dbs list -> {sha: [(path, size)]} (agidock rows only; {} when missing, unparseable or not a VERIFIED list)"""
+    out = {}
+    try:
+        with open(path) as f:
+            if not f.readline().startswith(ARCHIVED_HEADER + ' '):
+                return {}
+            for ln in f:
+                a = ln.rstrip('\n').split('\t')
+                if len(a) == 5 and a[1] == 'agidock' and SHA64.fullmatch(a[0]) and a[3].isdigit():
+                    out.setdefault(a[0], []).append((a[2], int(a[3])))
+    except OSError:
+        return {}
+    return out
 
 
 def index_searches(rows, shas):
@@ -3063,13 +3140,14 @@ def row_fresh(seen, now):
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
 
 
-def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None):
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None):
     """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
     A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
     with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
     -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row."""
     now = time.time() if now is None else now
     searches = index_searches(rows, set(counted))
+    fallback = False
     rtx_rows = set((sha, p, size) for p, size, sha in index_db_items(rows, 5, RTX_ROOT))
 
     def unverified(why):
@@ -3078,8 +3156,18 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
         res = (lookup or agidock_lookup)(searches)
         if len(res) != len(searches):
             raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
-    except Exception as e:      # noqa: BLE001 -- any failure: nothing is verified
-        return unverified('AGIdock archive lookup failed: %s' % e)
+    except Exception as e:      # noqa: BLE001 -- the full lookup failed: only the stat-only recheck of the last VERIFIED rows may still verify
+        res = None
+        if prev:
+            try:
+                res = (recheck or agidock_recheck)(searches, prev)
+                if len(res) != len(searches):
+                    raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
+                fallback = True
+            except Exception as e2:     # noqa: BLE001
+                return unverified('AGIdock archive lookup failed: %s; recheck of the last verified rows failed: %s' % (e, e2))
+        if res is None:
+            return unverified('AGIdock archive lookup failed: %s' % e)
     rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
     if rtx is None:
         return unverified(why)
@@ -3088,9 +3176,10 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)
-    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)\n' % (
+    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)%s\n' % (
         ARCHIVED_HEADER, now, st['ok'], len(searches), len(rtx_ok), len(rtx_rows),
-        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())))
+        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())),
+        ' FALLBACK-RECHECK (full lookup failed; rows re-checked unchanged by cache, none newly hashed)' if fallback else '')
     return head + ''.join(sorted(lines))
 
 
@@ -3131,7 +3220,7 @@ def push_guard_file(out, name, hosts, epoch):
     return bad
 
 
-def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
+def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
     d = os.path.join(HOME, '.local/state/ot-delete-guard')
@@ -3148,11 +3237,16 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
             counted = {l.split('\t')[0] for l in open(os.path.join(d, 'counted_dbs.txt')) if SHA64.match(l)}
         except OSError:
             pass
-        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now)
+        last = os.path.join(d, 'archived_dbs.last_verified.txt')
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck)
         out = os.path.join(d, 'archived_dbs.txt')
         with open(out + '.tmp', 'w') as f:
             f.write(text)
         os.replace(out + '.tmp', out)
+        if text.startswith(ARCHIVED_HEADER + ' ') and ' FALLBACK-RECHECK' not in text.split('\n', 1)[0]:
+            with open(last + '.tmp', 'w') as f:     # only a list from the FULL lookup is the base of later rechecks (a fallback list never feeds itself)
+                f.write(text)
+            os.replace(last + '.tmp', last)
     head = text.split('\n', 1)[0]
     if not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
@@ -3507,6 +3601,15 @@ def drain(a):
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
+        # COORD 12-22 (#758): a record exported because it has its OWN measured result on an indexed database is a new RECORD of the SAME unit (replacement or addition),
+        # never a new unit: its INDEX row carries the die and element of the rows of that database.  Anything else is refused here (unit count and denominators must not move).
+        if u.get('supersedes') and not u.get('superseded_die') and not u.get('regate') and any(not row_not_signed(r) for r in rows if r[7] == osha):
+            _units = {(r[0], r[1]) for r in rows if r[7] == osha}
+            if (die, el) not in _units:
+                say('supersede %s record %s: not exported, it would be a NEW unit %s/%s; the indexed database belongs to %s' % (
+                    key, str(u.get('record'))[:12], die, el, ', '.join('%s/%s' % x for x in sorted(_units))))
+                u.pop('supersedes')
+                return
         mark = signed_drc_gate(u, osha, die, shas.get('6_final.v'))
         if mark:      # EXPORT-GATE 12-11: routed, not signed, not counted signed; shown with the mark
             if not (u.get('routed_ok') and u.get('short_sha') == osha):
@@ -3644,6 +3747,85 @@ def substitute_signoff(u, k, part, host_source):
 
 
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
+STREAM_MARGIN_GB = float(os.environ.get('OT_RTX_STREAM_MARGIN_GB', 50))     # COORD 12-22: below database size + this many GB free on the spool disk, a unit streams build host -> AGIdock with no local copy
+
+
+def stream_wanted(u, free_bytes):
+    """True when the local spool cannot hold this unit with STREAM_MARGIN_GB to spare (the normal local copy stays the default)"""
+    return free_bytes < float(u.get('odb_size') or 0) + STREAM_MARGIN_GB * 1e9
+
+
+def agi_sha_check(directory, shas, names):
+    """sha256 of `names` inside AGIdock `directory` against the hub's `shas` -> '' | error text.  Files without a hub sha (the live kit binding files) only have to exist."""
+    names = list(names)
+    if not names:
+        return 'nothing to check'
+    r = subprocess.run(AGI + ['cd %s && sha256sum -- %s' % (shlex.quote(directory), ' '.join(shlex.quote(n) for n in names))], capture_output=True, text=True, timeout=6 * 3600)
+    if r.returncode:
+        return 'archive sha256sum rc %d %s' % (r.returncode, r.stderr[-200:])
+    got = {}
+    for ln in r.stdout.splitlines():
+        h, _, n = ln.partition('  ')
+        got[n] = h
+    bad = [n for n in names if n not in got or (shas.get(n) and got[n] != shas[n])]
+    return ('sha mismatch or missing on AGIdock: %s' % bad[:5]) if bad else ''
+
+
+def stream_to_archive(u, k):
+    """STREAMING (COORD 12-22): the unit goes build host -> (this machine, a pipe only) -> AGIdock <AGI_ROOT>/<k>.partial; every file is hashed ON ARRIVAL against the hub's sha;
+    only then .partial is renamed to <AGI_ROOT>/<k>.  Nothing is written locally.  -> '' | error text (the .partial is removed: the next pass starts again).
+    An existing <AGI_ROOT>/<k> is never replaced: if it already holds exactly these bytes the unit counts as streamed, otherwise it is an error."""
+    final, part = '%s/%s' % (AGI_ROOT, k), '%s/%s.partial' % (AGI_ROOT, k)
+    names = [f for _d, f in u['files']]
+    if len(set(names)) != len(names):      # the tar of every source dir extracts into ONE .partial and the hub's shas are keyed by file name: two files of one name would overwrite each other
+        return 'stream refused: file name in two source dirs %s' % sorted({n for n in names if names.count(n) > 1})[:5]
+    ex = subprocess.run(AGI + ['test -e %s' % shlex.quote(final)], capture_output=True, timeout=120)
+    final_exists = ex.returncode == 0
+    if final_exists and not agi_sha_check(final, u['shas'], names):
+        return ''                    # every file is already there with the right sha: streamed before
+    # The live order: the drain makes <final> (signoff.json, metadata) BEFORE the pull, so an existing <final> is normal.  The files are streamed and verified in .partial and then
+    # moved INTO <final> one by one, never over an existing file: a file that is already there must have the same bytes, else the unit is an error and nothing is replaced.
+    mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
+    if mk.returncode:
+        return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
+    groups = collections.OrderedDict()
+    for d, f in u['files']:
+        groups.setdefault(d, []).append(f)
+    err = ''
+    for d, fs in groups.items():
+        src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        dst = subprocess.run(AGI + ['tar xf - -C %s' % shlex.quote(part)], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
+        src.stdout.close()
+        src.wait()
+        if src.returncode or dst.returncode:
+            err = 'archive stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
+            break
+    err = err or agi_sha_check(part, u['shas'], names)
+    if not err and not final_exists:
+        mv = subprocess.run(AGI + ['mv -T %s %s' % (shlex.quote(part), shlex.quote(final))], capture_output=True, text=True, timeout=120)
+        err = ('archive rename rc %d %s' % (mv.returncode, mv.stderr[-200:])) if mv.returncode else ''
+    elif not err:
+        merge = ('cd %s && find . -type f | while read -r f; do if [ -e %s/"$f" ]; then cmp -s "$f" %s/"$f" || { echo "CONFLICT $f"; exit 3; }; '
+                 'else mkdir -p "%s/$(dirname "$f")" && mv -n "$f" %s/"$f" || exit 4; fi; done && cd / && rm -rf %s'
+                 % (shlex.quote(part), shlex.quote(final), shlex.quote(final), final.replace('"', ''), shlex.quote(final), shlex.quote(part)))
+        mv = subprocess.run(AGI + [merge], capture_output=True, text=True, timeout=3600)
+        err = ('archive merge rc %d %s' % (mv.returncode, (mv.stdout + mv.stderr)[-200:])) if mv.returncode else ''
+    if err:
+        subprocess.run(AGI + ['rm -rf %s' % shlex.quote(part)], capture_output=True, timeout=300)
+    return err
+
+
+def archive_stream_receipt_ok(u, d):
+    """hub side: an archive_stream receipt is believed only after the database is read on AGIdock again: sha256 and size equal the unit's"""
+    a = d.get('archive_stream') or {}
+    path = '%s/%s/%s/6_final.odb' % (AGI_ROOT, u['die'], u['unit'])
+    if a.get('sha') != u.get('odb_sha') or a.get('path') != path or int(a.get('size') or -1) != int(u.get('odb_size') or -2):
+        return False
+    r = subprocess.run(AGI + ['sha256sum -- %s && stat -c %%s -- %s' % (shlex.quote(path), shlex.quote(path))], capture_output=True, text=True, timeout=6 * 3600)
+    out = r.stdout.split()
+    return r.returncode == 0 and len(out) >= 3 and out[0] == u['odb_sha'] and int(out[-1]) == int(u['odb_size'])
+
+
 def send_receipts(hub, reports):
     """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
     batch = list(reports)
@@ -3823,6 +4005,18 @@ def rtx_pull(a):
                 if st.get('state') in ('missing', 'diagnostic', 'same-odb-record'):
                     say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
                     substitute = (st.get('source'),)
+        if needs_copy and u.get('mode') == 'host' and not u.get('stage_only') and substitute is None and stream_wanted(u, free):
+            say('rtx STREAM %s: %.0f GB free < database %.1f GB + %.0f GB: build host -> AGIdock, no local copy' % (k, free / 1e9, float(u.get('odb_size') or 0) / 1e9, STREAM_MARGIN_GB))
+            err = stream_to_archive(u, k)
+            if err:
+                say('rtx FAIL', k, err)
+                reports.append(dict(key=u['key'], ok=False, err='archive stream: ' + err))
+                return
+            reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')), **{'pass': uuid.uuid4().hex},
+                                archive_stream=dict(sha=u['odb_sha'], size=u['odb_size'], path='%s/%s/6_final.odb' % (AGI_ROOT, k))))
+            with rcpt_lock:
+                send_receipts(a.hub, reports)
+            return
         if needs_copy:
             os.makedirs(part, exist_ok=True)
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host

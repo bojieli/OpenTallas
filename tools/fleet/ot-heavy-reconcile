@@ -977,7 +977,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0, DIE_MAX_WAIT_S=600.0,       # OWNER 10-22 20:10: growth reservation 0 %
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
-                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
+                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
                 CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
@@ -1486,6 +1486,30 @@ def stage_growth(table, look, frac=1.0, procs=None):
                 continue
     g = sum(max(0.0, stage_peak(table, stage_of(cmd), rss, look) - rss) for _c, cmd, rss in procs)
     return frac * g, len(procs)
+
+
+def stage_growth_by_unit(table, look, frac=1.0, procs=None):
+    """FLEET-FIX 12-22 (COORD proposal 1): stage_growth split by the ot-heavy unit whose scope holds the process (/proc/<pid>/cgroup names oth-...scope).  Processes
+    outside an oth scope (docker containers) are not attributed: they are only in the total, so no credit is ever given for them.  procs: [(comm, cmdline, rss_gb, unit)]"""
+    if procs is None:
+        procs = []
+        for p in os.listdir("/proc"):
+            if not p.isdigit():
+                continue
+            try:
+                comm = rd(f"/proc/{p}/comm").strip()
+                if comm not in STAGE_COMMS:
+                    continue
+                m = re.search(r"VmRSS:\s+(\d+)", rd(f"/proc/{p}/status"))
+                cg = re.search(r"(oth-[^/\s]+?)\.scope", rd(f"/proc/{p}/cgroup"))
+                procs.append((comm, rd(f"/proc/{p}/cmdline").replace("\0", " "), int(m.group(1)) / 1048576 if m else 0.0, cg.group(1) if cg else ""))
+            except (OSError, ValueError):
+                continue
+    out = {}
+    for _c, cmd, rss, unit in procs:
+        if unit:
+            out[unit] = out.get(unit, 0.0) + frac * max(0.0, stage_peak(table, stage_of(cmd), rss, look) - rss)
+    return out
 
 
 def first_stage_peak(table):
@@ -2098,6 +2122,20 @@ def gate_locked(mem, argv):
             # 100 of the 116 GB "unstarted" were also in the ledger).  The larger of the two stands, the smaller is credited back (ordinary jobs only: the
             # ledger is subtracted from avail for them alone).
             _dup = min(_led, sum(min(_c, _yu[_u]) for _u, _d, _cur, _c in _ledrows if _u in _yu)) if _gclass == "ordinary" else 0.0
+            # FLEET-FIX 12-22 (COORD proposal 1): a SCOPED ordinary unit is charged by its ledger remainder (declared - held) AND by stage_growth (stage peak - held):
+            # the same GB twice.  Per unit the larger charge stays; the smaller is credited back.  A unit with no attributable process gets no credit, an unreadable
+            # ledger has no rows, an unreadable stage table has no growth: every failure keeps the stricter (summed) value.
+            _dup2 = 0.0
+            if _gclass == "ordinary" and conf("LEDGER_STAGE_MAX") and conf("STAGE_PEAK"):
+                try:
+                    _sgu = stage_growth_by_unit(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC"))
+                    _ent = _AL.parse(_AL.read(f"{D}/ledger.tsv"))
+                    _dup2 = sum(min(_c, _sgu.get(_u, 0.0)) for _u, _d, _cur, _c in _ledrows
+                                if _u in _live and _u not in _yu and _ent.get(_u, {}).get("prio") == "ordinary")
+                    _dup2 = max(0.0, min(_dup2, _led - _dup, min(_sg, growth_cap(avail))))      # the growth is CHARGED capped (below): never credit more than what is charged
+                except (OSError, ValueError, TypeError):
+                    _dup2 = 0.0
+            _dup += _dup2
             _free = avail + _dup - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
             _ok = _free >= _need
             FIG["grow"] = _grow + _young

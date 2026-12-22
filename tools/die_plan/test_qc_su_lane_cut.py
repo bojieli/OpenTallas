@@ -280,3 +280,18 @@ def test_aliased_input_also_read_unchanged_is_refused():
     source = source.replace('.x(x_q)', '.x(' + sel + ')', 1)  # only exp is padded; rcp still reads x_q
     with pytest.raises(ValueError, match='also read unchanged'):
         cut(source, 0, input_abi=landing_pad_input_abi(source, 0, None, reference))
+
+
+def test_sync_landing_renames_only_the_lrly_leaf_and_is_off_by_default():
+    source = fixture().replace('    leaf u_u_lrly0 (', '    qfd_dv_s5_lrly u_u_lrly0 (')
+    rtl0, _, rep0 = cut(source, 0)
+    rtl1, frame1, rep1 = cut(source, 0, sync_landing=1)
+    assert 'ot_qc_su_qfd_dv_s5_lrly u_u_lrly0' not in rtl0 and 'sync_landing' not in rep0
+    assert len(re.findall(r'(?m)^    ot_qc_su_qfd_dv_s5_lrly u_u_lrly0 \(', rtl1)) == 1 and rep1['sync_landing'] == 'ot_qc_su_qfd_dv_s5_lrly'
+    assert rtl1.replace('ot_qc_su_qfd_dv_s5_lrly', 'qfd_dv_s5_lrly') == rtl0       # nothing else changes
+    assert 'qfd_dv_s5_lrly' not in frame1
+
+
+def test_sync_landing_without_the_shared_lrly_leaf_is_refused():
+    with pytest.raises(ValueError, match='sync_landing expects exactly one'):
+        cut(fixture(), 0, sync_landing=1)

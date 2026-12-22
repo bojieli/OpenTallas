@@ -197,3 +197,40 @@ def test_materialize_keeps_committed_module_across_landing_pad_rename(tmp_path, 
     (tmp_path/'rtl/physical/qfd_qc_su_lane_w_l0.sv').write_text(stale)
     frame.write_text(planned);products[0].unlink();del binder.bound_group_records
     with pytest.raises((G.BoundGroupError,ValueError)):G.materialize(binder,'t',frame)
+
+
+def _sync_vehicle(tmp_path, monkeypatch, reference_synced, plan_value):
+    import qc_su_lane_cut as C
+    from test_qc_su_lane_cut import fixture
+    source=fixture().replace('    leaf u_u_lrly0 (','    qfd_dv_s5_lrly u_u_lrly0 (').replace('.rst_n(rst_n)','.rst_n(rst_n_t10)').replace('    wire [7:0] x_q;','    wire rst_n_t10;\n    wire [7:0] x_q;')
+    reference=C.cut(source,0,'qfd_qc_su_lane_w_l0',sync_landing=int(reference_synced))[0]
+    (tmp_path/'rtl/physical').mkdir(parents=True)
+    (tmp_path/'rtl/physical/qfd_qc_su_lane_w_l0.sv').write_text(reference)
+    (tmp_path/'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv').write_text('// the successor master of the core-specific leaf (register_masters needs its source)\n')
+    members=[dict(inst='u_'+k+'0',module='qfd_dv_s5_lrly' if k=='lrly' else 'leaf',reset_pin='rst_n') for k in ('exp','head','lrly','rcp','rsq')]
+    bg=dict(kind='exact_post_bind_group',reset_pin='rst_n',members=members,memory_alignment=None)
+    if plan_value is not None:
+        bg['sync_landing']=plan_value
+    hc=dict(inst='u_lane0',module='qfd_qc_su_lane_w_l0',bound_group=bg)
+    tree=dict(core_resets=[dict(inst='u_lane0',tap=10)],relays=[dict(q='rst_n_t10',depth=4),dict(q='rst_n_t3',depth=4)])
+    monkeypatch.setitem(sys.modules,'reset_tree',N(for_type=lambda P,t:tree,leaf_tap=lambda P,t:3))
+    out=tmp_path/'bind';out.mkdir();frame=out/'t.sv';frame.write_text(source)
+    return N(types={'t':dict(hard_cores=[hc])},base=str(tmp_path),extra_lib=[],wavefront_plan=lambda:{}),frame
+
+
+@pytest.mark.parametrize('synced',[True,False])
+def test_materialize_follows_the_committed_landing_when_the_plan_row_is_absent(tmp_path,monkeypatch,synced):
+    binder,frame=_sync_vehicle(tmp_path,monkeypatch,synced,None)
+    products=G.materialize(binder,'t',frame)
+    assert ('ot_qc_su_qfd_dv_s5_lrly u_u_lrly0' in products[0].read_text())==synced
+
+
+@pytest.mark.parametrize('committed,plan',[(True,0),(False,1),(True,2)])
+def test_materialize_enforces_an_explicit_sync_landing_row(tmp_path,monkeypatch,committed,plan):
+    binder,frame=_sync_vehicle(tmp_path,monkeypatch,committed,plan)
+    with pytest.raises((G.BoundGroupError,ValueError)):G.materialize(binder,'t',frame)
+
+
+def test_materialize_accepts_an_explicit_sync_landing_row_that_matches(tmp_path,monkeypatch):
+    binder,frame=_sync_vehicle(tmp_path,monkeypatch,True,1)
+    assert G.materialize(binder,'t',frame)

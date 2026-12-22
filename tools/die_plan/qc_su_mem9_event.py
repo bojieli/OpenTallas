@@ -40,6 +40,7 @@ def apply(d, extra):
                 if bg.get("memory_alignment") != 3 or bg.get("kv_wr_pipe") != 1:
                     raise SystemExit(f"{tn}/{h['inst']}: unexpected head contract")
                 bg["memory_read_extra"] = extra
+                bg["sync_landing"] = 1   # the cut instantiates the core-specific synchronous landing (rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv)
                 n += 1
                 mods.add(h["module"])
     if mods != MODS:

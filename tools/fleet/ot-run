@@ -1046,7 +1046,7 @@ ROOT_SCRATCH_ROOTS = tuple(x for x in os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS"
 # EPYC2-S3 11-15 (COORD, FABLE-FLOW-0815 item 2): epyc2 scratch2 (880 GB nvme) sat at 100% while its 3.5 TB root disk
 # (scratch3 bind) was idle.  Per-host authorized second roots, in addition to OT_RUN_ROOT_SCRATCH_ROOTS (every host):
 # "host=root;root,host=root".  OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS= (empty) turns the default off.
-_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
+_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
 ROOT_SCRATCH_ROOTS_HOSTS = {k.strip(): tuple(r for r in v.split(";") if r) for k, _, v in (x.partition("=") for x in _RSH.split(","))
                             if k.strip() and v.strip()}
 
@@ -3319,14 +3319,42 @@ def admission_unit(line, tag):
 RT_PIN_ROOTS = tuple(f"/srv/opentallas-scratch{n}/claude/rt" for n in ("2", "", "3"))
 
 
-def rt_pin_sh(tag, caller=None):
-    """the remote shell fragment that exports OT_TOOLSTALE_RT for the unit (never fails the job; no rt found -> left unset)"""
+RT_PIN_EXIT = 97            # a caller's rt pin is on no root of the job host and no fallback was asked for: the unit does not start
+RT_FALLBACK_ENV = "OT_RUN_RT_FALLBACK"       # =current: the only way to run on the host's rt/current when the pinned rt is nowhere
+
+
+def rt_pin_candidates(path, roots=None):
+    """host paths that can hold the pinned rt: the path as given, then the same sha under every rt root (scratch2/scratch/scratch3, rt and rt-data;
+    ot_event_env.rt_candidates does the same for event pins: epyc7 holds a7d1f9b649e8 under scratch2 although the caller named the scratch3 path)"""
+    sha = os.path.basename(path.rstrip("/"))
+    out = [path.rstrip("/")]
+    for r in (RT_PIN_ROOTS if roots is None else roots):
+        for base in (r, r + "-data"):
+            c = f"{base}/{sha}"
+            if c not in out:
+                out.append(c)
+    return out
+
+
+def rt_pin_sh(tag, caller=None, fallback=None):
+    """the remote shell fragment that exports OT_TOOLSTALE_RT for the unit (never fails the job; no rt found -> left unset).
+    A caller's pin is a deliberate choice (controls, reproductions of old records) and is NEVER swapped silently for another version:
+      1. the pin as given, else the same sha under the other rt roots of this host (OT_RUN_RTPIN <tag> <path> caller | caller-root);
+      2. found nowhere: OT_RUN_RTPIN-NOTFOUND and exit RT_PIN_EXIT (97), the unit does not start;
+      3. only with the explicit switch OT_RUN_RT_FALLBACK=current: this host's rt/current, with OT_RUN_RTPIN-FALLBACK naming requested pin and fallback."""
     caller = os.environ.get("OT_TOOLSTALE_RT", "") if caller is None else caller
-    if caller:
-        return f"export OT_TOOLSTALE_RT={shlex.quote(caller)}; echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT caller\" >&2; "
-    return ("unset OT_TOOLSTALE_RT; for _r in " + " ".join(f"{r}/current" for r in RT_PIN_ROOTS) + "; do "
-            "if [ -d \"$_r/tools\" ]; then export OT_TOOLSTALE_RT=\"$(readlink -f \"$_r\")\"; break; fi; done; "
-            f"[ -n \"${{OT_TOOLSTALE_RT:-}}\" ] && echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT current\" >&2; ")
+    fallback = (os.environ.get(RT_FALLBACK_ENV, "") == "current") if fallback is None else fallback
+    cur = ("unset OT_TOOLSTALE_RT; for _r in " + " ".join(f"{r}/current" for r in RT_PIN_ROOTS) + "; do "
+           "if [ -d \"$_r/tools\" ]; then export OT_TOOLSTALE_RT=\"$(readlink -f \"$_r\")\"; break; fi; done; ")
+    if not caller:
+        return cur + f"[ -n \"${{OT_TOOLSTALE_RT:-}}\" ] && echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT current\" >&2; "
+    q = shlex.quote(caller)
+    cands = " ".join(shlex.quote(c) for c in rt_pin_candidates(caller))
+    miss = (f"{cur}echo \"OT_RUN_RTPIN-FALLBACK {tag} requested={q} used=${{OT_TOOLSTALE_RT:-none}}\" >&2; " if fallback else
+            f"echo \"OT_RUN_RTPIN-NOTFOUND {tag} {q}\" >&2; exit {RT_PIN_EXIT}; ")
+    return (f"_rtfound=; for _c in {cands}; do if [ -d \"$_c/tools\" ]; then export OT_TOOLSTALE_RT=\"$_c\"; _rtfound=1; "
+            f"if [ \"$_c\" = {q} ]; then _src=caller; else _src=caller-root; fi; echo \"OT_RUN_RTPIN {tag} $_c $_src\" >&2; break; fi; done; "
+            f"if [ -z \"$_rtfound\" ]; then {miss}fi; ")
 
 
 def rt_pin_line(ln, tag):
@@ -3467,7 +3495,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     if EVENT:
         env += EVM.env_prefix(EVENT[0])          # EVENT-ENV-PREFLIGHT 11-24: the event env, before ot-heavy (the unit inherits it)
     env = forward_safety_env(os.environ, env, FORWARD_ENV, cmd)      # SAFETY-ENV 12-21: after the event env, so a word it carries counts as passed
-    inner = f"{env}/usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
+    inner = f"{env}OT_MEM_GUARDED=1 /usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
         + " -- " + " ".join(shlex.quote(x) for x in cmd)
     # Recheck before output placement: never recreate an input directory that
     # disappeared after the probe and then launch in an empty source tree.
@@ -3546,6 +3574,18 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
             continue
         if "OT_RUN_NOCD" in ln and tag in ln:
             state["nocd"] = True
+            continue
+        if "OT_RUN_RTPIN-NOTFOUND" in ln and tag in ln:
+            state["refused"] = (f"the pinned rt {ln.split()[-1]} is on no rt root of this host and was NOT replaced; "
+                                f"copy it there, or set {RT_FALLBACK_ENV}=current to run on this host's rt/current (exit {RT_PIN_EXIT})")
+            continue
+        if "OT_RUN_RTPIN-FALLBACK" in ln and tag in ln:
+            _req = next((w[len("requested="):] for w in ln.split() if w.startswith("requested=")), "?")
+            _use = next((w[len("used="):] for w in ln.split() if w.startswith("used=")), "?")
+            state["rt_pin_requested"], state["rt_pinned"] = _req, _use
+            if _OTS:
+                _OTS.update(getattr(_OTS, "CURRENT", None), rt_pin_requested=_req, rt_pinned=_use, rt_pin_fallback=True)
+            say(f"ot-run: rt pin FALLBACK ({RT_FALLBACK_ENV}=current): requested {_req} is not on {host}; the unit runs on {_use}")
             continue
         if "OT_RUN_RTPIN_EVENT_MISSING" in ln and tag in ln:
             say(f"ot-run: PREFLIGHT WARN: event rt {ln.split()[-1]} not found on {host} at start; the unit pins the current rt instead")
@@ -4078,6 +4118,13 @@ def main():
     os.environ["OT_RUN_THREADS"] = str(threads)
     if mem is None or not (cmd or pick):
         sys.exit(__doc__)
+    try:     # MEM-GUARD 12-22 (COORD): a known class asked far above its measured peak is lowered to the suggestion, one line; OT_MEM_FORCE=<reason> keeps it
+        import ot_mem_guard as _MG
+        mem, _mgmsg = _MG.check(cmd, mem)
+        if _mgmsg:
+            print("ot-run: " + _mgmsg, file=sys.stderr)
+    except Exception as _mge:
+        print("ot-run: MEM-GUARD skipped (%s: %s)" % (type(_mge).__name__, _mge), file=sys.stderr)
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)

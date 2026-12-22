@@ -150,12 +150,29 @@ def work_lost_adj(age_s, rss_gb):
 KLAYOUT_MIN_ADJ = 400   # FLEET-FIX 12-22 (epyc13 OOM 11:18Z): a merged-DRC klayout (requested 70-160 GB, really 266 GB) ran for hours, so the work-lost curve gave it adj 0 and it died LAST, after 14 stage-1 builds
 
 
+# COORD 12-22 (kill order): an upper bound by age, so a job that has run long can never rank above a young one whatever its RSS.  Kits: 600 when new, 400 after
+# 1 h, 200 after 4 h, 100 after 12 h.  The checks (route_bind, signoff, drc_truth, drc_passes) sit one step lower than a kit of the same age (400 / 200 / 100 / 50).
+# Die jobs (outside [0, 800]) and the late stages (0) are untouched; the work-lost curve still orders processes below the bound.
+AGE_STEPS = ((0, 600), (3600, 400), (4 * 3600, 200), (12 * 3600, 100))
+CHECK_STEPS = ((0, 400), (3600, 200), (4 * 3600, 100), (12 * 3600, 50))
+CHECK_RE = re.compile(r"(route_bind|signoff|drc_truth|drc_passes)")
+
+
+def age_bound(age_s, check=False):
+    """the highest oom_score_adj a build process of this age may have (AGE_STEPS / CHECK_STEPS)"""
+    v = None
+    for t, adj in (CHECK_STEPS if check else AGE_STEPS):
+        if age_s >= t:
+            v = adj
+    return v if v is not None else (CHECK_STEPS if check else AGE_STEPS)[0][1]
+
+
 def victim_adj(cmdline, age_s, rss_gb, comm=""):
     """the oom_score_adj of a build process.  Late stages (detail_route / fillcell / final_report / route_cleanup) keep 0 (STAGEADJ 11-14); every other process is ranked by
     the work a kill would lose (work_lost_adj), so a 6 min eco_pad of 27 GB goes before an 86 GB GRT that has run 148 min"""
     if LATE_RE.search(cmdline):
         return FLOOR
-    adj = work_lost_adj(age_s, rss_gb)
+    adj = min(work_lost_adj(age_s, rss_gb), age_bound(age_s, bool(CHECK_RE.search(cmdline))))
     if comm == "klayout":
         adj = max(adj, KLAYOUT_MIN_ADJ)         # a DRC deck re-runs from its GDS; a stage-1 build loses hours of placement and routing
     return adj

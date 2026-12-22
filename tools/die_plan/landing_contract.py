@@ -119,6 +119,9 @@ def check(P,sidecar=None):
         errors.append("real local controller observer is required (no new external status ports)")
     errors+=check_export_relays(P)["errors"]   # KV-HUB-LEG405: declared export relays only
     return dict(errors=errors,pins=count,edges=len(net.get("edges",[])),max_hop_um=maxhop,
+                warnings=[f"counted reset row {w['type']}.{w['port']} {w['instance']}: tree xy {w['tree_xy_um']} / net {w['tree_net']} "
+                          f"is {w['tree_distance_um']} um from the row; the counted database ({w['odb_sha256'][:12]}) is {w['counted_distance_um']} um"
+                          for _,w in sorted(getattr(P,"_counted_row_warnings",{}).items())],
                 physical_qualified=False,observer=obs,**({"start_tree":st_sum} if st_sum is not None else {}))
 
 
@@ -175,6 +178,56 @@ def start_declaration(start_pins,part_types,type_pins,edge_uses,raw_outputs=None
                 uses=sorted(uses,key=lambda u:(u["part"],u["pin"],u["net"])),open=opened)
 
 
+COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused.
+#                           A SCREEN chosen by DIE-HEAD 12-22, NOT an electrical or wire-length limit (timing row not measured).  Largest proved row on HEAD after the
+#                           13 plan corrections: 4.536 um of 167 (counted_reset_rows.py prints it on every run); raise this only with a measured figure
+_HEX64=re.compile(r"[0-9a-f]{64}")
+
+
+def counted_row_confirmed(row,tn=None,shas=None):
+    """-> (True, None) | (False, why).  row["counted_db"] = the counted database's record for this raw reset export:
+      odb_sha256   sha256 of the counted database file; MUST equal shas[tn] (the kit's own record of that database: P._counted_db_shas,
+                   from the --block-metal map; no entry or another sha = refused; the proof's own sha is never trusted alone)
+      db_port      the database port the export leaves by (the row's existing_port, else its port)
+      db_instance  the database's name of the relay that drives db_port (the row's `instance` is the RTL name; the two differ for a
+                   database whose relays were renumbered, e.g. hd_tile: the walk below is what ties them)
+      relay_cell   a cell of that relay in the database: "<db_instance>/..."
+      cell_xy_um   centre of relay_cell in the database
+      chain        [[net, driver instance], ..] walked in the database from db_port back through buffers/inverters; first net is db_port,
+                   last driver is chain_end (the database's own net names; the plan's net name does not exist there)
+      chain_end    the last driver of chain: "<db_instance>/..." (the port is driven by this relay)
+      distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM
+    This function cannot read the database: a handwritten record that is self-consistent passes here.  Proofs come only from
+    counted_reset_rows.py, and `counted_reset_rows.py --verify` recomputes every proof of a plan from the dumps (kit start gate)."""
+    c=row.get("counted_db")
+    if not isinstance(c,dict):return False,"counted_db is not an object"
+    need={"odb_sha256","db_port","db_instance","relay_cell","cell_xy_um","chain","chain_end","distance_um"}
+    if set(c)!=need:return False,f"counted_db keys {sorted(set(c)^need)} missing/unknown"
+    if not isinstance(c["odb_sha256"],str) or not _HEX64.fullmatch(c["odb_sha256"]):return False,"odb_sha256 is not 64 hex"
+    want=(shas or {}).get(tn)
+    if want is None:return False,f"no independent sha of the counted database of type {tn} (kit --block-metal map): the proof's sha cannot be checked"
+    if c["odb_sha256"]!=want:return False,f"odb_sha256 {c['odb_sha256'][:12]} is not the counted database {want[:12]} of type {tn}"
+    inst=c["db_instance"]
+    if not isinstance(inst,str) or not inst:return False,"db_instance is not a name"
+    if c["db_port"]!=(row.get("existing_port") or row.get("port")):return False,f"db_port {c['db_port']!r} is not the exported port"
+    for k in ("relay_cell","chain_end"):
+        if not isinstance(c[k],str) or not c[k].startswith(f"{inst}/"):
+            return False,f"{k} {c[k]!r} is not a cell of the database relay {inst}"
+    ch=c["chain"]
+    if not (isinstance(ch,list) and ch and all(isinstance(x,list) and len(x)==2 and all(isinstance(v,str) for v in x) for x in ch)):
+        return False,"chain is not a list of [net, driver] pairs"
+    if ch[0][0]!=c["db_port"]:return False,f"chain starts at net {ch[0][0]!r}, not at the exported port {c['db_port']!r}"
+    if ch[-1][1]!=c["chain_end"]:return False,f"chain ends at {ch[-1][1]!r}, not at chain_end {c['chain_end']!r}"
+    xy=c["cell_xy_um"];rxy=row.get("xy_um")
+    if not (isinstance(xy,list) and len(xy)==2 and isinstance(rxy,list) and len(rxy)==2 and all(isinstance(v,(int,float)) for v in xy)):
+        return False,"cell_xy_um / xy_um malformed"
+    d=abs(xy[0]-rxy[0])+abs(xy[1]-rxy[1])
+    if d>COUNTED_ROW_MAX_UM:return False,f"row xy is {d:.2f} um from the counted relay cell (limit {COUNTED_ROW_MAX_UM})"
+    if not isinstance(c["distance_um"],(int,float)) or abs(c["distance_um"]-d)>0.01:
+        return False,f"recorded distance {c['distance_um']} != recomputed {d:.3f}"
+    return True,None
+
+
 def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     """Actual registered raw-wavefront producer, never a prefix-based exception."""
     if tn not in cache:
@@ -196,8 +249,23 @@ def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     source=sources.get(row.get("instance"))
     def same_xy(a,b):
         return len(a or ())==len(b or ())==2 and all(abs(x-y)<=1e-6 for x,y in zip(a,b))
+    # DIE-HEAD 12-22: a row may carry the counted database's own proof (counted_db).  The counted database is the truth for a
+    # built block: a row with a VALID proof is compared with the database, never with a re-derived tree (the derivation changes
+    # with the views installed and with the neighbours' views).  A tree that disagrees with such a row is a WARN with the distance.
+    # The proof is read only when the tree disagrees; no proof: the exact comparison with the tree below, unchanged; a proof that is
+    # refused (no independent sha, another sha, a bad chain, > limit) leaves the row refused by name.
+    proof=row.get("counted_db")
     if source is None or source.get("q")!=row.get("net") or not same_xy(source.get("xy"),row.get("xy_um")):
-        return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        if proof is None:
+            return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        okp,whyp=counted_row_confirmed(row,tn,getattr(P,"_counted_db_shas",None))
+        if not okp:return False,f"{tn}.{name} {row.get('instance')}: differs from the reset tree and the counted_db proof is refused: {whyp}"
+        sxy=source.get("xy") if source else None
+        dist=None if not sxy or len(sxy)!=2 else round(abs(sxy[0]-row["xy_um"][0])+abs(sxy[1]-row["xy_um"][1]),3)
+        P.__dict__.setdefault("_counted_row_warnings",{})[(tn,name)]=dict(
+            type=tn,port=name,instance=row.get("instance"),row_net=row.get("net"),row_xy_um=list(row.get("xy_um") or ()),
+            tree_net=None if source is None else source.get("q"),tree_xy_um=None if not sxy else list(sxy),
+            tree_distance_um=dist,counted_distance_um=proof["distance_um"],odb_sha256=proof["odb_sha256"])
     # The physical output pin is track-snapped and may be de-duplicated beside
     # this raw FF. Source coordinates stay exact above; ordinary pin/GEOM gates
     # continue to judge the separate pin location and pin-to-register distance.
@@ -466,9 +534,10 @@ def overlapping_pins(P,t):
     """[pin names] that must leave their site, in keep order: clock inputs, clocks, then name order keep theirs;
     exclude out-of-bounds soft pins first, then (PG-AWARE-1) every interior pin whose site has no PG-legal via path."""
     edge={e["port"] for e in t.get("clock",{}).get("edge_clocks",[])}
+    fixed=set(t.get("clock",{}).get("view_fixed_pins") or [])     # VIEW-FIXED: a counted block's pins keep their sites (first)
     pins=t.get("clock",{}).get("landing_contract",{}).get("pins",[])
     kept,out=[],[]
-    for p in sorted(pins,key=lambda p:(p["name"] not in edge,p.get("kind")!="clock",p["name"])):
+    for p in sorted(pins,key=lambda p:(p["name"] not in fixed,p["name"] not in edge,p.get("kind")!="clock",p["name"])):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
         layer,xy,_,_=_placed_pin(P,t,p)
         if not t.get("hard") and not _pin_inside(P,t,p):
@@ -489,6 +558,27 @@ def separate_pins(P,tn):
     import copy
     import gen_phys as GP
     t=P.types[tn];move=overlapping_pins(P,t)
+    fixed=set(t.get("clock",{}).get("view_fixed_pins") or [])
+    if fixed:
+        pgb=set(pg_bad_pins(P,t))
+        stuck=[n for n in move if n in fixed and n not in pgb]
+        bad=[]
+        for n in stuck:
+            # two VIEW-FIXED pins are judged by their REAL view boxes (pin_gap_rules: M7 32 nm in x, 40 nm in y), not by the nominal
+            # pin height: a trimmed pin passes, a defective pair is refused by name; a named pair waiver is for TRIAL kits only
+            bx=t["clock"].get("view_fixed_boxes") or {}
+            if n not in bx:bad.append((n,"no view box"));continue
+            import pin_gap_rules as PGR
+            waived={tuple(sorted(w)) for w in t["clock"].get("view_fixed_waived_pairs") or []}
+            for m in sorted(fixed-{n}):
+                if m not in bx or bx[m][0]!=bx[n][0]:continue
+                a=[round(v*1000) for v in bx[n][1:]];b=[round(v*1000) for v in bx[m][1:]]
+                gap,kind,need=PGR.pair_gap_nm(a,b,bx[n][0])
+                if gap<need and tuple(sorted((n,m))) not in waived:bad.append((n,f"{m}: gap {gap:g} nm {kind} < {need} nm"))
+        if bad:
+            raise ValueError(f"{tn}: counted-view pins violate the gap rule (real view boxes), a routed block's pin cannot move; repair the "
+                             f"block or waive the pair by name for a TRIAL kit: {bad}")
+        move=[n for n in move if n not in fixed]
     if not move:return None
     t=dict(t);t["clock"]=dict(t["clock"]);lc=t["clock"]["landing_contract"]=dict(t["clock"]["landing_contract"])
     lc["pins"]=copy.deepcopy(lc["pins"])

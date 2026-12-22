@@ -29,7 +29,23 @@ TS = [37, 128, 1, 200, 64, 333, 96, 640, 5, 160]
 ROWW = 265
 
 
-def vectors(d: Path, seed: int):
+GOLD = {}
+
+
+def vectors(d: Path, seed: int, golden=False, root=None):
+    """Random vectors.  As built the expected files hold ONE zero word (NSC = NPV = 1), so the bench's own value checker
+    counts every beat as an error in every build: only the stream comparison means anything.  golden: the jobs and their
+    expected scores / P.V come from tools/rtl_hdc_v41x_attn_campaign.py (hdc_golden_v41, chunk8), so sc_errors /
+    pv_errors of the bench are a real verdict (--golden requires them 0 on the reference and on the DUT)."""
+    if golden:
+        sys.path.insert(0, str(root / "tools"))
+        import numpy as np
+        import rtl_hdc_v41x_attn_campaign as C
+        rng = np.random.default_rng(seed)
+        jobs = [C.random_job(rng, P["H"], P["D"], t, min(t, 128), "wide" if i % 2 == 0 else "coarse") for i, t in enumerate(TS)]
+        counts, stats = C.write_jobs(d, jobs, P["H"], P["D"], P["TD"])
+        GOLD.update(NSC=counts["NSC"], NPV=counts["NPV"], stats=stats)
+        return counts["NKV"], counts["NP"]
     rng = random.Random(seed)
     d.mkdir(parents=True, exist_ok=True)
     H, R = P["H"], P["TD"] // P["H"]
@@ -54,14 +70,14 @@ def build(a, srx, mut, nkv, np_, ref=False):
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_bub{a.bub}" if a.bub else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
         return tag
     if (a.work / f"build_{tag}.rc").is_file() and (a.work / f"build_{tag}.rc").read_text().strip() == "0":
         return tag
-    prm = dict(P, NSTAGE=ns, SRX=srx, SRXMUT=mut, NJOBMAX=len(TS), NKV=nkv, NP=np_, NSC=1, NPV=1, MAXCYC=400000)
+    prm = dict(P, NSTAGE=ns, SRX=srx, SRXMUT=mut, NJOBMAX=len(TS), NKV=nkv, NP=np_, NSC=GOLD.get("NSC", 1), NPV=GOLD.get("NPV", 1), MAXCYC=400000)
     if band:
         # --band: the S81 band form (ot_s81_svc_band); the mutants are the BAND negative controls (BANDMUT 1, 2)
         prm.update(SRXMUT=0, BANDX=band, BANDM=a.bandm, BANDT=a.bandt, BANDMUT=mut)
@@ -121,7 +137,7 @@ def run(a, tag, rst=()):
     log = a.work / f"run_{tag}{sfx}.log"
     dk = ["docker", "run", "--rm", "--memory", "8g", "--cpus", "1", "-u", f"{os.getuid()}:{os.getgid()}",
           "-v", f"{a.work}:/work/out", "-e", "HOME=/work/out", "-e", "CCACHE_DISABLE=1", "--entrypoint", "bash", a.image, "-c",
-          f"timeout 900 /work/out/obj_{tag}/Vtb +dir=/work/out/vec{plus} > /work/out/run_{tag}{sfx}.log 2>&1"]
+          f"timeout 900 /work/out/obj_{tag}/Vtb +dir=/work/out/{'vec_gold' if a.golden else 'vec'}{plus} > /work/out/run_{tag}{sfx}.log 2>&1"]
     if not a.analyze_only:
         subprocess.run(dk, check=False)
     ev = {"BSC": [], "BPV": [], "IJ": [], "IQ": [], "IKV": [], "IP": [], "RST": []}
@@ -173,6 +189,7 @@ def main():
     ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
     ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
     ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
+    ap.add_argument("--golden", action="store_true", help="vectors with expected values of the golden model (tools/rtl_hdc_v41x_attn_campaign.py): the bench value checker must report 0 errors on the reference and the DUT; needs numpy")
     ap.add_argument("--image", default="verilator/verilator:v5.032")
     ap.add_argument("--analyze-only", action="store_true", help="read existing build/run logs without executing tools; requires a fresh --report")
     ap.add_argument("--report", type=Path, help="new report filename under --work (default lockstep.json)")
@@ -206,8 +223,10 @@ def main():
         nkv = sum(TS)
         rows_per_word = P["TD"] // P["H"]
         np_ = sum((t + rows_per_word - 1) // rows_per_word for t in TS)
+        if a.golden:                         # the golden counts are part of the verdict: draw the same vectors again (same bytes)
+            nkv, np_ = vectors(a.work / "vec_gold", a.seed, True, a.root)
     else:
-        nkv, np_ = vectors(a.work / "vec", a.seed)
+        nkv, np_ = vectors(a.work / ("vec_gold" if a.golden else "vec"), a.seed, a.golden, a.root)
     from concurrent.futures import ThreadPoolExecutor
     muts = [0] + [int(m) for m in a.mut.split(",") if m]
     with ThreadPoolExecutor(len(muts) + 1) as ex:
@@ -255,12 +274,38 @@ def main():
                 rst_ok = rst_ok and ok
                 rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, beats_after_last_reset=post,
                                               resets_seen=(len(rr["RST"]), len(rd["RST"])),
-                                              setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr))
+                                              setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr,
+                                              summary_ref=sr, summary_dut=sd))
     # PASS = every output / input stream bit-identical in value and order, the first job exactly +n / +2n, the bank-set
     # checker clean, every negative control breaks the data; strict per-beat lock-step (lockstep) is reported, not
     # required: with NSTAGE 2 back-to-back jobs the staging double buffer couples the front end to the later P.V drain
     rec["status"] = "PASS" if (m0r["data_equal"] and m0r["first_job_shift_ok"] and caught and rec["ref"]["beats_pv"] > 0
                                and (not a.ref_current or (m0r["lockstep"] and rst_ok))) else "FAIL"
+    if a.golden:
+        def val(sm):
+            v = sm.get("V41XATTN", {})
+            return dict(sc_checked=int(v.get("sc_checked", 0)), sc_errors=int(v.get("sc_errors", -1)), pv_checked=int(v.get("pv_checked", 0)), pv_errors=int(v.get("pv_errors", -1)), timeout=int(v.get("timeout", 1)))
+        gv = dict(reference=val(rs), **{t: val(r["summary"]) for t, r in rec["runs"].items()})
+        # the bench checks only the beats that arrive and stops at the last P.V beat, so a build that loses beats would be
+        # "clean" on errors alone: the checked counts must be exactly the golden's (all scores and all P.V values of the jobs)
+        st = GOLD.get("stats") or {}
+        clean = lambda x: x["sc_checked"] == st.get("scores", -1) and x["pv_checked"] == st.get("pv", -1) and x["sc_errors"] == 0 and x["pv_errors"] == 0 and x["timeout"] == 0
+        # after a mid-run reset the bench starts again from job 0: every value once more, plus those checked before the reset
+        clean_rst = lambda x: x["sc_checked"] >= st.get("scores", 1 << 62) and x["pv_checked"] >= st.get("pv", 1 << 62) and x["sc_errors"] == 0 and x["pv_errors"] == 0 and x["timeout"] == 0
+        m0t = [t for t, r in rec["runs"].items() if not r["srxmut"]][0]
+        rec["golden"] = dict(values=gv, stats=GOLD.get("stats"), reference_clean=clean(gv["reference"]), dut_clean=clean(gv[m0t]),
+                             mutants_with_value_errors=[t for t, r in rec["runs"].items() if r["srxmut"] and not clean(gv[t])])
+        rst_gold = []
+        for r in rec.get("reset_pass", []):
+            vr, vd = val(r["summary_ref"]), val(r["summary_dut"])
+            rst_gold.append(dict(resets=r["resets"], reference=vr, dut=vd, clean=clean_rst(vr) and clean_rst(vd) and vr == vd))
+        rec["golden"]["resets"] = rst_gold
+        rec["golden"]["resets_clean"] = all(r["clean"] for r in rst_gold)
+        # a value checker that cannot fail proves nothing: at least one negative control must run and show value errors
+        rec["golden"]["checker_can_fail"] = bool(rec["golden"]["mutants_with_value_errors"])
+        if not (rec["golden"]["reference_clean"] and rec["golden"]["dut_clean"] and rec["golden"]["resets_clean"] and rec["golden"]["checker_can_fail"]):
+            rec["status"] = "FAIL"
+        print("golden", {k: rec["golden"][k] for k in ("reference_clean", "dut_clean", "resets_clean", "checker_can_fail", "mutants_with_value_errors")}, gv["reference"])
     report.write_text(json.dumps(rec, indent=1) + "\n")
     if a.ref_current:
         print("reset scenarios", [(r["resets"], r["lockstep"]) for r in rec.get("reset_pass", [])], "mutants", {t: (not r["lockstep"]) for t, r in rec["runs"].items() if r["srxmut"]})

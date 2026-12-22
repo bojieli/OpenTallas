@@ -13,7 +13,7 @@ mk() {  # $1 suffix, $2.. defines
     for d in "$@"; do echo "\`undef $d"; done; } > "$f"
   grep -q "^module dsdv_svc_att_$s " "$f" || { echo "rename failed $s"; exit 1; }
 }
-mk f
+mk f ${FDEFS:-}   # FDEFS: the define set of the reference copy (default none = the flop form)
 # MDEFS / MMDEFS: the define sets of the m (must equal f) and mm (negative control, must differ) copies
 mk m ${MDEFS:-OT_SVC_ATT_MEM_MACRO}
 mk mm ${MMDEFS:-OT_SVC_ATT_MEM_MACRO OT_SVC_ATT_MEM_MACRO_MUT}
@@ -30,3 +30,14 @@ M=physical/asap7_memory_macros_v2
 for s in $SEEDS; do "$O/obj/Vtb_svc_att_mem" +seed=$s > "$O/run_s$s.log" 2>&1 & done; wait
 for s in $SEEDS; do echo "== seed $s"; grep -E "^ATT_MEM|^PASS|^FAIL|^CAUGHT|^MISSED" "$O/run_s$s.log"
   grep -h MEM_COV "$O/run_s$s.log" | sed -E 's/.*(u_m|u_mm)\./\1./' | sort | head -40; done
+# SVC-LO-PVQ: with OT_SVC_PVQ_MACRO in the m copy the run proves nothing unless the P.V memory was written, its read pointer
+# moved and the write bypass was taken: PASS on a never-drained buffer is a failure of the bench, so fail here.
+RC=0
+case " ${MDEFS:-} " in *" OT_SVC_PVQ_MACRO "*)
+  for s in $SEEDS; do
+    L=$(grep -h "MEM_COV .*u_m\..*u_pvq_mem " "$O/run_s$s.log" | head -1)
+    [ -n "$L" ] && ! echo "$L" | grep -qE "(writes|ptr_moves|bypass)=0( |$)" || { echo "FAIL seed $s: u_pvq_mem not exercised: ${L:-no MEM_COV line}"; RC=1; }
+  done;;
+esac
+for s in $SEEDS; do grep -qE "^PASS" "$O/run_s$s.log" && ! grep -qE "^FAIL|^MISSED" "$O/run_s$s.log" || { echo "FAIL seed $s: verdict lines"; RC=1; }; done
+exit $RC

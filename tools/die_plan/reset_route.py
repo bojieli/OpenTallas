@@ -23,6 +23,30 @@ def relay_lef():
     return '\n'.join([*lines, f'END {RELAY_MACRO}', 'END LIBRARY', ''])
 
 
+def start_relay_sites(part, decl, sites):
+    """die xy of the START relay of every die relay stage of one hop (reset.die_relays.<part>).  The reset relay and the
+    START relay of a stage are two cells: the same position for both (before 12-22) put two anchors on one spot, their
+    M7 pins shorted.  start_sites_um in the plan row gives the START sites; without it the START relay abuts its reset
+    relay on the right (one anchor width)."""
+    own=decl.get('start_sites_um')
+    if own is None:
+        return [[float(x)+RELAY_W_UM,float(y)] for x,y in sites]
+    if len(own)!=len(sites):
+        raise ValueError(f'reset die relays of {part}: {len(own)} start_sites_um for {len(sites)} stages')
+    return [[float(x),float(y)] for x,y in own]
+
+
+def _relays_clear(relays, start_relays):
+    """no START relay anchor may overlap another die relay anchor (ValueError by name)"""
+    box=lambda r:(*relay_origin(r),relay_origin(r)[0]+RELAY_W_UM,relay_origin(r)[1]+RELAY_H_UM)
+    rows=[(n,box(r)) for n,r in relays.items() if 'xy_um' in r]
+    for s in start_relays:
+        a=box(relays[s])
+        for n,b in rows:
+            if n!=s and a[0]<b[2]-1e-6 and b[0]<a[2]-1e-6 and a[1]<b[3]-1e-6 and b[1]<a[3]-1e-6:
+                raise ValueError(f'die relay anchors overlap: {s} at {relays[s]["xy_um"]} and {n} at {relays[n]["xy_um"]}')
+
+
 def relay_origin(relay):
     x, y = relay['xy_um']
     return x - RELAY_W_UM / 2, y - RELAY_H_UM / 2
@@ -37,15 +61,53 @@ def scalar_pins(P, tn):
                  xy_um=[float(x),float(y)]) for n,x,y in rows]
 
 
+def _no_source(P, W):
+    """QC-RESET-PINS 12-22: name every consumer the wavefront left without a legal source (no parent at all, or only one
+    beyond the hop), with the nearest source it was offered; says when the die runs on counted view pins."""
+    rows=[]
+    hop=W['hop_um']
+    for part in sorted(set(P.parts)-set(W['parts'])):
+        rows.append(f'{part} ({P.parts[part]["type"]}): no reset output of any partition is offered to it')
+    for part in sorted(set(W['unreachable'])&set(W['parts'])):
+        r=W['parts'][part]
+        if r.get('hop_um',0.0)>hop+1e-6:
+            rows.append(f'{part} ({r["type"]}): nearest source {r["source"]} is {r["hop_um"]} um away, hop limit {hop:g}')
+        else:
+            rows.append(f'{part} ({r["type"]}): its source {r["source"]} is itself unreachable')
+    if not rows:
+        rows=[f'{p} ({W["parts"][p]["type"]}): source {s} is {d} um away, hop limit {hop:g}' for p,s,d in W.get('long_hops',[])]
+    counted=sorted(getattr(P,'_counted_view_reset_pins',{}))
+    tail=(f' [{len(counted)} types use the reset outputs of their counted views only]' if counted else '')
+    return ': no legal reset source for '+'; '.join(rows[:40])+(f'; and {len(rows)-40} more' if len(rows)>40 else '')+tail
+
+
+def reach_report(P):
+    """every reset / START leg the wavefront cannot close within the hop: [{consumer, type, source, hop_um, limit_um,
+    over_um, why}] (why: over_hop = this leg is too long; behind_over_hop = its own hop is legal, its source is not
+    reachable).  Empty = the wavefront is legal.  die_trial --report-reach writes it."""
+    W=RT.wf_plan(P);hop=W['hop_um'];rows=[]
+    for part in sorted(set(W['unreachable'])|{p for p,_s,_d in W.get('long_hops',[])}):
+        r=W['parts'].get(part)
+        if r is None or r['parent'] is None:continue
+        over=r.get('hop_um',0.0)>hop+1e-6
+        rows.append(dict(consumer=part,type=r['type'],source=r['source'],hop_um=r.get('hop_um'),limit_um=hop,
+                         over_um=round(r.get('hop_um',0.0)-hop,1) if over else 0.0,
+                         why='over_hop' if over else 'behind_over_hop',start_leg=RT.start_broadcast(P) and r['type'] in W['types']))
+    return rows
+
+
 def network(P, start=True):
     """start=False: a kit built before the START broadcast pins existed (die_trial route-netlist on it)."""
     if not RT.wavefront(P):
         raise ValueError('reset infrastructure requires reset.release wavefront')
     W=RT.wf_plan(P)
-    if W['unreachable'] or set(W['parts'])!=set(P.parts):
-        raise ValueError('reset infrastructure has unreachable partitions')
-    if W.get('long_hops'):
-        raise ValueError('reset infrastructure has long native wavefront hops')
+    # die_trial --report-reach (explicit, PROVISIONAL-REACH kits only): a consumer whose only source is beyond the hop
+    # keeps that source and is LISTED (reach_report) instead of stopping; a consumer with no source at all still stops
+    provisional=getattr(P,'_reset_report_reach',False)
+    if set(W['parts'])!=set(P.parts) or (W['unreachable'] and not provisional):
+        raise ValueError('reset infrastructure has unreachable partitions'+_no_source(P,W))
+    if W.get('long_hops') and not provisional:
+        raise ValueError('reset infrastructure has long native wavefront hops'+_no_source(P,W))
     root=W['root'];bindings={};wires=set();edges=[];relays={}
     for part,p in P.parts.items():
         tn=p['type'];b={}
@@ -55,18 +117,30 @@ def network(P, start=True):
             if wire in wires:raise ValueError('reset net identifier collision '+wire)
             wires.add(wire);b[pin['name']]=wire
         bindings[part]=b
-    def chain(wire,part,r,kind):
-        """reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree._die_relay_chain"""
+    def chain(wire,part,r,kind,ends=None):
+        """reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree._die_relay_chain.
+        kind stw = the START relay of each stage: its own site (start_relay_sites), never the reset relay's; ends =
+        (source pin, consumer pin) die xy, every START segment is checked against the hop."""
         n=int(r.get('die_relays') or 0)
         if not n:return wire
-        sites=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{}).get('sites_um') or []
+        decl=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{})
+        sites=decl.get('sites_um') or []
         if len(sites)!=n:raise ValueError(f'reset die relays of {part}: {len(sites)} sites for {n} stages')
+        if kind=='stw':
+            sites=start_relay_sites(part,decl,sites)
+            path=[ends[0],*sites,ends[1]]
+            for i,(u,v) in enumerate(zip(path,path[1:])):
+                d=abs(u[0]-v[0])+abs(u[1]-v[1])
+                if d>W['hop_um']+1e-6:
+                    raise ValueError(f'START die relays of {part}: segment {i+1} of {len(path)-1} is {d:.1f} um, hop limit {W["hop_um"]:g}')
         tag=re.sub(r'\W','_',part)
         for i,xy in enumerate(sites,1):
             q=f'{kind}_rl_{tag}_{i}';inst=f'u_{q}'
             if q in wires or inst in P.parts:raise ValueError('reset relay identifier collision '+q)
             wires.add(q);relays[inst]=dict(xy_um=[float(v) for v in xy],bindings=dict(d=wire,q=q));wire=q
+            if kind=='stw':start_relays.append(inst)
         return wire
+    start_relays=[]
     for part,r in W['parts'].items():
         if r['parent'] is None:
             if part!=root:raise ValueError('multiple reset roots')
@@ -91,7 +165,12 @@ def network(P, start=True):
                 raise ValueError('START source lacks native output '+src)
             wire='stw_'+re.sub(r'\W','_',src)
             wires.add(wire);bindings[parent][pin]=wire
-            bindings[part]['start_i']=chain(wire,part,r,'stw')
+            cv=RT.counted_view_pins(P,r['type'])
+            if cv is not None and cv['start_i'] is None:
+                raise ValueError(f'START consumer {part}: counted view of type {r["type"]} has no start_i pin')
+            sxy=next((x,y) for nm,x,y in RT.start_out_pins(P,P.parts[parent]['type']) if nm==pin)
+            bindings[part]['start_i']=chain(wire,part,r,'stw',(P.to_die(parent,sxy),P.to_die(part,RT.start_in_pin(P,r['type']))))
+        _relays_clear(relays,start_relays)
     import spine_relays
     sw, sr = spine_relays.route_network(P)
     wires.update(sw); relays.update(sr)

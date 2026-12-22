@@ -615,7 +615,7 @@ def die_m8_stripes(P):
 
 
 def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM,
-                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0):
+                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0, ywin=None, accept=None):
     """(x, y) of the M8 clock port nearest the wanted point: x unchanged, y on the M8 track nearest y whose width-wide
     metal keeps `gap` from every stripe of `stripes` (die_m8_stripes) that spans the port's x range"""
     offset, pitch = track
@@ -625,19 +625,174 @@ def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, leng
     for n in range(int(search_um / pitch) + 1):
         for k in sorted({k0 + n, k0 - n}, key=lambda k: (abs(offset + k * pitch - y), k)):
             c = offset + k * pitch
+            if ywin is not None and not (ywin[0] - 1e-9 <= c <= ywin[1] + 1e-9):
+                continue           # DIE-S81: the stub centre must stay where it touches the block's own terminal
+            if accept is not None and not accept(c):
+                continue           # DIE-S81: another tap stub or an M8 obstruction of the abstract is in the way
             if all(c + width / 2 + gap <= a + 1e-9 or c - width / 2 - gap >= b - 1e-9 for a, b in near):
                 return x, round(c, 4)
     raise ValueError(f"--tap-pins-pg-clear: no PG-free M8 track within {search_um} um of ({x}, {y})")
 
 
+TAP_STUB_ON_TERMINAL = False   # kit --tap-stub-on-terminal (set from the CLI; needs --tap-pins-pg-clear)
+TAP_TERMINAL_LEF = None        # callable(part) -> kit abstract LEF path of the part's type (set by write_kit with the switch)
+TAP_STUB_MOVED = []            # (port, from (x, y), to (x, y)) of every stub moved onto its terminal
+
+
+def lef_pin_rects(path, pin):
+    """[(layer, x0, y0, x1, y1)] um of the PORT rectangles of one LEF pin (type frame)"""
+    out, ins, layer = [], False, None
+    with open(path, errors="replace") as f:
+        for line in f:
+            t = line.split()
+            if not t:
+                continue
+            if t[0] == "PIN":
+                ins = t[1] == pin
+            elif ins and t[0] == "LAYER":
+                layer = t[1]
+            elif ins and t[0] == "RECT" and layer:
+                v = [float(a) for a in (t[1:5] if t[1] != "MASK" else t[3:7])]
+                out.append((layer, *v))
+            elif t[0] == "OBS":
+                if ins:
+                    break
+    return out
+
+
+def stub_on_terminal(P, stripes, part, pin, x, y, lef, width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM, ok=None):
+    """(x, y) of the M8 tap stub: the PG-clear stub position, moved onto the block's own terminal when it misses it.  Reads the
+    terminal (LEF pin `pin`, M7/M8 rectangles) of the type abstract, places the stub's centre on a track inside the terminal; the PG
+    clearance still holds and ok(x, y) (None: always) must accept the place (no other tap stub, no M8 obstruction of the abstract).
+    No terminal rectangle: unchanged.  A stub that already touches the terminal and is accepted stays.  Raises when no track works"""
+    rects = [r for r in lef_pin_rects(lef, pin) if r[0] in ("M7", "M8")]
+    if not rects:
+        return tap_pin_pg_clear(stripes, snap_track(x), y)
+    best = None
+    for L, a, b, c, d in rects:
+        (x0, y0), (x1, y1) = P.to_die(part, (a, b)), P.to_die(part, (c, d))
+        r = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        dist = max(r[0] - x, 0, x - r[2]) + max(r[1] - y, 0, y - r[3])
+        if best is None or dist < best[0]:
+            best = (dist, r)
+    r = best[1]
+    sx, sy = tap_pin_pg_clear(stripes, snap_track(x), y)
+    if sx - length / 2 < r[2] and sx + length / 2 > r[0] and sy - width / 2 < r[3] and sy + width / 2 > r[1] \
+            and (ok is None or ok(sx, sy)):
+        return sx, sy                                     # already on the terminal
+    nx = sx if (sx - length / 2 < r[2] and sx + length / 2 > r[0]) else snap_track((r[0] + r[2]) / 2)
+    lo, hi = r[1] + width / 2, r[3] - width / 2
+    ywin = (lo, hi) if hi >= lo else ((r[1] + r[3]) / 2,) * 2
+    return tap_pin_pg_clear(stripes, nx, y, ywin=(ywin[0] - 0.04, ywin[1] + 0.04) if hi < lo else ywin,
+                            accept=(lambda c: ok(nx, c)) if ok else None)
+
+
+def tap_stub_record():
+    """kit.json tap_stub_moved: how many tap stubs moved onto their terminal, and the first 50"""
+    return dict(count=len(TAP_STUB_MOVED), first=[list(map(str, m)) for m in TAP_STUB_MOVED[:50]])
+
+
+TAP_STUB_GAP_UM = 0.04          # M8 min spacing between two tap stubs
+TAP_STUB_OBS = None             # callable(part, (x0, y0, x1, y1) die um) -> True when an M8 obstruction of the abstract is in the box
+
+
+def tap_terminal_resolver(P, abs_dir, smod):
+    """callable(part) -> abstract LEF path of the part's type under abs_dir (None when the file is missing): what write_kit hands to
+    TAP_TERMINAL_LEF"""
+    from pathlib import Path
+    return lambda part: (lambda f: str(f) if f.is_file() else None)(Path(abs_dir) / f"{smod[P.parts[part]['type']]}.lef")
+
+
+def tap_stub_obs_resolver(P, abs_dir, smod):
+    """callable(part, box) -> True when an OBS rectangle of the abstract's M8 layer overlaps `box` (die um; the part's M8 OBS read
+    once per type from abs_dir, tested in the type frame)"""
+    import block_metal as BM
+    cache = {}
+
+    def f(part, box):
+        tn = P.parts[part]["type"]
+        if tn not in cache:
+            lef = tap_terminal_resolver(P, abs_dir, smod)(part)
+            rs = []
+            if lef:
+                rs = [tuple(r) for r in BM.lef_parts(open(lef).read())[2].get("M8", [])]      # nm, type frame
+            cache[tn] = BM.Index(rs)
+        (x0, y0), (x1, y1) = P.to_type(part, (box[0], box[1])), P.to_type(part, (box[2], box[3]))
+        q = (int(round(min(x0, x1) * 1000)), int(round(min(y0, y1) * 1000)), int(round(max(x0, x1) * 1000)), int(round(max(y0, y1) * 1000)))
+        return any(True for _ in cache[tn].near(q))
+    return f
+
+
+def stub_box(x, y, width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM):
+    return (x - length / 2, y - width / 2, x + length / 2, y + width / 2)
+
+
+class StubRegistry:
+    """the M8 tap stubs placed so far: ok(x, y) is False when a new stub would touch / come within TAP_STUB_GAP_UM of another"""
+
+    def __init__(self, gap=TAP_STUB_GAP_UM):
+        self.gap, self.g = gap, {}
+
+    def _cells(self, b):
+        for i in range(int((b[0] - self.gap) // 1.0), int((b[2] + self.gap) // 1.0) + 1):
+            for j in range(int((b[1] - self.gap) // 1.0), int((b[3] + self.gap) // 1.0) + 1):
+                yield i, j
+
+    def add(self, key, x, y):
+        b = stub_box(x, y)
+        for c in self._cells(b):
+            self.g.setdefault(c, []).append((key, b))
+
+    def remove(self, key, x, y):
+        for c in self._cells(stub_box(x, y)):
+            self.g[c] = [t for t in self.g.get(c, []) if t[0] != key]
+
+    def ok(self, key, x, y):
+        b, gp = stub_box(x, y), self.gap
+        return not any(k != key and b[0] < o[2] + gp and b[2] > o[0] - gp and b[1] < o[3] + gp and b[3] > o[1] - gp
+                       for c in self._cells(b) for k, o in self.g.get(c, []))
+
+
 def clock_port_lines(P, root_xy, tap_ports):
     """the place_pin lines of the die clock's top ports (root first)"""
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
+    extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
     if TAP_PIN_PG_CLEAR:
         stripes = die_m8_stripes(P)
+        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in ports}
+        if TAP_STUB_ON_TERMINAL and TAP_TERMINAL_LEF is not None:
+            reg = StubRegistry()
+            for tp, (bx, by) in base.items():
+                reg.add(tp, bx, by)
+            for tp, x, y in ports:
+                if tp not in extra:
+                    continue
+                part, pin = extra[tp]
+                lef = TAP_TERMINAL_LEF(part)
+                if not lef:
+                    continue
+                why = set()
+
+                def ok(cx, cy, tp=tp, part=part, why=why):
+                    if not reg.ok(tp, cx, cy):
+                        why.add("another tap stub within M8 spacing")
+                        return False
+                    if TAP_STUB_OBS is not None and TAP_STUB_OBS(part, stub_box(cx, cy)):
+                        why.add("an M8 obstruction of the abstract")
+                        return False
+                    return True
+                try:
+                    nxy = stub_on_terminal(P, stripes, part, pin, x, y, lef, ok=ok)
+                except ValueError as e:
+                    raise ValueError(f"--tap-stub-on-terminal: {tp}: {e}" + (f" (refused by: {'; '.join(sorted(why))})" if why else "")) from None
+                if nxy != base[tp]:
+                    reg.remove(tp, *base[tp])
+                    reg.add(tp, *nxy)
+                    TAP_STUB_MOVED.append((tp, base[tp], nxy))
+                    base[tp] = nxy
         for tp, x, y in ports:
-            x, y = tap_pin_pg_clear(stripes, snap_track(x), y)
+            x, y = base[tp]
             out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
                        f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
         return out
@@ -4698,11 +4853,42 @@ def sink_offsets_model(path, P, ratio=1.0):
     return out
 
 
+TREE_FORMS = ("htree", "spine_fishbone", "link_fishbone", "link_htree")
+# schema clock.spine.topology -> die_trial --tree-form values that build that topology (schema enum: htree, fishbone, mesh, link_htree)
+TOPOLOGY_FORMS = {"htree": ("htree",), "link_htree": ("link_htree",), "fishbone": ("spine_fishbone", "link_fishbone"), "mesh": ()}
+
+
+def check_tree_form(P, tree_form, waiver=None):
+    """DIE-QC2 12-22: the plan declares its die clock topology (clock.spine.topology; QC link_htree with region map + feed: K, DEPTH and
+    sched_lat are planned for exactly that form).  The form the kit builds (the DEFAULT htree included) must be one the topology allows:
+    htree: htree; link_htree: link_htree; fishbone: spine_fishbone, or link_fishbone only when the plan carries clock.spine.region_map AND
+    feed; mesh or an unknown value: none.  A tree of record used directly (--tree-json) replaces the built tree and is not judged here.
+    Anything else is refused unless waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; TRIAL kits only).
+    A plan without clock.spine.topology is not judged."""
+    clock = getattr(P, "clock", None)                                 # a plan object without clock (minimal fixtures, older plans) declares no topology
+    spine = (clock.get("spine") if isinstance(clock, dict) else None) or {}
+    topo = spine.get("topology")
+    if topo is None or STAMPED_TREE_JSON:
+        return None
+    ok = TOPOLOGY_FORMS.get(topo, ())
+    if topo == "fishbone" and tree_form == "link_fishbone" and not (spine.get("region_map") and spine.get("feed")):
+        ok = tuple(f for f in ok if f != "link_fishbone")
+    if tree_form in ok:
+        return None
+    waived = set((waiver if waiver is not None else os.environ.get("OT_TREE_FORM_WAIVER", "")).replace(" ", "").split(","))
+    if f"{topo}:{tree_form}" in waived:
+        return f"{topo}:{tree_form}"
+    raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (allowed: {', '.join(ok) or 'none'}; its K / "
+                     f"DEPTH / region map / feed are planned for that form); build with one of them or waive by name: "
+                     f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None):
+    check_tree_form(P, tree_form)
     global DME_TEMPLATE_TYPES
     DME_TEMPLATE_TYPES = {n: q["type"] for n, q in P.parts.items()} if DME_TEMPLATE else None
     global EVEN_LEGS, DME_STREET_VGAPS, DME_STREET_VGAP_HALF
@@ -5243,6 +5429,259 @@ def netlist_gate(P, type_bits, out, rv, bound_top=None, **infra):
     return {k: v for k, v in rep.items() if k != "mismatch_examples"}
 
 
+def _bound_relay_d(bound):
+    """{bound net of a registered die reset / START relay's q: bound net of its d} (u_rstw_rl_* / u_stw_rl_*)"""
+    return {bound.bit(inst, "q"): bound.bit(inst, "d") for (inst, port) in list(bound.pins)
+            if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
+
+
+KIT_PREFLIGHT = True         # die_kit_preflight before the clock tree (kit --no-kit-preflight turns it off)
+BOUND_RENUMBER = None        # die_trial kit / route-netlist --reset-bound-renumber FILE (bound_renumber)
+BOUND_RENUMBER_SCHEMA = "ot_reset_bound_renumber/1"
+BOUND_RENUMBER_TOL_UM = 0.5
+VIEW_DATABASE_SHA = "database.sha256"     # next to a closed view: sha256 of the counted database it was written from
+
+
+def bound_renumber(P, path=None):
+    """--reset-bound-renumber FILE -> {type: row}; no file: {}.  A counted block whose reset outputs are NUMBERED
+    otherwise than the bound top numbers them (qwen_compute coll_ftc: the bind called the output at (8.16, 180) rst_o_1,
+    the counted block calls it rst_o_2) cannot follow the bound top's numbers: the bound output would be the pin 822 um
+    away.  All rst_o_<k> of one partition are the same registered reset at the same depth, so a row renames, it does not
+    rewire.  FILE = {"schema": "ot_reset_bound_renumber/1", "rows": [{"type", "database_sha256" (the counted database),
+    "view_sha256" (its view LEF), "mapping" {k in the bound top: k in the counted block}, "bound_sites_um" {k in the
+    bound top: [x, y] of that output in the bind}, "reason"}]}.  Every row is checked against the view the kit reads
+    (check_bound_renumber) and recorded in the kit; a regenerated bound top replaces the row."""
+    path = BOUND_RENUMBER if path is None else path
+    if not path:
+        return {}
+    raw = json.loads(Path(path).read_text())
+    if raw.get("schema") != BOUND_RENUMBER_SCHEMA or not isinstance(raw.get("rows"), list):
+        raise ValueError(f"reset bound renumber {path}: schema {BOUND_RENUMBER_SCHEMA} with rows expected")
+    out = {}
+    for row in raw["rows"]:
+        tn = row.get("type")
+        need = [k for k in ("type", "database_sha256", "view_sha256", "mapping", "bound_sites_um", "reason") if not row.get(k)]
+        if need:
+            raise ValueError(f"reset bound renumber {path}: row {tn!r} lacks {', '.join(need)}")
+        try:
+            m = {int(a): int(b) for a, b in row["mapping"].items()}
+            sites = {int(a): [float(x) for x in xy] for a, xy in row["bound_sites_um"].items()}
+        except (ValueError, TypeError):
+            raise ValueError(f"reset bound renumber {path}: row {tn!r}: mapping / bound_sites_um are not numbers") from None
+        if tn not in P.types or tn in out:
+            raise ValueError(f"reset bound renumber {path}: {tn!r} is not one plan type, once")
+        if sorted(m) != sorted(m.values()) or all(a == b for a, b in m.items()) or set(sites) != set(m):
+            raise ValueError(f"reset bound renumber {path}: row {tn}: mapping must be a permutation that moves an output, "
+                             "with the bind site of each of its outputs")
+        out[tn] = dict(type=tn, database_sha256=row["database_sha256"], view_sha256=row["view_sha256"], mapping=m,
+                       bound_sites_um=sites, reason=row["reason"], file=str(path),
+                       file_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest())
+    return out
+
+
+def check_bound_renumber(tn, row, view, pins):
+    """a renumber row against the view the kit reads (pins: reset_tree counted view pins of the type); ValueError when
+    the view or database sha is another one or the block's own pin positions do not confirm the mapping: every bound
+    output's bind site must hold the block output the row names, or no block output at all (a site the counted block
+    gave up); a site that holds a DIFFERENT block output refuses the row, and at least one moved output must be confirmed
+    by its site."""
+    view = Path(view)
+    got = hashlib.sha256(view.read_bytes()).hexdigest()
+    if got != row["view_sha256"]:
+        raise ValueError(f"reset bound renumber {tn}: row is for view sha256 {row['view_sha256'][:12]}, the kit reads "
+                         f"{view} sha256 {got[:12]}")
+    side = view.parent / VIEW_DATABASE_SHA
+    db = side.read_text().split()[0] if side.is_file() and side.read_text().split() else None
+    if db != row["database_sha256"]:
+        raise ValueError(f"reset bound renumber {tn}: row is for counted database sha256 {row['database_sha256'][:12]}, "
+                         f"{side} says {db[:12] if db else 'nothing (file missing)'}")
+    outs = pins["rst_o"]
+    at = lambda xy: [j for j, w in enumerate(outs) if math.hypot(xy[0] - w[0], xy[1] - w[1]) <= BOUND_RENUMBER_TOL_UM]
+    if not set(row["mapping"]) <= set(range(len(outs))):
+        raise ValueError(f"reset bound renumber {tn}: the counted view has reset outputs 0..{len(outs) - 1}, "
+                         f"the row maps {sorted(row['mapping'])}")
+    confirmed = []
+    for kb, kr in sorted(row["mapping"].items()):
+        here = at(row["bound_sites_um"][kb])
+        if here and here != [kr]:
+            raise ValueError(f"reset bound renumber {tn}: the bind site {row['bound_sites_um'][kb]} of bound rst_o_{kb} "
+                             f"holds rst_o_{here[0]} of the counted block, the row says rst_o_{kr}")
+        if here and kb != kr:
+            confirmed.append(kb)
+    if not confirmed:
+        raise ValueError(f"reset bound renumber {tn}: no moved output is confirmed by a pin of the counted block at its "
+                         "bind site")
+    return dict(mapping={str(a): b for a, b in sorted(row["mapping"].items())}, confirmed_by_site=confirmed,
+                site_gone=sorted(kb for kb in row["mapping"] if not at(row["bound_sites_um"][kb])),
+                view=str(view), view_sha256=got, database_sha256=db, reason=row["reason"], file=row["file"],
+                file_sha256=row["file_sha256"])
+
+
+def bound_reset_sources(P, bound, renumber=None):
+    """{consumer part: (source part, k)}: the rst_o_<k> that drives each part's arst_n in the bound die top (die relays
+    walked back), k in the counted block's numbering (renumber: bound_renumber).  A consumer the bound top drives from
+    anything else (the die reset, an open pin) is not listed."""
+    name = {sv(n): n for n in P.parts}
+    driver = {}
+    for (inst, port) in list(bound.pins):
+        m = re.fullmatch(r"rst_o_(\d+)", port)
+        if m and inst in name and bound.bit(inst, port) is not None:
+            k = int(m.group(1))
+            driver[bound.bit(inst, port)] = (name[inst], ((renumber or {}).get(P.parts[name[inst]]["type"]) or {}).get(k, k))
+    relay_d = _bound_relay_d(bound)
+    out = {}
+    for n in sorted(P.parts):
+        a = bound.bit(sv(n), "arst_n")
+        for _ in range(len(relay_d)):
+            if a in driver or a not in relay_d:
+                break
+            a = relay_d[a]
+        if a in driver and driver[a][0] != n:
+            out[n] = driver[a]
+    return out
+
+
+def install_counted_db_shas(P, directory):
+    """DIE-HEAD 12-22 (#756): P._counted_db_shas {type: sha256 of the counted database} read from the --block-metal maps, a source
+    independent of the plan: landing_contract.counted_row_confirmed refuses a counted_db proof whose sha is not here or differs."""
+    shas = {}
+    if directory:
+        import block_metal as BM
+        for tn in P.types:
+            f = BM.find_map(directory, tn)
+            if f:
+                shas[tn] = BM.load_map(f)["odb_sha256"]
+    P._counted_db_shas = shas
+    return shas
+
+
+def install_counted_views(P, view_ok, bound_top=None):
+    """QC-RESET-PINS 12-22: tell the reset wavefront which types the kit takes as built (closed views), BEFORE the first
+    solve, so it drives the die only from reset / START outputs those blocks really have, and wherever the bound die
+    top (bound_top: path or abut_netlist.Top) connects a counted block's output, from exactly that output
+    (reset_tree.install_counted_view_pins).  -> {type: {view, rst_o, start_o}} for kit.json."""
+    import reset_tree as RT
+    renumber = {}
+    if bound_top is not None and view_ok and RT.wavefront(P):
+        import abut_netlist
+        if isinstance(bound_top, (str, Path)):
+            bound_top = abut_netlist.Top(Path(bound_top).read_text())
+        rows_in = bound_renumber(P)
+        views_pins = RT.install_counted_view_pins(P, view_ok)        # the views alone first: the rows are checked on them
+        for tn, row in sorted(rows_in.items()):
+            if tn not in views_pins:
+                raise ValueError(f"reset bound renumber {tn}: the kit takes no counted view of this type")
+            renumber[tn] = check_bound_renumber(tn, row, view_ok[tn], views_pins[tn])
+        maps = {tn: {int(a): b for a, b in r["mapping"].items()} for tn, r in renumber.items()}
+        rows = RT.install_counted_view_pins(P, view_ok, bound_reset_sources(P, bound_top, maps))
+        smod = standin_module_names(P)
+        for tn, m in sorted(maps.items()):
+            for kb, kr in m.items():         # the abutment check reads the bound top through the same renaming
+                for kind in ("rst_o_", "start_o_"):
+                    for tail in ("", "[0]"):
+                        abut_netlist.BOUND_PIN_ALIAS[(smod[tn], f"{kind}{kr}{tail}")] = f"{kind}{kb}"
+            print(f"RESET_BOUND_RENUMBER {tn} (counted database {renumber[tn]['database_sha256'][:12]}): bound top "
+                  "output -> counted block output: " + ", ".join(f"rst_o_{a} -> rst_o_{b}" for a, b in sorted(m.items())),
+                  flush=True)
+        P._counted_bound_renumber = maps
+    else:
+        rows = RT.install_counted_view_pins(P, view_ok, None)
+        P._counted_bound_renumber = {}
+    P._counted_bound_renumber_rows = renumber
+    return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"]),
+                     **({"bound_renumber": renumber[tn]} if tn in renumber else {}))
+            for tn, r in sorted(rows.items())}
+
+
+def reset_bound_agreement(P, reset, bound):
+    """Every reset / START edge of the route netlist against the bound die top: -> dict(edges, same, open_in_bound,
+    differ [[consumer pin, route source, bound net of the consumer, bound net of the source]], counted_differ).  The
+    bound top's registered die relays (reset.die_relays: u_rstw_rl_* / u_stw_rl_*, .d -> .q) are walked back from the
+    consumer to the output that feeds the chain.  An edge whose consumer pin the bound top leaves open is counted, not
+    judged.  The bound top is the truth for a BUILT block:
+    a differing edge whose consumer or source is a counted view stops the kit by name (ValueError).  Between two plan
+    abstracts a differing parent stays the latency advisory of abut_netlist.reset_parent_only (OWNER 12-06), listed here."""
+    counted = getattr(P, "_counted_view_reset_pins", {})
+    rows = [(e["dst"]["part"], "arst_n", e["src"]["part"], e["src"]["pin"]) for e in reset["edges"]]
+    rows += [(c, "start_i", q, pin.replace("rst_o_", "start_o_")) for c, _a, q, pin in rows
+             if "start_i" in reset["bindings"].get(c, {})]
+    same = 0
+    opened, differ = [], []
+    relay_d = _bound_relay_d(bound)          # bound net of a die relay's q -> bound net of its d
+    back = {tn: {b_: a_ for a_, b_ in m.items()} for tn, m in getattr(P, "_counted_bound_renumber", {}).items()}
+    for child, cpin, parent, ppin in rows:
+        kind, k = ppin.rsplit("_", 1)        # the bound top's name of this output of the counted block
+        bpin = f"{kind}_{back.get(P.parts[parent]['type'], {}).get(int(k), int(k))}"
+        a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), bpin)
+        for _ in range(len(relay_d)):
+            if a == b or a not in relay_d:
+                break
+            a = relay_d[a]
+        if a is None:
+            opened.append(f"{child}.{cpin}")
+        elif a == b:
+            same += 1
+        else:
+            differ.append([f"{child}.{cpin}", f"{parent}.{ppin}", repr(a), repr(b)])
+    hit = [d for d in differ if P.parts[d[0].split(".")[0]]["type"] in counted
+           or P.parts[d[1].split(".")[0]]["type"] in counted]
+    left = [o for o in opened if P.parts[o.split(".")[0]]["type"] in counted]
+    if left:                                 # a built block's reset / START input the bound die leaves unconnected
+        raise ValueError(f"the bound top leaves {len(left)} reset / START inputs of counted blocks open that the route "
+                         "netlist drives: " + ", ".join(left[:40]) + (f" and {len(left) - 40} more" if len(left) > 40 else ""))
+    for d in differ:
+        print(f"RESET_BOUND_DIFF {d[0]}: route source {d[1]} (bound net {d[3]}), bound top source net {d[2]}", flush=True)
+    if hit:
+        raise ValueError(f"reset / START wavefront differs from the bound top on {len(hit)} edges of counted blocks "
+                         "(the bound top is the truth; the solve must follow it): " + "; ".join(
+                             f"{d[0]} takes {d[1]} (bound net {d[3]}), bound top gives it net {d[2]}" for d in hit[:40])
+                         + (f"; and {len(hit) - 40} more" if len(hit) > 40 else ""))
+    over = list(getattr(P, "_counted_bound_overrides", []))
+    if over:
+        print(f"RESET_PLAN_PIN_OVERRIDDEN {len(over)} plan reset.parent_pins rows give way to the bound top's source of a "
+              f"counted block, e.g. {over[0]['consumer']}: plan {over[0]['plan_parent']}, bound "
+              f"{over[0]['bound_parent']}.{over[0]['bound_output']}", flush=True)
+    return dict(edges=len(rows), same=same, open_in_bound=len(opened), open_in_bound_pins=opened, differ=differ,
+                counted_differ=0,
+                counted_types=len(counted), plan_parent_pins_overridden=over,
+                **({"bound_renumber": P._counted_bound_renumber_rows}
+                   if getattr(P, "_counted_bound_renumber_rows", None) else {}))
+
+
+def provisional_reach(P, out, arm=None):
+    """--report-reach FILE (QC-RESET-PINS 12-22, COORD): the explicit option of a PROVISIONAL kit.  arm=True (before the
+    first solve): reset / START legs over the hop limit no longer stop the netlist step.  arm=None (after it): write
+    FILE = the legs by name (reset_route.reach_report) and, when there are any, mark the kit: files PROVISIONAL-REACH
+    and DO_NOT_COUNT in the kit directory, one PROVISIONAL-REACH line per leg, record for kit.json; the command then
+    ends with exit code PROVISIONAL_REACH_EXIT.  Such a kit is private and can never count.  Default (no option): stop."""
+    if not REPORT_REACH:
+        return None
+    if arm:
+        P._reset_report_reach = True
+        return None
+    import reset_route
+    rows = reset_route.reach_report(P)
+    rec = dict(schema="ot_reset_reach_report/1", verdict="PROVISIONAL-REACH" if rows else "REACH-OK",
+               plan=str(getattr(P, "path", "")), limit_um=RT_hop(P), legs_over_limit=sum(r["why"] == "over_hop" for r in rows),
+               consumers_listed=len(rows), legs=rows,
+               note="PROVISIONAL-REACH: private kit, DO NOT COUNT; reset / START legs over the hop limit are listed, "
+                    "not closed (registered die relays owed)" if rows else "every reset / START leg is within the hop limit")
+    Path(REPORT_REACH).write_text(json.dumps(rec, indent=1) + "\n")
+    if rows:
+        text = "".join(f"PROVISIONAL-REACH {r['consumer']} ({r['type']}) <- {r['source']}: {r['hop_um']} um, limit "
+                       f"{r['limit_um']:g} ({r['why']})\n" for r in rows)
+        for name in ("PROVISIONAL-REACH", "DO_NOT_COUNT"):
+            with open(Path(out) / name, "a") as f:
+                f.write(f"reset / START reach not closed (die_trial --report-reach {REPORT_REACH}): private kit, never counts\n" + text)
+        print(text, end="", flush=True)
+    return rec
+
+
+def RT_hop(P):
+    import reset_tree as RT
+    return RT.hop_um(P)
+
+
 def infra_default(P, form, landing_infra=None, reset_infra=None):
     """(landing_infra, reset_infra): None = the `abut` form exports every die-level infra connection the plan declares
     (landing network, registered reset wavefront); `ft_slots` keeps the old default (off).  True / False = as given."""
@@ -5254,7 +5693,8 @@ def infra_default(P, form, landing_infra=None, reset_infra=None):
     return bool(landing_infra), bool(reset_infra)
 
 
-def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None, reset_infra=None, form=None):
+def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None, reset_infra=None, form=None,
+                        views=None):
     """route netlist of an EXISTING kit regenerated from its plan (abstracts, placements, obstructions and tcl are the
     kit's own): OUT = copy of the kit (grt/ with the new route.v, abstracts, clock, sta) + grt/netlist_report.json.
     A netlist that needs pins or instances the kit does not have (infra left out, new route anchors) is refused:
@@ -5262,6 +5702,19 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
     import shutil
     form = route_form(form)
     P = S.Plan(S.load(plan_path), Path(plan_path))
+    kit_json = Path(kit) / "kit.json"
+    if views:                                # the closed views the kit was (or is to be) built with
+        view_ok, _refused = closed_view_candidates(P, views)
+    elif kit_json.is_file():                 # as the kit recorded them
+        view_ok = {tn: Path(r["path"]) for tn, r in (json.loads(kit_json.read_text()).get("abstracts") or {}).items()
+                   if r.get("source") == "closed view" and tn in P.types}
+        gone = sorted(tn for tn, v in view_ok.items() if not v.is_file())
+        if gone:
+            raise SystemExit(f"route-netlist: closed views of the kit are gone ({', '.join(gone[:8])}): pass --views")
+    else:
+        view_ok = {}
+    counted = install_counted_views(P, view_ok, bound_top if form == "abut" else None)
+    provisional_reach(P, out, arm=True)
     type_bits = {}
     for tn in P.types:
         bits = defaultdict(int)
@@ -5291,7 +5744,15 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
                             start_infra=start_infra, spine_infra=spine_infra)
     (out / "grt" / "route.v").write_text(rv)
     rec = dict(plan=str(plan_path), kit=str(kit), form=form, landing_infra=landing_infra, reset_infra=reset_infra,
+               **({"reset_counted_views": counted} if counted else {}),
                start_broadcast_pins_in_kit=start_infra, reset_spine_pins_in_kit=spine_infra, ft_bits=nft, channel_nets=dict(route_netlist.channel))
+    if reset_infra and bound is not None and counted:
+        import reset_route
+        rec["reset_bound_top"] = reset_bound_agreement(
+            P, reset_route.network(P) if start_infra else reset_route.network(P, start=False), bound)
+    reach = provisional_reach(P, out) if reset_infra else None
+    if reach is not None:
+        rec["provisional_reach"] = reach
     if form == "abut":
         rec["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top, landing_infra=landing_infra,
                                             reset_infra=reset_infra)
@@ -5504,6 +5965,15 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
     if reset_infra:
         import reset_route
         reset = reset_route.network(P) if start_infra else reset_route.network(P, start=False)
+    if landing:
+        # START stages fed from the die reset wavefront (S81 form) name nets of the reset network: refuse a netlist
+        # that would leave them as undeclared (floating) wires
+        known = set(landing['wires']) | set(landing['provisional']) | (set(reset['wires']) | {'rst_n'} if reset else set())
+        loose = sorted((inst, w) for inst, a in landing.get('start_anchors', {}).items()
+                       for w in a['bindings'].values() if w not in known)
+        if loose:
+            raise ValueError(f"route_netlist: {len(loose)} START stage pins name a net the netlist does not have "
+                             f"(die reset wavefront feeds need --reset-infra): {loose[:3]}")
     if route_form(form) == "abut":
         ends, width, chan = port_nets(P, type_bits)
         if not channel_nets:
@@ -5962,6 +6432,8 @@ def band_share_obs(P, regs, g=None, owner=False):
 
 
 BAND_SHARE_FORMS = ("stripe", "merge", "region")   # region: NOT capacity-equivalent in OpenROAD 26Q3 (see below); test only
+REPORT_REACH = None      # die_trial kit / route-netlist --report-reach FILE (provisional_reach): list, do not stop
+PROVISIONAL_REACH_EXIT = 4
 BAND_SHARE_FORM = "stripe"   # die_trial kit --band-share-form (DIE-PROTO-1 11-12, opt-in); stripe = the 10-25 form, unchanged
 
 
@@ -6086,6 +6558,104 @@ def provisional_pin_lines(P, names):
     return out
 
 
+def _lef_pin_rect(path, macro, pin):
+    """first PORT rectangle (layer, x0, y0, x1, y1 um) of PIN `pin` of MACRO `macro` and the macro SIZE, streamed: the pins of an exact-wire
+    abstract come before its OBS, so the (GB-size) file is read only up to there.  None when the macro or the pin is absent."""
+    inm = cur = None
+    size = layer = None
+    want = {pin, pin + "[0]"}
+    with open(path) as fh:
+        for ln in fh:
+            t = ln.split()
+            if not t:
+                continue
+            if t[0] == "MACRO":
+                inm = t[1] == macro
+            elif not inm:
+                continue
+            elif t[0] == "SIZE":
+                size = (float(t[1]), float(t[3]))
+            elif t[0] == "OBS":
+                return None
+            elif t[0] == "PIN":
+                cur = t[1] if t[1] in want else None
+            elif cur and t[0] == "LAYER":
+                layer = t[1]
+            elif cur and t[0] == "RECT":
+                return (layer, *map(float, t[1:5])), size
+    return None
+
+
+def ports_at_block_pins(P, out, names, lefs):
+    """DIE-KV 12-22 (COORD): a provisional boundary port whose net has exactly ONE instance pin is placed ON that pin (same layer, centre of
+    the pin shape) instead of the die-edge pin block: GRT then routes ~0 wire for it.  The trial's 334 such ports sat 20 um below the die top
+    edge, 20-43 mm from their block pins, and made 70 % of the c6 global-route length (invented wire).  The nets stay in route.v (complete
+    netlist; the port is the place a START provider / reset feed will take over).  A net with two or more instance pins, a port that is not a
+    scalar connection, or a pin the abstracts do not show keeps the provisional block site (the old behaviour).
+    -> (place_pin lines, names left for provisional_pin_lines, record rows [(port, inst, pin, layer, x, y)])"""
+    import abut_netlist as _AN
+    out = Path(out)
+    top = _AN.Top((out / "route.v").read_text())          # concatenations, bit-selects and assign chains resolved (union-find)
+    wanted = set(names or [])
+    net_pins = {}                                           # canonical net -> [(inst, port, bit)] of ALL instances (monitors, relays, anchors too)
+    for (inst, port), bits in top.pins.items():
+        for k, b in enumerate(bits):
+            if b is not None and b[0] != "const":
+                net_pins.setdefault(top.uf.find(b), []).append((inst, port, k, len(bits)))
+    use = {}                                                # port -> [(inst, pin lef name, master)]
+    multi = {}                                              # port -> every instance pin on its net (kept provisional)
+    for name in wanted:
+        if name not in top.width:
+            continue
+        pl = []
+        for k in range(top.width[name]):
+            pl += net_pins.get(top.uf.find((name, top.base[name] + k)), [])
+        pl = sorted(set(pl))
+        if len(pl) == 1 and pl[0][0] in P.parts:
+            inst, port, k, w = pl[0]
+            use[name] = [(inst, port if w == 1 else f"{port}[{k}]", top.inst[inst])]
+        else:
+            multi[name] = pl
+    ports_at_block_pins.not_single = {n: [f"{i}.{p}[{k}]" for i, p, k, _w in pl] for n, pl in multi.items() if len(pl) > 1}
+    macro_file = {}
+    for leaf in lefs:
+        p = out.parent / "abstracts" / leaf
+        if p.exists():
+            with open(p) as fh:
+                for ln in fh:
+                    if ln.startswith("MACRO "):
+                        macro_file.setdefault(ln.split()[1], p)
+    lines, rest, rows = [], [], []
+    for name in names or []:
+        u = use.get(name, [])
+        if len(u) != 1 or u[0][2] not in macro_file:
+            rest.append(name)
+            continue
+        inst, pin, mod = u[0]
+        got = _lef_pin_rect(macro_file[mod], mod, pin)
+        if got is None:
+            rest.append(name)
+            continue
+        (layer, x0, y0, x1, y1), (w, h) = got
+        part = P.parts[inst]
+        ox, oy = part["origin_um"]
+        o = part.get("orient", "R0")
+        pts = [_orient_pt(o, w, h, x, y) for x, y in ((x0, y0), (x1, y1))]
+        dx0, dx1 = sorted((pts[0][0], pts[1][0]))
+        dy0, dy1 = sorted((pts[0][1], pts[1][1]))
+        cx, cy = ox + (dx0 + dx1) / 2, oy + (dy0 + dy1) / 2
+        lines.append(f"place_pin -pin_name {{{name}}} -layer {layer} -location {{{cx:.4f} {cy:.4f}}} "
+                     f"-pin_size {{{dx1 - dx0:.4f} {dy1 - dy0:.4f}}} ;# on pin {inst}/{pin}")
+        rows.append((name, inst, pin, layer, round(cx, 4), round(cy, 4)))
+    return lines, rest, rows
+
+
+def _orient_pt(o, w, h, x, y):
+    """a macro-frame point -> die offset from the instance origin (the placement proc mirrors/rotates about the box)."""
+    return {"R0": (x, y), "MY": (w - x, y), "MX": (x, h - y), "R180": (w - x, h - y), "R90": (h - y, x), "R270": (y, w - x),
+            "MXR90": (y, x), "MYR90": (h - y, w - x)}[o]
+
+
 def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_anchors=None, reset_relays=None, boundary_ports=None):
     W, H = P.W, P.H
     t = [f"# GENERATED by tools/die_plan/die_trial.py: die global route on abstracts, die {P.name}.",
@@ -6099,6 +6669,9 @@ def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_an
     rp = {n: (x, y, L) for n, L, x, y in gen_phys.die_root_pins(P)}
     x, y, L = rp["rst_n"]
     t.append(f"place_pin -pin_name rst_n -layer {L} -location {{{x:.4f} {y:.4f}}} -pin_size {{0.32 0.04}}")
+    at_pin, boundary_ports, at_rows = ports_at_block_pins(P, out, boundary_ports, lefs)     # ports with ONE instance pin sit on it
+    t += at_pin
+    grt_tcl.ports_at_pin = at_rows                                                  # kit record: list of the ports placed this way
     t += provisional_pin_lines(P, boundary_ports)           # START boundary ports of route.v: a legal pin site each (GRT-0042)
     t += place_lines(P)
     if monitor_relays:
@@ -6762,6 +7335,107 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def ensure_view_taps(P, view_ok, views, waiver=()):
+    """a closed type (view in use) without clock.view_taps STOPS the kit, unless it is named in `waiver` (trial waiver, recorded by the
+    caller in kit.json meta).  The plan ON DISK must already carry the view taps: report, render, clock, regen_route_netlist and bind read
+    the plan file again, so an in-memory repair would give two truths in one kit.  Bare single-tap hard macros are exempt
+    (closed_types_without_view_taps).  -> (types the reader ran on = always [], waived types)."""
+    no_vt = closed_types_without_view_taps(P, view_ok)
+    waived = sorted(set(no_vt) & set(waiver))
+    stop = [tn for tn in no_vt if tn not in waived]
+    if stop:
+        raise SystemExit("closed type without clock.view_taps: " + ", ".join(stop) + "; the plan file must carry the counted views' clock pins: "
+                         f"python3 tools/die_plan/view_taps.py PLAN.json {views} PLAN_with_view_taps.json  (or plan_pins_from_views.py), then use that plan; "
+                         "trial waiver: --allow-no-view-taps TYPE")
+    return [], waived
+
+
+def _lef_pin_rects(path, want):
+    """({pin: [(layer, x0, y0, x1, y1)]}, (W, H)) of the pins named in `want` (name[0] matches name) of the first MACRO of a LEF,
+    streamed up to its OBS (pins come first in an abstract)."""
+    out, size, cur, layer = {}, None, None, None
+    names = {}
+    for n in want:
+        names[n] = n
+        names[n + "[0]"] = n
+    with open(path) as fh:
+        for ln in fh:
+            t = ln.split()
+            if not t:
+                continue
+            if t[0] == "SIZE" and size is None:
+                size = (float(t[1]), float(t[3]))
+            elif t[0] == "OBS":
+                break
+            elif t[0] == "PIN":
+                cur = names.get(t[1])
+            elif cur and t[0] == "LAYER":
+                layer = t[1]
+            elif cur and t[0] == "RECT":
+                x0, y0, x1, y1 = map(float, t[-5:-1])
+                out.setdefault(cur, []).append((layer, x0, y0, x1, y1))
+    return out, size
+
+
+TAP_PIN_TOL_UM = 0.5
+
+
+def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
+    """HARD GATE (all dies, DIE-KV 12-22: four counted blocks with a tap layout of another plan, joined by name to pins up to 2.1 mm
+    away): for EVERY instance of a closed type (view in use, clock.view_taps) every plan tap sits within `tol` um of a rectangle of the
+    view pin of the SAME NAME, in the DIE frame (instance origin + orientation, _orient_pt on both).  A tap whose pin is missing in
+    the view is a finding too.  -> list of (type, instance, tap, nearest_um | None)."""
+    bad, n = [], 0
+    for tn, lef in sorted(view_ok.items()):
+        t = P.types[tn]
+        if tn in waiver or not (t.get("clock") or {}).get("view_taps"):
+            continue
+        taps = [(str(nm), float(x), float(y)) for nm, x, y in t["clock"]["view_taps"]]
+        rects, size = _lef_pin_rects(lef, {nm for nm, _x, _y in taps})
+        w, h = size if size else t["outline_um"]
+        for inst, part in [(i, p) for i, p in P.parts.items() if p["type"] == tn]:
+            o = part.get("orient", "R0")
+            for nm, x, y in taps:
+                n += 1
+                best = None
+                tx, ty = _orient_pt(o, t["outline_um"][0], t["outline_um"][1], x, y)
+                for _l, x0, y0, x1, y1 in rects.get(nm, ()):
+                    a = _orient_pt(o, w, h, x0, y0)
+                    b = _orient_pt(o, w, h, x1, y1)
+                    lx, hx = sorted((a[0], b[0]))
+                    ly, hy = sorted((a[1], b[1]))
+                    d = max(lx - tx, 0.0, tx - hx) + max(ly - ty, 0.0, ty - hy)
+                    best = d if best is None or d < best else best
+                if best is None or best > tol:
+                    bad.append((tn, inst, nm, None if best is None else round(best, 3)))
+    check_taps_on_pins.checked = n
+    return bad
+
+
+check_taps_on_pins.checked = 0
+
+
+def require_taps_on_pins(P, view_ok, waiver=()):
+    """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
+    bad = check_taps_on_pins(P, view_ok, waiver)
+    if bad:
+        raise SystemExit(f"TAP_ON_PIN: {len(bad)} plan taps are not on the counted view pin of the same name (> {TAP_PIN_TOL_UM} um, die frame); first: "
+                         + "; ".join(f"{t}/{i}.{n} {'no pin in view' if d is None else str(d) + ' um'}" for t, i, n, d in bad[:10]))
+    print(f"TAP_ON_PIN ok: {check_taps_on_pins.checked} taps of closed types on their view pins (<= {TAP_PIN_TOL_UM} um)", flush=True)
+
+
+NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
+
+
+def closed_types_without_view_taps(P, view_ok):
+    """Types whose counted view is used (closed_view_candidates) but whose clock taps are not the view's pins
+    (no clock.view_taps).  DIE-HEAD 12-22: hd_tile's 43 plan-generated taps sat up to 540 um from its 75 counted clock
+    pins, the plan-generated abstract agreed with them by construction and nothing flagged it.  A bare single-tap hard
+    macro keeps its one tap_um and is exempt.  -> sorted type names."""
+    return sorted(tn for tn in view_ok
+                  if not (P.types[tn].get("clock", {}) or {}).get("view_taps") and not S.bare_hard_single_tap(P.types[tn]))
+
+
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
@@ -6813,7 +7487,7 @@ def bay_columns(block_metal):
         f = BM.find_map(block_metal, tn)
         if f is not None:
             d = BM.load_map(f)
-            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.LAYERS})
+            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)})
     return res
 
 
@@ -6825,6 +7499,12 @@ def clock_bay_body():
 def clock_bay_body_nm():
     import clock_free_bays as FB
     return FB.BODY_W, FB.ROW
+
+
+def halo_for_type(halo, block_metal, tn):
+    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked)"""
+    import block_metal as BM
+    return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
 
 
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
@@ -6860,8 +7540,13 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             off.append(dict(cell=name, part=n, type=tn, die_um=[x0, y0], type_nm=list(at)))
     for tn in sorted(cells):
         used.setdefault(tn, set())
+    halo_all, halo_skipped = BO.HALO_NM, []
     for tn, bays in sorted(used.items()):
         m = BAY_MAPS[tn]
+        # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
+        BO.HALO_NM = halo_for_type(halo_all, block_metal, tn)
+        if halo_all and BO.HALO_NM is None:
+            halo_skipped.append(tn)
         bad = [b for b in bays if not m.free(*b)]
         if bad:
             raise ValueError(f"--bay-openings: {tn}: {len(bad)} die clock cells are not on a bay of its map, e.g. {bad[:4]}")
@@ -6882,7 +7567,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 if d_["odb_sha256"] != have:
                     raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
                                      f"({d_['odb_sha256'][:12]}) describe different databases")
-                blk = {L: BM.layer_rects(d_, L) for L in BM.LAYERS}
+                blk = {L: BM.layer_rects(d_, L) for L in BM.map_layers(d_)}
             fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
             for L, v in BO.openings(fm, cells[tn], columns=fcols).items():
                 opens[L] = opens.get(L, []) + v
@@ -6897,6 +7582,9 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    BO.HALO_NM = halo_all
+    if halo_all:
+        rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
@@ -6916,6 +7604,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         for k in ("bays", "two", "one", "none", "body_blocked"):
             tot[k] += r["access"][k]
     rep["access_total"] = dict(tot)
+    if halo_all:
+        rep["halo_nm"] = dict(halo_all)
     if DIE_CELLS:
         ft = defaultdict(int)
         for r in rep["types"].values():
@@ -6943,7 +7633,21 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
+    view_ok, view_refused = closed_view_candidates(P, views)
+    _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
+    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
+    install_counted_db_shas(P, block_metal)
+    counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
+        P, view_ok, bound_top if netlist_form == "abut" else None)
+    provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
+    if KIT_PREFLIGHT:       # DIE-QC2 12-22: the checks that stopped kits AFTER the clock tree run first; ALL failures at once (--no-kit-preflight)
+        _kit_stage("preflight")
+        import die_kit_preflight
+        pf = die_kit_preflight.run(P, reset=bool(reset_infra), landing=bool(landing_infra))
+        if pf:
+            raise SystemExit(f"KIT_PREFLIGHT: {len(pf)} failures (nothing built; --no-kit-preflight skips this check, TRIAL only): "
+                             + "; ".join(f"{c} {t}: {m}" for c, t, m in pf))
     landing = None
     if landing_infra:
         import landing_route
@@ -6992,10 +7696,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     iw = {tn: sorted(set(list(iw.get(tn, [])) + rsv.get(tn, []))) for tn in set(iw) | set(rsv)}
     low = {tn: reserved_low_windows(P, tn) for tn in P.types}          # CLKSITE-SPLIT-1120
     low = {k: v for k, v in low.items() if v}
-    view_ok, view_refused = closed_view_candidates(P, views)
     for tn_, r_ in sorted(view_refused.items()):
         print(f"CLOSED_VIEW_REFUSED {tn_}: view SIZE {r_['view_size_um']} != outline {r_['outline_um']}: plan abstract used", flush=True)
     meta["closed_views_refused"] = view_refused
+    meta["view_taps_reader_run"] = _vt_run
+    meta["view_taps_waived"] = _vt_waived
     _abs_calls = [(tn, (abstract_lef, (P, tn), dict(islands=iw.get(tn), module_name=smod[tn], landing_infra=landing_infra,
                                                    reset_infra=reset_infra, low_islands=low.get(tn))))
                   for tn, t in sorted(P.types.items())
@@ -7051,6 +7756,9 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["die_io"] = [dict(name=w["name"], part=w.get("part"), iface=w.get("iface"), rect_um=w["rect_um"],
                            sites=w.get("sites"), signals=w.get("signals"), host=w.get("host", False)) for w in io]
     # clock
+    if TAP_STUB_ON_TERMINAL:         # DIE-S81 12-22: stubs reach the block's own terminal (read from the written abstracts)
+        globals()["TAP_TERMINAL_LEF"] = tap_terminal_resolver(P, out / "abstracts", smod)
+        globals()["TAP_STUB_OBS"] = tap_stub_obs_resolver(P, out / "abstracts", smod)
     _kit_stage("clock tree")
     if bay_openings and block_metal and BAY_MAPS:
         globals()["BAY_COLUMNS"] = bay_columns(block_metal)
@@ -7070,6 +7778,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                                               if region_dme_early_merge_only else {}))
     (out / "clock" / "make_tracks.tcl").write_text(gen_phys.make_tracks_tcl(P))
     meta["clock_tree"] = cm
+    if TAP_STUB_ON_TERMINAL:
+        meta["tap_stub_moved"] = tap_stub_record()
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
         import abstract_cutout
         rep = abstract_cutout.run(plan_path, out, cut_abstracts, max_boxes=cut_max_boxes)
@@ -7098,6 +7808,13 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             (out / 'abstracts' / 'reset_die_relays.lef').write_text(reset_route.relay_lef())
         meta['reset_infra'] = {key: reset_net[key] for key in
                                ('root','max_release_cycles','max_hop_um','raw_loads','scope')}
+        reach = provisional_reach(P, out)
+        if reach is not None:
+            meta['provisional_reach'] = reach
+        if counted_views:
+            meta['reset_infra']['counted_views'] = counted_views
+            if bound is not None:
+                meta['reset_infra']['bound_top'] = reset_bound_agreement(P, reset_net, bound)
     if landing_infra:
         meta['landing_infra'] = dict(edges=landing['edges'], wires=len(landing['wires']),
             provisional_start_inputs=len(landing['boundary_inputs']),
@@ -7134,7 +7851,9 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                                                  monitor_relays=monitors, start_anchors=anchors,
                                                  reset_relays=reset_relays,
                                                  boundary_ports=landing['provisional'] if landing else None))
-    meta["grt"] = dict(ft_bits=nft, ft_slot_instances=len(ft_nets(P)), reset_taps=len(P.parts),
+    _apin = getattr(grt_tcl, "ports_at_pin", [])
+    (out / "grt" / "ports_at_pin.tsv").write_text("port\tinstance\tpin\tlayer\tx_um\ty_um\n" + "".join("\t".join(map(str, r)) + "\n" for r in _apin))
+    meta["grt"] = dict(ports_at_block_pin=len(_apin), ft_bits=nft, ft_slot_instances=len(ft_nets(P)), reset_taps=len(P.parts),
                        adjust=dict(adjust), coarse_m123_um=coarse, gcell_um=GCELL_UM, clock_reserve_rects=len(reserve),
                        pg_stripes=len(pg_stripes(P)))
     meta["grt"]["ft_layer_f1"] = ft_layer_audit(P)
@@ -7217,15 +7936,28 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     # ABSOBS 12-01 gate on the FINAL abstract files (after any cut): real block metal must be OBS or pin
     _kit_stage("block metal gate")
     meta["block_metal"] = block_metal_check(P, out, smod, block_metal, block_metal_require)
+    meta.update(bay_count_policy(bay_openings, meta["block_metal"]["status"]))
+    if meta.get("count_policy"):
+        (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
-        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}", flush=True)
+        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}" + (" -- " + meta["count_policy"]["why"] if meta.get("count_policy") else ""),
+              flush=True)
         if bm["status"] == "FAIL" and block_metal_gate == "fail":
             raise SystemExit(f"die_trial kit: block metal gate FAIL ({bm['why']}); see kit.json block_metal "
                              "(--block-metal-gate report keeps the kit as a diagnostic)")
     _kit_stage("done")
     return meta
+
+
+def bay_count_policy(bay_openings, block_metal_status):
+    """DIE-S81 12-22: bay openings cut the view's obstruction shapes; only --block-metal puts the real metal back.  A kit with
+    openings and a block-metal status other than PASS must not count (kit.json count_policy, DO_NOT_COUNT, every gate line)"""
+    if bay_openings and block_metal_status != "PASS":
+        return dict(count_policy=dict(counts=False, why=f"bay openings with block_metal {block_metal_status}: the openings may sit "
+                                      "on real metal, no die result from this kit may count"))
+    return {}
 
 
 _KIT_T0 = []
@@ -7725,6 +8457,31 @@ def load_tap_pad(path):
     return raw
 
 
+def strap_sidecar_gate(a):
+    """STRAP-AGREE (COORD 12-22, 'solve and netlist from different sources' must not pass silently): a kit that takes
+    die-owned START cells (--die-cells) of a count-aligned plan needs --solve-sidecar and --top-straps, and
+    strap_sidecar_agree must find every instance and cycle equal; rc 1 of the check = the kit stops.  --strap-check-waive
+    REASON is the only way around and is recorded in kit.json."""
+    if not a.die_cells:
+        return {}
+    plan = json.loads(Path(a.plan).read_text())
+    if plan.get("clock", {}).get("landing_network", {}).get("data_cycles_per_crossing") != "count_aligned":
+        return {}
+    if a.strap_check_waive:
+        return {"record": dict(status="WAIVED", reason=a.strap_check_waive)}
+    if not (a.solve_sidecar and a.top_straps):
+        return {"stop": "--die-cells on a count-aligned plan needs --solve-sidecar and --top-straps (or --strap-check-waive REASON)"}
+    import strap_sidecar_agree
+    r = strap_sidecar_agree.check(json.loads(Path(a.solve_sidecar).read_text()), plan, json.loads(Path(a.top_straps).read_text()))
+    rec = dict(status="PASS" if not (r["instance_diffs"] or r["cycle_diffs"]) else "FAIL", sidecar=str(a.solve_sidecar),
+               top=str(a.top_straps), instances=r["instances"], ports=r["ports"],
+               instance_diffs=len(r["instance_diffs"]), cycle_diffs=len(r["cycle_diffs"]))
+    if rec["status"] != "PASS":
+        return {"stop": f"{rec['instance_diffs']} strap instances and {rec['cycle_diffs']} cycle rows differ between the solve "
+                        f"sidecar and the bound top (first: {(r['instance_diffs'] or r['cycle_diffs'])[0]})", "record": rec}
+    return {"record": rec}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -7732,6 +8489,7 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--allow-no-view-taps", action="append", default=[], metavar="TYPE", help="trial waiver: this closed type keeps plan-generated taps; recorded in kit.json meta")
     k.add_argument("--block-metal", metavar="DIR",
                    help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
@@ -7792,6 +8550,10 @@ def main(argv=None):
                    help="CLKBAY opt-in (with --bay-maps): open each mapped type's abstract at the bays its die clock cells use, "
                         "only what the map proves free (M1/M2 body, two via columns above), then add --block-metal; writes "
                         "bay_openings.json (rectangle counts, bay access in the final abstract)")
+    k.add_argument("--bay-halo", action="store_true",
+                   help="with --bay-openings: grow the via-column openings M3..M14 by the layer spacing (clock_bay_openings."
+                        "SPACING_HALO_NM, wide-metal values) and choose only columns whose halo holds no real block metal "
+                        "(--block-metal); bay_openings.json records halo_nm.  Off: openings byte-identical to before")
     k.add_argument("--extra-taps", metavar="TSV",
                    help="CLKBAY: die-owned clock taps (tap_port t_<id>__<pin>, x_um, y_um, flops) as ordinary tree taps of the "
                         "region of the nearest block tap; tree.json marks them die_owned")
@@ -7800,6 +8562,12 @@ def main(argv=None):
                         "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
+    k.add_argument("--solve-sidecar", metavar="JSON",
+                   help="STRAP-AGREE (kit with --die-cells of a count-aligned plan, required): the sidecar the START solve read; "
+                        "its per-instance count straps and cycles must equal --top-straps and the plan, else the kit stops")
+    k.add_argument("--top-straps", metavar="JSON", help="STRAP-AGREE: the bound top's gen_clock_landings.json (count_straps.instances)")
+    k.add_argument("--strap-check-waive", metavar="REASON",
+                   help="STRAP-AGREE: skip the check; the REASON is written to kit.json strap_sidecar_check (no silent skip)")
     k.add_argument("--die-cell-bays", metavar="DIR",
                    help="CLKBAY (with --die-cells and --bay-openings): flop-sized bay maps; the abstracts open at those cells "
                         "too (cells off a bay are listed in bay_openings.json)")
@@ -7976,6 +8744,8 @@ def main(argv=None):
                         "construction, no tap parity inverters. Default buf")
     k.add_argument("--coarse-um", type=float, default=0.72)
     k.add_argument("--density", type=float, default=0.15, help="die power density W/mm2 for PDNSim")
+    k.add_argument("--no-kit-preflight", action="store_true",
+                   help="skip die_kit_preflight (clock_entry / landing contract / reset trees checked before the clock tree); TRIAL kits only")
     k.add_argument("--tree-json", help="CLKSITE-RESERVE-1115 opt-in: use this stamped tree.json (clksite_stamp_native.py) as the die "
                    "clock tree instead of the built one; the clock kit netlist, placement and tree.json follow it")
     k.add_argument("--island-sites", nargs="+", help="CLOCK-128-R7 opt-in: die_tree_plan.json / ot_clock_sites/1 / "
@@ -7995,6 +8765,10 @@ def main(argv=None):
                    help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
+    k.add_argument("--tap-stub-on-terminal", action="store_true",
+                   help="DIE-S81 12-22 (needs --tap-pins-pg-clear): move each tap stub onto the block's own clock terminal (LEF pin of "
+                        "the written abstract, M7/M8 rectangles) on a PG-clear M8 track inside it; stubs that already touch stay; "
+                        "kit.json tap_stub_moved lists the moved ones.  Off: stubs exactly as before")
     k.add_argument("--island-margin-um", type=float, default=ISLAND_MARGIN_UM)
     k.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="Export native registered reset output pins and real neighbor wavefront nets; raw reset "
@@ -8047,7 +8821,23 @@ def main(argv=None):
     n.add_argument("--landing-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="default: as the kit was built")
     n.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None)
+    for q in (k, n):
+        q.add_argument("--reset-bound-renumber", metavar="FILE",
+                       help="checked rows for counted blocks that number their reset outputs otherwise than the bound top "
+                            f"(schema {BOUND_RENUMBER_SCHEMA}: type, database_sha256, view_sha256, mapping, bound_sites_um, "
+                            "reason); a row the view's sha or pin positions do not confirm is refused")
+        q.add_argument("--report-reach", metavar="FILE",
+                       help="PROVISIONAL kit only: list the reset / START legs over the hop limit in FILE instead of "
+                            "stopping; with any such leg the kit is marked PROVISIONAL-REACH + DO_NOT_COUNT and the "
+                            f"command ends with exit code {PROVISIONAL_REACH_EXIT}.  Default: stop")
+    n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
+                                   "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
+        ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
+    if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
+        ap.error("--bay-halo needs --bay-openings and --block-metal: the halo opening cuts view obstruction and only the "
+                 "block-metal maps put the real metal back")
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
     DME_ACTUAL_MAX_REGION = parse_region_um(getattr(a, "region_dme_actual_max_region", None)) or None
@@ -8203,19 +8993,31 @@ def main(argv=None):
         print(json.dumps(dict(cell=die_sta.bhold_cell(a.tol_ps), types=len(tot), input_bits=sum(tot.values())), indent=1))
         return 0
     if a.cmd == "route-netlist":
-        rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist)
+        globals()["REPORT_REACH"] = a.report_reach
+        globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
+        rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist,
+                                  views=a.views)
         print(json.dumps(rec, indent=1))
+        if (rec.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":
+            print(f"PROVISIONAL-REACH: {rec['provisional_reach']['consumers_listed']} reset / START consumers listed in "
+                  f"{a.report_reach}; private kit, DO NOT COUNT", flush=True)
+            return PROVISIONAL_REACH_EXIT
         return 0
     if a.cmd == "kit":
         globals()["BAND_SHARE_FORM"] = a.band_share_form
+        globals()["REPORT_REACH"] = a.report_reach
+        globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
+        globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
             import clock_free_bays
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["NO_VIEW_TAPS_WAIVER"] = tuple(a.allow_no_view_taps)
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
             globals()["EXTRA_TAPS"] = a.extra_taps
@@ -8228,6 +9030,13 @@ def main(argv=None):
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
+        strap_gate = strap_sidecar_gate(a)
+        if strap_gate.get("stop"):
+            print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
+            return 2
+        if a.bay_halo:
+            import clock_bay_openings as _BO
+            _BO.set_halo(True)
         try:
             m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                           a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
@@ -8257,8 +9066,15 @@ def main(argv=None):
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
             globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
+        if strap_gate.get("record"):       # STRAP-AGREE evidence travels with the kit
+            m["strap_sidecar_check"] = strap_gate["record"]
+            (Path(a.out) / "kit.json").write_text(json.dumps(m, indent=1) + "\n")
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
+        if (m.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":
+            print(f"PROVISIONAL-REACH: {m['provisional_reach']['consumers_listed']} reset / START consumers listed in "
+                  f"{a.report_reach}; private kit, DO NOT COUNT", flush=True)
+            return PROVISIONAL_REACH_EXIT
     elif a.cmd == "report":
         res = cmd_report(a)
         print(json.dumps({k: v for k, v in res.items() if k != "kit"}, indent=1)[:6000])

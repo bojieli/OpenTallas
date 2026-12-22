@@ -35,6 +35,7 @@ MAP schema ot_clock_bay_map/1: type frame = DEF frame (DIEAREA must equal the pl
 BayMap (this module) answers free(x, y) / candidates near a point; it needs no numpy.
 """
 import argparse
+import array
 import bisect
 import glob
 import gzip
@@ -136,6 +137,23 @@ _COMP = re.compile(r"^\s*-\s+(\S+)\s+(\S+).*?\+\s*(?:PLACED|FIXED|COVER)\s*\(\s*
 _SKIP = ("+", ";", "N", "S", "E", "W", "FN", "FS", "FE", "FW", "VIRTUAL", "MASK")
 
 
+_FLUSHING = None                               # the Occupancy whose raster the flush workers write (set before they fork)
+NET_CHUNK = 20000                              # lines of a NETS / SPECIALNETS chunk handed to one worker
+
+
+def _flush_range(rng):
+    _FLUSHING._flush_range(*rng)
+
+
+def _net_chunk(lines, sec, st):
+    """worker: parse a chunk of net lines (it starts at a net) -> (deferred rectangles, segments, vias, unknown vias)"""
+    occ = Occupancy({}, {}, st["vias"])
+    occ.NX, occ.NY, occ.rules, occ._q = st["NX"], st["NY"], st["rules"], {}
+    for s in lines:
+        occ._net_line(s, sec)
+    return occ._q, occ.stats["segments"], occ.stats["vias"], occ.unknown_vias
+
+
 class Occupancy:
     """Streaming DEF -> bit raster of block occupancy (numpy)."""
 
@@ -147,12 +165,69 @@ class Occupancy:
         self.rows, self.die = [], None
         self.missing, self.unknown_vias, self.stats = {}, {}, dict(cells=0, fillers=0, macros=0, tapcells=0, segments=0, vias=0, obstructions=0)
         self.rules = {}
+        self.defer = True                   # False: mark the raster at once (the reference path the tests compare with)
+        self.shared = False                 # the raster lives in shared memory (set with jobs > 1, before the DIEAREA line)
+        self.jobs = 1                       # worker processes for the NETS / SPECIALNETS sections (1: this process)
+        self._q = None                      # deferred rectangles {bit: array('i') of i0 i1 j0 j1}, applied by flush()
+        self._rule = None
 
     def mark(self, x0, y0, x1, y1, bit):
         i0, i1 = max(0, x0 // PX), min(self.NX, -(-x1 // PX))
         j0, j1 = max(0, y0 // PY), min(self.NY, -(-y1 // PY))
         if bit and i1 > i0 and j1 > j0:
-            self.M[j0:j1, i0:i1] |= bit
+            if self._q is None:
+                self.M[j0:j1, i0:i1] |= bit
+            else:
+                q = self._q.get(bit)
+                if q is None:
+                    q = self._q[bit] = array.array("i")
+                q.extend((i0, i1, j0, j1))
+
+    def flush(self, band=512):
+        """apply the deferred rectangles: M |= bit over every rectangle (OR: the order does not matter).  With jobs > 1 the row range is
+        split over forked workers that write their own rows of the shared raster"""
+        global _FLUSHING
+        if self.jobs > 1 and self.shared:
+            import concurrent.futures as cf
+            import multiprocessing as mp
+            _FLUSHING = self
+            step = band * max(1, -(-self.NY // (band * self.jobs * 2)))
+            ranges = [(r, min(self.NY, r + step)) for r in range(0, self.NY, step)]
+            with cf.ProcessPoolExecutor(self.jobs, mp_context=mp.get_context("fork")) as ex:
+                list(ex.map(_flush_range, ranges))
+            _FLUSHING = None
+        else:
+            self._flush_range(0, self.NY, band)
+        self._q = {}
+
+    def _flush_range(self, ra, rb, band=512, chunk=4_000_000):
+        """rows [ra, rb): per rectangle its pixel rows; per row band a start / stop count per row and a running sum along the row"""
+        np = self.np
+        W = self.NX + 1
+        for bit, q in sorted((self._q or {}).items()):
+            a = np.frombuffer(q, dtype=np.int32).reshape(-1, 4)
+            sel = np.flatnonzero((a[:, 2] < rb) & (a[:, 3] > ra))
+            for c0 in range(0, len(sel), chunk):
+                r = a[sel[c0:c0 + chunk]].astype(np.int64)
+                i0, i1 = r[:, 0], r[:, 1]
+                j0, j1 = np.maximum(r[:, 2], ra), np.minimum(r[:, 3], rb)
+                h = j1 - j0
+                cs = np.cumsum(h) - h
+                rep = np.repeat(np.arange(len(h)), h)
+                rows = j0[rep] + (np.arange(int(h.sum())) - cs[rep])
+                x0, x1 = i0[rep], i1[rep]
+                order = np.argsort(rows // band, kind="stable")
+                rows, x0, x1 = rows[order], x0[order], x1[order]
+                bands = rows // band
+                cut = np.flatnonzero(np.diff(bands)) + 1
+                for lo, hi in zip(np.r_[0, cut], np.r_[cut, len(rows)]):
+                    r0 = int(bands[lo]) * band
+                    r1 = min(self.NY, r0 + band)
+                    rr = rows[lo:hi] - r0
+                    n = (r1 - r0) * W
+                    d = np.bincount(rr * W + x0[lo:hi], minlength=n) - np.bincount(rr * W + x1[lo:hi], minlength=n)
+                    cov = d.reshape(r1 - r0, W).cumsum(axis=1, dtype=np.int32)[:, :self.NX] > 0
+                    self.M[r0:r1][cov] |= bit
 
     def via(self, name, x, y, pg):
         v = self.vias.get(name)
@@ -224,7 +299,59 @@ class Occupancy:
                     if other:
                         layer = other[0]
 
+    def _net_line(self, s, sec):
+        """one line of a NETS / SPECIALNETS section"""
+        pg = sec == "SPECIALNETS"
+        if s.startswith("- "):
+            self._rule = None
+        m = re.search(r"\+\s*NONDEFAULTRULE\s+(\S+)", s)
+        if m:
+            self._rule = m.group(1)
+        for kw in ("+ ROUTED ", "+ FIXED ", "+ COVER ", "NEW ", "+ SHIELD "):
+            if s.startswith(kw):
+                body = s[len(kw):]
+                if kw == "+ SHIELD ":
+                    body = body.split(None, 1)[1]
+                body = body.rstrip()
+                if body.endswith(";"):
+                    body = body[:-1]
+                body = re.split(r"\s\+\s(?!SHAPE|MASK)", body)[0]
+                self.path(body, pg, self._rule)
+                break
+
+    def _worker_state(self):
+        return dict(vias=self.vias, rules=self.rules, NX=self.NX, NY=self.NY)
+
+    def _absorb(self, res):
+        """merge what a worker marked: deferred rectangles, counters, unknown vias"""
+        q, segs, vias, unknown = res
+        for bit, arr in q.items():
+            mine = self._q.get(bit)
+            if mine is None:
+                self._q[bit] = arr
+            else:
+                mine.extend(arr)
+        self.stats["segments"] += segs
+        self.stats["vias"] += vias
+        for k, v in unknown.items():
+            self.unknown_vias[k] = self.unknown_vias.get(k, 0) + v
+
     def parse(self, f):
+        sec, buf, rule, units = None, "", None, 1000
+        pool, chunk, pend = None, [], []
+        if self.jobs > 1:
+            if not self.defer:
+                raise SystemExit("parallel parse needs the deferred raster")
+            import concurrent.futures as cf
+            import multiprocessing as mp
+            pool = cf.ProcessPoolExecutor(self.jobs, mp_context=mp.get_context("fork"))
+        try:
+            self._parse(f, pool, chunk, pend)
+        finally:
+            if pool is not None:
+                pool.shutdown(cancel_futures=True)
+
+    def _parse(self, f, pool, chunk, pend):
         sec, buf, rule, units = None, "", None, 1000
         for ln in f:
             s = ln.strip()
@@ -239,7 +366,14 @@ class Occupancy:
                         raise SystemExit("DIEAREA with negative coordinates")
                     self.die = (max(v[0::2]), max(v[1::2]))
                     self.NX, self.NY = self.die[0] // PX + 1, self.die[1] // PY + 1
-                    self.M = self.np.zeros((self.NY, self.NX), self.np.uint16)
+                    if self.jobs > 1 and self.defer:
+                        import mmap
+                        self._mm = mmap.mmap(-1, self.NX * self.NY * 2)
+                        self.M = self.np.frombuffer(self._mm, dtype=self.np.uint16).reshape(self.NY, self.NX)
+                        self.shared = True
+                    else:
+                        self.M = self.np.zeros((self.NY, self.NX), self.np.uint16)
+                    self._q = {} if self.defer else None
                 elif s.startswith("ROW "):
                     q = s.split()
                     self.rows.append((int(q[3]), int(q[4]), q[5], int(q[7])))
@@ -249,6 +383,13 @@ class Occupancy:
                         sec, buf, rule = q[0], "", None
                 continue
             if s.startswith("END " + sec):
+                if pool is not None and sec in ("SPECIALNETS", "NETS"):
+                    if chunk:
+                        pend.append(pool.submit(_net_chunk, chunk, sec, self._worker_state()))
+                        chunk = []
+                    for fu in pend:
+                        self._absorb(fu.result())
+                    pend = []
                 sec = None
                 continue
             if sec == "COMPONENTS":
@@ -338,25 +479,21 @@ class Occupancy:
                                   x + max(p[0] for p in pts), y + max(p[1] for p in pts), layer_bit(l, pg))
                 buf = ""
             elif sec in ("SPECIALNETS", "NETS"):
-                pg = sec == "SPECIALNETS"
-                if s.startswith("- "):
-                    rule = None
-                m = re.search(r"\+\s*NONDEFAULTRULE\s+(\S+)", s)
-                if m:
-                    rule = m.group(1)
-                for kw in ("+ ROUTED ", "+ FIXED ", "+ COVER ", "NEW ", "+ SHIELD "):
-                    if s.startswith(kw):
-                        body = s[len(kw):]
-                        if kw == "+ SHIELD ":
-                            body = body.split(None, 1)[1]
-                        body = body.rstrip()
-                        if body.endswith(";"):
-                            body = body[:-1]
-                        body = re.split(r"\s\+\s(?!SHAPE|MASK)", body)[0]
-                        self.path(body, pg, rule)
-                        break
+                if pool is None:
+                    self._net_line(s, sec)
+                else:
+                    # a chunk starts at a net ('- name'): the NDR rule of a net never crosses a chunk
+                    if s.startswith("- ") and len(chunk) >= NET_CHUNK:
+                        pend.append(pool.submit(_net_chunk, chunk, sec, self._worker_state()))
+                        chunk = []
+                        while len(pend) > 2 * self.jobs:
+                            self._absorb(pend.pop(0).result())
+                    chunk.append(s)
         if self.M is None or not self.rows:
             raise SystemExit("DEF has no DIEAREA / ROW: not a block layout")
+        if self._q is not None:
+            self.flush()
+        self._q = None
         if self.missing:
             raise SystemExit(f"masters without a LEF size (pass --macro-lef): {sorted(self.missing)[:20]}")
         if self.unknown_vias:
@@ -694,14 +831,14 @@ def odb_to_def(odb, work, image=IMAGE, cells=()):
 
 
 def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE,
-            body_w=BODY_W, cell_names=()):
+            body_w=BODY_W, cell_names=(), parse_jobs=1):
     """bay map of a routed database written to `out`; masters and tech vias come from the database itself"""
     tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(out).resolve().parent))
     try:
         path, lib = odb_to_def(odb, tmp, image, cell_names)
         size = {k: tuple(v) for k, v in lib["size"].items()}
         vias = {k: [tuple(r) for r in v] for k, v in lib["vias"].items()}
-        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, lib.get("cells"))
+        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, lib.get("cells"), parse_jobs)
         if lib["obstructions"] and not d["stats"]["obstructions"] and d["stats"].get("def_layer_blockages", 0) == 0:
             d["stats"]["warning"] = f"database holds {lib['obstructions']} obstructions, none on M2-M7 in the written DEF"
     finally:
@@ -714,8 +851,9 @@ def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, column
 
 
 def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None,
-              body_w=BODY_W, cells=None):
+              body_w=BODY_W, cells=None, parse_jobs=1):
     occ = Occupancy(size, cls, vias)
+    occ.jobs = parse_jobs
     with open_text(def_path) as fh:
         occ.parse(fh)
     if outline_um is not None:
@@ -765,6 +903,8 @@ def main(argv=None):
                    "die DFF is 1.08 with --columns 3: D, Q, CLK)")
     m.add_argument("--cells", nargs="*", default=[], help="criterion pins: the die cell masters the die places here")
     m.add_argument("--image", default=IMAGE)
+    m.add_argument("--parse-jobs", type=int, default=1, help="worker processes for the DEF routing sections (same map as 1; "
+                   "the Python loop over every wire and via is most of the time of a map)")
     m.add_argument("--out", required=True)
     s = sub.add_parser("show")
     s.add_argument("map")
@@ -780,7 +920,8 @@ def main(argv=None):
         outline = types[a.type]["outline_um"]
     cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
     if a.odb:
-        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000), a.cells)
+        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000), a.cells,
+                    a.parse_jobs)
     else:
         if a.criterion == "pins":
             raise SystemExit("criterion pins needs --odb (the die cell pin shapes come from the database)")
@@ -792,7 +933,7 @@ def main(argv=None):
             raise SystemExit(f"--lef-dir {a.lef_dir}: needs the tech LEF and the sc7p5t LEFs")
         size, cls = read_lef_sizes(lefs + a.macro_lef)
         d = build_map(a.def_, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline,
-                      round(a.body_um * 1000))
+                      round(a.body_um * 1000), None, a.parse_jobs)
         source = Path(a.def_).resolve()
         d["source"] = dict(path=str(source), format="def", sha256=sha256_file(source), bytes=source.stat().st_size)
         d["tool_sha256"] = sha256_file(__file__)

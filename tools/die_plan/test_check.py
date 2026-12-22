@@ -957,3 +957,35 @@ def test_s81_known_error_list_only_shrinks():
                "ot_s81sl_leaf__t58: internal core bundle u_lf.u_vn.u_b.")
     assert len(K["errors"]) <= 8
     assert all(e["check"] == "complete" and any(a in e["msg"] for a in allowed) for e in K["errors"])
+
+
+def test_channel_wider_than_tall_is_vertical_by_between():
+    """a gap between side-by-side partitions that is wider than the partitions are tall is still a vertical channel
+    (S81 growth refloor: s_1N_x06 | s_2N_x06 751.68 wide x 319.68 tall was read as horizontal: 'gap 319.68 vs width 751.68')."""
+    def mut(p):
+        gap = 1000.0
+        p["die"]["outline_um"][0] += gap
+        for q in p["partitions"]:
+            if q["name"] != "pa":
+                q["origin_um"][0] += gap
+        p["die"]["channels"] = [{"name": "wide_gap", "between": ["pa", "pm1"], "layers": ["M4", "M6"], "ports": [],
+                                 "width_um": gap, "rect_um": [864.0, 0.0, 864.0 + gap, 864.0], "reason": "test"}]
+    assert not [m for m in errs(mut, "geometry") if "wide_gap" in m]
+
+
+def test_channel_narrower_than_tall_unchanged():
+    """reverse case: a gap narrower than the partitions are tall keeps its old reading (vertical, width = the gap)."""
+    def mut(p):
+        gap = 200.0
+        p["die"]["outline_um"][0] += gap
+        for q in p["partitions"]:
+            if q["name"] != "pa":
+                q["origin_um"][0] += gap
+        p["die"]["channels"] = [{"name": "narrow_gap", "between": ["pa", "pm1"], "layers": ["M4", "M6"], "ports": [],
+                                 "width_um": gap, "rect_um": [864.0, 0.0, 864.0 + gap, 864.0], "reason": "test"},]
+    assert not [m for m in errs(mut, "geometry") if "narrow_gap" in m]
+
+    def bad(p):
+        mut(p)
+        p["die"]["channels"][0]["width_um"] = 150.0       # wrong width still reported
+    assert [m for m in errs(bad, "geometry") if "narrow_gap" in m and "gap between" in m]

@@ -41,6 +41,10 @@ OVER_SLACK_UM = 2.0          # an edge already longer than the reach may grow by
 OVER_LAST_UM = 12.0          # ... or this much when no site exists otherwise (counted: over_edge_cells_relaxed)
 
 
+FAILED_SEARCH_UM = 3000.0     # search radius of the nearest-legal-bay distance reported for a cell that found none
+FAILED_LIST_MAX = 400
+
+
 class LegalError(ValueError):
     pass
 
@@ -399,15 +403,28 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                     reused += shared
                 break
         if got is None:
-            failed.append(dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t)))
+            row = dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t))
+            if rule[c] == "bay":
+                # DIE-QC2 12-22: the distance to the nearest bay that takes this cell (reach and neighbours ignored), so the whole list says
+                # how far each cell is from a legal bay, not only that it has none within max_move_um
+                def free(a, b):         # the bay itself is usable (occupancy, body rules, bay check) whatever the reach to the neighbours
+                    q_ = parts.to_die_ll(n, a / 1000, b / 1000)
+                    return occ.clear(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a, b))
+                far = bm.nearest(*at, orient=orient, max_um=FAILED_SEARCH_UM, accept=free)
+                row["nearest_legal_bay_um"] = None if far is None else round(_man(parts.to_die_ll(n, far[0] / 1000, far[1] / 1000), t), 1)
+            failed.append(row)
             occ.add(t)
             continue
         occ.add(got)
         xy[c] = got
         moves[rule[c]].append(_man(got, t))
     if failed:
-        raise LegalError(f"OT_CLOCK_BAY_LEGAL: {len(failed)} clock cells without a legal site within {max_move_um:g} um and the "
-                         f"{reach_um:g} um reach; first: {failed[:6]}")
+        e = LegalError(f"OT_CLOCK_BAY_LEGAL: {len(failed)} clock cells without a legal site within {max_move_um:g} um and the "
+                       f"{reach_um:g} um reach; ALL (cell, type, at, nearest legal bay um or None beyond {FAILED_SEARCH_UM:g}): "
+                       + "; ".join(f"{f['cell']} {f['type']} {f['at']} {f.get('nearest_legal_bay_um')}" for f in failed[:FAILED_LIST_MAX])
+                       + (f"; ... {len(failed) - FAILED_LIST_MAX} more in LegalError.failed" if len(failed) > FAILED_LIST_MAX else ""))
+        e.failed = failed
+        raise e
     dup = coincident_origins({c: xy[c] for c, _, _ in place})
     if dup:
         raise LegalError(f"OT_CLOCK_BAY_LEGAL: {sum(len(v) - 1 for v in dup.values())} clock cells share an origin with another cell "

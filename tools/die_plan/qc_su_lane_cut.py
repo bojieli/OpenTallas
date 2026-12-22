@@ -267,7 +267,7 @@ def preserve_input_abi(rtl, frame, report, body, widths, contract, extra, segmen
 
 
 def cut(source, lane, module=None, memory_alignment=None, kv_wr_pipe=0, memory_read_extra=0,
-        segmented_memory_delay=0, input_abi=None):
+        segmented_memory_delay=0, input_abi=None, sync_landing=0):
     module = module or f'qfd_qc_su_lane_w_l{lane}'
     if len(re.findall(r'\bendmodule\b', source)) != 1:
         raise ValueError('expected one bound partition module')
@@ -288,6 +288,10 @@ def cut(source, lane, module=None, memory_alignment=None, kv_wr_pipe=0, memory_r
     if kv_wr_pipe:
         body = kv_wr_pipe_head(body)
     body = read_extra_head(body, memory_read_extra, segmented_memory_delay)
+    if sync_landing:    # core-specific synchronous landing (rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv, OWNER DECISION 13); the shared leaf stays asynchronous
+        body, n = re.subn(r'(?m)^    qfd_dv_s5_lrly (?=u_u_lrly\d)', '    ot_qc_su_qfd_dv_s5_lrly ', body)
+        if n != 1:
+            raise ValueError(f'lane {lane}: sync_landing expects exactly one qfd_dv_s5_lrly leaf, found {n}')
     reset_args=re.findall(r'\.rst_n\(([^()]+)\)',body)
     if len(reset_args)!=5 or len(set(reset_args))!=1 or not re.fullmatch(r'rst_n(?:_t\d+)?',reset_args[0]):
         raise ValueError('five-leaf group requires one exact delivered reset net')
@@ -331,6 +335,8 @@ def cut(source, lane, module=None, memory_alignment=None, kv_wr_pipe=0, memory_r
                   boundary='Raw exact cut; dedicated face-register and placement gates still required.')
     if segmented_memory_delay:
         report['segmented_memory_delay'] = segmented_memory_delay
+    if sync_landing:
+        report['sync_landing'] = 'ot_qc_su_qfd_dv_s5_lrly'
     if input_abi is not None:
         return preserve_input_abi(rtl, frame, report, body, widths, input_abi,
                                   memory_read_extra, segmented_memory_delay, kv_wr_pipe)
@@ -341,7 +347,7 @@ PAD = re.compile(r'^    ot_dp_dly #\(\.W\(1\), \.D\([1-9]\d*\)\) (\w+) \(\.clk\(
 
 
 def landing_pad_input_abi(source, lane, module, reference, kv_wr_pipe=0, memory_read_extra=0,
-                          segmented_memory_delay=0, source_type=None, source_partition=None):
+                          segmented_memory_delay=0, source_type=None, source_partition=None, sync_landing=0):
     """P-SU-LANE-COMMITTED-STALE (11-26): derive the input ABI contract that keeps the committed lane module when the
     only change is that the bound frame now feeds a lane input through bind.py R8 landing pads (`ot_dp_dly ... //
     landing pad`, outside the cut).  A refreshed R8 pin renames the lane inputs (x_su_c_i_q[N] -> pd1_x_su_c_i_N) and
@@ -369,7 +375,7 @@ def landing_pad_input_abi(source, lane, module, reference, kv_wr_pipe=0, memory_
             chain.append(inst)
         return bit, chain
 
-    raw, _, report = cut(source, lane, module, kv_wr_pipe=kv_wr_pipe, memory_read_extra=memory_read_extra,
+    raw, _, report = cut(source, lane, module, kv_wr_pipe=kv_wr_pipe, memory_read_extra=memory_read_extra, sync_landing=sync_landing,
                          segmented_memory_delay=segmented_memory_delay)
     rw = {name: int(hi) + 1 if hi else 1 for hi, name in WIRE.findall(reference)}
     rw.update(clk=1, rst_n=1)
@@ -428,6 +434,7 @@ def main():
                    help='bind the lane head KV_WR_PIPE (fp8r split over the existing kv_wdata flops, zero added cycles)')
     p.add_argument('--memory-read-extra', type=int, default=0)
     p.add_argument('--segmented-memory-delay', type=int, choices=(0, 1), default=0)
+    p.add_argument('--sync-landing', type=int, choices=(0, 1), default=0, help='the lrly leaf is the core-specific copy with the synchronous landing (ot_qc_su_qfd_dv_s5_lrly.sv)')
     p.add_argument('--input-abi', type=Path, help='explicit pinned reference + changed input aliases JSON')
     a = p.parse_args()
     abi = json.loads(a.input_abi.read_text()) if a.input_abi else None
@@ -437,7 +444,7 @@ def main():
             reference = a.input_abi.parent / reference
         abi['reference_rtl'] = reference.read_text()
     rtl, frame, report = cut(a.source.read_text(), a.lane, a.module, a.memory_alignment,
-                             a.kv_wr_pipe, a.memory_read_extra, a.segmented_memory_delay, abi)
+                             a.kv_wr_pipe, a.memory_read_extra, a.segmented_memory_delay, abi, a.sync_landing)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / (report['module'] + '.sv')).write_text(rtl)
     (a.out / 'frame.sv').write_text(frame)

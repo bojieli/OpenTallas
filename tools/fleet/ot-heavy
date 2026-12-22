@@ -77,6 +77,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$MEM" ] && [ $# -gt 0 ] || { echo "usage: ot-heavy --mem <GB> -- <command...>" >&2; exit 2; }
+# MEM-GUARD 12-22 (COORD): the same class guard as ot-run (ot_mem_guard.py), for lane scripts that call ot-heavy directly.  Called once: ot-run applies it
+# first and exports OT_MEM_GUARDED=1, so the pair never lowers twice.  Any failure of the guard leaves --mem as asked.  OT_MEM_FORCE=<reason> keeps it.
+_MG="${OT_MEM_GUARD_PY:-/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_mem_guard.py}"
+if [ "${OT_MEM_GUARDED:-}" != 1 ] && [ -f "$_MG" ]; then
+  _mgn=$(timeout 20 python3 -I "$_MG" --mem "$MEM" -- "$@" 2>/tmp/.ot-heavy-mg.$$) && [[ "$_mgn" =~ ^[0-9]+$ ]] && MEM="$_mgn"
+  [ -s /tmp/.ot-heavy-mg.$$ ] && sed 's/^/ot-heavy: /' /tmp/.ot-heavy-mg.$$ >&2
+  rm -f /tmp/.ot-heavy-mg.$$
+fi
 HEADROOM_GB=32
 [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"
 D=/var/tmp/ot-heavy; mkdir -p $D 2>/dev/null; chmod 1777 $D 2>/dev/null
@@ -116,7 +124,7 @@ die_burst_note() {
 # R8 refresh, plan census: OT_HEAVY_PRIO=die from ot-run --die / --priority die / DIE_RE, or =plan from --priority plan / --plan-job) comes before
 # type-level work and never waits: admitted at once on any host (no memory, load, CPU, slot or io check), its scope has no MemoryMax and its
 # process tree runs at oom_score_adj -1000 (sudo choom; inherited by children, -1000 docker containers via the shim) at nice 0.  Every other job
-# runs at nice KIT_NICE (10) and oom_score_adj KIT_OOM_ADJ (500; crit / proof jobs 0) so the kernel and earlyoom take kits first.
+# runs at nice KIT_NICE (10) and oom_score_adj KIT_OOM_ADJ (600, COORD 12-22; the checks route_bind / signoff / drc_truth / drc_passes 400; crit / proof jobs 0; ot-oom-age lowers it with age) so the kernel and earlyoom take kits first.
 # OT_HEAVY_DIECLASS=0 (env or /etc/ot-heavy.conf) turns it off.
 _dieclass=0
 case "${OT_HEAVY_PRIO:-}" in die|plan) _dieclass=1;; esac
@@ -498,7 +506,7 @@ while :; do
     fi
     # OOMADJ_999_1022: a non-die job starts at oom_score_adj 0 (its launcher may sit in a protected die tree at -999,
     # or a legacy -1000 one, which would make the job un-killable by its own scope's memcg OOM: livelock at the cap).
-    # DIECLASS_1125 (OWNER 11-25 00:0x): die class -1000 (no MemoryMax below, so no memcg livelock at a cap); type-level jobs KIT_OOM_ADJ (500), crit / proof 0.
+    # DIECLASS_1125 (OWNER 11-25 00:0x): die class -1000 (no MemoryMax below, so no memcg livelock at a cap); type-level jobs KIT_OOM_ADJ (600; checks 400), crit / proof 0.
     _MM=(-p "MemoryMax=${MEM}G" -p MemorySwapMax=0); _NI=()
     # KITNICE_1125 (COORD 11-25 03:5x: epyc12 load 229/96 with every kit openroad at nice 0, incl. --crit / --die kit stages): only die-level
     # work runs at nice 0 (the command is die-level by name, ot-heavy-reconcile --is-die without the env flag, or a plan job); every other
@@ -512,7 +520,9 @@ while :; do
       sudo -n choom -n -1000 -p "$$" >/dev/null 2>&1 || echo "ot-heavy: WARN die class: sudo choom -1000 failed on $(hostname); running at $(cat /proc/self/oom_score_adj)" >&2
       export OT_HEAVY_OOM_ADJ=-1000
     else
-      _adj=${KIT_OOM_ADJ:-500}; case "$_adj" in ''|*[!0-9]*) _adj=500;; esac
+      _adj=${KIT_OOM_ADJ:-600}; case "$_adj" in ''|*[!0-9]*) _adj=600;; esac
+      # COORD 12-22 (kill order): a check (route_bind, signoff, drc_truth, drc_passes) starts one step below a kit (400, not 600)
+      case "$*" in *route_bind*|*signoff*|*drc_truth*|*drc_passes*) [ "$_adj" -gt 400 ] && _adj=400;; esac
       { [ "${OT_HEAVY_CPU:-}" = crit ] || [ "${OT_HEAVY_PRIO:-}" = proof ]; } && _adj=0
       echo "$_adj" > /proc/self/oom_score_adj 2>/dev/null || true
       export OT_HEAVY_OOM_ADJ="$_adj"

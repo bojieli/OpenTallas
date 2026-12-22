@@ -2838,6 +2838,18 @@ def core_tap_ff_sdc(P, tn):
     return "".join(lines)
 
 
+def ff_overlay_text(P, tn):
+    """the FF corner overlay core_taps_ff.sdc of the type.  SIGN-QC-REST 12-22: a comment-only overlay made the FF sign-off use the TT early delivery
+    (cbn_q11__cl5cc92dfe: -568.1 instead of -455.57 on clk_c0..c3), so a type with early core taps / edge clocks / tap offsets whose overlay holds no
+    command (or, with early core taps, no set_clock_latency) is an error here, never a file."""
+    text = core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff")
+    if not any(l.strip() and not l.lstrip().startswith("#") for l in text.splitlines()) or (
+            core_tap_rows(P, tn) and "set_clock_latency" not in text):
+        raise ValueError(f"gen_phys: {tn}: the FF core-tap overlay core_taps_ff.sdc has no clock latency although the type has early core taps / edge clocks / "
+                         "tap offsets: refusing to write it (the FF sign-off would use the TT early delivery)")
+    return text
+
+
 def edge_clock_pins(P, tn):
     """[(port, x, y, period_mult)]: the type's PHY-edge clocks (schema clock.edge_clocks), snapped like taps."""
     return [(e["port"],) + _snap_tap(P, *e["tap_um"]) + (int(e.get("period_mult", 1)),)
@@ -9170,6 +9182,40 @@ def _hook_sources(kd, path, name, seen=()):
     return False
 
 
+def install_pin_gap_guard(kd, tn, t, tool_dir=None, env=None):
+    """PIN-GAP 12-22 (COORD), step (a) OPT-IN: environment OT_PIN_GAP_GUARD=1 (or the plan type key pin_gap_guard true) makes the kit stop
+    right after pin placement when two different-net block pins on one layer are closer than the deck gap (pin_gap_rules.py: an 80 nm pin
+    next to a 32 nm pin on the next M7 track = 8 nm, 32 needed).  The log names both pins, their boxes, the separations and the rule
+    (OT_PIN_GAP PAIR lines).  A non-empty plan type key pin_gap_guard_waiver (named reason) turns the stop into a report.
+    Unset: nothing is written, the kit is byte-identical.  Chains in front of the kit's last PRE_GLOBAL_PLACE_TCL (runs after io
+    placement).  -> (wrapper, base, mode) or None."""
+    env = os.environ if env is None else env
+    t = t or {}
+    if not (env.get("OT_PIN_GAP_GUARD") == "1" or t.get("pin_gap_guard") is True):
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    lines = cfgp.read_text().splitlines()
+    base = _last_hook(lines, "PRE_GLOBAL_PLACE_TCL")
+    if base is None:
+        raise SystemExit("pin_gap_guard: the kit config.mk sets no PRE_GLOBAL_PLACE_TCL to chain")
+    waiver = t.get("pin_gap_guard_waiver")
+    mode = "report" if isinstance(waiver, str) and waiver.strip() else "stop"
+    import pin_gap_rules
+    rules = " ".join(f"{L} {{{x} {y}}}" for L, (x, y) in sorted(pin_gap_rules.RULES_NM.items()))
+    shutil.copyfile(Path(tool_dir or Path(__file__).resolve().parent) / "pin_gap_guard.tcl", kd / "pin_gap_guard.tcl")
+    note = "" if mode == "stop" else ", waiver: " + waiver.strip().replace("\n", " ")
+    (kd / "pin_gap_gpl_pre.tcl").write_text(
+        f"# GENERATED (PIN-GAP guard, mode {mode}{note}): pin pairs under the deck gap, then the kit's PRE_GLOBAL_PLACE_TCL\n"
+        f"source /work/pin_gap_guard.tcl\n"
+        f"ot_pin_gap_guard [dict create {rules}] {mode}\n"
+        f"source {base}\n")
+    with cfgp.open("a") as f:
+        f.write("# PIN-GAP guard 12-22: different-net pin pairs under the deck gap checked after pin placement\n"
+                "override export PRE_GLOBAL_PLACE_TCL = /work/pin_gap_gpl_pre.tcl\n")
+    return "pin_gap_gpl_pre.tcl", base, mode
+
+
 def install_pad_keepout(kd, tn, t, tool_dir=None):
     """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
     its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
@@ -10012,7 +10058,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     (kd / "make_tracks.tcl").write_text(make_tracks_tcl(P))
     (kd / "constraint.sdc").write_text(sdc(P, tn, pins))
     if core_tap_rows(P, tn) or edge_clock_latency(P, tn) or tap_offset_table(P, tn):
-        (kd / "core_taps_ff.sdc").write_text(core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff"))
+        ff_overlay = ff_overlay_text(P, tn)
+        (kd / "core_taps_ff.sdc").write_text(ff_overlay)
     ioh = io_hold_tcl(P, tn)            # IO-HOLD option A: per-port min input delays for the hold_gate / sign-off overlays
     if ioh:
         (kd / "io_hold.tcl").write_text(ioh)
@@ -11445,6 +11492,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
         (Path(kd) / "die_bays_halo.json").write_text(json.dumps(dict(type=tn, die_bays_macro_halo_um=_halo, config_line="export DIE_BAYS_MACRO_HALO_UM"), indent=1) + "\n")
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
+    install_pin_gap_guard(kd, tn, t)  # PIN-GAP 12-22: default on; plan key pin_gap_guard false + pin_gap_guard_waiver = report only
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
