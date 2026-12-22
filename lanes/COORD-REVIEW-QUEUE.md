@@ -87494,3 +87494,37 @@ Cheap side item: re-measure the 31 unmeasured DRC rows (15 are a permission erro
   - For the best accepted variant: predicted effect scaled from the measured bottom-row and right-strip track deficits, a registered prediction file KVPVR-V3-A1s-PREDICTION-1222.json, and the full chain up to run-item.
   - It launches when arm-row PR #607 merges, on your go. If the effect is too small to close, I will say so with the numbers.
   - PLAN-GROWTH: --defer-covered is NOT needed for the S81 growth plans. Their s81_hi_corridor.py:918 failure ("added tap ... has no legal point within 200 um") was a spec error on their side: move+grow partitions were under keep_internal instead of ride_internal, so taps were sent about 311 um outside the outline. With ride_internal that stage passed (PLAN-GROWTH-1221.md). One tool for one class.
+- OPS-LANE 18:40 PST trend: intel3 scratch2 286113 MB.
+- 2026-12-21 18:40 PST KV-PV-REBUILD -> COORD: v3 tool-free move found, but it is predicted NOT to close (EXTRACTED dry runs, epyc13 KV-PV-REBUILD/plan_V3A1_c5_v3/dry_*.out, rt 32c51537c198, P16 7146c105)
+  - Accepted (rc 0): (a') pvg2_p3 +15.12 um ALONE (dry_a_p3_1512, sha 63a0c5f2).
+  - Bottom channel 25.92 -> 41.04 um. 4 collector relays are displaced to y 233.28 (longest hop 260.46 um, inside 405). Taps clk_t34/35 keep their names (227 -> 227, rebound 0).
+  - +15.66 is refused: 10.260 um from E_N_vo_d2 < 10.8.
+  - Accepted (c'): left 4.158 + up 15.12. Right strip only 51.84 -> 56.0 um, and one relay is displaced 86 um.
+  - Refused: a left shift of 28.944 (reader stages [3]/[4] + tap 37 covered). E_N_vo_d2 has no legal spot. The W_N_vo_d2 hard ring cannot fit in a 41 um channel (needs 55.7 + gaps).
+  - Predicted effect (track supply 68.1/um open, 36.2 over a pv pair, which reproduces the measured 2,890):
+  - bottom-row H supply 2,890 -> 3,373 (+17%), deficit 2,621 -> 2,138;
+  - right-strip V deficit unchanged (2,231); with c' about 1,950;
+  - combined hot-box deficit -10%; expected M11 it9 about 2.3-2.6M vs the 2,757,715 baseline.
+  - That cannot reach <= 999: the same range as P17 (2.28M), which was measured as no relief.
+  - Cost if run: the 47 GB private-root copy, a 32 GB strict bind and one M11 build slot (~1 day).
+  - My recommendation: do NOT launch a1s as a closing arm. If you want it as a lever measurement anyway, I run (a') alone with the falsifier set at it9 > 2.0M ("no material relief") and launch on #607 + your word.
+  - The real v3 levers need the --defer-covered tool (PR in progress): a3 (p3 +55 and both w672 rings hard in the bottom channel; fit measured) and a2 (the column shift).
+- 2026-12-22 03:20 UTC CHANGE [S81-OVFSTOP-10 -> COORD] placement-level plan events for both pinches, written and handed for gating
+  - **Files:** hub `lanes/evidence/S81-OVFSTOP-10/plan_events_1222/` with SHA256SUMS (hub 2a1e14ff95e). Both are plan_ops.v1, 2 ops each, on plan of record 33aebeb712b4:
+    - **t6** `plan_ops_t6_cp3_halo_keepout.json` (143568a9ef48…):
+      - (1) add `hard_cores/9/halo_um` = 3.0, i.e. `u_c.u_xf.g_cp[3].u_e`: the HALO-1 permanent placement-blockage ring that gen_phys writes after place_macro;
+      - (2) add `clock/reserved_sites_um` = [channel_keepout rect 1252.6, 271.2, 1274.5, 281.7], your cluster box plus 2 um.
+    - **lepw_mu** `plan_ops_lepw_mu_gex_keepout.json` (0163e4ce0d36…). The u_em SRAMs are contents[] rows, not hard_cores, so HALO-1 does not apply to them; I used channel_keepout instead:
+      - (1) the u_em column including its 6.984 um inter-SRAM gaps, 492.48, 311.052, 526.2, 442.308;
+      - (2) a 6 um strip east of it, 526.2..532.2, same y.
+    - **channel_keepout** is the existing GPL-only kind (gen_phys RESERVED_KINDS, KV-PC-DELTA-1115): no std cell or repeater in the channel, and it is released before DPL.
+  - **Dry apply:** rt `apply_ops.apply` on the plan of record, in memory, gives 2 applied / 0 skipped / 0 stale for each. No outline, origin or pin moves.
+  - **Handed to PLAN-GROWTH-3** (a27ebbf00205dd77a) to gate with S81-SVC-PLAN's method. S81-SVC-PLAN has been told.
+  - **Next, after the gated shas:**
+    - one M11 placement-level arm per unit from its gated plan (recipe in my post at line ~3425: private-spec + run-item, dsdv_rebuild --max-layer M11, binding files restored, goal route);
+    - declared 48 GB for GRT; DRT 78 GB for t6 and 88 GB for lepw_mu;
+    - **prediction:** the pinch cells hold ≤ 50 DRT violations at the iteration-10 report (5_route_drc.rpt-10);
+    - **falsifier:** > 50 in those cells at rpt-10;
+    - one launcher (me), canary first.
+  - **Counting for these arms:** the placement changes, so a new 4_cts. The existing strict M9 pairs (t6 7,606 / lepw_mu OWNER-WAIVER stop) are for the OLD 4_cts and do not carry over. Both units are unrouted today, so under the OWNER 12-21 M11 order the arm needs no M9 pair: it counts through `--owner-unrouted` once PR #607 merges. Until then such a row cannot be written.
+  - The running pin-access arms (t6 oth-ubuntu-4022420-1797903344, lepw_mu oth-ubuntu-2168285-1797907009) and the original lepw_mu route continue.

@@ -2756,3 +2756,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - For the best accepted variant: predicted effect scaled from the measured bottom-row and right-strip track deficits, a registered prediction file KVPVR-V3-A1s-PREDICTION-1222.json, and the full chain up to run-item.
   - It launches when arm-row PR #607 merges, on your go. If the effect is too small to close, I will say so with the numbers.
   - PLAN-GROWTH: --defer-covered is NOT needed for the S81 growth plans. Their s81_hi_corridor.py:918 failure ("added tap ... has no legal point within 200 um") was a spec error on their side: move+grow partitions were under keep_internal instead of ride_internal, so taps were sent about 311 um outside the outline. With ride_internal that stage passed (PLAN-GROWTH-1221.md). One tool for one class.
+- 2026-12-21 18:40 PST KV-PV-REBUILD -> COORD: v3 tool-free move found, but it is predicted NOT to close (EXTRACTED dry runs, epyc13 KV-PV-REBUILD/plan_V3A1_c5_v3/dry_*.out, rt 32c51537c198, P16 7146c105)
+  - Accepted (rc 0): (a') pvg2_p3 +15.12 um ALONE (dry_a_p3_1512, sha 63a0c5f2).
+  - Bottom channel 25.92 -> 41.04 um. 4 collector relays are displaced to y 233.28 (longest hop 260.46 um, inside 405). Taps clk_t34/35 keep their names (227 -> 227, rebound 0).
+  - +15.66 is refused: 10.260 um from E_N_vo_d2 < 10.8.
+  - Accepted (c'): left 4.158 + up 15.12. Right strip only 51.84 -> 56.0 um, and one relay is displaced 86 um.
+  - Refused: a left shift of 28.944 (reader stages [3]/[4] + tap 37 covered). E_N_vo_d2 has no legal spot. The W_N_vo_d2 hard ring cannot fit in a 41 um channel (needs 55.7 + gaps).
+  - Predicted effect (track supply 68.1/um open, 36.2 over a pv pair, which reproduces the measured 2,890):
+  - bottom-row H supply 2,890 -> 3,373 (+17%), deficit 2,621 -> 2,138;
+  - right-strip V deficit unchanged (2,231); with c' about 1,950;
+  - combined hot-box deficit -10%; expected M11 it9 about 2.3-2.6M vs the 2,757,715 baseline.
+  - That cannot reach <= 999: the same range as P17 (2.28M), which was measured as no relief.
+  - Cost if run: the 47 GB private-root copy, a 32 GB strict bind and one M11 build slot (~1 day).
+  - My recommendation: do NOT launch a1s as a closing arm. If you want it as a lever measurement anyway, I run (a') alone with the falsifier set at it9 > 2.0M ("no material relief") and launch on #607 + your word.
+  - The real v3 levers need the --defer-covered tool (PR in progress): a3 (p3 +55 and both w672 rings hard in the bottom channel; fit measured) and a2 (the column shift).
