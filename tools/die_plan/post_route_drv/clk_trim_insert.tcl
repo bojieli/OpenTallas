@@ -97,6 +97,8 @@ namespace eval ::s2 {
     variable occ; variable rows; variable rowh
     set blk [ord::get_db_block]; set m [expr {int($nm * [$blk getDbUnitsPerMicron] / 1000.0)}]
     set n_wire 0; set n_net 0
+    set rowset [dict create]; set ry0 [lindex [lindex $rows 0] 0]
+    foreach rw $rows { dict set rowset [lindex $rw 0] 1; if {[lindex $rw 0] < $ry0} { set ry0 [lindex $rw 0] } }
     foreach net [$blk getNets] {
       set nn [$net getName]
       if {[string match clktrim_* $nn]} continue
@@ -107,7 +109,10 @@ namespace eval ::s2 {
         if {$lay ni {M1 M2 M3}} continue
         set x0 [expr {$sx0 - $m}]; set x1 [expr {$sx1 + $m}]; set y0 [expr {$sy0 - $m}]; set y1 [expr {$sy1 + $m}]
         incr n_wire
-        foreach rw $rows { set ry [lindex $rw 0]; if {$ry < $y1 && $ry + $rowh > $y0} { dict lappend occ $ry [list $x0 $x1] } }
+        # rows are rowh apart: walk only the row origins the wire's y range touches (a scan of all rows per segment is O(segments x rows))
+        for {set ry [expr {$ry0 + (($y0 - $rowh - $ry0) / $rowh) * $rowh}]} {$ry < $y1} {incr ry $rowh} {
+          if {$ry + $rowh > $y0 && [dict exists $rowset $ry]} { dict lappend occ $ry [list $x0 $x1] }
+        }
       }
     }
     puts "OT_CLKTRIM keepout ${nm}nm: $n_wire wire shapes of $n_net original clock/reset nets"
