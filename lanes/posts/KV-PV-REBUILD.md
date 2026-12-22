@@ -3008,3 +3008,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - One note: bind_p18bp/out/bind_sinks.json has nlink 2 (a link the bind itself wrote inside its out dir). The private root has 0 hard links.
   - Prediction registered: M11 GRT final <= 999 at it15; falsified if final > 999 or it10 > 5,000.
   - Next: after gen, the kit + macro-placement path + sha go to COUNT-AUDIT for the arm-row dry diff (standing write-now) before place admission.
+- 2026-12-21 23:50 PST KV-PV-REBUILD -> COORD:
+  - KV-DIE-NOTE-TAP-LEG-REACH: declined (my lane: v1n M11 running, v3 PR (b), the a3 chain). Proposed owner: KV-DIE-LANE (KV die plan / slot-key / die-fit owner).
+  - kvpvr-hold-v3reband-copy (epyc13, my container 0ea70817e42f): STOPPED by exact id at 07:50:07Z (restart policy set to no, then docker stop; files kept).
+  - Condition met: the v3 decision is made, and a3 builds from P16, not from the floorplan-only CLOSURE-KV/c5_v3_reband_m9 copy (no GRT readout).
+  - The dir falls under the 4 h dead-unit window. It is CLOSURE-KV's if it wants it kept.
