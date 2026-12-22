@@ -5434,6 +5434,7 @@ def _bound_relay_d(bound):
             if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
 
 
+KIT_PREFLIGHT = True         # die_kit_preflight before the clock tree (kit --no-kit-preflight turns it off)
 BOUND_RENUMBER = None        # die_trial kit / route-netlist --reset-bound-renumber FILE (bound_renumber)
 BOUND_RENUMBER_SCHEMA = "ot_reset_bound_renumber/1"
 BOUND_RENUMBER_TOL_UM = 0.5
@@ -5537,6 +5538,20 @@ def bound_reset_sources(P, bound, renumber=None):
         if a in driver and driver[a][0] != n:
             out[n] = driver[a]
     return out
+
+
+def install_counted_db_shas(P, directory):
+    """DIE-HEAD 12-22 (#756): P._counted_db_shas {type: sha256 of the counted database} read from the --block-metal maps, a source
+    independent of the plan: landing_contract.counted_row_confirmed refuses a counted_db proof whose sha is not here or differs."""
+    shas = {}
+    if directory:
+        import block_metal as BM
+        for tn in P.types:
+            f = BM.find_map(directory, tn)
+            if f:
+                shas[tn] = BM.load_map(f)["odb_sha256"]
+    P._counted_db_shas = shas
+    return shas
 
 
 def install_counted_views(P, view_ok, bound_top=None):
@@ -7471,7 +7486,7 @@ def bay_columns(block_metal):
         f = BM.find_map(block_metal, tn)
         if f is not None:
             d = BM.load_map(f)
-            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.LAYERS})
+            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)})
     return res
 
 
@@ -7551,7 +7566,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 if d_["odb_sha256"] != have:
                     raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
                                      f"({d_['odb_sha256'][:12]}) describe different databases")
-                blk = {L: BM.layer_rects(d_, L) for L in BM.LAYERS}
+                blk = {L: BM.layer_rects(d_, L) for L in BM.map_layers(d_)}
             fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
             for L, v in BO.openings(fm, cells[tn], columns=fcols).items():
                 opens[L] = opens.get(L, []) + v
@@ -7620,10 +7635,18 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
+    install_counted_db_shas(P, block_metal)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
+    if KIT_PREFLIGHT:       # DIE-QC2 12-22: the checks that stopped kits AFTER the clock tree run first; ALL failures at once (--no-kit-preflight)
+        _kit_stage("preflight")
+        import die_kit_preflight
+        pf = die_kit_preflight.run(P, reset=bool(reset_infra), landing=bool(landing_infra))
+        if pf:
+            raise SystemExit(f"KIT_PREFLIGHT: {len(pf)} failures (nothing built; --no-kit-preflight skips this check, TRIAL only): "
+                             + "; ".join(f"{c} {t}: {m}" for c, t, m in pf))
     landing = None
     if landing_infra:
         import landing_route
@@ -8720,6 +8743,8 @@ def main(argv=None):
                         "construction, no tap parity inverters. Default buf")
     k.add_argument("--coarse-um", type=float, default=0.72)
     k.add_argument("--density", type=float, default=0.15, help="die power density W/mm2 for PDNSim")
+    k.add_argument("--no-kit-preflight", action="store_true",
+                   help="skip die_kit_preflight (clock_entry / landing contract / reset trees checked before the clock tree); TRIAL kits only")
     k.add_argument("--tree-json", help="CLKSITE-RESERVE-1115 opt-in: use this stamped tree.json (clksite_stamp_native.py) as the die "
                    "clock tree instead of the built one; the clock kit netlist, placement and tree.json follow it")
     k.add_argument("--island-sites", nargs="+", help="CLOCK-128-R7 opt-in: die_tree_plan.json / ot_clock_sites/1 / "
@@ -8984,6 +9009,7 @@ def main(argv=None):
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
             import clock_free_bays
