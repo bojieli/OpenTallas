@@ -184,6 +184,14 @@ class Banks(unittest.TestCase):
 class ColumnChannel(unittest.TestCase):
     """KV-HGI-WIDE 12-22: opt-in widening of the street after the first head column"""
 
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        R._PINCACHE.clear()
+
+    def tearDown(self):
+        self.d.cleanup()
+
     @staticmethod
     def typ(gap=95.04, W=1494.72):
         hc = []
@@ -198,6 +206,7 @@ class ColumnChannel(unittest.TestCase):
         self.assertAlmostEqual(rec["widen_um"], 47.52)                            # 11 lattice steps, not 44.96
         self.assertGreaterEqual(rec["new_gap_um"], 140.0)
         self.assertAlmostEqual(rec["widen_um"] / H.STEP, round(rec["widen_um"] / H.STEP))
+        self.assertTrue(all(v[1] == 0.0 for v in moves.values()))                 # x only: dy == 0 for every shifted column
 
     def test_no_move_when_wide_enough(self):
         self.assertEqual(H.column_channel_moves(self.typ(gap=142.56), 140.0)[0], {})
@@ -212,6 +221,44 @@ class ColumnChannel(unittest.TestCase):
         self.assertIsNone(H.params_of("kv3_hgi_v8"))                              # strict bank checks stay off for v8
         self.assertIsNotNone(H.channel_params_of("kv3_hgi_v8"))
 
+
+    def _run_main(self, env):
+        t = make(self.root)
+        t["outline_um"] = [1000.0, 864.0]
+        t["hard_cores"].insert(1, dict(inst="head0_e1", outline_um=[216.0, 216.0], origin_um=[518.4, 86.4], pins_file="head.json"))
+        t["hard_cores"][3]["origin_um"] = [750.0, 864.0 - 40.0 - 9.92]          # landing macro east of the street: shifted AND solved
+        (self.root / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v8=t))))
+        os.environ.update(KV_HGILAND_SOLVE_ONLY="1", OT_KVS_TOOLS=str(self.root))
+        os.environ.pop("KV_HGILAND_CHANNEL_UM", None)
+        if env:
+            os.environ["KV_HGILAND_CHANNEL_UM"] = env
+        cwd = os.getcwd()
+        try:
+            os.chdir(self.root)
+            H.main([str(self.root / "plan.json"), str(self.root / "out.json"), str(self.root / "rep.json")])
+        finally:
+            os.chdir(cwd)
+            for k in ("KV_HGILAND_SOLVE_ONLY", "OT_KVS_TOOLS", "KV_HGILAND_CHANNEL_UM"):
+                os.environ.pop(k, None)
+        return t, json.loads((self.root / "out.json").read_text())["partition_types"]["kv3_hgi_v8"], json.loads((self.root / "rep.json.hgiland.json").read_text())
+
+    def test_main_env_off_leaves_the_columns(self):
+        t, out, rec = self._run_main(None)
+        org = {h["inst"]: h["origin_um"] for h in out["hard_cores"]}
+        self.assertEqual(org["head0_e1"], [518.4, 86.4])
+        self.assertNotIn("column_channel", rec["kv3_hgi_v8"])
+
+    def test_main_env_on_shifts_the_columns_and_merges_the_solver_moves(self):
+        t, out, rec = self._run_main("140")
+        org = {h["inst"]: h["origin_um"] for h in out["hard_cores"]}
+        d = rec["kv3_hgi_v8"]["column_channel"]["widen_um"]
+        self.assertAlmostEqual(d, 56.16)                                           # gap 86.4 -> 142.56
+        self.assertEqual(org["head0_e0"], [216.0, 86.4])                           # first column and its landing macro stay
+        self.assertEqual(org["head0_e1"], [round(518.4 + d, 4), 86.4])
+        self.assertAlmostEqual(org["cl_ft2_i"][0], 750.0 + d)                       # shifted with its column
+        self.assertNotEqual(org["cl_ft2_i"][1], 864.0 - 40.0 - 9.92)               # and the solver still moved it in y: both merged
+        self.assertAlmostEqual(rec["kv3_hgi_v8"]["moves"]["head0_e1"][0], d)
+        self.assertEqual(rec["kv3_hgi_v8"]["moves"]["head0_e1"][1], 0.0)
 
 
 if __name__ == "__main__":

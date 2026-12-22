@@ -1682,3 +1682,32 @@ def test_moved_local_reset_tap_is_cleared_to_the_reset_check_margin():
     out = SR.clear_moved_local_taps(old, mapped, rects, 1494.72, 1520.64)
     assert out[0][0] >= 1075.68 + SR.LOCAL_TAP_CLEAR_UM - 1e-6 and out[0][1] == 120.96
     assert out[1] == [120.96, 8.64]                                            # an unmoved tap is untouched (default output unchanged)
+
+
+def _moved_core_types():
+    """two columns; the second moves 56.16 um WEST over a tap that sat in the street (the free map then parks it on the new face)"""
+    import copy
+    t0 = {"outline_um": [1494.72, 1520.64],
+          "hard_cores": [{"inst": "a", "outline_um": [216.0, 216.0], "origin_um": [859.68, 17.28]},
+                         {"inst": "h", "outline_um": [216.0, 216.0], "origin_um": [1162.08, 17.28]}],
+          "reset": {"local_taps_um": [[1160.0, 120.96], [120.96, 8.64]]}}
+    tn = copy.deepcopy(t0)
+    tn["hard_cores"][1]["origin_um"] = [1105.92, 17.28]
+    return t0, tn
+
+
+def test_local_tap_clearance_is_the_reset_check_number():
+    """a fixed number, not a copy of the code: reset_tree CLEAR_UM 4.32 + one 1.08 um site"""
+    assert SR.LOCAL_TAP_CLEAR_UM == 5.4
+    import reset_tree as RT
+    assert abs(SR.LOCAL_TAP_CLEAR_UM - (RT.CLEAR_UM + 1.08)) < 1e-9
+
+
+def test_free_remap_clears_a_moved_local_tap_of_any_family(tmp_path):
+    """the v8 bug: without the call in free_remap the tap sits 0.54 um off the new core face (a mutant without the call fails here).
+    Not an hgi type: the clearance applies to every type that has reset.local_taps_um."""
+    t0, tn = _moved_core_types()
+    SR.free_remap(t0, tn, {}, (1494.72, 1520.64), (1494.72, 1520.64), {}, tmp_path)
+    x, y = tn["reset"]["local_taps_um"][0]
+    assert y == 120.96 and x <= 1105.92 - 5.4 + 1e-6, (x, y)
+    assert tn["reset"]["local_taps_um"][1] == [120.96, 8.64]                        # an unmoved tap is untouched
