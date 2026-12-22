@@ -84,8 +84,8 @@ def refused(txt, rows, word):
 
 def text_checks():
     base = bound()
-    assert K.apply(base, "t", None, LEAF) == (base, None) and K.apply(base, "t", [], LEAF) == (base, None)   # opt-in
-    out, rep = K.apply(base, "t", ROW, LEAF)
+    assert K.apply(base, "t", None, LEAF) == (base, "", None) and K.apply(base, "t", [], LEAF) == (base, "", None)   # opt-in
+    out, mods, rep = K.apply(base, "t", ROW, LEAF)
     assert rep["cycles_changed"] == 0 and rep["rows"][0]["state"] == "applied"
     assert "qfd_dv_s8_rp1_la #(.PRE(2), .PRE_NC(536)) u_u_rp (" in out and "qfd_dv_s8_rp1 u_u_rp" not in out
     got = {b["bank"][len("r8b_strap_r8pad_u_rp_"):]: (b["fixed_before"], b["fixed_after"]) for b in rep["rows"][0]["banks"]}
@@ -98,15 +98,23 @@ def text_checks():
         assert (line == old) == (n not in EARLY)
     assert [x for x in out.splitlines() if "ot_dp_dly_cnt" in x and "module" not in x] == \
         [x for x in base.splitlines() if "ot_dp_dly_cnt" in x]                        # banks and straps untouched
-    assert out.count("module qfd_dv_s8_rp1_la ") == 1
-    out2, rep2 = K.apply(out, "t", ROW, LEAF)                                         # idempotent
-    assert out2 == out and rep2["rows"][0]["state"] == "bound"
+    # the leaf source travels apart.  bind.py reads the bound module's ports (and its leaf instances) from this text by
+    # line pattern; module text appended here gave the kit wrapper of sle_ctl__cla4f6f12f the bound-only pins ck, p1,
+    # tw_we and vtw_we (live replay 12-22).  The two patterns below are bind.py's own (cmd_kit_rtl: bports, leafm).
+    BPORT = r"^\s*(input|output)\s+wire\s+(?:\[(\d+):0\]\s+)?(\w+)"
+    assert re.findall(BPORT, out, re.M) == re.findall(BPORT, base, re.M), "the transform changed the bound module's port list"
+    assert re.findall(r"^\s*module\s+(\w+)", out, re.M) == re.findall(r"^\s*module\s+(\w+)", base, re.M)
+    assert re.findall(BPORT, mods, re.M), "pattern check is blind: the leaf source has no port line it would match"
+    assert "qfd_dv_s8_rp1_la" in rep["leaf_modules"] and rep["leaf_modules"] == K.modules(mods)
+    assert mods.count("module qfd_dv_s8_rp1_la ") == 1
+    out2, mods2, rep2 = K.apply(out, "t", ROW, LEAF)                                         # idempotent
+    assert out2 == out and rep2["rows"][0]["state"] == "bound" and mods2 == mods      # the leaf source also then
     # pre == fixed base: the fixed pad becomes a plain assign
-    o6, r6 = K.apply(base, "t", [dict(inst="u_rp", pre=6)], LEAF)
+    o6, _, r6 = K.apply(base, "t", [dict(inst="u_rp", pre=6)], LEAF)
     assert "assign r8b_strap_r8pad_u_rp_chd_q_1_f = x_fw_i_q[535:0];" in o6 and r6["rows"][0]["nc"] == 536
     assert "ot_dp_dly #(.W(1024), .D(3)) u_r8b_strap_r8pad_u_rp_tw_data_f" in o6
     # nc may take the second chd_q site too (fixed 3 >= pre 2)
-    o8, r8 = K.apply(base, "t", [dict(inst="u_rp", pre=2, nc=1038)], LEAF)
+    o8, _, r8 = K.apply(base, "t", [dict(inst="u_rp", pre=2, nc=1038)], LEAF)
     assert ".PRE_NC(1038)" in o8 and "ot_dp_dly #(.W(502), .D(1)) u_r8b_strap_r8pad_u_rp_chd_q_f" in o8
     # ---- fail closed
     refused(base, [dict(inst="u_nothing", pre=2)], "no instance")
@@ -196,9 +204,7 @@ def sim(base, out, la_text=None, nsets=4, ncyc=400):
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         new = out.replace("module t_bound (", "module t_bound_la (", 1)
-        if la_text is not None:
-            head = new.split("// ---- PAD-LOOKAHEAD leaf form")[0]
-            new = head + la_text
+        new += "\n" + (la_text if la_text is not None else K.apply(base, "t", ROW, LEAF)[1])
         (td / "a.sv").write_text(DLY + base)
         (td / "b.sv").write_text(new)
         (td / "tb.sv").write_text(TB.replace("NSETS", str(nsets)).replace("NCYC", str(ncyc)))
@@ -225,7 +231,7 @@ def main():
     la = (HERE / "pad_lookahead/qfd_dv_s8_rp1_la.sv").read_text()
     assert sim(base, out), "transformed bound module differs from the untransformed one"
     print("bound module, pre 2: equal in every cycle for strap counts all-0, all-DMAX and random mixes: PASS")
-    o3, _ = K.apply(base, "t", [dict(inst="u_rp", pre=3, nc=1038)], LEAF)
+    o3, _, _ = K.apply(base, "t", [dict(inst="u_rp", pre=3, nc=1038)], LEAF)
     assert sim(base, o3, nsets=3), "pre 3 nc 1038 differs"
     print("bound module, pre 3 nc 1038: PASS")
     # MUT 1: the transform forgets to shorten one fixed pad (tw_data stays 9 deep while the leaf holds 2 more)

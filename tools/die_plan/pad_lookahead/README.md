@@ -124,7 +124,9 @@ At PRE 3 the fixed pads lose 3 × 1,587 flops (536 + 27 + 1,024 per stage), so t
 ## Files
 
 * `qfd_dv_s8_rp1_la.sv`: the leaf form. It lives beside the tool because kit source trees are pinned snapshots that
-  predate it and the runtime snapshot carries `tools/` only; the transform appends it to the bound module text.
+  predate it and the runtime snapshot carries `tools/` only. `bind.py kit-rtl` writes it into the kit as
+  `kit_pad_lookahead.sv` and enters its modules in the closure index. It is not appended to the bound module text:
+  bind reads the bound module's ports from that text by line pattern.
 * `../kit_pad_lookahead.py`, `../test_kit_pad_lookahead.py`: transform, fail-closed cases, bound-level simulation,
   mutations.
 * `rtl/test/qwen_dv/s8/tb_rp1_la.sv`, `tools/qwen_dv/run_s8_rp1_la.sh`: leaf bench and its mutants.
@@ -136,4 +138,4 @@ At PRE 3 the fixed pads lose 3 × 1,587 flops (536 + 27 + 1,024 per stage), so t
 ```
 
 in `partition_types["sle_ctl__cla4f6f12f"]` of the plan the kit is generated from. The kit then carries
-`kit_pad_lookahead.json` (which pad stages moved, `cycles_changed: 0`).
+`kit_pad_lookahead.json` (which pad stages moved, `cycles_changed: 0`) and `kit_pad_lookahead.sv` (the leaf form).

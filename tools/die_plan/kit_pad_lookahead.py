@@ -14,8 +14,8 @@ RTL).  For each row, in the private kit copy of the bound module:
 The look-ahead form reads those ports `pre` cycles early and holds the last `pre` stages itself (one kept chain per
 reader, select products registered), so pad + leaf depth per bit = base + count as before: the R8 table, the strap ties,
 the ot_dp_dly_cnt banks (r8_strap_lec), bind_latency and every lane are untouched.  The leaf forms live beside this tool
-(tools/die_plan/pad_lookahead/).  rtl/test/qwen_dv/s8/tb_rp1_la.sv
-proves the leaf form equal to the leaf behind the removed stages in every cycle; test_kit_pad_lookahead.py proves the
+(tools/die_plan/pad_lookahead/); bind.py kit-rtl writes them into the kit as kit_pad_lookahead.sv, a file of its own.
+rtl/test/qwen_dv/s8/tb_rp1_la.sv proves the leaf form equal to the leaf behind the removed stages in every cycle; test_kit_pad_lookahead.py proves the
 transformed text equal to the untransformed one on a bound-shaped module, for every strap count.
 
 Fail closed (PadLookaheadError names the row): an instance or leaf module the text does not carry, a parameter override
@@ -101,11 +101,15 @@ def _wire_width(txt, w):
 
 
 def apply(btxt, tn, rows, leaf_id, base=None):
-    """-> (btxt, report or None).  rows = plan partition_types[T].pad_lookahead; leaf_id(inst) = the bound instance name
-    of an as-built leaf; base = the directory holding the look-ahead leaf sources (default: beside this tool, because a
-    kit source tree is a pinned snapshot that predates them and the runtime snapshot carries tools/ only)."""
+    """-> (btxt, leaf source text, report or None).  rows = plan partition_types[T].pad_lookahead; leaf_id(inst) = the
+    bound instance name of an as-built leaf; base = the directory holding the look-ahead leaf sources (default: beside
+    this tool, because a kit source tree is a pinned snapshot that predates them and the runtime snapshot carries tools/
+    only).  The leaf source is returned apart, never appended to btxt: bind.py reads the bound module's ports and
+    instances from btxt by line pattern, and the ports of an appended module became bound-only pins of the kit wrapper
+    (seen in the live replay of sle_ctl__cla4f6f12f: `ck`, `p1`, `tw_we`, `vtw_we`).  The caller writes it as a kit
+    file of its own (kit_pad_lookahead.sv) and enters its modules (modules(text)) in the closure index."""
     if not rows:
-        return btxt, None
+        return btxt, "", None
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
         raise PadLookaheadError("pad_lookahead must be a list of {inst, pre[, nc]} rows")
     base = Path(base) if base else HERE
@@ -151,6 +155,7 @@ def apply(btxt, tn, rows, leaf_id, base=None):
             if re.sub(r"\s+", "", param or "") != re.sub(r"\s+", "", want[len(L["la"]):]):
                 raise PadLookaheadError(f"{name}: {iname} already has the look-ahead form with other parameters{param}")
             rep["rows"].append(dict(inst=inst, instance=iname, module=fam[0], la_module=L["la"], pre=pre, nc=nc, state="bound"))
+            _leaf_src(append, base, L, name)
             continue
         if param:
             raise PadLookaheadError(f"{name}: {iname} carries a parameter override{param}; only the default form has a look-ahead form")
@@ -216,13 +221,23 @@ def apply(btxt, tn, rows, leaf_id, base=None):
         edits.append((m.start(), m.end(), f"{m.group(1)}{want} {iname} ("))
         for s, e, new in sorted(edits, reverse=True):
             btxt = btxt[:s] + new + btxt[e:]
-        if not re.search(rf"^\s*module\s+{re.escape(L['la'])}\b", btxt, re.M) and L["src"] not in [a[0] for a in append]:
-            src = base / L["src"]
-            if not src.is_file():
-                raise PadLookaheadError(f"{name}: look-ahead leaf source {src} not found")
-            append.append((L["src"], src.read_text()))
+        _leaf_src(append, base, L, name)
         rep["rows"].append(dict(inst=inst, instance=iname, module=fam[0], la_module=L["la"], pre=pre, nc=nc, state="applied",
                                 banks=recs, pad_flop_bits_removed=sum(x["width"] for x in recs) * pre))
-    for rel, text in append:
-        btxt = btxt.rstrip("\n") + f"\n\n// ---- PAD-LOOKAHEAD leaf form, copied from tools/die_plan/{rel}\n" + text
-    return btxt, rep
+    mods = "".join(f"// ---- PAD-LOOKAHEAD leaf form, copied from tools/die_plan/{rel}\n{text.rstrip()}\n\n" for rel, text in append)
+    rep["leaf_modules"] = modules(mods)
+    return btxt, mods, rep
+
+
+def _leaf_src(append, base, L, name):
+    if L["src"] in [a[0] for a in append]:
+        return
+    src = base / L["src"]
+    if not src.is_file():
+        raise PadLookaheadError(f"{name}: look-ahead leaf source {src} not found")
+    append.append((L["src"], src.read_text()))
+
+
+def modules(text):
+    """module names defined in a leaf source text (comments stripped)"""
+    return re.findall(r"^\s*module\s+(\w+)", re.sub(r"//[^\n]*", "", text), re.M)

@@ -9018,7 +9018,7 @@ def cmd_kit_rtl(a):
         # form holds the last `pre` stages of the R8 pad in front of it (one kept chain per reader, select products
         # registered); pad + leaf depth per bit unchanged, 0 added cycles (kit_pad_lookahead.py); absent = byte-identical
         import kit_pad_lookahead
-        btxt, kit_pl_rep = kit_pad_lookahead.apply(btxt, tn, t.get("pad_lookahead"), lambda inst: short_id("u_" + sv_id(inst), 90))
+        btxt, kit_pl_mods, kit_pl_rep = kit_pad_lookahead.apply(btxt, tn, t.get("pad_lookahead"), lambda inst: short_id("u_" + sv_id(inst), 90))
     except ValueError as exc:
         raise BindError(f"kit-rtl {tn}: {exc}") from exc
     bports = [(m.group(1), int(m.group(2)) + 1 if m.group(2) else 1, m.group(3)) for m in
@@ -9302,6 +9302,11 @@ def cmd_kit_rtl(a):
         for m in kit_wrap_srcs:
             idx[m] = [str(wf.resolve())]
         leafm = sorted(set(leafm) | {x["base"] for x in kit_param_wraps})
+    if kit_pl_rep:      # SLE-CTL-RTL: the look-ahead leaf forms are a kit file of their own; the closure takes them from it
+        pf = kd / "kit_pad_lookahead.sv"
+        pf.write_text(kit_pl_mods)
+        for m in kit_pl_rep["leaf_modules"]:
+            idx[m] = [str(pf.resolve())]
     if kit_soft_clones:  # KV-HG-SPLIT-1: master = exact renamed text of the one non-sim definition of its base
         def _clone_base(m):
             fs = sorted({str(Path(f).resolve()) for f in idx.get(m, []) if not SIM_FILE.search(str(f))})
