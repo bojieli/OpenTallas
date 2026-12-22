@@ -89139,3 +89139,4 @@ intel3: ok
 - OPS-LANE 22:31 PST trend: epyc10 scratch2 583717 MB (floor 50 GB), epyc14 scratch2 1150211 MB (floor 150 GB).
 - OPS-LANE 22:31 PST trend: intel3 scratch2 570921 MB.
 - 2026-12-21 22:32 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797921153 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 22:35 PST epyc13 canary 256 MB dsync: .350600600 s
