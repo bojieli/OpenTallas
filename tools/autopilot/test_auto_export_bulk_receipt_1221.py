@@ -84,6 +84,12 @@ def test_a_partial_pass_reports_what_is_left_for_the_next_pass(tmp_path, monkeyp
     assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and not r["odb_ok"]
 
 
+def put_part(dest, f, data):
+    p = Path(AE.part_path(str(dest), f))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+
+
 # ---- copy_bulk: resumable and bounded (real ssh shim, real files)
 @pytest.fixture
 def shim(tmp_path, monkeypatch):
@@ -107,17 +113,17 @@ def src_file(tmp_path, size=3_000_000):
 
 def test_a_part_resumes_where_it_stopped_and_only_the_rest_is_streamed(tmp_path, shim):
     d, f, dest, h = src_file(tmp_path)
-    (dest / "6_final.odb.rtxpart").write_bytes(f.read_bytes()[:1_000_000])                       # a pass that was cut after 1 MB
+    put_part(dest, "6_final.odb", f.read_bytes()[:1_000_000])                       # a pass that was cut after 1 MB
     assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == ""
-    assert (dest / "6_final.odb").read_bytes() == f.read_bytes() and not (dest / "6_final.odb.rtxpart").exists()
+    assert (dest / "6_final.odb").read_bytes() == f.read_bytes() and not Path(AE.part_path(str(dest), "6_final.odb")).exists()
     assert "tail -c +1000001 " in shim.read_text()                                                  # the source was asked for the rest only
 
 
 def test_a_bad_part_is_dropped_and_the_next_try_starts_clean(tmp_path, shim):
     d, f, dest, h = src_file(tmp_path)
-    (dest / "6_final.odb.rtxpart").write_bytes(b"garbage" * 1000)
+    put_part(dest, "6_final.odb", b"garbage" * 1000)
     err = AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), tries=1, shas={"6_final.odb": h})
-    assert "sha mismatch" in err and not (dest / "6_final.odb.rtxpart").exists() and not (dest / "6_final.odb").exists()
+    assert "sha mismatch" in err and not Path(AE.part_path(str(dest), "6_final.odb")).exists() and not (dest / "6_final.odb").exists()
     assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == "" and sha(dest / "6_final.odb") == h
 
 
@@ -243,3 +249,146 @@ def test_finish_applies_the_bulk_receipts_of_an_already_done_unit(tmp_path, monk
     run_finish(tmp_path, monkeypatch, L, dict(key="k1", ok=True, bulk_done=True))
     assert "bulk_pending" not in L["units"]["k1"]
     assert not json.loads((tmp_path / "pending_rtx.json").read_text())                                      # the unit left pending_rtx.json
+
+
+# ---- review of #606: B1 clean EOF then late exit, B2 sub-directories, B3 the archiver, S1-S6
+def lingering_shim(tmp_path, monkeypatch, linger=0.6):
+    """a transport that closes its stdout when the command ends and exits LATER, as an ssh client does (the plain shim exec's, so EOF and exit coincide)"""
+    s = tmp_path / "ssh_linger.sh"
+    s.write_text('#!/bin/sh\nshift\nsh -c "$1"\nexec 1>&-\nsleep %s\n' % linger)
+    s.chmod(s.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setattr(AE, "SSH", [str(s)])
+
+
+def test_b1_a_client_that_closes_stdout_before_it_exits_is_not_killed(tmp_path, monkeypatch):
+    lingering_shim(tmp_path, monkeypatch)
+    d, f, dest, h = src_file(tmp_path, 300_000)
+    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == "" and sha(dest / "6_final.odb") == h
+
+
+def test_b1_over_a_real_ssh_client(tmp_path, monkeypatch):
+    """a real OpenSSH client against a private `sshd -i` of this user (ProxyCommand; throwaway keys; nothing listens, no host contacted)"""
+    import shutil as sh
+    sshd = "/usr/sbin/sshd"
+    if not (os.path.exists(sshd) and sh.which("ssh") and sh.which("ssh-keygen")):
+        pytest.skip("no ssh / sshd / ssh-keygen here")
+    import subprocess as sp
+    monkeypatch.setenv("OT_TEST_FLEET_OK", "1")        # the conftest fleet guard stubs every real `ssh`; this one reaches only a private sshd of this user over a ProxyCommand
+    K = tmp_path / "ssh"
+    K.mkdir(mode=0o700)
+    for name in ("hostkey", "userkey"):
+        sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(K / name)], check=True)
+    (K / "ak").write_text((K / "userkey.pub").read_text())
+    (K / "ak").chmod(0o600)
+    (K / "cfg").write_text("HostKey %s/hostkey\nAuthorizedKeysFile %s/ak\nUsePAM no\nStrictModes no\nPidFile none\nPasswordAuthentication no\nLogLevel ERROR\n" % (K, K))
+    ssh = ["ssh", "-F", "none", "-o", "ProxyCommand=%s -i -e -f %s/cfg" % (sshd, K), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "IdentitiesOnly=yes",
+           "-i", str(K / "userkey"), "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20"]
+    probe = sp.run(ssh + ["loopback", "echo ok"], capture_output=True, text=True, timeout=30)
+    if probe.returncode:
+        pytest.skip("the private sshd transport does not start here: " + probe.stderr[-120:])
+    monkeypatch.setattr(AE, "SSH", ssh)
+    d, f, dest, h = src_file(tmp_path, 3_000_000)
+    for i in range(5):                                                                              # the race is a millisecond wide: not once
+        for x in dest.iterdir():
+            sh.rmtree(x) if x.is_dir() else x.unlink()
+        assert AE.copy_bulk("loopback", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == ""
+    assert sha(dest / "6_final.odb") == h
+
+
+def test_b1_a_client_that_never_exits_after_eof_is_killed_after_the_wait(tmp_path, monkeypatch):
+    lingering_shim(tmp_path, monkeypatch, linger=30)
+    monkeypatch.setattr(AE, "RTX_BULK_EOF_WAIT_S", 1.0)
+    d, f, dest, h = src_file(tmp_path, 1000)
+    t0 = time.time()
+    err = AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), tries=1, shas={"6_final.odb": h})
+    assert time.time() - t0 < 20 and err.startswith("source rc")                                      # killed, not waited for 30 s
+
+
+def test_b2_a_file_with_a_directory_in_its_name_lands(tmp_path, shim):
+    d = tmp_path / "src"
+    (d / "views").mkdir(parents=True)
+    data = os.urandom(5000)
+    (d / "views" / "x_tt.lib").write_bytes(data)
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    h = hashlib.sha256(data).hexdigest()
+    assert AE.copy_bulk("h", str(d), ["views/x_tt.lib"], str(dest), shas={"views/x_tt.lib": h}) == "" and (dest / "views" / "x_tt.lib").read_bytes() == data
+
+
+def test_b3_parts_live_where_the_archiver_does_not_look(tmp_path, shim, monkeypatch):
+    monkeypatch.setattr(AE, "RTX_BULK_STALL_S", 1.0)
+    d = tmp_path / "src"
+    d.mkdir()
+    os.mkfifo(d / "6_final.odb")
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), tries=1, budget_s=15, shas={"6_final.odb": "0" * 64})
+    assert "partial" in AE.PARTDIR and not list(dest.glob("*.part*")) and not list(dest.glob("*rtxpart*"))
+    (tmp_path / "two").mkdir()
+    d2, f2, dest2, h2 = src_file(tmp_path / "two", 100_000)
+    put_part(dest2, "6_final.odb", f2.read_bytes()[:5000])
+    assert (dest2 / AE.PARTDIR).is_dir() and not [x for x in dest2.iterdir() if x.name != AE.PARTDIR]
+
+
+def test_b3_a_finished_file_the_archiver_moved_away_still_counts_as_done(tmp_path, shim):
+    d, f, dest, h = src_file(tmp_path, 200_000)
+    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == ""
+    (dest / "6_final.odb").unlink()                                                                  # ot-local-archive-hourly: verified on AGIdock, deleted here
+    assert AE.bulk_file_done(str(dest), "6_final.odb", h) and AE.bulk_file_done(str(dest), "6_final.odb") is True
+    shim.unlink(missing_ok=True)
+    assert AE.copy_bulk("h", str(d), ["6_final.odb"], str(dest), shas={"6_final.odb": h}) == "" and not shim.exists()          # nothing is streamed again
+    assert not AE.bulk_file_done(str(dest), "6_final.odb", "0" * 64)                                  # a record of other bytes does not count
+
+
+def test_s1_a_replayed_receipt_counts_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "say", lambda *a: None)
+    u = unit_done()
+    rcpt = dict(ok=True, bulk_left=["6_final.odb"], progress=False)
+    rcpt["pass"] = "p1"
+    for _ in range(8):
+        AE.apply_bulk_receipt(u, rcpt)
+    assert u["bulk_tries"] == 1 and u["bulk_pending"] == ["6_final.odb"]
+
+
+def test_s3_only_passes_without_progress_count(monkeypatch):
+    monkeypatch.setattr(AE, "say", lambda *a: None)
+    u = unit_done()
+    for i in range(AE.RTX_BULK_TRIES * 2):
+        AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": True, "pass": "p%d" % i})
+    assert u["bulk_pending"] == ["6_final.odb"] and u["bulk_tries"] == 0                           # a slow link that advances is never given up
+    for i in range(AE.RTX_BULK_TRIES):
+        AE.apply_bulk_receipt(u, {"ok": True, "bulk_left": ["6_final.odb"], "progress": False, "pass": "q%d" % i})
+    assert "bulk_pending" not in u and u["bulk_lost"] == ["6_final.odb"]
+
+
+def test_s3_a_pass_that_advanced_says_so_in_its_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "RTX_BULK_BUDGET_S", 0.0)                                              # no time at all: no progress
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["6_final.odb"]))
+    assert r["receipts"][-1]["bulk_left"] == ["6_final.odb"] and r["receipts"][-1]["progress"] is False and r["receipts"][-1]["pass"]
+
+
+def test_s4_a_missing_source_fails_fast_without_retry_or_sleep(tmp_path, shim, monkeypatch):
+    slept = []
+    monkeypatch.setattr(AE.time, "sleep", lambda s_: slept.append(s_))
+    d = tmp_path / "src"
+    d.mkdir()
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    err = AE.copy_bulk("h", str(d), ["a.odb", "b.odb", "c.odb"], str(dest), shas={})
+    assert err.startswith("source gone") and slept == []
+    assert shim.read_text().count("tail -c") == 3                                                    # once per file, no retries
+    assert not list((dest / AE.PARTDIR).glob("*.part")) if (dest / AE.PARTDIR).exists() else True     # no empty part left
+
+
+def test_s2_an_edited_kit_binding_file_lands_as_it_is_with_the_hub_shas_in_the_unit(tmp_path, monkeypatch):
+    r = pull(tmp_path, monkeypatch, pre_indexed=True, unit_extra=dict(bulk_pending=["config.mk"]),
+             after_hash=lambda kit, base, sod: (kit / "config.mk").write_text("edited by a lane\n"))
+    assert (r["dest"] / "config.mk").read_text() == "edited by a lane\n" and r["receipts"][-1].get("bulk_done") is True
+
+
+def test_s6_a_database_edited_after_the_hash_is_not_stored_by_the_bulk_copy(tmp_path, monkeypatch):
+    def edit(kit, base, sod):
+        (base / "6_final.odb").write_bytes(b"XDB" * 100000)
+    r = pull(tmp_path, monkeypatch, after_hash=edit)
+    assert r["row"] and not (r["dest"] / "6_final.odb").exists()                                      # the hub's sha is checked in the pull itself
+    assert "6_final.odb" in r["receipts"][-1]["bulk_left"] and any("sha mismatch" in x for x in r["said"])

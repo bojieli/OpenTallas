@@ -35,7 +35,7 @@ Never modifies or deletes an existing archive file: new units only, <unit>.parti
   auto_export.py rtx-pull [--hub intel2]                                        (rtx-pro)
   auto_export.py view-packs                                                     (hub; started by finish(), one at a time)
 """
-import argparse, signal, collections, concurrent.futures, threading, datetime, fcntl, hashlib, inspect, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, uuid, select, signal, collections, concurrent.futures, threading, datetime, fcntl, hashlib, inspect, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
@@ -148,53 +148,107 @@ def mark_lost(key, why, path=None):
         f.write('%s  # %s\n' % (key, why))
 
 
-RTX_BULK_BUDGET_S = float(os.environ.get('OT_RTX_BULK_BUDGET_S', 3 * 3600))    # TOOLFIX-K: one unit's bulk copy per pass; a partial file resumes in the next pass
+RTX_BULK_BUDGET_S = float(os.environ.get('OT_RTX_BULK_BUDGET_S', 3 * 3600))    # TOOLFIX-K: ONE copy_bulk CALL (one directory group of one unit, main or kit binding part) per pass; a partial file resumes in the next pass
 RTX_BULK_STALL_S = float(os.environ.get('OT_RTX_BULK_STALL_S', 600))          # no byte for this long: the stream is killed (a 0.27 MB/s copy is slow, a silent one is dead)
-RTX_BULK_TRIES = int(os.environ.get('OT_RTX_BULK_TRIES', 6))                  # passes after which the hub gives a unit's unfinished bulk up (bulk_lost)
+RTX_BULK_TRIES = int(os.environ.get('OT_RTX_BULK_TRIES', 6))                  # passes WITHOUT progress after which the hub gives a unit's unfinished bulk up (bulk_lost)
+RTX_BULK_EOF_WAIT_S = float(os.environ.get('OT_RTX_BULK_EOF_WAIT_S', 60))     # after a clean end of file the ssh client gets this long to exit by itself (it closes stdout first)
+# Parts and the record of finished files live in a directory whose name holds 'partial': the local archiver (ot-local-archive-hourly) and signed_compress skip such directories, so an idle
+# part is never uploaded under its part name, and the done record is never taken away.
+PARTDIR = '.rtx-partial'
+
+
+def part_path(dest, f):
+    return os.path.join(dest, PARTDIR, f.replace('/', '__') + '.part')
+
+
+def read_done(dest):
+    """{file name: sha256 it landed with} of the bulk files finished in this unit (kept, because the local archiver moves a finished file to AGIdock and deletes it here)"""
+    try:
+        with open(os.path.join(dest, PARTDIR, 'done.json')) as fh:
+            got = json.load(fh)
+        return got if isinstance(got, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def mark_done(dest, f, sha):
+    d = os.path.join(dest, PARTDIR)
+    os.makedirs(d, exist_ok=True)
+    rec = read_done(dest)
+    rec[f] = sha
+    tmp = os.path.join(d, 'done.json.tmp')
+    with open(tmp, 'w') as fh:
+        json.dump(rec, fh, sort_keys=True)
+    os.replace(tmp, os.path.join(d, 'done.json'))
 
 
 def bulk_file_done(dest, f, sha=None):
-    """a bulk file that is complete in the unit: its sha256 equals the hub's, or (no sha known: a deferred kit binding file) it exists"""
+    """a bulk file that is complete in the unit: recorded as finished with the hub's sha (the archiver may have moved it since), or its sha256 equals the hub's, or (no sha known:
+    a deferred kit binding file) it is there or was recorded"""
+    rec = read_done(dest)
     if sha:
-        return stored_sha(dest, f) == sha
-    return os.path.lexists(os.path.join(dest, f))
+        return rec.get(f) == sha or stored_sha(dest, f) == sha
+    return f in rec or os.path.lexists(os.path.join(dest, f))
+
+
+def bulk_progress(dest, files, shas):
+    """(finished files, bytes in parts): what a pass changed shows in the difference"""
+    n = sum(1 for f in files if bulk_file_done(dest, f, shas.get(f)))
+    b = 0
+    for f in files:
+        try:
+            b += os.path.getsize(part_path(dest, f))
+        except OSError:
+            pass
+    return n, b
 
 
 def copy_bulk_file(host, src_path, dest, f, sha, deadline, stall_s):
-    """one bulk file host -> dest/f, RESUMABLE: bytes append to dest/f.rtxpart from the part's size (`tail -c +N` on the source), the sha256 is checked against the hub's before the
-    rename; a wrong sha deletes the part (the source changed or the part is bad: next try starts again).  Bounded: `deadline` (epoch) and a stall of stall_s without a byte kill the ssh
-    and keep the part.  -> '' | error text"""
-    part = os.path.join(dest, f + '.rtxpart')
+    """one bulk file host -> dest/f, RESUMABLE: bytes append to <dest>/.rtx-partial/<f>.part from the part's size (`tail -c +N` on the source), the sha256 is checked against the hub's
+    before the rename; a wrong sha deletes the part (the source changed or the part is bad: next try starts again).  Bounded: `deadline` (epoch) and a stall of stall_s without a byte kill
+    the ssh and keep the part.  A directory in the file name is created.  A finished file is recorded (done.json).  -> '' | error text ('source gone' when the source has no such file)"""
     final = os.path.join(dest, f)
-    if sha and os.path.lexists(final) and stored_sha(dest, f) != sha:
-        os.unlink(final)                                      # a truncated file of an old tar stream or an edited one: replaced below
-    if os.path.lexists(final) and (not sha or stored_sha(dest, f) == sha):
+    if bulk_file_done(dest, f, sha):
         return ''
+    if sha and os.path.lexists(final):
+        os.unlink(final)                                      # not the hub's bytes (a truncated file of an old tar stream, an edited one): replaced below
+    part = part_path(dest, f)
+    os.makedirs(os.path.dirname(part), exist_ok=True)
+    os.makedirs(os.path.dirname(final), exist_ok=True)
     off = os.path.getsize(part) if os.path.isfile(part) else 0
     proc = subprocess.Popen(SSH + [host, 'nice -n 10 tail -c +%d %s' % (off + 1, shlex.quote(src_path))], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                            start_new_session=True)       # own process group: a kill reaches the shell and the tail behind the ssh, not only the ssh
-    import select
-    last, err = time.time(), ''
+                            start_new_session=True)       # own process group: a kill reaches the shell (and the tail behind it where they are local), not only the ssh
+    last, err, clean, out, got = time.time(), '', False, None, off
     try:
-        with open(part, 'ab') as out:
-            while True:
-                now = time.time()
-                if now > deadline:
-                    err = 'budget exhausted (%s kept at %d bytes)' % (f, out.tell())
-                    break
-                if now - last > stall_s:
-                    err = 'stalled %d s (%s kept at %d bytes)' % (int(now - last), f, out.tell())
-                    break
-                ready, _, _ = select.select([proc.stdout], [], [], min(5.0, max(0.1, deadline - now)))
-                if not ready:
-                    continue
-                chunk = os.read(proc.stdout.fileno(), 1 << 22)
-                if not chunk:
-                    break
-                out.write(chunk)
-                last = time.time()
+        while True:
+            now = time.time()
+            if now > deadline:
+                err = 'budget exhausted (%s kept at %d bytes)' % (f, got)
+                break
+            if now - last > stall_s:
+                err = 'stalled %d s (%s kept at %d bytes)' % (int(now - last), f, got)
+                break
+            ready, _, _ = select.select([proc.stdout], [], [], min(5.0, max(0.1, deadline - now)))
+            if not ready:
+                continue
+            chunk = os.read(proc.stdout.fileno(), 1 << 22)
+            if not chunk:
+                clean = True                                  # end of file: the stream is complete, the client is only about to exit
+                break
+            if out is None:
+                out = open(part, 'ab')                        # created with the first byte: a missing source leaves no empty part
+            out.write(chunk)
+            got += len(chunk)
+            last = time.time()
     finally:
-        if err or proc.poll() is None:
+        if out is not None:
+            out.close()
+        if clean:
+            try:
+                proc.wait(timeout=RTX_BULK_EOF_WAIT_S)       # an ssh client closes stdout a moment BEFORE it exits: never kill it for that
+            except subprocess.TimeoutExpired:
+                pass
+        if proc.poll() is None:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except OSError:
@@ -203,22 +257,28 @@ def copy_bulk_file(host, src_path, dest, f, sha, deadline, stall_s):
         rc = proc.wait()
     if err:
         return err
+    if rc == 1 and got == off:
+        return 'source gone (%s)' % f                          # tail: No such file (ssh itself says 255)
     if rc:
         return 'source rc %s (%s)' % (rc, f)
-    if sha and stored_sha(dest, f + '.rtxpart') != sha:
+    landed = stored_sha(os.path.dirname(part), os.path.basename(part))
+    if sha and landed != sha:
         os.unlink(part)
         return 'sha mismatch after resume (%s: part dropped, next pass restarts)' % f
     os.replace(part, final)
+    mark_done(dest, f, sha or landed)
     return ''
 
 
 def copy_bulk(host, d, fs, dest, tries=3, wait=30, shas=None, budget_s=None):
-    """TOOLFIX-K: one bulk group (routed database, DEF, SPEF, ...) host -> dest, file by file, RESUMABLE and BOUNDED (copy_bulk_file).  A failed stream is repeated at once from where it
-    stopped (the source is deleted soon after its job ends); a budget or stall error is not repeated: the part stays for the next pass.  -> '' or the last error."""
+    """TOOLFIX-K: one bulk group (routed database, DEF, SPEF, ...) host -> dest, file by file, RESUMABLE and BOUNDED (copy_bulk_file); the budget is for this CALL.  A failed stream is repeated
+    at once from where it stopped (the source is deleted soon after its job ends); a budget / stall error is not repeated (the part stays for the next pass) and a source that has no such file
+    is not retried or waited for.  -> '' or the last error."""
     shas = shas or {}
     deadline = time.time() + (RTX_BULK_BUDGET_S if budget_s is None else budget_s)
-    err = ''
+    last = ''
     for f in fs:
+        e = ''
         for n in range(tries):
             if n:
                 time.sleep(wait)
@@ -226,16 +286,13 @@ def copy_bulk(host, d, fs, dest, tries=3, wait=30, shas=None, budget_s=None):
                 e = copy_bulk_file(host, os.path.join(d, f), dest, f, shas.get(f), deadline, RTX_BULK_STALL_S)
             except Exception as exc:       # noqa: BLE001
                 e = str(exc)
-            if not e:
+            if not e or e.startswith(('budget', 'stalled', 'source gone')) or time.time() > deadline:
                 break
-            err = e
-            if e.startswith(('budget', 'stalled')) or time.time() > deadline:
+        if e:
+            last = e
+            if e.startswith('budget') or time.time() > deadline:
                 break
-        else:
-            continue
-        if err.startswith('budget') or time.time() > deadline:
-            break
-    return err if any(not bulk_file_done(dest, f, shas.get(f)) for f in fs) else ''
+    return last if any(not bulk_file_done(dest, f, shas.get(f)) for f in fs) else ''
 
 
 def pending_lost(path=None):
@@ -2114,18 +2171,28 @@ def apply_spool_triage(L, cands, rows=None):
 
 
 def apply_bulk_receipt(u, d, count=True):
-    """TOOLFIX-K: the bulk state a receipt carries -> the unit: bulk_left keeps the unit in pending_rtx.json (bulk_pending, counted in bulk_tries, given up after RTX_BULK_TRIES
-    passes as lost), bulk_done / bulk_lost clear it.  A receipt without a bulk key (an older pull) changes nothing."""
+    """TOOLFIX-K: the bulk state a receipt carries -> the unit: bulk_left keeps the unit in pending_rtx.json (bulk_pending); a pass WITHOUT progress counts in bulk_tries (a pass that
+    finished a file or received bytes resets it), RTX_BULK_TRIES such passes give the bulk up as lost; a receipt is applied once (its `pass` id is remembered: finish() replays a batch
+    whenever an AGIdock INDEX append of it failed); bulk_done / bulk_lost clear it.  A receipt without a bulk key (an older pull) changes nothing."""
+    pid = d.get('pass')
     if d.get('bulk_done'):
         u.pop('bulk_pending', None)
+        u.pop('bulk_tries', None)
     elif d.get('bulk_lost'):
         u.pop('bulk_pending', None)
         u['bulk_lost'] = list(d['bulk_lost'])
     elif d.get('bulk_left'):
         u['bulk_pending'] = list(d['bulk_left'])
-        u['bulk_tries'] = u.get('bulk_tries', 0) + (1 if count else 0)
-        if u['bulk_tries'] >= RTX_BULK_TRIES:
-            say('rtx bulk %s/%s given up after %d passes (%s)' % (u.get('die'), u.get('unit'), u['bulk_tries'], ', '.join(u['bulk_pending'][:4])))
+        if pid and pid == u.get('bulk_last_pass'):
+            return                                              # the same receipt again
+        if pid:
+            u['bulk_last_pass'] = pid
+        if d.get('progress'):
+            u['bulk_tries'] = 0
+        elif count:
+            u['bulk_tries'] = u.get('bulk_tries', 0) + 1
+        if u.get('bulk_tries', 0) >= RTX_BULK_TRIES:
+            say('rtx bulk %s/%s given up after %d passes without progress (%s)' % (u.get('die'), u.get('unit'), u['bulk_tries'], ', '.join(u['bulk_pending'][:4])))
             u['bulk_lost'] = u.pop('bulk_pending')
 
 
@@ -3638,18 +3705,21 @@ def rtx_pull(a):
     def run_bulk(u, k, dest, bulk_files, soft_names):
         """the bulk groups of a unit whose INDEX row is written: database groups first, the kit binding files a group of their own, each file resumable; a failure is logged and
         reported (bulk_left / bulk_lost), never uncounts.  Sends its own receipt at the end."""
+        names = [f for fs in bulk_files.values() for f in fs]
+        shas_of = {f: (None if f in soft_names else u['shas'].get(f)) for f in names}
+        before = bulk_progress(dest, names, shas_of)
         for d, fs in sorted(bulk_files.items(), key=lambda g: not any(f.endswith('.odb') for f in g[1])):
             fs = [f for f in fs if not bulk_file_done(dest, f, None if f in soft_names else u['shas'].get(f))]
             if not fs:
                 continue
             main, soft = [f for f in fs if f not in soft_names], [f for f in fs if f in soft_names]
-            for part_files, tries in ((main, 3), (soft, 1)):
+            for part_files, tries, hashed in ((main, 3, True), (soft, 1, False)):         # the kit binding files are live kit files: no hub sha (an edited one lands as it is)
                 if not part_files:
                     continue
-                err = copy_bulk(u['host'], d, part_files, dest, tries=tries, shas=u['shas'])
+                err = copy_bulk(u['host'], d, part_files, dest, tries=tries, shas=u['shas'] if hashed else {})
                 say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
         left = [f for fs in bulk_files.values() for f in fs if not bulk_file_done(dest, f, None if f in soft_names else u['shas'].get(f))]
-        rep_ = dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')))
+        rep_ = dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')), **{'pass': uuid.uuid4().hex})     # pass: the hub counts a receipt once, whatever replays it
         if not left:
             rep_['bulk_done'] = True
         else:
@@ -3659,6 +3729,7 @@ def rtx_pull(a):
                 say('rtx bulk %s LOST (source gone on %s: %s)' % (k, u['host'], gone[0]))
             else:
                 rep_['bulk_left'] = left
+                rep_['progress'] = bulk_progress(dest, names, shas_of) != before        # a finished file or new bytes: not a failed pass
         reports.append(rep_)
         with rcpt_lock:
             send_receipts(a.hub, reports)
