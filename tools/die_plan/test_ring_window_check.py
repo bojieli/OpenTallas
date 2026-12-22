@@ -242,6 +242,17 @@ class Main(unittest.TestCase):
         self.put({"p1": dict(A=5, d_lo=0, d_hi=0)})                           # IN with default guards, OUT with HI 4
         self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 1)
 
+    def test_wreg_column_shifts_k_by_one(self):
+        # A=3, d=0.5T: L = (K+3)T + .5T; K_eff 0 -> 3.5T = edge (needs ap): use d=0.1T -> 3.1T IN; K_eff 1 -> 4.1T OUT_HIGH
+        hdr = ("port", "ring_depth", "ring_k", "wreg")
+        self.put({"p1": dict(A=3, d_lo=0.1 * T, d_hi=0.1 * T)})
+        write_tsv(self.tsv, [("p1", 4, 1, 1)], header=hdr)                   # tie 1, wreg 1 -> K_eff 0 -> IN
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 0)
+        write_tsv(self.tsv, [("p1", 4, 1, 0)], header=hdr)                   # same tie, no wreg -> K_eff 1 -> OUT
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 1)
+        write_tsv(self.tsv, [("p1", 4, 1, 2)], header=hdr)                   # illegal wreg
+        self.assertEqual(main_rc(self.tsv, self.lag, 1)[0], 2)
+
     def test_bad_cli_numbers(self):
         write_tsv(self.tsv, [("p1", 4, 0)])
         self.put({"p1": self.GOOD})
