@@ -33,7 +33,7 @@ ALL_LAYERS = ("M1", "M2", "M3") + LAYERS
 UPPER = ("M10", "M11", "M12", "M13")                      # stack13 layers above M9: map them with --layers when a block routes there
 HORIZ = {"M2", "M4", "M6", "M8", "M10", "M12"}            # preferred directions (M1/M3/M5/M7/M9/M11/M13 vertical)
 PITCH = {"M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80,
-         "M10": 124, "M11": 124, "M12": 720, "M13": 720}  # nm, track pitch = cross bin
+         "M10": 124, "M11": 124, "M12": 720, "M13": 720}  # nm, track pitch = cross bin (M10-M13: stack13.py STACK13 table, M12/M13 thick pitch 720 nm)
 GAP_NM = 200
 BIG_BINS = 8                                              # a shape wider than this many bins is kept as itself
 CLASSES = ("signal", "pg", "macro", "pin")
@@ -537,7 +537,7 @@ def load_raw(path):
         n = int.from_bytes(fh.read(8), "little")
         hdr = json.loads(fh.read(n))
         out = {}
-        for L in LAYERS:
+        for L in hdr["layers"]:                       # the layers the file was written with (--layers M4..M13 maps keep M10-M13)
             v = []
             for cnt in hdr["layers"][L]:
                 a = array.array("i")
