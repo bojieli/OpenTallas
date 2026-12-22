@@ -87128,3 +87128,13 @@ The stray auto-export spool entry is NOT a signoff.py bug: signoff.py honours OT
 - OPS-LANE 18:23 PST trend: epyc10 scratch2 606969 MB (floor 50 GB), epyc14 scratch2 1663847 MB (floor 150 GB).
 - 2026-12-21 18:24 PST RESULT [AUTO-CLOSE stage2_queue, tolerant-swine] dp_col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea: FAILED: clock: RESTORE: the step's database has 398 shorts (short scan FAIL); pads: RESTORE: the step's database has 631 shorts (short scan FAIL); setup: RESTORE: the step's database has 1 shorts (short scan FAIL) (53 setup ends, 5544 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -398.81, "setup_ends_below_gate": 53, "internal_hold_wns_ps": -222.84, "internal_hold_ends": 5544, "port_hold_ends_parent": 3219, "passed": false} | final {"tt_wns_ps": -398.81, "setup_ends_below_gate": 53, "internal_hold_wns_ps": -222.84, "internal_hold_ends": 5544, "port_hold_ends_parent": 3219, "passed": false} | steps: setup -> RESTORE: the step's database has 1 shorts (short scan FAIL); clock -> RESTORE: the step's database has 398 shorts (short scan FAIL); pads -> RESTORE: the step's database has 631 shorts (short scan FAIL); register -> register stage needed on 53 setup ends; newest pre-route stage database: None (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea/s2close/S2CLOSE.json)
 - 2026-12-21 18:24 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 184G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 92% 593G; epyc7 53% 3.5T; intel3 92% 286G;
+# UNIT-FAIL 2026-12-21 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
