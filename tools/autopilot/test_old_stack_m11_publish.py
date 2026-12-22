@@ -52,30 +52,40 @@ def publish(tmp_path):
                             item("b", odb_sha256=SHA["b"]), item("c", odb_sha256=SHA["c"])], cache, tmp_path, "now"))
 
 
-def test_the_measured_124nm_m11_record_is_listed_and_marked_through_the_real_publish(tmp_path):
+def test_the_measured_124nm_m11_record_is_in_net_through_the_real_publish_and_m12_stays_old_stack(tmp_path):
+    """OWNER 12-22 "M11 units count in NET -> yes": wire on M10 / M11 at 124 nm is the current stack again, with NO exception row (the live publish row of this class)"""
     seed_required_ledgers(tmp_path)
     lanes = tmp_path / "lanes"
-    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                     # no exception row at all (the v2ne state)
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                     # no exception row at all
     old, unm = generate(lanes, {"mod_d": "M11", "core_x": "M10", "b": "M9", "c": "M12"})
-    assert measure("M11")[1:3] == ["124", "124"]                                                # the DEF is stack13 at 124 nm: the case the old classify called current stack
-    assert sorted(r[2] for r in old) == ["c", "core_x", "mod_d"] and not unm                    # M11 and M10 at 124 nm are listed now; M9 is not
+    assert measure("M11")[1:3] == ["124", "124"]                                                # the DEF is stack13 at 124 nm
+    assert sorted(r[2] for r in old) == ["c"] and not unm                                       # only the M12 database is listed
     rows = publish(tmp_path)
-    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["yes", "yes", "", "yes"], {u: r["old_stack"] for u, r in rows.items()}
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "", "yes"], {u: r["old_stack"] for u, r in rows.items()}
     assert all(rows[u]["stage1"] == "yes" for u in ("d", "core_x", "b", "c"))                    # a mark, never a count change
-    assert "reroute pending; counted below, shown apart): stage 1 3," in (lanes / "STAGE1-SUMMARY.txt").read_text()
+    assert "reroute pending; counted below, shown apart): stage 1 1," in (lanes / "STAGE1-SUMMARY.txt").read_text()
 
 
-def test_a_listed_exception_clears_the_mark_and_only_for_its_layer(tmp_path):
+def test_an_m10_m11_exception_row_changes_nothing_and_an_m12_unit_is_not_cleared_by_it(tmp_path):
     seed_required_ledgers(tmp_path)
     lanes = tmp_path / "lanes"
-    generate(lanes, {"mod_d": "M11", "core_x": "M11", "b": "M9", "c": "M11"})
+    generate(lanes, {"mod_d": "M11", "core_x": "M11", "b": "M9", "c": "M12"})
     (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(
         EXC_HEAD
-        + "mod_d\tM11\tstack13 M11 arm\tKV\tcounted at stage 1 (cited db)\tkv\t%s\n" % SHA["mod_d"][:12]                  # granted at M11, the sha matches
-        + "core_x\tM10\tgranted at M10 only\tKV\tcounted\tKV\t-\n"                                                          # the record is on M11: above the grant
-        + "c\tM11\tan ARM row, not counted\tKV\tarm (not counted; basis=PROVISIONAL)\tKV\t-\n")                           # an unconfirmed / arm row grants nothing at the count
+        + "mod_d\tM11\tstack13 M11 arm\tKV\tcounted at stage 1 (cited db)\tkv\t%s\n" % SHA["mod_d"][:12]
+        + "c\tM11\ta counted M11 row cannot clear an M12 database\tKV\tcounted at stage 1 (cited db)\tKV\t%s\n" % SHA["c"][:12])
     rows = publish(tmp_path)
-    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "yes", "", "yes"]
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "", "yes"]
+
+
+def test_off_pitch_m10_m11_stays_old_stack_through_the_publish(tmp_path):
+    seed_required_ledgers(tmp_path)
+    lanes = tmp_path / "lanes"
+    rows_ = [[SHA["mod_d"], "KV", "mod_d", "M11", "124", "80", "def"], [SHA["core_x"], "KV", "core_x", "M10", "80", "0", "def"]]
+    old, _ = L.write_old_stack(str(lanes), rows_, {r[0]: 1 for r in rows_})
+    assert sorted(r[2] for r in old) == ["core_x", "mod_d"]
+    rows = publish(tmp_path)
+    assert rows["d"]["old_stack"] == "yes" and rows["core_x"]["old_stack"] == "yes"
 
 
 def test_a_plain_m9_database_is_never_listed(tmp_path):
@@ -89,7 +99,7 @@ def test_a_database_that_is_no_longer_counted_is_skipped_and_named_in_the_header
     lanes = tmp_path / "lanes"
     lanes.mkdir()
     (lanes / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tgone_a\tM12\n%s\tKV\tgone_b\tM12\n" % ("9" * 64, "8" * 64))
-    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M11")]
+    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M12")]
     L.write_old_stack(str(lanes), rows, {SHA["mod_d"]: 1})
     text = (lanes / "OLD-STACK.tsv").read_text()
     assert SHA["mod_d"] in text and "9" * 64 not in text and "8" * 64 not in text and text.startswith("# odb sha256")
@@ -99,7 +109,7 @@ def test_a_database_that_is_no_longer_counted_is_skipped_and_named_in_the_header
 def test_the_header_note_is_written_on_every_run_even_with_nothing_skipped(tmp_path):
     lanes = tmp_path / "lanes"
     lanes.mkdir()
-    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M11")]
+    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M12")]
     L.write_old_stack(str(lanes), rows, {SHA["mod_d"]: 1})
     assert "# skipped 0 rows: db not counted: none\n" in (lanes / "OLD-STACK.tsv").read_text()
 
@@ -125,10 +135,11 @@ def test_the_skipped_names_are_capped_and_the_note_is_one_line(tmp_path):
     assert "u39" in notes[0] and "u40" not in notes[0]                                          # exactly the first 40 names
 
 
-def test_classify_reasons_name_the_exception_rule():
-    why = L.classify(11, 124, 124)
-    assert "M11" in why and "listed M10-M11 exception" in why
-    assert "M10" in L.classify(10, 124, 0)
+def test_classify_reasons_m10_m11_at_124nm_are_current_stack_and_m12_is_not():
+    assert L.classify(11, 124, 124) is None and L.classify(10, 124, 0) is None and L.classify(10, 124, 124) is None and L.classify(11, 0, 124) is None     # OWNER 12-22
+    assert L.classify(11, 124, 0).startswith("wire on M11 at 0 nm")                              # no M11 pitch measured: as before 12-19, off the 124 nm grid
+    assert L.classify(11, 123, 124) and L.classify(11, 124, 125) and L.classify(10, 125, 0)     # any other pitch
+    assert L.classify(11, 80, 124)
     assert L.classify(11, 80, 80).startswith("wire on M11 at")                                  # the old reasons are unchanged
     assert L.classify(12, 124, 124).startswith("signal wire on M12")
 
@@ -136,7 +147,7 @@ def test_classify_reasons_name_the_exception_rule():
 def test_an_unmeasured_database_is_reported_not_listed_and_never_crashes(tmp_path):
     lanes = tmp_path / "lanes"
     lanes.mkdir()
-    rows = [[SHA["mod_d"], "KV", "mod_d", "UNMEASURED", "0", "0", ""], [SHA["core_x"], "KV", "core_x"] + measure("M11")]
+    rows = [[SHA["mod_d"], "KV", "mod_d", "UNMEASURED", "0", "0", ""], [SHA["core_x"], "KV", "core_x"] + measure("M12")]
     old, unm = L.write_old_stack(str(lanes), rows, {r[0]: 1 for r in rows})
     assert [r[2] for r in old] == ["core_x"] and [r[2] for r in unm] == ["mod_d"]
     assert SHA["mod_d"] not in (lanes / "OLD-STACK.tsv").read_text()

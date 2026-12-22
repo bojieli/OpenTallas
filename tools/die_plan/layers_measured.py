@@ -26,11 +26,8 @@ def classify(top, p10, p11):
         return "wire on M11 at %d nm pitch" % p11
     if top == 10 and p10 != 124:
         return "wire on M10 at %d nm pitch" % p10
-    if top in (10, 11):
-        # stack13 at 124 nm: OWNER 12-17 / 12-08: the default routing stack is M1-M9 and M10 / M11 signal wire is allowed ONLY as a listed exception
-        # (lanes/M10-M11-EXCEPTIONS.tsv).  Until 12-19 this returned None, so a counted record with wire on M10 / M11 and no exception row carried no
-        # old-stack mark (kv3_pv_v2ne: 7167 / 1904 wire units, counted unmarked).  It is listed here; tally_marks.old_stack drops the rows an exception grants.
-        return "signal wire on M%d (124 nm stack13): counts only with a listed M10-M11 exception" % top
+    # OWNER 12-22 ("M11 units count in NET -> yes"): M10 / M11 signal wire on the 124 nm stack13 is the CURRENT stack again (the pre-12-19 behaviour): only OFF-pitch M10 / M11 and M12 and above
+    # stay old-stack.  The M10-M11-EXCEPTIONS ledger stays as evidence, but a counted M10 / M11 unit no longer needs an exception row to be in NET.
     return None
 
 
