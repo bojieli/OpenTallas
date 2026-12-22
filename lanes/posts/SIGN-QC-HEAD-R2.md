@@ -1878,3 +1878,17 @@ Screen = nets owning top-level CLOCK BTerms whose stored guides overlap an obstr
 | sle_st_a_v2__pv30dda31f__pvd2ec7769 | 3d152b307e71 | 250 | 11036 (M8) | 31 (clk_t100, ...) | affected: needs option (ii) |
 - "Affected" means at risk of DRT-1231 under the plain recipe (as hd_spn), not proven to fail. Option (ii) is the fix in trial: hd_spn arm 3 is running; its result decides these four.
 - sle_sc_v2: a candidate for the plain recipe once its marker classes and nets fit one pass (check the rank row before registering).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: QC325 PG landing OPEN + ROOT CAUSE of the "export despite OT_AUTO_EXPORT=0" spool
+1. QC325 b46255cf0c0a re-sign bound to the counted children (CAND-RUNNER signed2 227dfd33fd2a): NOT closure evidence yet.
+   - The 2 non-identical child pins are VDD/VSS. The routed-kit LEFs (what the parent was built and routed against) carry them on M6 (horizontal, about 266 rects each). The counted children's derived LEFs carry them on M5 (vertical, about 650-718 rects).
+   - PG landing of the parent onto the counted children's M5 power pins is UNPROVEN. CAND-RUNNER's landing probe gives 0 for every LEF variant, so it cannot discriminate. The record's pg_connectivity PASS reads the db masters, not the swapped LEFs.
+   - Needed before any credit: a merged layout with the REAL counted child cores (merged_gds_drc / merged_drc_record --landing-check with the counted core dbs), showing the parent's PG reaching the children's PG metal, or a PG connectivity check on that merged view.
+2. Tool bug, root cause (read, not guessed): NOT signoff.py.
+   - signoff.py auto_export_enqueue (line 5086) returns when OT_AUTO_EXPORT == "0". Both call sites (4828, 5017) go through it.
+   - The cause is ot-run: it re-launches the job remotely with an ALLOW-LISTED env (run(), about line 3349: OT_LANE, OT_EXPORT_DIE/ELEMENT/KIND, GRT knobs). OT_AUTO_EXPORT is not on the list.
+   - So `export OT_AUTO_EXPORT=0` (or `OT_AUTO_EXPORT=0 ot-run ...`) before ot-run is silently DROPPED; signoff runs with the default 1 and spools a SIGNED record.
+   - Correct use today: put it INSIDE the job: `ot-run ... -- env OT_AUTO_EXPORT=0 python3 signoff.py ...` (my frozen_eco_unit*.sh step F does this).
+   - My own r92_resign.sh had the dropped form. Its only finished run was hd_turn_a b3cef4d1, exported deliberately anyway, so there was no stray export.
+   - Spool check now: no stray SIGN-QC-HEAD-R2 entries (epyc10 holds 3 entries of KV-PV-REBUILD/CODEX-VISUAL; epyc13 holds 2 others).
+   - Fix (Codex is limited until 12-27, so a Claude lane): add OT_AUTO_EXPORT (and OT_AUTO_EXPORT_SPOOL) to ot-run's allow-list, with a test that a remote job sees OT_AUTO_EXPORT=0. A small PR; I can take it if COORD assigns.
