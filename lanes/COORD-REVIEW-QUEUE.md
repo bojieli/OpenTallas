@@ -90404,3 +90404,4 @@ Notes: seal_phy_rows v2 (91c746f5) used with --allow-straddle phy_hbm for t1/t1_
 - OPS-LANE 01:12 PST trend: intel3 scratch2 564413 MB.
 - OPS-LANE 01:13 PST trend: epyc10 scratch2 635586 MB (floor 50 GB), epyc14 scratch2 606392 MB (floor 150 GB).
 - 2026-12-22 01:13 PST DONE 01:13 hourly: 641 any / 503 current (+0 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-22 01:13 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797930799 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
