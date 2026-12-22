@@ -802,7 +802,8 @@ def test_plan_die_relays_close_a_long_bound_leg_reset_and_start_alike(tmp_path):
         {q: r["release"] for q, r in ref["parts"].items() if q != "pa"}
     rst = [r for i, r in n["die_relays"].items() if i.startswith("u_rstw_rl_pa_")]
     stw = [r for i, r in n["die_relays"].items() if i.startswith("u_stw_rl_pa_")]
-    assert len(rst) == len(stw) == k and [r["xy_um"] for r in rst] == [r["xy_um"] for r in stw]
+    assert len(rst) == len(stw) == k
+    assert [r["xy_um"] for r in stw] == [[x + RR.RELAY_W_UM, y] for x, y in (r["xy_um"] for r in rst)]
     assert n["bindings"]["pa"]["arst_n"] == f"rstw_rl_pa_{k}" and n["bindings"]["pa"]["start_i"] == f"stw_rl_pa_{k}"
     # the route netlist with these relays agrees with itself read as a bound top (the relay walk), output number kept
     rep = DT.reset_bound_agreement(p, n, AN.Top(route_text(p).replace(RR.RELAY_MACRO, "ot_dp_rrelay")))
@@ -817,3 +818,70 @@ def test_the_qwen_compute_row_file_reads():
     row = DT.bound_renumber(p, f)["coll_ftc"]
     assert row["mapping"] == {1: 2, 2: 1} and row["bound_sites_um"] == {1: [8.16, 180.0], 2: [8.16, 900.0]}
     assert row["database_sha256"].startswith("0ef759332d7a") and len(row["view_sha256"]) == 64
+
+
+# ------------------------------------------------ START relay of a die relay stage: its own site (HEAD-START-SOLVE 12-22)
+def relay_boxes(n):
+    out = {}
+    for inst, r in n["die_relays"].items():
+        x, y = RR.relay_origin(r)
+        out[inst] = (x, y, x + RR.RELAY_W_UM, y + RR.RELAY_H_UM)
+    return out
+
+
+def overlaps(a, b):
+    return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
+
+
+def test_reset_and_start_relay_of_a_stage_are_both_there_apart_and_within_reach(tmp_path):
+    decl, _rows = RT.plan_die_relays(far_bound_plan(tmp_path))
+    k = len(decl["pa"]["sites_um"])
+    p = far_bound_plan(tmp_path, die_relays=decl)
+    n = RR.network(p)
+    boxes = relay_boxes(n)
+    assert sorted(boxes) == sorted(f"u_{kind}_rl_pa_{i}" for kind in ("rstw", "stw") for i in range(1, k + 1))
+    names = sorted(boxes)
+    assert not any(overlaps(boxes[a], boxes[b]) for i, a in enumerate(names) for b in names[i + 1:])
+    # the reset relays stay where the plan put them; every START segment is within the hop
+    assert [n["die_relays"][f"u_rstw_rl_pa_{i}"]["xy_um"] for i in range(1, k + 1)] == decl["pa"]["sites_um"]
+    hop = RT.wf_plan(p)["hop_um"]
+    src = next((x, y) for nm, x, y in RT.start_out_pins(p, "mid") if nm == "start_o_1")
+    path = [p.to_die("pm2", src)] + [n["die_relays"][f"u_stw_rl_pa_{i}"]["xy_um"] for i in range(1, k + 1)] \
+        + [p.to_die("pa", RT.start_in_pin(p, "src"))]
+    seg = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(path, path[1:])]
+    assert len(seg) == k + 1 and max(seg) <= hop
+    # the chain is wired stage by stage
+    assert n["die_relays"]["u_stw_rl_pa_1"]["bindings"] == dict(d="stw_pm2_start_o_1", q="stw_rl_pa_1")
+    assert n["die_relays"]["u_stw_rl_pa_2"]["bindings"]["d"] == "stw_rl_pa_1" and k >= 2
+
+
+def test_plan_start_sites_are_taken_and_checked(tmp_path):
+    decl, _rows = RT.plan_die_relays(far_bound_plan(tmp_path))
+    sites = decl["pa"]["sites_um"]
+    own = [[x, y + 5.4] for x, y in sites]
+    n = RR.network(far_bound_plan(tmp_path, die_relays={"pa": dict(decl["pa"], start_sites_um=own)}))
+    assert [n["die_relays"][f"u_stw_rl_pa_{i}"]["xy_um"] for i in range(1, len(sites) + 1)] == own
+    with pytest.raises(ValueError, match=r"die relay anchors overlap: u_stw_rl_pa_1 at .* and u_rstw_rl_pa_1 at"):
+        RR.network(far_bound_plan(tmp_path, die_relays={"pa": dict(decl["pa"], start_sites_um=[list(s) for s in sites])}))
+    half = [[sites[0][0] + RR.RELAY_W_UM / 2, sites[0][1]]] + own[1:]              # half an anchor aside: still a short
+    with pytest.raises(ValueError, match="die relay anchors overlap"):
+        RR.network(far_bound_plan(tmp_path, die_relays={"pa": dict(decl["pa"], start_sites_um=half)}))
+    with pytest.raises(ValueError, match=r"1 start_sites_um for \d stages"):
+        RR.network(far_bound_plan(tmp_path, die_relays={"pa": dict(decl["pa"], start_sites_um=own[:1])}))
+    far = [[own[0][0], own[0][1] + 400.0]] + own[1:]
+    with pytest.raises(ValueError, match=r"START die relays of pa: segment \d of \d is \d+\.\d um, hop limit 300"):
+        RR.network(far_bound_plan(tmp_path, die_relays={"pa": dict(decl["pa"], start_sites_um=far)}))
+
+
+def test_kit_places_the_two_relays_of_a_stage_on_two_spots(tmp_path, cli):
+    views = built_views(tmp_path / "views")
+    decl, _rows = RT.plan_die_relays(far_bound_plan(tmp_path / "x"))
+    ref = far_bound_plan(tmp_path / "y", die_relays=decl)
+    (tmp_path / "bound.sv").write_text(route_text(ref).replace(RR.RELAY_MACRO, "ot_dp_rrelay"))
+    pf, vd = tiny_inputs(tmp_path, views, die_relays=decl)
+    rc = DT.main(["kit", pf, "--out", str(tmp_path / "kit"), "--views", vd, "--bound-top", str(tmp_path / "bound.sv")] + KIT)
+    assert not rc
+    place = dict(re.findall(r"(?m)^ot_place\s+(u_(?:rstw|stw)_rl_pa_\d)\s+(\S+\s+\S+)", (tmp_path / "kit/grt/grt.tcl").read_text()))
+    assert len(place) == 2 * len(decl["pa"]["sites_um"]) == len(set(place.values()))
+    meta = json.loads((tmp_path / "kit" / "kit.json").read_text())
+    assert meta["reset_infra"]["bound_top"]["same"] == meta["reset_infra"]["bound_top"]["edges"] == 6
