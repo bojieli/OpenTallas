@@ -94367,3 +94367,4 @@ intel3: ok
 - 2026-12-22 08:42 PST DIED [M11-SVC-HI] ot-run otrun-outgoing-giraffe-967248 on outgoing-giraffe: rc=78 after 6 s, ended 16:42:24, log /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/gpincr/o34_0.1/otrun.log, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/gpincr/o34_0.1 -- bash -c docker run - | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/gpincr/in3434
 - 2026-12-22 08:43 PST rt/current = a7d1f9b649e8 (#687 + #697 tiles.py dbSBox fix) live on all 8 hosts, tiles.py sha identical. Whoever pinned f494bec672f3 changes over.
 - 2026-12-22 08:43 PST TOOLFIX: #692 (ot-heavy MEM-GUARD) adds one 8-line block just before HEADROOM_GB=32 in ot-heavy; blocks do not overlap with yours. Whoever merges second rebases; I install both once (epyc8 canary 30 min).
+- OPS-LANE 08:43 PST epyc13 canary 256 MB dsync: 107.765248713 s
