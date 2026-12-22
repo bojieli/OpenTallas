@@ -1,0 +1,1 @@
+- 2026-12-21 20:08 PST DONE [S81-COLUMNS-1221] ot-run oth-ubuntu-3632255-1797879539 on loved-redfish: rc=0 after 32973 s, ended 04:08:27, log /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW/otrun.log, cmd: --mem 34 --threads 32 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW -- bash /srv/opentallas-scrat
