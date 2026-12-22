@@ -314,6 +314,10 @@ COMPOSEDROP (COMPOSE-GUARD-1124, QC-COMPOSE-GUARD / COORD 11-24; QC C1k lost the
   unique name / conn / inst / id) is listed by group: compose_drop_guard.py.  FAIL by default since 11-27 (P-COMPOSE-DROP, COORD FABLE-RC-QC: a drop the plan's compose_drop_list / <plan>.drop_list / $OT_COMPOSE_DROP_LIST does not name fails); OT_COMPOSE_DROP=warn relaxes; formerly: OT_COMPOSE_DROP=fail makes
   it a FAIL; $OT_COMPOSE_DROP_LIST names the intended drops (fnmatch patterns over the dotted path).  Reverts to an older plan and lost
   private rows need the full tool: compose_drop_guard.py PREV NEW --history OLDER... --row NAME=BASE:ROW --drop-list FILE (rc 1).
+PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-COVERED plan: ... when the plan carries a top-level
+  pending_covered record (apply_hard_core_move_override.py --defer-covered: explicit taps / START stages / station sites left under a
+  moved hard core), naming every item.  Runs first, in every tier, NOT skippable (--skip is ignored and said so; the CLI rejects it),
+  kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the only way to clear it.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3509,6 +3513,32 @@ def reset_cache_line():
             f"{pre} prewarmed, {unread} prewarmed but never read")
 
 
+PENDING_CLASS = "PENDING-COVERED"
+
+
+def pending_covered_findings(plan):
+    """PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): a plan written by apply_hard_core_move_override.py
+    --defer-covered carries a top-level pending_covered record -- explicit taps / START stages / station sites still under a
+    moved hard core.  Such a plan is not done: one FAIL line naming every pending item, until covered_pending_resolve.py has
+    verified the repair chain (tap binding, reset depth, relay count, halo) and removed the record.  Not skippable, never
+    dropped by --types (SCOPE_KEEP), never inherited by PRE-DIFF (run_check), not report-only (gate_policy)."""
+    try:
+        raw = plan if isinstance(plan, dict) else _load(plan)
+    except (OSError, ValueError) as e:
+        return [f"FAIL {PENDING_CLASS} plan {plan}: unreadable, pending state not checked ({type(e).__name__}: {str(e)[:120]})"]
+    pc = raw.get("pending_covered") if isinstance(raw, dict) else None
+    if pc is None:
+        return []
+    items = (pc.get("items") or []) if isinstance(pc, dict) else []
+    pid = str(pc.get("id", "?"))[:12] if isinstance(pc, dict) else "?"
+    named = "; ".join(f"{d.get('type', '?')} {d.get('class', '?')} {d.get('path', '?')}"
+                      + (f" ({d['name']})" if d.get("name") else "") + f" under {d.get('core', '?')}"
+                      for d in items[:24] if isinstance(d, dict))
+    return [f"FAIL {PENDING_CLASS} plan: {len(items)} unresolved covered point(s) from apply_hard_core_move_override "
+            f"--defer-covered (id {pid}): {named or 'record without items'}{' ...' if len(items) > 24 else ''}; "
+            f"resolve with tools/die_plan/covered_pending_resolve.py run|verify PLAN --before BEFORE.json --out OUT"]
+
+
 def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
           toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False):
@@ -3519,6 +3549,10 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     if rb_how.startswith("FAIL "):
         findings.append(rb_how)
     skip = {s.upper() for s in skip}
+    _pt.mark("PENDING-COVERED")
+    if PENDING_CLASS in skip:
+        findings.append(f"WARN {PENDING_CLASS} --skip ignored: {PENDING_CLASS} is not skippable (DEFER-COVERED 12-22)")
+    findings += pending_covered_findings(plan)          # DEFER-COVERED 12-22: a plan marked not-done never passes, never skipped
     _pt.mark("TREEPRE")
     if "TREEPRE" not in skip and os.environ.get("OT_TREE_PRECHECK_RAN") != "1" and (os.environ.get("OT_TREE_PRECHECK") == "on" or "PYTEST_CURRENT_TEST" not in os.environ
                                   and os.environ.get("OT_TREE_PRECHECK") != "off"):   # PRE-SCHEMA-KEYS 11-24: SCHEMA-KEYS / TREE-SOURCES / TREE-FRESH first, report only (r703)
@@ -3889,7 +3923,7 @@ def parse_types(spec, names):
 
 
 # whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
-SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base"))
+SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",)
 
 
 def scope_lines(lines, scope, names):
@@ -4708,6 +4742,16 @@ def main(argv=None):
             os.close(fd)
 
 
+def pending_never_inherited(pdiff):
+    """DEFER-COVERED 12-22: a PENDING-COVERED line is never inherited from a PRE-DIFF base that is pending too (both plans
+    unresolved is still unresolved): such lines move from pdiff["inherited"] back to pdiff["new"] (in place; returns pdiff)"""
+    keep = [x for x in pdiff["inherited"] if x.startswith(f"FAIL {PENDING_CLASS} ")]
+    if keep:
+        pdiff["inherited"] = [x for x in pdiff["inherited"] if x not in keep]
+        pdiff["new"] = pdiff["new"] + keep
+    return pdiff
+
+
 def run_check(a):
     global _BASE_TREE
     _BASE_TREE = a.base_tree
@@ -4734,6 +4778,7 @@ def run_check(a):
         else:
             rf = [x for x in f if x.startswith("FAIL ")]
             pdiff = PD.diff(rf, bf, PD.subs_for(a.plan, a.base, a.tree, a.base_tree), PD.subs_for(a.base, None, a.base_tree or a.tree))
+            pending_never_inherited(pdiff)
             f = PD.lines(pdiff, a.base, how) + [x for x in f if not x.startswith("FAIL ")] + pdiff["new"] + pdiff["changed"]
     resign = {}
     if getattr(a, "reset_receipts", None):          # P-RESET-RECEIPT-1126: per-type flag, not a die-gate finding

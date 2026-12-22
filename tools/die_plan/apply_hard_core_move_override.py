@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_hard_core_move_override.py PLAN_IN OUT --type T --move INST=DX,DY [--move ...] [--min-gap-um G] [--halo-um H] [--note N] --why W
-                                   [--displace-riders DX,DY [--max-hop-um 405]] [--stable-tap-names]
+                                   [--displace-riders DX,DY [--max-hop-um 405]] [--stable-tap-names] [--defer-covered]
 
 KV-PV-REBUILD 2026-12-15 (COORD-approved lever 2, arm a3): a narrow, private --plan override that moves named hard cores of ONE
 partition type by an exact offset, in the same receipted style as apply_type_m9_grant_override.py.  Gen then derives macro_place.tcl,
@@ -59,6 +59,18 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
     does not already carry, any "not checked" line of the type, or a budget summary with types not checked refuses.
     --repair-rstnode runs the repair plan_gate_pre names (landing_remap.remap_plan(resets="rstnode"): rebuild the landing chains
     over the re-solved tree) inside the tool, then judges again; the repair is recorded in the receipt (report.derivedname).
+  * --defer-covered (KV-PV-REBUILD 12-22, COORD GO; OWNER 11-28 "build tooling instead of hand-seating"; kv3_pv_v3 arms a1/a2/a3
+    refused on taps 49/50/60/61/63/64, reader stages 5-7 and station 6 bit sites): a staying point of a DEFER_CLASSES class -- an
+    explicit tap row (clock.taps / clock.added_taps [i].xy), a landing reader / writer START stage, an internal station's regs_um /
+    bit_sites_um / face_bit_sites_um -- that a NEW footprint (+halo) covers no longer refuses: OUT is written with the point
+    left where it was, and the point is listed PENDING (class, path, name, type, old xy, covering core) in the receipt and in
+    OUT's top-level pending_covered record (schema.py; carries the PLAN_IN sha and an id the receipt repeats).  Every other
+    refusal (outline, --min-gap-um, overlaps, ridden points, reach, TAP-NAME CHECK, FAIL DERIVEDNAME) still refuses.  With
+    pending items, a TAP-NAME CHECK on a type whose tap rules raise on the covered taps judges the plan rows, and DERIVEDNAME
+    "not checked" lines are recorded (report.derivedname.deferred_unchecked), not refusing.  plan_gate_pre FAILs
+    PENDING-COVERED on such a plan (no skip); covered_pending_resolve.py runs the repair chain and clears the record only when
+    the before-plan's tap binding, reset depth and relay count hold and no covered point is left under a new footprint.
+    PLAN_IN that already carries pending_covered is refused.  Without the flag the tool behaves exactly as before.
 Footprints: origin_um is the bounding-box lower-left in the type frame for every orient (matches place_macro -location); R90 / R270 /
 MXR90 / MYR90 swap width and height.  Never touches PLAN_IN.  Writes OUT and OUT + ".receipt.json" (sha256 in / out, every move with
 old / new rect, edge gaps, nearest-core clearance, rider census, --why, UTC).
@@ -150,6 +162,53 @@ def rider_class(path):
     return any(rx.search(path) for rx in RIDER_CLASSES)
 
 
+# --defer-covered (KV-PV-REBUILD 12-22): explicit fixed points a NEW footprint may cover without a refusal; each is written as a
+# pending_covered item and resolved by covered_pending_resolve.py (taps: added_tap_recentre --covered-from; start stages:
+# kv_start_corridor_event start; stations: station_move).  Order = the resolve chain order.
+DEFER_CLASSES = (("tap", re.compile(r"^clock\.(?:taps|added_taps)\[\d+\]\.xy$")),
+                 ("start_stage", re.compile(r"^clock\.landing_(?:reader|writer)_start\.branches\..+\.stages\[\d+\]\.xy_um$")),
+                 ("station", re.compile(r"^internal_stations\[\d+\]\.(?:regs_um\[\d+\]$|bit_sites_um\[\d+\]\[\d+\]$"
+                                        r"|face_bit_sites_um\[\d+\]$)")))
+PENDING_SCHEMA = "opentallas.pending_covered.v1"
+
+
+def defer_class(path):
+    """the --defer-covered class of a plan point path, or None (the point refuses as before)"""
+    return next((c for c, rx in DEFER_CLASSES if rx.search(path)), None)
+
+
+def pending_name(rec, cls, path):
+    """a path-independent handle of a deferred point: tap name, '<branch>/<stage>' or the station conn"""
+    try:
+        if cls == "tap":
+            m = re.match(r"^clock\.(taps|added_taps)\[(\d+)\]", path)
+            return str(rec["clock"][m[1]][int(m[2])].get("name") or "")
+        if cls == "start_stage":
+            m = re.match(r"^clock\.landing_(?:reader|writer)_start\.branches\.(.+)\.stages\[(\d+)\]", path)
+            return f"{m[1]}/{m[2]}"
+        m = re.match(r"^internal_stations\[(\d+)\]", path)
+        return str(rec["internal_stations"][int(m[1])].get("conn") or "")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return ""
+
+
+def pending_id(rec):
+    """sha256 of the pending record without its id: the plan and the receipt carry the same id (no circular out sha)"""
+    body = {k: v for k, v in rec.items() if k != "id"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def pending_record(plan_in_sha, tn, rep, halo, receipt_name):
+    """the plan's top-level pending_covered record (schema.py) for the deferred items of one --defer-covered move"""
+    rec = {"schema": PENDING_SCHEMA, "tool": "apply_hard_core_move_override.py --defer-covered", "type": tn,
+           "before_sha256": plan_in_sha, "receipt": receipt_name, "halo_um": halo,
+           "moves": [{"inst": m["inst"], "offset_um": list(m["offset_um"]), "old_rect_um": list(m["old_rect_um"]),
+                      "new_rect_um": list(m["new_rect_um"])} for m in rep["moves"]],
+           "items": [dict(i) for i in rep["pending_covered"]]}
+    rec["id"] = pending_id(rec)
+    return rec
+
+
 def manhattan(a, b):
     return abs(float(a[0]) - float(b[0])) + abs(float(a[1]) - float(b[1]))
 
@@ -217,8 +276,13 @@ def unmodeled(rec, path):
     return False
 
 
-def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0):
-    """-> (new plan dict, report dict).  ValueError on any refusal.  displace = (dx, dy) of --displace-riders or None."""
+def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0, defer=False):
+    """-> (new plan dict, report dict).  ValueError on any refusal.  displace = (dx, dy) of --displace-riders or None.
+    defer (--defer-covered): a staying point of a DEFER_CLASSES class that a NEW footprint (+halo) covers is left in place and
+    listed in rep["pending_covered"] instead of refusing (a rider class with --displace-riders is still displaced)."""
+    if defer and plan.get("pending_covered"):
+        raise ValueError(f"--defer-covered: PLAN_IN already carries pending_covered (id {plan['pending_covered'].get('id', '?')[:12]}); "
+                         f"resolve it first (covered_pending_resolve.py)")
     pt = plan.get("partition_types") or {}
     if tn not in pt:
         raise ValueError(f"--type {tn}: not in partition_types")
@@ -277,6 +341,7 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
     rode_by = {r["path"]: r["core"] for r in rode}
     rode_paths = set(rode_by)
     covered = {}
+    deferred = {}
     for p, _xy, ref, i0 in pts:
         xy = (float(ref[i0]), float(ref[i0 + 1]))
         for inst in moves:
@@ -285,6 +350,10 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
             if inside(xy, final[inst], halo):
                 if displace is not None and rider_class(p):
                     covered.setdefault(p, (inst, xy, ref, i0))
+                elif defer and defer_class(p):
+                    cls = defer_class(p)
+                    deferred.setdefault(p, {"class": cls, "type": tn, "path": p, "name": pending_name(rec, cls, p),
+                                            "xy_um": [xy[0], xy[1]], "core": inst})
                 else:
                     rep["refusals"].append(f"{inst}: plan point {p} = {xy} lies inside the new footprint (+{halo} um halo)")
             elif inside(xy, olds[inst], halo):
@@ -345,6 +414,9 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
                 rep["refusals"].append(f"REACH: hop {a} -> {b} is {h:.3f} um after displacement (> --max-hop-um {max_hop})")
     rep["riders_moved"] = rode
     rep["points_scanned"] = len(pts)
+    if defer:
+        order = {c: k for k, (c, _rx) in enumerate(DEFER_CLASSES)}
+        rep["pending_covered"] = sorted(deferred.values(), key=lambda d: (order[d["class"]], d["path"]))
     if rep["refusals"]:
         raise ValueError("REFUSED:\n  " + "\n  ".join(rep["refusals"][:40]))
     for h in tt["hard_cores"]:
@@ -386,6 +458,17 @@ def tap_list(raw, plan_path, tn):
         sys.path.insert(0, str(HERE))
     import schema as S
     return [(n, float(x), float(y)) for n, x, y in S.tap_grid(S.Plan(raw, plan_path), tn)]
+
+
+def tap_rows(raw, tn):
+    """{tap name: (x, y)} of the type's named plan tap rows (clock.taps non-core rows, clock.added_taps), unchecked"""
+    ck = raw["partition_types"][tn].get("clock") or {}
+    out = {}
+    for key in ("taps", "added_taps"):
+        for r in ck.get(key) or []:
+            if isinstance(r, dict) and r.get("kind") != "core" and r.get("name") and isinstance(r.get("xy"), list):
+                out[str(r["name"])] = (round(float(r["xy"][0]), 3), round(float(r["xy"][1]), 3))
+    return out
 
 
 def tap_site_legal(q, W, H, clear, boxes, taken, eps=1e-8):
@@ -638,6 +721,9 @@ def main(argv=None):
                     help="largest shift of a displaced rider whose hops are not modelled (relay_sites, raw-branch end stages); 0 = refuse")
     ap.add_argument("--stable-tap-names", action="store_true",
                     help="freeze the pre-move tap names / sites as tap_mode explicit; covered taps keep their name and shift (receipted)")
+    ap.add_argument("--defer-covered", action="store_true",
+                    help="write the move although it covers explicit taps / start stages / station sites: each is a pending_covered "
+                         "item in OUT and the receipt; plan_gate_pre FAILs until covered_pending_resolve.py clears them")
     a = ap.parse_args(argv)
     if not a.tree:
         return _main(a)
@@ -670,10 +756,15 @@ def _main(a):
     plan = json.load(open(a.plan_in))
     try:
         new, rep = apply_moves(plan, a.type, moves, a.min_gap_um, a.halo_um, a.edge_um, displace=a.displace_riders, max_hop=a.max_hop_um,
-                               max_unmodeled=a.max_unmodeled_shift_um)
+                               max_unmodeled=a.max_unmodeled_shift_um, defer=a.defer_covered)
     except (ValueError, KeyError, TypeError) as e:
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE {e}", file=sys.stderr)
         return 2
+    pending = rep.get("pending_covered") or []
+    if a.defer_covered:
+        print(f"DEFER-COVERED {len(pending)} covered fixed point(s) left PENDING (resolve: covered_pending_resolve.py)")
+        for d in pending:
+            print(f"   PENDING {d['class']} {d['path']} ({d['name']}) {d['xy_um']} under {d['core']}")
     for m in rep["moves"]:
         print(f"MOVE {m['inst']}: {m['old_rect_um']} -> {m['new_rect_um']}  N-gap {m['old_gaps_um']['N']} -> {m['new_gaps_um']['N']}  "
               f"nearest {m['nearest_core']}")
@@ -702,9 +793,20 @@ def _main(a):
         print(f"STABLE-TAP-NAMES {a.type}: {len(before)} taps frozen as tap_mode explicit; {len(site_moves)} name-kept site move(s)")
         for m in site_moves:
             print(f"   SITE-MOVE {m['name']}: {m['from']} -> {m['to']} (k {m['k']})")
+    pending_taps = [d for d in pending if d["class"] == "tap"]
     try:
         tb = tap_positions(plan, a.plan_in, a.type)
-        ta = tap_positions(new, a.plan_in, a.type)
+        try:
+            ta = tap_positions(new, a.plan_in, a.type)
+        except ValueError as e:
+            if not pending_taps:
+                raise
+            # a deferred explicit tap under a moved core makes the explicit tap rules raise for the whole type: judge the plan
+            # rows instead (a tap with no plan row -- a grid tap -- keeps its derived site); the resolve step re-judges
+            ta = dict(tb)
+            ta.update(tap_rows(new, a.type))
+            rep["tap_check_rows"] = f"tap_grid raised on the covered taps ({str(e)[:160]}): plan rows judged"
+            print(f"TAP-NAME CHECK {a.type}: {len(pending_taps)} deferred tap(s) make tap_grid raise; judged on the plan rows")
     except ImportError as e:
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: TAP-NAME CHECK needs schema.py beside this tool: {e}", file=sys.stderr)
         return 2
@@ -758,13 +860,22 @@ def _main(a):
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: DERIVEDNAME could not be checked ({e!r})", file=sys.stderr)
         return 2
     rep["derivedname"] = dnrec
+    if pending:
+        # --defer-covered: a covered explicit tap / stage makes the reset-tree solve raise, so DERIVEDNAME cannot judge the type
+        # yet.  Its "not checked" lines are recorded, not refusing: the plan is marked pending, PRE FAILs PENDING-COVERED and
+        # runs DERIVEDNAME itself on the resolved plan.  A real FAIL DERIVEDNAME still refuses.
+        dnrec["deferred_unchecked"] = [x for x in bad if not x.startswith("FAIL DERIVEDNAME")]
+        bad = [x for x in bad if x.startswith("FAIL DERIVEDNAME")]
     print(f"DERIVEDNAME {a.type}: {len(dnrec['lines'])} line(s), {len(bad)} refusing"
           + (f"; rstnode repair: {len((dnrec['repair'].get('rstnodes') or []))} type record(s)" if "repair" in dnrec else ""))
     if "repair" in dnrec:
         # the repair rewrites the plan after the TAP-NAME CHECK: the receipt's tap_check / tap_freeze must still describe the
         # final bytes, so a repair that moves, adds or drops any tap refuses
         try:
-            tr2 = tap_rebinds(ta, tap_positions(new, a.plan_in, a.type), a.tap_tol_um)
+            if "tap_check_rows" in rep:                      # --defer-covered: judged on the plan rows above, judged so again
+                tr2 = tap_rebinds(ta, {**tb, **tap_rows(new, a.type)}, a.tap_tol_um)
+            else:
+                tr2 = tap_rebinds(ta, tap_positions(new, a.plan_in, a.type), a.tap_tol_um)
         except Exception as e:  # noqa: BLE001 - a re-check that cannot run refuses, never passes silently
             print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: TAP-NAME CHECK after the rstnode repair could not run ({e!r})",
                   file=sys.stderr)
@@ -784,6 +895,10 @@ def _main(a):
     if a.dry:
         print("DRY: nothing written")
         return 0
+    if pending:
+        # the plan itself says it is not done: top-level pending_covered (schema.py); plan_gate_pre FAILs PENDING-COVERED on it
+        rep["pending_record"] = new["pending_covered"] = pending_record(sha256_file(a.plan_in), a.type, rep, a.halo_um,
+                                                                       Path(str(out) + ".receipt.json").name)
     # the plan schema has additionalProperties false on die (schema.py): no note goes into the plan; --note lives in the receipt
     out.write_text(json.dumps(new, indent=1) + "\n")
     receipt = {"schema": "opentallas.apply_hard_core_move_override.v1", "tool": "apply_hard_core_move_override.py",
@@ -793,9 +908,14 @@ def _main(a):
                "displace_riders": list(a.displace_riders) if a.displace_riders else None, "max_hop_um": a.max_hop_um,
                "max_unmodeled_shift_um": a.max_unmodeled_shift_um,
                "note": a.note, "why": a.why, "report": rep}
+    if a.defer_covered:
+        receipt.update(defer_covered=True, pending_covered_id=new["pending_covered"]["id"] if pending else None,
+                       pending=[dict(d, state="pending") for d in pending])
     Path(str(out) + ".receipt.json").write_text(json.dumps(receipt, indent=1) + "\n")
     print(f"APPLY-HARD-CORE-MOVE-OVERRIDE OK type={a.type} moves={len(moves)} plan_in_sha256={receipt['plan_in_sha256'][:12]} "
-          f"out={out} out_sha256={receipt['out_sha256'][:12]}")
+          f"out={out} out_sha256={receipt['out_sha256'][:12]}"
+          + (f" PENDING={len(pending)} id={receipt['pending_covered_id'][:12]} (plan_gate_pre FAILs until "
+             f"covered_pending_resolve.py clears it)" if pending else ""))
     return 0
 
 

@@ -1715,6 +1715,28 @@ SCHEMA = {
         # required=true -> gen.py phys / core kit generators refuse a sign-off kit without a slice (master_slice.py)
         "master_plan": {"type": "object", "properties": {"required": {"type": "boolean"}, "sha256": {"type": "string"},
                                                          "path": {"type": "string"}}},
+        # DEFER-COVERED 12-22 (KV-PV-REBUILD, COORD GO): apply_hard_core_move_override.py --defer-covered wrote a hard-core move
+        # that covers explicit fixed points (taps / START stages / station sites) and left them PENDING.  Present = the plan is
+        # NOT done: plan_gate_pre FAILs PENDING-COVERED (not skippable) until covered_pending_resolve.py clears the record.
+        "pending_covered": {
+            "type": "object", "additionalProperties": False,
+            "required": ["schema", "id", "tool", "type", "before_sha256", "halo_um", "moves", "items"],
+            "properties": {
+                "schema": {"const": "opentallas.pending_covered.v1"}, "id": {"type": "string", "minLength": 64},
+                "tool": {"type": "string"}, "type": {"type": "string", "minLength": 1},
+                "before_sha256": {"type": "string", "minLength": 64}, "receipt": {"type": "string"},
+                "halo_um": {"type": "number", "minimum": 0},
+                "moves": {"type": "array", "minItems": 1, "items": {
+                    "type": "object", "additionalProperties": False,
+                    "required": ["inst", "offset_um", "old_rect_um", "new_rect_um"],
+                    "properties": {"inst": {"type": "string"}, "offset_um": _xy,
+                                   "old_rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+                                   "new_rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}}}},
+                "items": {"type": "array", "minItems": 1, "items": {
+                    "type": "object", "additionalProperties": False, "required": ["class", "type", "path", "xy_um", "core"],
+                    "properties": {"class": {"enum": ["tap", "start_stage", "station"]}, "type": {"type": "string"},
+                                   "path": {"type": "string"}, "name": {"type": "string"}, "xy_um": _xy,
+                                   "core": {"type": "string"}}}}}},
         "budgets": {"type": "object", "additionalProperties": False, "properties": dict(
             {k: ({"type": "integer", "minimum": 1} if k == "face_pin_layers" else _pos) for k in DEFAULT_BUDGETS},
             # S81 10-24 (coordinator ruling (a)): R3 reach inside hardened types with declared core connectivity

@@ -12084,6 +12084,134 @@
     }
    }
   },
+  "pending_covered": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "id",
+    "tool",
+    "type",
+    "before_sha256",
+    "halo_um",
+    "moves",
+    "items"
+   ],
+   "properties": {
+    "schema": {
+     "const": "opentallas.pending_covered.v1"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 64
+    },
+    "tool": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "before_sha256": {
+     "type": "string",
+     "minLength": 64
+    },
+    "receipt": {
+     "type": "string"
+    },
+    "halo_um": {
+     "type": "number",
+     "minimum": 0
+    },
+    "moves": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "inst",
+       "offset_um",
+       "old_rect_um",
+       "new_rect_um"
+      ],
+      "properties": {
+       "inst": {
+        "type": "string"
+       },
+       "offset_um": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "old_rect_um": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "number"
+        }
+       },
+       "new_rect_um": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "class",
+       "type",
+       "path",
+       "xy_um",
+       "core"
+      ],
+      "properties": {
+       "class": {
+        "enum": [
+         "tap",
+         "start_stage",
+         "station"
+        ]
+       },
+       "type": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "xy_um": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "core": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
   "budgets": {
    "type": "object",
    "additionalProperties": false,
