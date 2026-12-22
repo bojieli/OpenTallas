@@ -1478,3 +1478,61 @@ def test_the_ops_file_is_never_clobbered_and_is_receipted(tmp_path):
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
     _last, recs = R.run_chain(step, runner=runner)
     assert recs[0]["ops_sha256"] == hashlib.sha256(ops.read_bytes()).hexdigest()
+
+
+# ---- #636 review: mutation-killing tests for the owner exemption / halo (endpoint_judge) and the HALO exemption (halo_problems)
+def _judge_cores():
+    return {"outline_um": [1000.0, 1000.0],
+            "hard_cores": [{"inst": "A", "origin_um": [20.0, 150.0], "outline_um": [40.0, 30.0], "orient": "R0"},
+                           {"inst": "B", "origin_um": [120.0, 20.0], "outline_um": [40.0, 30.0], "orient": "R0"}],
+            "internal_stations": [{"conn": "bus:j", "from_um": [10.0, 10.0], "to_um": [900.0, 10.0], "regs_um": [[130.0, 40.0]]}]}
+
+
+def test_endpoint_judge_owner_exempts_only_its_own_core():
+    t = _judge_cores()
+    inside_b, inside_a = [130.0, 40.0], [40.0, 165.0]
+    assert R.endpoint_judge(t, 0, "from_um", inside_b, 0.5, owner="B") == []           # B's own (new) footprint: exempt
+    p = R.endpoint_judge(t, 0, "from_um", inside_b, 0.5, owner="A")                    # exempt only A: B still refuses
+    assert len(p) == 1 and "lies inside hard core B" in p[0]
+    p = R.endpoint_judge(t, 0, "from_um", inside_b, 0.5, owner=None)
+    assert len(p) == 1 and "lies inside hard core B" in p[0]
+    t["internal_stations"][0]["regs_um"] = [[45.0, 170.0]]
+    p = R.endpoint_judge(t, 0, "from_um", inside_a, 0.5, owner="B")
+    assert len(p) == 1 and "lies inside hard core A" in p[0]
+    assert R.endpoint_judge(t, 0, "from_um", inside_a, 0.5, owner="A") == []
+
+
+def test_endpoint_judge_core_test_includes_the_halo():
+    t = _judge_cores()                                                                   # B spans x 120..160, y 20..50
+    near = [119.8, 35.0]                                                                 # 0.2 um west of B: outside the core, inside the 0.5 halo
+    t["internal_stations"][0]["regs_um"] = [[110.0, 35.0]]
+    p = R.endpoint_judge(t, 0, "from_um", near, 0.5)
+    assert len(p) == 1 and "lies inside hard core B (+0.5 um halo)" in p[0]
+    assert R.endpoint_judge(t, 0, "from_um", near, 0.1) == []                           # the same point clears a 0.1 um halo
+    assert R.endpoint_judge(t, 0, "from_um", [119.0, 35.0], 0.5) == []                  # and a point beyond the halo
+
+
+def _halo_case(end_xy):
+    before = plan_face()
+    raw, _rep = pending_plan(plan_face)
+    res_ = copy.deepcopy(raw)
+    res_["partition_types"]["T"]["internal_stations"][0]["from_um"] = list(end_xy)
+    return before, res_, raw["pending_covered"]
+
+
+def test_halo_exempts_only_the_endpoint_that_rode_with_its_core():
+    before, res_, pc = _halo_case([60.0, 125.0])                                         # FACE + A's offset: rode
+    assert [x for x in R.halo_problems(before, res_, pc) if "from_um" in x] == []
+    for xy in ([60.0, 152.0],                                                            # left on the old face, now under A's new footprint
+               [50.0, 130.0]):                                                           # anywhere else under it: not the riding position
+        before, res_, pc = _halo_case(xy)
+        got = [x for x in R.halo_problems(before, res_, pc) if "internal_stations[0].from_um" in x]
+        assert len(got) == 1 and "lies inside the new footprint of A" in got[0], xy
+
+
+def test_halo_never_exempts_an_endpoint_that_was_not_on_the_face():
+    before = plan_end()                                                                  # [25, 140]: not on A's old face
+    raw, _rep = pending_plan(plan_end)
+    res_ = copy.deepcopy(raw)                                                            # left in place, under A's new footprint
+    got = [x for x in R.halo_problems(before, res_, raw["pending_covered"]) if "internal_stations[0].from_um" in x]
+    assert len(got) == 1 and "(station_end)" in got[0]
