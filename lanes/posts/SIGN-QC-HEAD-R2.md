@@ -2285,3 +2285,8 @@ Evidence: epyc14 eolwin/<unit>/verdicts_seed2.tsv, rerun.log, win/s2_*.gds|lyrdb
 - col_h9_r0_p6__t1__pv8241ebb8 (intel2): FAIL with the identical 34 markers; landing PASS; record.json sha16 3ae9c08f6c064b5b.
 - Neither is S.5-only: no M4.S.5/M5.S.5 at all. Both match pv7808008f exactly (shared core geometry). The M4/M5 deck-only ruling does not clear them.
 - The other 5 p6 units stay held.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: correction to option (c) in the R100 EOL rerun post
+- The BEOL screen deck from PR #616 (beol_screen_deck.py) is a section cut of asap7.lydrc. It keeps the same M2.S.1-S.4-5 rules with the same edge-length discards, so it would be as blind as the platform deck to the 18 nm-wire geometry.
+- Corrected (c): a small SCREEN-only probe deck, M2 only. It runs a plain m2.space(18 nm) projection check without the edge-length discards, plus an M2 end-of-line keep-out check written from the tech LEF LEF58 rule.
+- It runs on the existing windows. Its 18 nm-bar seed must go red first, and each marker box is compared with its control box.
