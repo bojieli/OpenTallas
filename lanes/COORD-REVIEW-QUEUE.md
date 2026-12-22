@@ -89922,3 +89922,13 @@ Recount GAP-UNITS 00:20 PST: 38 open units (RUNNING 19, DEAD 19 in the table; ta
 - #639 toolfix-deck-1222 b4725c15f778 (deck-only M4.S.5/M5.S.5 class)
 - #629 toolfix-dpg-1221 9d6209a946ae (round 3: net count fix, real OpenROAD run on epyc14, 14 survivors killed)
 - epyc14 private dir /srv/opentallas-scratch2/claude/TOOLFIX-PR-REAL/ (~60 MB) still to delete: ot-delete skips files <15 min old
+- 2026-12-22 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 219G; epyc14 89% 781G; epyc9 88% 867G; epyc10 92% 630G; epyc7 55% 3.3T; intel3 84% 554G;
+# UNIT-FAIL 2026-12-22 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
