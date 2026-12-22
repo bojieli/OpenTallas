@@ -9799,3 +9799,4 @@
 - 2026-12-22 14:40 PST FLEET die-memwatch: epyc8 MemAvailable 5% (54 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-603108-1797090454;]; largest resident containers:  (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-22 14:41 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 68 GB, load 268.36 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 14:41 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 21 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 14:46 PST FLEET watch: epyc8 MemAvailable 2.7% (line 10%, level 2). Top 3 by memory: 37 GB /otc-203073-16100 paused=false oth-ubuntu-201721-1797975508;34 GB /prd-s2eco-dp_cbf_q01_s2-1418887 paused=false oth-ubuntu-2671038-1797952286;33 GB /seamrev_3e5dd990ef paused=false oth-ubuntu-2396950-1797971279; No action by me.
