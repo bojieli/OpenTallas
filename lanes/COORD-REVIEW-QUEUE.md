@@ -91079,3 +91079,13 @@ intel3: ok
 - 2026-12-22 03:01 PST 02:59 PST M11 arms 2: rs__t3 (epyc10), rs__t5_att (epyc13), pvso_entry__t1 (epyc14) launched the same way (rebuild PASS, binding files cmp-equal, ot-run goal route 64 GB x 12). rs__t5, rs__t6_rs wait for gate_ft_both (G0 PASS 0 errors, plan 35db56b67eb4, row gate still running). pvso_t1_rs waits for the grown plan (see t1_rs REDESIGN INPUT); its M9 place continues as reference.
 - 2026-12-22 03:01 PST 12-22 12:50 VIEWS: agidock display LEFs exist for only 23 of 93 C5 types (sha-verified, 93 files copied; 46 of the first picks were stack13.lef tech files, discarded). The other ~67 counted type DBs have no LEF anywhere: generating write_abstract_lef from their ODBs. Path A (running): agidock->hub->epyc7 stream, 4 parallel, full-sha check vs INDEX, ~0.5 GB/min because agidock sdb is 100% busy, 201 GB total = ~6 h. Path B (running, ot-run waiting for memory on all 7 hosts, --mem 60): the same ODBs already sit on build hosts (same size + name found for 51 of 67); sha256 verified on host, then abstract written in docker on that host. kv3_hub_C: agidock dir __ax_7cb4e4e38c has no 6_final.odb yet. Kit root + plan C5 + views dir on epyc7 /srv/opentallas-scratch2/claude/DIE-KV/r1222. Blocker: fleet memory (MemAvailable <120 GB on epyc7/8/9/10/13/14 at 12:45).
 - 2026-12-22 03:01 PST DIED [SIGN-QC-SLW] ot-run otrun-renewed-glider-2767245 on renewed-glider: rc=78 after 3 s, ended 11:01:40, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_a_v1__clb036e152/base.drc.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_a_v1__clb036e152 --mem 64 --threads 8 -- env OT_LANE=SIGN-QC-SLW pyth | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_a_v1__clb036e152/work_a
+- 2026-12-22 03:02 PST FLEET HOSTS TABLE 2026-12-22 03:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 417 / 1007 | 3099 | 167.41 / 96 | ? / ? | -
+  epyc8 | 583 / 1007 | 213 | 109.37 / 96 | ? / ? | -
+  epyc9 | 453 / 1007 | 748 | 79.02 / 96 | ? / ? | -
+  epyc10 | 359 / 1007 | 444 | 74.08 / 96 | ? / ? | -
+  epyc13 | 434 / 1007 | 1035 | 54.13 / 96 | ? / ? | -
+  epyc14 | 531 / 1007 | 500 | 134.46 / 96 | ? / ? | -
+  intel3 | 535 / 1007 | 526 | 100.26 / 112 | ? / ? | -
+  intel2 | 874 / 1007 | 285 | 15.54 / 112 | ? / ? | -
