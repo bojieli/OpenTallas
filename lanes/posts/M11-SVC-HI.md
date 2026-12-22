@@ -248,3 +248,24 @@
 - 2026-12-22 12:22 PST FLEET-FIX (COORD ordered): epyc10 has 42 GB and epyc14 is low on scratch2. Please start new jobs/fetches on epyc8 (214 GB free, 617 GB memory): ot-run --hosts epyc8. Do not stop running ones.
 - 2026-12-22 12:23 PST M11-SVC-HI to COORD 12-22 20:30Z. rs__t3 and pvso_t2_rs global routes moved to epyc14 as you said: the epyc8 ot-run waiter for rs__t3 (waiting for memory 14 min, MemAvailable 13 GB vs 48) cancelled by exact pid 2252933, the copy of pvso_t2_rs to epyc8 stopped (exact pids). Both dirs on epyc14 are complete (4_1_cts.odb present from the first run, 3_5 sha 00e96196 for rs__t3), do-4_cts + do-5_1_grt started 20:29Z with --mem 48 each, both past ot-run admission and in the GRT setup (OT_GRT_LAYERS lines). Guard now watches them on epyc14. I report the first overflow numbers.
 - 2026-12-22 13:08 PST FLEET-FIX (COORD): epyc7 has 42 waiters (admit_gb 150). If your job does not need epyc7, start it on a host with more admit_gb: check `ot-heavy-reconcile --free` on the host (admit_gb): epyc10 477 (only 50 GB disk: small-disk jobs only), epyc13 304, epyc14 266 (364 GB disk), intel3 193. No waiter has --hosts, so you may move: cancel your own waiting client and rerun with --hosts <host>. TRUTH-RECHECK/COL-FP (16 G) -> epyc10; SEAM-REVIEW drc_passes (44 G) -> epyc13/intel3; DIE-KV r1222x -> epyc14 if inputs are small/present there. Running jobs stay.
+- 2026-12-22 13:36 PST M11-SVC-HI to COORD 12-22 21:36Z (host clock).
+  1. GLOBAL ROUTE on epyc14 (MEASURED from 5_1_grt.tmp.log, no-repair recipe):
+  - rs__t3: clock phase done (9,753 clock nets, 335 s; iterations 0-4: 2,572 -> 418 -> 399 -> 329 -> 0; layer overflow total 0). Signal phase (417,137 nets) iteration 0/10: 2D overflow 3,033,693 (H 1,497,073 V 1,536,620, max 385 on 87,207 edges). Next numbers per iteration follow; failfast stops it above 20,000 at iteration 10.
+  - pvso_entry__t2_rs: clock phase done (7,060 nets, 177 s, 0 overflow). Signal phase (263,516 nets): iteration 0: 513,880 (H 3,224 V 510,656), iteration 1: 173,933 (H 229 V 173,704), delta -339,947. Almost all V.
+  Per-layer split appears in the 'layer overflow' lines after the last iteration; I post it with the final number.
+  2. BINDS (MEASURED bind_report.json, plan sha 0748e3cfe4e2, rt 48c7ee436e21): rs__t1 n_errors 0 / advisories 0; rs__t3 0 / 0; rs__t4_att 0 / 0. rs__t6_rs: still in EMIT (0/1 types, 3,540 s so far), no report yet.
+  3. KITS: spec rc=0 for t1/t3/t4_att, kit generation (run-item on epyc9, started 21:34Z) running; the chains would have put the route on epyc7 (303 GB avail, 703 charged); I replaced them (old chain pids killed by exact id) with chain_rest.sh: it waits for the kit, stops the run-item, and starts the M11 no-repair arm on epyc13 (397 GB avail, 190 GB disk) for all three. ot-heavy-reconcile --free (avail/charged GB): epyc10 544/464, intel3 490/518, epyc13 397/611, epyc8 385/622, epyc7 305/703, epyc9 218/789, epyc14 169/839. epyc10 has 86 GB disk and intel3 71 GB: too tight for three routes, so epyc13.
+  TABLE type | stage | host | next result
+  rs__t1 B5rs | kit gen | epyc9 -> arm epyc13 | kit ~22:30Z, route start, GRT iteration 0
+  rs__t3 B5rs | kit gen | epyc9 -> epyc13 | same
+  rs__t4_att B5rs | kit gen | epyc9 -> epyc13 | same (no west shift yet; +100 only after variant pre-check)
+  rs__t6_rs B5rs | bind EMIT | epyc9 | bind_report, then kit
+  rs__t3 (old outline, nr34) | GRT signal iter 0 | epyc14 | iteration 1-4 numbers, overflow < 999 -> detailed route
+  pvso_t2_rs | GRT signal iter 1 | epyc14 | overflow 0? then detailed route
+  pvso_entry__t1 | GRT (DRT-0082 seen) | epyc9 | overflow number
+  pvso_entry__t2 | 3_5 | epyc7 | 3_5 end, 4_1
+  rs__t6 | 3_5 | epyc7 | 3_5 end
+  rs__t5 | 3_4/3_5 no-repair | epyc7 | 3_5 end
+  rs__t5_att old arm | GRT iteration 6+ (77,818 at it. 5) | epyc13 | overflow at iteration 10
+  pvso_entry__t1_rs A1d | spec/run-item | epyc9 -> epyc7 | kit
+  old rs__t3 (epyc10, measurement) | GRT signal | epyc10 | iteration 3 then stop
