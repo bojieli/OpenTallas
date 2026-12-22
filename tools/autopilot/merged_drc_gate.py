@@ -145,13 +145,21 @@ def load_waiver_allow(path):
 
 
 def direct_ids(path):
-    """-> {first 12 hex of every 12+ hex token} of lanes/COUNT-DIRECT.tsv (a row is `host <tab> signoff.json path`, comment columns allowed): the ids a COUNT-DIRECT row names.
-    A missing file names none (fail closed)"""
+    """-> {first 12 hex of every 12+ hex token of the THIRD column} of lanes/COUNT-DIRECT.tsv.  A row is `host <tab> signoff.json path <tab> record-or-database id(s)`: the third column
+    (several ids separated by blanks or commas) names the INDEX record / database the direct count stands for, so the QC325 rule's "this record has a COUNT-DIRECT row" is a real match
+    and not "some 12-hex substring occurs on some line" (a path, a comment or another column proves nothing).  A row with fewer than three columns, a comment line and a missing file
+    name nothing (fail closed)"""
     try:
         text = open(path).read()
     except OSError:
         return set()
-    return {m[:12] for ln in text.splitlines() if not ln.startswith("#") for m in re.findall(r"[0-9a-f]{12,64}", ln)}
+    out = set()
+    for ln in text.splitlines():
+        f = ln.split("\t")
+        if ln.startswith("#") or len(f) < 3:
+            continue
+        out |= {t[:12] for t in re.split(r"[\s,;]+", f[2]) if re.fullmatch(r"[0-9a-f]{12,64}", t)}      # whole tokens only
+    return out
 
 
 def waived_in_force(rows, allow, direct=None):
