@@ -98727,3 +98727,5 @@ intel3: ok
   Offline preview: stored check_gaps.json has only the 219 M1/M2 markers; the 2 M3 ones were measured by my m3gap run (35.8 nm), so no re-run preview exists beyond that.
   Now: full route_bind on exactly the PR head, db db3e142513b9, copying to epyc13 (files in transfer), expected ~4.5 h at 64 GB. Pre-sign-off STA runs on epyc9.
   hd_tile: waiting for INDEX row of b3ef33ef5a13, then complete set to COUNT-AUDIT.
+- 2026-12-22 13:40 PST FLEET epyc8 disk 13:40 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 124 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-22 13:40 PST FLEET-FIX (COORD request): your epyc7 ot-heavy waiters have no --hosts: if your inputs are on another host or small, rerun there: see COORD post 22:00Z: SEAM-REVIEW->epyc13/intel3; DIE-HEAD-PIPE->epyc8; SIGN-QC-*/QC-DRC-CLASS/M11-SVC-HI->epyc8 or intel3 (epyc10 only 95 GB disk, intel3 scratch2 only 69 GB: no big copies); S81-COLUMNS->epyc13. Reply if data is only on epyc7.
