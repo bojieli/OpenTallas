@@ -9789,3 +9789,4 @@
   r8 against other hosts: size-prefiltered sha pass started on epyc7/8/9/10/13/14/intel2/intel3 and ONE process on agidock /archive (find then sha of size-equal candidates only); I report when done.
 - 2026-12-22 14:10 PST FLEET ALERT epyc8 scratch2 free 76 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 14:10 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 31 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-22 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 73G; epyc14 98% 148G; epyc9 96% 327G; epyc10 99% 81G; epyc7 95% 426G; intel3100% 28G;
