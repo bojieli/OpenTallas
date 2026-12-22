@@ -65,3 +65,9 @@ B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEA
 insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-oom-age 0); stage2_close.killed_insert + eco() retries a killed insert 3 times from scratch after the memory wait; frame guard, crashes and own errors are not retried. 11 new tests, 15 mutations RED (1 equivalent). DRT-1231 excluded.
 ## Other open PRs
 #606 round 3 (3826a6d287fc), #611 (101f15a7c77f), #612 round 2 (155548bc543c), #613 (b636ad29fd1f), #615 (7d056de43961), #617 (path_respace empty bank).
+
+## 12-21 night
+- #612 round 3 pushed (8213e7b2885a): judged ON THE HUB against COORD's own list (host forwards the file; nothing to push to hosts), mandatory sha pin, NM1 rise-start reference, best_ref bound, per-unit dedupe, any valid COORD line. 72 tests, 60 mutations RED.
+- #619 (drc_sweep driver: RETRY=1 refuses the master results.tsv unless SWEEP_ALLOW_MASTER=1), head 2ce7aae0afec. 8 mutations RED.
+- #620 (#617 follow-up F1-F3: no station added to an empty-bank slot, bank helpers, tests), branch toolfix-v-1221. 15 mutations (13 RED, 2 documented).
+- Still queued: #613 N1-N4, #606 R3 nits, #618 nits (ot-oom-age -ins regexes, attempt dirs), counted-row GRT<=999 writer check, die-PG flow evidence.
