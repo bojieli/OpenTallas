@@ -620,7 +620,7 @@ def test_a_fully_recovered_run_stays_allowed_after_the_allowance_expires(kit, hu
     r1 = forwarded(kit, RECOVERED)
     nw.apply_plateau_allowances([r1], now, seen=seen)
     assert "plateau" not in r1 and r1["plateau_allowed"]["iters"] == [18]            # inside the allowance
-    assert seen["plateau_grants"][f"{r1.get('host')}|{UNIT}"]["last"] == 18
+    assert [g["last"] for e in seen["plateau_grants"].values() for g in e] == [18]
     later = now + 7 * 3600                                                           # the file's 6 h are over; the host still forwards the (now expired) file
     r2 = forwarded(kit, RECOVERED)
     nw.apply_plateau_allowances([r2], later, seen=seen)
@@ -684,7 +684,7 @@ def test_the_hub_keeps_the_grants_in_its_seen_state_file(tmp_path, monkeypatch, 
     monkeypatch.setattr(nw, "ot_run_cancel", lambda u: (0, "x"))
     nw.hub(now=time.time(), post=True)
     saved = json.loads((state / "hub_seen.json").read_text())
-    assert saved["plateau_grants"][f"epyc9|{UNIT}"]["last"] == 18
+    assert [g["last"] for e in saved["plateau_grants"].values() for g in e] == [18]
 
 
 @pytest.mark.parametrize("pin", ["", "abc", "0123456789a", "0123456789abc", "ABCDEF012345", "zzzzzzzzzzzz"])
@@ -735,3 +735,137 @@ def test_a_grant_is_refreshed_while_the_run_is_seen_and_a_later_rise_inside_the_
     r = prow(unit=UNIT, kit=str(kit), plateau=nw.drt_plateau_evidence(second), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in second])
     nw.apply_plateau_allowances([r], now + 7 * 3600, seen={"plateau_grants": json.loads(json.dumps(seen["plateau_grants"]))})
     assert r["plateau"].startswith("DRT-PLATEAU rise") and "plateau_allowed" not in r
+
+
+# ---- REVIEW-PR621-622-624 G1-G5
+def fwd(kit, vals, container="dpkit-a-1", unit=UNIT, **k):
+    r = forwarded(kit, vals)
+    r.update(container=container, unit=unit, host="h1", **k)
+    return r
+
+
+def curve_row(vals, container="dpkit-a-1", unit=UNIT):
+    return prow(unit=unit, kit="/k", host="h1", container=container, plateau=nw.drt_plateau_evidence(vals), plateau_class=nw.DRT_PLATEAU, drt_vals=[float(v) for v in vals])
+
+
+def test_g1_a_renewed_allowance_with_another_window_keeps_the_earlier_grant(kit, hub):
+    allow(kit, issue_to=hub)                                                           # window 14..24: the rise at 18 is allowed and granted
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([fwd(kit, CURVE)], now, seen=seen)
+    second = PAD + [337, 337, 337, 1801, 1180, 900, 700, 600, 500, 450, 400, 380, 350, 337, 337, 337, 337, 337, 337, 337, 337, 337, 337, 1801, 1180]
+    allow(kit, iter_from=25, iter_to=40)                                               # the renewal: a NEW pinned window 25..40 only
+    issue(hub, kit)
+    r = fwd(kit, second)
+    nw.apply_plateau_allowances([r], now + 7 * 3600 - 6 * 3600, seen=seen)
+    assert "plateau" not in r and r["plateau_allowed"]["iters"][0] == 18 and len(r["plateau_allowed"]["iters"]) == 2        # the rise at 18 (grant) and the later one (renewal): the union
+    r = fwd(kit, second)
+    nw.apply_plateau_allowances([r], now + 3600, seen={})
+    assert r["plateau"].startswith("DRT-PLATEAU rise")                                 # without the grant (state lost) the old rise is outside 25..40: cancelled as before
+    r = fwd(kit, second)
+    nw.apply_plateau_allowances([r], now + 8 * 3600, seen=seen)                        # both allowances expired: the two grants together still cover both rises
+    assert "plateau" not in r and len(r["plateau_allowed"]["iters"]) == 2
+
+
+def test_g2_the_grant_is_per_container_and_does_not_depend_on_row_order(kit, hub):
+    allow(kit, issue_to=hub)
+    now = time.time()
+    a_curve = CURVE
+    b_curve = PAD + [337, 337, 337, 337, 337, 337, 337, 337, 1801, 1180]                # a rise at iteration 22
+    for order in ((0, 1), (1, 0)):
+        seen = {}
+        rows = [fwd(kit, a_curve, container="dpkit-a-1"), fwd(kit, b_curve, container="dpkit-b-1")]
+        nw.apply_plateau_allowances([rows[i] for i in order], now, seen=seen)
+        assert all(r["plateau_allowed"] for r in rows)
+        assert len(seen["plateau_grants"]) == 2
+        after = [curve_row(a_curve, "dpkit-a-1"), curve_row(b_curve, "dpkit-b-1")]
+        nw.apply_plateau_allowances([after[i] for i in order], now + 7 * 3600, seen=seen)
+        assert all("plateau" not in r and r["plateau_allowed"] for r in after)         # each keeps exactly its own
+    other = curve_row(PAD + [337, 337, 337, 337, 337, 1801, 1180], "dpkit-a-1")        # ANOTHER curve under the same unit and container: its first rise (iteration 19) is <= the grant's last
+    nw.apply_plateau_allowances([other], now + 7 * 3600, seen=seen)
+    assert other["plateau"].startswith("DRT-PLATEAU rise") and "plateau_allowed" not in other
+
+
+def test_g3_a_slow_recovery_of_the_granted_rise_is_covered_a_new_rise_is_not(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    seen_curve = PAD + [337, 337, 337, 1801, 1760]                                     # seen fresh up to iteration 18 (1760 still > 3 x best)
+    nw.apply_plateau_allowances([fwd(kit, seen_curve)], now, seen=seen)
+    slow = seen_curve + [1500, 1200, 900, 600]                                         # after the expiry the same rise keeps falling
+    r = curve_row(slow)
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+    assert "plateau" not in r and r["plateau_allowed"]
+    again = seen_curve + [1500, 1200, 2500, 2600]                                      # a NEW rise (it climbs again)
+    r = curve_row(again)
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+    assert r["plateau"].startswith("DRT-PLATEAU rise")
+
+
+@pytest.mark.parametrize("bad", [[], "x", None, 5, [1, 2], {"k": 1}])
+def test_g5_damaged_grant_state_never_cancels_a_valid_fresh_allowance(kit, hub, bad):
+    allow(kit, issue_to=hub)
+    seen = {"plateau_grants": bad}
+    r = fwd(kit, CURVE)
+    nw.apply_plateau_allowances([r], time.time(), seen=seen)
+    assert "plateau" not in r and r["plateau_allowed"] and isinstance(seen["plateau_grants"], dict)
+
+
+def test_g5_one_damaged_entry_does_not_stop_the_pruning_of_the_others(kit, hub):
+    now = time.time()
+    seen = {"plateau_grants": {"bad": [dict(t="x")], "old": [dict(t=now - 5 * 86400)], "fresh": [dict(t=now)], "weird": "s", "none": None}}
+    nw.apply_plateau_allowances([], now, seen=seen)
+    assert set(seen["plateau_grants"]) == {"fresh"}
+
+
+@pytest.mark.parametrize("entry", [dict(), dict(allow={}, last=18), dict(allow=dict(iter_from="a"), last=18, psha="x"), dict(allow=dict(), last="z"), "x", None])
+def test_g5_a_damaged_entry_is_no_grant_the_rule_is_as_without(kit, hub, entry):
+    seen = {"plateau_grants": {"h1|%s|dpkit-a-1" % UNIT: [entry]}}
+    r = curve_row(CURVE)
+    nw.apply_plateau_allowances([r], time.time(), seen=seen)
+    assert r["plateau"] == GOLDEN and "plateau_allowed" not in r
+
+
+def test_g4_the_grant_window_edges_and_the_last_allowed_iteration_are_pinned(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([fwd(kit, CURVE)], now, seen=seen)
+    g = list(seen["plateau_grants"].values())[0][0]
+    assert g["last"] == 18 and g["allow"]["iter_from"] == 14 and g["psha"] == nw._prefix_sha(CURVE, 18)
+    r = curve_row(PAD + [337, 337, 337, 1801, 1180, 1200])                              # the next total RISES again (1200 > 1180): iteration 19 is NOT granted (cut at last, not last + 1)
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+    assert r["plateau"].startswith("DRT-PLATEAU rise") and "iteration 19" in r["plateau"]
+    nw.apply_plateau_allowances([fwd(kit, PAD + [337, 337, 337, 1801, 1180, 900, 1500])], now, seen=seen)    # a later fresh pass that allows more: last moves up (max, not min)
+    assert list(seen["plateau_grants"].values())[0][0]["last"] >= 18
+
+
+def test_g2_a_curve_that_differs_only_in_its_last_granted_values_is_not_the_granted_curve(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([fwd(kit, CURVE)], now, seen=seen)
+    for other in (PAD + [337, 337, 337, 1850, 1180], PAD + [337, 337, 337, 1801, 1170]):       # the rise at the SAME iteration, another number at the end of the granted span
+        r = curve_row(other)
+        nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+        assert r["plateau"].startswith("DRT-PLATEAU rise") and "plateau_allowed" not in r, other
+
+
+def test_g3_the_continuation_never_outlives_the_granted_window(kit, hub):
+    allow(kit, issue_to=hub, iter_to=20)
+    seen = {}
+    now = time.time()
+    nw.apply_plateau_allowances([fwd(kit, PAD + [337, 337, 337, 1801, 1760])], now, seen=seen)
+    slow = PAD + [337, 337, 337, 1801, 1760, 1650, 1550, 1450, 1350, 1250, 1150, 1050]          # keeps falling (5 % per 3 iterations: no plateau), always > 3 x best, past iteration 20
+    r = curve_row(slow)
+    nw.apply_plateau_allowances([r], now + 7 * 3600, seen=seen)
+    assert r["plateau"].startswith("DRT-PLATEAU rise") and "iteration 21" in r["plateau"] and "plateau_allowed" not in r
+
+
+def test_g1_a_second_fresh_pass_of_the_same_file_keeps_one_grant_entry(kit, hub):
+    allow(kit, issue_to=hub)
+    seen = {}
+    now = time.time()
+    for i in range(3):
+        nw.apply_plateau_allowances([fwd(kit, CURVE)], now + i, seen=seen)
+    assert [len(v) for v in seen["plateau_grants"].values()] == [1]
