@@ -31,3 +31,4 @@
 - 2026-12-22 10:47 PST WATCH t57p_m11 on intel3: 2026-12-22T18:46:50Z GRT_FINAL
 - 2026-12-22 10:47 PST WATCH t57p_m11 on intel3: 2026-12-22T18:46:50Z CHAIN_END
 - 2026-12-22 10:48 PST WATCH t57p_m11 on intel3: chain process no longer alive; last line: 2026-12-22T18:46:50Z CHAIN_END
+- 2026-12-22 10:56 PST MOVE DONE 18:55Z: t3+rs__t3_rs bound dir (incl 3.7 GB asbuilt.json) streamed epyc13 -> epyc7, tar-stream sha256 equal both ends c0330c2c...ce8b; chains chain6 for t3 (PM 28) and rs__t3_rs (PM 16, H=epyc7) started 18:55Z, logs epyc7 S81-OUTLINE-FIT/chain_*_e7.log; patchwatch (no-repair recipe, rs__t3_rs only) armed. NOTE my first copy attempt was cut off at 2.6 GB by my own 55-min script cap (about 10 min lost); redone, verified. Old epyc13 chains already stopped. Next: kits generated (est 19:30-20:00Z), 3_4 census for t3 before its legalizer.
