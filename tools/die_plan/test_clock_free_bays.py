@@ -189,3 +189,140 @@ def test_column_rule_sees_block_metal_up_the_whole_stack(tmp_path, layer):
     nets = f" - a ( x y ) + USE SIGNAL\n   + ROUTED {layer} ( 0 135 ) ( 2600 * ) ;\n"
     build = make(tmp_path, nets=nets)
     assert not build("stack").free(0, 0) and build("low").free(0, 0)
+
+
+# ---- the deferred / parallel raster is the same raster as marking each shape at once -------------------------------------
+
+import random
+
+import numpy as np
+
+_FAST_TECH = TECH + """
+VIA VIA23 Default
+  LAYER M2 ;
+ RECT -0.012 -0.012 0.012 0.012 ;
+  LAYER M3 ;
+ RECT -0.012 -0.012 0.012 0.012 ;
+END VIA23
+VIA VIA45 Default
+  LAYER M4 ;
+ RECT -0.012 -0.020 0.012 0.020 ;
+  LAYER M5 ;
+ RECT -0.012 -0.020 0.012 0.020 ;
+END VIA45
+"""
+_FAST_LEF = LEF + """
+MACRO rot
+  CLASS BLOCK ;
+  SIZE 3.24 BY 1.08 ;
+END rot
+"""
+
+
+def _fast_def(seed, nets=400):
+    """a 120 x 40 um block: rotated blocks (E, W, FE, FW), signal nets with vias / array vias / tapers / an NDR, power stripes"""
+    r = random.Random(seed)
+    w, h = 120000, 40000
+    d = ["UNITS DISTANCE MICRONS 1000 ;", f"DIEAREA ( 0 0 ) ( {w} {h} ) ;"]
+    for k in range(h // 270):
+        d.append(f"ROW r{k} s 0 {k * 270} {'N' if k % 2 == 0 else 'FS'} DO {w // 54} BY 1 STEP 54 0 ;")
+    d += ["NONDEFAULTRULES 1 ;", " - wide", "  + LAYER M3 WIDTH 60", "  + LAYER M4 WIDTH 90 ;", "END NONDEFAULTRULES"]
+    d.append("COMPONENTS 5 ;")
+    for i, (o, x, y) in enumerate((("E", 6000, 2000), ("W", 30000, 6000), ("FE", 60000, 10000), ("FW", 90000, 20000), ("N", 5400, 30000))):
+        d.append(f" - b{i} rot + PLACED ( {x} {y} ) {o} ;")
+    d.append("END COMPONENTS")
+    d.append("PINS 1 ;")
+    d.append(" - p0 + NET n0 + DIRECTION INPUT + USE SIGNAL + PORT + LAYER M4 ( -12 0 ) ( 12 300 ) + PLACED ( 10800 270 ) N ;")
+    d.append("END PINS")
+    d.append("SPECIALNETS 2 ;")
+    for k, nm in enumerate(("VDD", "VSS")):
+        d.append(f" - {nm} ( * {nm} ) + USE {'POWER' if k == 0 else 'GROUND'}")
+        for j in range(30):
+            y = 400 + 1000 * j + 500 * k
+            d.append(f"   + ROUTED M5 80 ( {r.randrange(0, 20000)} {y} ) ( {r.randrange(60000, w)} {y} ) + SHAPE STRIPE")
+            d.append(f"   NEW M4 90 ( {r.randrange(0, w)} 0 ) ( * {h} ) + SHAPE STRIPE")
+        d.append("   ;")
+    d.append("END SPECIALNETS")
+    d.append(f"NETS {nets} ;")
+    for n in range(nets):
+        x, y = r.randrange(500, w - 500), r.randrange(500, h - 500)
+        d.append(f" - n{n} ( a b )" + ("\n   + NONDEFAULTRULE wide" if n % 7 == 0 else ""))
+        lines = []
+        for lay in r.sample(["M2", "M3", "M4", "M5"], 3):
+            nx, ny = x + r.choice((0, 1)) * r.randrange(100, 6000), y + r.choice((0, 1)) * r.randrange(100, 3000)
+            via = r.choice(("VIA23", "VIA34", "VIA45"))
+            extra = f" {via}" if r.random() < 0.8 else ""
+            if r.random() < 0.2:
+                extra += " DO 3 BY 2 STEP 100 100" if extra else ""
+            taper = "TAPER " if r.random() < 0.1 else ""
+            lines.append(f"{lay} {taper}( {x} {y} ) ( {nx} {y} ) ( * {ny} ){extra}")
+            x, y = nx, ny
+        d.append("   + ROUTED " + lines[0])
+        d += ["   NEW " + ln for ln in lines[1:]]
+        d.append("   ;")
+    d.append("END NETS")
+    return "\n".join(["VERSION 5.8 ;", "DESIGN t ;"] + d + ["END DESIGN", ""])
+
+
+def _fast_occ(tmp_path, seed, jobs, defer, chunk=None):
+    (tmp_path / "asap7_tech.lef").write_text(_FAST_TECH)
+    (tmp_path / "x_sc7p5t.lef").write_text(_FAST_LEF)
+    (tmp_path / "t.def").write_text(_fast_def(seed))
+    size, cls = B.read_lef_sizes([tmp_path / "x_sc7p5t.lef"])
+    occ = B.Occupancy(size, cls, B.read_lef_vias([tmp_path / "asap7_tech.lef"]))
+    occ.jobs, occ.defer = jobs, defer
+    if chunk:
+        B.NET_CHUNK, old = chunk, B.NET_CHUNK
+    try:
+        with open(tmp_path / "t.def") as fh:
+            occ.parse(fh)
+    finally:
+        if chunk:
+            B.NET_CHUNK = old
+    return occ
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+def test_deferred_and_parallel_raster_equal_the_immediate_one(tmp_path, seed):
+    ref = _fast_occ(tmp_path, seed, 1, False)
+    assert ref.stats["segments"] > 500 and ref.stats["vias"] > 200 and ref.stats["macros"] == 5   # the DEF really exercises it
+    assert len({int(v) for v in np.unique(ref.M)}) > 8                                          # many different layer bits set
+    for jobs, chunk in ((1, None), (3, 40), (4, 7)):
+        got = _fast_occ(tmp_path, seed, jobs, True, chunk)
+        assert np.array_equal(got.M, ref.M), (jobs, chunk, int((got.M != ref.M).sum()))
+        assert got.stats == ref.stats and got.unknown_vias == ref.unknown_vias
+
+
+_REAL_CHUNK = B._net_chunk
+
+
+def _bad_chunk(lines, sec, st):
+    q, s, v, u = _REAL_CHUNK(lines, sec, st)
+    for arr in q.values():
+        if len(arr) >= 4 and arr[1] - arr[0] > 1:
+            arr[1] -= 1
+            break
+    return q, s, v, u
+
+
+def test_the_equality_test_catches_a_wrong_shape(tmp_path, monkeypatch):
+    """mutation: one rectangle one pixel too narrow in the worker path must make the comparison above fail"""
+    ref = _fast_occ(tmp_path, 1, 1, False)
+    monkeypatch.setattr(B, "_net_chunk", _bad_chunk)
+    got = _fast_occ(tmp_path, 1, 3, True, 40)
+    assert not np.array_equal(got.M, ref.M)
+
+
+def test_full_map_is_identical_with_parse_jobs(tmp_path):
+    (tmp_path / "asap7_tech.lef").write_text(_FAST_TECH)
+    (tmp_path / "x_sc7p5t.lef").write_text(_FAST_LEF)
+    (tmp_path / "t.def").write_text(_fast_def(3))
+    size, cls = B.read_lef_sizes([tmp_path / "x_sc7p5t.lef"])
+    vias = B.read_lef_vias([tmp_path / "asap7_tech.lef"])
+    a = B.build_map(tmp_path / "t.def", "t", size, cls, vias)
+    B.NET_CHUNK, old = 25, B.NET_CHUNK
+    try:
+        b = B.build_map(tmp_path / "t.def", "t", size, cls, vias, parse_jobs=4)
+    finally:
+        B.NET_CHUNK = old
+    assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
