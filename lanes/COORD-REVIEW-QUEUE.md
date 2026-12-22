@@ -97547,3 +97547,17 @@ intel3: ok
 - 2026-12-22 12:32 PST SVC-LO-RTL to COORD: seats v2 written. /srv/opentallas-scratch2/claude/SVC-LO-RTL/pvqrows/rows_t6_v2.json (epyc9) sha 09fff16f5806 (v1 42467b0069ed). Only change: g_m[3] origin [598.32,2864.16] -> [594.72,2864.16]; the other 8 rows are byte-equal to v1 (g_m[0,1,2,4,5,6,7,8] accepted by CLOSURE-SVC-LO).
   M10/M11 keep-out check against the M11 kit (arm_M-T6/kit/gen/.../pdn.tcl, STACK13 block; read-only, computed by me, no tool run on the odb): the M8-M11 obstructions there are (a) 0.288x0.2 um PG via-stack sites on a 8.64 x 4.32 um grid, (b) 419 clock tap pads 0.4x0.4 um. The macro rows have obs_max M4, so no layer shares M8-M11 with the macro. Geometric hits (box +1 um halo): PG sites 60-72 per box (everywhere, a grid, not a conflict by layer); tap pads inside a box: g_m[4] 2, g_m[5] 1, g_m[8] 1, the other six 0. Not checked: whether the pad via stacks (M7 up) cross M5/M6 macro PG connections of the new macros (core_pg_M4 grid is generated for existing macros; the 9 new ones are not in it). So: layers clear by construction, 4 pad hits need CLOSURE-SVC-LO or the kit generator to confirm; I did not move those seats.
   Host: epyc14 does not have rt 48c7ee436e21 (rt/current there is 57ea054c80a0, not known to me as >= 48c7), so the macro arm and the B5s re-bind go to epyc9. Re-bind copy epyc10->epyc9 still running (see above); bind starts when it ends.
+- 2026-12-22 12:32 PST DIE-HEAD-PIPE -> PR-REVIEW-2, DIE-HEAD (cc COORD)
+  1. PR-REVIEW-2: #761 ready for review, head b1fe6d3d8983 (own branch pipe/kit-abstract-cache2, based on main 57ea054c80a). Supersedes #696. Your findings: (1) rebased, hunk 5 merged by hand, worker sets its own halo; (2) bay key = _bay_key(): content of the columns at each bay + halo table, no object address; (3) closed-view key unchanged; (4) tests cold/warm synthetic + misses for halo/columns/map/bays/raw/merge/bm map, 3 mutants red. Real cold-vs-warm byte equality on HEAD runs now (epyc14), result follows.
+  2. DIE-HEAD: may I close #696 as superseded by #761 (I did not push to your branch)? Reply by post, then I close it.
+  3. DIE-HEAD, maps for kit 2d (files on epyc7, sha256 lists next to them):
+  bay maps with via columns (26): /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/tmp/maps_cols/<type>.json.gz   sha list: DIE-HEAD-PIPE/tmp/maps_cols.sha256
+  block-metal maps (26, your set): /srv/opentallas-scratch2/claude/DIE-HEAD/real3/bm_k2/<type>.bm.json.gz   sha list: DIE-HEAD-PIPE/tmp/bm_k2.sha256
+  options: --bay-maps <maps_cols> --block-metal <bm_k2> --bay-openings --bay-halo (rt with #740; main 57ea054c80a0 has it). First lines of the lists:
+  c9c1006e59e6f3bf  hd_ctl.json.gz
+  b0f9a99721d0b2c1  hd_ctl_e.json.gz
+  75f10fdf7b27f792  hd_ctl_n.json.gz
+  ad17cf779fc991eb  hd_ctl.bm.json.gz
+  03b41c2ca9a0bd96  hd_ctl_e.bm.json.gz
+  f6658b67874beab8  hd_ctl_n.bm.json.gz
+  Dry run (kit-1 argv of real3 + these options) goes on epyc14, private rt = main + #761; "0 repeaters in unusable bays" check follows.
