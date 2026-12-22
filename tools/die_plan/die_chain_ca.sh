@@ -8,10 +8,11 @@ set -u
 PROOF=$1; PLAN=$2; OUT=$3; CC=${4:-inv2}; shift $(( $# > 3 ? 4 : $# ))
 HERE=$(cd "$(dirname "$0")" && pwd); T=${CA_TOOLS:-$HERE}; H=$T/../s81_head
 mkdir -p "$OUT"; log(){ echo "$1 $(date '+%F %T')" >> "$OUT/CHAIN.log"; }
-rc=0
+rc=0; R_OCV=NA; R_PLAN=NA; R_BIND=NA; R_STA=NA; R_LEG=NA; STA_NOTE=""
+rm -f "$OUT/sta_ca.verdict.json"
 # CA_REGIONS=regions.json ({part_region}): the OCV rows (and so the plan and the bind) are keyed by the DECLARED region, not the finer partition
 PRA=(); [ -n "${CA_REGIONS:-}" ] && PRA=(--part-region "$CA_REGIONS")
-python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" ${PRA[@]+"${PRA[@]}"} --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1
+python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" ${PRA[@]+"${PRA[@]}"} --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; R_OCV=$r; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1
 # S81-DIE-R3 11-17: a plan that declares the falling-edge ring write (clock.ring_hold.write_edge fall) is timed in that
 # form (--ca-write-fall); without it the CA check times the rise-write form the die does not build (S81 D7w: -198.9 / 247
 # fail rise-write vs +217.6 / 0 fail fall-write on the same bind)
@@ -30,8 +31,8 @@ FRAME=(--frame-plan "$PLAN")
 case " ${CA_PLAN_ARGS:-} " in
   *" --frame-plan "*|*" --frame-plan="*|*" --sta-plan "*|*" --sta-plan="*) FRAME=() ;;
 esac
-python3 -s "$T/count_align_plan.py" "$OUT/landed_phase_ocv.json" ${CA_PLAN_ARGS:-} "${FRAME[@]}" $WFP $MD --out "$OUT/count_align_plan.json" > "$OUT/ca_plan.log" 2>&1; r=$?; log "CA_PLAN $r"; [ $r -ne 0 ] && rc=1
-python3 -s "$T/count_align_bind.py" "$OUT/count_align_plan.json" ${CA_BIND_ARGS:-} $WFB --out "$OUT/count_align_bind.json" > "$OUT/ca_bind.log" 2>&1; r=$?; log "CA_BIND $r"; [ $r -ne 0 ] && rc=1
+python3 -s "$T/count_align_plan.py" "$OUT/landed_phase_ocv.json" ${CA_PLAN_ARGS:-} "${FRAME[@]}" $WFP $MD --out "$OUT/count_align_plan.json" > "$OUT/ca_plan.log" 2>&1; r=$?; R_PLAN=$r; log "CA_PLAN $r"; [ $r -ne 0 ] && rc=1
+python3 -s "$T/count_align_bind.py" "$OUT/count_align_plan.json" ${CA_BIND_ARGS:-} $WFB --out "$OUT/count_align_bind.json" > "$OUT/ca_bind.log" 2>&1; r=$?; R_BIND=$r; log "CA_BIND $r"; [ $r -ne 0 ] && rc=1
 log "CA_WRITE_EDGE ${WF:-rise}"
 # REAL-VIEWS-1119 (COORD 11-19): every signed core view (--core-view) and signed type view (--kit) whose pins match this
 # plan goes to die_sta_related, so hold is MEASURED on those pairs; unsigned / pin-mismatched blocks stay on the contract
@@ -56,7 +57,7 @@ else rt=$T; [ -f "$rt/real_views.py" ] || rt=$HERE; rv_resolve "$rt" "$PLAN" "$O
 if [ $rc -eq 0 ]; then
   ( cd "$T" && python3 -s die_sta_related.py "$PROOF" --plan "$PLAN" --out "$OUT/sta_ca" --corner TT --corner FF --core-insertion declared --cppr-lca --clock-cell "$CC" \
       --count-align "$OUT/count_align_bind.json" --count-align-key part $WF "${RVF[@]}" "$@" ) > "$OUT/sta_ca.log" 2>&1
-  r=$?
+  r=$?; R_STA=$r
   log "STA_CA $r"
   if [ "$r" -eq 0 ]; then
     # measured vs contract hold per pair class (CONTRACT = declared/kit-contract window; MEASURED = both endpoints real views)
@@ -65,7 +66,33 @@ if [ $rc -eq 0 ]; then
   else
     rc=$r
   fi
-else log "STA_CA SKIPPED (a CA step failed: the legacy result below is NOT a landed verdict)"; fi
+else STA_NOTE="STA_CA SKIPPED: a CA step failed (ocv $R_OCV plan $R_PLAN bind $R_BIND)"; log "STA_CA SKIPPED (a CA step failed: the legacy result below is NOT a landed verdict)"; fi
 ( cd "$T" && python3 -s die_sta_related.py "$PROOF" --plan "$PLAN" --out "$OUT/sta_legacy" --corner TT --corner FF --core-insertion declared --cppr-lca --clock-cell "$CC" "${RVF[@]}" "$@" ) > "$OUT/sta_legacy.log" 2>&1
-log "STA_LEGACY $? (LEGACY T/2 landed result: informational only, not the landed gate)"
+R_LEG=$?; log "STA_LEGACY $R_LEG (LEGACY T/2 landed result: informational only, not the landed gate)"
+# DIE-HEAD 12-22 (COORD): machine-readable landed verdict.  PASS = STA_CA ran and returned 0; FAIL = STA_CA ran and failed;
+# NOT_PROVEN = STA_CA was skipped (a CA step failed) or did not run.  NOT_PROVEN exits 3 (own code) unless the caller
+# switches CA_ALLOW_NOT_PROVEN=1 on purpose (pre-solve run): then exit 0, the verdict file still says NOT_PROVEN.
+python3 -I - "$OUT" "$PLAN" "$PROOF" "$R_OCV" "$R_PLAN" "$R_BIND" "$R_STA" "$R_LEG" "$STA_NOTE" "${CA_ALLOW_NOT_PROVEN:-0}" <<'PY'
+import hashlib, json, os, sys
+out, plan, proof, ocv, cplan, bind, sta, leg, note, allow = sys.argv[1:11]
+def sha(p):
+    try: return hashlib.sha256(open(p, "rb").read()).hexdigest()
+    except OSError: return None
+tree = next((p for p in (os.path.join(proof, "tree.json"), os.path.join(proof, "clock", "tree.json")) if os.path.exists(p)), None)
+if sta == "NA": v, why = "NOT_PROVEN", note or "STA_CA did not run"
+elif sta == "0": v, why = "PASS", "die_sta_related --count-align returned 0"
+else: v, why = "FAIL", f"die_sta_related --count-align returned {sta}"
+d = dict(schema="ot_sta_ca_verdict/1", verdict=v, reason=why, allow_not_proven=allow == "1",
+         step_rc=dict(landed_phase_ocv=ocv, count_align_plan=cplan, count_align_bind=bind, sta_ca=sta, sta_legacy=leg),
+         sha256=dict(plan=sha(plan), tree=sha(tree) if tree else None, tree_path=tree, bind=sha(os.path.join(out, "count_align_bind.json")),
+                     count_align_plan=sha(os.path.join(out, "count_align_plan.json"))))
+tmp = os.path.join(out, "sta_ca.verdict.json.tmp"); open(tmp, "w").write(json.dumps(d, indent=1) + "\n"); os.replace(tmp, os.path.join(out, "sta_ca.verdict.json"))
+print("STA_CA_VERDICT", v, why)
+PY
+V=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/sta_ca.verdict.json" 2>/dev/null || echo NOT_PROVEN)
+log "STA_CA_VERDICT $V"
+if [ "$V" = NOT_PROVEN ]; then
+  if [ "${CA_ALLOW_NOT_PROVEN:-0}" = 1 ]; then log "STA_CA_VERDICT NOT_PROVEN continues by explicit CA_ALLOW_NOT_PROVEN=1 (verdict file unchanged)"; exit 0; fi
+  exit 3
+fi
 exit $rc
