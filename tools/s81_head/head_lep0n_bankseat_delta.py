@@ -44,6 +44,7 @@ OUTLINE = [1071.36, 1667.52]
 CORE = [4.32, 4.32, 1067.04, 1663.2]
 GX, GY = 0.054, 0.27                       # placement site / row
 FLOP_UM2 = 1.08 * 0.27                     # DFFHQNx1_ASAP7_75t
+RESERVE_UM2 = 138.1 / 256                  # per cell, what landing_placement.tcl reserved for stage:wdq_bank0 (measured 12-22, 3_3_place_gp.log)
 FILL = 0.2                                 # flop area / seat area the search sizes for (the old bank seats: 0.19)
 TAP_CLEAR = 8.64                           # schema.type_tap_clear of this type (checked against the plan below)
 SPOT_HALO = 2.0                            # die_bays.tcl DIE_BAYS_MACRO_HALO_UM default
@@ -278,6 +279,41 @@ def rows_of(groups, tag):
     return [g for g in groups if g['tag'] == 'stage:' + tag]
 
 
+def seat_cells(prefix):
+    """cells a seat row names, when the prefix says so exactly: one plain numeric alternation (?:0|1|...) = one flop per bit"""
+    alts = re.findall(r'\(\?:((?:\d+\|)*\d+)\)', prefix)
+    if len(alts) == 1 and '.*' not in prefix and '[0-9]' not in prefix:
+        return len(alts[0].split('|'))
+    return None
+
+
+def seat_gate(t):
+    """SEAT-LEGAL-AREA (COORD 12-22): every seat row against every macro, from the plan alone, in seconds.
+    legal area = seat area minus what macros cover.  It must hold the cells: cells x RESERVE_UM2 (the flow's own figure) where the row counts its bits,
+    else density x seat area (the reserve the flow may ask of a seat of that density).  landing_placement.tcl makes the
+    same judgement 25 min into the flow ("reserve > band upper bound"); -> list of failures (empty = pass)."""
+    macros = [(h['inst'], [h['origin_um'][0], h['origin_um'][1], h['origin_um'][0] + h['outline_um'][0], h['origin_um'][1] + h['outline_um'][1]])
+              for h in t['hard_cores']]
+    bad = []
+    for g in t['clock']['landing_contract']['native_stage_groups']['groups']:
+        r = g['rect_um']
+        area = (r[2] - r[0]) * (r[3] - r[1])
+        cover, who = 0.0, []
+        for inst, m in macros:                      # macros never overlap each other (checked in apply): the sum is the union
+            w, h = min(r[2], m[2]) - max(r[0], m[0]), min(r[3], m[3]) - max(r[1], m[1])
+            if w > 0 and h > 0:
+                cover += w * h
+                who.append(inst)
+        if not who:
+            continue
+        n = seat_cells(g['prefix'])
+        want = n * RESERVE_UM2 if n is not None else float(g.get('density', 0.55)) * area
+        if area - cover < want - 1e-9:
+            bad.append(dict(tag=g['tag'], rect_um=r, seat_um2=round(area, 1), legal_um2=round(area - cover, 1), need_um2=round(want, 1),
+                            cells=n, macros=who))
+    return bad
+
+
 def apply(raw, arm, spots):
     need(arm in ('A', 'B'), 'arm A or B')
     p = copy.deepcopy(raw)
@@ -427,6 +463,8 @@ def apply(raw, arm, spots):
             need(gap(g['rect_um'], bank) <= TIE_UM, f'{g["tag"]}: seat {gap(g["rect_um"], bank):.1f} um from its bank')
     pfx = [g['prefix'] for g in groups]
     need(len(pfx) == len(set(pfx)), 'duplicate prefix')
+    bad = seat_gate(t)
+    need(not bad, 'SEAT-LEGAL-AREA: ' + '; '.join(f"{b['tag']} legal {b['legal_um2']} um2 < need {b['need_um2']} um2 (under {b['macros'][0]})" for b in bad))
     for g in groups:
         need(inside(g['rect_um'], [0, 0] + OUTLINE), f'{g["tag"]}: outside the outline')
     return p, rec
@@ -435,11 +473,21 @@ def apply(raw, arm, spots):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('plan', type=Path)
-    ap.add_argument('--arm', required=True, choices=('A', 'B'))
-    ap.add_argument('--spots', type=Path, required=True, help='die clock spot list of the type (x0 y0 x1 y1 um, block frame)')
-    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--arm', choices=('A', 'B'))
+    ap.add_argument('--spots', type=Path, help='die clock spot list of the type (x0 y0 x1 y1 um, block frame)')
+    ap.add_argument('--out', type=Path)
     ap.add_argument('--receipt', type=Path)
+    ap.add_argument('--check', action='store_true', help='SEAT-LEGAL-AREA gate on PLAN only (any plan with this type); exit 1 on a failure')
     a = ap.parse_args(argv)
+    if a.check:
+        bad = seat_gate(json.loads(a.plan.read_text())['partition_types'][TYPE])
+        for b in bad:
+            print(f"SEAT-LEGAL-AREA FAIL {b['tag']}: seat {b['seat_um2']} um2, legal {b['legal_um2']} um2 < need {b['need_um2']} um2"
+                  f" ({'%d cells' % b['cells'] if b['cells'] else 'density reserve'}), under {', '.join(b['macros'])}")
+        print(f'SEAT-LEGAL-AREA {"FAIL" if bad else "PASS"}: {len(bad)} seat(s)')
+        return 1 if bad else 0
+    if not (a.arm and a.spots and a.out):
+        ap.error('--arm, --spots and --out are required (or --check)')
     need(a.out.resolve() != a.plan.resolve(), 'never in place: --out must differ from the plan')
     raw_b = a.plan.read_bytes()
     try:

@@ -195,3 +195,35 @@ def test_no_seat_lies_on_a_macro_and_the_input_has_seven_that_do():
             for a, b in ((0, 2), (1, 3)):    # snapped to the site grid: within one grid step of the old size
                 assert abs((s["new"][b] - s["new"][a]) - (s["old"][b] - s["old"][a])) <= 0.3, s
             assert s["moved_um"] <= 60.0, s
+
+
+def test_seat_legal_area_gate_names_the_seat_the_flow_refused_and_passes_the_result(tmp_path, capsys):
+    """COORD 12-22: the flow refused stage:wdq_bank0 25 min in (256 cells reserve 138.1 um2 > 40.5 um2 legal); the plan knows."""
+    bad = {b["tag"]: b for b in D.seat_gate(row(RAW))}
+    w = bad["stage:wdq_bank0"]
+    assert w["cells"] == 256 and abs(w["need_um2"] - 138.1) < 0.05 and w["legal_um2"] < w["need_um2"] and abs(w["legal_um2"] - 40.5) < 6.0, w
+    for arm in "AB":
+        p, _ = D.apply(RAW, arm, SPOTS)
+        assert D.seat_gate(row(p)) == []
+        # the gate judges the result, not the route to it: put one seat back under its macro
+        q = copy.deepcopy(p)
+        g = [x for x in row(q)["clock"]["landing_contract"]["native_stage_groups"]["groups"] if x["tag"] == "stage:wdq_bank0"][0]
+        g["rect_um"] = [27.2, 298.2, 34.2, 337.6]
+        assert [b["tag"] for b in D.seat_gate(row(q))] == ["stage:wdq_bank0"]
+    f = tmp_path / "raw.json"
+    f.write_text(json.dumps(RAW))
+    assert D.main([str(f), "--check"]) == 1 and "SEAT-LEGAL-AREA FAIL stage:wdq_bank0" in capsys.readouterr().out
+    f.write_text(json.dumps(D.apply(RAW, "A", SPOTS)[0]))
+    assert D.main([str(f), "--check"]) == 0
+
+
+def test_a_seat_partly_under_a_macro_passes_only_while_its_cells_fit():
+    t = copy.deepcopy(row(D.apply(RAW, "A", SPOTS)[0]))
+    m = rect([h for h in t["hard_cores"] if h["inst"].endswith("u_land.g_sram.g_t[0].g_128.u_m")][0])
+    g = [x for x in t["clock"]["landing_contract"]["native_stage_groups"]["groups"] if x["tag"] == "stage:wdq_bank0"][0]
+    need_um2 = 256 * D.RESERVE_UM2
+    h = 39.42
+    g["rect_um"] = [m[0] - need_um2 / h - 0.5, m[1] + 1.0, m[0] + 5.0, m[1] + 1.0 + h]      # just enough outside the macro
+    assert D.seat_gate(t) == []
+    g["rect_um"][0] += 1.0                                                                     # 39 um2 less: no longer
+    assert [b["tag"] for b in D.seat_gate(t)] == ["stage:wdq_bank0"]
