@@ -9795,3 +9795,4 @@
 - 2026-12-22 14:30 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-22 14:35 PST FLEET watch: epyc8 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 36 GB /otc-203073-16100 paused=false oth-ubuntu-201721-1797975508;33 GB /otc-668808-11437 paused=false oth-ubuntu-663425-1797976512;32 GB /seamrev_c9e9fa8fdf paused=false oth-ubuntu-176472-1797975449; No action by me.
 - 2026-12-22 14:40 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
+- 2026-12-22 14:40 PST FLEET ALERT epyc8 scratch2 free 69 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.

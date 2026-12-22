@@ -99261,3 +99261,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 14:38 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797979091 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 14:39 PST epyc13 canary 256 MB dsync: 89.894368977 s
 - 2026-12-22 14:40 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
+- 2026-12-22 14:40 PST FLEET ALERT epyc8 scratch2 free 69 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
