@@ -7997,6 +7997,31 @@ def load_tap_pad(path):
     return raw
 
 
+def strap_sidecar_gate(a):
+    """STRAP-AGREE (COORD 12-22, 'solve and netlist from different sources' must not pass silently): a kit that takes
+    die-owned START cells (--die-cells) of a count-aligned plan needs --solve-sidecar and --top-straps, and
+    strap_sidecar_agree must find every instance and cycle equal; rc 1 of the check = the kit stops.  --strap-check-waive
+    REASON is the only way around and is recorded in kit.json."""
+    if not a.die_cells:
+        return {}
+    plan = json.loads(Path(a.plan).read_text())
+    if plan.get("clock", {}).get("landing_network", {}).get("data_cycles_per_crossing") != "count_aligned":
+        return {}
+    if a.strap_check_waive:
+        return {"record": dict(status="WAIVED", reason=a.strap_check_waive)}
+    if not (a.solve_sidecar and a.top_straps):
+        return {"stop": "--die-cells on a count-aligned plan needs --solve-sidecar and --top-straps (or --strap-check-waive REASON)"}
+    import strap_sidecar_agree
+    r = strap_sidecar_agree.check(json.loads(Path(a.solve_sidecar).read_text()), plan, json.loads(Path(a.top_straps).read_text()))
+    rec = dict(status="PASS" if not (r["instance_diffs"] or r["cycle_diffs"]) else "FAIL", sidecar=str(a.solve_sidecar),
+               top=str(a.top_straps), instances=r["instances"], ports=r["ports"],
+               instance_diffs=len(r["instance_diffs"]), cycle_diffs=len(r["cycle_diffs"]))
+    if rec["status"] != "PASS":
+        return {"stop": f"{rec['instance_diffs']} strap instances and {rec['cycle_diffs']} cycle rows differ between the solve "
+                        f"sidecar and the bound top (first: {(r['instance_diffs'] or r['cycle_diffs'])[0]})", "record": rec}
+    return {"record": rec}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -8072,6 +8097,12 @@ def main(argv=None):
                         "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
+    k.add_argument("--solve-sidecar", metavar="JSON",
+                   help="STRAP-AGREE (kit with --die-cells of a count-aligned plan, required): the sidecar the START solve read; "
+                        "its per-instance count straps and cycles must equal --top-straps and the plan, else the kit stops")
+    k.add_argument("--top-straps", metavar="JSON", help="STRAP-AGREE: the bound top's gen_clock_landings.json (count_straps.instances)")
+    k.add_argument("--strap-check-waive", metavar="REASON",
+                   help="STRAP-AGREE: skip the check; the REASON is written to kit.json strap_sidecar_check (no silent skip)")
     k.add_argument("--die-cell-bays", metavar="DIR",
                    help="CLKBAY (with --die-cells and --bay-openings): flop-sized bay maps; the abstracts open at those cells "
                         "too (cells off a bay are listed in bay_openings.json)")
@@ -8520,6 +8551,10 @@ def main(argv=None):
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
+        strap_gate = strap_sidecar_gate(a)
+        if strap_gate.get("stop"):
+            print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
+            return 2
         try:
             m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                           a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
@@ -8549,6 +8584,9 @@ def main(argv=None):
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
             globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
+        if strap_gate.get("record"):       # STRAP-AGREE evidence travels with the kit
+            m["strap_sidecar_check"] = strap_gate["record"]
+            (Path(a.out) / "kit.json").write_text(json.dumps(m, indent=1) + "\n")
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
         if (m.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":
