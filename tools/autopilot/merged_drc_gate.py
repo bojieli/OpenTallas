@@ -225,6 +225,12 @@ def load_deck_only(path):
     return out
 
 
+def load_failed(path):
+    """the routed databases whose LATEST decisive verdict is a FAIL / LANDING-FAIL (a later PASS of the same database replaces the hold; the ledger is
+    append-only, file order is time order): every record of such a database is a known defect, whatever directory it sits in"""
+    return {odb for odb, f in latest_verdicts(_rows(path)).items() if f[5] in ("FAIL", "LANDING-FAIL")}
+
+
 def load_passed(path):
     """-> set of identities (odb sha, record sha, host:signoff_dir/) whose LATEST decisive verdict is PASS"""
     out = set()
