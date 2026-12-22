@@ -4078,6 +4078,13 @@ def main():
     os.environ["OT_RUN_THREADS"] = str(threads)
     if mem is None or not (cmd or pick):
         sys.exit(__doc__)
+    try:     # MEM-GUARD 12-22 (COORD): a known class asked far above its measured peak is lowered to the suggestion, one line; OT_MEM_FORCE=<reason> keeps it
+        import ot_mem_guard as _MG
+        mem, _mgmsg = _MG.check(cmd, mem)
+        if _mgmsg:
+            print("ot-run: " + _mgmsg, file=sys.stderr)
+    except Exception as _mge:
+        print("ot-run: MEM-GUARD skipped (%s: %s)" % (type(_mge).__name__, _mge), file=sys.stderr)
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
