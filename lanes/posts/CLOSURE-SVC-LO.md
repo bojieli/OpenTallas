@@ -560,3 +560,9 @@
   < M-T4 chain=6 stage=gen 2026-12-2 grt=0 fails=0
   ---
   > M-T4 chain=8 stage=stack13_postg grt=0 fails=0
+- 2026-12-22 14:49 PST WAITER w8 EVENT 22:49:12Z
+  CHANGE:
+  4c4
+  < M-T5 chain=4 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T5 chain=4 stage=geom 2026-12- grt=0 fails=0
