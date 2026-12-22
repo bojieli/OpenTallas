@@ -2048,3 +2048,7 @@ NOT stopped (COORD's 12 h rule):
 - Reason: memory is the admission limit; the whole-chip full-deck mode has never completed; no partial output, so nothing is lost.
 - hd_ctl_n has 0 hard cores, so no merged-DRC verdict is owed for its count. Its open question (the #401-exempt markers + the 3 parallel-M8 pairs) goes to the windowed deck at boxes, as proposed 03:4xZ.
 - coll_ftc full deck keeps running (past line 162).
+
+## 2026-12-22 04:2xZ SIGN-QC-HEAD-R2: hd_ctl_n whole-chip full deck STOPPED
+- epyc13 otc-1028013-24706 stopped by exact name (docker stop): 0 remaining, container gone. About 72 GiB freed.
+- All four stalled whole-chip decks are now stopped (3 p2b on epyc14 + hd_ctl_n). coll_ftc keeps running.
