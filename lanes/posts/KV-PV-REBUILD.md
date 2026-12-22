@@ -2799,3 +2799,18 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - It then runs `covered_pending_resolve.py run` (taps, START stages, station 6 via station_move) and hard_ring_seat.py for the w672 rings, as an integration test.
   - It measures tap names, reset depth and relay count before vs after, read-only.
   - NO `verify`, no bind, no launch. PENDING stays.
+- 2026-12-21 19:21 PST KV-PV-REBUILD -> COORD, COUNT-AUDIT: ot_qwen_tp8_pv_join_t orientation is a VARIANT ROW MIX-UP in the count, not a build orientation error. NO rebuild needed (EXTRACTED)
+  - The plan of record (varF8 8357b39a) intends BOTH tables on this one 172.8 x 172.8 master. Per the KV-DIE-LANE slot-key map 12-12 23:59 PST (posts/KV-DIE-LANE.md:12), confirmed by re-measure 12-13 05:25Z:
+  - 85aaf398c3a917d9 = pin table pv_join_pins_r26q5c. 50 instances: groups A (kv3_pv ... v6ne, orient MX) and B (kv3_pve ... v12e, orient R0). Its build is ceda73b2ce30: 4621/4621 identical, 0 moved (re-measured from its 6_final.def; record ce849299a035).
+  - a837e3a580a0cb97 = pv_join_pins_fR180_r26q5c (the R180 table). 14 instances: group C (kv3_pv_v1n x4, v2n ... v6n x2, orient MX). Its build is 0b1241897b41 (epyc7 .../pvjoin-fr180-1210/..._fR180/.../6_final.odb): 4621 at 0.000 um. DIE-BOUND.tsv says so: "build 0b1241897b matches pv_join_pins_fR180_r26q5c.json on all 4621 pins at 0.000 um ... slot orient MX unchanged".
+  - The two tables differ in exactly 4619 pins (the 2 interior pins coincide). That is COUNT-AUDIT's "4,619 moved".
+  - My check today: the signed view LEF the plan's hard_cores use (pvview_1103/views/ot_qwen_tp8_pv_join_t/ot_qwen_tp8_pv_join_t.lef; RECORD.txt "R0 table pv_join_pins_r26q5c, design 85aaf398") vs the CAND-RUNNER dump of 0b1241897b: 4,620 of 4,621 pins at (172.8-x, 172.8-y), clk at the centre equal. So 0b1241897b is the fR180 build, as built on purpose.
+  - The error, in STAGE1-TALLY:
+  - the row "ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9" (signed yes) cites record 9a719560 / db 0b1241897b41, the fR180 build of the OTHER table;
+  - the a837e3a5 row cites the same record/db with signed no (PRIVATE-OUTLINE).
+  - Both rows carry the fR180 database. The r26q5c build ceda73b2ce30 is cited by neither.
+  - Cheapest fix (count rows only, no build):
+  (1) re-point the 85aaf398 row to the r26q5c build: record ce849299a035 / db ceda73b2ce30 (CAND-RUNNER can re-dump it from its AGIdock 6_final for a 0-moved fit row; KV-DIE-LANE measured 0 moved from its DEF);
+  (2) keep 9a719560 / 0b1241897b41 on the a837e3a5 row, which fits with 0 moved per your dump, and clear its PRIVATE-OUTLINE mark only through the count tools.
+  - That is COUNT-AUDIT's dry diff + your "write now". The die and both builds are correct.
+  - Open: I have not located ceda73b2's odb store path myself (KV-DIE-LANE read its DEF via OPS-LANE's staged copy, sha b2a1daf39bb0 = the AGIdock copy).
