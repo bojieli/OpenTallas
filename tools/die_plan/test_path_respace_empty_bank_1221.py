@@ -138,7 +138,7 @@ def test_f2_a_slot_with_a_non_empty_bank_still_takes_the_exact_bank_path_in_plan
     free = PR.run(two_station_plan())[2]["lanes"]["x"]
     assert free["status"] == "fixed" and free["exact"] == []                           # no bank: stations are added and respaced
     banked = PR.run(two_station_plan(True))[2]["lanes"]["x"]
-    assert banked["status"] != "fixed" or banked["exact"] != []                      # a real bank constrains the lane (here: blocked); `exact = set()` made it identical to `free`
+    assert banked["status"] == "blocked" and banked["before"] == 432.0               # a real bank constrains the lane: blocked, nothing added; `exact = set()` made it identical to `free` (fixed)
 
 
 def test_f3_no_single_add_helps_the_fallback_never_adds_to_an_empty_bank_crossing(monkeypatch):
@@ -185,3 +185,16 @@ def test_plan_lane_parameter_defaults_to_the_refusal():
 
 def test_f2_fixture_is_a_schema_valid_plan():
     assert schema.validate(two_station_plan(True)) == [] and schema.validate(two_station_plan()) == []
+
+
+def test_rigid_refloor_respace_keeps_a_real_bank_exact_and_adds_nothing_there():
+    """the empty_banks_addable flag frees EMPTY banks only: a slot with a real (non-empty) bank stays exact under rigid_refloor.respace too, the lane stays blocked and the plan is untouched"""
+    import rigid_refloor as RF
+    plan = two_station_plan(True)
+    before = copy.deepcopy(plan["partition_types"]["mid"]["ft_slots"])
+    out = RF.respace(plan, [], {"mid": ["fx", "fr"]}, 405.0)
+    assert out["lanes"]["x"]["status"] == "blocked" and out["lanes"]["r"]["status"] == "blocked" and out["stations_added"] == {} and out["lane_cycles"] == {}
+    assert plan["partition_types"]["mid"]["ft_slots"] == before                        # stations, bit_sites_um and bit_site_cell_um all kept
+    assert schema.validate(plan) == []
+    free = two_station_plan()
+    assert RF.respace(free, [], {"mid": ["fx", "fr"]}, 405.0)["lanes"]["x"]["status"] == "fixed"        # control: the same plan without banks is fixed there
