@@ -628,10 +628,11 @@ SCHEMA = {
                                        "existing_port": _name,
                                        # DIE-HEAD 12-22: the counted database's own record of this relay (landing_contract.counted_row_confirmed)
                                        "counted_db": {"type": "object", "additionalProperties": False,
-                                                      "required": ["odb_sha256", "db_port", "relay_cell", "cell_xy_um", "chain_end", "distance_um"],
+                                                      "required": ["odb_sha256", "db_port", "relay_cell", "cell_xy_um", "chain", "chain_end", "distance_um"],
                                                       "properties": {"odb_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
                                                                      "db_port": _name, "relay_cell": {"type": "string"},
                                                                      "cell_xy_um": _xy, "chain_end": {"type": "string"},
+                                                                     "chain": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
                                                                      "distance_um": {"type": "number", "minimum": 0}}}}}},
                     # HEAD-BIND-4 10-27 (OWNER 10-25 option B): per-INSTANCE ID strap input ports of the partition
                     # (strap_* names, exact widths in parent_id_straps.PHYSICAL_ID_WIDTHS).  No pin register, kit SDC

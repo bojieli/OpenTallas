@@ -179,28 +179,43 @@ def start_declaration(start_pins,part_types,type_pins,edge_uses,raw_outputs=None
 
 
 COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused.
-#                           A SCREEN chosen by DIE-HEAD 12-22 (the 167 HEAD rows: 154 within it), NOT an electrical or wire-length limit; the timing row was not measured
+#                           A SCREEN chosen by DIE-HEAD 12-22, NOT an electrical or wire-length limit (timing row not measured).  Largest proved row on HEAD after the
+#                           13 plan corrections: 4.536 um of 167 (counted_reset_rows.py prints it on every run); raise this only with a measured figure
 _HEX64=re.compile(r"[0-9a-f]{64}")
 
 
-def counted_row_confirmed(row):
-    """-> (True, None) | (False, why).  row["counted_db"] = the counted database's own record for this raw reset export:
-      odb_sha256   sha256 of the counted database file (64 hex)
+def counted_row_confirmed(row,tn=None,shas=None):
+    """-> (True, None) | (False, why).  row["counted_db"] = the counted database's record for this raw reset export:
+      odb_sha256   sha256 of the counted database file; MUST equal shas[tn] (the kit's own record of that database: P._counted_db_shas,
+                   from the --block-metal map; no entry or another sha = refused; the proof's own sha is never trusted alone)
       db_port      the database port the export leaves by (the row's existing_port, else its port)
       relay_cell   a cell of the relay in the database: "<instance>/..." (the plan's relay name must exist there)
       cell_xy_um   centre of relay_cell in the database
-      chain_end    the database instance reached from db_port through its buffer/inverter chain: "<instance>/..." (right net)
-      distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM"""
+      chain        [[net, driver instance], ..] walked in the database from db_port back through buffers/inverters; first net is db_port,
+                   last driver is chain_end (the database's own net names; the plan's net name does not exist there)
+      chain_end    the last driver of chain: "<instance>/..." (the port is driven by this relay)
+      distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM
+    This function cannot read the database: a handwritten record that is self-consistent passes here.  Proofs come only from
+    counted_reset_rows.py, and `counted_reset_rows.py --verify` recomputes every proof of a plan from the dumps (kit start gate)."""
     c=row.get("counted_db")
     if not isinstance(c,dict):return False,"counted_db is not an object"
-    need={"odb_sha256","db_port","relay_cell","cell_xy_um","chain_end","distance_um"}
+    need={"odb_sha256","db_port","relay_cell","cell_xy_um","chain","chain_end","distance_um"}
     if set(c)!=need:return False,f"counted_db keys {sorted(set(c)^need)} missing/unknown"
     if not isinstance(c["odb_sha256"],str) or not _HEX64.fullmatch(c["odb_sha256"]):return False,"odb_sha256 is not 64 hex"
+    want=(shas or {}).get(tn)
+    if want is None:return False,f"no independent sha of the counted database of type {tn} (kit --block-metal map): the proof's sha cannot be checked"
+    if c["odb_sha256"]!=want:return False,f"odb_sha256 {c['odb_sha256'][:12]} is not the counted database {want[:12]} of type {tn}"
     inst=row.get("instance")
     if c["db_port"]!=(row.get("existing_port") or row.get("port")):return False,f"db_port {c['db_port']!r} is not the exported port"
     for k in ("relay_cell","chain_end"):
         if not isinstance(c[k],str) or not c[k].startswith(f"{inst}/"):
             return False,f"{k} {c[k]!r} is not a cell of relay {inst} (the relay name differs in the counted database)"
+    ch=c["chain"]
+    if not (isinstance(ch,list) and ch and all(isinstance(x,list) and len(x)==2 and all(isinstance(v,str) for v in x) for x in ch)):
+        return False,"chain is not a list of [net, driver] pairs"
+    if ch[0][0]!=c["db_port"]:return False,f"chain starts at net {ch[0][0]!r}, not at the exported port {c['db_port']!r}"
+    if ch[-1][1]!=c["chain_end"]:return False,f"chain ends at {ch[-1][1]!r}, not at chain_end {c['chain_end']!r}"
+    if any(not x[1].startswith(f"{inst}/") for x in ch[-1:]):return False,"chain does not end in the relay"
     xy=c["cell_xy_um"];rxy=row.get("xy_um")
     if not (isinstance(xy,list) and len(xy)==2 and isinstance(rxy,list) and len(rxy)==2 and all(isinstance(v,(int,float)) for v in xy)):
         return False,"cell_xy_um / xy_um malformed"
@@ -235,14 +250,14 @@ def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     # DIE-HEAD 12-22: a row may carry the counted database's own proof (counted_db).  The counted database is the truth for a
     # built block: a row with a VALID proof is compared with the database, never with a re-derived tree (the derivation changes
     # with the views installed and with the neighbours' views).  A tree that disagrees with such a row is a WARN with the distance.
-    # No proof / an invalid proof / a tree that agrees: the exact comparison with the tree below, unchanged.
+    # The proof is read only when the tree disagrees; no proof: the exact comparison with the tree below, unchanged; a proof that is
+    # refused (no independent sha, another sha, a bad chain, > limit) leaves the row refused by name.
     proof=row.get("counted_db")
-    if proof is not None:
-        okp,whyp=counted_row_confirmed(row)
-        if not okp:return False,f"{tn}.{name} {row.get('instance')}: counted_db proof refused: {whyp}"
     if source is None or source.get("q")!=row.get("net") or not same_xy(source.get("xy"),row.get("xy_um")):
         if proof is None:
             return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        okp,whyp=counted_row_confirmed(row,tn,getattr(P,"_counted_db_shas",None))
+        if not okp:return False,f"{tn}.{name} {row.get('instance')}: differs from the reset tree and the counted_db proof is refused: {whyp}"
         sxy=source.get("xy") if source else None
         dist=None if not sxy or len(sxy)!=2 else round(abs(sxy[0]-row["xy_um"][0])+abs(sxy[1]-row["xy_um"][1]),3)
         P.__dict__.setdefault("_counted_row_warnings",{})[(tn,name)]=dict(

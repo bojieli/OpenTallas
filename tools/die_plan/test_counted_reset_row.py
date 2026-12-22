@@ -16,13 +16,14 @@ SHA = "ab" * 32
 
 def proof(**kw):
     p = dict(odb_sha256=SHA, db_port="rst_start_raw_0", relay_cell="u_rrl_4/q$_DFF_P_", cell_xy_um=[77.5, 172.5], chain_end="u_rrl_4/export_q$_DFF_P_",
-             distance_um=0.592)
+             chain=[["rst_start_raw_0", "output1"], ["net1", "u_rrl_4/export_q$_DFF_P_"]], distance_um=0.592)
     p.update(kw)
     return p
 
 
 class FakeP:
-    def __init__(self, counted=None, **row_kw):
+    def __init__(self, counted=None, shas=None, **row_kw):
+        self._counted_db_shas = {"hd_spn_eshim_tx": SHA} if shas is None else shas
         row = dict(port="rst_start_raw_0", instance="u_rrl_4", net="rst_rl_4", xy_um=list(ROW_XY))
         row.update(row_kw)
         if counted is not None:
@@ -90,14 +91,50 @@ def test_wrong_port_bad_sha_wrong_distance_and_extra_key_are_refused():
         assert out[0] is False and frag in out[1], (frag, out)
 
 
-def test_invalid_proof_is_refused_even_when_the_tree_agrees():
-    out = _run(FakeP(proof(odb_sha256="xyz")), ROW_XY)
-    assert out[0] is False and "counted_db proof refused" in out[1]
+def test_proof_is_read_only_when_the_tree_disagrees():
+    assert _run(FakeP(proof(odb_sha256="xyz")), ROW_XY) == (True, None)          # tree equals the row: the proof is not consulted
+    out = _run(FakeP(proof(odb_sha256="xyz")), TREE_XY)
+    assert out[0] is False and "counted_db proof is refused" in out[1]
+
+
+def test_invented_sha_is_refused_against_the_independent_record():
+    out = _run(FakeP(proof(odb_sha256="a" * 64)), TREE_XY)
+    assert out[0] is False and "is not the counted database" in out[1]
+
+
+def test_no_independent_sha_refuses_every_proof():
+    out = _run(FakeP(proof(), shas={}), TREE_XY)
+    assert out[0] is False and "no independent sha" in out[1]
+    out = _run(FakeP(proof(), shas={"other_type": SHA}), TREE_XY)
+    assert out[0] is False and "no independent sha" in out[1]
+
+
+def test_chain_must_start_at_the_port_and_end_in_the_relay():
+    out = _run(FakeP(proof(chain=[["rst_start_raw_1", "output1"], ["net1", "u_rrl_4/export_q$_DFF_P_"]])), TREE_XY)
+    assert out[0] is False and "chain starts at net" in out[1]
+    out = _run(FakeP(proof(chain=[["rst_start_raw_0", "output1"], ["net1", "u_rrl_7/export_q$_DFF_P_"]])), TREE_XY)
+    assert out[0] is False and "chain ends at" in out[1]
+    out = _run(FakeP(proof(chain="x")), TREE_XY)
+    assert out[0] is False and "list of [net, driver]" in out[1]
 
 
 def test_existing_port_row_uses_that_port_in_the_database():
-    P = FakeP(proof(db_port="rst_o_0"), existing_port="rst_o_0")
-    assert LC.counted_row_confirmed(P.types["hd_spn_eshim_tx"]["reset_start_raw_exports"][0]) == (True, None)
+    P = FakeP(proof(db_port="rst_o_0", chain=[["rst_o_0", "output1"], ["net1", "u_rrl_4/export_q$_DFF_P_"]]), existing_port="rst_o_0")
+    assert LC.counted_row_confirmed(P.types["hd_spn_eshim_tx"]["reset_start_raw_exports"][0], "hd_spn_eshim_tx", {"hd_spn_eshim_tx": SHA}) == (True, None)
+
+
+def test_kit_reads_the_independent_sha_from_the_block_metal_maps():
+    import block_metal as BM
+    import die_trial as DT
+    f, l = BM.find_map, BM.load_map
+    BM.find_map = lambda d, tn: f"{d}/{tn}.bm.json.gz" if tn == "hd_spn_eshim_tx" else None
+    BM.load_map = lambda path: {"odb_sha256": SHA}
+    try:
+        P = FakeP()
+        assert DT.install_counted_db_shas(P, "/maps") == {"hd_spn_eshim_tx": SHA} and P._counted_db_shas == {"hd_spn_eshim_tx": SHA}
+        assert DT.install_counted_db_shas(P, None) == {} and P._counted_db_shas == {}      # no maps: no independent sha, every proof refused
+    finally:
+        BM.find_map, BM.load_map = f, l
 
 
 if __name__ == "__main__":

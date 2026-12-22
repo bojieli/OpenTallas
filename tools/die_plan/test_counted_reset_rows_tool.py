@@ -18,23 +18,69 @@ def rec(**kw):
 
 
 def test_row_with_matching_relay_gets_the_nearest_cell_proof():
-    p, why = CR.proof_for(rec(), SHA)
+    p, why = CR.proof_for(rec(), SHA, "t")
     assert why is None and p["relay_cell"] == "u_rrl_4/_2_" and p["distance_um"] == 0.75 and p["odb_sha256"] == SHA
+    assert p["chain"] == [["rst_start_raw_0", "output1"], ["n1", "u_rrl_4/export_q$_DFF_P_"]]
 
 
 def test_row_beyond_limit_is_named_not_proved():
-    p, why = CR.proof_for(rec(cells=[dict(inst="u_rrl_4/_2_", xy=[10.0, 25.5])]), SHA)
+    p, why = CR.proof_for(rec(cells=[dict(inst="u_rrl_4/_2_", xy=[10.0, 25.5])]), SHA, "t")
     assert p is None and "5.50 um" in why
 
 
 def test_port_driven_by_another_relay_is_named():
-    p, why = CR.proof_for(rec(chain=[dict(net="x", inst="u_rrl_9/q$_DFF_P_", xy=[10, 20])], near=[["u_rrl_9", 0.0]]), SHA)
+    p, why = CR.proof_for(rec(chain=[dict(net="x", inst="u_rrl_9/q$_DFF_P_", xy=[10, 20])], near=[["u_rrl_9", 0.0]]), SHA, "t")
     assert p is None and "u_rrl_9" in why and "not by relay u_rrl_4" in why
 
 
 def test_missing_port_and_missing_cells_are_named():
-    assert "not found" in CR.proof_for(rec(bterm=False, chain=[]), SHA)[1]
-    assert "no cell" in CR.proof_for(rec(cells=[]), SHA)[1]
+    assert "not found" in CR.proof_for(rec(bterm=False, chain=[]), SHA, "t")[1]
+    assert "no cell" in CR.proof_for(rec(cells=[]), SHA, "t")[1]
+
+
+def _dump(tmp, rows, sha=SHA, with_sha=True):
+    import json
+    import os
+    os.makedirs(f"{tmp}/rows", exist_ok=True)
+    json.dump([rec()], open(f"{tmp}/rows/rows3_t.json", "w"))
+    if with_sha:
+        os.makedirs(f"{tmp}/sha/t", exist_ok=True)
+        open(f"{tmp}/sha/t/odb.sha256", "w").write(sha + "\n")
+    return {"partition_types": {"t": {"reset_start_raw_exports": rows}}}
+
+
+def test_build_and_verify_exit_codes():
+    import tempfile
+    row = dict(port="rst_start_raw_0", instance="u_rrl_4", net="rst_rl_4", xy_um=[10.0, 20.0])
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = _dump(tmp, [dict(row)])
+        assert CR.run(plan, f"{tmp}/rows", f"{tmp}/sha")[1] == 0                       # built
+        built = plan["partition_types"]["t"]["reset_start_raw_exports"][0]["counted_db"]
+        assert CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", verify=True)[:2] == (1, 0)    # verify: equal
+        built["distance_um"] = 0.0
+        built["cell_xy_um"] = [10.0, 20.0]                                            # handwritten 'perfect' cell
+        n_ok, n_bad, _, lines = CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", verify=True)
+        assert n_bad == 1 and "DIFFERENT" in lines[0]
+        assert CR.run({"partition_types": {"t": {"reset_start_raw_exports": [dict(row)]}}}, f"{tmp}/nodump", f"{tmp}/sha")[1] == 1   # missing dump
+
+
+def test_missing_sha_is_a_failure_not_a_skip():
+    import tempfile
+    row = dict(port="rst_start_raw_0", instance="u_rrl_4", net="rst_rl_4", xy_um=[10.0, 20.0])
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = _dump(tmp, [dict(row)], with_sha=False)
+        n_ok, n_bad, _, lines = CR.run(plan, f"{tmp}/rows", f"{tmp}/sha")
+        assert (n_ok, n_bad) == (0, 1) and "no odb.sha256" in lines[0]
+
+
+def test_stand_in_is_named_and_everything_else_still_fails():
+    import tempfile
+    row = dict(port="rst_start_raw_0", instance="u_rrl_4", net="rst_rl_4", xy_um=[10.0, 20.0])
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = _dump(tmp, [dict(row)], with_sha=False)
+        assert CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", stand_ins=("t",))[:2] == (0, 0)
+        assert "STAND-IN t" in CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", stand_ins=("t",))[3][0]
+        assert CR.run(plan, f"{tmp}/rows", f"{tmp}/sha", stand_ins=("other",))[1] == 1
 
 
 if __name__ == "__main__":
