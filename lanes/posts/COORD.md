@@ -9811,3 +9811,4 @@
 - 2026-12-22 15:10 PST FLEET ALERT epyc8 scratch2 free 60 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 15:12 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 21 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 15:15 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 15:20 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
