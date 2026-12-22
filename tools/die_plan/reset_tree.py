@@ -1618,12 +1618,12 @@ def _pool_run(todo, n, stats, charge=None):
     the next start needs est more than that in _pool_free_bytes().  One worker always runs, so the pool never waits on memory it
     cannot get.  A worker that dies (killed at a memory limit) yields None: the parent then solves that type itself when asked.
     -> yields (tn, result or None); fills stats = {"peak_jobs", "peak_jobs_measured" (the most at a time once a worker was
-    measured), "worker_gb" (largest private memory measured in a worker)}"""
+    measured), "worker_gb" (largest private memory measured in a worker), "died" (workers that ended without a result)}"""
     import multiprocessing as _mp
     from multiprocessing.connection import wait as _wait
     ctx = _mp.get_context("fork")
     charge = worker_charge_bytes() if charge is None else charge
-    stats.update(peak_jobs=0, peak_jobs_measured=0, worker_gb=0.0)
+    stats.update(peak_jobs=0, peak_jobs_measured=0, worker_gb=0.0, died=0)
     pending, live, held, seen, turn = list(todo), {}, {}, 0, 0
     try:
         while pending or live:
@@ -1648,6 +1648,7 @@ def _pool_run(todo, n, stats, charge=None):
                     _tn, res, priv = rx.recv()
                 except (EOFError, OSError):
                     res, priv = None, None
+                    stats["died"] += 1
                 rx.close()
                 proc.join()
                 seen = max(seen, priv or 0)
@@ -4486,3 +4487,11 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def prewarm_note(st):
+    """-> the tail of a prewarm log line: the most workers at a time, the largest private memory measured in one, and died=N
+    (workers that ended without a result, for example killed at a memory limit: the parent solves those types on demand)"""
+    if "died" not in st:
+        return ""
+    return f" (at most {st['peak_jobs']} at a time, {st['worker_gb']} GB per worker, died={st['died']})"
