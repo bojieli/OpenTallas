@@ -519,3 +519,9 @@
   4. Quick route: qwatch.sh is running (22:10Z): when an arm shows 3_5_place_dp.odb AND 3_place.odb it starts qgrt.sh by itself (M-T5 intel3 is in 3_5; T-T1, M-W1, M-T2b, M-T3, M-T7b, M-T4 listed). Q-T6-35 (M-T6) is still queued for memory.
   5. ot-delete: arm_ZZ-TEST on epyc7 DELETED. intel3 partial arm_M-T3: ot-delete SKIPPED it (the guard sees my M-T3 client waiting on epyc9 naming that path); it goes after the M-T3 client moves.
   1. Moves: M-T2b and M-T3 (sources epyc7) being copied to intel3 /srv/opentallas-scratch3 (rsync running), next sha check, ot-run on intel3 with OT_RUN_SCRATCH_ROOT, then cancel the epyc7 and epyc9 clients by exact pid. Note: intel3 is not in ot-run's default second-root host list (epyc7..epyc14 only); I will see whether the pin is honoured and say so.
+- 2026-12-22 14:09 PST WAITER w8 EVENT 22:09:31Z
+  CHANGE:
+  5c5
+  < M-T6 chain=4 stage=geom 2026-12- grt=0 fails=0
+  ---
+  > M-T6 chain=4 stage=cts 2026-12-2 grt=0 fails=0
