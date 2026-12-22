@@ -2397,6 +2397,13 @@ class Job:
                      f"(OWNER 11-13 keep reports/logs)\n" + "".join(os.path.relpath(k, f) + "\n" for k in sorted(keepd)))
         return sum(sizes[k] for k in keepd)
 
+    def unlink_guarded(self, p):
+        """KEEP-TREE 12-22: the class d single-file unlink asked nobody; it now asks the delete guard (a KEEP-TREE marker above it, or the marker itself, refuses)"""
+        _gr = guard_refuse(p)
+        if _gr:
+            raise OSError("delete guard: " + _gr)
+        os.unlink(p)
+
     def delete(self, cls, files):
         freed = 0
         trimmed_dirs = {}
@@ -2612,7 +2619,7 @@ class Job:
                         verdict, why = "SKIP", "recheck: " + w2
                     else:
                         try:
-                            self.delete("a", [p]) if stat.S_ISDIR(st.st_mode) else os.unlink(p)
+                            self.delete("a", [p]) if stat.S_ISDIR(st.st_mode) else self.unlink_guarded(p)
                             verdict = "DELETED"
                             gone.append(p)
                         except OSError as e:
@@ -2820,6 +2827,9 @@ class Job:
             st = os.lstat(p_)
             if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or os.path.basename(p_) in NEVER:
                 continue
+            _gr = guard_refuse(p_)                            # KEEP-TREE 12-22: a marker above the file keeps it
+            if _gr and "KEEP-TREE" in _gr:
+                return freed, "ALERT delete guard: " + _gr
             os.unlink(p_)
             freed += st.st_blocks * 512
             dirs.add(os.path.dirname(p_))

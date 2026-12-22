@@ -232,9 +232,12 @@ def test_marker_scan_skipped_below_the_floor(monkeypatch, tmp_path):
     lane, rec = _tree(tmp_path)
     monkeypatch.setattr(G.os, "statvfs", lambda p: types.SimpleNamespace(f_bavail=10 * 2**30 // 4096, f_frsize=4096))
     walks = []
-    monkeypatch.setattr(G.subprocess, "run", lambda cmd, *a, **k: walks.append(cmd))
+    monkeypatch.setattr(G.subprocess, "run", lambda cmd, *a, **k: walks.append(cmd) or types.SimpleNamespace(returncode=0, stdout="", stderr=""))
     assert refuse(rec) is None
-    assert not walks                                                # RECENT_MIN 0 and every marker void: no tree walk at all
+    # KEEP-TREE 12-22 (PR #640, deliberate): RECENT_MIN 0 and every .ot-keep-until marker void still mean no recent-write and no keep-marker walk, but a DIRECTORY target gets ONE bounded
+    # `find -P <dir> -name KEEP-TREE` (cap OT_GUARD_KEEPTREE_SCAN_S, after every cheap rule, skipped when any of them refuses): a marked tree must hold on a nearly full disk too,
+    # which is when the sweep runs hardest.  That find is the only walk.
+    assert len(walks) == 1 and "KEEP-TREE" in walks[0] and "-newermt" not in " ".join(map(str, walks[0])) and ".ot-keep-until" not in " ".join(map(str, walks[0]))
 
 
 def test_inf_marker_holds_for_the_cap(monkeypatch, tmp_path):

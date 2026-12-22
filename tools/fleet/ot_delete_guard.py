@@ -846,6 +846,153 @@ def keep_refusal(target):
     return ".keep file below keeps it (%s; remove the .keep file to delete)" % k if k else None
 
 
+# KEEP-TREE 12-22 (COORD, FLEET-FIX: epyc7's own ot-sweep deleted the bind-source tree S81-INT-R3/formG, 7.5 M files, 791 GB, owner-ordered no-dry-run sweep 12-20 04:22 UTC; the guard had
+# nothing to stop it: no process, no lease, and the protected list names bind sources only in the legacy rule set).  A directory that holds a file named KEEP-TREE keeps its WHOLE subtree
+# against every cleaner that asks refuse() (ot-delete, ot-sweep, ot-autoclean ...): a path AT or BELOW such a directory is refused, a directory that CONTAINS one below it is refused too
+# (else the marker could be removed with its parent), and the marker file itself is refused.  It is the one hold that survives OWNER RULE 6's running-only rule, because it is written by
+# a human or COORD for a tree that is hard to rebuild (bind sources), never by a lane tool.  Content (all optional, `key: value` lines):  owner: ...   reason: ...   expires: <...>.
+# EXPIRY.  Recommended for bind-source trees: NO expires line (the hold lasts until the file is removed by hand).  An accepted expires is an epoch in seconds (1e9 .. 1e11), YYYY-MM-DD (holds
+# through the END of that UTC day) or an ISO date-time with a time of day.  Anything else (20270101, 2027, nan, inf, 1e30, words) is not a time and HOLDS, with the reason in the message.  An
+# expired marker still holds for KEEP_TREE_GRACE_S (24 h) and says so loudly (alerts.log + the refusal text + the sweep summary) before it stops holding.
+# FAIL CLOSED.  Only ENOENT / ENOTDIR mean "no marker".  Any other error (a directory this user cannot search, an unreadable file, a non-regular file, a FIFO, a symlink) HOLDS; a directory
+# that cannot be searched is re-read as root (sudo -n find, as run_find does) and holds when that says a marker is there or cannot answer.
+# COPIES inherit the marker (ot-tree-fork / ot-tree-cow / ot-tree-replicate / cp -a / rsync -a), and nothing releases it: a fork of a marked tree stays held until its KEEP-TREE is removed by
+# hand.  Every refusal names the marker's own path and owner (and ot-sweep lists them in its summary, `keep_tree_markers`), so a stray one is easy to find.
+# NOT covered, by design: a person or lane with a shell (`mv`, a script, an ssh string, a container running as root) and the deleters that do not ask refuse() (see the PR body).
+KEEP_TREE = "KEEP-TREE"
+KEEP_TREE_SCAN_S = float(os.environ.get("OT_GUARD_KEEPTREE_SCAN_S", "900"))
+KEEP_TREE_GRACE_S = float(os.environ.get("OT_GUARD_KEEPTREE_GRACE_S", str(24 * 3600)))
+_KT_ALERTED = set()
+_KT_DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
+_KT_DATETIME = re.compile(r"^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$")
+
+
+def _kt_alert(msg):
+    """one guard alert per message per process (a bulk pass asks refuse() for every file)"""
+    if msg in _KT_ALERTED:
+        return
+    _KT_ALERTED.add(msg)
+    try:
+        guard_alert(msg)
+    except Exception:  # noqa: BLE001 - the alert never changes the verdict
+        pass
+
+
+def _keep_tree_expiry(v):
+    """-> epoch seconds, or None when v is not an unambiguous time (then the marker holds: fail closed)"""
+    import datetime
+    v = (v or "").strip()
+    try:
+        if _KT_DATE.match(v):
+            d = datetime.datetime.strptime(v, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+            return d.timestamp() + 86400                       # a date means "through that day"
+        if _KT_DATETIME.match(v):
+            d = datetime.datetime.fromisoformat(v.replace("Z", "+00:00"))
+            if d.tzinfo is None:
+                d = d.replace(tzinfo=datetime.timezone.utc)
+            return d.timestamp()
+        f = float(v)
+    except (ValueError, OverflowError):
+        return None
+    return f if math.isfinite(f) and 1e9 <= f <= 1e11 else None
+
+
+def _kt_root_has_marker(d):
+    """the root re-read for a directory this user cannot search: -> a hold reason (a marker is there, or we cannot tell), or None when root says there is none"""
+    try:
+        r = _sudo_find(["-P", d, "-maxdepth", "1", "-name", KEEP_TREE, "-print0"], 60)
+    except Exception as e:  # noqa: BLE001
+        return "KEEP-TREE: %s cannot be searched by this user and the root re-read failed (%s): cannot tell whether a marker holds it (holds)" % (d, type(e).__name__)
+    if r.returncode != 0:
+        return "KEEP-TREE: %s cannot be searched by this user and the root re-read failed (rc %s): cannot tell whether a marker holds it (holds)" % (d, r.returncode)
+    if r.stdout.strip("\0 \n"):
+        return "KEEP-TREE marker %s (in a directory this user cannot search; present per the root re-read, owner unknown)" % os.path.join(d, KEEP_TREE)
+    return None
+
+
+def keep_tree_read(path, now=None):
+    """-> None when the marker at `path` holds nothing (absent, or expired past the grace), else a one-line description of why it holds.  Only ENOENT / ENOTDIR are 'absent'."""
+    now = now or time.time()
+    try:
+        st = os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        return _kt_root_has_marker(os.path.dirname(path))
+    if not stat_isreg(st.st_mode):
+        return "KEEP-TREE marker %s is not a regular file (holds, fail closed)" % path
+    try:
+        with _omm.open_regular(path) as fh:                  # O_NONBLOCK + fstat: a FIFO swapped in after the lstat never blocks
+            text = fh.read(4096).decode("utf-8", "replace")
+    except OSError:
+        return "KEEP-TREE marker %s is unreadable or not a regular file (holds, fail closed)" % path
+    kv = {}
+    for ln in text.splitlines():
+        k, sep, v = ln.partition(":")
+        if sep and k.strip().lower() in ("owner", "reason", "expires") and k.strip().lower() not in kv:
+            kv[k.strip().lower()] = v.strip()
+    note = ""
+    if "expires" in kv:
+        until = _keep_tree_expiry(kv["expires"])
+        if until is None:
+            note = "; expires %r is not an unambiguous time (epoch seconds, YYYY-MM-DD or ISO date-time), so it holds" % kv["expires"][:40]
+        elif now >= until:
+            over = now - until
+            if over >= KEEP_TREE_GRACE_S:
+                _kt_alert("KEEP-TREE marker %s EXPIRED %s and its %g h grace is over: it no longer holds %s" % (path, time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime(until)), KEEP_TREE_GRACE_S / 3600, os.path.dirname(path)))
+                return None
+            note = "; EXPIRED %s, holds for %.1f more h (grace): renew or remove it" % (time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime(until)), (KEEP_TREE_GRACE_S - over) / 3600)
+            _kt_alert("KEEP-TREE marker %s EXPIRED %s: still holding %s for %.1f h (grace), then it stops" % (path, time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime(until)), os.path.dirname(path), (KEEP_TREE_GRACE_S - over) / 3600))
+        else:
+            note = "; until %s" % time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime(until))
+    return "KEEP-TREE marker %s (owner %s; reason %s%s)" % (path, kv.get("owner", "?")[:60] or "?", kv.get("reason", "?")[:120] or "?", note)
+
+
+def keep_tree_up(target, now=None):
+    """the cheap half: the target itself, every directory above it, the marker file, on the given AND the real path (a few lstat calls, no walk).  -> a refusal reason or None"""
+    ab = os.path.abspath(target)
+    paths = [ab]
+    rp = os.path.realpath(ab)
+    if rp != ab:
+        paths.append(rp)
+    for p in paths:
+        if os.path.basename(p.rstrip("/")) == KEEP_TREE:
+            return "KEEP-TREE marker itself is never deleted (%s)" % p
+        d = p
+        while True:                                    # the directory itself (if it is one) and every ancestor
+            if os.path.isdir(d):
+                why = keep_tree_read(os.path.join(d, KEEP_TREE), now)
+                if why:
+                    return why
+            nd = os.path.dirname(d)
+            if nd == d:
+                break
+            d = nd
+    return None
+
+
+def keep_tree_below(target, scan_s=None, now=None):
+    """the walk: a directory target is searched for a marker below it (`find -P`, root re-read through run_find, capped); a search that cannot finish refuses ('cannot tell')"""
+    cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
+    ab = os.path.abspath(target)
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        if os.path.isdir(p) and not os.path.islink(p):
+            ev = {}
+            r, err = run_find(["-P", p, "-name", KEEP_TREE, "-print0"], cap, ev)
+            if r is None:
+                return "KEEP-TREE scan below %s %s: cannot tell whether a %s holds it (retried next pass)" % (p, err, KEEP_TREE)
+            for m in sorted(x for x in r.stdout.split("\0") if x):
+                why = keep_tree_read(m, now)
+                if why:
+                    return "a directory below keeps the tree: " + why
+    return None
+
+
+def keep_tree_refusal(target, scan_s=None, now=None):
+    """-> a refusal reason when `target` (or its real path) is at or below a directory holding KEEP-TREE, is a KEEP-TREE file, or is a directory with a KEEP-TREE below it; None otherwise"""
+    return keep_tree_up(target, now) or keep_tree_below(target, scan_s, now)
+
+
 # JOBROOT-KEEP-1124 (COORD: CLEAN-DISK ot-delete removed epyc9 ot-jobs/.return and ot-jobs/.ot-isolated.json): the ot-run job root's own
 # entries are infrastructure, never cleanup targets.  .ot-isolated.json marks the root as ot-run-owned (ot-lifecycle / autoclean skip it);
 # .return holds HUB-FETCH return stages that a pending copy-back still reads.  Both are re-made on demand, but deleting them races live jobs.
@@ -1928,6 +2075,11 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
     EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
     says so on stderr and in alerts.log whenever it refuses."""
+    kt0_ = keep_tree_up(target)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
+    if kt0_:
+        EVID.clear()
+        EVID["why"] = kt0_
+        return kt0_
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         if not _LEGACY_SAID:
             _LEGACY_SAID.append(1)
@@ -1937,9 +2089,11 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
             sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
             guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
             return cd_
-        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or keep_tree_below(target)
     EVID.clear()
     why = _refuse_running_only(target, ptext)
+    if not why:
+        why = keep_tree_below(target)                     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
     return why
 

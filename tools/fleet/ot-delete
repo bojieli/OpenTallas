@@ -122,7 +122,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("SKIP %s: not a directory or regular file" % t); continue
         why = g.refuse(t, protected) if protected is not None else g.refuse(t)
         if why:
-            print("SKIP %s: %s" % (t, why)); continue
+            print("%s %s: %s" % ("PROTECTED" if "KEEP-TREE" in why else "SKIP", t, why)); continue       # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry run or not
         before = avail(t)
         if dry:
             print("WOULD-DELETE %s" % t); continue
