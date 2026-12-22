@@ -85,15 +85,56 @@ def test_the_marker_file_itself_is_never_deleted(tmp_path):
     assert "marker itself" in G.keep_tree_refusal(str(lane / "free" / "KEEP-TREE"))         # even a file of that name in an unmarked dir (it would be a marker the moment it exists)
 
 
+def _ago(h):
+    return time.time() - h * 3600
+
+
 @pytest.mark.parametrize("text,holds", [
     ("", True), ("owner: x\n", True), ("owner: x\nexpires: %d\n" % (time.time() + 3600), True), ("expires: 2999-01-01\n", True), ("expires: 2999-01-01T00:00:00Z\n", True),
-    ("owner: x\nexpires: %d\n" % (time.time() - 3600), False), ("expires: 2001-01-01\n", False), ("expires: 2001-01-01T00:00:00Z\n", False),
-    ("expires: next week\n", True), ("expires:\n", True), ("random text with no keys\n", True)])
+    ("owner: x\nexpires: %d\n" % (time.time() - 30 * 86400), False), ("expires: 2001-01-01\n", False), ("expires: 2001-01-01T00:00:00Z\n", False), ("expires: 2001-01-01 10:00\n", False),
+    ("expires: next week\n", True), ("expires:\n", True), ("random text with no keys\n", True),
+    # review S1 / S2: not an unambiguous time: HOLDS, never raises
+    ("expires: nan\n", True), ("expires: inf\n", True), ("expires: -inf\n", True), ("expires: 1e30\n", True), ("expires: 1e400\n", True), ("expires: 99999999999999999999\n", True),
+    ("expires: 20270101\n", True), ("expires: 2027\n", True), ("expires: 0\n", True), ("expires: 1000\n", True), ("expires: 2027-1-1\n", True), ("expires: 2001-1-1\n", True), ("expires: 2001-01-1\n", True), ("expires: 2027/01/01\n", True)])
 def test_expiry_expired_holds_nothing_unparsable_and_open_ended_hold(tmp_path, text, holds):
     root, lane = tree(tmp_path)
     (lane / "free" / "KEEP-TREE").write_text(text)
     assert bool(G.keep_tree_refusal(str(lane / "free" / "sub"))) is holds, text
     assert bool(G.keep_tree_refusal(str(lane / "free"))) is holds, text
+
+
+def test_an_unparsable_expiry_says_so(tmp_path):
+    root, lane = tree(tmp_path)
+    for t in ("nan", "20270101", "1e30"):
+        (lane / "free" / "KEEP-TREE").write_text("owner: x\nexpires: %s\n" % t)
+        why = G.keep_tree_refusal(str(lane / "free" / "h.txt"))
+        assert "not an unambiguous time" in why and "holds" in why and "owner x" in why, (t, why)
+
+
+def test_a_date_expires_at_the_end_of_that_day():
+    import datetime
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    assert G._keep_tree_expiry(today) > time.time()                                           # a date written today still holds for the rest of today
+    y = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+    assert G._keep_tree_expiry(y) < time.time()
+    assert G._keep_tree_expiry("2027-01-01") == G._keep_tree_expiry("2027-01-01T00:00:00Z") + 86400
+
+
+def test_an_expired_marker_holds_loudly_for_the_grace_and_then_stops(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    alerts = []
+    monkeypatch.setattr(G, "guard_alert", lambda msg, *a, **k: alerts.append(msg))
+    monkeypatch.setattr(G, "_KT_ALERTED", set())
+    (lane / "free" / "KEEP-TREE").write_text("owner: FLEET-FIX\nexpires: %d\n" % _ago(2))      # expired 2 h ago, grace 24 h
+    why = G.keep_tree_refusal(str(lane / "free" / "sub"))
+    assert why and "EXPIRED" in why and "grace" in why and "owner FLEET-FIX" in why
+    assert any("EXPIRED" in a and "still holding" in a for a in alerts)
+    (lane / "free" / "KEEP-TREE").write_text("owner: FLEET-FIX\nexpires: %d\n" % _ago(30))     # expired 30 h ago: the grace is over
+    assert G.keep_tree_refusal(str(lane / "free" / "sub")) is None
+    assert any("no longer holds" in a for a in alerts)
+    monkeypatch.setattr(G, "KEEP_TREE_GRACE_S", 0)
+    (lane / "free" / "KEEP-TREE").write_text("expires: %d\n" % _ago(1))
+    assert G.keep_tree_refusal(str(lane / "free" / "sub")) is None
 
 
 def test_a_marker_that_is_not_a_regular_file_holds_fail_closed(tmp_path):
@@ -231,7 +272,7 @@ def test_ot_delete_still_deletes_an_unmarked_tree_and_says_so_in_a_dry_run(tmp_p
 
 def test_the_tools_name_the_marker_in_one_place():
     src = (HERE / "ot_delete_guard.py").read_text()
-    assert src.count('KEEP_TREE = "KEEP-TREE"') == 1 and "kt_ = keep_tree_refusal(target)" in src
+    assert src.count('KEEP_TREE = "KEEP-TREE"') == 1 and "kt0_ = keep_tree_up(target)" in src and "keep_tree_below(target)" in src
     assert 'if "KEEP-TREE" in why' in (HERE / "ot_sweep.py").read_text() and '"PROTECTED" if "KEEP-TREE" in why' in (HERE / "ot-delete").read_text()
 
 
@@ -247,3 +288,185 @@ def test_a_marked_target_is_named_even_when_the_search_below_cannot_finish(tmp_p
     monkeypatch.setattr(G, "run_find", lambda args, cap, ev: (None, "did not finish in 1 s"))
     assert "owner COORD" in G.keep_tree_refusal(str(lane / "kept"))                          # the direct read of the target's own marker comes first: the real reason, not 'cannot tell'
     assert "cannot tell" in G.keep_tree_refusal(str(lane / "free"))
+
+
+# ---- review of #640: B1 fail open, S3 order, S4 loud expiry, S5 report, bypasses
+def fake_root_find(real_dir_modes):
+    """stands for `sudo -n find`: lists markers the way root would (the directories are searched with their modes restored for the walk)"""
+    import subprocess
+
+    def fake(args, timeout):
+        d = args[1]
+        found = []
+        opened = []
+        for m in (real_dir_modes or []):                                                 # root reads what this user cannot: open the locked dirs for the walk, close them after
+            opened.append((m, os.stat(m).st_mode & 0o7777))
+            os.chmod(m, 0o755)
+        try:
+            for dp, dns, fns in os.walk(d):
+                if "KEEP-TREE" in fns:
+                    found.append(os.path.join(dp, "KEEP-TREE"))
+        finally:
+            for m, mode in opened:
+                os.chmod(m, mode)
+        if args[2:4] == ["-maxdepth", "1"]:
+            found = [x for x in found if os.path.dirname(x) == d]
+        return subprocess.CompletedProcess(args, 0, "\0".join(found) + ("\0" if found else ""), "")
+    return fake
+
+
+def locked_tree(tmp_path):
+    """par/held/KEEP-TREE with `held` at mode 000: this user cannot search it (a root-owned 0700 docker dir behaves the same way)"""
+    root, lane = tree(tmp_path)
+    held = lane / "par" / "held"
+    held.mkdir(parents=True)
+    (held / "KEEP-TREE").write_text(MARK)
+    (held / "data.txt").write_text("x")
+    os.chmod(held, 0)
+    return lane, held
+
+
+def test_a_marker_in_a_directory_this_user_cannot_search_still_holds(tmp_path, monkeypatch):
+    lane, held = locked_tree(tmp_path)
+    try:
+        if os.access(held, os.X_OK):
+            pytest.skip("running as a user that searches mode 000 directories")
+        monkeypatch.setattr(G, "_sudo_find", fake_root_find([held]))
+        for target in (lane / "par", held):                                              # the parent, and the directory itself
+            why = G.keep_tree_refusal(str(target))
+            assert why and "KEEP-TREE" in why, (target, why)
+        assert "present per the root re-read" in G.keep_tree_refusal(str(held))
+    finally:
+        os.chmod(held, 0o755)
+
+
+def test_a_directory_that_cannot_be_searched_and_cannot_be_re_read_holds_fail_closed(tmp_path, monkeypatch):
+    lane, held = locked_tree(tmp_path)
+    try:
+        if os.access(held, os.X_OK):
+            pytest.skip("running as a user that searches mode 000 directories")
+        import subprocess
+        monkeypatch.setattr(G, "_sudo_find", lambda args, timeout: subprocess.CompletedProcess(args, 1, "", "sudo: a password is required"))
+        why = G.keep_tree_up(str(held))                                                  # the cheap half alone: only the root probe can answer here
+        assert why and "cannot tell" in why and "root re-read failed (rc 1)" in why
+        monkeypatch.setattr(G, "_sudo_find", lambda args, timeout: (_ for _ in ()).throw(OSError("no sudo")))
+        assert "root re-read failed (OSError)" in G.keep_tree_up(str(held))
+    finally:
+        os.chmod(held, 0o755)
+
+
+def test_a_directory_that_cannot_be_searched_and_holds_no_marker_is_not_held(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    plain = lane / "free" / "rootowned"
+    plain.mkdir()
+    os.chmod(plain, 0)
+    try:
+        if os.access(plain, os.X_OK):
+            pytest.skip("running as a user that searches mode 000 directories")
+        monkeypatch.setattr(G, "_sudo_find", fake_root_find(None))
+        assert G.keep_tree_up(str(plain)) is None                                         # root says: no marker there (docker junk stays deletable)
+    finally:
+        os.chmod(plain, 0o755)
+
+
+def test_only_enoent_and_enotdir_mean_no_marker(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    assert G.keep_tree_read(str(lane / "free" / "KEEP-TREE")) is None                       # ENOENT
+    assert G.keep_tree_read(str(lane / "free" / "h.txt" / "KEEP-TREE")) is None             # ENOTDIR
+    import errno
+    real = os.lstat
+
+    def boom(p, *a, **k):
+        if str(p).endswith("KEEP-TREE"):
+            raise OSError(errno.EIO, "I/O error")
+        return real(p, *a, **k)
+    monkeypatch.setattr(G.os, "lstat", boom)
+    monkeypatch.setattr(G, "_sudo_find", lambda args, timeout: (_ for _ in ()).throw(OSError("no sudo")))
+    assert "cannot tell" in G.keep_tree_read(str(lane / "free" / "KEEP-TREE"))              # any other error holds
+
+
+def test_a_fifo_marker_swapped_in_after_the_stat_never_blocks(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    mk = lane / "free" / "KEEP-TREE"
+    mk.write_text(MARK)
+    real = os.lstat
+
+    def lie(p, *a, **k):
+        st = real(p, *a, **k)
+        if str(p) == str(mk):
+            os.unlink(mk)
+            os.mkfifo(mk)                                                                 # between the lstat (a regular file) and the open
+        return st
+    monkeypatch.setattr(G.os, "lstat", lie)
+    import threading
+    box = []
+    th = threading.Thread(target=lambda: box.append(G.keep_tree_read(str(mk))), daemon=True)
+    th.start()
+    th.join(5)
+    if th.is_alive():                                                                     # a blocking open(): release it so the test (and a mutant) cannot hang the run
+        fd = os.open(mk, os.O_WRONLY | os.O_NONBLOCK)
+        th.join(5)
+        os.close(fd)
+        pytest.fail("keep_tree_read blocked on a FIFO")
+    assert box and box[0] and "holds" in box[0]
+
+
+def test_the_walk_comes_after_every_cheap_rule_and_is_skipped_when_one_refuses(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    walks = []
+    monkeypatch.setattr(G, "run_find", lambda args, cap, ev: walks.append(args) or (None, "x"))
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: "a running job uses it")
+    assert G.refuse(str(lane / "free")) == "a running job uses it" and walks == []        # a tree a job uses is refused with NO walk
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: None)
+    G.refuse(str(lane / "free"))
+    assert len(walks) == 1 and walks[0][:1] == ["-P"] and "KEEP-TREE" in walks[0]
+    walks.clear()
+    assert "KEEP-TREE" in G.refuse(str(lane / "kept" / "f.txt")) and walks == []           # the cheap half answers a marked path with no walk either
+
+
+def test_the_scan_cap_reaches_run_find(tmp_path, monkeypatch):
+    root, lane = tree(tmp_path)
+    seen = []
+    monkeypatch.setattr(G, "run_find", lambda args, cap, ev: seen.append(cap) or (None, "x"))
+    G.keep_tree_below(str(lane / "free"), scan_s=7)
+    monkeypatch.setattr(G, "KEEP_TREE_SCAN_S", 11.0)
+    G.keep_tree_below(str(lane / "free"))
+    assert seen == [7, 11.0]
+
+
+def test_the_refusal_names_the_markers_own_path_and_owner_and_the_sweep_summary_lists_them(tmp_path, capsys):
+    root, lane = tree(tmp_path)
+    why = G.keep_tree_refusal(str(lane / "kept" / "deep"))
+    assert str(lane / "kept" / "KEEP-TREE") in why and "owner COORD" in why
+    s, rows = sweep(root, capsys)
+    got = {m["marker"]: m["owner"] for m in s["keep_tree_markers"]}
+    assert got == {str(lane / "kept" / "KEEP-TREE"): "COORD", str(lane / "nested" / "with_marker" / "KEEP-TREE"): "COORD"}
+
+
+# ---- ot-autoclean: the two deleters that never asked the guard
+def load_autoclean():
+    l = importlib.machinery.SourceFileLoader("ot_autoclean_kt", str(HERE / "ot-autoclean.py"))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_autoclean_kt", l))
+    l.exec_module(m)
+    return m
+
+
+def test_ot_autoclean_class_d_unlink_asks_the_guard(tmp_path):
+    root, lane = tree(tmp_path)
+    AC = load_autoclean()
+    obj = AC.Cleaner.__new__(AC.Cleaner) if hasattr(AC, "Cleaner") else None
+    cls = next(c for c in vars(AC).values() if isinstance(c, type) and hasattr(c, "unlink_guarded"))
+    inst = cls.__new__(cls)
+    with pytest.raises(OSError, match="delete guard: .*KEEP-TREE"):
+        inst.unlink_guarded(str(lane / "kept" / "f.txt"))
+    assert (lane / "kept" / "f.txt").exists()
+    inst.unlink_guarded(str(lane / "free" / "h.txt"))
+    assert not (lane / "free" / "h.txt").exists()
+
+
+def test_ot_autoclean_stub_apply_stops_at_a_marked_file():
+    src = (HERE / "ot-autoclean.py").read_text()
+    i = src.index("    def stub_apply(")
+    body = src[i:src.index("    def stub_own_ok(", i)]
+    assert 'if _gr and "KEEP-TREE" in _gr:' in body and body.index("guard_refuse(p_)") < body.index("os.unlink(p_)")
+    assert "self.unlink_guarded(p)" in src and "else os.unlink(p)" not in src

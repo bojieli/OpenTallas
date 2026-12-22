@@ -8,7 +8,7 @@ unit that died less than OT_SWEEP_DEAD_UNIT_HOLD_S (4 h) ago is refused so its l
 OPS-LANE 12-14 (COORD B1), until now only in the ~/tools-patched/fleet-sweepguard-1214 fork every host's ot-sweep.service drop-in points at: a live
 EXPLICIT .ot-keep-until at or up to 4 levels below an entry (no free-disk floor, marker_below) and a lane post under 24 h old (hub only) also refuse.
 Dry unless --apply.  usage: ot_sweep.py [--roots R1,R2] [--max-seconds N] [--log F] [--apply]"""
-import argparse, glob, json, os, shutil, subprocess, sys, time
+import argparse, glob, json, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import delete_manifest as MF
@@ -235,6 +235,7 @@ def run(a):
     roots = [r for r in a.roots.split(",") if r] or roots_default()
     log = open(a.log, "a") if a.log else None
     tot = {"deleted": 0, "refused": 0, "failed": 0}
+    kt_markers = []
     why_n = {}                           # refusal reasons of this pass by class (over-protection and "cannot tell" passes must be visible)
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
@@ -290,8 +291,12 @@ def run(a):
                 if why:
                     tot["refused"] += 1
                     why_n[_cls(why)] = why_n.get(_cls(why), 0) + 1
-                    if "KEEP-TREE" in why and log:         # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry pass or applied
-                        log.write(json.dumps({"t": int(time.time()), "path": cp, "protected": why}) + "\n")
+                    if "KEEP-TREE" in why:                 # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry pass or applied; the marker's own path + owner go to the summary
+                        mm = re.search(r"KEEP-TREE marker (\S+) \(owner ([^;)]*)", why)
+                        if mm and len(kt_markers) < 50 and mm.group(1) not in {x["marker"] for x in kt_markers}:
+                            kt_markers.append({"marker": mm.group(1), "owner": mm.group(2).strip()})
+                        if log:
+                            log.write(json.dumps({"t": int(time.time()), "path": cp, "protected": why}) + "\n")
                     continue
                 dead = dead_unit_refusal(cp, units)      # checked before the size walk: it is O(units) and tells the truer reason
                 if dead:
@@ -331,7 +336,7 @@ def run(a):
             except OSError:
                 pass
     freed = round(sum(free_gb(r) - free0[r] for r in {os.path.realpath(x): x for x in roots}.values()), 1)
-    s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n,
+    s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n, "keep_tree_markers": kt_markers,
          "marker_scan": scan, "lane_post_guard": "active" if post_guard else "INACTIVE (no ~/coord/lanes/posts on this host)",
          "recent_guard": recent_mode}
     if a.apply:
