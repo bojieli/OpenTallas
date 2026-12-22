@@ -2400,6 +2400,17 @@
          "type": "string"
         }
        },
+       "view_fixed_boxes": {
+        "type": "object"
+       },
+       "view_fixed_waived_pairs": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
        "tap_model": {
         "enum": [
          "consumed",

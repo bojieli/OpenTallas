@@ -99,6 +99,32 @@ def pin_centres(lef):
     return {k: v for k, v in out.items() if v}
 
 
+def pin_boxes(lef):
+    """{pin name without [0]: [layer, x0, y0, x1, y1]} of the first PORT rect of every pin (the REAL box, um, type frame; OBS excluded)"""
+    out, cur, layer = {}, None, None
+    with open(lef) as f:
+        for line in f:
+            s = line.split()
+            if not s:
+                continue
+            if s[0] == "OBS":
+                break
+            if s[0] == "PIN":
+                cur, layer = s[1].replace("[0]", ""), None
+            elif cur and s[0] == "END" and len(s) > 1:
+                cur = None
+            elif cur and s[0] == "LAYER":
+                layer = s[1]
+            elif cur and cur not in out:
+                m = RECT.search(line)
+                if m and layer:
+                    out[cur] = [layer] + [float(v) for v in m.groups()]
+    return out
+
+
+WAIVE = set()      # {(type, pin a, pin b)}: TRIAL waiver by name of a counted-view pin pair that violates the M7 gap rule (never for a die that counts)
+
+
 ABSENT = []      # (type, added tap name) of plan added_taps without a view pin: superseded by view_taps, listed in the CLI line
 REPORT = {}      # {"edge_clocks": n set, "landing_pins": n set, "core_taps": n} of the last apply() (for the CLI line)
 
@@ -133,6 +159,9 @@ def sync_plan_clock_pins(tn, t, lef):
         # a counted block's pin does not move: the plan loader (landing_contract.separate_pins) may move the OTHER pin of a close pair
         # but never these (stop when two fixed pins touch)
         ck["view_fixed_pins"] = sorted(fixed)
+        bx = pin_boxes(lef)
+        ck["view_fixed_boxes"] = {n: bx[n] for n in sorted(fixed) if n in bx}
+        ck["view_fixed_waived_pairs"] = sorted([a, b] for (tt, a, b) in WAIVE if tt == tn and a in fixed and b in fixed)
     for a in ck.get("added_taps") or []:
         if a["name"] not in pc:
             # grid+explicit "added" taps are superseded by clock.view_taps (schema.tap_grid returns the view pins first), so a plan
@@ -195,8 +224,11 @@ def main():
             print("LOADED_PLAN_PIN_OFF_VIEW", *b)
         print(f"LOADED_PLAN_VS_VIEWS differences {len(bad)}")
         sys.exit(1 if bad else 0)
-    args = [a for a in sys.argv[1:] if not a.startswith("--unfix=")]
+    args = [a for a in sys.argv[1:] if not a.startswith("--unfix=") and not a.startswith("--waive=")]
     for a in sys.argv[1:]:
+        if a.startswith("--waive="):
+            tt, pa, pb = a[8:].split(":")          # --waive=TYPE:PIN_A:PIN_B (TRIAL only, named in the receipt)
+            WAIVE.add((tt, pa, pb))
         if a.startswith("--unfix="):
             UNFIX.add(tuple(a[8:].split(":", 1)))      # --unfix=TYPE:PIN (a view pin the loader may move; named in the report)
     plan = json.loads(Path(args[0]).read_text())

@@ -783,6 +783,8 @@ SCHEMA = {
                         # (view_taps.py): core_taps() returns exactly these positions
                         "view_core_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
                         "view_fixed_pins": {"type": "array", "items": {"type": "string"}},
+                        "view_fixed_boxes": {"type": "object"},
+                        "view_fixed_waived_pairs": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}},
                         # opt-in per type: density taps as frozen plans solved them (pre-0ddc1ccd8c8 anchor lattice, see taps.density_taps)
                         "tap_model": {"enum": ["consumed", "frozen_anchor"]},
                         # C-TAP-DENSITY-GROUPED-NOLEVER: a density type frozen to explicit taps keeps the density kit recipe (gen_phys._density)

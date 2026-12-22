@@ -1,3 +1,5 @@
+import sys
+import pytest
 import view_taps as V
 
 LEF = """MACRO m
@@ -208,9 +210,44 @@ def test_unfix_leaves_a_named_view_pin_movable(tmp_path, monkeypatch):
     import view_taps as VT
     monkeypatch.setattr(VT, "UNFIX", {("t", "b")})
     monkeypatch.setattr(VT, "pin_centres", lambda f: {"a": (1.0, 2.0), "b": (3.0, 4.0)})
+    monkeypatch.setattr(VT, "pin_boxes", lambda f: {"a": ["M7", 0.9, 1.9, 1.1, 2.1], "b": ["M7", 2.9, 3.9, 3.1, 4.1]})
     t = {"clock": {"landing_contract": {"pins": [{"name": "a", "xy_um": [0, 0]}, {"name": "b", "xy_um": [0, 0]}]}}}
     VT.sync_plan_clock_pins("t", t, "x.lef")
     assert t["clock"]["view_fixed_pins"] == ["a"]
     monkeypatch.setattr(VT, "UNFIX", set())
     VT.sync_plan_clock_pins("t", t, "x.lef")
     assert t["clock"]["view_fixed_pins"] == ["a", "b"]
+
+
+def test_check_loaded_reports_a_moved_edge_clock_tap(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import schema as S
+    import view_taps as VT
+    (tmp_path / "t").mkdir()
+    monkeypatch.setattr(VT, "pin_centres", lambda f: {"fclk": (5.0, 6.0)})
+    t = {"module": "m", "clock": {"view_fixed_pins": ["fclk"], "edge_clocks": [{"port": "fclk", "tap_um": [5.0, 9.0]}]}}
+    monkeypatch.setattr(S, "Plan", lambda raw, path: SimpleNamespace(types={"t": t}))
+    monkeypatch.setattr(S, "load", lambda p: {})
+    assert [b[:2] for b in VT.check_loaded("x.json", tmp_path)] == [("t", "fclk")]
+    t["clock"]["edge_clocks"][0]["tap_um"] = [5.0, 6.0]
+    assert VT.check_loaded("x.json", tmp_path) == []
+
+
+def test_check_cli_exit_code_follows_the_differences(monkeypatch, capsys):
+    import view_taps as VT
+    monkeypatch.setattr(sys, "argv", ["view_taps.py", "check", "p.json", "views"])
+    monkeypatch.setattr(VT, "check_loaded", lambda p, v: [("t", "a", [1, 1], [2, 2])])
+    with pytest.raises(SystemExit) as e:
+        VT.main()
+    assert e.value.code == 1 and "differences 1" in capsys.readouterr().out
+    monkeypatch.setattr(VT, "check_loaded", lambda p, v: [])
+    with pytest.raises(SystemExit) as e:
+        VT.main()
+    assert e.value.code == 0
+
+
+def test_pin_boxes_reads_layer_and_the_real_rect(tmp_path):
+    import view_taps as VT
+    lef = tmp_path / "m.lef"
+    lef.write_text("MACRO m\n PIN a\n  PORT\n   LAYER M7 ;\n    RECT 1.0 2.0 1.08 2.432 ;\n  END\n END a\nEND m\n")
+    assert VT.pin_boxes(lef) == {"a": ["M7", 1.0, 2.0, 1.08, 2.432]}

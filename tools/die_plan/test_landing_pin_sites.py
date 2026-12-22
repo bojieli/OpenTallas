@@ -261,10 +261,37 @@ def test_view_fixed_pin_keeps_site_the_other_moves():
     assert got["a_ctl_fixed"] == [20.064, 2.656] and got["fclk_out_b"] != [20.064, 2.656]
 
 
-def test_two_view_fixed_pins_that_touch_stop():
+def _fixed_pair(gap_um, waived=False):
+    """two view-fixed M7 pins whose NOMINAL boxes touch but whose REAL view boxes are gap_um apart in y (tip to tip)"""
     P = _plan([_pin("a", 20.064, 2.656), _pin("b", 20.064, 2.656)])
-    P.types["t"]["clock"]["view_fixed_pins"] = ["a", "b"]
-    with pytest.raises(ValueError, match="two fixed pins"):
+    ck = P.types["t"]["clock"]
+    ck["view_fixed_pins"] = ["a", "b"]
+    ck["view_fixed_boxes"] = {"a": ["M7", 20.024, 2.0, 20.104, 2.432], "b": ["M7", 20.024, 2.432 + gap_um, 20.104, 2.432 + gap_um + 0.432]}
+    ck["view_fixed_waived_pairs"] = [["a", "b"]] if waived else []
+    return P
+
+
+def test_two_view_fixed_pins_with_real_gap_under_the_rule_stop_by_name():
+    with pytest.raises(ValueError, match=r"gap 33 nm.*< 40 nm"):
+        LC.separate_pins(_fixed_pair(0.033), "t")
+
+
+def test_two_view_fixed_pins_with_real_gap_at_the_rule_stay_put():
+    assert LC.separate_pins(_fixed_pair(0.040), "t") is None
+
+
+def test_named_pair_waiver_lets_a_trial_kit_through():
+    assert LC.separate_pins(_fixed_pair(0.033, waived=True), "t") is None
+
+
+def test_view_fixed_pin_flagged_only_by_pg_is_left_in_place(monkeypatch):
+    P = _plan([_pin("a", 20.064, 2.656)])
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a"]
+    monkeypatch.setattr(LC, "overlapping_pins", lambda P_, t_: ["a"])
+    monkeypatch.setattr(LC, "pg_bad_pins", lambda P_, t_: ["a"])
+    assert LC.separate_pins(P, "t") is None                 # PG-bad exception: the block's pin does not move, no stop
+    monkeypatch.setattr(LC, "pg_bad_pins", lambda P_, t_: [])
+    with pytest.raises(ValueError, match="no view box"):
         LC.separate_pins(P, "t")
 
 
