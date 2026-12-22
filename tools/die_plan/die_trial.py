@@ -7300,6 +7300,12 @@ def clock_bay_body_nm():
     return FB.BODY_W, FB.ROW
 
 
+def halo_for_type(halo, block_metal, tn):
+    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked)"""
+    import block_metal as BM
+    return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -7333,8 +7339,13 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             off.append(dict(cell=name, part=n, type=tn, die_um=[x0, y0], type_nm=list(at)))
     for tn in sorted(cells):
         used.setdefault(tn, set())
+    halo_all, halo_skipped = BO.HALO_NM, []
     for tn, bays in sorted(used.items()):
         m = BAY_MAPS[tn]
+        # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
+        BO.HALO_NM = halo_for_type(halo_all, block_metal, tn)
+        if halo_all and BO.HALO_NM is None:
+            halo_skipped.append(tn)
         bad = [b for b in bays if not m.free(*b)]
         if bad:
             raise ValueError(f"--bay-openings: {tn}: {len(bad)} die clock cells are not on a bay of its map, e.g. {bad[:4]}")
@@ -7370,6 +7381,9 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    BO.HALO_NM = halo_all
+    if halo_all:
+        rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
     # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
     stand = defaultdict(set)
     for cell, (x, y) in tree["sites"].items():
@@ -7389,6 +7403,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         for k in ("bays", "two", "one", "none", "body_blocked"):
             tot[k] += r["access"][k]
     rep["access_total"] = dict(tot)
+    if halo_all:
+        rep["halo_nm"] = dict(halo_all)
     if DIE_CELLS:
         ft = defaultdict(int)
         for r in rep["types"].values():
@@ -7706,15 +7722,28 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     # ABSOBS 12-01 gate on the FINAL abstract files (after any cut): real block metal must be OBS or pin
     _kit_stage("block metal gate")
     meta["block_metal"] = block_metal_check(P, out, smod, block_metal, block_metal_require)
+    meta.update(bay_count_policy(bay_openings, meta["block_metal"]["status"]))
+    if meta.get("count_policy"):
+        (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
-        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}", flush=True)
+        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}" + (" -- " + meta["count_policy"]["why"] if meta.get("count_policy") else ""),
+              flush=True)
         if bm["status"] == "FAIL" and block_metal_gate == "fail":
             raise SystemExit(f"die_trial kit: block metal gate FAIL ({bm['why']}); see kit.json block_metal "
                              "(--block-metal-gate report keeps the kit as a diagnostic)")
     _kit_stage("done")
     return meta
+
+
+def bay_count_policy(bay_openings, block_metal_status):
+    """DIE-S81 12-22: bay openings cut the view's obstruction shapes; only --block-metal puts the real metal back.  A kit with
+    openings and a block-metal status other than PASS must not count (kit.json count_policy, DO_NOT_COUNT, every gate line)"""
+    if bay_openings and block_metal_status != "PASS":
+        return dict(count_policy=dict(counts=False, why=f"bay openings with block_metal {block_metal_status}: the openings may sit "
+                                      "on real metal, no die result from this kit may count"))
+    return {}
 
 
 _KIT_T0 = []
@@ -8307,6 +8336,10 @@ def main(argv=None):
                    help="CLKBAY opt-in (with --bay-maps): open each mapped type's abstract at the bays its die clock cells use, "
                         "only what the map proves free (M1/M2 body, two via columns above), then add --block-metal; writes "
                         "bay_openings.json (rectangle counts, bay access in the final abstract)")
+    k.add_argument("--bay-halo", action="store_true",
+                   help="with --bay-openings: grow the via-column openings M3..M14 by the layer spacing (clock_bay_openings."
+                        "SPACING_HALO_NM, wide-metal values) and choose only columns whose halo holds no real block metal "
+                        "(--block-metal); bay_openings.json records halo_nm.  Off: openings byte-identical to before")
     k.add_argument("--extra-taps", metavar="TSV",
                    help="CLKBAY: die-owned clock taps (tap_port t_<id>__<pin>, x_um, y_um, flops) as ordinary tree taps of the "
                         "region of the nearest block tap; tree.json marks them die_owned")
@@ -8580,6 +8613,9 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
+        ap.error("--bay-halo needs --bay-openings and --block-metal: the halo opening cuts view obstruction and only the "
+                 "block-metal maps put the real metal back")
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
     DME_ACTUAL_MAX_REGION = parse_region_um(getattr(a, "region_dme_actual_max_region", None)) or None
@@ -8774,6 +8810,9 @@ def main(argv=None):
         if strap_gate.get("stop"):
             print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
             return 2
+        if a.bay_halo:
+            import clock_bay_openings as _BO
+            _BO.set_halo(True)
         try:
             m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                           a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
