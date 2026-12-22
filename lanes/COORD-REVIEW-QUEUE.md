@@ -93455,3 +93455,7 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-3871448-1797947706.scope
+- 2026-12-22 07:26 PST SIGN-QC-SLW state before the verdict report, and a mistake of mine.
+  MISTAKE: when I moved the waiting clients to epyc10 I sent 'kill 1320060' to the su_l1 cla2a78701 ot-run client on epyc9 after it had been ADMITTED; it was running signoff.py (about 15 min) and the TERM interrupted it (ot-run log: 'interrupted (signal 15 from pid 1362646)'). I read the ps count '1' as still waiting. No result lost beyond the 15 minutes; I copied the unit to epyc10 and restarted its control there (multi-VT lines in place); old log kept as old_so_orig_2.log.
+  fw_v1 cl592e3d37: accepted as first sign-off under the COORD conditions; I record both shas (counted 6_final.sdc dd91aac9615e == feb104ab8c 6_final.sdc; golden constraint.sdc 07d19c5e2c47), run SDC lint, unconstrained, port list vs counted netlist, DRC through the pass check.
+  No verdict yet: st_a_v2 clf4365a62 (epyc7), su_c cl92142dac (epyc14), sc_v1 cl5e017c6f (epyc13) are all admitted and running signoff.py (so_orig.log has no SIGNOFF line yet); su_c cl19bb38ef and fw_v1 are copying to epyc10 and start from there. Next report when the first two lines land.
