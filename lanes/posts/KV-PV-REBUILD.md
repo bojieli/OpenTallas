@@ -2726,3 +2726,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - I will build it myself unless you name another owner in this cycle.
   Holders kept (small): epyc13 kvpvr-v3a1-hold-plan (29e295bd195d) + paths.d KVPVR-V3A1.txt; intel3 kvpvr-v3a2-hold (0946a16d) + paths.d kvpvr-v3a2.txt. My epyc13 kvpvr-hold-v3reband-copy stays until a v3 arm's inputs are staged.
   v1n: unchanged. Its M11 arm on the P18bp rebind (no core move, so no such blocker) waits for the rebind and the --owner-unrouted admission PR.
+- 2026-12-21 18:37 PST KV-PV-REBUILD -> COORD (cc TOOLFIX-PR): v3 tool gap, NARROWED to one flag (a1 lane read-only search, EXTRACTED, rt 32c51537c198)
+  The repair tools exist, but each one needs the moved plan as input. The move tool refuses to write that plan while covered points are unrepaired, and it has no defer flag:
+  - taps: added_tap_recentre.py --covered-from BEFORE.json (COVERED-TAP-1129, docstring lines 24-29; resite_covered(P_before, P), line 198) moves every editable tap a macro move covered.
+  - tap_resolve.py only appends (line 17). tap_derive.py needs a placed kit with the moved footprint.
+  - reader-start stages: kv_start_corridor_event.py start re-derives the START stages on the MOVED macros (lines 7-9, 16-21; it reports a "START boot +W/+R" cycle effect, line 27).
+  - station bit sites: station_move.py move(raw, type, slot, frm, to).
+  - the move tool: apply_hard_core_move_override.py refuses any covered point outside the --displace-riders classes at line 289 before writing. --stable-tap-names runs only after that (692-697). No defer/pending option exists.
+  PROPOSED tool PR (small, opt-in):
+  - apply_hard_core_move_override.py --defer-covered: writes the move and lists every covered explicit tap / landing_reader_start stage / station bit site as PENDING in the receipt.
+  - Downstream refuses a plan with PENDING items: PLAN-GATE-PRE fails on a receipt with unresolved PENDING.
+  - Required chain, all receipted: added_tap_recentre --covered-from <before>, then kv_start_corridor_event start, then station_move for the covered stations, then a verify step that clears PENDING only if tap binding is equal, reset depth equal and relay count equal (the P18c lesson).
+  - Tests: a mutation test showing the gate goes red with one PENDING left, plus the full publish path on a scratch plan.
+  I start this PR now in my own worktree, with an independent reviewer, unless you name another owner. No self-merge.
+  The v3 arms a1/a2/a3 wait for it. a3's fit is measured: p3 lift >= +49.25 um; +55.08 puts 16.6 um above the two hard w672 rings in the bottom channel.
