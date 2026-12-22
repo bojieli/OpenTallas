@@ -36,11 +36,26 @@ def test_unit_pins_the_current_rt_at_start_and_children_inherit_it(tmp_path):
 
 def test_caller_pin_is_passed_through_unchanged(tmp_path, monkeypatch):
     m = load()
+    pin = tmp_path / "cccc55556666"
+    (pin / "tools").mkdir(parents=True)
     monkeypatch.setenv("OT_RT_CURRENT", "/srv/x/claude/rt/dddd77778888")     # a caller's global rt_pin is not the TOOLSTALE pin
-    monkeypatch.setenv("OT_TOOLSTALE_RT", "/srv/x/claude/rt/cccc55556666")
+    monkeypatch.setenv("OT_TOOLSTALE_RT", str(pin))
     r = _sh(m.rt_pin_sh("t1"))
-    assert "CHILD=/srv/x/claude/rt/cccc55556666" in r.stdout
-    assert m.rt_pin_line(r.stderr.strip(), "t1") == ("/srv/x/claude/rt/cccc55556666", "caller")
+    assert f"CHILD={pin}" in r.stdout
+    assert m.rt_pin_line(r.stderr.strip(), "t1") == (str(pin), "caller")
+
+
+def test_caller_pin_missing_on_this_host_falls_back_to_the_host_rt(tmp_path, monkeypatch):
+    """12-22 row_gate: a pin of an rt that has not arrived on the job host is not passed on; the host's rt/current is pinned and the line says so"""
+    m = load()
+    (tmp_path / "aaaa11112222" / "tools").mkdir(parents=True)
+    (tmp_path / "current").symlink_to(tmp_path / "aaaa11112222")
+    m.RT_PIN_ROOTS = (str(tmp_path),)
+    monkeypatch.setenv("OT_TOOLSTALE_RT", str(tmp_path / "93dbd9a5e38e"))
+    r = _sh(m.rt_pin_sh("t1"))
+    want = str((tmp_path / "aaaa11112222").resolve())
+    assert f"CHILD={want}" in r.stdout and "OT_RUN_RTPIN-MISSING t1" in r.stderr and "not on this host" in r.stderr
+    assert [m.rt_pin_line(l, "t1") for l in r.stderr.splitlines()] == [None, (want, "current")]
 
 
 def test_no_rt_leaves_it_unset_and_never_fails(tmp_path):

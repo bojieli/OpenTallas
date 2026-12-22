@@ -3320,13 +3320,18 @@ RT_PIN_ROOTS = tuple(f"/srv/opentallas-scratch{n}/claude/rt" for n in ("2", "", 
 
 
 def rt_pin_sh(tag, caller=None):
-    """the remote shell fragment that exports OT_TOOLSTALE_RT for the unit (never fails the job; no rt found -> left unset)"""
+    """the remote shell fragment that exports OT_TOOLSTALE_RT for the unit (never fails the job; no rt found -> left unset).
+    A caller's pin that does not exist on THIS job host (row_gate "can't open file .../rt/93dbd9a5e38e/..." 12-22: a pin taken where the rt was already
+    promoted, run where the copy had not arrived) is not passed on: the unit says so (OT_RUN_RTPIN-MISSING <tag> <path>) and pins this host's rt/current."""
     caller = os.environ.get("OT_TOOLSTALE_RT", "") if caller is None else caller
+    cur = ("unset OT_TOOLSTALE_RT; for _r in " + " ".join(f"{r}/current" for r in RT_PIN_ROOTS) + "; do "
+           "if [ -d \"$_r/tools\" ]; then export OT_TOOLSTALE_RT=\"$(readlink -f \"$_r\")\"; break; fi; done; "
+           f"[ -n \"${{OT_TOOLSTALE_RT:-}}\" ] && echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT current\" >&2; ")
     if caller:
-        return f"export OT_TOOLSTALE_RT={shlex.quote(caller)}; echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT caller\" >&2; "
-    return ("unset OT_TOOLSTALE_RT; for _r in " + " ".join(f"{r}/current" for r in RT_PIN_ROOTS) + "; do "
-            "if [ -d \"$_r/tools\" ]; then export OT_TOOLSTALE_RT=\"$(readlink -f \"$_r\")\"; break; fi; done; "
-            f"[ -n \"${{OT_TOOLSTALE_RT:-}}\" ] && echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT current\" >&2; ")
+        q = shlex.quote(caller)
+        return (f"if [ -d {q}/tools ]; then export OT_TOOLSTALE_RT={q}; echo \"OT_RUN_RTPIN {tag} $OT_TOOLSTALE_RT caller\" >&2; "
+                f"else echo \"OT_RUN_RTPIN-MISSING {tag} \"{q}\" not on this host, pinning this host's rt/current\" >&2; {cur}fi; ")
+    return cur
 
 
 def rt_pin_line(ln, tag):
