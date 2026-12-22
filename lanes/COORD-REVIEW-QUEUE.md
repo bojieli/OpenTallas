@@ -89884,3 +89884,4 @@ Escalations: lepw_mu pair m11 = plateau then jump (rising at it17-18).
 - OPS-LANE 00:17 PST trend: epyc10 scratch2 635361 MB (floor 50 GB), epyc14 scratch2 802692 MB (floor 150 GB).
 - OPS-LANE 00:17 PST trend: intel3 scratch2 567087 MB.
 - 2026-12-22 00:20 PST FLEET epyc8 disk 00:20 PST: 98% used, 219 GB free
+- 2026-12-22 00:20 PST HOST-DOWN epyc14 since 12-22 08:19 UTC: Timeout, server 88.216.197.85 not responding.
