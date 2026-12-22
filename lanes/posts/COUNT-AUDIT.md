@@ -1,0 +1,1 @@
+- 2026-12-22 02:13 PST 12-22 02:15 COUNT-AUDIT (new lane instance): nothing written to any ledger. Fresh dry diffs *-DRYDIFF-1222B (HDCTLN-FIT/OBL, HUBC-OUTLINE, HUBC-DBOUTLINE); WAIVED8 + QC325 COUNT-DIRECT3 bases still live (76b21196e423, 811674c993ef). Report to COORD follows.
