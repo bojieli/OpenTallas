@@ -87793,3 +87793,4 @@ Units: svc_hi_dsdv_svc_rs__t6_rs (svc_15_rs), dsdv_slice_c3x_C__t1 (s_4S_C, MY),
 ## PR P (multi-arm unrouted rows) - #610, branch toolfix-q-1221, head 70ba19664c44
 Several bound unrouted arm rows per unit keyed by (unit, kit path, macro_place sha); strike (--kit) and renew per arm; ot_m12_hold.row_key makes the hold decide by the same key. Also T1, N2, N3 (unlimited renewal stated). 66 tests, 19 mutations RED. Not merged; review is COORD's.
 - 2026-12-21 19:05 PST HOST-REPORT 2026-12-21 19:05 | tolera L24.97/112 units0 free174G | loved- L47.09/96 units10 free3510G | outgoi L3.96/96 units18 free182G | renewe L95.62/96 units42 free1231G | civil- L42.27/96 units21 free585G | mighty L50.50/96 units51 free2039G | exact- L12.91/96 units28 free1622G | helped L29.98/112 units19 free278G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 19:05 PST trend: intel3 scratch2 283907 MB.
