@@ -198,6 +198,10 @@ def main(argv=None):
     ap.add_argument("--leaf-inst", default="u_rs")
     ap.add_argument("--rtl-param", action="append", default=["SYNC_RST=1"])
     a = ap.parse_args(argv)
+    if not a.rtl_files:
+        # the flop-name check against the die RTL is part of the verdict: without the RTL there is no verdict
+        print("NOT RUN: --rtl-files (the die RTL) is required: the netlist-flop-versus-RTL check cannot be skipped")
+        return 3
     raw = Path(a.netlist).read_bytes()
     cells = parse(raw.decode(errors="replace"))
     lc = leaf_cells(cells, a.prefix)
@@ -216,8 +220,10 @@ def main(argv=None):
             f["ok"] = (f["equal"] == want)
             rec["formal"].append(f)
     own = {n for _, n, _ in lc}
+    if not any(t.startswith("DFFASRHQN") for t, _, _ in cells):
+        raise SystemExit("REFUSE: the netlist has no async-reset flop (DFFASRHQN): nothing hangs on the leaf, the netlist is not the unit's")
     rec["netlist_loads"] = loads(cells, qnet, own)
-    if a.rtl_files:
+    if True:
         rec["rtl_loads"] = rtl_loads(a.repo, a.rtl_files, a.top, a.leaf_inst, a.rtl_param)
         rec["loads_equal"] = rec["rtl_loads"].get("synth", {}).get("total") == rec["netlist_loads"]["total"]
         rec["flop_names"] = flop_name_check(cells, a.repo, a.rtl_files, a.top, a.rtl_param)
