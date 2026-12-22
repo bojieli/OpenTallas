@@ -604,6 +604,8 @@ SCHEMA = {
                                                                  "required": ["inst", "pin", "xy", "stages"]}}}},
                     # Optional same-cycle private CA status drivers; emitted by clock_landings.
                     "landing_control_status_copy": {"type": "boolean"},
+                    # QC-PIPE-RTL: landed buses read out through per-slot capture flops (ot_dp_clk_landing_ca RCAP).
+                    "landing_ring_slot_capture": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                     "landing_status_reg": {"type": "boolean"},
                     "landing_guard_reg": {"type": "boolean"},   # GUARD-REG-1 (implies landing_status_reg)
                     "landing_guard_reg_buses": {"type": "array", "uniqueItems": True,
