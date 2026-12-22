@@ -201,6 +201,7 @@ def test_new_kits_are_unpatched_and_the_counted_patches_are_kept_for_the_receipt
 def test_counted_su_lane_core_matches_the_die_rtl_module_by_module(tmp_path, lane):
     assert L.receipt(REPO, lane, tmp_path) == 0
     r = json.loads((tmp_path / f"{lane}.receipt.json").read_text())
+    assert r["kit_source"] == "rebuilt" and r["counting_evidence"] is False      # only --kit-root is counting evidence
     assert r["verdict"] == "PASS" and r["kit_modules"] == r["die_modules"] > 100
     assert r["name_map"] == L.NAME_MAP
     assert [f["equal"] for f in r["formal"]] == [True, True] and [f["strict"] for f in r["formal"]] == [False, True]
@@ -259,3 +260,12 @@ def test_real_core_mutants_are_red(tmp_path, mutant, monkeypatch):
     kit = tmp_path / "kit"
     L.build_counted_kit(REPO, lane, kit)
     assert L.receipt(repo, lane, tmp_path / "out", kit_root=kit) == 1
+
+
+@need
+def test_kit_root_receipt_is_counting_evidence(tmp_path):
+    kit = tmp_path / "kit"
+    L.build_counted_kit(REPO, "w_l0", kit)
+    assert L.receipt(REPO, "w_l0", tmp_path / "o", kit_root=kit) == 0
+    r = json.loads((tmp_path / "o" / "w_l0.receipt.json").read_text())
+    assert r["kit_source"] == "kit-root" and r["counting_evidence"] is True

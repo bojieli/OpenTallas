@@ -62,6 +62,7 @@ def receipt(repo, lane, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.Y
     W, _ = load_wave(repo)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    supplied = kit_root
     top = f"qfd_qc_su_lane_{lane}"
     with tempfile.TemporaryDirectory(prefix="slcr_") as t:
         if kit_root is None:
@@ -77,7 +78,7 @@ def receipt(repo, lane, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.Y
         mp = out / f"{lane}.map.json"
         mp.write_text(json.dumps(dict(name_map=NAME_MAP), indent=1))
         rc = CMR.main(["--top", top, "--kit-files", str(lists["kit"]), "--die-files", str(lists["die"]),
-                       "--kit-root", str(kit_root), "--die-root", str(repo), "--map", str(mp), "--out", str(out / f"{lane}.receipt.json"),
+                       "--kit-root", str(kit_root), "--die-root", str(repo), "--map", str(mp), "--out", str(out / f"{lane}.receipt.json"), "--kit-source", "rebuilt" if supplied is None else "kit-root",
                        "--prove-landing", f"{Path(repo) / LEAVES}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2",
                        "--prove-landing", f"{Path(kit_root) / LEAVES}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2:strict",
                        "--verilator", verilator, "--yosys", yosys])

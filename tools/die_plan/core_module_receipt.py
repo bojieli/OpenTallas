@@ -16,7 +16,10 @@ other modules are used by non-core builds.  This receipt compares what the core 
      ambiguous map (a key twice, a value twice, a value that is also an un-mapped module of the kit side, a key that is
      not in the kit hierarchy, a name defined in two files of a side), a module whose text or tree differs.
      A shared file whose un-prefixed module is suddenly in the hierarchy is an ADDED module and refuses.
-  4. --prove-landing OLD:NEW: formal equivalence (yosys, sat -seq) of a reset landing of the old form against the new
+  4. A receipt is COUNTING EVIDENCE only with --kit-source kit-root (the real kit rtl copies); a rebuilt kit side only proves
+     the die RTL equals what the repo says the counted kit was.  --prove-landing is optional here: a PASS without it has no
+     release-cycle proof (the tree and text comparison stay mandatory: the formal check does not see the clock edge).
+  5. --prove-landing OLD:NEW: formal equivalence (yosys, sat -seq) of a reset landing of the old form against the new
      form: same release cycle after any reset sequence of two cycles or more, differing at most in the first cycle of
      an assertion (the synchronous form asserts one clock later).  A third form of another depth is refused.
 
@@ -225,6 +228,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--top", required=True)
     ap.add_argument("--kit-top")
+    ap.add_argument("--kit-source", choices=("rebuilt", "kit-root"), default="rebuilt",
+                    help="kit-root = the real kit rtl copies of a core receipt (the only counting evidence); rebuilt = rebuilt from the repo's own declared patches")
     ap.add_argument("--kit-files", required=True)
     ap.add_argument("--die-files", required=True)
     ap.add_argument("--kit-root", default=".")
@@ -242,7 +247,7 @@ def main(argv=None):
     rd = lambda p: [x.strip() for x in Path(p).read_text().splitlines() if x.strip() and not x.startswith("#")]   # noqa: E731
     kit_files, die_files = rd(a.kit_files), rd(a.die_files)
     nm = json.loads(Path(a.map).read_text())["name_map"]
-    rec = dict(top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define,
+    rec = dict(kit_source=a.kit_source, counting_evidence=(a.kit_source == "kit-root"), top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define,
                kit_files={f: sha12((Path(a.kit_root) / f).read_bytes()) for f in kit_files if (Path(a.kit_root) / f).is_file()},
                die_files={f: sha12((Path(a.die_root) / f).read_bytes()) for f in die_files if (Path(a.die_root) / f).is_file()})
     verdict, why = "PASS", []
