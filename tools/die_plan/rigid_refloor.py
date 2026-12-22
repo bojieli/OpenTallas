@@ -25,7 +25,10 @@ SPEC (opentallas.rigid_refloor.v1):
      "keep_frame": ["<partition>"]       optional: partitions whose pins must not change when a seam is re-sited
                                          (default order: re-shaped end re-pins first, then the cheaper type by hard
                                          cores + contents, then the end that moved)
-     "pin_pitch_um": 1.2                 optional packing gap between re-sited windows on one face}
+     "pin_pitch_um": 1.2                 optional packing gap between re-sited windows on one face
+     "seal_pass": {"rows": true, "phy": true}   optional (seal_pass.py): die.channels seal rings / corner keepouts + die outline
+                                         (rows: dx, dy default to die_outline_um minus the base outline) and the die.io /
+                                         die.pg.domains rows of every moved host partition (phy); refusals are BLOCK lines}
 
 Model (schema.Plan): a port with window_um carries its die window; a port without one takes it from one end's type
 bus / ft-slot window (_geom_from).  The pins of a type are the port windows seen in that type's frame, so:
@@ -1063,6 +1066,9 @@ def apply(raw, spec, pin_gap=1.2, *, plan_path=None):
     rep["landing_relay_tail"] = sorted(k for k, v in lp.items() if str(v[2]).startswith("no port"))
     rep["content_outside"] = content_outside(raw, base_raw, sorted({parts[n]["type"] for n in reshaped}))
     rep["station_in_core_new"] = stations_in_core(raw, base_raw)
+    if spec.get("seal_pass"):                     # opt-in: die.channels seal rings / corner keepouts, die.io + die.pg.domains rows
+        import seal_pass as SP
+        raw, rep["seal_pass"] = SP.run_spec(base_raw, raw, spec["seal_pass"])
     return raw, rep
 
 
@@ -1530,6 +1536,7 @@ def main(argv=None):
     bad += [f"STATION-SPACING {k} {v}" for k, v in sorted((rep.get("stations_over_new") or {}).items())]
     bad += [f"CONTENT-OUTSIDE {k} {len(v)}: {v[:3]}" for k, v in sorted((rep.get("content_outside") or {}).items())]
     bad += [f"STATION-IN-CORE {x}" for x in rep.get("station_in_core_new") or []]
+    bad += (rep.get("seal_pass") or {}).get("blocking", [])
     rep["blocking"] = bad
     print(f"RIGID-REFLOOR parts moved {sum(1 for p in spec['parts'])} reshaped {len(rep.get('reshaped', []))} "
           f"ports {rep['ports']['ports_touched']} repinned {rep['ports']['ports_repinned']} "
