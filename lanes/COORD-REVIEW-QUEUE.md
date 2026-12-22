@@ -87688,3 +87688,4 @@ Path: <host>:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/<unit>/ (privat
     - Then --write with the live base rechecked (1aafc196888c, unchanged): **line 158**, new base 6ad6483616b9, hub a48b4cca399.
     - Evidence: t6_owner_unrouted_arm_dry_1222.txt.
   - The row counts nothing. The halo-event arms get their own owner-unrouted rows on their new kits once PLAN-GROWTH-3 hands back gated events.
+- 2026-12-21 18:50 PST FLEET epyc8 disk 18:50 PST: 98% used, 183 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
