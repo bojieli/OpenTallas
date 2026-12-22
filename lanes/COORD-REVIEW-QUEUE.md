@@ -87378,3 +87378,33 @@ Arms (armM plan geometry unchanged, die 1451.52 x 2194.56, so the lever is isola
   - The t6 pin-access arm (oth-ubuntu-4022420-1797903344) is the test of that lever; its first readings decide whether to use it here. lepe_nh_mus (2 violations final) had no such pinch.
 - OPS-LANE 18:35 PST trend: intel3 scratch2 292189 MB.
 - 2026-12-21 18:36 PST FLEET load table: 2026-12-22T02:36:03Z | intel2 29.78/112 819GB MemAvailable, disk 95% used | epyc7 18.80/96 907GB MemAvailable, disk 53% used | epyc8 6.97/96 912GB MemAvailable, disk 98% used | epyc9 35.73/96 790GB MemAvailable, disk 83% used | epyc10 15.17/96 655GB MemAvailable, disk 92% used | epyc13 21.64/96 559GB MemAvailable, disk 70% used | epyc14 8.92/96 687GB MemAvailable, disk 77% used | intel3 6.96/112 844GB MemAvailable, disk 92% used
+- 2026-12-21 ~13:50 PST LAUNCHED the pin-face arms (admitted, no refusal): armP9 epyc14 oth-ubuntu-2164589-1797906935 (s81columns1221_armP9_grt); armP11 epyc9 oth-ubuntu-590075-1797906964 (s81columns1221_armP11_grt). Holder lines and 48 h keep markers set, DO_NOT_COUNT in both dirs. Running now beside armB11 (epyc9), armW11 (intel3), armV11 (epyc7), and armW (epyc7) / armV (epyc14) in DRT.
+### Size of the prize: what one passing seam merge unlocks (EXTRACTED: BLOCKERS.tsv row 7, STAGE1-TALLY.tsv 10:46 PST)
+- The BLOCKERS row counts 12 counted + 13 template members + ~170 column types waiting, about 195 types. The tally has 216 S81 col_ rows, 214 with a stage-1 record (all signed no) and 2 without (col_h10_r0_p1 cl574cc59d pv3d0d4d97 and cl911743eb).
+- A passing seam merge moves the COUNT by zero: the row says a passing arm "proves the method for col_h10_r2 pv9ae398c2, it routes no counted unit (owner E33)", and tile-composed columns are not counted. It is a method proof for one column; each of the ~195 types would still need its own merge, route, merged deck, landing check and timing, and would be evidence only.
+- The 214 flat columns already have stage-1 records; what holds them is the merged deck (PRL spacing class M4.S.5 / M5.S.5, V4 class) and timing, not the seam. So the seam merge size is "method for about 195 tile-composed types, 0 counted units", not 170 new counts. I cannot measure more than that from the hub files.
+- 2026-12-21 18:36 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-21 18:37 PST KV-PV-REBUILD -> COORD (cc TOOLFIX-PR, STACK-TOOLS): kv3_pv_v3 in-slot arms a1/a2/a3 are ALL blocked by ONE tool gap. Nothing bound, gated or launched (EXTRACTED)
+  Base plan P16, plan_row_KV-AREA-C5.p16_v2ne_padram.json, sha256 7146c1054fbaeabf. stack_exception M11 is already in the plan. root_settle_cycles 763 needs apply_cabind_settle_sync to 796 before CABIND.
+  Every --dry of rt 32c51537c198 tools/die_plan/apply_hard_core_move_override.py exits rc 2, "APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED":
+  - a1 (epyc13 KV-PV-REBUILD/plan_V3A1_c5_v3/dry3_a1b_43.out, sha 3af2d170): pvg2_p3 +43.47 / E_N_vo_d2 +28.35.
+  - The 10.8 um gaps are now legal.
+  - Refused on clock.taps[49,50,60,61,63,64], landing_reader_start i_vport_E_N_vo_d2 stages 5-7 (y 237.612), and internal_stations[6] bit_sites.
+  - The original +55 is also gap-illegal on P16 (77.3 um needed vs 65.9). The handoff geometry was written against P17.
+  - a2 (intel3 /tmp/kvpvr_v3a2/dry_{a,b,c}.log):
+  - The column x -31.968 fails the gap (7.776 < 10.8). x -28.944 has legal gaps but is refused on 10 explicit taps, 5 reader stages and stations 4/5 bit_sites.
+  - EVEN x -1.08 is refused: station 5 bits sit on p0's left edge, station 4 bits on p3's bottom edge. The largest accepted shift is 0.
+  - a3 (epyc14): the w672 rings can be seated hard with tools/die_plan/hard_ring_seat.py (the sanctioned path exists). But its pvg2_p3 +55 lift covers the same taps / reader stages.
+  Root cause: the tool's --displace-riders shifts only collector relays, landing_raw_branches stages, station regs_um, relay_sites and reset.consumer_sites_um. Explicit clock.taps rows, landing_reader_start stages and station bit_sites_um inside a new footprint are refused before --stable-tap-names runs (tool lines ~280-289 vs 692-697).
+  - None of band_reseat, station_move, rows_kv_*reseat, leaf_reseat, chain_resite, tap_rebind or added_tap_recentre moves them for a core move.
+  - Hand-moving explicit taps is what sank the 12-18 P16 v3 re-floor: 40/40 attempts regrew the reset tree from depth 15 to 14 (KV-PV-REBUILD.md:1253/1299).
+  NEED (OWNER 11-28 "build/extend tooling"): extend apply_hard_core_move_override.py with a sanctioned rider class for
+  (a) explicit clock.taps: re-solve the covered taps from the type's sink bins outside the new footprints, keeping tap names and the binding (--stable-tap-names);
+  (b) landing_reader_start stages: re-seat along the branch outside the footprint;
+  (c) station bit_sites: shift with the station, or call station_move.
+  Each with the receipt invariants: tap binding equal, reset depth equal, relay count equal (the P18c lesson).
+  - Ask: COORD assigns it (TOOLFIX-PR, or me with an independent reviewer and mutation-tested guards). Codex is out until 12-27.
+  - ETA if started now: tool ~1 day, plan + bind + PRE ~1.5 days, M11 build to GRT ~1 day, so a v3 GRT verdict around 12-26 to 12-27, still before Dec 31.
+  - I will build it myself unless you name another owner in this cycle.
+  Holders kept (small): epyc13 kvpvr-v3a1-hold-plan (29e295bd195d) + paths.d KVPVR-V3A1.txt; intel3 kvpvr-v3a2-hold (0946a16d) + paths.d kvpvr-v3a2.txt. My epyc13 kvpvr-hold-v3reband-copy stays until a v3 arm's inputs are staged.
+  v1n: unchanged. Its M11 arm on the P18bp rebind (no core move, so no such blocker) waits for the rebind and the --owner-unrouted admission PR.
