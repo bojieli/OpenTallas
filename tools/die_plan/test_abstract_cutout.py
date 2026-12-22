@@ -146,3 +146,123 @@ def test_indexed_cut_preserves_exact_lef_and_statistics(monkeypatch):
     indexed = A.cut_lef_text(source, windows)
     monkeypatch.setattr(A._WindowIndex, "near", lambda self, r: A._holes_near(r, self.windows))
     assert indexed == A.cut_lef_text(source, windows)
+
+
+def test_closed_type_without_view_taps_is_listed():
+    """DIE-HEAD 12-22 (all dies): a closed view in use without clock.view_taps = the die clock taps are plan-generated and
+    can sit hundreds of um from the counted clock pins (hd_tile: 43 plan taps, 75 view pins); die_trial stops on it."""
+    import die_trial as D
+
+    class P:
+        types = {"has": dict(hard=False, clock=dict(view_taps=[["clk", 1.0, 2.0]])),
+                 "lacks": dict(hard=False, clock={}), "lacks2": dict(hard=False)}
+    assert D.closed_types_without_view_taps(P, {"has": 1, "lacks": 1, "lacks2": 1}) == ["lacks", "lacks2"]
+    assert D.closed_types_without_view_taps(P, {"has": 1}) == []
+    assert D.closed_types_without_view_taps(P, {}) == []
+
+
+def _vt_world(tmp_path):
+    """three closed views (clk pin) + one bare hard single-tap type, none with clock.view_taps"""
+    lef = LEF.replace("PIN sig", "PIN clk")
+    types = {}
+    for tn in ("a", "b", "c"):
+        (tmp_path / tn).mkdir()
+        (tmp_path / tn / f"m_{tn}.lef").write_text(lef)
+        types[tn] = dict(module=f"m_{tn}", hard=False, clock={})
+    (tmp_path / "h").mkdir()
+    (tmp_path / "h" / "m_h.lef").write_text(lef)
+    types["h"] = dict(module="m_h", hard=True, clock=dict(tap_um=[1.0, 1.0]))
+    return type("P", (), dict(types=types))
+
+
+def test_ensure_view_taps_is_a_stop_not_a_repair(tmp_path):
+    """the REAL function: a closed type without view_taps stops the kit and names the view_taps.py command; the plan is NOT changed in
+    memory (two truths); the bare hard exemption and the named waiver pass and the waiver is returned"""
+    import copy
+    import die_trial as D
+    P = _vt_world(tmp_path)
+    before = copy.deepcopy(P.types)
+    for waiver in ((), ("a",), ("a", "b")):
+        try:
+            D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=waiver)
+            assert False, "must stop"
+        except SystemExit as e:
+            assert "view_taps.py" in str(e) and "h" not in str(e).split(";")[0].split(": ")[1].split(", ")
+    assert P.types == before                                           # no in-memory repair
+    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("a", "b", "c")) == ([], ["a", "b", "c"])
+    assert D.ensure_view_taps(P, {"h": 1}, tmp_path) == ([], [])      # bare hard single tap: exempt
+    for tn in ("a", "b", "c"):
+        P.types[tn]["clock"]["view_taps"] = [["clk", 4.1, 5.1]]
+    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path) == ([], [])
+
+
+def test_kit_entry_calls_ensure_view_taps_and_records_the_waiver():
+    src = (Path(__file__).resolve().parent / "die_trial.py").read_text()
+    a = src.index("view_ok, view_refused = closed_view_candidates(P, views)")
+    b = src.index("ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)", a)
+    c = src.index("counted_views = install_counted_views(", a)
+    assert a < b < c and 'meta["view_taps_waived"]' in src and "--allow-no-view-taps" in src
+
+
+TAPLEF = """MACRO m_t
+  SIZE 20.0 BY 10.0 ;
+  PIN clk
+    PORT
+      LAYER M7 ;
+        RECT 4.0 5.0 4.2 5.2 ;
+    END
+  END clk
+  PIN clk_t1
+    PORT
+      LAYER M7 ;
+        RECT 15.0 2.0 15.2 2.2 ;
+    END
+  END clk_t1
+  OBS
+    LAYER M1 ;
+      RECT 0 0 20 10 ;
+  END
+END m_t
+"""
+
+
+def _tap_world(tmp_path, taps, orients=("R0", "MY", "MX", "R180")):
+    (tmp_path / "t.lef").write_text(TAPLEF)
+    types = {"ty": dict(module="m_t", outline_um=[20.0, 10.0], hard=False, clock=dict(view_taps=taps))}
+    parts = {f"u{k}": dict(type="ty", origin_um=[100.0 * k, 0.0], orient=o) for k, o in enumerate(orients)}
+    return type("P", (), dict(types=types, parts=parts)), {"ty": tmp_path / "t.lef"}
+
+
+def test_check_taps_on_pins_is_a_real_gate(tmp_path):
+    """DIE-KV 12-22: plan taps of another plan joined by name to pins mm away. Same-name pin, die frame, every orientation, 0.5 um"""
+    import die_trial as D
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 2.1]])
+    assert D.check_taps_on_pins(P, ok) == [] and D.check_taps_on_pins.checked == 8          # 2 taps x 4 orientations
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 3.0]])               # 0.8 um off the pin rect (y 2.2 -> 3.0)
+    bad = D.check_taps_on_pins(P, ok)
+    assert len(bad) == 4 and all(b[0] == "ty" and b[2] == "clk_t1" and abs(b[3] - 0.8) < 1e-6 for b in bad)
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 2.6]])               # 0.4 um off: inside the tolerance
+    assert D.check_taps_on_pins(P, ok) == []
+    P, ok = _tap_world(tmp_path, [["clk", 400.0, 5.1]])                                      # another plan's layout, pin far away
+    assert [b[3] for b in D.check_taps_on_pins(P, ok)][0] > 300
+    P, ok = _tap_world(tmp_path, [["clk_t9", 4.1, 5.1]])                                     # name not in the view
+    assert [b[3] for b in D.check_taps_on_pins(P, ok)] == [None] * 4
+    assert D.check_taps_on_pins(P, ok, waiver=("ty",)) == []                                 # named waiver skips the type
+    P, ok = _tap_world(tmp_path, [])
+    assert D.check_taps_on_pins(P, ok) == []                                                 # no view_taps (bare hard / waived path): not this gate's job
+
+
+def test_tap_on_pin_stop_and_kit_entry(tmp_path):
+    import die_trial as D
+    P, ok = _tap_world(tmp_path, [["clk", 400.0, 5.1]])
+    try:
+        D.require_taps_on_pins(P, ok)
+        assert False, "must stop"
+    except SystemExit as e:
+        assert "TAP_ON_PIN" in str(e) and "ty/u0.clk" in str(e)
+    D.require_taps_on_pins(P, ok, waiver=("ty",))
+    src = (Path(__file__).resolve().parent / "die_trial.py").read_text()
+    a = src.index("ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)")
+    b = src.index("    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)", a)
+    c = src.index("counted_views = install_counted_views(", a)
+    assert a < b < c and "#" not in src[b:b + 60].split("\n")[0]

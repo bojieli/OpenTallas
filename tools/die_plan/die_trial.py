@@ -7125,6 +7125,107 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def ensure_view_taps(P, view_ok, views, waiver=()):
+    """a closed type (view in use) without clock.view_taps STOPS the kit, unless it is named in `waiver` (trial waiver, recorded by the
+    caller in kit.json meta).  The plan ON DISK must already carry the view taps: report, render, clock, regen_route_netlist and bind read
+    the plan file again, so an in-memory repair would give two truths in one kit.  Bare single-tap hard macros are exempt
+    (closed_types_without_view_taps).  -> (types the reader ran on = always [], waived types)."""
+    no_vt = closed_types_without_view_taps(P, view_ok)
+    waived = sorted(set(no_vt) & set(waiver))
+    stop = [tn for tn in no_vt if tn not in waived]
+    if stop:
+        raise SystemExit("closed type without clock.view_taps: " + ", ".join(stop) + "; the plan file must carry the counted views' clock pins: "
+                         f"python3 tools/die_plan/view_taps.py PLAN.json {views} PLAN_with_view_taps.json  (or plan_pins_from_views.py), then use that plan; "
+                         "trial waiver: --allow-no-view-taps TYPE")
+    return [], waived
+
+
+def _lef_pin_rects(path, want):
+    """({pin: [(layer, x0, y0, x1, y1)]}, (W, H)) of the pins named in `want` (name[0] matches name) of the first MACRO of a LEF,
+    streamed up to its OBS (pins come first in an abstract)."""
+    out, size, cur, layer = {}, None, None, None
+    names = {}
+    for n in want:
+        names[n] = n
+        names[n + "[0]"] = n
+    with open(path) as fh:
+        for ln in fh:
+            t = ln.split()
+            if not t:
+                continue
+            if t[0] == "SIZE" and size is None:
+                size = (float(t[1]), float(t[3]))
+            elif t[0] == "OBS":
+                break
+            elif t[0] == "PIN":
+                cur = names.get(t[1])
+            elif cur and t[0] == "LAYER":
+                layer = t[1]
+            elif cur and t[0] == "RECT":
+                x0, y0, x1, y1 = map(float, t[-5:-1])
+                out.setdefault(cur, []).append((layer, x0, y0, x1, y1))
+    return out, size
+
+
+TAP_PIN_TOL_UM = 0.5
+
+
+def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
+    """HARD GATE (all dies, DIE-KV 12-22: four counted blocks with a tap layout of another plan, joined by name to pins up to 2.1 mm
+    away): for EVERY instance of a closed type (view in use, clock.view_taps) every plan tap sits within `tol` um of a rectangle of the
+    view pin of the SAME NAME, in the DIE frame (instance origin + orientation, _orient_pt on both).  A tap whose pin is missing in
+    the view is a finding too.  -> list of (type, instance, tap, nearest_um | None)."""
+    bad, n = [], 0
+    for tn, lef in sorted(view_ok.items()):
+        t = P.types[tn]
+        if tn in waiver or not (t.get("clock") or {}).get("view_taps"):
+            continue
+        taps = [(str(nm), float(x), float(y)) for nm, x, y in t["clock"]["view_taps"]]
+        rects, size = _lef_pin_rects(lef, {nm for nm, _x, _y in taps})
+        w, h = size if size else t["outline_um"]
+        for inst, part in [(i, p) for i, p in P.parts.items() if p["type"] == tn]:
+            o = part.get("orient", "R0")
+            for nm, x, y in taps:
+                n += 1
+                best = None
+                tx, ty = _orient_pt(o, t["outline_um"][0], t["outline_um"][1], x, y)
+                for _l, x0, y0, x1, y1 in rects.get(nm, ()):
+                    a = _orient_pt(o, w, h, x0, y0)
+                    b = _orient_pt(o, w, h, x1, y1)
+                    lx, hx = sorted((a[0], b[0]))
+                    ly, hy = sorted((a[1], b[1]))
+                    d = max(lx - tx, 0.0, tx - hx) + max(ly - ty, 0.0, ty - hy)
+                    best = d if best is None or d < best else best
+                if best is None or best > tol:
+                    bad.append((tn, inst, nm, None if best is None else round(best, 3)))
+    check_taps_on_pins.checked = n
+    return bad
+
+
+check_taps_on_pins.checked = 0
+
+
+def require_taps_on_pins(P, view_ok, waiver=()):
+    """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
+    bad = check_taps_on_pins(P, view_ok, waiver)
+    if bad:
+        raise SystemExit(f"TAP_ON_PIN: {len(bad)} plan taps are not on the counted view pin of the same name (> {TAP_PIN_TOL_UM} um, die frame); first: "
+                         + "; ".join(f"{t}/{i}.{n} {'no pin in view' if d is None else str(d) + ' um'}" for t, i, n, d in bad[:10]))
+    print(f"TAP_ON_PIN ok: {check_taps_on_pins.checked} taps of closed types on their view pins (<= {TAP_PIN_TOL_UM} um)", flush=True)
+
+
+NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
+
+
+def closed_types_without_view_taps(P, view_ok):
+    """Types whose counted view is used (closed_view_candidates) but whose clock taps are not the view's pins
+    (no clock.view_taps).  DIE-HEAD 12-22: hd_tile's 43 plan-generated taps sat up to 540 um from its 75 counted clock
+    pins, the plan-generated abstract agreed with them by construction and nothing flagged it.  A bare single-tap hard
+    macro keeps its one tap_um and is exempt.  -> sorted type names."""
+    return sorted(tn for tn in view_ok
+                  if not (P.types[tn].get("clock", {}) or {}).get("view_taps") and not S.bare_hard_single_tap(P.types[tn]))
+
+
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
@@ -7307,6 +7408,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
+    _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
+    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
@@ -7362,6 +7465,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn_, r_ in sorted(view_refused.items()):
         print(f"CLOSED_VIEW_REFUSED {tn_}: view SIZE {r_['view_size_um']} != outline {r_['outline_um']}: plan abstract used", flush=True)
     meta["closed_views_refused"] = view_refused
+    meta["view_taps_reader_run"] = _vt_run
+    meta["view_taps_waived"] = _vt_waived
     _abs_calls = [(tn, (abstract_lef, (P, tn), dict(islands=iw.get(tn), module_name=smod[tn], landing_infra=landing_infra,
                                                    reset_infra=reset_infra, low_islands=low.get(tn))))
                   for tn, t in sorted(P.types.items())
@@ -8132,6 +8237,7 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--allow-no-view-taps", action="append", default=[], metavar="TYPE", help="trial waiver: this closed type keeps plan-generated taps; recorded in kit.json meta")
     k.add_argument("--block-metal", metavar="DIR",
                    help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
@@ -8642,6 +8748,7 @@ def main(argv=None):
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["NO_VIEW_TAPS_WAIVER"] = tuple(a.allow_no_view_taps)
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
             globals()["EXTRA_TAPS"] = a.extra_taps
