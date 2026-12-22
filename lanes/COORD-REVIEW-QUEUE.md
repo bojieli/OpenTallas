@@ -97222,3 +97222,4 @@ intel3: ok
   Waiting on the next publish for the headline/row comparison.
 - 2026-12-22 12:10 PST FLEET epyc8 disk 12:10 PST: 98% used, 221 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
 - 2026-12-22 12:10 PST FLEET epyc14 scratch2 free 38 GB (< 150): fleet floor alarm
+- 2026-12-22 12:10 PST AUTO-EXPORT s81_head/hd_tile (spool epyc7:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_tile/armB_blk/so/signoff.json) RTX-FULL-AGI-META s81_head/hd_tile__ax_1eb5e12970 (full record rtx-pro, metadata+display AGIdock), ODB sha 1eb5e1297019, record a402386f7982, TT -35.57 FF -76.58 (hold, input-port starts only; internal >= 0), INDEX rows on both
