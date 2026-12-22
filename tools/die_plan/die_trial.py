@@ -7410,6 +7410,16 @@ def halo_for_type(halo, block_metal, tn):
     return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
 
 
+def _bay_key(raw_txt, mod, bays, cell_at, map_path, cellmap_path, bm_path, merge_nm, columns, halo):
+    """cache key of one type's bay stage: every input by CONTENT.  `columns` (clock_bay_openings.Columns or None) enters as the
+    columns it gives at each bay (its repr carries an object address and would never hit), `halo` is the halo table the stage
+    runs with (None = off): kits with and without --bay-halo never share an entry"""
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest() if p else None
+    cols = None if columns is None else [[list(c) for c in columns(x, y)] for x, y in sorted(bays)]
+    return _abs_key("bay", hashlib.sha256(raw_txt.encode()).hexdigest(), mod, sorted(bays), sorted(cell_at),
+                    sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()))
+
+
 def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns, halo):
     """one type of --bay-openings (pure in its inputs; writes its abstract and its cache entry, returns the report entry)"""
     import block_metal as BM
@@ -7496,14 +7506,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
         _k2 = None
         if ABS_CACHE:
             _bmf = BM_find_map_safe(block_metal, tn)
-            _k2 = _abs_key("bay", hashlib.sha256(raw[tn].encode()).hexdigest(), smod[tn], sorted(bays), sorted(cells.get(tn, ())),
-                           hashlib.sha256(Path(m.path).read_bytes()).hexdigest(),
-                           hashlib.sha256(Path(DIE_CELL_MAPS[tn].path).read_bytes()).hexdigest() if tn in cells else None,
-                           hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None, merge_nm,
-                           # content of the columns the cut will use (not the object: its repr carries an address) and the halo
-                           # state of THIS type (BO.HALO_NM as set above): kits with and without --bay-halo never share an entry
-                           None if tn not in BAY_COLUMNS else [BAY_COLUMNS[tn](x, y) for x, y in sorted(bays)],
-                           BO.HALO_NM)
+            _k2 = _bay_key(raw[tn], smod[tn], bays, cells.get(tn, ()), m.path, DIE_CELL_MAPS[tn].path if tn in cells else None,
+                           _bmf, merge_nm, BAY_COLUMNS.get(tn), BO.HALO_NM)
             _hit = _abs_cache_get("bay", _k2)
             if _hit:
                 (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_bytes(_hit["final.lef"])
