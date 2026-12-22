@@ -169,9 +169,33 @@ def deck_only(detail):
     return not (_DECK_DEFECT_WORDS.search(rest) or _DECK_COUNTED_PHRASE.search(rest) or not _deck_provenance_only(rest))
 
 
+def _deck_text(f):
+    """the row's detail column plus any column beyond the tool sha (col 7 = date, col 8 = tool sha are provenance, read apart)"""
+    return " ".join([f[6]] + list(f[9:]))
+
+
+def deck_free(rows, f):
+    """True when `f`, the LATEST decisive row of its database in `rows`, is a deck-only FAIL that may free the database.  A later NARROWER deck result must not free an earlier FULL-deck
+    failure (R100): every EARLIER blocking FAIL / LANDING-FAIL row of the same database must carry the SAME non-empty tool sha (optional 9th column, the tool that judged the row) as
+    this row; a missing or different sha means the two rows may not judge the same deck scope, and the earlier failure stands (fail closed)"""
+    if f[5] != "FAIL" or not deck_only(_deck_text(f)):
+        return False
+    tool = f[8].strip() if len(f) > 8 else ""
+    for g in rows:
+        if g is f:
+            break
+        if g[0] != f[0] or g[5] not in ("FAIL", "LANDING-FAIL"):
+            continue
+        if g[5] == "FAIL" and deck_only(_deck_text(g)):
+            continue
+        if not tool or tool != (g[8].strip() if len(g) > 8 else ""):
+            return False
+    return True
+
+
 def deck_only_rows(rows):
-    """-> [row] of the databases whose LATEST decisive verdict is a FAIL (never a LANDING-FAIL) that is deck_only"""
-    return [f for f in latest_verdicts(rows).values() if f[5] == "FAIL" and deck_only(" ".join(f[6:]))]
+    """-> [row] of the databases whose LATEST decisive verdict is a FAIL (never a LANDING-FAIL) that deck_free frees"""
+    return [f for f in latest_verdicts(rows).values() if deck_free(rows, f)]
 
 
 def load_deck_only(path):
@@ -411,7 +435,7 @@ def superseded_holds(path):
     latest = latest_verdicts(rows)
     by_key = {}
     for f in latest.values():
-        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append("PASS" if f[5] == "FAIL" and deck_only(" ".join(f[6:])) else f[5])     # DECK-ONLY: a deck-only FAIL holds nothing
+        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append("PASS" if deck_free(rows, f) else f[5])     # DECK-ONLY: a deck-only FAIL holds nothing
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
@@ -438,7 +462,7 @@ def index_held_by_key(dnc_path, verdicts_path):
     out = {k: set() for k in keys}
     for odb, f in latest_verdicts(rows).items():
         k = hold_key(f[2], f[3], f[4])
-        if f[5] in ("FAIL", "LANDING-FAIL") and k in out and not (f[5] == "FAIL" and deck_only(" ".join(f[6:]))):      # DECK-MARK 12-15: a landing short / open is measured too; DECK-ONLY: a deck-only FAIL holds nothing
+        if f[5] in ("FAIL", "LANDING-FAIL") and k in out and not deck_free(rows, f):      # DECK-MARK 12-15: a landing short / open is measured too; DECK-ONLY: a deck-only FAIL holds nothing
             out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
     return out
 
