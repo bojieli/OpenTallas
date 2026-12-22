@@ -6,7 +6,7 @@ placed die pin (M9/M8 stub at the tap xy); the instance terminal of the same nam
 route netlist.  A tap whose instance or terminal does not exist is an ERROR (never skipped): the report lists it and raise MissingTerminal."""
 import re
 
-TAP = re.compile(r"^t_(.+)__(clk(?:_t\d+)?)$")
+TAP = re.compile(r"^t_(.+)__([A-Za-z]\w*)$")      # EVERY t_<instance>__<pin>: clk, clk_t<k>, clk_c<k>, fclk_in_*, ...; split at the last "__"
 INST = re.compile(r"^(\s*)(\w+)\s+(\\?\S+)\s*\((.*)\);\s*$")
 
 
@@ -15,6 +15,10 @@ class MissingTerminal(ValueError):
 
 
 class WrongNet(ValueError):
+    pass
+
+
+class UnmatchedTap(ValueError):
     pass
 
 
@@ -28,7 +32,7 @@ def tap_ports(ports):
     return out
 
 
-def connect(rbody, ports, view_pins=None, allow_missing=False):
+def connect(rbody, ports, view_pins=None, allow_missing=False, waive=()):
     """rbody: instance part of the die route netlist (text).  ports: ctree port names.  view_pins: {module: set(pin)} (None: no pin check here).
     -> (new rbody, report dict).  Raises MissingTerminal unless allow_missing."""
     taps = tap_ports(ports)
@@ -58,8 +62,10 @@ def connect(rbody, ports, view_pins=None, allow_missing=False):
     for inst, tl in by_inst.items():
         if inst not in seen:
             miss += [(inst, pin, "no such instance in the die netlist") for pin, _ in tl]
-    odd = [p for p in ports if p.startswith('t_') and not TAP.match(p)]
-    rep = dict(n_unmatched_t_ports=len(odd), unmatched_t_ports=odd[:20], taps=len(taps), connected=len(taps) - len(miss) - len(wrong), missing=miss[:50], n_missing=len(miss), already_connected=dup[:50], n_already=len(dup))
+    odd = [p for p in ports if p.startswith('t_') and not TAP.match(p) and p not in set(waive)]
+    if odd:
+        raise UnmatchedTap(f"{len(odd)} t_ ports are not t_<instance>__<pin> and not waived by name, e.g. {odd[:5]}")
+    rep = dict(t_ports=sum(1 for p in ports if p.startswith('t_')), waived=sorted(set(waive) & set(ports)), taps=len(taps), connected=len(taps) - len(miss) - len(wrong), missing=miss[:50], n_missing=len(miss), already_connected=dup[:50], n_already=len(dup))
     if wrong:
         raise WrongNet(f"{len(wrong)} instance terminals are already on ANOTHER net than their die tap, e.g. {wrong[:3]}")
     if miss and not allow_missing:
@@ -97,7 +103,15 @@ def apply(kit, rbody, cports, out_dir, env=None):
         f = Path(kit) / "abstracts" / (m + ".lef")
         if f.exists():
             vp[m] = lef_pins(str(f))
-    new, rep = connect(rbody, cports, view_pins=vp or None, allow_missing=env.get("TAP_ALLOW_MISSING") == "1")
+    waive = [w for w in env.get("TAP_WAIVE", "").split(",") if w]
+    new, rep = connect(rbody, cports, view_pins=vp or None, allow_missing=env.get("TAP_ALLOW_MISSING") == "1", waive=waive)
+    # modules that carry a tap but have no abstracts/<module>.lef: the pin existence is NOT checked there (counted, TAP_VIEW_STRICT=1 = error)
+    tapped = {i for _, i, _ in tap_ports(cports)}
+    nov = sorted({m for m, i in re.findall(r"^\s*(\w+)\s+\\?(\S+)\s*\(", rbody, re.M) if i in tapped and m not in vp})
+    rep["modules_without_view"] = nov
+    rep["n_modules_without_view"] = len(nov)
+    if nov and env.get("TAP_VIEW_STRICT") == "1":
+        raise MissingTerminal(f"{len(nov)} modules with taps have no abstracts/<module>.lef: {nov[:5]}")
     Path(out_dir, "tap_connect.json").write_text(json.dumps(rep, indent=1))
     print("TAP_CONNECT", json.dumps({k: v for k, v in rep.items() if not isinstance(v, list)}))
     return new
@@ -110,3 +124,18 @@ def keep_pins(pins, env=None):
     if env.get("TAP_TERMINALS", "connect") == "connect" and env.get("TAP_STUBS", "1") == "0":
         return [l for l in pins if not TAP.match(l.split()[2])]
     return pins
+
+
+def count_t_ports(ctree_v):
+    """number of t_ ports of module ctree (the denominator of tapgate --expect-taps)"""
+    t = open(ctree_v).read()
+    m = re.search(r"module\s+ctree\s*\(([^)]*)\);", t, re.S)
+    return sum(1 for p in m.group(1).split(",") if p.strip().startswith("t_"))
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "--count-t-ports":
+        print(count_t_ports(sys.argv[2]))
+    else:
+        raise SystemExit("usage: tap_terminals.py --count-t-ports ctree.v")

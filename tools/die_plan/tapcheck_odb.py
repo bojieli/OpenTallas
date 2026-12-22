@@ -12,7 +12,7 @@ def geoms(it):
     except Exception: pass
     return out
 for bt in blk.getBTerms():
-    m = re.match(r"t_(.+)__(clk(?:_t\d+)?)$", bt.getName())
+    m = re.match(r"t_(.+)__([A-Za-z]\w*)$", bt.getName())
     if not m: continue
     inst = blk.findInst(m[1]); c = res[inst.getMaster().getName() if inst else "(no instance)"]
     if inst is None: c["no_instance"] += 1; continue
@@ -31,7 +31,7 @@ for bt in blk.getBTerms():
     c["geom_overlap"] += 1 if ov else 0; c["geom_overlap_same_layer"] += 1 if same else 0
     if not ov and len(ex["no_overlap"]) < 5: ex["no_overlap"].append(bt.getName())
 unc = collections.defaultdict(collections.Counter)
-DOM = [("clock", r"clk(_t\d+)?$"), ("reset", r"(arst_n|rst_o_\d+|rst_start_raw_\d+)$"), ("start", r"start_(i|o_\d+)$"), ("landing", r"(fclk_\w+)$")]
+DOM = [("clock", r"clk(_[tc]\d+)?$"), ("reset", r"(arst_n|rst_o_\d+|rst_start_raw_\d+)$"), ("start", r"start_(i|o_\d+)$"), ("landing", r"(fclk_\w+)$")]
 for inst in blk.getInsts():
     mn = inst.getMaster().getName()
     if not inst.getMaster().isBlock(): continue
