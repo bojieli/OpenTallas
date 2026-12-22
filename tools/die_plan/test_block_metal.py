@@ -231,22 +231,31 @@ class _Die:
     def yMax(self): return 100000
 
 
+class _Obs:
+    def __init__(self, box):
+        self.box = box
+
+    def getBBox(self):
+        return self.box
+
+
 class _Block:
-    def __init__(self, nets):
+    def __init__(self, nets, obs=()):
         self.nets = nets
+        self.obs = list(obs)
 
     def getDbUnitsPerMicron(self): return 1000
     def getDieArea(self): return _Die()
     def getNets(self): return self.nets
     def getInsts(self): return []
-    def getObstructions(self): return []
+    def getObstructions(self): return [_Obs(b) for b in self.obs]
     def getName(self): return "fake"
 
 
-def fake_odb(shapes_by_net):
+def fake_odb(shapes_by_net, obs=None):
     import types
     layers = {n: _L(i, n) for i, n in enumerate(["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13"])}
-    block = _Block([_Net(sh(layers)) for sh in shapes_by_net])
+    block = _Block([_Net(sh(layers)) for sh in shapes_by_net], obs(layers) if obs else ())
 
     class Db:
         def getChip(self): return types.SimpleNamespace(getBlock=lambda: block)
@@ -262,8 +271,8 @@ def fake_odb(shapes_by_net):
     return m, layers
 
 
-def run_extract(monkeypatch, tmp_path, shapes, **kw):
-    m, layers = fake_odb([lambda L, s=shapes: s(L)])
+def run_extract(monkeypatch, tmp_path, shapes, obs=None, **kw):
+    m, layers = fake_odb([lambda L, s=shapes: s(L)], obs)
     monkeypatch.setitem(sys.modules, "odb", m)
     f = tmp_path / "x.odb"
     f.write_bytes(b"odb")
@@ -300,3 +309,14 @@ def test_extract_mapped_with_layers_keeps_m10_and_raw_roundtrip(monkeypatch, tmp
 def test_extract_in_range_database_unchanged(monkeypatch, tmp_path):
     m = run_extract(monkeypatch, tmp_path, lambda L: [_Shape(L["M8"], (0, 0, 5000, 80))])
     assert set(m["layers"]) == {"M8"}
+
+
+def test_extract_obstruction_above_mapped_top_is_unmapped_and_mapped_with_layers(monkeypatch, tmp_path):
+    ok = lambda L: [_Shape(L["M8"], (0, 0, 5000, 80))]
+    obs = lambda L: [_Box(L["M10"], (0, 0, 9000, 9000))]
+    with pytest.raises(ValueError, match="above the last mapped layer M9.*M10"):
+        run_extract(monkeypatch, tmp_path, ok, obs)
+    m = run_extract(monkeypatch, tmp_path, ok, obs, allow_unmapped=True)
+    assert "M10" not in m["route_obs"]
+    m = run_extract(monkeypatch, tmp_path, ok, obs, mapped=B.LAYERS + ("M10",))
+    assert m["route_obs"]["M10"] == [0, 0, 9000, 9000]

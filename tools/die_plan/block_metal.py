@@ -475,9 +475,6 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM, mapped=LAYERS,
                 continue
             (u0, v0), (u1, v1) = orient_xy(orient, a, b), orient_xy(orient, c, d)
             add(L, 2, min(u0, u1) + dx, min(v0, v1) + dy, max(u0, u1) + dx, max(v0, v1) + dy)
-    if above and not allow_unmapped:
-        raise ValueError("%s: block metal above the last mapped layer %s: %s -- extract with --layers M4,...,M13 (or --allow-unmapped to drop it knowingly)" % (
-            odb_path, max(lay_t, key=lambda x: int(x[1:])), dict(sorted(above.items()))))
     robs = {L: array.array("i") for L in lay_t}
     for o in block.getObstructions():
         b = o.getBBox()
@@ -486,12 +483,17 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM, mapped=LAYERS,
             continue
         nm = ln(lay)
         if nm not in stats:
+            if above_mapped(nm, lay_t):          # a routing obstruction above the mapped top is as unmapped as metal there
+                above[nm] += 1
             continue
         e = stats[nm]["route_obs"]
         e[0] += 1
         e[1] += (b.xMax() - b.xMin()) * (b.yMax() - b.yMin())
         if nm in robs:
             robs[nm].extend((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    if above and not allow_unmapped:
+        raise ValueError("%s: block metal / obstructions above the last mapped layer %s: %s -- extract with --layers M4,...,M13 (or --allow-unmapped to drop it knowingly)" % (
+            odb_path, max(lay_t, key=lambda x: int(x[1:])), dict(sorted(above.items()))))
     if k is not None:
         raise SystemExit(f"block_metal: unexpected database unit {dbu}")
     layers = {}
