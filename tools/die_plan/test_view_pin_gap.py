@@ -114,6 +114,12 @@ def test_empty_view_dir_stops(tmp_path):
     assert G.main([str(tmp_path)]) == 2
 
 
+def test_strict_guard_exit_codes(tmp_path):
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "m.lef").write_text(LEF)
+    assert G.main([str(tmp_path)]) == 0                       # report only
+    assert G.main([str(tmp_path), "--strict"]) == 1           # guard: pair a-b stops
+    assert G.main([str(tmp_path), "--strict", "--min", "M7=0.001"]) == 0
 def test_tech_spacing_never_lowers_the_directional_minimum(tmp_path):
     # PR-REVIEW-3: tech plain SPACING 0.032 must not turn M7 y 40 nm into 32 nm: a 36 nm tip-to-tip pair is still reported
     tech = tmp_path / "tech.lef"

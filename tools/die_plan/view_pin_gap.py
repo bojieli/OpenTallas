@@ -9,7 +9,7 @@ The minimum is DIRECTIONAL (asap7.lydrc): side by side in x the x value applies,
 --tech supplies a plain SPACING for the layers it names; it can only RAISE the directional minimum (never lower the 40 nm of M7 in y); a tech file
 that gives no plain SPACING for any M layer, an unknown --types name, a layer without a rule value or an unreadable view STOP the run
 (exit 2): a silent '0 pairs' would be read as clean.  Only SIGNAL / CLOCK pins are compared (USE POWER / GROUND skipped).
-Exit 0 = ran and read at least one view (pairs are only reported), 2 = input problem.
+Exit 0 = ran and read at least one view (pairs are only reported), 2 = input problem; with --strict (GUARD) exit 1 when a pair exists.
 """
 import argparse
 import collections
@@ -145,6 +145,7 @@ def main(argv=None):
     ap.add_argument("--min", action="append", default=[], help="LAYER=um or LAYER=x_um,y_um")
     ap.add_argument("--out")
     ap.add_argument("--types", default="")
+    ap.add_argument("--strict", action="store_true", help="GUARD mode: exit 1 when any pair is found (a kit/view gate calls this)")
     a = ap.parse_args(argv)
     try:
         rules = build_rules(a.tech, a.min)
@@ -176,7 +177,7 @@ def main(argv=None):
     if a.out:
         json.dump(rec, open(a.out, "w"), indent=1)
     print(f"view_pin_gap: {n} views, {len(found)} different-pin pairs under the layer minimum in {rec['types']} types (REPORT ONLY)")
-    return 0
+    return 1 if (a.strict and found) else 0
 
 
 if __name__ == "__main__":
