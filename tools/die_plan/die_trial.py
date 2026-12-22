@@ -468,7 +468,13 @@ def _abs_code_sha():
 
 
 def _abs_key(*parts):
-    return hashlib.sha256(json.dumps([_abs_code_sha(), *parts], sort_keys=True, default=str).encode()).hexdigest()
+    """OT_ABS_STAGE1_CODE_SHA=<sha> (explicit, logged): the closed-view entries keep the code sha of the run that built them, so a change that touches ONLY the bay
+    stage (e.g. bay openings with a halo) recomputes the bay stage and reuses the cached abstracts.  The caller owns the claim; the bay keys always use the current code."""
+    code = _abs_code_sha()
+    pin = os.environ.get("OT_ABS_STAGE1_CODE_SHA")
+    if pin and parts and parts[0] == "closed_view":
+        code = pin
+    return hashlib.sha256(json.dumps([code, *parts], sort_keys=True, default=str).encode()).hexdigest()
 
 
 def _abs_cache_get(kind, key):
