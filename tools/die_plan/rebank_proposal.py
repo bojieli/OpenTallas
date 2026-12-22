@@ -19,6 +19,18 @@ import path_respace as PR  # noqa: E402
 import schema as S  # noqa: E402
 
 
+def bank_is_exact(sl):
+    """a slot has an exact bank to regenerate only when its bit_sites_um is NON-EMPTY (an empty list is a one-station slot with no bank)"""
+    return bool(sl.get("bit_sites_um"))
+
+
+def bank_fields(sl, stations):
+    """the proposal's bank facts of one slot: exact_bank and the regenerate text (None for a slot without a real bank)"""
+    exact = bank_is_exact(sl)
+    return dict(exact_bank=exact, bank=(f"regenerate bit_sites_um: {stations - 1} stages x {sl.get('width', 0) + 1} sites, current "
+                                        f"bank shape as template, one stage anchored at each regs_um[1:]") if exact else None)
+
+
 def main(argv=None):
     plan, rep_f, out_f = sys.argv[1:4] if argv is None else argv
     raw = PR._load(plan)
@@ -47,10 +59,7 @@ def main(argv=None):
             moved = tp != [list(map(lambda v: round(v, 3), x)) for x in res["old"][c]]
             if not moved and len(tp) == cr["k"]:
                 continue
-            slots.append(dict(slot=f"{cr['part']}.{cr['slot']}", type=cr["tn"], stations_before=cr["k"], stations_after=len(tp),
-                              regs_um=tp, exact_bank=bool(sl.get("bit_sites_um")),
-                              bank=f"regenerate bit_sites_um: {len(tp) - 1} stages x {sl.get('width', 0) + 1} sites, current "
-                                   f"bank shape as template, one stage anchored at each regs_um[1:]" if sl.get("bit_sites_um") else None))
+            slots.append(dict(slot=f"{cr['part']}.{cr['slot']}", type=cr["tn"], stations_before=cr["k"], stations_after=len(tp), regs_um=tp, **bank_fields(sl, len(tp))))
             sl["regs_um"], sl["stations"] = tp, len(tp)
             sl.pop("bit_sites_um", None)
             sl.pop("bit_site_cell_um", None)

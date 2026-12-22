@@ -1,9 +1,12 @@
 """path_respace.py:256 counted a slot with bit_sites_um == [] (a single-station explicit slot) as an EXACT bank; plan_lane then indexed [t - 1] = [-1] on [] and raised IndexError
-before any report was written (S81 PLAN-GROWTH-4 rs__t2 / rs__t3 / rs__t7 +604.8 plans).  An empty bank is no bank."""
+before any report was written (S81 PLAN-GROWTH-4 rs__t2 / rs__t3 / rs__t7 +604.8 plans).  #617 made an empty bank no bank; REVIEW-PR617 F1-F3: a station must not be added to an empty-bank
+slot (bit_sites_um would stay [] with stations 3: schema.validate refuses it) -- such a lane stays unresolved, never "fixed" -- plus the non-empty control and the FREE_BANKS reset."""
 import copy
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -15,36 +18,104 @@ import schema  # noqa: E402
 EX = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
 
 
-def one_station_plan(bank):
-    """the tiny plan with every ft_slot at ONE station (a path longer than the 405 um hop limit) and bit_sites_um = BANK on each"""
+@pytest.fixture(autouse=True)
+def bank_limits_on(monkeypatch):
+    """RB.main sets the module global PR.FREE_BANKS = True: every test starts and ends with the bank limits ON (F3)"""
+    monkeypatch.setattr(PR, "FREE_BANKS", False)
+
+
+def one_station_plan(banks):
+    """the tiny plan with every ft_slot at ONE station (a path longer than the 405 um hop limit); BANKS maps slot -> bit_sites_um ([] = an empty bank, absent = no key)"""
     p = copy.deepcopy(EX)
     for s in p["partition_types"]["mid"]["ft_slots"]:
         s["stations"] = 1
-        s["bit_sites_um"] = copy.deepcopy(bank)
-        s["bit_site_cell_um"] = [0.5, 0.5]
+        if s["name"] in banks:
+            s["bit_sites_um"] = copy.deepcopy(banks[s["name"]])
+            s["bit_site_cell_um"] = [0.5, 0.5]
     p["latency"]["lanes"] = gen.latency_table(schema.Plan(p))
     return p
 
 
-def test_a_single_station_slot_with_an_empty_bank_is_respaced_not_a_crash():
-    raw, ops, rep = PR.run(one_station_plan([]))                              # IndexError before the fix
-    assert rep["summary"]["plus_cycle_lanes"] >= 1 and rep["latency_changed"]
+def slots_of(raw):
+    return {s["name"]: s for s in raw["partition_types"]["mid"]["ft_slots"]}
 
 
-def test_an_empty_bank_is_not_an_exact_bank_in_the_report_either():
-    _, _, rep = PR.run(one_station_plan([]), allow_add=False)
+def test_a_lane_through_empty_bank_slots_only_stays_unresolved_and_the_output_validates():
+    plan = one_station_plan({"fx": [], "fr": []})
+    raw2, ops, rep = PR.run(copy.deepcopy(plan))                              # IndexError on main; "fixed" with an invalid plan in #617
+    assert not any(v["status"] == "fixed" for v in rep["lanes"].values())
+    assert any(v["status"] == "unresolved" and "empty bank" in v.get("why", "") for v in rep["lanes"].values())
+    assert rep["summary"]["plus_cycle_lanes"] == 0 and not rep["latency_changed"]
+    assert schema.validate(raw2) == [] and ops == []
+    for n, s in slots_of(raw2).items():
+        assert s["stations"] == 1 and s["bit_sites_um"] == []                 # untouched
+
+
+def test_a_mixed_plan_adds_where_there_is_no_bank_and_never_to_an_empty_bank_slot():
+    plan = one_station_plan({"fx": []})                                       # fr has no bit_sites_um at all
+    raw2, ops, rep = PR.run(copy.deepcopy(plan))
+    s = slots_of(raw2)
+    assert s["fx"]["stations"] == 1 and s["fx"]["bit_sites_um"] == []         # the empty-bank slot got no station
+    assert s["fr"]["stations"] > 1 and "bit_sites_um" not in s["fr"]          # the free slot did
+    assert any(v["status"] == "fixed" for v in rep["lanes"].values()) and rep["summary"]["plus_cycle_lanes"] >= 1
+    assert schema.validate(raw2) == []                                        # F1: the report's "fixed" plan is a valid plan
+
+
+def test_without_banks_at_all_the_same_plan_is_respaced_as_before():
+    raw2, ops, rep = PR.run(one_station_plan({}))
+    assert rep["summary"]["plus_cycle_lanes"] >= 1 and schema.validate(raw2) == []
+
+
+def test_no_add_mode_reports_needs_add_for_an_empty_bank_lane():
+    _, _, rep = PR.run(one_station_plan({"fx": [], "fr": []}), allow_add=False)
     assert rep["summary"]["by_status"].get("needs_add", 0) >= 1
     assert not any(v["status"] in ("exact_bank_blocked", "exact_snap_over", "exact_slot_bank_shape") for v in rep["lanes"].values())
 
 
-def test_the_rebank_proposal_does_not_call_an_empty_bank_exact(tmp_path):
+class _P:
+    """a plan stand-in for bank_classes: P.slot(part, slot)"""
+    def __init__(self, slots):
+        self.slots = slots
+
+    def slot(self, part, slot):
+        return self.slots.get((part, slot))
+
+
+def test_bank_classes_tells_a_real_bank_an_empty_bank_and_no_bank_apart():
+    cross = [dict(part="p", slot="real"), dict(part="p", slot="empty"), dict(part="p", slot="none"), dict(part="p", slot="missing")]
+    P = _P({("p", "real"): {"bit_sites_um": [[[1.0, 2.0]]]}, ("p", "empty"): {"bit_sites_um": []}, ("p", "none"): {"stations": 3}})
+    exact, no_add = PR.bank_classes(P, cross)
+    assert exact == {0} and no_add == {1}                                      # F2: a NON-empty bank is still exact and kept; an empty one is no bank but takes no station
+
+
+def test_bank_is_exact_only_for_a_non_empty_bank():
+    assert RB.bank_is_exact({"bit_sites_um": [[[1.0, 2.0]]]}) is True
+    assert RB.bank_is_exact({"bit_sites_um": []}) is False and RB.bank_is_exact({}) is False
+
+
+def test_the_rebank_proposal_does_not_call_an_empty_bank_exact_and_allows_adds_there(tmp_path):
     plan = tmp_path / "plan.json"
-    plan.write_text(json.dumps(one_station_plan([])))
+    plan.write_text(json.dumps(one_station_plan({"fx": [], "fr": []})))
     P = schema.Plan(json.loads(plan.read_text()))
     rep = tmp_path / "stage.json"
     rep.write_text(json.dumps({"lanes": {lid: {"status": "blocked"} for lid in P.lanes}}))
     out = tmp_path / "out.json"
     RB.main([str(plan), str(rep), str(out)])
-    slots = [s for row in json.loads(out.read_text())["lanes"] if isinstance(row, dict) for s in row.get("slots", [])] if isinstance(json.loads(out.read_text()).get("lanes"), list) else \
-        [s for v in json.loads(out.read_text()).get("lanes", {}).values() for s in v.get("slots", [])]
-    assert slots and all(s["exact_bank"] is False and s["bank"] is None for s in slots)
+    doc = json.loads(out.read_text())
+    slots = [s for row in doc["lanes"] for s in row.get("slots", [])]
+    assert slots and all(s["exact_bank"] is False and s["bank"] is None for s in slots)           # FREE_BANKS: a re-bank proposal may add stations to them
+
+
+def test_the_free_banks_switch_of_the_rebank_run_does_not_leak_into_the_next_test():
+    assert PR.FREE_BANKS is False
+
+
+def test_bank_fields_of_a_real_bank_and_of_an_empty_one():
+    real = RB.bank_fields({"bit_sites_um": [[[1.0, 2.0]]], "width": 16}, 3)
+    assert real["exact_bank"] is True and real["bank"] == ("regenerate bit_sites_um: 2 stages x 17 sites, current bank shape as template, one stage anchored at each regs_um[1:]")
+    assert RB.bank_fields({"bit_sites_um": []}, 3) == {"exact_bank": False, "bank": None}
+    assert RB.bank_fields({}, 2) == {"exact_bank": False, "bank": None}
+
+
+def test_the_proposal_rows_are_built_with_bank_fields():
+    assert "**bank_fields(sl, len(tp))" in Path(RB.__file__).read_text()

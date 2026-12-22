@@ -245,6 +245,20 @@ def _slide(P, cross, c, s, lo_s, hi_s):
     return None, None
 
 
+def bank_classes(P, cross):
+    """-> (exact, no_add): the crossing indexes whose slot has an exact bit bank to keep (a NON-EMPTY bit_sites_um), and those whose slot declares an EMPTY bank (bit_sites_um == [], one station):
+    no bank to keep, but no station can be added there either (its bit_sites_um would stay [] with stations > 1, which schema.validate refuses: stations-1 internal stages, and nothing here
+    regenerates bit sites).  A lane that needs a station is added elsewhere or stays unresolved, never "fixed"."""
+    exact, no_add = set(), set()
+    for idx, c in enumerate(cross):
+        banks = (P.slot(c["part"], c["slot"]) or {}).get("bit_sites_um")
+        if banks:
+            exact.add(idx)
+        elif isinstance(banks, list):
+            no_add.add(idx)
+    return exact, no_add
+
+
 def plan_lane(P, lane, limit, allow_add, decided):
     """-> dict(status, new={crossing idx: [type-frame pts]}, adds={crossing idx: n}) for one lane."""
     cross = lane.cross
@@ -253,9 +267,10 @@ def plan_lane(P, lane, limit, allow_add, decided):
     if max(h0) <= limit + EPS:
         return dict(status="ok", before=max(h0))
     ks = [c["k"] for c in cross]
-    exact = {idx for idx, c in enumerate(cross) if (P.slot(c["part"], c["slot"]) or {}).get("bit_sites_um")}      # a slot with bit_sites_um == [] (one station) has no bank to keep
+    exact, no_add = bank_classes(P, cross)
     if FREE_BANKS:           # re-bank PROPOSAL mode (rebank_proposal.py): bank geometry is regenerated, so it does not limit
         exact = set()
+        no_add = set()
     from ft_full_stage import load
     for c in cross:
         if c["slot"] in load(P, c["tn"]):
@@ -304,14 +319,18 @@ def plan_lane(P, lane, limit, allow_add, decided):
         # add the station that lowers the best achievable max gap most (ties: the crossing with the longest route)
         trial = []
         for c in range(len(cross)):
+            if c in no_add:
+                continue
             ks[c] += 1
             g2, _ = _solve(cross, ks, lane.D, 0.0, clear)
             ks[c] -= 1
             trial.append((g2, -(cross[c]["hi"] - cross[c]["lo"]), c))
+        if not trial:
+            return dict(status="unresolved", before=max(h0), gstar=round(gstar, 1), why="every crossing is a slot with an empty bank (bit_sites_um == []): no station can be added here")
         g2, _neg, best = min(trial)
         if g2 >= gstar - EPS and not any(t[0] < gstar - EPS for t in trial):
             # no single add helps (two are needed): add where the route is longest per station
-            best = max(range(len(cross)), key=lambda c: (cross[c]["hi"] - cross[c]["lo"]) / ks[c])
+            best = max((c for c in range(len(cross)) if c not in no_add), key=lambda c: (cross[c]["hi"] - cross[c]["lo"]) / ks[c])
         ks[best] += 1
         adds[best] += 1
     else:
