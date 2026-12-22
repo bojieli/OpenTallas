@@ -13,6 +13,8 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import auto_export as AE   # noqa: E402
 
+WGA = AE.write_guard_archived       # conftest replaces the module attribute by a stub for every test; the real one is bound at import
+
 
 def local_runner(cmd, input=None, timeout=None):
     return subprocess.run(["bash", "-c", cmd], input=input, capture_output=True, text=True, timeout=timeout)
@@ -90,7 +92,7 @@ def test_fallback_failure_stays_unverified(arch):
 
 def test_read_verified_rows_ignores_unverified_and_fallback_never_saved(tmp_path):
     p = tmp_path / "l.txt"
-    p.write_text("# archived-bytes-UNVERIFIED 1 x\n")
+    p.write_text("# archived-bytes-UNVERIFIED 1 x\n%s\tagidock\t/a/b\t10\t5\n" % ("a" * 64))
     assert AE.read_verified_rows(str(p)) == {}
     p.write_text("# archived-bytes-verified 1 a\n%s\tagidock\t/a/b\t10\t5\n%s\trtx-pro\t/c\t10\t5\n" % ("a" * 64, "b" * 64))
     assert AE.read_verified_rows(str(p)) == {"a" * 64: [("/a/b", 10)]}
@@ -98,3 +100,29 @@ def test_read_verified_rows_ignores_unverified_and_fallback_never_saved(tmp_path
 
 def test_timeout_is_longer_and_configurable():
     assert AE.AGI_EXTRA_S >= 1800
+
+
+def test_write_guard_archived_keeps_last_full_list_only(arch, tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    state = tmp_path / "state"
+    gd = home / ".local/state/ot-delete-guard"
+    gd.mkdir(parents=True)
+    state.mkdir()
+    monkeypatch.setattr(AE, "HOME", str(home))
+    monkeypatch.setattr(AE, "STATE", str(state))
+    (gd / "counted_dbs.txt").write_text(arch["sha"] + "\tx\n")
+    now = int(time.time())
+    (state / "rtx_verified_dbs.txt").write_text("%s %d root=/r files=0\n" % (AE.RTX_REPORT_HEADER, now))
+    rows = [["d", "e", "k", "r", str(arch["f"]), "", "1000", arch["sha"], "", "", "", ""]]
+    full = lambda s: AE.archive_lookup(s, str(arch["root"]), AE.AGI_VERIFY_CACHE, 60, AE.ARCHIVE_REVERIFY_S)
+    h = WGA(rows, [], push=False, lookup=full, now=now)
+    assert "FALLBACK" not in h
+    last = gd / "archived_dbs.last_verified.txt"
+    assert last.read_text() == (gd / "archived_dbs.txt").read_text()
+    before = last.read_text()
+    h = WGA(rows, [], push=False, lookup=boom, now=now + 5)
+    assert "FALLBACK-RECHECK" in h and (gd / "archived_dbs.txt").read_text().count("\tagidock\t") == 1
+    assert last.read_text() == before          # the fallback list is not the base of the next recheck
+    os.unlink(arch["f"])
+    h = WGA(rows, [], push=False, lookup=boom, now=now + 9)
+    assert (gd / "archived_dbs.txt").read_text().count("\tagidock\t") == 0
