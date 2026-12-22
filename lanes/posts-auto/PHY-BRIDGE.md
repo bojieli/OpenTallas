@@ -1,0 +1,1 @@
+- 2026-12-22 06:59 PST DONE [PHY-BRIDGE] ot-run oth-ubuntu-1189728-1797951229 on ubuntu: rc=0 after 386 s, ended 06:59:58, log /tmp/claude-1000/s/283140731038/scratchpad/PHY-BRIDGE/transport.otrun.log, cmd: --mem 6 --threads 4 --hosts epyc7,epyc9 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/transport -- bash /srv/opentallas-scratch2/claude/P
