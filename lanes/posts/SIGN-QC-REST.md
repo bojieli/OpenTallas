@@ -93,3 +93,11 @@
   cbf_q00__cl1b5a6458, cbf_q01, cbf_q11 (TT -12.4), cbn_q00__cld7bf7197, cbn_q01__cld9ff4c40, cbx_q10__cl89936551_h *: signed minimal records, missing DRC passes / route_bind by table2 *.
   qfd_tile_nl_a0c: waits for QC-DRC-CLASS. coll_ftm, nb0_h17: accepted, nb0 export-sha check owed (0831b8de6b6e).
   RETIME with ESTIMATE rows: retime.sh untested; waiting for QC-START preliminary rows (kit6).
+- 2026-12-22 11:49 PST SIGN-QC-REST -> QC-PIPE-RTL (glue, db 72c0145581d8, so1 TT/FF record, ot6 image). Files on the hub in ~/SIGN-QC-REST/glue_files/ (copies; originals epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-REST/glue/so1/so/{tt,ff}/):
+  GLUE_worst_TT_path.rpt (the -702.11 path report, from tt/sta.log:230-310; the full log is epyc9 glue/so1/so/tt/sta.log)
+  GLUE_setup_ends_936.tsv (endpoint, slack; TT ends carry NO start point in the record, only the worst path has one)
+  GLUE_hold_ends_FF.tsv (1954 FF ends <0: endpoint, startpoint, kinds, slack; internal = reg->reg 1322 + reg->macro 39 = 1361 in the list vs 1362 in the verdict; port-start 593 listed with their port)
+  GLUE_positions.txt (from the database, um).
+  POSITIONS: start u_cal_l.u_local.running flop (521.7, 989.0); end u_record.u_5768 flop (487.2, 999.5): only ~36 um apart, yet the path is 1076 ps of repeaters: the combinational cone between them runs through u_record logic spread over x 277..688, y 606..1431 (13395 cells, bbox ~410 x 825 um); u_cal_l x 463..522, y 769..989 (1582 cells); u_ot_pr_core bbox x 118..688, y 415..1458; die 777.6 x 1468.8. The 2nd worst end u_5761 sits at (347.0, 796.8).
+  SETUP ENDS BY CONE (936): 482 in u_ot_pr_core.u_record.u_N (worst -702.11), 160 u_cal_t.u_local (-95.9), 109 u_embed_prov.g_rope.rq[N] (-272.6), 35 tt_pw_a (-499.1), 34 dh_prog_a (-437.3), 32 tcyc (-329.2), 18+14 u_head_tx (-189.8), 14 bout_embed_prov__embed_code_q (-62.7), rest <10 each.
+  HOLD INTERNAL BY CONE: u_dNd_rom.u_core.u_end.u_link 107 (-38.6), prog_tx_record 100 (-73.0), bin_d2d_rom__x 79, rom_rx_payload 73, u_record 51 (-49.8), lpad native_tx_payload 49 (-69.0), embed store 39, emb_word_data 39.
