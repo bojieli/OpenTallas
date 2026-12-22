@@ -355,7 +355,7 @@ def index_row_states(index_json, honour_holds=True):
     head = lines[0].split("\t")
     revoked = revoked_odb_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
-    done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30; the latest verdict of the database wins
+    done = merged_drc_gate.load_gate_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30; the latest verdict of the database wins; a COORD-allowlisted WAIVED row (owner ruling) passes the gate, never as a measured PASS
     gone = revoked_index_units(COORD, lines[1:])
     # "INDEX:<die>/<element>/" merged-DRC holds name no host directory: resolved to the ODBs measured FAIL under them
     indexed = merged_drc_gate.index_held(Path(COORD) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",

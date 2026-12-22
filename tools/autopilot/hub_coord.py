@@ -158,6 +158,7 @@ OPTIONAL_LEDGERS = {
     "ROUTER-DRC-READ.tsv": "evidence: absent, router DRC is unread rather than clean",
     "STAGE2-TIMING.tsv": "stage-2 receipts; absent, timing is not credited",
     "DIE-FIT.tsv": "a fit report that only permits DIE-BOUND swaps and is hashed into the publish header (PUBLISH_INPUTS): absent, no pin swaps, the count is kept (fail closed), so it must never stall the hourly count",
+    "MDRC-WAIVER-ALLOW.tsv": "COORD-issued owner-ruling allowlist that only PERMITS credit (merged-DRC WAIVED rows): absent, no waived row passes the gate, nothing is lost",
     "DIEBAY-GATE.tsv": "a pre-check report, read for marks only",
     "DIEBAY-READBACK.tsv": "evidence: absent, a unit carries the no-readback mark rather than losing it",
     "SLOT-CHECK.tsv": "a slot report, read for marks only",
