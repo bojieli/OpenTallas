@@ -394,6 +394,13 @@ def judge(rec, die=None):
     if pgx:
         gates["pg_connectivity"] = "FAIL"
         reasons.append(f"pg_connectivity: {pgx}")
+    # COORD 12-22 (SIGN-QC-SLW): an instance with no liberty cell was timed as nothing, so the paths through it were never timed: part of the timing pass,
+    # blocking in EVERY profile.  Only a record whose tool ran the link census carries the check; older records are not judged.
+    ul = (rec.get("checks") or {}).get("unlinked_instances")
+    if isinstance(ul, dict) and ul.get("verdict") in ("PASS", "FAIL"):
+        gates["unlinked_instances"] = ul["verdict"]
+        if ul["verdict"] == "FAIL":
+            reasons.append("unlinked_instances: FAIL " + "; ".join((ul.get("problems") or [])[:3])[:400])
     # HEAD-DIE-R 11-17 (COORD): balance pads on a forwarded-clock output (fwd_pad_check.py) shift the receiver's
     # landing clock by ns at die level while the type STA stays clean: blocking whenever the record measured it
     fp = (rec.get("checks") or {}).get("fwd_pads")
@@ -406,18 +413,24 @@ def judge(rec, die=None):
     pgc = (rec.get("checks") or {}).get("pg_connectivity")
     if not pgx and isinstance(pgc, dict) and pgc.get("verdict") not in ("PASS", None):
         adv.append(f"pg_connectivity: report-only {pgc.get('finding_verdict') or pgc.get('verdict')}")
+    if isinstance(ul, dict) and ul.get("allowed_empty_masters"):
+        am = sorted({m.split(":")[0] for v in ul["allowed_empty_masters"].values() for m in (v or [])})
+        adv.append("unlinked_instances: allowed-empty masters (pattern " + str(ul.get("allow_empty_pattern")) + (", declared by the unit" if ul.get("allow_empty_declared_by_unit") else ", default list, none declared by the unit") + ") " + " ".join(am[:20]) + (" ..." if len(am) > 20 else ""))
+    if isinstance(ul, dict) and ul.get("blackbox_masters"):
+        bm = sorted({m.split(":")[0] for v in ul["blackbox_masters"].values() for m in (v or [])})
+        adv.append(f"unlinked_instances: {len(bm)} liberty master(s) without timing arcs (black box, advisory): " + " ".join(bm[:20]) + (" ..." if len(bm) > 20 else ""))
     census = (rec.get("checks") or {}).get("pg")
     if isinstance(census, dict) and census.get("verdict") == "REPORT":
         n = census.get("open_terms")
         adv.append(f"pg: report-only {census.get('finding_verdict')}" + ("" if n is None else f" open_terms {n}"))
     for k, v in sorted((rec.get("checks") or {}).items()):
-        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity") or not isinstance(v, dict):
+        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity", "unlinked_instances") or not isinstance(v, dict):
             continue
         if v.get("verdict") not in ("PASS", "REPORT", "WARN", None):
             adv.append(f"{k}: {v.get('verdict')}")
     for r in rec.get("reasons") or []:          # summary-only records (autopilot job 'signoff')
         k = str(r).split(":", 1)[0]
-        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity") and not any(a.startswith(k + ":") for a in adv):
+        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity", "unlinked_instances") and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
     if probe_signoff(rec):      # OWNER rule 11-29 ~22:20: probe-through is metadata, it no longer excludes a record
         adv.append("probe_through: probe-through kit (metadata)")

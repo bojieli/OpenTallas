@@ -402,3 +402,28 @@ def test_integral_float_counts_from_native_parser_and_old_all_path_bound():
     assert SP.internal_hold_measurement(dict(ff_census=ff))['wns_ps'] == 2.7
     ff.update(std_min_start=dict(native_wns=0., native_n=0., core_wns=0., core_n=0., err=0., trunc=0.))
     assert SP.internal_hold_measurement(dict(ff_census=ff))['wns_ps'] == 0.0
+
+
+# ---- COORD 12-22 (SIGN-QC-SLW): unlinked instances block in the DEFAULT profile (OT_SIGNOFF_PROFILE unset, autouse fixture) ----
+UL_FAIL = dict(verdict="FAIL", problems=["TT: 4 instance(s) without a liberty cell: m_bt2:4:u"])
+
+
+def test_unlinked_instances_block_in_default_profile():
+    j = SP.judge(rec(extra=dict(unlinked_instances=UL_FAIL)))
+    assert j["verdict"] == "NOT SIGNED" and j["gates"]["unlinked_instances"] == "FAIL"
+    assert any(r.startswith("unlinked_instances: FAIL") and "m_bt2:4:u" in r for r in j["reasons"])
+    assert not any(a.startswith("unlinked_instances: FAIL") for a in j["advisories"])
+
+
+def test_unlinked_pass_or_absent_changes_nothing():
+    assert SP.judge(rec(extra=dict(unlinked_instances=dict(verdict="PASS"))))["verdict"] == "SIGNED"
+    assert SP.judge(rec())["verdict"] == "SIGNED" and "unlinked_instances" not in SP.judge(rec())["gates"]
+
+
+def test_allowed_empty_and_blackbox_masters_are_named_as_advisories():
+    j = SP.judge(rec(extra=dict(unlinked_instances=dict(
+        verdict="PASS", allowed_empty_masters=dict(tt=["ot_sram_x:4:u"]), allow_empty_pattern="ot_(sram|rom)_", allow_empty_declared_by_unit=False,
+        blackbox_masters=dict(tt=["tie_cell:2:u"])))))
+    assert j["verdict"] == "SIGNED"
+    a = " | ".join(j["advisories"])
+    assert "allowed-empty masters (pattern ot_(sram|rom)_, default list, none declared by the unit) ot_sram_x" in a and "tie_cell" in a and "black box, advisory" in a

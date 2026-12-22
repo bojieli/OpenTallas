@@ -1260,7 +1260,12 @@ proc so_link_class {m} {
   if {![info exists sig]} { return phys }
   set name [$m getName]
   if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
-  if {[llength [get_lib_cells -quiet */$name]]} { return linked }
+  set lc [get_lib_cells -quiet */$name]
+  if {[llength $lc]} {
+    # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
+    if {![llength [get_timing_arcs -quiet -of_objects $lc]]} { return bbox }
+    return linked
+  }
   return unlinked
 }
 foreach so_i [[ord::get_db_block] getInsts] {
@@ -1283,10 +1288,12 @@ foreach so_i [[ord::get_db_block] getInsts] {
   }
 }
 so PG $so_pg_terms $so_pg_open $so_pg_first
+set so_l_bbox 0; set so_l_bl {}
 set so_l_logic 0; set so_l_linked 0; set so_l_empty 0; set so_l_unl 0; set so_l_ul {}; set so_l_el {}
 foreach so_mn [lsort [array names so_link_state]] {
   switch -- $so_link_state($so_mn) {
     linked { incr so_l_linked $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn) }
+    bbox { incr so_l_linked $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); incr so_l_bbox $so_link_n($so_mn); lappend so_l_bl "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
     empty { incr so_l_empty $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_el "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
     unlinked { incr so_l_unl $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_ul "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
   }
@@ -1294,6 +1301,7 @@ foreach so_mn [lsort [array names so_link_state]] {
 so LINK $so_link_total $so_l_logic $so_l_linked $so_l_empty $so_l_unl
 so LINK_UNLINKED [lrange $so_l_ul 0 59]
 so LINK_EMPTY [lrange $so_l_el 0 59]
+so LINK_BBOX $so_l_bbox [lrange $so_l_bl 0 59]
 @PARASITICS@
 read_sdc /sdc/golden.sdc
 @CORE_TAPS_FF@
@@ -2438,6 +2446,9 @@ def corner_result(parsed, hard_signed=(), fresh=False):
     if len(lk) >= 5:                                   # absent in the log of an older session script: no key (run_corner marks a fresh run without a census)
         out["link"] = dict(instances=_f(lk[0]), logical=_f(lk[1]), linked=_f(lk[2]), allowed_empty=_f(lk[3]), unlinked=_f(lk[4]),
                            unlinked_masters=_tcl_words(kv.get("LINK_UNLINKED")), allowed_empty_masters=_tcl_words(kv.get("LINK_EMPTY")))
+        bb = (kv.get("LINK_BBOX") or "").split(None, 1)
+        if bb and bb[0].isdigit():
+            out["link"].update(blackbox=int(bb[0]), blackbox_masters=_tcl_words(bb[1] if len(bb) > 1 else ""))
     out["insertion_all"] = stats(allck)
     out["insertion_pinflops"] = stats(bnd)
     if parsed.get("ckp"):
@@ -4303,6 +4314,10 @@ def evaluate(rec, insertion_target=None):
             unlinked_count={c: v.get("unlinked") for c, v in bad.items()},
             unlinked_masters={c: v.get("unlinked_masters") for c, v in bad.items() if v.get("unlinked_masters")},
             allowed_empty_masters={c: v.get("allowed_empty_masters") for c, v in lkc.items() if v and v.get("allowed_empty_masters")},
+            allow_empty_pattern=(rec.get("link_allow_empty") or {}).get("pattern", SO_ALLOW_EMPTY),
+            allow_empty_declared_by_unit=bool((rec.get("link_allow_empty") or {}).get("declared_by_unit")),
+            blackbox_count={c: v.get("blackbox") for c, v in lkc.items() if v and v.get("blackbox") is not None},
+            blackbox_masters={c: v.get("blackbox_masters") for c, v in lkc.items() if v and v.get("blackbox_masters")},
             problems=[f"{c.upper()}: " + ("no LINK census in the STA session" if not v else f"{int(v['unlinked'])} instance(s) without a liberty cell: " + " ".join((v.get('unlinked_masters') or [])[:8]))
                       for c, v in bad.items()])
     for k in ("sdc_lint", "face_guard"):
@@ -4936,6 +4951,7 @@ def cmd_run(a):
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["library_files"] = library_files_record(out, rec["corners"])      # COORD 12-22 (SIGN-HEAD): the liberty files each corner consumed, with sha256
     rec["sdc_file"] = sdc_file_record(disc)
+    rec["link_allow_empty"] = dict(pattern=disc.get("allow_empty") or SO_ALLOW_EMPTY, declared_by_unit=bool(disc.get("allow_empty")))
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)

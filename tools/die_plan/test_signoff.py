@@ -840,3 +840,18 @@ def test_slw_st_a_v2_control_lines_from_the_real_session_refuse():
     why = [r for r in rec["reasons"] if r.startswith("unlinked_instances")][0]
     assert "TT: 4 instance(s)" in why and "FF: 4 instance(s)" in why and "sta_region_nb0_h15_n9_s11_bt2:4:u_bound.u_u_r0" in why
     assert rec["checks"]["unlinked_instances"]["allowed_empty_masters"]["tt"] == ["ot_sram_1r1w_128x256_m1_r2c2:4:u_bound.u_u_btab.u_bt.u_core.g_btb[0].u_m"]
+
+
+def test_blackbox_masters_are_parsed_and_listed_apart_never_blocking():
+    r = signoff.corner_result(signoff.parse_session(session_text()["tt"] + "\nSO LINK 9 8 8 0 0\nSO LINK_UNLINKED \nSO LINK_EMPTY \nSO LINK_BBOX 3 tie_a:2:u1 tie_b:1:u2"))
+    assert r["link"]["blackbox"] == 3 and r["link"]["blackbox_masters"] == ["tie_a:2:u1", "tie_b:1:u2"] and r["link"]["unlinked"] == 0
+    rec = record()
+    rec["corners"]["tt"] = dict(r, corner="tt", macro_missing=[])
+    rec["corners"]["ff"] = dict(r, corner="ff", macro_missing=[])
+    ch = signoff.evaluate(rec)["checks"]["unlinked_instances"]
+    assert ch["verdict"] == "PASS" and ch["blackbox_count"] == {"tt": 3, "ff": 3} and ch["blackbox_masters"]["tt"] == ["tie_a:2:u1", "tie_b:1:u2"]
+
+
+def test_session_tcl_counts_arcless_liberty_cells_apart():
+    t = session_text()["tt"]
+    assert "get_timing_arcs -quiet -of_objects $lc" in t and "return bbox" in t and "so LINK_BBOX $so_l_bbox" in t
