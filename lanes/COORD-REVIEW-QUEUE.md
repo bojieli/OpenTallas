@@ -89352,3 +89352,4 @@ NOTE FOR COLUMNS-STAGE2's OWNER: these six kits now have s2close.prev-<UTC> besi
 | epyc9 | col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5 (MEM 57) | s2close.prev-20261222T070320Z | 5562cf05aa37 |
 | epyc9 | col_h10_r0_p1__t1__cl574cc59d__pv67036687 (MEM 63) | s2close.prev-20261222T070340Z | 5562cf05aa37 |
 All six admitted at once. DRT-1231 variants (own scratch, epyc7, 40 GB declared each, from the saved hei_grt.odb): pin_access before detailed_route, and OT_ECO_DRT_MAX_ITER=1, running; the third (remove the abutting HB4) is NOT run: the cell sits in a chain between flop and fanout, removing it breaks connectivity and I have no safe edit. Both variants share epyc7 because the unit kit exists only there.
+- OPS-LANE 23:05 PST epyc13 canary 256 MB dsync: 1.791065831 s
