@@ -1196,7 +1196,7 @@ module qfd_qc_su_lane_w_l3_m44s1 (input wire clk, input wire rst_n,
         .wrom_q(w_u_lrly3_c_wrom[255:0]),
         .wrom_re(w_u_head3_wrom_re)
     );
-    qfd_dv_s5_lrly u_u_lrly3 (
+    ot_qc_su_qfd_dv_s5_lrly u_u_lrly3 (
         .c_accept(w_u_lrly3_c_accept),
         .c_ad(w_u_lrly3_c_ad),
         .c_asi(w_u_lrly3_c_asi),

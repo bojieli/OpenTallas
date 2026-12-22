@@ -1250,7 +1250,7 @@ module qfd_qc_su_lane_e_l0 (input wire clk, input wire rst_n,
         .wrom_q(w_u_lrly0_c_wrom[255:0]),
         .wrom_re(w_u_head0_wrom_re)
     );
-    qfd_dv_s5_lrly u_u_lrly0 (
+    ot_qc_su_qfd_dv_s5_lrly u_u_lrly0 (
         .c_accept(w_u_lrly0_c_accept),
         .c_ad(w_u_lrly0_c_ad),
         .c_asi(w_u_lrly0_c_asi),
