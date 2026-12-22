@@ -19,7 +19,7 @@ Exit 0 = pass 1 has no REAL and no UNDECIDED marker; 1 = it has; 2 = ANOMALY: a 
 COMPLETENESS (hard condition, exit 3 before any verdict): a pass that lost entries would turn a real marker into an ARTEFACT (it looks like
 "seen near a line in the other passes, absent in a clear pass"), so every pass dir must prove it is whole: done.txt "rc=0 markers=N ... rpt_md5=M"
 written by chk.sh after the run, own=K the checker's own in-memory count (equal to N when present; --require-own makes it mandatory), N = entries in c.rpt, M = md5 of c.rpt, the last entry of c.rpt complete (ends with its bbox line), the grid line in
-check.log. The checker's own count (own=, from the tool's in-memory marker category, not from c.rpt) is mandatory: without it (or own=-1) no marker may be dismissed, a verdict with ARTEFACT exits 3. --legacy-done (old dirs without own=/rpt_md5) judges on rc and N only and has the same rule: never ARTEFACT.
+check.log. The checker's own count (own=, from the tool's in-memory marker category, not from c.rpt) is mandatory: without it no marker may be dismissed, a verdict with ARTEFACT exits 3. --legacy-done (old dirs without own=/rpt_md5) judges on rc and N only and has the same rule: never ARTEFACT.
 Analysis only: this changes no count and no classifier."""
 import re, sys, json, hashlib
 TOL, CLEAR, CLEAR_HI, NEAR, MT, LONG = 60, 200, 1100, 100, 2000, 1000
@@ -45,9 +45,10 @@ def whole(d):
     if re.search(rb"no space left|enospc|disk full|disk quota|write error", open(d + "/check.log", "rb").read(), re.I): return "disk-full trace in check.log"
     if n and not re.search(rb"bbox = \([^\n]*\) - \([^\n]*\) on Layer \S+\s*$", rpt): return "last entry of c.rpt is cut"
     o = re.search(r" own=(-?\d+)", dn)
-    if o and int(o.group(1)) != n and not (int(o.group(1)) == -1 and n == 0): return "the checker's own count is %s, c.rpt has %d entries" % (o.group(1), n)
+    if o and int(o.group(1)) < 0: return "own=%s: the tool left no marker category DRC (a finished check_drc always does, also with 0 markers: measured)" % o.group(1)
+    if o and int(o.group(1)) != n: return "the checker's own count is %s, c.rpt has %d entries" % (o.group(1), n)
     if REQ_OWN and not o: return "done.txt has no own= (the checker's own marker count): completeness not provable (--legacy-done: judge, but never ARTEFACT)"
-    if not o or int(o.group(1)) == -1: UNPROVEN.append(d)
+    if not o: UNPROVEN.append(d)
     return None
 def load(d):
     w = whole(d)

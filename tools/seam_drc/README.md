@@ -20,3 +20,7 @@ Hard conditions added here (the owner has not decided rule (a); nothing is credi
 * Old done.txt files without `rpt_md5` are refused unless `--legacy-done` is the first argument (then rc and marker count only).
 
 Tests: `python3 tools/seam_drc/tests/test_seam_drc.py` (no OpenROAD; synthetic reports, stub chk/orpy/verdict for the drivers).
+
+Measured with the real image (ot6), one run each: a database with no signal net (clean): `DRC_OWN_COUNT 0`, empty `c.rpt`, done.txt `own=0`; the 56 MB planted-error database:
+`own=1759` = the 1759 entries of c.rpt (8 threads; the same count with 16 threads earlier). `check_drc` leaves one marker category named `DRC`; the database
+also carries older categories ("DRC - iter N", "Global route ...") from routing, which the tool ignores. `own=-1` (no such category) is therefore refused.

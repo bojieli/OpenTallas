@@ -74,11 +74,13 @@ class Complete(unittest.TestCase):
         mkpass(self.t + "/p1", 0, [REAL, ART], own=2); mkpass(self.t + "/p2", 1995, [REAL, ART], own=2)
         mkpass(self.t + "/p2c", 1995, [REAL], own=2)   # file has 1 entry, done.txt/md5 consistent with it, the tool counted 2
         rc, out, _, _ = verdict(self.t, ["p1", "p2c"]); self.assertEqual(rc, 3)
-    def test_own_count_minus_one_only_for_an_empty_report(self):  # -1 = the tool left no DRC category
-        mkpass(self.t + "/p1", 0, [REAL], own=-1); mkpass(self.t + "/p2", 1995, [REAL], own=-1)
-        self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 3)
-        shutil.rmtree(self.t + "/p1"); shutil.rmtree(self.t + "/p2"); mkpass(self.t + "/p1", 0, [], own=-1); mkpass(self.t + "/p2", 1995, [], own=-1)
-        self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 0)
+    def test_own_count_minus_one_is_refused_also_for_an_empty_report(self):  # real runs: a clean database gives own=0 (category DRC with 0 markers), never -1
+        for boxes in ([REAL], []):
+            for p in ("p1", "p2"): shutil.rmtree(self.t + "/" + p, ignore_errors=True)
+            mkpass(self.t + "/p1", 0, boxes, own=-1); mkpass(self.t + "/p2", 1995, boxes, own=-1)
+            rc, out, _, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertIn("no marker category", out)
+    def test_own_zero_with_empty_report_is_fine(self):
+        mkpass(self.t + "/p1", 0, [], own=0); mkpass(self.t + "/p2", 1995, [], own=0); self.assertEqual(verdict(self.t, ["p1", "p2"])[0], 0)
     def test_report_truncated_at_an_entry_border_with_rc0_is_refused(self):  # reviewer's attack 1: writer stops, chk.sh counts what is there
         mkpass(self.t + "/p1", 0, [ART, REAL, REAL], own=3); mkpass(self.t + "/p2", 1995, [REAL], own=3)   # file has 1 entry; done.txt/md5 consistent with the file; the tool counted 3
         rc, out, v, _ = verdict(self.t, ["p1", "p2"]); self.assertEqual(rc, 3); self.assertEqual(v, set())
