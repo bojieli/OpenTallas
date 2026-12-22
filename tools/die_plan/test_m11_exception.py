@@ -1482,3 +1482,40 @@ def test_registry_requires_unique_active_names(tmp_path, monkeypatch, invalid):
     source.rename(tmp_path / "other.py")
     source.symlink_to(tmp_path / "other.py")
     assert X._fleet_hosts() == ()
+
+
+# ---- COUNT-AUDIT R99 item 2: a counted row needs the exported run's LAST GRT-0096 Total overflow <= 999
+def _grt_with_total(total, extra_report_after=None):
+    base = (FIX / "m11_5_1_grt.log").read_text()
+    out = base.replace("4 /  0 / 17", "%d /  0 / %d" % (total, total))
+    assert out != base
+    return out + (extra_report_after or "")
+
+
+@pytest.mark.parametrize("total,ok", [(999, True), (1000, False), (0, True), (5000, False)])
+def test_grt_gate_999_accepted_1000_refused(tmp_path, total, ok):
+    k = make_kit(tmp_path, "arm", (FIX / "m11_config.mk").read_text(), grt=_grt_with_total(total))
+    if ok:
+        assert X.check_grt_gate(X.Fs(), str(k)) == total
+    else:
+        with pytest.raises(X.Refused) as e:
+            X.check_grt_gate(X.Fs(), str(k))
+        assert e.value.code == "GRT-GATE" and str(total) in str(e.value)
+
+
+def test_grt_gate_reads_the_LAST_report_and_refuses_no_report(tmp_path):
+    base = (FIX / "m11_5_1_grt.log").read_text()
+    later = base[base.index("[INFO GRT-0096] Final congestion report:"):].replace("4 /  0 / 17", "1500 /  0 / 1500")
+    k = make_kit(tmp_path / "a", "arm", (FIX / "m11_config.mk").read_text(), grt=_grt_with_total(17, "\n" + later))
+    with pytest.raises(X.Refused) as e:
+        X.check_grt_gate(X.Fs(), str(k))
+    assert e.value.code == "GRT-GATE" and "1500" in str(e.value)                      # an earlier low report does not rescue a later bad one
+    k = make_kit(tmp_path / "b", "arm", (FIX / "m11_config.mk").read_text(), grt="no report here\n")
+    with pytest.raises(X.Refused) as e:
+        X.check_grt_gate(X.Fs(), str(k))
+    assert e.value.code == "GRT-GATE"
+
+
+def test_the_counted_row_writer_calls_the_gate():
+    src = (Path(X.__file__)).read_text()
+    assert "    if counted:\n        check_grt_gate(fs, kit)" in src

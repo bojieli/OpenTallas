@@ -438,6 +438,22 @@ def check_grt(fs, kit, layer, text=""):
     return log, i21 + 1, tot[0], tot[1], tot[2], fresh
 
 
+def check_grt_gate(fs, kit):
+    """COUNT-AUDIT 12-21 (R99 item 2): "GRT total <= 999" was read by no count gate.  A COUNTED row (the unit's exported run counts) is refused when the Total overflow of the LAST
+    `[INFO GRT-0096] Final congestion report` of the kit's own GRT log is above M9_FAIL_GATE (999: a count at exactly 999 passes); no report, or a last report without a Total row, is refused
+    too.  -> the overflow.  Counted rows already written are not re-checked."""
+    log = grt_log(fs, kit)
+    lines = (fs.read(log) or b"").decode(errors="replace").split("\n")
+    last = max((i for i, ln in enumerate(lines) if is_cong(ln)), default=None)
+    tot = grt_total(lines, last) if last is not None else None
+    if tot is None:
+        raise Refused("GRT-GATE", "%s has no GRT-0096 final congestion report with a Total row: a counted row needs the run's last report" % fs.where(log))
+    over = int(tot[2][5])
+    if over > M9_FAIL_GATE:
+        raise Refused("GRT-GATE", "%s:%d the LAST GRT-0096 Total overflow is %d, above the gate %d: a run that did not close GRT is not counted" % (fs.where(log), tot[1], over, M9_FAIL_GATE))
+    return over
+
+
 def macro_sha(fs, kit, text):
     """(sha256, where, path) of the kit's macro placement file: config.mk MACRO_PLACEMENT_TCL, /work/ = the kit.  Unset or a
     make expression is refused: a kit with no fixed placement file has no placement to compare."""
@@ -1326,6 +1342,7 @@ def build_row(args, fs=None, fs9=None, fs_launch=None):
         label += " final-host=%s record=%s" % (dst.host, record_sha)
     counted = counted_args(args, fs, kit, unit, relay_db)
     if counted:
+        check_grt_gate(fs, kit)                                  # COUNT-AUDIT R99: a counted row needs the exported run's own last GRT-0096 Total overflow <= M9_FAIL_GATE
         reason = reason.replace("; coord-ref ", "; counted on 6_final.odb sha256 %s; coord-ref " % counted, 1)
     reason = with_bind(reason, bind_text(kit, sha))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
