@@ -89782,3 +89782,9 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
 - OPS-LANE 23:57 PST trend: intel3 scratch2 568574 MB.
 - 2026-12-21 23:58 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-21 23:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2619 min, rt/current 5181f5317341: exit 4 (see /home/ubuntu/merge-queue/log)
+## ITER-WATCH cycle 2 (2026-12-22 ~08:20 UTC)
+- LAUNCHED dsdv_slice_iq_C__t1 route resume from finished GRT (770): epyc14, container dpkit-dsdv_slice_iq_C__t1-1851872, ot-run unit oth-ubuntu-1851706-1797926287, kit ITER-WATCH/iq_route/gen/dsdv_slice_iq_C__t1 (copy of CLOSURE-DSDV-A/iq_ins, 5_1_grt.odb sha 6d3e4d46b342 equal source), M11, declared 96 GB / 12 threads (prior DRT peak 55.9 GB), canary 0.3 s, OT_AUTO_EXPORT=0, DO_NOT_COUNT marker kept (countable row needs COUNT-AUDIT dry diff). Prior failure: make Error 241 after 12h24m on intel2, probable earlyoom kill (intel2 kills 12-19 21:30-22:30 PST), unproven.
+- kv3_pv_v3 hold container stopped by KV-PV-REBUILD by exact id 07:50Z (decision made).
+- KV-DIE-NOTE-TAP-LEG-REACH: KV-PV-REBUILD declined; KV-DIE-LANE not in LIVE-LANES: needs new lane (COORD).
+- PLAN-GROWTH-1 (c1x_t4): no post since 18:38 PST, no t4g/t4i process: escalated to COORD.
+- Next check: iq route progress (DRT log) in 20 min.
