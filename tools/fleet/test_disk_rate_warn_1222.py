@@ -12,8 +12,10 @@ class Warn(unittest.TestCase):
         self.assertIn("DISK-WARN epyc8", D.warn_low(h, "epyc8|/s2", "epyc8", "/s2", 95 * GB, T))
         self.assertIsNone(D.warn_low(h, "epyc8|/s2", "epyc8", "/s2", 94 * GB, T + 600))      # inside the hour
         self.assertIsNotNone(D.warn_low(h, "epyc8|/s2", "epyc8", "/s2", 90 * GB, T + 3700))   # next hour
-        self.assertIsNone(D.warn_low(h, "epyc8|/s2", "epyc8", "/s2", 200 * GB, T + 9000))             # recovered
-        self.assertIsNotNone(D.warn_low(h, "epyc8|/s2", "epyc8", "/s2", 100 * GB, T + 9100))          # re-armed at once
+        h2 = {}
+        self.assertIsNotNone(D.warn_low(h2, "k", "epyc8", "/s2", 95 * GB, T))
+        self.assertIsNone(D.warn_low(h2, "k", "epyc8", "/s2", 200 * GB, T + 300))                      # recovered
+        self.assertIsNotNone(D.warn_low(h2, "k", "epyc8", "/s2", 100 * GB, T + 600))                   # low again inside the hour: re-armed
 
     def test_no_warning_at_or_above_150_gb(self):
         self.assertIsNone(D.warn_low({}, "k", "epyc10", "/s2", 150 * GB, 0))
