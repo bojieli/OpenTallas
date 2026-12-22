@@ -140,7 +140,10 @@ def _site_rows(P, tn):
     legality check of _sites (a covered tap makes taps.grid_explicit_sites raise for the whole type)"""
     ck = P.types[tn].get("clock", {})
     if _mode(P, tn) == "explicit":
-        return [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("taps") or []]
+        # explicit_tap_sites budgets and judges only the non-core rows (kind "core" rows are core clock pins that sit inside their
+        # own core by construction): judging them here made every core tap look covered and resite_covered moved 15 of them
+        # (kv3_pv_v3 12-22, V3-PLAN-REVIEW) up to 126 um off their clock pins whenever any other tap was covered
+        return [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("taps") or [] if e.get("kind") != "core"]
     return ([(n, float(x), float(y)) for n, x, y in S._grid_taps(P, tn)]
             + [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("added_taps") or []])
 
