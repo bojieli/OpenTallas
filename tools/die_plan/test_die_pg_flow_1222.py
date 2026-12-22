@@ -3,6 +3,8 @@ step; dropping the receipt, the evidence or the binding files keeps it NOT-ROUTE
 import copy
 import hashlib
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -125,7 +127,7 @@ def test_a_kit_receipt_that_differs_from_the_repos_is_kept(tmp_path):
     (k / "supply_join" / "ot_s81sl_capc5r.json").write_text(json.dumps(own))
     before = (k / "supply_join" / "ot_s81sl_capc5r.json").read_bytes()
     out = flow(tmp_path, k)
-    assert (k / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == before and any("differ from the repo's" in n for n in out["die_pg_flow"])
+    assert (k / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == before and any("differ from the shipped ones" in n for n in out["die_pg_flow"])
 
 
 def test_a_failing_or_raising_writer_leaves_the_record_not_routed(tmp_path):
@@ -155,63 +157,238 @@ def test_results_that_are_not_die_obligation_only_are_returned_untouched(tmp_pat
     assert DPF.ensure_die_pg(r, str(tmp_path / "nokit"), "x", "img") is r
 
 
-def test_the_real_receipt_in_the_repo_is_what_gets_staged(tmp_path):
+
+def test_bad_evidence_this_run_wrote_is_deleted_and_never_kept(tmp_path):
+    k = planted_kit(tmp_path)
+    out = flow(tmp_path, k, writer=lambda res, kit, odb: DPF.install_evidence(kit, tmp_path / "bad.json") if (tmp_path / "bad.json").write_text(
+        json.dumps(dict(json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text()), record_odb_sha256="0" * 64))) else (False, ""))
+    assert out["verdict"] == "FAIL" and "another database" in out["reason"]
+    assert not (k / PGC.OBLIGATION_NAME).exists() and any("deleted" in n for n in out["die_pg_flow"])        # a later run starts clean, not on false evidence
+
+
+def test_evidence_of_a_superseded_database_is_moved_aside_and_rewritten(tmp_path):
+    k = planted_kit(tmp_path)
+    old = json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    (k / PGC.OBLIGATION_NAME).write_text(json.dumps(dict(old, record_odb_sha256="1" * 64)))
+    called = []
+    out = flow(tmp_path, k, writer=lambda res, kit, odb: called.append(1) or real_writer(res, kit, odb))
+    assert called == [1] and out["verdict"] == PGC.PASS_DIE and list(k.glob(PGC.OBLIGATION_NAME + ".stale-*")) and any("not this one" in n for n in out["die_pg_flow"])
+
+
+def test_a_blocking_defect_beside_the_die_obligations_is_not_a_die_only_result(tmp_path):
+    k = planted_kit(tmp_path)
+    for extra in (dict(blocking=True), dict(blocking_defects=["open pin"])):
+        res = dict(base_result(), **extra)
+        assert not DPF.is_die_only(res)
+        assert DPF.ensure_die_pg(res, k, "x", "img", writer=lambda *a: 1 / 0) is res
+
+
+def test_a_read_only_kit_leaves_the_measured_result_not_a_crash(tmp_path):
+    k = planted_kit(tmp_path)
+    (k / "kit_plan.json").chmod(0o444)
+    k.chmod(0o555)
+    try:
+        out = flow(tmp_path, k, receipts=repo_receipts(tmp_path))
+    finally:
+        k.chmod(0o755)
+    assert out["verdict"] == "FAIL" and "die PG flow failed before judging" in out["die_pg_flow"][0] and out["die_obligations"]
+
+
+def test_two_runs_do_not_write_the_evidence_at_once(tmp_path):
+    import fcntl
+    k = planted_kit(tmp_path)
+    lock = open(k / ".die_pg_flow.lock", "a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    src = (HERE / "die_pg_flow.py").read_text()
+    assert "fcntl.flock(lock, fcntl.LOCK_EX)" in src                                                 # the second run waits on this lock (a blocking wait cannot be tested without a thread)
+    lock.close()
+
+
+# ---- the real shipped receipt and where it is staged FROM
+def test_the_shipped_receipt_equals_the_physical_one_and_is_staged_from_the_tool_dir(tmp_path):
+    shipped = HERE / "supply_join" / "ot_s81sl_capc5r.json"
+    assert shipped.read_bytes() == REAL_RECEIPT.read_bytes()                                         # tools/ ships it (rt's sparse cone has no physical/)
     k = tmp_path / "kit"
     k.mkdir()
     copied, kept = DPF.stage_receipts(k)
-    assert "ot_s81sl_capc5r.json" in copied and not kept
-    assert (k / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == REAL_RECEIPT.read_bytes()
+    assert "ot_s81sl_capc5r.json" in copied and not kept and (k / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == shipped.read_bytes()
     assert DPF.stage_receipts(k) == ([], [])                                                         # idempotent
 
 
-def test_write_def_runs_docker_read_only_on_the_database(tmp_path):
-    odb = tmp_path / "6_final.odb"
-    odb.write_bytes(b"odb")
-    calls = []
+def test_the_flow_runs_from_a_staged_kit_copy_with_no_physical_dir_and_no_checkout(tmp_path, monkeypatch):
+    """the layout stage 1 really runs in: a flat copy of the signoff bundle in the kit (no tools tree, no physical/) and rt/current's sparse tools tree"""
+    import signoff as S
+    staged = tmp_path / "staged"
+    staged.mkdir(parents=True)
+    names = set(S.SIGNOFF_BUNDLE) | set(S.OPTIONAL_SIGNOFF_BUNDLE)
+    for n in names:
+        if (HERE / n).is_file():
+            shutil.copy2(HERE / n, staged / n)
+    assert {"die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "pg_connectivity.py"} <= {p.name for p in staged.iterdir()}          # the bundle ships what pic2 imports
+    rt = tmp_path / "rt" / "current" / "tools" / "die_plan" / "supply_join"
+    rt.mkdir(parents=True)
+    r = json.loads(REAL_RECEIPT.read_text())
+    r["lef_sha256"] = hashlib.sha256(LEF).hexdigest()
+    (rt / "ot_s81sl_capc5r.json").write_text(json.dumps(r))
+    monkeypatch.setenv("OT_RT_CURRENT", str(tmp_path / "rt" / "current"))
+    (tmp_path / "k2").mkdir()
+    kit = planted_kit(tmp_path / "k2")
+    # run the module FROM the staged dir, in a fresh interpreter: its HERE is the kit's flat copy, there is no physical/ two levels up
+    code = ("import json, sys; sys.path.insert(0, %r); import die_pg_flow as D, pg_connectivity as P; "
+            "res = json.load(open(%r)); res = D.ensure_die_pg(res, %r, '/x', 'img', writer=lambda r, k, o: D.install_evidence(k, %r)); print(res['verdict'], '|'.join(res['die_pg_flow']))"
+            % (str(staged), str(DATA / "lepw_mus_base_pg_connectivity.json"), str(kit), str(DATA / "lepw_mus_base_pg_die_obligation.json")))
+    import subprocess
+    out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, env=dict(os.environ, OT_RT_CURRENT=str(tmp_path / "rt" / "current")))
+    assert out.returncode == 0, out.stderr[-400:]
+    assert out.stdout.startswith(PGC.PASS_DIE) and "staged supply_join" in out.stdout, out.stdout          # ROUTED with no hand step in the real layout
+    assert (kit / "supply_join" / "ot_s81sl_capc5r.json").is_file()
 
-    def fake(cmd, **kw):
-        calls.append(cmd)
-        (tmp_path / "w" / "base.def").write_text("DEF")
-        return type("R", (), dict(returncode=0, stdout="", stderr=""))()
+
+def test_without_any_receipt_source_the_staged_layout_says_where_it_looked(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_RT_CURRENT", str(tmp_path / "no_rt"))
+    monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
+    k = planted_kit(tmp_path)
+    out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r (looked in" in out["die_pg_flow"][-1] and "no_rt" in out["die_pg_flow"][-1]
+
+
+# ---- the DEF step: a cut-short DEF never becomes evidence
+def fake_docker(def_text, done="WDEF_DONE comps 3 nets 2", rc=0, write=True):
+    def runner(cmd, **kw):
+        work = Path(cmd[cmd.index("-v", cmd.index("-v") + 1) + 1].split(":")[0])
+        if write:
+            (work / "base.def").write_text(def_text)
+        return type("R", (), dict(returncode=rc, stdout=done + "\n", stderr=""))()
+    return runner
+
+
+GOOD_DEF = "VERSION 5.8 ;\nDESIGN d ;\nCOMPONENTS 3 ;\n- a b + PLACED ( 0 0 ) N ;\n- c d + PLACED ( 0 0 ) N ;\n- e f + PLACED ( 0 0 ) N ;\nEND COMPONENTS\nNETS 2 ;\n- n1 ;\n- n2 ;\nEND NETS\nEND DESIGN\n"
+
+
+def odb_file(tmp_path, data=b"odb"):
+    p = tmp_path / "6_final.odb"
+    p.write_bytes(data)
+    return p
+
+
+def test_write_def_accepts_only_a_complete_def(tmp_path):
+    odb = odb_file(tmp_path)
+    w = lambda name, **kw: DPF.write_def(odb, tmp_path / name, "img", "docker", fake_docker(**kw))
+    assert w("ok", def_text=GOOD_DEF) == (True, "")
+    ok, why = w("cut", def_text=GOOD_DEF[:GOOD_DEF.index("END NETS")])
+    assert not ok and "END DESIGN" in why                                                            # rc 0, file exists, cut short: refused
+    ok, why = w("empty", def_text="")
+    assert not ok and "bytes" in why
+    ok, why = w("fewer", def_text=GOOD_DEF.replace("COMPONENTS 3 ;", "COMPONENTS 2 ;"))
+    assert not ok and "header says 2 components" in why
+    ok, why = w("nets", def_text=GOOD_DEF.replace("NETS 2 ;", "NETS 9 ;"))
+    assert not ok and "9 nets" in why
+    ok, why = w("nomarker", def_text=GOOD_DEF, done="")
+    assert not ok and "done marker" in why
+    ok, why = w("norc", def_text=GOOD_DEF, rc=3)
+    assert not ok and "rc 3" in why
+    ok, why = w("nofile", def_text=GOOD_DEF, write=False)
+    assert not ok and "no DEF" in why
+
+
+def test_write_def_command_reads_the_database_read_only_and_survives_a_multi_word_docker_and_a_symlink(tmp_path):
+    odb = odb_file(tmp_path)
+    link = tmp_path / "link.odb"
+    link.symlink_to(odb)
+    seen = []
+
+    def runner(cmd, **kw):
+        seen.append(cmd)
+        (tmp_path / "w" / "base.def").write_text(GOOD_DEF)
+        return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2\n", stderr=""))()
     (tmp_path / "w").mkdir()
-    assert DPF.write_def(odb, tmp_path / "w", "img", "docker", fake) == (True, "")
-    cmd = calls[0]
-    assert cmd[:3] == ["docker", "run", "--rm"] and "%s:/in:ro" % (tmp_path / "w" / "in") in cmd and "%s:/pg" % (tmp_path / "w") in cmd and "img" in cmd
-    assert (tmp_path / "w" / "in" / "base.odb").read_bytes() == b"odb" and "write_def /pg/base.def" in (tmp_path / "w" / "wdef.tcl").read_text()
-    assert DPF.write_def(odb, tmp_path / "w2", "img", "docker", lambda c, **k: type("R", (), dict(returncode=1, stdout="", stderr=""))()) == (False, "write_def failed (rc 1)")
+    assert DPF.write_def(link, tmp_path / "w", "img", "sudo -n docker", runner) == (True, "")
+    cmd = seen[0]
+    assert cmd[:5] == ["sudo", "-n", "docker", "run", "--rm"] and "%s:/in:ro" % (tmp_path / "w" / "in") in cmd and "%s:/pg" % (tmp_path / "w") in cmd
+    assert (tmp_path / "w" / "in" / "base.odb").read_bytes() == b"odb" and not (tmp_path / "w" / "in" / "base.odb").is_symlink()          # the real file, not the link
+    assert "write_def /pg/base.def" in (tmp_path / "w" / "wdef.tcl").read_text() and "WDEF_DONE comps" in (tmp_path / "w" / "wdef.tcl").read_text()
 
 
-def test_run_pic2_builds_the_recipe_command_and_installs_the_output(tmp_path, monkeypatch):
+def pic2_kit(tmp_path):
     k = planted_kit(tmp_path)
     (k / "stack13.lef").write_text("")
     (k / "freeze.json").write_text(json.dumps(dict(type="dsdv_slice_x")))
-    odb = tmp_path / "6_final.odb"
-    odb.write_bytes(b"odb")
+    return k
+
+
+def pic2_runner(ev_over=None, rc=0, write=True, def_text=GOOD_DEF):
+    ev = json.loads((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    ev.setdefault("def_stats", {"seg": 5, "via": 5, "srect": 5})
+    ev.update(ev_over or {})
     seen = []
 
     def fake(cmd, **kw):
         seen.append(cmd)
         if cmd[0] == "docker":
-            Path(cmd[cmd.index("-v") + 3].split(":")[0], "base.def").write_text("DEF")
-        else:
-            Path(cmd[-1]).write_text((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
-        return type("R", (), dict(returncode=0, stdout="", stderr=""))()
-    ok, why = DPF.run_pic2(base_result(), k, odb, "img", "docker", fake)
+            work = Path(cmd[cmd.index("-v", cmd.index("-v") + 1) + 1].split(":")[0])
+            (work / "base.def").write_text(def_text)
+            return type("R", (), dict(returncode=0, stdout="WDEF_DONE comps 3 nets 2\n", stderr=""))()
+        if write:
+            Path(cmd[-1]).write_text(json.dumps(ev))
+        return type("R", (), dict(returncode=rc, stdout="", stderr="boom"))()
+    fake.seen = seen
+    return fake
+
+
+def run_real(tmp_path, runner, res=None, data=b"odb", sha="auto"):
+    k = pic2_kit(tmp_path)
+    odb = odb_file(tmp_path, data)
+    r = dict(res or base_result(), odb_sha256=hashlib.sha256(data).hexdigest() if sha == "auto" else sha)
+    return k, DPF.run_pic2(r, k, odb, "img", "docker", runner)
+
+
+def test_run_pic2_builds_the_recipe_command_checks_everything_and_installs(tmp_path):
+    fake = pic2_runner(ev_over=dict(record_odb_sha256=hashlib.sha256(b"odb").hexdigest()))
+    k, (ok, why) = run_real(tmp_path, fake)
     assert ok, why
-    py = [c for c in seen if c[0] != "docker"][0]
+    py = [c for c in fake.seen if c[0] != "docker"][0]
     assert py[1:3] == ["-I", str(DPF.PIC2)] and py[4] == str(k / "stack13.lef") and py[5] == str(k / "macros") and py[7] == str(k / "kit_plan.json") and py[8] == "dsdv_slice_x" and py[9] == str(DPF.HERE)
-    assert (k / PGC.OBLIGATION_NAME).is_file() and not list(k.glob("dpgflow.*"))                     # the work dir is gone
+    assert (k / PGC.OBLIGATION_NAME).is_file() and not list(k.glob("dpgflow.*")) and not list(k.glob("*.tmp.*"))
+
+
+@pytest.mark.parametrize("name,kw,msg", [
+    ("pic2 rc", dict(rc=1), "pic2 failed (rc 1)"),
+    ("no output", dict(write=False), "pic2 wrote no evidence"),
+    ("other db", dict(ev_over=dict(record_odb_sha256="0" * 64)), "does not name the judged database"),
+    ("no db named", dict(ev_over=dict(record_odb_sha256=None)), "does not name the judged database"),
+    ("no routing read", dict(ev_over=dict(record_odb_sha256=hashlib.sha256(b"odb").hexdigest(), def_stats={"seg": 0, "via": 0, "srect": 0})), "read no routing"),
+    ("cut DEF", dict(def_text=GOOD_DEF[:GOOD_DEF.index("END NETS")]), "END DESIGN"),
+])
+def test_run_pic2_refuses_and_keeps_no_evidence(tmp_path, name, kw, msg):
+    kw = dict(kw)
+    kw.setdefault("ev_over", dict(record_odb_sha256=hashlib.sha256(b"odb").hexdigest()))
+    k, (ok, why) = run_real(tmp_path, pic2_runner(**kw))
+    assert not ok and msg in why, (name, why)
+    assert not (k / PGC.OBLIGATION_NAME).exists() and not list(k.glob("dpgflow.*"))
+
+
+def test_run_pic2_binds_the_evidence_to_the_database(tmp_path):
+    k, (ok, why) = run_real(tmp_path, pic2_runner(), sha=None)
+    assert not ok and "no database sha256" in why
+    k, (ok, why) = run_real(tmp_path / "b", pic2_runner(), sha="a" * 64) if (tmp_path / "b").mkdir() is None else (None, (0, 0))
+    assert not ok and "not the one the PG result judged" in why                                     # the database on disk is not the judged one
+
+
+def test_run_pic2_pins_the_pic2_sha_at_run_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(DPF, "PIC2_SHA256", "0" * 64)
+    k, (ok, why) = run_real(tmp_path, pic2_runner(ev_over=dict(record_odb_sha256=hashlib.sha256(b"odb").hexdigest())))
+    assert not ok and "not the reviewed file" in why
 
 
 def test_pic2_is_the_reviewed_file():
-    assert hashlib.sha256(DPF.PIC2.read_bytes()).hexdigest().startswith("fcebb1304a40")
+    assert hashlib.sha256(DPF.PIC2.read_bytes()).hexdigest() == DPF.PIC2_SHA256 and DPF.PIC2_SHA256.startswith("fcebb1304a40")
 
 
 def test_signoff_runs_the_flow_after_the_pg_check_and_ships_the_modules():
     import signoff as S
     src = (HERE / "signoff.py").read_text()
     assert "result = DPF.ensure_die_pg(result, disc.get(\"kit\"), disc.get(\"odb\"), image, docker)" in src
-    assert "die_pg_flow.py" in S.OPTIONAL_SIGNOFF_BUNDLE and "pic2.py" in S.OPTIONAL_SIGNOFF_BUNDLE
+    assert {"die_pg_flow.py", "pic2.py", "die_pg_stack14.py"} <= set(S.OPTIONAL_SIGNOFF_BUNDLE)
 
 
 def test_obligations_that_name_no_macro_are_not_treated_as_covered(tmp_path):
@@ -221,3 +398,43 @@ def test_obligations_that_name_no_macro_are_not_treated_as_covered(tmp_path):
         o["macro_instances"] = []
     out = flow(tmp_path, k, res=res, writer=lambda *a: 1 / 0)
     assert "no macro instance named" in out["die_pg_flow"][-1] and not (k / PGC.OBLIGATION_NAME).exists()
+
+
+def test_a_def_without_its_headers_is_refused(tmp_path):
+    odb = odb_file(tmp_path)
+    txt = GOOD_DEF.replace("COMPONENTS 3 ;", "COMPONENTS_X").replace("NETS 2 ;", "NETS_X")
+    ok, why = DPF.write_def(odb, tmp_path / "nh", "img", "docker", fake_docker(txt))
+    assert not ok and "no COMPONENTS / NETS header" in why
+
+
+def test_the_first_receipt_source_wins_and_the_tool_dir_is_a_source(tmp_path, monkeypatch):
+    flat = tmp_path / "flat"
+    (flat / "supply_join").mkdir(parents=True)
+    rt = tmp_path / "rt" / "tools" / "die_plan" / "supply_join"
+    rt.mkdir(parents=True)
+    (flat / "supply_join" / "r.json").write_text('{"from": "tool dir"}')
+    (rt / "r.json").write_text('{"from": "rt"}')
+    (rt / "only_rt.json").write_text('{"from": "rt only"}')
+    monkeypatch.setattr(DPF, "HERE", flat)
+    monkeypatch.setenv("OT_RT_CURRENT", str(tmp_path / "rt"))
+    k = tmp_path / "kit"
+    k.mkdir()
+    copied, kept = DPF.stage_receipts(k)
+    assert sorted(copied) == ["only_rt.json", "r.json"] and not kept
+    assert json.loads((k / "supply_join" / "r.json").read_text()) == {"from": "tool dir"}            # the first source of a name wins
+    assert json.loads((k / "supply_join" / "only_rt.json").read_text()) == {"from": "rt only"}
+
+
+def test_run_pg_connectivity_really_calls_the_flow_on_a_fresh_result_and_not_on_a_stale_one(tmp_path, monkeypatch):
+    import signoff as S
+    calls = []
+    fresh = dict(base_result(), tcl_sha256=S.PG_CONNECTIVITY_TCL_SHA256)
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(fresh))
+    monkeypatch.setattr(DPF, "ensure_die_pg", lambda res, kit, odb, image, docker="docker": calls.append((kit, odb, image, docker)) or dict(res, verdict="MARK"))
+    disc = {"odb": "/x/6_final.odb", "base": "b", "kit": "/k"}
+    out = S.run_pg_connectivity(disc, tmp_path, "IMG", "dk")
+    assert calls == [("/k", "/x/6_final.odb", "IMG", "dk")] and out["verdict"] == "MARK"          # the flow's answer is the record's PG result
+    calls.clear()
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(fresh, tcl_sha256="0" * 64))
+    out = S.run_pg_connectivity(disc, tmp_path, "IMG", "dk")
+    assert calls == [] and out.get("stale_extractor")                                                 # a stale extractor never reaches the flow
