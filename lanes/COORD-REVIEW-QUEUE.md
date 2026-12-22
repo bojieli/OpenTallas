@@ -89037,3 +89037,5 @@ intel3: ok
 - 2026-12-21 22:00 PST FLEET epyc8 disk 22:00 PST: 98% used, 190 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 22:00 PST trend: epyc10 scratch2 589345 MB (floor 50 GB), epyc14 scratch2 1150211 MB (floor 150 GB).
 - OPS-LANE 22:01 PST trend: intel3 scratch2 570921 MB.
+- OPS-LANE 22:05 PST epyc13 canary 256 MB dsync: .309253212 s
+- 2026-12-21 22:05 PST HOST-REPORT 2026-12-21 22:05 | tolera L10.69/112 units0 free163G | loved- L7.45/96 units5 free3488G | outgoi L6.02/96 units15 free190G | renewe L53.06/96 units41 free1149G | civil- L15.52/96 units19 free571G | mighty L7.08/96 units35 free1637G | exact- L7.12/96 units18 free1124G | helped L18.68/112 units15 free558G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
