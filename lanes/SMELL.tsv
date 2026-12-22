@@ -8341,3 +8341,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797960604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/passes/cbf_q11/p2	?	cbf_q11	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797960604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/passes/cbn_q00__cld7bf7197/p2	?	cbn_q00__cld7bf7197	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797960604	/srv/opentallas-scratch2/claude/ITER-WATCH/iq_route/gen	?	iq_route	5_2_route	DRT	fell < 70 % from iteration 3 to 6: 1362 -> 600	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/ITER-WATCH/iq_route/DO_NOT_COUNT	ITER-WATCH
+1797961504	/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/t4att10_gp01	?	t4att10_gp01	3_5_place_dp	SILENT	log silent 1.0 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/t4att10_gp01/DO_NOT_COUNT	M11-SVC-HI
+1797961504	/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/t6_spread/gen/dsdv_slice_c1x_C__t6	?	dsdv_slice_c1x_C__t6	sdc_lint	SILENT	log silent 1.1 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/t6_spread/gen/dsdv_slice_c1x_C__t6/DO_NOT_COUNT	S81-DSDV-LIVE
