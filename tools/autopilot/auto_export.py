@@ -1054,7 +1054,9 @@ def unit(so, hint=None, counted=False, scan_hold=False):
             try: j = json.load(open(q))
             except (OSError, ValueError): continue
             cands.append(j.get("drc_truth") if isinstance(j, dict) and isinstance(j.get("drc_truth"), dict) else j)
-    o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error")) for t in cands if isinstance(t, dict)]
+    # LOAD-BOX 12-22: a record made with the load-box rule (drc_truth OT_DRC_TRUTH_LOAD_BOX=1) says so; export_gate does not take it as measured
+    o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error"),
+                           **({"load_box": True} if ("load_box" in t or "class_l" in t) else {})) for t in cands if isinstance(t, dict)]
     nl_sha, nl_cnt = [], []
     for q in sorted(set(glob.glob(os.path.join(sod, "lec.json")) + [x for kk in (inp.get("kit"),) if kk for pat in ("lec_routed*", "lec") for x in glob.glob(os.path.join(kk, pat, "lec.json"))]))[:8]:
         try: j = json.load(open(q))
