@@ -7749,3 +7749,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 746 / 1007 | 21 | 43.41 / 112 | ? / ? | -
   intel2 | 948 / 1007 | 264 | 7.40 / 112 | ? / ? | -
 - 2026-12-22 15:02 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 51.064855180 s (samples 69.751433136,33.352704147,51.064855180, io PSI avg10/avg60 16.64 16.38) at 23:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-22 15:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-PIPE-RTL on epyc14 wrote 62 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
