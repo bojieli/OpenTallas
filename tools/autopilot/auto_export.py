@@ -64,6 +64,9 @@ RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 0))   # OWNER 12-06: expo
 # and never blocks the row or the count.  OT_RTX_SMALL_FIRST=0 restores the old all-or-nothing copy.
 RTX_WORKERS = int(os.environ.get('OT_RTX_WORKERS', 4))
 SMALL_FIRST = os.environ.get('OT_RTX_SMALL_FIRST', '1') != '0'
+# TOOLFIX-E 12-21 (R94 item 25): the kit binding files.  The four small ones travel with the signoff json; kit_plan.json (a copy of the whole die plan, 9-300 MB) is rtx-only BULK and
+# its path, size and sha256 are recorded in the AGIdock MANIFEST.json.  The files the probe ADDS to the record (u['kit_binding_files']; not those main already carried) are best effort
+# after the INDEX row: they are live kit files, edited or removed while a unit is pending.
 BULK_SUFFIX = ('.odb', '.def', '.spef', '.v', '.gds', '.lib', '.lef', '.gz', '.zst', '.rpt', '.log', '.png', '.svg', '.webp')
 LOST_FILE = os.environ.get('OT_RTX_LOST', os.path.join(os.path.expanduser('~'), '.local/state/ot-auto-export/pending_lost.txt'))
 
@@ -78,7 +81,52 @@ def host_tar(d, fs):
 
 
 def is_bulk(name):
-    return os.path.basename(name).lower().endswith(BULK_SUFFIX)
+    return os.path.basename(name).lower().endswith(BULK_SUFFIX) or os.path.basename(name) == 'kit_plan.json'
+
+
+def kit_binding_strict(environ=None):
+    """OT_EXPORT_KIT_BINDING read on the HUB (the build hosts never see the drain's environment; probe_script() substitutes it): '1' or 'true' (any case) = strict, anything else = the default (listing).
+    A typo is silently the default; documented in the PR."""
+    return str((os.environ if environ is None else environ).get('OT_EXPORT_KIT_BINDING', '')).strip().lower() in ('1', 'true')
+
+
+def deferred_binding(u):
+    """the kit binding files this unit's probe ADDED to the record (u['kit_binding_files']): best effort, after the INDEX row.  A file that was already a record file on main (inputs.sdc,
+    a sign-off-dir json) stays verified before the row, wherever its name is on the binding list"""
+    return set(u.get('kit_binding_files') or ())
+
+
+def sha_mismatches(shas, bulk_files, check_dir, stored=None):
+    """the files of a pulled unit whose stored sha differs from the hub's.  Exactly the deferred files (bulk_files: the groups copied after the INDEX row) are not counted; every other
+    file, including a database that is not deferred (small-first off, stage_only), is compared"""
+    stored = stored or stored_sha
+    deferred = {f for fs in bulk_files.values() for f in fs}
+    return [f for f, s_ in shas.items() if f not in deferred and stored(check_dir, f) != s_]
+
+
+def said_once(L, record, now=None):
+    """True the first time a record is named in the KIT-BINDING ledger (L['kit_binding_said'], bounded like lane_hold_said: entries older than LANE_HOLD_SAY_S are dropped)"""
+    now = time.time() if now is None else now
+    said = L.setdefault('kit_binding_said', {})
+    for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:
+        del said[k_]
+    if record in said:
+        return False
+    said[record] = now
+    return True
+
+
+def binding_note(L, u, die, el):
+    """the one KIT-BINDING log line of a unit (once per record, kept in the ledger), or None.  'kit gone' when its directory does not exist (a sealed job's sandbox path)"""
+    miss, over = u.get('kit_binding_missing') or [], u.get('kit_binding_over_cap') or []
+    if not (miss or over or u.get('kit_binding_fail')):
+        return None
+    if not said_once(L, u.get('record')):
+        return None
+    if u.get('kit_gone'):
+        return 'KIT-BINDING %s/%s: kit gone (%s); its binding files are not archived with the record; export not blocked' % (die, el, u.get('kit_gone'))
+    return 'KIT-BINDING %s/%s: kit files not archived with the record (missing: %s; over the small-file cap: %s); export %s' % (
+        die, el, ', '.join(miss) or '-', ', '.join(over) or '-', 'REFUSED (OT_EXPORT_KIT_BINDING strict)' if u.get('kit_binding_fail') else 'not blocked (OT_EXPORT_KIT_BINDING=1 makes it strict)')
 
 
 def source_missing(host, files, timeout=60):
@@ -474,6 +522,11 @@ def skip_note(L, u, now=None):
             return None
         said[u['record']] = now
         return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
+    if u.get('kit_binding_fail') and isinstance(u.get('record'), str):
+        # a strict refusal returns before the die / element are known: name the unit by host and path, once per record
+        if not said_once(L, u['record'], now):
+            return None
+        return 'KIT-BINDING %s %s:%s skipped (strict, OT_EXPORT_KIT_BINDING): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u.get('err'))
     if u.get('via') == 'spool':
         return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
     return None
@@ -760,6 +813,37 @@ def unit(so, hint=None, counted=False, scan_hold=False):
                 dn[:] = [d for d in dn if d not in ("objects", ".git", "__pycache__")] if dp.count("/") - r.count("/") < 4 else []
                 if "1_synth.v" in fn:
                     files.append((dp, "1_synth.v")); have_f.add("1_synth.v"); break
+    # TOOLFIX-E 12-21 (R94 item 25): a signed record must carry what the frozen ECO recipe needs once the kit directory is cleaned: constraint.sdc, sdc_lint.json, the kit's
+    # config.mk and the plan binding (kit_env_provenance.json, kit_plan.json).  The four small ones (under 20 MB) go to the AGIdock record dir with the signoff json.  kit_plan.json
+    # is a copy of the whole die plan (9-300 MB): it is listed as rtx-only bulk (any size) and its path and size are in o["kit_plan"] (sha256 comes with the hash step; the AGIdock
+    # MANIFEST.json records all three).  A small file over the cap is "over cap", never "missing".  Missing files are LISTED (kit_binding_missing; the drain logs one KIT-BINDING line)
+    # and never block the export (OWNER: export never blocks waves).  Strict (KIT_BINDING_STRICT, the hub's OT_EXPORT_KIT_BINDING substituted by probe_script()): a signed export whose kit
+    # directory is still there but lacks a file FAILS (err, printed by a scan).
+    kb_missing, kb_over, kb_added = [], [], []
+    for f in ("constraint.sdc", "sdc_lint.json", "config.mk", "kit_plan.json", "kit_env_provenance.json"):
+        if f in have_f:
+            if f == "kit_plan.json":
+                d0 = next(x[0] for x in files if x[1] == f); o["kit_plan"] = dict(path=os.path.join(d0, f), size=os.path.getsize(os.path.join(d0, f)))
+            continue
+        for r in [x for x in (inp.get("kit"), sod, inp.get("base"), dbd) if x and os.path.isdir(x)]:
+            q = os.path.join(r, f)
+            if not os.path.isfile(q):
+                continue
+            if f == "kit_plan.json":
+                files.append((r, f)); have_f.add(f); kb_added.append(f); o["kit_plan"] = dict(path=q, size=os.path.getsize(q)); break
+            if os.path.getsize(q) < 20 << 20:
+                files.append((r, f)); have_f.add(f); kb_added.append(f); break
+            kb_over.append(f); break
+        else:
+            kb_missing.append(f)
+    o["kit_binding_missing"] = kb_missing
+    o["kit_binding_over_cap"] = kb_over
+    o["kit_binding_files"] = kb_added          # only these are best effort in the pull and on AGIdock: files already in the record on main stay verified
+    if inp.get("kit") and not os.path.isdir(inp["kit"]):
+        o["kit_gone"] = str(inp["kit"])
+    if kb_missing and not tier and inp.get("kit") and os.path.isdir(inp["kit"]) and KIT_BINDING_STRICT:
+        o["kit_binding_fail"] = True      # a scan prints an errored unit only when it is lane-held or this: the drain then logs the skip with its reason
+        o["err"] = "kit binding files missing (the frozen ECO recipe cannot repair this unit once the kit is cleaned): " + ", ".join(kb_missing); return o
     # LEC-R2 11-26 (P-LEC-PROOF-GAP sub-cause routed-LEC-not-exported; sle_hc0 cl38badc56 1a425d2f175f: its routed EQUIVALENT lec.json sat in the kit as
     # lec_routed_relec1122/lec.json, was never copied, and the count audit read MISSING / AT-RISK): the newest EQUIVALENT routed lec.json of the kit travels with the
     # record as lec.json (the name export_restore reads), unless the sign-off directory already carries one.  Same acceptance as kit_wave pp: verdict EQUIVALENT, not older
@@ -957,7 +1041,7 @@ elif mode == "scan":
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
         u = unit(so, scan_hold=True)
-        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
+        if "err" not in u or u.get("lane_hold") or u.get("kit_binding_fail"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
@@ -1121,9 +1205,10 @@ elif mode == "refusal":
         os.replace(tmp, os.path.join(os.path.dirname(so), "REFUSED-COUNTED-NAME.txt"))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
+PROBE_STRICT_LINE = 'KIT_BINDING_STRICT = False   # TOOLFIX-E: replaced by the hub OT_EXPORT_KIT_BINDING in probe_script()\n'
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
 PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_check) + inspect.getsource(routed_tier_pass)
-                      + inspect.getsource(CL) + PROBE_LIFT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
+                      + inspect.getsource(CL) + PROBE_LIFT_LINE + PROBE_STRICT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
                       + inspect.getsource(marker_defect), 1)
 
 
@@ -1136,7 +1221,7 @@ def probe_script_cached(ttl=60.0):
     return _PROBE_SCRIPT[1]
 
 
-def probe_script(lift=None):
+def probe_script(lift=None, strict=None):
     """PROBE with the hub's lanes/CODEX-DNC-LIFT.tsv rows (sha, unit, line) in it: the build hosts have no copy of the lift file, so the hub sends
     it with the script (stdin; too large for an argument).  No readable lift file -> no rows -> a Codex marker blocks as before."""
     found = lift is not None
@@ -1145,7 +1230,8 @@ def probe_script(lift=None):
         found = lift is not None
         lift = lift or {}
     rows = {k: dict(sha=k, unit=v.get('unit', ''), line=v.get('line')) for k, v in lift.items()}
-    return PROBE.replace(PROBE_LIFT_LINE, 'CODEX_LIFT = json.loads(%r)\nCODEX_LIFT_HUB = %r\n' % (json.dumps(rows, separators=(',', ':')), bool(found)), 1)
+    script = PROBE.replace(PROBE_LIFT_LINE, 'CODEX_LIFT = json.loads(%r)\nCODEX_LIFT_HUB = %r\n' % (json.dumps(rows, separators=(',', ':')), bool(found)), 1)
+    return script.replace(PROBE_STRICT_LINE, 'KIT_BINDING_STRICT = %r\n' % bool(kit_binding_strict() if strict is None else strict), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
@@ -1477,7 +1563,7 @@ def save_ledger(L):
     os.replace(tmp, p)
     pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes', 'superseded_die', 'codex_lift') if x in u})
+                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes', 'superseded_die', 'codex_lift', 'kit_binding_files') if x in u})
             for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
@@ -1510,9 +1596,25 @@ def lec_index_row(u):
     return '\t'.join([u['record'], u['odb_sha'], sha, l.get('verdict', ''), str(cp), l.get('identity', ''), l.get('src', '')]) + '\n'
 
 
+def log_binding_note(L, u, die, el):
+    """the drain's KIT-BINDING line (once per record): the unit's missing / over-cap / refused kit binding files, or nothing"""
+    note = binding_note(L, u, die, el)
+    if note:
+        say(note)
+    return note
+
+
+def binding_manifest(u):
+    """the plan binding in the AGIdock MANIFEST.json: path, size and sha256 of kit_plan.json (rtx-only bulk), the files not archived and those over the small-file cap"""
+    kp = u.get('kit_plan') or {}
+    sha = (u.get('shas') or {}).get('kit_plan.json')
+    return dict(kit_plan=dict(path=kp.get('path'), size=(u.get('sizes') or {}).get('kit_plan.json', kp.get('size')), sha256=sha) if kp else None,
+                missing=u.get('kit_binding_missing') or [], over_cap=u.get('kit_binding_over_cap') or [], kit_gone=u.get('kit_gone'))
+
+
 def meta_files(u):
     """the AGIdock share of a unit: the sign-off json (not the 6_final.* DB files)."""
-    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and not f.endswith('.spef') and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
+    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and f != 'kit_plan.json' and not f.endswith('.spef') and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
 
 
 def export_agi_meta(u):
@@ -1526,7 +1628,10 @@ def export_agi_meta(u):
     mk = agi('mkdir -p %s/display' % shlex.quote(part))
     if mk.returncode:
         return 'mkdir failed: %s' % mk.stderr[-200:]
-    for files, sub in ((meta_files(u), ''), ([tuple(x) for x in u.get('display') or ()], '/display')):
+    soft_names = deferred_binding(u)
+    core = [(d, f) for d, f in meta_files(u) if f not in soft_names]
+    binding = [(d, f) for d, f in meta_files(u) if f in soft_names]
+    for files, sub, soft in ((core, '', False), ([tuple(x) for x in u.get('display') or ()], '/display', False), (binding, '', True)):
         groups = collections.OrderedDict()
         for d, f in files:
             groups.setdefault(d, []).append(f)
@@ -1538,15 +1643,18 @@ def export_agi_meta(u):
             src.stdout.close()
             src.wait()
             if src.returncode or dst.returncode:
+                if soft:      # the kit binding files are live kit files: a vanished or unreadable one is a warning, the record still lands
+                    say('KIT-BINDING %s/%s: binding files not streamed to AGIdock (%s): %s' % (u['die'], u['unit'], d, ', '.join(fs)))
+                    continue
                 return 'stream failed host rc %s agi rc %s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
     manifest = dict(schema='opentallas.auto_export.manifest.v1', split='full record on rtx-pro only (OWNER 11-18)', die=u['die'],
                     element=u['element'], unit=u['unit'], record=u['record'], host=u['host'], signoff=u['signoff'],
                     rtx_dir='%s/%s' % (RTX_ROOT, k), odb_sha256=u['odb_sha'], odb_size=u['odb_size'], files=u['shas'],
-                    sizes=u.get('sizes'), display=u.get('display_shas'))
+                    sizes=u.get('sizes'), display=u.get('display_shas'), kit_binding=binding_manifest(u))
     w = agi('cat > %s/MANIFEST.json' % shlex.quote(part), input=json.dumps(manifest, indent=1) + '\n')
     if w.returncode:
         return 'MANIFEST write failed: %s' % w.stderr[-200:]
-    want = {f: u['shas'][f] for _, f in meta_files(u)}
+    want = {f: u['shas'][f] for _, f in core}
     want.update({'display/' + f: s_ for f, s_ in (u.get('display_shas') or {}).items()})
     if want:
         v = agi('cd %s && sha256sum %s' % (shlex.quote(part), ' '.join(shlex.quote(f) for f in want)), timeout=3600)
@@ -1554,6 +1662,13 @@ def export_agi_meta(u):
         bad = [f for f, s_ in want.items() if got.get(f) != s_]
         if bad:
             return 'sha mismatch on AGIdock: %s' % bad[:5]
+    soft_bad = []                      # best effort: an edited binding file (changed since the hub hashed it) is listed, never refused
+    for _, f in binding:
+        r_ = agi('cd %s && sha256sum %s' % (shlex.quote(part), shlex.quote(f)), timeout=600)
+        if (r_.stdout.split() or [''])[0] != (u.get('shas') or {}).get(f):
+            soft_bad.append(f)
+    if soft_bad:
+        say('KIT-BINDING %s/%s: binding files differ from the hashed ones or are missing on AGIdock (record kept): %s' % (u['die'], u['unit'], ', '.join(soft_bad)))
     mv = agi('test -e %s || mv -T %s %s && test -d %s' % ((shlex.quote(dest),) + (shlex.quote(part), shlex.quote(dest), shlex.quote(dest))))
     return None if mv.returncode == 0 else 'rename failed: %s' % mv.stderr[-200:]
 
@@ -2315,6 +2430,9 @@ def evidence_backfill(L, budget_s=1500):
             say('evidence %s: %s' % (k, e))
             continue
         fl = [tuple(x) for x in ev.get('files') or ()]
+        if not fl and ev.get('kit_binding_fail'):
+            say('evidence %s: strict kit binding refusal (%s); retried next run' % (k, ev.get('err')))
+            continue
         if not fl:
             u['ev_none'] = ev.get('err') or 'no kit evidence on host'
             continue
@@ -2901,6 +3019,16 @@ def send_rtx_verified(hub, report=None):
         return False
 
 
+def drop_unreadable_binding(u, hs):
+    """the kit binding files the host could not hash (unreadable, removed or edited into an error since the probe) leave u['files'] and are listed in u['kit_binding_missing'];
+    a core file of the record is left for unreadable() to refuse as before.  -> the dropped (dir, name) pairs"""
+    soft = [(d, f) for d, f in u['files'] if f in deferred_binding(u) and (hs.get(os.path.join(d, f)) or [None])[0] is None]
+    if soft:
+        u['files'] = [x for x in u['files'] if x not in soft]
+        u['kit_binding_missing'] = sorted(set(u.get('kit_binding_missing') or []) | {f for _, f in soft})
+    return soft
+
+
 def unreadable(files, hs):
     """-> '' or 'path: reason' of the first record file the host could not hash (probe value [None, reason])"""
     for d, f in files:
@@ -3109,6 +3237,7 @@ def drain(a):
         except Exception as e:
             say('hash %s: %s' % (u['odb'], e))
             return
+        drop_unreadable_binding(u, hs)      # TOOLFIX-E: unreadable / vanished kit binding files are listed and dropped, the unit exports without them
         bad = unreadable(u['files'], hs)
         if bad:       # COUNT-11 12-03: one vanished file made the size sum raise TypeError and killed the whole drain
             say('hash %s: unreadable, unit left for the next run: %s' % (u['odb'], bad))
@@ -3206,6 +3335,7 @@ def drain(a):
                 return
             u.update(tier='ROUTED', drc_router=u.get('drc_count') if u.get('drc_count') is not None else u.get('drc'), drc_gate=mark)
             say('export-gate %s/%s: %s, exported as ROUTED, not signed' % (die, el, mark))
+        log_binding_note(L, u, die, el)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas,
                  unit='%s__ax_%s' % (el, osha[:10]) + ('__r%s' % u['record'][:10] if u.get('supersedes') else ''),
                  src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s%s' % (
@@ -3429,10 +3559,10 @@ def rtx_pull(a):
         needs_copy = not os.path.exists(dest)
         small_first = SMALL_FIRST and u.get('mode') == 'host' and not u.get('stage_only')
         bulk_files = collections.OrderedDict()           # small-first: bulk files copied after the INDEX row (best effort)
-        if small_first:
-            for d, f in u['files']:
-                if is_bulk(f):
-                    bulk_files.setdefault(d, []).append(f)
+        soft_names = deferred_binding(u)
+        for d, f in u['files']:
+            if (small_first and is_bulk(f)) or (u.get('mode') == 'host' and f in soft_names):
+                bulk_files.setdefault(d, []).append(f)
         if k in pending_lost():
             if needs_copy:
                 say('PENDING-LOST %s (record kept, no retry)' % k)
@@ -3471,7 +3601,7 @@ def rtx_pull(a):
                 err = None
                 groups = collections.OrderedDict()
                 for d, f in u['files']:
-                    if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)):
+                    if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)) and not (u.get('mode') == 'host' and f in soft_names):
                         groups.setdefault(d, []).append(f)
                 for d, fs in groups.items():
                     src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)],
@@ -3499,14 +3629,14 @@ def rtx_pull(a):
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
                     return
         check_dir = part if needs_copy else dest
-        bad = [f for f, s in u['shas'].items() if not (bulk_files and is_bulk(f)) and stored_sha(check_dir, f) != s]
+        bad = sha_mismatches(u['shas'], bulk_files, check_dir)
         if bad:
             say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
             return
         if needs_copy:
             os.rename(part, dest)
-        if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
+        if u.get('stage_only'):           # archive full: the copy verified up to the deferred kit binding files (they follow when the unit is indexed) is kept here, no INDEX row and no report yet
             say('rtx staged %s (archive full)' % k)
             return
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
@@ -3526,8 +3656,13 @@ def rtx_pull(a):
                 fs = [f for f in fs if stored_sha(dest, f) != u['shas'][f]]
                 if not fs:
                     continue
-            err = copy_bulk(u['host'], d, fs, dest)
-            say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
+            # the kit binding files are a group of their own, tried once: a vanished one must not make the database group stream three times
+            main, soft = [f for f in fs if f not in soft_names], [f for f in fs if f in soft_names]
+            for part_files, tries in ((main, 3), (soft, 1)):
+                if not part_files:
+                    continue
+                err = copy_bulk(u['host'], d, part_files, dest, tries=tries)
+                say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
 
     pending.sort(key=lambda x: x.get('bytes', 0))          # small units first (an INDEX row never waits behind a big unit's bulk)
     def safe_pull(u):
