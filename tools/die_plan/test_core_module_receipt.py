@@ -176,12 +176,17 @@ def test_generated_core_file_check_is_red_when_stale(tmp_path):
 
 
 def test_every_su_lane_cut_file_instantiates_the_core_specific_leaf_and_none_the_shared_one():
-    files = sorted((REPO / "rtl/physical").glob("qfd_qc_su_lane_*.sv"))
-    assert len(files) == 24
+    files = sorted((REPO / "rtl/physical").glob("qfd_qc_su_lane_w_*.sv"))     # west only: no east core is built, bound QC top 5fcb4ec5 has none
+    assert len(files) == 16
     for f in files:
         t = f.read_text()
         assert len(re.findall(r"(?m)^    ot_qc_su_qfd_dv_s5_lrly u_u_lrly\d", t)) == 1, f.name
         assert not re.search(r"(?m)^    qfd_dv_s5_lrly ", t), f.name
+
+
+def test_east_cut_files_are_left_alone():
+    for f in (REPO / "rtl/physical").glob("qfd_qc_su_lane_e_*.sv"):
+        assert "ot_qc_su_qfd_dv_s5_lrly" not in f.read_text(), f.name
 
 
 def test_new_kits_are_unpatched_and_the_counted_patches_are_kept_for_the_receipt():
