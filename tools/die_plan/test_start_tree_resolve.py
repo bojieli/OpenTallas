@@ -627,3 +627,19 @@ def test_start_part_regions_one_definition():
     assert R.start_part_regions(plan, regions) == ["ctl", "lep0N"]
     plan["clock"]["landing_network"]["start_tree"]["uses"].append({"part": "lep0N_w", "pin": "cland_tstart_in"})
     assert R.start_part_regions(plan, regions) == ["ctl", "lep0N", "lep0N_w"]
+
+
+def test_strap_agree_gate_stops_or_records(tmp_path, monkeypatch):
+    import count_align_bind as B
+    plan = {"clock": {"landing_network": {"count_aligned_cycles": {"p": 3}}}}
+    side = {"count_aligned": {"ports": {"p": {"sched_lat": 3}}}}
+    top = tmp_path / "top.json"
+    top.write_text(json.dumps({"count_straps": {"instances": {"a": {"values": {"k": 7}}}}}))
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 7}}}})
+    assert R.strap_agree_gate(side, plan, str(top), None)["status"] == "PASS"
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 8}}}})
+    with pytest.raises(R.ResolveError, match="STRAP-AGREE"):
+        R.strap_agree_gate(side, plan, str(top), None)
+    with pytest.raises(R.ResolveError, match="required"):
+        R.strap_agree_gate(side, plan, None, None)
+    assert R.strap_agree_gate(side, plan, None, "test")["reason"] == "test"

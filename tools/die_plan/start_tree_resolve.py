@@ -1166,6 +1166,24 @@ def start_part_regions(raw_plan, regions):
     capture = {u["part"] for u in raw_plan["clock"]["landing_network"]["start_tree"]["uses"] if u["pin"] == PIN_IN}
     return sorted(x for x, v in regions.items() if not x.startswith("st:") and v.get("origin_part", x) in capture)
 
+
+def strap_agree_gate(side, raw_plan, top_path, waive):
+    """STRAP-AGREE (COORD 12-22): the sidecar this solve reads and the bound top's straps must come from one bind
+    (strap_sidecar_agree); any difference stops the solve.  --strap-check-waive REASON is the only way around and goes into
+    report.json."""
+    if waive:
+        return dict(status="WAIVED", reason=waive)
+    if not top_path:
+        raise ResolveError("STRAP-AGREE: --top-straps (the bound top's gen_clock_landings.json) is required "
+                           "(or --strap-check-waive REASON, recorded in the report)")
+    import strap_sidecar_agree as G
+    r = G.check(side, raw_plan, json.loads(Path(top_path).read_text()))
+    rec = dict(status="PASS", top=str(top_path), instances=r["instances"], ports=r["ports"])
+    if r["instance_diffs"] or r["cycle_diffs"]:
+        raise ResolveError(f"STRAP-AGREE: {len(r['instance_diffs'])} strap instances and {len(r['cycle_diffs'])} cycle rows "
+                           f"differ between the sidecar and the bound top, e.g. {(r['instance_diffs'] or r['cycle_diffs'])[0]}")
+    return rec
+
 def run(a):
     global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
@@ -1177,6 +1195,7 @@ def run(a):
     path = Path(a.plan)
     raw = S.load(path)
     side = json.loads(Path(a.sidecar).read_text())
+    strap_record = strap_agree_gate(side, raw, getattr(a, "top_straps", None), getattr(a, "strap_check_waive", None))
     stages = json.loads(Path(a.stages).read_text())
     base = copy.deepcopy(raw)
     if "provider" in base["clock"]["landing_network"]["start_tree"]:
@@ -1296,7 +1315,7 @@ def run(a):
             s["pad"] for s in doc["stages"]).items())), relay_stages=sum("@y" in s["region"] for s in doc["stages"]),
         final_split_stages=sum("@f" in s["region"] for s in doc["stages"]),
         part_start_cycle_added={"all_parts": D},
-        falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window, partial_freeze=changes,
+        falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window, partial_freeze=changes, strap_sidecar_check=strap_record,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
         bay_maps=sorted(set(bays) | set(getattr(bays, "seen", ()))) if bays is not None else [],
         bay_map_reads=getattr(bays, "reads", None), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
@@ -1326,6 +1345,9 @@ def main(argv=None):
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
     r.add_argument("--bay-maps", metavar="DIR", help="directory of <type>.json.gz bay maps, read when a type is first needed (instead of --bays)")
     r.add_argument("--bay-maps-keep", type=int, default=0, metavar="N", help="with --bay-maps: hold at most N maps in memory (0 = all)")
+    r.add_argument("--top-straps", help="STRAP-AGREE (required): gen_clock_landings.json of the bound top; its count straps and the "
+                   "plan cycles must equal the sidecar's or the solve stops")
+    r.add_argument("--strap-check-waive", metavar="REASON", help="STRAP-AGREE: skip, with a reason that is written to report.json")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")
