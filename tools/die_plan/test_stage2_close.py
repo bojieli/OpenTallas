@@ -209,12 +209,29 @@ def test_queue_lets_the_kit_go_on_a_full_disk(tmp_path):
     (base / "6_final.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": "0", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
-    assert r.returncode == 4 and "gives the kit up" in r.stdout and not (tmp_path / "heavy.txt").exists()
+                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "FAKE_DF_AVAIL_GB": "10"})
+    assert r.returncode == 4 and "STAGE2-QUEUE-DISK-FREE" in r.stdout and "10 GB free" in r.stdout and not (tmp_path / "heavy.txt").exists()
 
 
-# the queue lets a kit go on a full disk (test_queue_lets_the_kit_go_on_a_full_disk, df of the kit >= 85 %): the tests about memory and slots must not depend on the disk of the machine they run on
-DISK_OFF = "101"
+def test_queue_keeps_a_waiting_kit_on_a_99_percent_full_disk_with_much_free_space(tmp_path):
+    import time
+    b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0, "avail_gb": 10}')      # no memory: the kit waits
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+
+    def run(n, **extra):
+        kit = tmp_path / ("k%d" % n)                                                  # one kit name each: a second holder of a name is dropped as a duplicate
+        base = kit / "run" / "results" / "asap7" / ("dp_x%d" % n) / "base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_bytes(b"x")
+        p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True, env=dict(env, **extra))
+        time.sleep(3)
+        rc = p.poll()
+        p.kill()
+        p.wait()
+        return rc
+    assert run(1, FAKE_DF_AVAIL_GB="500") is None and run(2, FAKE_DF_AVAIL_GB="40") is None and run(3, FAKE_DF_AVAIL_GB="100000") is None   # waits
+    assert run(4, FAKE_DF_AVAIL_GB="39") == 4                                          # under 40 GB free: given up
+    assert run(5, FAKE_DF_AVAIL_GB="500", OT_STAGE2_DISK_FREE_GB="1000") == 4          # the threshold is the variable
 
 
 def _fake_tools(tmp_path, free_json):
@@ -223,6 +240,8 @@ def _fake_tools(tmp_path, free_json):
     (b / "ot-heavy-reconcile").write_text("#!/bin/bash\ncat %s\n" % (tmp_path / "free.json"))
     (tmp_path / "free.json").write_text(free_json)
     (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY $OT_HEAVY_STAGE $*" > %s\nexit 7\n' % (tmp_path / "heavy.txt"))
+    # the disk guard reads `df`: a fake one, 99 % full with FAKE_DF_AVAIL_GB (default 500) GB free, so no test depends on the disk of the machine it runs on
+    (b / "df").write_text('#!/bin/bash\necho "Avail"\necho "${FAKE_DF_AVAIL_GB:-500}G"\n')
     for f in b.iterdir():
         f.chmod(0o755)
     return b
@@ -235,7 +254,7 @@ def test_queue_runs_when_the_host_has_no_waiter(tmp_path):
     (base / "6_final.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60, "avail_gb": 500}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit), "48", "8"], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
+                       env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
     assert r.returncode == 7 and "dp_x starts" in r.stdout and "stage2_close exit 7" in r.stdout
     h = (tmp_path / "heavy.txt").read_text()
     assert h.startswith("HEAVY 2 --mem 48 -- env OT_HEAVY_STAGE=2 python3 -I") and "--name dp_x --threads 8" in h and "--first-signoff" not in h
@@ -248,7 +267,7 @@ def test_queue_yields_while_stage1_waits_for_memory(tmp_path):
     (base / "5_route.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 2, "admit_gb": 200, "avail_gb": 500}')
     p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True,
-                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "OT_STAGE2_SLOT": "0",
+                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "OT_STAGE2_SLOT": "0",
                               "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"})
     import time
     time.sleep(4)
@@ -265,7 +284,7 @@ def test_at_most_two_stage2_jobs_per_host(tmp_path):
     import time
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 900, "avail_gb": 900}')
     (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY --mem $2" >> %s\nsleep 25\nexit 0\n' % (tmp_path / "heavy.txt"))
-    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0",
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0",
            "OT_STAGE2_MAX_PER_HOST": "2"}          # the default is memory only (12-09); an explicit cap still holds
     ps = []
     for n in "abc":
@@ -290,7 +309,7 @@ def test_queue_releases_duplicate_and_observes_completion_while_waiting(tmp_path
         "PATH": "%s:/usr/bin:/bin" % b,
         "HOME": str(tmp_path / "home"),
         "OT_STAGE2_POLL_S": "0.05",
-        "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1",
+        "OT_S2Q_SCOPED": "1",
         "OT_S2Q_SG": "1",
     }
     cmd = ["bash", str(HERE / "stage2_queue.sh"), str(kit)]
@@ -309,7 +328,7 @@ def test_queue_releases_duplicate_and_observes_completion_while_waiting(tmp_path
 def test_queue_refuses_a_kit_without_a_routed_database(tmp_path):
     (tmp_path / "kit").mkdir()
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60, "avail_gb": 500}')
-    r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path / "kit")], capture_output=True, text=True, env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
+    r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path / "kit")], capture_output=True, text=True, env={"PATH": "%s:/usr/bin:/bin" % b, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
     assert r.returncode == 2 and "no routed database" in r.stdout
 
 
@@ -561,7 +580,7 @@ def test_queue_memory_follows_the_database_size(tmp_path):
     with open(base / "6_final.odb", "wb") as f:
         f.truncate(2 << 30)                                       # sparse 2 GiB
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500, "avail_gb": 500}')
-    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"}
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"}
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
     assert "--mem 80 --" in (tmp_path / "heavy.txt").read_text()
     (tmp_path / "heavy.txt").unlink(); (base / "6_final.odb").write_bytes(b"x")
@@ -581,7 +600,7 @@ def test_reserved_slot_runs_one_stage2_job_while_stage1_waits(tmp_path):
     b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0, "avail_gb": 200}')
     # the job of the slot holder runs for a while, so the second holder must find the slot taken
     (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY $*" >> %s\nsleep 20\nexit 0\n' % (tmp_path / "heavy.txt"))
-    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
     p1 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[0])], stdout=subprocess.PIPE, text=True, env=env)
     time.sleep(2.5)
     p2 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[1])], stdout=subprocess.PIPE, text=True, env=env)
@@ -715,7 +734,7 @@ def test_queue_snapshots_a_sealed_job_kit(tmp_path):
     (kit / "s2close").mkdir()
     (kit / "s2close" / "S2CLOSE.json").write_text("{}")
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "/usr/bin:/bin", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
+                       env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
     snap = tmp_path / "AUTO-CLOSE" / "snap" / "job-1"
     assert r.returncode == 0 and str(snap) in r.stdout
     shutil.rmtree(kit)
@@ -759,7 +778,7 @@ def test_signoff_reuses_the_stage1_scan_of_the_same_database(tmp_path):
 def test_queue_drops_a_marked_kit(tmp_path):
     (tmp_path / ".no_stage2").write_text("")
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path)], capture_output=True, text=True, timeout=60,
-                       env={"PATH": "/usr/bin:/bin", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
+                       env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
     assert r.returncode == 0 and "dropped from stage 2" in r.stdout
 
 
@@ -803,7 +822,7 @@ def test_queue_keeps_a_sealed_kit_that_vanishes_while_waiting_for_the_stage1_rec
     runner.write_text("sleep 4\n")
     r = subprocess.Popen(["bash", str(runner), str(kit)])
     q = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True,
-                         env={"PATH": "/usr/bin:/bin", "OT_STAGE2_DISK_PCT": DISK_OFF, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path), "OT_STAGE2_POLL_S": "1"})
+                         env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path), "OT_STAGE2_POLL_S": "1"})
     time.sleep(2)
     shutil.rmtree(kit)
     r.wait()
