@@ -87,7 +87,7 @@ for key, job in st["jobs"].items():
         an_full = anchors_at(lbirth, samples, len(samples), len(lines), mt) + [(max(mt, samples[-1][0] + 1), len(lines))]
         an_full = sorted(set(an_full))
         for n in range(1, len(vals) + 1):
-            ev = w.drt_plateau_judge(vals[:n], akit, aunit, now)[0]
+            ev = w.plateau_judge_kit(vals[:n], akit, aunit, now)[0]
             if ev:
                 ft = w.interp_time(idxs[n - 1], an_full)
                 after = vals[n - 1:]
