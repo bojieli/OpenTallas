@@ -591,7 +591,7 @@ def test_relay_rebind_and_a_stable_tap_names_freeze_do_not_refuse_taps():
 
 def test_bounds_have_one_home_and_cli_overrides(tmp_path, capsys):
     assert (R.RELAY_COUNT_MIN_FRAC, R.RELAY_COUNT_MAX_FRAC, R.DEPTH_MAY_GROW) == (0.90, 1.15, False)
-    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False}
+    assert R.BOUNDS == {"relay_count_min_frac": 0.90, "relay_count_max_frac": 1.15, "depth_may_grow": False, "accept_rebind": []}
     assert R.invariant_problems(relay_inv(1000), relay_inv(899), {"relay_count_min_frac": 0.80}) == []
     bp, pp, _inv, rp = setup(tmp_path)
     table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
@@ -1536,3 +1536,29 @@ def test_halo_never_exempts_an_endpoint_that_was_not_on_the_face():
     res_ = copy.deepcopy(raw)                                                            # left in place, under A's new footprint
     got = [x for x in R.halo_problems(before, res_, raw["pending_covered"]) if "internal_stations[0].from_um" in x]
     assert len(got) == 1 and "(station_end)" in got[0]
+
+
+# KV-PV-REBUILD 12-22 (COORD: a covered tap with no binding-preserving site may re-bind data sinks to its neighbour): the exception is
+# named per tap, loosens the bounds (needs a reason, receipted), and never excuses any other tap.
+MOVED = copy.deepcopy(INV)
+MOVED["binding"] = {"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"]}
+
+
+def test_a_rebind_of_a_tap_is_refused_unless_that_tap_is_accepted():
+    assert any("TAPS" in p and "clk_t49" in p for p in R.invariant_problems(INV, MOVED))
+    assert R.invariant_problems(INV, MOVED, {"accept_rebind": ["clk_t49", "clk_t50"]}) == []
+
+
+def test_accepting_one_tap_does_not_excuse_another():
+    third = copy.deepcopy(INV)
+    third["taps"] = ["clk_t49", "clk_t50", "clk_t51"]
+    third["binding"]["clk_t51"] = ["s5"]
+    after = copy.deepcopy(third)
+    after["binding"] = {"clk_t49": ["s0", "s1"], "clk_t50": ["s2", "s3", "s4", "relay:rst_rl_1"], "clk_t51": ["s5"]}
+    after["binding"]["clk_t51"] = ["s6"]
+    assert any("clk_t51" in p for p in R.invariant_problems(third, after, {"accept_rebind": ["clk_t49", "clk_t50"]}))
+
+
+def test_accept_rebind_is_a_loosening_and_must_be_a_name_list():
+    assert R.loosened({"accept_rebind": ["clk_t40"]}) and not R.loosened({"accept_rebind": []})
+    assert R.bounds_problems({"accept_rebind": "clk_t40"}) and not R.bounds_problems({"accept_rebind": ["clk_t40"]})

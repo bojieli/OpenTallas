@@ -110,7 +110,7 @@ RELAY_COUNT_MIN_FRAC = 0.90      # relay count >= 90 % of BEFORE's (-10 %)
 RELAY_COUNT_MAX_FRAC = 1.15      # relay count <= 115 % of BEFORE's (+15 %)
 DEPTH_MAY_GROW = False           # reset-tree depth <= BEFORE's
 BOUNDS = {"relay_count_min_frac": RELAY_COUNT_MIN_FRAC, "relay_count_max_frac": RELAY_COUNT_MAX_FRAC,
-          "depth_may_grow": DEPTH_MAY_GROW}
+          "depth_may_grow": DEPTH_MAY_GROW, "accept_rebind": []}
 
 
 def bounds_problems(bounds):
@@ -123,6 +123,9 @@ def bounds_problems(bounds):
         return [f"relay count bounds min {lo!r} / max {hi!r}: need finite numbers with 0 < min <= 1 <= max <= 2"]
     if not isinstance(dg, bool):
         return [f"depth_may_grow {dg!r}: need a bool"]
+    ar = bd.get("accept_rebind")
+    if not (isinstance(ar, list) and all(isinstance(n, str) and n for n in ar)):
+        return [f"accept_rebind {ar!r}: need a list of tap names"]
     return []
 
 
@@ -136,6 +139,8 @@ def loosened(bounds):
         out.append(f"relay_count_max_frac {bd['relay_count_max_frac']:g} > {RELAY_COUNT_MAX_FRAC:g}")
     if bd["depth_may_grow"] and not DEPTH_MAY_GROW:
         out.append("depth_may_grow True (constant False)")
+    if bd.get("accept_rebind"):
+        out.append("accept_rebind " + ",".join(sorted(bd["accept_rebind"])) + " (data sinks of these taps may re-bind; each needs a tap_remap record)")
     return out
 CHAIN = (("tap", "added_tap_recentre.py"), ("start_stage", "kv_start_corridor_event.py"), ("station", "station_move.py"),
          ("station_end", "station_move.py"))
@@ -220,6 +225,7 @@ def invariant_problems(b, a, bounds=None):
     else:
         db, da = _data(b["binding"]), _data(a["binding"])
         moved = sorted(n for n in set(db) & set(da) if db[n] != da[n])
+        moved = [n for n in moved if n not in set(bd.get("accept_rebind") or [])]
         if moved:
             out.append(f"TAPS {len(moved)} tap(s) bound to another DATA sink set than on BEFORE: "
                        + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
@@ -852,6 +858,7 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
                     help=f"RELAYS: largest relay count as a fraction of BEFORE's (default {RELAY_COUNT_MAX_FRAC}, COORD 12-22)")
     ap.add_argument("--depth-may-grow", action="store_true", default=DEPTH_MAY_GROW,
                     help=f"DEPTH: allow a reset-tree depth above BEFORE's (default {DEPTH_MAY_GROW}, COORD 12-22)")
+    ap.add_argument("--accept-rebind", default="", help="comma list of tap names whose DATA sinks may re-bind (loosening: needs --bounds-reason, receipted)")
     ap.add_argument("--bounds-reason", help="required when an override is looser than the constants (receipted, loosened true)")
     ap.add_argument("--out")
     ap.add_argument("--station-ops", help="run: station_move ops for the pending stations")
@@ -874,7 +881,8 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
         return 2
     kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar,
               bounds={"relay_count_min_frac": a.relay_count_min_frac, "relay_count_max_frac": a.relay_count_max_frac,
-                      "depth_may_grow": a.depth_may_grow}, bounds_reason=a.bounds_reason)
+                      "depth_may_grow": a.depth_may_grow,
+                      "accept_rebind": [n for n in a.accept_rebind.split(",") if n]}, bounds_reason=a.bounds_reason)
     if bounds_problems(kw["bounds"]) or (loosened(kw["bounds"]) and not (a.bounds_reason or "").strip()):   # refuse before a chain runs
         return resolve(a.plan, a.before, None, **kw)
     if a.cmd == "verify":
