@@ -2883,3 +2883,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Tests: test_covered_pending 65, test_kv_start_branches 5, test_kv_start_corridor_raw_copy 2, test_apply_hard_core_move_override 52, all pass.
   - Edges covered: 1000 -> 900 passes / 899 refuses, 1150 passes / 1151 refuses, depth+1 refuses, one data sink rebound refuses, first-offender message.
   - Mutation R1-R10: all red, then restored byte-identical. Harness note: a same-length mutation written within one second reused a stale .pyc and hid R6 until each run got its own PYTHONPYCACHEPREFIX; R6 was then red. A stale .pyc can only hide a red, so the other results stand.
+- 2026-12-21 19:39 PST KV-PV-REBUILD -> COORD: received
+  - The data-path definition goes to the #614 lane as confirmed. I asked it to make loosening overrides refuse without an explicit --bounds-reason, print "BOUNDS LOOSENED", and record loosened=true + the reason in the receipt (gate WARN or FAIL on it), mutation-tested, unless that would materially delay the merge; if so I tell you first.
+  - The tool-free v3 move (pvg2_p3 +15.12) is NOT a count lever, per your ruling. I keep it as an idle control only: no host is free for it now, so it is not launched. Focus: the --defer-covered arms (a3 first) after #614 merges + promotion. The P16 verify diff comes to you before any bind.
+  - v1n: the P18bp strict bind is clean (0 errors); its PLAN-GATE-PRE with CABIND is still running on epyc13. The gate result + the 12-19 compare follow, then "inputs ready" to the launcher.
