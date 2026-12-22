@@ -726,9 +726,40 @@ def native_start_clocks(rows, ctx):
     return out
 
 
+def solved_leg_um(g):
+    """Manhattan length of one solved START leg {from: [x, y], to: [x, y]} (um), from its coordinates"""
+    a, b = g["from"], g["to"]
+    return sum(abs(float(p) - float(q)) for p, q in zip(a, b))
+
+
+def load_start_solved(path, plan_path):
+    """--start-solved FILE (ot_start_solved/1, written from HEAD-START-SOLVE's solved stages): {schema, plan_sha256, stages_sha256 (optional, recorded),
+    ports: {"start:SRC->DST": [{"from": [x, y], "to": [x, y]}, ...]}} in die um.  Fail closed (ValueError) on a missing or unreadable file,
+    another schema, a plan sha that is not the sha of --sta-plan, or any port without legs / without finite coordinates."""
+    import hashlib
+    try:
+        raw = open(path, "rb").read()
+        d = json.loads(raw)
+        plan_sha = hashlib.sha256(open(plan_path, "rb").read()).hexdigest()
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--start-solved {path}: unreadable ({e})")
+    if not isinstance(d, dict) or d.get("schema") != "ot_start_solved/1" or not isinstance(d.get("ports"), dict) or not d["ports"]:
+        raise ValueError(f"--start-solved {path}: not an ot_start_solved/1 file with ports")
+    if d.get("plan_sha256") != plan_sha:
+        raise ValueError(f"--start-solved {path}: made for plan {str(d.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
+    for port, legs in d["ports"].items():
+        if not isinstance(legs, list) or not legs:
+            raise ValueError(f"--start-solved {path}: port {port} has no legs")
+        for g in legs:
+            pts = [g.get("from"), g.get("to")] if isinstance(g, dict) else [None]
+            if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts):
+                raise ValueError(f"--start-solved {path}: port {port} has a leg without finite from/to coordinates")
+    return dict(ports=d["ports"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d.get("stages_sha256"))
+
+
 def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew=(0.0, 0.0), skew_clean=False,
                       retime_max=8, clean_by="phase", retime_up=False, prev=None, max_hop_um=None, capture_taps=None, launch_taps=None, endpoint_xy=None, root_region=None, distinct_stage_clocks=False, leaf_origins=False,
-                      data_delay=None, lift=False):
+                      data_delay=None, lift=False, solved=None):
     """START TREE = CLOCK TREE (START-TREE-1).  ctx = clock_contexts() ({corner: meta/taps/ocv/rng}, first = nominal).
     Nodes: every data region at its clock root (longest common tree_path prefix of its taps) and every branch node of
     the clock subtree spanning those roots (virtual 'st:<path>', a retime flop on that tree node).  Each node's start
@@ -908,6 +939,9 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
     def ival(a, b, src, dst):
         by_corner = {} if data_delay is not None and "corners" in data_delay else None
         r = interval(a, b, by_corner)
+        legs = (solved or {}).get("ports", {}).get(f"start:{src}->{dst}")
+        if legs is not None:        # --start-solved: the hop is RE-MEASURED from the solved coordinates (never a stored number)
+            r = dict(r, hop_pre_solve_um=r.get("hop_um"), hop_um=max(solved_leg_um(g) for g in legs), solved_legs=len(legs))
         if data_delay is None:
             return r
         port = f"start:{src}->{dst}"
@@ -1128,6 +1162,16 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
         info["lifted"] = lifted
     if max_hop_um is not None:
         info.update(max_hop_um=max_hop_um, reach_fail=sum(e["hop_um"] > max_hop_um for e in edges))
+    if solved is not None:
+        used = {e["port"] for e in edges}
+        unused = sorted(set(solved["ports"]) - used)
+        if unused:
+            raise ValueError(f"--start-solved {solved['path']}: {len(unused)} ports are not edges of the start tree (e.g. {unused[:3]}): "
+                             "the solved file does not describe this plan's start tree")
+        hit = [e for e in edges if "solved_legs" in e]
+        info["start_solved"] = dict(path=solved["path"], sha256=solved["sha256"], plan_sha256=solved["plan_sha256"],
+                                    stages_sha256=solved.get("stages_sha256"), ports=len(solved["ports"]), edges_remeasured=len(hit),
+                                    max_leg_um=max((e["hop_um"] for e in hit), default=None), over_max_hop=sum(e["hop_um"] > max_hop_um for e in hit))
     if data_delay is not None:
         used = {e["port"] for e in edges}
         info["data_delay"] = dict(basis=data_delay.get("basis"), model=data_delay.get("model"),
@@ -1372,6 +1416,10 @@ def add_start_tree_args(ap):
                     help="opt-in {region: measured proof tap port} capture selection; actual type-uniform GLUE pin mapping is supplied by plan owner")
     ap.add_argument("--start-max-hop-um", type=float,
                     help="opt-in physical START reach bound: keep/split clock-tree stages until each Manhattan tap-to-tap hop fits; requires physical proof coordinates; final emitted placement still needs GEOM")
+    ap.add_argument("--start-solved", metavar="JSON",
+                    help="opt-in (--start-tree clock + --start-max-hop-um): ot_start_solved/1 = the solved START legs (coordinates) per start port; the hop of every "
+                         "listed port is re-measured from them; the file must be made for --sta-plan (sha); a missing / other-plan / unreadable file is an error; "
+                         "a port that is not listed keeps the pre-solve geometry (and its reach failure)")
     ap.add_argument("--start-leaf-origins", action="store_true", help="opt-in: each data START origin is a leaf of the virtual clock-node tree; needed for nested physical clock groups")
     ap.add_argument("--start-lift", action="store_true",
                     help="--start-tree clock (opt-in, HBM-CLKLOC-7): an unclean START into a region with no capture-side "
@@ -1415,12 +1463,16 @@ def check_start_tree_args(a, err):
             err("--start-max-hop-um needs --start-tree clock")
         if getattr(a, "start_data_delay", None):
             err("--start-data-delay needs --start-tree clock")
+        if getattr(a, "start_solved", None):
+            err("--start-solved needs --start-tree clock")
         return
     if not (a.sta_proof and a.sta_plan):
         err("--start-tree clock needs --sta-proof and --sta-plan (the clock tree)")
     if a.sta_clock_ocv == "none" and getattr(a, "margin_policy", "nominal") == "legacy":
         # OWNER 12.24b: under the nominal default the start tree is checked on nominal arrivals (no OCV required)
         err("--start-tree clock needs --sta-clock-ocv table (12.16b(iv): reset release under the same CA rule)")
+    if getattr(a, "start_solved", None) and getattr(a, "start_max_hop_um", None) is None:
+        err("--start-solved needs --start-max-hop-um (the reach it re-measures)")
     if a.tree_parent:
         err("--start-tree clock and --tree-parent exclude each other (the clock tree fixes every start edge)")
 
@@ -1458,7 +1510,8 @@ def start_tree_from_args(a, rows, err):
                                           getattr(a, "start_leaf_origins", False),
                                           load_start_data_delay(a.start_data_delay)
                                           if getattr(a, "start_data_delay", None) else None,
-                                          getattr(a, "start_lift", False))
+                                          getattr(a, "start_lift", False),
+                                          load_start_solved(a.start_solved, a.sta_plan) if getattr(a, "start_solved", None) else None)
     if native is not None:
         info["native_origin_clocks"] = native
     return edges, root, info
