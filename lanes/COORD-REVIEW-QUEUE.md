@@ -99470,3 +99470,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:44 PST epyc13 canary 256 MB dsync: 57.877676205 s
 - OPS-LANE 15:44 PST trend: epyc10 scratch2 134710 MB (floor 50 GB), epyc14 scratch2 133889 MB (floor 150 GB).
 - 2026-12-22 15:45 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 54 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 15:45 PST SMELL [SMELL-WATCH -> SIGN-S81-1222; cc COORD] 1 kit-class(es): rec check [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
