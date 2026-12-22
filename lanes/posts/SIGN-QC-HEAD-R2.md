@@ -1972,3 +1972,10 @@ Reason on the record: memory is the admission limit; the whole-chip full-deck mo
 NOT stopped (COORD's 12 h rule):
 - hd_ctl_n full deck: epyc13 otc-1028013-24706, started 2026-12-21T07:26Z, 71.38 GiB. Log silent since 12-21 16:16 (11 h at 03:22, line 162). Re-check at 04:16; stop then if still silent.
 - coll_ftc full deck: epyc13 otc-3816838-25403, started 2026-12-20T12:48Z, 138.7 GiB / 240. NOT stalled: its log reached asap7.lydrc:186 (past 162) at 12-21 22:22. It keeps running.
+
+## 2026-12-22 03:3xZ SIGN-QC-HEAD-R2: the three p2b whole-chip decks STOPPED (epyc14), one at a time by exact container name
+- otc-1288898-4136 (sle_fe_v1): stopped.
+- otc-1286626-3862 (fw_v2): stopped.
+- otc-1294245-29267 (slw_fw_v1): the first `docker stop` reported "PID 1294364 is zombie and can not be killed"; seconds later the container no longer existed and PID 1294364 was gone (reaped).
+- 0 of the three containers remain; no deck_*_p2b process left on epyc14. About 190 GiB freed.
+- Next (COORD): windowed merged_gds_drc.py reruns of these units (declared memory = measured window peak + 25%), hd_ctl_n first (plus windows on its 3 M8 pairs); the section-cut screen deck PR.

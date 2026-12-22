@@ -88169,3 +88169,9 @@ Reason on the record: memory is the admission limit; the whole-chip full-deck mo
 - 19:22 DIE-QC epyc14 scratch2 free 1619 GB, falling 5 GB/h, floor ETA 317 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 19:22 PST epyc13 canary 256 MB dsync: 15.432852510 s
 - OPS-LANE 19:23 PST trend: epyc10 scratch2 591918 MB (floor 50 GB), epyc14 scratch2 1657498 MB (floor 150 GB).
+## 2026-12-22 03:3xZ SIGN-QC-HEAD-R2: the three p2b whole-chip decks STOPPED (epyc14), one at a time by exact container name
+- otc-1288898-4136 (sle_fe_v1): stopped.
+- otc-1286626-3862 (fw_v2): stopped.
+- otc-1294245-29267 (slw_fw_v1): the first `docker stop` reported "PID 1294364 is zombie and can not be killed"; seconds later the container no longer existed and PID 1294364 was gone (reaped).
+- 0 of the three containers remain; no deck_*_p2b process left on epyc14. About 190 GiB freed.
+- Next (COORD): windowed merged_gds_drc.py reruns of these units (declared memory = measured window peak + 25%), hd_ctl_n first (plus windows on its 3 M8 pairs); the section-cut screen deck PR.
