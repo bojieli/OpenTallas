@@ -1,0 +1,1 @@
+- 2026-12-22 02:25 PST DONE [COUNT-AUDIT] ot-run oth-ubuntu-1882110-1797934776 on mighty-parakeet: rc=0 after 378 s, ended 10:25:51, log /srv/opentallas-scratch2/claude/COUNT-AUDIT/hdctln_aux/aux2.log, cmd: --mem 200 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/COUNT-AUDIT/hdctln_aux -- docker run --rm --network none -v /srv/
