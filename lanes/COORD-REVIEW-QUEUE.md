@@ -90066,3 +90066,5 @@ Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process o
 - 00:52 DIE-QC epyc14 scratch2 free 601 GB, falling 361 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:52 PST trend: epyc10 scratch2 641782 MB (floor 50 GB), epyc14 scratch2 614655 MB (floor 150 GB).
 - 2026-12-22 00:53 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797929593 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 00:54 DIE-QC HARD TRIGGER: epyc14 scratch2 free 598 GB < 600: paused 0 containers (own, mount under DIE-QC/qc8r/tiles; docker pause, not killed). ids: . Auto-resume above 700 GB.
+- 2026-12-22 00:54 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.45 avg60=2.06; load 50.94
