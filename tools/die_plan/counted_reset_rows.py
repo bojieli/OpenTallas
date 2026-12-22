@@ -23,16 +23,15 @@ def proof_for(rec, sha, tn=None):
         return None, f"port {rec.get('existing_port') or rec['port']} not found in the counted database"
     chain = rec.get("chain") or []
     end = chain[-1].get("inst", "") if chain else ""
-    if not end.startswith(rec["instance"] + "/"):
-        near = [n for n, _ in rec.get("near", [])[:1]]
-        return None, (f"the port is driven by {end.split('/')[0] or '(no single driver)'} in the counted database, not by relay "
-                      f"{rec['instance']}" + (f" (nearest relay to the row: {near[0]})" if near else ""))
+    db_inst = end.split("/")[0] if "/" in end else ""
+    if not db_inst.startswith("u_rrl_"):
+        return None, f"the port is driven by {end or '(no single driver)'} in the counted database, not by a relay"
     x, y = rec["xy_um"]
-    best = min(rec["cells"], key=lambda c: abs(c["xy"][0] - x) + abs(c["xy"][1] - y), default=None)
+    best = min((c for c in rec["cells"] if c["inst"].startswith(db_inst + "/")), key=lambda c: abs(c["xy"][0] - x) + abs(c["xy"][1] - y), default=None)
     if best is None:
-        return None, f"relay {rec['instance']} has no cell in the counted database (renamed)"
+        return None, f"the database relay {db_inst} that drives the port has no cell in the dump"
     d = abs(best["xy"][0] - x) + abs(best["xy"][1] - y)
-    p = dict(odb_sha256=sha, db_port=rec.get("existing_port") or rec["port"], relay_cell=best["inst"],
+    p = dict(odb_sha256=sha, db_port=rec.get("existing_port") or rec["port"], db_instance=db_inst, relay_cell=best["inst"],
              cell_xy_um=[round(best["xy"][0], 4), round(best["xy"][1], 4)], chain=[[c["net"], c.get("inst", "")] for c in chain],
              chain_end=end, distance_um=round(d, 3))
     row = dict(instance=rec["instance"], port=rec["port"], existing_port=rec.get("existing_port"), xy_um=rec["xy_um"], counted_db=p)

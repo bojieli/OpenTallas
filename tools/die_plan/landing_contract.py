@@ -189,33 +189,35 @@ def counted_row_confirmed(row,tn=None,shas=None):
       odb_sha256   sha256 of the counted database file; MUST equal shas[tn] (the kit's own record of that database: P._counted_db_shas,
                    from the --block-metal map; no entry or another sha = refused; the proof's own sha is never trusted alone)
       db_port      the database port the export leaves by (the row's existing_port, else its port)
-      relay_cell   a cell of the relay in the database: "<instance>/..." (the plan's relay name must exist there)
+      db_instance  the database's name of the relay that drives db_port (the row's `instance` is the RTL name; the two differ for a
+                   database whose relays were renumbered, e.g. hd_tile: the walk below is what ties them)
+      relay_cell   a cell of that relay in the database: "<db_instance>/..."
       cell_xy_um   centre of relay_cell in the database
       chain        [[net, driver instance], ..] walked in the database from db_port back through buffers/inverters; first net is db_port,
                    last driver is chain_end (the database's own net names; the plan's net name does not exist there)
-      chain_end    the last driver of chain: "<instance>/..." (the port is driven by this relay)
+      chain_end    the last driver of chain: "<db_instance>/..." (the port is driven by this relay)
       distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM
     This function cannot read the database: a handwritten record that is self-consistent passes here.  Proofs come only from
     counted_reset_rows.py, and `counted_reset_rows.py --verify` recomputes every proof of a plan from the dumps (kit start gate)."""
     c=row.get("counted_db")
     if not isinstance(c,dict):return False,"counted_db is not an object"
-    need={"odb_sha256","db_port","relay_cell","cell_xy_um","chain","chain_end","distance_um"}
+    need={"odb_sha256","db_port","db_instance","relay_cell","cell_xy_um","chain","chain_end","distance_um"}
     if set(c)!=need:return False,f"counted_db keys {sorted(set(c)^need)} missing/unknown"
     if not isinstance(c["odb_sha256"],str) or not _HEX64.fullmatch(c["odb_sha256"]):return False,"odb_sha256 is not 64 hex"
     want=(shas or {}).get(tn)
     if want is None:return False,f"no independent sha of the counted database of type {tn} (kit --block-metal map): the proof's sha cannot be checked"
     if c["odb_sha256"]!=want:return False,f"odb_sha256 {c['odb_sha256'][:12]} is not the counted database {want[:12]} of type {tn}"
-    inst=row.get("instance")
+    inst=c["db_instance"]
+    if not isinstance(inst,str) or not inst:return False,"db_instance is not a name"
     if c["db_port"]!=(row.get("existing_port") or row.get("port")):return False,f"db_port {c['db_port']!r} is not the exported port"
     for k in ("relay_cell","chain_end"):
         if not isinstance(c[k],str) or not c[k].startswith(f"{inst}/"):
-            return False,f"{k} {c[k]!r} is not a cell of relay {inst} (the relay name differs in the counted database)"
+            return False,f"{k} {c[k]!r} is not a cell of the database relay {inst}"
     ch=c["chain"]
     if not (isinstance(ch,list) and ch and all(isinstance(x,list) and len(x)==2 and all(isinstance(v,str) for v in x) for x in ch)):
         return False,"chain is not a list of [net, driver] pairs"
     if ch[0][0]!=c["db_port"]:return False,f"chain starts at net {ch[0][0]!r}, not at the exported port {c['db_port']!r}"
     if ch[-1][1]!=c["chain_end"]:return False,f"chain ends at {ch[-1][1]!r}, not at chain_end {c['chain_end']!r}"
-    if any(not x[1].startswith(f"{inst}/") for x in ch[-1:]):return False,"chain does not end in the relay"
     xy=c["cell_xy_um"];rxy=row.get("xy_um")
     if not (isinstance(xy,list) and len(xy)==2 and isinstance(rxy,list) and len(rxy)==2 and all(isinstance(v,(int,float)) for v in xy)):
         return False,"cell_xy_um / xy_um malformed"

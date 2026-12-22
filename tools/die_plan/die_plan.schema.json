@@ -1724,6 +1724,7 @@
          "required": [
           "odb_sha256",
           "db_port",
+          "db_instance",
           "relay_cell",
           "cell_xy_um",
           "chain",
@@ -1736,6 +1737,10 @@
            "pattern": "^[0-9a-f]{64}$"
           },
           "db_port": {
+           "type": "string",
+           "minLength": 1
+          },
+          "db_instance": {
            "type": "string",
            "minLength": 1
           },

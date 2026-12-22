@@ -628,9 +628,9 @@ SCHEMA = {
                                        "existing_port": _name,
                                        # DIE-HEAD 12-22: the counted database's own record of this relay (landing_contract.counted_row_confirmed)
                                        "counted_db": {"type": "object", "additionalProperties": False,
-                                                      "required": ["odb_sha256", "db_port", "relay_cell", "cell_xy_um", "chain", "chain_end", "distance_um"],
+                                                      "required": ["odb_sha256", "db_port", "db_instance", "relay_cell", "cell_xy_um", "chain", "chain_end", "distance_um"],
                                                       "properties": {"odb_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                                                                     "db_port": _name, "relay_cell": {"type": "string"},
+                                                                     "db_port": _name, "db_instance": {"type": "string", "minLength": 1}, "relay_cell": {"type": "string"},
                                                                      "cell_xy_um": _xy, "chain_end": {"type": "string"},
                                                                      "chain": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
                                                                      "distance_um": {"type": "number", "minimum": 0}}}}}},

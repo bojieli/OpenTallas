@@ -15,7 +15,7 @@ SHA = "ab" * 32
 
 
 def proof(**kw):
-    p = dict(odb_sha256=SHA, db_port="rst_start_raw_0", relay_cell="u_rrl_4/q$_DFF_P_", cell_xy_um=[77.5, 172.5], chain_end="u_rrl_4/export_q$_DFF_P_",
+    p = dict(odb_sha256=SHA, db_port="rst_start_raw_0", db_instance="u_rrl_4", relay_cell="u_rrl_4/q$_DFF_P_", cell_xy_um=[77.5, 172.5], chain_end="u_rrl_4/export_q$_DFF_P_",
              chain=[["rst_start_raw_0", "output1"], ["net1", "u_rrl_4/export_q$_DFF_P_"]], distance_um=0.592)
     p.update(kw)
     return p
@@ -74,14 +74,18 @@ def test_proof_exactly_at_limit_is_accepted():
     assert _run(FakeP(proof(cell_xy_um=xy, distance_um=5.0)), TREE_XY) == (True, None)
 
 
-def test_relay_renamed_in_the_database_is_refused():
-    out = _run(FakeP(proof(relay_cell="u_rrl_9/q$_DFF_P_")), TREE_XY)
-    assert out[0] is False and "not a cell of relay u_rrl_4" in out[1]
+def test_relay_renamed_in_the_database_is_accepted_only_through_the_port_walk():
+    # the database calls the relay u_rrl_61 (RTL name u_rrl_4): relay_cell, chain_end and db_instance must all say u_rrl_61
+    ok = proof(db_instance="u_rrl_61", relay_cell="u_rrl_61/q$_DFF_P_", chain_end="u_rrl_61/export_q$_DFF_P_",
+               chain=[["rst_start_raw_0", "output1"], ["net1", "u_rrl_61/export_q$_DFF_P_"]])
+    assert _run(FakeP(ok), TREE_XY) == (True, None)
+    out = _run(FakeP(dict(ok, relay_cell="u_rrl_4/q$_DFF_P_")), TREE_XY)
+    assert out[0] is False and "is not a cell of the database relay u_rrl_61" in out[1]
 
 
-def test_port_not_driven_by_the_relay_is_refused():
+def test_port_not_driven_by_the_database_relay_is_refused():
     out = _run(FakeP(proof(chain_end="u_rrl_7/export_q$_DFF_P_")), TREE_XY)
-    assert out[0] is False and "chain_end" in out[1]
+    assert out[0] is False and "chain_end" in out[1] and "u_rrl_4" in out[1]
 
 
 def test_wrong_port_bad_sha_wrong_distance_and_extra_key_are_refused():
