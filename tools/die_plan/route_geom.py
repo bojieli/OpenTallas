@@ -139,12 +139,15 @@ def tech(text, dbu):
         spacing = [float(x) for x in re.findall(r"^\s*SPACING\s+([\d.]+)", body, re.M)]
         default = spacing[0] if spacing else None                 # the layer's own SPACING statement
         spacing += [float(x) for x in re.findall(r"CORNERSPACING[^;]*?\sSPACING\s+([\d.]+)", body)]
+        e2e = [float(x) for x in re.findall(r"\bENDTOEND\s+([\d.]+)", body)]   # LEF58_SPACING end-of-line end-to-end spacing
         eol = [0.0]
         for e in re.findall(r"EOLKEEPOUT\s+[\d.]+\s+EXTENSION\s+([\d.\s]+)", body):
             eol.extend(float(x) for x in e.split()[2:3])
         layers[name] = dict(type=kind.group(1) if kind else None, width=int(round(float(width.group(1)) * dbu)) if width else 0,
                             spacing=int(round(max(spacing or [0.0]) * dbu)),
-                            default=None if default is None else int(round(default * dbu)), eol=int(round(max(eol) * dbu)))
+                            default=None if default is None else int(round(default * dbu)), eol=int(round(max(eol) * dbu)),
+                            # every default rule of the layer: its SPACING, its corner spacing and its end-of-line end-to-end spacing
+                            rule_min=int(round(max(spacing + e2e or [0.0]) * dbu)))
         if layers[name]["type"] == "ROUTING":
             order.append(name)
     vias = {}
@@ -729,6 +732,8 @@ def measure(side, markers):
         rec = dict(spacing=T["layers"][m["layer"]]["default"], shapes=[len(shapes[text, i]) for i in range(len(srcs))],
                    inst_on_net=all(any(inst == s[1] for k, n in srcs if k == "net" for inst, _ in terms_of.get(n, ()))
                                    for s in srcs if s[0] == "inst"))
+        if m["layer"] not in ("M1", "M2"):
+            rec["rule_min"] = T["layers"][m["layer"]]["rule_min"]       # route_bind.exempt above M2 needs it (a missing value = no exemption)
         if len(srcs) == 2:
             a, b = shapes[text, 0], shapes[text, 1]
             rec["gap"] = round(min(gap_between(x, y) for x in a for y in b), 1) if a and b else None
