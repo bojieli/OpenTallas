@@ -97220,3 +97220,5 @@ intel3: ok
   Also: 124 records have verdict SIGNED but local_verdict NOT SIGNED (the 'port-only hold' pattern: FF hold from port start ports, internal hold 0.0; counter counts on verdict; obligation text of coll_ft__cl78c7b300: '96 signed units have the same pattern'). I did not split these 124 by cause (port-only vs other); say so if you want that table.
   Gaps proper (no named rule): R4 3 units + sle_fw_v1 (witness on another db) + the 58 unreadable records (no record file here: cannot say). Of those, none is in the proven 80 except by the unit rows already audited (the 80 all read SIGNED). No change before your word.
   Waiting on the next publish for the headline/row comparison.
+- 2026-12-22 12:10 PST FLEET epyc8 disk 12:10 PST: 98% used, 221 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
+- 2026-12-22 12:10 PST FLEET epyc14 scratch2 free 38 GB (< 150): fleet floor alarm
