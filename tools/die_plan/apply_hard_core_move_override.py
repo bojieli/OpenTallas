@@ -62,7 +62,8 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
   * --defer-covered (KV-PV-REBUILD 12-22, COORD GO; OWNER 11-28 "build tooling instead of hand-seating"; kv3_pv_v3 arms a1/a2/a3
     refused on taps 49/50/60/61/63/64, reader stages 5-7 and station 6 bit sites): a staying point of a DEFER_CLASSES class -- an
     explicit tap row (clock.taps / clock.added_taps [i].xy), a landing reader / writer START stage, an internal station's regs_um /
-    bit_sites_um / face_bit_sites_um -- that a NEW footprint (+halo) covers no longer refuses: OUT is written with the point
+    bit_sites_um / face_bit_sites_um, or a station chain's from_um / to_um endpoint (class station_end, PR (b) 12-22) -- that a
+    NEW footprint (+halo) covers no longer refuses: OUT is written with the point
     left where it was, and the point is listed PENDING (class, path, name, type, old xy, covering core) in the receipt and in
     OUT's top-level pending_covered record (schema.py; carries the PLAN_IN sha and an id the receipt repeats).  Every other
     refusal (outline, --min-gap-um, overlaps, ridden points, reach, TAP-NAME CHECK, FAIL DERIVEDNAME) still refuses.  With
@@ -168,7 +169,10 @@ def rider_class(path):
 DEFER_CLASSES = (("tap", re.compile(r"^clock\.(?:taps|added_taps)\[\d+\]\.xy$")),
                  ("start_stage", re.compile(r"^clock\.landing_(?:reader|writer)_start\.branches\..+\.stages\[\d+\]\.xy_um$")),
                  ("station", re.compile(r"^internal_stations\[\d+\]\.(?:regs_um\[\d+\]$|bit_sites_um\[\d+\]\[\d+\]$"
-                                        r"|face_bit_sites_um\[\d+\]$)")))
+                                        r"|face_bit_sites_um\[\d+\]$)")),
+                 # PR (b) 12-22 (COORD GO): a station chain's launch / capture endpoint; P16 kv3_pv_v3 pvg2_p3 covered
+                 # internal_stations[27].from_um.  Re-derived by covered_pending_resolve's station_end step (station_move endpoint)
+                 ("station_end", re.compile(r"^internal_stations\[\d+\]\.(?:from_um|to_um)$")))
 PENDING_SCHEMA = "opentallas.pending_covered.v1"
 
 
