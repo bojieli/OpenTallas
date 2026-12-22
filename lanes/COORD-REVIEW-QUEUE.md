@@ -99426,3 +99426,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:23 PST trend: epyc10 scratch2 133142 MB (floor 50 GB), epyc14 scratch2 136094 MB (floor 150 GB).
 - 2026-12-22 15:23 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-22 15:24 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-3052181-1797937154 on mighty-parakeet: rc=21 after 44750 s, ended 23:24:57 env=wave+4, log /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t5_att/route.launch.log, cmd: --mem 64 --threads 12 --hosts epyc13 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/rs_t5_a | class=CANCEL cause=OT-RUN-EVIDENCE ./svc_hi_dsdv_svc_rs__t5_att/run_route.log: make: *** [Makefile:585: /work/run/results/asap7/d | evidence=./svc_hi_dsdv_svc_rs__t5_att/run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_hi_dsdv_svc_rs__t5_att rule=FINAL_OVERFLOW overflow=15352 hot=(0,2365)-(43,2408)um share=23% cong_total=15352 cong_class=OVER-MACRO fix=widen-channel; final global route overflow 15352 >= 1000: n
+- 2026-12-22 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 55G; epyc14 99% 132G; epyc9 96% 295G; epyc10 99% 133G; epyc7 95% 390G; intel3100% 18G;
+# UNIT-FAIL 2026-12-22 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: runitem-kwide-sysc7.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
