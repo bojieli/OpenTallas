@@ -114,13 +114,14 @@ def test_chain_uses_the_die_frame_unless_caller_supplies_a_plan(tmp_path):
 import json
 
 
-def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None):
+def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc="{}"):
     t = tmp_path / "die_plan"; (tmp_path / "s81_head").mkdir(); t.mkdir()
     for n, d, rc in (("landed_phase_ocv.py", tmp_path / "s81_head", ocv_rc), ("count_align_plan.py", t, 0), ("count_align_bind.py", t, 0),
                      ("die_sta_related.py", t, None)):
         body = "import sys, pathlib\n"
         if n == "landed_phase_ocv.py": body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
-        if n in ("count_align_plan.py", "count_align_bind.py"): body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
+        if n == "count_align_plan.py": body += f"pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text({plan_doc!r})\n"
+        if n == "count_align_bind.py": body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
         body += f"sys.exit({rc})\n" if rc is not None else f"sys.exit({ca_rc} if '--count-align' in sys.argv else 0)\n"
         (d / n).write_text(body)
     (tmp_path / "plan.json").write_text("{\"p\":1}")
@@ -173,3 +174,11 @@ def test_chain_step_runs_the_ca_chain_and_ignores_a_caller_allow_switch(tmp_path
     r = subprocess.run(["bash", str(HERE / "chain_sta_ca.sh"), str(run), str(tmp_path / "plan.json")], capture_output=True, text=True,
                        env=dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0", CA_ALLOW_NOT_PROVEN="1"))
     assert r.returncode == 3 and json.loads((run / "STA_CA.verdict.json").read_text())["verdict"] == "NOT_PROVEN"
+
+
+def test_verdict_names_the_solved_start_input(tmp_path):
+    sv = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64)
+    r, v, _ = _run_ca(tmp_path, plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv)))))
+    assert v["start_solved"] == sv
+    r2, v2, _ = _run_ca(tmp_path / "y", plan_doc="{}") if (tmp_path / "y").mkdir() is None else (None, None, None)
+    assert v2["start_solved"] is None

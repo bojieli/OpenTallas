@@ -86,6 +86,10 @@ d = dict(schema="ot_sta_ca_verdict/1", verdict=v, reason=why, allow_not_proven=a
          step_rc=dict(landed_phase_ocv=ocv, count_align_plan=cplan, count_align_bind=bind, sta_ca=sta, sta_legacy=leg),
          sha256=dict(plan=sha(plan), tree=sha(tree) if tree else None, tree_path=tree, bind=sha(os.path.join(out, "count_align_bind.json")),
                      count_align_plan=sha(os.path.join(out, "count_align_plan.json"))))
+try:        # --start-solved (count_align_plan): the solved START input is named in the verdict by path and sha (None = pre-solve geometry)
+    d["start_solved"] = (json.load(open(os.path.join(out, "count_align_plan.json"))).get("summary", {}) or {}).get("start_tree", {}).get("start_solved")
+except (OSError, ValueError, AttributeError):
+    d["start_solved"] = None
 tmp = os.path.join(out, "sta_ca.verdict.json.tmp"); open(tmp, "w").write(json.dumps(d, indent=1) + "\n"); os.replace(tmp, os.path.join(out, "sta_ca.verdict.json"))
 print("STA_CA_VERDICT", v, why)
 PY
