@@ -89336,3 +89336,5 @@ cl911743eb newer db 2d73098e017e: merged deck FAIL, 432 new markers at hard core
   epyc14 | 923 / 1007 | 956 | 9.61 / 96 | ? / ? | -
   intel3 | 799 / 1007 | 555 | 17.96 / 112 | ? / ? | -
   intel2 | 892 / 1007 | 149 | 15.53 / 112 | ? / ? | -
+- OPS-LANE 23:01 PST trend: epyc10 scratch2 572671 MB (floor 50 GB), epyc14 scratch2 979900 MB (floor 150 GB).
+- 2026-12-21 23:01 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 1028 GB, falling 178 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): PLAN-GROWTH-3 2 GB/h; S81-COLUMNS-1221 1 GB/h units oth-ubuntu-1124756-1797922753,oth-ubuntu-1326697-1797879559,oth-ubuntu-2164589-1797906935; PLAN-GROWTH 1 GB/h; PLAN-GROWTH-2 0 GB/h; ADOPT-LANE 0 GB/h (cron disk_rate.py; read-only)
