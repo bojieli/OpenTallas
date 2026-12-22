@@ -99,3 +99,64 @@ def test_the_line_is_in_the_published_text_and_changes_no_count(lanes):
     before = [dict(x) for x in rows]
     line(rows, lanes, {sha("1"): HARD})
     assert rows == before
+
+
+def test_a_malformed_record_body_is_not_readable_and_never_crashes(lanes):
+    rows = [r("a", rec="1", db="1"), r("b", rec="2", db="2"), r("c", rec="3", db="3"), r("d", rec="4", db="4")]
+    bodies = {sha("1"): {"corners": [1, 2]}, sha("2"): {"corners": {"tt": {"macro_libs": 5}}}, sha("3"): {"corners": {"tt": None}}, sha("4"): HARD}
+    out = line(rows, lanes, bodies)
+    assert "UNKNOWN (at least 1) with hard" in out and "2 proven records not readable here" in out and "1 proven records carry no macro data" in out, out
+
+    def boom(rid):
+        raise RuntimeError("cache broke")
+    assert "1 proven records not readable here" in S.mdrc_hard_unproved_line([r("a", rec="1")], lanes, record_of=boom, proven=lambda x: True)
+
+
+# ---- the real reader: count_hourly.STATE/tier_record_cache/<record>.json.gz, hash-checked
+def put_cache(state, body_bytes, name=None):
+    import gzip
+    import hashlib
+    rid = hashlib.sha256(body_bytes).hexdigest()
+    d = state / "tier_record_cache"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / ((name or rid) + ".json.gz")).write_bytes(gzip.compress(body_bytes))
+    return rid
+
+
+def test_the_real_tier_record_reader(tmp_path, monkeypatch):
+    import json
+    import count_hourly
+    monkeypatch.setattr(count_hourly, "STATE", tmp_path)
+    good = json.dumps(HARD).encode()
+    rid = put_cache(tmp_path, good)
+    assert S._tier_record(rid) == HARD                                          # the right path and name are read
+    assert S._tier_record("f" * 64) is None                                     # no such file
+    put_cache(tmp_path, good, name="e" * 64)                                    # a body under another record's name: the hash check refuses it
+    assert S._tier_record("e" * 64) is None
+    arr = put_cache(tmp_path, b"[1, 2]")                                        # valid JSON that is not an object
+    assert S._tier_record(arr) is None
+    bad = put_cache(tmp_path, b"{not json")                                     # unparsable
+    assert S._tier_record(bad) is None
+    (tmp_path / "tier_record_cache" / (("d" * 64) + ".json.gz")).write_bytes(b"not gzip")
+    assert S._tier_record("d" * 64) is None                                     # a corrupt file: not readable, no exception
+    monkeypatch.setattr(count_hourly, "STATE", None)                            # a broken state path raises TypeError, not OSError: still not readable
+    assert S._tier_record(rid) is None
+
+
+def test_the_full_publish_survives_a_malformed_cached_record_and_prints_the_line(tmp_path, monkeypatch):
+    import json
+    import count_hourly
+    import tally_marks
+    from test_stage1_tally import CACHE, item, seed_required_ledgers
+    monkeypatch.setattr(count_hourly, "STATE", tmp_path / "state")
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    qc = json.loads(json.dumps(CACHE))
+    qc["plans"]["pq"] = {"die": "qwen_compute", "plan_types": {"qc_x": None}, "signed_types": {"qc_x": []}, "abutment_credited": {}, "designs": {"qc_x": {"module": "qc_x"}}, "signed_designs": {}}
+    cache.write_text(json.dumps(qc))
+    rid = put_cache(tmp_path / "state", json.dumps({"corners": [1]}).encode())      # corners as a list: mgd_hard_macros would raise
+    monkeypatch.setattr(tally_marks, "drc_state", lambda row: "proven")
+    S.write([item("qc_x", die="qwen_compute", odb_sha256="b" * 64, record=rid)], cache, tmp_path, "now")
+    text = (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").read_text()
+    lines = [ln for ln in text.splitlines() if ln.startswith("OF THE PROVEN")]
+    assert len(lines) == 1 and "UNKNOWN (at least 0) with hard" in lines[0] and "1 proven records not readable here" in lines[0], text

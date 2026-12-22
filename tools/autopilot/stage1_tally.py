@@ -1043,14 +1043,14 @@ def mdrc_deck_only_line(rows, lanes):
 
 def _tier_record(rid):
     """the signed record body by its 64-hex id from the counter's hash-checked tier cache (count_hourly.STATE/tier_record_cache); None = not readable here"""
-    import count_hourly
     try:
+        import count_hourly
         raw = gzip.decompress((count_hourly.STATE / "tier_record_cache" / (rid + ".json.gz")).read_bytes())
         if hashlib.sha256(raw).hexdigest() != rid:
             return None
         d = json.loads(raw)
         return d if isinstance(d, dict) else None
-    except (OSError, EOFError, ValueError):
+    except Exception:                                                           # a report line never stops a publish: any failure = not readable here
         return None
 
 
@@ -1080,14 +1080,17 @@ def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
         if (r.get("odb_sha256"), rec) in checked:
             by_masters += 1
             continue
-        body = record_of(rec) if len(rec) == 64 else None
-        if body is None:
+        try:
+            body = record_of(rec) if len(rec) == 64 else None
+            if body is None:
+                unread += 1
+            elif G.mgd_hard_macros(body):
+                if not G.passed((r.get("odb_sha256"), rec), done):
+                    hard.append(r)
+            elif G.mgd_blind(body):
+                blind += 1
+        except Exception:                                                       # a malformed record body (corners a list, macro_libs not a list ...) is not readable, never a crash of the publish
             unread += 1
-        elif G.mgd_hard_macros(body):
-            if not G.passed((r.get("odb_sha256"), rec), done):
-                hard.append(r)
-        elif G.mgd_blind(body):
-            blind += 1
     by = ", ".join("%s %d" % (d, sum(r["die"] == d for r in hard)) for d in ("HEAD", "QC"))
     n = ("%d" % len(hard)) if not unread else "UNKNOWN (at least %d)" % len(hard)
     return ("OF THE PROVEN (%d), report line only, no change of the count rule: %s with hard macros without merged-layout DRC on the counted database (%s); "
