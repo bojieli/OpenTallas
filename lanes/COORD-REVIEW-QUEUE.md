@@ -87305,3 +87305,4 @@ Declared memory 42 GB per arm: ESTIMATE, not measured. Basis: armM/armL logged D
 - Recipe: plain frozen_eco_unit.sh (NOT option ii). Step B: eol_ripset rips both nets of each EOL pair (at most 12 nets). rt pinned to the arms-1-2 rt 6b2a267b0107 for comparability.
 - FALSIFIER: DRT-1231 (IMMEDIATE stop), or any of the above failing -> stop, report, no second arm without COORD.
 - Results files explicit (SWEEP_R private); no export, no ledger; evidence only.
+- 2026-12-21 18:31 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 191 GB, falling 24 GB/h, floor 50 GB in 5.9 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): COLUMNS-STAGE2 10 GB/h units oth-ubuntu-2604566-1797843897; PLACE-S81-LEAF 9 GB/h units oth-ubuntu-410743-1797762935; SIGNOFF-CENSUS 3 GB/h units oth-ubuntu-1075634-1797845716; moved 1 GB/h; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
