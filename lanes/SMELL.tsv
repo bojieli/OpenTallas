@@ -8316,3 +8316,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797951604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/rg650/sle_hc0__cl929603c0__cl38badc56	?	sle_hc0	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797951604	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/rg600/cbn_q01__clab6e67f2	?	cbn_q01__clab6e67f2	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1797952504	/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/work2/gen/kv3_pc__cl254f2e73__r8b421e514	?	kv3_pc__cl254f2e73	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/work2/gen/kv3_pc__cl254f2e73__r8b421e514/vis_review/place-gp-1222-0715PST	KV-PC-STUCK
+1797953404	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_fe_v1__clfe325744__cl08d14f0d/work_a/tmpb6y05zvs	?	slw_fe_v1__clfe325744__cl08d14f0d	base.drc	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-SLW
