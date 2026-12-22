@@ -99012,3 +99012,4 @@ intel3: ok
   epyc14 | 179 / 1007 | 245 | 204.50 / 96 | ? / ? | -
   intel3 | 579 / 1007 | 32 | 70.27 / 112 | ? / ? | -
   intel2 | 948 / 1007 | 264 | 10.44 / 112 | ? / ? | -
+- 2026-12-22 14:00 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): nr34_pvso_t1 otrun_grt [SILENT] epyc9: log silent 1.0 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t1/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
