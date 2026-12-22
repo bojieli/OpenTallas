@@ -84,7 +84,7 @@ def test_a_every_part_of_the_obstruction_must_be_proven():
     assert not T.halo_judge(m)[0]
     m["near"][1]["box"][3] = 771202; m["near"][0]["box"][3] = 771250; m["box"] = [6661, 771250, 6767, 771282]; m["near"][2]["box"] = [6672, 771282, 6760, 771314]
     assert T.halo_judge(m)[0]                                                                        # 34 nm: the same geometry is accepted (the gate is the width)
-    m = copy.deepcopy(UP); m["near"].append(S([6516, 771152, 615756, 771504], "bobs", "BLOCK-OBS"))   # two obstructions
+    m = copy.deepcopy(UP); m["near"].append(S([6516, 771152, 615756, 771505], "bobs", "BLOCK-OBS"))   # two different obstructions
     assert not T.halo_judge(m)[0]
     m = copy.deepcopy(UP); m["near"].append(S([6516, 771168, 615756, 771456], "swire", "VSS"))       # two candidate straps
     assert not T.halo_judge(m)[0]
@@ -108,7 +108,7 @@ def test_c_a_wire_that_overlaps_the_strap_or_halo_of_a_marker_on_the_strap_is_re
 
 
 @pytest.mark.parametrize("field,value", [("rule", "Short"), ("rule", "Corner Spacing"), ("rule", "Lef58EolKeepOut"), ("layer", "M7"), ("layer", "M5"),
-                                         ("srcs", ["net:a", "net:b"]), ("srcs", ["net:clknet_a", "obstruction:", "obstruction:"]), ("srcs", ["net:clknet_a", "inst:u", "obstruction:"]), ("srcs", ["net:clknet_a"]),
+                                         ("srcs", ["net:a", "net:b"]), ("srcs", ["net:clknet_a", "inst:u", "obstruction:"]), ("srcs", ["net:clknet_a"]),
                                          ("srcs", ["obstruction:"]), ("box", None)])
 def test_only_one_net_spacing_marker_on_m6_against_one_obstruction(field, value):
     m = copy.deepcopy(UP); m[field] = value
@@ -122,9 +122,23 @@ def test_a_signal_wire_shaped_like_a_strap_is_not_a_strap_and_a_vertical_strap_i
     assert not T.halo_judge(v)[0]
 
 
+def test_an_identical_duplicate_obstruction_is_one_constraint_a_different_one_is_not():
+    m = copy.deepcopy(UP); m["near"].append(copy.deepcopy(m["near"][0]))        # slw_fe_v2__cle312294d: every obstruction box is in the database twice
+    assert T.halo_judge(m)[0]
+    m["near"].append(S([6516, 771152, 615756, 771510], "bobs", "BLOCK-OBS"))      # a second, different box at the marker
+    assert not T.halo_judge(m)[0]
+
+
 def test_no_metal_of_the_net_or_marker_away_from_the_obstruction_is_real():
     assert not T.halo_judge(_rm(UP, "wire"))[0]                         # nothing to recompute the spacing on: never waved through
     m = copy.deepcopy(UP); m["box"] = [6661, 771800, 6767, 771832]       # the marker is not at the obstruction
+    assert not T.halo_judge(m)[0]
+
+
+def test_the_real_report_lists_one_obstruction_token_per_loaded_object():
+    m = copy.deepcopy(UP); m["srcs"] = ["net:clknet_a"] + ["obstruction:"] * 6                  # as in the measured reports (slw_fe_v2__cle312294d: six)
+    assert T.halo_judge(m)[0]
+    m["srcs"].append("inst:u1")
     assert not T.halo_judge(m)[0]
 
 
@@ -138,3 +152,45 @@ def test_geo_dump_filters_obstruction_flags():
     src = (Path(__file__).with_name("drc_truth_geo.py")).read_text()
     for need in ("getInstance() is not None", "isSlotObstruction()", "isFillObstruction()", "hasMinSpacing()", "hasEffectiveWidth()", 'OBS_HALO")=="1"'):
         assert need in src
+
+
+# real geometry dumped by drc_truth_geo.py (OBS_HALO=1) from slw_fe_v2__cle312294d (db sha256 ad1a053eb525...): the diagonal end-of-wire marker, and two plain ones
+REAL_DATA = Path(__file__).resolve().parent / "testdata" / "drc_truth_obs_halo_slw_fe_v2_cle312294d.json"
+
+
+def _real():
+    import json
+    return json.loads(REAL_DATA.read_text())
+
+
+@pytest.mark.parametrize("i", [0, 1, 2])
+def test_real_dumped_markers_are_class_h_with_the_switch_and_real_without(i):
+    m = _real()[i]
+    assert len(m["srcs"]) > 2 and any(n["kind"] == "bobs" for n in m["near"])           # six obstruction tokens, duplicate obstruction boxes
+    assert T.classify([m])["real_candidates"] == 1
+    assert T.classify([m], obs_halo=True)["class_h"] == 1
+
+
+@pytest.mark.parametrize("i", [0, 1, 2])
+def test_real_dumped_markers_planted_halo_metal_or_64nm_wire_stay_real(i):
+    m = _real()[i]
+    obs = sorted({tuple(n["box"]) for n in m["near"] if n["kind"] == "bobs" and T._oh_touch(n["box"], m["box"])})[0]
+    strap = [n["box"] for n in m["near"] if n["kind"] == "swire" and T._oh_strap(list(obs), n["box"])][0]
+    q = copy.deepcopy(m)
+    if strap[1] - obs[1] < obs[3] - strap[3]:
+        strip = [obs[0], strap[3], obs[2], obs[3]]
+    else:
+        strip = [obs[0], obs[1], obs[2], strap[1]]
+    x = max(m["box"][0], obs[0]) + 10
+    q["near"].append(S([x, strip[1], x + 20, strip[3]], "rect", "other"))                              # a RECT patch of any net inside the 48 nm halo
+    assert T.classify([q], obs_halo=True)["class_h"] == 0
+    net = [s[4:] for s in m["srcs"] if s.startswith("net:")][0]
+    p = copy.deepcopy(m)
+    for n in p["near"]:
+        if n["kind"] in ("wire", "rect", "via") and n["owner"] == net:
+            h = n["box"][3] - n["box"][1]
+            n["box"][1] = (strap[3] + 64) if n["box"][1] >= strap[3] else (strap[1] - 64 - h)
+            n["box"][3] = n["box"][1] + h
+            w = n["box"][2] - n["box"][0]
+            n["box"][0] = max(n["box"][0], strap[0] + 100); n["box"][2] = n["box"][0] + w      # make it face the strap along its run
+    assert T.classify([p], obs_halo=True)["class_h"] == 0

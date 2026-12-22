@@ -500,12 +500,12 @@ def halo_judge(m, need=MIN_GAP_NM):
     """one marker with its `near` shapes (kinds incl. bobs = block-level obstruction, swire = PG strap) -> (dismissed?, why); see the docstring"""
     b, layer, near = m.get("box"), str(m.get("layer")), m.get("near") or []
     nets = [s[4:] for s in m.get("srcs", []) if s.startswith("net:")]
-    if not b or layer not in OH_LAYERS or m.get("rule") != "Metal Spacing" or len(nets) != 1 or [s for s in m["srcs"] if not s.startswith("net:")] != ["obstruction:"]:
+    if not b or layer not in OH_LAYERS or m.get("rule") != "Metal Spacing" or len(nets) != 1 or not all(s == "obstruction:" for s in m["srcs"] if not s.startswith("net:")) or len(m["srcs"]) == 1:
         return False, "not a one-net spacing marker against one obstruction on %s" % "/".join(OH_LAYERS)
-    obs = [n["box"] for n in near if n["kind"] == "bobs" and _oh_touch(n["box"], b)]
+    obs = sorted({tuple(n["box"]) for n in near if n["kind"] == "bobs" and _oh_touch(n["box"], b)})      # an identical copy of the same box is one constraint
     if len(obs) != 1:
         return False, "%d block-level obstruction(s) at the marker, need exactly 1" % len(obs)
-    o = obs[0]
+    o = list(obs[0])
     cands = [(n["box"], _oh_strap(o, n["box"])) for n in near if n["kind"] == "swire"]
     cands = [(s, st) for s, st in cands if st is not None]
     if len(cands) != 1:
