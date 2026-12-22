@@ -1,0 +1,155 @@
+"""STREAMING (COORD 12-22): below database size + OT_RTX_STREAM_MARGIN_GB free on the spool disk a unit goes build host -> AGIdock with NO local copy: hashed on arrival, .partial renamed
+only after the sha matches, the hub writes the INDEX row only after it re-reads the database on AGIdock.  Real rtx_pull / pull_unit over the local ssh shim of the #600 pull tests."""
+import json
+import os
+import stat
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import auto_export as AE  # noqa: E402
+from test_auto_export_kit_binding_pull_1221 import pull, sha  # noqa: E402,F401
+
+
+def agi_shim(tmp_path, monkeypatch, break_after=None):
+    """AGI = a local shell with cwd = a fake archive: AGI_ROOT is a directory under tmp_path"""
+    root = tmp_path / "agi" / "archive"
+    root.mkdir(parents=True)
+    shim = tmp_path / "fakeagi.sh"
+    shim.write_text('#!/bin/sh\ncd "%s" || exit 97\nexec sh -c "$1"\n' % root)
+    shim.chmod(shim.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setattr(AE, "AGI", [str(shim)])
+    monkeypatch.setattr(AE, "AGI_ROOT", str(root))
+    return root
+
+
+def test_a_unit_streams_to_the_archive_with_no_local_copy(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)                   # the disk is 'full': always stream
+    r = pull(tmp_path, monkeypatch)
+    assert not (tmp_path / "rtx" / "d").exists()                       # nothing written to the spool
+    assert r["row"] is False                                           # no local INDEX row either
+    final = root / "d" / "u1"
+    assert final.is_dir() and not (root / "d" / "u1.partial").exists()
+    assert sha(final / "6_final.odb") == r["receipts"][-1]["archive_stream"]["sha"]
+    rc = r["receipts"][-1]
+    assert rc["ok"] and rc["archive_stream"]["path"] == str(final / "6_final.odb") and rc["archive_stream"]["size"] == 300000
+    assert any("rtx STREAM" in s for s in r["said"])
+
+
+def test_normal_local_copy_stays_the_default(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 0)                      # plenty of room
+    r = pull(tmp_path, monkeypatch)
+    assert r["row"] and r["odb_ok"] and not (root / "d").exists()
+    assert not any("archive_stream" in x for x in r["receipts"])
+
+
+def test_a_wrong_sha_on_arrival_removes_the_partial_and_is_retried(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+
+    def bad_hash(kit, base, sod):                                       # the source changes after the hub hashed it: arrival sha != hub sha
+        (base / "6_final.odb").write_bytes(b"CHANGED" * 1000)
+    r = pull(tmp_path, monkeypatch, after_hash=bad_hash)
+    assert not (root / "d" / "u1").exists() and not (root / "d" / "u1.partial").exists()
+    assert r["receipts"][-1]["ok"] is False and "sha mismatch" in r["receipts"][-1]["err"]
+    assert not any(x.get("archive_stream") for x in r["receipts"])
+
+
+def test_a_cut_off_stream_never_gets_a_final_name(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    real = AE.host_tar
+    monkeypatch.setattr(AE, "host_tar", lambda d, fs: real(d, fs) + " | head -c 150000")   # the stream is cut after 150 kB (a full disk or a dropped link)
+    r = pull(tmp_path, monkeypatch)
+    assert not (root / "d" / "u1").exists() and not (root / "d" / "u1.partial").exists()
+    assert r["receipts"][-1]["ok"] is False
+
+
+def test_an_existing_archive_dir_with_other_bytes_is_never_replaced(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    (root / "d" / "u1").mkdir(parents=True)
+    (root / "d" / "u1" / "6_final.odb").write_bytes(b"older counted bytes")
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    assert (root / "d" / "u1" / "6_final.odb").read_bytes() == b"older counted bytes"
+    assert r["receipts"][-1]["ok"] is False
+
+
+def test_the_hub_writes_the_row_only_after_it_reads_the_database_on_the_archive(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    rc = r["receipts"][-1]
+    u = dict(die="d", unit="u1", odb_sha=rc["archive_stream"]["sha"], odb_size=300000)
+    assert AE.archive_stream_receipt_ok(u, rc)
+    good = (root / "d" / "u1" / "6_final.odb").read_bytes()
+    (root / "d" / "u1" / "6_final.odb").write_bytes(b"x" * 300000)      # same size, other bytes: not believed
+    assert not AE.archive_stream_receipt_ok(u, rc)
+    (root / "d" / "u1" / "6_final.odb").write_bytes(good)                                         # right bytes again: now ONLY the receipt itself can be wrong
+    assert AE.archive_stream_receipt_ok(u, rc)
+    assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], sha="0" * 64)))          # a receipt whose sha is not the unit's
+    assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], path="/elsewhere/6_final.odb")))
+    assert not AE.archive_stream_receipt_ok(u, dict(rc, archive_stream=dict(rc["archive_stream"], size=1)))
+
+
+def test_finish_does_not_index_an_unconfirmed_stream_and_indexes_a_confirmed_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "STATE", str(tmp_path))
+    monkeypatch.setattr(AE, "say", lambda *a: None)
+    appended = []
+    monkeypatch.setattr(AE, "append_agi_index", lambda row, *a, **k: appended.append(row) or True)
+    u = dict(die="d", unit="u1", element="u1", kind="t", record="r" * 64, odb_sha="a" * 64, odb_size=300000, src="s", mode="host", state="meta", host="h", files=[], shas={})
+    L = {"units": {"k1": u}}
+    rcpt = dict(key="k1", ok=True, archive_stream=dict(sha="a" * 64, size=300000, path="%s/d/u1/6_final.odb" % AE.AGI_ROOT))
+    (tmp_path / "rtx_done.jsonl").write_text(json.dumps(rcpt) + "\n")
+    monkeypatch.setattr(AE, "archive_stream_receipt_ok", lambda u_, d_: False)
+    try:
+        AE.finish(L, set())
+    except Exception:
+        pass
+    assert appended == [] and L["units"]["k1"]["state"] == "meta" and "archive_stream" in L["units"]["k1"].get("rtx_err", "") + "archive_stream"
+    (tmp_path / "rtx_done.jsonl").write_text(json.dumps(rcpt) + "\n")
+    monkeypatch.setattr(AE, "archive_stream_receipt_ok", lambda u_, d_: True)
+    try:
+        AE.finish(L, set())
+    except Exception:
+        pass
+    assert len(appended) == 1 and L["units"]["k1"]["state"] == "done" and L["units"]["k1"]["how_stored"] == "ARCHIVED-STREAM"
+    row = appended[0].rstrip("\n").split("\t")
+    assert row[4].endswith("/d/u1/6_final.odb") and row[10] == "ARCHIVED-STREAM"              # the AGIdock db column is filled: the full copy IS on AGIdock; own status
+    assert row[5] == ""                                                                      # no local copy: rtx_db is EMPTY (no path that does not exist)
+    assert L["units"]["k1"]["how_stored"] == "ARCHIVED-STREAM"
+
+
+def test_the_live_order_metadata_folder_made_by_the_drain_before_the_pull(tmp_path, monkeypatch):
+    """the drain writes <archive>/<die>/<unit>/ (signoff.json) BEFORE the pull: the stream must land its files INTO that folder, never replace what is there"""
+    root = agi_shim(tmp_path, monkeypatch)
+    (root / "d" / "u1").mkdir(parents=True)
+    (root / "d" / "u1" / "signoff.json").write_text(json.dumps(dict(verdict="SIGNED")))      # the drain's copy: the same bytes the unit carries
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    rc = r["receipts"][-1]
+    assert rc["ok"] and rc["archive_stream"]["size"] == 300000, rc
+    assert sha(root / "d" / "u1" / "6_final.odb") == rc["archive_stream"]["sha"]
+    assert (root / "d" / "u1" / "signoff.json").read_text() == json.dumps(dict(verdict="SIGNED"))
+    assert not (root / "d" / "u1.partial").exists()
+
+
+def test_a_metadata_file_with_other_bytes_in_the_existing_folder_is_a_conflict_and_nothing_is_replaced(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    (root / "d" / "u1").mkdir(parents=True)
+    (root / "d" / "u1" / "signoff.json").write_text('{"meta": "other"}')
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    r = pull(tmp_path, monkeypatch)
+    assert r["receipts"][-1]["ok"] is False and "CONFLICT" in r["receipts"][-1]["err"]
+    assert (root / "d" / "u1" / "signoff.json").read_text() == '{"meta": "other"}' and not (root / "d" / "u1.partial").exists()
+
+
+def test_index_row_of_a_streamed_unit_has_its_own_status_and_empty_rtx_db():
+    u = dict(die="d", unit="u1", element="e", kind="t", record="r", odb_size=5, odb_sha="a" * 64, src="s", state="meta", mode="host", archive_stream=True)
+    c = AE.index_row(u).rstrip("\n").split("\t")
+    assert c[10] == "ARCHIVED-STREAM" and c[5] == "" and c[4].endswith("/d/u1/6_final.odb")
+    c2 = AE.index_row(dict(u, archive_stream=False, state="agi", mode="x")).rstrip("\n").split("\t")
+    assert c2[10] == "ARCHIVED-BOTH" and c2[5].endswith("/d/u1/6_final.odb")

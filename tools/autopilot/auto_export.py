@@ -1723,6 +1723,7 @@ def save_ledger(L):
     os.replace(tmp, os.path.join(STATE, 'pending_rtx.json'))
 
 
+STREAM_STATUS = 'ARCHIVED-STREAM'   # full copy streamed to AGIdock, NO local copy: rtx_db empty (COORD PR-REVIEW-2 12-22)
 SPLIT_STATUS = 'RTX-FULL-AGI-META'   # full record on rtx-pro, metadata + display on AGIdock (OWNER export split 11-18)
 
 
@@ -1730,11 +1731,12 @@ def index_row(u):
     """one INDEX row, the same on both stores.  Split units: db (the AGIdock DB column) is empty, pack = display dir."""
     k = '%s/%s' % (u['die'], u['unit'])
     meta = '%s/%s/signoff.json' % (AGI_ROOT, k)
-    split = u.get('state') == 'meta' or u.get('mode') == 'host'
+    split = (u.get('state') == 'meta' or u.get('mode') == 'host') and not u.get('archive_stream')     # a streamed unit has its FULL copy on AGIdock: the old 'agi' row
     db = '' if split else '%s/%s/6_final.odb' % (AGI_ROOT, k)
     pack = '%s/display' % k if split and u.get('display') else ''
-    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '%s/%s/6_final.odb' % (RTX_ROOT, k),
-                      str(u['odb_size']), u['odb_sha'], pack, meta, SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
+    streamed = bool(u.get('archive_stream'))
+    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '' if streamed else '%s/%s/6_final.odb' % (RTX_ROOT, k),
+                      str(u['odb_size']), u['odb_sha'], pack, meta, STREAM_STATUS if streamed else SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
 
 
 def lec_index_row(u):
@@ -2265,7 +2267,12 @@ def finish(L, have):
                 say('receipt for superseding unit %s/%s ignored: the rtx-pro pull does not know the record rule yet' % (u['die'], u['unit']))
             elif u and u.get('state') == 'done' and d.get('ok') and ('bulk_done' in d or 'bulk_left' in d or 'bulk_lost' in d):
                 apply_bulk_receipt(u, d)                          # TOOLFIX-K: the bulk of an already indexed unit finished / continues / is lost
+            elif u and u.get('state') in ('agi', 'meta') and d.get('ok') and d.get('archive_stream') and not archive_stream_receipt_ok(u, d):
+                u['rtx_err'] = 'archive_stream receipt not confirmed on AGIdock (sha/size/path)'
+                say('archive_stream receipt NOT confirmed', u['die'], u['unit'])
             elif u and u.get('state') in ('agi', 'meta') and d.get('ok'):
+                if d.get('archive_stream'):
+                    u['archive_stream'] = True
                 try:
                     if (append_agi_index(index_row(u), u['odb_sha'], u['record'], die=u['die']) if u.get('superseded_die')
                             else append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None)):
@@ -2274,7 +2281,7 @@ def finish(L, have):
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
                     failed = True
                     continue
-                u['how_stored'] = SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
+                u['how_stored'] = STREAM_STATUS if u.get('archive_stream') else SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 apply_bulk_receipt(u, d, count=False)               # the receipt that made the row: the first pass starts, it is not a failed pass
                 done.append(u)
@@ -3740,6 +3747,83 @@ def substitute_signoff(u, k, part, host_source):
 
 
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
+STREAM_MARGIN_GB = float(os.environ.get('OT_RTX_STREAM_MARGIN_GB', 50))     # COORD 12-22: below database size + this many GB free on the spool disk, a unit streams build host -> AGIdock with no local copy
+
+
+def stream_wanted(u, free_bytes):
+    """True when the local spool cannot hold this unit with STREAM_MARGIN_GB to spare (the normal local copy stays the default)"""
+    return free_bytes < float(u.get('odb_size') or 0) + STREAM_MARGIN_GB * 1e9
+
+
+def agi_sha_check(directory, shas, names):
+    """sha256 of `names` inside AGIdock `directory` against the hub's `shas` -> '' | error text.  Files without a hub sha (the live kit binding files) only have to exist."""
+    names = list(names)
+    if not names:
+        return 'nothing to check'
+    r = subprocess.run(AGI + ['cd %s && sha256sum -- %s' % (shlex.quote(directory), ' '.join(shlex.quote(n) for n in names))], capture_output=True, text=True, timeout=6 * 3600)
+    if r.returncode:
+        return 'archive sha256sum rc %d %s' % (r.returncode, r.stderr[-200:])
+    got = {}
+    for ln in r.stdout.splitlines():
+        h, _, n = ln.partition('  ')
+        got[n] = h
+    bad = [n for n in names if n not in got or (shas.get(n) and got[n] != shas[n])]
+    return ('sha mismatch or missing on AGIdock: %s' % bad[:5]) if bad else ''
+
+
+def stream_to_archive(u, k):
+    """STREAMING (COORD 12-22): the unit goes build host -> (this machine, a pipe only) -> AGIdock <AGI_ROOT>/<k>.partial; every file is hashed ON ARRIVAL against the hub's sha;
+    only then .partial is renamed to <AGI_ROOT>/<k>.  Nothing is written locally.  -> '' | error text (the .partial is removed: the next pass starts again).
+    An existing <AGI_ROOT>/<k> is never replaced: if it already holds exactly these bytes the unit counts as streamed, otherwise it is an error."""
+    final, part = '%s/%s' % (AGI_ROOT, k), '%s/%s.partial' % (AGI_ROOT, k)
+    names = [f for _d, f in u['files']]
+    ex = subprocess.run(AGI + ['test -e %s' % shlex.quote(final)], capture_output=True, timeout=120)
+    final_exists = ex.returncode == 0
+    if final_exists and not agi_sha_check(final, u['shas'], names):
+        return ''                    # every file is already there with the right sha: streamed before
+    # The live order: the drain makes <final> (signoff.json, metadata) BEFORE the pull, so an existing <final> is normal.  The files are streamed and verified in .partial and then
+    # moved INTO <final> one by one, never over an existing file: a file that is already there must have the same bytes, else the unit is an error and nothing is replaced.
+    mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
+    if mk.returncode:
+        return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
+    groups = collections.OrderedDict()
+    for d, f in u['files']:
+        groups.setdefault(d, []).append(f)
+    err = ''
+    for d, fs in groups.items():
+        src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        dst = subprocess.run(AGI + ['tar xf - -C %s' % shlex.quote(part)], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
+        src.stdout.close()
+        src.wait()
+        if src.returncode or dst.returncode:
+            err = 'archive stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
+            break
+    err = err or agi_sha_check(part, u['shas'], names)
+    if not err and not final_exists:
+        mv = subprocess.run(AGI + ['mv -T %s %s' % (shlex.quote(part), shlex.quote(final))], capture_output=True, text=True, timeout=120)
+        err = ('archive rename rc %d %s' % (mv.returncode, mv.stderr[-200:])) if mv.returncode else ''
+    elif not err:
+        merge = ('cd %s && find . -type f | while read -r f; do if [ -e %s/"$f" ]; then cmp -s "$f" %s/"$f" || { echo "CONFLICT $f"; exit 3; }; '
+                 'else mkdir -p "%s/$(dirname "$f")" && mv -n "$f" %s/"$f" || exit 4; fi; done && cd / && rm -rf %s'
+                 % (shlex.quote(part), shlex.quote(final), shlex.quote(final), final.replace('"', ''), shlex.quote(final), shlex.quote(part)))
+        mv = subprocess.run(AGI + [merge], capture_output=True, text=True, timeout=3600)
+        err = ('archive merge rc %d %s' % (mv.returncode, (mv.stdout + mv.stderr)[-200:])) if mv.returncode else ''
+    if err:
+        subprocess.run(AGI + ['rm -rf %s' % shlex.quote(part)], capture_output=True, timeout=300)
+    return err
+
+
+def archive_stream_receipt_ok(u, d):
+    """hub side: an archive_stream receipt is believed only after the database is read on AGIdock again: sha256 and size equal the unit's"""
+    a = d.get('archive_stream') or {}
+    path = '%s/%s/%s/6_final.odb' % (AGI_ROOT, u['die'], u['unit'])
+    if a.get('sha') != u.get('odb_sha') or a.get('path') != path or int(a.get('size') or -1) != int(u.get('odb_size') or -2):
+        return False
+    r = subprocess.run(AGI + ['sha256sum -- %s && stat -c %%s -- %s' % (shlex.quote(path), shlex.quote(path))], capture_output=True, text=True, timeout=6 * 3600)
+    out = r.stdout.split()
+    return r.returncode == 0 and len(out) >= 3 and out[0] == u['odb_sha'] and int(out[-1]) == int(u['odb_size'])
+
+
 def send_receipts(hub, reports):
     """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
     batch = list(reports)
@@ -3919,6 +4003,18 @@ def rtx_pull(a):
                 if st.get('state') in ('missing', 'diagnostic', 'same-odb-record'):
                     say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
                     substitute = (st.get('source'),)
+        if needs_copy and u.get('mode') == 'host' and not u.get('stage_only') and substitute is None and stream_wanted(u, free):
+            say('rtx STREAM %s: %.0f GB free < database %.1f GB + %.0f GB: build host -> AGIdock, no local copy' % (k, free / 1e9, float(u.get('odb_size') or 0) / 1e9, STREAM_MARGIN_GB))
+            err = stream_to_archive(u, k)
+            if err:
+                say('rtx FAIL', k, err)
+                reports.append(dict(key=u['key'], ok=False, err='archive stream: ' + err))
+                return
+            reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')), **{'pass': uuid.uuid4().hex},
+                                archive_stream=dict(sha=u['odb_sha'], size=u['odb_size'], path='%s/%s/6_final.odb' % (AGI_ROOT, k))))
+            with rcpt_lock:
+                send_receipts(a.hub, reports)
+            return
         if needs_copy:
             os.makedirs(part, exist_ok=True)
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host
