@@ -66,6 +66,10 @@ def receipt(repo, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.YOSYS):
             kit_files = build_counted_kit(repo, kit_root)
         else:
             kit_files = list(W.COLL_FOLD_COUNTED_SOURCES)
+            if (Path(kit_root) / "rtl").is_dir() and not (Path(kit_root) / "rtl/hdc").exists():
+                kit_files = [f"rtl/{Path(f).name}" for f in kit_files]     # a real kit keeps its RTL flat: <kit>/rtl/<name>
+        flat = kit_files[0] == f"rtl/{Path(kit_files[0]).name}"
+        kit_leaf = Path(kit_root) / (f"rtl/{Path(LEAF).name}" if flat else LEAF)
         die_files = list(W.COLL_FOLD_SOURCES)
         for n, fl in (("kit", kit_files), ("die", die_files)):
             (out / f"coll_fold.{n}.files").write_text("\n".join(fl) + "\n")
@@ -75,8 +79,9 @@ def receipt(repo, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.YOSYS):
                          "--kit-root", str(kit_root), "--die-root", str(repo), "--map", str(out / "coll_fold.map.json"), "--text-edits", str(out / "coll_fold.text_edits.json"),
                          *[x for k, v in sorted(W.COLL_FOLD_PARAMS.items()) for x in ("--die-param", f"{k}={v}")],
                          "--out", str(out / "coll_fold.receipt.json"), "--kit-source", "rebuilt" if supplied is None else "kit-root",
+                         *(["--kit-record", str(Path(kit_root) / "core_receipt.json")] if supplied is not None else []),
                          "--prove-landing", f"{Path(repo) / LEAF}:ot_coll_rst_leaf:{Path(repo) / NEW}:ot_qc_coll_rst_leaf:{PORTS}",
-                         "--prove-landing", f"{Path(kit_root) / LEAF}:ot_coll_rst_leaf:{Path(repo) / NEW}:ot_qc_coll_rst_leaf:strict:{PORTS}",
+                         "--prove-landing", f"{kit_leaf}:ot_coll_rst_leaf:{Path(repo) / NEW}:ot_qc_coll_rst_leaf:strict:{PORTS}",
                          "--verilator", verilator, "--yosys", yosys])
 
 

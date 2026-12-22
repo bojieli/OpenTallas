@@ -82,7 +82,7 @@ def receipt(repo, lane, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.Y
         mp.write_text(json.dumps(dict(name_map=NAME_MAP), indent=1))
         rc = CMR.main(["--top", top, "--kit-files", str(lists["kit"]), "--die-files", str(lists["die"]),
                        "--kit-root", str(kit_root), "--die-root", str(repo), "--map", str(mp), "--out", str(out / f"{lane}.receipt.json"), "--kit-source", "rebuilt" if supplied is None else "kit-root",
-                       *(["--kit-record", str(Path(kit_root) / "core_receipt.json")] if supplied is not None and (Path(kit_root) / "core_receipt.json").is_file() else []),
+                       *(["--kit-record", str(Path(kit_root) / "core_receipt.json")] if supplied is not None else []),
                        "--prove-landing", f"{Path(repo) / LEAVES}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2",
                        "--prove-landing", f"{kit_leaves}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2:strict",
                        "--verilator", verilator, "--yosys", yosys])

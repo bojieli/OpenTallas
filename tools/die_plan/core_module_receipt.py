@@ -277,6 +277,11 @@ def check_kit_record(path, kit_root, kit_files, top):
             refusals.append(f"KIT-RECORD: {name} is not in the core receipt rtl_files")
         elif got != want:
             refusals.append(f"KIT-RECORD: {name} sha differs from the core receipt ({(got or 'missing')[:12]} vs {want[:12]})")
+    listed = {Path(f).as_posix() for f in kit_files}
+    on_disk = sorted(q.relative_to(kit_root).as_posix() for q in (Path(kit_root) / "rtl").rglob("*") if q.is_file()) if (Path(kit_root) / "rtl").is_dir() else []
+    stray = [f for f in on_disk if f not in listed]
+    if stray:
+        refusals.append(f"KIT-EXTRA: files in the kit rtl directory that are not in the kit file list: {stray}")
     extra = sorted(set(files) - {Path(f).name for f in kit_files})
     if extra:
         refusals.append(f"KIT-RECORD: core receipt lists files the kit list lacks: {extra}")
@@ -316,6 +321,13 @@ def main(argv=None):
                kit_files={f: sha12((Path(a.kit_root) / f).read_bytes()) for f in kit_files if (Path(a.kit_root) / f).is_file()},
                die_files={f: sha12((Path(a.die_root) / f).read_bytes()) for f in die_files if (Path(a.die_root) / f).is_file()})
     verdict, why = "PASS", []
+    if a.kit_source == "kit-root" and not (a.kit_record and Path(a.kit_record).is_file()):
+        # a kit copy without the core receipt the kit wrote cannot be checked against anything: its own verdict, never a PASS
+        rec["verdict"], rec["counting_evidence"] = "NO-KIT-RECORD", False
+        rec["refusals"] = [f"NO-KIT-RECORD: --kit-source kit-root needs the kit's core_receipt.json (--kit-record {a.kit_record or 'not given'}, not a file)"]
+        Path(a.out).write_text(json.dumps(rec, indent=1, sort_keys=True))
+        print("NO-KIT-RECORD", *rec["refusals"], sep="\n  ")
+        return 2
     if a.kit_record:
         rec["kit_record_check"] = check_kit_record(a.kit_record, a.kit_root, kit_files, a.kit_top or a.top)
         why += rec["kit_record_check"]["refusals"]
