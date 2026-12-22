@@ -157,3 +157,70 @@ class OtRunTrigger(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InputGuard(unittest.TestCase):
+    """FLEET-FIX 12-22: epyc13 CODEX-VISUAL-1212 (four queued builds' input) was removed by HAND; the reaper must hold inputs, log before deleting, stop when the ssh is cut"""
+
+    def _idle_dir(self, td, name="CODEX-VISUAL-1212"):
+        root = Path(td) / "claude"
+        mk(root / name / "x.bin")
+        mk(root / "other" / "y.bin")
+        age(root, 72)
+        return root
+
+    def test_idle_folder_is_still_reaped_without_an_input(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertFalse((root / "CODEX-VISUAL-1212").exists())
+
+    def test_keep_tree_marker_holds_the_folder_and_its_children(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            mk(root / "CODEX-VISUAL-1212" / "KEEP-TREE")
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists(), out)
+            self.assertIn("HELD", out)
+            self.assertFalse((root / "other").exists())
+
+    def test_a_folder_read_only_through_a_symlink_of_a_queued_job_is_held(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            link = Path(td) / "alias"
+            link.symlink_to(root)                      # /srv/opentallas-scratch/claude -> scratch2/claude
+            out = host_run(hand=[(str(root), R.HAND_NEVER)], inputs=[str(link / "CODEX-VISUAL-1212" / "hgi-reset-1217" / "strict1" / "plan" / "HGI796.json")])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists(), out)
+            self.assertIn("input of a live/queued job", out)
+            self.assertFalse((root / "other").exists())
+
+    def test_delete_start_is_written_before_the_deletion(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td, "gone")
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertLess(out.index("DELETE-START " + str(root / "gone")), out.index("HAND " + str(root / "gone")))
+
+    def test_a_cut_ssh_stops_the_run_before_the_next_deletion(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "claude"
+            for n in ("a1", "a2", "a3"):
+                mk(root / n / "x.bin")
+            age(root, 72)
+            arg = dict(refs=[], dry=False, quiet_min=20, jobs={}, roots=[], hand_idle_h=48, hand=[(str(root), R.HAND_NEVER)], gate_roots=[],
+                       gate_idle_h=12, mentions="", umbrella_gb=0)
+            pr = subprocess.Popen([sys.executable, "-c", R.HOST_PY], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            pr.stdout.close()                          # the ssh client is gone before the run writes anything
+            pr.stdin.write(json.dumps(arg)); pr.stdin.close()
+            pr.wait(timeout=60)
+            self.assertEqual(pr.returncode, 75)
+            left = [n for n in ("a1", "a2", "a3") if (root / n).exists()]
+            self.assertEqual(len(left), 3, left)       # nothing was deleted
+
+    def test_a_keep_tree_in_an_ancestor_holds_every_child(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            mk(root / "KEEP-TREE")
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists() and (root / "other" / "y.bin").exists(), out)

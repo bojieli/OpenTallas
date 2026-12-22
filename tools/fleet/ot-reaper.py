@@ -92,13 +92,58 @@ def live(d): return (d + "/") in BLOB or (d + " ") in BLOB or (d + "\n") in BLOB
 def blocks(p):
     try: return os.lstat(p).st_blocks * 512
     except OSError: return 0
+# FLEET-FIX 12-22 (COORD, epyc13 CODEX-VISUAL-1212 lost: a folder idle > 48 h that four queued KV builds read): every deletion goes through rm(), which now
+#   1. refuses a path that is, holds or lies under an INPUT: a KEEP-TREE marker (the ot-delete guard's own hold), a path of the guard's protected.txt / fleet_live.txt (kit specs,
+#      src/bind/plan paths, snapshot manifests of running and queued jobs) or of A["inputs"], all compared by REALPATH, so a folder that a job reads only through a symlink
+#      (/srv/opentallas-scratch/claude -> scratch2/claude) is still held;
+#   2. WRITES "DELETE-START <path>" to stdout and to a durable host log BEFORE deleting; a broken stdout pipe (the ssh client is gone: the remote run used to go on deleting for
+#      hours) stops the whole run before any further deletion.
+def _held_paths():
+    out = set()
+    d = os.path.expanduser("~/.local/state/ot-delete-guard")
+    for f in ("protected.txt", "fleet_live.txt"):
+        try:
+            for line in open(os.path.join(d, f), errors="replace"):
+                line = line.strip()
+                if line.startswith("/"): out.add(os.path.realpath(line)); out.add(line)
+        except OSError: pass
+    for line in A.get("inputs", []):
+        if str(line).startswith("/"): out.add(os.path.realpath(line)); out.add(str(line))
+    return out
+HELD = _held_paths()
+def held(p):
+    rp = os.path.realpath(p)
+    for q in (rp, p):
+        if os.path.isdir(q):
+            if os.path.exists(q + "/KEEP-TREE"): return "KEEP-TREE in " + q
+            r = subprocess.run(["find", q, "-xdev", "-maxdepth", "8", "-name", "KEEP-TREE", "-print", "-quit"], capture_output=True, text=True)
+            if r.stdout.strip(): return "KEEP-TREE " + r.stdout.strip()
+    a = rp
+    while a not in ("/", ""):                 # a KEEP-TREE in an ancestor holds everything below it
+        if os.path.exists(a + "/KEEP-TREE"): return "KEEP-TREE in ancestor " + a
+        a = os.path.dirname(a)
+    for h in HELD:
+        if h == rp or h.startswith(rp + "/") or rp.startswith(h + "/"): return "input of a live/queued job: " + h
+    return ""
+def say(msg):
+    try:
+        sys.stdout.write(msg + "\n"); sys.stdout.flush()
+    except (BrokenPipeError, OSError, ValueError):
+        os._exit(75)                          # the ssh client is gone: stop before the next deletion
 def rm(p, isdir):
     if DRY: return
+    why = held(p)
+    if why:
+        say(f"HELD not deleted: {p} ({why})"); return
+    say(f"DELETE-START {p}")                  # before, so a cut ssh stops here and the log names what was going
+    try:
+        with open(os.path.expanduser("~/.local/state/ot-reaper-host-delete.log"), "a") as lg: lg.write(f"{time.strftime('%F %T')} DELETE-START {p}\n")
+    except OSError: pass
     try:
         shutil.rmtree(p) if isdir else os.unlink(p)
     except FileNotFoundError: pass
     except OSError:
-        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", p], capture_output=True)
+        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", "--", p], capture_output=True)
 def tree(p):
     t = 0
     for r, ds, fs in os.walk(p):
