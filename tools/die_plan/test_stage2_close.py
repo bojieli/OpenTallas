@@ -1501,3 +1501,19 @@ def test_an_insert_that_failed_with_its_own_error_or_the_frame_guard_is_not_retr
     monkeypatch.setattr(S2, "eco_once", lambda *a, **k: (calls.append(a[4].name), (1, {"why": "insert failed (x): rc 137 SIGKILL"}))[1])
     rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "e3", 4, tmp_path / "p")
     assert rc == 1 and calls == ["e3"]                                                      # only rc 3 (a failed step) is retried
+
+
+def test_freeze_unrelated_is_default_for_s81_flat_columns_only():
+    """S81-COL-STAGE2 12-22: column ECO routes freeze kept nets (else DRT plateaus and leaves shorts); other types keep today's route"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "/x/kits/col_h9_r0_p5__t1__pvee6f8140"):
+        assert S2.freeze_default(n)
+        assert not S2.freeze_default(n, off=True)              # --hei-no-freeze-unrelated wins
+    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e", "dp_qfd_tile_nl_a0c", "dp_dsdv_col_h9_x", "", None):
+        assert not S2.freeze_default(n)                       # not a column: default stays off
+        assert S2.freeze_default(n, on=True) is True           # explicit flag still forces it
+        assert not S2.freeze_default(n, on=True, off=True)
+
+
+def test_run_wires_freeze_default_into_the_runner_command():
+    src = (HERE / "stage2_close.py").read_text()
+    assert "HEI_FREEZE_UNRELATED = freeze_default(a.name" in src and "--hei-no-freeze-unrelated" in src

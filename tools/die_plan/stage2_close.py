@@ -45,6 +45,15 @@ import signoff_profile as SP  # noqa: E402
 
 GS, GH = -42.0, 0.0
 HEI_AVOID_FROZEN_M2 = False
+def freeze_default(name, on=False, off=False):
+    """S81-COL-STAGE2 12-22 (COORD): ECO routes of S81 flat columns (unit name col_h9_* / col_h10_*) hold every unrelated net FIXED by default.
+    Measured: without it DRT re-routes kept neighbours and plateaus (30..2900 violations, 0 on a selected net), leaving 42-352 shorts (34 of 112 columns)
+    and DRT-1231.  --hei-no-freeze-unrelated restores the old route; --hei-freeze-unrelated forces it on any unit."""
+    if off:
+        return False
+    return bool(on) or re.match(r"^(dp_)?col_h(9|10)_", os.path.basename(str(name or ""))) is not None
+
+
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
@@ -1747,6 +1756,7 @@ def main(argv=None):
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
     r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
     r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
+    r.add_argument("--hei-no-freeze-unrelated", action="store_true", help="S81 flat columns freeze unrelated nets by default (freeze_default); this switch restores the plain ECO route")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
     m.add_argument("s2close", help="the S2CLOSE.json of the run")
@@ -1759,7 +1769,7 @@ def main(argv=None):
         global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2
         HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
-        HEI_FREEZE_UNRELATED = bool(a.hei_freeze_unrelated)
+        HEI_FREEZE_UNRELATED = freeze_default(a.name or a.kit or a.kitless, a.hei_freeze_unrelated, a.hei_no_freeze_unrelated)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
         if not a.kitless and a.kit and a.out and "clock" in a.steps.split(","):
