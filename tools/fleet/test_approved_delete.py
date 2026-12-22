@@ -441,3 +441,12 @@ def test_folder_replaced_after_the_checks_is_not_deleted(tmp_path):
         return "m"
     rc, out = run_ad(tmp_path, d, [line(d)], manifest=swap)
     assert rc == 1 and (d / "new").exists() and "changed identity" in out[-1]
+
+
+def test_approved_delete_fetches_only_for_a_real_deletion(tmp_path, monkeypatch):
+    d = folder(tmp_path)
+    seen = []
+    monkeypatch.setattr(A, "read_approvals", lambda now=None, **kw: (seen.append(kw.get("fetch")), (None, None, "stop"))[1])
+    for ex in (False, True):
+        A.approved_delete(str(d), ex, Guard(), out=lambda m: None)
+    assert seen == [False, True]
