@@ -89752,3 +89752,8 @@ Proposal (COORD): the two decks one marker class from clean are the next lever, 
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 66.5 h: no stage log, cpu idle 0.0 cores, job 66.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 5.3 h: no stage log, cpu idle 0.0 cores, job 5.3 h (hung)
 - 23:52 DIE-QC epyc14 scratch2 free 793 GB, falling 327 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
+## S81-COLUMNS 2026-12-22 ~01:05 PST p6A/p6B first launch FAILED at DRT-0155, relaunched
+- Both ECOs ended in about 6 minutes with exit 1: "[ERROR DRT-0155] Guide in net _01196_ uses layer M8 (16) that is outside the allowed routing range [M2 (4), M7 (14)]". The p6 column was routed to M9 (kept nets carry M8 guides) and I had taken the pva2e3974f ECO's M2-M7 cap over unchanged. Cause is my launch setting, not the method; the result is kept in failed1/ (otrun.log). Measured: DRT peak 28.7 GB (declared 64 GB, so the real need on this db is about 29 GB plus margin).
+- Relaunched the same inputs (same db copy sha 1d1dffa020fc, same nets, same obstructions) with routing range M2-M9 (ECO_MAXL=M9): p6A epyc7 oth-ubuntu-37127-1797925965, p6B epyc14 oth-ubuntu-1766945-1797925991 (containers s81columns1221_p6A_eco / _p6B_eco, same names). Prediction and falsifier above unchanged. Both ids go to FLEET-FIX.
+- 2026-12-21 23:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.30 avg60=1.04; load 30.89
+- 2026-12-21 23:53 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797925976 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
