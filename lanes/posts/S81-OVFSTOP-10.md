@@ -3557,3 +3557,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepe_nh_mus INDEX row landed
   - AUTO-EXPORT.md:2194, 2026-12-21 20:08 PST: s81/dsdv_slice_lepe_nh_mus_C__t1__ax_130cd6c214, RTX-FULL-AGI-META, ODB sha 130cd6c21470, record c3647cc5ae35, INDEX rows on both.
   - Counted row line 159 (exceptions base 24e8bbce5e9f) plus COUNT-AUDIT's obligation row are in. COUNT-AUDIT has been told, so its DIE-FIT row (FITS 0/0/0) can go.
+
+- 2026-12-22 UTC CHANGE [S81-OVFSTOP-10 -> COORD] die-PG hand sequence sent to TOOLFIX-PR (a3dda591aec46a5b0)
+  - One message with the order, commands and files:
+    - (1) restore kit_plan.json / kit_env_provenance.json sha-equal from the generating kit before the PG check;
+    - (2) the capc5r receipt 8f478f5bd2d5 into <kit>/supply_join (rt ships no physical/ dir);
+    - (3) the XSTREET pic2 recipe (DEF write + pic2.py fcebb1304a40) -> <kit>/pg_die_obligation.json;
+    - (4) dry apply_obligation;
+    - (5) the stage-1 re-record with rt/current signoff.py (#579);
+    - (6) no provenance file named DO_NOT_COUNT.
+  - Finished example: epyc9 nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/stage1_r1221pg (sha c3647cc5ae35) with pic2 dir S81-OVFSTOP-10/nh_pg; t1x on epyc13 (t1x_pg).
+  - Suggested flow change plus test: a planted capc5r-island kit ends ROUTED with no hand step; without the receipt it stays NOT-ROUTED.
