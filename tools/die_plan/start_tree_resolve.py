@@ -449,8 +449,9 @@ class Placer:
             for j in range(int(r[1] // 20), int(r[3] // 20) + 1):
                 self.taken[i, j].append(r)
 
-    def place(self, xy, n):
-        """-> (bbox rect, [flop rects], type with bay map | None) of n flops near xy, or None"""
+    def place(self, xy, n, allow_rect=None):
+        """-> (bbox rect, [flop rects], type with bay map | None) of n flops near xy, or None.
+        allow_rect (SITE_REACH_GUARD): a candidate bbox it refuses is skipped inside the bay search"""
         name, ty = self.part_at(*xy)
         m = self.bays.get(ty)
         if m is None:
@@ -458,7 +459,7 @@ class Placer:
             x0 = round(math.floor((xy[0] - w / 2) / 0.054) * 0.054, 4)
             y0 = round(math.floor((xy[1] - h / 2) / ROW) * ROW, 4)
             r = [x0, y0, round(x0 + w, 4), round(y0 + h, 4)]
-            if self.hit(r):
+            if self.hit(r) or (allow_rect is not None and not allow_rect(r)):
                 return None
             if self.legal and not all(self.legal(p) for p in ((r[0], r[1]), (r[2], r[3]), (r[0], r[3]), (r[2], r[1]))):
                 return None
@@ -475,6 +476,10 @@ class Placer:
             b = self.to_die(name, ((x + bw) / 1000, (y + bh) / 1000))
             r = [round(min(a[0], b[0]), 4), round(min(a[1], b[1]), 4), round(max(a[0], b[0]), 4), round(max(a[1], b[1]), 4)]
             if self.hit(r) or self.hit_local(r, got):
+                return False
+            # Every corner distance is monotone as the stage bounding box grows: reject an out-of-reach physical
+            # site inside the bay search rather than letting it hide the next reachable site near the same target.
+            if allow_rect is not None and not allow_rect(r):
                 return False
             if self.legal and not (self.legal((r[0], r[1])) and self.legal((r[2], r[3]))):
                 return False
@@ -643,6 +648,12 @@ def spiral(p, r_max=90.0):
         r += 0.54 if r < 6 else (1.62 if r < 30 else 4.0)
 
 
+# Opt-in physical-site guards (default off, set by --site-reach-guard / --site-relays; HEAD grown-north START solve 12-09,
+# reconstructed from the two overlays that solve ran with, start_tree_resolve_fit.py and start_tree_resolve_flops.py).
+SITE_REACH_GUARD = False
+SITE_RELAYS = False
+
+
 def legalise(tree, placer_factory, cyc, A, log):
     for attempt in range(8):
         placer = placer_factory()
@@ -660,11 +671,15 @@ def legalise(tree, placer_factory, cyc, A, log):
                 w, h = c.size()
                 fixed.append([c.pos[0] - w / 2, c.pos[1] - h / 2, c.pos[0] + w / 2, c.pos[1] + h / 2])
             fixed += [list(tree.pins[q]) * 2 for q in n.parts]
+            def within_reach(rect):
+                return all(hop(rect, f) <= tree.reach - 1e-6 for f in fixed)
+
+            allow = within_reach if SITE_REACH_GUARD else None
             best = None
             for xy in spiral(n.pos):
                 if any(md(xy, centre(r)) > tree.reach for r in fixed):
                     continue
-                got = placer.place(xy, n.flops)
+                got = placer.place(xy, n.flops, allow_rect=allow)
                 if got is None:
                     continue
                 r = got[0]
@@ -689,7 +704,7 @@ def legalise(tree, placer_factory, cyc, A, log):
                         if any(md(xy, centre(r)) > tree.reach for r in fixed):
                             c["reach"] += 1
                             continue
-                        got = placer.place(xy, n.flops)
+                        got = placer.place(xy, n.flops, allow_rect=allow)
                         c["noplace" if got is None else "hop"] += 1
                     print("UNPLACED", n.id, n.flops, [round(v) for v in n.pos], placer.part_at(*n.pos), dict(c),
                           [(round(md(n.pos, centre(r))), round(r[2] - r[0])) for r in fixed], flush=True)
@@ -723,6 +738,22 @@ def legalise(tree, placer_factory, cyc, A, log):
             tree.split_output(x, q)
         for n in tree.N.values():
             n.flops = max(flops_of(n), n.flops if attempt < 3 else flops_of(n))
+        if SITE_RELAYS and failed and attempt:
+            # The center-distance model misses the narrow intersection of the physical bank maps and the corner-distance
+            # constraints.  Uncouple a persistent failed stage from its farthest neighbour with the relay construction
+            # already used for over-reach edges.
+            cuts = set()
+            for x in failed:
+                node = tree.N[x]
+                legs = [(x, child, None, tree.N[child].pos) for child in node.kids]
+                legs += [(x, None, part, tree.pins[part]) for part in node.parts]
+                if node.parent is not None:
+                    legs.append((node.parent, x, None, tree.N[node.parent].pos))
+                p, c, q, _ = max(legs, key=lambda w: (md(node.pos, w[3]), w[0], w[1] or "", w[2] or ""))
+                cuts.add((p, c, q))
+            for p, c, q in sorted(cuts, key=lambda w: (w[0], w[1] or "", w[2] or "")):
+                tree.relay(p, c, q, 1)
+            log[-1]["site_relays"] = len(cuts)
         if failed or bad:
             for x in failed:
                 n = tree.N[x]
@@ -972,6 +1003,8 @@ def tap_rows(doc, tree, cyc):
 
 
 def run(a):
+    global SITE_REACH_GUARD, SITE_RELAYS
+    SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import schema as S
     import start_provider_plan as SP
@@ -1111,6 +1144,8 @@ def main(argv=None):
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--no-sitemap", action="store_true")
+    r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
+    r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
     r.add_argument("--out", required=True)
     return run(ap.parse_args(argv))
 

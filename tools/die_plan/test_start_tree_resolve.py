@@ -132,3 +132,141 @@ def test_bench_parts_drops_stale_virtual_stage_parts():
     assert "st:old" not in got
     assert got["rl"] == {"region": "pa"} and got["pa"] == {"region": "pa"} and got["st:h@a"] == {"region": "st:h@a"}
     assert all(v["region"] is not None for v in got.values())
+
+
+# --- opt-in site guards (default off) -------------------------------------------------------------------------------
+
+def test_site_guards_default_off():
+    assert R.SITE_REACH_GUARD is False and R.SITE_RELAYS is False
+
+
+def test_place_allow_rect_refuses_out_of_reach_site_no_bay():
+    pl = R.Placer([('grid', 'g', (0, -50, 5000, 50))])
+    assert pl.place((100.0, 0.0), 1) is not None
+    assert pl.place((100.0, 0.0), 1, allow_rect=lambda r: False) is None
+
+
+class FakeBayMap:
+    """two bays: x = 100 um then x = 120 um (nm); nearest() offers them in that order to accept()"""
+    body = (1620, 270)
+
+    def nearest(self, x, y, accept=None, max_um=60):
+        for cx in (100000, 120000):
+            if accept(cx, 0):
+                return (cx, 0)
+        return None
+
+
+def test_place_allow_rect_skips_out_of_reach_bay_and_takes_next():
+    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                  to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    r, flops, ty = pl.place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 100                                        # unguarded: the nearest bay
+    pl2 = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                   to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    r, flops, ty = pl2.place((100.0, 0.0), 1, allow_rect=lambda rect: rect[0] >= 110)
+    assert round(flops[0][0]) == 120                                        # guarded: the first bay is out of reach, the next is taken
+    pl3 = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                   to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert pl3.place((100.0, 0.0), 1, allow_rect=lambda rect: False) is None
+
+
+# --- #650 fixture: legalise() and run() with the two opt-in flags ---------------------------------------------------
+
+PINS650 = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+PRECTS650 = [('grid', 'g', (0, -50, 5000, 50))]
+
+
+@pytest.fixture
+def flags():
+    keep = (R.SITE_REACH_GUARD, R.SITE_RELAYS)
+    yield
+    R.SITE_REACH_GUARD, R.SITE_RELAYS = keep
+
+
+def solve650(factory, guard, relays):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS = guard, relays
+    tree, cyc = build(dict(PINS650))
+    log = []
+    try:
+        R.solve(tree, lambda: factory(PRECTS650), cyc, {'p': 5, 'q': 6}, log)
+    except R.ResolveError as e:
+        return None, log, len(tree.N), str(e)
+    return {k: [round(v, 3) for v in n.rect] for k, n in tree.N.items()}, log, len(tree.N), ""
+
+
+class WestFirstPlacer(R.Placer):
+    """a bay search whose nearest site is 120 um west of the target (out of reach of the neighbour to the east) and whose next one is the
+    target itself; place() honours allow_rect like the real bay search (a refused candidate is skipped inside the search)"""
+
+    def place(self, xy, n, allow_rect=None):
+        for dx in (-120.0, 0.0):
+            got = super().place((xy[0] + dx, xy[1]), n)
+            if got is not None and (allow_rect is None or allow_rect(got[0])):
+                return got
+        return None
+
+
+def test_both_flags_off_give_the_same_sites_as_both_on_when_nothing_is_blocked(flags):
+    off = solve650(R.Placer, False, False)
+    assert off[0] is not None and off[2] == 9
+    assert solve650(R.Placer, True, True)[:3] == off[:3]                    # an uncontested solve: the flags change no site, no stage, no log
+    assert solve650(R.Placer, True, False)[:3] == off[:3] and solve650(R.Placer, False, True)[:3] == off[:3]
+
+
+def test_the_reach_guard_changes_the_outcome_when_the_nearest_site_is_out_of_reach(flags):
+    sites, log, n, err = solve650(WestFirstPlacer, False, False)
+    assert sites is None and "did not converge" in err                        # unguarded: the out-of-reach site hides the reachable one
+    sites, log, n, err = solve650(WestFirstPlacer, True, False)
+    assert sites is not None and not err
+    plain = solve650(R.Placer, False, False)[0]
+    assert set(sites) == set(plain) and [k for k in sites if sites[k] != plain[k]]    # guarded: it converges, with at least one site that moved
+
+
+def test_site_relays_add_a_relay_stage_only_when_a_stage_stays_unplaced(flags):
+    class Band(R.Placer):                                                      # the sites of st:ha are refused for the first attempts only
+        attempt = 0
+
+        def place(self, xy, n, allow_rect=None):
+            return None if Band.attempt < 3 and 1180 <= xy[0] <= 1400 else super().place(xy, n, allow_rect)
+
+    def run_(relays):
+        R.SITE_REACH_GUARD, R.SITE_RELAYS = False, relays
+        tree, cyc = build(dict(PINS650))
+        log = []
+
+        def factory():
+            Band.attempt = len(log)
+            return Band(PRECTS650)
+        R.solve(tree, factory, cyc, {'p': 5, 'q': 6}, log)
+        return len(tree.N), [x.get("site_relays") for x in log]
+    n_off, l_off = run_(False)
+    n_on, l_on = run_(True)
+    assert n_off == 9 and not any(l_off)
+    assert n_on == n_off + 2 and 2 in l_on                                    # two relay stages, logged as site_relays
+    R.SITE_RELAYS = True
+    assert solve650(R.Placer, False, True)[2] == 9                            # nothing unplaced: no relay, even with the flag on
+
+
+def test_run_sets_the_module_flags_from_its_arguments_and_resets_them(flags, tmp_path):
+    import argparse
+    for g, r in ((True, True), (True, False), (False, True), (False, False)):
+        R.SITE_REACH_GUARD, R.SITE_RELAYS = not g, not r                       # stale values from an earlier run must not leak
+        a = argparse.Namespace(plan=str(tmp_path / "no_such_plan.json"), site_reach_guard=g, site_relays=r)
+        with pytest.raises(Exception):                                         # stops at the plan load, after the flags are set
+            R.run(a)
+        assert (R.SITE_REACH_GUARD, R.SITE_RELAYS) == (g, r)
+    R.SITE_REACH_GUARD = R.SITE_RELAYS = True
+    with pytest.raises(Exception):
+        R.run(argparse.Namespace(plan=str(tmp_path / "no_such_plan.json")))    # flags absent from the namespace = off
+    assert (R.SITE_REACH_GUARD, R.SITE_RELAYS) == (False, False)
+
+
+def test_main_parses_the_two_flags_default_off(monkeypatch, flags):
+    seen = []
+    monkeypatch.setattr(R, "run", lambda a: seen.append(a) or 0)
+    base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
+    R.main(base)
+    R.main(base + ["--site-reach-guard", "--site-relays"])
+    assert (seen[0].site_reach_guard, seen[0].site_relays) == (False, False)
+    assert (seen[1].site_reach_guard, seen[1].site_relays) == (True, True)

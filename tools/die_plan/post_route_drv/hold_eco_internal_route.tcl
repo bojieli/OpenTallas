@@ -11,6 +11,59 @@ proc ot_hei_check_supply {net} {
     error "OT_HEI_ROUTE refusing to reroute supply net $name"
   }
 }
+# CKPT-BLOCKS (HEAD-REBUILD 12-22): hei_grt.odb is written while the temporary route blocks (OT_HEI_BLOCK_TSV / OT_HEI_BLOCK_DIR) are in
+# the database, and the resume path wrote hei_routed.odb without removing them (measured, hd_lep0N i0_setup resumed with --die-spots:
+# 628 spots x 9 layers = 5652 obstructions left, REFUSED "pg_obstructions_left input 381553 output 387205" after a finished route).
+# The checkpoint names its temporary rects beside it (hei_blocks.tsv: "#base_obs N", "#ckpt_obs N", then "id layer x0 y0 x1 y1" dbu rows,
+# id = the database id of the obstruction object) and the resume removes exactly those OBJECTS: a base obstruction with the same box and
+# layer is a different id and stays.  A checkpoint without the file is refused (no guess); it restarts at the global route.
+proc ot_hei_obs_key {o} {
+  set bb [$o getBBox]
+  return "[[$bb getTechLayer] getName] [$bb xMin] [$bb yMin] [$bb xMax] [$bb yMax]"
+}
+proc ot_hei_blocks_save {path base_obs ckpt_obs blocks} {
+  set fh [open $path w]
+  puts $fh "#base_obs $base_obs"
+  puts $fh "#ckpt_obs $ckpt_obs"
+  foreach o $blocks { puts $fh "[$o getId] [ot_hei_obs_key $o]" }
+  close $fh
+}
+proc ot_hei_blocks_load {path} {
+  # -> {base_obs ckpt_obs rows}; fails on a file without both counts or with a row it cannot read
+  set base ""; set ckpt ""; set rows {}
+  set fh [open $path r]
+  set text [read $fh]
+  close $fh
+  foreach ln [split $text \n] {
+    if {[regexp {^#base_obs ([0-9]+)$} $ln -> base]} continue
+    if {[regexp {^#ckpt_obs ([0-9]+)$} $ln -> ckpt]} continue
+    if {[string trim $ln] eq ""} continue
+    if {![regexp {^[0-9]+ \S+ -?[0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+$} $ln]} { error "OT_HEI_ROUTE unreadable row in $path: $ln" }
+    lappend rows $ln
+  }
+  if {$base eq "" || $ckpt eq ""} { error "OT_HEI_ROUTE $path carries no #base_obs / #ckpt_obs count" }
+  return [list $base $ckpt $rows]
+}
+proc ot_hei_blocks_match {blk rows} {
+  # -> the obstruction objects the rows name (by id, box and layer verified); fails, with nothing touched, when one is absent or differs
+  foreach o [$blk getObstructions] { set byid([$o getId]) $o }
+  set objs {}
+  foreach r $rows {
+    set id [lindex $r 0]
+    if {[info exists seen($id)]} { error "OT_HEI_ROUTE checkpoint block rect id $id is listed twice" }
+    set seen($id) 1
+    if {![info exists byid($id)]} { error "OT_HEI_ROUTE checkpoint block rect id $id ([lrange $r 1 end]) is not in the database" }
+    if {[ot_hei_obs_key $byid($id)] ne [join [lrange $r 1 end] " "]} { error "OT_HEI_ROUTE obstruction id $id is [ot_hei_obs_key $byid($id)], the checkpoint lists [lrange $r 1 end]" }
+    lappend objs $byid($id)
+  }
+  return $objs
+}
+proc ot_hei_blocks_strip {blk rows} {
+  # destroys exactly the obstruction objects the rows name; -> the number destroyed
+  set objs [ot_hei_blocks_match $blk $rows]
+  foreach o $objs { odb::dbObstruction_destroy $o }
+  return [llength $objs]
+}
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
 # STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
 # the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
@@ -70,6 +123,17 @@ if {$resume} {
     ot_hei_check_supply $net
   }
   puts "OT_HEI_ROUTE resuming detail route of [llength $resumed_nets] nets from $input"
+  # CKPT-BLOCKS: judged BEFORE the detail route, so a checkpoint that cannot be cleaned does not cost a finished route
+  set hei_ck [file join [file dirname $input] hei_blocks.tsv]
+  if {![file exists $hei_ck]} {
+    error "OT_HEI_ROUTE the checkpoint $input has no hei_blocks.tsv (written before CKPT-BLOCKS): its temporary block rects cannot be told from the base obstructions; run this route again without the resume (it restarts at the global route)"
+  }
+  lassign [ot_hei_blocks_load $hei_ck] hei_ck_base hei_ck_obs hei_ck_rows
+  set hei_ck_have [llength [$blk getObstructions]]
+  if {$hei_ck_have != $hei_ck_obs} { error "OT_HEI_ROUTE the checkpoint holds $hei_ck_have obstructions, hei_blocks.tsv was written for $hei_ck_obs: not the database this file describes" }
+  if {$hei_ck_obs - [llength $hei_ck_rows] < $hei_ck_base} { error "OT_HEI_ROUTE hei_blocks.tsv: $hei_ck_obs obstructions - [llength $hei_ck_rows] temporary rect(s) is below the base count $hei_ck_base" }
+  ot_hei_blocks_match $blk $hei_ck_rows
+  puts "OT_HEI_ROUTE checkpoint block rects present: [llength $hei_ck_rows] of $hei_ck_obs obstructions, base $hei_ck_base"
   if {!$hei_fz && [file exists [file join [file dirname $input] fz_state.tsv]]} {
     error "OT_HEI_ROUTE the checkpoint $input comes from a frozen route (fz_state.tsv): resume it with OT_HEI_FREEZE_UNRELATED=1, else its FIXED wires would leak into the routed database"
   }
@@ -81,6 +145,11 @@ if {$resume} {
   }
   ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
   if {$hei_fz} { ot_fz_thaw }
+  # CKPT-BLOCKS: the temporary block rects of the run that wrote the checkpoint leave before the final write, and the count is the base's
+  set hei_ck_n [ot_hei_blocks_strip $blk $hei_ck_rows]
+  set hei_left [llength [$blk getObstructions]]
+  puts "OT_HEI_ROUTE resume removed $hei_ck_n temporary block rect(s) of the checkpoint, obstructions written $hei_left base $hei_ck_base"
+  if {$hei_left != $hei_ck_base} { error "OT_HEI_ROUTE obstruction count $hei_left != base $hei_ck_base after removing the checkpoint's temporary block rects" }
   write_db $out/hei_routed.odb
   puts "OT_HEI_ROUTE_DONE nets [llength $resumed_nets]"
   exit
@@ -212,6 +281,7 @@ if {$hei_allow > 0} {
 }
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 if {$hei_fz} { ot_fz_after_grt $out }
+ot_hei_blocks_save $out/hei_blocks.tsv $hei_base_obs [llength [$blk getObstructions]] $hei_blocks
 write_db $out/hei_grt.odb
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
 if {$hei_fz} { ot_fz_thaw }

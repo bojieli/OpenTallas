@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -388,6 +389,7 @@ def test_signoff_runs_the_flow_after_the_pg_check_and_ships_the_modules():
     import signoff as S
     src = (HERE / "signoff.py").read_text()
     assert "result = DPF.ensure_die_pg(result, disc.get(\"kit\"), disc.get(\"odb\"), image, docker)" in src
+    assert "with rt_tree_env(rt_tree_of(__file__)):" in src
     assert {"die_pg_flow.py", "pic2.py", "die_pg_stack14.py"} <= set(S.OPTIONAL_SIGNOFF_BUNDLE)
 
 
@@ -738,3 +740,97 @@ def test_the_real_writers_four_blank_indent_is_counted_and_continuation_lines_ar
     no_nl = tmp_path / "nonl.def"
     no_nl.write_text(small_chunks_def().rstrip("\n"))                                           # a file without a final newline
     assert DPF._section_statements(no_nl, "NETS", chunk) == 3
+
+
+# ---- KIT_NOT_SELF_CONTAINED 12-22: the shipped file names no absolute path (kit_wave's SELFCONT check runs over every script a kit ships)
+def test_the_shipped_die_plan_files_pass_kit_wave_selfcont(tmp_path):
+    """the REAL SELFCONT_PY of kit_wave over a kit that holds the die_plan files signoff.py ships: it flagged `RT_CURRENT_DEFAULT = "/srv/.../rt/current"` of die_pg_flow.py
+    (IMPOSSIBLE BIGDIR on the hub, MISSING anywhere else) and stopped every such kit; no SELFCONT row may name any of them"""
+    import subprocess
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import kit_wave
+    kit, work = tmp_path / "kit", tmp_path / "work"
+    kit.mkdir(); work.mkdir()
+    shipped = ("die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "pg_connectivity.py", "merged_gds_drc.py", "signoff.py")
+    for n in shipped:
+        if (HERE / n).is_file():
+            shutil.copy2(HERE / n, kit / n)
+    assert (kit / "die_pg_flow.py").is_file()
+    for mode in ("copy", "list"):
+        out = subprocess.run([sys.executable, "-I", "-c", kit_wave.SELFCONT_PY, str(kit), str(work), mode], capture_output=True, text=True)
+        rows = [ln for ln in out.stdout.splitlines() if ln.startswith("SELFCONT\t") and "die_pg_flow.py" in ln]
+        assert rows == [], (mode, rows)
+        assert re.search(r"SELFCONT_COUNT \d+ BAD 0", out.stdout) or "die_pg_flow" not in out.stdout, out.stdout[-400:]
+
+
+def test_no_variable_searches_only_its_own_receipts_and_a_set_one_adds_the_rt_tree(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
+    got = [str(p) for p in DPF.receipt_sources()]
+    assert got[0] == str(tmp_path / "flat" / "supply_join") and not any("rt/current" in g or "/srv/" in g for g in got)
+    monkeypatch.setenv("OT_RT_CURRENT", str(tmp_path / "rtdir"))
+    assert str(tmp_path / "rtdir" / "tools" / "die_plan" / "supply_join") in [str(p) for p in DPF.receipt_sources()]
+    monkeypatch.setenv("OT_RT_CURRENT", "  ")
+    assert len(DPF.receipt_sources()) == 2                       # blank = unset
+    monkeypatch.delenv("OT_RT_CURRENT")
+    k = planted_kit(tmp_path)
+    out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r (looked in" in out["die_pg_flow"][-1]       # fails by name, never silently
+
+
+def test_signoff_hands_its_own_rt_tree_to_the_flow(tmp_path, monkeypatch):
+    """signoff.py run from <rt>/<sha>/tools/die_plan exports that pinned sha dir as OT_RT_CURRENT for the flow (not the moving link); a kit copy has no rt tree: nothing is set and the flow fails by name"""
+    import signoff as S
+    sha = tmp_path / "rt" / "abc123"
+    (sha / "tools" / "die_plan").mkdir(parents=True)
+    os.symlink(sha, tmp_path / "rt" / "current")
+    f = sha / "tools" / "die_plan" / "signoff.py"
+    f.write_text("")
+    assert S.rt_tree_of(f) == str(sha.resolve())
+    assert S.rt_tree_of(tmp_path / "rt" / "current" / "tools" / "die_plan" / "signoff.py") == str(sha.resolve())     # through the link: still the sha dir
+    kit_copy = tmp_path / "kit" / "signoff.py"
+    kit_copy.parent.mkdir()
+    kit_copy.write_text("")
+    assert S.rt_tree_of(kit_copy) is None and S.rt_tree_of(HERE / "signoff.py") is None                              # kit copy, checkout
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    with S.rt_tree_env(S.rt_tree_of(f)):
+        assert os.environ["OT_RT_CURRENT"] == str(sha.resolve())
+        seen = [str(p) for p in DPF.receipt_sources()]
+    assert "OT_RT_CURRENT" not in os.environ and str(sha.resolve() / "tools" / "die_plan" / "supply_join") in seen
+    monkeypatch.setenv("OT_RT_CURRENT", "/caller/rt")                                                                # the caller's value wins and stays
+    with S.rt_tree_env(S.rt_tree_of(f)):
+        assert os.environ["OT_RT_CURRENT"] == "/caller/rt"
+    assert os.environ["OT_RT_CURRENT"] == "/caller/rt"
+    monkeypatch.delenv("OT_RT_CURRENT")
+    with S.rt_tree_env(S.rt_tree_of(kit_copy)):                                                                      # kit copy: nothing set, the flow names what is missing
+        assert "OT_RT_CURRENT" not in os.environ
+        k = planted_kit(tmp_path)
+        monkeypatch.setattr(DPF, "HERE", tmp_path / "flat")
+        out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r" in out["die_pg_flow"][-1] and "does not run from an rt tree" in out["die_pg_flow"][-1]
+
+
+def test_a_kit_copy_carries_its_receipts_and_needs_no_rt_tree(tmp_path, monkeypatch):
+    """copy_signoff_bundle ships supply_join/ with the kit: the kit's copy of the flow finds the receipt with no rt tree and no OT_RT_CURRENT; a kit copied before that fails by name with the refresh hint"""
+    import signoff as S
+    monkeypatch.delenv("OT_RT_CURRENT", raising=False)
+    kit = tmp_path / "kit"
+    S.copy_signoff_bundle(kit, HERE)
+    assert (kit / "supply_join" / "ot_s81sl_capc5r.json").read_bytes() == (HERE / "supply_join" / "ot_s81sl_capc5r.json").read_bytes()
+    (kit / "supply_join" / "kit_own.json").write_text("{}")
+    monkeypatch.setattr(DPF, "HERE", kit)                                    # the flow as the kit runs it: its own dir, no rt tree above it
+    assert DPF.masters_without_receipt(base_result(), kit) == []
+    copied, kept = DPF.stage_receipts(kit)                                    # source dir == kit dir: nothing to copy, nothing differs
+    assert not copied and not kept
+    # a receipt the kit holds with other bytes survives a bundle refresh
+    (kit / "supply_join" / "ot_s81sl_capc5r.json").write_text('{"own": 1}')
+    S.copy_signoff_bundle(kit, HERE)
+    assert json.loads((kit / "supply_join" / "ot_s81sl_capc5r.json").read_text()) == {"own": 1}
+    # an old kit (copied before): no receipts -> fails by name, with the hint
+    old = tmp_path / "oldkit"
+    S.copy_signoff_bundle(old, HERE)
+    shutil.rmtree(old / "supply_join")
+    monkeypatch.setattr(DPF, "HERE", old)
+    k = planted_kit(tmp_path)
+    out = DPF.ensure_die_pg(base_result(), k, "x", "img", writer=lambda *a: 1 / 0)
+    assert out["verdict"] == "FAIL" and "no supply-join receipt for ot_s81sl_capc5r" in out["die_pg_flow"][-1] and "refresh its tool bundle" in out["die_pg_flow"][-1]
