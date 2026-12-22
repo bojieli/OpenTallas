@@ -88656,3 +88656,4 @@ rt/current on epyc7 = c9ccbc07b3c5: hold_eco_internal_run.py has no "-ins" name 
 ## 2026-12-22 04:2xZ SIGN-QC-HEAD-R2: hd_ctl_n whole-chip full deck STOPPED
 - epyc13 otc-1028013-24706 stopped by exact name (docker stop): 0 remaining, container gone. About 72 GiB freed.
 - All four stalled whole-chip decks are now stopped (3 p2b on epyc14 + hd_ctl_n). coll_ftc keeps running.
+- OPS-LANE 20:19 PST trend: epyc10 scratch2 587096 MB (floor 50 GB), epyc14 scratch2 1319194 MB (floor 150 GB).
