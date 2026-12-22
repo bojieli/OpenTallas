@@ -384,3 +384,13 @@
   < M-T3 chain=3 stage=preflight_rou grt=0 fails=0
   ---
   > M-T3 chain=3 stage=place 2026-12 grt=0 fails=0
+- 2026-12-22 12:53 PST WAITER w8 EVENT 20:53:24Z
+  CHANGE:
+  8c8
+  < M-T7b chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=stack13_postg grt=0 fails=0
+  11c11
+  < ZZ-TEST chain=1 stage= grt=0 fails=0
+  ---
+  > ZZ-TEST chain=2 stage= grt=0 fails=0
