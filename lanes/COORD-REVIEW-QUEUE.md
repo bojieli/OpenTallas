@@ -89615,3 +89615,4 @@ Launched by ITER-WATCH itself: none (all DEAD units need plan growth or lane-own
   DIAGNOSTIC CONTAINERS NOT TOUCHED: codex-svchi-dpl1 (rs__t1) and codex-svchi-dpl5 (rs__t6) on epyc10, M9 kits S81-SVC-OWNER/..._rs__t1_1218215630 and _rs__t6_1218220027, 3_5_place_dp 38-39 h, DO_NOT_COUNT; unit ids/memory asked of FLEET-FIX.
   pvso_entry__t2_rs: no process on any host; only Codex DO_NOT_COUNT M11 probe kits CODEX-SVCHI-1220/h24,h24b,h24c,h24d (intel3, 12-17), no GRT.
   Ended by exact pid: my own duplicate t1_rs bind (oth-ubuntu-1412489-1797924317) and a wrong-type bind pvso_entry__t1 (1535418-1797924880).
+- 2026-12-21 23:50 PST FLEET epyc8 disk 23:50 PST: 98% used, 220 GB free
