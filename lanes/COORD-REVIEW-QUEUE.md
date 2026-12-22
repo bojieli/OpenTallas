@@ -88644,3 +88644,9 @@ rt/current on epyc7 = c9ccbc07b3c5: hold_eco_internal_run.py has no "-ins" name 
   - epyc7 pid 1658195 394 h lane COL-BFT (last post 370 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 393 h lane CODEX-H2 (last post 388 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 393 h lane QC-WAVE (last post 391 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+## 2026-12-22 04:2xZ SIGN-QC-HEAD-R2: hd_ctl_n whole-chip full deck STOPPING (COORD 12 h rule met). Recorded BEFORE the stop
+- epyc13 container otc-1028013-24706, unit oth-ubuntu-1027429-1797838009, started 2026-12-21T07:26:51Z, resident 71.85 GiB / 160.
+- run2.log silent since 12-21 16:16 (12 h at the 04:17 re-check), last rule asap7.lydrc:162. No lyrdb.
+- Reason: memory is the admission limit; the whole-chip full-deck mode has never completed; no partial output, so nothing is lost.
+- hd_ctl_n has 0 hard cores, so no merged-DRC verdict is owed for its count. Its open question (the #401-exempt markers + the 3 parallel-M8 pairs) goes to the windowed deck at boxes, as proposed 03:4xZ.
+- coll_ftc full deck keeps running (past line 162).

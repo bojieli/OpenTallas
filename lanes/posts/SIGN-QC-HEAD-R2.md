@@ -2041,3 +2041,10 @@ NOT stopped (COORD's 12 h rule):
   - exotic regex limits absent from todays deck.
 - Use: SCREEN evidence only; never a count, never a MERGED-DRC PASS row without an owner ruling.
 - The platform-deck gap stays open for the owner: M1-M3 .S.1 drops markers touching edges < 36 nm, so a clean M1-M3 spacing result from either deck is weak evidence for minimum-width wire pairs.
+
+## 2026-12-22 04:2xZ SIGN-QC-HEAD-R2: hd_ctl_n whole-chip full deck STOPPING (COORD 12 h rule met). Recorded BEFORE the stop
+- epyc13 container otc-1028013-24706, unit oth-ubuntu-1027429-1797838009, started 2026-12-21T07:26:51Z, resident 71.85 GiB / 160.
+- run2.log silent since 12-21 16:16 (12 h at the 04:17 re-check), last rule asap7.lydrc:162. No lyrdb.
+- Reason: memory is the admission limit; the whole-chip full-deck mode has never completed; no partial output, so nothing is lost.
+- hd_ctl_n has 0 hard cores, so no merged-DRC verdict is owed for its count. Its open question (the #401-exempt markers + the 3 parallel-M8 pairs) goes to the windowed deck at boxes, as proposed 03:4xZ.
+- coll_ftc full deck keeps running (past line 162).
