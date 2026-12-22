@@ -1536,8 +1536,11 @@ def main(argv=None):
     bad += [f"STATION-SPACING {k} {v}" for k, v in sorted((rep.get("stations_over_new") or {}).items())]
     bad += [f"CONTENT-OUTSIDE {k} {len(v)}: {v[:3]}" for k, v in sorted((rep.get("content_outside") or {}).items())]
     bad += [f"STATION-IN-CORE {x}" for x in rep.get("station_in_core_new") or []]
-    bad += (rep.get("seal_pass") or {}).get("blocking", [])
+    seal_bad = (rep.get("seal_pass") or {}).get("blocking", [])
+    bad = seal_bad + bad                         # a seal-pass refusal sorts first: it is never cut by the 40-line print
     rep["blocking"] = bad
+    for x in seal_bad:
+        print("SEAL-PASS REFUSED", x)           # before anything else: the plan is NOT written (half-sealed plans are never output)
     print(f"RIGID-REFLOOR parts moved {sum(1 for p in spec['parts'])} reshaped {len(rep.get('reshaped', []))} "
           f"ports {rep['ports']['ports_touched']} repinned {rep['ports']['ports_repinned']} "
           f"types repinned {len(rep['repin_types'])} channels upd {len(rep['channels']['update'])} "
@@ -1550,6 +1553,10 @@ def main(argv=None):
     out_json = args.json if args.cmd == "price" else args.report
     if out_json:
         Path(out_json).write_text(json.dumps(rep, indent=1, default=list))
+    if args.cmd == "apply" and seal_bad:
+        Path(args.out).unlink(missing_ok=True)      # no stale plan of an earlier run next to a refusal
+        print(f"NOT WRITTEN {args.out}: the seal pass refused ({len(seal_bad)} line(s), see SEAL-PASS REFUSED above)")
+        return 2
     if args.cmd == "apply":
         Path(args.out).write_text(json.dumps(new, indent=1))
         print(f"WROTE {args.out} {sha12(args.out)}")

@@ -352,7 +352,7 @@ def test_rows_moves_rings_corner_keepouts_and_outline():
     assert ch[2]["rect_um"] == [0, round(H0 - 103.68, 4), W0 + D, H0]                     # north ring spans: x1 grows
     assert ch[3]["rect_um"] == [0, 0, W0 + D, 103.68]
     assert ch[4]["rect_um"] == [W0 - 300 + D, 0, W0 - 200 + D, 100]             # corner keepout east of cut-x 0
-    assert ch[5]["rect_um"] == [0 + D, 0, 100 + D, 100]                         # cut-x defaults to 0: every corner moves in x
+    assert ch[5]["rect_um"] == [0, 0, 100, 100]                                 # default cut-x = W/2: the west corner is not on the grown side
     assert ch[6] == base["die"]["channels"][6]                                  # other channels untouched
     assert [x["class"] for x in rep["not_handled"]]
 
@@ -387,7 +387,7 @@ def test_rows_output_is_byte_identical_to_the_plan_side_seal_rows_script(tmp_pat
     """sha256 of the file the plan-side seal_rows.py (564c48fa...) wrote for this fixture: --dx 604.8 --cut-x 0 --base-outline 2000 1000"""
     (tmp_path / "i.json").write_text(json.dumps(_plan()))
     r = subprocess.run([sys.executable, "-I", str(HERE / "seal_pass.py"), "rows", str(tmp_path / "i.json"), str(tmp_path / "o.json"),
-                        "--dx", "604.8", "--base-outline", "2000", "1000"], capture_output=True, text=True)
+                        "--dx", "604.8", "--cut-x", "0", "--base-outline", "2000", "1000"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert hashlib.sha256((tmp_path / "o.json").read_bytes()).hexdigest() == GOLDEN_ROWS_SHA
 

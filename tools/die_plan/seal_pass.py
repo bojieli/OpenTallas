@@ -6,7 +6,8 @@
 
   rows  (was seal_rows.py): die.outline_um [W, H] -> [W+dx, H+dy]; die.channels[] reason 'seal ring' (east ring x0, x1 += dx,
         north ring y0, y1 += dy, a ring that spans the die x1 += dx, side rings stop at the north ring) and 'die-corner ...'
-        keepouts (shifted by dx when x0 >= cut-x, by dy when y0 >= cut-y; no y move without --cut-y).  INPUT CONTRACT: the
+        keepouts (shifted by dx when x0 >= cut-x, by dy when y0 >= cut-y; defaults cut-x = W/2, cut-y = H/2: only the keep-outs on the GROWN
+        side move, in x and in y.  The plan-side seal_rows.py default was cut-x 0 / no y move: pass --cut-x 0 for that).  INPUT CONTRACT: the
         plan's die.outline_um is still the BASE die (--base-outline, default the 33aebeb7 die): an already-grown plan is
         REFUSED (rc 3) so the growth cannot be applied twice.  A ring it cannot classify is left alone and listed UNCLASSIFIED.
   phy   (was seal_phy_rows.py): rows written in DIE coordinates and keyed to a host partition move by the host's displacement
@@ -106,7 +107,7 @@ def _not_handled(plan):
     return out
 
 
-def seal_rows(plan, dx=0.0, dy=0.0, cut_x=0.0, cut_y=None, base_outline=None, allow_input_outline=False):
+def seal_rows(plan, dx=0.0, dy=0.0, cut_x=None, cut_y=None, base_outline=None, allow_input_outline=False):
     """-> (rc, plan_out or None, report).  rc 3: input outline is not the base outline."""
     p = copy.deepcopy(plan)
     die = p["die"]
@@ -116,6 +117,9 @@ def seal_rows(plan, dx=0.0, dy=0.0, cut_x=0.0, cut_y=None, base_outline=None, al
         rep = {"refused": "input die.outline_um %s differs from the base outline %s: the plan is already grown (a rigid_refloor spec "
                           "with die_outline_um?); applying dx/dy again would double the growth" % ([W, H], bo)}
         return 3, None, rep
+    # corner keep-outs follow the GROWN side by default: x0 >= W/2 moves with dx, y0 >= H/2 moves with dy (an explicit cut overrides)
+    cx = W / 2 if cut_x is None else cut_x
+    cy = H / 2 if cut_y is None else cut_y
     rep = {"before_outline": [W, H], "after_outline": [round(W + dx, 4), round(H + dy, 4)], "moved": [], "unclassified": [],
            "untouched": []}
     for i, ch in enumerate(die.get("channels", [])):
@@ -147,10 +151,10 @@ def seal_rows(plan, dx=0.0, dy=0.0, cut_x=0.0, cut_y=None, base_outline=None, al
             new = [round(nx0, 4), round(ny0, 4), round(nx1, 4), round(ny1, 4)]
         elif why.startswith("die-corner"):
             nx0, ny0, nx1, ny1 = x0, y0, x1, y1
-            if x0 >= cut_x - EPS and dx:
+            if x0 >= cx - EPS and dx:
                 nx0 += dx
                 nx1 += dx
-            if cut_y is not None and y0 >= cut_y - EPS and dy:
+            if y0 >= cy - EPS and dy:
                 ny0 += dy
                 ny1 += dy
             new = [round(nx0, 4), round(ny0, 4), round(nx1, 4), round(ny1, 4)]
@@ -297,6 +301,10 @@ def _inside(r, host, tol=1e-3):
     return r[0] >= host[0] - tol and r[1] >= host[1] - tol and r[2] <= host[2] + tol and r[3] <= host[3] + tol
 
 
+def _bbox(rs):
+    return [min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)]
+
+
 def _io_rects(e):
     return [e["rect_um"]] + list(e.get("bump_exclude_um") or [])
 
@@ -344,6 +352,11 @@ def seal_phy(plan, base, allow_straddle=()):
     for n in base_dom:
         if n not in {x["name"] for x in _doms(p)}:
             rep["refused"].append({"domain": n, "why": "domain of BASE missing in PLAN_IN"})
+    for bdm in _doms(base):
+        hr = [_prect(base, h) for h in {x.get("part") for x in _io(base) if x["name"] in bdm.get("io", [])}]
+        if is_rect(bdm.get("rect_um")) and (None in hr or not hr or not _inside(bdm["rect_um"], _bbox(hr))):
+            rep["refused"].append({"domain": bdm["name"], "why": "BASE domain rect %s is not inside its host partition(s): the base is not a "
+                                   "clean pre-shift plan (already grown / rows never shifted)" % (bdm.get("rect_um"),)})
     io_jobs = {}
     for e in _io(p):
         n = e["name"]
@@ -445,6 +458,10 @@ def seal_phy(plan, base, allow_straddle=()):
                 break
         if not (-1e-3 <= e["rect_um"][0] and -1e-3 <= e["rect_um"][1] and e["rect_um"][2] <= W + 1e-3 and e["rect_um"][3] <= H + 1e-3):
             rep["refused"].append({"io": e["name"], "why": "result rect outside the die outline %s" % ([W, H],)})
+    for dom in _doms(p):
+        r_ = dom.get("rect_um")
+        if is_rect(r_) and not (-1e-3 <= r_[0] and -1e-3 <= r_[1] and r_[2] <= W + 1e-3 and r_[3] <= H + 1e-3):
+            rep["refused"].append({"domain": dom["name"], "why": "result domain rect %s outside the die outline %s" % (r_, [W, H])})
     if rep["refused"]:
         return 3, None, rep
     if rep["unclassified"]:
@@ -458,13 +475,13 @@ def run_spec(base, new, opts):
     rep = {"blocking": []}
     cur = new
     ro = opts.get("rows")
-    if ro:
+    if ro is not None and ro is not False:           # {} = defaults
         o = ro if isinstance(ro, dict) else {}
         bo, no = base["die"]["outline_um"], new["die"]["outline_um"]
         dx, dy = float(o.get("dx", no[0] - bo[0])), float(o.get("dy", no[1] - bo[1]))
         tmp = copy.deepcopy(cur)
         tmp["die"]["outline_um"] = list(bo)              # the outline-reset contract: rows see the BASE die
-        rc, out, r = seal_rows(tmp, dx, dy, float(o.get("cut_x", 0.0)), o.get("cut_y"), base_outline=bo)
+        rc, out, r = seal_rows(tmp, dx, dy, o.get("cut_x"), o.get("cut_y"), base_outline=bo)
         rep["rows"] = r
         if rc:
             rep["blocking"].append("SEAL-PASS rows refused: %s" % r["refused"])
@@ -512,12 +529,13 @@ def main(argv=None):
     r.add_argument("plan_out")
     r.add_argument("--dx", type=float, default=0.0)
     r.add_argument("--dy", type=float, default=0.0)
-    r.add_argument("--cut-x", type=float, default=0.0)
+    r.add_argument("--cut-x", type=float, default=None)
     r.add_argument("--cut-y", type=float, default=None)
     r.add_argument("--report")
     r.add_argument("--dry", action="store_true")
     r.add_argument("--base-outline", type=float, nargs=2, default=BASE_OUTLINE, metavar=("W", "H"))
     r.add_argument("--allow-input-outline", action="store_true")
+    r.add_argument("--overwrite", action="store_true", help="replace an existing PLAN_OUT (refused rc 3 by default, as in phy)")
     q = sub.add_parser("phy")
     q.add_argument("plan_in")
     q.add_argument("base_plan")
@@ -527,6 +545,11 @@ def main(argv=None):
     q.add_argument("--overwrite", action="store_true", help="replace an existing PLAN_OUT (refused rc 3 by default: a stale output must not survive a refused run)")
     q.add_argument("--allow-straddle", default="", help="comma list of host partitions a cut passes through (origin kept, outline grown): rows left unmoved when inside the grown host")
     a = ap.parse_args(argv)
+    if Path(a.plan_out).exists() and not a.dry:
+        if not a.overwrite:
+            print("REFUSED: %s exists (use --overwrite); a stale output must not sit next to a refused run" % a.plan_out, file=sys.stderr)
+            return 3
+        Path(a.plan_out).unlink()                     # a refused run below must not leave the old output behind
     if a.cmd == "rows":
         plan = json.load(open(a.plan_in))
         rc, out, rep = seal_rows(plan, a.dx, a.dy, a.cut_x, a.cut_y, a.base_outline, a.allow_input_outline)
@@ -539,9 +562,6 @@ def main(argv=None):
             json.dump(rep, open(a.report, "w"), indent=1)
         _print(rep, rc, "rows")
         return 0
-    if Path(a.plan_out).exists() and not a.dry and not a.overwrite:
-        print("REFUSED: %s exists (use --overwrite); a stale output must not sit next to a refused run" % a.plan_out, file=sys.stderr)
-        return 3
     plan, base = json.load(open(a.plan_in)), json.load(open(a.base_plan))
     rc, out, rep = seal_phy(plan, base, {x for x in a.allow_straddle.split(",") if x})
     if rc == 0 and not a.dry:
