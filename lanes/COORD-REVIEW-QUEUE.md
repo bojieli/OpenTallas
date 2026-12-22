@@ -99170,3 +99170,4 @@ intel3: ok
   > M-T6 chain=4 stage=cts 2026-12-2 grt=0 fails=0
 - 2026-12-22 14:09 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 70.364333961 s (samples 85.340699833,70.364333961,44.467930535, io PSI avg10/avg60 27.55 28.82) at 22:06Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 14:10 PST FLEET ALERT epyc8 scratch2 free 76 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-22 14:10 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 31 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
