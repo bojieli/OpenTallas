@@ -9,6 +9,7 @@ import copy
 import gzip
 import importlib.util
 import json
+import os
 import re
 from pathlib import Path
 
@@ -173,8 +174,7 @@ def test_no_free_seat_is_a_refusal_not_a_far_seat():
 def test_cli_never_writes_in_place(tmp_path):
     p = tmp_path / "plan.json"
     p.write_text(json.dumps(RAW))
-    with pytest.raises(D.Refused):
-        D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(p)])
+    assert D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(p)]) == 1
     assert D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(tmp_path / "o.json"), "--receipt", str(tmp_path / "r.json")]) == 0
     assert json.loads((tmp_path / "r.json").read_text())["arm"] == "A" and json.loads(p.read_text()) == RAW
 
@@ -243,3 +243,97 @@ def test_core_tap_pins_are_the_as_built_ones_and_no_other_tap_moves():
         for h in t["hard_cores"]:
             if h["inst"].endswith("u_pair"):
                 assert gap(rect(h), new[h["inst"] + ".clk"] * 2) <= 60.0
+
+
+def test_cli_write_guard_is_by_inode_and_never_overwrites(tmp_path):
+    """PR-REVIEW 12-22: --receipt on the plan, a hard link of the plan, --receipt equal to --out, --out on the spot list,
+    an existing --out: each one is refused and every input keeps its bytes"""
+    p, sp, link, o = tmp_path / "plan.json", tmp_path / "spots.tsv", tmp_path / "link.json", tmp_path / "o.json"
+    p.write_text(json.dumps(RAW))
+    sp.write_bytes((DATA / "die_spots_v8.tsv").read_bytes())
+    os.link(p, link)
+    (tmp_path / "sub").mkdir()
+    before = (p.read_bytes(), sp.read_bytes())
+    base = [str(p), "--arm", "A", "--spots", str(sp)]
+    for extra in (["--out", str(o), "--receipt", str(p)], ["--out", str(link)], ["--out", str(o), "--receipt", str(link)],
+                  ["--out", str(o), "--receipt", str(o)], ["--out", str(sp)], ["--out", str(o), "--receipt", str(sp)],
+                  ["--out", str(tmp_path / "sub" / ".." / "plan.json")]):
+        assert D.main(base + extra) == 1, extra
+        assert (p.read_bytes(), sp.read_bytes()) == before and not o.exists(), extra
+    assert D.main(base + ["--out", str(o), "--receipt", str(tmp_path / "r.json")]) == 0
+    first = o.read_bytes()
+    assert D.main(base + ["--out", str(o)]) == 1 and o.read_bytes() == first        # an existing --out is never overwritten
+
+
+def bits_named(prefix):
+    """flops a bank row names, counted here from its regex (not with the tool): the bit alternatives ending in $_DFF_P_"""
+    return len(re.findall(r"\d+\\+\]\\+\$_DFF_P_", prefix))
+
+
+def written_seats(plan):
+    """{rectangle: rows} of the seats the tool wrote (rows whose rectangle the input plan does not have for that prefix)"""
+    old = {g["prefix"]: g["rect_um"] for g in row(RAW)["clock"]["landing_contract"]["native_stage_groups"]["groups"]}
+    seats, kept = {}, []
+    for g in row(plan)["clock"]["landing_contract"]["native_stage_groups"]["groups"]:
+        if old.get(g["prefix"]) == g["rect_um"]:
+            kept.append(g)
+        else:
+            seats.setdefault(tuple(g["rect_um"]), []).append(g)
+    return seats, kept
+
+
+def test_every_bank_seat_holds_all_flops_of_its_rows_at_the_fill_the_tool_promises(out):
+    """seat area: rows that share a rectangle share its area; n flops need n x 0.2916 um2 / 0.2 fill.
+    Red when area_for is cut, a row is left out of the count, or a seat is shrunk."""
+    arm, (plan, _) = out
+    seats, _ = written_seats(plan)
+    n = 0
+    for r, rows in seats.items():
+        if not all(bank_of(g["prefix"]) for g in rows):
+            continue
+        flops = sum(bits_named(g["prefix"]) for g in rows)
+        assert flops in (2 * 128, 2 * 41, 3 * 128, 3 * 41, 4 * 128, 4 * 41), (rows[0]["tag"], flops)
+        assert (r[2] - r[0]) * (r[3] - r[1]) >= flops * 0.2916 / 0.2 - 1e-6, (rows[0]["tag"], flops)
+        n += 1
+    assert n == 20 + 10
+
+
+def test_no_seat_the_tool_wrote_overlaps_another_seat(out):
+    """seat overlap: two different rectangles never share area, tool-written against tool-written and against kept seats.
+    Red when Floor.free stops looking at the seats already given."""
+    _, (plan, _) = out
+    seats, kept = written_seats(plan)
+    rs = list(seats)
+    assert len(rs) >= 30
+    for i, a in enumerate(rs):
+        for b in rs[i + 1:]:
+            assert not D.hit(list(a), list(b), 0.0), (seats[a][0]["tag"], seats[b][0]["tag"])
+        for g in kept:
+            assert not D.hit(list(a), g["rect_um"], 0.0), (seats[a][0]["tag"], g["tag"])
+
+
+def test_die_tap_gate_passes_the_die_row_itself_and_names_every_moved_tap(tmp_path, capsys):
+    """DIE-TAPS (COORD 12-22: the die is fixed at its plan, the taps follow it): 218 grid taps within 0.5 um + the two
+    die points; core taps are not compared (DIE-HEAD 12-22)."""
+    die = copy.deepcopy(RAW)
+    t = row(die)
+    assert D.die_tap_gate(row(RAW), t) == []
+    grid = [q for q in t["clock"]["taps"] if q.get("kind") != "core"]
+    assert len(grid) == 218
+    grid[7]["xy"] = [grid[7]["xy"][0], grid[7]["xy"][1] + 0.4]          # inside the tolerance
+    assert D.die_tap_gate(row(RAW), t) == []
+    grid[7]["xy"] = [grid[7]["xy"][0], grid[7]["xy"][1] + 0.2]          # 0.6 um: outside
+    grid[9]["xy"] = [grid[9]["xy"][0] - 129.6, grid[9]["xy"][1]]
+    t["clock"]["start_capture_um"] = [688.32, 760.32]
+    [q for q in t["clock"]["taps"] if q.get("kind") == "core"][0]["xy"] = [1.0, 1.0]   # core tap: not compared
+    bad = D.die_tap_gate(row(RAW), t)
+    assert sorted(b["name"] for b in bad) == sorted([grid[7]["name"], grid[9]["name"], "start_capture_um"])
+    p, dp = tmp_path / "p.json", tmp_path / "die.json"
+    p.write_text(json.dumps(RAW))
+    dp.write_text(json.dumps(die))
+    assert D.main([str(p), "--check", "--die-plan", str(dp)]) == 1 and "DIE-TAPS FAIL" in capsys.readouterr().out
+    D.main([str(p), "--check", "--die-plan", str(p)])
+    assert "DIE-TAPS PASS: 0 difference(s)" in capsys.readouterr().out
+    gone = grid.pop()["name"]                                           # a tap the die has not
+    t["clock"]["taps"] = [q for q in t["clock"]["taps"] if q["name"] != gone]
+    assert any("missing" in b.get("why", "") for b in D.die_tap_gate(row(RAW), t))

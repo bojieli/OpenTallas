@@ -81,3 +81,14 @@ def test_cli_refuses_to_overwrite_an_input(tmp_path):
     p.write_text("{}")
     with pytest.raises(SystemExit):
         K.main([str(p), str(p), "t", "--out", str(p)])
+
+
+def test_same_site_at_another_depth_or_kind_is_not_the_same_relay():
+    """PR-REVIEW 12-22: "same relay" = site AND depth AND kind.  A relay of the new tree on the old site but one level
+    deeper, or of the tap kind, is another relay: the row goes to the nearest one of its own depth and kind."""
+    for other in R((100, 100), 6), R((100, 100), 5, "tap"):
+        old = {"rst_rl_1": R((100, 100), 5)}
+        new = {"rst_rl_7": other, "rst_rl_8": R((150, 100), 5)}
+        c = {"landing_local_resets": [dict(name="k0", raw="rst_rl_1", xy_um=[5, 5], consumers=["u"])]}
+        ch = K.rekey(c, set(), old, new)
+        assert names(c) == ["rst_rl_8"] and ch[0][3] == "other relay" and ch[0][4] == 50.0

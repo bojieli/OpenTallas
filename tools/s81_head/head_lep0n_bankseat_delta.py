@@ -36,7 +36,7 @@ the new tree and would bind to a different relay without any error.
 
   head_lep0n_bankseat_delta.py PLAN.json --arm A|B --out CANDIDATE.json [--receipt R.json]
 """
-import argparse, copy, hashlib, json, math, re
+import argparse, copy, hashlib, json, math, os, re
 from pathlib import Path
 
 TYPE = 'hd_lep0N'
@@ -228,6 +228,26 @@ def tap_table(t):
 
 def taps_in(rect, taps, clear=TAP_CLEAR):
     return [n for n, x, y in taps if rect[0] - clear < x < rect[2] + clear and rect[1] - clear < y < rect[3] + clear]
+
+
+DIE_POINTS = ('tap_um', 'start_capture_um')
+DIE_TAP_TOL_UM = 0.5
+
+
+def die_tap_gate(t, die_row):
+    """DIE-TAPS gate: every grid tap of the row within DIE_TAP_TOL_UM of the die plan row, same names, same die points.
+    Returns the list of failures (empty = pass)."""
+    die = {x['name']: x['xy'] for x in die_row['clock']['taps'] if x.get('kind') != 'core'}
+    mine = {x['name']: x['xy'] for x in t['clock']['taps'] if x.get('kind') != 'core'}
+    bad = [dict(name=n, why='missing in ' + ('row' if n in die else 'die plan')) for n in sorted(set(die) ^ set(mine))]
+    for n in sorted(set(die) & set(mine)):
+        d = max(abs(die[n][0] - mine[n][0]), abs(die[n][1] - mine[n][1]))
+        if d > DIE_TAP_TOL_UM:
+            bad.append(dict(name=n, die=die[n], row=mine[n], off_um=round(d, 3)))
+    for k in DIE_POINTS:
+        if t['clock'].get(k) != die_row['clock'].get(k):
+            bad.append(dict(name=k, die=die_row['clock'].get(k), row=t['clock'].get(k)))
+    return bad
 
 
 def tap_legal_sites(t, taps, spots, kept_seats, rec):
@@ -484,15 +504,45 @@ def apply(raw, arm, spots):
     return p, rec
 
 
+def same_file(a, b):
+    """the same file by inode when both exist (a hard link or another spelling is the same file), else by resolved name"""
+    a, b = Path(a), Path(b)
+    if a.exists() and b.exists():
+        return os.path.samefile(a, b)
+    return a.resolve() == b.resolve()
+
+
+def write_guard(inputs, outputs):
+    """never in place: no output may be an input (by inode), outputs differ from each other, and --out (first output) is new"""
+    for o in outputs:
+        for i in inputs:
+            need(not same_file(o, i), f'never in place: output {o} is the input {i}')
+    for n, o in enumerate(outputs):
+        for q in outputs[n + 1:]:
+            need(not same_file(o, q), f'outputs {o} and {q} are the same file')
+    need(not Path(outputs[0]).exists(), f'--out {outputs[0]} exists: never overwritten')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('plan', type=Path)
     ap.add_argument('--arm', choices=('A', 'B'))
     ap.add_argument('--spots', type=Path, help='die clock spot list of the type (x0 y0 x1 y1 um, block frame)')
     ap.add_argument('--out', type=Path)
+    ap.add_argument('--die-plan', type=Path, help='with --check: DIE-TAPS gate of PLAN against the die plan row (218 grid taps within 0.5 um, tap_um, start_capture_um); exit 1 on a difference')
     ap.add_argument('--receipt', type=Path)
     ap.add_argument('--check', action='store_true', help='SEAT-LEGAL-AREA gate on PLAN only (any plan with this type); exit 1 on a failure')
     a = ap.parse_args(argv)
+    if a.die_plan and not a.check:
+        ap.error('--die-plan is a gate: use it with --check')
+    if a.check and a.die_plan:
+        die_row = json.loads(a.die_plan.read_text())['partition_types'][TYPE]
+        badt = die_tap_gate(json.loads(a.plan.read_text())['partition_types'][TYPE], die_row)
+        for b in badt:
+            print(f'DIE-TAPS FAIL {json.dumps(b)}')
+        print(f'DIE-TAPS {"FAIL" if badt else "PASS"}: {len(badt)} difference(s) from the die plan row ({len([x for x in die_row["clock"]["taps"] if x.get("kind") != "core"])} grid taps + {len(DIE_POINTS)} die points checked)')
+        if badt:
+            return 1
     if a.check:
         bad = seat_gate(json.loads(a.plan.read_text())['partition_types'][TYPE])
         for b in bad:
@@ -502,7 +552,11 @@ def main(argv=None):
         return 1 if bad else 0
     if not (a.arm and a.spots and a.out):
         ap.error('--arm, --spots and --out are required (or --check)')
-    need(a.out.resolve() != a.plan.resolve(), 'never in place: --out must differ from the plan')
+    try:
+        write_guard([a.plan, a.spots], [a.out] + ([a.receipt] if a.receipt else []))
+    except Refused as e:
+        print(f'REFUSED: {e}')
+        return 1
     raw_b = a.plan.read_bytes()
     try:
         new, rec = apply(json.loads(raw_b), a.arm, read_spots(a.spots))
