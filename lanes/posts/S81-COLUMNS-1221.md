@@ -115,3 +115,36 @@ Arms (armM plan geometry unchanged, die 1451.52 x 2194.56, so the lever is isola
 - PREDICTION, both arms: M5 EOL within 1 um of the three e-tile north edges at the end of detailed route <= 28 (I expect 0 to 10: the markers are the 132 overlaps); DRT iteration 24 <= 80 and 48 <= 60 (face 142 gone, about 45 non-face left; armP11 may be lower). Your target of total <= 30 at iteration 48 needs the 32 M7 EOL and the 13 other markers to go too, which this change does not address: I predict the total misses 30 unless DRT clears those by itself. End state: shorts 0, short_pairs 0, macro_overlaps 0, pg.json blocking False, opens 0; the 3 M5 shorts in u_et14 are not predicted fixed.
 - FALSIFIER: face M5 EOL > 28 at the end of DRT, or total at iteration 48 > 100, or a new short. Face EOL staying near 142 means the overlap is not what DRT objects to and the cause is pin access, not the view; then stop view edits and read DRT pin-access for those nets.
 - Counting: none. DO_NOT_COUNT method proofs, no merged deck, landing check or timing.
+
+- 2026-12-21 ~13:50 PST LAUNCHED the pin-face arms (admitted, no refusal): armP9 epyc14 oth-ubuntu-2164589-1797906935 (s81columns1221_armP9_grt); armP11 epyc9 oth-ubuntu-590075-1797906964 (s81columns1221_armP11_grt). Holder lines and 48 h keep markers set, DO_NOT_COUNT in both dirs. Running now beside armB11 (epyc9), armW11 (intel3), armV11 (epyc7), and armW (epyc7) / armV (epyc14) in DRT.
+
+### Size of the prize: what one passing seam merge unlocks (EXTRACTED: BLOCKERS.tsv row 7, STAGE1-TALLY.tsv 10:46 PST)
+- The BLOCKERS row counts 12 counted + 13 template members + ~170 column types waiting, about 195 types. The tally has 216 S81 col_ rows, 214 with a stage-1 record (all signed no) and 2 without (col_h10_r0_p1 cl574cc59d pv3d0d4d97 and cl911743eb).
+- A passing seam merge moves the COUNT by zero: the row says a passing arm "proves the method for col_h10_r2 pv9ae398c2, it routes no counted unit (owner E33)", and tile-composed columns are not counted. It is a method proof for one column; each of the ~195 types would still need its own merge, route, merged deck, landing check and timing, and would be evidence only.
+- The 214 flat columns already have stage-1 records; what holds them is the merged deck (PRL spacing class M4.S.5 / M5.S.5, V4 class) and timing, not the seam. So the seam merge size is "method for about 195 tile-composed types, 0 counted units", not 170 new counts. I cannot measure more than that from the hub files.
+
+## S81-COLUMNS 2026-12-21 ~14:30 PST PIVOT (COORD): what holds the 214 flat column rows from SIGNED (read-only; no launch)
+Sources: STAGE1-TALLY.tsv 10:46 PST (S81 col_ rows with stage1 yes, basis EVIDENCE, signed no: 214), a census of COLUMNS-STAGE2 S2CLOSE.json on epyc7/8/9/intel2 (117 verdicts; 10 jobs still running; intel3 gave none), COLUMN-DECK.tsv, S81-COLMERGE-R2.md. Counts overlap (a unit has several blockers); signed = routed + timing pass + real DRC 0 + merged deck pass + no known defect (open pins). Equivalence PENDING on all 214 is not a blocker (owner 12-10).
+
+| blocker | units of 214 | what it is | lever owner |
+|---|---|---|---|
+| merged deck, every unit | 214 (0 pass) | not run 102; FAIL 43 (V4.S.1-2-3 is 175 of 213 gating markers, 82%, in 8 of 8 units measured by S81-COLMERGE-R2; spacing M4.S.5 / M5.S.5 next); PRL table not loaded in the route 37; clock-repair controls not passed 32 | V4 cut-OBS: PR #85 / S81-COLMERGE-R2 (not live, I take it); PRL spacing: S81-LANE ARM1/ARM2 (leaf t74) + Codex S3C; deck runs: SIGN-QC-HEAD-R2 / MERGED-DRC-2; controls: COL-CREDIT |
+| stage-2 timing | 198 not passing: 99 FAILED, 98 no verdict yet, 1 other; 16 pass | FAILED = clock ECO step: insert failed 41, incremental route failed 10, RESTORE no gain / gate passed before 44, pads 3 | COLUMNS-STAGE2 runs it; the ECO tool fix has no owner named in the files I read |
+| record DRC (whole-chip, drc_truth) | 131: 100 real FAIL, 31 not measured (PermissionError 15, TimeoutExpired 11, CalledProcessError 5) | the 31 are tool errors, not DRC | S81-COL-LANE (padloop / HEAD-DRC-B reroutes); re-measure of the 31 needs no design change |
+| open pins on cfg7_seq | 66 | MDRC-CORES pinned landing check, "count under reconciliation"; the 12-09 landing PASS rows were withdrawn (wrong core build for 7 of 15 masters) | MDRC-CORES / SIGN-QC-HEAD-R2 |
+| pad hits in report mode | 145 | label only, not a gate | none |
+
+### What each lever unlocks for SIGNED (upper bound: units whose blockers are all inside the fixed set, assuming the fix passes for every one; no deck PASS exists on any of the 214, so every figure is a ceiling, not a forecast)
+| levers fixed | units that could sign |
+|---|---|
+| merged deck only | 8 (all col_h9_r0_p6: pv6398a5b7 pv7808008f pv8241ebb8 pv9da72aa7 pvb38a9d6c pvbdbd69f2 pvde240d6d pvea45abf3: timing pass, pins ok, DRC ok, deck not run) |
+| deck + DRC re-measure/repair | 14 |
+| deck + timing | 35 |
+| deck + timing + DRC | 148 |
+| deck + timing + DRC + open pins | 214 |
+Deck is in every row: nothing signs without it.
+
+### Proposed levers, best count per effort
+1. The merged deck on the 8 col_h9_r0_p6 units, after the V4 cut-OBS (PR #85) is applied to the parent: 8 signed ceiling for 8 deck runs and one parent-side change shared by all 214. Without the cut OBS the deck cannot pass (V4 is 82% of markers in all 8 units measured), so the run alone is not enough. Effort: one reviewed PR plus 8 deck runs at about 160 GB each. Owner: me for the V4 change (S81-COLMERGE-R2 not live), SIGN-QC-HEAD-R2 for the deck.
+2. The stage-2 clock-ECO "step failed" class (51 of the 99 timing failures are the same two mechanisms, insert failed and incremental route failed): lifts the deck+timing cohort from 8 to 35 (+27), no new route. Effort: a tool fix in stage2_close ECO, no design change. Owner: none named; COLUMNS-STAGE2 can run it, someone must own the fix.
+Cheap side item: re-measure the 31 unmeasured DRC rows (15 are a permission error): +6 to the deck+DRC cohort (8 to 14). The PRL spacing class (M4.S.5 / M5.S.5, 37 units not loaded plus the deck-FAIL ones) waits for S81-LANE ARM1/ARM2 (t74 route not finished at my last read), so I do not propose it as a first lever.
