@@ -177,3 +177,70 @@ def test_plan_that_does_not_derive_the_csv_positions_is_refused(tmp_path):
     by = M.read_csv(_csv(tmp_path, _good_ys(4)))
     with pytest.raises(M.FacePinError, match="plan derives"):
         M.apply(_plan(3), by, "pv_S_3", "E", plan_cls=Ignoring)
+
+
+# --- the refusals the docstring promises ("Refuses (rc 1, writes nothing) unless ..."), one test each (PR-REVIEW 12-22) ---
+def _refused(raw, tmp_path, ys=None, **kw):
+    by = M.read_csv(_csv(tmp_path, ys or _good_ys(4)))
+    return pytest.raises(M.FacePinError, **kw), by
+
+
+def test_port_leaving_on_another_face_is_refused(tmp_path):
+    raw = _plan(3)
+    raw["ports"][0]["face"] = "N"
+    ctx, by = _refused(raw, tmp_path, match="leaves pv_S_3 on face N, not E")
+    with ctx:
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_bus_on_two_port_ends_is_refused(tmp_path):
+    raw = _plan(3)
+    raw["ports"].append(dict(raw["ports"][0], id="P3"))
+    ctx, by = _refused(raw, tmp_path, match="more than one port end")
+    with ctx:
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_rotated_part_is_refused(tmp_path):
+    raw = _plan(3)
+    raw["partitions"][0]["orient"] = "MY"
+    ctx, by = _refused(raw, tmp_path, match="R0 type frame")
+    with ctx:
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_csv_bus_without_port_end_is_refused(tmp_path):
+    raw = _plan(3)
+    by = M.read_csv(_csv(tmp_path, _good_ys(4)))
+    by["o_nope"] = {0: (50.0, "M4")}
+    with pytest.raises(M.FacePinError, match="no port end on pv_S_3"):
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_port_with_segments_is_refused(tmp_path):
+    raw = _plan(3)
+    raw["ports"][0]["segments"] = [dict(x=1)]
+    ctx, by = _refused(raw, tmp_path, match="die-frame segments")
+    with ctx:
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+@pytest.mark.parametrize("ptype,bus", [("T", 0), ("T2", 0)])
+def test_type_bus_with_own_geometry_is_refused_on_either_end(tmp_path, ptype, bus):
+    raw = _plan(3)
+    raw["partition_types"][ptype]["buses"][bus]["pin_um"] = [1.0, 2.0, 3.0, 4.0]
+    ctx, by = _refused(raw, tmp_path, match="already declares type geometry")
+    with ctx:
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_existing_output_is_refused_and_left_alone(tmp_path):
+    ys = _good_ys(4)
+    c = _csv(tmp_path, ys)
+    plan = tmp_path / "in.json"
+    plan.write_text(json.dumps(_plan(3)) + "\n")
+    out = tmp_path / "out.json"
+    out.write_text("KEEP")
+    sha = hashlib.sha256(c.read_bytes()).hexdigest()
+    assert M.main([str(plan), str(out), "--csv", str(c), "--expect-csv-sha256", sha, "--part", "pv_S_3", "--face", "E", "--why", "t"]) == 1
+    assert out.read_text() == "KEEP"
