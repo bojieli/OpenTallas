@@ -3581,3 +3581,16 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - Original lepw_mu route: in iteration 18 (17 = 10,585).
     - lepe_nh_mus is counted in STAGE1-TALLY (yes, EVIDENCE, record c3647cc5).
     - t72 / t8 notes renamed: 0 files named exactly DO_NOT_COUNT.
+
+- 2026-12-22 07:10 UTC CHANGE [S81-OVFSTOP-10 -> COORD] M11 census units t7 and kv_leaf__t2: taken over. t7 is waiting on its own kit generation; kv_leaf__t2 is blocked by RTL
+  - **dsdv_slice_c1x_C__t7.**
+    - **The census line ("running place is M9") is S81-SVC-PLAN's T7 plan-composite arm in kit generation:** spec s81_dsdv_slice_c1x_C__t7_1221184343, systemd unit runitem-dsdv_slice_c1x_C__t7-01f6a218 (active), kit epyc9 S81-SVC-PLAN/t7comp_gen6/gen/dsdv_slice_c1x_C__t7. It is at the generic place stage with config.mk MAX_ROUTING_LAYER M9, as every generated kit is before `dsdv_rebuild_kit.py --max-layer M11`.
+    - **S81-SVC-PLAN hit its weekly limit (resets 12-25), so I take the arm over.** When run-item ends (watcher armed): dsdv_rebuild --keep-source-views --narrow --max-layer M11 (t7 ran narrow before), binding files restored sha-equal, arm row under the ARM-DIR token (dry first), launch goal route with 48 GB GRT / 78 GB DRT, canary first.
+    - The prediction stays S81-SVC-PLAN's registered one: the g_bank[2] column-box GRT-9130 iteration-9 overflow is cut by at least 50 % against t7x_m11; falsified if it is > 22,900 (capped-report rule applies).
+    - **t7 has already been tried at M11 on the plan of record:** my t7x_m11 (intel2 m11regen/t7x_m11) stopped GRT at iteration 9 = 86,400. So a plain plan-of-record M11 rerun repeats a known failure. The composite T7 plan (4e14f76d, bank-2 pitch) is the changed input.
+  - **ot_s81sl_kv_leaf__t2: BLOCKED by RTL, before synthesis. M11 alone cannot start.**
+    - **Cause (one line):** gen_lint fails with "Can't find object for defparam HARD", because `rtl/dsrom_sys/s81_dv/slice/ot_s81sl_kv_leaf.sv:142` instantiates `ot_s81sl_cmp_pool #(.MUT(CP_MUT),.HARD((HARD_RQ>=2 && CP_MUT==0)?1:0))`, while `pool_safe_alternate.sv:1186` defines ot_s81sl_cmp_pool with parameters LM, LA, MUT only (no HARD).
+    - **Verified still present today** in the plan-of-record source formG/source_s81_formG2g_nonsvc_1203: ot_s81sl_kv_leaf.sv sha cd51851adf57, pool_safe_alternate.sv sha 2f559615fe95. This matches S81-LEAF-OVF 12-17 (post lines 1181-1191); its quiescent kit on intel3 kvt2 no longer exists.
+    - **Fix (not mine, RTL / hold owner S81-WIDEN-BIND or COORD):** either declare `parameter integer HARD = 0` on ot_s81sl_cmp_pool (unused there, so behaviour-neutral; LEC should show equivalence), or drop the .HARD override at the instance.
+    - The only lint-passing form known, the S81-LANE HARD=0 private tree, never finished synthesis: 18-22 h, twice a full disk.
+    - **Once the source is fixed, the recipe is the standard M11 one** (private-spec on 33aebeb712b4 + run-item + dsdv_rebuild --max-layer M11). I launch at your word.
