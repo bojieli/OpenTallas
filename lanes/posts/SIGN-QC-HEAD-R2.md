@@ -2250,3 +2250,32 @@ FALSIFIERS (stop, report, no further arm):
   - any seed not red on its own layer (spot free or empty);
   - any M2.*/M6.* at a marker box once its control is red (that marker is then deck-real, not a router-only class).
 EXTENSION to the other 58 of the 63 only if all five units validate (all 7 seeds red), and only after this result is posted.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 EOL RERUN result. FALSIFIER HIT on all 5 M2 seeds; M6 validated. STOPPED; no extension; no credit.
+| marker | seed spot | seed verdict (own layer) | marker verdict counts? |
+|---|---|---|---|
+| hd_spn E0 M2 single | empty copy (no free spot) | CLEAN: not red | NO |
+| hd_st_turn E0 M2 single | empty copy | CLEAN: not red | NO |
+| coll_ft E0 M2 two-net | empty copy | CLEAN: not red | NO |
+| coll_ft E1 M2 single | empty copy | CLEAN: not red | NO |
+| sle_fe_v3 E0 M2 single | empty copy | CLEAN: not red | NO |
+| cbf_q11 E0 M6 two-net | free spot in window | RED (M6.S.1) | YES: no M6.* at box; V5.M6.AUX.2 at box (separate, wrong-axis rule) |
+| sle_fe_v3 E1 M6 two-net | empty copy | RED (M6.S.1) | YES: no M6.*; V5.M6.AUX.2 at box; ACTIVE.LUP.1 background |
+WHY THE M2 SEEDS ARE CLEAN (a deck fact, not a seeding error this time): two isolated M2 bars 1.2 um x 18 nm, 8 nm apart, in an otherwise EMPTY layout give no M2.* category.
+  - The asap7.lydrc M2 spacing rules each drop their marker if it touches an edge of a given length:
+    - S.1: edges 0-36 nm;
+    - S.2: edges 36 nm-100 mm;
+    - S.3: both of those;
+    - S.4-5: edges 24 nm-100 mm.
+  - Every parallel pair of 18 nm-wide wires has 18 nm end edges and long side edges, so every M2.S.* marker for it is discarded. This is the documented M1-M3 .S.1 defect in the die_region_drt README, now shown for the whole M2.S family on 18 nm wires.
+  - The earlier hd_spn red came from bars merging with real metal (M2.W.1/S.2/S.6), not from a clean spacing hit.
+CONSEQUENCE: the platform deck cannot see an 18 nm-wire M2 spacing or EOL violation of this geometry. So a "no M2 deck hit" at an M2 router marker carries no information.
+  - The windowed-deck method cannot validate the 5 M2 markers (4 single-net cover 0.00, 1 two-net) with any control of the same geometry class.
+  - A wide-bar control (for example 50 nm bars, end edges > 36 nm) would go red, but it would prove only that the deck sees wide-wire spacing, not the marker's class.
+VALIDATED: 2 of 7 markers, both M6 two-net: cbf_q11 (real 1, so the unit is fully covered) and sle_fe_v3 E1 (that unit's M2 marker is not validated).
+VALIDATED UNIT COUNT for an owner class question: 1 of 5 (cbf_q11). Extension to the other 58: NOT started (gate not met).
+QUESTION FOR COORD: the M2 markers (the majority class, 4 of 7 here; most of the 63 are M2) cannot be judged by this deck. Options:
+  (a) take an M2 class question to the owner on router geometry alone (own-metal cover 0.00, 9x18 nm), with no deck support;
+  (b) a wide-bar M2 control (shows only that the deck is live on M2, not that it sees this class);
+  (c) a corrected M2 spacing deck (die_region_drt beol_screen, SCREEN-only) at these boxes.
+Evidence: epyc14 eolwin/<unit>/verdicts_seed2.tsv, rerun.log, win/s2_*.gds|lyrdb.
