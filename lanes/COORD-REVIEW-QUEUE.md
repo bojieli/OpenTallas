@@ -90098,3 +90098,13 @@ Verify: `ps` finds no pid 3086876 / 3086845 / row_gate / LEAF-REG/RAD6 process o
 - 2026-12-22 01:00 PST FLEET epyc8 disk 01:00 PST: 98% used, 217 GB free
 - 2026-12-22 01:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2681 min, rt/current f5a261af30ad: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-22 01:00 PST RENDER [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 checkpoint render(s) started: svc_hi_dsdv_svc_rs__t4_att PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/rs_t4_att_gen3/gen/svc_hi_dsdv_svc_rs__t4_att/vis_review/place-gp-1222-0100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-22 01:01 PST FLEET HOSTS TABLE 2026-12-22 01:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 788 / 1007 | 3331 | 45.65 / 96 | ? / ? | -
+  epyc8 | 951 / 1007 | 215 | 3.79 / 96 | ? / ? | -
+  epyc9 | 607 / 1007 | 857 | 62.54 / 96 | ? / ? | -
+  epyc10 | 644 / 1007 | 620 | 33.18 / 96 | ? / ? | -
+  epyc13 | 435 / 1007 | 1224 | 58.18 / 96 | ? / ? | -
+  epyc14 | 707 / 1007 | 602 | 39.72 / 96 | ? / ? | -
+  intel3 | 797 / 1007 | 551 | 16.33 / 112 | ? / ? | -
+  intel2 | 847 / 1007 | 139 | 39.14 / 112 | ? / ? | -
