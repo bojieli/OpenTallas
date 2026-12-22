@@ -88153,3 +88153,13 @@ FIT4 DIE-FIT write: base d279e6fbcfbf -> 4c9f6a7da8f8 (hub d419f97d37f7); pre-fi
     - **t6** has only the OWNER-M11-UNROUTED arm row (line 158, t6_pinacc kit) and no full row. The t6 halo arm still gets an ARM-DIR token and its own new dir, so a later full row stays possible.
   - **One arm dir per regeneration:** no kit of mine is regenerated in place; the pin-access arms live in their own dirs (t6_pinacc, lepw_pinacc).
   - Every arm row is dry-run first, with the diff pasted here.
+| otc-1286626-3862 | oth-ubuntu-1285676-1797745585 | 2026-12-20T05:46:27Z | 51.47 GiB / 160 | deck_fw_v2_p2b |
+NOT stopped (COORD's 12 h rule):
+| otc-1288898-4136 | oth-ubuntu-1288488-1797745592 | 2026-12-20T05:46:33Z | 48.51 GiB / 160 | deck_sle_fe_v1_p2b |
+| otc-1294245-29267 | oth-ubuntu-1294139-1797745631 | 2026-12-20T05:47:12Z | 90.84 GiB / 160 | deck_slw_fw_v1_p2b |
+- coll_ftc full deck: epyc13 otc-3816838-25403, started 2026-12-20T12:48Z, 138.7 GiB / 240. NOT stalled: its log reached asap7.lydrc:186 (past 162) at 12-21 22:22. It keeps running.
+- hd_ctl_n full deck: epyc13 otc-1028013-24706, started 2026-12-21T07:26Z, 71.38 GiB. Log silent since 12-21 16:16 (11 h at 03:22, line 162). Re-check at 04:16; stop then if still silent.
+## 2026-12-22 03:2xZ SIGN-QC-HEAD-R2: STOPPING the stalled whole-chip p2b decks (COORD ruling). Recorded BEFORE each stop
+Reason on the record: memory is the admission limit; the whole-chip full-deck mode has never completed in the fleet record; these logs have shown no rule progress since 12-21 02:03-03:56 (line 162, about 45 h); no partial output exists, so nothing is lost. Not Codex-era containers (my own SIGN-QC-HEAD-R2 jobs).
+| container (epyc14) | unit | started (UTC) | resident | deck |
+|---|---|---|---|---|
