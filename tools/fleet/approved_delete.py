@@ -25,6 +25,8 @@ APPROVER = "COORD"
 APPROVAL_REL = "tools/fleet/approved_delete.tsv"
 MAIN_GITDIRS = ("/home/ubuntu/OpenTallas/.git",)
 LIST_MAX_AGE_S = 7 * 86400
+MIN_COMPONENTS = 5               # the guard's rule (ot_delete_guard._refuse_running_only: "too shallow to be a job folder"): /srv/<scratch>/claude/<lane>/<folder> and deeper
+FETCH_MAX_AGE_S = 600            # a real deletion needs an origin/main fetched within 10 minutes
 AGI_SSH = ["ssh", "-i", os.path.expanduser("~/.ssh/agidock_ot"), "-o", "IdentitiesOnly=yes", "-o", "ControlPath=none", "-o", "BatchMode=yes",
            "-o", "ConnectTimeout=20", "ubuntu@155.103.253.53"]
 HASH_MAX_BYTES = 64 << 30        # per file and per side
@@ -191,25 +193,54 @@ def _manifest(path, tool="ot-delete-approved"):
     return mf if mf and os.path.isfile(mf) else None
 
 
-def read_approvals(now=None, gitdirs=None, runner=None):
-    """-> (entries, info, error).  The approval file exactly as committed on origin/main (git show), its sha256 and the commit are in info"""
+def _components(path):
+    return len([x for x in path.split("/") if x])
+
+
+def fresh_fetch(d, run, now):
+    """-> '' or the reason: `git fetch origin main` now; when it fails, the last fetch (FETCH_HEAD) must be younger than 10 minutes"""
+    try:
+        r = run(["fetch", "-q", "origin", "main"], d)
+        if r.returncode == 0:
+            return ""
+        why = "fetch failed rc %d %s" % (r.returncode, (r.stderr or b"").decode("utf8", "replace").strip()[-120:])
+    except (OSError, subprocess.SubprocessError) as e:
+        why = f"fetch failed: {e}"
+    try:
+        age = now - os.stat(os.path.join(d, "FETCH_HEAD")).st_mtime
+    except OSError:
+        return why + "; no earlier fetch recorded"
+    return "" if age <= FETCH_MAX_AGE_S else f"{why}; the last fetch is {int(age // 60)} minutes old (limit {FETCH_MAX_AGE_S // 60})"
+
+
+def read_approvals(now=None, gitdirs=None, runner=None, fetch=False):
+    """-> (entries, info, error).  The approval file exactly as committed on origin/main (git show), its sha256 and the commit are in info.
+    fetch=True (a real deletion): origin/main is fetched first, or the last fetch must be < 10 minutes old, else an error.  A `tree` line that names a path of fewer than
+    MIN_COMPONENTS components is refused here (info["refused"] says which and why), never carried to the guard."""
     now = time.time() if now is None else now
-    run = runner or (lambda a, d: subprocess.run(["git", "--git-dir", d] + a, capture_output=True, timeout=60))
+    run = runner or (lambda a, d: subprocess.run(["git", "--git-dir", d] + a, capture_output=True, timeout=300))
     for d in (gitdirs or MAIN_GITDIRS):
         if not os.path.isdir(d):
             continue
+        if fetch:
+            bad = fresh_fetch(d, run, now)
+            if bad:
+                return None, None, "origin/main is not fresh: " + bad
         r = run(["show", "origin/main:" + APPROVAL_REL], d)
         if r.returncode:
             return None, None, "origin/main has no %s: %s" % (APPROVAL_REL, (r.stderr or b"").decode("utf8", "replace").strip()[-150:])
         c = run(["rev-parse", "origin/main"], d)
         text = r.stdout.decode("utf8", "replace")
-        info = dict(sha256=hashlib.sha256(r.stdout).hexdigest(), commit=(c.stdout or b"").decode().strip()[:12], gitdir=d)
+        info = dict(sha256=hashlib.sha256(r.stdout).hexdigest(), commit=(c.stdout or b"").decode().strip()[:12], gitdir=d, refused=[])
         out = []
         for ln in text.splitlines():
             a = ln.split("\t")
             if ln.startswith("#") or not ln.strip():
                 continue
-            if len(a) >= 9:
+            if len(a) >= 9 and a[0] == "tree" and _components(a[1]) < MIN_COMPONENTS:
+                info["refused"].append("approval line for %s refused: %d path components, the guard refuses anything under %d as too shallow; name a folder below a lane folder "
+                                       "(/srv/opentallas-scratch*/claude/<lane>/<folder>) and clear a whole lane folder with several lines" % (a[1], _components(a[1]), MIN_COMPONENTS))
+            elif len(a) >= 9:
                 out.append(dict(kind=a[0], path=a[1], host=a[2], size=a[3], reason=a[4], date=a[5], approver=a[6], dev=a[7], ino=a[8]))
         return out, info, None
     return None, None, "no git dir with origin/main on this host (%s): cannot check the approval" % ", ".join(gitdirs or MAIN_GITDIRS)
@@ -241,14 +272,19 @@ def line_for(entries, folder, st, now=None, host=None):
 
 def approved_delete(folder, execute, g, now=None, out=print, rmtree=None, manifest=None, approvals=None):
     folder = os.path.abspath(folder)
-    entries, info, err = approvals if approvals is not None else read_approvals(now)
+    entries, info, err = approvals if approvals is not None else read_approvals(now, fetch=execute)
     if err:
         out(f"SKIP {folder}: {err}"); return 1
     out(f"approval list: origin/main {info['commit']} {APPROVAL_REL} sha256 {info['sha256']}")
+    for m in info.get("refused", []):
+        out("NOTE " + m)
     root = next((r for r in ROOTS if folder.startswith(r)), None)
     rest = folder[len(root):].split("/") if root else []
-    if len(rest) != 2 or rest[0] != "claude" or not rest[1]:
-        out(f"SKIP {folder}: only a top-level folder directly below /srv/opentallas-scratch*/claude/ is handled here"); return 1
+    if _components(folder) < MIN_COMPONENTS and root:
+        out(f"SKIP {folder}: {_components(folder)} path components: the guard refuses it as too shallow; approval lines name folders below a lane folder "
+            f"(/srv/opentallas-scratch*/claude/<lane>/<folder>), a whole lane folder is cleared through several lines"); return 1
+    if len(rest) < 3 or rest[0] != "claude" or not all(rest):
+        out(f"SKIP {folder}: only a folder below a lane folder (/srv/opentallas-scratch*/claude/<lane>/<folder>) is handled here"); return 1
     link = os.path.islink(folder)
     try:
         st = os.lstat(folder)

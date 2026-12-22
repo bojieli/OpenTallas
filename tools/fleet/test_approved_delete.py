@@ -229,7 +229,7 @@ def mkgit(tmp_path, lines):
 
 
 def folder(tmp_path):
-    d = lane(tmp_path) / "OLD"; (d / "sub").mkdir(parents=True); (d / "sub" / "f").write_text("x")
+    d = lane(tmp_path) / "LANE" / "OLD"; (d / "sub").mkdir(parents=True); (d / "sub" / "f").write_text("x")
     return d
 
 
@@ -293,15 +293,86 @@ def test_symlink_below_and_top_level_remove_only_the_link(tmp_path):
     rc, out = run_ad(tmp_path, d, [line(d)])
     assert rc == 0 and not d.exists() and (tgt / "keep").exists()
     import shutil; shutil.rmtree(tmp_path / "main.git"); shutil.rmtree(tmp_path / "wt")
-    ln = lane(tmp_path) / "LNK"; ln.symlink_to(tgt)
+    ln = lane(tmp_path) / "LANE" / "LNK"; ln.symlink_to(tgt)
     rc, out = run_ad(tmp_path, ln, [line(ln)])
     assert rc == 0 and not ln.is_symlink() and (tgt / "keep").exists()
 
 
-def test_only_top_level_folders(tmp_path):
+def test_only_folders_below_a_lane_folder(tmp_path):
+    """the folder directly below claude/ (4 components) is the guard's 'too shallow' case: refused with the lane-folder message"""
+    d = lane(tmp_path) / "TOP"; d.mkdir(parents=True)
+    rc, out = run_ad(tmp_path, d, [line(d)])
+    assert rc == 1 and d.exists() and "below a lane folder" in out[-1]
+
+
+REAL = "/srv/opentallas-scratch2/claude"
+
+
+def test_the_real_guard_refuses_depth_4_and_accepts_depth_5():
+    """MIN_COMPONENTS is the REAL guard's rule, not a fake's: depth 4 'too shallow', depth 5 is not refused for depth"""
+    assert "too shallow" in (G._refuse_running_only(REAL + "/NAME") or "")
+    assert "too shallow" not in (G._refuse_running_only(REAL + "/LANE/NAME") or "")
+    assert A.MIN_COMPONENTS == 5 and A._components(REAL + "/LANE/NAME") == 5 and A._components(REAL + "/NAME") == 4
+
+
+def test_a_shallow_approval_line_is_refused_at_parse_time_with_the_reason(tmp_path):
     d = folder(tmp_path)
-    rc, out = run_ad(tmp_path, d / "sub", [line(d / "sub")])
-    assert rc == 1 and (d / "sub").exists() and "top-level" in out[-1]
+    shallow = "\t".join(("tree", REAL + "/TOP", "hostA", "1", "r", time.strftime("%Y-%m-%d"), "COORD", "1", "2"))
+    deep = "\t".join(("tree", REAL + "/LANE/OLD", "hostA", "1", "r", time.strftime("%Y-%m-%d"), "COORD", "1", "2"))
+    ent, info, err = A.read_approvals(gitdirs=[mkgit(tmp_path, [shallow, deep, line(d)])])
+    assert err is None and [e["path"] for e in ent] == [REAL + "/LANE/OLD", str(d)]
+    assert len(info["refused"]) == 1 and "TOP" in info["refused"][0] and "too shallow" in info["refused"][0] and "several lines" in info["refused"][0]
+
+
+def test_a_shallow_folder_is_refused_before_anything_else_with_the_real_roots(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "ROOTS", ("/srv/opentallas-scratch2/",))
+    out = []
+    rc = A.approved_delete(REAL + "/TOP", True, Guard(), out=out.append, approvals=([], dict(commit="c", sha256="s", refused=[]), None))
+    assert rc == 1 and "4 path components" in out[-1] and "lane folder" in out[-1]
+
+
+def test_a_deep_folder_goes_through_the_real_guard_refuse(tmp_path):
+    """the real guard (not the fake) is asked about a depth >= 5 folder and does not answer 'too shallow'"""
+    d = folder(tmp_path)
+    rc, out = run_ad(tmp_path, d, [line(d)], g=G, execute=False)
+    assert "too shallow" not in out[-1]
+
+
+class FakeRun:
+    def __init__(self, fetch_rc=0, shows=None):
+        self.calls, self.fetch_rc = [], fetch_rc
+
+    def __call__(self, a, d):
+        import subprocess
+        self.calls.append(a)
+        if a[0] == "fetch":
+            return subprocess.CompletedProcess(a, self.fetch_rc, b"", b"network down")
+        return subprocess.run(["git", "--git-dir", d] + a, capture_output=True)
+
+
+def test_a_real_deletion_fetches_origin_main_first(tmp_path):
+    d = folder(tmp_path)
+    gd = mkgit(tmp_path, [line(d)])
+    run = FakeRun()
+    ent, info, err = A.read_approvals(gitdirs=[gd], runner=run, fetch=True)
+    assert err is None and run.calls[0][0] == "fetch" and ent
+    run2 = FakeRun()
+    A.read_approvals(gitdirs=[gd], runner=run2)                          # a dry run does not fetch
+    assert not any(c[0] == "fetch" for c in run2.calls)
+
+
+def test_a_failed_fetch_with_an_old_last_fetch_refuses(tmp_path):
+    d = folder(tmp_path)
+    gd = mkgit(tmp_path, [line(d)])
+    fh = Path(gd) / "FETCH_HEAD"
+    ent, info, err = A.read_approvals(gitdirs=[gd], runner=FakeRun(fetch_rc=1), fetch=True)     # no FETCH_HEAD at all
+    assert ent is None and "not fresh" in err and "no earlier fetch" in err
+    fh.write_text("x")
+    old = time.time() - 3600
+    os.utime(fh, (old, old))
+    assert "minutes old" in A.read_approvals(gitdirs=[gd], runner=FakeRun(fetch_rc=1), fetch=True)[2]
+    os.utime(fh, None)                                                    # fetched a minute ago: the failed fetch is tolerated
+    assert A.read_approvals(gitdirs=[gd], runner=FakeRun(fetch_rc=1), fetch=True)[2] is None
 
 
 @pytest.mark.parametrize("flag", ["keeptree", "keep", "lease", "live"])
