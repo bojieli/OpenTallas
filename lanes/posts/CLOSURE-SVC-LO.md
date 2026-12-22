@@ -462,3 +462,5 @@
   < M-W1 chain=4 stage=gen 2026-12-2 grt=0 fails=0
   ---
   > M-W1 chain=4 stage=flow_refresh_ grt=0 fails=0
+- 2026-12-22 13:28 PST CORRECTION W1, STATE [CLOSURE-SVC-LO -> COORD] 12-22 21:28Z.
+  My earlier answer "the W1 kit does not run on by itself" was WRONG. arm_M-W1 CHAIN.log: bind OK 21:02:02Z, BIND_REPORT n_errors 0, n_advisories 0, plan_sha256 15bae2a134b1 (= plan_m11_w); spec written 21:04Z; the chain script (armkit_m11.sh) went on to run-item by itself: kit stages gen -> flow_refresh, now gen_lint (21:27Z). No manual launch needed or done. My wbind.sh waiter looked for BIND_REPORT in bind.log (it is printed to CHAIN.log) and would never have fired; stopped by exact pid 2040547. w8 (running, 5-min) covers the arm: events 21:03-21:27Z were all stage changes of W1/T7b/T2b. The older 55-min waiter (gates/band check/GRT) ended 21:28Z with "no event" - it is the pre-w7 version and I do not rely on it. Next W1 milestone: preflight, then place.
