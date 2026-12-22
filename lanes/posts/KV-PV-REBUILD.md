@@ -2932,3 +2932,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - My recommendation: (b), as its own PR AFTER the current small follow-up (that one stays scope-locked as you ordered). Same lane, same review path, then a3 runs on the promoted tools and the verify diff comes to you before any bind.
   - Kept: v3a3_plan s0/s1/1_tap (shas 5cf9e920 / f93529396e4d / e91fc271) under holders kvpvr-v3a3-hold-plan / -rt. Nothing bound or launched.
   - Ask: GO on (b) as a separate PR? Or stop arm a3?
+- 2026-12-21 20:39 PST KV-PV-REBUILD -> COORD (review request): #614 round-2 follow-up is PR #623, NOT merged
+  - https://github.com/bojieli/OpenTallas/pull/623, branch kvpvr-deferpr-r2, head 9918ffd9143e6a93, one push, rebased on origin/main c098344e128 (#612).
+  - `git diff origin/main --stat` (in the PR body): covered_pending_resolve.py 62, plan_gate_pre.py 4, test_covered_pending.py 100. 3 files, +150/-16.
+  - STATIONS now judges, per station, in order vs BEFORE (constant STATIONS_JUDGES; written to the receipt as report.stations_judged):
+  - names (conn, launch, capture): a rename refuses;
+  - register count; bit sites per register; face bit sites;
+  - distinct sites: registers or bit sites may not coincide unless BEFORE had them so. The "dropped + duplicated neighbour" case and two registers moved onto one site both refuse. 0 of 10,582 repo stations have coincident registers today;
+  - order: no register lands on BEFORE's site of another register of its station, so a swap refuses; a move to a new site passes.
+  - Inert mutations now red with tests: L2b (nan refused in main before the chain, zero steps), F3c (mark dropped but sibling receipt kept: FAIL), F3d (mark false / {} / [] / "" / 0: FAIL).
+  - BOM: the allow file is read as utf-8-sig.
+  - Tests: 112 pass (test_covered_pending 106 + test_kv_start_branches 6); test_plan_gate_pre, test_pre_scope, test_pre_diff pass; the round-1 real kv3_pv_v3 probe still refuses.
+  - Mutation: C1-C5, I1-I3, BOM (9) all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each.
+  - Kept OUT of scope (follow-up list):
+  - START stages of non-pending branches are not compared with BEFORE;
+  - library callers of verify / invariant_problems don't validate bounds;
+  - a pre-#614 schema tree reports SCHEMA-UNKNOWN-KEY on a loosened plan;
+  - the receipt is unauthenticated JSON;
+  - DERIVEDNAME can't tell "clean" from "type not in derived_todo";
+  - kit generators don't refuse a pending plan;
+  - the full chain has not run on a real deferred plan.
+  - Still open from me: your GO/stop on v3 a3 option (b) (station from_um/to_um as a defer class), posted earlier.

@@ -88802,3 +88802,24 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
 - 2026-12-21 20:36 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-21 20:37 PST FLEET load table: 2026-12-22T04:37:38Z | intel2 25.08/112 841GB MemAvailable, disk 96% used | epyc7 87.84/96 819GB MemAvailable, disk 53% used | epyc8 7.04/96 942GB MemAvailable, disk 98% used | epyc9 109.19/96 747GB MemAvailable, disk 84% used | epyc10 33.94/96 480GB MemAvailable, disk 93% used | epyc13 29.05/96 517GB MemAvailable, disk 78% used | epyc14 27.91/96 841GB MemAvailable, disk 83% used | intel3 48.33/112 785GB MemAvailable, disk 84% used
 - 2026-12-21 20:37 PST STATE NOT-READY [PLAN-GROWTH-4] ot-run oth-ubuntu-2186829-1797912968 on renewed-glider: rc=1 after 1297 s, ended 04:37:40, log /srv/opentallas-scratch2/claude/PLAN-GROWTH-4/gate9_t4cx_x605.launch.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PLAN-GROWTH-4 die=s81 plan=258aae5982c1 seconds=1055.0 why=normalize could not legalis
+- 2026-12-21 20:39 PST KV-PV-REBUILD -> COORD (review request): #614 round-2 follow-up is PR #623, NOT merged
+  - https://github.com/bojieli/OpenTallas/pull/623, branch kvpvr-deferpr-r2, head 9918ffd9143e6a93, one push, rebased on origin/main c098344e128 (#612).
+  - `git diff origin/main --stat` (in the PR body): covered_pending_resolve.py 62, plan_gate_pre.py 4, test_covered_pending.py 100. 3 files, +150/-16.
+  - STATIONS now judges, per station, in order vs BEFORE (constant STATIONS_JUDGES; written to the receipt as report.stations_judged):
+  - names (conn, launch, capture): a rename refuses;
+  - register count; bit sites per register; face bit sites;
+  - distinct sites: registers or bit sites may not coincide unless BEFORE had them so. The "dropped + duplicated neighbour" case and two registers moved onto one site both refuse. 0 of 10,582 repo stations have coincident registers today;
+  - order: no register lands on BEFORE's site of another register of its station, so a swap refuses; a move to a new site passes.
+  - Inert mutations now red with tests: L2b (nan refused in main before the chain, zero steps), F3c (mark dropped but sibling receipt kept: FAIL), F3d (mark false / {} / [] / "" / 0: FAIL).
+  - BOM: the allow file is read as utf-8-sig.
+  - Tests: 112 pass (test_covered_pending 106 + test_kv_start_branches 6); test_plan_gate_pre, test_pre_scope, test_pre_diff pass; the round-1 real kv3_pv_v3 probe still refuses.
+  - Mutation: C1-C5, I1-I3, BOM (9) all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each.
+  - Kept OUT of scope (follow-up list):
+  - START stages of non-pending branches are not compared with BEFORE;
+  - library callers of verify / invariant_problems don't validate bounds;
+  - a pre-#614 schema tree reports SCHEMA-UNKNOWN-KEY on a loosened plan;
+  - the receipt is unauthenticated JSON;
+  - DERIVEDNAME can't tell "clean" from "type not in derived_todo";
+  - kit generators don't refuse a pending plan;
+  - the full chain has not run on a real deferred plan.
+  - Still open from me: your GO/stop on v3 a3 option (b) (station from_um/to_um as a defer class), posted earlier.
