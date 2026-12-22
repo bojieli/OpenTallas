@@ -2076,3 +2076,35 @@ Run: epyc14, unit oth-ubuntu-3363962-1797913329, exit 0. 41 flat windows (merged
     M4.S.5, V2.M3.AUX.2 and V4.M5.AUX.2 at both pair boxes are NOT explained by those notes. They sit in the same 0.1 um readout and could be pre-existing wide-metal/via items at that location; flagged for the owner, not claimed real or artifact.
 - For the owner's ruling: under "keep M8.S.8 as written", hd_ctl_n carries 2 M8.S.8 sites; under "width/PRL-qualified" these 40 nm wires are legal.
   The M4.S.5 / V2 / V4 AUX items at the pair windows need a look either way before any hd_ctl_n credit.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: hd_ctl_n pair-window items CLASSIFIED (COORD's 3 tests) + sle_sc_v2 evidence arm result + pv7808008f deck
+A. Per item at the two M8-pair windows (P39/P40):
+- Test 1, margin 5 vs 20 vs 50 um: IDENTICAL item sets at both boxes. No item is a clipping artifact.
+- Test 2, 4 control windows (5 um margin) on the same left edge x 6.661-8.122, other y (113.1 / 153.1 / 233.1 / 333.1), no M8 pair:
+  - V2.M3.AUX.2 + V4.M5.AUX.2 appear at C0, C1, C2 (3 of 4); V5.M6.AUX.2 at C2; C3 CLEAN.
+  - M4.S.5 and M8.* appear in NO control.
+- Test 3 (unwindowed router view): the router has route_bind DRC 0 and judged drc_truth real 0 on hd_ctl_n f2a4ca6159c2, i.e. the router sees nothing there. Its rule set differs, see below.
+- Geometry probe (KLayout, merged.gds): the pair boxes sit in DENSE M4 signal wiring (125-136 M4 polygons in box +1 um, 24 nm wide, 24 nm gaps on adjacent tracks). C0 has 8 short M4 pieces, no gap < 200 nm.
+- Rule text: deck line 392 `m4.space(25.nm, projection).edges.with_angle(0).with_length(0..44.nm)` = "M4.S.5: Min. parallel run length of two M4 on adjacent tracks: 44nm".
+  The tech LEF M4 (asap7_tech_1x_201209.lef) has SPACING 0.024, EOL, CORNERSPACING, EOLKEEPOUT and a wide-metal SPACINGTABLE, but NO min-PRL rule. So the router cannot see M4.S.5.
+VERDICTS:
+| item | class | evidence |
+|---|---|---|
+| V2.M3.AUX.2, V4.M5.AUX.2 | PLATFORM NOISE (edge structure, not pair-related) | present in 3/4 pair-free controls on the same edge; stable with margin |
+| V5.M6.AUX.2 | PLATFORM NOISE (documented wrong-axis rule, die_region_drt README) | appears in controls too |
+| M8.W.3 / M8.W.4, V7.M8.AUX.2 | PLATFORM DEFECTS (documented: W length-band bug; V7.M8.AUX.2 unsatisfiable) | README |
+| M8.S.8 | DECK-vs-LEF MISMATCH (owner ruling pending) | thin legal 40 nm M8, rule without width/PRL qualifier |
+| M4.S.5 | DECK-ONLY RULE, router-unenforced (same class as M8.S.8): a min-PRL rule absent from the tech LEF | dense adjacent-track M4 with short overlaps; absent in sparse controls; stable with margin |
+| LIG.S.4-5, V1.S.4 (P39 only) | front-end / cell-level items inside the readout box | LIG is a front-end layer; not a routing class |
+=> hd_ctl_n's +1 does NOT depend only on the M8.S.8 ruling: M4.S.5 is a second deck-only rule class (min PRL on adjacent M4 tracks) the owner must also rule on (keep: dense M4 everywhere is exposed, as for M8.S.8; or treat as deck-only like the AUX defects).
+B. sle_sc_v2 EVIDENCE ARM (registered; DO_NOT_COUNT) on epyc10:
+- B planned 6 markers / 10 nets (pair rip, ft M9). C route OK: NO DRT-1231 on this 169-CLOCK-BTerm unit. netcount PASS (379965 unchanged). drc_truth 1054 -> 1049 markers, real 6 -> 0.
+- FALSIFIER HITS:
+  - (1) netdiff changed 11 nets vs 10 ripped: EXTRA u_bound.u_cland_x_stm_fe_i/net215272 changed by the reroute;
+  - (2) route_bind REFUSED (oom: "re-check needs 128 GB", I declared 64; a sizing error on my part);
+  - (3) re-sign NOT SIGNED solely "drc: NOT RUN" (from 2). TT 113.82, FF -128.72.
+  - Per registration: stop, no second arm without COORD.
+- Learning: the plain recipe can route a 169-tap unit without DRT-1231. The unrelated-net change (net215272) means the frozen reroute is not perfectly contained on this unit.
+C. S81 col_h9_r0_p6__t1__pv7808008f merged deck + landing (epyc7, counted 1d1dffa020fc; for the S81 columns lane):
+- FAIL: 34 new markers at hard cores {V4.S.1-2-3: 31, M4.W.3: 2, V4.M5.AUX.2: 1}. Landing PASS (0 foreign shapes, 0 open pins). missing_cores none. record.json sha 743b490a3d44.
+- As the lane predicted (V4 cut OBS missing in the old views); sent to it.
