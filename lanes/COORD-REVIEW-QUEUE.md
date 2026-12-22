@@ -88913,3 +88913,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
 - 2026-12-21 21:10 PST FLEET epyc8 disk 21:10 PST: 98% used, 190 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 21:10 PST trend: epyc10 scratch2 576156 MB (floor 50 GB), epyc14 scratch2 1143277 MB (floor 150 GB).
 - 2026-12-21 21:10 PST STATE NOT-READY [PLAN-GROWTH-2] ot-run oth-ubuntu-2253775-1797913633 on mighty-parakeet: rc=1 after 2577 s, ended 05:10:07, log /srv/opentallas-scratch2/claude/PLAN-GROWTH-2/gate_t1.launch.log, cmd: --mem 64 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c OT | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PLAN-GROWTH-2 die=s81 plan=e67727dc7e29 seconds=2468.1 why=normalize could not legalis
+- OPS-LANE 21:11 PST trend: intel3 scratch2 569956 MB.
