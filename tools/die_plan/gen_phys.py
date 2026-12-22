@@ -13021,6 +13021,12 @@ def _bound_reset_identity(tree):
 
 def _report_bound_reset_mismatch(tn, captured, solved, solve_error):
     """Emit the GEN worker's actual comparison, including hierarchy-wide changes on locally short trees."""
+    detail = reset_identity_detail(tn, captured, solved, solve_error)
+    print("gen phys: RESET_IDENTITY " + json.dumps(detail, sort_keys=True), flush=True)
+
+
+def reset_identity_detail(tn, captured, solved, solve_error):
+    """RESET_IDENTITY mismatch facts (sha / relay count / changed keys / first changed relay): the ONE text the generator prints and the plan gate reports."""
     import bound_reset_contract as BRC
 
     def summary(tree):
@@ -13039,7 +13045,7 @@ def _report_bound_reset_mismatch(tn, captured, solved, solve_error):
             detail["first_changed_relay"] = dict(name=name, captured=old.get(name), solved=new.get(name))
     else:
         detail["solve_error"] = solve_error or "no solved tree"
-    print("gen phys: RESET_IDENTITY " + json.dumps(detail, sort_keys=True), flush=True)
+    return detail
 
 
 def install_collector_event(P, tn, lands, rtl_files, plan_tree=None):
@@ -13133,6 +13139,36 @@ endmodule
 """
 
 
+def bound_reset_identity(P, tn, source_contract, cap_scope=None):
+    """THE reset-identity comparison (the generator's and the plan gate's one function): the captured bound reset tree of SOURCE_CONTRACT against the tree the
+    tools solve now for type TN of plan P, with the cap the tree was bound with (FLOW-NOADV-R2/R3).  -> (captured, solved, solve_error); solved == captured = identity holds."""
+    import copy
+    import bound_reset_contract as BRC
+    import reset_tree as RT
+    import cbc_rules as _CBC
+    tree = copy.deepcopy(source_contract["tree"])
+    solve_error = None
+    solved = None
+    captured = _bound_reset_identity(tree)
+    # FLOW-NOADV-R2/R3: solve with the cap the tree was BOUND with (receipt reach_cap_um), not the tool default or env.
+    # A receipt without the field (written before it) probes the caps that were ever in force and takes the one whose
+    # solve IS the captured tree; tree.reach_um is the per-type reach, never the cap.
+    explicit = BRC.reach_cap_um(source_contract) or BRC.reach_cap_um(tree)
+    for cap in ([explicit] if explicit else list(BRC.LEGACY_CAPS) + [None]):
+        try:
+            with _CBC.bound_reset_hop_cap(cap):
+                solved = _bound_reset_identity(RT.for_type(P, tn))
+            solve_error = None
+        except Exception as exc:
+            solved = None
+            solve_error = f"{type(exc).__name__}: {exc}"
+        if solved == captured:
+            if cap_scope is not None and not explicit and cap:
+                cap_scope.enter_context(_CBC.bound_reset_hop_cap(cap))
+            break
+    return captured, solved, solve_error
+
+
 def install_bound_native_reset(P, tn, rtl_files, source_contract=None, cap_scope=None):
     """Opt-in bound reset authority: verify the explicit tree against the ONE native hierarchy.
 
@@ -13155,26 +13191,7 @@ def install_bound_native_reset(P, tn, rtl_files, source_contract=None, cap_scope
             # The plan's published collector_tree is a snapshot; bind emits RT.for_type(plan). A snapshot older than the
             # solve is provably stale when the current solve IS the captured tree: the RTL is right, use its tree and say so.
             # Any other difference (bind from another plan, edited graph) still stops.
-            solve_error = None
-            solved = None
-            captured = _bound_reset_identity(tree)
-            # FLOW-NOADV-R2/R3: solve with the cap the tree was BOUND with (receipt reach_cap_um), not the tool default or env.
-            # A receipt without the field (written before it) probes the caps that were ever in force and takes the one whose
-            # solve IS the captured tree; tree.reach_um is the per-type reach, never the cap.
-            import cbc_rules as _CBC
-            explicit = BRC.reach_cap_um(source_contract) or BRC.reach_cap_um(tree)
-            for cap in ([explicit] if explicit else list(BRC.LEGACY_CAPS) + [None]):
-                try:
-                    with _CBC.bound_reset_hop_cap(cap):
-                        solved = _bound_reset_identity(RT.for_type(P, tn))
-                    solve_error = None
-                except Exception as exc:
-                    solved = None
-                    solve_error = f"{type(exc).__name__}: {exc}"
-                if solved == captured:
-                    if cap_scope is not None and not explicit and cap:
-                        cap_scope.enter_context(_CBC.bound_reset_hop_cap(cap))
-                    break
+            captured, solved, solve_error = bound_reset_identity(P, tn, source_contract, cap_scope)
             if solved != captured:
                 _report_bound_reset_mismatch(tn, captured, solved, solve_error)
                 raise gen_rtl.GenError(f"type {tn}: physical collector_tree differs from captured bound reset identity; preserve original IDs/edges/coordinates")

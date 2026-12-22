@@ -11308,6 +11308,49 @@ def bind_out_spec_check(sp, bind_out, run=subprocess.run):
     return (bind_plan_refusal(sp, run) or "", warns)
 
 
+RESETID_CHECK = None    # tests: check(tree, plan, elab_dir) -> findings, in place of plan_gate_pre.check_resetid
+
+def bind_resetid_refusal(sp, bind_out, check=None):
+    """RESETID 12-21 (COORD, S81 t9 D3 / PR #611 round 2) -> (refusal, [warnings]): `private-spec --plan X --bind-out Y` is the place a plan meets a bind that was NOT made from it
+    (D3: a moved plan and an older bind, 771 relays captured vs 764 solved on the plan; row_gate makes its own bind from the plan, so its RESETID class never sees this pair).  Runs the
+    gate's own check (plan_gate_pre.check_resetid, which calls the generator's gen_phys.bound_reset_identity) for a LOCAL bind dir that holds bind_report.json: any `FAIL RESETID <type>`
+    line (the first changed relay is named) is a refusal; `FAIL RESETID-UNCHECKED` (the solve could not run) and the WARN lines are warnings only, never a refusal.  A bind that is not a
+    local dir with bind_report.json (the real bind may be on the gen host) or a plan that cannot be read says so in one WARN line and is left to the generator.  check(tree, plan,
+    elab_dir) -> findings is injectable."""
+    p = Path(str(bind_out or ""))
+    plan, src = sp.get("plan"), sp.get("src") or ""
+    if not plan or not p.is_dir() or not (p / "bind_report.json").is_file():
+        return "", ["WARN RESETID not checked: --bind-out is not a local dir with bind_report.json (the generator's RESET_IDENTITY decides)"]
+    pf = Path(str(plan))
+    if not pf.is_absolute() and src:
+        pf = Path(src) / pf
+    try:
+        check = check or RESETID_CHECK
+        if check is None:
+            import importlib.util as _iu
+            dd = str(Path(__file__).resolve().parents[1] / "die_plan")
+            if dd not in sys.path:
+                sys.path.insert(0, dd)
+            _sp = _iu.spec_from_file_location("plan_gate_pre_rid", str(Path(dd) / "plan_gate_pre.py"))
+            _m = _iu.module_from_spec(_sp)
+            _sp.loader.exec_module(_m)
+            check = _m.check_resetid
+        item, kind = sp.get("item"), sp.get("kind", "type")
+        if kind != "type" or not item:
+            return "", ["WARN RESETID not checked: the spec item is not a type (the generator's RESET_IDENTITY decides)"]
+        found = check(src, str(pf), str(p), only_types={str(item)})         # ONE item = one type: the whole die would cost 4.6 min / 2 GB on S81, the type about 30 s
+    except Exception as e:  # noqa: BLE001 - a checker fault never blocks the spec; the generator still decides
+        return "", [f"WARN RESETID not checked: {type(e).__name__}: {str(e)[:160]}"]
+    unsolved = [x for x in found if x.startswith("FAIL RESETID ") and "(solve error" in x]       # the solve itself could not run (non-local tree, a pin table the tools cannot resolve): not a mismatch
+    fails = [x for x in found if x.startswith("FAIL RESETID ") and x not in unsolved]
+    warns = [x for x in found if x.startswith(("WARN RESETID", "FAIL RESETID-UNCHECKED"))] + [
+        "WARN RESETID not checked: " + x[len("FAIL RESETID "):] for x in unsolved]
+    if fails:
+        return ("RESETID: " + fails[0][len("FAIL RESETID "):] + (f" (+{len(fails) - 1} more type(s))" if len(fails) > 1 else "")
+                + "; bind the plan strictly and pass that dir as --bind-out, or pass --plan <the plan this bind was made from>"), warns
+    return "", warns
+
+
 def bind_asbuilt(bind_out, src):
     """FLOW-STRIPBODY-R2 11-22: the as-built manifest a bind read (provenance_bind.json provenance.manifest, relative to the src
     tree), as an absolute path when it exists here, else None.  A private --bind-out made from another manifest than the wave bind
@@ -12254,6 +12297,12 @@ def private_spec_cmd(a):
                 print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
             if _why:
                 print(f"private-spec: REFUSED {a.die}/{a.item}: {_why}" + ("; or pass --plan <the plan this bind was made from>" if _why.startswith("BIND-PLAN-MISMATCH") else ""), file=sys.stderr)
+                return 3
+            _rwhy, _rwarns = bind_resetid_refusal(sp, a.bind_out)
+            for _w in _rwarns:
+                print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
+            if _rwhy:
+                print(f"private-spec: REFUSED {a.die}/{a.item}: {_rwhy}", file=sys.stderr)
                 return 3
     out = Path(a.out or (AP_DIR / "private_specs" / re.sub(r"[^A-Za-z0-9_.-]", "_", lane or "lane") / f"{a.die}_{a.item}_{time.strftime('%m%d%H%M%S')}"))
     if reuse_early and out.resolve() == Path(sp["kit_rtl_reuse"]["attempt"]):
