@@ -99293,3 +99293,4 @@ intel3: ot-disk-autoprune.service
   < M-T5 chain=4 stage=place 2026-12 grt=0 fails=0
   ---
   > M-T5 chain=4 stage=geom 2026-12- grt=0 fails=0
+- 2026-12-22 14:49 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 51.009070996 s (samples 62.808046465,39.320211099,51.009070996, io PSI avg10/avg60 20.86 21.88) at 22:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
