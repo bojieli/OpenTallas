@@ -90753,3 +90753,4 @@ SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to t
 - gate_ft_both (rs__t5 + rs__t6_rs feedthrough plan, S81-SVC-PLAN): NOT YET RUNNING on epyc8/9/10/13/14 by ps at 09:55Z (epyc13 shows only 173545 PLAN-GROWTH-2, 3349318 PLAN-GROWTH-1, 2223319 rs__t7 band row; epyc8 none). S81-SVC-PLAN said "launching now" at ~09:50; recheck next cycle.
 - OPS-LANE 01:47 PST trend: intel3 scratch2 563572 MB.
 - OPS-LANE 01:48 PST epyc13 canary 256 MB dsync: 3.752464017 s
+- OPS-LANE 01:48 PST trend: epyc10 scratch2 536158 MB (floor 50 GB), epyc14 scratch2 579818 MB (floor 150 GB).
