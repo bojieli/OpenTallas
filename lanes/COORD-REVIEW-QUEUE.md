@@ -89876,3 +89876,4 @@ Escalations: lepw_mu pair m11 = plateau then jump (rising at it17-18).
 - t5/t8/t9 edge cuts +86.4: 3 exact_bank_blocked each (t5, t9); interior cuts not priced (s_4 / s_6 columns excluded by S81-SVC-PLAN).
 - Known gaps: seal_phy v2 review pending (PR #633); gate READY is evidence only until COORD accepts v2.
 - Next post in ~40 min. Files: <host>:/srv/opentallas-scratch2/claude/PLAN-GROWTH/ (gate_<tag>/, pipe_<tag>.done, final_<tag>.sha).
+- OPS-LANE 00:16 PST epyc13 canary 256 MB dsync: .340046701 s
