@@ -35,9 +35,14 @@ class TapPitchGate(unittest.TestCase):
         p = plan([("a", 2.144, 100.0)], landing=[("a", 2.144, 104.0)])
         self.assertEqual([x["kind"] for x in G.check_plan(p)], ["inconsistent"])
 
-    def test_different_faces_and_interior_do_not_collide(self):
-        p = plan([("a", 2.144, 2.656), ("b", 2.656, 2.144), ("c", 500.0, 500.0), ("d", 500.0, 500.2)])
+    def test_side_by_side_pins_on_ns_faces_are_not_a_column_conflict(self):
+        # 0.448 apart in x on the S face: different tracks, M7 pins are vertical
+        p = plan([("a", 124.192, 2.656), ("b", 124.640, 2.656), ("c", 500.0, 500.0), ("d", 500.4, 500.2)])
         self.assertEqual(G.check_plan(p), [])
+
+    def test_same_column_close_in_y_fails_on_any_face(self):
+        p = plan([("a", 124.192, 2.656), ("b", 124.192, 3.232)])
+        self.assertEqual([x["kind"] for x in G.check_plan(p)], ["pitch"])
 
     def test_sources_option_restricts_the_points(self):
         p = plan([("a", 2.144, 100.0)], landing=[("b", 2.144, 100.0)])

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan gate: no two clock taps / landing pins of one partition type closer than MIN_PITCH (0.80 um) along the same face.
+"""Plan gate: no two clock taps / landing pins of one partition type closer than MIN_PITCH (0.80 um) in one M7 column.
 
 Why (DIE-KV 12-22): the KV plan put two edge-clock taps on ONE site (pitch 0.000, e.g. kv3_pc_v1 cland_dn_1/_2 at one x) in 18
 types; the built block legalised one pin by 2.176 um, the plan stayed behind (62 leaves of tap_um / landing xy_um to correct), and
@@ -9,9 +9,11 @@ Points checked, per partition type of a die plan (partition_types[t]):
   clock.edge_clocks[]            {port, tap_um:[x,y]}
   clock.landing_contract.pins[]  {name, xy_um:[x,y]}
 A name that appears in both lists is ONE point (a mismatch of its two positions is reported as `inconsistent`).
-Pins are grouped by the outline face they sit on (centre within FACE_TOL of W/E/S/N); interior points are skipped.
-  dup_site   two different names at the same site (|d| < EPS along the face and on the face line)      -> FAIL
-  pitch      two different names on one face closer than MIN_PITCH along it                           -> FAIL
+M7 pins are vertical: two pins in one column (|dx| <= COL_TOL = 0.04 um, one track) touch when their y centres are closer than a pin
+height (0.768 um default) plus clearance, hence MIN_PITCH 0.80 um along y. Pins on the N/S faces sit side by side in x and do not
+conflict unless they also share a column.
+  dup_site   two different names on one site (same column, |dy| < EPS)                                -> FAIL
+  pitch      two different names in one column closer than MIN_PITCH in y                             -> FAIL
   inconsistent  edge_clocks and landing_contract give different positions for one name                -> FAIL
 usage: python3 -I tap_pitch_gate.py PLAN.json [--out OUT.json] [--min-pitch UM] [--sources edge_clocks[,landing_contract]]   exit 0 PASS, 1 FAIL, 2 usage/unreadable.
 """
@@ -21,14 +23,8 @@ import json
 import sys
 
 MIN_PITCH = 0.80
-FACE_TOL = 5.0
+COL_TOL = 0.04   # um: two M7 pins within this in x are on one track column (ASAP7 M7 track 0.064)
 EPS = 1e-6
-
-
-def face_of(x, y, w, h):
-    d = {"W": abs(x), "E": abs(x - w), "S": abs(y), "N": abs(y - h)}
-    f = min(d, key=d.get)
-    return f if d[f] <= FACE_TOL else None
 
 
 def points(ty, sources=("edge_clocks", "landing_contract")):
@@ -52,22 +48,24 @@ def points(ty, sources=("edge_clocks", "landing_contract")):
 
 
 def check_type(t, ty, min_pitch=MIN_PITCH, sources=("edge_clocks", "landing_contract")):
-    w, h = ty["outline_um"]
     pts, hits = points(ty, sources)
     for b in hits:
         b["type"] = t
-    byface = collections.defaultdict(list)
-    for n, (x, y) in pts.items():
-        f = face_of(x, y, w, h)
-        if f:
-            byface[f].append((x if f in "NS" else y, n, (x, y)))
-    for f, l in byface.items():
+    cols = collections.defaultdict(list)
+    for n, (x, y) in sorted(pts.items(), key=lambda kv: kv[1]):
+        for c in cols:
+            if abs(c - x) <= COL_TOL:
+                cols[c].append((y, n, (x, y)))
+                break
+        else:
+            cols[x].append((y, n, (x, y)))
+    for c, l in cols.items():
         l.sort()
         for (a, na, pa), (b, nb, pb) in zip(l, l[1:]):
             d = b - a
             if d < min_pitch - EPS:
-                k = "dup_site" if d < EPS and abs((pa[1] if f in "WE" else pa[0]) - (pb[1] if f in "WE" else pb[0])) < EPS else "pitch"
-                hits.append(dict(kind=k, type=t, face=f, a=na, b=nb, pitch_um=round(d, 4), at_a=list(pa), at_b=list(pb)))
+                k = "dup_site" if d < EPS and abs(pa[0] - pb[0]) < EPS else "pitch"
+                hits.append(dict(kind=k, type=t, column_x_um=round(c, 4), a=na, b=nb, pitch_um=round(d, 4), at_a=list(pa), at_b=list(pb)))
     return hits
 
 
