@@ -37,6 +37,7 @@ def plan_and_bind(tmp_path):
     out = tmp_path / "bind_out"
     (out / "rtl").mkdir(parents=True)
     (out / "bind_report.json").write_text(json.dumps({"types": {TN: {"module": "w_t9"}}}))
+    (out / "rtl" / "w_t9.sv").write_text("module w_t9; endmodule\n")
     return str(plan), str(out)
 
 
@@ -199,3 +200,26 @@ def test_nit_a_type_with_no_receipt_or_an_equal_tree_is_counted_not_silent(tmp_p
     with_source(monkeypatch)
     line = [x for x in G.check_resetid(str(tmp_path), plan, out) if x.startswith("LIST RESETID")][0]
     assert "plan tree = captured 1" in line
+
+
+def test_a_probe_only_bind_lists_many_types_but_holds_rtl_for_a_few_the_rest_are_not_capture_errors(tmp_path, monkeypatch):
+    plan, out = plan_and_bind(tmp_path)
+    rp = Path(out) / "bind_report.json"
+    types = {TN: {"module": "w_t9"}}
+    types.update({f"x{i}": {"module": f"w_x{i}"} for i in range(400)})                  # 401 listed, RTL for ONE
+    rp.write_text(json.dumps({"types": types}))
+    raw = json.loads(Path(plan).read_text())
+    for i in range(400):
+        raw["partition_types"][f"x{i}"] = {"clock": {"landing_contract": {"collector_tree": PLAN_TREE}}}
+    Path(plan).write_text(json.dumps(raw))
+
+    def source(bfile, tn, out_, repo):
+        if not Path(bfile).is_file():
+            raise FileNotFoundError(str(bfile))                                          # what the real BRC.source does for a module without RTL
+        return {"tree": copy.deepcopy(CAPTURED), "reach_cap_um": None}
+    monkeypatch.setattr(BRC, "source", source)
+    f = G.check_resetid(str(tmp_path), plan, out, solve_fn=solver(copy.deepcopy(CAPTURED), copy.deepcopy(CAPTURED)))
+    assert not [x for x in f if x.startswith(("FAIL", "WARN"))]                          # no false FAIL / WARN from 400 types without RTL
+    line = [x for x in f if x.startswith("LIST RESETID")][0]
+    assert "holds no RTL 400" in line and "capture error 0" in line and "solved 1" in line
+    assert "FAIL RESETID" in "".join(G.check_resetid(str(tmp_path), plan, out, solve_fn=solver(copy.deepcopy(CAPTURED), copy.deepcopy(SOLVED_MOVED))))   # the one type with RTL is still judged

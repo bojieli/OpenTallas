@@ -2599,7 +2599,7 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
     import bound_reset_contract as BRC
     import gen_phys
     findings, skipped = [], []
-    n = dict(solved=0, same=0, hard=0, not_emitted=0, no_receipt=0)
+    n = dict(solved=0, same=0, hard=0, not_emitted=0, no_receipt=0, no_rtl=0)
     if rep.get("errors") or rep.get("n_errors"):
         findings.append("WARN RESETID bind OUT has errors (bind_report.json): its captured trees may be incomplete; the types it did emit are judged")
     for tn, ty in sorted((raw.get("partition_types") or {}).items()):
@@ -2610,6 +2610,9 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
             n["not_emitted"] += 1
             continue
         bfile = out / "rtl" / f"{rep['types'][tn].get('module')}.sv"
+        if not bfile.is_file():                          # a probe-only bind lists every type but holds RTL for a few: no captured tree to compare, NOT a capture error
+            n["no_rtl"] += 1
+            continue
         try:
             src = BRC.source(bfile, tn, out, Path(tree) if tree else Path("."))
         except Exception as e:  # noqa: BLE001 - the generator reports its own capture error
@@ -2643,8 +2646,8 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
             why += f"; first changed relay {fr.get('name')}: captured kind {a.get('kind')} xy {a.get('xy')}, solved kind {b.get('kind')} xy {b.get('xy')}"
         findings.append(f"FAIL RESETID {tn}: the captured bound reset tree is not the tree solved on this plan ({why}); the generator stops at RESET_IDENTITY -- re-solve and "
                         f"republish the reset rows with the plan (retap.py --republish-reset) before it is called READY")
-    findings.append("LIST RESETID solved %d, plan tree = captured %d, no receipt %d, not emitted by the bind %d, hard %d, capture error %d (the generator's RESET_IDENTITY solve ran on the first number only)"
-                    % (n["solved"], n["same"], n["no_receipt"], n["not_emitted"], n["hard"], len(skipped)))
+    findings.append("LIST RESETID solved %d, plan tree = captured %d, no receipt %d, bind lists the type but holds no RTL %d, not emitted by the bind %d, hard %d, capture error %d (the generator's RESET_IDENTITY solve ran on the first number only)"
+                    % (n["solved"], n["same"], n["no_receipt"], n["no_rtl"], n["not_emitted"], n["hard"], len(skipped)))
     if skipped:
         findings.append(f"WARN RESETID not checked for {len(skipped)} type(s): {', '.join(skipped[:4])}")
     return findings
