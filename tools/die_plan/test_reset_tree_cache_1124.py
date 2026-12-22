@@ -30,7 +30,7 @@ def _uncached(raw, monkeypatch):
             out[tn] = ("ok", RT.for_type(P, tn))
         except Exception as e:  # noqa: BLE001
             out[tn] = ("err", type(e).__name__, str(e))
-    monkeypatch.delenv("OT_RESET_TREE_CACHE")
+    monkeypatch.delenv("OT_RESET_TREE_CACHE", raising=False)
     return out
 
 
@@ -104,3 +104,120 @@ def test_key_follows_the_bound_reset_hop_cap_scope(monkeypatch):
         with CBC.bound_reset_hop_cap(405):
             assert RT._xp_key(P, tn, None) == k405
     assert k0 is not None and k405 != k0 and RT._xp_key(P, tn, None) == k0
+
+
+# ---- EPYC13-MEM 12-22: the fork workers are sized and admitted by the memory they really take ----
+GB = 2 ** 30
+
+
+def test_pool_size_charges_the_parent_heap(monkeypatch):
+    """epyc13 12-22 11:20Z and 14:12Z: a 40.8 GB bind with 350 GB free got 65-96 workers at a flat 4 GB each and the pools took
+    545-680 GB.  The charge follows the parent heap (measured 10-17 % of it per worker, charged 25 %)."""
+    import bind_emit_par as BEP
+    monkeypatch.setattr(BEP, "_rss_bytes", lambda: int(40.8 * GB))
+    monkeypatch.setattr(BEP, "_mem_limit_bytes", lambda: int(390.8 * GB))
+    monkeypatch.setattr(BEP, "allocated_cpus", lambda env=None: 96)
+    monkeypatch.setattr(BEP, "has_own_memory_limit", lambda env=None: True)
+    n = RT.pool_size(218, env={})
+    assert 1 <= n and n * 7.03 * GB <= 350 * GB, n                 # 7.03 GB: Private_Dirty of a worker measured 15:08Z on epyc13
+    assert n == 34
+    assert RT.pool_size(218, env={"OT_RESET_POOL_COW_FRAC": "1"}) == 8
+    monkeypatch.setattr(BEP, "_rss_bytes", lambda: 2 * GB)        # a small parent keeps the flat 4 GB charge
+    monkeypatch.setattr(BEP, "_mem_limit_bytes", lambda: 102 * GB)
+    assert RT.pool_size(218, env={}) == 25
+
+
+def test_pool_without_a_memory_limit_of_its_own_is_small(monkeypatch):
+    """the binds that took epyc13 ran outside ot-run: no $OT_HEAVY_MEM_GB, no cgroup limit, so the pool was sized on the whole
+    host's MemAvailable (65, 75, 96 workers).  Such a process gets UNRESERVED_JOBS workers unless $OT_RESET_POOL_MAX says more."""
+    import bind_emit_par as BEP
+    monkeypatch.setattr(BEP, "_rss_bytes", lambda: int(40.8 * GB))
+    monkeypatch.setattr(BEP, "_mem_limit_bytes", lambda: int(390.8 * GB))
+    monkeypatch.setattr(BEP, "allocated_cpus", lambda env=None: 96)
+    monkeypatch.setattr(BEP, "has_own_memory_limit", lambda env=None: BEP.positive_int((env or {}).get("OT_HEAVY_MEM_GB")) is not None)
+    assert RT.pool_size(218, env={}) == BEP.UNRESERVED_JOBS == 4
+    assert RT.pool_size(218, env={"OT_RESET_POOL_MAX": "20"}) == 20
+    assert RT.pool_size(218, env={"OT_RESET_POOL_MAX": "90"}) == 34            # the memory charge still holds
+    assert RT.pool_size(218, env={"OT_HEAVY_MEM_GB": "64"}) == 2               # (64 - 40.8) / 10.2: the reservation decides
+    assert RT.pool_size(218, env={"OT_HEAVY_MEM_GB": "400"}) == 34
+    monkeypatch.undo()
+    assert BEP.has_own_memory_limit({"OT_HEAVY_MEM_GB": "64"}) is True
+    monkeypatch.setattr(BEP, "allocated_cpus", lambda env=None: 96)
+    monkeypatch.setattr(BEP, "mem_jobs", lambda: 60)
+    monkeypatch.setattr(BEP, "has_own_memory_limit", lambda env=None: False)
+    monkeypatch.setenv("OT_BIND_EMIT_J", "auto")
+    monkeypatch.delenv("OT_BIND_EMIT_JMAX", raising=False)
+    assert BEP.jobs() == 4 and BEP.jobs(scoped=True) == 4
+    monkeypatch.setenv("OT_BIND_EMIT_J", "32")
+    assert BEP.jobs(bounded=True) == 4 and BEP.jobs() == 32                    # an explicit unbounded count stays the caller's word
+    monkeypatch.setenv("OT_BIND_EMIT_JMAX", "16")
+    assert BEP.jobs(bounded=True) == 16
+    monkeypatch.setattr(BEP, "has_own_memory_limit", lambda env=None: True)
+    monkeypatch.delenv("OT_BIND_EMIT_JMAX")
+    assert BEP.jobs(bounded=True) == 32
+    monkeypatch.setenv("OT_BIND_EMIT_J", "auto")
+    assert BEP.jobs() == 60 and BEP.jobs(scoped=True) == 8
+
+
+def _governed(monkeypatch, raw, free, private, jobs=3):
+    monkeypatch.setattr(RT, "_pool_free_bytes", lambda: free)
+    monkeypatch.setattr(RT, "_private_bytes", lambda pid="self": private)
+    monkeypatch.setattr(RT, "worker_charge_bytes", lambda env=None, rss=None: 4 * GB)
+    RT.cache_clear()
+    P = schema.Plan(copy.deepcopy(raw))
+    return RT.prewarm(P, sorted(P.types), jobs=jobs)
+
+
+def test_pool_starts_a_worker_only_while_the_memory_fits(monkeypatch):
+    raw = _raw("pipelined")
+    ref = _uncached(raw, monkeypatch)
+    monkeypatch.delenv("OT_RESET_TREE_CACHE", raising=False)
+    assert len(ref) >= 3
+    info = _governed(monkeypatch, raw, free=100 * GB, private=1 * GB)
+    assert info["peak_jobs"] == 3 and info["jobs"] == 3 and info["worker_gb"] == 1.0
+    assert _cached(schema.Plan(copy.deepcopy(raw))) == ref
+    info = _governed(monkeypatch, raw, free=5 * GB, private=1 * GB)          # 4 GB charge: the second worker does not fit
+    assert info["peak_jobs"] == 1 and info["todo"] == len(ref)
+    n_miss = RT.XP_STATS["miss"]
+    assert _cached(schema.Plan(copy.deepcopy(raw))) == ref                   # ... and every type was still solved by a worker
+    assert RT.XP_STATS["miss"] == n_miss
+    info = _governed(monkeypatch, raw, free=0, private=1 * GB)               # no memory at all: one worker still runs (no wait)
+    assert info["peak_jobs"] == 1 and RT.XP_STATS["pool"] >= len(ref)
+
+
+def test_measured_worker_memory_replaces_the_charge(monkeypatch, tmp_path):
+    """a worker measured at 40 GB makes the next one cost 1.25 x 40 GB: 60 GB free then holds two, not three.  No timing: a
+    worker ends only after the parent measured it."""
+    import os
+    import time
+    monkeypatch.setattr(RT, "_POOL_TICK_S", 0.02)
+
+    def run(todo, private):
+        def measured(pid="self"):
+            if pid != "self":
+                (tmp_path / str(pid)).write_text("")
+            return private
+
+        def one(tn):
+            while not (tmp_path / str(os.getpid())).exists():
+                time.sleep(0.005)
+            return tn, ("ok", tn)
+        monkeypatch.setattr(RT, "_pool_free_bytes", lambda: 60 * GB)
+        monkeypatch.setattr(RT, "_private_bytes", measured)
+        monkeypatch.setattr(RT, "_pool_one", one)
+        stats = {}
+        return dict(RT._pool_run(todo, 3, stats, charge=4 * GB)), stats
+
+    out, stats = run(list("abcdefghi"), 1 * GB)
+    assert out == {k: ("ok", k) for k in "abcdefghi"} and stats["peak_jobs"] == 3 and stats["peak_jobs_measured"] == 3
+    out, stats = run(list("abcdefghi"), 40 * GB)                             # est 50 GB; two running hold 40 each: 60 - 2 x 10 < 50
+    assert out == {k: ("ok", k) for k in "abcdefghi"} and stats["worker_gb"] == 40.0
+    assert stats["peak_jobs"] == 3 and stats["peak_jobs_measured"] == 2, stats
+
+
+def test_killed_worker_is_not_a_hang(monkeypatch):
+    """a worker killed at a memory limit: multiprocessing.Pool waited for its result for ever"""
+    import os
+    import signal
+    monkeypatch.setattr(RT, "_pool_one", lambda tn: os.kill(os.getpid(), signal.SIGKILL) if tn == "b" else (tn, ("ok", tn)))
+    assert dict(RT._pool_run(["a", "b", "c"], 2, {}, charge=1)) == {"a": ("ok", "a"), "b": None, "c": ("ok", "c")}
