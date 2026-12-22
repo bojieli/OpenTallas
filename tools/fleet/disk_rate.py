@@ -235,6 +235,7 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
         h = {"pts": {}, "alerted": {}}
     pending = []
     warns = []
+    warned_before = json.loads(json.dumps(h.get("warned", {})))
     for host in HOSTS:
         for disk, free in sample(host).items():
             k = host + "|" + disk
@@ -257,6 +258,8 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
     # The 300 s cron budget can expire during a single lane scan. Publish every
     # host's rate and persist its samples before starting any alert-side work.
     # Keep the previous level for unfinished alerts so they remain eligible.
+    if not post:
+        h["warned"] = warned_before                      # a dry run (post=False) must not record a warning as sent: it would silence the real alarm
     save_history(h)
     for wt in warns:                                  # after the history is on disk, so a cron deadline cannot repeat a warning
         print(wt)
