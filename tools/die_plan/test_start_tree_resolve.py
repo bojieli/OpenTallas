@@ -132,3 +132,40 @@ def test_bench_parts_drops_stale_virtual_stage_parts():
     assert "st:old" not in got
     assert got["rl"] == {"region": "pa"} and got["pa"] == {"region": "pa"} and got["st:h@a"] == {"region": "st:h@a"}
     assert all(v["region"] is not None for v in got.values())
+
+
+# --- opt-in site guards (default off) -------------------------------------------------------------------------------
+
+def test_site_guards_default_off():
+    assert R.SITE_REACH_GUARD is False and R.SITE_RELAYS is False
+
+
+def test_place_allow_rect_refuses_out_of_reach_site_no_bay():
+    pl = R.Placer([('grid', 'g', (0, -50, 5000, 50))])
+    assert pl.place((100.0, 0.0), 1) is not None
+    assert pl.place((100.0, 0.0), 1, allow_rect=lambda r: False) is None
+
+
+class FakeBayMap:
+    """two bays: x = 100 um then x = 120 um (nm); nearest() offers them in that order to accept()"""
+    body = (1620, 270)
+
+    def nearest(self, x, y, accept=None, max_um=60):
+        for cx in (100000, 120000):
+            if accept(cx, 0):
+                return (cx, 0)
+        return None
+
+
+def test_place_allow_rect_skips_out_of_reach_bay_and_takes_next():
+    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                  to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    r, flops, ty = pl.place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 100                                        # unguarded: the nearest bay
+    pl2 = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                   to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    r, flops, ty = pl2.place((100.0, 0.0), 1, allow_rect=lambda rect: rect[0] >= 110)
+    assert round(flops[0][0]) == 120                                        # guarded: the first bay is out of reach, the next is taken
+    pl3 = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': FakeBayMap()},
+                   to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert pl3.place((100.0, 0.0), 1, allow_rect=lambda rect: False) is None
