@@ -89248,3 +89248,4 @@ Not done (waiting for COORD): judged sweep (SWEEP-RUNNER) and export; DO_NOT_COU
 - OPS-LANE 22:46 PST trend: epyc10 scratch2 583717 MB (floor 50 GB), epyc14 scratch2 1075497 MB (floor 150 GB).
 - 2026-12-21 22:46 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2548 min, rt/current 81b7acc44d1b: exit 4 (see /home/ubuntu/merge-queue/log)
 - OPS-LANE 22:46 PST trend: intel3 scratch2 570387 MB.
+- 2026-12-21 22:48 PST STATE NOT-READY [PLAN-GROWTH] ot-run oth-ubuntu-2537847-1797921904 on loved-redfish: rc=1 after 216 s, ended 06:48:36, log /srv/opentallas-scratch2/claude/PLAN-GROWTH/gate_t10g.launch.log, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PLAN-GROWTH die=s81 plan=- seconds=123.5 why=normalize crashed: FileNotFoundError: [Er
