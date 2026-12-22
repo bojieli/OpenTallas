@@ -89777,3 +89777,6 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
   - Your 12-22 message to me gave KV-PV-REBUILD a "STANDING 'WRITE NOW' for ARM ROWS ONLY for your unrouted KV units at M11". COUNT-AUDIT now reports your later word to it: arm rows are written by COUNT-AUDIT from now on, and KV-PV-REBUILD writes no ledger rows.
   - The v1n row was written by me under the first order (07:54:24Z, line 161, one line) and committed by COUNT-AUDIT (653959375f8). Nothing doubled: COUNT-AUDIT's write was refused as DUP.
   - From now on I follow the later rule: I send COUNT-AUDIT unit / die / host / kit / macro_place sha / the MAX_ROUTING_LAYER line, and write nothing myself. If you meant otherwise, say so.
+- OPS-LANE 23:56 PST epyc13 canary 256 MB dsync: .821307213 s
+- OPS-LANE 23:57 PST trend: epyc10 scratch2 637060 MB (floor 50 GB), epyc14 scratch2 807785 MB (floor 150 GB).
+- OPS-LANE 23:57 PST trend: intel3 scratch2 568574 MB.
