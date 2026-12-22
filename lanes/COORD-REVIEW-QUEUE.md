@@ -96347,3 +96347,13 @@ intel3: ok
   1) test with a planted extra flop (async flop g_st[1].planted_reg[3] on the leaf net, not an RTL register): REFUSE, netlist_only == [that name]; mutant measured: with the check removed from the verdict the same input returns PASS rc 0, so the test goes red. 2) without --rtl-files: prints NOT RUN, rc 3, no JSON written (test). 3) netlist without any DFFASRHQN: refused (test). The other tests now run with the RTL files (their synthetic flops are named like RTL registers).
   Bench state, one line each: coll_fold (ot_coll_fold_slice) on epyc14: qwen_native_collective/build.sh before and after both build rc 0 and the exe runs rc 0 with PASS (tb_coll_tp8_provider); qwen_native_tag59/build.sh before and after still compiling (verilator/C++ running, no result yet). coll_core: I ran NO coll_core bench or build (my lane has no coll_core job; the two benches are the collective provider builds that contain the fold slice) - if you want one, name the command.
 - 2026-12-22 11:08 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-1797001-1797962965 on mighty-parakeet: rc=1 after 3529 s, ended 19:08:09, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_w/armR/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_w/armR --mem 52 --threads 8 -- env OT_LANE=HEAD-REBUILD python3 - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: DRC_TRUTH markers 510 class_a 418 class_b 0 real 1 odb 19b69e35185f | evidence=./r1/v/drc_truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/0ecb1ddb0fd8 (current; TOOLSTALE reference for the whole run) ./r1/v/drc_truth.log: ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 78 - 48 headroom - 27 expected
+- 2026-12-22 11:08 PST FLEET HOSTS TABLE 2026-12-22 11:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 365 / 1007 | 1032 | 165.80 / 96 | ? / ? | -
+  epyc8 | 711 / 1007 | 39 | 76.27 / 96 | ? / ? | -
+  epyc9 | 317 / 1007 | 98 | 139.68 / 96 | ? / ? | -
+  epyc10 | 346 / 1007 | 112 | 102.61 / 96 | ? / ? | -
+  epyc13 | 350 / 1007 | 351 | 182.16 / 96 | ? / ? | -
+  epyc14 | 423 / 1007 | 44 | 138.15 / 96 | ? / ? | -
+  intel3 | 145 / 1007 | 227 | 151.74 / 112 | ? / ? | -
+  intel2 | 911 / 1007 | 278 | 24.31 / 112 | ? / ? | -
