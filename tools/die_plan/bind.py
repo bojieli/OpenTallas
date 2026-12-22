@@ -7375,12 +7375,32 @@ def _seal_gate(who):
         return 0
 
 
+def unknown_plan_keys(raw):
+    """UNKNOWN-KEYS (S81-GROWTH-PLAN 12-22): keys of the plan that THIS tool's schema does not know, by name -> [(key, count, first path)].
+    A bind on a tool older than the plan (rt 395038ab57c8 had no reset.far_parent_pins) read the key as nothing, solved another reset
+    wavefront and failed 8 binds hours later with 'declared parent is not the solved wavefront parent'.  Independent of OT_PLAN_GATE_PRE."""
+    import re
+    import schema as _S
+    seen = {}
+    for e in _S.validate_structure(raw):
+        m = re.search(r"^(.*): unknown key '([^']+)'", e)
+        if m:
+            k = seen.setdefault(m.group(2), [0, m.group(1)])
+            k[0] += 1
+    return sorted((k, n, p) for k, (n, p) in seen.items())
+
+
 def cmd_bind(a):
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
         return 4
     import kit_topology
     raw, out, B, yjs, input_topology = _bind_through_landings(a)
+    _unk = unknown_plan_keys(raw)
+    if _unk and os.environ.get("OT_UNKNOWN_KEYS", "refuse") != "warn":
+        print("bind: REFUSED: the plan has keys this tool does not know (a tool older than the plan reads them as nothing): "
+              + "; ".join(f"{k} x{n} at {p}" for k, n, p in _unk[:12]) + " (use a newer rt; OT_UNKNOWN_KEYS=warn to override)", flush=True)
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is not None:
