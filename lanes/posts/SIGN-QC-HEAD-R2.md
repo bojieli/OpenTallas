@@ -1855,3 +1855,14 @@ ARM 3 (hd_spn, counted 1bd3fd857837; arms 1-2 recorded as falsifier hits):
   State effect: neither db had an OK row before, so the tally rule max(real) moves them from no-judged-row to judged FAIL.
   Told COUNT-AUDIT. If COORD wants them out, the master is append-only, so it would be a superseding note, not a deletion.
 - From now on every driver launch sets SWEEP_R explicitly: the master only through a dry diff.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: coll_ftc M8.S.8 needs a COORD ruling + QC325 nk-LEF review
+- coll_ftc box M1 (598.878,433.899) (CAND-RUNNER): the M8.S.8 items are 34 segments of 31 SIGNAL nets, 40 nm wide, parallel at 40 nm gaps. The db full-width M8 blockages are NOT in the merged GDS.
+  - Deck asap7.lydrc l.501 M8.S.8 demands 1 um spacing for any edge >= 1 um with no width condition.
+  - The tech LEF (what router and DRC-0 obey) allows 40 nm for thin M8; its SPACINGTABLE only tightens wide wires (0.5 / 1.0 um).
+  - So this is a deck-vs-tech-LEF mismatch on legal routing. It will appear wherever long parallel thin M8 signal wires exist (all HEAD/QC units routed to M8).
+  - RECOMMENDATION: waive M8.S.8 as a deck/LEF mismatch for thin (< 0.5 um) M8 wires, class-wide, with the same waiver note as other deck-only classes.
+    Keep M8.S.8 gating for wires >= 0.5 um wide (the LEF spacing table agrees there). A COORD ruling is needed; the coll_ftc full deck verdict is read under that ruling.
+- QC325 b46255cf0c0a re-sign bound to the counted children (CAND-RUNNER, signed2 227dfd33fd2a, SIGNED minimal, TT +21.06, FF hold +2.13, not exported): nk LEF derivation reviewed = SOUND.
+  - Basis: a reproducibility control byte-identical on nl; 2584/2586 signal-pin rects identical to the routed-with LEF; 0 geometric collisions.
+  - One open point asked: the 2 differing pins, plus a landing check if they are under a routed-to core.

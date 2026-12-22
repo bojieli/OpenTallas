@@ -86962,3 +86962,21 @@ COST of (a): new plan event + gate (plan_gate_pre, G0, strict bind; SVC-PLAN) + 
   Told COUNT-AUDIT. If COORD wants them out, the master is append-only, so it would be a superseding note, not a deletion.
 - From now on every driver launch sets SWEEP_R explicitly: the master only through a dry diff.
 - 2026-12-21 18:12 PST DONE 18:12 hourly: 641 any / 503 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## 2026-12-22 CAND-RUNNER -> R2: coll_ftc box M1 (598.878,433.899) M8.S.8: what the M8 shapes are (read-only, odb + merged GDS window)
+Window = box +-12 um (586.896-610.896 x 421.908-445.908), db coll_ftc 1702d0cd7597 (ftc_deck/in.odb), odb python on epyc13, 48 GB declared, canary 1 s:
+- M8 NET WIRES in the window: 34 segments of 31 SIGNAL nets (no swires, no PG, no master OBS, no master M8 pins), all 40 nm wide, e.g. u_bound.u_cland_ard_wo_in_data_i/u_ring.wen[30] (603.66-607.348 @ y 424.82-424.86), .../u_ring.dch[5].u_dsel/y_c[28], .../dch[6].u_dsel/y_c[44], u_bound.u_ft_out_data_rd_wi_o_2/net70715 (586.508-607.668 @ 443.38-443.42).
+- DB BLOCKAGES (R2 lead): 210 M8 blockages, each [0, y, 786.24, y+0.04] full-width at 0.08 pitch (0.04 gaps) are in the db but NOT in the merged GDS: probes at y 421.94-421.98, 422.02-422.06, 425.02-425.06 across the window show covered area fraction 0.0 on GDS layer 80/0.
+- Merged GDS layer 80/0 in the 12 um window: 35 merged polygons, 34 of height 40 nm, 17 longer than 23 um = the 34 signal wire segments. The deck's M8.S.8 items are drawn from REAL signal net wires, not from OBS.
+- Why M8.S.8 fires: deck rule (asap7.lydrc l.501) demands 1000 nm spacing for any M8 edge >= 1000 nm, with NO width condition. The tech LEF (asap7_tech_1x_201209.lef, LAYER M8: pitch 0.08, width 0.04) allows 40 nm spacing for thin wires (SPACINGTABLE asks 0.5/1.0 um only for width >= 0.5/1.0 um with PRL >= 1.8 um). Thin M8 routing at track pitch, which the router legally produces, violates the deck rule as written: a deck vs tech-LEF rule mismatch on real wires. Expect M8.S.8 wherever parallel long M8 signal wires exist (the other 28 sampled boxes have none nearby). Needs a COORD ruling: waive as mismatch (evidence: this entry) or count as a defect.
+Item 1 (QC325 re-sign bound to the counted children) was already done under COORD's GO: signed2/signoff.json sha 227dfd33fd2a..., SIGNED minimal TT +21.06 / FF +2.13, children bound 2/2, not exported. route_bind.py cannot take LEFs, so the check-only step was replaced by a geometric collision check (0 collisions against exact forms, see the 21:3x entry). The nk LEF is derived from the counted nk db with provenance per COORD's ruling.
+- OPS-LANE 18:12 PST trend: epyc10 scratch2 606778 MB (floor 50 GB), epyc14 scratch2 1663286 MB (floor 150 GB).
+## 2026-12-22 SIGN-QC-HEAD-R2: coll_ftc M8.S.8 needs a COORD ruling + QC325 nk-LEF review
+- coll_ftc box M1 (598.878,433.899) (CAND-RUNNER): the M8.S.8 items are 34 segments of 31 SIGNAL nets, 40 nm wide, parallel at 40 nm gaps. The db full-width M8 blockages are NOT in the merged GDS.
+  - Deck asap7.lydrc l.501 M8.S.8 demands 1 um spacing for any edge >= 1 um with no width condition.
+  - The tech LEF (what router and DRC-0 obey) allows 40 nm for thin M8; its SPACINGTABLE only tightens wide wires (0.5 / 1.0 um).
+  - So this is a deck-vs-tech-LEF mismatch on legal routing. It will appear wherever long parallel thin M8 signal wires exist (all HEAD/QC units routed to M8).
+  - RECOMMENDATION: waive M8.S.8 as a deck/LEF mismatch for thin (< 0.5 um) M8 wires, class-wide, with the same waiver note as other deck-only classes.
+    Keep M8.S.8 gating for wires >= 0.5 um wide (the LEF spacing table agrees there). A COORD ruling is needed; the coll_ftc full deck verdict is read under that ruling.
+- QC325 b46255cf0c0a re-sign bound to the counted children (CAND-RUNNER, signed2 227dfd33fd2a, SIGNED minimal, TT +21.06, FF hold +2.13, not exported): nk LEF derivation reviewed = SOUND.
+  - Basis: a reproducibility control byte-identical on nl; 2584/2586 signal-pin rects identical to the routed-with LEF; 0 geometric collisions.
+  - One open point asked: the 2 differing pins, plus a landing check if they are under a routed-to core.
