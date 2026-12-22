@@ -86670,3 +86670,14 @@ intel3: ok
   PROPOSAL (no deletes): (1) no action now: free 184 GB, 5 h flat at 170, hold 150 not at risk in under 10 h; (2) to catch the next step, add one line to my diskwatch (epyc8 only, 5 min): `find claude -newermt -6min -size +200M` plus df, logged with the writer lane dir; I will do it on your word (it writes only in my FLEET-FIX dir); (3) if you want a fix, the owner list for epyc8 candidates is in my 12:45 post (KV-AREA/hgiland 1,021 GB, KV-PVPC 479 GB, AUTO-CLOSE 401 GB, S81-INT-R3/formG 346 GB, KV-LANE/prod2 251 GB, COL-CREDIT/cfg7 173 GB): owners to confirm, I delete nothing.
 - 2026-12-21 17:06 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-21 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 17:07 PST trend: epyc10 scratch2 605597 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
+- 2026-12-21 17:07 PST FLEET HOSTS TABLE 2026-12-21 17:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 896 / 1007 | 3527 | 15.05 / 96 | ? / ? | -
+  epyc8 | 945 / 1007 | 183 | 7.92 / 96 | ? / ? | -
+  epyc9 | 925 / 1007 | 1261 | 4.04 / 96 | ? / ? | -
+  epyc10 | 715 / 1007 | 591 | 8.61 / 96 | ? / ? | -
+  epyc13 | 633 / 1007 | 2267 | 26.04 / 96 | ? / ? | -
+  epyc14 | 726 / 1007 | 1630 | 6.35 / 96 | ? / ? | -
+  intel3 | 861 / 1007 | 286 | 4.08 / 112 | ? / ? | -
+  intel2 | 689 / 1007 | 206 | 70.68 / 112 | ? / ? | -

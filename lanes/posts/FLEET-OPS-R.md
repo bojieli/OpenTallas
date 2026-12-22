@@ -7334,3 +7334,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NAME OF THE SOURCE: the -10 GB step at about 18:40-19:09Z (10:40-11:09 PST) is not visible in any lane file written in the 4 h before 01:00Z (the find window starts at 21:00Z, so it cannot see 19:09Z writes) and I did not catch it live: probable cause a transient writer that created and later removed data (stage-2 ECO or kit copy, then ot-sweep / ot-delete: the +5 at 20:10 and +14 at 01:00 look like removals). Unverified; owner unknown.
   PROPOSAL (no deletes): (1) no action now: free 184 GB, 5 h flat at 170, hold 150 not at risk in under 10 h; (2) to catch the next step, add one line to my diskwatch (epyc8 only, 5 min): `find claude -newermt -6min -size +200M` plus df, logged with the writer lane dir; I will do it on your word (it writes only in my FLEET-FIX dir); (3) if you want a fix, the owner list for epyc8 candidates is in my 12:45 post (KV-AREA/hgiland 1,021 GB, KV-PVPC 479 GB, AUTO-CLOSE 401 GB, S81-INT-R3/formG 346 GB, KV-LANE/prod2 251 GB, COL-CREDIT/cfg7 173 GB): owners to confirm, I delete nothing.
 - 2026-12-21 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-21 17:07 PST FLEET HOSTS TABLE 2026-12-21 17:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 896 / 1007 | 3527 | 15.05 / 96 | ? / ? | -
+  epyc8 | 945 / 1007 | 183 | 7.92 / 96 | ? / ? | -
+  epyc9 | 925 / 1007 | 1261 | 4.04 / 96 | ? / ? | -
+  epyc10 | 715 / 1007 | 591 | 8.61 / 96 | ? / ? | -
+  epyc13 | 633 / 1007 | 2267 | 26.04 / 96 | ? / ? | -
+  epyc14 | 726 / 1007 | 1630 | 6.35 / 96 | ? / ? | -
+  intel3 | 861 / 1007 | 286 | 4.08 / 112 | ? / ? | -
+  intel2 | 689 / 1007 | 206 | 70.68 / 112 | ? / ? | -
