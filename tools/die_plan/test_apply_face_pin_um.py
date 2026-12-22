@@ -42,8 +42,10 @@ def _plan(width=3):
                 layers=["M4", "M6"], order="lsb_low", window_um=[OY + 10.0, OY + 60.0])
     other = dict(id="P2", src=dict(part="pv_S_3", bus="o_other"), dst=dict(part="pv_S_3e", bus="i_other"), face="E", kind="data", width=1,
                  layers=["M4"], order="lsb_low", window_um=[OY + 500.0, OY + 520.0])
-    return {"partitions": [dict(name="pv_S_3", type="T", orient="R0", origin_um=[0.0, OY]), dict(name="pv_S_3e", type="T2", origin_um=[2160.0, OY])],
-            "partition_types": {"T": {"outline_um": [2160.0, 1520.64]}, "T2": {"outline_um": [2160.0, 1520.64]}},
+    bus = lambda n, d, w: dict(name=n, dir=d, kind="data", width=w)
+    return {"partitions": [dict(name="pv_S_3", type="T", orient="R0", origin_um=[0.0, OY]), dict(name="pv_S_3e", type="T2", orient="R0", origin_um=[2160.0, OY])],
+            "partition_types": {"T": {"outline_um": [2160.0, 1520.64], "buses": [bus("o_x_p", "out", width), bus("o_other", "out", 1)]},
+                                "T2": {"outline_um": [2160.0, 1520.64], "buses": [bus("i_x_p", "in", width), bus("i_other", "in", 1)]}},
             "ports": [port, other]}
 
 
@@ -57,27 +59,65 @@ def _csv(tmp_path, ys, bus="o_x_p"):
     return p
 
 
-@pytest.fixture(autouse=True)
-def stub_plan(monkeypatch):
-    class P:
-        def __init__(self, raw, path=None):
-            self.layers = LAYERS
-    monkeypatch.setattr(S, "Plan", P)
+class FakePlan:
+    """the two Plan methods the tool relies on, as schema.py writes them for an R0 part: _resolve_port (a port without face / layers /
+    window_um takes them from the type bus declaration of its src, else dst end) and port_pins (type-geometry ports: pins in the type frame,
+    shifted by the part's origin y)"""
+
+    def __init__(self, raw, path=None):
+        self.layers = LAYERS
+        self.parts = {p["name"]: p for p in raw["partitions"]}
+        self.types = raw["partition_types"]
+        self.ports = {}
+        for pr in raw["ports"]:
+            q = dict(pr)
+            if not all(k in pr for k in ("face", "layers", "window_um")):
+                for side in ("src", "dst"):
+                    g = self._geom(pr[side]["part"], pr[side]["bus"])
+                    if g:
+                        q.setdefault("face", g["face"] if side == "src" else M.OPP[g["face"]])
+                        q.setdefault("window_um", g["window_um"])
+                        q.setdefault("layers", g["layers"])
+                        q.setdefault("order", g["order"])
+                        q["_geom_from"] = side
+                        break
+            self.ports[pr["id"]] = q
+
+    def _geom(self, part, bus):
+        for b in self.types[self.parts[part]["type"]].get("buses", []):
+            if b["name"] == bus and "window_um" in b and "face" in b and "layers" in b:
+                return dict(face=b["face"], window_um=b["window_um"], layers=b["layers"], order=b.get("order", "lsb_low"))
+        return None
+
+    def port_pins(self, pid):
+        pr = self.ports[pid]
+        side = pr.get("_geom_from")
+        if not side:
+            return S.pin_positions(pr, self.layers)
+        part = pr[side]["part"]
+        tp = dict(pr)
+        for b in self.types[self.parts[part]["type"]]["buses"]:
+            if b["name"] == pr[side]["bus"] and "pin_um" in b:
+                tp["pin_um"] = b["pin_um"]
+        oy = self.parts[part]["origin_um"][1]
+        return sorted((b, ln, round(oy + c, 6)) for b, ln, c in S.pin_positions(tp, self.layers))
 
 
 def test_pins_take_csv_positions(tmp_path):
     raw = _plan(3)
     ys = _good_ys(4)                                  # width 3 + epoch pin
     by = M.read_csv(_csv(tmp_path, ys))
-    ch = M.apply(raw, by, "pv_S_3", "E")
+    ch = M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
     assert [c["port"] for c in ch] == ["P1"] and ch[0]["pins"] == 4
-    got = {b: c for b, ln, c in S.pin_positions(dict(raw["ports"][0]), LAYERS)}
-    assert [got[b] for b in range(4)] == [round(y + OY, 6) for y, _ in ys]
-    assert raw["ports"][0]["window_um"] == [round(min(y for y, _ in ys) + OY, 6), round(max(y for y, _ in ys) + OY, 6)]
+    P = FakePlan(raw)
+    assert [c for b, ln, c in P.port_pins("P1")] == [round(y + OY, 6) for y, _ in ys]       # bit order kept, epoch pin last
+    tb = raw["partition_types"]["T"]["buses"][0]
+    assert tb["pin_um"] == [y for y, _ in ys] and tb["window_um"] == [min(y for y, _ in ys), max(y for y, _ in ys)]
+    assert "window_um" not in raw["ports"][0]                                                # the type now owns the geometry
 
 
 @pytest.mark.parametrize("bad,msg", [("layer", "csv layer"), ("outline", "outside the type outline"), ("count", "csv has bits"),
-                                    ("track", "off the"), ("share", "shares")])
+                                    ("track", "off the|plan derives|shares"), ("share", "shares")])
 def test_refusals_are_named(tmp_path, bad, msg):
     raw = _plan(3)
     ys = _good_ys(4)
@@ -93,7 +133,7 @@ def test_refusals_are_named(tmp_path, bad, msg):
         ys[2] = (ys[0][0], ys[0][1])
     by = M.read_csv(_csv(tmp_path, ys))
     with pytest.raises((M.FacePinError, ValueError), match=msg):
-        M.apply(raw, by, "pv_S_3", "E")
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
 
 
 def test_pin_shared_with_unnamed_port_is_refused(tmp_path):
@@ -103,10 +143,11 @@ def test_pin_shared_with_unnamed_port_is_refused(tmp_path):
     ys[0] = (round(c2 - OY, 6), "M4")                                       # ... and bit 0 of the named port is asked to stand there too
     by = M.read_csv(_csv(tmp_path, ys))
     with pytest.raises(M.FacePinError, match="share"):
-        M.apply(raw, by, "pv_S_3", "E")
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
 
 
-def test_csv_sha_and_cli_write_receipt(tmp_path):
+def test_csv_sha_and_cli_write_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "Plan", FakePlan)
     ys = _good_ys(4)
     c = _csv(tmp_path, ys)
     plan = tmp_path / "in.json"
@@ -118,3 +159,21 @@ def test_csv_sha_and_cli_write_receipt(tmp_path):
     assert M.main([str(plan), str(out), "--csv", str(c), "--expect-csv-sha256", sha, "--part", "pv_S_3", "--face", "E", "--why", "t"]) == 0
     rec = json.loads(Path(str(out) + ".face_pins.receipt.json").read_text())
     assert rec["csv_sha256"] == sha and rec["changes"][0]["pins"] == 4
+
+
+def test_type_with_two_instances_is_refused(tmp_path):
+    raw = _plan(3)
+    raw["partitions"].append(dict(name="pv_S_9", type="T", orient="R0", origin_um=[0.0, 5000.0]))
+    by = M.read_csv(_csv(tmp_path, _good_ys(4)))
+    with pytest.raises(M.FacePinError, match="more than one instance"):
+        M.apply(raw, by, "pv_S_3", "E", plan_cls=FakePlan)
+
+
+def test_plan_that_does_not_derive_the_csv_positions_is_refused(tmp_path):
+    class Ignoring(FakePlan):
+        def port_pins(self, pid):                      # a plan loader that dropped pin_um would spread the pins over the window
+            pr = dict(self.ports[pid])
+            return super().port_pins(pid) if "_geom_from" not in pr else [(b, ln, c + 0.5) for b, ln, c in super().port_pins(pid)]
+    by = M.read_csv(_csv(tmp_path, _good_ys(4)))
+    with pytest.raises(M.FacePinError, match="plan derives"):
+        M.apply(_plan(3), by, "pv_S_3", "E", plan_cls=Ignoring)

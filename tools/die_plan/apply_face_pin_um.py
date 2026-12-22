@@ -3,18 +3,18 @@
 
 KV-PV-REBUILD 12-22 (COORD seam decision): the EAST face of the placeholder kv3_pv_v3 (die part pv_S_3) takes the pin positions of the real,
 counted partner (DIE-KV r1222/v3_required_E_pins.csv: v3_pin, layer_c5, y_c5_um, layer_real_v3e_partner, y_required_um, dy_um, ...).
-One generated step, receipted by the CSV's sha256.
+One generated step, receipted by the CSV's sha256.  It uses the plan's own PIN-NORM form (schema.py: type bus face / window_um / layers /
+order / pin_um, "pin_um = explicit TYPE-frame coordinate along face of every pin, bit 0 first, epoch pin last"): for every die port with an end
+(PART, bus) named in the CSV the bus gets face, window_um (the envelope of the CSV y), layers, order and pin_um (the CSV y), and the port loses its
+own face / layers / window_um / order so that Plan._resolve_port takes the geometry from the type (both ends of the port then carry the same
+die coordinates, so the abutting partner follows).  PART's type must have exactly one instance and PART must be R0 (CSV frame = die frame).
 
-For every die port with an end (PART, bus) whose bus is named in the CSV: port["pin_um"] = the CSV y of bit 0..n-1 (type frame y + the part's
-origin y; PART must be R0 so the type frame is the die frame) and port["window_um"] = their envelope.  schema.pin_positions then judges the
-coordinates exactly like the plan loader does (one per pin, on a track of the pin's layer layers[bit % n], inside the window, off the PG stripe
-bands, one pin per layer track).  Both ends of a die port take the same coordinates, so the abutting placeholder partner follows.
-Refuses (rc 1, writes nothing) unless: the CSV sha256 equals --expect-csv-sha256; every CSV bus names exactly one port end on PART's
---face; the CSV rows of a bus cover bits 0..n-1 once and n = the port's pin count (width + epoch pin); the CSV layer of each pin equals
-layers[bit % n]; PART is R0; every pin lies inside the type outline; no two pins of PART's --face share a layer and a position (pins of ports
-the CSV does not name are included in that check); pin_positions accepts the coordinates.
-Writes PLAN_OUT (compact JSON like the input) and PLAN_OUT.face_pins.receipt.json (csv sha, plan in/out sha, per port old window, new window,
-pin count, max |dy|)."""
+Refuses (rc 1, writes nothing) unless: the CSV sha256 equals --expect-csv-sha256; every CSV bus names exactly one port end on PART's --face;
+the port has no `segments`, and neither end's type bus already declares geometry; the rows of a bus cover bits 0..n-1 once, n = the port's pin
+count (width + epoch pin); the CSV layer of each pin equals layers[bit % n]; every pin lies inside the type outline; and then, on the edited
+plan built by schema.Plan, Plan.port_pins of each named port returns exactly the CSV coordinates (+ origin y) -- which also runs schema's own
+track / PG-band / window / one-pin-per-track checks -- and no two pins of any port on PART's face (named or not) share a layer and a position.
+Writes PLAN_OUT (compact JSON) and PLAN_OUT.face_pins.receipt.json (csv sha, plan in/out sha, per port old window, new window, pin count)."""
 import argparse
 import collections
 import csv
@@ -56,36 +56,48 @@ def read_csv(path):
     return by
 
 
-def apply(raw, by, part, face):
-    """-> (changes, new ports) editing raw in place; raises FacePinError"""
+def apply(raw, by, part, face, plan_cls=None):
+    """edit raw in place -> list of changes; raises FacePinError / ValueError"""
+    plan_cls = plan_cls or S.Plan
     p = next((x for x in raw["partitions"] if x["name"] == part), None)
     if p is None:
         raise FacePinError(f"no partition {part}")
     if p.get("orient", "R0") != "R0":
         raise FacePinError(f"{part} is {p.get('orient')}: the CSV frame is the R0 type frame")
-    t = raw["partition_types"][p["type"]]
+    ttype = p["type"]
+    if sum(1 for x in raw["partitions"] if x["type"] == ttype) != 1:
+        raise FacePinError(f"type {ttype} has more than one instance: its pins are shared, not a per-part edit")
+    t = raw["partition_types"][ttype]
     W, H = t["outline_um"]
     oy = float(p["origin_um"][1])
-    layers = S.Plan(json.loads(json.dumps(raw)), "<in-memory>").layers
-    want = set(by)
-    seen, changes = set(), []
+    want, seen, changes = set(by), set(), []
+    plan_types = raw["partition_types"]
+    part_type = {x["name"]: x["type"] for x in raw["partitions"]}
     for port in raw["ports"]:
         for side in ("src", "dst"):
             e = port[side]
             if e.get("part") != part or e.get("bus") not in want:
                 continue
+            bus = e["bus"]
             f = port["face"] if side == "src" else OPP[port["face"]]
             if f != face:
-                raise FacePinError(f"port {port['id']} bus {e['bus']} leaves {part} on face {f}, not {face}")
-            bus = e["bus"]
+                raise FacePinError(f"port {port['id']} bus {bus} leaves {part} on face {f}, not {face}")
             if bus in seen:
                 raise FacePinError(f"bus {bus} names more than one port end on {part}")
             seen.add(bus)
+            if port.get("segments"):
+                raise FacePinError(f"port {port['id']} has die-frame segments")
+            for sd in ("src", "dst"):
+                pe = port[sd]
+                if pe.get("part") in part_type:
+                    for b in plan_types[part_type[pe["part"]]].get("buses", []):
+                        if b["name"] == pe["bus"] and any(k in b for k in ("window_um", "face", "layers", "pin_um")):
+                            raise FacePinError(f"port {port['id']}: bus {pe['bus']} of {pe['part']} already declares type geometry")
             n = S.port_pins_count(port)
             rows = by[bus]
             if sorted(rows) != list(range(n)):
                 raise FacePinError(f"{bus}: csv has bits {len(rows)} (max {max(rows)}), the port has {n} pins")
-            names = port["layers"]
+            names = list(port["layers"])
             ys = []
             for b in range(n):
                 y, ln = rows[b]
@@ -93,30 +105,39 @@ def apply(raw, by, part, face):
                     raise FacePinError(f"{bus}[{b}]: csv layer {ln} != port layer {names[b % len(names)]}")
                 if not (0.0 < y < H):
                     raise FacePinError(f"{bus}[{b}]: y {y} outside the type outline 0..{H}")
-                ys.append(round(y + oy, 6))
+                ys.append(y)
+            tb = next((b for b in t["buses"] if b["name"] == bus), None)
+            if tb is None:
+                raise FacePinError(f"type {ttype} has no bus {bus}")
             old = list(port["window_um"])
-            port["pin_um"] = ys
-            port["window_um"] = [min(ys), max(ys)]
-            S.pin_positions(dict(port), layers)            # raises ValueError on off-track / PG band / shared track / outside window
-            changes.append(dict(port=port["id"], bus=bus, side=side, pins=n, old_window_um=old, new_window_um=port["window_um"]))
+            tb.update(face=face, window_um=[min(ys), max(ys)], layers=names, order=port.get("order", "lsb_low"), pin_um=ys)
+            for k in ("face", "layers", "window_um", "order"):
+                port.pop(k, None)
+            changes.append(dict(port=port["id"], bus=bus, side=side, pins=n, old_window_um=old, new_window_um=tb["window_um"]))
     missing = want - seen
     if missing:
         raise FacePinError(f"csv buses with no port end on {part}: {sorted(missing)[:5]}")
-    # no two pins of the face on one layer + position (including ports the csv does not name)
+    P = plan_cls(json.loads(json.dumps(raw)), "<in-memory>")
+    by_port = {c["port"]: c for c in changes}
     pos = {}
-    for port in raw["ports"]:
+    for pid, port in P.ports.items():
         for side in ("src", "dst"):
             e = port[side]
             if e.get("part") != part:
                 continue
-            f = port["face"] if side == "src" else OPP[port["face"]]
-            if f != face:
+            if (port["face"] if side == "src" else OPP[port["face"]]) != face:
                 continue
-            for b, ln, c in S.pin_positions(dict(port, pg_free=False) if not port.get("pg_free") else port, layers):
+            pins = P.port_pins(pid)
+            if pid in by_port:
+                rows = by[e["bus"]]
+                for b, ln, c in pins:
+                    if abs(c - (rows[b][0] + oy)) > 5e-4:
+                        raise FacePinError(f"{e['bus']}[{b}]: plan derives {c}, csv says {rows[b][0] + oy}")
+            for b, ln, c in pins:
                 k = (ln, round(c, 3))
                 if k in pos:
-                    raise FacePinError(f"pins {port['id']}[{b}] and {pos[k]} share {ln} at {c}")
-                pos[k] = f"{port['id']}[{b}]"
+                    raise FacePinError(f"pins {pid}[{b}] and {pos[k]} share {ln} at {c}")
+                pos[k] = f"{pid}[{b}]"
     return changes
 
 
