@@ -9246,6 +9246,34 @@
        "minLength": 1
       }
      },
+     "pad_lookahead": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "inst",
+        "pre"
+       ],
+       "properties": {
+        "inst": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pre": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "nc": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
      "ln_copies": {
       "type": [
        "boolean",

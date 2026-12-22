@@ -2996,6 +2996,13 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # private kit copy of the bound module (bind.py kit-rtl -> kit_transport_keep.py; 0 added cycles); absent = byte-identical
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["transport_keep"] = {
     "type": "array", "items": {"type": "string", "minLength": 1}}
+# SLE-CTL-RTL 12-22 (opt-in, class PAD-LOOKAHEAD): soft leaves with a look-ahead form that hold the last `pre` stages of the
+# R8 pad in front of them, in the private kit copy of the bound module (bind.py kit-rtl -> kit_pad_lookahead.py; pad + leaf
+# depth unchanged, 0 added cycles); nc = how many low bits of the leaf's split port are early; absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pad_lookahead"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "pre"], "properties": {
+        "inst": {"type": "string", "minLength": 1}, "pre": {"type": "integer", "minimum": 1},
+        "nc": {"type": "integer", "minimum": 1}, "note": {"type": "string"}}}}
 
 # S81-LNB-1 11-08 (opt-in, class LN-BROADCAST): per-lane kept copies of the S81 vp coefficient words and per-lane reset
 # relay bits in the private kit copy of the bound module (bind.py kit-rtl -> kit_ln_copies.py; 0 added cycles)
