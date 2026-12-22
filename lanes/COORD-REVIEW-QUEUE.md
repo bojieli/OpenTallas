@@ -88443,3 +88443,4 @@ B1 rebuilt; B2 flat/high still cancel after a rise; M1 COORD-issued lanes/PLATEA
   - Tests: test_covered_pending 75, plus test_plan_gate_pre, test_pre_scope and test_pre_diff, all pass. They use a scratch allow file, never the hub.
   - Cases: no file FAIL; non-matching sha FAIL; sha without ref FAIL; sha with ref WARN naming the ref; not inherited.
   - Mutation A1-A6 all red, restored byte-identical, each with a fresh bytecode cache.
+- OPS-LANE 19:53 PST epyc13 canary 256 MB dsync: 9.729405221 s
