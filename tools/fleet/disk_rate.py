@@ -13,6 +13,7 @@ DISKS = ["/srv/opentallas-scratch2", "/srv/opentallas-scratch"]
 HIST = os.path.expanduser("~/.local/state/disk-rate.json")
 FLOOR_GB, HORIZON_H, WINDOW_S, ALERT_EVERY_S = 50.0, 6.0, 3600, 3600
 AUTO_HOURS = 2.0
+WARN_GB = float(os.environ.get("OT_DISK_WARN_GB", "150"))      # COORD 12-22: a static warning below this many free GB on any scratch disk, whatever the rate (the rate alert needs 15 min of falling history); the 50 GB floor alert stays
 AUTO_SWITCH = os.path.expanduser('~/.config/ot-auto-retire/ON')
 AUTO_WRAPPER = '/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-auto-retire-run.sh'
 
@@ -204,13 +205,37 @@ def save_history(history):
     os.replace(tmp, HIST)
 
 
+WARN_STEPS_GB = (WARN_GB, 100.0, 75.0)     # post when a disk crosses below each step; otherwise at most once a day while below WARN_GB
+WARN_REPEAT_S = 86400
+
+
+def warn_low(h, k, host, disk, free, now):
+    """-> a DISK-WARN text when free crosses below 150, then 100, then 75 GB, and at most once a day otherwise while below 150 GB (read-only: posts only, no hold, no stop, no retire); state re-arms when the disk recovers"""
+    w = h.setdefault("warned", {})
+    lvl = sum(1 for g in WARN_STEPS_GB if free < g * 1e9)
+    if lvl == 0:
+        w.pop(k, None)
+        return None
+    old = w.get(k)
+    if not isinstance(old, dict):
+        old = {"lvl": 0, "t": 0}
+    crossed = lvl > old["lvl"]
+    if not crossed and now - old["t"] < WARN_REPEAT_S:
+        w[k] = {"lvl": lvl, "t": old["t"]}      # level may fall back while still low: a later new crossing posts again
+        return None
+    w[k] = {"lvl": lvl, "t": now}
+    return "DISK-WARN %s %s: only %.0f GB free (warning steps %s GB, alert floor %.0f GB)" % (host, disk, free / 1e9, "/".join("%.0f" % g for g in WARN_STEPS_GB), FLOOR_GB)
+
+
 def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None):
-    now = now or time.time()
+    now = time.time() if now is None else now
     try:
         h = json.load(open(HIST))
     except (OSError, ValueError):
         h = {"pts": {}, "alerted": {}}
     pending = []
+    warns = []
+    warned_before = json.loads(json.dumps(h.get("warned", {})))
     for host in HOSTS:
         for disk, free in sample(host).items():
             k = host + "|" + disk
@@ -220,6 +245,9 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
                 (pusher or push_eta)(host, pr[1] if pr else 0.0, now)
                 if not (pr and pr[0] <= STOP_HOURS):
                     (clearer or clear_lane_hold)(host)        # recovered (or never held): the lane hold ends
+            wt = warn_low(h, k, host, disk, free, now)
+            if wt:
+                warns.append(wt)
             lv = level(pr[0] if pr else None)
             prev = h.setdefault("level", {}).get(k, 0)
             if lv > prev:
@@ -230,7 +258,13 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
     # The 300 s cron budget can expire during a single lane scan. Publish every
     # host's rate and persist its samples before starting any alert-side work.
     # Keep the previous level for unfinished alerts so they remain eligible.
+    if not post:
+        h["warned"] = warned_before                      # a dry run (post=False) must not record a warning as sent: it would silence the real alarm
     save_history(h)
+    for wt in warns:                                  # after the history is on disk, so a cron deadline cannot repeat a warning
+        print(wt)
+        if post:
+            subprocess.run(["bash", os.path.expanduser("~/coord/bin/post.sh"), "FLEET-OPS-R", wt + " (cron disk_rate.py; read-only)"], capture_output=True, timeout=120)
     alerts = []
     for k, host, disk, free, pr, lv, prev in pending:
         a = ("DISK-RATE %s %s: free %.0f GB, falling %.0f GB/h, floor 50 GB in %.1f h (state %d, was %d)" % (host, disk, free / 1e9, pr[1], pr[0], lv, prev)
