@@ -88519,3 +88519,58 @@ insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-o
 - 2026-12-21 20:09 PST 19:05 hourly: signed any plan 641 | current 503 (was 641/503 at 18:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 20:09 PST trend: epyc10 scratch2 588154 MB (floor 50 GB), epyc14 scratch2 1320947 MB (floor 150 GB).
 - 2026-12-21 20:10 PST FLEET epyc8 disk 20:10 PST: 98% used, 185 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+## STAGE2-ECO-FIX 2026-12-22 PROPOSAL: re-run of the 45 insert-killed units after PR #618 is promoted
+Gate: start only when FLEET-FIX confirms rt/current contains #618 (head 6f308cf0e306). Run through the existing stage2_queue.sh path, one S2CLOSE run per unit.
+Memory declaration: keep the queue formula MEM = max(48, 24 + 28 x db GB), i.e. 61-79 GB for these 0.94-1.95 GB databases. The insert alone is small: cgroup peak 7.5 GB so far on the repro (still rising), earlyoom saw RSS 9-14 GB on killed inserts. The route after it (DRT pin access peak 14.8 GB on a 1.1 GB db) and the sign-off dominate the declaration. I post the insert's final peak when the repro ends.
+Batching (review worst case 3 x (2 h + 100 min) per slot): at most 3 units per host at a time; hosts epyc7 (22 units), epyc8 (15), epyc9 (6), intel2 (2).
+Order: ascending internal-hold ends still open at the last verdict (closest to a verdict first). All have 0 setup ends open except pvabc9823e (34). A re-run needs the old S2CLOSE.json moved aside (the queue exits when it exists): COLUMNS-STAGE2's step; I do not touch their kits.
+Order list (rank, unit, host, hold ends open, db size):
+1. col_h9_r1__t1__cl49d7a23e__pv0a45e191 (epyc7) hold ends open 601, db 1.32 GB
+2. col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f (intel2) hold ends open 1957, db 1.95 GB
+3. col_h9_r1__t1__clf32cde8d__pv63f488e9 (epyc9) hold ends open 2509, db 1.31 GB
+4. col_h9_r0_p5__t1__pvee6f8140 (epyc7) hold ends open 2723, db 1.06 GB
+5. col_h9_r2__t1__clb8d86cd5__pvf0595d0f (epyc7) hold ends open 2816, db 0.94 GB
+6. col_h9_r0_p5__t1__pvf731e6ec (epyc8) hold ends open 2990, db 1.06 GB
+7. col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e (epyc7) hold ends open 3124, db 1.17 GB
+8. col_h9_r1__t1__clf32cde8d__pv387d6579 (epyc8) hold ends open 3273, db 1.36 GB
+9. col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5 (epyc9) hold ends open 3803, db 1.16 GB
+10. col_h9_r2__t1__clce45cab5__pve171243a (epyc8) hold ends open 3815, db 0.94 GB
+11. col_h10_r0_p1__t1__cl574cc59d__pv67036687 (epyc9) hold ends open 4846, db 1.39 GB
+12. col_h9_r2__t1__clc9ad8f7e__pvcf44b14c (epyc8) hold ends open 4896, db 0.94 GB
+13. col_h9_r1__t1__cl49d7a23e__pv9c5966b7 (epyc7) hold ends open 4942, db 0.96 GB
+14. col_h9_r2__t1__clce45cab5__pv7b8853b5 (epyc8) hold ends open 5088, db 0.94 GB
+15. col_h9_r1__t1__cl49d7a23e__pv15cef3f7 (epyc7) hold ends open 5093, db 0.96 GB
+16. col_h9_r1__t1__cl49d7a23e__pv8aaf8508 (epyc8) hold ends open 5093, db 0.96 GB
+17. col_h9_r1__t1__cl49d7a23e__pv7466df46 (epyc7) hold ends open 5136, db 0.95 GB
+18. col_h9_r1__t1__cl49d7a23e__pv8ea75ee5 (epyc7) hold ends open 5136, db 0.96 GB
+19. col_h9_r1__t1__cl49d7a23e__pv152ea348 (epyc8) hold ends open 5144, db 0.95 GB
+20. col_h9_r1__t1__cl49d7a23e__pv461b5256 (epyc8) hold ends open 5226, db 0.96 GB
+21. col_h9_r1__t1__cl49d7a23e__pvcb813ee7 (epyc9) hold ends open 5347, db 1.36 GB
+22. col_h9_r1__t1__cl49d7a23e__pv0bab1162 (epyc7) hold ends open 5536, db 1.36 GB
+23. col_h9_r2__t1__clce45cab5__pvb7e88dd2 (epyc7) hold ends open 5560, db 0.94 GB
+24. col_h9_r2__t1__clce45cab5__pvd60e699f (epyc7) hold ends open 5560, db 0.94 GB
+25. col_h9_r2__t1__clce45cab5__pvfb42a1ad (epyc7) hold ends open 5560, db 0.94 GB
+26. col_h9_r2__t1__clce45cab5__pv1aac64f0 (epyc8) hold ends open 5560, db 0.94 GB
+27. col_h9_r2__t1__clce45cab5__pv8b5a5980 (epyc7) hold ends open 6096, db 0.94 GB
+28. col_h9_r1__t1__cl49d7a23e__pv4ef1b59c (epyc9) hold ends open 6154, db 0.95 GB
+29. col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b (epyc9) hold ends open 6154, db 0.95 GB
+30. col_h9_r1__t1__cl49d7a23e__pv62bca836 (epyc7) hold ends open 6197, db 0.96 GB
+31. col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 (epyc8) hold ends open 6197, db 0.96 GB
+32. col_h9_r2__t1__clce45cab5__pv37074264 (epyc7) hold ends open 6270, db 0.94 GB
+33. col_h9_r2__t1__clce45cab5__pvb11188eb (epyc7) hold ends open 6270, db 0.94 GB
+34. col_h9_r2__t1__clce45cab5__pve0bffaf8 (epyc7) hold ends open 6270, db 0.94 GB
+35. col_h9_r2__t1__clce45cab5__pv2f87774f (epyc8) hold ends open 6270, db 0.94 GB
+36. col_h9_r2__t1__clce45cab5__pvd2454d1a (intel2) hold ends open 6270, db 0.94 GB
+37. col_h9_r2__t1__clce45cab5__pv06a1adf6 (epyc7) hold ends open 6407, db 0.94 GB
+38. col_h9_r1__t1__cl49d7a23e__pv4593e8e5 (epyc7) hold ends open 6674, db 1.36 GB
+39. col_h9_r1__t1__cl49d7a23e__pvc25aad1b (epyc7) hold ends open 6691, db 0.96 GB
+40. col_h9_r1__t1__cl49d7a23e__pvadbd1880 (epyc8) hold ends open 6691, db 0.96 GB
+41. col_h9_r1__t1__cl49d7a23e__pvadb6c679 (epyc8) hold ends open 6903, db 0.95 GB
+42. col_h9_r1__t1__cl49d7a23e__pve3f8a86c (epyc7) hold ends open 6969, db 0.95 GB
+43. col_h9_r1__t1__cl49d7a23e__pv58f6356d (epyc8) hold ends open 6995, db 0.96 GB
+44. col_h9_r1__t1__cl49d7a23e__pv6c1e320a (epyc8) hold ends open 6995, db 0.96 GB
+45. col_h9_r1__t1__cl49d7a23e__pva7e46565 (epyc7) hold ends open 6996, db 0.96 GB
+- OPS-LANE 20:11 PST trend: intel3 scratch2 279741 MB.
+- 2026-12-21 20:11 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797912712 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+### 2026-12-22 04:11 UTC gate check (STAGE2-ECO-FIX)
+rt/current on epyc7 = c9ccbc07b3c5: hold_eco_internal_run.py has no "-ins" name and stage2_close.py has no killed_insert, so PR #618 is NOT promoted there. No re-run launched, no S2CLOSE.json renamed. epyc8 excluded (disk) per COORD; order epyc7/epyc9/intel2, max 3 per host. Repro unit col_h9_r1 pv0a45e191 insert container is ~1 h old (old kill was at ~99 min), cgroup peak 7.45 GB so far; I wait for its result before the next four. Each re-run will use the rt tree rt/current resolves to once it contains #618 (I will name its id in the first re-run post). COLUMNS-STAGE2 owner: the verdict rename (S2CLOSE.json -> S2CLOSE.json.prev-<UTC>) will be listed here per unit.
