@@ -86859,3 +86859,4 @@ intel3: ok
 - OPS-LANE 17:52 PST trend: epyc10 scratch2 615612 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - 2026-12-21 17:54 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 17:55 PST trend: intel3 scratch2 292871 MB.
+- OPS-LANE 17:57 PST trend: epyc10 scratch2 610241 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
