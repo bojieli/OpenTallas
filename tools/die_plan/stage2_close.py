@@ -54,6 +54,15 @@ def freeze_default(name, on=False, off=False):
     return bool(on) or re.match(r"^(dp_)?col_h(9|10)_", os.path.basename(str(name or ""))) is not None
 
 
+def drt_end_iter_default(name, n=None):
+    """S81-COL-STAGE2 12-22 (COORD): S81 flat columns end the ECO detail route at iteration 16 (57 of 66 measured routes end worse than their minimum, which sits at 15-16;
+    the late iterations use other cost settings).  --hei-drt-end-iter N overrides (0 = the router guard's 22)."""
+    if n is not None:
+        return int(n)
+    return 16 if re.match(r"^(dp_)?col_h(9|10)_", os.path.basename(str(name or ""))) else 0
+
+
+HEI_DRT_END_ITER = 0
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
@@ -731,6 +740,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--avoid-frozen-m2"]
     if HEI_FREEZE_UNRELATED:
         cmd += ["--freeze-unrelated"]
+    if HEI_DRT_END_ITER > 0:
+        cmd += ["--drt-end-iter", HEI_DRT_END_ITER]
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:
@@ -1757,6 +1768,7 @@ def main(argv=None):
     r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
     r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
     r.add_argument("--hei-no-freeze-unrelated", action="store_true", help="S81 flat columns freeze unrelated nets by default (freeze_default); this switch restores the plain ECO route")
+    r.add_argument("--hei-drt-end-iter", type=int, default=None, metavar="N", help="ECO routes: end the detail route at iteration N (columns default 16, others the router guard's 22; 0 = guard default)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
     m.add_argument("s2close", help="the S2CLOSE.json of the run")
@@ -1766,9 +1778,10 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2, HEI_DRT_END_ITER
         HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
+        HEI_DRT_END_ITER = drt_end_iter_default(a.name or a.kit or a.kitless, a.hei_drt_end_iter)
         HEI_FREEZE_UNRELATED = freeze_default(a.name or a.kit or a.kitless, a.hei_freeze_unrelated, a.hei_no_freeze_unrelated)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")

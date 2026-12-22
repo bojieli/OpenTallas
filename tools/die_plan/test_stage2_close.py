@@ -1566,3 +1566,30 @@ def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
         monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", on)
         S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
     assert "--freeze-unrelated" in seen[0] and "--freeze-unrelated" not in seen[1]
+
+
+def test_main_sets_drt_end_iter_16_for_columns(monkeypatch):
+    def setting(name, *flags):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_DRT_END_ITER
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191") == 16
+    assert setting("dp_col_h10_r0_p4__t1__pvc9270d09") == 16
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "--hei-drt-end-iter", "12") == 12
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "--hei-drt-end-iter", "0") == 0
+    assert setting("dp_hd_serdes") == 0 and setting("dp_kv3_pv_v3e") == 0
+
+
+def test_eco_command_carries_the_end_iteration_and_the_runner_turns_it_into_router_env(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for n in (16, 0):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", n)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    i = seen[0].index("--drt-end-iter")
+    assert seen[0][i + 1] == "16" and "--drt-end-iter" not in seen[1]
+    assert HR.drt_end_iter_env(16) == ["-e", "OT_ECO_DRT_MAX_ITER=16"]      # the value the router guard reads
+    assert HR.drt_end_iter_env(0) == [] and HR.drt_end_iter_env(None) == []
+    assert "env += drt_end_iter_env(a.drt_end_iter)" in (HERE / "hold_eco_internal_run.py").read_text()
