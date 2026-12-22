@@ -319,3 +319,37 @@ def test_xref_bankfollow_landed_slot_names_the_real_bank():
     bt[:] = [{"tap": 2, "sinks": ["u_ft_ft4_o_0", "u_ft_ft4_o_1"]}, {"tap": 4, "sinks": ["u_ft_ft4_o_2", "u_ft_ft4_o_3"]}]
     w, c = own(raw, base)
     assert c["BANKFOLLOW"] == 0, w
+
+
+def _ist_plan():
+    raw = plan()
+    t = raw["partition_types"]["T"]
+    regs = [[900.0, 50.0], [500.0, 50.0]]
+    t["internal_stations"] = [{"conn": "bus:b1", "bits": 2, "from_um": [1000.0, 50.0], "to_um": [0.0, 50.0], "regs_um": regs,
+                               "bit_sites_um": [_bits(*r) for r in regs], "bit_site_cell_um": [1.4, 0.27]}]
+    return raw
+
+
+def test_ist_move_takes_its_bit_sites_along():
+    """KV-PV-REBUILD 12-22: an internal-station move left bit_sites_um behind (v3 stations 6/7: 687 HALO refusals)"""
+    raw = _ist_plan()
+    run(raw, [{"op": "move", "type": "T", "slot": "bus:b1", "from": [900.0, 50.0], "to": [800.0, 80.0]}])
+    row = raw["partition_types"]["T"]["internal_stations"][0]
+    assert row["regs_um"][0] == [800.0, 80.0]
+    assert row["bit_sites_um"][0] == [[round(800.0 - 0.7, 4), round(80.0 - 0.1, 4)], [round(800.0 - 0.7, 4), round(80.0 + 0.2, 4)]]
+    assert row["bit_sites_um"][1] == _bits(500.0, 50.0)          # the station that stayed keeps its pattern
+
+
+def test_ist_swap_pairs_by_site_not_by_index():
+    raw = _ist_plan()
+    run(raw, [{"op": "move", "type": "T", "slot": "bus:b1", "from": [500.0, 50.0], "to": [450.0, 60.0]}])
+    row = raw["partition_types"]["T"]["internal_stations"][0]
+    assert row["bit_sites_um"][0] == _bits(900.0, 50.0)
+    assert row["bit_sites_um"][1][0] == [round(450.0 - 0.7, 4), round(60.0 - 0.1, 4)]
+
+
+def test_ist_pairs_more_new_than_old_is_a_named_refusal():
+    old = [(900.0, 50.0), (500.0, 50.0)]
+    new = [(900.0, 50.0), (500.0, 50.0), (300.0, 50.0)]
+    with pytest.raises(SM.MoveError, match="no unused old station"):
+        SM._ist_pairs(old, new, SM._match(old, new), "T bus:b1")
