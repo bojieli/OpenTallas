@@ -1,6 +1,6 @@
 """pinfix: different-net pins of ONE block master (die database abstract) that overlap or lie closer than the layer's spacing rule.
 overlap: the shorter pin box is trimmed to GAP off the other (legacy, always).  close (0 < gap < rule, rule from the tech LEF / PINFIX_RULE_NM="M7=40,M8=.."):
-reported ALWAYS (kind=close, with master name, pins, distance, boxes, contained flag), trimmed only with PINFIX_TRIM_CLOSE=1 (default off).
+reported ALWAYS in nm (kind=close, with master name, pins, distance, boxes, contained flag), trimmed only with PINFIX_TRIM_CLOSE=1 (default off).
 Pairs between two different blocks are left alone.  PINFIX_IN / PINFIX_OUT / PINFIX_REPORT"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,9 +11,30 @@ db = odb.dbDatabase.create()
 odb.read_db(db, os.environ["PINFIX_IN"])
 block = db.getChip().getBlock()
 tech = db.getTech()
-rules = {l.getName(): l.getSpacing() for l in tech.getLayers() if l.getType() == "ROUTING"}
-for kv in filter(None, os.environ.get("PINFIX_RULE_NM", "").split(",")):
-    k, v = kv.split("="); rules[k] = int(v)
+dbu = block.getDbUnitsPerMicron()
+
+
+def load_rule():
+    """the shared per-layer, per-direction rule function (nm; stops on an empty table), PIN-GAP #707: PINFIX_RULE_FN=module:function (default pin_gap_rules:min_spacing_nm).
+    PINFIX_RULE_NM="M7:x=32,M7:y=40" is an explicit per-run table (an input, not a built-in default) and wins; nothing else is assumed."""
+    tab = {}
+    for kv in filter(None, os.environ.get("PINFIX_RULE_NM", "").split(",")):
+        k, v = kv.split("="); L, ax = k.split(":"); tab[(L, ax)] = float(v)
+    if tab:
+        def rule(layer, axis):
+            if (layer, axis) not in tab:
+                raise SystemExit(f"pinfix: PINFIX_RULE_NM has no {layer}:{axis}")
+            return tab[(layer, axis)]
+        return rule
+    import importlib
+    mod, fn = os.environ.get("PINFIX_RULE_FN", "pin_gap_rules:min_spacing_nm").split(":")
+    try:
+        return getattr(importlib.import_module(mod), fn)
+    except (ImportError, AttributeError) as e:
+        raise SystemExit(f"pinfix: no rule function ({mod}:{fn}: {e}); set PINFIX_RULE_FN or PINFIX_RULE_NM")
+
+
+rule = load_rule()
 masters = {}
 for i in block.getInsts():
     m = i.getMaster()
@@ -30,11 +51,7 @@ for name, m in sorted(masters.items()):
             for b in p.getGeometry():
                 if b.getTechLayer() is not None:
                     boxes.append([b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), t.getName(), p, b])
-    layers = {b[0] for b in boxes}
-    zero = sorted(l for l in layers if not rules.get(l))
-    if zero:
-        raise SystemExit(f"pinfix: tech LEF gives no plain spacing for {zero}: set PINFIX_RULE_NM=\"{zero[0]}=<nm>\"")
-    rep, edits = C.analyse(name, boxes, {l: rules[l] for l in layers}, trim_close)
+    rep, edits = C.analyse(name, boxes, rule, dbu, trim_close)
     for b in boxes:
         if id(b) in edits:
             x0, y0, x1, y1 = edits[id(b)]
