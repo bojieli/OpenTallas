@@ -451,3 +451,146 @@ def test_two_kits_with_the_same_placement_are_two_arms_in_the_hold_and_in_a_snap
     assert sorted(r["bind"]["kit"] for r in H.exception_rows(str(f), now)) == ["/k/a", "/k/b"]
     monkeypatch.setattr(H, "SNAPSHOT", str(f))                                                      # a build host reads the verified snapshot: bound rows only, same keys
     assert sorted(r["bind"]["kit"] for r in H.exception_rows(str(f), now)) == ["/k/a", "/k/b"]
+
+
+# ---- review of #610 (REVIEW-PR610): M1 / M2 / L1 / L2 / T1 / N3
+def _stamp(hours=48):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + hours * 3600))
+
+
+def full_row(unit, m9, sha="c" * 64, kit="/k/plan"):
+    reason = "M11 GRT cite; macro_place sha256 %s; M9 kit %s (cite); coord-ref COORD-1 [bind kit=%s sha=%s]" % (sha, m9, kit, sha)
+    return [unit, "M11", reason, "TF", "no", "KV", "-"]
+
+
+def put_row(exc, row):
+    with open(exc, "a") as f:
+        f.write("\t".join(row) + "\n")
+
+
+def test_m1_an_unrouted_arm_under_the_units_name_never_blocks_the_supersede_of_its_full_row(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    put_row(exc, full_row(NEW, "/m9/a"))                                                              # the unit's own FULL row (plan of record)
+    assert run(m11, exc) == 0, capsys.readouterr().err                                                # the growth arm under the SAME name: accepted (as #610 made it)
+    X.append_row(str(exc), full_row(NEW, "/m9/b"), mode="supersede")                                  # the counted path of the full row stays open
+    assert "supersedes row sha256" in exc.read_text().splitlines()[-1]
+    assert X.main(["strike", "--unit", NEW, "--why", "growth abandoned", "--file", str(exc), "--write"]) == 0
+    X.append_row(str(exc), full_row(NEW, "/m9/c"), mode="supersede")                                  # and after the arm is struck
+    assert exc.read_text().splitlines()[-1].count("supersedes row sha256") == 1
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")                                      # the struck arm grants nothing
+
+
+def test_m1_a_plain_full_add_is_judged_on_the_full_row_not_on_the_arm(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    put_row(exc, full_row(NEW, "/m9/a"))
+    assert run(m11, exc) == 0
+    with pytest.raises(X.Refused) as e:
+        X.append_row(str(exc), full_row(NEW, "/m9/b", sha="d" * 64, kit="/k/other"), mode="full")
+    assert "already has a row for unit" in str(e.value)                                                # not CONFIRM on the arm's placement
+
+
+def test_m1_last_unit_skips_arm_rows_and_only_them(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    f = full_row(NEW, "/m9/a")
+    assert run(m11, exc) == 0
+    arm = [r for r in X._rows_of(exc.read_bytes()) if r[0] == NEW][-1]
+    assert X._is_arm(arm) and not X._is_arm(f)
+    assert X._last_unit([f, arm], NEW) == f and X._last_unit([arm], NEW) is None and X._last([f, arm], NEW) == arm
+
+
+def test_m2_a_kit_regenerated_in_place_is_struck_by_its_placement_sha(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    first = X._rows_of(exc.read_bytes())[-1]
+    (Path(str(m11)) / "macro_place.tcl").write_text("# regenerated in place\n")
+    assert run(m11, exc) == 0                                                                         # a new placement of the same path is a new arm
+    sha_a = X._key(first)[2]
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--why", "x", "--file", str(exc), "--write"]) == 2
+    assert "--sha" in capsys.readouterr().err                                                         # refused, and it says how
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", "0" * 12, "--why", "x", "--file", str(exc), "--write"]) == 2
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", "zz", "--why", "x", "--file", str(exc), "--write"]) == 2
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", sha_a[:12], "--why", "old placement", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}) == ""                                                   # the current placement still grants
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--why", "current", "--file", str(exc), "--write"]) == 0     # now ONE live arm on the path: no --sha needed
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_m2_an_expired_row_on_the_path_can_be_struck_too(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    first = X._rows_of(exc.read_bytes())[-1]
+    old_exp = H.parse_bind(first[2])["expires"]
+    exc.write_text(exc.read_text().replace(old_exp, "2020-01-01T00:00:00Z"))                         # the first placement's 48 h are long gone
+    (Path(str(m11)) / "macro_place.tcl").write_text("# regenerated in place\n")
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", X._key(first)[2][:8], "--why", "expired twin", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+
+
+def test_m2_a_relative_kit_path_is_made_absolute(unrouted, monkeypatch):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    monkeypatch.chdir(Path(str(m11)).parent)
+    assert X.main(["strike", "--unit", NEW, "--kit", Path(str(m11)).name, "--why", "rel", "--file", str(exc), "--write"]) == 0
+
+
+def test_t1_after_one_arm_is_struck_the_remaining_live_arm_strikes_without_kit(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    other = grown(root, "growth_x_only")
+    assert run(m11, exc) == 0 and run(other, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--why", "a", "--file", str(exc), "--write"]) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "b", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err       # the struck arm is not live: one live arm left
+    assert H.refusal(str(other), BUILD, env={}).startswith("HELD")
+
+
+def test_l1_a_struck_arm_stays_struck_under_the_kits_other_token(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--why", "dead", "--file", str(exc), "--write"]) == 0
+    assert run(m11, exc, unit=TYPE) == 2                                                              # the same kit and placement under the type token: refused
+    err = capsys.readouterr().err
+    assert "same kit and placement is one arm whatever its token" in err and NEW in err
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_l1_the_same_arm_is_not_written_twice_under_two_tokens(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    before = exc.read_bytes()
+    assert run(m11, exc, unit=TYPE) == 2 and exc.read_bytes() == before                                # a twin row would survive a strike of the first
+    other = grown(root, "growth_x_only")
+    assert run(other, exc, unit=TYPE) == 0                                                            # another kit under the type token is a different arm
+
+
+def test_l2_a_full_confirm_of_another_kit_ends_an_earlier_provisional_row_of_the_unit(tmp_path):
+    prov_row = ["u", "M11", "basis=PROVISIONAL x [bind kit=/k/1 sha=%s expires=%s]" % ("a" * 64, _stamp()), "TF", "arm (not counted; basis=PROVISIONAL)", "KV", "-"]
+    full = ["u", "M11", "M9 pair; macro_place sha256 %s [bind kit=/k/2 sha=%s]" % ("b" * 64, "b" * 64), "TF", "no", "KV", "-"]
+    f = tmp_path / "exc.tsv"
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + "\t".join(prov_row) + "\n")
+    assert [r["bind"]["kit"] for r in H.exception_rows(str(f))] == ["/k/1"]
+    f.write_text(f.read_text() + "\t".join(full) + "\n")
+    assert H.exception_rows(str(f)) == []                                                             # the full row decides the unit: K1's provisional row no longer grants
+
+
+def test_l2_unrouted_arm_rows_keep_their_own_key_beside_the_units_full_row(tmp_path):
+    arm = ["u", "M11", "basis=OWNER-M11-UNROUTED x [bind kit=/k/1 sha=%s expires=%s]" % ("a" * 64, _stamp()), "TF", X.UNROUTED_COUNTED, "KV", "-"]
+    full = ["u", "M11", "M9 pair; macro_place sha256 %s [bind kit=/k/2 sha=%s]" % ("b" * 64, "b" * 64), "TF", "no", "KV", "-"]
+    f = tmp_path / "exc.tsv"
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + "\t".join(arm) + "\n" + "\t".join(full) + "\n")
+    assert [r["bind"]["kit"] for r in H.exception_rows(str(f))] == ["/k/1"]                          # the arm keeps granting; the full row does not remove it
+
+
+def test_l1_only_the_same_kit_AND_placement_is_a_twin(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    copy = grown(root, "copy_of_the_kit", placement=(Path(str(m11)) / "macro_place.tcl").read_text())      # same placement, another dir: its own arm (by design, #610)
+    assert run(copy, exc, unit=TYPE) == 0
+    (Path(str(m11)) / "macro_place.tcl").write_text("# regenerated in place\n")                           # same dir, another placement under the other token: a new arm
+    assert run(m11, exc, unit=TYPE) == 0
+
+
+def test_m2_a_sha_that_is_not_hex_is_named(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", "zz", "--why", "x", "--file", str(exc), "--write"]) == 2
+    assert "not a hex prefix" in capsys.readouterr().err
