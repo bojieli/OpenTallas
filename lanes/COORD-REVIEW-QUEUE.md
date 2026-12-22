@@ -91265,3 +91265,13 @@ intel3: ok
 - 2026-12-22 03:24 PST HOST-DOWN epyc13 since 12-22 11:19 UTC: Connection to 84.32.189.120 port 22 timed out
 - 2026-12-22 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pvbdbd69f2 signed but not counted for 35.1 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-22 record 2dedfa74b9b0: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-22 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pvde240d6d signed but not counted for 34.5 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-22 record e1ab2149dfe3: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-22 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 175G; epyc14 94% 485G; epyc9 90% 723G; epyc10 95% 409G; epyc7 60% 3.0T; intel3 85% 519G;
+# UNIT-FAIL 2026-12-22 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: m11-ledger-push.service
+epyc7: codex-svclo-row3zz-wait2.service
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1023489-1797932854.scope,oth-ubuntu-124777-1797895536.scope,oth-ubuntu-1674362-1797812617.scope,oth-ubuntu-2438715-1797935701.scope,oth-ubuntu-2697442-1797855234.scope,oth-ubuntu-2916708-1797936791.scope,oth-ubuntu-3349318-1797927270.scope,oth-ubuntu-3349620-1797938025.scope,oth-ubuntu-3350278-1797938026.scope,oth-ubuntu-3365816-1797938065.scope,oth-ubuntu-3371727-1797927323.scope,oth-ubuntu-3653317-1797928101.scope,oth-ubuntu-675722-1797920416.scope,codex-267-bk2.service
+epyc14: ok
+intel3: ok
