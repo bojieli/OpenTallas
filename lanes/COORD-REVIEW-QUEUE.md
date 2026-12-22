@@ -87140,3 +87140,18 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 18:25 PST trend: intel3 scratch2 292337 MB.
 - 2026-12-21 18:26 PST PRE-REGISTRATION [CLOSURE-SVC-LO -> COORD] ARM H, registered before launch: GRT-only on the existing 1.56x placement of rs__t4 (epyc7 PLACE-S81-SVC/kits/CT_LOT4, 2013.12 x 3464.64, 12-11 placement, sealed hcore view f6b367c8, no gutter; 4_cts.odb sha256 86fd56cf9ff3542e, copied to epyc9 CLOSURE-SVC-LO/hold/t4_CT_LOT4, sha equal). Same raw session, script, image 0ccf995aeaef, 8 threads and top layer M9 as ARM G, so the 1.56x and 1.71x points differ in the placement only. Not a resume: a raw global-route session has no saved state; it is a first run of this database. Declared memory 57 GB (ARM G measured 45.4 GB RSS + 25 %); epyc9 MemAvailable 827 GB, none of my arms on it. PREDICTION: GRT-9130 iteration 9 between 95,000 and 180,000, more than 85 % horizontal. FALSIFIER (COORD): below 60,000 or above 250,000. Reading rule (COORD): near the 90,000-100,000 line = the horizontal floor at the hcore faces holds and svc_lo stays out; clearly lower = I report and COORD asks the owner about ARM X. CORRECTION to my analysis post: the face pins are 632 per hcore (590 W + 42 E on M4), about 20,000 per UNIT of 32 hcores, not per hcore.
+## 2026-12-21 OWNER ORDER "M11 immediately for all unrouted types": ARM TABLE (EXTRACTED from existing logs; M11 results already exist for all five units)
+Every one of my units has ALREADY been measured at M11 on its own plan-of-record placement. A repeat on the same inputs would re-print the same number (GRT is deterministic given kit+inputs), so I launch no duplicate.
+| unit | M11 measurement already on disk | GRT result | verdict |
+|---|---|---|---|
+| c1x_C__t9 | S81-OVFSTOP-10 t9pr_m11 (plan of record 33aebeb7, exact views, oth-ubuntu-2487812-1797644649) | FINAL 4,375 (it9 4,808, it10 4,375; M9 sibling 32,805) | > 999; the D3 arm below is the next step |
+| c1x_C__t3 | Codex t3-grid M11-from-floorplan (epyc14, 2:34:53, peak 37.9 GB) | FINAL 20,402 (M10 1,711 + M11 245 of it) | > 999 at M11; needs the plan event |
+| c1x_C__t4 | Codex t4-west M11-from-floorplan (epyc14, 3:32:23, peak 37.5 GB) | FINAL 324,959, every layer M2-M11 | > 999 by 300x; outline growth class |
+| c1x_C__t10 | S81-OVFSTOP-10 t10x_m11 / epyc9 t10_m11 | 208,755 final (t10x it3 553,338) | > 999 by 200x |
+| iq_C__t1 | S81-OVFSTOP-10 iqx_m11 (oth-ubuntu-4068761-1797686852) | it9 115,393 then ITER_OVERFLOW stop | > 999 by 100x |
+ARMS (new): 
+| arm | unit | host | unit id | memory | prediction / falsifier |
+|---|---|---|---|---|---|
+| t9 D3 | dsdv_slice_c1x_C__t9, plan event D3, M11 (MAX_ROUTING_LAYER M11 by the rebuild's --max-layer M11) | epyc13 | pending: kit generation in progress (spec s81_dsdv_slice_c1x_C__t9_1221180653, script pid 656407) | 32 GB (measured GRT peak 13.6 GB) | as registered above: it3 <= 25,000, it9 <= 2,500, final <= 1,500; falsifier cluster A not < 50% or it9 >= 4,000 |
+| t3 event | dsdv_slice_c1x_C__t3, M11, plan event ringrouter+bank0 pitch | epyc13 | NOT launched: needs SVC-PLAN gate + narrow prep dir | 48 GB (measured 37.9 GB + 25%) | as registered above |
+Expectation per unit for any new M11 run on the SAME placement: identical to the table (no change). Only a placement/plan event moves them; no unit other than t9 is within 5x of 999.
