@@ -1439,13 +1439,31 @@ def superseded_records(L, u, osha, rows):
     if u.get('verdict') != 'SIGNED':
         return stronger_evidence_supersedes(L, u, osha, rows)
     mine = [r for r in rows or () if r[7] == osha]
-    if not mine or any(r[3] == rec for r in mine) or not all(row_not_signed(r) for r in mine):
+    if not mine or any(r[3] == rec for r in mine):
         return None
+    if not all(row_not_signed(r) for r in mine) and not new_measured_result(u, mine):
+        return None            # SIGNED / legacy rows of this database exist: only a record with its OWN measured result (below) is a new export
     for x in L['units'].values():
         if isinstance(x, dict) and x.get('odb_sha') == osha and (
                 rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done'))):
             return None
     return sorted({r[3] for r in mine if r[3]}) or ['-']
+
+
+def new_measured_result(u, rows):
+    """COORD 12-22 (COUNT-AUDIT, S81 ba0: db 97866b7d4f8e indexed since 11-17, new record b80f6e817266 consumed with no INDEX row): the export key is RECORD sha + DATABASE sha.  A SIGNED
+    record whose record id is in no row of an indexed database is a new export, unless an indexed row of that database carries the SAME measured TT and FF (the equivalent-copy path,
+    claim_equivalent_record, still applies).  A candidate without figures, or rows without figures (legacy), cannot prove equivalence: then the record is exported."""
+    tt, ff = _num(u.get('tt')), _num(u.get('ff'))
+    if tt is None or ff is None:
+        return False
+    if any('TIER-ROUTED' in (r[11] if len(r) > 11 else '') for r in rows):
+        return False           # a ROUTED (not signed off) archive row is replaced only by the regate rule with its drc_truth receipts, never by this one
+    for r in rows:
+        itt, iff = indexed_tt_ff(r)
+        if None not in (itt, iff) and abs(itt - tt) <= 1e-6 and abs(iff - ff) <= 1e-6:
+            return False
+    return True
 
 
 def stronger_evidence_supersedes(L, u, osha, rows):
