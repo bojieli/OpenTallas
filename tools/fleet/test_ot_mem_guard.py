@@ -76,3 +76,38 @@ def test_unreadable_odb_falls_back_to_class():
 def test_ot_run_calls_the_guard_before_admission():
     s = (H / "ot-run").read_text()
     assert s.index("ot_mem_guard") < s.index("_ew = emit_mem_refusal(os.environ")
+
+
+def run_cli(*args, env=None):
+    import subprocess
+    e = dict(os.environ, OT_SIZES_FLEET=str(H / "_t_sizes.json")); e.update(env or {})
+    return subprocess.run([sys.executable, "-I", str(H / "ot_mem_guard.py"), *args], capture_output=True, text=True, env=e)
+
+
+def test_cli_prints_new_mem_and_line(tmp_path, monkeypatch):
+    import json
+    t = tmp_path / "s.json"; t.write_text(json.dumps(T))
+    r = run_cli("--mem", "300", "--", "python3", "signoff.py", "run", env={"OT_SIZES_FLEET": str(t)})
+    assert r.stdout.strip() == "84" and r.stderr.startswith("MEM-GUARD")
+    r = run_cli("--mem", "300", "--", "python3", "signoff.py", "run", env={"OT_SIZES_FLEET": str(t), "OT_MEM_FORCE": "x"})
+    assert r.stdout.strip() == "300"
+
+
+def test_ot_heavy_calls_guard_once_and_ot_run_marks_it():
+    h = (H / "ot-heavy").read_text(); r = (H / "ot-run").read_text()
+    assert 'OT_MEM_GUARDED:-}" != 1' in h and "ot_mem_guard.py" in h and h.index("ot_mem_guard.py") < h.index("HEADROOM_GB=32")
+    assert "OT_MEM_GUARDED=1 /usr/local/bin/ot-heavy" in r
+
+
+def test_ot_heavy_end_to_end_lowering(tmp_path):
+    """the bash block of ot-heavy, cut out and run against a fake table: one line, new MEM; guarded env skips it"""
+    import json, subprocess
+    t = tmp_path / "s.json"; t.write_text(json.dumps(T))
+    s = (H / "ot-heavy").read_text()
+    blk = s[s.index("_MG=\"${OT_MEM_GUARD_PY"):s.index("HEADROOM_GB=32")]
+    script = 'MEM=300; set -- python3 signoff.py run\n' + blk + 'echo MEM=$MEM\n'
+    def go(env):
+        return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                              env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_GUARD_PY=str(H / "ot_mem_guard.py"), **env))
+    r = go({}); assert "MEM=84" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
+    r = go({"OT_MEM_GUARDED": "1"}); assert "MEM=300" in r.stdout and "MEM-GUARD" not in r.stderr

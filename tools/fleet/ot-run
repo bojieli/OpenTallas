@@ -3467,7 +3467,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     if EVENT:
         env += EVM.env_prefix(EVENT[0])          # EVENT-ENV-PREFLIGHT 11-24: the event env, before ot-heavy (the unit inherits it)
     env = forward_safety_env(os.environ, env, FORWARD_ENV, cmd)      # SAFETY-ENV 12-21: after the event env, so a word it carries counts as passed
-    inner = f"{env}/usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
+    inner = f"{env}OT_MEM_GUARDED=1 /usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
         + " -- " + " ".join(shlex.quote(x) for x in cmd)
     # Recheck before output placement: never recreate an input directory that
     # disappeared after the probe and then launch in an empty source tree.
