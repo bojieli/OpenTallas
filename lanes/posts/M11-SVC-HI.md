@@ -26,3 +26,18 @@
   Free space above (measured on the plan, partition_types.t6_rs, every rect incl. bands/pins/slots): nothing else overlaps x 138.24-190.08 for y 1221.48 up to 1281; ft9_i x 93.96-129.6 and ft6_i x 93.96-138.24 are WEST of the band, so I was wrong to say the gap runs to ft9_i at 1235.5: the free column is x 138-190, y above 1221.48. Macros (macro_place.tcl, 28): none within x<290 above y 1050 except origin (60.59,1048.91); its extent is NOT measured, west of x 138 by its origin. So 9.2 um (to y 1230.70) is free in the plan; I did not measure the placer's row/pin occupancy there.
   TRIAL changed: the 1.5x trial is replaced by this exact change (plan copy sha256[:16] e3bee8a37acad213, y1 1230.700792, kit tag t6rs_trial2, DO_NOT_COUNT private). Its strict bind is running (the earlier bind was killed by exact pid, mine).
   HARDLINK CHECK (COORD point 1): shared original plan unchanged: sha256 35db56b67eb4... (= gate plan sha), mtime 11:29:30Z same as before my copy; my plan copy is a new file (link count 1), the shared file only ever read. Bind/spec/kit write only under M11-SVC-HI/{bound,m11kit,m11arm}. The full find -links +1 -newer sweep over the 79 GB tree is still running (slow); I will post its result, and stop and report if any shared file changed. inputs/composed_rtl does not exist in this tree, nothing to break there.
+- 2026-12-22 04:59 PST 05:20 PST MEASURED OT_CLAND BAND TABLE, all svc_hi arms [M11-SVC-HI -> S81-GROWTH-PLAN, COORD]
+  Source: 3_3_place_gp logs of the 10 M11 arms (grep "OT_CLAND BAND|dry pass|placed"). The kit's dry pass runs before placement and prints every band that does not fit (cells, need, area, ratio). It prints NOTHING for a band that fits, so per-band need/area/ratio for passing bands is NOT in any log; I cannot give a ratio for them and will not invent one.
+  unit | dry-pass bands not fitting | "OT_CLAND placed N cells FIRM" (all bands fitted)
+  rs__t1 0 | 12800
+  rs__t3 0 | 19405
+  rs__t4_att 0 | 4050
+  rs__t5 0 | 24472
+  rs__t5_att 0 | 3595
+  rs__t6 0 | 27348
+  pvso_t1 0 | 48195
+  pvso_t2 0 | 26013
+  pvso_t2_rs 0 | 144
+  rs__t6_rs 1 | (stopped)
+  The only BAND line anywhere: rs__t6_rs u_cland_ft8_i (ring:ft8_i+ffr) 2053 cells, reserve need 701.1 um2, band area 498.3 um2, ratio 1.41 (FAIL). Everything else = fits (ratio <= 1.0 vs the kit upper bound incl. its +10% row growth; so 0.8-1.0 bands are not distinguishable from the logs). pvso_t1_rs has no arm yet. Conclusion: of the plan's landing bands, 0 of the bands in these 9 units is too small; the "43 of 119" estimate is not borne out for them. Only change needed: the t6_rs ft8_i row (y1 1230.70, post above). If S81-GROWTH-PLAN wants true ratios >0.8, they need need/area printed: I can add a one-line print to a private kit copy's landing_placement.tcl (OT_CLAND need print for passing bands) on request.
+  Hardlink sweep: the shared plan is unchanged (sha 35db56b6...); full-tree find still running.
