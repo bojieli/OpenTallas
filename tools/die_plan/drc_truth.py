@@ -15,6 +15,17 @@ read from a DEF written by the same session) and split into
 COUNT RULE (COORD 12-08): router DRC 0 bound to this database by sha256 AND 0 real candidates (count_rule()); the numbers are recorded.
 
   drc_truth.py --odb X.odb [--image IMG] [--threads 8] [--mem 32] [--out result.json]
+
+LOAD-BOX PASSES (QC-DRC-CLASS + SEAM-REVIEW 12-22), DEFAULT OFF, one switch: OT_DRC_TRUTH_LOAD_BOX=1.
+drt::check_drc cuts the design into windows of 7 x 7 gcells and fills each check worker with the objects that touch window + MTSAFEDIST
+(2000 nm), but keeps the markers of every worker without a filter to window + DRCSAFEDIST (TritonRoute.cpp getDRCMarkers).  A shape at the
+edge of that load box is judged without the metal just outside, so false markers appear on the lines  origin + 7k*step - 2000 / + 2000.
+With the switch on, a REAL-CANDIDATE is dismissed (class L) only if it lies within 60 nm of such a line in EVERY pass that reports it and
+another pass on the same metal (private copy, gcell origin moved by half a window, then by a quarter) whose lines are at least 200 nm away
+(1100 nm for spacing and cut rules on M8 / M9 / Pad) reports no marker on that layer within 100 nm.  Min-cut markers and markers without a
+box are never dismissed.  Everything undecided stays real.  A marker that a pass reports away from its own lines and another pass does not
+report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines,
+clearances and every dismissed marker.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
 """
 import argparse
 import collections
@@ -34,6 +45,108 @@ PAD_RUN_NM = 43            # the run a single 40 nm via pad measures; the PRL ta
 MIN_GAP_NM = 24
 A_RULES = ("Metal Spacing", "Lef58EolKeepOut", "Lef58SpacingEndOfLine")      # the only rules a class A artifact is seen on (DRC-TRUTH)
 
+LOAD_BOX_ENV = "OT_DRC_TRUTH_LOAD_BOX"      # "1" = judge real candidates with moved-origin passes; anything else = off (the default)
+LB_MT = 2000               # MTSAFEDIST of drt (drt-global.h): the load box of a check window is the window bloated by this
+LB_TOL = 60                # a false marker lies within this distance of a load-box line (99.92 % of 116,364 measured raw markers)
+LB_NEAR = 100              # "no marker there" = no marker on that layer within this distance of the box
+LB_CLEAR = 200             # the deciding pass must keep its lines at least this far away (M1 to M7)
+LB_LONG = 1000             # a marker box longer than this is never dismissed
+LB_CLEAR_HI = 1100         # ... and this far for spacing and cut rules on the thick layers, whose rule distances reach 1000 nm
+LB_HI_LAYERS = ("M8", "M9", "Pad", "V8", "V9")
+LB_LOCAL_RULES = ("Min Step", "Min Width", "Min Area", "Rect Only")       # rules that look at one shape only
+LB_SHIFTS = ((7, 2), (7, 4))                                             # pass 2: origin + 7*step/2, pass 3: origin + 7*step/4
+LB_REGRID = """import odb, os
+db = odb.dbDatabase.create(); odb.read_db(db, os.environ["ODB"]); blk = db.getChip().getBlock(); d = blk.getDieArea()
+x0, sx, y0, sy = (int(os.environ[k]) for k in ("X0", "SX", "Y0", "SY"))
+for net in blk.getNets(): net.clearGuides()
+gg = blk.getGCellGrid(); gg.resetGrid()
+gg.addGridPatternX(x0, -(-(d.xMax() - x0) // sx), sx); gg.addGridPatternY(y0, -(-(d.yMax() - y0) // sy), sy)
+odb.write_db(db, os.environ["OUT"])
+"""
+
+
+class LoadBoxStop(ValueError):
+    """a marker reported with full context is missing in another pass: hidden or non-deterministic violation, never count"""
+
+
+def load_box_enabled(flag=None):
+    return (os.environ.get(LOAD_BOX_ENV) == "1") if flag is None else bool(flag)
+
+
+def parse_grid(log):
+    """check_drc log -> (x origin, x step, y origin, y step) of the gcell grid the check used, or None"""
+    gx = set(re.findall(r"GCELLGRID X (-?\d+) DO \d+ STEP (\d+)", log))
+    gy = set(re.findall(r"GCELLGRID Y (-?\d+) DO \d+ STEP (\d+)", log))
+    if len(gx) != 1 or len(gy) != 1:                   # none, or two different grids in one log
+        return None
+    (x0, sx), (y0, sy) = gx.pop(), gy.pop()
+    if int(sx) <= 0 or int(sy) <= 0:
+        return None
+    return int(x0), int(sx), int(y0), int(sy)
+
+
+def parse_shapes(log):
+    """check_drc log -> ((layer, number of shapes loaded into the region query), ...): equal in every pass over the same metal"""
+    return tuple((layer, int(n)) for layer, n in re.findall(r"DRT-0033\] (\S+) shape region query size = (\d+)", log))
+
+
+def _lb_axis(lo, hi, origin, step):
+    per, best = 7 * step, None
+    for line in (origin + LB_MT, origin - LB_MT):
+        if (lo - line) // per != (hi - line) // per:
+            return 0                                   # a line runs through the box
+        d = min(min((v - line) % per, per - (v - line) % per) for v in (lo, hi))
+        best = d if best is None else min(best, d)
+    return best
+
+
+def load_box_dist(box, grid):
+    """distance in nm from a marker box to the nearest load-box line of a pass with that grid (0 = a line touches or crosses it)"""
+    return min(_lb_axis(box[0], box[2], grid[0], grid[1]), _lb_axis(box[1], box[3], grid[2], grid[3]))
+
+
+def _lb_key(m):
+    return (m["rule"], m["layer"], tuple(m["box"]))
+
+
+def _lb_never(m):
+    # no box or layer; a min-cut rule (the router names it "Minimum Cut"); a box longer than LB_LONG, which crosses lines in every pass
+    b = m.get("box")
+    return (b is None or m.get("layer") is None or re.search(r"min(imum)?\s*-?\s*cut", m["rule"], re.I) is not None
+            or max(b[2] - b[0], b[3] - b[1]) > LB_LONG)
+
+
+def _lb_clear(m):
+    return LB_CLEAR_HI if (m["layer"] in LB_HI_LAYERS and m["rule"] not in LB_LOCAL_RULES) else LB_CLEAR
+
+
+def load_box_judge(passes):
+    """passes: [(grid, marks)], pass 1 first, all on the same metal.  -> ({key: (verdict, detail)} for the markers of pass 1, anomalies)
+    verdict REAL / ARTEFACT / UNDECIDED / NEVER; anomalies = markers of ANY pass that lie off that pass's lines and are missing elsewhere"""
+    keyed = [(g, {_lb_key(m): m for m in marks if m.get("box") is not None and m.get("layer") is not None}) for g, marks in passes]
+    out, anomalies = {}, []
+    for i, (g, M) in enumerate(keyed):
+        for k, m in M.items():
+            ds = [load_box_dist(m["box"], q[0]) for q in keyed]
+            has = [k in q[1] for q in keyed]
+            b = m["box"]
+            clean = [not any(o[1] == k[1] and o[2][0] <= b[2] + LB_NEAR and o[2][2] >= b[0] - LB_NEAR and o[2][1] <= b[3] + LB_NEAR and o[2][3] >= b[1] - LB_NEAR
+                             for o in q[1]) for q in keyed]
+            if ds[i] > LB_TOL and not all(has):
+                v = "ANOMALY"
+                anomalies.append(dict(first_pass=i + 1, rule=k[0], layer=k[1], box=list(k[2]), nm_to_lines=ds, reported=has))
+            elif _lb_never(m):
+                v = "NEVER"
+            elif any(h and d > LB_TOL for h, d in zip(has, ds)):
+                v = "REAL"
+            elif any((not h) and d >= _lb_clear(m) and c for h, d, c in zip(has, ds, clean)):
+                v = "ARTEFACT"
+            else:
+                v = "UNDECIDED"
+            if i == 0:
+                out[k] = (v, dict(nm_to_lines=ds, reported=has))
+    return out, anomalies
+
 
 def parse_report(text):
     """check_drc report -> [dict(rule, srcs, box nm, layer)]; an entry that cannot be read is KEPT as unreadable (counts as real)"""
@@ -48,6 +161,16 @@ def parse_report(text):
             continue
         out.append(dict(rule=rule, srcs=srcs, box=[int(round(float(b.group(i)) * 1000)) for i in range(1, 5)], layer=b.group(5)))
     return out
+
+
+def report_complete(text):
+    """a check_drc report that was cut short (killed run, full disk) must never be read as a smaller, cleaner one:
+    empty, or ends with a newline and its last entry carries its box.  (The check log of this OpenROAD build prints no violation
+    count to compare with; measured on every pass log of the lane, 12-22.)"""
+    if not text.strip():
+        return True
+    last = text.rsplit("violation type: ", 1)[-1]
+    return text.endswith("\n") and re.search(r"bbox = \(.*\) - \(.*\) on Layer \S+", last) is not None
 
 
 def area_cov(box, rects):
@@ -350,8 +473,9 @@ def _real_examples(rows, limit=32):
     return [groups[k] for k in keys[:limit]], max(0, len(keys) - limit)
 
 
-def classify(marks, need=MIN_GAP_NM, *, historical=False):
-    """Classify measured markers. Only explicit offline historical replay may omit spacing probes."""
+def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None):
+    """Classify measured markers. Only explicit offline historical replay may omit spacing probes.
+    load_box: None (off, the default) or a function rows -> receipt that may turn REAL-CANDIDATE rows into ARTIFACT-L (run())."""
     rows = []
     profiles = {}
     for m in marks:
@@ -378,12 +502,13 @@ def classify(marks, need=MIN_GAP_NM, *, historical=False):
             hit = [d for d in dbox.get((layer, nets[0]), []) if d[0] <= b[0] and b[2] <= d[2] and d[1] <= b[1] and b[3] <= d[3] and (b[1] in (d[1], d[3]) or b[0] in (d[0], d[2]))]
             if hit:
                 r.update(verdict="ARTIFACT-D", why="edge of class-D patch %s" % (hit[0],))
+    receipt = load_box(rows) if load_box is not None else None
     # Stage 1 trims real_first to five rows. Save a separate sample after all reclassifications.
     examples, omitted = _real_examples(rows)
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
     return dict(**({"spacing_probes": profiles} if profiles else {}), report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
-                class_e=cnt["ARTIFACT-E"], real_candidates=cnt["REAL-CANDIDATE"],
+                class_e=cnt["ARTIFACT-E"], **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}), real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
                 real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
                 real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20])
@@ -406,6 +531,38 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
     return True, "router 0 bound by sha, 0 real candidates (class A %s, class B %s)" % (truth.get("class_a"), truth.get("class_b"))
 
 
+def load_box_apply(rows, marks, grid, more):
+    """rows: classify() rows of pass 1 (same order as marks).  Runs the further passes only while a REAL-CANDIDATE near a line of pass 1 is
+    undecided (more(grid) -> raw markers of a pass with that grid), turns the proven ones into ARTIFACT-L and returns the receipt."""
+    passes = [(grid, marks)] if grid else []
+    def cand():
+        return [r for r in rows if r["verdict"] == "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None]
+    verdicts, anomalies = {}, []
+    if grid and any(load_box_dist(r["box"], grid) <= LB_TOL for r in cand()):
+        for num, den in LB_SHIFTS:
+            g = (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
+            passes.append((g, more(g)))
+            verdicts, anomalies = load_box_judge(passes)
+            if anomalies:
+                raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+            if not any(verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL",))[0] == "UNDECIDED" for r in cand()):
+                break
+    before, gone, undecided = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0
+    for r in cand():
+        v, det = verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL", {}))
+        undecided += v == "UNDECIDED"
+        if v == "ARTEFACT":
+            r.update(verdict="ARTIFACT-L", why="load-box line %s nm away in every pass that reports it; a pass with lines >= %d nm away has no %s marker within %d nm (was: %s)"
+                     % (min(d for d, h in zip(det["nm_to_lines"], det["reported"]) if h), _lb_clear(r), r["layer"], LB_NEAR, r["why"][:120]))
+            gone.append(dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], nm_to_lines=det["nm_to_lines"], reported=det["reported"]))
+    return dict(rule="dismiss only within %d nm of a load-box line of every reporting pass AND absent (no marker on the layer within %d nm) in a pass whose lines are >= clearance away"
+                     % (LB_TOL, LB_NEAR),
+                mtsafedist_nm=LB_MT, tol_nm=LB_TOL, near_nm=LB_NEAR, clearance_nm={"M1-M7": LB_CLEAR, "M8/M9/Pad/V8/V9 spacing and cut rules": LB_CLEAR_HI},
+                never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
+                passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
+                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone)
+
+
 def sha256_file(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -417,7 +574,7 @@ def sha256_file(p):
 TIMEOUT_S = int(os.environ.get("OT_DRC_TRUTH_TIMEOUT", "5400"))      # bounded wait of each container step
 
 
-def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None):
+def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None, load_box=None):
     """check_drc + geometry dump + classification of one database.  -> result dict (schema, odb_sha256, the three numbers, tool shas)"""
     odb = Path(odb).resolve()
     sha = sha256_file(odb)
@@ -431,8 +588,15 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         base = list(docker) + ["run", "--rm", "--network", "none", "--memory", "%sg" % mem] + user
         mounts = ["-v", "%s:/d:ro" % odb.parent, "-v", "%s:/w" % d]
         timeout = timeout or TIMEOUT_S
-        subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=subprocess.DEVNULL, timeout=timeout)
+        lb = load_box_enabled(load_box)
+        if lb:
+            with open(d / "check.log", "w") as log:
+                subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+        else:
+            subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=subprocess.DEVNULL, timeout=timeout)
         rpt = (d / "c.rpt").read_text()
+        if lb and not report_complete(rpt):
+            raise ValueError("pass 1 report is cut short (last entry incomplete): nothing counted")
         marks = parse_report(rpt)
         if marks:
             (d / "c.rpt").write_text(rpt)
@@ -443,7 +607,41 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
                                                    for raw, item in zip(marks, measured)):
                 raise ValueError("raw DRC markers and geometry report disagree")
             marks = measured
-    res = classify(marks)
+
+        def more(grid):
+            """one more pass: private copy with the gcell origin at grid, guides cleared, metal untouched -> its raw markers"""
+            n = "lb_%d_%d" % (grid[0], grid[2])
+            (d / (n + ".py")).write_text(LB_REGRID)
+            (d / (n + ".tcl")).write_text("read_db /w/%s.odb\ndrt::check_drc -output_file /w/%s.rpt\n" % (n, n))
+            env = ["-e", "ODB=/d/%s" % odb.name, "-e", "OUT=/w/%s.odb" % n] + [x for k, v in zip(("X0", "SX", "Y0", "SY"), grid) for x in ("-e", "%s=%d" % (k, v))]
+            try:
+                subprocess.check_call(base + mounts + env + [image, OR, "-python", "-no_init", "-exit", "/w/%s.py" % n], stdout=subprocess.DEVNULL, timeout=timeout)
+                with open(d / (n + ".log"), "w") as log:
+                    subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/%s.tcl" % n], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+                text = (d / (n + ".log")).read_text()
+                got = parse_grid(text)
+                if got != tuple(grid):
+                    raise ValueError("load-box pass ran on grid %s, wanted %s" % (got, tuple(grid)))
+                if not shapes or parse_shapes(text) != shapes:   # proof that the moved pass loaded the same metal as pass 1
+                    raise ValueError("load-box pass %s did not load the same shapes as pass 1 (%d layer counts against %d)"
+                                     % (n, len(parse_shapes(text)), len(shapes)))
+                rtext = (d / (n + ".rpt")).read_text()
+                if not report_complete(rtext):
+                    raise ValueError("load-box pass %s report is cut short (last entry incomplete)" % n)
+                return parse_report(rtext)
+            finally:
+                (d / (n + ".odb")).unlink(missing_ok=True)
+
+        dismiss = None
+        if lb:
+            grid = parse_grid((d / "check.log").read_text()) if marks else None
+            shapes = parse_shapes((d / "check.log").read_text())
+            if marks and grid is None:
+                raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
+            dismiss = lambda rows: load_box_apply(rows, marks, grid, more)       # noqa: E731
+        res = classify(marks, load_box=dismiss)
+        if lb and sha256_file(odb) != sha:
+            raise ValueError("the database changed while it was checked")
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
@@ -459,10 +657,24 @@ def main(argv=None):
     ap.add_argument("--work", help="scratch directory (default: next to the database)")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
+    if load_box_enabled():
+        try:
+            r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
+        except LoadBoxStop as exc:
+            print("DRC_TRUTH STOP %s" % exc)
+            return 2
+        except (subprocess.SubprocessError, OSError, ValueError) as exc:
+            step = ""
+            if isinstance(exc, subprocess.CalledProcessError):      # step and exit status first, the command line after
+                step = "step %s exit %s: " % (Path(str(exc.cmd[-1])).name if exc.cmd else "?", exc.returncode)
+            print("DRC_TRUTH FAILED %s: %s%s" % (type(exc).__name__, step, str(exc)[-300:] if step else str(exc)[:300]))
+            return 3
+    else:
+        r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
-    print("DRC_TRUTH markers %d class_a %d class_b %d real %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"], r["real_candidates"], r["odb_sha256"][:12]))
+    print("DRC_TRUTH markers %d class_a %d class_b %d %sreal %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"],
+          ("class_l %d " % r["class_l"]) if "class_l" in r else "", r["real_candidates"], r["odb_sha256"][:12]))
     return 0 if r["real_candidates"] == 0 else 1
 
 

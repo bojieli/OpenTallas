@@ -322,14 +322,27 @@ def _pack(rows, P, gap, grid=0.0):
         moving = [r for r in lst if r["status"] not in ("RIGID",) and not r["status"].startswith("KEEP-")]
         # windows that stay are obstacles; two KEEP windows kept in DIFFERENT frames (one end each) can land on each
         # other: RIGID first, then KEEP in old order, and a KEEP window that clashes with one already kept slides
+        # a window that shared its place with a neighbour ALREADY in the plan given (a lane seated inside a wide
+        # bundle window on the same face) and moved by the same amount as that neighbour is not a new clash: the
+        # built block has its pin there, sliding it re-pins a routed type for nothing (S81 B5a 12-22: 5 ports of 4
+        # counted types slid up to 2480 um)
         fixed = []
+        kept = []       # (new window, old window) of the windows that stay
+
+        def shared_before(r, t_new, t_old):
+            oa, ob = r["old"]
+            return (oa < t_old[1] + gap - 0.1 and ob > t_old[0] - gap + 0.1
+                    and abs((r["new"][0] - oa) - (t_new[0] - t_old[0])) <= EPS)
+
         for r in sorted((r for r in lst if r not in moving), key=lambda r: (r["status"] != "RIGID", r["old"][0])):
             a, b = r["new"]
-            if r["status"] != "RIGID" and any(a < t[1] + gap - 0.1 and b > t[0] - gap + 0.1 for t in fixed):
+            if r["status"] != "RIGID" and any(a < tn[1] + gap - 0.1 and b > tn[0] - gap + 0.1
+                                              and not shared_before(r, tn, to) for tn, to in kept):
                 r["status"] = "SLIDE"
                 moving.append(r)
             else:
                 fixed.append((a, b))
+                kept.append(((a, b), tuple(r["old"])))
         fixed.sort()
         if not moving:
             continue

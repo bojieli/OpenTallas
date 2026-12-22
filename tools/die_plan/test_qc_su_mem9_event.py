@@ -36,3 +36,11 @@ def test_non_uniform_refused(tmp_path):
     d["latency"]["lanes"]["sl_E1_su_c__x_su_c_su_l1_p1"]["cycles"] = 7
     with pytest.raises(SystemExit):
         run(tmp_path, d)
+
+
+def test_event_sets_the_core_specific_landing_row_on_every_lane_group():
+    import json, qc_su_mem9_event as E
+    d={"partition_types":{"t":{"hard_cores":[dict(module=f"qfd_qc_su_lane_w_l{k}",inst=f"u_lane{k}",bound_group=dict(
+        kind="exact_post_bind_group",memory_alignment=3,kv_wr_pipe=1)) for k in range(8)]}}}
+    E.apply(d,9)
+    assert {h["bound_group"]["sync_landing"] for h in d["partition_types"]["t"]["hard_cores"]}=={1}

@@ -87,13 +87,14 @@ def test_start_pad_and_total_pad_abort(tmp_path, monkeypatch):
     assert rc == 2 and "abort" in h[-1] and "leaf pad" in h[-1]["abort"]
 
 
-def test_route_step_combo_and_overflow(tmp_path):
+def test_route_step_combo_and_overflow(tmp_path, monkeypatch):
     import dieclock_route_step as RS
     log = tmp_path / "g.log"
     log.write_text("Layer Resource Demand Usage (%) Max H / Max V / Total Congestion\n"
                    "Total        1379710619       4847160            0.35%             0 /  2 /  2\n")
     assert RS.overflow(log) == [0, 2, 2]
     K, C, O = tmp_path / "kit", tmp_path / "clk", tmp_path / "o"
+    monkeypatch.setenv("TAP_WAIVE", "t_x")      # the synthetic tree port is no t_<instance>__<pin> tap: waived by name
     (K / "grt").mkdir(parents=True)
     C.mkdir()
     (K / "grt" / "route.v").write_text("module die_route (a, b);\n  input a;\n  output b;\n  assign b = a;\nendmodule\n")

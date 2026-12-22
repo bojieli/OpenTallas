@@ -313,8 +313,13 @@ def _matches_or_false(P, raw, tn):
 
 
 def S_reset_cache(P):
-    """drop the per-plan reset-tree memo and the taps per-type memo (both key on the plan object / type name)"""
+    """drop the per-plan reset-tree memo and the taps per-type memo (both key on the plan object / type name), and the plan's for_type digest memo (reset_tree._xp_key).
+    LIMIT: the digests are memoised for speed, so a plan whose raw is edited IN PLACE without a call to this function is still served the process cache entry of its
+    state before the edit (result or covered-tap error); every in-place editor of a plan must call it."""
     P.__dict__.pop("_reset_tree_cache", None)
+    # the process-wide for_type cache (reset_tree._XP_TREES) is keyed by digests memoised ON the plan; the taps / cores just edited are in those digests, so a stale memo served the
+    # result (or the covered-tap error) of the plan before the edit (KV-PV-REBUILD 12-22: a tap moved off a core still raised "covered")
+    P.__dict__.pop("_xp_digests", None)
     getattr(taps, "_CACHE", {}).clear()
     import reset_tree as RT
     getattr(RT, "_TAPS", {}).clear()      # reset_tree memoises the geometry-only tap read per (plan, type)

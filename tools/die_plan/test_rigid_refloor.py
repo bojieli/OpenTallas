@@ -276,6 +276,32 @@ def test_relayer_refuses_follow_pin_layers():
         RR.relayer(_lane_plan(), {"p0": ["M6", "M4", "M2"]})
 
 
+def test_kept_window_that_shared_its_place_in_the_given_plan_is_not_slid():
+    """S81 B5a 12-22: a lane window lies inside a wide bundle window of the same seam in the plan itself; both are
+    kept in the routed block's frame and move by the same amount, so the lane must stay where the block has its
+    pin. A kept window that lands on another one only AFTER the move (different shifts) still slides."""
+    class _P:
+        ports = {k: dict(src=dict(part="A"), dst=dict(part="B")) for k in ("wide", "lane", "edge", "other")}
+    mk = lambda i, o, n, st="KEEP-A": dict(id=i, ends=["A", "B"], face="E", status=st, old=o, new=n,  # noqa: E731
+                                           lo=0.0, hi=9000.0)
+    rows = [mk("wide", [4320.0, 4709.66], [4752.0, 5141.66]),         # +432
+            mk("lane", [4328.64, 4407.7], [4760.64, 4839.7]),         # inside "wide", +432 as well
+            mk("edge", [4709.66, 4800.0], [5141.66, 5232.0])]         # touched "wide" with 0 gap, +432
+    RR._pack(rows, _P(), 1.2)
+    assert [r["status"] for r in rows] == ["KEEP-A"] * 3
+    assert rows[1]["new"] == [4760.64, 4839.7] and rows[2]["new"] == [5141.66, 5232.0]
+    # control: the same landing place, but the two were apart before the move -> a real clash, it slides
+    rows = [mk("wide", [4320.0, 4709.66], [4752.0, 5141.66]),
+            mk("other", [4900.0, 4979.06], [4760.64, 4839.7])]
+    RR._pack(rows, _P(), 1.2)
+    assert rows[1]["status"] == "SLIDE" and rows[1]["new"][0] >= 5141.66 + 1.1
+    # control: shared before, but the neighbour moved by another amount -> the old relation is gone, it slides
+    rows = [mk("wide", [4320.0, 4709.66], [4752.0, 5141.66]),
+            mk("lane", [4328.64, 4407.7], [4770.0, 4849.06])]
+    RR._pack(rows, _P(), 1.2)
+    assert rows[1]["status"] == "SLIDE"
+
+
 def test_two_kept_windows_from_different_frames_do_not_overlap():
     raw = _lane_plan()
     raw["ports"] += [

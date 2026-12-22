@@ -110,7 +110,22 @@ def endpoint_taps(P, pr, side, candidates):
     return sorted((t for t in candidates if t['port'] in selected),key=lambda t:t['port'])
 
 
-def analyse(plan, tree, arr, CA, T, corner, core_lat, budget, droop, port_taps=False, cls="A", port_ids=None):
+def load_part_region(path):
+    """{partition: region} of a regions.json ({"part_region": {...}} or a bare map); a non-string value is an error"""
+    m = json.loads(Path(path).read_text())
+    m = m.get("part_region", m)
+    bad = [k for k, v in m.items() if not isinstance(v, str)]
+    if bad:
+        raise ValueError(f"{path}: part_region has non-string regions for {bad[:3]}")
+    return m
+
+
+def analyse(plan, tree, arr, CA, T, corner, core_lat, budget, droop, port_taps=False, cls="A", port_ids=None, part_region=None):
+    """part_region ({partition: region}, regions.json): rows are keyed by the DECLARED region of each partition (src/dst = region, src_part/dst_part =
+    the partitions), as the bind keys its crossings; a crossing inside one region is not a crossing (dropped, counted in analyse.dropped_same_region).
+    A partition with a tap but no region raises (fail closed).  None: rows keyed by partition (legacy, finer than the declaration where a region
+    holds several partitions)."""
+    dropped = analyse.dropped_same_region = 0
     tap_of = {}
     for tap in tree['taps']:
         tap_of.setdefault(tap['part'],[]).append(tap)
@@ -129,6 +144,13 @@ def analyse(plan, tree, arr, CA, T, corner, core_lat, budget, droop, port_taps=F
         s, d = pr["src"]["part"], pr["dst"]["part"]
         if s not in tap_of or d not in tap_of:
             continue
+        if part_region is not None:
+            lost = [x for x in (s, d) if x not in part_region]
+            if lost:
+                raise ValueError(f"part_region has no region for partition {lost[0]} (port {pr['id']})")
+            if part_region[s] == part_region[d]:
+                dropped += 1
+                continue
         selected = []
         for side,part in (('src',s),('dst',d)):
             if port_taps:
@@ -180,11 +202,14 @@ def analyse(plan, tree, arr, CA, T, corner, core_lat, budget, droop, port_taps=F
         anchor['unshared_b_ps'] = max(r['unshared_b_ps'] for r in pair_rows)
         anchor['tap_src'] = [t['port'] for t in selected[0]]
         anchor['tap_dst'] = [t['port'] for t in selected[1]]
-        if port_ids is not None:
+        if port_ids is not None or part_region is not None:
             anchor["src_part"], anchor["dst_part"] = s, d
+        if part_region is not None:
+            anchor["src"], anchor["dst"] = part_region[s], part_region[d]
         anchor['tap_pairs'] = len(pair_rows)
         anchor['lcas'] = sorted({r['lca'] for r in pair_rows})
         rows.append(anchor)
+    analyse.dropped_same_region = dropped
     return rows
 
 
@@ -208,6 +233,8 @@ def main(argv=None):
                          "the declaration in RUN/clk/tree.json meta clock_cell (die_trial); missing -> FAIL closed "
                          "(COORD ruling ba28d3143)")
     ap.add_argument("--port-taps",action="store_true",help="use declared endpoint pins and union all nearest-tap pairs; legacy last tap otherwise")
+    ap.add_argument("--part-region", help="regions.json ({part_region: {partition: region}}): key the rows by the declared region (src/dst) with src_part/"
+                    "dst_part kept, as the bind does; same-region ports are not crossings; a partition without region fails closed")
     ap.add_argument("--physical-landings", action="store_true",
                     help="analyse only ports with a declared forwarded clock in the plan")
     a = ap.parse_args(argv)
@@ -232,6 +259,7 @@ def main(argv=None):
             ap.error(str(exc))
         if not port_ids:
             ap.error("physical landing network has no forwarded-clock data ports")
+    PR = load_part_region(a.part_region) if a.part_region else None
     run = Path(a.run)
     tree = json.loads((run / "clk" / "tree.json").read_text())
     cl = dict(kv.split("=") for kv in a.core_lat.split(","))
@@ -260,8 +288,10 @@ def main(argv=None):
         for droop in ("regions", "same"):
             for clat in (float(cl[c]), 0.0):
                 rows = analyse(plan, tree, arr, CA, T, c, clat, a.budget_ps, droop,
-                               port_taps=a.port_taps, cls=cls, port_ids=port_ids)
+                               port_taps=a.port_taps, cls=cls, port_ids=port_ids, part_region=PR)
                 rows.sort(key=lambda r: r["margin_ps"])
+                if PR is not None:
+                    out["part_region"] = dict(file=str(a.part_region), dropped_same_region=analyse.dropped_same_region)
                 key = f"{c}_droop-{droop}_corelat{clat:g}"
                 out["corners"][key] = dict(crossings=len(rows), worst_margin_ps=rows[0]["margin_ps"],
                                            nominal_worst_abs_d_ps=max(abs(r["d_ps"]) for r in rows),
