@@ -48,8 +48,8 @@ def allow_of(p, key):
         f = os.path.join(d, w.PLATEAU_ALLOW)
         if os.path.isfile(f):
             try:
-                u = str(json.load(open(f)).get("unit") or "")
-            except (OSError, ValueError, AttributeError):
+                u = str(json.loads((w.read_small_regular(f) or b"{}").decode()).get("unit") or "")
+            except Exception:
                 return None, None
             return (d, u) if u and (u in p or u in key) else (None, None)
         d = os.path.dirname(d)
