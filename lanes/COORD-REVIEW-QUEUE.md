@@ -89834,3 +89834,4 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
 - OPS-LANE 00:07 PST trend: epyc10 scratch2 645161 MB (floor 50 GB), epyc14 scratch2 805211 MB (floor 150 GB).
 - OPS-LANE 00:07 PST trend: intel3 scratch2 568039 MB.
 - 2026-12-22 00:09 PST 23:05 hourly: signed any plan 641 | current 503 (was 641/503 at 22:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-22 00:10 PST FLEET epyc8 disk 00:10 PST: 98% used, 220 GB free
