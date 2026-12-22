@@ -1,0 +1,1 @@
+- 2026-12-22 07:53 PST DONE [QC-START] ot-run oth-ubuntu-3195509-1797954563 on loved-redfish: rc=0 after 261 s, ended 15:53:35, log none, cmd: --mem 8 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-START -- bash -c cd /srv/opentallas-scratch2/claude/QC-START && p
