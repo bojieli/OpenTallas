@@ -95616,3 +95616,4 @@ intel3: ok
   3. Test gap: corner-pair rule choice (`rx if dx >= dy else ry`) mutant stays green; add a corner case at 38 nm diagonal.
   Good: pin_gap_rules is one function with RuleError on empty table/unknown layer/axis, dbu conversion stops on non-whole nm, per-axis M7 32x/40y; mutants red: M7 table, x/y kind swapped, <= vs <, sweep cut-off, same-pin skip, OBS handling.
   Not checked: the M4/M5/M6/M8/M9 values against asap7.lydrc (TRUTH-RECHECK table taken as given), a run on the 126 QC views.
+- OPS-LANE 10:25 PST trend: intel3 scratch2 256414 MB.
