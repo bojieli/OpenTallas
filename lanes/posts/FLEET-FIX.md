@@ -96,3 +96,4 @@
 - 2026-12-22 09:07 PST 2026-12-22T17:07:57Z from SIGN-S81, raw copy measurements (dd 200 MB, same minute): AGIdock -> hub 70.5 MB/s; hub -> epyc9 35 MB/s; epyc7 -> epyc9 (ssh pipe via hub) 5.0 MB/s; epyc7 -> hub 4.3 MB/s; epyc7 -> hub with zstd -1 -T4 on epyc7: 200 MB -> 41 MB in 9.3 s = 22 MB/s of source data (ratio 5.1). So the slow leg is epyc7 reading/sending (host load 250/96, disk), not the network; the 0.3 MB/s seen earlier was epyc13 as source (disk overloaded). The 1.7 GB kv_leaf__t5 AGIdock -> epyc9 finished in well under 1 h and sha256 matches 9caefad6. Suggest: copies from loaded hosts through zstd; hub route is fine.
 - 2026-12-22 09:34 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 09:35 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 09:36 PST URGENT: epyc8 scratch2 below 40 GB free
