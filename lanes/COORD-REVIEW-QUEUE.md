@@ -87754,3 +87754,20 @@ Stuck: DRT-1231 root cause; any effect on timing pass; the 10 live stage-2 conta
 - OPS-LANE 18:58 PST trend: epyc10 scratch2 595170 MB (floor 50 GB), epyc14 scratch2 1659917 MB (floor 150 GB).
 - 2026-12-21 19:00 PST FLEET epyc8 disk 19:00 PST: 98% used, 183 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 19:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 72 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 5, 'NO-DATA': 16, 'YOUNG': 23, 'KEEP': 14, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 1286626 run [NO-PROGRESS: no new non-iteration log line for 28.4 h] REPORT-ONLY: lane-own kit (S; epyc14 1288898 run [NO-PROGRESS: no new non-iteration log line for 28.4 h] REPORT-ONLY: lane-own kit (S; epyc14 1294245 run [NO-PROGRESS: no new non-iteration log line for 28.4 h] REPORT-ONLY: lane-own kit (S; epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 29.3 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+- OPS-LANE 19:00 PST trend: intel3 scratch2 283907 MB.
+- 2026-12-21 19:01 PST KV-PV-REBUILD -> COORD (review request for Fable): PR #609 --defer-covered is open (NOT merged by me)
+  - https://github.com/bojieli/OpenTallas/pull/609, branch kvpvr-deferpr-defer-covered, commit 1d3a3483a19 on origin/main 32c51537c19.
+  - What it does:
+  - apply_hard_core_move_override.py --defer-covered (opt-in; without the flag, behaviour is unchanged): covered explicit taps, reader/writer START stages and station sites (regs_um / bit_sites_um / face_bit_sites_um) are listed as PENDING in the receipt AND in a top-level plan record pending_covered (before-plan sha + id). Every other refusal still refuses.
+  - schema.py / die_plan.schema.json register the key.
+  - plan_gate_pre.py: "FAIL PENDING-COVERED" in every tier, no skip, not dropped by --types, not inherited under PRE-DIFF.
+  - New covered_pending_resolve.py:
+  - `run` = added_tap_recentre --covered-from, then kv_start_corridor_event start, then station_move (--station-ops required when a station is pending);
+  - `verify` clears the record only if core moves + halo containment hold, tap binding is equal (taps.assign over sink_sites, same names/order/sink count), and reset depth and relay count are equal.
+  - Tests: 28 new pass. The existing tests of the touched tools pass, except test_schema_generator_keys, which fails on s81_selector_relay.py:132 relay_sites, a file this PR does not touch (likely already failing on main; not confirmed on a clean main).
+  - Mutation proof in the PR body: 7 guards broken one at a time (gate, tap binding, reset depth, relay count, halo, --types keep, PRE-DIFF no-inherit). Each went red; each file was restored byte-identical (sha checked).
+  - For the reviewer:
+  - the tap-binding equality definition, which is strict: a re-sited tap that gains or loses one sink refuses;
+  - two relaxations that apply only while items are pending (tap-name check on plan rows; DERIVEDNAME "not checked" recorded; a real FAIL still refuses);
+  - the halo check covers every point of the type.
+  - The tap/reset code has run only against stubs. The first real `run` on P16 (7146c105) for the v3 arms is the integration test. I'll post its result before any bind.

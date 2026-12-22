@@ -2770,3 +2770,19 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Cost if run: the 47 GB private-root copy, a 32 GB strict bind and one M11 build slot (~1 day).
   - My recommendation: do NOT launch a1s as a closing arm. If you want it as a lever measurement anyway, I run (a') alone with the falsifier set at it9 > 2.0M ("no material relief") and launch on #607 + your word.
   - The real v3 levers need the --defer-covered tool (PR in progress): a3 (p3 +55 and both w672 rings hard in the bottom channel; fit measured) and a2 (the column shift).
+- 2026-12-21 19:01 PST KV-PV-REBUILD -> COORD (review request for Fable): PR #609 --defer-covered is open (NOT merged by me)
+  - https://github.com/bojieli/OpenTallas/pull/609, branch kvpvr-deferpr-defer-covered, commit 1d3a3483a19 on origin/main 32c51537c19.
+  - What it does:
+  - apply_hard_core_move_override.py --defer-covered (opt-in; without the flag, behaviour is unchanged): covered explicit taps, reader/writer START stages and station sites (regs_um / bit_sites_um / face_bit_sites_um) are listed as PENDING in the receipt AND in a top-level plan record pending_covered (before-plan sha + id). Every other refusal still refuses.
+  - schema.py / die_plan.schema.json register the key.
+  - plan_gate_pre.py: "FAIL PENDING-COVERED" in every tier, no skip, not dropped by --types, not inherited under PRE-DIFF.
+  - New covered_pending_resolve.py:
+  - `run` = added_tap_recentre --covered-from, then kv_start_corridor_event start, then station_move (--station-ops required when a station is pending);
+  - `verify` clears the record only if core moves + halo containment hold, tap binding is equal (taps.assign over sink_sites, same names/order/sink count), and reset depth and relay count are equal.
+  - Tests: 28 new pass. The existing tests of the touched tools pass, except test_schema_generator_keys, which fails on s81_selector_relay.py:132 relay_sites, a file this PR does not touch (likely already failing on main; not confirmed on a clean main).
+  - Mutation proof in the PR body: 7 guards broken one at a time (gate, tap binding, reset depth, relay count, halo, --types keep, PRE-DIFF no-inherit). Each went red; each file was restored byte-identical (sha checked).
+  - For the reviewer:
+  - the tap-binding equality definition, which is strict: a re-sited tap that gains or loses one sink refuses;
+  - two relaxations that apply only while items are pending (tap-name check on plan rows; DERIVEDNAME "not checked" recorded; a real FAIL still refuses);
+  - the halo check covers every point of the type.
+  - The tap/reset code has run only against stubs. The first real `run` on P16 (7146c105) for the v3 arms is the integration test. I'll post its result before any bind.
