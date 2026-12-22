@@ -223,3 +223,19 @@ def test_a_probe_only_bind_lists_many_types_but_holds_rtl_for_a_few_the_rest_are
     line = [x for x in f if x.startswith("LIST RESETID")][0]
     assert "holds no RTL 400" in line and "capture error 0" in line and "solved 1" in line
     assert "FAIL RESETID" in "".join(G.check_resetid(str(tmp_path), plan, out, solve_fn=solver(copy.deepcopy(CAPTURED), copy.deepcopy(SOLVED_MOVED))))   # the one type with RTL is still judged
+
+
+def test_check_resetid_judges_only_the_scoped_types(tmp_path, monkeypatch):
+    plan, out = plan_and_bind(tmp_path)
+    raw = json.loads(Path(plan).read_text())
+    raw["partition_types"]["other"] = dict(raw["partition_types"][TN])
+    Path(plan).write_text(json.dumps(raw))
+    rp = Path(out) / "bind_report.json"
+    rp.write_text(json.dumps({"types": {TN: {"module": "w_t9"}, "other": {"module": "w_t9"}}}))
+    with_source(monkeypatch)
+    seen = []
+    f = G.check_resetid(str(tmp_path), plan, out, solve_fn=lambda tn, src: seen.append(tn) or (copy.deepcopy(CAPTURED), copy.deepcopy(CAPTURED), None), only_types={TN})
+    assert seen == [TN] and "scoped out 1" in [x for x in f if x.startswith("LIST")][0] and "solved 1" in [x for x in f if x.startswith("LIST")][0]
+    seen.clear()
+    G.check_resetid(str(tmp_path), plan, out, solve_fn=lambda tn, src: seen.append(tn) or (copy.deepcopy(CAPTURED), copy.deepcopy(CAPTURED), None))
+    assert sorted(seen) == [TN, "other"]                                                # no scope (the row gate): the whole die

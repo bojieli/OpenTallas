@@ -2580,12 +2580,13 @@ def _diff_keys(a, b, pre=""):
     return [] if a == b else [pre or "."]
 
 
-def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
+def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None, only_types=None):
     """RESETID 12-21 (COORD, S81 t9 D3): the generator refuses a kit whose captured bound reset tree is not the tree the tools solve on the plan
     (gen_phys.install_bound_native_reset -> RESET_IDENTITY: 'captured 771 relays, solved 764'); a region move changes the relay solve, and no plan class ran
     that solve, so every moved plan could pass the gate and die at gen hours later.  This class calls the generator's own function
     (gen_phys.bound_reset_identity, same cap rule, same condition: only a type whose plan collector_tree differs from the captured tree is solved)
     on every non-hard type the bind OUT (--elab-dir) emitted a native reset for.  A mismatch is FAIL RESETID naming the first changed relay.
+    only_types: a set of type names; only those are judged (private-spec: ONE item = one type, as the generator checks; the whole die costs 4.6 min and 2 GB on S81, one type about 30 s).
     No --elab-dir / no readable bind OUT: WARN RESETID not checked (never a silent pass)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     raw = raw or _load(plan)
@@ -2599,10 +2600,13 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
     import bound_reset_contract as BRC
     import gen_phys
     findings, skipped = [], []
-    n = dict(solved=0, same=0, hard=0, not_emitted=0, no_receipt=0, no_rtl=0)
+    n = dict(solved=0, same=0, hard=0, not_emitted=0, no_receipt=0, no_rtl=0, scoped_out=0)
     if rep.get("errors") or rep.get("n_errors"):
         findings.append("WARN RESETID bind OUT has errors (bind_report.json): its captured trees may be incomplete; the types it did emit are judged")
     for tn, ty in sorted((raw.get("partition_types") or {}).items()):
+        if only_types is not None and tn not in only_types:
+            n["scoped_out"] += 1
+            continue
         if not isinstance(ty, dict) or ty.get("hard"):
             n["hard"] += 1
             continue
@@ -2646,8 +2650,8 @@ def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
             why += f"; first changed relay {fr.get('name')}: captured kind {a.get('kind')} xy {a.get('xy')}, solved kind {b.get('kind')} xy {b.get('xy')}"
         findings.append(f"FAIL RESETID {tn}: the captured bound reset tree is not the tree solved on this plan ({why}); the generator stops at RESET_IDENTITY -- re-solve and "
                         f"republish the reset rows with the plan (retap.py --republish-reset) before it is called READY")
-    findings.append("LIST RESETID solved %d, plan tree = captured %d, no receipt %d, bind lists the type but holds no RTL %d, not emitted by the bind %d, hard %d, capture error %d (the generator's RESET_IDENTITY solve ran on the first number only)"
-                    % (n["solved"], n["same"], n["no_receipt"], n["no_rtl"], n["not_emitted"], n["hard"], len(skipped)))
+    findings.append("LIST RESETID solved %d, plan tree = captured %d, no receipt %d, bind lists the type but holds no RTL %d, not emitted by the bind %d, hard %d, scoped out %d, capture error %d (the generator's RESET_IDENTITY solve ran on the first number only)"
+                    % (n["solved"], n["same"], n["no_receipt"], n["no_rtl"], n["not_emitted"], n["hard"], n["scoped_out"], len(skipped)))
     if skipped:
         findings.append(f"WARN RESETID not checked for {len(skipped)} type(s): {', '.join(skipped[:4])}")
     return findings

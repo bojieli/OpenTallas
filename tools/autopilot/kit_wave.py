@@ -11335,11 +11335,16 @@ def bind_resetid_refusal(sp, bind_out, check=None):
             _m = _iu.module_from_spec(_sp)
             _sp.loader.exec_module(_m)
             check = _m.check_resetid
-        found = check(src, str(pf), str(p))
+        item, kind = sp.get("item"), sp.get("kind", "type")
+        if kind != "type" or not item:
+            return "", ["WARN RESETID not checked: the spec item is not a type (the generator's RESET_IDENTITY decides)"]
+        found = check(src, str(pf), str(p), only_types={str(item)})         # ONE item = one type: the whole die would cost 4.6 min / 2 GB on S81, the type about 30 s
     except Exception as e:  # noqa: BLE001 - a checker fault never blocks the spec; the generator still decides
         return "", [f"WARN RESETID not checked: {type(e).__name__}: {str(e)[:160]}"]
-    fails = [x for x in found if x.startswith("FAIL RESETID ")]
-    warns = [x for x in found if x.startswith(("WARN RESETID", "FAIL RESETID-UNCHECKED"))]
+    unsolved = [x for x in found if x.startswith("FAIL RESETID ") and "(solve error" in x]       # the solve itself could not run (non-local tree, a pin table the tools cannot resolve): not a mismatch
+    fails = [x for x in found if x.startswith("FAIL RESETID ") and x not in unsolved]
+    warns = [x for x in found if x.startswith(("WARN RESETID", "FAIL RESETID-UNCHECKED"))] + [
+        "WARN RESETID not checked: " + x[len("FAIL RESETID "):] for x in unsolved]
     if fails:
         return ("RESETID: " + fails[0][len("FAIL RESETID "):] + (f" (+{len(fails) - 1} more type(s))" if len(fails) > 1 else "")
                 + "; bind the plan strictly and pass that dir as --bind-out, or pass --plan <the plan this bind was made from>"), warns
