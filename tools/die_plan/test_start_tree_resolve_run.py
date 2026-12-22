@@ -1,0 +1,171 @@
+"""S81-START-PROVIDER (12-22): run() of start_tree_resolve end to end on the small ring fixture.  PR-REVIEW found nine
+guards of run() / network() that could be removed without any test turning red; each test below names its guard and
+was checked by breaking that guard in the source (the mutant must fail the test)."""
+import argparse
+import json
+from pathlib import Path
+
+import pytest
+
+import landing_route as LR
+import schema
+import start_provider_plan as SP
+import start_tree_resolve as R
+from test_start_tree_resolve_ring import FakePlan, PINS, side
+
+
+class RunPlan(FakePlan):
+    def __init__(self, uses):
+        super().__init__(uses)
+        self.parts = {'grid': dict(type='g', origin_um=(0.0, -50.0))}
+        self.types = {'g': dict(outline_um=(5000.0, 100.0))}
+
+    def to_type(self, name, xy):
+        return tuple(xy)
+
+
+def arrival_doc(slope=0.05):
+    taps = []
+    for i in range(0, 4001, 50):
+        t = 100 + slope * i
+        taps.append(dict(part='grid', xy_um=[i, 0], late_ps=t, fall_late_ps=t, port=f'g{i}'))
+    for n, p in PINS.items():
+        t = 100 + slope * p[0]
+        taps.append(dict(part=n, xy_um=list(p), late_ps=t, fall_late_ps=t, port=f't_{n}'))
+    return dict(taps=taps)
+
+
+def leaf_tree(xs):
+    """a die clock tree whose leaf nodes sit on the strip at the given x"""
+    nodes = {str(i): dict(x=float(x), y=0.0, kids=[]) for i, x in enumerate(xs)}
+    return dict(nodes=nodes, taps=[dict(node=i, part='grid', tap='clk', xy=[x, 0]) for i, x in enumerate(xs)])
+
+
+@pytest.fixture
+def env(monkeypatch, tmp_path):
+    s = side()
+    A, _ = R.ring_origins(s)
+    ex = [('a', f'rst_o_{i}', (i * 100.0, 5.0), 3 + i) for i in range(41)]
+    nets = {(p, q): f'rstw_{p}_{q}' for p, q, _, _ in ex}
+    uses = [dict(part=q, pin='cland_tstart_in', net='pst_' + q) for q in sorted(PINS)]
+    P = RunPlan(uses)
+    raw = dict(clock=dict(landing_network=dict(start_tree=dict(uses=uses, open=[]))))
+    monkeypatch.setattr(schema, 'load', lambda path: json.loads(json.dumps(raw)))
+    monkeypatch.setattr(schema, 'Plan', lambda r, path=None: P)
+    xy = {(p, q): list(c) for p, q, c, _ in ex}
+    monkeypatch.setattr(SP, 'wavefront_pin_rect', lambda P_, part, pin: xy[part, pin] + xy[part, pin])
+    monkeypatch.setattr(SP, 'wavefront_nets', lambda P_: dict(nets))
+    monkeypatch.setattr(R, 'wavefront_exports', lambda P_: ([(p, q, list(c) + list(c), rel) for p, q, c, rel in ex], dict(nets)))
+    monkeypatch.setattr(R, 'SETTLE', 88)
+    (tmp_path / 'side.json').write_text(json.dumps(s))
+    (tmp_path / 'arr.json').write_text(json.dumps(arrival_doc()))
+
+    def go(**kw):
+        a = dict(plan=str(tmp_path / 'plan.json'), sidecar=str(tmp_path / 'side.json'), seed=True, stages=None, arr=[f'TT={tmp_path}/arr.json'],
+                 stage_arr=None, no_sitemap=True, clock_leaves=None, clock_leaf_um=350.0, bays=None, bay_maps=None, keep_sites=None,
+                 crossings=None, out=str(tmp_path / 'out'), origins='ring', reset_source='wavefront', root_settle='sidecar')
+        a.update(kw)
+        rc = R.run(argparse.Namespace(**a))
+        out = Path(a['out'])
+        return rc, json.loads((out / 'report.json').read_text()), json.loads((out / 'start_stages.json').read_text())
+    go.tmp = tmp_path
+    return go
+
+
+def test_run_baseline_ring_wavefront(env):
+    rc, rep, doc = env()
+    assert rc == 0 and rep['origins'] == 'ring' and rep['verify']['origin_errors'] == 0
+    assert rep['root_settle'] == 1245 and doc['root_settle'] == 1245          # --root-settle sidecar reaches the manifest
+    assert rep['clock_leaves'] is None and rep['reset_source'].startswith('die reset wavefront')
+
+
+def test_clock_leaves_apply_to_the_placer_and_the_manifest_is_checked(env):
+    """guards: legal wrapper with --clock-leaves in run(); the far-leaf refusal"""
+    tree = env.tmp / 'leaves.json'
+    tree.write_text(json.dumps(leaf_tree(range(0, 4001, 100))))
+    rc, rep, doc = env(clock_leaves=str(tree))
+    assert rc == 0 and rep['clock_leaves']['beyond'] == 0 and rep['clock_leaves']['leaves'] == 41
+    L = R.ClockLeaves(json.loads(tree.read_text()), 350.0)
+    assert all(L.near(s['clock_pin_xy_um']) for s in doc['stages'])
+
+
+def test_placer_gets_the_clock_leaf_legality(env, monkeypatch):
+    """guard: run() wraps the placer's legal() with ClockLeaves.near when --clock-leaves is given"""
+    tree = env.tmp / 'leaves.json'
+    tree.write_text(json.dumps(leaf_tree(range(0, 1500, 100))))
+    seen = []
+    real = R.Placer
+
+    class Spy(real):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            seen.append(self.legal)
+    monkeypatch.setattr(R, 'Placer', Spy)
+    with pytest.raises(R.ResolveError):                       # leaves cover 1.5 mm of a 3.4 mm die: no site for the far stages
+        env(clock_leaves=str(tree), clock_leaf_um=100.0)
+    assert seen and all(f is not None and f((100.0, 0.0)) and not f((3000.0, 0.0)) for f in seen)
+    seen.clear()
+    env()
+    assert all(f is None for f in seen)                       # no leaves: legality untouched (HEAD path)
+
+
+def test_far_leaf_pins_in_the_manifest_are_refused(env, monkeypatch):
+    """guard: run() refuses a manifest whose clock pin is beyond the leaf limit, whatever the placer did"""
+    tree = env.tmp / 'leaves.json'
+    tree.write_text(json.dumps(leaf_tree(range(0, 4001, 100))))
+    monkeypatch.setattr(R.ClockLeaves, 'far', lambda self, doc: [('s1', 999.0)])
+    with pytest.raises(R.ResolveError, match='more than 350 um from every clock leaf'):
+        env(clock_leaves=str(tree))
+
+
+def test_each_component_gets_its_own_boot_offset(env):
+    """guard: solve() rebases the ring components (RingOrigins.rebase): the offsets are the earliest the tree allows"""
+    rc, rep, doc = env()
+    hist = rep['component_boot_shift_hist']
+    assert sum(hist.values()) == 3 and len(hist) >= 2         # three components (a-b-c, d-e, lone f): more than one offset in use
+    assert min(rep['part_boot_cycle_min_max']) >= 0
+
+
+def test_root_settle_of_the_run_reaches_the_flop_count(env):
+    """guard: flops_of / manifest use the run's SETTLE (sidecar 1245 -> 12 root flops; HEAD default 88 -> fewer)"""
+    rc, rep, doc = env()
+    assert next(s for s in doc['stages'] if s['root'])['flops'] == 12
+    rc, rep, doc = env(root_settle='88', out=str(env.tmp / 'out88'))
+    assert next(s for s in doc['stages'] if s['root'])['flops'] < 12
+
+
+def test_stages_and_seed_are_exclusive(env):
+    """guard: exactly one of --stages / --seed"""
+    with pytest.raises(R.ResolveError, match='exactly one of --stages'):
+        env(seed=True, stages=str(env.tmp / 'side.json'))
+    with pytest.raises(R.ResolveError, match='exactly one of --stages'):
+        env(seed=False, stages=None)
+
+
+def test_root_settle_below_one_is_refused(env):
+    with pytest.raises(R.ResolveError, match='SETTLE must be >= 1'):
+        env(root_settle='0')
+
+
+def test_broken_ring_identity_after_the_solve_fails_the_run(env, monkeypatch):
+    """guard: the result of ring_verify is not ignored"""
+    monkeypatch.setattr(R, 'ring_verify', lambda side, got: ['ab'])
+    with pytest.raises(R.ResolveError, match='break 1 ring identities'):
+        env()
+
+
+def test_wavefront_without_any_output_is_refused(env, monkeypatch):
+    """guard: --reset-source wavefront on a die with no registered wavefront output"""
+    monkeypatch.setattr(R, 'wavefront_exports', lambda P_: ([], {}))
+    with pytest.raises(R.ResolveError, match='no registered wavefront output'):
+        env()
+
+
+def test_wavefront_reset_wire_is_bound_on_the_stage_anchor():
+    """guard: network() keeps the stage's reset wire (rst_i on an existing rstw_* net) in the anchor's bindings"""
+    anchor = dict(stage='s0', reset_wires=dict(rst_i='rstw_a_rst_o_3'))
+    LR._bind_anchor(anchor, dict(start_i='landing_start_s0'))
+    assert anchor['bindings'] == dict(start_i='landing_start_s0', rst_i='rstw_a_rst_o_3') and 'reset_wires' not in anchor
+    plain = dict(stage='s1')
+    LR._bind_anchor(plain, {})
+    assert plain['bindings'] == {}
