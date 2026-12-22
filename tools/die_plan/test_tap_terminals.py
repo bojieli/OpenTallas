@@ -62,3 +62,43 @@ def test_both_production_paths_call_the_shared_join():
     assert "TT.apply(K,rbody,cports,O)" in (here / "mk_combo_kv.py").read_text()
     assert "TT.apply(K, rbody, cports, O)" in (here / "dieclock_route_step.py").read_text()
     assert not (here / "mk_combo.py").exists()                       # no fork
+
+
+def test_core_and_landing_taps_join_clk_c_and_fclk_in():
+    rb = "  ot_core c0 (.a(x));\n  ot_core c1 ();\n"
+    ports = ["t_c0__clk_c0", "t_c0__clk_c1", "t_c1__fclk_in_w", "t_c0__clk_t4"]
+    new, rep = TT.connect(rb, ports, view_pins={"ot_core": {"a", "clk_c0", "clk_c1", "fclk_in_w", "clk_t4"}})
+    for p in ports:
+        inst, pin = TT.TAP.match(p).groups()
+        assert f".{pin}({p})" in new
+    assert rep["taps"] == 4 and rep["connected"] == 4 and rep["t_ports"] == 4
+
+
+def test_a_core_tap_pin_missing_in_the_view_is_an_error():
+    with pytest.raises(TT.MissingTerminal):
+        TT.connect("  ot_core c0 ();\n", ["t_c0__clk_c7"], view_pins={"ot_core": {"clk_c0"}})
+
+
+def test_unmatched_t_port_stops_unless_waived_by_name():
+    with pytest.raises(TT.UnmatchedTap, match="t_st_7"):
+        TT.connect("  ot_x a ();\n", ["t_st_7"])
+    new, rep = TT.connect("  ot_x a ();\n", ["t_st_7"], waive=["t_st_7"])
+    assert rep["waived"] == ["t_st_7"] and rep["taps"] == 0
+
+
+def test_apply_counts_modules_without_a_view_and_strict_errors(tmp_path):
+    rb = "  ot_x a ();\n"
+    TT.apply(str(tmp_path), rb, ["t_a__clk"], str(tmp_path), env={})
+    import json
+    rep = json.loads((tmp_path / "tap_connect.json").read_text())
+    assert rep["modules_without_view"] == ["ot_x"] and rep["n_modules_without_view"] == 1
+    with pytest.raises(TT.MissingTerminal, match="no abstracts"):
+        TT.apply(str(tmp_path), rb, ["t_a__clk"], str(tmp_path), env={"TAP_VIEW_STRICT": "1"})
+    (tmp_path / "abstracts").mkdir(); (tmp_path / "abstracts" / "ot_x.lef").write_text("PIN clk\nEND clk\nOBS\n")
+    TT.apply(str(tmp_path), rb, ["t_a__clk"], str(tmp_path), env={"TAP_VIEW_STRICT": "1"})
+
+
+def test_count_t_ports_is_the_gate_denominator(tmp_path):
+    f = tmp_path / "ctree.v"
+    f.write_text("module ctree (root, t_a__clk, t_a__clk_c0, t_b__fclk_in_x, t_st_1);\n  input root;\nendmodule\n")
+    assert TT.count_t_ports(str(f)) == 4
