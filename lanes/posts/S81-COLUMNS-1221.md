@@ -336,3 +336,15 @@ Proposal (COORD): the two decks one marker class from clean are the next lever, 
 - cl911 2d73098e017e (2 V4.S.1-2-3) and cl574 pv3d0d4d97 (2 V4.S.1-2-3 + 1 SHORT.V4): a rip-only V4 reroute of the 2 to 3 parent via nets (marker box -> net map as done for pv7808008f, core cut obstruction), proposed AFTER p6A shows it converges (p6A: 28 nets, ECO still running, no result yet). These two are Codex private controls (DO_NOT_COUNT, no export), so a pass is a proof for the family, not a count.
 - col_h10_r2 cl8b686b3e, col_h9_r1 pvcb813ee7 (only V4.M5.AUX.2 3), col_h10_r2 pvec003743 / clac068e56 (AUX.2 3 + M4.W.3 1): AUX.2 is a via position and, on pv7808008f, sat on a clock-tree net; the same clock-net question as p6B. Not proposed before p6B reports.
 - Not run: every other deck FAIL has 15 or more blocking markers beyond these; the other 133 of the 214 flat rows have no deck at all.
+
+## S81-COLUMNS 2026-12-22 ~01:05 PST p6A/p6B first launch FAILED at DRT-0155, relaunched
+- Both ECOs ended in about 6 minutes with exit 1: "[ERROR DRT-0155] Guide in net _01196_ uses layer M8 (16) that is outside the allowed routing range [M2 (4), M7 (14)]". The p6 column was routed to M9 (kept nets carry M8 guides) and I had taken the pva2e3974f ECO's M2-M7 cap over unchanged. Cause is my launch setting, not the method; the result is kept in failed1/ (otrun.log). Measured: DRT peak 28.7 GB (declared 64 GB, so the real need on this db is about 29 GB plus margin).
+- Relaunched the same inputs (same db copy sha 1d1dffa020fc, same nets, same obstructions) with routing range M2-M9 (ECO_MAXL=M9): p6A epyc7 oth-ubuntu-37127-1797925965, p6B epyc14 oth-ubuntu-1766945-1797925991 (containers s81columns1221_p6A_eco / _p6B_eco, same names). Prediction and falsifier above unchanged. Both ids go to FLEET-FIX.
+
+## S81-COLUMNS 2026-12-22 ~01:30 PST interim: M11 arms in detailed route (read from out/route.log, not final)
+- Violations at the end of each iteration, M11 arms (armM at the same points: 1908 / 200 / 187 final):
+  - armB11 (armM plan + M11): iteration 10 = 1464, 11 = 875, 12 = 309, 13 = 216, 14 = 155, 15 = 110, 16 = 106, 17 = 104. Registered prediction iteration 10 <= 1200 missed (1464), but at 17 it is already below armM's iteration-24 count of 200.
+  - armV11 (armV plan + M11): iteration 10 = 2971, then 2086, 585, 180, 100, 90, ... and a plateau of 81 to 84 from about iteration 18 to 41 (armV M9 at 24 = 537). Registered prediction 48 <= 60 will be missed unless it drops again; it sits at 81.
+  - armP11 (pin-face + M11): iteration 10 = 2037, 11 = 1618 (slower than armB11 at the same point: 1464, 875); iteration 12 on pending. So the pin-face view change alone does not speed convergence on M11.
+  - armP9 (pin-face, M9): iteration 10 = 2146 (armM 1908), 18 on pending; armW11 iteration 8, no count yet.
+- Reading so far: the M11 layer lever roughly halves the detailed-route residual (about 81 to 104 against armM 187) and gives zero GRT overflow; it does not reach the registered 30 to 40. Final iteration-48 counts, short scan, PG and opens follow when each finishes. M9 arm armW ended at 180 (falsified earlier). Nothing counted.
