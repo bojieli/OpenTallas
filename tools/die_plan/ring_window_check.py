@@ -118,6 +118,67 @@ def classify(depth, k, lag, T, ap, glo=0, ghi=None):
     return r
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# --mode qfd: ot_qfd_land (QC / KV / HBM landing tiles qfd_landh*, qkd_landsh*, hbfd_land*), D = 4, 3-bit tie K.
+# Measured by RTL simulation (iverilog, real ot_qfd_lane_st chain + ot_qfd_land, N frames 4, 5, 6, receiver phase swept 0..16 ns, G, R0, K
+# varied): with L = t_rx(R0) + K_abs*T - t_wr(0)   [t_rx(R0): receiver root edge at which rs rises; t_wr(0): lane write edge at which the
+# write counter leaves 0; K_abs: the intended absolute K = E + G - R0, NOT reduced]  the ring passes iff  -T < L < (D-1)*T  (width D*T,
+# independent of N, K, G, R0).  The tie holds K_abs mod 2D only, and the epoch compare is mod 2D: an L inside the window shifted by any
+# multiple of 2D*T reads the wrong word set with NO fault (silent, constant age -8 edges); other out-of-window L raise the sticky fault
+# only after warm-up and only if the read slot was written.  So for this cell the static check is the ONLY protection:
+# every OUT is a failure, `fault_visible` merely says whether the chip would have noticed.
+# ---------------------------------------------------------------------------------------------------------------------
+QFD_D = 4
+
+
+def classify_qfd(k_tie, lag, T, ap, depth=QFD_D):
+    r = dict(window=None, cure="-", k_cure=None, L_lo=None, L_hi=None, why="", fault_visible=None)
+
+    def unknown(why):
+        r.update(status="UNKNOWN", why=why)
+        return r
+    if not (isinstance(T, (int, float)) and math.isfinite(T) and T > 0):
+        return unknown("period must be > 0")
+    if not (isinstance(ap, (int, float)) and math.isfinite(ap) and 0 <= ap < T / 4):
+        return unknown("aperture must be in [0, T/4)")
+    if depth != QFD_D:
+        return unknown(f"qfd mode is simulated for D {QFD_D} only (got {depth})")
+    if not (is_int_num(k_tie) and 0 <= k_tie <= 2 * depth - 1):
+        return unknown(f"tie K {k_tie!r} is not a 3-bit value")
+    if not isinstance(lag, dict) or any(lag.get(x) is None for x in ("k_abs", "x_lo", "x_hi")):
+        return unknown("k_abs / x_lo / x_hi missing")
+    ka, xlo, xhi = lag["k_abs"], lag["x_lo"], lag["x_hi"]
+    if not is_int_num(ka):
+        return unknown(f"k_abs {ka!r} is not an integer")
+    ka = int(ka)
+    if (ka - int(k_tie)) % (2 * depth) != 0:
+        return unknown(f"tie K {k_tie} != k_abs {ka} mod {2 * depth}")
+    for nm, v in (("x_lo", xlo), ("x_hi", xhi)):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            return unknown(f"{nm} {v!r} is not a finite number")
+        if abs(v) > (abs(ka) + 4 * depth) * T:
+            return unknown(f"{nm} {v} ps implausible: unit?")
+    if xlo > xhi:
+        return unknown("x_lo > x_hi (swapped bounds)")
+    lo_e, hi_e = -T + ap, (depth - 1) * T - ap
+    r["window"] = [lo_e, hi_e]
+    l_lo, l_hi = ka * T + xlo, ka * T + xhi
+    r.update(L_lo=l_lo, L_hi=l_hi)
+    if lo_e <= l_lo and l_hi <= hi_e:
+        r["status"] = "IN"
+        return r
+    r["status"] = "OUT_LOW" if l_lo < lo_e else "OUT_HIGH"
+    per = 2 * depth * T                                   # alias period: epoch compare is mod 2D
+    r["fault_visible"] = not any(lo_e + m * per - ap <= l_hi and l_lo <= hi_e + m * per + ap for m in range(-8, 9) if m != 0)
+    sh = shift_for(l_lo, l_hi, lo_e, hi_e, T)
+    if sh:
+        s = min(range(sh[0], sh[1] + 1), key=lambda s: (abs(s), s))
+        r.update(cure="K", k_cure=ka + s)                 # absolute K; tie = k_cure mod 2D
+    else:
+        r["cure"] = "NONE"
+    return r
+
+
 def load_rows(path):
     with open(path, newline="") as f:
         rd = csv.DictReader(f, delimiter="\t")
@@ -131,9 +192,16 @@ def num(s):
     return int(s) if isinstance(s, str) and INT.match(s.strip()) else None
 
 
-def run(rows, lag, T, ap):
+def run(rows, lag, T, ap, mode="ring"):
     out = []
     for r in rows:
+        if mode == "qfd":
+            depth, kt = num(r["ring_depth"]), num(r["ring_k"])
+            c = classify_qfd(kt, lag.get(r["port"]), T, ap, depth) if depth is not None and kt is not None else dict(
+                status="UNKNOWN", L_lo=None, L_hi=None, window=None, cure="-", k_cure=None, why="depth / tie K not integers")
+            c.update(port=r["port"], depth=depth, k=kt)
+            out.append(c)
+            continue
         depth, k = num(r["ring_depth"]), num(r["ring_k"])
         glo = num(r["guard_lo"]) if r.get("guard_lo") not in (None, "") else 0
         ghi = num(r["guard_hi"]) if r.get("guard_hi") not in (None, "") else depth
@@ -154,6 +222,8 @@ def main(argv=None):
     ap_.add_argument("--lag", required=True)
     ap_.add_argument("--expect-count", type=int, required=True, help="the die's crossing count")
     ap_.add_argument("--aperture-ps", type=float, default=None, help="default T/8 (plan)")
+    ap_.add_argument("--mode", choices=("ring", "qfd"), default="ring",
+                     help="ring = ot_dp_clk_landing_cas; qfd = ot_qfd_land (lag json per port: k_abs, x_lo, x_hi)")
     ap_.add_argument("--csv")
     a = ap_.parse_args(argv)
     try:
@@ -168,7 +238,7 @@ def main(argv=None):
     lag = lagdoc["ports"]
     T = a.period_ps
     ap = a.aperture_ps if a.aperture_ps is not None else T / 8
-    res = run(rows, lag, T, ap)
+    res = run(rows, lag, T, ap, a.mode)
     cnt = {}
     for x in res:
         cnt[x["status"]] = cnt.get(x["status"], 0) + 1

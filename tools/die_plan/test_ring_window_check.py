@@ -101,6 +101,60 @@ class Cure(unittest.TestCase):
         self.assertEqual(c(4, r["k_cure"], 0, 0, 0)["status"], "IN")
 
 
+def q(k_tie, ka, xlo, xhi, **kw):
+    return R.classify_qfd(k_tie, dict(k_abs=ka, x_lo=xlo, x_hi=xhi), kw.get("t", T), kw.get("ap", AP), kw.get("depth", 4))
+
+
+class Qfd(unittest.TestCase):
+    """window measured by RTL sim of ot_qfd_land: -T < L < 3T, L = K_abs*T + x"""
+
+    def test_window_edges(self):                           # K_abs 2: L = 2T + x, window x in [-3T + ap, T - ap]
+        self.assertEqual(q(2, 2, -3 * T + AP, -3 * T + AP + 100)["status"], "IN")
+        self.assertEqual(q(2, 2, -3 * T + AP - 1, -3 * T + AP + 100)["status"], "OUT_LOW")
+        self.assertEqual(q(2, 2, 0, T - AP)["status"], "IN")
+        self.assertEqual(q(2, 2, 0, T - AP + 1)["status"], "OUT_HIGH")
+
+    def test_silent_alias_is_out_and_flagged(self):
+        r = q(2, 2, 8 * T, 8 * T + 100)                    # window shifted +8T: sim read constant age -8, fault 0
+        self.assertEqual(r["status"], "OUT_HIGH")
+        self.assertFalse(r["fault_visible"])
+        r = q(2, 2, -8 * T, -8 * T + 100)
+        self.assertEqual(r["status"], "OUT_LOW")
+        self.assertFalse(r["fault_visible"])
+        r = q(2, 2, 5 * T - 3 * T + 400, 5 * T - 3 * T + 500)  # L ~ 4.4T: between windows, the ring faults
+        self.assertTrue(r["fault_visible"])
+
+    def test_tie_must_match_absolute_k(self):
+        self.assertEqual(q(2, 10, 0, 0)["status"], "OUT_HIGH")                                  # 10 = 2 mod 8, L = 10 T
+        self.assertEqual(q(3, 10, 0, 0)["status"], "UNKNOWN")                                   # tie 3 != 10 mod 8
+        self.assertEqual(q(8, 8, 0, 0)["status"], "UNKNOWN")                                    # tie is 3 bit: 0..7
+        self.assertEqual(q(0, 8, -6 * T, -6 * T + 10)["status"], "IN")                          # K 8 -> tie 0 (2D)
+
+    def test_refusals(self):
+        nan = float("nan")
+        for bad in (q(2, 2, 0, nan), q(2, 2.5, 0, 0), q(2, 2, 100, 0), q(2, 2, 0, 0, depth=8), q(2, 2, 0, 0, ap=-1),
+                    q(2, 2, 0, 0, t=0.0), q(2, 2, 0, 1e9), R.classify_qfd(2, None, T, AP)):
+            self.assertEqual(bad["status"], "UNKNOWN", bad)
+
+    def test_cure_is_absolute_and_verified(self):
+        r = q(2, 2, 0, 0.3 * T)                            # L = 2..2.3T: IN already
+        self.assertEqual(r["status"], "IN")
+        r = q(2, 2, 3 * T, 3.3 * T)                        # L = 5..5.3 T: OUT_HIGH, shift -3 puts it at 2..2.3 T
+        self.assertEqual((r["status"], r["cure"], r["k_cure"]), ("OUT_HIGH", "K", -1))
+        self.assertEqual(q((-1) % 8, -1, 3 * T, 3.3 * T)["status"], "IN")
+        self.assertEqual(q(2, 2, 0, 4.2 * T)["cure"], "NONE")                                  # spread > D T: no K
+
+    def test_cli_mode(self):
+        td = tempfile.TemporaryDirectory()
+        tsv, lag = os.path.join(td.name, "c.tsv"), os.path.join(td.name, "l.json")
+        write_tsv(tsv, [("p1", 4, 2), ("p2", 4, 2)])
+        json.dump({"unit": "ps", "ports": {"p1": dict(k_abs=2, x_lo=0, x_hi=100), "p2": dict(k_abs=10, x_lo=-8 * T, x_hi=-8 * T + 100)}}, open(lag, "w"))
+        self.assertEqual(main_rc(tsv, lag, 2, ["--mode", "qfd"])[0], 0)
+        json.dump({"unit": "ps", "ports": {"p1": dict(k_abs=2, x_lo=0, x_hi=100), "p2": dict(k_abs=10, x_lo=0, x_hi=100)}}, open(lag, "w"))
+        self.assertEqual(main_rc(tsv, lag, 2, ["--mode", "qfd"])[0], 1)
+        td.cleanup()
+
+
 def write_tsv(path, rows, header=("port", "ring_depth", "ring_k")):
     with open(path, "w", newline="") as f:
         w = csv.writer(f, delimiter="\t")
