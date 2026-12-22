@@ -74,3 +74,21 @@ def test_trunk_census_of_the_posted_seating_plan():
     assert sum(bits) == 8900 and sum(trunk_bits([7, 7, 7, 7])) == 7 * 2148
     # output waits: 7 - a_k stages of {8 x 32 values, 8 flags, valid}
     assert sum((7 - a) * 265 for a in taps) == 3180
+
+
+def test_no_generate_loop_uses_a_genvar_before_its_declaration():
+    """The bind's frontend (slang) refuses `for (gk = 0; ...)` ahead of `genvar gk;` (Verilator and yosys accept it):
+    PR #657 put such a loop in the parameter checks and the whole-die elaboration stopped, with the option off."""
+    eng = ENG.read_text().split("\n")
+    # only names that ARE module genvars somewhere (a function's own loop integer is not one)
+    genvars = {x.strip() for l in eng for m in [re.match(r"\s*genvar\s+([^;]+);", l.split("//")[0])] if m for x in m.group(1).split(",")}
+    seen, bad = set(), []
+    for n, line in enumerate(eng, 1):
+        code = line.split("//")[0]
+        m = re.match(r"\s*genvar\s+([^;]+);", code)
+        if m:
+            seen.update(x.strip() for x in m.group(1).split(","))
+        for v in re.findall(r"\bfor\s*\(\s*(g[a-z0-9_]*)\s*=", code):
+            if v in genvars and v not in seen:
+                bad.append((n, v))
+    assert not bad, bad
