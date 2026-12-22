@@ -615,7 +615,7 @@ def die_m8_stripes(P):
 
 
 def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM,
-                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0):
+                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0, ywin=None, accept=None):
     """(x, y) of the M8 clock port nearest the wanted point: x unchanged, y on the M8 track nearest y whose width-wide
     metal keeps `gap` from every stripe of `stripes` (die_m8_stripes) that spans the port's x range"""
     offset, pitch = track
@@ -625,19 +625,174 @@ def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, leng
     for n in range(int(search_um / pitch) + 1):
         for k in sorted({k0 + n, k0 - n}, key=lambda k: (abs(offset + k * pitch - y), k)):
             c = offset + k * pitch
+            if ywin is not None and not (ywin[0] - 1e-9 <= c <= ywin[1] + 1e-9):
+                continue           # DIE-S81: the stub centre must stay where it touches the block's own terminal
+            if accept is not None and not accept(c):
+                continue           # DIE-S81: another tap stub or an M8 obstruction of the abstract is in the way
             if all(c + width / 2 + gap <= a + 1e-9 or c - width / 2 - gap >= b - 1e-9 for a, b in near):
                 return x, round(c, 4)
     raise ValueError(f"--tap-pins-pg-clear: no PG-free M8 track within {search_um} um of ({x}, {y})")
 
 
+TAP_STUB_ON_TERMINAL = False   # kit --tap-stub-on-terminal (set from the CLI; needs --tap-pins-pg-clear)
+TAP_TERMINAL_LEF = None        # callable(part) -> kit abstract LEF path of the part's type (set by write_kit with the switch)
+TAP_STUB_MOVED = []            # (port, from (x, y), to (x, y)) of every stub moved onto its terminal
+
+
+def lef_pin_rects(path, pin):
+    """[(layer, x0, y0, x1, y1)] um of the PORT rectangles of one LEF pin (type frame)"""
+    out, ins, layer = [], False, None
+    with open(path, errors="replace") as f:
+        for line in f:
+            t = line.split()
+            if not t:
+                continue
+            if t[0] == "PIN":
+                ins = t[1] == pin
+            elif ins and t[0] == "LAYER":
+                layer = t[1]
+            elif ins and t[0] == "RECT" and layer:
+                v = [float(a) for a in (t[1:5] if t[1] != "MASK" else t[3:7])]
+                out.append((layer, *v))
+            elif t[0] == "OBS":
+                if ins:
+                    break
+    return out
+
+
+def stub_on_terminal(P, stripes, part, pin, x, y, lef, width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM, ok=None):
+    """(x, y) of the M8 tap stub: the PG-clear stub position, moved onto the block's own terminal when it misses it.  Reads the
+    terminal (LEF pin `pin`, M7/M8 rectangles) of the type abstract, places the stub's centre on a track inside the terminal; the PG
+    clearance still holds and ok(x, y) (None: always) must accept the place (no other tap stub, no M8 obstruction of the abstract).
+    No terminal rectangle: unchanged.  A stub that already touches the terminal and is accepted stays.  Raises when no track works"""
+    rects = [r for r in lef_pin_rects(lef, pin) if r[0] in ("M7", "M8")]
+    if not rects:
+        return tap_pin_pg_clear(stripes, snap_track(x), y)
+    best = None
+    for L, a, b, c, d in rects:
+        (x0, y0), (x1, y1) = P.to_die(part, (a, b)), P.to_die(part, (c, d))
+        r = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        dist = max(r[0] - x, 0, x - r[2]) + max(r[1] - y, 0, y - r[3])
+        if best is None or dist < best[0]:
+            best = (dist, r)
+    r = best[1]
+    sx, sy = tap_pin_pg_clear(stripes, snap_track(x), y)
+    if sx - length / 2 < r[2] and sx + length / 2 > r[0] and sy - width / 2 < r[3] and sy + width / 2 > r[1] \
+            and (ok is None or ok(sx, sy)):
+        return sx, sy                                     # already on the terminal
+    nx = sx if (sx - length / 2 < r[2] and sx + length / 2 > r[0]) else snap_track((r[0] + r[2]) / 2)
+    lo, hi = r[1] + width / 2, r[3] - width / 2
+    ywin = (lo, hi) if hi >= lo else ((r[1] + r[3]) / 2,) * 2
+    return tap_pin_pg_clear(stripes, nx, y, ywin=(ywin[0] - 0.04, ywin[1] + 0.04) if hi < lo else ywin,
+                            accept=(lambda c: ok(nx, c)) if ok else None)
+
+
+def tap_stub_record():
+    """kit.json tap_stub_moved: how many tap stubs moved onto their terminal, and the first 50"""
+    return dict(count=len(TAP_STUB_MOVED), first=[list(map(str, m)) for m in TAP_STUB_MOVED[:50]])
+
+
+TAP_STUB_GAP_UM = 0.04          # M8 min spacing between two tap stubs
+TAP_STUB_OBS = None             # callable(part, (x0, y0, x1, y1) die um) -> True when an M8 obstruction of the abstract is in the box
+
+
+def tap_terminal_resolver(P, abs_dir, smod):
+    """callable(part) -> abstract LEF path of the part's type under abs_dir (None when the file is missing): what write_kit hands to
+    TAP_TERMINAL_LEF"""
+    from pathlib import Path
+    return lambda part: (lambda f: str(f) if f.is_file() else None)(Path(abs_dir) / f"{smod[P.parts[part]['type']]}.lef")
+
+
+def tap_stub_obs_resolver(P, abs_dir, smod):
+    """callable(part, box) -> True when an OBS rectangle of the abstract's M8 layer overlaps `box` (die um; the part's M8 OBS read
+    once per type from abs_dir, tested in the type frame)"""
+    import block_metal as BM
+    cache = {}
+
+    def f(part, box):
+        tn = P.parts[part]["type"]
+        if tn not in cache:
+            lef = tap_terminal_resolver(P, abs_dir, smod)(part)
+            rs = []
+            if lef:
+                rs = [tuple(r) for r in BM.lef_parts(open(lef).read())[2].get("M8", [])]      # nm, type frame
+            cache[tn] = BM.Index(rs)
+        (x0, y0), (x1, y1) = P.to_type(part, (box[0], box[1])), P.to_type(part, (box[2], box[3]))
+        q = (int(round(min(x0, x1) * 1000)), int(round(min(y0, y1) * 1000)), int(round(max(x0, x1) * 1000)), int(round(max(y0, y1) * 1000)))
+        return any(True for _ in cache[tn].near(q))
+    return f
+
+
+def stub_box(x, y, width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM):
+    return (x - length / 2, y - width / 2, x + length / 2, y + width / 2)
+
+
+class StubRegistry:
+    """the M8 tap stubs placed so far: ok(x, y) is False when a new stub would touch / come within TAP_STUB_GAP_UM of another"""
+
+    def __init__(self, gap=TAP_STUB_GAP_UM):
+        self.gap, self.g = gap, {}
+
+    def _cells(self, b):
+        for i in range(int((b[0] - self.gap) // 1.0), int((b[2] + self.gap) // 1.0) + 1):
+            for j in range(int((b[1] - self.gap) // 1.0), int((b[3] + self.gap) // 1.0) + 1):
+                yield i, j
+
+    def add(self, key, x, y):
+        b = stub_box(x, y)
+        for c in self._cells(b):
+            self.g.setdefault(c, []).append((key, b))
+
+    def remove(self, key, x, y):
+        for c in self._cells(stub_box(x, y)):
+            self.g[c] = [t for t in self.g.get(c, []) if t[0] != key]
+
+    def ok(self, key, x, y):
+        b, gp = stub_box(x, y), self.gap
+        return not any(k != key and b[0] < o[2] + gp and b[2] > o[0] - gp and b[1] < o[3] + gp and b[3] > o[1] - gp
+                       for c in self._cells(b) for k, o in self.g.get(c, []))
+
+
 def clock_port_lines(P, root_xy, tap_ports):
     """the place_pin lines of the die clock's top ports (root first)"""
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
+    extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
     if TAP_PIN_PG_CLEAR:
         stripes = die_m8_stripes(P)
+        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in ports}
+        if TAP_STUB_ON_TERMINAL and TAP_TERMINAL_LEF is not None:
+            reg = StubRegistry()
+            for tp, (bx, by) in base.items():
+                reg.add(tp, bx, by)
+            for tp, x, y in ports:
+                if tp not in extra:
+                    continue
+                part, pin = extra[tp]
+                lef = TAP_TERMINAL_LEF(part)
+                if not lef:
+                    continue
+                why = set()
+
+                def ok(cx, cy, tp=tp, part=part, why=why):
+                    if not reg.ok(tp, cx, cy):
+                        why.add("another tap stub within M8 spacing")
+                        return False
+                    if TAP_STUB_OBS is not None and TAP_STUB_OBS(part, stub_box(cx, cy)):
+                        why.add("an M8 obstruction of the abstract")
+                        return False
+                    return True
+                try:
+                    nxy = stub_on_terminal(P, stripes, part, pin, x, y, lef, ok=ok)
+                except ValueError as e:
+                    raise ValueError(f"--tap-stub-on-terminal: {tp}: {e}" + (f" (refused by: {'; '.join(sorted(why))})" if why else "")) from None
+                if nxy != base[tp]:
+                    reg.remove(tp, *base[tp])
+                    reg.add(tp, *nxy)
+                    TAP_STUB_MOVED.append((tp, base[tp], nxy))
+                    base[tp] = nxy
         for tp, x, y in ports:
-            x, y = tap_pin_pg_clear(stripes, snap_track(x), y)
+            x, y = base[tp]
             out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
                        f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
         return out
@@ -7600,6 +7755,9 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["die_io"] = [dict(name=w["name"], part=w.get("part"), iface=w.get("iface"), rect_um=w["rect_um"],
                            sites=w.get("sites"), signals=w.get("signals"), host=w.get("host", False)) for w in io]
     # clock
+    if TAP_STUB_ON_TERMINAL:         # DIE-S81 12-22: stubs reach the block's own terminal (read from the written abstracts)
+        globals()["TAP_TERMINAL_LEF"] = tap_terminal_resolver(P, out / "abstracts", smod)
+        globals()["TAP_STUB_OBS"] = tap_stub_obs_resolver(P, out / "abstracts", smod)
     _kit_stage("clock tree")
     if bay_openings and block_metal and BAY_MAPS:
         globals()["BAY_COLUMNS"] = bay_columns(block_metal)
@@ -7619,6 +7777,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                                               if region_dme_early_merge_only else {}))
     (out / "clock" / "make_tracks.tcl").write_text(gen_phys.make_tracks_tcl(P))
     meta["clock_tree"] = cm
+    if TAP_STUB_ON_TERMINAL:
+        meta["tap_stub_moved"] = tap_stub_record()
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
         import abstract_cutout
         rep = abstract_cutout.run(plan_path, out, cut_abstracts, max_boxes=cut_max_boxes)
@@ -8604,6 +8764,10 @@ def main(argv=None):
                    help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
+    k.add_argument("--tap-stub-on-terminal", action="store_true",
+                   help="DIE-S81 12-22 (needs --tap-pins-pg-clear): move each tap stub onto the block's own clock terminal (LEF pin of "
+                        "the written abstract, M7/M8 rectangles) on a PG-clear M8 track inside it; stubs that already touch stay; "
+                        "kit.json tap_stub_moved lists the moved ones.  Off: stubs exactly as before")
     k.add_argument("--island-margin-um", type=float, default=ISLAND_MARGIN_UM)
     k.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="Export native registered reset output pins and real neighbor wavefront nets; raw reset "
@@ -8668,6 +8832,8 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
+        ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
         ap.error("--bay-halo needs --bay-openings and --block-metal: the halo opening cuts view obstruction and only the "
                  "block-metal maps put the real metal back")
@@ -8842,6 +9008,7 @@ def main(argv=None):
         globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
+        globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
         globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
