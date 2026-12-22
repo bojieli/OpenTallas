@@ -147,12 +147,18 @@ def work_lost_adj(age_s, rss_gb):
     return max(FLOOR, min(WORKLOST_TOP, adj))
 
 
-def victim_adj(cmdline, age_s, rss_gb):
+KLAYOUT_MIN_ADJ = 400   # FLEET-FIX 12-22 (epyc13 OOM 11:18Z): a merged-DRC klayout (requested 70-160 GB, really 266 GB) ran for hours, so the work-lost curve gave it adj 0 and it died LAST, after 14 stage-1 builds
+
+
+def victim_adj(cmdline, age_s, rss_gb, comm=""):
     """the oom_score_adj of a build process.  Late stages (detail_route / fillcell / final_report / route_cleanup) keep 0 (STAGEADJ 11-14); every other process is ranked by
     the work a kill would lose (work_lost_adj), so a 6 min eco_pad of 27 GB goes before an 86 GB GRT that has run 148 min"""
     if LATE_RE.search(cmdline):
         return FLOOR
-    return work_lost_adj(age_s, rss_gb)
+    adj = work_lost_adj(age_s, rss_gb)
+    if comm == "klayout":
+        adj = max(adj, KLAYOUT_MIN_ADJ)         # a DRC deck re-runs from its GDS; a stage-1 build loses hours of placement and routing
+    return adj
 
 
 PLAN_DIR = "/var/tmp/ot-heavy"
@@ -459,7 +465,7 @@ def main(argv=None):
                 _rss = int(re.search(r"VmRSS:\s+(\d+)", open(f"/proc/{p}/status").read()).group(1)) / 1048576
             except (OSError, AttributeError, ValueError):
                 _rss = 0.0
-            want = victim_adj(open(f"/proc/{p}/cmdline").read().replace("\0", " "), _age, _rss)
+            want = victim_adj(open(f"/proc/{p}/cmdline").read().replace("\0", " "), _age, _rss, comm=comm)
             if cid in final_signoff or late_eco_container(name):
                 want = 0
             seen += 1

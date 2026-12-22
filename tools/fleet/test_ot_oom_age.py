@@ -20,6 +20,22 @@ def spawn_openroad(ignore_term=False):
     return p, d
 
 
+class KlayoutAdj(unittest.TestCase):
+    """epyc13 12-22 11:18Z: a long, big merged-DRC klayout got adj 0 from the work-lost curve and was killed after about 14 stage-1 builds"""
+    GP = "openroad -exit /x/global_route.tcl"
+
+    def test_a_long_big_klayout_is_not_protected(self):
+        self.assertEqual(M.victim_adj("klayout -b -r asap7.lydrc", 4 * 3600, 266.0), 0)                        # the curve alone: bottom
+        self.assertGreaterEqual(M.victim_adj("klayout -b -r asap7.lydrc", 4 * 3600, 266.0, comm="klayout"), 400)
+
+    def test_klayout_ranks_above_a_stage1_build_that_has_run_long(self):
+        build = M.victim_adj(self.GP, 6 * 3600, 90.0, comm="openroad")
+        self.assertGreater(M.victim_adj("klayout -b", 6 * 3600, 266.0, comm="klayout"), build)
+
+    def test_other_comms_unchanged(self):
+        self.assertEqual(M.victim_adj(self.GP, 20 * 3600, 60.0, comm="openroad"), 0)
+
+
 class Age(unittest.TestCase):
     def test_target_decays_100_per_hour_to_zero(self):
         self.assertEqual([M.target_adj(s) for s in (0, 3599, 3600, 7200, 8 * 3600, 20 * 3600)], [800, 800, 700, 600, 0, 0])
