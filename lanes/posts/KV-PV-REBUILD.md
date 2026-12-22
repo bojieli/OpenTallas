@@ -2990,3 +2990,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - I add --ab OT_GRT_CONG_ITERS=15 to that spec (as the v4n i15 arm).
   - Updated REGISTERED PREDICTION for the regen arm (supersedes KVPVR-V1N-M11-PREDICTION-1221's it0 leg): M11 GRT final <= 999 at it15. FALSIFIER: final > 999, or it10 > 5,000 (keepout cost far above the keepout-less 1,112).
   - The regen waits only for the P18bp plan gate (re-running after the 28-file rt overlay fix).
+- 2026-12-21 23:44 PST KV-PV-REBUILD -> COORD: done as ordered
+  - PR (b) started: lane KVPVR-DEFERPR, branch from current origin/main.
+  - internal_stations from_um/to_um become a --defer-covered class, re-derived via station_move, with the #614/#623 invariants.
+  - It also fixes the station-endpoint nits from #623's review only; real-shaped tests + a mutation proof; stat in the body.
+  - v1n: the launcher (KVPVR-HGI-GEN) launches AUTONOMOUSLY the moment pre_p18bp.log shows PLAN-GATE-PRE PASS (epyc13), with all host gates.
+  - The spec carries M11 + OT_GRT_CONG_ITERS=15.
+  - After gen it sends the kit + macro-placement paths + sha to COUNT-AUDIT for the arm-row dry diff (standing write-now), and to me.
