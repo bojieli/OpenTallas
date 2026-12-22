@@ -165,7 +165,7 @@ def row_key(r):
     unit can hold several bound arms (OWNER 12-21: plan of record, growth, halo events) and a strike or a renewal touches only its own.  Every other row (M9 provisional, full, struck, counted) is
     decided per UNIT as before: a full confirm of another kit ends an earlier provisional row (L2), and an arm row never decides a unit's own row."""
     b = parse_bind(r[2]) if len(r) > 2 else None
-    arm = len(r) > 4 and (OWNER_UNROUTED in r[4] or OWNER_UNROUTED in r[2])
+    arm = len(r) > 4 and (OWNER_UNROUTED in r[4] or r[2].startswith(OWNER_UNROUTED))      # the reason STARTS with the basis: free text elsewhere in it is not a class
     return (r[0], b["kit"].rstrip("/"), b["sha"]) if (b and arm) else (r[0], "", "")
 
 
