@@ -180,7 +180,18 @@ def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     if tn not in cache:
         import reset_tree as RT
         try:
-            tree=RT.for_type(P,tn)
+            # The raw export rows are the type's own plan-derived relays = the relays inside the counted block.  Installed counted-view
+            # pins (reset_tree.install_counted_view_pins) change only the DIE-level wavefront entry of the type, so the rows are
+            # compared with the tree BEFORE the installation (DIE-HEAD 12-22: hd_spn_wshim_rx u_rrl_99 matched the counted database
+            # to 2.2 um but not the re-derived installed tree).  Exact instance / net / xy still required.
+            _cv=P.__dict__.pop("_counted_view_reset_pins",None)
+            _cache=P.__dict__.pop("_reset_tree_cache",None)
+            try:
+                tree=RT.for_type(P,tn)
+            finally:
+                if _cv is not None:P._counted_view_reset_pins=_cv
+                P.__dict__.pop("_reset_tree_cache",None)
+                if _cache is not None:P._reset_tree_cache=_cache
             relays=RT.start_relays(tree) if tree.get("start") else tree["relays"]
             cache[tn]={r["name"]:r for r in relays if not tree.get("start") or
                        r.get("role") in ("raw","boot","bootstrap_transport")}
