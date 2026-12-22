@@ -89799,3 +89799,4 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
   epyc14 | 846 / 1007 | 787 | 27.58 / 96 | ? / ? | -
   intel3 | 801 / 1007 | 554 | 9.67 / 112 | ? / ? | -
   intel2 | 861 / 1007 | 144 | 31.13 / 112 | ? / ? | -
+- 2026-12-22 00:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 79 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 2, 'NO-DATA': 18, 'YOUNG': 26, 'KEEP': 17, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 64.5 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
