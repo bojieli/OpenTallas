@@ -13,7 +13,7 @@ mk() {  # $1 suffix, $2.. defines
     for d in "$@"; do echo "\`undef $d"; done; } > "$f"
   grep -q "^module dsdv_svc_att_$s " "$f" || { echo "rename failed $s"; exit 1; }
 }
-mk f
+mk f ${FDEFS:-}   # FDEFS: the define set of the reference copy (default none = the flop form)
 # MDEFS / MMDEFS: the define sets of the m (must equal f) and mm (negative control, must differ) copies
 mk m ${MDEFS:-OT_SVC_ATT_MEM_MACRO}
 mk mm ${MMDEFS:-OT_SVC_ATT_MEM_MACRO OT_SVC_ATT_MEM_MACRO_MUT}
