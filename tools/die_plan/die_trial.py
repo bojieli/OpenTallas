@@ -6383,18 +6383,30 @@ def ports_at_block_pins(P, out, names, lefs):
     netlist; the port is the place a START provider / reset feed will take over).  A net with two or more instance pins, a port that is not a
     scalar connection, or a pin the abstracts do not show keeps the provisional block site (the old behaviour).
     -> (place_pin lines, names left for provisional_pin_lines, record rows [(port, inst, pin, layer, x, y)])"""
-    import re as _re
+    import abut_netlist as _AN
     out = Path(out)
-    rv = (out / "route.v").read_text()
+    top = _AN.Top((out / "route.v").read_text())          # concatenations, bit-selects and assign chains resolved (union-find)
     wanted = set(names or [])
-    use = {}                              # port -> [(inst, pin)]
-    for m in _re.finditer(r"(?m)^\s*(\w+)\s+(\w+)\s*\((.*)\);\s*$", rv):
-        mod, inst, body = m.groups()
-        if mod in ("module", "wire", "input", "output", "inout") or inst not in P.parts:
+    net_pins = {}                                           # canonical net -> [(inst, port, bit)] of ALL instances (monitors, relays, anchors too)
+    for (inst, port), bits in top.pins.items():
+        for k, b in enumerate(bits):
+            if b is not None and b[0] != "const":
+                net_pins.setdefault(top.uf.find(b), []).append((inst, port, k, len(bits)))
+    use = {}                                                # port -> [(inst, pin lef name, master)]
+    multi = {}                                              # port -> every instance pin on its net (kept provisional)
+    for name in wanted:
+        if name not in top.width:
             continue
-        for pin, net in _re.findall(r"\.(\w+)\(\s*([^(),\s]+)\s*\)", body):
-            if net in wanted:
-                use.setdefault(net, []).append((inst, pin, mod))
+        pl = []
+        for k in range(top.width[name]):
+            pl += net_pins.get(top.uf.find((name, top.base[name] + k)), [])
+        pl = sorted(set(pl))
+        if len(pl) == 1 and pl[0][0] in P.parts:
+            inst, port, k, w = pl[0]
+            use[name] = [(inst, port if w == 1 else f"{port}[{k}]", top.inst[inst])]
+        else:
+            multi[name] = pl
+    ports_at_block_pins.not_single = {n: [f"{i}.{p}[{k}]" for i, p, k, _w in pl] for n, pl in multi.items() if len(pl) > 1}
     macro_file = {}
     for leaf in lefs:
         p = out.parent / "abstracts" / leaf

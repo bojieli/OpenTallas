@@ -68,3 +68,34 @@ def test_mirrored_instance_uses_the_die_frame_position():
     P.parts["b"]["orient"] = "MX"
     _, _, rows = DT.ports_at_block_pins(P, out, ["rraw_a"], ["blk.lef"])
     assert abs(rows[0][4] - (1100 + 10.04)) < 1e-6 and abs(rows[0][5] - (2000 + 50 - 20.216)) < 1e-6
+
+
+PROBE_BASE = """module top (p_mon, p_cat, p_asg, p_sel, p_one);
+  output p_mon; output p_cat; output p_asg; output p_sel; output p_one;
+  wire [1:0] bus2; wire q;
+  blk a (.rraw(p_mon), .both(w1));
+  mon m1 (.i(p_mon));
+  blk b (.rraw({p_cat, w2}), .both(w3));
+  cat c1 (.i({p_cat, w4}));
+  blk d (.rraw(p_asg), .both(w5));
+  assign q = p_asg;
+  mon m2 (.i(q));
+  blk e (.rraw(bus2[1]), .both(w6));
+  assign p_sel = bus2[1];
+  blk f (.rraw(w7), .both(w8));
+  blk g (.rraw(p_one), .both(w9));
+endmodule
+"""
+
+
+def test_reviewer_probes_second_pin_through_monitor_concat_assign_select():
+    """PR-REVIEW-3: a second instance pin that is a monitor/relay instance (not a partition), inside a concatenation, behind an assign chain
+    or through a bit-select must keep the port provisional; only p_one (one pin) moves."""
+    P, out = kit()
+    P.parts.update({n: {"origin_um": [0.0, 0.0], "orient": "R0"} for n in "defg"})
+    (out / "route.v").write_text(PROBE_BASE)
+    names = ["p_mon", "p_cat", "p_asg", "p_sel", "p_one"]
+    lines, rest, rows = DT.ports_at_block_pins(P, out, names, ["blk.lef"])
+    assert sorted(r[0] for r in rows) == ["p_one", "p_sel"]
+    assert set(rest) >= {"p_mon", "p_cat", "p_asg"}                # every port with a second pin stays provisional
+    assert {"p_mon", "p_cat", "p_asg"} <= set(DT.ports_at_block_pins.not_single)   # and is named
