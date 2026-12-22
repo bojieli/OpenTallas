@@ -1,4 +1,4 @@
-# 2026-12-22 08:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-22 08:20 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -663,7 +663,7 @@ QC	sta_cland_w537_s_s10	491148c81e962fc4baebaa010c1f2e035c095d72e190da0de6fdbde0
 QC	sta_cland_w537_s_s10_1	444e1bae166df53323dbd5f9d70f8e003fa684664578e3084a305dea66929db8	0	15135	15140	1138	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w632_e_s11	4a6e0c9c7169321d0136dfa217c1400e88a96b426d9bea3ef49aa559026fa382	0	17684	17689	1308	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	0	63432	63951	568	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sta_region_nb0_h17_n7_s8_bt3	59466e53427f3e56a9f28f4777840d50c4f2020b15eba7526245ca91a6955dfe	0	63801	64317	568	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	0	64006	64523	568	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	0	272715	273552	3542	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_astk	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	0	124717	124788	1790	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
