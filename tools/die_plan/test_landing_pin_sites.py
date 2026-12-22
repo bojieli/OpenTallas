@@ -309,3 +309,21 @@ def test_loaded_plan_check_reports_a_moved_fixed_pin(monkeypatch, tmp_path):
     assert [b[:2] for b in bad] == [("t", "a")]
     P.types["t"]["clock"]["landing_contract"]["pins"][0]["xy_um"] = [20.064, 2.656]
     assert VT.check_loaded("x.json", tmp_path) == []
+
+
+def test_plan_load_keeps_a_type_whose_flagged_pairs_are_all_waived():
+    """PR-REVIEW-2: separate_pins returned None for a fully waived type and _separate_landing_pins stored None in P.types"""
+    P = _fixed_pair(0.033, waived=True)
+    P.types["t"]["clock"]["landing_contract"]["pins"][1]["name"] = "b"
+    before = P.types["t"]
+    S.Plan._separate_landing_pins(P)
+    assert P.types["t"] is before and P.types["t"] is not None
+
+
+def test_pins_of_different_layers_are_not_judged_against_each_other():
+    # flagged nominally (same layer, same site) but the REAL boxes are on different layers: not a gap violation of one rule
+    P2 = _fixed_pair(0.0)
+    P2.types["t"]["clock"]["view_fixed_boxes"]["b"][0] = "M6"
+    assert LC.separate_pins(P2, "t") is None
+    with pytest.raises(ValueError, match="gap"):
+        LC.separate_pins(_fixed_pair(0.0), "t")

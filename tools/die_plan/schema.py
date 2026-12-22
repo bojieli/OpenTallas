@@ -3374,7 +3374,9 @@ class Plan:
             types = dict(self.types)
             self.types = types
             for tn in sorted(hit):
-                types[tn] = LC.separate_pins(self, tn)
+                moved = LC.separate_pins(self, tn)
+                if moved is not None:       # None: every flagged pin is view-fixed and its pair passes or is waived: the type stays as read
+                    types[tn] = moved
 
     # -- port geometry from the type's bus declaration
     def _type_geom(self, part, bus):
