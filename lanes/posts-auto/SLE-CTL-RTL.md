@@ -1,0 +1,1 @@
+- 2026-12-22 05:38 PST DIED [SLE-CTL-RTL] ot-run otrun-ubuntu-3810125 on ubuntu: rc=78 after 9 s, ended 05:38:52, log none, cmd: --mem 60 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SLE-CTL-RTL/sta -- ./run_sta.sh /srv/opentallas-scratch2/claude/SLE | class=NOT-RUN cause=NOT-RUN SETUP: interpreter ./run_sta.sh not found on this host (rc 127)
