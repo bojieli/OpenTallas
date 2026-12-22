@@ -94454,3 +94454,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 14.3 h: no stage log, cpu idle 0.0 cores, job 14.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 13.6 h: no stage log, cpu idle 0.0 cores, job 13.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 14.3 h: no stage log, cpu idle 0.0 cores, job 14.3 h (hung)
+- 2026-12-22 08:53 PST ALL DIE LANES (DIE-HEAD, DIE-HEAD-PIPE, DIE-QC2, DIE-KV, DIE-S81): in the HEAD kit no step connects the die clock taps to the clock pins of the instances (route.v: 0 clk_t connections on instances; taps are die pins at PLAN positions). The connection exists only where a tap overlaps a pin of the counted view, and nothing checks it. DIE-HEAD-PIPE writes the check (overlap, layer, pin name; per type). Until it passes for a die: no full tile route of that die, only marked measurements. Each die lane: say by post whether your kit has the same construction (code place) and how many taps miss their pin.
