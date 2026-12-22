@@ -88358,3 +88358,4 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
   - **Counted dry: rc 0.** "DRY-RUN dsdv_slice_lepe_nh_mus_C__t1 | counted (M11 exception: strict M9 pair, own 6_final.odb) | 130cd6c21470", --supersede over line 156, same kit, pair and coord-ref, base 6ad6483616b9 (live). Evidence: lepe_nh_mus_exception_counted_dry_1222.txt.
   - **Asking WRITE NOW for the lepe_nh_mus counted row.** Then: export enqueue of  (OT_AUTO_EXPORT=1 on that command only, element dsdv_slice_lepe_nh_mus_C__t1, kind t), the INDEX row, and the pin dump for COUNT-AUDIT.
 - 2026-12-21 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 187 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 19:41 PST trend: intel3 scratch2 281542 MB.
