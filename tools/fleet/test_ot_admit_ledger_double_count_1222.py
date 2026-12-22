@@ -73,23 +73,28 @@ class DoubleCharge(unittest.TestCase):
         self.assertTrue(gate(146, 64, ents, young=[(u, 64) for u, *_ in ents], env={"LEDGER": "0"}).startswith("NO "))
 
 
+CAP = {"LEDGER_ORDINARY_CAP_FRAC": "0.25"}
+
+
 class OrdinaryCap(unittest.TestCase):
+    """the cap is OFF by default (PR-REVIEW #649): these tests pin the knob, not the default"""
+
     def test_epyc8_1049z_three_gates_are_admitted(self):
-        out = gate(518, 29, EP8_LEDGER, EP8_UNITS, EP8_YOUNG)
+        out = gate(518, 29, EP8_LEDGER, EP8_UNITS, EP8_YOUNG, env=CAP)
         self.assertTrue(out.startswith("OK "), out)              # 443 GB were charged for ~5 GB in use: admissible was 0 GB
         self.assertAlmostEqual(R.FIG["ledger"], 29.5)                # capped at 0.25 x 518 = 129.5, then 100 credited for the unit that _young counts
 
     def test_the_cap_is_a_knob(self):
-        self.assertTrue(gate(518, 29, EP8_LEDGER, EP8_UNITS, EP8_YOUNG, env={"LEDGER_ORDINARY_CAP_FRAC": "0"}).startswith("NO "))
+        self.assertTrue(gate(518, 29, EP8_LEDGER, EP8_UNITS, EP8_YOUNG, env={"LEDGER_ORDINARY_CAP_FRAC": "0"}).startswith("NO "))   # dedup alone: 518 - 443 + 100 - 48 - 17 - 100 < 29
 
     def test_die_and_plan_entries_are_never_capped(self):
         # the 12-17 epyc7 case: two 150 GB die entries at 0 GB are charged in full: 400 - 300 - 48 = 52 < 60
-        out = gate(400, 60, [("oth-d1", 150, "die", 100), ("oth-d2", 150, "die", 100)], [("oth-d1", 150.0, "c.sh:x", 0.0), ("oth-d2", 150.0, "c.sh:x", 0.0)])
+        out = gate(400, 60, [("oth-d1", 150, "die", 100), ("oth-d2", 150, "die", 100)], [("oth-d1", 150.0, "c.sh:x", 0.0), ("oth-d2", 150.0, "c.sh:x", 0.0)], env=CAP)
         self.assertTrue(out.startswith("NO "), out)
 
     def test_a_single_large_unramped_ordinary_entry_is_still_charged(self):
         # PR-REVIEW-189 S1: an ECO of 96 GB at 5 GB, a second 96 GB ECO asks on 130 GB: 91 charged, capped to 32 -> 130 - 32 - 48 = 50 < 96
-        out = gate(130, 96, [("oth-eco1", 96, "ordinary", 300)], [("oth-eco1", 96.0, "c.sh:x", 5.0)])
+        out = gate(130, 96, [("oth-eco1", 96, "ordinary", 300)], [("oth-eco1", 96.0, "c.sh:x", 5.0)], env=CAP)
         self.assertTrue(out.startswith("NO "), out)
 
 
@@ -100,10 +105,37 @@ class CapUnit(unittest.TestCase):
         open(f"{d}/ledger.tsv", "w").write("\n".join(lines) + "\n")
         os.chmod(f"{d}/ledger.tsv", 0o644)
         live = {"o1": 0.0, "o2": 0.0, "p1": 0.0}
-        with patch.dict(os.environ, {"OT_HEAVY_CONF": "/nonexistent"}):
+        with patch.dict(os.environ, {"OT_HEAVY_CONF": "/nonexistent", **CAP}):
             tot, rows = R.ledger_charge(now=NOW + 100, d=d, live=live, avail=400.0)
             self.assertEqual((tot, len(rows)), (150.0, 3))        # ordinary 200 -> 100 (0.25 x 400) + plan 50
             self.assertEqual(R.ledger_charge(now=NOW + 100, d=d, live=live)[0], 250.0)   # no avail given: uncapped (callers that do not know it)
+        with patch.dict(os.environ, {"OT_HEAVY_CONF": "/nonexistent"}):
+            self.assertEqual(R.ledger_charge(now=NOW + 100, d=d, live=live, avail=400.0)[0], 250.0)   # the default is OFF
+
+
+class BurstStaysBounded(unittest.TestCase):
+    """PR-REVIEW #649 exploit: MemAvailable 518 GB, jobs declaring 100 GB and holding 1 GB each, one launch every 10 s, the gate decides each one.
+    main admits 4 (400 GB); a fixed-fraction cap admitted all 60 tried.  The default (cap off) must keep main's bound."""
+
+    def admitted(self, env=None, tries=60):
+        ledger, units, n = [], [], 0
+        for i in range(tries):
+            now = NOW + 1000 + 10 * i
+            led = [(u, g, p, int(now - t0)) for (u, g, p, t0) in ledger]
+            out = gate(518, 100, led, units, env=env, now=now)
+            if not out.startswith("OK "):
+                break
+            n += 1
+            ledger.append((f"oth-b{i}", 100, "ordinary", now))
+            units.append((f"oth-b{i}", 100.0, "c.sh:x", 1.0))
+        return n
+
+    def test_default_keeps_the_bound_of_main(self):
+        n = self.admitted()
+        self.assertLessEqual(n, 5, n)                           # 518 GB: 4 x 100 GB charged, then the gate says NO
+
+    def test_the_default_cap_is_off(self):
+        self.assertEqual(R.conf("LEDGER_ORDINARY_CAP_FRAC"), 0.0)
 
 
 if __name__ == "__main__":
