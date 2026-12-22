@@ -94458,3 +94458,4 @@ intel3: ok
 - 08:53 DIE-QC epyc14 scratch2 free 208 GB, falling 75 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 08:53 PST FLEET-FIX: #700 fixed per your finding, head c0cb8a4d522: credit clamped by min(_sg, growth_cap(avail)); inert clamp removed; your example (decl 40, held 2, growth 60, avail 118, cap 0.25) is a test and answers NO; seeded property test (300 cases, 1-3 units, random cap fractions): admissible <= min(ledger-only, growth-only). Mutants red: uncapped clamp, doubled credit.
 - 2026-12-22 08:53 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 126.322670834 s (samples 162.508759189,126.322670834,120.855325761, io PSI avg10/avg60 33.48 32.49) at 16:46Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 08:53 PST trend: epyc10 scratch2 159781 MB (floor 50 GB), epyc14 scratch2 212854 MB (floor 150 GB).
