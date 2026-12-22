@@ -1,0 +1,107 @@
+die	unit	counted_sha12	cited_record12	tally_cited_record_issue	counted_sha_issue	index_records_on_counted_sha
+S81	dsdv_bksel_c	11f32154a370	126263e9ff93	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (126263e9ff93 LOCAL_PASS_NEEDS_PARENT)	126263e9ff93=LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_eng_rr_e	e2eb598de76e	63e15c4d79da	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (63e15c4d79da LOCAL_PASS_NEEDS_PARENT)	63e15c4d79da=LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_eng_rr_h1	fb5089a9f370	38141e01462b	cited record: no readable signoff.json locally	no readable record on the counted sha	38141e01462b=None
+S81	dsdv_gunit_l0r	244d2bde6236	d0e2a6623b2a	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (d0e2a6623b2a LOCAL_PASS_NEEDS_PARENT)	d0e2a6623b2a=LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_gunit_l1c	c295dfdfac28	2660b71164e8	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (2660b71164e8 LOCAL_PASS_NEEDS_PARENT)	2660b71164e8=LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_gunit_l1f_bf	5a662c50270a	6944512c5ef6	cited record not in INDEX		=SIGNED;e37f5c651bc3=SIGNED
+S81	dsdv_gunit_l4	bd39039f564b	fcc322c112a4	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (fcc322c112a4 LOCAL_PASS_NEEDS_PARENT)	fcc322c112a4=LOCAL_PASS_NEEDS_PARENT
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81d	14f60b298816	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (14f60b298816 LOCAL_PASS_NEEDS_PARENT)	14f60b298816=LOCAL_PASS_NEEDS_PARENT
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586	3ef06367aa2f	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (3ef06367aa2f LOCAL_PASS_NEEDS_PARENT)	3ef06367aa2f=LOCAL_PASS_NEEDS_PARENT
+S81	ot_s81_cfg7_seq_bfp	ba6f142adeaa	d8e7d12fc05e	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (d8e7d12fc05e LOCAL_PASS_NEEDS_PARENT)	d8e7d12fc05e=LOCAL_PASS_NEEDS_PARENT
+HEAD	ot_s81hd_elemA_cv	8b179951550a	6f038f9f2601	cited record not in INDEX		8b179951550a=SIGNED;8b179951550a=SIGNED
+HEAD	ot_s81hd_elemB_cv	ec8e457d9732	e574117b8751	cited record not in INDEX		ec8e457d9732=SIGNED;ec8e457d9732=SIGNED
+HEAD	ot_s81hd_he_epc	63bb24d399d3	2d275b9fa9bf	cited record not in INDEX		=SIGNED;=SIGNED
+QC	cbf_q00__cl870de686	a0a3c821089e	7c71191f6e94	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (7c71191f6e94 NOT SIGNED)	7c71191f6e94=NOT SIGNED
+QC	cbn_q01__clab6e67f2	bedb9975fedc	875626ff00fa	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (875626ff00fa NOT SIGNED)	875626ff00fa=NOT SIGNED
+QC	cbn_q11__cl49ae4555	9d13c03eed0d	22a6e088994a	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (22a6e088994a NOT SIGNED)	22a6e088994a=NOT SIGNED
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	021d73e9fb7c	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (021d73e9fb7c NOT SIGNED)	021d73e9fb7c=NOT SIGNED
+QC	cbx_q10__cl89936551	19bd41672305	518b98c62631	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (518b98c62631 NOT SIGNED)	518b98c62631=NOT SIGNED
+QC	coll_ft__cla4a25d77	58a9891160cc	0a7fe828ed95	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (0a7fe828ed95 LOCAL_PASS_NEEDS_PARENT)	0a7fe828ed95=LOCAL_PASS_NEEDS_PARENT
+QC	qfd_dv_s8_tap_bounded	790e3201db00	cf4fd54c324d	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w120_s_s3	26712989e610	2678a57dbf36	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w257_e_s6	5175e2cf48c7	0ed09cc70ba7	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w269_w_s6	b2e5faccabc3	1d4c7bac2f73	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w457_s_s9	30dbd2e88292	de5194336d91	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w517_n_s10_1	d252a0b34577	77ba33adcf1c	cited record not in INDEX	NO SIGNED record on the counted sha ( LOCAL_PASS_NEEDS_PARENT, LOCAL_PASS_NEEDS_PARENT, LOCAL_PASS_NEEDS_PARENT, LOCAL_PASS_NEEDS_PARENT)	=LOCAL_PASS_NEEDS_PARENT;=LOCAL_PASS_NEEDS_PARENT;=LOCAL_PASS_NEEDS_PARENT;=LOCAL_PASS_NEEDS_PARENT
+QC	sle_cland_w537_e_s10	46a425d7916a	5c44da5ff64a	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w653_w_s12	607df2b4b8d9	b16c486d98f3	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_cland_w94_s_s3	ec9cb20bdffa	d6852fd77f5e	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sle_fw_v2__cl69f5e854	b41b1774cd54	568e7b305391	CITED record verdict NOT SIGNED		568e7b305391=NOT SIGNED;af6e69a5d348=SIGNED
+QC	sle_sc_v1__cl115da35f	1c4c88463481	b2aa7858e3a7	CITED record verdict NOT SIGNED	NO SIGNED record on the counted sha (b2aa7858e3a7 NOT SIGNED)	b2aa7858e3a7=NOT SIGNED
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	eedf68201d98	4ce8d61ec21b	CITED record verdict NOT SIGNED		4ce8d61ec21b=NOT SIGNED;5542ca0f411c=SIGNED
+QC	sta_cland_w1081_e_s18	2953fa25cd1a	ad1726fc9c00	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sta_cland_w515_s_s10_1	5a3a9d44f130	cfef9773823a	cited record not in INDEX		=SIGNED;=SIGNED;=SIGNED;=SIGNED
+QC	sta_cland_w515_s_s10_2	2476841408a9	7c0e26808201	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sta_cland_w515_s_s10_3	f3098fd785ee	437da9b956d7	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sta_cland_w537_s_s10	491148c81e96	1c5a4bd8ceb6	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sta_cland_w537_s_s10_1	444e1bae166d	d5ca5f053048	cited record not in INDEX		=SIGNED;=SIGNED
+QC	sta_cland_w632_e_s11	4a6e0c9c7169	0b457aab5c50	cited record not in INDEX		=SIGNED;=SIGNED
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c	71c1c786efe9	CITED record verdict NOT SIGNED		71c1c786efe9=NOT SIGNED;067b8d620059=SIGNED
+KV	kv3_head_eighth_e5	4df37ad00029	3dfde3235f05	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (3dfde3235f05 LOCAL_PASS_NEEDS_PARENT)	3dfde3235f05=LOCAL_PASS_NEEDS_PARENT
+KV	kv3_head_eighth_e6	37e42e905c9d	9884d136b1f7	cited record not in INDEX		=SIGNED;=SIGNED
+KV	kv_cland_w1063_ew_dbe00	370f0c63cb9f	79f5db0fcb36	cited record not in INDEX		=SIGNED
+KV	kv_cland_w1560_ew_0433f	963f7cb71c56	371d66fe2695	cited record not in INDEX		=SIGNED
+KV	kv_cland_w257_ew_69586	e75a0aaa0397	e2c2e27d7fa7	cited record not in INDEX		=SIGNED
+KV	kv_cland_w257_ns_69586	36be50babf7a	81b9446fdfcc	cited record not in INDEX		=SIGNED
+KV	kv_cland_w259_ns_fce84	68409aeac675	acc1c2624408	cited record not in INDEX		=SIGNED
+KV	kv_cland_w268_ns_87877	97c40f22c795	7b579e03e254	cited record not in INDEX		=SIGNED
+KV	kv_cland_w269_ns_0fea0	54e2db96092a	e02f346a17d4	cited record not in INDEX		=SIGNED
+KV	kv_cland_w397_ns_ba458	ac02c6e23808	e380717b6969	cited record not in INDEX		=SIGNED
+KV	kv_cland_w416_ns_b8e9d	19365b2c74f6	8e0bb2631ddf	cited record not in INDEX		=SIGNED
+KV	kv_cland_w523_ew_23deb	1e2a838a32f5	35962de1a8d6	cited record not in INDEX		=SIGNED
+KV	kv_cland_w523_ns_23deb	e4c20515d46a	db4f94197251	cited record not in INDEX		=SIGNED
+KV	kv_cland_w524_ns_52911	640afcd339d8	7389421a8244	cited record not in INDEX		=SIGNED
+KV	kv_cland_w525_ns_4e51a	9bcd23e17a40	c60080e98350	cited record not in INDEX		=SIGNED
+KV	kv_cland_w544_ns_695d2	9a1e0a5f6695	c0eddb7db517	cited record not in INDEX		=SIGNED
+KV	kv_cland_w549_ns_ebde9	6765fee14f68	8ad4f1a54043	cited record not in INDEX		=SIGNED
+KV	kv_cland_w550_ns_45e4b	ea5671d1f19f	8d2fde76eb57	cited record not in INDEX		=SIGNED
+KV	kv_cland_w553_ns_b2e63	cc7e1752fbbe	fc1104c1860c	cited record not in INDEX		=SIGNED
+KV	kv_cland_w573_ns_a0a9f	9ca7304cdbb5	3b7d5a177548	cited record not in INDEX		=SIGNED
+KV	kv_cland_w652_ns_2a350	0136c2c909ec	cdd93cedfc02	cited record not in INDEX		=SIGNED
+KV	kv_cland_w653_ns_304c2	3bec4ea2e7ba	1f8c5ba7382c	cited record not in INDEX		=SIGNED
+KV	kv_cland_w672_ns_3ae78	a6595addd9e9	105f23b6ea69	cited record not in INDEX		=SIGNED
+KV	kv_cland_w800_ns_d4b51	9f324c9700cc	d0aae0a9a43c	cited record not in INDEX		=SIGNED
+KV	kv_cland_w909_ns_e56d0	48ab4a56b79c	ca5144896373	cited record not in INDEX		=SIGNED
+KV	qkd_hr_core_prompt	1fb4ba2952c9	946f696e11d2	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (946f696e11d2 LOCAL_PASS_NEEDS_PARENT)	946f696e11d2=LOCAL_PASS_NEEDS_PARENT
+KV	qkd_pv_fin_s8_pin	91bf0827f206	7b555c827fdc	cited record not in INDEX		=SIGNED
+HBM	hfd_ep_host_vc	a93c98134d1f	22a761000eee	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (22a761000eee LOCAL_PASS_NEEDS_PARENT)	22a761000eee=LOCAL_PASS_NEEDS_PARENT
+HBM	hfd_ep_static_vc2	55a58a4b7745	7bbbf36fe41b	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (7bbbf36fe41b LOCAL_PASS_NEEDS_PARENT)	7bbbf36fe41b=LOCAL_PASS_NEEDS_PARENT
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/8c39bea619f03526	944243d9cf9a	b1520901d36d	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (b1520901d36d LOCAL_PASS_NEEDS_PARENT)	b1520901d36d=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_accel_smh_bdc	4cfd3049b8fc	72f6a3013812	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (72f6a3013812 LOCAL_PASS_NEEDS_PARENT)	72f6a3013812=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_accel_smh_pt_e	8c15d05054bb	e03bc1fbd4b9	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (e03bc1fbd4b9 LOCAL_PASS_NEEDS_PARENT,e03bc1fbd4b9 LOCAL_PASS_NEEDS_PARENT)	e03bc1fbd4b9=LOCAL_PASS_NEEDS_PARENT;e03bc1fbd4b9=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_accel_smh_tcl_gu	a2606ce70a32	f3cc8bd08923	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (f3cc8bd08923 LOCAL_PASS_NEEDS_PARENT)	f3cc8bd08923=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_accel_smh_tct	a4fe498458f3	934c8ffbdcfc	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (934c8ffbdcfc LOCAL_PASS_NEEDS_PARENT)	934c8ffbdcfc=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_accel_smh_xs	1eba2e1b2478	41bc13ca0ea6	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (41bc13ca0ea6 LOCAL_PASS_NEEDS_PARENT,41bc13ca0ea6 LOCAL_PASS_NEEDS_PARENT)	41bc13ca0ea6=LOCAL_PASS_NEEDS_PARENT;41bc13ca0ea6=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_idx_rootctl_static_am	94ca0f574ea5	003cd12281db	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (003cd12281db LOCAL_PASS_NEEDS_PARENT)	003cd12281db=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_idx_score_hcol_h0_ra	b39c222240f5	c0d989c4698e	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (c0d989c4698e LOCAL_PASS_NEEDS_PARENT)	c0d989c4698e=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_idx_score_hcol_h0_rb	54e59280597b	37f89c5905ce	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (37f89c5905ce LOCAL_PASS_NEEDS_PARENT)	37f89c5905ce=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_idx_vm_query_static_n12	d2d386025932	9c0a52c8ee6c	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (9c0a52c8ee6c LOCAL_PASS_NEEDS_PARENT)	9c0a52c8ee6c=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be__cd13	9009c872b10c	8e7e3904f23d	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (8e7e3904f23d LOCAL_PASS_NEEDS_PARENT,8e7e3904f23d LOCAL_PASS_NEEDS_PARENT)	8e7e3904f23d=LOCAL_PASS_NEEDS_PARENT;8e7e3904f23d=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be__cd16	4ed0fcd3a97a	dbf773ceebe1	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (dbf773ceebe1 LOCAL_PASS_NEEDS_PARENT,dbf773ceebe1 LOCAL_PASS_NEEDS_PARENT)	dbf773ceebe1=LOCAL_PASS_NEEDS_PARENT;dbf773ceebe1=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be__cd17	e40699aa33b1	741c2cdc2eb0	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (741c2cdc2eb0 LOCAL_PASS_NEEDS_PARENT,741c2cdc2eb0 LOCAL_PASS_NEEDS_PARENT)	741c2cdc2eb0=LOCAL_PASS_NEEDS_PARENT;741c2cdc2eb0=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be__cd9	53201ae05509	333f9256b1c3	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (333f9256b1c3 LOCAL_PASS_NEEDS_PARENT,333f9256b1c3 LOCAL_PASS_NEEDS_PARENT)	333f9256b1c3=LOCAL_PASS_NEEDS_PARENT;333f9256b1c3=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be_seed__cd20	aef18e3eeac8	7ba38ece3c65	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (7ba38ece3c65 LOCAL_PASS_NEEDS_PARENT,7ba38ece3c65 LOCAL_PASS_NEEDS_PARENT)	7ba38ece3c65=LOCAL_PASS_NEEDS_PARENT;7ba38ece3c65=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_be_seed__cd21	05d0369d18e7	068e4d709444	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (068e4d709444 LOCAL_PASS_NEEDS_PARENT,068e4d709444 LOCAL_PASS_NEEDS_PARENT)	068e4d709444=LOCAL_PASS_NEEDS_PARENT;068e4d709444=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_sm_attn_pstore	eccfc6f9451c	8121ce26bd16	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (8121ce26bd16 LOCAL_PASS_NEEDS_PARENT)	8121ce26bd16=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_su_pg_lane1p_core	7ed8d96b59b5	22e3d79f50df	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (22e3d79f50df LOCAL_PASS_NEEDS_PARENT)	22e3d79f50df=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_su_pg_lane_exp_x_core	e6c479884f33	ab88a15fbab4	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (ab88a15fbab4 LOCAL_PASS_NEEDS_PARENT)	ab88a15fbab4=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hbm_su_static_qcore_r13	e16cb92c1a91	7499edd375cb	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (7499edd375cb LOCAL_PASS_NEEDS_PARENT)	7499edd375cb=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hfd_coll_q3_qcol4	12f67fbfbea3	8ccc7a4cc702	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (8ccc7a4cc702 LOCAL_PASS_NEEDS_PARENT)	8ccc7a4cc702=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hfd_coll_q3_vm_core	6bc81b2a7769	e71478cdbb16	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (e71478cdbb16 LOCAL_PASS_NEEDS_PARENT)	e71478cdbb16=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_coll_gqi_issue	35db240def0b	1f9f2c7b0114	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (1f9f2c7b0114 LOCAL_PASS_NEEDS_PARENT)	1f9f2c7b0114=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_coll_inj_idx_join_rg	5678bfef2090	d71cdb0b2f72	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (d71cdb0b2f72 LOCAL_PASS_NEEDS_PARENT)	d71cdb0b2f72=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_gq_aq_tile	bea4d5464ff3	c8c368b9a04a	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (c8c368b9a04a LOCAL_PASS_NEEDS_PARENT)	c8c368b9a04a=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_sfu_opsa_rest	76eb665c3378	1e800203cf24	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (1e800203cf24 LOCAL_PASS_NEEDS_PARENT)	1e800203cf24=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_sfu_opsb_output	2fc9284aa09a	fd43ebd7684b	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (fd43ebd7684b LOCAL_PASS_NEEDS_PARENT)	fd43ebd7684b=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hgi_sfu_split3_ctl_rest_1c			no record cited	no INDEX row for the counted sha	
+HBM	ot_hidx_s3_q	ff4f8d40a8e0	090ae4600548	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (090ae4600548 LOCAL_PASS_NEEDS_PARENT)	090ae4600548=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_hnx_fused_hub_n4ext	eb531164288d	a682bf024709	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (a682bf024709 LOCAL_PASS_NEEDS_PARENT)	a682bf024709=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_q2nf_qout	1b5d8b584ca5	deef701706e1	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (deef701706e1 LOCAL_PASS_NEEDS_PARENT)	deef701706e1=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_svgr_bk	b3b644a7de14	4f062849d35e	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (4f062849d35e LOCAL_PASS_NEEDS_PARENT)	4f062849d35e=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_svgr_own	4694b5d922d1	9202b0d64aec	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (9202b0d64aec LOCAL_PASS_NEEDS_PARENT)	9202b0d64aec=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_wbq_root_g0	302a9c37f60e	bd3b6125a6a7	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (bd3b6125a6a7 LOCAL_PASS_NEEDS_PARENT)	bd3b6125a6a7=LOCAL_PASS_NEEDS_PARENT
+HBM	ot_wbq_root_g1	4c261fec0e5e	a1c4bc0b0976	CITED record verdict LOCAL_PASS_NEEDS_PARENT	NO SIGNED record on the counted sha (a1c4bc0b0976 LOCAL_PASS_NEEDS_PARENT)	a1c4bc0b0976=LOCAL_PASS_NEEDS_PARENT
+HBM	q_spb1	3521778990d0	67d067aef7d9	cited record not in INDEX	no INDEX row for the counted sha	
+HBM	q_spt2	ed10b971f16b	a0b37240529b	cited record not in INDEX	no INDEX row for the counted sha	
+HBM	vsN1	d94a67ee1c71	8435e3b0a84c	cited record not in INDEX	no INDEX row for the counted sha	
