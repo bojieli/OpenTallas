@@ -122,13 +122,13 @@ def test_the_proposal_rows_are_built_with_bank_fields():
 
 
 # ---- REVIEW-PR619-620 F2 / F3
-def two_station_plan(banks=None):
+def two_station_plan(banked=False):
+    """a SCHEMA-VALID two-station plan (each slot keeps its own width; a bank is stations-1 stage of width+1 sites)"""
     p = copy.deepcopy(EX)
     for s in p["partition_types"]["mid"]["ft_slots"]:
         s["stations"] = 2
-        s["width"] = 2
-        if banks is not None:
-            s["bit_sites_um"] = copy.deepcopy(banks)
+        if banked:
+            s["bit_sites_um"] = [[[1296.0 + 0.054 * i, 410.0] for i in range(int(s["width"]) + 1)]]
             s["bit_site_cell_um"] = [0.054, 0.27]
     p["latency"]["lanes"] = gen.latency_table(schema.Plan(p))
     return p
@@ -137,7 +137,7 @@ def two_station_plan(banks=None):
 def test_f2_a_slot_with_a_non_empty_bank_still_takes_the_exact_bank_path_in_plan_lane():
     free = PR.run(two_station_plan())[2]["lanes"]["x"]
     assert free["status"] == "fixed" and free["exact"] == []                           # no bank: stations are added and respaced
-    banked = PR.run(two_station_plan([[[1296.0, 410.0], [1296.054, 410.0]]]))[2]["lanes"]["x"]
+    banked = PR.run(two_station_plan(True))[2]["lanes"]["x"]
     assert banked["status"] != "fixed" or banked["exact"] != []                      # a real bank constrains the lane (here: blocked); `exact = set()` made it identical to `free`
 
 
@@ -157,3 +157,31 @@ def test_f3_no_single_add_helps_the_fallback_never_adds_to_an_empty_bank_crossin
     assert res["status"] == "unresolved"
     assert all(k[longest] == seen[0][longest] for k in seen)                          # never grew
     assert any(k[1 - longest] > seen[0][1 - longest] for k in seen)                   # the other crossing took the adds
+
+
+# ---- COORD reversal: rigid_refloor.respace keeps its old capability (it pops the bank keys itself)
+def test_rigid_refloor_respace_adds_a_station_to_an_empty_bank_slot_and_the_plan_validates():
+    import rigid_refloor as RF
+    plan = one_station_plan({"fx": [], "fr": []})
+    out = RF.respace(plan, [], {"mid": ["fx", "fr"]}, 405.0)
+    assert any(v["status"] == "fixed" for v in out["lanes"].values())                # the old capability: fixed, not unresolved
+    assert out["stations_added"] and all(b > a for a, b in out["stations_added"].values())
+    s = slots_of(plan)
+    assert s["fx"]["stations"] > 1 and "bit_sites_um" not in s["fx"]               # respace pops the bank keys, so the plan is valid
+    assert schema.validate(plan) == []
+
+
+def test_the_cli_and_composer_path_still_refuses_the_same_plan_with_a_valid_output():
+    raw2, _, rep = PR.run(one_station_plan({"fx": [], "fr": []}))
+    assert not any(v["status"] == "fixed" for v in rep["lanes"].values()) and schema.validate(raw2) == []
+
+
+def test_plan_lane_parameter_defaults_to_the_refusal():
+    P = schema.Plan(one_station_plan({"fx": [], "fr": []}))
+    lane = PR.Lane(P, "x")
+    assert PR.plan_lane(P, lane, 405.0, True, {})["status"] != "fixed"
+    assert PR.plan_lane(P, lane, 405.0, True, {}, empty_banks_addable=True)["status"] == "fixed"
+
+
+def test_f2_fixture_is_a_schema_valid_plan():
+    assert schema.validate(two_station_plan(True)) == [] and schema.validate(two_station_plan()) == []

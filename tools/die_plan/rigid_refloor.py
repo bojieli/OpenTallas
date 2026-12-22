@@ -1456,7 +1456,7 @@ def respace(raw, rows, slot_changed, limit, allow_add=True, only=None):
     for lid in sorted(lanes):
         try:
             lane = PR.Lane(P, lid)
-            res = PR.plan_lane(P, lane, limit, allow_add, decided)
+            res = PR.plan_lane(P, lane, limit, allow_add, decided, empty_banks_addable=True)   # this path pops the bank keys itself: an empty-bank slot may take a station
         except Exception as e:      # a lane form path_respace does not model: reported, left as is
             out[lid] = dict(status="error", why=f"{type(e).__name__}: {e}"[:200])
             continue

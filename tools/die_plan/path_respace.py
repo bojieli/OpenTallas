@@ -259,7 +259,7 @@ def bank_classes(P, cross):
     return exact, no_add
 
 
-def plan_lane(P, lane, limit, allow_add, decided):
+def plan_lane(P, lane, limit, allow_add, decided, empty_banks_addable=False):
     """-> dict(status, new={crossing idx: [type-frame pts]}, adds={crossing idx: n}) for one lane."""
     cross = lane.cross
     st_now = lane.stations_now()
@@ -268,6 +268,8 @@ def plan_lane(P, lane, limit, allow_add, decided):
         return dict(status="ok", before=max(h0))
     ks = [c["k"] for c in cross]
     exact, no_add = bank_classes(P, cross)
+    if empty_banks_addable:         # rigid_refloor.respace: it drops the bank keys itself (the kit flow re-sites them), so a station added to an empty-bank slot is valid there; CLI / composer: refused
+        no_add = set()
     if FREE_BANKS:           # re-bank PROPOSAL mode (rebank_proposal.py): bank geometry is regenerated, so it does not limit
         exact = set()
         no_add = set()
