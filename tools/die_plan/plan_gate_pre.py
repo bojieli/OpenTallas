@@ -347,7 +347,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2580,6 +2580,62 @@ def _diff_keys(a, b, pre=""):
     return [] if a == b else [pre or "."]
 
 
+def check_resetid(tree, plan, elab_dir, raw=None, solve_fn=None):
+    """RESETID 12-21 (COORD, S81 t9 D3): the generator refuses a kit whose captured bound reset tree is not the tree the tools solve on the plan
+    (gen_phys.install_bound_native_reset -> RESET_IDENTITY: 'captured 771 relays, solved 764'); a region move changes the relay solve, and no plan class ran
+    that solve, so every moved plan could pass the gate and die at gen hours later.  This class calls the generator's own function
+    (gen_phys.bound_reset_identity, same cap rule, same condition: only a type whose plan collector_tree differs from the captured tree is solved)
+    on every non-hard type the bind OUT (--elab-dir) emitted a native reset for.  A mismatch is FAIL RESETID naming the first changed relay.
+    No --elab-dir / no readable bind OUT: WARN RESETID not checked (never a silent pass)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    raw = raw or _load(plan)
+    out = Path(elab_dir) if elab_dir else None
+    try:
+        rep = json.loads((out / "bind_report.json").read_text()) if out else None
+    except (OSError, ValueError):
+        rep = None
+    if not isinstance(rep, dict) or not isinstance(rep.get("types"), dict):
+        return ["WARN RESETID not checked: no bind OUT (--elab-dir with bind_report.json): the captured reset tree is unknown, so the generator's RESET_IDENTITY solve was NOT run"]
+    import bound_reset_contract as BRC
+    import gen_phys
+    findings, skipped = [], []
+    for tn, ty in sorted((raw.get("partition_types") or {}).items()):
+        if not isinstance(ty, dict) or ty.get("hard") or tn not in rep["types"]:
+            continue
+        bfile = out / "rtl" / f"{rep['types'][tn].get('module')}.sv"
+        try:
+            src = BRC.source(bfile, tn, out, Path(tree) if tree else Path("."))
+        except Exception as e:  # noqa: BLE001 - the generator reports its own capture error
+            skipped.append(f"{tn} ({type(e).__name__}: {str(e)[:80]})")
+            continue
+        declared = ((ty.get("clock") or {}).get("landing_contract") or {}).get("collector_tree")
+        if not src or declared is None or all(src["tree"].get(k) == v for k, v in declared.items()):
+            continue                                     # no native reset, or the plan tree is the captured one: the generator does not solve either
+        try:
+            if solve_fn is not None:
+                captured, solved, err = solve_fn(tn, src)
+            else:
+                P = _shared_plan(plan, raw)
+                captured, solved, err = _in_tree(tree, lambda: gen_phys.bound_reset_identity(P, tn, src))
+        except Exception as e:  # noqa: BLE001
+            findings.append(f"FAIL RESETID-UNCHECKED {tn}: reset identity not solved ({type(e).__name__}: {str(e)[:160]})")
+            continue
+        if solved == captured:
+            continue
+        d = gen_phys.reset_identity_detail(tn, captured, solved, err)
+        c, sv, fr = d.get("captured") or {}, d.get("solved") or {}, d.get("first_changed_relay") or {}
+        why = (f"solve error {d.get('solve_error')}" if "solve_error" in d else
+               f"captured {c.get('relays')} relays (sha {str(c.get('sha256'))[:8]}), solved {sv.get('relays')} relays (sha {str(sv.get('sha256'))[:8]}), changed {d.get('changed')}")
+        if fr:
+            a, b = fr.get("captured") or {}, fr.get("solved") or {}
+            why += f"; first changed relay {fr.get('name')}: captured kind {a.get('kind')} xy {a.get('xy')}, solved kind {b.get('kind')} xy {b.get('xy')}"
+        findings.append(f"FAIL RESETID {tn}: the captured bound reset tree is not the tree solved on this plan ({why}); the generator stops at RESET_IDENTITY -- re-solve and "
+                        f"republish the reset rows with the plan (retap.py --republish-reset) before it is called READY")
+    if skipped:
+        findings.append(f"WARN RESETID not checked for {len(skipped)} type(s): {', '.join(skipped[:4])}")
+    return findings
+
+
 def check_resetpub(tree, plan, tree_fn=None, max_list=4, base=None, solve=False):
     """RESETPUB-1122 (COORD; QC V3 n3 / cr / b2r binds died at EMIT 'control reset localization sle_sc_v1__cl7479a5ec: rst_n_t0:
     emitted/published reset edge mismatch' after TAP-GRID-R5 clock keys changed and retap.py, seeing no tap-set change, left the
@@ -3817,6 +3873,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     if "RESETPUB" not in skip:                           # RESETPUB-1122: published reset tree vs the tree the bind emits
         findings += check_resetpub(tree, plan, base=_base,
                                    solve=resetpub_solve(plan))
+    _pt.mark("RESETID")
+    if "RESETID" not in skip:                            # RESETID 12-21: the generator's RESET_IDENTITY solve, run by the gate (same function)
+        findings += check_resetid(tree, plan, elab_dir)
     _pt.mark("ANCHORDRY")
     if "ANCHORDRY" not in skip:                          # ANCHORDRY-1123: anchored reset depths vs the remap base, seconds
         _abase = _base if _base else (rb if rb else remap_base(plan, remap, baseline)[0])
