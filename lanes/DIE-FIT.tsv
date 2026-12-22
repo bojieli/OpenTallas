@@ -638,3 +638,13 @@ S81	ot_s81sl_leaf__t37	yes	no	2181cf1b5bc1	STRAP-OR-TAP-POSITION	0	0	0	clk[0],cl
 S81	ot_s81sl_leaf__t56	yes	no	8edab3c04255	STRAP-OR-TAP-POSITION	0	0	0	clk_t7[0],clk_t11[0],clk_t39[0],clk_c0[0] strap/tap-moved 11 | fresh sha-checked dump 08b626d5fb39 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	0b1241897b41	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1] | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	no	0b1241897b41	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
+QC	cbf_q00__cl1b5a6458	yes	yes	2b1bd399b2b9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3fadebdc30f0 (CAND-RUNNER pindump-1221) ; 8 dump pins not in the plan list (unchecked)
+QC	cbf_q01	yes	yes	ba8a826d1a4d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d3854b390834 (CAND-RUNNER pindump-1221) ; 8 dump pins not in the plan list (unchecked)
+QC	cbf_q11	yes	yes	f7e6717e7a4a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5bac2ec4e69b (CAND-RUNNER pindump-1221) ; 4 dump pins not in the plan list (unchecked)
+QC	cbn_q00__cld7bf7197	yes	yes	a3f3e72c8116	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8d90e30228b6 (CAND-RUNNER pindump-1221)
+QC	cbn_q01__cld9ff4c40	yes	yes	cebe1f666110	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c883eb952f88 (CAND-RUNNER pindump-1221) ; 4 dump pins not in the plan list (unchecked)
+QC	cbn_q01__cldd6ea846	yes	yes	666e79b70ea7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 82cb3886b897 (CAND-RUNNER pindump-1221)
+QC	cbx_q10__cl89936551_h	yes	yes	e30c31447553	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump eb29a6be96f3 (CAND-RUNNER pindump-1221)
+QC	coll_ft__cl78c7b300	yes	yes	31f31d5c3f20	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5c73ef5f98ac (CAND-RUNNER pindump-1221)
+QC	qc_cland_w515_n_d8_local32_codex	yes	yes	395b61bb6c66	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 09792f71e6df (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	yes	4a7cfd4f3e83	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 584913366ab1 (CAND-RUNNER pindump-1221)
