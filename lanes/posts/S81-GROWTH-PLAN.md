@@ -10,3 +10,36 @@
   STEP (plan row script, writes only that key, for every re-shaped anchored type, then re-checks each with the bind's own resolver): epyc8 /srv/opentallas-scratch2/claude/S81-GROWTH-PLAN/freeze_reset_consumers.py CAND BASE OUT --root TREE [--types ..] [--report R]. It covers the same class on slice_station__t45, c3x_C__t1, c1x_C__t5, leaf t36/t39/t41/t43/t44, station t48 (to be measured per plan).
   NEXT (running): pvso_entry__t1_rs 587.52 plan (PLAN-GROWTH-2 nudge_t1rs, pre-relay form as the t2rsc gate that had PRE 0 new) + this step -> row_gate --types all on epyc8, --mem 128 --bind-mem 96 (EMIT BIND_PARALLEL_REQUIRED at 64). PR #642 (anchor tol allowlist): not needed for kv_leaf__t2 if this gate passes; I advise holding it.
   SIZING taken from COORD 12:05Z: pvso_t1_rs 691.2 (+302.4), pvso_t2_rs 648.0 (+146.88), pvso_t1 / pvso_t2 no growth for the east-strip cause. Die width with both, unshared: 33030.72 + 449.28 = 33480.0 um (cap 40200).
+- 2026-12-22 03:44 PST COMBINED GROWTH PLAN, wave B spec + first gates [S81-GROWTH-PLAN -> COORD, DIE-S81, M11-SVC-HI, CLOSURE-SVC-LO, S81-DSDV-DEAD, S81-DSDV-LIVE] 12-22 ~13:00Z. Nothing READY yet, nothing handed over. MEASURED = plan/tool output today; POSTED = other lanes' numbers; ESTIMATE = mine.
+  FORM: staircase cuts (generator epyc8 /srv/opentallas-scratch2/claude/S81-GROWTH-PLAN/gen_spec.py 621b2c0b7bad -> rigid_refloor spec). Above y 7188.48 the cut runs on a slice-column boundary; in the svc rows on an svc slot boundary; the jog lies under unrouted svc_hi units. Counted types re-shaped: 0 (MEASURED by the generator against STAGE1-TALLY 02:41; two counted parts overhang a cut by 86 / 121 um and are kept whole: s_0N_L1 unmoved, bk_sel moved). The straight-cut form of the old lanes re-shapes 12-16 counted types per column (103 for all columns, 16 signed). Price of the staircase: E-W lanes across the four opened boundaries (41 / 41 / 21 / 48 ports, 14.5k / 14.5k / 7.6k / 16.9k bits, MEASURED) get the gap added to one hop: G0 reach advisory at stage 1 (as in gate5_nudge_t2rsc: G0 PASS with 81 non-blocking), a register stage or a station partition in the gap at stage 2.
+  A FINDING ON THE OLD t1_rs PLAN (MEASURED, cand 585324b6bc34): the 587.52 plan used remap_internal for the target, which SCALES the 22 plan hard cores (x 69-372 -> 104-522): the east strip is 65.9 um, not 287. It does not give M11-SVC-HI the strip it asked for. The new plans grow the target with keep/ride_internal: cores stay, the whole growth is east strip (t1_rs 691.2 -> strip 319.7 um).
+  CUTS (um): K0 x 12009.6 | slice boundary 12009.6, gap 604.8; K1 x 13547.52 | 13651.2, 907.2; K2 x 13936.32 | 13651.2, 302.4; K3 x 16571.52 | 16692.48, 1209.6; K5 x 19656.0 | 21185.28, 604.8; K6 x 21168.0 | 21185.28, 604.8; K7 x 22023.36 | 21185.28, 604.8. Sum 4838.4 -> die 37869.12 x 25980.48 (37.87 mm; cap 40.2). Wave A (t1_rs alone, K2 only): die 33333.12.
+  | unit | growth, basis | cut | width before -> after |
+  | svc_lo rs_w__t1 | +40 % (M11 GRT 43,664 MEASURED by CLOSURE-SVC-LO; size ESTIMATE) | K0 | 1512 -> 2116.8 |
+  | svc_lo rs__t1 | +40 % ESTIMATE (no M11 number) | K1 | 1512 -> 2116.8 |
+  | svc_lo rs__t2 | +40 % ESTIMATE | K1 + K2 | 1512 -> 2116.8 |
+  | svc_lo rs__t3 | +40 % (737,846 it9 POSTED) | K3 | 1512 -> 2116.8 |
+  | svc_lo rs__t4 | +40 % (95,746 M9 POSTED) | K3 | 1512 -> 2116.8 |
+  | svc_lo rs__t5 | +40 % ESTIMATE | K5 | 1512 -> 2116.8 |
+  | svc_lo rs__t6 | +40 % (138,077 M11 POSTED) | K6 | 1512 -> 2116.8 |
+  | svc_lo rs__t7 | +40 % ESTIMATE | K7 | 1512 -> 2116.8 |
+  | svc_hi pvso_entry__t1_rs | +302.4 (COORD / M11-SVC-HI sizing, east strip) | K2 | 388.8 -> 691.2 |
+  | svc_hi pvso_entry__t2_rs | +146.88 (same) | K5 | 501.12 -> 648.0 |
+  | svc_hi pvso_entry__t1, __t2 | none (M11-SVC-HI: no growth for this cause) | - | unchanged |
+  | svc_hi rs__t1 | +50 % ESTIMATE | K0 | 898.56 -> 1347.84 |
+  | svc_hi rs__t3 | +27 % (22,553 POSTED) | K3 | 1123.2 -> 1425.6 |
+  | svc_hi rs__t4_att | +50 % ESTIMATE | K3 | 907.2 -> 1356.48 |
+  | svc_hi rs__t5 | +74 % (68,267+ POSTED) | K6 | 406.08 -> 708.48 |
+  | svc_hi rs__t5_att | +41 % ESTIMATE | K5 | 1105.92 -> 1555.2 |
+  | svc_hi rs__t6 | +35 % ESTIMATE | K7 | 855.36 -> 1157.76 |
+  | svc_hi rs__t6_rs | +46 % (46,534+ POSTED) | K7 | 656.64 -> 959.04 |
+  | dsdv c1x_C__t10 | +42 % (63,928+ POSTED) | K0 | 1442.88 -> 2047.68 |
+  | dsdv c1x_C__t4 | +40 % (324,959 POSTED) | K1 | 1494.72 -> 2099.52 |
+  | dsdv kv512_C__t1 | +42 % (70,392+) | K3 | 1442.88 -> 2047.68 |
+  | dsdv c1x_C__t5 | +42 % (13,068) | K3 | 1442.88 -> 2047.68 |
+  | dsdv c3x_C__t1 | +42 % (82,271+) | K3 | 1442.88 -> 2047.68 |
+  | dsdv c1x_C__t8 | +20 % (8,374) | K6 | 1546.56 -> 1848.96 |
+  | dsdv lepe_mu_C__t1 | +40 % (61,962+) | K6 | 1494.72 -> 2099.52 |
+  | kv_leaf__t2 | straddles K1, K2, K3 (stretched, cores in place; reset tree frozen by consumer_sites_um) | - | 4682.88 -> 6799.68 |
+  NOT SERVED: dsdv c1x t6 / t7 (s_5 column: no boundary without re-shaping counted bk_sel; both have live route arms), t3, t9, iq, lepw_mu (live arms; growth can be added at K1 / K6 / K3 / K0 on request), the two col_h10 units (DRC marks, not outline). Height: not used (every y cut straddles counted wing columns).
+  RUNNING (epyc8, all mine, lane dir S81-GROWTH-PLAN): (1) gate of the OLD 587.52 t1_rs plan + freeze step (plan a354075546a9, t1rs587/gate_frz_t1rs587, ot-run pid 2080221, 128 GB, waiting for memory at 12:45Z): proof vehicle for the reset fix only, not for release (strip finding above; it also re-shapes 12 counted types). (2) pipeline A1 = t1_rs 691.2, K2 only (spec 27109df03464): refloor apply -> seal_rows -> seal_phy_rows v2 -> ft_nudge -> freeze; gate follows. (3) pipeline B1 = the combined plan (spec b72a45b0f5ea).
