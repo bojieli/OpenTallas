@@ -224,3 +224,25 @@ class InputGuard(unittest.TestCase):
             age(root, 72)
             out = host_run(hand=[(str(root), R.HAND_NEVER)])
             self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists() and (root / "other" / "y.bin").exists(), out)
+
+    def test_rt_snapshots_are_never_reaped_by_umbrella_or_hand(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "claude"
+            for n in ("a", "b", "c", "d", "e"):
+                mk(root / "rt" / ("45da5b9c477" + n) / "tools" / "x.py", 400)
+            mk(root / "other" / "y.bin", 400)
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)], umbrella_gb=0.0000001)
+            self.assertTrue((root / "rt" / "45da5b9c477a" / "tools" / "x.py").exists(), out)
+            self.assertFalse((root / "other").exists())
+
+
+class MasterInputs(unittest.TestCase):
+    def test_guard_lists_are_sent_as_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / ".local/state/ot-delete-guard"
+            g.mkdir(parents=True)
+            (g / "protected.txt").write_text("# built 1\n/srv/x/claude/KIT-A/plan.json\n")
+            (g / "fleet_live.txt").write_text("/srv/x/claude/KIT-B\nnot-a-path\n")
+            with patch.dict(os.environ, {"HOME": td}):
+                self.assertEqual(R.guard_inputs(), ["/srv/x/claude/KIT-A/plan.json", "/srv/x/claude/KIT-B"])

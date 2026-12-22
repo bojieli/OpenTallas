@@ -62,6 +62,20 @@ ADOPT_HOLDS = os.path.expanduser("~/.local/state/closure_loop/adoption_holds")
 POSTROUTE_STAGES = {"collect", "verdict", "meas_resta", "export", "record"}
 POSTROUTE_GRACE_H = 24
 
+def guard_inputs():
+    """COORD 12-22: the paths the ot-delete guard protects (kit specs, src / bind / plan paths and snapshot manifests of running and queued jobs, fleet_live.txt)
+    go to every host with the run, so the HAND / UMBRELLA rules hold what a live or queued job reads.  An unreadable list is not an error here (the host
+    reads its own copy too), but one that is missing is logged."""
+    out = []
+    d = os.path.expanduser("~/.local/state/ot-delete-guard")
+    for f in ("protected.txt", "fleet_live.txt"):
+        try:
+            out += [l.strip() for l in open(os.path.join(d, f), errors="replace") if l.strip().startswith("/")]
+        except OSError as e:
+            log(f"guard list {f} unreadable: {e}")
+    return out
+
+
 HOST_PY = r'''
 import json, os, re, shutil, stat, subprocess, sys, time
 A = json.loads(sys.stdin.read())
@@ -118,6 +132,8 @@ def held(p):
             if os.path.exists(q + "/KEEP-TREE"): return "KEEP-TREE in " + q
             r = subprocess.run(["find", q, "-xdev", "-maxdepth", "8", "-name", "KEEP-TREE", "-print", "-quit"], capture_output=True, text=True)
             if r.stdout.strip(): return "KEEP-TREE " + r.stdout.strip()
+    if os.path.basename(rp) in ("rt", "rt-data") or os.path.basename(os.path.dirname(rp)) in ("rt", "rt-data"):
+        return "rt snapshot: pins are read and pruned by ot-tools-sync only"      # COORD 12-22: UMBRELLA removed rt/45da5b9c4773 under a running KV-WIDE kit
     a = rp
     while a not in ("/", ""):                 # a KEEP-TREE in an ancestor holds everything below it
         if os.path.exists(a + "/KEEP-TREE"): return "KEEP-TREE in ancestor " + a
@@ -667,8 +683,9 @@ def main():
     except OSError: return
     jobs, roots = table()
     if jobs is None: log("SKIP: a job record was unreadable (mid-write)"); return
+    GUARD_INPUTS = guard_inputs()
     def one(h):
-        arg = dict(refs=REFS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
+        arg = dict(refs=REFS, inputs=GUARD_INPUTS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
                    hand=[] if "--no-hand" in sys.argv else [(r, HAND_NEVER) for r in HAND_ROOTS],
                    gate_roots=GATE_ROOTS, gate_idle_h=GATE_IDLE_H, mentions=MENTIONS,
                    umbrella_gb=0 if "--no-umbrella" in sys.argv else UMBRELLA_GB)
