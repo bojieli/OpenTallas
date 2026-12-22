@@ -91978,3 +91978,4 @@ intel3: ok
   epyc14 | 347 / 1007 | 444 | 171.46 / 96 | ? / ? | -
   intel3 | 269 / 1007 | 470 | 169.88 / 112 | ? / ? | -
   intel2 | 953 / 1007 | 320 | 10.81 / 112 | ? / ? | -
+- 2026-12-22 05:03 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-696227-1797944588 on outgoing-giraffe: rc=1 after 10 s, ended 13:03:13, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/pc/c3x_R2.log, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 -- sg ubuntu -c pyt | class=TOOL-TRACEBACK cause=NameError: name 'env' is not defined
