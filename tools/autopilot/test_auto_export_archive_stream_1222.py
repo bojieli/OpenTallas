@@ -153,3 +153,12 @@ def test_index_row_of_a_streamed_unit_has_its_own_status_and_empty_rtx_db():
     assert c[10] == "ARCHIVED-STREAM" and c[5] == "" and c[4].endswith("/d/u1/6_final.odb")
     c2 = AE.index_row(dict(u, archive_stream=False, state="agi", mode="x")).rstrip("\n").split("\t")
     assert c2[10] == "ARCHIVED-BOTH" and c2[5].endswith("/d/u1/6_final.odb")
+
+
+def test_two_files_of_one_name_in_different_source_dirs_are_refused_not_overwritten(tmp_path, monkeypatch):
+    """PR-REVIEW #679: the tar of every source dir extracts into one .partial and the shas are keyed by name: a collision is an error, nothing is written"""
+    root = agi_shim(tmp_path, monkeypatch)
+    u = dict(host="h", files=[("/srv/a", "6_final.odb"), ("/srv/b", "6_final.odb")], shas={"6_final.odb": "0" * 64})
+    err = AE.stream_to_archive(u, "d/u1")
+    assert "two source dirs" in err and "6_final.odb" in err
+    assert not (root / "d").exists()
