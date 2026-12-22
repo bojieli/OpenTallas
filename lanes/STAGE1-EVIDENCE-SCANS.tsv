@@ -1,4 +1,4 @@
-# 2026-12-22 13:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-22 14:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -221,7 +221,7 @@ S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb399
 S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	0	109392	110315	2876	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_eng_rr_h0	e85ca92d5794c62955f1d9e3d95b8544074b32704e7fc38ee78cac209f6635ae	0	149007	149226	717	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_eng_rr_h1	fb5089a9f3700b0241e1ebf1ca2281bbcd476f62b38ff55832cb5c1275c2a584	0	149929	150145	717	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	dsdv_gunit_l0	c6afa1f282a082e13dc7ce2797287588fd26c532098b0e423fa21f201876dc34	0	24047	24050	3656	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+S81	dsdv_gunit_l0	e6f3fe53fc6c10510a83eb1d1651e341f0146e1dbe22dee9998d4bbb707aaca1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	dsdv_gunit_l0r	244d2bde6236398e5e35493b2a19bf026752d72b725155f57be725d3f3ece786	0	71944	71945	857	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_gunit_l1	086790649becaa2e2191283bd3698899ff54f6d1e3b2098d8a9306d6b5f8a610	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	dsdv_gunit_l1c	c295dfdfac284a2db85a2bf445253fd391b600f1dab9de1752d88883e2164168	0	64268	64305	1342	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -655,7 +655,7 @@ QC	slw_su_l1__clcc9d0155	54dc3460bb4bc0ba8d7adb1e8fa21f38e6a02070444c3df97ecbdd8
 QC	sta_cland_w1081_e_s18	2953fa25cd1aefbcab0f604eea46097a021de46decb5ea1cdf62736aec34f7fe	0	29926	29931	2212	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w1574_e_s26	bdfecbb5b0ded0576837a0127d42ec169d8fe4de0f07dc5f71fd750ff7d05f60	0	43400	43407	3207	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 QC	sta_cland_w259_s_s6	8f56ce7d830993b5cc82e9ff9158408e550dc1fbf6f9e99077df9339852b4dce	0	7558	7565	556	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sta_cland_w515_s_s10	b12800051d24b17cfa92b84307ec5b44c1148c1e81f5ccca87c4ef068c0eeca2	0	14542	14547	1092	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	sta_cland_w515_s_s10	b8d431264282ab42c6990e29de914160841de18f12411f0a8b1b33bc1ab2b9b5	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w515_s_s10_1	5a3a9d44f13083b7f7996a8536799e58828a9e7c931c5db07726b9849c1ff2e6	0	14536	14541	1092	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w515_s_s10_2	2476841408a9b8ee1503e9e9a137d59b3a3269ffa8aedc6fe7c7457e24c46083	0	14542	14547	1092	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w515_s_s10_3	f3098fd785ee5ee9e327e24a7e3d237a358ccb7e58d1c7d916d3961f92b4e0d7	0	14937	14942	1092	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
