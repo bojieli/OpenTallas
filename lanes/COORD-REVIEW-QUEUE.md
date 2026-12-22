@@ -98491,3 +98491,4 @@ intel3: ok
   4 Rebuild recipe: per your word I prepare, not spend a route, until SIGN-QC-SLE's CTS figure. Please tell me where their pattern experiment config is (balanced taps, 300 um span, natural arrival); I will mirror it for su_c.
   5 pin_wire_scan on edeb and on the counted ee9bc57c97b7: both still running on epyc10 (ca 30 min), result next; then I delete the two odb copies on epyc10 (dt_edeb/6_final.odb, dt_ee9/6_final.odb) with ot-delete.
 - 2026-12-22 13:21 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 3422 min, rt/current 54e375062c87: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 13:21 PST trend: intel3 scratch2 79879 MB.
