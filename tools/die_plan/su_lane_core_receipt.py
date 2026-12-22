@@ -70,7 +70,10 @@ def receipt(repo, lane, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.Y
             kit_files = build_counted_kit(repo, lane, kit_root)
         else:
             kit_files = lane_files(W.SU_LANE_COUNTED_SOURCES, lane)
+            if (Path(kit_root) / "rtl").is_dir() and not (Path(kit_root) / "rtl/hdc").exists():
+                kit_files = [f"rtl/{Path(f).name}" for f in kit_files]     # a real kit keeps its RTL flat: <kit>/rtl/<name>
         die_files = lane_files(W.SU_LANE_SOURCES, lane)
+        kit_leaves = Path(kit_root) / (f"rtl/{Path(LEAVES).name}" if kit_files[0].startswith("rtl/") and not kit_files[0].startswith("rtl/hdc") and "/" not in kit_files[0][4:] else LEAVES)
         lists = {}
         for n, fl in (("kit", kit_files), ("die", die_files)):
             lists[n] = out / f"{lane}.{n}.files"
@@ -79,8 +82,9 @@ def receipt(repo, lane, out, kit_root=None, verilator=CMR.VERILATOR, yosys=CMR.Y
         mp.write_text(json.dumps(dict(name_map=NAME_MAP), indent=1))
         rc = CMR.main(["--top", top, "--kit-files", str(lists["kit"]), "--die-files", str(lists["die"]),
                        "--kit-root", str(kit_root), "--die-root", str(repo), "--map", str(mp), "--out", str(out / f"{lane}.receipt.json"), "--kit-source", "rebuilt" if supplied is None else "kit-root",
+                       *(["--kit-record", str(Path(kit_root) / "core_receipt.json")] if supplied is not None else []),
                        "--prove-landing", f"{Path(repo) / LEAVES}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2",
-                       "--prove-landing", f"{Path(kit_root) / LEAVES}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2:strict",
+                       "--prove-landing", f"{kit_leaves}:qfd_dv_s5_rst2:{Path(repo) / 'rtl/physical/ot_qc_su_qfd_dv_s5_lrly.sv'}:ot_qc_su_qfd_dv_s5_rst2:strict",
                        "--verilator", verilator, "--yosys", yosys])
     return rc
 
