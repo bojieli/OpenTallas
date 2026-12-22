@@ -99186,3 +99186,4 @@ intel3: ok
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 14:18 PST trend: epyc10 scratch2 83994 MB (floor 50 GB), epyc14 scratch2 164957 MB (floor 150 GB).
 - 2026-12-22 14:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797977885 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-22 14:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 139 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
