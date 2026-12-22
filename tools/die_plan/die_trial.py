@@ -5279,6 +5279,7 @@ def _bound_relay_d(bound):
             if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
 
 
+KIT_PREFLIGHT = True         # die_kit_preflight before the clock tree (kit --no-kit-preflight turns it off)
 BOUND_RENUMBER = None        # die_trial kit / route-netlist --reset-bound-renumber FILE (bound_renumber)
 BOUND_RENUMBER_SCHEMA = "ot_reset_bound_renumber/1"
 BOUND_RENUMBER_TOL_UM = 0.5
@@ -7484,6 +7485,13 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
+    if KIT_PREFLIGHT:       # DIE-QC2 12-22: the checks that stopped kits AFTER the clock tree run first; ALL failures at once (--no-kit-preflight)
+        _kit_stage("preflight")
+        import die_kit_preflight
+        pf = die_kit_preflight.run(P, reset=bool(reset_infra), landing=bool(landing_infra))
+        if pf:
+            raise SystemExit(f"KIT_PREFLIGHT: {len(pf)} failures (nothing built; --no-kit-preflight skips this check, TRIAL only): "
+                             + "; ".join(f"{c} {t}: {m}" for c, t, m in pf))
     landing = None
     if landing_infra:
         import landing_route
@@ -8575,6 +8583,8 @@ def main(argv=None):
                         "construction, no tap parity inverters. Default buf")
     k.add_argument("--coarse-um", type=float, default=0.72)
     k.add_argument("--density", type=float, default=0.15, help="die power density W/mm2 for PDNSim")
+    k.add_argument("--no-kit-preflight", action="store_true",
+                   help="skip die_kit_preflight (clock_entry / landing contract / reset trees checked before the clock tree); TRIAL kits only")
     k.add_argument("--tree-json", help="CLKSITE-RESERVE-1115 opt-in: use this stamped tree.json (clksite_stamp_native.py) as the die "
                    "clock tree instead of the built one; the clock kit netlist, placement and tree.json follow it")
     k.add_argument("--island-sites", nargs="+", help="CLOCK-128-R7 opt-in: die_tree_plan.json / ot_clock_sites/1 / "
@@ -8832,6 +8842,7 @@ def main(argv=None):
         globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
+        globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
             import clock_free_bays
