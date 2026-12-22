@@ -8403,3 +8403,9 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797979504	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/glue/p2	?	glue	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1797979504	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbn_q11__cl5cc92dfe/dp/p1	?	p1	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-REST
 1797979504	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbn_q11__cl49ae4555/db	?	db	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797980404	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_stm_v1__clbe630b9c	?	sle_stm_v1__clbe630b9c	base.drc	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1797980404	/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q01__cld9ff4c40/pass/dp/p3	?	cbn_q01__cld9ff4c40	regrid2	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797980404	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbf_q00__cl1b5a6458/dp/p3	?	p3	regrid2	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797980404	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbn_q11__cl5cc92dfe/db	?	db	check	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797980404	/srv/opentallas-scratch2/claude/SIGN-QC-REST/pass_cbx_q10__cl89936551_h/dp/p3	?	p3	regrid2	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-REST
+1797980404	/srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k3/phy_bridge__8_12	?	kit	5_2_route	DRT	iteration-3 violations 2616 (> 1500)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k3/phy_bridge__8_12/DO_NOT_COUNT	PHY-BRIDGE
