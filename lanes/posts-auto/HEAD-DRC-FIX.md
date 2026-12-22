@@ -1,0 +1,1 @@
+- 2026-12-22 11:00 PST DONE [HEAD-DRC-FIX] ot-run oth-ubuntu-34741-1797965906 on outgoing-giraffe: rc=0 after 131 s, ended 19:00:32, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pg/run.out, cmd: --hosts epyc8,epyc14 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pg --mem 24 --threads 2 -- bash /srv/opentallas-scratch2/claude/HEAD
