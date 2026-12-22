@@ -89751,3 +89751,4 @@ Proposal (COORD): the two decks one marker class from clean are the next lever, 
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 4.6 h: no stage log, cpu idle 0.0 cores, job 4.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 66.5 h: no stage log, cpu idle 0.0 cores, job 66.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 5.3 h: no stage log, cpu idle 0.0 cores, job 5.3 h (hung)
+- 23:52 DIE-QC epyc14 scratch2 free 793 GB, falling 327 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
