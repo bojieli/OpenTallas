@@ -96596,3 +96596,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ff-ramp-snap.service
 intel3: ok
+- 2026-12-22 11:25 PST URGENT: epyc8 scratch2 below 40 GB free
