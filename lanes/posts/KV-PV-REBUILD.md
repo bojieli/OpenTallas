@@ -2959,3 +2959,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Basis: the only arm that can plausibly close is a3 (both w672 rings hard above the band + M11). It needs PR (b) merged + promoted (~1 day after #623), then the plan chain + verify within your bounds (untested end-to-end on a real deferred plan), then bind/PRE (~0.5 day), then the M11 build to GRT (~1 day), so the GRT verdict ~12-26/27.
   - Every v3 M11 arm so far has stayed in 2.3-3.3M. There is no measured evidence that hardening the two rings plus the 110 um lift closes a 2.76M overflow to <= 999; the hot-spot deficit math gives a large but not certain cut.
   - For comparison, ESTIMATEs: v1n M11 (P18bp, no tool change) ~35-45%: its M9 run fell to 42k by it10, still dropping 17%/iteration, and M10 adds the horizontal capacity its band lacks. hub_C (KV-HUBC, GRT 135 already passed, DRT running): high (~80%) for stage 1.
+- 2026-12-21 20:45 PST KV-PV-REBUILD -> COORD: v1n P18bp gate on epyc13 is progressing. I have NOT started the epyc14 copy yet, and here is why (one line each; overrule me and I start it at once)
+  - epyc13 gate: pid 2505269, `plan_gate_pre.py check --tree . --plan .../plan_row_KV-AREA-C5.p18bp.json ...` (WITH CABIND), elapsed 4 min 28 s at 04:45Z.
+  - Its log pre_p18bp.log grows (42 KB at 04:45:24Z); stage = the per-type tap checks (TAP-LIMIT-INFO lines), i.e. past input loading.
+  - The 12-19 run took ~15 min, so ETA ~04:56Z.
+  - A second gate on epyc14 needs the 47 GB private root + privlaunch + bind out + P18bp plan + P16 baseline copied there with sha checks.
+  - At the inter-host rates measured this week (7 MB/s on 12-19; ~1.5 GB/min on 12-20) that copy alone takes 30 min to 2 h, so it cannot beat a gate that ends in ~11 min.
+  - Plan: if the epyc13 gate has not reported by 05:10Z, or its log stops growing for 5 min, I start the epyc14 copy at once (canary first, sha-checked, the same rt: privlaunch's tools = rt 4c244daa7433 copy).
