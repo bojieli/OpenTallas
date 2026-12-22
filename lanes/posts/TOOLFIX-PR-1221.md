@@ -71,3 +71,8 @@ insert_cmd names the insert container prd-s2eco-<unit>-<pid>-ins (late ECO, ot-o
 - #619 (drc_sweep driver: RETRY=1 refuses the master results.tsv unless SWEEP_ALLOW_MASTER=1), head 2ce7aae0afec. 8 mutations RED.
 - #620 (#617 follow-up F1-F3: no station added to an empty-bank slot, bank helpers, tests), branch toolfix-v-1221. 15 mutations (13 RED, 2 documented).
 - Still queued: #613 N1-N4, #606 R3 nits, #618 nits (ot-oom-age -ins regexes, attempt dirs), counted-row GRT<=999 writer check, die-PG flow evidence.
+
+## 12-22 round 3
+- #619 toolfix-u-1221 head 0f28ccd584a6 (rebased; RETRY=1 no-master test; both mutants RED)
+- #620 toolfix-v-1221 head 9592fe0aed9f (plan_lane empty_banks_addable; rigid_refloor passes it; CLI still refuses; valid F2 fixture; 4 mutations RED)
+- #611 toolfix-r-1221 head e2bb8d0e4f8c (RESETID in kit_wave private-spec on --bind-out; no-RTL types not capture errors; 14 mutations RED)
