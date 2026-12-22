@@ -323,7 +323,7 @@ PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-CO
   plan resolved by covered_pending_resolve under bounds looser than the COORD 12-22 constants (given with --bounds-reason):
   the plan's own covered_resolve_loosened key (schema.py; travels with every copy), or a sibling <plan>.resolve.json that says
   loosened true -- unless COORD listed the plan's sha256 in the hub allow file ($OT_LOOSEN_ALLOW, default
-  /home/ubuntu/coord/LOOSENED-ALLOW.tsv; one line '<plan sha256><space or TAB><COORD ref>'), when it is WARN
+  /home/ubuntu/coord/LOOSENED-ALLOW.tsv, UTF-8 with or without a BOM; one line '<plan sha256><space or TAB><COORD ref>'), when it is WARN
   PENDING-COVERED-LOOSENED naming the ref (the PLATEAU-ALLOW pattern: exact id + COORD ref).  A missing, unreadable or non-UTF-8
   file allows nothing.
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
@@ -3533,7 +3533,7 @@ def loosen_allow():
     """{plan sha256: COORD ref} from the allow file: one line '<64-hex plan sha256> <COORD ref text>', '#' comments; a line
     without a ref, a malformed sha or an unreadable / missing file allows nothing (fail closed)"""
     try:
-        lines = Path(loosen_allow_path()).read_text().splitlines()
+        lines = Path(loosen_allow_path()).read_text(encoding="utf-8-sig").splitlines()   # a leading UTF-8 BOM is dropped
     except (OSError, ValueError):                        # missing, a directory, not UTF-8: allows nothing, never a crash
         return {}
     out = {}

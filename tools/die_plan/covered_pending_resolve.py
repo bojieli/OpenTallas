@@ -39,8 +39,11 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           only when this run's chain ran kv_start_corridor_event start with rc 0 (a sanctioned re-derivation of the START
           records) -- its branch still existing with at least one stage (every stage is then judged by HALO);
   STATIONS internal-station registers are data-path registers but not clock sinks (taps.planned_sinks counts face registers and
-          ft_slots only), so TAPS cannot see one that was lost: the type's station list must keep, in order, every station's
-          conn, register count, bit sites per register and face bit sites against BEFORE (#614 review F1);
+          ft_slots only), so TAPS cannot see one that was lost.  Judged per station, in order against BEFORE (#614 review F1 and
+          round 2; the receipt's report.stations_judged repeats it): names (conn, launch, capture), register count, bit sites per
+          register, face bit sites; DISTINCT sites (no two registers, and no two bit sites, of a station on one site unless
+          BEFORE had them so: a register dropped and its neighbour duplicated keeps the count, not the sites); register ORDER (no
+          register on the BEFORE site of another register of its station: a swap).  A register moved to a new site passes;
   TAPS    tap binding equal: schema.tap_grid names identical (same names, same order), and each tap bound to the same sink set.
           Binding = taps.assign (the Python mirror of the kit's clock_taps.tcl sink -> tap split that G0 / review use) with the
           type's tap_max_sinks / tap_radius_um, over the sinks added_tap_recentre.tap_sinks binds: taps.sink_sites (planned /
@@ -360,29 +363,59 @@ def item_problems(clean, tn, items, chain=(), before=None):
     return probs, rep
 
 
+SIG_KEYS = ("conn", "launch", "capture", "registers", "bit sites per register", "face bit sites")
+STATIONS_JUDGES = ("per station, in order against BEFORE: names (conn, launch, capture), register count, bit sites per register, "
+                   "face bit sites; distinct sites (no two registers, and no two bit sites, of one station on one site unless "
+                   "BEFORE had them so); register order (no register on the BEFORE site of another register of its station)")
+
+
 def _station_sig(e):
-    """a station's register identity: conn, register count, bit sites per register, face bit sites"""
+    """a station's register identity: names (conn, launch, capture), register count, bit sites per register, face bit sites"""
     e = e if isinstance(e, dict) else {}
     bits = e.get("bit_sites_um") or []
-    return (str(e.get("conn") or ""), len(e.get("regs_um") or []), [len(b) if isinstance(b, list) else -1 for b in bits],
-            len(e.get("face_bit_sites_um") or []))
+    return (str(e.get("conn") or ""), str(e.get("launch") or ""), str(e.get("capture") or ""), len(e.get("regs_um") or []),
+            [len(b) if isinstance(b, list) else -1 for b in bits], len(e.get("face_bit_sites_um") or []))
+
+
+def _site(p):
+    return (round(float(p[0]), 3), round(float(p[1]), 3)) if isinstance(p, (list, tuple)) and len(p) == 2 else None
+
+
+def _distinct(points):
+    return len({_site(p) for p in points if _site(p) is not None})
 
 
 def station_problems(clean, before, tn):
-    """STATIONS (#614 review F1): internal-station registers are data-path registers but NOT clock sinks (taps.planned_sinks
-    counts face registers and ft_slots), so TAPS cannot see a lost one, and a path index can point at the next register after
-    a deletion.  The type's station list must keep, in order, every station's conn, register count, bit sites per register and
-    face bit sites against BEFORE: a deleted, added or reshaped station register refuses (moving a register keeps its
-    identity).  The first difference is named."""
+    """STATIONS (#614 review F1 + round 2): internal-station registers are data-path registers but NOT clock sinks
+    (taps.planned_sinks counts face registers and ft_slots), so TAPS cannot see a lost one, and a path index can point at the
+    next register after a deletion.  Judged (STATIONS_JUDGES): every station, in order against BEFORE, keeps its names (conn,
+    launch, capture), register count, bit sites per register and face bit sites; its registers (and its bit sites) stay on
+    DISTINCT sites -- a register dropped and its neighbour duplicated keeps the count but not the sites; and no register sits on
+    the BEFORE site of ANOTHER register of its station (a swapped order).  Moving a register to a new site keeps its identity.
+    The first difference is named."""
     s0 = (((before or {}).get("partition_types") or {}).get(tn) or {}).get("internal_stations") or []
     s1 = (clean["partition_types"][tn]).get("internal_stations") or []
     if len(s0) != len(s1):
         return [f"STATIONS {tn}: {len(s0)} internal stations on BEFORE, {len(s1)} now: a station was deleted or added"]
     for k, (a, b) in enumerate(zip(s0, s1)):
-        if _station_sig(a) != _station_sig(b):
-            (c0, r0, bs0, f0), (c1, r1, bs1, f1) = _station_sig(a), _station_sig(b)
-            return [f"STATIONS {tn}: internal_stations[{k}] ({c0}) changed identity: conn {c0!r} -> {c1!r}, registers {r0} -> {r1}, "
-                    f"bit sites per register {bs0} -> {bs1}, face bit sites {f0} -> {f1} (a lost register is not resolved)"]
+        g0, g1 = _station_sig(a), _station_sig(b)
+        if g0 != g1:
+            diff = ", ".join(f"{n} {x!r} -> {y!r}" for n, x, y in zip(SIG_KEYS, g0, g1) if x != y)
+            return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}) changed identity: {diff} (a lost register is not resolved)"]
+        r0, r1 = [_site(p) for p in a.get("regs_um") or []], [_site(p) for p in b.get("regs_um") or []]
+        if _distinct(r1) < _distinct(r0):
+            return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): {len(r1)} registers on {_distinct(r1)} distinct sites "
+                    f"(BEFORE {_distinct(r0)}): coincident registers, a register was dropped and another duplicated"]
+        b0 = [s for row in a.get("bit_sites_um") or [] for s in row] + list(a.get("face_bit_sites_um") or [])
+        b1 = [s for row in b.get("bit_sites_um") or [] for s in row] + list(b.get("face_bit_sites_um") or [])
+        if _distinct(b1) < _distinct(b0):
+            return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): bit sites on {_distinct(b1)} distinct sites "
+                    f"(BEFORE {_distinct(b0)}): coincident bit sites"]
+        for j, q in enumerate(r1):
+            other = [i for i, p in enumerate(r0) if i != j and p == q and p != r0[j]]
+            if q is not None and other:
+                return [f"STATIONS {tn}: internal_stations[{k}] ({g0[0]}): regs_um[{j}] sits on the BEFORE site of regs_um[{other[0]}] "
+                        f"{list(q)}: register order changed"]
     return []
 
 
@@ -419,6 +452,7 @@ def verify(before, before_path, raw, plan_path, before_sha=None, inv=invariants,
     ip, rep["items"] = item_problems(clean, tn, pc.get("items") or [], chain, before)
     probs += ip
     probs += station_problems(clean, before, tn)
+    rep["stations_judged"] = STATIONS_JUDGES
     try:
         dl = dn(clean, plan_path, tn, before_path, tree, sidecar)
     except Exception as e:  # noqa: BLE001 - a judge that cannot run refuses
