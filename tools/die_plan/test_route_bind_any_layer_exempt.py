@@ -151,3 +151,60 @@ def test_the_other_users_of_exempt_keep_the_old_layer_limit():
     assert RB.exempt(key(r), M3, {"clk"}) is False and RB.exempt(key(r), M3, {"clk"}, any_layer=True) is True
     r1 = entry("net:VDD net:clk", layer="M1")
     assert RB.exempt(key(r1), dict(spacing=18, inst_on_net=True, gap=18.0), {"clk"}) is True
+
+
+# M4..M7 of the real tech LEF (asap7_tech_1x_201209.lef) carry a SPACINGTABLE: wide metal (width >= 25 nm) needs 72 nm;
+# M8/M9 up to 500 nm for wide long runs. rule_min has to include those values.
+TECH_WIDE = """
+LAYER M4
+  TYPE ROUTING ;
+ WIDTH 0.024 ;
+ SPACING 0.024 ;
+ PROPERTY LEF58_SPACING "
+ SPACING 0.024 ENDOFLINE 0.025 WITHIN 0.04 ENDTOEND 0.04 ; " ;
+ PROPERTY LEF58_CORNERSPACING "
+ CORNERSPACING CONVEXCORNER CORNERONLY 0.048
+ WIDTH 0.0 SPACING 0.04 ;
+ " ;
+  SPACINGTABLE
+ PARALLELRUNLENGTH 0.0
+ WIDTH 0.0 0.024
+ WIDTH 0.025 0.072 ;
+END M4
+LAYER M8
+  TYPE ROUTING ;
+ WIDTH 0.04 ;
+ SPACING 0.04 ;
+  SPACINGTABLE
+ PARALLELRUNLENGTH 0.0 0.39975 1.19975 1.79975
+ WIDTH 0.0 0.04 0.04 0.04 0.04
+ WIDTH 0.49975 0.04 0.04 0.04 0.5 ;
+END M8
+LAYER M5
+  TYPE ROUTING ;
+ WIDTH 0.024 ;
+ SPACING 0.024 ;
+  SPACINGTABLE TWOWIDTHS WIDTH 0.0 PRL 0.0 0.024 ;
+END M5
+"""
+
+
+def test_the_spacing_table_values_are_part_of_rule_min():
+    L = G.tech(TECH_WIDE, 1000)["layers"]
+    assert L["M4"]["rule_min"] == 72 and L["M8"]["rule_min"] == 500
+    assert L["M5"]["rule_min"] is None                      # a table form the parser does not read: never exempt
+    assert "M10" not in L and "M13" not in L                # absent from the LEF: no measurement record, so no exemption
+
+
+@pytest.mark.parametrize("gap,exempt", [(41, False), (50, False), (60, False), (71, False), (72, True), (73, True)])
+def test_wide_metal_on_m4_needs_the_table_spacing(chk, gap, exempt):
+    rm = G.tech(TECH_WIDE, 1000)["layers"]["M4"]["rule_min"]
+    r = entry("net:VDD net:clk", layer="M4")
+    e = chk.run(r, gaps={key(r): dict(spacing=24, rule_min=rm, gap=float(gap), inst_on_net=True)})
+    assert (e["drc"], e.get("markers_exempt", 0)) == ((0, 1) if exempt else (1, 0))
+
+
+def test_an_unreadable_table_gives_no_exemption_at_any_gap(chk):
+    r = entry("net:VDD net:clk", layer="M5")
+    e = chk.run(r, gaps={key(r): dict(spacing=24, rule_min=G.tech(TECH_WIDE, 1000)["layers"]["M5"]["rule_min"], gap=500.0, inst_on_net=True)})
+    assert (e["drc"], e.get("markers_exempt", 0)) == (1, 0)
