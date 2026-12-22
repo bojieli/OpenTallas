@@ -99338,3 +99338,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 240 / 1007 | 140 | 183.95 / 96 | ? / ? | -
   intel3 | 746 / 1007 | 21 | 43.41 / 112 | ? / ? | -
   intel2 | 948 / 1007 | 264 | 7.40 / 112 | ? / ? | -
+- OPS-LANE 15:02 PST trend: intel3 scratch2 21672 MB.
+- 2026-12-22 15:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=15.52 avg60=17.54; load 178.84
