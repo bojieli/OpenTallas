@@ -42,3 +42,16 @@ def test_it_never_writes_into_the_cgroup(tmp_path):
     before = sorted(str(p) for p in cg.rglob("*"))
     M.once(str(tmp_path / "o"), str(cg), str(tmp_path / "none"))
     assert sorted(str(p) for p in cg.rglob("*")) == before and (cg / "oth-a.scope/memory.current").read_text() == str(1 << 20) + "\n"
+
+
+def test_scope_without_a_readable_memory_current_is_skipped(tmp_path):
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-a", 1, 1); (cg / "oth-b.scope").mkdir()
+    assert M.once(str(tmp_path / "o"), str(cg), str(tmp_path / "none")) == 1
+
+
+def test_once_applies_the_size_cap(tmp_path):
+    o = tmp_path / "o"; o.mkdir()
+    (o / "mem-20200101.tsv").write_bytes(b"x" * (600 << 10))
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-a", 1, 1)
+    M.once(str(o), str(cg), str(tmp_path / "none"), max_mb=0.5)
+    assert not (o / "mem-20200101.tsv").exists()
