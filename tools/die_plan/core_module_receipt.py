@@ -16,7 +16,8 @@ other modules are used by non-core builds.  This receipt compares what the core 
      ambiguous map (a key twice, a value twice, a value that is also an un-mapped module of the kit side, a key that is
      not in the kit hierarchy, a name defined in two files of a side), a module whose text or tree differs.
      A shared file whose un-prefixed module is suddenly in the hierarchy is an ADDED module and refuses.
-  4. A receipt is COUNTING EVIDENCE only with --kit-source kit-root (the real kit rtl copies); a rebuilt kit side only proves
+  4. A receipt is COUNTING EVIDENCE only with --kit-source kit-root AND --kit-record (the real kit rtl copies, each file's sha256
+     equal to the core receipt the kit wrote); a rebuilt kit side only proves
      the die RTL equals what the repo says the counted kit was.  --prove-landing is optional here: a PASS without it has no
      release-cycle proof (the tree and text comparison stay mandatory: the formal check does not see the clock edge).
   5. --prove-landing OLD:NEW: formal equivalence (yosys, sat -seq) of a reset landing of the old form against the new
@@ -259,10 +260,34 @@ endmodule
                 yosys_tail=(r.stdout + r.stderr).strip()[-300:])
 
 
+def check_kit_record(path, kit_root, kit_files, top):
+    """kit copies against the core receipt the kit wrote: same module, every file's sha256 as recorded (name-keyed)."""
+    r = json.loads(Path(path).read_text())
+    refusals, rows = [], {}
+    if r.get("module") != top:
+        refusals.append(f"KIT-RECORD: core receipt is for module {r.get('module')}, not {top}")
+    files = r.get("rtl_files") or {}
+    for f in kit_files:
+        name = Path(f).name
+        p = Path(kit_root) / f
+        got = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+        want = (files.get(name) or {}).get("kit_sha256")
+        rows[name] = dict(got=got and got[:12], recorded=want and want[:12])
+        if want is None:
+            refusals.append(f"KIT-RECORD: {name} is not in the core receipt rtl_files")
+        elif got != want:
+            refusals.append(f"KIT-RECORD: {name} sha differs from the core receipt ({(got or 'missing')[:12]} vs {want[:12]})")
+    extra = sorted(set(files) - {Path(f).name for f in kit_files})
+    if extra:
+        refusals.append(f"KIT-RECORD: core receipt lists files the kit list lacks: {extra}")
+    return dict(record=str(path), record_sha=sha12(Path(path).read_bytes()), rows=rows, refusals=refusals)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--top", required=True)
     ap.add_argument("--kit-top")
+    ap.add_argument("--kit-record", help="core_receipt.json of the kit: every kit file must have the sha256 it records (rtl_files[<name>].kit_sha256)")
     ap.add_argument("--kit-source", choices=("rebuilt", "kit-root"), default="rebuilt",
                     help="kit-root = the real kit rtl copies of a core receipt (the only counting evidence); rebuilt = rebuilt from the repo's own declared patches")
     ap.add_argument("--kit-files", required=True)
@@ -287,10 +312,13 @@ def main(argv=None):
     text_edits = json.loads(Path(a.text_edits).read_text()) if a.text_edits else None
     # recorded below
     nm = json.loads(Path(a.map).read_text())["name_map"]
-    rec = dict(kit_source=a.kit_source, counting_evidence=(a.kit_source == "kit-root"), top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define, die_params=a.die_param, text_edits=text_edits, kit_params=a.kit_param,
+    rec = dict(kit_source=a.kit_source, counting_evidence=(a.kit_source == "kit-root" and bool(a.kit_record)), top=a.top, kit_top=a.kit_top or a.top, name_map=nm, kit_defines=a.kit_define, die_defines=a.die_define, die_params=a.die_param, text_edits=text_edits, kit_params=a.kit_param,
                kit_files={f: sha12((Path(a.kit_root) / f).read_bytes()) for f in kit_files if (Path(a.kit_root) / f).is_file()},
                die_files={f: sha12((Path(a.die_root) / f).read_bytes()) for f in die_files if (Path(a.die_root) / f).is_file()})
     verdict, why = "PASS", []
+    if a.kit_record:
+        rec["kit_record_check"] = check_kit_record(a.kit_record, a.kit_root, kit_files, a.kit_top or a.top)
+        why += rec["kit_record_check"]["refusals"]
     try:
         with tempfile.TemporaryDirectory(prefix="cmr_") as t1, tempfile.TemporaryDirectory(prefix="cmr_") as t2:
             kit = elaborate(a.kit_top or a.top, kit_files, a.kit_incdir, a.kit_define, a.verilator, t1, a.kit_root, a.kit_param)
@@ -317,6 +345,7 @@ def main(argv=None):
     if why:
         verdict = "REFUSE"
     rec["verdict"], rec["refusals"] = verdict, why
+    rec["counting_evidence"] = bool(rec["counting_evidence"] and verdict == "PASS")
     Path(a.out).write_text(json.dumps(rec, indent=1, sort_keys=True))
     print(verdict, f"kit {rec.get('kit_modules')} die {rec.get('die_modules')} modules", *why[:12], sep="\n  ")
     return 0 if verdict == "PASS" else 1

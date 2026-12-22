@@ -264,12 +264,12 @@ def test_real_core_mutants_are_red(tmp_path, mutant, monkeypatch):
 
 
 @need
-def test_kit_root_receipt_is_counting_evidence(tmp_path):
+def test_kit_root_receipt_without_the_kit_record_is_not_counting_evidence(tmp_path):
     kit = tmp_path / "kit"
     L.build_counted_kit(REPO, "w_l0", kit)
     assert L.receipt(REPO, "w_l0", tmp_path / "o", kit_root=kit) == 0
     r = json.loads((tmp_path / "o" / "w_l0.receipt.json").read_text())
-    assert r["kit_source"] == "kit-root" and r["counting_evidence"] is True
+    assert r["kit_source"] == "kit-root" and r["counting_evidence"] is False      # no --kit-record: the shas of the kit files are not checked
 
 
 # ---- coll_fold cores -------------------------------------------------------------------------------------------
@@ -354,3 +354,51 @@ def test_die_m_passes_sync_rst_to_the_fold_slices_default_unchanged():
     d, s = mods([]), mods(["SYNC_RST=1"])
     assert "ot_coll_fold_slice" in d and "ot_qc_coll_rst_leaf" not in d      # default: old module names, async leaf (hardened master bound by name)
     assert "ot_qc_coll_rst_leaf" in s and "ot_coll_fold_slice" not in s       # SYNC_RST=1 reaches the u_fs instances
+
+
+# ---- real (flat) kit copies + the core receipt the kit wrote ----------------------------------------------------
+import hashlib  # noqa: E402
+
+
+def _flat_kit(tmp_path, lane="w_l0"):
+    """a kit dir like QC-STAGE/su_rehard/kits/<lane>/<lane>_<hash>: rtl/<name> flat + core_receipt.json with the kit shas"""
+    tree = tmp_path / "tree"
+    files = L.build_counted_kit(REPO, lane, tree)
+    kit = tmp_path / "kit"
+    (kit / "rtl").mkdir(parents=True)
+    rec = {}
+    for f in files:
+        shutil.copy(tree / f, kit / "rtl" / Path(f).name)
+        rec[Path(f).name] = dict(kit_sha256=hashlib.sha256((tree / f).read_bytes()).hexdigest())
+    (kit / "core_receipt.json").write_text(json.dumps(dict(module=f"qfd_qc_su_lane_{lane}", rtl_files=rec)))
+    return kit
+
+
+@need
+def test_flat_kit_with_its_core_receipt_is_counting_evidence(tmp_path):
+    kit = _flat_kit(tmp_path)
+    assert L.receipt(REPO, "w_l0", tmp_path / "o", kit_root=kit) == 0
+    r = json.loads((tmp_path / "o/w_l0.receipt.json").read_text())
+    assert r["counting_evidence"] is True and r["kit_record_check"]["refusals"] == [] and len(r["kit_record_check"]["rows"]) == 22
+    assert [f["strict"] for f in r["formal"]] == [False, True] and all(f["equal"] for f in r["formal"])
+
+
+@need
+@pytest.mark.parametrize("mutant", ["file_changed", "file_unrecorded", "record_of_another_core", "record_lists_extra"])
+def test_flat_kit_that_does_not_fit_its_core_receipt_is_refused(tmp_path, mutant):
+    kit = _flat_kit(tmp_path)
+    rp = kit / "core_receipt.json"
+    rec = json.loads(rp.read_text())
+    if mutant == "file_changed":      # a byte changed in a comment: the module text/tree stay, only the sha record can see it
+        f = kit / "rtl/ot_hdc_delay.sv"
+        f.write_text(f.read_text() + "\n// edited after the build\n")
+    elif mutant == "file_unrecorded":
+        del rec["rtl_files"]["ot_hdc_delay.sv"]
+    elif mutant == "record_of_another_core":
+        rec["module"] = "qfd_qc_su_lane_w_l1"
+    else:
+        rec["rtl_files"]["ghost.sv"] = dict(kit_sha256="0" * 64)
+    rp.write_text(json.dumps(rec))
+    assert L.receipt(REPO, "w_l0", tmp_path / "o", kit_root=kit) == 1
+    r = json.loads((tmp_path / "o/w_l0.receipt.json").read_text())
+    assert r["counting_evidence"] is False and any(x.startswith("KIT-RECORD") for x in r["refusals"])
