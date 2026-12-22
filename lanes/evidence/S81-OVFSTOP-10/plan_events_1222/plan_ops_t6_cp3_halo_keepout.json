@@ -1,0 +1,18 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-22, owner: every lever in parallel): dsdv_slice_c1x_C__t6 DRT pinch at the cp_3 corner. The 12-21 M11 route plateaued at 337 DRT marks, 334 of them in one 50 um cell; S81-C1X-DEAD measured the cluster at x 1254.6..1272.5, y 273.2..279.7 um (type frame), below u_c.u_xf.g_cp[3].u_e. Op 1: HALO-1 halo_um 3.0 on hard_cores[9] (u_c.u_xf.g_cp[3].u_e, origin 1209.6,293.76, 181.44 x 190.08): a permanent placement-blockage ring keeps std cells off the macro edge strip. Op 2: a GPL-only channel_keepout over the measured cluster box plus 2 um (x 1252.6..1274.5, y 271.2..281.7), so no std cell or repeater sits in the pin-access pinch; released before DPL. No outline, origin or pin moves.",
+ "ops": [
+  {
+   "op": "add",
+   "path": "/partition_types/dsdv_slice_c1x_C__t6/hard_cores/9/halo_um",
+   "value": 3.0
+  },
+  {
+   "op": "add",
+   "path": "/partition_types/dsdv_slice_c1x_C__t6/clock/reserved_sites_um",
+   "value": [
+    {"kind": "channel_keepout", "rect_um": [1252.6, 271.2, 1274.5, 281.7], "why": "S81-OVFSTOP-10 12-22: t6 DRT pinch below g_cp[3] (334/337 marks)"}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-22, owner: every lever in parallel): dsdv_slice_lepw_mu_C__t1 DRT pinch at the xg g_ex u_em column. The 12-21 M11 route held 1,676 of 1,691 DRT marks (rpt-15) in (500..550, 300..400) um. The four u_em SRAMs (contents[32..35], ot_sram_1r1w2c_128x64_m1, 33.72 x 27.576 um) sit at x 492.48 on a 34.56 um pitch, leaving 6.984 um gaps between them that std cells fill; u_stream2/3 (contents[30,31]) sit at x 432..470.04. These are contents[] rows, not hard_cores, so HALO-1 halo_um does not apply; both ops are GPL-only channel_keepout rectangles (KV-PC-DELTA-1115 kind), released before DPL. Op 1: the u_em column with its inter-SRAM gaps, x 492.48..526.2, y 311.052..442.308. Op 2: a 6 um strip east of the column, x 526.2..532.2, same y. No outline, origin or pin moves.",
+ "ops": [
+  {
+   "op": "add",
+   "path": "/partition_types/dsdv_slice_lepw_mu_C__t1/clock/reserved_sites_um",
+   "value": [
+    {"kind": "channel_keepout", "rect_um": [492.48, 311.052, 526.2, 442.308], "why": "S81-OVFSTOP-10 12-22: lepw_mu DRT pinch, u_em column incl. inter-SRAM gaps"}
+   ]
+  },
+  {
+   "op": "add",
+   "path": "/partition_types/dsdv_slice_lepw_mu_C__t1/clock/reserved_sites_um/-",
+   "value": {"kind": "channel_keepout", "rect_um": [526.2, 311.052, 532.2, 442.308], "why": "S81-OVFSTOP-10 12-22: lepw_mu DRT pinch, 6 um strip east of the u_em column"}
+  }
+ ]
+}
