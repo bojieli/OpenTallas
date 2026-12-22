@@ -41,3 +41,6 @@ PR O (#607 follow-up) toolfix-o-1221 d4f47ce93aea; PR K head 1bc8bd84de8a.
 Several bound unrouted arm rows per unit keyed by (unit, kit path, macro_place sha); strike (--kit) and renew per arm; ot_m12_hold.row_key makes the hold decide by the same key. Also T1, N2, N3 (unlimited renewal stated). 66 tests, 19 mutations RED. Not merged; review is COORD's.
 
 - 2026-12-21 COUNT-AUDIT request: lanes/posts/COUNT-AUDIT-TOOLFIX-REQUEST-1221.md (GRT total <= 999 writer check with a 1,000 fixture; signed_on_other_db tally column; publish inputs line; OWNER-M11-UNROUTED arm class).
+
+## PR R (plan gate RESETID) - #611, branch toolfix-r-1221, head 255a53f87afb
+plan_gate_pre runs the generator reset-identity solve (shared gen_phys.bound_reset_identity); FAIL on mismatch naming the first changed relay; WARN when no bind OUT. 11 tests, 15 mutations RED. Not merged.
