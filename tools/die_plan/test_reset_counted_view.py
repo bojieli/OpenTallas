@@ -807,3 +807,13 @@ def test_plan_die_relays_close_a_long_bound_leg_reset_and_start_alike(tmp_path):
     # the route netlist with these relays agrees with itself read as a bound top (the relay walk), output number kept
     rep = DT.reset_bound_agreement(p, n, AN.Top(route_text(p).replace(RR.RELAY_MACRO, "ot_dp_rrelay")))
     assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6
+
+
+def test_the_qwen_compute_row_file_reads():
+    """physical/die_plan/qwen_compute/reset_bound_renumber_r002t.json: the coll_ftc row a QC kit is started with"""
+    f = HERE.parents[1] / "physical/die_plan/qwen_compute/reset_bound_renumber_r002t.json"
+    p = plan()
+    p.types["coll_ftc"] = dict(p.types["mid"])
+    row = DT.bound_renumber(p, f)["coll_ftc"]
+    assert row["mapping"] == {1: 2, 2: 1} and row["bound_sites_um"] == {1: [8.16, 180.0], 2: [8.16, 900.0]}
+    assert row["database_sha256"].startswith("0ef759332d7a") and len(row["view_sha256"]) == 64
