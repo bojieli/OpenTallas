@@ -689,3 +689,226 @@ def test_measured_diagonal_respects_stricter_minimum():
     m["spacing_probe"] = _measured("M4", True)
     assert T.judge(m)[0] == "ARTIFACT-B"
     assert T.judge(m, need=30)[0] == "REAL-CANDIDATE"
+
+
+# ---- load-box passes (QC-DRC-CLASS + SEAM-REVIEW 12-22): default off; dismiss only what a pass with distant lines does not report ----
+LB_DATA = Path(__file__).resolve().parent / "testdata" / "drc_truth_load_box"
+G1 = (0, 570, 0, 570)                 # lines at 1990 / 2000 modulo 3990
+G2 = (1995, 570, 1995, 570)           # origin moved by half a window: lines at 3985 / 3995 modulo 3990
+G3 = (997, 570, 997, 570)             # origin moved by a quarter window
+
+
+def lbm(rule, layer, box):
+    return dict(rule=rule, layer=layer, box=list(box), srcs=["net:a", "net:b"], near=[])
+
+
+ON_LINE = [2003, 1200, 2003, 1218]    # 3 nm from the x line 2000 of G1, 1195 nm from the nearest line of G2
+OFF_LINE = [1000, 1200, 1000, 1218]   # 772 nm from the lines of G1, 995 nm from those of G2
+
+
+def test_load_box_lines_are_window_edge_plus_minus_2000():
+    assert T.load_box_dist([2000, 500, 2010, 520], G1) == 0 and T.load_box_dist([1985, 500, 1988, 520], G1) == 2
+    assert T.load_box_dist([7975, 1200, 7985, 1218], G1) == 772                       # the window edge (7980) itself is NOT a line
+    assert T.load_box_dist(ON_LINE, G2) >= T.LB_CLEAR and T.load_box_dist(ON_LINE, G1) == 3
+    assert T.parse_grid("[INFO DRT-0176] GCELLGRID X 0 DO 560 STEP 570 ;\n[INFO DRT-0177] GCELLGRID Y 1995 DO 559 STEP 570 ;") == (0, 570, 1995, 570)
+    assert T.parse_grid("no grid here") is None
+
+
+def test_marker_on_a_line_absent_in_the_moved_pass_is_artefact_and_every_variation_stays_real():
+    m = lbm("Lef58EolKeepOut", "M2", ON_LINE)
+    k = ("Lef58EolKeepOut", "M2", tuple(ON_LINE))
+    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][k][0] == "ARTEFACT"
+    assert T.load_box_judge([(G1, [m])])[0][k][0] == "UNDECIDED"                                  # one pass proves nothing
+    assert T.load_box_judge([(G1, [m]), (G2, [m])])[0][k][0] == "REAL"                            # reported with full context
+    near = lbm("Metal Spacing", "M2", [2050, 1200, 2060, 1218])                                   # another marker 47 nm away in pass 2
+    assert T.load_box_judge([(G1, [m]), (G2, [near])])[0][k][0] == "UNDECIDED"                    # the spot is not clean there: not dismissed
+    other_layer = lbm("Metal Spacing", "M3", [2050, 1200, 2060, 1218])
+    assert T.load_box_judge([(G1, [m]), (G2, [other_layer])])[0][k][0] == "ARTEFACT"              # only the same layer counts as "there"
+    off = lbm("Lef58EolKeepOut", "M2", OFF_LINE)
+    v, anomalies = T.load_box_judge([(G1, [off]), (G2, [off])])
+    assert v[("Lef58EolKeepOut", "M2", tuple(OFF_LINE))][0] == "REAL" and not anomalies
+
+
+def test_a_marker_with_full_context_missing_in_another_pass_is_an_anomaly():
+    off = lbm("Metal Spacing", "M4", OFF_LINE)
+    assert len(T.load_box_judge([(G1, [off]), (G2, [])])[1]) == 1                                 # hidden in pass 2: stop
+    assert T.load_box_dist(off["box"], G1) > T.LB_TOL and T.load_box_dist(off["box"], G2) > T.LB_TOL
+    assert len(T.load_box_judge([(G1, []), (G2, [off])])[1]) == 1                                 # hidden in pass 1: stop
+    assert not T.load_box_judge([(G1, [off]), (G2, [off])])[1]
+
+
+def test_spot_near_lines_of_both_passes_needs_the_third_pass():
+    box = [2003, 3990, 2003, 4008]                                                               # x line of G1, y line of G2 (3985 / 3995)
+    assert T.load_box_dist(box, G1) <= T.LB_TOL and T.load_box_dist(box, G2) < T.LB_CLEAR
+    m = lbm("Lef58EolKeepOut", "M3", box)
+    k = ("Lef58EolKeepOut", "M3", tuple(box))
+    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][k][0] == "UNDECIDED"
+    assert T.load_box_dist(box, G3) >= T.LB_CLEAR
+    assert T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][k][0] == "ARTEFACT"
+
+
+def test_thick_layers_need_1100_nm_clearance_for_spacing_but_not_for_one_shape_rules():
+    box = list(ON_LINE)
+    g_mid = (500, 570, 500, 570)                                                                  # lines at 2500 / 2490: 487 nm from the spot
+    assert T.LB_CLEAR <= T.load_box_dist(box, g_mid) < T.LB_CLEAR_HI
+    sp = lbm("Metal Spacing", "M8", box)
+    assert T.load_box_judge([(G1, [sp]), (g_mid, [])])[0][("Metal Spacing", "M8", tuple(box))][0] == "UNDECIDED"
+    assert T.load_box_judge([(G1, [sp]), (G2, [])])[0][("Metal Spacing", "M8", tuple(box))][0] == "ARTEFACT"     # 1195 nm >= 1100
+    ms = lbm("Min Step", "M8", box)
+    assert T.load_box_judge([(G1, [ms]), (g_mid, [])])[0][("Min Step", "M8", tuple(box))][0] == "ARTEFACT"
+    m7 = lbm("Metal Spacing", "M7", box)
+    assert T.load_box_judge([(G1, [m7]), (g_mid, [])])[0][("Metal Spacing", "M7", tuple(box))][0] == "ARTEFACT"
+
+
+@pytest.mark.parametrize("rule", ["Min Cut", "MinCut", "Lef58MinCut", "min-cut"])
+def test_min_cut_is_never_dismissed(rule):
+    m = lbm(rule, "V8", ON_LINE)
+    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][(rule, "V8", tuple(ON_LINE))][0] == "NEVER"
+
+
+def _plant():
+    marks = T.parse_report((LB_DATA / "plant_full570.rpt").read_text())
+    meta = json.loads((LB_DATA / "plant.json").read_text())
+    return marks, meta
+
+
+def test_planted_violations_on_and_beside_the_lines_are_never_dismissed():
+    """180 planted true violations (5 kinds x M2..M7 x 6 positions, 68 of them on or 30 nm beside a load-box line of grid 570), reports of the
+    real checker on grid 570 and on grid 650 (identical): not one of their markers may become ARTEFACT, with two or with three passes"""
+    marks, meta = _plant()
+    assert len(marks) == 444 and len(meta) == 180
+    assert T.parse_report((LB_DATA / "plant_full650.rpt").read_text()) == marks
+    on_line = [m for m in marks if T.load_box_dist(m["box"], G1) <= T.LB_TOL]
+    assert len(on_line) >= 100                                                                    # the hard cases are really in the set
+    for passes in ([(G1, marks), ((0, 650, 0, 650), marks)], [(G1, marks), (G2, marks), (G3, marks)]):
+        verdicts, anomalies = T.load_box_judge(passes)
+        assert not anomalies
+        assert collections_counter(v for v, _ in verdicts.values()).get("ARTEFACT", 0) == 0
+        assert all(v == "REAL" for v, _ in verdicts.values()) or passes[1][0][1] == 650
+
+
+def collections_counter(it):
+    out = {}
+    for x in it:
+        out[x] = out.get(x, 0) + 1
+    return out
+
+
+def test_a_planted_violation_that_one_pass_loses_stops_the_run():
+    marks, _ = _plant()
+    victim = next(m for m in marks if T.load_box_dist(m["box"], G1) > T.LB_TOL)
+    assert T.load_box_judge([(G1, marks), (G2, [m for m in marks if m is not victim])])[1]
+
+
+def _fake_docker(tmp_path, reports, geo, calls):
+    """reports: {'c': text of pass 1, 'lb_<x0>_<y0>': text of a moved pass}; the log of every check names its grid"""
+    def docker(cmd, **kwargs):
+        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+        calls.append(cmd)
+        if "-python" in cmd and any(s.endswith("drc_truth_geo.py") for s in cmd):
+            (scratch / "geo.json").write_text(json.dumps(geo))
+        elif "-python" in cmd:
+            env = dict(s.split("=", 1) for s in cmd if "=" in s and s.split("=", 1)[0] in ("OUT", "X0", "SX", "Y0", "SY"))
+            (scratch / Path(env["OUT"]).name).write_bytes(b"copy")
+        else:
+            name = Path(cmd[-1]).stem
+            (scratch / (name + ".rpt")).write_text(reports[name])
+            x0, y0 = (0, 0) if name == "c" else map(int, name.split("_")[1:])
+            if kwargs.get("stdout") not in (None, T.subprocess.DEVNULL):
+                kwargs["stdout"].write("[INFO DRT-0176] GCELLGRID X %d DO 560 STEP 570 ;\n[INFO DRT-0177] GCELLGRID Y %d DO 560 STEP 570 ;\n" % (x0, y0))
+    return docker
+
+
+LB_RPT = ("violation type: Lef58EolKeepOut\n srcs: net:n1 net:n2\n bbox = (2.0030, 9.0000) - (2.0030, 9.0180) on Layer M4\n")
+LB_GEO = [dict(rule="Lef58EolKeepOut", srcs=["net:n1", "net:n2"], box=[2003, 9000, 2003, 9018], layer="M4", near=[])]
+
+
+def test_switch_off_is_the_default_and_changes_nothing(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    calls = []
+    monkeypatch.delenv(T.LOAD_BOX_ENV, raising=False)
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, dict(c=LB_RPT), LB_GEO, calls))
+    r = T.run(odb)
+    assert r["real_candidates"] == 1 and "load_box" not in r and "class_l" not in r and len(calls) == 2
+    for off in ("0", "", "true", "yes"):                                                          # only the exact value "1" switches it on
+        monkeypatch.setenv(T.LOAD_BOX_ENV, off)
+        assert "load_box" not in T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 1
+
+
+def test_switch_on_dismisses_only_with_a_clean_moved_pass_and_writes_the_receipt(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    calls = []
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": ""}, LB_GEO, calls))
+    r = T.run(odb)
+    assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["by_rule"] == {"ARTIFACT-L Lef58EolKeepOut M4": 1}
+    lb = r["load_box"]
+    assert [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995]] and lb["passes"][0]["step"] == [570, 570]
+    assert lb["real_before"] == 1 and lb["dismissed"] == 1 and lb["real_after"] == 0 and lb["undecided_kept_real"] == 0
+    assert lb["clearance_nm"] == {"M1-M7": 200, "M8/M9/Pad/V8/V9 spacing and cut rules": 1100} and lb["mtsafedist_nm"] == 2000
+    assert lb["dismissed_markers"][0]["box"] == [2003, 9000, 2003, 9018] and lb["dismissed_markers"][0]["nm_to_lines"][0] == 3
+    assert T.main(["--odb", str(odb)]) == 0
+    assert not list(tmp_path.glob("**/lb_*.odb"))                                                 # the private copy is removed
+    # the moved pass reports it too: real, exit 1
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": LB_RPT}, LB_GEO, calls))
+    r = T.run(odb)
+    assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["dismissed"] == 0
+    assert T.main(["--odb", str(odb)]) == 1
+
+
+def test_switch_on_real_candidate_away_from_the_lines_costs_no_extra_pass(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    calls = []
+    rpt = LB_RPT.replace("2.0030", "1.0000")
+    geo = [dict(LB_GEO[0], box=[1000, 9000, 1000, 9018])]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, dict(c=rpt), geo, calls))
+    r = T.run(odb)
+    assert r["real_candidates"] == 1 and len(r["load_box"]["passes"]) == 1 and len(calls) == 2
+
+
+def test_switch_on_exit_2_on_a_hidden_marker_and_3_on_a_failed_pass(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    hidden = "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (6.0000, 9.0000) - (6.0100, 9.0180) on Layer M4\n"
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": hidden}, LB_GEO, []))
+    with pytest.raises(T.LoadBoxStop):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 2
+
+    def broken(cmd, **kwargs):
+        if any(s.startswith("OUT=") for s in cmd):
+            raise T.subprocess.CalledProcessError(137, cmd)
+        return _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, [])(cmd, **kwargs)
+    monkeypatch.setattr(T.subprocess, "check_call", broken)
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+def test_switch_on_third_pass_decides_and_an_undecided_marker_stays_real(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    rpt = "violation type: Lef58EolKeepOut\n srcs: net:n1 net:n2\n bbox = (2.0030, 3.9900) - (2.0030, 4.0080) on Layer M4\n"   # x line of pass 1, y line of pass 2
+    geo = [dict(LB_GEO[0], box=[2003, 3990, 2003, 4008])]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    seen = []
+
+    def docker(cmd, **kwargs):
+        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+        seen.append(sorted(p.name for p in scratch.glob("lb_*.odb")))                              # private copies alive when the next step starts
+        return _fake_docker(tmp_path, {"c": case[0], "lb_1995_1995": "", "lb_997_997": ""}, case[1], [])(cmd, **kwargs)
+    monkeypatch.setattr(T.subprocess, "check_call", docker)
+    case = [rpt, geo]
+    r = T.run(odb)
+    assert [p["origin"] for p in r["load_box"]["passes"]] == [[0, 0], [1995, 1995], [997, 997]]
+    assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["load_box"]["undecided_kept_real"] == 0
+    assert seen[-2:] == [[], ["lb_997_997.odb"]] and ["lb_1995_1995.odb", "lb_997_997.odb"] not in seen   # each copy is removed before the next
+    # the same spot as a spacing marker on M8: the third pass keeps its lines only 984 nm away, under the 1100 nm the thick layers need
+    case[:] = [rpt.replace("Lef58EolKeepOut", "Metal Spacing").replace("Layer M4", "Layer M8"), [dict(geo[0], rule="Metal Spacing", layer="M8")]]
+    r = T.run(odb)
+    assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1 and len(r["load_box"]["passes"]) == 3
+    assert T.main(["--odb", str(odb)]) == 1
