@@ -213,3 +213,33 @@ def test_finish_turns_the_first_receipt_into_a_done_unit_that_stays_pending_for_
         pass
     assert L["units"]["k1"]["state"] == "done" and L["units"]["k1"]["bulk_pending"] == ["6_final.odb"]
     assert json.loads((tmp_path / "pending_rtx.json").read_text())[0]["key"] == "k1"
+
+
+def run_finish(tmp_path, monkeypatch, L, *receipts):
+    monkeypatch.setattr(AE, "STATE", str(tmp_path))
+    monkeypatch.setattr(AE, "say", lambda *a: None)
+    monkeypatch.setattr(AE, "append_agi_index", lambda *a, **k: True)
+    monkeypatch.setattr(AE, "index_row", lambda u: "row")
+    (tmp_path / "rtx_done.jsonl").write_text("".join(json.dumps(x) + "\n" for x in receipts))
+    try:
+        AE.finish(L, set())
+    except Exception:                                   # the post-processing after the ledger (spool cleanup, post lines) needs hosts: only the ledger change matters here
+        pass
+
+
+def test_the_first_receipt_does_not_count_as_a_failed_pass(tmp_path, monkeypatch):
+    u = unit_done()
+    u.update(state="meta", record="r" * 64)
+    L = {"units": {"k1": u}}
+    run_finish(tmp_path, monkeypatch, L, dict(key="k1", ok=True, bulk_left=["6_final.odb"]))
+    assert L["units"]["k1"]["bulk_pending"] == ["6_final.odb"] and L["units"]["k1"].get("bulk_tries", 0) == 0
+
+
+def test_finish_applies_the_bulk_receipts_of_an_already_done_unit(tmp_path, monkeypatch):
+    L = {"units": {"k1": unit_done(bulk_pending=["6_final.odb"])}}
+    run_finish(tmp_path, monkeypatch, L, dict(key="k1", ok=True, bulk_left=["6_final.odb"]))
+    assert L["units"]["k1"]["bulk_pending"] == ["6_final.odb"] and L["units"]["k1"]["bulk_tries"] == 1          # a failed pass counts
+    (tmp_path / "rtx_done.jsonl.inflight").unlink(missing_ok=True)
+    run_finish(tmp_path, monkeypatch, L, dict(key="k1", ok=True, bulk_done=True))
+    assert "bulk_pending" not in L["units"]["k1"]
+    assert not json.loads((tmp_path / "pending_rtx.json").read_text())                                      # the unit left pending_rtx.json
