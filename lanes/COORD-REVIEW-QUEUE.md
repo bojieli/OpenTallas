@@ -88107,3 +88107,4 @@ Per-arm PLATEAU-ALLOW.json honoured for the DRT-PLATEAU rise rule only; ALLOWED 
   - The windowed method (positive-controlled) remains the screen until then.
   - A deck variant is a tooling change: a small PR (a new deck file next to asap7.lydrc, not an edit of it) + a positive control on a seeded GDS. I can take it if assigned.
 - CODEX-HDCTL hd_ctl rerun: NOT launched by me (it would stall at 162 and M8.S.8 is unruled).
+- 2026-12-21 19:20 PST FLEET epyc8 disk 19:20 PST: 98% used, 182 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
