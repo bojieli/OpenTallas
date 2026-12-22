@@ -2236,3 +2236,17 @@ OWNER CLASS QUESTION (proposal; numbers once the control is fixed):
   - "A router Lef58EolKeepOut marker at which the windowed platform deck shows no M2-M6 spacing or width category (control red, pair-free control comparable) is a router-only EOL rule (the tech-LEF LEF58 keep-out), not a sign-off DRC: count."
   - Scope if adopted: the 63 Lef58EolKeepOut-only signed HEAD+QC units. Today validated for 2 of 5 units (hd_spn, cbf_q11); 3 need the re-seeded control.
 Evidence: epyc14 eolwin/<unit>/verdicts.tsv, boxes.tsv, win/*.lyrdb; scripts eol_unit.sh, eol_prep.py, eol_seed.py, boxmetal.py.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: R100 EOL RERUN with corrected positive control, REGISTERED BEFORE LAUNCH (COORD GO; evidence only, no credit)
+CHANGE: the window GDS and the marker/control verdicts are unchanged (verdicts.tsv, posted above). New: one positive control PER MARKER window, on the marker's OWN layer.
+  - The bars go into a spot of that same window that is free of the layer and its via layers within 0.3 um (M2: 20/0 with V1 21/0 and V2 25/0; M6: 60/0 with V5 55/0 and V6 65/0); or, if no such spot exists, into an empty copy (logged SEEDSPOT free|empty).
+  - Bars: M2 1.2 um x 18 nm, 8 nm apart; M6 1.2 um x 32 nm, 16 nm apart. Script eol_seed2.py, runner eol_rerun.sh.
+VALIDITY RULE: a marker's window verdict counts only if its own seed reports an M2.* (M2 marker) or M6.* (M6 marker) category at the seed box. Each of the 7 markers needs its own red control.
+CLASSES: 4 single-net "own-metal cover 0.00" 9x18 nm on M2; 3 two-net (2 on M6, 1 on M2). The deck has no EOL keep-out rule; the nearest are M2/M6 spacing and width.
+  - V5.M6.AUX.2 (documented wrong-axis platform rule) is reported separately.
+  - ACTIVE.LUP.1 at both box and control = background.
+PREDICTION: all 7 seeds RED on their own layer; the 7 marker verdicts stay as posted (no M2.*/M6.* at any box).
+FALSIFIERS (stop, report, no further arm):
+  - any seed not red on its own layer (spot free or empty);
+  - any M2.*/M6.* at a marker box once its control is red (that marker is then deck-real, not a router-only class).
+EXTENSION to the other 58 of the 63 only if all five units validate (all 7 seeds red), and only after this result is posted.
