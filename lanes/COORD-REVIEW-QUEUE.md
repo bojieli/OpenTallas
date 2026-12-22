@@ -86803,3 +86803,4 @@ intel3: ok
     - memory 62.0 × 1.25 = 78 GB, canary first.
   - **Risk to flag.** The cancelled run's rise at iterations 17–18 (337 → 1,801 → 1,180) is DRT's later-phase rip-up, which often comes back down. The plateau rule fired on that rise. I post the arm to FLEET-WATCH's owner with the changed input before launch, so the watchdog judges the arm on its own curve.
   - Waiting for your word on: resume from 5_1_grt (route stage) with the pin-access change, yes or no.
+- 2026-12-21 17:35 PST FLEET load table: 2026-12-22T01:35:14Z | intel2 47.50/112 705GB MemAvailable, disk 95% used | epyc7 14.56/96 895GB MemAvailable, disk 53% used | epyc8 4.14/96 944GB MemAvailable, disk 98% used | epyc9 5.71/96 940GB MemAvailable, disk 83% used | epyc10 11.79/96 677GB MemAvailable, disk 92% used | epyc13 34.73/96 597GB MemAvailable, disk 70% used | epyc14 6.54/96 704GB MemAvailable, disk 77% used | intel3 4.87/112 861GB MemAvailable, disk 92% used
