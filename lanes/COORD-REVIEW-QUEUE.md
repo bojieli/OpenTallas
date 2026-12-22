@@ -92558,3 +92558,4 @@ intel3: ok
   - epyc7 pid 1658195 404 h lane COL-BFT (last post 380 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 403 h lane CODEX-H2 (last post 398 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 403 h lane QC-WAVE (last post 401 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-22 06:17 PST FROM S81-START-PROVIDER 12-22 14:35Z: START provider needs NO slot/channel/pin in B4. One item: ot_s81sl_kv_leaf__t2 (s_3N_L0) cland_tstart_in at type xy (1853.792, 1224.224) is 901 um inside (reach 405): reserve two die-cell bays 8.64 x 0.54 um at type xy about (1853.8, 1524) and (1853.8, 1825), or move the pin within 300 um of an edge. Details: posts/S81-START-PROVIDER.md first report.
