@@ -163,6 +163,26 @@ def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True, i
             dx, dy = new[j][0] - old[i][0], new[j][1] - old[i][1]
             nb.append([[round(b[0] + dx, 4), round(b[1] + dy, 4)] for b in bits[i - 1]])
         s["bit_sites_um"] = nb
+    # internal stations (KV-PV-REBUILD 12-22): bit_sites_um[j] is the bank of regs_um[j] (one pattern per station, j from 0), so a
+    # moved station takes its pattern along by its own delta; left behind it stayed inside the ring that took the station's place
+    # (v3 stations 6/7: 687 HALO refusals).  Unmatched new sites pair with the unused old stations nearest to them.
+    if kind == "ist" and bits is not None and len(bits) == len(old):
+        free = [i for i in range(len(old)) if i not in {m[j] for j in range(len(new)) if m[j] is not None}]
+        pair = {}
+        for j in range(len(new)):
+            if m[j] is not None:
+                pair[j] = m[j]
+        for j in range(len(new)):
+            if j not in pair:
+                i = min(free, key=lambda k: (man(old[k], new[j]), k))
+                free.remove(i)
+                pair[j] = i
+        nb = []
+        for j in range(len(new)):
+            i = pair[j]
+            dx, dy = new[j][0] - old[i][0], new[j][1] - old[i][1]
+            nb.append([[round(b[0] + dx, 4), round(b[1] + dy, 4)] for b in bits[i]])
+        s["bit_sites_um"] = nb
     s["regs_um"] = [_xy(q) for q in new]
     if kind == "ft":
         s["stations"] = len(new)
