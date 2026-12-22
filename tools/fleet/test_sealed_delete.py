@@ -131,19 +131,19 @@ def test_refuse_receipt_for_another_tree(tmp_path, monkeypatch):
 
 def test_refuse_archive_on_this_host(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
-    rc = json.loads(rcp.read_text()); rc["archive"]["host"] = S.me(); rcp.write_text(json.dumps(rc))
+    rc = json.loads(rcp.read_text()); rc["archive"]["host"] = S.me(); rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "on THIS host")
 
 
 def test_refuse_archive_sha_mismatch(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
-    rc = json.loads(rcp.read_text()); rc["archive"]["sha256"] = "0" * 64; rcp.write_text(json.dumps(rc))
+    rc = json.loads(rcp.read_text()); rc["archive"]["sha256"] = "0" * 64; rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "sha256")
 
 
 def test_refuse_archive_size_or_missing(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
-    rc = json.loads(rcp.read_text()); rc["archive"]["bytes"] += 1; rcp.write_text(json.dumps(rc))
+    rc = json.loads(rcp.read_text()); rc["archive"]["bytes"] += 1; rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "missing or")
     arch.unlink()
     refused(tree, rcp, "missing or")
@@ -153,8 +153,8 @@ def test_refuse_archive_lacking_a_unique_member(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     with tarfile.open(arch, "w") as tf:
         tf.add(tree / ".fork.json", arcname=".fork.json")               # the other unique files are not in it
-    rc = json.loads(rcp.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rcp.write_text(json.dumps(rc))
-    refused(tree, rcp, "not a member of the archive")
+    rc = json.loads(rcp.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
+    refused(tree, rcp, "not a member of any archive")
 
 
 def test_refuse_file_added_after_the_receipt(tmp_path, monkeypatch):
@@ -188,7 +188,7 @@ def test_store_object_counts_as_a_parent(tmp_path, monkeypatch):
     obj.parent.mkdir(parents=True); obj.write_text("more shared")
     rc = json.loads(rcp.read_text()); rc["references"] = [{"tree": str(parent)}, {"store": str(tmp_path / "store")}]
     (parent / "physical/a/same.txt").write_text("changed")
-    rc["_dummy"] = 1; rcp.write_text(json.dumps(rc))
+    rc["_dummy"] = 1; rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "same.txt")                                          # same2.txt is covered by the store, same.txt by nothing now
 
 
@@ -269,7 +269,7 @@ def test_tree_changed_between_verification_and_delete(tmp_path, monkeypatch):
 
 def test_unusable_receipt(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
-    rc = json.loads(rcp.read_text()); rc["schema"] = "sealed-tree-archive-receipt-v0"; rcp.write_text(json.dumps(rc))
+    rc = json.loads(rcp.read_text()); rc["schema"] = "sealed-tree-archive-receipt-v0"; rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     rc_, out = go(tree, rcp)
     assert rc_ == 1 and "receipt unusable" in out and tree.exists()
 
@@ -304,7 +304,7 @@ def test_receipt_sha_of_a_unique_file_is_checked_not_just_the_name(tmp_path, mon
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     tsv = tmp_path / "receipt.json.unique.tsv"
     tsv.write_text(tsv.read_text().replace(S.sha_file(str(tree / "physical/a/own1.txt")), "1" * 64))
-    rc = json.loads(rcp.read_text()); rc["unique_list"]["sha256"] = S.sha_file(str(tsv)); rcp.write_text(json.dumps(rc))
+    rc = json.loads(rcp.read_text()); rc["unique_list"]["sha256"] = S.sha_file(str(tsv)); rc["archives"] = [rc["archive"]]; rcp.write_text(json.dumps(rc))
     refused(tree, rcp, "in the receipt with another sha256")
 
 
@@ -349,7 +349,7 @@ def _rewrite_archive(rc_path, arch, members):
             ti = tarfile.TarInfo(name); ti.size = len(data)
             import io
             tf.addfile(ti, io.BytesIO(data))
-    rc = json.loads(rc_path.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rc_path.write_text(json.dumps(rc))
+    rc = json.loads(rc_path.read_text()); rc["archive"].update(sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size); rc["archives"] = [rc["archive"]]; rc_path.write_text(json.dumps(rc))
 
 
 def test_archive_member_with_other_content_is_refused(tmp_path, monkeypatch):
@@ -435,3 +435,24 @@ def test_bind_mount_like_alias_is_caught_by_device_and_inode_not_by_name(tmp_pat
     bind_above = tmp_path / "alias_above"; bind_above.symlink_to(above)
     monkeypatch.setattr(S.os.path, "realpath", lambda p: str(p))
     assert S.reference_problems(str(tree), [{"tree": str(bind_above)}])
+
+
+def test_two_archives_cover_what_one_lacks_and_each_is_verified(tmp_path, monkeypatch):
+    """COORD 12-22: varF2 had 12 files the first tar lacks: a second tar listed in the receipt"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    with tarfile.open(arch, "w") as tf:                                      # the first archive lacks own2.bin and the link
+        tf.add(tree / ".fork.json", arcname=".fork.json"); tf.add(tree / "physical/a/own1.txt", arcname="physical/a/own1.txt")
+    a2 = tmp_path / "arch" / "second.tar"
+    with tarfile.open(a2, "w") as tf:
+        tf.add(tree / "physical/a/own2.bin", arcname="physical/a/own2.bin"); tf.add(tree / "link", arcname="link")
+    A1 = dict(host="archhost", path=str(arch), sha256=S.sha_file(str(arch)), bytes=arch.stat().st_size)
+    A2 = dict(host="archhost", path=str(a2), sha256=S.sha_file(str(a2)), bytes=a2.stat().st_size)
+    S.build_receipt(str(tree), A1, [str(parent)], [], str(rcp))                # one archive: refused
+    refused(tree, rcp, "not a member of any archive")
+    S.build_receipt(str(tree), A1, [str(parent)], [], str(rcp), extra_archives=[A2])
+    rc_, out = go(tree, rcp)
+    assert rc_ == 0 and "2 archive(s)" in out
+    bad = json.loads(rcp.read_text()); bad["archives"][1]["sha256"] = "0" * 64; rcp.write_text(json.dumps(bad))
+    refused(tree, rcp, "sha256")                                              # the second archive is checked like the first
+    bad["archives"][1]["sha256"] = A2["sha256"]; bad["archives"][1]["host"] = S.me(); rcp.write_text(json.dumps(bad))
+    refused(tree, rcp, "on THIS host")

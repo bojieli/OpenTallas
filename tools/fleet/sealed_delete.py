@@ -150,12 +150,17 @@ def load_receipt(path):
         rc = json.load(f)
     if rc.get("schema") != SCHEMA:
         raise ValueError(f"receipt schema {rc.get('schema')!r}, need {SCHEMA}")
-    for k in ("tree", "archive", "tree_manifest_sha256"):
+    for k in ("tree", "tree_manifest_sha256"):
         if not rc.get(k):
             raise ValueError(f"receipt has no {k}")
-    for k in ("host", "path", "sha256", "bytes"):
-        if rc["archive"].get(k) in (None, ""):
-            raise ValueError(f"receipt archive has no {k}")
+    arcs = list(rc.get("archives") or ([rc["archive"]] if rc.get("archive") else []))
+    if not arcs:
+        raise ValueError("receipt has no archive")
+    for a in arcs:
+        for k in ("host", "path", "sha256", "bytes"):
+            if a.get(k) in (None, ""):
+                raise ValueError(f"receipt archive has no {k}")
+    rc["_archives"] = arcs
     uniq = dict(rc.get("unique") or {})
     ul = rc.get("unique_list")
     if ul:
@@ -199,9 +204,8 @@ for m in tf:
 """
 
 
-def archive_members(rc, runner=None):
+def archive_members(a, runner=None):
     """-> ({name: (kind, sha256, size)}, error): the archive's own bytes hashed ONCE on the archive host, member by member (every file, however small)"""
-    a = rc["archive"]
     q = shlex.quote(a["path"])
     py = "python3 -I -c " + shlex.quote(STREAM_PY)
     cmd = f"zstd -dc {q} | {py} -" if a["path"].endswith(".zst") else f"{py} {q}"
@@ -220,34 +224,42 @@ def archive_members(rc, runner=None):
     return mem, None
 
 
-def archive_problems(rc, ents, runner=None):
-    """the archive file (host, size, sha256) and then EVERY unique file of the tree against the archive's member of that name: kind, size and sha256 of the content"""
-    a, out = rc["archive"], []
+def archive_file_problem(a, runner=None):
     if a["host"] == me():
-        return [f"the archive is on THIS host ({a['host']}); it must be on another one"]
+        return f"the archive is on THIS host ({a['host']}); it must be on another one"
     code, so = run_on(a["host"], ["stat", "-c", "%s", a["path"]], runner)
     if code or so.strip() != str(a["bytes"]):
-        return [f"archive {a['host']}:{a['path']} missing or {so.strip() or '?'} bytes, receipt says {a['bytes']}"]
+        return f"archive {a['host']}:{a['path']} missing or {so.strip() or '?'} bytes, receipt says {a['bytes']}"
     code, so = run_on(a["host"], ["sha256sum", a["path"]], runner)
     if code or so.split()[:1] != [a["sha256"]]:
-        return [f"archive {a['host']}:{a['path']} sha256 {so.split()[:1]} != receipt {a['sha256']}"]
-    mem, err = archive_members(rc, runner)
-    if err:
-        return [err]
+        return f"archive {a['host']}:{a['path']} sha256 {so.split()[:1]} != receipt {a['sha256']}"
+    return None
+
+
+def archive_problems(rc, ents, runner=None):
+    """every archive of the receipt: the file (host, size, sha256); then EVERY unique file of the tree must be a member of at least one of them with the same
+    kind, size and sha256 of the content"""
+    members = []
+    for a in rc["_archives"]:
+        bad = archive_file_problem(a, runner)
+        if bad:
+            return [bad]
+        mem, err = archive_members(a, runner)
+        if err:
+            return [err]
+        members.append(mem)
     bad = []
     for r in sorted(rc["_unique"]):
         if r not in ents:
             continue
         k, size, v, _n, _m = ents[r]
         want = (("l", hashlib.sha256(v.encode()).hexdigest(), 0) if k == "l" else ("f", v, size))
-        got = mem.get(r)
-        if got is None:
-            bad.append(f"{r}: not a member of the archive")
-        elif got != want:
-            bad.append(f"{r}: archive member differs from the tree file (archive {got[1][:12]} {got[2]} B, tree {want[1][:12]} {want[2]} B)")
-    if bad:
-        out.append(f"archive does not hold {len(bad)} unique file(s) byte-for-byte, e.g. " + "; ".join(bad[:5]))
-    return out
+        got = [m[r] for m in members if r in m]
+        if not got:
+            bad.append(f"{r}: not a member of any archive")
+        elif want not in got:
+            bad.append(f"{r}: archive member differs from the tree file (archive {got[0][1][:12]} {got[0][2]} B, tree {want[1][:12]} {want[2]} B)")
+    return [f"archive does not hold {len(bad)} unique file(s) byte-for-byte, e.g. " + "; ".join(bad[:5])] if bad else []
 
 
 def classify(tree, ents, rc):
@@ -387,7 +399,7 @@ def record_dir():
 
 def write_record(tree, receipt_path, receipt, info, dry):
     p = os.path.join(record_dir(), time.strftime("%Y%m%d-%H%M%S-") + ("dry-" if dry else "delete-") + tree.strip("/").replace("/", "_")[-120:] + ".json")
-    rec = dict(tree=tree, receipt=os.path.abspath(receipt_path), receipt_sha256=sha_file(receipt_path), archive=receipt["archive"], host=me(),
+    rec = dict(tree=tree, receipt=os.path.abspath(receipt_path), receipt_sha256=sha_file(receipt_path), archives=receipt["_archives"], host=me(),
                time=time.strftime("%F %T %Z"), dry_run=dry, **info)
     with open(p, "w") as f:
         json.dump(rec, f, indent=1)
@@ -409,7 +421,7 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
     if probs:
         out(f"SKIP {tree}: sealed delete refused: " + "; ".join(probs)); return 1
     rec = write_record(tree, receipt_path, rc, info, dry=not execute)
-    out(f"VERIFIED {tree}: {info['files']} files {info['bytes'] / 2**30:.1f} GB ({info['unique']} archived on {rc['archive']['host']}, {info['in_parent']} identical in a parent, "
+    out(f"VERIFIED {tree}: {info['files']} files {info['bytes'] / 2**30:.1f} GB ({info['unique']} archived in {len(rc['_archives'])} archive(s) on {','.join(sorted({a['host'] for a in rc['_archives']}))}, {info['in_parent']} identical in a parent, "
         f"{info['hardlinked']} hard-linked); record {rec}")
     if not execute:
         out(f"WOULD-DELETE {tree} (dry run: add --execute to delete)"); return 0
@@ -466,7 +478,7 @@ def walk_stat(tree):
     return ents, bad
 
 
-def build_receipt(tree, archive, parents, stores, out_path, unique_list_path=None):
+def build_receipt(tree, archive, parents, stores, out_path, unique_list_path=None, extra_archives=()):
     """FLEET-FIX helper: the v1 receipt for tree from its walk: files identical in a parent are references, the rest unique (written as a sidecar TSV with its sha256)"""
     tree = os.path.abspath(tree)
     rp_ = reference_problems(tree, [{"tree": p} for p in parents] + [{"store": x} for x in stores])
@@ -475,7 +487,7 @@ def build_receipt(tree, archive, parents, stores, out_path, unique_list_path=Non
     ents, bad = walk(tree)
     if bad:
         raise SystemExit("cannot build: " + "; ".join(bad[:5]))
-    rc = dict(schema=SCHEMA, tree=tree, host=me(), archive=archive, tree_manifest_sha256=manifest_sha(ents),
+    rc = dict(schema=SCHEMA, tree=tree, host=me(), archive=archive, archives=[archive] + list(extra_archives), tree_manifest_sha256=manifest_sha(ents),
               references=[{"tree": p} for p in parents] + [{"store": s} for s in stores])
     probe = dict(rc, _unique={})
     _bad, _c = classify(tree, ents, probe)
@@ -511,9 +523,10 @@ if __name__ == "__main__":
         ap = argparse.ArgumentParser(prog="sealed_delete.py build")
         ap.add_argument("tree"); ap.add_argument("--archive-host", required=True); ap.add_argument("--archive-path", required=True)
         ap.add_argument("--archive-sha256", required=True); ap.add_argument("--archive-bytes", required=True, type=int)
+        ap.add_argument("--extra-archive", action="append", default=[], help="HOST:PATH:SHA256:BYTES, repeatable (a second tar for files the first lacks)")
         ap.add_argument("--parent", action="append", default=[]); ap.add_argument("--store", action="append", default=[]); ap.add_argument("--out", required=True)
         n = ap.parse_args(a[1:])
-        r = build_receipt(n.tree, dict(host=n.archive_host, path=n.archive_path, sha256=n.archive_sha256, bytes=n.archive_bytes), n.parent, n.store, n.out)
+        r = build_receipt(n.tree, dict(host=n.archive_host, path=n.archive_path, sha256=n.archive_sha256, bytes=n.archive_bytes), n.parent, n.store, n.out, extra_archives=[dict(zip(("host", "path", "sha256", "bytes"), (x.split(":")[0], x.split(":")[1], x.split(":")[2], int(x.split(":")[3])))) for x in n.extra_archive])
         print(f"receipt {n.out}: manifest {r['tree_manifest_sha256'][:16]}, {r['unique_list']['entries']} unique entries")
     else:
         print(__doc__); sys.exit(2)
