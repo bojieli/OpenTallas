@@ -99298,3 +99298,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:50 PST epyc13 canary 256 MB dsync: 23.675226007 s
 - 2026-12-22 14:50 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
 - 2026-12-22 14:50 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-22 14:51 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 67 GB, load 264.27 (hw threads 96), job threads ?/?. Redirect the next launches.
