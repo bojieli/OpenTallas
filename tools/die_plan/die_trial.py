@@ -7141,6 +7141,80 @@ def ensure_view_taps(P, view_ok, views, waiver=()):
     return run, waived
 
 
+def _lef_pin_rects(path, want):
+    """({pin: [(layer, x0, y0, x1, y1)]}, (W, H)) of the pins named in `want` (name[0] matches name) of the first MACRO of a LEF,
+    streamed up to its OBS (pins come first in an abstract)."""
+    out, size, cur, layer = {}, None, None, None
+    names = {}
+    for n in want:
+        names[n] = n
+        names[n + "[0]"] = n
+    with open(path) as fh:
+        for ln in fh:
+            t = ln.split()
+            if not t:
+                continue
+            if t[0] == "SIZE" and size is None:
+                size = (float(t[1]), float(t[3]))
+            elif t[0] == "OBS":
+                break
+            elif t[0] == "PIN":
+                cur = names.get(t[1])
+            elif cur and t[0] == "LAYER":
+                layer = t[1]
+            elif cur and t[0] == "RECT":
+                x0, y0, x1, y1 = map(float, t[-5:-1])
+                out.setdefault(cur, []).append((layer, x0, y0, x1, y1))
+    return out, size
+
+
+TAP_PIN_TOL_UM = 0.5
+
+
+def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
+    """HARD GATE (all dies, DIE-KV 12-22: four counted blocks with a tap layout of another plan, joined by name to pins up to 2.1 mm
+    away): for EVERY instance of a closed type (view in use, clock.view_taps) every plan tap sits within `tol` um of a rectangle of the
+    view pin of the SAME NAME, in the DIE frame (instance origin + orientation, _orient_pt on both).  A tap whose pin is missing in
+    the view is a finding too.  -> list of (type, instance, tap, nearest_um | None)."""
+    bad, n = [], 0
+    for tn, lef in sorted(view_ok.items()):
+        t = P.types[tn]
+        if tn in waiver or not (t.get("clock") or {}).get("view_taps"):
+            continue
+        taps = [(str(nm), float(x), float(y)) for nm, x, y in t["clock"]["view_taps"]]
+        rects, size = _lef_pin_rects(lef, {nm for nm, _x, _y in taps})
+        w, h = size if size else t["outline_um"]
+        for inst, part in [(i, p) for i, p in P.parts.items() if p["type"] == tn]:
+            o = part.get("orient", "R0")
+            for nm, x, y in taps:
+                n += 1
+                best = None
+                tx, ty = _orient_pt(o, t["outline_um"][0], t["outline_um"][1], x, y)
+                for _l, x0, y0, x1, y1 in rects.get(nm, ()):
+                    a = _orient_pt(o, w, h, x0, y0)
+                    b = _orient_pt(o, w, h, x1, y1)
+                    lx, hx = sorted((a[0], b[0]))
+                    ly, hy = sorted((a[1], b[1]))
+                    d = max(lx - tx, 0.0, tx - hx) + max(ly - ty, 0.0, ty - hy)
+                    best = d if best is None or d < best else best
+                if best is None or best > tol:
+                    bad.append((tn, inst, nm, None if best is None else round(best, 3)))
+    check_taps_on_pins.checked = n
+    return bad
+
+
+check_taps_on_pins.checked = 0
+
+
+def require_taps_on_pins(P, view_ok, waiver=()):
+    """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
+    bad = check_taps_on_pins(P, view_ok, waiver)
+    if bad:
+        raise SystemExit(f"TAP_ON_PIN: {len(bad)} plan taps are not on the counted view pin of the same name (> {TAP_PIN_TOL_UM} um, die frame); first: "
+                         + "; ".join(f"{t}/{i}.{n} {'no pin in view' if d is None else str(d) + ' um'}" for t, i, n, d in bad[:10]))
+    print(f"TAP_ON_PIN ok: {check_taps_on_pins.checked} taps of closed types on their view pins (<= {TAP_PIN_TOL_UM} um)", flush=True)
+
+
 NO_VIEW_TAPS_WAIVER = ()   # --allow-no-view-taps TYPE (repeatable, trials only): named in kit.json meta
 
 
@@ -7336,6 +7410,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
+    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)

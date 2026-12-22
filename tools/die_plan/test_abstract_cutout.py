@@ -200,3 +200,67 @@ def test_kit_entry_calls_ensure_view_taps_and_records_the_waiver():
     b = src.index("ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)", a)
     c = src.index("counted_views = install_counted_views(", a)
     assert a < b < c and 'meta["view_taps_waived"]' in src and "--allow-no-view-taps" in src
+
+
+TAPLEF = """MACRO m_t
+  SIZE 20.0 BY 10.0 ;
+  PIN clk
+    PORT
+      LAYER M7 ;
+        RECT 4.0 5.0 4.2 5.2 ;
+    END
+  END clk
+  PIN clk_t1
+    PORT
+      LAYER M7 ;
+        RECT 15.0 2.0 15.2 2.2 ;
+    END
+  END clk_t1
+  OBS
+    LAYER M1 ;
+      RECT 0 0 20 10 ;
+  END
+END m_t
+"""
+
+
+def _tap_world(tmp_path, taps, orients=("R0", "MY", "MX", "R180")):
+    (tmp_path / "t.lef").write_text(TAPLEF)
+    types = {"ty": dict(module="m_t", outline_um=[20.0, 10.0], hard=False, clock=dict(view_taps=taps))}
+    parts = {f"u{k}": dict(type="ty", origin_um=[100.0 * k, 0.0], orient=o) for k, o in enumerate(orients)}
+    return type("P", (), dict(types=types, parts=parts)), {"ty": tmp_path / "t.lef"}
+
+
+def test_check_taps_on_pins_is_a_real_gate(tmp_path):
+    """DIE-KV 12-22: plan taps of another plan joined by name to pins mm away. Same-name pin, die frame, every orientation, 0.5 um"""
+    import die_trial as D
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 2.1]])
+    assert D.check_taps_on_pins(P, ok) == [] and D.check_taps_on_pins.checked == 8          # 2 taps x 4 orientations
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 3.0]])               # 0.8 um off the pin rect (y 2.2 -> 3.0)
+    bad = D.check_taps_on_pins(P, ok)
+    assert len(bad) == 4 and all(b[0] == "ty" and b[2] == "clk_t1" and abs(b[3] - 0.8) < 1e-6 for b in bad)
+    P, ok = _tap_world(tmp_path, [["clk", 4.1, 5.1], ["clk_t1", 15.1, 2.6]])               # 0.4 um off: inside the tolerance
+    assert D.check_taps_on_pins(P, ok) == []
+    P, ok = _tap_world(tmp_path, [["clk", 400.0, 5.1]])                                      # another plan's layout, pin far away
+    assert [b[3] for b in D.check_taps_on_pins(P, ok)][0] > 300
+    P, ok = _tap_world(tmp_path, [["clk_t9", 4.1, 5.1]])                                     # name not in the view
+    assert [b[3] for b in D.check_taps_on_pins(P, ok)] == [None] * 4
+    assert D.check_taps_on_pins(P, ok, waiver=("ty",)) == []                                 # named waiver skips the type
+    P, ok = _tap_world(tmp_path, [])
+    assert D.check_taps_on_pins(P, ok) == []                                                 # no view_taps (bare hard / waived path): not this gate's job
+
+
+def test_tap_on_pin_stop_and_kit_entry(tmp_path):
+    import die_trial as D
+    P, ok = _tap_world(tmp_path, [["clk", 400.0, 5.1]])
+    try:
+        D.require_taps_on_pins(P, ok)
+        assert False, "must stop"
+    except SystemExit as e:
+        assert "TAP_ON_PIN" in str(e) and "ty/u0.clk" in str(e)
+    D.require_taps_on_pins(P, ok, waiver=("ty",))
+    src = (Path(__file__).resolve().parent / "die_trial.py").read_text()
+    a = src.index("ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)")
+    b = src.index("    require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)", a)
+    c = src.index("counted_views = install_counted_views(", a)
+    assert a < b < c and "#" not in src[b:b + 60].split("\n")[0]
