@@ -203,3 +203,32 @@ rows so far (unit db old->new real, markers): hd_ctl 2504eecda99a 0->0 (584); sl
 - Y51: all 75 DRC-proven HEAD+QC counted dbs re-judged with the current tool: 75 / 75 OK, every one real 0, rises above 0: 0, no sha mismatch left, no failed row. Table above (every unit: old tool, old real, new real, old/new markers).
 - Tool check on all 90 result.json files (75 + 15): tool_sha256 afbc5313 in every one (rt/current moved d3c5310c8dfa -> 69ab97306ad2 -> d79aaf114a55 during the runs; same drc_truth.py bytes). Per-file list: sweeprunner/y51/toolsha.txt (local).
 - Verdict for Y51: the 157-proven series is NOT overstated by the judge drift: no proven unit turns real > 0 under afbc5313 (qfd_tile_nl_a0c, which is not in the proven set, is the only drifted unit seen: real 2 -> 4).
+
+## 2026-12-22 SWEEP-RUNNER: cbf_q00__cl1b5a6458 ECO db c34a34d8e201 JUDGED SWEEP: real 0 of 786 markers (class A 640, B 0, C 111, D 18, E 17)
+- Copy epyc7 KITLESS-ECO/cbf_q00_m9/r1/out/hei_routed.odb read in place, sha256 c34a34d8e2011ad821ee9b3330880117343a90feb01ff0236bf9263254fe4e14 checked; driver_v5 on epyc7 (64 GB rung), tool afbc5313, private results (no master write, nothing enqueued).
+- Row (private): cbf_q00__cl1b5a6458_eco c34a34d8e201... OK 0 786 2026-12-21T23:08:17-08:00 1 64 final 54 epyc7. Same 786 / class A 640 / real 0 as KITLESS-ECO D step (counted base 2b1bd399b2b9 had real 6).
+- result.json: epyc7 /srv/opentallas-scratch2/claude/SWEEP-RUNNER/bcbf/cbf_q00__cl1b5a6458_eco/result.json (sha256 1c106c157b5a120a...); local copy sweeprunner/cbf/result.json. Not pushed to hub markers/.
+
+## 2026-12-22 SWEEP-RUNNER: DRY EXPORT PLAN cbf_q00 (OWNER "4. yes." waiver; NOT LAUNCHED, waits for COUNT-AUDIT ledger lines + COORD go)
+- Unit: die qwen_compute (existing INDEX row die), element cbf_q00__cl1b5a6458, kind t; counted db 2b1bd399b2b97b24...; new db c34a34d8e2011ad821ee9b3330880117343a90feb01ff0236bf9263254fe4e14. No dp_ element.
+- Seven QC parents under the waiver (COUNT-AUDIT R98-REPLY): cbf_q00__cl1b5a6458, cbf_q01, cbf_q11, cbn_q00__cld7bf7197, cbn_q01__cld9ff4c40, cbn_q01__cldd6ea846, cbx_q10__cl89936551_h; plus QC325 cbx_q10__cl94a12200_h.
+- Preconditions, in order: (1) COUNT-AUDIT writes the waiver ledger lines (guarded writer) and says so; (2) COORD says export; (3) KITLESS-ECO removes its DO_NOT_COUNT marker from epyc7 KITLESS-ECO/cbf_q00_m9/ (I do not touch that dir); (4) which record: so_bound/signoff.json (nk-bound re-sign, SIGNED minimal, children bound 1) is my proposal over so/ (unbound); COORD/KITLESS-ECO to confirm; (5) the export gate needs so_bound/drc_truth_c34a34d8e201.json = copy of the result.json above (sha 1c106c157b5a120a, checked bound to the full db sha, real 0).
+- Command, ONE run, on epyc7 in cbf_q00_m9, canary dsync first (< 20 s), no big copy within 10 min: cd /srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00_m9 && OT_AUTO_EXPORT=1 python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py enqueue so_bound/signoff.json --die qwen_compute --element cbf_q00__cl1b5a6458 --kind t   (OT_AUTO_EXPORT=1 only on this command, as for hd_st_turn; the rt path should be the pinned rt the signing ran on). Memory: enqueue is light; the 2 GB db stream is done by the spool drain.
+- After: INDEX row check (expect R-MINIMAL SIGNED, not TIER-ROUTED), pin dump equal (4449 pins, identical per KITLESS-ECO), then COUNT-AUDIT for DIE-BOUND/DIE-FIT.
+
+## 2026-12-22 SWEEP-RUNNER: cbf_q00 export: COORD rulings recorded + DO_NOT_COUNT evidence (read-only; nothing touched, nothing launched)
+- Sweep: judged real 0 of 786 markers (A 640, B 0, C 111, D 18, E 17) recorded above. Dry plan unchanged.
+- (1) Record: so_bound/ (nk-bound re-sign) is the record to export, APPROVED by COORD. The unbound so/ is NOT exported: it is the same database (odb_sha256 c34a34d8e2011ad8... in both signoff.json, inputs unchanged), same numbers (TT 53.73 / FF -114.04 per KITLESS-ECO), but its children block is unbound; so_bound binds the counted nk child libs (children bound 1, unbound 0). I could not verify "SHA256SUMS pass": there is no SHA256SUMS file in epyc7 cbf_q00_m9/so or so_bound, so I did not check it. The two signoff.json shas differ (so 0c73b19b2e4ed320, so_bound c07e876b0b2c83cf) as expected.
+- (2) DO_NOT_COUNT evidence (epyc7, read-only):
+  - Exact path: /srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00_m9/DO_NOT_COUNT (194 bytes, mtime 2026-12-21 23:51:55 UTC, owner ubuntu, sha256 706ca0fb10c288dc...). It sits in the unit dir, the parent of so/ and so_bound/, which is where auto_export.marker_defect() looks.
+  - Run dir: KITLESS-ECO lane-made working dir (cbf_q00_m9 holds a hardlinked copy of the counted base.odb, a kit copy, its own so/ and so_bound/); not an original run dir of the counted record.
+  - Writer: a lane note, placed by hand by KITLESS-ECO (its post 12-21T23:51 "DO_NOT_COUNT placed in the unit dir", and post line 187 on why this name works as a block); not written by a guard.
+  - Text (verbatim): "never export: KITLESS-ECO cbf_q00 corrected arm under test (re-sign may auto-queue an export despite OT_AUTO_EXPORT=0, COORD R96); removed only by KITLESS-ECO when the judged sweep + gates pass"
+  - Two other markers of the same lane exist, unrelated to this record: epyc7 KITLESS-ECO/cbf_q00__cl1b5a6458/DO_NOT_COUNT (the earlier evidence-only arm c64e1f75a7ad) and KITLESS-ECO/sle_st_a_v1__cl67389ecd/so/DO_NOT_COUNT.
+  - Per COORD, so this is a lane-own note, so a RENAME by KITLESS-ECO in the exported copy (keep bytes, log old -> new + sha) is the allowed route. KITLESS-ECO says it holds all export until the owner rules and will do the marker step itself if COORD lifts the hold.
+- (3) Gates unchanged: no export until COUNT-AUDIT confirms the waiver ledger lines AND COORD says go; canary first; OT_AUTO_EXPORT=1 only on the enqueue. WAITING.
+
+## 2026-12-22 SWEEP-RUNNER: cbf_q00 actual db file hash vs signoff.json (COORD correction, read-only)
+- so/ and so_bound/ hold no odb file; both signoff.json inputs.odb point at epyc7 KITLESS-ECO/cbf_q00_m9/sobase2/6_final.odb (2,007,367,865 B, mtime 12-22 04:21), inputs.odb_sha256 = c34a34d8e2011ad821ee9b3330880117343a90feb01ff0236bf9263254fe4e14 in both.
+- Actual file hash: sha256(sobase2/6_final.odb) = c34a34d8e2011ad821ee9b3330880117343a90feb01ff0236bf9263254fe4e14 = signoff.json field in so/ and so_bound/ = the db I swept (r1/out/hei_routed.odb hashes the same). Match, all four.
+- Dry; waiting for COUNT-AUDIT lines + COORD go.
