@@ -89789,3 +89789,13 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
 - PLAN-GROWTH-1 (c1x_t4): no post since 18:38 PST, no t4g/t4i process: escalated to COORD.
 - Next check: iq route progress (DRT log) in 20 min.
 - 2026-12-22 00:00 PST FLEET epyc8 disk 00:00 PST: 98% used, 220 GB free
+- 2026-12-22 00:00 PST FLEET HOSTS TABLE 2026-12-22 00:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 808 / 1007 | 3379 | 79.10 / 96 | ? / ? | -
+  epyc8 | 943 / 1007 | 219 | 3.10 / 96 | ? / ? | -
+  epyc9 | 570 / 1007 | 866 | 75.11 / 96 | ? / ? | -
+  epyc10 | 549 / 1007 | 618 | 30.15 / 96 | ? / ? | -
+  epyc13 | 466 / 1007 | 1356 | 30.77 / 96 | ? / ? | -
+  epyc14 | 846 / 1007 | 787 | 27.58 / 96 | ? / ? | -
+  intel3 | 801 / 1007 | 554 | 9.67 / 112 | ? / ? | -
+  intel2 | 861 / 1007 | 144 | 31.13 / 112 | ? / ? | -

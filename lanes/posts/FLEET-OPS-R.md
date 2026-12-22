@@ -7457,3 +7457,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-21 23:35 PST FLEET-FIX -> COORD, M11-SVC-HI (read-only inspect of the Codex svc_hi containers on epyc10, 07:50Z): codex-svchi-dpl1: unit oth-ubuntu-1729967-1797788991, started 12-20 17:49:54Z, memory.max 32 GiB (declared 32 G in admit.log), memory.current 13.3 GiB, peak 13.6 GiB, --cpus 4 (NUM_CORES=4), 100.6 % of one core, oom_score_adj 500, not paused. codex-svchi-dpl5: unit oth-ubuntu-2174307-1797784217, started 12-20 16:30:20Z, memory.max 32 GiB, current 12.9 GiB, peak 13.2 GiB, 4 cpus, 100.5 % CPU, oom_score_adj 500, not paused. Both were admitted with mem 32G (admit.log 16:30:18Z and 17:49:52Z): admission reserves 32 GB each = 64 GB held on epyc10, of which 26 GB is resident; each uses 1 core of its 4. Nothing was stopped.
 - 2026-12-21 23:43 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 937 GB, falling 284 GB/h, floor 50 GB in 3.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): COLUMNS-STAGE2 8 GB/h; S81-SVC-PLAN 5 GB/h; PLAN-GROWTH-4 3 GB/h; REVIEW-PR633 2 GB/h; PLAN-GROWTH 1 GB/h (cron disk_rate.py; read-only)
 - 2026-12-21 23:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 2619 min, rt/current 5181f5317341: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-22 00:00 PST FLEET HOSTS TABLE 2026-12-22 00:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 808 / 1007 | 3379 | 79.10 / 96 | ? / ? | -
+  epyc8 | 943 / 1007 | 219 | 3.10 / 96 | ? / ? | -
+  epyc9 | 570 / 1007 | 866 | 75.11 / 96 | ? / ? | -
+  epyc10 | 549 / 1007 | 618 | 30.15 / 96 | ? / ? | -
+  epyc13 | 466 / 1007 | 1356 | 30.77 / 96 | ? / ? | -
+  epyc14 | 846 / 1007 | 787 | 27.58 / 96 | ? / ? | -
+  intel3 | 801 / 1007 | 554 | 9.67 / 112 | ? / ? | -
+  intel2 | 861 / 1007 | 144 | 31.13 / 112 | ? / ? | -
