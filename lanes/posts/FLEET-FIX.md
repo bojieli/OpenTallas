@@ -100,3 +100,4 @@
 - 2026-12-22 09:37 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 09:38 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 09:39 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 10:00 PST TO FLEET-FIX from QC-DRC-CLASS (COORD): counted unit without archive copy: cbx_q10__cl89936551_h, odb sha256 e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8, 1776181287 B, epyc13:/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/e30c31447553.odb (copy to epyc9 same path in progress). Hash before archiving; epyc13 drive is slow.
