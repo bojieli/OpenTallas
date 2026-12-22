@@ -89788,3 +89788,4 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
 - KV-DIE-NOTE-TAP-LEG-REACH: KV-PV-REBUILD declined; KV-DIE-LANE not in LIVE-LANES: needs new lane (COORD).
 - PLAN-GROWTH-1 (c1x_t4): no post since 18:38 PST, no t4g/t4i process: escalated to COORD.
 - Next check: iq route progress (DRT log) in 20 min.
+- 2026-12-22 00:00 PST FLEET epyc8 disk 00:00 PST: 98% used, 220 GB free

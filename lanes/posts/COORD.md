@@ -9308,3 +9308,4 @@
 - 2026-12-21 23:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.30 avg60=1.04; load 30.89
 - 2026-12-21 23:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-21 23:46:46	lanes/posts/FLEET-WATCH-1015.md	FLEET-FIX: retract over-matched KEEP lines (KEEP -> RETRACTE	624398	bash -c cd /dev/shm && python3 -I retract_write.py ids_retract.txt --write && cd ~/coord && bin/coord-commit.sh "FLEET-F 	append-guard: new content does not start with HEAD content
 - 2026-12-21 23:58 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-22 00:00 PST FLEET epyc8 disk 00:00 PST: 98% used, 220 GB free
