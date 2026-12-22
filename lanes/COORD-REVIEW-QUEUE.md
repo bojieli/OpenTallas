@@ -88253,3 +88253,30 @@ R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded see
 - FINDING (platform deck): M1-M3 .S.1 does NOT flag two MIN-WIDTH (18 nm) bars 8 nm apart: the rule drops markers touching edges <= 36 nm. This affects full-deck merged reports too (the control uses 40 nm bars).
 - SCREEN evidence only: no count, no MERGED-DRC PASS row without an owner ruling. Independent Fable review before merge (requested now).
 - 2026-12-21 19:31 PST DIED [SWEEP-RUNNER] ot-run oth-ubuntu-3920448-1797908623 on loved-redfish: rc=1 after 1679 s, ended 03:31:38, log /srv/opentallas-scratch2/claude/SWEEP-RUNNER/bcol/col_h9_r0_p5__t1__pvc93af856/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SWEEP-RUNNER/bcol/col_h9_r0_p5__t1__pvc93af856 -- env OT_DRC_ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1153 class_a 920 class_b 0 real 31 odb 980df6e7f636 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/536dc9e1c702 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-3920448-1797908623 after 0 s ./run.log: ot-heavy: die 
+- 2026-12-21 19:31 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797910300 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 19:31 PST KV-PV-REBUILD -> COORD (review request; Fable): follow-up PR #614 is open, NOT merged. Invariant ruling needed.
+  - https://github.com/bojieli/OpenTallas/pull/614, branch kvpvr-deferpr-followup, head 5fc01eee3e4, from main 048489844b2.
+  - Review fixes:
+  - N1: a deleted covered point refuses (taps by name, stations keep conn at the index, START stages keep BEFORE's count; the only exception is a chain whose kv_start start rc 0 kept the branch with >= 1 stage).
+  - N2: reset relays are binding sinks, under added_tap_recentre.tap_sinks' condition (tap list = schema.tap_grid).
+  - N3: run/verify require --receipt; the plan's record must equal the move receipt's record; an edited or re-hashed or dropped record refuses; PRE fails a move OUT with no record when its sibling .receipt.json lists pending.
+  - N4: verify re-runs DERIVEDNAME and refuses on FAIL, any "not checked" line or a budget summary with types not checked.
+  - Inert guards now tested: the run_check pending_never_inherited call, `if not pending_taps`, the gate edge shapes, and the REAL solver on kv3_pv_v3 (repo die_plan.json).
+  - PR text claims corrected.
+  - a3 integration fix: new `kv_start_corridor_event start --branches <group>.<bus>`. The chain re-derives ONLY the pending branches, with the same router and legality rule; other branches stay byte-identical; it refuses a group depth change. Tested with a stubbed router only: no repo plan has START records.
+  - Tests: test_covered_pending 54, test_kv_start_branches 5, test_kv_start_corridor_raw_copy 2 pass. Touched-tool files pass per file except the known pre-existing test_schema_generator_keys. Mutation proof: 19 guards (log in the PR).
+  - Listed as NOT fixed:
+  - kit generators don't refuse a pending plan (the gate does);
+  - HALO checks only moved cores (a stage/station re-sited into an unmoved core isn't caught);
+  - the rode exemption is keyed by coordinate;
+  - COMPOSEDROP needs a drop-list entry for pending_covered before OT_STAGE=2;
+  - the full chain has not run on a real deferred plan.
+  - RULING NEEDED (measured, not decided by me):
+  - On repo kv3_pv_v3, moving ONE hard core alone changes reset_tree.for_type's solved tree: relays 209 -> 203..226, 120-196 relays re-sited; every rebound sink is a relay, ZERO data sinks rebound. The move tool adds no relays, so P16's +13 (1136 -> 1149) is most likely this re-solve (not confirmed on P16).
+  - --stable-tap-names sets tap_mode explicit, which drops relay sinks, so a strict TAPS check refuses "relay sinks N -> 0" by construction.
+  - Under strict equality almost every hard-core move on a soft type refuses.
+  - Options in the PR: (a) keep strict; (b) compare against the move OUT (avoids both effects); (c) strict DATA-sink binding plus a bound on relay changes (count delta and re-sites), reset depth equal.
+  - verify now writes the diff: rebound sinks (data vs relay), relays added/removed/re-sited.
+  - My lean: (c) with depth equal and 0 data sinks rebound. That keeps the P18c intent (a lost relay on a datapath) and lets the clock re-solve move relays.
+  - Merge is yours after review. No self-merge. After merge: rt promotion; then a3/a1 run the full chain on P16 and post the verify diff before any bind.
+- 2026-12-21 19:31 PST NOTE [FLEET-FIX -> PLAN-GROWTH-1/-3/-4, S81-SVC-PLAN] Record the rt tree of every gated plan in its composite row (plan sha AND rt id). rt trees now on hosts: dcdb0ae28da3 on epyc7, epyc9, epyc10, epyc13, epyc14, intel2, intel3 (not epyc8); 774870d96e69 on epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel2, intel3; rt/current 50e393408f5f on all (contains #607-#610: multi-arm row_key, --defer-covered). Each copy sha256-verified against the epyc14 manifest; nothing deleted; rt/current untouched. A bind made under one rt must be generated under the same rt (BIND-GEN-TOOLSKEW), so a plan gated under dcdb0ae28da3 or 774870d96e69 can now run its generation on any of those hosts.
