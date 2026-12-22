@@ -196,6 +196,16 @@ while :; do
     V=NO; [ $((avail - grow)) -ge $((RES + HEADROOM_GB)) ] && [ $((avail - RES)) -ge $REAL_FLOOR ] && V=OK
     WHY="gate unavailable, plain rule: need ${RES}+${HEADROOM_GB} GB, available ${avail} GB, growth charged ${grow} GB (every unit at its reservation), real floor ${REAL_FLOOR} GB"
   fi
+  # WAITRES_1222 (COORD 12-22, FLEET-FIX): admission has no queue, so small jobs keep passing and a large request starves.  The longest-waiting memory request takes ONE
+  # time-limited reservation per host (ot_waitres.py: >= 30 min waited, held <= 20 min, then back of the line); others pass only past it.  WAITRES=0 turns it off.
+  if [ "${WAITRES:-1}" != 0 ] && [ -f "$(dirname "$(readlink -f "$0")")/ot_waitres.py" ] && { [ "$V" = OK ] || [ "$V" = NO ]; } && [ "${OT_HEAVY_DIRECT:-}" != 1 ]; then
+    _adm=$(printf '%s' "$GATE" | sed -n 's/.*admissible \([0-9][0-9]*\) GB.*/\1/p' | tail -1); _adm=${_adm:--}
+    _wp=0; case "${OT_HEAVY_PRIO:-}" in die|plan|proof) _wp=1;; esac; [ "$_dieclass" = 1 ] && _wp=1
+    case "${OT_LANE:-}" in *HEAD*|*SIGN-QC*|*SIGNOFF*) _wp=1;; esac
+    _wr=$(timeout 10 python3 -I "$(dirname "$(readlink -f "$0")")/ot_waitres.py" "$D" "$$" "${MEM%%.*}" "$T0" "$V" "$_adm" "$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo)" "${HEADROOM_GB:-48}" "$_wp" 2>/dev/null) || _wr=""
+    if [ -n "$_wr" ] && [ "${_wr%%|*}" != "$V" ]; then V="${_wr%%|*}"; WHY="${_wr#*|}"; fi
+    case "$_wr" in "NO|holds the reservation"*) WHY="$WHY; the gate said ${WHY_GATE:-$WHY}";; esac
+  fi
   # SHORT_POOL_1101 (COORD 11-01 20:24; widened to <=10 GB by COORD 11-02 so the default gen_lint 8+2 GB fits):
   # <=2-thread, <=OT_HEAVY_SHORT_MAX_GB (default 10) stages use a bounded
   # independent slot pool. Memory/die-reservation admission above is unchanged.
