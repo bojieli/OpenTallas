@@ -86769,3 +86769,4 @@ intel3: ok
   - The runner also queued STAGE2-CLOSE for this kit (s2close.queue.log); I have not touched it.
   - t6 and lepw_mu are still in DRT.
 - OPS-LANE 17:27 PST trend: epyc10 scratch2 605596 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
+- 2026-12-21 17:30 PST FLEET epyc8 disk 17:30 PST: 98% used, 184 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
