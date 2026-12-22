@@ -65,7 +65,9 @@ def main(argv=None):
     prov = raw["clock"]["landing_network"]["start_tree"]["provider"]
     changed, refused = follow(prov["edges"], lambda part, pin: SP.pin_rect(P, part, pin), a.tol_um)
     rec = dict(plan=a.plan, plan_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), tol_um=a.tol_um,
-               changed=len(changed), max_changed_um=max([c[2] for c in changed], default=0.0), refused=refused)
+               changed=len(changed), max_changed_um=max([c[2] for c in changed], default=0.0), refused=refused,
+               rows_without_part=sum(1 for e in prov["edges"] if "part" not in e), edges=len(prov["edges"]),
+               out_serialisation="whole plan re-serialised with json.dumps(indent=1): OUT differs from the input in bytes, not in content outside the followed rows")
     if refused:
         for r in refused:
             print("START_ROW_MOVED_TOO_FAR", *r, file=sys.stderr)
