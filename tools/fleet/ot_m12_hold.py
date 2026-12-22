@@ -87,7 +87,8 @@ class Grants(set):
 
 
 PROVISIONAL_MARK = "basis=PROVISIONAL"
-BOUND_BASES = (PROVISIONAL_MARK, "basis=OWNER-M11-UNROUTED")     # arm rows that grant only their bound kit and only until their expiry (OWNER 12-21: unrouted types)
+OWNER_UNROUTED = "basis=OWNER-M11-UNROUTED"
+BOUND_BASES = (PROVISIONAL_MARK, OWNER_UNROUTED)     # arm rows that grant only their bound kit and only until their expiry (OWNER 12-21: unrouted types)
 PROVISIONAL_MAX_S = 48 * 3600 + 300
 BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
 
@@ -160,10 +161,12 @@ def ledger_note(now=None):
 
 
 def row_key(r):
-    """(unit, bound kit dir, bound macro_place sha256) of a ledger row; a row with no bind keys by its unit alone.  OWNER 12-21: one unit can hold SEVERAL bound arm rows (one per kit and placement: plan of
-    record, growth, halo events), each decided by its own LAST row (a strike or a full row of that kit supersedes only that kit's row)"""
+    """what a ledger row is the LAST row of.  An unrouted ARM row (basis=OWNER-M11-UNROUTED: the arm, its renewal, its strike) is decided per (unit, bound kit dir, macro_place sha256), so a
+    unit can hold several bound arms (OWNER 12-21: plan of record, growth, halo events) and a strike or a renewal touches only its own.  Every other row (M9 provisional, full, struck, counted) is
+    decided per UNIT as before: a full confirm of another kit ends an earlier provisional row (L2), and an arm row never decides a unit's own row."""
     b = parse_bind(r[2]) if len(r) > 2 else None
-    return (r[0], b["kit"].rstrip("/"), b["sha"]) if b else (r[0], "", "")
+    arm = len(r) > 4 and (OWNER_UNROUTED in r[4] or OWNER_UNROUTED in r[2])
+    return (r[0], b["kit"].rstrip("/"), b["sha"]) if (b and arm) else (r[0], "", "")
 
 
 def exception_rows(path=None, now=None):
