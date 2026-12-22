@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, os.environ.get("OT_DIE_PLAN_TOOLS", str(Path(__file__).resolve().parent)))
 
 import die_sta
+import tap_terminals as TT
 
 PERIOD_PS = str(die_sta.PERIOD_PS)
 ARR_PATH = "/out/arr_$::env(CORNER).txt"
@@ -87,12 +88,14 @@ def main(argv=None):
     decl=[l for l in cv[mc.end():].split('\n') if l.strip().startswith(('input','output'))]
     t=open(K+'/grt/grt.tcl').read()
     rports,rbody,unrouted=demote_provisional(K,t,rports,rbody)
+    rbody=TT.apply(K,rbody,cports,O)     # the instance clk_tN terminals join their die tap nets (shared with dieclock_route_step.combo)
     v=f"module die_combo ({', '.join(rports+cports)});\n"+'\n'.join(decl)+'\n'+rbody+'\n'.join(out)+'\nendmodule\n'
     open(O+'/combo.v','w').write(v)
     Path(O+'/provisional_ports.txt').write_text(''.join(n+'\n' for n in unrouted))
     if unrouted: print('OT_PROVISIONAL_PORTS_NOT_ROUTED',len(unrouted),'(no pin geometry in the kit; see provisional_ports.txt)')
     ct=open(C+'/ctree_ck89.tcl').read()
     pins=[l for l in ct.split('\n') if l.startswith('place_pin')]
+    pins=TT.keep_pins(pins)
     insts=[re.sub(r'-name (\S+)',r'-name ck_\1',l) for l in ct.split('\n') if l.startswith('place_inst')]
     pre=t.split('source /work/grt/obs.tcl')[0]
     pre=pre.replace('read_verilog /work/grt/route.v','read_verilog /out/combo.v').replace(re.search(r'link_design \S+',pre).group(0),'link_design die_combo')
