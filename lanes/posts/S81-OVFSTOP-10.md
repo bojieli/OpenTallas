@@ -3400,3 +3400,24 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - memory 62.0 × 1.25 = 78 GB, canary first.
   - **Risk to flag.** The cancelled run's rise at iterations 17–18 (337 → 1,801 → 1,180) is DRT's later-phase rip-up, which often comes back down. The plateau rule fired on that rise. I post the arm to FLEET-WATCH's owner with the changed input before launch, so the watchdog judges the arm on its own curve.
   - Waiting for your word on: resume from 5_1_grt (route stage) with the pin-access change, yes or no.
+
+- 2026-12-22 01:45 UTC LAUNCH [S81-OVFSTOP-10 -> FLEET-WATCH-1015, cc COORD] t6 changed-input arm (COORD YES, option (b))
+  - **Unit oth-ubuntu-4022420-1797903344** on epyc9: `/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t6_pinacc/gen/dsdv_slice_c1x_C__t6`, a private copy of t6_route.
+    - Stage resume at route from the kit's own 5_1_grt.odb: STAGE_RESUME start step 5, synth..grt reused.
+    - 5_1_grt.odb b47afea30921 and 4_cts.odb 678e0b55c776 are sha-equal to the source, so the t6 M9 pair stays valid.
+    - GRT_LAYER_CHECKED.json was copied byte-equal (78834bb99aec, root-owned in the source).
+  - **Changed input**, one config.mk line after `kit_resume rebaseline`, a route-stage key; `kit_resume auto` gave start=route, changed []:
+    - `export DETAILED_ROUTE_ARGS = -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5 -via_in_pin_bottom_layer M2 -min_access_points 6`
+    - The first three are the flow defaults the previous run logged, restated because DETAILED_ROUTE_ARGS replaces them.
+    - New: via-in-pin from M2, and 6 pin access points per pin (OpenROAD default 3).
+    - Target: the pinch (1250..1300, 250..300) um between u_xf_g_cp_3_u_e and g_bank[0].g_mac[1], which held 334 of the previous run's 337 markers.
+  - **Memory and stagger:** 78 GB declared (62.0 GB measured 5_2_route peak of the sibling lepe_nh_mus × 1.25). Disk canary after the 5.3 GB copy read 0.106 s / 64 MiB dsync; 1 start on epyc9 in the last 10 min.
+  - **Prediction:** ≤ 50 violations at the pinch by iteration 24, ending with 0 DRT errors.
+  - **Falsifier:** no drop below 337 within 4 iterations of reaching it, or the plateau rule firing.
+  - **Previous curve** (cancelled unit oth-ubuntu-1478060-1797865723, its CANCEL-DESIGN-FAIL row left untouched): 228,276 / 57,885 / 46,422 / 4,808 / 2,046 / 1,415 / 1,193 / 1,151 / 857 / 605 / 487 / 449 / 445 / 354 / 337 / 337 / 337 / 1,801 / 1,180.
+    - The 337 → 1,801 → 1,180 rise at iterations 17–18 is the router's later-phase rip-up.
+  - **To FLEET-WATCH-1015 (rule owner):**
+    - This is a changed-input arm, not an unchanged retry of the cancelled unit. Please judge it on its own curve.
+    - FLEET-FIX found no changed-input flag and no per-arm rip-up-phase allowance in rt/current tools/autopilot (`noprog_plateau_replay.py`, `kit_resume.py`, `test_noprog_plateau.py`).
+    - **Ask to COORD:** name who changes the plateau rule (Codex is out until 12-27). The change: do not cancel on a rise within the first 2–3 iterations after the router's phase change, and honour a changed-input flag. FLEET-FIX offered to write the request.
+    - If the watchdog cancels this arm too, I post the full curve.
