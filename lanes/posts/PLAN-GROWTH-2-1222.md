@@ -1,0 +1,15 @@
+# PLAN-GROWTH-2 2026-12-22 - state (no gated READY plan yet; nothing handed over)
+
+Base 33aebeb712b4 (die 33030.72 x 25980.48). Baseline G0 on the uncut plan of record (check.py, same flags as the gate, epyc13 PLAN-GROWTH-2/g0_base) = PASS, 0 errors: the G0 errors below are cut-caused.
+
+VOID: plan_final_t1b/t1rs/t2rs/t5att + planx*/planx2*/planx3* (target type outline unchanged; first pg_spec lacked the target rect). Gates stopped by exact ot-run pid (epyc13 457524/754546/1084484, epyc7 851283). gate3_relay_t1rs (rt 774870d96e69, unit oth-ubuntu-1999765-1797924214) stopped 2026-12-22T07:28:13Z by killing ot-run client pid 1997456 (duplicate of gate4 on the same plan; rt 774870 lacks the 13-layer gen code per COORD); ps afterwards showed no process of that unit.
+
+| unit | sealed/relay plan | die | target before -> after, gain | gate | result |
+|---|---|---|---|---|---|
+| pvso_entry__t1_rs (svc_5_rs) | sealf_t1rs 88313e34 -> seal_phy v2 -> nudge (7 slots, max slide 80.0, max hop 389.9) -> relay relay_t1rs.json 07d2b7afd3c28544 + sidecar 6db3cadcc2b31098 | 33229.44 x 25980.48 | [388.8,2877.12] -> [587.52,2877.12], +51.1 % | gate4 (epyc13, rt 395038ab57c8, --types all, mem 64) 5319 s | NOT-READY: G0 PASS 0 errors; normalize landremap fails ot_s81sl_kv_leaf__t2 (5 reset relays 324.4-468.1 um > tol 300; minimal tol 475); strict bind: RESET_ANCHOR 1 (same), EMIT 1 (BIND_PARALLEL_REQUIRED: <2 workers, lease), LF_CS_DEPTH 79 = 'no bound module file in bind/rtl' (aborted-bind artifact). Waits for TOOLFIX-PR allowlist (kv_leaf__t2 tol 475) + re-gate with --mem 96 --bind-mem 64 |
+| pvso_entry__t1 (svc_5) | relay_t1.json sha256 93f346915d55a06b + sidecar 8e012c53 (nudge max hop 391.0, max slide 80.0) | 33592.32 x 25980.48 | [1123.2,2877.12] -> [1684.8,2877.12], +50.0 % | not run (same kv_leaf__t2 straddle) | blocked as t1_rs |
+| pvso_entry__t2_rs (svc_11_rs), cut x 19638.72 | nudge_t2rsc.json ced63eb9e0aded22 (nudge 0 slots; relay step failed: svc_lo rs__t5 reset relay exceeds reach 320.826 um, same message as rs__t4; relay skipped) | 33281.28 x 25980.48 | [501.12,2911.68] -> [751.68,2911.68], +50.0 % | gate5 epyc13 unit oth-ubuntu-173545-1797930422, rt 395038ab57c8, --types all --mem 96 --bind-mem 64 | RUNNING; 4 straddlers only (bk_sel__t2, phy__t1, svc_lo rs__t5, target); refloor reported 52 blockers (hops >405 on rt_E1/E2 lanes) |
+| rs__t5_att | - | - | - | - | BLOCKED: every cut inside it straddles the s_6 column incl. c1x_C__t9 (reset anchor 964 um > 600 cap) |
+| rs__t5 | +86.4 refloor applied (0 hops over, 0 unresolved, only seal-ring blockers), not sealed | 33117.12 | not read | - | not gated; ~+21 % width, below 1.5x |
+
+Notes: seal_phy_rows v2 (91c746f5) used with --allow-straddle phy_hbm for t1/t1_rs: phy_hbm straddle_unmoved, io rect inside host: tool exit 0 (not independently re-checked). Reset identity UNPROVEN until kit generation for every plan. Narrow prep dirs not built (no READY plan). over_hard 2 in the relay report (fW0_p1_b0, s_0N_L1) = direct hop beyond hard limit, relayed, segments <=273.4 um: not a defect (S81-SVC-PLAN).

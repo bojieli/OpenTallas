@@ -90688,3 +90688,4 @@ then one counter refresh; the freed records are retired again.
 - col_h9_r0_p6__t1__pv8241ebb8 (intel2): FAIL with the identical 34 markers; landing PASS; record.json sha16 3ae9c08f6c064b5b.
 - Neither is S.5-only: no M4.S.5/M5.S.5 at all. Both match pv7808008f exactly (shared core geometry). The M4/M5 deck-only ruling does not clear them.
 - The other 5 p6 units stay held.
+- 2026-12-22 01:40 PST FLEET epyc8 disk 01:40 PST: 96% used, 304 GB free (posted on change only: bucket or >=15 GB step; last 217 GB)
