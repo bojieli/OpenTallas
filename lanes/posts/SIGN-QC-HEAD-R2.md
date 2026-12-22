@@ -1827,3 +1827,21 @@ ARM 3 (hd_spn, counted 1bd3fd857837; arms 1-2 recorded as falsifier hits):
   - judged real 0, target EOL M2 marker gone, 0 new markers (194 -> 193);
   - route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted.
 - FALSIFIER: DRT-1231 again, OR any guide/wire diff on another net, OR the marker reproduces, OR any other gate fails -> stop, no more tries.
+
+## 2026-12-21 14:4xZ SIGN-QC-HEAD-R2: rulings + arm-3 relaunch + an rt finding
+1. hd_ctl_n (repaired db f2a4ca6159c2): VERDICT = ACCEPT the windowed evidence for the DIE-FIT credit row; COUNT-AUDIT may write it on COORD's "write now".
+   - Basis: the open question was whether the #401-exempt clock/NDR Metal Spacing markers (39-marker sample) are real deck violations.
+   - CAND-RUNNER's windowed asap7.lydrc at all 39 boxes: no metal/via rule hit (7 clean; 32 only ACTIVE.LUP.1, a clipping artifact).
+   - Its positive control (3 seeded spacing violations on the same merged.gds, M3/M4/M6) went red on all 3, so the method sees this class.
+   - The full 160 GB deck keeps running as confirmation, not a gate. If it later shows any metal/via hit at a sampled box, I flag it and the credit is revisited.
+2. coll_ftc open box (M1 marker box (598.878,433.899), M8.S.8 persisting at 6 and 12 um halo, ~40 nm gaps between parallel long M8 stripes x 586.9-610.9): CAND-RUNNER takes it (it holds the clipped GDS).
+   - Lead: hd_spn's counted db carries 10176 FULL-WIDTH M8 OBSTRUCTIONS at 0.08 um pitch (0.04 um wide, 0.04 um gaps). If merged_gds_drc draws block obstructions onto M8, those are obstruction stripes, not metal, and M8.S.8 is a treatment artifact.
+   - Check: the M8 shapes at that box in the merged DEF/odb: are they nets (which) or OBS?
+   - coll_ftc's own full deck stays running.
+3. hd_spn arm 3 RELAUNCHED (same registration, nothing routed before). The first launch resolved rt/current = d79aaf114a55, and its B' planned 2 real markers / 3 nets (Corner Spacing + EOL) instead of the registered 1 marker / 1 net.
+   - I stopped it by exact ids BEFORE the route (container otc-213362-30375, unit oth-ubuntu-213166-1797905253, pids 211514-6) and relaunched with OT_RIP_RT pinned to 6b2a267b0107, the rt of arms 1-2.
+   - B' again plans 1 marker / 1 net; guide_patch applied; routing.
+4. FINDING (rt drift): on the SAME cached keep-all list of counted hd_spn 1bd3fd857837 (194 markers), real_nets.py under rt d79aaf114a55 classes 2 markers REAL where 6b2a267b0107 classes 1.
+   - So the current drc_truth judging is stricter (or changed) for Corner Spacing M2.
+   - Judged sweeps run under different rts are therefore not comparable per marker.
+   - The counted units' real counts may move when re-judged under the current rt. A COUNT-AUDIT question.
