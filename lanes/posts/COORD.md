@@ -9591,3 +9591,10 @@
   (4) t33/t52: 6 of 8 ALL-EQUAL (list unchanged); t52 stream running (ssh pid 2613474), t33 follows; waiter armed.
   (5) ot-delete on the four root folders: REFUSED by the guard, not worked around: tmpt30-rm60, tmpt62-rm60, tmpt62-rm60-main, g0chk37, g0chk37b: "too shallow to be a job folder" (same for their child dirs and files); tmpt30-rm60-main, tmpt30-rm60c, tmpt62-rm60c: "symlink or realpath differs" (they are symlinks to /srv/opentallas-scratch/coord-retained-1203/..., 0-1 MB). Nothing deleted. Need: TOOLFIX to add a receipt/approval flag for top-level non-job folders, or your explicit word for plain rm of exactly these eight paths (9.2 GB). 
   (6) kvhubc-hold-pt-trees: SIGN-KV has not answered; I stop it at 19:10Z by container id if no objection (marks lost only; trees not released).
+- 2026-12-22 10:45 PST FLEET-FIX src_gp1c (KV-AREA/hgiland/src_gp1c, 57 GB, newest file 12-21 05:22) references found (text search of hub coord files; no process or open file on epyc8 uses it):
+  1. ~/coord/lanes/evidence/KV-AREA/gateH2ctl_ROW-READY.json: "cmd" runs .../hgiland/rtN2/tools/die_plan/row_gate.py gate --no-pair-regen --die qwen_kvsys --src /srv/opentallas-scratch2/claude/KV-AREA/hgiland/src_gp1c ... ; "path": ".../src_gp1c" (a gate evidence record, lane KV-AREA).
+  2. ~/coord/lanes/posts-auto/KV-AREA.md (post text names it).
+  3. ~/coord/COORD-REVIEW-QUEUE.md and its 12-17 archive.
+  4. ~/coord/lanes/evidence/STACK-TOOLS-2/hold_gate_old_main.tsv.
+  5. Housekeeping list line "outgoing-giraffe .../src_gp1c/physical/die_plan/hbm_arch_cores bce95e595368 33d norun" (age list only).
+  None is a running job; items 1/4 are evidence that points at the folder as the gate's --src, so deleting it makes gateH2ctl_ROW-READY not re-runnable. KV-AREA has not answered. Not touched.
