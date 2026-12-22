@@ -43,6 +43,44 @@ def is_data_net(name, sig_type='SIGNAL'):
     return not name.startswith('ck_') and str(sig_type) != 'CLOCK' and not _NOT_DATA.search(name)
 
 
+_CLOCK_RESET = re.compile(r'rst|reset', re.I)
+THICK_SEAM = {0: 'M12', 1: 'M13'}       # thick layer of the crossing direction (HORIZ: M12 runs along x, M13 along y), owner rule 12-08: die PG / clock / reset only
+
+
+def thick_seam_layer(name, sig_type, axis, layers):
+    """the thick layer a crossing of this net may use when no signal-layer track is free: only a net the kit names as clock (ck_*, CLOCK) or
+    reset (rst / reset), never a signal; None when the die has no such layer (M12-M13 exist only in the 13- and 14-layer stacks)"""
+    if not (name.startswith('ck_') or str(sig_type) == 'CLOCK' or _CLOCK_RESET.search(name)):
+        return None
+    layer = THICK_SEAM[axis]
+    return layer if layer in layers else None
+
+
+def special_layer_boxes(block, layer):
+    """[(x0, y0, x1, y1)] of the special-net (power stripe) wires of one layer"""
+    out = []
+    for net in block.getNets():
+        if not net.isSpecial():
+            continue
+        for sw in net.getSWires():
+            for sb in sw.getWires():
+                lay = sb.getTechLayer()
+                if lay is not None and lay.getName() == layer:
+                    b = sb.getBox()
+                    out.append((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    return out
+
+
+def stripe_intervals(boxes, axis, seam, band):
+    """the stretches along a seam line [(a, b)] that power stripe boxes within `band` of it take"""
+    out = []
+    for x0, y0, x1, y1 in boxes:
+        lo, hi = (x0, x1) if axis == 0 else (y0, y1)
+        if lo - band <= seam <= hi + band:
+            out.append((y0, y1) if axis == 0 else (x0, x1))
+    return out
+
+
 def seam_candidates(name, sig_type, cands, fall):
     """seam-crossing layer candidates of one net: a data net keeps only those on M9 or below (the fallback is always kept)"""
     if not is_data_net(name, sig_type):
@@ -503,6 +541,7 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     for n in R.die_layer_names(layers):
         tg = block.findTrackGrid(layers[n])
         tracks[n] = sorted(tg.getGridY() if HORIZ[n] else tg.getGridX())
+    stripes = {}
     terms, seams = collections.defaultdict(lambda: collections.defaultdict(list)), []
     progress(f'terminals for {len(nets)} crossing nets')
     for k_term, (net, at, ed, tree, info) in enumerate(sorted(nets, key=lambda z: z[0].getName())):
@@ -517,15 +556,22 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
             fall = ('M8' if axis == 0 else 'M9', span[0], span[1])
             cands = seam_candidates(nm, net.getSigType(), ed.get((a, b), []) + [fall], fall)
             done = False
-            for layer, lo, hi in cands:
+            thick = thick_seam_layer(nm, net.getSigType(), axis, layers)      # a clock / reset net whose crossing found no free track retries on it
+            for layer, lo, hi, retry in [c + (False,) for c in cands] + ([(thick, span[0], span[1], True)] if thick else []):
                 w, extra, guard = R.terminal_rule(layers, net, layer)
                 key = (axis, s, layer)
-                if key not in blocked:
+                bkey = key + ('stripes',) if retry else key
+                if bkey not in blocked:
                     g = layers[layer].getWidth() // 2 + max(layers[layer].getSpacing(), 0)
-                    blocked[key] = merge_intervals([(u - g, v + g) for u, v in blk.get(key, ())])
+                    held = list(blk.get(key, ()))
+                    if retry:                                               # the die power stripes of the thick layer are special wires: blockers like every other layer's
+                        if layer not in stripes:
+                            stripes[layer] = special_layer_boxes(block, layer)
+                        held += stripe_intervals(stripes[layer], axis, s, band)
+                    blocked[bkey] = merge_intervals([(u - g, v + g) for u, v in held])
                 want = (lo + hi) // 2 if (layer, lo, hi) != fall or p is None else p[1 - axis]
                 for r0, r1 in ((lo + w, hi - w), (span[0] + 2 * w, span[1] - 2 * w)):
-                    j = pick_track(tracks[layer], used[key], blocked[key], min(max(want, r0), r1), max(r0, span[0] + 2 * w),
+                    j = pick_track(tracks[layer], used[key], blocked[bkey], min(max(want, r0), r1), max(r0, span[0] + 2 * w),
                                    min(r1, span[1] - 2 * w), extra, guard)
                     if j is not None:
                         break
@@ -539,10 +585,13 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
                 seams.append([nm, axis, s, layer, t])
                 work |= {a, b}
                 st['seam_terminals'] += 1
-                dep = info.get((a, b, layer, lo, hi), 0)
-                if dep < md:
-                    st['thin_terminals'] += 1
-                    thin.append([nm, axis, s, layer, t, dep])
+                if retry:
+                    st['thick_seam_terminals'] += 1                          # no guide depth to judge: not counted as a thin crossing
+                else:
+                    dep = info.get((a, b, layer, lo, hi), 0)
+                    if dep < md:
+                        st['thin_terminals'] += 1
+                        thin.append([nm, axis, s, layer, t, dep])
                 done = True
                 break
             if not done:
