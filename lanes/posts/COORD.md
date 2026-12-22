@@ -9316,3 +9316,4 @@
 - 2026-12-22 00:28 PST FLEET epyc8 scratch2 free 218 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-22 00:30 PST FLEET epyc8 disk 00:30 PST: 98% used, 219 GB free
 - 2026-12-22 00:40 PST FLEET epyc8 disk 00:40 PST: 98% used, 219 GB free
+- 2026-12-22 00:41 PST FLEET load table: 2026-12-22T08:41:03Z | intel2 46.35/112 836GB MemAvailable, disk 96% used | epyc7 45.90/96 789GB MemAvailable, disk 55% used | epyc8 3.53/96 942GB MemAvailable, disk 98% used | epyc9 84.93/96 579GB MemAvailable, disk 88% used | epyc10 32.52/96 649GB MemAvailable, disk 92% used | epyc13 45.58/96 442GB MemAvailable, disk 83% used | epyc14 52.86/96 736GB MemAvailable, disk 91% used | intel3 18.35/112 797GB MemAvailable, disk 84% used
