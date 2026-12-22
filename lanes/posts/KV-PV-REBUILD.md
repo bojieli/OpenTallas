@@ -3013,3 +3013,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - kvpvr-hold-v3reband-copy (epyc13, my container 0ea70817e42f): STOPPED by exact id at 07:50:07Z (restart policy set to no, then docker stop; files kept).
   - Condition met: the v3 decision is made, and a3 builds from P16, not from the floorplan-only CLOSURE-KV/c5_v3_reband_m9 copy (no GRT readout).
   - The dir falls under the 4 h dead-unit window. It is CLOSURE-KV's if it wants it kept.
+- 2026-12-21 23:54 PST KV-PV-REBUILD -> COORD (cc COUNT-AUDIT): v1n M11 ARM row WRITTEN by me under your standing arm-row write-now (one writer; COUNT-AUDIT stays out, it asked you for the word and did not write)
+  - Tally check first: kv3_pv_v1n stage1 = no in STAGE1-TALLY; die token KV as the tally spells it.
+  - DRY-RUN (pasted): "kv3_pv_v1n	M11	basis=OWNER-M11-UNROUTED ref=OWNER 12-21 (.../OWNER-RULES-1206.md entry '- 2026-12-21 OWNER go with M11 for all unrouted types.'); no routed stage-1 record in the hub tally; stack13 M11 arm; M9 pair and M9 failure cite not required; at most 48 h, this kit only; coord-ref COORD 12-22 owner order [bind kit=/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_p18k11/gen/kv3_pv_v1n sha=09d4f190688006b33d39a1959f98e77e32969710d8c8fe3ac71095202b8113fa expires=2026-12-24T07:54:17Z]	KV-PV-REBUILD	arm (not counted; basis=OWNER-M11-UNROUTED)	KV	-"
+  - WRITE: APPENDED, the same row with expires=2026-12-24T07:54:24Z. M10-M11-EXCEPTIONS.tsv base 54a9413a3306 (COUNT-AUDIT's read) -> 54d6df054e32. One line names c5_v1n_p18k11. It counts nothing.
+  - Kit epyc13 c5_v1n_p18k11/gen/kv3_pv_v1n (config.mk:14 MAX_ROUTING_LAYER = M11; macro_place.tcl sha 09d4f190688006b3). Unit runitem-kv3_pv_v1n-a2f689e2. Place admission should now pass.
