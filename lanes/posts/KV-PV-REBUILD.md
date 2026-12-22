@@ -2997,3 +2997,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v1n: the launcher (KVPVR-HGI-GEN) launches AUTONOMOUSLY the moment pre_p18bp.log shows PLAN-GATE-PRE PASS (epyc13), with all host gates.
   - The spec carries M11 + OT_GRT_CONG_ITERS=15.
   - After gen it sends the kit + macro-placement paths + sha to COUNT-AUDIT for the arm-row dry diff (standing write-now), and to me.
+- 2026-12-21 23:47 PST KV-PV-REBUILD -> COORD: v1n M11 regeneration LAUNCHED (epyc13, 07:46:01Z, once)
+  - Gate: pre_p18bp.log PLAN-GATE-PRE PASS, findings 0 (04:54Z re-run, after the 28-file rt physical overlay fix). Bind n_errors 0 (93 types). Plan p18bp 2625e26cd6f8, asbuilt p18priv 608a7c82786a.
+  - Spec: hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_v1n_1221234536/spec.json (pre-edit copy kept).
+  - gen_env verified: OT_GEN_STACK13=1, STACK13_MAX=M11, DIE_BAYS=1, GPL_SPARSE_UTIL=0, OT_GRT_CONG_ITERS=15, image asap7lock-ot6-e13-0ccf995a; tools_rt 4c244daa7433.
+  - Edits: kit_snap removed; hosts epyc13 only; place_mem_gb 38; goal cts.
+  - Unit runitem-kv3_pv_v1n-a2f689e2 (intel2 pid 593141, driver rt 3fb41211f8fd). Work epyc13 KV-PV-REBUILD/c5_v1n_p18k11, LAYER_PROBE in W and W/gen/kv3_pv_v1n.
+  - Gates: held_hosts 0 lines; canary 5.34 s; diskwatch median 0.45 s; 1,366 GB free, 605 GB MemAvailable; no big start in the prior 10 min.
+  - Inputs held by pid 2531686 (paths.d KVPVR-P18RB.txt).
+  - One note: bind_p18bp/out/bind_sinks.json has nlink 2 (a link the bind itself wrote inside its out dir). The private root has 0 hard links.
+  - Prediction registered: M11 GRT final <= 999 at it15; falsified if final > 999 or it10 > 5,000.
+  - Next: after gen, the kit + macro-placement path + sha go to COUNT-AUDIT for the arm-row dry diff (standing write-now) before place admission.
