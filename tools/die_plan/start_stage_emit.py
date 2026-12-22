@@ -423,7 +423,16 @@ def apply_relays(doc, sv, provider, ctree_v=None, ctree_tcl=None, site=None):
     the parent, so the START crossing into the fed stage keeps its sampling edge (EDGE_FALL) and its cycle count; with
     the bounded reset wave it relays the local reset too.  -> (doc, sv, ctree_v, ctree_tcl); the input objects are not changed."""
     import copy as _copy
-    doc = _copy.deepcopy(doc)
+    model = doc.get("cell_model") or "legacy"        # the stage folder says how its rows were sized; no field = a legacy manifest
+    saved = G.model()
+    G.set_model(model)
+    try:
+        return _apply_relays(_copy.deepcopy(doc), sv, provider, ctree_v, ctree_tcl, site, model)
+    finally:
+        G.set_model(saved)
+
+
+def _apply_relays(doc, sv, provider, ctree_v, ctree_tcl, site, model):
     stages = doc["stages"]
     if any(s.get("module") == RELAY_MODULE for s in stages):
         raise StageError("stage manifest already carries START relays")
@@ -471,10 +480,13 @@ def apply_relays(doc, sv, provider, ctree_v=None, ctree_tcl=None, site=None):
         for r, on_dst in zip(chain, dst_side):
             rid = sv_name(r["id"])
             rect = [round(float(v), 3) for v in r["rect_um"]]
+            if (r.get("cell_model") or "legacy") != model:
+                raise StageError(f"relay {rid}: planned with cell model '{r.get('cell_model') or 'legacy'}' but the stage folder is '{model}': "
+                                 f"re-run reach_relay_plan --cell-model {model}")
             ef = int(s_["edge_fall"]) if on_dst else 0
             nf = (2 if wave else 1) * (1 + ef)
             if rect[2] - rect[0] < G.row_width_um(nf) - 1e-6:
-                raise StageError(f"relay {rid}: planned row {rect} narrower than {nf} flops")
+                raise StageError(f"relay {rid}: planned row {rect} (width {rect[2] - rect[0]:.3f} um) narrower than the {G.row_width_um(nf):.3f} um {nf} flops need in cell model '{model}' (the stage folder's); plan the relays with the same model (reach_relay_plan --cell-model {model})")
             if not rows.free(rect[0], rect[2], rect[1]):
                 raise StageError(f"relay {rid}: planned row {rect} overlaps a stage / clock cell")
             if site is not None and not (site.legal((rect[0], rect[1])) and site.legal((rect[2], rect[3]))):

@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cbc_rules as CBC  # noqa: E402
 import schema as S  # noqa: E402
 import start_provider_plan as SP  # noqa: E402
+import start_cell_geom as G  # noqa: E402
 
 SITE_MAX = min(395.0, CBC.REACH_UM_PER_HOP - CBC.SITE_MARGIN_UM)   # planned relay site reach (each segment)
 TRIGGER = 405.0      # a monitor edge is relayed only when it fails the 405-um reach gate
@@ -201,16 +202,18 @@ def trunk_sites(tg, segs, n=300, shifts=20):
                 yield q, sg
 
 
-def flop_rect(cxy, side, j, n=1):
-    x0 = cxy[0] + GAP if side > 0 else cxy[0] - GAP - FLOP_W * n
+def flop_rect(cxy, side, j, n=1, width=None):
+    """row of n flops beside a clock cell; width = the rectangle width (default n plain DFFs of 1.08 um: the data-bundle relays)"""
+    w = FLOP_W * n if width is None else width
+    x0 = cxy[0] + GAP if side > 0 else cxy[0] - GAP - w
     y0 = cxy[1] - ROW / 2 + j * ROW
-    return [round(x0, 4), round(y0, 4), round(x0 + FLOP_W * n, 4), round(y0 + ROW, 4)]
+    return [round(x0, 4), round(y0, 4), round(x0 + w, 4), round(y0 + ROW, 4)]
 
 
-def free_rect(cxy, taken, ok, n=1):
+def free_rect(cxy, taken, ok, n=1, width=None):
     for side in (1, -1):
         for j in (0, 1, -1, 2, -2, 3, -3, 4, -4):
-            r = flop_rect(cxy, side, j, n)
+            r = flop_rect(cxy, side, j, n, width)
             if not taken.hit(r) and ok(r):
                 return r
     return None
@@ -262,7 +265,8 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
             else:
                 cand = [(c, sg, "src") for c, sg in trunk_sites(tg, segs)]
             for cxy, sg, sd in [(c, sg, "src") for c, sg in trunk_sites(tg, own, 4, 60)] + cand:
-                r = free_rect(cxy, taken, ok, n=START_RELAY_FLOPS * (2 if sd == "dst" else 1))
+                nf = START_RELAY_FLOPS * (2 if sd == "dst" else 1)
+                r = free_rect(cxy, taken, ok, n=nf, width=G.row_width_um(nf))   # START relays hold the real cells (start_cell_geom), like the stage rows
                 if r:
                     best = ((dst if sd == "dst" else src)["clock_node"], (round(cxy[0], 4), round(cxy[1], 4)), r, sg)
                     side = sd
@@ -282,7 +286,8 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
                                                        clock_region=(dst if side == "dst" else src).get("clock_region"),
                                                        site_net=built[1][sg].get("net"))),
                       **({"clock_side": "dst"} if side == "dst" else {}),
-                      module=START_RELAY_MODULE, flops=START_RELAY_FLOPS * (2 if side == "dst" else 1), parent=prev["region"], root=False)
+                      module=START_RELAY_MODULE, flops=START_RELAY_FLOPS * (2 if side == "dst" else 1), parent=prev["region"], root=False,
+                      cell_model=G.model())
             nodes.append(rn)
             by[rid] = rn
             new_edges.append(dict(src_stage=prev["id"], dst_stage=rid, src_rect_um=prev["rect_um"], dst_rect_um=r,
@@ -637,11 +642,14 @@ def main(argv=None):
     p.add_argument("--skip-unplaced-monitor", action="store_true",
                    help="leave a monitor bundle with no relay site unchanged (listed in report.monitor.unplaced; its "
                         "reach rows stay in the gates) instead of failing the step")
+    p.add_argument("--cell-model", choices=G.MODELS, help="START relay row sizing (default: start_cell_geom's, 'real'); must equal the stage folder's cell_model")
     p.add_argument("--no-reset-relays", action="store_true",
                    help="leave reset.die_relays alone (no die reset relays on wavefront hops over reset.hop_um)")
     p.add_argument("--trunks", help="built clock trunk_nodes.json (opentallas.qc_trunk_nodes.v1): rewrite the provider "
                    "clock nodes from it and seat relays on its legs (same clock region as the source stage)")
     a = ap.parse_args(argv)
+    if a.cell_model:
+        G.set_model(a.cell_model)
     try:
         raw, side, rep = plan(json.loads(Path(a.plan).read_text()), json.loads(Path(a.sidecar).read_text()),
                               a.skip_unplaced_monitor,

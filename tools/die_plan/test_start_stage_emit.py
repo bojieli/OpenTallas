@@ -445,7 +445,16 @@ def test_current_native_home_converter_ot_place():
     assert len(doc['stages']) == 2
 
 
-def _relay_provider(k=1, dst_side=False):
+def _relay_w(model="real"):
+    saved = E.G.model()
+    E.G.set_model(model)
+    try:
+        return round(E.G.row_width_um(4), 3)      # room for the largest relay row of the fixtures (wave + destination side = 4 flops)
+    finally:
+        E.G.set_model(saved)
+
+
+def _relay_provider(k=1, dst_side=False, model="real"):
     """reach_relay_plan form: st:P_L fed through k relays from its parent st:P_ROOT (dst_side: the last relay sits on
     st:P_L's own clock)"""
     nodes = [dict(region=f"st:{P_ROOT}", id="b1", parent=None), dict(region=f"st:{P_L}", id="b2", parent=f"st:{P_ROOT}",
@@ -453,7 +462,7 @@ def _relay_provider(k=1, dst_side=False):
     for i in range(1, k + 1):
         nodes.append(dict(id=f"b2_rl{i}", region=f"st:{P_L}#rl{i}", kind="relay", relay_for=f"st:{P_L}",
                           parent=f"st:{P_ROOT}" if i == 1 else f"st:{P_L}#rl{i - 1}",
-                          rect_um=[40.0 + 5 * i, 55.0, 42.16 + 5 * i + (2.16 if dst_side else 0), 55.27], flops=4 if dst_side else 2,
+                          rect_um=[40.0 + 5 * i, 55.0, round(40.0 + 5 * i + _relay_w(model), 3), 55.27], flops=4 if dst_side else 2, cell_model=model,
                           **({"clock_side": "dst"} if dst_side and i == k else {})))
     return dict(nodes=nodes)
 
@@ -463,7 +472,7 @@ def test_relays_emitted_at_planned_sites_and_pad_moves_out_of_stage():
     doc, sv, *_ = E.emit(_bind(), _meta(), v, t)
     d2, s2, v2, t2 = E.apply_relays(doc, sv, _relay_provider(), v, t)
     rl = next(s for s in d2["stages"] if s.get("relay"))
-    assert (rl["id"], rl["rect_um"], rl["clock_port"], rl["clock_net"]) == ("b2_rl1", [45.0, 55.0, 47.16, 55.27],
+    assert (rl["id"], rl["rect_um"], rl["clock_port"], rl["clock_net"]) == ("b2_rl1", [45.0, 55.0, round(45.0 + _relay_w(), 3), 55.27],
                                                                            "t_st_b2_rl1__clk", "n1")
     assert ("ot_die_start_relay #(.RESET_RELAY(0)) u_st_b2_rl1 (.clk(t_st_b2_rl1__clk), .rst_raw_n_in(rst_raw_n), "
             ".p_start(st_b1_start), .rst_raw_n_out(st_b2_rl1_rraw), .start(st_b2_rl1_start));") in s2
@@ -575,3 +584,70 @@ def test_place_stage_fails_closed_beyond_the_reach_budget(monkeypatch):
             return False
     with pytest.raises(SE.StageError, match="within 5 um"):
         SE.place_stage((10.0, 0.0), 4, Rows())
+
+
+# --- #779 review: the relay model is the stage folder's (no field = legacy); a mismatch names both models ---
+def _legacy_doc():
+    v, t = _tree()
+    saved = E.G.model()
+    E.G.set_model("legacy")
+    try:
+        doc, sv, *_ = E.emit(_bind(), _meta(), v, t)
+    finally:
+        E.G.set_model(saved)
+    return doc, sv, v, t
+
+
+def test_relays_take_the_model_from_the_stage_folder_not_the_process():
+    doc, sv, v, t = _legacy_doc()
+    assert doc["cell_model"] == "legacy"
+    d2, *_ = E.apply_relays(doc, sv, _relay_provider(model="legacy"), v, t)       # process model is 'real' (default): the folder wins
+    assert next(s for s in d2["stages"] if s.get("relay"))["rect_um"][2] == pytest.approx(45.0 + _relay_w("legacy"))
+    assert E.G.model() == "real"                                                  # and the process model is restored
+
+
+def test_manifest_without_cell_model_is_legacy():
+    doc, sv, v, t = _legacy_doc()
+    doc.pop("cell_model")
+    doc.pop("flop_w_um")
+    with pytest.raises(E.StageError, match="cell model 'real'.*stage folder is 'legacy'"):      # real-model relays into a field-less (= legacy) manifest
+        E.apply_relays(doc, sv, _relay_provider(model="real"), v, t)
+    E.apply_relays(doc, sv, _relay_provider(model="legacy"), v, t)
+
+
+def test_relay_model_mismatch_names_both_models():
+    v, t = _tree()
+    doc, sv, *_ = E.emit(_bind(), _meta(), v, t)            # real folder
+    with pytest.raises(E.StageError, match=r"planned with cell model 'legacy' but the stage folder is 'real'.*--cell-model real"):
+        E.apply_relays(doc, sv, _relay_provider(model="legacy"), v, t)
+    pv = _relay_provider(model="real")
+    pv["nodes"][-1]["rect_um"][2] = pv["nodes"][-1]["rect_um"][0] + 1.08       # a legacy-width row stamped 'real'
+    with pytest.raises(E.StageError, match=r"narrower than the .* um 1 flops need in cell model 'real'"):
+        E.apply_relays(doc, sv, pv, v, t)
+
+
+def test_relays_cli_reads_the_model_from_the_stage_folder(tmp_path):
+    doc, sv, v, t = _legacy_doc()
+    d = tmp_path / "st"
+    d.mkdir()
+    (d / "start_stages.json").write_text(json.dumps(doc))
+    (d / "start_stages.sv").write_text(sv)
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"clock": {"landing_network": {"start_tree": {"provider": _relay_provider(model="legacy")}}}}))
+    assert E.main(["relays", str(d), "--plan", str(plan), "--out", str(tmp_path / "o")]) in (0, None)
+    assert json.loads((tmp_path / "o/start_stages.json").read_text())["cell_model"] == "legacy"
+
+
+def test_reach_relay_plan_sizes_start_relays_with_the_stage_cells():
+    import reach_relay_plan as RR
+    saved = E.G.model()
+    try:
+        for m in ("real", "legacy"):
+            E.G.set_model(m)
+            r = RR.flop_rect((10.0, 10.0), 1, 0, 2, width=E.G.row_width_um(2))
+            assert r[2] - r[0] == pytest.approx(E.G.row_width_um(2))
+        E.G.set_model("real")
+        assert E.G.row_width_um(2) > 2 * 1.08 + 1e-6
+        assert RR.flop_rect((10.0, 10.0), 1, 0, 2)[2] - RR.flop_rect((10.0, 10.0), 1, 0, 2)[0] == pytest.approx(2.16)   # data-bundle relays: plain DFFs
+    finally:
+        E.G.set_model(saved)

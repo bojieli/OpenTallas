@@ -1461,6 +1461,10 @@ def run(a):
     keep = a.keep_sites is not None
     if keep:
         stages = json.loads(Path(a.keep_sites).read_text())
+        kept_model = stages.get("cell_model") or "legacy"        # a manifest without the field is a legacy one (written before start_cell_geom)
+        if kept_model != G.model():
+            raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
+                               f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
     tree = Tree(stages, pins, ex)
     tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok

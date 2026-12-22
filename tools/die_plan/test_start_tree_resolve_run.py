@@ -196,3 +196,31 @@ def test_bays_are_refused_with_real_cells():
     G.set_model('real')
     with pytest.raises(R.ResolveError, match="flop-sized"):
         pl.place((100.0, 0.0), 1)
+
+
+def _keep(env, tmp_path, model, drop_field=False):
+    rc, rep, doc = env(cell_model=model)
+    assert rc == 0
+    if drop_field:
+        doc.pop('cell_model'); doc.pop('flop_w_um')
+    f = tmp_path / 'kept.json'
+    f.write_text(json.dumps(doc))
+    return f
+
+
+def test_keep_sites_refuses_a_manifest_of_another_cell_model(env):
+    f = _keep(env, env.tmp, 'legacy')
+    with pytest.raises(R.ResolveError, match=r"cell model 'legacy' but this run uses 'real'.*cannot be stamped 'real'.*--cell-model legacy"):
+        env(cell_model='real', keep_sites=str(f), out=str(env.tmp / 'o2'))
+
+
+def test_keep_sites_manifest_without_the_field_counts_as_legacy(env):
+    f = _keep(env, env.tmp, 'legacy', drop_field=True)
+    with pytest.raises(R.ResolveError, match=r"cell model 'legacy' but this run uses 'real'"):
+        env(cell_model='real', keep_sites=str(f), out=str(env.tmp / 'o2'))
+
+
+def test_keep_sites_same_model_is_kept_and_labelled_truthfully(env):
+    f = _keep(env, env.tmp, 'real')
+    rc, rep, doc = env(cell_model='real', keep_sites=str(f), out=str(env.tmp / 'o2'))
+    assert rc == 0 and doc['cell_model'] == 'real'
