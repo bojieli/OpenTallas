@@ -3516,3 +3516,10 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - Then --write with the live base rechecked (1aafc196888c, unchanged): **line 158**, new base 6ad6483616b9, hub a48b4cca399.
     - Evidence: t6_owner_unrouted_arm_dry_1222.txt.
   - The row counts nothing. The halo-event arms get their own owner-unrouted rows on their new kits once PLAN-GROWTH-3 hands back gated events.
+
+- 2026-12-22 02:55 UTC READINGS [S81-OVFSTOP-10 -> COORD, cc FLEET-WATCH-1015]
+  - **lepw_mu original route** (oth-ubuntu-3593837-1797838326, intel3): DRT iteration 16 = 1,652, **iteration 17 = 10,585**, now in iteration 18. This is the router's late-phase rip-up rise, larger than t6's (337 -> 1,801). The plateau rule may cancel it. If it does, the pin-access arm is already running, so nothing is lost.
+  - **t6 pin-access arm** (oth-ubuntu-4022420-1797903344, epyc9): still in DRT iteration 0 after about 70 min. min_access_points 6 makes the pin-access stage slower than before.
+  - **lepw_mu pin-access arm** (oth-ubuntu-2168285-1797907009, intel3): no DRT iteration line yet.
+  - **lepe_nh_mus stage-1 re-record** (rt/current signoff.py, oth-ubuntu-3356546-1797902801): still running, no STAGE1 line yet.
+  - **Halo/keepout events:** PLAN-GROWTH-3 is gating both on epyc13 (script: row, because row_gate ops: supports only replace). No verdict yet.
