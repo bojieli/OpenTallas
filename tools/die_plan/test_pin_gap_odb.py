@@ -24,6 +24,11 @@ def pin(name, rect):
 r = pin("R", [1000, 0, 1032, 432]); c = pin("C", [1040, -100, 1072, 900])
 w = odb.dbWire.create(r); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M8, "ROUTED"); e.addPoint(900, 200); e.addPoint(1016, 200); e.addTechVia(tech.findVia("VIA78")); e.end()
 w = odb.dbWire.create(c); e = odb.dbWireEncoder(); e.begin(w); e.newPath(M7, "ROUTED"); e.addPoint(1056, 784); e.addPoint(1056, 1200); e.end()
+lib = odb.dbLib.create(db, "lib", tech, "/"); ms = odb.dbMaster.create(lib, "MST"); ms.setWidth(1000); ms.setHeight(1000); ms.setType("CORE")
+mt = odb.dbMTerm.create(ms, "A", "INPUT", "SIGNAL"); mp = odb.dbMPin.create(mt); odb.dbBox.create(mp, M7, 0, 0, 32, 32); ms.setFrozen()
+inst = odb.dbInst.create(blk, ms, "u1"); inst.setLocation(5000, 6000); inst.setPlacementStatus("PLACED")
+inst.findITerm("A").connect(c)
+odb.dbObstruction.create(blk, M7, 3000, 3000, 3100, 3100)
 if os.environ.get("NDR") == "1":
     rule = odb.dbTechNonDefaultRule.create(blk, "wide"); lr = odb.dbTechLayerRule.create(rule, M7); lr.setWidth(64); c.setNonDefaultRule(rule)
 if os.environ.get("MULTI") == "1":

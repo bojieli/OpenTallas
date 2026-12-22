@@ -140,8 +140,8 @@ def fingerprint(blk):
     put("bterms", [f"{t.getName()} {t.getNet().getName() if t.getNet() else '-'} {t.getIoType()} {t.getSigType()} "
                    f"{[p.getPlacementStatus() for p in t.getBPins()]}" for t in blk.getBTerms()])
     put("bpin_status", [f"{t.getName()} {sorted(str(p.getPlacementStatus()) for p in t.getBPins())}" for t in blk.getBTerms()])
-    put("obstructions", [f"{o.getTechLayer().getName() if o.getTechLayer() else '-'} {o.xMin()} {o.yMin()} {o.xMax()} {o.yMax()}"
-                         for o in blk.getObstructions()])
+    put("obstructions", [f"{o.getBBox().getTechLayer().getName() if o.getBBox().getTechLayer() else '-'} {o.getBBox().xMin()} {o.getBBox().yMin()} "
+                         f"{o.getBBox().xMax()} {o.getBBox().yMax()}" for o in blk.getObstructions()])
     return cats
 
 
