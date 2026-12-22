@@ -88856,3 +88856,4 @@ Cost to say plainly: each plan shifts 170-237 partitions east by dx (all rows ea
   - Cause: privlaunch/physical links into the rebuilt private root (varF8 view-tree copy), which lacks that flow file. The pinned rt 4c244daa7433 has it (epyc13/epyc10 physical/common_flow/fp_recovery_off.tcl, sha256 0df3c06e15be02f8).
   - The 12-19 gate passed, so the 12-19 root had it. The rebind lane checks its 12-19 recipe (rt overlay of common_flow, or a newer source tree), diffs ALL of rt common_flow vs the root's, fixes it the same way, and re-runs the gate with CABIND.
   - Every other gate class passed (findings = these 2 only). The bind (0 errors) is unchanged.
+- OPS-LANE 20:49 PST trend: epyc10 scratch2 578062 MB (floor 50 GB), epyc14 scratch2 1153236 MB (floor 150 GB).
