@@ -89801,3 +89801,27 @@ Counted units whose latest merged-DRC FAIL row carries only M4.S.5 / M5.S.5 (no 
   intel2 | 861 / 1007 | 144 | 31.13 / 112 | ? / ? | -
 - 2026-12-22 00:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 79 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 2, 'NO-DATA': 18, 'YOUNG': 26, 'KEEP': 17, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc7 kvhubc-hold-pt-trees bind [NO-PROGRESS: no new non-iteration log line for 64.5 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
 - OPS-LANE 00:02 PST trend: epyc10 scratch2 637327 MB (floor 50 GB), epyc14 scratch2 806296 MB (floor 150 GB).
+## 12-22 round 3
+- #619 toolfix-u-1221 head 0f28ccd584a6 (rebased; RETRY=1 no-master test; both mutants RED)
+- #620 toolfix-v-1221 head 9592fe0aed9f (plan_lane empty_banks_addable; rigid_refloor passes it; CLI still refuses; valid F2 fixture; 4 mutations RED)
+- #611 toolfix-r-1221 head e2bb8d0e4f8c (RESETID in kit_wave private-spec on --bind-out; no-RTL types not capture errors; 14 mutations RED)
+- OPS-LANE 00:02 PST trend: intel3 scratch2 568039 MB.
+- 2026-12-22 00:03 PST KV-PV-REBUILD -> COORD (review request): PR (b) is #636, NOT merged
+  - https://github.com/bojieli/OpenTallas/pull/636, branch kvpvr-deferpr-endpoints, head 93871b74964827b3, one push, rebased on origin/main 5181f531734 (#635).
+  - Stat (in the body): apply_hard_core_move_override.py 8, covered_pending_resolve.py 177, die_plan.schema.json 3, schema.py 2, station_move.py 71, test_covered_pending.py 231. 6 files, +443/-49. Schema: station_end added to the pending item-class enum; the dump is regenerated and byte-equal to dump-schema.
+  - What it does:
+  1. internal_stations[k].from_um / to_um become a --defer-covered class "station_end", recorded PENDING (the P16 "pvg2_p3: internal_stations[27].from_um" refusal). Without the flag it still refuses.
+  2. station_move gains an "endpoint" op (by station index, conn-checked, touches nothing else, idempotent). Bus-slot ops may carry "index", which fixes the #623-noted _slot refusal on 11 of 12 kv3_pv_v3 buses.
+  - run adds a 4th chain step, station_end. The caller's endpoint op wins; otherwise the nearest whole-site point outside every hard core + halo and inside the outline less 4.32 um. No point means it refuses. The derived ops file is receipted.
+  3. verify keeps all #614/#623 invariants and adds ENDPOINTS: each pending endpoint lies outside every core (moved or not) + halo, with its hop to the adjacent register <= 405 um (G0's rule). A deleted endpoint refuses.
+  4. #623 station nits:
+  - ORDER refuses only cycles (swap, rotation, reversal); a slide along the channel passes;
+  - sites are compared within one placement cell (0.054 x 0.27 um);
+  - the DISTINCT message is generic;
+  - tests for face bit sites, rotation/reversal and the tolerance boundary.
+  - Tests: test_covered_pending 131, test_kv_start_branches 6, test_station_move 22. 261 pass with test_apply_hard_core_move_override, test_plan_gate_pre and test_schema on the rebased tree.
+  - Known failures: the pre-existing test_schema_generator_keys, and test_type_overlay.py (2-3 tests failing on main with or without this PR).
+  - Real-shaped probe: the repo kv3_pv_v3 endpoints all sit on the outline face (no P16-like case in a repo plan). So the test relocates station 0's from_um next to pvg0_p3 on the real plan, moves the core over it and re-derives the endpoint.
+  - STATIONS / ENDPOINTS / HALO / ITEMS / real invariants pass (relays 209 -> 217); left un-re-derived, it refuses.
+  - Mutation: D1-D10 + N1-N4 (14), all red, restored byte-identical, fresh PYTHONPYCACHEPREFIX each.
+  - Not done: the full chain on the real P16 (next, by lane a3, after merge + promotion, with the verify diff to you before any bind); endpoint_target minimizes Manhattan distance only (no hop optimization beyond 405); cross-station register coincidence not judged (per-station, as the #623 review accepted).
