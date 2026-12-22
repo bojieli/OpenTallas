@@ -95,6 +95,7 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
         views[t] = v
     res = {t: collections.Counter() for t in need}
     ex = {t: collections.defaultdict(list) for t in need}
+    byport = {t: collections.Counter() for t in need}   # type -> port id -> P count
     faced = {t: {} for t in need}   # type -> face -> [P count, max distance um of the plan coordinate to the nearest view pin shape]
     for pid, pr in sorted(plan.ports.items()):
         ends = [pr["src"], pr["dst"]]
@@ -148,6 +149,7 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
                     fd = faced[t].setdefault(f, [0, 0.0])
                     fd[0] += 1
                     fd[1] = max(fd[1], dist)
+                    byport[t][pid] += 1
                     if len(ex[t]["P"]) < examples:
                         r = s[0]
                         ex[t]["P"].append(f"{pid} {nm} plan {c} um {f}, view {(r[1] + r[3]) / 2000 if alongx else (r[2] + r[4]) / 2000} um")
@@ -186,6 +188,7 @@ def run(plan_path, vd, only=None, tol_nm=1, examples=6):
     out = {}
     for t in need:
         out[t] = dict(view=vstat[t], counts=dict(res[t]), p_by_face={f: dict(pins=v[0], max_um=round(v[1], 3)) for f, v in faced[t].items()},
+                      p_by_port=dict(byport[t]),
                       examples={k: v for k, v in ex[t].items()})
     return out
 
