@@ -197,6 +197,14 @@ def test_bound_top_agreement_lists_every_differing_edge(tmp_path, capsys):
                                          r"pa\.arst_n takes pm1\.rst_o_1 .*bound top gives it net \('rstw_pm2_rst_o_0', 0\)"):
         DT.reset_bound_agreement(p, n, AN.Top(moved))
     assert "RESET_BOUND_DIFF pa.arst_n: route source pm1.rst_o_1" in capsys.readouterr().out
+    # the bound top's registered die relays on a hop are walked back to the output that feeds them
+    relayed = rv.replace(".arst_n(rstw_pm1_rst_o_1)", ".arst_n(rstw_rl_pa_2)").replace(
+        "endmodule", "  wire rstw_rl_pa_1;\n  wire rstw_rl_pa_2;\n"
+        "  ot_dp_rrelay u_rstw_rl_pa_1 (.clk(clk), .d(rstw_pm1_rst_o_1), .q(rstw_rl_pa_1));\n"
+        "  ot_dp_rrelay u_rstw_rl_pa_2 (.clk(clk), .d(rstw_rl_pa_1), .q(rstw_rl_pa_2));\nendmodule")
+    assert relayed != rv
+    through = DT.reset_bound_agreement(p, n, AN.Top(relayed))
+    assert through["differ"] == [] and through["same"] == 6
     # between two plan abstracts (no counted view on either end) it stays the listed latency advisory
     q = plan()
     rep = DT.reset_bound_agreement(q, RR.network(q), AN.Top(moved))

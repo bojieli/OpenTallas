@@ -5254,8 +5254,10 @@ def install_counted_views(P, view_ok):
 
 def reset_bound_agreement(P, reset, bound):
     """Every reset / START edge of the route netlist against the bound die top: -> dict(edges, same, open_in_bound,
-    differ [[consumer pin, route source, bound net of the consumer, bound net of the source]], counted_differ).  An edge
-    whose consumer pin the bound top leaves open is counted, not judged.  The bound top is the truth for a BUILT block:
+    differ [[consumer pin, route source, bound net of the consumer, bound net of the source]], counted_differ).  The
+    bound top's registered die relays (reset.die_relays: u_rstw_rl_* / u_stw_rl_*, .d -> .q) are walked back from the
+    consumer to the output that feeds the chain.  An edge whose consumer pin the bound top leaves open is counted, not
+    judged.  The bound top is the truth for a BUILT block:
     a differing edge whose consumer or source is a counted view stops the kit by name (ValueError).  Between two plan
     abstracts a differing parent stays the latency advisory of abut_netlist.reset_parent_only (OWNER 12-06), listed here."""
     counted = getattr(P, "_counted_view_reset_pins", {})
@@ -5264,8 +5266,16 @@ def reset_bound_agreement(P, reset, bound):
              if "start_i" in reset["bindings"].get(c, {})]
     same = opened = 0
     differ = []
+    relay_d = {}                             # bound net of a die relay's q -> bound net of its d
+    for (inst, port) in list(bound.pins):
+        if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_")):
+            relay_d[bound.bit(inst, "q")] = bound.bit(inst, "d")
     for child, cpin, parent, ppin in rows:
         a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), ppin)
+        for _ in range(len(relay_d)):
+            if a == b or a not in relay_d:
+                break
+            a = relay_d[a]
         if a is None:
             opened += 1
         elif a == b:
