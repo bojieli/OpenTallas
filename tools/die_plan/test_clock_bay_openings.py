@@ -179,3 +179,16 @@ def test_halo_access_counts_real_metal_in_the_halo(tmp_path):
     finally:
         _halo(False)
     assert a0["two"] == 1 and a1["two"] == 0 and a1["none"] == 1
+
+
+def test_bay_halo_refuses_without_block_metal_and_unverified_kit_does_not_count(tmp_path, capsys):
+    import pytest
+    import die_trial as DT
+    for extra in ([], ["--bay-openings"], ["--block-metal", str(tmp_path)]):          # needs BOTH switches
+        with pytest.raises(SystemExit) as e:
+            DT.main(["kit", str(tmp_path / "plan.json"), "--out", str(tmp_path / "o"), "--bay-maps", str(tmp_path), "--bay-halo"] + extra)
+        assert e.value.code == 2
+        assert "--bay-halo needs --bay-openings and --block-metal" in capsys.readouterr().err
+    assert DT.bay_count_policy(True, "UNVERIFIED")["count_policy"]["counts"] is False
+    assert DT.bay_count_policy(True, "FAIL")["count_policy"]["counts"] is False
+    assert DT.bay_count_policy(True, "PASS") == {} and DT.bay_count_policy(False, "UNVERIFIED") == {}

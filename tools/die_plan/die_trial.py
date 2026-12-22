@@ -7699,15 +7699,28 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     # ABSOBS 12-01 gate on the FINAL abstract files (after any cut): real block metal must be OBS or pin
     _kit_stage("block metal gate")
     meta["block_metal"] = block_metal_check(P, out, smod, block_metal, block_metal_require)
+    meta.update(bay_count_policy(bay_openings, meta["block_metal"]["status"]))
+    if meta.get("count_policy"):
+        (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
-        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}", flush=True)
+        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}" + (" -- " + meta["count_policy"]["why"] if meta.get("count_policy") else ""),
+              flush=True)
         if bm["status"] == "FAIL" and block_metal_gate == "fail":
             raise SystemExit(f"die_trial kit: block metal gate FAIL ({bm['why']}); see kit.json block_metal "
                              "(--block-metal-gate report keeps the kit as a diagnostic)")
     _kit_stage("done")
     return meta
+
+
+def bay_count_policy(bay_openings, block_metal_status):
+    """DIE-S81 12-22: bay openings cut the view's obstruction shapes; only --block-metal puts the real metal back.  A kit with
+    openings and a block-metal status other than PASS must not count (kit.json count_policy, DO_NOT_COUNT, every gate line)"""
+    if bay_openings and block_metal_status != "PASS":
+        return dict(count_policy=dict(counts=False, why=f"bay openings with block_metal {block_metal_status}: the openings may sit "
+                                      "on real metal, no die result from this kit may count"))
+    return {}
 
 
 _KIT_T0 = []
@@ -8577,6 +8590,9 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
+        ap.error("--bay-halo needs --bay-openings and --block-metal: the halo opening cuts view obstruction and only the "
+                 "block-metal maps put the real metal back")
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
     DME_ACTUAL_MAX_REGION = parse_region_um(getattr(a, "region_dme_actual_max_region", None)) or None
@@ -8772,8 +8788,6 @@ def main(argv=None):
             print("STRAP-AGREE: kit stopped: " + strap_gate["stop"], flush=True)
             return 2
         if a.bay_halo:
-            if not a.bay_openings:
-                raise SystemExit("--bay-halo needs --bay-openings")
             import clock_bay_openings as _BO
             _BO.set_halo(True)
         try:
