@@ -2131,3 +2131,27 @@ Owner (via COORD): "1. yes. 2. yes. 3. yes. 4. yes.": width-qualified M8.S.8 ADO
   So hd_ctl_n's credit row should wait for COORD to say whether M4.S.5 counts as deck-only. I do not recommend writing it on (2) alone.
 - Ruling (4): I hold evidence only for QC325 b46255cf0c0a (CAND-RUNNER signed2 227dfd33fd2a). Its PG landing on the counted children's M5 power pins stays OPEN; the waiver covers the merged-DRC gate, not PG connection. The seven other parents are COUNT-AUDIT's / CAND-RUNNER's list.
 - coll_ftc: its M8.S.8 box is cleared by (2); the full deck is still running (10:22Z re-check); no credit claim yet.
+
+## 2026-12-22 SIGN-QC-HEAD-R2: owner ruling "M4/M5 deck-only, count them" applied: HEAD/QC units cleared + census
+1. hd_ctl_n f2a4ca6159c2: my hold RELEASED. FINAL package sent to COUNT-AUDIT:
+   - (a) M8.S.8 at 2 pair windows (W39 / W40) cleared by the width rule;
+   - (b) M4.S.5 at those 2 windows = deck-only, counted by the ruling;
+   - (c) V2.M3.AUX.2 / V4.M5.AUX.2 platform noise (3 of 4 pair-free controls); V5.M6.AUX.2, M8.W.3 / W.4, V7.M8.AUX.2 documented platform defects (die_region_drt README); ACTIVE.LUP.1 / LIG / V1 front-end window items;
+   - (d) 39 exempt boxes no metal/via hit, control RED.
+   Evidence: winbox_hdctln/verdicts.tsv 5bce922241456d0b + verdicts2_classify.tsv e18bf18df039a831; judged real 0; 0 hard cores.
+   No blocking class remains: COUNT-AUDIT cuts the DIE-FIT credit row for COORD's write now.
+2. Census of MERGED-DRC.tsv (670 rows) for HEAD (s81_head) / QC (qwen_compute) FAIL rows whose ONLY new-marker classes are M4.S.5 / M5.S.5:
+| unit | db | is it the tally's counted db? | markers | counted db's own merged row |
+|---|---|---|---|---|
+| hd_host_e | 0463f6632f81 | no | M5.S.5 6 | counted 3bc2808210f1 = PASS (12-04) |
+| hd_host_e | 6a62b7ce6ace | no | M5.S.5 4 | (same) |
+| sle_sc_v1__cl115da35f | 5f501ea5bc86 / dedb1e4f36ed / fd09344155a8 | no | M5.S.5 2 / 2 / 4 | counted 1c4c88463481 = PASS (12-04) |
+   => NO counted HEAD/QC unit is newly cleared by the M4/M5 ruling through MERGED-DRC: the five S.5-only rows are older, non-counted dbs whose units already count on a PASS db.
+   S.5 plus other blocking classes (STILL blocked):
+   - slw_st_a_v2__clf4365a62 counted ee9bc57c97b7: M4.S.5 108, M5.S.5 10 + SHORT.M4 1035, SHORT.M5 151;
+   - hd_host_e 4bdf37819cc6 (non-counted): + V5 / V6 .S.1-2-3;
+   - sle_sc_v1 f1c8e2da3c85 (non-counted): + SHORT.M5 22;
+   - slw_su_c__cl19bb38ef 3ffeda7587e0 (non-counted): + V4.S.1-2-3 2.
+3. Not HEAD/QC but measured by me: S81 columns cl574 / cl911 keep their V4 items (cl574: 2 V4.S.1-2-3 + 1 SHORT.V4; cl911: 2 V4.S.1-2-3), so they are still blocked after the ruling.
+   - pv7808008f: V4.S.1-2-3 31 + M4.W.3 2 + V4.M5.AUX.2 1, still blocked.
+   - coll_ftc (QC) and the 2 S81 sibling decks: pending; I post their S.5-only status when they land.
