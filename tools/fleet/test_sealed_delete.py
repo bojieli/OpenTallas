@@ -456,3 +456,86 @@ def test_two_archives_cover_what_one_lacks_and_each_is_verified(tmp_path, monkey
     refused(tree, rcp, "sha256")                                              # the second archive is checked like the first
     bad["archives"][1]["sha256"] = A2["sha256"]; bad["archives"][1]["host"] = S.me(); rcp.write_text(json.dumps(bad))
     refused(tree, rcp, "on THIS host")
+
+
+def _leftovers(tree):
+    return [p for p in tree.parent.iterdir() if ".deleting-" in p.name]
+
+
+def test_tree_is_renamed_before_manifest_and_old_path_is_gone_meanwhile(tmp_path, monkeypatch):
+    """PR-REVIEW #729: a writer using the old path fails from the rename on"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    seen = {}
+    real = S.write_manifest
+    def hook(t):
+        seen["old_exists"], seen["moved"] = tree.exists(), t
+        return real(t)
+    monkeypatch.setattr(S, "write_manifest", hook)
+    rc, out = go(tree, rcp, execute=True)
+    assert rc == 0 and seen["old_exists"] is False and ".deleting-" in seen["moved"] and not tree.exists() and _leftovers(tree) == []
+
+
+def test_file_added_during_the_manifest_write_stops_and_restores(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    real = S.write_manifest
+    def hook(t):
+        r = real(t)
+        (Path(t) / "physical/a/late.txt").write_text("late")          # after the manifest walk, before the first unlink
+        return r
+    monkeypatch.setattr(S, "write_manifest", hook)
+    gone = []
+    rc, out = go(tree, rcp, execute=True, rmtree=lambda t: gone.append(t))
+    assert rc == 1 and "renamed back" in out and gone == [] and (tree / "physical/a/late.txt").exists() and _leftovers(tree) == []
+
+
+def test_file_added_before_the_manifest_walk_stops_and_restores(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    real = S.write_manifest
+    def hook(t):
+        (Path(t) / "physical/a/late.txt").write_text("late")
+        return real(t)
+    monkeypatch.setattr(S, "write_manifest", hook)
+    rc, out = go(tree, rcp, execute=True, rmtree=lambda t: pytest.fail("deleted"))
+    assert rc == 1 and "renamed back" in out and (tree / "physical/a/late.txt").exists()
+
+
+def test_manifest_file_set_must_equal_the_verified_set(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    real = S.write_manifest
+    monkeypatch.setattr(S, "write_manifest", lambda t: (lambda r: (r[0], r[1] - {"physical/a/own1.txt"}))(real(t)))
+    rc, out = go(tree, rcp, execute=True, rmtree=lambda t: pytest.fail("deleted"))
+    assert rc == 1 and "file set differs" in out and tree.exists() and _leftovers(tree) == []
+
+
+def test_open_handle_seen_after_the_rename_stops_and_restores(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    class G2(Guard):
+        n = 0
+        def live_usage_refusal(self, t, *, fresh=False):
+            G2.n += 1
+            return "a running process uses it" if ".deleting-" in t else None
+    rc, out = go(tree, rcp, execute=True, g=G2(), rmtree=lambda t: pytest.fail("deleted"))
+    assert rc == 1 and "a running process uses it" in out and "renamed back" in out and tree.exists() and _leftovers(tree) == []
+
+
+def test_old_path_handles_are_checked_too(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    class G3(Guard):
+        def live_usage_refusal(self, t, *, fresh=False):
+            return "a command line names the old path" if ".deleting-" not in t else None
+    rc, out = go(tree, rcp, execute=True, g=G3(), rmtree=lambda t: pytest.fail("deleted"))
+    assert rc == 1 and "names the old path" in out and tree.exists()
+
+
+def test_rename_back_failure_is_loud(tmp_path, monkeypatch):
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    real = os.rename
+    calls = []
+    def ren(a, b):
+        calls.append((a, b))
+        if len(calls) == 2:
+            raise OSError("busy")
+        return real(a, b)
+    monkeypatch.setattr(S.os, "rename", ren)
+    rc, out = go(tree, rcp, execute=True, g=Guard(live_now="x"), rmtree=lambda t: pytest.fail("deleted"))
+    assert rc == 1 and "rename back FAILED" in out and ".deleting-" in out

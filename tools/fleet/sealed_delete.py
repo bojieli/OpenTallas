@@ -427,32 +427,69 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
         out(f"WOULD-DELETE {tree} (dry run: add --execute to delete)"); return 0
     before = os.statvfs(os.path.dirname(tree))
     sig = signature(ents)
-    cur, bad = walk_stat(tree)                          # cheap re-look right before the first unlink: nothing appeared, changed or went
+    # CLOSE THE WINDOW (PR-REVIEW #729): rename the tree inside its folder first (atomic; a writer using the old path fails from here on), THEN look again
+    # (signature, open handles under both names, the manifest's file set) and only then delete.  Any difference: rename back, nothing deleted.
+    moved = f"{tree}.deleting-{os.getpid()}-{int(time.time())}"
+    try:
+        os.rename(tree, moved)
+    except OSError as e:
+        out(f"SKIP {tree}: cannot rename it for the delete: {e}"); return 1
+
+    def back(why):
+        try:
+            os.rename(moved, tree)
+            out(f"SKIP {tree}: {why}; renamed back, nothing deleted")
+        except OSError as e:
+            out(f"FAILED {tree}: {why}; and the rename back FAILED ({e}): the tree is at {moved}, nothing deleted")
+        return 1
+
+    cur, bad = walk_stat(moved)
     if cur != sig or bad:
-        out(f"SKIP {tree}: the tree changed while it was being verified"); return 1
-    why = g.live_usage_refusal(tree, fresh=True)
-    if why:
-        out(f"SKIP {tree}: {why}"); return 1
+        return back("the tree changed while it was being verified")
+    for name in (moved, tree):
+        why = g.live_usage_refusal(name, fresh=True)
+        if why:
+            return back(why)
     try:                                               # the per-file record of what goes MUST exist before the first unlink: no record, no delete
-        sp = importlib.util.spec_from_file_location("delete_manifest", os.path.join(HERE, "delete_manifest.py"))
-        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-        mf = m.write(tree, "ot-delete-sealed")
+        mf, files = write_manifest(moved)
     except Exception as e:                             # noqa: BLE001
-        mf, why = None, str(e)
+        mf, files = None, None
     if not mf or not os.path.isfile(mf):
-        out(f"SKIP {tree}: the delete manifest could not be written; nothing deleted"); return 1
+        return back("the delete manifest could not be written")
+    if files != {r for r, v in ents.items() if v[0] != "d"}:
+        return back("the manifest's file set differs from the verified set")
+    cur, bad = walk_stat(moved)                        # once more after the (long) manifest walk, directly before the first unlink
+    if cur != sig or bad:
+        return back("the tree changed while the delete manifest was written")
     out(f"MANIFEST {tree} -> {mf}")
     if hasattr(g, "log_liveness"):
         g.log_liveness(g.liveness_row(tree, "ot-delete", "delete-sealed", receipt=os.path.abspath(receipt_path)))
     if rmtree is None:
-        make_writable(tree)
+        make_writable(moved)
     try:
-        (rmtree or shutil.rmtree)(tree)
+        (rmtree or shutil.rmtree)(moved)
     except OSError as e:
-        out(f"FAILED {tree}: {e}"); return 1
+        out(f"FAILED {tree}: {e}; the rest is at {moved}"); return 1
     after = os.statvfs(os.path.dirname(tree))
     out(f"DELETED {tree}  df before {before.f_bavail * before.f_frsize / 2**30:.1f} GB after {after.f_bavail * after.f_frsize / 2**30:.1f} GB")
     return 0
+
+
+def write_manifest(tree):
+    """-> (manifest path, set of file/link paths it lists); the one place tests hook"""
+    import gzip
+    sp = importlib.util.spec_from_file_location("delete_manifest", os.path.join(HERE, "delete_manifest.py"))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    mf = m.write(tree, "ot-delete-sealed")
+    if not mf:
+        return None, None
+    files = set()
+    with gzip.open(mf, "rt") as f:
+        for ln in f:
+            d = json.loads(ln)
+            if "p" in d:
+                files.add(d["p"])
+    return mf, files
 
 
 def walk_stat(tree):
