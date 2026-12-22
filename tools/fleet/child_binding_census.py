@@ -45,8 +45,11 @@ def index_rows(root):
 
 
 def record_dir(root, row):
-    """the record's directory under THIS export root (INDEX rtx_db is absolute on the export host)"""
+    """the record's directory under THIS export root (INDEX rtx_db is absolute on the export host); None when the row has no rtx_db: a STREAMED
+    unit (ARCHIVED-STREAM) has no local copy, and Path("").parent is "." (the current directory), which must never be read as its record"""
     db = row.get("rtx_db") or ""
+    if not db:
+        return None
     m = re.search(r"/signed-export-1114/(.*)$", db)
     return (Path(root) / m.group(1)).parent if m else Path(db).parent
 
@@ -62,7 +65,7 @@ def view_libs(root, rows):
                                     element=row.get("element"), die=row.get("die"), source=source))
     for row in rows:
         d = record_dir(root, row)
-        if not d.is_dir():
+        if d is None or not d.is_dir():
             continue
         for sub in sorted(p for p in d.iterdir() if p.is_dir() and p.name.startswith("views")):
             for lib in sorted(sub.glob("*.lib")):
@@ -117,7 +120,10 @@ def census(root):
     libs = view_libs(root, rows)
     docs, order = {}, {}
     for i, row in enumerate(rows):
-        sj = record_dir(root, row) / "signoff.json"
+        rd = record_dir(root, row)
+        if rd is None:
+            continue
+        sj = rd / "signoff.json"
         try:
             docs[i] = json.loads(sj.read_text())
         except (OSError, ValueError):
@@ -176,6 +182,9 @@ def main(argv=None):
     for r in rows:
         count[r["status"]] = count.get(r["status"], 0) + 1
     print("census: %d (parent record, child master) rows: %s" % (len(rows), " ".join("%s %d" % kv for kv in sorted(count.items()))))
+    no_local = sum(1 for r in index_rows(a_root) if record_dir(a_root, r) is None) if (a_root := a[1]) else 0
+    if no_local:
+        print("census: %d INDEX rows have no local record directory (rtx_db empty, e.g. ARCHIVED-STREAM): not read" % no_local)
     return 0
 
 

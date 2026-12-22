@@ -3681,6 +3681,8 @@ def stream_to_archive(u, k):
     An existing <AGI_ROOT>/<k> is never replaced: if it already holds exactly these bytes the unit counts as streamed, otherwise it is an error."""
     final, part = '%s/%s' % (AGI_ROOT, k), '%s/%s.partial' % (AGI_ROOT, k)
     names = [f for _d, f in u['files']]
+    if len(set(names)) != len(names):      # the tar of every source dir extracts into ONE .partial and the hub's shas are keyed by file name: two files of one name would overwrite each other
+        return 'stream refused: file name in two source dirs %s' % sorted({n for n in names if names.count(n) > 1})[:5]
     ex = subprocess.run(AGI + ['test -e %s' % shlex.quote(final)], capture_output=True, timeout=120)
     final_exists = ex.returncode == 0
     if final_exists and not agi_sha_check(final, u['shas'], names):
