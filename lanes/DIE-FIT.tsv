@@ -72,7 +72,7 @@ S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	yes	no	33d5ba38f1d8	FITS	0	0	0	plan po
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	yes	no	e154bb54a943	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	yes	no	c87464933e3e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__cl87f3ff59	yes	no	0ccb02c41f4a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	yes	no	90516563fd89	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 col_h9_r2__t1__clb8d86cd5__pv6a2b031b yes no 90516563fd89 PIN-MOVED 0 0 6 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	yes	no	f571df9e53e4	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	yes	no	9b90bf36c14f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	yes	no	bfd780f15298	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
@@ -154,9 +154,9 @@ S81	ot_s81sl_kv_leaf__t1	yes	no	d9827f3f7ac5	FITS	0	0	0
 S81	ot_s81sl_kv_leaf__t3	yes	no	caac73d4b90a	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_kv_leaf__t4	yes	no	cf8ad09d3b39	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_kv_leaf__t5	yes	no	9caefad63bc5	FITS	0	0	0	pin dump 12-10 (P10)
-S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	PIN-MOVED	0	0	1	pin dump 12-10 (P10)
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t1 yes no 3869239eef50 PIN-MOVED 0 0 1 pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t10	yes	no	ae64fd1f672c	FITS	0	0	0	pin dump 12-10 (P10)
-S81	ot_s81sl_leaf__t11	yes	no	475c690a5338	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t11 yes no 475c690a5338 PIN-MOVED 0 0 6 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t12	yes	no	e8f56012eb84	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t13	yes	no	88fece03e6ae	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t15	yes	no	b583ec20ac15	FITS	0	0	0	
@@ -166,7 +166,7 @@ S81	ot_s81sl_leaf__t2	yes	no	14ab45cae1e2	FITS	0	0	0	plan ports from pin_sites.t
 S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
 S81	ot_s81sl_leaf__t24__cl81374cd8	yes	no	aa38994b87d5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	PIN-MOVED	0	0	2	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t25__cl431c660f yes no 0771819160b8 PIN-MOVED 0 0 2 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	1ed7b1db553d	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t26	yes	no	4ff96d652a0e	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
@@ -189,7 +189,7 @@ S81	ot_s81sl_leaf__t45	yes	no	883264caf1d6	FITS	0	0	0	plan ports from pin_sites.
 S81	ot_s81sl_leaf__t50	yes	no	28c0e445c4c3	FITS	0	0	0	
 S81	ot_s81sl_leaf__t51	yes	no	f1deca607355	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	87f450a0c32f	FITS	0	0	0	pin dump 12-10 (P10)
-S81	ot_s81sl_leaf__t53__clb66fa5cb	yes	no	7033f322dce6	PIN-MOVED	0	0	27	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t53__clb66fa5cb yes no 7033f322dce6 PIN-MOVED 0 0 27 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	00b8204798ee	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t55	yes	no	4d1c9d6fb93f	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t56	yes	no	885365c4e10c	PIN-MOVED	0	0	11	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
@@ -616,3 +616,8 @@ HEAD	hd_st_turn	no	no	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_ro
 S81	dsdv_slice_c1x_C__t1	yes	no	ed712f9ec241	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	cbx_q10__cl94a12200_h	yes	no	b46255cf0c0a	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 S81	ot_s81sl_leaf__t72	yes	no	a40f8b91b395	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_t184[0],clk_c0[0],clk_c4[0] strap/tap-moved 9
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	yes	no	90516563fd89	STRAP-OR-TAP-POSITION	0	0	0	clk_t12[0],clk_t13[0],clk_t14[0],clk_t38[0] strap/tap-moved 6 | fresh sha-checked dump 2b3cbcdac7bb (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t11	yes	no	475c690a5338	STRAP-OR-TAP-POSITION	0	0	0	clk_t14[0],clk_t17[0],clk_t45[0],clk_c0[0] strap/tap-moved 6 | fresh sha-checked dump fe1f16feb9b8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_c0[0] strap/tap-moved 2 | fresh sha-checked dump 2400388b3ab7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t53__clb66fa5cb	yes	no	7033f322dce6	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t6[0],clk_t9[0],clk_t10[0] strap/tap-moved 27 | fresh sha-checked dump bcc3a1c84d95 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	STRAP-OR-TAP-POSITION	0	0	0	clk_c0[0] strap/tap-moved 1 | fresh sha-checked dump 6c8603578781 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
