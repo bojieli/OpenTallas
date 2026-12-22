@@ -422,3 +422,16 @@ def test_failed_manifest_write_stops_before_the_first_unlink(tmp_path, monkeypat
     gone = []
     rc, out = go(tree, rcp, execute=True, rmtree=lambda t: gone.append(t))
     assert rc == 1 and "manifest could not be written" in out and gone == [] and (tree / "physical").exists()
+
+
+def test_bind_mount_like_alias_is_caught_by_device_and_inode_not_by_name(tmp_path, monkeypatch):
+    """a bind mount of the tree has another path and the same (st_dev, st_ino): the names cannot tell, the identity can"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    alias = tmp_path / "alias"; alias.symlink_to(tree)
+    above = tree.parent
+    monkeypatch.setattr(S.os.path, "realpath", lambda p: str(p))            # names only: no resolving
+    assert S.reference_problems(str(tree), [{"tree": str(alias)}])
+    monkeypatch.undo()
+    bind_above = tmp_path / "alias_above"; bind_above.symlink_to(above)
+    monkeypatch.setattr(S.os.path, "realpath", lambda p: str(p))
+    assert S.reference_problems(str(tree), [{"tree": str(bind_above)}])
