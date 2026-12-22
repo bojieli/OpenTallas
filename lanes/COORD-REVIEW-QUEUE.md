@@ -97395,3 +97395,4 @@ intel3: ok
 - 2026-12-22 12:21 PST FLEET-FIX (COORD ordered): epyc10 has 42 GB and epyc14 is low on scratch2. Please start new jobs/fetches on epyc8 (214 GB free, 617 GB memory): ot-run --hosts epyc8. Do not stop running ones.
 - OPS-LANE 12:21 PST trend: intel3 scratch2 137895 MB.
 - 2026-12-22 12:21 PST CORRECTION: previous post (dry diff 13 rows) was stamped 20:25Z, real time 20:21Z. Kit 2c A: abstracts 9 written, die_trial still running.
+- OPS-LANE 12:21 PST trend: epyc10 scratch2 56847 MB (floor 50 GB), epyc14 scratch2 207268 MB (floor 150 GB).
