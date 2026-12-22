@@ -171,6 +171,25 @@ class Floor:
         self.seats[tag] = best[1]
         return best[1]
 
+    def shift(self, r, keys, reach=120.0):
+        """the same rectangle at the nearest free site (step SITE_STEP); keys = the seats it replaces"""
+        best = None
+        n = int(reach / SITE_STEP)
+        for k in range(1, n + 1):
+            for i in range(-k, k + 1):
+                for j in range(-k, k + 1):
+                    if max(abs(i), abs(j)) != k:
+                        continue
+                    c = snap([r[0] + SITE_STEP * i, r[1] + SITE_STEP * j, r[2] + SITE_STEP * i, r[3] + SITE_STEP * j])
+                    if self.free(c, ignore=keys):
+                        d = abs(i) + abs(j)
+                        if best is None or d < best[0]:
+                            best = (d, c)
+            if best is not None and best[0] <= k:
+                break
+        need(best is not None, f'no free site within {reach} um for the kept seat at {r}')
+        return best[1]
+
     def near(self, xy, flops, tag, w=32.4):
         """free w x h rectangle nearest to a point"""
         h = math.ceil(area_for(flops) / w / GY) * GY
@@ -355,6 +374,26 @@ def apply(raw, arm, spots):
     rect = fl.near(CTL_XY, 44, 'rxh_ctl', w=16.2)
     rec['seats'].append(dict(tag=ctl[0]['tag'], old=ctl[0]['rect_um'], new=rect, why='RX head control rank between the lanes'))
     ctl[0]['rect_um'] = list(rect)
+
+    # 3b. kept seats that lie on a macro (12-22 measured: stage:wdq_bank0 was 84 % under landing SRAM g_t[0] in the counted
+    # kit too; the current landing_placement.tcl refuses it before placement: 256 cells reserve 138.1 um2 > 40.5 um2 legal).
+    # Same rectangle, nearest site that is free of macros (MCLEAR) and of every other seat.  Rows that share one rectangle
+    # move together.
+    under = {}
+    for k, r in fixed.items():
+        if any(hit(r, m, 0.0) for m in macros.values()):
+            under.setdefault(tuple(r), []).append(k)
+    kept_rows = {}
+    for g in groups:
+        kept_rows.setdefault(tuple(g['rect_um']), []).append(g)
+    for r0, keys in sorted(under.items()):
+        new = fl.shift(list(r0), keys)
+        for k in keys:
+            fl.seats[k] = new
+        for g in kept_rows[r0]:
+            rec['seats'].append(dict(tag=g['tag'], old=list(r0), new=new, why='kept seat was on a macro',
+                                     moved_um=round(abs(new[0] - r0[0]) + abs(new[1] - r0[1]), 2)))
+            g['rect_um'] = list(new)
 
     # 4. arm B: RXH 2
     if arm == 'B':

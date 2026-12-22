@@ -175,3 +175,23 @@ def test_cli_never_writes_in_place(tmp_path):
         D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(p)])
     assert D.main([str(p), "--arm", "A", "--spots", str(DATA / "die_spots_v8.tsv"), "--out", str(tmp_path / "o.json"), "--receipt", str(tmp_path / "r.json")]) == 0
     assert json.loads((tmp_path / "r.json").read_text())["arm"] == "A" and json.loads(p.read_text()) == RAW
+
+
+def test_no_seat_lies_on_a_macro_and_the_input_has_seven_that_do():
+    """12-22: landing_placement.tcl refused stage:wdq_bank0 (84 % under a landing SRAM) at global placement."""
+    def on_macro(plan):
+        t = row(plan)
+        ms = [rect(h) for h in t["hard_cores"]]
+        return sorted({g["tag"] for g in t["clock"]["landing_contract"]["native_stage_groups"]["groups"]
+                       if any(min(g["rect_um"][2], m[2]) > max(g["rect_um"][0], m[0]) and min(g["rect_um"][3], m[3]) > max(g["rect_um"][1], m[1])
+                              for m in ms)})
+    assert "stage:wdq_bank0" in on_macro(RAW)
+    for arm in "AB":
+        p, rec = D.apply(RAW, arm, SPOTS)
+        assert on_macro(p) == []
+        moved = [s for s in rec["seats"] if s["why"] == "kept seat was on a macro"]
+        assert {s["tag"] for s in moved} >= {"stage:wdq_bank0", "stage:wdq_bank1"}
+        for s in moved:                      # the same rectangle, moved a short way
+            for a, b in ((0, 2), (1, 3)):    # snapped to the site grid: within one grid step of the old size
+                assert abs((s["new"][b] - s["new"][a]) - (s["old"][b] - s["old"][a])) <= 0.3, s
+            assert s["moved_um"] <= 60.0, s
