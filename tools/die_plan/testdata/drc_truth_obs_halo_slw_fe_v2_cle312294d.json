@@ -1,0 +1,311 @@
+[
+{
+"rule": "Metal Spacing",
+"srcs": [
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"net:clknet_1_0__leaf_clk_t6"
+],
+"box": [
+6459,
+45744,
+6516,
+45776
+],
+"layer": "M6",
+"near": [
+{
+"box": [
+6200,
+45648,
+6384,
+45680
+],
+"kind": "wire",
+"owner": "clknet_1_0__leaf_clk_t6"
+},
+{
+"box": [
+6200,
+45776,
+6448,
+45808
+],
+"kind": "wire",
+"owner": "clknet_1_0__leaf_clk_t6"
+},
+{
+"box": [
+6341,
+45648,
+6395,
+45680
+],
+"kind": "via",
+"owner": "clknet_1_0__leaf_clk_t6"
+},
+{
+"box": [
+6405,
+45776,
+6459,
+45808
+],
+"kind": "via",
+"owner": "clknet_1_0__leaf_clk_t6"
+},
+{
+"box": [
+6516,
+45392,
+615756,
+45744
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6516,
+45392,
+615756,
+45744
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6516,
+45408,
+615756,
+45696
+],
+"kind": "swire",
+"owner": "VDD"
+},
+{
+"box": [
+6535,
+45408,
+6617,
+45696
+],
+"kind": "via",
+"owner": "VDD"
+}
+]
+},
+{
+"rule": "Metal Spacing",
+"srcs": [
+"obstruction:",
+"obstruction:",
+"net:clknet_0_clk_t80"
+],
+"box": [
+6661,
+1557744,
+6843,
+1557776
+],
+"layer": "M6",
+"near": [
+{
+"box": [
+6516,
+1557392,
+615756,
+1557744
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6516,
+1557392,
+615756,
+1557744
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6516,
+1557408,
+615756,
+1557696
+],
+"kind": "swire",
+"owner": "VDD"
+},
+{
+"box": [
+6535,
+1557408,
+6617,
+1557696
+],
+"kind": "via",
+"owner": "VDD"
+},
+{
+"box": [
+6661,
+1557776,
+6715,
+1557808
+],
+"kind": "via",
+"owner": "clknet_0_clk_t80"
+},
+{
+"box": [
+6672,
+1557776,
+6832,
+1557808
+],
+"kind": "wire",
+"owner": "clknet_0_clk_t80"
+},
+{
+"box": [
+6789,
+1557776,
+6843,
+1557808
+],
+"kind": "via",
+"owner": "clknet_0_clk_t80"
+}
+]
+},
+{
+"rule": "Metal Spacing",
+"srcs": [
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"obstruction:",
+"net:clknet_3_3_0_clk_t63"
+],
+"box": [
+213765,
+1034224,
+214331,
+1034256
+],
+"layer": "M6",
+"near": [
+{
+"box": [
+6324,
+1034256,
+617712,
+1034608
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6324,
+1034256,
+617712,
+1034608
+],
+"kind": "bobs",
+"owner": "BLOCK-OBS"
+},
+{
+"box": [
+6324,
+1034304,
+617712,
+1034592
+],
+"kind": "swire",
+"owner": "VSS"
+},
+{
+"box": [
+213703,
+1034304,
+213785,
+1034592
+],
+"kind": "via",
+"owner": "VSS"
+},
+{
+"box": [
+213765,
+1034192,
+213819,
+1034224
+],
+"kind": "via",
+"owner": "clknet_3_3_0_clk_t63"
+},
+{
+"box": [
+213776,
+1034192,
+214312,
+1034224
+],
+"kind": "wire",
+"owner": "clknet_3_3_0_clk_t63"
+},
+{
+"box": [
+214235,
+1034192,
+214296,
+1034224
+],
+"kind": "rect",
+"owner": "clknet_3_3_0_clk_t63"
+},
+{
+"box": [
+214273,
+1034192,
+214319,
+1034224
+],
+"kind": "via",
+"owner": "clknet_3_3_0_clk_t63"
+},
+{
+"box": [
+214277,
+1034192,
+214331,
+1034224
+],
+"kind": "via",
+"owner": "clknet_3_3_0_clk_t63"
+},
+{
+"box": [
+214280,
+1034192,
+214320,
+1034224
+],
+"kind": "wire",
+"owner": "clknet_3_3_0_clk_t63"
+}
+]
+}
+]

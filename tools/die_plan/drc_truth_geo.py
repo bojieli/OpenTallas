@@ -140,6 +140,14 @@ for inst in blk.getInsts():
         if g.getTechLayer() is None: continue
         bx=txr(tr,g); L=g.getTechLayer().getName()
         if want(L,bx): add(L,bx,"obs","OBS:"+inst.getName()+"("+mas.getName()+")")
+# block-level obstructions (OBS_HALO=1 only): no instance, no slot, no fill, no min-spacing, no effective width
+if os.environ.get("OBS_HALO")=="1":
+    for o in blk.getObstructions():
+        if o.getInstance() is not None or o.isSlotObstruction() or o.isFillObstruction() or o.hasMinSpacing() or o.hasEffectiveWidth(): continue
+        b=o.getBBox(); l=b.getTechLayer()
+        if l is None: continue
+        bx=[b.xMin(),b.yMin(),b.xMax(),b.yMax()]
+        if want(l.getName(),bx): add(l.getName(),bx,"bobs","BLOCK-OBS")
 # wire RECT patches: the Python path iterator does not return them (dbWireDecoder.getRect cannot be called), so read them from a DEF
 if os.environ.get("GEO_DEF","1")=="1" and marks:
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
