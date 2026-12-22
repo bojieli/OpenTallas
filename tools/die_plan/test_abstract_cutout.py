@@ -175,23 +175,25 @@ def _vt_world(tmp_path):
     return type("P", (), dict(types=types))
 
 
-def test_ensure_view_taps_runs_the_reader_not_a_stop(tmp_path):
-    """the REAL function: closed types without view_taps get the reader (taps from the view pins); the bare hard exemption and the
-    named waiver leave their types alone and are reported; a view without clk pin is a stop"""
+def test_ensure_view_taps_is_a_stop_not_a_repair(tmp_path):
+    """the REAL function: a closed type without view_taps stops the kit and names the view_taps.py command; the plan is NOT changed in
+    memory (two truths); the bare hard exemption and the named waiver pass and the waiver is returned"""
+    import copy
     import die_trial as D
     P = _vt_world(tmp_path)
-    run, waived = D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("c",))
-    assert run == ["a", "b"] and waived == ["c"]
-    assert P.types["a"]["clock"]["view_taps"][0][0] == "clk" and P.types["b"]["clock"]["view_taps"]
-    assert "view_taps" not in P.types["c"]["clock"]                 # waived: untouched
-    assert "view_taps" not in P.types["h"]["clock"]                 # bare hard single tap: exempt, untouched
-    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("c",)) == ([], ["c"])   # already read: nothing to do
-    (tmp_path / "c" / "m_c.lef").write_text(LEF)                      # no clk pin
-    try:
-        D.ensure_view_taps(P, {"c": 1}, tmp_path)
-        assert False, "must stop"
-    except SystemExit as e:
-        assert "no clk pin" in str(e)
+    before = copy.deepcopy(P.types)
+    for waiver in ((), ("a",), ("a", "b")):
+        try:
+            D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=waiver)
+            assert False, "must stop"
+        except SystemExit as e:
+            assert "view_taps.py" in str(e) and "h" not in str(e).split(";")[0].split(": ")[1].split(", ")
+    assert P.types == before                                           # no in-memory repair
+    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path, waiver=("a", "b", "c")) == ([], ["a", "b", "c"])
+    assert D.ensure_view_taps(P, {"h": 1}, tmp_path) == ([], [])      # bare hard single tap: exempt
+    for tn in ("a", "b", "c"):
+        P.types[tn]["clock"]["view_taps"] = [["clk", 4.1, 5.1]]
+    assert D.ensure_view_taps(P, {"a": 1, "b": 1, "c": 1, "h": 1}, tmp_path) == ([], [])
 
 
 def test_kit_entry_calls_ensure_view_taps_and_records_the_waiver():

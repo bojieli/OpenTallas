@@ -7126,19 +7126,18 @@ def closed_view_candidates(P, views):
 
 
 def ensure_view_taps(P, view_ok, views, waiver=()):
-    """a closed type (view in use) without clock.view_taps gets the view_taps reader run on the loaded plan (in place, in memory),
-    unless it is named in `waiver` (trial waiver, recorded by the caller in kit.json).  A view with no clk pin to read is a stop
-    (SystemExit).  -> (types the reader ran on, waived types).  Bare single-tap hard macros are exempt (closed_types_without_view_taps)."""
+    """a closed type (view in use) without clock.view_taps STOPS the kit, unless it is named in `waiver` (trial waiver, recorded by the
+    caller in kit.json meta).  The plan ON DISK must already carry the view taps: report, render, clock, regen_route_netlist and bind read
+    the plan file again, so an in-memory repair would give two truths in one kit.  Bare single-tap hard macros are exempt
+    (closed_types_without_view_taps).  -> (types the reader ran on = always [], waived types)."""
     no_vt = closed_types_without_view_taps(P, view_ok)
     waived = sorted(set(no_vt) & set(waiver))
-    run = [tn for tn in no_vt if tn not in waived]
-    if run:
-        import view_taps as _VT
-        chg, miss, _ = _VT.apply(dict(partition_types={tn: P.types[tn] for tn in run}), views)
-        if miss:
-            raise SystemExit("closed type without clock.view_taps and the view has no clk pin to read: " + ", ".join(miss))
-        print(f"VIEW_TAPS_READER_RUN {len(chg)} types: {', '.join(chg)}", flush=True)
-    return run, waived
+    stop = [tn for tn in no_vt if tn not in waived]
+    if stop:
+        raise SystemExit("closed type without clock.view_taps: " + ", ".join(stop) + "; the plan file must carry the counted views' clock pins: "
+                         f"python3 tools/die_plan/view_taps.py PLAN.json {views} PLAN_with_view_taps.json  (or plan_pins_from_views.py), then use that plan; "
+                         "trial waiver: --allow-no-view-taps TYPE")
+    return [], waived
 
 
 def _lef_pin_rects(path, want):
