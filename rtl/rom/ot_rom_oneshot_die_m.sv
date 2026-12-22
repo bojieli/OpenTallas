@@ -17,6 +17,7 @@
 // ---------------------------------------------------------------------------
 module ot_rom_oneshot_die_m #(
     parameter integer N       = 4,
+    parameter integer SYNC_RST = 0,   // passed to the hardened fold slices ot_coll_fold_slice (u_fs): 0 asynchronous-assert reset leaf (old), 1 QC synchronous leaf
     parameter integer RANK    = 0,
     parameter integer LANES   = 16,
     parameter integer TAGW    = 32,
@@ -372,7 +373,7 @@ module ot_rom_oneshot_die_m #(
             for (gq = 0; gq < N; gq = gq + 1) begin : g_sd
                 assign sd[gq*128 +: 128] = fsrc_f[gq*FW + gs*128 +: 128];
             end
-            (* keep_hierarchy *) ot_coll_fold_slice u_fs (   // hardened defaults N 4 / ADD_LAT 7 / SEAM 1 (no override: the
+            (* keep_hierarchy *) ot_coll_fold_slice #(.SYNC_RST(SYNC_RST)) u_fs (   // hardened defaults N 4 / ADD_LAT 7 / SEAM 1 (no override: the
                                                            // parent takes the hardened macro master by name)
                 .clk(CCLK ? clk_folds[gs] : clk), .rst_n(rst_n), .red_in(red_in_f), .src(sd), .sum(fsum[gs*128 +: 128]),
                 .v_out(sl_v[gs]), .e_out(sl_e[gs]));

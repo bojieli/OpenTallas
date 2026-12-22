@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -339,3 +340,17 @@ def test_coll_fold_receipt_refuses_a_text_edit_that_does_not_apply(tmp_path):
     fold = repo / "rtl/rom/ot_coll_fold_slice.sv"
     fold.write_text(fold.read_text().replace("ot_coll_rst_leaf u_rs (.clk(clk)", "ot_coll_rst_leaf u_rs (.clk(clk) "))
     assert CF.receipt(repo, tmp_path / "o") == 1
+
+
+@need
+def test_die_m_passes_sync_rst_to_the_fold_slices_default_unchanged():
+    fl = ["rtl/rom/ot_rom_oneshot_die_m.sv", "rtl/rom/ot_coll_fold_slice.sv", "rtl/rom/ot_coll_rst_leaf.sv", "rtl/hdc/ot_hdc_prefix.sv", "rtl/hdc/ot_hdc_fastfp.sv",
+          "rtl/hdc/ot_hdc_fp32_add_lat.sv", "rtl/lib/ot_hdly.sv", "rtl/rom/ot_coll_col_tile.sv",
+          "physical/asap7_memory_macros/ot_sram_1r1w_32x128_m1/ot_sram_1r1w_32x128_m1.v", "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.v"]
+    P = ["N=4", "DEPTH=32", "IB=4", "FSL=1", "MEMM=1", "CT=1", "TXK=1", "PR=2", "IBH=1", "FPIPE=2"]
+    def mods(extra):
+        with tempfile.TemporaryDirectory() as t:
+            return set(C.elaborate("ot_rom_oneshot_die_m", fl, [], [], C.VERILATOR, t, str(REPO), P + extra))
+    d, s = mods([]), mods(["SYNC_RST=1"])
+    assert "ot_coll_fold_slice" in d and "ot_qc_coll_rst_leaf" not in d      # default: old module names, async leaf (hardened master bound by name)
+    assert "ot_qc_coll_rst_leaf" in s and "ot_coll_fold_slice" not in s       # SYNC_RST=1 reaches the u_fs instances
