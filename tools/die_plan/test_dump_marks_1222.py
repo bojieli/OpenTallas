@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drc_truth as T
 import dump_marks as D
-from test_drc_truth import mk
+from test_drc_truth import mk, A_GAP, A_OWN, B_MARK, B_NEAR
 
 
 def marker():
@@ -70,3 +70,16 @@ def test_private_style_wrapper_breaks_and_this_one_does_not(tmp_path):
 def test_no_hard_coded_rt_path():
     src = Path(D.__file__).read_text()
     assert "/rt/" not in src.replace("pinned rt version", "")
+
+
+def test_a_keyword_that_changes_the_result_is_really_forwarded(tmp_path):
+    marks = [mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN), mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR),
+             mk("Short", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR), mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN[:2])]
+    plain, hist = T.classify(marks), T.classify(marks, historical=True)
+    assert (plain["class_a"], plain["class_b"], plain["real_candidates"]) != (hist["class_a"], hist["class_b"], hist["real_candidates"])
+    orig = D.install(T, str(tmp_path / "m.json"))
+    try:
+        got = T.classify(marks, historical=True)
+    finally:
+        T.classify = orig
+    assert (got["class_a"], got["class_b"], got["real_candidates"]) == (hist["class_a"], hist["class_b"], hist["real_candidates"])
