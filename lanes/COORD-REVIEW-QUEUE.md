@@ -99265,3 +99265,12 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 14:40 PST FLEET die-memwatch: epyc8 MemAvailable 5% (54 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-603108-1797090454;]; largest resident containers:  (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-22 14:41 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 68 GB, load 268.36 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-22 14:41 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 21 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- OPS-LANE 14:42 PST trend: intel3 scratch2 20713 MB.
+- OPS-LANE 14:43 PST trend: epyc10 scratch2 54519 MB (floor 50 GB), epyc14 scratch2 153639 MB (floor 150 GB).
+- 2026-12-22 14:43 PST WAITER w8 EVENT 22:43:32Z
+  DEATH M-T4: M-T4 chain=8 stage=stack13_postg grt=0 fails=0 procs=0 cpu=0 files20=883
+  CHANGE:
+  11c11
+  < M-T4 chain=6 stage=gen 2026-12-2 grt=0 fails=0
+  ---
+  > M-T4 chain=8 stage=stack13_postg grt=0 fails=0
