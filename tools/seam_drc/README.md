@@ -7,8 +7,9 @@ Launch through `ot-run` with an honest `--mem`. The scripts find each other thro
 
 Hard conditions added here (the owner has not decided rule (a); nothing is credited on this tool):
 
-* A pass that lost entries turns a real marker into an ARTEFACT (measured: cutting 20 and 80 entries off pass 2 of the planted-error
-  database moved planted errors 83 and 276, M?/V3 cut spacing, from REAL to ARTEFACT with exit 1, not exit 2). So `passes_verdict.py` exits 3
+* A pass that lost entries turns a real marker into an ARTEFACT with no signal on that marker (measured: 20 and 80 entries cut off pass 2 of the
+  planted-error database; planted errors 83 and 276, V3 Lef58CutSpacingTable, went from REAL to ARTEFACT; the run still ended with exit 2, but
+  only because other cut entries showed up as ANOMALY, and a cut that removes only such markers gives no ANOMALY at all). So `passes_verdict.py` exits 3
   before any verdict unless every pass dir proves it is whole: `done.txt` `rc=0 markers=N ... rpt_md5=M` written by `chk.sh` after the run,
   N = entries in `c.rpt`, M = md5 of `c.rpt`, last entry complete. `chk.sh` deletes `c.rpt`, `done.txt`, `check.log` of an earlier run first, so a run
   that dies leaves no done.txt. Limit: done.txt, c.rpt and the md5 can all be rewritten by hand; there is no defence against that, only against
