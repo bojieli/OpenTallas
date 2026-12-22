@@ -7,17 +7,19 @@ Legacy model (`legacy`): a stage of n flops reserved n * 1.08 um (DFFHQNx1 only)
 sites of 0.054 um, row height 0.27):
 
   flop pitch      DFFHQNx1 20 + NOR2xp33 4                    = 24 sites (1.296 um)       asap7sc7p5t_28_R_1x LEF SIZE
-  clock buffer    BUFx4 7 sites, once per stage of >= 3 flops (row 0)  local clock buffer between the die tap and the flops
+  stage periphery BUFx4 clock buffer 7 + 6 INVx1 3 each = 25 sites, once per stage of >= 3 flops (row 0)
+                  (the cells of start_cells.py's gate-level twins; a relay is DFF + INV = 23 sites, inside the 24-site pitch)
   well taps       TAPCELL_ASAP7 2 sites each; tapcell -distance 25 = a column every 24.948 um per row, so a row of length L holds at most
                   floor(L / 24.948) + 1 of them (any phase)    platforms/asap7/openRoad/tapcell.tcl, reset_tree.RELAY_TAP_PITCH_UM
   row-end gaps    1 site at each end                           legalizer margin
 Hold between neighbouring flops of one row (measured, OpenSTA, FF corner, ideal clock, no wire: flop->NOR->flop slack +32.3 ps, TT +48.0 ps,
-library hold 8.27 / 7.95 ps): 0 delay cells.  A row of 32 flops: 32*24 + 7 + 2 + 4 = 781 sites = 42.174 um (legacy 34.56, +22 %).
+library hold 8.27 / 7.95 ps): 0 delay cells.  A row of 32 flops: 32*24 + 7 + 2 + 4 = 799 sites = 43.146 um (legacy 34.56, +24.8 %).
 """
 import math
 
 SITE_UM, ROW_UM = 0.054, 0.27
-DFF_SITES, NOR_SITES, BUF_SITES, TAP_SITES, END_GAP_SITES = 20, 4, 7, 2, 1
+DFF_SITES, NOR_SITES, INV_SITES, CLKBUF_SITES, TAP_SITES, END_GAP_SITES = 20, 4, 3, 7, 2, 1
+BUF_SITES = CLKBUF_SITES + 6 * INV_SITES      # per-stage periphery: BUFx4 clock buffer 7 + 6 INVx1 (reset, input, output of the origin twin; reset, data, output of one falling-edge output flop twin: start_cells.py) = 25
 TAP_PITCH_UM = 24.948
 BUF_MIN_FLOPS = 3
 MODELS = ("real", "legacy")

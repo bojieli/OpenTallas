@@ -13,14 +13,14 @@ def real():
 
 
 def test_32_flop_row_sites_are_the_published_number():
-    # 32 * (20 DFF + 4 NOR) + 7 buffer + 2 end gaps = 777 -> 41.958 um -> floor(41.958 / 24.948) + 1 = 2 well taps = 4 sites
-    assert G.row_sites(32, buf=True) == 781
-    assert G.row_width_um(32) == pytest.approx(42.174)
-    assert G.row_width_um(32) / (32 * 1.08) == pytest.approx(1.2203, abs=1e-3)
+    # 32 * (20 DFF + 4 NOR) + 25 periphery + 2 end gaps = 795 -> 42.93 um -> floor(42.444 / 24.948) + 1 = 2 well taps = 4 sites
+    assert G.row_sites(32, buf=True) == 799
+    assert G.row_width_um(32) == pytest.approx(43.146)
+    assert G.row_width_um(32) / (32 * 1.08) == pytest.approx(1.2484, abs=1e-3)
 
 
 def test_small_rows_and_relay():
-    assert G.row_sites(4, buf=True) == 107 and G.row_width_um(4) == pytest.approx(5.778)
+    assert G.row_sites(4, buf=True) == 125 and G.row_width_um(4) == pytest.approx(6.75)
     assert G.row_width_um(1) == pytest.approx(1.512)            # a relay: no buffer, 1 tap, 2 gap sites
     assert G.row_width_um(2) == pytest.approx((48 + 2 + 2) * 0.054)   # 2 flops: no buffer (< BUF_MIN_FLOPS)
 
@@ -34,7 +34,7 @@ def test_tap_reserve_covers_every_phase():
     # any window of length L holds at most floor(L / 24.948) + 1 tap columns of 2 sites: the reserve must hold that many
     for n in (1, 2, 8, 16, 17, 32, 38, 60):
         sites = G.row_sites(n, buf=n >= 3)
-        taps = (sites - (24 * n + (7 if n >= 3 else 0) + 2)) // 2
+        taps = (sites - (24 * n + (25 if n >= 3 else 0) + 2)) // 2
         assert taps >= int(sites * 0.054 // 24.948) + 1 - 1 and taps * 24.948 > sites * 0.054 - 24.948 - 1e-9
 
 
