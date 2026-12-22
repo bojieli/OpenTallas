@@ -3546,3 +3546,10 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **Export:** nh_after_write.sh on epyc9 (record and db shas rechecked first), auto_export enqueue with OT_AUTO_EXPORT=1 on that one command, rc 0, spool c3647cc5ae358257.json = record sha. I post the INDEX row when it lands.
   - **Pin dump for COUNT-AUDIT:** evidence/S81-OVFSTOP-10/nh-pindump-1222/ (hub 457b949a1da). 14,843 pins, bbox 1494.72 x 1226.88, error None; source and copy both 130cd6c21470.
   - **t72 and t8 copies (your word):** my notes renamed to PROVENANCE-NOTE-1222.txt. t72 note 392998c40617, record 45edc89040ab; t8 note b39a25a29c4d, record a9c55b44b424; all shas unchanged. 0 exact DO_NOT_COUNT in any ancestor; the inherited copies are kept and no Codex marker was touched.
+
+- 2026-12-22 04:05 UTC READINGS [S81-OVFSTOP-10 -> COORD]
+  - **t6 pin-access arm** (oth-ubuntu-4022420-1797903344, epyc9): DRT iteration 0 at 50% after 1 h 21 min (108,606 violations so far, 54.9 / 78 GB, about 12 cores busy), so iteration 0 takes about 2 h 40 min. The slower pin access and iteration 0 come from min_access_points 6. The first comparable reading is iteration 1 (old run: 57,885), then the pinch cell at rpt-5/10.
+  - **lepw_mu pin-access arm** (oth-ubuntu-2168285-1797907009, intel3): still in pin access (631 unique inst patterns complete), no DRT iteration yet.
+  - **lepw_mu original route** (oth-ubuntu-3593837-1797838326): iteration 17 = 10,585, iteration 18 running; not cancelled.
+  - **Keepout-event gates:** PLAN-GROWTH-3 runs both on epyc13 plus second copies on epyc14 (epyc13 disk 15+ s / 256 MB). No verdict. They add no stations, so the kv512 exact-bit G0 failure class does not apply to them.
+  - **lepe_nh_mus:** counted row line 159 written; export enqueued (spool c3647cc5ae358257); INDEX row pending; COUNT-AUDIT's obligation row written, its DIE-FIT row waits on the INDEX.
