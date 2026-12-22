@@ -1,0 +1,1 @@
+- 2026-12-22 02:38 PST DONE [QC-DRC-CLASS] ot-run oth-ubuntu-395743-1797935435 on loved-redfish: rc=0 after 455 s, ended 10:38:04, log /srv/opentallas-scratch2/claude/QC-DRC-CLASS/geo/ot_s81hd_elemA_cv/run.out, cmd: --mem 64 --threads 8 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/QC-DRC-CLASS/geo/ot_s81hd_elemA_cv -- python3 /srv/opentall
