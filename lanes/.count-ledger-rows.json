@@ -24,12 +24,12 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 90,
-  "max": 90
+  "last": 92,
+  "max": 92
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 387,
-  "max": 387
+  "last": 388,
+  "max": 388
  },
  "EXPORT-HOLD.tsv": {
   "last": 17,
@@ -64,8 +64,8 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 640,
-  "max": 640
+  "last": 641,
+  "max": 641
  },
  "UNIT-LEFT-ACK.tsv": {
   "last": 1,
@@ -88,7 +88,7 @@
   "max": 49
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 806,
-  "max": 806
+  "last": 808,
+  "max": 808
  }
 }
