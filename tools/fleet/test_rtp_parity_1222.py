@@ -235,3 +235,31 @@ def test_a_stored_record_without_a_readable_date_needs_the_merged_drc(monkeypatc
         e = dict(id="e" * 64, scan=dict(generated=gen) if gen is not None else {}, signoff_json=plain)
         assert SS.stored_mgd_need(e) == "e" * 64, gen              # unreadable date: fail closed (even with no hard macro)
     assert SS.stored_mgd_need(dict(id="e" * 64, scan=dict(generated="2026-12-05T00:00:00"), signoff_json=plain)) is None
+
+
+def test_a_database_with_a_failed_merged_drc_is_held_through_split_ported_holds(tmp_path):
+    """the failed set reaches split_mgd from split_ported_holds: a FAIL row holds the database even when the record needs no check (an empty failed set would keep it)"""
+    L = lanes(tmp_path)
+    bad, good = "b" * 64, "a" * 64
+    (L / "MERGED-DRC.tsv").write_text(mdrc_rows(vrow(good, "PASS"), vrow(bad, "FAIL")))
+    for n in ("COUNT-DO-NOT-COUNT.tsv", "PCCLK-CHECK.tsv"):
+        (L / n).write_text("")
+    (L / "SLOT-OUTLINES.tsv").write_text("")
+    (L / "DB-OUTLINE.tsv").write_text("")
+    failing = dict(rec("epyc1", "/b/signoff.json", odb=bad, name="bad"), mgd_need="")
+    fine = dict(rec("epyc1", "/g/signoff.json", odb=good, name="good"), mgd_need="")
+    kept, gone = R.split_ported_holds([failing, fine], tmp_path)
+    assert [r["name"] for r in kept] == ["good"] and [r["name"] for r in gone] == ["bad"] and gone[0]["retired"].startswith("KNOWN-DEFECT[C-MERGED-DRC]")
+
+
+def test_a_stored_record_that_needs_the_merged_drc_is_flagged_and_an_undecodable_blob_fails_closed():
+    import base64, gzip, zlib
+    import signed_store as SS
+    need = dict(generated="2026-12-05T00:00:00", checks=dict(merged_gds_drc=dict(verdict="NOT RUN")))
+    blob = lambda d: base64.b64encode(gzip.compress(json.dumps(d).encode())).decode()
+    mk = lambda sj: dict(id="e" * 64, scan=dict(generated="2026-12-05T00:00:00"), signoff_json=sj)
+    assert SS.stored_mgd_need(mk(blob(need))) == "e" * 64                                  # a record that needs the check is flagged (never None for all)
+    assert SS.stored_mgd_need(mk(blob(dict(generated="2026-12-05T00:00:00", corners=dict(tt=dict(macro_libs=[])))))) is None
+    for bad in ("###not base64###", base64.b64encode(b"not gzip").decode(), base64.b64encode(zlib.compress(b"x")).decode(),
+                base64.b64encode(gzip.compress(b"{not json")).decode(), base64.b64encode(gzip.compress(b"[1]")).decode(), None, ""):
+        assert SS.stored_mgd_need(mk(bad)) == "e" * 64, bad                                 # cannot be decoded -> needs the check

@@ -218,6 +218,9 @@ class Tree:
             if n.parent is not None:
                 self.N[n.parent].kids.append(r)
         rid = {n.id: r for r, n in self.N.items()}
+        if len(rid) != len(self.N):
+            raise ResolveError("input stage manifest repeats a stage id")
+        self.ids = set(rid)
         for o in stages["die_outputs"]:
             self.N[rid[o["stage"]]].parts.append(o["dst_part"])
         self.site_ok = None
@@ -240,14 +243,19 @@ class Tree:
         return min(self.exports_near(xy), key=lambda e: (md(e[2], xy), e[0], e[1]))
 
     def new_node(self, parent_region, tag, pos):
+        """a new die stage under `parent_region`.  Its serial is the next one that is free against EVERY stage of the
+        tree: the input manifest may be an earlier solve's output and then already holds <id>_y1 / <id>_f1 names
+        (HEAD kit1dry 12-22: the first relay under b64 collided with the b64_y1 of the 12-08 manifest)."""
         base = self.N[parent_region]
-        self.serial[base.id] += 1
-        nid = f"{base.id}_{tag}{self.serial[base.id]}"
-        reg = f"{base.region}@{tag}{self.serial[base.id]}_{base.id}"
-        if reg in self.N or any(n.id == nid for n in self.N.values()):
-            raise ResolveError(f"duplicate new stage {nid}")
+        while True:
+            self.serial[base.id] += 1
+            nid = f"{base.id}_{tag}{self.serial[base.id]}"
+            reg = f"{base.region}@{tag}{self.serial[base.id]}_{base.id}"
+            if reg not in self.N and nid not in self.ids:
+                break
         n = Node(nid, reg, parent_region, pos)
         self.N[reg] = n
+        self.ids.add(nid)
         return n
 
     def split_output(self, region, part):
@@ -652,12 +660,44 @@ def spiral(p, r_max=90.0):
 # reconstructed from the two overlays that solve ran with, start_tree_resolve_fit.py and start_tree_resolve_flops.py).
 SITE_REACH_GUARD = False
 SITE_RELAYS = False
+# Opt-in (default off, --site-region-search; HEAD kit1dry 12-22).  The spiral around a stage's wanted point ends at 90 um
+# and the bay search at 60 um more.  Inside a macro block the next free row can be farther than that while it is still
+# within the reach of every neighbour (hd_tile: 6 of 10 unplaced stages had 81..481 such sites, the nearest 147..522 um
+# away).  With the flag a stage the spiral could not seat is tried on every lattice point of its reach region, nearest
+# first.  No check is loosened: a site is taken only through the same place() / hop / occupancy tests as before.
+SITE_REGION_SEARCH = False
+REGION_STEP = 13.5       # lattice pitch in (x+y, x-y); every die point is within 13.5 um (Manhattan) of a lattice point
+
+
+def region_points(pos, fixed, reach, step=REGION_STEP):
+    """lattice points of the box that holds every point within `reach` (centre distance) of every fixed neighbour,
+    grown by one pitch (the lattice point next to a site of the region may lie just outside it; place() searches
+    bays 60 um around the point it is given), nearest to `pos` first.  A superset of the legal region: the caller's
+    own reach test decides.  Not grown further: a bay search around a point whose whole neighbourhood is out of
+    reach visits every bay of it for nothing (measured on HEAD: minutes per stage)."""
+    grow = step
+    ul = vl = -math.inf
+    uh = vh = math.inf
+    for f in fixed:
+        c = centre(f)
+        u, v = c[0] + c[1], c[0] - c[1]
+        ul, uh, vl, vh = max(ul, u - reach), min(uh, u + reach), max(vl, v - reach), min(vh, v + reach)
+    if not fixed or ul > uh or vl > vh:
+        return []
+    ul, uh, vl, vh = ul - grow, uh + grow, vl - grow, vh + grow
+    out = []
+    for i in range(int((uh - ul) // step) + 1):
+        for j in range(int((vh - vl) // step) + 1):
+            u, v = ul + i * step, vl + j * step
+            out.append(((u + v) / 2, (u - v) / 2))
+    out.sort(key=lambda q: (md(q, pos), q))
+    return out
 
 
 def legalise(tree, placer_factory, cyc, A, log):
     for attempt in range(8):
         placer = placer_factory()
-        failed = []
+        failed, region_seated = [], []
         for x in tree.order():
             n = tree.N[x]
             n.rect = None
@@ -676,25 +716,35 @@ def legalise(tree, placer_factory, cyc, A, log):
 
             allow = within_reach if SITE_REACH_GUARD else None
             best = None
-            for xy in spiral(n.pos):
-                if any(md(xy, centre(r)) > tree.reach for r in fixed):
-                    continue
-                got = placer.place(xy, n.flops, allow_rect=allow)
-                if got is None:
-                    continue
-                r = got[0]
-                if any(hop(r, f) > tree.reach - 1e-6 for f in fixed):
-                    continue
-                dirty = 0
-                if n.parts:
-                    for q in n.parts:
-                        e = cyc.launch(centre(r), q, tap_of(n))[1]
-                        if len({v[0] for v in e.values()}) != 1 or min(v[1] for v in e.values()) < CLEAN_PS:
-                            dirty = 1
-                if best is None or dirty < best[0]:
-                    best = (dirty, got)
-                if not best[0]:
-                    break
+
+            def seat(points, centre_test):
+                """the first clean site of `points` (else the first one): the reach, legality and occupancy tests"""
+                nonlocal best
+                for xy in points:
+                    if centre_test and any(md(xy, centre(r)) > tree.reach for r in fixed):
+                        continue
+                    got = placer.place(xy, n.flops, allow_rect=allow)
+                    if got is None:
+                        continue
+                    r = got[0]
+                    if any(hop(r, f) > tree.reach - 1e-6 for f in fixed):
+                        continue
+                    dirty = 0
+                    if n.parts:
+                        for q in n.parts:
+                            e = cyc.launch(centre(r), q, tap_of(n))[1]
+                            if len({v[0] for v in e.values()}) != 1 or min(v[1] for v in e.values()) < CLEAN_PS:
+                                dirty = 1
+                    if best is None or dirty < best[0]:
+                        best = (dirty, got)
+                    if not best[0]:
+                        break
+            seat(spiral(n.pos), True)
+            if best is None and SITE_REGION_SEARCH:
+                # the lattice point may lie outside the region while the bay found from it lies inside: no centre test
+                seat(region_points(n.pos, fixed, tree.reach), False)
+                if best is not None:
+                    region_seated.append(x)
             if best is None:
                 failed.append(x)
                 import os
@@ -722,6 +772,10 @@ def legalise(tree, placer_factory, cyc, A, log):
         shrunk = [x for x, n in tree.N.items() if flops_of(n) < n.flops]
         log.append(dict(legalise=attempt, D=D, unplaced=len(failed), split=len(bad), grew=len(grew), shrunk=len(shrunk),
                         stages=len(tree.N)))
+        if failed:
+            log[-1]["unplaced_ids"] = [tree.N[x].id for x in failed[:25]]
+        if region_seated:
+            log[-1]["region_seated"] = len(region_seated)
         if not failed and not bad and not grew:
             for n in tree.N.values():           # PAD may drop after the final arrivals: free the surplus flops
                 f = flops_of(n)
@@ -1003,8 +1057,9 @@ def tap_rows(doc, tree, cyc):
 
 
 def run(a):
-    global SITE_REACH_GUARD, SITE_RELAYS
+    global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
+    SITE_REGION_SEARCH = bool(getattr(a, "site_region_search", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import schema as S
     import start_provider_plan as SP
@@ -1146,6 +1201,7 @@ def main(argv=None):
     r.add_argument("--no-sitemap", action="store_true")
     r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
+    r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")
     r.add_argument("--out", required=True)
     return run(ap.parse_args(argv))
 

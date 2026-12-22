@@ -179,9 +179,9 @@ PRECTS650 = [('grid', 'g', (0, -50, 5000, 50))]
 
 @pytest.fixture
 def flags():
-    keep = (R.SITE_REACH_GUARD, R.SITE_RELAYS)
+    keep = (R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH)
     yield
-    R.SITE_REACH_GUARD, R.SITE_RELAYS = keep
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = keep
 
 
 def solve650(factory, guard, relays):
@@ -268,5 +268,152 @@ def test_main_parses_the_two_flags_default_off(monkeypatch, flags):
     base = ["resolve", "--plan", "p", "--sidecar", "s", "--stages", "t", "--arr", "TT=a", "--out", "o"]
     R.main(base)
     R.main(base + ["--site-reach-guard", "--site-relays"])
-    assert (seen[0].site_reach_guard, seen[0].site_relays) == (False, False)
-    assert (seen[1].site_reach_guard, seen[1].site_relays) == (True, True)
+    R.main(base + ["--site-region-search"])
+    assert (seen[0].site_reach_guard, seen[0].site_relays, seen[0].site_region_search) == (False, False, False)
+    assert (seen[1].site_reach_guard, seen[1].site_relays, seen[1].site_region_search) == (True, True, False)
+    assert seen[2].site_region_search is True
+
+
+# --- serials of new stages against a manifest that is itself a solve output (HEAD kit1dry 12-22: duplicate new stage b64_y1) ----------
+
+def stages_resolved():
+    """the manifest of an earlier solve: b1 already has the relay b1_y1 and the final stage b1_f2 (names this tool gave them)"""
+    doc = stages()
+    def s(i, reg, parent, x):
+        return dict(id=i, region=reg, parent=parent, rect_um=[x, 0, x + 4.32, 0.27], root=False)
+    doc['stages'] += [s('b1_y1', 'st:ha@y1_b1', 'st:ha', 500), s('b1_f2', 'st:ha@f2_b1', 'st:ha@y1_b1', 700)]
+    doc['die_outputs'] = [dict(stage='b1_y1', dst_part='p'), dict(stage='b1_f2', dst_part='q')]
+    return doc
+
+
+def tree_resolved():
+    pins = {'p': (600.0, 0.0), 'q': (800.0, 0.0)}
+    return R.Tree(stages_resolved(), pins, [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)])
+
+
+def test_a_new_stage_takes_a_serial_no_stage_of_the_input_manifest_has():
+    tree = tree_resolved()
+    tree.relay('st:ha', 'st:ha@y1_b1', None, 2)                                # used to raise: duplicate new stage b1_y1
+    ids = [n.id for n in tree.N.values()]
+    assert len(ids) == len(set(ids)) == 6 and len(tree.N) == 6
+    assert tree.N['st:ha'].kids == ['st:ha@y2_b1'] and tree.N['st:ha@y2_b1'].id == 'b1_y2'     # y1 is taken, the relay is y2
+    second = tree.N['st:ha@y2_b1'].kids[0]
+    assert tree.N[second].kids == ['st:ha@y1_b1'] and tree.N['st:ha@y1_b1'].parent == second   # the chain ends at the old relay
+    assert tree.order()[0] == 'st:h' and len(tree.order()) == 6                # still one spanning tree
+
+
+def test_the_serial_skips_a_taken_name_of_either_tag_and_stays_unique_afterwards():
+    tree = tree_resolved()
+    tree.split_output('st:ha@y1_b1', 'p')                                      # serial of b1_y1 is its own: b1_y1_f1
+    assert tree.N['st:ha@y1_b1'].kids[-1] == 'st:ha@y1_b1@f1_b1_y1'
+    a = tree.new_node('st:ha', 'y', (0.0, 0.0))                                # y1 taken -> y2
+    b = tree.new_node('st:ha', 'f', (0.0, 0.0))                                # shared counter: f3 (f2 is in the manifest too)
+    c = tree.new_node('st:ha', 'y', (0.0, 0.0))
+    assert (a.id, b.id, c.id) == ('b1_y2', 'b1_f3', 'b1_y4')
+    assert (a.region, b.region) == ('st:ha@y2_b1', 'st:ha@f3_b1')
+    ids = [n.id for n in tree.N.values()]
+    assert len(ids) == len(set(ids))
+
+
+def test_a_manifest_that_repeats_a_stage_id_is_refused():
+    doc = stages_resolved()
+    doc['stages'][3]['id'] = 'b1_y1'
+    with pytest.raises(R.ResolveError, match="repeats a stage id"):
+        R.Tree(doc, {'p': (600.0, 0.0), 'q': (800.0, 0.0)}, [('p', 'rst', (0.0, 5.0), 3)])
+
+
+# --- --site-region-search: a stage whose free sites lie beyond the 90 um spiral but inside its reach region (HEAD kit1dry 12-22) ------
+
+PINS_HOLE = {'p': (500.0, 0.0), 'q': (500.0, 10.0)}
+HOLE_C, HOLE_R = (300.0, 0.0), 180.0
+
+
+def hole_placer(radius):
+    class Hole(R.Placer):
+        """no site within `radius` um (Manhattan) of the point the stage b1 wants: a macro under the wanted point"""
+
+        def place(self, xy, n, allow_rect=None):
+            got = super().place(xy, n, allow_rect)
+            if got is not None and R.md(R.centre(got[0]), HOLE_C) <= radius:
+                return None
+            return got
+    return Hole
+
+
+def solve_hole(radius, region, guard=False, relays=False):
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = guard, relays, region
+    tree, cyc = build(dict(PINS_HOLE))
+    log = []
+    P = hole_placer(radius)
+    try:
+        D, n0, edges = R.solve(tree, lambda: P([('grid', 'g', (0, -50, 5000, 50))]), cyc, {'p': 5, 'q': 6}, log)
+    except R.ResolveError as e:
+        return tree, cyc, log, None, str(e)
+    return tree, cyc, log, D, ""
+
+
+def test_region_search_is_off_by_default_and_the_spiral_alone_does_not_leave_the_hole(flags):
+    assert R.SITE_REGION_SEARCH is False
+    tree, cyc, log, D, err = solve_hole(HOLE_R, False)
+    assert D is None and "did not converge" in err
+    assert log[-1]["unplaced"] >= 1 and "b1" in log[-1]["unplaced_ids"]      # the failure names its stages
+    assert solve_hole(0.0, False)[4] == ""                                    # the same tree without the hole converges
+
+
+def test_region_search_seats_the_stage_on_a_site_of_its_reach_region(flags):
+    tree, cyc, log, D, err = solve_hole(HOLE_R, True)
+    assert not err and log[-1]["unplaced"] == 0 and log[-1]["region_seated"] >= 1
+    ver, n, got = R.verify(tree, cyc, {'p': 5, 'q': 6}, D)
+    assert ver["origin_errors"] == 0 and ver["max_start_hop_um"] <= R.REACH    # arrival alignment and the 405 um reach, the solver's own checks
+    b1 = tree.N['st:ha']
+    assert R.md(R.centre(b1.rect), HOLE_C) > HOLE_R                            # outside the macro, farther than the spiral reaches
+    assert R.md(R.centre(b1.rect), HOLE_C) > 90.0
+    rects = [f for x in tree.N.values() for f in x.sites["flops"]]
+    for i, a in enumerate(rects):                                             # no two flops on one site
+        assert not R.Placer.hit_local(a, rects[:i])
+    same = solve_hole(0.0, True)                                              # nothing blocked: the flag changes no site
+    off = solve_hole(0.0, False)
+    assert {k: v.rect for k, v in same[0].N.items()} == {k: v.rect for k, v in off[0].N.items()} and "region_seated" not in same[2][-1]
+
+
+def test_region_search_loosens_no_reach_a_region_without_a_site_stays_unplaced(flags):
+    for guard in (False, True):
+        tree, cyc, log, D, err = solve_hole(3000.0, True, guard=guard)        # every site within reach of the pins is under the macro
+        assert D is None and "did not converge" in err and "b1" in log[-1]["unplaced_ids"]
+        assert "region_seated" not in log[-1]
+
+
+def test_region_points_cover_the_reach_region_nearest_first():
+    fixed = [[0.0, 0.0, 0.0, 0.0], [600.0, 0.0, 600.0, 0.0]]
+    pts = R.region_points((300.0, 0.0), fixed, 405.0)
+    d = [R.md(q, (300.0, 0.0)) for q in pts]
+    assert d == sorted(d) and len(pts) == len(set(pts))
+    import random
+    rnd = random.Random(7)
+    for _ in range(300):                                                      # every point of the region is next to a lattice point
+        x, y = rnd.uniform(195, 405), rnd.uniform(-205, 205)
+        if all(R.md((x, y), R.centre(f)) <= 405.0 for f in fixed):
+            assert min(R.md((x, y), q) for q in pts) <= R.REGION_STEP + 1e-9
+    far = [q for q in pts if max(R.md(q, R.centre(f)) for f in fixed) > 405.0 + 2 * R.REGION_STEP]
+    assert not far                                                             # and the lattice ends with the grown region
+    assert R.region_points((0.0, 0.0), [[0.0, 0.0, 0.0, 0.0], [900.0, 0.0, 900.0, 0.0]], 405.0) == []     # no common region
+    assert R.region_points((0.0, 0.0), [], 405.0) == []
+
+
+def test_region_search_takes_no_site_of_the_grown_lattice_that_is_out_of_reach(flags):
+    """the lattice is grown by one pitch, so it holds points beyond the reach: the hop test must still refuse them"""
+    class Fringe(R.Placer):                                                    # the only sites are 410 um or more from both START pins
+        def place(self, xy, n, allow_rect=None):
+            got = super().place(xy, n, allow_rect)
+            if got is not None and min(R.md(R.centre(got[0]), p) for p in PINS_HOLE.values()) < 410.0:
+                return None
+            return got
+    for guard in (False, True):
+        R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = guard, False, True
+        tree, cyc = build(dict(PINS_HOLE))
+        log = []
+        with pytest.raises(R.ResolveError, match="did not converge"):
+            R.solve(tree, lambda: Fringe([('grid', 'g', (0, -50, 5000, 50))]), cyc, {'p': 5, 'q': 6}, log)
+        assert log[-1]["unplaced"] >= 1
+        lattice = R.region_points((300.0, 0.0), [list(PINS_HOLE['p']) * 2], R.REACH)
+        assert any(410.0 <= min(R.md(q, p) for p in PINS_HOLE.values()) for q in lattice)      # the fixture does offer such points

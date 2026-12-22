@@ -65,3 +65,23 @@ def test_stage_signoff_tool_repairs_retained_pin_audit_without_replacing_it(tmp_
     helper.write_text("# kit helper\n")
     assert helper.name not in SC.stage_signoff_tool(tmp_path, source=source)["replaced"]
     assert helper.read_text() == "# kit helper\n"
+
+
+def test_the_refresh_brings_the_supply_join_receipts_and_keeps_the_kits_own(tmp_path):
+    """a kit copied before supply_join/ shipped with the bundle gets the receipts from the refresh; a receipt the kit holds stays"""
+    source = HERE.parent / "die_plan"
+    names = sorted(p.name for p in (source / "supply_join").glob("*.json"))
+    assert names
+    kit = tmp_path / "old"
+    kit.mkdir()
+    (kit / "signoff.py").write_text("# old\n")
+    rec = SC.stage_signoff_tool(kit, source=source)
+    assert all((kit / "supply_join" / n).read_bytes() == (source / "supply_join" / n).read_bytes() for n in names)
+    assert all("supply_join/" + n in rec["replaced"] for n in names) and not list(kit.glob(".so_stage.*"))
+    own = tmp_path / "own"
+    (own / "supply_join").mkdir(parents=True)
+    (own / "signoff.py").write_text("# old\n")
+    (own / "supply_join" / names[0]).write_text('{"own": 1}')
+    SC.stage_signoff_tool(own, source=source)
+    assert json.loads((own / "supply_join" / names[0]).read_text()) == {"own": 1}
+    assert "supply_join/" + names[0] not in json.loads((own / "signoff_tool.jsonl").read_text().splitlines()[-1])["replaced"]
