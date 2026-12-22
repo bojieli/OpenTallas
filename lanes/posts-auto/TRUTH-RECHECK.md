@@ -1,0 +1,1 @@
+- 2026-12-22 05:18 PST DONE [TRUTH-RECHECK] ot-run oth-ubuntu-2139613-1797944910 on mighty-parakeet: rc=0 after 607 s, ended 13:18:19, log none, cmd: --die --mem 64 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/u/hd_mesh_e/19b42862ae4e0cdff37702d205d50ab997
