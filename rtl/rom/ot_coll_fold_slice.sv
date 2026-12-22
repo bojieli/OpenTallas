@@ -3,7 +3,8 @@
 // rank-order fold ((p0 + p1) + p2) + p3 for its bits, with its own skew lines, LAT adders, valid chain (from its lane 0:
 // deterministic, identical in every slice), partial error OR chain and reset leaf (control only; no datapath reset
 // added).  SEAM = 1: every input lands in a pin flop and every output leaves a flop (+2 edges).
-module ot_coll_fold_slice #(parameter integer N = 4, parameter integer ADD_LAT = 7, parameter integer SEAM = 1) (
+module ot_coll_fold_slice #(parameter integer N = 4, parameter integer ADD_LAT = 7, parameter integer SEAM = 1,
+    parameter integer SYNC_RST = 0) (   // 0: asynchronous-assert reset leaf (every existing build); 1: QC cores (OWNER DECISION 13), synchronous 2-stage relay
     input  wire             clk,
     input  wire             rst_n,
     input  wire             red_in,
@@ -13,7 +14,11 @@ module ot_coll_fold_slice #(parameter integer N = 4, parameter integer ADD_LAT =
     output wire             e_out
 );
     wire rs;
-    (* keep_hierarchy *) ot_coll_rst_leaf u_rs (.clk(clk), .arst_n(rst_n), .q(rs));
+    generate if (SYNC_RST != 0) begin : g_rs_sync
+        (* keep_hierarchy *) ot_qc_coll_rst_leaf u_rs (.clk(clk), .arst_n(rst_n), .q(rs));
+    end else begin : g_rs_async
+        (* keep_hierarchy *) ot_coll_rst_leaf u_rs (.clk(clk), .arst_n(rst_n), .q(rs));
+    end endgenerate
     wire             vi;
     wire [N*128-1:0] di;
     generate if (SEAM != 0) begin : g_si

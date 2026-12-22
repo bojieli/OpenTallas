@@ -275,29 +275,19 @@ def test_kit_root_receipt_is_counting_evidence(tmp_path):
 import coll_fold_core_receipt as CF  # noqa: E402
 
 
-def test_shared_fold_slice_and_leaf_are_untouched_and_the_core_copy_is_generated():
-    import qc_coll_fold_sync as FG
+def test_fold_slice_default_is_the_old_asynchronous_leaf_and_every_list_resolves_the_new_leaf():
     t = (REPO / "rtl/rom/ot_coll_fold_slice.sv").read_text()
-    assert "ot_coll_rst_leaf u_rs" in t and "ot_qc_coll_rst_leaf" not in t                # ~25 builds / benches / pinned lists name it
-    assert "posedge clk or negedge arst_n" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()
-    assert FG.main(["--check", "--repo", str(REPO)]) == 0
-
-
-def test_core_copy_check_is_red_when_stale(tmp_path):
-    import qc_coll_fold_sync as FG
-    for f in (FG.FOLD, FG.OUT):
-        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / f, tmp_path / f)
-    p = tmp_path / FG.OUT
-    p.write_text(p.read_text().replace("s <= {s[0], 1'b1}", "s <= {s[0], 1'b0}"))
-    assert FG.main(["--check", "--repo", str(tmp_path)]) == 1
+    assert "parameter integer SYNC_RST = 0" in t and "ot_coll_rst_leaf u_rs" in t
+    # the new leaf lives in the file every list that names the fold slice's leaf already carries
+    assert "module ot_qc_coll_rst_leaf" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()
+    assert "module ot_coll_rst_leaf" in (REPO / "rtl/rom/ot_coll_rst_leaf.sv").read_text()
 
 
 def test_new_fold_kits_are_unpatched_and_the_counted_patch_is_kept():
     sys.path.insert(0, str(REPO / "physical/die_plan/qwen_compute/cores"))
     import qc_core_wave as W
     assert W.COLL_FOLD_PATCHES == [] and len(W.COLL_FOLD_COUNTED_PATCHES) == 1
-    assert W.COLL_FOLD_SOURCES[0] == "rtl/physical/ot_qc_coll_fold_slice.sv" and not {"rtl/rom/ot_coll_rst_leaf.sv", "rtl/rom/ot_coll_fold_slice.sv"} & set(W.COLL_FOLD_SOURCES)
+    assert W.COLL_FOLD_SOURCES == W.COLL_FOLD_COUNTED_SOURCES and W.COLL_FOLD_PARAMS == {"SYNC_RST": 1}
 
 
 @need
@@ -321,36 +311,31 @@ def _fold_repo(tmp_path):
 
 
 @need
-@pytest.mark.parametrize("mutant", ["shared_leaf_back", "depth", "polarity", "async_form"])
+@pytest.mark.parametrize("mutant", ["die_without_parameter", "parameter_zero", "generate_swapped", "depth", "polarity", "async_form"])
 def test_coll_fold_mutants_are_red(tmp_path, mutant):
     repo = _fold_repo(tmp_path)
     kit = tmp_path / "kit"
     CF.build_counted_kit(REPO, kit)          # the counted kit does not change with a mutant die
-    leaf = repo / CF.NEW
-    if mutant == "shared_leaf_back":
-        leaf.write_text(leaf.read_text().replace("ot_qc_coll_rst_leaf u_rs", "ot_coll_rst_leaf u_rs"))
-        shutil.copy(REPO / "rtl/rom/ot_coll_rst_leaf.sv", repo / "rtl/rom/ot_coll_rst_leaf.sv")
+    leaf, fold = repo / CF.LEAF, repo / "rtl/rom/ot_coll_fold_slice.sv"
+    wave = repo / "physical/die_plan/qwen_compute/cores/qc_core_wave.py"
+    if mutant == "die_without_parameter":       # the die instance / kit spec forgets SYNC_RST: the asynchronous leaf is elaborated
+        wave.write_text(wave.read_text().replace('COLL_FOLD_PARAMS = {"SYNC_RST": 1}', "COLL_FOLD_PARAMS = {}"))
+    elif mutant == "parameter_zero":
+        wave.write_text(wave.read_text().replace('COLL_FOLD_PARAMS = {"SYNC_RST": 1}', 'COLL_FOLD_PARAMS = {"SYNC_RST": 0}'))
+    elif mutant == "generate_swapped":
+        fold.write_text(fold.read_text().replace("if (SYNC_RST != 0) begin : g_rs_sync", "if (SYNC_RST == 0) begin : g_rs_sync"))
     elif mutant == "depth":
-        leaf.write_text(leaf.read_text().replace("reg [1:0] s;", "reg [2:0] s;").replace("{s[0], 1'b1}", "{s[1:0], 1'b1}").replace("s <= 2'b00", "s <= 3'b000").replace("assign q = s[1]", "assign q = s[2]"))
+        leaf.write_text(leaf.read_text().replace("reg [1:0] s;   // QC", "reg [2:0] s;   // QC").replace("s <= {s[0], 1'b1};\n    assign q = s[1];\nendmodule\n", "s <= {s[1:0], 1'b1};\n    assign q = s[2];\nendmodule\n").replace("s <= 2'b00; else s <= {s[1:0]", "s <= 3'b000; else s <= {s[1:0]"))
     elif mutant == "polarity":
-        leaf.write_text(leaf.read_text().replace("if (!arst_n)", "if (arst_n)"))
+        leaf.write_text(leaf.read_text().replace("@(posedge clk) if (!arst_n)", "@(posedge clk) if (arst_n)"))
     else:
-        leaf.write_text(leaf.read_text().replace("posedge clk)", "posedge clk or negedge arst_n)"))
+        leaf.write_text(leaf.read_text().replace("always @(posedge clk) if", "always @(posedge clk or negedge arst_n) if"))
     assert CF.receipt(repo, tmp_path / "o", kit_root=kit) == 1
 
 
 @need
-def test_coll_fold_die_before_this_change_is_refused(tmp_path):
+def test_coll_fold_receipt_refuses_a_text_edit_that_does_not_apply(tmp_path):
     repo = _fold_repo(tmp_path)
-    W, _ = CF.SL.load_wave(REPO)
-    kit = tmp_path / "kit"
-    CF.build_counted_kit(REPO, kit)
-    (tmp_path / "f.txt").write_text("\n".join(W.COLL_FOLD_COUNTED_SOURCES))
-    for f in W.COLL_FOLD_COUNTED_SOURCES:
-        (repo / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / f, repo / f)       # the die side before this change = the shared sources
-    (tmp_path / "m.json").write_text(json.dumps(dict(name_map={})))
-    rc = C.main(["--top", "ot_coll_fold_slice", "--kit-files", str(tmp_path / "f.txt"), "--die-files", str(tmp_path / "f.txt"), "--kit-root", str(kit),
-                 "--die-root", str(repo), "--map", str(tmp_path / "m.json"), "--out", str(tmp_path / "o.json")])
-    r = json.loads((tmp_path / "o.json").read_text())
-    assert rc == 1 and any("ot_coll_rst_leaf" in x for x in r["refusals"])
+    fold = repo / "rtl/rom/ot_coll_fold_slice.sv"
+    fold.write_text(fold.read_text().replace("ot_coll_rst_leaf u_rs (.clk(clk)", "ot_coll_rst_leaf u_rs (.clk(clk) "))
+    assert CF.receipt(repo, tmp_path / "o") == 1
