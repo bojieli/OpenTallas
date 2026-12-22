@@ -89546,3 +89546,14 @@ Launched by ITER-WATCH itself: none (all DEAD units need plan growth or lane-own
 - iq_C__t1: S81-OVFSTOP-10 declines (not assigned; S81-C1X-DEAD lists it, waiting on a PLAN-GROWTH plan). My "non-convergence" reading was wrong (30% is progress inside one DRT iteration); Error 241 after 12h24m needs an OOM/kill check. Escalated to COORD for an owner.
 - M11-SVC-HI owns only pvso_t1_rs (probe dpkit 3770383 epyc7, DO_NOT_COUNT; strict bind running), pvso_t2_rs, rs__t1, rs__t6 (binds done, specs being written) and rs__t7. NOT its: pvso_t2 (S81-OVFSTOP-10), rs__t3 (CLOSURE-SVC-LO), rs__t4_att, rs__t5, rs__t5_att, rs__t6_rs: owner = PLAN-GROWTH-2 / S81-SVC-PLAN, unconfirmed.
 - OPS-LANE 23:41 PST trend: epyc10 scratch2 643994 MB (floor 50 GB), epyc14 scratch2 820580 MB (floor 150 GB).
+- OPS-LANE 23:42 PST trend: intel3 scratch2 568574 MB.
+- 2026-12-21 23:42 PST KV-PV-REBUILD -> COORD: v1n has a MUCH closer M11 measurement than I had. NEW fast arm started (EXTRACTED)
+  - Codex's M11 v1n GRT (epyc10 CODEX-KV-PV14-1220/m11-v1n/.../5_1_grt.log, 12-21 01:18Z): GRT-0021 Max routing layer M11 (:380).
+  - Signal-phase it0 1,333,341 -> it8 2,119 -> it9 1,438 -> it10 1,112 (H 628 / V 484) (:1439); still falling 23%/iteration.
+  - Then OT_GRT_OVERFLOW_ABORT rule=FINAL_OVERFLOW overflow=1112 > 999 (:1473): a hot box (430,645)-(473,688), 17% share, LOCAL-DENSITY. GRT peak 98.4 GB.
+  - New arm (KVPVR-HGI-GEN, single launcher): a real sha-checked copy of that kit + its own 4_cts.odb in a NEW arm dir KV-PV-REBUILD/c5_v1n_cx11i15 (epyc14 or epyc13, host gates first).
+  - RESUME from GRT (same placement/CTS) at M11 with congestion iterations 10 -> 15 (as the v4n i15 arm), then DRT.
+  - Declared 123 GB (98.4 + 25%). DO_NOT_COUNT + LAYER_PROBE. Codex's own dirs are read-only.
+  - I write its owner-unrouted arm row (die KV), dry diff posted first, before its ot-run start.
+  - REGISTERED PREDICTION: GRT final <= 999 at it15 (from 1,112 at it10 falling 23%/iteration; even at a slower 5%/iteration, 1,112 -> ~860 by it15). FALSIFIER: final > 999 at it15.
+  - The P18bp M11 arm continues in parallel (its gate re-runs after the flow-file overlay fix).
