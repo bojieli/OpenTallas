@@ -132,3 +132,34 @@ def test_cli_guard_and_resolver(tmp_path, capsys):
     d = abstract(tmp_path, {"clk_t3": ("M7", TERM)})
     r = DT.tap_terminal_resolver(Plan(), d, {"ta": "sta"})
     assert r("pa").endswith("sta.lef") and DT.tap_terminal_resolver(Plan(), d, {"ta": "nope"})("pa") is None
+
+
+def _write_kit_src():
+    import ast, pathlib
+    tree = ast.parse(pathlib.Path(DT.__file__).read_text())
+    return next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "write_kit")
+
+
+def test_write_kit_wires_the_hook_before_the_clock_stage_and_records_the_move():
+    """AST, as #761: write_kit must (1) set TAP_TERMINAL_LEF / TAP_STUB_OBS from the resolvers, inside `if TAP_STUB_ON_TERMINAL`,
+    BEFORE _kit_stage("clock tree"), and (2) store meta["tap_stub_moved"] = tap_stub_record() under the same flag"""
+    import ast
+    fn = _write_kit_src()
+    sets, stage_line, rec = {}, None, None
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Subscript):
+            t = n.targets[0]
+            if isinstance(t.slice, ast.Constant) and isinstance(n.value, ast.Call):
+                f = n.value.func
+                if t.slice.value in ("TAP_TERMINAL_LEF", "TAP_STUB_OBS") and isinstance(t.value, ast.Call) and getattr(t.value.func, "id", "") == "globals":
+                    sets[t.slice.value] = (n.lineno, getattr(f, "id", None))
+                if t.slice.value == "tap_stub_moved" and getattr(f, "id", None) == "tap_stub_record":
+                    rec = n.lineno
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_kit_stage" and n.args and getattr(n.args[0], "value", None) == "clock tree":
+            stage_line = n.lineno
+    assert sets.get("TAP_TERMINAL_LEF", (0, 0))[1] == "tap_terminal_resolver", sets
+    assert sets.get("TAP_STUB_OBS", (0, 0))[1] == "tap_stub_obs_resolver", sets
+    assert stage_line and all(l < stage_line for l, _ in sets.values()), (sets, stage_line)
+    assert rec and rec > stage_line, (rec, stage_line)
+    guarded = [n for n in ast.walk(fn) if isinstance(n, ast.If) and getattr(n.test, "id", "") == "TAP_STUB_ON_TERMINAL"]
+    assert len(guarded) >= 2
