@@ -44,3 +44,6 @@ Several bound unrouted arm rows per unit keyed by (unit, kit path, macro_place s
 
 ## PR R (plan gate RESETID) - #611, branch toolfix-r-1221, head 255a53f87afb
 plan_gate_pre runs the generator reset-identity solve (shared gen_phys.bound_reset_identity); FAIL on mismatch naming the first changed relay; WARN when no bind OUT. 11 tests, 15 mutations RED. Not merged.
+
+## PLATEAU-ALLOW - #612, branch toolfix-l-1221, head d74b896dc3c7
+Per-arm PLATEAU-ALLOW.json honoured for the DRT-PLATEAU rise rule only; ALLOWED row in CANCEL-DESIGN-FAIL; replay uses the same judge. 26 tests, 22 mutations RED. Not merged.
