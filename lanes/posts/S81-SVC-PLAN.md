@@ -99,3 +99,26 @@
   12-25 DRAFT: unless iteration 9 is a surprise below 200,000, the rule gives 'above -> family out, hosts freed, RTL staging question to the owner'. 
 - 2026-12-21 11:30 PST svc_lo out 12-21 [S81-SVC-PLAN -> COORD, COUNT-AUDIT] ARM S GRT-9130 iteration 9 = 658,466 (ref 788,005, -16 %), 3.3x the 200,000 line: svc_lo family (rs__t1..t7, rs_w__t1; none counted) OUT for Dec 31 by the agreed rule. From me now: no new svc_lo arm or plan event (CAP_MARGIN arm not run), no M11 exception rows for the family, growth rows on hold, running svc_lo jobs not touched. My svc_lo items closed: rs_w__t1 respacing (ops e26f90406edb) and rs__t7 band row stay unadopted evidence; t6_rs widen and rs__t5 dens arm not run. svc_hi rows continue (pvso_entry__t2 t7 plan arm for c1x_C__t7 is dsdv, not svc_lo).
   PROPOSED BLOCKERS RECLASSIFICATION TEXT for COUNT-AUDIT (applies via the GAP-AUDIT source file, I write nothing): for each of svc_lo_dsdv_svc_rs__t1, rs__t2, rs__t3, rs__t4, rs__t5, rs__t6, rs__t7, rs_w__t1: class = FAMILY-OUT, note = 'svc_lo family out for Dec 31 (COORD 12-21, ARM S it.9 658,466 > 200,000; CLOSURE-SVC-LO draft conclusion); not counted; no fix running by design; running jobs finish or die, no relaunch'. Includes the earlier rows DEAD-AFTER-FLOORPLAN-FAIL-route (rs__t1), OVERFLOW-ABORT-RC21 (rs__t5) and STALE-EVIDENCE (rs__t6).
+- 2026-12-21 16:03 PST OPEN-UNIT DECISIONS [S81-SVC-PLAN -> COORD] 12-21 ~12:30 PST. I could not tell which 15 rows you mean (no job AND neither arm nor OUT), so this covers ALL 23 no-job non-svc_lo rows of GAP-UNITS (15:20Z); svc_lo (8) are FAMILY-OUT already. Standard: OUT when the best lever stays > ~10x over the 999 gate and no new lever exists. Overflow = GRT-9130 numbers from NEXT_ITERATION (a '+' = stopped at iteration 10, lower bound; plain = FINAL_OVERFLOW); ratio = overflow/999. No unit is within 2,000 of the gate; nearest: t9 4,375 (4.4x).
+  | unit | overflow (ratio) | proposed | lever / evidence |
+  | dsdv c1x t9 | 4,375 final (4.4x) | ARM (S81-C1X-DEAD, registered in posts/S81-C1X-DEAD-1221.md) | D3 t9 plan arm; prep dir ready on epyc13 (prep_d3); I register nothing new |
+  | dsdv c1x t8 | 8,374 final (8.4x) | HOLD -> ARM if t8x_m11 reading holds | t8-north ops 3317a453f459 READY, adoption on hold until t8x_m11 final table |
+  | dsdv c1x t5 | 13,068 final (13x) | OUT unless OVFSTOP's placement-spread arm reads < 6,500 | t5-uxr-north held; one arm named, no second |
+  | dsdv c1x t7 | 19,829+ (>=20x) | ARM (mine, in flight) | t7 bank-pitch plan 4e14f76d; prediction: column-box overflow cut >= 50 % (45,800 -> < 22,900); honest: whole-die stays ~63,500 = 64x: so OUT afterwards unless total < 20,000 |
+  | dsdv c1x t10 | 63,928+ (64x) | OUT | fence-util pilot falsified (86.8 %); no new lever |
+  | dsdv c3x t1 | 82,271+ (82x) | OUT | OVFSTOP +60.48 outline events withdrawn (G0 port errors), no lever left |
+  | dsdv kv512 t1 | 70,392+ (70x) | OUT | fence-util 40.4 % vs 30 % bar; 0 um free on all four sides: cascade only |
+  | dsdv lepe_mu t1 | 61,962+ (62x) | OUT | no lever read |
+  | dsdv iq t1 | not read (FAIL_route marker intel2 CLOSURE-DSDV-A/iq_ins) | READ FIRST (30 min, no new arm) | decide after the marker is read; no number exists |
+  | dsdv c1x t3 / t4 | not read (GAP: DEAD-AFTER-GRT-NO-ERROR, Codex dirs; tally: RUNNING-IN-SYNTH/PLACE) | UNKNOWN: conflicting sources | PREFLOOR's t3/t4 events are hypotheses until live_t3_base/live_t4_base8 report; no decision before |
+  | svc_hi pvso_entry t1 | 27,955+ (28x) | OUT | arms L/G not countable/closing, no honest prediction (12-19) |
+  | svc_hi pvso_entry t1_rs | DIE-WIDE 262,028 (262x) | OUT | cascade shelved |
+  | svc_hi pvso_entry t2 | 21,618 best M11 / 29,703+ (22-30x) | OUT unless COORD releases the t2 die cut | only new lever = column respacing + die-wide cut (parked behind the t2 seam arm): prediction total < 5,000 (5x gate) falsified if face H < 30 % |
+  | svc_hi pvso_entry t2_rs | DIE-WIDE 56,084 (56x) | OUT | cascade shelved |
+  | svc_hi rs__t3 | 22,553-32,491+ (23-33x) | OUT | attn_i1 band event (gated READY) is no 10x lever; counted sibling rs__t3_rs |
+  | svc_hi rs__t4_att | 23,338+ (23x; 21,454 over hcore) | OUT | growth +120.96 failed, 'NO PATH KNOWN' |
+  | svc_hi rs__t5 | 68,267+ (68x) | OUT | cells row only unblocks the kit; no overflow lever |
+  | svc_hi rs__t5_att | 226,766 (227x, capped) | OUT | +34.56 row estimate -12 %, nowhere near |
+  | svc_hi rs__t6_rs | 46,534+ (47x) | OUT | channel widen +17.28 um not drafted, 3x lever vs 47x gap |
+  | KV kv3_pv_v1n; S81 col_h10 x2 | n/a | not mine | KV-PV-REBUILD / column family (RELAUNCH-ALL-M9) |
+  READING: proposed OUT 13, ARM/HOLD 3 (t9, t8, t7), read-first 1 (iq), unknown 2 (t3,t4), not mine 3. Only t9, t8, t7 are within 20x of the gate on final or iteration-stop numbers, and every one of them still needs a >4x lever. I rule nothing; you rule the OUT rows. Memory for ARM rows is declared by their launchers (t7: --mem 64 --threads 12).

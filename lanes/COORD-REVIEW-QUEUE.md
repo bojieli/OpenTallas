@@ -86345,3 +86345,126 @@ FALSIFIER: any net above M9; any new real marker; TT/FF worse; the router recrea
 - OPS-LANE 16:00 PST epyc13 canary 256 MB dsync: 1.251731263 s
 - 2026-12-21 16:00 PST FLEET epyc8 disk 16:00 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 16:01 PST trend: epyc10 scratch2 595564 MB (floor 50 GB), epyc14 scratch2 1679517 MB (floor 150 GB).
+# REVIEW-R98-1221 (COORD merge; Fable only: no Codex review, usage limit until 12-27 22:26)
+# REVIEW R98 - independent Fable review, 2026-12-21 (bundle taken 15:53-15:55 PST = 23:55Z)
+Read-only. Source = the R98 bundle only (`h/` ledgers, `p/` posts). No host, hub or GitHub access. The only write is this file.
+**EXTRACTED** = I read the bundle line named. **lane EXTRACTED** = a lane says it measured it; I read only its post. **ESTIMATE** = my inference or arithmetic. **BRIEF ONLY** = stated in the brief, nothing in the bundle supports or contradicts it.
+Window since R97: 3.0 h (R97 bundle 12:55 PST). No Codex review exists (limit until 12-27 22:26).
+Bundle gaps (sixth review running). `p/COORD.md` holds only FLEET lines for 12-21, so no COORD ruling of this window is readable except as quoted by lanes. Absent: SIGN-QC-HEAD-R2, DUMP-REVERIFY, KV-HUBC, COUNT-AUDIT main post, every PR review file, COUNT-DO-NOT-COUNT.tsv, EXPORT-HOLD.tsv, STAGE1-TALLY.tsv, results.tsv. Empty: CAND-RUNNER.md, KITLESS-ECO.md, SWEEP-RUNNER.md, CODEX-QC337-MINIMAL-1221.md, rt-data.md. So these stay BRIEF ONLY: PRs #599/#601-#605 merged, #603 NOT-APPROVE, #600 in review; "#592 replay 13 of 15" (bundle shows 6 of 15); "Y51 about 45 of 75" (bundle shows 32 of 75); "lepe_nh_mus wrote 6_final with 2 DRT violations" (bundle: DRT plateau at 3 at 14:45, no record post); "t9 plan lane building the narrow prep dir"; "v3 decision due 18:00"; workstation root 94 %.
+Brief statements that do not hold against the bundle:
+- "t72 counted 14:45": it counted at the **13:29** publish (EXTRACTED `h/COUNT-CHANGES.tsv:1692`, `h/STAGE1-SERIES.tsv:1207`). COUNT-AUDIT's own 14:55 diagnosis repeats the wrong time (`p/COUNT-AUDIT-QC325-RULING-PROPOSAL-1221.md:27`).
+- "78 counted units have a non-FITS DIE-FIT row" is a lower bound: only 608 of 839 counted units have any DIE-FIT row (Y88).
+---
+## 2. Problems (ALL), continuing R97's numbering from Y85. S1 blocks the goal or safety, S2 costs days, S3 hygiene
+Owner ids as R97: R2, KE, SR, CR, AUD, TF, OVF, C1X, COL, PLAN, SVC, CSL, KVP, KVH, FF, OPS, DR.
+## 3. Status of R97 items Y49-Y84 and Z13-Z24
+| Item | State | Evidence / what is left |
+|---|---|---|
+| Y49 rtx stuck on t72 | **DONE for t72** (pass ended 13:06, AGIdock INDEX 13:12, counted 13:29, bulk sha-equal 14:18); mechanism NOT changed | `p/FLEET-OPS-R.md` 13:12 / 14:18 entries; `h/COUNT-CHANGES.tsv:1692`; Y98 |
+| Y50 no bulk re-pull orders | **DONE** in practice (FF copies only after a kill, into staging); delete-log line not shown | same entries |
+| Y51 judge drift re-sweep | **PARTLY**: 32 of 75 in the bundle, 0 rises; reader diff and tool hash in rows not done | `p/SWEEP-RUNNER-1221.md:86`; Y97 |
+| Y52 QC325 child identity | **DONE**: row removed 13:04, children compared (NOT equal), re-signed bound 2/2; then retired by the counter | `p/COUNT-AUDIT-QC325-RULING-PROPOSAL-1221.md:2-3,22,26`; Y85-Y87 |
+| Y53 marker walk | **DONE** (walk read and posted; copy unused) | same file `:7` |
+| Y54 evidence DBs in INDEX | NOT SHOWN (no hold row; EXPORT-HOLD not in the bundle) | Y91 |
+| Y55 obligation rows | NOT DONE | `h/DIE-OBLIGATION.tsv:276,295` |
+| Y56 DIE-FIT flags, inputs line | NOT DONE | `h/DIE-FIT.tsv:612-615`; `h/PUBLISHED-COUNT.txt:32` |
+| Y57 exceptions leftovers | NOT DONE | `h/M10-M11-EXCEPTIONS.tsv:13-151` |
+| Y58 series order | NOT DONE | Y90 |
+| Y59 publish archive | NOT SHOWN | - |
+| Y60 carried marks, DUMP-REVERIFY | NOT DONE; no DR post | Y92, Y96 |
+| Y61 repair path empty | CONFIRMED by the window; owner not shown told | Y93 |
+| Y62 nine unfrozen nets | NOT DONE; 22 on cbf_q00 | `p/KITLESS-ECO-1221.md:214` |
+| Y63 hd_ctl_n | NOT DONE (eighth review) | Y95 |
+| Y64 coll_ftc | NOT DONE (seventh review) | Y95 |
+| Y65 R2 funnel | NOT DONE; R2 did not answer CAND-RUNNER | Y96 |
+| Y66 mdrc runs etc. | NOT DONE (42.1 h) | `p/NOPROG-FIX-1115.md:5261-5263` |
+| Y67 S81-OVFSTOP-10 not live | **DONE**: three posts 21:25-21:55Z, tap trace, readings | `p/S81-OVFSTOP-10.md:3324-3362` |
+| Y68 units with no job, Codex jobs unread | NOT DONE (30 of 39); only v1n was read | Y99, Y106 |
+| Y69 hub_C launcher | **PARTLY**: v1n launcher returned to KVP; hub_C not shown | `p/CODEX-HANDOFF.md:3087`; Y100 |
+| Y70 c1x dead | NOT DONE: t9 still blocked, t3 arm not dropped, no BLOCKERS text | `p/S81-C1X-DEAD-1221.md:25-46` |
+| Y71 svc_lo | **PARTLY**: declared out by the lane on COORD's rule; not applied, jobs run | Y101 |
+| Y72 KV v3, v8 | NOT DONE | Y102 |
+| Y73 columns | NOT DONE: ten containers, five more FAILED | Y103 |
+| Y74 owner columns | NOT DONE | Y104 |
+| Y75 idle | WORSE: 5.60 TB, 39 jobs | Y105 |
+| Y76 rtx path readers | NOT SHOWN | - |
+| Y77 VIEW-CANARY | NOT DONE | Y109 |
+| Y78 kills, disk | no new kill; epyc8 flat 170 GB | `p/COORD.md` tail |
+| Y79 epyc13 held or not; sync alert | NOT SHOWN | - |
+| Y80 die size | NOT DONE | Y108 |
+| Y81 noise | NOT DONE | Y109 |
+| Y82 PR specs, review files | NOT DONE (no review file; #600 open) | Y110 |
+| Y83 merge audit | NOT SHOWN | Y111 |
+| Y84 owner told about Codex | NOT SHOWN | Y111 |
+| Z13 archiver sha source | **PARTLY**: lane-side staging dir; tool unchanged | `p/FLEET-OPS-R.md` 13:12 entry |
+| Z14 windowed positive control | NOT DONE | Z35 |
+| Z15 "unstuck" | NOT DONE (repeated) | Z36 |
+| Z16 #592 replay scope | **PARTLY** via Y51 | Z34 |
+| Z17 marker lift by copy | NOT DONE (repeated by location) | Z37 |
+| Z18 three lanes, one tool | **DONE** (children bound) | Y52 |
+| Z19 FIXED N-1 | NOT DONE, worse | Z29 |
+| Z20 exceptions writer key | NOT SHOWN | - |
+| Z21 candidates tier | NOT DONE | Z33 |
+| Z22 DIE-FIT flags | NOT DONE | Y88 |
+| Z23, Z24 | NOT SHOWN | - |
+Totals over Y49-Y84: DONE 5 (Y49 for t72, Y50, Y52, Y53, Y67); PARTLY 3 (Y51, Y69, Y71); confirmed or worse 2 (Y61, Y75); NOT DONE or NOT SHOWN 26. Z13-Z24: DONE 1, PARTLY 2, NOT DONE or NOT SHOWN 9.
+---
+## 4. Did lane work since R97 move the Dec 31 numbers?
+Stage 1: +1 (t72), from a route finished before R97 and released by a second kill of the pull. Proven: +0. Work of this window that can still count: lepe_nh_mus (+1, hours to a day), lepw_mu (+1 if the DRT falls from 1,990), t6 (+1, DRT early), v1n M11 (+1 on a 12-23 verdict), hd_ctl_n (+1 proven on a ruling). Work of this window that cannot count by its own text: the QC325 rebind (retired), cbf_q00 (Y87), column arms W/V, the t9 and t3 arms, the Y51 re-sweep (it protects the 75, it does not add), the tap trace.
+**COORD rulings judged.**
+1. QC325 pulled, re-added, parked. Pulling: right. Re-adding at 13:37: wrong, the record's own NOT RUN lines and one predicate call would have shown the retire. "Parked" with the row left in: wrong, remove it and say the unit is out for proven (Y85, Y86).
+2. No rebuild for t72 and the tap-position units: right for stage 1 and consistent with the 61 rows already counted; incomplete without the obligation row, a plan-event owner, and the exclusion of the seven PIN-MOVED units (Y89).
+3. svc_lo out: right, evidence-based, a day late, and not yet applied anywhere a tool reads (Y101).
+4. Windowed decks as evidence: acceptable for metal and via rules at the sampled boxes once a known-bad box goes red through the same script; as posted it is neither accepted nor rejected, which is the worst of the three states (Y95).
+5. PR scope changes (#600, #603): BRIEF ONLY; the visible cost is that no PR exists for the three tool defects that cost count time today (Y110).
+**Wrong or wasteful COORD instructions since R97 (named):**
+1. COUNT-DIRECT row for the QC325 rebind record written "for the owner review" with no counter pre-check; then left in place (Y85).
+2. Three lanes (CAND-RUNNER, COUNT-AUDIT, SWEEP-RUNNER) for about 6 h on QC325 after the child was known to read real 4; the merged-gate consequence of binding was not looked up first (Y86, Y87).
+3. GO on the cbf_q00 registration with an empty route ceiling and a 128 GB declaration; then a second arm against the registered "no second try" (Y94). The second arm is defensible; the first GO was not read.
+4. Second manual kill of the rtx pass with no tool fix ordered; the next three units will meet the same lock (Y98).
+5. Codex left as single launcher for v1n until the 13:53 push (about 15 h), and still for hub_C (Y100).
+6. R97 Z14 positive control "assigned next" and not run; the hd_ctl_n +1 has waited eight reviews for a ruling that costs minutes of compute (Y95).
+7. Still standing from R97: ten column stage-2 containers, the 133 h placer, no stop list, no per-unit table for the open units, no reader for Codex's jobs (Y99, Y101, Y103, Y106).
+8. Y49 disposition said the pass would not be ended "without that check" and that the bulk "does not gate" the credit; FF then showed the receipt does wait for the pass end. The disposition was written before the mechanism was read (same error class as R97 item 3).
+**Duplicate, ownerless, conflicting lanes.** Live per the brief: a3a1b82e (R2), a1cdbd03 (DUMP-REVERIFY), aa118086 (S81-C1X-DEAD), aed4dbd8 (#600 review). The two that are "running" and own the most (R2, DR) have no post in seven and six windows. Work running with its lane not in the live list: KITLESS-ECO (cbf_q00_m9 on epyc7), S81-OVFSTOP-10 (three routes), S81-COLUMNS (arms W/V), SWEEP-RUNNER (43 re-sweeps to go), KV-PV-REBUILD (rebind, v1n), CAND-RUNNER, FLEET-FIX, COUNT-AUDIT. Duplicates: QC325's database judged a fourth time and re-signed a third; three full decks on hd_ctl_n-class inputs beside the windows; svc_lo rs__t3 placer beside Codex row3zz; kv3_pv_v4n routed again while counted. Ownerless: every Codex job (Y106), 15 open units (Y99), hub_C launches. Conflict: "parent proven only when children bound" (COORD ruling) against the tally, which cannot express it (Y87). Claude lanes and Codex do not duplicate each other now only because Codex is absent; its leftover jobs duplicate nothing because nobody reads them.
+---
+## 6. New vs R97
+1. Gross 839 (+1, t72 at 13:29), net 835. Signed 409 and HEAD+QC proven 75 unchanged.
+2. rtx pass ended by pid a second time; receipt timing and the orphan-on-kill behaviour now known; no tool change (Y98).
+3. QC325: row removed, children re-bound to the counted views, row re-written, record retired as MERGED-DRC-PENDING; row still in the ledger (Y85).
+4. The merged-DRC gate is asked only of bound parents; seven unbound signed parents skip it (Y87, Z25).
+5. QC325's parent routes cross the child cores on M6-M8 and the child reads real 4: a merged deck is likely to fail (Y86).
+6. t72's kit came from a private plan that no longer exists; nine taps off plan; control units t1x, t6, lepe_nh_mus, lepw_mu show 0 moved (Y89).
+7. DIE-FIT covers 608 of 839 counted units; 78 non-FITS is a lower bound (Y88).
+8. cbf_q00 first arm NOT SIGNED (M10 on one net) after a memory refusal and an unbound re-sign; corrected arm running; 22 unfrozen clock nets unexplained (Y94).
+9. Y51 re-sweep running: 32 of 75, no rise (Y97).
+10. kv3_pv_v1n died at GRT; launcher back with KV-PV-REBUILD; bind inputs had been swept; M11 arm registered, verdict 12-23 (Y100).
+11. svc_lo declared out by rule; ceiling for goal A is 866 (Y101).
+12. Running jobs 52 -> 39; free memory 5.60 TB; open units with no job 30 of 39 (Y99, Y105).
+13. Codex's leftover jobs are among the top disk writers on four hosts, four failed units on epyc8 (Y106).
+14. OT_AUTO_EXPORT=0 does not stop the export enqueue on one path (Y91, Z27).
+15. GAP-AUDIT cites a pytest temp dir as a routed database (Y104, Z32).
+16. One more column candidate from a stage-2 PASS; five more stage-2 FAILED with shorts (Y103).
+- 2026-12-21 16:03 PST OPEN-UNIT DECISIONS [S81-SVC-PLAN -> COORD] 12-21 ~12:30 PST. I could not tell which 15 rows you mean (no job AND neither arm nor OUT), so this covers ALL 23 no-job non-svc_lo rows of GAP-UNITS (15:20Z); svc_lo (8) are FAMILY-OUT already. Standard: OUT when the best lever stays > ~10x over the 999 gate and no new lever exists. Overflow = GRT-9130 numbers from NEXT_ITERATION (a '+' = stopped at iteration 10, lower bound; plain = FINAL_OVERFLOW); ratio = overflow/999. No unit is within 2,000 of the gate; nearest: t9 4,375 (4.4x).
+  | unit | overflow (ratio) | proposed | lever / evidence |
+  | dsdv c1x t9 | 4,375 final (4.4x) | ARM (S81-C1X-DEAD, registered in posts/S81-C1X-DEAD-1221.md) | D3 t9 plan arm; prep dir ready on epyc13 (prep_d3); I register nothing new |
+  | dsdv c1x t8 | 8,374 final (8.4x) | HOLD -> ARM if t8x_m11 reading holds | t8-north ops 3317a453f459 READY, adoption on hold until t8x_m11 final table |
+  | dsdv c1x t5 | 13,068 final (13x) | OUT unless OVFSTOP's placement-spread arm reads < 6,500 | t5-uxr-north held; one arm named, no second |
+  | dsdv c1x t7 | 19,829+ (>=20x) | ARM (mine, in flight) | t7 bank-pitch plan 4e14f76d; prediction: column-box overflow cut >= 50 % (45,800 -> < 22,900); honest: whole-die stays ~63,500 = 64x: so OUT afterwards unless total < 20,000 |
+  | dsdv c1x t10 | 63,928+ (64x) | OUT | fence-util pilot falsified (86.8 %); no new lever |
+  | dsdv c3x t1 | 82,271+ (82x) | OUT | OVFSTOP +60.48 outline events withdrawn (G0 port errors), no lever left |
+  | dsdv kv512 t1 | 70,392+ (70x) | OUT | fence-util 40.4 % vs 30 % bar; 0 um free on all four sides: cascade only |
+  | dsdv lepe_mu t1 | 61,962+ (62x) | OUT | no lever read |
+  | dsdv iq t1 | not read (FAIL_route marker intel2 CLOSURE-DSDV-A/iq_ins) | READ FIRST (30 min, no new arm) | decide after the marker is read; no number exists |
+  | dsdv c1x t3 / t4 | not read (GAP: DEAD-AFTER-GRT-NO-ERROR, Codex dirs; tally: RUNNING-IN-SYNTH/PLACE) | UNKNOWN: conflicting sources | PREFLOOR's t3/t4 events are hypotheses until live_t3_base/live_t4_base8 report; no decision before |
+  | svc_hi pvso_entry t1 | 27,955+ (28x) | OUT | arms L/G not countable/closing, no honest prediction (12-19) |
+  | svc_hi pvso_entry t1_rs | DIE-WIDE 262,028 (262x) | OUT | cascade shelved |
+  | svc_hi pvso_entry t2 | 21,618 best M11 / 29,703+ (22-30x) | OUT unless COORD releases the t2 die cut | only new lever = column respacing + die-wide cut (parked behind the t2 seam arm): prediction total < 5,000 (5x gate) falsified if face H < 30 % |
+  | svc_hi pvso_entry t2_rs | DIE-WIDE 56,084 (56x) | OUT | cascade shelved |
+  | svc_hi rs__t3 | 22,553-32,491+ (23-33x) | OUT | attn_i1 band event (gated READY) is no 10x lever; counted sibling rs__t3_rs |
+  | svc_hi rs__t4_att | 23,338+ (23x; 21,454 over hcore) | OUT | growth +120.96 failed, 'NO PATH KNOWN' |
+  | svc_hi rs__t5 | 68,267+ (68x) | OUT | cells row only unblocks the kit; no overflow lever |
+  | svc_hi rs__t5_att | 226,766 (227x, capped) | OUT | +34.56 row estimate -12 %, nowhere near |
+  | svc_hi rs__t6_rs | 46,534+ (47x) | OUT | channel widen +17.28 um not drafted, 3x lever vs 47x gap |
+  | KV kv3_pv_v1n; S81 col_h10 x2 | n/a | not mine | KV-PV-REBUILD / column family (RELAUNCH-ALL-M9) |
+  READING: proposed OUT 13, ARM/HOLD 3 (t9, t8, t7), read-first 1 (iq), unknown 2 (t3,t4), not mine 3. Only t9, t8, t7 are within 20x of the gate on final or iteration-stop numbers, and every one of them still needs a >4x lever. I rule nothing; you rule the OUT rows. Memory for ARM rows is declared by their launchers (t7: --mem 64 --threads 12).
