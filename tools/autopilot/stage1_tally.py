@@ -1005,8 +1005,11 @@ def mdrc_waived_line(rows, lanes):
     """OWNER 12-22 "4. yes.": counted units whose merged-DRC gate passed on a COORD-allowlisted WAIVED row, as their OWN number (never a measured PASS: DRC proven counts measured rows only).
     -> a text line ending in a newline, empty when there is none"""
     import merged_drc_gate as G
-    db = {f[0] for f in G.waived_rows(Path(lanes) / "MERGED-DRC.tsv")}
-    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["signed"] == "yes" and r.get("odb_sha256") in db]
+    waived = G.waived_rows(Path(lanes) / "MERGED-DRC.tsv")
+    db, rec = {f[0] for f in waived}, {f[1] for f in waived if len(f[1]) >= 12}
+    # the counter's gate credits a waiver by database sha OR record id (the same identity a measured PASS has), so the line keys on both
+    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["signed"] == "yes"
+           and (r.get("odb_sha256") in db or (len(r.get("record") or "") >= 12 and any(w.startswith(r["record"]) or r["record"].startswith(w) for w in rec)))]
     if not hit:
         return ""
     by = ", ".join("%s %d" % (s, sum(r["die"] == s for r in hit)) for _, s in DIES[:4] if any(r["die"] == s for r in hit))

@@ -118,51 +118,81 @@ WAIVER_ALLOW = "lanes/MDRC-WAIVER-ALLOW.tsv"
 _OWNER_REF = re.compile(r"^OWNER \d\d-\d\d\b")
 
 
-def load_waiver_allow(path):
-    """-> {odb sha256: (unit, coord_ref, registered_by, record_sha12)} of the valid lines of the COORD-issued allowlist; a missing or unreadable file allows nothing"""
+DIRECT = "lanes/COUNT-DIRECT.tsv"
+DIRECT_FLAG = "+direct"
+
+
+def parse_waiver_allow(lines):
+    """-> {odb sha256: (unit, coord_ref, registered_by, record_sha12, direct_flag)} of the valid lines (iterable of text lines) of the COORD-issued allowlist.  The optional 6th column
+    `+direct` (exactly) says COORD accepts this database without a COUNT-DIRECT row (see waived_in_force); the FIRST valid line of a database wins"""
     out = {}
-    try:
-        with open(path) as fh:
-            for line in fh:
-                f = [x.strip() for x in line.rstrip("\n").split("\t")]
-                if line.startswith("#") or len(f) < 5:
-                    continue
-                if re.fullmatch(r"[0-9a-f]{64}", f[0]) and f[1] and _OWNER_REF.match(f[2]) and len(f[3]) >= 3 and re.fullmatch(r"[0-9a-f]{12}", f[4]):
-                    out[f[0]] = (f[1], f[2], f[3], f[4])
-    except OSError:
-        pass
+    for line in lines:
+        f = [x.strip() for x in line.rstrip("\n").split("\t")]
+        if line.startswith("#") or len(f) < 5:
+            continue
+        if re.fullmatch(r"[0-9a-f]{64}", f[0]) and f[1] and _OWNER_REF.match(f[2]) and len(f[3]) >= 3 and re.fullmatch(r"[0-9a-f]{12}", f[4]) and f[0] not in out:
+            out[f[0]] = (f[1], f[2], f[3], f[4], len(f) > 5 and f[5] == DIRECT_FLAG)
     return out
 
 
-def waived_rows(verdicts_path, allow_path=None):
-    """-> [row] of the WAIVED rows that are in force: the LATEST of {PASS, FAIL, LANDING-FAIL, WAIVED} of the database is that WAIVED row, the database is on the allowlist and the row's
-    record sha starts with the allowlist's record_sha12"""
-    allow = load_waiver_allow(allow_path or os.path.join(os.path.dirname(str(verdicts_path)), os.path.basename(WAIVER_ALLOW)))
+def load_waiver_allow(path):
+    """-> the parsed allowlist (parse_waiver_allow) of the file at `path`; a missing or unreadable file allows nothing"""
+    try:
+        with open(path) as fh:
+            return parse_waiver_allow(fh)
+    except OSError:
+        return {}
+
+
+def direct_ids(path):
+    """-> {first 12 hex of every 12+ hex token} of lanes/COUNT-DIRECT.tsv (a row is `host <tab> signoff.json path`, comment columns allowed): the ids a COUNT-DIRECT row names.
+    A missing file names none (fail closed)"""
+    try:
+        text = open(path).read()
+    except OSError:
+        return set()
+    return {m[:12] for ln in text.splitlines() if not ln.startswith("#") for m in re.findall(r"[0-9a-f]{12,64}", ln)}
+
+
+def waived_in_force(rows, allow, direct=None):
+    """-> [row] of the WAIVED rows in force in `rows`: the LATEST of {PASS, FAIL, LANDING-FAIL, WAIVED} of the database is that WAIVED row, the database is on the allowlist, the row's
+    record sha starts with the allowlist's record_sha12, and (COORD 12-22, QC325 b46255cf0c0a) -- when `direct` is a set -- the database's INDEX record has a COUNT-DIRECT row (its
+    record id or database id, 12 hex, is named in lanes/COUNT-DIRECT.tsv) unless the allowlist line carries `+direct`.  direct=None skips that test (the measurement queue)"""
     last = {}
-    for f in _rows(verdicts_path):
+    for f in rows:
         if f[0] and f[5] in ("PASS", "FAIL", "LANDING-FAIL", WAIVED):
             last[f[0]] = f
     out = []
     for odb, f in last.items():
         a = allow.get(odb)
-        if f[5] == WAIVED and a and (f[1] or "").startswith(a[3]):
-            out.append(f)
+        if f[5] != WAIVED or not a or not (f[1] or "").startswith(a[3]):
+            continue
+        if direct is not None and not a[4] and not ({(f[1] or "")[:12], odb[:12]} & direct):
+            continue
+        out.append(f)
     return out
 
 
-def load_waived(verdicts_path, allow_path=None):
+def waived_rows(verdicts_path, allow_path=None, direct_path=None):
+    """-> [row] of the WAIVED rows in force (waived_in_force) of the verdicts ledger, the allowlist and the COUNT-DIRECT ledger beside it"""
+    d = os.path.dirname(str(verdicts_path))
+    allow = load_waiver_allow(allow_path or os.path.join(d, os.path.basename(WAIVER_ALLOW)))
+    return waived_in_force(_rows(verdicts_path), allow, direct_ids(direct_path or os.path.join(d, os.path.basename(DIRECT))))
+
+
+def load_waived(verdicts_path, allow_path=None, direct_path=None):
     """-> set of identities (odb sha, record sha, host:signoff_dir/) of the waived rows in force (see waived_rows)"""
     out = set()
-    for f in waived_rows(verdicts_path, allow_path):
+    for f in waived_rows(verdicts_path, allow_path, direct_path):
         out.update(x for x in (f[0], f[1]) if x)
         if ":" in f[2]:
             out.add(f[2].rstrip("/") + "/")
     return out
 
 
-def load_gate_passed(verdicts_path, allow_path=None):
+def load_gate_passed(verdicts_path, allow_path=None, direct_path=None):
     """what the counter's GATE accepts: measured PASS identities plus the waived rows in force.  DRC proven and every measuring reader use load_passed instead"""
-    return load_passed(verdicts_path) | load_waived(verdicts_path, allow_path)
+    return load_passed(verdicts_path) | load_waived(verdicts_path, allow_path, direct_path)
 
 
 # ECO-SHORT 12-05 (COORD decision): a HOLD row is written beside ONE copy of a record (host:dir/), and a scan copy of the same record
