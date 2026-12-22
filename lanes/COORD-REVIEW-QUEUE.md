@@ -98210,3 +98210,17 @@ intel3: ok
   AUTO-EXPORT s81/dsdv_gunit_l1f_bf (spool epyc9:/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsdv_gunit_l1f_bf/so_U/signoff.json) RTX-FULL-AGI-META s81/dsdv_gunit_l1f_bf__ax_5a662c5027__re37f5c651b (full record rtx-pro, metadata+display AGIdock), ODB sha 5a662c50270a, record e37f5c651bc3, TT -0.01 FF -42.2 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-22 13:09 PST FLEET ALERT epyc8 scratch2 free 147 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 13:09 PST 12:05 hourly: signed any plan 641 | current 501 (was 641/503 at 11:05; +0/-2). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 81 + 6t HBM 90 + 4t. Deferred head:1,kv:3,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
+- 2026-12-22 13:09 PST WAITER w8 EVENT 21:09:02Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=preflight 202 grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=preflight_rou grt=0 fails=0
+  8c8
+  < M-T7b chain=4 stage=preflight 202 grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=preflight_rou grt=0 fails=0
+  10c10
+  < M-W1 chain=3 stage= grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=src_manifest grt=0 fails=0
