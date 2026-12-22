@@ -229,3 +229,38 @@ def test_no_row_without_a_readable_hold_list(env):
         CH.run(NOW, lambda: 0, lambda: 0)
     assert "COUNT-DO-NOT-COUNT.tsv" in str(e.value)
     assert rows(env) == []
+
+
+# ---- <coord>/lanes/lanes/MERGED-DRC.tsv (REVIEW-637-638 item 5): the hold release read a path that does not exist
+HOLD_KEY = "epyc9:/srv/x/unit_q00/signoff/"
+
+
+def _hold_coord(tmp_path, verdict):
+    lanes = tmp_path / "lanes"
+    lanes.mkdir(parents=True)
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("%s\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC] merged-layout DRC FAIL\t2026-12-22\n" % HOLD_KEY)
+    if verdict:
+        (lanes / "MERGED-DRC.tsv").write_text("%s\t%s\t%s\tQC\tunit_q00\t%s\tx\t2026-12-22\n" % ("b" * 64, "c" * 64, HOLD_KEY, verdict))
+    return tmp_path
+
+
+INDEX_ROW = "\t".join(["qwen_compute", "unit_q00", "t", "c" * 64, "/d", "", "1", "b" * 64, "", "/m/x", "ARCHIVED-BOTH", "AUTO-EXPORT-1118 epyc9:/srv/x/unit_q00/signoff/signoff.json x"])
+
+
+def test_a_latest_pass_releases_a_merged_drc_hold_through_the_real_ledger_path(tmp_path, monkeypatch):
+    monkeypatch.setattr(CH, "verified_sources", lambda coord: {})
+    held = lambda name, verdict: CH.dnc_held_units(_hold_coord(tmp_path / name, verdict), [INDEX_ROW], ledger=tmp_path / "none.json")
+    assert held("a", None) == {"c" * 64}                                               # no verdict row: the hold holds the record
+    assert held("b", "PASS") == set()                                                  # the LATEST verdict is PASS: released
+    assert held("c", "FAIL") == {"c" * 64}                                             # a FAIL does not release it
+
+
+def test_stop_rows_drops_a_hold_whose_latest_verdict_is_pass(tmp_path):
+    for name, verdict, held in (("a", None, True), ("b", "PASS", False), ("c", "FAIL", True)):
+        rev, hold = CH.stop_rows(_hold_coord(tmp_path / name, verdict))
+        assert (HOLD_KEY in hold) is held, (name, hold)
+
+
+def test_no_reader_builds_the_ledger_path_twice():
+    src = (Path(__file__).resolve().parent / "count_hourly.py").read_text()
+    assert '"lanes" / merged_drc_gate.VERDICTS' not in src and "'lanes' / merged_drc_gate.VERDICTS" not in src

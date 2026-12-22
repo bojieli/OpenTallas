@@ -155,7 +155,7 @@ def dnc_held_units(coord, index_lines, ledger=None):
     holds = []
     controls = {}
     releases = verified_sources(coord)
-    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
+    sup = merged_drc_gate.superseded_holds(Path(coord) / merged_drc_gate.VERDICTS)      # VERDICTS already is "lanes/MERGED-DRC.tsv": it was read from <coord>/lanes/lanes/..., which never exists, so no hold was ever released
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
@@ -449,7 +449,7 @@ def stop_rows(coord):
                 rev.append((f[1], f[2]))
     except OSError:
         pass
-    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
+    sup = merged_drc_gate.superseded_holds(Path(coord) / merged_drc_gate.VERDICTS)      # VERDICTS already is "lanes/MERGED-DRC.tsv": it was read from <coord>/lanes/lanes/..., which never exists, so no hold was ever released
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
