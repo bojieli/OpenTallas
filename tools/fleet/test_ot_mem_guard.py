@@ -28,8 +28,8 @@ def so(sub, mb):
 
 
 def test_hd_spn_case_is_lowered_by_size():
-    mem, msg = G.check(rb(300), 136, env={}, table=T)       # 300 MB: measured peak 26.5 -> suggestion 32; 136 > 48
-    assert mem == 32 and msg.startswith("MEM-GUARD") and "lowered to 32" in msg and "threads are not considered" in msg
+    mem, msg = G.check(rb(300), 136, env={}, table=T)       # 300 MB: peak 26.52 -> max(1.2x = 32, peak + 8 = 35) = 35; 136 > 52
+    assert mem == 35 and msg.startswith("MEM-GUARD") and "lowered to 35" in msg and "threads are not considered" in msg
 
 
 def test_size_table_never_below_measured_peak_of_that_size():
@@ -40,7 +40,7 @@ def test_size_table_never_below_measured_peak_of_that_size():
 
 
 def test_request_within_1p5x_is_kept_and_below_peak_warns():
-    assert G.check(rb(300), 48, env={}, table=T) == (48, "")
+    assert G.check(rb(300), 52, env={}, table=T) == (52, "")
     mem, msg = G.check(rb(1500), 20, env={}, table=T)
     assert mem == 20 and msg.startswith("MEM-WARN") and "below the measured peak" in msg
 
@@ -89,16 +89,44 @@ def test_chain_and_unknown_wrapper_are_never_lowered_only_warned():
 
 
 def test_signoff_and_drc_truth_use_database_size_and_range():
-    # inside the measured range: lowered by size (signoff run 300 MB peak 13.23 -> 16)
+    # inside the measured range: lowered by size (signoff run 300 MB peak 13.23 -> max(16, 22) = 22)
     mem, msg = G.check(so("run", 300), 192, env={}, table=T)
-    assert mem == 16 and "MEM-GUARD" in msg
-    assert G.check(dt(800), 150, env={}, table=T)[0] == 42                      # 34.32 x 1.2
+    assert mem == 22 and "MEM-GUARD" in msg
+    assert G.check(dt(800), 150, env={}, table=T)[0] == 43                      # peak 34.32 + 8
     assert G.check(so("stage2", 1800), 250, env={}, table=T)[0] == 72           # 59.58 x 1.2
     # above the largest measured size / below the smallest / size unknown: NO lowering, a warning
     for cmd, mem0 in ((so("run", 2600), 192), (dt(3000), 150), (dt(100), 150), (so("stage2", 500), 250),
                       (["python3", "signoff.py", "run", "--kit", "/nonexistent"], 192)):
         mem, msg = G.check(cmd, mem0, env={}, table=T)
         assert mem == mem0 and msg.startswith("MEM-WARN") and "outside the measured range" in msg, cmd
+
+
+def kit_with(*mbs):
+    d = pathlib.Path(tempfile.mkdtemp())
+    for i, mb in enumerate(mbs):
+        (d / ("r%d" % i)).mkdir()
+        f = d / ("r%d" % i) / "6_final.odb"; f.write_bytes(b""); os.truncate(f, int(mb * 1e6))
+    return str(d)
+
+
+def test_largest_database_not_the_first_and_mixed_sizes_only_warn():
+    k1 = kit_with(300)                                              # one database in the kit: its size
+    assert G.check(["python3", "signoff.py", "run", "--kit", k1], 192, env={}, table=T)[0] == 22
+    k2 = kit_with(300, 1900)                                        # the reviewer's case: unclear which is used -> NOT lowered
+    assert G.db_mb(["--kit", k2])[0] > 1800 and G.db_mb(["--kit", k2])[1] is True
+    mem, msg = G.check(["python3", "signoff.py", "run", "--kit", k2], 192, env={}, table=T)
+    assert mem == 192 and msg.startswith("MEM-WARN") and "unclear" in msg
+    mem, msg = G.check(["python3", "signoff.py", "run", "--kit", k2], 60, env={}, table=T)      # below the peak of the LARGEST (69 GB)
+    assert mem == 60 and msg.startswith("MEM-WARN") and "below the measured peak" in msg
+    mem, msg = G.check(["python3", "route_bind.py", "check", "--odb", odb(300), "--kit", k2], 136, env={}, table=T)
+    assert mem == 136 and "unclear" in msg
+    assert G.check(["python3", "signoff.py", "run", "--kit", kit_with(300, 300)], 192, env={}, table=T)[0] == 22   # equal sizes are not ambiguous
+
+
+def test_suggestion_has_a_margin_of_at_least_8_gb():
+    assert G.suggestion(4.94) == 13 and G.suggestion(13.23) == 22 and G.suggestion(26.52) == 35
+    assert G.suggestion(43.55) == 53 and G.suggestion(100) == 120
+    assert G.check(rb(40), 100, env={}, table=T)[0] == 13           # 40 MB: peak 4.94 -> 13, not 6
 
 
 def test_thin_class_and_missing_table_are_not_lowered():
@@ -126,7 +154,7 @@ def ot_run_stderr(tmp, cmd, mem, extra=None):
 def test_ot_run_really_calls_the_guard(tmp_path):
     """fails when the call in ot-run is removed: the real ot-run prints the MEM-GUARD line for a lowerable request, nothing for a kept one"""
     err = ot_run_stderr(tmp_path, so("run", 300), 192)
-    assert "ot-run: MEM-GUARD: --mem 192 lowered to 16" in err, err[-600:]
+    assert "ot-run: MEM-GUARD: --mem 192 lowered to 22" in err, err[-600:]
     err = ot_run_stderr(tmp_path, ["bash", "-c", "cd /x && python3 signoff.py run --odb %s" % odb(300)], 192)
     assert "MEM-WARN" in err and "NOT lowered" in err and "MEM-GUARD: --mem" not in err
     err = ot_run_stderr(tmp_path, so("run", 300), 192, {"OT_MEM_FORCE": "owner asked"})
