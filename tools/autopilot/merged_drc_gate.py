@@ -97,6 +97,93 @@ def latest_verdicts(rows):
     return last
 
 
+# DECK-ONLY 12-22 (OWNER "treat M4/M5 as deck-only, count them"; COUNT-AUDIT spec, OWNER-RULES entry sha 9d69e56c8245): the min-parallel-run rules M4.S.5 and M5.S.5 (deck line 392) are
+# absent from the tech LEF, so a merged-DRC FAIL made of ONLY those rules does not stop the count.  One constant, one WHOLE-TEXT grammar (the one routed_tier.deck_mark_text applies to
+# COLUMN-DECK rows, copied here because this module is a flat stdlib-only file the hub copies; test_merged_drc_deck_only_1222 pins the two to the same answers): the detail must be
+#   "<N> new markers at hard cores {'<rule>': <n>, ...}" with every rule in DECK_ONLY_RULES, positive counts summing to N,
+#   + the CLEAN landing statement, exactly once, in the form the measuring tool writes since 12-15 (0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal),
+#   + nothing else but known provenance tokens (a date, the tool name, the host ...).
+# Fail closed: a row that does not state the clean landing (an open pin is then not ruled out), states any landing count above 0, names another rule anywhere, or carries ANY unrecognised
+# word or number blocks.  The row stays a FAIL for every measuring reader (it is never a PASS: DRC proven and the marks never read it as one); only the counter's gate / the holds treat it
+# as passed, and the publish counts it as its own class.
+DECK_ONLY_RULES = frozenset({"M4.S.5", "M5.S.5"})
+DECK_CLEAN_LANDING = "landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal"
+_DECK_MARKERS = re.compile(r"\b([0-9]+) new markers at hard cores (\{[^{}]*\})")
+_DECK_PAIR = re.compile(r"'([A-Za-z0-9.\-]+)': ([0-9]+)")
+_DECK_LANDING_COUNTS = (re.compile(r"(\d+) parent shapes? on a macro pin"), re.compile(r"(\d+) macro pins? whose net never reaches"))
+_DECK_DEFECT_WORDS = re.compile(r"short|open|float|connect|resolv|wrong|lvs|mismatch|antenna|missing|error|crash|fail|not run|measured|"
+                                r"withdr|violat|gating|marker|\bnets?\b|\bpins?\b", re.I)
+_DECK_COUNTED_PHRASE = re.compile(r"\b\d+\s+[A-Za-z]")
+_DECK_TOKEN = re.compile(r"[^\s,;:()\[\]{}]+")
+_DECK_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b")
+_DECK_PROVENANCE_WORDS = frozenset((
+    "merged_drc_record.py", "--need-all-cores", "--landing-check", "--rom-only-empty", "run", "rerun", "re-run", "on", "shared", "cache",
+    "local-copy", "stage", "new", "row", "rows", "in", "of", "the", "same", "a", "first-run", "batch", "synced", "from", "no", "and",
+    "after", "retry", "landing.json", "record.json", "lanes/merged-drc.tsv", "lanes/column-deck.tsv", "merged-drc.tsv", "dry", "scenario", "b"))
+_DECK_PROVENANCE_FORMS = (
+    re.compile(r"^col_[a-z0-9_]+$"),
+    re.compile(r"^(?:epyc|intel|gold|ot-gold)\d+$"),
+    re.compile(r"^\d+-master$"),
+    re.compile(r"^\d{1,2}-\d{1,2}$"),
+    re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$"),
+)
+
+
+def _deck_provenance_only(rest):
+    for tok in _DECK_TOKEN.findall(rest):
+        tok = tok.strip(".'\"")
+        if tok and tok.lower() not in _DECK_PROVENANCE_WORDS and not any(rx.match(tok) for rx in _DECK_PROVENANCE_FORMS):
+            return False
+    return True
+
+
+def deck_markers(note):
+    """-> (N, {rule: count}) of the ONE "<N> new markers at hard cores {...}" of a row's detail, or None when there is none, more than one dict, or a dict that is not exactly {'str': int, ...}"""
+    note = str(note or "")
+    found = _DECK_MARKERS.findall(note)
+    if len(found) != 1 or note.count("{") != 1 or note.count("}") != 1:
+        return None
+    body = found[0][1][1:-1]
+    pairs = _DECK_PAIR.findall(body)
+    if not pairs or ", ".join("'%s': %s" % p for p in pairs) != body.strip() or len({k for k, _ in pairs}) != len(pairs):
+        return None
+    d = {k: int(v) for k, v in pairs}
+    if not all(v > 0 for v in d.values()):
+        return None
+    return int(found[0][0]), d
+
+
+def deck_only(detail):
+    """True only for a row detail that the grammar above reads completely: deck rules only, the clean landing stated, no unknown token"""
+    note = str(detail or "")
+    got = deck_markers(note)
+    if not got:
+        return False
+    total, marks = got
+    if total != sum(marks.values()) or not marks or not all(k in DECK_ONLY_RULES for k in marks):
+        return False
+    if note.count(DECK_CLEAN_LANDING) != 1 or any(len(rx.findall(note)) != 1 for rx in _DECK_LANDING_COUNTS):
+        return False
+    rest = _DECK_MARKERS.sub(" ", note).replace(DECK_CLEAN_LANDING, " ")
+    rest = _DECK_DATE.sub(" ", rest)
+    return not (_DECK_DEFECT_WORDS.search(rest) or _DECK_COUNTED_PHRASE.search(rest) or not _deck_provenance_only(rest))
+
+
+def deck_only_rows(rows):
+    """-> [row] of the databases whose LATEST decisive verdict is a FAIL (never a LANDING-FAIL) that is deck_only"""
+    return [f for f in latest_verdicts(rows).values() if f[5] == "FAIL" and deck_only(" ".join(f[6:]))]
+
+
+def load_deck_only(path):
+    """-> set of identities (odb sha, record sha, host:signoff_dir/) of the deck-only FAIL rows (see deck_only_rows)"""
+    out = set()
+    for f in deck_only_rows(_rows(path)):
+        out.update(x for x in (f[0], f[1]) if x)
+        if ":" in f[2]:
+            out.add(f[2].rstrip("/") + "/")
+    return out
+
+
 def load_passed(path):
     """-> set of identities (odb sha, record sha, host:signoff_dir/) whose LATEST decisive verdict is PASS"""
     out = set()
@@ -191,8 +278,8 @@ def load_waived(verdicts_path, allow_path=None, direct_path=None):
 
 
 def load_gate_passed(verdicts_path, allow_path=None, direct_path=None):
-    """what the counter's GATE accepts: measured PASS identities plus the waived rows in force.  DRC proven and every measuring reader use load_passed instead"""
-    return load_passed(verdicts_path) | load_waived(verdicts_path, allow_path, direct_path)
+    """what the counter's GATE accepts: measured PASS identities plus the waived rows in force plus the deck-only FAIL rows (DECK_ONLY_RULES).  DRC proven and every measuring reader use load_passed instead"""
+    return load_passed(verdicts_path) | load_waived(verdicts_path, allow_path, direct_path) | load_deck_only(verdicts_path)
 
 
 # ECO-SHORT 12-05 (COORD decision): a HOLD row is written beside ONE copy of a record (host:dir/), and a scan copy of the same record
@@ -324,7 +411,7 @@ def superseded_holds(path):
     latest = latest_verdicts(rows)
     by_key = {}
     for f in latest.values():
-        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append(f[5])
+        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append("PASS" if f[5] == "FAIL" and deck_only(" ".join(f[6:])) else f[5])     # DECK-ONLY: a deck-only FAIL holds nothing
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
@@ -351,7 +438,7 @@ def index_held_by_key(dnc_path, verdicts_path):
     out = {k: set() for k in keys}
     for odb, f in latest_verdicts(rows).items():
         k = hold_key(f[2], f[3], f[4])
-        if f[5] in ("FAIL", "LANDING-FAIL") and k in out:      # DECK-MARK 12-15: a landing short / open is measured too
+        if f[5] in ("FAIL", "LANDING-FAIL") and k in out and not (f[5] == "FAIL" and deck_only(" ".join(f[6:]))):      # DECK-MARK 12-15: a landing short / open is measured too; DECK-ONLY: a deck-only FAIL holds nothing
             out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
     return out
 
