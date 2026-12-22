@@ -7689,3 +7689,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-22 12:30 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 105.580500436 s (samples 101.716464522,105.580500436,186.899924346, io PSI avg10/avg60 26.18 27.42) at 20:24Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 12:40 PST DISK-WARN intel2 /srv/opentallas-scratch: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-22 12:40 PST DISK-WARN epyc9 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-22 12:41 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 47 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
