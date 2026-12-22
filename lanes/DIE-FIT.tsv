@@ -633,3 +633,8 @@ KV	kv3_hgi_v6	yes	no	18fc8c9601e4	FITS	0	0	0	plan ports vs pin dump (die_fit_row
 HEAD	hd_turn_a	yes	yes	4a981d6631ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 KV	kv3_hgi_v7	yes	no	57f831116cf6	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_st_turn	yes	yes	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+S81	ot_s81sl_leaf__t26	yes	no	ebb81c9c6efc	STRAP-OR-TAP-POSITION	0	0	0	clk_t10[0],clk_t14[0],clk_t18[0],clk_t36[0] strap/tap-moved 6 | fresh sha-checked dump 70a46a662150 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t37	yes	no	2181cf1b5bc1	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t59[0],clk_c1[0],clk_c4[0] strap/tap-moved 14 | fresh sha-checked dump b09c48f361df (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t56	yes	no	8edab3c04255	STRAP-OR-TAP-POSITION	0	0	0	clk_t7[0],clk_t11[0],clk_t39[0],clk_c0[0] strap/tap-moved 11 | fresh sha-checked dump 08b626d5fb39 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	0b1241897b41	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1] | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	no	0b1241897b41	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
