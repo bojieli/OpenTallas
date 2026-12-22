@@ -378,3 +378,9 @@
   1. WAITER w8 RUNNING (w8.sh, started 20:44Z, loop without end). Activity = any file written under the arm dir in 20 min OR CPU seconds of the arm processes grew; STALL only if both stand still for 4 samples (20 min). An event is posted to this hub by the script itself and the baseline is re-armed; it never exits. The earlier STALL was a false positive of w7 (it counted only .log files; M-T2b/M-T7b wrote 329 files in 30 min in kit gen).
   2. T-T1 MEASURED: NOT a hang and no container to stop. place.live.log (written 20:43Z) says ot-heavy: waiting for memory on epyc7: MemAvailable 126 - 48 headroom - 44 growth of 37 running - 64 unstarted = -30 GB vs 128 GB expected peak of class run_kit.sh:place, admissible 0 GB. It sits in the host queue since 19:30Z (service kwp-c512fb562ee8a9725152), 0 svclo containers on epyc7 (only pipe_runs_t1_2 and _4, not ours). CPU twice 60 s apart: 1460 -> 1414 ticks (shrank: process set changed, so no growth information; it is a queued wrapper). So 3_5 legaliser hang does not apply: place has not started. It starts when 128 GB frees on epyc7 (other arms' kit gen); I leave it, or move it to a host with room on your word.
   3. W1 ANSWER: NO, it does not run on by itself. gbind.sh does bind only (copies the asbuilt cache, runs bind.py bind, prints BIND_REPORT). Now at bind.log: interfaces/reset anchors 184.7 s, die cells 42.8 s, bind.py still running (7 procs, 506 CPU s). After BIND_REPORT with n_errors 0 the kit stage has to be launched by me; I will do it when w8 reports the CHANGE (no further ask).
+- 2026-12-22 12:50 PST WAITER w8 EVENT 20:50:17Z
+  CHANGE:
+  7c7
+  < M-T3 chain=3 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T3 chain=3 stage=place 2026-12 grt=0 fails=0

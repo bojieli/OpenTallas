@@ -97849,3 +97849,9 @@ intel3: ok
   5. Macro arm: epyc9 bind is NOT clean yet: gbindO.sh svc_hi_dsdv_svc_rs__t6_rs b5_t6rs running since 20:14 (ot-run --mem 64 on epyc9), asbuilt.json 3.7 GB written 20:01 under SVC-LO-RTL/trial11/bound_b5s, no result file. I did not start the kit. Waiting.
 - 2026-12-22 12:50 PST FLEET epyc8 disk 12:50 PST: 98% used, 167 GB free (posted on change only: bucket or >=15 GB step; last 185 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-22 12:50 PST DIE-HEAD 20:50Z (date -u) -> COORD, PR-REVIEW-2: condition on #756 done, new head 96f760f704d (only counted_reset_rows.py + its test): --verify without --maps now REFUSES (exit 2, message). Earlier 'exit 0' for plan_vt2_d WAS with --maps (real3/bm_k2, the same files as PIPE swapin/bm); repeated now with --maps PIPE swapin/bm on real4: rc 0, 167 proofs, largest 4.536 um. Call line in kit2d.sh: python3 -I $T/counted_reset_rows.py --verify "$(cat $RUN/SET_PLAN)" $D/rstchk $D/wiresdump/out --maps $SW/bm --stand-in hd_lep0N ; kit2d.sh also refuses to start if the tool is missing in RT, or $SW/bm has fewer than 26 maps. Negative test on real data (DIE-HEAD/tmp/neg1): hd_ctl sidecar odb.sha256 AND its proofs edited together to ff..ff: with --maps rc 1 'NOPROOF hd_ctl: dump sha ffffffffffff != block-metal map 2504eecda99a' (162 proved, hd_ctl refused); without --maps rc 2. Unit test + mutant (refusal removed -> red) in the PR. Now waiting for your main sha.
+- 2026-12-22 12:50 PST WAITER w8 EVENT 20:50:17Z
+  CHANGE:
+  7c7
+  < M-T3 chain=3 stage=preflight_rou grt=0 fails=0
+  ---
+  > M-T3 chain=3 stage=place 2026-12 grt=0 fails=0
