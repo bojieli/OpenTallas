@@ -119,3 +119,41 @@ def test_bank_fields_of_a_real_bank_and_of_an_empty_one():
 
 def test_the_proposal_rows_are_built_with_bank_fields():
     assert "**bank_fields(sl, len(tp))" in Path(RB.__file__).read_text()
+
+
+# ---- REVIEW-PR619-620 F2 / F3
+def two_station_plan(banks=None):
+    p = copy.deepcopy(EX)
+    for s in p["partition_types"]["mid"]["ft_slots"]:
+        s["stations"] = 2
+        s["width"] = 2
+        if banks is not None:
+            s["bit_sites_um"] = copy.deepcopy(banks)
+            s["bit_site_cell_um"] = [0.054, 0.27]
+    p["latency"]["lanes"] = gen.latency_table(schema.Plan(p))
+    return p
+
+
+def test_f2_a_slot_with_a_non_empty_bank_still_takes_the_exact_bank_path_in_plan_lane():
+    free = PR.run(two_station_plan())[2]["lanes"]["x"]
+    assert free["status"] == "fixed" and free["exact"] == []                           # no bank: stations are added and respaced
+    banked = PR.run(two_station_plan([[[1296.0, 410.0], [1296.054, 410.0]]]))[2]["lanes"]["x"]
+    assert banked["status"] != "fixed" or banked["exact"] != []                      # a real bank constrains the lane (here: blocked); `exact = set()` made it identical to `free`
+
+
+def test_f3_no_single_add_helps_the_fallback_never_adds_to_an_empty_bank_crossing(monkeypatch):
+    P = schema.Plan(two_station_plan())
+    lane = PR.Lane(P, "x")
+    longest = max(range(len(lane.cross)), key=lambda c: (lane.cross[c]["hi"] - lane.cross[c]["lo"]) / lane.cross[c]["k"])
+    seen = []
+
+    def stuck(cross, ks, D, lim, clear):
+        seen.append(list(ks))
+        return 500.0, [0.0] * sum(ks)                                                 # always over the limit; no single add lowers it
+
+    monkeypatch.setattr(PR, "_solve", stuck)
+    monkeypatch.setattr(PR, "bank_classes", lambda P_, cross: (set(), {longest}))     # the longest crossing is an empty-bank slot
+    res = PR.plan_lane(P, lane, 405.0, True, {})
+    assert res["status"] == "unresolved"
+    assert all(k[longest] == seen[0][longest] for k in seen)                          # never grew
+    assert any(k[1 - longest] > seen[0][1 - longest] for k in seen)                   # the other crossing took the adds
