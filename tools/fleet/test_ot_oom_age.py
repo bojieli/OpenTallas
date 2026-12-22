@@ -50,6 +50,22 @@ class Credit(unittest.TestCase):
         self.assertEqual(M.item_key("dpkit-col_h9_r0_p2__t1__cl0045af7b__pve183b536-760500"), "dpkit-col_h9_r0_p2__t1__cl0045af7b__pve183b536")
         self.assertIsNone(M.item_key(None))
 
+    def test_item_key_strips_the_stage2_insert_suffix_too(self):
+        self.assertEqual(M.item_key("prd-s2eco-dp_col_h9_r1__t1_x-4242-ins"), "prd-s2eco-dp_col_h9_r1__t1_x")
+        self.assertEqual(M.item_key("prd-s2eco-dp_col_h9_r1__t1_x-4242"), "prd-s2eco-dp_col_h9_r1__t1_x")
+        self.assertEqual(M.item_key("dpkit-a-12-ins-5"), "dpkit-a-12-ins")                       # only a trailing -<pid>[-ins]
+
+    def test_the_insert_container_owner_is_found_like_the_route_containers(self):
+        ins = "prd-s2eco-dp_x-4242-ins"
+        orig = (M.container_id, M.plan_ancestor)
+        try:
+            M.container_id = lambda pid: "cid1"
+            M.plan_ancestor = lambda p, plans: False
+            for name, want in ((ins, True), ("prd-s2eco-dp_x-4242", True), ("dpkit-a-4242-lec", True), ("prd-s2eco-dp_x-4242-insx", False), ("prd-s2eco-dp_x-4243-ins", False)):
+                self.assertEqual(M.container_owner_in("1", {"cid1": name}, {"4242"}), want, name)
+        finally:
+            M.container_id, M.plan_ancestor = orig
+
     def test_resubmitted_job_keeps_the_age_of_its_first_attempt(self):
         first, now = {}, 100000.0
         self.assertEqual(M.credited_age(first, "job", 7200, now), 7200)              # first attempt: 2 h old
