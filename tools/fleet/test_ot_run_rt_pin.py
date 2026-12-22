@@ -45,17 +45,51 @@ def test_caller_pin_is_passed_through_unchanged(tmp_path, monkeypatch):
     assert m.rt_pin_line(r.stderr.strip(), "t1") == (str(pin), "caller")
 
 
-def test_caller_pin_missing_on_this_host_falls_back_to_the_host_rt(tmp_path, monkeypatch):
-    """12-22 row_gate: a pin of an rt that has not arrived on the job host is not passed on; the host's rt/current is pinned and the line says so"""
-    m = load()
-    (tmp_path / "aaaa11112222" / "tools").mkdir(parents=True)
-    (tmp_path / "current").symlink_to(tmp_path / "aaaa11112222")
-    m.RT_PIN_ROOTS = (str(tmp_path),)
-    monkeypatch.setenv("OT_TOOLSTALE_RT", str(tmp_path / "93dbd9a5e38e"))
+def _host(tmp_path, m):
+    """a fake job host: rt roots <tmp>/scratch2/rt and <tmp>/scratch3/rt-data, current -> aaaa11112222 under scratch2"""
+    r2, r3 = tmp_path / "scratch2" / "rt", tmp_path / "scratch3" / "rt"
+    (r2 / "aaaa11112222" / "tools").mkdir(parents=True)
+    (r2 / "current").symlink_to(r2 / "aaaa11112222")
+    (r2 / "a7d1f9b649e8" / "tools").mkdir(parents=True)               # the pinned sha lives under scratch2 on this host
+    m.RT_PIN_ROOTS = (str(r2), str(r3))
+    return r2, r3
+
+
+def test_pin_given_under_another_root_resolves_to_the_same_sha_not_to_current(tmp_path, monkeypatch):
+    """PR-REVIEW #719 harmful case: epyc7 holds a7d1f9b649e8 under scratch2, the caller named the scratch3 form: the SAME rt is used, never rt/current"""
+    m = load(); r2, r3 = _host(tmp_path, m)
+    monkeypatch.setenv("OT_TOOLSTALE_RT", str(r3) + "-data/a7d1f9b649e8")
     r = _sh(m.rt_pin_sh("t1"))
-    want = str((tmp_path / "aaaa11112222").resolve())
-    assert f"CHILD={want}" in r.stdout and "OT_RUN_RTPIN-MISSING t1" in r.stderr and "not on this host" in r.stderr
-    assert [m.rt_pin_line(l, "t1") for l in r.stderr.splitlines()] == [None, (want, "current")]
+    assert f"CHILD={r2}/a7d1f9b649e8" in r.stdout and r.returncode == 0
+    assert m.rt_pin_line(r.stderr.strip(), "t1") == (f"{r2}/a7d1f9b649e8", "caller-root")
+
+
+def test_pin_found_nowhere_stops_the_unit_with_its_own_exit_code(tmp_path, monkeypatch):
+    m = load(); _host(tmp_path, m)
+    monkeypatch.setenv("OT_TOOLSTALE_RT", str(tmp_path / "scratch3" / "rt" / "93dbd9a5e38e"))
+    monkeypatch.delenv("OT_RUN_RT_FALLBACK", raising=False)
+    r = subprocess.run(["bash", "-c", m.rt_pin_sh("t1") + "echo AFTER-PIN"], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
+    assert r.returncode == m.RT_PIN_EXIT == 97 and "AFTER-PIN" not in r.stdout          # the command after the pin never runs
+    assert "OT_RUN_RTPIN-NOTFOUND t1" in r.stderr and "93dbd9a5e38e" in r.stderr and "OT_RUN_RTPIN t1" not in r.stderr
+    assert "aaaa11112222" not in r.stdout + r.stderr                                    # rt/current was NOT substituted
+
+
+def test_current_only_with_the_explicit_switch_and_the_record_names_both(tmp_path, monkeypatch):
+    m = load(); r2, r3 = _host(tmp_path, m)
+    pin = str(tmp_path / "scratch3" / "rt" / "93dbd9a5e38e")
+    monkeypatch.setenv("OT_TOOLSTALE_RT", pin)
+    monkeypatch.setenv("OT_RUN_RT_FALLBACK", "current")
+    r = _sh(m.rt_pin_sh("t1"))
+    want = str((r2 / "aaaa11112222").resolve())
+    assert r.returncode == 0 and f"CHILD={want}" in r.stdout
+    assert f"OT_RUN_RTPIN-FALLBACK t1 requested={pin} used={want}" in r.stderr
+    monkeypatch.setenv("OT_RUN_RT_FALLBACK", "yes")                                     # anything but 'current' is not the switch
+    assert _sh(m.rt_pin_sh("t1")).returncode == m.RT_PIN_EXIT
+
+
+def test_client_turns_the_lines_into_a_refusal_and_a_status_record():
+    s = (HERE / "ot-run").read_text()
+    assert 'state["refused"] = (f"the pinned rt' in s and "RT_PIN_EXIT" in s and 'rt_pin_requested=_req' in s
 
 
 def test_no_rt_leaves_it_unset_and_never_fails(tmp_path):
