@@ -924,7 +924,8 @@ def test_unmeasured_record_never_closes(tmp_path):
 
 def test_route_script_blocks_spots_only_for_its_own_route():
     tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
-    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.rindex("write_db $out/hei_routed.odb")
+    # the route's own removal statement (the CKPT-BLOCKS procs above the route also name dbObstruction_destroy: test_hei_ckpt_blocks.py)
+    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }") < tcl.rindex("write_db $out/hei_routed.odb")
 
 
 def _nodb_line():

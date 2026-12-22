@@ -11,6 +11,78 @@ proc ot_hei_check_supply {net} {
     error "OT_HEI_ROUTE refusing to reroute supply net $name"
   }
 }
+# CKPT-BLOCKS (HEAD-REBUILD 12-22): hei_grt.odb is written while the temporary route blocks (OT_HEI_BLOCK_TSV / OT_HEI_BLOCK_DIR) are in
+# the database, and the resume path wrote hei_routed.odb without removing them (measured, hd_lep0N i0_setup resumed with --die-spots:
+# 628 spots x 9 layers = 5652 obstructions left, REFUSED "pg_obstructions_left input 381553 output 387205" after a finished route).
+# The checkpoint now names its temporary rects beside it (hei_blocks.tsv: "#base_obs N", then "layer x0 y0 x1 y1" dbu rows) and the
+# resume removes exactly those, one obstruction per row; a checkpoint without the file gets the rows from this run's own block inputs.
+proc ot_hei_obs_key {o} {
+  set bb [$o getBBox]
+  return "[[$bb getTechLayer] getName] [$bb xMin] [$bb yMin] [$bb xMax] [$bb yMax]"
+}
+proc ot_hei_blocks_save {path base_obs blocks} {
+  set fh [open $path w]
+  puts $fh "#base_obs $base_obs"
+  foreach o $blocks { puts $fh [ot_hei_obs_key $o] }
+  close $fh
+}
+proc ot_hei_blocks_load {path} {
+  # -> {base_obs rects}; base_obs "" when the file does not carry it
+  set base ""; set rects {}
+  set fh [open $path r]
+  foreach ln [split [read $fh] \n] {
+    if {[regexp {^#base_obs ([0-9]+)$} $ln -> base]} continue
+    if {[string trim $ln] eq ""} continue
+    if {![regexp {^\S+ -?[0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+$} $ln]} { close $fh; error "OT_HEI_ROUTE unreadable row in $path: $ln" }
+    lappend rects $ln
+  }
+  close $fh
+  return [list $base $rects]
+}
+proc ot_hei_block_rects {dbu} {
+  # the temporary block rects this run's OT_HEI_BLOCK_TSV (on OT_HEI_BLOCK_LAYERS) and OT_HEI_BLOCK_DIR name, as "layer x0 y0 x1 y1" dbu rows
+  # (the same rows, rounding and order as the obstructions the route lays below)
+  set rects {}
+  if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
+    set layers [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
+    set fh [open $::env(OT_HEI_BLOCK_TSV) r]
+    foreach ln [split [read $fh] \n] {
+      if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+      lassign $ln bx0 by0 bx1 by1
+      foreach bl $layers { lappend rects "$bl [expr {int(round($bx0 * $dbu))}] [expr {int(round($by0 * $dbu))}] [expr {int(round($bx1 * $dbu))}] [expr {int(round($by1 * $dbu))}]" }
+    }
+    close $fh
+  }
+  if {[info exists ::env(OT_HEI_BLOCK_DIR)] && $::env(OT_HEI_BLOCK_DIR) ne ""} {
+    if {![file isdirectory $::env(OT_HEI_BLOCK_DIR)]} { error "OT_HEI_ROUTE OT_HEI_BLOCK_DIR $::env(OT_HEI_BLOCK_DIR) is not a directory" }
+    foreach f [lsort [glob -nocomplain -directory $::env(OT_HEI_BLOCK_DIR) block_M*.tsv]] {
+      if {![regexp {^block_(M[0-9]+)\.tsv$} [file tail $f] -> bl]} continue
+      set fh [open $f r]
+      foreach ln [split [read $fh] \n] {
+        if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+        lassign $ln bx0 by0 bx1 by1
+        lappend rects "$bl [expr {int(round($bx0 * $dbu))}] [expr {int(round($by0 * $dbu))}] [expr {int(round($bx1 * $dbu))}] [expr {int(round($by1 * $dbu))}]"
+      }
+      close $fh
+    }
+  }
+  return $rects
+}
+proc ot_hei_blocks_strip {blk rects} {
+  # destroys exactly ONE obstruction per row of rects (an identical permanent obstruction of the base stays); -> the number destroyed.
+  # Fails closed, before anything is destroyed, when a row has no obstruction to take.
+  foreach r $rects { incr want($r) }
+  set kill {}
+  foreach o [$blk getObstructions] {
+    set k [ot_hei_obs_key $o]
+    if {[info exists want($k)] && $want($k) > 0} { incr want($k) -1; lappend kill $o }
+  }
+  set miss 0
+  foreach k [array names want] { incr miss $want($k) }
+  if {$miss} { error "OT_HEI_ROUTE $miss temporary block rect(s) of the checkpoint are not in its database: nothing removed" }
+  foreach o $kill { odb::dbObstruction_destroy $o }
+  return [llength $kill]
+}
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
 # STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
 # the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
@@ -81,6 +153,18 @@ if {$resume} {
   }
   ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
   if {$hei_fz} { ot_fz_thaw }
+  # CKPT-BLOCKS: the checkpoint database still holds the temporary block rects of the run that wrote it; they leave before the final write
+  set hei_ck [file join [file dirname $input] hei_blocks.tsv]
+  if {[file exists $hei_ck]} {
+    lassign [ot_hei_blocks_load $hei_ck] hei_ck_base hei_ck_rects
+  } else {
+    set hei_ck_base ""
+    set hei_ck_rects [ot_hei_block_rects [$blk getDbUnitsPerMicron]]
+  }
+  set hei_ck_n [ot_hei_blocks_strip $blk $hei_ck_rects]
+  set hei_left [llength [$blk getObstructions]]
+  puts "OT_HEI_ROUTE resume removed $hei_ck_n temporary block rect(s) of the checkpoint ([expr {[file exists $hei_ck] ? "hei_blocks.tsv" : "no hei_blocks.tsv: this run's block inputs"}]), obstructions written $hei_left base [expr {$hei_ck_base eq "" ? "not recorded" : $hei_ck_base}]"
+  if {$hei_ck_base ne "" && $hei_left != $hei_ck_base} { error "OT_HEI_ROUTE obstruction count $hei_left != base $hei_ck_base after removing the checkpoint's temporary block rects" }
   write_db $out/hei_routed.odb
   puts "OT_HEI_ROUTE_DONE nets [llength $resumed_nets]"
   exit
@@ -213,6 +297,7 @@ if {$hei_allow > 0} {
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 if {$hei_fz} { ot_fz_after_grt $out }
 write_db $out/hei_grt.odb
+ot_hei_blocks_save $out/hei_blocks.tsv $hei_base_obs $hei_blocks
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
 if {$hei_fz} { ot_fz_thaw }
 foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }
