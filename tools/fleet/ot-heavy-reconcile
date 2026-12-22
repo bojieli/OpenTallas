@@ -977,7 +977,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0, DIE_MAX_WAIT_S=600.0,       # OWNER 10-22 20:10: growth reservation 0 %
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
-                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
+                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_FLAT_S=0.0, LEDGER_FLAT_GB=2.0, LEDGER_CLASS_CAP_N=0.0, LEDGER_STAGE_MAX=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
                 CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
@@ -1960,8 +1960,20 @@ def ledger_charge(now=None, d=None, live=None, avail=None):
         return 0.0, []
     if live is None:
         live = {u: n for u, _r, _c, n in running_units_light()}
+    # COORD 12-22 (RESERVE): LEDGER_CLASS_CAP_N > 0: a class with that many measured runs is charged at most 1.2 x its measured peak, never the whole ask;
+    # LEDGER_FLAT_S > 0: a unit whose use moved by <= LEDGER_FLAT_GB over that many seconds gives its ramp charge back.  Both default OFF (conf per host).
+    cap_of = flat = None
+    if conf("LEDGER_CLASS_CAP_N") > 0:
+        _tab = sizes()
+        def cap_of(cls, _t=_tab, _n=conf("LEDGER_CLASS_CAP_N")):
+            e = _t.get(cls) if cls and cls not in ("?", "cd") else None
+            return math.ceil(1.2 * e["peak_gb"]) if e and e.get("peak_gb", 0) > 0 and capacity_sample_count(cls, e) >= _n else None
+    if conf("LEDGER_FLAT_S") > 0:
+        flat = _AL.FlatTracker(f"{D if d is None else d}/ledger.flat.json", conf("LEDGER_FLAT_S"), conf("LEDGER_FLAT_GB"))
     total, rows = _AL.unramped_gb(ent, now, live, None if conf("LEDGER_ALL") else _AL.DEFAULT_PRIOS,
-                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None)
+                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None, cap_of=cap_of, flat_of=flat)
+    if flat:
+        flat.save(set(live))
     # FLEET-FIX 12-22 (COORD): the ORDINARY entries (not die / plan / bypass) are charged their declared size minus what they hold for LEDGER_RAMP_S
     # whatever they really use: epyc8 10:49Z, 7 visible entries held 0-2 GB and were charged 343 GB with 518 GB available, three gates waited at
     # "29 GB admissible".  Their sum is bounded like the growth of running units (v16 GROWTH_CAP): LEDGER_ORDINARY_CAP_FRAC x MemAvailable.  DEFAULT 0 = OFF (PR-REVIEW #649: a fixed fraction removes the burst bound for jobs that get a scope fast and grow late; a cap needs a bound that grows with the number of unramped entries before any host gets it).

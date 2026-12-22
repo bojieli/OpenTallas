@@ -76,10 +76,12 @@ def read(path, tail=TAIL_BYTES, uid=None):
     return data
 
 
-def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None):
+def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None, cap_of=None, flat_of=None):
     """GB that admitted jobs are still going to take.  entries: parse() result; live: {unit: current_gb} of the running scopes;
     prios: classes that are charged (None = every class); ordinary_min_gb: an ordinary entry declaring at least this much is charged too
-    (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).  Returns (total_gb, [(unit, declared, current, charge)])"""
+    (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).
+    COORD 12-22 (RESERVE): cap_of(cls) -> GB or None: a class with a MEASURED peak is charged at most that (never the whole ask: three a5d jobs asking 128 GB
+    and using 1 GB blocked epyc7); flat_of(unit, cur_gb, now) -> True once the unit's use has been flat for LEDGER_FLAT_S: the ramp charge ends early.  Returns (total_gb, [(unit, declared, current, charge)])"""
     rows, total = [], 0.0
     for u, e in entries.items():
         if prios is not None and e["prio"] not in prios and not (ordinary_min_gb is not None and e["declared"] >= ordinary_min_gb):
@@ -88,7 +90,11 @@ def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordina
             continue
         if u in live:
             cur = float(live[u])
-            c = max(0.0, e["declared"] - cur)
+            dec = e["declared"]
+            cp = cap_of(e["cls"]) if cap_of else None
+            if cp is not None:
+                dec = min(dec, float(cp))
+            c = 0.0 if (flat_of and flat_of(u, cur, now)) else max(0.0, dec - cur)
         elif now - e["ts"] <= grace_s:
             cur, c = 0.0, e["declared"]
         else:
@@ -160,3 +166,41 @@ def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-", ramp=None):
         return (f"[avail={round(avail_gb)} grow={round(grow_gb)} charged_growth={charged} "
                 f"ceil_peak={peak} free={free} ledger={round(ledger_gb)} class={cls}]")
     return "[avail=%d grow=%d ledger=%d class=%s]" % (round(avail_gb), round(grow_gb), round(ledger_gb), cls)
+
+
+class FlatTracker:
+    """use samples per unit (file `path`, JSON {unit: [[t, gb], ...]}): flat(unit, gb, now) is True when the unit has been sampled over the last flat_s seconds
+    and its use moved by at most flat_gb in that time.  flat_s <= 0 = never.  A sample is taken at most every 30 s; unreadable / unwritable state = not flat."""
+    def __init__(self, path, flat_s, flat_gb, live_units=None):
+        self.path, self.flat_s, self.flat_gb, self.live, self.changed = path, float(flat_s), float(flat_gb), live_units, False
+        try:
+            import json
+            self.data = json.load(open(path)) if path and os.path.exists(path) else {}
+        except (OSError, ValueError):
+            self.data = {}
+
+    def __call__(self, unit, gb, now):
+        if self.flat_s <= 0:
+            return False
+        h = [x for x in self.data.get(unit, []) if now - x[0] <= self.flat_s + 120]
+        if not h or now - h[-1][0] >= 30:
+            h.append([now, float(gb)]); self.changed = True
+        self.data[unit] = h
+        old = [x for x in h if now - x[0] >= self.flat_s]
+        if not old or h[0][0] > now - self.flat_s:
+            return False
+        span = [x[1] for x in h if x[0] >= h[0][0]]
+        return max(span) - min(span) <= self.flat_gb
+
+    def save(self, keep):
+        if not self.changed or not self.path:
+            return
+        try:
+            import json
+            self.data = {u: v for u, v in self.data.items() if u in keep}
+            tmp = f"{self.path}.tmp{os.getpid()}"
+            with open(tmp, "w") as f:
+                json.dump(self.data, f)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
