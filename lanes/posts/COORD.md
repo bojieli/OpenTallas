@@ -9772,3 +9772,4 @@
   (5) FINAL GB: KV-PV-STRAP/c5fork freed 72.7 GB (epyc14 df 178.3 -> 251.0, manifest in epyc14 ~/.local/state/delete-manifests/2026-12-22/214349-ot-delete-...c5fork.jsonl.gz). fetch10 on epyc7: ot-delete still running (epyc7 free 359 GB, was 407 before... count follows when it ends).
 - 2026-12-22 14:00 PST FLEET epyc8 disk 14:00 PST: 99% used, 83 GB free (posted on change only: bucket or >=15 GB step; last 105 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-22 14:01 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=23.58 avg60=24.05; load 212.60
+- 2026-12-22 14:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 67, IO pressure full avg10=0.00
