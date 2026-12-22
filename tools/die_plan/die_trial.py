@@ -4699,20 +4699,32 @@ def sink_offsets_model(path, P, ratio=1.0):
 
 
 TREE_FORMS = ("htree", "spine_fishbone", "link_fishbone", "link_htree")
+# schema clock.spine.topology -> die_trial --tree-form values that build that topology (schema enum: htree, fishbone, mesh, link_htree)
+TOPOLOGY_FORMS = {"htree": ("htree",), "link_htree": ("link_htree",), "fishbone": ("spine_fishbone", "link_fishbone"), "mesh": ()}
 
 
 def check_tree_form(P, tree_form, waiver=None):
-    """DIE-QC2 12-22: the plan declares its die clock topology (clock.spine.topology, e.g. QC link_htree with region map + feed; K, DEPTH and
-    sched_lat are planned for exactly that form).  A kit built with another --tree-form is not the plan's die: refuse it unless the pair
-    is waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; the kit then belongs in a TRIAL receipt)."""
-    topo = ((P.clock.get("spine") if isinstance(P.clock, dict) else None) or {}).get("topology")
-    if topo not in TREE_FORMS or topo == tree_form:
+    """DIE-QC2 12-22: the plan declares its die clock topology (clock.spine.topology; QC link_htree with region map + feed: K, DEPTH and
+    sched_lat are planned for exactly that form).  The form the kit builds (the DEFAULT htree included) must be one the topology allows:
+    htree: htree; link_htree: link_htree; fishbone: spine_fishbone, or link_fishbone only when the plan carries clock.spine.region_map AND
+    feed; mesh or an unknown value: none.  A tree of record used directly (--tree-json) replaces the built tree and is not judged here.
+    Anything else is refused unless waived by name (OT_TREE_FORM_WAIVER=<plan topology>:<tree form>[,..]; TRIAL kits only).
+    A plan without clock.spine.topology is not judged."""
+    spine = (P.clock.get("spine") if isinstance(P.clock, dict) else None) or {}
+    topo = spine.get("topology")
+    if topo is None or STAMPED_TREE_JSON:
+        return None
+    ok = TOPOLOGY_FORMS.get(topo, ())
+    if topo == "fishbone" and tree_form == "link_fishbone" and not (spine.get("region_map") and spine.get("feed")):
+        ok = tuple(f for f in ok if f != "link_fishbone")
+    if tree_form in ok:
         return None
     waived = set((waiver if waiver is not None else os.environ.get("OT_TREE_FORM_WAIVER", "")).replace(" ", "").split(","))
     if f"{topo}:{tree_form}" in waived:
         return f"{topo}:{tree_form}"
-    raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (its K / DEPTH / region map / feed are "
-                     f"planned for {topo}); build with --tree-form {topo} or waive by name: OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
+    raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (allowed: {', '.join(ok) or 'none'}; its K / "
+                     f"DEPTH / region map / feed are planned for that form); build with one of them or waive by name: "
+                     f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
 
 
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
