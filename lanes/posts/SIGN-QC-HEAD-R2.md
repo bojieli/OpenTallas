@@ -2189,3 +2189,20 @@ PREDICTION:
   - single-net "own-metal cover 0.00" markers (4): no M2 deck category at the box beyond what its control window also shows.
   - two-net markers (3): may show M2.S.* or M6.S.3/S.4 if the router keep-out coincides with a deck spacing violation; no prediction on which.
 FALSIFIERS (stop, report, no further arm): positive control not red in any unit; a merged GDS whose window is empty of the marker layer at the box (wrong coordinates).
+
+## 2026-12-22 SIGN-QC-HEAD-R2: V4.M5.AUX.2 (rule 423) on a COUNTED HEAD unit, COMPARISON (COORD GO; read-only; NOT a waiver, owner decides the class)
+METHOD: deck rule 423 re-implemented in KLayout Ruby on the DEF of each odb (tech LEF only; V4 and M5 from DEF wiring + special wiring). Script r423def.rb sha256 2b010735fb5e4a1a.
+CALIBRATION: on hd_ctl_n f2a4ca6159c2 it reproduces the deck's window C0 exactly: in (1.661,108.1)-(13.122,118.3), 170 V4 with 152 flagged, the same as asap7.lydrc on merged.gds.
+| unit (db) | status | V4 total | flagged | flagged on 120 nm M5 straps | flagged on signal-width M5 |
+|---|---|---|---|---|---|
+| hd_turn_a 4a981d6631ad (counted, SIGNED, drc_truth real 0) | counted | 292069 | 289484 | 289484 (all 24x24 nm cuts; 76 straps, all 120 nm) | 0 of 2585 |
+| hd_ctl_n f2a4ca6159c2 (credit held) | held | 1556862 | 1545428 | 1545428 (all 24x24; 596 straps, all 120 nm) | 0 of 11434 |
+FINDING:
+  - The counted, signed hd_turn_a carries the same pattern: rule 423 fires on every power-strap V4 (24 nm cut on 120 nm M5) and on no signal V4. hd_ctl_n is the same: every flagged V4 sits on a power strap and none on a signal.
+  - hd_ctl_n differs only in strap count (block size), not in kind.
+  - The pattern comes from the shared HEAD power network (120 nm M5 straps with 24 nm V4), so any unit built on it will carry it. I measured only these two.
+CAVEAT: "clean" here means counted with router drc_truth real 0. No HEAD unit has a passing whole-chip KLayout deck (the full deck stalls at line 162), so no deck-clean HEAD reference exists.
+OWNER CLASS QUESTION (evidence, no waiver assumed): "V4.M5.AUX.2 on power-net V4 (24 nm cut on 120 nm M5 strap) = deck artifact". Signal-net V4.M5.AUX.2 would stay blocking; there are 0 such hits in both units.
+EVIDENCE: epyc14 SIGN-QC-HEAD-R2/r423cmp/hd_turn_a_4a981d.log sha256 928e9988d72aaccd; epyc13 SIGN-QC-HEAD-R2/r423cmp/hd_ctl_n_f2a4ca.log sha256 368d1f5fbd01bb86.
+hd_ctl_n credit stays held.
+R100 Lef58EolKeepOut: 5 units launched 09:30Z on epyc14 (registered above; merged builds admitted).

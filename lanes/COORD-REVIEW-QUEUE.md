@@ -90522,3 +90522,19 @@ FALSIFIERS (stop, report, no further arm): positive control not red in any unit;
 - 2026-12-22 01:30 PST NOTICE [NOPROG-WATCHDOG -> KV-PV-REBUILD] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a3_plan (epyc14 None v3a3_s2_resolve, job 6.3 h): no new non-iteration log line for 6.0 h (cpu idle: hung); last meaningful line 6.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
 - 2026-12-22 01:30 PST NOTICE [NOPROG-WATCHDOG -> S81-COLUMNS-1221] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armV (epyc14 None otrun, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (6/6 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
 - 2026-12-22 01:31 PST DIED [CAND-RUNNER] ot-run oth-ubuntu-930107-1797931209 on civil-redfish: rc=1 after 710 s, ended 09:31:57, log /srv/opentallas-scratch2/claude/CAND-RUNNER/qc325_pg/run.log, cmd: --mem 96 --threads 8 --hosts epyc10 --disk 40 --dir /srv/opentallas-scratch2/claude/CAND-RUNNER/qc325_pg -- env OT_AUTO_EXPORT=0 python3 -I  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: MDRC_RECORD UNVERIFIABLE {"design": "cbx_q10__cl94a12200_h", "why": "no matching co | evidence=./run.log: == merged_drc_record start 2026-12-22T09:20:07Z ./run.log: ot-run: epyc10 admits 594 GB (avail 668, reserve 0, fresh 0, peak 58, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 18/96 running 19 disk 541 GB ./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTAL
+## 2026-12-22 SIGN-QC-HEAD-R2: V4.M5.AUX.2 (rule 423) on a COUNTED HEAD unit, COMPARISON (COORD GO; read-only; NOT a waiver, owner decides the class)
+METHOD: deck rule 423 re-implemented in KLayout Ruby on the DEF of each odb (tech LEF only; V4 and M5 from DEF wiring + special wiring). Script r423def.rb sha256 2b010735fb5e4a1a.
+CALIBRATION: on hd_ctl_n f2a4ca6159c2 it reproduces the deck's window C0 exactly: in (1.661,108.1)-(13.122,118.3), 170 V4 with 152 flagged, the same as asap7.lydrc on merged.gds.
+| unit (db) | status | V4 total | flagged | flagged on 120 nm M5 straps | flagged on signal-width M5 |
+|---|---|---|---|---|---|
+| hd_turn_a 4a981d6631ad (counted, SIGNED, drc_truth real 0) | counted | 292069 | 289484 | 289484 (all 24x24 nm cuts; 76 straps, all 120 nm) | 0 of 2585 |
+| hd_ctl_n f2a4ca6159c2 (credit held) | held | 1556862 | 1545428 | 1545428 (all 24x24; 596 straps, all 120 nm) | 0 of 11434 |
+FINDING:
+  - The counted, signed hd_turn_a carries the same pattern: rule 423 fires on every power-strap V4 (24 nm cut on 120 nm M5) and on no signal V4. hd_ctl_n is the same: every flagged V4 sits on a power strap and none on a signal.
+  - hd_ctl_n differs only in strap count (block size), not in kind.
+  - The pattern comes from the shared HEAD power network (120 nm M5 straps with 24 nm V4), so any unit built on it will carry it. I measured only these two.
+CAVEAT: "clean" here means counted with router drc_truth real 0. No HEAD unit has a passing whole-chip KLayout deck (the full deck stalls at line 162), so no deck-clean HEAD reference exists.
+OWNER CLASS QUESTION (evidence, no waiver assumed): "V4.M5.AUX.2 on power-net V4 (24 nm cut on 120 nm M5 strap) = deck artifact". Signal-net V4.M5.AUX.2 would stay blocking; there are 0 such hits in both units.
+EVIDENCE: epyc14 SIGN-QC-HEAD-R2/r423cmp/hd_turn_a_4a981d.log sha256 928e9988d72aaccd; epyc13 SIGN-QC-HEAD-R2/r423cmp/hd_ctl_n_f2a4ca.log sha256 368d1f5fbd01bb86.
+hd_ctl_n credit stays held.
+R100 Lef58EolKeepOut: 5 units launched 09:30Z on epyc14 (registered above; merged builds admitted).
