@@ -87775,3 +87775,21 @@ Stuck: DRT-1231 root cause; any effect on timing pass; the 10 live stage-2 conta
 - OPS-LANE 19:02 PST epyc13 canary 256 MB dsync: 16.172577257 s
 - 2026-12-21 19:02 PST DIED [S81-SVC-PLAN] ot-run oth-ubuntu-286260-1797908541 on mighty-parakeet: rc=143 after 35 s, ended 03:02:53, log /srv/opentallas-scratch2/claude/S81-SVC-PLAN/ftl_c3x.launch.log, cmd: --mem 32 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SVC-PLAN -- sg ubuntu -c python3 -I /srv/opentallas-scratch2/c | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=S81-SVC-PLAN (ot-heavy-stop, class manual): manual: ft_loop driver bug (used --no-add), fixing and rerunning | evidence=./ftl_c3x.launch.log: ot-run: epyc13 admits 472 GB (avail 531, reserve 0, fresh 0, peak 406.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 51/96 running 50 disk 2046 GB ./ftl_c3x.launch.log: ot-run: -> epyc13 ./ftl_c3x.launch.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-s
 - OPS-LANE 19:03 PST trend: epyc10 scratch2 595330 MB (floor 50 GB), epyc14 scratch2 1660733 MB (floor 150 GB).
+# PLAN-GROWTH-3 (12-22 ~04:00Z) status
+Units: svc_hi_dsdv_svc_rs__t6_rs (svc_15_rs), dsdv_slice_c3x_C__t1 (s_4S_C, MY), dsdv_slice_lepe_mu_C__t1 (s_7N_C), dsdv_slice_kv512_C__t1 (s_3N_C; S81 dsdv slice, NOT KV). Plan of record 33aebeb712b4. Scratch: epyc13 /srv/opentallas-scratch2/claude/PLAN-GROWTH-3/.
+## OVFSTOP-10 events (COORD priority, gated first)
+- ops: row refused ("op add not supported"; ops: handles replace only). Used script: rows (row_addops.py wrappers, add-only, refuse an existing key). Dry apply OK for both.
+- gate2_t6_cp3_halo_keepout and gate2_lepw_mu_gex_keepout running on epyc13 (row_gate, rt dcdb0ae28da3). No verdict yet.
+## Growth pricing (rigid_refloor cut-line specs, die-level rect rows, remap_internal unit, ride_internal for move+grow)
+| unit | x-only +50% | straddlers x / y / both |
+| c3x s_4S_C | +719.04 -> die 33749.76 | 3 / 12 / 15 |
+| lepe_mu s_7N_C | +747.36 | 1 / 17 / 18 |
+| kv512 s_3N_C | +721.44 | 5 / 21 / 26 |
+| t6_rs svc_15_rs | +328.32 | 1 / 12 / 13 |
+- c3x +719.04: 18 lane hops over 405 (up to 1,119 um), 15 unresolved by path_respace, 3 exact_bank_blocked, seal ring IN-KEEPOUT on fE*_p6. Does not gate.
+- c3x +60.48 (east gap, 4.2% unit area): 6 hops over (rt_E2_out_1/2 ~460, four unit__seqhost lanes 416.5). path_respace --no-add: 2 fixed at 0 cycles, 2 exact_bank_blocked (unit__seqhost__s_7S_LP, s_7N_LP, base 404.4 um, +12 um per +60.48; any cut > ~3 um breaks them), 2 needs_add. With adds, the 2 needs_add become unresolved. All four need ft_add_station (+1 cycle each, accepted by COORD). Seal ring: seal_rows.py (S81-SVC-PLAN, epyc9, sha ade4159b37a53852...).
+- t6_rs +328.32: seal ring blocks + 16+ hops over (689-717 um).
+- lepe_mu, kv512: specs only, not priced.
+## PR P (multi-arm unrouted rows) - #610, branch toolfix-q-1221, head 70ba19664c44
+Several bound unrouted arm rows per unit keyed by (unit, kit path, macro_place sha); strike (--kit) and renew per arm; ot_m12_hold.row_key makes the hold decide by the same key. Also T1, N2, N3 (unlimited renewal stated). 66 tests, 19 mutations RED. Not merged; review is COORD's.
+- 2026-12-21 19:05 PST HOST-REPORT 2026-12-21 19:05 | tolera L24.97/112 units0 free174G | loved- L47.09/96 units10 free3510G | outgoi L3.96/96 units18 free182G | renewe L95.62/96 units42 free1231G | civil- L42.27/96 units21 free585G | mighty L50.50/96 units51 free2039G | exact- L12.91/96 units28 free1622G | helped L29.98/112 units19 free278G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
