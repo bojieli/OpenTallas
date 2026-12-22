@@ -525,3 +525,9 @@
   < M-T6 chain=4 stage=geom 2026-12- grt=0 fails=0
   ---
   > M-T6 chain=4 stage=cts 2026-12-2 grt=0 fails=0
+- 2026-12-22 14:20 PST WAITER w8 EVENT 22:20:41Z
+  CHANGE:
+  11c11
+  < M-T4 chain=3 stage= grt=0 fails=0
+  ---
+  > M-T4 chain=6 stage=src_manifest grt=0 fails=0
