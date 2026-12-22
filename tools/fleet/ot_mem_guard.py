@@ -6,8 +6,8 @@ that peaks at 32 GB; many HEAD/QC/KV units waited hours for the reservation).  C
     (peak.py around the program, python -m ...) or an unparsable command is NEVER lowered, it only gets a MEM-WARN;
   * the class table is /var/tmp/ot-heavy/sizes.fleet.json (peak_gb of finished runs, suggest_gb = max(1.25 x peak, peak + 4)); classes route_bind.py:check,
     signoff.py:run, signoff.py:stage# (stage 2), stage#_close.py:run, drc_truth.py, drc_passes.sh, drc_passes_seeded.sh;
-  * route_bind check, signoff run / stage2 and drc_truth use the DATABASE SIZE (--odb, or the 6_final.odb under --kit / --base): measured peak per size,
-    suggestion = 1.2 x that peak; a size unknown or outside the measured range (SIZE_TABLES) gets no lowering, only the warning;
+  * route_bind check, signoff run / stage2 and drc_truth use the DATABASE SIZE (--odb, or the 6_final.odb under --kit / --base; the LARGEST found, and when databases of different sizes are found it only warns): measured peak per size,
+    suggestion = 1.2 x that peak and at least peak + 8 GB; a size unknown or outside the measured range (SIZE_TABLES) gets no lowering, only the warning;
   * a request above 1.5 x the suggestion is lowered to it, one printed line; stage2_close is never lowered below its class peak (growers reach 195 GB);
     a class with fewer than MIN_RUNS finished runs is never lowered; a request below the measured peak only warns;
   * threads are not considered (the message says so); OT_MEM_FORCE=<reason> keeps the lane's number."""
@@ -23,6 +23,7 @@ SIZES_FLEET = "/var/tmp/ot-heavy/sizes.fleet.json"
 FACTOR = 1.5
 MIN_RUNS = 10
 NOTE = "threads are not considered"
+MARGIN_GB = 8
 # (largest database MB, measured peak GB); above the last row the peak scales linearly with the size
 ROUTE_BIND_BY_MB = ((50, 4.94), (200, 17.56), (500, 26.52), (1000, 29.26), (1500, 35.31), (2100, 43.55))
 # classes whose lowering needs the database size: (smallest MB, ((upper MB, peak GB of finished runs up to that size), ...)); outside [smallest, last upper] NO lowering.
@@ -100,25 +101,39 @@ def loose_class(words):
     return next((k for rx, k in LOOSE if re.search(rx, text)), "")
 
 
-def db_mb(words):
-    """database size in MB: --odb, else the 6_final.odb under --kit / --base / --run-dir; None when not found"""
+def db_sizes(words):
+    """sizes in MB of every database named by the command (--odb) or found in the kit (6_final.odb under --kit / --base / --run-dir), all of them"""
     text = " ".join(str(w) for w in words)
-    cands = []
+    cands = set()
     m = re.search(r"--odb[ =](\S+)", text)
     if m:
-        cands.append(m.group(1).strip("'\""))
+        cands.add(m.group(1).strip("'\""))
     for flag in ("--kit", "--base", "--run-dir"):
         m = re.search(flag + r"[ =](\S+)", text)
         if m:
             d = m.group(1).strip("'\"")
             for pat in ("6_final.odb", "*/6_final.odb", "*/*/6_final.odb", "*/*/*/6_final.odb", "results/*/*/*/6_final.odb", "*/results/*/*/*/6_final.odb"):
-                cands += glob.glob(os.path.join(d, pat))[:3]
-    for c in cands:
+                cands.update(glob.glob(os.path.join(d, pat)))
+    out = []
+    for c in sorted(cands):
         try:
-            return os.path.getsize(c) / 1e6
+            out.append(os.path.getsize(c) / 1e6)
         except OSError:
             pass
-    return None
+    return out
+
+
+def db_mb(words):
+    """-> (size in MB of the LARGEST database found or None, True when databases of different sizes were found: which one is used is unclear)"""
+    sz = db_sizes(words)
+    if not sz:
+        return None, False
+    return max(sz), (max(sz) - min(sz)) > 0.1
+
+
+def suggestion(peak):
+    """1.2 x the peak of the size bin, at least peak + 8 GB (COORD 12-22: a wrongly lowered limit kills hours of work)"""
+    return max(math.ceil(peak * 1.2), math.ceil(peak + MARGIN_GB))
 
 
 def route_bind_peak(mb):
@@ -155,19 +170,26 @@ def check(words, mem, env=None, table=None):
     how_s = "class %s: peak %.1f GB over %d finished runs" % (key, peak, n)
     sized = True
     if key == "route_bind.py:check":
-        mb = db_mb(words)
+        mb, mixed = db_mb(words)
         if mb is not None:
             p = route_bind_peak(mb)
-            peak, sugg = p, math.ceil(p * 1.2)
-            how_s = "route_bind check of a %.0f MB database: measured peak %.1f GB" % (mb, p)
+            peak, sugg = p, suggestion(p)
+            how_s = "route_bind check of a %.0f MB database (largest found): measured peak %.1f GB" % (mb, p)
+            if mixed:
+                sized = False
+                how_s += "; databases of different sizes found, which one is used is unclear"
     elif key in SIZE_TABLES:
-        mb = db_mb(words)
+        mb, mixed = db_mb(words)
         p = table_peak(key, mb)
-        if p is None:
+        if p is not None and mixed:
+            sized = False                           # several databases of different sizes: unclear which one the program uses -> peak of the largest, warning only
+            peak, sugg = p, suggestion(p)
+            how_s = "%s, largest database %.0f MB: measured peak %.1f GB; databases of different sizes found, which one is used is unclear" % (key, mb, p)
+        elif p is None:
             sized = False                           # size unknown or outside the measured range: the class figure only warns
             how_s += "; database size %s outside the measured range" % ("unknown" if mb is None else "%.0f MB" % mb)
         else:
-            peak, sugg = p, math.ceil(p * 1.2)
+            peak, sugg = p, suggestion(p)
             how_s = "%s of a %.0f MB database: measured peak %.1f GB" % (key, mb, p)
     if key == "stage#_close.py:run":
         sugg = max(sugg, math.ceil(peak))           # never below the class peak (growers up to 195 GB)
