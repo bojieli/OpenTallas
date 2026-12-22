@@ -89026,3 +89026,6 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 2.6 h: no stage log, cpu idle 0.0 cores, job 2.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 64.5 h: no stage log, cpu idle 0.0 cores, job 64.5 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 3.3 h: no stage log, cpu idle 0.0 cores, job 3.3 h (hung)
+- 21:52 DIE-QC epyc14 scratch2 free 1124 GB, falling -21 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-21 21:52 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797918742 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 21:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=4.34 avg60=1.64; load 9.23
