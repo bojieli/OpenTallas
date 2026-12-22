@@ -5249,15 +5249,42 @@ def _bound_relay_d(bound):
             if port == "q" and inst.startswith(("u_rstw_rl_", "u_stw_rl_"))}
 
 
-def bound_reset_sources(P, bound):
+BOUND_RENUMBER_ENV = "OT_RESET_BOUND_RENUMBER"
+
+
+def bound_renumber(P, spec=None):
+    """{type: {k in the bound top: k in the counted block}} declared in OT_RESET_BOUND_RENUMBER
+    ("type:1=2,2=1;type2:0=1,1=0"; default none).  A counted block whose reset outputs are NUMBERED otherwise than the
+    bound top numbers them (qwen_compute coll_ftc: the bind called the output at (8.16, 180) rst_o_1, the counted block
+    calls it rst_o_2) cannot follow the bound top's numbers: the bound output would be the pin 822 um away.  All rst_o_<k>
+    of one partition are the same registered reset released at the same cycle (one release per part, wf_plan), so the
+    declaration renames, it does not rewire.  It is explicit, per type, a permutation, recorded in the kit and printed;
+    without it nothing is renumbered and such a block stops by name (no legal reset source)."""
+    spec = os.environ.get(BOUND_RENUMBER_ENV, "") if spec is None else spec
+    out = {}
+    for item in [x.strip() for x in spec.split(";") if x.strip()]:
+        tn, _, pairs = item.partition(":")
+        try:
+            m = {int(a): int(b) for a, b in (q.split("=") for q in pairs.split(",") if q)}
+        except ValueError:
+            raise ValueError(f"{BOUND_RENUMBER_ENV}: cannot read {item!r} (type:k_bound=k_block,...)") from None
+        if tn not in P.types or not m or sorted(m) != sorted(m.values()) or tn in out:
+            raise ValueError(f"{BOUND_RENUMBER_ENV}: {item!r} is not a permutation of the reset outputs of one plan type")
+        out[tn] = m
+    return out
+
+
+def bound_reset_sources(P, bound, renumber=None):
     """{consumer part: (source part, k)}: the rst_o_<k> that drives each part's arst_n in the bound die top (die relays
-    walked back).  A consumer the bound top drives from anything else (the die reset, an open pin) is not listed."""
+    walked back), k in the counted block's numbering (renumber: bound_renumber).  A consumer the bound top drives from
+    anything else (the die reset, an open pin) is not listed."""
     name = {sv(n): n for n in P.parts}
     driver = {}
     for (inst, port) in list(bound.pins):
         m = re.fullmatch(r"rst_o_(\d+)", port)
         if m and inst in name and bound.bit(inst, port) is not None:
-            driver[bound.bit(inst, port)] = (name[inst], int(m.group(1)))
+            k = int(m.group(1))
+            driver[bound.bit(inst, port)] = (name[inst], ((renumber or {}).get(P.parts[name[inst]]["type"]) or {}).get(k, k))
     relay_d = _bound_relay_d(bound)
     out = {}
     for n in sorted(P.parts):
@@ -5278,12 +5305,31 @@ def install_counted_views(P, view_ok, bound_top=None):
     (reset_tree.install_counted_view_pins).  -> {type: {view, rst_o, start_o}} for kit.json."""
     import reset_tree as RT
     sources = None
+    renumber = {}
     if bound_top is not None and view_ok and RT.wavefront(P):
+        import abut_netlist
         if isinstance(bound_top, (str, Path)):
-            import abut_netlist
             bound_top = abut_netlist.Top(Path(bound_top).read_text())
-        sources = bound_reset_sources(P, bound_top)
+        renumber = bound_renumber(P)
+        sources = bound_reset_sources(P, bound_top, renumber)
     rows = RT.install_counted_view_pins(P, view_ok, sources)
+    for tn, m in sorted(renumber.items()):
+        if tn not in rows or not set(m) <= set(range(len(rows[tn]["rst_o"]))):
+            raise ValueError(f"{BOUND_RENUMBER_ENV}: type {tn} has no counted view with reset outputs {sorted(m)}")
+        smod = standin_module_names(P)[tn]
+        for kb, kr in m.items():             # the abutment check reads the bound top through the same renaming
+            for kind in ("rst_o_", "start_o_"):
+                for tail in ("", "[0]"):
+                    abut_netlist.BOUND_PIN_ALIAS[(smod, f"{kind}{kr}{tail}")] = f"{kind}{kb}"
+        print(f"RESET_BOUND_RENUMBER {tn}: bound top output k -> counted block output: "
+              + ", ".join(f"rst_o_{a} -> rst_o_{b}" for a, b in sorted(m.items())), flush=True)
+    P._counted_bound_renumber = renumber
+    if renumber:
+        for tn, m in renumber.items():
+            rows[tn]["bound_renumber"] = {str(a): b for a, b in sorted(m.items())}
+        return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"]),
+                         **({"bound_renumber": r["bound_renumber"]} if "bound_renumber" in r else {}))
+                for tn, r in sorted(rows.items())}
     return {tn: dict(view=r["source"], rst_o=len(r["rst_o"]), start_o=len(r["start_o"])) for tn, r in sorted(rows.items())}
 
 
@@ -5302,8 +5348,11 @@ def reset_bound_agreement(P, reset, bound):
     same = opened = 0
     differ = []
     relay_d = _bound_relay_d(bound)          # bound net of a die relay's q -> bound net of its d
+    back = {tn: {b_: a_ for a_, b_ in m.items()} for tn, m in getattr(P, "_counted_bound_renumber", {}).items()}
     for child, cpin, parent, ppin in rows:
-        a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), ppin)
+        kind, k = ppin.rsplit("_", 1)        # the bound top's name of this output of the counted block
+        bpin = f"{kind}_{back.get(P.parts[parent]['type'], {}).get(int(k), int(k))}"
+        a, b = bound.bit(sv(child), cpin), bound.bit(sv(parent), bpin)
         for _ in range(len(relay_d)):
             if a == b or a not in relay_d:
                 break
@@ -5324,7 +5373,44 @@ def reset_bound_agreement(P, reset, bound):
                              f"{d[0]} takes {d[1]} (bound net {d[3]}), bound top gives it net {d[2]}" for d in hit[:40])
                          + (f"; and {len(hit) - 40} more" if len(hit) > 40 else ""))
     return dict(edges=len(rows), same=same, open_in_bound=opened, differ=differ, counted_differ=0,
-                counted_types=len(counted))
+                counted_types=len(counted),
+                **({"bound_renumber": {tn: {str(a_): b_ for a_, b_ in sorted(m.items())} for tn, m in
+                                       sorted(P._counted_bound_renumber.items())}}
+                   if getattr(P, "_counted_bound_renumber", None) else {}))
+
+
+def provisional_reach(P, out, arm=None):
+    """--report-reach FILE (QC-RESET-PINS 12-22, COORD): the explicit option of a PROVISIONAL kit.  arm=True (before the
+    first solve): reset / START legs over the hop limit no longer stop the netlist step.  arm=None (after it): write
+    FILE = the legs by name (reset_route.reach_report) and, when there are any, mark the kit: files PROVISIONAL-REACH
+    and DO_NOT_COUNT in the kit directory, one PROVISIONAL-REACH line per leg, record for kit.json; the command then
+    ends with exit code PROVISIONAL_REACH_EXIT.  Such a kit is private and can never count.  Default (no option): stop."""
+    if not REPORT_REACH:
+        return None
+    if arm:
+        P._reset_report_reach = True
+        return None
+    import reset_route
+    rows = reset_route.reach_report(P)
+    rec = dict(schema="ot_reset_reach_report/1", verdict="PROVISIONAL-REACH" if rows else "REACH-OK",
+               plan=str(getattr(P, "path", "")), limit_um=RT_hop(P), legs_over_limit=sum(r["why"] == "over_hop" for r in rows),
+               consumers_listed=len(rows), legs=rows,
+               note="PROVISIONAL-REACH: private kit, DO NOT COUNT; reset / START legs over the hop limit are listed, "
+                    "not closed (registered die relays owed)" if rows else "every reset / START leg is within the hop limit")
+    Path(REPORT_REACH).write_text(json.dumps(rec, indent=1) + "\n")
+    if rows:
+        text = "".join(f"PROVISIONAL-REACH {r['consumer']} ({r['type']}) <- {r['source']}: {r['hop_um']} um, limit "
+                       f"{r['limit_um']:g} ({r['why']})\n" for r in rows)
+        for name in ("PROVISIONAL-REACH", "DO_NOT_COUNT"):
+            with open(Path(out) / name, "a") as f:
+                f.write(f"reset / START reach not closed (die_trial --report-reach {REPORT_REACH}): private kit, never counts\n" + text)
+        print(text, end="", flush=True)
+    return rec
+
+
+def RT_hop(P):
+    import reset_tree as RT
+    return RT.hop_um(P)
 
 
 def infra_default(P, form, landing_infra=None, reset_infra=None):
@@ -5359,6 +5445,7 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
     else:
         view_ok = {}
     counted = install_counted_views(P, view_ok, bound_top if form == "abut" else None)
+    provisional_reach(P, out, arm=True)
     type_bits = {}
     for tn in P.types:
         bits = defaultdict(int)
@@ -5394,6 +5481,9 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
         import reset_route
         rec["reset_bound_top"] = reset_bound_agreement(
             P, reset_route.network(P) if start_infra else reset_route.network(P, start=False), bound)
+    reach = provisional_reach(P, out) if reset_infra else None
+    if reach is not None:
+        rec["provisional_reach"] = reach
     if form == "abut":
         rec["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top, landing_infra=landing_infra,
                                             reset_infra=reset_infra)
@@ -6064,6 +6154,8 @@ def band_share_obs(P, regs, g=None, owner=False):
 
 
 BAND_SHARE_FORMS = ("stripe", "merge", "region")   # region: NOT capacity-equivalent in OpenROAD 26Q3 (see below); test only
+REPORT_REACH = None      # die_trial kit / route-netlist --report-reach FILE (provisional_reach): list, do not stop
+PROVISIONAL_REACH_EXIT = 4
 BAND_SHARE_FORM = "stripe"   # die_trial kit --band-share-form (DIE-PROTO-1 11-12, opt-in); stripe = the 10-25 form, unchanged
 
 
@@ -7048,6 +7140,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     view_ok, view_refused = closed_view_candidates(P, views)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
+    provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
     landing = None
     if landing_infra:
@@ -7202,6 +7295,9 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             (out / 'abstracts' / 'reset_die_relays.lef').write_text(reset_route.relay_lef())
         meta['reset_infra'] = {key: reset_net[key] for key in
                                ('root','max_release_cycles','max_hop_um','raw_loads','scope')}
+        reach = provisional_reach(P, out)
+        if reach is not None:
+            meta['provisional_reach'] = reach
         if counted_views:
             meta['reset_infra']['counted_views'] = counted_views
             if bound is not None:
@@ -8155,6 +8251,11 @@ def main(argv=None):
     n.add_argument("--landing-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="default: as the kit was built")
     n.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None)
+    for q in (k, n):
+        q.add_argument("--report-reach", metavar="FILE",
+                       help="PROVISIONAL kit only: list the reset / START legs over the hop limit in FILE instead of "
+                            "stopping; with any such leg the kit is marked PROVISIONAL-REACH + DO_NOT_COUNT and the "
+                            f"command ends with exit code {PROVISIONAL_REACH_EXIT}.  Default: stop")
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
@@ -8313,12 +8414,18 @@ def main(argv=None):
         print(json.dumps(dict(cell=die_sta.bhold_cell(a.tol_ps), types=len(tot), input_bits=sum(tot.values())), indent=1))
         return 0
     if a.cmd == "route-netlist":
+        globals()["REPORT_REACH"] = a.report_reach
         rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist,
                                   views=a.views)
         print(json.dumps(rec, indent=1))
+        if (rec.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":
+            print(f"PROVISIONAL-REACH: {rec['provisional_reach']['consumers_listed']} reset / START consumers listed in "
+                  f"{a.report_reach}; private kit, DO NOT COUNT", flush=True)
+            return PROVISIONAL_REACH_EXIT
         return 0
     if a.cmd == "kit":
         globals()["BAND_SHARE_FORM"] = a.band_share_form
+        globals()["REPORT_REACH"] = a.report_reach
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["STAMPED_TREE_JSON"] = a.tree_json
@@ -8370,6 +8477,10 @@ def main(argv=None):
             globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
+        if (m.get("provisional_reach") or {}).get("verdict") == "PROVISIONAL-REACH":
+            print(f"PROVISIONAL-REACH: {m['provisional_reach']['consumers_listed']} reset / START consumers listed in "
+                  f"{a.report_reach}; private kit, DO NOT COUNT", flush=True)
+            return PROVISIONAL_REACH_EXIT
     elif a.cmd == "report":
         res = cmd_report(a)
         print(json.dumps({k: v for k, v in res.items() if k != "kit"}, indent=1)[:6000])

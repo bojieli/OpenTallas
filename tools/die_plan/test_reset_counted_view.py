@@ -290,3 +290,144 @@ def test_plan_parent_pin_against_the_bound_source_stops_by_name(tmp_path):
     RT.install_counted_view_pins(p, views, {"pb": ("pm2", 2)})
     with pytest.raises(RT.ResetError, match=r"reset.parent_pins pb: pm1 contradicts the bound top's source pm2.rst_o_2"):
         RT.wf_plan(p)
+
+
+def test_declared_renumbering_follows_the_bound_top_by_site_not_by_number(tmp_path, monkeypatch, capsys):
+    """coll_ftc: the counted block numbers its outputs otherwise than the bound top (bind rst_o_1 = block rst_o_2)"""
+    views = twin_output_views(tmp_path)
+    ref = plan()                                    # the bound top: pb from pm2.rst_o_2, pm1 from pm2.rst_o_1
+    RT.install_counted_view_pins(ref, views, {"pb": ("pm2", 2)})
+    bound = AN.Top(route_text(ref))
+    # the counted mid block has the same pins with rst_o_1 and rst_o_2 (and their START twins) named the other way round
+    text = views["mid"].read_text()
+    for a, b in (("rst_o_1", "X1"), ("rst_o_2", "rst_o_1"), ("X1", "rst_o_2"),
+                 ("start_o_1", "Y1"), ("start_o_2", "start_o_1"), ("Y1", "start_o_2")):
+        text = re.sub(rf"\b{a}\b", b, text)
+    views["mid"].write_text(text)
+    # undeclared: the bound numbers point at pins out of the hop -> named stop, nothing is moved silently
+    p = plan()
+    DT.install_counted_views(p, views, bound)
+    with pytest.raises(ValueError, match=r"no legal reset source for .*nearest source pm\d\.rst_o_\d is"):
+        RR.network(p)
+    # declared: the solve follows the bound top's connections under the block's own numbers
+    monkeypatch.setattr(AN, "BOUND_PIN_ALIAS", dict(AN.BOUND_PIN_ALIAS))
+    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=2,2=1")
+    p = plan()
+    rec = DT.install_counted_views(p, views, bound)
+    assert rec["mid"]["bound_renumber"] == {"1": 2, "2": 1}
+    assert "RESET_BOUND_RENUMBER mid: bound top output k -> counted block output: rst_o_1 -> rst_o_2, rst_o_2 -> rst_o_1" \
+        in capsys.readouterr().out
+    w = RT.wf_plan(p)
+    assert not w["unreachable"] and not w["long_hops"]
+    assert w["parts"]["pb"]["source"] == "pm2.rst_o_1" and w["parts"]["pm1"]["source"] == "pm2.rst_o_2"
+    n = RR.network(p)
+    rep = DT.reset_bound_agreement(p, n, bound)
+    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6 and rep["bound_renumber"] == {"mid": {"1": 2, "2": 1}}
+    assert AN.BOUND_PIN_ALIAS[(plan().types["mid"]["module"], "rst_o_2")] == "rst_o_1"
+    assert AN.BOUND_PIN_ALIAS[(plan().types["mid"]["module"], "start_o_1[0]")] == "start_o_2"
+    # same release, same hops as the die the bound top describes: a renaming, not a rewiring
+    wr = RT.wf_plan(ref)
+    assert {k: (r["release"], r.get("hop_um")) for k, r in w["parts"].items()} == \
+        {k: (r["release"], r.get("hop_um")) for k, r in wr["parts"].items()}
+    # mutation: the pair declared the wrong way round (identity) is the undeclared case -> red
+    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=1,2=2")
+    p = plan()
+    DT.install_counted_views(p, views, bound)
+    with pytest.raises(ValueError, match="no legal reset source for"):
+        RR.network(p)
+
+
+@pytest.mark.parametrize("spec", ["mid:1=2", "mid:1=2,2=2", "nosuch:0=1,1=0", "mid:a=b", "mid:1=2,2=1;mid:1=2,2=1"])
+def test_renumbering_must_be_a_permutation_of_a_plan_type(spec):
+    with pytest.raises(ValueError, match="OT_RESET_BOUND_RENUMBER"):
+        DT.bound_renumber(plan(), spec)
+
+
+def test_renumbering_needs_a_counted_view_with_those_outputs(tmp_path, monkeypatch):
+    views = built_views(tmp_path)
+    ref = plan()
+    RT.install_counted_view_pins(ref, views)
+    bound = AN.Top(route_text(ref))
+    monkeypatch.setenv(DT.BOUND_RENUMBER_ENV, "mid:1=2,2=1")          # the built mid has rst_o_0..1 only
+    with pytest.raises(ValueError, match="type mid has no counted view with reset outputs"):
+        DT.install_counted_views(plan(), views, bound)
+
+
+def far_bound_plan(tmp_path, **reset):
+    """the bound top feeds pa from pm2.rst_o_1 (its west output), 864 um beyond pm1: a leg over the 300 um hop"""
+    views = built_views(tmp_path)
+    p = plan(**reset)
+    RT.install_counted_view_pins(p, views, {"pa": ("pm2", 1)})
+    return p
+
+
+def test_report_reach_lists_the_long_leg_instead_of_stopping(tmp_path, monkeypatch, capsys):
+    p = far_bound_plan(tmp_path)
+    with pytest.raises(ValueError, match="no legal reset source for pa"):          # default: stop
+        RR.network(p)
+    f = tmp_path / "reach.json"
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    monkeypatch.setattr(DT, "REPORT_REACH", str(f))
+    p = far_bound_plan(tmp_path)
+    DT.provisional_reach(p, kit, arm=True)
+    n = RR.network(p)
+    assert n["bindings"]["pa"]["arst_n"] == "rstw_pm2_rst_o_1" and n["bindings"]["pa"]["start_i"] == "stw_pm2_start_o_1"
+    rec = DT.provisional_reach(p, kit)
+    assert rec["verdict"] == "PROVISIONAL-REACH" and rec["legs_over_limit"] == 1 and json.loads(f.read_text()) == rec
+    leg, = rec["legs"]
+    assert (leg["consumer"], leg["source"], leg["why"]) == ("pa", "pm2.rst_o_1", "over_hop")
+    assert leg["hop_um"] > leg["limit_um"] == 300.0 and leg["over_um"] == round(leg["hop_um"] - 300.0, 1)
+    for name in ("PROVISIONAL-REACH", "DO_NOT_COUNT"):
+        assert "never counts" in (kit / name).read_text() and "pa (src) <- pm2.rst_o_1" in (kit / name).read_text()
+    assert "PROVISIONAL-REACH pa (src) <- pm2.rst_o_1" in capsys.readouterr().out
+    assert DT.PROVISIONAL_REACH_EXIT not in (0, 1)
+
+
+def test_report_reach_on_a_legal_die_marks_nothing(tmp_path, monkeypatch):
+    views = built_views(tmp_path)
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    monkeypatch.setattr(DT, "REPORT_REACH", str(tmp_path / "reach.json"))
+    p = plan()
+    RT.install_counted_view_pins(p, views)
+    DT.provisional_reach(p, kit, arm=True)
+    assert net(p) == net(plan())
+    rec = DT.provisional_reach(p, kit)
+    assert rec["verdict"] == "REACH-OK" and rec["legs"] == [] and not list(kit.iterdir())
+
+
+def test_report_reach_never_covers_a_consumer_without_any_source(tmp_path, monkeypatch):
+    views = built_views(tmp_path, drop={"mid": ["rst_o_0", "start_o_0", "rst_o_1", "start_o_1"]})
+    p = plan()
+    RT.install_counted_view_pins(p, views)
+    p._reset_report_reach = True
+    with pytest.raises(ValueError, match="no reset output of any partition is offered"):
+        RR.network(p)
+
+
+def test_plan_die_relays_close_a_long_bound_leg_reset_and_start_alike(tmp_path):
+    """the plan's registered die relays (reset.die_relays) on the leg of a counted block: every segment within the hop,
+    the bound output number kept, reset and START delayed by the same stages, +1 release cycle per relay for the consumer
+    and everything behind it (no other part moves)"""
+    decl, rows = RT.plan_die_relays(far_bound_plan(tmp_path))
+    assert list(decl) == ["pa"] and decl["pa"]["parent"] == "pm2" and rows[0]["max_segment_um"] <= 300.0
+    k = len(decl["pa"]["sites_um"])
+    assert k >= 2
+    p = far_bound_plan(tmp_path, die_relays=decl)
+    n = RR.network(p)
+    w = RT.wf_plan(p)
+    assert not w["unreachable"] and not w["long_hops"] and w["parts"]["pa"]["source"] == "pm2.rst_o_1"
+    assert w["parts"]["pa"]["hop_um"] <= w["hop_um"] and w["parts"]["pa"]["die_relays"] == k
+    ref = RT.wf_plan(plan())
+    assert w["parts"]["pa"]["release"] == w["parts"]["pm2"]["release"] + k + (
+        ref["parts"]["pa"]["release"] - ref["parts"]["pm1"]["release"])
+    assert {q: r["release"] for q, r in w["parts"].items() if q != "pa"} == \
+        {q: r["release"] for q, r in ref["parts"].items() if q != "pa"}
+    rst = [r for i, r in n["die_relays"].items() if i.startswith("u_rstw_rl_pa_")]
+    stw = [r for i, r in n["die_relays"].items() if i.startswith("u_stw_rl_pa_")]
+    assert len(rst) == len(stw) == k and [r["xy_um"] for r in rst] == [r["xy_um"] for r in stw]
+    assert n["bindings"]["pa"]["arst_n"] == f"rstw_rl_pa_{k}" and n["bindings"]["pa"]["start_i"] == f"stw_rl_pa_{k}"
+    # the route netlist with these relays agrees with itself read as a bound top (the relay walk), output number kept
+    rep = DT.reset_bound_agreement(p, n, AN.Top(route_text(p).replace(RR.RELAY_MACRO, "ot_dp_rrelay")))
+    assert rep["differ"] == [] and rep["same"] == rep["edges"] == 6
