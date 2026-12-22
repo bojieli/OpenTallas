@@ -89885,3 +89885,21 @@ Escalations: lepw_mu pair m11 = plateau then jump (rising at it17-18).
 - OPS-LANE 00:17 PST trend: intel3 scratch2 567087 MB.
 - 2026-12-22 00:20 PST FLEET epyc8 disk 00:20 PST: 98% used, 219 GB free
 - 2026-12-22 00:20 PST HOST-DOWN epyc14 since 12-22 08:19 UTC: Timeout, server 88.216.197.85 not responding.
+## ITER-WATCH cycle 5 (2026-12-22 ~00:25 PST / 08:25 UTC)
+Recount GAP-UNITS 00:20 PST: 38 open units (RUNNING 19, DEAD 19 in the table; table is stale on M11-SVC-HI place runs and on iq_C__t1 which now runs). Real running = 19 + iq_C__t1 + 9 svc_hi place runs launched by M11-SVC-HI (07:55-08:20Z).
+- lepw_mu pair m11 (oth-ubuntu-3593837-1797838326): ALLOWED (PLATEAU-ALLOW-REFS, sha b2415e3cb342, expires 12-23T07:14Z). STALLED only if log silent > 3 h with idle CPU. Log mtime ~55 min.
+| unit | state | owner | last action |
+| svc_hi pvso_entry__t1_rs | RUNNING probe (epyc7 3770383, DO_NOT_COUNT) + countable arm place run epyc14 runitem-...-ad56bd2f | M11-SVC-HI | 00:04 PST |
+| svc_hi pvso_entry__t2, rs__t5, rs__t5_att | place runs launched epyc13 (runitem a2cd5458, 44316d2f, b33928f4) | M11-SVC-HI | 00:20 |
+| svc_hi rs__t6_rs, rs__t4_att | place runs launched epyc10 (03e2ee44, ...) | M11-SVC-HI | 00:20 |
+| svc_hi pvso_entry__t2_rs, rs__t1, rs__t6 | place runs launched epyc14 (6acd9ada, fed3d0e6, 39ae8889) | M11-SVC-HI | 00:04 |
+| iq_C__t1 | RUNNING DRT setup, epyc14 dpkit-...-1851872 | ITER-WATCH (+ growth plan iq1i by PLAN-GROWTH-1) | 00:19 |
+| c1x t4 | plan pipeline + gate t4i running epyc14 | PLAN-GROWTH-1 | post 00:14 |
+| c1x t5, t8, t9 | edge cuts blocked (exact_bank_blocked), interior cuts not priced | PLAN-GROWTH-1 / S81-SVC-PLAN | 00:14 |
+| c1x t10, c3x_t1, kv512, lepe_mu | DEAD, specs only, not priced | PLAN-GROWTH-3 | last post 19:05 PST: IDLE 5 h 20 min -> escalate |
+| kv3_pv_v3 | DEAD, a3 arm waits PR #636 + verified plan | KV-PV-REBUILD | 00:12 |
+| rs__t3 svc_lo | RUNNING M11-T3 epyc8 closure-svc-lo-m11-M11-T3 | CLOSURE-SVC-LO | post 22:43 (run alive) |
+| svc_lo rs__t1 (OT_CLAND) | DEAD no run | CLOSURE-SVC-LO + S81-SVC-PLAN band row | 22:43 / 23:31 |
+| svc_lo rs__t7 | NO-RUN, waits band plan | M11-SVC-HI | 00:04 |
+| ot_s81sl_kv_leaf__t2 | DEAD, fork + gate | S81-OVFSTOP-10 | 00:14 |
+- 2026-12-22 00:21 PST HOST-DOWN epyc14 since 12-22 08:19 UTC: Timeout, server 88.216.197.85 not responding.
