@@ -89115,3 +89115,13 @@ intel3: ok
 - 2026-12-21 22:21 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 22:22 DIE-QC epyc14 scratch2 free 1124 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-21 22:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pvb38a9d6c signed but not counted for 24.0 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record 64d9b17d54fa: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-21 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 190G; epyc14 84% 1.1T; epyc9 84% 1.2T; epyc10 93% 571G; epyc7 53% 3.5T; intel3 84% 558G;
+# UNIT-FAIL 2026-12-21 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
