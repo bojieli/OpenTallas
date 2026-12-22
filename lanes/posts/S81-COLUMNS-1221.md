@@ -243,3 +243,96 @@ Effect on my lever table: the "deck + DRC" cohort of 14 assumed these 31 would m
 
 ## S81-COLUMNS 2026-12-22 ~00:25 PST CORRECTION to my cl911 line above (from SIGN-QC-HEAD-R2, record intel3 SIGN-QC-HEAD-R2/colmdrc/cl911/out/record.json sha e2ff227f7dd2, its commit 6ad4a617d49c)
 cl911743eb newer db 2d73098e017e: merged deck FAIL, 432 new markers at hard cores {M5.S.5 298, M4.S.5 132, V4.S.1-2-3 2}, landing PASS, NO short class. The 2300 SHORT markers I quoted belong to the OLD db 4657eba6b5a7; the #448 net witness resolved them on the newer one. So cl911 is NOT a re-route class: like cl574 (423 markers, 420 M4/M5 .S.5), 430 of 432 are the M4/M5 min-PRL spacing class, which the tech LEF has no rule for (the router cannot see it) and which waits on the owner ruling. Both units are therefore blocked by the same PRL class and share one lever: the PRL-hook route (S81-LANE ARM1, which is S81-LANE's arm, not mine); I do not run it. Neither is launched by me.
+
+## S81-COLUMNS 2026-12-22 ~00:40 PST OWNER RULING 'treat M4/M5 as deck-only, count them': column merged-deck table
+Source: COLUMN-DECK.tsv FAIL rows with a category dict joined to the tally by db sha, plus the three new SIGN-QC-HEAD-R2 decks (cl574 2ac71e19179f, cl911 2d73098e017e, p6 pv7808008f). Rule applied: M4.S.5 and M5.S.5 no longer block; V4.S.1-2-3, V4.M5.AUX.2, M4.W.3, M4.S.3/S.4 and SHORT.* still block.
+RESULT: 81 column decks have a marker list; 'only M4/M5 remain' is yes for 0 of them, so nothing goes to COUNT-AUDIT (a163a5bd1ee64986a) yet. The units not listed have no merged-deck verdict (not run), and the five smallest-real units have a drc_truth result only.
+
+| unit | db sha12 | markers by rule | only M4/M5 remain | blocking markers |
+|---|---|---|---|---|
+| col_h10_r0_p1__t1__cl911743eb | 2d73098e017e | M5.S.5 298, M4.S.5 132, V4.S.1-2-3 2 | no | 2 |
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | 2ac71e19179f | M4.S.5 150, M5.S.5 270, V4.S.1-2-3 2, SHORT.V4 1 | no | 3 |
+| col_h10_r2__t1__cl8b686b3e | 4264c707faf2 | V4.M5.AUX.2 3 | no | 3 |
+| col_h9_r1__t1__cl49d7a23e__pvcb813ee7 | 14700c219382 | V4.M5.AUX.2 3 | no | 3 |
+| col_h10_r2__t1__cl1f5d6c2a__pvec003743 | 0fcaa31d2d43 | V4.M5.AUX.2 3, M4.W.3 1 | no | 4 |
+| col_h10_r2__t1__clac068e56 | 4cbe8dd5e47b | V4.M5.AUX.2 3, M4.W.3 1 | no | 4 |
+| col_h9_r2__t1__clc9ad8f7e__pvfef7c177 | 8d48209d6008 | M4.S.5 366, M5.S.5 112, V4.M5.AUX.2 3, V4.S.1-2-3 10, M4.W.3 2 | no | 15 |
+| col_h10_r0_p4__t1__pvc9270d09 | f9a844c6fa31 | V4.M5.AUX.2 2, V4.S.1-2-3 14 | no | 16 |
+| col_h9_r1__t1__cl49d7a23e__pv7466df46 | 7ed57fefc077 | M4.S.5 182, M5.S.5 66, V4.M5.AUX.2 2, V4.S.1-2-3 12, M4.W.3 2 | no | 16 |
+| col_h9_r2__t1__clc9ad8f7e__pv45d0c698 | 1c9dbd9cb54e | M4.S.5 272, M5.S.5 132, V4.M5.AUX.2 3, V4.S.1-2-3 13 | no | 16 |
+| col_h9_r2__t1__clc9ad8f7e__pv45d0c698 | 2cd2460f99cd | M4.S.5 272, M5.S.5 132, V4.M5.AUX.2 3, V4.S.1-2-3 13 | no | 16 |
+| col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 | 27f1e05557c3 | V4.S.1-2-3 14, V4.M5.AUX.2 3 | no | 17 |
+| col_h9_r1__t1__cl49d7a23e__pve3f8a86c | 81c3c653fc85 | M4.S.5 138, M5.S.5 78, V4.S.1-2-3 14, V4.M5.AUX.2 2, M4.W.3 2 | no | 18 |
+| col_h9_r1__t1__cl49d7a23e__pv58f6356d | 570a8a26d69c | V4.M5.AUX.2 2, V4.S.1-2-3 15, M4.W.3 2 | no | 19 |
+| col_h9_r1__t1__cl49d7a23e__pv6c1e320a | 23b88411f183 | V4.M5.AUX.2 2, V4.S.1-2-3 15, M4.W.3 2 | no | 19 |
+| col_h9_r1__t1__cl49d7a23e__pv9c5966b7 | f17e61046115 | V4.M5.AUX.2 3, V4.S.1-2-3 14, M4.W.3 2 | no | 19 |
+| col_h9_r1__t1__cl49d7a23e__pva7e46565 | e138c410dead | V4.M5.AUX.2 2, V4.S.1-2-3 15, M4.W.3 2 | no | 19 |
+| col_h10_r0_p4__t1__pvd11cc58b | d272492bb9e2 | V4.M5.AUX.2 3, V4.S.1-2-3 15, M4.S.3 1, M4.S.4 1 | no | 20 |
+| col_h9_r0_p6__t1__pv082a7609 | ea38af232356 | V4.S.1-2-3 17, V4.M5.AUX.2 3 | no | 20 |
+| col_h9_r1__t1__cl49d7a23e__pv36da905c | da759d5ef3f3 | V4.S.1-2-3 15, V4.M5.AUX.2 3, M4.W.3 1, M4.S.3 2 | no | 21 |
+| col_h10_r0_p4__t1__pv5b623e07 | fe0ee74f2ce3 | V4.M5.AUX.2 2, V4.S.1-2-3 18, M4.S.3 1, M4.S.4 1 | no | 22 |
+| col_h9_r1__t1__cl49d7a23e__pva2370bfd | c733c0d798a1 | V4.S.1-2-3 18, V4.M5.AUX.2 2, M4.W.3 2 | no | 22 |
+| col_h9_r1__t1__cl49d7a23e__pve273b259 | 4ed2203f9eb2 | V4.S.1-2-3 18, V4.M5.AUX.2 2, M4.W.3 2 | no | 22 |
+| col_h9_r1__t1__clf32cde8d__pvd9381c1d | 2ee381d808e0 | V4.M5.AUX.2 3, V4.S.1-2-3 19, M4.W.3 2 | no | 24 |
+| col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 | 6c7c9ef94eb4 | V4.M5.AUX.2 3, V4.S.1-2-3 21, M4.W.3 2 | no | 26 |
+| col_h9_r1__t1__cl49d7a23e__pv62bca836 | 4df8d492e5e3 | V4.M5.AUX.2 3, V4.S.1-2-3 21, M4.W.3 2 | no | 26 |
+| col_h9_r1__t1__cl49d7a23e__pvadbd1880 | 3411d51b7c60 | M4.S.5 178, V4.S.1-2-3 21, M5.S.5 76, V4.M5.AUX.2 3, M4.W.3 2 | no | 26 |
+| col_h9_r1__t1__cl49d7a23e__pvc25aad1b | 54ca50a0254a | M4.S.5 178, V4.S.1-2-3 21, M5.S.5 76, V4.M5.AUX.2 3, M4.W.3 2 | no | 26 |
+| ? | 2378a1d667a5 | M4.S.3 4, SHORT.M5 1, V4.S.1-2-3 19, SHORT.V4 1, V4.M5.AUX.2 2 | no | 27 |
+| col_h10_r1__t1__cld01bb4ae | 154534a97e67 | M4.S.5 168, V4.S.1-2-3 20, M4.W.3 4, M5.S.5 120, V4.M5.AUX.2 3 | no | 27 |
+| col_h9_r1__t1__cl49d7a23e__pvc382fb14 | 8a33d5dfda04 | V4.S.1-2-3 22, V4.M5.AUX.2 3, M4.W.3 2 | no | 27 |
+| col_h9_r1__t1__clf32cde8d__pv63f488e9 | 4e1ccc2d0987 | V4.S.1-2-3 22, V4.M5.AUX.2 3, M4.W.3 2 | no | 27 |
+| col_h9_r0_p1__t1__pva2e3974f | af88edc7df65 | M4.S.3 8, V4.S.1-2-3 17, V4.M5.AUX.2 3 | no | 28 |
+| col_h9_r1__t1__cl49d7a23e__pvac06e607 | cf7e74ebb639 | V4.S.1-2-3 23, V4.M5.AUX.2 3, M4.W.3 2 | no | 28 |
+| col_h10_r0_p4__t1__pv07945c1e | 0bf4facd8e9e | V4.M5.AUX.2 3, V4.S.1-2-3 22, M4.S.3 3, M4.S.4 1 | no | 29 |
+| col_h9_r0_p1__t1__pvf9acce4c | 00f95409a0db | M4.S.3 4, V4.S.1-2-3 20, V4.M5.AUX.2 3, M4.S.4 2 | no | 29 |
+| col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea | 9dfb925d7a56 | M4.S.5 114, M5.S.5 166, V4.S.1-2-3 24, V4.M5.AUX.2 3, M4.W.3 2 | no | 29 |
+| col_h9_r0_p2__t1__cl0045af7b__pva2793873 | 8a120fce13ba | V4.S.1-2-3 24, V4.M5.AUX.2 3, M4.S.3 1, M4.S.4 1 | no | 29 |
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | 20a03297e3f9 | V4.M5.AUX.2 3, V4.S.1-2-3 24, M4.W.3 2 | no | 29 |
+| col_h10_r1__t1__cl95b37463__pv1a6ec9c2 | 05ce123ec269 | M4.S.5 190, V4.S.1-2-3 23, M5.S.5 140, M4.W.3 4, V4.M5.AUX.2 3 | no | 30 |
+| col_h9_r0_p5__t1__pvc93af856 | 980df6e7f636 | M5.S.5 122, V4.S.1-2-3 25, M4.W.3 2, M4.S.5 266, V4.M5.AUX.2 3 | no | 30 |
+| col_h9_r1__t1__cl49d7a23e__pv47efee8f | bcdb0eb0be85 | M4.S.5 154, V4.S.1-2-3 25, M5.S.5 90, V4.M5.AUX.2 3, M4.W.3 2 | no | 30 |
+| col_h9_r1__t1__cl49d7a23e__pvbb600efe | 53c485bea061 | V4.M5.AUX.2 3, V4.S.1-2-3 25, M4.W.3 2 | no | 30 |
+| col_h9_r0_p5__t1__pvb22875c0 | 840057f96a57 | V4.S.1-2-3 26, M4.W.3 2, V4.M5.AUX.2 3 | no | 31 |
+| col_h9_r0_p5__t1__pvbca8d846 | 8b57bd0e8972 | V4.S.1-2-3 28, M4.W.3 2, V4.M5.AUX.2 2 | no | 32 |
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | 6a8a2440b61e | V4.S.1-2-3 28, V4.M5.AUX.2 3, M4.W.3 2 | no | 33 |
+| col_h9_r0_p5__t1__pvc1b82625 | 78163b93767c | V4.S.1-2-3 29, M4.W.3 2, V4.M5.AUX.2 3 | no | 34 |
+| col_h9_r0_p6__t1__pv7808008f | 1d1dffa020fc | V4.S.1-2-3 31, M4.W.3 2, V4.M5.AUX.2 1 | no | 34 |
+| col_h9_r0_p2__t1__cl0045af7b__pve183b536 | cbdcf3cf0379 | V4.S.1-2-3 31, V4.M5.AUX.2 3, M4.W.3 1 | no | 35 |
+| col_h9_r0_p5__t1__pv8995e794 | 175d93fc3a2c | V4.S.1-2-3 31, M4.W.3 2, V4.M5.AUX.2 2 | no | 35 |
+| ? | 91398b3a0b23 | SHORT.M5 2, V4.S.1-2-3 30, M4.W.3 2, V4.M5.AUX.2 2 | no | 36 |
+| col_h9_r0_p5__t1__pveda1ecc9 | f4e6ccb6c802 | V4.S.1-2-3 31, M4.W.3 2, V4.M5.AUX.2 3 | no | 36 |
+| col_h9_r0_p6__t1__pv0012ba28 | d017e9caee93 | V4.S.1-2-3 31, M4.W.3 2, V4.M5.AUX.2 3 | no | 36 |
+| col_h9_r0_p2__t1__cl9f71e63d__pv2744f675 | a9b783df5ecb | V4.S.1-2-3 34, V4.M5.AUX.2 2, M4.W.3 1 | no | 37 |
+| col_h9_r0_p5__t1__pvc6e5797f | 1ae3ac64656b | V4.S.1-2-3 33, M4.W.3 2, V4.M5.AUX.2 3 | no | 38 |
+| col_h9_r0_p5__t1__pvee6f8140 | b630bf4472fb | V4.S.1-2-3 34, M4.W.3 2, V4.M5.AUX.2 3 | no | 39 |
+| col_h9_r0_p1__t1__pv8c197f8e | ef96afb3acdf | V4.S.1-2-3 35, M4.W.3 2, V4.M5.AUX.2 3 | no | 40 |
+| col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760 | 916ae6446f08 | V4.S.1-2-3 36, M4.W.3 2, V4.M5.AUX.2 3 | no | 41 |
+| col_h9_r2__t1__clce45cab5__pvdc7d4221 | 1068685179a5 | SHORT.M5 40, M5.S.5 4, M4.W.3 1 | no | 41 |
+| col_h10_r0_p1__t1__cl574cc59d__pv67036687 | 6238d9779d74 | V4.S.1-2-3 38, V4.M5.AUX.2 3, M4.W.3 1 | no | 42 |
+| col_h9_r0_p1__t1__pvb3e2a60a | e26b34e1859d | V4.S.1-2-3 37, M4.W.3 2, V4.M5.AUX.2 3 | no | 42 |
+| col_h9_r0_p1__t1__pvb49c16c8 | f765c97fab35 | M5.S.5 108, V4.S.1-2-3 38, M4.S.5 112, M4.W.3 1, V4.M5.AUX.2 3 | no | 42 |
+| col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e | 7365be64b7e9 | V4.S.1-2-3 39, V4.M5.AUX.2 3, M4.W.3 2 | no | 44 |
+| ? | 8b61df335309 | V4.S.1-2-3 40, M4.W.3 2, V4.M5.AUX.2 3 | no | 45 |
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | d6a45e7b9265 | V4.S.1-2-3 40, V4.M5.AUX.2 3, M4.W.3 1, SHORT.V4 1 | no | 45 |
+| col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc | c2bc6ea0e7b0 | V4.S.1-2-3 41, M4.W.3 1, V4.M5.AUX.2 3 | no | 45 |
+| col_h9_r0_p2__t1__cl9f71e63d__pva4376595 | fe36b61f3c94 | V4.S.1-2-3 42, SHORT.M5 1, V4.M5.AUX.2 3, M4.W.3 1 | no | 47 |
+| col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | 80dd4c68dd83 | V4.S.1-2-3 41, SHORT.M5 1, V4.M5.AUX.2 3, M4.W.3 2, SHORT.V4 1 | no | 48 |
+| col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | e6e451f1ad11 | V4.S.1-2-3 47, V4.M5.AUX.2 3, M4.W.3 1 | no | 51 |
+| col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | d5e1b006d791 | V4.S.1-2-3 49, V4.M5.AUX.2 2 | no | 51 |
+| col_h9_r2__t1__cl774acf45__pve3ab90e7 | c587da7f0991 | M4.S.5 268, SHORT.M5 33, M5.S.5 126, V4.M5.AUX.2 2, V4.S.1-2-3 11, M5.S.2 6, M4.W.3 1, M4.S.3 2 | no | 55 |
+| col_h9_r2__t1__cl774acf45__pve3ab90e7 | e3c1449eba8a | M4.S.5 268, SHORT.M5 33, M5.S.5 126, V4.M5.AUX.2 2, V4.S.1-2-3 11, M5.S.2 6, M4.W.3 1, M4.S.3 2 | no | 55 |
+| col_h10_r0_p1__t1__cl911743eb | 4657eba6b5a7 | V4.S.1-2-3 54, V4.M5.AUX.2 4, M4.W.3 2 | no | 60 |
+| col_h9_r2__t1__clce45cab5__pvdc7d4221 | 1857d49de99b | M4.S.5 186, SHORT.M4 1, SHORT.M5 46, M5.S.5 116, V4.M5.AUX.2 2, V4.S.1-2-3 12, M4.W.3 1, M5.S.2 4, SHORT.V4 1 | no | 67 |
+| col_h9_r2__t1__clce45cab5__pvdc7d4221 | ba242379c679 | M4.S.5 186, SHORT.M4 1, SHORT.M5 46, M5.S.5 116, V4.M5.AUX.2 2, V4.S.1-2-3 12, M4.W.3 1, M5.S.2 4, SHORT.V4 1 | no | 67 |
+| col_h9_r2__t1__clce45cab5__pvdc7d4221 | e0c088dd2508 | M4.S.5 168, M5.S.5 124, V4.M5.AUX.2 3, SHORT.M5 46, V4.S.1-2-3 14, M4.S.3 1, M4.S.4 1, M5.S.2 4, M4.S.2 2 | no | 71 |
+| col_h9_r2__t1__cl774acf45__pv858fb2ba | 326a8bea15b9 | M4.S.5 330, M5.S.5 136, SHORT.M4 839, SHORT.M5 417, V4.M5.AUX.2 3, V4.S.1-2-3 13, M4.W.3 3 | no | 1275 |
+| col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4 | 57a4e2fb387e | M4.S.5 322, SHORT.M4 876, SHORT.M5 433, M5.S.5 182, V4.M5.AUX.2 3, V4.S.1-2-3 9, M4.W.3 3 | no | 1324 |
+| col_h9_r2__t1__cl774acf45__pv11b6518d | 0c2a33595ec7 | M4.S.5 216, M5.S.5 106, SHORT.M4 894, SHORT.M5 491, V4.M5.AUX.2 2, V4.S.1-2-3 11, M4.W.3 3 | no | 1401 |
+| col_h9_r2__t1__cl774acf45__pv11b6518d | 69e322088d41 | M4.S.5 216, M5.S.5 106, SHORT.M4 894, SHORT.M5 491, V4.M5.AUX.2 2, V4.S.1-2-3 11, M4.W.3 3 | no | 1401 |
+| col_h9_r2__t1__cl774acf45__pv11b6518d | 9c7df08bfb5a | M4.S.2 4, M4.S.5 56, V4.S.1-2-3 5, SHORT.M5 549, M5.W.3 456, M5.S.1 190, M5.S.5 6, M5.AUX.3 1593, V4.M5.AUX.2 56, SHORT.M4 91, M4.S.3 12, M4.S.4 10, M4.S.1 42, SHORT.M3 666, SHORT.M2 392, M3.W.1 7, M3.S.6 3, M4.AUX.3 40, M5.S.2 16, SHORT.V2 6, M4.W.3 1, SHORT.V3 1, V3.M4.AUX.2 6, V4.W.1 3, SHORT.V4 2 | no | 4151 |
+
+Proposal (COORD): the two decks one marker class from clean are the next lever, and they are the p6A class.
+- cl911 2d73098e017e (2 V4.S.1-2-3) and cl574 pv3d0d4d97 (2 V4.S.1-2-3 + 1 SHORT.V4): a rip-only V4 reroute of the 2 to 3 parent via nets (marker box -> net map as done for pv7808008f, core cut obstruction), proposed AFTER p6A shows it converges (p6A: 28 nets, ECO still running, no result yet). These two are Codex private controls (DO_NOT_COUNT, no export), so a pass is a proof for the family, not a count.
+- col_h10_r2 cl8b686b3e, col_h9_r1 pvcb813ee7 (only V4.M5.AUX.2 3), col_h10_r2 pvec003743 / clac068e56 (AUX.2 3 + M4.W.3 1): AUX.2 is a via position and, on pv7808008f, sat on a clock-tree net; the same clock-net question as p6B. Not proposed before p6B reports.
+- Not run: every other deck FAIL has 15 or more blocking markers beyond these; the other 133 of the 214 flat rows have no deck at all.
