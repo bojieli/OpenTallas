@@ -422,3 +422,17 @@
   < M-W1 chain=1 stage= grt=0 fails=0
   ---
   > M-W1 chain=3 stage= grt=0 fails=0
+- 2026-12-22 13:09 PST WAITER w8 EVENT 21:09:02Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=preflight 202 grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=preflight_rou grt=0 fails=0
+  8c8
+  < M-T7b chain=4 stage=preflight 202 grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=preflight_rou grt=0 fails=0
+  10c10
+  < M-W1 chain=3 stage= grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=src_manifest grt=0 fails=0
