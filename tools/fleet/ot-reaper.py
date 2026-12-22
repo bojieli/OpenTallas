@@ -62,6 +62,20 @@ ADOPT_HOLDS = os.path.expanduser("~/.local/state/closure_loop/adoption_holds")
 POSTROUTE_STAGES = {"collect", "verdict", "meas_resta", "export", "record"}
 POSTROUTE_GRACE_H = 24
 
+def guard_inputs():
+    """COORD 12-22: the paths the ot-delete guard protects (kit specs, src / bind / plan paths and snapshot manifests of running and queued jobs, fleet_live.txt)
+    go to every host with the run, so the HAND / UMBRELLA rules hold what a live or queued job reads.  An unreadable list is not an error here (the host
+    reads its own copy too), but one that is missing is logged."""
+    out = []
+    d = os.path.expanduser("~/.local/state/ot-delete-guard")
+    for f in ("protected.txt", "fleet_live.txt"):
+        try:
+            out += [l.strip() for l in open(os.path.join(d, f), errors="replace") if l.strip().startswith("/")]
+        except OSError as e:
+            log(f"guard list {f} unreadable: {e}")
+    return out
+
+
 HOST_PY = r'''
 import json, os, re, shutil, stat, subprocess, sys, time
 A = json.loads(sys.stdin.read())
@@ -92,13 +106,60 @@ def live(d): return (d + "/") in BLOB or (d + " ") in BLOB or (d + "\n") in BLOB
 def blocks(p):
     try: return os.lstat(p).st_blocks * 512
     except OSError: return 0
+# FLEET-FIX 12-22 (COORD, epyc13 CODEX-VISUAL-1212 lost: a folder idle > 48 h that four queued KV builds read): every deletion goes through rm(), which now
+#   1. refuses a path that is, holds or lies under an INPUT: a KEEP-TREE marker (the ot-delete guard's own hold), a path of the guard's protected.txt / fleet_live.txt (kit specs,
+#      src/bind/plan paths, snapshot manifests of running and queued jobs) or of A["inputs"], all compared by REALPATH, so a folder that a job reads only through a symlink
+#      (/srv/opentallas-scratch/claude -> scratch2/claude) is still held;
+#   2. WRITES "DELETE-START <path>" to stdout and to a durable host log BEFORE deleting; a broken stdout pipe (the ssh client is gone: the remote run used to go on deleting for
+#      hours) stops the whole run before any further deletion.
+def _held_paths():
+    out = set()
+    d = os.path.expanduser("~/.local/state/ot-delete-guard")
+    for f in ("protected.txt", "fleet_live.txt"):
+        try:
+            for line in open(os.path.join(d, f), errors="replace"):
+                line = line.strip()
+                if line.startswith("/"): out.add(os.path.realpath(line)); out.add(line)
+        except OSError: pass
+    for line in A.get("inputs", []):
+        if str(line).startswith("/"): out.add(os.path.realpath(line)); out.add(str(line))
+    return out
+HELD = _held_paths()
+def held(p):
+    rp = os.path.realpath(p)
+    for q in (rp, p):
+        if os.path.isdir(q):
+            if os.path.exists(q + "/KEEP-TREE"): return "KEEP-TREE in " + q
+            r = subprocess.run(["find", q, "-xdev", "-maxdepth", "8", "-name", "KEEP-TREE", "-print", "-quit"], capture_output=True, text=True)
+            if r.stdout.strip(): return "KEEP-TREE " + r.stdout.strip()
+    if os.path.basename(rp) in ("rt", "rt-data") or os.path.basename(os.path.dirname(rp)) in ("rt", "rt-data"):
+        return "rt snapshot: pins are read and pruned by ot-tools-sync only"      # COORD 12-22: UMBRELLA removed rt/45da5b9c4773 under a running KV-WIDE kit
+    a = rp
+    while a not in ("/", ""):                 # a KEEP-TREE in an ancestor holds everything below it
+        if os.path.exists(a + "/KEEP-TREE"): return "KEEP-TREE in ancestor " + a
+        a = os.path.dirname(a)
+    for h in HELD:
+        if h == rp or h.startswith(rp + "/") or rp.startswith(h + "/"): return "input of a live/queued job: " + h
+    return ""
+def say(msg):
+    try:
+        sys.stdout.write(msg + "\n"); sys.stdout.flush()
+    except (BrokenPipeError, OSError, ValueError):
+        os._exit(75)                          # the ssh client is gone: stop before the next deletion
 def rm(p, isdir):
     if DRY: return
+    why = held(p)
+    if why:
+        say(f"HELD not deleted: {p} ({why})"); return
+    say(f"DELETE-START {p}")                  # before, so a cut ssh stops here and the log names what was going
+    try:
+        with open(os.path.expanduser("~/.local/state/ot-reaper-host-delete.log"), "a") as lg: lg.write(f"{time.strftime('%F %T')} DELETE-START {p}\n")
+    except OSError: pass
     try:
         shutil.rmtree(p) if isdir else os.unlink(p)
     except FileNotFoundError: pass
     except OSError:
-        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", p], capture_output=True)
+        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", "--", p], capture_output=True)
 def tree(p):
     t = 0
     for r, ds, fs in os.walk(p):
@@ -622,8 +683,9 @@ def main():
     except OSError: return
     jobs, roots = table()
     if jobs is None: log("SKIP: a job record was unreadable (mid-write)"); return
+    GUARD_INPUTS = guard_inputs()
     def one(h):
-        arg = dict(refs=REFS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
+        arg = dict(refs=REFS, inputs=GUARD_INPUTS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
                    hand=[] if "--no-hand" in sys.argv else [(r, HAND_NEVER) for r in HAND_ROOTS],
                    gate_roots=GATE_ROOTS, gate_idle_h=GATE_IDLE_H, mentions=MENTIONS,
                    umbrella_gb=0 if "--no-umbrella" in sys.argv else UMBRELLA_GB)
