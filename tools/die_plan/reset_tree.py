@@ -1317,6 +1317,123 @@ def bound_native_contract(P, tn):
     return getattr(P, "_bound_native_reset_contracts", {}).get(tn)
 
 
+VIEW_PIN_TOL_UM = 0.01      # a counted view pin within this of a plan site IS that site (LEF text keeps 4 decimals)
+
+
+def counted_view_pins(P, tn):
+    """The real reset / START pins of a type whose COUNTED view the die kit uses (install_counted_view_pins), else None."""
+    return getattr(P, "_counted_view_reset_pins", {}).get(tn)
+
+
+def _view_reset_pins(text, name):
+    """{pin: (x, y) um} of arst_n, start_i, rst_o_<k>, start_o_<k> in one LEF text: the centre of the pin's shapes."""
+    out, pin, box = {}, None, None
+    for line in text.splitlines():
+        t = line.split()
+        if not t:
+            continue
+        if t[0] == "PIN":
+            base = t[1][:-3] if t[1].endswith("[0]") else t[1]
+            pin = base if base in ("arst_n", "start_i") or re.fullmatch(r"(rst|start)_o_\d+", base) else None
+            box = None
+            if pin in out:
+                raise ResetError(f"counted view {name}: reset pin {pin} is declared twice")
+        elif pin is None:
+            continue
+        elif t[0] == "RECT":
+            v = [float(x) for x in t[1:] if x not in (";", "MASK")][-4:]
+            x0, y0, x1, y1 = min(v[0], v[2]), min(v[1], v[3]), max(v[0], v[2]), max(v[1], v[3])
+            box = (x0, y0, x1, y1) if box is None else (min(box[0], x0), min(box[1], y0), max(box[2], x1), max(box[3], y1))
+        elif t[0] == "END" and len(t) > 1 and (t[1] == pin or t[1] == pin + "[0]"):
+            if box is None:
+                raise ResetError(f"counted view {name}: reset pin {pin} has no RECT shape")
+            out[pin] = (round((box[0] + box[2]) / 2, 4), round((box[1] + box[3]) / 2, 4))
+            pin = None
+    return out
+
+
+def install_counted_view_pins(P, views, bound_sources=None):
+    """QC-RESET-PINS 12-22.  views {type: counted view LEF path}: the die kit takes these blocks as built, so the die
+    reset wavefront must use the reset / START pins they REALLY have, never the pins a fresh plan solve would give them.
+    For every soft type of a wavefront plan in `views` the solve then takes
+      * the view's arst_n as the type's only reset entry,
+      * the view's rst_o_<k> as the type's only reset outputs, under their real names (an unused one stays a pin),
+      * the view's start_i / start_o_<k> as its START pins,
+    and solves the die again with these drivers (wf_solve).
+    bound_sources {consumer part: (source part, k)} = the bound die top's reset connections (die_trial.bound_reset_sources).
+    The connections of a built block are fixed: wherever the bound top feeds a consumer from rst_o_<k> of a part whose
+    type has a counted view with that output, the solve takes exactly that parent and that output number (it is
+    pinned like reset.parent_pins, and no fallback may move it); every other consumer is solved freely.  A bound
+    source out of the hop leaves the consumer without a legal source (named stop).  A view the solve cannot represent stops by name
+    (ResetError): no arst_n, rst_o_<k> not numbered 0..n-1, a reset pin declared twice or without shape, a type that
+    also has named boundary roles.  A consumer left without a legal real source stops by name in reset_route.network.
+    No view installed (every other caller, every plan without closed views): nothing here is read and every result
+    is as before.  Clears the per-plan reset caches: call it before the first solve.  -> {type: record} installed."""
+    if not views or not wavefront(P):
+        return {}
+    rows = {}
+    locked, strict = boundary_roles(P)
+    for tn, src in sorted(views.items()):
+        t = P.types.get(tn)
+        if t is None or t.get("hard"):
+            continue
+        pins = _view_reset_pins(Path(src).read_text(), f"{tn} ({src})")
+        if "arst_n" not in pins:
+            raise ResetError(f"counted view of type {tn} ({src}) has no arst_n pin: the reset wavefront cannot enter it")
+        outs = sorted(int(n.rsplit("_", 1)[1]) for n in pins if n.startswith("rst_o_"))
+        if outs != list(range(len(outs))):
+            raise ResetError(f"counted view of type {tn} ({src}): reset outputs {['rst_o_%d' % k for k in outs]} are "
+                             "not numbered 0..n-1")
+        if tn in locked or any(r["type"] == tn for r in strict.values()):
+            raise ResetError(f"type {tn}: a counted view and reset.boundary_roles both fix its reset pins")
+        rows[tn] = dict(source=str(src), arst_n=pins["arst_n"], start_i=pins.get("start_i"),
+                        rst_o=[pins[f"rst_o_{k}"] for k in outs],
+                        start_o={int(n.rsplit("_", 1)[1]): xy for n, xy in pins.items() if n.startswith("start_o_")})
+    if rows:
+        P._counted_view_reset_pins = rows
+        P._counted_bound_sources = {
+            p: (q, int(k)) for p, (q, k) in sorted((bound_sources or {}).items())
+            if p in P.parts and q in P.parts and P.parts[q]["type"] in rows and 0 <= int(k) < len(rows[P.parts[q]["type"]]["rst_o"])}
+        P.__dict__.pop("_reset_tree_cache", None)
+    return rows
+
+
+def _bound_parent_pins(P):
+    """{consumer: [parent, face site]} the bound top's sources at counted blocks (install_counted_view_pins).  For a
+    counted source the bound top wins over a plan reset.parent_pins row that names another parent or site (S81: 97 of
+    375 plan rows differ from the solve on main too); every such override is recorded, never an error:
+    P._counted_bound_overrides [{consumer, type, plan_parent, bound_parent, bound_output}] (kit receipt)."""
+    out = {}
+    plan = P.reset.get("parent_pins") or {}
+    over = []
+    for p, (q, k) in getattr(P, "_counted_bound_sources", {}).items():
+        pin = [q, _counted_out_sites(P, P.parts[q]["type"])[k]]
+        old = plan.get(p)
+        if old is not None and (old != q if isinstance(old, str) else list(old) != pin):
+            over.append(dict(consumer=p, type=P.parts[p]["type"], plan_parent=old, bound_parent=q,
+                             bound_output=f"rst_o_{k}"))
+        out[p] = pin
+    P._counted_bound_overrides = over
+    return out
+
+
+def _counted_out_sites(P, tn):
+    """None, or [face site index of the counted view's rst_o_<k>] in k order (face_sites appends the sites the plan
+    lattice does not have)."""
+    cv = counted_view_pins(P, tn)
+    if cv is None:
+        return None
+    sites = face_sites(P, tn)
+    out = []
+    for k, xy in enumerate(cv["rst_o"]):
+        j = next((j for j, s in enumerate(sites) if abs(s["xy"][0] - xy[0]) <= VIEW_PIN_TOL_UM
+                  and abs(s["xy"][1] - xy[1]) <= VIEW_PIN_TOL_UM), None)
+        if j is None or j in out:
+            raise ResetError(f"type {tn}: counted view pin rst_o_{k} at {xy} has no reset output site of its own")
+        out.append(j)
+    return out
+
+
 def reset_pin(P, tn):
     """gen_phys.tap_points(P, tn)[1] (the arst_n tap, type frame) with the memoised tap grid."""
     native = bound_native_contract(P, tn)
@@ -1463,6 +1580,8 @@ def _xp_dig(obj):
 def _xp_key(P, tn, reach):
     """the cache key of for_type(P, tn, reach), or None (not cacheable)"""
     if os.environ.get("OT_RESET_TREE_CACHE", "1") == "0" or getattr(P, "_bound_native_reset_contracts", None):
+        return None
+    if getattr(P, "_counted_view_reset_pins", None):       # the tree of a type depends on the installed real pins
         return None
     raw = getattr(P, "raw", None)
     if not isinstance(raw, dict) or tn not in (raw.get("partition_types") or {}):
@@ -2113,6 +2232,12 @@ def face_sites(P, tn):
             if any(abs(xy[0]-x) < 1.0 and abs(xy[1]-y) < 1.0 for x, y in peers):
                 raise ResetError(f"type {tn}: reset output site {xy} collides with another named site")
             out[j] = dict(out[j], xy=xy)
+    cv = counted_view_pins(P, tn)
+    if cv is not None:           # a real rst_o the plan lattice does not have is an output site of its own (never an entry)
+        for xy in cv["rst_o"]:
+            if not any(abs(s_["xy"][0] - xy[0]) <= VIEW_PIN_TOL_UM and abs(s_["xy"][1] - xy[1]) <= VIEW_PIN_TOL_UM
+                       for s_ in out):
+                out.append(dict(face="view", j=len(out), mid=False, xy=tuple(xy)))
     cache[key] = out
     return out
 
@@ -2227,6 +2352,7 @@ def _solve_wavefront(P):
                   parent=dict(cache.get("column_parent", {})))
         new = dict(axis={}, at={}, entry={}, exit_at={}, parent={})
         sites = {q: [P.to_die(q, s_["xy"]) for s_ in face_sites(P, P.parts[q]["type"])] for q in soft}
+        real = {q: _counted_out_sites(P, P.parts[q]["type"]) for q in soft}
         ent = {}                                            # column instance -> parent site in its own type frame
         for tn in cols:
             w, h = P.types[tn]["outline_um"]
@@ -2241,7 +2367,7 @@ def _solve_wavefront(P):
                     if q == n or q not in rel or rel[q] >= rel[n]:
                         continue
                     for j, (X, Y) in enumerate(sites[q]):
-                        if _is_in_site(P, q, j, res["choice"]):
+                        if _is_in_site(P, q, j, res["choice"]) or (real[q] is not None and j not in real[q]):
                             continue
                         d = max(x0 - X, 0, X - x1) + max(y0 - Y, 0, Y - y1)
                         if d <= hp and (best is None or (d, q, j) < best):
@@ -2309,7 +2435,13 @@ def _wf_solve_once(P):
     over = P.reset.get("in_sites") or {}
     cands = {}
     for tn in stypes:
-        if column_spec(P, tn) and column_spec(P, tn)["at"] is not None:
+        if counted_view_pins(P, tn):          # the block is built: its real arst_n is the only entry
+            real_in = tuple(counted_view_pins(P, tn)["arst_n"])
+            plan_in = [s["xy"] for s in face_sites(P, tn)] + corner_sites(P, tn) + \
+                ([_snap(P, *over[tn])] if tn in over else [])
+            cands[tn] = [next((tuple(c) for c in plan_in if abs(c[0] - real_in[0]) <= VIEW_PIN_TOL_UM
+                               and abs(c[1] - real_in[1]) <= VIEW_PIN_TOL_UM), real_in)]
+        elif column_spec(P, tn) and column_spec(P, tn)["at"] is not None:
             cs_ = column_spec(P, tn)
             fs_ = face_sites(P, tn)[:2]
             cands[tn] = [fs_[1]["xy"]] if cs_["entry"] == "hi" else [fs_[0]["xy"]] if cs_["entry"] == "lo" else \
@@ -2336,6 +2468,9 @@ def _wf_solve_once(P):
             raise ResetError(f"reset boundary role {child}: parent or input identity drift")
 
     output_order = {tn: [r["site"] for r in rs] for tn, rs in locked.items()}
+    for tn in stypes:                         # counted views: only the outputs the block has, under their real names
+        if counted_view_pins(P, tn):
+            output_order[tn] = _counted_out_sites(P, tn)
     allowed = {tn: set(jj) for tn, jj in output_order.items()}
 
     def output_sites(q):
@@ -2367,6 +2502,8 @@ def _wf_solve_once(P):
     # an untouched type that no instance uses any more, so the type's tree stays as signed.
     pins = dict(P.reset.get("parent_pins") or {})
     pins.update(cache.get("column_parent", {}))            # column instances: parent chosen by geometry (wf_solve)
+    bound_pins = _bound_parent_pins(P)                     # counted blocks: the bound top's parent and output, as given
+    pins.update(bound_pins)
     pinned = lambda p, rows: (rows if p not in pins else [r for r in rows if r[0] == pins[p]] if isinstance(pins[p], str)
                               else [r for r in rows if r[0] == pins[p][0] and r[1] == pins[p][1]])
     for p in soft:
@@ -2463,6 +2600,8 @@ def _wf_solve_once(P):
         # Strict roles may be descendants of declared die-relay bridges.
         # Preserve only the exact eligible direct edge here; wf_plan still
         # qualifies the physical bridge, root reachability and release ages.
+        if p in bound_pins:                  # never another source than the bound one; too far = named stop later
+            return bound_pins[p] == [q, j]
         return p not in strict or (pins[p] == [q, j] and span <= hp + 1e-6)
 
     # GROWTH-FARPIN-1222 (S81-GROWTH-PLAN): reset.far_parent_pins (opt-in, growth plans).  A growth strip moves a pinned
@@ -2773,6 +2912,11 @@ def start_in_pin(P, tn):
     native = bound_native_contract(P, tn)
     if native:
         return tuple(native["tree"]["start_in"])
+    cv = counted_view_pins(P, tn)
+    if cv is not None:
+        if cv["start_i"] is None:
+            raise ResetError(f"counted view of type {tn} ({cv['source']}) has no start_i pin: START cannot enter it")
+        return tuple(cv["start_i"])
     return tuple(_start_sites(P, tn)[0])
 
 
@@ -2790,6 +2934,9 @@ def start_out_pins(P, tn):
         return outs
     if not start_broadcast(P) or P.types[tn].get("hard"):
         return []
+    cv = counted_view_pins(P, tn)
+    if cv is not None:           # the real START outputs; reset_route.network stops when a used rst_o_<k> has no twin
+        return [(f"start_o_{k}",) + tuple(xy) for k, xy in sorted(cv["start_o"].items())]
     return list(_start_sites(P, tn)[1])
 
 
