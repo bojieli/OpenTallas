@@ -39,3 +39,5 @@ PR O (#607 follow-up) toolfix-o-1221 d4f47ce93aea; PR K head 1bc8bd84de8a.
 
 ## PR P (multi-arm unrouted rows) - #610, branch toolfix-q-1221, head 70ba19664c44
 Several bound unrouted arm rows per unit keyed by (unit, kit path, macro_place sha); strike (--kit) and renew per arm; ot_m12_hold.row_key makes the hold decide by the same key. Also T1, N2, N3 (unlimited renewal stated). 66 tests, 19 mutations RED. Not merged; review is COORD's.
+
+- 2026-12-21 COUNT-AUDIT request: lanes/posts/COUNT-AUDIT-TOOLFIX-REQUEST-1221.md (GRT total <= 999 writer check with a 1,000 fixture; signed_on_other_db tally column; publish inputs line; OWNER-M11-UNROUTED arm class).
