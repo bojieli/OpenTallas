@@ -128,3 +128,20 @@ def test_orientations():
     assert B.orient_xy("R0", 3, 5) == (3, 5) and B.orient_xy("R180", 3, 5) == (-3, -5)
     assert B.orient_xy("MX", 3, 5) == (3, -5) and B.orient_xy("MY", 3, 5) == (-3, 5)
     assert B.orient_xy("R90", 3, 5) == (-5, 3) and B.orient_xy("MXR90", 3, 5) == (5, 3)
+
+
+def test_above_mapped_layers():
+    assert B.above_mapped("M10", B.LAYERS) and B.above_mapped("M13", B.LAYERS)
+    assert not B.above_mapped("M9", B.LAYERS) and not B.above_mapped("V12", B.LAYERS) and not B.above_mapped("Pad", B.LAYERS)
+    assert not B.above_mapped("M12", B.LAYERS + B.UPPER)
+    assert B.above_mapped("M13", B.LAYERS + ("M10", "M11", "M12"))
+
+
+def test_upper_layers_have_direction_and_pitch():
+    for L in B.UPPER:
+        assert L in B.PITCH
+    assert "M12" in B.HORIZ and "M13" not in B.HORIZ and "M10" in B.HORIZ and "M11" not in B.HORIZ
+    rs = B.compact([(0, 0, 5000, 360), (6000, 0, 9000, 360)], "M12", 200)
+    assert rs == [(0, 0, 5000, 360), (6000, 0, 9000, 360)]
+    rs = B.compact([(0, 0, 5000, 360), (5100, 0, 9000, 360)], "M12", 200)
+    assert len(rs) == 1 and rs[0][2] == 9000
