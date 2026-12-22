@@ -47,3 +47,6 @@ plan_gate_pre runs the generator reset-identity solve (shared gen_phys.bound_res
 
 ## PLATEAU-ALLOW - #612, branch toolfix-l-1221, head d74b896dc3c7
 Per-arm PLATEAU-ALLOW.json honoured for the DRT-PLATEAU rise rule only; ALLOWED row in CANCEL-DESIGN-FAIL; replay uses the same judge. 26 tests, 22 mutations RED. Not merged.
+
+## #606 round 3 - head 3826a6d287fc
+R1 (backfill removed, unlink dropped), R2 (pass id on every receipt, bounded seen list, finish() replay test), S3 pull-side progress, test gaps, dead host leaves the group, absent-dir leak, PR text rewritten. 17 new mutations RED plus the round-2 set RED. Merged with current main; `git diff origin/main --stat` lists the three files only.
