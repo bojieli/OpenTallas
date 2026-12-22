@@ -600,7 +600,7 @@ def test_bounds_have_one_home_and_cli_overrides(tmp_path, capsys):
     assert R.main(args, inv=inv, dn=NO_DN) == 1
     assert "outside [0.9, 1.15]" in capsys.readouterr().err
     out = tmp_path / "o.json"
-    assert R.main(args + ["--relay-count-min-frac", "0.85", "--out", str(out)], inv=inv, dn=NO_DN) == 0
+    assert R.main(args + ["--relay-count-min-frac", "0.85", "--bounds-reason", "test", "--out", str(out)], inv=inv, dn=NO_DN) == 0
     rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
     assert rc["report"]["invariants"]["bounds"]["relay_count_min_frac"] == 0.85
     ch = rc["report"]["invariants"]["diff"]["relays_changed"]
@@ -695,3 +695,55 @@ def test_gate_edge_shapes_still_fail(pc, count):
     raw["pending_covered"] = pc
     fs = G.pending_covered_findings(raw)
     assert len(fs) == 1 and fs[0].startswith("FAIL PENDING-COVERED ") and count in fs[0]
+
+
+# ------------------------------------------------------------------------------------------------ COORD 12-22: no silent loosening
+def _loose_setup(tmp_path):
+    bp, pp, _inv, rp = setup(tmp_path)
+    table = {str(bp): relay_inv(1000), str(pp): relay_inv(899)}
+    return bp, pp, rp, (lambda raw, path, tn: copy.deepcopy(table[str(path)]))
+
+
+@pytest.mark.parametrize("flag", [["--relay-count-min-frac", "0.85"], ["--relay-count-max-frac", "1.2"], ["--depth-may-grow"]])
+def test_a_looser_override_without_a_reason_refuses(tmp_path, capsys, flag):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), *flag], inv=inv, dn=NO_DN) == 2
+    assert "need --bounds-reason" in capsys.readouterr().err and not out.exists()
+
+
+def test_a_tighter_override_needs_no_reason(tmp_path, capsys):
+    assert R.loosened({"relay_count_min_frac": 0.95, "relay_count_max_frac": 1.10}) == []
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--relay-count-min-frac", "0.95"],
+                  inv=inv, dn=NO_DN) == 1                               # judged (and refused on the count), not a usage refusal
+    assert "need --bounds-reason" not in capsys.readouterr().err
+
+
+def test_a_loosened_resolve_is_loud_receipted_and_warned_by_the_gate(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert R.main(["verify", str(pp), "--before", str(bp), "--receipt", str(rp), "--out", str(out), "--relay-count-min-frac", "0.85",
+                   "--bounds-reason", "P16 a3: reach relays re-solved, COORD ok 12-22"], inv=inv, dn=NO_DN) == 0
+    o = capsys.readouterr().out
+    assert "BOUNDS LOOSENED: relay_count_min_frac 0.85 < 0.9 -- reason: P16 a3" in o
+    rc = json.loads((tmp_path / "o.json.resolve.json").read_text())
+    assert rc["loosened"] is True and rc["bounds"]["relay_count_min_frac"] == 0.85 and rc["bounds_reason"].startswith("P16 a3")
+    fs = G.pending_covered_findings(str(out))
+    assert len(fs) == 1 and fs[0].startswith("WARN PENDING-COVERED-LOOSENED plan:") and "0.85" in fs[0]
+    assert fs[0].startswith(G.SCOPE_KEEP)                               # kept by --types
+
+
+def test_a_default_resolve_is_not_loosened_and_not_warned(tmp_path):
+    bp, pp, inv, rp = setup(tmp_path)
+    out = tmp_path / "o.json"
+    assert res(pp, bp, out, inv, rp) == 0
+    assert json.loads((tmp_path / "o.json.resolve.json").read_text())["loosened"] is False
+    assert G.pending_covered_findings(str(out)) == []
+
+
+def test_library_resolve_cannot_loosen_silently(tmp_path, capsys):
+    bp, pp, rp, inv = _loose_setup(tmp_path)
+    assert R.resolve(str(pp), str(bp), str(tmp_path / "o.json"), inv=inv, receipt_path=str(rp), dn=NO_DN,
+                     bounds={"depth_may_grow": True}) == 2
+    assert "need --bounds-reason" in capsys.readouterr().err

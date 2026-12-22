@@ -84,6 +84,19 @@ RELAY_COUNT_MAX_FRAC = 1.15      # relay count <= 115 % of BEFORE's (+15 %)
 DEPTH_MAY_GROW = False           # reset-tree depth <= BEFORE's
 BOUNDS = {"relay_count_min_frac": RELAY_COUNT_MIN_FRAC, "relay_count_max_frac": RELAY_COUNT_MAX_FRAC,
           "depth_may_grow": DEPTH_MAY_GROW}
+
+
+def loosened(bounds):
+    """the overrides that are LOOSER than the constants (COORD 12-22: never silently): [description]"""
+    bd = dict(BOUNDS, **(bounds or {}))
+    out = []
+    if bd["relay_count_min_frac"] < RELAY_COUNT_MIN_FRAC:
+        out.append(f"relay_count_min_frac {bd['relay_count_min_frac']:g} < {RELAY_COUNT_MIN_FRAC:g}")
+    if bd["relay_count_max_frac"] > RELAY_COUNT_MAX_FRAC:
+        out.append(f"relay_count_max_frac {bd['relay_count_max_frac']:g} > {RELAY_COUNT_MAX_FRAC:g}")
+    if bd["depth_may_grow"] and not DEPTH_MAY_GROW:
+        out.append("depth_may_grow True (constant False)")
+    return out
 CHAIN = (("tap", "added_tap_recentre.py"), ("start_stage", "kv_start_corridor_event.py"), ("station", "station_move.py"))
 EPS = 1e-6
 
@@ -447,9 +460,19 @@ def _load(p):
 
 
 def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=None, dn=derivedname_problems, tree=None,
-            sidecar=None, bounds=None):
+            sidecar=None, bounds=None, bounds_reason=None):
     """verify plan_path against before_path and the move receipt; on a pass write OUT (pending_covered removed) and its
-    receipt.  -> rc"""
+    receipt.  -> rc.  Bounds looser than the constants need a bounds_reason (else rc 2), print BOUNDS LOOSENED and are
+    receipted (loosened true); plan_gate_pre WARNs PENDING-COVERED-LOOSENED on such an OUT."""
+    loose = loosened(bounds)
+    if loose and not (bounds_reason or "").strip():
+        print(f"COVERED-PENDING-RESOLVE REFUSED: bounds looser than the COORD 12-22 constants ({'; '.join(loose)}) need "
+              f"--bounds-reason \"<text>\"", file=sys.stderr)
+        return 2
+    if loose:
+        msg = f"BOUNDS LOOSENED: {'; '.join(loose)} -- reason: {bounds_reason.strip()}"
+        print(msg)
+        print(msg, file=sys.stderr)
     raw, before = _load(plan_path), _load(before_path)
     try:
         receipt = _load(receipt_path) if receipt_path else None
@@ -473,7 +496,8 @@ def resolve(plan_path, before_path, out, chain=(), inv=invariants, receipt_path=
                "move_receipt_sha256": sha256_file(receipt_path), "before": str(Path(before_path).resolve()),
                "before_sha256": sha256_file(before_path), "plan": str(Path(plan_path).resolve()),
                "plan_sha256": sha256_file(plan_path), "out": str(Path(out).resolve()), "out_sha256": sha256_file(out),
-               "chain": list(chain), "report": rep}
+               "chain": list(chain), "bounds": dict(BOUNDS, **(bounds or {})), "loosened": bool(loose),
+               "loosened_what": loose, "bounds_reason": (bounds_reason or "").strip() or None, "report": rep}
     Path(str(out) + ".resolve.json").write_text(json.dumps(receipt, indent=1) + "\n")
     dd = rep["invariants"]["diff"]
     print(f"COVERED-PENDING-RESOLVE OK type={rep['type']} items={len(rep['items'])} id={pc['id'][:12]} out={out} "
@@ -496,6 +520,7 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
                     help=f"RELAYS: largest relay count as a fraction of BEFORE's (default {RELAY_COUNT_MAX_FRAC}, COORD 12-22)")
     ap.add_argument("--depth-may-grow", action="store_true", default=DEPTH_MAY_GROW,
                     help=f"DEPTH: allow a reset-tree depth above BEFORE's (default {DEPTH_MAY_GROW}, COORD 12-22)")
+    ap.add_argument("--bounds-reason", help="required when an override is looser than the constants (receipted, loosened true)")
     ap.add_argument("--out")
     ap.add_argument("--station-ops", help="run: station_move ops for the pending stations")
     ap.add_argument("--work", help="run: folder of the intermediate plans (default PLAN's folder: plan-relative inputs resolve "
@@ -517,7 +542,9 @@ def main(argv=None, runner=subprocess.run, inv=invariants, dn=derivedname_proble
         return 2
     kw = dict(inv=inv, receipt_path=a.receipt, dn=dn, tree=a.tree, sidecar=a.sidecar,
               bounds={"relay_count_min_frac": a.relay_count_min_frac, "relay_count_max_frac": a.relay_count_max_frac,
-                      "depth_may_grow": a.depth_may_grow})
+                      "depth_may_grow": a.depth_may_grow}, bounds_reason=a.bounds_reason)
+    if loosened(kw["bounds"]) and not (a.bounds_reason or "").strip():      # refuse before a chain runs
+        return resolve(a.plan, a.before, None, **kw)
     if a.cmd == "verify":
         return resolve(a.plan, a.before, a.out, **kw)
     pc = raw.get("pending_covered")

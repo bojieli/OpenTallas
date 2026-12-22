@@ -319,7 +319,9 @@ PENDING-COVERED (DEFER-COVERED 12-22, KV-PV-REBUILD / COORD GO): FAIL PENDING-CO
   moved hard core), naming every item.  Runs first, in every tier, NOT skippable (--skip is ignored and said so; the CLI rejects it),
   kept by --types, never inherited by PRE-DIFF, not report-only.  covered_pending_resolve.py is the sanctioned way to clear it; the
   record is a marker inside the plan, so a hand edit can drop it -- caught here only when the move tool's sibling receipt
-  (<plan>.receipt.json) still lists pending items.
+  (<plan>.receipt.json) still lists pending items.  WARN PENDING-COVERED-LOOSENED (not blocking, kept by --types): a plan whose
+  covered_pending_resolve receipt (<plan>.resolve.json) says loosened true (bounds looser than the COORD 12-22 constants,
+  given with --bounds-reason).
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
 """
 import argparse
@@ -3540,6 +3542,17 @@ def pending_covered_findings(plan):
             return [f"FAIL {PENDING_CLASS} plan: no pending_covered record, but its move receipt {rp.name} lists "
                     f"{len(rc['pending'])} pending covered point(s) (id {str(rc.get('pending_covered_id'))[:12]}): the record was "
                     f"dropped from the plan; resolve with tools/die_plan/covered_pending_resolve.py"]
+        # COORD 12-22: a plan resolved under bounds looser than the constants is surfaced (WARN, not blocking: the loosening
+        # was explicit, reasoned and receipted; COORD asked for at least a WARN)
+        sp = Path(str(plan) + ".resolve.json") if not isinstance(plan, dict) else None
+        try:
+            sr = json.loads(sp.read_text()) if sp is not None and sp.is_file() else None
+        except (OSError, ValueError):
+            sr = None
+        if isinstance(sr, dict) and sr.get("loosened"):
+            return [f"WARN {PENDING_CLASS}-LOOSENED plan: resolved by covered_pending_resolve under LOOSENED bounds "
+                    f"({'; '.join(sr.get('loosened_what') or []) or sr.get('bounds')}), reason: {sr.get('bounds_reason')!r} "
+                    f"(receipt {sp.name})"]
         return []
     items = (pc.get("items") or []) if isinstance(pc, dict) else []
     pid = str(pc.get("id", "?"))[:12] if isinstance(pc, dict) else "?"
@@ -3935,7 +3948,8 @@ def parse_types(spec, names):
 
 
 # whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
-SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",)
+SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",
+                                                                                                      f"WARN {PENDING_CLASS}-LOOSENED ")
 
 
 def scope_lines(lines, scope, names):
