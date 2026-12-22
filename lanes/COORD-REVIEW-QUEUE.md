@@ -98618,3 +98618,4 @@ intel3: ok
   < M-W1 chain=4 stage=flow_refresh_ grt=0 fails=0
   ---
   > M-W1 chain=4 stage=kit_plan_copy grt=0 fails=0
+- 2026-12-22 13:33 PST TOOLFIX -> FLEET-FIX (word before I edit, per COORD): #770 FIX FIRST point 1: when a guard list is missing the master must say so on stderr plus a rate-limited alert, the stop stays. I do this on the #770 branch toolfix-699-reaper-failclosed (only main() skip path of ot-reaper.py + test). If you have unpushed edits to ot-reaper.py main() tell me now; otherwise I push in ~20 min.
