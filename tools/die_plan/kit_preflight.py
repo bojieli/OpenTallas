@@ -19,28 +19,33 @@ def entry_types(P):
     return [tn for tn, t in P.types.items() if any(c.get("clock_entry_access") for c in t.get("hard_cores", []))]
 
 
-def run(P, core_tap_pins=None, landing_check=None, reset_for_type=None):
+def run(P, core_tap_pins=None, landing_check=None, reset_for_type=None, reset=True, landing=True):
     """-> [(check, type or '-', message)] over ALL checks and ALL types (the three callables are injectable for tests)"""
     if core_tap_pins is None:
         import gen_phys
         core_tap_pins = gen_phys.core_tap_pins
-    if landing_check is None:
+    if landing_check is None and landing:
         import landing_contract
         landing_check = landing_contract.check
-    if reset_for_type is None:
+    if reset_for_type is None and reset:
         import reset_tree
         reset_for_type = reset_tree.for_type
     out = []
+    if not reset:
+        reset_for_type = None
+    if not landing:
+        landing_check = None
     for tn in entry_types(P):
         try:
             core_tap_pins(P, tn)
         except Exception as e:                                  # every type is tried: the point is the complete list
             out.append(("ENTRY", tn, str(e)[:300]))
     try:
-        out += [("LANDING_CONTRACT", "-", str(m)[:300]) for m in landing_check(P).get("errors", [])]
+        if landing_check is not None:
+            out += [("LANDING_CONTRACT", "-", str(m)[:300]) for m in landing_check(P).get("errors", [])]
     except Exception as e:
         out.append(("LANDING_CONTRACT", "-", str(e)[:300]))
-    for tn in P.types:
+    for tn in (P.types if reset_for_type is not None else ()):
         try:
             reset_for_type(P, tn)
         except Exception as e:
