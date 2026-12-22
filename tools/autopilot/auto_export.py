@@ -193,20 +193,20 @@ def bulk_file_done(dest, f, sha=None):
 
 
 def bulk_progress(dest, files, shas):
-    """(finished files, bytes in parts); see grew()"""
-    n = sum(1 for f in files if bulk_file_done(dest, f, shas.get(f)))
-    b = 0
+    """{file: (finished, bytes in its part)}: what a pass changed shows file by file (see grew())"""
+    out = {}
     for f in files:
         try:
-            b += os.path.getsize(part_path(dest, f))
+            nb = os.path.getsize(part_path(dest, f))
         except OSError:
-            pass
-    return n, b
+            nb = 0
+        out[f] = (bool(bulk_file_done(dest, f, shas.get(f))), nb)
+    return out
 
 
 def grew(before, after):
-    """a pass made progress when it finished more files or holds more part bytes: a DROPPED part (changed source, bad sha) is not progress"""
-    return after[0] > before[0] or after[1] > before[1]
+    """a pass made progress when ANY file got finished or holds more part bytes than before: a DROPPED part (changed source, bad sha) is not progress, and it cannot hide another file's growth"""
+    return any((d and not before.get(f, (False, 0))[0]) or nb > before.get(f, (False, 0))[1] for f, (d, nb) in after.items())
 
 
 def copy_bulk_file(host, src_path, dest, f, sha, deadline, stall_s):
@@ -292,7 +292,7 @@ def copy_bulk(host, d, fs, dest, tries=3, wait=30, shas=None, budget_s=None):
                 e = copy_bulk_file(host, os.path.join(d, f), dest, f, shas.get(f), deadline, RTX_BULK_STALL_S)
             except Exception as exc:       # noqa: BLE001
                 e = str(exc)
-            if not e or e.startswith(('budget', 'stalled', 'source gone')) or time.time() > deadline:
+            if not e or e.startswith(('budget', 'stalled', 'source gone', 'sha mismatch')) or time.time() > deadline:
                 break
         if e:
             last = e
@@ -2176,10 +2176,16 @@ def apply_spool_triage(L, cands, rows=None):
     return keep
 
 
+def _names(v):
+    """-> list of file names, or None when V is not one (a malformed receipt changes nothing instead of raising in finish() for ever)"""
+    return list(v) if isinstance(v, list) and all(isinstance(x, str) for x in v) else None
+
+
 def apply_bulk_receipt(u, d, count=True):
     """TOOLFIX-K: the bulk state a receipt carries -> the unit: bulk_left keeps the unit in pending_rtx.json (bulk_pending); a pass WITHOUT progress counts in bulk_tries (a pass that
-    finished a file or received bytes resets it), RTX_BULK_TRIES such passes give the bulk up as lost; a receipt is applied once (its `pass` id is remembered: finish() replays a batch
-    whenever an AGIdock INDEX append of it failed); bulk_done / bulk_lost clear it.  A receipt without a bulk key (an older pull) changes nothing."""
+    finished a file or received bytes resets it), RTX_BULK_TRIES such passes give the bulk up as lost; a pass that DROPPED a part (changed source: bad sha) counts in bulk_drops, which no
+    growth resets, and RTX_BULK_TRIES of them give it up too; a receipt is applied once (its `pass` id is remembered: finish() replays a batch whenever an AGIdock INDEX append of it
+    failed, and a replay changes nothing, not even bulk_pending); bulk_done / bulk_lost clear it.  A receipt without a bulk key (an older pull) or with malformed names changes nothing."""
     pid = d.get('pass')
     replay = False
     if pid:                                                     # remembered before anything else changes: finish() replays a stuck batch, whatever receipt it holds
@@ -2191,19 +2197,26 @@ def apply_bulk_receipt(u, d, count=True):
     if d.get('bulk_done'):
         u.pop('bulk_pending', None)
         u.pop('bulk_tries', None)
+        u.pop('bulk_drops', None)
     elif d.get('bulk_lost'):
-        u.pop('bulk_pending', None)
-        u['bulk_lost'] = list(d['bulk_lost'])
+        lost = _names(d['bulk_lost'])
+        if lost is not None:
+            u.pop('bulk_pending', None)
+            u['bulk_lost'] = lost
     elif d.get('bulk_left'):
-        u['bulk_pending'] = list(d['bulk_left'])
-        if replay:
-            return                                              # the same receipt again
+        left = _names(d['bulk_left'])
+        if left is None or replay:
+            return                                              # malformed, or the same receipt again (it must not undo a give-up by setting bulk_pending again)
+        u['bulk_pending'] = left
         if d.get('progress'):
             u['bulk_tries'] = 0
         elif count:
             u['bulk_tries'] = u.get('bulk_tries', 0) + 1
-        if u.get('bulk_tries', 0) >= RTX_BULK_TRIES:
-            say('rtx bulk %s/%s given up after %d passes without progress (%s)' % (u.get('die'), u.get('unit'), u['bulk_tries'], ', '.join(u['bulk_pending'][:4])))
+        if d.get('dropped'):
+            u['bulk_drops'] = u.get('bulk_drops', 0) + 1
+        if u.get('bulk_tries', 0) >= RTX_BULK_TRIES or u.get('bulk_drops', 0) >= RTX_BULK_TRIES:
+            say('rtx bulk %s/%s given up after %d passes without progress / %d dropped parts (%s)' % (u.get('die'), u.get('unit'), u.get('bulk_tries', 0), u.get('bulk_drops', 0),
+                                                                                                      ', '.join(u['bulk_pending'][:4])))
             u['bulk_lost'] = u.pop('bulk_pending')
 
 
@@ -3719,6 +3732,7 @@ def rtx_pull(a):
         names = [f for fs in bulk_files.values() for f in fs]
         shas_of = {f: (None if f in soft_names else u['shas'].get(f)) for f in names}
         before = bulk_progress(dest, names, shas_of)
+        dropped = False
         for d, fs in sorted(bulk_files.items(), key=lambda g: not any(f.endswith('.odb') for f in g[1])):
             fs = [f for f in fs if not bulk_file_done(dest, f, None if f in soft_names else u['shas'].get(f))]
             if not fs:
@@ -3728,6 +3742,7 @@ def rtx_pull(a):
                 if not part_files:
                     continue
                 err = copy_bulk(u['host'], d, part_files, dest, tries=tries, shas=u['shas'] if hashed else {})
+                dropped = dropped or bool(err and 'sha mismatch' in err)
                 say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
         left = [f for fs in bulk_files.values() for f in fs if not bulk_file_done(dest, f, None if f in soft_names else u['shas'].get(f))]
         rep_ = dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')), **{'pass': uuid.uuid4().hex})     # pass: the hub counts a receipt once, whatever replays it
@@ -3741,6 +3756,8 @@ def rtx_pull(a):
             else:
                 rep_['bulk_left'] = left
                 rep_['progress'] = grew(before, bulk_progress(dest, names, shas_of))        # a finished file or new bytes: not a failed pass
+                if dropped:
+                    rep_['dropped'] = True                           # a part was dropped (changed source): the hub counts those apart, growth never resets them
         reports.append(rep_)
         with rcpt_lock:
             send_receipts(a.hub, reports)
