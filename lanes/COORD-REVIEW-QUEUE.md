@@ -86746,3 +86746,4 @@ intel3: ok
 - 17:22 DIE-QC epyc14 scratch2 free 1631 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 17:22 PST trend: epyc10 scratch2 605596 MB (floor 50 GB), epyc14 scratch2 1669140 MB (floor 150 GB).
 - 2026-12-21 17:23 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 17:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv8241ebb8 signed but not counted for 3.0 h: missing gate merged-GDS DRC (retired record col_h9_r0_p6__t1__pv8241ebb8: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
