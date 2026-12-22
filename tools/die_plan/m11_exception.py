@@ -1331,7 +1331,7 @@ def _kind(row):
     if row is None or len(row) < 5:
         return None
     c = row[4].strip()
-    return "provisional" if (c.startswith("arm") and PROVISIONAL_BASIS in c) else "struck" if c.startswith("struck") else "full"
+    return "provisional" if (c.startswith("arm") and (PROVISIONAL_BASIS in c or UNROUTED_BASIS in c)) else "struck" if c.startswith("struck") else "full"
 
 
 def _sha(row):

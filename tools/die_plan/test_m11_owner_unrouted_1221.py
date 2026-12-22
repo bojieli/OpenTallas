@@ -159,3 +159,18 @@ def test_the_m9_kit_is_still_required_without_the_flag(unrouted):
     with pytest.raises(SystemExit) as e:
         X.main(["add", "--kit", str(m11), "--coord-ref", "C", "--file", str(exc), "--provisional", "OWNER 12-18", "--unit", NEW])
     assert e.value.code == 2
+
+
+def test_an_unrouted_row_is_a_provisional_class_row_it_can_be_struck_and_then_grants_nothing(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0 and H.refusal(str(m11), BUILD, env={}) == ""
+    assert X.main(["strike", "--unit", NEW, "--why", "arm abandoned", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and last(exc)[4] == X.STRUCK_COUNTED and "STRUCK: arm abandoned" in last(exc)[2]
+    assert run(m11, exc) == 2                                                                      # a struck unit is not re-added under the flag either
+
+
+def test_a_copy_of_the_kit_with_the_same_placement_does_not_inherit_a_second_arm_row(unrouted):
+    root, m11, exc, rules, tally = unrouted
+    assert run(m11, exc) == 0
+    copy = make_kit(root / "copy_arm", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
+    assert run(copy, exc) == 2                                                                      # same macro_place sha256 as the row's bind: DUP
