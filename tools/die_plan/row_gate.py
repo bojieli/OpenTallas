@@ -1065,7 +1065,9 @@ def gate(a):
         nfail = {k: v for k, v in nfail.items() if v}
         R["normalize"] = dict(changed=nrep["changed"], failed=nfail, seconds=nrep["seconds"], report=str(out / "normalize_plan.json"))
         if nfail:
+            # S81-DSDV-DEAD 12-22: a type normalize could not legalise can never be READY; stop here (the fork is kept for resume), not after 97 minutes of G0
             done("NOT", f"normalize could not legalise {nfail}")
+            return finish()
         if verdict == "READY":
             ck.save("normalize", mark, dict(R=new_R(), sec=dict(normalize=sec["normalize"]), tap_types=tap_types, reach_types=reach_types), utc())
 
