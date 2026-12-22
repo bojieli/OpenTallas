@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""view_pin_gap.py VIEWDIR [--tech TECH.lef] [--min LAYER=um ...] [--out OUT.json] [--types a,b]
+"""view_pin_gap.py VIEWDIR [--tech TECH.lef] [--min LAYER=x_um[,y_um] ...] [--out OUT.json] [--types a,b]
 
-REPORT ONLY (DIE-QC2 12-22, COORD): in the counted block views, two pins of DIFFERENT names whose shapes on one layer are closer than
-the layer's minimum spacing (default: SPACING of the LAYER in --tech, else 0.032 um on M7) are a defect of the block's pin
-placement that the plan and the block's own routing DRC do not see (QC: 27 M7 tip-to-tip pairs 0.004-0.033 um, block DRC 0).
-Only SIGNAL / CLOCK pins are compared (USE POWER / GROUND are skipped).  Exit code is always 0 unless the view cannot be read (2);
-the report lists type, layer, pins, gap and both rectangles (type frame, um).
+REPORT ONLY (DIE-QC2 12-22, taken over and fixed by PIN-GAP 12-22): two pins of DIFFERENT names whose shapes on one layer are
+closer than the deck minimum are a defect of the block's pin placement that the plan and the block's own routing DRC do not see
+(the merged-DRC tool copies every pin shape to drawing metal, where the deck flags the pair).
+The minimum is DIRECTIONAL (asap7.lydrc): side by side in x the x value applies, tip to tip in y the y value (M7: 32 nm in x,
+40 nm in y; M4 40x/24y; M5 24x/40y; M6 40x/32y; M8/M9 40; M1-M3 18).  A corner pair uses the value of the axis with the larger gap.
+--tech supplies a plain SPACING for the layers it names (isotropic, it replaces both values of a layer that it names); a tech file
+that gives no plain SPACING for any M layer, an unknown --types name, a layer without a rule value or an unreadable view STOP the run
+(exit 2): a silent '0 pairs' would be read as clean.  Only SIGNAL / CLOCK pins are compared (USE POWER / GROUND skipped).
+Exit 0 = ran and read at least one view (pairs are only reported), 2 = input problem.
 """
 import argparse
 import collections
@@ -14,8 +18,15 @@ import os
 import re
 import sys
 
+import pin_gap_rules as PR
+
 RECT = re.compile(r"\bRECT\s+(?:MASK\s+\d+\s+)?([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)")
-DEFAULT_MIN = {"M7": 0.032}
+# layer: (minimum for a gap in x, minimum for a gap in y), um, from asap7.lydrc as measured by TRUTH-RECHECK 12-22
+DEFAULT_RULES = {L: (x / 1000.0, y / 1000.0) for L, (x, y) in PR.RULES_NM.items()}
+
+
+class InputError(Exception):
+    pass
 
 
 def tech_spacing(path):
@@ -33,15 +44,18 @@ def tech_spacing(path):
 
 
 def lef_pins(path):
-    """[(pin, layer, x0, y0, x1, y1)] signal / clock pins of the first MACRO (PORT rects, OBS excluded)"""
-    pins, cur, use, lay, rows, buf = [], None, None, None, [], []
+    """[(pin, layer, x0, y0, x1, y1)] signal / clock pins of the first MACRO (PORT rects; OBS blocks are skipped, later PINs are kept)"""
+    rows, cur, use, lay, buf, in_obs = [], None, None, None, [], False
     for ln in open(path):
         s = ln.split()
         if not s:
             continue
         if s[0] == "OBS":
-            break
-        if s[0] == "PIN":
+            in_obs, cur = True, None
+        elif in_obs:
+            if s[0] == "END" and len(s) == 1:
+                in_obs = False
+        elif s[0] == "PIN":
             cur, use, lay, buf = s[1], None, None, []
         elif cur and s[0] == "USE":
             use = s[1]
@@ -58,33 +72,35 @@ def lef_pins(path):
     return rows
 
 
-def gap(a, b):
-    dx = max(b[0] - a[2], a[0] - b[2], 0.0)
-    dy = max(b[1] - a[3], a[1] - b[3], 0.0)
-    return (dx * dx + dy * dy) ** 0.5
+def pair_gap(a, b, rule):
+    """(gap_um, kind, minimum_um) of two rects (x0,y0,x1,y1) in um; rule = (x_min, y_min) um (arithmetic of pin_gap_rules in nm)"""
+    nm = lambda r: tuple(round(c * 1000) for c in r)
+    g, kind, m = PR.pair_gap_nm(nm(a), nm(b), "L", {"L": (round(rule[0] * 1000), round(rule[1] * 1000))})
+    return g / 1000.0, kind, m / 1000.0
 
 
-def check(rows, mins):
-    """pairs of different pins on one layer closer than that layer's minimum: [(pinA, pinB, layer, gap, rectA, rectB)]"""
+def check(rows, rules):
+    """pairs of different pins on one layer closer than the layer's directional minimum:
+    [(pinA, pinB, layer, gap, rectA, rectB, kind, min)].  rules: {layer: (x_min, y_min)} or {layer: m}"""
     out = []
     by = collections.defaultdict(list)
     for p, L, x0, y0, x1, y1 in rows:
-        if L in mins:
+        if L in rules:
             by[L].append((x0, y0, x1, y1, p))
     for L, rs in by.items():
-        m = mins[L]
+        r = rules[L]
+        r = (r, r) if not isinstance(r, (tuple, list)) else tuple(r)
+        m = max(r)
         rs.sort()
         for i, a in enumerate(rs):
             for b in rs[i + 1:]:
-                if b[0] - a[2] >= m and b[0] > a[0]:
-                    # sorted by x0: later rects start even further right only when they are also right of a.x1+m; keep scanning
-                    # while x0 - a.x1 < m, break otherwise
-                    break
+                if b[0] - a[2] >= m:
+                    break          # sorted by x0: every later rect is at least m right of a's right edge only if x0 grows, so a is done
                 if a[4] == b[4]:
                     continue
-                g = gap(a[:4], b[:4])
-                if g < m:
-                    out.append((a[4], b[4], L, round(g, 4), [round(c, 4) for c in a[:4]], [round(c, 4) for c in b[:4]]))
+                g, kind, mn = pair_gap(a[:4], b[:4], r)
+                if g < mn - 1e-9:
+                    out.append((a[4], b[4], L, round(g, 4), [round(c, 4) for c in a[:4]], [round(c, 4) for c in b[:4]], kind, mn))
     return out
 
 
@@ -102,31 +118,57 @@ def view_files(viewdir, types):
             yield t[:-4], d
 
 
+def build_rules(tech, mins):
+    if not PR.RULES_NM:
+        raise InputError("empty rule table")
+    rules = dict(DEFAULT_RULES)
+    if tech:
+        sp = {L: v for L, v in tech_spacing(tech).items() if L.startswith("M") and L[1:].isdigit()}
+        if not sp:
+            raise InputError(f"--tech {tech}: no plain SPACING for any M layer; refusing to run with an empty table")
+        for L, v in sp.items():
+            rules[L] = (v, v)
+    for kv in mins:
+        k, _, v = kv.partition("=")
+        vals = [float(x) for x in v.split(",") if x]
+        if not vals or len(vals) > 2:
+            raise InputError(f"--min {kv}: need LAYER=um or LAYER=x_um,y_um")
+        rules[k] = (vals[0], vals[-1])
+    return rules
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("views")
     ap.add_argument("--tech")
-    ap.add_argument("--min", action="append", default=[], help="LAYER=um")
+    ap.add_argument("--min", action="append", default=[], help="LAYER=um or LAYER=x_um,y_um")
     ap.add_argument("--out")
     ap.add_argument("--types", default="")
     a = ap.parse_args(argv)
-    mins = dict(DEFAULT_MIN)
-    if a.tech:
-        mins = {L: v for L, v in tech_spacing(a.tech).items() if L.startswith("M")}
-    for kv in a.min:
-        k, v = kv.split("=")
-        mins[k] = float(v)
-    found, n = [], 0
-    for t, f in view_files(a.views, set(filter(None, a.types.split(",")))):
-        try:
-            rows = lef_pins(f)
-        except OSError as e:
-            print("view_pin_gap: cannot read", f, e, file=sys.stderr)
-            return 2
-        n += 1
-        found += [dict(type=t, pin_a=p, pin_b=q, layer=L, gap_um=g, rect_a=ra, rect_b=rb) for p, q, L, g, ra, rb in check(rows, mins)]
-    rec = dict(schema="ot_view_pin_gap/1", report_only=True, min_um=mins, views=n, pairs=len(found),
-               types=len({x["type"] for x in found}), detail=found)
+    try:
+        rules = build_rules(a.tech, a.min)
+        if not os.path.isdir(a.views):
+            raise InputError(f"{a.views}: not a directory")
+        want = set(filter(None, a.types.split(",")))
+        have = {t for t, _ in view_files(a.views, set())}
+        if want - have:
+            raise InputError(f"--types names no view: {sorted(want - have)}")
+        found, n = [], 0
+        for t, f in view_files(a.views, want):
+            try:
+                rows = lef_pins(f)
+            except OSError as e:
+                raise InputError(f"cannot read {f}: {e}")
+            n += 1
+            found += [dict(type=t, pin_a=p, pin_b=q, layer=L, gap_um=g, rect_a=ra, rect_b=rb, kind=k, min_um=mn)
+                      for p, q, L, g, ra, rb, k, mn in check(rows, rules)]
+        if n == 0:
+            raise InputError(f"{a.views}: no view (.lef) found")
+    except InputError as e:
+        print("view_pin_gap: STOP:", e, file=sys.stderr)
+        return 2
+    rec = dict(schema="ot_view_pin_gap/2", report_only=True, rules_um={k: list(v) for k, v in rules.items()}, views=n,
+               pairs=len(found), types=len({x["type"] for x in found}), detail=found)
     if a.out:
         json.dump(rec, open(a.out, "w"), indent=1)
     print(f"view_pin_gap: {n} views, {len(found)} different-pin pairs under the layer minimum in {rec['types']} types (REPORT ONLY)")
