@@ -20,3 +20,4 @@
 - 2026-12-23 00:31 PST #826 head 8711af764b2e main 1f5fd2a40340 merge b84de54b41de: FIX FIRST tiny. Undisclosed green mutant: verify's own over-edge-reach measure (base reach) - with guard+seat+over all at base reach every test stays green. Test supplied in PR comment (red for the mutant, green on head). The 3 disclosed seat mutants are redundant given verify. Other mutants red.
 - 2026-12-23 00:35 PST #826 recheck head a636ae0ad1a4 main d8d91d6ad2bd merge 9bdc5bc810b2: MERGE. verify pin-edge over and inclusivity mutants red; stage-to-stage over line alone still green, test supplied. unplaced_detail write untested.
 - 2026-12-23 00:37 PST #826 head c3ce63eebdaa main d8d91d6ad2bd merge ee8718cd51e3: MERGE. test-only delta, stage-to-stage over mutant red.
+- 2026-12-23 00:43 PST #827 head f2f27523230f main f4dd972f2d23 merge fb8276618d12: MERGE. test-only; CHECK_ONLY filter and M3 pin window mutants red. old gate(M3) assertion dropped.
