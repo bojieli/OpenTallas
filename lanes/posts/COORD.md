@@ -10182,3 +10182,4 @@
 - 2026-12-23 00:23 PST FLEET-FIX local machine / free 40 GB, back above 40 GB
 - 2026-12-23 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 48G; epyc14100% 43G; epyc9100% 57G; epyc10100% 48G; epyc7 99% 108G; intel3 99% 42G;
 - 2026-12-23 00:26 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
+- 2026-12-23 00:29 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 9 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
