@@ -76,7 +76,10 @@ def add(physical,stages,plan,ctree_v,ctree_tcl,sizes,master=MASTER):
         class Candidate:
             def free(self,x0,x1,y):return rows.free(x0,x1,y) and rejected.free(x0,x1,y)
         for trial in range(4*E.MAX_ROW_TRIES):
-            r=E.place_stage(xy[s['node_cell']],math.ceil(w/E.FLOP_W_UM),Candidate(),site,W,H)
+            # the clock-buffer body is sized by its LEF width w, not by flop cells: place it in the legacy plain-DFF row model whatever the stage model is
+            _m=E.G.model();E.G.set_model('legacy')
+            try:r=E.place_stage(xy[s['node_cell']],math.ceil(w/E.FLOP_W_UM),Candidate(),site,W,H)
+            finally:E.G.set_model(_m)
             x,y=r[:2]
             if all(site.legal((xx,yy)) for xx in (x,x+w/2,x+w) for yy in (y,y+h)):break
             rejected.add(r[0],r[2],y)

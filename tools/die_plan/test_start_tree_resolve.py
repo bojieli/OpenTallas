@@ -6,6 +6,13 @@ import pytest
 
 import start_stage_emit as SE
 import start_tree_resolve as R
+import start_cell_geom as G
+
+
+@pytest.fixture(autouse=True)
+def legacy_cells():
+    """these tests pin the flop-only 1.08 um geometry and the bay maps; the real-cell model has its own tests (test_start_cell_geom.py)"""
+    old = G.model(); G.set_model("legacy"); yield; G.set_model(old)
 
 
 def side(sched=5):

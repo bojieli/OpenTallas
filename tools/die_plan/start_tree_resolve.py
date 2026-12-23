@@ -33,10 +33,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import start_cell_geom as G
+
 T_PS = 833.0
 REACH = 405.0
 CLEAN_PS = 83.9          # count_align start_skew_limit_min: sample distance of a clean start edge
-FLOP_W, ROW = 1.08, 0.27
+FLOP_W, ROW = 1.08, 0.27     # FLOP_W: the legacy flop-only width (start_cell_geom.LEGACY_FLOP_W_UM); the stage geometry comes from start_cell_geom
 ROW_FLOPS = 8            # a stage row segment holds at most this many flops; more PAD -> further rows
 SETTLE = 88
 PIN_IN = "cland_tstart_in"
@@ -229,7 +232,7 @@ def seed_stages(side, pins):
             raise ResolveError(f"seed: stage {x} feeds no part")
         cx, cy = sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps)
         stages.append(dict(id=ids[x], region=x, parent=R[x]["parent"], root=R[x]["parent"] is None,
-                           rect_um=[cx - 2 * FLOP_W, cy, cx + 2 * FLOP_W, cy + ROW]))
+                           rect_um=[cx - G.row_width_um(4) / 2, cy, cx + G.row_width_um(4) / 2, cy + ROW]))
     outs = [dict(port=start_pid(R[q]["parent"], q), dst_region=q, dst_part=q, net="pst_" + re.sub(r"\W", "_", q),
                  stage=ids[R[q]["parent"]]) for q in sorted(R) if not q.startswith("st:")]
     return dict(schema="ot_start_stages/1", seed="sidecar bind tree, stages at the centre of their START pins",
@@ -322,7 +325,7 @@ class Node:
 
     def size(self):
         n = self.flops
-        return (min(n, ROW_FLOPS) * FLOP_W, ((n - 1) // ROW_FLOPS + 1) * ROW)
+        return (G.row_width_um(min(n, ROW_FLOPS), n), ((n - 1) // ROW_FLOPS + 1) * ROW)
 
 
 def tap_of(n):
@@ -645,7 +648,7 @@ class Placer:
         if v is None:
             name, ty = self.part_at(*xy)
             m = self.bays.get(ty)
-            w = n * FLOP_W / 2
+            w = G.row_width_um(min(n, ROW_FLOPS), n) / 2
             v = (self.legal is None or all(self.legal((xy[0] + dx, xy[1] + dy)) for dx in (-w, w) for dy in (-ROW, ROW)))
             if v and m is not None:
                 tx, ty_ = self.to_type(name, xy)
@@ -678,7 +681,7 @@ class Placer:
         name, ty = self.part_at(*xy)
         m = self.bays.get(ty)
         if m is None:
-            w, h = min(n, ROW_FLOPS) * FLOP_W, ((n - 1) // ROW_FLOPS + 1) * ROW
+            w, h = G.row_width_um(min(n, ROW_FLOPS), n), ((n - 1) // ROW_FLOPS + 1) * ROW
             x0 = round(math.floor((xy[0] - w / 2) / 0.054) * 0.054, 4)
             y0 = round(math.floor((xy[1] - h / 2) / ROW) * ROW, 4)
             r = [x0, y0, round(x0 + w, 4), round(y0 + h, 4)]
@@ -686,10 +689,13 @@ class Placer:
                 return None
             if self.legal and not all(self.legal(p) for p in ((r[0], r[1]), (r[2], r[3]), (r[0], r[3]), (r[2], r[1]))):
                 return None
-            flops = [[round(r[0] + (i % ROW_FLOPS) * FLOP_W, 4), round(r[1] + (i // ROW_FLOPS) * ROW, 4),
-                      round(r[0] + (i % ROW_FLOPS + 1) * FLOP_W, 4), round(r[1] + (i // ROW_FLOPS + 1) * ROW, 4)]
+            fw, f0 = G.flop_pitch_um(), G.row_start_um()
+            flops = [[round(r[0] + f0 + (i % ROW_FLOPS) * fw, 4), round(r[1] + (i // ROW_FLOPS) * ROW, 4),
+                      round(r[0] + f0 + (i % ROW_FLOPS + 1) * fw, 4), round(r[1] + (i // ROW_FLOPS + 1) * ROW, 4)]
                      for i in range(n)]
             return r, flops, None
+        if G.model() != "legacy":
+            raise ResolveError("bay maps are flop-sized (1.08 um bodies): the real START cells (flop + NOR) do not fit them; use --cell-model legacy or wider bays")
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
@@ -1211,7 +1217,7 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
     if span + 4 > settle:
         raise ResolveError(f"raw reset span {span} + 4 exceeds root settle {settle}")
     doc = dict(schema="ot_start_stages/1", stage_module="ot_dp_landing_origin", root_module="ot_dp_landing_root",
-               root_settle=settle, flop_w_um=FLOP_W, stages=out, die_inputs=[], die_outputs=outs, direct_ports=[],
+               root_settle=settle, flop_w_um=G.flop_pitch_um(), cell_model=G.model(), stages=out, die_inputs=[], die_outputs=outs, direct_ports=[],
                reset_form="die_wavefront" if tree.reset_nets else "local_wavefront",
                reset_ports={s["reset_port"]: {k: s["reset_source"][k] for k in ("part", "port")} for s in out},
                reset_relays=sum(len(s.get("reset_relays", ())) for s in out),
@@ -1394,6 +1400,7 @@ def run(a):
     global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
     SITE_REGION_SEARCH = bool(getattr(a, "site_region_search", False))
+    G.set_model(getattr(a, "cell_model", None) or G.model())
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import schema as S
     import start_provider_plan as SP
@@ -1481,6 +1488,10 @@ def run(a):
     keep = a.keep_sites is not None
     if keep:
         stages = json.loads(Path(a.keep_sites).read_text())
+        kept_model = stages.get("cell_model") or "legacy"        # a manifest without the field is a legacy one (written before start_cell_geom)
+        if kept_model != G.model():
+            raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
+                               f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
     tree = Tree(stages, pins, ex)
     tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok
@@ -1617,6 +1628,7 @@ def main(argv=None):
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")
+    r.add_argument("--cell-model", choices=G.MODELS, default=None, help="real (default): every stage row reserves the real cells (DFFHQNx1 + NOR2xp33 per flop, clock buffer, well taps, row-end gaps; start_cell_geom.py); legacy: flops*1.08 um (flop only, bay maps allowed)")
     r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
     r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")

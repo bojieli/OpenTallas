@@ -127,7 +127,7 @@ def move_output_stages(pv, limit=404.0):
             continue
         s, up = by[sid], into[sid]
         w = s['rect_um'][2] - s['rect_um'][0]
-        n = int(math.ceil(w / RR.FLOP_W - 1e-6))
+        n = int(s.get('flops') or math.ceil(w / RR.FLOP_W - 1e-6))      # the stage's own flop count; the width only for a manifest without one
         src = up['src_rect_um']
         fixed = ([src] + [e['dst_rect_um'] for e in es + kids.get(sid, [])]
                  + [e['src_rect_um'] for e in resets.get(sid, [])])

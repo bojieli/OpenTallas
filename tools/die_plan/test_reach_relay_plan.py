@@ -383,3 +383,20 @@ def test_die_relay_sites_keep_off_macro_edges_and_tap_columns():
     assert RT.relay_on_tap_column(P, x0)
     x1 = P.to_die(n, (RT.RELAY_TAP_PHASE_UM + 3 * RT.RELAY_TAP_PITCH_UM + RT.RELAY_TAP_CLEAR_UM + 1.0, 10.0))
     assert not RT.relay_on_tap_column(P, x1)
+
+
+@pytest.mark.parametrize("model", ["real", "legacy"])
+def test_start_relay_rows_are_sized_with_the_stage_cells_and_say_which_model(model):
+    """#779 review: a START relay row holds START_RELAY_FLOPS real flops (start_cell_geom), not 1.08 um each, and the node names the model"""
+    import start_cell_geom as G
+    saved = G.model()
+    G.set_model(model)
+    try:
+        pv, regions = _pv(), {"st:b0": dict(pad=0), "st:b1": dict(pad=0)}
+        RP.start_relays(_P(), pv, regions)
+        rl = [n for n in pv["nodes"] if n.get("kind") == "relay"][0]
+        w = rl["rect_um"][2] - rl["rect_um"][0]
+        assert w == pytest.approx(G.row_width_um(RP.START_RELAY_FLOPS), abs=1e-3) and rl["cell_model"] == model
+        assert (w > RP.START_RELAY_FLOPS * 1.08 + 1e-3) == (model == "real")
+    finally:
+        G.set_model(saved)
