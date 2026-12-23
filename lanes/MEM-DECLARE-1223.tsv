@@ -1,0 +1,19 @@
+class	classes_pooled	n_runs(exit 0/1)	usual_declared_GB(median)	P50_peak_GB	P95_peak_GB	max_peak_GB	share_peak_over_declared	recommended_GB(P95x1.1,ceil)	share_of_runs_above_recommended	direction	reconcile fleet class peak/suggest (all-time)	note
+minimal sign-off (signoff.py:run)	signoff.py:run	121	50	19.7	36.0	63.1	1%	40	2.5%	DOWN	signoff.py:run: 67.1/84	
+route_bind	route_bind.py:check	89	64	27.5	38.5	44.2	0%	43	1.1%	DOWN	route_bind.py:check: 44.2/56	
+drc_truth	drc_truth.py+docker:drc_truth_geo.py	188	64	24.8	34.3	35.6	1%	38	0.0%	DOWN	drc_truth.py: 52.0/65; docker:drc_truth_geo.py: 16.7/21	
+drc passes (HEAD/QC proofs)	drc_passes.sh+drc_passes_seeded.sh+drc_passes_resume.sh	269	40	31.1	37.1	40.0	21%	41	0.0%	UP	drc_passes.sh: 40.2/51; drc_passes_seeded.sh: 38.8/49; drc_passes_resume.sh: 34.9/44	overruns here: declaration below the real peak in 21% of runs
+pin scan (pws / pgconn / pin_wire_scan)	docker:pws_new.json+docker:pws.json+pws.sh+docker:pgconn.py+pin_wire_scan.py	45	24	4.5	7.4	10.3	0%	9	4.4%	DOWN	docker:pws_new.json: 10.3/15; docker:pws.json: 9.2/14; pws.sh: 4.9/9; docker:pgconn.py: 6.0/10	
+near_scan / short scan (odb_short_scan)	docker:odb_short_scan.py+odb_short_scan.py	96	32	11.8	15.7	29.6	0%	18	3.1%	DOWN	docker:odb_short_scan.py: 29.6/37; odb_short_scan.py: 31.4/40	
+G0 and bind	bind.py:bind+gbind.sh+row_gate.py:gate+gate.sh	166	64	64.5	130.3	481.9	47%	144	3.6%	UP	bind.py:bind: 80/100; gbind.sh: 71.7/90; row_gate.py:gate: 400/500; gate.sh: 256/320	overruns here: declaration below the real peak in 47% of runs
+placement (run_kit place)	run_kit.sh:place	42	48	16.2	33.7	34.6	0%	38	0.0%	DOWN	run_kit.sh:place: 151.2/189	
+global route (run_kit grt)	run_kit.sh:grt+grt.sh	45	24	9.4	43.6	75.2	2%	48	2.2%	UP	run_kit.sh:grt: 75.2/94; grt.sh: 52.9/67	
+routing (run_kit route, docker route.tcl)	run_kit.sh:route+docker:route.tcl	174	64	36.5	77.2	133.6	10%	85	4.0%	UP	run_kit.sh:route: 133.6/167; docker:route.tcl: 66.0/83	
+stage-2 close	stage#_close.py:run	11	50	13.9	172.2	172.2	18%	190	0.0%	UP	stage#_close.py:run: 195/244	overruns here: declaration below the real peak in 18% of runs
+merged DRC record	merged_drc_record.py	70	70	20.4	27.6	36.7	0%	31	2.9%	DOWN	merged_drc_record.py: 84.2/106	
+marks dump (dump_marks.py)	dump_marks.py	170	64	29.6	36.3	52.2	2%	40	0.6%	DOWN	dump_marks.py: 52.2/66	
+design export cut	design_export.py:cut	64	39	14.8	41.8	107.2	0%	46	4.7%	UP	design_export.py:cut: 107.2/134	
+routing by declared size band 0-32	(cell count not recorded)	31	24	9.0	14.5	26.8	3%	16	3.2%	DOWN		proxy band: declared size
+routing by declared size band 32-64	(cell count not recorded)	54	48	33.6	59.0	94.8	19%	65	1.9%	UP		proxy band: declared size
+routing by declared size band 64-96	(cell count not recorded)	105	64	35.7	69.5	117.5	7%	77	3.8%	UP		proxy band: declared size
+routing by declared size band 96-999	(cell count not recorded)	29	128	41.8	133.6	133.6	0%	147	0.0%	UP		proxy band: declared size
