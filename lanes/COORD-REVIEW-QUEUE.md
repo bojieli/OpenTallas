@@ -100327,3 +100327,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:58 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:59 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 19:59 PST epyc13 canary 256 MB dsync: 4.083189419 s
+- 2026-12-22 19:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797998391 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
