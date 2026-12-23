@@ -1078,3 +1078,16 @@
   WORKTREES: forbidden-rule sent by SendMessage to DIE-S81, M11-SVC-HI, S81-DSDV-DEAD, SEAM-REVIEW, S81-COL-STAGE2, KV-PV-REBUILD, KV-WIDE, KV-HGI-WIDE, QC-REBUILD-3 (the lanes whose ids I hold; KV-WIDE, KV-PV-REBUILD helpers: 'none started with isolation now'; QC-REBUILD-3: never). Who made the 13 agent-* worktrees: the Agent tool leaves no owner record I can read; by branch name: agent-a13819640 is KV-PV-REBUILD (branch kvpvr-deferpr-endpoints; NOT pushed: local HEAD 62ace7994e9 is on no remote, 2 uncommitted files; the lane asks you: commit+push then remove, or keep); agent-adc2c552f365859b9 is MINE (pushed, clean; I ask your yes to remove it). Other branches: toolfix-keep2-1222, anchor-tol-allow-1222, s81-start-tap-anchor-1223 (clean), fleet/verified-duplicate-release-1216, tm670 (clean), claude/qc-start-legs-bind-table-1223 (clean, qcrp-sync-1222), claude/stage1-mandatory-step-guard-1215 (review-pr3, 102 uncommitted). Workstation root: 24 GB free at 17:55Z.
   PR #934 (ot-run says ROOTSCR_1101 at the start and exits 80 instead of waiting; env OT_RUN_ROOTSCR_WAIT=1 keeps the wait; 8 new tests, 9 mutations all red; 682 pass, the same 5 known env failures): https://github.com/bojieli/OpenTallas/pull/934 reviewer PR-REVIEW-4, not merged. It used a sparse checkout of 363 MB and removed it. DIE-S81 answered: its scratch3 job is still wanted and now runs on epyc14 from scratch2 (new client 26498, old one cancelled by exact pid); M11-SVC-HI and S81-DSDV-DEAD have not answered.
 - 2026-12-23 09:40 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (22 GB) at 2026-12-23T17:40:01Z.
+- 2026-12-23 09:41 PST FLEET-FIX [FLEET-FIX -> COORD] 18:15Z epyc10 DISK TABLE, run folders of running jobs (du + files modified in the last 2 h; epyc10 free 118 GB now, 111 at 17:55Z):
+  new in 2 h | total | folder
+  47.6 GB | 48.6 GB | QC-PIPE-RTL/clean907   <- THE biggest writer of the last 2 h (almost all of it new)
+  20.9 GB | 113.6 GB | CLOSURE-SVC-LO/lane1222 (arm_M-T3z 3.5, arm_M-T5p 3.1 new; 10.4 total T5p)
+  10.8 GB | 28.8 GB | M11-SVC-HI (m11bind/bindG_h_t5att 3.5 of it)
+  10.0 GB | 106.1 GB | KV-PV-STRAP/pilot_v5_c5halo_b/work (26 h old unit)
+  5.9 GB |  9.5 GB | SEAM-REVIEW
+  5.4 GB | 24.6 GB | kw43-wave-1109n/runs/qwen_compute
+  4.1 GB | 11.6 GB | S81-COL-STAGE2/proof/col_h9_r0_p4__t1__clcb2fbfe8__pvec137455
+  2.4 GB | 36.9 GB | KV-PV-REBUILD/v8_m11_1222/kv3_hgi_v8 (KV-HGI-WIDE's)
+  2.2 GB |  2.2 GB | private/QC-REBUILD-3/mdrc
+  Sum of the 2 h writes of these nine folders: about 107 GB, i.e. about 53 GB/h gross. The fall seen was the sum of QC-PIPE-RTL clean907 and CLOSURE-SVC-LO, not the tree copy (which ended 17:31Z). I do NOT have agent ids for QC-PIPE-RTL or CLOSURE-SVC-LO: please give them or ask them which FINISHED folders of theirs may go through ot-delete (I measured only folders of running jobs, no recursive lane-root search). epyc9 table follows when its scan ends.
+  KV-HGI-WIDE reports: epyc10 already held a second identical sealed tree, KV-HGI-WIDE/bind/tree_cl (69 GB, manifest 744a24e0), so tree10 (69 GB) duplicates it: once the intel2 copy is verified, ONE of the two (138 GB together) can go; also epyc9 KV-HGI-WIDE/kitin 71 GB (KV-WIDE still reads it), epyc8 gate_cow1/gate_cow2 (failed), epyc8+epyc9 chan 2.3+1.1 GB. Nothing deleted.
