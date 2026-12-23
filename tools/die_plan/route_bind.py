@@ -137,6 +137,11 @@ class Refused(ValueError):
         self.code = code
 
 
+class RecheckTimeout(RuntimeError):
+    """a re-check session ran past its wall-time limit (OT_RECHECK_TIMEOUT_S): the run was KILLED, so there is no DRC result of any kind.
+    State TIMEOUT; main() prints one ROUTE_BIND TIMEOUT line and exits 4, bind() records it as unbound. Never a verdict."""
+
+
 class Oom(RuntimeError):
     """the re-check does not fit the sign-off job's memory; need = GB to admit it with"""
 
@@ -657,8 +662,9 @@ def docker_cmd(docker, image, mounts, args, env=None, mem=None, name=None):
 
 
 def timeout_s(odb_bytes):
-    """time limit of one re-check session: 30 min plus 20 s per MB of database, at most 6 h (957 MB: iteration 0 took 40 min)"""
-    return float(os.environ.get("OT_RECHECK_TIMEOUT_S") or min(6 * 3600, 1800 + 20 * odb_bytes / 1e6))
+    """time limit of one re-check session: 30 min plus 20 s per MB of database, at most 24 h (957 MB: iteration 0 took 40 min; a
+    2.1 GB column database on a loaded host needed more than 6 h).  OT_RECHECK_TIMEOUT_S (seconds) replaces the whole formula."""
+    return float(os.environ.get("OT_RECHECK_TIMEOUT_S") or min(24 * 3600, 1800 + 20 * odb_bytes / 1e6))
 
 
 def run_logged(cmd, log, limit=None):
@@ -708,7 +714,8 @@ class Session:
                 rc = run_logged(cmd, log, limit if left is None else min(limit, left))
             except subprocess.TimeoutExpired:
                 self.left(tag)                  # the budget's end is reported as such
-                raise
+                raise RecheckTimeout("TIMEOUT: the %s session was killed after its %d s limit (OT_RECHECK_TIMEOUT_S); no result, not a verdict"
+                                     % (tag, limit))
         else:
             rc = self.runner(cmd, log)
             if rc:
@@ -1347,6 +1354,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         return done(RULE.ITER0, max(bad, report_drc or 0), how, None)
     except Budget as exc:
         return unbound(str(exc))
+    except RecheckTimeout as exc:
+        return unbound(str(exc))
     except Oom as exc:
         b["need_gb"] = exc.need
         return unbound(str(exc))
@@ -1436,6 +1445,9 @@ def run_check(a):
     except Oom as exc:
         print(refused_line("oom", sha, exc), flush=True)
         return 3
+    except RecheckTimeout as exc:                                  # killed by the wall-time limit: no result at all
+        print("ROUTE_BIND TIMEOUT %s %s" % (sha[:12] or "-", " ".join(str(exc).split())), flush=True)
+        return 4
     except (ValueError, RuntimeError) as exc:                  # the router did not run / its result cannot be believed
         print(refused_line("router-failed", sha, exc), flush=True)
         return 3
