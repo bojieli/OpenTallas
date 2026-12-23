@@ -117,6 +117,49 @@ if [ -f "$W/clk_leaf_repeat_default.tcl" ]; then
     else echo "OT_CLK_LEAF_REPEAT default inactive: no POST CTS step in $SD/cts.tcl"; fi
   fi
   GH="set ::ot_clr_stage grt; source /work/clk_leaf_repeat_default.tcl; unset -nocomplain ::ot_clr_stage ;# OT_CLK_LEAF_REPEAT grt"
+  # OT_GRT_CLR_GUARD begin
+  # COORD 12-23 (svc_hi pvso_entry__t1, M11: 9 h of global route passed the residual gate, overflow 742 of 999, then the leaf-repeat step's incremental
+  # route / detailed placement / 'estimate_parasitics -global_routing' died with GRT-0228 'Horizontal edge usage exceeds the maximum allowed (664, 2764)
+  # usage=65535 limit=4400' (an unsigned 16-bit usage that went below zero) and EST-0104, global_route.tcl line 184 = this sourced step).  Default on:
+  # the design with its guides is saved BEFORE the step (5_1_grt.pre_clk_repeat.odb; removed again when the step succeeds); if the step fails with
+  # GRT-0228 / EST-0104 / EST-0165 the process ends with a marker (5_1_grt.clr_guard.pending.json) and the wrapper re-runs the stage ONCE in a fresh process from
+  # the saved design (leaf-repeat step and global route skipped, as the GRT183 resume does); 5_1_grt.clr_guard.json ("leaf_repeat": "skipped") after it succeeded.  Any other error still stops the stage.  'export OT_GRT_CLR_GUARD = 0' (env or config.mk) = off.
+  if ! grep -Eq '^export OT_GRT_CLR_GUARD[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null && [ "${OT_GRT_CLR_GUARD:-1}" != 0 ]; then
+    [ -f "$W/clr_guard.tcl" ] || cat > "$W/clr_guard.tcl" <<'OT_CLR_GUARD_TCL'
+# OT_GRT_CLR_GUARD (COORD 12-23): source the leaf-repeat step with a saved design before it and a fallback after a GRT-0228 / EST-0104 / EST-0165 failure.
+proc ot_clr_guarded_source {file} {
+  set dir $::env(RESULTS_DIR)
+  set pre $dir/5_1_grt.pre_clk_repeat.odb
+  if {[catch {write_db $pre} werr]} {
+    puts "OT_GRT_CLR_GUARD WARNING: the design before the leaf-repeat step could not be saved ($werr); the step runs unprotected by a save"
+    set pre ""
+  } else {
+    puts "OT_GRT_CLR_GUARD saved $pre (design with guides before the leaf-repeat step)"
+  }
+  set rc [catch {uplevel #0 [list source $file]} err opts]
+  if {!$rc} {
+    if {$pre ne ""} { catch {file delete $pre} }
+    return
+  }
+  if {![regexp {GRT-0228|EST-0104|EST-0165} $err]} { return -options $opts $err }
+  puts "OT_GRT_CLR_GUARD WARNING: the leaf-repeat step failed ($err) after the global route passed its gate; saved design: [expr {$pre ne "" ? $pre : "none"}]"
+  # PR-REVIEW 12-23 (real container test): read_db into the live session is refused (ORD-0047) and continuing in memory ends in ANT-0008 / rc 2.  So the
+  # process only leaves a marker and re-raises the step's error; grt183_make.sh then starts a FRESH process that reads the saved database and runs the
+  # tail of global_route.tcl without the leaf-repeat step and without a new global route (5_1_grt.clr_guard.json is written after that process succeeded).
+  if {$pre eq ""} {
+    puts "OT_GRT_CLR_GUARD ERROR: no saved design before the leaf-repeat step; the stage stops with the step's error"
+    return -options $opts $err
+  }
+  set f [open $dir/5_1_grt.clr_guard.pending.json w]
+  puts $f "\{\"guard\": \"OT_GRT_CLR_GUARD\", \"error\": \"[string map [list \\ \\\\ \" \\\" \n { } \r { } \t { }] $err]\", \"saved_design\": \"$pre\"\}"
+  close $f
+  puts "OT_GRT_CLR_GUARD pending: the stage ends here with the step's error; the wrapper resumes in a fresh process from $pre"
+  return -options $opts $err
+}
+OT_CLR_GUARD_TCL
+    GH="set ::ot_clr_stage grt; source /work/clr_guard.tcl; ot_clr_guarded_source /work/clk_leaf_repeat_default.tcl; unset -nocomplain ::ot_clr_stage ;# OT_CLK_LEAF_REPEAT grt"
+  fi
+  # OT_GRT_CLR_GUARD end
   if [ -f "$S" ] && ! grep -qF "OT_CLK_LEAF_REPEAT grt" "$S"; then
     if grep -q '^ *log_cmd estimate_parasitics -global_routing' "$S"; then
       sed -i "0,\|^\( *\)log_cmd estimate_parasitics -global_routing.*|s||&\n\1$GH|" "$S"
@@ -591,6 +634,47 @@ OT_GRT_RECEIPT_PY
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
 [ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then LT=60; for lf in "$W"/run/results/asap7/*/base/6_final.odb; do [ -f "$lf" ] || continue; LS=$(stat -c %s "$lf" 2>/dev/null) && [ "$LS" -ge 0 ] 2>/dev/null && LT=$((60 + LS / 20000000)); done; [ "$LT" -le 1800 ] || LT=1800; ERRF=$(mktemp "$W/grt_layer_check.err.XXXXXX" 2>/dev/null) || ERRF=/dev/null; timeout "$LT" python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>"$ERRF"; lrc=$?; [ "$lrc" = 0 ] || echo "OT_GRT_LAYER_CHECK NOT-RUN: the check ended with rc $lrc$([ "$lrc" = 124 ] && echo " (timeout after ${LT}s: 60 s plus 6_final.odb size at 20 MB/s, capped at 1800 s)") (stderr in $ERRF): the router layer was not compared, no record is written"; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
+# OT_GRT_CLR_GUARD resume (PR-REVIEW 12-23): the leaf-repeat step died with GRT-0228 / EST-0104 / EST-0165 (marker written by clr_guard.tcl) after the global route had
+# passed its gate.  ONE fresh process: the disposable global_route.tcl copy loads 5_1_grt.pre_clk_repeat.odb (design + guides saved before the step) instead of
+# 4_cts.odb, does not run the global route again (do_global_route skipped; the incremental routes rebuild from the guides in the database) and skips the leaf-repeat
+# step.  Success -> 5_1_grt.clr_guard.json {"leaf_repeat": "skipped", original error}, the saved copy is removed; a failure keeps the rc of the fresh process and the marker.
+CR=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1)
+if [ "$rc" != 0 ] && [ -n "$CR" ] && [ -f "$CR/5_1_grt.clr_guard.pending.json" ] && [ -f "$CR/5_1_grt.pre_clk_repeat.odb" ] && [ ! -f "$CR/5_1_grt.clr_guard.json" ] \
+  && [ "${OT_GRT_CLR_GUARD:-1}" != 0 ] && ! grep -Eq '^export OT_GRT_CLR_GUARD[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
+  if [ -f "$S" ] && grep -q '^load_design 4_cts\.odb 4_cts\.sdc' "$S" && grep -qF 'if { ![do_global_route $res_aware $use_cugr] } {' "$S" && grep -q 'OT_CLK_LEAF_REPEAT grt' "$S"; then
+    CL=$(ls -d "$W"/run/logs/asap7/*/base 2>/dev/null | head -1)
+    [ -z "$CL" ] || [ ! -f "$CL/5_1_grt.log" ] || cp -p "$CL/5_1_grt.log" "$CL/5_1_grt.log.clr_attempt1"
+    sed -i -e 's|^load_design 4_cts\.odb 4_cts\.sdc|load_design 5_1_grt.pre_clk_repeat.odb 4_cts.sdc|' \
+      -e 's|if { !\[do_global_route \$res_aware \$use_cugr\] } {|if { 0 } {   ;# OT_GRT_CLR_GUARD: global route not repeated|' \
+      -e 's|^\( *\).*OT_CLK_LEAF_REPEAT grt.*$|\1puts "OT_GRT_CLR_GUARD leaf-repeat step SKIPPED: resumed from 5_1_grt.pre_clk_repeat.odb, no new global route"|' "$S"
+    [ ! -f "$KWRS_DONE" ] || sed -i '/^do-grt$/d;/^do-5_1/d' "$KWRS_DONE"
+    echo "OT_GRT_CLR_GUARD attempt 1 rc $rc: re-running once in a fresh process from the saved design (leaf-repeat step and global route skipped) $(date -u '+%F %T')"
+    "$@"; rc=$?
+    echo "OT_GRT_CLR_GUARD attempt 2 rc $rc $(date -u '+%F %T')"
+    if [ "$rc" = 0 ] && [ -f "$CR/5_1_grt.odb" ] && [ -f "$CR/route.guide" ]; then
+      python3 -I - "$CR" > "$CR/5_1_grt.clr_guard.json" <<'PY'
+import hashlib, json, sys
+R = sys.argv[1]
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+pend = json.load(open(R + "/5_1_grt.clr_guard.pending.json"))
+print(json.dumps({"schema": "opentallas.grt_clr_guard.v2", "guard": "OT_GRT_CLR_GUARD", "leaf_repeat": "skipped", "error": pend.get("error"),
+                  "resumed_from": "5_1_grt.pre_clk_repeat.odb", "resumed_from_sha256": sha(R + "/5_1_grt.pre_clk_repeat.odb"),
+                  "global_route_repeated": False, "result_odb_sha256": sha(R + "/5_1_grt.odb"), "continued": True}, indent=1))
+PY
+      if [ -s "$CR/5_1_grt.clr_guard.json" ]; then
+        rm -f "$CR/5_1_grt.clr_guard.pending.json" "$CR/5_1_grt.pre_clk_repeat.odb"
+        echo "OT_GRT_CLR_GUARD LEAF REPEAT SKIPPED: stage finished from the saved design (5_1_grt.clr_guard.json)"
+      else rm -f "$CR/5_1_grt.clr_guard.json"; fi
+    fi
+    exit "$rc"
+  fi
+  echo "OT_GRT_CLR_GUARD resume not possible: global_route.tcl copy does not have the expected load_design / do_global_route / leaf-repeat lines; stage rc $rc"
+fi
 # OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
 if [ -f "$FF" ]; then
   oline=""
