@@ -107,10 +107,34 @@ class Guards(unittest.TestCase):
         same = A.decode(P1, parts1, {"T": dict(x="E", y="S")}, rows)[0]
         self.assertEqual(same["status"], "OK")
 
-    def test_conflict_in_the_new_table_is_a_face_change_for_an_encoded_E_face(self):
+    def test_conflict_axis_keeps_the_encoded_face_and_is_listed(self):
+        # both faces of the x axis are now fixed (CONFLICT): the type cannot grow in x, the stored distance to E still means the same place
         rows = self._rows("E")
         res = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="CONFLICT", y="S")}, rows)[0]
-        self.assertEqual(res["status"], "FACE_CHANGED")
+        self.assertEqual(res["status"], "OK"); self.assertEqual(res["conflict_axes"], ["x"])
+        self.assertEqual(res["shift_um"], [0.0, 0.0])
+        both = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="CONFLICT", y="none")}, rows)[0]
+        self.assertEqual(both["conflict_axes"], ["x", "y"])
+        none = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="E", y="S")}, rows)[0]
+        self.assertEqual(none["conflict_axes"], [])
+
+    def test_real_axis_change_with_conflict_axis_gives_position_on_the_conflict_axis_only(self):
+        rows = self._rows("W")                                   # encoded W/S, tap at u=900, v=40
+        res = A.decode(fake_plan(W, H + 300.0), FakeParts((0.0, 0.0)), {"T": dict(x="CONFLICT", y="N")}, rows)[0]
+        self.assertEqual(res["status"], "FACE_CHANGED_AXIS")
+        self.assertEqual(res["changed_axes"], ["y"]); self.assertEqual(res["conflict_axes"], ["x"])
+        self.assertEqual(list(res["axis_uv"]), ["x"]); self.assertAlmostEqual(res["axis_uv"]["x"], 900.0, 6)
+        for k in ("new_die_xy", "new_uv", "shift_um"):
+            self.assertNotIn(k, res)                              # a real axis must never get a position
+        self.assertEqual((res["encoded_faces"], res["new_faces"]), (["W", "S"], ["W", "N"]))
+
+    def test_both_axes_real_and_changed_keeps_no_position(self):
+        rows = self._rows("W")
+        res = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="E", y="N")}, rows)[0]
+        self.assertEqual(res["status"], "FACE_CHANGED"); self.assertEqual(res["changed_axes"], ["x", "y"])
+        self.assertNotIn("axis_uv", res); self.assertNotIn("new_die_xy", res)
+        one_real = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="E", y="S")}, rows)[0]      # real change, no conflict axis
+        self.assertEqual(one_real["status"], "FACE_CHANGED"); self.assertNotIn("axis_uv", one_real)
 
     def test_missing_partition_is_flagged_never_silently_the_first_instance(self):
         rows = self._rows("W")
