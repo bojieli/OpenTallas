@@ -200,3 +200,74 @@ def test_blocked_slide_keeps_m12_via_enclosed_for_both_directions():
                 assert why["slid"] == 1
             else:
                 assert not got and why["no_free_y"] == 1
+
+
+# real-run case (DIE-HEAD-PIPE real9test, 264 ot_s81hd_tile_p + 12 ot_s81hd_serdes): 1344 of 564,059 M7 PG pin rectangles had no
+# contact.  552 had no pad position inside their 270 nm rectangle clear of the block's own M8 / M9 metal; 792 sat 210-237 nm
+# beside an opposite-net rectangle of the same height, where the two 288 nm pads need 262-320 nm of vertical offset and the
+# rectangle gives 70 nm.
+ROWS_REAL = None
+
+
+def _rows():
+    global ROWS_REAL
+    if ROWS_REAL is None:
+        ROWS_REAL = PG.m14_rows(17997120, PG.DEFAULTS["w12"])
+    return ROWS_REAL
+
+
+def test_pad_may_overhang_its_pin_when_block_metal_leaves_no_room_inside():
+    pin = (9949008, 13634190, 9949296, 13634460)            # tile_p VSS, 288 nm pin
+    blocked = [(13634420, 13634460)]                        # the block's own M8 / M9 metal in this column
+    got = PG.jog13(pin, "VSS", _rows(), blocked_y=blocked, lower_width=264)
+    assert got is not None, "no jog although the pad may overhang the pin"
+    x, yp, yr = got
+    assert yp + 100 + 40 <= 13634420 or yp - 100 - 40 >= 13634460         # same 40 nm clearance as before
+    cut = PG.cut_y(pin, yp)
+    assert pin[1] + 27 <= cut <= pin[3] - 27 and abs(cut - yp) <= PG.PAD_REACH       # VIA78 cut and its M8 enclosure stay valid
+    # a pin with room inside keeps its old pad
+    assert PG.jog13(pin, "VSS", _rows(), lower_width=264)[1] == 13634325
+
+
+def _seat_pair(order, stagger):
+    """seat opposite-net pins like build(): jog13 against the reservations made so far."""
+    reservations = PG.PgPadReservations()
+    seated = {}
+    for net, pin, width in order:
+        j = PG.jog13(pin, net, _rows(), reservations=reservations, width=width, stagger=stagger.get((net, pin)),
+                     bounds=(13400000, 13430000))
+        seated[net, pin] = j
+        if j:
+            x, yp, yr = j
+            reservations.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width, pad_y=yp)
+    return seated, reservations
+
+
+def test_opposite_net_pins_of_equal_height_stagger_and_both_get_a_jog():
+    vss = (9931728, 13413870, 9931842, 13414140)            # 114 nm fragments 210 nm apart, same 270 nm height
+    vdd = (9931518, 13413870, 9931632, 13414140)
+    pins = [("VSS", vss), ("VDD", vdd)]
+    widths = {("VSS", vss): 288, ("VDD", vdd): 288}
+    stagger = PG.staggered_pins(pins, widths, {}, {})
+    assert stagger == {("VSS", vss): "high", ("VDD", vdd): "low"}
+    seated, res = _seat_pair([("VSS", vss, 288), ("VDD", vdd, 288)], stagger)
+    assert all(seated.values()), seated
+    (_, ys, _), (_, yd, _) = seated["VSS", vss], seated["VDD", vdd]
+    assert ys - yd >= 262                                    # M10 / M11: 200 nm pads + 62 nm spacing
+    for (net, pin), (x, yp, yr) in seated.items():
+        cut = PG.cut_y(pin, yp)
+        assert pin[1] + 27 <= cut <= pin[3] - 27
+    # the pair is solved whichever pin is seated first
+    again, _ = _seat_pair([("VDD", vdd, 288), ("VSS", vss, 288)], stagger)
+    assert all(again.values())
+    # without the pair solution the second pin is unseatable (the real run's 792)
+    plain, _ = _seat_pair([("VSS", vss, 288), ("VDD", vdd, 288)], {})
+    assert plain["VSS", vss] and not plain["VDD", vdd]
+
+
+def test_pins_that_clear_each_other_inside_their_own_rectangles_are_not_staggered():
+    tall_a, tall_b = (1000, 0, 1114, 900), (1210, 0, 1324, 900)       # 900 nm tall: pads can sit 700 nm apart
+    pins = [("VSS", tall_a), ("VDD", tall_b)]
+    assert PG.staggered_pins(pins, {k: 288 for k in pins}, {}, {}) == {}
+    far = [("VSS", (1000, 0, 1114, 270)), ("VDD", (2000, 0, 2114, 270))]    # 1 um apart: no conflict at any y
+    assert PG.staggered_pins(far, {k: 288 for k in far}, {}, {}) == {}

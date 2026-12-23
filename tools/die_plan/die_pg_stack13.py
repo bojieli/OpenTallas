@@ -8,6 +8,11 @@ die PG / clock / reset on the thick pair M12-M13).  Successor of die_pg_stack14.
   jog       a pin rectangle that no same-net M12 row crosses (short strap pieces; PG_JOG=0 turns this off): the same pad
             stack inside the rectangle up to M11, then an M11 strap (pad width) to the nearest same-net M12 row, at most
             MAX_JOG away, and VIAM11_M12 there.  die_pg_connect_check.py proves every rectangle from the written database.
+            When the pad cannot sit inside the rectangle (block M8 / M9 metal in its column) or an opposite-net rectangle of the
+            same height leaves no vertical room, the pad may overhang the rectangle by up to PAD_REACH (the VIA78 cut keeps its
+            M7-side metal inside the pin, cut_y) with the same blocked / metal / reservation clearances; pins whose pads cannot
+            clear each other at any y inside their own rectangles (staggered_pins) are solved as a pair: VDD takes the lowest
+            pad centre, VSS the highest.
   contacts  for every block M7 supply pin rectangle and every M12 stripe of its net whose pad row lies inside the block
             (4.411 um off the S / N edges): one via stack M7 -> M12 through the reserved pad (M8..M11, strap width x
             0.20 um).  The stack ends on the lower thick layer, so no M13 stripe is in its way.  Each block supply ITerm
@@ -50,6 +55,9 @@ MIN_PAD_WIDTH = 180                              # VIAM11_M12's M11 landing widt
 VIA78_CUT_PITCH = 77                            # 32 nm cut plus 45 nm edge spacing
 M7_VIA_HALF_WIDTH = 16                          # VIA78 M7-side metal half-width
 M7_PAIR_MIN_WIDTH = 172                          # VIA78 pair +/-70 with M7-side enclosure +/-16
+VIA78_M7_HALF_HEIGHT = 27                        # VIA78 M7-side metal half height (stack13.lef: RECT -0.016 -0.027 0.016 0.027)
+VIA78_M8_HALF_HEIGHT = 20                        # VIA78 M8-side metal half height (RECT -0.027 -0.020 0.027 0.020)
+PAD_REACH = PAD_H // 2 - VIA78_M8_HALF_HEIGHT    # the M8 pad still covers the VIA78 M8 enclosure when its centre is this far off the cut
 
 
 def pad_widths(pins):
@@ -210,6 +218,24 @@ def via78_neighbor_offsets(pins, widths, lower_widths, access, deltas):
     return result
 
 
+def pad_y_range(pin, bounds=None):
+    """(lowest, highest) pad centre y for a jog whose pad may overhang the pin: the VIA78 cut keeps its M7-side metal inside the
+    pin rectangle (cut_y) and the pad still covers the VIA78 M8 enclosure.  bounds = (y_min, y_max) the pad must stay within
+    (the block instance).  None when the pin is too short for a VIA78."""
+    y0, y1 = pin[1], pin[3]
+    if y1 - y0 < 2 * VIA78_M7_HALF_HEIGHT:
+        return None
+    lo, hi = y0 + VIA78_M7_HALF_HEIGHT - PAD_REACH, y1 - VIA78_M7_HALF_HEIGHT + PAD_REACH
+    if bounds is not None:
+        lo, hi = max(lo, bounds[0] + PAD_H // 2), min(hi, bounds[1] - PAD_H // 2)
+    return (lo, hi) if lo <= hi else None
+
+
+def cut_y(pin, pad_y):
+    """VIA78 cut centre for a pad centred at pad_y: inside the pin with its M7-side enclosure."""
+    return max(pin[1] + VIA78_M7_HALF_HEIGHT, min(pin[3] - VIA78_M7_HALF_HEIGHT, pad_y))
+
+
 class PgPadReservations:
     # Previously assigned M8-M11 pads and M11 jogs in die coordinates.
 
@@ -265,6 +291,47 @@ def m11_cap_bridges(rows, reservations):
             search_width = 2 * ((gap + 1) // 2)
             if not reservations.opposite_y(net, center, y0, y1, search_width, upper_only=True):
                 yield net, (x0, y0, x1, y1)
+
+
+def pad_separation(net_a, x_a, w_a, lower_a, net_b, x_b, w_b, lower_b):
+    """smallest centre-to-centre y distance at which opposite-net pads of two pins clear each other, by the reservation rule
+    itself (0 when they clear at the same y)."""
+    for dy in range(0, 2 * ROW, 2):
+        r = PgPadReservations()
+        r.add(net_a, x_a, -PAD_H // 2, PAD_H // 2, w_a, pad_y=0, lower_width=lower_a)
+        if not r.opposite_y(net_b, x_b, dy - PAD_H // 2, dy + PAD_H // 2, w_b, lower_width=lower_b):
+            return dy
+    return 2 * ROW
+
+
+def staggered_pins(pins, widths, lower_widths, access):
+    """{(net, pin): "low" | "high"} for the M7 supply pins whose pad cannot sit beside an opposite-net pad of another pin
+    without a vertical offset that neither pin's own rectangle can give (pads are PAD_H tall and keep PG_PAD_SPACING /
+    PG_LOWER_SPACING from the opposite net; a short pin leaves only its height minus PAD_H of travel).  The pair is solved
+    together: VDD takes the lowest pad centre the pin allows and VSS the highest, so the opposite net's pad no longer
+    depends on which of the two was seated first.  Pins that clear each other at some y inside their own rectangles are not
+    listed."""
+    info = []
+    for net, pin in pins:
+        width = widths.get((net, pin), PAD_W)
+        info.append(((access.get((net, pin), (pin[0] + pin[2]) // 2)), net, pin, width, lower_widths.get((net, pin), lower_pad_width(width))))
+    info.sort()
+    xs = [i[0] for i in info]
+    out = {}
+    reach = PAD_W + PG_LOWER_SPACING
+    for n, (x, net, pin, width, lower) in enumerate(info):
+        for other in info[bisect.bisect_left(xs, x - reach):bisect.bisect_right(xs, x + reach)]:
+            ox, onet, opin, owidth, olower = other
+            if onet == net or max(pin[1], opin[1]) >= min(pin[3], opin[3]):
+                continue
+            need = pad_separation(net, x, width, lower, onet, ox, owidth, olower)
+            if not need:
+                continue
+            have = max(opin[3] - PAD_H // 2 - (pin[1] + PAD_H // 2), pin[3] - PAD_H // 2 - (opin[1] + PAD_H // 2), 0)
+            if need > have:
+                out[net, pin] = "low" if net == "VDD" else "high"
+                out[onet, opin] = "low" if onet == "VDD" else "high"
+    return out
 
 
 def pad_clear(x, y, x_metal, width):
@@ -335,10 +402,13 @@ def master_names(names, blk):
 MAX_JOG = 2 * 8640                               # two same-net row pitches
 
 
-def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=(), reservations=None, width=PAD_W, access_x=None, lower_width=None):
+def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=(), reservations=None, width=PAD_W, access_x=None, lower_width=None, stagger=None, bounds=None):
     """a pin rect without a direct contact -> (x, y_pad, y_row) or None: the pad inside the rect (clear of blocked ranges
     and block metal: its via stack passes M8 / M9), then the nearest same-net row.  The M11 strap and the M11-M12 via lie
-    above every block layer (blocks stop at M9), so only upper_y = block metal on M11 / M12 can block that path."""
+    above every block layer (blocks stop at M9), so only upper_y = block metal on M11 / M12 can block that path.
+    The pad stays inside the rectangle first.  When that finds nothing the pad may overhang the rectangle (pad_y_range: the
+    VIA78 cut stays in the pin, see cut_y) with the same blocked / metal / reservation clearances; a pin in `stagger`
+    ("low" / "high", staggered_pins) starts from that end of the range."""
     x0, y0, x1, y1 = pin
     x = (x0 + x1) // 2 if access_x is None else access_x
     half = PAD_H // 2
@@ -354,20 +424,28 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
         lo = hi = mid
     forbidden = () if reservations is None else reservations.opposite_y(net, x, y0 - max_jog - half, y1 + max_jog + half, width, lower_width=lower_width)
     ranges = list(forbidden) + [(a - 40, b + 40) for a, b in blocked_y]
-    pads = [c for c in pad_candidates(mid, lo, hi, ranges) if clear(c - half, c + half)]
+    strict = [c for c in pad_candidates(mid, lo, hi, ranges) if clear(c - half, c + half)]
+    reach = pad_y_range(pin, bounds)
+    over = []
+    if reach is not None:
+        target = {"low": reach[0], "high": reach[1]}.get(stagger, mid)
+        over = [c for c in pad_candidates(target, reach[0], reach[1], ranges) if clear(c - half, c + half)]
     ys = [r[0] for r in rows]
-    for yp in pads:
-        i0, i1 = bisect.bisect_left(ys, yp - max_jog), bisect.bisect_right(ys, yp + max_jog)
-        for k in sorted(range(i0, i1), key=lambda k: (abs(ys[k] - yp), ys[k])):
-            yr, n = rows[k]
-            if domains:
-                n = net_at(k, n, x, yr, domains)
-            a, b = min(yp, yr) - half, max(yp, yr) + half
-            upper_half = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else half
-            pg_clear = reservations is None or not reservations.opposite_y(
-                net, x, min(yp, yr) - upper_half, max(yp, yr) + upper_half, width, upper_only=True)
-            if n == net and pg_clear and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
-                return x, yp, yr
+    # a staggered pin tries its end of the range first; every other pin keeps the inside-the-pin pads first
+    tiers = [over, strict] if stagger and over else [strict, [c for c in over if c not in strict]]
+    for pads in tiers:
+        for yp in pads:
+            i0, i1 = bisect.bisect_left(ys, yp - max_jog), bisect.bisect_right(ys, yp + max_jog)
+            for k in sorted(range(i0, i1), key=lambda k: (abs(ys[k] - yp), ys[k])):
+                yr, n = rows[k]
+                if domains:
+                    n = net_at(k, n, x, yr, domains)
+                a, b = min(yp, yr) - half, max(yp, yr) + half
+                upper_half = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else half
+                pg_clear = reservations is None or not reservations.opposite_y(
+                    net, x, min(yp, yr) - upper_half, max(yp, yr) + upper_half, width, upper_only=True)
+                if n == net and pg_clear and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
+                    return x, yp, yr
     return None
 
 
@@ -474,8 +552,9 @@ def build(env=os.environ):
             clear_lower_feature_edges(native_pins, widths, lower_widths, access)
             cut_deltas = via78_cut_deltas(native_pins, widths)
             neighbor_cuts = via78_neighbor_offsets(native_pins, widths, lower_widths, access, cut_deltas)
-            master_pin_rules[master.getName()] = widths, lower_widths, access, cut_deltas, neighbor_cuts
-        widths, lower_widths, access, cut_deltas, neighbor_cuts = master_pin_rules[master.getName()]
+            stagger = staggered_pins(native_pins, widths, lower_widths, access)
+            master_pin_rules[master.getName()] = widths, lower_widths, access, cut_deltas, neighbor_cuts, stagger
+        widths, lower_widths, access, cut_deltas, neighbor_cuts, stagger = master_pin_rules[master.getName()]
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -520,7 +599,8 @@ def build(env=os.environ):
                     stats.update(why)
                     stats["pin_rects"] += 1
                     if not got and env.get("PG_JOG", "1") != "0":
-                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width, access_x=contact_x, lower_width=lower_width)
+                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width, access_x=contact_x, lower_width=lower_width,
+                                  stagger=stagger.get((name, local_pin)), bounds=(loc[1], loc[1] + h))
                         if j:
                             x, yp, yr = j
                             for lay in PAD_LAYERS:
@@ -528,8 +608,10 @@ def build(env=os.environ):
                                 box(name, lay, x - half_w, yp - PAD_H // 2, x + half_w, yp + PAD_H // 2)
                             for v in PAIR_VIAS:
                                 for offset in bottom_offsets if v == "VIA78" else via_offsets:
-                                    via(name, v, x + offset, yp)
+                                    via(name, v, x + offset, cut_y(pin, yp) if v == "VIA78" else yp)
                             via(name, ONE_VIAS[0], x, yp)
+                            stats["jogged_pad_overhangs_pin"] += not pin[1] + PAD_H // 2 <= yp <= pin[3] - PAD_H // 2
+                            stats["jogged_staggered"] += (name, local_pin) in stagger
                             box(name, "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2)
                             top_landing(name, x, yr, width)
                             radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
@@ -540,7 +622,8 @@ def build(env=os.environ):
                             thin_got = []
                         else:
                             stats["pin_rects_without_contact"] += 1
-                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width, access_x=contact_x, lower_width=lower_width):
+                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width, access_x=contact_x, lower_width=lower_width,
+                                                                          stagger=stagger.get((name, local_pin)), bounds=(loc[1], loc[1] + h)):
                                 stats["opposite_net_unseated"] += 1
                             thin_got = []
                     else:
