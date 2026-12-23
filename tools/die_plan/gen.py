@@ -62,6 +62,12 @@ def plan_digest(raw):
     return hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def sidecar_record(path):
+    """the clock-landing sidecar a gen run reads, for gen_clock_landings.json (clock_landing_sidecar): path as given, sha256 of the file bytes"""
+    import hashlib
+    return dict(path=str(path), sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest()) if path else None
+
+
 def load_json(path):
     """json or json.gz"""
     p = Path(path)
@@ -286,7 +292,8 @@ def _run(a):
                                            private_clock_mesh=dict(x.split("=", 1) for x in a.private_hhp_clock_mesh),
                                            region_guide=dict(x.split("=", 1) for x in a.region_guide),
                                            type_overlay=a.type_overlay,
-                                           prepared_type_overlay=a.prepared_type_overlay)
+                                           prepared_type_overlay=a.prepared_type_overlay,
+                                           landing_sidecar=sidecar_record(a.clock_landing))
             else:
                 kits = [gen_phys.write_assembly(S.load(a.plan), a.out, a.views, plan_path=Path(a.plan).resolve(),
                                                 pg_map=json.loads(Path(a.pg_map).read_text()) if a.pg_map else None)]
@@ -311,7 +318,7 @@ def _run(a):
             files = gen_rtl.write_rtl(S.load(a.plan), a.out, a.rtl_root, a.types.split(",") if a.types else None,
                                      plan_path=Path(a.plan).resolve(),
                                      landing=load_json(a.clock_landing) if a.clock_landing else None,
-                                     kit_rtl=kit or None,
+                                     kit_rtl=kit or None, landing_sidecar=sidecar_record(a.clock_landing),
                                      prewarm_reset=a.prewarm_reset or os.environ.get("OT_HEAD_RESET_PREWARM") == "1")
         except gen_rtl.GenError as e:
             print(f"gen rtl: ERROR {e}")

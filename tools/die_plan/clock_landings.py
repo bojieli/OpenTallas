@@ -4044,6 +4044,7 @@ class Landings:
                         "legacy per crossing: base3 + explicit input capture" if any(r.get("input_capture_cycles") for r in self.rows) else 3),
                     count_aligned=bool(self.ca),
                     count_straps=self.strap,
+                    **({"clock_landing_sidecar": self.sidecar} if getattr(self, "sidecar", None) else {}),
                     **({"count_frame": self.frame.meta()} if getattr(self, "frame", None) else {}),
                     crossings=len(self.rows), ports=self.rows,
                     lane_added_cycles=dict(sorted(by_lane.items())),

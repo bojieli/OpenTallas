@@ -880,3 +880,22 @@ def test_verify_sees_a_stage_to_stage_edge_over_the_regional_reach():
     tree.reach_regions = [(cx - 1, cy - 1, cx + 1, cy + 1, R.hop(u.rect, c.rect) / 2)]
     ver, n, got = R.verify(tree, cyc, A, D)
     assert ver['max_over_edge_reach_um'] > 1e-6
+
+
+def test_strap_agree_gate_stops_on_a_recorded_sidecar_of_another_sha(tmp_path, monkeypatch):
+    import hashlib
+    import count_align_bind as B
+    plan = {"clock": {"landing_network": {"count_aligned_cycles": {"p": 3}}}}
+    side = {"count_aligned": {"ports": {"p": {"sched_lat": 3}}}}
+    sc = tmp_path / "side.json"; sc.write_text(json.dumps(side))
+    sha = hashlib.sha256(sc.read_bytes()).hexdigest()
+    top = tmp_path / "top.json"
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 7}}}})
+    body = {"count_straps": {"instances": {"a": {"values": {"k": 7}}}}}
+    top.write_text(json.dumps(dict(body, clock_landing_sidecar={"path": "side.json", "sha256": sha})))
+    assert R.strap_agree_gate(side, plan, str(top), None, str(sc))["sidecar_record"] == "MATCH"
+    top.write_text(json.dumps(dict(body, clock_landing_sidecar={"path": "side.json", "sha256": "0" * 64})))
+    with pytest.raises(R.ResolveError, match="records sidecar"):
+        R.strap_agree_gate(side, plan, str(top), None, str(sc))
+    top.write_text(json.dumps(body))
+    assert R.strap_agree_gate(side, plan, str(top), None, str(sc))["sidecar_record"] == "NOT_RECORDED"

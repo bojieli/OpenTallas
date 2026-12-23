@@ -1485,7 +1485,7 @@ def start_part_regions(raw_plan, regions):
     return sorted(x for x, v in regions.items() if not x.startswith("st:") and v.get("origin_part", x) in capture)
 
 
-def strap_agree_gate(side, raw_plan, top_path, waive):
+def strap_agree_gate(side, raw_plan, top_path, waive, sidecar_path=None):
     """STRAP-AGREE (COORD 12-22): the sidecar this solve reads and the bound top's straps must come from one bind
     (strap_sidecar_agree); any difference stops the solve.  --strap-check-waive REASON is the only way around and goes into
     report.json."""
@@ -1495,8 +1495,12 @@ def strap_agree_gate(side, raw_plan, top_path, waive):
         raise ResolveError("STRAP-AGREE: --top-straps (the bound top's gen_clock_landings.json) is required "
                            "(or --strap-check-waive REASON, recorded in the report)")
     import strap_sidecar_agree as G
-    r = G.check(side, raw_plan, json.loads(Path(top_path).read_text()))
-    rec = dict(status="PASS", top=str(top_path), instances=r["instances"], ports=r["ports"])
+    import hashlib
+    r = G.check(side, raw_plan, json.loads(Path(top_path).read_text()), hashlib.sha256(Path(sidecar_path).read_bytes()).hexdigest() if sidecar_path else None)
+    rec = dict(status="PASS", top=str(top_path), instances=r["instances"], ports=r["ports"], sidecar_record=r["sidecar_record"],
+               recorded_sidecar=r["recorded_sidecar"])
+    if r["sidecar_record"] == "MISMATCH":
+        raise ResolveError(f"STRAP-AGREE: the bound top records sidecar {r['recorded_sidecar']} but this solve reads {sidecar_path} (sha256 differs)")
     if r["instance_diffs"] or r["cycle_diffs"]:
         raise ResolveError(f"STRAP-AGREE: {len(r['instance_diffs'])} strap instances and {len(r['cycle_diffs'])} cycle rows "
                            f"differ between the sidecar and the bound top, e.g. {(r['instance_diffs'] or r['cycle_diffs'])[0]}")
@@ -1537,7 +1541,7 @@ def run(a):
     path = Path(a.plan)
     raw = S.load(path)
     side = json.loads(Path(a.sidecar).read_text())
-    strap_record = strap_agree_gate(side, raw, getattr(a, "top_straps", None), getattr(a, "strap_check_waive", None))
+    strap_record = strap_agree_gate(side, raw, getattr(a, "top_straps", None), getattr(a, "strap_check_waive", None), a.sidecar)
     if bool(a.stages) == bool(getattr(a, "seed", False)):
         raise ResolveError("give exactly one of --stages (manifest of the bound tree) and --seed (no provider was ever emitted)")
     stages = None if a.seed else json.loads(Path(a.stages).read_text())

@@ -8510,13 +8510,17 @@ def strap_sidecar_gate(a):
     if not (a.solve_sidecar and a.top_straps):
         return {"stop": "--die-cells on a count-aligned plan needs --solve-sidecar and --top-straps (or --strap-check-waive REASON)"}
     import strap_sidecar_agree
-    r = strap_sidecar_agree.check(json.loads(Path(a.solve_sidecar).read_text()), plan, json.loads(Path(a.top_straps).read_text()))
-    rec = dict(status="PASS" if not (r["instance_diffs"] or r["cycle_diffs"]) else "FAIL", sidecar=str(a.solve_sidecar),
+    import hashlib
+    r = strap_sidecar_agree.check(json.loads(Path(a.solve_sidecar).read_text()), plan, json.loads(Path(a.top_straps).read_text()),
+                                  hashlib.sha256(Path(a.solve_sidecar).read_bytes()).hexdigest())
+    rec = dict(status="PASS" if not (r["instance_diffs"] or r["cycle_diffs"] or r["sidecar_record"] == "MISMATCH") else "FAIL",
+               sidecar=str(a.solve_sidecar), sidecar_record=r["sidecar_record"], recorded_sidecar=r["recorded_sidecar"],
                top=str(a.top_straps), instances=r["instances"], ports=r["ports"],
                instance_diffs=len(r["instance_diffs"]), cycle_diffs=len(r["cycle_diffs"]))
     if rec["status"] != "PASS":
-        return {"stop": f"{rec['instance_diffs']} strap instances and {rec['cycle_diffs']} cycle rows differ between the solve "
-                        f"sidecar and the bound top (first: {(r['instance_diffs'] or r['cycle_diffs'])[0]})", "record": rec}
+        return {"stop": (f"{rec['instance_diffs']} strap instances and {rec['cycle_diffs']} cycle rows differ between the solve "
+                         f"sidecar and the bound top (first: {(r['instance_diffs'] or r['cycle_diffs'])[0]})") if (r['instance_diffs'] or r['cycle_diffs'])
+                else f"the bound top records sidecar {r['recorded_sidecar']} but the solve sidecar {a.solve_sidecar} has another sha256", "record": rec}
     return {"record": rec}
 
 
