@@ -1,0 +1,71 @@
+unit	counted_sha12	reason_as_counter_sees_it	seam_class_from_HEADQC_table	tally_owner	tally_blocker	seam_table_last_col
+cbf_q00__cl870de686	a0a3c821089e	DRC fail: sweep real 16	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_c
+cbf_q00_s2	75813ea9564b	not signed (counter: signed=no)	queued	QC-PLACE		QC-PLACE
+cbf_q01	ba8a826d1a4d	DRC fail: sweep real 9	running			SIGN-QC-REST
+cbf_q01_s2	f3f45e00ecac	not signed (counter: signed=no)	queued	SIGN-QC-HEAD		SIGN-QC-HEAD
+cbf_q11	f7e6717e7a4a	DRC fail: sweep real 1	running			SIGN-QC-QFD
+cbn_q00__cl622f65d2	76765eae9667	not signed (counter: signed=no)	CLEAN	QC-PLACE		epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbn_q00__cld7bf7197	a3f3e72c8116	DRC fail: sweep real 12	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbn_q00__cldbcda913	0114babfbd99	not signed (counter: signed=no)	queued	QC-PLACE		QC-PLACE
+cbn_q01__clab6e67f2	bedb9975fedc	DRC fail: sweep real 13	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbn_q01__cld9ff4c40	cebe1f666110	DRC fail: sweep real 7	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbn_q01__cldd6ea846	666e79b70ea7	DRC fail: sweep real 14	running			QC-DRC-CLASS
+cbn_q11__cl49ae4555	9d13c03eed0d	DRC fail: sweep real 6	CLEAN			epyc10:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_c
+cbn_q11__cl5cc92dfe	b353a1f9b2a1	DRC fail: sweep real 8	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_c
+cbx_q10__cl89936551	19bd41672305	not signed (counter: signed=no)	CLEAN	SIGN-QC-HEAD		epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbx_q10__cl89936551_h	e30c31447553	DRC fail: sweep real 3	CLEAN			epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+cbx_q10__cl94a12200_h	b46255cf0c0a	not signed (counter: signed=no)	CLEAN	SIGN-QC-HEAD		epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cb
+coll_core	272454ab8731	not signed (counter: signed=no)	queued	SIGN-QC-HEAD		SIGN-QC-HEAD
+coll_ft__cla4a25d77	58a9891160cc	DRC fail: sweep real 2; DRC FAIL line in die_obligation	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_c
+coll_ftc	0ef759332d7a	DRC fail: sweep real 8; DRC FAIL line in die_obligation	CLEAN			epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_co
+glue	72c0145581d8	not signed (counter: signed=no)	CLEAN	ATTEND		epyc10:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_g
+qfd_tile_nl_a0c	0e593a1b4435	DRC fail: sweep real 4; DRC FAIL line in die_obligation	running			PIN-GAP / SIGN-QC-QFD
+sle_ctl__cla4f6f12f	e27a4a4b9636	not signed (counter: signed=no)	running	ATTEND		ATTEND
+sle_fe_v1__cl1cbb7497	cbc1bc130d33	DRC fail: sweep real 13	running			SIGN-QC-REST
+sle_fe_v1__cl8210183c	5d973208ec9e	DRC fail: sweep real 21; DRC FAIL line in die_obligation	CLEAN			intel3:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+sle_fe_v2	d5ff5524eae1	not signed (counter: signed=no)	running	QC-PLACE		QC-PLACE
+sle_fw_v1__cl9d029624	5d9b4241c688	not signed (counter: signed=no)	CLEAN	QC-PLACE		epyc10:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+sle_fw_v1__clf58b4dfb	02d93ca52a3f	DRC fail: sweep real 9; DRC FAIL line in die_obligation	running			QC-DRC-CLASS
+sle_fw_v2__cl69f5e854	b41b1774cd54	DRC fail: sweep real 20	CLEAN			intel3:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+sle_fw_v3	38f6db11ff4c	DRC fail: sweep real 9	running			QC-DRC-CLASS
+sle_sc_v1__cl115da35f	1c4c88463481	DRC fail: sweep real 24	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+sle_sc_v2	85583f4ccb19	DRC fail: sweep real 6	running			SIGN-QC-SLE
+sle_sc_v3	1d09c5f62d59	DRC fail: sweep real 5	running			SEAM-REVIEW
+sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	DRC fail: sweep real 10	CLEAN			epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+sle_st_a_v2__pv4242de79	6f9520954736	DRC fail: sweep real 5	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+sle_st_b_v1__pv0e7b1dcc	341a621d6cba	DRC fail: sweep real 10; DRC FAIL line in die_obligation	running			QC-MARKS-SLE
+sle_st_b_v1__pvc5a85fd4__pv38472fb8	1bdf50fc52fc	DRC fail: sweep real 11; DRC FAIL line in die_obligation	running			QC-MARKS-SLE
+sle_stm_v2__cl7b3062fa	bac42d695ed4	DRC fail: sweep real 0; DRC FAIL line in die_obligation	running			QC-MARKS-SLE
+sle_su_c	2d3912bedd33	not signed (counter: signed=no)	queued	QC-PLACE		SIGN-QC-SLE
+sle_su_l0__cl086d85ba	be220b0affca	not signed (counter: signed=no)	queued	QC-STAGE		QC-REBUILD
+sle_su_l0__cl7a55c676	5e4d3826ac1c	not signed (counter: signed=no)	queued	QC-STAGE		QC-REBUILD-3 (handed by SIGN-QC-SLE 12-23; unconfirmed)
+sle_su_l1__cl5ea486db	f0a5a3d8c534	not signed (counter: signed=no)	queued	QC-STAGE		QC-STAGE
+sle_su_l1__clc6d66f5b	290b70f4259f	DRC fail: sweep real 32; DRC FAIL line in die_obligation	CLEAN			epyc13:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+slw_fe_v1__cl95cd1d0c	1b25be8d6c8a	DRC fail: sweep real 14	CLEAN			epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0	DRC fail: sweep real 45	running			SIGN-QC-SLW
+slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5	DRC fail: sweep real 6	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_fe_v2__cle312294d	ad1a053eb525	DRC fail: sweep real 89	running			SIGN-QC-SLW
+slw_fe_v2__clf110fab2	635db093eaad	DRC fail: sweep real 15; DRC FAIL line in die_obligation	running			SIGN-QC-REST
+slw_fw_v1__clf51c11d8__cl592e3d37	eedf68201d98	DRC fail: sweep real 31	CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+slw_fw_v2__cl8537f156	42825e5bb61c	DRC fail: sweep real 16; DRC FAIL line in die_obligation	CLEAN			epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_fw_v2__cl8f84514c	0897f930cd94	DRC fail: sweep real 11	running			SIGN-QC-REST
+slw_hc2__cl6bcaba89	cbc0ab95d085	DRC fail: sweep real 6; DRC FAIL line in die_obligation	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_hc2__cla3497502__cl16607c7a	f67c843ceb34	DRC fail: sweep real 11; DRC FAIL line in die_obligation	CLEAN			epyc10:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_s
+slw_hc2__cla3497502__cldc737267	a4b1f498c4c6	DRC fail: sweep real 8; DRC FAIL line in die_obligation	running			QC-MARKS-SLW
+slw_hc3__clccfc3e6b__pv39aac7a1	614daa26c46a	DRC fail: sweep real 11; DRC FAIL line in die_obligation	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_hc3__clccfc3e6b__pvcca9ff41	d68914163269	DRC fail: sweep real 7; DRC FAIL line in die_obligation	CLEAN			epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_sc_v1__cl63e5a7a2	4fe56771b3d7	DRC fail: sweep real 11	CLEAN			epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a	not signed (counter: signed=no)	queued	QC-PLACE		QC-PLACE
+slw_sc_v3	f41b0d20bec3	DRC fail: sweep real 19	CLEAN			epyc8:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce5	DRC fail: sweep real 2; DRC FAIL line in die_obligation	CLEAN			epyc7:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad654407	DRC fail: sweep real 5; DRC FAIL line in die_obligation	running			SIGN-QC-SLW
+slw_st_a_v2__cl9f076a5c	c79c3773c4ec	not signed (counter: signed=no)	queued	QC-STAGE		SIGN-QC-SLW
+slw_st_a_v2__clf4365a62	ee9bc57c97b7	not signed (counter: signed=no)	queued	QC-STAGE		SIGN-QC-SLW
+slw_stm_v1__cle34a73c3	c0899d3fe2bf	not signed (counter: signed=no)	CLEAN	QC-PLACE		epyc9:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sl
+slw_su_c__cl19bb38ef	7b39dee8b033	not signed (counter: signed=no)	queued	ATTEND		ATTEND
+slw_su_c__cl92142dac	ab7b162bc753	not signed (counter: signed=no)	queued	ATTEND		ATTEND
+slw_su_l0__cl1a1c1f8f	18f47304c3b1	not signed (counter: signed=no)	queued	QC-STAGE		QC-REBUILD
+slw_su_l0__cl1e5219ea	5e6503963035	not signed (counter: signed=no)	queued	QC-STAGE		QC-MARKS-SLW (took over 12-23)
+slw_su_l0__cl76fb247e	c2521d89e6ea	not signed (counter: signed=no)	queued	QC-STAGE		QC-STAGE
+slw_su_l1__cla2a78701	bfd909d09b7c	not signed (counter: signed=no)	queued	QC-STAGE		QC-STAGE
+slw_su_l1__clcc9d0155	54dc3460bb4b	not signed (counter: signed=no)	-	QC-STAGE		
