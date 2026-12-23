@@ -113347,3 +113347,4 @@ intel3: ok
   3. 21 dbs list: ~/coord/lanes/evidence/SIGN-S81/drc21_list.tsv (21 rows, not 20; sorted by size, full shas, router count).
   4. PLACE-S81-LEAF finals vs counted: next, from DISK-3 logs, router violation count only.
   5. Scratch deletes: after t28/t30 settle.
+- 2026-12-23 14:58 PST FLEET hourly rt/current promotion: a895f67921ae -> 9045270ca959 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
