@@ -8082,3 +8082,5 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 297 / 1007 | 274 | 87.07 / 112 | ? / ? | -
   intel2 | 312 / 1007 | 358 | 162.90 / 112 | ? / ? | -
 - 2026-12-23 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-23 07:14 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 244 GB, falling 99 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PR-REVIEW 37 GB/h; DIE-HEAD 11 GB/h; HEAD-START-SOLVE 9 GB/h; S81-COLUMNS-1221 7 GB/h; QC-REBUILD 6 GB/h AUTO-RETIRE rc 0: df before: 217G / df after: 217G; deleted 0,  (cron disk_rate.py; read-only)
+- 2026-12-23 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 204 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
