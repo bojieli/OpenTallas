@@ -416,6 +416,12 @@ def collapse_clock_buffers(F, export_roots=()):
 
         # CTS load-balancing dummies (OpenROAD clkload cells): a buffer/inverter whose output is unconnected, hung on a net
         # that clocks flops.  It influences nothing; dropped so it does not count as a non-clock load of the tree.
+        def clocky(ci, rin):
+            """the net a dummy hangs on is a clock net: besides the dummy it feeds clock pins, collapsible clock buffers
+            or export terminals, and nothing else"""
+            others = [l for l in loads[rin] if l[0] != ci]
+            return bool(others) and all(clk_load(*l) or l[0] in cand or l[0] in term for l in others)
+
         dummies = {ci for ci, (rin, rout) in list(cand.items()) + list(invs.items())
                    if rout not in ports and drivers[rout] == 1 and not loads.get(rout)
                    and any(clk_load(*l) for l in loads[rin])}
@@ -424,7 +430,7 @@ def collapse_clock_buffers(F, export_roots=()):
                 continue
             ins = [b for p, (d, b) in pp.items() if d == "in"]
             if (len(ins) == 1 and len(ins[0]) == 1 and not any(d == "out" for p, (d, b) in pp.items())
-                    and any(clk_load(*l) for l in loads[F.find(ins[0][0])])):
+                    and clocky(ci, F.find(ins[0][0]))):
                 dummies.add(ci)
         for ci in dummies:
             cand.pop(ci, None)

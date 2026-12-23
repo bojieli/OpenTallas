@@ -1908,6 +1908,7 @@ def test_cts_swapped_slot_still_fails():
      "DFFHQNx1{X} f3 (.CLK(m), .D(a), .QN(q3));", True),
     ("side_clock_dummy", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
      "BUFx2{X} clkload0 (.A(n));", True),
+    ("dummy_on_terminal_only_net", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} clkload0 (.A(n));", True),
     ("side_data_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(clk), .D(n), .QN(q3));", False),
     ("side_buffer_into_data", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
      "DFFHQNx1{X} f3 (.CLK(clk), .D(m), .QN(q3)); DFFHQNx1{X} f4 (.CLK(n), .D(a), .QN(q4));", False),
@@ -1921,7 +1922,7 @@ def test_clock_export_follows_cts_side_branches(name, body, ok):
     if not ok:
         assert "clock_export" in r["fail_counts"]
     off = face_guard.guard(_exp_net(body.replace("{X}", _X)), "top", exports=[("fclk_out_o", "clk_t3")], collapse_clock_tree=False)
-    if name in ("side_cts_buffer_tree", "side_clock_dummy"):
+    if name in ("side_cts_buffer_tree", "side_clock_dummy", "dummy_on_terminal_only_net"):
         assert "clock_export" in off["fail_counts"], (name, "collapse is what makes this pass")
 
 
