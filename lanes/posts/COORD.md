@@ -10667,3 +10667,4 @@
 - 2026-12-23 13:19 PST FLEET watch: intel3 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 61 GB /otc-2485362-5848 paused=false oth-ubuntu-2485174-1798041823;59 GB /otc-2129241-27735 paused=false oth-ubuntu-2128722-1798041017;47 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3235311 paused=false oth-ubuntu-3234714-1798012505; No action by me.
 - 2026-12-23 13:20 PST FLEET epyc8 disk 13:20 PST: 100% used, 53 GB free (posted on change only: bucket or >=15 GB step; last 73 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 13:20 PST FLEET epyc14 scratch2 free 56 GB (< 150): fleet floor alarm
+- 2026-12-23 13:20 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 72 GB, load 175.65 (hw threads 112), job threads ?/?. Redirect the next launches.
