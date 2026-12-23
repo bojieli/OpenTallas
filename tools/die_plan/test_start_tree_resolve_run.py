@@ -233,3 +233,54 @@ def test_seed_run_goes_through_the_strap_agree_gate(env):
     assert rc == 0 and rep['strap_sidecar_check']['status'] == 'WAIVED'
     with pytest.raises(R.ResolveError, match='STRAP-AGREE'):
         env(strap_check_waive=None)                                           # no --top-straps and no waiver: stop, also with --seed
+
+
+# --- #799 (PR-REVIEW-4): the halo-column option and --free-stage through run(), so that they cannot be disconnected unnoticed ---
+
+def test_run_bay_columns_not_a_directory_refuses(env):
+    """guard: run() refuses --bay-columns that is not a directory"""
+    with pytest.raises(R.ResolveError, match='not a directory'):
+        env(bay_columns=str(env.tmp / 'nope'))
+
+
+def test_run_passes_bay_columns_to_the_placer_and_reports_the_types(env, monkeypatch):
+    """guards: run() builds BayColumns from --bay-columns, hands it to every Placer, reports status and the types without a map"""
+    made, got = [], []
+    real_bc, real_pl = R.BayColumns, R.Placer
+
+    class SpyBC(real_bc):
+        def __init__(self, d):
+            super().__init__(d)
+            made.append(d)
+
+    class SpyPl(real_pl):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            got.append(self.columns)
+    monkeypatch.setattr(R, 'BayColumns', SpyBC)
+    monkeypatch.setattr(R, 'Placer', SpyPl)
+    (env.tmp / 'bm').mkdir()
+    rc, rep, doc = env(bay_columns=str(env.tmp / 'bm'))
+    assert made == [str(env.tmp / 'bm')] and got and all(isinstance(c, SpyBC) for c in got)
+    assert rep['bay_columns']['status'] == 'CHECKED' and rep['bay_columns']['types_without_map'] == []
+
+
+def test_run_with_bay_maps_needs_bay_columns_or_a_waiver(env):
+    """guard: bay maps without --bay-columns refuse; --bay-columns-waive REASON runs and is recorded"""
+    (env.tmp / 'maps').mkdir()
+    with pytest.raises(R.ResolveError, match='--bay-columns DIR is required'):
+        env(bay_maps=str(env.tmp / 'maps'))
+    rc, rep, doc = env(bay_maps=str(env.tmp / 'maps'), bay_columns_waive='fixture: no block-metal maps')
+    assert rep['bay_columns'] == {'status': 'WAIVED', 'reason': 'fixture: no block-metal maps'}
+
+
+def test_run_free_stage_needs_keep_sites_and_known_ids(env):
+    """guards: --free-stage without --keep-sites refuses; an unknown id refuses, with or without --free-part"""
+    with pytest.raises(R.ResolveError, match='need --keep-sites'):
+        env(free_stage=['x'])
+    rc, rep, doc = env()
+    keep = str(env.tmp / 'out' / 'start_stages.json')
+    with pytest.raises(R.ResolveError, match='not stages of the kept manifest'):
+        env(keep_sites=keep, free_stage=['no_such_stage'])
+    with pytest.raises(R.ResolveError, match='not stages of the kept manifest'):
+        env(keep_sites=keep, free_part=['a'], free_stage=['no_such_stage'])
