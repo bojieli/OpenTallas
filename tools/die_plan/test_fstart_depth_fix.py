@@ -366,3 +366,52 @@ def test_depth_zero_needs_no_standin_and_says_nothing_of_one():
     tree, t = _st_tree(), _st_type((650.0, 0.0))
     ck, reps, unf = F.repick_type("t", t, _st_rows(1, depth=0), tree, set(), 300.0, standin=_st_args(), new_rows=[])
     assert unf and "standin_error" not in unf[0] and not reps
+
+
+def test_toward_root_candidates_start_at_the_site_and_stay_within_reach_of_it():
+    pts = list(F._toward_root((1000.0, 500.0), (0.0, 0.0), 100.0))
+    assert pts[0] == (1000.0, 500.0) and pts[1] == (975.0, 500.0) and pts[-1] == (900.0, 500.0) and len(pts) == 5
+    assert all(abs(p[0] - 1000.0) + abs(p[1] - 500.0) <= 100.0 + 1e-6 for p in pts)
+    near = list(F._toward_root((10.0, 10.0), (0.0, 0.0), 300.0))                  # the root is closer than reach: stops there, no overshoot
+    assert near[-1] == (0.0, 0.0) and all(p[0] >= 0 and p[1] >= 0 for p in near)
+
+
+def test_standin_moves_toward_the_root_within_reach_when_the_exact_site_cannot_have_that_depth():
+    import reset_tree as RT
+    tree = _st_tree(); tree["relays"][2]["xy"] = [0.0, 900.0]
+    t = _st_type((2200.0, 0.0)); a = _st_args(); a["outline"] = (3000.0, 1000.0)
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1, depth=3), tree, set(), 300.0, standin=a, new_rows=nr)
+    assert unf and "cannot be met" in unf[0]["standin_error"]                          # 2200 um from the root needs > 300 um hops at depth 3, and 300 um toward it does not help
+    t2 = _st_type((1000.0, 0.0)); nr = []                                                # 1000 um: 333 um hops at depth 3 at the site, 300 um hops once 100 um nearer
+    ck, reps, unf = F.repick_type("t", t2, _st_rows(1, depth=3), tree, set(), 300.0, standin=a, new_rows=nr)
+    assert not unf and nr[-1]["depth"] == 3 and nr[-1]["xy"][0] < 1000.0 - 50.0            # beyond the 50 um nudge: it really moved toward the root
+    assert abs(nr[-1]["xy"][0] - 1000.0) + abs(nr[-1]["xy"][1]) <= 300.0 + 1e-6
+    RT.apply_extra_relays(tree, nr, 300.0, (3000.0, 1000.0), 8.64)
+
+
+def test_toward_root_goes_either_way_in_x_and_y():
+    assert list(F._toward_root((0.0, 0.0), (100.0, 0.0), 50.0))[-1] == (50.0, 0.0)
+    assert list(F._toward_root((0.0, 100.0), (0.0, 0.0), 50.0))[-1] == (0.0, 50.0)
+    assert list(F._toward_root((0.0, 0.0), (10.0, 100.0), 30.0))[-1] == (10.0, 20.0)       # x first, then y
+
+
+def test_a_standin_nudged_past_the_reach_of_its_consumer_is_refused_and_the_next_candidate_tried(monkeypatch):
+    import reanchor_grown as RG
+    tree, t = _st_tree(), _st_type((1000.0, 100.0))
+    calls = []
+
+    def fake(target, depth, relays, root_xy, root_net, ported, reach, outline, clear, boxes, next_n, why, shift=[20.0]):
+        calls.append(target)
+        if target[0] > 700.0 + 1e-6:
+            return None, "cannot be met"
+        return [dict(name=f"rst_rl_{next_n}", xy=[target[0] - shift[0], target[1]], depth=depth, parent="rst_rl_0", reason=why)], None
+    monkeypatch.setattr(RG, "plan_standin", fake)
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert calls[-1] == (700.0, 100.0)                                         # the last candidate is exactly reach (300 um) from the consumer
+    assert not reps and not nr and unf[0]["cls"] == "NO-CANDIDATE" and "over the reach 300" in unf[0]["standin_error"]     # nudged to 680 = 320 um: refused
+    monkeypatch.setattr(RG, "plan_standin", lambda *a: fake(*a[:12], shift=[0.0]))
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert not unf and reps and abs(nr[-1]["xy"][0] - 1000.0) <= 300.0 + 1e-6                # exactly at reach is accepted
