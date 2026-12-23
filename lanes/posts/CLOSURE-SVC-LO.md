@@ -618,3 +618,9 @@
   < M-T5 chain=4 stage=geom 2026-12- grt=0 fails=0
   ---
   > M-T5 chain=6 stage=geom 2026-12- grt=0 fails=0
+- 2026-12-22 21:01 PST WAITER w8 EVENT 05:01:51Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=8 fails=0

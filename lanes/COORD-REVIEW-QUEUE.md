@@ -100514,3 +100514,9 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:00 PST epyc13 canary 256 MB dsync: 9.255904462 s
 - 2026-12-22 21:01 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 21:01 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 21:01 PST WAITER w8 EVENT 05:01:51Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=8 fails=0
