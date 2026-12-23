@@ -1962,3 +1962,4 @@
   - 22:40Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3825645-31803 exit=137 oth-ubuntu-3824959-1798065630
   - 22:43Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_kv512d2a/gen/dsdv_slice_kv512_C__t1 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.6799e+08 um = 5.91 x its converged minimum (limit 1.3; per netlist
   - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-633419-26637 exit=137 oth-ubuntu-631764-1798065782
+- 2026-12-23 14:57 PST FLEET-FIX [FLEET-FIX -> COORD] 22:57Z epyc9 scratch2 free 97.0 GB (+13.6 GB/h since watch start); epyc8 scratch2 free 140 GB; epyc9 root 206 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
