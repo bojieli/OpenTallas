@@ -20,7 +20,7 @@ NOT DONE in this version: the table of landings in OTHER blocks that depend on a
 neighbours (they need the plan field that names a relay of this type from another block, not yet identified). The output line
 `CROSS-BLOCK NOT CHECKED` says so on every run: a row from this tool is not checked against routed neighbours.
 
-    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE] [--allow-shared=PATH,PATH --reason=TEXT]      exit 0 written, 1 stopped, 2 usage"""
+    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE] [--standins] [--allow-shared=PATH,PATH --reason=TEXT]      exit 0 written, 1 stopped, 2 usage"""
 import copy, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +30,65 @@ def _man(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
-def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None):
+SITE_STEP = 1.08            # common multiple of the 0.054 x 0.27 site grid; the 50 um nudge search walks this lattice
+NUDGE_UM = 50.0
+
+
+def _set_path(t, path, val):
+    """path spelled like reset_anchor.ref_paths ('clock/landing_local_resets/0/raw'), relative to the type dict t"""
+    o = t
+    parts = path.split("/")
+    for k in parts[:-1]:
+        o = o[int(k)] if isinstance(o, list) else o[k]
+    o[int(parts[-1]) if isinstance(o, list) else parts[-1]] = val
+
+
+def _legal(x, y, outline, clear, boxes):
+    w, h = outline
+    return clear <= x <= w - clear and clear <= y <= h - clear and not any(a < x < c and b < y < d for a, b, c, d in boxes)
+
+
+def _site(x, y, outline, clear, boxes):
+    """the old site itself, else the nearest legal point within NUDGE_UM on the site lattice; None when there is none"""
+    if _legal(x, y, outline, clear, boxes):
+        return [round(x, 3), round(y, 3)]
+    n = int(NUDGE_UM / SITE_STEP)
+    cand = sorted(((abs(i) + abs(j)) * SITE_STEP, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1) if (abs(i) + abs(j)) * SITE_STEP <= NUDGE_UM)
+    for _, i, j in cand:
+        X, Y = x + i * SITE_STEP, y + j * SITE_STEP
+        if _legal(X, Y, outline, clear, boxes):
+            return [round(X, 3), round(Y, 3)]
+    return None
+
+
+def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outline, clear, boxes, next_n, why):
+    """rows [{name, xy, depth, parent, reason}] (parent chain first, the stand-in at `depth` last) for a relay at `target`, or (None, reason).
+    The parent is the nearest non-ported relay of depth - j (j = 1 first, a short chain for larger j) within j hops of `reach`; a depth-0
+    parent is the tree root. Every site is the target / chain point itself or the nearest legal point within 50 um."""
+    margin = 2 * NUDGE_UM
+    for j in range(1, depth + 1):
+        pd = depth - j
+        cands = [(r["xy"], r["q"]) for r in relays if int(r["depth"]) == pd and r["q"] not in ported] if pd > 0 else [(root_xy, root_net)]
+        if not cands:
+            continue
+        pxy, pq = min(cands, key=lambda c: (_man(c[0], target), c[1]))
+        if _man(pxy, target) > j * (reach - margin):
+            continue
+        rows, prev_q, prev_xy = [], pq, pxy
+        for i in range(1, j + 1):
+            f = i / j
+            want = target if i == j else (pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f)
+            xy = _site(want[0], want[1], outline, clear, boxes)
+            if xy is None:
+                rows = None; break
+            row = dict(name=f"rst_rl_{next_n + len(rows)}", xy=xy, depth=pd + i, parent=prev_q, reason=why)
+            rows.append(row); prev_q, prev_xy = row["name"], xy
+        if rows:
+            return rows, None
+    return None, f"no non-ported relay of depth {max(depth - 1, 0)}.. down to the root within reach {reach:g} of {list(target)} (depth {depth})"
+
+
+def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None, standins=False, reach=None, outline=None, clear=8.64, boxes=()):
     """-> (new raw, table rows, error or None). tree: the grown type's reset tree (tests); default reset_tree.for_type."""
     sys.path.insert(0, HERE)
     import reset_anchor as RA
@@ -45,6 +103,8 @@ def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=N
     old = {p: n for p, n in RA.ref_paths(t).items()}
     rows_old = anc.get("relays") or {}
     by = {r["q"]: r for r in tree["relays"]}
+    if standins:
+        return _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
     anc["tol_um"] = 1e12                                      # lifted for the pick only
     kw = {} if ported_fn is None else dict(ported_fn=ported_fn)
     try:
@@ -85,15 +145,22 @@ def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=N
 
 def main(argv):
     pos = [a for a in argv if not a.startswith("--")]
-    bare = [a for a in argv if a.startswith("--") and "=" not in a]
+    bare = [a for a in argv if a.startswith("--") and "=" not in a and a != "--standins"]
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
+    if "--standins" in argv: opts["standins"] = "1"
     if len(pos) != 3 or bare:
         print(__doc__, file=sys.stderr); return 2
     plan, tn, out = pos
     root = opts.get("root") or os.path.abspath(os.path.join(HERE, "..", ".."))
     sys.path.insert(0, HERE)
     allow = [x for x in opts.get("allow-shared", "").split(",") if x]
-    new, table, err = reanchor(json.load(open(plan)), tn, root, allow_shared=allow, reason=opts.get("reason"))
+    kw = {}
+    raw = json.load(open(plan))
+    if "standins" in opts:
+        import reset_tree as RT, schema
+        P = schema.Plan(json.loads(json.dumps(raw))); t = raw["partition_types"][tn]
+        kw = dict(standins=True, reach=RT.relay_um(P, tn), outline=tuple(t["outline_um"]), clear=RT.CLEAR_UM, boxes=RT.blockages(P.types[tn]))
+    new, table, err = reanchor(raw, tn, root, allow_shared=allow, reason=opts.get("reason"), **kw)
     for r in table:
         print(f"{'MOVED' if r['changed'] else 'KEPT '} {r['path']}: {r['old']} (depth {r['old_depth']} @ {r['old_xy']}) -> {r['new']} (depth {r['new_depth']} @ {r['new_xy']})" + (f"  SHARED with {r['shared_with']}" if r.get("shared_with") else ""))
     if opts.get("table"): json.dump(table, open(opts["table"], "w"), indent=1)
@@ -106,3 +173,53 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes):
+    """COORD 12-23: a landing keeps its relay when it still stands at its site; takes the nearest same-depth relay within the tolerance when
+    that relay is free; every other landing gets its own declared stand-in relay (reset.extra_relays) at the old site. -> as reanchor()"""
+    import reset_anchor as RA
+    t = out["partition_types"][tn]; ck = t["clock"]; anc = ck[RA.KEY]
+    tol = float(anc.get("tol_um", 300.0)); rows_old = anc.get("relays") or {}
+    by = {r["q"]: r for r in tree["relays"]}
+    port = (ported_fn or RA.ported)(tree)
+    refs = RA.ref_paths(t)
+    cand = {}
+    for r in tree["relays"]:
+        if RA.NAME.match(r["q"]) and r["q"] not in port:
+            cand.setdefault(int(r["depth"]), []).append(r)
+    taken, table, new_rows, plan = set(), [], [], {}
+    top = max([int(r["q"].rsplit("_", 1)[1]) for r in tree["relays"] if RA.NAME.match(r["q"])] + [-1])
+    root_xy, root_net = tree["root"], tree["relays"][0]["d"]
+    for p, n0 in sorted(refs.items()):                       # pass 1: relays that still stand where they were
+        a = rows_old[n0]
+        r = by.get(n0)
+        if r and int(r["depth"]) == int(a["depth"]) and _man(r["xy"], a["xy"]) <= RA.SITE_EPS_UM:
+            plan[p] = ("kept", n0); taken.add(n0)
+    for p, n0 in sorted(refs.items()):                       # pass 2: a free relay of the same depth within the tolerance, else a stand-in
+        if p in plan: continue
+        a = rows_old[n0]; D = int(a["depth"])
+        c = [r for r in cand.get(D, []) if r["q"] not in taken and _man(r["xy"], a["xy"]) <= tol + 1e-6]
+        if c:
+            b = min(c, key=lambda r: (_man(r["xy"], a["xy"]), r["q"])); plan[p] = ("moved", b["q"]); taken.add(b["q"]); continue
+        got, err = plan_standin(tuple(a["xy"]), D, tree["relays"] + [dict(q=x["name"], xy=x["xy"], depth=x["depth"]) for x in new_rows], root_xy, root_net,
+                                port | {x["name"] for x in new_rows if False}, float(reach), outline, clear, boxes, top + 1 + len(new_rows),
+                                f"stand-in for {n0} ({p}) at its old site (depth {D}), grown outline")
+        if got is None:
+            return None, table, f"{tn}: {p} ({n0}, depth {D} @ {a['xy']}): {err}"
+        new_rows += got; plan[p] = ("standin", got[-1]["name"])
+    for p, n0 in sorted(refs.items()):
+        kind, n1 = plan[p]; a = rows_old[n0]
+        r1 = by.get(n1) or next((x for x in new_rows if x["name"] == n1), None)
+        xy1 = [round(float(v), 3) for v in r1["xy"]] if r1 else None
+        table.append(dict(path=p, old=n0, old_depth=a["depth"], old_xy=a["xy"], new=n1, new_depth=int(r1["depth"]), new_xy=xy1, changed=n1 != n0, kind=kind,
+                          shared_with=[], moved_um=round(_man(a["xy"], xy1), 3)))
+        if n1 != n0: _set_path(t, p, n1)
+    if new_rows:
+        import reset_tree as RT
+        tree2 = RT.apply_extra_relays(tree, new_rows, float(reach), outline, clear)
+        t.setdefault("reset", {})["extra_relays"] = list(t.get("reset", {}).get("extra_relays") or []) + new_rows
+    else:
+        tree2 = tree
+    ck[RA.KEY] = RA.record(t, tree2, root, tol)
+    return out, table, None

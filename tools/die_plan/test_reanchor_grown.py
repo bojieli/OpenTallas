@@ -88,5 +88,91 @@ class Re(unittest.TestCase):
         self.assertEqual(R.main(["p", "T", "o", "--root"]), 2)
 
 
+def tree3():
+    rl = lambda n, d, depth, xy: dict(name=f"u_rrl_{n}", xy=list(xy), d=d, q=f"rst_rl_{n}", depth=depth, tap=None, kind="wire")
+    return dict(root=(0.0, 0.0), depth=3, relays=[rl(0, "rst_root_n", 1, (100.0, 0.0)), rl(1, "rst_rl_0", 2, (200.0, 0.0)), rl(2, "rst_rl_1", 3, (300.0, 0.0))],
+                max_hop_um=100.0, n_tree=3, n_pad=0)
+
+
+def plan_s(*landings):
+    """landings: (raw name, depth, xy)"""
+    ck = dict(landing_local_resets=[dict(consumer=f"c{i}", raw=n) for i, (n, d, xy) in enumerate(landings)],
+              reset_tree_anchor=dict(inputs={}, tol_um=300.0, relays={n: dict(depth=d, xy=list(xy)) for n, d, xy in landings}))
+    return {"partition_types": {"T": {"clock": ck}}}
+
+
+class StandIns(unittest.TestCase):
+    def run_(self, raw, tr=None, **kw):
+        a = dict(standins=True, reach=400.0, outline=(1000.0, 1000.0), clear=8.64, boxes=())
+        a.update(kw)
+        return R.reanchor(raw, "T", ".", tree=tr or tree3(), ported_fn=NOPORT, **a)
+
+    def raws(self, out): return [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
+
+    def test_standing_relay_is_kept_and_no_row_is_added(self):
+        out, table, err = self.run_(plan_s(("rst_rl_2", 3, (300.0, 0.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["kept"]); self.assertNotIn("extra_relays", out["partition_types"]["T"].get("reset", {}))
+
+    def test_two_landings_that_already_shared_one_relay_still_do(self):
+        out, table, err = self.run_(plan_s(("rst_rl_2", 3, (300.0, 0.0)), ("rst_rl_2", 3, (300.0, 0.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["kept", "kept"]); self.assertNotIn("extra_relays", out["partition_types"]["T"].get("reset", {}))
+
+    def test_a_ported_relay_is_never_taken_and_existing_extra_rows_stay_in_front(self):
+        raw = plan_s(("rst_rl_9", 3, (450.0, 0.0)))
+        raw["partition_types"]["T"]["reset"] = dict(extra_relays=[dict(name="rst_rl_1", xy=[1.0, 1.0], depth=1, parent="rst_root_n", reason="old")])
+        out, table, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=lambda tr: {"rst_rl_2"}, standins=True, reach=700.0, outline=(1000.0, 1000.0), clear=8.64, boxes=())
+        self.assertIsNone(err); self.assertEqual(table[0]["kind"], "standin")                          # rst_rl_2 is ported: not a pick
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([r["name"] for r in rows], ["rst_rl_1", "rst_rl_3"])
+
+    def test_a_free_same_depth_relay_within_the_tolerance_is_taken(self):
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (450.0, 0.0))))
+        self.assertEqual((self.raws(out), table[0]["kind"]), (["rst_rl_2"], "moved"))
+
+    def test_second_landing_for_the_same_relay_gets_its_own_stand_in_never_shares(self):
+        out, table, err = self.run_(plan_s(("rst_rl_8", 3, (400.0, 0.0)), ("rst_rl_9", 3, (420.0, 10.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["moved", "standin"])
+        self.assertEqual(len(set(self.raws(out))), 2)
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["name"], r["depth"], r["parent"], r["xy"]) for r in rows], [("rst_rl_3", 3, "rst_rl_1", [420.0, 10.0])])
+        self.assertIn("rst_rl_9", rows[0]["reason"])
+
+    def test_far_landing_gets_a_stand_in_at_the_old_site_and_the_rows_pass_the_bind_rule(self):
+        import reset_tree as RT
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0)), ("rst_rl_2", 3, (300.0, 0.0))), reach=700.0)
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["standin", "kept"])
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["xy"], r["depth"], r["parent"]) for r in rows], [([500.0, 300.0], 3, "rst_rl_1")])
+        RT.apply_extra_relays(tree3(), rows, 700.0, (1000.0, 1000.0), 8.64)               # the exact check the bind runs
+        a = out["partition_types"]["T"]["clock"]["reset_tree_anchor"]["relays"]
+        self.assertEqual(a["rst_rl_3"], dict(depth=3, xy=[500.0, 300.0]))
+        self.assertEqual(self.raws(out), ["rst_rl_3", "rst_rl_2"])
+
+    def test_no_relay_one_level_up_in_reach_gives_a_short_chain_of_rising_depth(self):
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (600.0, 300.0))), reach=450.0)
+        self.assertIsNone(err)
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(1, "rst_root_n"), (2, "rst_rl_3"), (3, "rst_rl_4")])
+        self.assertEqual(rows[-1]["xy"], [600.0, 300.0]); self.assertEqual(self.raws(out), ["rst_rl_5"])
+        import reset_tree as RT
+        RT.apply_extra_relays(tree3(), rows, 450.0, (1000.0, 1000.0), 8.64)
+
+    def test_site_is_nudged_off_a_blockage_within_50_um_and_refused_beyond(self):
+        raw = plan_s(("rst_rl_9", 3, (500.0, 300.0)))
+        out, _, err = self.run_(raw, reach=700.0, boxes=[(490.0, 290.0, 510.0, 310.0)])
+        x, y = out["partition_types"]["T"]["reset"]["extra_relays"][0]["xy"]
+        self.assertFalse(490.0 < x < 510.0 and 290.0 < y < 310.0); self.assertLessEqual(abs(x - 500.0) + abs(y - 300.0), 50.0)
+        out, _, err = self.run_(raw, reach=700.0, boxes=[(400.0, 200.0, 600.0, 400.0)])
+        self.assertIsNone(out); self.assertIn("rst_rl_9", err)
+
+    def test_nothing_in_reach_stops_with_the_landing_named(self):
+        out, _, err = self.run_(plan_s(("rst_rl_9", 3, (950.0, 950.0))), reach=100.0)
+        self.assertIsNone(out); self.assertIn("clock/landing_local_resets/0/raw", err)
+
+    def test_input_plan_not_modified_and_plain_mode_unchanged(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0))); before = copy.deepcopy(raw); self.run_(raw, reach=2000.0); self.assertEqual(raw, before)
+        out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
+
+
 if __name__ == "__main__":
     unittest.main()

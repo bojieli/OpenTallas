@@ -99,10 +99,10 @@ class Chain:
         if rc and TOLERANCE_MSG in getattr(self, "last_out", ""):
             # the grown tree has no relay of the recorded depth within the tolerance of the old site (c1x t4: 1056 um, c3x: 1071 um):
             # inside this block the relay is chosen freely at the SAME depth; reanchor_grown stops if a depth cannot be met
-            self.log(f"[anchors] --repick cannot follow the moved relays; reanchor_grown.py picks the nearest relay of the same depth for {tn}")
+            self.log(f"[anchors] --repick cannot follow the moved relays; reanchor_grown.py keeps, re-points to a free relay within the tolerance, or declares a stand-in relay (reset.extra_relays) for {tn}")
             tab = os.path.join(self.a["workdir"], "reanchor_table.json")
-            rc = self.sh("anchors", self.py("reanchor_grown.py", self.cur, tn, o, f"--table={tab}", *([f"--root={self.a['root']}"] if self.a.get("root") else [])))
-            self.note = "re-anchored by reanchor_grown (cross-block landings NOT checked)"
+            rc = self.sh("anchors", self.py("reanchor_grown.py", self.cur, tn, o, "--standins", f"--table={tab}", *([f"--root={self.a['root']}"] if self.a.get("root") else [])))
+            self.note = "re-anchored by reanchor_grown with stand-in relays where needed (cross-block landings NOT checked)"
         if rc: return f"reset_anchor.py record exit {rc}"
         self.done("anchors", o, getattr(self, "note", ""))
 

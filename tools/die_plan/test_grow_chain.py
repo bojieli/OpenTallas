@@ -45,7 +45,7 @@ class ChainTest(unittest.TestCase):
         f = Fake({1: 1}, say={1: "AnchorError: 5 anchored relay(s) have no relay within the recorded site tolerance"})
         self.assertEqual(self.run_chain(f), 0)
         self.assertEqual(f.calls[1:3], ["reset_anchor.py", "reanchor_grown.py"])
-        self.assertIn("--repick", f.cmds[1]); self.assertTrue(any(x.endswith("reanchor_grown.py") for x in f.cmds[2])); self.assertNotIn("--repick", f.cmds[2])
+        self.assertIn("--repick", f.cmds[1]); self.assertTrue(any(x.endswith("reanchor_grown.py") for x in f.cmds[2])); self.assertIn("--standins", f.cmds[2]); self.assertNotIn("--repick", f.cmds[2])
         self.assertIn("cross-block landings NOT checked", open(os.path.join(self.d, "w", "chain.log")).read())
 
     def test_any_other_anchor_failure_stops_without_the_fallback(self):
