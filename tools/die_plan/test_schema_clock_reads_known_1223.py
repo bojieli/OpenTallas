@@ -69,6 +69,8 @@ def test_scan_sees_aliased_reads():
     fn = ast.parse("def f(t):\n ck = t.get('clock') or {}\n a = ck.get('k1')\n b = ck['k2']\n c = 'k3' in ck\n"
                    " d = t['clock'].get('k4')\n e = ck\n g = e.get('k5')\n").body[0]
     assert _reads_in(fn) == {"k1", "k2", "k3", "k4", "k5"}
+    fn = ast.parse("def f(P):\n return P.clock.get('k7')\n").body[0]
+    assert _reads_in(fn) == {"k7"}
     fn = ast.parse("def f(clock=None):\n return (clock or {}).get('k6')\n").body[0]
     assert _reads_in(fn) == {"k6"}
 
