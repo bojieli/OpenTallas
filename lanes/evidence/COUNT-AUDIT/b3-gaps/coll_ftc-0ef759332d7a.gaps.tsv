@@ -1,0 +1,5 @@
+unit	sha12	layer	gap_nm	kind	min_nm	net_a	net_b	rect_a_nm	rect_b_nm
+coll_ftc	0ef759332d7a	M7	48.0	gap-in-y	72	cland_fstart_in_arl_wo_in_last_i[0]	fclk_in_arv_wo_in_valid_i[0]	(784056.0, 500680.0, 784136.0, 501112.0)	(784080.0, 501160.0, 784112.0, 501728.0)
+coll_ftc	0ef759332d7a	M7	48.0	gap-in-y	72	cland_fstart_in_arm_wo_in_mode_i[0]	fclk_in_ccm_wo_cmd_mode_i[0]	(784056.0, 501960.0, 784136.0, 502392.0)	(784080.0, 502440.0, 784112.0, 503008.0)
+coll_ftc	0ef759332d7a	M7	48.0	gap-in-y	72	cland_fstart_in_art_wo_in_tag_i[0]	fclk_in_cct_wo_cmd_tag_i[0]	(784056.0, 505864.0, 784136.0, 506296.0)	(784080.0, 506344.0, 784112.0, 506912.0)
+coll_ftc	0ef759332d7a	M7	48.0	gap-in-y	72	cland_fstart_in_arv_wo_in_valid_i[0]	fclk_in_ccv_wo_cmd_v_i[0]	(784056.0, 509768.0, 784136.0, 510200.0)	(784080.0, 510248.0, 784112.0, 510816.0)
