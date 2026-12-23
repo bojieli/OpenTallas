@@ -10695,3 +10695,4 @@
 - 2026-12-23 14:40 PST FLEET epyc8 disk 14:40 PST: 98% used, 157 GB free (posted on change only: bucket or >=15 GB step; last 90 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 14:40 PST FLEET epyc8 scratch2 free 156 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-23 14:40 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
+- 2026-12-23 14:47 PST FLEET-FIX epyc14 root fs / free 183 GB, back at/above 160 GB
