@@ -1,0 +1,17 @@
+--- DIE-BOUND.tsv (live, base sha 56eee3f54ffa)
++++ DIE-BOUND.tsv (dry)
+@@ -94,0 +95 @@
++QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1ad69a27ac5e14294210a6d3a460f0463027d9205ace9bfe5a65f	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record e88945f3507e; judged sweep real 0 of 626 (tool 61cc00834b7b); repaired db of record e88945f3507e (SIGN-QC-SLE); drc_truth 61cc00834b7b real 0 of 626 markers (no load box); pins-only scan 0 shorts, 11169 pin shapes, 338 pin pairs below 40 nm all at exactly 32.0 nm (none below 32); pin_wire_scan 0 overlaps (SIGN-QC-SLE); type equality vs 360abf481a2c: netlist/sdc/face_guard/land_slots same sha, 11030 pins md5, 15 macros equal; counted before: 360abf481a2c; old pin: QC sle_st_a_v1__cl989804f6__cl18eece69 counted 360abf481a2c
+--- DIE-FIT.tsv (live, base sha 4acc00b6f57b)
++++ DIE-FIT.tsv (dry)
+@@ -890,0 +891 @@
++QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	7bf7521a79f1	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record e88945f3507e; dump sha 7bf7521a79f1; 11028 pins, bbox [0.0, 0.0, 622.08, 1339.2]; repaired db of record e88945f3507e (SIGN-QC-SLE); drc_truth 61cc00834b7b real 0 of 626 markers (no load box); pins-only scan 0 shorts, 11169 pin shapes, 338 pin pairs below 40 nm all at exactly 32.0 nm (none below 32); pin_wire_scan 0 overlaps (SIGN-QC-SLE); type equality vs 360abf481a2c: netlist/sdc/face_guard/land_slots same sha, 11030 pins md5, 15 macros equal; counted before: 360abf481a2c
+--- DIE-OBLIGATION.tsv (live, base sha 0b30e8228778)
++++ DIE-OBLIGATION.tsv (dry)
+@@ -314 +314 @@
+-QC	sle_st_a_v1__cl989804f6__cl18eece69	DRC FAIL: 9 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_st_a_v1__cl989804f6__cl18eece69/result.json: 565 markers, class A 428, real 9, odb 32c9dfad6443 = the counted database, tool df4946754fa0; EXTRACTED). Real markers, first boxes in database units: M4 Lef58EolKeepOut [404989, 448068, 404989, 448092] net31654; M4 Lef58EolKeepOut [404989, 448116, 404989, 448140] net31654; M5 Lef58EolKeepOut [345396, 253371, 345420, 253371] u_bound.u_ft_b_hw_ctl_hc0_o_0/net43389. Label only; owner QC-HEAD-LANE (mark added by OPS-LANE 12-12, R53 C2)
++QC	sle_st_a_v1__cl989804f6__cl18eece69	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold, record e88945f3507e on db 7bf7521a79f1: profile minimal, hold_ff PASS port-only, wns -111.12 ps (sdc wns -70.43 ps), 1036 violating ends ALL at 4 input ports (arst_n, cws0_i, start_i, x_hc1_i), overlay in_min -85 / out_min 109.3 mode sender_min, internal FF hold census complete 0 violators; TT setup wns -7.01 ps (1 violator, count limit -42). The die/parent must buffer these for hold (parent_hold_buf.py); not closed at the type (SIGN-QC-SLE)
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha 67cbc1e67fe1)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -812,0 +813 @@
++sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1ad69a27ac5e14294210a6d3a460f0463027d9205ace9bfe5a65f	OK	0	626	2026-12-23T03:00:13-08:00	1	64	final	54	-
