@@ -3358,6 +3358,20 @@ def _ticket_rw(fn, path=None, now=None):
         return None
 
 
+def _ticket_owner():
+    """the client that owns a ticket: pid + start ticks + node (FLEET-FIX 12-23: a ticket of a dead client sat in --status as BLOCKED for up to TICKET_TTL_S)"""
+    return {"pid": os.getpid(), "pid_start": _proc_start_ticks(os.getpid()), "node": socket.gethostname()}
+
+
+def ticket_owner_dead(e):
+    """True when the ticket names a client of THIS host that no longer exists (pid gone, or the pid now belongs to another process);
+    a ticket without an owner (older format) or of another node is never called dead"""
+    if not e.get("pid") or e.get("node") != socket.gethostname():
+        return False
+    start = _proc_start_ticks(e["pid"])
+    return start is None or e.get("pid_start") not in (None, start)
+
+
 def ticket_open(d, now=None, path=None, lane=None):
     """-> the queue age (epoch) this submit keeps: the first-seen time of a still-waiting ticket of dir d, else now (a fresh ticket)"""
     now = now or time.time()
@@ -3369,8 +3383,10 @@ def ticket_open(d, now=None, path=None, lane=None):
         e = t.get(key)
         if e and e.get("state") == "waiting" and now - float(e.get("last", 0)) < TICKET_TTL_S:
             e["last"] = now
+            e.update(_ticket_owner())            # the re-submitting client owns the ticket now
             return float(e["first"])
-        t[key] = {"first": now, "last": now, "lane": lane if lane is not None else os.environ.get("OT_LANE", ""), "state": "waiting", "host": ""}
+        t[key] = {"first": now, "last": now, "lane": lane if lane is not None else os.environ.get("OT_LANE", ""), "state": "waiting", "host": "",
+                  **_ticket_owner()}
         return now
     r = _ticket_rw(go, path, now)
     return now if r is None else r
@@ -3397,7 +3413,8 @@ def blocked_tickets(path=None, now=None, older_s=None):
     except (OSError, ValueError):
         return []
     out = [(k, now - float(v.get("first", now)), v.get("lane", ""), v["why"]) for k, v in t.items()
-           if v.get("state") == "waiting" and v.get("why") and now - float(v.get("first", now)) >= older_s and now - float(v.get("last", 0)) < TICKET_TTL_S]
+           if v.get("state") == "waiting" and v.get("why") and now - float(v.get("first", now)) >= older_s and now - float(v.get("last", 0)) < TICKET_TTL_S
+           and not ticket_owner_dead(v)]
     return sorted(out, key=lambda x: -x[1])
 
 
