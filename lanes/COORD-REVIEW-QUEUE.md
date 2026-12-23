@@ -99647,3 +99647,4 @@ intel3: ot-disk-autoprune.service
   < M-T2b chain=4 stage=place_render_ grt=0 fails=0
   ---
   > M-T2b chain=4 stage=cts 2026-12-2 grt=0 fails=0
+- 2026-12-22 17:02 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 323 GB, falling 72 GB/h, floor 50 GB in 3.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): kw43-wave-1109 48 GB/h units oth-ubuntu-1307366-1797976820,oth-ubuntu-1877171-1797977396,oth-ubuntu-2907492-1797979361,oth-ubuntu-2981770-1797979513; SIGN-QC-REST 9 GB/h; DIE-HEAD-PIPE 6 GB/h units oth-ubuntu-1072563-1797957658; S81-COLUMNS-1221 5 GB/h units oth-ubuntu-4099307-1797981868; CLOSURE-SVC-LO 3 GB/h units oth-ubuntu-2321519-1797987166,oth-ubuntu-2500524-1797987565 (cron disk_rate.py; read-only)
