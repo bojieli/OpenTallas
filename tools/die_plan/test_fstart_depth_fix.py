@@ -188,3 +188,181 @@ def test_relax_um_pins_a_relay_past_the_reach():
     assert ck["landing_local_resets"][0]["raw"] == "rst_rl_408"
     ck, reps, unfixed = F.repick_type("t", t, rows, tree, set(), 300.0, relax_um=20.0)
     assert unfixed and not reps          # 327 > 320
+
+
+# ---- --standins: a declared stand-in relay instead of NO-CANDIDATE (COORD 12-23: kv512U fstart_4, depth 11, nearest relay 325.7 um)
+
+def _st_tree():
+    rl = lambda n, d, depth, xy: dict(name=f"u_rrl_{n}", xy=list(xy), d=d, q=f"rst_rl_{n}", depth=depth, tap=None, kind="wire")
+    return dict(root=(0.0, 0.0), depth=3, relays=[rl(0, "rst_root_n", 1, (100.0, 0.0)), rl(1, "rst_rl_0", 2, (200.0, 0.0)), rl(2, "rst_rl_1", 3, (300.0, 0.0))],
+                max_hop_um=100.0, n_tree=3, n_pad=0, taps=[], reach_um=300.0)
+
+
+def _st_args():
+    return dict(outline=(1000.0, 1000.0), clear=8.64, boxes=(), root_xy=(0.0, 0.0), root_net="rst_root_n")
+
+
+def _st_type(*sites):
+    return {"clock": {"landing_local_resets": [{"name": f"fstart_{i}", "raw": "rst_rl_99", "xy_um": list(xy)} for i, xy in enumerate(sites)]}}
+
+
+def _st_rows(n, depth=3):
+    return {f"fstart_{i}": {"cls": "MISMATCH", "need_depth": depth, "consumers": {"c": {"old": "r", "old_depth": depth + 1}}} for i in range(n)}
+
+
+def test_standin_sits_exactly_at_the_needed_depth_with_every_hop_within_reach_and_is_counted_like_any_relay():
+    import reset_tree as RT
+    tree, t = _st_tree(), _st_type((650.0, 0.0))                 # the nearest depth-3 relay is 350 um away: NO-CANDIDATE without --standins
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0)
+    assert unf[0]["cls"] == "NO-CANDIDATE" and not reps
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert not unf and len(reps) == 1 and reps[0]["new_depth"] == 3 and reps[0]["copy_depth"] == 4 and reps[0]["standin"] == [x["name"] for x in nr]
+    assert ck["landing_local_resets"][0]["raw"] == nr[-1]["name"] and nr[-1]["depth"] == 3          # exactly the needed raw depth
+    assert abs(nr[-1]["xy"][0] - 650.0) + abs(nr[-1]["xy"][1]) <= 50.0
+    tree2 = RT.apply_extra_relays(tree, nr, 300.0, (1000.0, 1000.0), 8.64)         # the bind's own rule: parent depth-1, hop <= reach, name beyond the generated ones
+    assert tree2["n_tree"] == tree["n_tree"] + len(nr) and RT.verify(tree2) == []   # counted in the tree like any other relay
+    assert tree2["max_hop_um"] <= 300.0 + 1e-6
+    assert [x["depth"] for x in nr] == sorted(x["depth"] for x in nr) and nr[0]["parent"] == "rst_rl_0"
+
+
+def test_standin_never_takes_a_ported_relay_as_parent():
+    import reset_tree as RT
+    tree, t = _st_tree(), _st_type((650.0, 0.0))                  # reach 500: rst_rl_1 (depth 2, 450 um) would be the parent unless it is ported
+    tree["relays"][2]["xy"] = [0.0, 900.0]                          # the depth-3 relay is far: NO-CANDIDATE
+    nr = []
+    F.repick_type("t", t, _st_rows(1), tree, set(), 500.0, standin=_st_args(), new_rows=nr)
+    assert nr[0]["parent"] == "rst_rl_1"
+    nr = []
+    F.repick_type("t", t, _st_rows(1), tree, {"rst_rl_1"}, 500.0, standin=_st_args(), new_rows=nr)
+    assert "rst_rl_1" not in [x["parent"] for x in nr] and nr[0]["parent"] == "rst_rl_0"
+    RT.apply_extra_relays(tree, nr, 500.0, (1000.0, 1000.0), 8.64)
+
+
+def test_two_far_entries_get_distinct_names_beyond_the_tree_and_a_near_second_entry_reuses_the_first_stand_in():
+    import reset_tree as RT
+    tree, t = _st_tree(), _st_type((650.0, 0.0), (650.0, 600.0))
+    tree["relays"][2]["xy"] = [0.0, 900.0]                          # no depth-3 relay in reach of either site: two stand-in chains
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(2), tree, set(), 500.0, standin=_st_args(), new_rows=nr)
+    names = [x["name"] for x in nr]
+    assert not unf and len(names) > 2 and len(names) == len(set(names)) and min(int(n.rsplit("_", 1)[1]) for n in names) >= 3
+    assert len({e["raw"] for e in ck["landing_local_resets"]}) == 2
+    RT.apply_extra_relays(tree, nr, 500.0, (1000.0, 1000.0), 8.64)
+    t2, nr2 = _st_type((650.0, 0.0), (650.0, 40.0)), []
+    ck2, _r, unf2 = F.repick_type("t", t2, _st_rows(2), tree, set(), 300.0, standin=_st_args(), new_rows=nr2)
+    assert not unf2 and ck2["landing_local_resets"][0]["raw"] == ck2["landing_local_resets"][1]["raw"] == nr2[-1]["name"] and len(nr2) == 2
+
+
+def test_standin_that_depth_cannot_reach_stays_unfixed_with_the_reason():
+    tree, t = _st_tree(), _st_type((900.0, 900.0))
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1, depth=2), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert not reps and not nr and unf[0]["cls"] == "NO-CANDIDATE" and "cannot be met" in unf[0]["standin_error"]
+    assert ck == t["clock"]
+
+
+def test_standin_is_not_used_when_a_relay_is_in_reach_or_the_option_is_off():
+    tree, t = _st_tree(), _st_type((450.0, 0.0))                  # rst_rl_2 (depth 3) is 150 um away
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert reps[0]["new_raw"] == "rst_rl_2" and not nr and reps[0]["standin"] is None
+
+
+def test_extra_relays_op_applies_checks_the_old_value_and_keeps_existing_rows_in_front():
+    old = [dict(name="rst_rl_50", xy=[1.0, 1.0], depth=1, parent="rst_root_n", reason="old")]
+    new = [dict(name="rst_rl_51", xy=[2.0, 2.0], depth=1, parent="rst_root_n", reason="new")]
+    raw = {"partition_types": {"t": {"reset": {"extra_relays": copy.deepcopy(old)}}, "u": {"reset": {}}}}
+    op = F.extra_relays_op("t", raw["partition_types"]["t"], new)
+    assert op["op"] == "replace" and op["old"] == old and op["value"] == old + new
+    n, noop, conf = F.apply_ops(raw, [op]); assert (n, conf) == (1, []) and raw["partition_types"]["t"]["reset"]["extra_relays"] == old + new
+    raw["partition_types"]["t"]["reset"]["extra_relays"] = []
+    assert F.apply_ops(raw, [op])[2]                                # the plan changed under the ops file: refused
+    op2 = F.extra_relays_op("u", raw["partition_types"]["u"], new); assert op2["op"] == "add" and "old" not in op2
+    assert F.apply_ops(raw, [op2])[0] == 1
+
+
+# ---- main(['fix', '--standins']) end to end on a real wavefront plan (examples/tiny_plan.json), the generator probe replaced by a depth rule
+
+def _tiny_main_plan(d):
+    import json
+    p = json.loads((Path(__file__).parent / "examples/tiny_plan.json").read_text())
+    p["reset"].update(release="wavefront", start="broadcast")
+    for ty in p["partition_types"].values():
+        ty.pop("sources", None)
+    ck = p["partition_types"]["mid"]["clock"]
+    ck["landing_local_resets"] = [dict(name="fstart_0", raw="rst_rl_12", xy_um=[100.0, 100.0], consumers=["u_c0"])]
+    ck["reset_tree_anchor"] = dict(inputs={}, tol_um=300.0, relays={"rst_rl_12": dict(depth=2, xy=[100.0, 100.0])})
+    src = Path(d) / "plan.json"
+    src.write_text(json.dumps(p))
+    ab = Path(d) / "asbuilt.json"
+    ab.write_text("{}")
+    return src, ab
+
+
+def _fake_env(monkeypatch, need=5):
+    import reset_tree as RT, reset_anchor as RA, schema as S, json
+
+    def setup(plan_path, asbuilt, tree, tools):
+        F.CTX.RT, F.CTX.RA = RT, RA
+        F.CTX.plan_path = Path(plan_path).resolve()
+        F.CTX.raw = json.loads(F.CTX.plan_path.read_text())
+        F.CTX.P = S.Plan(json.loads(json.dumps(F.CTX.raw)), F.CTX.plan_path)
+
+    def scan(types, jobs, release=True):
+        out = []
+        for tn in types:
+            tree = RT.for_type(S.Plan(json.loads(json.dumps(F.CTX.raw)), F.CTX.plan_path), tn)
+            by = {r["q"]: r for r in tree["relays"]}
+            e = F.CTX.raw["partition_types"][tn]["clock"]["landing_local_resets"][0]
+            ok = e["raw"] in by and by[e["raw"]]["depth"] == need
+            v = dict(ok=ok, raw=e["raw"], old="r", old_depth=None if ok else need + 1, copy_depth=need + 1, rederived_from=None, error=None)
+            out.append(dict(type=tn, probe={"fstart_0": dict(raw=e["raw"], plan_raw=e["raw"], xy_um=e["xy_um"], consumers={"u_c0": v})},
+                            resolved={}, tree=dict(relays=tree["relays"], root=tree["root"]), ported=sorted(RA.ported(tree))))
+        return out, None
+    monkeypatch.setattr(F, "setup", setup)
+    monkeypatch.setattr(F, "scan", scan)
+
+
+def test_main_fix_standins_end_to_end_writes_the_plan_the_ops_and_a_clean_rescan(tmp_path, monkeypatch, capsys):
+    import json
+    import reset_tree as RT, schema as S
+    src, ab = _tiny_main_plan(tmp_path)
+    _fake_env(monkeypatch)
+    out, ops, rep = tmp_path / "o.json", tmp_path / "ops.json", tmp_path / "r.json"
+    args = ["fix", str(src), str(out), "--ops", str(ops), "--asbuilt", str(ab), "--types", "mid", "--json", str(rep)]
+    assert F.main(args) == 1                                           # without --standins: NO-CANDIDATE stays unfixed
+    assert "NO-CANDIDATE" in capsys.readouterr().out and "extra_relays" not in json.loads(out.read_text())["partition_types"]["mid"].get("reset", {})
+    assert F.main(args + ["--standins"]) == 0, capsys.readouterr().out
+    o = json.loads(out.read_text())["partition_types"]["mid"]
+    rows = o["reset"]["extra_relays"]
+    assert rows and rows[-1]["depth"] == 5 and o["clock"]["landing_local_resets"][0]["raw"] == rows[-1]["name"]
+    assert abs(rows[-1]["xy"][0] - 100.0) + abs(rows[-1]["xy"][1] - 100.0) <= 50.0
+    od = json.loads(ops.read_text())
+    op = next(x for x in od["ops"] if x["path"].endswith("/reset/extra_relays"))
+    assert op["op"] == "add" and op["value"] == rows and od["standin_rows"] == rows and od["unfixed"] == []
+    assert any(x["path"].endswith("/landing_local_resets/0/raw") for x in od["ops"])
+    r = json.loads(rep.read_text()); assert r["rescan_left"] == [] and r["repicks"][0]["standin"] == [x["name"] for x in rows]
+    tr = RT.for_type(S.Plan(json.loads(json.dumps(json.loads(out.read_text()))), out), "mid")      # the bind's tree from the written plan
+    assert [x["q"] for x in tr["relays"] if x["kind"] == "stand_in"] == [x["name"] for x in rows] and RT.verify(tr) == []
+    plan2 = tmp_path / "p2.json"                                       # the ops file applied to the ORIGINAL plan gives the same plan
+    assert F.main(["apply", str(src), str(ops), str(plan2)]) == 0
+    assert json.loads(plan2.read_text()) == json.loads(out.read_text())
+
+
+def test_standin_args_take_the_trees_own_root_and_a_chain_from_depth_0_hangs_on_it():
+    import reset_tree as RT
+    tree = _st_tree(); tree["root"] = (400.0, 0.0)               # a root that is NOT the origin
+    a = F.standin_args({"outline_um": [1000.0, 1000.0]}, tree, 8.64, ())
+    assert a["root_xy"] == (400.0, 0.0) and a["root_net"] == "rst_root_n" and a["outline"] == (1000.0, 1000.0)
+    tree["relays"] = [dict(r, xy=[900.0, 900.0]) for r in tree["relays"]]      # no relay near: the chain must start at the root
+    nr = []
+    ck, reps, unf = F.repick_type("t", _st_type((650.0, 0.0)), _st_rows(1, depth=2), tree, set(), 300.0, standin=a, new_rows=nr)
+    assert not unf and nr[0]["parent"] == "rst_root_n" and abs(nr[0]["xy"][0] - 400.0) + abs(nr[0]["xy"][1]) <= 300.0
+    RT.apply_extra_relays(tree, nr, 300.0, (1000.0, 1000.0), 8.64)
+
+
+def test_depth_zero_needs_no_standin_and_says_nothing_of_one():
+    tree, t = _st_tree(), _st_type((650.0, 0.0))
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1, depth=0), tree, set(), 300.0, standin=_st_args(), new_rows=[])
+    assert unf and "standin_error" not in unf[0] and not reps

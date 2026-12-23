@@ -145,16 +145,21 @@ def type_ops(tn, ck_old, ck_new):
     return ops
 
 
-def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_raws=None, relax_um=0.0):
+def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_raws=None, relax_um=0.0, standin=None, new_rows=None):
     """-> (new clock dict, [repick records], [unfixed records]) for type dict t given classify() rows.  The new raw of a MISMATCH
     entry is the nearest legal relay of need_depth (pick()); with pin_same, a SAME-DEPTH entry is pinned to the raw the bind would
-    re-derive.  resolved_raws = {entry: raw name after the bind's anchor resolve} (for SAME-DEPTH pins)."""
+    re-derive.  resolved_raws = {entry: raw name after the bind's anchor resolve} (for SAME-DEPTH pins).
+    standin = dict(outline, clear, boxes, root_xy, root_net) turns a NO-CANDIDATE entry into a declared stand-in relay (reset.extra_relays row,
+    reanchor_grown.plan_standin): exactly at the needed depth, every hop <= reach_um, at the entry's site or within 50 um; the rows go to the
+    list new_rows (the caller declares them in the plan; the output of this function never changes a depth)."""
     ck = copy.deepcopy(t.get("clock") or {})
     llr = ck.get("landing_local_resets") or []
     anc = ck.get(ANCHOR_KEY)
     rows_a = dict((anc or {}).get("relays") or {})
     by = {r["q"]: r for r in tree["relays"]}
     reps, unfixed = [], []
+    relays = list(tree["relays"])                                  # + the stand-ins this call plans (parents / avoid for the later entries)
+    top = max([int(r["q"].rsplit("_", 1)[1]) for r in relays if NAME.match(r["q"])] + [-1])
     for i, e in enumerate(llr):
         row = rows.get(e.get("name"))
         if row is None or row["cls"] in ("OK", "OTHER"):
@@ -173,7 +178,7 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
             r, d = by[new], man(by[new]["xy"], e["xy_um"])
             cls = "SAME-DEPTH"
         else:
-            new, r, d = pick(e["xy_um"], row["need_depth"], tree["relays"], ported, reach_um, rows_a)
+            new, r, d = pick(e["xy_um"], row["need_depth"], relays, ported, reach_um, rows_a)
             relaxed = False
             if new is None and relax_um > 0 and r is not None and d is not None:
                 # NO-CANDIDATE-RELAX (STACK-TOOLS 12-11, DIE-S81-KV chain q: ot_s81sl_leaf__t65 fstart_3 327.0 um, kv_leaf__t2 fstart_4 306 to 326 um):
@@ -183,6 +188,22 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
                 new2, r2, d2 = pick(e["xy_um"], row["need_depth"], tree["relays"], ported, reach_um + relax_um, rows_a)
                 if new2 is not None:
                     new, r, d, relaxed = new2, r2, d2, True
+            sin = None
+            if new is None and standin is not None and int(row["need_depth"]) >= 1:
+                import reanchor_grown as RG
+                got, err = RG.plan_standin(tuple(e["xy_um"]), int(row["need_depth"]), relays, standin["root_xy"], standin["root_net"], ported,
+                                           reach_um, standin["outline"], standin["clear"], standin["boxes"], top + 1,
+                                           f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)")
+                if got is not None:
+                    sin = got
+                    new = got[-1]["name"]; r = dict(q=new, depth=got[-1]["depth"], xy=got[-1]["xy"]); d = man(r["xy"], e["xy_um"])
+                    top += len(got); relays += [dict(q=x["name"], depth=x["depth"], xy=x["xy"]) for x in got]
+                    if new_rows is not None:
+                        new_rows.extend(got)
+                else:
+                    unfixed.append(dict(type=tn, name=e["name"], cls="NO-CANDIDATE", need_depth=row["need_depth"], nearest=(r or {}).get("q"),
+                                        nearest_um=None if d is None else round(d, 3), reach_um=reach_um, relax_um=relax_um, standin_error=err))
+                    continue
             if new is None:
                 unfixed.append(dict(type=tn, name=e["name"], cls="NO-CANDIDATE", need_depth=row["need_depth"],
                                     nearest=(r or {}).get("q"), nearest_um=None if d is None else round(d, 3), reach_um=reach_um,
@@ -196,7 +217,7 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
         reps.append(dict(type=tn, name=e["name"], cls=cls, old_raw=old,
                          old_anchor_depth=None if old_anchor is None else int(old_anchor["depth"]),
                          bound_raw=(resolved_raws or {}).get(e["name"], old), new_raw=new, new_depth=int(r["depth"]),
-                         relaxed=relaxed, over_reach_um=round(max(d - reach_um, 0.0), 3) if relaxed else 0.0,
+                         relaxed=relaxed, standin=[x["name"] for x in sin] if sin else None, over_reach_um=round(max(d - reach_um, 0.0), 3) if relaxed else 0.0,
                          copy_depth=int(r["depth"]) + 1, new_xy=[round(float(v), 3) for v in r["xy"]], dist_um=round(d, 3),
                          consumers={c: dict(old_reset=v.get("old"), reset_depth=v.get("old_depth") or v.get("copy_depth"))
                                     for c, v in cons.items()},
@@ -208,6 +229,18 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
         rows_a = {k: v for k, v in rows_a.items() if k in used or k not in {x["old_raw"] for x in reps}}
         ck[ANCHOR_KEY] = dict(anc, relays=dict(sorted(rows_a.items())))
     return ck, reps, unfixed
+
+
+def standin_args(t, tree, clear, boxes):
+    """the planner's inputs for type dict t: its outline, the tree's own root site and root net (a chain that starts at depth 0 hangs on the root)"""
+    return dict(outline=tuple(t["outline_um"]), clear=clear, boxes=boxes, root_xy=tree["root"], root_net=tree["relays"][0]["d"])
+
+
+def extra_relays_op(tn, t, new_rows):
+    """the op that declares new_rows after the type's existing reset.extra_relays (old value carried, so apply_ops checks it)"""
+    old_x = (t.get("reset") or {}).get("extra_relays")
+    return dict(op="replace" if old_x is not None else "add", path=f"/partition_types/{tn}/reset/extra_relays", name="extra_relays",
+                **(dict(old=old_x) if old_x is not None else {}), value=list(old_x or []) + list(new_rows))
 
 
 def apply_ops(raw, ops):
@@ -354,7 +387,7 @@ def probe_type(tn):
                     cons[c] = v
                 pr[e.get("name")] = dict(raw=e.get("raw"), plan_raw=plan_llr.get(e.get("name")), xy_um=e.get("xy_um"), consumers=cons)
             t["clock"]["landing_local_resets"] = llr
-            res.update(probe=pr, resolved=resolved, tree=dict(relays=tree["relays"]), ported=sorted(RA.ported(tree)))
+            res.update(probe=pr, resolved=resolved, tree=dict(relays=tree["relays"], root=tree.get("root")), ported=sorted(RA.ported(tree)))
         finally:
             L.types[key] = saved
             L.reset_placements.pop(tn, None)
@@ -430,6 +463,9 @@ def main(argv=None):
                            help="NO-CANDIDATE rows: also accept the nearest relay of the needed depth up to reach + this many um (documented reach "
                                 "override, listed as relaxed_over_reach in the ops file; default 0 = off)")
             s.add_argument("--pin-same-depth", action="store_true")
+            s.add_argument("--standins", action="store_true",
+                           help="NO-CANDIDATE rows: declare a stand-in relay (reset.extra_relays, #955) exactly at the needed depth, hops <= --reach-um, at the "
+                                "entry's site (within 50 um); no depth is raised, nothing else in the reset tree moves")
         s.add_argument("--asbuilt", required=True)
         s.add_argument("--tree", default=None)
         s.add_argument("--tools", default=str(Path(__file__).resolve().parent))
@@ -484,7 +520,7 @@ def main(argv=None):
 
     # fix
     raw_out = copy.deepcopy(CTX.raw)
-    ops, reps, unfixed = [], [], []
+    ops, reps, unfixed, standin_rows = [], [], [], []
     for r in results:
         if r.get("error"):
             continue
@@ -493,7 +529,15 @@ def main(argv=None):
             continue
         tn = r["type"]
         t = CTX.raw["partition_types"][tn]
-        ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"), a.relax_um)
+        nr, sin = [], None
+        if a.standins:
+            sin = standin_args(t, r["tree"], CTX.RT.CLEAR_UM, CTX.RT.blockages(CTX.P.types[tn]))
+        ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"), a.relax_um, sin, nr)
+        if nr:
+            op = extra_relays_op(tn, t, nr)
+            ops.append(op)
+            raw_out["partition_types"][tn].setdefault("reset", {})["extra_relays"] = op["value"]
+            standin_rows += nr
         reps += rp
         unfixed += uf
         o = type_ops(tn, t.get("clock") or {}, ck)
@@ -502,6 +546,8 @@ def main(argv=None):
     for x in reps:
         if x.get("relaxed"):
             print(f"RELAXED-REACH {x['type']} {x['name']} {x['new_raw']} {x['dist_um']} um (reach {a.reach_um:g} + {x['over_reach_um']:g})")
+        if x.get("standin"):
+            print(f"STANDIN {x['type']} {x['name']} {' -> '.join(x['standin'])} (depth {x['new_depth']} @ {x['new_xy']}, {x['dist_um']} um from the entry's site)")
         print(f"REPICK {x['cls']:12s} {x['type']} {x['name']} {x['old_raw']}(anchor d{x['old_anchor_depth']}) -> {x['new_raw']} "
               f"d{x['new_depth']} copy d{x['copy_depth']} @ {x['new_xy']} {x['dist_um']} um | START release >= reset: "
               f"{x['start_release_ok']}")
@@ -514,7 +560,7 @@ def main(argv=None):
             "onto the nearest non-ported relay of the consumer depth - 1, anchor row recorded on the bound tree; 0 cycles",
         repicks_depth_change=[x for x in reps if x["cls"] == "DEPTH-CHANGE"],
         repicks_same_depth=[x for x in reps if x["cls"] == "SAME-DEPTH"],
-        relaxed_over_reach=[x for x in reps if x.get("relaxed")],
+        relaxed_over_reach=[x for x in reps if x.get("relaxed")], standin_rows=standin_rows,
         unfixed=unfixed, ops=ops), indent=1) + "\n")
     # re-scan the output with the same code
     setup(out_abs, ab_abs, None, a.tools)
