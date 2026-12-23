@@ -166,25 +166,33 @@ _SSH_OPTS_WITH_VALUE = set("bcDEeFIiJLlmOopQRSWw")      # ssh options that take 
 def cmd_targets(argv):
     """TOOLFIX 12-23 (COORD: a process on host B named the same absolute path as the delete on host A): the fleet aliases a client command line is ABOUT, or None when that is
     not clear (None = the line counts on every host, exactly as before).  Only two forms are scoped:
-      ot-run ... --hosts A[,B]   (argv[0] ot-run, or python .../ot-run): the job runs on A / B;
-      ssh [opts] HOST CMD...     (CMD without ot-run: a scan / ls / du on HOST; with ot-run the ot-run's own --hosts decides, else unclear).
-    Every host name must be a known fleet alias, and `--hosts` given twice, a variable, a glob or any other word makes the line unclear."""
+      ot-run --strict-host ... --hosts A[,B]   (argv[0] ot-run, or python .../ot-run): the job runs ONLY on A / B.  Without --strict-host --hosts is a candidate list (PIN-FALLBACK / spill
+                                               may run it elsewhere): unclear;
+      ssh [opts] HOST CMD...                   (CMD without ot-run / ssh / ot-fleet-hold): a scan / ls / du on HOST.
+    Every host name must be a known fleet alias; `--hosts` given twice, a variable, a glob, any other word, and a SECOND fleet alias anywhere else in the command (`ssh B rsync A:/srv/..`,
+    `ot-run --hosts B -- scp A:..`: the path is on A too) make the line unclear (PR-REVIEW-4 on #841)."""
     a = [x for x in argv if x != ""]
     if not a:
         return None
     base = lambda x: x.rsplit("/", 1)[-1]
     known = set(HOST_ALIAS.values())
-    i = 0
+    word = lambda h: re.compile(r"(?<![A-Za-z0-9_.-])" + re.escape(h) + r"(?![A-Za-z0-9_-])")
+
+    def mentions_other(words, mine):
+        return any(word(h).search(w) for w in words for h in known if h not in mine)
     if base(a[0]).startswith("python"):
         i = next((k for k, x in enumerate(a[1:], 1) if not x.startswith("-")), 0)
         if not i or base(a[i]) != "ot-run":
             return None
         a = a[i:]
     if base(a[0]) == "ot-run":
-        if a.count("--hosts") != 1 or a.index("--hosts") + 1 >= len(a):
+        if "--strict-host" not in a or a.count("--hosts") != 1 or a.index("--hosts") + 1 >= len(a):
             return None
-        hs = a[a.index("--hosts") + 1].split(",")
-        return frozenset(hs) if hs and all(h in known for h in hs) else None
+        k = a.index("--hosts")
+        hs = a[k + 1].split(",")
+        if not hs or not all(h in known for h in hs):
+            return None
+        return None if mentions_other(a[1:k] + a[k + 2:], set(hs)) else frozenset(hs)
     if base(a[0]) == "ssh":
         k = 1
         while k < len(a) and a[k].startswith("-"):
@@ -194,9 +202,9 @@ def cmd_targets(argv):
         dest = a[k].rsplit("@", 1)[-1]
         if dest not in known:
             return None
-        rest = " ".join(a[k + 1:])
-        if "ot-run" in rest or "ssh " in rest or "ot-fleet-hold" in rest:
-            return None                       # a remote ot-run decides by its own --hosts (a bare one may place anywhere), a hop is unclear
+        rest = a[k + 1:]
+        if any(x in " ".join(rest) for x in ("ot-run", "ssh ", "ot-fleet-hold")) or mentions_other(rest, {dest}):
+            return None                       # a remote ot-run decides by its own --hosts, a hop / copy names a second host: unclear
         return frozenset([dest])
     return None
 

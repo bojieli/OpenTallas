@@ -50,7 +50,7 @@ def test_an_ssh_scan_of_another_host_does_not_protect_the_path_here_but_protects
 
 
 def test_an_ot_run_client_with_explicit_hosts_protects_only_those_hosts(monkeypatch):
-    p = spawn("ot-run", "--hosts", "epyc9,epyc10", "--dir", P)          # a client on the hub (any machine) with targets A, B
+    p = spawn("ot-run", "--strict-host", "--hosts", "epyc9,epyc10", "--dir", P)          # a client on the hub (any machine) with targets A, B
     try:
         assert verdict("epyc9", monkeypatch) and verdict("epyc10", monkeypatch)
         assert verdict("epyc7", monkeypatch) is None
@@ -60,9 +60,13 @@ def test_an_ot_run_client_with_explicit_hosts_protects_only_those_hosts(monkeypa
 
 
 def test_unclear_targets_count_everywhere_as_before(monkeypatch):
-    for argv in (("ot-run", "--dir", P),                                  # no --hosts: ot-run chooses any host
-                 ("ot-run", "--hosts", "epyc9", "--hosts", "epyc7", "--dir", P),   # twice
-                 ("ot-run", "--hosts", "nosuchhost", "--dir", P),
+    for argv in (("ot-run", "--hosts", "epyc9", "--dir", P),             # --hosts WITHOUT --strict-host is a candidate list (PIN-FALLBACK / spill): unclear
+                 ("ssh", "epyc7", "rsync", "epyc9:" + P, "/y"),           # a copy names a second host: the path is on epyc9 too
+                 ("ssh", "epyc7", "ot-fleet-hold", P),                     # an explicit remote holder
+                 ("ot-run", "--strict-host", "--hosts", "epyc7", "--dir", P, "--", "scp", "epyc9:" + P, "/y"),
+                 ("ot-run", "--dir", P),                                  # no --hosts: ot-run chooses any host
+                 ("ot-run", "--strict-host", "--hosts", "epyc9", "--hosts", "epyc7", "--dir", P),   # twice
+                 ("ot-run", "--strict-host", "--hosts", "nosuchhost", "--dir", P),
                  ("ssh", "epyc7", "ot-run", "--dir", P),                  # a remote ot-run decides by its own --hosts
                  ("ssh", "nosuchhost", "ls", P),
                  ("grep", P)):
@@ -107,7 +111,7 @@ def test_fleet_text_here_keeps_only_the_lines_for_this_host():
 
 
 def test_the_export_scopes_an_ot_run_client_and_the_merge_keeps_the_scope(tmp_path):
-    p = spawn("ot-run", "--hosts", "epyc9", "--dir", P)
+    p = spawn("ot-run", "--strict-host", "--hosts", "epyc9", "--dir", P)
     q = spawn("ot-run", "--dir", P + "2")
     try:
         r = subprocess.run(["python3", "-I", "-"], input=F.EXPORT_PY, capture_output=True, text=True, timeout=120)
@@ -130,3 +134,14 @@ def test_fleet_refusal_applies_the_scope(monkeypatch, tmp_path):
     assert G.fleet_refusal(G.canon(P))
     monkeypatch.setenv("OT_HOST_ALIAS", "epyc7")
     assert G.fleet_refusal(G.canon(P)) is None
+
+
+def test_a_path_that_merely_contains_a_host_name_inside_a_word_stays_scoped():
+    assert G.cmd_targets(["ssh", "epyc7", "ls", "/srv/opentallas-scratch2/claude/epyc9-lane/x"]) == frozenset({"epyc7"})
+    assert G.cmd_targets(["ssh", "epyc7", "ls", "/srv/opentallas-scratch2/claude/epyc9/x"]) is None       # a whole-word second alias: unclear (conservative)
+
+
+def test_the_export_uses_the_guards_own_rule_text():
+    assert "def cmd_targets(argv):" in F.EXPORT_PY and F.EXPORT_PY.count("--strict-host") >= 1
+    import inspect
+    assert inspect.getsource(G.cmd_targets) in F.EXPORT_PY

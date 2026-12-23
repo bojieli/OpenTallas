@@ -11,11 +11,11 @@
   3. the shared-input list (ot_input_holder.build of kit_wave.json) -> ~/.local/state/ot-input-holder/paths.d/wave.txt on every host.
   4. pull each host's deletion-time liveness log into hub-coord/delete-liveness/<host>.jsonl (one place to ask "who deleted X, and what did it see").
 usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-push]      Stdlib only; never deletes anything."""
-import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, time
+import argparse, concurrent.futures as cf, fcntl, inspect, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
-from ot_delete_guard import HOST_ALIAS
+from ot_delete_guard import HOST_ALIAS, cmd_targets
 
 import ot_hub as HUBID
 # COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."): the hub was the literal "intel2", asked LOCALLY.  Run on a hub elsewhere that
@@ -65,21 +65,15 @@ def is_client(c):
     return False
 
 
-KNOWN = KNOWN_HOSTS_HERE
+HOST_ALIAS = HOST_ALIAS_HERE
+_SSH_OPTS_WITH_VALUE = set("bcDEeFIiJLlmOopQRSWw")
+CMD_TARGETS_HERE
 
 
 def scoped(c):
-    """TOOLFIX 12-23: 'h1,h2' when this ot-run client names its hosts explicitly (--hosts, once, every name a known fleet alias), else '' (unclear: counts on every host, as before).
-    Same rule as ot_delete_guard.cmd_targets for the ot-run form; the ssh form is not exported (a remote ot-run decides by its own --hosts)"""
-    a = [x for x in c.split("\n") if x]
-    base = lambda x: x.rsplit("/", 1)[-1]
-    if a and base(a[0]).startswith("python"):
-        k = next((i for i, x in enumerate(a[1:], 1) if not x.startswith("-")), 0)
-        a = a[k:] if k else []
-    if not a or base(a[0]) != "ot-run" or a.count("--hosts") != 1 or a.index("--hosts") + 1 >= len(a):
-        return ""
-    hs = a[a.index("--hosts") + 1].split(",")
-    return ",".join(sorted(hs)) if hs and all(h in KNOWN for h in hs) else ""
+    """TOOLFIX 12-23: 'h1,h2' when this ot-run client is scoped (ot_delete_guard.cmd_targets, the SAME source text: --strict-host + one --hosts of known aliases), else '' (unclear: counts on every host)"""
+    tg = cmd_targets([x for x in c.split("\n") if x])
+    return ",".join(sorted(tg)) if tg else ""
 
 
 def client_path(p):
@@ -118,7 +112,7 @@ except Exception as e:
     dk = "no-answer"
 print("# host %s %d docker=%s" % (socket.gethostname(), time.time(), dk))
 print("\n".join(sorted(out)))
-'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES)).replace("KNOWN_HOSTS_HERE", repr(sorted(set(HOST_ALIAS.values()))))
+'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES)).replace("HOST_ALIAS_HERE", repr(dict(HOST_ALIAS))).replace("CMD_TARGETS_HERE", inspect.getsource(cmd_targets))
 
 
 def export_host(h, timeout=EXPORT_TIMEOUT_S):
