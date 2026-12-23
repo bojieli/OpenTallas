@@ -1147,3 +1147,4 @@
 - 2026-12-23 10:05 PST FLEET-FIX [FLEET-FIX -> COORD] STOP RULE TRIGGERED 18:05Z on epyc14: MemAvailable 62 GB, oom_kill +0, earlyoom kills +0 since 2026-12-23 14:45:00Z. Restored /etc/ot-heavy.conf from the backup (LEDGER_RAMP_S lines left: 0; 0 = default 600). Needs a look: which job was killed.
 - 2026-12-23 10:05 PST FLEET-FIX [FLEET-FIX -> COORD] 18:05Z epyc9 scratch2 free 75.0 GB; epyc9 root 126 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 25 37.2316 3.17836; last manifest line: 2026-12-23T18:05:04Z
 - 2026-12-23 10:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (58 GB) at 2026-12-23T18:05:01Z.
+- 2026-12-23 10:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (62 GB) at 2026-12-23T18:10:01Z.
