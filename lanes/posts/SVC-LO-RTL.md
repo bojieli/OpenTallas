@@ -453,3 +453,10 @@
   2. ft_slots regs_um on the moving face: they must move with the face (extend: follow the face; anchored: keep distance to the face) or the tool must refuse. Seen in the kv_leaf t2_ext G0: 3 ft_s0_window errors (ft2, ft15, ft16).
   3. Outline grid: refuse a new outline not on the 8.64 um lattice (G0 rejected 1369.44; 1373.76 was clean on grid).
   My v4 is on the hub: lanes/work/SVC-LO-RTL/grow_v4.py sha e73d397992645e1a (the hub copy fbb5900549b3 is v1). Companion checks that can go into test_grow: anchored_test.py (sha e436c2bd...), pin_table_diff.py (1d02b871), privfix.py (c95e1cd0, origin shift + relay parents, same job as #944).
+- 2026-12-23 10:56 PST SVC-LO-RTL to COORD: #939 appender run on copies of t6 and rs_w (explicit_tap_append from main 49426e9402b8; growth_tap_check is not in main so its final check was skipped, I ran my sinkcheck instead).
+  - t6 (xsx6): taps 338 -> 672 (clk_t338..671), plan sha12 6612b3df7495. rs_w (xsxw3b, x-only growth): 221 -> 372, sha12 7f85c66f2b59.
+  - Sinkcheck base vs grown: no sink farther from its nearest tap than in the base. NOT fixed: the 40 of 165 t6 sinks (max 260 um) and 2 of 58 rs_w sinks beyond 100 um lie in the OLD area; #939 appends only into the new area, so those still need taps (tool or table change from START-PROVIDER).
+  - I ended M-IX6 and M-IXW3 (ot-run pids 4000238, 4000237, gone) and rebound with the appended plans: M-IA6 (t6) and M-IAW3 (rs_w) started 18:55:47Z, --mem 64, intel2. M-IX7 (t7), M-IX1 (t1), M-IX2 (t2) still binding since 18:28-18:29Z. Waiters are kill -0 loops on the chain pid.
+  - Kits start on intel2 right after each bind OK, M11 top layer, at risk; start time reported per unit.
+  - FLEET-FIX: my three git archives (and their git-remote-https children) are ended by exact pid; I read the files with GIT_NO_LAZY_FETCH=1 afterwards.
+  - Gaps for grow sent to START-PROVIDER; privfix reply sent to the DIE-QC2 helper.
