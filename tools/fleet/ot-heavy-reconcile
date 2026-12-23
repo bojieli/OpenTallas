@@ -978,7 +978,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
                 SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
-                CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_RAMP_S=900.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
+                CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_RAMP_S=900.0, PEAK_RAMP_WARN_S=900.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
 def conf(key):
@@ -1968,6 +1968,51 @@ def ramp_figures(mem, cls, avail, units=None, hist=None, young=None, *, ordinary
     return (avail, need, free, charged, rows)
 
 
+def ramp_refusal_note(refused, pid, reason, now=None, d=None, warn_s=None):
+    """FLEET-FIX 12-23 (COORD, canary precondition): how long has the OLDEST waiter been refused by the ramp charge?  $D/ramp-refused.tsv = pid TAB first-refusal
+    epoch of every waiter the ramp gate refused and has not admitted since (dead pids dropped).  refused=False removes pid.  At most once per 60 s a line
+    `RAMP-REFUSED oldest_s=N waiters=K <reason>` goes to $D/ramp-oldest.log; past warn_s (PEAK_RAMP_WARN_S, default 900 = one ramp) it reads
+    `RAMP-DEADLOCK-SUSPECT` instead, so a stuck host shows within minutes.  Returns the line written or None.  Never raises."""
+    now = time.time() if now is None else now
+    d = D if d is None else d
+    warn_s = (conf("PEAK_RAMP_WARN_S") or 900.0) if warn_s is None else warn_s
+    path = f"{d}/ramp-refused.tsv"
+    try:
+        rows = {}
+        try:
+            for ln in open(path):
+                a, _, b = ln.partition("\t")
+                if a.isdigit() and os.path.exists(f"/proc/{a}"):
+                    rows[int(a)] = float(b)
+        except OSError:
+            pass
+        if refused:
+            rows.setdefault(int(pid), now)
+        else:
+            rows.pop(int(pid), None)
+        with open(path + ".tmp", "w") as fh:
+            fh.writelines(f"{k}\t{v:.0f}\n" for k, v in sorted(rows.items()))
+        os.replace(path + ".tmp", path)
+        if not refused or not rows:
+            return None
+        last = f"{d}/ramp-oldest.last"
+        try:
+            if 0 <= now - float(open(last).read() or 0) < 60:
+                return None
+        except (OSError, ValueError):
+            pass
+        old = now - min(rows.values())
+        line = (f"{time.strftime('%Y-%m-%dT%H:%M:%S%z', time.localtime(now))} {'RAMP-DEADLOCK-SUSPECT' if old >= warn_s else 'RAMP-REFUSED'} "
+                f"oldest_s={old:.0f} waiters={len(rows)} {reason}")
+        with open(f"{d}/ramp-oldest.log", "a") as fh:
+            fh.write(line + "\n")
+        with open(last, "w") as fh:
+            fh.write("%.0f" % now)
+        return line
+    except (OSError, ValueError):
+        return None
+
+
 def ledger_charge(now=None, d=None, live=None, avail=None):
     """FLEET-FIX 12-17: (GB, rows) that jobs admitted under the ledger are still going to take (declared size minus what they hold now, until
     they have ramped or LEDGER_RAMP_S passed).  LEDGER=0 turns it off; LEDGER_ALL=1 charges every class, the default only die / plan / bypass
@@ -2095,6 +2140,7 @@ def gate_locked(mem, argv):
             _rc, _rcp, _rrows = FIG["ramp"][3], FIG["ramp"][1], FIG["ramp"][4]
             _rok, _rfree = _AL.ramp_decision(avail, _rc, conf("INV_HEADROOM_GB"), _rcp, die_slice_gb())
             FIG["grow"] = _rc
+            ramp_refusal_note(not _rok, waiter_pid(), f"need {_rcp:.0f} GB class '{cls}', free {_rfree:.0f} GB = MemAvailable {avail:.0f} - headroom - {_rc:.0f} charged growth of {len(_rrows)} units")
             print(f"{'OK' if _rok else 'NO'} {math.ceil(_rcp)} {cls} | PEAK_RAMP_CHARGE: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_rc:.0f} charged growth of {len(_rrows)} running/unstarted (max(0, max(declared, class p90) - RSS now)) = {_rfree:.0f} GB vs ceil_peak {_rcp:.0f} GB of class '{cls}'")
             return
         _static = static_like(mem, cls)

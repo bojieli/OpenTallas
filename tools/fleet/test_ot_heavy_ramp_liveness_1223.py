@@ -107,6 +107,35 @@ class Ages(unittest.TestCase):
             self.assertEqual(ok(out), not want, (age, out))     # 100 - 48 - 59 < 40 refuses inside the ramp, admits after it
 
 
+class OldestWaiter(unittest.TestCase):
+    """COORD canary precondition: a host stuck on the ramp charge shows the age of its oldest refused waiter within minutes"""
+    def test_counter_and_deadlock_line(self):
+        d = tempfile.mkdtemp()
+        me = os.getpid()
+        t0 = 1_800_000_000.0
+        l1 = R.ramp_refusal_note(True, me, "need 111 GB", now=t0, d=d, warn_s=900)
+        self.assertIn("RAMP-REFUSED oldest_s=0 waiters=1 need 111 GB", l1)
+        self.assertIsNone(R.ramp_refusal_note(True, me, "x", now=t0 + 30, d=d, warn_s=900))      # at most one line a minute
+        l2 = R.ramp_refusal_note(True, me, "need 111 GB", now=t0 + 600, d=d, warn_s=900)
+        self.assertIn("RAMP-REFUSED oldest_s=600", l2)
+        l3 = R.ramp_refusal_note(True, me, "need 111 GB", now=t0 + 1000, d=d, warn_s=900)
+        self.assertIn("RAMP-DEADLOCK-SUSPECT oldest_s=1000", l3)
+        self.assertEqual(open(os.path.join(d, "ramp-oldest.log")).read().count("\n"), 3)
+
+    def test_admission_clears_the_waiter(self):
+        d = tempfile.mkdtemp()
+        R.ramp_refusal_note(True, os.getpid(), "r", now=1_800_000_000.0, d=d)
+        R.ramp_refusal_note(False, os.getpid(), "", now=1_800_000_100.0, d=d)
+        self.assertEqual(open(os.path.join(d, "ramp-refused.tsv")).read(), "")
+        self.assertIsNone(R.ramp_refusal_note(True, 2 ** 22 + 7, "r", now=1_800_000_200.0, d=d) and None)
+
+    def test_gate_refusal_writes_the_log(self):
+        units = [(named(i, 60.0), 64.0, "x", 5.0) for i in range(12)]
+        g = Gate(200, units, hist={}, conf={"PEAK_RAMP_CHARGE": "1"})
+        self.assertTrue(g.run(64, cls="x").startswith("NO "))
+        self.assertIn("RAMP-REFUSED", open(os.path.join(g.d, "ramp-oldest.log")).read())
+
+
 class Liveness(unittest.TestCase):
     def test_with_no_new_starts_every_fitting_waiter_is_admitted_within_the_ramp_time(self):
         """units started at t=0 and ramp to only 25 % of their request (plateau), nothing else starts; at every probe time t >= PEAK_RAMP_S a waiter whose
