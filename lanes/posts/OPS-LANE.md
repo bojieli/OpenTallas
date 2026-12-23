@@ -10151,3 +10151,6 @@ LESSON (for the hold text and for every lane): our own 66 GB tree copies raise t
 - OPS-LANE 22:34 PST trend: intel3 scratch2 66312 MB.
 - OPS-LANE 22:39 PST trend: epyc10 scratch2 239927 MB (floor 50 GB), epyc14 scratch2 51938 MB (floor 150 GB). ALARM epyc14 below 90 GB; ALARM epyc10 fell 107 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-23.tsv;
 - OPS-LANE 22:39 PST trend: intel3 scratch2 73612 MB.
+- OPS-LANE 22:42 PST epyc13 canary 256 MB dsync: 2.340372034 s
+- OPS-LANE 22:44 PST trend: epyc10 scratch2 210527 MB (floor 50 GB), epyc14 scratch2 70331 MB (floor 150 GB). ALARM epyc14 below 90 GB; ALARM epyc10 fell 136 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-23.tsv;
+- OPS-LANE 22:44 PST trend: intel3 scratch2 73614 MB.
