@@ -194,3 +194,37 @@
 - 2026-12-23 03:53 PST SIGN-S81 t~12:00 reply: (1) rr_h1fz3 = NORMAL stop, not kill: D FALSIFIER real_candidates=1 (333 markers, class_a 268, odb eb786c9e01bc), n_changed=5 ripped=5, E/F not run. The 1 real: Metal Spacing M1 box 137655,184234-137664,184246 net _056932_ (own-metal cover 0.00); it is one of the 5 ripped nets (ft M6). Frozen repair for _056932_ NOT started yet - need the repair route (I propose epyc10, M1 obstruction block_M1 + net _056932_ only). (2) t30 relay was COMPLETE with equal sha (hei_routed de1fa2027e71cda1, base 995cbe227b4e92ef both ends); only the launch failed: _ref/s81_DE2.sh not executable (Permission denied). Started it via bash at 11:53:20Z on epyc13 (rt 6b8d475a0735, D+E running; epyc13 has 76G free). No copy to epyc10 needed. (3) last lines: t52 rip.log 10:44:33Z base dump_marks still running 1h08 (marks.json empty, base d201d2c183adc6ad); t7 11:00:34Z base dump_marks 52m (base 5e648d2f11c67dac); idx_tx_n32fz3 C' EARLY netdiff n_changed=3 ripped=3 at 11:44, eco_route_gate/drc_truth running 1 min.
 - 2026-12-23 03:57 PST SIGN-S81 12:05 reply to COORD: (a) window-line check: marker box x 137.655 um / y 184.234 um (dbu 137655,184234) vs lines 3990k +/-2000 (read as the same dbu): ~3.85M dbu away on x, far from 0-19 nm; no line contact -> NOT SEAM-REVIEW. (b) rr_h1fz3 next round NOT started, on purpose: round fz3 ALREADY ran exactly that recipe: plan_manual = the 5 nets incl _056932_ (ft M6), counted base 016f78086baf, fe10-family chain, and blk/ already holds the M1 obstruction 137.655 184.234 137.664 184.246 plus 137.664 184.246 137.682 184.268 (route.log: blocked 2 rect(s) on M1, 1 on M2; hei_blocks.tsv lists them). Result: real 4 -> 1, the 1 left is the SAME box (137655,184234,137664,184246 M1 Metal Spacing, net _056932_, own-metal cover 0.00) = the base marker box itself, i.e. the ripped+rerouted net still puts M1 metal in a blocked rect. Near list: VSS rail/ipin 184131-184149, OR3x1 _124624_ pin C of net _056931_ at 137556-137574 -> looks like a cell pin / pin-access M1 stub, not routable wire. Same base+plan+blk would be deterministic, so I did not burn a 64 GB / ~50 min job on a repeat. Options: (1) different lever: grow the M1 block around the pin (e.g. +-30 nm) and/or ft M7 for _056932_ only; (2) fix by moving/swapping the cell _124624_ (cell-level, not a net rip); (3) waiver class. Tell me 1/2/3 or say 'repeat as is'. (c) t52/t7 dump_marks: checked 11:55:18 and 11:56:18, no dump_marks process at either (so not 100% CPU running): both FINISHED at 11:53 (marks.json t52 1.2 MB, t7 95 KB) and moved on. Base DRC_TRUTH t52 = 1302 markers/1074 class_a/54 real (d201d2c183ad); t7 = 64/57/2 real (5e648d2f11c6). Chains continue with B/C. (d) t30 D+E running since 11:53:20Z on epyc13.
 - 2026-12-23 03:58 PST SIGN-S81 12:05 reply to COORD: (a) window-line check: marker box x 137.655 um / y 184.234 um (dbu 137655,184234) vs lines 3990k +/-2000 (read as the same dbu): ~3.85M dbu away on x, far from 0-19 nm; no line contact -> NOT SEAM-REVIEW. (b) rr_h1fz3 next round NOT started, on purpose: round fz3 ALREADY ran exactly that recipe: plan_manual = the 5 nets incl _056932_ (ft M6), counted base 016f78086baf, fe10-family chain, and blk/ already holds the M1 obstruction 137.655 184.234 137.664 184.246 plus 137.664 184.246 137.682 184.268 (route.log: blocked 2 rect(s) on M1, 1 on M2; hei_blocks.tsv lists them). Result: real 4 -> 1, the 1 left is the SAME box (137655,184234,137664,184246 M1 Metal Spacing, net _056932_, own-metal cover 0.00) = the base marker box itself, i.e. the ripped+rerouted net still puts M1 metal in a blocked rect. Near list: VSS rail/ipin 184131-184149, OR3x1 _124624_ pin C of net _056931_ at 137556-137574 -> looks like a cell pin / pin-access M1 stub, not routable wire. Same base+plan+blk would be deterministic, so I did not burn a 64 GB / ~50 min job on a repeat. Options: (1) different lever: grow the M1 block around the pin (e.g. +-30 nm) and/or ft M7 for _056932_ only; (2) fix by moving/swapping the cell _124624_ (cell-level, not a net rip); (3) waiver class. Tell me 1/2/3 or say 'repeat as is'. (c) t52/t7 dump_marks: checked 11:55:18 and 11:56:18, no dump_marks process at either (so not 100% CPU running): both FINISHED at 11:53 (marks.json t52 1.2 MB, t7 95 KB) and moved on. Base DRC_TRUTH t52 = 1302 markers/1074 class_a/54 real (d201d2c183ad); t7 = 64/57/2 real (5e648d2f11c6). Chains continue with B/C. (d) t30 D+E running since 11:53:20Z on epyc13.
+- 2026-12-23 04:02 PST SIGN-S81 12:15 LINE RE-CHECK (lines at 3990*k+-2000 nm, distance box->nearest line, ON = <=19 nm). Full 63-row table: /tmp/rrh1w/lines.out on the lane host; copy: epyc13:/tmp/lines_s81.py generates it.
+  SUMMARY: on-line -> SEAM-REVIEW: idx 2/2 (base markers; candidate f4f520bd3dc1 real 0), t7 2/2, rr_h1fz3 1 (5 base incl), t52 20 of 54; off-line: t52 34. t30: candidate real 0, no base real list staged (nothing to check).
+  ON-LINE rows (unit rule layer box dx dy):
+  idx|Lef58E|M2|[357107, 254124, 357107, 254142]|dx3|dy754
+  idx|Lef58E|M4|[373069, 122520, 373069, 122544]|dx1|dy820
+  t52|Metal |M5|[472836, 433908, 472884, 433919]|dx16|dy988
+  t52|Lef58E|M2|[45909, 1204128, 45918, 1204146]|dx19|dy1138
+  t52|Lef58E|M5|[67236, 21957, 67260, 21957]|dx1396|dy7
+  t52|Lef58E|M5|[432084, 1989, 432108, 1989]|dx802|dy1
+  t52|Lef58E|M5|[629700, 9979, 629724, 9979]|dx1270|dy1
+  t52|Lef58E|M5|[707364, 9979, 707388, 9979]|dx832|dy1
+  t52|Lef58E|M5|[786708, 404987, 786732, 404987]|dx1288|dy3
+  t52|Lef58E|M5|[786708, 404988, 786732, 404988]|dx1288|dy2
+  t52|Lef58E|M5|[868788, 385029, 868812, 385029]|dx958|dy1
+  t52|Lef58E|M5|[1201044, 532667, 1201068, 532667]|dx1912|dy3
+  t52|Lef58E|M6|[368351, 277296, 368379, 277328]|dx691|dy0
+  t52|Lef58E|M6|[656351, 18928, 656379, 18960]|dx0|dy968
+  t52|Lef58E|M6|[718075, 21936, 718081, 21968]|dx1865|dy0
+  t52|Lef58E|M6|[755141, 9968, 755141, 10000]|dx959|dy0
+  t52|Lef58E|M6|[898319, 532656, 898321, 532688]|dx1419|dy0
+  t52|Lef58E|M6|[1064159, 245360, 1064187, 245392]|dx819|dy0
+  t52|Lef58E|M6|[1201055, 532656, 1201057, 532688]|dx1923|dy0
+  t52|Lef58E|M6|[1399931, 903728, 1399931, 903760]|dx1431|dy0
+  t52|Lef58E|M6|[1434095, 756080, 1434097, 756112]|dx303|dy0
+  t52|Short|M5|[1039404, 410437, 1039428, 410491]|dx4|dy1457
+  t7|Lef58E|M2|[468792, 1204326, 468801, 1204344]|dx19|dy1336
+  t7|Lef58E|M2|[596529, 244278, 596538, 244296]|dx19|dy1084
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  rr_h1fz3|Lef58E|M2|[65830, 97020, 65830, 97038]|dx0|dy712
+  rr_h1fz3|Lef58E|M2|[141669, 175158, 141678, 175176]|dx19|dy1588
+  rr_h1fz3|Lef58E|M3|[33102, 69849, 33120, 69858]|dx790|dy19
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  t52 by class: OFF-LINE 34 = Metal Spacing M5 14 + M6 4 (signal+VSS), Short M5 12 (+4 with supply); ON-LINE 20 = EolKeepOut M5 8, M6 9, M2 1 (clock), Metal Spacing M5 1, Short M5 1. t52 off-line nets: 33 signal nets, none shared with on-line markers.
+  ACTIONS: rr_h1fz3 handed to SEAM-REVIEW (aaca632fc6a5b1b11) cand sha eb786c9e01bcfe79fb7d41ab5e019da5ecbf43eefdc493a7460d570c69bd3f45; route_bind (E-only) started 12:00:50Z. t7: chain stopped before route (both markers on line). t52: its chain had started the 64-net merged route; I stopped it and restarted with plan_manual = the 33 off-line nets, ft M9 (B' merged plan overwritten by manual). idx: left running (verification only), its 2 base markers are ON-line, so its candidate (real 0) needs SEAM-REVIEW too - COORD to confirm.
