@@ -1,0 +1,1 @@
+- 2026-12-23 09:42 PST started: tools from e0b7cc60f122 archived to epyc7 QC-TRIM-4/tool; pulling counted dbs (2 from agidock archive, 2 copied on epyc7) with sha check. Nothing running on ot-run yet.
