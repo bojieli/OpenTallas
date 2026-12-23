@@ -110898,3 +110898,4 @@ intel3: ok
   CHANGE:
   10d9
   < M-W1 chain=4 stage=geom 2026-12- grt=5 fails=1
+- OPS-LANE 11:38 PST trend: epyc10 scratch2 133936 MB (floor 50 GB), epyc14 scratch2 34087 MB (floor 150 GB). ALARM epyc14 below 90 GB;
