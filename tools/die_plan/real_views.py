@@ -632,14 +632,9 @@ def report(sta_dir, views=None):
 
 
 def plan_die(path, plan):
-    """die name: plan 'die' key (a string, or the {name, label} form of plan_vt2_d), else the physical/die_plan/<die>/ path component."""
-    d = plan.get("die")
-    if isinstance(d, str) and d:
-        return d
-    if isinstance(d, dict) and isinstance(d.get("name"), str) and d["name"]:
-        return d["name"]
-    parts = Path(path).resolve().parts
-    return parts[parts.index("die_plan") + 1] if "die_plan" in parts[:-1] else None
+    """die name: plan 'die' (str, or the {name, label} form of plan_vt2_d), else the physical/die_plan/<die>/ path component (die_name.die_of)."""
+    import die_name
+    return die_name.die_of(plan, path)
 
 
 def main(argv=None):
@@ -671,7 +666,19 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     plan = json.loads(Path(a.plan).read_text())
-    die = plan_die(a.plan, plan)
+    try:
+        die = plan_die(a.plan, plan)
+    except ValueError as e:
+        print(f"real_views: {a.plan}: {e}", file=sys.stderr)
+        return 2
+    if a.store:         # a store was asked for: its die must be known and its files present (never a silent skip)
+        st = Path(a.store)
+        if not die:
+            print(f"real_views: --store {a.store} given but {a.plan} names no die (plan 'die' or a physical/die_plan/<die>/ path)", file=sys.stderr)
+            return 2
+        if not (st / f"rec_{die}.json").exists() and not (st / f"digest_{die}.json").exists() and not a.records:
+            print(f"real_views: die {die}: no rec_{die}.json and no digest_{die}.json in --store {a.store}", file=sys.stderr)
+            return 2
     if not a.view_root:
         a.view_root = [str(p) for p in Path(a.plan).resolve().parents if p.parent.name == "die_plan"][:1]
     if a.store and die:

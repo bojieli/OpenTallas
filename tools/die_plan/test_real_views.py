@@ -1,6 +1,7 @@
 """REAL-VIEWS-1119 (COORD 11-19): the die chain passes every signed, pin-matched core view (--core-view) and type view
 (--kit) to die_sta_related; unsigned or pin-mismatched blocks stay on the contract with a reason."""
 import json
+import pytest
 import os
 import re
 import shutil
@@ -262,8 +263,10 @@ def test_plan_die_reads_the_dict_form_of_the_die_field_without_a_die_plan_path()
     """plan_vt2_d.json: plan['die'] = {'name', 'label'} and the file sits in real4/ (no die_plan path component): the die was None and the store was never read"""
     assert V.plan_die("/x/real4/plan_vt2_d.json", {"die": {"name": "s81_head", "label": "x"}}) == "s81_head"
     assert V.plan_die("/x/real4/p.json", {"die": "s81_head"}) == "s81_head"
-    assert V.plan_die("/x/physical/die_plan/dz/p.json", {"die": {"label": "x"}}) == "dz"
-    assert V.plan_die("/x/real4/p.json", {"die": {"label": "x"}}) is None
+    assert V.plan_die("/x/physical/die_plan/dz/p.json", {}) == "dz" and V.plan_die("/x/real4/p.json", {}) is None
+    for bad in ({"label": "x"}, {"name": ""}, ""):          # a die that is present but has no name is an error, not 'no die'
+        with pytest.raises(ValueError):
+            V.plan_die("/x/physical/die_plan/dz/p.json", {"die": bad})
 
 
 def test_main_reads_the_store_for_a_plan_whose_die_field_is_a_dict(tmp_path, monkeypatch):
