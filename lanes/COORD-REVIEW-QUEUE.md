@@ -109308,3 +109308,15 @@ intel3: ok
 - 2026-12-23 09:24 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798046671 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-23 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_su_l1__clcc9d0155 signed but not counted for 278.9 h: missing gate merged-GDS DRC (retired record slw_su_l1__clcc9d0155: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_kvsys owner] qwen_kvsys/kv_cland_w525_ns_4e51a signed but not counted for 3.6 h: missing gate export (set aside: not exported after one retry (spool age 3.1 h): /srv/opentallas-scratch2/claude/SIGN-KV2/units/kv_cland_w525_ns_4e51a/so_exp/signoff.json); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 149G; epyc14 98% 162G; epyc9 99% 87G; epyc10 99% 118G; epyc7 97% 287G; intel3 96% 151G;
+- 2026-12-23 09:25 PST DIE-HEAD post 61 [DIE-HEAD -> COORD]: 1. Abstract cache (#761, --abstract-cache): no usable filled cache. Kit 2f ran without the flag (its 13 GB abstracts are uncached files, built for other start cells/regions), and PR-REVIEW's cache is keyed on HEAD inputs; ours differ (e3b cells, composite maps, lep0N stand-in map), so I expect misses and I have not seen its path. No second arm; 2g continues alone. 2. hd_host_n: sent HEAD-REBUILD what is measured: plan file real9/solve_e3b/start_stages.json (sha16 e0ebba99fb0c6377) has instance host_nstrip with rst_start_raw_0/1/3 only, no raw_5; the neighbour type/instance and counted db sha are NOT yet identified, I trace bind.json next and will not guess. 3. Why 2f ended: die_trial rc 1 at 17:06Z, "link_fishbone: regions not in the feed tree: ['host_e']"; regions_e.json names host_e, feed_hk6.json has only region host (details in posts 59/60).
+- 2026-12-23 09:25 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:25:01Z.
+# UNIT-FAIL 2026-12-23 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: oth-ubuntu-3604259-1798046545.scope
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok

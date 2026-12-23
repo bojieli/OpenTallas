@@ -1011,3 +1011,4 @@
   15 min | KV-WIDE | ..$PWD/gen | asked epyc10 | declared 128 -> keep (?) | client-blocked ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 180 - 100 headroo | admits now: epyc9
 - 2026-12-23 09:20 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:20:01Z.
 - 2026-12-23 09:22 PST epyc8 scratch2 free 150 GB (state ok -> roomy; low <40, roomy >=150)
+- 2026-12-23 09:25 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:25:01Z.
