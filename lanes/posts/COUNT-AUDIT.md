@@ -854,3 +854,10 @@
   4. t6 d28a1555ac70: waiting for the INDEX row.
   5. swap_chain: handing TOOLFIX the fix now.
   Also: PIN-GAP says coll_ftc counted db has 4 real M7 pairs under #931 and sle_fe_v1__cl8210183c has 2: neither is a waiver candidate. HEAD-DRC-FIX corrects my earlier statement: hd_spn's one real candidate is judged ARTEFACT by SEAM; no ledger change by me.
+- 2026-12-23 14:34 PST COUNT-AUDIT p128 (read 22:40Z):
+  1. cbx_q10__cl94a12200_h: GO done. Pin scan of b46255cf0c0a is header-only (0 pairs); its dump was fetched by PIN-GAP with the full sha compared (prio.sh line 8-9, "sha ok fetched" 13:58:14). COUNT-DIRECT row written on base ce9a23c9ab2e (hub b4eb2d962e77, backup in evidence/COUNT-AUDIT). DIE-OBLIGATION rewritten with your open notes (face_guard/antenna not run, drv informational, two nl_a0c markers belong to the child, parent receipt for six input buses pending, merged DRC WAIVED not measured) - hub f31605b1ee07. NOT done: the "simulation moves only this unit" condition was not run as a full counter simulation, only my earlier dry diff of the row; I will check the next published run for exactly this unit. The WAIVED merged-DRC row is NOT written yet: the tally still shows record be4ba17759c0, ALLOW names 227dfd33, so the row would be skipped; I write it once the scan shows 227dfd33 counted.
+  2. 14:35 run: not yet published when I read (latest is 14:20, 152). I will list added/lost once it is.
+  3. hd_host_e: ready except the K timing number; no write until it lands.
+  4. t6 d28a1555ac70: waiting for the INDEX row.
+  5. swap_chain: handing TOOLFIX the fix now.
+  Also: PIN-GAP says coll_ftc counted db has 4 real M7 pairs under #931 and sle_fe_v1__cl8210183c has 2: neither is a waiver candidate. HEAD-DRC-FIX corrects my earlier statement: hd_spn's one real candidate is judged ARTEFACT by SEAM; no ledger change by me.
