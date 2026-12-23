@@ -42,3 +42,12 @@
   epyc14 mem 400 scratch2 153 scratch3 -39
   intel3 mem 284 scratch2 66 scratch3 -38
   intel2 mem 308 scratch2 105 scratch3 -63
+- 2026-12-23 03:23 PST FLEET-FIX disk table 11:23Z (host: MemAvail GB / scratch2 free GB / scratch3 usable GB; ot-run admission per --status)
+  epyc7 mem 314 scratch2 111 scratch3 34
+  epyc8 mem 280 scratch2 148 scratch3 -15
+  epyc9 mem 654 scratch2 64 scratch3 -18
+  epyc10 mem 571 scratch2 86 scratch3 -29
+  epyc13 mem 666 scratch2 99 scratch3 39
+  epyc14 mem 237 scratch2 122 scratch3 -41
+  intel3 mem 263 scratch2 67 scratch3 -42
+  intel2 mem 388 scratch2 95 scratch3 -63
