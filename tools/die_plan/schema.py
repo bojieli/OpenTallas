@@ -2743,6 +2743,10 @@ _CKPROPS["reset_tree_anchor"] = {
             "type": "object", "additionalProperties": False, "required": ["depth", "xy"],
             "properties": {"depth": {"type": "integer", "minimum": 0},
                            "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}}}}
+_CKPROPS["depth_raised"] = {      # reanchor_grown --allow-depth: the landing's reset depth was raised; reset_anchor.resolve refuses a row without rtl_declared
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["path", "old", "new"],
+                               "properties": {"path": {"type": "string"}, "old": {"type": "integer", "minimum": 0}, "new": {"type": "integer", "minimum": 0},
+                                              "old_relay": {"type": "string"}, "new_relay": {"type": "string"}, "rtl_declared": {"type": "string"}}}}
 # Registered count origin selected from input-ring resets by clock_landings.
 _CKPROPS["landing_origin_raw"] = {"type": "string", "pattern": r"^[A-Za-z_][A-Za-z0-9_]*$"}
 _CKPROPS["landing_raw_branches"] = {

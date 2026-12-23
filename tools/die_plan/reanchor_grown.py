@@ -156,6 +156,10 @@ def main(argv):
     if "allow-depth" in opts: opts["standins"] = "1"
     if len(pos) != 3 or bare:
         print(__doc__, file=sys.stderr); return 2
+    try:
+        if int(opts.get("allow-depth", 0)) < 0: raise ValueError
+    except ValueError:
+        print("reanchor_grown: --allow-depth needs a whole number >= 0", file=sys.stderr); return 2
     plan, tn, out = pos
     root = opts.get("root") or os.path.abspath(os.path.join(HERE, "..", ".."))
     sys.path.insert(0, HERE)
@@ -177,6 +181,7 @@ def main(argv):
         print(f"DEPTH RAISED on {len(deeper)} landing(s); block start depth = {max(r['new_depth'] for r in table)} (starts that arrive together take the largest). "
               "The consumer's fstart depth and RTL latency must follow (fstart_depth_fix.py scan):")
         for r in deeper: print(f"  {r['path']}: depth {r['old_depth']} -> {r['new_depth']}")
+        print("depth_raised is written into the plan: the bind and the pre-check refuse it until each row carries rtl_declared (the matching RTL/start-depth change)")
     print("CROSS-BLOCK NOT CHECKED: landings of other blocks that depend on a relay of this type are not tabled by this version")
     if err:
         print(f"reanchor_grown: STOP {err}. Nothing written.", file=sys.stderr); return 1
@@ -190,6 +195,7 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes,
     """COORD 12-23: a landing keeps its relay when it still stands at its site; takes the nearest same-depth relay within the tolerance when
     that relay is free; every other landing gets its own declared stand-in relay (reset.extra_relays) at the old site. -> as reanchor()"""
     import reset_anchor as RA
+    if int(allow_depth) < 0: raise ValueError("allow_depth must be >= 0")
     t = out["partition_types"][tn]; ck = t["clock"]; anc = ck[RA.KEY]
     tol = float(anc.get("tol_um", 300.0)); rows_old = anc.get("relays") or {}
     by = {r["q"]: r for r in tree["relays"]}
@@ -241,6 +247,12 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes,
     else:
         tree2 = tree
     ck[RA.KEY] = RA.record(t, tree2, root, tol)
+    raised = [dict(path=r["path"], old=int(r["old_depth"]), new=int(r["new_depth"]), old_relay=r["old"], new_relay=r["new"])
+              for r in table if r.get("new_depth") is not None and int(r["old_depth"]) != r["new_depth"]]
+    if raised:                      # the bind and the pre-check refuse the plan until each row carries rtl_declared (reset_anchor.resolve)
+        ck["depth_raised"] = raised
+    else:
+        ck.pop("depth_raised", None)
     return out, table, None
 
 
