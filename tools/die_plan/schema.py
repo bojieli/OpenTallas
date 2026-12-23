@@ -2358,6 +2358,11 @@ SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {"type": "
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores_deferred"] = {"type": "array"}
 # HEAD START-export fanout: retained copies of existing data states, zero added cycles.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_origin_export_copy"] = {"type": "boolean"}
+# CHAIN-RELAY-1 (DIE-KV 12-23, tools/die_plan/chain_relay.py): design TARGET hop (um, Manhattan) of the START chains
+# landing_reader_start / landing_writer_start of this type; the tool adds stages (and sets depth) only to a hop over the HARD
+# BOUND 405 um (--max-um may lower it).  Absent = no effect.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_chain_relay_um"] = {
+    "type": "number", "minimum": 50, "maximum": 405}
 # Uniform, physically planned reader-only START delivery.  K is compensated
 # at the strap/parameter binding; writer/mission START and data cycles stay fixed.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_reader_start"] = {
