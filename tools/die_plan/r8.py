@@ -451,6 +451,33 @@ def lane_fold(members, lanes):
     return out, other
 
 
+def overlay_extra(js, paths):
+    """asbuilt.land_r8_extra semantics (bind.py): each extra table is AUTHORITATIVE for the member ids it lists (replaces the member
+    of the same id; new ids are added; INNER: ids are not table members).  Returns the table with the extras applied and one record
+    per extra {table, sha, replaced, added} -- the readers of a pad table that skip this see a different depth than the bound RTL."""
+    import hashlib
+    info = []
+    for p in paths:
+        raw = Path(p).read_bytes()
+        xm = {m["id"]: m for m in json.loads(raw)["members"] if not m["id"].startswith("INNER:")}
+        ids = {m["id"] for m in js["members"]}
+        js["members"] = [xm.get(m["id"], m) for m in js["members"]] + [m for i, m in xm.items() if i not in ids]
+        info.append(dict(table=str(p), sha=hashlib.sha256(raw).hexdigest()[:16],
+                         replaced=sum(i in ids for i in xm), added=sum(i not in ids for i in xm)))
+    return js, info
+
+
+def require_extra_applied(asbuilt, given, where):
+    """LAND_R8_EXTRA_NOT_APPLIED: the as-built lists land_r8_extra tables the caller did not pass: stop by name instead of pricing
+    or checking the die without the pads its RTL carries."""
+    ab = json.loads(Path(asbuilt).read_text())
+    have = {Path(g).name for g in given}
+    miss = [x for x in (ab.get("land_r8_extra") or []) if Path(x).name not in have]
+    if miss:
+        raise ValueError(f"LAND_R8_EXTRA_NOT_APPLIED {where}: {asbuilt} lists land_r8_extra {miss} that was not passed "
+                         f"(--land-r8-extra / --landing-extra): the table would miss their pads")
+
+
 def configure(exempt=(), landed=(), window=4, stage_cycles=0.5, over="keep"):
     """set the module options (the CLI flags of `pads` / `check`)"""
     EXEMPT[:] = [re.compile(x) for x in exempt]
