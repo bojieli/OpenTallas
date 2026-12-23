@@ -109836,3 +109836,4 @@ intel3: ok
 - OPS-LANE 10:04 PST trend: intel3 scratch2 136434 MB.
 - 2026-12-23 10:04 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-2783580-1798049055 on tolerant-swine: rc=12 after 12 s, ended 10:04:21 env=wave+6, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_armA_skipinit_1223/start_place.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_armA_skipinit_1223/gen/kv3_pv_v3 --hosts intel2 --no-spill -- | class=NO-PATTERN cause=RESYNTH-GUARD: make goal place would rebuild from synth: /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_a
 - 2026-12-23 10:04 PST FLEET-FIX local machine / free 59 GB, back above 40 GB
+- 2026-12-23 10:04 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798049084 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
