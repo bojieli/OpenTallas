@@ -7,12 +7,23 @@ OpenROAD voltage regions: https://openroad.readthedocs.io/en/latest/main/src/pdn
 import json
 
 
+PG_MODEL_ENV = "OT_DIE_PG_MODEL"
+
+
+def no_die_m8m9(die):
+    """True when the die PG model has no M8/M9 straps: the plan is a stack-13 die (schema.is_stack13_die: die_layers M12/M13), or the KIT switches the
+    model with $OT_DIE_PG_MODEL=stack13 (a die whose FLOW is stack-13 -- die_stack13_grt.py / die_pg_stack13.py -- while its plan still lists M8/M9
+    die layers: the HEAD plan; COORD 12-23: no plan field, the plan digest of every bound kit must not change).  Default (unset): today's behaviour."""
+    import os
+    import schema
+    return schema.is_stack13_die(die.get('layer_budget')) or os.environ.get(PG_MODEL_ENV, '').strip().lower() == 'stack13'
+
+
 def stack13_rows(die, rows):
     """the plan PG rows that exist on the die: a stack-13 die (schema.is_stack13_die) has NO die M8/M9 power straps
     (die_stack13_grt.py deletes every die M8/M9 obstruction, die_pg_stack13.py writes only M12/M13 stripes + the supply
     pins' pad stacks), so the model drops the plan rows on M8/M9.  Any other die: rows unchanged (same list object)."""
-    import schema
-    if not schema.is_stack13_die(die.get('layer_budget')):
+    if not no_die_m8m9(die):
         return rows
     return [g for g in rows if g.get('layer') not in ('M8', 'M9')]
 

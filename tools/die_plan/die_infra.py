@@ -125,10 +125,14 @@ def pg_pads(P, path=None):
     """[(net, layer, x0, y0, x1, y1)] of the supply pins' pad stacks of a stack-13 die (M8..M11, one rect per layer and
     supply pin; json or json.gz list of {"net", "layer", "um": [x0, y0, x1, y1]}).  A stack-13 die has no die M8/M9
     power straps; die_pg_stack13.py writes only these pad stacks there, so they are the die's M8/M9 PG metal.  path
-    defaults to $OT_DIE_PG_PADS.  Any other die, or no file: []."""
-    path = path or os.environ.get(PG_PADS_ENV)
-    if not path or not S.is_stack13_die(P.die.get("layer_budget")):
+    defaults to $OT_DIE_PG_PADS; missing with the stack-13 model on = FileNotFoundError.  Any other die: []."""
+    import pg_regions
+    if not pg_regions.no_die_m8m9(P.die):
         return []
+    path = path or os.environ.get(PG_PADS_ENV)
+    if not path or not Path(path).is_file():        # COORD 12-23: the switch is on and the pads are missing: an error, never silence
+        raise FileNotFoundError("stack-13 PG model on (%s) but the pad-stack file is missing: %s ($%s)" % (
+            "die_layers M12/M13" if S.is_stack13_die(P.die.get("layer_budget")) else "$" + pg_regions.PG_MODEL_ENV, path, PG_PADS_ENV))
     import gzip
     op = gzip.open if str(path).endswith(".gz") else open
     with op(path, "rt") as f:
