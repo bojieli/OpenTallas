@@ -102566,3 +102566,5 @@ intel3: ok
   HEAD-REBUILD gave me the occupied-spot lists; I read them against kit 2e's tree next (your question on spots in hd_tile/hd_spn); answer follows as a separate post.
 - 2026-12-22 23:59 PST DIED [DIE-KV] ot-run oth-ubuntu-2938115-1798010839 on renewed-glider: rc=1 after 3803 s, ended 07:59:57, log /srv/opentallas-scratch2/claude/DIE-KV/r1222x/kit_c12m.run, cmd: --hosts epyc9 --mem 64 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-KV/r1222x/jobs/c12m -- bash /srv/opentallas-scratch2/claude/DIE | class=DESIGN-FAIL cause=ot-run: BLOCKED 30 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
 - 2026-12-23 00:00 PST FLEET epyc8 disk 00:00 PST: 100% used, 27 GB free (posted on change only: bucket or >=15 GB step; last 4 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 00:00 PST trend: intel3 scratch2 38784 MB.
+- 2026-12-23 00:00 PST FLEET epyc14 scratch2 free 16 GB (< 150): fleet floor alarm
