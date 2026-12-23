@@ -1014,3 +1014,4 @@
 - 2026-12-23 09:25 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:25:01Z.
 - 2026-12-23 09:25 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
 - 2026-12-23 09:28 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:28Z
+- 2026-12-23 09:30 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:30:01Z.
