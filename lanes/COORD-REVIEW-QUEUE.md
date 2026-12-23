@@ -100409,3 +100409,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:23 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 20:23 DIE-QC epyc14 scratch2 free 94 GB, falling -3 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 20:24 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 2.5G; epyc14 99% 94G; epyc9 97% 247G; epyc10 98% 176G; epyc7 97% 255G; intel3100% 0;
+# UNIT-FAIL 2026-12-22 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
