@@ -101889,3 +101889,9 @@ intel3: ot-disk-autoprune.service
   4. DIE-OBLIGATION row proposal (COUNT-AUDIT writes): QC<TAB>sle_su_l0__cl086d85ba<TAB>port-start FF hold after repair db ad7bb32713fc: arst_n -> u_bound.u_rst_in/q D -95.42 ps and start_i[0] -> u_bound.u_run_in/q D -95.32 ps (no cell inside the block can pad a port start); the parent must delay both inputs by >= 95.5 ps FF or pad their nets at the instance.
   5. coll_core: kit_rtl stage PASSED (rc 0) at 07:12Z, now in kit_topology on epyc7; epyc7 has 120 GB admissible, so no move to intel3 and no question to DIE-HEAD needed.
   6. cl7a55c676 / cl1e5219ea batch arms started 07:12Z on epyc14 (5 and 4 batches of <=200 HB4: batch sizes 200,200,200,200,84 and 200,200,200,115), logs hr6/<unit>/batch.log, short scan after each batch.
+- 2026-12-22 23:14 PST WAITER w8 EVENT 07:14:42Z
+  CHANGE:
+  6c6
+  < M-T3s chain=1 stage= grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=src_manifest grt=0 fails=0
