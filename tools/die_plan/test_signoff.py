@@ -855,3 +855,19 @@ def test_blackbox_masters_are_parsed_and_listed_apart_never_blocking():
 def test_session_tcl_counts_arcless_liberty_cells_apart():
     t = signoff.SESSION_TCL
     assert "[$l timing_arc_sets]" in t and "return bbox" in t and "so LINK_BBOX $so_l_bbox" in t
+
+
+def test_sdc_lint_mode_names_the_insertion_source(tmp_path, monkeypatch):
+    """#897 follow-up: a kit whose TT insertion was read from the SDC says so in the mode text and the record field; 'record' stays silent"""
+    import sdc_lint
+    monkeypatch.setattr(sdc_lint, "lint", lambda text, **ctx: [])
+    sdc = tmp_path / "constraint.sdc"
+    sdc.write_text("create_clock -name clk -period 833\n")
+    ctx = dict(period_ps=833.0, insertion_ps=250.0, insertion_tol_ps=40.0, clock_ports=["ck"], inputs=[], outputs=[])
+    out = {}
+    for src in ("post-route SDC", "record"):
+        c = tmp_path / ("ctx_%s.json" % src.split()[0])
+        c.write_text(json.dumps(dict(ctx, insertion_ps_source=src)))
+        out[src] = signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), {})
+    assert "NOT INDEPENDENT" in out["post-route SDC"]["mode"] and out["post-route SDC"]["insertion_ps_source"] == "post-route SDC"
+    assert "NOT INDEPENDENT" not in out["record"]["mode"] and out["record"]["insertion_ps_source"] == "record"
