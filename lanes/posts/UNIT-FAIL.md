@@ -1,5 +1,5 @@
-# UNIT-FAIL 2026-12-22 16:25:01 (hourly; failed systemd user/system units per live host)
-intel2: runitem-kwide-sysc7.service
+# UNIT-FAIL 2026-12-22 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
 epyc7: ok
 epyc8: ok
 epyc9: ok
