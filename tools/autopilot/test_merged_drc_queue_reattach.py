@@ -55,7 +55,7 @@ def test_live_record_is_reattached_not_resubmitted(monkeypatch):
     monkeypatch.setattr(Q, "push", no)
     monkeypatch.setattr(Q.subprocess, "run", no)
     held = []
-    monkeypatch.setattr(Q, "stage_hold", lambda name, required=True: held.append(required) or "H")
+    monkeypatch.setattr(Q, "stage_hold", lambda name, required=True, **k: held.append(required) or "H")
     monkeypatch.setattr(Q, "release_hold", lambda p: held.append(("release", p)))
     assert Q.run_one(UNIT, []) == {"verdict": "PASS"}
     assert held == [False, ("release", "H")]          # COORD review 12-16: the re-attached run is held too, a failed probe never stops it
@@ -63,7 +63,7 @@ def test_live_record_is_reattached_not_resubmitted(monkeypatch):
 
 def test_new_run_is_normal_priority_without_deadline(monkeypatch):
     hosts(monkeypatch, {Q.HUB: [""], Q.HOST: [""]})
-    monkeypatch.setattr(Q, "stage_hold", lambda name: None)
+    monkeypatch.setattr(Q, "stage_hold", lambda name, **k: None)
     monkeypatch.setattr(Q, "push", lambda *a: None)
     monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {})
     monkeypatch.setattr(Q, "exact_offer", lambda *a, **k: ([], {}))

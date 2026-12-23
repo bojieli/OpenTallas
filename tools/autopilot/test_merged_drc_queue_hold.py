@@ -26,7 +26,7 @@ def _stub(monkeypatch, events):
 def test_inputs_are_held_from_before_the_first_push_until_the_run_ends(monkeypatch):
     events = []
     _stub(monkeypatch, events)
-    monkeypatch.setattr(Q, "stage_hold", lambda name: events.append(("hold", name)) or "H")
+    monkeypatch.setattr(Q, "stage_hold", lambda name, **k: events.append(("hold", name)) or "H")
     monkeypatch.setattr(Q, "release_hold", lambda p: events.append(("release", p)))
     monkeypatch.setattr(Q, "push", lambda src, dst, u=None: events.append(("push", dst)))
     assert Q.run_one(UNIT, []) == {"verdict": "PASS"}
@@ -38,7 +38,7 @@ def test_inputs_are_held_from_before_the_first_push_until_the_run_ends(monkeypat
 def test_a_failed_staging_still_releases_the_hold(monkeypatch):
     events, released = [], []
     _stub(monkeypatch, events)
-    monkeypatch.setattr(Q, "stage_hold", lambda name: "H")
+    monkeypatch.setattr(Q, "stage_hold", lambda name, **k: "H")
     monkeypatch.setattr(Q, "release_hold", released.append)
 
     def boom(*a, **k):
@@ -68,7 +68,7 @@ def test_stage_hold_names_every_staged_path_and_waits_for_the_host_list(monkeypa
         assert c[2].endswith("ot-fleet-hold") and c[c.index("--while-pid") + 1] == str(os.getpid())
         dirs = [c[i + 1] for i, a in enumerate(c) if a == "--dir"]
         assert dirs == ["%s/rec/%s" % (Q.WORK, NAME), "%s/core-exact/%s" % (Q.WORK, NAME), "%s/out/drc/%s" % (Q.WORK, NAME),
-                        "%s/core" % Q.WORK, "%s/tool" % Q.WORK]
+                        "%s/core-run/%s" % (Q.WORK, NAME), "%s/core" % Q.WORK, "%s/tool" % Q.WORK]
         assert len(seen) == 3 and all(h == Q.HOST and "rec/%s" % NAME in cmd for h, cmd in seen)
     finally:
         Q.release_hold(p)
@@ -120,3 +120,34 @@ def test_the_run_loop_leaves_a_hold_failure_pending(monkeypatch, tmp_path):
     published = []
     assert Q.run_pending([UNIT], [], 1, one=one, pub=published.append) == 1
     assert published == []
+
+
+def test_the_guard_sees_only_this_record_and_its_cores_not_the_whole_lane(monkeypatch):
+    """TOOLFIX 12-23 (COORD, 130 GB on epyc13): ot-run --dir named the whole MERGED-DRC lane and --cores/the hold the whole core/ tree, so every finished record and
+    core was refused for as long as any record ran.  The paths the hold and the ot-run client name (what the fleet list exports) must cover the active
+    record and its core builds and nothing of an unrelated finished record or core."""
+    import re
+    events, cmds = [], []
+    _stub(monkeypatch, events)
+    monkeypatch.setattr(Q, "push", lambda *a, **k: None)
+    monkeypatch.setattr(Q, "release_hold", lambda p: None)
+    held = []
+    monkeypatch.setattr(Q, "stage_hold", lambda name, keys=None, **k: held.append(Q.hold_dirs(name, keys)) or "H")
+    monkeypatch.setattr(Q.subprocess, "run", lambda argv, **kw: cmds.append(argv[-1]))
+    monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {"m1__aaaaaaaa": "/x/k1"})
+    Q.run_one(UNIT, [])
+    named = set(held[0]) | set(re.findall(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+", cmds[0]))
+    assert "%s/." % Q.WORK not in named and Q.WORK not in named                      # the lane itself is never named (an ot-run client would export "<lane>/.")
+    assert not named & {Q.WORK + "/core", Q.WORK + "/rec", Q.WORK + "/out", Q.WORK + "/out/drc"}
+
+    def covered(t):
+        return any(t == n or t.startswith(n + "/") for n in named)
+    for t in ("rec/%s/6_final.odb" % NAME, "out/drc/%s/record.json" % NAME, "core/m1__aaaaaaaa/6_final.odb", "core-run/%s/m1__aaaaaaaa" % NAME):
+        assert covered("%s/%s" % (Q.WORK, t)), t
+    for t in ("rec/other__finished__99999999", "out/drc/other__finished__99999999/record.json", "core/m9__bbbbbbbb/6_final.odb", "core-exact/other__finished__99999999"):
+        assert not covered("%s/%s" % (Q.WORK, t)), t
+    assert "--dir %s/out/drc/%s " % (Q.WORK, NAME) in cmds[0] and "--cores %s/core-run/%s " % (Q.WORK, NAME) in cmds[0]
+
+
+def test_hold_with_unknown_keys_stays_the_whole_core_tree():
+    assert "%s/core" % Q.WORK in Q.hold_dirs(NAME) and "%s/core" % Q.WORK not in Q.hold_dirs(NAME, ["k1"])
