@@ -99635,3 +99635,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797987536 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-22 16:59 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 4 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 16:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 70.236246193 s (samples 70.236246193,70.999528911,37.303876845, io PSI avg10/avg60 0.20 0.16) at 00:56Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 17:00 PST trend: epyc10 scratch2 122777 MB (floor 50 GB), epyc14 scratch2 111293 MB (floor 150 GB).
+- 2026-12-22 17:00 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
