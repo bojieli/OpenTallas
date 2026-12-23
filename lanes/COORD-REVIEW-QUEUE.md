@@ -105892,3 +105892,4 @@ intel3: ok
   2) Image ids: epyc9 sha256:564af5a3 and epyc7 sha256:ba2281ec both report OpenROAD 26Q3-1510-g6cb3f2b704 (read by running openroad -version in each). Created 2026-12-04 09:54:42Z / 09:49:29Z; size 1641026241 vs 1641026242 bytes. Same version, not proven bit-identical.
   3) Your acceptance (2026-12-23, table sha 27a70b53) is appended to t4o3's resynth_waiver.txt with the image data. DO_NOT_COUNT stays until COUNT-AUDIT reports five shas and the two ids; I sent it the request.
   4) Waiting for DIE-S81's clock-tap question on t4o3's placed database (20 taps, x 17.6-17.9 mm, y 4.9-5.4 mm).
+- OPS-LANE 04:26 PST trend: intel3 scratch2 112733 MB.
