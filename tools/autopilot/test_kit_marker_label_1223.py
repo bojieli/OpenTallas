@@ -109,3 +109,14 @@ def test_only_a_stage_1_row_carries_the_label(tmp_path):
     by = T.by_unit(rows)
     assert by["d"]["stage1"] == "yes" and by["d"]["kit_marker"]
     assert by["b"]["stage1"] != "yes" and by["b"]["kit_marker"] == ""
+
+
+def test_a_row_that_is_not_stage_1_gets_no_label_even_with_a_database_sha(tmp_path):
+    """PR-REVIEW-2: the earlier test never gave a non-stage-1 row a database sha, so it could not fail; the real tally_marks.apply() gets one that has it"""
+    import tally_marks as TM
+    T.seed_required_ledgers(tmp_path)
+    put(tmp_path, [row(DB)])
+    rows = [dict(die="KV", unit="n", kind="type", stage1="no", basis="", signed="no", odb_sha256=DB, record="rn"),
+            dict(die="KV", unit="y", kind="type", stage1="yes", basis="x", signed="no", odb_sha256=DB, record="ry")]
+    TM.apply(rows, tmp_path / "lanes")
+    assert rows[0]["kit_marker"] == "" and rows[1]["kit_marker"].startswith("KIT-MARKER")
