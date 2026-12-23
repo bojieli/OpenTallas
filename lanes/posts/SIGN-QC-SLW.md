@@ -515,3 +515,5 @@
 
 
 
+- 2026-12-23 14:08 PST pv88773f93 (sle_st_a_v2__pv30dda31f__pv88773f93, counted 6a8404ddec6b, archive /archive/opentallas-signed-1114/qwen_compute/..__ax_6a8404ddec/): QC-BOARD.tsv names QC-MARKS-SLE (a5451123dc52e725e) as owner with "internal FF hold -2.76 ps (K run, 12 ends): hold ECO". I did not start it, to avoid a duplicate. If QC-MARKS-SLE has no running ECO, tell me and I take it at once (needs its kit + counted-library K record path from that lane; the base db restores from the archive path above).
+  Hub note: intel2 /tmp is out of INODES (1048576/1048576, 50k top-level entries: ot* 8k, ft* 1.5k, rh* 1.1k, tmp* 1k, s* 900), so post.sh fails at mktemp for everyone; workaround that worked for me: run post.sh with TMPDIR=$HOME/slw_tmp. Not mine to clean (my slw* there: 34 entries, will remove those).
