@@ -564,11 +564,25 @@ def _mk(tmp_path, parts=None, stages_mut=None, record=True, plan_sha_in_kit=None
     (kit / "kit.json").write_text(json.dumps(kj))
     d = dict(schema="ot_start_solved/1", plan_sha256=psha, stages_sha256=ssha, parts=parts if parts is not None else {"P1": GOOD_LEGS})
     d.update(over)
-    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f, plan, kit
+    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); _record(kit)
+    return f, plan, kit
+
+
+_RECS = {}
+
+
+def _record(kit):
+    """the build job's write-once record of the kit as built (outside the kit dir); a kit that records nothing has none"""
+    import kit_record as KR
+    try:
+        _RECS[str(kit)] = KR.write(kit, Path(kit).parent / "kit_records")[0]
+    except ValueError:
+        _RECS.pop(str(kit), None)
 
 
 def _load(f, plan, kit, **kw):
-    return cap.load_start_solved(f, plan, kit, pins_of=kw.pop("pins_of", PINS))
+    rec = kw.pop("kit_record", _RECS.get(str(kit)))
+    return cap.load_start_solved(f, plan, kit, pins_of=kw.pop("pins_of", PINS), kit_record=rec)
 
 
 def test_load_start_solved_accepts_a_consistent_trio_and_records_the_kit(tmp_path):
@@ -607,13 +621,13 @@ def test_the_stages_must_be_recorded_by_the_build_and_the_record_must_hold(tmp_p
     with pytest.raises(ValueError, match="--start-solved-kit"):                  # no kit given
         _load(g, p2, None)
     with pytest.raises(ValueError, match="kit.json unreadable"):
-        _load(g, p2, tmp_path / "nokit")
+        _load(g, p2, tmp_path / "nokit", kit_record=_RECS[str(k2)])
     h, p3, k3 = _mk(tmp_path / "c" if (tmp_path / "c").mkdir() is None else tmp_path, record=False)
     with pytest.raises(ValueError, match="records no die_cells_file sha256"):    # the build recorded nothing: NOT_PROVEN
         _load(h, p3, k3)
     i, p4, k4 = _mk(tmp_path / "d" if (tmp_path / "d").mkdir() is None else tmp_path)
     (k4 / "die_cells" / "start_stages.json").write_text(json.dumps(dict(_stages_doc(), note="hand edited")))
-    with pytest.raises(ValueError, match="not the one the build recorded"):      # a hand-edited stages file in the kit
+    with pytest.raises(ValueError, match="not the one the build recorded|is not the file kit.json records"):      # a hand-edited stages file in the kit
         _load(i, p4, k4)
     j2, p5, k5 = _mk(tmp_path / "e" if (tmp_path / "e").mkdir() is None else tmp_path, plan_sha_in_kit="d" * 64)
     with pytest.raises(ValueError, match="kit was built from plan"):             # a kit of another plan
@@ -633,7 +647,7 @@ def test_fabricated_stages_file_with_matching_legs_and_own_sha_is_refused(tmp_pa
         _load(f, plan, kit)
     # even with the kit's copy replaced by the fabricated file the build's record no longer matches
     (kit / "die_cells" / "start_stages.json").write_bytes(fk.read_bytes())
-    with pytest.raises(ValueError, match="not the one the build recorded"):
+    with pytest.raises(ValueError, match="not the one the build recorded|is not the file kit.json records"):
         _load(f, plan, kit)
 
 
