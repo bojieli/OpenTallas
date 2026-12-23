@@ -177,8 +177,21 @@ def test_chain_step_runs_the_ca_chain_and_ignores_a_caller_allow_switch(tmp_path
 
 
 def test_verdict_names_the_solved_start_input(tmp_path):
-    sv = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64)
+    sv = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64, stages_sha256="t" * 64, stages_recorded_by_build=True)
     r, v, _ = _run_ca(tmp_path, plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv)))))
     assert v["start_solved"] == sv
     r2, v2, _ = _run_ca(tmp_path / "y", plan_doc="{}") if (tmp_path / "y").mkdir() is None else (None, None, None)
     assert v2["start_solved"] is None
+
+
+def test_a_solved_start_input_not_backed_by_the_builds_stages_record_is_never_a_pass(tmp_path):
+    """STA_CA rc 0 on a leg file + stages file that only vouch for each other (no sha recorded by the build) is NOT_PROVEN, exit 3"""
+    sv = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64, stages_sha256="t" * 64)               # no stages_recorded_by_build
+    r, v, log = _run_ca(tmp_path, plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv)))))
+    assert r.returncode == 3 and v["verdict"] == "NOT_PROVEN" and "recorded by the build" in v["reason"] and v["step_rc"]["sta_ca"] == "0"
+    sv2 = dict(sv, stages_recorded_by_build=True, stages_sha256=None)
+    r2, v2, _ = _run_ca(tmp_path / "w", plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv2))))) if (tmp_path / "w").mkdir() is None else (None, None, None)
+    assert r2.returncode == 3 and v2["verdict"] == "NOT_PROVEN"
+    sv3 = dict(sv, stages_recorded_by_build=True)
+    r3, v3, _ = _run_ca(tmp_path / "x", plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv3))))) if (tmp_path / "x").mkdir() is None else (None, None, None)
+    assert r3.returncode == 0 and v3["verdict"] == "PASS" and v3["start_solved"]["stages_sha256"] == "t" * 64

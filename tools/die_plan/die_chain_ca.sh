@@ -90,8 +90,12 @@ try:        # --start-solved (count_align_plan): the solved START input is named
     d["start_solved"] = (json.load(open(os.path.join(out, "count_align_plan.json"))).get("summary", {}) or {}).get("start_tree", {}).get("start_solved")
 except (OSError, ValueError, AttributeError):
     d["start_solved"] = None
+ss = d.get("start_solved")
+if d["verdict"] == "PASS" and ss is not None and not (ss.get("stages_recorded_by_build") is True and ss.get("stages_sha256")):
+    # a solved START input that is only a file pair (legs + stages vouching for each other) never makes a PASS
+    d["verdict"], d["reason"] = "NOT_PROVEN", "the solved START input is not backed by a stages sha recorded by the build"
 tmp = os.path.join(out, "sta_ca.verdict.json.tmp"); open(tmp, "w").write(json.dumps(d, indent=1) + "\n"); os.replace(tmp, os.path.join(out, "sta_ca.verdict.json"))
-print("STA_CA_VERDICT", v, why)
+print("STA_CA_VERDICT", d["verdict"], d["reason"])
 PY
 V=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/sta_ca.verdict.json" 2>/dev/null || echo NOT_PROVEN)
 log "STA_CA_VERDICT $V"
