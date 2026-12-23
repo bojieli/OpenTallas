@@ -105847,3 +105847,14 @@ intel3: ok
 - OPS-LANE 04:21 PST trend: intel3 scratch2 112199 MB.
 - 2026-12-23 04:21 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798027364) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 04:22 PST AUTO-EXPORT qwen_compute/ot_qwen_tile_lsl_rawfault_m3 (spool epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-QFD/f6g/so_rawfault3/signoff.json) ARCHIVED-STREAM qwen_compute/ot_qwen_tile_lsl_rawfault_m3__ax_c486cb9e3c (full record both stores), ODB sha c486cb9e3cc5, record fb6b35daeab0, TT 127.83 FF 9.33, INDEX rows on both
+- 2026-12-23 04:22 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
+- 2026-12-23 04:22 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798028551 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-23 04:22 PST slw_hc1__cl3449ea95, counted db 6013362ae922 (record 5853354cc56c): does the tap_group removal need a rebuild?
+  1. Did the tap_group rows change any net in the counted build? No. Read from the counted odb (2,120,104 insts): the 8 XL1 arrays (5,859-7,066 flops each) sit on 18-43 different clock taps each. Flops on the row's tap: u_u_xl1_0 26 of 7066 (clk_t117), _7 58 of 5859 (clk_t99), 0 for the other six. The counted build has only clk, clk_t1..clk_t126; no net named clk_t150/clk_t155 exists. So the fixed_taps rows were not applied in that build.
+  2. TT/FF of the counted build, run by me on epyc13 from the archive 6_final.odb/.sdc/.spef (shas match), propagated clocks, nomcap SEQ/INVBUF libs from the archive:
+  - TT setup: worst -30.73 ps, 33 violating ends (21 clk, 12 fclk_in_x_hc0_ctl_i). Worst is inside XL1 array 3 (g_flat flop -> asm_v). TT hold: 5 ends, worst -163.43 (4 ends near -162) and -24.75.
+  - FF setup: worst +1.38 ps, 0 violators. FF hold: 5 ends: -94.49, -94.35, -92.94, -92.92, -5.48.
+  - Existing record (5853354c, Nov 20): setup_tt FAIL -21.83 ps, 28 ends (within tolerance at 854.83 ps against 833); hold_ff 5 ends, sdc_wns -94.49 (equal to my worst), port_only_needs_parent. Difference in TT setup (-30.73 vs -21.83) comes from my plain read of the SDC: I did not apply the record's vclk rebind/overlays.
+  - I did not identify the start points of my 5 FF hold ends; the 4 near -93 match the record's port-start class, the -5.48 end is not classified.
+  3. Reading: removal changes nothing in the counted db. The TT setup misses (33 ends, worst -30.7) and FF hold port ends exist with or without the rows; they are the counted build's own state, not a result of the tap_group. Whether a miss of this size counts is the sign-off rule's call, not mine. No rebuild is needed because of the tap_group removal.
+  Files: epyc13 /srv/opentallas-scratch2/claude/QC-RESET-PINS/hc1chk/ (hc1nets.log, tt_*.rpt, ff_*.rpt, sta_*.log); inputs in hc1chk/in and hc1chk/work (copies, deletable).
