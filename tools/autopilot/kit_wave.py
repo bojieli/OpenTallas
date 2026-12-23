@@ -2043,7 +2043,7 @@ def probe_restore_cmd(W):
             f'rm -f {w}/{PROBE_KEEP}/"$u"; done; true')
 
 
-def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request="", defer_row=False):
+def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
     tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
@@ -2052,7 +2052,7 @@ def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=
     base = f"python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}"
     old = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "")
     new_flags = (" --default-stack" if default_stack else "") + (f" --low-stack-reason {q(low_reason)}" if low_reason else "") + (" --stack-off" if stack_off else "") \
-        + (f" --cons-request {q(cons_request)}" if cons_request else "") + (" --defer-exception-row" if defer_row else "")
+        + (f" --cons-request {q(cons_request)}" if cons_request else "")
     if new_flags:
         # LAYER-DEFAULT review 4: an rt older than 12-17 (a job pinned with flow_refresh_pin) rejects the new flags (argparse rc 2).  The tool then runs
         # in the form every rt supports, = the explicit OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=<max> path (stack13 applied, that max layer); the refusals
@@ -2120,8 +2120,7 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
         return True, (f"STACK13_POSTGEN CORE-NOT-STACK13 {kit}: stack13 is requested (OT_GEN_STACK13=1) "
                       "but no core generator applies it and a core kit is not patched after gen: this core kit is NOT a stack13 kit (warning)")
     cons_req = str(env.get("OT_CONS_MAX_LAYER") or "").strip() if str(env.get("OT_CONS_KIT", "")).strip() == "1" else ""
-    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, default_stack=mode == "default", low_reason=low, cons_request=cons_req,
-                                         defer_row=str(mx).upper() in ("M10", "M11")))
+    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, default_stack=mode == "default", low_reason=low, cons_request=cons_req))
     ok, line = stack13_postgen_verdict(rc, txt)
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 

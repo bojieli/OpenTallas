@@ -362,9 +362,10 @@ def test_a_provisional_exceptions_row_stands_in_for_the_plans_stack_exception(tm
         k = m8_kit(d)
         s = with_placement(k)
         f.write_text(EXC_HEADER + "\t".join(mk(k, s)) + "\n")
+        before = snap(k)
         ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(d), rt(d))
-        assert ok and '"exception_row_pending"' in line and ("no bound arm row" in line or "bound to macro_place" in line), (name, line)     # generated, row still pending
-        assert "exception_row\"" not in line.replace("exception_row_pending", "")                                                          # and no row is recorded as granting
+        assert not ok and "stack_exception" in line and ("no bound arm row" in line or "bound to macro_place" in line), (name, line)
+        restored(k, before)
 
 
 def test_the_exceptions_row_never_admits_what_it_does_not_name(tmp_path, monkeypatch):
@@ -410,7 +411,7 @@ def test_m10_m11_need_the_plans_listed_exception(tmp_path, monkeypatch):
     exc_file(tmp_path, monkeypatch)                           # no row: hermetic against the real hub file
     k = m8_kit(tmp_path / "a")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "a"), rt(tmp_path / "a"))
-    assert ok and '"exception_row_pending"' in line, line      # COORD 12-23: the kit is generated; the admission hold refuses its first launch (test below)
+    assert not ok and "stack_exception" in line, line
     k = m8_kit(tmp_path / "b")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "b", stack_exception={"max": "M11", "reason": "listed"}),
                     rt(tmp_path / "b"))
@@ -718,43 +719,3 @@ def test_cons_override_does_not_silently_keep_m8(tmp_path, monkeypatch):
     (k / "stack13_kit.json").write_text("{}")
     got = pg.ensure(k, taps=[], layer_budget={}, cons_request="M9")
     assert got["verdict"] == "FAIL" and "ambiguous" in got["reason"]
-
-
-def test_m11_kit_is_generated_without_a_row_and_the_hold_refuses_its_first_launch_1223(tmp_path, monkeypatch):
-    """COORD 12-23 (circle): the row is bound to the generated kit's macro_place sha256, so generation must finish without it; the first launch step
-    (the admission hold every place / route passes) refuses the kit until a bound row exists, then admits it"""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fleet"))
-    import ot_m12_hold as H
-    k = m8_kit(tmp_path)
-    sha = with_placement(k)
-    f = exc_file(tmp_path, monkeypatch)                                         # an exceptions file with no rows
-    monkeypatch.setattr(H, "EXCEPTIONS", str(f))
-    monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
-    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and "PATCHED" in line and '"exception_row_pending"' in line, line   # the kit exists, the row is pending
-    assert 'MAX_ROUTING_LAYER = M11' in (k / "config.mk").read_text().replace(":=", "=") or "M11" in (k / "config.mk").read_text()
-    cmd = ["bash", "run_kit.sh", "place"]
-    assert H.refusal(str(k), cmd, env={}).startswith("HELD")                    # the first launch step refuses it
-    assert H.refusal(str(k), ["bash", "run_kit.sh", "route"], env={}).startswith("HELD")
-    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")               # the row, bound to the generated kit's placement
-    assert H.refusal(str(k), cmd, env={}) == ""                                 # now admitted
-    # without the flag (default) the old refusal stands: the flag is only passed for an M10 / M11 request
-    k2 = m8_kit(tmp_path / "y")
-    f.write_text(EXC_HEADER)
-    r = rt(tmp_path / "y")
-    p = subprocess.run(["python3", "-I", str(r / "tools/die_plan/stack13_postgen.py"), str(k2), "--plan", str(plan(tmp_path / "y")), "--type", "s81_t", "--max-layer", "M11",
-                        "--exceptions", str(f)], capture_output=True, text=True)
-    assert p.returncode == 3 and "FAIL" in p.stdout, p.stdout
-    # and the deferral never lifts M12
-    k3 = m8_kit(tmp_path / "z")
-    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M12"}}, k3, plan(tmp_path / "z"), rt(tmp_path / "z"))
-    assert not ok and "M12" in line
-
-
-def test_only_an_m10_m11_request_defers_the_row_1223():
-    assert "--defer-exception-row" in KW.stack13_postgen_cmd("/rt", "/k", "/p.json", "t", "M11", defer_row=True)
-    assert "--defer-exception-row" not in KW.stack13_postgen_cmd("/rt", "/k", "/p.json", "t", "M9")
-    seen = []
-    KW.stack13_postgen_step({"gen_env": {"OT_GEN_STACK13_MAX": "M11", "OT_GEN_STACK13": "1"}}, "/k", "/p.json", "t", "/rt", lambda c: (seen.append(c) or (0, "STACK13_POSTGEN PATCHED /k: x")), lambda c: (0, ""))
-    KW.stack13_postgen_step({"gen_env": {"OT_GEN_STACK13_MAX": "M9", "OT_GEN_STACK13": "1"}}, "/k", "/p.json", "t", "/rt", lambda c: (seen.append(c) or (0, "STACK13_POSTGEN PATCHED /k: x")), lambda c: (0, ""))
-    assert "--defer-exception-row" in seen[0] and "--defer-exception-row" not in seen[1]
