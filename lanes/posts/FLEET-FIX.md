@@ -1062,3 +1062,4 @@
   1 GB  CODEX-AC  last write 12-22 16:25Z
   1 GB  KV-AHUB-STAGE  last write 12-22 16:25Z
 - 2026-12-23 09:35 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (22 GB) at 2026-12-23T17:35:01Z.
+- 2026-12-23 09:36 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:36Z: MemAvailable 257 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 42.6 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
