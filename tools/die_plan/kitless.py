@@ -329,7 +329,21 @@ def record_signoff_flags(rec):
     return {}
 
 
-def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
+def plan_seam(plan, unit):
+    """-> (seam_ps, basis) the die plan's declared seam hold contract for `unit` (gen_phys.seam_hold on the plan's clock block: clock.seam_hold
+    seam_ps / per_type_ps[unit], else the legacy basis insertion_tol_ps - 0), or None when no plan is given"""
+    if not plan:
+        return None
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_phys
+    import schema
+    raw = json.loads(Path(plan).read_text())
+    sh = gen_phys.seam_hold(SimpleNamespace(clock=dict(schema.DEFAULT_CLOCK, **raw.get("clock", {}))), unit)
+    return float(sh["seam_ps"]), sh["basis"]
+
+
+def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", plan=None, unit=None):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     tt = (rec["corners"].get("tt") or {})
     tsrc = []
@@ -354,6 +368,18 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
                                "through --donor DIR beside a constraint.sdc equal to the golden one.  --plan does not supply sdc_lint: it only "
                                "regenerates core_taps_ff.sdc" % h[1])
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
+        # SEAM-HOLD (TOOLFIX 12-23, COORD): the lint compares the contract's sender + receiver halves with seam_hold_ps; without the key the check reported
+        # 'seam None ps' on every kitless lint.  Both halves come from the RECORD's overlay (never from the SDC under test: the lint still compares the
+        # SDC's own min delays with them).  A number derived from the same two halves proves nothing alone, so it must equal the die plan's declared
+        # seam contract where a plan is given (--plan); a difference refuses.  The context says where the value came from.
+        seam = round(-h[1] - h[0], 6)
+        declared = plan_seam(plan, unit)
+        if declared is not None and abs(declared[0] - seam) > 1e-6:
+            raise KitlessError("archived record's hold overlay in_min %g out_min %g gives seam %g ps but the die plan %s declares %g ps (%s): "
+                               "refusing to write a lint context that disagrees with the plan" % (h[0], h[1], seam, plan, declared[0], declared[1]))
+        out["seam_hold_ps"] = seam
+        out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
+                                   if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
     return out
 
@@ -476,9 +502,21 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
             shutil.copyfile(f, out / name)
             src[name] = str(f) + (" (POST-ROUTE SDC: routing-only ECO on this db, not a from-scratch rebuild)" if postroute else "")
             if postroute:
+                # RING-TAGS (TOOLFIX 12-23, COORD): the STA-written SDC has no '# OT_FWD_RING_INPUTS' comment lines, so sign-off timed every forwarded ring
+                # input against vclk (forwarded_excluded 8 instead of 16399).  The set is derived from the SDC's own clock definitions (ring_tags.py);
+                # comment lines only, the SDC's semantics are unchanged.
+                import ring_tags
+                try:
+                    added = ring_tags.tag_lines((out / name).read_text(errors="replace"))
+                except ring_tags.RingTagsError as e:
+                    raise KitlessError("post-route SDC %s: forwarded-ring tags cannot be derived: %s" % (f, e))
+                if added:
+                    with open(out / name, "a") as fh:
+                        fh.write(("" if (out / name).read_text(errors="replace").endswith("\n") else "\n") + "\n".join(added) + "\n")
                 (out / "POSTROUTE_SDC.json").write_text(json.dumps({"constraint.sdc": str(f),
                     "warning": "post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc: valid for a routing-only "
-                               "ECO re-check of this exact odb, never for a from-scratch rebuild"}, indent=1) + "\n")
+                               "ECO re-check of this exact odb, never for a from-scratch rebuild",
+                    "ring_tags_appended": added}, indent=1) + "\n")
     # the die M9 reservation of a kit that routes M9 (stack13 config): taken from ONE donor dir that carries pdn.tcl with the STACK13 block, stack13_kit.json
     # and plan_pins.json; nothing is derived, so a kit with no such donor carries none and signoff's m9_reservation check keeps failing it
     if (no_sdc if stack13_cfg is None else stack13_cfg):
@@ -513,10 +551,14 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if not no_sdc and not (out / "sdc_lint.json").is_file():
         sdc_txt = (out / "constraint.sdc").read_text(errors="replace")
         bnotes = []
-        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC")
+        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC", plan=plan, unit=unit)
         st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st
+        if (out / "POSTROUTE_SDC.json").is_file() and json.loads((out / "POSTROUTE_SDC.json").read_text()).get("ring_tags_appended"):
+            lint["fwd_ring_source"] = "DERIVED from the post-route SDC's create_clock / set_input_delay lines (ring_tags.py), not read from a golden SDC"
+        if lint.get("seam_hold_source"):
+            src["seam_hold_ps"] = lint["seam_hold_source"]       # KITLESS.json says where the value came from, and whether the plan agreed
         (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
         flags = record_signoff_flags(rec)
         if flags:
