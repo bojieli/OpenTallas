@@ -389,7 +389,7 @@ def root_s2_async_block(port, root):
 
 def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs, outputs,
          unc_setup_ps=None, unc_hold_ps=None, time_unit_ps=1.0, liberty_unit_ps=None,
-         io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None,
+         io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None, fwd_ring_source=None,
          hold_in_min_ps=None, hold_out_min_ps=None, seam_hold_ps=None, hold_in_min_ports_ps=None,
          reset_pad_pins=None, root_async_reset=False, ft_ports=None, ft_interface=None,
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
@@ -399,8 +399,8 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     """lint an SDC.  inputs / outputs: non-clock port (bus) names; clock_ports: the tap ports.  io_floor_ps
     {port: (min_max_delay_ps)}: the declared IO budget per port (max delay must not be below it).  port_latency_ps
     {tap port: ps}: the plan's CP2 early core taps (source latency = -early on exactly those ports).
-    hold_in_min_ps / hold_out_min_ps / seam_hold_ps: the plan's opt-in seam hold contract (gen_phys.seam_hold); seam_hold_source: text, where a
-    kitless context took seam_hold_ps from (not read);
+    hold_in_min_ps / hold_out_min_ps / seam_hold_ps: the plan's opt-in seam hold contract (gen_phys.seam_hold); seam_hold_source / fwd_ring_source: text, where a
+    kitless context took seam_hold_ps / the forwarded-ring tags from (not read);
     absent = legacy (min input <= -insertion_tol, min output <= 0).  hold_in_min_ports_ps {input port: ps}: IO-HOLD
     option A per-port min input delay limits (gen_phys.input_hold_min: the sender's guaranteed output-min) replacing
     the contract limit on exactly those ports.  ft_ports: the kit's 12.2a1 ft declaration (ft_ports.json: ports + arcs +

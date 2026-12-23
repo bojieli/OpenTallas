@@ -94,3 +94,60 @@ def test_same_build_pair_coll_ft_cla4a25d77_ax_093324d681():
     assert RT.tag_lines(post, with_min=True)[1:] == tags                          # from the post-route SDC
     assert RT.tag_lines(strip(gold), with_min=True)[1:] == tags                   # from the golden SDC with its tag lines removed
     assert [ln for ln in RT.tag_lines(post) if ln.startswith(RT.TAG)] == tags[1:]
+
+
+def test_unreadable_forms_are_refused_not_read_as_no_delay():
+    ck = "create_clock -name fclk_in_a -period 833 [get_ports {fclk_in_a[0]}]\n"
+    ok = ck + "set_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max -add_delay [get_ports {a[0]}]\n"
+    assert RT.tag_lines(ok)
+    for bad in (ck + "set_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max -add_delay [get_ports a[0]]\n",              # unbraced selector with a bit
+                ck + "set_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max -add_delay [get_ports -quiet {a[0]}]\n",       # option
+                ck + "set_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max \\\n    -add_delay [get_ports {a[0]}]\n"):     # backslash continuation
+        with pytest.raises(RT.RingTagsError):
+            RT.tag_lines(bad)
+    assert RT.tag_lines(ck + "set_input_delay 1.0 -clock [get_clocks {other}] -max [get_ports a[0]]\n") == []                     # a non-ring clock line is not read
+
+
+def test_only_fclk_in_clocks_and_uniform_min_and_missing_newline():
+    other = "create_clock -name fclk_other -period 833 [get_ports {x}]\nset_input_delay 1 -clock [get_clocks {fclk_other}] -max [get_ports {a[0]}]\n"
+    assert RT.tag_lines(other) == []
+    two = ("create_clock -name fclk_in_a -period 833 [get_ports {k}]\n"
+           "set_input_delay -85.0 -clock [get_clocks {fclk_in_a}] -min -add_delay [get_ports {a[0]}]\n"
+           "set_input_delay -40.0 -clock [get_clocks {fclk_in_a}] -min -add_delay [get_ports {b[0]}]\n")
+    assert RT.derive(two)[1] is None and RT.tag_lines(two, with_min=True)[1].startswith(RT.TAG)      # not uniform: no min is claimed
+    assert RT.derive(two.replace("-40.0", "-85.0"))[1] == -85.0
+
+
+def test_bare_bus_and_bus_star_are_the_same_selector_for_the_python_side():
+    """MEASURED (OpenSTA in openroad/orfs:asap7lock-ot6, 2-bit bus x, one-bit vector v[0:0], scalar s): get_ports {x} and {x[*]} both select x[1] x[0];
+    {v} and {v[*]} select v[0]; {s} selects s, {s[*]} selects NOTHING (warning 366).  So the golden's bare 'x_hc1_i' and the derived 'x_hc1_i[*]' time the same
+    ports; a scalar must stay bare (derive gives bare for a port with one index or none)."""
+    for a, b in ((["x_hc1_i"], ["x_hc1_i[*]"]),):
+        ra = signoff.fwd_ring_inputs("# OT_FWD_RING_INPUTS fclk_in_x " + " ".join(a) + " cland_fstart_in_x\n")
+        rb = signoff.fwd_ring_inputs("# OT_FWD_RING_INPUTS fclk_in_x " + " ".join(b) + " cland_fstart_in_x\n")
+        assert [s.split("[")[0] for _c, sel in ra for s in sel] == [s.split("[")[0] for _c, sel in rb for s in sel]       # the hold_in_min_ports lookup key
+        ta = signoff._fwd_ring_tcl(TEMPLATE, ra, -40.0, {}, None)
+        tb = signoff._fwd_ring_tcl(TEMPLATE, rb, -40.0, {}, None)
+        assert "get_ports {x_hc1_i cland_fstart_in_x}" in ta and "get_ports {x_hc1_i[*] cland_fstart_in_x}" in tb
+    one = "create_clock -name fclk_in_s -period 833 [get_ports {k}]\nset_input_delay 1.0 -clock [get_clocks {fclk_in_s}] -max [get_ports {s}]\n"
+    assert RT.tag_lines(one)[-1] == "# OT_FWD_RING_INPUTS fclk_in_s s"                                                    # a scalar is never '[*]'
+
+
+TEMPLATE = ("foreach p [all_registers -clock_pins] { dict set so_ff_regs [regsub {/[^/]+$} [get_full_name $p] {}] $p }\n"
+            "foreach p [all_registers -clock_pins] { dict set so_regs [regsub {/[^/]+$} [get_full_name $p] {}] $p }\n"
+            "so INPUTS {*}[lsort -unique [lmap p $so_din {regsub {\\[[0-9]+\\]$} [get_full_name $p] {}}]]\n@IN_MIN_PORTS@\n")
+
+
+def test_context_marks_derived_tags(tmp_path):
+    import test_kitless as TK
+    odb, sha, exp, don, mac = TK.world(tmp_path, sdc=False)
+    ex = exp / "qwen_compute" / ("%s__ax_%s" % (TK.UNIT, sha[:10]))
+    (ex / "6_final.sdc").write_text(POST.rstrip("\n"))                      # no trailing newline: the appended lines must start on their own line
+    r = TK.KL.build_kit(TK.UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], postroute_sdc=True)
+    lint = __import__("json").loads((Path(r["kit"]) / "sdc_lint.json").read_text())
+    assert lint["fwd_ring_source"].startswith("DERIVED")
+    out = (Path(r["kit"]) / "constraint.sdc").read_text()
+    assert len(signoff.fwd_ring_inputs(out)) == 7 and "\n# OT_FWD_RING_DERIVED" in out
+    odb2, sha2, exp2, don2, mac2 = TK.world(_mk(tmp_path / "g"))
+    r2 = TK.KL.build_kit(TK.UNIT, odb2, sha2, tmp_path / "kit2", [exp2], [don2], [mac2])
+    assert "fwd_ring_source" not in __import__("json").loads((Path(r2["kit"]) / "sdc_lint.json").read_text())

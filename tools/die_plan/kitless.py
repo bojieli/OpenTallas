@@ -506,7 +506,10 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
                 # input against vclk (forwarded_excluded 8 instead of 16399).  The set is derived from the SDC's own clock definitions (ring_tags.py);
                 # comment lines only, the SDC's semantics are unchanged.
                 import ring_tags
-                added = ring_tags.tag_lines((out / name).read_text(errors="replace"))
+                try:
+                    added = ring_tags.tag_lines((out / name).read_text(errors="replace"))
+                except ring_tags.RingTagsError as e:
+                    raise KitlessError("post-route SDC %s: forwarded-ring tags cannot be derived: %s" % (f, e))
                 if added:
                     with open(out / name, "a") as fh:
                         fh.write(("" if (out / name).read_text(errors="replace").endswith("\n") else "\n") + "\n".join(added) + "\n")
@@ -552,6 +555,10 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st
+        if (out / "POSTROUTE_SDC.json").is_file() and json.loads((out / "POSTROUTE_SDC.json").read_text()).get("ring_tags_appended"):
+            lint["fwd_ring_source"] = "DERIVED from the post-route SDC's create_clock / set_input_delay lines (ring_tags.py), not read from a golden SDC"
+        if lint.get("seam_hold_source"):
+            src["seam_hold_ps"] = lint["seam_hold_source"]       # KITLESS.json says where the value came from, and whether the plan agreed
         (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
         flags = record_signoff_flags(rec)
         if flags:

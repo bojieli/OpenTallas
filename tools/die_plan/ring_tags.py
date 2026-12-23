@@ -21,6 +21,10 @@ TAG = "# OT_FWD_RING_INPUTS"
 MIN_TAG = "# OT_FWD_RING_MIN"
 
 
+class RingTagsError(ValueError):
+    """an SDC form the derivation cannot read: refused, never silently read as 'no ring input'"""
+
+
 def _rank(p):
     for i, pre in enumerate(("cland_dn_ready_", "cland_dn_fault_", "cland_fstart_in_")):
         if p.startswith(pre):
@@ -34,10 +38,14 @@ def derive(sdc_text):
     ports, mins = {}, []
     for m in DELAY_RX.finditer(sdc_text):
         body = m.group("body")
+        if body.rstrip().endswith("\\"):
+            raise RingTagsError("set_input_delay line continued with a backslash (%s...): its clock and ports cannot be read line by line" % m.group(0).strip()[:80])
         c = CLK_RX.search(body)
         ck = next((g for g in c.group("a", "b", "c", "d") if g), None) if c else None
         if ck not in clocks:
             continue
+        if re.search(r"\[get_ports\s+-", body) or re.search(r"\[get_ports\s+[^{\s\]]*\[", body):
+            raise RingTagsError("ring set_input_delay with an option or an unbraced selector on clock %s (%s...): refused, not read as no delay" % (ck, body.strip()[:80]))
         for pm in PORT_RX.finditer(body):
             for p in (pm.group("a") or pm.group("b")).split():
                 if p.endswith("[*]"):          # the golden SDC names the whole bus
