@@ -4276,6 +4276,11 @@ def superseded_signed_items(cfg, st):
     return out
 
 
+def log(msg):
+    """fallback of `(AP.log if AP else log)` (a caller without the autopilot module): print, flushed"""
+    print(msg, flush=True)
+
+
 def defer_resign(AP, st, per_die, cfg):
     """OWNER r711 + LAUNCH-RATE-1125 (OWNER: no launch limits, launch every eligible row; only ot-run RAM admission queues): superseded-signed picks (tag _resign) are NO LONGER dropped while another
     die has picks (S81 slice_station: 831 picks, 0 scheduled in 12 h, KIT-WAVE-LAUNCH-RATE 11-25).  They are submitted every pass, behind every other pick (plan_dies orders them in the last tier), and
