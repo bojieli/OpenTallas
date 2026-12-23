@@ -99838,3 +99838,10 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:50 PST trend: epyc10 scratch2 151588 MB (floor 50 GB), epyc14 scratch2 97689 MB (floor 150 GB).
 - 2026-12-22 17:51 PST DIED [S81-OUTLINE-FIT] ot-run oth-ubuntu-2198260-1797977985 on loved-redfish: rc=21 after 12704 s, ended 01:51:21 env=wave+4, log /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/chain_t3rsp_m11_e7.log, cmd: --mem 48 --threads 12 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t3rsp_m11/gen/svc_hi_dsdv_svc_rs__t3_rs -- env | class=CANCEL cause=OT-RUN-EVIDENCE ./run_grt.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_grt.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_hi_dsdv_svc_rs__t3_rs rule=ITER_OVERFLOW overflow=32767 hot=(301,1032)-(344,1075)um share=7% cong_total=32767 cong_class=OVER-MACRO fix=widen-channel; overflow 32767 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATIO
 - 2026-12-22 17:51 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 17:52 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-22 17:52 PST: 89 running jobs, PROGRESSING 78, PLATEAU 1, SLOW 5, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel3 hubC_pt bind stage 82.1 h job 82.5 h: last event 81.8 h ago, log write 81.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 70.5 h: no stage log, cpu idle 0.0 cores, job 70.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 23.3 h: no stage log, cpu idle 0.0 cores, job 23.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 22.6 h: no stage log, cpu idle 0.0 cores, job 22.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 23.3 h: no stage log, cpu idle 0.01 cores, job 23.3 h (hung)
