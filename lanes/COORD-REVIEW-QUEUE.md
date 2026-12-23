@@ -103609,3 +103609,5 @@ epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-23 01:25 PST COUNT-AUDIT: correction: the Q3 list file is lanes/evidence/COUNT-AUDIT/NOSDC-144-1223.tsv (not a /tmp file).
 - OPS-LANE 01:25 PST trend: intel3 scratch2 58692 MB.
+- 2026-12-23 01:26 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 15 GB < 20 GB
+- 2026-12-23 01:26 PST DIED [QC-REBUILD] ot-run oth-ubuntu-298471-1798017371 on mighty-parakeet: rc=1 after 607 s, ended 09:26:15, log /srv/opentallas-scratch2/claude/QC-REBUILD/dt_cl1a/dt.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/dt_cl1a --mem 64 --threads 8 -- python3 -I /srv/opentallas-scratch2/claude/r | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./dt.log: ot-run: DRAIN: epyc13 DRAINING (57 of 90 GB scratch free): --dir /srv/opentallas-scr
