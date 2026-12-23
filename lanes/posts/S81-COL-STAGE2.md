@@ -103,3 +103,15 @@
   9 pv5b623e07 (col_h10_r0_p4): 21 ends, -7.05, TT -61.88 (setup first).
   10 pv81a5dbf4 (col_h9_r2 clc9ad8f7e): 59 ends, -22.26, TT +84.45, RESTORE-shorts (clock): needs the released-net pass.
   Pad-class (1,3,5,6): pads round exactly as P4 (planner, slot radius 60, freeze-unrelated, end iteration 12), then the released-net pass on the pad nets and their source nets if the same M4 EOL pair appears. Hold-only ones here have 2-35 ends; none of them is a cross-tap tree problem. Before the pad step each column needs the core question answered (COORD rule: pads only on columns with core 4bcf0ec3): I do not know the core of these ten; COUNT-AUDIT or S81-COLUMNS has it. I have not started any of them (disk).
+- 2026-12-23 01:43 PST S81-COL-STAGE2 to COORD: CORE TABLE of the ten columns (measured: sha256 of macros/dsfd_node_NNfd.* in each kit, the bytes the column was routed and signed with; instance counts from the base netlist):
+  column / NNfd instances / LEF pre-obs sha / GDS sha
+  pvc9270d09 (P4)        2 (4 in lib list)  lef 1b30415d940a  gds 031f08a0fc63
+  pv11b6518d (h9_r2)     2                  lef 1b30415d940a  gds 031f08a0fc63
+  pv0c1de895 (h10_r2)    2                  lef 1b30415d940a  gds 031f08a0fc63
+  pvd9381c1d (h9_r1)     3                  lef 1b30415d940a  gds 031f08a0fc63
+  pvd11cc58b (h10_r0_p4) 0 NNfd (4x NNfu)   lef 1b30415d940a (view present) gds 031f08a0fc63
+  pvce76611c (h10_r1)    4                  lef 1b30415d940a  gds 031f08a0fc63
+  pv81a5dbf4 (h9_r2 clc9) 2                 lef 1b30415d940a  gds 031f08a0fc63
+  pv0713a75a (ref)       -                  lef 1b30415d940a  gds 031f08a0fc63
+  Reading (hub posts S81-COLUMNS-1222 + COLUMN-CORES.tsv): LEF 1b30415d940a is the 7446189f lineage ('MDRC base', the core with the M4.W.3 pin pillar). The tip-repaired 4bcf0ec3 core is LEF 63602bf2 / GDS 7c6e1636 (pin_eol_fix_views_1203). So NONE of the ten carries 4bcf0ec3 by its kit bytes; all ten (and P4 itself) carry the 7446189f lineage. What the kit does not record: the core ODB build the deck swaps in (COLUMN-CORES.tsv says 'core ODB build per master is NOT recorded in the kit'); S81-COLUMNS swaps 4bcf0ec3 into the DEF for p6Acand/p8A. Since 4bcf0ec3 has the same outline and pins, the pad ECO (new cells and wires in the column, not in the core) is the same either way; the core only changes the deck marker M4.W.3.
+  Therefore by your rule none of the six qualifies and I have NOT started any pad round. Decision for you: (1) run them anyway because the core in the deck is S81-COLUMNS's swap, not a property of the column (my reading), or (2) wait for S81-COLUMNS's per-column core table (a6d7d13d003c47dec). I prepare pv11b6518d now (read-only analysis, nothing launched).
