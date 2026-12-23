@@ -74,6 +74,7 @@ sys.path.insert(0, str(HERE))
 import post_edit_drc as PED  # noqa: E402
 import route_geom as G  # noqa: E402
 import route_prehook as RP  # noqa: E402
+import route_bind_need as RBN  # noqa: E402
 import route_rule as RULE  # noqa: E402
 
 SCHEMA = RULE.SCHEMA
@@ -89,14 +90,8 @@ UNBOUND = "route DRC record not bound to the final database"
 LOG_HASH = re.compile(r"^5_2_route\s+\.odb\s+\S+\s+\S+\s+([0-9a-f]{20})\s*$", re.M)
 LOG_TAIL = 65536
 DIGEST_FILES = ("route_digest.py", "route_geom.py")
-# GB to admit each session with, by 6_final.odb size in MB.  12-22 (COORD urgent, FLEET-FIX rightsize): the table above 300 MB used to ask for
-# 64 GB (<= 1 GB) and 128 GB (<= 2 GB) of iter0 and 64 GB of check_drc, which refused a 72 GB job for a 1094 MB database whose finished runs peaked at
-# 27-29 GB.  It now follows the measured whole-job peaks of `route_bind.py check` (61 finished runs on 7 hosts, /var/tmp/ot-heavy/peaks.tsv + admit.log,
-# peak 10 GB at 130 MB, 18 at 675 MB, 29 at 1.0 GB, 35 at 1.4 GB, 43.6 at 2.1 GB) with a margin of about 1.5x, and above 2000 MB it still scales
-# linearly with the size (68 GB at 2.1 GB, 120 GB at 3.6 GB), so a really large database keeps asking for a large floor.  Rows up to 300 MB are unchanged.
-NEED = ((30, dict(digest=2, check_drc=4, iter0=6)), (100, dict(digest=2, check_drc=24, iter0=16)),
-        (300, dict(digest=3, check_drc=28, iter0=32)), (1000, dict(digest=12, check_drc=32, iter0=44)),
-        (1500, dict(digest=18, check_drc=40, iter0=54)), (2000, dict(digest=24, check_drc=44, iter0=64)))
+# GB to admit each session with, by 6_final.odb size: the table and need_gb() live in route_bind_need.py (shared with ot-run's ot_mem_guard, 12-23).
+NEED = RBN.NEED
 TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py")      # an iteration-0 result is re-used only by the same code
 # highest layer any signal wire of the database uses (DEF NETS section), at least M3: the router iteration's top layer
 TOP_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{for(i=1;i<NF;i++)if(($i=="ROUTED"||$i=="NEW")&&$(i+1)~/^M[0-9]+$/)'
@@ -150,12 +145,7 @@ class Oom(RuntimeError):
         self.need = need
 
 
-def need_gb(kind, odb_bytes):
-    """GB a re-check session of this kind needs for a database of this size (table in the module doc)"""
-    for limit, row in NEED:
-        if odb_bytes <= limit * 1e6:
-            return row[kind]
-    return int(NEED[-1][1][kind] * odb_bytes / (NEED[-1][0] * 1e6) + 0.999)
+need_gb = RBN.need_gb
 
 
 def _hash(path, algo):
