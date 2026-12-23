@@ -112023,3 +112023,13 @@ intel3: ok
   4) Export: not before the database exists: earliest about 5-6 h from now if the tool may end it at iteration 20 (ESTIMATE), up to 35 h otherwise. k9 (overflow 0, polarity switch) is still in global route; if it enters detail route with a lower count it replaces k5 sooner.
 - OPS-LANE 13:09 PST trend: epyc10 scratch2 34499 MB (floor 50 GB), epyc14 scratch2 28980 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2026-12-23 13:09 PST QC-KRUN status: DONE with all my parts: clb036e152 (K +110.73/+6.08, merged DRC PASS counted cores, DEF diff only BLOCKAGES, reader-identical) and cled3c1d7b (K TT +117.83, hold 0; merged DRC PASS exact counted shas c69d4268f0d7 + 7 cland; used the archive DEF, odb-DEF reader compare running, result in ~20 min); hd_host_e merged DRC PASS (he_epc 1d9d8d2b865e + SRAM 32x64 empty-allowed), its K timing needs a kit (not buildable from the archive). So after cled3c1d7b the units whose timing+merged DRC from me are complete: clb036e152, cled3c1d7b (K hold 0 + PASS). Running: cl18eece69 + cl67389ecd (epyc13, odb-DEF, started ~20:20Z) and pvd2ec7769 (epyc8, started ~20:30Z): expected ends ~22:00-22:15Z. K timing runs (epyc10, started ~21:00Z): slw_sc_v3, slw_sc_v2, sle_sc_v1__cl7479a5ec, slw_sc_v1__cl63e5a7a2: ends ~22:15-23:00Z. Dropped (generated masters only, nothing running): sle_stm_v2__cl55be2264, slw_stm_v2__cl9beb65e6, sle_st_b_v1__pv7b7fafb4. pvdf8e5ca4, pv88773f93, clc6d66f5b, cl5ea486db, cla2a78701, clcc9d0155 fail hold (ECO owners). Next in my queue after slots free: cbx_q10__cl94a12200_h, cbf_q11, cbn_q01 x2, pvf82a6c28.
+- 2026-12-23 13:09 PST FLEET HOSTS TABLE 2026-12-23 13:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 167 / 1007 | 153 | 152.11 / 96 | ? / ? | -
+  epyc8 | 246 / 1007 | 64 | 116.05 / 96 | ? / ? | -
+  epyc9 | 249 / 1007 | 100 | 100.67 / 96 | ? / ? | -
+  epyc10 | 142 / 1007 | 33 | 101.62 / 96 | ? / ? | -
+  epyc13 | 434 / 1007 | 57 | 117.67 / 96 | ? / ? | -
+  epyc14 | 535 / 1007 | 28 | 36.87 / 96 | ? / ? | -
+  intel3 | 146 / 1007 | 74 | 167.69 / 112 | ? / ? | -
+  intel2 | 503 / 1007 | 64 | 63.52 / 112 | ? / ? | -
