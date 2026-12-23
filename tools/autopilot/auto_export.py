@@ -3855,8 +3855,19 @@ def stream_wanted(u, free_bytes):
 LIB_ZST = os.environ.get('OT_EXPORT_LIB_ZST', '1') != '0'      # COORD 12-23 (archive nearly full): NEW exports keep a view .lib as .lib.zst (OT_EXPORT_LIB_ZST=0 = the old plain write)
 
 
+DB_ZST = os.environ.get('OT_EXPORT_DB_ZST', '0') == '1'      # COORD 12-23 PR B: the routed database and its 6_final DEF/SPEF stored as .zst on AGIdock.  DEFAULT OFF: switched on only after PR A (the readers) is live
+DB_ZST_NAMES = ('6_final.odb', '6_final.def', '6_final.spef')
+
+
 def is_lib_name(n):
-    return os.path.basename(n).endswith('.lib') and not n.endswith('.lib.zst')
+    """a name that may be stored as <name>.zst on AGIdock (READ side: always known to agi_sha_check; the switches below gate only the write)"""
+    b = os.path.basename(n)
+    return (b.endswith('.lib') and not n.endswith('.lib.zst')) or b in DB_ZST_NAMES
+
+
+def zst_write_wanted(n):
+    b = os.path.basename(n)
+    return DB_ZST if b in DB_ZST_NAMES else (LIB_ZST and b.endswith('.lib'))
 
 
 def agi_sha_check(directory, shas, names):
@@ -3889,9 +3900,9 @@ def agi_zst_libs(part, final, shas, names):
     against the hub's sha of the PLAIN file, only then renamed; then the plain .lib of this .partial is removed).  A .lib that already sits in `final` stays plain (nothing to merge
     twice).  Best effort: a failure leaves the plain file, which is what the old code stored.  -> number of libs compressed"""
     n = 0
-    for f in names if LIB_ZST else ():      # OT_EXPORT_LIB_ZST gates only this WRITE; agi_sha_check always reads a .lib.zst
+    for f in names:      # OT_EXPORT_LIB_ZST / OT_EXPORT_DB_ZST gate only this WRITE (zst_write_wanted); agi_sha_check always reads a .zst
         h = (shas or {}).get(f)
-        if not (is_lib_name(f) and h):
+        if not (h and zst_write_wanted(f)):
             continue
         q, z, t, fin = shlex.quote(f), shlex.quote(f + '.zst'), shlex.quote(f + '.zst.tmp'), shlex.quote('%s/%s' % (final, f))
         fz = shlex.quote('%s/%s.zst' % (final, f))

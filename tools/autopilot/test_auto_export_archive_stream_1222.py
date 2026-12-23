@@ -240,3 +240,44 @@ def test_a_restream_does_not_leave_a_plain_lib_beside_the_stored_zst(tmp_path, m
     (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=b"other bytes" * 400, capture_output=True).stdout)    # a stored .zst of OTHER bytes is not trusted
     (part / LIB).write_text("other bytes" * 400)
     assert AE.agi_zst_libs(str(part), str(fin), {LIB: h}, [LIB]) == 0 and (part / LIB).is_file()
+
+
+# ---- PR B: OT_EXPORT_DB_ZST (default OFF) stores the database, DEF and SPEF as .zst; needs PR A (the readers) ------------------------------------------------------------------
+def test_db_zst_is_off_by_default(tmp_path, monkeypatch):
+    assert AE.DB_ZST is False
+    root, r = lib_pull(tmp_path, monkeypatch)
+    f = root / "d" / "u1"
+    assert (f / "6_final.odb").is_file() and (f / "6_final.def").is_file() and not list(f.glob("6_final.*.zst"))
+
+
+def test_db_zst_on_stores_odb_and_def_as_zst_and_the_receipt_reads_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "DB_ZST", True)
+    root, r = lib_pull(tmp_path, monkeypatch)
+    f = root / "d" / "u1"
+    assert (f / "6_final.odb.zst").is_file() and (f / "6_final.def.zst").is_file()
+    assert not (f / "6_final.odb").exists() and not (f / "6_final.def").exists() and not list(f.glob("*.tmp"))
+    assert (f / "signoff.json").is_file()                                       # small files stay plain
+    import subprocess
+    plain = subprocess.run(["zstd", "-dc", str(f / "6_final.odb.zst")], capture_output=True).stdout
+    assert plain == (tmp_path / "kit" / "base" / "6_final.odb").read_bytes()
+    rc = r["receipts"][-1]
+    assert rc["ok"], rc                                                         # archive_stream_receipt_ok (PR A) read the .zst: sha and size of the PLAIN database
+
+
+def test_db_zst_whose_roundtrip_fails_leaves_the_plain_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "DB_ZST", True)
+    root = agi_shim(tmp_path, monkeypatch)
+    part = root / "d" / "u1.partial"; part.mkdir(parents=True)
+    (part / "6_final.odb").write_bytes(b"x" * 100000)
+    assert AE.agi_zst_libs(str(part), str(root / "d" / "u1"), {"6_final.odb": "0" * 64}, ["6_final.odb"]) == 0
+    assert (part / "6_final.odb").is_file() and not (part / "6_final.odb.zst").exists()
+
+
+def test_db_zst_off_still_reads_a_stored_zst_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "DB_ZST", True)
+    root, r = lib_pull(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "DB_ZST", False)
+    names = ["6_final.odb", "6_final.def"]
+    import hashlib
+    shas = {n: hashlib.sha256((tmp_path / "kit" / "base" / n).read_bytes()).hexdigest() for n in names}
+    assert AE.agi_sha_check(str(root / "d" / "u1"), shas, names) == ""
