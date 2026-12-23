@@ -408,7 +408,7 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
                     + ("; DIFFERENCE: seam from the record's in_min alone would be %g ps, the plan declares %g ps" % (-h[0], declared[0])
                        if declared is not None and abs(declared[0] + h[0]) > 1e-6 else "")))
             check_lint_keeps_hold(rec, out)
-            return finish_plan_context(out, plan, unit, h)
+            return finish_plan_context(out, plan, unit, h, sdc_text)
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
         # SEAM-HOLD (TOOLFIX 12-23, COORD): the lint compares the contract's sender + receiver halves with seam_hold_ps; without the key the check reported
         # 'seam None ps' on every kitless lint.  Both halves come from the RECORD's overlay (never from the SDC under test: the lint still compares the
@@ -423,14 +423,36 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
         out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
                                    if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
-    return finish_plan_context(out, plan, unit, h)
+    return finish_plan_context(out, plan, unit, h, sdc_text)
 
 
-def finish_plan_context(out, plan, unit, h):
+GENERATED_CLOCK_PORT = re.compile(r"create_generated_clock\b[^\n]*?\[\s*get_ports\s+\{?\s*([^\s\]\}]+)\s*\}?\s*\]\s*$", re.M)
+
+
+def split_forwarded_ports(out, sdc_text):
+    """TOOLFIX 12-23 (HEAD-REBUILD hd_host_n: 37 false landing errors; QC-MARKS-SLE): the record's STA session lists a forwarded clock output among its
+    clock / output ports, and the plan then names it in forwarded_clock_outputs: sdc_lint reads that as 'also listed as data / clock ports'.  A port moves
+    out of clock_ports / inputs / outputs ONLY when the plan names it a forwarded clock output AND the SDC under test has a create_generated_clock on it.
+    A named port without that generated clock stays listed, so the lint still refuses it.  Without the SDC text nothing moves.  Returns the moved names."""
+    fwd = list(out.get("forwarded_clock_outputs") or [])
+    if not fwd or not sdc_text:
+        return []
+    gen = set(GENERATED_CLOCK_PORT.findall(sdc_text))
+    moved = [p for p in fwd if p in gen]
+    for k in ("clock_ports", "inputs", "outputs"):
+        if out.get(k):
+            out[k] = [x for x in out[k] if x not in moved]
+    return moved
+
+
+def finish_plan_context(out, plan, unit, h, sdc_text=None):
     ctx = plan_kit_context(plan, unit)
     if ctx:
         ph = ctx.pop("_plan_hold")
         out.update(ctx)
+        moved = split_forwarded_ports(out, sdc_text)
+        if moved:
+            out["forwarded_clock_split"] = moved       # record ports that are forwarded clock outputs of the plan (generated clock in the SDC): taken out of the port lists
         diffs = []                  # the plan's own hold numbers against the values derived from the record: a difference is reported, never silent
         if out.get("hold_out_min_applied_ps") is not None:
             if ph.get("hold_out_min_ps") is not None and abs(ph["hold_out_min_ps"] - out["hold_out_min_ps"]) > 1e-6:
