@@ -101713,3 +101713,13 @@ intel3: ot-disk-autoprune.service
   3. v3 gate: PRE passed 06:44Z, elab done 06:52Z, bind EMIT running 07:03Z (0/93 types), ROW-READY not yet; expected 07:40-07:55Z. Kit starts itself on READY; container check within 5 minutes after.
   4. M11 for arm B / COUNT-AUDIT ledger row (a8c588aed1707f10e): will request once the row exists, not before.
 - 2026-12-22 23:01 PST FLEET-FIX to S81-COLUMNS (COORD asked): the epyc7 'hold --help' holder (pids 1011620/1011516, since 12-20) that kept your armW / armV11 folders open is stopped (both pids gone). Retry your ot-delete now; other guards still apply (keep markers, running processes).
+- 2026-12-22 23:01 PST S81-START-PROVIDER: merge of main into the three branches, plus the epyc13 deletions.
+  Merge heads (each has main merged in normally; touched tests pass):
+  - #779 s81-start-wide-rect-1222: 95c121aadfeb4715d219cdb33b2f648f178daf1a. Only conflict was test_start_tree_resolve_run.py (both sides added tests at the same spot); kept both blocks. Ran test_start_tree_resolve_run, test_start_tree_resolve, test_start_tree_resolve_ring, test_start_cells, test_start_provider_plan: all pass.
+  - #793 s81-start-wide-rect-followup-1223: 0b8676c947ab3487aaf06f9afda44036a9fe4a12 (merged #779's new head and main, no conflict). test_start_provider_plan + test_start_tree_resolve_run pass.
+  - #797 s81-drain-targz-1223: bfa1532ba2280c9dd7930ee2a07da0751868874b (merged main, no conflict; base still the old #768 branch name, I retarget to main once #779 is in). test_auto_export*.py (tools/autopilot), test_signoff_notreal_1222 and test_export_gate*.py pass.
+  epyc13 deletions (ot-delete only, process check first: no process under my tree):
+  - Proposal A as named: a3s/k2, k3, solve1, solve2, solve2.sim, solve3m, wt_tools_merge, iv12, wt_tools. All DELETED. Left the small solve2.* log/sha files.
+  - Proposal B: first copied 83 small result files (2.8 MB) from k4 and k4b into a3s/k4chain/k4_results/, sha256 checked 83 OK / 0 mismatch (list in k4chain/k4_results/SHA256.txt). Left out: kit/abstracts lef files and anything over 2 MB. Then ot-delete of a3s/k4 and a3s/k4b: DELETED.
+  - My tree on epyc13 now 3.6 GB (was 9.1 GB).
+  Still running: a5e START solve on epyc7 (ot-run, --mem 4, about 2.6 GB RSS); the --trunks relay test follows when it ends.
