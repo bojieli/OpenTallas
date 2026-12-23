@@ -1975,3 +1975,36 @@
   Two 60 s samples of /proc/<pid>/io on epyc7: (1) 23:06:47 sum write_bytes 152 MB/s, free 73.73->72.77. ALL of it one burst: pid 2489812 = ot-run client of S81-COL-STAGE2 col_h9_r1__t1__cl49d7a23e__pv0a45e191 (eco2 stage copy, ssh child, log only now), over before 23:08. (2) 23:09 sum 3.8 MB/s, free 75.08->77.28: DIE-KV/h7 row_gate (pid 2432463, scratch3 cwd) 3.5 MB/s, QC-PIPE-RTL rel_on bind.py 0.3 MB/s. No other writer above 0.1 MB/s.
   The hd_lep0N route (HEAD-LEP0N, openroad pid 811841, 13 h 55 min, 16 threads, ot-heavy-exit 656193) writes nothing now (io not readable as ubuntu inside its container; no file in its folder changed in the sample). I am asking HEAD-LEP0N where 5_2_route.odb goes and how large.
   Pattern: epyc7 free space moves in jumps (copies of 100+ GB from ot-run staging of S81-COL-STAGE2 eco2 runs, 4 such waiters queued: col_h10_r2, col_h9_r1, col_h9_r0_p3, col_h9_r2). Ask S81-COL-STAGE2 (abd55bd53c4b8569b) to stage on epyc10/epyc14 instead -- done by SendMessage below. No job ended or paused.
+- 2026-12-23 15:11 PST FLEET-FIX ALARM epyc13 scratch2 free 57.7 GB (<= 58 GB, hard line 50). Top writers over 20 s:
+  scratch2 free 57.66 -> 57.09 GB over 20 s
+  sum write_bytes MB/s 6.2 ; sum wchar MB/s 5.7
+  2.8 MB/s disk(write_bytes)     2.7 MB/s wchar pid 2863341 [D] cwd=/OpenROAD-flow-scripts :: /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -python -no_init -exit /w/trim_fixed.py 
+  1.1 MB/s disk(write_bytes)     0.9 MB/s wchar pid 2753771 [D] cwd=/OpenROAD-flow-scripts :: /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -python -no_init -exit /w/route_digest.py 
+  1.0 MB/s disk(write_bytes)     0.7 MB/s wchar pid 1911912 [D] cwd=/OpenROAD-flow-scripts :: /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -python -no_init -exit /w/route_digest.py 
+  1.0 MB/s disk(write_bytes)     0.7 MB/s wchar pid 2608346 [D] cwd=/OpenROAD-flow-scripts :: /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -python -no_init -exit /w/route_digest.py 
+  0.3 MB/s disk(write_bytes)     0.0 MB/s wchar pid 1053376 [S] cwd=/srv/opentallas-scratch2/claude/QC-MARKS-SLW/so/slw_hc2__cla3497502__cl16607c7a :: /usr/bin/docker run --memory-swap=52g --label=ot.tag=otrun-tolerant-swine-2846237-63670878 --label=ot.unit=oth-ubuntu-1041835-1798063672 --oom-score-adj=500 --cpu-shares=
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 2647970 [S] cwd=/srv/opentallas-scratch3/claude/rt-data/f112c2f53972 :: /usr/bin/docker run --memory-swap=50g --label=ot.tag=otrun-mighty-parakeet-2509601-58042622 --label=ot.unit=oth-ubuntu-2511457-1798058043 --oom-score-adj=500 --cpu-shares
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 150061 [S] cwd=/srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit30 :: /usr/bin/docker run --memory-swap=18g --label=ot.tag=otrun-mighty-parakeet-133260-61957023 --label=ot.unit=oth-ubuntu-136510-1798061957 --oom-score-adj=500 --rm --name dp
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 124824 [S] cwd=/srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit :: /usr/bin/docker run --memory-swap=18g --label=ot.tag=otrun-mighty-parakeet-106111-61901817 --label=ot.unit=oth-ubuntu-110597-1798061902 --oom-score-adj=500 --rm --name dp
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 4013543 [S] cwd=/ :: /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_input_holder.py hold 
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 2647958 [S] cwd=/srv/opentallas-scratch3/claude/rt-data/f112c2f53972 :: /usr/bin/docker run --memory-swap=50g --label=ot.tag=otrun-mighty-parakeet-2509601-58042622 --label=ot.uni
+  Running ot-heavy jobs (pid, elapsed, command; progress is the owner's to say):
+  110597    01:33:17 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit/cbf_q00_s2 grt 18 16
+  111554    01:33:15 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit/cbf_q00_s2 grt 18 16
+  136510    01:32:21 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit30/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit30/cbf_q00_s2 place
+  137263    01:32:19 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit30/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit30/cbf_q00_s2 place
+  142925    01:32:10 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit40/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit40/cbf_q00_s2 place
+  144290    01:32:07 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit40/run_kit.sh /srv/opentallas-scratch2/claude/QC-PIPE-RTL/armL/kit40/cbf_q00_s2 place
+  205352    04:18:08 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c docker run --rm --memory=64g -e HUID=1000 -e HGID=1000 --name m11hi-nr34-t5a -e OT_S1=1 -e OT_KIT_IR=defer -e OT_LAYOUT_RENDER=0 -e OT
+  205843    04:18:07 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c docker run --rm --memory=64g -e HUID=1000 -e HGID=1000 --name m11hi-nr34-t5a -e OT_S1=1 -e OT_KIT_IR=defer -e OT_LAYOUT_RENDER=0 -e OT
+  356548    01:26:20 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /tmp/slw_eco2c_cc.sh
+  358187    01:26:18 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /tmp/slw_eco2c_cc.sh
+  574235    01:18:48 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  575222    01:18:46 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  608078    01:17:54 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl8f84514c OT_EXPORT_KIND=t python3 -I /srv/opentallas-scratch2/c
+  608458    01:17:52 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl8f84514c OT_EXPORT_KIND=t python3 -I /srv/opentallas-scratch2/c
+  612060    03:59:25 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/run_kit_trial.sh /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9 phy_bridge__8_12 rou
+  612300    03:59:23 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/run_kit_trial.sh /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9 phy_bridge__8_12 rou
+  661505    01:15:57 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl8f84514c OT_EXPORT_KIND=t python3 -I /srv/opentallas-scratch2/c
+  724600    01:13:30 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl
+  Nothing ended; waiting for your answer.
