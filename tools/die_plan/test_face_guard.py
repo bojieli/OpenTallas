@@ -581,8 +581,11 @@ def test_sdc_clock_exports_parse():
     (f" BUFx2{_X} b (.A(clk_t3), .Y(fclk_out_o));", (), False),                       # undeclared: feedthrough
     (f" BUFx2{_X} b (.A(clk), .Y(fclk_out_o));", [("fclk_out_o", "clk_t3")], False),   # wrong source (old RTL)
     (f" INVx2{_X} i0 (.A(clk_t3), .Y(fclk_out_o));", [("fclk_out_o", "clk_t3")], False),  # inverted
-    (f" BUFx2{_X} b (.A(clk_t3), .Y(n)); BUFx2{_X} c (.A(n), .Y(fclk_out_o)); BUFx2{_X} l (.A(n), .Y(z));",
-     [("fclk_out_o", "clk_t3")], False),                                                # chain net shared
+    # chain net shared with a LIVE branch (a buffer into a flop D); a buffer whose output reaches nothing is a dead CTS
+    # branch / dummy and no longer counts (dead_cts_skeleton below)
+    (f" BUFx2{_X} b (.A(clk_t3), .Y(n)); BUFx2{_X} c (.A(n), .Y(fclk_out_o)); BUFx2{_X} l (.A(n), .Y(z)); "
+     f"DFFHQNx1{_X} fz (.CLK(clk), .D(z), .QN(zq));",
+     [("fclk_out_o", "clk_t3")], False),
     (f" AND2x2{_X} a (.A(clk_t3), .B(clk), .Y(fclk_out_o));", [("fclk_out_o", "clk_t3")], False),  # logic
 ])
 def test_clock_export_contract(body, exports, ok):
@@ -1909,6 +1912,24 @@ def test_cts_swapped_slot_still_fails():
     ("side_clock_dummy", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
      "BUFx2{X} clkload0 (.A(n));", True),
     ("dummy_on_terminal_only_net", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} clkload0 (.A(n));", True),
+    # post-CTS dead branch: root + two leaf buffers with no load (a tap that only forwards the clock), next to the real flops
+    ("dead_cts_skeleton", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
+     "BUFx2{X} r0 (.A(n), .Y(m0)); BUFx2{X} l1 (.A(m0), .Y(m1)); BUFx2{X} l2 (.A(m0), .Y(m2));", True),
+    # a latch CLK on the CTS tree is a clock sink (cl622: DLLx1 under clk_t2); its D / Q side is not on the tree
+    ("latch_clock_sink", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
+     "DFFHQNx1{X} f3 (.CLK(m), .D(a), .QN(q3)); DLLx1{X} lt (.CLK(m), .D(q3), .Q(lq));", True),
+    ("latch_data_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
+     "DFFHQNx1{X} f3 (.CLK(m), .D(a), .QN(q3)); DLLx1{X} lt (.CLK(clk), .D(m), .Q(lq));", False),
+    # a dummy load alone on a clock-rooted leaf net (its flops were all moved away by CTS) is a dead branch too
+    ("lone_dummy_on_clock_leaf", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
+     "BUFx2{X} r0 (.A(n), .Y(m0)); BUFx2{X} clkload0 (.A(m0));", True),
+    ("lone_dummy_on_data_leaf", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
+     "BUFx2{X} r0 (.A(a), .Y(m0)); BUFx2{X} clkload0 (.A(m0)); BUFx2{X} s (.A(n), .Y(m1)); DFFHQNx1{X} f4 (.CLK(clk), .D(m1), .QN(q4));", False),
+    # the same skeleton does not excuse a data load on the tap net, nor a live (loaded) leaf that drives data
+    ("dead_cts_skeleton_plus_data_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(clk), .D(n), .QN(q3)); "
+     "BUFx2{X} r0 (.A(n), .Y(m0)); BUFx2{X} l1 (.A(m0), .Y(m1)); BUFx2{X} l2 (.A(m0), .Y(m2));", False),
+    ("dead_cts_skeleton_live_data_leaf", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
+     "BUFx2{X} r0 (.A(n), .Y(m0)); BUFx2{X} l1 (.A(m0), .Y(m1)); DFFHQNx1{X} f4 (.CLK(clk), .D(m1), .QN(q4));", False),
     ("side_data_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(clk), .D(n), .QN(q3));", False),
     ("side_buffer_into_data", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
      "DFFHQNx1{X} f3 (.CLK(clk), .D(m), .QN(q3)); DFFHQNx1{X} f4 (.CLK(n), .D(a), .QN(q4));", False),
@@ -1922,7 +1943,7 @@ def test_clock_export_follows_cts_side_branches(name, body, ok):
     if not ok:
         assert "clock_export" in r["fail_counts"]
     off = face_guard.guard(_exp_net(body.replace("{X}", _X)), "top", exports=[("fclk_out_o", "clk_t3")], collapse_clock_tree=False)
-    if name in ("side_cts_buffer_tree", "side_clock_dummy", "dummy_on_terminal_only_net"):
+    if name in ("side_cts_buffer_tree", "side_clock_dummy", "dummy_on_terminal_only_net", "dead_cts_skeleton", "latch_clock_sink", "lone_dummy_on_clock_leaf"):
         assert "clock_export" in off["fail_counts"], (name, "collapse is what makes this pass")
 
 

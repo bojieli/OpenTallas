@@ -357,7 +357,10 @@ def _is_noninv_buf(master):
 
 
 def _is_clock_pin(master, pin):
-    return (is_ff(master) and pin in ("CLK", "C", "CK")) or (master.upper().startswith("ICG") and pin == "CLK")
+    # 12-23: a latch's CLK is a clock sink like a flop's (cbn_q00__cl622f65d2: DLLx1 on the clk_t2 CTS tree kept the tree
+    # from collapsing, so the exported tap failed clock_export)
+    return ((is_ff(master) or bool(LATCH_LOW_RE.match(master) or LATCH_HIGH_RE.match(master))) and pin in ("CLK", "C", "CK")) \
+        or (master.upper().startswith("ICG") and pin == "CLK")
 
 
 def _is_inv(master):
@@ -390,7 +393,7 @@ def collapse_clock_buffers(F, export_roots=()):
         return None
 
     def clk_load(ci, p, m):
-        return (is_ff(m) and p in ("CLK", "C", "CK")) or (m.upper().startswith("ICG") and p == "CLK")
+        return _is_clock_pin(m, p)
 
     while True:
         drivers, loads = defaultdict(int), defaultdict(list)
@@ -416,15 +419,32 @@ def collapse_clock_buffers(F, export_roots=()):
 
         # CTS load-balancing dummies (OpenROAD clkload cells): a buffer/inverter whose output is unconnected, hung on a net
         # that clocks flops.  It influences nothing; dropped so it does not count as a non-clock load of the tree.
+        # 12-23 (cbn_q00__cl622f65d2, tap clk_t2): also a dead CTS branch - a buffer with no load at all on a net whose other
+        # loads are only clock pins, clock buffers or export terminals (CTS built a root + leaf buffers for a tap that
+        # only forwards the clock); dropping it leaves its parent unloaded, which the next round drops in turn.
         def clocky(ci, rin):
             """the net a dummy hangs on is a clock net: besides the dummy it feeds clock pins, collapsible clock buffers
             or export terminals, and nothing else"""
             others = [l for l in loads[rin] if l[0] != ci]
-            return bool(others) and all(clk_load(*l) or l[0] in cand or l[0] in term for l in others)
+            return (bool(others) or clock_rooted(rin)) and all(clk_load(*l) or l[0] in cand or l[0] in term for l in others)
+
+        clk_roots = {F.find(x) for x in F.top_port_bits if re.fullmatch(r"clk(_t[0-9]+|_c[0-9]+)?", x)}
+        buf_of = {rout: ci for ci, (rin, rout) in cand.items()}
+
+        def clock_rooted(net):
+            """the net is a clock input port's net or hangs on one through non-inverting buffers only (never a data chain)"""
+            seen_ = set()
+            while net not in clk_roots:
+                cj = buf_of.get(net)
+                if cj is None or cj in seen_:
+                    return False
+                seen_.add(cj)
+                net = cand[cj][0]
+            return True
 
         dummies = {ci for ci, (rin, rout) in list(cand.items()) + list(invs.items())
                    if rout not in ports and drivers[rout] == 1 and not loads.get(rout)
-                   and any(clk_load(*l) for l in loads[rin])}
+                   and (any(clk_load(*l) for l in loads[rin]) or (clock_rooted(rin) and clocky(ci, rin)))}
         for ci, (m, path, pp) in enumerate(F.cells):       # clkload cells: no output pin connected at all
             if ci in gone or ci in dummies or not (_is_noninv_buf(m) or _is_inv(m)):
                 continue
