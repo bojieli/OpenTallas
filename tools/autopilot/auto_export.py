@@ -519,6 +519,55 @@ def codex_lift_export_err(u, osha, lift=None):
     return ''
 
 
+NOTREAL_TSV = os.environ.get('OT_NOTREAL_MASTER_TSV', os.path.join(os.path.expanduser('~'), 'coord/lanes/NOTREAL-MASTER.tsv'))
+
+
+def notreal_err(u, hs):
+    """NOTREAL-GATE 12-22 (COORD, review of #768): the host probe read every exported file's own bytes (hash mode, third value = the OT_NOTREAL_* master
+    names in it).  -> None, or the mark text when ANY file of the unit (database, netlist, display files) holds such a master, or was not scanned
+    (fail closed).  Every die, every tier, counted or not: no exemption, no environment opt-out (export_gate.notreal_mark)."""
+    names, unscanned = {}, []
+    for d, f in list(u.get('files') or ()) + list(u.get('display') or ()):
+        v = hs.get(os.path.join(d, f))
+        if not v or v[0] is None:
+            continue                       # unreadable files are handled by unreadable() / the display drop
+        if len(v) < 3 or not isinstance(v[2], list):
+            return EG.notreal_mark(None)
+        real = [m for m in v[2] if not m.startswith('UNSCANNED:')]
+        if real:
+            names[f] = real
+        # COORD 12-23: the database itself is never compressed; a kit tarball must be readable as a stream; other compressed files are not refused
+        if f == '6_final.odb' and 'UNSCANNED:compressed' in v[2]:
+            unscanned.append('%s is compressed' % f)
+        if 'UNSCANNED:tar-unreadable' in v[2]:
+            unscanned.append('%s is an unreadable tarball' % f)
+    if unscanned:
+        return 'NOTREAL-NOT-SCANNED ' + '; '.join(sorted(unscanned))
+    return EG.notreal_mark(sorted({m for ms in names.values() for m in ms})) if names else None
+
+
+def notreal_refuse(L, u, hs, list_only=False, tsv=None, now=None):
+    """True = the unit is refused (ledger state err, one row in lanes/NOTREAL-MASTER.tsv for the tally's second line); False = clean"""
+    why = notreal_err(u, hs)
+    if not why:
+        return False
+    key = '%s:%s' % (u.get('host'), u.get('odb'))
+    odb = next((hs.get(os.path.join(d, f)) for d, f in u.get('files') or () if f == '6_final.odb'), None)
+    osha = odb[0] if odb else None
+    say('NOTREAL-GATE %s: %s; not exported' % (u.get('odb'), why))
+    if not list_only:
+        L['units'][key] = dict(state='err', err=why, odb_sha=osha, signoff=u.get('signoff'), at=time.time() if now is None else now,
+                               tries=3)               # tries 3: not retried until the database changes (a new database is a new key / sha)
+        path = tsv or NOTREAL_TSV
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'a') as fh:
+                fh.write('%s\t%s\t%s\t%s\t%s\n' % (time.strftime('%FT%TZ', time.gmtime()), u.get('host'), u.get('odb'), osha or '-', why.replace('\t', ' ')[:200]))
+        except OSError as e:
+            say('NOTREAL-GATE: could not append %s: %s' % (path, e))
+    return True
+
+
 def signed_drc_gate(u, osha, die, final_v_sha=None):
     """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
     database sha, real = 0, and no recorded netlist identity that differs from the exported database (export_gate.gate).  -> None or the mark
@@ -1132,14 +1181,40 @@ def checked_grt_layer(inp, odb, why=None):
         return no('config.mk / run_kit.sh differ from the compared run or are newer than its log')
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
+NR_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+def comp_magic(h):
+    # gzip / zstd / xz / zip, and bzip2 only with its full block header (a plain file starting with BZh is not bzip2)
+    return (h[:3] == b"\x1f\x8b\x08" or h[:4] == b"\x28\xb5\x2f\xfd" or h[:6] == b"\xfd7zXZ\x00" or h[:4] == b"PK\x03\x04"
+            or (h[:3] == b"BZh" and len(h) >= 10 and h[3:4] in b"123456789" and h[4:10] == b"1AY&SY"))
 def sha(p, cache):
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
-    if k not in cache:
-        h = hashlib.sha256()
+    # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value).
+    # COORD 12-23: a .tar.gz / .tgz (stage2_kit.tar.gz travels with every kit export) is read as a STREAM: member names and the bytes of every member are scanned;
+    # an unreadable tarball is the pseudo-name UNSCANNED:tar-unreadable; any other compressed file is UNSCANNED:compressed (the drain refuses it only as the database)
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR2"
+    if k not in cache or kn not in cache:
+        h = hashlib.sha256(); found = set(); tail = b""; first = b""
         with open(p, "rb") as f:
-            for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
-        cache[k] = h.hexdigest()
-    return cache[k], st.st_size
+            for b in iter(lambda: f.read(1 << 22), b""):
+                if not first: first = b[:16]
+                h.update(b); w = tail + b; found.update(m.group(0).decode() for m in NR_RX.finditer(w)); tail = w[-160:]
+        if p.endswith((".tar.gz", ".tgz")):
+            import tarfile
+            try:
+                with tarfile.open(p, "r|gz") as tf:
+                    for m in tf:
+                        found.update(x.group(0).decode() for x in NR_RX.finditer(m.name.encode()))
+                        ef = tf.extractfile(m) if m.isfile() else None
+                        t2 = b""
+                        while ef is not None:
+                            b = ef.read(1 << 22)
+                            if not b: break
+                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w)); t2 = w[-160:]
+            except Exception:
+                found.add("UNSCANNED:tar-unreadable")
+        elif comp_magic(first):
+            found.add("UNSCANNED:compressed")
+        cache[k] = h.hexdigest(); cache[kn] = sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+    return cache[k], st.st_size, cache[kn]
 if mode == "spool" and CODEX_LIFT_HUB:
     write_host_lift(CODEX_LIFT)      # EXPORT-NOW 12-15: the hook on this host sees the hub's Codex lift (refreshed with every spool read)
 if mode == "spool":
@@ -1439,13 +1514,31 @@ def superseded_records(L, u, osha, rows):
     if u.get('verdict') != 'SIGNED':
         return stronger_evidence_supersedes(L, u, osha, rows)
     mine = [r for r in rows or () if r[7] == osha]
-    if not mine or any(r[3] == rec for r in mine) or not all(row_not_signed(r) for r in mine):
+    if not mine or any(r[3] == rec for r in mine):
         return None
+    if not all(row_not_signed(r) for r in mine) and not new_measured_result(u, mine):
+        return None            # SIGNED / legacy rows of this database exist: only a record with its OWN measured result (below) is a new export
     for x in L['units'].values():
         if isinstance(x, dict) and x.get('odb_sha') == osha and (
                 rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done'))):
             return None
     return sorted({r[3] for r in mine if r[3]}) or ['-']
+
+
+def new_measured_result(u, rows):
+    """COORD 12-22 (COUNT-AUDIT, S81 ba0: db 97866b7d4f8e indexed since 11-17, new record b80f6e817266 consumed with no INDEX row): the export key is RECORD sha + DATABASE sha.  A SIGNED
+    record whose record id is in no row of an indexed database is a new export, unless an indexed row of that database carries the SAME measured TT and FF (the equivalent-copy path,
+    claim_equivalent_record, still applies).  A candidate without figures, or rows without figures (legacy), cannot prove equivalence: then the record is exported."""
+    tt, ff = _num(u.get('tt')), _num(u.get('ff'))
+    if tt is None or ff is None:
+        return False
+    if any('TIER-ROUTED' in (r[11] if len(r) > 11 else '') for r in rows):
+        return False           # a ROUTED (not signed off) archive row is replaced only by the regate rule with its drc_truth receipts, never by this one
+    for r in rows:
+        itt, iff = indexed_tt_ff(r)
+        if None not in (itt, iff) and abs(itt - tt) <= 1e-6 and abs(iff - ff) <= 1e-6:
+            return False
+    return True
 
 
 def stronger_evidence_supersedes(L, u, osha, rows):
@@ -1705,6 +1798,7 @@ def save_ledger(L):
     os.replace(tmp, os.path.join(STATE, 'pending_rtx.json'))
 
 
+STREAM_STATUS = 'ARCHIVED-STREAM'   # full copy streamed to AGIdock, NO local copy: rtx_db empty (COORD PR-REVIEW-2 12-22)
 SPLIT_STATUS = 'RTX-FULL-AGI-META'   # full record on rtx-pro, metadata + display on AGIdock (OWNER export split 11-18)
 
 
@@ -1712,11 +1806,12 @@ def index_row(u):
     """one INDEX row, the same on both stores.  Split units: db (the AGIdock DB column) is empty, pack = display dir."""
     k = '%s/%s' % (u['die'], u['unit'])
     meta = '%s/%s/signoff.json' % (AGI_ROOT, k)
-    split = u.get('state') == 'meta' or u.get('mode') == 'host'
+    split = (u.get('state') == 'meta' or u.get('mode') == 'host') and not u.get('archive_stream')     # a streamed unit has its FULL copy on AGIdock: the old 'agi' row
     db = '' if split else '%s/%s/6_final.odb' % (AGI_ROOT, k)
     pack = '%s/display' % k if split and u.get('display') else ''
-    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '%s/%s/6_final.odb' % (RTX_ROOT, k),
-                      str(u['odb_size']), u['odb_sha'], pack, meta, SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
+    streamed = bool(u.get('archive_stream'))
+    return '\t'.join([u['die'], u['element'], u['kind'], u['record'], db, '' if streamed else '%s/%s/6_final.odb' % (RTX_ROOT, k),
+                      str(u['odb_size']), u['odb_sha'], pack, meta, STREAM_STATUS if streamed else SPLIT_STATUS if split else 'ARCHIVED-BOTH', u['src']]) + '\n'
 
 
 def lec_index_row(u):
@@ -2247,7 +2342,12 @@ def finish(L, have):
                 say('receipt for superseding unit %s/%s ignored: the rtx-pro pull does not know the record rule yet' % (u['die'], u['unit']))
             elif u and u.get('state') == 'done' and d.get('ok') and ('bulk_done' in d or 'bulk_left' in d or 'bulk_lost' in d):
                 apply_bulk_receipt(u, d)                          # TOOLFIX-K: the bulk of an already indexed unit finished / continues / is lost
+            elif u and u.get('state') in ('agi', 'meta') and d.get('ok') and d.get('archive_stream') and not archive_stream_receipt_ok(u, d):
+                u['rtx_err'] = 'archive_stream receipt not confirmed on AGIdock (sha/size/path)'
+                say('archive_stream receipt NOT confirmed', u['die'], u['unit'])
             elif u and u.get('state') in ('agi', 'meta') and d.get('ok'):
+                if d.get('archive_stream'):
+                    u['archive_stream'] = True
                 try:
                     if (append_agi_index(index_row(u), u['odb_sha'], u['record'], die=u['die']) if u.get('superseded_die')
                             else append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None)):
@@ -2256,7 +2356,7 @@ def finish(L, have):
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
                     failed = True
                     continue
-                u['how_stored'] = SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
+                u['how_stored'] = STREAM_STATUS if u.get('archive_stream') else SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 apply_bulk_receipt(u, d, count=False)               # the receipt that made the row: the first pass starts, it is not a failed pass
                 done.append(u)
@@ -2825,6 +2925,7 @@ ARCHIVE_REVERIFY_S = float(os.environ.get('OT_ARCHIVE_REVERIFY_H', 168)) * 3600
 ARCHIVE_VERIFY_BUDGET_S = float(os.environ.get('OT_ARCHIVE_VERIFY_BUDGET_S', 120))     # AGIdock hashing per drain (the cache carries it over)
 RTX_VERIFY_BUDGET_S = float(os.environ.get('OT_RTX_VERIFY_BUDGET_S', 600))             # rtx-pro hashing per rtx-pull
 RTX_REPORT_MAX_AGE_H = float(os.environ.get('OT_RTX_REPORT_MAX_AGE_H', 12))
+ARCHIVED_KEEP_MAX_H = float(os.environ.get('OT_ARCHIVE_KEEP_MAX_H', 2))  # TOOLFIX 12-23 (COORD, PR-REVIEW-2 #853): a failed rebuild keeps the last VERIFIED list at most this long (a database that left the archive stays 'archived' for no longer)
 ARCHIVED_ROW_MAX_AGE_H = 12.0  # = ot_delete_guard.ARCHIVED_MAX_AGE_H default: a row whose file was last seen longer ago is not listed
 AGI_VERIFY_CACHE = '~/.local/state/ot-archive-verify/sha_cache.json'
 ARCHIVED_HEADER = '# archived-bytes-verified'
@@ -2863,14 +2964,15 @@ def bytes_check(path, size, want, cache, now, reverify_s, deadline):
     (size equal, content differs) or pending (would need a hash after `deadline`).  The sha is cached per (path, inode, ctime_ns, size, mtime_ns): a
     file replaced in place or by rename, even with its size and mtime kept (cp -p, rsync -a), is hashed again.  An entry is reused for a window in
     [0.5, 1] x reverify_s fixed per key (staggered expiry); one hashed in the future is never reused.  Self-contained: shipped to AGIdock."""
-    import hashlib, os, stat, time
+    import hashlib, os, stat, subprocess, time
     try:
         st = os.lstat(path)
     except OSError:
         return ['missing', None]
     if not stat.S_ISREG(st.st_mode):
         return ['missing', None]
-    if st.st_size != int(size):
+    zst = path.endswith('.zst')       # DB-ZST: a stored <name>.zst counts for <name>: its DECOMPRESSED size and sha256 are compared (never the compressed bytes)
+    if not zst and st.st_size != int(size):
         return ['size', None]
     key = '%s|%d|%d|%d|%d' % (path, st.st_ino, st.st_ctime_ns, st.st_size, st.st_mtime_ns)
     win = reverify_s * (0.5 + 0.5 * int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) / 0xffffffff)
@@ -2879,10 +2981,19 @@ def bytes_check(path, size, want, cache, now, reverify_s, deadline):
         if time.time() > deadline:
             return ['pending', None]
         h = hashlib.sha256()
+        n = 0
         try:
-            with open(path, 'rb') as f:
-                for b in iter(lambda: f.read(8 << 20), b''):
+            if zst:
+                pr = subprocess.Popen(['zstd', '-dc', '--', path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                for b in iter(lambda: pr.stdout.read(8 << 20), b''):
                     h.update(b)
+                    n += len(b)
+                if pr.wait() != 0 or n != int(size):
+                    return ['sha', None]            # a broken or truncated .zst is a mismatch, never 'missing' and never ok
+            else:
+                with open(path, 'rb') as f:
+                    for b in iter(lambda: f.read(8 << 20), b''):
+                        h.update(b)
         except OSError:
             return ['missing', None]
         c = cache[key] = [h.hexdigest(), now]
@@ -2923,8 +3034,16 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
     cache = bytes_cache_load(cache_path)
     out = []
     for sha, size, hints in searches:
-        cands = by_size.get(int(size), [])
+        cands = list(by_size.get(int(size), []))
         hs = set(hints or ())
+        for h_ in sorted(hs):                  # DB-ZST: the INDEX db path, stored as <path>.zst (its size is the compressed one, so the size walk cannot find it)
+            if h_.endswith('.zst') or h_ + '.zst' in cands:
+                continue
+            try:
+                if stat.S_ISREG(os.lstat(h_ + '.zst').st_mode):
+                    cands.append(h_ + '.zst'); hs.add(h_ + '.zst')
+            except OSError:
+                pass
         cands = sorted(cands, key=lambda p: (p not in hs, sha[:10] not in p, p))
         res = [sha, 'none' if not cands else 'sha', None, None]
         for p in cands:
@@ -2940,6 +3059,8 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
 
 
 AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_RECHECK_TIMEOUT_S = float(os.environ.get('OT_AGI_RECHECK_TIMEOUT_S', 300))
+AGI_EXTRA_S = float(os.environ.get('OT_AGI_LOOKUP_EXTRA_S', 1800))            # TOOLFIX 12-22: the walk of the archive root may take this long on top of the hash budget (was 900)
 AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
 
 
@@ -2964,9 +3085,9 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
     # a first attempt that used the whole timeout is not retried.
     t_start = time.time()
-    deadline = t_start + budget_s + 900 + AGI_RETRY_S
+    deadline = t_start + budget_s + AGI_EXTRA_S + AGI_RETRY_S
     for attempt in (1, 2):
-        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        left = deadline - time.time() if attempt == 2 else budget_s + AGI_EXTRA_S
         if attempt == 2 and left < AGI_MIN_RETRY_S:
             break
         try:
@@ -2987,6 +3108,54 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
         raise RuntimeError('AGIdock archive lookup: malformed answer')
     return res
+
+
+AGI_RECHECK_DRIVER = '''
+import json, os, sys
+d = json.load(sys.stdin)
+json.dump(verify_bytes(d["items"], os.path.expanduser(d["cache"]), 0, d["reverify"]), sys.stdout)
+'''
+
+
+def agidock_recheck(searches, prev, runner=None):
+    """TOOLFIX 12-22, the fallback when the full lookup (agidock_lookup) failed: no walk of the archive root and no new hash.  prev {sha: [(path, size)]} are the
+    rows of the last VERIFIED list; each is looked at on AGIdock with the SAME bytes_check as the full lookup, budget 0: ok only when the file is still there,
+    its size equal and its sha cache entry (keyed by path, inode, ctime_ns, size, mtime_ns, inside the re-verify window) says the wanted sha, i.e. the file is
+    unchanged since a hash.  A file that changed, moved or whose cache entry expired is 'pending' (not listed).  -> the agidock_lookup answer shape.
+    Raises when AGIdock cannot be reached or the answer is malformed."""
+    items = [[p, sz, s[0]] for s in searches for p, sz in prev.get(s[0], ()) if sz == s[1]]
+    if not items:
+        return [[s[0], 'pending', None, None] for s in searches]
+    script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, verify_bytes)) + AGI_RECHECK_DRIVER
+    payload = json.dumps(dict(items=items, cache=AGI_VERIFY_CACHE, reverify=ARCHIVE_REVERIFY_S))
+    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=AGI_RECHECK_TIMEOUT_S)
+    if r.returncode:
+        lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+        raise RuntimeError('AGIdock recheck rc %s: %s' % (r.returncode, lines[-1][:200] if lines else 'no stderr'))
+    res = json.loads(r.stdout)
+    if not isinstance(res, list) or len(res) != len(items) or not all(isinstance(x, list) and len(x) == 2 for x in res):
+        raise RuntimeError('AGIdock recheck: malformed answer')
+    got = {}
+    for (p, sz, sha), (st, seen) in zip(items, res):
+        if st == 'ok' and sha not in got:
+            got[sha] = [sha, 'ok', p, seen]
+    return [got.get(s[0]) or [s[0], 'pending', None, None] for s in searches]
+
+
+def read_verified_rows(path, now=None):
+    """the rows of a previous VERIFIED archived_dbs list -> {sha: [(path, size)]} (agidock rows only; {} when missing, unparseable or not a VERIFIED list)"""
+    out = {}
+    try:
+        with open(path) as f:
+            if not f.readline().startswith(ARCHIVED_HEADER + ' '):
+                return {}
+            for ln in f:
+                a = ln.rstrip('\n').split('\t')
+                if len(a) == 5 and a[1] == 'agidock' and SHA64.fullmatch(a[0]) and a[3].isdigit():
+                    out.setdefault(a[0], []).append((a[2], int(a[3])))
+    except OSError:
+        return {}
+    return out
 
 
 def index_searches(rows, shas):
@@ -3065,13 +3234,14 @@ def row_fresh(seen, now):
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
 
 
-def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None):
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None, clock=None):
     """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
     A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
     with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
     -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row."""
     now = time.time() if now is None else now
     searches = index_searches(rows, set(counted))
+    fallback = False
     rtx_rows = set((sha, p, size) for p, size, sha in index_db_items(rows, 5, RTX_ROOT))
 
     def unverified(why):
@@ -3080,8 +3250,20 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
         res = (lookup or agidock_lookup)(searches)
         if len(res) != len(searches):
             raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
-    except Exception as e:      # noqa: BLE001 -- any failure: nothing is verified
-        return unverified('AGIdock archive lookup failed: %s' % e)
+    except Exception as e:      # noqa: BLE001 -- the full lookup failed: only the stat-only recheck of the last VERIFIED rows may still verify
+        res = None
+        if prev:
+            try:
+                res = (recheck or agidock_recheck)(searches, prev)
+                if len(res) != len(searches):
+                    raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
+                fallback = True
+            except Exception as e2:     # noqa: BLE001
+                return unverified('AGIdock archive lookup failed: %s; recheck of the last verified rows failed: %s' % (e, e2))
+        if res is None:
+            return unverified('AGIdock archive lookup failed: %s' % e)
+    if clock is not None:       # TOOLFIX 12-23 (COORD): `now` was read before the lookup (up to 25 min); the rtx-pro report and the AGIdock rows are stamped DURING it
+        now = max(now, clock())      # (01:15 list: "report is dated in the future" -> UNVERIFIED for every host); the age checks and the header use the clock after it
     rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
     if rtx is None:
         return unverified(why)
@@ -3090,9 +3272,10 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)
-    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)\n' % (
+    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)%s\n' % (
         ARCHIVED_HEADER, now, st['ok'], len(searches), len(rtx_ok), len(rtx_rows),
-        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())))
+        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())),
+        ' FALLBACK-RECHECK (full lookup failed; rows re-checked unchanged by cache, none newly hashed)' if fallback else '')
     return head + ''.join(sorted(lines))
 
 
@@ -3133,12 +3316,26 @@ def push_guard_file(out, name, hosts, epoch):
     return bad
 
 
-def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
+def last_verified_text(path, now):
+    """the text of the last FULL verified list when its header stamp is not in the future (more than 2 min ahead of now) and at most ARCHIVED_KEEP_MAX_H old (default 2 h), else None"""
+    try:
+        with open(path) as f:
+            text = f.read()
+    except OSError:
+        return None
+    m = re.match(re.escape(ARCHIVED_HEADER) + r' (\d+) ', text)
+    if not m or not -120 <= now - int(m.group(1)) <= ARCHIVED_KEEP_MAX_H * 3600:
+        return None
+    return text
+
+
+def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
     d = os.path.join(HOME, '.local/state/ot-delete-guard')
     os.makedirs(d, exist_ok=True)
     os.makedirs(STATE, exist_ok=True)
+    clock = time.time if now is None else None        # an injected `now` (tests) is never moved
     now = int(time.time() if now is None else now)
     with open(os.path.join(STATE, 'archive_verify.lock'), 'a') as lk:
         try:
@@ -3150,13 +3347,28 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
             counted = {l.split('\t')[0] for l in open(os.path.join(d, 'counted_dbs.txt')) if SHA64.match(l)}
         except OSError:
             pass
-        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now)
+        last = os.path.join(d, 'archived_dbs.last_verified.txt')
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck, clock=clock)
+        reason = None
+        if not text.startswith(ARCHIVED_HEADER + ' '):
+            # TOOLFIX 12-23 (COORD): a header-only UNVERIFIED file replaced the last verified list for the whole run, refusing every archived database fleet-wide.
+            # The last VERIFIED list stays in force for at most ARCHIVED_KEEP_MAX_H (2 h, env OT_ARCHIVE_KEEP_MAX_H; PR-REVIEW-2: a database that left the archive must not stay
+            # releasable for the guard's whole 12 h; its header keeps its own stamp); the failure is still alerted below with its reason.
+            kept = last_verified_text(last, int(time.time()) if clock else now)
+            if kept is not None:
+                reason, text = text.split('\n', 1)[0], kept
         out = os.path.join(d, 'archived_dbs.txt')
         with open(out + '.tmp', 'w') as f:
             f.write(text)
         os.replace(out + '.tmp', out)
+        if text.startswith(ARCHIVED_HEADER + ' ') and ' FALLBACK-RECHECK' not in text.split('\n', 1)[0]:
+            with open(last + '.tmp', 'w') as f:     # only a list from the FULL lookup is the base of later rechecks (a fallback list never feeds itself)
+                f.write(text)
+            os.replace(last + '.tmp', last)
     head = text.split('\n', 1)[0]
-    if not text.startswith(ARCHIVED_HEADER + ' '):
+    if reason is not None:
+        alert('guard archived list rebuild NOT verified, the last verified list stays in force until it is %g h old: %s' % (ARCHIVED_KEEP_MAX_H, reason[:300]), key='archived-unverified')
+    elif not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
     if push:
         push_guard_file(out, 'archived_dbs.txt', hosts, now)
@@ -3423,6 +3635,10 @@ def drain(a):
         if bad:       # COUNT-11 12-03: one vanished file made the size sum raise TypeError and killed the whole drain
             say('hash %s: unreadable, unit left for the next run: %s' % (u['odb'], bad))
             return
+        if notreal_refuse(L, u, hs, a.list_only):         # NOTREAL-GATE 12-22: placeholder masters in the bytes -> never exported, whatever the record says
+            if not a.list_only:
+                save_ledger(L)
+            return
         shas = {f: hs[os.path.join(d, f)][0] for d, f in u['files']}
         u['bytes'] = sum(hs[os.path.join(d, f)][1] or 0 for d, f in u['files'])
         u['sizes'] = {f: hs[os.path.join(d, f)][1] for d, f in u['files']}
@@ -3509,6 +3725,15 @@ def drain(a):
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
+        # COORD 12-22 (#758): a record exported because it has its OWN measured result on an indexed database is a new RECORD of the SAME unit (replacement or addition),
+        # never a new unit: its INDEX row carries the die and element of the rows of that database.  Anything else is refused here (unit count and denominators must not move).
+        if u.get('supersedes') and not u.get('superseded_die') and not u.get('regate') and any(not row_not_signed(r) for r in rows if r[7] == osha):
+            _units = {(r[0], r[1]) for r in rows if r[7] == osha}
+            if (die, el) not in _units:
+                say('supersede %s record %s: not exported, it would be a NEW unit %s/%s; the indexed database belongs to %s' % (
+                    key, str(u.get('record'))[:12], die, el, ', '.join('%s/%s' % x for x in sorted(_units))))
+                u.pop('supersedes')
+                return
         mark = signed_drc_gate(u, osha, die, shas.get('6_final.v'))
         if mark:      # EXPORT-GATE 12-11: routed, not signed, not counted signed; shown with the mark
             if not (u.get('routed_ok') and u.get('short_sha') == osha):
@@ -3646,6 +3871,141 @@ def substitute_signoff(u, k, part, host_source):
 
 
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
+STREAM_MARGIN_GB = float(os.environ.get('OT_RTX_STREAM_MARGIN_GB', 50))     # COORD 12-22: below database size + this many GB free on the spool disk, a unit streams build host -> AGIdock with no local copy
+
+
+def stream_wanted(u, free_bytes):
+    """True when the local spool cannot hold this unit with STREAM_MARGIN_GB to spare (the normal local copy stays the default)"""
+    return free_bytes < float(u.get('odb_size') or 0) + STREAM_MARGIN_GB * 1e9
+
+
+LIB_ZST = os.environ.get('OT_EXPORT_LIB_ZST', '1') != '0'      # COORD 12-23 (archive nearly full): NEW exports keep a view .lib as .lib.zst (OT_EXPORT_LIB_ZST=0 = the old plain write)
+
+
+DB_ZST = os.environ.get('OT_EXPORT_DB_ZST', '0') == '1'      # COORD 12-23 PR B: the routed database and its 6_final DEF/SPEF stored as .zst on AGIdock.  DEFAULT OFF: switched on only after PR A (the readers) is live
+DB_ZST_NAMES = ('6_final.odb', '6_final.def', '6_final.spef')
+
+
+def is_lib_name(n):
+    """a name that may be stored as <name>.zst on AGIdock (READ side: always known to agi_sha_check; the switches below gate only the write)"""
+    b = os.path.basename(n)
+    return (b.endswith('.lib') and not n.endswith('.lib.zst')) or b in DB_ZST_NAMES
+
+
+def zst_write_wanted(n):
+    b = os.path.basename(n)
+    return DB_ZST if b in DB_ZST_NAMES else (LIB_ZST and b.endswith('.lib'))
+
+
+def agi_sha_check(directory, shas, names):
+    """sha256 of `names` inside AGIdock `directory` against the hub's `shas` -> '' | error text.  Files without a hub sha (the live kit binding files) only have to exist.
+    A .lib that is stored as <name>.zst is hashed through `zstd -dc`: the sha stays that of the PLAIN file (the hub's, the MANIFEST's)."""
+    names = list(names)
+    if not names:
+        return 'nothing to check'
+    parts = []
+    for n in names:
+        q = shlex.quote(n)
+        if is_lib_name(n):
+            parts.append('if [ -e %s ]; then sha256sum -- %s; elif [ -e %s ]; then printf "%%s  %%s\\n" "$(zstd -dc -- %s | sha256sum | cut -d" " -f1)" %s; fi'
+                         % (q, q, shlex.quote(n + '.zst'), shlex.quote(n + '.zst'), q))
+        else:
+            parts.append('sha256sum -- %s' % q)
+    r = subprocess.run(AGI + ['cd %s && { %s; }' % (shlex.quote(directory), '; '.join(parts))], capture_output=True, text=True, timeout=6 * 3600)
+    if r.returncode:
+        return 'archive sha256sum rc %d %s' % (r.returncode, r.stderr[-200:])
+    got = {}
+    for ln in r.stdout.splitlines():
+        h, _, n = ln.partition('  ')
+        got[n] = h
+    bad = [n for n in names if n not in got or (shas.get(n) and got[n] != shas[n])]
+    return ('sha mismatch or missing on AGIdock: %s' % bad[:5]) if bad else ''
+
+
+def agi_zst_libs(part, final, shas, names):
+    """AFTER every file of `part` (a <unit>.partial) passed agi_sha_check: each .lib the hub hashed becomes <name>.zst there (zstd -3 to a temp name, decompressed again and hashed
+    against the hub's sha of the PLAIN file, only then renamed; then the plain .lib of this .partial is removed).  A .lib that already sits in `final` stays plain (nothing to merge
+    twice).  Best effort: a failure leaves the plain file, which is what the old code stored.  -> number of libs compressed"""
+    n = 0
+    for f in names:      # OT_EXPORT_LIB_ZST / OT_EXPORT_DB_ZST gate only this WRITE (zst_write_wanted); agi_sha_check always reads a .zst
+        h = (shas or {}).get(f)
+        if not (h and zst_write_wanted(f)):
+            continue
+        q, z, t, fin = shlex.quote(f), shlex.quote(f + '.zst'), shlex.quote(f + '.zst.tmp'), shlex.quote('%s/%s' % (final, f))
+        fz = shlex.quote('%s/%s.zst' % (final, f))
+        same = '[ "$(zstd -dc -- %%s | sha256sum | cut -d" " -f1)" = %s ]' % shlex.quote(h)
+        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && ( ( [ -f %s ] && %s && rm -f -- %s ) || ( zstd -q -3 -f -o %s %s && touch -r %s %s && chmod --reference=%s %s && %s && mv -T %s %s && rm -f -- %s ) )'
+               % (shlex.quote(part), q, fin, fz, same % fz, q, t, q, q, t, q, t, same % t, t, z, q))
+        try:
+            r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
+        except subprocess.TimeoutExpired:      # a multi-GB database: best effort means the plain file stays (the next pass removes a leftover temp name with the .partial)
+            subprocess.run(AGI + ['rm -f -- %s/%s' % (shlex.quote(part), t)], capture_output=True, timeout=300)
+            continue
+        n += r.returncode == 0
+    return n
+
+
+def stream_to_archive(u, k):
+    """STREAMING (COORD 12-22): the unit goes build host -> (this machine, a pipe only) -> AGIdock <AGI_ROOT>/<k>.partial; every file is hashed ON ARRIVAL against the hub's sha;
+    only then .partial is renamed to <AGI_ROOT>/<k>.  Nothing is written locally.  -> '' | error text (the .partial is removed: the next pass starts again).
+    An existing <AGI_ROOT>/<k> is never replaced: if it already holds exactly these bytes the unit counts as streamed, otherwise it is an error."""
+    final, part = '%s/%s' % (AGI_ROOT, k), '%s/%s.partial' % (AGI_ROOT, k)
+    names = [f for _d, f in u['files']]
+    if len(set(names)) != len(names):      # the tar of every source dir extracts into ONE .partial and the hub's shas are keyed by file name: two files of one name would overwrite each other
+        return 'stream refused: file name in two source dirs %s' % sorted({n for n in names if names.count(n) > 1})[:5]
+    ex = subprocess.run(AGI + ['test -e %s' % shlex.quote(final)], capture_output=True, timeout=120)
+    final_exists = ex.returncode == 0
+    if final_exists and not agi_sha_check(final, u['shas'], names):
+        return ''                    # every file is already there with the right sha: streamed before
+    # The live order: the drain makes <final> (signoff.json, metadata) BEFORE the pull, so an existing <final> is normal.  The files are streamed and verified in .partial and then
+    # moved INTO <final> one by one, never over an existing file: a file that is already there must have the same bytes, else the unit is an error and nothing is replaced.
+    mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
+    if mk.returncode:
+        return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
+    groups = collections.OrderedDict()
+    for d, f in u['files']:
+        groups.setdefault(d, []).append(f)
+    err = ''
+    for d, fs in groups.items():
+        src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        dst = subprocess.run(AGI + ['tar xf - -C %s' % shlex.quote(part)], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
+        src.stdout.close()
+        src.wait()
+        if src.returncode or dst.returncode:
+            err = 'archive stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
+            break
+    err = err or agi_sha_check(part, u['shas'], names)
+    if not err:
+        agi_zst_libs(part, final, u['shas'], names)      # COORD 12-23: .lib -> .lib.zst inside the .partial, sha of the plain file checked again, before any rename
+    if not err and not final_exists:
+        mv = subprocess.run(AGI + ['mv -T %s %s' % (shlex.quote(part), shlex.quote(final))], capture_output=True, text=True, timeout=120)
+        err = ('archive rename rc %d %s' % (mv.returncode, mv.stderr[-200:])) if mv.returncode else ''
+    elif not err:
+        merge = ('cd %s && find . -type f | while read -r f; do if [ -e %s/"$f" ]; then cmp -s "$f" %s/"$f" || { echo "CONFLICT $f"; exit 3; }; '
+                 'else mkdir -p "%s/$(dirname "$f")" && mv -n "$f" %s/"$f" || exit 4; fi; done && cd / && rm -rf %s'
+                 % (shlex.quote(part), shlex.quote(final), shlex.quote(final), final.replace('"', ''), shlex.quote(final), shlex.quote(part)))
+        mv = subprocess.run(AGI + [merge], capture_output=True, text=True, timeout=3600)
+        err = ('archive merge rc %d %s' % (mv.returncode, (mv.stdout + mv.stderr)[-200:])) if mv.returncode else ''
+    if err:
+        subprocess.run(AGI + ['rm -rf %s' % shlex.quote(part)], capture_output=True, timeout=300)
+    return err
+
+
+def archive_stream_receipt_ok(u, d):
+    """hub side: an archive_stream receipt is believed only after the database is read on AGIdock again: sha256 and size equal the unit's"""
+    a = d.get('archive_stream') or {}
+    path = '%s/%s/%s/6_final.odb' % (AGI_ROOT, u['die'], u['unit'])
+    if a.get('sha') != u.get('odb_sha') or a.get('path') != path or int(a.get('size') or -1) != int(u.get('odb_size') or -2):
+        return False
+    q = shlex.quote(path)
+    # DB-ZST: the plain file when it is there, else <path>.zst read through zstd -dc (sha256 and byte count of the DECOMPRESSED stream); a broken .zst fails the pipeline
+    cmd = ('if [ -f %s ]; then sha256sum -- %s && stat -c %%s -- %s; '
+           'elif [ -f %s.zst ]; then set -o pipefail; zstd -dc -- %s.zst | { sha256sum | cut -d" " -f1; } && zstd -dc -- %s.zst | wc -c; else exit 1; fi' % ((q,) * 3 + (q,) * 3))
+    r = subprocess.run(AGI + ['bash -c %s' % shlex.quote(cmd)], capture_output=True, text=True, timeout=6 * 3600)
+    out = r.stdout.split()
+    return r.returncode == 0 and len(out) >= 2 and out[0] == u['odb_sha'] and int(out[-1]) == int(u['odb_size'])
+
+
 def send_receipts(hub, reports):
     """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
     batch = list(reports)
@@ -3825,6 +4185,18 @@ def rtx_pull(a):
                 if st.get('state') in ('missing', 'diagnostic', 'same-odb-record'):
                     say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
                     substitute = (st.get('source'),)
+        if needs_copy and u.get('mode') == 'host' and not u.get('stage_only') and substitute is None and stream_wanted(u, free):
+            say('rtx STREAM %s: %.0f GB free < database %.1f GB + %.0f GB: build host -> AGIdock, no local copy' % (k, free / 1e9, float(u.get('odb_size') or 0) / 1e9, STREAM_MARGIN_GB))
+            err = stream_to_archive(u, k)
+            if err:
+                say('rtx FAIL', k, err)
+                reports.append(dict(key=u['key'], ok=False, err='archive stream: ' + err))
+                return
+            reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes')), **{'pass': uuid.uuid4().hex},
+                                archive_stream=dict(sha=u['odb_sha'], size=u['odb_size'], path='%s/%s/6_final.odb' % (AGI_ROOT, k))))
+            with rcpt_lock:
+                send_receipts(a.hub, reports)
+            return
         if needs_copy:
             os.makedirs(part, exist_ok=True)
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host

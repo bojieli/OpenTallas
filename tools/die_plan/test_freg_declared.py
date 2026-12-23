@@ -64,3 +64,10 @@ def test_legacy_input_freg_undercounted_sidecar_fails_and_absent_is_counted():
         CL.Landings(p, t)
     p, t = legacy_configured(); t['ports'][0].pop('added_cycles', None)
     assert CL.Landings(p, t).manifest()['lane_added_cycles'] == {'L': 4}
+
+
+def test_manifest_carries_the_recorded_sidecar_only_when_bind_set_it():     # 12-23: the a5e bind recorded no sidecar
+    p, t = strap_vehicle(); L = CL.Landings(copy.deepcopy(p), copy.deepcopy(t))
+    assert 'clock_landing_sidecar' not in L.manifest()
+    L.sidecar = dict(path='native_bind/x.json', sha256='ab' * 32)
+    assert L.manifest()['clock_landing_sidecar'] == dict(path='native_bind/x.json', sha256='ab' * 32)

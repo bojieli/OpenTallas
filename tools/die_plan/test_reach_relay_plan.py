@@ -57,11 +57,12 @@ def test_short_edges_untouched():
     assert RP.start_relays(_P(), pv, regions) == [] and pv == before and regions["st:b1"]["pad"] == 0
 
 
+# pins sit inside the 10 x 500 outline (a placed pin rectangle must not poke out, #585); to_die shifts them back to die x=0, y=0..462
 def _lc_plan(relays=None, group=True, clk_relay_xy=None):
-    pins = {"s": [dict(name="cland_up_ready", dir="out", kind="ctl", epoch=False, layer="M4", xy_um=[0.0, 0.0]),
-                  dict(name="fclk_out_cland_up", dir="out", kind="clock", epoch=False, layer="M4", xy_um=[0.0, 2.0])],
-            "d": [dict(name="cland_dn_ready_0", dir="in", kind="ctl", epoch=False, layer="M4", xy_um=[0.0, 460.0]),
-                  dict(name="fclk_in_cland_dn_0", dir="in", kind="clock", epoch=False, layer="M4", xy_um=[0.0, 462.0])]}
+    pins = {"s": [dict(name="cland_up_ready", dir="out", kind="ctl", epoch=False, layer="M4", xy_um=[5.0, 10.0]),
+                  dict(name="fclk_out_cland_up", dir="out", kind="clock", epoch=False, layer="M4", xy_um=[5.0, 12.0])],
+            "d": [dict(name="cland_dn_ready_0", dir="in", kind="ctl", epoch=False, layer="M4", xy_um=[5.0, 470.0]),
+                  dict(name="fclk_in_cland_dn_0", dir="in", kind="clock", epoch=False, layer="M4", xy_um=[5.0, 472.0])]}
     types = {tn: dict(outline_um=[10.0, 500.0], clock=dict(landing_contract=dict(pins=ps),
                                                             edge_clocks=[dict(port="fclk_in_cland_dn_0")]))
              for tn, ps in pins.items()}
@@ -78,7 +79,7 @@ def _lc_plan(relays=None, group=True, clk_relay_xy=None):
                 ed["relay_group"] = "cland_mon__s"
     net = dict(edges=edges, root_observer=dict(part="s", module="m", fault_port="f", ready_port="r"))
     return SimpleNamespace(types=types, parts={"s": dict(type="s"), "d": dict(type="d")}, layers={"M4": {}},
-                           clock=dict(landing_network=net), to_die=lambda pn, xy: (xy[0], xy[1]))
+                           clock=dict(landing_network=net), to_die=lambda pn, xy: (xy[0] - 5.0, xy[1] - 10.0))
 
 
 def test_monitor_bundle_relay_segments_checked():
@@ -168,7 +169,7 @@ def _mon_plan(dy=900.0, clock=True):
         t["outline_um"] = [10.0, 2000.0]
     for tn, y in (("d", dy),):
         for p in P.types[tn]["clock"]["landing_contract"]["pins"]:
-            p["xy_um"] = [0.0, y + (2.0 if p["kind"] == "clock" else 0.0)]
+            p["xy_um"] = [5.0, y + 10.0 + (2.0 if p["kind"] == "clock" else 0.0)]      # local; to_die puts it at x = 0, y
     if not clock:
         P.clock["landing_network"]["edges"] = [e for e in P.clock["landing_network"]["edges"] if e["kind"] != "clock"]
         for t in P.types.values():
@@ -383,3 +384,327 @@ def test_die_relay_sites_keep_off_macro_edges_and_tap_columns():
     assert RT.relay_on_tap_column(P, x0)
     x1 = P.to_die(n, (RT.RELAY_TAP_PHASE_UM + 3 * RT.RELAY_TAP_PITCH_UM + RT.RELAY_TAP_CLEAR_UM + 1.0, 10.0))
     assert not RT.relay_on_tap_column(P, x1)
+
+
+@pytest.mark.parametrize("model", ["real", "legacy"])
+def test_start_relay_rows_are_sized_with_the_stage_cells_and_say_which_model(model):
+    """#779 review: a START relay row holds START_RELAY_FLOPS real flops (start_cell_geom), not 1.08 um each, and the node names the model"""
+    import start_cell_geom as G
+    saved = G.model()
+    G.set_model(model)
+    try:
+        pv, regions = _pv(), {"st:b0": dict(pad=0), "st:b1": dict(pad=0)}
+        RP.start_relays(_P(), pv, regions)
+        rl = [n for n in pv["nodes"] if n.get("kind") == "relay"][0]
+        w = rl["rect_um"][2] - rl["rect_um"][0]
+        assert w == pytest.approx(G.row_width_um(RP.START_RELAY_FLOPS), abs=1e-3) and rl["cell_model"] == model
+        assert (w > RP.START_RELAY_FLOPS * 1.08 + 1e-3) == (model == "real")
+    finally:
+        G.set_model(saved)
+
+
+# ---- COORD 12-23: jog legs count as straight, existing leaf cells, unplaced edges listed by position -------------------
+REG = lambda: {"st:b0": dict(pad=0), "st:b1": dict(pad=0)}
+
+
+def _built(doc):
+    st, segs, meta = RP.load_trunks(doc)
+    return st, (segs, meta, RP.by_region(segs, meta))
+
+
+def _jog_doc(jog):
+    doc = _trunks()
+    doc["legs"][0]["b_xy_um"] = [455.0, 3.0 + jog]
+    return doc
+
+
+def test_jog_leg_up_to_2_um_is_a_straight_leg_a_larger_bend_is_not():
+    for jog, n in ((1.5, 1), (2.0, 1), (2.5, 0), (40.0, 0)):
+        st, segs, meta = RP.load_trunks(_jog_doc(jog))
+        assert len(segs) == n
+        if n:
+            assert meta[segs[0]]["jog_um"] == pytest.approx(jog) and segs[0][0][1] == segs[0][1][1] == 3.0      # along the major axis at the source cell
+    pv = _pv()
+    st, built = _built(_jog_doc(1.5))
+    RP.rewrite_provider(pv, st)
+    RP.start_relays(_P(), pv, REG(), built, set())
+    rl = [n for n in pv["nodes"] if n.get("kind") == "relay"]
+    assert len(rl) == 1 and rl[0]["site_jog_um"] == pytest.approx(1.5) and rl[0]["clock_tap"].startswith("trunk")
+    assert RP._site_stats(pv)["relays_on_jog_legs"] == 1 and RP._site_stats(pv)["max_site_jog_um"] == pytest.approx(1.5)
+    pv = _pv()
+    st, built = _built(_jog_doc(2.5))
+    RP.rewrite_provider(pv, st)
+    with pytest.raises(RP.RelayError):                                   # a real bend is not a site
+        RP.start_relays(_P(), pv, REG(), built, set())
+
+
+def _shift_rect(pv, sid, dx):
+    n = [x for x in pv["nodes"] if x["id"] == sid][0]
+    n["rect_um"] = [n["rect_um"][0] + dx, n["rect_um"][1], n["rect_um"][2] + dx, n["rect_um"][3]]
+    for e in pv["edges"]:
+        if e.get("dst_stage") == sid:
+            e["dst_rect_um"] = n["rect_um"]
+        if e.get("src_stage") == sid:
+            e["src_rect_um"] = n["rect_um"]
+
+
+def _biased_pv(side):
+    """b0 -> b1 with the stage rect of one end pushed 60 um further from the (unchanged) clock nodes: that end's hop alone binds"""
+    pv = _pv()
+    _shift_rect(pv, "b1", 60.0) if side == "dst" else _shift_rect(pv, "b0", -60.0)
+    return pv
+
+
+def _tightest(side):
+    """smallest SITE_MAX at which the only relay of the edge has a site on the straight built leg (jog 0)"""
+    pv0 = _biased_pv(side)
+    st, built0 = _built(_trunks())
+    RP.rewrite_provider(pv0, st)
+    src, dst = pv0["nodes"]
+    ca, cb = tuple(src["clock_node_xy_um"]), tuple(dst["clock_node_xy_um"])
+    tg = RP._along(ca, cb, 0.5 * (abs(cb[0] - ca[0]) + abs(cb[1] - ca[1])))
+    w = RP.G.row_width_um(RP.START_RELAY_FLOPS)
+    return min(max(SP.hop(src["rect_um"], r), SP.hop(r, dst["rect_um"]))
+               for c, _sg in RP.trunk_sites(tg, built0[0]) for side_ in (1, -1) for j in (0, 1, -1, 2, -2, 3, -3, 4, -4)
+               for r in [RP.flop_rect(c, side_, j, RP.START_RELAY_FLOPS, w)])
+
+
+@pytest.mark.parametrize("side", ["src", "dst"])
+def test_jog_is_added_to_the_hop_measured_from_a_site_on_a_jog_leg(monkeypatch, side):
+    best = _tightest(side)
+    monkeypatch.setattr(RP, "TRUNK", 10000.0)           # one relay
+    monkeypatch.setattr(RP, "SITE_MAX", best + 0.01)
+
+    def run(doc):
+        pv = _biased_pv(side)
+        st, built = _built(doc)
+        RP.rewrite_provider(pv, st)
+        return pv, RP.start_relays(_P(), pv, REG(), built, set())
+    run(_trunks())                                      # no jog: the tight reach still has a site
+    with pytest.raises(RP.RelayError):                  # jog 1.5: the same reach has none (hop + jog > reach)
+        run(_jog_doc(1.5))
+    monkeypatch.setattr(RP, "SITE_MAX", best + 1.5 + 0.01)
+    pv, rows = run(_jog_doc(1.5))                       # with the jog paid for in the reach it is placed
+    assert rows[0]["relays"] == 1 and max(rows[0]["hops_um"]) + 1.5 <= RP.SITE_MAX + 1e-9
+
+
+def _leaf_doc(cells, rules=None, far_leg=True):
+    doc = _trunks()
+    if far_leg:                                          # the only built leg is 2000 um away: no leg site
+        doc["legs"][0].update(a_xy_um=[2.0, 2000.0], b_xy_um=[455.0, 2000.0])
+    doc["leaf_cells"] = cells
+    doc["leaf_rules"] = rules or dict(max_sinks=34, span_um=300.0, tap_load_ff=3.0, max_load_ff=102.0)
+    return doc
+
+
+def _leaf(cell="b7", xy=(230.0, 3.0), sinks=5, bbox=(200.0, 0.0, 260.0, 20.0), region="R0"):
+    return dict(cell=cell, xy_um=list(xy), net="nleaf", sinks=sinks, region=region, bbox_um=list(bbox))
+
+
+def _leaf_run(doc, pv=None, unplaced=None, **lim):
+    pv = pv or _pv()
+    st, built = _built(doc)
+    RP.rewrite_provider(pv, st)
+    pool = RP.LeafPool(doc, **lim)
+    return pv, pool, RP.start_relays(_P(), pv, REG(), built, set(), unplaced=unplaced, leaves=pool)
+
+
+def test_relay_hangs_on_an_existing_leaf_cell_when_no_leg_has_a_site():
+    pv, pool, rows = _leaf_run(_leaf_doc([_leaf()]))
+    rl = [n for n in pv["nodes"] if n.get("kind") == "relay"][0]
+    assert rl["leaf_cell"] == "b7" and rl["clock_tap"] == "leaf b7" and rl["site_net"] == "nleaf" and rl["clock_node_xy_um"] == [230.0, 3.0]
+    assert pool.added == {"b7": 1} and pool.cells["b7"]["bbox_um"][2] >= 260.0 and not SP.check(_P(), pv)["errors"]
+    assert RP._site_stats(pv)["relays_on_leaf_cells"] == 1
+    pv = _pv()                                           # without the pool the same file has no site
+    st, built = _built(_leaf_doc([_leaf()]))
+    RP.rewrite_provider(pv, st)
+    with pytest.raises(RP.RelayError):
+        RP.start_relays(_P(), pv, REG(), built, set())
+
+
+@pytest.mark.parametrize("what", ["sinks", "span", "load", "region", "reach"])
+def test_leaf_cell_rules_are_enforced(what):
+    leaf = _leaf()
+    rules = None
+    if what == "sinks":
+        leaf["sinks"] = 34
+    if what == "span":
+        leaf["bbox_um"] = [232.0, 0.0, 531.5, 20.0]          # 299.5 wide: the relay row beside the cell (x from 230.5) pushes it over 300
+    if what == "load":
+        rules = dict(max_sinks=34, span_um=300.0, tap_load_ff=3.0, max_load_ff=15.0)          # 5 + 1 sinks x 3 fF = 18 > 15
+    if what == "region":
+        leaf["region"] = "R9"
+    if what == "reach":
+        leaf["xy_um"] = [230.0, 400.0]
+    with pytest.raises(RP.RelayError):
+        _leaf_run(_leaf_doc([leaf], rules))
+    ok_leaf = _leaf(sinks=33, bbox=(232.0, 0.0, 500.0, 20.0))        # control: inside every limit it is placed
+    pv, pool, _ = _leaf_run(_leaf_doc([ok_leaf]))
+    assert pool.added == {"b7": 1}
+
+
+def test_leaf_limits_can_only_be_lowered_and_the_file_must_state_them():
+    doc = _leaf_doc([_leaf(sinks=20)])
+    with pytest.raises(RP.RelayError):
+        _leaf_run(doc, max_sinks=20)                    # caller lowers 34 -> 20: 21 sinks refused
+    assert RP.LeafPool(doc, max_sinks=99).max_sinks == 34
+    assert RP.LeafPool(doc, max_load_ff=999.0).max_load == 102.0 and RP.LeafPool(doc, max_load_ff=60.0).max_load == 60.0
+    del doc["leaf_rules"]["span_um"]
+    with pytest.raises(RP.RelayError, match="span_um"):
+        RP.LeafPool(doc)
+
+
+def _long_pv(x1=700.0):
+    pv = _pv()
+    b1 = pv["nodes"][1]
+    dx = x1 - 460.0
+    b1["rect_um"] = [b1["rect_um"][0] + dx, b1["rect_um"][1], b1["rect_um"][2] + dx, b1["rect_um"][3]]
+    b1["clock_node_xy_um"][0] += dx
+    for e in pv["edges"]:
+        if e.get("dst_stage") == "b1":
+            e["dst_rect_um"] = b1["rect_um"]
+        if e.get("src_stage") == "b1":
+            e["src_rect_um"] = b1["rect_um"]
+    return pv
+
+
+def test_edges_without_a_site_are_listed_by_position_and_leave_nothing_behind(monkeypatch):
+    doc = _leaf_doc([_leaf()])                          # a site for the first of two relays only (target near x = 233)
+    doc["stages"]["b1"]["clock_node_xy_um"] = [700.5, 3.0]
+    pv = _long_pv()
+    st, built = _built(doc)
+    RP.rewrite_provider(pv, st)
+    before = copy.deepcopy(pv)
+    regions, pool, unpl = REG(), RP.LeafPool(doc), []
+    bb = list(pool.cells["b7"]["bbox_um"])
+    held = []
+    monkeypatch.setattr(RP.Grid, "add", lambda self, r, _a=RP.Grid.add: (held.append(tuple(r)), _a(self, r))[1] if self.B == 50.0 else _a(self, r))
+    monkeypatch.setattr(RP.Grid, "remove", lambda self, r, _rm=RP.Grid.remove: (held.remove(tuple(r)), _rm(self, r))[1] if self.B == 50.0 else _rm(self, r))
+    rows = RP.start_relays(_P(), pv, regions, built, set(), unplaced=unpl, leaves=pool)
+    assert len(held) == len(pv["nodes"])                # only the two stage rects stay in the occupancy grid: the first relay's rect was taken back
+    assert rows == [] and len(unpl) == 1 and unpl[0]["src"] == "b0" and unpl[0]["dst"] == "b1" and unpl[0]["relay_index"] == 2
+    assert unpl[0]["hop_um"] > 300 and len(unpl[0]["target_xy_um"]) == 2 and unpl[0]["src_rect_um"] == pv["nodes"][0]["rect_um"]
+    assert pv == before and regions == REG()            # nodes, edges and pad untouched: no half-placed chain
+    assert pool.added == {"b7": 0} and pool.cells["b7"]["bbox_um"] == bb       # the leaf was given back
+    pv2 = _long_pv()
+    RP.rewrite_provider(pv2, st)
+    with pytest.raises(RP.RelayError):
+        RP.start_relays(_P(), pv2, REG(), built, set(), leaves=RP.LeafPool(doc))      # without a list: still an error
+
+
+def test_plan_list_unplaced_raises_unplaced_with_the_list_and_the_stats(monkeypatch):
+    doc = _leaf_doc([_leaf()])
+    doc["stages"]["b1"]["clock_node_xy_um"] = [700.5, 3.0]
+    pv = _long_pv()
+    raw = dict(clock=dict(landing_network=dict(start_tree=dict(provider=pv), edges=[])))
+    monkeypatch.setattr(RP.S, "Plan", lambda r: _P())   # the stub plan object of these tests
+    try:
+        RP.plan(raw, dict(count_aligned=dict(regions={"st:b0": dict(pad=0), "st:b1": dict(pad=0)})), trunks_doc=doc, list_unplaced=True)
+    except RP.Unplaced as ex:
+        assert len(ex.unplaced) == 1 and ex.stats["relays"] == 0
+    else:
+        raise AssertionError("expected Unplaced")
+
+
+def test_cli_flags_leaf_and_list_unplaced_are_on_the_plan_subcommand(tmp_path, capsys):
+    import json
+    args = ["plan", str(tmp_path / "p.json"), str(tmp_path / "s.json"), "--out-plan", str(tmp_path / "op.json"), "--out-sidecar",
+            str(tmp_path / "os.json"), "--report", str(tmp_path / "r.json")]
+    for n in ("p.json", "s.json"):
+        (tmp_path / n).write_text("{}")
+    # the parser must accept the new flags (a stub plan() returns an Unplaced so the report path is exercised; exit code 3)
+    seen = {}
+
+    def fake(raw, side, skip, trunks_doc, reset, leaf_limits=None, list_unplaced=False):
+        seen.update(lim=leaf_limits, lst=list_unplaced)
+        raise RP.Unplaced([dict(src="a", dst="b")], [], dict(relays=0, relays_on_jog_legs=0, relays_on_leaf_cells=0))
+    orig = RP.plan
+    RP.plan = fake
+    try:
+        rc = RP.main(args + ["--leaf-max-sinks", "20", "--leaf-max-load-ff", "50", "--list-unplaced"])
+    finally:
+        RP.plan = orig
+    assert rc == 3 and seen == dict(lim=dict(max_sinks=20, max_load_ff=50.0), lst=True)
+    rep = json.loads((tmp_path / "r.json").read_text())
+    assert rep["status"] == "UNPLACED" and rep["start"]["unplaced"] == [dict(src="a", dst="b")] and not (tmp_path / "op.json").exists()
+
+
+def _two_edge_pv():
+    """two parallel b -> b edges of 460 um, the second 20 um further up: both want the same leaf cell"""
+    pv = _pv()
+    n0 = copy.deepcopy(pv)
+    shift = lambda r: [r[0], r[1] + 20.0, r[2], r[3] + 20.0]
+    nodes2 = []
+    for n in n0["nodes"]:
+        m = copy.deepcopy(n)
+        m.update(id=n["id"] + "x", region=n["region"] + "x", rect_um=shift(n["rect_um"]), clock_node=n["clock_node"] + "x",
+                 clock_node_xy_um=[n["clock_node_xy_um"][0], n["clock_node_xy_um"][1] + 20.0], clock_port=n["clock_port"] + "x",
+                 parent=(n["parent"] + "x") if n["parent"] else None)
+        nodes2.append(m)
+    pv["nodes"] += nodes2
+    pv["edges"].append(dict(pv["edges"][0], src_stage="b0x", dst_stage="b1x", src_rect_um=nodes2[0]["rect_um"], dst_rect_um=nodes2[1]["rect_um"]))
+    return pv
+
+
+def test_two_relays_wanting_one_leaf_cell_count_its_sinks():
+    doc = _leaf_doc([_leaf(sinks=32)])                   # 34 is the limit: room for two relays (2 x 1 tap)
+    doc["stages"].update(b0x=dict(doc["stages"]["b0"], clock_node="c0", clock_node_xy_um=[2.0, 23.0]),
+                         b1x=dict(doc["stages"]["b1"], clock_node="c1", clock_node_xy_um=[455.0, 23.0]))
+    st, built = _built(doc)
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    pool = RP.LeafPool(doc)
+    reg = dict(REG(), **{"st:b0x": dict(pad=0), "st:b1x": dict(pad=0)})
+    rows = RP.start_relays(_P(), pv, reg, built, set(), leaves=pool)
+    assert len(rows) == 2 and pool.added == {"b7": 2}    # the second relay sees the first on the same cell
+    doc = _leaf_doc([_leaf(sinks=33)])                   # one place left: the second edge has no site and is listed
+    doc["stages"].update(b0x=dict(doc["stages"]["b0"], clock_node="c0", clock_node_xy_um=[2.0, 23.0]),
+                         b1x=dict(doc["stages"]["b1"], clock_node="c1", clock_node_xy_um=[455.0, 23.0]))
+    st, built = _built(doc)
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    pool, unpl = RP.LeafPool(doc), []
+    rows = RP.start_relays(_P(), pv, dict(reg), built, set(), unplaced=unpl, leaves=pool)
+    assert len(rows) == 1 and len(unpl) == 1 and pool.added == {"b7": 1}
+    with pytest.raises(RP.RelayError):
+        RP.start_relays(_P(), _two_edge_pv_rewritten(doc, st), dict(reg), built, set(), leaves=RP.LeafPool(doc))
+
+
+def _two_edge_pv_rewritten(doc, st):
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    return pv
+
+
+def test_trunk_file_must_be_bound_to_this_plan(tmp_path, capsys):
+    import hashlib
+    import json
+    plan_path = tmp_path / "p.json"
+    plan_path.write_text("{}")
+    (tmp_path / "s.json").write_text("{}")
+    sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    args = ["plan", str(plan_path), str(tmp_path / "s.json"), "--out-plan", str(tmp_path / "op.json"), "--out-sidecar", str(tmp_path / "os.json"),
+            "--report", str(tmp_path / "r.json"), "--trunks", str(tmp_path / "t.json")]
+    for bind, want in (("", "no plan_sha256"), ("0" * 64, "STALE")):
+        (tmp_path / "t.json").write_text(json.dumps(dict(_trunks(), plan_sha256=bind)))
+        assert RP.main(args) == 2 and want in capsys.readouterr().err
+    (tmp_path / "t.json").write_text(json.dumps(dict(_trunks(), plan_sha256=sha)))
+    orig = RP.plan
+    RP.plan = lambda *a, **k: (_ for _ in ()).throw(RP.RelayError("reached plan()"))     # past the binding check
+    try:
+        assert RP.main(args) == 2 and "reached plan()" in capsys.readouterr().err
+    finally:
+        RP.plan = orig
+
+
+def test_relays_on_leaf_cells_require_the_start_windows_to_be_proved_again(monkeypatch):
+    doc = _leaf_doc([_leaf()])
+    pv = _pv()
+    raw = dict(clock=dict(landing_network=dict(start_tree=dict(provider=pv), edges=[])))
+    monkeypatch.setattr(RP.S, "Plan", lambda r: _P())
+    _r, _s, rep = RP.plan(raw, dict(count_aligned=dict(regions=REG())), trunks_doc=doc, reset=False)
+    assert rep["built_clock"]["relays_on_leaf_cells"] == 1 and rep["built_clock"]["proof_required"] == ["start_windows"]
+    pv2 = _pv()
+    _r, _s, rep = RP.plan(dict(clock=dict(landing_network=dict(start_tree=dict(provider=pv2), edges=[]))), dict(count_aligned=dict(regions=REG())),
+                          trunks_doc=_trunks(), reset=False)
+    assert rep["built_clock"]["relays_on_leaf_cells"] == 0 and rep["built_clock"]["proof_required"] == []

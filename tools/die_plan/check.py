@@ -1461,7 +1461,56 @@ def _cut_lanes(hits, lo, hi):
     for y, w, lid in hits:
         if lo - EPS <= y <= hi + EPS:
             acc[lid] = acc.get(lid, 0) + w
-    return sorted(([k, v] for k, v in acc.items()), key=lambda t: (-t[1], str(t[0])))
+    return sorted(([k, _up(v)] for k, v in acc.items()), key=lambda t: (-t[1], str(t[0])))
+
+
+def lane_point_windows(P, lid, pts):
+    """CUT-WINDOW-1 (COORD 12-23): per lane point, {axis: (lo, hi)} of the port window that fixes that coordinate.
+    The lane polyline runs through the window CENTRE; its bits are spread over the whole window (t52 lane ft5 leaves
+    on the W face at y 6..246: 320 of its 1105 bits end below a cut at y 75.6, the centre line crosses it)."""
+    out = [dict() for _ in pts]
+    ports = [P.ports[p] for p in P.lanes[lid]["ports"]]
+    wins = []
+    for pr in ports:
+        if not pr.get("window_um") or not pr.get("face"):
+            continue
+        lo, hi = pr["window_um"]
+        wins.append(("y" if pr["face"] in "EW" else "x", (lo + hi) / 2.0, (float(lo), float(hi))))
+    for i, p in enumerate(pts):
+        for ax, c0, win in wins:
+            k = 1 if ax == "y" else 0
+            if abs(p[k] - c0) < EPS and win[1] - win[0] > EPS and ax not in out[i]:
+                out[i][ax] = win
+    return out
+
+
+def _up(x):
+    return int(math.ceil(x - 1e-9))
+
+
+def cut_cross_fraction(a, b, wa, wb, c, n=256):
+    """share of a lane's bits whose own end coordinates (uniform over the end windows wa / wb, order preserving;
+    None = the point itself) put the segment across the cut c. No window = the centre line alone: 1.0 or 0.0."""
+    if not wa and not wb:
+        return 1.0 if min(a, b) < c - EPS and max(a, b) > c + EPS else 0.0
+    ea = wa or (a, a)
+    eb = wb or (b, b)
+    if not (min(ea + eb) < c - EPS and max(ea + eb) > c + EPS):
+        return 0.0
+    # the plan does not state the bit order across a window: with windows at BOTH ends take the larger of the two
+    # orders (same direction, reversed); undercounting a cut is the unsafe direction. The SAME window at both ends is a
+    # straight run: the bits cannot swap places, so only the same order counts.
+    best = 0
+    for flip in ((False, True) if (wa and wb and tuple(wa) != tuple(wb)) else (False,)):
+        hit = 0
+        for i in range(n):
+            t = (i + 0.5) / n
+            u = ea[0] + t * (ea[1] - ea[0])
+            v = eb[0] + (1 - t if flip else t) * (eb[1] - eb[0])
+            if min(u, v) < c - EPS and max(u, v) > c + EPS:
+                hit += 1
+        best = max(best, hit)
+    return best / n
 
 
 def check_cuts(P, R, geo, full_cut="verdict"):
@@ -1490,8 +1539,9 @@ def check_cuts(P, R, geo, full_cut="verdict"):
     for lid, (pts, _, _) in geo.items():
         w = P.ports[P.lanes[lid]["ports"][0]]["width"]
         tags = owned.get(lid) or {}
+        pw = lane_point_windows(P, lid, pts)
         for i, (p, q) in enumerate(zip(pts, pts[1:])):
-            segs.append((p, q, w, tags.get(i), lid))
+            segs.append((p, q, w, tags.get(i), lid, pw[i], pw[i + 1]))
     carried = {}
     rects = {n: P.rect(n) for n in P.parts}
     worst_full, worst_loc = (0, None), (0, None)
@@ -1507,9 +1557,12 @@ def check_cuts(P, R, geo, full_cut="verdict"):
             if c >= D - EPS:
                 break
             hits = []
-            for p, q, w, own, lid in segs:
+            for p, q, w0, own, lid, wp, wq in segs:
                 a, b = (p[0], q[0]) if orient == "vertical" else (p[1], q[1])
-                if min(a, b) < c - EPS and max(a, b) > c + EPS:
+                ax = "x" if orient == "vertical" else "y"
+                fr = cut_cross_fraction(a, b, wp.get(ax), wq.get(ax), c)
+                if fr > 0:
+                    w = w0 if fr >= 1.0 else w0 * fr      # fractional bits stay in the sum; rounded UP once per total
                     y_ = p[1] if orient == "vertical" else p[0]
                     pt = (c, y_) if orient == "vertical" else (y_, c)
                     # stations_in (DIE-S81-85 11-09): a slot's bits crossing the cut inside a hard child that owns
@@ -1522,7 +1575,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                         carried[(orient, c, ch)] += w
                         continue
                     hits.append((y_, w, lid))
-            bits = sum(w for _, w, _ in hits)
+            bits = _up(sum(w for _, w, _ in hits))
             cap = along * die_den
             parts_cap = 0.0
             loc = []
@@ -1546,7 +1599,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                             ((cr[0]+EPS<c<cr[2]-EPS) if orient=="vertical" else (cr[1]+EPS<c<cr[3]-EPS))]
                     seg_cap+=cut_interval_tracks(lo,hi,P.layers[L]["pitch_um"],frac,obs,reserved,derate)
                 parts_cap+=seg_cap
-                sb = sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS)
+                sb = _up(sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS))
                 if sb:
                     loc.append((sb / seg_cap if seg_cap else math.inf, pn, sb, seg_cap))
                     seg_lanes[pn] = _cut_lanes(hits, lo, hi)
@@ -1561,7 +1614,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                            and L not in dl)
                 seg_cap = (hi - lo) * (cden + die_den)
                 parts_cap += (hi - lo) * cden
-                sb = sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS)
+                sb = _up(sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS))
                 if sb:
                     loc.append((sb / seg_cap if seg_cap else math.inf, f"channel:{ch.get('name', '?')}", sb, seg_cap))
             cap += parts_cap
@@ -1602,10 +1655,11 @@ def check_cuts(P, R, geo, full_cut="verdict"):
     out["worst_full"] = dict(ratio=round(worst_full[0], 4), at=worst_full[1])
     ports = cut_child_ports(P)
     for (orient, c, ch), b in sorted(carried.items()):
+        b = _up(b)
         if b > ports.get(ch, 0):
             R.err("cuts", f"{orient} cut at {c:g}: {b} stations_in bits inside child {ch} > its {ports.get(ch, 0)} "
                   "signal ports")
-    out["child_carried"] = [dict(orient=o, at_um=c, child=ch, bits=b) for (o, c, ch), b in sorted(carried.items())]
+    out["child_carried"] = [dict(orient=o, at_um=c, child=ch, bits=_up(b)) for (o, c, ch), b in sorted(carried.items())]
     out["worst_partition_segment"] = dict(ratio=round(worst_loc[0], 4), at=worst_loc[1])
     out["over_segments"] = over_segs
     out["model"] = dict(partition_ft_layers=PART_FT_LAYERS, ft_track_frac_default=FT_TRACK_FRAC,
@@ -2861,7 +2915,7 @@ def check_registered_pins(P, R, plan_dir=None, repo_root=None):
     return summ
 
 
-def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False):
+def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False, landing_extra=(), asbuilt=None):
     """COORD R8 (r8.py) on BINDER2's bus groups.  No bus groups -> WARN (R8 cannot be judged without the bind)."""
     import r8
     pd = Path(plan_dir) if plan_dir else None
@@ -2891,8 +2945,17 @@ def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False):
         hits = sorted(pd.glob(f"*/{P.name}_r8_landing.json")) + sorted(pd.glob(f"{P.name}_r8_landing.json"))
         landing = hits[0] if hits else None
     lmap = None
+    try:
+        r8.require_extra_applied(asbuilt, landing_extra, "check.py r8", plan_raw=P.raw)
+    except ValueError as e:
+        R.err("r8", str(e) + ("" if landing is not None else " (and no R8 landing table was found)"))
+    if landing is None and landing_extra:
+        R.err("r8", "LAND_R8_EXTRA_WITHOUT_LANDING: extra pad tables were passed but no R8 landing table was found to apply them to")
     if landing is not None:
         lmap, ljs = r8.load_landing(landing)
+        if landing_extra:
+            ljs, _xi = r8.overlay_extra(ljs, landing_extra)
+            lmap = {m["id"]: m["landed"] for m in ljs["members"]}
         if ljs.get("bus_groups_digest") != r8.bg_digest(bg):
             R.err("r8", f"R8 landing table {landing} was made from other bus groups (digest {ljs.get('bus_groups_digest')}"
                   f" != {r8.bg_digest(bg)}): regenerate with gen.py latency --groups")
@@ -3119,7 +3182,7 @@ def _native_cover_exact_receipt(raw, receipt_path):
 def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, core_conns=None, completeness=False,
         clock_builds=None, core_macros=None, strict_core_pg=False, plan_geom=None, native_reset_receipt=None,
         seam_hop="warn", core_shape_index=None, m8_grant_lock=None, m8_grant_guide=None, full_cut="verdict", tap_sink_cap="warn",
-        street_rule="off", r8_strap_pads=False, timing_audit="warn", repo_root=None, tap_sinks=(), routed_reach=None, band_base=None,
+        street_rule="off", r8_strap_pads=False, landing_extra=(), asbuilt=None, timing_audit="warn", repo_root=None, tap_sinks=(), routed_reach=None, band_base=None,
         pre=None, start_stages=None, die_ctree=None, abut_rule="warn"):
     R = Report(completeness)
     io_src = "plan" if raw.get("die", {}).get("io") else None
@@ -3217,7 +3280,7 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
         summ["tap_sink_measured"] = check_tap_sink_measured(P, R, tap_sinks)
     summ["cuts"] = check_cuts(P, R, geo, full_cut)
     summ["latency"] = check_latency(P, R)
-    summ["r8"] = check_r8(P, R, plan_dir, groups, landing, strap_pads=r8_strap_pads)
+    summ["r8"] = check_r8(P, R, plan_dir, groups, landing, strap_pads=r8_strap_pads, landing_extra=landing_extra, asbuilt=asbuilt)
     rp = check_registered_pins(P, R, plan_dir, repo_root)
     if rp:
         summ["registered_pins"] = rp
@@ -3319,6 +3382,8 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--groups", help="R8: BINDER2 bus_groups.json (default PLANDIR/bind/bus_groups.json)")
     ap.add_argument("--landing", help="R8: <die>_r8_landing.json (default PLANDIR/*/<die>_r8_landing.json)")
+    ap.add_argument("--landing-extra", action="append", default=[], help="R8: owner pad table (asbuilt.land_r8_extra), authoritative per id")
+    ap.add_argument("--asbuilt", help="R8: as-built json (default: the plan's own asbuilt section; NONE = none); every land_r8_extra it lists must be passed with --landing-extra")
     ap.add_argument("--r8-strap-pads", action="store_true",
                     help="R8: check static-count pad banks when the actual asbuilt manifest enables "
                          "land_r8_strap_pads; default off. Does not waive bank-capacity checks.")
@@ -3416,7 +3481,7 @@ def _main_run(a, raw, out):
 
 def _run_main(a, raw, out):
     return run(raw, png=(out / "die_plan.png") if a.png else None, plan_dir=Path(a.plan).resolve().parent, pre=a.pre,
-                  groups=a.groups, landing=a.landing, r8_strap_pads=a.r8_strap_pads,
+                  groups=a.groups, landing=a.landing, r8_strap_pads=a.r8_strap_pads, landing_extra=a.landing_extra, asbuilt=a.asbuilt,
                   evidence=a.cells_evidence, core_conns=a.core_conns,
                   completeness=a.completeness, clock_builds=a.clock_build,
                   core_macros=a.core_macros, strict_core_pg=a.strict_core_pg, native_reset_receipt=a.native_reset_receipt, seam_hop=a.seam_hop, tap_sink_cap=a.tap_sink_cap, tap_sinks=a.tap_sinks, core_shape_index=a.core_shape_index,

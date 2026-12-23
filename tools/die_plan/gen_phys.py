@@ -2291,8 +2291,34 @@ RELAY_MID_RE_QC = (r"^(.*[._]u_y_[A-Za-z0-9_]+(?=[.])"
 RELAY_MID_RE_DIE = {"qwen_compute": RELAY_MID_RE_QC}
 
 
-def _snap_tap(P, x, y, pg_legal=True):
+TAP_RESERVE_CLEAR_UM = 1.08      # a snapped pin keeps this far from the type's own layer reservation (>= 2 M7 pitches, one M7 space)
+
+
+def tap_reserve_rects(P, tn):
+    """Rects (type frame, um) of the type's reservation on the partition signal layer that its snapped interior pins must avoid.
+
+    Only a type that opts in with plan clock.tap_reserve_snap = true (else the kit keeps its pins where they are: a type already
+    routed with its pins must not move) and declares die_ft_bands.  Cached on P per type."""
+    t = P.types[tn]
+    if not t.get("clock", {}).get("tap_reserve_snap"):
+        return ()
+    cache = P.__dict__.setdefault("_tap_reserve_rects", {})
+    if tn not in cache:
+        try:
+            from . import partition_ft_reserve as _R
+        except ImportError:
+            import partition_ft_reserve as _R
+        res = _R.reservation(P, tn)
+        top = P.layer_budget["partition_signal_max"]
+        cache[tn] = tuple(tuple(z["rect"]) for z in (res["rectangles_um"] if res else []) if z["layer"] == top)
+    return cache[tn]
+
+
+def _snap_tap(P, x, y, pg_legal=True, tn=None, pin_h=None):
     """Interior tap at a crossing of the top two routing layers, clear of both layers' PG access bands.
+
+    tn (optional): a type that opted in (plan clock.tap_reserve_snap) also keeps TAP_RESERVE_CLEAR_UM away from its own layer
+    reservation (partition_ft_reserve), so the pin is not shorted by the reservation obstruction; pin_h = pin height.
 
     Partition stripes are offset from CORE_AREA (CORE_MARGIN_UM); the face-pin band policy also includes the
     zero-origin phase. Keeping access clear at both phases protects the pin rectangle AND its lower-layer via.
@@ -2303,14 +2329,33 @@ def _snap_tap(P, x, y, pg_legal=True):
     below = f"M{int(top[1:]) - 1}"
     Lb = P.layers.get(below, L)
 
-    def snap(v, LL, ln):
+    rects = tap_reserve_rects(P, tn) if tn is not None else ()
+    hw = LAYER_W.get(top, 0.04) / 2 + TAP_RESERVE_CLEAR_UM
+    hh = (pin_h if pin_h is not None else 4 * PIN_LEN_UM) / 2 + TAP_RESERVE_CLEAR_UM
+
+    def snap(v, LL, ln, other=None):
         pitch = LL["pitch_um"]
         k = round((v - LL["offset_um"]) / pitch)
         if not pg_legal:
-            return round(LL["offset_um"] + k * pitch, 4)
+            q = round(LL["offset_um"] + k * pitch, 4)
+            if rects and ln == top and other is not None:
+                # a hard interface keeps its declared coordinate, but an opted-in type must not keep it silently inside the band
+                cx, cy = (q, other) if LL["dir"] == "V" else (other, q)
+                if any(r[0] < cx + hw and cx - hw < r[2] and r[1] < cy + hh and cy - hh < r[3] for r in rects):
+                    raise ValueError(f"{tn}: hard pin at ({cx:g},{cy:g}) lies in the {top} feedthrough reservation (plan clock.tap_reserve_snap)")
+            return q
         # Band guards already include the stripe pair, pin half-width and at least two routing pitches.
         def clear(q):
-            return not any(S.pg_blocked(ln, q - origin) for origin in (0.0, CORE_MARGIN_UM))
+            if any(S.pg_blocked(ln, q - origin) for origin in (0.0, CORE_MARGIN_UM)):
+                return False
+            if rects:       # an opted-in type: never slide a pin off the type outline to get away from a band
+                lim = P.types[tn]["outline_um"][0 if LL["dir"] == "V" else 1]
+                if not (0.0 < q < lim):
+                    return False
+            if rects and ln == top and other is not None:     # the reservation test: pin box (q, other) against the rects
+                cx, cy = (q, other) if LL["dir"] == "V" else (other, q)
+                return not any(r[0] < cx + hw and cx - hw < r[2] and r[1] < cy + hh and cy - hh < r[3] for r in rects)
+            return True
         for radius in range(1000):
             ks = [k] if radius == 0 else [k-radius, k+radius]
             ok = [round(LL["offset_um"] + j*pitch, 4) for j in ks
@@ -2318,8 +2363,8 @@ def _snap_tap(P, x, y, pg_legal=True):
             if ok:
                 return min(ok, key=lambda q: (abs(q-v), q))
         raise ValueError(f"no PG-free interior tap track near {v:g} on {ln}")
-    return ((snap(x, L, top), snap(y, Lb, below)) if L["dir"] == "V" else
-            (snap(x, Lb, below), snap(y, L, top)))
+    return ((snap(x, L, top, y), snap(y, Lb, below)) if L["dir"] == "V" else
+            (snap(x, Lb, below), snap(y, L, top, x)))
 
 
 
@@ -2350,7 +2395,8 @@ def clock_pins(P, tn):
     """every clock tap pin of a type (COORD 10-23 R4 grid, schema.tap_grid), snapped: [(port, x, y)]."""
     if (P.types[tn].get("clock", {}) or {}).get("view_taps"):
         return list(S.tap_grid(P, tn))          # real block pins: never snapped away from the metal
-    return [(n,) + _snap_tap(P, x, y, pg_legal=not P.types[tn].get("hard")) for n, x, y in S.tap_grid(P, tn)]
+    return [(n,) + _snap_tap(P, x, y, pg_legal=not P.types[tn].get("hard"), tn=tn)
+            for n, x, y in S.tap_grid(P, tn)]
 
 
 def tap_points(P, tn):
@@ -2372,8 +2418,8 @@ def tap_points(P, tn):
         rs = [ck[0], ck[1] + 8.64 if ck[1] + 8.64 < h - 1 else ck[1] - 8.64]
         if t.get("hard_cores"):     # S81-P8 10-23: the reset tap also sits in a channel, off the clock taps
             rs = list(S.tap_clear(t, rs[0], rs[1], cks, clear=4.32))
-    return [_snap_tap(P, *ck, pg_legal=not t.get("hard")),
-            _snap_tap(P, *rs, pg_legal=not t.get("hard"))]
+    return [_snap_tap(P, *ck, pg_legal=not t.get("hard"), tn=tn),
+            _snap_tap(P, *rs, pg_legal=not t.get("hard"), tn=tn)]
 
 
 def view_root():
@@ -2407,7 +2453,7 @@ def core_tap_pins(P, tn):
             if abs(k - round(k)) > 1e-6:
                 raise ValueError(f"{tn}.{n}: explicit entry off preferred routing track")
         else:
-            sx, sy = _snap_tap(P, x, y, pg_legal=pg)
+            sx, sy = _snap_tap(P, x, y, pg_legal=pg, tn=tn)
         port_blocks = entry_block_boxes(P, tn, port=n, entry_xy=(sx, sy)) if any(
             c.get("clock_entry_access") for c in P.types[tn].get("hard_cores", [])) else blocks
         if port_blocks and _pin_hits(P, tn, n, sx, sy, port_blocks):
@@ -2838,9 +2884,21 @@ def core_tap_ff_sdc(P, tn):
     return "".join(lines)
 
 
+def ff_overlay_text(P, tn):
+    """the FF corner overlay core_taps_ff.sdc of the type.  SIGN-QC-REST 12-22: a comment-only overlay made the FF sign-off use the TT early delivery
+    (cbn_q11__cl5cc92dfe: -568.1 instead of -455.57 on clk_c0..c3), so a type with early core taps / edge clocks / tap offsets whose overlay holds no
+    command (or, with early core taps, no set_clock_latency) is an error here, never a file."""
+    text = core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff")
+    if not any(l.strip() and not l.lstrip().startswith("#") for l in text.splitlines()) or (
+            core_tap_rows(P, tn) and "set_clock_latency" not in text):
+        raise ValueError(f"gen_phys: {tn}: the FF core-tap overlay core_taps_ff.sdc has no clock latency although the type has early core taps / edge clocks / "
+                         "tap offsets: refusing to write it (the FF sign-off would use the TT early delivery)")
+    return text
+
+
 def edge_clock_pins(P, tn):
     """[(port, x, y, period_mult)]: the type's PHY-edge clocks (schema clock.edge_clocks), snapped like taps."""
-    return [(e["port"],) + _snap_tap(P, *e["tap_um"]) + (int(e.get("period_mult", 1)),)
+    return [(e["port"],) + _snap_tap(P, *e["tap_um"], tn=tn) + (int(e.get("period_mult", 1)),)
             for e in P.types[tn].get("clock", {}).get("edge_clocks", [])]
 
 
@@ -9204,6 +9262,120 @@ def install_pin_gap_guard(kd, tn, t, tool_dir=None, env=None):
     return "pin_gap_gpl_pre.tcl", base, mode
 
 
+def place_blockage_rows(t):
+    """PLACE-BLOCKAGE 12-23: the validated rows of the plan type key place_blockages (absent / empty = [])."""
+    rows = (t or {}).get("place_blockages") or []
+    for i, r in enumerate(rows):
+        x0, y0, x1, y1 = r["rect_um"]
+        if not (x0 < x1 and y0 < y1):
+            raise ValueError(f"place_blockages[{i}]: rect_um {r['rect_um']} is empty or inverted")
+        d = r["max_density_pct"]
+        if not (0 < d <= 100):
+            raise ValueError(f"place_blockages[{i}]: max_density_pct {d} not in (0, 100]")
+        if r.get("until") != "global":
+            raise ValueError(f"place_blockages[{i}]: until must be 'global', got {r.get('until')!r}")
+    return rows
+
+
+def install_place_blockages(kd, tn, t):
+    """PLACE-BLOCKAGE 12-23 (plan type key place_blockages): each row is one odb::dbBlockage_create + setMaxDensity, made after the kit's last
+    PRE_GLOBAL_PLACE_TCL ran (the placer honours the cap in global placement) and destroyed again, with every other blockage whose
+    getMaxDensity() > 0, in front of the kit's last PRE_DETAIL_PLACE_TCL (dpl treats a blockage as a hard obstacle).  Reads the written
+    config.mk, appends two override lines.  Key absent: nothing written (byte-identical kit).  A kit with no PRE_GLOBAL_PLACE_TCL / PRE_DETAIL_PLACE_TCL to chain stops with an error
+    (as pad_keepout and pin_gap_guard).  -> (pre, dpre) file names or None."""
+    rows = place_blockage_rows(t)
+    if not rows:
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    lines = cfgp.read_text().splitlines()
+    gbase = _last_hook(lines, "PRE_GLOBAL_PLACE_TCL")
+    dbase = _last_hook(lines, "PRE_DETAIL_PLACE_TCL")
+    for var, base in (("PRE_GLOBAL_PLACE_TCL", gbase), ("PRE_DETAIL_PLACE_TCL", dbase)):
+        if base is None:
+            raise SystemExit(f"place_blockages: the kit config.mk sets no {var} to chain")
+    pre = ["# GENERATED (plan place_blockages): the kit's PRE_GLOBAL_PLACE_TCL, then partial placement blockages (max density) for global place",
+           "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }"]
+    pre.append(f"source {gbase}")
+    pre.append("set blk [ord::get_db_block]; set dbu [$blk getDbUnitsPerMicron]")
+    for r in rows:
+        x0, y0, x1, y1 = (f"{float(v):.6g}" for v in r["rect_um"])
+        pre += [f"set b [odb::dbBlockage_create $blk [expr {{int({x0}*$dbu)}}] [expr {{int({y0}*$dbu)}}] [expr {{int({x1}*$dbu)}}] [expr {{int({y1}*$dbu)}}]]",
+                f"$b setMaxDensity {float(r['max_density_pct']):.6g}",
+                f"puts \"OT_PLACE_BLOCKAGE partial blockage x{x0}-{x1} y{y0}-{y1} max density {float(r['max_density_pct']):.6g} %\""]
+    dpre = ["# GENERATED (plan place_blockages): drop every partial placement blockage (max density > 0), then the kit's PRE_DETAIL_PLACE_TCL",
+            "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }",
+            "set blk [ord::get_db_block]; set nd 0",
+            "foreach b [$blk getBlockages] { if {[$b getMaxDensity] > 0} { odb::dbBlockage_destroy $b; incr nd } }",
+            'puts "OT_PLACE_BLOCKAGE removed $nd partial blockage(s) before detail place"']
+    dpre.append(f"source {dbase}")
+    (kd / "place_blockage_gpl_pre.tcl").write_text("\n".join(pre) + "\n")
+    (kd / "place_blockage_dpl_pre.tcl").write_text("\n".join(dpre) + "\n")
+    with cfgp.open("a") as f:
+        f.write("# PLACE-BLOCKAGE 12-23 (plan partition_types.<type>.place_blockages): partial blockage in global place, destroyed before detail place\n"
+                "override export PRE_GLOBAL_PLACE_TCL = /work/place_blockage_gpl_pre.tcl\n"
+                "override export PRE_DETAIL_PLACE_TCL = /work/place_blockage_dpl_pre.tcl\n")
+    return "place_blockage_gpl_pre.tcl", "place_blockage_dpl_pre.tcl"
+
+
+def repair_mode_of(t):
+    """REPAIR-MODE 12-23: the plan type key repair_mode ('none' | 'stage1' | absent)."""
+    v = (t or {}).get("repair_mode")
+    if v not in (None, "none", "stage1"):
+        raise ValueError(f"repair_mode must be 'none' or 'stage1', got {v!r}")
+    return v
+
+
+def norepair_tcl(base):
+    """REPAIR-MODE: norepair.tcl = the kit's chained PRE_RESIZE_TCL hook (today the KW-FIX-44 gate /work/gp_noconverge_gate.tcl), then the repair_design_helper no-op."""
+    return (f"source {base}\n"
+            'proc repair_design_helper {} { puts "OT_NOREPAIR repair_design skipped (stage 1, not timing-ready)" }\n')
+
+
+NOT_TIMING_READY_TEXT = "stage 1 only: 3_4 repair_design skipped, SKIP_INCREMENTAL_REPAIR=1; NOT TIMING-READY (stage 2 needs repair)\n"
+
+
+def install_repair_mode(kd, tn, t):
+    """REPAIR-MODE 12-23 (plan type key repair_mode): 'stage1' = what the lane script nr_patch.sh did to a kit, in the style of install_place_blockages:
+    norepair.tcl sources the kit's LAST PRE_RESIZE_TCL hook (_last_hook) and then turns 3_4's repair_design_helper into a no-op; config.mk gets
+    'override export PRE_RESIZE_TCL = /work/norepair.tcl' appended (the old line stays), 'export SKIP_INCREMENTAL_REPAIR = 1' appended unless an
+    '^export SKIP_INCREMENTAL_REPAIR' line exists (skips the 5_1 repair / incremental route); and the marker NOT_TIMING_READY (read only by signoff.py run
+    at stage 2 / 3, which refuses such a kit).  A kit with no PRE_RESIZE_TCL to chain stops with an error, nothing written.
+    'none' / absent: nothing written (byte-identical kit).  -> 'norepair.tcl' or None."""
+    if repair_mode_of(t) != "stage1":
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    text = cfgp.read_text()
+    base = _last_hook(text.splitlines(), "PRE_RESIZE_TCL")
+    if base is None:
+        raise SystemExit("repair_mode: the kit config.mk sets no PRE_RESIZE_TCL to chain")
+    (kd / "norepair.tcl").write_text(norepair_tcl(base))
+    add = ["# REPAIR-MODE 12-23 (plan partition_types.<type>.repair_mode = stage1): no 3_4 repair_design, no 5_1 incremental repair; NOT TIMING-READY",
+           "override export PRE_RESIZE_TCL = /work/norepair.tcl"]
+    if not re.search(r"^export SKIP_INCREMENTAL_REPAIR", text, re.M):
+        add.append("export SKIP_INCREMENTAL_REPAIR = 1")
+    cfgp.write_text(text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(add) + "\n")
+    (kd / "NOT_TIMING_READY").write_text(NOT_TIMING_READY_TEXT)
+    return "norepair.tcl"
+
+
+def gpl_routability_lines(t, gpl_plain):
+    """GPL-ROUTABILITY 12-23: the config.mk lines for GPL_ROUTABILITY_DRIVEN / GPL_TIMING_DRIVEN.  Plan type key gpl_routability 'on' = 1,
+    'off' = 0 (overrides the run-wide gpl_plain for the routability line); absent = as before (both 0 under gpl_plain, else nothing)."""
+    v = (t or {}).get("gpl_routability")
+    if v not in (None, "on", "off"):
+        raise ValueError(f"gpl_routability must be 'on' or 'off', got {v!r}")
+    out = []
+    if v is not None:
+        out.append(f"export GPL_ROUTABILITY_DRIVEN = {1 if v == 'on' else 0}")
+    elif gpl_plain:
+        out.append("export GPL_ROUTABILITY_DRIVEN = 0")
+    if gpl_plain:
+        out.append("export GPL_TIMING_DRIVEN = 0")
+    return out
+
+
 def install_pad_keepout(kd, tn, t, tool_dir=None):
     """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
     its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
@@ -10046,7 +10218,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     (kd / "make_tracks.tcl").write_text(make_tracks_tcl(P))
     (kd / "constraint.sdc").write_text(sdc(P, tn, pins))
     if core_tap_rows(P, tn) or edge_clock_latency(P, tn) or tap_offset_table(P, tn):
-        (kd / "core_taps_ff.sdc").write_text(core_tap_ff_sdc(P, tn) + edge_clock_latency_tcl(P, tn, "ff"))
+        ff_overlay = ff_overlay_text(P, tn)
+        (kd / "core_taps_ff.sdc").write_text(ff_overlay)
     ioh = io_hold_tcl(P, tn)            # IO-HOLD option A: per-port min input delays for the hold_gate / sign-off overlays
     if ioh:
         (kd / "io_hold.tcl").write_text(ioh)
@@ -10289,7 +10462,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # plan sites, ~3k um2 movable vs 200k fixed) place on plain wirelength; routability-driven GPL inflated
            # +1495% and diverged on kv3_hub_Ei (GPL-0305 after 2h25m), plain GPL converged in 438 s
            *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"] if plain_optin else []),
-           *(["export GPL_ROUTABILITY_DRIVEN = 0", "export GPL_TIMING_DRIVEN = 0"] if gpl_plain else []),
+           *gpl_routability_lines(t, gpl_plain),
            *(["export SKIP_INCREMENTAL_REPAIR = 1   # proof kit: seam / abutment proof, partition IO budgets not "
               "closed (the post-GRT repair loop otherwise runs for hours on the IO paths)"] if proof else []),
            "export TNS_END_PERCENT = 100",
@@ -10470,6 +10643,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += install_place_regions(kd, P.types[tn].get("place_regions"))
     cfg += gpl_sparse_overflow_cfg(P.name, tn, gpl_plain=gpl_plain)
     cfg += gpl_sparse_util_cfg(P.name, tn, gpl_plain=gpl_plain)
+    cfg += firm_resize_freeze_cfg(kd=kd)
     cfg += gpl_sparse_spread_cfg()
     if skip_ir:
         # opt-in gen.py phys --skip-kit-ir (CODEX-LOG 10-24 root practice): ORFS 6_report's per-kit PDNSim (PSM) IR
@@ -11244,9 +11418,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # layer, M4/M5 94-100 % blocked over 2-40 % real metal); the post-abstract step re-forms the blanket routing layers M4-M6
     # from the exact export of the same 6_final.odb (abstract_exact.py form: grown by >= min spacing, merged, pin zones open).
     # MERGED-GDS-DRC 11-25: the post-route gate signoff.py requires for kits that bind an exact-abstract view
-    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "kit_signoff_bind.py"):
+    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "kit_signoff_bind.py", "kit_views_per_corner.sh", "lib_corner_guard.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
+    # KIT-VIEWS-PER-CORNER 12-23: views/ TT and FF libs come from corners.tcl, one process per corner (kit_views_per_corner.sh, run after
+    # do-generate_abstract); ORFS' two-scene write_timing_model writes the bc scene as a TT-like "FF"
+    shutil.copyfile(Path(__file__).resolve().parents[2] / "physical" / "common_flow" / "corners.tcl", kd / "corners.tcl")
     # SERDES-ECO 12-05 (arm4 recipe): OT_SERDES_FINAL_BIND=1 (gen env) -> run_kit.sh makes the exported 6_final.odb/.v/.def ONE database after the
     # ORFS finish (output_net_identity, then odb/v/def rewritten from it, antenna count) and, after the in-flow merged DRC, runs the all-layer
     # short scan + a fresh drt::check_drc on that same database and verifies every result against its sha256 (final_bind.json).
@@ -11481,6 +11658,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
     install_pin_gap_guard(kd, tn, t)  # PIN-GAP 12-22: default on; plan key pin_gap_guard false + pin_gap_guard_waiver = report only
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
+    install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
+    install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
@@ -11948,6 +12127,31 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None, gpl_plain=False):
         return [line]
     return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",
             line]
+
+
+def firm_resize_freeze_cfg(env=None, kd=None):
+    """FIRM-RESIZE-FREEZE DEFAULT ON FOR NEW KITS (TOOLFIX 12-23, COORD after KV-WIDE's sys_c finding): repair_design in the 3_5 hook resized FIRM
+    std cells AFTER the release check and they grew into fixed neighbours (sys_c: 14 cells, INVx8 -> CKINVDCx20 beside a FIRM cell).  face_flops.tcl
+    (ot_firm_resize_guard, 3_3) records the master of every at-risk FIRM cell in $RESULTS_DIR/ot_firm_size_lock.txt and face_flops_release.tcl
+    (ot_firm_size_restore, 3_5) swaps them back; both only run with OT_FIRM_RESIZE_FREEZE = 1.  config.mk of a NEWLY generated kit now exports it.
+    A kit that already exists keeps its config.mk (no line added, a re-run of it is unchanged); gen env OT_FIRM_RESIZE_FREEZE=0 is the switch
+    (no line, kit as before).  Any other non-empty value is refused.
+    REGENERATION OF AN EXISTING KIT FOLDER (PR-REVIEW on #862): write_type_kit rewrites config.mk, and a new line would change the recorded config sha of
+    counted units (kit_resume then redoes them from placement).  So when the setting is NOT explicit and kd/config.mk already exists without the key, no line is
+    added (old behaviour) and one line says so; an explicit OT_FIRM_RESIZE_FREEZE=0|1 always wins; a brand-new kit folder gets 1."""
+    env = os.environ if env is None else env
+    v = str(env.get("OT_FIRM_RESIZE_FREEZE", "")).strip()
+    if v == "0":
+        return []
+    if v not in ("", "1"):
+        raise ValueError(f"OT_FIRM_RESIZE_FREEZE must be 0 (off) or 1 (on, the default), got {v!r}")
+    old = Path(kd) / "config.mk" if kd is not None else None
+    if not v and old is not None and old.is_file() and not re.search(r"^\s*export\s+OT_FIRM_RESIZE_FREEZE\b", old.read_text(errors="replace"), re.M):
+        print(f"OT_FIRM_RESIZE_FREEZE: existing kit {Path(kd).name} has a config.mk without the key: not added (config sha unchanged); set OT_FIRM_RESIZE_FREEZE=1 to add it")
+        return []
+    return ["# FIRM RESIZE FREEZE (TOOLFIX 12-23): the 3_3 guard writes ot_firm_size_lock.txt, the 3_5 hook restores those masters after repair_design; "
+            "gen env OT_FIRM_RESIZE_FREEZE=0 turns it off",
+            "export OT_FIRM_RESIZE_FREEZE = 1"]
 
 
 def gpl_sparse_spread_cfg(env=None):
@@ -12595,6 +12799,9 @@ for p in sorted(out):
 KWCHILD
 )
 [ ${#CHILD_RO[@]} = 0 ] || echo "KWCHILD read-only child records: ${CHILD_RO[*]}"
+# LINT-CACHE 12-23: OT_RTL_LINT_CACHE=<host dir> (off when unset) lets rtl_lint.py reuse a PASS of the yosys lint when every input is identical;
+# the dir is mounted read-write at /lintcache, and nothing else of the host is visible.  An unset or missing dir mounts nothing.
+LINTC=(); if [ -n "${OT_RTL_LINT_CACHE:-}" ] && [ -d "$OT_RTL_LINT_CACHE" ]; then LINTC=(-v "$OT_RTL_LINT_CACHE":/lintcache -e OT_RTL_LINT_CACHE=/lintcache -e OT_RTL_LINT_CACHE_HOST="$OT_RTL_LINT_CACHE"); echo "LINT-CACHE on: $OT_RTL_LINT_CACHE"; fi
 # PRETHREADS (FLEET-LOAD 12-06: 40-90 kit containers per 96-core host each ran floorplan / placement / CTS at 8-32 threads, load 174-410, and  # KWRS-BEGIN
 # detail routes got a fraction of a core): every ORFS step except global_route / detail_route runs with at most OT_PREROUTE_THREADS (4; 0 = off)
 # openroad threads, and idle OpenMP threads sleep instead of spinning.  Inside the container only (flow.sh is patched there); routes keep CPUS.
@@ -12615,7 +12822,7 @@ if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I
 # 'OT_ROUTECUT_FORCE=report' makes a 'export OT_ROUTECUT = stop' kit report-and-continue without editing config.mk (a
 # synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
 # which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
-docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
+docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" "${LINTC[@]}" -e OT_FLOW_TAG="$FT" \
   -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
@@ -12737,6 +12944,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && [ $GOAL = route ] && [ ! -f /work/serdes_final_bind.on ]; then touch /work/route_done; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then if grep -q '^export BC_LIB_FILES' /work/config.mk; then \$M do-generate_abstract \"CORNERS=tc bc\"; else \$M do-generate_abstract; fi; rc=\$?; fi; \
+  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then M=\"\$M\" bash /work/kit_views_per_corner.sh > /work/kit_views.log 2>&1; rc=\$?; tail -n 1 /work/kit_views.log; fi; \
   if [ \$rc = 0 ] && [ -f /work/m8_grant.json ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/m8_grant.py fixlef --grant /work/m8_grant.json \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack14_kit.json ] && [ -f /work/stack14.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack14.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack13_kit.json ] && [ -f /work/stack13.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack13.py fixlef --kit /work \"\$L\"; done; fi; \
@@ -13646,7 +13854,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, margins=None, skip_ir=False, max_wire_um=None, plan_path=None,
                rc_cal=True, master_slice=None, trial=False, gpl_plain=(), landing=None, hard_wrappers=(), cland_pinslot=(), bound_native_reset=(), private_clock_mesh=None,
                region_guide=None, dpl_diamond=(), native_cell_cap=None, type_overlay=None,
-               prepared_type_overlay=None):
+               prepared_type_overlay=None, landing_sidecar=None):
     """gpl_plain: types whose kit places on plain-wirelength GPL (pure-FT corridors, --gpl-plain).
     dpl_diamond: types whose kit legalizes with the diamond DPL (--dpl-diamond; FIRM landing-band DPL stall)."""
     """landing (opt-in, DIE-HEAD-4b, gen phys --clock-landing): the clock_landing_plan sidecar of a composed landed plan.
@@ -13770,7 +13978,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         # callers retain their existing emission paths and validation.
         native_selected_only = bool(types) and not kit_rtl and landing is None
         files = gen_rtl.write_rtl(raw, rtl_dir, rtl_root, gtypes, plan_path=plan_path,
-                                  landing=None if land_decl_only else landing,
+                                  landing=None if land_decl_only else landing, landing_sidecar=landing_sidecar,
                                   emit_die_top=not (native_selected_only or
                                                     (land_decl_only and gtypes == [])),
                                   validate_types=types, typed_scope=bool(overlay_receipt))

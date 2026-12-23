@@ -31,7 +31,11 @@ import json
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import start_cell_geom as G
 
 SCHEMA = "ot_start_stages/1"
 FLOP_W_UM = 1.08        # ASAP7 DFFHQNx1_ASAP7_75t_R LEF SIZE 1.08 x 0.27
@@ -133,7 +137,7 @@ def polarity(cells, inst):
 
 def place_stage(xy, n_flops, rows, site=None, W=None, H=None):
     """row segment for n_flops beside a clock cell at xy (lower-left): right, left, then rows +-k"""
-    w = n_flops * FLOP_W_UM
+    w = G.row_width_um(n_flops)          # real cells: DFFHQNx1 + NOR2xp33 per flop, clock buffer, well taps, row-end gaps (start_cell_geom)
     x, y = xy
     kmax = int(MAX_STAGE_DIST_UM / ROW_UM)
     for k in range(kmax + 1):
@@ -360,7 +364,7 @@ def emit(bind, meta, ctree_v, ctree_tcl, site=None, die_wh=(None, None), root_se
         raise StageError("ctree.tcl: no place_pin lines")
     t = ctree_tcl[:m[-1].end()] + pins + ctree_tcl[m[-1].end():]
     doc = dict(schema=SCHEMA, stage_module=STAGE_MODULE, root_module=ROOT_MODULE, root_settle=settle,
-               flop_w_um=FLOP_W_UM, stages=stages,
+               flop_w_um=G.flop_pitch_um(), cell_model=G.model(), stages=stages,
                die_inputs=ins, die_outputs=outs, direct_ports=direct,
                **(dict(reset_wave="bounded_synchronous_parent_relays", reset_inputs=reset_inputs,
                        reset_rule="ordinary timed relay flops, no async controls or false paths; cold/warm flush + START lead proven separately") if reset_wave else {}),
@@ -419,7 +423,16 @@ def apply_relays(doc, sv, provider, ctree_v=None, ctree_tcl=None, site=None):
     the parent, so the START crossing into the fed stage keeps its sampling edge (EDGE_FALL) and its cycle count; with
     the bounded reset wave it relays the local reset too.  -> (doc, sv, ctree_v, ctree_tcl); the input objects are not changed."""
     import copy as _copy
-    doc = _copy.deepcopy(doc)
+    model = doc.get("cell_model") or "legacy"        # the stage folder says how its rows were sized; no field = a legacy manifest
+    saved = G.model()
+    G.set_model(model)
+    try:
+        return _apply_relays(_copy.deepcopy(doc), sv, provider, ctree_v, ctree_tcl, site, model)
+    finally:
+        G.set_model(saved)
+
+
+def _apply_relays(doc, sv, provider, ctree_v, ctree_tcl, site, model):
     stages = doc["stages"]
     if any(s.get("module") == RELAY_MODULE for s in stages):
         raise StageError("stage manifest already carries START relays")
@@ -467,10 +480,13 @@ def apply_relays(doc, sv, provider, ctree_v=None, ctree_tcl=None, site=None):
         for r, on_dst in zip(chain, dst_side):
             rid = sv_name(r["id"])
             rect = [round(float(v), 3) for v in r["rect_um"]]
+            if (r.get("cell_model") or "legacy") != model:
+                raise StageError(f"relay {rid}: planned with cell model '{r.get('cell_model') or 'legacy'}' but the stage folder is '{model}': "
+                                 f"re-run reach_relay_plan --cell-model {model}")
             ef = int(s_["edge_fall"]) if on_dst else 0
             nf = (2 if wave else 1) * (1 + ef)
-            if rect[2] - rect[0] < nf * FLOP_W_UM - 1e-6:
-                raise StageError(f"relay {rid}: planned row {rect} narrower than {nf} flops")
+            if rect[2] - rect[0] < G.row_width_um(nf) - 1e-6:
+                raise StageError(f"relay {rid}: planned row {rect} (width {rect[2] - rect[0]:.3f} um) narrower than the {G.row_width_um(nf):.3f} um {nf} flops need in cell model '{model}' (the stage folder's); plan the relays with the same model (reach_relay_plan --cell-model {model})")
             if not rows.free(rect[0], rect[2], rect[1]):
                 raise StageError(f"relay {rid}: planned row {rect} overlaps a stage / clock cell")
             if site is not None and not (site.legal((rect[0], rect[1])) and site.legal((rect[2], rect[3]))):
@@ -716,6 +732,7 @@ def main(argv=None):
     e.add_argument("--data-manifest", help="opt-in literal START/RAW BUF8 homes and routes; complete graph required")
     e.add_argument("--out", required=True)
     e.add_argument("--root-settle", type=int, help="root counter SETTLE cycles (default: bind root_settle_cycles, else 64)")
+    e.add_argument("--cell-model", choices=G.MODELS, help="real (default): stage rows reserve the real cells (flop + NOR2 per flop, clock buffer, well taps, row-end gaps); legacy: flops*1.08 um (start_cell_geom.py)")
     rl = sub.add_parser("relays", help="R-REACH-1: emit the plan's START relay stages into an emitted stage dir")
     rl.add_argument("stages_dir", help="emit output dir (start_stages.json / .sv, optional ctree.v / ctree.tcl)")
     rl.add_argument("--plan", required=True, help="plan with landing_network.start_tree.provider relay nodes")
@@ -728,6 +745,7 @@ def main(argv=None):
     p.add_argument("--clock-netlist", help="actual clock netlist with stage tap aliases; required for decomposed proofs")
     a = ap.parse_args(argv)
     if a.cmd == "emit":
+        G.set_model(a.cell_model or G.model())
         bind = json.loads(Path(a.bind).read_text())
         meta = json.loads((Path(a.proof) / f"tap_arrivals_{a.corner}.json").read_text())
         cd = Path(a.ctree)

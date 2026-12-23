@@ -604,6 +604,8 @@ SCHEMA = {
                                                                  "required": ["inst", "pin", "xy", "stages"]}}}},
                     # Optional same-cycle private CA status drivers; emitted by clock_landings.
                     "landing_control_status_copy": {"type": "boolean"},
+                    # QC-PIPE-RTL: landed buses read out through per-slot capture flops (ot_dp_clk_landing_ca RCAP).
+                    "landing_ring_slot_capture": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                     "landing_status_reg": {"type": "boolean"},
                     "landing_guard_reg": {"type": "boolean"},   # GUARD-REG-1 (implies landing_status_reg)
                     "landing_guard_reg_buses": {"type": "array", "uniqueItems": True,
@@ -625,7 +627,15 @@ SCHEMA = {
                         "required": ["port", "instance", "net", "xy_um"],
                         "properties": {"port": _name, "instance": {"type": "string", "minLength": 1},
                                        "net": {"type": "string", "minLength": 1}, "xy_um": _xy,
-                                       "existing_port": _name}}},
+                                       "existing_port": _name,
+                                       # DIE-HEAD 12-22: the counted database's own record of this relay (landing_contract.counted_row_confirmed)
+                                       "counted_db": {"type": "object", "additionalProperties": False,
+                                                      "required": ["odb_sha256", "db_port", "db_instance", "relay_cell", "cell_xy_um", "chain", "chain_end", "distance_um"],
+                                                      "properties": {"odb_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                                                                     "db_port": _name, "db_instance": {"type": "string", "minLength": 1}, "relay_cell": {"type": "string"},
+                                                                     "cell_xy_um": _xy, "chain_end": {"type": "string"},
+                                                                     "chain": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
+                                                                     "distance_um": {"type": "number", "minimum": 0}}}}}},
                     # HEAD-BIND-4 10-27 (OWNER 10-25 option B): per-INSTANCE ID strap input ports of the partition
                     # (strap_* names, exact widths in parent_id_straps.PHYSICAL_ID_WIDTHS).  No pin register, kit SDC
                     # set_false_path -from, each instance ties its own value (partitions[].id_straps) at the die top;
@@ -1393,6 +1403,10 @@ SCHEMA = {
                            "source": {"type": "string"}, "note": {"type": "string"}}}},
         "clock": {"type": "object", "additionalProperties": False, "properties": {
             "source": _end, "insertion_ps": _pos, "insertion_tol_ps": _nonneg, "neighbour_skew_ps": _pos,
+            # TOOLFIX 12-23: gen_phys.tap_core_direct(P.clock) reads it (opt-in, early core taps keep their direct connection); no plan sets it yet
+            "core_tap_direct": {"type": "boolean"},
+            # TOOLFIX 12-23: gen_phys reads both off P.clock (OT_TAP_WINDOW_PS default 20, OT_TAP_TOL_PS default 10; tools/die_plan/README.md)
+            "local_window_ps": _pos, "local_tol_ps": _pos,
             # Accepted die mesh profile and immutable generated cell-site ledger.
             "mesh": {"type": "object", "additionalProperties": False,
                      "properties": {
@@ -2159,6 +2173,19 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                    # cone auto (default: both-way cone, joined under 0.5 coverage, DROP when > 8 x members) | between (only the cells on
                    # member -> member paths join, always; LOCAL-CONE-SCATTER counters / decode cones)
                    "cone": {"enum": ["auto", "between", "exact"]}}}}
+# PLACE-BLOCKAGE (CLOSURE-SVC-LO 12-23; absent = unchanged kit): partial placement blockages (max density cap) that exist during global
+# placement only; gen_phys.install_place_blockages writes the pre / dpre hooks (the blockage is destroyed before detail place).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["place_blockages"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
+    "required": ["rect_um", "max_density_pct", "until"],
+    "properties": {"rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+                   "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+                   "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
+# GPL-ROUTABILITY (12-23; absent = the run-wide setting): per-type GPL_ROUTABILITY_DRIVEN, overrides --gpl-plain / OT_GPL_PLAIN_OPTIN.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["gpl_routability"] = {"enum": ["on", "off"]}
+# REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
+# repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
 # Fixed seats name exact native members and their reviewed reservations.
 _place_region = SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["place_regions"]["items"]
 _place_region["properties"]["fixed_sites"] = {"type": "array", "minItems": 1, "items": {
@@ -2348,6 +2375,14 @@ SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {"type": "
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores_deferred"] = {"type": "array"}
 # HEAD START-export fanout: retained copies of existing data states, zero added cycles.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_origin_export_copy"] = {"type": "boolean"}
+# TAP-RESERVE-SNAP (DIE-KV, PRs #796/#820/#822): opt-in; gen_phys.tap_reserve_snap / landing_contract read it (a type that sets it keeps its
+# tap/landing pins off the feedthrough reservation).  It was never declared here: G0 rejected a plan that used it (KV-HGI-WIDE gate 12-23).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reserve_snap"] = {"type": "boolean"}
+# CHAIN-RELAY-1 (DIE-KV 12-23, tools/die_plan/chain_relay.py): design TARGET hop (um, Manhattan) of the START chains
+# landing_reader_start / landing_writer_start of this type; the tool adds stages (and sets depth) only to a hop over the HARD
+# BOUND 405 um (--max-um may lower it).  Absent = no effect.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_chain_relay_um"] = {
+    "type": "number", "minimum": 50, "maximum": 405}
 # Uniform, physically planned reader-only START delivery.  K is compensated
 # at the strap/parameter binding; writer/mission START and data cycles stay fixed.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_reader_start"] = {

@@ -104,7 +104,7 @@ if HUB_NAME == "epyc1":
     MIRROR = {"intel2": "localhost"}                   # archive mirror host per source host (default intel2)
     MIRROR_DEFAULT = "intel2"                           # EPYC3-RETIRE 2026-10-25: was epyc3 (terminated); intel2 = hub standby
 else:
-    MIRROR = {"localhost": "intel1", HUB_NAME: "intel1"}   # the hub's own archives mirror to intel1
+    MIRROR = {}                                         # TOOLFIX 12-23 (COORD): the hub's own archives had mirrored to intel1, which is terminated; no mirror host now
     MIRROR_DEFAULT = "localhost"                        # every other host's archives mirror to the hub
 NEAR_WNS_PS = -30.0
 NEAR_DRC_MAX = 50

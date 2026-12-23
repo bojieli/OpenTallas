@@ -11,10 +11,11 @@
   3. the shared-input list (ot_input_holder.build of kit_wave.json) -> ~/.local/state/ot-input-holder/paths.d/wave.txt on every host.
   4. pull each host's deletion-time liveness log into hub-coord/delete-liveness/<host>.jsonl (one place to ask "who deleted X, and what did it see").
 usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-push]      Stdlib only; never deletes anything."""
-import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, time
+import argparse, concurrent.futures as cf, fcntl, inspect, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
+from ot_delete_guard import HOST_ALIAS, cmd_targets
 
 import ot_hub as HUBID
 # COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."): the hub was the literal "intel2", asked LOCALLY.  Run on a hub elsewhere that
@@ -64,6 +65,17 @@ def is_client(c):
     return False
 
 
+HOST_ALIAS = HOST_ALIAS_HERE
+_SSH_OPTS_WITH_VALUE = set("bcDEeFIiJLlmOopQRSWw")
+CMD_TARGETS_HERE
+
+
+def scoped(c):
+    """TOOLFIX 12-23: 'h1,h2' when this ot-run client is scoped (ot_delete_guard.cmd_targets, the SAME source text: --strict-host + one --hosts of known aliases), else '' (unclear: counts on every host)"""
+    tg = cmd_targets([x for x in c.split("\n") if x])
+    return ",".join(sorted(tg)) if tg else ""
+
+
 def client_path(p):
     m = LANE.match(p)
     return p + "/." if m and m.group(1) in DOT else p
@@ -78,7 +90,8 @@ for p in glob.glob("/proc/[0-9]*"):
     if "ot-fleet-hold" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
     elif is_client(c):
-        out.update(client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
+        tg = scoped(c)
+        out.update(("@" + tg + " " if tg else "") + client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
     elif "ot-run" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form
 dk = "none"
@@ -89,7 +102,10 @@ try:
     ids = ps.stdout.split()
     if ids:
         r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
-        out.update(m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
+        # TOOLFIX 12-23 (FLEET-FIX: a job's container on epyc7 made the SAME path undeletable on epyc9, 54 GB): a mount source is a path on THIS host's disk, so it
+        # protects it here only; the "@<alias> " prefix is the host scope the guard already reads (fleet_text_here).  This host unknown: bare, counts everywhere.
+        me = HOST_ALIAS.get(socket.gethostname()) or (socket.gethostname() if socket.gethostname() in HOST_ALIAS.values() else None)
+        out.update((("@" + me + " ") if me else "") + m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
         if r.returncode != 0 and any("no such" not in x.lower() for x in r.stderr.splitlines() if x.strip()):
             raise RuntimeError("docker inspect failed")     # a container that just exited is fine; anything else is not an answer
     dk = "ok %d" % len(ids)
@@ -99,7 +115,7 @@ except Exception as e:
     dk = "no-answer"
 print("# host %s %d docker=%s" % (socket.gethostname(), time.time(), dk))
 print("\n".join(sorted(out)))
-'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES))
+'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES)).replace("HOST_ALIAS_HERE", repr(dict(HOST_ALIAS))).replace("CMD_TARGETS_HERE", inspect.getsource(cmd_targets))
 
 
 def export_host(h, timeout=EXPORT_TIMEOUT_S):
@@ -121,7 +137,7 @@ def store(host_dir, h, txt):
     dst = os.path.join(host_dir, h + ".txt")
     if "docker=no-answer" in txt.split("\n", 1)[0] and os.path.exists(dst):
         old = open(dst, errors="replace").read().split("\n")
-        txt = "\n".join([old[0]] + sorted({x for x in old[1:] + txt.split("\n")[1:] if x.startswith("/srv/")})) + "\n"
+        txt = "\n".join([old[0]] + sorted({x for x in old[1:] + txt.split("\n")[1:] if x.startswith("/srv/") or x.startswith("@")})) + "\n"
     tmp = dst + ".tmp"
     open(tmp, "w").write(txt); os.replace(tmp, dst)
 
@@ -170,7 +186,7 @@ def merge(host_dir, now=None):
         except (OSError, IndexError, ValueError):
             continue
         ages[f[:-4]] = int(now - t)
-        paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/"))
+        paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/") or (x.startswith("@") and " /srv/" in x))
     head = "# built %d\n# hosts %s\n" % (now, " ".join("%s:%ds" % kv for kv in sorted(ages.items())))
     return head + "\n".join(sorted(paths)) + "\n", ages
 

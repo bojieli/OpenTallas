@@ -371,6 +371,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         with EL.eco_signoff_budget():
             step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
+        EL.stage_views_step(d)
         rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, EL.docker(),
                                "1" if EL.hold_mm(kit) else "0"])
         if rc:

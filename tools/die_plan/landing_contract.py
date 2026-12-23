@@ -30,10 +30,74 @@ def _dormant_open(t,part):
         f"{pin}_{n}_o" for n in sp for pin in ("fclk_out","cland_fstart_out")}
 
 
+STAGE_HOP_LIMIT_UM=405.0
+STAGE_HOP_FROZEN=None
+
+
+def _frozen_hops():
+    """landing_stage_hops_frozen.json: {type: {chain: longest hop um}} of the chains already over the limit when the plan was frozen (report-only)"""
+    global STAGE_HOP_FROZEN
+    if STAGE_HOP_FROZEN is None:
+        import json
+        from pathlib import Path
+        f=Path(__file__).with_name("landing_stage_hops_frozen.json")
+        try:STAGE_HOP_FROZEN=json.loads(f.read_text())
+        except (OSError,ValueError):STAGE_HOP_FROZEN={"unreadable":str(f)}      # a missing / unreadable list is never a silent report-only (COORD 12-23)
+    return STAGE_HOP_FROZEN
+
+
+def _stage_chains(o,path):
+    """-> (path, stage xy list) of every `stages` list whose entries carry xy_um, anywhere under o"""
+    if isinstance(o,dict):
+        st=o.get("stages")
+        if isinstance(st,list) and st and isinstance(st[0],dict) and "xy_um" in st[0]:
+            yield path,[s["xy_um"] for s in st if s.get("xy_um")]
+        for k,v in o.items():yield from _stage_chains(v,path+"/"+k)
+    elif isinstance(o,list):
+        for i,v in enumerate(o):yield from _stage_chains(v,path+"[%d]"%i)
+
+
+def check_stage_hops(P,frozen=None,limit=STAGE_HOP_LIMIT_UM):
+    """KV-WIDE 12-23 (COORD GO): the 405 um landing reach also holds between CONSECUTIVE STAGES of every clock.landing_* chain (reader_start, writer_start,
+    raw_branches, ...): partition_types.<t>.clock.<landing_*>...stages[*].xy_um.  Until now only landing_network edges and declared export relays were checked; io_ft's
+    1.5 mm hops (12 repeaters of wire per hop) are the 35 TT-setup fails of the rebuilt kit.  A chain over the limit that is NOT in the frozen list (a new or changed row), or
+    whose hop grew past the frozen one, is an ERROR; a frozen one that did not grow is a WARNING (report-only).  Every finding names type, chain, hop index and length.
+    -> dict(errors=[..], warnings=[..], findings=[dict(type,chain,hop,length_um,frozen_um,level)])"""
+    import math
+    die=(getattr(P,"die",None) or {}).get("name")
+    out=dict(errors=[],warnings=[],findings=[])
+    if frozen is None:
+        doc=_frozen_hops()
+        # a die with no frozen list (QC, S81, HEAD: 21 QC types are over the limit today) is REPORT-ONLY until its own list exists: the check never turns a whole existing die red
+        frozen=doc.get("chains",{}) if doc.get("die")==die else None
+        if "unreadable" in doc:
+            # a missing / unreadable list is never a silent report-only (COORD 12-23): the KV die cannot be judged without it = ERROR; any other die stays report-only with a visible line
+            msg=f"landing_stage_hops_frozen.json missing or unreadable ({doc['unreadable']}): the stage-hop check cannot tell frozen chains from new ones"
+            out["errors" if die=="qwen_kvsys" else "warnings"].append(msg)
+            frozen={} if die=="qwen_kvsys" else None
+    types=getattr(P,"types",None) or {}
+    for tn,t in sorted(types.items()):
+        clock=(t.get("clock") if isinstance(t,dict) else None) or {}
+        for k,v in clock.items():
+            if not str(k).startswith("landing_"):continue
+            for path,xy in _stage_chains(v,k):
+                hops=[math.dist(xy[i],xy[i+1]) for i in range(len(xy)-1)]
+                if not hops or max(hops)<=limit:continue
+                i=max(range(len(hops)),key=hops.__getitem__)
+                ref=((frozen or {}).get(tn) or {}).get(path)
+                level="warning" if frozen is None or (ref is not None and max(hops)<=ref+1) else "error"
+                msg=(f"{tn}.{path}: stage hop {i}->{i+1} is {hops[i]:.0f} um > {limit:g} um landing reach"
+                     +(" (die has no frozen list: report-only)" if frozen is None else f" (frozen plan row: {ref} um, report-only)" if level=="warning" else (f" (grew from the frozen {ref} um)" if ref is not None else " (new or changed chain)")))
+                out["errors" if level=="error" else "warnings"].append(msg)
+                out["findings"].append(dict(type=tn,chain=path,hop=i,length_um=round(hops[i],1),frozen_um=ref,level=level))
+    return out
+
+
 def check(P,sidecar=None):
     """sidecar: optional compose sidecar; with it a declared START tree must equal the sidecar's (see _start_tree_check)."""
     net=P.clock.get("landing_network")
-    if not net:return dict(errors=[],pins=0,edges=0,max_hop_um=0)
+    hops=check_stage_hops(P)
+    if not net:return dict(errors=list(hops["errors"]),warnings=list(hops["warnings"]),pins=0,edges=0,max_hop_um=0)
     errors=[];pinmap={};count=0
     for tn,t in P.types.items():
         c=t.get("clock",{}).get("landing_contract",{})
@@ -118,7 +182,11 @@ def check(P,sidecar=None):
     if obs.get("part") not in P.parts or not all(obs.get(k) for k in ("module","fault_port","ready_port")):
         errors.append("real local controller observer is required (no new external status ports)")
     errors+=check_export_relays(P)["errors"]   # KV-HUB-LEG405: declared export relays only
+    errors+=hops["errors"]                     # KV-WIDE 12-23: consecutive-stage hops of the landing start / raw chains
     return dict(errors=errors,pins=count,edges=len(net.get("edges",[])),max_hop_um=maxhop,
+                warnings=hops["warnings"]+[f"counted reset row {w['type']}.{w['port']} {w['instance']}: tree xy {w['tree_xy_um']} / net {w['tree_net']} "
+                          f"is {w['tree_distance_um']} um from the row; the counted database ({w['odb_sha256'][:12]}) is {w['counted_distance_um']} um"
+                          for _,w in sorted(getattr(P,"_counted_row_warnings",{}).items())],
                 physical_qualified=False,observer=obs,**({"start_tree":st_sum} if st_sum is not None else {}))
 
 
@@ -175,6 +243,56 @@ def start_declaration(start_pins,part_types,type_pins,edge_uses,raw_outputs=None
                 uses=sorted(uses,key=lambda u:(u["part"],u["pin"],u["net"])),open=opened)
 
 
+COUNTED_ROW_MAX_UM=5.0      # row xy to the counted database's relay cell (Manhattan); above it the row is named and refused.
+#                           A SCREEN chosen by DIE-HEAD 12-22, NOT an electrical or wire-length limit (timing row not measured).  Largest proved row on HEAD after the
+#                           13 plan corrections: 4.536 um of 167 (counted_reset_rows.py prints it on every run); raise this only with a measured figure
+_HEX64=re.compile(r"[0-9a-f]{64}")
+
+
+def counted_row_confirmed(row,tn=None,shas=None):
+    """-> (True, None) | (False, why).  row["counted_db"] = the counted database's record for this raw reset export:
+      odb_sha256   sha256 of the counted database file; MUST equal shas[tn] (the kit's own record of that database: P._counted_db_shas,
+                   from the --block-metal map; no entry or another sha = refused; the proof's own sha is never trusted alone)
+      db_port      the database port the export leaves by (the row's existing_port, else its port)
+      db_instance  the database's name of the relay that drives db_port (the row's `instance` is the RTL name; the two differ for a
+                   database whose relays were renumbered, e.g. hd_tile: the walk below is what ties them)
+      relay_cell   a cell of that relay in the database: "<db_instance>/..."
+      cell_xy_um   centre of relay_cell in the database
+      chain        [[net, driver instance], ..] walked in the database from db_port back through buffers/inverters; first net is db_port,
+                   last driver is chain_end (the database's own net names; the plan's net name does not exist there)
+      chain_end    the last driver of chain: "<db_instance>/..." (the port is driven by this relay)
+      distance_um  Manhattan distance of cell_xy_um to the row's xy_um, recomputed here and <= COUNTED_ROW_MAX_UM
+    This function cannot read the database: a handwritten record that is self-consistent passes here.  Proofs come only from
+    counted_reset_rows.py, and `counted_reset_rows.py --verify` recomputes every proof of a plan from the dumps (kit start gate)."""
+    c=row.get("counted_db")
+    if not isinstance(c,dict):return False,"counted_db is not an object"
+    need={"odb_sha256","db_port","db_instance","relay_cell","cell_xy_um","chain","chain_end","distance_um"}
+    if set(c)!=need:return False,f"counted_db keys {sorted(set(c)^need)} missing/unknown"
+    if not isinstance(c["odb_sha256"],str) or not _HEX64.fullmatch(c["odb_sha256"]):return False,"odb_sha256 is not 64 hex"
+    want=(shas or {}).get(tn)
+    if want is None:return False,f"no independent sha of the counted database of type {tn} (kit --block-metal map): the proof's sha cannot be checked"
+    if c["odb_sha256"]!=want:return False,f"odb_sha256 {c['odb_sha256'][:12]} is not the counted database {want[:12]} of type {tn}"
+    inst=c["db_instance"]
+    if not isinstance(inst,str) or not inst:return False,"db_instance is not a name"
+    if c["db_port"]!=(row.get("existing_port") or row.get("port")):return False,f"db_port {c['db_port']!r} is not the exported port"
+    for k in ("relay_cell","chain_end"):
+        if not isinstance(c[k],str) or not c[k].startswith(f"{inst}/"):
+            return False,f"{k} {c[k]!r} is not a cell of the database relay {inst}"
+    ch=c["chain"]
+    if not (isinstance(ch,list) and ch and all(isinstance(x,list) and len(x)==2 and all(isinstance(v,str) for v in x) for x in ch)):
+        return False,"chain is not a list of [net, driver] pairs"
+    if ch[0][0]!=c["db_port"]:return False,f"chain starts at net {ch[0][0]!r}, not at the exported port {c['db_port']!r}"
+    if ch[-1][1]!=c["chain_end"]:return False,f"chain ends at {ch[-1][1]!r}, not at chain_end {c['chain_end']!r}"
+    xy=c["cell_xy_um"];rxy=row.get("xy_um")
+    if not (isinstance(xy,list) and len(xy)==2 and isinstance(rxy,list) and len(rxy)==2 and all(isinstance(v,(int,float)) for v in xy)):
+        return False,"cell_xy_um / xy_um malformed"
+    d=abs(xy[0]-rxy[0])+abs(xy[1]-rxy[1])
+    if d>COUNTED_ROW_MAX_UM:return False,f"row xy is {d:.2f} um from the counted relay cell (limit {COUNTED_ROW_MAX_UM})"
+    if not isinstance(c["distance_um"],(int,float)) or abs(c["distance_um"]-d)>0.01:
+        return False,f"recorded distance {c['distance_um']} != recomputed {d:.3f}"
+    return True,None
+
+
 def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     """Actual registered raw-wavefront producer, never a prefix-based exception."""
     if tn not in cache:
@@ -196,8 +314,23 @@ def _typed_raw_reset_output(P,tn,name,pinmap,cache):
     source=sources.get(row.get("instance"))
     def same_xy(a,b):
         return len(a or ())==len(b or ())==2 and all(abs(x-y)<=1e-6 for x,y in zip(a,b))
+    # DIE-HEAD 12-22: a row may carry the counted database's own proof (counted_db).  The counted database is the truth for a
+    # built block: a row with a VALID proof is compared with the database, never with a re-derived tree (the derivation changes
+    # with the views installed and with the neighbours' views).  A tree that disagrees with such a row is a WARN with the distance.
+    # The proof is read only when the tree disagrees; no proof: the exact comparison with the tree below, unchanged; a proof that is
+    # refused (no independent sha, another sha, a bad chain, > limit) leaves the row refused by name.
+    proof=row.get("counted_db")
     if source is None or source.get("q")!=row.get("net") or not same_xy(source.get("xy"),row.get("xy_um")):
-        return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        if proof is None:
+            return False,"raw reset export source instance/net/xy differs from actual reset tree"
+        okp,whyp=counted_row_confirmed(row,tn,getattr(P,"_counted_db_shas",None))
+        if not okp:return False,f"{tn}.{name} {row.get('instance')}: differs from the reset tree and the counted_db proof is refused: {whyp}"
+        sxy=source.get("xy") if source else None
+        dist=None if not sxy or len(sxy)!=2 else round(abs(sxy[0]-row["xy_um"][0])+abs(sxy[1]-row["xy_um"][1]),3)
+        P.__dict__.setdefault("_counted_row_warnings",{})[(tn,name)]=dict(
+            type=tn,port=name,instance=row.get("instance"),row_net=row.get("net"),row_xy_um=list(row.get("xy_um") or ()),
+            tree_net=None if source is None else source.get("q"),tree_xy_um=None if not sxy else list(sxy),
+            tree_distance_um=dist,counted_distance_um=proof["distance_um"],odb_sha256=proof["odb_sha256"])
     # The physical output pin is track-snapped and may be de-duplicated beside
     # this raw FF. Source coordinates stay exact above; ordinary pin/GEOM gates
     # continue to judge the separate pin location and pin-to-register distance.
@@ -444,7 +577,9 @@ def _placed_pin(P,t,p,site=None):
     edge=next((e for e in t.get("clock",{}).get("edge_clocks",[]) if e["port"]==p["name"]),None)
     if edge is not None and getattr(P,"layer_budget",None):
         import gen_phys as GP
-        x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site))
+        tn_=next((n for n,v in P.types.items() if v is t),None)     # the type's own reservation (plan clock.tap_reserve_snap)
+        if tn_ is None and t.get("clock",{}).get("tap_reserve_snap"):raise ValueError("landing pin of an opted-in type (clock.tap_reserve_snap) passed as a copy: its type name is unknown, the reservation would be dropped")
+        x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site),tn=tn_)
         layer=P.layer_budget["partition_signal_max"]
         width=GP.LAYER_W.get(layer,.04)
     else:
@@ -543,9 +678,10 @@ def separate_pins(P,tn):
 
         def legal(q):
             if not (.432<=q[0]<=w-.432 and margin<=q[1]<=h-margin):return None
-            q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
+            q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"),tn=tn)
             _,xy,_,_=_placed_pin(P,t,pins[name],q)
             if not _pin_inside(P,t,pins[name],q) or not _pin_pg_ok(P,t,pins[name],q):return None
+            if any(xy[0]+.04+GP.TAP_RESERVE_CLEAR_UM>r[0] and xy[0]-.04-GP.TAP_RESERVE_CLEAR_UM<r[2] and xy[1]+.216+GP.TAP_RESERVE_CLEAR_UM>r[1] and xy[1]-.216-GP.TAP_RESERVE_CLEAR_UM<r[3] for r in (GP.tap_reserve_rects(P,tn) or [])):return None
             if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,tall),hb)
                    for l,b,hb in taken):return q
             return None

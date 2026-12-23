@@ -6,6 +6,13 @@ import pytest
 
 import start_stage_emit as SE
 import start_tree_resolve as R
+import start_cell_geom as G
+
+
+@pytest.fixture(autouse=True)
+def legacy_cells():
+    """these tests pin the flop-only 1.08 um geometry and the bay maps; the real-cell model has its own tests (test_start_cell_geom.py)"""
+    old = G.model(); G.set_model("legacy"); yield; G.set_model(old)
 
 
 def side(sched=5):
@@ -615,3 +622,280 @@ def test_partial_never_seats_a_stage_on_the_site_of_a_frozen_one(flags):
     sites = [f for x in tree.N.values() for f in x.sites["flops"]]
     assert all(not (a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6)
                for i, a in enumerate(sites) for b in sites[:i])
+
+
+def test_start_part_regions_one_definition():
+    import start_tree_resolve as R
+    plan = {"clock": {"landing_network": {"start_tree": {"uses": [
+        {"part": "lep0N", "pin": "cland_tstart_in"}, {"part": "lep0N", "pin": "rst_start_raw_0"},
+        {"part": "lep0N_w", "pin": "rst_start_raw_3"}, {"part": "ctl", "pin": "cland_tstart_in"}]}}}}
+    regions = {"st:h": {"origin_part": "st:h"}, "ctl": {"origin_part": "ctl"}, "lep0N": {"origin_part": "lep0N"},
+               "lep0N_w": {"origin_part": "lep0N_w"}}
+    assert R.start_part_regions(plan, regions) == ["ctl", "lep0N"]
+    plan["clock"]["landing_network"]["start_tree"]["uses"].append({"part": "lep0N_w", "pin": "cland_tstart_in"})
+    assert R.start_part_regions(plan, regions) == ["ctl", "lep0N", "lep0N_w"]
+
+
+def test_strap_agree_gate_stops_or_records(tmp_path, monkeypatch):
+    import count_align_bind as B
+    plan = {"clock": {"landing_network": {"count_aligned_cycles": {"p": 3}}}}
+    side = {"count_aligned": {"ports": {"p": {"sched_lat": 3}}}}
+    top = tmp_path / "top.json"
+    top.write_text(json.dumps({"count_straps": {"instances": {"a": {"values": {"k": 7}}}}}))
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 7}}}})
+    assert R.strap_agree_gate(side, plan, str(top), None)["status"] == "PASS"
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 8}}}})
+    with pytest.raises(R.ResolveError, match="STRAP-AGREE"):
+        R.strap_agree_gate(side, plan, str(top), None)
+    with pytest.raises(R.ResolveError, match="required"):
+        R.strap_agree_gate(side, plan, None, None)
+    assert R.strap_agree_gate(side, plan, None, "test")["reason"] == "test"
+
+
+class FakeColumns:
+    """halo-clear column test: only bays in `ok` have a column (what BayColumns.get returns for the type)"""
+    def __init__(self, ok):
+        self.ok = ok
+        self.asked = []
+
+    def get(self, ty, bay_map):
+        return lambda x, y: (self.asked.append((x, y)) or [(x, y, x + 10, y + 10)] if (x, y) in self.ok else [])
+
+
+def test_place_needs_a_halo_clear_column_at_the_bay():
+    """guards: Placer.place accept() refuses a bay without a halo-clear column and takes the next one"""
+    rect = [('grid', 'T', (0, -50, 5000, 50))]
+    kw = dict(bays={'T': FakeBayMap()}, to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert round(R.Placer(rect, **kw).place((100.0, 0.0), 1)[1][0][0]) == 100                         # no column test: nearest bay
+    cols = FakeColumns({(120000, 0)})
+    r, flops, ty = R.Placer(rect, columns=cols, **kw).place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 120                                                                    # first bay refused, second taken
+    assert R.Placer(rect, columns=FakeColumns(set()), **kw).place((100.0, 0.0), 1) is None            # no bay with a column: no site
+
+
+def test_bay_columns_is_the_kit_function_with_halo_on(monkeypatch):
+    """guard: BayColumns builds clock_bay_openings.Columns with the landing halo ON and leaves it on (Columns reads the table when called)"""
+    import clock_bay_openings as BO
+    import block_metal as BM
+    seen = {}
+
+    class FakeCols:
+        def __init__(self, bm, blocked=None, n=2):
+            seen['halo'], seen['n'], seen['bm'] = BO.HALO_NM, n, bm
+
+        def __call__(self, x, y):
+            seen['call'] = BO.HALO_NM                    # the real Columns reads the halo table here, at call time
+            return [(x, y, x + 1, y + 1)]
+    monkeypatch.setattr(BO, 'Columns', FakeCols)
+    monkeypatch.setattr(BM, 'find_map', lambda d, t: 'f' if t == 'T' else None)
+    monkeypatch.setattr(BM, 'load_map', lambda f: {'odb_sha256': 'abc'})
+    monkeypatch.setattr(BM, 'layer_rects', lambda d, L: [])
+    monkeypatch.setattr(BM, 'map_layers', lambda d: [])
+
+    class Bm:
+        d = {'criterion': {'columns': 3}, 'source': {'sha256': 'abc'}}
+
+    class BmOther:
+        d = {'criterion': {'columns': 3}, 'source': {'sha256': 'zzz'}}
+    monkeypatch.setattr(BO, 'HALO_NM', None)
+    bc = R.BayColumns('/nonexistent')
+    c = bc.get('T', Bm())
+    assert c(1, 2) and seen['halo'] == BO.SPACING_HALO_NM and seen['n'] == 3 and seen['call'] == BO.SPACING_HALO_NM
+    assert bc.get('U', Bm()) is None and bc.get(None, Bm()) is None and bc.seen == {'T'} and bc.absent == {'U'}
+    with pytest.raises(R.ResolveError, match='different databases'):          # the kit's check: one database behind both maps
+        R.BayColumns('/nonexistent').get('T', BmOther())
+
+
+def test_partial_free_stage_seats_again_exactly_the_named_stage(flags):
+    """guards: --free-stage ID adds that stage (only) to the stages partial() seats again; unknown ids are refused by run()"""
+    R.SITE_REACH_GUARD, R.SITE_RELAYS, R.SITE_REGION_SEARCH = True, True, True
+    doc = solved_manifest()
+    sid = doc["stages"][-1]["id"]
+    tree = R.Tree(doc, dict(PINS_PF), [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)])
+    cyc = R.Cycles(dict(TT=arrivals(xy=[PINS_PF['p'], PINS_PF['q']])), {'p': False, 'q': True}, dict(PINS_PF))
+    log = []
+    D, n0, edges, free_ids = R.partial(tree, doc, lambda: R.Placer(PRECTS_PF), cyc, A_PF, log, set(), PRECTS_PF, {sid})
+    assert free_ids == [sid] and log[0]["free"] == 1 and log[0]["frozen"] == len(doc["stages"]) - 1
+
+
+def test_place_refuses_a_box_that_straddles_a_part_edge():
+    """guards: Placer.place (free-form and bay branch) and straddles(): a stage box on the edge of a part is no site"""
+    rect = [('P', 'T', (0, -50, 110, 50))]                       # part P ends at x = 110: the box at x 100..101.62 (bay 100 um) is inside
+    kw = dict(to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    pl = R.Placer(rect, bays={'T': FakeBayMap()}, **kw)
+    assert pl.straddles([100.0, 0.0, 101.0, 0.27]) is False and pl.straddles([109.5, 0.0, 111.0, 0.27]) is True
+    r, flops, ty = R.Placer([('P', 'T', (0, -50, 110.5, 50))], bays={'T': FakeBayMap()}, **kw).place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 100                              # FakeBayMap body 1.62 um: inside, taken
+    r, flops, ty = R.Placer([('P', 'T', (0, -50, 100.8, 50))], bays={'T': FakeBayMap()}, **kw).place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 120 or flops is None             # box 100..101.62 sticks out of the part by 0.82: refused, next bay
+    free = R.Placer([('P', None, (0, -50, 100.2, 50))], **kw)     # no bay map: free-form box at the part edge
+    assert free.place((100.0, 0.0), 1) is None
+
+
+def test_site_ok_uses_the_column_test_of_the_bay_search():
+    """guard: site_ok() asks the same column test as place(): a bay without a column is no geometry-only site either"""
+    class OptAccept(FakeBayMap):
+        def nearest(self, x, y, accept=None, max_um=60):
+            return super().nearest(x, y, accept or (lambda *a: True), max_um)
+    rect = [('grid', 'T', (0, -50, 5000, 50))]
+    kw = dict(bays={'T': OptAccept()}, to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert R.Placer(rect, **kw).site_ok((100.0, 0.0), 1) is True
+    assert R.Placer(rect, columns=FakeColumns({(100000, 0)}), **kw).site_ok((100.0, 0.0), 1) is True
+    assert R.Placer(rect, columns=FakeColumns(set()), **kw).site_ok((100.0, 0.0), 1) is False
+
+
+# ---- --reach-regions: a lower reach where an edge end lies in a rectangle ------------------------------------------------------------
+def _solve_regions(regions):
+    pins = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+    tree, cyc = build(pins)
+    tree.reach_regions = regions
+    A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    ver, n, got = R.verify(tree, cyc, A, D)
+    hops = []                           # (hop, lowest reach of the two ends) per START edge between stages
+    for x in tree.order():
+        for k in tree.N[x].kids:
+            u, c = tree.N[x], tree.N[k]
+            hops.append((R.hop(u.rect, c.rect), tree.reach_between(R.centre(u.rect), R.centre(c.rect)), u.pos, c.pos))
+    return tree, ver, hops, sorted((n.id, tuple(n.pos)) for n in tree.N.values())
+
+
+def test_regions_helper_takes_the_minimum_over_both_ends():
+    tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    tree.reach_regions = [(0.0, -10.0, 100.0, 10.0, 250.0), (50.0, -10.0, 300.0, 10.0, 200.0)]
+    assert tree.reach_at((10.0, 0.0)) == 250.0 and tree.reach_at((75.0, 0.0)) == 200.0 and tree.reach_at((1000.0, 0.0)) == tree.reach == 405.0
+    assert tree.reach_between((10.0, 0.0), (1000.0, 0.0)) == 250.0 and tree.reach_between((1000.0, 0.0), (75.0, 0.0)) == 200.0
+    assert tree.reach_between((1000.0, 0.0), (2000.0, 0.0)) == 405.0
+
+
+def test_no_regions_or_a_region_at_the_full_reach_changes_nothing():
+    base = _solve_regions([])
+    same = _solve_regions([(900.0, -50.0, 1700.0, 50.0, 405.0)])         # a region at the base reach lowers nothing
+    assert same[3] == base[3] and same[1] == base[1] | {'max_over_edge_reach_um': same[1]['max_over_edge_reach_um']} and 'max_over_edge_reach_um' not in base[1]
+    assert same[1]['max_over_edge_reach_um'] <= 0
+
+
+def _part_hops(tree):
+    return {q: R.hop(tree.N[x].rect, list(tree.pins[q]) * 2) for x in tree.order() for q in tree.N[x].parts}
+
+
+@pytest.mark.parametrize('guard', [False, True])
+def test_an_edge_with_an_end_in_a_region_is_split_further_one_outside_is_not(monkeypatch, guard):
+    monkeypatch.setattr(R, 'SITE_REACH_GUARD', guard)               # the opt-in guard tests the same per-edge reach
+    base = _solve_regions([])
+    low = _solve_regions([(850.0, -50.0, 950.0, 50.0, 150.0)])           # around the START pin of part q only
+    hb, hl = _part_hops(base[0]), _part_hops(low[0])
+    assert hb['q'] > 150.0 and hl['q'] <= 150.0                            # the edge that ends in the region got shorter (a stage was added)
+    assert len(low[0].N) > len(base[0].N)
+    assert hl['p'] == pytest.approx(hb['p']) and hl['p'] > 150.0           # the edge to p, ends outside the rectangle, is not touched
+    assert low[1]['max_over_edge_reach_um'] <= 1e-6 and low[1]['origin_errors'] == 0
+
+
+def test_regions_file_validation(tmp_path):
+    def f(doc):
+        p = tmp_path / 'r.json'
+        p.write_text(json.dumps(doc))
+        return str(p)
+    ok = dict(schema='ot_start_reach_regions/1', regions=[dict(rect_um=[0, 0, 10, 10], reach_um=300)])
+    assert R.load_reach_regions(f(ok), 405.0) == [(0.0, 0.0, 10.0, 10.0, 300.0)] and R.load_reach_regions(None, 405.0) == []
+    for bad in (dict(ok, schema='x'), dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10, 10], reach_um=406)]),
+                dict(schema=ok['schema'], regions=[dict(rect_um=[10, 0, 0, 10], reach_um=300)]), dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10], reach_um=300)]),
+                dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10, 10], reach_um=0)]), dict(schema=ok['schema'])):
+        with pytest.raises(R.ResolveError, match='reach-regions'):
+            R.load_reach_regions(f(bad), 405.0)
+    with pytest.raises(R.ResolveError, match='reach-regions'):
+        R.load_reach_regions(f(ok), 250.0)                                  # a region above the run's reach would relax it
+
+
+def test_unplaced_detail_names_position_part_blocker_and_the_nearest_placeable_site():
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    pl = R.Placer([('grid', 'g', (0, -50, 5000, 50))])
+    n = tree.N['st:ha']
+    n.pos = (300.0, 0.0)
+    pl.take([270.0, -2.0, 330.0, 2.0])                                       # the whole neighbourhood of the wish is taken
+    fixed = [[100.0, 0.0, 100.0, 0.0]]
+    d = R.unplaced_detail(tree, pl, n, fixed)
+    assert d['want_um'] == [300.0, 0.0] and d['part'] == 'grid' and d['spiral_sites'].get('occupied', 0) > 0
+    assert d['nearest_placeable'] is not None and d['nearest_placeable']['moved_um'] > 0 and d['neighbours'][0]['reach_um'] == 405.0
+    assert pl.why_not((300.0, 0.0), 4) == 'occupied' and pl.why_not((1000.0, 0.0), 4) is None
+
+
+def test_neighbour_budgets_and_the_verdict_follow_the_regions():
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    n = tree.N['st:ha']
+    n.pos = (300.0, 0.0)
+    plain = {tuple(p): b for p, b in tree.neighbours(n, reset=False)}
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]                 # around q's START pin
+    low = {tuple(p): b for p, b in tree.neighbours(n, reset=False)}
+    assert low[(900.0, 0.0)] == pytest.approx(plain[(900.0, 0.0)] - 255.0) and low[(2500.0, 0.0)] == plain[(2500.0, 0.0)]
+    assert R.verification_failed(dict(origin_errors=0, max_start_hop_um=100.0, max_over_edge_reach_um=0.5), 405.0)
+    assert R.verification_failed(dict(origin_errors=1, max_start_hop_um=100.0), 405.0) and R.verification_failed(dict(origin_errors=0, max_start_hop_um=300.1), 300.0)
+    assert not R.verification_failed(dict(origin_errors=0, max_start_hop_um=300.0, max_over_edge_reach_um=-3.0), 300.0)
+
+
+def test_split_output_stands_closer_to_the_pin_inside_a_region():
+    def final_pos(regions):
+        tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+        tree.reach_regions = regions
+        tree.N['st:ha'].pos = (300.0, 0.0)
+        tree.split_output('st:ha', 'q')
+        return [n.pos for n in tree.N.values() if n.parts == ['q'] and n.region != 'st:ha'][0]
+    far, near = final_pos([]), final_pos([(850.0, -50.0, 950.0, 50.0, 150.0)])
+    assert far[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 405.0 / 600.0))
+    assert near[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 150.0 / 600.0)) and near[0] > far[0]
+
+
+def test_verify_sees_a_placement_over_the_regional_reach():
+    # PR-REVIEW-4 (#826): verify's own over-edge measure must follow the regions; lowered AFTER the placement
+    pins = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+    tree, cyc = build(pins); A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    ver0, _, _ = R.verify(tree, cyc, A, D)
+    assert not R.verification_failed(ver0, 405.0)
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]
+    ver, n, got = R.verify(tree, cyc, A, D)
+    assert ver['max_over_edge_reach_um'] > 1e-6 and R.verification_failed(ver, 405.0)
+
+
+def test_region_rectangle_edges_are_inclusive():
+    tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]
+    for pt in [(850.0, 0.0), (950.0, 0.0), (900.0, -50.0), (900.0, 50.0)]:
+        assert tree.reach_at(pt) == 150.0
+    assert tree.reach_at((950.1, 0.0)) == tree.reach
+
+
+def test_verify_sees_a_stage_to_stage_edge_over_the_regional_reach():
+    # PR-REVIEW-4 (#826): the stage-to-stage `over` line of verify, region around a child stage's centre
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)}); A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    u, c = [(tree.N[x], tree.N[k]) for x in tree.order() for k in tree.N[x].kids][0]
+    cx, cy = R.centre(c.rect)
+    tree.reach_regions = [(cx - 1, cy - 1, cx + 1, cy + 1, R.hop(u.rect, c.rect) / 2)]
+    ver, n, got = R.verify(tree, cyc, A, D)
+    assert ver['max_over_edge_reach_um'] > 1e-6
+
+
+def test_strap_agree_gate_stops_on_a_recorded_sidecar_of_another_sha(tmp_path, monkeypatch):
+    import hashlib
+    import count_align_bind as B
+    plan = {"clock": {"landing_network": {"count_aligned_cycles": {"p": 3}}}}
+    side = {"count_aligned": {"ports": {"p": {"sched_lat": 3}}}}
+    sc = tmp_path / "side.json"; sc.write_text(json.dumps(side))
+    sha = hashlib.sha256(sc.read_bytes()).hexdigest()
+    top = tmp_path / "top.json"
+    monkeypatch.setattr(B, "strap_ties", lambda ca, pl: {"instances": {"a": {"values": {"k": 7}}}})
+    body = {"count_straps": {"instances": {"a": {"values": {"k": 7}}}}}
+    top.write_text(json.dumps(dict(body, clock_landing_sidecar={"path": "side.json", "sha256": sha})))
+    assert R.strap_agree_gate(side, plan, str(top), None, str(sc))["sidecar_record"] == "MATCH"
+    top.write_text(json.dumps(dict(body, clock_landing_sidecar={"path": "side.json", "sha256": "0" * 64})))
+    with pytest.raises(R.ResolveError, match="records sidecar"):
+        R.strap_agree_gate(side, plan, str(top), None, str(sc))
+    top.write_text(json.dumps(body))
+    assert R.strap_agree_gate(side, plan, str(top), None, str(sc))["sidecar_record"] == "NOT_RECORDED"

@@ -197,7 +197,19 @@ def exports(export=EXPORT):
             raw = (d / "signoff.json").read_bytes()
             rec = json.loads(raw)
         except (OSError, ValueError):
-            continue
+            # a STREAMED unit (ARCHIVED-STREAM, empty rtx_db, no local copy): the dir is <EXPORT>/<die>/<unit>, its signoff.json is read on the archive
+            parts = (row.get("db") or "").split("/")
+            if row.get("status") != "ARCHIVED-STREAM" or not ARCHIVE or len(parts) < 3:
+                continue
+            d = Path(export) / parts[-3] / parts[-2]
+            rel = os.path.relpath(str(d / "signoff.json"), str(export))
+            try:
+                if rel not in archived():
+                    continue
+                raw = subprocess.run(archive_cmd("cat %s/%s" % (shlex.quote(ARCHIVE.partition(":")[2]), shlex.quote(rel))), capture_output=True, timeout=300, check=True).stdout
+                rec = json.loads(raw)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                continue
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+?)(?:signoff\.json)?(?:\s|$)", row.get("src") or "")
         out.append(dict(die=row["die"], element=row["element"], odb_sha=row["sha256"], record=row.get("record") or "",
                         signoff_sha=hashlib.sha256(raw).hexdigest(),     # older index rows leave record empty
@@ -769,6 +781,10 @@ def finish(u, units, name, offered):
     """the run has ended: drop its exact offer, remember the candidates, read its record"""
     if offered:
         drop_exact_offer(name)
+    try:                                  # the per-record links (core-run/<record>): links only, the core builds stay
+        sh(HOST, "rm -rf %s" % shlex.quote("%s/core-run/%s" % (WORK, name)))
+    except Exception as e:  # noqa: BLE001
+        print("MDRC core-run not removed for %s: %s" % (name, e), flush=True)
     note_tried(u, units)
     return read_record(name)
 
@@ -791,20 +807,23 @@ def hold_tool():
     raise SystemExit("merged_drc_queue: no ot-fleet-hold next to the runner copy or in rt/current: inputs cannot be held while staged")
 
 
-def hold_dirs(name):
-    return ["%s/rec/%s" % (WORK, name), "%s/core-exact/%s" % (WORK, name), "%s/out/drc/%s" % (WORK, name), "%s/core" % WORK, "%s/tool" % WORK]
+def hold_dirs(name, keys=None):
+    """TOOLFIX 12-23 (COORD, 130 GB on epyc13): the run's own folders and ONLY the core builds it reads (core/<key> for each key), not the whole core/ tree.
+    keys=None (a caller that does not know them) keeps the old whole-core/ hold: a hold is never narrower than what the caller can prove."""
+    cores = ["%s/core/%s" % (WORK, k) for k in sorted(keys)] if keys is not None else ["%s/core" % WORK]
+    return ["%s/rec/%s" % (WORK, name), "%s/core-exact/%s" % (WORK, name), "%s/out/drc/%s" % (WORK, name), "%s/core-run/%s" % (WORK, name)] + cores + ["%s/tool" % WORK]
 
 
 class HoldNotVisible(RuntimeError):
     """the staging hold never showed in HOST's fleet list (or its holder died): nothing is pushed, the record stays pending for the next pass"""
 
 
-def stage_hold(name, wait_s=None, poll_s=None, required=True):
+def stage_hold(name, wait_s=None, poll_s=None, required=True, keys=None):
     """start the hold and wait (at most HOLD_WAIT_S) until HOST's fleet list names rec/<name>; -> the holder process (release with release_hold).
     COORD review 12-16: staging unprotected is never the fallback.  required: a holder that dies or a list that never shows it raises
     HoldNotVisible (the holder is released first); not required (re-attach to a run that already lives): a distinct warning, the hold stays up."""
     argv = [sys.executable, "-I", hold_tool()]
-    for d in hold_dirs(name):
+    for d in hold_dirs(name, keys):
         argv += ["--dir", d]
     argv += ["--while-pid", str(os.getpid())]
     p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -840,6 +859,21 @@ def release_hold(p):
             p.kill()
 
 
+def run_core_keys(u, units):
+    """the core builds (core/<key>) this record reads: what stage_and_run pushes and --cores must see"""
+    return sorted(core_exports(units, wanted_masters(u)))
+
+
+def attached_keys(name):
+    """the core keys a LIVE run reads = the links in core-run/<record> on HOST (not recomputed from today's units: a core build with a new sha may have appeared since the
+    run started).  None (no such folder: a run started before core-run existed) = hold the whole core/ tree as before"""
+    out = sh(HOST, "d=%s/core-run/%s; if [ -d \"$d\" ]; then echo DIR; ls -1 \"$d\"; fi" % (WORK, shlex.quote(name)), timeout=120)
+    lines = [x.strip() for x in out.splitlines() if x.strip()]
+    if not lines or lines[0] != "DIR":
+        return None
+    return sorted(lines[1:])
+
+
 def run_one(u, units):
     name = name_of(u)
     # MDRC-FIX 12-06: a run that outlived its starter (ssh drop, the 12 h cron limit) is waited for, never started a second time in
@@ -847,7 +881,7 @@ def run_one(u, units):
     host = live_run(name)
     if host:
         print(time.strftime("%H:%M"), name, "already running (seen on %s): re-attached, no second run" % host, flush=True)
-        held = stage_hold(name, required=False)   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
+        held = stage_hold(name, required=False, keys=attached_keys(name))   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
         try:
             wait_run(name)
         finally:
@@ -857,7 +891,7 @@ def run_one(u, units):
     missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
-    held = stage_hold(name)             # before the first push: nothing else names the staged inputs until the client starts
+    held = stage_hold(name, keys=run_core_keys(u, units))             # before the first push: nothing else names the staged inputs until the client starts
     try:
         return stage_and_run(u, units, name)
     finally:
@@ -867,9 +901,14 @@ def run_one(u, units):
 def stage_and_run(u, units, name):
     macros = wanted_masters(u)
     push(u["dir"], "%s/rec/%s" % (WORK, name), u)
-    for key, d in core_exports(units, macros).items():
+    exports = core_exports(units, macros)
+    for key, d in exports.items():
         push(d, "%s/core/%s" % (WORK, key))
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
+    # TOOLFIX 12-23: --cores names a per-record folder of links to ONLY this record's core builds (merged_drc_record reads <root>/<master>__*/6_final.odb through
+    # a link), so the command line and the ot-run --dir no longer name the whole core/ tree or the whole lane; the hold names core/<key> itself
+    sh(HOST, "rm -rf %s/core-run/%s && mkdir -p %s/core-run/%s && cd %s/core-run/%s && %s"
+       % (WORK, name, WORK, name, WORK, name, " && ".join("ln -s ../../core/%s %s" % (shlex.quote(k), shlex.quote(k)) for k in sorted(exports)) or "true"))
     for t in TOOLS:
         src = tool_src(t)
         if not src.is_file():
@@ -893,9 +932,12 @@ def stage_and_run(u, units, name):
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name).  OWNER 12-08: stage 2 / 3 runs get the same CPU
     # shares as builds: OT_HEAVY_STAGE=1 keeps ot-heavy-docker from lowering them to 128
-    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 "
-           "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
-           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile, u) else "", WORK, WORK, WORK, name, exact))
+    # PR-REVIEW #850: the guard's text match does not follow links, and the hold ends with the starter (a run outlives it): the JOB's own command line names core/<key> too
+    # (OT_MDRC_CORES, unused by the record tool; every path is matched separately, the comma is not a path character)
+    cores_env = ",".join("%s/core/%s" % (WORK, k) for k in sorted(exports))
+    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s/out/drc/%s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 OT_MDRC_CORES=%s "
+           "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core-run/%s --core-cache %s/out/cores --out %s/out/drc/%s%s"
+           % (HOST, WORK, name, cores_env, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile, u) else "", WORK, name, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on

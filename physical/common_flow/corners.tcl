@@ -1,0 +1,64 @@
+# KVG3-CORES (gen_core_kit_kv.py): re-time the routed core at one corner (RCX SPEF of 6_final) and write its ETM.
+# env: OT_CORNER (tt|ff) OT_LIBS (liberty list of that corner) OT_LEFS (tech + std + macro LEFs) RES (results dir)
+#      OT_MOD (module) OT_OUT (output dir)
+foreach l $::env(OT_LEFS) { read_lef $l }
+foreach l $::env(OT_LIBS) { read_liberty $l }
+read_db $::env(RES)/6_final.odb
+if {[info exists ::env(OT_SDC)]} { read_sdc $::env(OT_SDC) } else { read_sdc $::env(RES)/6_final.sdc }
+if {[file exists $::env(RES)/6_final.spef]} { read_spef $::env(RES)/6_final.spef; set par spef } else { estimate_parasitics -placement; set par placement }
+set_propagated_clock [get_clocks clk]
+# TOOL-CLANDLIB: every REAL clock (one with a source pin: forwarded fclk / fclk_in_*, related or generated roots)
+# is propagated, so its arcs carry the block's own insertion; virtual IO clocks (no source) are left alone. A block
+# whose only real clock is clk runs no extra command.
+set ot_fwd {}
+foreach k [all_clocks] {
+  if {[get_property $k name] ne "clk" && [llength [get_property $k sources]]} { set_propagated_clock $k; lappend ot_fwd $k }
+}
+proc ot_ck {pin} { global per; if {[catch {set a [get_property $pin arrival_max_rise]}] || $a eq ""} { return "" }
+  if {$a >= $per / 2.0 && $a < $per} { set a [expr {$a - $per / 2.0}] }; return $a }
+# additive json key, only when there are forwarded clocks: insertion (max CK arrival) over each one's register pins
+set ot_fwd_json {}
+foreach k $ot_fwd {
+  set per [get_property $k period]; set a {}
+  foreach p [all_registers -clock_pins -clock $k] { set v [ot_ck $p]; if {$v ne ""} { lappend a $v } }
+  set a [lsort -real $a]
+  if {[llength $a]} { lappend ot_fwd_json [format "\"%s\": {\"ck_sinks\": %d, \"ck_min_ps\": %.1f, \"ck_max_ps\": %.1f}" \
+    [get_property $k name] [llength $a] [lindex $a 0] [lindex $a end]] }
+}
+set ot_fwd_json [expr {[llength $ot_fwd_json] ? ", \"fwd_clocks\": {[join $ot_fwd_json {, }]}" : ""}]
+set c $::env(OT_CORNER)
+set fh [open $::env(OT_OUT)/sta_$c.json w]
+proc nviol {kind} {
+  set n 0
+  foreach p [find_timing_paths -path_delay $kind -group_path_count 100000 -endpoint_path_count 1 -slack_max 0] { incr n }
+  return $n
+}
+# user units (ps: ASAP7 liberty time_unit) via the OpenSTA procs (the *_cmd variants return seconds)
+set ws [worst_slack -max]
+set wh [worst_slack -min]
+set tns [total_negative_slack -max]
+set thns [total_negative_slack -min]
+set nv [nviol max]
+set nh [nviol min]
+puts $fh "{\"corner\": \"$c\", \"parasitics\": \"$par\", \"setup_wns_ps\": [expr {min(0,$ws)}], \"setup_ws_ps\": $ws, \"setup_tns_ps\": $tns, \"setup_viol_endpoints\": $nv, \"hold_wns_ps\": [expr {min(0,$wh)}], \"hold_ws_ps\": $wh, \"hold_tns_ps\": $thns, \"hold_viol_endpoints\": $nh$ot_fwd_json}"
+close $fh
+report_checks -path_delay max -group_path_count 5 -format full_clock_expanded > $::env(OT_OUT)/sta_${c}_max.rpt
+report_checks -path_delay min -group_path_count 5 -format full_clock_expanded > $::env(OT_OUT)/sta_${c}_min.rpt
+puts "OT_CORNER $c setup_ws $ws tns $tns nviol $nv hold_ws $wh nviol $nh ($par)"
+# write_timing_model includes the source latency in the model (ORFS generate_abstract does the same)
+set_clock_latency -source 0 [all_clocks]
+write_timing_model -library_name $::env(OT_MOD)_$c $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
+# ETM-MARGIN 12-23: on a multi-clock unit (QC sle_su_l0 cl086d85ba) this run's clock-to-output is +3.35 ps (median, FF; +4.65 TT)
+# above a separate single-corner write_timing_model run of the same database; setup/hold/insertion equal, cause open
+# (he_epc: 0.00 ps on 17304 arcs). That is optimistic for hold, so the library carries the line below and the die hold
+# check adds OT_ETM_HOLD_MARGIN_PS (5) on libs of this generator until the cause is found.
+# ETM-MARGIN-BEGIN
+set ot_lib $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
+set ot_fh [open $ot_lib r]; set ot_txt [read $ot_fh]; close $ot_fh
+set ot_nl [string first "\n" $ot_txt]
+set ot_txt "[string range $ot_txt 0 $ot_nl]  /* OT_ETM_HOLD_MARGIN_PS: 5 -- corners.tcl clock-to-output is up to +3.4 ps above single-corner, cause open */\n[string range $ot_txt [expr {$ot_nl + 1}] end]"
+set ot_fh [open $ot_lib.tmp w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
+file rename -force $ot_lib.tmp $ot_lib
+# ETM-MARGIN-END
+puts "OT_ETM_DONE $c"
+exit

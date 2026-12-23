@@ -26,9 +26,10 @@ rsync -a --exclude /run --exclude '/*.odb' --exclude '/signoff*' --exclude '/mer
 cp $SEED/signoff.py $SEED/signoff_profile.py $K/
 # stage the sign-off bind tools next to the kit's own copies (a seed older than this script lacks them)
 for f in kit_signoff_bind.py merged_gds_drc.py merged_gds_drc_pya.py merged_net_witness.py merged_net_witness_odb.py abstract_exact.py \
-         abstract_detail.py kvpc_exact_m45.py view_sources.py serdes_final_bind.sh serdes_final_bind.py serdes_final_bind.tcl odb_short_scan.py; do
+         abstract_detail.py kvpc_exact_m45.py view_sources.py kit_views_per_corner.sh lib_corner_guard.py serdes_final_bind.sh serdes_final_bind.py serdes_final_bind.tcl odb_short_scan.py; do
   [ -f $TOOLS/$f ] && cp -f $TOOLS/$f $K/$f
 done
+cp -f $TOOLS/../../physical/common_flow/corners.tcl $K/corners.tcl
 [ -f $K/output_net_identity.tcl ] || cp $TOOLS/post_route_drv/output_net_identity.tcl $K/output_net_identity.tcl
 { echo "# serdes_final_bind marker (lines: core MASTER=GDS / allow-empty REGEX)"
   for c in ${OT_SERDES_FINAL_BIND_CORES//,/ }; do echo "core $c"; done
@@ -56,6 +57,8 @@ rc=0
 # one database: output_net_identity, then 6_final.odb/.v/.def rewritten from it, antenna count
 cont "bash /work/serdes_final_bind.sh bind" > $D/bind.log 2>&1 || rc=1
 cont "$M do-generate_abstract 'CORNERS=tc bc'" > $D/abstract.log 2>&1 || rc=1
+# KIT-VIEWS-PER-CORNER 12-23: views/ TT and FF libs by corners.tcl, one process per corner (the bc scene above is a TT-like FF)
+cont "M='$M' bash /work/kit_views_per_corner.sh" > $D/views.log 2>&1 || rc=1
 # merged DRC kit step on that database (never NOT-REQUIRED for a hard core: see merged_gds_drc.is_hard_core), then short scan / fresh DRC / verify
 cont "python3 -I /work/merged_gds_drc.py kit --kit /work --local" > $D/merged.log 2>&1 || rc=1
 cont "bash /work/serdes_final_bind.sh post" > $D/post.log 2>&1 || rc=1

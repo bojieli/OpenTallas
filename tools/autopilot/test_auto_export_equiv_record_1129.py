@@ -75,7 +75,7 @@ def test_drain_skip_branch_lists_record(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, 'agi_index', lambda: rows)
     monkeypatch.setattr(AE, 'main_record_shas', lambda git_dir=None: set())
     monkeypatch.setattr(AE, 'collect', lambda hosts, scan, spool=True: [dict(unit(rec), files=[('/x', '6_final.odb')], spool_age_s=1)])
-    monkeypatch.setattr(AE, 'probe', lambda host, mode, arg, timeout=0: [{'/x/6_final.odb': [ODB_SHA, 2 << 20]}] if mode == 'hash' else [])
+    monkeypatch.setattr(AE, 'probe', lambda host, mode, arg, timeout=0: [{'/x/6_final.odb': [ODB_SHA, 2 << 20, []]}] if mode == 'hash' else [])
     a = argparse.Namespace(hosts='h', scan=False, list_only=False, evidence=False, budget_s=100)
     for _ in range(2):                                   # second drain: nothing new, still exactly one line
         assert AE.drain(a) == 0

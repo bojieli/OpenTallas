@@ -42,6 +42,11 @@ KIT_FLAGS = {
                "OT_GPL_SVC_LO_RECIPE=1 (S81-SVC-HPWL-CLASS 12-16); other dies and types: not exported, face_flops.tcl default 0.05",
         "budgets": (), "config": "OT_GPL_SPARSE_UTIL", "consumer": "face_flops.tcl",
         "default": "0 on s81 leaf / kv_leaf types (routability-driven GPL on); 0.05 elsewhere (kit byte-identical); the svc_lo class 0.10 is opt-in"},
+    "OT_FIRM_RESIZE_FREEZE": {
+        "set": "DEFAULT ON for NEWLY generated kits (gen_phys.firm_resize_freeze_cfg, TOOLFIX 12-23): config.mk exports OT_FIRM_RESIZE_FREEZE = 1; "
+               "gen env / item_env OT_FIRM_RESIZE_FREEZE=0 is the switch (no line). Existing kits keep their config.mk and are unchanged on re-run",
+        "budgets": (), "config": "OT_FIRM_RESIZE_FREEZE", "consumer": "face_flops.tcl",
+        "default": "1 in a new kit's config.mk; absent (= off) in kits generated before 12-23"},
     "OT_GPL_SVC_LO_RECIPE": {
         "set": "OPT-IN (AGENTS.md:57, off by default until the class gate passes): kit-wave item_env, a private-spec --ab or the gen env; "
                "=1 makes a die s81 GPL_SVC_LO_RE type take the class recipe (OT_GPL_SPARSE_UTIL 0.10 + OT_GPL_SPARSE_OVERFLOW 0.25, "

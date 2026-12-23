@@ -2,9 +2,13 @@
 import json
 import os
 from pathlib import Path
+import pwd
+import grp
 import runpy
+import shlex
 import shutil
 import stat
+import hashlib
 import subprocess
 import sys
 
@@ -34,6 +38,44 @@ def publish_pre_baselines(pending, shared):
             continue
 
 
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_extra(specs, src):
+    """--extra-ro REL=ABS[:SHA256] -> [{rel, path, sha256}].  A file outside the sealed source (an as-built, a landing sidecar) that the gate
+    reads at REL inside the tree: it is mounted read-only into the overlay, nothing is copied, the lower tree is not touched.
+    Refused: a REL that is absolute / climbs out / already exists in the source (it would shadow a sealed file) / is listed twice, an ABS that is
+    not an existing regular file (a symlink is not one), a pinned SHA256 that differs from the file."""
+    src = Path(src)
+    out, seen = [], set()
+    for spec in specs or []:
+        rel, sep, rest = str(spec).partition("=")
+        if not sep or not rel or not rest:
+            raise ValueError(f"--extra-ro needs REL=ABSOLUTE_PATH[:SHA256]: {spec!r}")
+        path, _, pin = rest.partition(":")
+        r = Path(rel)
+        if r.is_absolute() or ".." in r.parts or rel.endswith("/"):
+            raise ValueError(f"--extra-ro REL must be a relative path inside the tree: {rel}")
+        if rel in seen:
+            raise ValueError(f"--extra-ro lists {rel} twice")
+        seen.add(rel)
+        if os.path.lexists(src / r):
+            raise ValueError(f"--extra-ro {rel} already exists in the sealed source: it would shadow a sealed file")
+        p = Path(path)
+        if not p.is_absolute() or p.is_symlink() or not p.is_file():
+            raise ValueError(f"--extra-ro {rel}: {path} is not an existing regular file (absolute path, no symlink)")
+        digest = _sha256(p)
+        if pin and pin != digest:
+            raise ValueError(f"--extra-ro {rel}: sha256 {digest} differs from the pinned {pin}")
+        out.append(dict(rel=rel, path=str(p), sha256=digest))
+    return out
+
+
 def root_mounts(environ=None):
     """the namespace root: the whole host read-only, or -- when the gate runs as a DECLARED action (tools/fleet/ot_action.py --declared,
     OT_DECLARED_INPUTS) -- only the system, ~/.local and the declared paths, so an undeclared read fails instead of going unkeyed (TOOL-CAS)"""
@@ -56,7 +98,24 @@ def root_mounts(environ=None):
     return m
 
 
-def run(argv, src, out, ledger=None):
+def gid_wrap(src, argv, *, gid=None, uid=None, which=shutil.which):
+    """TOOLFIX 12-23 (COORD, repro on epyc8): bwrap --unshare-user maps only the process's PRIMARY gid.  Started under `sg docker` (gid 109) on a source tree of gid 1000,
+    every directory copy-up fails with Errno 75 deep inside the gate.  -> argv unchanged when the gids agree; when they differ and the tree's group is the user's OWN login
+    group, `sg <group> -c '<argv>'`; otherwise ValueError naming both gids (stop at once, before anything is built)."""
+    gid = os.getgid() if gid is None else gid
+    uid = os.getuid() if uid is None else uid
+    want = os.stat(src).st_gid
+    if gid == want:
+        return list(argv)
+    login = pwd.getpwuid(uid).pw_gid
+    if want == login and which("sg"):
+        return ["sg", grp.getgrgid(want).gr_name, "-c", shlex.join(argv)]
+    raise ValueError(f"copy-on-write: this process runs with primary gid {gid} but the source tree {src} has gid {want}: bwrap --unshare-user maps only the primary gid, "
+                     f"so every copy-up would fail with Errno 75; start it with gid {want} (e.g. `sg {want} -c ...`, only possible when {want} is your own login group)"
+                     + ("" if want == login else f" (it is not: your login gid is {login})"))
+
+
+def run(argv, src, out, ledger=None, extras=()):
     """Invoke the same gate in a private mount namespace with writable OUT."""
     bwrap = shutil.which("bwrap")
     if not bwrap:
@@ -67,6 +126,7 @@ def run(argv, src, out, ledger=None):
         ledger = Path(ledger).resolve()
         if ledger == src or ledger.is_relative_to(src):
             raise ValueError("ledger must not write into the sealed source")
+    gid_wrap(src, ["true"])                              # a gid that cannot be mapped stops here, before anything is created under OUT
     out.mkdir(parents=True, exist_ok=True)
     if RZ.enabled() and (out / RZ.CKPT).is_dir():
         # GATE-RESUME: an earlier attempt with checkpoints.  The new overlay is empty; the checkpoints put back what the good steps
@@ -98,17 +158,21 @@ def run(argv, src, out, ledger=None):
         # Read existing base findings and launch trees without permitting a
         # scoped row script to mutate the common cache.
         mounts += ["--overlay-src", str(SHARED_PRE_CACHE), "--tmp-overlay", str(cache)]
-    try:
-        rc = subprocess.run([
+    extra_mounts = []
+    for e in extras:                                      # read-only files at a path inside the tree: the mount point is made in the upper layer
+        extra_mounts += ["--ro-bind", e["path"], str(view / e["rel"])]
+    cmd = gid_wrap(src, [
             bwrap, "--unshare-user", "--die-with-parent", *root_mounts(),
             "--dev-bind", "/dev", "/dev", "--tmpfs", "/tmp", *mounts,
-            "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view),
+            "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view), *extra_mounts,
             "--setenv", INNER, str(view), "--setenv", "OT_PRE_BASE_CACHE", str(cache),
             "--setenv", "OT_PRE_BASE_PENDING", str(out / ".pre-base-findings"),
             "--setenv", "OT_PRE_SLOT_DIR", str(SHARED_PRE_SLOTS),
             "--setenv", LEDGER, str(out / ".cow-ledger"),
             sys.executable, "-I", *argv,
-        ]).returncode
+        ])
+    try:
+        rc = subprocess.run(cmd).returncode
     finally:
         # The mount lives only in bwrap. Remove its empty placeholder so the
         # ordinary gate cannot mistake it for an already materialized fork.
@@ -160,7 +224,7 @@ def mounted(out):
     return True
 
 
-def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
+def prepare(src, tree, rt, base, asbuilt, lane, table_paths, extras=()):
     """Enforce stock source/link rules and prepare the known writable paths."""
     fleet = runpy.run_path(str(Path(rt) / "tools/fleet/ot-tree-fork"))
     identity = fleet["src_identity"](str(src))
@@ -170,6 +234,10 @@ def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
     why = fleet["same_manifest"](str(src), digest)
     if why:
         raise ValueError(f"sealed source verification failed: {why}")
+    for e in extras:                                      # prove inside the gate that the mounted file is the file that was named
+        view = Path(tree) / e["rel"]
+        if not view.is_file() or _sha256(view) != e["sha256"]:
+            raise ValueError(f"extra read-only file {e['rel']} is not in the tree with sha256 {e['sha256']}")
     inventory = fleet["plan"](str(src), str(tree))
     if inventory["refused"] or inventory["specials"]:
         problems = inventory["refused"] + inventory["specials"]

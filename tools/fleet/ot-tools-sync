@@ -1361,6 +1361,21 @@ def gen_red(name):
 HOST_LOCK_WAIT_S = float(os.environ.get("OT_SYNC_HOST_LOCK_WAIT_S", "900"))
 
 
+def rsync_mode(prev):
+    """rsync's archive options for a host copy.  TOOLFIX 12-23: with `-a` (which includes -t) --link-dest linked NOTHING: every snapshot is a fresh git checkout, so an unchanged
+    file has a new mtime and rsync's quick check calls it changed.  Measured 12-23 on all 8 hosts: 14-280 snapshots of ~0.5 GB each, 0 % shared (hub 158 GB, epyc13 120 GB, ...).
+    HARD LINKS INTO AN OLDER SNAPSHOT ARE ALLOWED HERE, FOR rt SNAPSHOTS ONLY (COORD 12-23 on #829): the source of a copy is never written, only new links are made
+    in the new snapshot, and a prune removes a snapshot's own names while the other links stay.  The 11-26 rule (no hard links INTO a sealed tree) stays for everything
+    else.  After the copy every file is made read-only for everyone (chmod -R a-w, before the rename), and host_sync refuses an existing snapshot dir without a manifest
+    (it never modifies a snapshot in place).
+    --chmod=Du+w (12-23, PROMOTION FAILURE of ec5aa371e195): with --link-dest and no -t, rsync 3.4.1 created a destination directory with the source's read-only mode and then could not make
+    the sub-directory under it (`mkdir .../physical/common_flow/stack14 failed: Permission denied`, rc 23, every smoke host, nothing flipped).  Directories are never linked, so they are
+    written u+w during the copy; the chmod -R a-w before the rename seals them again.  Files keep their modes (a mode change would stop the hard link).
+    With a previous snapshot on the host: archive WITHOUT times plus --checksum, so a file with the same bytes and mode is hard-linked to the previous snapshot's inode (the
+    sealed trees stay read-only, only the changed files are new bytes); the manifest check after the copy compares hashes, not mtimes.  First cut on a host: plain -a."""
+    return ["-rlpgoD", "--checksum", "--chmod=Du+w"] if prev else ["-a"]
+
+
 def host_sync(host, name, prev, do_flip=True, smoke_here=False, lock_dir=None, _inner=None, *, only_current=False):
     """HOST-LOCK-1119 (COORD, FABLE-FLOW-0035: three failed syncs in 45 min and epyc10 one revision behind: the follower, the catch-up timer and manual syncs pushed the same host's .partial dir at the
     same time): ONE push per host at a time, under a flock on RT/.hostsync.<host>.lock; a second pusher waits up to HOST_LOCK_WAIT_S (a push that finished meanwhile is then a no-op because the
@@ -1407,7 +1422,9 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     # to D too, and RT gets only two small symlinks (RT/<name> and RT/<name>.manifest.json).  A version whose data and manifest are on D but
     # whose RT links are missing (a full RT disk at install) is DATA: the next sync only re-makes the links, it never copies again.
     data = (f" || {{ test -f {D}/{name}.manifest.json && test -d {D}/{name} && echo DATA; }}" if D != str(RT) else "")
-    r = run(SSH + [host, f"test -f {RT}/{name}.manifest.json && echo HAVE{data} || {{ mkdir -p {D} && df -BG --output=avail {D}/.. | tail -n1; }}"], input="")
+    r = run(SSH + [host, f"test -f {RT}/{name}.manifest.json && echo HAVE{data} || {{ test -e {D}/{name} && echo EXISTS || {{ mkdir -p {D} && df -BG --output=avail {D}/.. | tail -n1; }}; }}"], input="")
+    if r.returncode == 0 and "EXISTS" in r.stdout:
+        return False, f"{D}/{name} exists without a manifest: an existing snapshot is never modified in place (inspect it, remove it by hand, then sync again)"
     if r.returncode == 0 and "DATA" in r.stdout and "HAVE" not in r.stdout:
         r = run(SSH + [host, host_links(D, name)], input="")
         if r.returncode:
@@ -1420,12 +1437,12 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
             hf = None
         if hf is not None and hf < HOST_MIN_FREE_GB:
             return False, f"SKIP {hf:.0f} GB free < {HOST_MIN_FREE_GB:g} GB (OT_RT_HOST_MIN_FREE_GB); not copied"      # SKIP = a low-disk host is a warning, not a failed sync (11-18)
-        r = run(SSH + [host, f"mkdir -p {D}/.{name}.partial"], input="")
+        r = run(SSH + [host, f"mkdir -p {D}/.{name}.partial && find {D}/.{name}.partial -type d -exec chmod u+w {{}} +"], input="")      # TOOLFIX 12-23: this sync's OWN partial may be a sealed leftover of a failed run (0fd8cc81f503 on epyc7/8): DIRECTORIES writable again (never files: since #829 its files are hard links into finished sealed snapshots, chmod -R would change those shared inodes), nothing deleted
     if r.returncode:
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
-        args = ["rsync", "-a", "--relative", "--exclude=__pycache__", *link,
+        args = ["rsync", *rsync_mode(prev), "--relative", "--exclude=__pycache__", *link,
                 "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
@@ -1863,6 +1880,27 @@ def prepare_rollout(full, hosts, tests, coalesce):
     return prev
 
 
+ALERT_NOTE = "ALERT installed != rt"      # the live-only ot-heavy / ot-oom-age copies differ from main: a known, standing comparison result, not a failed copy
+
+
+def _note_kind(n):
+    """the state a per-host note names, read RIGHT AFTER the host name ('h:ok', 'h:SKIP ...', 'h:FAIL ...'), never as a substring: 'b:FAIL rsync x:SKIP y' is a FAIL.  -> 'ok' | 'SKIP' | 'FAIL' | ''"""
+    m = re.match(r"^[^\s:]+:(ok$|SKIP |FAIL )", str(n))
+    return m.group(1).strip() if m else ""
+
+
+def hub_prune_allowed(notes):
+    """COORD 12-23: the HUB snapshot prune also runs when a host was skipped for low disk (epyc8 / epyc14 sat below OT_RT_HOST_MIN_FREE_GB for days and the hub rt/
+    kept growing).  A skip is kept visible: it stays in the notes and the final line, and the prune logs it as its own state.  A failed copy (FAIL...) still blocks."""
+    return all(n == ALERT_NOTE or _note_kind(n) in ("ok", "SKIP") for n in notes)
+
+
+def prune_allowed(notes):
+    """FLEET 12-22 (COORD): the pruning after a sync runs when every host note is ok; the installed-tools ALERT note alone does not stop it (since ~12-20 it did, and the hub
+    rt/ grew ~57 GB a day, 1233 entries).  Any other note (a failed or skipped host, a smoke result) still blocks it."""
+    return all(n == ALERT_NOTE or _note_kind(n) == "ok" for n in notes)
+
+
 def deliver_rollout(full, prev, hosts, *, supersedable=False):
     name = sha12(full)
     notes = []
@@ -1894,19 +1932,22 @@ def deliver_rollout(full, prev, hosts, *, supersedable=False):
         if diffs:
             msg = "ALERT installed tools differ from rt/%s: %s" % (name, " ; ".join(diffs)[:1500])
             log(msg); print(msg)
-            notes.append("ALERT installed != rt")
+            notes.append(ALERT_NOTE)
         if len(notes) == len(rollout_receipt(full, hosts)["hosts"]) and all(note.endswith(":ok") for note in notes):
             receipt = RT / ".rollout-complete.json"
             temporary = receipt.with_suffix(".tmp")
             temporary.write_text(json.dumps(rollout_receipt(full, hosts)) + "\n")
             temporary.replace(receipt)
-    if all(":ok" in n for n in notes) and KEEP > 0:
+    if prune_allowed(notes) and KEEP > 0:
         pins = names_in_use_text()
         pins_live_log()
         prune_build_hosts(pins)
         if AUTO_DEDUPE:
             dedupe_build_hosts()
-    if all(":ok" in n for n in notes):
+    if hub_prune_allowed(notes):
+        _sk = [n for n in notes if ":SKIP " in n]
+        if _sk:
+            log("hub prune runs although host(s) were skipped for low disk (own state, not a failure): " + " ; ".join(n[:60] for n in _sk))
         try:
             prune_snapshots(RT, protect=(prev or "", name))
         except Exception as e:

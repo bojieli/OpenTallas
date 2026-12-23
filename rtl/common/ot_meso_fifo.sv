@@ -658,7 +658,14 @@ module ot_meso_dsel #(parameter int W = 64, parameter int DEPTH = 4, parameter b
                       // same select as before (0 cycles; q/ready/fault identical) while a select flop on another clock tap
                       // gets T/2 of hold margin against the y capture (serdes t2: sr on clk_t33 -> y on clk_t7, +313 ps
                       // skew over 6 um, hold -237).  The select -> y path becomes a T/2 setup path.  0 = identical logic.
-                      parameter bit SELLK = 0) (
+                      parameter bit SELLK = 0,
+                      // RCAP (QC-PIPE-RTL 12-22, opt-in): 1 = per-slot capture.  Each slot flop of the write ring is captured by its
+                      // own rclk flop (the crossing arc is slot flop -> wire -> that flop, no select logic: cbf_q00_s2 TT -184.70 ps
+                      // was slot -> buffers -> AO222 -> AO21 -> 2 buffers -> y_q against the 416.5 ps half period), and the one-hot
+                      // select, taken from a copy of the select register at the SAME edge, is applied after those flops.  y after
+                      // the edge equals the word the y_q flop holds in the default form: 0 added cycles, same pointer / guards.
+                      // Needs REG and not SPLIT.  0 = identical logic.
+                      parameter bit RCAP = 0) (
     input  logic                    clk,
     input  logic [NR-1:0]           align,
     input  logic [NR-1:0]           on,
@@ -712,7 +719,40 @@ module ot_meso_dsel #(parameter int W = 64, parameter int DEPTH = 4, parameter b
             for (int i = 0; i < DEPTH; i++) y_c = y_c | (sd[i*W +: W] & {W{diu[i]}});
         end
     end
-    if (REG && SPLIT) begin : g_split
+    if (RCAP && (!REG || SPLIT)) begin : g_bad_rcap $error("ot_meso_dsel: RCAP needs REG and not SPLIT"); end
+    if (REG && RCAP && !SPLIT) begin : g_rcap
+        localparam int NSEL = SREP > 1 ? SREP : 1;
+        localparam int SWR  = SREP > 1 ? W / SREP : W;
+        // delayed copy of every select register the AND-OR would have read at this edge (the same diu / dr[r] values)
+        logic [DEPTH-1:0] dq [NSEL];
+        for (genvar r = 0; r < NSEL; r++) begin : g_dq
+            if (SREP > 1) begin : g_m always_ff @(posedge clk) dq[r] <= g_srep.dr[r]; end
+            else begin : g_s always_ff @(posedge clk) dq[r] <= diu; end
+        end
+        logic [DEPTH*W-1:0] ys_all;
+        for (genvar i = 0; i < DEPTH; i++) begin : g_cap
+            logic [W-1:0] ys;
+            always_ff @(posedge clk) ys <= sd[i*W +: W];
+            assign ys_all[i*W +: W] = ys;
+        end
+        logic [W-1:0] y_r;
+        always_comb begin
+            y_r = '0;
+            for (int i = 0; i < DEPTH; i++)
+                for (int b = 0; b < W; b++) y_r[b] = y_r[b] | (ys_all[i*W + b] & dq[b / SWR][i]);
+        end
+`ifdef OT_MESO_MUTANT_RCAP_DI
+        assign y = y_r | (ys_all[0 +: W] & {W{diu[0]}} & {W{~dq[0][0]}});   // MUTANT: undelayed select leaks into y
+`elsif OT_MESO_MUTANT_RCAP_LAT
+        logic [W-1:0] y_late;                                          // MUTANT: one extra stage (wrong stage count)
+        always_ff @(posedge clk) y_late <= y_r;
+        assign y = y_late;
+`elsif OT_MESO_MUTANT_RCAP_SLOT
+        assign y = y_r & ~(ys_all[(DEPTH-1)*W +: W] & {W{dq[0][DEPTH-1]}});   // MUTANT: last slot never delivered
+`else
+        assign y = y_r;
+`endif
+    end else if (REG && SPLIT) begin : g_split
         // SPLIT: the crossing arc is slot -> one AO22 level -> a half-select flop (mcast_r6 Q1: m -> AO22 -> AO221 ->
         // y_q -63.9 ps against the 356.667 ps crossing bound); the two halves are ORed in rclk after the flops, the
         // same edge the single readout flop would present (one-hot di: at most one half is non-zero)

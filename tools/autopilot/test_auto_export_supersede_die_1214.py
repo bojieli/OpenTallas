@@ -137,7 +137,7 @@ def _drain_e2e(tmp_path, monkeypatch, L, rows, cands, list_only=False):
     monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts, **k: [])
     monkeypatch.setattr(AE, 'release_held', lambda L, **k: False)
     monkeypatch.setattr(AE, 'signed_drc_gate', lambda *a, **k: None)
-    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}] if mode == 'hash' else [])
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}] if mode == 'hash' else [])
     out = []
     monkeypatch.setattr(AE, 'export_agi_meta', lambda u: out.append(dict(u)) and None)
     monkeypatch.setattr(AE, 'collect', lambda hosts, scan, spool=True: [dict(c) for c in cands] if spool else [])

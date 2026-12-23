@@ -266,3 +266,13 @@ def test_a_knob_inside_a_define_or_conditional_block_is_refused_but_one_after_it
     assert not _only_stage_local(tmp_path, "ifdef A\nifdef B\nX = 1\nendif\n", "ifdef A\nifdef B\nX = 1\nendif\n" + knob, "nested")
     # a comment that looks like a block opener is not one
     assert _only_stage_local(tmp_path, "# ifeq (a,b)\nA = 1\n", "# ifeq (a,b)\nA = 1\n" + knob, "comment_opener")
+
+
+# ---- TOOLFIX 12-23: routing variables must not void the placement checkpoint
+@pytest.mark.parametrize("key", ["PRE_GLOBAL_ROUTE_TCL", "POST_GLOBAL_ROUTE_TCL", "SKIP_INCREMENTAL_REPAIR"])
+def test_global_route_variables_resume_from_grt_not_synth(key):
+    assert KR.VAR_STAGE[key] == "grt" and S1.var_stage(key) == "grt"
+    ok, bad = S1.check_sets([key + "=1"], "grt")
+    assert ok and not bad
+    ok, bad = S1.check_sets([key + "=1"], "place")                      # resuming earlier than the first reader is fine too
+    assert ok and not bad

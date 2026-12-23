@@ -8,7 +8,13 @@ b(){ verilator --binary --timing -j 4 --top-module tb_krdy -Wno-fatal -Wno-WIDTH
   $C/ot_s81ph_ctrl_pcr.sv $C/test/tb_ctrl_pcr_transport.sv >"$O/build_$1.log" 2>&1 || { echo BUILD FAIL $1; exit 2; }; }
 b good ""; b mut "+define+S81CTRL_MUT_CREDIT"
 rc=0
-for d in "0 0" "1 0" "2 2" "5 4" "10 9" "15 12" "31 31"; do set -- $d
+# PHY-BRIDGE 12-22: the S81 growth puts register bridges between the rigid PHY and svc_lo (tools/die_plan/phy_bridge.py).
+# A bridge adds ceil(path / hop) stations each way: 5/5, 7/7, 10/10 are the bridged lanes of svc_2 / svc_4,6 / svc_8,10,12
+# (PHY fixed, 432-um strip), 11/14 svc_0 through svc_2, 21/22 svc_14 through eng + its bridge.
+# OT_TRANSPORT_DEPTHS="dn up;dn up" replaces the list.
+DEPTHS=${OT_TRANSPORT_DEPTHS:-"0 0;1 0;2 2;5 4;5 5;7 7;10 9;10 10;11 14;15 12;20 21;21 22;31 31"}
+IFS=';' read -ra DL <<< "$DEPTHS"
+for d in "${DL[@]}"; do set -- $d
   for t in "+MAXL=1" "+MAXL=4" "+MAXL=4 +WP=50"; do
     "$O/good/Vtb_krdy" +DN=$1 +UP=$2 +MODE=0 +N=3000 +SEED=1 $t | grep RESULT | tee -a "$O/good.out" | grep -q ' PASS$' || { echo "FAIL good DN $1 UP $2 $t"; rc=1; }
     "$O/mut/Vtb_krdy" +DN=$1 +UP=$2 +MODE=0 +N=3000 +SEED=1 $t | grep RESULT | tee -a "$O/mut.out" | grep -q ' FAIL$' || { echo "MUTANT NOT CAUGHT DN $1 UP $2 $t"; rc=1; }

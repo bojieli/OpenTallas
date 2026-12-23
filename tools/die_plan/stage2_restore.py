@@ -15,6 +15,7 @@ The database sha256 is checked against the unit's MANIFEST.json / signoff.json b
 import argparse
 import hashlib
 import json
+import shlex
 import os
 import shutil
 import subprocess
@@ -35,16 +36,32 @@ def fetcher(source, hub):
     """-> fetch(unit, name, dst) -> bool.  agidock: through the hub (the only host with the key); rtx: the localhost export; DIR: a local tree"""
     def run(cmd, dst):
         with open(dst, "wb") as fh:
-            ok = subprocess.run(cmd, shell=True, stdout=fh, stderr=subprocess.DEVNULL).returncode == 0
-        if not ok or not os.path.getsize(dst):
+            rc = subprocess.run(cmd, shell=True, stdout=fh, stderr=subprocess.DEVNULL).returncode
+        if rc == 3:      # DB-ZST: <name>.zst is there but does not decompress: loud, never "the unit has no such file"
+            os.unlink(dst)
+            raise RuntimeError("stored %s.zst is broken (zstd -dc failed)" % os.path.basename(dst))
+        if rc != 0 or not os.path.getsize(dst):
             os.unlink(dst)
             return False
         return True
+
+    def cat(path):
+        """the remote command: <path> when it is there, else <path>.zst through zstd -dc (exit 3 when that fails), else exit 1"""
+        q = shlex.quote(path)
+        return "if [ -f %s ]; then cat -- %s; elif [ -f %s.zst ]; then zstd -dc -- %s.zst || exit 3; else exit 1; fi" % (q, q, q, q)
     if source == "agidock":
-        return lambda unit, name, dst: run("ssh -o BatchMode=yes -o ConnectTimeout=60 %s %s" % (hub, subprocess.list2cmdline(["%s 'cat %s/%s/%s'" % (AGI_SSH, AGI_ROOT, unit, name)])), dst)
+        return lambda unit, name, dst: run("ssh -o BatchMode=yes -o ConnectTimeout=60 %s %s" % (hub, subprocess.list2cmdline(["%s %s" % (AGI_SSH, shlex.quote(cat("%s/%s/%s" % (AGI_ROOT, unit, name))))])), dst)
     if source == "rtx":
-        return lambda unit, name, dst: run("ssh -o BatchMode=yes -o ConnectTimeout=60 rtx-pro 'cat %s/%s/%s'" % (RTX_ROOT, unit, name), dst)
-    return lambda unit, name, dst: (os.path.isfile(os.path.join(source, unit, name)) and bool(shutil.copyfile(os.path.join(source, unit, name), dst)))
+        return lambda unit, name, dst: run("ssh -o BatchMode=yes -o ConnectTimeout=60 rtx-pro %s" % shlex.quote(cat("%s/%s/%s" % (RTX_ROOT, unit, name))), dst)
+
+    def local(unit, name, dst):
+        p = os.path.join(source, unit, name)
+        if os.path.isfile(p):
+            return bool(shutil.copyfile(p, dst))
+        if os.path.isfile(p + ".zst"):
+            return run("zstd -dc -- %s || exit 3" % shlex.quote(p + ".zst"), dst)
+        return False
+    return local
 
 
 def sha256(p):

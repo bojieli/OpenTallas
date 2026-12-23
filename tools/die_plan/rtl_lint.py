@@ -4,9 +4,13 @@ yosys frontend mis-elaborates silently (YC1 / YC2 below; YOSYS-CONCAT 10-26).
 Runs inside the kit container, using one blackbox liberty view per macro.
 """
 import argparse
+import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -380,6 +384,181 @@ def dead_undriven_only(log):
     return bool(und) and len(und) == len(probs) and bool(errs) and all(re.search(r'Found (?:and reported )?\d+ problems', e) for e in errs)
 
 
+# ---- LINT-CACHE 12-23 (COORD): the yosys lint is one thread and takes 45-65 min on an S81 slice; every arm with the same
+# RTL repeats it.  A PASS of the yosys step is reused when the key is identical.  OFF unless OT_RTL_LINT_CACHE names a
+# directory (host scratch2; the kit runner mounts it at /lintcache and passes the container path).  Only the yosys
+# run is cached (rc 0, its log, the write_json files it writes into the kit); every check after it (kit assembly, native
+# SRAM paths, cast scan, mapped cells) runs again on every kit.  A FAIL is never stored.  Any input that is missing,
+# unreadable or not understood makes the key unavailable -> a fresh yosys run.  Entries are copied, never hard linked.
+CACHE_ENV = 'OT_RTL_LINT_CACHE'
+CACHE_SCHEMA = 'opentallas.rtl_lint_cache.v1'
+# yosys commands the key accounts for; any other command in the script (a write_rtlil checkpoint, source, tcl, plugin)
+# touches files or state the key does not cover: not cacheable
+_CACHEABLE_CMDS = {'read_liberty', 'read_verilog', 'verilog_defines', 'chparam', 'hierarchy', 'proc', 'opt_hier', 'flatten',
+                   'opt_expr', 'opt_clean', 'write_json', 'check'}
+_INC_RE = re.compile(r'^[ \t]*`include[ \t]+"([^"\n]+)"', re.M)
+_MEM_RE = re.compile(r'\$readmem[hb][ \t]*\([ \t]*"([^"\n]+)"')
+
+
+class Uncacheable(Exception):
+    pass
+
+
+def _sha_file(path):
+    h = hashlib.sha256()
+    try:
+        with open(path, 'rb') as f:
+            for block in iter(lambda: f.read(1 << 20), b''):
+                h.update(block)
+    except OSError as error:
+        raise Uncacheable(f'unreadable input {path}: {error}')
+    return h.hexdigest()
+
+
+def _kit_path(kit, name, mount='/work'):
+    """container path -> host path (the kit is mounted at /work)"""
+    name = str(name)
+    if name == mount or name.startswith(mount + '/'):
+        return kit / name[len(mount) + 1:]
+    return Path(name)
+
+
+def cache_key(kit, ys_text, yosys, mount='/work'):
+    """-> (key hex, key document).  Raises Uncacheable when any input cannot be read or the script is not fully understood."""
+    files, writes, incdirs = {}, [], []
+    queue = []
+    for line in ys_text.splitlines():
+        tok = line.split()
+        if not tok:
+            continue
+        if tok[0] not in _CACHEABLE_CMDS:
+            raise Uncacheable(f'yosys command {tok[0]} is not covered by the key')
+        if tok[0] == 'read_liberty':
+            queue.append(tok[-1])
+        elif tok[0] == 'read_verilog':
+            rest = tok[1:]
+            incdirs += [t[2:] for t in rest if t.startswith('-I') and len(t) > 2]
+            queue += [t for t in rest if not t.startswith('-')]
+        elif tok[0] == 'write_json':
+            if len(tok) != 2 or not tok[1].startswith(mount + '/') or '/' in tok[1][len(mount) + 1:]:
+                raise Uncacheable('write_json outside the kit root')
+            writes.append(tok[1][len(mount) + 1:])
+    seen = set()
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        path = _kit_path(kit, name, mount)
+        files[name] = _sha_file(path)
+        if re.search(r'\.(?:s?v|vh|svh)$', name):
+            try:
+                text = path.read_text(errors='replace')
+            except OSError as error:
+                raise Uncacheable(f'unreadable source {name}: {error}')
+            for ref in _INC_RE.findall(text) + _MEM_RE.findall(text):
+                cands = [str(Path(name).parent / ref)] + [str(Path(d) / ref) for d in incdirs] + [ref] + [f'{mount}/{ref}']
+                hit = next((c for c in cands if _kit_path(kit, c, mount).is_file()), None)
+                if hit is None:
+                    raise Uncacheable(f'{name}: include/readmem {ref} not found')
+                queue.append(hit)
+    exe = shutil.which(yosys)
+    if not exe:
+        raise Uncacheable(f'yosys binary {yosys} not found')
+    exe = os.path.realpath(exe)
+    doc = dict(schema=CACHE_SCHEMA, script_sha256=hashlib.sha256(ys_text.encode()).hexdigest(),
+               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=_sha_file(exe),
+               yosys_argv=['-q', '-s', '<script>'], files=dict(sorted(files.items())), writes=sorted(writes))
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
+
+
+def _cache_dir():
+    v = os.environ.get(CACHE_ENV)
+    return Path(v) if v else None
+
+
+def _cache_lookup(root, key, doc):
+    """-> (entry dir, entry.json sha, log text) of a valid entry, else None.  Anything unreadable, truncated or different is a miss."""
+    entry = root / key[:2] / key
+    try:
+        meta = json.loads((entry / 'entry.json').read_text())
+        if meta.get('schema') != CACHE_SCHEMA or meta.get('key') != key or meta.get('key_doc') != doc or meta.get('rc') != 0:
+            return None
+        log = (entry / 'log.txt').read_bytes()
+        if hashlib.sha256(log).hexdigest() != meta.get('log_sha256') or len(log) != meta.get('log_bytes'):
+            return None
+        out = meta.get('outputs', {})
+        if sorted(out) != sorted(doc['writes']):
+            return None
+        for name, (sha, size) in out.items():
+            f = entry / 'out' / name
+            if not f.is_file() or f.stat().st_size != size or _sha_file(f) != sha:
+                return None
+        return entry, _sha_file(entry / 'entry.json'), log.decode(errors='replace')
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def _cache_store(root, key, doc, kit, log, mount='/work'):
+    """store a PASS; -> entry dir or None (never raises: the cache must not fail a lint)."""
+    try:
+        entry = root / key[:2] / key
+        tmp = root / key[:2] / f'.tmp-{key}-{os.getpid()}-{time.time_ns()}'
+        (tmp / 'out').mkdir(parents=True)
+        outputs = {}
+        for name in doc['writes']:
+            src = kit / name
+            if not src.is_file():
+                shutil.rmtree(tmp, ignore_errors=True)
+                return None
+            shutil.copyfile(src, tmp / 'out' / name)
+            outputs[name] = [_sha_file(tmp / 'out' / name), (tmp / 'out' / name).stat().st_size]
+        raw = log.encode()
+        (tmp / 'log.txt').write_bytes(raw)
+        (tmp / 'entry.json').write_text(json.dumps(dict(
+            schema=CACHE_SCHEMA, key=key, key_doc=doc, rc=0, log_sha256=hashlib.sha256(raw).hexdigest(), log_bytes=len(raw),
+            outputs=outputs, created=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), source_kit=str(kit)), indent=1) + '\n')
+        if entry.exists():      # an invalid entry is set aside, never deleted
+            entry.rename(entry.with_name(f'{key}.invalid-{time.time_ns()}'))
+        tmp.rename(entry)
+        return entry
+    except OSError:
+        return None
+
+
+def yosys_step(kit, ys, yosys, receipt):
+    """run (or reuse) one yosys lint script.  -> (returncode, log).  receipt['lint_cache'] says what happened when the cache is on."""
+    root = _cache_dir()
+    key = doc = None
+    if root is not None:
+        try:
+            key, doc = cache_key(kit, ys.read_text(), yosys)
+        except (Uncacheable, OSError) as error:
+            receipt['lint_cache'] = dict(status='RUN', reason=f'no key: {error}')
+        else:
+            hit = _cache_lookup(root, key, doc)
+            if hit is not None:
+                entry, entry_sha, log = hit
+                for name in doc['writes']:
+                    shutil.copyfile(entry / 'out' / name, kit / name)
+                host = os.environ.get('OT_RTL_LINT_CACHE_HOST') or str(root)
+                receipt['lint_cache'] = dict(status='REUSED', key=key, reused_from=str(Path(host) / key[:2] / key),
+                                             entry_sha256=entry_sha, source_kit=json.loads((entry / 'entry.json').read_text()).get('source_kit'))
+                return 0, log
+    result = subprocess.run([yosys, '-q', '-s', str(ys)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if root is not None and key is not None:
+        stored = _cache_store(root, key, doc, kit, result.stdout) if result.returncode == 0 else None
+        receipt['lint_cache'] = dict(status='STORED' if stored else 'RUN', key=key,
+                                     **({} if stored or result.returncode else {'reason': 'store failed'}),
+                                     **({'reason': 'FAIL is never cached'} if result.returncode else {}))
+    return result.returncode, result.stdout
+
+
+class _Result:
+    def __init__(self, returncode, stdout):
+        self.returncode, self.stdout = returncode, stdout
+
+
 def run(kit, yosys='yosys', checkpoint=None):
     out = kit / 'rtl_lint.json'
     try:
@@ -397,7 +576,8 @@ def run(kit, yosys='yosys', checkpoint=None):
             (kit / 'rtl_lint_elaborated.json').unlink(missing_ok=True)
         ys = kit / 'rtl_lint.ys'
         ys.write_text(script(kit) if checkpoint is None else script(kit, checkpoint=checkpoint))
-        result = subprocess.run([yosys, '-q', '-s', str(ys)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        receipt = {}
+        result = _Result(*yosys_step(kit, ys, yosys, receipt))
         log = result.stdout
         (kit / 'rtl_lint.log').write_text(log)
         dead_undriven = 0
@@ -409,7 +589,7 @@ def run(kit, yosys='yosys', checkpoint=None):
             dead_undriven = len(undriven_lines(log))
             ysf = kit / 'rtl_lint_flat.ys'
             ysf.write_text(script(kit, flatten=True))
-            result = subprocess.run([yosys, '-q', '-s', str(ysf)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            result = _Result(*yosys_step(kit, ysf, yosys, receipt))
             log = result.stdout
             (kit / 'rtl_lint_flat.log').write_text(log)
             ys = ysf
@@ -473,7 +653,7 @@ def run(kit, yosys='yosys', checkpoint=None):
                       **({'private_clock_mesh': clock_mesh, 'native_check_rc': native_rc,
                           'native_errors': re.findall(r'^.*\bERROR:.*$', log, re.M)} if clock_mesh is not None else {}),
                       **({'flat_recheck_dead_undriven': dead_undriven} if dead_undriven else {}),
-                      command=[yosys, '-q', '-s', str(ys)])
+                      **receipt, command=[yosys, '-q', '-s', str(ys)])
     except (OSError, ValueError, KeyError, TypeError, ImportError) as error:
         record = dict(verdict='NOT RUN', rc=2, errors=[str(error)])
     if isinstance(record.get('rc'), int) and record['rc'] < 0:

@@ -172,6 +172,30 @@ def test_cut_overflow():
     assert any("vertical cut" in x for x in e)
 
 
+def test_cut_counts_bits_by_port_window_not_lane_centre():
+    """CUT-WINDOW-1 (COORD 12-23, t52 lane ft5): a lane leaving over a wide port window counts at a cut only the bits
+    whose own exit lies across the cut, not the whole lane because the window centre does."""
+    def bits_at(win, at=250.0):
+        def m(p):
+            port(p, "x1")["window_um"] = list(win)
+        _, summ = g0(m)
+        return next(r["bits"] for r in summ["cuts"]["horizontal"] if r["at_um"] == at)
+    assert bits_at([190.0, 210.0]) == 128            # window wholly below the cut: both jogs (64 + 64) cross
+    assert bits_at([100.0, 300.0]) == 96             # centre 200 crosses; only 3/4 of the window's bits do (48 + 48)
+    assert bits_at([200.0, 300.0]) == 64             # window 200..300, bits ordered: half leave below the cut, 32 + 32
+    assert bits_at([100.0, 550.0]) == 43             # centre 325 misses the cut, 1/3 of the bits cross: 2 x 21.33 rounded UP once
+    assert bits_at([400.0, 420.0]) == 0              # no jog: nothing crosses y=250
+    import check as C
+    assert C.cut_cross_fraction(0.0, 0.0, None, (6.0, 60.0), 75.6) == 0.0   # whole window below the cut
+    assert abs(C.cut_cross_fraction(0.0, 126.0, None, (6.0, 246.0), 75.6) - 0.71) < 0.01   # ft5: 785 of 1105
+    assert C.cut_cross_fraction(0.0, 126.0, None, None, 75.6) == 1.0
+    # bit order across windows at BOTH ends is not stated: the larger of the two orders counts
+    assert C.cut_cross_fraction(50.0, 50.0, (0.0, 100.0), (0.0, 101.0), 50.0) > 0.9       # same order ~0.0, reversed ~1.0
+    assert C.cut_cross_fraction(50.0, 50.0, (0.0, 100.0), (0.0, 100.0), 50.0) == 0.0      # the SAME window both ends: a straight run
+    assert C.cut_cross_fraction(0.0, 100.0, (0.0, 10.0), (90.0, 110.0), 50.0) == 1.0
+    assert C._up(0.4) == 1 and C._up(2.0) == 2 and C._up(2.0000000001) == 2     # a 1-bit lane at 0.4 is not dropped                         # no window: as before
+
+
 def test_full_cut_band_mode_keeps_segments_demotes_full_line():
     """GRT-CALIB-1: --full-cut band moves the full-line cut to an advisory die-band WARN; segment cuts stay ERRORs;
     the default (verdict) is unchanged."""
@@ -296,6 +320,42 @@ def test_census_coverage():
               row("u_a", "rst_q", "u_b", "rst_n", 1, "reset"), row("u_a", "loc", "u_a", "loc", 999)]
         e, s = _census_case(d, ok, MAP)
         assert e == [] and s["dropped_bits"] == 0, e
+        import os                                                    # a plan placed outside its tree: plan-root fallback
+        with tempfile.TemporaryDirectory() as away:
+            pq = copy.deepcopy(EX)
+            pq["census"] = [{"rows": "c.json", "map": "m.json"}]
+            os.environ.pop("OT_PLAN_ROOT", None)
+            R, _ = check.run(copy.deepcopy(pq), plan_dir=away)
+            assert any(i["check"] == "census" and "not found" in i["msg"] for i in R.errors())   # no root: still an ERROR
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, _ = check.run(copy.deepcopy(pq), plan_dir=away)
+                assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+        (Path(d) / "bw.json").write_text(json.dumps({"u_a.x": 64}))             # bus_widths JSON path, through the plan root
+        bcast = [row("u_a", "x", "u_b", "x0", 64), row("u_a", "x", "u_b", "x1", 64)]
+        e2, s2 = _census_case(d, bcast, dict(MAP, bus_widths="bw.json"))
+        assert e2 == [] and s2["dropped_bits"] == 0, e2                         # found in the plan folder
+        with tempfile.TemporaryDirectory() as away2:
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, summ = check.run(copy.deepcopy(pq), plan_dir=away2)
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            assert summ["census"]["dropped_bits"] == 0
+        with tempfile.TemporaryDirectory() as away3:                            # the plan folder comes first
+            (Path(away3) / "f.json").write_text("{}")
+            (Path(d) / "f.json").write_text("{\"other\": 1}")
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                import census_cov
+                assert census_cov._plan_file(schema.Plan(EX), away3, "f.json") == Path(away3) / "f.json"
+                assert census_cov._plan_file(schema.Plan(EX), away3, "bw.json") == Path(d) / "bw.json"
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert census_cov._plan_file(schema.Plan(EX), away3, "bw.json") == Path(away3) / "bw.json"   # nothing found: plan folder
         assert s["sources"][0]["exempt"] == {"reset:^rst": 1} and s["sources"][0]["intra_bits"] == 999
         e, s = _census_case(d, ok + [row("u_a", "y", "u_b", "y", 100)], MAP)            # a bus the plan lacks
         assert s["dropped_bits"] == 100 and any("pa -> pb" in m for m in e), e
@@ -362,6 +422,17 @@ def test_census_taptree_bit_audit():
                  dict(s="u_a", sp="c", d="u_m1", dp="c", pairs=[[i, i] for i in range(w)])]
         e, s = case(d, bcast)                                       # broadcast: same bits everywhere -> PASS
         assert e == [] and s["sources"][0]["taptree"]["under_carrying_lanes"] == 0, e
+        import os                                                   # the bit pairs live in the plan root, the plan elsewhere
+        with tempfile.TemporaryDirectory() as away:
+            pq = copy.deepcopy(EX)
+            pq["census"] = [{"rows": "c.json", "map": "m.json", "bitcon": "b.json"}]
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, summ = check.run(pq, plan_dir=away)
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            assert summ["census"]["sources"][0]["taptree"]["under_carrying_lanes"] == 0
         split = [dict(s="u_a", sp="c", d="u_m2", dp="c", pairs=[[i, i] for i in range(w)]),
                  dict(s="u_a", sp="c", d="u_m1", dp="c", pairs=[[w + i, i] for i in range(w)])]
         e, s = case(d, split)                                       # split bus: the pa->pm1 trunk needs 2w
@@ -529,6 +600,20 @@ def test_census_mixed_lane_bit_requires_the_same_frozen_driver(tmp_path):
         summary, errors = check_selected(bit)
         assert summary["dropped_bits"] == 1 and errors
     assert check_selected(2, "missing.json")[1]
+
+    import os                                                       # plan outside its tree: rows, map and route_lane_reference
+    away = tmp_path / "away"                                        # all resolve through OT_PLAN_ROOT
+    away.mkdir()
+    os.environ["OT_PLAN_ROOT"] = str(tmp_path)
+    try:
+        mp = json.loads((tmp_path / "map.json").read_text())
+        mp["route_lane_reference"] = "native.json"
+        (tmp_path / "map.json").write_text(json.dumps(mp))
+        Ra = check.Report()
+        summary = census_cov.coverage(P, away, Ra)
+        assert summary["dropped_bits"] == 0 and not Ra.errors(), Ra.errors()
+    finally:
+        os.environ.pop("OT_PLAN_ROOT", None)
 
     ref["lanes"][1]["drivers"][2] = ["u_other", "data", 2]
     (tmp_path / "native.json").write_text(json.dumps(ref))

@@ -16,8 +16,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import count_align_bind as B  # noqa: E402
 
 
-def check(sidecar, plan, top):
-    """-> dict(instance_diffs, cycle_diffs, instances, ports); both diff lists empty = agree"""
+def sidecar_record_status(top, sidecar_sha256):
+    """the bind records the sidecar it consumed (bind_clock_landings.json clock_landing_sidecar {path, sha256}):
+    MATCH / MISMATCH against the sha256 of the sidecar the solve reads, NOT_RECORDED for a bind that wrote no record
+    (an old bind: reported, never silently a match) and NOT_CHECKED when the caller gave no sha"""
+    rec = top.get("clock_landing_sidecar")
+    if sidecar_sha256 is None:
+        return "NOT_CHECKED"
+    if not rec:
+        return "NOT_RECORDED"
+    return "MATCH" if rec.get("sha256") == sidecar_sha256 else "MISMATCH"
+
+
+def check(sidecar, plan, top, sidecar_sha256=None):
+    """-> dict(instance_diffs, cycle_diffs, instances, ports, sidecar_record); both diff lists empty and a sidecar_record
+    that is not MISMATCH = agree"""
     ca = sidecar["count_aligned"]
     want = B.strap_ties(ca, plan)["instances"]
     have = top["count_straps"]["instances"]
@@ -32,7 +45,8 @@ def check(sidecar, plan, top):
     cdiff = [dict(port=p, plan=cyc[p], sidecar=c["sched_lat"]) for p, c in sorted(ca["ports"].items())
              if p in cyc and cyc[p] != c["sched_lat"]]
     cdiff += [dict(port=p, plan=cyc[p], sidecar=None) for p in sorted(set(cyc) - set(ca["ports"]))]
-    return dict(instances=len(want), ports=len(ca["ports"]), instance_diffs=idiff, cycle_diffs=cdiff)
+    return dict(instances=len(want), ports=len(ca["ports"]), instance_diffs=idiff, cycle_diffs=cdiff,
+                sidecar_record=sidecar_record_status(top, sidecar_sha256), recorded_sidecar=top.get("clock_landing_sidecar"))
 
 
 def main(argv=None):
@@ -42,16 +56,18 @@ def main(argv=None):
     ap.add_argument("--top", required=True)
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    r = check(json.load(open(a.sidecar)), json.load(open(a.plan)), json.load(open(a.top)))
+    import hashlib
+    r = check(json.load(open(a.sidecar)), json.load(open(a.plan)), json.load(open(a.top)),
+              hashlib.sha256(Path(a.sidecar).read_bytes()).hexdigest())
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
     print(f"strap_sidecar_agree: {r['instances']} instances, {r['ports']} ports, "
-          f"{len(r['instance_diffs'])} instance diffs, {len(r['cycle_diffs'])} cycle diffs")
+          f"{len(r['instance_diffs'])} instance diffs, {len(r['cycle_diffs'])} cycle diffs, sidecar record {r['sidecar_record']}")
     for d in r["instance_diffs"][:10]:
         print("  INSTANCE", d)
     for d in r["cycle_diffs"][:10]:
         print("  CYCLES", d)
-    return 1 if r["instance_diffs"] or r["cycle_diffs"] else 0
+    return 1 if r["instance_diffs"] or r["cycle_diffs"] or r["sidecar_record"] == "MISMATCH" else 0
 
 
 if __name__ == "__main__":

@@ -62,6 +62,12 @@ def plan_digest(raw):
     return hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def sidecar_record(path):
+    """the clock-landing sidecar a gen run reads, for gen_clock_landings.json (clock_landing_sidecar): path as given, sha256 of the file bytes"""
+    import hashlib
+    return dict(path=str(path), sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest()) if path else None
+
+
 def load_json(path):
     """json or json.gz"""
     p = Path(path)
@@ -143,6 +149,8 @@ def main(argv=None):
     a1.add_argument("--landed-over-margin", choices=("keep", "collapse"), default="keep")
     a1.add_argument("--rebase-bind", help="R8: the bind's bind_latency.json[.gz]: rebase bound depths onto this plan")
     a1.add_argument("--fold-r8", action="store_true", help="R8: cycles = base + r8_pad in the JSON / SV table")
+    a1.add_argument("--land-r8-extra", action="append", default=[], help="R8: owner pad table (asbuilt.land_r8_extra schema), authoritative per id, applied to the derived landing table before --fold-r8")
+    a1.add_argument("--asbuilt", help="as-built json (default: the plan's own asbuilt section, as bind.py reads it; NONE = there is none): every land_r8_extra it lists must be passed with --land-r8-extra (named error otherwise)")
     a2 = sub.add_parser("rtl")
     a2.add_argument("plan")
     a2.add_argument("--out", required=True)
@@ -284,7 +292,8 @@ def _run(a):
                                            private_clock_mesh=dict(x.split("=", 1) for x in a.private_hhp_clock_mesh),
                                            region_guide=dict(x.split("=", 1) for x in a.region_guide),
                                            type_overlay=a.type_overlay,
-                                           prepared_type_overlay=a.prepared_type_overlay)
+                                           prepared_type_overlay=a.prepared_type_overlay,
+                                           landing_sidecar=sidecar_record(a.clock_landing))
             else:
                 kits = [gen_phys.write_assembly(S.load(a.plan), a.out, a.views, plan_path=Path(a.plan).resolve(),
                                                 pg_map=json.loads(Path(a.pg_map).read_text()) if a.pg_map else None)]
@@ -309,7 +318,7 @@ def _run(a):
             files = gen_rtl.write_rtl(S.load(a.plan), a.out, a.rtl_root, a.types.split(",") if a.types else None,
                                      plan_path=Path(a.plan).resolve(),
                                      landing=load_json(a.clock_landing) if a.clock_landing else None,
-                                     kit_rtl=kit or None,
+                                     kit_rtl=kit or None, landing_sidecar=sidecar_record(a.clock_landing),
                                      prewarm_reset=a.prewarm_reset or os.environ.get("OT_HEAD_RESET_PREWARM") == "1")
         except gen_rtl.GenError as e:
             print(f"gen rtl: ERROR {e}")
@@ -319,6 +328,8 @@ def _run(a):
     if a.cmd == "latency":
         raw = S.load(a.plan)
         out = a.out or str(Path(a.plan).resolve().parent / "gen")
+        if (a.land_r8_extra or a.asbuilt) and not a.groups:
+            raise SystemExit("latency: --land-r8-extra / --asbuilt need --groups")
         if a.fold_r8 and not a.groups:
             raise SystemExit("latency: --fold-r8 needs --groups")
         fold = r8blk = None
@@ -333,7 +344,15 @@ def _run(a):
                 bl = load_json(a.rebase_bind)
                 bg, rb = r8.rebase(bg, bl, latency_table(S.Plan(raw)))
                 r8blk["rebase"] = dict(bind_latency_digest=r8.bg_digest(bl), **rb)
+            try:
+                r8.require_extra_applied(a.asbuilt, a.land_r8_extra, "gen.py latency", plan_raw=raw)
+            except ValueError as e:
+                raise SystemExit(f"latency: {e}")
             lp, sm = r8.write_pads(raw, bg, out, a.replica, a.bus)
+            if a.land_r8_extra:
+                lj, xinfo = r8.overlay_extra(json.loads(lp.read_text()), a.land_r8_extra)
+                lp.write_text(json.dumps(lj, indent=1) + "\n")
+                r8blk["extra"] = xinfo
             r8blk.update(landing=lp.name, summary=sm)
             if a.fold_r8:
                 fold, other = r8.lane_fold(json.loads(lp.read_text())["members"], S.Plan(raw).lanes)

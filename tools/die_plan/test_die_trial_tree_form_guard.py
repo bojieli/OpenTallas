@@ -65,3 +65,9 @@ def test_waiver_by_name_passes_only_that_pair(monkeypatch):
 def test_clock_kit_calls_the_guard():
     with pytest.raises(ValueError, match="contradicts"):
         DT.clock_kit(_P("link_htree"), "/nonexistent/out", 200.0, 250.0, tree_form="htree")
+
+
+def test_a_plan_object_without_clock_is_not_judged():
+    """the 12-22 guard read P.clock directly: 7 tests with minimal SimpleNamespace plans (cell_paths, slice_balance, tap_pad_paths) died on AttributeError"""
+    assert DT.check_tree_form(SimpleNamespace(), "htree") is None
+    assert DT.check_tree_form(SimpleNamespace(clock=None), "link_htree") is None

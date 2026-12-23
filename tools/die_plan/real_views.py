@@ -36,6 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import lib_corner_guard  # noqa: E402
 
 NM = 1e-3
 TANG_NM = 2.0       # along the face: same track (1 nm grid, rounding both sides)
@@ -181,7 +182,51 @@ def digest_core_pins(d, hs, plan_dir, digests):
     return None
 
 
-def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digests=()):
+def _plan_pins_file(h, plan_dir):
+    pf = h.get("pins_file")
+    return next((b / pf for b in (plan_dir, *plan_dir.parents) if pf and (b / pf).exists()), None)
+
+
+def hard_macro_view(mod, hs, plan_dir, roots, own, rec, out):
+    """HARD_MACRO class (COORD 12-23): a vendor hard macro (SRAM) has a library, a LEF and a pin list but no signoff.  It is accepted under its OWN name
+    (never REAL / signed) only when a view dir holds <mod>_tt.lib, <mod>_ff.lib and <mod>.lef whose sha256 equal the macro record's, the plan's pins_file
+    has the record's pins sha256, the record names its source, and both ETMs parse.  -> (view dir | None, reasons)."""
+    import die_sta_related as R
+    why = []
+    need = ("source", "lib_tt_sha256", "lib_ff_sha256", "lef_sha256", "pins_sha256")
+    miss = [k for k in need if not (isinstance(rec, dict) and isinstance(rec.get(k), str) and rec[k])]
+    if miss:
+        return None, [f"hard macro record has no {','.join(miss)}"]
+    pf = _plan_pins_file(hs[0], plan_dir)
+    if pf is None or _sha(pf) != rec["pins_sha256"]:
+        return None, [f"plan pins_file {hs[0].get('pins_file')} is not the pins the macro record names ({str(rec['pins_sha256'])[:12]})"]
+    for d in core_candidates(mod, own, roots):
+        d = Path(d)
+        bad = [f for f, k in ((f"{mod}_tt.lib", "lib_tt_sha256"), (f"{mod}_ff.lib", "lib_ff_sha256"), (f"{mod}.lef", "lef_sha256"))
+               if not (d / f).exists() or _sha(d / f) != rec[k]]
+        if bad:
+            why.append(f"{d}: {','.join(bad)} missing or not the record's sha256")
+            continue
+        e = etm_problem(mod, d)
+        if e:
+            why.append(f"{d}: ETM unusable ({e})")
+            continue
+        vdir = shadow_view(mod, d, pf, out)
+        pj = json.loads((vdir / "provenance.json").read_text())
+        pj["hard_macro"] = dict(source=rec["source"], lib_tt_sha256=rec["lib_tt_sha256"], lib_ff_sha256=rec["lib_ff_sha256"],
+                                lef_sha256=rec["lef_sha256"], pins_sha256=rec["pins_sha256"])
+        pj["note"] = "HARD_MACRO vendor view: no signoff; the record's shas equal the files, the plan pins equal the record's"
+        (vdir / "provenance.json").write_text(json.dumps(pj, indent=1) + "\n")
+        meta = view_meta(vdir)
+        hit = [h for h in hs if meta is not None and R.pins_match(meta, h.get("pins_file"), plan_dir, h.get("outline_um")) is None]
+        if not hit:
+            why.append(f"{d}: pins mismatch")
+            continue
+        return (vdir, d, len(hit)), why
+    return None, why or ["no view dir found"]
+
+
+def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digests=(), hard_macros=None):
     import schema as S
     import die_sta_related as R
     P = S.Plan(plan)
@@ -200,6 +245,15 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digest
                 break
         why = []
         chosen = None
+        if mod in (hard_macros or {}):
+            hv, hwhy = hard_macro_view(mod, hs, plan_dir, roots, own, hard_macros[mod], out)
+            if hv:
+                args.append(f"--core-view={mod}={hv[0]}")
+                status[mod] = dict(status="HARD_MACRO", instances=len(hs), instances_pin_match=hv[2], view=str(hv[1]), via=str(hv[0]),
+                                   source=hard_macros[mod]["source"], note="vendor view, no signoff: accepted only for these file and pin shas")
+            else:
+                status[mod] = dict(status="CONTRACT", instances=len(hs), reasons=hwhy)
+            continue
         for d in core_candidates(mod, own, roots):
             if not ((d / f"{mod}_tt.lib").exists() and (d / f"{mod}_ff.lib").exists()):
                 why.append(f"{d}: no tt+ff lib")
@@ -229,17 +283,21 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digest
             if bad:
                 why.append(f"{d}: ETM unusable ({bad})")
                 continue
+            lc = lib_corner_guard.check(d / f"{mod}_tt.lib", d / f"{mod}_ff.lib")
+            if lc["status"] == "REFUSED":
+                why.append(f"{d}: FF library is not an FF library ({lc['reason']})")
+                continue
             hit = [h for h in hs if R.pins_match(meta, h.get("pins_file"), plan_dir, h.get("outline_um")) is None]
             if not hit:
                 r = R.pins_match(meta, hs[0].get("pins_file"), plan_dir, hs[0].get("outline_um"))
                 why.append(f"{d}: pins mismatch ({r})")
                 continue
-            chosen = (vdir, d, len(hit))
+            chosen = (vdir, d, len(hit), lc)
             break
         if chosen:
             args.append(f"--core-view={mod}={chosen[0]}")
             status[mod] = dict(status="REAL", verdict=signed_verdict(chosen[1]), view=str(chosen[1]), via=str(chosen[0]), instances=len(hs),
-                               instances_pin_match=chosen[2])
+                               instances_pin_match=chosen[2], lib_corner={k: v for k, v in chosen[3].items() if k != "allowance"})
         else:
             status[mod] = dict(status="CONTRACT", instances=len(hs), reasons=why or ["no view dir found"])
     return args, status
@@ -587,6 +645,20 @@ def resolve_types(plan, records, out, fetch, digests=()):
     return args, status
 
 
+def coverage(rv):
+    """real_views.json -> {cores_real, cores, types_real, types, hard_macro_cores, contract_cores, contract_types (names), complete}; None when rv is not a real_views document.
+    A HARD_MACRO core (vendor view, shas checked against its record, no signoff) is named apart and never counted as REAL; it does not break 'complete'."""
+    if not isinstance(rv, dict) or not isinstance(rv.get("cores"), dict) or not isinstance(rv.get("types"), dict):
+        return None
+    ok = lambda v, st: isinstance(v, dict) and v.get("status") == st
+    hm = sorted(n for n, v in rv["cores"].items() if ok(v, "HARD_MACRO"))
+    cc = sorted(n for n, v in rv["cores"].items() if not ok(v, "REAL") and not ok(v, "HARD_MACRO"))
+    ct = sorted(n for n, v in rv["types"].items() if not ok(v, "REAL"))
+    return dict(cores_real=sum(ok(v, "REAL") for v in rv["cores"].values()), cores=len(rv["cores"]), types_real=len(rv["types"]) - len(ct),
+                types=len(rv["types"]), hard_macro_cores=hm, contract_cores=cc, contract_types=ct,
+                complete=bool(rv["cores"] or rv["types"]) and not cc and not ct)
+
+
 def report(sta_dir, views=None):
     """measured vs contract hold per pair class of a die_sta_related run (FF corner holds, TT setup)."""
     r = _json(Path(sta_dir) / "die_sta_related.json")
@@ -597,6 +669,12 @@ def report(sta_dir, views=None):
     if isinstance(rv, dict):
         s = rv.get("summary", {})
         print(f"HOLD-REPORT views: cores {s.get('cores_real')}/{s.get('cores')} types {s.get('types_real')}/{s.get('types')} real")
+        cv = coverage(rv)
+        if cv and cv["hard_macro_cores"]:
+            print(f"HOLD-REPORT views HARD_MACRO (vendor view, not signed): {','.join(cv['hard_macro_cores'])}")
+        if cv and not cv["complete"]:
+            print(f"HOLD-REPORT views CONTRACT (not measured): cores {','.join(cv['contract_cores']) or '-'} | types {','.join(cv['contract_types']) or '-'} "
+                  f"-> the verdict reads PASS_CONTRACT, never PASS")
     # KV-DIE 12-01: on a count-aligned die timed with --physical-landings every landed pair is a ringed crossing, judged by
     # the ring margins (pair_slack_gate); its single-cycle slack is INFO.  WITHOUT --physical-landings the landed class can
     # hold plain single-cycle ports (KV: 1076 unringed data ports), so its status stays as measured.
@@ -632,11 +710,9 @@ def report(sta_dir, views=None):
 
 
 def plan_die(path, plan):
-    """die name: plan 'die' key, else the physical/die_plan/<die>/ path component."""
-    if isinstance(plan.get("die"), str):
-        return plan["die"]
-    parts = Path(path).resolve().parts
-    return parts[parts.index("die_plan") + 1] if "die_plan" in parts[:-1] else None
+    """die name: plan 'die' (str, or the {name, label} form of plan_vt2_d), else the physical/die_plan/<die>/ path component (die_name.die_of)."""
+    import die_name
+    return die_name.die_of(plan, str(Path(path).resolve()))      # the resolved path: a relative plan path still finds its die_plan/<die>/ component
 
 
 def main(argv=None):
@@ -647,6 +723,8 @@ def main(argv=None):
     ap.add_argument("--records", help="release_tree_plan cache entry for this die (signed_types)")
     ap.add_argument("--fetch", action="store_true", help="read remote records over ssh")
     ap.add_argument("--digest", action="append", default=[], help="signed-export digest JSON (real_views.py digest)")
+    ap.add_argument("--hard-macros", help="ot_hard_macro_record/1 JSON {macros: {module: {source, lib_tt_sha256, lib_ff_sha256, lef_sha256, pins_sha256}}}: vendor hard macros "
+                    "(SRAM) accepted as HARD_MACRO (own name, not REAL) when the view files and the plan pins have exactly these shas; default <store>/hard_macros_<die>.json")
     ap.add_argument("--store", help="dir with rec_<die>.json (counter signed_types/signed_cores) and digest_<die>.json")
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "report":
@@ -668,7 +746,19 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     plan = json.loads(Path(a.plan).read_text())
-    die = plan_die(a.plan, plan)
+    try:
+        die = plan_die(a.plan, plan)
+    except ValueError as e:
+        print(f"real_views: {a.plan}: {e}", file=sys.stderr)
+        return 2
+    if a.store:         # a store was asked for: its die must be known and its files present (never a silent skip)
+        st = Path(a.store)
+        if not die:
+            print(f"real_views: --store {a.store} given but {a.plan} names no die (plan 'die' or a physical/die_plan/<die>/ path)", file=sys.stderr)
+            return 2
+        if not (st / f"rec_{die}.json").exists() and not (st / f"digest_{die}.json").exists() and not a.records:
+            print(f"real_views: die {die}: no rec_{die}.json and no digest_{die}.json in --store {a.store}", file=sys.stderr)
+            return 2
     if not a.view_root:
         a.view_root = [str(p) for p in Path(a.plan).resolve().parents if p.parent.name == "die_plan"][:1]
     if a.store and die:
@@ -682,14 +772,22 @@ def main(argv=None):
     # core records may be exported under another die (shared hard cores): every digest of the store is a pin source
     shared = [d for d in (_json(x) for x in sorted(Path(a.store).glob("digest_*.json")) if str(x) not in a.digest) if d] \
         if a.store else []
-    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch, digests + shared)
+    hm_path = a.hard_macros or (str(Path(a.store) / f"hard_macros_{die}.json") if a.store and die and (Path(a.store) / f"hard_macros_{die}.json").exists() else None)
+    hard = None
+    if hm_path:
+        hd = _json(hm_path)
+        if not (isinstance(hd, dict) and hd.get("schema") == "ot_hard_macro_record/1" and isinstance(hd.get("macros"), dict)):
+            print(f"real_views: --hard-macros {hm_path}: not an ot_hard_macro_record/1 document with a macros object", file=sys.stderr)
+            return 2
+        hard = hd["macros"]
+    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch, digests + shared, hard)
     targs, tst = resolve_types(plan, recs, out, a.fetch, digests)
     rpd = out / "related_pairs"
     rargs = [f"--related-pairs={rpd}"] if rpd.is_dir() and any(rpd.glob("*.json")) else []
     (out / "args.txt").write_text("".join(x + "\n" for x in cargs + targs + rargs))
     rep = dict(plan=str(a.plan), plan_sha256=_sha(a.plan), die=die, view_roots=a.view_root, records=a.records,
                digests=a.digest, cores=cst, types=tst,
-               summary=dict(cores_real=sum(v["status"] == "REAL" for v in cst.values()), cores=len(cst),
+               summary=dict(cores_real=sum(v["status"] == "REAL" for v in cst.values()), cores_hard_macro=sum(v["status"] == "HARD_MACRO" for v in cst.values()), cores=len(cst),
                             types_real=sum(v["status"] == "REAL" for v in tst.values()), types=len(tst)))
     (out / "real_views.json").write_text(json.dumps(rep, indent=1) + "\n")
     rep["summary"]["types_per_port"] = sum(1 for v in tst.values() if v.get("per_port"))
