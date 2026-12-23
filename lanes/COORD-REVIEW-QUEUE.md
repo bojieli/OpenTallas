@@ -99630,3 +99630,4 @@ intel3: ot-disk-autoprune.service
   < M-T2b chain=4 stage=place 2026-12 grt=0 fails=0
   ---
   > M-T2b chain=4 stage=place_render_ grt=0 fails=0
+- OPS-LANE 16:57 PST trend: intel3 scratch2 3366 MB. ALARM intel3 below 20 GB;
