@@ -23,7 +23,7 @@ def measure(taps_xy, sinks, cap, radius):
     S = np.array([(s[0], s[1]) for s in sinks], float).reshape(-1, 2)
     W = np.array([s[2] if len(s) > 2 else 1.0 for s in sinks], float)
     if len(T) == 0:
-        return dict(sinks=len(S), beyond=len(S), beyond_w=float(W.sum()), over_cap=0, over_excess=0.0, empty=0, taps=0, loads=[], maxd=float("inf"), total_w=float(W.sum()))
+        return dict(sinks=len(S), beyond=len(S), beyond_w=float(W.sum()), over_cap=0, over_excess=0.0, empty=0, taps=0, loads=[], maxd=float("inf"), total_n=len(S))
     nearest = np.zeros(len(S), int); dist = np.full(len(S), np.inf)
     for i in range(0, len(T), 128):
         t = T[i:i + 128]
@@ -34,7 +34,7 @@ def measure(taps_xy, sinks, cap, radius):
     load = np.bincount(nearest, weights=W, minlength=len(T)) if len(S) else np.zeros(len(T))
     return dict(sinks=len(S), beyond=int((dist > radius + 1e-6).sum()), beyond_w=float(W[dist > radius + 1e-6].sum()),
                 over_cap=int((load > cap).sum()), over_excess=float(np.maximum(load - cap, 0).sum()), empty=int((load == 0).sum()), taps=len(T),
-                loads=load.tolist(), maxd=float(dist.max()) if len(S) else 0.0, total_w=float(W.sum()))
+                loads=load.tolist(), maxd=float(dist.max()) if len(S) else 0.0, total_n=len(S))
 
 
 STOP_FRAC = 0.01      # COORD 12-23: stop when beyond-radius / over-cap sinks exceed the base by more than 1% of all sinks ...
@@ -45,15 +45,15 @@ def verdict(base, grown, base_names, grown_names):
     """-> (stops, warnings). Stops: beyond-radius sinks or over-cap excess above the base by > 1% of all sinks, max distance > 1.5 x base.
     Warnings: any smaller rise of those, and every rise of empty taps (advisory, counted over the taps that exist in the base)."""
     stops, warns = [], []
-    tot = max(grown.get("total_w", grown["sinks"]), 1.0)
-    d_beyond = grown.get("beyond_w", grown["beyond"]) - base.get("beyond_w", base["beyond"])
+    tot = max(grown.get("total_n", grown["sinks"]), 1.0)
+    d_beyond = grown["beyond"] - base["beyond"]
     if d_beyond > STOP_FRAC * tot or (base.get("maxd", 0) and grown.get("maxd", 0) > STOP_MAXD * base["maxd"]):
         stops.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']} (+{d_beyond:g} of {tot:g}), max distance {base.get('maxd', 0):.1f} -> {grown.get('maxd', 0):.1f}")
     elif grown["beyond"] > base["beyond"]:
         warns.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']}")
-    d_cap = grown.get("over_excess", 0.0) - base.get("over_excess", 0.0)
+    d_cap = grown["over_cap"] - base["over_cap"]
     if d_cap > STOP_FRAC * tot:
-        stops.append(f"over-cap excess {base.get('over_excess', 0):g} -> {grown.get('over_excess', 0):g} (+{d_cap:g} of {tot:g})")
+        stops.append(f"taps over cap {base['over_cap']} -> {grown['over_cap']} (+{d_cap:g} vs {STOP_FRAC * tot:g} = 1% of {tot:g} sinks)")
     elif grown["over_cap"] > base["over_cap"]:
         warns.append(f"taps over cap {base['over_cap']} -> {grown['over_cap']}")
     old = set(base_names)

@@ -44,19 +44,19 @@ class Verdict(unittest.TestCase):
         b = self.m(); self.assertEqual(G.verdict(b, b, self.NAMES, self.NAMES), ([], []))
 
     def test_beyond_rise_over_one_percent_stops_below_it_warns(self):
-        b = self.m(total_w=1000.0, beyond_w=0.0, beyond=0, maxd=10.0)
-        stops, warns = G.verdict(b, dict(b, beyond_w=11.0, beyond=11), self.NAMES, self.NAMES); self.assertTrue(stops)
-        stops, warns = G.verdict(b, dict(b, beyond_w=10.0, beyond=10), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)   # exactly 1% is not over it
+        b = self.m(total_n=1000, beyond=0, maxd=10.0)
+        stops, warns = G.verdict(b, dict(b, beyond=11), self.NAMES, self.NAMES); self.assertTrue(stops)
+        stops, warns = G.verdict(b, dict(b, beyond=10), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)   # exactly 1% is not over it
 
     def test_max_distance_over_one_and_a_half_times_the_base_stops(self):
-        b = self.m(total_w=1000.0, maxd=10.0)
+        b = self.m(total_n=1000, maxd=10.0)
         self.assertTrue(G.verdict(b, dict(b, maxd=15.5), self.NAMES, self.NAMES)[0])
         self.assertEqual(G.verdict(b, dict(b, maxd=14.9), self.NAMES, self.NAMES)[0], [])
 
     def test_over_cap_excess_stops_only_over_one_percent_count_rise_warns(self):
-        b = self.m(total_w=1000.0, over_excess=0.0, over_cap=0)
-        self.assertTrue(G.verdict(b, dict(b, over_excess=20.0, over_cap=2), self.NAMES, self.NAMES)[0])
-        stops, warns = G.verdict(b, dict(b, over_excess=5.0, over_cap=1), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)
+        b = self.m(total_n=1000, over_cap=0)
+        self.assertTrue(G.verdict(b, dict(b, over_cap=11), self.NAMES, self.NAMES)[0])
+        stops, warns = G.verdict(b, dict(b, over_cap=1), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)
 
     def test_empty_taps_are_advisory_and_appended_ones_do_not_count(self):
         b = self.m()
