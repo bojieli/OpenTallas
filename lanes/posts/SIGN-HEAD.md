@@ -296,3 +296,9 @@
   - lep_pair5 M6 EOL-keepout [380831,301232,380833,301264]: x 207; y 0 (line 301250 inside the box) -> 0..45, goes to SEAM-REVIEW first.
   Both lep_pair5 markers are on a line in y. I will send lep_pair5's db (e6fe2d8fa286) to SEAM-REVIEW next unless COORD says rounds 6/7 should be judged first (lep6/lep7 route now; I check every marker before any further round).
   Also running: e6 pin scan (epyc7), e6 route_bind (still running), e7 round routing.
+- 2026-12-23 06:04 PST lep_pair control with the bank SDC (764e1421 = MANIFEST), counted db 44c8f27e422f, MEASURED, already run before your message (kitctl2 kit, built with merged kitless, sibling SDC only):
+  - FF corner, record's own flags (--ff-vclk bound-ff --ff-bound-ps 364.5 + contract): every /corners/ff and /checks/hold_ff number equals the record (FF hold -182.94, sdc -97.44, FF vclk ref applied bound_ff 364.5).
+  - TT corner, --ff-vclk rebind --corners tt (record's TT reference pin_flop_mean 558.168227, samples 3812, forwarded_excluded 0): all 124 /corners/tt keys equal the record, incl. TT setup 13.98, std_wns_min -101.68, std nviol 2293, forwarded_excluded 0; only 2 differ = the library/macro_lib PATHS.
+  - Without that TT rebind (flags from #902 alone carry only the FF bound; no TT flag exists) TT std min differs: -209.85 vs record -101.68 (2735 vs 2293 violators, 'rst_n' port extra) = exactly the 108 ps of TT latency 450 (SDC) vs 558.17 (pin_flop_mean). So the difference is the TT reference, not the flop set; forwarded_excluded matches (0). Two runs, not one signoff run: ctl3 (FF flags) + ctl4 (TT rebind).
+  - Left: sdc_lint FAIL (4332 post-route-form errors) for this kit; question 1/3/4 are COORD's.
+  hd_host_e6: pin scan MEASURED 2414 pin boxes, 0 violations. Control sign-off on counted 3bc2808210f1 with the archive constraint.sdc 26cbd57238ba (kit constraint.sdc sha matches, equal to MANIFEST) started on epyc14, admitted. SEAM-REVIEW has e6 and lep_pair5 (queued).
