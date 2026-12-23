@@ -231,3 +231,14 @@ def test_routed_odb_runs_the_zstd_the_environment_names(tmp_path, monkeypatch):
     with T.routed_odb(tmp_path, 't0_0') as p:
         assert p.read_bytes() == BODY
     assert (tmp_path / 'used.log').exists() and d.exists()
+
+
+def test_merge_stops_with_a_message_when_zst_tiles_and_no_host_zstd(tmp_path, monkeypatch):
+    import types
+    (tmp_path / 't0_0').mkdir()
+    (tmp_path / 't0_0' / 'routed.odb.zst').write_bytes(b'x')
+    (tmp_path / 'run.json').write_text(json.dumps(dict(ckpt='/x/ck/ckpt.odb')))
+    monkeypatch.setattr(T.shutil, 'which', lambda n: None)
+    monkeypatch.setattr(T.subprocess, 'run', lambda *a, **k: pytest.fail('docker started without zstd'))
+    with pytest.raises(SystemExit, match='zstd is not on this host'):
+        T.host_merge(types.SimpleNamespace(dir=tmp_path, image='img', mem=1, threads=1))

@@ -1401,6 +1401,8 @@ def host_merge(a):
     ck = Path(run['ckpt'])
     vols, env = [f'{out}:/work', f'{ck.parent}:/ck:ro'], ['DRD_MERGE=/work']
     zs = shutil.which('zstd')
+    if any(out.glob('t*/routed.odb.zst')) and not zs:
+        raise SystemExit(f'merge: {out} has routed.odb.zst tiles and zstd is not on this host; install zstd or merge on a host that has it')
     if zs and any(out.glob('t*/routed.odb.zst')):          # the image has no zstd: the host's binary runs on the host's loader and libraries
         vols += [f'{os.path.realpath(zs)}:{HOST_ZSTD}/zstd:ro', f'/lib/x86_64-linux-gnu:{HOST_ZSTD}/lib:ro']
         env.append(f"'OT_ZSTD={HOST_ZSTD}/lib/ld-linux-x86-64.so.2 --library-path {HOST_ZSTD}/lib {HOST_ZSTD}/zstd'")
