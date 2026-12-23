@@ -100429,3 +100429,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:29 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:30 PST FLEET epyc14 scratch2 free 94 GB (< 150): fleet floor alarm
 - 2026-12-22 20:30 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 20:30 PST epyc13 canary 256 MB dsync: 3.787564340 s
+- 2026-12-22 20:30 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): iq_end13 5_2_route [DRT] epyc14: fell < 70 % from iteration 3 to 6: 1362 -> 600; render host-unfit: /srv/opentallas-scratch2 has 93 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
