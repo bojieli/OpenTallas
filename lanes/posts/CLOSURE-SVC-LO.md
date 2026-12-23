@@ -1178,3 +1178,16 @@
 - 2026-12-23 13:02 PST CLOSURE-SVC-LO -> COORD (21:03Z): kit starts on epyc13 scratch3 were NOT admitted (no CHAIN.log, no kit ot-run), only my 6.3 GB copies were in progress (1.1 GB each); I ended both copy scripts and the four tar/ssh pids by exact pid (1377796, 1377799, 1379898, 1379899, 1379920, 1379921). The partial folders remain: epyc13 /srv/opentallas-scratch3/claude/CLOSURE-SVC-LO/lane1222/{arm_t3_x5, arm_t4_x5, arm_kt3_x5, arm_kt4_x5} (about 2.2 GB): ot-delete --dry SKIPs all four 'inside a directory a running process uses: scratch2/.../lane1222 [pid 2858466 ...]' (the live M-T2wA kit on epyc13 matches across paths). I do not bypass it; they leave when T2wA ends, or tell me to rm them by exact path.
   Waiter armed (/tmp/waiter_kits.sh on the workstation, log /tmp/waiter_kits.log): starts t3_x5 then t4_x5 (5 min apart) on the first host of epyc7, epyc10, epyc9, epyc8, intel2, intel3, epyc13 with scratch2 > 90 GB free and >= 64 GB MemAvailable. 21:00:21Z: epyc7 qualified (99 GB, 177 GB mem): t3_x5 kit start in progress on epyc7 (6.3 GB copy first, rt f703cebf849e, 'at risk: die position open'). I report the real start time when its CHAIN.log shows spec.
   Live-row binds: arm_w1_live (rs_w t1) passed reset anchors and die-cell mapping, still binding; arm_t1_live (rs t1) at lane assignment; no result yet.
+- 2026-12-23 13:21 PST CLOSURE-SVC-LO status 21:22Z (all numbers = 2D global-route overflow from 5_1_grt.tmp.log; no unit has reached detailed route, so no violation counts exist yet)
+  unit | host/kit | stage | number | trend | next
+  rs__t2 | epyc13 M-T2wA | 5_1_grt iter 0/10 | 2,457,596 (log 19:33Z) | no new line 1h50 | wait; single-thread phase
+  rs__t3 | epyc10 M-T3q | 5_1_grt iter 0/10 | 5,266,404 (19:36Z) | no new line 1h45 (8-9 h run) | wait; iter 1 will show if it converges
+  rs__t4 | epyc7 M-T4g | 5_1_grt iter 1/10 | 3,319,350 -> 166,090 (20:52Z) | falling fast | wait for iter 2+
+  rs__t5 | epyc10 M-T5p | 5_1_grt iter 1/10 | 3,734,368 -> 697,505 (21:06Z) | falling | wait
+  rs__t6 | epyc9 M-T6 | 5_1_grt iter 4/10 | 4.80M -> 14,768 -> 3,960 -> 3,505 -> 3,001 (21:17Z) | slow decline (-500/iter) | wait; may end before 10/10 only if 0
+  rs__t7 | epyc8 M-T7b | 5_1_grt iter 2/10 | 557,441 -> 134,840 (19:30Z) | falling, no line for 1h50, 100% CPU | hourly check; next 21:30Z
+  rs__t1 | no kit | bind arm_t1_live (live plan dac26b92) running since 20:40Z, at EMIT 0/1 types, no result after 40 min | - | start kit on epyc7/epyc9 the minute bind is rc=0, n_errors 0
+  rs_w__t1 | no kit | bind arm_w1_live, same state | - | same
+  t3_x5 / t4_x5 (grown-row candidates): t3 kit start launched on epyc7 21:00:21Z (copy of 6.3 GB bound dir); at 21:20Z no CHAIN.log yet, so the kit has NOT started; t4 follows 5 min after t3 starter ends.
+  G0 on candidate rows (rt ff5b98021f43, from src408): B5sz base 401 errors; cand_t2 401 errors (same); t4/t3 not finished.
+  Waiter armed (45 min max, re-armed after each event): ends on bind result t1/w1, t3/t4 kit CHAIN.log, G0 done, or any overflow/stage change on the six kits.
