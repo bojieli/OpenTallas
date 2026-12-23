@@ -108725,3 +108725,21 @@ intel3: ok
   => all seven grown rows (mine and the helper's) rest on the same type row and the same die geometry as B5sz. Transplant: I now apply, for rs__t5 first, exactly the entries the growth changed (and nothing else) from the f7n-grown row into B5sz after checking that those entries are equal in B5sz; then bind that file with the strict bind on intel3/epyc10/epyc8. Result and sha follow.
   Resynth doubt: find -samefile on 1_2_yosys.sdc of nr34_pvso_t1: second link = my own earlier kit dpl/nr34_pvso_t1b (same path under run/results/.../base); sha of 1_2_yosys.sdc equal (52a8f15a62e610b9) and 1_synth.sdc equal (90e7c534e6bb340b) in both kits. So t1 did reuse synthesis-side sdc from my own kit t1b; netlist (1_synth_odb.v) sha comparison t1 vs t1b follows in the next post.
 - 2026-12-23 08:35 PST FLEET watch: epyc8 MemAvailable 5.0% (line 10%, level 1). Top 3 by memory: 57 GB /dpkit-svc_lo_dsdv_svc_rs__t7-511996 paused=false oth-ubuntu-469430-1798022479;56 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-533036 paused=false oth-ubuntu-513348-1798022589;40 GB /dpkit-kit-871633 paused=false oth-ubuntu-869833-1798023501; No action by me.
+- 2026-12-23 08:36 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 16:36Z. Waiters over 10 min (host, declared GB, lane):
+  60 min epyc10 42 GB SEAM-REVIEW (pid 3110989)
+  58 min epyc10 42 GB SEAM-REVIEW (pid 3153903)
+  38 min epyc10 100 GB DIE-HEAD-PIPE (pid 3683553)
+  25 min epyc10 48 GB SIGN-S81 (pid 4020313)
+  24 min intel3 128 GB rt (pid 2592438)
+  19 min epyc10 40 GB None (pid 4156699)
+  18 min intel3 42 GB SEAM-REVIEW (pid 2754398)
+  13 min epyc10 40 GB None (pid 90810)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  60 min epyc10 42 GB SEAM-REVIEW (pid 3110989) -> admits now: epyc9,epyc13,intel2
+  58 min epyc10 42 GB SEAM-REVIEW (pid 3153903) -> admits now: epyc9,epyc13,intel2
+  38 min epyc10 100 GB DIE-HEAD-PIPE (pid 3683553) -> admits now: epyc9,epyc13,intel2
+  25 min epyc10 48 GB SIGN-S81 (pid 4020313) -> admits now: epyc9,epyc13,intel2
+  24 min intel3 128 GB rt (pid 2592438) -> admits now: epyc9,epyc13,intel2
+  19 min epyc10 40 GB None (pid 4156699) -> admits now: epyc13,intel2
+  18 min intel3 42 GB SEAM-REVIEW (pid 2754398) -> admits now: epyc9,epyc13,intel2
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:nnnn epyc13:YYYY epyc14:Ynnn intel2:YYYY intel3:nnnn
