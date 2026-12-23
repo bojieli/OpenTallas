@@ -103597,3 +103597,13 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 01:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9fefb77d3402: RuntimeError: /srv/opentallas-scratch2/claude/rt: 88 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-23 01:24 PST DIED [S81-OUTLINE-FIT] ot-run otrun-mighty-parakeet-489201 on mighty-parakeet: rc=78 after 4 s, ended 09:24:36 env=wave+6, log /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/chain_t57c_m9.log, cmd: --mem 64 --threads 12 --dir /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57c_m9/gen/ot_s81sl_leaf__t57 --stage /srv/opentallas-scrat | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc13: scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB (the root
 - 2026-12-23 01:24 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 10 GB, top writers 4 h: moved 11 GB, CLOSURE-SVC-LO 11 GB, S81-OUTLINE-FIT 11 GB, DIE-HEAD-PIPE 8 GB, S81-DSDV-LIVE 6 GB | epyc7 freed 20 GB, top writers 4 h: scan did not return | epyc8 freed 0 GB, top writers 4 h: SEAM-REVIEW-DB 11 GB, DIE-KV 9 GB, QC-MARKS-SLE 8 GB, QC-MARKS-SLW 2 GB, SIGN-KV2 2 GB | epyc9 freed 0 GB, top writers 4 h: M11-SVC-HI 25 GB, S81-DSDV-LIVE 23 GB, QC-DRC-CLASS 19 GB, S81-DSDV-DEAD 15 GB, SIGN-QC-REST 9 GB | epyc10 freed 6 GB, top writers 4 h: QC-PIPE-RTL 62 GB, QC-DRC-CLASS 22 GB, KV-PV-REBUILD 19 GB, S81-DSDV-DEAD 18 GB, KV-HUBC 17 GB | epyc13 freed 17 GB, top writers 4 h: MERGED-DRC 41 GB, QC-REBUILD 18 GB, SIGN-KV2 11 GB, KV-HGI-WIDE 4 GB, HEAD-DRC-FIX 2 GB | epyc14 freed 0 GB, top writers 4 h: S81-DSDV-LIVE 22 GB, S81-OVFSTOP-10 17 GB, SIGN-HEAD 12 GB, SIGN-QC-REST 10 GB, QC-REBUILD 9 GB | intel3 freed 0 GB, top writers 4 h: SIGN-QC-REST 6 GB, S81-COL-STAGE2 4 GB, HEAD-DRC-FIX 4 GB, QC-MARKS-SLW 2 GB, S81-COLUMNS-1221 1 GB | FAILED UNITS: intel3: ot-disk-autoprune.service
+- 2026-12-23 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14100% 34G; epyc9100% 42G; epyc10100% 22G; epyc7 98% 216G; intel3 99% 58G;
+# UNIT-FAIL 2026-12-23 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: runitem-kwide-sysc7b.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
