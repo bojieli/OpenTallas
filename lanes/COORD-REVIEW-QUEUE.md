@@ -106614,3 +106614,4 @@ intel3: ok
   WAITING >30 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (epyc7 only counted for SEAM-REVIEW <=70 GB):
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:Ynnn epyc13:Ynnn epyc14:YYnn intel2:YYYY intel3:YYYY
+- OPS-LANE 05:44 PST trend: epyc10 scratch2 186930 MB (floor 50 GB), epyc14 scratch2 393264 MB (floor 150 GB).
