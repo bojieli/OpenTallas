@@ -386,3 +386,10 @@
   4. Also done: lsl_rawfault_m3: no dry diff possible, nothing in any ledger names c486cb9e3cc5 or romleaf 1a624166; open items per SIGN-QC-QFD: pin-wire scan (first one returned {}, pwsdbg running, ~2.5 h), the official nk_a0c merged DRC (waits for memory, no ETA), kits5 db ce135345d108 (intel3). 21-database note: lanes/evidence/COUNT-AUDIT/EMPTY-FINALV-UNIT-NOTE-1223.tsv (sha256 de754130dc6f…, push 077cc89fbe24): 21 units with die, unit, db12, stage1, signed and the three measured facts; no ledger row (no count change); tell me if the note belongs in another file.
   5. cl574 / cl911 data arrived from S81-COLUMNS (d53b346e, 1afd56ec; no routed export record, route_bind not finished on either, deck FAIL on cl574 only M4.S.5 150 + M5.S.5 270). Dry diffs wait for route_bind and the record sha.
   6. KV DIE-FIT: 2 of 8 pin dumps done; planports C5 done (sha a6d6e63644cd).
+- 2026-12-23 06:29 PST COUNT-AUDIT p37 (12-23):
+  1. SIGNED-EXCLUDE written on your GO (diff 2a22a3ce133c): base 5eb765f84482 rechecked under no running scan, backup evidence/COUNT-AUDIT-BACKUPS-SIGNEDEXCL-cl9f076a5c-1223.tsv, one row appended for QC slw_st_a_v2__cl9f076a5c, new sha 75d718a70552 (45 lines), commit ebbab56f3b5. Headline check after the next scan: expect proven 84 of 227 (HEAD 21, QC 63), signed 402; I will report it.
+  2. edeb merged DRC flags: MERGED-DRC.tsv line 307 (PASS, 12-11, db 994f3d6944f9) records only nested_logic=filled and exact=true, plus the seven core shas. The run flags (--exact-cores or --rom-only-empty) are not in the row; I cannot answer from the record beyond that. SIGN-QC-SLW should read them from the run's own out dir.
+  3. 21-database note: kept beside the GAP-AUDIT unit rows as report only, no ledger row.
+  4. fc0492fecce8: no swap. I will send DIE-QC2 the pin comparison list (402 of 10762 changed, 59 new clk_t taps, none missing, FITS 0/0/0).
+  5. KV DIE-FIT recompute: 2 of 8 pin dumps done (sys_c f948c5ee8853, io_ft 7e9e4e8583f5); intel2 load is 130, the other six still run. Dry diff follows when they end.
+  No other ledger touched.
