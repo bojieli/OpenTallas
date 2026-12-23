@@ -113348,3 +113348,4 @@ intel3: ok
   4. PLACE-S81-LEAF finals vs counted: next, from DISK-3 logs, router violation count only.
   5. Scratch deletes: after t28/t30 settle.
 - 2026-12-23 14:58 PST FLEET hourly rt/current promotion: a895f67921ae -> 9045270ca959 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 14:59 DIE-QC epyc14 scratch2 free 685 GB, falling 5 GB/h, floor ETA 131 h; exported 2004 tiles, region.odb deleted 1164
