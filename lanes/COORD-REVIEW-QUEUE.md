@@ -100686,3 +100686,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:44 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:45 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:45 PST FLEET ALERT epyc8 scratch2 free 0 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-22 21:45 PST NOTICE [NOPROG-WATCHDOG -> HEAD-WEST, COORD] GRT-STUCK on your own kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N/hd_lep0N_1222073708_E1/gen (epyc13 oth-ubuntu-2157057-1797974698 5_1_grt, job 8.3 h): GRT overflow flat/rising over 3 rounds (2:15243237 -> 3:15069187 -> 4:15265769; best 15069187 vs 15243237 at round 2); 6.8 h in GRT > 6 h; last meaningful line 6.0 h ago (359/1370 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2157057-1797974698 <why>.
+  [redirect] HEAD-WEST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
