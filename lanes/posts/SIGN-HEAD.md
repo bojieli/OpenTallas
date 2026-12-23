@@ -310,3 +310,4 @@
   - hd_serdes (serdes5, counted 7853e16df296): AUTO-CLOSE/resign_serdes_7853 exists on epyc14 but holds only route_bind's own check router.log (no via_in_pin/min_access lines), not the original route; archive has stage2_kit.tar.gz (not opened: it is the sign-off kit).
   - hd_host_e6/lep kit config.mk: no DETAILED_ROUTE_ARGS/via_in_pin/min_access. My routes use the shared hold_eco_internal_route.tcl (neither option passed).
   So I cannot say whether any of the four had them. If you can name the source log (or the ORFS config of the original build), I change the script copy for the next round only; running routes untouched.
+- 2026-12-23 06:13 PST hd_serdes (7853e16df296) archive stage2_kit.tar.gz: config.mk present, grep DETAILED_ROUTE_ARGS|via_in_pin|min_access = no match (MEASURED). So none of lep_pair, hd_host_e6, hd_serdes carries route options in its config.mk; nothing missing for serdes5/lep6/lep7/e7.
