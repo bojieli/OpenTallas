@@ -416,7 +416,40 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
         out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
                                    if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
+    ctx = plan_kit_context(plan, unit)
+    if ctx:
+        out.update(ctx)
     return out
+
+
+PLAN_CONTEXT_KEYS = ("forwarded_clock_outputs", "hold_in_min_ports_ps", "io_floor_ps", "landed_clock_inputs", "port_latency_ps", "port_period_mult",
+                     "ring_clock_ports", "straps", "tap_window_ps")
+
+
+def plan_kit_context(plan, unit):
+    """KIT-CONTEXT 12-23 (HEAD-REBUILD hd_host_n): with --plan the lint context also carries the plan row's own checks (the nine keys of sdc_lint.kit_context
+    that the record does not hold: per-port hold limits, IO budget, tap window, landed / forwarded clock ports, port latency / period, ring writer clocks,
+    straps).  They come from the die plan, never from the SDC under test; without --plan those checks stay skipped and the context says so.  {} when no plan."""
+    if not plan:
+        return {}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import schema
+    import sdc_lint
+    raw = json.loads(Path(plan).read_text())
+    if not raw.get("partition_types"):
+        return {}                   # a clock-only plan (seam cross-check): there is no type row to build a context from
+    try:
+        P = schema.Plan(raw)
+        if unit not in P.types:
+            raise KitlessError("die plan %s has no type %r: no plan kit_context" % (plan, unit))
+        full = sdc_lint.kit_context(P, unit)
+    except KitlessError:
+        raise
+    except Exception as e:        # a plan that does not build is a refusal, never a silently thinner context
+        raise KitlessError("die plan %s: kit_context of %s cannot be built: %r" % (plan, unit, e))
+    got = {k: full[k] for k in PLAN_CONTEXT_KEYS if k in full}
+    got["kit_context_source"] = "die plan %s row %s (keys present in the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
+    return got
 
 
 def regen_core_taps_ff(unit, plan, tools=None):

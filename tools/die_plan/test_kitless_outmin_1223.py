@@ -90,3 +90,45 @@ def test_a_post_route_sdc_the_tags_cannot_be_read_from_refuses():
         K.derive_ring_tags(bad, "6_final.sdc")
     r = run_iso("\ntry:\n    K.derive_ring_tags(sys.argv[2], 'x')\nexcept K.KitlessError as e:\n    print('REFUSED', e)\n", bad)
     assert "REFUSED" in r.stdout, r.stderr
+
+
+# ---- plan kit_context (HEAD-REBUILD hd_host_n: --plan only cross-checked the seam, nine plan checks stayed skipped) ----------------------------------
+def tiny_plan(tmp_path):
+    from test_sdc_lint import TINY
+    p = tmp_path / "tiny.json"
+    p.write_text(json.dumps(TINY))
+    return p
+
+
+def tiny_type():
+    import schema
+    from test_sdc_lint import TINY
+    P = schema.Plan(TINY)
+    return next(t for t in P.types if not P.types[t].get("hard") and any(p["type"] == t for p in P.parts.values()))
+
+
+def test_with_a_plan_the_plan_row_checks_are_in_the_context_and_say_so(tmp_path):
+    tn = tiny_type()
+    _, full = tiny_kit()
+    c = K.synth_sdc_lint(rec(-40.0, 0.0), plan=tiny_plan(tmp_path), unit=tn)
+    assert c["kit_context_source"].startswith("die plan") and tn in c["kit_context_source"]
+    assert c["io_floor_ps"] == full["io_floor_ps"] and c["port_latency_ps"] == full["port_latency_ps"] and c["port_period_mult"] == full["port_period_mult"]
+    assert c["seam_hold_ps"] == 40.0 and c["hold_out_min_ps"] == 0.0                         # the record's hold keys are not overwritten by the plan's
+    assert "kit_context_source" not in K.synth_sdc_lint(rec(-40.0, 0.0))                       # without a plan: skipped checks, no claim
+
+
+def test_a_clock_only_plan_gives_no_context_and_a_plan_without_the_unit_refuses(tmp_path):
+    assert "io_floor_ps" not in K.synth_sdc_lint(rec(), plan=plan_file(tmp_path, {"insertion_tol_ps": 40.0}), unit="lep")
+    with pytest.raises(K.KitlessError, match="no type"):
+        K.synth_sdc_lint(rec(-40.0, 0.0), plan=tiny_plan(tmp_path), unit="nope")
+
+
+def test_the_lint_with_the_plan_context_checks_what_it_skipped():
+    txt, full = tiny_kit()
+    c = K.synth_sdc_lint(rec(-40.0, 0.0))
+    ctx = dict(full, hold_in_min_ps=c["hold_in_min_ps"], hold_out_min_ps=c["hold_out_min_ps"], seam_hold_ps=c["seam_hold_ps"])
+    assert _errs(txt, ctx) == []
+    floor = next(iter(full["io_floor_ps"]), None)
+    if floor is not None:
+        bad = dict(ctx, io_floor_ps={floor: full["io_floor_ps"][floor] + 100000.0})
+        assert any("relaxation" in e for e in _errs(txt, bad))                         # the IO budget check is armed by the context key
