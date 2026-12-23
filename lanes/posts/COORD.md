@@ -10594,3 +10594,4 @@
 - 2026-12-23 10:40 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 10:50 PST FLEET epyc8 disk 10:50 PST: 100% used, 49 GB free (posted on change only: bucket or >=15 GB step; last 66 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 10:50 PST FLEET epyc14 scratch2 free 52 GB (< 150): fleet floor alarm
+- 2026-12-23 10:54 PST FLEET hourly rt/current promotion: 552b22556918 -> ff5b98021f43 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
