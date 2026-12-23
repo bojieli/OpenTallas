@@ -200,3 +200,114 @@ def test_blocked_slide_keeps_m12_via_enclosed_for_both_directions():
                 assert why["slid"] == 1
             else:
                 assert not got and why["no_free_y"] == 1
+
+
+# real-run case (DIE-HEAD-PIPE real9test, 264 ot_s81hd_tile_p + 12 ot_s81hd_serdes): 1344 of 564,059 M7 PG pin rectangles had no
+# contact.  552 had no pad position inside their 270 nm rectangle clear of the block's own M8 / M9 metal; 792 sat 210-237 nm
+# beside an opposite-net rectangle of the same height, where the two 288 nm pads need 262-320 nm of vertical offset and the
+# rectangle gives 70 nm.
+ROWS_REAL = None
+
+
+def _rows():
+    global ROWS_REAL
+    if ROWS_REAL is None:
+        ROWS_REAL = PG.m14_rows(17997120, PG.DEFAULTS["w12"])
+    return ROWS_REAL
+
+
+def test_pad_may_overhang_its_pin_when_block_metal_leaves_no_room_inside():
+    pin = (9949008, 13634190, 9949296, 13634460)            # tile_p VSS, 288 nm pin
+    blocked = [(13634420, 13634460)]                        # the block's own M8 / M9 metal in this column
+    got = PG.jog13(pin, "VSS", _rows(), blocked_y=blocked, lower_width=264)
+    assert got is not None, "no jog although the pad may overhang the pin"
+    x, yp, yr = got
+    assert yp + 100 + 40 <= 13634420 or yp - 100 - 40 >= 13634460         # same 40 nm clearance as before
+    cut = PG.cut_y(pin, yp)
+    assert pin[1] + 27 <= cut <= pin[3] - 27 and abs(cut - yp) <= PG.PAD_REACH       # VIA78 cut and its M8 enclosure stay valid
+    # a pin with room inside keeps its old pad
+    assert PG.jog13(pin, "VSS", _rows(), lower_width=264)[1] == 13634325
+
+
+def _seat_pair(order, stagger):
+    """seat opposite-net pins like build(): jog13 against the reservations made so far."""
+    reservations = PG.PgPadReservations()
+    seated = {}
+    for net, pin, width in order:
+        j = PG.jog13(pin, net, _rows(), reservations=reservations, width=width, stagger=stagger.get((net, pin)),
+                     bounds=(13400000, 13430000))
+        seated[net, pin] = j
+        if j:
+            x, yp, yr = j
+            reservations.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width, pad_y=yp)
+    return seated, reservations
+
+
+def test_opposite_net_pins_of_equal_height_stagger_and_both_get_a_jog():
+    vss = (9931728, 13413870, 9931842, 13414140)            # 114 nm fragments 210 nm apart, same 270 nm height
+    vdd = (9931518, 13413870, 9931632, 13414140)
+    pins = [("VSS", vss), ("VDD", vdd)]
+    widths = {("VSS", vss): 288, ("VDD", vdd): 288}
+    stagger = PG.staggered_pins(pins, widths, {}, {})
+    assert stagger == {("VSS", vss): "high", ("VDD", vdd): "low"}
+    seated, res = _seat_pair([("VSS", vss, 288), ("VDD", vdd, 288)], stagger)
+    assert all(seated.values()), seated
+    (_, ys, _), (_, yd, _) = seated["VSS", vss], seated["VDD", vdd]
+    assert ys - yd >= 262                                    # M10 / M11: 200 nm pads + 62 nm spacing
+    for (net, pin), (x, yp, yr) in seated.items():
+        cut = PG.cut_y(pin, yp)
+        assert pin[1] + 27 <= cut <= pin[3] - 27
+    # the pair is solved whichever pin is seated first
+    again, _ = _seat_pair([("VDD", vdd, 288), ("VSS", vss, 288)], stagger)
+    assert all(again.values())
+    # without the pair solution the second pin is unseatable (the real run's 792)
+    plain, _ = _seat_pair([("VSS", vss, 288), ("VDD", vdd, 288)], {})
+    assert plain["VSS", vss] and not plain["VDD", vdd]
+
+
+def test_pins_that_clear_each_other_inside_their_own_rectangles_are_not_staggered():
+    tall_a, tall_b = (1000, 0, 1114, 900), (1210, 0, 1324, 900)       # 900 nm tall: pads can sit 700 nm apart
+    pins = [("VSS", tall_a), ("VDD", tall_b)]
+    assert PG.staggered_pins(pins, {k: 288 for k in pins}, {}, {}) == {}
+    far = [("VSS", (1000, 0, 1114, 270)), ("VDD", (2000, 0, 2114, 270))]    # 1 um apart: no conflict at any y
+    assert PG.staggered_pins(far, {k: 288 for k in far}, {}, {}) == {}
+
+
+def test_overhang_tier_keeps_block_metal_and_opposite_net_clearances():
+    pin = (1000, 10000, 1288, 10270)                         # 270 nm pin, pad centre inside it: 10100..10170
+    rows = [(12000, "VDD")]
+    # block M8/M9 metal at 10160..10200 pushes every pad centre to <= 10020, an opposite-net pad below it to >= 9962
+    res = PG.PgPadReservations()
+    res.add("VSS", 1144, 9650, 9800, 288, pad_y=9725)
+    x, yp, yr = PG.jog13(pin, "VDD", rows, blocked_y=[(10160, 10200)], reservations=res)
+    assert 9962 <= yp <= 10020, yp
+    assert yp + 100 + 40 <= 10160 and not res.opposite_y("VDD", x, yp - 100, yp + 100, 288)
+    # block metal on the pad column (the `metal` argument) must stop the overhang pad too
+    x, yp, yr = PG.jog13(pin, "VDD", rows, metal=[(0, 10150, 5000, 10400)])
+    assert yp + 100 <= 10150, yp
+    # the pad never leaves the block instance
+    pin = (9949008, 13634190, 9949296, 13634460)
+    kw = dict(blocked_y=[(13634420, 13634460)], lower_width=264)
+    assert PG.jog13(pin, "VSS", _rows(), bounds=(13634000, 13640000), **kw) is not None
+    assert PG.jog13(pin, "VSS", _rows(), bounds=(13634200, 13640000), **kw) is None   # pad would cross the block's lower edge
+
+
+def test_jog_stack_keeps_via78_in_the_pin_and_the_m8_pad_over_its_enclosure():
+    assert PG.PAD_REACH == 80                                # pad half height 100 - VIA78 M8 half height 20
+    vss = (9931728, 13413870, 9931842, 13414140)
+    vdd = (9931518, 13413870, 9931632, 13414140)
+    pins = [("VSS", vss), ("VDD", vdd)]
+    stagger = PG.staggered_pins(pins, {k: 288 for k in pins}, {}, {})
+    seated, _ = _seat_pair([("VSS", vss, 288), ("VDD", vdd, 288)], stagger)
+    overhang = 0
+    for (net, pin), (x, yp, yr) in seated.items():
+        ops = PG.jog_stack_ops(pin, x, yp, yr, 288, 288, (0,), (0,))
+        cuts = [o for o in ops if o[:2] == ("via", "VIA78")]
+        pad8 = [o for o in ops if o[:2] == ("box", "M8")][0]
+        assert len(cuts) == 1
+        cy = cuts[0][3]
+        assert pin[1] + 27 <= cy <= pin[3] - 27                          # VIA78 M7-side metal inside the pin
+        assert pad8[3] <= cy - 20 and cy + 20 <= pad8[5]                 # VIA78 M8 enclosure inside the M8 pad
+        assert [o[3] for o in ops if o[0] == "via" and o[1] != "VIA78"] == [yp] * 3
+        overhang += yp - 100 < pin[1] or yp + 100 > pin[3]
+    assert overhang == 2                                                 # both pads overhang, in opposite directions

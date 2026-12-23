@@ -3117,6 +3117,47 @@ def wavefront_min_depth(t):
     return depth
 
 
+def apply_extra_relays(T, rows, reach, outline, clear=0.0):
+    """EXTRA-RELAYS (COORD 12-23): append the plan's declared stand-in relays to tree T, taken as given (never rebuilt, never renumbered).
+    Each row {name rst_rl_<n>, xy, depth, parent, reason}: the parent is a relay net of the tree at depth - 1 (rst_root_n = depth 0), the hop
+    is within `reach`, the site inside the outline, the name beyond every generated rst_rl_<k> (so no generated name moves) and unused.
+    ResetError on any violation (a stale declaration is an error, never re-used silently).  Returns T (copy) with the rows added as kind 'stand_in'."""
+    if not rows:
+        return T
+    import copy
+    T = copy.deepcopy(T)
+    relays = T["relays"]
+    by_q = {r["q"]: r for r in relays}
+    root = relays[0]["d"] if relays else None
+    gen = [int(r["q"].rsplit("_", 1)[1]) for r in relays if re.fullmatch(r"rst_rl_\d+", r["q"])]
+    top = max(gen) if gen else -1
+    w, h = outline
+    for row in rows:
+        n = row["name"]
+        k = int(n.rsplit("_", 1)[1])
+        if n in by_q or k <= top:
+            raise ResetError(f"reset.extra_relays {n}: name must be beyond every generated relay (highest rst_rl_{top}) and unused: re-plan")
+        par = row["parent"]
+        pd = 0 if par == root else (by_q[par]["depth"] if par in by_q else None)
+        if pd is None:
+            raise ResetError(f"reset.extra_relays {n}: parent {par} is not a relay of the tree: re-plan")
+        if int(row["depth"]) != pd + 1:
+            raise ResetError(f"reset.extra_relays {n}: depth {row['depth']} but parent {par} is at depth {pd}")
+        pxy = T["root"] if par == root else by_q[par]["xy"]
+        x, y = map(float, row["xy"])
+        if _man(pxy, (x, y)) > reach + 1e-6:
+            raise ResetError(f"reset.extra_relays {n}: hop {_man(pxy, (x, y)):.1f} um from {par} exceeds the reach {reach:g}")
+        if not (clear <= x <= w - clear and clear <= y <= h - clear):
+            raise ResetError(f"reset.extra_relays {n}: site ({x:g}, {y:g}) is outside the outline")
+        relays.append(dict(name=f"u_rrl_{k}", xy=[x, y], d=par, q=n, depth=int(row["depth"]), tap=None, kind="stand_in"))
+        by_q[n] = relays[-1]
+    xy = {r["q"]: r["xy"] for r in relays}
+    xy[root] = T["root"]
+    T["max_hop_um"] = round(max(_man(xy[r["d"]], r["xy"]) for r in relays), 1)
+    T["n_tree"] = sum(r["kind"] != "pad" for r in relays)
+    return T
+
+
 def _wf_type_tree(P, tn):
     cache = P.__dict__.setdefault("_reset_tree_cache", {})
     key = ("wf_tree", tn)
@@ -3152,6 +3193,7 @@ def _wf_type_tree0(P, tn):
                box_out=(CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM), walls=walls(P, tn),
                site_names=t.get("reset_relay_names") == "site")
     T = resite_type(P, tn, T)
+    T = apply_extra_relays(T, t.get("reset", {}).get("extra_relays"), relay_um(P, tn), (w, h), CLEAR_UM)
     T.update(n_clock_taps=len(_taps(P, tn)), n_reset_consumers=len(taps),
              local_reset_taps=bool(t.get("reset", {}).get("local_taps_um")), outs=[[x, y] for _, x, y in outs], core_resets=core_rst)
     return T

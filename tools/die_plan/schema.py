@@ -1173,6 +1173,15 @@ SCHEMA = {
                                            "items": {"type": "string", "pattern": "^rst_rl_[0-9]+$"}},
                                 "targets": {"type": "array", "minItems": 1, "uniqueItems": True,
                                             "items": {"type": "string", "pattern": "^rst_n_t[0-9]+$"}}}},
+                        # EXTRA-RELAYS (COORD 12-23): stand-in relays the plan DECLARES for a grown type, taken as given by the bind
+                        # (reset_tree.apply_extra_relays): {name rst_rl_<n> (beyond every generated relay), xy, depth, parent (a generated
+                        # relay net of depth - 1, or rst_root_n for depth 1), reason}.  A landing's raw may then name it.
+                        "extra_relays": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                         "required": ["name", "xy", "depth", "parent", "reason"],
+                                         "properties": {"name": {"type": "string", "pattern": "^rst_rl_[0-9]+$"}, "xy": _xy,
+                                                        "depth": {"type": "integer", "minimum": 1},
+                                                        "parent": {"type": "string", "pattern": "^(rst_rl_[0-9]+|rst_root_n)$"},
+                                                        "reason": {"type": "string", "minLength": 1}}}},
                         # Local synchronous reset/START consumers; clock entry pins are unchanged.
                         "local_taps_um": {"type": "array", "items": _xy},
                         # FACE-SITE-KEEP-1127: {"<S|E|N|W><j>": [x, y]} pins face site j (reset_tree._kept_site; key checked there)
