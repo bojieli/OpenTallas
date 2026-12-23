@@ -320,3 +320,14 @@ def test_extract_obstruction_above_mapped_top_is_unmapped_and_mapped_with_layers
     assert "M10" not in m["route_obs"]
     m = run_extract(monkeypatch, tmp_path, ok, obs, mapped=B.LAYERS + ("M10",))
     assert m["route_obs"]["M10"] == [0, 0, 9000, 9000]
+
+
+def test_m3_is_mapped_for_the_halo_check_but_never_written_as_obs(monkeypatch):
+    # DIE-S81 12-23: the bay halo needs real M3 in the map; the stand-in M3 blanket already covers it, so add_obs must not write it
+    assert "M3" in B.LAYERS and "M3" in B.CHECK_ONLY and B.PITCH["M3"] == 36
+    text = stand_in(monkeypatch)
+    m = bmap({"M3": [(6000, 6000, 6040, 9000)], "M8": [(6000, 6000, 12000, 6040)]})
+    new, st = B.add_obs(text, m)
+    assert "M3" not in st and "M8" in st
+    B.add_obs(text, m, layers=("M3", "M8"))        # an explicit M3 list works (pin window known for M3); the blanket already contains the rect
+    assert B.gate(text, bmap({"M3": [(6000, 6000, 6040, 9000)]}))["ok"]   # M3 in the cover gate: the stand-in blanket covers it
