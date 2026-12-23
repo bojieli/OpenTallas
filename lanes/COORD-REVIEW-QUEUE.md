@@ -108570,3 +108570,18 @@ intel3: ok
   FF hold ends (so_out/ff/ep_ff.tsv): 641 negative ends, ALL port-start to register (start_kind port, end_kind reg); 0 internal. Worst arst_n -> u_bound.u_rst_in/q$_DFF_P_/D -57.76; the rest are frame_int_i0[*] -> u_bin_frame_int_i0/q[*]/D from -20.86 up. So the negative FF hold is input-port-to-register = die obligation, not internal.
   Merged DRC with core 4bcf0ec3: asked the merged-DRC lane (afce753be4e344c35) for the call line and S81-COLUMNS (a6d7d13d003c47dec) whether the frozen core repair applies to this core (same type pv858fb2ba has real 8). Not started until both answer.
 - 2026-12-23 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 216G; epyc14 97% 244G; epyc9 98% 162G; epyc10 97% 224G; epyc7 95% 375G; intel3 94% 210G;
+- 2026-12-23 08:25 PST SIGN-QC-SLW, one line per unit (checker + match + decision):
+  - slw_fw_v3 (counted fbd13170f11e): 7 real markers = drc_truth/check_drc keep-all list (dump_marks.py), standalone check_drc, NOT router markers; all 7 have a row with identical rule, layer and box in SEAM verdict.tsv, verdict ARTEFACT 7/7. No repair; chain ended by exact pids (fe9s2 2278324, ot-run 2279294). To COUNT-AUDIT with the counted db for the window-edge list.
+  - slw_fe_v1__cl95cd1d0c (counted 1b25be8d6c8a): 14 real = same checker; 14/14 matched, ARTEFACT 14/14. No repair; chain ended (2278325, 2279184). To COUNT-AUDIT.
+  - slw_fw_v2__cl8537f156 (counted 42825e5bb61c): 16 real = same checker; 16/16 matched, ARTEFACT 16/16. No repair; chain ended (2278326, 2279306). To COUNT-AUDIT.
+  (match method: my plan_real/plan.json rows vs SEAM verdict.tsv key rule+layer+box_nm, exact; files in /tmp/slw_claude/seam on the workstation; plan.json under hdf/<unit>/plan_real on intel3.) Route_bind receipt of the counted dbs not needed since the markers are check_drc, not router. Merged-DRC cores of these units from the DEF: not yet done (I need to know if they hold hard macros; will check the DEF masters next).
+  - slw_fe_v1__clfe325744__cl08d14f0d: QC-REBUILD measured all 20 M6 'short or non-net source' entries at 80 nm from strap metal (rule 72) -> strap-margin-only; chain still running for the other 25 real markers.
+# UNIT-FAIL 2026-12-23 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
