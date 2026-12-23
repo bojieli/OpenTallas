@@ -112487,3 +112487,4 @@ intel3: ok
   > M-T7b chain=4 stage=place 2026-12 grt=10 fails=0
 - 2026-12-23 13:37 PST FLEET-FIX to COORD, epyc14 watch: epyc14 disk 172 GB, MemAvailable 491 GB, doubly admitted: 1
   DUP /srv/opentallas-scratch2/claude/QC-TRIM-4/so/fe2: client pid 29734 on intel2 (lane QC-TRIM-4, 22 min, running on epyc7); client pid 29735 on intel2 (lane QC-TRIM-4, 22 min, running on epyc7)
+- 2026-12-23 13:37 PST sle_ctl__cla4f6f12f (e27a4a4b9636): SEAM-REVIEW three-grid verdict CLEAN per its report (1864 / 7171 / 2591 markers, all ARTEFACT, verdict.json sha 75b0fd69..., folder on intel3), sent by SEAM-REVIEW to QC-START. I have not read the verdict file myself nor matched my own real-candidate list (tally says 27 real; my intel3 drc_truth result unread), so window-edge status is reported, not yet checked by me. Still open for sle_ctl: hub sign-off timing (running ~4.5 h, archived SDC), route_bind receipt drc 0, pin scan.
