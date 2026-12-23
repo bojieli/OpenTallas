@@ -73,3 +73,61 @@ def test_cli_exit_codes(tmp_path):
     assert json.loads(out.read_text())["summary"]["red"]
     t.write_text(json.dumps({"schema": "other", "ties": []}))
     assert C.main(["--values", str(v), "--ties", str(t)]) == 2
+
+
+def ties(*rows):
+    return {"schema": "opentallas.strap_tie.v1", "ties": [dict(inst=i, pin=p, net=n) for i, p, n in rows]}
+
+
+def one(val, *rows, pin="strap_x"):
+    s, r = run({"t": {"a": {pin: val}}}, ties(*rows))
+    return s, r
+
+
+def test_conflicting_rows_red_in_both_orders():
+    for rows in ((("a", "strap_x[0]", "VDD"), ("a", "strap_x[0]", "VSS")), (("a", "strap_x[0]", "VSS"), ("a", "strap_x[0]", "VDD"))):
+        s, _ = one("1'b1", *rows)
+        assert s["red"] and s["CONFLICT"] == 1
+
+
+def test_width1_pin_and_indexed_pin_on_both_rails_is_conflict_either_order():
+    for rows in ((("a", "strap_x", "VDD"), ("a", "strap_x[0]", "VSS")), (("a", "strap_x[0]", "VSS"), ("a", "strap_x", "VDD"))):
+        s, _ = one("1'b1", *rows)
+        assert s["red"] and s["CONFLICT"] == 1
+
+
+def test_bare_pin_row_counts_for_width_one_only():
+    s, _ = one("1'b1", ("a", "strap_x", "VDD"))
+    assert not s["red"] and s["OK"] == 1
+    s, _ = one("2'b11", ("a", "strap_x", "VDD"), ("a", "strap_x[0]", "VDD"), ("a", "strap_x[1]", "VDD"))
+    assert not s["red"] and s["extra_tie_rows"] == 1               # a bare row is not a bit of a 2-bit strap
+    s, _ = one("2'b11", ("a", "strap_x", "VDD"))
+    assert s["MISSING"] == 2
+
+
+def test_beyond_declared_width_is_red():
+    s, _ = one("1'b1", ("a", "strap_x[0]", "VDD"), ("a", "strap_x[3]", "VDD"))
+    assert s["red"] and s["BEYOND_WIDTH"] == 1
+
+
+def test_sized_width_must_match_bits():
+    with pytest.raises(C.InputError):
+        one("3'b11", ("a", "strap_x[0]", "VDD"))
+
+
+@pytest.mark.parametrize("v,t", [
+    ({"t": {"a": {"strap_x": "1'b1"}}}, {"schema": "opentallas.strap_tie.v1", "ties": [{"inst": "a", "pin": "strap_x[0]"}]}),
+    ([], TIES), ({"t": {"a": {"strap_x": "1'b1"}}}, []), ({"t": {}}, TIES), ({"t": {"a": {}}}, TIES),
+    ({"t": {"a": {"strap_x": "1'b1"}}}, {"ties": "no"}),
+    ({"t": {"a": {"strap_rst_ph": "1'b1"}, "b": {}}}, TIES), ({"t": {"a": {"strap_rst_ph": "1'b1"}}, "u": {}}, TIES)])
+def test_malformed_input_is_input_error_not_red(v, t):
+    with pytest.raises(C.InputError):
+        C.check(v, t)
+
+
+def test_cli_malformed_files_exit_2(tmp_path):
+    v = tmp_path / "v.json"; t = tmp_path / "t.json"
+    v.write_text("[]"); t.write_text(json.dumps(TIES))
+    assert C.main(["--values", str(v), "--ties", str(t)]) == 2
+    v.write_text(json.dumps(vals())); t.write_text(json.dumps({"schema": "opentallas.strap_tie.v1", "ties": [{"inst": "a", "pin": "p"}]}))
+    assert C.main(["--values", str(v), "--ties", str(t)]) == 2
