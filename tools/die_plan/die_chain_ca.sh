@@ -86,8 +86,32 @@ d = dict(schema="ot_sta_ca_verdict/1", verdict=v, reason=why, allow_not_proven=a
          step_rc=dict(landed_phase_ocv=ocv, count_align_plan=cplan, count_align_bind=bind, sta_ca=sta, sta_legacy=leg),
          sha256=dict(plan=sha(plan), tree=sha(tree) if tree else None, tree_path=tree, bind=sha(os.path.join(out, "count_align_bind.json")),
                      count_align_plan=sha(os.path.join(out, "count_align_plan.json"))))
+# the count_align_plan document must be readable and typed (object, summary object, start_tree object, start_solved object or absent);
+# a run asked for --start-solved (CA_PLAN_ARGS) must have its document name the solved input.  Anything else cannot be a PASS.
+import shlex
+asked = any(t == "--start-solved" or t.startswith("--start-solved=") for t in shlex.split(os.environ.get("CA_PLAN_ARGS", "")))
+bad, ss = None, None
+try:
+    doc = json.load(open(os.path.join(out, "count_align_plan.json")))
+    if not isinstance(doc, dict) or not isinstance(doc.get("summary"), dict): bad = "the count_align_plan document is empty or not an object with a summary"
+    else:
+        st = doc["summary"].get("start_tree")
+        if st is not None and not isinstance(st, dict): bad = "count_align_plan summary.start_tree is not an object"
+        else:
+            ss = (st or {}).get("start_solved")
+            if ss is not None and not isinstance(ss, dict): bad = "count_align_plan start_solved is not an object"
+            elif asked and ss is None: bad = "the run was given --start-solved but the count_align_plan document names no solved START input"
+except (OSError, ValueError) as e:
+    bad = f"the count_align_plan document is unreadable ({type(e).__name__})"
+d["start_solved"] = ss if isinstance(ss, dict) else None   # --start-solved: the solved START input is named in the verdict by path and sha (None = pre-solve geometry)
+if bad and d["verdict"] == "PASS":
+    d["verdict"], d["reason"] = "NOT_PROVEN", bad
+ss = d.get("start_solved")
+if d["verdict"] == "PASS" and ss is not None and not (ss.get("stages_recorded_by_build") is True and ss.get("stages_sha256")):
+    # a solved START input that is only a file pair (legs + stages vouching for each other) never makes a PASS
+    d["verdict"], d["reason"] = "NOT_PROVEN", "the solved START input is not backed by a stages sha recorded by the build"
 tmp = os.path.join(out, "sta_ca.verdict.json.tmp"); open(tmp, "w").write(json.dumps(d, indent=1) + "\n"); os.replace(tmp, os.path.join(out, "sta_ca.verdict.json"))
-print("STA_CA_VERDICT", v, why)
+print("STA_CA_VERDICT", d["verdict"], d["reason"])
 PY
 V=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/sta_ca.verdict.json" 2>/dev/null || echo NOT_PROVEN)
 log "STA_CA_VERDICT $V"
