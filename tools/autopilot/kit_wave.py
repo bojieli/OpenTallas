@@ -2020,6 +2020,39 @@ open(k+'/stack_ceiling.json','w').write(json.dumps(rec,indent=1)+'\n')
 print('KW_NOTE stack_ceiling.json written by the old-rt fallback: effective signal ceiling %s%s'%(eff,lifted))"""
 
 
+KIT_OWNER = ".kit_owner"
+
+
+def kit_claim_verdict(text, mine, mine_unit=""):
+    """12-23 (KV-PV-REBUILD armB3 wiped a live kit's gen): W/.kit_owner on the gen host names the spec dir that last claimed kit path W.
+    -> None when W is free or ours, else why another live controller owns it.  Live = its place_service.json unit is active, or its
+    .private_run.lock is flock-held.  Unreadable claim text fails closed."""
+    text = (text or "").strip()
+    if not text:
+        return None
+    try:
+        owner = str(json.loads(text)["spec_dir"])
+    except (ValueError, KeyError, TypeError):
+        return f"unreadable {KIT_OWNER} claim {text[:80]!r}"
+    if os.path.realpath(owner) == os.path.realpath(str(mine)):
+        return None
+    try:
+        unit = str(json.loads((Path(owner) / "place_service.json").read_text()).get("unit") or "")
+    except (OSError, ValueError, AttributeError):
+        unit = ""
+    if unit and subprocess.run(["systemctl", "--user", "is-active", "--quiet", unit]).returncode == 0:
+        return f"kit path is in use by {owner} (unit {unit} active)"
+    try:
+        with open(Path(owner) / ".private_run.lock", "a") as lk:
+            try:
+                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return f"kit path is in use by {owner} (controller running)"
+    except OSError:
+        pass
+    return None
+
+
 PROBE_KEEP = ".layer_probe_keep"
 
 
@@ -14920,8 +14953,23 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     mkdir = f"mkdir -p {q(W)}/logs {q(sp['root'])}"
     if not own_rtl and not sp.get("kit_rtl_reuse"):
         mkdir += f" && {probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
+    def claim_kit_path(stage):
+        """refuse the wipe of W/gen when another live controller claimed kit path W; else record our claim (KW_KIT_PATH_IN_USE)"""
+        rc_, txt_ = run(stage + "_claim", idempotent=True, argv=remote(f"cat {q(W)}/{KIT_OWNER} 2>/dev/null; true"))
+        why = kit_claim_verdict(txt_ if not rc_ else "", out)
+        if why:
+            print(f"KW_KIT_PATH_IN_USE {W}: {why}", flush=True)
+            return fail(stage, f"KW_KIT_PATH_IN_USE {why}")
+        claim = json.dumps({"spec_dir": str(out), "at": time.time()})
+        run(stage + "_claim", idempotent=True, argv=remote(f"mkdir -p {q(W)} && printf %s {q(claim)} > {q(W)}/{KIT_OWNER}"))
+        return None
+
     def mkdir_generation_work():
         nonlocal generation_holder
+        if not own_rtl and not sp.get("kit_rtl_reuse"):
+            _bad = claim_kit_path("mkdir")
+            if _bad is not None:
+                return _bad
         rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
         if rc:
             return fail("mkdir", txt)
@@ -15114,6 +15162,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 KRR.write(rtl_receipt_path, {"host": G, "rtl": rtl_path,
                                              "payload": kit_rtl_handoff_result(txt)})
             if own_rtl:
+                _bad = claim_kit_path("kit_rtl_prepare_gen")
+                if _bad is not None:
+                    return _bad
                 rc, txt = run("kit_rtl_prepare_gen", remote(f"{probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
                 if rc:
                     return fail("kit_rtl_prepare_gen", txt)
