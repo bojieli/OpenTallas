@@ -100525,3 +100525,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:02 PST FLEET load table: 2026-12-23T05:02:30Z | intel2 7.41/112 948GB MemAvailable, disk 93% used | epyc7 34.46/96 599GB MemAvailable, disk 97% used | epyc8 8.05/96 908GB MemAvailable, disk 100% used | epyc9 33.33/96 656GB MemAvailable, disk 97% used | epyc10 66.51/96 671GB MemAvailable, disk 98% used | epyc13 25.99/96 786GB MemAvailable, disk 100% used | epyc14 8.43/96 823GB MemAvailable, disk 99% used | intel3 6.64/112 854GB MemAvailable, disk 100% used
 - 2026-12-22 21:02 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 21:03 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 21:04 PST URGENT: epyc8 scratch2 below 40 GB free
