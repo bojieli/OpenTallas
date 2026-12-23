@@ -520,3 +520,27 @@ def test_the_bay_a_moved_neighbour_leaves_is_free_again_for_the_next_cell():
     xy = {n: (x, y) for n, x, y in out}
     assert rep["joint_neighbours_moved"] == 1 and round(xy["a"][0], 3) == 100.0
     assert xy["d"] == (a_old[0][1], a_old[0][2])                                 # the site a left, not a neighbour site
+
+
+def test_final_check_tap_edge_alone():
+    P, place, par, maps = _case_828()
+    parts = L.Parts(P)
+    want = {n: (x, y) for n, x, y in place}
+    ok = {"c0": (23.2, 24.3), "c1": (23.2, 21.06), "c2": (23.2, 27.0), "c3": (23.2, 27.54)}
+    rule, home = {c: "bay" for c in ok}, {c: "u0" for c in ok}
+    far = {"c3": [(90.0, 50.0)]}              # c3 asked for a tap 3 um away (want (89, 27.7) -> tap (90, 25)): now ~70 um away
+    bad = L.final_check(P, parts, place, ok, dict(want, c3=(89.0, 27.7)), par, {"c3": [(90.0, 25.0)]}, maps, rule, home, 3.0, (), False)
+    assert [b["kind"] for b in bad] == ["edge"] and bad[0]["cell"] == "c3" and bad[0]["to"] == "tap"
+    near = L.final_check(P, parts, place, ok, dict(want, c3=(23.5, 27.7)), par, {"c3": [(24.0, 27.0)]}, maps, rule, home, 3.0, (), False)
+    assert near == []
+
+
+def test_final_check_partition_alone():
+    P = P1()
+    maps = {"t0": bay_map_of("t0", (12000,))}
+    place = [("a", 12.0, 10.8)]
+    parts = L.Parts(P)
+    kw = dict(maps=maps, rule={"a": "bay"}, home={"a": "u0"})
+    assert L.final_check(P, parts, place, {"a": (12.0, 10.8)}, {"a": (12.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False) == []
+    bad = L.final_check(P, parts, place, {"a": (200.0, 10.8)}, {"a": (200.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False)
+    assert [b["kind"] for b in bad] == ["partition"] and bad[0]["want_part"] == "u0"
