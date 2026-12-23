@@ -166,6 +166,8 @@ def main(argv):
         kw = dict(standins=True, reach=RT.relay_um(P, tn), outline=tuple(t["outline_um"]), clear=RT.CLEAR_UM, boxes=RT.blockages(P.types[tn]))
     new, table, err = reanchor(raw, tn, root, allow_shared=allow, reason=opts.get("reason"), **kw)
     for r in table:
+        if r.get("kind") == "stop":
+            print(f"STOP  {r['stop']}"); continue
         print(f"{'MOVED' if r['changed'] else 'KEPT '} {r['path']}: {r['old']} (depth {r['old_depth']} @ {r['old_xy']}) -> {r['new']} (depth {r['new_depth']} @ {r['new_xy']})" + (f"  SHARED with {r['shared_with']}" if r.get("shared_with") else ""))
     if opts.get("table"): json.dump(table, open(opts["table"], "w"), indent=1)
     print("CROSS-BLOCK NOT CHECKED: landings of other blocks that depend on a relay of this type are not tabled by this version")
@@ -190,7 +192,7 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
     for r in tree["relays"]:
         if RA.NAME.match(r["q"]) and r["q"] not in port:
             cand.setdefault(int(r["depth"]), []).append(r)
-    taken, table, new_rows, plan = set(), [], [], {}
+    taken, table, new_rows, plan, stops = set(), [], [], {}, {}
     top = max([int(r["q"].rsplit("_", 1)[1]) for r in tree["relays"] if RA.NAME.match(r["q"])] + [-1])
     root_xy, root_net = tree["root"], tree["relays"][0]["d"]
     for p, n0 in sorted(refs.items()):                       # pass 1: relays that still stand where they were
@@ -207,16 +209,19 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
         got, err = plan_standin(tuple(a["xy"]), D, tree["relays"] + [dict(q=x["name"], xy=x["xy"], depth=x["depth"]) for x in new_rows], root_xy, root_net,
                                 port | {x["name"] for x in new_rows if False}, float(reach), outline, clear, boxes, top + 1 + len(new_rows),
                                 f"stand-in for {n0} ({p}) at its old site (depth {D}), grown outline")
-        if got is None:
-            return None, table, f"{tn}: {p} ({n0}, depth {D} @ {a['xy']}): {err}"
+        if got is None:                                       # keep going: the table lists EVERY landing, stops included
+            plan[p] = ("stop", None); stops[p] = f"{p} ({n0}, depth {D} @ {a['xy']}): {err}"; continue
         new_rows += got; plan[p] = ("standin", got[-1]["name"])
     for p, n0 in sorted(refs.items()):
         kind, n1 = plan[p]; a = rows_old[n0]
         r1 = by.get(n1) or next((x for x in new_rows if x["name"] == n1), None)
         xy1 = [round(float(v), 3) for v in r1["xy"]] if r1 else None
-        table.append(dict(path=p, old=n0, old_depth=a["depth"], old_xy=a["xy"], new=n1, new_depth=int(r1["depth"]), new_xy=xy1, changed=n1 != n0, kind=kind,
-                          shared_with=[], moved_um=round(_man(a["xy"], xy1), 3)))
-        if n1 != n0: _set_path(t, p, n1)
+        table.append(dict(path=p, old=n0, old_depth=a["depth"], old_xy=a["xy"], new=n1, new_depth=int(r1["depth"]) if r1 else None, new_xy=xy1,
+                          changed=n1 != n0, kind=kind, shared_with=[], moved_um=round(_man(a["xy"], xy1), 3) if xy1 else None,
+                          stop=stops.get(p)))
+        if n1 and n1 != n0: _set_path(t, p, n1)
+    if stops:
+        return None, table, f"{tn}: {len(stops)} of {len(refs)} landing(s) cannot keep their depth: " + " | ".join(stops[p] for p in sorted(stops))
     if new_rows:
         import reset_tree as RT
         tree2 = RT.apply_extra_relays(tree, new_rows, float(reach), outline, clear)

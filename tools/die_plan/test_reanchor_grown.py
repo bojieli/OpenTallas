@@ -160,6 +160,27 @@ class StandIns(unittest.TestCase):
         self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(1, "rst_root_n"), (2, "rst_rl_3"), (3, "rst_rl_4")])
         RT.apply_extra_relays(tree3(), rows, 300.0, (1000.0, 1000.0), 8.64)
 
+    def test_a_stop_does_not_hide_the_other_landings(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)), ("rst_rl_8", 3, (500.0, 300.0)), ("rst_rl_2", 3, (300.0, 0.0)))
+        out, table, err = self.run_(raw, reach=300.0)
+        self.assertIsNone(out)
+        self.assertEqual([(r["old"], r["kind"]) for r in table], [("rst_rl_9", "stop"), ("rst_rl_8", "standin"), ("rst_rl_2", "kept")])
+        self.assertIn("1 of 3 landing(s)", err); self.assertIn("rst_rl_9", err); self.assertNotIn("rst_rl_8 (", err)
+        self.assertIn("cannot be met", table[0]["stop"]); self.assertIsNone(table[0]["new"])
+        self.assertEqual(raw["partition_types"]["T"]["clock"]["landing_local_resets"][0]["raw"], "rst_rl_9")          # input untouched
+
+    def test_main_prints_every_landing_and_writes_the_table_even_when_it_stops(self):
+        import io, contextlib
+        from unittest import mock
+        d = tempfile.mkdtemp(); p, o, tb = (os.path.join(d, n) for n in ("p.json", "o.json", "t.json")); json.dump(plan(), open(p, "w"))
+        rows = [dict(path="clock/x/0/raw", old="rst_rl_9", old_depth=3, old_xy=[0, 0], new=None, new_depth=None, new_xy=None, changed=True, kind="stop", stop="depth 3 cannot be met"),
+                dict(path="clock/x/1/raw", old="rst_rl_8", old_depth=3, old_xy=[1, 1], new="rst_rl_1", new_depth=3, new_xy=[2, 2], changed=True, kind="moved")]
+        buf = io.StringIO()
+        with mock.patch.object(R, "reanchor", return_value=(None, rows, "T: 1 of 2 landing(s) cannot keep their depth")), contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(R.main([p, "T", o, f"--table={tb}"]), 1)
+        self.assertIn("STOP  depth 3 cannot be met", buf.getvalue()); self.assertIn("MOVED clock/x/1/raw", buf.getvalue()); self.assertFalse(os.path.exists(o))
+        self.assertEqual([r["kind"] for r in json.load(open(tb))], ["stop", "moved"])
+
     def test_a_depth_that_the_distance_cannot_give_says_so_with_the_hop_it_would_need(self):
         out, _, err = self.run_(plan_s(("rst_rl_9", 3, (900.0, 900.0))), reach=300.0)
         self.assertIsNone(out); self.assertIn("cannot be met", err); self.assertIn("> reach 300", err); self.assertIn("rst_rl_9", err)
@@ -189,6 +210,30 @@ class AsScript(unittest.TestCase):
         guard = next(n.lineno for n in tree_.body if isinstance(n, ast.If) and "__name__" in ast.dump(n.test))
         later = [n.name for n in tree_.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.lineno > guard]
         self.assertEqual(later, [])                                  # a def after the main guard does not exist when the script runs
+
+    def test_standins_end_to_end_as_a_script_on_a_real_wavefront_plan(self):
+        import subprocess
+        import reset_tree as RT, schema as S
+        from pathlib import Path
+        p = json.loads((Path(__file__).parent / "examples/tiny_plan.json").read_text())
+        p["reset"].update(release="wavefront", start="broadcast")
+        for ty in p["partition_types"].values(): ty.pop("sources", None)
+        ck = p["partition_types"]["mid"]["clock"]
+        ck["landing_local_resets"] = [dict(consumer="c0", raw="rst_rl_12")]
+        ck["reset_tree_anchor"] = dict(inputs={}, tol_um=100.0, relays={"rst_rl_12": dict(depth=4, xy=[250.0, 780.0])})     # nothing of depth 4 within 100 um
+        d = tempfile.mkdtemp(); src, dst, tab = (os.path.join(d, n) for n in ("p.json", "o.json", "t.json")); json.dump(p, open(src, "w"))
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--standins", f"--table={tab}", src, "mid", dst], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("CROSS-BLOCK NOT CHECKED", r.stdout)
+        out = json.load(open(dst)); rows = out["partition_types"]["mid"]["reset"]["extra_relays"]
+        self.assertTrue(rows); self.assertEqual(rows[-1]["depth"], 4)
+        self.assertLessEqual(abs(rows[-1]["xy"][0] - 250.0) + abs(rows[-1]["xy"][1] - 780.0), 50.0)
+        new_raw = out["partition_types"]["mid"]["clock"]["landing_local_resets"][0]["raw"]; self.assertEqual(new_raw, rows[-1]["name"])
+        tr = RT.for_type(S.Plan(json.loads(json.dumps(out))), "mid")                          # what the bind builds from the written plan
+        self.assertEqual([x["q"] for x in tr["relays"] if x["kind"] == "stand_in"], [x["name"] for x in rows])
+        self.assertEqual(RT.verify(tr), [])
+        self.assertEqual(json.load(open(tab))[0]["kind"], "standin")
+        r2 = subprocess.run([sys.executable, "-I", R.__file__, src, "mid", os.path.join(d, "o2.json")], capture_output=True, text=True)
+        self.assertEqual(r2.returncode, 1); self.assertFalse(os.path.exists(os.path.join(d, "o2.json")))       # without --standins the same row stops
 
     def test_the_standins_path_runs_from_the_command_line_until_it_needs_a_plan(self):
         import subprocess
