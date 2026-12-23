@@ -24,6 +24,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -847,30 +848,113 @@ def apply_moves(block, moves):
     return len(moves)
 
 
+RECEIPT = 'routed.odb.zst.json'
+
+
+def _sha256(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for blk in iter(lambda: f.read(1 << 22), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def _receipt(d):
+    p = Path(d) / RECEIPT
+    try:
+        r = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+    need = ('zst_bytes', 'zst_sha256', 'odb_bytes', 'odb_sha256')
+    return r if isinstance(r, dict) and all(k in r for k in need) else None
+
+
+def zst_verified(d):
+    """<tile>/routed.odb.zst exists and its size and sha256 are the ones in the receipt written when it was made"""
+    d = Path(d)
+    z, r = d / 'routed.odb.zst', _receipt(d)
+    return bool(r) and z.is_file() and z.stat().st_size == r['zst_bytes'] and _sha256(z) == r['zst_sha256']
+
+
+def plain_verified(d):
+    d = Path(d)
+    p, r = d / 'routed.odb', _receipt(d)
+    return bool(r) and p.is_file() and p.stat().st_size == r['odb_bytes'] and _sha256(p) == r['odb_sha256']
+
+
+def compress_tile(d):
+    """routed.odb -> routed.odb.zst (zstd -3) + receipt (sizes and sha256 of both); the plain file is removed only after the
+    zst has been decompressed back and equals it.  Run once per tile, after the route finished (tile_done)."""
+    d = Path(d)
+    p, z = d / 'routed.odb', d / 'routed.odb.zst'
+    if not p.is_file():
+        raise SystemExit(f'compress_tile: {p} missing')
+    if z.exists():
+        raise SystemExit(f'compress_tile: {z} exists; remove it first')
+    odb_sha = _sha256(p)
+    r = subprocess.run(['zstd', '-3', '-q', '-o', str(z), str(p)], capture_output=True, text=True)
+    if r.returncode:
+        z.unlink(missing_ok=True)
+        raise SystemExit(f'compress_tile: zstd failed rc {r.returncode}: {r.stderr.strip()[:300]}')
+    back = subprocess.run(['zstd', '-d', '-q', '-c', str(z)], stdout=subprocess.PIPE)
+    if back.returncode or hashlib.sha256(back.stdout).hexdigest() != odb_sha:
+        z.unlink(missing_ok=True)
+        raise SystemExit(f'compress_tile: {z} does not decompress to {p}')
+    rec = dict(zst_bytes=z.stat().st_size, zst_sha256=_sha256(z), odb_bytes=p.stat().st_size, odb_sha256=odb_sha)
+    (d / RECEIPT).write_text(json.dumps(rec, indent=1))
+    p.unlink()
+    return rec
+
+
+def _sweep_stale_temps(d, now=None, age=86400):
+    """remove this tile dir's own .routed.*.odb temps older than a day (a merge killed inside the read leaves one)"""
+    now = time.time() if now is None else now
+    n = 0
+    for f in Path(d).glob('.routed.*.odb'):
+        try:
+            if now - f.stat().st_mtime > age:
+                f.unlink()
+                n += 1
+        except OSError:
+            pass
+    return n
+
+
 @contextlib.contextmanager
 def routed_odb(out, name):
-    """the path of a routed tile's database, or None when the tile has none: <tile>/routed.odb as it is, or <tile>/routed.odb.zst
-    (zstd -3, about a third of the size) decompressed to a private temp file that is removed afterwards.  Both present is
-    refused (two copies of one result: the stale one would be read by whoever looks next)."""
+    """the path of a routed tile's database, or None when the tile has none.
+    routed.odb alone: as it is.  routed.odb.zst alone: it must verify against the receipt (size, sha256), is decompressed to a
+    private temp (mkstemp: host, pid, random) in the tile dir, checked against the receipt's odb sha256, and removed afterwards.
+    Both present: the plain file when it matches the receipt, otherwise refused (a stale plain next to a valid zst is a half-finished replace; nobody reads the zst by guess)."""
     d = Path(out) / name
     plain, comp = d / 'routed.odb', d / 'routed.odb.zst'
-    if plain.exists() and comp.exists():
-        raise SystemExit(f'merge: tile {name}: both routed.odb and routed.odb.zst exist in {d}; remove one')
-    if plain.exists():
+    _sweep_stale_temps(d)
+    if plain.exists() and not comp.exists():
         yield plain
         return
     if not comp.exists():
         yield None
         return
-    tmp = d / f'.routed.{os.getpid()}.odb'
+    if plain.exists():
+        if plain_verified(d):
+            yield plain
+            return
+        raise SystemExit(f'merge: tile {name}: both routed.odb and routed.odb.zst exist in {d} and routed.odb does not match {RECEIPT}; '
+                         'remove the stale file by hand (the zst is not read silently)')
+    if not zst_verified(d):
+        raise SystemExit(f'merge: tile {name}: {comp} does not match {RECEIPT} (missing, wrong size or sha256)')
+    fd, tmp = tempfile.mkstemp(prefix=f'.routed.{re.sub(r"[^A-Za-z0-9-]", "_", socket.gethostname())}.{os.getpid()}.', suffix='.odb', dir=d)
+    os.close(fd)
+    tmp = Path(tmp)
     try:
         r = subprocess.run(['zstd', '-d', '-q', '-f', '-o', str(tmp), str(comp)], capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f'merge: tile {name}: zstd -d {comp} failed rc {r.returncode}: {r.stderr.strip()[:300]}')
+        if _sha256(tmp) != _receipt(d)['odb_sha256']:
+            raise SystemExit(f'merge: tile {name}: {comp} decompresses to another sha256 than {RECEIPT} names')
         yield tmp
     finally:
-        if tmp.exists():
-            tmp.unlink()
+        tmp.unlink(missing_ok=True)
 
 
 def merge():
@@ -1185,8 +1269,8 @@ def route_tile(a, out, t):
         if tile_done(d):
             break
         subprocess.run(f'docker rm -f {name} >/dev/null 2>&1', shell=True)     # a left-over of this very tile
-        if (d / 'routed.odb').exists():
-            (d / 'routed.odb').unlink()
+        for f in ('routed.odb', 'routed.odb.zst', RECEIPT):        # a result that is not done is not kept, in either form
+            (d / f).unlink(missing_ok=True)
         if ckpt_iters:
             done_it = int((d / 'ckpt.iter').read_text()) if (d / 'ckpt.iter').exists() and (d / 'ckpt.odb').exists() else 0
             top = re.search(r'-signal M2-(M\d+)', (d / 'drt.tcl').read_text()).group(1)
@@ -1208,7 +1292,7 @@ def route_tile(a, out, t):
     return tile_done(d)
 
 
-RESULTS = ('routed.odb', 'drt.log', 'drt_drc.rpt', 'stalled.json', 'ckpt.odb', 'ckpt.iter')
+RESULTS = ('routed.odb', 'routed.odb.zst', RECEIPT, 'drt.log', 'drt_drc.rpt', 'stalled.json', 'ckpt.odb', 'ckpt.iter')
 
 
 def host_work(a):
@@ -1321,7 +1405,7 @@ def shard_tiles(tiles, spec):
 
 def tile_done(d):
     log = d / 'drt.log'
-    return (d / 'routed.odb').exists() and log.exists() and \
+    return ((d / 'routed.odb').exists() or zst_verified(d)) and log.exists() and \
         bool(re.search(r'(?m)^OT_FLOW_DONE$', log.read_text(errors='replace')))
 
 
@@ -1405,6 +1489,7 @@ def main(argv=None):
     m = sub.add_parser('merge')
     m.add_argument('--dir', type=Path, required=True)
     sub.add_parser('report').add_argument('--dir', type=Path, required=True)
+    sub.add_parser('compress').add_argument('--dir', type=Path, required=True, help='ONE tile dir: routed.odb -> routed.odb.zst + receipt')
     for q in (r, w):
         q.add_argument('--stall-stop', action='store_true', help='stop a tile after --stall-iters iterations in a row under --stall-pct percent better; '
                        'it is marked stalled.json with its remaining count and never counts as clean (default off)')
@@ -1418,7 +1503,8 @@ def main(argv=None):
         if th:
             q.add_argument('--threads', type=int, default=th)
     a = ap.parse_args(argv)
-    {'plan': host_plan, 'route': host_route, 'work': host_work, 'merge': host_merge, 'report': report}[a.cmd](a)
+    {'plan': host_plan, 'route': host_route, 'work': host_work, 'merge': host_merge, 'report': report,
+     'compress': lambda a: print(json.dumps(compress_tile(a.dir)))}[a.cmd](a)
 
 
 if __name__ == '__main__':
