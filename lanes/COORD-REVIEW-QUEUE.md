@@ -99787,3 +99787,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:33 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:33 PST DIED [CLOSURE-SVC-LO] ot-run otrun-outgoing-giraffe-1751973 on outgoing-giraffe: rc=78 after 4 s, ended 01:33:36, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11/Q-M-W1-35/otrun.log, cmd: --mem 70 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/m11/Q-M-W1-35 -- bash /srv/opentallas- | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 32 GB free < floor 50 GB (the root 
 - 2026-12-22 17:34 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 17:34 PST WAITER w8 EVENT 01:34:49Z
+  DEATH M-T3: M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=39
