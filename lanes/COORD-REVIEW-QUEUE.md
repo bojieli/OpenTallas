@@ -112276,3 +112276,13 @@ intel3: ok
 - 2026-12-23 13:24 PST QC-KRUN: merged DRC PASS also for cl67389ecd (counted db 19e249e2b0a9, verdict sha 70b89455d291) and pvd2ec7769 (db 3d152b307e71, verdict 624f0949487c); cled3c1d7b DEF compare done: archive-DEF vs odb-DEF LayoutDiff EQUAL, PASS holds. All sent to COUNT-AUDIT. With K: complete for clb036e152, cled3c1d7b, cl18eece69, cl67389ecd, pvd2ec7769 (K hold 0, TT +82..+122; hd_host_e merged PASS, K needs kit). Running: pvf82a6c28 merged (epyc14, ~23:00Z), hd_tile 330d23dd (epyc14, staging done 21:24Z, ~23:15Z), 4 sc K runs (epyc10, ~22:15-23:00Z). Free slots on epyc7/epyc8/epyc13 for the cb units if you want them run by me.
 - OPS-LANE 13:24 PST trend: epyc10 scratch2 84921 MB (floor 50 GB), epyc14 scratch2 52235 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-23 13:25 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798059403) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 50G; epyc14100% 51G; epyc9 99% 80G; epyc10 99% 82G; epyc7 99% 113G; intel3 98% 73G;
+# UNIT-FAIL 2026-12-23 13:25:00 (hourly; failed systemd user/system units per live host)
+intel2: ot-tools-follow.service
+epyc7: oth-ubuntu-207984-1798056218.scope
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
