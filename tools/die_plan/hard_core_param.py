@@ -49,8 +49,60 @@ def check_bound_text(tn, text, hard_cores):
     return out
 
 
+_NAME = re.compile(r"^sta_region_nb0_h(\d+)_n(\d+)_s(\d+)_bt(\d+)$")
+_NAME_KEYS = ("HI_PAD", "SKEW_N", "SKEW_S", "BT_LAT")
+
+
+def check_names(tn, hard_cores):
+    """-> [str]: a station-region master name carries its parameters (sta_region_nb0_h<HI_PAD>_n<SKEW_N>_s<SKEW_S>_bt<BT_LAT>);
+    the plan row's param_wrap must say the same, else the row names one netlist and builds another (bt2 vs bt3 case, 12-23)."""
+    out = []
+    for hc in hard_cores or []:
+        pw = hc.get("param_wrap")
+        if not pw:
+            continue
+        for fld in ("module", "physical_master"):
+            m = _NAME.match(str(hc.get(fld) or ""))
+            if not m:
+                continue
+            for k, v in zip(_NAME_KEYS, m.groups()):
+                got = _int(pw["params"].get(k))
+                if got != int(v):
+                    out.append(f"type {tn} row {hc.get('inst')}: {fld} {hc[fld]} says {k} {v}, plan param_wrap {k} {pw['params'].get(k)}")
+    return out
+
+
+def check_counted_text(tn, hard_cores, text):
+    """-> [str]: every param_wrap row's physical_master must be instantiated as <master> <...inst> in the counted netlist text
+    (the signed 6_final.v of the unit); a row whose master the counted netlist does not hold would be re-built, not reused."""
+    out = []
+    for hc in hard_cores or []:
+        if not hc.get("param_wrap"):
+            continue
+        master = hc.get("physical_master") or hc.get("module") or ""
+        inst = (hc.get("physical_inst") or "").removeprefix("u_bound.")
+        if not master or not inst:
+            out.append(f"type {tn} row {hc.get('inst')}: no physical_master/physical_inst to compare")
+            continue
+        if not re.search(r"(?m)^\s*" + re.escape(master) + r"\s+\\?\S*" + re.escape(inst) + r"(?=[\s(])", text):
+            other = sorted(set(re.findall(r"(?m)^\s*(\w+)\s+\\?\S*" + re.escape(inst) + r"(?=[\s(])", text)))
+            out.append(f"type {tn} row {hc.get('inst')}: counted netlist has no {master} instance {inst}; it holds {other or 'none'}")
+    return out
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
+    if "--counted" in argv:
+        # report mode against signed netlists:  hard_core_param.py PLAN.json --counted TYPE=6_final.v [TYPE=6_final.v ...]
+        i = argv.index("--counted")
+        plan = json.load(open(argv[0]))
+        rows = []
+        for spec in argv[i + 1:]:
+            tn, _, f = spec.partition("=")
+            rows += check_counted_text(tn, plan["partition_types"][tn].get("hard_cores"), Path(f).read_text(errors="replace"))
+        for r in rows:
+            print("HARD_CORE_COUNTED", r)
+        return 1 if rows else 0
     if len(argv) not in (2, 3):
         sys.exit(__doc__)
     plan = json.load(open(argv[0]))
@@ -66,6 +118,7 @@ def main(argv=None):
             missing.append(tn)
             continue
         rows += check_bound_text(tn, f.read_text(errors="replace"), t.get("hard_cores"))
+        rows += check_names(tn, t.get("hard_cores"))
     for r in rows:
         print("HARD_CORE_PARAM_WRAP", r)
     for tn in missing:
