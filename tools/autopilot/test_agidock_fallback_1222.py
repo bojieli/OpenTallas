@@ -232,3 +232,12 @@ def test_the_keep_window_is_an_env_variable():
     finally:
         del _os.environ["OT_ARCHIVE_KEEP_MAX_H"]
         importlib.reload(AE)
+
+
+def test_default_keep_window_is_two_hours():
+    """PR-REVIEW-2 #853 follow-up: the default is 2.0 h (OT_ARCHIVE_KEEP_MAX_H unset), not the guard's 12 h row age"""
+    import importlib
+    import os as _os
+    _os.environ.pop("OT_ARCHIVE_KEEP_MAX_H", None)
+    m = importlib.reload(AE)
+    assert m.ARCHIVED_KEEP_MAX_H == 2.0 and m.ARCHIVED_KEEP_MAX_H < m.ARCHIVED_ROW_MAX_AGE_H
