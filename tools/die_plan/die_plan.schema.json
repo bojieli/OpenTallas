@@ -10027,6 +10027,17 @@
      "type": "number",
      "exclusiveMinimum": 0
     },
+    "core_tap_direct": {
+     "type": "boolean"
+    },
+    "local_window_ps": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "local_tol_ps": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
     "mesh": {
      "type": "object",
      "additionalProperties": false,
