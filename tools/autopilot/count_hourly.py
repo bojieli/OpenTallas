@@ -228,8 +228,9 @@ def dnc_held_units(coord, index_lines, ledger=None):
         # Require the INDEX source itself, and apply the exception only to the identical
         # signed-store or ledger place. A different held alias still vetoes this record.
         allowed, lifted = releases.get((f[0], f[1], rid, f[7]), (None, None))
+        # COORD 12-23 (ARCHIVE-SPACE's rows began "ARCHIVE-SPACE 12-23 ..." and two units fell back into the hold): the release is bound to the
+        # record id and database sha (the `releases` key) and to the one verified host:path named in the src; the words before it do not matter
         if (not m or m.groups() != allowed or len(f) != 12
-                or not f[11].startswith("AUTO-EXPORT-1118 %s:%s " % m.groups())
                 or len(re.findall(r"(?:^|\s)[\w.-]+:/\S+", f[11])) != 1):
             allowed = None
         if (any(path.startswith(d) for h, path in places for d in by_host.get(h, ()))
