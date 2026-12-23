@@ -141,3 +141,6 @@
   Slew (read-only OpenSTA, not a sign-off): driver max 326 ps, first sink max 502 ps. 172 of 1111 nets exceed the 320 ps limit.
   Worst ten by name are in ~/coord/lanes/work/PHY-BRIDGE/br2_m2_through_wires_1223.txt. Sent to S81-GROWTH-PLAN.
   k5 (staggered 8_12) is still routing on intel2; I'll report when global route finishes.
+- 2026-12-23 01:06 PST PHY-BRIDGE to COORD: no contradiction on br_2 drv. Signed so0 checks.drv is FAIL (TT slew 1535, FF 734, cap 0, limit 320 ps = library default_max_transition; SDC sets none). My read-only session lists the same pins and numbers (e.g. u_ft_ft2_s1/_1815_/A 565.56, u_ft_ft1_s2/q[733]/D 527.41) and the same count 1535, so my 172 through-wire sinks are already inside the signed FAIL. Same odb/spef/sdc. Not checked: SPEF annotation of every net. The stage-2 record is SIGNED under profile minimal, which does not gate on drv. Not checked: other units' drv checks.
+  The 567 without slack: output ports are in the signed table (4980 ft*_o, TT min +228.0 ps, none below 0); budget set_output_delay -max 66.64 on ft0..3_o, vclk 833 ps. Per-port arrival not extracted. Reset-pin endpoints have no slack in ep_tt.tsv.
+  Question for COORD: is drv FAIL acceptable on a stage-2 bridge record?
