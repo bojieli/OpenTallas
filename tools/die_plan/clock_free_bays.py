@@ -711,39 +711,54 @@ class BayMap:
         pick = [xs[0]] + ([xs[-1]] if xs[-1] >= xs[0] + cw else [])
         return [(a, by_x[a][0], a + cw, by_x[a][1]) for a in pick]
 
-    def row_candidates(self, y, x):
-        """legal x of row y in order of |x' - x| (generator)"""
+    def row_candidates(self, y, x, lo=None, hi=None):
+        """legal x of row y in order of |x' - x| (generator); lo/hi (DIE-QC2 12-23) bound it to lo <= x' <= hi, so a row whose
+        reach window is narrow yields only the sites inside it (the order and the sites are those of the unbounded scan, cut)"""
         _, r, starts = self.rows[y]
         s = self.site
         k = bisect.bisect_right(starts, x) - 1
 
         def left():
-            for i in range(k, -1, -1):
+            xl = x if hi is None else min(x, hi)
+            kl = bisect.bisect_right(starts, xl) - 1
+            for i in range(kl, -1, -1):
                 a, b = r[i]
-                v = min(b, a + ((x - a) // s) * s) if x >= a else a - s
-                while v >= a:
+                v = min(b, a + ((xl - a) // s) * s) if xl >= a else a - s
+                while v >= a and (lo is None or v >= lo):
                     yield v
                     v -= s
+                if lo is not None and v < lo and v >= a:
+                    return
 
         def right():
-            for i in range(max(k, 0), len(r)):
+            xr = x if lo is None else max(x, lo)
+            kr = bisect.bisect_right(starts, xr) - 1
+            first = lo is not None and lo > x
+            for i in range(max(kr, 0), len(r)):
                 a, b = r[i]
-                v = a if x < a else a + ((x - a) // s + 1) * s
-                while v <= b:
+                if first:      # the first site >= lo (x itself is left of the window)
+                    v = a if xr <= a else a + -(-(xr - a) // s) * s
+                else:
+                    v = a if xr < a else a + ((xr - a) // s + 1) * s
+                while v <= b and (hi is None or v <= hi):
                     yield v
                     v += s
-        lo, hi = left(), right()
-        p, q = next(lo, None), next(hi, None)
+                if hi is not None and v > hi:
+                    return
+        lo_g, hi_g = left(), right()
+        p, q = next(lo_g, None), next(hi_g, None)
         while p is not None or q is not None:
             if q is None or (p is not None and x - p <= q - x):
                 yield p
-                p = next(lo, None)
+                p = next(lo_g, None)
             else:
                 yield q
-                q = next(hi, None)
+                q = next(hi_g, None)
 
-    def nearest(self, x, y, accept=None, max_um=None, orient=None):
-        """nearest (Manhattan, nm) legal (x, y); accept(x, y) filters; orient restricts the row orientation"""
+    def nearest(self, x, y, accept=None, max_um=None, orient=None, window=None):
+        """nearest (Manhattan, nm) legal (x, y); accept(x, y) filters; orient restricts the row orientation; window(row_y) ->
+        False (no site of the row can qualify: the row is skipped), None (unbounded) or (x_lo, x_hi) nm bounding the row's sites
+        (DIE-QC2 12-23: an exact prune from the reach diamonds, the answer is the one of the unbounded scan)"""
         limit = float("inf") if max_um is None else max_um * 1000 + 1e-6
         best, bd = None, limit
         k = bisect.bisect_left(self.ys, y)
@@ -761,7 +776,10 @@ class BayMap:
                 hi += 1
             if orient is not None and self.rows[row][0] != orient:
                 continue
-            for v in self.row_candidates(row, int(round(x))):
+            w = None if window is None else window(row)
+            if w is False:
+                continue
+            for v in self.row_candidates(row, int(round(x)), *(w or (None, None))):
                 d = abs(v - x) + dy
                 if d > bd or (best is not None and d >= bd):
                     break

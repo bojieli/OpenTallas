@@ -250,3 +250,91 @@ def test_coincident_origins_helper():
         L.coincident_origins({"a": (1.0, 2.0), "b": (1.0, 2.0), "c": (1.0, 2.27)}) == {(1.0, 2.0): ["a", "b"]}
     assert not L.coincident_origins({"a": (1.0, 2.0), "b": (2.674, 2.0)})
 
+
+
+# ---- DIE-QC2 12-23: joint placement of a cell with its neighbours, per-cell time budget, exact row window ----
+class PlanJ(Plan):
+    """u0 (type t0) R0 at (0, 0), u1 (type t1) MX at (216, 0): one reach edge across the street"""
+    parts = {"u0": {"type": "t0"}, "u1": {"type": "t1"}}
+    types = {"t0": {"outline_um": [108.0, 54.0]}, "t1": {"outline_um": [108.0, 54.0]}}
+    org = {"u0": (0.0, 0.0), "u1": (216.0, 0.0)}
+    ori = {"u0": "R0", "u1": "MX"}
+
+
+def bay_map_of(tn, free_x):
+    rows = [[y, "N" if (y // 270) % 2 == 0 else "FS", [[x, x] for x in free_x]] for y in range(0, 54000, 270)]
+    return B.BayMap(dict(schema=B.SCHEMA, type=tn, site_nm=54, body_nm=[1620, 270], outline_nm=[108000, 54000], rows=rows))
+
+
+def _joint_case(a_bays=(96000, 100000)):
+    # a (parent) wants x = 94 and takes its nearest bay (96); b (child, wants 216.5) has ONE bay, die x = 226, which is
+    # 130 um from a at 96 but 126 from a at 100: only a joint placement of the two meets the 126 um reach
+    maps = {"t0": bay_map_of("t0", a_bays), "t1": bay_map_of("t1", (10000,))}
+    return PlanJ(), [("a", 94.0, 11.0), ("b", 216.5, 11.0)], {"b": "a"}, maps
+
+
+def test_a_cell_without_a_bay_in_reach_is_placed_together_with_its_parent():
+    P, place, par, maps = _joint_case()
+    with pytest.raises(L.LegalError) as ei:                               # the greedy pass alone fails
+        L.legalize(P, place, par, maps=maps, reach_um=126.0, joint_=False)
+    assert ei.value.failed[0]["cell"] == "b" and ei.value.failed[0]["reason"] == "reach"
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert round(xy["a"][0], 3) == 100.0 and round(xy["b"][0], 3) == 226.0   # the parent moved to its second bay
+    assert rep["joint_cells"] == 1 and rep["joint_neighbours_moved"] == 1
+    assert rep["edges_over"] == 0 and rep["worst_edge_um"] <= 126.0 + 1e-6
+
+
+def test_an_unsolvable_cell_is_reported_with_its_failing_edge_and_excess():
+    P, place, par, maps = _joint_case(a_bays=(96000,))                    # a has no second bay: nothing can meet 126
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    (f,) = ei.value.failed
+    assert f["cell"] == "b" and f["reason"] == "reach" and abs(f["nearest_legal_bay_um"] - 9.7) < 0.3
+    (e,) = f["edges"]
+    assert e["kind"] == "parent" and e["to"] == "a" and e["len_um"] == 130.0 and e["limit_um"] == 126.0 and e["excess_um"] == 4.0
+
+
+def test_the_per_cell_time_budget_ends_a_search_with_a_reason():
+    P, place, par, maps = _joint_case()
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=126.0, cell_secs=1e-12)
+    reasons = {f["cell"]: f["reason"] for f in ei.value.failed}
+    assert reasons["a"] == "time"                    # a had bays to scan and ran out of time; b's reach window is empty, found without a scan
+    assert set(reasons.values()) <= {"time", "reach"}
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=126.0, cell_secs=60.0)
+    assert rep["cells_timed_out"] == 0
+
+
+def test_row_window_changes_no_answer_only_the_work():
+    bm = B.BayMap(dict(schema=B.SCHEMA, type="t", site_nm=54, body_nm=[1620, 270], outline_nm=[40000, 2700],
+                       rows=[[y, "N", [[0, 5400], [8100, 20520], [30000, 31080]]] for y in range(0, 2700, 270)]))
+    import random
+    rnd = random.Random(7)
+    for _ in range(400):
+        y, x = rnd.choice(bm.ys), rnd.randint(-500, 35000)
+        lo = rnd.choice([None, rnd.randint(0, 30000)])
+        hi = rnd.choice([None, (lo or 0) + rnd.randint(0, 12000)])
+        got = list(bm.row_candidates(y, x, lo, hi))
+        ref = [v for v in bm.row_candidates(y, x) if (lo is None or v >= lo) and (hi is None or v <= hi)]
+        assert sorted(got) == sorted(ref)
+        assert [abs(v - x) for v in got] == sorted(abs(v - x) for v in got)
+    # nearest() with a window equals nearest() whose accept rejects the same sites; a False row is skipped
+    win = lambda row: (9000, 12000) if row % 540 == 0 else False
+    acc = lambda a, b: 9000 <= a <= 12000 and b % 540 == 0
+    assert bm.nearest(10000, 1000, window=win) == bm.nearest(10000, 1000, accept=acc)
+
+
+def test_a_neighbour_not_yet_placed_is_placed_with_the_cell_and_follows_it():
+    # the tree edge a-b is already 146 um in the plan (reach 100): a may grow it by 2 um only.  a's only bay (80) makes it 160 um at b's
+    # wanted place; b has a second bay 19 um nearer to a, which a joint placement takes (a greedy a-then-b order never could)
+    P = PlanJ()
+    maps = {"t0": bay_map_of("t0", (80000,)), "t1": bay_map_of("t1", (5000, 24000))}
+    place, par = [("a", 94.0, 11.0), ("b", 240.0, 11.0)], {"b": "a"}
+    with pytest.raises(L.LegalError):
+        L.legalize(P, place, par, maps=maps, reach_um=100.0, joint_=False)
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=100.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert round(xy["a"][0], 3) == 80.0 and round(xy["b"][0], 3) == 221.0
+    assert abs(xy["a"][0] - xy["b"][0]) + abs(xy["a"][1] - xy["b"][1]) <= 148.0 + 1e-6
+    assert rep["joint_cells"] == 1 and rep["joint_neighbours_moved"] == 1 and rep["bay"]["n"] == 2

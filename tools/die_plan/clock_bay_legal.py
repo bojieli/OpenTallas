@@ -20,6 +20,7 @@ Sites are die-frame lower-left cell origins (what ctree.tcl place_inst places).
     (clock_reach.apply_moves) and prints the report; used to cut reservation rows from a frozen tree.
 """
 import os
+import time
 import argparse
 import collections
 import json
@@ -43,10 +44,24 @@ OVER_LAST_UM = 12.0          # ... or this much when no site exists otherwise (c
 
 FAILED_SEARCH_UM = 3000.0     # search radius of the nearest-legal-bay distance reported for a cell that found none
 FAILED_LIST_MAX = 400
+# DIE-QC2 12-23: a cell whose own edges (parent, children, tap pins) leave no bay is placed TOGETHER with its neighbours; every cell
+# has a time budget, a cell that exceeds it is reported with its reason instead of walking the whole search window
+CELL_SECS = float(os.environ.get("OT_CLOCK_BAY_CELL_SECS", "20"))
+JOINT_SEARCH_UM = float(os.environ.get("OT_CLOCK_BAY_JOINT_UM", "80"))      # bays tried for the cell itself / for a moved neighbour
+JOINT_CANDS = 200               # candidate places (1 um cells) of the cell tried in the joint step (nearest first)
+JOINT_MOVE_UM = 60.0            # a placed neighbour may move at most this much further away than the reach allows the cell to be
 
 
 class LegalError(ValueError):
     pass
+
+
+class _Budget(Exception):
+    """raised inside a search when the per-cell time budget is spent"""
+
+
+class _Stop(Exception):
+    """raised inside the joint search when its candidate count is spent"""
 
 
 def _man(a, b):
@@ -119,6 +134,13 @@ class Occupied:
     def add(self, q):
         for k in self._keys(q):
             self.idx[k].append(q)
+
+    def remove(self, q):
+        for k in self._keys(q):
+            try:
+                self.idx[k].remove(q)
+            except ValueError:
+                pass
 
 
 class BayNear:
@@ -294,7 +316,7 @@ def coincident_origins(sites, nd=3):
 
 
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
-             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None, blocked=()):
+             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None, blocked=(), cell_secs=None, joint_=True):
     """place [(cell, x, y)] -> (place', report).  blocked [(x0, y0, x1, y1)] die rectangles of other die cells.  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
     for row-grid candidates (bay-map candidates are bound by the view's real occupancy instead); bay_ok(point) optional die rule
     that still binds bay candidates (PHY supply domain, die-clock keepouts)."""
@@ -345,10 +367,151 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     order += [c for c, _, _ in place if c not in seen]
     failed, moves, over_before, relaxed = [], collections.defaultdict(list), 0, 0
     used, reused = collections.defaultdict(_Used), 0
+    cell_secs = CELL_SECS if cell_secs is None else cell_secs
+    joint_n, timed_out, joint_moved = 0, 0, []
+    placed = set()              # cells given a final bay; a neighbour of a cell the greedy pass cannot place is placed (or moved) with it
+    sg = {}
+
+    def affine(n):
+        """die lower-left of a bay (u, v) um of partition n is (qx0 + sx * u, qy0 + sy * v), sx and sy = +-1; None when the
+        partition is turned by 90 degrees (the prune below is then off, the search is the unbounded one)"""
+        if n not in sg:
+            o, ux, vy = parts.to_die_ll(n, 0.0, 0.0), parts.to_die_ll(n, 1.0, 0.0), parts.to_die_ll(n, 0.0, 1.0)
+            sg[n] = (o[0], ux[0] - o[0], o[1], vy[1] - o[1]) if abs(ux[1] - o[1]) < 1e-6 and abs(vy[0] - o[0]) < 1e-6 else None
+        return sg[n]
+
+    def window_of(n, lim):
+        """FB.BayMap.nearest window: for a bay row (type frame nm) the x interval (nm) inside every reach diamond of lim"""
+        af = affine(n)
+        if af is None or not lim:
+            return None
+        qx0, sx, qy0, sy = af
+
+        def win(row_nm):
+            qy = qy0 + sy * row_nm / 1000.0
+            lo_q, hi_q = -1e18, 1e18
+            for (ex, ey), m in lim:
+                room = m - abs(qy - ey)
+                if room < -1e-6:
+                    return False
+                lo_q, hi_q = max(lo_q, ex - room), min(hi_q, ex + room)
+            if hi_q < lo_q - 1e-6:
+                return False
+            u0, u1 = ((lo_q - qx0) / sx, (hi_q - qx0) / sx) if sx > 0 else ((qx0 - hi_q), (qx0 - lo_q))
+            return (math.floor(u0 * 1000) - 3, math.ceil(u1 * 1000) + 3)
+        return win
+
+    def edge_lim(c, nb_xy, want_nb):
+        o = _man(want[c], want_nb)
+        return reach_um if o <= reach_um else o + OVER_SLACK_UM
+
+    def neighbours(c, pos):
+        """[(kind, name or None, point, limit)] of the edges of cell c (partners at pos / fixed pins), limits as in the main pass"""
+        out = []
+        p_ = parent_of.get(c)
+        if p_ in xy:
+            out.append(("parent", p_, pos[p_], edge_lim(c, pos[p_], want[p_])))
+        for k in kids.get(c, ()):
+            out.append(("child", k, pos[k], edge_lim(c, pos[k], want[k])))
+        for q_ in (tap_pins or {}).get(c, ()):
+            out.append(("tap", None, q_, edge_lim(c, q_, q_)))
+        return out
+
+    def bay_ok_site(n, tn, a_, b_, extra=None):
+        q_ = parts.to_die_ll(n, a_ / 1000, b_ / 1000)
+        return q_ if (occ.clear(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a_, b_))) else None
+
+    def first_bay(v, around, vlim, dl):
+        """the nearest bay to `around` that partition home[v] may give cell v: free (occupancy, body rules, bay check) and inside every
+        reach diamond of vlim [(point, limit)]; (die lower-left, type nm (a, b)) or None"""
+        n_ = home[v]
+        tn_ = P.parts[n_]["type"]
+        orient_ = "FS" if parts.flipped_y(n_) else "N"
+        u_, v_ = parts.to_type_ll(n_, *around)
+
+        def acc(a_, b_):
+            if dl is not None and time.monotonic() > dl:
+                raise _Budget()
+            q_ = bay_ok_site(n_, tn_, a_, b_)
+            return q_ is not None and all(_man(q_, pt) <= m + 1e-6 for pt, m in vlim)
+        hit_ = maps[tn_].nearest(round(u_ * 1000), round(v_ * 1000), orient=orient_, max_um=JOINT_SEARCH_UM, accept=acc,
+                                 window=window_of(n_, vlim))
+        return None if hit_ is None else (parts.to_die_ll(n_, hit_[0] / 1000, hit_[1] / 1000), hit_)
+
+    def try_site(c, q_, edges, dl):
+        """move the neighbours whose edge to c at q_ is too long (a neighbour not yet placed is placed now, at the bay that keeps all its
+        edges); {v: (old site or None, (new site, type nm))} or None (nothing changed)"""
+        moved = {}
+        for kind, v, pt, m in edges:
+            if _man(q_, pt) <= m + 1e-6:
+                continue
+            if kind == "tap" or v in moved or rule.get(v) != "bay":
+                break
+            old = xy[v] if v in placed else None
+            if old is not None:
+                occ.remove(old)
+            vlim = []
+            for _k, nm, pt2, m2 in neighbours(v, xy):
+                vlim.append((q_, m2) if nm == c else (pt2, m2))
+            got_v = first_bay(v, old if old is not None else want[v], vlim, dl)
+            if got_v is None:
+                if old is not None:
+                    occ.add(old)
+                break
+            occ.add(got_v[0])
+            moved[v] = (old, got_v)
+            xy[v] = got_v[0]                 # so that a second neighbour of c sees this one at its new place
+        else:
+            return moved
+        for v, (old, (qv, _ab)) in moved.items():      # undo
+            occ.remove(qv)
+            if old is not None:
+                occ.add(old)
+            xy[v] = old if old is not None else want[v]
+        return None
+
+    def joint(c, dl):
+        """place c with its neighbours: the nearest bays of c in order that are inside the reach of the neighbours that cannot move (taps,
+        cells not yet placed, fixed cells) and within JOINT_MOVE_UM of the placed neighbours that can; for each, those placed neighbours
+        whose edge is then too long move to a bay that keeps ALL of their own edges (c at the new place included).
+        -> (die point of c, {neighbour: (old, (new, nm))}) or None"""
+        n = home[c]
+        tn = P.parts[n]["type"]
+        edges = neighbours(c, xy)
+        lim = [(pt, m if (kind == "tap" or rule.get(v) != "bay") else m + JOINT_MOVE_UM) for kind, v, pt, m in edges]
+        orient_ = "FS" if parts.flipped_y(n) else "N"
+        u_, v_ = parts.to_type_ll(n, *want[c])
+        tried, found = set(), []
+
+        def acc(a_, b_):
+            if dl is not None and time.monotonic() > dl:
+                raise _Budget()
+            q_ = bay_ok_site(n, tn, a_, b_)
+            if q_ is None or not all(_man(q_, pt) <= m + 1e-6 for pt, m in lim):
+                return False
+            key = (round(q_[0]), round(q_[1]))
+            if key in tried:
+                return False
+            tried.add(key)
+            if len(tried) > JOINT_CANDS:
+                raise _Stop()
+            mv = try_site(c, q_, edges, dl)
+            if mv is None:
+                return False
+            found.append((q_, mv))
+            return True
+        try:
+            maps[tn].nearest(round(u_ * 1000), round(v_ * 1000), orient=orient_, max_um=JOINT_SEARCH_UM, accept=acc,
+                             window=window_of(n, lim))
+        except _Stop:
+            return None
+        return found[0] if found else None
+
     for c in order:
-        if rule[c] == "fixed":
+        if rule[c] == "fixed" or c in placed:
             continue
         n, t = home[c], want[c]
+        dl = None if not cell_secs else time.monotonic() + cell_secs
         ends = []                                       # (point, limit of the edge)
         p = parent_of.get(c)
         if p in xy:
@@ -362,6 +525,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
             ends.append((q, reach_um if o <= reach_um else o + OVER_SLACK_UM, reach_um, o > reach_um))
         over_before += sum(1 for e in ends if e[3])
         got = None
+        budget_hit = False
         # first keep CHILD_MARGIN_UM of slack for the children still to move; the last pass lets an edge that ALREADY exceeds
         # the reach grow further (coincident cells of a legacy tree must separate); an in-reach edge is never allowed over
         for tight, over in ((True, 0.0), (False, 0.0), (False, OVER_LAST_UM - OVER_SLACK_UM)):
@@ -372,51 +536,90 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
 
             def ok(q, lim=lim):
                 return occ.clear(q) and all(_man(q, a) <= m + 1e-6 for a, m in lim)
-            if rule[c] == "bay":
-                bm = maps[P.parts[n]["type"]]
-                u, v = parts.to_type_ll(n, *t)
-                orient = "FS" if parts.flipped_y(n) else "N"
-                tn = P.parts[n]["type"]
-                at = (round(u * 1000), round(v * 1000))
+            try:
+                if rule[c] == "bay":
+                    bm = maps[P.parts[n]["type"]]
+                    u, v = parts.to_type_ll(n, *t)
+                    orient = "FS" if parts.flipped_y(n) else "N"
+                    tn = P.parts[n]["type"]
+                    at = (round(u * 1000), round(v * 1000))
 
-                def take(a, b):
-                    q_ = parts.to_die_ll(n, a / 1000, b / 1000)
-                    return ok(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a, b))
-                hit = None
-                if reuse_um:           # a bay another instance already uses (bounds the union of bays of the type master)
-                    for a, b in used[tn].near(at, reuse_um * 1000):
-                        if bm.rows[b][0] == orient and take(a, b):
-                            hit = (a, b)
-                            break
-                shared = hit is not None
-                if hit is None:
-                    hit = bm.nearest(*at, orient=orient, max_um=max_move_um, accept=take)
-                got = None if hit is None else parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
-            else:
-                span = getattr(legal, "span", None)
-                got = _row_grid_nearest(parts, n, t, lambda q: ok(q) and (legal is None or span is not None or legal(q)),
-                                        max_move_um, span, lim)
+                    def take(a, b):
+                        if dl is not None and time.monotonic() > dl:
+                            raise _Budget()
+                        q_ = parts.to_die_ll(n, a / 1000, b / 1000)
+                        return ok(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a, b))
+                    hit = None
+                    if reuse_um:           # a bay another instance already uses (bounds the union of bays of the type master)
+                        for a, b in used[tn].near(at, reuse_um * 1000):
+                            if bm.rows[b][0] == orient and take(a, b):
+                                hit = (a, b)
+                                break
+                    shared = hit is not None
+                    if hit is None:
+                        hit = bm.nearest(*at, orient=orient, max_um=max_move_um, accept=take, window=window_of(n, lim))
+                    got = None if hit is None else parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
+                else:
+                    span = getattr(legal, "span", None)
+                    got = _row_grid_nearest(parts, n, t, lambda q: ok(q) and (legal is None or span is not None or legal(q)),
+                                            max_move_um, span, lim)
+            except _Budget:
+                budget_hit, got = True, None
+                break
             if got is not None:
                 relaxed += bool(over)
                 if rule[c] == "bay":
                     used[P.parts[n]["type"]].add(hit)
                     reused += shared
                 break
+        if got is None and joint_ and rule[c] == "bay" and not budget_hit:
+            try:
+                jr = joint(c, dl)
+            except _Budget:
+                jr, budget_hit = None, True
+            if jr is not None:
+                got, mv = jr
+                joint_n += 1
+                for v, (old, (qv, ab)) in mv.items():
+                    placed.add(v)
+                    moves["bay"].append(_man(qv, want[v]))
+                    used[P.parts[home[v]]["type"]].add(ab)
+                    joint_moved.append(v)
         if got is None:
-            row = dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t))
+            timed_out += budget_hit
+            row = dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t),
+                       reason="time" if budget_hit else "reach")
             if rule[c] == "bay":
                 # DIE-QC2 12-22: the distance to the nearest bay that takes this cell (reach and neighbours ignored), so the whole list says
                 # how far each cell is from a legal bay, not only that it has none within max_move_um
+                tn = P.parts[n]["type"]
+                bm = maps[tn]
+                orient = "FS" if parts.flipped_y(n) else "N"
+                u, v = parts.to_type_ll(n, *t)
+                at = (round(u * 1000), round(v * 1000))
+
                 def free(a, b):         # the bay itself is usable (occupancy, body rules, bay check) whatever the reach to the neighbours
                     q_ = parts.to_die_ll(n, a / 1000, b / 1000)
                     return occ.clear(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a, b))
                 far = bm.nearest(*at, orient=orient, max_um=FAILED_SEARCH_UM, accept=free)
                 row["nearest_legal_bay_um"] = None if far is None else round(_man(parts.to_die_ll(n, far[0] / 1000, far[1] / 1000), t), 1)
+                if far is None:
+                    row["reason"] = "no_bay" if not budget_hit else "time"
+                else:
+                    q_far = parts.to_die_ll(n, far[0] / 1000, far[1] / 1000)
+                    # the edges of that bay with their excess over the limit: what blocks it
+                    row["edges"] = [dict(kind=k_, to=nm_, len_um=round(_man(q_far, pt_), 1), limit_um=round(m_, 1),
+                                         excess_um=round(_man(q_far, pt_) - m_, 1))
+                                    for k_, nm_, pt_, m_ in neighbours(c, xy) if _man(q_far, pt_) > m_ + 1e-6]
+                    row["bay_at"] = [round(q_far[0], 3), round(q_far[1], 3)]
+                    if not row["edges"] and row["reason"] == "reach":
+                        row["reason"] = "occupied_or_pruned"
             failed.append(row)
             occ.add(t)
             continue
         occ.add(got)
         xy[c] = got
+        placed.add(c)
         moves[rule[c]].append(_man(got, t))
     if failed:
         e = LegalError(f"OT_CLOCK_BAY_LEGAL: {len(failed)} clock cells without a legal site within {max_move_um:g} um and the "
@@ -449,7 +652,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
                bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
                edge_ends_over_before=over_before, over_edge_cells_relaxed=relaxed, row_sites=bool(row_sites),
-               reuse_um=reuse_um, bays_reused=reused, fixed_separated=fixed_sep, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
+               reuse_um=reuse_um, bays_reused=reused, joint_cells=joint_n, joint_neighbours_moved=len(joint_moved), cells_timed_out=timed_out, fixed_separated=fixed_sep, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
 
