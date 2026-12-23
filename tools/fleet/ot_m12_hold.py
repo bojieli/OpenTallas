@@ -384,11 +384,21 @@ def stack13_windows(path, n, where="local"):
     another host, an unreadable pdn.tcl, a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
     if where != "local":
         return False
-    # the kit dir the hold judges is the launch --dir: the kit itself, or a unit dir holding it as gen/<name>/ (as read_config reads config.mk)
-    for d in [path] + sorted(glob.glob(os.path.join(path, "gen", "*"))):
-        if _stack13_windows_in(d, n):
-            return True
-    return False
+    d, _why = judged_kit_dir(path)
+    return bool(d) and _stack13_windows_in(d, n)
+
+
+def judged_kit_dir(path):
+    """(dir, why): the folder whose config.mk read_config reads for this launch dir -- path itself when it has a config.mk, else its single gen/<name>/ with one.
+    The windows must be proven in exactly that folder.  Several gen folders and none named (no config.mk at the root): (None, why), refused (PR-REVIEW-4 on #928)."""
+    if os.path.isfile(os.path.join(path, "config.mk")):
+        return path, ""
+    gens = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(path, "gen", "*", "config.mk")))
+    if len(gens) == 1:
+        return gens[0], ""
+    if len(gens) > 1:
+        return None, "%d kit folders under %s/gen (%s) and none named: set --dir to the exact gen folder" % (len(gens), path, ", ".join(os.path.basename(g) for g in gens))
+    return None, "no config.mk in %s or its gen/*" % path
 
 
 def _stack13_windows_in(d, n):
@@ -425,6 +435,9 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
     elif not admits(allowed, path, text, where) and not stack13_windows(path, n, where):
         _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
+        _jd, _jwhy = judged_kit_dir(path)
+        if not _jd and where == "local" and _jwhy.startswith(tuple("0123456789")):
+            return "HELD (OWNER 12-08): M%d on stack13: %s [%s]" % (n, _jwhy, path)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
                "run: %s%s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else "",
                                "; the kit's macro_place sha256 is %s (a row binds to it)" % (macro_sha(path, text, where) or "unreadable")))
