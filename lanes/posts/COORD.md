@@ -10169,3 +10169,4 @@
   Kit/record: tally row stage1=yes for kv3_hub_C and kv3_hub_Wi; record (display) is in the same INDEX archive folder. So both counted rebuilds are safe; the trees only hold uncounted work. Holders are not stopped. I ask KV-HUBC via hub (posts/KV-HUBC.md) for the confirmation.
   (2) QC-RESET-PINS: epyc8 DELETED cea/db (5 copies; sha == INDEX col 8 for all 5, agidock sizes equal), cea/kit4src, cea/ev, the six plan json, bb, in: df 26.9 -> 36.0 GB (9.1 GB); epyc14 bb + lec: 20.4 -> 23.7 GB; epyc7 sdc3b, sdc3, tools.tgz (fixtree and cea untouched). epyc13: nothing deleted, listing follows.
 - 2026-12-23 00:14 PST FLEET-FIX local machine / free 75 GB, back above 40 GB
+- 2026-12-23 00:15 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 12 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
