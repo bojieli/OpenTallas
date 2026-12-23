@@ -869,6 +869,15 @@ def kit_image(kit, default=None, env=None):
     return default or IMAGE
 
 
+def stage_views_step(d):
+    """KIT-VIEWS-PER-CORNER 12-23: the kit gets the shared per-corner views step (a kit older than it lacks it); ABSTRACT_SH runs it
+    after do-generate_abstract so views/ TT and FF libs come from corners.tcl, never from the two-scene ETM's bc scene."""
+    here = Path(__file__).resolve().parent
+    for src, name in ((here / "kit_views_per_corner.sh", "kit_views_per_corner.sh"), (here / "lib_corner_guard.py", "lib_corner_guard.py"),
+                      (here.parents[1] / "physical/die_plan/qwen_kvsys/cores/harden/corners.tcl", "corners.tcl")):
+        shutil.copyfile(src, Path(d) / name)
+
+
 ABSTRACT_SH = r'''set -uo pipefail
 D=$1; CPUS=$2; MEM=$3; IMAGE=$4; DK=$5; MM=$6
 # COUNT-AUDIT-1700: a kit that lists a BC library set gets both abstract corners (<mod>_tc.lib + <mod>_bc.lib), else only _typ.lib (no FF view)
@@ -877,7 +886,8 @@ PATCH=true; [ "$MM" = 1 ] && PATCH="python3 -I /work/orfs_hold_mm.py /OpenROAD-f
 [ -f "$D/kwrs_busfit.py" ] && PATCH="python3 -I /work/kwrs_busfit.py patch /OpenROAD-flow-scripts/flow/scripts/util.tcl; $PATCH"
 $DK run --rm --name eco-abs-$$ --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$D":/work -w /OpenROAD-flow-scripts/flow \
   "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; $PATCH; \
-  make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS do-generate_abstract $ABS_CORNERS" > "$D/run_eco_abstract.log" 2>&1
+  make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS do-generate_abstract $ABS_CORNERS; rc=\$?; \
+  if [ \$rc = 0 ]; then M=\"make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS\" bash /work/kit_views_per_corner.sh; rc=\$?; fi; exit \$rc" > "$D/run_eco_abstract.log" 2>&1
 rc=$?
 $DK run --rm -v "$D":/work "$IMAGE" chown -R $(id -u):$(id -g) /work >/dev/null 2>&1
 # M8-GRANT-LEF 12-03: do-generate_abstract blankets a granted layer; the kit flow (gen_phys run_kit) then rewrites the LEF with
@@ -1247,6 +1257,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
         with eco_signoff_budget():
             step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
+        stage_views_step(d)
         rc = step("abstract", ["bash", "-c", ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, docker(),
                                "1" if hold_mm(kit) else "0"])
         if rc:

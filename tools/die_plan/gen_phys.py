@@ -11304,9 +11304,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # layer, M4/M5 94-100 % blocked over 2-40 % real metal); the post-abstract step re-forms the blanket routing layers M4-M6
     # from the exact export of the same 6_final.odb (abstract_exact.py form: grown by >= min spacing, merged, pin zones open).
     # MERGED-GDS-DRC 11-25: the post-route gate signoff.py requires for kits that bind an exact-abstract view
-    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "kit_signoff_bind.py"):
+    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "kit_signoff_bind.py", "kit_views_per_corner.sh", "lib_corner_guard.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
+    # KIT-VIEWS-PER-CORNER 12-23: views/ TT and FF libs come from corners.tcl, one process per corner (kit_views_per_corner.sh, run after
+    # do-generate_abstract); ORFS' two-scene write_timing_model writes the bc scene as a TT-like "FF"
+    shutil.copyfile(Path(__file__).resolve().parents[2] / "physical" / "die_plan" / "qwen_kvsys" / "cores" / "harden" / "corners.tcl", kd / "corners.tcl")
     # SERDES-ECO 12-05 (arm4 recipe): OT_SERDES_FINAL_BIND=1 (gen env) -> run_kit.sh makes the exported 6_final.odb/.v/.def ONE database after the
     # ORFS finish (output_net_identity, then odb/v/def rewritten from it, antenna count) and, after the in-flow merged DRC, runs the all-layer
     # short scan + a fresh drt::check_drc on that same database and verifies every result against its sha256 (final_bind.json).
@@ -12822,6 +12825,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && [ $GOAL = route ] && [ ! -f /work/serdes_final_bind.on ]; then touch /work/route_done; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then if grep -q '^export BC_LIB_FILES' /work/config.mk; then \$M do-generate_abstract \"CORNERS=tc bc\"; else \$M do-generate_abstract; fi; rc=\$?; fi; \
+  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then M=\"\$M\" bash /work/kit_views_per_corner.sh > /work/kit_views.log 2>&1; rc=\$?; tail -n 1 /work/kit_views.log; fi; \
   if [ \$rc = 0 ] && [ -f /work/m8_grant.json ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/m8_grant.py fixlef --grant /work/m8_grant.json \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack14_kit.json ] && [ -f /work/stack14.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack14.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack13_kit.json ] && [ -f /work/stack13.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack13.py fixlef --kit /work \"\$L\"; done; fi; \
