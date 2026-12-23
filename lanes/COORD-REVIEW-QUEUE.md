@@ -103143,3 +103143,4 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 00:49 PST DIED [M11-SVC-HI] ot-run otrun-renewed-glider-4136270 on renewed-glider: rc=78 after 1340 s, ended 08:49:51, log /srv/opentallas-scratch2/claude/M11-SVC-HI/m11bind/bindG_b5st_t6rs/bind.log, cmd: --mem 64 --threads 4 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11bind/bindG_b5st_t6rs -- sg ubuntu -c en | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc9: scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB (the root 
 - 2026-12-23 00:50 PST FLEET epyc14 scratch2 free 37 GB (< 150): fleet floor alarm
 - 2026-12-23 00:50 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 115 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 00:50 PST trend: intel3 scratch2 60050 MB.
