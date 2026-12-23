@@ -23,6 +23,7 @@ def run(tmp_path, **extra):
 def test_donor_lint_without_the_field_is_labelled(tmp_path):
     r = run(tmp_path)
     assert r["insertion_ps_source"].startswith("donor sdc_lint.json")
+    assert "NOT INDEPENDENT" not in r["mode"]          # a label only: the mode text of a donor kit is unchanged
     assert "insertion_ps_source" not in json.loads((tmp_path / "sdc_lint.json").read_text())      # the donor file itself is not edited
 
 
