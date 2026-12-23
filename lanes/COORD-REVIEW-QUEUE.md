@@ -107665,3 +107665,5 @@ intel3: ok
 - OPS-LANE 07:12 PST trend: intel3 scratch2 281408 MB.
 - 2026-12-23 07:13 PST hd_host_e6 FINAL sign-off (routed db d1fc07a44088, main+#910 signoff.py, kit with the counted record's own constraint 26cbd57238ba, route_bind receipt bound): SIGNED. TT setup -9.70, FF hold -74.77 (sdc -98.06), FF internal hold core_n 0 / core_wns 0.0, DRC 0 (bound receipt: 0 DRC, obstructions 2837 = design), sdc_lint PASS, face_guard not run. Record: epyc10 hd_host_e6/so_fin/signoff.json (sha256 in the line below). NOT counted yet: the plain drc_truth still shows the 1 real M6 Lef58EolKeepOut marker 12 nm from window line x=564590; SEAM-REVIEW's verdict is pending (COORD: lep_pair7-style reserve, e7 alternative routing).
   so_fin/signoff.json sha256 af4152a60e38e780c003b8ef123ebf1cb6da41d14e31608c46c05643c9bd8387 (epyc10)
+- 2026-12-23 07:13 PST WAITER w8 EVENT 15:13:20Z
+  DEATH M-T3: M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
