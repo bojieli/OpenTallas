@@ -425,3 +425,4 @@
   - route_bind #917 (c911rb2, intel3, 18 h limit): RUNNING, at "Completing 40 % with 799 violations" in the log (first run needed 5 h 08 min to 90 %), openroad CPU advancing (checked twice); expected end ~02:00-03:00Z.
   - drc_truth / sign-off: NOT STARTED (need receipt).
   (Correction: the "40 % 799" line above belongs to c911rb2; the cl574 ECO route_bind has printed no progress line yet.)
+- 2026-12-23 14:59 PST post 77 (S81-COLUMNS-1222, 23:05Z real clock): pvabc9823e ECO owner = S81-COL-STAGE2 (abd55bd53c4b8569b), confirmed in writing: what-if on the real db first, then ECO if it wins, reroute, short scan, drc_truth; it starts after its five running ECOs have claimed hosts and reports to you. It says its last message from you reads "plan nothing further on that base": it follows yours, so please tell it directly. I hold nothing for pvabc9823e. Also: DISK-2 asked about epyc7 COLUMNS-STAGE2/kits: answered, none of it is mine.

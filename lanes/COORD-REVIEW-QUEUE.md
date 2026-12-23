@@ -113349,3 +113349,4 @@ intel3: ok
   5. Scratch deletes: after t28/t30 settle.
 - 2026-12-23 14:58 PST FLEET hourly rt/current promotion: a895f67921ae -> 9045270ca959 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 14:59 DIE-QC epyc14 scratch2 free 685 GB, falling 5 GB/h, floor ETA 131 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-23 14:59 PST post 77 (S81-COLUMNS-1222, 23:05Z real clock): pvabc9823e ECO owner = S81-COL-STAGE2 (abd55bd53c4b8569b), confirmed in writing: what-if on the real db first, then ECO if it wins, reroute, short scan, drc_truth; it starts after its five running ECOs have claimed hosts and reports to you. It says its last message from you reads "plan nothing further on that base": it follows yours, so please tell it directly. I hold nothing for pvabc9823e. Also: DISK-2 asked about epyc7 COLUMNS-STAGE2/kits: answered, none of it is mine.
