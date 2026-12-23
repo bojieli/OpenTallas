@@ -1,0 +1,36 @@
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from tap_landing_core import landing
+PIN = (1000, 0, 1032, 768); L = "M7"
+PORT = ("M9", 1040, 200, 1080, 520)           # the 2b geometry: 40 nm port, 4 nm beside the 32 nm pin; the jog is V8 + M8 + V7
+
+
+def stack(extra):
+    return [("V8", 1042, 240, 1078, 276), ("M8", 1000, 230, 1090, 290)] + extra
+
+
+def test_jog_lands_on_pin():
+    ok, how = landing(PORT, stack([("V7", 1004, 240, 1028, 264)]), PIN, L)
+    assert ok and how == "via_on_pin"
+def test_wire_ends_4nm_beside_pin_without_via_fails():
+    ok, how = landing(PORT, stack([("M7", 1036, 240, 1100, 264)]), PIN, L)   # same-layer wire that stops 4 nm beside the pin
+    assert not ok and how == "path_misses_pin"
+def test_tap_moved_1um_away_without_wire_fails():
+    ok, how = landing(("M9", 2040, 200, 2080, 520), stack([("V7", 1004, 240, 1028, 264)]), PIN, L)
+    assert not ok and how == "no_path"
+def test_via_pad_beside_the_pin_fails():
+    ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264)]), PIN, L); assert not ok
+def test_wire_overlapping_pin_lands():
+    ok, how = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1020, 240, 1064, 264)]), PIN, L)
+    assert ok and how == "wire_on_pin"
+def test_gap_in_the_stack_fails():
+    ok, _ = landing(PORT, [("M8", 1000, 230, 1090, 290), ("V7", 1004, 240, 1028, 264)], PIN, L); assert not ok   # no V8 joins M9 to M8
+def test_corner_touch_is_no_join():
+    ok, _ = landing(PORT, stack([("V7", 1004, 240, 1028, 264), ("M7", 1032, 768, 1100, 800)]), PIN, L); assert ok   # via already lands; corner shape irrelevant
+    ok, _ = landing(PORT, stack([("M7", 1032, 768, 1100, 800)]), PIN, L); assert not ok
+def test_wire_abutting_the_pin_edge_is_not_on_it():
+    ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1032, 240, 1100, 264)]), PIN, L); assert not ok
+def test_corner_only_joint_does_not_connect():
+    pin = (1064, 264, 1100, 300)
+    ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1040, 240, 1064, 264), ("M7", 1064, 264, 1100, 300)]), pin, L); assert not ok
+    ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1040, 240, 1064, 270), ("M7", 1064, 264, 1100, 300)]), pin, L); assert ok   # shares an edge segment
