@@ -706,6 +706,7 @@ def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, leng
     raise ValueError(f"--tap-pins-pg-clear: no PG-free M8 track within {search_um} um of ({x}, {y})")
 
 
+TAP_M8_PORTS = None           # kit --tap-m8-ports FILE (needs --tap-pins-pg-clear): None = every tap port takes the M8 stub; a set = only those, the rest M9
 TAP_STUB_ON_TERMINAL = False   # kit --tap-stub-on-terminal (set from the CLI; needs --tap-pins-pg-clear)
 TAP_TERMINAL_LEF = None        # callable(part) -> kit abstract LEF path of the part's type (set by write_kit with the switch)
 TAP_STUB_MOVED = []            # (port, from (x, y), to (x, y)) of every stub moved onto its terminal
@@ -835,14 +836,21 @@ def clock_port_lines(P, root_xy, tap_ports):
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
     extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
+    base = {}
     if TAP_PIN_PG_CLEAR:
+        sel = ports
+        if TAP_M8_PORTS is not None:    # --tap-m8-ports: only the listed ports take the M8 stub, the rest the M9 branch below
+            unknown = sorted(set(TAP_M8_PORTS) - {tp for tp, _x, _y in ports})
+            if unknown:
+                raise ValueError(f"--tap-m8-ports: not a tap port of this kit: {', '.join(unknown)}")
+            sel = [q for q in ports if q[0] in TAP_M8_PORTS]
         stripes = die_m8_stripes(P)
-        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in ports}
+        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in sel}
         if TAP_STUB_ON_TERMINAL and TAP_TERMINAL_LEF is not None:
             reg = StubRegistry()
             for tp, (bx, by) in base.items():
                 reg.add(tp, bx, by)
-            for tp, x, y in ports:
+            for tp, x, y in sel:
                 if tp not in extra:
                     continue
                 part, pin = extra[tp]
@@ -868,13 +876,20 @@ def clock_port_lines(P, root_xy, tap_ports):
                     reg.add(tp, *nxy)
                     TAP_STUB_MOVED.append((tp, base[tp], nxy))
                     base[tp] = nxy
-        for tp, x, y in ports:
+        if len(base) == len(ports):
+            for tp, x, y in ports:
+                x, y = base[tp]
+                out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
+                           f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+                WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
+            return out
+    for i, (tp, x, y) in enumerate(ports):
+        if tp in base:       # --tap-m8-ports: a listed port keeps its M8 stub, in the order of the port list
             x, y = base[tp]
             out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
                        f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
             WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
-        return out
-    for i, (tp, x, y) in enumerate(ports):
+            continue
         if i and TAP_PIN_SNAP:    # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
             x, y = snap_track(x), snap_track_y(y)
         out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
@@ -9103,6 +9118,10 @@ def main(argv=None):
                    help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
+    k.add_argument("--tap-m8-ports", metavar="FILE",
+                   help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
+                        "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
+                        "an empty list = all ports M9.  Off: every port takes the M8 stub as before")
     k.add_argument("--tap-stub-on-terminal", action="store_true",
                    help="DIE-S81 12-22 (needs --tap-pins-pg-clear): move each tap stub onto the block's own clock terminal (LEF pin of "
                         "the written abstract, M7/M8 rectangles) on a PG-clear M8 track inside it; stubs that already touch stay; "
@@ -9171,6 +9190,8 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
+        ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
         ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
@@ -9351,6 +9372,11 @@ def main(argv=None):
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        if a.tap_m8_ports:
+            _m8 = json.loads(Path(a.tap_m8_ports).read_text())
+            if not isinstance(_m8, list) or not all(isinstance(n, str) for n in _m8):
+                ap.error("--tap-m8-ports: the file must be a JSON list of tap port names")
+            globals()["TAP_M8_PORTS"] = set(_m8)
         globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
