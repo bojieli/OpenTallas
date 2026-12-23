@@ -168,3 +168,24 @@ def reader_gate(plan, baseline=None, scope=None):
             prior = "new" if was is None else f"{was:.9f}"
             out.append(f"{status} {tn} {branch} {i}->{j} {distance:.9f} um > {CBC_HOP_UM:g} um base={prior}")
     return out + [f"LIST ADV-C2-REACH checked {count} changed types, {len(out)} over-limit reader hops"]
+
+
+_LENGTH = re.compile(r"^FAIL ADV-C2-REACH (\S+) .* um > [0-9.]+ um base=")
+
+
+def stage1_demote(findings, environ=None):
+    """SIGN-KV 12-23 (owner: latency is free): in the stage 1 profile (env OT_STAGE, default 1; stage_profile.py) the LENGTH findings of reader_gate
+    ("FAIL ADV-C2-REACH <type> <branch> i->j <d> um > <N> um base=..") are one STAGE1-ADVISORY line (class ADV_C2_REACH) and become
+    "LIST ADV-C2-REACH STAGE1-ADVISORY <type> ..".  In stage 2 / 3, under OT_STAGE1_STRICT, or without stage_profile they stay FAIL.  Every other line,
+    in particular "FAIL ADV-C2-REACH-UNCHECKED" (unreadable baseline / non-finite geometry: not a length finding), is returned unchanged."""
+    hits = [x for x in findings if _LENGTH.match(x)]
+    if not hits:
+        return list(findings)
+    try:
+        import stage_profile as SP
+    except ImportError:
+        return list(findings)
+    if not SP.advisory("ADV_C2_REACH", f"{len(hits)} reader hops over {CBC_HOP_UM:g} um in {len({_LENGTH.match(x).group(1) for x in hits})} types; first: {hits[0]}",
+                       environ=environ):
+        return list(findings)
+    return [("LIST ADV-C2-REACH STAGE1-ADVISORY " + x[len("FAIL ADV-C2-REACH "):]) if _LENGTH.match(x) else x for x in findings]
