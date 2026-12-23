@@ -748,3 +748,4 @@
   24 min epyc14 60 GB QC-RESET-PINS (pid 538585) -> admits now: epyc8,epyc9,intel2,intel3
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:YYnn epyc9:nnnn epyc10:Ynnn epyc13:YYnn epyc14:nnnn intel2:YYYY intel3:YYYY
 - 2026-12-23 06:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 14:40Z
+- 2026-12-23 06:44 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:44Z: MemAvailable 304 GB; containers HEAD merged DRC 5.1 GB (declared 120), pvec137455 42.5 GB (declared 64, class peak 195). No new job over 50 GB to epyc10 until one ends.
