@@ -195,12 +195,40 @@ def _decompose(rect, holes):
 
 
 _RECT = re.compile(r"^(\s*)RECT\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*;\s*$")
+GRID_NM = 16000                  # bucket edge of the hole index (open_lef)
+
+
+class HoleGrid:
+    """the holes of one layer in a uniform grid: near(rect) = every hole whose interior meets the rect's interior, plus possibly
+    others in the same buckets (rect_minus filters again, so the result of _decompose does not depend on the extras and not on the
+    order of the holes).  A view LEF carries up to millions of OBS rects per layer; testing each against every opening was
+    rects x openings (hd_mesh: 20 M rects x 1300 openings, 60 min; hd_tile 104 min)."""
+
+    def __init__(self, holes, grid=GRID_NM):
+        self.holes, self.g, self.cells = list(holes), grid, defaultdict(list)
+        for i, (a, b, c, d) in enumerate(self.holes):
+            if c <= a or d <= b:                       # an empty hole never cuts (rect_minus clips it to nothing)
+                continue
+            for gx in range(a // grid, (c - 1) // grid + 1):
+                for gy in range(b // grid, (d - 1) // grid + 1):
+                    self.cells[gx, gy].append(i)
+
+    def near(self, rect):
+        x0, y0, x1, y1 = rect
+        if x1 <= x0 or y1 <= y0:                       # a degenerate rect: keep the old path (all holes)
+            return self.holes
+        g, seen = self.g, set()
+        for gx in range(x0 // g, (x1 - 1) // g + 1):
+            for gy in range(y0 // g, (y1 - 1) // g + 1):
+                seen.update(self.cells.get((gx, gy), ()))
+        return [self.holes[i] for i in sorted(seen)]
 
 
 def open_lef(text, opens):
     """cut the openings {layer: [rect nm]} out of every OBS RECT of that layer and of the PG pin RECTs on M7 (signal and
     clock pins are never touched) -> (text, {layer: [obs rects in, out]})"""
     out, st = [], defaultdict(lambda: [0, 0])
+    grids = {}
     ctx = layer = use = None
     for ln in text.split("\n"):
         s = ln.strip()
@@ -222,7 +250,10 @@ def open_lef(text, opens):
             out.append(ln)
             continue
         r = tuple(int(round(float(m.group(i)) * 1000)) for i in range(2, 6))
-        pieces = _decompose(r, opens[layer])
+        if layer not in grids:
+            grids[layer] = HoleGrid(opens[layer])
+        near = grids[layer].near(r)
+        pieces = _decompose(r, near)
         if ctx == "obs":
             st[layer][0] += 1
             st[layer][1] += len(pieces)
