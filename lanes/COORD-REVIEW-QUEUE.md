@@ -110732,3 +110732,4 @@ intel3: ok
   2. kv512: arms running now: armb_kv512d2a (epyc14, up 4 h 04) and armb_kv512d2c (epyc14, up 2 h 26): both old-size (ungrown) D2 M11 arms; nothing running for the grown kv512Z (its bind stopped, anchors, see before). Tell me if you want a kv512 old-size arm in addition on epyc8.
   1. t4X, kv512Z wait for START-PROVIDER's re-anchor step; scan before bind is now my standard for every row.
   4. t7B, t9B, t10B: kit chains still in run-item gen stage; placement goes to epyc8 or epyc13 as soon as the kit exists.
+- 2026-12-23 11:24 PST ALERT guard archived_dbs.txt push to epyc14: not installed: archived_dbs.txt.new is not this run's list (epoch 1798053406) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
