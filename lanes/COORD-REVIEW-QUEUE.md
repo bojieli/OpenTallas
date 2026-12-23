@@ -111879,3 +111879,5 @@ intel3: ok
   Script: real9/dh_m8port.py, output real9/m8port.out (epyc9).
 - OPS-LANE 12:59 PST trend: epyc10 scratch2 42449 MB (floor 50 GB), epyc14 scratch2 31911 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-23 12:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 80 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-23 13:00 PST FLEET epyc14 scratch2 free 31 GB (< 150): fleet floor alarm
+- 2026-12-23 13:00 PST DIED [M11-SVC-HI] ot-run otrun-mighty-parakeet-3244733 on mighty-parakeet: rc=80 after 5 s, ended 21:00:04 env=wave+4, log /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta/otrun_rr.log, cmd: --mem 64 --threads 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta -- bash -c docker run -- | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta on the root disk belo
