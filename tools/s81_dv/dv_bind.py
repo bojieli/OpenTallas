@@ -293,7 +293,21 @@ def frame_release_epochs(base, dependencies, sync_edges=2):
     return resolved
 
 
-def emit(plan, out: Path, table_path: Path, sdir, chains_pts, run_bind=True, extra_rtl=(), land_plan=None):
+def land_rows_required(names, rows, placeholder_k1=()):
+    """Every landing needs a land-plan row with E (and K).  A link without one used to get K 1 silently ('NO die STA E:
+    K 1 placeholder') and skip every E check -- a long lane then lands on a window it was never placed in.  Now an error;
+    the only way out is to list the link BY NAME in placeholder_k1 (dv_diecase --placeholder-k1 NAME ...), which keeps the
+    old K 1 and records it as a placeholder.  -> names that took the explicit opt-out."""
+    opt = set(placeholder_k1)
+    missing = [n for n in names if n not in opt and (n not in rows or rows[n].get('E') is None and rows[n].get('K') is None)]
+    if missing:
+        raise SystemExit(f'dv_bind: {len(missing)} landing(s) have no land-plan row with E/K (a K 1 placeholder would skip '
+                         f'every E check): {", ".join(sorted(missing)[:12])}{" ..." if len(missing) > 12 else ""}; give the '
+                         f'plan row, or name the link in --placeholder-k1 to accept K 1 explicitly')
+    return sorted(n for n in names if n in opt and (n not in rows or rows[n].get('E') is None and rows[n].get('K') is None))
+
+
+def emit(plan, out: Path, table_path: Path, sdir, chains_pts, run_bind=True, extra_rtl=(), land_plan=None, placeholder_k1=()):
     """plan: loaded plan; sdir[(link_nm, k)] = station direction; chains_pts[link_nm] = station points (die coords).
     land_plan: S81-LAND pilot land_plan.json (per link E) -> landing K straps (else the table's land_plan, else K 1)."""
     T = json.load(open(table_path))
@@ -847,6 +861,7 @@ def emit(plan, out: Path, table_path: Path, sdir, chains_pts, run_bind=True, ext
             ch.append(wn)
         return ch[nd - 1]
     land_rows = []
+    land_rows_required([x[1] for x in landings], land_rows_plan, placeholder_k1)   # no silent K 1 placeholder
     for j, (n, nm, b, *ad) in enumerate(landings):
         l_ = lsrc[nm]
         a_ = blocks[l_['e'][0][0]]['name']

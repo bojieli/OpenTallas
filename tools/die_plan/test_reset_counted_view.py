@@ -684,7 +684,10 @@ def test_route_netlist_command_takes_the_views_the_kit_recorded(tmp_path, cli):
     assert rec["netlist_check"]["verdict"] == "PASS" and rec["reset_bound_top"]["same"] == 6
 
 
-KIT = ["--reset-infra", "--tree-site-legal", "--route-netlist", "abut"]
+# The tiny plan has no clock.view_taps (#711: a kit with closed views stops without them); these tests are about the reset
+# wavefront, so the three closed types carry the NAMED trial waiver (recorded in kit.json meta), nothing else is relaxed.
+KIT = ["--reset-infra", "--tree-site-legal", "--route-netlist", "abut",
+       "--allow-no-view-taps", "src", "--allow-no-view-taps", "mid", "--allow-no-view-taps", "sink"]
 
 
 def test_kit_command_installs_counted_views_and_records_them(tmp_path, cli):

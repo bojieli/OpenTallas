@@ -1404,6 +1404,8 @@ def install_counted_view_pins(P, views, bound_sources=None):
             p: (q, int(k)) for p, (q, k) in sorted((bound_sources or {}).items())
             if p in P.parts and q in P.parts and P.parts[q]["type"] in rows and 0 <= int(k) < len(rows[P.parts[q]["type"]]["rst_o"])}
         P.__dict__.pop("_reset_tree_cache", None)
+        P.__dict__.pop("_own_view_trees", None)
+        P.__dict__.pop("_own_view_caches", None)
     return rows
 
 
@@ -1652,9 +1654,49 @@ def _with_export_seats(P, tn, T):
     return T
 
 
+def _own_view_tree(P, tn, reach=None):
+    """FROZEN-VIEW-TREE 12-22 (HEAD kit 2c: hd_spn_wshim_rx 209 -> 163 relays).  A type with a counted view is a BUILT block: its
+    interior reset tree is what was built, so no neighbour may move it.  The die wavefront (wf_solve) lets a reset COLUMN type
+    follow the exit sites of its parent, and with the parent's counted view only its real rst_o is an exit site: installing a
+    neighbour's view rotated the column (axis, entry, line) and re-solved the whole interior (hd_spn_wshim_rx: axis x at 172.768
+    -> y at 682.56, 209 -> 163 relays, plan row u_rrl_99 gone, the counted database holds 209).  The tree of a counted type is
+    therefore solved with ONLY ITS OWN view installed (its real arst_n / rst_o / START pins stay, as before), wf_solve first
+    (so the result does not depend on whether something solved the die wavefront before the first for_type call), memoised per
+    type.  Types without a view, plans without views and types fed by a bound top's output (_counted_bound_sources names a
+    consumer of the type: the bound top is then the authority) keep the ordinary path.  -> tree or None."""
+    views = getattr(P, "_counted_view_reset_pins", None)
+    if not views or tn not in views or getattr(P, "_own_view_state", False) or not wavefront(P):
+        return None
+    if any(P.parts[c]["type"] == tn for c in getattr(P, "_counted_bound_sources", {}) if c in P.parts):
+        return None
+    import copy
+    memo = P.__dict__.setdefault("_own_view_trees", {})
+    key = (tn, reach)
+    if key not in memo:
+        saved = (P._counted_view_reset_pins, getattr(P, "_counted_bound_sources", {}), P.__dict__.get("_reset_tree_cache"))
+        try:
+            P._counted_view_reset_pins = {tn: views[tn]}
+            P._counted_bound_sources = {}
+            P._reset_tree_cache = P.__dict__.setdefault("_own_view_caches", {}).setdefault(tn, {})
+            P._own_view_state = True
+            wf_solve(P)
+            memo[key] = for_type(P, tn, reach)
+        finally:
+            P._own_view_state = False
+            P._counted_view_reset_pins, P._counted_bound_sources = saved[0], saved[1]
+            if saved[2] is None:
+                P.__dict__.pop("_reset_tree_cache", None)
+            else:
+                P._reset_tree_cache = saved[2]
+    return copy.deepcopy(memo[key])
+
+
 def for_type(P, tn, reach=None):
     """the reset tree of a plan type (see for_type_uncached), from the process-wide RESET-TREE-CACHE-1124 when it holds it"""
     import copy
+    own = _own_view_tree(P, tn, reach)
+    if own is not None:
+        return own
     key = _xp_key(P, tn, reach)
     if key is None:
         return _with_export_seats(P, tn, for_type_uncached(P, tn, reach))

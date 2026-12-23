@@ -442,7 +442,7 @@ def test_a_die_bound_pin_swaps_only_with_the_row_this_tool_wrote(tmp_path, capsy
 
 
 @pytest.mark.parametrize("change", ["ok", "wrong_die", "wrong_unit", "wrong_db", "prefix", "mismatch",
-                                     "absent", "extra", "truncated", "duplicate", "ambiguous", "unrelated", "unknown", "no_path"])
+                                     "absent", "extra", "truncated", "duplicate", "ambiguous", "unrelated", "unknown", "no_path", "streamed", "streamed_no_path"])
 def test_live_archive_candidate(tmp_path, change):
     # Same header and status as the hd_lep0N_w export on 12-20.
     header = "die element kind record db rtx_db size sha256 pack meta status src".split()
@@ -458,6 +458,8 @@ def test_live_archive_candidate(tmp_path, change):
         fields[7] = SHA[:12]
     if change in ("mismatch", "absent"):
         fields[10] = "SHA-DIFFERS-FROM-RECORD" if change == "mismatch" else "NO-DB"
+    if change in ("streamed", "streamed_no_path"):        # PR-REVIEW #679: ARCHIVED-STREAM = full copy on AGIdock (db column), rtx_db empty
+        fields[10], fields[5], fields[4] = "ARCHIVED-STREAM", "", ("/agi/s81_head/hd_lep0N_w/6_final.odb" if change == "streamed" else "")
     if change == "unknown":
         fields[10] = "UNVERIFIED"
     if change == "no_path":
@@ -473,7 +475,7 @@ def test_live_archive_candidate(tmp_path, change):
         header[5] = "other"
     ix = tmp_path / "archive.json"
     ix.write_text(json.dumps({"agidock_index_tsv": "\t".join(header) + "\n" + "\t".join(fields) + "\n"}))
-    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) == (change == "ok")
+    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) == (change in ("ok", "streamed"))
 
 
 @pytest.mark.parametrize("errors", [

@@ -261,5 +261,33 @@ class Client(unittest.TestCase):
         self.assertIn(S3, m.SCRATCH_FREE_SH)
 
 
+class HostTableIntel3(unittest.TestCase):
+    """FLEET-FIX 12-22 (COORD): intel3 scratch2 is a separate nvme at 98 %; its root fs (411 GB free) holds /srv/opentallas-scratch3.
+    The per-host table must authorize it (without OT_RUN_ROOT_SCRATCH_ROOTS), and the 150 GB root floor must apply."""
+    D = '/srv/opentallas-scratch2/claude/lane/run'
+
+    @staticmethod
+    def default_table():
+        env = {k: v for k, v in _env.items() if k != 'OT_RUN_ROOT_SCRATCH_ROOTS'}
+        with mock.patch.dict(os.environ, env, clear=True):
+            return load()
+
+    def test_intel3_has_scratch3_in_default_table(self):
+        d = self.default_table()
+        self.assertEqual(d.second_roots('intel3'), (S3,))
+        self.assertEqual(d.root_floor('intel3'), 150)
+
+    def test_intel3_second_root_is_root_free_minus_150(self):
+        d = self.default_table()
+        row = d.scratch_disk({'disk_gb': 41}, self.D, probe_out(41, 411, 8), 'intel3')
+        self.assertEqual((row['scratch_disk'], row['scratch_disk_gb']), (S3, 261))
+        self.assertEqual(d.host_refusal(row), '')
+
+    def test_intel3_refuses_when_root_is_near_the_floor(self):
+        d = self.default_table()
+        row = d.scratch_disk({'disk_gb': 41}, self.D, probe_out(41, 160, 60), 'intel3')
+        self.assertIn('floor', d.host_refusal(row))
+
+
 if __name__ == '__main__':
     unittest.main()

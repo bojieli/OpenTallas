@@ -2350,6 +2350,25 @@ def load_archived(path=None, now=None):
         return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
+def archived_paths(sha, path=None, now=None):
+    """-> [AGIdock paths] of `sha` in a list load_archived() trusts (header, age) with a row seen within ARCHIVED_MAX_AGE_H; [] otherwise"""
+    now = time.time() if now is None else now
+    ok, _why = load_archived(path, now)
+    if not ok or sha not in ok:
+        return []
+    out = []
+    try:
+        with open(path or ARCHIVED_LIST) as f:
+            f.readline()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) == 5 and a[0] == sha and a[1] == "agidock" and a[2].startswith("/") and a[4].isdigit() and -600 <= now - int(a[4]) <= ARCHIVED_MAX_AGE_H * 3600:
+                    out.append(a[2])
+    except (OSError, UnicodeDecodeError):
+        return []
+    return out
+
+
 COUNTED_HASH_MAX_BYTES = int(float(os.environ.get("OT_GUARD_COUNTED_HASH_MAX_GB", "64")) * (1 << 30))   # uncached bytes one delete may hash
 
 

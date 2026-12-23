@@ -60,10 +60,10 @@ def test_the_second_attempt_gets_only_what_is_left_of_one_deadline(monkeypatch):
     run.calls = []
     with pytest.raises(RuntimeError):
         AE.agidock_lookup(S, budget_s=120, runner=run)
-    assert run.calls[0] == 120 + 900
+    assert run.calls[0] == 120 + AE.AGI_EXTRA_S
     assert len(run.calls) == 2
-    assert run.calls[1] <= (120 + 900 + 20) - 100 - 20 + 1e-6   # deadline minus time spent minus the sleep
-    assert 100 + 20 + run.calls[1] <= 120 + 900 + 20 + 1e-6   # elapsed + sleep + second timeout never passes the shared deadline (the old bound was twice that)
+    assert run.calls[1] <= (120 + AE.AGI_EXTRA_S + 20) - 100 - 20 + 1e-6   # deadline minus time spent minus the sleep
+    assert 100 + 20 + run.calls[1] <= 120 + AE.AGI_EXTRA_S + 20 + 1e-6   # elapsed + sleep + second timeout never passes the shared deadline (the old bound was twice that)
 
 
 def test_a_first_attempt_that_used_the_whole_timeout_is_not_retried(monkeypatch):

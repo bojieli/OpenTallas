@@ -726,9 +726,144 @@ def native_start_clocks(rows, ctx):
     return out
 
 
+def solved_leg_um(g):
+    """Manhattan length of one solved START leg {from: [x, y], to: [x, y]} (um), from its coordinates"""
+    a, b = g["from"], g["to"]
+    return sum(abs(float(p) - float(q)) for p, q in zip(a, b))
+
+
+def verify_solved_stages(parts, stages_doc, outline=None, part_pins=None, tol_um=1e-3):
+    """the solved leg list of every part must be the root-to-part chain of the PLACED stages: one leg per stage of the chain (leg i from the clock pin of
+    chain stage i, to the clock pin of stage i+1; the last leg from the last stage's pin to the part pin, which only the landing contract knows).
+    The legs the tool MEASURES are derived here from the placed stages; the part's own START pin (end of the last leg) is part_pins[part] (the BUILT
+    plan's landing-contract pin) when given, and the file's last 'to' must equal it; the file's other legs are a comparison.  outline [W, H] (die um, origin 0,0): every stage pin and every part pin must lie inside it.
+    -> (problems, derived parts {part: legs}); empty problems = number, end points and root of the chain agree with the stages"""
+    st = stages_doc.get("stages") or []
+    by_region = {s_["region"]: s_ for s_ in st}
+    by_id = {s_["id"]: s_ for s_ in st}
+    outs = defaultdict(list)
+    for o in stages_doc.get("die_outputs") or []:
+        if o.get("dst_part") in parts and o.get("stage") in by_id:
+            outs[o["dst_part"]].append(o["stage"])
+    bad, derived = [], {}
+    inside = lambda p: outline is None or (-tol_um <= float(p[0]) <= float(outline[0]) + tol_um and -tol_um <= float(p[1]) <= float(outline[1]) + tol_um)
+    for part, legs in sorted(parts.items()):
+        if not outs.get(part):
+            bad.append(f"{part}: no placed stage feeds this part")
+            continue
+        problems = []
+        for sid in outs[part]:
+            chain, s_ = [], by_id[sid]
+            while s_ is not None and len(chain) <= len(st):
+                chain.append(s_)
+                s_ = by_region.get(s_.get("parent")) if s_.get("parent") is not None else None
+            chain.reverse()
+            pins = [c["clock_pin_xy_um"] for c in chain]
+            why = None
+            if chain[0].get("parent") is not None or not chain[0].get("root"):
+                why = f"the chain to stage {sid} does not start at the root of the START tree"
+            elif not all(inside(p) for p in pins):
+                why = f"a placed stage pin of the chain to {sid} is outside the die outline"
+            elif not inside(legs[-1]["to"] if part_pins is None or part_pins.get(part) is None else part_pins[part]):
+                why = "the part's START pin is outside the die outline"
+            elif len(legs) != len(pins):
+                why = f"{len(legs)} legs, the placed chain to stage {sid} has {len(pins)}"
+            else:
+                for i, g in enumerate(legs):
+                    exp_to = pins[i + 1] if i + 1 < len(pins) else None
+                    if any(abs(float(a) - float(b)) > tol_um for a, b in zip(g["from"], pins[i])) or \
+                            (exp_to is not None and any(abs(float(a) - float(b)) > tol_um for a, b in zip(g["to"], exp_to))):
+                        why = f"leg {i} end points differ from the placed stages of {sid}"
+                        break
+            if why is None and part_pins is not None and (part_pins.get(part) is None or any(abs(float(a) - float(b)) > tol_um for a, b in zip(legs[-1]["to"], part_pins[part]))):
+                why = f"the file's part START pin {legs[-1]['to']} is not the built plan's pin {part_pins.get(part)}"
+            if why is None:
+                problems = []
+                derived[part] = [{"from": list(pins[i]), "to": list(pins[i + 1])} for i in range(len(pins) - 1)] + [{"from": list(pins[-1]), "to": list(legs[-1]["to"] if part_pins is None else part_pins[part])}]
+                break
+            problems.append(why)
+        bad += [f"{part}: {p}" for p in problems]
+    return bad, derived
+
+
+def plan_start_pins(plan_path, parts, tools_dir=None):
+    """{part: die um START pin} = the built plan's landing-contract pin cland_tstart_in of the part's type, placed (schema.Plan.to_die)"""
+    import schema as S
+    P = S.Plan(S.load(Path(plan_path)), Path(plan_path))
+    out = {}
+    for part in parts:
+        pin = None
+        if part in P.parts:
+            for p in P.ptype(part)["clock"].get("landing_contract", {}).get("pins", []):
+                if p["name"] == "cland_tstart_in":
+                    pin = [round(v, 3) for v in P.to_die(part, p["xy_um"])]
+        out[part] = pin
+    return out
+
+
+def load_start_solved(path, plan_path, kit_dir=None, pins_of=plan_start_pins):
+    """--start-solved FILE --start-solved-kit KITDIR (ot_start_solved/1, written from HEAD-START-SOLVE's solved stages): {schema, plan_sha256, stages_sha256,
+    parts: {"<dst part>": [{"from": [x, y], "to": [x, y]}, ... the solved root-to-part legs]}} in die um (keyed by the destination part: the solved tree
+    is rebuilt, so its stages are not the plan's start nodes).  The two files only vouch for each other, so the stages are NOT taken from beside the file:
+    the BUILD records them.  KITDIR/kit.json must carry die_cells_file {name, sha256} (die_trial copies the --die-cells file into the kit and records
+    its sha); the kit's copy is re-hashed (a hand-edited record or file is noticed), its sha must be the file's stages_sha256, and kit.json's plan_sha256
+    must be the sha of --sta-plan.  No recorded sha = error (NOT_PROVEN).  The measured legs are derived from the kit's stages; the part's own START
+    pin is the built plan's.  Fail closed (ValueError) on anything else that does not agree."""
+    import hashlib
+    try:
+        raw = open(path, "rb").read()
+        d = json.loads(raw)
+        plan_sha = hashlib.sha256(open(plan_path, "rb").read()).hexdigest()
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--start-solved {path}: unreadable ({e})")
+    if not isinstance(d, dict) or d.get("schema") != "ot_start_solved/1" or not isinstance(d.get("parts"), dict) or not d["parts"]:
+        raise ValueError(f"--start-solved {path}: not an ot_start_solved/1 file with parts")
+    if d.get("plan_sha256") != plan_sha:
+        raise ValueError(f"--start-solved {path}: made for plan {str(d.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
+    if not d.get("stages_sha256"):
+        raise ValueError(f"--start-solved {path}: no stages_sha256 (the placed stages the legs were made from)")
+    if not kit_dir:
+        raise ValueError("--start-solved needs --start-solved-kit (the built kit that recorded the placed stages)")
+    try:
+        kit = json.load(open(Path(kit_dir) / "kit.json"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--start-solved-kit {kit_dir}: kit.json unreadable ({e})")
+    rec = kit.get("die_cells_file") if isinstance(kit, dict) else None
+    if not isinstance(rec, dict) or not rec.get("sha256") or not rec.get("name"):
+        raise ValueError(f"--start-solved-kit {kit_dir}: kit.json records no die_cells_file sha256 (the build did not record the placed stages): NOT_PROVEN")
+    if kit.get("plan_sha256") != plan_sha:
+        raise ValueError(f"--start-solved-kit {kit_dir}: the kit was built from plan {str(kit.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
+    stages_path = Path(kit_dir) / rec["name"]
+    try:
+        sraw = open(stages_path, "rb").read()
+        sdoc = json.loads(sraw)
+    except (OSError, ValueError) as e:
+        raise ValueError(f"--start-solved-kit {kit_dir}: the recorded stages file {stages_path} is unreadable ({e})")
+    if hashlib.sha256(sraw).hexdigest() != rec["sha256"]:
+        raise ValueError(f"--start-solved-kit {kit_dir}: the stages file in the kit is not the one the build recorded (record {rec['sha256'][:12]}, file {hashlib.sha256(sraw).hexdigest()[:12]})")
+    if rec["sha256"] != d["stages_sha256"]:
+        raise ValueError(f"--start-solved {path}: stages_sha256 {d['stages_sha256'][:12]} is not the stages the build recorded ({rec['sha256'][:12]})")
+    for port, legs in d["parts"].items():
+        if not isinstance(legs, list) or not legs:
+            raise ValueError(f"--start-solved {path}: part {port} has no legs")
+        for g in legs:
+            pts = [g.get("from"), g.get("to")] if isinstance(g, dict) else [None]
+            if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts):
+                raise ValueError(f"--start-solved {path}: part {port} has a leg without finite from/to coordinates")
+    try:
+        outline = json.load(open(plan_path))["die"]["outline_um"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError(f"--start-solved {path}: --sta-plan {plan_path} has no die.outline_um (the points must lie inside the die)")
+    problems, derived = verify_solved_stages(d["parts"], sdoc, outline, pins_of(plan_path, list(d["parts"])))
+    if problems:
+        raise ValueError(f"--start-solved {path}: {len(problems)} parts do not match the built stages / plan (e.g. {problems[:3]})")
+    return dict(parts=derived, path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=rec["sha256"],
+                stages_path=str(stages_path), stages_recorded_by_build=True, kit_dir=str(kit_dir), stages_verified_parts=len(d["parts"]))
+
+
 def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew=(0.0, 0.0), skew_clean=False,
                       retime_max=8, clean_by="phase", retime_up=False, prev=None, max_hop_um=None, capture_taps=None, launch_taps=None, endpoint_xy=None, root_region=None, distinct_stage_clocks=False, leaf_origins=False,
-                      data_delay=None, lift=False):
+                      data_delay=None, lift=False, solved=None):
     """START TREE = CLOCK TREE (START-TREE-1).  ctx = clock_contexts() ({corner: meta/taps/ocv/rng}, first = nominal).
     Nodes: every data region at its clock root (longest common tree_path prefix of its taps) and every branch node of
     the clock subtree spanning those roots (virtual 'st:<path>', a retime flop on that tree node).  Each node's start
@@ -908,6 +1043,9 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
     def ival(a, b, src, dst):
         by_corner = {} if data_delay is not None and "corners" in data_delay else None
         r = interval(a, b, by_corner)
+        legs = None if str(dst).startswith("st:") else (solved or {}).get("parts", {}).get(dst)
+        if legs is not None:        # --start-solved: the hop of the FINAL edge into this part is RE-MEASURED from the solved root-to-part chain (never a stored number)
+            r = dict(r, hop_pre_solve_um=r.get("hop_um"), hop_um=max(solved_leg_um(g) for g in legs), solved_legs=len(legs))
         if data_delay is None:
             return r
         port = f"start:{src}->{dst}"
@@ -1128,6 +1266,16 @@ def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew
         info["lifted"] = lifted
     if max_hop_um is not None:
         info.update(max_hop_um=max_hop_um, reach_fail=sum(e["hop_um"] > max_hop_um for e in edges))
+    if solved is not None:
+        used = {e["dst"] for e in edges if not e["retime"]}
+        unused = sorted(set(solved["parts"]) - used)
+        if unused:
+            raise ValueError(f"--start-solved {solved['path']}: {len(unused)} parts are not destinations of the start tree (e.g. {unused[:3]}): "
+                             "the solved file does not describe this plan's start tree")
+        hit = [e for e in edges if "solved_legs" in e]
+        info["start_solved"] = dict(path=solved["path"], sha256=solved["sha256"], plan_sha256=solved["plan_sha256"],
+                                    stages_sha256=solved.get("stages_sha256"), stages_path=solved.get("stages_path"), stages_recorded_by_build=solved.get("stages_recorded_by_build"), kit_dir=solved.get("kit_dir"), stages_verified_parts=solved.get("stages_verified_parts"), parts=len(solved["parts"]), edges_remeasured=len(hit),
+                                    max_leg_um=max((e["hop_um"] for e in hit), default=None), over_max_hop=sum(e["hop_um"] > max_hop_um for e in hit))
     if data_delay is not None:
         used = {e["port"] for e in edges}
         info["data_delay"] = dict(basis=data_delay.get("basis"), model=data_delay.get("model"),
@@ -1372,6 +1520,12 @@ def add_start_tree_args(ap):
                     help="opt-in {region: measured proof tap port} capture selection; actual type-uniform GLUE pin mapping is supplied by plan owner")
     ap.add_argument("--start-max-hop-um", type=float,
                     help="opt-in physical START reach bound: keep/split clock-tree stages until each Manhattan tap-to-tap hop fits; requires physical proof coordinates; final emitted placement still needs GEOM")
+    ap.add_argument("--start-solved", metavar="JSON",
+                    help="opt-in (--start-tree clock + --start-max-hop-um): ot_start_solved/1 = the solved root-to-part START legs (coordinates) per destination part; the final edge "
+                         "into every listed part is re-measured from them; the file must be made for --sta-plan (sha); a missing / other-plan / unreadable file is an error; "
+                         "a part that is not listed keeps the pre-solve geometry (and its reach failure)")
+    ap.add_argument("--start-solved-kit", metavar="KITDIR",
+                    help="the built kit whose kit.json recorded the placed stages (die_cells_file sha256; the kit's copy is re-hashed); the --start-solved legs are only believed against them")
     ap.add_argument("--start-leaf-origins", action="store_true", help="opt-in: each data START origin is a leaf of the virtual clock-node tree; needed for nested physical clock groups")
     ap.add_argument("--start-lift", action="store_true",
                     help="--start-tree clock (opt-in, HBM-CLKLOC-7): an unclean START into a region with no capture-side "
@@ -1415,12 +1569,18 @@ def check_start_tree_args(a, err):
             err("--start-max-hop-um needs --start-tree clock")
         if getattr(a, "start_data_delay", None):
             err("--start-data-delay needs --start-tree clock")
+        if getattr(a, "start_solved", None) or getattr(a, "start_solved_kit", None):
+            err("--start-solved needs --start-tree clock")
         return
     if not (a.sta_proof and a.sta_plan):
         err("--start-tree clock needs --sta-proof and --sta-plan (the clock tree)")
     if a.sta_clock_ocv == "none" and getattr(a, "margin_policy", "nominal") == "legacy":
         # OWNER 12.24b: under the nominal default the start tree is checked on nominal arrivals (no OCV required)
         err("--start-tree clock needs --sta-clock-ocv table (12.16b(iv): reset release under the same CA rule)")
+    if getattr(a, "start_solved", None) and getattr(a, "start_max_hop_um", None) is None:
+        err("--start-solved needs --start-max-hop-um (the reach it re-measures)")
+    if bool(getattr(a, "start_solved", None)) != bool(getattr(a, "start_solved_kit", None)):
+        err("--start-solved and --start-solved-kit go together (the legs are only believed against the stages the build recorded)")
     if a.tree_parent:
         err("--start-tree clock and --tree-parent exclude each other (the clock tree fixes every start edge)")
 
@@ -1458,7 +1618,8 @@ def start_tree_from_args(a, rows, err):
                                           getattr(a, "start_leaf_origins", False),
                                           load_start_data_delay(a.start_data_delay)
                                           if getattr(a, "start_data_delay", None) else None,
-                                          getattr(a, "start_lift", False))
+                                          getattr(a, "start_lift", False),
+                                          load_start_solved(a.start_solved, a.sta_plan, a.start_solved_kit) if getattr(a, "start_solved", None) else None)
     if native is not None:
         info["native_origin_clocks"] = native
     return edges, root, info
