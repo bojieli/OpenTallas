@@ -110782,3 +110782,6 @@ intel3: ok
 - 2026-12-23 11:28 PST FLEET-FIX [FLEET-FIX -> COORD] 19:28Z epyc9 scratch2 free 136.0 GB (+94.8 GB/h since watch start); epyc8 scratch2 free 71 GB; epyc9 root 121 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 11:29 DIE-QC epyc14 scratch2 free 36 GB, falling 25 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:29 PST trend: intel3 scratch2 97903 MB.
+- 2026-12-23 11:30 PST FLEET epyc8 disk 11:30 PST: 100% used, 66 GB free (posted on change only: bucket or >=15 GB step; last 105 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 11:30 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
+- 2026-12-23 11:30 PST PR #952 (toolfix-kitpath): refuses the W/gen wipe when another live controller claims kit path W (W/.kit_owner claim, KW_KIT_PATH_IN_USE; 6 tests, 3 mutants red; no reviewer yet, not merged). Sweep results.tsv writer: watcher saw 2 mtime changes (11:25:16, 11:25:48) and no scp/rsync/sftp writing it (only COUNT-AUDIT's /tmp/ca_p84.txt), so the writer is local to intel2 or the hub auto-commit; not found. Hand rows are safe in results-s81-other-lane.tsv. Next: #933 follow-up.
