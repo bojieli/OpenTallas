@@ -100561,3 +100561,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:13 PST DONE 21:12 hourly: 643 any / 498 current (+0 / +0 vs 20:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 21:13 PST trend: epyc10 scratch2 356518 MB (floor 50 GB), epyc14 scratch2 79269 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-22 21:13 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 21:14 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 2 GB (< 60). Biggest writers (10 s): none above 1 MB/s
