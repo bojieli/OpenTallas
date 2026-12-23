@@ -393,7 +393,8 @@ def judge(text, path, allowed, probe=False, where="", env=None):
     elif not admits(allowed, path, text, where):
         _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
-               "run: %s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else ""))
+               "run: %s%s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else "",
+                               "; the kit's macro_place sha256 is %s (a row binds to it)" % (macro_sha(path, text, where) or "unreadable")))
     else:
         return ""
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)
