@@ -105238,3 +105238,4 @@ intel3: ok
 - 2026-12-23 03:29 PST ALERT guard archived_dbs.txt push to epyc13: not installed: archived_dbs.txt.new is not this run's list (epoch 1798024999) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 03:30 PST FLEET epyc8 disk 03:30 PST: 99% used, 137 GB free (posted on change only: bucket or >=15 GB step; last 157 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 03:30 PST FLEET epyc14 scratch2 free 125 GB (< 150): fleet floor alarm
+- 2026-12-23 03:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
