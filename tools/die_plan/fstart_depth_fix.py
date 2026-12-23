@@ -195,7 +195,7 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
                 for off in _toward_root(e["xy_um"], standin["root_xy"], reach_um):         # the entry's own site first, then up to reach_um toward the root
                     got, err = RG.plan_standin(off, int(row["need_depth"]), relays, standin["root_xy"], standin["root_net"], ported,
                                                reach_um, standin["outline"], standin["clear"], standin["boxes"], top + 1,
-                                               f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)")
+                                               f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)", **({"waypoints": True} if standin.get("waypoints") else {}))
                     if got is not None and man(got[-1]["xy"], e["xy_um"]) > reach_um + TOL_EPS_UM:
                         got, err = None, f"the planned site {got[-1]['xy']} is {man(got[-1]['xy'], e['xy_um']):.1f} um from the consumer, over the reach {reach_um:g} (nudged off a blockage / the clearance)"
                     if got is not None:
@@ -253,9 +253,9 @@ def _toward_root(xy, root, reach_um, step=25.0):
         yield (round(xy[0] + sx * mx, 3), round(xy[1] + sy * min(m - mx, dy), 3))
 
 
-def standin_args(t, tree, clear, boxes):
+def standin_args(t, tree, clear, boxes, waypoints=False):
     """the planner's inputs for type dict t: its outline, the tree's own root site and root net (a chain that starts at depth 0 hangs on the root)"""
-    return dict(outline=tuple(t["outline_um"]), clear=clear, boxes=boxes, root_xy=tree["root"], root_net=tree["relays"][0]["d"])
+    return dict(outline=tuple(t["outline_um"]), clear=clear, boxes=boxes, root_xy=tree["root"], root_net=tree["relays"][0]["d"], waypoints=waypoints)
 
 
 def extra_relays_op(tn, t, new_rows):
@@ -485,6 +485,9 @@ def main(argv=None):
                            help="NO-CANDIDATE rows: also accept the nearest relay of the needed depth up to reach + this many um (documented reach "
                                 "override, listed as relaxed_over_reach in the ops file; default 0 = off)")
             s.add_argument("--pin-same-depth", action="store_true")
+            s.add_argument("--waypoints", action="store_true",
+                           help="with --standins: a stand-in chain may go around hard cores (L paths, then up to two waypoints at core corners; every hop "
+                                "<= --reach-um, no depth raised); off = output identical")
             s.add_argument("--standins", action="store_true",
                            help="NO-CANDIDATE rows: declare a stand-in relay (reset.extra_relays, #955) exactly at the needed depth, hops <= --reach-um, at the "
                                 "entry's site (within 50 um); no depth is raised, nothing else in the reset tree moves")
@@ -553,7 +556,7 @@ def main(argv=None):
         t = CTX.raw["partition_types"][tn]
         nr, sin = [], None
         if a.standins:
-            sin = standin_args(t, r["tree"], CTX.RT.CLEAR_UM, CTX.RT.blockages(CTX.P.types[tn]))
+            sin = standin_args(t, r["tree"], CTX.RT.CLEAR_UM, CTX.RT.blockages(CTX.P.types[tn]), a.waypoints)
         ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"), a.relax_um, sin, nr)
         if nr:
             op = extra_relays_op(tn, t, nr)

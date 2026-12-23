@@ -61,7 +61,55 @@ def _site(x, y, outline, clear, boxes):
     return None
 
 
-def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outline, clear, boxes, next_n, why):
+WAYPOINT_MAX = 400          # candidate detours tried per (parent, j) when waypoints are on
+
+
+def _leg_clear(a, b, boxes):
+    """True when the axis-aligned leg a-b crosses no box interior"""
+    (x0, y0), (x1, y1) = a, b
+    lx, hx, ly, hy = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+    return not any(lx < c and hx > p and ly < d and hy > q for p, q, c, d in boxes)
+
+
+def _detours(pxy, target, outline, clear, boxes):
+    """polylines (corner point lists, x-first legs) from pxy to target that cross no box: the L paths, then one, then two waypoints at box corners,
+    the shortest first.  Corners sit 2 lattice steps outside the box, inside the outline minus `clear`."""
+    off = 2 * SITE_STEP
+    corners = []
+    for a, b, c, d in boxes:
+        for x, y in ((a - off, b - off), (a - off, d + off), (c + off, b - off), (c + off, d + off)):
+            if _legal(x, y, outline, clear, boxes):
+                corners.append((x, y))
+    def pts(*mid, yfirst=False):
+        out = [tuple(pxy)]
+        for m in mid + (tuple(target),):
+            if m[0] != out[-1][0] and m[1] != out[-1][1]:
+                out.append((out[-1][0], m[1]) if yfirst else (m[0], out[-1][1]))      # an elbow, x first or y first
+            out.append(tuple(m))
+        return out
+    def length(p):
+        return sum(_man(p[i], p[i + 1]) for i in range(len(p) - 1))
+    cands = [pts(yfirst=y) for y in (False, True)]
+    cands += [pts(c, yfirst=y) for c in corners for y in (False, True)]
+    near = sorted(corners, key=lambda c: _man(pxy, c) + _man(c, target))[:24]
+    cands += [pts(c1, c2, yfirst=y) for c1 in near for c2 in near if c1 != c2 for y in (False, True)]
+    good = [p for p in cands if all(_leg_clear(p[i], p[i + 1], boxes) and (p[i][0] == p[i + 1][0] or p[i][1] == p[i + 1][1]) for i in range(len(p) - 1))]
+    good.sort(key=length)
+    return good[:WAYPOINT_MAX]
+
+
+def _along(poly, s):
+    """the point at arc distance s along the polyline"""
+    for i in range(len(poly) - 1):
+        L = _man(poly[i], poly[i + 1])
+        if s <= L + 1e-9:
+            f = 0.0 if L == 0 else s / L
+            return (poly[i][0] + (poly[i + 1][0] - poly[i][0]) * f, poly[i][1] + (poly[i + 1][1] - poly[i][1]) * f)
+        s -= L
+    return poly[-1]
+
+
+def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outline, clear, boxes, next_n, why, waypoints=False):
     """rows [{name, xy, depth, parent, reason}] (parent chain first, the stand-in at `depth` last) for a relay at `target`, or (None, reason).
     The parent is the nearest non-ported relay of depth - j (j = 1 first, a short chain for larger j) within j hops of `reach`; a depth-0
     parent is the tree root. Every site is the target / chain point itself or the nearest legal point within 50 um."""
@@ -75,17 +123,28 @@ def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outlin
         need = _man(pxy, target) / j
         if best is None or need < best[0]:
             best = (need, j, pq)
-        rows, prev_q, prev_xy = [], pq, pxy
-        for i in range(1, j + 1):
-            f = i / j
-            want = target if i == j else (pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f)
-            xy = _site(want[0], want[1], outline, clear, boxes)
-            if xy is None or _man(prev_xy, xy) > reach + 1e-6:      # the 50 um nudge may have pushed a hop over the reach: try the next j
-                rows = None; break
-            row = dict(name=f"rst_rl_{next_n + len(rows)}", xy=xy, depth=pd + i, parent=prev_q, reason=why)
-            rows.append(row); prev_q, prev_xy = row["name"], xy
-        if rows:
-            return rows, None
+        polys = [None] + (_detours(pxy, target, outline, clear, boxes) if waypoints else [])   # None = the straight line, always first
+        for poly in polys:
+            rows, prev_q, prev_xy = [], pq, pxy
+            if poly is not None:
+                tot = sum(_man(poly[k], poly[k + 1]) for k in range(len(poly) - 1))
+                if tot > j * reach + 1e-9:
+                    continue
+            for i in range(1, j + 1):
+                f = i / j
+                if i == j:
+                    want = target
+                elif poly is None:
+                    want = (pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f)
+                else:
+                    want = _along(poly, tot * f)
+                xy = _site(want[0], want[1], outline, clear, boxes)
+                if xy is None or _man(prev_xy, xy) > reach + 1e-6:      # the 50 um nudge may have pushed a hop over the reach: try the next j
+                    rows = None; break
+                row = dict(name=f"rst_rl_{next_n + len(rows)}", xy=xy, depth=pd + i, parent=prev_q, reason=why)
+                rows.append(row); prev_q, prev_xy = row["name"], xy
+            if rows:
+                return rows, None
     if best is not None and best[0] > reach + 1e-9:
         return None, (f"depth {depth} cannot be met at {list(target)}: even the best parent ({best[2]}, {best[1]} hop(s)) would need hops of "
                       f"{best[0]:.1f} um > reach {reach:g}; the site is too far from the tree for that depth")
