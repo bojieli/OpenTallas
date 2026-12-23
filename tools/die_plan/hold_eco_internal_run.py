@@ -759,6 +759,11 @@ def signoff_cmd(rt, base, kit, name, out, image):
            "--image", image, "--docker", "docker", "--out", str(out)]
     if (Path(kit) / "KITLESS.json").is_file() and (Path(kit) / "record.json").is_file():   # kitless.py kit: the route metrics are gone, the archived record's DRC count stands
         cmd += ["--record", str(Path(kit) / "record.json")]
+    fl = Path(kit) / "signoff_flags.json"
+    if fl.is_file():          # kitless.py: the record's own FF reference (bound-ff + declared bound), never the auto pin-flop mean
+        f = json.loads(fl.read_text())
+        cmd += ["--ff-vclk", f["ff_vclk"], "--ff-bound-ps", repr(float(f["ff_bound_ps"])),
+                "--ff-vclk-contract", "declared core FF insertion %s" % (Path(kit) / "sdc_lint.json")]
     return cmd
 
 
