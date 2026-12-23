@@ -92,3 +92,15 @@ def test_shared_rule_function_of_pin_gap():
     assert rep and rep[0]["rule_y_nm"] == 40
     with pytest.raises(R.RuleError):
         P.analyse("blk", [box("M99", 0, 0, 32, 500, "a")], R.min_gap_nm, 1000)
+
+
+def test_corner_pair_judged_by_distance_like_the_scan():
+    """two min-width M7 wires, dx 35, dy 10: distance 36.4 < 40 corner rule. The per-axis test skipped it while pin_gap_rules.pair_gap_nm reports it."""
+    import pin_gap_rules as PR
+    boxes = [box("M7", 0, 0, 32, 1000, "a"), box("M7", 32 + 35, 1000 + 10, 64 + 35, 2000, "b")]
+    rep0, _ = P.analyse("blk", boxes, rule, 1000)
+    assert rep0 == []                                                       # old per-axis behaviour (no pair_gap): the pair was missed
+    rep, ed = P.analyse("blk", boxes, rule, 1000, pair_gap=PR.pair_gap_nm, pair_rule=PR.pair_min_xy, max_rule=PR.max_gap_nm)
+    assert len(rep) == 1 and rep[0]["kind"] == "close" and rep[0]["dx_nm"] == 35 and rep[0]["dy_nm"] == 10 and not ed
+    far = [box("M7", 0, 0, 32, 1000, "a"), box("M7", 32 + 35, 1000 + 25, 64 + 35, 2000, "b")]      # distance 43.0 >= 40: not a violation
+    assert P.analyse("blk", far, rule, 1000, pair_gap=PR.pair_gap_nm, pair_rule=PR.pair_min_xy, max_rule=PR.max_gap_nm)[0] == []

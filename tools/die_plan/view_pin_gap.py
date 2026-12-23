@@ -72,9 +72,13 @@ def lef_pins(path):
     return rows
 
 
-def pair_gap(a, b, rule):
-    """(gap_um, kind, minimum_um) of two rects (x0,y0,x1,y1) in um; rule = (x_min, y_min) um (arithmetic of pin_gap_rules in nm)"""
+def pair_gap(a, b, rule, layer=None):
+    """(gap_um, kind, minimum_um) of two rects (x0,y0,x1,y1) in um; rule = (x_min, y_min) um (arithmetic of pin_gap_rules in nm).
+    With the default rule of a technology layer the technology is applied in full (wide wires 72 nm, corner spacing): same as pinfix."""
     nm = lambda r: tuple(round(c * 1000) for c in r)
+    if layer in PR.LEF_TECH and tuple(rule) == DEFAULT_RULES[layer]:
+        g, kind, m = PR.pair_gap_nm(nm(a), nm(b), layer)
+        return g / 1000.0, kind, m / 1000.0
     g, kind, m = PR.pair_gap_nm(nm(a), nm(b), "L", {"L": (round(rule[0] * 1000), round(rule[1] * 1000))})
     return g / 1000.0, kind, m / 1000.0
 
@@ -90,7 +94,7 @@ def check(rows, rules):
     for L, rs in by.items():
         r = rules[L]
         r = (r, r) if not isinstance(r, (tuple, list)) else tuple(r)
-        m = max(r)
+        m = max(max(r), (PR.max_gap_nm(L) / 1000.0) if L in PR.LEF_TECH and tuple(r) == DEFAULT_RULES[L] else 0)
         rs.sort()
         for i, a in enumerate(rs):
             for b in rs[i + 1:]:
@@ -98,7 +102,7 @@ def check(rows, rules):
                     break          # sorted by x0: every later rect is at least m right of a's right edge only if x0 grows, so a is done
                 if a[4] == b[4]:
                     continue
-                g, kind, mn = pair_gap(a[:4], b[:4], r)
+                g, kind, mn = pair_gap(a[:4], b[:4], r, L)
                 if g < mn - 1e-9:
                     out.append((a[4], b[4], L, round(g, 4), [round(c, 4) for c in a[:4]], [round(c, 4) for c in b[:4]], kind, mn))
     return out

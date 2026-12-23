@@ -29,6 +29,10 @@ def load_rule():
 
 
 rule = load_rule()
+pair_rule = max_rule = pair_gap = None       # default shared rules: width-aware (wide wires 72 nm), the same function view_pin_gap uses
+if not os.environ.get("PINFIX_RULE_NM") and not os.environ.get("PINFIX_RULE_FN"):
+    import pin_gap_rules as _PR
+    pair_rule, max_rule, pair_gap = _PR.pair_min_xy, _PR.max_gap_nm, _PR.pair_gap_nm
 masters = {}
 for i in block.getInsts():
     m = i.getMaster()
@@ -45,7 +49,7 @@ for name, m in sorted(masters.items()):
             for b in p.getGeometry():
                 if b.getTechLayer() is not None:
                     boxes.append([b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), t.getName(), p, b])
-    rep, edits = C.analyse(name, boxes, rule, dbu, trim_close)
+    rep, edits = C.analyse(name, boxes, rule, dbu, trim_close, pair_rule=pair_rule, max_rule=max_rule, pair_gap=pair_gap)
     for b in boxes:
         if id(b) in edits:
             x0, y0, x1, y1 = edits[id(b)]

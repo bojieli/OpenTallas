@@ -24,13 +24,13 @@ def trim_to(s, l, gap):
     return new if new[3] - new[1] >= MINLEN else None
 
 
-def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False):
+def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False, pair_rule=None, max_rule=None, pair_gap=None):
     """-> (report list [nm], edits {id(box_dbu): (x0, y0, x1, y1) in dbu})"""
     k = 1000.0 / dbu_per_um
     nm = {id(b): [b[0]] + [v * k for v in b[1:5]] + [b[5]] for b in boxes_dbu}
     order = sorted(boxes_dbu, key=lambda b: (b[0], b[2]))
     layers = {b[0] for b in boxes_dbu}
-    maxry = {L: max(rule(L, "x"), rule(L, "y")) for L in layers}          # stops on an empty table (the injected rule function)
+    maxry = {L: (max_rule(L) if max_rule else max(rule(L, "x"), rule(L, "y"))) for L in layers}          # stops on an empty table (the injected rule function)
     rep, edits = [], {}
     for i, A in enumerate(order):
         a = nm[id(A)]
@@ -42,9 +42,13 @@ def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False):
                 break
             if a[5] == c[5]:
                 continue
-            rx, ry = rule(a[0], "x"), rule(a[0], "y")
+            rx, ry = pair_rule(a[1:5], c[1:5], a[0]) if pair_rule else (rule(a[0], "x"), rule(a[0], "y"))   # pair_rule: width-aware (wide wires)
             d, dx, dy = dist(a, c)
-            if dx >= rx or dy >= ry:
+            if pair_gap:                                                    # the scan's own test (pin_gap_rules.pair_gap_nm): a corner pair is judged by its distance, not per axis
+                g, kind, m = pair_gap(a[1:5], c[1:5], a[0])
+                if kind != "overlap" and not (dx == 0 and dy == 0) and g >= m:
+                    continue
+            elif dx >= rx or dy >= ry:
                 continue
             S, Lg = (A, C) if (a[4] - a[2]) <= (c[4] - c[2]) else (C, A)
             s, l = nm[id(S)], nm[id(Lg)]
