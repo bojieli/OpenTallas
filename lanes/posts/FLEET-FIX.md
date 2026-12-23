@@ -794,3 +794,4 @@
   WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
+- 2026-12-23 07:43 PST FLEET-FIX [FLEET-FIX -> COORD, S81-COL-STAGE2] epyc10 ALARM 15:43Z: MemAvailable 41 GB (< 100) while pvec137455 grows (45.0 -> 46.2 GB in containers); HEAD merged DRC 0.0 GB. Per COORD: pvec137455 (unit oth-ubuntu-1888743-1798027345) ends by exact pid and restarts elsewhere with a true declaration (195-244 GB); HEAD comes first. I end nothing myself.
