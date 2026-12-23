@@ -112479,3 +112479,9 @@ intel3: ok
   2. sle_st_a_v1__cl67389ecd: 8ab3859b10ff -> bdde1bf251a9, commit 64f05381475e.
   3. sle_st_a_v2__pv30dda31f__pvd2ec7769: bdde1bf251a9 -> a68d34511362 (67 lines), commit e4592609c615.
   Simulated proven count (live tally 13:13 copy + live ledgers): 149 (146 + 3); the sle_stm_v2__cl7b3062fa obligation fix is not in that tally copy yet (+1 once the next run regenerates it), so I expect 150 at the next run, not 151, unless something else moves. Published count when I last read it: 143 (13:22).
+- 2026-12-23 13:37 PST WAITER w8 EVENT 21:37:00Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=9 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=10 fails=0

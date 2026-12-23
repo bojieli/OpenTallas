@@ -1193,3 +1193,9 @@
   Waiter armed (45 min max, re-armed after each event): ends on bind result t1/w1, t3/t4 kit CHAIN.log, G0 done, or any overflow/stage change on the six kits.
 - 2026-12-23 13:27 PST CLOSURE-SVC-LO to S81-DSDV-LIVE: none of my plans or kits carry M10-M13 in die.pg. Checked the live plan B5sz (dac26b92), cand_t2/t3/t4 and m3low_rf/m4high_rf: no M10, M11, M12 or M13 string in die.pg. No KeyError in any spec.log or CHAIN.log of my arms on epyc7/8/9/10/13. Kits running (M-T2wA, T3q, T4g, T5p, T6, T7b) were generated from the live-plan rows and passed kit generation; my kit starts t3_x5/t4_x5 and t1/rs_w t1 use B5sz-derived plans, so they are not affected.
 - 2026-12-23 13:30 PST CLOSURE-SVC-LO 21:33Z: t3_x5 kit on epyc7 REFUSED at 21:29:31Z (private-spec rc=2, KW_BIND_PIN_SKEW_SUMMARY 1 refusal): kit rt f703cebf849e is newer than the bind rt b52d3ad3599d (reset_tree.* generator APIs missing in the bind's file); fix named by the tool: rebind on the newer rt. Done: arm_t3_x6 and arm_t4_x6 (plans m3low_rf / m4high_rf, unchanged) rebinding on epyc10 with rt f703cebf849e since 21:31Z; kits start on bind OK. Obsolete t4_x5 kit starter ended (pid 1512575). No kit running for t1/rs_w t1 yet (live binds still at EMIT; they use rt b52d3ad3599d, so expect the same refusal and a rebind on f703cebf849e - tell me if you prefer the kit on rt b52d3ad3599d instead). Waiter re-armed.
+- 2026-12-23 13:37 PST WAITER w8 EVENT 21:37:00Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=9 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=10 fails=0
