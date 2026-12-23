@@ -99994,3 +99994,12 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:24 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 25G; epyc14 99% 93G; epyc9 97% 251G; epyc10 99% 134G; epyc7 97% 273G; intel3100% 0;
 - 2026-12-22 18:25 PST URGENT: epyc8 scratch2 below 40 GB free
+# UNIT-FAIL 2026-12-22 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
