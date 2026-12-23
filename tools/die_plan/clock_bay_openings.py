@@ -25,10 +25,13 @@ OPEN_MARGIN_NM = int(os.environ.get("OT_BAY_OPEN_MARGIN_NM", "0"))
 # DIE-S81 12-22 (a5c tiles t6_5 / t6_6: 271 of 272 die-clock M4-M7 residue rows sit at a die repeater landing, 219 overlap or touch
 # block cover beside the 0.162 x 0.180 um column): the router's landing pad needs the layer's SPACING around the column.  OFF by
 # default (HALO_NM None: output byte-identical); die_trial --bay-halo sets it (and needs --block-metal).  The halo grows ONLY on layers
-# whose real metal the block-metal map covers (block_metal.LAYERS = M4..M9): a halo on M3 or M10+ would open area nothing checks and
+# whose real metal the block-metal map covers (block_metal.LAYERS = M3..M9): a halo on M10+ would open area nothing checks and
 # nothing puts back.  Extend this table together with block_metal.LAYERS.  Values nm, stack13.lef wide-metal spacing: 72 on M4-M7
-# (width >= 25 / 33 nm), 40 on M8 / M9.  M3 (min spacing 18 nm, end-of-line 25), M10-M13 and M14 (not defined in stack13.lef): no halo.
-SPACING_HALO_NM = {"M4": 72, "M5": 72, "M6": 72, "M7": 72, "M8": 40, "M9": 40}
+# (width >= 25 / 33 nm), 40 on M8 / M9.  M3 (DIE-S81 12-23, a5e tile t5_6: 22 M3 Metal Spacing / EOL markers at die repeaters, the
+# column edge touched the blanket M3 OBS; M3 spacing 18 nm, end-of-line 25 within 12.5, end-to-end 31, corner 20): 36 nm, one track.
+# A type whose map has no M3 gets the other layers' halo only (die_trial.halo_for_type), M3 stays an exact column.
+# M10-M13 and M14 (not defined in stack13.lef): no halo.
+SPACING_HALO_NM = {"M3": 36, "M4": 72, "M5": 72, "M6": 72, "M7": 72, "M8": 40, "M9": 40}
 HALO_NM = None
 
 

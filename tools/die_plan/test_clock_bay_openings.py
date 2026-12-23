@@ -143,14 +143,14 @@ def test_halo_grows_columns_by_layer_spacing_and_leaves_the_body(tmp_path):
     finally:
         _halo(False)
     assert got["M1"] == base["M1"] and got["M2"] == base["M2"]
-    for L in ("M4", "M5", "M6", "M7", "M8", "M9"):
+    for L in ("M3", "M4", "M5", "M6", "M7", "M8", "M9"):
         h = O.SPACING_HALO_NM[L]
         assert got[L] == [O.grow(r, h) for r in base[L]], L
-    for L in ("M3", "M10", "M11", "M12", "M13", "M14"):               # no real-metal map there: never widened
+    for L in ("M10", "M11", "M12", "M13", "M14"):               # no real-metal map there: never widened
         assert L not in O.SPACING_HALO_NM and got[L] == base[L], L
     import block_metal as BM
     assert set(O.SPACING_HALO_NM) <= set(BM.LAYERS)                    # the halo never outgrows what the map covers
-    assert O.SPACING_HALO_NM["M5"] == 72 and O.SPACING_HALO_NM["M9"] == 40
+    assert O.SPACING_HALO_NM["M5"] == 72 and O.SPACING_HALO_NM["M9"] == 40 and O.SPACING_HALO_NM["M3"] == 36
 
 
 def test_halo_refuses_a_column_with_real_block_metal_in_the_halo(tmp_path):
@@ -198,10 +198,29 @@ def test_bay_halo_refuses_without_block_metal_and_unverified_kit_does_not_count(
     assert DT.bay_count_policy(True, "PASS") == {} and DT.bay_count_policy(False, "UNVERIFIED") == {}
 
 
+def _write_map(path, layers):
+    import gzip, json
+    with gzip.open(path, "wt") as f:
+        json.dump({"schema": "ot_block_metal/1", "type": "t", "odb": "x", "odb_sha256": "0" * 64, "size_nm": [1000, 1000],
+                   "layers": {L: {"rects": [0, 0, 10, 10]} for L in layers}, "stats": {}}, f)
+
+
+def test_halo_only_on_the_layers_the_map_carries(tmp_path):
+    # DIE-S81 12-23: a map without M3 (a5e maps, M4-M9) keeps an exact M3 column; a map with M3 gets the M3 halo
+    import die_trial as DT
+    table = dict(O.SPACING_HALO_NM)
+    _write_map(tmp_path / "old.bm.json.gz", ("M4", "M5", "M6", "M7", "M8", "M9"))
+    _write_map(tmp_path / "new.bm.json.gz", ("M3", "M4", "M5", "M6", "M7", "M8", "M9"))
+    _write_map(tmp_path / "none.bm.json.gz", ("M10",))
+    assert DT.halo_for_type(table, str(tmp_path), "old") == {L: v for L, v in table.items() if L != "M3"}
+    assert DT.halo_for_type(table, str(tmp_path), "new") == table and DT.halo_for_type(table, str(tmp_path), "new")["M3"] == 36
+    assert DT.halo_for_type(table, str(tmp_path), "none") is None
+
+
 def test_type_without_block_metal_map_gets_no_halo(tmp_path):
     import die_trial as DT
     import block_metal as BM
-    (tmp_path / "t1.bm.json.gz").write_bytes(b"x")
+    _write_map(tmp_path / "t1.bm.json.gz", tuple(O.SPACING_HALO_NM))
     table = dict(O.SPACING_HALO_NM)
     assert DT.halo_for_type(table, str(tmp_path), "t1") == table
     assert DT.halo_for_type(table, str(tmp_path), "t2") is None           # no map: no halo
@@ -231,6 +250,6 @@ def test_grow_clamps_at_zero_and_columns_outside_the_table_never_widen():
     assert O.grow((200, 200, 300, 300), 72) == (128, 128, 372, 372)
     _halo(True)
     try:
-        assert set(O.HALO_NM) == {"M4", "M5", "M6", "M7", "M8", "M9"}
+        assert set(O.HALO_NM) == {"M3", "M4", "M5", "M6", "M7", "M8", "M9"}
     finally:
         _halo(False)

@@ -7503,9 +7503,18 @@ def clock_bay_body_nm():
 
 
 def halo_for_type(halo, block_metal, tn):
-    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked)"""
+    """the halo table for one type: only when its block-metal map exists (else None: exact columns, nothing unchecked), and only
+    on the layers that map carries (DIE-S81 12-23: a map without M3 keeps an exact M3 column; the halo never opens a layer the
+    map cannot check)"""
     import block_metal as BM
-    return halo if (halo and block_metal and BM.find_map(block_metal, tn)) else None
+    if not (halo and block_metal):
+        return None
+    f = BM.find_map(block_metal, tn)
+    if not f:
+        return None
+    have = set(BM.map_layers(BM.load_map(f)))
+    got = {L: v for L, v in halo.items() if L in have}
+    return got or None
 
 
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):

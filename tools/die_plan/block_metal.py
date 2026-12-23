@@ -28,11 +28,12 @@ import time
 from collections import defaultdict
 
 SCHEMA = "ot_block_metal/1"
-LAYERS = ("M4", "M5", "M6", "M7", "M8", "M9")            # layers a die abstract may leave open; M1-M3 are blanket OBS
-ALL_LAYERS = ("M1", "M2", "M3") + LAYERS
+LAYERS = ("M3", "M4", "M5", "M6", "M7", "M8", "M9")        # layers a die abstract may leave open: M3 (DIE-S81 12-23: the bay halo needs real M3) .. M9; M1-M2 are blanket OBS
+ALL_LAYERS = ("M1", "M2") + LAYERS
+CHECK_ONLY = ("M3",)                                       # mapped for the bay halo / cover gate, NOT written as OBS: the stand-in blanket M3 already covers the block (a 2.7M-rect M3 map would bloat every abstract)
 UPPER = ("M10", "M11", "M12", "M13")                      # stack13 layers above M9: map them with --layers when a block routes there
 HORIZ = {"M2", "M4", "M6", "M8", "M10", "M12"}            # preferred directions (M1/M3/M5/M7/M9/M11/M13 vertical)
-PITCH = {"M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80,
+PITCH = {"M3": 36, "M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80,
          "M10": 124, "M11": 124, "M12": 720, "M13": 720}  # nm, track pitch = cross bin (M10-M13: stack13.py STACK13 table, M12/M13 thick pitch 720 nm)
 GAP_NM = 200
 BIG_BINS = 8                                              # a shape wider than this many bins is kept as itself
@@ -222,7 +223,7 @@ def lef_cover(text_or_lines):
 
 
 # ---------------------------------------------------------------------------------------------- abstract truth + gate
-PIN_CLEAR_NM = {"M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40,         # asap7 1x min spacing
+PIN_CLEAR_NM = {"M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40,         # asap7 1x min spacing
                 "M10": 62, "M11": 62, "M12": 360, "M13": 360}                        # stack13.lef SPACING (M10/M11 table min, M12/M13 flat)
 SIZE_TOL_NM = 1
 
@@ -268,7 +269,10 @@ def add_obs(text, m, merge_nm=None, layers=None):
     if size is None:
         raise ValueError("add_obs: abstract has no SIZE")
     check_size(m, size, "add_obs")
+    layers_default = layers is None
     layers = read_layers(m, layers, "add_obs")
+    if layers_default:
+        layers = tuple(L for L in layers if L not in CHECK_ONLY)
     block, st = [], {}
     for L in layers:
         rs = layer_rects(m, L)
