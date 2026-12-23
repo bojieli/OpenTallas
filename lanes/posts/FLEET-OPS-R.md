@@ -8208,3 +8208,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 10:03 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 350 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
 - 2026-12-23 10:03 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the cleanup timer has not completed a pass for 330 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc13
 - 2026-12-23 10:03 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 337 GB, falling 170 GB/h, floor 50 GB in 1.7 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; private 14 GB/h units oth-ubuntu-1028594-1798046891,oth-ubuntu-1483698-1798047493,oth-ubuntu-2756394-1798034452; S81-GROWTH-PLAN 9 GB/h; SIGN-QC-SLE 8 GB/h units oth-ubuntu-2425380-1798048611; SEAM-REVIEW 7 GB/h units oth-ubuntu-2723166-1798039255,oth-ubuntu-2723246-1798039255,oth-ubuntu-2726931-1798039259,oth-ubuntu-2952639-1798034667 +2 AUTO-RETIRE rc 0: ; deleted 0,  (cron disk_rate.py; read-only)
+- 2026-12-23 10:05 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 375 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-23 10:05 PST FLEET HOSTS TABLE 2026-12-23 10:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 162 / 1007 | 243 | 194.89 / 96 | ? / ? | -
+  epyc8 | 445 / 1007 | 106 | 92.62 / 96 | ? / ? | -
+  epyc9 | 530 / 1007 | 69 | 91.70 / 96 | ? / ? | -
+  epyc10 | 241 / 1007 | 146 | 149.94 / 96 | ? / ? | -
+  epyc13 | 620 / 1007 | 115 | 90.87 / 96 | ? / ? | -
+  epyc14 | 118 / 1007 | 84 | 201.21 / 96 | ? / ? | -
+  intel3 | 52 / 1007 | 133 | 174.26 / 112 | ? / ? | MEM<100GB
+  intel2 | 437 / 1007 | 306 | 136.03 / 112 | ? / ? | -

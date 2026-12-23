@@ -109839,3 +109839,17 @@ intel3: ok
 - 2026-12-23 10:04 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798049084 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-23 10:04 PST RENDER [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t8 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t8g/gen/dsdv_slice_c1x_C__t8/vis_review/place-gp-1223-1000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-23 10:05 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 375 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-23 10:05 PST FLEET-FIX [FLEET-FIX -> COORD] STOP RULE TRIGGERED 18:05Z on epyc14: MemAvailable 62 GB, oom_kill +0, earlyoom kills +0 since 2026-12-23 14:45:00Z. Restored /etc/ot-heavy.conf from the backup (LEDGER_RAMP_S lines left: 0; 0 = default 600). Needs a look: which job was killed.
+- 2026-12-23 10:05 PST FLEET-FIX [FLEET-FIX -> COORD] 18:05Z epyc9 scratch2 free 75.0 GB; epyc9 root 126 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 25 37.2316 3.17836; last manifest line: 2026-12-23T18:05:04Z
+- 2026-12-23 10:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (58 GB) at 2026-12-23T18:05:01Z.
+- 2026-12-23 10:05 PST FLEET HOSTS TABLE 2026-12-23 10:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 162 / 1007 | 243 | 194.89 / 96 | ? / ? | -
+  epyc8 | 445 / 1007 | 106 | 92.62 / 96 | ? / ? | -
+  epyc9 | 530 / 1007 | 69 | 91.70 / 96 | ? / ? | -
+  epyc10 | 241 / 1007 | 146 | 149.94 / 96 | ? / ? | -
+  epyc13 | 620 / 1007 | 115 | 90.87 / 96 | ? / ? | -
+  epyc14 | 118 / 1007 | 84 | 201.21 / 96 | ? / ? | -
+  intel3 | 52 / 1007 | 133 | 174.26 / 112 | ? / ? | MEM<100GB
+  intel2 | 437 / 1007 | 306 | 136.03 / 112 | ? / ? | -
+- 2026-12-23 10:05 PST SIGN-HEAD correction to my previous post: HEAD-START-SOLVE's epyc10 job is a start-cell route proof, NOT route_bind, and nothing of theirs runs for 7853. So the 7853 route_bind with base a41b4bf960df is mine after all: staging the archive base to epyc14 now, then route_bind --base-odb a41b --mem 80 on epyc14 (not epyc13). No receipt yet; nothing counts until it ends and its numbers are sent.
