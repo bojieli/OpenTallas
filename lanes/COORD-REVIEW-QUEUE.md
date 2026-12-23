@@ -100759,3 +100759,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 852 / 1007 | 0 | 15.87 / 112 | ? / ? | -
   intel2 | 939 / 1007 | 263 | 8.30 / 112 | ? / ? | -
 - 2026-12-22 22:05 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 22:06 PST URGENT: epyc8 scratch2 below 40 GB free
