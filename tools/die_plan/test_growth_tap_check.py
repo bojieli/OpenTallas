@@ -35,17 +35,48 @@ class Measure(unittest.TestCase):
 
 
 class Verdict(unittest.TestCase):
-    def test_equal_is_ok_worse_fails_each_number(self):
-        b = G.measure(TAPS, SINKS, 10, 50.0)
-        self.assertEqual(G.verdict(b, b, ["a", "b", "c"], ["a", "b", "c"]), [])
-        w = dict(b, beyond=1); self.assertTrue(G.verdict(b, w, ["a", "b", "c"], ["a", "b", "c"]))
-        w = dict(b, over_cap=1); self.assertTrue(G.verdict(b, w, ["a", "b", "c"], ["a", "b", "c"]))
-        w = dict(b, loads=[0.0, 1.0, 2.0]); self.assertTrue(G.verdict(b, w, ["a", "b", "c"], ["a", "b", "c"]))
+    NAMES = ["a", "b", "c"]
 
-    def test_appended_empty_taps_do_not_count(self):
-        b = G.measure(TAPS, SINKS, 10, 50.0)
+    def m(self, **kw):
+        b = G.measure(TAPS, SINKS, 10, 50.0); b.update(kw); return b
+
+    def test_equal_is_clean(self):
+        b = self.m(); self.assertEqual(G.verdict(b, b, self.NAMES, self.NAMES), ([], []))
+
+    def test_beyond_rise_over_one_percent_stops_below_it_warns(self):
+        b = self.m(total_w=1000.0, beyond_w=0.0, beyond=0, maxd=10.0)
+        stops, warns = G.verdict(b, dict(b, beyond_w=11.0, beyond=11), self.NAMES, self.NAMES); self.assertTrue(stops)
+        stops, warns = G.verdict(b, dict(b, beyond_w=10.0, beyond=10), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)   # exactly 1% is not over it
+
+    def test_max_distance_over_one_and_a_half_times_the_base_stops(self):
+        b = self.m(total_w=1000.0, maxd=10.0)
+        self.assertTrue(G.verdict(b, dict(b, maxd=15.5), self.NAMES, self.NAMES)[0])
+        self.assertEqual(G.verdict(b, dict(b, maxd=14.9), self.NAMES, self.NAMES)[0], [])
+
+    def test_over_cap_excess_stops_only_over_one_percent_count_rise_warns(self):
+        b = self.m(total_w=1000.0, over_excess=0.0, over_cap=0)
+        self.assertTrue(G.verdict(b, dict(b, over_excess=20.0, over_cap=2), self.NAMES, self.NAMES)[0])
+        stops, warns = G.verdict(b, dict(b, over_excess=5.0, over_cap=1), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)
+
+    def test_empty_taps_are_advisory_and_appended_ones_do_not_count(self):
+        b = self.m()
+        stops, warns = G.verdict(b, dict(b, loads=[0.0, 1.0, 2.0]), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)
         g = dict(b, loads=b["loads"] + [0.0, 0.0])
-        self.assertEqual(G.verdict(b, g, ["a", "b", "c"], ["a", "b", "c", "n1", "n2"]), [])
+        self.assertEqual(G.verdict(b, g, self.NAMES, self.NAMES + ["n1", "n2"]), ([], []))
+
+
+class Majority(unittest.TestCase):
+    def test_common_translation_share(self):
+        tb = [("t%d" % i, float(i), 0.0) for i in range(10)]
+        tg = [(n, x, y + 5.0) for n, x, y in tb]
+        self.assertEqual(G.majority_shift(tb, tg), ((0.0, 5.0), 1.0))
+        tg2 = [(n, x, y + (5.0 if i < 3 else 0.0)) for i, (n, x, y) in enumerate(tb)]
+        d, share = G.majority_shift(tb, tg2); self.assertEqual(d, (0.0, 5.0)); self.assertAlmostEqual(share, 0.3)
+        self.assertEqual(G.majority_shift(tb, tb), ((0.0, 0.0), 0.0))
+
+    def test_new_and_missing_names_are_ignored(self):
+        tb = [("a", 0.0, 0.0), ("b", 1.0, 0.0)]; tg = [("a", 0.0, 7.0), ("n", 5.0, 5.0)]
+        self.assertEqual(G.majority_shift(tb, tg), ((0.0, 7.0), 1.0))
 
 
 class Shift(unittest.TestCase):

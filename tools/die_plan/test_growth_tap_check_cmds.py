@@ -29,10 +29,16 @@ class Check(unittest.TestCase):
         rc, out = check(([("clk", 0.0, 0.0)], sinks, ""), ([("clk", 1000.0, 0.0)], sinks, ""), bf_base="x", bf_grown="y")
         self.assertEqual(rc, 1); self.assertIn("FAIL", out)
 
-    def test_bins_unchanged_while_taps_moved_fails_even_if_numbers_equal(self):
+    def test_bins_unchanged_while_most_taps_moved_together_stops_even_if_numbers_equal(self):
         sinks = [(10.0, 0.0, 1.0)]
         rc, out = check(([("clk", 0.0, 0.0)], sinks, ""), ([("clk", 5.0, 0.0)], sinks, ""))
         self.assertEqual(rc, 1); self.assertIn("bins did not move", out)
+
+    def test_variant_s_only_a_few_taps_moved_passes_with_a_warning(self):         # COORD: individual taps moving is not the bins fault
+        taps = [("t%d" % i, 100.0 * i, 0.0) for i in range(10)]; sinks = [(100.0 * i + 50.0, 0.0, 1.0) for i in range(10)]
+        grown = [(n, x, y + (5.0 if i == 0 else 0.0)) for i, (n, x, y) in enumerate(taps)]
+        rc, out = check((taps, sinks, ""), (grown, sinks, ""))
+        self.assertEqual(rc, 0); self.assertIn("WARN", out)
 
     def test_moved_bins_with_moved_taps_pass(self):
         sinks = [(10.0, 0.0, 1.0)]

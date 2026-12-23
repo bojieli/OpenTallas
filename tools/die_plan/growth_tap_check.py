@@ -23,7 +23,7 @@ def measure(taps_xy, sinks, cap, radius):
     S = np.array([(s[0], s[1]) for s in sinks], float).reshape(-1, 2)
     W = np.array([s[2] if len(s) > 2 else 1.0 for s in sinks], float)
     if len(T) == 0:
-        return dict(sinks=len(S), beyond=len(S), beyond_w=float(W.sum()), over_cap=0, empty=0, taps=0, loads=[])
+        return dict(sinks=len(S), beyond=len(S), beyond_w=float(W.sum()), over_cap=0, over_excess=0.0, empty=0, taps=0, loads=[], maxd=float("inf"), total_w=float(W.sum()))
     nearest = np.zeros(len(S), int); dist = np.full(len(S), np.inf)
     for i in range(0, len(T), 128):
         t = T[i:i + 128]
@@ -33,19 +33,48 @@ def measure(taps_xy, sinks, cap, radius):
         nearest[better] = j[better] + i; dist[better] = dj[better]
     load = np.bincount(nearest, weights=W, minlength=len(T)) if len(S) else np.zeros(len(T))
     return dict(sinks=len(S), beyond=int((dist > radius + 1e-6).sum()), beyond_w=float(W[dist > radius + 1e-6].sum()),
-                over_cap=int((load > cap).sum()), empty=int((load == 0).sum()), taps=len(T), loads=load.tolist())
+                over_cap=int((load > cap).sum()), over_excess=float(np.maximum(load - cap, 0).sum()), empty=int((load == 0).sum()), taps=len(T),
+                loads=load.tolist(), maxd=float(dist.max()) if len(S) else 0.0, total_w=float(W.sum()))
+
+
+STOP_FRAC = 0.01      # COORD 12-23: stop when beyond-radius / over-cap sinks exceed the base by more than 1% of all sinks ...
+STOP_MAXD = 1.5       # ... or the largest sink-to-tap distance exceeds 1.5 x the base's
 
 
 def verdict(base, grown, base_names, grown_names):
-    """-> (fail reasons []). Empty taps are compared over the taps that exist in the base plan (appended taps carry no sink yet)."""
-    out = []
-    if grown["beyond"] > base["beyond"]: out.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']}")
-    if grown["over_cap"] > base["over_cap"]: out.append(f"taps over cap {base['over_cap']} -> {grown['over_cap']}")
+    """-> (stops, warnings). Stops: beyond-radius sinks or over-cap excess above the base by > 1% of all sinks, max distance > 1.5 x base.
+    Warnings: any smaller rise of those, and every rise of empty taps (advisory, counted over the taps that exist in the base)."""
+    stops, warns = [], []
+    tot = max(grown.get("total_w", grown["sinks"]), 1.0)
+    d_beyond = grown.get("beyond_w", grown["beyond"]) - base.get("beyond_w", base["beyond"])
+    if d_beyond > STOP_FRAC * tot or (base.get("maxd", 0) and grown.get("maxd", 0) > STOP_MAXD * base["maxd"]):
+        stops.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']} (+{d_beyond:g} of {tot:g}), max distance {base.get('maxd', 0):.1f} -> {grown.get('maxd', 0):.1f}")
+    elif grown["beyond"] > base["beyond"]:
+        warns.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']}")
+    d_cap = grown.get("over_excess", 0.0) - base.get("over_excess", 0.0)
+    if d_cap > STOP_FRAC * tot:
+        stops.append(f"over-cap excess {base.get('over_excess', 0):g} -> {grown.get('over_excess', 0):g} (+{d_cap:g} of {tot:g})")
+    elif grown["over_cap"] > base["over_cap"]:
+        warns.append(f"taps over cap {base['over_cap']} -> {grown['over_cap']}")
     old = set(base_names)
     e0 = sum(1 for n, l in zip(base_names, base["loads"]) if l == 0)
     e1 = sum(1 for n, l in zip(grown_names, grown["loads"]) if l == 0 and n in old)
-    if e1 > e0: out.append(f"empty taps (base names) {e0} -> {e1}")
-    return out
+    if e1 > e0: warns.append(f"empty taps (base names) {e0} -> {e1}")
+    return stops, warns
+
+
+def majority_shift(tb, tg, tol=1e-3):
+    """tb, tg [(name, x, y)] -> ((dx, dy), share): the most common NONZERO translation of the taps that exist in both, and the share of common
+    taps that moved by it. (0, 0) with share 0 when nothing moved."""
+    gm = {n: (x, y) for n, x, y in tg}; cnt = {}; common = 0
+    for n, x, y in tb:
+        if n not in gm: continue
+        common += 1
+        d = (round((gm[n][0] - x) / tol) * tol, round((gm[n][1] - y) / tol) * tol)
+        if abs(d[0]) > tol or abs(d[1]) > tol: cnt[d] = cnt.get(d, 0) + 1
+    if not cnt: return (0.0, 0.0), 0.0
+    d, k = max(cnt.items(), key=lambda kv: kv[1])
+    return d, k / max(common, 1)
 
 
 def shift_rows(rows, sx, sy):
@@ -96,16 +125,18 @@ def cmd_check(args):
             print(f"UNCHECKED {tn}: {nb or ng}"); bad += 1; continue
         ck = PG.types[tn].get("clock", {}); radius = float(ck.get("tap_radius_um", 200.0)); cap = int(ck.get("tap_max_sinks", 1500))
         mb = measure([(x, y) for _, x, y in tb], sb, cap, radius); mg = measure([(x, y) for _, x, y in tg], sg, cap, radius)
-        why = verdict(mb, mg, [n for n, _, _ in tb], [n for n, _, _ in tg])
+        stops, warns = verdict(mb, mg, [n for n, _, _ in tb], [n for n, _, _ in tg])
         bf, gf = PB.types[tn]["clock"].get("sink_bins_file"), PG.types[tn]["clock"].get("sink_bins_file")
-        moved = [(a, b) for (a, b) in zip(tb, tg) if a[0] == b[0] and (abs(a[1] - b[1]) > 1e-6 or abs(a[2] - b[2]) > 1e-6)]
-        if bf and bf == gf and moved:
-            why.append(f"sink_bins_file {bf} unchanged while {len(moved)} taps moved (bins did not move with the taps)")
-        status = "FAIL" if why else "OK"
+        (mdx, mdy), share = majority_shift(tb, tg)
+        if bf and bf == gf and share > 0.5:                      # taps moved by one common translation, the bins file did not (KV pv_v1n)
+            stops.append(f"sink_bins_file {bf} unchanged while {share:.0%} of the taps moved by ({mdx:g}, {mdy:g}) (bins did not move with the taps)")
+        elif bf and bf == gf and share > 0:
+            warns.append(f"{share:.0%} of the taps moved by ({mdx:g}, {mdy:g}); sink_bins_file unchanged")
+        status = "FAIL" if stops else ("WARN" if warns else "OK")
         print(f"{status} {tn} radius={radius} cap={cap} base: sinks={mb['sinks']} beyond={mb['beyond']} over_cap={mb['over_cap']} empty={mb['empty']}/{mb['taps']}"
               f" | grown: sinks={mg['sinks']} beyond={mg['beyond']} over_cap={mg['over_cap']} empty={mg['empty']}/{mg['taps']}"
-              + (f" | {'; '.join(why)}" if why else "") + (f" [{nb}{ng}]" if nb or ng else ""))
-        bad += bool(why)
+              + (f" | STOP: {'; '.join(stops)}" if stops else "") + (f" | warn: {'; '.join(warns)}" if warns else "") + (f" [{nb}{ng}]" if nb or ng else ""))
+        bad += bool(stops)
     return 1 if bad else 0
 
 
