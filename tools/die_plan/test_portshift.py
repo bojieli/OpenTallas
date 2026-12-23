@@ -78,3 +78,47 @@ def test_exit_code(tmp_path):
     n["ports"][1]["window_um"][0] += 8.64
     b.write_text(json.dumps(n))
     assert PS.main(["x", str(a), str(b)]) == 1
+
+
+def test_window_gained_or_lost_is_found():
+    n = moved()
+    del n["ports"][0]["window_um"]
+    assert [b["id"] for b in PS.compare(plan(), n)["unexplained"]] == ["ab"]
+    n2 = moved()
+    n2["ports"][2]["window_um"] = [1.0, 2.0]            # 'nowin' gains a window
+    r = PS.compare(plan(), n2)
+    assert [b["id"] for b in r["unexplained"]] == ["nowin"] and "gained" in r["unexplained"][0]["why"]
+
+
+def test_face_change_is_found():
+    n = moved()
+    n["ports"][0]["face"] = "W"
+    r = PS.compare(plan(), n)
+    assert [b["id"] for b in r["unexplained"]] == ["ab"] and r["unexplained"][0]["why"] == "face changed"
+
+
+def test_repointed_dst_or_bus_is_found():
+    n = moved()
+    n["ports"][0]["dst"] = dict(part="c")
+    n["ports"][1]["src"] = dict(part="a", bus="other")
+    r = PS.compare(plan(), n)
+    assert sorted(b["id"] for b in r["unexplained"]) == ["ab", "ac"]
+    assert all(b["why"] == "re-pointed" for b in r["unexplained"])
+
+
+def test_structure_changes_accepted_when_intended():
+    n = moved()
+    n["ports"][0]["face"] = "W"
+    n["ports"][1]["dst"] = dict(part="b")
+    r = PS.compare(plan(), n, ["ab", "ac"])
+    assert r["unexplained"] == [] and r["intended"] == 2
+
+
+def test_skipped_count_is_reported(capsys, tmp_path):
+    import json
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text(json.dumps(plan()))
+    b.write_text(json.dumps(moved()))
+    assert PS.compare(plan(), moved())["skipped"] == 1
+    PS.main(["x", str(a), str(b)])
+    assert "skipped (no window on either side) 1" in capsys.readouterr().out
