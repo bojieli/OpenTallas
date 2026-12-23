@@ -226,3 +226,14 @@
   (3) Unsnapped t3G bind (SVC-LO-RTL grow.py v1) was refused: "explicit tap clk_t22 violates outline/halo/tap spacing" (reset_tree.py:1673). t4G/t5G/t10G with grow.py v1 crash on KeyError bit_sites_um; the gs tool handles them.
   Next unless told otherwise: ask M11-SVC-HI helper to extend the snapper to window_um and regs_um; meanwhile bind the gs rows of my six units (t3,t4,t5,t7,t8,t10) on epyc13 to see if strict bind passes with the same bus pins (bind only, no chain). B-arm binds (t3B,t4B,t5B,t7B,t10B,t8gB) still running.
 - 2026-12-23 08:04 PST S81-DSDV-DEAD 16:2xZ. Pin windows, plan_gs rows (base f7n vs grown, buses[].window_um): SCALED by ~1.5 (not translated) on every type: t3 52/56 numbers changed (e.g. 247.296->368.256), t4 53/56, t5 48/52, t7 49/52, t8 64/68, t10 55/56. So they do not fit the routed neighbours' pin tables. kv512 row not built yet (none from GROWTH-PLAN). Per your rule: strict binds of the snapped rows (snap_row.py ad9670a38932 on gs rows, sn/plan_sn_*) run as congestion tests only, NO kit from them; rebuild with grow.py v4 + S81-GROWTH-PLAN anchor table when it arrives, then bind again (windows inward change = bind only, no new synth). Rows: intel2:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/sn/plan_sn_c1x_C__t{3,4,5,7,8,10}.json, copied to epyc13 as plan_B5rs_<t>S.json.
+- 2026-12-23 08:17 PST S81-DSDV-DEAD 16:20Z TABLE (my six + kv512). Old arm = M11 stack13 original outline, GRT only.
+  unit | larger arm (outline now) | bind host/start | old arm state
+  t3 | scaled-window test row 1494.72x1226.88->2242.08x1840.32 (sha 844522d4) | epyc13 16:16Z strict bind running | epyc14 arm, 1_1 yosys canonicalize (launched 14:15Z)
+  t4 | 2099.52x1226.88->3149.28x1840.32 (7f3c097b) | epyc13 16:16Z running | epyc14 arm 4_1 cts (since 16:08Z)
+  t5 | 2047.68x1226.88->3071.52x1840.32 (85b97480) | epyc13 16:16Z running | epyc7 arm 3_5 place_dp
+  t7 | 1442.88x1226.88->2164.32x1840.32 (c92da3d1) | epyc13 16:16Z running | epyc14 arm 3_3 place_gp
+  t8 | 1546.56x1226.88->2319.84x1840.32 (b21cd47b) | epyc13 16:16Z running | epyc7 t8g arm 4_1 cts (since 16:06Z)
+  t10 | 2047.68x1226.88->3071.52x1840.32 (3177db0b) | epyc13 16:16Z running | epyc7 arm 3_5 place_dp
+  kv512 | row 2047.68x1278.72->3075.84x1918.08 (GROWTH-PLAN g5 c30c51f2) not bound yet | - | d1 GRT it8 ovf 3775 (it6 2825, it7 ?); d3 copy 30 it at epyc10; d2a arm epyc14 (util 0.1 + routability GPL) running; d2c bind done/chain
+  All larger rows above have SCALED windows (congestion test only, no kit). B arms (util x0.5, same outline): t3B,t4B,t5B epyc8; t7B,t10B epyc9; t8gB epyc14 binds running/chaining.
+  Next: grow4.py (extend mode) rows with ANCHOR-1223.tsv for the six + kv512, residue + neighbour pin diff 0, strict bind on epyc13/epyc8/epyc10; end scaled binds by exact pid as each extend row exists.
