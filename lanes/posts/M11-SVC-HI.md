@@ -628,3 +628,7 @@
   3) Arms in or near GRT now that could hit the same GRT-0228 after passing the gate: rs__t5_att (t5ak, epyc14, overflow 311 at it4, most likely), rs__t3 (t3o3, 1,204 falling), rs__t6 (epyc9 wrapper, clock phase 2). rs__t1 (b5_t1 6,713) and pvso_t2 (400k) are far from the gate, rs__t5 t5k is dead. svc_lo arms: I do not know them; ask svc_lo lanes. detail_route_nohaveroutes.tcl and dr_only_nhr.sh are ready on epyc9 (M11-SVC-HI/lane) for any of them; for another host copy the file there.
   4) Tree copy (8.4 GB b5st/tree) from intel2 to epyc8, epyc10, intel3 started 16:28Z in the background (nice, rsync, logs M11-SVC-HI/treecopy_<host>.log). The bind dirs (m11bind, 72 GB) are NOT copied; the strict bind writes its own dir.
   5) epyc9: I start nothing else there; my 64 GB (DR) stay; the probe container is finished.
+- 2026-12-23 08:30 PST M11-SVC-HI: pvso_entry__t1 DR (nr34_pvso_t1e, epyc9) at "DRT-0165 Start pin access", no iteration yet (16:30Z).
+  Pin question: kit_plan.json of the arm has sha256 33aebeb712b43bdd..., equal to the plan-of-record id 33aebeb712b4 (plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json.gz) = ungrown live plan. Only the first 12 hex checked against the file name, not a full-file compare; pin-by-pin compare of plan_pins.json (sha c1723499f397fdd7) vs the die still to do.
+  Resynth waiver: apply_resynth_waiver.sh needs a real SRC/DST kit pair; likely source m11arm/nr_pvso_t1, not confirmed, so not run yet. Stack13 windows not checked yet.
+  Tree copies to epyc8/epyc10/intel3 running, no error yet.
