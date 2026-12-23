@@ -109,6 +109,21 @@ class StandIns(unittest.TestCase):
 
     def raws(self, out): return [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
 
+    def test_a_stand_ins_parent_is_never_a_ported_relay(self):
+        raw = plan_s(("rst_rl_9", 3, (650.0, 0.0)))
+        kw = dict(standins=True, reach=500.0, outline=(1000.0, 1000.0), clear=8.64, boxes=())
+        out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT, **kw)             # control: rst_rl_1 (depth 2, 450 um) is the parent
+        self.assertIsNone(err); self.assertEqual(out["partition_types"]["T"]["reset"]["extra_relays"][-1]["parent"], "rst_rl_1")
+        out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=lambda tr: {"rst_rl_1"}, **kw)
+        self.assertIsNone(err)
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertNotIn("rst_rl_1", [r["parent"] for r in rows]); self.assertEqual(rows[0]["parent"], "rst_rl_0")     # a chain from depth 1 instead
+
+    def test_a_relay_of_the_old_name_and_site_but_another_depth_is_not_kept(self):
+        out, table, err = self.run_(plan_s(("rst_rl_2", 4, (300.0, 0.0))))                         # the tree's rst_rl_2 now has depth 3
+        self.assertIsNone(err); self.assertEqual(table[0]["kind"], "standin"); self.assertEqual(table[0]["new_depth"], 4)
+        self.assertNotEqual(self.raws(out), ["rst_rl_2"])
+
     def test_standing_relay_is_kept_and_no_row_is_added(self):
         out, table, err = self.run_(plan_s(("rst_rl_2", 3, (300.0, 0.0))))
         self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["kept"]); self.assertNotIn("extra_relays", out["partition_types"]["T"].get("reset", {}))
