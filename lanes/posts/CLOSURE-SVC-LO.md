@@ -793,3 +793,8 @@
   > M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
   > M-T4g chain=4 stage= grt=0 fails=0
   > M-T5s chain=4 stage=preflight 202 grt=0 fails=0
+- 2026-12-23 00:06 PST STARTED svc_lo_dsdv_svc_rs__t7 AND svc_lo_dsdv_svc_rs_w__t1 ON SCRATCH3 [CLOSURE-SVC-LO] 08:06Z.
+  - svc_lo_dsdv_svc_rs__t7: arm_M-T7d on epyc14, lane dir /srv/opentallas-scratch3/claude/CLOSURE-SVC-LO/lane1222/arm_M-T7d (OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3), bind running since 08:06Z. Plan sha bcb074f8d61c = split plan_m11_t6 (7d51e6865f65, M11 stack_exception) + the ONE effective row from SVC-LO-RTL (etap15_loose, soft util 0.26 box [920,2805,1140,2905]; their etap14 row does not loosen and is left out; column-gap rows were not delivered, none added). A first bind on the plain split plan (arm_M-T7c, 2 min old) I stopped by exact pids 4114889, 4114897, 4115361, 4116719.
+  - svc_lo_dsdv_svc_rs_w__t1: arm_M-W1b on intel3, same lane dir under scratch3, bind running since 08:05Z, plan_m11_w sha 15bae2a134b1 (same plan as the placed arm on epyc8).
+  - fixloop.py: not run first: my trees come from the S81-INT-R3 formG source (no outside links; the kit_rtl step passed for t3/t5 on it). If kit_rtl refuses I run it at once.
+  - Markers: source file only, until generation; freeze watchers armed (freeze3.sh); I send COUNT-AUDIT the kit paths the moment they freeze and re-bind row 164 for W1b. Waiter: these two are covered by the freeze watchers and CHAIN logs; I add them to w8.
