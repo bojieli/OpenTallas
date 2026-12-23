@@ -244,3 +244,4 @@
   4) M11 copy: kit k5m11 on epyc7 (k5 kit + k5 results through 4_cts, config.mk only MAX_ROUTING_LAYER M9->M11, DO_NOT_COUNT kept; k5 and k6 configs differ only in that line and FIRM_RESIZE_FREEZE). Copy still running; then grt goal (M11 global route of k5's 4_cts) as the guide test.
   5) k9 detail route: it continues in its own container on epyc13 (job oth-ubuntu-612060-1798053134, cap 52 GiB, now 33.2 GiB, no second launch, no queue; same container does detail route). Memory need ESTIMATE: k5's detail route ~39 GiB, peak unknown, M11 may be higher: tight against 52. Disk: epyc13 63 GB free; k9 kit 4.1 GB now, detail route adds ~1-3 GB (k5 whole run dir 5 GB) -> need <= 8 GB total. If the DRT is OOM-killed, rerun from 5_1 with --mem 90 on a larger host. k9 log silent since 20:13Z (~76 min), stack read at 2 h = 22:13Z.
   k5: iteration 16 at 471 (was 542 at iteration 15, 472 at 15 end), still gaining, endk5 waits.
+
