@@ -11,7 +11,10 @@ Pure geometry core (no plan needed): to_anchored / from_anchored.  CLI needs the
 """
 import csv, json, os, sys
 
-BODY = (1.62, 0.27)          # die clock cell box (um), same as clock_bay_legal.BODY
+try:                          # one definition of the die clock cell box: clock_bay_legal.BODY (the pure core runs without the plan tools)
+    from clock_bay_legal import BODY
+except ImportError:
+    BODY = (1.62, 0.27)
 
 
 def to_anchored(u, v, W, H, xface, yface, body=BODY):
@@ -72,16 +75,23 @@ def decode(P, parts, anchor, rows):
         cand = [n for n, p in P.parts.items() if p["type"] == t]
         if not cand:
             out.append(dict(r, status="TYPE_NOT_IN_PLAN")); continue
-        n = r["part"] if r["part"] in cand else cand[0]
+        renamed = r["part"] not in cand
+        if renamed and len(cand) != 1:
+            out.append(dict(r, status="PART_AMBIGUOUS", candidates=sorted(cand))); continue   # never pick "the first instance" silently
+        n = cand[0] if renamed else r["part"]
         W, H = P.types[t]["outline_um"]; an = anchor.get(t, {})
-        xf = an.get("x") if an.get("x") in ("W", "E") else r["xface"]
-        yf = an.get("y") if an.get("y") in ("S", "N") else r["yface"]
+        xf = an.get("x") if an.get("x") in ("W", "E") else "W"
+        yf = an.get("y") if an.get("y") in ("S", "N") else "S"
+        if (xf, yf) != (r["xface"], r["yface"]):
+            # the anchored face of this type changed between encode and decode: the stored distances measure from another face,
+            # so no position is given (a silent shift of a whole type width/height otherwise)
+            out.append(dict(r, status="FACE_CHANGED", encoded_faces=[r["xface"], r["yface"]], new_faces=[xf, yf])); continue
         u, v = from_anchored(r["a"], r["b"], W, H, xf, yf)
         inside = u >= -1e-9 and v >= -1e-9 and u + BODY[0] <= W + 1e-9 and v + BODY[1] <= H + 1e-9
         dx, dy = parts.to_die_ll(n, u, v)
         out.append(dict(r, new_part=n, new_outline=[W, H], new_uv=[u, v], new_die_xy=[dx, dy],
                         shift_um=[round(dx - r["die_xy"][0], 3), round(dy - r["die_xy"][1], 3)], inside=inside,
-                        status="OK" if inside else "OUTSIDE_OUTLINE"))
+                        status=("OUTSIDE_OUTLINE" if not inside else "PART_RENAMED" if renamed else "OK")))
     return out
 
 

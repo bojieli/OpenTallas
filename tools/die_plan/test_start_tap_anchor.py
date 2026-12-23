@@ -92,5 +92,43 @@ class EncodeDecode(unittest.TestCase):
         self.assertEqual(gap["note"], "no partition")
 
 
+class Guards(unittest.TestCase):
+    def _rows(self, face):
+        P0, parts0 = fake_plan(W, H), FakeParts((0.0, 0.0))
+        return A.encode(P0, parts0, {"T": dict(x=face, y="S")}, [dict(site_xy_um=[900.0, 40.0], edges=[])])
+
+    def test_changed_anchor_face_gives_no_position(self):
+        rows = self._rows("E")
+        P1, parts1 = fake_plan(W + 600.0, H), FakeParts((0.0, 0.0))
+        res = A.decode(P1, parts1, {"T": dict(x="W", y="S")}, rows)[0]      # table now says W: a silent shift of a type width otherwise
+        self.assertEqual(res["status"], "FACE_CHANGED")
+        self.assertNotIn("new_die_xy", res)
+        self.assertEqual(res["encoded_faces"], ["E", "S"]); self.assertEqual(res["new_faces"], ["W", "S"])
+        same = A.decode(P1, parts1, {"T": dict(x="E", y="S")}, rows)[0]
+        self.assertEqual(same["status"], "OK")
+
+    def test_conflict_in_the_new_table_is_a_face_change_for_an_encoded_E_face(self):
+        rows = self._rows("E")
+        res = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="CONFLICT", y="S")}, rows)[0]
+        self.assertEqual(res["status"], "FACE_CHANGED")
+
+    def test_missing_partition_is_flagged_never_silently_the_first_instance(self):
+        rows = self._rows("W")
+        two = types.SimpleNamespace(parts={"q1": {"type": "T"}, "q2": {"type": "T"}}, types={"T": {"outline_um": [W, H]}})
+        amb = A.decode(two, FakeParts((0.0, 0.0)), {"T": dict(x="W", y="S")}, rows)[0]
+        self.assertEqual(amb["status"], "PART_AMBIGUOUS"); self.assertEqual(amb["candidates"], ["q1", "q2"])
+        self.assertNotIn("new_die_xy", amb)
+        one = types.SimpleNamespace(parts={"q1": {"type": "T"}}, types={"T": {"outline_um": [W, H]}})
+        ren = A.decode(one, FakeParts((0.0, 0.0)), {"T": dict(x="W", y="S")}, rows)[0]
+        self.assertEqual(ren["status"], "PART_RENAMED"); self.assertEqual(ren["new_part"], "q1")
+
+    def test_body_is_the_clock_bay_legal_body(self):
+        try:
+            import clock_bay_legal as BL
+        except ImportError:
+            self.skipTest("clock_bay_legal needs the plan tools")
+        self.assertEqual(A.BODY, BL.BODY)
+
+
 if __name__ == "__main__":
     unittest.main()
