@@ -109712,3 +109712,4 @@ intel3: ok
   4. t9: t9B runs as above; OUTLINE-FIT's grown row stays theirs.
   Also: killed my stale ot-run client pid 3573247 on epyc14 (armb_kv512d1 vis_review, would never admit).
 - 2026-12-23 09:53 PST DIED [S81-DSDV-LIVE] ot-run oth-ubuntu-3136126-1798048369 on mighty-parakeet: rc=1 after 34 s, ended 17:53:19, log /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/lp_pp/ot.log, cmd: --mem 40 --threads 4 --disk 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/lp_pp -- bash /srv/opentallas | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./ot.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3136126-1798048369 after 2 s; job log tail: ./ot.log: ot-run: epyc13 admits 444 GB (avail 607, reserve 0, fresh 0, peak 301.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 99/96 running 22 disk 122 GB ./ot.log: ot-run: -> epyc13 ./ot.log: ot-run: rt pinned for this unit: OT_TOOLSTA
+- OPS-LANE 09:54 PST trend: intel3 scratch2 137887 MB.
