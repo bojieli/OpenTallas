@@ -400,3 +400,20 @@
   - cbx_q10__cl94a12200_h (epyc9 ks3 vs ks897): all SAME/equal incl. core_taps.txt; tap_window 114.8.
   Nothing differs, so the finished timing stays valid; only the record step is repeated with the new signoff.py: coll_n started now (ks897/so, epyc14). coll_ftm, coll_ftc, cl94 record steps follow after their running route_bind/sign-off finish (the running ones use the older signoff.py).
   (Note for the table: the new kits carry no insertion_ps_source field in sdc_lint.json; it appears in the record only, I will read it there.)
+- 2026-12-23 06:03 PST SIGN-QC-REST p75 (coll_ftm / coll_n constraint copies, insertion_ps_source) - MEASURED from AGIdock archive
+  
+  coll_ftm constraint.sdc sha in the archive (top-level / inside stage2_kit.tar.gz / 6_final.sdc):
+  - ax_c90d848be9: 68eeb65e1c8a / 68eeb65e1c8a / 8b95c9d539d7
+  - ax_21c66bd587: none / 68eeb65e1c8a / 8b95c9d539d7
+  - ax_29627ac424: no constraint, no kit tar / 6_final 2c52c601cc2b
+  - ax_51a0c137d0: no constraint, no kit tar / 6_final e6ec1df155cd
+  - ax_f7e5e165a7 (counted): no constraint, no kit tar / 6_final e6ec1df155cd
+  So only 2 of 5 builds carry a constraint (both 68eeb65e1c8a). The counted build and two others carry none, so "same sha in every build" cannot be shown from the archive. My control (kit with donor c90d848be9 SDC) is still running on epyc13 (ftm_so3); its numbers vs the record (TT +19.61, FF -52.8, internal 0, std values, vclk, forwarded_excluded, lint) are not yet compared. I also have not shown same RTL/plan parameters across the 5 builds. Status: question 3 stays open for coll_ftm until the control finishes and you decide whether 2-of-5 is enough.
+  
+  coll_n constraint.sdc sha:
+  - ax_0a4d29d516 and ax_b1b9e72ec1: kit tar constraint 794ca69894fd (= my kit's dn/constraint.sdc)
+  - ax_35798622b3 (counted), ax_cc0a4dc302, ax_fc5d4e3664: no constraint, no kit tar
+  - coll_n (unsuffixed): 6_final.sdc 65a953699aa8
+  Same picture: 794ca69894fd in 2 of 5 builds, none in the counted folder. Behaviour check already measured: TT sdc -13.14/4 viol, FF sdc -81.52/605 viol, std values, ff_vclk rebind, ff 202.5 equal the record; 340 record numeric fields vs 354 of mine differ only in link stats (not in record) and pair_skew seconds. Whether that is enough for the ruling is your call; question 1 stays for coll_n either way. Pin scan still running.
+  
+  insertion_ps_source: not written at all in the coll_n record. grep count 0 in coll_n/ks897/so/signoff.json (epyc14 /srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_n/ks897/so/) and in ks/so_fg/signoff.json; not in the kit sdc_lint.json either. Only policy.insertion_bound{tt 250.0, ff 202.5, tol 40.0, source=kit sdc_lint.json path} exists. I told TOOLFIX (a11c0463f13e77d92) with the record path.
