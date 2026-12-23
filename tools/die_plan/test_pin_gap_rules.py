@@ -128,3 +128,12 @@ def test_wide_pin_tip_to_tip_needs_72_when_projections_overlap(gap, bad):
 def test_thin_tip_to_tip_stays_40_and_wide_corner_stays_40():
     assert R.violates((0, 0, 32, 432), (0, 432 + 39, 32, 900), "M7") and not R.violates((0, 0, 32, 432), (0, 432 + 40, 32, 900), "M7")
     assert not R.violates((0, 0, 80, 432), (80 + 30, 432 + 30, 112 + 30, 900), "M7")        # corner distance 42.4 >= 40: the width table does not apply
+
+
+def test_pair_min_xy_raises_both_axes_for_a_wide_wire_and_keeps_thin_values():
+    # rx is the side-by-side minimum, ry the tip-to-tip minimum: a wide wire (>= 33 nm on M7) lifts BOTH to the LEF 72 nm
+    wide, thin = (0, 0, 80, 432), (200, 0, 232, 432)
+    assert R.pair_min_xy(wide, thin, "M7") == (72, 72)
+    assert R.pair_min_xy(thin, wide, "M7") == (72, 72)
+    assert R.pair_min_xy(thin, (400, 0, 432, 432), "M7") == (32, 40)      # two thin wires keep the plain directional values
+    assert R.pair_min_xy(wide, thin, "M7", table={"M7": (32, 40)}) == (32, 40)   # a caller-supplied table is never raised
