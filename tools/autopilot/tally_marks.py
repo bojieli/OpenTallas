@@ -842,6 +842,10 @@ def unit_verdicts(lanes):
             if len(f) >= 4 and f[2] in ("EQUIVALENT", "NOT-EQUIVALENT", "UNPROVEN") and f[3].strip()}
 
 
+M11_DEFAULT_UNIT = "*"
+M11_DEFAULT_BASIS = "counted (OWNER 12-23: M11 default)"
+
+
 def m10_m11_exceptions(lanes):
     """lanes/M10-M11-EXCEPTIONS.tsv (unit, layer, reason, owner, counted, die, db_sha12): -> [(unit, die lower-case or '' = any die, layer number, db_sha12 or '' = any
     database)] of the COUNTED exceptions granted at M10 or M11 (OWNER 12-08: signal metal on M10-M11 only by exception; M12-M13 is never excepted).
@@ -859,6 +863,15 @@ def m10_m11_exceptions(lanes):
                 bad.append("%s (fewer than 6 columns)" % f[0].strip())
             continue
         sha12 = f[6].strip() if len(f) > 6 else ""
+        if f[0].strip() == M11_DEFAULT_UNIT:
+            # OWNER 12-23 "up to M11 no longer an exception": ONE wildcard row per die grants M10+M11 to every unit and database of that die; it needs a die,
+            # the layer M11 and the exact basis text, and it never reaches M12+ (granted() caps it at M11)
+            die = f[5].strip().lower()
+            if die in ("", "-") or int(lay) != 11 or not f[4].strip().startswith(M11_DEFAULT_BASIS):
+                bad.append("* (wildcard row needs a die, layer M11 and counted basis %r)" % M11_DEFAULT_BASIS)
+                continue
+            out.append((M11_DEFAULT_UNIT, die, 11, ""))
+            continue
         if sha12 not in ("", "-") and not re.fullmatch(r"[0-9a-f]{12}", sha12):
             bad.append("%s (db_sha12 %r)" % (f[0].strip(), sha12[:20]))
             continue
@@ -879,7 +892,10 @@ def granted(exc, unit, die, sha, lay):
     (an exception at M11 covers M10 too; M12 and above are never granted)"""
     # a row naming no database (blank sha) is the old M10 wildcard; it never grants an M11 record: M11 wire needs a row bound to its database (review of #375: a hand-written
     # counted row with a blank sha at M11 cleared any record of the unit)
-    return any(u == unit and lay <= elay and (not d or d == (die or "").lower()) and ((sh and (sha or "").startswith(sh)) or (not sh and lay <= 10)) for u, d, elay, sh in exc)
+    if lay > 11:
+        return False                                                  # M12 and above are never granted, by any row
+    return any(((u == unit and lay <= elay and (not d or d == (die or "").lower()) and ((sh and (sha or "").startswith(sh)) or (not sh and lay <= 10)))
+                or (u == M11_DEFAULT_UNIT and d and d == (die or "").lower())) for u, d, elay, sh in exc)
 
 
 def old_stack(lanes):
