@@ -2261,6 +2261,26 @@ def drain_free(row, d=None):
     return row.get("disk_gb", row.get("scratch_disk_gb"))
 
 
+def dir_free(h, d=None):
+    """the free GB the drain cap is compared with for a job whose output dir is d on host h: the disk of d, else (a NEW dir) of its nearest existing ancestor, else the
+    best permitted root.  ONE function for ot-run's drain_state and for kit_wave private-spec's --host check (COORD 12-23: private-spec judged scratch2's figure for a job on scratch3)."""
+    row = probe(h, d)[1] if d else None
+    if row is None and d:                                 # a NEW job dir: the disk of its nearest existing ancestor (TOOLFIX 12-23, FLEET-FIX case: a new dir on scratch3 was judged by scratch2)
+        up = d
+        while True:
+            up = os.path.dirname(up.rstrip("/"))
+            if up in ("", "/", "/srv", "/home", "/tmp"):
+                row = None
+                break
+            row = probe(h, up)[1]
+            if row is not None and not row.get("error"):
+                break
+            row = None
+    if row is None:                                       # no --dir, or no ancestor exists on that host: the best permitted root
+        return drain_free(probe(h, None)[1], None)
+    return drain_free(row, d)
+
+
 def drain_state(hosts, d=None):
     """FLOW-OPS-0900 fix 4: (host_drain module or None, {host: (free, cap)}) for the hosts with an admit cap, probed now.
     TOOLFIX 12-23: the figure is the disk of the job's --dir d (was always STATUS_DIR = scratch2: a job on scratch3 with 184 GB was refused for scratch2's 14), and
@@ -2273,21 +2293,7 @@ def drain_state(hosts, d=None):
     cand = [h for h in hosts if HD.cap_of(caps, h)]          # FLOW-OPS-1300: every host has a computed cap (floor + margin) now
 
     def one(h):
-        row = probe(h, d)[1] if d else None
-        if row is None and d:                                 # a NEW job dir: the disk of its nearest existing ancestor (TOOLFIX 12-23, FLEET-FIX case: a new dir on scratch3 was judged by scratch2)
-            up = d
-            while True:
-                up = os.path.dirname(up.rstrip("/"))
-                if up in ("", "/", "/srv", "/home", "/tmp"):
-                    row = None
-                    break
-                row = probe(h, up)[1]
-                if row is not None and not row.get("error"):
-                    break
-                row = None
-        if row is None:                                       # no --dir, or no ancestor exists on that host: the best permitted root
-            return h, drain_free(probe(h, None)[1], None)
-        return h, drain_free(row, d)
+        return h, dir_free(h, d)
     if not cand:
         return HD, {}
     with cf.ThreadPoolExecutor(len(cand)) as ex:

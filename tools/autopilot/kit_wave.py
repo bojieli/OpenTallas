@@ -11066,6 +11066,14 @@ def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
 from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    # P-RUNTIME-MANIFEST 11-27
 
 
+def private_work_dir(root, lane=None, work=None):
+    """the dir a private kit's work dir is created IN: --work as given (then the work dir IS that path), else <root>/private/<lane>; private_spec appends <item>_<stamp>.
+    ONE function for private_spec and for the private-spec --host drain check, so the disk judged is the disk the job writes to (COORD 12-23, #836)"""
+    if work:
+        return work
+    return f"{root}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}"
+
+
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
                  host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
                  prep_dir=None, plan_bundle=True):
@@ -11232,7 +11240,7 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if keys:
         sp["env_ab"] = {"keys": sorted(set(keys)), "why": str(why).strip()}
     stamp = time.strftime("%m%d%H%M%S")
-    sp["work"] = work or f"{sp['root']}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}/{item}_{stamp}"
+    sp["work"] = work or f"{private_work_dir(sp['root'], lane)}/{item}_{stamp}"
     sp["private"] = {"of": f"{die}/{item}", "lane": lane, "created": now_s(), "wave_env": wave["env"],
                      "wave_env_sha": hashlib.sha256(json.dumps(wave["env"], sort_keys=True).encode()).hexdigest()[:16],
                      "wave_gen_args": wave["gen_args"], "wave_plan": wave["plan"], "wave_src": wave["src"], "plan_derived": sorted(derived)}
@@ -12126,6 +12134,45 @@ def probe_through_ab(ab, why, probe_through=False, probe_only=False):
     return ab, why
 
 
+def _output_dir_for_drain(a, cfg, lane=""):
+    """the dir the private kit is created in, from the SAME function private_spec uses (private_work_dir): --work as given, else <root>/private/<lane> with the root spec_for
+    computes for this die/item (work_root/<die>/<event>).  No guess from the environment: lanes that want scratch3 pass --work on scratch3.  '' when unknown."""
+    if getattr(a, "work", None):
+        return str(a.work)
+    root = spec_for(cfg, a.die, a.item, a.host)["root"]
+    return private_work_dir(root, lane or os.environ.get("OT_LANE", ""))
+
+
+def _drain_cleared_by_output_disk(a, cfg, hub, dr):
+    """TOOLFIX 12-23 (COORD, CLOSURE-SVC-LO arm_M-W1b on intel3): private-spec judged --host by ot-run --status = scratch2's free space although the job's work dir is on
+    /srv/opentallas-scratch3.  -> {a.host} when the disk that holds the output dir (ot-run's dir_free: nearest existing ancestor) has room under the SAME admit cap
+    (die caps merged with host_drain's, unchanged); {} otherwise.  Any failure (no dir known, probe error, ot-run not loadable) -> {}: the status verdict stands, as before."""
+    try:
+        d = _output_dir_for_drain(a, cfg, getattr(a, "lane", "") or "")
+        if not d or a.host not in dr:
+            return set()
+        import importlib.machinery, importlib.util
+        real = os.path.realpath(OT_RUN)
+        sys.path.insert(0, os.path.dirname(real))
+        ld = importlib.machinery.SourceFileLoader("ot_run_dirfree", real)
+        sp = importlib.util.spec_from_loader("ot_run_dirfree", ld)
+        m = importlib.util.module_from_spec(sp)
+        ld.exec_module(m)
+        free = m.dir_free(a.host, d)
+        if free is None:
+            return set()
+        HD = _host_drain()
+        allc = dict(HD.load_caps())
+        for h, v in (((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}).items():
+            try:
+                allc[h] = max(int(allc.get(h) or 0), int(v))
+            except (TypeError, ValueError):
+                pass
+        return set() if HD.draining(allc, {a.host: free}) else {a.host}
+    except Exception:
+        return set()
+
+
 def private_spec_cmd(a):
     detach_stdin(getattr(a, "stdin", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -12145,6 +12192,8 @@ def private_spec_cmd(a):
             _dr = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, parse_otrun_status(_p.stdout if _p.returncode == 0 else ""), hub)
         except Exception:
             _dr = set()
+        if a.host in _dr:
+            _dr = _dr - _drain_cleared_by_output_disk(a, cfg, hub, _dr)
         if a.host in _dr:
             print(f"private-spec: --host {a.host} is DRAINING (scratch free under its admit cap, dies.<die>.gen_host_min_free_gb); pick another --host "
                   f"(gen hosts: {', '.join(h for h in gen_hosts(cfg, a.die, a.item) if h not in _dr)})", file=sys.stderr)
