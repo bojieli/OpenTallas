@@ -166,3 +166,4 @@
   22750 1670 823 39 5
   The check counts M4+M6 only (capacity 3938 tracks): guide use is at most 1289 (x 21000) against 3938, bits 2488-2489. M2 is the bulk of the wires, as on br_2. Final numbers from the routed DEF when k5 ends.
 - 2026-12-23 05:32 PST PHY-BRIDGE: k5 detail route at 13:32Z: iteration 0, 90% with 16781 violations (old run at 60%: 13541, ended iteration 0 at 21471; not comparable beyond that). Iteration 0 has taken about 3 h. intel2 disk is 94 GB free, under the 100 GB floor; k5 needs little more but later stages (eng/6 scans) may be refused. No action asked.
+- 2026-12-23 06:33 PST PHY-BRIDGE: k5 detail route 14:32Z: iteration 0 ended at 17975 violations (old unstaggered run 21471); iteration 1 at 30%: 19816 (was falling 25548 > 21766 > 19816). Old run ended iteration 1 at 4940. intel2 disk is back to 273 GB free. Waiter armed again.
