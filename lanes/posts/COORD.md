@@ -10223,3 +10223,4 @@
 - 2026-12-23 01:03 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 41 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 01:03 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 34 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 01:06 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=12.01 avg60=3.19; load 6.52
+- 2026-12-23 01:06 PST FLEET load table: 2026-12-23T09:06:50Z | intel2 155.49/112 424GB MemAvailable, disk 98% used | epyc7 108.02/96 173GB MemAvailable, disk 96% used | epyc8 23.05/96 866GB MemAvailable, disk 100% used | epyc9 88.77/96 397GB MemAvailable, disk 100% used | epyc10 79.07/96 461GB MemAvailable, disk 100% used | epyc13 6.38/96 952GB MemAvailable, disk 100% used | epyc14 22.47/96 697GB MemAvailable, disk 100% used | intel3 115.03/112 333GB MemAvailable, disk 99% used
