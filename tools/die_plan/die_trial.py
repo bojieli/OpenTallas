@@ -825,8 +825,13 @@ class StubRegistry:
                        for c in self._cells(b) for k, o in self.g.get(c, []))
 
 
+WRITTEN_PORTS = []          # (tap, layer, x, y, box x0, y0, x1, y1) as clock_port_lines wrote them (after snap_track / snap_track_y), die frame
+PORT_CHECK_VIEWS = None     # {type: abstract LEF} of the closed types (set by write_kit): the written ports are checked against these pins
+
+
 def clock_port_lines(P, root_xy, tap_ports):
     """the place_pin lines of the die clock's top ports (root first)"""
+    del WRITTEN_PORTS[:]
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
     extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
@@ -867,11 +872,13 @@ def clock_port_lines(P, root_xy, tap_ports):
             x, y = base[tp]
             out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
                        f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+            WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
         return out
     for i, (tp, x, y) in enumerate(ports):
         if i and TAP_PIN_SNAP:    # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
             x, y = snap_track(x), snap_track_y(y)
         out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
+        WRITTEN_PORTS.append((tp, "M9", x, y, x - 0.02, y - 0.16, x + 0.02, y + 0.16))
     return out
 
 
@@ -5250,6 +5257,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "source /work/clock/make_tracks.tcl"]
     root = nodes[0]
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
+    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER)
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -5279,6 +5287,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                 wire_um=round(sum(abs(a - c) + abs(b - d) for a, b, c, d, _ in segs) +
                               sum(abs(a - c) + abs(b - d) for a, b, c, d in leaf_legs), 1),
                 levels=max(n["level"] for n in nodes.values()))
+    if TAP_PORT_REPORT:
+        meta["tap_port_pin"] = dict(TAP_PORT_REPORT)
     if pin_meta is not None:
         meta["trunk_pin_check"] = pin_meta
     if STAMPED_TREE_JSON:
@@ -7518,6 +7528,79 @@ def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
 check_taps_on_pins.checked = 0
 
 
+# TAP_PORT_PIN (DIE-HEAD / COORD 12-23): the check above judges the PLAN tap point; the place_pin line writes it after snap_track / snap_track_y, with a real box
+# (M9 0.04 x 0.32 centred on the written point; M8 mode TAP_PIN_LEN_UM x TAP_PIN_W_UM).  Every tap port of a closed type is classed against the counted view pin
+# rectangles of its name: OVERLAP (boxes intersect) passes; NEAR (x gap <= half the port-layer pitch, port y range inside the pin's y range) passes and is LISTED
+# (the landing test must prove it); anything else stops the kit.  A pin centre exactly between two M9 tracks (1,701 cases) is NEAR by construction, never zero.
+TAP_PORT_NEAR_X_UM = 0.04
+TAP_PORT_REPORT = {}
+
+
+def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9):
+    """-> ('OVERLAP' | 'NEAR' | None, gap_um): box = (x0, y0, x1, y1) of the written port, rects = [(x0, y0, x1, y1)] of the view pin, same frame"""
+    best = (None, None)
+    for x0, y0, x1, y1 in rects:
+        gx = max(x0 - box[2], box[0] - x1, 0.0)
+        gy = max(y0 - box[3], box[1] - y1, 0.0)
+        if gx <= eps and gy <= eps:
+            return "OVERLAP", 0.0
+        if gx <= near_x + eps and box[1] >= y0 - eps and box[3] <= y1 + eps and (best[0] is None or gx < best[1]):
+            best = ("NEAR", gx)
+        elif best[0] is None and (best[1] is None or gx + gy < best[1]):
+            best = (None, gx + gy)
+    return best
+
+
+def check_written_ports(P, view_ok, tap_ports, written, waiver=()):
+    """-> (counts per type {type: {'OVERLAP': n, 'NEAR': n}}, near [(type, instance, tap, gap)], bad [(type, instance, tap, why)])"""
+    boxes = {w[0]: w for w in written}
+    cache, near, bad = {}, [], []
+    counts = {tn: {"OVERLAP": 0, "NEAR": 0} for tn in sorted(view_ok)          # every closed type with view taps shows up, a silently skipped one with 0 / 0
+              if tn not in waiver and (P.types[tn].get("clock") or {}).get("view_taps")}
+    for tp, _x, _y, part, port, _i in tap_ports:
+        tn = P.parts[part]["type"]
+        lef = view_ok.get(tn)
+        if lef is None or tn in waiver or not (P.types[tn].get("clock") or {}).get("view_taps"):
+            continue
+        if tn not in cache:
+            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]})
+        rects, size = cache[tn]
+        pr = [(x0, y0, x1, y1) for _l, x0, y0, x1, y1 in rects.get(port, ())]
+        w = boxes.get(tp)
+        if w is None:
+            bad.append((tn, part, tp, "no written port"))
+            continue
+        a, b = P.to_type(part, (w[4], w[5])), P.to_type(part, (w[6], w[7]))
+        box = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+        if not pr:
+            bad.append((tn, part, tp, "no pin in view"))
+            continue
+        cls, gap = classify_port_box(box, pr)
+        c = counts[tn]
+        if cls == "OVERLAP":
+            c["OVERLAP"] += 1
+        elif cls == "NEAR":
+            c["NEAR"] += 1
+            near.append((tn, part, tp, round(gap, 4)))
+        else:
+            bad.append((tn, part, tp, f"{round(gap, 3)} um from the pin"))
+    return counts, near, bad
+
+
+def require_written_ports(P, tap_ports, waiver=()):
+    """stop (SystemExit) when a written tap port of a closed type is neither on its view pin (OVERLAP) nor NEAR it; print the NEAR counts per type (listed in TAP_PORT_REPORT)"""
+    if not PORT_CHECK_VIEWS:
+        return
+    counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver)
+    TAP_PORT_REPORT.clear()
+    TAP_PORT_REPORT.update(counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
+    if bad:
+        raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
+                         + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))
+    print("TAP_PORT_PIN ok: " + ", ".join(f"{t} checked {c['OVERLAP'] + c['NEAR']} (OVERLAP {c['OVERLAP']} NEAR {c['NEAR']})" for t, c in sorted(counts.items()))
+          + (f" -- {len(near)} NEAR ports need the landing test (listed in kit.json tap_port_pin)" if near else ""), flush=True)
+
+
 def check_region_feed(plan, regions_map, feed, dme_only=None):
     """DIE-HEAD 12-23 (kit 2f died after 72 min in build_link_fishbone: "regions not in the feed tree: ['host_e']"): the region inputs of
     --tree-form link_fishbone / link_htree checked up front.  (1) every region of a plan part is a key of feed["parent"] (the feed root is one: its
@@ -7893,6 +7976,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
+    globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
     install_counted_db_shas(P, block_metal)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
