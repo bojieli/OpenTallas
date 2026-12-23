@@ -95,3 +95,58 @@ def test_cli_writes_receipt(tmp_path, monkeypatch):
     rec = json.loads(Path(str(out) + ".field_compact.receipt.json").read_text())
     assert len(rec["groups"]) == 2 and rec["groups"][0]["rows"] == 6 and rec["plan_out_sha256"] == M.sha(out)
     assert M.main([str(p), str(out), "--type", "T", "--station", "0"]) == 1                 # never clobbers
+
+
+# --- PR-REVIEW 12-22: the guards the first five tests did not pin ---
+def _ents(raw):
+    return raw["partition_types"]["T"]["internal_stations"]
+
+
+def test_new_layout_does_not_depend_on_the_old_sites_of_the_stations_being_moved():
+    free = _plan()
+    M.compact(free, "T", [0], rows=6, rects_fn=lambda t: [])
+    new0 = _ents(free)[0]["bit_sites_um"][0]
+    other = _plan()
+    _ents(other)[0]["bit_sites_um"][0] = [list(p) for p in new0]         # the OLD sites of the moved station sit exactly where the block goes
+    M.compact(other, "T", [0], rows=6, rects_fn=lambda t: [])
+    assert _ents(other)[0]["bit_sites_um"][0] == new0                    # they are being replaced, so they do not block
+
+
+def test_blocks_of_one_run_do_not_share_sites():
+    raw = _plan()
+    _ents(raw)[0]["regs_um"] = [[100.0, 100.0], [100.0, 100.0]]          # two registers at the same place: the second must go elsewhere
+    M.compact(raw, "T", [0], rows=6, rects_fn=lambda t: [])
+    a, b = (set(M.cells_of(x, y, CELL[0])[0] for x, y in g) for g in _ents(raw)[0]["bit_sites_um"])
+    assert not a & b and len(a) == len(b) == 30
+
+
+def test_block_is_the_nearest_legal_one():
+    raw = _plan()
+    M.compact(raw, "T", [0], rows=6, rects_fn=lambda t: [])
+    x0, y0, x1, y1 = _bbox(_ents(raw)[0]["bit_sites_um"][0])
+    reg = _ents(raw)[0]["regs_um"][0]
+    assert abs((x0 + x1) / 2 - reg[0]) <= 2 * CELL[0] and abs((y0 + y1) / 2 - reg[1]) <= 6 * CELL[1]
+
+
+def test_radius_bounds_the_distance_to_the_block():
+    # a cross of two bands around register 0 at (100, 100): the nearest legal block sits in a quadrant, about 13.5 um to the side and
+    # 30 um up, i.e. Manhattan ~ 44 um; both single offsets are inside the search window of radius 40 but their SUM is not
+    cross = lambda t: [(90.0, 0.0, 110.0, 400.0), (0.0, 70.0, 800.0, 130.0)]
+    with pytest.raises(M.FieldError, match="no legal"):
+        M.compact(_plan(), "T", [0], rows=6, radius=40.0, rects_fn=cross)
+    raw = _plan()
+    M.compact(raw, "T", [0], rows=6, radius=60.0, rects_fn=cross)
+    x0, y0, x1, y1 = _bbox(_ents(raw)[0]["bit_sites_um"][0])
+    assert 40.0 < abs((x0 + x1) / 2 - 100.0) + abs((y0 + y1) / 2 - 100.0) <= 60.0
+
+
+@pytest.mark.parametrize("rows", [0, -3])
+def test_rows_below_one_is_a_refusal_not_a_crash(rows, tmp_path, monkeypatch):
+    with pytest.raises(M.FieldError, match="must be >= 1"):
+        M.compact(_plan(), "T", [0], rows=rows, rects_fn=_rects)
+    monkeypatch.setattr(M, "obstacle_rects", _rects)
+    p = tmp_path / "in.json"
+    p.write_text(json.dumps(_plan()))
+    out = tmp_path / "out.json"
+    assert M.main([str(p), str(out), "--type", "T", "--station", "0", "--rows", str(rows)]) == 1
+    assert not out.exists()

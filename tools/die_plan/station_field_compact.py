@@ -77,6 +77,8 @@ def find_block(reg, n, rows, cw, ch, rects, w, h, taken, radius):
             ax, ay = round(round(ax / SITE_W) * SITE_W, 6), round(round(ay / ROW_H) * ROW_H, 6)
             cands.append((abs(ax + bw / 2 - reg[0]) + abs(ay + bh / 2 - reg[1]), ax, ay))
     for _d, ax, ay in sorted(set(cands)):
+        if _d > radius:                       # --radius-um is a real bound: |block centre - register| (Manhattan) <= radius
+            break
         pts = layout(n, rows, cw, ch, ax, ay)
         if legal_block(pts, cw, ch, rects, w, h, taken):
             return pts
@@ -84,6 +86,8 @@ def find_block(reg, n, rows, cw, ch, rects, w, h, taken, radius):
 
 
 def compact(raw, ttype, stations, rows=None, radius=80.0, rects_fn=obstacle_rects):
+    if rows is not None and rows < 1:
+        raise FieldError(f"--rows {rows}: must be >= 1")
     t = raw["partition_types"][ttype]
     w, h = t["outline_um"]
     ents = t["internal_stations"]
@@ -137,7 +141,8 @@ def main(argv=None):
     ap.add_argument("--type", required=True)
     ap.add_argument("--station", required=True)
     ap.add_argument("--rows", type=int)
-    ap.add_argument("--radius-um", type=float, default=80.0)
+    ap.add_argument("--radius-um", type=float, default=80.0,
+                    help="largest Manhattan distance from a register to the centre of its new block")
     ap.add_argument("--why", default="")
     a = ap.parse_args(argv)
     if Path(a.out).exists():
