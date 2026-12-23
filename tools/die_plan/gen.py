@@ -319,6 +319,8 @@ def _run(a):
         print("\n".join(str(f) for f in files))
         return 0
     if a.cmd == "latency":
+        if a.groups and not a.asbuilt:
+            raise SystemExit("latency: ASBUILT_REQUIRED: --groups prices the R8 landing pads and needs --asbuilt AS_BUILT.json (and every land_r8_extra it lists via --land-r8-extra): without it a die whose as-built names an extra pad table is priced without those pads")
         raw = S.load(a.plan)
         out = a.out or str(Path(a.plan).resolve().parent / "gen")
         if (a.land_r8_extra or a.asbuilt) and not a.groups:

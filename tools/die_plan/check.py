@@ -2891,8 +2891,17 @@ def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False, l
         hits = sorted(pd.glob(f"*/{P.name}_r8_landing.json")) + sorted(pd.glob(f"{P.name}_r8_landing.json"))
         landing = hits[0] if hits else None
     lmap = None
+    if landing is None and asbuilt:
+        try:
+            r8.require_extra_applied(asbuilt, landing_extra, "check.py r8")
+            if landing_extra:
+                R.err("r8", "LAND_R8_EXTRA_WITHOUT_LANDING: extra pad tables were passed but no R8 landing table was found to apply them to")
+        except ValueError as e:
+            R.err("r8", str(e) + " (and no R8 landing table was found)")
     if landing is not None:
-        if asbuilt:
+        if not asbuilt:
+            R.err("r8", "ASBUILT_REQUIRED: the R8 landing table is checked without --asbuilt AS_BUILT.json: a die whose as-built names land_r8_extra tables would be checked without their pads")
+        else:
             try:
                 r8.require_extra_applied(asbuilt, landing_extra, "check.py r8")
             except ValueError as e:
