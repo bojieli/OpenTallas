@@ -100487,3 +100487,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:51 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:51 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:52 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-22 20:52 PST: 48 running jobs, PROGRESSING 35, PLATEAU 1, SLOW 7, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel3 hubC_pt bind stage 85.1 h job 85.5 h: last event 84.8 h ago, log write 84.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 73.5 h: no stage log, cpu idle 0.0 cores, job 73.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 26.3 h: no stage log, cpu idle 0.0 cores, job 26.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 25.6 h: no stage log, cpu idle 0.0 cores, job 25.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 26.3 h: no stage log, cpu idle 0.0 cores, job 26.3 h (hung)
