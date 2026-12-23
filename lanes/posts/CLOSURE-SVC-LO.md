@@ -655,3 +655,11 @@
   PROPOSAL for the next arm (needs your pick, not started): (a) give the two etap taps (u_u_etap_12/13) a bay/seat in the plan north of the window where util is 0.125 (y 2600-2900 is free of cores), through the plan generator with taps/resets regenerated (RTL agent SVC-LO-RTL has the module structure: 12 slices of 22 bits, 2 hold rings each); (b) a taller row is not applicable here (nothing to grow into south). I would run it as P-T6b on epyc10 (194 GB free) once you choose (a) or tell me what else.
   D. t2 (x 700-800 of the quick route on the UNSPLIT plan, 2,001 of 3,223 overflow): y 1800 22 %, y 2300 19 %; by bus: att_eng w_Y# 7.3 k, att_eng driver srx g_st g_n g_r_d_q# 5.7 k, unnamed 3.2 k, att_eng g_srx u_ld.q# 2.4 k, sx g_r g_f g_go g_ab 1.2 k, irg qo_codes 1.1 k, ko_key 0.8 k, sms smq rd_q 0.4 k. Same plan as split? NO: t2 on plan_m11 is unsplit; next t2 arm = plan_m11_t6 row after the kit GRT of M-T2b ends (it is at iteration 2 of its second pass since 04:58Z, 1 core).
   E. t1, t5, t7, rs_w__t1: arm_T-T1 (epyc14) and arm_M-T5 (intel3), arm_M-T7b (epyc8), arm_M-W1 (epyc8): 3_5 done on all four; M-T5's later chain died on a disk error (04:47Z) so only its 3_5 is a candidate, sha proof of 3_5 odb pending. Order by closeness, one at a time on epyc10/epyc7: rs_w__t1 first (its row is the same in both plans, so no regeneration needed; epyc8 has 12 GB free = it must leave), then t7 (14 cores moved only), then t1, then t5. I start W1's quick/kit continuation on epyc10 after M-T3s's bind (64 GB) unless you want a different order.
+- 2026-12-22 22:48 PST WAITER w8 EVENT 06:48:10Z
+  DEATH M-T6: M-T6 chain=6 stage=chain_receipt grt=0 fails=0 procs=0 cpu=0 files20=2
+  DEATH M-T3: M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=8 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=9 fails=0
