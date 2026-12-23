@@ -394,3 +394,24 @@ def test_toward_root_goes_either_way_in_x_and_y():
     assert list(F._toward_root((0.0, 0.0), (100.0, 0.0), 50.0))[-1] == (50.0, 0.0)
     assert list(F._toward_root((0.0, 100.0), (0.0, 0.0), 50.0))[-1] == (0.0, 50.0)
     assert list(F._toward_root((0.0, 0.0), (10.0, 100.0), 30.0))[-1] == (10.0, 20.0)       # x first, then y
+
+
+def test_a_standin_nudged_past_the_reach_of_its_consumer_is_refused_and_the_next_candidate_tried(monkeypatch):
+    import reanchor_grown as RG
+    tree, t = _st_tree(), _st_type((1000.0, 100.0))
+    calls = []
+
+    def fake(target, depth, relays, root_xy, root_net, ported, reach, outline, clear, boxes, next_n, why, shift=[20.0]):
+        calls.append(target)
+        if target[0] > 700.0 + 1e-6:
+            return None, "cannot be met"
+        return [dict(name=f"rst_rl_{next_n}", xy=[target[0] - shift[0], target[1]], depth=depth, parent="rst_rl_0", reason=why)], None
+    monkeypatch.setattr(RG, "plan_standin", fake)
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert calls[-1] == (700.0, 100.0)                                         # the last candidate is exactly reach (300 um) from the consumer
+    assert not reps and not nr and unf[0]["cls"] == "NO-CANDIDATE" and "over the reach 300" in unf[0]["standin_error"]     # nudged to 680 = 320 um: refused
+    monkeypatch.setattr(RG, "plan_standin", lambda *a: fake(*a[:12], shift=[0.0]))
+    nr = []
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1), tree, set(), 300.0, standin=_st_args(), new_rows=nr)
+    assert not unf and reps and abs(nr[-1]["xy"][0] - 1000.0) <= 300.0 + 1e-6                # exactly at reach is accepted

@@ -196,6 +196,8 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
                     got, err = RG.plan_standin(off, int(row["need_depth"]), relays, standin["root_xy"], standin["root_net"], ported,
                                                reach_um, standin["outline"], standin["clear"], standin["boxes"], top + 1,
                                                f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)")
+                    if got is not None and man(got[-1]["xy"], e["xy_um"]) > reach_um + TOL_EPS_UM:
+                        got, err = None, f"the planned site {got[-1]['xy']} is {man(got[-1]['xy'], e['xy_um']):.1f} um from the consumer, over the reach {reach_um:g} (nudged off a blockage / the clearance)"
                     if got is not None:
                         break
                 if got is not None:
