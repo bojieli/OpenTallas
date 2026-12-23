@@ -74,8 +74,8 @@ class DrainMeasuresTheDirsDisk(unittest.TestCase):
         self.assertEqual(drain({None: (out(14, 160, False), None)}, None), {"epyc14": (14, 90)})   # no root has room
         self.assertEqual(drain({None: (out(200, 160, False), None)}, None), {})            # scratch2 itself has room
 
-    def test_a_new_dir_that_does_not_exist_yet_falls_back_to_the_best_root(self):
-        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/new"), {})
+    def test_a_new_dir_with_no_existing_ancestor_is_refused_not_judged_by_the_best_root(self):
+        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/new"), {"epyc14": (0, 90)})      # COORD 12-23: was "falls back to the best root"
 
 
 class WiredToTheJobsDir(unittest.TestCase):
@@ -119,8 +119,8 @@ class NewDirOnScratch3(unittest.TestCase):
         t = {S2 + "/claude/L": (FULL2, None)}
         self.assertEqual(drain(t, S2 + "/claude/L/newjob"), {"epyc14": (14, 90)})
 
-    def test_no_existing_ancestor_falls_back_to_the_best_root_as_before(self):
-        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/newjob"), {})          # best permitted root = scratch3's 184 GB (own=100 in the fake)
+    def test_no_existing_ancestor_is_zero_free_so_the_host_drains(self):
+        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/newjob"), {"epyc14": (0, 90)})         # no ancestor up to /srv: refused
 
     def test_an_ancestor_probe_that_errors_is_not_taken_as_the_dirs_disk(self):
         calls = []
@@ -134,7 +134,7 @@ class NewDirOnScratch3(unittest.TestCase):
             return host, None
         with mock.patch.object(HD, "load_caps", return_value={"epyc14": 90}), mock.patch.object(m, "probe", probe), mock.patch.object(m, "dir_aware", return_value=True):
             dr = m.drain_state(["epyc14"], S3 + "/claude/L/new")[1]
-        self.assertEqual(dr, {"epyc14": (14, 90)})                                    # fell on to the best root, not the 999 of the errored row
+        self.assertEqual(dr, {})                                                      # a probe ERROR is unknown (not draining), never the 999 of the errored row and never 0
 
     def test_the_walk_stops_at_srv_and_never_probes_it(self):
         seen = []

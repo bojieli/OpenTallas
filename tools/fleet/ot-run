@@ -2270,11 +2270,12 @@ def dir_free(h, d=None):
         while True:
             up = os.path.dirname(up.rstrip("/"))
             if up in ("", "/", "/srv", "/home", "/tmp"):
-                row = None
-                break
+                return 0                                  # nothing exists up to the stop list: the dir is under no scratch root of that host, its disk is undetermined = no scratch at all (COORD 12-23; same as a root-fs --dir outside every authorized second root)
             row = probe(h, up)[1]
             if row is not None and not row.get("error"):
                 break
+            if row is not None:
+                return None                               # a probe ERROR (ssh failure ...) is unknown, never 0: a flaky link must not hold every job
             row = None
     if row is None:                                       # no --dir, or no ancestor exists on that host: the best permitted root
         return drain_free(probe(h, None)[1], None)
