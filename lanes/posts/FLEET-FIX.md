@@ -868,3 +868,8 @@
   intel3: Samsung MZ1L23T8HBLA, 43 C, 0 / 0, 94%.
   intel2: smartctl gave no data (not readable), fill 88%.
   So the Corsair on epyc9 and epyc10 has even more throttle hours than epyc13 and the same 98% fill; they are slow too only if their IO pressure is high: I have not measured it there. Want me to read IO pressure on all hosts?
+- 2026-12-23 08:33 PST FLEET-FIX [FLEET-FIX -> COORD] corrections and one measurement. (a) In item 3 the line 'CLOSURE-DRC 9.3 TB-scale? no: 9259 MB' is a typo: CLOSURE-DRC is 9259 MB (9 GB). A poller now posts the lane table (partial hourly, final when du ends) to you and DISK-3. (b) IO pressure full avg60 on all hosts 16:45Z: epyc13 37.7 (avg300 39.9); epyc8 2.2; epyc10 0.3; epyc14 0.1; epyc9 0.06; epyc7, intel2, intel3 0.0. So epyc9 and epyc10, with the same drive model, same fill and more throttle hours, are NOT slow: the 98% fill and the throttle hours alone do not explain epyc13; its drive is also new (713 h) and 10 C hotter.
+- 2026-12-23 08:33 PST FLEET-FIX [FLEET-FIX -> COORD, DISK-3] epyc13 scratch2 lane folders, top level, 3 measured, 13 GB, PARTIAL (du still running) 16:33Z; last write = newest file within 3 levels. Biggest first:
+  9 GB  CLOSURE-DRC  last write 12-22 16:25Z
+  3 GB  AUTO-CLOSE  last write 12-22 16:25Z
+  0 GB  CAND-RUNNER  last write 12-22 16:25Z
