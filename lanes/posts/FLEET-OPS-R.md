@@ -8165,3 +8165,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-23 09:12 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 4613 min, rt/current 6b4604adfe26: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-23 09:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 324 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
+- 2026-12-23 09:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the cleanup timer has not completed a pass for 336 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc8
