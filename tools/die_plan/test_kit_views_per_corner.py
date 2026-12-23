@@ -143,11 +143,11 @@ NOT_RUNNERS = {
     "physical/die_plan/qwen_kvsys/cores/harden/eco/run_eco.sh": None, "physical/die_plan/qwen_kvsys/cores/harden/pvpc_1025/mk_fd4.sh": None,
     "physical/die_plan/qwen_kvsys/cores/harden/run_kit_chain.sh": None,
     # kit runners that already make views/ per corner, one process per corner, with their own corner script
-    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_kv.sh": "corners.tcl",
+    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_kv.sh": "openroad -exit /work/corners.tcl > /work/views/corner_\\$c.log",
     "physical/die_plan/hbm_arch_cores/run_kit_hbm.sh": "corners_hbm.tcl",          # TT-only abstract, then corners_hbm.tcl per corner
     "physical/die_plan/qwen_compute/cores/legacy/gen_core_kit_qc.py": "write_timing_model /work/views/$::env(DESIGN_NAME)_${c}.lib",
     "physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py": "write_timing_model /work/views/$::env(DESIGN_NAME)_${c}.lib",
-    "physical/die_plan/s81/cores/split_clock/route_from_cts.sh": "corners.tcl",     # abstract with CORNERS=bc only; TT/FF by corners.tcl per corner
+    "physical/die_plan/s81/cores/split_clock/route_from_cts.sh": "for c in TT FF; do OT_CORNER=\\$c",     # abstract with CORNERS=bc only; TT/FF by corners.tcl per corner
     # a trial route, no views are made or published from it
     "physical/die_plan/s81/cores/legacy/run_hcpl_trial_route_2144.sh": None,
 }
@@ -166,3 +166,29 @@ def test_listed_per_corner_writers_really_write_views_per_corner():
     for rel, need in NOT_RUNNERS.items():
         if need:
             assert need in _text(rel), f"{rel} is listed as writing views per corner but no longer contains: {need}"
+
+
+def test_step_runs_make_from_the_flow_dir_whatever_the_callers_cwd(tmp_path):
+    flow = tmp_path / "flow"; flow.mkdir()
+    r, log, k = _kit_cwd(tmp_path, flow)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def _kit_cwd(tmp, flow):
+    k = tmp / "kit"; base = k / "run/results/asap7/d/base"; base.mkdir(parents=True)
+    (base / "6_final.odb").write_text("x"); (base / "mod_tc.lib").write_text(_lib("mod_tc", 25, 0.7, 5))
+    (k / "config.mk").write_text("export DESIGN_NAME = mod\nexport BC_LIB_FILES = a_ff.lib\n")
+    (k / "corners.tcl").write_text("# stub\n"); (k / "lib_corner_guard.py").write_text((HERE / "lib_corner_guard.py").read_text())
+    bindir, log = _stubs(tmp)
+    # make only answers print-* when it runs inside the flow dir
+    (bindir / "make").write_text(f"#!/bin/bash\n[ \"$PWD\" = \"{flow}\" ] || exit 2\nfor a in \"$@\"; do case $a in print-*) n=${{a#print-}}; echo \"$n: /p/$n.lib\";; esac; done\n")
+    env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", KIT=str(k), M="make DESIGN_CONFIG=x", FLOW_DIR=str(flow))
+    r = subprocess.run(["bash", str(SH)], env=env, capture_output=True, text=True, cwd=str(tmp))
+    return r, log, k
+
+
+def test_eco_runners_stage_the_step_before_the_abstract_step():
+    for rel, call in (("tools/die_plan/eco_loop.py", "stage_views_step(d)"), ("tools/die_plan/eco2/eco2.py", "EL.stage_views_step(d)")):
+        t = _text(rel)
+        assert call in t, rel
+        assert t.index(call) < t.index('step("abstract"'), f"{rel}: the stage call must come before the abstract step"
