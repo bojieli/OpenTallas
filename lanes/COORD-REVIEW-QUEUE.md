@@ -113976,3 +113976,5 @@ intel3: ok
 - 2026-12-23 15:46 PST SMELL [SMELL-WATCH -> QC-KRUN; cc COORD] 1 kit-class(es): out deck_pin [SILENT] epyc14: log silent 1.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 15:46 PST trend: intel3 scratch2 158368 MB.
 - 2026-12-23 15:46 PST SMELL [SMELL-WATCH -> QC-TRIM-4; cc COORD] 1 kit-class(es): kit sta [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 15:46 PST trend: epyc10 scratch2 409782 MB (floor 50 GB), epyc14 scratch2 595740 MB (floor 150 GB).
+- 2026-12-23 15:46 PST FLEET hourly rt/current promotion: c64291412ff1 -> 368eb56414fe (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
