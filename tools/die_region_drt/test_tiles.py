@@ -256,3 +256,28 @@ def test_select_tiles_keeps_named_and_refuses_unknown():
     assert T.select_tiles(pick, ['t3_3', 't0_0']) == [(0, 0), (3, 3)]
     with pytest.raises(ValueError):
         T.select_tiles(pick, ['t0_0', 't9_9'])
+
+
+def test_cut_pool_ends_a_long_running_sibling_and_does_not_wait_for_it(tmp_path):
+    import os, signal, time, pytest
+
+    def child(name):
+        if name == 'slow':
+            time.sleep(60)
+        elif name == 'die':
+            time.sleep(0.5)
+            os.kill(os.getpid(), signal.SIGKILL)
+    t0 = time.time()
+    with pytest.raises(SystemExit) as e:
+        T.cut_pool(['slow', 'die'], 2, child)
+    assert 'tile die killed by signal 9' in str(e.value) and time.time() - t0 < 20         # the 60 s sibling was killed, not waited for
+
+
+def test_cut_pool_never_forks_an_unwanted_name(tmp_path):
+    ran = tmp_path / 'ran'
+    ran.mkdir()
+
+    def child(name):
+        (ran / name).write_text('x')
+    assert T.cut_pool(['t0_0', 't1_1', 't2_2'], 3, child, wanted=lambda n: n == 't1_1') == []
+    assert sorted(p.name for p in ran.iterdir()) == ['t1_1']
