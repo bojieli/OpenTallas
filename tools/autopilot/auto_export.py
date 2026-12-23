@@ -3909,7 +3909,11 @@ def agi_zst_libs(part, final, shas, names):
         same = '[ "$(zstd -dc -- %%s | sha256sum | cut -d" " -f1)" = %s ]' % shlex.quote(h)
         cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && ( ( [ -f %s ] && %s && rm -f -- %s ) || ( zstd -q -3 -f -o %s %s && touch -r %s %s && chmod --reference=%s %s && %s && mv -T %s %s && rm -f -- %s ) )'
                % (shlex.quote(part), q, fin, fz, same % fz, q, t, q, q, t, q, t, same % t, t, z, q))
-        r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
+        try:
+            r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
+        except subprocess.TimeoutExpired:      # a multi-GB database: best effort means the plain file stays (the next pass removes a leftover temp name with the .partial)
+            subprocess.run(AGI + ['rm -f -- %s/%s' % (shlex.quote(part), t)], capture_output=True, timeout=300)
+            continue
         n += r.returncode == 0
     return n
 
