@@ -542,3 +542,14 @@
   Facts: rs__t5 plan = arm = 406.08 x 2877.12 um (S81-GROWTH-PLAN confirms; no wider plan exists). Signal GRT after clock-first: 172,686 at iteration 4, 99 % vertical (V 170,924). rs__t5_att (same height, 1105.92 wide, 21,859 face flops vs t5's 52,045) is at 618 at iteration 3. A 406 um wide die cannot carry t5's vertical nets; no placement-density arm addresses a track supply limit.
   Neighbours: svc_13 (rs__t5) x 23181.12..23587.2; west = svc_13_att (rs__t5_att, x 22075.2..23181.12) abutting; east = svc_15 (rs__t6) from x 23587.2 abutting, then svc_15_rs at 24442.56. Growing t5 east shifts rs__t6, rs__t6_rs and everything east to the right (plan regeneration by S81-GROWTH-PLAN, G0, about 1 h); rs__t6 has a GRT job in flight, so it would be rerun on the shifted plan only if its placement depends on absolute x (not known).
   Proposal: grow rs__t5 to 1105.92 (the only width with a measured pass for this family; t5 has 2.4x the pin flops, so 700 um is an unmeasured guess and may fail the gate again). Cost: +699.84 um shift east of t5 for rs__t6 / rs__t6_rs / types east of x 23587.2. Need: COORD yes/no and width; then S81-GROWTH-PLAN regenerates the plan, I run bind/spec/kit and the M11 + norepair arm the same day. Until then t5k keeps running (it will end >999).
+- 2026-12-23 07:14 PST M11-SVC-HI 12-23 ~15:20Z owner order "all remaining fixes in parallel, M11, aggressive area expansion": table unit / arm / outline / layers / host / start.
+  PASSED units, detailed route (no wait):
+  - pvso_entry__t1 | nr34 grtw (m11hi-nr34-grtw-pvso_t1) | plan 691.2x2877.12 | M11 | epyc9 | running 8 h (GRT signal 742, residual retry then DRT). Reserve arm only if violations are not <1000 by iteration 5.
+  - rs__t5_att | t5ak | 1105.92x2877.12 | M11 | epyc14 | GRT signal 618 at it 3 (<999), DRT follows after it 10.
+  - rs__t6 | m11hi-nr34-grtw-rs_t6 | plan | M11 | epyc9 | STARTED ~15:05Z (copy epyc7->epyc9 done, 5.3 GB; raw GRT was 639; wrapper residual retry); already in DRT pin access. I ended the stuck epyc7 ot-run pid 3610641 (it waited 25 min for 48 GB).
+  - pvso_entry__t1_rs a1dk2 epyc7, rs__t4_att t4o3 epyc7, pvso_entry__t2_rs nr34 epyc14: already in DRT (see earlier post).
+  SECOND ARMS (grown outline, M11, face pins spread, wider macro channels):
+  - rs__t5 A | 1105.92x2877.12 | M11 | host from ot-run --pick | waits for plan row from helper a22bc1d8e7d2d50b9 (S81-GROWTH-PLAN); B ~756 second.
+  - rs__t1 | helper a5eba34fcadf31614 row | 1.5-2.5x | M11 | pick | waits; ongoing: t1p/t1q/t1r (plan outline 1347.84).
+  - rs__t3, rs__t6_rs (with u_hrow fix), pvso_entry__t2 | rows from helper a5eba34fcadf31614 in order t1, t3, t6_rs, pvso t2 | M11 | pick | waits.
+  Deadline I set: any row not delivered by 15:50Z -> I build my own private row and tell S81-GROWTH-PLAN. Starts of each arm will be posted with host and time. No new helper spawned by me (lane rule); S81-GROWTH-PLAN already has two helpers on the rows.
