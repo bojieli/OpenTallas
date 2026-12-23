@@ -27,7 +27,7 @@ SIGNED_STORE = pathlib.Path(os.environ.get('OT_SIGNED_STORE', os.path.expanduser
 MAX_AGE_S = float(os.environ.get('ARCHIVE_GATE_MAX_AGE_S', 6 * 3600))
 EXPORT_DIES = dict(s81=('s81', 'DeepSeek_ROM', '_'), s81_head=('s81_head', 'DeepSeek_ROM', '_'), qwen_compute=('qwen_compute', 'Qwen_ROM', '_'),
                    qwen_kvsys=('qwen_kvsys', 'Qwen_ROM', '_'), hbm=('hbm', 'HBM_accelerator', '_'))
-VIEW_EXT = ('.v', '.def', '.spef', '.gds', '.lef', '.lib', '.v.zst', '.def.zst', '.spef.zst', '.gds.zst')
+VIEW_EXT = ('.v', '.def', '.spef', '.gds', '.lef', '.lib', '.lib.zst', '.v.zst', '.def.zst', '.spef.zst', '.gds.zst')
 KEYS = (('signed_types', 'pending_archive_types'), ('signed_cores', 'pending_archive_cores'), ('signed_designs', 'pending_archive_designs'))
 
 
