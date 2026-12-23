@@ -100477,3 +100477,10 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-22 20:50 PST ALERT NO-PROGRESS s81: 9 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last 01:56 private_specs/CLOSURE-SVC-LO/s81_svc_lo_dsdv_svc_rs__t2_1222015615); 195 hold(s): 0 without eta, 195 overdue; NO-LAUNCH x1
 - OPS-LANE 20:50 PST epyc13 canary 256 MB dsync: 7.642852524 s
+- 2026-12-22 20:51 PST WAITER w8 EVENT 04:51:04Z
+  DEATH M-T5: M-T5 chain=6 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=5
+  CHANGE:
+  4c4
+  < M-T5 chain=4 stage=geom 2026-12- grt=0 fails=0
+  ---
+  > M-T5 chain=6 stage=geom 2026-12- grt=0 fails=0
