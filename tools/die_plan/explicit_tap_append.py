@@ -167,6 +167,13 @@ def main(argv):
     rep = dict(type=tn, outline_old=[W0, H0], outline_new=[W1, H1], old_rect_origin=[sx, sy], radius_um=radius, clear_um=clear,
                old_tap_count=n0, appended=rows)
     if opts.get("report"): json.dump(rep, open(opts["report"], "w"), indent=1)
+    try:
+        import growth_tap_check as GTC          # PR growth_tap_check: sinks beyond radius / over cap / empty taps, base vs result
+    except ImportError:
+        print("explicit_tap_append: growth_tap_check not available, final sink/tap check skipped", file=sys.stderr)
+    else:
+        if GTC.cmd_check([base, out, tn]):
+            sys.exit(f"explicit_tap_append: {tn}: final growth_tap_check FAILED on {out}")
     print(tn, "taps", n0, "->", n0 + len(rows), f"(appended clk_t{n0}..clk_t{n0 + len(rows) - 1})" if rows else "(none)")
 
 
