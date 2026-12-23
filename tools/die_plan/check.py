@@ -1461,7 +1461,7 @@ def _cut_lanes(hits, lo, hi):
     for y, w, lid in hits:
         if lo - EPS <= y <= hi + EPS:
             acc[lid] = acc.get(lid, 0) + w
-    return sorted(([k, v] for k, v in acc.items()), key=lambda t: (-t[1], str(t[0])))
+    return sorted(([k, _up(v)] for k, v in acc.items()), key=lambda t: (-t[1], str(t[0])))
 
 
 def lane_point_windows(P, lid, pts):
@@ -1484,6 +1484,10 @@ def lane_point_windows(P, lid, pts):
     return out
 
 
+def _up(x):
+    return int(math.ceil(x - 1e-9))
+
+
 def cut_cross_fraction(a, b, wa, wb, c, n=256):
     """share of a lane's bits whose own end coordinates (uniform over the end windows wa / wb, order preserving;
     None = the point itself) put the segment across the cut c. No window = the centre line alone: 1.0 or 0.0."""
@@ -1493,14 +1497,20 @@ def cut_cross_fraction(a, b, wa, wb, c, n=256):
     eb = wb or (b, b)
     if not (min(ea + eb) < c - EPS and max(ea + eb) > c + EPS):
         return 0.0
-    hit = 0
-    for i in range(n):
-        t = (i + 0.5) / n
-        u = ea[0] + t * (ea[1] - ea[0])
-        v = eb[0] + t * (eb[1] - eb[0])
-        if min(u, v) < c - EPS and max(u, v) > c + EPS:
-            hit += 1
-    return hit / n
+    # the plan does not state the bit order across a window: with windows at BOTH ends take the larger of the two
+    # orders (same direction, reversed); undercounting a cut is the unsafe direction. The SAME window at both ends is a
+    # straight run: the bits cannot swap places, so only the same order counts.
+    best = 0
+    for flip in ((False, True) if (wa and wb and tuple(wa) != tuple(wb)) else (False,)):
+        hit = 0
+        for i in range(n):
+            t = (i + 0.5) / n
+            u = ea[0] + t * (ea[1] - ea[0])
+            v = eb[0] + (1 - t if flip else t) * (eb[1] - eb[0])
+            if min(u, v) < c - EPS and max(u, v) > c + EPS:
+                hit += 1
+        best = max(best, hit)
+    return best / n
 
 
 def check_cuts(P, R, geo, full_cut="verdict"):
@@ -1552,9 +1562,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                 ax = "x" if orient == "vertical" else "y"
                 fr = cut_cross_fraction(a, b, wp.get(ax), wq.get(ax), c)
                 if fr > 0:
-                    w = w0 if fr >= 1.0 else int(round(w0 * fr))
-                    if w <= 0:
-                        continue
+                    w = w0 if fr >= 1.0 else w0 * fr      # fractional bits stay in the sum; rounded UP once per total
                     y_ = p[1] if orient == "vertical" else p[0]
                     pt = (c, y_) if orient == "vertical" else (y_, c)
                     # stations_in (DIE-S81-85 11-09): a slot's bits crossing the cut inside a hard child that owns
@@ -1567,7 +1575,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                         carried[(orient, c, ch)] += w
                         continue
                     hits.append((y_, w, lid))
-            bits = sum(w for _, w, _ in hits)
+            bits = _up(sum(w for _, w, _ in hits))
             cap = along * die_den
             parts_cap = 0.0
             loc = []
@@ -1591,7 +1599,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                             ((cr[0]+EPS<c<cr[2]-EPS) if orient=="vertical" else (cr[1]+EPS<c<cr[3]-EPS))]
                     seg_cap+=cut_interval_tracks(lo,hi,P.layers[L]["pitch_um"],frac,obs,reserved,derate)
                 parts_cap+=seg_cap
-                sb = sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS)
+                sb = _up(sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS))
                 if sb:
                     loc.append((sb / seg_cap if seg_cap else math.inf, pn, sb, seg_cap))
                     seg_lanes[pn] = _cut_lanes(hits, lo, hi)
@@ -1606,7 +1614,7 @@ def check_cuts(P, R, geo, full_cut="verdict"):
                            and L not in dl)
                 seg_cap = (hi - lo) * (cden + die_den)
                 parts_cap += (hi - lo) * cden
-                sb = sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS)
+                sb = _up(sum(w for y, w, _ in hits if lo - EPS <= y <= hi + EPS))
                 if sb:
                     loc.append((sb / seg_cap if seg_cap else math.inf, f"channel:{ch.get('name', '?')}", sb, seg_cap))
             cap += parts_cap
@@ -1647,10 +1655,11 @@ def check_cuts(P, R, geo, full_cut="verdict"):
     out["worst_full"] = dict(ratio=round(worst_full[0], 4), at=worst_full[1])
     ports = cut_child_ports(P)
     for (orient, c, ch), b in sorted(carried.items()):
+        b = _up(b)
         if b > ports.get(ch, 0):
             R.err("cuts", f"{orient} cut at {c:g}: {b} stations_in bits inside child {ch} > its {ports.get(ch, 0)} "
                   "signal ports")
-    out["child_carried"] = [dict(orient=o, at_um=c, child=ch, bits=b) for (o, c, ch), b in sorted(carried.items())]
+    out["child_carried"] = [dict(orient=o, at_um=c, child=ch, bits=_up(b)) for (o, c, ch), b in sorted(carried.items())]
     out["worst_partition_segment"] = dict(ratio=round(worst_loc[0], 4), at=worst_loc[1])
     out["over_segments"] = over_segs
     out["model"] = dict(partition_ft_layers=PART_FT_LAYERS, ft_track_frac_default=FT_TRACK_FRAC,
