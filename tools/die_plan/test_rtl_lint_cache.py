@@ -289,3 +289,37 @@ def test_working_directory_is_part_of_the_key(env, monkeypatch, tmp_path):
     other.mkdir()
     monkeypatch.chdir(other)
     assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+UNMODELLED = {
+    'readmem_parameter_name': 'module demo; parameter F = "m.hex"; reg [7:0] m [0:3]; initial $readmemh(F, m); endmodule\n',
+    'include_after_ifndef_on_same_line': '`ifndef A `include "inc.svh"\n`endif\nmodule demo; endmodule\n',
+    'readmem_split_over_lines': 'module demo; reg [7:0] m [0:3]; initial $readmemh(\n"m.hex", m); endmodule\n',
+    'include_with_macro_name': '`define HDR "inc.svh"\n`include `HDR\nmodule demo; endmodule\n',
+}
+
+
+@pytest.mark.parametrize('form', sorted(UNMODELLED))
+def test_unmodelled_include_or_readmem_form_is_not_cached(env, form):
+    (env.kit / 'rtl' / 'demo.sv').write_text(UNMODELLED[form])
+    (env.kit / 'rtl' / 'm.hex').write_text('00\n')
+    for n in (1, 2):
+        receipt = {}
+        ys = env.kit / 'rtl_lint.ys'
+        ys.write_text(rtl_lint.script(env.kit))
+        rtl_lint.yosys_step(env.kit, ys, str(env.fake), receipt)
+        assert receipt['lint_cache']['status'] == 'RUN' and 'does not model' in receipt['lint_cache']['reason']
+        assert env.runs() == n          # never reused
+
+
+def test_include_and_readmem_words_in_comments_do_not_block_the_cache(env):
+    (env.kit / 'rtl' / 'demo.sv').write_text('// `include FOO $readmemh(X)\n/* `include `M\n $readmemh(Y) */\n`include "inc.svh"\nmodule demo; endmodule\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    assert env.lint()['lint_cache']['status'] == 'REUSED'
+
+
+def test_include_after_a_comment_is_keyed(env):
+    (env.kit / 'rtl' / 'demo.sv').write_text('/* c */ `include "inc.svh"\nmodule demo; endmodule\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    (env.kit / 'rtl' / 'inc.svh').write_text('`define X 2\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2

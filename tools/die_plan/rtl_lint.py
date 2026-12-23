@@ -404,6 +404,16 @@ class Uncacheable(Exception):
     pass
 
 
+_COMMENT_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
+_INC_ANY_RE = re.compile(r'`include\b')
+_MEM_ANY_RE = re.compile(r'\$readmem[a-z]*\b')
+
+
+def _no_comments(text):
+    """comments -> blanks (newlines kept); string literals are left alone"""
+    return _COMMENT_RE.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else re.sub(r'[^\n]', ' ', m.group(0)), text)
+
+
 def _sha_file(path):
     h = hashlib.sha256()
     try:
@@ -457,7 +467,13 @@ def cache_key(kit, ys_text, yosys, mount='/work'):
                 text = path.read_text(errors='replace')
             except OSError as error:
                 raise Uncacheable(f'unreadable source {name}: {error}')
-            for ref, nested in [(r, True) for r in _INC_RE.findall(text)] + [(r, False) for r in _MEM_RE.findall(text)]:
+            text = _no_comments(text)
+            incs, mems = _INC_RE.findall(text), _MEM_RE.findall(text)
+            # every `include / $readmem occurrence must be one of the literal forms keyed here; a parameter or macro file
+            # name, a split line, `include after other text on its line ... is not modelled: run the lint normally
+            if len(_INC_ANY_RE.findall(text)) != len(incs) or len(_MEM_ANY_RE.findall(text)) != len(mems):
+                raise Uncacheable(f'{name}: an include/readmem form the key does not model')
+            for ref, nested in [(r, True) for r in incs] + [(r, False) for r in mems]:
                 # (a bare relative name is resolved against the process working directory, which is yosys's too)
                 # yosys resolves a relative name against its working directory, the -I directories and the including
                 # file's directory; which one it takes is not modelled here, so EVERY existing candidate is keyed
