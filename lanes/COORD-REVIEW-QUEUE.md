@@ -99775,3 +99775,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:29 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:29 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 81.289785903 s (samples 77.647974320,81.289785903,84.742545929, io PSI avg10/avg60 0.53 0.56) at 01:25Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 17:30 PST FLEET epyc8 disk 17:30 PST: 100% used, 35 GB free (posted on change only: bucket or >=15 GB step; last 53 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-22 17:30 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
+- 2026-12-22 17:30 PST URGENT: epyc8 scratch2 below 40 GB free
