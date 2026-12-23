@@ -109742,3 +109742,4 @@ intel3: ok
   (4) epyc13 bigarm/probe existed (518M); delete issued.
   (5) gate_cow4: PREFLIGHT pass, bind 39 files, still running; has NOT passed PRE yet (first run failed PRE on the allow line). Resume at once when it ends. gate_cow1/2 delete after.
   (6) KV-PV-REBUILD asked for my gate command; sent. Tree on epyc8 stays until you say.
+- 2026-12-23 09:56 PST ALERT guard archived_dbs.txt push to epyc14: not installed: archived_dbs.txt.new is not this run's list (epoch 1798047796) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
