@@ -231,6 +231,11 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
     return ck, reps, unfixed
 
 
+def standin_args(t, tree, clear, boxes):
+    """the planner's inputs for type dict t: its outline, the tree's own root site and root net (a chain that starts at depth 0 hangs on the root)"""
+    return dict(outline=tuple(t["outline_um"]), clear=clear, boxes=boxes, root_xy=tree["root"], root_net=tree["relays"][0]["d"])
+
+
 def extra_relays_op(tn, t, new_rows):
     """the op that declares new_rows after the type's existing reset.extra_relays (old value carried, so apply_ops checks it)"""
     old_x = (t.get("reset") or {}).get("extra_relays")
@@ -526,8 +531,7 @@ def main(argv=None):
         t = CTX.raw["partition_types"][tn]
         nr, sin = [], None
         if a.standins:
-            sin = dict(outline=tuple(t["outline_um"]), clear=CTX.RT.CLEAR_UM, boxes=CTX.RT.blockages(CTX.P.types[tn]),
-                       root_xy=r["tree"]["root"], root_net=r["tree"]["relays"][0]["d"])
+            sin = standin_args(t, r["tree"], CTX.RT.CLEAR_UM, CTX.RT.blockages(CTX.P.types[tn]))
         ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"), a.relax_um, sin, nr)
         if nr:
             op = extra_relays_op(tn, t, nr)

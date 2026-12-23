@@ -348,3 +348,21 @@ def test_main_fix_standins_end_to_end_writes_the_plan_the_ops_and_a_clean_rescan
     plan2 = tmp_path / "p2.json"                                       # the ops file applied to the ORIGINAL plan gives the same plan
     assert F.main(["apply", str(src), str(ops), str(plan2)]) == 0
     assert json.loads(plan2.read_text()) == json.loads(out.read_text())
+
+
+def test_standin_args_take_the_trees_own_root_and_a_chain_from_depth_0_hangs_on_it():
+    import reset_tree as RT
+    tree = _st_tree(); tree["root"] = (400.0, 0.0)               # a root that is NOT the origin
+    a = F.standin_args({"outline_um": [1000.0, 1000.0]}, tree, 8.64, ())
+    assert a["root_xy"] == (400.0, 0.0) and a["root_net"] == "rst_root_n" and a["outline"] == (1000.0, 1000.0)
+    tree["relays"] = [dict(r, xy=[900.0, 900.0]) for r in tree["relays"]]      # no relay near: the chain must start at the root
+    nr = []
+    ck, reps, unf = F.repick_type("t", _st_type((650.0, 0.0)), _st_rows(1, depth=2), tree, set(), 300.0, standin=a, new_rows=nr)
+    assert not unf and nr[0]["parent"] == "rst_root_n" and abs(nr[0]["xy"][0] - 400.0) + abs(nr[0]["xy"][1]) <= 300.0
+    RT.apply_extra_relays(tree, nr, 300.0, (1000.0, 1000.0), 8.64)
+
+
+def test_depth_zero_needs_no_standin_and_says_nothing_of_one():
+    tree, t = _st_tree(), _st_type((650.0, 0.0))
+    ck, reps, unf = F.repick_type("t", t, _st_rows(1, depth=0), tree, set(), 300.0, standin=_st_args(), new_rows=[])
+    assert unf and "standin_error" not in unf[0] and not reps
