@@ -100392,3 +100392,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:18 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:19 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:20 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:20 PST FLEET epyc8 disk 20:20 PST: 100% used, 4 GB free (posted on change only: bucket or >=15 GB step; last 20 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-22 20:20 PST FLEET epyc14 scratch2 free 94 GB (< 150): fleet floor alarm
+- 2026-12-22 20:20 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797999596 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
