@@ -1,4 +1,5 @@
 """cut_one.sh: a unit is cut from a plain database or from its .zst (DB-ZST), also for the AGIdock kind; nothing else is accepted."""
+import hashlib
 import os
 import subprocess
 from pathlib import Path
@@ -9,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 SH = HERE / "tools" / "cut_one.sh"
 pytestmark = pytest.mark.skipif(subprocess.run(["which", "zstd"], capture_output=True).returncode != 0, reason="zstd missing")
 BODY = b"ODB-BYTES-" * 5000
+SHA = hashlib.sha256(BODY).hexdigest()
 
 
 def env(tmp_path):
@@ -24,8 +26,8 @@ def env(tmp_path):
     return e
 
 
-def run(tmp_path, e, arg, node="n1"):
-    return subprocess.run(["bash", str(SH), node, arg], capture_output=True, text=True, env=e)
+def run(tmp_path, e, arg, node="n1", sha=SHA):
+    return subprocess.run(["bash", str(SH), node, arg] + ([sha] if sha else []), capture_output=True, text=True, env=e)
 
 
 def seen(tmp_path, node="n1"):
@@ -66,3 +68,39 @@ def test_a_closed_archive_zst_still_works(tmp_path):
     subprocess.run(["zstd", "-q", "-f", "-o", str(z), "-"], input=BODY, check=True)
     r = run(tmp_path, e, "closed_archive|%s" % z)
     assert r.returncode == 0 and "bytes=%d" % len(BODY) in seen(tmp_path), r.stdout + r.stderr
+
+
+def test_a_leftover_work_file_is_never_reused_and_the_copy_is_checked_against_the_sha(tmp_path):
+    e = env(tmp_path)
+    z = tmp_path / "u" / "6_final.odb.zst"; z.parent.mkdir()
+    subprocess.run(["zstd", "-q", "-f", "-o", str(z), "-"], input=BODY, check=True)
+    left = tmp_path / "W" / "db" / "n1"; left.mkdir(parents=True)
+    (left / "6_final.odb").write_bytes(b"x" * 100); (left / "6_final.odb.tmp").write_bytes(b"y" * 7)       # an old, unchecked leftover
+    r = run(tmp_path, e, "opentallas-signed-1114|%s" % z)
+    assert r.returncode == 0 and "bytes=%d" % len(BODY) in seen(tmp_path) and "sha=%s" % SHA[:12] in seen(tmp_path), r.stdout + r.stderr
+    (tmp_path / "W" / "cut" / "n1" / "seen").unlink()
+    r = run(tmp_path, e, "opentallas-signed-1114|%s" % z, sha="0" * 64)                                       # a valid zst of other bytes
+    assert r.returncode == 2 and "expected sha256" in r.stdout and not (tmp_path / "W" / "db" / "n1").exists()
+    assert not (tmp_path / "W" / "cut" / "n1" / "seen").exists()
+
+
+def test_no_expected_sha_refuses_a_zst_and_the_ax_token_of_the_path_is_the_default(tmp_path):
+    e = env(tmp_path)
+    z = tmp_path / "u" / "6_final.odb.zst"; z.parent.mkdir()
+    subprocess.run(["zstd", "-q", "-f", "-o", str(z), "-"], input=BODY, check=True)
+    r = run(tmp_path, e, "opentallas-signed-1114|%s" % z, sha=None)
+    assert r.returncode == 5 and "no expected sha256" in r.stdout and not (tmp_path / "W" / "cut" / "n1" / "seen").exists()
+    d = tmp_path / "v" / ("unit__ax_%s" % SHA[:10]); d.mkdir(parents=True)
+    subprocess.run(["zstd", "-q", "-f", "-o", str(d / "6_final.odb.zst"), "-"], input=BODY, check=True)
+    r = run(tmp_path, e, "opentallas-signed-1114|%s" % (d / "6_final.odb.zst"), node="n4", sha=None)
+    assert r.returncode == 0 and "sha=%s" % SHA[:12] in seen(tmp_path, "n4"), r.stdout
+    d2 = tmp_path / "v" / "unit2__ax_ffffffffff"; d2.mkdir()
+    subprocess.run(["zstd", "-q", "-f", "-o", str(d2 / "6_final.odb.zst"), "-"], input=BODY, check=True)
+    assert run(tmp_path, e, "opentallas-signed-1114|%s" % (d2 / "6_final.odb.zst"), node="n5", sha=None).returncode == 2
+
+
+def test_a_plain_database_that_does_not_match_the_sha_is_not_cut(tmp_path):
+    e = env(tmp_path)
+    p = tmp_path / "u" / "6_final.odb"; p.parent.mkdir(); p.write_bytes(BODY[:-1])
+    r = run(tmp_path, e, "signed-export-1114|%s" % p)
+    assert r.returncode == 5 and "does not match" in r.stdout and not (tmp_path / "W" / "cut" / "n1" / "seen").exists()
