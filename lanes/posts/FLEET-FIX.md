@@ -2127,3 +2127,9 @@
   3. LOG VOLUME on epyc13 (looked only): journald is on the root disk, /var/log/journal 4.1 GB (journalctl says 1.3 GB), auth.log 764 MB, syslog 143 MB: small. dockerd: /var/lib/docker is a bind mount of the SAME device as scratch2 (/dev/nvme0n1p1[/system/docker]), but its containers dir holds 37 MB and no container log over 1 GB. So neither journald nor dockerd wrote hundreds of GB to scratch2 on disk; if the figure comes from write counters (iostat/proc io), it is a rate, not kept data. Tell me where the 'hundreds of GB' line came from and I check that source.
 - 2026-12-23 15:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 23:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:289GB/oomkill+0/earlyoom+0 epyc10:237GB/oomkill+2/earlyoom+0 epyc13:675GB/oomkill+0/earlyoom+0 epyc14:247GB/oomkill+0/earlyoom+0 intel3:687GB/oomkill+0/earlyoom+0 epyc7:267GB/oomkill+2/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 487 admitted since change, 467 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
+- 2026-12-23 15:47 PST FLEET-FIX 30-min disk line 23:47:31Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
