@@ -1,0 +1,1 @@
+- 2026-12-23 11:02 PST DONE [QC-TRIM-4] ot-run oth-ubuntu-1010197-1798051972 on tolerant-swine: rc=0 after 601 s, ended 11:02:49, log none, cmd: --mem 24 --threads 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-TRIM-4/so/slw_fw_v2__cl8f84514c -- bash /srv/opentallas-scratch
