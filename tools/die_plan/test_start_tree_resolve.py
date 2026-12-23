@@ -667,7 +667,7 @@ def test_place_needs_a_halo_clear_column_at_the_bay():
 
 
 def test_bay_columns_is_the_kit_function_with_halo_on(monkeypatch):
-    """guard: BayColumns builds clock_bay_openings.Columns with the landing halo ON and restores the global afterwards"""
+    """guard: BayColumns builds clock_bay_openings.Columns with the landing halo ON and leaves it on (Columns reads the table when called)"""
     import clock_bay_openings as BO
     import block_metal as BM
     seen = {}
@@ -677,6 +677,7 @@ def test_bay_columns_is_the_kit_function_with_halo_on(monkeypatch):
             seen['halo'], seen['n'], seen['bm'] = BO.HALO_NM, n, bm
 
         def __call__(self, x, y):
+            seen['call'] = BO.HALO_NM                    # the real Columns reads the halo table here, at call time
             return [(x, y, x + 1, y + 1)]
     monkeypatch.setattr(BO, 'Columns', FakeCols)
     monkeypatch.setattr(BM, 'find_map', lambda d, t: 'f' if t == 'T' else None)
@@ -689,7 +690,7 @@ def test_bay_columns_is_the_kit_function_with_halo_on(monkeypatch):
     monkeypatch.setattr(BO, 'HALO_NM', None)
     bc = R.BayColumns('/nonexistent')
     c = bc.get('T', Bm())
-    assert c(1, 2) and seen['halo'] == BO.SPACING_HALO_NM and seen['n'] == 3 and BO.HALO_NM is None
+    assert c(1, 2) and seen['halo'] == BO.SPACING_HALO_NM and seen['n'] == 3 and seen['call'] == BO.SPACING_HALO_NM
     assert bc.get('U', Bm()) is None and bc.get(None, Bm()) is None and bc.seen == {'T'}
 
 

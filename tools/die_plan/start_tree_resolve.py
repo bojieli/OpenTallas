@@ -645,12 +645,8 @@ class BayColumns:
                 self.absent.add(ty)
                 return None
             d = BM.load_map(f)
-            keep = BO.HALO_NM
-            try:
-                BO.set_halo(True)
-                self.cols[ty] = BO.Columns(bay_map, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)}, n=bay_map.d["criterion"]["columns"])
-            finally:
-                BO.HALO_NM = keep
+            BO.set_halo(True)       # Columns reads the module-level halo table when it is CALLED, not only when built: it stays on
+            self.cols[ty] = BO.Columns(bay_map, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)}, n=bay_map.d["criterion"]["columns"])
             self.seen.add(ty)
         return self.cols[ty]
 
