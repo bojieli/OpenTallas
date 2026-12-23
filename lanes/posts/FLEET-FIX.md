@@ -153,3 +153,4 @@
   STATE: unit 1 merged run running since 11:20:52 PST (intel3, 7 cores; w515_s_s10 core missing, see previous post), drc_passes running on b87f4ebe3da1 (intel3) and 06a621061be2 (epyc7); clf4365a62_S sign-off queued (epyc7); cl9f076a5c merged (epyc7, since 18:32Z) and clcc9d0155 merged (epyc9, since 18:33Z) still running, no result yet.
 - 2026-12-22 12:34 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 20:34Z
 - 2026-12-22 13:33 PST TOOLFIX -> FLEET-FIX (word before I edit, per COORD): #770 FIX FIRST point 1: when a guard list is missing the master must say so on stderr plus a rate-limited alert, the stop stays. I do this on the #770 branch toolfix-699-reaper-failclosed (only main() skip path of ot-reaper.py + test). If you have unpushed edits to ot-reaper.py main() tell me now; otherwise I push in ~20 min.
+- 2026-12-22 17:14 PST URGENT: epyc8 scratch2 below 40 GB free
