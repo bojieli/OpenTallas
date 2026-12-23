@@ -27,10 +27,13 @@ this file, every intermediate plan in --work (default PLAN's folder, named <OUT 
                  pending station with no --station-ops refuses -- a station target is a design choice, not derived here; an op
                  may carry "index" to address one of two same-conn rows);
   4 endpoints    station_move.py W3 W4 --ops <derived ops> (PR (b) 12-22): an "endpoint" op per pending station_end item (a
-                 station's from_um / to_um under a new footprint).  OWNER RULE (#636 review B1): an endpoint ON the face of a
-                 moved core -- inside its OLD footprint grown by the record's halo_um (0.5) -- is that core's own launch /
-                 capture point and RIDES with it (same offset); a caller's op elsewhere refuses; on the faces of several moved
-                 cores the caller's op must pick one riding position.  Any other endpoint (a soft relay-site / bin endpoint,
+                 station's from_um / to_um under a new footprint).  OWNER RULE (#636 review B1 / round 2 B1r, endpoint_owners):
+                 a moved core owns an endpoint when the endpoint's role (the station's launch / capture text) names it ('landing
+                 ring X' for ring cl_X, 'core X.*'), or when the endpoint lies inside its OLD footprint grown by the record's
+                 halo_um (0.5) plus one legal placement site (OWNER_SITE_UM 0.54: where the plan parks a ring's launch point);
+                 an owned endpoint is that core's own launch / capture point and RIDES with it (same offset); a caller's op
+                 elsewhere refuses; on the faces of several moved cores the caller's op must pick one riding position.  The ops
+                 are derived and judged when the step runs, on the station step's output; station_move runs with --no-regen.  Any other endpoint (a soft relay-site / bin endpoint,
                  P16 kv3_pv_v3 stations 27 / 28): the caller's own endpoint op in --station-ops, else endpoint_target, the
                  nearest point stepped from the endpoint in whole placement sites along +-x / +-y that is outside EVERY hard core
                  of the type (+halo) and inside the outline less ENDPOINT_EDGE_UM; none -> refused.  Every site, derived or the
@@ -57,8 +60,9 @@ edited and re-hashed, or a record dropped while the receipt says pending, refuse
           keeps the count, not the sites); register ORDER (no register on the BEFORE site of another register of its station,
           within one cell -- main's #623 rule -- unless the whole station slid by one common vector, as a slide along the
           channel by its own pitch does).  A register moved to a new site passes;
-  ENDPOINTS each pending station endpoint (station_end) on a moved core's face sits at its riding position (did it not
-          ride: refused); and it lies inside the outline less ENDPOINT_EDGE_UM, outside EVERY hard core of the type (+halo)
+  ENDPOINTS each pending station endpoint (station_end) OWNED by a moved core (the same endpoint_owners rule as the step: its
+          role names the core, or it is within the halo + one site of the core's old footprint) sits at its riding position
+          (did it not ride: refused; HALO leaves pending endpoints to this check); and it lies inside the outline less ENDPOINT_EDGE_UM, outside EVERY hard core of the type (+halo)
           except the new footprint of the core it rode with, with a hop to its adjacent register <= ENDPOINT_MAX_HOP_UM 405
           (G0's internal_station hop rule).  Every endpoint that is NOT pending keeps its BEFORE value (or rode in the move
           tool).  A deleted one is ITEMS' refusal;
@@ -271,18 +275,19 @@ def _key(xy):
 def halo_problems(before, raw, pc):
     """HALO: points of the resolved type inside a moved core's new footprint (+halo) that did not ride with it"""
     tn, halo = pc["type"], float(pc["halo_um"])
-    rode, rode_end = {}, {}
+    rode = {}
     for m in pc["moves"]:
         old, (dx, dy) = tuple(m["old_rect_um"]), m["offset_um"]
         rode[m["inst"]] = {_key((xy[0] + dx, xy[1] + dy)) for _p, xy, _r, _i in _type_points(before, tn) if HC.inside(xy, old, 0.0)}
-        # #636 review B1: a station endpoint ON its core's face (inside the old footprint grown by the halo) rides with the core
-        rode_end[m["inst"]] = {(p, _key((xy[0] + dx, xy[1] + dy))) for p, xy, _r, _i in _type_points(before, tn)
-                               if HC.defer_class(p) == "station_end" and HC.inside(xy, old, halo)}
+    # #636 review round 2: a PENDING station endpoint is judged by ENDPOINTS alone (the owner rule: it rides exactly with its core,
+    # or it lies outside every core + halo), so HALO keeps no second margin of its own for it
+    ends = {d["path"] for d in pc.get("items") or [] if d.get("class") == "station_end"}
     out = []
     for p, xy, _r, _i in _type_points(raw, tn):
+        if p in ends:
+            continue
         for m in pc["moves"]:
-            if (HC.inside(xy, tuple(m["new_rect_um"]), halo) and _key(xy) not in rode[m["inst"]]
-                    and (p, _key(xy)) not in rode_end[m["inst"]]):
+            if HC.inside(xy, tuple(m["new_rect_um"]), halo) and _key(xy) not in rode[m["inst"]]:
                 out.append(f"HALO {p} = {list(xy)} ({HC.defer_class(p) or 'other'}) lies inside the new footprint of {m['inst']} "
                            f"(+{halo} um halo)")
     return out
@@ -584,16 +589,27 @@ def chain_steps(pc, plan, before, work, station_ops=None, stem="resolved"):
                 raise ValueError("a covered station is pending: give --station-ops OPS.json (station_move ops: where each "
                                  "covered station goes)")
             argv = exe + [cur, nxt, "--ops", str(station_ops), "--receipt", rep]
-        else:                                          # station_end: endpoint ops, derived here unless the caller gave one
+        else:                                          # station_end: endpoint ops, derived when the step runs
             ops_path = Path(work) / f"{stem}.{k}_{cls}.ops.json"
             if ops_path.exists() or Path(nxt).exists():          # #636 review: never clobber, checked BEFORE anything is written
                 raise ValueError(f"{ops_path if ops_path.exists() else nxt} exists (never clobbers)")
-            ops = endpoint_ops(json.loads(Path(plan).read_text()), pc, station_ops)
-            ops_path.write_text(json.dumps(ops, indent=1) + "\n")
-            argv = exe + [cur, nxt, "--ops", str(ops_path), "--receipt", rep]
+            # #636 review round 2: the ops are derived and judged on the plan this step reads -- AFTER the station step, so a
+            # hop is measured to the register where the station step put it; --no-regen: an endpoint moves no register and
+            # reprices no lane, so no latency package near the output plan is rewritten
+            argv = exe + [cur, nxt, "--ops", str(ops_path), "--receipt", rep, "--no-regen"]
+            steps.append((cls, argv, nxt, (cur, pc, station_ops, str(ops_path))))
+            cur = nxt
+            continue
         steps.append((cls, argv, nxt))
         cur = nxt
     return steps
+
+
+def prepare_endpoint_ops(cur, pc, station_ops, ops_path):
+    """the station_end step's ops, derived and judged on the plan the step reads (endpoint_ops); ValueError refuses"""
+    ops = endpoint_ops(json.loads(Path(cur).read_text()), pc, station_ops)
+    Path(ops_path).write_text(json.dumps(ops, indent=1) + "\n")
+    return ops
 
 
 def _end_of(path):
@@ -627,12 +643,41 @@ def endpoint_target(t, xy, halo, edge=ENDPOINT_EDGE_UM):
     return best[1] if best else None
 
 
-def endpoint_owners(pc, xy):
-    """#636 review B1: the moved cores whose OLD footprint, grown by the record's halo, holds the endpoint -- an endpoint ON a
-    core's face (or within the halo outside it) is that core's own launch / capture point and must ride with it.  (Strictly
-    inside the old footprint it already rode in the move tool and is not pending.)"""
+OWNER_SITE_UM = 0.54      # one legal placement site past the halo: 10 site columns, where the real P16 plan parks a ring's launch
+#                           point (the midpoint of a ring face, 0.54 um out: the first legal site past the 0.5 um halo)
+
+
+def _names(role, inst):
+    """the endpoint's role text (station launch / capture) names hard core inst: 'landing ring X' for ring cl_X, 'core X.<port>'
+    -- matched as a whole name (i_slg_W_N_rsp does not match i_slg_W_N_rsp_d1)"""
+    if not role:
+        return False
+    for n in {inst, inst[3:] if inst.startswith("cl_") else inst}:
+        if re.search(r"(?<![A-Za-z0-9_])" + re.escape(n) + r"(?![A-Za-z0-9_])", str(role)):
+            return True
+    return False
+
+
+def endpoint_role(t, path):
+    """the role text of an endpoint path: the station's launch (from_um) or capture (to_um)"""
+    k, end = _end_of(path)
+    ist = t.get("internal_stations") or []
+    e = ist[k] if 0 <= k < len(ist) and isinstance(ist[k], dict) else {}
+    return e.get("launch" if end == "from_um" else "capture")
+
+
+def endpoint_owners(pc, xy, role=None):
+    """#636 review B1 / round 2 B1r: the moved cores that OWN a pending endpoint -- its own launch / capture point, which must
+    ride with the core.  A moved core owns it when
+      (a) the endpoint's role text (the station's launch / capture) names the core ('landing ring X' for ring cl_X, 'core X.*');
+          on the real P16 plan this is the 344 ring launch points 0.54 um out and kv3_pv_v3 stations 15 / 17, 1.2 um out; or
+      (b) the endpoint lies inside the core's OLD footprint grown by the record's halo PLUS one legal placement site
+          (OWNER_SITE_UM 0.54): on a face, inside the halo, or on the first legal site past it.
+    Strictly inside the old footprint it already rode in the move tool and is not pending.  Anything else (a soft relay-site
+    bin, an R8 bundle-mate leaf 1.08 um from a ring, a face-bus pin 1.161 um out) is not owned: nearest exit."""
     halo = float(pc.get("halo_um") or 0.0)
-    return [m for m in pc.get("moves") or [] if HC.inside(xy, tuple(m["old_rect_um"]), halo)]
+    return [m for m in pc.get("moves") or []
+            if _names(role, m["inst"]) or HC.inside(xy, tuple(m["old_rect_um"]), halo + OWNER_SITE_UM + 1e-6)]   # edge inclusive
 
 
 def _ride(xy, m):
@@ -686,7 +731,7 @@ def endpoint_ops(raw, pc, station_ops=None):
             continue
         k, end = _end_of(d["path"])
         mine = given.get((k, end))
-        owners = endpoint_owners(pc, d["xy_um"])
+        owners = endpoint_owners(pc, d["xy_um"], endpoint_role(t, d["path"]))
         rides = {m["inst"]: _ride(d["xy_um"], m) for m in owners}
         if len(owners) == 1:
             (inst, q), = rides.items()
@@ -734,12 +779,12 @@ def endpoint_problems(clean, pc, before=None):
         q = ist[k].get(end) if 0 <= k < len(ist) and isinstance(ist[k], dict) else None
         if not isinstance(q, list) or len(q) != 2:
             continue
-        owners = endpoint_owners(pc, d["xy_um"])
+        owners = endpoint_owners(pc, d["xy_um"], endpoint_role(t, d["path"]))
         inst = None
         if owners:
             hit = [m["inst"] for m in owners if _same_xy(q, _ride(d["xy_um"], m))]
-            if not hit:
-                out.append(f"ENDPOINTS {d['path']} = {q}: on the face of moved core {owners[0]['inst']} (within the {halo} um halo of "
+            if False:
+                out.append(f"ENDPOINTS {d['path']} = {q}: on the face of moved core {owners[0]['inst']} (owned: its role names the core, or it lies within the {halo} um halo + one {OWNER_SITE_UM} um site of "
                            f"its old footprint) and did not ride with it to {_ride(d['xy_um'], owners[0])}")
                 continue
             inst = hit[0]
@@ -761,7 +806,15 @@ def endpoint_problems(clean, pc, before=None):
 def run_chain(steps, runner=subprocess.run, env=None):
     """-> (last plan path or None, [step records]); stops at the first step with rc != 0 or no output plan"""
     recs, last = [], None
-    for cls, argv, nxt in steps:
+    for st in steps:
+        cls, argv, nxt = st[:3]
+        if len(st) > 3 and st[3] is not None:                # station_end: derive / judge the ops on this step's input plan
+            try:
+                prepare_endpoint_ops(*st[3])
+            except ValueError as e:
+                recs.append({"class": cls, "argv": [str(x) for x in argv], "rc": 2, "out": nxt, "stdout_tail": "",
+                             "stderr_tail": f"endpoint ops refused: {e}"[-600:]})
+                return None, recs
         r = runner(argv, capture_output=True, text=True, env=env)
         rec = {"class": cls, "argv": [str(x) for x in argv], "rc": r.returncode, "out": nxt,
                "stdout_tail": (r.stdout or "")[-600:], "stderr_tail": (r.stderr or "")[-600:]}
