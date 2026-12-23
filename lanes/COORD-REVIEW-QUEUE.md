@@ -107248,3 +107248,4 @@ intel3: ok
   WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
   24 min epyc14 60 GB QC-RESET-PINS (pid 538585) -> admits now: epyc8,epyc9,intel2,intel3
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:YYnn epyc9:nnnn epyc10:Ynnn epyc13:YYnn epyc14:nnnn intel2:YYYY intel3:YYYY
+- 2026-12-23 06:35 PST SMELL [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 kit-class(es): armb_lepe sdc_lint [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
