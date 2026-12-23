@@ -56,3 +56,18 @@ def test_refusal_text_carries_the_pid_for_both_branches(tmp_path, monkeypatch):
         p2.kill(); p2.wait()
     finally:
         p.kill(); p.wait()
+
+
+def test_a_long_command_line_still_names_the_path_it_is_about_1223(tmp_path):
+    """the cut used to be at 160 characters: a long interpreter path or arguments before the folder hid it"""
+    base = mk(tmp_path)
+    run = str(base / "run")
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "x" * 700, run])
+    try:
+        time.sleep(0.3)
+        u = G.users_of(G.canon(run))
+        assert any(pid == p.pid and run in cmd and len(cmd) < 600 for pid, cmd in u), u
+        assert G._cmd_around("a" * 50, "/p") == "a" * 50
+        assert G._cmd_around("a" * 900 + "/p/q" + "b" * 900, "/p/q").count("/p/q") == 1
+    finally:
+        p.kill(); p.wait()

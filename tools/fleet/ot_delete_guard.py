@@ -1970,6 +1970,17 @@ def fleet_refusal(t):
     return None
 
 
+def _cmd_around(cmd, t, n=400):
+    """the command line for a refusal text: the first n characters, or, when the path the refusal names lies beyond them, the head plus a window around that path
+    (PR-REVIEW-4 on #755: a cut at 160 characters could cut off the very path it was to name)"""
+    if len(cmd) <= n:
+        return cmd
+    i = cmd.find(t) if t else -1
+    if i < 0 or i + len(t) <= n:
+        return cmd[:n]
+    return cmd[:80] + " ... " + cmd[max(80, i - 100):i + len(t) + 100]
+
+
 def users_of(t, limit=4, proc="/proc"):
     """COORD 12-22: WHO uses `t` (canonical path): [(pid, 'cmdline')] of the readable processes whose command line names it, or whose cwd / open files are it or inside it.
     Only read for the refusal text (one more /proc pass); another user's process we cannot read is not listed."""
@@ -1987,7 +1998,7 @@ def users_of(t, limit=4, proc="/proc"):
         except OSError:
             continue
         if hit:
-            out.append((int(p.rsplit("/", 1)[1]), cmd.replace("\0", " ").strip()[:160]))
+            out.append((int(p.rsplit("/", 1)[1]), _cmd_around(cmd.replace("\0", " ").strip(), t)))
             if len(out) >= limit:
                 break
     return out
