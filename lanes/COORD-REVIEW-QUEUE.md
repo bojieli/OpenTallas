@@ -109018,3 +109018,4 @@ intel3: ok
 - 2026-12-23 09:01 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): 61b86d4dadc0 check [SILENT] intel3: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-23 09:01 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:01Z: MemAvailable 210 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 42.2 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-23 09:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the cleanup timer has not completed a pass for 322 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc8
+- 2026-12-23 09:01 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
