@@ -108984,3 +108984,14 @@ intel3: ok
 - 2026-12-23 09:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 309 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
 - 2026-12-23 09:00 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-1510156-1798044256 on outgoing-giraffe: rc=2 after 973 s, ended 17:00:11, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t8X/bind.log, cmd: --mem 64 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t8X -- sg ubuntu -c env PYTHOND | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: ERROR clock landing: 1 landing error(s): SIDECAR_STALE: clock-landing sideca; job log tail: ./bind.log: RESET_ANCHOR slice_station__t48: rst_rl_111 -> rst_rl_64 (depth 7, moved 53.814 um; inputs changed: ft_slots,taps) ./bind.log: RESET_ANCHOR slice_station__t48: rst_rl_6 -> rst_rl_6 (depth 7, moved 4.168 um; inputs changed: ft_sl
 - 2026-12-23 09:00 PST slw_su_l1__clcc9d0155 K run (counted db 54dc3460bb4b, all manifest libs): TT setup -10.82, internal FF hold FAIL -2.73 ps (20 reg->macro ends into l4/l5), port-start -109.5 (die obligation). Control with record libs reproduces record (-26.22 / 0). Files intel2:~/coord/lanes/work/QC-KRUN/cc
+- 2026-12-23 09:00 PST FLEET HOSTS TABLE 2026-12-23 09:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 258 / 1007 | 343 | 152.88 / 96 | ? / ? | -
+  epyc8 | 262 / 1007 | 147 | 99.76 / 96 | ? / ? | -
+  epyc9 | 311 / 1007 | 103 | 116.55 / 96 | ? / ? | -
+  epyc10 | 211 / 1007 | 196 | 102.20 / 96 | ? / ? | -
+  epyc13 | 462 / 1007 | 154 | 139.85 / 96 | ? / ? | -
+  epyc14 | 259 / 1007 | 196 | 164.39 / 96 | ? / ? | -
+  intel3 | 103 / 1007 | 158 | 216.97 / 112 | ? / ? | -
+  intel2 | 367 / 1007 | 471 | 137.94 / 112 | ? / ? | -
+- 2026-12-23 09:00 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-1510151-1798044256 on outgoing-giraffe: rc=2 after 993 s, ended 17:00:31, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t10X/bind.log, cmd: --mem 64 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t10X -- sg ubuntu -c env PYTHON | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: ERROR clock landing: 1 landing error(s): SIDECAR_STALE: clock-landing sideca; job log tail: ./bind.log: RESET_ANCHOR slice_station__t48: rst_rl_111 -> rst_rl_64 (depth 7, moved 53.814 um; inputs changed: ft_slots,taps) ./bind.log: RESET_ANCHOR slice_station__t48: rst_rl_6 -> rst_rl_6 (depth 7, moved 4.168 um; inputs changed: ft_sl
