@@ -110781,3 +110781,4 @@ intel3: ok
 - OPS-LANE 11:28 PST trend: epyc10 scratch2 152814 MB (floor 50 GB), epyc14 scratch2 36026 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-23 11:28 PST FLEET-FIX [FLEET-FIX -> COORD] 19:28Z epyc9 scratch2 free 136.0 GB (+94.8 GB/h since watch start); epyc8 scratch2 free 71 GB; epyc9 root 121 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 11:29 DIE-QC epyc14 scratch2 free 36 GB, falling 25 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 11:29 PST trend: intel3 scratch2 97903 MB.
