@@ -247,8 +247,18 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes,
     else:
         tree2 = tree
     ck[RA.KEY] = RA.record(t, tree2, root, tol)
-    raised = [dict(path=r["path"], old=int(r["old_depth"]), new=int(r["new_depth"]), old_relay=r["old"], new_relay=r["new"])
-              for r in table if r.get("new_depth") is not None and int(r["old_depth"]) != r["new_depth"]]
+    prev = {r["path"]: r for r in ck.get("depth_raised") or []}          # rows of an earlier run: the anchor is now AT the raised depth, so this run's table sees no raise
+    raised = []
+    for r in table:
+        nd = r.get("new_depth")
+        if nd is None: continue
+        p0 = prev.pop(r["path"], None)
+        old, oldr = (p0["old"], p0.get("old_relay")) if p0 else (int(r["old_depth"]), r["old"])
+        if nd == old: continue                                           # back at the depth the consumer expects: nothing raised any more
+        row = dict(path=r["path"], old=old, new=int(nd), old_relay=oldr, new_relay=r["new"])
+        if p0 and p0.get("rtl_declared") and int(p0["new"]) == int(nd): row["rtl_declared"] = p0["rtl_declared"]      # a declaration is for the depth it names
+        raised.append(row)
+    raised += list(prev.values())                                        # rows of landings this run does not table stay
     if raised:                      # the bind and the pre-check refuse the plan until each row carries rtl_declared (reset_anchor.resolve)
         ck["depth_raised"] = raised
     else:

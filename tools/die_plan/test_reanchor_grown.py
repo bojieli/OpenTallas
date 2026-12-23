@@ -296,6 +296,26 @@ class AsScript(unittest.TestCase):
         ck["depth_raised"][0]["rtl_declared"] = "c0 start depth 1 -> %d" % dr[0]["new"]
         self.assertIsNotNone(RA.resolve("mid", out["partition_types"]["mid"], tree, "."))
 
+    def test_a_second_run_keeps_the_depth_raised_row_and_its_declaration_and_resolve_still_refuses(self):
+        import subprocess
+        import reset_anchor as RA, reset_tree as RT, schema as S
+        d, src = self._tiny(); o1, o2, o3, o4 = (os.path.join(d, n) for n in ("o1.json", "o2.json", "o3.json", "o4.json"))
+        run = lambda *a: subprocess.run([sys.executable, "-I", R.__file__, *a], capture_output=True, text=True)
+        self.assertEqual(run("--allow-depth", src, "mid", o1).returncode, 0)
+        r1 = json.load(open(o1))["partition_types"]["mid"]["clock"]["depth_raised"][0]
+        def refuses(path):
+            out = json.load(open(path)); tr = RT.for_type(S.Plan(json.loads(json.dumps(out))), "mid")
+            try: RA.resolve("mid", out["partition_types"]["mid"], tr, "."); return False
+            except RA.AnchorError: return True
+        for flag, src_, dst in (("--allow-depth", o1, o2), ("--standins", o2, o3)):          # run 2 and a --standins run: the row survives with the ORIGINAL old
+            self.assertEqual(run(flag, src_, "mid", dst).returncode, 0)
+            got = json.load(open(dst))["partition_types"]["mid"]["clock"].get("depth_raised")
+            self.assertEqual(got, [r1]); self.assertTrue(refuses(dst))
+        p = json.load(open(o3)); p["partition_types"]["mid"]["clock"]["depth_raised"][0]["rtl_declared"] = "c0 start depth 1 -> %d" % r1["new"]; json.dump(p, open(o3, "w"))
+        self.assertEqual(run("--allow-depth", o3, "mid", o4).returncode, 0)
+        got = json.load(open(o4))["partition_types"]["mid"]["clock"]["depth_raised"][0]
+        self.assertEqual(got["rtl_declared"], p["partition_types"]["mid"]["clock"]["depth_raised"][0]["rtl_declared"]); self.assertFalse(refuses(o4))
+
     def test_allow_depth_value_must_be_a_whole_number_not_negative(self):
         import subprocess
         d, src = self._tiny()
