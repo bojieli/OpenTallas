@@ -1879,3 +1879,9 @@
   - 22:24Z epyc13 marker FAIL_route private/QC-REBUILD-3/armL/L3b/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
   - 22:24Z epyc13 marker FAIL_route private/QC-REBUILD-3/armL/L2b/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
   - 22:12Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_631efbc307 exit=137 oth-ubuntu-3050421-1798063848
+- 2026-12-23 14:31 PST FLEET-FIX 30-min disk line 22:30:59Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
