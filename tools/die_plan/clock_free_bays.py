@@ -612,9 +612,11 @@ def pin_ok(np, blk, y, xs_px, cells, row_orient):
             taken = []                                       # per earlier pin: (candidates, chosen index per position)
             for term, rects in pins:
                 cands = pin_candidates(rects, w, row_orient, mirror)
-                if term in cells[name].get("local", ()):             # a net between neighbours: an access point on the pin, no column
-                    if not cands:
-                        ok &= False
+                if term in cells[name].get("local", ()):             # a net between neighbours (M1/M2 inside the body): it needs an access
+                    anyc = np.zeros(len(xs_px), bool)                # point on the pin that block metal does not cover, but it neither takes
+                    for dx, dy in cands:                             # a column nor is excluded by another pin's column.  Block metal on any
+                        anyc |= clear(dx, dy)                        # layer counts here (blk): stricter than the M1/M2 route proof needs
+                    ok &= anyc
                     continue
                 chosen = np.full(len(xs_px), -1, np.int32)
                 for k, (dx, dy) in enumerate(cands):
@@ -859,8 +861,8 @@ def compose_cells(cells, specs, local=()):
     the greedy column choice never shares a column between the two cells.  Fails closed: unknown master, bad spec, or a composite
     wider than the body (checked later by free_rows).
     local: ["B.A", ...] composite pin names (master.pin) that are nets between neighbouring cells of the relay (flop QN -> NOR A,
-    NOR Y -> next flop D): pin_ok asks them for an access point on the pin only, no clear via column (the START cell route proof,
-    start_cell_proof.py: the neighbour nets route on M1/M2 inside the body).  Pins fed from outside the relay keep their column."""
+    NOR Y -> next flop D): pin_ok asks them for one pin point clear of block metal, no via column and no exclusion against other pins (the
+    START cell route proof, start_cell_proof.py: two sites per type route with 0 DRC; the neighbour nets run on M1/M2 inside the body).  Pins fed from outside the relay keep their column."""
     cells = {k: dict(width_nm=v["width_nm"], pins=[list(p) for p in v["pins"]]) for k, v in cells.items()}
     drop = set()
     for sp in specs or ():
@@ -874,6 +876,8 @@ def compose_cells(cells, specs, local=()):
             if m not in cells:
                 raise SystemExit(f"--compose {sp!r}: master {m} is not in --cells")
         ca, cb = cells[a], cells[b]
+        if off_nm < ca["width_nm"]:
+            raise SystemExit(f"--compose {sp!r}: {b} at {off} sites overlaps {a} ({ca['width_nm']} nm wide)")
         pins = [[f"{a}.{t}", [list(r) for r in rs]] for t, rs in ca["pins"]]
         pins += [[f"{b}.{t}", [[r[0] + off_nm, r[1], r[2] + off_nm, r[3]] for r in rs]] for t, rs in cb["pins"]]
         cells[f"{a}+{b}"] = dict(width_nm=max(ca["width_nm"], off_nm + cb["width_nm"]), pins=pins,

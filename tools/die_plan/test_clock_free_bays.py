@@ -354,18 +354,23 @@ def test_compose_without_specs_is_the_identity():
     assert B.compose_cells(CELLS, []) == CELLS and B.compose_cells(CELLS, None) == CELLS
 
 
-# --- composite START flop (flop + NOR2): external pins keep a via column, neighbour nets need only an access point ---
-def _comp(local=("NOR.A", "NOR.Y"), nor_a_y=(100, 120)):
-    c = {"DFF": dict(width_nm=1080, pins=[["CLK", [[100, 100, 120, 120]]], ["D", [[400, 100, 420, 120]]], ["QN", [[700, 100, 720, 120]]]]),
-         "NOR": dict(width_nm=1000, pins=[["A", [[20, nor_a_y[0], 40, nor_a_y[1]]]], ["B", [[400, 100, 420, 120]]], ["Y", [[700, 100, 720, 120]]]])}
+# --- composite START flop (flop + NOR2): external pins keep a via column, neighbour nets need one pin point clear of block metal ---
+def _nor(a0=230, a1=700):
+    return [["A", [[a0, 100, a1, 120]]], ["B", [[50, 100, 70, 120]]], ["Y", [[900, 100, 920, 120]]]]
+
+
+def _comp(local=("NOR.A", "NOR.Y"), nor=None):
+    nor = nor or [["A", [[300, 100, 800, 120]]], ["B", [[50, 100, 70, 120]]], ["Y", [[900, 100, 920, 120]]]]
+    c = {"DFF": dict(width_nm=1080, pins=[["CLK", [[100, 100, 120, 120]]], ["D", [[400, 100, 420, 120]]], ["QN", [[900, 100, 920, 120]]]]),
+         "NOR": dict(width_nm=1000, pins=nor)}
     return B.compose_cells(c, ["DFF+NOR@20"], local)
 
 
 def _ok(cells, blocked=()):
     np = pytest.importorskip("numpy")
-    blk = np.zeros((6, 40), bool)                              # one row, 40 raster columns of 54 nm
-    for x in blocked:                                          # block the raster column holding this x (nm)
-        blk[:, x // 54] = True
+    blk = np.zeros((6, 50), bool)                              # one row, 50 raster columns of 54 nm
+    for x0, x1 in blocked:                                     # block the raster columns holding x0..x1 (nm)
+        blk[:, x0 // 54:x1 // 54 + 1] = True
     return bool(B.pin_ok(np, blk, 0, np.array([0]), cells, "N")[0])
 
 
@@ -374,18 +379,27 @@ def test_composite_clear_body_is_legal():
 
 
 def test_composite_external_pin_needs_its_column():
-    assert not _ok(_comp(), blocked=[110])                     # DFF clock pin column blocked
-    assert not _ok(_comp(), blocked=[1080 + 410])              # NOR reset input B (external) blocked
+    assert not _ok(_comp(), blocked=[(110, 110)])              # DFF clock pin column blocked
+    assert not _ok(_comp(), blocked=[(1080 + 60, 1080 + 60)])    # NOR reset input B (external) blocked
 
 
-def test_composite_local_pin_needs_no_column():
-    # block metal on the column of NOR.A (x 1100..1120): legal with A local, illegal when A is treated as external
-    assert _ok(_comp(), blocked=[1080 + 30])
-    assert not _ok(_comp(local=("NOR.Y",)), blocked=[1080 + 30])
+def test_composite_local_pin_needs_one_clear_point_not_all():
+    assert _ok(_comp(nor=_nor()), blocked=[(1310, 1450)])    # A is blocked over its left part: its right candidates are clear
 
 
-def test_composite_local_pin_still_needs_an_access_point():
-    assert not _ok(_comp(nor_a_y=(0, 9)))                      # A only inside the M2 followpin rail: no legal access point
+def test_composite_local_pin_refused_when_block_metal_covers_it():
+    assert not _ok(_comp(nor=_nor(230, 400)), blocked=[(1310, 1480)])  # every candidate of A covered
+    assert _ok(_comp(nor=_nor(230, 400)))                       # the same cell on clear metal is legal
+
+
+def test_composite_local_pin_needs_an_access_point():
+    assert not _ok(_comp(nor=[["A", [[20, 0, 40, 9]]], ["B", [[50, 100, 70, 120]]], ["Y", [[900, 100, 920, 120]]]]))   # A only in the rail
+
+
+def test_composite_local_pin_takes_no_column_from_an_external_pin():
+    nor = [["A", [[50, 100, 70, 120]]], ["B", [[50, 100, 70, 120]]], ["Y", [[900, 100, 920, 120]]]]   # A and B on the same spot
+    assert _ok(_comp(nor=nor))
+    assert not _ok(_comp(local=("NOR.Y",), nor=nor))           # as an external pin A would take the column B needs
 
 
 def test_local_pins_fail_closed():
@@ -393,3 +407,8 @@ def test_local_pins_fail_closed():
         B.compose_cells(CELLS, ["DFF+NOR@20"], ["NOR.NOPE"])
     with pytest.raises(SystemExit, match="needs --compose"):
         B.map_odb("x.odb", "t", "out.json", compose=[], local_pins=["NOR.A"])
+
+
+def test_compose_refuses_overlapping_parts():
+    with pytest.raises(SystemExit, match="overlaps"):
+        B.compose_cells(CELLS, ["DFF+NOR@19"])
