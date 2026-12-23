@@ -32,6 +32,8 @@ class Re(unittest.TestCase):
         self.assertIsNone(err); self.assertEqual([r["shared_with"] for r in table], [["rst_rl_8"], ["rst_rl_9"]])
         out, table, _ = self.run_(tree(("rst_rl_9", 3, (1000.0, 1000.0)), ("rst_rl_8", 3, (1100.0, 1000.0))), raw)
         self.assertEqual([r["shared_with"] for r in table], [[], []])
+        out, table, _ = self.run_(tree(("rst_rl_8", 3, (1100.0, 1000.0)),), raw)                # rst_rl_8 stays, rst_rl_9 moves onto it
+        self.assertEqual([(r["old"], r["changed"], r["shared_with"]) for r in table], [("rst_rl_9", True, ["rst_rl_8"]), ("rst_rl_8", False, [])])
 
     def test_new_anchor_set_is_recorded_with_the_old_tolerance_and_new_names(self):
         out, _, _ = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))
