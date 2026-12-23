@@ -10256,3 +10256,4 @@
 - 2026-12-23 01:28 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
 - 2026-12-23 01:29 PST FLEET-FIX ALARM local machine / free 23 GB < 40 GB
 - 2026-12-23 01:30 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
+- 2026-12-23 01:31 PST FLEET watch: epyc7 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-kv3_hub_Wo-360009 paused=false oth-ubuntu-353779-1797991746;84 GB /prd-s2eco-dp_kv3_io_ft_v1-1909113 paused=false oth-ubuntu-92498-1797991159;66 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2501161 paused=false oth-ubuntu-2500524-1797987565; No action by me.
