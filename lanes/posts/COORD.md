@@ -10587,3 +10587,4 @@
 - 2026-12-23 10:29 PST FLEET epyc14 MemAvailable 82 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-23 10:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 10:30
 - 2026-12-23 10:30 PST FLEET epyc8 disk 10:30 PST: 100% used, 66 GB free (posted on change only: bucket or >=15 GB step; last 85 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 10:33 PST FLEET ALERT epyc8 scratch2 free 60 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
