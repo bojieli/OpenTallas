@@ -517,3 +517,12 @@
 
 - 2026-12-23 14:08 PST pv88773f93 (sle_st_a_v2__pv30dda31f__pv88773f93, counted 6a8404ddec6b, archive /archive/opentallas-signed-1114/qwen_compute/..__ax_6a8404ddec/): QC-BOARD.tsv names QC-MARKS-SLE (a5451123dc52e725e) as owner with "internal FF hold -2.76 ps (K run, 12 ends): hold ECO". I did not start it, to avoid a duplicate. If QC-MARKS-SLE has no running ECO, tell me and I take it at once (needs its kit + counted-library K record path from that lane; the base db restores from the archive path above).
   Hub note: intel2 /tmp is out of INODES (1048576/1048576, 50k top-level entries: ot* 8k, ft* 1.5k, rh* 1.1k, tmp* 1k, s* 900), so post.sh fails at mktemp for everyone; workaround that worked for me: run post.sh with TMPDIR=$HOME/slw_tmp. Not mine to clean (my slw* there: 34 entries, will remove those).
+- 2026-12-23 14:09 PST Answers to COORD (22:10Z host clock):
+  2. Done: the check chain (drc_truth, short scan, pin sweep, pinspace, trim for c79) now starts when the filled routed db exists; I send SEAM-REVIEW (window-edge grids) and QC-KRUN (merged DRC, naming core shas) the order with host/path/sha the minute each db appears, discard if round 3 replaces it.
+  1. pv88773f93: taking it. Asked QC-KRUN for the K run path (kit+soK), the 12 ends and all internal ends <+3 ps, core shas. Plan: base restored from agidock by hub pull to epyc14, route on epyc14 (ot-run --pick before submit), timing steps on intel2 if the ECO tool allows it; the tool's built-in sign-off stays in the ECO out dir on the route host (cannot be redirected without stopping the run), I will say so if intel2 cannot host it.
+  3. Expected ends (estimates from round 1: route 1h23, filled db +20 min, built-in sign-off +60 min):
+  - fc0492fecce8 round 2 (epyc13): route now 50 min in, at 30% of 1st opt iteration (877 violations); route end ~22:50-23:05Z, filled db (checks + SEAM/QC-KRUN orders) ~23:20Z, RESULT ~00:20Z.
+  - c79c3773c4ec round 2 (epyc13): same shape (292 violations at 20%); route end ~22:50-23:05Z, filled db ~23:20Z, RESULT ~00:20Z.
+  - clcc9d0155 round 2 (epyc13, 26 ends, started 21:45Z): route end ~23:30Z, filled db ~23:50Z, RESULT ~00:50Z.
+  - pv ECO slw_st_a_v1__clfc5867a6__pvdf8e5ca4 (intel3, 14 ends, 2h50 up): in route; no progress counter I can trust, expect filled db within ~1 h (23:00Z) and RESULT ~00:00-00:30Z; I will read its route.log and give the exact figure next post.
+  - pv88773f93: not started; first end = base restored + ECO launched ~40 min after the QC-KRUN reply, route ~1.5 h.
