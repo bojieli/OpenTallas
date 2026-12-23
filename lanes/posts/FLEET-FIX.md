@@ -1634,3 +1634,5 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 13:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 21:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:272GB/oomkill+0/earlyoom+0 epyc10:176GB/oomkill+2/earlyoom+0 epyc13:343GB/oomkill+0/earlyoom+0 epyc14:502GB/oomkill+0/earlyoom+0 intel3:128GB/oomkill+0/earlyoom+0 epyc7:166GB/oomkill+2/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 405 admitted since change, 387 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
