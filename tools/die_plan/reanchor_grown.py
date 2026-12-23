@@ -65,27 +65,31 @@ def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outlin
     """rows [{name, xy, depth, parent, reason}] (parent chain first, the stand-in at `depth` last) for a relay at `target`, or (None, reason).
     The parent is the nearest non-ported relay of depth - j (j = 1 first, a short chain for larger j) within j hops of `reach`; a depth-0
     parent is the tree root. Every site is the target / chain point itself or the nearest legal point within 50 um."""
-    margin = 2 * NUDGE_UM
+    best = None                                              # (per-hop um needed, j, parent q): the least a hop would have to be
     for j in range(1, depth + 1):
         pd = depth - j
         cands = [(r["xy"], r["q"]) for r in relays if int(r["depth"]) == pd and r["q"] not in ported] if pd > 0 else [(root_xy, root_net)]
         if not cands:
             continue
         pxy, pq = min(cands, key=lambda c: (_man(c[0], target), c[1]))
-        if _man(pxy, target) > j * (reach - margin):
-            continue
+        need = _man(pxy, target) / j
+        if best is None or need < best[0]:
+            best = (need, j, pq)
         rows, prev_q, prev_xy = [], pq, pxy
         for i in range(1, j + 1):
             f = i / j
             want = target if i == j else (pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f)
             xy = _site(want[0], want[1], outline, clear, boxes)
-            if xy is None:
+            if xy is None or _man(prev_xy, xy) > reach + 1e-6:      # the 50 um nudge may have pushed a hop over the reach: try the next j
                 rows = None; break
             row = dict(name=f"rst_rl_{next_n + len(rows)}", xy=xy, depth=pd + i, parent=prev_q, reason=why)
             rows.append(row); prev_q, prev_xy = row["name"], xy
         if rows:
             return rows, None
-    return None, f"no non-ported relay of depth {max(depth - 1, 0)}.. down to the root within reach {reach:g} of {list(target)} (depth {depth})"
+    if best is not None and best[0] > reach + 1e-9:
+        return None, (f"depth {depth} cannot be met at {list(target)}: even the best parent ({best[2]}, {best[1]} hop(s)) would need hops of "
+                      f"{best[0]:.1f} um > reach {reach:g}; the site is too far from the tree for that depth")
+    return None, f"no legal site chain for depth {depth} at {list(target)} within reach {reach:g} (blockages or outline)"
 
 
 def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None, standins=False, reach=None, outline=None, clear=8.64, boxes=()):

@@ -149,13 +149,21 @@ class StandIns(unittest.TestCase):
         self.assertEqual(self.raws(out), ["rst_rl_3", "rst_rl_2"])
 
     def test_no_relay_one_level_up_in_reach_gives_a_short_chain_of_rising_depth(self):
+        import reset_tree as RT
         out, table, err = self.run_(plan_s(("rst_rl_9", 3, (600.0, 300.0))), reach=450.0)
-        self.assertIsNone(err)
+        self.assertIsNone(err); rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(2, "rst_rl_0"), (3, "rst_rl_3")])             # depth 1 -> 2 -> 3
+        self.assertEqual(rows[-1]["xy"], [600.0, 300.0]); self.assertEqual(self.raws(out), ["rst_rl_4"])
+        RT.apply_extra_relays(tree3(), rows, 450.0, (1000.0, 1000.0), 8.64)
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0))), reach=300.0)                            # only the root is near enough
         rows = out["partition_types"]["T"]["reset"]["extra_relays"]
         self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(1, "rst_root_n"), (2, "rst_rl_3"), (3, "rst_rl_4")])
-        self.assertEqual(rows[-1]["xy"], [600.0, 300.0]); self.assertEqual(self.raws(out), ["rst_rl_5"])
-        import reset_tree as RT
-        RT.apply_extra_relays(tree3(), rows, 450.0, (1000.0, 1000.0), 8.64)
+        RT.apply_extra_relays(tree3(), rows, 300.0, (1000.0, 1000.0), 8.64)
+
+    def test_a_depth_that_the_distance_cannot_give_says_so_with_the_hop_it_would_need(self):
+        out, _, err = self.run_(plan_s(("rst_rl_9", 3, (900.0, 900.0))), reach=300.0)
+        self.assertIsNone(out); self.assertIn("cannot be met", err); self.assertIn("> reach 300", err); self.assertIn("rst_rl_9", err)
+        self.assertIn("rst_root_n, 3 hop(s)", err); self.assertIn("600.0 um", err)          # the least demanding parent, not the first one tried
 
     def test_site_is_nudged_off_a_blockage_within_50_um_and_refused_beyond(self):
         raw = plan_s(("rst_rl_9", 3, (500.0, 300.0)))
