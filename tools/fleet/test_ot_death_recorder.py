@@ -52,3 +52,10 @@ def test_installer_copies_atomically_and_does_not_restart(tmp_path):
     assert b.read_bytes() == Path(REC).read_bytes() and os.access(b, os.X_OK)
     assert "ExecStart=%h/.local/bin/ot-death-recorder" in (home / ".config/systemd/user/ot-death-recorder.service").read_text()
     assert not list((home / ".local/bin").glob(".ot-death-recorder.new"))
+
+
+def test_a_container_the_docker_namer_cannot_name_falls_back_to_the_id_prefix(tmp_path):
+    proc = tmp_path / "proc" / "5"; proc.mkdir(parents=True)
+    (proc / "cgroup").write_text(f"0::/system.slice/docker-{ID}.scope\n")
+    namer = tmp_path / "namer"; namer.write_text("#!/bin/bash\nexit 1\n"); namer.chmod(0o755)
+    assert run(["--victim", "5"], OT_PROC=str(tmp_path / "proc"), OT_DOCKER_NAME=str(namer), OT_NOW="5").stdout.strip() == "5 victim pid=5 container=" + "a" * 12
