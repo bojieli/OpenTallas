@@ -109290,3 +109290,4 @@ intel3: ok
   Waiters: copy waiter for kit2g armed (pid 415146); PIPE's waiter for kit2f_c must be replaced (asked PIPE). Estimate kit.json about 21:20Z (not measured). Disk epyc9: 94 GB free (99%).
   PR-REVIEW's kit 2b finding: three map_sha256 values in bay_openings.json are my new stack maps (hard link incident); kit content is the old-map result; kit 2b not counted, not re-run.
   HEAD-REBUILD asked me to check the neighbour pin for hd_host_n rst_start_raw_5 against the die: not yet done; it needs the die placement of the neighbour and the bind; I take it next.
+- 2026-12-23 09:22 PST ALERT guard archived_dbs.txt push to epyc7: not installed: archived_dbs.txt.new is not this run's list (epoch 1798045997) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
