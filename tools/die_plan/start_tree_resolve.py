@@ -771,15 +771,21 @@ class Placer:
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
         accept = self._accept_fn(name, ty, m, got, used, allow_rect)
+        centres = []
         for _ in range(n):
             p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
             if p is None:
                 return None
             got.append(used[-1])
+            centres.append(p)
         r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
         site = Site((r, got, ty))
         if G.model() != "legacy" and n >= G.BUF_MIN_FLOPS:     # real cells: clock buffer + inverters need one more free bay of this stage
-            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
+            # the clock bay is searched around the chosen flop bays (type frame), not around the target: the flops of a stage may lie
+            # up to 60 um from the target, and the buffer must be near them
+            cx = round(sum(p[0] for p in centres) / len(centres))
+            cy = round(sum(p[1] for p in centres) / len(centres))
+            p = m.nearest(cx, cy, accept=accept, max_um=60)
             if p is None:
                 return None
             site.clock = used[-1]

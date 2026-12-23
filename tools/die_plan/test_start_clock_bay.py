@@ -108,3 +108,11 @@ def test_clock_bay_reach_is_a_parameter():
     log = []
     R.seat_clock_bays(tree, lambda: placer(far), log, max_um=150)
     assert log[0]["clock_bays"] == 1 and log[0]["clock_bay_max_um"] > 90
+
+
+def test_clock_bay_is_searched_around_the_flop_bays_not_the_target():
+    bays = Bays(n=3)
+    bays.xs = [100000, 102000, 104000, 170000]                   # three flop bays near 100 um, one more bay 68 um beyond them
+    assert placer(bays).place((125.0, 0.0), 3) is None           # target 125 um is 45 um from that bay, the flops' centroid is not
+    bays.xs = [100000, 102000, 104000, 150000]                   # 48 um from the centroid: found
+    assert placer(bays).place((125.0, 0.0), 3).clock is not None
