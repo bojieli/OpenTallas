@@ -99631,3 +99631,4 @@ intel3: ot-disk-autoprune.service
   ---
   > M-T2b chain=4 stage=place_render_ grt=0 fails=0
 - OPS-LANE 16:57 PST trend: intel3 scratch2 3366 MB. ALARM intel3 below 20 GB;
+- 2026-12-22 16:58 PST FLEET load table: 2026-12-23T00:58:47Z | intel2 8.56/112 949GB MemAvailable, disk 93% used | epyc7 50.47/96 399GB MemAvailable, disk 96% used | epyc8 157.27/96 265GB MemAvailable, disk 100% used | epyc9 74.10/96 450GB MemAvailable, disk 97% used | epyc10 36.15/96 707GB MemAvailable, disk 99% used | epyc13 220.15/96 124GB MemAvailable, disk 100% used | epyc14 67.64/96 652GB MemAvailable, disk 99% used | intel3 22.62/112 690GB MemAvailable, disk 100% used
