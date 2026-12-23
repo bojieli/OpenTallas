@@ -5663,3 +5663,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 39.3 h: no stage log, cpu idle 0.0 cores, job 39.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 38.6 h: no stage log, cpu idle 0.0 cores, job 38.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 39.3 h: no stage log, cpu idle 0.0 cores, job 39.3 h (hung)
+- 2026-12-23 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-23 10:52 PST: 213 running jobs, PROGRESSING 201, PLATEAU 1, SLOW 6, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 qpass_pv48r passes stage 8.0 h job 8.0 h: no new meaningful log line for 6.4 h; last: ot-run: RAN on epyc8 (unit oth-ubuntu-650343-1798022965): exit 0
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 87.5 h: no stage log, cpu idle 0.0 cores, job 87.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 40.3 h: no stage log, cpu idle 0.0 cores, job 40.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 39.6 h: no stage log, cpu idle 0.0 cores, job 39.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 40.3 h: no stage log, cpu idle 0.0 cores, job 40.3 h (hung)
