@@ -173,7 +173,7 @@ def tap_binding(raw, plan_path, tn):
     names = [str(n) for n, _x, _y in grid]
     ids = [f"s{i}" for i in range(len(sinks))]
     relays = []
-    if not P.types[tn].get("hard") and ck.get("tap_mode") != "explicit":     # added_tap_recentre.tap_sinks: relays are sinks too
+    if not P.types[tn].get("hard"):     # added_tap_recentre.tap_sinks: relays are sinks too; KV-PV-REBUILD 12-23: also with tap_mode explicit (C5: 1134 relay sinks, cap 1000, radius 305)
         import reset_tree as RT
         relays = list(RT.for_type(P, tn).get("relays", []))
         sinks = list(sinks) + [(float(r["xy"][0]), float(r["xy"][1]), 1.0) for r in relays]
@@ -182,7 +182,16 @@ def tap_binding(raw, plan_path, tn):
     binding = {n: [] for n in names}
     for i, j in enumerate(asg):
         binding[names[j]].append(ids[i])
-    return {"taps": names, "binding": binding, "sinks": len(ids) - len(relays), "relay_sinks": len(relays)}
+    nd = len(ids) - len(relays)                      # relay sinks follow the data sinks: Manhattan distance of each relay to the tap it is bound to, and the tap loads
+    relay_dist = {}
+    for k, r in enumerate(relays):
+        _n, tx, ty = grid[asg[nd + k]]
+        relay_dist[str(r["name"])] = round(abs(float(r["xy"][0]) - float(tx)) + abs(float(r["xy"][1]) - float(ty)), 3)
+    far = sorted(((d, n) for n, d in relay_dist.items() if d > radius + 1e-6), reverse=True)
+    over = sorted(n for n, v in binding.items() if len(v) > cap)
+    return {"taps": names, "binding": binding, "sinks": nd, "relay_sinks": len(relays),
+            "cap": cap, "radius": radius, "relay_far": [(n, d) for d, n in far], "relay_max_dist": max(relay_dist.values(), default=0.0),
+            "tap_max_load": max((len(v) for v in binding.values()), default=0), "taps_over_cap": over}
 
 
 def reset_shape(raw, plan_path, tn):
@@ -229,6 +238,14 @@ def invariant_problems(b, a, bounds=None):
         if moved:
             out.append(f"TAPS {len(moved)} tap(s) bound to another DATA sink set than on BEFORE: "
                        + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
+    far_b = {n for n, _d in b.get("relay_far") or []}
+    far_new = [(n, d) for n, d in a.get("relay_far") or [] if n not in far_b]
+    if far_new:
+        out.append(f"TAPS {len(far_new)} reset relay(s) bound to a tap beyond the tap radius {a.get('radius'):g} um (not so on BEFORE); first: {far_new[0][0]} at {far_new[0][1]:g} um; "
+                   f"max relay distance {a.get('relay_max_dist'):g} um, tap max load {a.get('tap_max_load')} / cap {a.get('cap')}")
+    over_new = sorted(set(a.get("taps_over_cap") or []) - set(b.get("taps_over_cap") or []))
+    if over_new:
+        out.append(f"TAPS {len(over_new)} tap(s) loaded above the cap {a.get('cap')} (not so on BEFORE): {', '.join(over_new[:8])} (max load {a.get('tap_max_load')})")
     rb, ra = b.get("relay_sites") or {}, a.get("relay_sites") or {}
     n0, n1 = b["relays"], a["relays"]
     lo, hi = n0 * bd["relay_count_min_frac"], n0 * bd["relay_count_max_frac"]

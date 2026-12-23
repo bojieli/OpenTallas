@@ -1593,3 +1593,40 @@ def test_accept_rebind_with_the_records_passes_and_is_marked_loosened(tmp_path, 
     assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN,
                      bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test") == 0, capsys.readouterr().err
     assert json.loads(out.read_text())["covered_resolve_loosened"]["loosened"][0].startswith("accept_rebind")
+
+
+# KV-PV-REBUILD 12-23: tap_mode explicit types bind their reset relays too, and a relay beyond the tap radius / a tap above the cap is reported and judged
+def explicit_type(monkeypatch, relays, sinks=((0.0, 0.0, 1.0),), radius=305.0, cap=1000, mode="explicit"):
+    import types
+    import taps as TP
+    S_ = types.ModuleType("schema")
+    S_.Plan = lambda raw, path: types.SimpleNamespace(types={"T": {"hard": False, "clock": {"tap_mode": mode, "tap_max_sinks": cap, "tap_radius_um": radius}}})
+    S_.tap_grid = lambda P, tn: [("clk_t1", 0.0, 0.0), ("clk_t2", 1000.0, 0.0)]
+    RT_ = types.ModuleType("reset_tree")
+    RT_.for_type = lambda P, tn: {"relays": [{"name": n, "xy": xy} for n, xy in relays], "depth": 2}
+    monkeypatch.setattr(TP, "sink_sites", lambda P, tn: list(sinks))
+    monkeypatch.setitem(sys.modules, "schema", S_)
+    monkeypatch.setitem(sys.modules, "reset_tree", RT_)
+    b = R.tap_binding({}, "p.json", "T")
+    return dict(b, relays=len(relays), reset_depth=2)            # the reset_shape fields invariant_problems also reads
+
+
+def test_explicit_tap_type_counts_relays_and_reports_the_far_one(monkeypatch):
+    b = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 600.0))])
+    assert b["relay_sinks"] == 2 and "relay:u_rl_000" in b["binding"]["clk_t1"]                      # counted although tap_mode is explicit
+    assert b["relay_far"] == [("u_rl_001", 600.0)] and b["relay_max_dist"] == 600.0 and b["radius"] == 305.0
+    ok = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0))])
+    assert ok["relay_far"] == [] and ok["taps_over_cap"] == []
+    probs = R.invariant_problems(ok, b)
+    far = [p for p in probs if "beyond the tap radius" in p]
+    assert len(far) == 1 and far[0].startswith("TAPS 1 reset relay(s) bound to a tap beyond the tap radius 305 um") and "u_rl_001 at 600 um" in far[0]
+    assert R.invariant_problems(b, b) == []                                                           # already far on BEFORE: not new
+    assert not any("relay" in p and "radius" in p for p in R.invariant_problems(ok, ok))
+
+
+def test_explicit_tap_type_over_cap_is_reported(monkeypatch):
+    sinks = [(0.0, 0.0, 1.0)] * 3
+    ok = explicit_type(monkeypatch, [], sinks=sinks, cap=3)
+    over = explicit_type(monkeypatch, [("u_rl_000", (10.0, 0.0))], sinks=sinks, cap=3)             # 3 data sinks + 1 relay on one tap, the other tap is out of reach
+    assert ok["taps_over_cap"] == [] and over["taps_over_cap"] == ["clk_t1"] and over["tap_max_load"] == 4
+    assert any(p.startswith("TAPS 1 tap(s) loaded above the cap 3 (not so on BEFORE): clk_t1") for p in R.invariant_problems(ok, over))
