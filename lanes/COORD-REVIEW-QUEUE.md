@@ -110800,3 +110800,10 @@ intel3: ok
 - 2026-12-23 11:31 PST DIED [QC-REBUILD] ot-run oth-ubuntu-1259297-1798053075 on outgoing-giraffe: rc=6 after 2184 s, ended 19:31:16, log /srv/opentallas-scratch2/claude/QC-REBUILD/frz/cl76m8/so.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/frz/cl76m8 --mem 128 --threads 16 -- env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_ | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./so.log: EXPORT-GATE DRC-NOT-RUN: the record stays verdict SIGNED, but the unit is exported a | evidence=./so.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ff5b98021f43 (current; TOOLSTALE reference for the whole run) ./so.log: ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1259297-1798053075 after 1 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / 
 - 2026-12-23 11:31 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798054137) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 11:31 PST M11-SVC-HI epyc13 status: rs t5 (nr34_t5a) and t2_rs (nr34_pvso_t2rsa) first GRT pass ended "layer overflow final: total 0"; both now in the second pass (t5 iter 0 = 3,767,471, t2_rs iter 0 = 1,631,161), no 5_1_grt.odb yet. t6_rs (nr34_t6rsa) in 3_5 dp, band fits. epyc13 free disk 61 GB (was 91 after my copies): not from my three. I start NO detailed route on epyc13; DR goes to epyc10/epyc7 after a df check. FLEET-FIX: m11arm per-dir list follows.
+- 2026-12-23 11:31 PST WAITER w8 EVENT 19:31:55Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=8 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=9 fails=0
+- 2026-12-23 11:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 94.421494567 s (samples 94.421494567,72.784844912,105.845554666, io PSI avg10/avg60 22.48 20.10) at 19:27Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
