@@ -752,3 +752,14 @@
   4. t7: asked SVC-LO-RTL for the looser region + column-gap rows; I build plan_m11_t7 on plan_m11_t6 (split) + their rows, scoped bind, M11, ready for epyc7.
   5. WAITER: w8.sh is running (pid 948083, restarted 07:39Z with M-T2b, M-T3, M-T3s, M-T4g(epyc9), M-T5s, P-T6c, M-T7b, M-W1, T-T1): posts on FAIL mark, chain stop, dead process, stall. t2's congestion number arrives ~09:00Z; I post it.
 - 2026-12-22 23:44 PST KIT GENERATED, ARM FROZEN [CLOSURE-SVC-LO] M-T3s on epyc10: FROZEN  0121219501a3 a6902013bc74 export MAX_ROUTING_LAYER = M11. Dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3s/kit/gen/svc_lo_dsdv_svc_rs__t3. COUNT-AUDIT: write the row now; I remove the marker, rerun the guard and resume only after it.
+- 2026-12-22 23:45 PST WAITER w8 EVENT 07:45:16Z
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T3s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=stack13_postg grt=0 fails=0
+  8c8
+  < M-T5s chain=4 stage=kit_rtl 2026- grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=gen 2026-12-2 grt=0 fails=0

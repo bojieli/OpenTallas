@@ -102375,3 +102375,15 @@ intel3: ok
 - OPS-LANE 23:45 PST trend: intel3 scratch2 33692 MB.
 - OPS-LANE 23:45 PST trend: epyc10 scratch2 39114 MB (floor 50 GB), epyc14 scratch2 25682 MB (floor 150 GB). ALARM epyc14 below 90 GB; ALARM epyc10 fell 100 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-23.tsv;
 - 2026-12-22 23:45 PST DIED [S81-START-PROVIDER] ot-run oth-ubuntu-1931317-1798011893 on loved-redfish: rc=1 after 16 s, ended 07:45:04, log /srv/opentallas-scratch2/claude/S81-START-PROVIDER/a5e_run_reach/solve_r300.otrun.log, cmd: --mem 4 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-START-PROVIDER/a5e_run_reach -- env TOOLS=/srv/opentallas-scratc | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./solve_r300.otrun.log: Exit status: 1; job log tail: ./solve_r300.otrun.log: File system outputs: 8 ./solve_r300.otrun.log: Socket messages sent: 0 ./solve_r300.otrun.log: Socket messages received: 0 ./solve_r300.otrun.log: Signals delivered: 0 ./solve_r300.otrun.log: Page size (bytes): 4096 
+- 2026-12-22 23:45 PST WAITER w8 EVENT 07:45:16Z
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T3s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=stack13_postg grt=0 fails=0
+  8c8
+  < M-T5s chain=4 stage=kit_rtl 2026- grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+- 2026-12-22 23:45 PST PR-REVIEW-3 #811 delta re-review, head 47b702c0352a on main cc48b441ab2d: MERGE. Both points fixed. (1) die_chain_ca.sh removes OUT/real_views/real_views.json at the start unless REAL_VIEWS_GIVEN=1 (the caller's own document; proto_die.sh sets it and passes args, so with GIVEN=1 and no json at that path the verdict is PASS_CONTRACT, the safe side). (2) coverage().complete needs at least one core or type. Tests test_die_chain_ca + test_real_views + test_export_gate_1211: 66 pass on the merge. Mutants red: rm removed, GIVEN exemption removed, vacuous-complete restored. Non-blocking: with REAL_VIEWS_GIVEN=1 a json left by an earlier run is still believed - that is the caller's to write fresh (kit2e_ca_fallback.sh does).
