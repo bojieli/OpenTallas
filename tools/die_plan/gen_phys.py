@@ -13705,7 +13705,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, margins=None, skip_ir=False, max_wire_um=None, plan_path=None,
                rc_cal=True, master_slice=None, trial=False, gpl_plain=(), landing=None, hard_wrappers=(), cland_pinslot=(), bound_native_reset=(), private_clock_mesh=None,
                region_guide=None, dpl_diamond=(), native_cell_cap=None, type_overlay=None,
-               prepared_type_overlay=None):
+               prepared_type_overlay=None, landing_sidecar=None):
     """gpl_plain: types whose kit places on plain-wirelength GPL (pure-FT corridors, --gpl-plain).
     dpl_diamond: types whose kit legalizes with the diamond DPL (--dpl-diamond; FIRM landing-band DPL stall)."""
     """landing (opt-in, DIE-HEAD-4b, gen phys --clock-landing): the clock_landing_plan sidecar of a composed landed plan.
@@ -13829,7 +13829,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         # callers retain their existing emission paths and validation.
         native_selected_only = bool(types) and not kit_rtl and landing is None
         files = gen_rtl.write_rtl(raw, rtl_dir, rtl_root, gtypes, plan_path=plan_path,
-                                  landing=None if land_decl_only else landing,
+                                  landing=None if land_decl_only else landing, landing_sidecar=landing_sidecar,
                                   emit_die_top=not (native_selected_only or
                                                     (land_decl_only and gtypes == [])),
                                   validate_types=types, typed_scope=bool(overlay_receipt))
