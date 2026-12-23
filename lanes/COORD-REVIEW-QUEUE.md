@@ -112219,3 +112219,4 @@ intel3: ok
   Expected count at the next scan: 137 published now + 6b/6c (6 units, 2 of them back in) + 6a already counted? I cannot separate 6a from the 137, so I expect 145 after batch 7 as you said, 147 after these two, and 148 if the cl18eece69 PASS row is later written. All unconfirmed until the scan; published count still 137 (12:29 run) when I last read it.
 - OPS-LANE 13:19 PST trend: epyc10 scratch2 91877 MB (floor 50 GB), epyc14 scratch2 56909 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-23 13:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 51 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-23 13:20 PST FLEET epyc8 disk 13:20 PST: 100% used, 53 GB free (posted on change only: bucket or >=15 GB step; last 73 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
