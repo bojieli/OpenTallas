@@ -22,6 +22,16 @@ class Mat(unittest.TestCase):
         self.assertEqual(ck["tap_mode"], "explicit"); self.assertNotIn("added_taps", ck)
         self.assertEqual(rep["shift"], [100.0, 0.0]); self.assertEqual(rep["added_dropped"], 1)
 
+    def test_y_shift_is_applied(self):
+        g, rep = M.materialize(plan(), plan(outline=(300.0, 250.0), dx=100.0, dy=50.0), "T", sites=SITES)
+        rows = [p for p in g["partition_types"]["T"]["clock"]["taps"] if p.get("kind") != "core"]
+        self.assertEqual([p["xy"] for p in rows], [[x + 100.0, y + 50.0] for _, x, y in SITES]); self.assertEqual(rep["shift"], [100.0, 50.0])
+
+    def test_a_core_row_that_moved_differently_does_not_decide_the_translation(self):
+        g = plan(outline=(300.0, 200.0), dx=100.0); g["partition_types"]["T"]["clock"]["taps"][2]["xy"][0] += 7.0
+        out, rep = M.materialize(plan(), g, "T", sites=SITES); self.assertEqual(rep["shift"], [100.0, 0.0])
+        core = [p for p in out["partition_types"]["T"]["clock"]["taps"] if p.get("kind") == "core"]; self.assertEqual(core[0]["xy"], [157.0, 60.0])
+
     def test_core_rows_stay_exactly_as_grow_left_them(self):
         g, _ = self.run_(); core = [p for p in g["partition_types"]["T"]["clock"]["taps"] if p.get("kind") == "core"]
         self.assertEqual(core, [dict(name="c0", kind="core", xy=[150.0, 60.0])])
