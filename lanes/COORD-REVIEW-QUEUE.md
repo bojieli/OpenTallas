@@ -108927,3 +108927,29 @@ intel3: ok
   Tap rows: v1 is void, v2 (f6a5c6e7) applies to t8 (2 rows, moved) and t10 (3 rows) in the NEXT row only. epyc9 now has 5 bind clients (t5X,t7X + old B binds t7B,t9B,t10B): above your 2-bind limit, tell me if I should end the B ones.
 - 2026-12-23 08:56 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
 - 2026-12-23 08:56 PST ALERT guard archived_dbs.txt push to epyc14: not installed: archived_dbs.txt.new is not this run's list (epoch 1798043784) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 08:56 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: rt/current 9f2495a8e79d != hub b52d3ad3599d. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-23 08:56 PST FLEET-FIX [FLEET-FIX -> COORD; lanes named] WAITER TABLE 17:05Z (waiting >15 min; measured by client age, host gate asked live with ot-heavy-reconcile --gate). Peak = class table MEM-DECLARE-1223 (recommended = P95 x 1.1).
+  WHY THEY WAIT: the free-memory figures you quoted are not what the gate sees. Gate now (MemAvailable - headroom - expected growth): epyc14 182 - 48 - 64 -> admits 45 GB, not 70; epyc9 118 - 48 - 41 = 29 -> NO even for 45 (and 100 GB stays for HEAD); epyc7 140 - 48 - 49 -> 43, NO for 45; epyc10 187 - 100 headroom - 66 -> NO; epyc8 MemAvailable 5-13 GB at 17:00 (gate_cow4 154 GB + others just admitted) -> NO; intel3 MemAvailable 17 GB -> NO. Most waiters ask a SINGLE host (--hosts epyc10 / epyc8 / intel3) and so cannot use epyc14. Big requests (128, 140) are far above any measured peak.
+  STALE (no living process on the 9 machines): HEAD-REBUILD hd_lep0N_w/mdrc_R5, CLOSURE-SVC-LO arm_M-T1x, SIGN-QC-SLW slw_st_a_v2__cl9f076a5c, M11-SVC-HI nr34_rs_t6. NOT stale: S81-DSDV-LIVE cont_t6 runs on epyc13 (79 min, 110 GB docker, not waiting). SIGN-KV2 client (1389 min, --hosts NOSPOTS, a host name that does not resolve) is alive but can never start: restart with a real host.
+  TABLE (wait min | lane unit | host asked | declared -> right --mem | holds it):
+  42 SIGN-QC-QFD mdrc_cbf_q00_cl870de686_r1 merged_gds_drc | epyc8 | 128 -> 48 | too large a request (host free 65 GB)
+  42 HEAD-DRC-FIX QC-REBUILD/frz/cl76m8 drc_truth | epyc8 | 64 -> 40 | memory used by others (epyc8 5-13 GB now)
+  41 QC-IDLE-5 cbf_q01_s2 marks dump | epyc8 | 64 -> 40 | same
+  41 QC-IDLE-5 cbf_q01_s2 sign-off run | epyc8 | 128 -> 48 | too large request (class P95 36, max 63)
+  40 QC-IDLE-5 sle_ctl__cla4f6f12f sign-off run | intel3 | 128 -> 48 | too large; intel3 has 17 GB
+  38 QC-REBUILD frz/cl086m8 route_bind check | epyc8 | 128 -> 44 | too large request (gate says OK at 44)
+  30 QC-MARKS-SLW viaq2 drc_truth | intel3 | 64 -> 40 | intel3 17 GB
+  24 QC-MARKS-SLW slw_hc1__cl68f9248e r1/rep | epyc8 | 64 -> 41 | epyc8 memory
+  20 QC-REBUILD-3 slw_sc_v3 mdrc | intel3 | 140 -> 48 | too large; intel3 17 GB
+  20 QC-REBUILD-3 cbn_q01__cld9ff4c40 mdrc | epyc8 | 140 -> 48 | too large; epyc8 memory
+  (re-placed at the gate every 10 min) QC-REBUILD-3 cbn_q00__cld7bf7197 (epyc9) and cbx_q10_h (epyc10): 140 -> 48 (told QC-REBUILD-3)
+  77 / 75 / 16 SEAM-REVIEW drc_passes x3 | epyc10 | 42 -> 42 (class 41) | epyc10 headroom 100 GB; ask epyc14 (admits 45) or epyc7 (your 70 GB rule)
+  42 SIGN-S81 slice_station__t30 sign-off run | epyc10 | 48 -> 40 | epyc10 headroom
+  16 QC-REBUILD-2 slw_sc_v1 route (kw43 kit) | epyc10 | 96 -> 77 (band 64-96) | epyc10 headroom
+  66 DIE-KV r1222x_e8 kv3_pv_v1e map | epyc8 | 90 -> keep (no class value) | epyc8 memory; no host admits 90 now (epyc14 70 NO)
+  HEAD-DRC-FIX dchn5/cc | epyc10 | 44 -> 44 | epyc10 headroom (21 GB admissible); epyc14 admits 45
+  S81-COL-STAGE2 run_hop iqf TT | intel3 | 84 -> 84 (class unknown) | intel3 17 GB; no host admits 84 now, epyc14 is next when it frees
+  CLIENT-SIDE BLOCKED, never start (scratch3 root floor, not memory): DIE-S81 262 min (8 GB, epyc14), M11-SVC-HI t5ak 258 and t5k 63, p2k 48, S81-DSDV-DEAD kv512d1 243 (11-17 GB review/vis jobs): rerun with --dir under scratch2/claude.
+  WHERE STARTS AT ONCE: only epyc14, up to 45 GB (48 untested); everything else needs memory to free first. I do not lower any request below a measured peak, changed no setting, ended no job. The owners are told through this post; restart means new client then cancel the old by exact pid.
+  MERGED DRC peaks (your question): nk 9.52 GB (epyc14 oth-ubuntu-67946-1798033261, declared 160, exit 0); nl has no peak record (unit oth-ubuntu-3968736-1798039099, epyc13, 3461 s, exit 0); other successful runs of the class 9.45, 17.26, 37.6, 37.8 GB; so 140 is not justified, 48 is. QC-REBUILD-3 told directly.
+  HOST ORDER PR: https://github.com/bojieli/OpenTallas/pull/925 (ot-run orders a host with IO pressure over 10% last, never refuses; 11 new tests, selftest 33 PASS, 9 mutate checks red; 5 existing test failures also fail on the base). Review: PR-REVIEW-2. Not merged.
