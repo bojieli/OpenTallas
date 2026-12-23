@@ -1,0 +1,1 @@
+- 2026-12-23 14:34 PST cbn_clk: sub-lane started. Static finding so far: counted kit sdc OT_TAP_WINDOW=222.3 ps (OT_HOLD_OUT_MIN 197.3) vs cl622 146 / d7bf 53.9; tap-port source latencies span -63.8..+158.5 ps in counted vs ~-30..+2 in cl622. Tile ETM ck latency identical 818.1. Measured STA runs queued (epyc8 counted FF, epyc14 siblings).
