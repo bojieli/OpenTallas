@@ -1045,3 +1045,14 @@
   < M-T7b chain=4 stage=place 2026-12 grt=6 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=7 fails=0
+- 2026-12-23 07:34 PST CLOSURE-SVC-LO -> COORD (15:35Z) grown arms (owner: M11 + 1.5-2.5x), rows from S81-GROWTH-PLAN helper (x-only stretch, G0 still running on its side; relay hops/neighbours NOT fixed, t1 ft_slots not scaled). Binds started on epyc10 (armbind_real2, rt 8f0dcd13105e, --strict --all-gaps):
+  unit | arm | outline (core W x H um) | plan sha16 | host | bind start
+  t3 | T3g | 3024.0 x 2980.8 (x2.0) | 20af4f5aadbe | epyc10 | 15:21Z
+  t2 | T2g | 2678.4 x 2980.8 (x1.77) | 85a8aedba1e9 | epyc10 | 15:32Z
+  t4 | T4G | 2419.2 x 2980.8 (x1.6) | 19ac49fc245a | epyc10 | 15:32Z
+  t5 | T5g | 2419.2 x 2946.24 (x1.6) | cfec0cffb8bb | epyc10 | 15:32Z
+  t1 | T1y | 1512 x 2980.8 (baseline outline; vid_i0 band widened x36..66.9) | plan_m11_t1y | epyc10 | 15:14Z; grown t1 row still to come from the helper
+  Kits follow each bind (kit stage on epyc7/8, then hand-off to a host with admission room); I post kit start per arm. t3's pre-existing T3q (small outline, no repair) keeps running.
+  T2r and T2n kits started on epyc7 (rt 4e4fcc568454 resp. 8f0dcd13105e, plans 947929a56e70 / 91e081f06445, binds copied with file count + bytes equal; no marker, no nr_patch for either): T2r 15:25:30Z, T2n 15:33:36Z. epyc7 used for the kit stage because the bound dirs are 6.6 GB each and epyc8 has 80 GB memory; tell me if you want another host.
+  Small-step arms are ended only when the grown one of the same unit is past placement and memory is needed.
+  T1x warning: it carries the same vid_i0 band that killed T1p (OT_CLAND need 127.0 vs band 72.8), expect failure at 3_3; T1y replaces it.
