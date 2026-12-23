@@ -7131,7 +7131,8 @@
     "intel2",
     "epyc7"
    ],
-   "auto_cong_m9": true
+   "auto_cong_m9": true,
+   "route_mem_cap_gb": 128
   },
   "s81": {
    "enabled": true,
