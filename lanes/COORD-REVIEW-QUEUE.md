@@ -100645,3 +100645,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-22 21:25 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 2 GB (< 60). Biggest writers (10 s): none above 1 MB/s
