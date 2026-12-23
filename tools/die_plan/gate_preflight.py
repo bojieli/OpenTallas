@@ -152,9 +152,9 @@ def spec_paths(specs):
     return out
 
 
-def inputs_visible(src, base, asbuilt, specs, named, env_kv, roots=None, out=None, scratch=None):
+def inputs_visible(src, base, asbuilt, specs, named, env_kv, roots=None, out=None, scratch=None, extra=None):
     """named = [(what, path)] option paths; env_kv = ['K=V']; roots = declared roots of the gate container (None = no container: existence only)"""
-    paths = [("base plan", str(Path(src) / base)), ("as-built", str(Path(src) / asbuilt))] + spec_paths(specs) + [(w, p) for w, p in named if p]
+    paths = [("base plan", str(Path(src) / base)), ("as-built", str((extra or {}).get(asbuilt) or Path(src) / asbuilt))] + spec_paths(specs) + [(w, p) for w, p in named if p]
     for kv in env_kv or []:
         k, _, v = str(kv).partition("=")
         if v.startswith("/") and "/" in v[1:]:
@@ -330,7 +330,8 @@ def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root
              ("--tap-manifest", str(a.tap_manifest) if getattr(a, "tap_manifest", None) else None),
              ("--native-reset-receipt", getattr(a, "native_reset_receipt", None)), ("--die-ctree", getattr(a, "die_ctree", None)),
              ("--g0-baseline", (getattr(a, "g0_baseline", None) or "").rpartition(":")[0] or None)]
-    checks.append(inputs_visible(src, a.base, a.asbuilt, specs, named, getattr(a, "env", None), roots, out))
+    xmap = {str(kv).partition("=")[0]: str(kv).partition("=")[2].partition(":")[0] for kv in getattr(a, "extra_ro", None) or []}
+    checks.append(inputs_visible(src, a.base, a.asbuilt, specs, named, getattr(a, "env", None), roots, out, extra=xmap))
     mc, meta, prior = row_meta_ok(getattr(a, "row_meta", None), getattr(a, "prior_writes", None), len(specs), out)
     checks.append(mc)
     if checks[0]["verdict"] == "PASS":
