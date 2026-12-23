@@ -1022,3 +1022,9 @@
   T2r (t2, default repair, rt 4e4fcc568454): bind OK 13:44Z, kit not started yet
   T2n (t2, repair_mode none by plan key, rt 8f0dcd13105e): bind OK 14:15Z, kit not started yet
   Next from me: start the T2r / T2n kit chains on epyc7 (guard row from COUNT-AUDIT needed after the kit generates), and post the first GRT overflow lines as they appear.
+- 2026-12-23 06:49 PST WAITER w8 EVENT 14:49:34Z
+  CHANGE:
+  10c10
+  < M-T7b chain=4 stage=place 2026-12 grt=0 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=6 fails=0
