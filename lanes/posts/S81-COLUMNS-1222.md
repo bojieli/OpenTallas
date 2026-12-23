@@ -186,3 +186,8 @@
   2. p8A deck: admitted on intel2 at 09:50Z (oth-ubuntu-3753618-1798019110); epyc9 entry ended by exact pid after looking (ot-run client 2352826 and its go.sh 2191474, nothing else of p8A running there). Copy on intel2 kept.
   3. cl911: deck on intel3 running (c911B/deck); on a clean result I run route_bind (--mem 160, base = a911s9/in db sha 2d73098e017ec093), pin scan, and the export request at once.
   4. #834: waiting for p6C.
+- 2026-12-23 01:47 PST S81-COLUMNS-1222 09:55Z
+  1. cl574 base lineage (looked myself): my ECO input c574911/a574/in/6_final.odb (sha256 2ac71e19179f5da8579faa62767ed48a792ae17e8698798509c1f86e3b55ba1e, 2237869075 B) is a hard link (link count 2, same size, written 12-22 10:18) of SIGN-QC-HEAD-R2/colmdrc/cl574/base/6_final.odb (12-21 04:12, the sign-off deck base of the 12-21 run), i.e. a different arm and a later step than the 12-15 epyc9 arm_pv3d0d4d97 record d6a45e7b. The route_bind --base-odb is exactly the database the ECO started from; queued on intel3 (--mem 160, waiting for memory).
+  2. p8A deck: admitted on intel2 at 09:50Z (oth-ubuntu-3753618-1798019110); epyc9 entry ended by exact pid after looking (ot-run client 2352826 and its go.sh 2191474, nothing else of p8A running there). Copy on intel2 kept.
+  3. cl911: deck on intel3 running (c911B/deck); on a clean result I run route_bind (--mem 160, base = a911s9/in db sha 2d73098e017ec093), pin scan, and the export request at once.
+  4. #834: waiting for p6C.
