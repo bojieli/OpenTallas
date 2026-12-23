@@ -118,6 +118,24 @@ class Guards(unittest.TestCase):
         none = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="E", y="S")}, rows)[0]
         self.assertEqual(none["conflict_axes"], [])
 
+    def test_type_missing_from_the_table_is_not_a_conflict(self):
+        e = self._rows("E")
+        res = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {}, e)[0]        # encoded E tap, type absent from the new table
+        self.assertEqual(res["status"], "FACE_CHANGED"); self.assertTrue(res["not_in_table"])
+        self.assertNotIn("conflict_axes", res); self.assertNotIn("new_die_xy", res); self.assertNotIn("axis_uv", res)
+        w = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {}, self._rows("W"))[0]   # W/S as encoded: stays, flagged
+        self.assertEqual(w["status"], "OK"); self.assertTrue(w["not_in_table"]); self.assertNotIn("conflict_axes", w)
+
+    def test_y_conflict_axis_keeps_the_encoded_face(self):
+        P0, parts0 = fake_plan(W, H), FakeParts((0.0, 0.0))
+        rows = A.encode(P0, parts0, {"T": dict(x="W", y="N")}, [dict(site_xy_um=[900.0, 40.0], edges=[])])   # encoded W/N
+        res = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": dict(x="W", y="CONFLICT")}, rows)[0]
+        self.assertEqual(res["status"], "OK"); self.assertEqual(res["conflict_axes"], ["y"]); self.assertEqual(res["shift_um"], [0.0, 0.0])
+        mix = A.decode(fake_plan(W + 300.0, H), FakeParts((0.0, 0.0)), {"T": dict(x="E", y="CONFLICT")}, rows)[0]
+        self.assertEqual(mix["status"], "FACE_CHANGED_AXIS"); self.assertEqual(list(mix["axis_uv"]), ["y"])
+        self.assertAlmostEqual(mix["axis_uv"]["y"], rows[0]["uv"][1], 6)         # y stays at the encoded N-anchored place
+        self.assertNotIn("new_die_xy", mix)
+
     def test_real_axis_change_with_conflict_axis_gives_position_on_the_conflict_axis_only(self):
         rows = self._rows("W")                                   # encoded W/S, tap at u=900, v=40
         res = A.decode(fake_plan(W, H + 300.0), FakeParts((0.0, 0.0)), {"T": dict(x="CONFLICT", y="N")}, rows)[0]

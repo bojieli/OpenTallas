@@ -82,16 +82,21 @@ def decode(P, parts, anchor, rows):
         W, H = P.types[t]["outline_um"]; an = anchor.get(t, {})
         # per axis: a REAL face (W/E, S/N) or a CONFLICT/none axis (both faces fixed, the type cannot grow there): a conflict axis keeps
         # the face used at encode, so its stored distance still means the same place; a real axis whose face differs from encode is changed
+        not_in_table = t not in anchor
         xreal, yreal = an.get("x") in ("W", "E"), an.get("y") in ("S", "N")
-        xf = an["x"] if xreal else r["xface"]
-        yf = an["y"] if yreal else r["yface"]
-        conflict = [ax for ax, real in (("x", xreal), ("y", yreal)) if not real]
-        changed = [ax for ax, real, new, old in (("x", xreal, xf, r["xface"]), ("y", yreal, yf, r["yface"])) if real and new != old]
+        if not_in_table:      # no face known for this type: W/S as at encode of an untabled type; an encoded E/N tap is a real change, not a conflict
+            xf, yf, conflict = "W", "S", []
+            changed = [ax for ax, new, old in (("x", xf, r["xface"]), ("y", yf, r["yface"])) if new != old]
+        else:
+            xf = an["x"] if xreal else r["xface"]
+            yf = an["y"] if yreal else r["yface"]
+            conflict = [ax for ax, real in (("x", xreal), ("y", yreal)) if not real]
+            changed = [ax for ax, real, new, old in (("x", xreal, xf, r["xface"]), ("y", yreal, yf, r["yface"])) if real and new != old]
         if changed:
             # the stored distance on a changed real axis measures from another face: NO position on that axis (a silent shift of a whole
             # type width/height otherwise); a conflict axis still has a position (type-frame coordinate), a die xy needs both axes
-            row = dict(r, status="FACE_CHANGED", changed_axes=changed, conflict_axes=conflict,
-                       encoded_faces=[r["xface"], r["yface"]], new_faces=[xf, yf])
+            row = dict(r, status="FACE_CHANGED", changed_axes=changed, encoded_faces=[r["xface"], r["yface"]], new_faces=[xf, yf])
+            row.update(not_in_table=True) if not_in_table else row.update(conflict_axes=conflict)
             if conflict and len(changed) < 2:
                 u0, v0 = from_anchored(r["a"], r["b"], W, H, xf, yf)
                 row.update(status="FACE_CHANGED_AXIS", axis_uv={ax: (u0 if ax == "x" else v0) for ax in conflict})
@@ -102,7 +107,7 @@ def decode(P, parts, anchor, rows):
         out.append(dict(r, new_part=n, new_outline=[W, H], new_uv=[u, v], new_die_xy=[dx, dy],
                         shift_um=[round(dx - r["die_xy"][0], 3), round(dy - r["die_xy"][1], 3)], inside=inside,
                         status=("OUTSIDE_OUTLINE" if not inside else "PART_RENAMED" if renamed else "OK"),
-                        conflict_axes=conflict))
+                        **(dict(not_in_table=True) if not_in_table else dict(conflict_axes=conflict))))
     return out
 
 
