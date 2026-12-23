@@ -1,4 +1,4 @@
-# 2026-12-23 14:20 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 14:45 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -451,7 +451,7 @@ HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	no
 HEAD	hd_mesh_e	19b42862ae4e0cdff37702d205d50ab99706b22dc3fe5e3a1bd03da303c74463	0	3670	3674	482	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	0	295097	295280	5101	-	-	3	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 HEAD	hd_spn	1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	0	127376	128453	6514	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-HEAD	hd_spn_end	97f5279c018495fd3b7f342481fa5ee8e7ee90f697ddba9d3bab9b496c3afc97	0	134386	135480	5363	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+HEAD	hd_spn_end	566345b0a03030f36ef08dbfafd7a93ba1c6b55666fba81cfaa0f41f5e1ae69c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_spn_eshim_rx	cce5171cc52df30bc254198f3f1c0d202166869234032fa272645f73f5ea9cce	0	17290	17300	1177	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_spn_eshim_tx	e430faed255bf284e1af9c4499e75071c2fb3ce39651e5e21489735ef79c423e	0	17806	17815	1169	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_spn_wshim_rx	2876fb6bb3894a2b71b6536090bfed1df7bd15ec29b7c37a3c79a00177b9e98c	0	21591	21612	1330	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
