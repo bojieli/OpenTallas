@@ -100246,3 +100246,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:31 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 9 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - OPS-LANE 19:31 PST trend: epyc10 scratch2 183219 MB (floor 50 GB), epyc14 scratch2 93908 MB (floor 150 GB).
 - 2026-12-22 19:32 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:33 PST URGENT: epyc8 scratch2 below 40 GB free
