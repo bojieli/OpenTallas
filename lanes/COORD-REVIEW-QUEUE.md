@@ -110322,3 +110322,4 @@ intel3: ok
   3. Export: ARCHIVE-SPACE is told to report before any auto-export that would write more than the free space.
   4. Note: free space will not recover on its own, since the 12.9 GB + 6.2 GB packs stay (no gc/prune). The cheapest way to 20 GB is the user removing finished agent worktrees (13 full ones at about 49 GB each, incl. agent-adc2c552f365859b9 which is clean and pushed) - removal is for the user only.
 - 2026-12-23 10:48 PST K run done sle_st_a_v1__cl67389ecd (epyc7): 121.83	port-start -115.88	output None	internal 0.0 (viol 0) classes {'port->reg': (1038, -115.88)}	epyc7	start=2026-12-23T17:40:22Z rt=/srv/opentallas-scratch2/claude/rt/6b4604adfe26	res_sle_st_a_v1__cl67389ecd/signoff_K.json sha 99b68faab943 verdict NOT SIGNED
+- 2026-12-23 10:48 PST HOST-UP epyc14 after 38 min
