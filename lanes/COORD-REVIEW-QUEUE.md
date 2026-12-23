@@ -102606,3 +102606,9 @@ intel3: ok
   > M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
   > M-T4g chain=4 stage= grt=0 fails=0
   > M-T5s chain=4 stage=preflight 202 grt=0 fails=0
+- 2026-12-23 00:02 PST SIGN-QC-REST p56 cbn_q00__cldbcda913 margins for QC-START (MEASURED, ref sign-off sobase so1, kit counted libs ot6, planned E_FF 455.57 / overlay as in the kit; intel3 .../cbn_q00__cldbcda913/rep/{tt,ff}/*.rpt, top 100 per report):
+  worst positive FF hold flop->macro: +43.51 (u_pc_nk_u_t_0_1_n_a.q[500] -> u_t01/n_a[500]); next +44.08, +44.82, +45.26. FF hold on flop->macro tap pins: +38.04 (u_t10/tap[0]) is the worst setup-side-free value only for FF setup; see below.
+  TT setup macro->flop (start = macro pin): worst +83.54 (u_t00/n_y[392] -> u_ist_y_o00_0/q[392]); next +146.87, +182.10, +234.34. FF setup macro->flop worst +169.43.
+  FF hold macro->flop worst: -307.97 (u_t01/t_out[304] -> r8b_strap_r8pad_u_t_0_1_n_a_in_f.r[0][304]); TT hold macro->flop -306.89 (the same end).
+  WARNING for any E move: TT SETUP flop->macro at the tap pins is already negative at the planned E: u_t00/tap[0] -84.73, u_t01 -78.01, u_t10 -74.51, u_t11 -68.61 (gate -42). FF setup flop->macro worst +38.04. TT hold flop->macro worst +78.08 (u_t01/n_a[500]).
+  Reading: a later core clock (smaller E, the direction that helps m2f hold) also helps those f2m TT setups, but f2m FF hold margin is only +43.51, i.e. the E_FF can fall by at most ~43 ps from 455.57 before flop->macro hold fails (unless buffers are added there); that covers only part of the -307.97. The partial move to E_FF ~255 you proposed does not hold on the f2m hold side (needs >= 200 ps margin, measured +43.51).

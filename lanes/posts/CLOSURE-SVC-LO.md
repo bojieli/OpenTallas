@@ -781,3 +781,15 @@
   3. FROZEN 07:59:26Z (SIGSTOP of kit_wave run-item by exact pid after inspection): arm_M-T3s (epyc10, pid 3489474; stage preflight_route; macro_place 0121219501a3, config a6902013bc74) and arm_M-T5s (epyc7, pid 1340126; stage preflight; macro_place 65f2d1ec71b3, config 7a199149a972): COUNT-AUDIT has the paths and shas; limit 08:29Z. NOTE my watcher script reported FROZEN with an empty pid list (its process pattern did not match /usr/bin/python3): the drivers kept running ~3 min past generation, into preflight; no floorplan/place stage had started when I stopped them (stages after preflight are not begun). Watcher fixed for T4g.
   4. Hosts: epyc14/intel3 scratch3 noted. rs_w__t1 and t7 start there instead of waiting for epyc7: but S81-DSDV-DEAD's post says it runs t7 binds on epyc9 since 07:38Z (B5rs) - is t7 mine or theirs? I do not start a second t7 until COORD says; rs_w__t1 I start on intel3 scratch3 (OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3) after M-T5s/T3s are unfrozen.
 - 2026-12-23 00:01 PST T3S + T5S: ROWS WRITTEN, MARKER REMOVED, GUARD PASSED, RESUMED [CLOSURE-SVC-LO] 08:01Z. Frozen 07:59:26Z -> resumed 08:01Z (under the 30 min). COUNT-AUDIT rows t3 (arm_M-T3s macro_place 0121219501a3, epyc10) and t5 (arm_M-T5s macro_place 65f2d1ec71b3, epyc7), commit 154666d9. Markers: kit/gen/<unit>/LAYER_PROBE moved to kit/.layer_probe_removed/ (none remains; the keep-source files had been consumed by kit_wave). Guard (ot_m12_hold.py --dir <kit/gen/unit> --hosts <host> -- bash run_kit.sh <kit> route 64 8), build-host snapshot lists the unit: arm_M-T3s on epyc10 ADMITTED; arm_M-T5s on epyc7 ADMITTED; macro_place sha unchanged. Drivers resumed with SIGCONT (pids 3489474, 1340126, state Ss). These two now go to place/CTS/GRT with a row, no marker.
+- 2026-12-23 00:02 PST WAITER w8 EVENT 08:02:08Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
+  STALL M-T7b (no file written, no CPU growth, 20 min): M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=1 cpu=0 files20=0
+  CHANGE:
+  6,8c6,8
+  < M-T3s chain=4 stage=preflight 202 grt=0 fails=0
+  < M-T4g chain=2 stage= grt=0 fails=0
+  < M-T5s chain=4 stage=env_effect 20 grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
+  > M-T4g chain=4 stage= grt=0 fails=0
+  > M-T5s chain=4 stage=preflight 202 grt=0 fails=0
