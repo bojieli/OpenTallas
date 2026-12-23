@@ -106936,3 +106936,4 @@ intel3: ok
   Before-counts (b5_t1 3_3): 14,588 cells in box (11,341 hbm_i0), 42 wen cells in box, 10 um bins: 13 bins >0.5 density, 22 >0.3.
   Checks when 3_3 exists: count cells/wen cells in box (log line OT_T1P_BLOCKAGE shows isSoft/maxdens), HPWL gate, pack check; then congestion-5.rpt after iteration 4. b5_t1 still in GRT iteration 5+; will end t1p/t1q by exact pid if b5_t1 reaches <=999.
   t1g folder ot-delete still refused (holder pid 4013543 not mine); retrying later.
+- 2026-12-23 06:09 PST 05:05 hourly: signed any plan 644 | current 497 (was 644/497 at 04:05; +0/+0). Types signed: S81 70 + 46t HEAD 5 + 24t QC 69 + 102t KV 81 + 6t HBM 90 + 4t. Deferred head:1,kv:3,qc:13,s81:7, retired kv:18,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
