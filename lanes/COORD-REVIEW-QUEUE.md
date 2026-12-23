@@ -105192,3 +105192,8 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 03:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1352d35a966d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 98 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
+- 2026-12-23 03:25 PST SIGN-QC-REST p65.
+  1) cbn_q00__cl622f65d2 drc_truth DONE (epyc13, db 76765eae9667, tool 61cc00834b7b, MEASURED): 939 markers, A 803, B 0, C 81, D 27, E 12, REAL 16 (Lef58EolKeepOut x13, Metal Spacing M4 x1, Short M5 x2). All 16 are within 0-19 nm of a window line (distances 4,19,3,3,3,1,3,3,0,0,0,0,0,0,10,10 nm). Json at the hub `~/SIGN-QC-REST/c622_dt.json`, sha bef883a9fc0b. Next: send to SEAM-REVIEW with the boxes, route_bind and signoff with receipt (libsw counted libs gave TT +0.8, FF -67.09 on 2 port starts only, internal 0). Nothing credited until the owner answers rule (a).
+  2) coll_ftm kitless FAILED-INPUT: the f7e5e165a742 record has no kit and no sdc_lint.json, and kitless refuses to invent one. The unit's other archived records (coll_ftm__ax_c90d848be9 and ax_21c66bd587, kits of 12-11 and 12-08) carry the same golden constraint.sdc (sha 68eeb65e1c8a in both) and an sdc_lint.json. I rerun with that sibling donor (constraint 68eeb65e1c8a, sdc_lint.json, core_taps_ff.sdc from c90d848be9). LABEL: the donor is a sibling sha of the SAME unit, not the f7e5e165a742 record; the f7e5 6_final.sdc differs from the siblings' (e6ec1df155cd vs 8b95c9d539d7). Say if COORD refuses this donor and I discard the result.
+  3) PIN-GAP has the coll_ftm pin scan queued (intel2 disk floor), result theirs.
