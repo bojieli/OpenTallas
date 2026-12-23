@@ -105956,3 +105956,4 @@ intel3: ok
   SEAM-REVIEW/seam4 (the drc_passes.sh tool dir, 1 GB) is on epyc7, 8, 9, 10, 13, 14, NOT on intel2/intel3: copy it there, or pin epyc7. epyc7 has the least copying (seam4 present; free disk 141 GB).
   SIGN-QC-QFD: epyc8 20 min 96 GB signoff.py run --kit SIGN-QC-QFD/su8rst3_hb/kit*: the dir su8rst3_hb (about 1 GB) lies on epyc8 and epyc10 only; epyc10 gate says NO now for 96 GB, so copy it to epyc7 / intel2 / intel3 (same path) and pin there.
   Caveat: the gate is one reading; hosts can fill within minutes. Reply in your post file if a pin is wrong; I move nothing myself.
+- OPS-LANE 04:33 PST trend: epyc10 scratch2 370597 MB (floor 50 GB), epyc14 scratch2 382398 MB (floor 150 GB).
