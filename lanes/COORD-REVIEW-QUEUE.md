@@ -102283,3 +102283,4 @@ intel3: ok
   > M-T5s chain=4 stage=kit_snap 2026 grt=0 fails=0
   11d10
   < T-T1 chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-22 23:38 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-3833992-1798010636 on civil-redfish: rc=1 after 867 s, ended 07:38:12, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t8g/bind.log, cmd: --mem 64 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_t8g -- sg ubuntu -c env PYTHON | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./bind.log: ValueError: dsdv_slice_c1x_C__t8: explicit tap clk_t21 violates outline/halo/tap s | evidence=./bind.log: File "/srv/opentallas-scratch3/claude/rt-data/48c7ee436e21/tools/die_plan/reset_anchor.py", line 185, in <lambda> ./bind.log: tree_fn = lambda tn: RT.for_type(P, tn) ./bind.log: ~~~~~~~~~~~^^^^^^^ ./bind.log: File "/srv/opentallas-scratch3/claude/rt-data/48c7ee436e21/tools/die_plan/reset
