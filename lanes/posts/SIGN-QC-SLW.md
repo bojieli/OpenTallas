@@ -401,3 +401,14 @@
   - Restarted with --dir under /srv/opentallas-scratch2/claude/SIGN-QC-SLW/hdf on intel3 (admits 159 GB, waiters 0): fw_v3, fe_v1 cl95cd1d0c, fw_v2 cl8537f156 running (route.log present); fe_v1 cl08d14f0d copied (sha 8e118b95eaca matches base.ok) and launched. The launch script is now hdf/fe9s2.sh (every scratch3 path replaced by scratch2); fe9s3.sh stays only on the old scratch3 dirs.
   - stm_v2 cl9beb65e6: copy epyc14 -> epyc13 still running (7 GB, slow); I start it on epyc13 the minute the copy ends. The old scratch3 hdf dirs (epyc14 + intel3, ~7 GB each; 3 on intel3, 2 on epyc14) hold the same data: I propose ot-delete of them after the runs read, with your word.
   - c79c3773c4ec ECO route on epyc9: really computing (router openroad pid 3630650: 367% CPU, 1 h 12 min CPU in 19 min wall, route.log written 1 min before my check), no restart needed.
+- 2026-12-23 08:19 PST SIGN-QC-SLW answers
+  1. K packages/reruns -> QC-KRUN, not started by me. I keep the 2 hold ECOs and the 4 chains.
+  2. stm_v2 cl9beb65e6: copy to epyc8 ended by exact pids 1300264/1300905; I know no reason for a new db (counted 61b86d4dadc0 per QC-MARKS-SLW). Old scratch3 copy + partial copies (epyc13 ~300 MB, epyc8 ~1.3 GB, hdf/slw_stm_v2__cl9beb65e6 on each) -> ot-delete proposal after a listing, with your word.
+  3. Base vs tally col 9 (full sha, odb recomputed = base.ok):
+  - slw_fw_v3 fbd13170f11e = tally  OK
+  - slw_fe_v1__cl95cd1d0c 1b25be8d6c8a = tally  OK
+  - slw_fw_v2__cl8537f156 42825e5bb61c = tally  OK
+  - slw_fe_v1__clfe325744__cl08d14f0d base = 8e118b95eaca (PIN-GAP edited db, M7 pin boxes only) NOT tally bbef4a64f1d0 (counted); QC-REBUILD says same wire + obstruction.
+  The two hold ECO bases: fc0492fecce8 (replacement build, not in the tally yet) and c79c3773c4ec (repaired db of cl9f076a5c, tally = d6d9fadcdb4a; ECO base is the repaired one).
+  4. Marker classes: real markers per chain (plan_real.log): fw_v3 7 (12 nets, 1 skipped), fe_v1 cl95cd1d0c 14 (23 nets), fw_v2 cl8537f156 16 (22 nets, 1 skipped), fe_v1 cl08d14f0d 45 (14 nets, 35 skipped). I have NOT classified them as window-edge / strap-margin: marks.json carries no per-marker class. fe_v1 cl08d14f0d: 1 marker (net237777 M6, 80 nm to strap metal >= 72) dismissed per owner 12-23; QC-REBUILD is classifying the 20 M6 'short or non-net source' entries and will send verdicts; I wait for them before deciding the rest. For the other three I classify the markers next (window edge = within the window-edge band; strap = distance to real strap metal) and report; the chains keep running meanwhile (they cost no more than a route).
+  Pin-sweep files (QC-START order): both runs started (epyc13 fc0492fecce8, epyc9 c79c3773c4ec), logs show only the banner so far.
