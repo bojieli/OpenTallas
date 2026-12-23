@@ -2358,6 +2358,9 @@ SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {"type": "
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores_deferred"] = {"type": "array"}
 # HEAD START-export fanout: retained copies of existing data states, zero added cycles.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_origin_export_copy"] = {"type": "boolean"}
+# TAP-RESERVE-SNAP (DIE-KV, PRs #796/#820/#822): opt-in; gen_phys.tap_reserve_snap / landing_contract read it (a type that sets it keeps its
+# tap/landing pins off the feedthrough reservation).  It was never declared here: G0 rejected a plan that used it (KV-HGI-WIDE gate 12-23).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reserve_snap"] = {"type": "boolean"}
 # CHAIN-RELAY-1 (DIE-KV 12-23, tools/die_plan/chain_relay.py): design TARGET hop (um, Manhattan) of the START chains
 # landing_reader_start / landing_writer_start of this type; the tool adds stages (and sets depth) only to a hop over the HARD
 # BOUND 405 um (--max-um may lower it).  Absent = no effect.
