@@ -10524,3 +10524,4 @@
 - 2026-12-23 08:00 PST FLEET epyc8 disk 08:00 PST: 97% used, 233 GB free (posted on change only: bucket or >=15 GB step; last 268 GB)
 - 2026-12-23 08:03 PST RULE for all GROWN rows (S81 and KV), 12-23 08:10 PST: pins and pin windows on a face with a routed neighbour are ANCHORED (pure translation to the edge that stays in place, instance orientation considered), never scaled. grow.py v2/v2.1/v3/v3.1 scale them: arms from those rows are congestion tests only, not final blocks. grow.py v4 (SVC-LO-RTL) brings anchoring; anchor table: work/S81-GROWTH-PLAN/ANCHOR-1223.tsv. Proof per grown type: pin table equals each routed neighbour in die coordinates, difference 0, then strict bind.
 - 2026-12-23 08:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 101, IO pressure full avg10=12.28
+- 2026-12-23 08:15 PST FLEET epyc13 hourly: dockerd D-state 39 of 220 threads; io PSI avg10=47.44 avg60=42.89; load 192.17
