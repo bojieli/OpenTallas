@@ -10645,3 +10645,4 @@
 - 2026-12-23 12:28 PST FLEET-FIX local machine / free 74 GB, back above 40 GB
 - 2026-12-23 12:29 PST FLEET load table: 2026-12-23T20:29:49Z | intel2 92.97/112 259GB MemAvailable, disk 97% used | epyc7 151.05/96 140GB MemAvailable, disk 99% used | epyc8 127.11/96 316GB MemAvailable, disk 100% used | epyc9 107.37/96 247GB MemAvailable, disk 99% used | epyc10 68.82/96 387GB MemAvailable, disk 99% used | epyc13 118.54/96 334GB MemAvailable, disk 99% used | epyc14 44.60/96 430GB MemAvailable, disk 100% used | intel3 90.05/112 430GB MemAvailable, disk 98% used
 - 2026-12-23 12:30 PST FLEET epyc8 disk 12:30 PST: 100% used, 73 GB free (posted on change only: bucket or >=15 GB step; last 98 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 12:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
