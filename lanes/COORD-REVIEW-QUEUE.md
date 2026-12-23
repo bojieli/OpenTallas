@@ -106247,3 +106247,4 @@ intel3: ok
 - 2026-12-23 05:07 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 13:07Z. Waiters over 10 min (host, declared GB, lane):
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:YYYn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:YYYY intel3:YYYY
+- 2026-12-23 05:08 PST AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pv11b6518d (spool epyc14:/srv/opentallas-scratch3/claude/S81-COL-STAGE2/pad/col_h9_r2__t1__cl774acf45__pv11b6518d/s2close/j1_pads/eco/so_out/signoff.json) ARCHIVED-STREAM s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_2ab4cee5a9 (full record both stores), ODB sha 2ab4cee5a96f, record 6158b2778cfc, TT 80.91 FF -57.76 (hold, input-port starts only; internal >= 0), INDEX rows on both
