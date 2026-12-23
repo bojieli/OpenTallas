@@ -13,7 +13,8 @@ exec 8>"$D/lock"; flock -n 8 || { echo "another wave-retire pass is running: ski
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=20 -o ControlPath=none"; HUB=ubuntu@185.8.106.226; HC=$C/hub-coord
 fresh() { [ -s "$1" ] && [ $(( $(date +%s) - $(stat -c %Y "$1") )) -lt "$2" ]; }
 : > "$D/refs.txt"; : > "$D/index.txt"      # OWNER 12-06: no hub refs, no archive index: only a running process / container protects a path
+[ -e "$D/archive-shas.txt" ] || : > "$D/archive-shas.txt"   # TOOLFIX 12-23: a COUNTED unit goes only when every odb sha256 is listed here; empty = counted units are kept
 ROOTS=$(ls -d /srv/opentallas-scratch*/claude/kw[0-9]*-wave-*/runs 2>/dev/null | paste -sd,)
 [ -n "$ROOTS" ] || { echo "no wave roots"; exit 0; }
 A=; [ "${1:-}" = apply ] && A=--apply
-exec nice -n 19 ionice -c3 python3 -I "$T/ot_wave_retire.py" --roots "$ROOTS" --index "$D/index.txt" --refs "$D/refs.txt" --ot-delete "$T/ot-delete" --log "$D/log.jsonl" --max-seconds 3000 $A
+exec nice -n 19 ionice -c3 python3 -I "$T/ot_wave_retire.py" --roots "$ROOTS" --index "$D/index.txt" --refs "$D/refs.txt" --ot-delete "$T/ot-delete" --log "$D/log.jsonl" --manifest "$D/manifest.jsonl" --archive-shas "$D/archive-shas.txt" --max-seconds 3000 $A

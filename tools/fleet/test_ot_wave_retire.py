@@ -39,6 +39,7 @@ class T(unittest.TestCase):
 
     def test_no_hold_back_rule(self):
         # OWNER 12-06: only a running process / container protects (checked by ot-delete); hbm, .keep, hubref, young, signed all go
+        # (TOOLFIX 12-23: .keep is honoured again by pre_delete, see class K; classify itself still decides nothing)
         for kind, kw in (("hbm", {}), ("s81", {"keep": True})):
             d = mk(self.t, kind, "p1", "items", "k" + kind, "SIGNED", **kw)
             self.assertEqual(self.cls(d, refs={"x"})[0], "delete-candidate")
@@ -73,6 +74,87 @@ class R(unittest.TestCase):
         w("autopilot/private_specs/spec.json", "kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/P/private/FAM/u1/logs\n")
         got = W.emit_refs(hc)
         self.assertEqual(got, sorted([item, "kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/P/private/FAM/u1"]))
+
+
+def fake_delete(t):
+    f = os.path.join(t, "fake-delete")
+    open(f, "w").write("import sys,shutil\nif '--dry' in sys.argv: sys.exit(0)\nshutil.rmtree(sys.argv[-1])\n")
+    return f
+
+
+def odb(d, name, data):
+    p = os.path.join(d, "gen", name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "wb").write(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+class K(unittest.TestCase):
+    """TOOLFIX 12-23 (COORD): .keep in folder / parent up to the lane root / child; odb sha256 manifest before removal; counted unit needs sha equality."""
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.fd = fake_delete(self.t)
+        self.log = os.path.join(self.t, "log")
+        self.man = self.log + ".manifest.jsonl"
+
+    def go(self, shas=(), apply=True):
+        sf = os.path.join(self.t, "shas")
+        open(sf, "w").write("".join(s + "  file\n" for s in shas))
+        a = ["--roots", os.path.join(self.t, "runs"), "--ot-delete", self.fd, "--log", self.log, "--archive-shas", sf]
+        W.main(a + (["--apply"] if apply else []))
+
+    def test_keep_in_folder_child_and_parent(self):
+        d1 = mk(self.t, "s81", "p1", "items", "own", "NOT SIGNED", keep=True)
+        d2 = mk(self.t, "s81", "p1", "items", "child", "NOT SIGNED")
+        os.makedirs(os.path.join(d2, "deep/er")); open(os.path.join(d2, "deep/er/.keep"), "w").close()
+        d3 = mk(self.t, "s81", "p1", "items", "par", "NOT SIGNED")
+        open(os.path.join(os.path.dirname(os.path.dirname(d3)), ".keep"), "w").close()      # in .../p1, above items/
+        d4 = mk(self.t, "s81", "p1", "private/FAM", "free", "NOT SIGNED")
+        self.go()
+        for d in (d1, d2, d3):
+            self.assertTrue(os.path.isdir(d), d)
+        # d4 sits under p1 too: kept by the parent marker
+        self.assertTrue(os.path.isdir(d4))
+
+    def test_unmarked_goes_and_manifest_has_odb_sha(self):
+        d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
+        h = odb(d, "x.odb", b"abc")
+        self.go()
+        self.assertFalse(os.path.exists(d))
+        rec = [json.loads(l) for l in open(self.man)]
+        self.assertEqual(rec[0]["path"], d)
+        self.assertEqual(rec[0]["odb_sha256"], {"gen/x.odb": h})
+
+    def test_manifest_written_before_removal(self):
+        d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
+        odb(d, "x.odb", b"abc")
+        f = os.path.join(self.t, "fake2")
+        open(f, "w").write("import sys,shutil,os\nif '--dry' in sys.argv: sys.exit(0)\n"
+                           "assert os.path.getsize(%r) > 0, 'manifest empty at removal'\nshutil.rmtree(sys.argv[-1])\n" % self.man)
+        self.fd = f
+        self.go()
+        self.assertFalse(os.path.exists(d))
+
+    def test_counted_needs_archive_sha_not_size(self):
+        d = mk(self.t, "s81", "p1", "items", "c", "SIGNED")
+        h = odb(d, "x.odb", b"abc")
+        other = hashlib.sha256(b"abd").hexdigest()          # same size, other content
+        self.go(shas=[other]); self.assertTrue(os.path.isdir(d))
+        self.go(shas=[]); self.assertTrue(os.path.isdir(d))
+        self.go(shas=[h]); self.assertFalse(os.path.exists(d))
+
+    def test_counted_without_odb_and_unwritable_manifest_kept(self):
+        d = mk(self.t, "s81", "p1", "items", "c", "LOCAL_PASS")
+        self.go(shas=["x"]); self.assertTrue(os.path.isdir(d))
+        u = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
+        self.man = os.path.join(self.t, "nodir", "m"); self.log = os.path.join(self.t, "log")
+        W.main(["--roots", os.path.join(self.t, "runs"), "--ot-delete", self.fd, "--log", self.log, "--manifest", self.man, "--apply"])
+        self.assertTrue(os.path.isdir(u))
+
+    def test_dry_run_deletes_nothing_and_apply_needs_manifest(self):
+        d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
+        self.go(apply=False); self.assertTrue(os.path.isdir(d)); self.assertFalse(os.path.exists(self.man))
+        self.assertEqual(W.main(["--roots", os.path.join(self.t, "runs"), "--ot-delete", self.fd, "--apply"]), 2)
 
 
 if __name__ == "__main__":
