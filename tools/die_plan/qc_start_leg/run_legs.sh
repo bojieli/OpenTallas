@@ -1,4 +1,8 @@
 #!/bin/bash
+# Tables in this directory (pass TABLE and its full sha256 as arguments 2 and 3):
+#   qc_reset_table_bind_1205.json  02f550f5eab237311de6938531ec030c84e2617c9d8f964070effb03f7b3e261  (default: bind_reset.json of the QC bind r002t_1205)
+#   qc_reset_table_plan6_e6f5ea57dbae.json  13c987110b8625dd570b09de238a4d630ae280032d98720c731fd37cbddce834
+#     = `OT_REPO_ROOT=<event tree qwen_compute_qc_r002t_1205> python3 -I <kit7src>/tools/die_plan/reset_tree.py offsets core_plan6/plan_regen_core6.json --out T`
 # run_legs.sh [REPO_ROOT [TABLE EXPECTED_SHA256]]: widened START legs.  Every case of gen_cases.py (every distinct release depth of the published QC reset table,
 # every parent->child pair, equal-release pairs with different chain splits, the five domain offsets) must PASS; planted wrong offsets must FAIL.
 R=${1:-$(git rev-parse --show-toplevel)}; cd $R
