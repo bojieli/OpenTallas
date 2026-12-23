@@ -111897,3 +111897,4 @@ intel3: ok
 - 2026-12-23 13:01 PST SMELL [SMELL-WATCH -> HEAD-INT-R3, HEAD-WEST, HEAD-INT-R4, COORD; cc HEAD-INT-R3] 1 kit-class(es): hd_lep0N_1222073708_G 5_2_route [SILENT] epyc7: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 105 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
+- 2026-12-23 13:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
