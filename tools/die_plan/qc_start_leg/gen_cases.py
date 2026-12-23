@@ -5,12 +5,12 @@ import json, re, sys, itertools
 d = json.load(open(sys.argv[1])); P = d["parts"]; root = d["root"]
 bad = []
 for n, p in P.items():
-    if p["parent"] is None: continue
-    if p["release"] != P[p["parent"]]["release"] + p["entry_stages"] + p["depth_K"]:
+    if p.get("parent") is None: continue
+    if p["release"] != P[p.get("parent")]["release"] + p["entry_stages"] + p["depth_K"]:
         bad.append(n)
 if bad:
     print("TABLE-ARITHMETIC-FAIL", len(bad), bad[:5], file=sys.stderr); sys.exit(2)
-def cr(p): return list((p["core_release"] or {}).values()) or [p["release"]]   # a partition without hard cores: its taps release at R
+def cr(p): return list((p.get("core_release") or {}).values()) or [p["release"]]   # a partition without hard cores: its taps release at R
 cores = sorted({v for p in P.values() for v in cr(p)})
 S = [r - d["sync_stages"] for r in cores]        # stages after the root synchroniser
 cases = []
@@ -25,15 +25,15 @@ for a, b in zip(S, S[1:] + S[:1]):
     cases.append((2, a, 0, b, 1, "depth"))
 # parent -> child partitions: the published release difference
 for n, p in sorted(P.items()):
-    if p["parent"]:
-        a = min(cr(P[p["parent"]])) - 2; b = min(cr(p)) - 2
-        cases.append((2, a, kind(p["parent"]), b, kind(n), "parent-child:" + p["parent"] + ">" + n))
+    if p.get("parent"):
+        a = min(cr(P[p.get("parent")])) - 2; b = min(cr(p)) - 2
+        cases.append((2, a, kind(p.get("parent")), b, kind(n), "parent-child:" + p.get("parent") + ">" + n))
 # equal release, different chain split (K / entry differ): must rise on the same edge
 by = {}
 for n, p in P.items():
     by.setdefault(min(cr(p)), []).append(n)
 for r, l in sorted(by.items()):
-    ks = {(P[n]["depth_K"], P[n]["entry_stages"]) for n in l}
+    ks = {(P[n].get("depth_K"), P[n]["entry_stages"]) for n in l}
     if len(ks) > 1: cases.append((2, r - 2, kind(l[0]), r - 2, kind(l[1]), "equal-release-%d:%s,%s" % (r, l[0], l[1])))
 # all five domain offsets on the shortest, the median and the longest pair
 for dom in range(5):
