@@ -107592,3 +107592,4 @@ intel3: ok
   3. cbn_q00__cl622f65d2 (76765eae9667): route_bind finished OK, drc 0, obstructions 21147 = design 21147, markers 749 of 749 exempt (receipt sha c2d7661de54e..). Counted-lib sign-off WITH the receipt now running on epyc14 (libsw/so2). Earlier no-receipt run was NOT SIGNED only for the missing receipt (TT +0.8, FF -67.09 on port starts).
   4. coll_ftc packet to COUNT-AUDIT goes out as soon as the fast pin scan and drc_truth are in.
   5. cbx_q10__cl94a12200_h: confirmed to SEAM-REVIEW that b46255cf0c0a is the only db; three-pass on it started by them.
+- OPS-LANE 07:02 PST trend: intel3 scratch2 281821 MB.
