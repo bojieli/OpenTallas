@@ -429,7 +429,19 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
 def finish_plan_context(out, plan, unit, h):
     ctx = plan_kit_context(plan, unit)
     if ctx:
+        ph = ctx.pop("_plan_hold")
         out.update(ctx)
+        diffs = []                  # the plan's own hold numbers against the values derived from the record: a difference is reported, never silent
+        if out.get("hold_out_min_applied_ps") is not None:
+            if ph.get("hold_out_min_ps") is not None and abs(ph["hold_out_min_ps"] - out["hold_out_min_ps"]) > 1e-6:
+                diffs.append("plan hold_out_min_ps %g vs derived %g" % (ph["hold_out_min_ps"], out["hold_out_min_ps"]))
+            if ph.get("seam_hold_ps") is not None and abs(ph["seam_hold_ps"] - out["seam_hold_ps"]) > 1e-6:
+                diffs.append("plan seam_hold_ps %g vs derived %g" % (ph["seam_hold_ps"], out["seam_hold_ps"]))
+            want_tw = out["hold_out_min_applied_ps"] - out["hold_out_min_ps"]
+            if abs((ph.get("tap_window_ps") or 0.0) - want_tw) > 1e-6:
+                diffs.append("plan tap_window_ps %s vs applied out_min minus contract out_min %g" % (ph.get("tap_window_ps"), want_tw))
+        if diffs:
+            out["kit_context_source"] += "; DIFFERENCE: " + "; ".join(diffs)
     absent = [k for k in PLAN_CONTEXT_KEYS if k not in out]
     if absent and (ctx or h is not None):
         out["kit_context_absent"] = absent          # the plan-derived checks of sdc_lint run only for a key that is present: say which are not
@@ -461,9 +473,15 @@ def plan_kit_context(plan, unit):
         raise
     except Exception as e:        # a plan that does not build is a refusal, never a silently thinner context
         raise KitlessError("die plan %s: kit_context of %s cannot be built: %r%s" % (plan, unit, e, " (missing file: %s; the plan's kit_context reads prep assets of its own tree: run kitless from a tree that carries them)" % e.filename if isinstance(e, FileNotFoundError) and e.filename else ""))
-    got = {k: full[k] for k in PLAN_CONTEXT_KEYS if k in full}
-    got["kit_context_source"] = "die plan %s row %s (keys present in the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
+    # every plan key the record does not already give (record-owned: period, insertion, ports, uncertainty, hold overlay); nothing is dropped silently
+    got = {k: v for k, v in full.items() if k not in RECORD_CONTEXT_KEYS}
+    got["kit_context_source"] = "die plan %s row %s (keys taken from the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
+    got["_plan_hold"] = {k: full.get(k) for k in ("hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps", "tap_window_ps")}
     return got
+
+
+RECORD_CONTEXT_KEYS = {"period_ps", "insertion_ps", "insertion_ff_ps", "insertion_tol_ps", "clock_ports", "inputs", "outputs", "unc_setup_ps", "unc_hold_ps",
+                       "time_unit_ps", "hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps", "hold_in_min_ps", "insertion_ps_source", "seam_hold_source"}
 
 
 def regen_core_taps_ff(unit, plan, tools=None):

@@ -186,3 +186,37 @@ def test_a_missing_prep_asset_is_named_in_the_refusal(tmp_path, monkeypatch):
     monkeypatch.setattr(sdc_lint, "kit_context", boom)
     with pytest.raises(K.KitlessError, match="sink_bins_8.json"):
         K.synth_sdc_lint(rec(-40.0, 0.0), plan=tiny_plan(tmp_path), unit=tiny_type())
+
+
+def test_every_plan_key_not_owned_by_the_record_is_taken(tmp_path, monkeypatch):
+    _, full = tiny_kit()
+    fake = dict(full, tap_window_in_ps={"a": 1.0}, tap_offset_ps={"p": (1, 2)}, edge_clock_cdc=[1], mcp_lines=["x"], root_async_reset=True, hard_clock_sources=["h"],
+                io_floor_ps={"a": 1.0}, ring_clock_ports=["r"], straps=["s"], tap_window_ps=30.0, hold_out_min_ps=-20.0, seam_hold_ps=110.0, hold_in_min_ps=-90.0)
+    monkeypatch.setattr(sdc_lint, "kit_context", lambda P, tn: fake)
+    c = K.synth_sdc_lint(rec(-40.0, 50.0), plan=tiny_plan(tmp_path), unit=tiny_type())
+    for k in ("tap_window_in_ps", "tap_offset_ps", "edge_clock_cdc", "mcp_lines", "root_async_reset", "hard_clock_sources", "io_floor_ps", "ring_clock_ports", "straps", "tap_window_ps"):
+        assert c[k] == fake[k], k
+    assert c["hold_in_min_ps"] == -40.0 and c["seam_hold_ps"] == 40.0 and "_plan_hold" not in c        # record-owned keys stay the record's
+    assert "DIFFERENCE" in c["kit_context_source"] and "seam_hold_ps 110 vs derived 40" in c["kit_context_source"]      # plan vs derived reported
+    assert "tap_window_ps 30.0 vs applied out_min minus contract out_min 50" in c["kit_context_source"]
+
+
+def test_the_nine_keys_are_in_the_context_and_dropping_one_is_visible(tmp_path):
+    tn = tiny_type()
+    _, full = tiny_kit()
+    c = K.synth_sdc_lint(rec(-40.0, 0.0), plan=tiny_plan(tmp_path), unit=tn)
+    for k in K.PLAN_CONTEXT_KEYS:
+        if k in full:
+            assert k in c and c[k] == full[k], k
+    assert "io_floor_ps" in c and "port_latency_ps" in c and "port_period_mult" in c
+
+
+def test_the_mode_line_carries_every_source_key(tmp_path):
+    import signoff
+    txt, _ = tiny_kit()
+    d = tmp_path / "ctx.json"
+    d.write_text(json.dumps(dict(K.synth_sdc_lint(rec(-90.0, 50.0)), kit_context_source="KCS-X", fwd_ring_source="FRS-X")))
+    s = tmp_path / "c.sdc"
+    s.write_text(txt)
+    mode = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})["mode"]
+    assert "KCS-X" in mode and "FRS-X" in mode and "seam_hold_source" in mode and "hold_out_min_source" in mode
