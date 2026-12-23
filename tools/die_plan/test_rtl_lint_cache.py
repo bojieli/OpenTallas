@@ -211,3 +211,115 @@ def test_entry_json_rewritten_consistently_but_for_another_input_set_is_a_miss(e
     receipt = {}
     rtl_lint.yosys_step(env.kit, ys, str(env.fake), receipt)
     assert receipt['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+# ---- follow-up (PR-REVIEW-4 on #892): four mutants stayed green, and the first existing include candidate was keyed
+
+def _cfg(env, extra=''):
+    (env.kit / 'config.mk').write_text('export DESIGN_NAME = demo\nexport VERILOG_FILES = /work/rtl/demo.sv\n' + extra)
+
+
+def test_readmem_data_file_change_runs_again(env, monkeypatch):
+    monkeypatch.chdir(env.kit)
+    (env.kit / 'rtl' / 'demo.sv').write_text('module demo; reg [7:0] m [0:3]; initial $readmemh("mem.hex", m); endmodule\n')
+    (env.kit / 'rtl' / 'mem.hex').write_text('00\n01\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    (env.kit / 'rtl' / 'mem.hex').write_text('00\n02\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_liberty_file_change_runs_again(env):
+    lib = env.kit / 'macros' / 'm_tt.lib'
+    lib.write_text('library (m) { }\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    lib.write_text('library (m) { } \n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_include_dir_file_change_runs_again(env):
+    (env.kit / 'incd').mkdir()
+    (env.kit / 'incd' / 'hdr.svh').write_text('`define H 1\n')
+    (env.kit / 'rtl' / 'demo.sv').write_text('`include "hdr.svh"\nmodule demo; endmodule\n')
+    _cfg(env, 'export VERILOG_INCLUDE_DIRS = /work/incd\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    (env.kit / 'incd' / 'hdr.svh').write_text('`define H 2\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_nested_include_in_any_extension_runs_again(env):
+    (env.kit / 'rtl' / 'demo.sv').write_text('`include "a.inc"\nmodule demo; endmodule\n')
+    (env.kit / 'rtl' / 'a.inc').write_text('`include "b.inc"\n')
+    (env.kit / 'rtl' / 'b.inc').write_text('`define B 1\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    (env.kit / 'rtl' / 'b.inc').write_text('`define B 2\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_entry_outputs_are_copies_not_hard_links_of_the_kit_file(env):
+    ys = env.kit / 'rtl_lint.ys'
+    ys.write_text(rtl_lint.script(env.kit) + 'write_json /work/kit_assembly_elaborated.json\n')
+    receipt = {}
+    rtl_lint.yosys_step(env.kit, ys, str(env.fake), receipt)
+    out = env.kit / 'kit_assembly_elaborated.json'
+    entry = next(env.cache.rglob('out/kit_assembly_elaborated.json'))
+    assert entry.stat().st_nlink == 1 and out.stat().st_nlink == 1 and entry.stat().st_ino != out.stat().st_ino, 'stored as a hard link'
+
+
+@pytest.mark.parametrize('shadowed', ['incd', 'cwd', 'root'])
+def test_same_name_in_two_places_keys_every_candidate(env, monkeypatch, tmp_path, shadowed):
+    """yosys may take the file next to the includer, from -I, from the kit root or from its working directory: a change to
+    ANY existing candidate (not just the first found) must run the lint again"""
+    work = tmp_path / 'cwd'
+    work.mkdir()
+    monkeypatch.chdir(work)                                             # the working directory is NOT the kit
+    (env.kit / 'incd').mkdir()
+    (env.kit / 'rtl' / 'demo.sv').write_text('`include "dup.svh"\nmodule demo; endmodule\n')
+    for f in (env.kit / 'rtl' / 'dup.svh', env.kit / 'incd' / 'dup.svh', env.kit / 'dup.svh', work / 'dup.svh'):
+        f.write_text('`define D 1\n')                                    # next to the includer is the first candidate
+    _cfg(env, 'export VERILOG_INCLUDE_DIRS = /work/incd\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    target = {'incd': env.kit / 'incd' / 'dup.svh', 'cwd': work / 'dup.svh', 'root': env.kit / 'dup.svh'}[shadowed]
+    target.write_text('`define D 9\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_working_directory_is_part_of_the_key(env, monkeypatch, tmp_path):
+    env.lint()
+    other = tmp_path / 'elsewhere'
+    other.mkdir()
+    monkeypatch.chdir(other)
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+UNMODELLED = {
+    'readmem_parameter_name': 'module demo; parameter F = "m.hex"; reg [7:0] m [0:3]; initial $readmemh(F, m); endmodule\n',
+    'include_after_ifndef_on_same_line': '`ifndef A `include "inc.svh"\n`endif\nmodule demo; endmodule\n',
+    'readmem_split_over_lines': 'module demo; reg [7:0] m [0:3]; initial $readmemh(\n"m.hex", m); endmodule\n',
+    'include_with_macro_name': '`define HDR "inc.svh"\n`include `HDR\nmodule demo; endmodule\n',
+}
+
+
+@pytest.mark.parametrize('form', sorted(UNMODELLED))
+def test_unmodelled_include_or_readmem_form_is_not_cached(env, form):
+    (env.kit / 'rtl' / 'demo.sv').write_text(UNMODELLED[form])
+    (env.kit / 'rtl' / 'm.hex').write_text('00\n')
+    for n in (1, 2):
+        receipt = {}
+        ys = env.kit / 'rtl_lint.ys'
+        ys.write_text(rtl_lint.script(env.kit))
+        rtl_lint.yosys_step(env.kit, ys, str(env.fake), receipt)
+        assert receipt['lint_cache']['status'] == 'RUN' and 'does not model' in receipt['lint_cache']['reason']
+        assert env.runs() == n          # never reused
+
+
+def test_include_and_readmem_words_in_comments_do_not_block_the_cache(env):
+    (env.kit / 'rtl' / 'demo.sv').write_text('// `include FOO $readmemh(X)\n/* `include `M\n $readmemh(Y) */\n`include "inc.svh"\nmodule demo; endmodule\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    assert env.lint()['lint_cache']['status'] == 'REUSED'
+
+
+def test_include_after_a_comment_is_keyed(env):
+    (env.kit / 'rtl' / 'demo.sv').write_text('/* c */ `include "inc.svh"\nmodule demo; endmodule\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED'
+    (env.kit / 'rtl' / 'inc.svh').write_text('`define X 2\n')
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
