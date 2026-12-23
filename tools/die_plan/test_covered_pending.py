@@ -1619,7 +1619,7 @@ def test_explicit_tap_type_counts_relays_and_reports_the_far_one(monkeypatch):
     assert ok["relay_far"] == [] and ok["taps_over_cap"] == []
     probs = R.invariant_problems(ok, b)
     far = [p for p in probs if "beyond the tap radius" in p]
-    assert len(far) == 1 and far[0].startswith("TAPS 1 reset relay(s) bound to a tap beyond the tap radius 305 um") and "u_rl_001 at 600 um" in far[0]
+    assert len(far) == 1 and far[0].startswith("TAPS reset relays beyond the tap radius 305 um got worse than on BEFORE") and "u_rl_001 at 600 um" in far[0]
     assert R.invariant_problems(b, b) == []                                                           # already far on BEFORE: not new
     assert not any("relay" in p and "radius" in p for p in R.invariant_problems(ok, ok))
 
@@ -1649,3 +1649,38 @@ def test_data_sinks_beyond_the_radius_are_a_direct_invariant(monkeypatch):
     probs = [p for p in R.invariant_problems(ok, hole) if "data sink" in p and "radius" in p]
     assert len(probs) == 1 and "farthest 700 um" in probs[0]
     assert not [p for p in R.invariant_problems(hole, hole) if "radius" in p]                          # present on BEFORE too: not new
+
+
+def _far_inv(n_relays, dists, **kw):
+    inv = {"taps": ["t"], "sinks": 1, "binding": {"t": []}, "relays": n_relays, "reset_depth": 1,
+           "relay_far": [("r%d" % i, d) for i, d in enumerate(dists)], "relay_far_xy": [(float(i), 0.0) for i in range(len(dists))],
+           "data_far": [], "relay_max_dist": max(dists, default=0.0), "tap_max_load": 1, "taps_over_cap": [], "cap": 1000, "radius": 200.0}
+    inv.update(kw)
+    return inv
+
+
+def _far_lines(b, a):
+    return [p for p in R.invariant_problems(b, a) if "beyond the tap radius" in p]
+
+
+def test_far_relays_are_judged_as_an_aggregate_on_the_real_kv3_pv_v3_numbers():
+    """COORD 12-23, real plan, radius 200: BEFORE 209 relays / 54 far / max 365.88 um; after moving pvg0_p1 by 27 um 226 / 60 / max unchanged
+    (+6 far for +17 relays) passes, though by position four far relays are at new sites"""
+    before = _far_inv(209, [365.88] + [250.0] * 53)
+    after = _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 6)
+    after["relay_far_xy"] = [(x + 100.0, y) for x, y in after["relay_far_xy"]]     # every far relay at a new position: still no alarm
+    assert _far_lines(before, after) == []
+
+
+def test_far_relays_pv_v1n_one_relay_at_355_9_under_the_c5_maximum_passes():
+    before = _far_inv(100, [409.0] + [300.0] * 9)
+    after = _far_inv(101, [409.0] + [300.0] * 9 + [355.9])
+    assert _far_lines(before, after) == []
+
+
+def test_far_relays_alarm_on_a_higher_maximum_or_more_far_than_relays_added():
+    before = _far_inv(209, [365.88] + [250.0] * 53)
+    assert len(_far_lines(before, _far_inv(209, [365.89] + [250.0] * 53))) == 1                # max rises, nothing added
+    assert len(_far_lines(before, _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 18))) == 1  # +18 far for +17 relays
+    assert _far_lines(before, _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 17)) == []      # +17 far for +17 relays: exactly the added
+    assert _far_lines(before, _far_inv(200, [300.0] * 40)) == []                                # fewer far, lower max

@@ -247,11 +247,16 @@ def invariant_problems(b, a, bounds=None):
         if moved:
             out.append(f"TAPS {len(moved)} tap(s) bound to another DATA sink set than on BEFORE: "
                        + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
-    # relays are matched by POSITION: their names (u_rrl_<n>) renumber when the plan gains or loses a relay, the geometry is what the tap radius is about
-    far_b = {tuple(x) for x in b.get("relay_far_xy") or []}
-    far_new = [(n, d) for (n, d), xy in zip(a.get("relay_far") or [], a.get("relay_far_xy") or []) if tuple(xy) not in far_b]
-    if far_new:
-        out.append(f"TAPS {len(far_new)} reset relay(s) bound to a tap beyond the tap radius {a.get('radius'):g} um (not so on BEFORE); first: {far_new[0][0]} at {far_new[0][1]:g} um; "
+    # far relays (COORD 12-23, real kv3_pv_v3 radius 200: BEFORE 209 relays / 54 far / max 365.88 um; 27 um move of pvg0_p1 -> 226 / 60 / 365.88 is fine; matching
+    # re-sited relays by position called 4 of them new): the alarm is the AGGREGATE getting worse, never which relay it is:
+    #   (1) the maximum far distance rises above BEFORE's, or (2) the far count rises by more than the relays added (a.relays - b.relays, at least 0).
+    fa, fb = [d for _n, d in a.get("relay_far") or []], [d for _n, d in b.get("relay_far") or []]
+    added = max(0, a["relays"] - b["relays"])
+    max_a, max_b = max(fa, default=0.0), max(fb, default=0.0)
+    if max_a > max_b + 1e-6 or len(fa) > len(fb) + added:
+        worst = max(a.get("relay_far") or [("-", 0.0)], key=lambda x: x[1])
+        out.append(f"TAPS reset relays beyond the tap radius {a.get('radius'):g} um got worse than on BEFORE: far count {len(fb)} -> {len(fa)} "
+                   f"({added} relay(s) added), max far distance {max_b:g} -> {max_a:g} um; farthest {worst[0]} at {worst[1]:g} um; "
                    f"max relay distance {a.get('relay_max_dist'):g} um, tap max load {a.get('tap_max_load')} / cap {a.get('cap')}")
     dfar_b = {tuple(x) for _d, x in b.get("data_far") or []}
     dfar_new = [(d, x) for d, x in a.get("data_far") or [] if tuple(x) not in dfar_b]
