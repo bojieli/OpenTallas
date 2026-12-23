@@ -202,6 +202,39 @@ def run(cmd, inp=None, timeout=3600):
     return subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=min(timeout, max(30.0, T_START + HARD_S - time.time())))
 
 
+LIB_ZST = os.environ.get('OT_INGEST_LIB_ZST', '1') != '0'      # COORD 12-23 (archive nearly full): new .lib files of the signed-1106 mirror are stored as .lib.zst; 0 = the old plain store.  Reading always accepts .zst.
+# runs ON the archive host; argv[1] = the host's archive base, stdin = JSON {path relative to base: plain sha256}.  Per file: zstd -3 to a temp name, decompress + sha256 against the
+# given sha, rename over any stored .zst (a broken one is healed), then drop the plain file.  A failing file keeps its plain copy.  Prints "N of M".
+ZST_LIBS_PY = r"""
+import hashlib, json, os, subprocess, sys
+base = sys.argv[1]
+want = json.load(sys.stdin)
+done = 0
+for rel, sha in want.items():
+    p = os.path.join(base, rel.lstrip("/"))
+    t = p + ".zst.tmp"
+    try:
+        if not os.path.isfile(p) or os.path.islink(p):
+            continue
+        subprocess.run(["zstd", "-q", "-3", "-f", "-o", t, p], check=True)
+        pr = subprocess.Popen(["zstd", "-dc", "--", t], stdout=subprocess.PIPE)
+        h = hashlib.sha256()
+        for b in iter(lambda: pr.stdout.read(1 << 22), b""):
+            h.update(b)
+        if pr.wait() != 0 or h.hexdigest() != sha:
+            os.unlink(t); continue
+        os.replace(t, p + ".zst")
+        os.unlink(p)
+        done += 1
+    except (OSError, subprocess.CalledProcessError):
+        try:
+            os.unlink(t)
+        except OSError:
+            pass
+print("%d of %d" % (done, len(want)))
+"""
+
+
 def stream(host, base, todo, overwrite=False):
     """tar on the host, zstd through localhost, untar on the archive with --skip-old-files.  -> True when both ends exit 0"""
     p1 = subprocess.Popen(host_cmd(host, 'set -o pipefail; nice -n 15 tar -C / --null -T - -cf - | nice -n 15 zstd -q -T2 -3 -c'),
@@ -304,6 +337,7 @@ def archive_host(h, cands, fails, max_bytes=None):
         P = {p: o for p, o in P.items() if p in keep or p not in need}
         lst = '\n'.join(sorted(files)) + '\n'
     todo = [p for p in sorted(files) if a0.get(p) is None]
+    free = []
     say(h, 'files', len(files), '%.2f GB' % (sum(files.values()) / 1e9), 'to send', len(todo))
     if todo and not stream(h, base, todo):
         fails.append([h, '*', 'stream failed']); return {}, P
@@ -329,6 +363,14 @@ def archive_host(h, cands, fails, max_bytes=None):
     good = {p: A[p] for p in files if A.get(p) is not None and A.get(p) == H.get(p)}
     bad = [p for p in files if p not in good]
     if bad: say(h, 'hash differs on', len(bad), 'files, first', bad[0])
+    if LIB_ZST:       # INGEST-LIB-ZST: only the .lib files THIS pass wrote (todo / stale replacements), after the host-vs-archive hash above agreed
+        fresh = {p: good[p][1] for p in set(todo) | set(free) if p.endswith('.lib') and p in good}
+        if fresh:
+            try:
+                r = run(AGI + ['python3 -I -c %s' % shlex.quote(ZST_LIBS_PY) + ' ' + shlex.quote(base)], json.dumps(fresh), 7200)
+                say(h, 'libs stored as .zst', r.stdout.strip() or ('rc %s %s' % (r.returncode, r.stderr[-120:])))
+            except Exception as e:     # noqa: BLE001 -- best effort: the plain files stay, nothing is lost
+                say(h, 'lib compress failed (plain kept)', type(e).__name__)
     return good, P
 
 

@@ -377,15 +377,65 @@ def host_argv(host):
     return ["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host]
 
 
+# INGEST-LIB-ZST: runs ON the archive host, cwd = the entry's archive base.  stdin = JSON {rel: plain size}; stdout = a tar of the PLAIN bytes.  A file that exists as <rel> is added as is;
+# else <rel>.zst is decompressed into the stream (declared size = the plain size).  A broken .zst, a missing file, or a size that is not the plain size ends the tar with an error: exit 1.
+ARCHIVE_TAR_PY = r"""
+import json, os, subprocess, sys, tarfile
+want = json.load(sys.stdin)
+tf = tarfile.open(fileobj=sys.stdout.buffer, mode="w|")
+for rel, size in want.items():
+    if os.path.isfile(rel):
+        tf.add(rel, arcname=rel, recursive=False)
+    elif os.path.isfile(rel + ".zst"):
+        pr = subprocess.Popen(["zstd", "-dc", "--", rel + ".zst"], stdout=subprocess.PIPE)
+        ti = tarfile.TarInfo(rel); ti.size = int(size); ti.mode = 0o644; ti.mtime = int(os.path.getmtime(rel + ".zst"))
+        tf.addfile(ti, pr.stdout)
+        if pr.wait() != 0:
+            sys.exit("broken zst " + rel)
+    else:
+        sys.exit("missing " + rel)
+tf.close()
+"""
+
+# the archive-side check of "sha  name" lines (stdin): the plain file when it is there, else <name>.zst through zstd -dc.  Prints the failing names, exit 1.
+ARCHIVE_CHECK_PY = r"""
+import hashlib, os, subprocess, sys
+bad = []
+for ln in sys.stdin:
+    sha, _, name = ln.rstrip("\n").partition("  ")
+    if not name:
+        continue
+    h = hashlib.sha256()
+    if os.path.isfile(name):
+        with open(name, "rb") as fh:
+            for b in iter(lambda: fh.read(1 << 22), b""):
+                h.update(b)
+    elif os.path.isfile(name + ".zst"):
+        pr = subprocess.Popen(["zstd", "-dc", "--", name + ".zst"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        for b in iter(lambda: pr.stdout.read(1 << 22), b""):
+            h.update(b)
+        if pr.wait() != 0:
+            bad.append(name + ": broken .zst"); continue
+    else:
+        bad.append(name + ": missing"); continue
+    if h.hexdigest() != sha:
+        bad.append(name + ": FAILED")
+for b in bad:
+    print(b)
+sys.exit(1 if bad else 0)
+"""
+
+
 def stream_files(entry, host, destdir, files, rename=None, throttle="", timeout=7200):
     """archive -> localhost -> host:destdir, verified by sha256 on the host.  files = [[rel, size, sha, archive base]], one base; rename {rel: name}"""
     base = files[0][3] if files and len(files[0]) > 3 else entry["archive"]
     rels = [f[0] for f in files]
-    src = (f"set -o pipefail; cd {shlex.quote(base)} && tar --null -T - -cf - ")
+    # INGEST-LIB-ZST: the archive side is a small python tar writer: a file that is stored as <rel>.zst goes out as its PLAIN bytes (size = the entry's plain size)
+    src = f"cd {shlex.quote(base)} && python3 -I -c {shlex.quote(ARCHIVE_TAR_PY)}"
     dst = f"mkdir -p {shlex.quote(destdir)} && tar -C {shlex.quote(destdir)} -xf -"
     p1 = subprocess.Popen(AGIDOCK + [src], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     p2 = subprocess.Popen(host_argv(host) + [dst], stdin=p1.stdout, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    p1.stdin.write(("\0".join(rels) + "\0").encode()); p1.stdin.close()
+    p1.stdin.write(json.dumps({f[0]: f[1] for f in files}).encode()); p1.stdin.close()
     p1.stdout.close()
     out, err = p2.communicate(timeout=timeout)
     if p1.wait(60) or p2.returncode:
@@ -449,7 +499,7 @@ def verify(args):
         fail = ""
         for base in sorted({f[3] for f in fl}):
             chk = "\n".join(f"{f[2]}  {f[0]}" for f in fl if f[3] == base) + "\n"
-            r = subprocess.run(AGIDOCK + [f"cd {shlex.quote(base)} && nice -n 15 sha256sum --quiet -c -"], input=chk,
+            r = subprocess.run(AGIDOCK + [f"cd {shlex.quote(base)} && nice -n 15 python3 -I -c {shlex.quote(ARCHIVE_CHECK_PY)}"], input=chk,
                                capture_output=True, text=True, timeout=7200)
             if r.returncode:
                 fail += f" {base}: {r.stdout[:300]}{r.stderr[:200]}"
