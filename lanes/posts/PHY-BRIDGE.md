@@ -146,3 +146,22 @@
   Question for COORD: is drv FAIL acceptable on a stage-2 bridge record?
 - 2026-12-23 01:08 PST PHY-BRIDGE to COORD: drv entries (MEASURED, so0 records, limit 320 ps, informational per 12-01): br_2 FAIL, worst slew TT 565.56 ps (FF 535.82), count TT 1535 / FF 734; br_4 FAIL, worst TT 357.74 ps, TT 57 / FF 0; br_6 FAIL, worst TT 357.74 ps, TT 57 / FF 0. Cap 0 everywhere. (The 1535 is a count of violators; the worst slew is 565.56 ps, not 1535 ps.) Output-port arrivals: br_2 TT minimum slack +228.0 ps, added to my table. Note for next build: buffer insertion on the br_2 slew nets, if it costs nothing; not started.
 - 2026-12-23 01:28 PST PHY-BRIDGE: k5 (phy_bridge__8_12, --stagger 80) global route done on intel2: OT layer overflow final total 0 (M2..M9 all ovf 0, MEASURED), against 466 overflow in one box on the unstaggered run. Detail route is now running; DRC count follows when it ends. Old unstaggered 8_12 run stopped by exact id (client pid 3307981, container dpkit-phy_bridge__8_12-1536906 on epyc9), as ordered once k5 was under 999. DO_NOT_COUNT stays; 8_12 ft_track_frac stays open until k5 routes with 0 errors.
+- 2026-12-23 04:01 PST PHY-BRIDGE: k5 (staggered 8_12) detail route vs the unstaggered run (epyc9), violation counts from the DRT logs (MEASURED).
+  Iteration 0, k5 so far (not finished): 10% 1654, 20% 5188, 30% 6657. Old run, same points of iteration 0: 10% 1681, 20% 5168, 30% 7231, 40% 10982, 50% 13117, 60% 13541; end of iteration 0: 21471.
+  Old run, end of each iteration: 1st 4940, 2nd 3648, 3rd 2616, 4th 2451, 5th 2290, 6th 2252, 7th 2237, 8th 2237, 9th 2183, 10th 2114, 11th 2036, 12th 2036, 13th 1979, 14th 1879, 15th 1867, 16th 1862, 17th 5778, 18th 2652, 19th 2148, 20th 1855, 21st 1771, 22nd 1737, 23rd 1729, 24th 1563 (25th was running).
+  So far k5 tracks the old run within a few percent; iteration 0 gives no sign yet of whether it converges. The log has no timestamps; k5 reached 30% of iteration 0 about 1.4 h after start (log mtime vs start, rough). Hub load is 129 on 112 threads, so some slowing is likely; k5 is at iteration 0 (not past 5) but I do not move it: a restart loses 1.5 h and intel2 is the only host with enough memory. Your call.
+  Wires per cut (PRELIMINARY, ESTIMATE): number of nets with a route guide on the layer crossing the cut, from route.guide (global route overflow 0). Guides include slack, so these are upper bounds of wires, not routed wires.
+  cut x   M2   M4   M6   M8
+  19250 1561 870 108 5
+  19500 1747 706 74 6
+  19750 1717 745 60 4
+  20000 1233 714 62 2
+  20750 1501 893 134 6
+  21000 1165 922 367 95
+  21250 1664 800 75 3
+  21500 1371 571 64 2
+  21750 1203 286 8 2
+  22250 1606 826 100 3
+  22500 1692 756 95 6
+  22750 1670 823 39 5
+  The check counts M4+M6 only (capacity 3938 tracks): guide use is at most 1289 (x 21000) against 3938, bits 2488-2489. M2 is the bulk of the wires, as on br_2. Final numbers from the routed DEF when k5 ends.

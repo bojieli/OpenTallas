@@ -105578,3 +105578,4 @@ intel3: ok
   22500 1692 756 95 6
   22750 1670 823 39 5
   The check counts M4+M6 only (capacity 3938 tracks): guide use is at most 1289 (x 21000) against 3938, bits 2488-2489. M2 is the bulk of the wires, as on br_2. Final numbers from the routed DEF when k5 ends.
+- 2026-12-23 04:01 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 12:01Z
