@@ -100358,3 +100358,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:07 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-22 20:07 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-2276942-1797997236 on mighty-parakeet: rc=1 after 1588 s, ended 04:07:00, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2__rd/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2__rd --mem 64 --threads 8 -- env OT_LANE=SIGN-QC-SLE python3 -I /s | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: ot-run: DRAIN: epyc13 DRAINING (52 of 90 GB scratch free): --dir /srv/op
+- OPS-LANE 20:07 PST trend: epyc10 scratch2 179267 MB (floor 50 GB), epyc14 scratch2 95505 MB (floor 150 GB).
