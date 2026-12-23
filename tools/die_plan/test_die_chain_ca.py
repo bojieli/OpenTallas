@@ -28,7 +28,7 @@ def test_runs_all_steps_with_stub_tools(tmp_path, ca_rc, legacy_rc):
             script += f"sys.exit({ca_rc} if '--count-align' in sys.argv else {legacy_rc})\n"
         (d / n).write_text(script)
     r = subprocess.run(["bash", str(SH), str(tmp_path / "proof"), "plan.json", str(tmp_path / "out")], capture_output=True, text=True,
-                       env=dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0"))
+                       env=dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0", CA_ALLOW_NOT_PROVEN="1"))   # stubs write no plan document: only the call order is under test
     assert r.returncode == ca_rc, r.stderr
     got = calls.read_text().splitlines()
     assert [g.split()[0] for g in got] == ["landed_phase_ocv.py", "count_align_plan.py", "count_align_bind.py", "die_sta_related.py", "die_sta_related.py"]
@@ -83,7 +83,7 @@ def _fall_plan_args(tmp_path, plan_args, fall=True):
         (d / n).write_text(f"import sys\nopen({str(calls)!r},'a').write('{n} '+' '.join(sys.argv[1:])+'\\n')\n")
     (t / "clock_landings.py").write_text("def ring_write_fall(plan, tn=None):\n    return %r\n" % fall)
     plan = tmp_path / "plan.json"; plan.write_text("{}")
-    env = dict(os.environ, CA_TOOLS=str(t))
+    env = dict(os.environ, CA_TOOLS=str(t), CA_ALLOW_NOT_PROVEN="1")   # these stubs write no plan document: only the tool arguments are under test
     if plan_args is not None:
         env["CA_PLAN_ARGS"] = plan_args
     r = subprocess.run(["bash", str(SH), str(tmp_path / "proof"), str(plan), str(tmp_path / "out")], capture_output=True, text=True, env=env)
@@ -114,19 +114,20 @@ def test_chain_uses_the_die_frame_unless_caller_supplies_a_plan(tmp_path):
 import json
 
 
-def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc="{}"):
+def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}', plan_args=None):
     t = tmp_path / "die_plan"; (tmp_path / "s81_head").mkdir(); t.mkdir()
     for n, d, rc in (("landed_phase_ocv.py", tmp_path / "s81_head", ocv_rc), ("count_align_plan.py", t, 0), ("count_align_bind.py", t, 0),
                      ("die_sta_related.py", t, None)):
         body = "import sys, pathlib\n"
         if n == "landed_phase_ocv.py": body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
-        if n == "count_align_plan.py": body += f"pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text({plan_doc!r})\n"
+        if n == "count_align_plan.py" and plan_doc is not None: body += f"pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text({plan_doc!r})\n"
         if n == "count_align_bind.py": body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
         body += f"sys.exit({rc})\n" if rc is not None else f"sys.exit({ca_rc} if '--count-align' in sys.argv else 0)\n"
         (d / n).write_text(body)
     (tmp_path / "plan.json").write_text("{\"p\":1}")
     env = dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0"); env.pop("CA_ALLOW_NOT_PROVEN", None)
     if allow: env["CA_ALLOW_NOT_PROVEN"] = allow
+    if plan_args: env["CA_PLAN_ARGS"] = plan_args
     r = subprocess.run(["bash", str(SH), str(tmp_path / "proof"), str(tmp_path / "plan.json"), str(tmp_path / "out")], capture_output=True, text=True, env=env)
     return r, json.loads((tmp_path / "out" / "sta_ca.verdict.json").read_text()), (tmp_path / "out" / "CHAIN.log").read_text()
 
@@ -180,7 +181,7 @@ def test_verdict_names_the_solved_start_input(tmp_path):
     sv = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64, stages_sha256="t" * 64, stages_recorded_by_build=True)
     r, v, _ = _run_ca(tmp_path, plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv)))))
     assert v["start_solved"] == sv
-    r2, v2, _ = _run_ca(tmp_path / "y", plan_doc="{}") if (tmp_path / "y").mkdir() is None else (None, None, None)
+    r2, v2, _ = _run_ca(tmp_path / "y", plan_doc='{"summary": {}}') if (tmp_path / "y").mkdir() is None else (None, None, None)
     assert v2["start_solved"] is None
 
 
@@ -195,3 +196,36 @@ def test_a_solved_start_input_not_backed_by_the_builds_stages_record_is_never_a_
     sv3 = dict(sv, stages_recorded_by_build=True)
     r3, v3, _ = _run_ca(tmp_path / "x", plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=sv3))))) if (tmp_path / "x").mkdir() is None else (None, None, None)
     assert r3.returncode == 0 and v3["verdict"] == "PASS" and v3["start_solved"]["stages_sha256"] == "t" * 64
+
+
+_SV = dict(path="/x/solved.json", sha256="s" * 64, plan_sha256="p" * 64, stages_sha256="t" * 64, stages_recorded_by_build=True)
+
+
+@pytest.mark.parametrize("doc", [None, "", "not json", "[]", "{}", '{"summary": "x"}', '{"summary": {"start_tree": []}}',
+                                 '{"summary": {"start_tree": {"start_solved": "x"}}}'])
+def test_an_unreadable_empty_or_wrongly_typed_plan_document_is_not_proven_with_a_reason(tmp_path, doc):
+    r, v, _ = _run_ca(tmp_path, plan_doc=doc)
+    assert r.returncode == 3 and v["verdict"] == "NOT_PROVEN" and v["step_rc"]["sta_ca"] == "0" and "count_align_plan" in v["reason"] and v["start_solved"] is None
+
+
+def test_a_run_given_start_solved_whose_document_names_none_is_not_proven(tmp_path):
+    r, v, _ = _run_ca(tmp_path, plan_args="--start-solved f.json --start-solved-kit k")
+    assert r.returncode == 3 and v["verdict"] == "NOT_PROVEN" and "--start-solved" in v["reason"]
+    r2, v2, _ = _run_ca(tmp_path / "e", plan_args="--start-solved=f.json") if (tmp_path / "e").mkdir() is None else (None, None, None)
+    assert r2.returncode == 3 and v2["verdict"] == "NOT_PROVEN"
+
+
+def test_a_run_given_start_solved_whose_document_names_the_recorded_input_passes(tmp_path):
+    r, v, _ = _run_ca(tmp_path, plan_args="--start-solved f.json --start-solved-kit k",
+                      plan_doc=json.dumps(dict(summary=dict(start_tree=dict(start_solved=_SV)))))
+    assert r.returncode == 0 and v["verdict"] == "PASS" and v["start_solved"] == _SV
+
+
+def test_a_bad_document_does_not_hide_a_fail(tmp_path):
+    r, v, _ = _run_ca(tmp_path, ca_rc=37, plan_doc="[]")
+    assert r.returncode == 37 and v["verdict"] == "FAIL"
+
+
+def test_start_solved_kit_alone_is_not_a_start_solved_request(tmp_path):
+    r, v, _ = _run_ca(tmp_path, plan_args="--start-solved-kit k")
+    assert r.returncode == 0 and v["verdict"] == "PASS"
