@@ -161,7 +161,9 @@ def test_core_view_with_unchecked_ff_is_real_but_says_unchecked(tmp_path, monkey
     assert st["cmod"]["status"] == "REAL" and st["cmod"]["lib_corner"]["status"] == "UNCHECKED"
 
 
-@pytest.mark.parametrize("body", ["{not json", '{"allow": 5}', '{"allow": [1]}', "[]"])
+@pytest.mark.parametrize("body", ["{not json", '{"allow": 5}', '{"allow": [1]}', "[]",
+                                  '{"allow": [{"ff_sha256": ["x"], "reason": "r", "measured_gap_ps": 1}]}',
+                                  '{"allow": [{"ff_sha256": {"a": 1}, "reason": "r", "measured_gap_ps": 1}]}'])
 def test_corrupt_allowance_file_is_a_refusal_with_a_reason_not_a_crash(tmp_path, body):
     t, f = pair(tmp_path, 500.0, 491.0)
     p = tmp_path / "allow.json"
@@ -175,3 +177,11 @@ def test_corrupt_allowance_file_does_not_matter_when_no_gap_refusal_is_pending(t
     p = tmp_path / "allow.json"
     p.write_text("{not json")
     assert G.check(t, f, allow_file=p)["status"] == "OK"
+
+
+def test_allowance_path_that_is_a_directory_is_a_refusal_not_a_crash(tmp_path):
+    t, f = pair(tmp_path, 500.0, 491.0)
+    d = tmp_path / "allowdir"
+    d.mkdir()
+    r = G.check(t, f, allow_file=d)
+    assert r["status"] == "REFUSED" and "allowance file unreadable" in r["reason"]

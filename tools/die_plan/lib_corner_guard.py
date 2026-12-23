@@ -74,6 +74,9 @@ def load_allowances(path=None):
         rows = d.get("allow", [])
         if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
             raise ValueError("'allow' is not a list of rows")
+        for r in rows:
+            if "ff_sha256" in r and not isinstance(r["ff_sha256"], str):
+                raise ValueError("ff_sha256 is not a string")
     except (OSError, ValueError, AttributeError) as e:
         raise AllowanceError(f"{p}: {type(e).__name__}: {str(e)[:120]}")
     d = {"allow": rows}
