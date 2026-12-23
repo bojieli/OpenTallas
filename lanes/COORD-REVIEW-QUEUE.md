@@ -100467,3 +100467,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:45 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:45 PST RENDER [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 1 checkpoint render(s) started: s2eco-dp_kv3_pv_v5 GRT on epyc10: epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen__s2r1/kv3_pv_v5/vis_review/grt-1222-2045PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-22 20:46 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:47 PST URGENT: epyc8 scratch2 below 40 GB free
