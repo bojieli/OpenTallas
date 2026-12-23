@@ -1962,16 +1962,20 @@ def ledger_charge(now=None, d=None, live=None, avail=None):
         live = {u: n for u, _r, _c, n in running_units_light()}
     # COORD 12-22 (RESERVE): LEDGER_CLASS_CAP_N > 0: a class with that many measured runs is charged at most 1.2 x its measured peak, never the whole ask;
     # LEDGER_FLAT_S > 0: a unit whose use moved by <= LEDGER_FLAT_GB over that many seconds gives its ramp charge back.  Both default OFF (conf per host).
-    cap_of = flat = None
+    cap_of = flat = peak_of = None
+    if conf("LEDGER_CLASS_CAP_N") > 0 or conf("LEDGER_FLAT_S") > 0:
+        _tab, _hist, _n = sizes(), peak_history(), int(conf("LEDGER_CLASS_CAP_N") or 10)
+        def peak_of(cls, _t=_tab, _h=_hist, _n=_n):
+            e = _t.get(cls)
+            return max(e["peak_gb"], max(_h.get(cls) or [0])) if e and capacity_sample_count(cls, e) >= _n and specific_class(cls) and e.get("peak_gb", 0) > 0 else None
     if conf("LEDGER_CLASS_CAP_N") > 0:
-        _tab = sizes()
-        def cap_of(cls, _t=_tab, _n=conf("LEDGER_CLASS_CAP_N")):
-            e = _t.get(cls) if cls and cls not in ("?", "cd") else None
-            return math.ceil(1.2 * e["peak_gb"]) if e and e.get("peak_gb", 0) > 0 and capacity_sample_count(cls, e) >= _n else None
+        def cap_of(cls, declared=None, _p=peak_of, _h=_hist, _n=_n):
+            pk = _p(cls)
+            return _AL.class_cap(cls, declared or 0, pk, _h.get(cls) or [], _n) if pk else None
     if conf("LEDGER_FLAT_S") > 0:
         flat = _AL.FlatTracker(f"{D if d is None else d}/ledger.flat.json", conf("LEDGER_FLAT_S"), conf("LEDGER_FLAT_GB"))
     total, rows = _AL.unramped_gb(ent, now, live, None if conf("LEDGER_ALL") else _AL.DEFAULT_PRIOS,
-                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None, cap_of=cap_of, flat_of=flat)
+                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None, cap_of=cap_of, flat_of=flat, peak_of=peak_of)
     if flat:
         flat.save(set(live))
     # FLEET-FIX 12-22 (COORD): the ORDINARY entries (not die / plan / bypass) are charged their declared size minus what they hold for LEDGER_RAMP_S

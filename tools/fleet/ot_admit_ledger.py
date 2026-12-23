@@ -76,7 +76,7 @@ def read(path, tail=TAIL_BYTES, uid=None):
     return data
 
 
-def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None, cap_of=None, flat_of=None):
+def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None, cap_of=None, flat_of=None, peak_of=None):
     """GB that admitted jobs are still going to take.  entries: parse() result; live: {unit: current_gb} of the running scopes;
     prios: classes that are charged (None = every class); ordinary_min_gb: an ordinary entry declaring at least this much is charged too
     (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).
@@ -91,10 +91,15 @@ def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordina
         if u in live:
             cur = float(live[u])
             dec = e["declared"]
-            cp = cap_of(e["cls"]) if cap_of else None
+            cp = cap_of(e["cls"], e["declared"]) if cap_of else None
             if cp is not None:
                 dec = min(dec, float(cp))
-            c = 0.0 if (flat_of and flat_of(u, cur, now)) else max(0.0, dec - cur)
+            c = max(0.0, dec - cur)
+            if flat_of and flat_of(u, cur, now):
+                # PR-REVIEW #738: a flat unit gives back only what the class's measured peak says it will NOT still grow (never the whole charge, never for an unknown class)
+                pk = peak_of(e["cls"]) if peak_of else None
+                if pk is not None:
+                    c = min(c, max(0.0, float(pk) - cur))
         elif now - e["ts"] <= grace_s:
             cur, c = 0.0, e["declared"]
         else:
@@ -171,8 +176,11 @@ def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-", ramp=None):
 class FlatTracker:
     """use samples per unit (file `path`, JSON {unit: [[t, gb], ...]}): flat(unit, gb, now) is True when the unit has been sampled over the last flat_s seconds
     and its use moved by at most flat_gb in that time.  flat_s <= 0 = never.  A sample is taken at most every 30 s; unreadable / unwritable state = not flat."""
+    MAX_GAP_S = 90.0                                  # PR-REVIEW #738: two samples 700 s apart are not "600 s of samples": no gap above this inside the window
+
     def __init__(self, path, flat_s, flat_gb, live_units=None):
         self.path, self.flat_s, self.flat_gb, self.live, self.changed = path, float(flat_s), float(flat_gb), live_units, False
+        self.min_samples = max(2, int(self.flat_s // 60))
         try:
             import json
             self.data = json.load(open(path)) if path and os.path.exists(path) else {}
@@ -186,10 +194,13 @@ class FlatTracker:
         if not h or now - h[-1][0] >= 30:
             h.append([now, float(gb)]); self.changed = True
         self.data[unit] = h
-        old = [x for x in h if now - x[0] >= self.flat_s]
-        if not old or h[0][0] > now - self.flat_s:
+        win = [x for x in h if x[0] >= now - self.flat_s - 1]
+        if len(win) < self.min_samples or h[0][0] > now - self.flat_s:
             return False
-        span = [x[1] for x in h if x[0] >= h[0][0]]
+        ts = [x[0] for x in win]
+        if any(b - a > self.MAX_GAP_S for a, b in zip(ts, ts[1:])) or now - ts[-1] > self.MAX_GAP_S:
+            return False
+        span = [x[1] for x in win]
         return max(span) - min(span) <= self.flat_gb
 
     def save(self, keep):
@@ -204,3 +215,20 @@ class FlatTracker:
             os.replace(tmp, self.path)
         except OSError:
             pass
+
+
+def class_cap(cls, declared, peak_max, peaks, min_n):
+    """PR-REVIEW #738 point 1: the GB a class may be charged at admission instead of the whole ask, or None (charge the ask).
+    Only a SPECIFIC class (script:target; a bare script class is a fleet-wide mix), with at least min_n finished runs of THIS host in `peaks`, and only when the
+    class is tight (largest peak <= 1.5 x the median of its runs).  cap = max(1.2 x largest peak, largest peak + 8); an ask above 4 x the largest peak keeps its
+    full charge (128 asked / 1 used: look at the real spread first)."""
+    if not cls or cls in ("?", "cd") or ":" not in cls or not peaks or len(peaks) < min_n or not peak_max or peak_max <= 0:
+        return None
+    srt = sorted(peaks)
+    med = srt[len(srt) // 2]
+    if peak_max > 1.5 * med:
+        return None
+    if declared > 4 * peak_max:
+        return None
+    import math
+    return max(math.ceil(1.2 * peak_max), math.ceil(peak_max + 8))
