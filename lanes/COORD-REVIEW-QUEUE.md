@@ -99808,3 +99808,5 @@ intel3: ot-disk-autoprune.service
   ---
   > M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0
 - 2026-12-22 17:40 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 17:40 PST trend: epyc10 scratch2 152190 MB (floor 50 GB), epyc14 scratch2 104409 MB (floor 150 GB).
+- 2026-12-22 17:41 PST URGENT: epyc8 scratch2 below 40 GB free
