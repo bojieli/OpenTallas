@@ -468,3 +468,15 @@
   5. cbx_q10__cl94a12200_h (b46255cf0c0a): pin scan started on epyc9 (cl94_pws, db sha confirmed). Counted-lib sign-off still running there.
   
   6. Waiter armed over all of these (pin scans x4, ftc drc_truth, cl622 route_bind, q01 sign-off, cl94 sign-off).
+- 2026-12-23 06:36 PST SIGN-QC-REST p78 - cbf_q01 M3 marker (ba8a826d1a4d) and cbx_q10__cl94a12200_h sign-off. MEASURED.
+  
+  cbf_q01 one non-exempt marker: Metal Spacing M3 (1162.854,1141.433)-(1162.872,1141.456). Shapes (nm, dump ~/SIGN-QC-REST/fixture_cbf_q01_m3.txt):
+  - signal u_bound.w_u_t_1_2_n_y[354]: M3 x 1162872-1162890 (w 18), y 1140084-1141425 plus VIA34 pad to y=1141433; its top end is at y=1141433.
+  - clock clknet_1_1_1_clk_t57 (NDR CTS_NDR_0): M3 x 1162836-1162854 (w 18), router patch from y=1141456, wire to 1141569; its bottom end is at y=1141456.
+  They are on adjacent tracks, x gap 18, y gap 23, no overlap in y: a diagonal tip-to-tip position, Euclidean 29.2 = measured gap; the marker box 18x23 is exactly the gap rectangle (your hint was right).
+  Rules (tech LEF M3): SPACING 18; LEF58 ENDOFLINE 25 WITHIN 12.5 ENDTOEND 31; CORNERSPACING convex 20. The tips do not face each other (x projections do not overlap; the clock wire is outside the 12.5 nm EOL window of the signal tip), so end-to-end 31 does not apply; lateral 18 and corner 20 are met by 29.2. Hence legal by the default rules; the marker is the clock net's NDR spacing (CTS_NDR_0 spacing value query queued on epyc14, will follow).
+  exempt() answer: it measured the marker (spacing 18, rule_min 31, gap 29.2) and refused because gap 29.2 < rule_min 31, where rule_min = max over all M3 rules including ENDTOEND 31 without checking that the end-to-end geometry applies. So exempt() is conservative here, not wrong on a faithful reading; the geometry says not end-to-end.
+  Action per your rule: no reroute (not end-to-end); case sent to TOOLFIX as fixture with the numbers above. Plain drc_truth of this db: queued for memory on epyc14 (96 GB), not waited for.
+  Pin scan of cbf_q01 running; sign-off still running.
+  
+  cbx_q10__cl94a12200_h (b46255cf0c0a): counted-lib sign-off SIGNED [minimal], TT setup +17.12, FF hold +2.13 (sdc +2.13; internal >= 0, no port-start violation), DRC 0 (649/649 exempt). Control vs record be4ba17759c0: 712 numeric corner fields, 701 equal, 11 differ: TT setup +13.88 -> +17.12, FF max-field 155.13 -> 158.3, TT ocv5 -51.79 -> -56.21, clock-tree path values, pair_skew seconds (runtime). I read these as the counted nk_a0c lib swap (record was signed on older libs); I have not checked it against the libs. Pin scan running on epyc9.
