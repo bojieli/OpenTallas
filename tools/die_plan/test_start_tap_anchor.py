@@ -126,6 +126,13 @@ class Guards(unittest.TestCase):
         w = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {}, self._rows("W"))[0]   # W/S as encoded: stays, flagged
         self.assertEqual(w["status"], "OK"); self.assertTrue(w["not_in_table"]); self.assertNotIn("conflict_axes", w)
 
+    def test_empty_entry_is_a_conflict_but_absent_type_is_not(self):
+        e = self._rows("E")
+        empty = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {"T": {}}, e)[0]      # type present, no faces known
+        self.assertEqual(empty["conflict_axes"], ["x", "y"]); self.assertNotIn("not_in_table", empty)
+        absent = A.decode(fake_plan(W, H), FakeParts((0.0, 0.0)), {}, e)[0]
+        self.assertTrue(absent["not_in_table"]); self.assertNotIn("conflict_axes", absent)
+
     def test_y_conflict_axis_keeps_the_encoded_face(self):
         P0, parts0 = fake_plan(W, H), FakeParts((0.0, 0.0))
         rows = A.encode(P0, parts0, {"T": dict(x="W", y="N")}, [dict(site_xy_um=[900.0, 40.0], edges=[])])   # encoded W/N
