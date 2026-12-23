@@ -100234,3 +100234,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:28 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - OPS-LANE 19:29 PST epyc13 canary 256 MB dsync: 174.460604835 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
 - 2026-12-22 19:29 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:30 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
