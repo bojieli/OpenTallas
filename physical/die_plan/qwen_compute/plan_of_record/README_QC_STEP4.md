@@ -80,3 +80,18 @@ only in provenance fields. The 11 `.sv` that differ differ ONLY in these two one
 rec/6_final.v, base.odb e8bdca2ee03a, holds `u_u_lrly0.u_rlz.rs1$_DFF_P_` and `rst$_SDFF_PN0_`, no async-reset flop) against att6's older asynchronous `qfd_dv_s5_lrly`;
 (b) `qfd_qc_coll_{core,n,s}_part` (one line per face instance, 5 in total): `.REPLAY_FAST_B2_BIT(-1)` printed in attempt six, absent here. Both binds resolved
 `qfd_coll_static_face` to a file with sha256 8e088f6a8cb3 (here `rtl_counted/`, there its `rtl/physical/` copy, byte-equal); its parameter default is -1.
+
+## Counted su_lane_w relay: synchronous (QC-PIPE-RTL 12-23, read from netlist / odb cells)
+
+All eight counted `qfd_qc_su_lane_w_l0..l7` databases hold exactly two flops in `u_u_lrly<k>.u_rlz`: `rs1$_DFF_P_` (plain) and
+`rst$_SDFF_PN0_` (synchronous reset) of `DFFHQNx1_ASAP7_75t_R`, and no asynchronous-reset flop: the OWNER DECISION 13 synchronous relay of
+`ot_qc_su_qfd_dv_s5_lrly` (commit 58cecd9127), not the asynchronous shared `qfd_dv_s5_lrly`. Read from `SIGN-QC-QFD/qfd_qc_su_lane_w_l<k>/rec/6_final.v`
+(l0 base.odb e8bdca2ee03a, l1 a2b1791919d3, l5 a9b3f61a406d, l6 1e3fb02dcaea, l7 e779126ba032) and, for l2 / l3 / l4, from the instances of the
+`DIE-QC2/db/qfd_qc_su_lane_w_l<k>/6_final.odb` (odb sha l2 88ed5c607e68, l3 71b7774d9cdb, l4 b679baa414c5) with OpenROAD.
+
+## init_u0 in the f5 head (trace, 12-23)
+
+`init_u0` (1 bit, tied to `1'h0` in `die_r56_f5_att6.v.gz`) feeds `n_265` (`assign n_265 = init_u0;`, f5 head line 2131). `n_265` has four uses, all as the
+data input of a 2:1 mux: `n_122670..n_122673 = n_12267x ? n_265 : n_1059xx` (instances u_s3950..u_s3953, select signals n_122678..n_122675), i.e. a start
+value loaded into four state bits when the load select is active. 0 is the "INIT_U0=0 machine" of results/arch/qdie5_hp13_1022/README.md; whether it is the
+right start value is the open A/B item there (cold-prefix manifest OPEN). No f5 bench was run for this.
