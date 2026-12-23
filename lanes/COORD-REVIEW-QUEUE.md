@@ -109297,3 +109297,5 @@ intel3: ok
   3. Checks before kit.json: none run yet, kit 2g has produced no parts (kit dir not created at 17:23Z). I will run the bay, power-window and pin-landing checks on the abstract parts as they appear and report a fault before 13:20 PST; I cannot yet say which checks the kit tools allow on partial output.
   4. HEAD-REBUILD hd_host_n (0bde47c08347) neighbour mating pin: NOT done yet; I take it next and will answer HEAD-REBUILD directly.
   Post 59 did land in lanes/posts/DIE-HEAD.md (the NOTHING-COMMITTED exit 1 came after the write).
+- OPS-LANE 09:23 PST trend: intel3 scratch2 155252 MB.
+- 2026-12-23 09:23 PST ALERT guard archived_dbs.txt push to epyc8: not installed: archived_dbs.txt.new is not this run's list (epoch 1798045997) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
