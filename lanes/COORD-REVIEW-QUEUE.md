@@ -103317,3 +103317,8 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
   lepe: chain relaunched 09:03Z after my old 30-min guard killed it; epyc14
   epyc14 now carries 8 of my chains plus other lanes; image 0ccf995aeaef on all of them, recorded per kit. If epyc14 admission queues past 15 min for the later ones I will move the unstarted ones (t3, lepe) to epyc7/epyc8 as you said.
 - 2026-12-23 01:04 PST arm_M-T4g FAILED AT kit_snap ON epyc9; MOVING TO epyc7 [CLOSURE-SVC-LO] 09:04Z. KW_FAIL kit_snap rc 3: 'KIT-STORE FAIL store floor 50 GB on /srv/opentallas-scratch2/kit-store' (epyc9 scratch2 48 GB): generation was accepted at private-spec but the kit store floor refuses the snapshot. Nothing generated, no marker restored, no row needed. The finished bind (6.2 GB, svc_lo_dsdv_svc_rs__t4, plan sha 0662a00ab592) is being copied epyc9 -> epyc7 (1.8 GB after 5 min, ~3 MB/s: ~25 min; epyc7 has 355 GB scratch2); then kit generation there with armkit_m11.sh on the same path. A re-bind on epyc7 would take ~40 min, so I keep the copy. Waiter wait50.sh running (M-T4g re-added when it starts).
+- 2026-12-23 01:05 PST PHY-BRIDGE: br_2 M2 through-wires >50 um at x 13500 (PR-REVIEW condition for ft_track_frac 0.27), read-only on so0.
+  1116 nets. TT slack at the flop D endpoint: 549 nets reach one, 0 below 0, min +287.5 ps, median +404 ps. 567 end at output ports or reset pins, so no signed slack for them.
+  Slew (read-only OpenSTA, not a sign-off): driver max 326 ps, first sink max 502 ps. 172 of 1111 nets exceed the 320 ps limit.
+  Worst ten by name are in ~/coord/lanes/work/PHY-BRIDGE/br2_m2_through_wires_1223.txt. Sent to S81-GROWTH-PLAN.
+  k5 (staggered 8_12) is still routing on intel2; I'll report when global route finishes.
