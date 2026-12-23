@@ -1,4 +1,4 @@
-# grow.py v4 (SVC-LO-RTL) - grow one partition type of a die plan (private unit builds, DO_NOT_COUNT).
+# grow.py v5 = v4 (SVC-LO-RTL, sha e73d3979) + sink_bins_file shift copy (S81-START-PROVIDER) - grow one partition type of a die plan (private unit builds, DO_NOT_COUNT).
 # usage: python3 -I grow.py BASE_PLAN.json TYPE FX FY OUT_PLAN.json [--mode=extend|anchored|stretch] [--anchor-x=low|high] [--anchor-y=low|high] [--allow-unmoved]
 #   anchors are DIE-frame edges that stay in place; converted to the type frame through the orientation of the type's instances in the plan (R0/MY/MX/R180; mixed orientations -> refused, exit 4).
 # --mode=extend (the one for blocks that must meet routed neighbours): NO scaling. Everything (cores, contents, taps, FT sites, landing stages, bands) keeps its distance to the anchor corner (pure translation by the growth on a high anchor, none on a low one); only the outline grows;
@@ -227,6 +227,34 @@ for s in t.get("ft_slots",[]):
         return pt(p,key)
     if s.get("bit_sites_um"): s["bit_sites_um"]=[[ftpt(p,"bit_sites_um") for p in g] if (g and isinstance(g[0],list)) else ftpt(g,"bit_sites_um") for g in s["bit_sites_um"]]
     if s.get("regs_um"): s["regs_um"]=[ftpt(p,"regs_um") for p in s["regs_um"]]
+# v5 (S81-START-PROVIDER 12-23, COORD: KV pv_v1n moved 393 taps by 760.32 um but clock.sink_bins_file stayed, 848 of 5169 sinks beyond the radius):
+# a type with clock.sink_bins_file gets a shifted COPY of that file (new sha, written next to OUT_PLAN as <stem>.moved_<sha12>.json, the plan names it);
+# only --mode=extend is a pure translation. Other modes, an unreadable file, or a type frame that is not a pure translation -> GROW-FAIL exit 3.
+import os
+def _bins_path(rel):
+    cands=[rel] if os.path.isabs(rel) else []
+    bd=os.path.dirname(os.path.abspath(base))
+    if not os.path.isabs(rel):
+        cands+=[os.path.join(bd,rel)]
+        if "sink_bins/" in rel: cands+=[os.path.join(bd,"sink_bins",rel.split("sink_bins/",1)[1])]
+        cands+=[rel]
+    for c in cands:
+        if os.path.isfile(c): return c
+    return None
+_ck=t.get("clock") or {}
+if _ck.get("sink_bins_file"):
+    _rel=_ck["sink_bins_file"]; _src=_bins_path(_rel)
+    if MODE!="extend":
+        print("GROW-SKIP sink_bins_file type=%s name=%s missing=extend-mode coordinates_left_unmoved=1 mode=%s"%(unit,_rel,MODE)); SKIPPED.append([("sink_bins_file",[0.0])])
+    elif _src is None:
+        print("GROW-SKIP sink_bins_file type=%s name=%s missing=readable-file coordinates_left_unmoved=1"%(unit,_rel)); SKIPPED.append([("sink_bins_file",[0.0])])
+    elif TX or TY:
+        _b=json.load(open(_src)); _b["bins"]=[[round(float(r[0])+TX,6),round(float(r[1])+TY,6)]+list(r[2:]) for r in _b["bins"]]
+        _data=(json.dumps(_b,sort_keys=True,separators=(",",":"))+"\n").encode(); _sha=hashlib.sha256(_data).hexdigest()
+        _name=os.path.splitext(os.path.basename(_rel))[0]+".moved_%s.json"%_sha[:12]
+        open(os.path.join(os.path.dirname(os.path.abspath(out)),_name),"wb").write(_data); _ck["sink_bins_file"]=_name
+        print("GROW-SINK-BINS %s -> %s sha256=%s shift=(%s,%s) bins=%d"%(_rel,_name,_sha,TX,TY,len(_b["bins"])))
+    else: print("GROW-SINK-BINS %s unchanged (no translation)"%_rel)
 t["outline_um"]=[W2,H2]
 out_s=json.dumps(d,**KW); open(out,"w").write(out_s)
 print(unit,[W,H],"->",[W2,H2],cnt,hashlib.sha256(out_s.encode()).hexdigest()[:12])
