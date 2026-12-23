@@ -2677,3 +2677,5 @@
 2026-12-23 14:06 run 1223140651-4b7dbe60	S81	svc_hi_dsdv_svc_rs__t4	stage1 yes signed no	left the plan	unit left the plan: no unit of this id in the current plan and no same-database successor; counted before, not published until the plan id is restored or COORD acks it in lanes/UNIT-LEFT-ACK.tsv
 2026-12-23 14:20 run 1223142049-a54ed16a	HEAD	hd_host_n	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database e028b95da2a8 -> 0bde47c08347, record 528411a54845 -> bac76b8b7c35 (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-23 14:45 run 1223144602-c841a994	HEAD	hd_spn_end	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 97f5279c0184 -> 566345b0a030, record 3ff79459a9b2 -> 14ff36568e4b (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 15:14 run 1223151427-f7b30a99	S81	dsdv_slice_c1x_C__t6	stage1 no signed no	stage1 yes signed no	new record / database d28a1555ac70
+2026-12-23 15:14 run 1223151427-f7b30a99	QC	sle_st_a_v1__cl989804f6__cl18eece69	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 7bf7521a79f1: reason not recorded
