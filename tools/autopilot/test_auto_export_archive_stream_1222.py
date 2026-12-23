@@ -211,7 +211,32 @@ def test_a_lib_already_in_the_final_folder_is_not_compressed_twice(tmp_path, mon
     assert (part / LIB).is_file()
 
 
-def test_the_switch_off_keeps_the_old_plain_write(tmp_path, monkeypatch):
+def test_the_switch_off_keeps_the_old_plain_write_but_still_reads_zst(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, "LIB_ZST", False)
     root, r = lib_pull(tmp_path, monkeypatch)
     assert (root / "d" / "u1" / LIB).is_file() and not (root / "d" / "u1" / (LIB + ".zst")).exists()
+    # the switch gates only the WRITE: a .lib.zst stored earlier is still read by agi_sha_check, so the unit is not streamed a second time
+    fin = root / "d" / "stored"
+    fin.mkdir(parents=True)
+    import subprocess
+    body = b"lib body " * 3000
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=body, capture_output=True).stdout)
+    import hashlib
+    assert AE.agi_sha_check(str(fin), {LIB: hashlib.sha256(body).hexdigest()}, [LIB]) == ""
+
+
+def test_a_restream_does_not_leave_a_plain_lib_beside_the_stored_zst(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    part, fin = root / "d" / "u1.partial", root / "d" / "u1"
+    part.mkdir(parents=True); fin.mkdir(parents=True)
+    body = ("x" * 5000)
+    (part / LIB).write_text(body); (fin / LIB).write_text(body)
+    h = sha(fin / LIB)
+    import subprocess
+    (fin / LIB).unlink()
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=body.encode(), capture_output=True).stdout)
+    assert AE.agi_zst_libs(str(part), str(fin), {LIB: h}, [LIB]) == 1
+    assert not (part / LIB).exists() and not (part / (LIB + ".zst")).exists()          # nothing is left to merge next to the stored .zst
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=b"other bytes" * 400, capture_output=True).stdout)    # a stored .zst of OTHER bytes is not trusted
+    (part / LIB).write_text("other bytes" * 400)
+    assert AE.agi_zst_libs(str(part), str(fin), {LIB: h}, [LIB]) == 0 and (part / LIB).is_file()

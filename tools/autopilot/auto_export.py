@@ -3838,7 +3838,7 @@ LIB_ZST = os.environ.get('OT_EXPORT_LIB_ZST', '1') != '0'      # COORD 12-23 (ar
 
 
 def is_lib_name(n):
-    return LIB_ZST and os.path.basename(n).endswith('.lib') and not n.endswith('.lib.zst')
+    return os.path.basename(n).endswith('.lib') and not n.endswith('.lib.zst')
 
 
 def agi_sha_check(directory, shas, names):
@@ -3871,13 +3871,15 @@ def agi_zst_libs(part, final, shas, names):
     against the hub's sha of the PLAIN file, only then renamed; then the plain .lib of this .partial is removed).  A .lib that already sits in `final` stays plain (nothing to merge
     twice).  Best effort: a failure leaves the plain file, which is what the old code stored.  -> number of libs compressed"""
     n = 0
-    for f in names:
+    for f in names if LIB_ZST else ():      # OT_EXPORT_LIB_ZST gates only this WRITE; agi_sha_check always reads a .lib.zst
         h = (shas or {}).get(f)
         if not (is_lib_name(f) and h):
             continue
         q, z, t, fin = shlex.quote(f), shlex.quote(f + '.zst'), shlex.quote(f + '.zst.tmp'), shlex.quote('%s/%s' % (final, f))
-        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && zstd -q -3 -f -o %s %s && [ "$(zstd -dc -- %s | sha256sum | cut -d" " -f1)" = %s ] && mv -T %s %s && rm -f -- %s'
-               % (shlex.quote(part), q, fin, t, q, t, shlex.quote(h), t, z, q))
+        fz = shlex.quote('%s/%s.zst' % (final, f))
+        same = '[ "$(zstd -dc -- %%s | sha256sum | cut -d" " -f1)" = %s ]' % shlex.quote(h)
+        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && ( ( [ -f %s ] && %s && rm -f -- %s ) || ( zstd -q -3 -f -o %s %s && %s && mv -T %s %s && rm -f -- %s ) )'
+               % (shlex.quote(part), q, fin, fz, same % fz, q, t, q, same % t, t, z, q))
         r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
         n += r.returncode == 0
     return n
