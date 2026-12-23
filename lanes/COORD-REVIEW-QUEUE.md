@@ -104641,3 +104641,4 @@ intel3: ot-disk-autoprune.service
   - cbf_q01, coll_n | SEAM-REVIEW cut-outs | nothing credited until owner answers rule (a)
   - coll_ftc | sign-off queued on epyc7
   - cbx_q10, cbn_q00__cldbcda913, cbf_q01_s2 | QC-REBUILD-3 | sign off the rebuilt dbs
+- 2026-12-23 02:47 PST LOSSLESS COMPRESSION (zstd, sha-verified, ot-delete of plain file, README-ZST.txt + LIB-ZST-MANIFEST.tsv + restore command in each folder; restore script ~/disk3-lib/restore_lib.py on the host). epyc8 so far: AUTO-CLOSE/snap 74 files 59.3->1.9 GB; KV-PVPC/sibF8hub 15 (26.5->1.6); KV-PVPC/sibF8e8 5 (8.8->0.5); PC-REBUILD r8898 7 (8.7->0.6), r8e08 11 (13.5->0.9); PLACE-KV/pv 6 (14.5->1.7); S81-DSDV-XSTREET/keep_pl1217_s2close_1219 2 (4.4->0.9); SIGNOFF-CENSUS/restage 20 (7.0->0.04). Runs continue (libs, odb, spef, def). epyc13 compression of autopilot, LEAF-REFUSED, S81-LEAF-OVF, S81-OVFSTOP-10, CODEX-LEAF-1220 (not t8-dual-m9-drt, vem-*) just started. Refused by guard stays plain.
