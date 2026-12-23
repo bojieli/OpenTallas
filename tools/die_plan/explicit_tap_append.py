@@ -133,7 +133,20 @@ def append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, halo_boxes, clear, radius
     return new, bad
 
 
+def base_table(base_raw, tn, sites_fn=None):
+    """the base type's non-core tap table [{name, xy}]: clock.taps for an explicit type; for a grid+explicit one (tap_materialize.py) its
+    grid + added sites, which are what the materialized table was made from"""
+    b = base_raw["partition_types"][tn]
+    if b["clock"].get("tap_mode") == "grid+explicit":
+        if sites_fn is None:
+            import tap_materialize
+            sites_fn = tap_materialize.sites_of
+        return [dict(name=n, xy=[x, y]) for n, x, y in sites_fn(base_raw, tn)]
+    return [p for p in b["clock"]["taps"] if p.get("kind") != "core"]
+
+
 def main(argv):
+    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
     args = [a for a in argv if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     base, grown, tn, out = args[:4]
@@ -141,14 +154,13 @@ def main(argv):
     ck = g["clock"]
     if ck.get("tap_mode") != "explicit" or ck.get("child_root_taps") is not None:
         sys.exit(f"explicit_tap_append: {tn} is not a plain tap_mode explicit type (tap_mode={ck.get('tap_mode')!r}). Nothing written.")
-    tb = [p for p in b["clock"]["taps"] if p.get("kind") != "core"]
+    tb = base_table(json.load(open(base)), tn)
     tg = [p for p in ck["taps"] if p.get("kind") != "core"]
     assert [p["name"] for p in tb] == [p["name"] for p in tg][:len(tb)], "grown table names differ from the base table"
     (W0, H0), (W1, H1) = b["outline_um"], g["outline_um"]
     sx, sy = round(tg[0]["xy"][0] - tb[0]["xy"][0], 6), round(tg[0]["xy"][1] - tb[0]["xy"][1], 6)
     for p, q in zip(tb, tg):                       # every old tap is the base tap translated by (sx, sy)
         assert abs(q["xy"][0] - p["xy"][0] - sx) < 1e-6 and abs(q["xy"][1] - p["xy"][1] - sy) < 1e-6, f"tap {p['name']} not a pure translation"
-    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
     import schema
     from placement_obstacles import placement_boxes
     clear = schema.type_tap_clear(g)
