@@ -60,6 +60,12 @@ class KitClaim(unittest.TestCase):
             p.kill(); p.wait()
         self.assertIn("KW_DEAD", sh(KW.kit_live_cmd(o))[1])
 
+    def test_an_owner_host_that_cannot_be_asked_or_answers_garbage_is_not_free(self):
+        self.assertTrue(KW.kit_owner_dead(0, "KW_DEAD\n"))
+        for rc, txt in ((255, ""), (255, "KW_DEAD"), (0, "KW_LIVE\n"), (0, "garbage"), (0, ""), (1, "KW_DEAD"), (0, "KW_DEAD KW_LIVE")):
+            self.assertFalse(KW.kit_owner_dead(rc, txt), (rc, txt))
+        self.assertIn("kit_owner_dead(lrc, ltxt)", Path(KW.__file__).read_text())
+
     def test_stale_takeover_has_one_winner_and_a_changed_owner_loses(self):
         c0, _ = self.claim(self.a)
         res = []
