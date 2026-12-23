@@ -873,3 +873,21 @@
   9 GB  CLOSURE-DRC  last write 12-22 16:25Z
   3 GB  AUTO-CLOSE  last write 12-22 16:25Z
   0 GB  CAND-RUNNER  last write 12-22 16:25Z
+- 2026-12-23 08:36 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 16:36Z. Waiters over 10 min (host, declared GB, lane):
+  60 min epyc10 42 GB SEAM-REVIEW (pid 3110989)
+  58 min epyc10 42 GB SEAM-REVIEW (pid 3153903)
+  38 min epyc10 100 GB DIE-HEAD-PIPE (pid 3683553)
+  25 min epyc10 48 GB SIGN-S81 (pid 4020313)
+  24 min intel3 128 GB rt (pid 2592438)
+  19 min epyc10 40 GB None (pid 4156699)
+  18 min intel3 42 GB SEAM-REVIEW (pid 2754398)
+  13 min epyc10 40 GB None (pid 90810)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  60 min epyc10 42 GB SEAM-REVIEW (pid 3110989) -> admits now: epyc9,epyc13,intel2
+  58 min epyc10 42 GB SEAM-REVIEW (pid 3153903) -> admits now: epyc9,epyc13,intel2
+  38 min epyc10 100 GB DIE-HEAD-PIPE (pid 3683553) -> admits now: epyc9,epyc13,intel2
+  25 min epyc10 48 GB SIGN-S81 (pid 4020313) -> admits now: epyc9,epyc13,intel2
+  24 min intel3 128 GB rt (pid 2592438) -> admits now: epyc9,epyc13,intel2
+  19 min epyc10 40 GB None (pid 4156699) -> admits now: epyc13,intel2
+  18 min intel3 42 GB SEAM-REVIEW (pid 2754398) -> admits now: epyc9,epyc13,intel2
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:nnnn epyc13:YYYY epyc14:Ynnn intel2:YYYY intel3:nnnn
