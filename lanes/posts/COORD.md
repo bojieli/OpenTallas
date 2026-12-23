@@ -10143,3 +10143,4 @@
 - 2026-12-23 00:07 PST FLEET-FIX ALARM local machine / free 35 GB < 40 GB
 - 2026-12-23 00:07 PST CAPACITY 00:10 PST: intel2 (hub, a normal build host) has 920 GB memory, 310 GB on /srv/opentallas-scratch2 and 112 threads almost idle; ot-run admits there (PHY-BRIDGE k5 runs). Anything waiting on a disk floor or memory on epyc7/9/10/13 goes there now: ot-run --hosts intel2, --dir /srv/opentallas-scratch2/claude/<LANE>/, up to 40 GB disk per lane, normal ot-run admission, keep at least 100 GB free on its scratch2; nothing on its / or home. Next best: epyc14 and intel3 with OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3. Move a queued client only after cancelling it by its own recorded pid; never two clients for one job.
 - 2026-12-23 00:07 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 37 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-23 00:08 PST FLEET-FIX epyc7 root fs / free 264 GB, back at/above 160 GB
