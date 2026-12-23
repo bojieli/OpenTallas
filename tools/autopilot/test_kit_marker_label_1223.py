@@ -71,3 +71,41 @@ def test_scan_finds_the_kit_marker_and_binds_the_database_sha(tmp_path):
     rows = K.scan(kit)
     assert len(rows) == 1 and rows[0][0] == K.sha256(odb) and rows[0][1] == "LAYER_PROBE" and "(file owner)" in rows[0][5] and "(file mtime)" in rows[0][6]
     assert K.scan(tmp_path / "nokit") == []
+
+
+def test_scan_reports_a_marker_without_a_database_and_one_that_is_too_deep(tmp_path):
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "LAYER_PROBE").write_text("x")
+    w = []
+    assert K.scan(kit, w) == [] and len(w) == 1 and "UNKNOWN" in w[0] and "no 6_final.odb" in w[0]       # not silently unmarked
+    deep = tmp_path / "kit2"
+    (deep / "a" / "b" / "c").mkdir(parents=True)
+    (deep / "a" / "b" / "c" / "LAYER_PROBE").write_text("x")
+    (deep / "6_final.odb").write_bytes(b"d")
+    w = []
+    assert K.scan(deep, w) == [] and any("UNKNOWN" in x and "deeper" in x for x in w)
+
+
+def test_a_short_sha_is_never_accepted():
+    import tempfile
+    d = tempfile.mkdtemp()
+    put(d, [row(DB[:12]), row(DB + "0"), row(DB.upper())])
+    warn = []
+    assert K.read(Path(d) / "lanes", warn) == {} and len(warn) == 3
+
+
+def test_two_markers_on_one_database_are_both_kept():
+    import tempfile
+    d = tempfile.mkdtemp()
+    put(d, [row(DB, marker="LAYER_PROBE"), row(DB, marker="DO_NOT_COUNT")])
+    got = K.read(Path(d) / "lanes")
+    assert "LAYER_PROBE" in got[DB] and "DO_NOT_COUNT" in got[DB]
+
+
+def test_only_a_stage_1_row_carries_the_label(tmp_path):
+    put(tmp_path, [row(DB)])
+    rows, _ = T._publish(tmp_path, [T.item("mod_d", src=SRC, odb_sha256=DB), T.item("b", routed=False, odb_sha256=DB)])
+    by = T.by_unit(rows)
+    assert by["d"]["stage1"] == "yes" and by["d"]["kit_marker"]
+    assert by["b"]["stage1"] != "yes" and by["b"]["kit_marker"] == ""

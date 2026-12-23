@@ -52,11 +52,20 @@ def sha256(path):
     return h.hexdigest()
 
 
-def scan(kit_dir):
-    """-> rows (lists of 7 strings) for the markers of one kit dir (root or any gen/<run>/) that has a 6_final.odb below it; [] without a database"""
+def scan(kit_dir, warn=None):
+    """-> rows (lists of 7 strings) for the markers of one kit dir (root or any gen/<run>/) that has a 6_final.odb below it.
+    A marker with no 6_final.odb, and a marker deeper than kit/* or kit/gen/*/*, is NEVER dropped silently: it is reported in `warn` as UNKNOWN (no database
+    to bind it to / not a place the hold reads), so its unit is not taken for unmarked."""
     kit = Path(kit_dir)
+    warn = warn if warn is not None else []
     marks = [p for pat in ("*", "gen/*/*") for p in kit.glob(pat) if p.is_file() and MARKER.match(p.name)]
+    shallow = set(marks)
+    deep = [p for p in kit.glob("**/*") if p.is_file() and MARKER.match(p.name) and p not in shallow and "/.git/" not in str(p)]
+    for p in deep:
+        warn.append("UNKNOWN: marker %s lies deeper than kit/* or kit/gen/*/* (not read by the hold, not bound): %s" % (p.name, p))
     dbs = sorted(kit.glob("**/6_final.odb"))
+    if marks and not dbs:
+        warn.append("UNKNOWN: kit %s carries marker(s) %s but no 6_final.odb: nothing to bind them to" % (kit, ", ".join(sorted(p.name for p in marks))))
     if not marks or not dbs:
         return []
     import pwd
@@ -76,8 +85,11 @@ def scan(kit_dir):
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "scan":
         for kd in sys.argv[2:]:
-            for r in scan(kd):
+            w = []
+            for r in scan(kd, w):
                 print("\t".join(r))
+            for x in w:
+                print(x, file=sys.stderr)
     else:
         print(__doc__)
         sys.exit(2)
