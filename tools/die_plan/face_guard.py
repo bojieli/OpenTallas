@@ -1783,6 +1783,15 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                         for b in _bits_of(T, p)}
     strap_roots = {port_root[b] for p in (straps or ()) if p in T.ports for b in _bits_of(T, p)}
 
+    def _same_clock_domain(a, b):
+        """COORD 12-23: two clock nets are one domain when they are the same net, or when both trace back (through
+        single-driver clock buffers / inverters only, inversion parity counted) to declared clock ports of the SDC clock
+        (clk, clk_tN: one create_clock over every tap port) with the same parity.  Another root or an unknown cell: not."""
+        if a == b:
+            return True
+        (ra, pa), (rb, pb) = clk_root(a), clk_root(b)
+        return pa == pb and (ra == rb or (ra in clock_port_roots and rb in clock_port_roots))
+
     def _private_copy_output(ci):
         """A copy's sole output drives one face output through private BUF/INV cells."""
         outs = [F.find(v[0]) for _, (dd, v) in F.cells[ci][2].items() if dd == "out" and len(v) == 1]
@@ -1876,6 +1885,65 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 pending.append((F.find(outputs[0]), inverted ^ inv))
         return found == set(targets)
 
+    def _flat_origin_s(r, origin, samplers, copies, stages):
+        """COORD 12-23: the tstart of a count origin in a flat netlist (module types lost, paths kept).  The start net's
+        loads, after the flow's non-inverting port buffers, are EXACTLY two cells, both inside `origin`: the falling-edge
+        sample flop <origin>/sf (DFFLQN) and one non-inverting logic cell that is the bypass multiplexer of the
+        rising-edge flop <origin>/s0 (DFFHQN): the logic cone from that cell ends, inside `origin`, only in s0's D pin.
+        A hierarchical netlist (origin typed) is judged by its type, never by this rule."""
+        if copies or stages or origin in F.module_types:
+            return False
+        by = {}
+        for ci in samplers:
+            by[F.cells[ci][1].rsplit("/", 1)[-1].split("$")[0]] = ci   # (the caller proved every sampler sits in `origin`)
+        # (the sampler count and the cone end below are also proved by the caller's sampler checks; kept here as a second guard,
+        # no test can reach them alone)
+        if len(samplers) != 2 or set(by) != {"s0", "sf"}:
+            return False
+        if (not re.fullmatch(r"DFFHQNx[123]_ASAP7_75t_R", F.cells[by["s0"]][0])
+                or not re.fullmatch(r"DFFLQNx[123]_ASAP7_75t_R", F.cells[by["sf"]][0])):
+            return False
+        direct, pend, seen_ = [], list(loads[r]), set()
+        while pend:
+            ci, pin = pend.pop()
+            if (ci, pin) in seen_:
+                continue
+            seen_.add((ci, pin))
+            m_, path_, pp_ = F.cells[ci]
+            outs_ = [v for k_, (d_, v) in pp_.items() if d_ == "out"]
+            if _is_noninv_buf(m_):          # repeaters, placement or port buffers, inside the origin or not
+                if len(outs_) != 1 or len(outs_[0]) != 1:
+                    return False
+                pend += loads[F.find(outs_[0][0])]
+            else:
+                direct.append((ci, pin))
+        if len(direct) != 2 or (by["sf"], "D") not in direct:
+            return False
+        ci, pin = next(x for x in direct if x[0] != by["sf"])
+        m_ = F.cells[ci][0]
+        if is_ff(m_) or not _std_cell(m_) or _is_inv(m_):
+            return False
+        todo, done, ends = [ci], set(), []
+        while todo:
+            cj = todo.pop()
+            if cj in done:
+                continue
+            done.add(cj)
+            if not F.cells[cj][1].startswith(origin + "/"):     # the bypass logic is part of the origin, not of its parent
+                return False
+            for k_, (d_, v) in F.cells[cj][2].items():
+                if d_ != "out" or not v:
+                    continue
+                for ck_, pk_ in loads[F.find(v[0])]:
+                    mk_ = F.cells[ck_][0]
+                    if is_ff(mk_):
+                        ends.append((ck_, pk_))
+                    elif _std_cell(mk_):
+                        todo.append(ck_)
+                    else:
+                        return False
+        return bool(ends) and set(ends) == {(by["s0"], "D")}
+
     def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):
         """(None, record) = OK, else (failure text, None)."""
         if drv[r]:
@@ -1931,9 +1999,9 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             sck = {_ckpin(ci) for ci in samplers}
             if origin is not None:
                 declared = {origin, *copies, *stages}
-                if par != declared or not any(_module_is(origin, t) for t in
+                if par != declared or not (_flat_origin_s(r, origin, samplers, copies, stages) or any(_module_is(origin, t) for t in
                                               ("ot_dp_landing_origin", "ot_dp_landing_origin_s", "ot_dp_landing_origin_s_regional", "ot_dp_landing_relay",
-                                               "ot_dp_rrelay")):   # FACEDECL: bare rx_pin_plain pin flop
+                                               "ot_dp_rrelay"))):   # FACEDECL: bare rx_pin_plain pin flop
                     return f"origin start reaches {sp[:3]} outside declared typed origin {origin}", None
                 if (copies or stages) and not all(_module_is(x, "ot_dp_landing_relay") for x in declared):
                     return "origin face copies require actual typed relay instances", None
@@ -1946,7 +2014,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 return f"ring start reaches non-writer flops {sp[:3]} outside one origin instance", None
             if not (copies or stages) and len(samplers) > 2:
                 return f"ring start reaches {len(samplers)} origin flops {sp[:3]} (want <= 2 sampler flops)", None
-            if len(sck) != 1 or not (sck <= clock_port_roots) or sck & rck:
+            if len(sck) != 1 or not (sck <= clock_port_roots or all(
+                    (lambda rp: rp[1] == 0 and rp[0] in clock_port_roots)(clk_root(c)) for c in sck)) or sck & rck:
                 return f"origin sampler flops {sp} on clock(s) {sorted(map(str, sck))} (want one clock port, not the ring clock)", None
             sc = next(iter(sck))
             for ci in samplers:
@@ -1965,7 +2034,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                     if x in roots_ports:
                         if x not in strap_roots:
                             return f"origin sampler {path} D cone leaf port {roots_ports[x][0]} (want declared straps only)", None
-                    elif d is None or not is_ff(F.cells[d[0]][0]) or _ckpin(d[0]) != sc:
+                    elif d is None or not is_ff(F.cells[d[0]][0]) or not _same_clock_domain(_ckpin(d[0]), sc):
                         return f"origin sampler {path} D cone leaf {x} is not a flop on the sampler clock", None
                 if len(ctl) > 12:
                     return f"origin sampler {path}: {len(ctl)} D cone leaves (too wide to prove)", None
