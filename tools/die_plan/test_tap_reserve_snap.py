@@ -106,3 +106,33 @@ def test_core_tap_pin_is_snapped_out_of_the_reservation(monkeypatch):
     monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: rs)
     (n1, x1, y1), = G.core_tap_pins(P, "t")
     assert not hit(rs[0], x1, y1) and abs(x1 - x0) < 6.0
+
+
+def test_margin_and_pin_height_are_kept():
+    P, typ = plan(True)
+    qs = rects(P, typ)
+    x, y = inside(P, typ)
+    sx, sy = G._snap_tap(P, x, y, tn=typ)
+    gap = min(max(q[0] - (sx + 0.016), (sx - 0.016) - q[2], q[1] - (sy + 0.384), (sy - 0.384) - q[3]) for q in qs)
+    assert gap >= 1.08 - 1e-6                         # pin box + margin (mutant: margin 0)
+    try:
+        _, y2 = G._snap_tap(P, 8.1, 852.0, tn=typ)
+    except ValueError:
+        return                                                          # loud refusal is acceptable
+    assert y2 + 0.384 + 1.08 <= 853.2 + 1e-6          # pin height term (mutant: height 0)
+
+
+def test_opted_in_hard_pin_in_the_band_is_loud():
+    P, typ = plan(True)
+    x, y = inside(P, typ)
+    with pytest.raises(ValueError):
+        G._snap_tap(P, x, y, pg_legal=False, tn=typ)
+    G._snap_tap(P, x, y, pg_legal=False)                                # no tn: declared coordinate kept
+
+
+def test_landing_pin_of_an_opted_in_copy_is_loud():
+    t = {"outline_um": [777.6, 518.4], "clock": {"tap_reserve_snap": True, "landing_contract": {"pins": []},
+                                                 "edge_clocks": [dict(port="e", tap_um=[20.064, 2.656], period_mult=1)]}}
+    P = SimpleNamespace(types={"t": t}, layers=LAYERS, layer_budget={"partition_signal_max": "M7"})
+    with pytest.raises(ValueError):
+        LC._placed_pin(P, dict(t), _pin("e", 20.064, 2.656))
