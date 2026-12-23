@@ -100335,3 +100335,5 @@ intel3: ot-disk-autoprune.service
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-22 20:01 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:01 PST FLEET load table: 2026-12-23T04:01:50Z | intel2 7.83/112 949GB MemAvailable, disk 93% used | epyc7 46.54/96 361GB MemAvailable, disk 97% used | epyc8 33.09/96 844GB MemAvailable, disk 100% used | epyc9 35.77/96 631GB MemAvailable, disk 97% used | epyc10 48.41/96 694GB MemAvailable, disk 98% used | epyc13 35.73/96 671GB MemAvailable, disk 100% used | epyc14 16.00/96 818GB MemAvailable, disk 99% used | intel3 7.77/112 854GB MemAvailable, disk 100% used
+- OPS-LANE 20:02 PST trend: epyc10 scratch2 171708 MB (floor 50 GB), epyc14 scratch2 95505 MB (floor 150 GB).
+- 2026-12-22 20:02 PST URGENT: epyc8 scratch2 below 40 GB free
