@@ -10621,3 +10621,4 @@
 - 2026-12-23 11:40 PST FLEET epyc8 disk 11:40 PST: 99% used, 96 GB free (posted on change only: bucket or >=15 GB step; last 66 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 11:40 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
 - 2026-12-23 11:41 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 34 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-23 11:41 PST FLEET watch: epyc7 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 75 GB /prd-s2eco-dp_kv3_io_ft_v1-2383997 paused=false oth-ubuntu-92498-1797991159;71 GB /dpkit-svc_hi_dsdv_svc_rs__t3-1017620 paused=false oth-ubuntu-1015363-1798017403;63 GB /prd-s2eco-dp_kv3_io_ft-2146151 paused=false oth-ubuntu-3030055-1798020380; No action by me.
