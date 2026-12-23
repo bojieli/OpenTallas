@@ -111181,3 +111181,14 @@ intel3: ok
 - 2026-12-23 12:07 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-3427243-1798052293 on renewed-glider: rc=1 after 4179 s, ended 20:07:47, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/fwv2_e9/so.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/fwv2_e9 --mem 110 --threads 16 -- env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_co | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ff5b98021f43 (current; TOOLSTALE reference for the whole run) ./so.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-3427243-1798052293 after 1 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $O
 - 2026-12-23 12:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 116 GB, load 119.95 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-23 12:08 PST cl18eece69 (db 7bf7521a79f1) K done: TT +121.54, internal FF hold 0.0 (0 viol), port-start -111.37 only; signoff_K.json sha fb754ee1610d, res_sle_st_a_v1__cl989804f6__cl18eece69/. Timing proven. Its merged DRC (tail h17_n7_s8 c69d4268f0d7 + 7 cland counted cores, DEF regenerated from the counted odb, no archive DEF in this unit) is staging to epyc8 now. cl67389ecd restarted on epyc8 with odb-derived DEF; cled3c1d7b already runs on epyc8 with the archive DEF (will DEF-compare it after). pv88773f93 hold FAIL -2.76 (12 reg->reg), not counted.
+- OPS-LANE 12:08 PST trend: epyc10 scratch2 85165 MB (floor 50 GB), epyc14 scratch2 47371 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-23 12:08 PST FLEET HOSTS TABLE 2026-12-23 12:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 155 / 1007 | 99 | 140.31 / 96 | ? / ? | -
+  epyc8 | 362 / 1007 | 100 | 144.68 / 96 | ? / ? | -
+  epyc9 | 62 / 1007 | 116 | 119.95 / 96 | ? / ? | MEM<100GB
+  epyc10 | 319 / 1007 | 83 | 64.61 / 96 | ? / ? | -
+  epyc13 | 641 / 1007 | 158 | 43.92 / 96 | ? / ? | -
+  epyc14 | 418 / 1007 | 46 | 52.20 / 96 | ? / ? | -
+  intel3 | 351 / 1007 | 92 | 113.28 / 112 | ? / ? | -
+  intel2 | 203 / 1007 | 133 | 109.35 / 112 | ? / ? | -
