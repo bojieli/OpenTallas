@@ -1361,6 +1361,18 @@ def gen_red(name):
 HOST_LOCK_WAIT_S = float(os.environ.get("OT_SYNC_HOST_LOCK_WAIT_S", "900"))
 
 
+def rsync_mode(prev):
+    """rsync's archive options for a host copy.  TOOLFIX 12-23: with `-a` (which includes -t) --link-dest linked NOTHING: every snapshot is a fresh git checkout, so an unchanged
+    file has a new mtime and rsync's quick check calls it changed.  Measured 12-23 on all 8 hosts: 14-280 snapshots of ~0.5 GB each, 0 % shared (hub 158 GB, epyc13 120 GB, ...).
+    HARD LINKS INTO AN OLDER SNAPSHOT ARE ALLOWED HERE, FOR rt SNAPSHOTS ONLY (COORD 12-23 on #829): the source of a copy is never written, only new links are made
+    in the new snapshot, and a prune removes a snapshot's own names while the other links stay.  The 11-26 rule (no hard links INTO a sealed tree) stays for everything
+    else.  After the copy every file is made read-only for everyone (chmod -R a-w, before the rename), and host_sync refuses an existing snapshot dir without a manifest
+    (it never modifies a snapshot in place).
+    With a previous snapshot on the host: archive WITHOUT times plus --checksum, so a file with the same bytes and mode is hard-linked to the previous snapshot's inode (the
+    sealed trees stay read-only, only the changed files are new bytes); the manifest check after the copy compares hashes, not mtimes.  First cut on a host: plain -a."""
+    return ["-rlpgoD", "--checksum"] if prev else ["-a"]
+
+
 def host_sync(host, name, prev, do_flip=True, smoke_here=False, lock_dir=None, _inner=None, *, only_current=False):
     """HOST-LOCK-1119 (COORD, FABLE-FLOW-0035: three failed syncs in 45 min and epyc10 one revision behind: the follower, the catch-up timer and manual syncs pushed the same host's .partial dir at the
     same time): ONE push per host at a time, under a flock on RT/.hostsync.<host>.lock; a second pusher waits up to HOST_LOCK_WAIT_S (a push that finished meanwhile is then a no-op because the
@@ -1407,7 +1419,9 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     # to D too, and RT gets only two small symlinks (RT/<name> and RT/<name>.manifest.json).  A version whose data and manifest are on D but
     # whose RT links are missing (a full RT disk at install) is DATA: the next sync only re-makes the links, it never copies again.
     data = (f" || {{ test -f {D}/{name}.manifest.json && test -d {D}/{name} && echo DATA; }}" if D != str(RT) else "")
-    r = run(SSH + [host, f"test -f {RT}/{name}.manifest.json && echo HAVE{data} || {{ mkdir -p {D} && df -BG --output=avail {D}/.. | tail -n1; }}"], input="")
+    r = run(SSH + [host, f"test -f {RT}/{name}.manifest.json && echo HAVE{data} || {{ test -e {D}/{name} && echo EXISTS || {{ mkdir -p {D} && df -BG --output=avail {D}/.. | tail -n1; }}; }}"], input="")
+    if r.returncode == 0 and "EXISTS" in r.stdout:
+        return False, f"{D}/{name} exists without a manifest: an existing snapshot is never modified in place (inspect it, remove it by hand, then sync again)"
     if r.returncode == 0 and "DATA" in r.stdout and "HAVE" not in r.stdout:
         r = run(SSH + [host, host_links(D, name)], input="")
         if r.returncode:
@@ -1425,7 +1439,7 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
-        args = ["rsync", "-a", "--relative", "--exclude=__pycache__", *link,
+        args = ["rsync", *rsync_mode(prev), "--relative", "--exclude=__pycache__", *link,
                 "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
