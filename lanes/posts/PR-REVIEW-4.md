@@ -25,3 +25,4 @@
 - 2026-12-23 01:01 PST #738 head 56344ff60c32 main f7863898826a merge 7c9757724b93: code MERGE (default off). 10+ mutants red; NOT red: specific_class in peak_of (bare class flat release untested). Knobs probably do not touch the a5d incident: no a5d class in epyc7 peaks.tsv, 4x-ask rule keeps 128 GB asks. Pilot needs recorder.
 - 2026-12-23 01:20 PST #840 head a5e2ff69b42b main 03c4199c6a5a merge 093a8859588a: FIX FIRST small. A row with unhashable ff_sha256 still raises TypeError out of check(); OSError path untested. Other mutants red.
 - 2026-12-23 01:21 PST #840 head a5e2ff69b42b main 03c4199c6a5a merge 093a8859588a: FIX FIRST small. A row with unhashable ff_sha256 still raises TypeError out of check(); OSError path untested. Other mutants red.
+- 2026-12-23 01:23 PST #840 head 417eaf2f3e30 main 03c4199c6a5a merge a59fad4c5452: MERGE. unhashable/bool/number sha rows and a directory now refused; reason-list / gap-string rows still load (note).
