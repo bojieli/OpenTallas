@@ -54,6 +54,21 @@ class Grow(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertNotIn("sink_bins_file", o["partition_types"]["T"]["clock"])
         self.assertEqual(os.listdir(d).count("bins.json"), 1)
 
+    def test_extend_keeps_the_decimals_of_six_decimal_windows(self):
+        """A base window of 618.787368 shifted by 172.8 must stay 6-decimal exact (791.587368), not 791.5874: the validator
+        compares origin + window in the die frame against the peer type's port table, which keeps the 6 decimals."""
+        d = tempfile.mkdtemp(); base, out = os.path.join(d, "b.json"), os.path.join(d, "o.json")
+        p = plan(False); t = p["partition_types"]["T"]
+        t["buses"] = [{"name": "u", "face": "N", "window_um": [618.787368, 675.980351]}]
+        t["ft_slots"] = [{"in_face": "S", "in_window_um": [14.123457, 20.5], "out_face": "N", "out_window_um": [30.000001, 31.25]}]
+        json.dump(p, open(base, "w"))
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "grow.py"), base, "T", "2.0", "1.0", out, "--mode=extend", "--anchor-x=high", "--anchor-y=low"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        o = json.load(open(out))["partition_types"]["T"]; dx = o["outline_um"][0] - W
+        self.assertEqual(o["buses"][0]["window_um"], [round(618.787368 + dx, 6), round(675.980351 + dx, 6)])
+        self.assertEqual(o["ft_slots"][0]["in_window_um"], [round(14.123457 + dx, 6), round(20.5 + dx, 6)])
+        self.assertEqual(o["ft_slots"][0]["out_window_um"], [round(30.000001 + dx, 6), round(31.25 + dx, 6)])
+
     def test_mixed_orientations_are_refused(self):
         d = tempfile.mkdtemp(); base, out = os.path.join(d, "b.json"), os.path.join(d, "o.json")
         p = plan(False); p["partitions"].append({"name": "q", "type": "T", "orient": "MY"}); json.dump(p, open(base, "w"))
