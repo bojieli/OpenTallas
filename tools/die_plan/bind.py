@@ -7388,6 +7388,8 @@ def unknown_plan_keys(raw):
     seen = {}
     for e in _S.validate_structure(raw):
         m = re.search(r"^(.*): unknown key '([^']+)'", e)
+        if m and (m.group(1), m.group(2)) == ("$", "asbuilt"):
+            continue                        # cmd_bind itself puts the as-built into raw (raw["asbuilt"] = ab): not a key of the plan file
         if m:
             k = seen.setdefault(m.group(2), [0, m.group(1)])
             k[0] += 1
@@ -7680,7 +7682,6 @@ def cmd_bind(a):
     # (targets, not gates): reported here and in landing_phase_sign.json, never a bind error.  Arrivals at the rings
     # (routed clock, TT + FF, OCV-derated) come from OT_LANDING_PHASE_ARRIVALS; without them every ring is UNMEASURED.
     try:
-        import os
         import landing_phase_sign as LPS
         _lb = out.parent if (out.parent / "bind_clock_landings.json").is_file() else out
         if (_lb / "bind_clock_landings.json").is_file():
