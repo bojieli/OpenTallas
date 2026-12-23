@@ -114,7 +114,10 @@ def test_chain_uses_the_die_frame_unless_caller_supplies_a_plan(tmp_path):
 import json
 
 
-def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}', plan_args=None):
+_RV_ALL = dict(cores={"c1": {"status": "REAL"}}, types={"t1": {"status": "REAL"}, "t2": {"status": "REAL"}})
+
+
+def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}', plan_args=None, rv=None):
     t = tmp_path / "die_plan"; (tmp_path / "s81_head").mkdir(); t.mkdir()
     for n, d, rc in (("landed_phase_ocv.py", tmp_path / "s81_head", ocv_rc), ("count_align_plan.py", t, 0), ("count_align_bind.py", t, 0),
                      ("die_sta_related.py", t, None)):
@@ -125,6 +128,9 @@ def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}',
         body += f"sys.exit({rc})\n" if rc is not None else f"sys.exit({ca_rc} if '--count-align' in sys.argv else 0)\n"
         (d / n).write_text(body)
     (tmp_path / "plan.json").write_text("{\"p\":1}")
+    if rv is not False:        # the real-view coverage the chain's real_views step wrote (default: every core and type REAL)
+        (tmp_path / "out" / "real_views").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "out" / "real_views" / "real_views.json").write_text(json.dumps(rv if rv is not None else _RV_ALL))
     env = dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0"); env.pop("CA_ALLOW_NOT_PROVEN", None)
     if allow: env["CA_ALLOW_NOT_PROVEN"] = allow
     if plan_args: env["CA_PLAN_ARGS"] = plan_args
@@ -229,3 +235,40 @@ def test_a_bad_document_does_not_hide_a_fail(tmp_path):
 def test_start_solved_kit_alone_is_not_a_start_solved_request(tmp_path):
     r, v, _ = _run_ca(tmp_path, plan_args="--start-solved-kit k")
     assert r.returncode == 0 and v["verdict"] == "PASS"
+
+
+def test_a_pass_with_any_contract_view_reads_pass_contract_and_names_every_one(tmp_path):
+    rv = dict(cores={f"core{i}": {"status": "CONTRACT"} for i in range(3)} | {"ok": {"status": "REAL"}},
+              types={"hd_lep0N": {"status": "CONTRACT"}, "t1": {"status": "REAL"}})
+    r, v, log = _run_ca(tmp_path, rv=rv)
+    assert r.returncode == 0 and v["verdict"] == "PASS_CONTRACT" and "STA_CA_VERDICT PASS_CONTRACT" in log
+    assert v["coverage"] == dict(cores_real=1, cores=4, types_real=1, types=2, contract_cores=["core0", "core1", "core2"],
+                                 contract_types=["hd_lep0N"], complete=False)
+    assert "cores 1/4, types 1/2" in v["reason"] and v["step_rc"]["sta_ca"] == "0"
+
+
+def test_no_real_views_document_is_pass_contract_not_pass(tmp_path):
+    r, v, _ = _run_ca(tmp_path, rv=False)
+    assert r.returncode == 0 and v["verdict"] == "PASS_CONTRACT" and v["coverage"] is None and "no real_views.json" in v["reason"]
+
+
+def test_all_views_real_is_pass_with_the_coverage_recorded(tmp_path):
+    r, v, _ = _run_ca(tmp_path)
+    assert v["verdict"] == "PASS" and v["coverage"]["complete"] is True and v["coverage"]["cores"] == 1
+
+
+def test_contract_views_do_not_hide_a_fail_or_a_not_proven(tmp_path):
+    rv = dict(cores={"c": {"status": "CONTRACT"}}, types={})
+    assert _run_ca(tmp_path / "a", ca_rc=37, rv=rv)[1]["verdict"] == "FAIL" if (tmp_path / "a").mkdir() is None else False
+    assert _run_ca(tmp_path / "b", ocv_rc=5, rv=rv)[1]["verdict"] == "NOT_PROVEN" if (tmp_path / "b").mkdir() is None else False
+
+
+def test_the_hold_report_names_the_contract_cores_and_types(tmp_path, capsys):
+    import real_views as RV
+    rvj = tmp_path / "rv.json"
+    rvj.write_text(json.dumps(dict(summary=dict(cores_real=0, cores=2, types_real=1, types=2), cores={"kp4": {"status": "CONTRACT"}, "sram": {"status": "CONTRACT"}},
+                                   types={"hd_lep0N": {"status": "CONTRACT"}, "ok": {"status": "REAL"}})))
+    sd = tmp_path / "sta"; sd.mkdir(); (sd / "die_sta_related.json").write_text(json.dumps({"corners": {}}))
+    RV.report(str(sd), str(rvj))
+    out = capsys.readouterr().out
+    assert "CONTRACT (not measured): cores kp4,sram | types hd_lep0N" in out and "never PASS" in out
