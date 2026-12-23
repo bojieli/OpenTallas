@@ -102568,3 +102568,4 @@ intel3: ok
 - 2026-12-23 00:00 PST FLEET epyc8 disk 00:00 PST: 100% used, 27 GB free (posted on change only: bucket or >=15 GB step; last 4 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 00:00 PST trend: intel3 scratch2 38784 MB.
 - 2026-12-23 00:00 PST FLEET epyc14 scratch2 free 16 GB (< 150): fleet floor alarm
+- OPS-LANE 00:00 PST trend: epyc10 scratch2 57092 MB (floor 50 GB), epyc14 scratch2 15993 MB (floor 150 GB). ALARM epyc14 below 90 GB;
