@@ -381,11 +381,32 @@ def probe_why_not(path, where="", env=None):
 def stack13_windows(path, n, where="local"):
     """OWNER 12-23 "up to M11 is no longer an exception": M10 / M11 on stack13 are admitted WITHOUT a unit row when the kit's own pdn.tcl carries the
     STACK13 keepout block (the PG via-stack windows the die's M12 / M13 stacks land on, stack13.keepout_tcl) for every layer up to M<n>.  Read here only: a kit on
-    another host, an unreadable pdn.tcl, a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
+    another host is read over ssh (one `cat` of pdn.tcl and stack13_kit.json of the judged folder: the single folder with a config.mk, as locally); an unreadable ssh / file,
+    a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
     if where != "local":
-        return False
+        return _stack13_windows_remote(path, n, where)
     d, _why = judged_kit_dir(path)
     return bool(d) and _stack13_windows_in(d, n)
+
+
+REMOTE_SEP = "\n#OT_STACK13_SEP\n"
+
+
+def _stack13_windows_remote(path, n, host):
+    """the same proof for a kit on ANOTHER host (QC-REBUILD-2 12-23: the kit lives on epyc10, the hold runs on the hub and answered HELD for a kit that is ADMITTED when read locally)"""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", host or ""):
+        return False
+    q = shlex.quote(path)
+    sh = ("cd %s 2>/dev/null || exit 3; d=.; if [ ! -f config.mk ]; then set -- gen/*/config.mk; [ $# -eq 1 ] && [ -f \"$1\" ] || exit 4; d=$(dirname \"$1\"); fi; "
+          "cat \"$d/pdn.tcl\" || exit 5; printf '%s'; cat \"$d/stack13_kit.json\" || exit 6" % (q, REMOTE_SEP.replace("\n", "\\n")))
+    try:
+        r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, sh], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if r.returncode != 0 or REMOTE_SEP not in r.stdout:
+        return False
+    pdn, kit = r.stdout.split(REMOTE_SEP, 1)
+    return _stack13_proof(pdn, kit, n)
 
 
 def judged_kit_dir(path):
@@ -405,15 +426,21 @@ def _stack13_windows_in(d, n):
     try:
         with open(os.path.join(d, "pdn.tcl"), errors="replace") as fh:
             t = fh.read()
+        with open(os.path.join(d, "stack13_kit.json"), errors="replace") as fh:
+            k = fh.read()
     except OSError:
         return False
+    return _stack13_proof(t, k, n)
+
+
+def _stack13_proof(t, kit_json, n):
+    """pdn.tcl text + stack13_kit.json text: the STACK13 block names every layer M8..M<n> and the kit's own record reaches the layer (COORD 12-23)"""
     blk = re.search(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", t, re.M | re.S)
     if not blk:
         return False
     try:                                     # the kit's own stack13 record must reach the layer too (COORD 12-23: stack13_kit.json max_routing_layer)
-        with open(os.path.join(d, "stack13_kit.json"), errors="replace") as fh:
-            got = _layer_n(json.load(fh).get("max_routing_layer"))
-    except (OSError, ValueError, AttributeError):
+        got = _layer_n(json.loads(kit_json).get("max_routing_layer"))
+    except (ValueError, AttributeError):
         return False
     if not got or got < n:
         return False
