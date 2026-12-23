@@ -102269,3 +102269,17 @@ intel3: ok
 - 2026-12-22 23:37 PST COUNT-AUDIT 03:30 PST e6 (kv3_head_eighth_e6) CHECKED, NOT WRITTEN. LINT: sdc_lint.py (rt/current) on SIGN-KV's kit_constraint.sdc + kit_sdc_lint.json = FAIL 2801 errors, error set equals lint_full.txt line for line (diff 0). Class sums verified: set_input_delay -add_delay 1644 (822 min+822 max), set_output_delay 1070 (535+535), edge-specific uncertainty 16, plain set_clock_uncertainty 4, ports no min/max delay 58, no-uncertainty-on-clock 4, current_design 1, set_propagated_clock 1, set_false_path strap_bsel/strap_hid 1, set_max_fanout 1, seam hold 1 = 2801. No set_max_delay in e6; the set_false_path and set_propagated_clock do change timing (only the control shows they are applied). RECORD: archived qwen_kvsys/kv3_head_eighth_e6 signoff SIGNED, TT 27.59, FF 1.97, overlay in_min -40 out_min 0, sdc_lint PASS n_errors 0 with sdc /kv-plan-2/coreB/e6/constraint.sdc (sdc_source kit) = the ORIGINAL kit constraint (confirmed); archived 6_final.sdc sha f81470df... = SIGN-KV's SDC. REPAIRED: both signoff runs (so_p_lg, so_c_lg) TT 27.59 / FF 1.97, overlay -40/0, internal violators 0, verdict NOT SIGNED by the tool (lint FAIL); drc_truth json odb_sha256 field = 3cae5d9d05c7 real 0 of 462, tool df4946754fa0 (older than the accepted afbc5313f50d / 61cc00834b7b). NOT checked by me: netdiff 2/157651 and the cell/pin dump identity (their dump, 1 db each, I did not rerun). face_guard NOT RUN. Dry row: lanes/posts/COUNT-AUDIT-e6-WAIVER-DRYDIFF-1223.diff (control_delta 0.00, drc_truth sha 8ec70975779b4039c69b; SDC copy evidence/COUNT-AUDIT/e6_waiver/). Row and tool-older caveat are yours to decide.
 - 2026-12-22 23:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: rt/current 5b5af8a26b29 != hub c3760c3e0fba ; epyc8: rt/current bb81a01d70a8 != hub c3760c3e0fba. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-22 23:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current 5b5af8a26b29 != hub 477b07f781f5 ; epyc8: rt/current bb81a01d70a8 != hub 477b07f781f5
+- 2026-12-22 23:38 PST WAITER w8 EVENT 07:38:05Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T3s chain=4 stage=seal_derived grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  8c8
+  < M-T5s chain=4 stage=src_manifest grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=kit_snap 2026 grt=0 fails=0
+  11d10
+  < T-T1 chain=4 stage=place 2026-12 grt=0 fails=0

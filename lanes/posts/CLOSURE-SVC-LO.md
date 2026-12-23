@@ -731,3 +731,17 @@
   ---
   > M-T5s chain=4 stage=src_manifest grt=0 fails=0
 - 2026-12-22 23:37 PST M-T4g STOPPED, DECISION NEEDED [CLOSURE-SVC-LO] 07:37Z. arm_M-T4g (t4, gated plan) failed at private-spec rc=2: 'host epyc10 is DRAINING (scratch free under its admit cap, dies.<die>.gen_host_min_free_gb); pick another --host (gen hosts: epyc8, epyc7)'. epyc10 free fell 148 -> 42 GB: my W1 copy (15 GB, now complete again after the re-sync) plus M-T3s kit. Nothing generated for t4, no marker restored, no row needed yet. epyc8 is below its floor; epyc7 is the HEAD/QC reserve. Please decide: (1) ot-delete of my epyc10 copy arm_M-W1 (15 G; the original is intact on epyc8) and my epyc7 partial copy arm_M-W1 (8.7 G): name them and I delete -> epyc10 back to ~57 GB; (2) t4 on epyc7 (~16 GB, over your 15 GB) or wait for space. M-T3s (epyc10) and M-T5s (epyc7) bind -> kit generation running; freeze watchers armed (no freeze yet). rs_w__t1/t7 resume question open as posted.
+- 2026-12-22 23:38 PST WAITER w8 EVENT 07:38:05Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T3s chain=4 stage=seal_derived grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+  8c8
+  < M-T5s chain=4 stage=src_manifest grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=kit_snap 2026 grt=0 fails=0
+  11d10
+  < T-T1 chain=4 stage=place 2026-12 grt=0 fails=0
