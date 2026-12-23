@@ -8,9 +8,11 @@ import gen_phys as G
 import schema as S
 from test_pad_keepout import _gen, _tree
 
-NOREPAIR = ('source /work/gp_noconverge_gate.tcl\n'
+GATE = "/work/gp_noconverge_gate.tcl"
+NOREPAIR = (f"source {GATE}\n"
             'proc repair_design_helper {} { puts "OT_NOREPAIR repair_design skipped (stage 1, not timing-ready)" }\n')
 MARK = "stage 1 only: 3_4 repair_design skipped, SKIP_INCREMENTAL_REPAIR=1; NOT TIMING-READY (stage 2 needs repair)\n"
+OVR = "override export PRE_RESIZE_TCL = /work/norepair.tcl"
 
 
 def _errs(**keys):
@@ -29,36 +31,48 @@ def test_schema_rejects_others(bad):
     assert _errs(repair_mode=bad)
 
 
-def test_unit_stage1_appends_when_no_pre_resize(tmp_path):
-    (tmp_path / "config.mk").write_text("export X = 1\n")
+def _mk(tmp_path, text):
+    (tmp_path / "config.mk").write_text(text)
+    return tmp_path
+
+
+def test_unit_stage1_chains_the_last_hook_and_appends_override(tmp_path):
+    _mk(tmp_path, f"export X = 1\nexport PRE_RESIZE_TCL = {GATE}\n")
     assert G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"}) == "norepair.tcl"
     assert (tmp_path / "norepair.tcl").read_text() == NOREPAIR
     assert (tmp_path / "NOT_TIMING_READY").read_text() == MARK
-    assert (tmp_path / "config.mk").read_text() == ("export X = 1\nexport PRE_RESIZE_TCL = /work/norepair.tcl\n"
-                                                    "export SKIP_INCREMENTAL_REPAIR = 1\n")
+    mk = (tmp_path / "config.mk").read_text().splitlines()
+    assert mk[:2] == ["export X = 1", f"export PRE_RESIZE_TCL = {GATE}"]      # the old line stays
+    assert mk[-2:] == [OVR, "export SKIP_INCREMENTAL_REPAIR = 1"] and mk[2].startswith("# REPAIR-MODE")
+    assert G._last_hook(mk, "PRE_RESIZE_TCL") == "/work/norepair.tcl"
 
 
-def test_unit_stage1_replaces_pre_resize_line(tmp_path):
-    (tmp_path / "config.mk").write_text("export A = 1\nexport PRE_RESIZE_TCL = /work/h4_meta_reflow.tcl\nexport B = 2\n")
+def test_unit_norepair_sources_whatever_the_last_hook_is(tmp_path):
+    _mk(tmp_path, "export PRE_RESIZE_TCL = /work/a.tcl\noverride export PRE_RESIZE_TCL = /work/h4_meta_reflow.tcl\n")
     G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
-    assert (tmp_path / "config.mk").read_text() == ("export A = 1\nexport PRE_RESIZE_TCL = /work/norepair.tcl\nexport B = 2\n"
-                                                    "export SKIP_INCREMENTAL_REPAIR = 1\n")
+    assert (tmp_path / "norepair.tcl").read_text().splitlines()[0] == "source /work/h4_meta_reflow.tcl"
 
 
 def test_unit_stage1_keeps_existing_skip_incremental(tmp_path):
-    mk = "export SKIP_INCREMENTAL_REPAIR = 1   # proof kit\nexport A = 1\n"
-    (tmp_path / "config.mk").write_text(mk)
+    mk = f"export SKIP_INCREMENTAL_REPAIR = 1   # proof kit\nexport PRE_RESIZE_TCL = {GATE}\n"
+    _mk(tmp_path, mk)
     G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
     out = (tmp_path / "config.mk").read_text()
-    assert out == mk + "export PRE_RESIZE_TCL = /work/norepair.tcl\n"
-    assert out.count("SKIP_INCREMENTAL_REPAIR") == 1
+    assert out.count("SKIP_INCREMENTAL_REPAIR") == 1 and out.endswith(OVR + "\n")
 
 
 def test_unit_stage1_config_without_trailing_newline(tmp_path):
-    (tmp_path / "config.mk").write_text("export A = 1")
+    _mk(tmp_path, f"export PRE_RESIZE_TCL = {GATE}")
     G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
-    assert (tmp_path / "config.mk").read_text().splitlines() == [
-        "export A = 1", "export PRE_RESIZE_TCL = /work/norepair.tcl", "export SKIP_INCREMENTAL_REPAIR = 1"]
+    assert (tmp_path / "config.mk").read_text().splitlines()[:2] == [f"export PRE_RESIZE_TCL = {GATE}",
+                                                                      "# REPAIR-MODE 12-23 (plan partition_types.<type>.repair_mode = stage1): no 3_4 repair_design, no 5_1 incremental repair; NOT TIMING-READY"]
+
+
+def test_unit_kit_without_pre_resize_hook_stops_and_writes_nothing(tmp_path):
+    _mk(tmp_path, "export X = 1\n")
+    with pytest.raises(SystemExit, match="PRE_RESIZE_TCL"):
+        G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["config.mk"] and (tmp_path / "config.mk").read_text() == "export X = 1\n"
 
 
 @pytest.mark.parametrize("t", [{}, None, {"repair_mode": "none"}])
@@ -81,7 +95,8 @@ def test_generated_kit_stage1(tmp_path):
     assert (kd / "NOT_TIMING_READY").read_text() == MARK
     assert (kd / "gp_noconverge_gate.tcl").is_file()          # what norepair.tcl sources must be in the kit
     mk = (kd / "config.mk").read_text().splitlines()
-    assert [l for l in mk if l.startswith("export PRE_RESIZE_TCL")] == ["export PRE_RESIZE_TCL = /work/norepair.tcl"]
+    assert G._last_hook(mk, "PRE_RESIZE_TCL") == "/work/norepair.tcl" and mk.count(OVR) == 1
+    assert (kd / "norepair.tcl").read_text().splitlines()[0] == "source " + G._last_hook(mk[:mk.index(OVR)], "PRE_RESIZE_TCL")
     assert [l for l in mk if "SKIP_INCREMENTAL_REPAIR" in l and not l.lstrip().startswith("#")].count("export SKIP_INCREMENTAL_REPAIR = 1") == 1
 
 
@@ -109,8 +124,84 @@ def test_call_site_is_in_write_type_kit():
     assert src.index("\n    install_place_blockages(kd, tn, t)") < src.index(call) < src.index("write_partition_freeze(P, tn, kd, planned_pins")
 
 
-def test_unit_replaced_last_line_without_trailing_newline(tmp_path):
-    (tmp_path / "config.mk").write_text("export A = 1\nexport PRE_RESIZE_TCL = /work/old.tcl")
-    G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
-    assert (tmp_path / "config.mk").read_text().splitlines() == [
-        "export A = 1", "export PRE_RESIZE_TCL = /work/norepair.tcl", "export SKIP_INCREMENTAL_REPAIR = 1"]
+# ---- signoff.py: a full sign-off refuses a NOT_TIMING_READY kit, stage 1 accepts it ----
+import signoff  # noqa: E402
+
+
+def _kit(tmp_path, marker=True, stage=None):
+    k = tmp_path / "kit"
+    k.mkdir()
+    (k / "config.mk").write_text("export X = 1\n")
+    if marker:
+        (k / "NOT_TIMING_READY").write_text(MARK)
+    if stage:
+        (k / "stage").write_text(stage + "\n")
+    return k
+
+
+@pytest.mark.parametrize("env,file", [("2", None), ("3", None), (None, "2"), (None, "3")])
+def test_signoff_refuses_marker_kit_at_stage_2_3(tmp_path, monkeypatch, env, file):
+    k = _kit(tmp_path, stage=file)
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    if env:
+        monkeypatch.setenv("OT_STAGE", env)
+    with pytest.raises(SystemExit, match=r"NOT_TIMING_READY.*run stage 2 on a regenerated kit without repair_mode"):
+        signoff.refuse_not_timing_ready(k)
+
+
+@pytest.mark.parametrize("env,file", [(None, None), ("1", None), (None, "1"), ("1", "2")])
+def test_signoff_accepts_marker_kit_at_stage_1(tmp_path, monkeypatch, env, file):
+    k = _kit(tmp_path, stage=file)
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    if env:
+        monkeypatch.setenv("OT_STAGE", env)
+    assert signoff.refuse_not_timing_ready(k) is None
+
+
+@pytest.mark.parametrize("env", ["2", "3"])
+def test_signoff_without_marker_unchanged(tmp_path, monkeypatch, env):
+    monkeypatch.setenv("OT_STAGE", env)
+    assert signoff.refuse_not_timing_ready(_kit(tmp_path, marker=False)) is None
+    assert signoff.refuse_not_timing_ready(None) is None
+
+
+def test_kit_stage_agrees_with_stage_profile(tmp_path, monkeypatch):
+    import stage_profile
+    for env in (None, "1", "2", "3", "x"):
+        for file in (None, "1", "2", "3", "junk"):
+            monkeypatch.delenv("OT_STAGE", raising=False)
+            if env:
+                monkeypatch.setenv("OT_STAGE", env)
+            k = _kit(tmp_path / f"{env}{file}", stage=file) if (tmp_path / f"{env}{file}").mkdir() is None else None
+            assert signoff.kit_stage(k) == stage_profile.stage(kit=k)
+
+
+def test_marker_name_is_the_generators():
+    assert signoff.NOT_TIMING_READY_MARKER == "NOT_TIMING_READY"
+
+
+def _run_main(monkeypatch, tmp_path, kit, stage_cmd):
+    monkeypatch.setattr(signoff, "discover", lambda base, kit=None, sdc=None, record=None: dict(sdc="x.sdc", kit=str(kit)))
+    monkeypatch.setattr(signoff, "require_signoff_bundle", lambda: (_ for _ in ()).throw(RuntimeError("REACHED-PAST-GUARD")))
+    argv = [stage_cmd, "--base", str(tmp_path), "--kit", str(kit), "--out", str(tmp_path / "o")]
+    return signoff.main(argv)
+
+
+def test_cmd_run_is_guarded_at_stage_2(tmp_path, monkeypatch):
+    k = _kit(tmp_path)
+    monkeypatch.setenv("OT_STAGE", "2")
+    with pytest.raises(SystemExit, match="NOT_TIMING_READY"):
+        _run_main(monkeypatch, tmp_path, k, "run")
+
+
+def test_cmd_run_marker_free_kit_goes_past_the_guard(tmp_path, monkeypatch):
+    k = _kit(tmp_path, marker=False)
+    monkeypatch.setenv("OT_STAGE", "2")
+    with pytest.raises(RuntimeError, match="REACHED-PAST-GUARD"):
+        _run_main(monkeypatch, tmp_path, k, "run")
+
+
+def test_stage1_command_does_not_look_at_the_marker():
+    import inspect
+    assert "refuse_not_timing_ready" not in inspect.getsource(signoff.cmd_stage1) + inspect.getsource(signoff.stage1_record)
+

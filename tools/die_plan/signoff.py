@@ -310,6 +310,35 @@ def kit_config(kit):
     return None, k
 
 
+NOT_TIMING_READY_MARKER = "NOT_TIMING_READY"     # gen_phys.install_repair_mode (plan repair_mode = stage1): no 3_4 / 5_1 repair, a stage-1 kit only
+
+
+def kit_stage(kit, environ=None):
+    """-> 1 | 2 | 3: env OT_STAGE, else <kit>/stage, else 1 (the rule of stage_profile.stage; copied because stage_profile is not a bundle member
+    and this file also runs from a kit copy)."""
+    v = str((os.environ if environ is None else environ).get("OT_STAGE") or "").strip()
+    if not v and kit:
+        try:
+            v = (Path(kit) / "stage").read_text().split()[0]
+        except (OSError, IndexError):
+            v = ""
+    return int(v) if v in ("1", "2", "3") else 1
+
+
+def refuse_not_timing_ready(kit, environ=None):
+    """REPAIR-MODE 12-23: a FULL sign-off (stage 2 / 3) of a kit that carries the NOT_TIMING_READY marker has no repair behind it -> SystemExit naming
+    the marker.  Stage 1 (the stage-1 record, signoff.py stage1) and a kit without the marker are untouched."""
+    if not kit or kit_stage(kit, environ) == 1:
+        return
+    cfg, root = kit_config(kit)
+    for d in {Path(kit), Path(root)} if root else {Path(kit)}:
+        m = d / NOT_TIMING_READY_MARKER
+        if m.is_file():
+            raise SystemExit(f"signoff: kit {d} carries the {NOT_TIMING_READY_MARKER} marker (repair_mode stage1: 3_4 repair_design and the 5_1 incremental "
+                             f"repair were skipped; {m.read_text().strip()}): a stage {kit_stage(kit, environ)} sign-off is refused; "
+                             "run stage 2 on a regenerated kit without repair_mode")
+
+
 def library_files_record(out, corners):
     """{corner: [{path, sha256}]} from each corner's libraries.json receipt (what read_liberty loaded), plus the link census numbers: never raises"""
     res = {}
@@ -4830,6 +4859,7 @@ def export_gate_rc(rec, signoff, rc, write=True):
 def cmd_run(a):
     base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
     disc = discover(base, kit=a.kit, sdc=a.sdc, record=a.record)
+    refuse_not_timing_ready(a.kit or disc.get("kit"))      # REPAIR-MODE 12-23: a full sign-off of a no-repair stage-1 kit is refused
     if not disc["sdc"]:
         raise SystemExit("signoff: no SDC (kit constraint.sdc / 6_final.sdc / --sdc)")
     require_signoff_bundle()
