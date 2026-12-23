@@ -808,7 +808,7 @@ class Placer:
             return True
         return accept
 
-    def clock_bay(self, xy, allow_rect=None):
+    def clock_bay(self, xy, allow_rect=None, max_um=60):
         """-> rect of one more free bay near xy (a stage's clock buffer and inverters), or None; the caller takes it"""
         name, ty = self.part_at(*xy)
         m = self.bays.get(ty)
@@ -817,7 +817,7 @@ class Placer:
         tx, ty_ = self.to_type(name, xy)
         used = []
         p = m.nearest(round(tx * 1000) - m.body[0] // 2, round(ty_ * 1000) - m.body[1] // 2,
-                      accept=self._accept_fn(name, ty, m, [], used, allow_rect), max_um=60)
+                      accept=self._accept_fn(name, ty, m, [], used, allow_rect), max_um=max_um)
         return None if p is None else used[-1]
 
     @staticmethod
@@ -1268,7 +1268,7 @@ def retime(tree, stages, cyc, A, log):
     return D, n0, edges
 
 
-def seat_clock_bays(tree, placer_factory, log):
+def seat_clock_bays(tree, placer_factory, log, max_um=60):
     """--seat-clock-bays: every stage of >= BUF_MIN_FLOPS flops on a bay map gets one more free bay (clock buffer + inverters) near the
     centre of its flops; flop sites and every other stage's sites are kept and held first.  Fails when one has no bay within 60 um."""
     pl = placer_factory()
@@ -1280,16 +1280,16 @@ def seat_clock_bays(tree, placer_factory, log):
         n = tree.N[x]
         if n.sites["bay_type"] is None or n.flops < G.BUF_MIN_FLOPS or n.sites.get("clock_bay"):
             continue
-        c = pl.clock_bay(centre(n.rect))
+        c = pl.clock_bay(centre(n.rect), max_um=max_um)
         if c is None:
-            missing.append(n.id)
+            missing.append(f"{n.id}({n.sites['bay_type']})")
             continue
         n.sites["clock_bay"] = c
         pl.take(c)
         dist.append(md(centre(n.rect), centre(c)))
     log.append(dict(clock_bays=len(dist), clock_bay_max_um=round(max(dist or [0]), 2), clock_bay_missing=len(missing)))
     if missing:
-        raise ResolveError(f"--seat-clock-bays: no free halo-clear bay within 60 um for the clock cells of {len(missing)} stages: {missing[:8]}")
+        raise ResolveError(f"--seat-clock-bays: no free halo-clear bay within {max_um:g} um for the clock cells of {len(missing)} stages: {missing[:8]}")
 
 
 def reset_feed(tree, placer, reach=REACH):
@@ -1727,7 +1727,7 @@ def run(a):
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
     if keep and getattr(a, "seat_clock_bays", False):
-        seat_clock_bays(tree, placer, log)
+        seat_clock_bays(tree, placer, log, float(getattr(a, "clock_bay_reach", None) or 60.0))
     # reset feeds on the final sites
     pl = placer()
     for x in tree.order():
@@ -1855,6 +1855,7 @@ def main(argv=None):
     r.add_argument("--free-stage", action="append", metavar="ID", help="with --keep-sites: this stage id is seated again like the stages of --free-part (repeatable)")
     r.add_argument("--seat-clock-bays", action="store_true", help="with --keep-sites of a LEGACY solve and --cell-model real: keep the flop sites on bay maps, seat the "
                    "stages without a bay map again at the real row width, and give every bay stage of >= 3 flops one more free bay for its clock cells (clock_bay_um)")
+    r.add_argument("--clock-bay-reach", type=float, default=None, metavar="UM", help="--seat-clock-bays: search radius for a stage's clock-cell bay (default 60)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")

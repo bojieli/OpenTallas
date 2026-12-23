@@ -21,7 +21,7 @@ class Bays:
         self.body, self.xs = body, [100000 + 2000 * i for i in range(n)]
 
     def nearest(self, x, y, accept=None, max_um=60):
-        for cx in sorted(self.xs, key=lambda v: abs(v - x)):
+        for cx in sorted((v for v in self.xs if abs(v - x) <= max_um * 1000), key=lambda v: abs(v - x)):
             if accept(cx, 0):
                 return (cx, 0)
         return None
@@ -97,3 +97,14 @@ def test_seat_clock_bays_fails_when_a_stage_has_no_bay():
     tree = fake_tree([(3, "T")])
     with pytest.raises(R.ResolveError, match="no free halo-clear bay"):
         R.seat_clock_bays(tree, lambda: placer(Bays(n=0)), [])
+
+
+def test_clock_bay_reach_is_a_parameter():
+    tree = fake_tree([(3, "T")])
+    far = Bays(n=0)
+    far.xs = [100000 + 100000]                                   # one free bay, 100 um away from the stage
+    with pytest.raises(R.ResolveError, match="within 60 um"):
+        R.seat_clock_bays(tree, lambda: placer(far), [])
+    log = []
+    R.seat_clock_bays(tree, lambda: placer(far), log, max_um=150)
+    assert log[0]["clock_bays"] == 1 and log[0]["clock_bay_max_um"] > 90
