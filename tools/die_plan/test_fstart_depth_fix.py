@@ -388,3 +388,9 @@ def test_standin_moves_toward_the_root_within_reach_when_the_exact_site_cannot_h
     assert not unf and nr[-1]["depth"] == 3 and nr[-1]["xy"][0] < 1000.0 - 50.0            # beyond the 50 um nudge: it really moved toward the root
     assert abs(nr[-1]["xy"][0] - 1000.0) + abs(nr[-1]["xy"][1]) <= 300.0 + 1e-6
     RT.apply_extra_relays(tree, nr, 300.0, (3000.0, 1000.0), 8.64)
+
+
+def test_toward_root_goes_either_way_in_x_and_y():
+    assert list(F._toward_root((0.0, 0.0), (100.0, 0.0), 50.0))[-1] == (50.0, 0.0)
+    assert list(F._toward_root((0.0, 100.0), (0.0, 0.0), 50.0))[-1] == (0.0, 50.0)
+    assert list(F._toward_root((0.0, 0.0), (10.0, 100.0), 30.0))[-1] == (10.0, 20.0)       # x first, then y
