@@ -326,27 +326,19 @@ def kit_stage(kit, environ=None):
 
 
 def refuse_not_timing_ready(kit, environ=None):
-    """REPAIR-MODE 12-23: a FULL sign-off (stage 2 / 3) of a kit that carries the NOT_TIMING_READY marker has no repair behind it -> SystemExit naming
-    the marker.  The marker is looked for in the kit AND in its parent kit (kit_config root: an ECO folder below a marked kit is the same no-repair route),
-    and the stage is OT_STAGE, else the kit's own stage file, else the parent kit's stage file (an ECO folder carries none of its own).  Stage 1
-    (the stage-1 record, signoff.py stage1) and a kit without the marker are untouched."""
+    """REPAIR-MODE 12-23: `signoff.py run` of a kit that carries the NOT_TIMING_READY marker, in the kit itself OR in its parent kit (kit_config root:
+    an ECO folder below a marked kit is the same no-repair route), is refused WHATEVER the stage is: the full record has no stage field, so a stage
+    exemption (OT_STAGE=1, an ECO folder's own stage file) could end SIGNED.  Only `signoff.py stage1` (stage=1, NOT SIGNED) may take such a kit.
+    `environ` is unused (kept for the callers' signature).  A kit without the marker is untouched."""
     if not kit:
         return
     cfg, root = kit_config(kit)
-    dirs = list(dict.fromkeys([Path(kit)] + ([Path(root)] if root else [])))
-    st = 1
-    for d in dirs:                                   # first of: OT_STAGE (kit_stage reads it first), the kit's stage file, the parent's stage file
-        st = kit_stage(d, environ)
-        if st != 1 or (d / "stage").is_file() or str((os.environ if environ is None else environ).get("OT_STAGE") or "").strip():
-            break
-    if st == 1:
-        return
-    for d in dirs:
+    for d in dict.fromkeys([Path(kit)] + ([Path(root)] if root else [])):
         m = d / NOT_TIMING_READY_MARKER
         if m.is_file():
             raise SystemExit(f"signoff: kit {d} carries the {NOT_TIMING_READY_MARKER} marker (repair_mode stage1: 3_4 repair_design and the 5_1 incremental "
-                             f"repair were skipped; {m.read_text().strip()}): a stage {st} sign-off is refused; "
-                             "run stage 2 on a regenerated kit without repair_mode")
+                             f"repair were skipped; {m.read_text().strip()}): `signoff.py run` is refused whatever the stage; "
+                             "use `signoff.py stage1` (writes stage=1, NOT SIGNED) or run stage 2 on a regenerated kit without repair_mode")
 
 
 def library_files_record(out, corners):
