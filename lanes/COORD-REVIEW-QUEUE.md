@@ -100206,3 +100206,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:20 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 14 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-22 19:21 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:21 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 159.687572866 s (samples 317.876360524,118.883349858,159.687572866, io PSI avg10/avg60 26.15 24.60) at 03:11Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 19:21 PST trend: epyc10 scratch2 183284 MB (floor 50 GB), epyc14 scratch2 93908 MB (floor 150 GB).
