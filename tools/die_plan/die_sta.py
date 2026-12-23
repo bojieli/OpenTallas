@@ -2375,6 +2375,14 @@ def cmd_run(a):
     if witness and (not a.die_spef or a.no_stitch or not a.spine_tree
                     or not (Path(a.spine_tree) / 'ctree.spef').is_file() or a.mode not in ('flat', 'ilm')):
         raise SystemExit('--witness-seam-rc requires stitched flat/ilm, --die-spef and extracted --spine-tree')
+    strap_case = ()
+    if getattr(a, "strap_case", None):         # the tie check runs once, before any output directory or ETM run exists
+        import strap_case_sta
+        try:
+            strap_case = strap_case_sta.load_lines(a.strap_case[0], a.strap_case[1])
+        except (strap_case_sta.StrapCaseRed, strap_case_sta.StrapCaseInput) as e:
+            print(f"die_sta: --strap-case: {e}", file=sys.stderr)
+            raise SystemExit(2)
     out = Path(a.out)
     if witness and out.is_dir() and any(out.iterdir()):
         raise SystemExit('--witness-seam-rc requires a fresh output directory')
@@ -2517,14 +2525,6 @@ def cmd_run(a):
         consumed_libs = libs + (etm_libs or [])
         consumed_hashes = {str(Path(lib)): hashlib.sha256(Path(lib).read_bytes()).hexdigest()
                            for lib in consumed_libs}
-        strap_case = ()
-        if a.strap_case:
-            import strap_case_sta
-            try:
-                strap_case = strap_case_sta.lines(json.loads(Path(a.strap_case[0]).read_text()), json.loads(Path(a.strap_case[1]).read_text()))
-            except strap_case_sta.StrapCaseRed as e:
-                print(f"die_sta: {e}", file=sys.stderr)
-                raise SystemExit(2)
         txt = out / f"sta_{a.mode}_{corner}.txt"
         tcl = out / f"sta_{a.mode}_{corner}.tcl"
         tcl.write_text(sta_tcl(top_path, top.name, inst_mods, mod_files, corner, libs, txt, a.mode,
@@ -2538,6 +2538,9 @@ def cmd_run(a):
             t = tcl.read_text().replace("puts \"OT_PARASITICS", f"read_spef -path {CTREE_INST} {inst_spef[CTREE_INST]}\nputs \"OT_PARASITICS", 1)
             tcl.write_text(t)
         rc, sec, rss = run_sta(tcl, tcl.with_suffix(".log"))
+        if strap_case and rc:                  # e.g. exit 3 = OT_STRAP_CASE_MISS: the STA stopped; its (empty) result file must not survive
+            txt.unlink(missing_ok=True)
+            raise SystemExit(f"die_sta: STA failed (rc {rc}) with --strap-case: see {tcl.with_suffix('.log')}")
         r = parse_sta(txt) if txt.is_file() else dict(seams={})
         if a.mode != "flat":
             r["intra_note"] = "intra-partition pairs not timed in mode " + a.mode + " (kit signoff; flat mode measures them)"

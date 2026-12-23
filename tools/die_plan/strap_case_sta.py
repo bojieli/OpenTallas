@@ -8,13 +8,34 @@ path: a false path would stay true when a tie went missing.  A pin the netlist d
 
   die_sta.py ... --strap-case strap_values.json ties.json
 """
-import sys
+import json
 
 import strap_case_tie_check as SC
 
 
 class StrapCaseRed(ValueError):
     pass
+
+
+class StrapCaseInput(ValueError):
+    """a values / ties file that is not what strap_tie.py writes (unreadable, not JSON, wrong schema or shape)"""
+
+
+def load_lines(values_path, ties_path, only=None):
+    """lines() from the two files; StrapCaseInput on a bad file, StrapCaseRed on a red tie check (callers exit 2 on both)"""
+    try:
+        values = json.load(open(values_path))
+        ties = json.load(open(ties_path))
+        if not isinstance(ties, dict) or ties.get("schema") != "opentallas.strap_tie.v1":
+            raise StrapCaseInput(f"{ties_path}: schema {ties.get('schema') if isinstance(ties, dict) else type(ties).__name__!r}, "
+                                 "need opentallas.strap_tie.v1")
+        return lines(values, ties, only)
+    except StrapCaseRed:
+        raise
+    except StrapCaseInput:
+        raise
+    except (SC.InputError, OSError, ValueError, KeyError, AttributeError, TypeError) as e:
+        raise StrapCaseInput(f"{values_path} / {ties_path}: {e}") from e
 
 
 def lines(values, ties, only=None):
