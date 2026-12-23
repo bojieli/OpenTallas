@@ -1,0 +1,7 @@
+s5 got 566345b0a03030f36ef08dbfafd7a93ba1c6b55666fba81cfaa0f41f5e1ae69c
+s5 pinsonly shorts 0 pins 5363 macro 0
+566345b0a03030f36ef08dbfafd7a93ba1c6b55666fba81cfaa0f41f5e1ae69c.json
+boxes.json
+boxes 5363 {'M5': 1430, 'M7': 1669, 'M4': 1132, 'M6': 1132}
+pairs of different nets with dx<40 and dy<40 nm: 37
+s5 SCDONE
