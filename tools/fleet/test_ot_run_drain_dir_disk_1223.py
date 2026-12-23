@@ -1,0 +1,82 @@
+"""COORD 12-23: the drain check measures the disk the job's --dir really lies on (the probe resolves symlinks), and without a --dir the best permitted root.
+Was: drain_state() probed STATUS_DIR (scratch2) for every job, so a job on scratch3 (184 GB usable) was refused for scratch2's 14 GB.
+Runs the real scratch_disk() on probe output of epyc14's layout; the 150 GB root reserve, the 20 GB second-root floor and scratch2's own drain stay."""
+import importlib.machinery
+import importlib.util
+import pathlib
+import sys
+import unittest
+from unittest import mock
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+loader = importlib.machinery.SourceFileLoader("ot_run_drain_dir", str(HERE / "ot-run"))
+spec = importlib.util.spec_from_loader("ot_run_drain_dir", loader)
+m = importlib.util.module_from_spec(spec)
+loader.exec_module(m)
+import host_drain as HD  # noqa: E402
+
+S2, S3 = "/srv/opentallas-scratch2", "/srv/opentallas-scratch3"
+
+
+def out(s2_free, root_free, dir_on_root):
+    """probe lines of a host with scratch2 on its own disk and scratch3 on the root fs (second root, 150 GB reserve)"""
+    return (f"OT_SCRATCH_FREE {S2} {s2_free} 0\nOT_SCRATCH_FREE {S3} {root_free} 1\nOT_ROOTFS 30 {root_free}\n"
+            f"OT_SCRATCH_DEV {S2} d2\nOT_SCRATCH_DEV {S3} d1\nOT_DIR_DEV {'d1' if dir_on_root else 'd2'}\nOT_DIR_ONROOT {1 if dir_on_root else 0}\n")
+
+
+def probe_for(table):
+    """fake probe(host, d): d -> (probe text, dir_real, exists)"""
+    def probe(host, d):
+        key = d if d else None
+        if key not in table:
+            return host, None
+        txt, real = table[key]
+        own = 14 if "OT_DIR_DEV d2" in txt else 334 if d else 100
+        row = m.scratch_disk({"disk_gb": own}, d, txt + (f"OT_DIR_REAL {real}\n" if real else ""), host)
+        return host, row
+    return probe
+
+
+def drain(table, d, host="epyc14"):
+    with mock.patch.object(HD, "load_caps", return_value={host: 90}), mock.patch.object(m, "probe", probe_for(table)), mock.patch.object(m, "dir_aware", return_value=True):
+        return m.drain_state([host], d)[1]
+
+
+FULL2 = out(14, 334, False)                 # scratch2 14 GB, root 334 GB free -> scratch3 usable 334 - 150 = 184
+ON3 = out(14, 334, True)
+
+
+class DrainMeasuresTheDirsDisk(unittest.TestCase):
+    def test_scratch2_full_and_dir_on_scratch3_with_room_is_admitted(self):
+        self.assertEqual(drain({S3 + "/claude/L/job": (ON3, None)}, S3 + "/claude/L/job"), {})
+
+    def test_dir_on_scratch2_is_refused_as_before(self):
+        dr = drain({S2 + "/claude/L/job": (FULL2, None)}, S2 + "/claude/L/job")
+        self.assertEqual(dr, {"epyc14": (14, 90)})
+
+    def test_scratch3_under_its_reserve_is_refused(self):
+        low = out(14, 160, True)                                     # 160 - 150 = 10 usable
+        self.assertEqual(drain({S3 + "/claude/L/job": (low, None)}, S3 + "/claude/L/job"), {"epyc14": (10, 90)})
+
+    def test_symlink_from_scratch2_to_scratch3_is_judged_by_the_real_path(self):
+        d = S2 + "/claude/L/link"
+        self.assertEqual(drain({d: (ON3, S3 + "/claude/L/real")}, d), {})                  # the link points to scratch3 (root fs, authorized): 184 GB
+        self.assertEqual(drain({d: (out(14, 160, True), S3 + "/claude/L/real")}, d), {"epyc14": (10, 90)})
+
+    def test_root_filesystem_dir_outside_scratch3_is_refused(self):
+        d = "/home/ubuntu/work"
+        dr = drain({d: (ON3, d)}, d)
+        self.assertEqual(dr, {"epyc14": (0, 90)})
+
+    def test_no_dir_uses_the_best_permitted_root(self):
+        self.assertEqual(drain({None: (FULL2, None)}, None), {})                           # scratch2 14, scratch3 184: the best root has room
+        self.assertEqual(drain({None: (out(14, 160, False), None)}, None), {"epyc14": (14, 90)})   # no root has room
+        self.assertEqual(drain({None: (out(200, 160, False), None)}, None), {})            # scratch2 itself has room
+
+    def test_a_new_dir_that_does_not_exist_yet_falls_back_to_the_best_root(self):
+        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/new"), {})
+
+
+if __name__ == "__main__":
+    unittest.main()
