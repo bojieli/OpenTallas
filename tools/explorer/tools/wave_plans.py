@@ -79,7 +79,7 @@ def main():
 PENDING = 'pending archive'
 HUB = {}; HUBDIES = set()   # node id -> why (pending by the hub count's gate); dies the hub gated
 EXPORT_DIES = dict(s81=('s81', 'DeepSeek_ROM', '_'), s81_head=('s81_head', 'DeepSeek_ROM', '_'), qwen_compute=('qwen_compute', 'Qwen_ROM', '_'), qwen_kvsys=('qwen_kvsys', 'Qwen_ROM', '_'), hbm=('hbm', 'HBM_accelerator', '_'))
-VIEW_EXT = ('.v', '.def', '.spef', '.gds', '.lef', '.lib', '.v.zst', '.def.zst', '.spef.zst', '.gds.zst')
+VIEW_EXT = ('.v', '.def', '.spef', '.gds', '.lef', '.lib', '.lib.zst', '.v.zst', '.def.zst', '.spef.zst', '.gds.zst')
 
 
 def archive_gate(idx):

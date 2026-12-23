@@ -162,3 +162,81 @@ def test_two_files_of_one_name_in_different_source_dirs_are_refused_not_overwrit
     err = AE.stream_to_archive(u, "d/u1")
     assert "two source dirs" in err and "6_final.odb" in err
     assert not (root / "d").exists()
+
+
+# ---- COORD 12-23: a NEW export keeps a view .lib as .lib.zst (the sha of the plain file stays the record's) ---------------------------------------------------------------
+LIB = "d_tt.lib"
+
+
+def lib_pull(tmp_path, monkeypatch, **kw):
+    root = agi_shim(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "STREAM_MARGIN_GB", 1e12)
+    return root, pull(tmp_path, monkeypatch, extra_core=("constraint.sdc", LIB), **kw)
+
+
+def test_a_streamed_lib_is_stored_as_lib_zst_and_the_plain_sha_is_kept(tmp_path, monkeypatch):
+    root, r = lib_pull(tmp_path, monkeypatch)
+    final = root / "d" / "u1"
+    assert (final / (LIB + ".zst")).is_file() and not (final / LIB).exists() and not list(final.glob("*.zst.tmp"))
+    assert (final / "6_final.odb").is_file() and not (final / "6_final.odb.zst").exists()          # the database is never compressed
+    assert r["receipts"][-1]["ok"]
+    import subprocess
+    plain = subprocess.run(["zstd", "-dc", str(final / (LIB + ".zst"))], capture_output=True).stdout
+    assert plain == (tmp_path / "kit" / LIB).read_bytes()
+
+
+def test_a_unit_already_stored_with_a_lib_zst_counts_as_streamed(tmp_path, monkeypatch):
+    root, r = lib_pull(tmp_path, monkeypatch)
+    shas = {"6_final.odb": sha(root / "d" / "u1" / "6_final.odb"), LIB: sha(tmp_path / "kit" / LIB)}
+    assert AE.agi_sha_check(str(root / "d" / "u1"), shas, ["6_final.odb", LIB]) == ""
+    shas[LIB] = "0" * 64
+    assert "sha mismatch" in AE.agi_sha_check(str(root / "d" / "u1"), shas, ["6_final.odb", LIB])
+
+
+def test_a_lib_whose_compressed_copy_does_not_roundtrip_stays_plain(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    part = root / "d" / "u1.partial"; part.mkdir(parents=True)
+    (part / LIB).write_text("x" * 5000)
+    assert AE.agi_zst_libs(str(part), str(root / "d" / "u1"), {LIB: "0" * 64}, [LIB]) == 0         # the hub's sha is not the file's: nothing is replaced
+    assert (part / LIB).is_file() and not (part / (LIB + ".zst")).exists() and not (part / (LIB + ".zst.tmp")).exists()
+
+
+def test_a_lib_already_in_the_final_folder_is_not_compressed_twice(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    part, fin = root / "d" / "u1.partial", root / "d" / "u1"
+    part.mkdir(parents=True); fin.mkdir(parents=True)
+    for d in (part, fin):
+        (d / LIB).write_text("x" * 5000)
+    assert AE.agi_zst_libs(str(part), str(fin), {LIB: sha(part / LIB)}, [LIB]) == 0
+    assert (part / LIB).is_file()
+
+
+def test_the_switch_off_keeps_the_old_plain_write_but_still_reads_zst(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "LIB_ZST", False)
+    root, r = lib_pull(tmp_path, monkeypatch)
+    assert (root / "d" / "u1" / LIB).is_file() and not (root / "d" / "u1" / (LIB + ".zst")).exists()
+    # the switch gates only the WRITE: a .lib.zst stored earlier is still read by agi_sha_check, so the unit is not streamed a second time
+    fin = root / "d" / "stored"
+    fin.mkdir(parents=True)
+    import subprocess
+    body = b"lib body " * 3000
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=body, capture_output=True).stdout)
+    import hashlib
+    assert AE.agi_sha_check(str(fin), {LIB: hashlib.sha256(body).hexdigest()}, [LIB]) == ""
+
+
+def test_a_restream_does_not_leave_a_plain_lib_beside_the_stored_zst(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    part, fin = root / "d" / "u1.partial", root / "d" / "u1"
+    part.mkdir(parents=True); fin.mkdir(parents=True)
+    body = ("x" * 5000)
+    (part / LIB).write_text(body); (fin / LIB).write_text(body)
+    h = sha(fin / LIB)
+    import subprocess
+    (fin / LIB).unlink()
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=body.encode(), capture_output=True).stdout)
+    assert AE.agi_zst_libs(str(part), str(fin), {LIB: h}, [LIB]) == 1
+    assert not (part / LIB).exists() and not (part / (LIB + ".zst")).exists()          # nothing is left to merge next to the stored .zst
+    (fin / (LIB + ".zst")).write_bytes(subprocess.run(["zstd", "-q", "-c"], input=b"other bytes" * 400, capture_output=True).stdout)    # a stored .zst of OTHER bytes is not trusted
+    (part / LIB).write_text("other bytes" * 400)
+    assert AE.agi_zst_libs(str(part), str(fin), {LIB: h}, [LIB]) == 0 and (part / LIB).is_file()
