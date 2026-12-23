@@ -44,3 +44,22 @@ def test_missing_lib_leaves_no_partial_file(tmp_path):
 def test_block_runs_after_the_model_is_written_and_before_done():
     w = T.index("write_timing_model")
     assert w < T.index("# ETM-MARGIN-BEGIN") < T.index("# ETM-MARGIN-END") < T.index("OT_ETM_DONE")
+
+
+def test_model_is_written_by_a_child_run_before_any_timing_query():
+    """ORDER 12-23: any timing query (worst_slack, find_timing_paths, report_checks, get_property arrival_*, all_registers -clock_pins)
+    before write_timing_model moved every clock-to-output arc of QC sle_su_l0 by +3.35 ps (FF) / +4.65 ps (TT) against a separate
+    single-corner run (0.00 ps when nothing is queried first).  The sta json needs those queries, so the model is written by a child
+    openroad run of this script (OT_ETM_ONLY) that never reaches them: the one write_timing_model and the source-latency reset sit in
+    the child branch, which exits before the first query; the parent spawns the child before it reads anything."""
+    code = "\n".join(ln for ln in T.split("\n") if not ln.lstrip().startswith("#"))
+    assert code.count("write_timing_model -library_name") == 1
+    w = code.index("write_timing_model -library_name")
+    branch_end = code.index("exit\n}", w)
+    assert code.index("if {[info exists ::env(OT_ETM_ONLY)]} {") < w < branch_end < code.index("proc ot_ck")
+    for q in ("worst_slack", "find_timing_paths", "report_checks", "arrival_max_rise", "all_registers -clock_pins", "total_negative_slack"):
+        assert code.index(q) > branch_end, f"{q!r} must stay behind the child branch"
+    spawn = code.index("exec [info nameofexecutable] -exit [info script]")
+    assert spawn < code.index("read_lef") and spawn < code.index("read_db")
+    assert code.count("set_clock_latency -source 0") == 1 and code.index("set_clock_latency -source 0") < w
+    assert code.index("set_propagated_clock $k") < w  # forwarded clocks stay propagated for the model
