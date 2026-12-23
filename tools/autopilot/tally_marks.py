@@ -24,6 +24,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
                   PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
                   lanes/EQUIV-PENDING-ADDITIONS.tsv (die <tab> scope <tab> change <tab> lane), changes not yet in any counted record.
 """
+import json
 import os
 import re
 import sys
@@ -318,6 +319,7 @@ def drc_fail_line(rows):
         "; %d carry the DRC FAIL mark in the die_obligation column, %d only in the sweep result files (SIGNED-DRC-SWEEP2 / S81-DRC-SWEEP-RESULTS, fresh drc_truth real > 0 on the counted database; not a tally column)" % (len(marked), len(bad) - len(marked))
 
 
+_ROW_TOTAL = {}      # (odb sha256, real count) -> total markers of the sweep row that gave that count
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
@@ -345,6 +347,7 @@ def _sweep_rows(path):
                 for t in _CAVEAT_ANY.findall(x):
                     if t != CAVEAT_TOKEN:
                         _BAD_CAVEAT.append((path.name, c[1][:12], t))
+            _ROW_TOTAL[(c[1], int(c[3]))] = int(c[4]) if len(c) > 4 and c[4].isdigit() else None       # the row's own marker total (edge waiver cross-check)
             yield c[1], int(c[3]), any(_CAVEAT_RE.search(x) for x in c[4:])
 
 
@@ -416,20 +419,46 @@ def _edge_waive(lanes):
         elif v is None: why = "a count is not a number"
         elif sha not in _SWEEP: why = "no judged sweep row for this database"
         elif v[0] != _SWEEP[sha] or v[0] <= 0: why = "sweep_real %s is not the current sweep count %s" % (v[0], _SWEEP[sha])
+        elif _ROW_TOTAL.get((sha, v[0])) != v[1]: why = "sweep_total %d is not the sweep row's own total %s" % (v[1], _ROW_TOTAL.get((sha, v[0])))
         elif v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
         elif v[3] or v[4] or v[5]: why = "real/undecided/anomaly not all 0"
         elif r.get("basis") != EDGE_BASIS: why = "basis is not the owner's"
         elif not r.get("seam_verdict") or not re.fullmatch(r"[0-9a-f]{64}", r.get("seam_sha256", "")): why = "SEAM verdict file or its sha256 missing"
+        if not why:
+            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1])
         if why:
             _EDGE_BAD.append((unit, why)); continue
         _EDGE[sha] = v[0]; _SWEEP[sha] = 0
+
+
+def _edge_verdict_why(lanes, sha, seam_sha, total):
+    """COORD 12-23: the row's assertions are not the only control.  The SEAM-REVIEW verdict file must sit at lanes/evidence/EDGE-WAIVER/<full db sha>.json, its sha256 must be
+    the row's seam_sha256, and its content must give: first-pass markers == the sweep total, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
+    summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  -> why not, '' when it holds"""
+    import hashlib
+    f = lanes / "evidence" / "EDGE-WAIVER" / (sha + ".json")
+    try:
+        raw = f.read_bytes()
+    except OSError:
+        return "no SEAM verdict copy at evidence/EDGE-WAIVER/%s.json" % sha[:12]
+    if hashlib.sha256(raw).hexdigest() != seam_sha:
+        return "the SEAM verdict copy's sha256 is not the row's seam_sha256"
+    try:
+        d = json.loads(raw)
+        marks, ver = d["markers"], d["verdicts"]
+        ok = (isinstance(marks, list) and marks and marks[0] == total and isinstance(ver, dict) and ver
+              and all(k.endswith(": ARTEFACT") for k in ver) and sum(ver.values()) == sum(marks)
+              and d["anomaly"] == 0 and d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "the SEAM verdict copy is not a readable verdict"
+    return "" if ok else "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
 
 
 def edge_waiver_line(rows):
     """one report line: how many counted units are DRC proven only through the owner's window-edge dismissal (never silent)"""
     n = [r for r in rows if r.get("stage1") == "yes" and r.get("odb_sha256") in _EDGE]
     bad = "; %d row(s) refused (first: %s)" % (len(_EDGE_BAD), "%s: %s" % _EDGE_BAD[0]) if _EDGE_BAD else ""
-    return "DRC WINDOW-EDGE DISMISSAL (OWNER 12-23): %d counted unit(s) have their sweep markers dismissed by a DRC-EDGE-WAIVER row%s\n" % (len(n), bad) if (n or _EDGE_BAD) else ""
+    return "DRC WINDOW-EDGE DISMISSAL (OWNER 12-23): %d counted unit(s) have their sweep markers dismissed by a DRC-EDGE-WAIVER row (SEAM verdict copy checked by sha256 and counts, not re-run)%s\n" % (len(n), bad) if (n or _EDGE_BAD) else ""
 
 
 def sweep_conflict_line():
@@ -448,8 +477,7 @@ def drc_state(r):
     """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
     counted sha) / 'unknown' (no sweep result for the counted database yet; the SWEPT row of the table says how many per die)"""
     real = _SWEEP.get(r.get("odb_sha256") or "")
-    mark = "DRC FAIL:" in (r.get("die_obligation") or "") and (r.get("odb_sha256") or "") not in _EDGE     # OWNER 12-23: a waived database's own DRC FAIL text names the markers the SEAM verdict proved artefact
-    if mark or (real or 0) > 0:
+    if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
         return "fail"
     if r.get("trim_spacing"):
         return "unknown"           # a post-route trim added spacing markers a fresh check_drc sees: not proven until the rebuild replaces the record
