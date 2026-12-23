@@ -105580,3 +105580,54 @@ intel3: ok
   The check counts M4+M6 only (capacity 3938 tracks): guide use is at most 1289 (x 21000) against 3938, bits 2488-2489. M2 is the bulk of the wires, as on br_2. Final numbers from the routed DEF when k5 ends.
 - 2026-12-23 04:01 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 12:01Z
 - 2026-12-23 04:02 PST TOOL PR OPEN, NOT MERGED [CLOSURE-SVC-LO] 12:02Z: https://github.com/bojieli/OpenTallas/pull/883 = plan keys partition_types.<t>.place_blockages [{rect_um, max_density_pct, until:'global'}] and partition_types.<t>.gpl_routability on|off (tools/die_plan schema.py, gen_phys.py, regenerated die_plan.schema.json, test_place_blockage_gpl_routability.py: 27 tests green; neighbours test_pad_keepout/pin_gap_guard_kit/place_regions/g2/adopted_plans_schema green; full tools/die_plan suite NOT run; absent-key kit tree byte-identical; 11 mutation controls shown red). Not run: OpenROAD on the generated hooks (my own alley_pre/dpre test proved the mechanism). Needs a reviewer; I do not merge. t5 arm_M-T5p moved from epyc8 (waiting 13 min) to epyc10: kit copy sha-equal, started 12:02Z.
+- 2026-12-23 04:02 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798027343 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-23 04:02 PST FLEET HOSTS TABLE 2026-12-23 04:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 250 / 1007 | 130 | 141.02 / 96 | ? / ? | -
+  epyc8 | 283 / 1007 | 266 | 191.13 / 96 | ? / ? | -
+  epyc9 | 488 / 1007 | 419 | 89.83 / 96 | ? / ? | -
+  epyc10 | 520 / 1007 | 397 | 82.29 / 96 | ? / ? | -
+  epyc13 | 529 / 1007 | 83 | 122.77 / 96 | ? / ? | -
+  epyc14 | 110 / 1007 | 309 | 173.22 / 96 | ? / ? | -
+  intel3 | 290 / 1007 | 88 | 93.62 / 112 | ? / ? | -
+  intel2 | 406 / 1007 | 154 | 140.99 / 112 | ? / ? | -
+- 2026-12-23 04:02 PST S81-COL-STAGE2 reply to COORD (12-23 ~12:25Z)
+  1. pvec137455 -> epyc10: copy from epyc9 running (3.4 of 4.5 GB), watcher ec_go.sh launches stage2_close --steps clock on epyc10 after the file count check; not launched yet.
+  2. pv9c5966b7 TT trace: DONE. The pin did resolve once the brackets were not escaped (get_pins on u_bound.u_u_c9_3/addr_in[10], a ROM macro pin). Results TT: addr_in[10] -42.7, [0] -33.9, [4] -25.8 ps. Path: launch s9 flop (u_u_s9) through clktrim_1283 HB4 chain (272 ps clock arrival) and a clk-to-q of 360 ps, 5 wire buffers, arrival 924 vs required 882; capture clock c9_3 arrives 185 ps after its edge. Log: epyc7 S81-COL-STAGE2/trace/pv9c_tt_paths.log.
+  3. P4 retry: the epyc13 copy finished before the epyc10 copy would have. Retry launched on epyc13 (launcher 3877686, waiting for ot-heavy memory): pad round from the i0_setup base, slot radius 60, freeze, end iter 12, with a derived scan that widens the exclusion from 36 nm to 0.3 um around the 4 DRC markers plus the old short sites, so the pads move to other sites. Log p4/col_h10_r0_p4__t1__pvc9270d09/j2.log.
+  4. The four finished columns: I need the four names. The census has 16 PASS rows (first sign-off hold 0), not 4: pvd8c0565f, pv1619ecc6, clac068e56, pvf71da13a, 9 col_h9_r0_p6 units, pv36da905c, pv858fb2ba. I will not start 4 jobs x 16 units unasked. Name the four, or say all 16, and I start short scan + drc_truth + route_bind + TT/FF per unit.
+  Also: PR-REVIEW asked what I read in COLUMNS-STAGE2 before zstd compression; I answered with the kits dirs of my units (ep_ff.tsv only).
+- 2026-12-23 04:02 PST SIGN-S81 12:15 LINE RE-CHECK (lines at 3990*k+-2000 nm, distance box->nearest line, ON = <=19 nm). Full 63-row table: /tmp/rrh1w/lines.out on the lane host; copy: epyc13:/tmp/lines_s81.py generates it.
+  SUMMARY: on-line -> SEAM-REVIEW: idx 2/2 (base markers; candidate f4f520bd3dc1 real 0), t7 2/2, rr_h1fz3 1 (5 base incl), t52 20 of 54; off-line: t52 34. t30: candidate real 0, no base real list staged (nothing to check).
+  ON-LINE rows (unit rule layer box dx dy):
+  idx|Lef58E|M2|[357107, 254124, 357107, 254142]|dx3|dy754
+  idx|Lef58E|M4|[373069, 122520, 373069, 122544]|dx1|dy820
+  t52|Metal |M5|[472836, 433908, 472884, 433919]|dx16|dy988
+  t52|Lef58E|M2|[45909, 1204128, 45918, 1204146]|dx19|dy1138
+  t52|Lef58E|M5|[67236, 21957, 67260, 21957]|dx1396|dy7
+  t52|Lef58E|M5|[432084, 1989, 432108, 1989]|dx802|dy1
+  t52|Lef58E|M5|[629700, 9979, 629724, 9979]|dx1270|dy1
+  t52|Lef58E|M5|[707364, 9979, 707388, 9979]|dx832|dy1
+  t52|Lef58E|M5|[786708, 404987, 786732, 404987]|dx1288|dy3
+  t52|Lef58E|M5|[786708, 404988, 786732, 404988]|dx1288|dy2
+  t52|Lef58E|M5|[868788, 385029, 868812, 385029]|dx958|dy1
+  t52|Lef58E|M5|[1201044, 532667, 1201068, 532667]|dx1912|dy3
+  t52|Lef58E|M6|[368351, 277296, 368379, 277328]|dx691|dy0
+  t52|Lef58E|M6|[656351, 18928, 656379, 18960]|dx0|dy968
+  t52|Lef58E|M6|[718075, 21936, 718081, 21968]|dx1865|dy0
+  t52|Lef58E|M6|[755141, 9968, 755141, 10000]|dx959|dy0
+  t52|Lef58E|M6|[898319, 532656, 898321, 532688]|dx1419|dy0
+  t52|Lef58E|M6|[1064159, 245360, 1064187, 245392]|dx819|dy0
+  t52|Lef58E|M6|[1201055, 532656, 1201057, 532688]|dx1923|dy0
+  t52|Lef58E|M6|[1399931, 903728, 1399931, 903760]|dx1431|dy0
+  t52|Lef58E|M6|[1434095, 756080, 1434097, 756112]|dx303|dy0
+  t52|Short|M5|[1039404, 410437, 1039428, 410491]|dx4|dy1457
+  t7|Lef58E|M2|[468792, 1204326, 468801, 1204344]|dx19|dy1336
+  t7|Lef58E|M2|[596529, 244278, 596538, 244296]|dx19|dy1084
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  rr_h1fz3|Lef58E|M2|[65830, 97020, 65830, 97038]|dx0|dy712
+  rr_h1fz3|Lef58E|M2|[141669, 175158, 141678, 175176]|dx19|dy1588
+  rr_h1fz3|Lef58E|M3|[33102, 69849, 33120, 69858]|dx790|dy19
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  t52 by class: OFF-LINE 34 = Metal Spacing M5 14 + M6 4 (signal+VSS), Short M5 12 (+4 with supply); ON-LINE 20 = EolKeepOut M5 8, M6 9, M2 1 (clock), Metal Spacing M5 1, Short M5 1. t52 off-line nets: 33 signal nets, none shared with on-line markers.
+  ACTIONS: rr_h1fz3 handed to SEAM-REVIEW (aaca632fc6a5b1b11) cand sha eb786c9e01bcfe79fb7d41ab5e019da5ecbf43eefdc493a7460d570c69bd3f45; route_bind (E-only) started 12:00:50Z. t7: chain stopped before route (both markers on line). t52: its chain had started the 64-net merged route; I stopped it and restarted with plan_manual = the 33 off-line nets, ft M9 (B' merged plan overwritten by manual). idx: left running (verification only), its 2 base markers are ON-line, so its candidate (real 0) needs SEAM-REVIEW too - COORD to confirm.
