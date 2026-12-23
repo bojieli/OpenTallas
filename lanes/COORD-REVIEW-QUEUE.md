@@ -108300,3 +108300,4 @@ intel3: ok
   epyc14 | 235 / 1007 | 260 | 127.12 / 96 | ? / ? | -
   intel3 | 266 / 1007 | 242 | 148.49 / 112 | ? / ? | -
   intel2 | 189 / 1007 | 416 | 176.37 / 112 | ? / ? | -
+- 2026-12-23 08:08 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-1596130-1798008252 on renewed-glider: rc=2 after 33867 s, ended 16:08:34 env=wave+4, log /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t1/otrun_grtw.log, cmd: --mem 64 --threads 12 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t1 -- bash -c docker run -- | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./otrun_grtw.log: make: *** [Makefile:585: do-5_1_grt] Error 1 | evidence=./otrun_grtw.log: [WARNING EST-0165] Exception during parasitic update: GRT-0228. ./otrun_grtw.log: [ERROR EST-0104] inconsistent parasitics state ./otrun_grtw.log: Error: global_route.tcl, 184 EST-0104 ./otrun_grtw.log: Elapsed time: 9:22:52.32[h:]min:sec. CPU time: user 43724.74 sys 459.76 (130%).
