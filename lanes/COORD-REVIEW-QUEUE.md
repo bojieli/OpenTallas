@@ -106438,3 +106438,13 @@ intel3: ok
   T3s (svc_lo_dsdv_svc_rs__t3 arm_M-T3s, epyc10) 3_5 log: last line 10:58:03Z 'DPL-1101 Legalizing using diamond search' after 'OT_DPL_UNSTICK moved 354,006 cells out of macros / hard blockages (farthest 79.3 um)'; since then NOTHING for 2 h 20 min. The diamond legalizer prints no counter until it finishes, so 'failed/displaced instances falling' and 'unplaced rest' CANNOT be read. What is readable: one thread 100 % (docker stats), cputime 2 h 41 min, RSS 22-23 GB steady. Compared with T2b (finished 3_5 in 44 s): movable area 231,171 um2 vs 104,116 (2.2x), unstick moved 354,006 cells vs 51,588 (6.9x), DPL utilization 74.3 % vs 71.4 %. Local density: a scan of 3_4_place_resized.odb (before unstick) in 20 um bins: 10,755 occupied bins, 5,661 with cell area > free area (cells sitting inside macro footprints, e.g. x820 y200-300, x260 y2000-2080: free 0); post-unstick density cannot be measured (db not saved). No progress for > 30 min: next arm prepared, NOT started: arm_M-T3q on epyc10 = copy of the T3s kit, results 1_*, 2_*, 3_1_*, 3_2_* sha-checked byte-identical (3_3/3_4 parked outside), config PLACE_DENSITY 0.5 -> 0.4 and CELL_PAD_IN_SITES_GLOBAL_PLACEMENT=1 (diff in arm_M-T3q/config.diff, resynth_waiver.txt in the kit, results touched after the edit). The M11 guard binds the kit PATH, so it needs its own ledger row: asked COUNT-AUDIT; HELD until then. T3s is ended only when T3q runs and your stuck test is met; evidence that T3s is stuck is only 'silent 2 h 20 min at 100 % CPU, ~190x T2b': say if you want it ended earlier.
   T1x: row written (3f2f4a2f0c18, 13:21Z), guard ADMITTED, resumed 13:21Z; hand-off to another host at its place request.
   t6 question sent to SVC-LO-RTL (signal phase after clock-first, route follows by itself?, disk/memory, cleaners, stage 1 export, cause of t6's good result); answer pending.
+- 2026-12-23 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 308G; epyc14 95% 420G; epyc9 95% 382G; epyc10 98% 206G; epyc7 96% 320G; intel3 97% 105G;
+# UNIT-FAIL 2026-12-23 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
