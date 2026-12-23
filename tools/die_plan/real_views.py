@@ -36,6 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import lib_corner_guard  # noqa: E402
 
 NM = 1e-3
 TANG_NM = 2.0       # along the face: same track (1 nm grid, rounding both sides)
@@ -281,6 +282,10 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digest
             bad = etm_problem(mod, d)
             if bad:
                 why.append(f"{d}: ETM unusable ({bad})")
+                continue
+            bad = lib_corner_guard.problem(d / f"{mod}_tt.lib", d / f"{mod}_ff.lib")
+            if bad:
+                why.append(f"{d}: FF library is not an FF library ({bad})")
                 continue
             hit = [h for h in hs if R.pins_match(meta, h.get("pins_file"), plan_dir, h.get("outline_um")) is None]
             if not hit:
