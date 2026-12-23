@@ -292,3 +292,8 @@
   6. 21 unchanged types: flop-only maps. Composite maps wait for the #905 merge.
   7. ROM macro lib: assumption kept (asap7_memory_macros_v2, sha12 1b5b203f3b36). The hd_tile record's libraries.json was not at the path I tried, so the comparison is NOT done; I will find the record's named sha and report it.
   Sent SIGN-HEAD the elemA/B clocks-only lib paths and shas.
+- 2026-12-23 07:47 PST 15:47Z DIE-HEAD post 52: kit 2f RESTARTED 15:46Z on START's composite re-solve (e2_comp).
+  Reason: START's all-bays check showed that e1_real fails the composite criterion for 2536 of 4636 flops on the five composite types (hd_tile 2458). The first run read e1_real in preflight and was in abstracts, so I cancelled it by exact ot-run client pid 3484084. An earlier first launch (client 3420271) was also cancelled.
+  Now: e2_comp (START, measured): 0 failures of 6258 flops on the composite maps; 759 stages re-seated, 1443 clock bays within 25.8 um. Files copied to real8/solve_comp, shas equal START's: start_stages.json efb4f81c9ea72376, taps.tsv 2c057260314ae9c6, sidecar aa399c4712cc610a, bind 449048632a5f14ed, start_stages.sv b5ed218dcde4d659. Caveat from START: NOR pins are certified only on the five composite types; the other 21 types still use flop-only maps. START's solver was PR #920 code before the review fixes.
+  Run: ot-run client 3946642, die_trial 3951938, epyc9, rt f112c2f53972, --priority die, out real8/kit2f_c/kit, no --tree-json (tree rebuilt). Waiter armed (kit2f_c/DONE.txt). Estimate: kit.json ~19:15Z (not measured; abstracts about 83 min, then tree, then bay openings ~2 h).
+  Open: per-corner lib wiring after kit.json; ROM sha comparison against the hd_tile record (path not yet found).
