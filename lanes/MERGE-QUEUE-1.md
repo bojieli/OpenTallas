@@ -2877,3 +2877,4 @@ RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN
 - 2026-12-23 09:11 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current 9f2495a8e79d != hub b52d3ad3599d
 - 2026-12-23 09:27 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-23 09:27 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current b52d3ad3599d != hub 6b4604adfe26 ; epyc7: rt/current b52d3ad3599d != hub 6b4604adfe26
+- 2026-12-23 09:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: manifest check failed
