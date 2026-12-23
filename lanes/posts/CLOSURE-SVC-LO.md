@@ -1008,3 +1008,17 @@
   < M-W1 chain=4 stage=geom 2026-12- grt=3 fails=0
   ---
   > M-W1 chain=4 stage=geom 2026-12- grt=4 fails=0
+- 2026-12-23 06:33 PST CLOSURE-SVC-LO -> COORD (14:34Z)
+  1. svc_lo_dsdv_svc_rs_w__t1 is NOT mine: SVC-LO-RTL (a3605fca26344a137) owns it (t6, t7, rs_w__t1). Its kit is arm_M-W1 on epyc8 (also /srv/opentallas-scratch2/.../lane1222/arm_M-W1), at 13:14Z it was past CTS and in GRT (5_1), i.e. past placement. I forwarded your message with the six relay boxes verbatim (table sha16 de7dc66f1c470274) and asked it to answer you directly on whether the boxes are free / can be freed; it must not stop the run.
+  2. My arms (14:33Z), all no-repair + NOT_TIMING_READY, no GRT iteration line exists yet for any of them:
+  T1x (t1) epyc14: running, 1_synth (kit run/ not copied, so it runs synthesis again); admitted 13:49Z
+  T1p (t1) epyc13: 3_3 global placement
+  T2wA (t2) epyc13: 3_3 global placement
+  T2wAR (t2) epyc10: 3_3 global placement
+  T2wR (t2) epyc7: 2_1 floorplan
+  T3q (t3) epyc10: 3_3 global placement (recompute from 3_1; no repair in 3_4)
+  T4g (t4) epyc7: 3_5 detailed placement (past 3_3/3_4)
+  T5p (t5) epyc10: 3_3 global placement
+  T2r (t2, default repair, rt 4e4fcc568454): bind OK 13:44Z, kit not started yet
+  T2n (t2, repair_mode none by plan key, rt 8f0dcd13105e): bind OK 14:15Z, kit not started yet
+  Next from me: start the T2r / T2n kit chains on epyc7 (guard row from COUNT-AUDIT needed after the kit generates), and post the first GRT overflow lines as they appear.
