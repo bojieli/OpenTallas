@@ -10611,3 +10611,4 @@
 - 2026-12-23 11:19 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=7.32 avg60=9.04; load 52.87
 - 2026-12-23 11:20 PST FLEET epyc8 disk 11:20 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 71 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 11:20 PST FLEET epyc14 scratch2 free 36 GB (< 150): fleet floor alarm
+- 2026-12-23 11:22 PST FLEET-FIX local machine / free 43 GB, back above 40 GB
