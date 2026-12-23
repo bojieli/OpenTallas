@@ -25,6 +25,7 @@
 Called by ot-merge-queue after every push to main (MQ_SYNC_HOOK).  Log: ~/merge-queue/log (prefix SYNC).
 """
 import argparse
+import calendar
 import datetime
 import hashlib
 import json
@@ -296,6 +297,39 @@ def pins_live_text(roots=None, now=None, max_age_h=None):
         except Exception:
             PINS_LIVE_NOTE[0] = "unreadable"
             return RT_PINS_UNREADABLE
+    return "\n".join(sorted(set(names)))
+
+
+RT_PINS_FILE = Path(os.environ.get("OT_RT_PINS_FILE", str(HUB_COORD / "rt-pins.tsv")))
+RT_PINS_COLUMNS = ("sha", "until", "reason", "set_by")
+
+
+def pins_file_text(path=None, now=None):
+    """COORD 12-23: the explicit pin file on the hub, rt-pins.tsv: `# sha<TAB>until<TAB>reason<TAB>set_by`, one pin per line, sha = the 12-hex snapshot name, until = YYYY-MM-DD (the pin holds
+    through that whole UTC day), '#' lines and blank lines ignored.  -> `rt/<name>` lines of the pins whose day has not passed.  A MISSING file, an unreadable one, a malformed line (bad sha,
+    bad date, fewer than 4 columns) -> RT_PINS_UNREADABLE: prune skips the run (delete nothing), never 'no pins'.  The hub reads it; build hosts get the names in the text the hub sends."""
+    f = Path(path) if path is not None else RT_PINS_FILE
+    now = time.time() if now is None else now
+    try:
+        raw = f.read_text()
+    except OSError as e:
+        log(f"PRUNE rt-pins unreadable: {f}: {type(e).__name__}: {e}")
+        return RT_PINS_UNREADABLE
+    names = []
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        c = [x.strip() for x in line.split("\t")]
+        try:
+            if len(c) < 4 or not re.fullmatch(r"[0-9a-f]{12}", c[0]) or not c[2] or not c[3]:
+                raise ValueError("need sha, until, reason, set_by")
+            end = calendar.timegm(time.strptime(c[1], "%Y-%m-%d")) + 86400
+        except ValueError as e:
+            log(f"PRUNE rt-pins unreadable: {f}:{n}: {e}")
+            return RT_PINS_UNREADABLE
+        if end > now:
+            names.append("rt/" + c[0])
+    log(f"PRUNE rt-pins: {len(set(names))} names from {f}")
     return "\n".join(sorted(set(names)))
 
 
@@ -642,6 +676,8 @@ def names_in_use_text():
     try: t += "\n" + permit_text()
     except Exception: pass
     try: t += "\n" + pins_live_text()
+    except Exception: t += "\n" + RT_PINS_UNREADABLE
+    try: t += "\n" + pins_file_text()                            # COORD 12-23 rt-pins.tsv: missing / unreadable / malformed -> RT_PINS_UNREADABLE -> nothing is deleted
     except Exception: t += "\n" + RT_PINS_UNREADABLE
     t += "\n" + refs_text()                      # armed units / coord scripts / leases (fail safe: unreadable -> RT_PINS_UNREADABLE)
     try: t += "\n" + live_reference_text()       # the hub's own queued / armed ot-run clients name the rt/<sha> a build host will run: sent to the hosts with the pins
