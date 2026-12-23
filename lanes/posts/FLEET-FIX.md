@@ -974,3 +974,4 @@
   20 min | SEAM-REVIEW | ../srv/opentallas-scratch2/claude/SEAM-REVIEW | asked epyc10 | declared 42 -> 41 (drc passes) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -5 - 100 he | admits now: epyc9
   18 min | SIGN-QC-QFD | ..h2/claude/SIGN-QC-QFD/mdrc_cbn_q11_cl49ae4555_r1 | asked epyc10 | declared 128 -> 48 (merged_gds_drc run) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 115 - 100 h | admits now: epyc9
   17 min | SIGN-QC-QFD | ..h2/claude/SIGN-QC-QFD/mdrc_cbn_q11_cl5cc92dfe_r1 | asked epyc14 | declared 128 -> 48 (merged_gds_drc run) | gate@epyc14 ot-heavy: BLOCKED 10 min on exact-sole by memory: SIMPLE_PEAK: MemAvailable 124 - 48 headr | admits now: epyc9
+- 2026-12-23 09:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:14Z
