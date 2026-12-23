@@ -9318,6 +9318,48 @@ def install_place_blockages(kd, tn, t):
     return "place_blockage_gpl_pre.tcl", "place_blockage_dpl_pre.tcl"
 
 
+def repair_mode_of(t):
+    """REPAIR-MODE 12-23: the plan type key repair_mode ('none' | 'stage1' | absent)."""
+    v = (t or {}).get("repair_mode")
+    if v not in (None, "none", "stage1"):
+        raise ValueError(f"repair_mode must be 'none' or 'stage1', got {v!r}")
+    return v
+
+
+def norepair_tcl(base):
+    """REPAIR-MODE: norepair.tcl = the kit's chained PRE_RESIZE_TCL hook (today the KW-FIX-44 gate /work/gp_noconverge_gate.tcl), then the repair_design_helper no-op."""
+    return (f"source {base}\n"
+            'proc repair_design_helper {} { puts "OT_NOREPAIR repair_design skipped (stage 1, not timing-ready)" }\n')
+
+
+NOT_TIMING_READY_TEXT = "stage 1 only: 3_4 repair_design skipped, SKIP_INCREMENTAL_REPAIR=1; NOT TIMING-READY (stage 2 needs repair)\n"
+
+
+def install_repair_mode(kd, tn, t):
+    """REPAIR-MODE 12-23 (plan type key repair_mode): 'stage1' = what the lane script nr_patch.sh did to a kit, in the style of install_place_blockages:
+    norepair.tcl sources the kit's LAST PRE_RESIZE_TCL hook (_last_hook) and then turns 3_4's repair_design_helper into a no-op; config.mk gets
+    'override export PRE_RESIZE_TCL = /work/norepair.tcl' appended (the old line stays), 'export SKIP_INCREMENTAL_REPAIR = 1' appended unless an
+    '^export SKIP_INCREMENTAL_REPAIR' line exists (skips the 5_1 repair / incremental route); and the marker NOT_TIMING_READY (read only by signoff.py run
+    at stage 2 / 3, which refuses such a kit).  A kit with no PRE_RESIZE_TCL to chain stops with an error, nothing written.
+    'none' / absent: nothing written (byte-identical kit).  -> 'norepair.tcl' or None."""
+    if repair_mode_of(t) != "stage1":
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    text = cfgp.read_text()
+    base = _last_hook(text.splitlines(), "PRE_RESIZE_TCL")
+    if base is None:
+        raise SystemExit("repair_mode: the kit config.mk sets no PRE_RESIZE_TCL to chain")
+    (kd / "norepair.tcl").write_text(norepair_tcl(base))
+    add = ["# REPAIR-MODE 12-23 (plan partition_types.<type>.repair_mode = stage1): no 3_4 repair_design, no 5_1 incremental repair; NOT TIMING-READY",
+           "override export PRE_RESIZE_TCL = /work/norepair.tcl"]
+    if not re.search(r"^export SKIP_INCREMENTAL_REPAIR", text, re.M):
+        add.append("export SKIP_INCREMENTAL_REPAIR = 1")
+    cfgp.write_text(text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(add) + "\n")
+    (kd / "NOT_TIMING_READY").write_text(NOT_TIMING_READY_TEXT)
+    return "norepair.tcl"
+
+
 def gpl_routability_lines(t, gpl_plain):
     """GPL-ROUTABILITY 12-23: the config.mk lines for GPL_ROUTABILITY_DRIVEN / GPL_TIMING_DRIVEN.  Plan type key gpl_routability 'on' = 1,
     'off' = 0 (overrides the run-wide gpl_plain for the routability line); absent = as before (both 0 under gpl_plain, else nothing)."""
@@ -11617,6 +11659,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_pin_gap_guard(kd, tn, t)  # PIN-GAP 12-22: default on; plan key pin_gap_guard false + pin_gap_guard_waiver = report only
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
+    install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
