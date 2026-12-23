@@ -107633,3 +107633,4 @@ intel3: ok
   epyc14 | 340 / 1007 | 310 | 170.19 / 96 | ? / ? | -
   intel3 | 297 / 1007 | 274 | 87.07 / 112 | ? / ? | -
   intel2 | 312 / 1007 | 358 | 162.90 / 112 | ? / ? | -
+- 2026-12-23 07:06 PST DIED [DIE-QC2] ot-run oth-ubuntu-1156931-1798038383 on mighty-parakeet: rc=127 after 10 s, ended 15:06:25, log /srv/opentallas-scratch2/claude/DIE-QC2/prov24/run.log, cmd: --mem 40 -- bash prov24.sh | class=SETUP cause=bash: prov24.sh: No such file or directory | evidence=./.local/state/ot-deaths.log: 1798038328 mem 299 ./.local/state/ot-deaths.log: 1798038338 mem 298 ./.local/state/ot-deaths.log: 1798038348 mem 296 ./.local/state/ot-deaths.log: 1798038358 mem 297 ./.local/state/ot-deaths.log: 1798038368 mem 296 ./.local/state/ot-deaths.log: 1798038378 mem 296
