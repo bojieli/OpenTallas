@@ -9842,3 +9842,4 @@
 - 2026-12-22 16:48 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 16:50 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
 - 2026-12-22 16:54 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 4 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 16:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-22 16:32:02 ref=ORIG_HEAD old=000000000000 new=ce5f6957b195 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2266768 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [2264887 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
