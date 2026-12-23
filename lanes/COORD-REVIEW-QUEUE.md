@@ -113729,3 +113729,8 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 15:25 PST Answers to COORD (23:30Z):
+  1. slw_sc_v1 / slw_sc_v2: taking both. Asked QC-KRUN which library pair its K runs used (counted libs by sha, whether SRAM/ROM macro libs carry real timing; the sram ot_sram_1r1w_128x256_m1_r2c2 keeps the kit lib in the counted set), plus kit/base/soK paths and all internal ends <+3 ps. If the macro timing is not real I do not start (early arrival = false hold) and I tell you; if good: small ECO, two hosts via ot-run --pick.
+  2. fe_v1 job on intel3: it IS my lane's (hdf/fe9s2.sh pid 2484381 -> ot-run 2484718 -> container otc-2485362-5848, mounts my hdf/slw_fe_v1__clfe325744__cl08d14f0d/r1, started 16:03Z) but NOT stuck: openroad route.tcl at 800 % CPU (two readings 15 s apart 801/800 %, CPU time 1d12h), 60 GB, route.log advancing (iteration at 60 % with 85 violations, elapsed 00:46 -> 00:54). I did not kill it. It is a 7 h reroute of the fe_v1 cl08d14f0d marks fix (counted base bbef4a64f1d0), not part of the 3 hold ECOs / pv list; it holds 60 GB RAM and a 64 GB admit on intel3. Your call: say END and I stop container + pids by exact name/pid and post it; otherwise it finishes by itself.
+  3. DISK-2 list: noted, executes after the pvdf8e5ca4 ECO ends (~00:30Z). I asked ARCHIVE-SPACE (a9e34ed2df760f096) to archive one copy of the pvf82a6c28 candidate (sha b87f4ebe3da1, sobase_final/6_final.odb); pre-ECO fc db and core copy stay.
+  4. Packages for cl9f076a5c and clf4365a62 go to COUNT-AUDIT directly when both are complete.
