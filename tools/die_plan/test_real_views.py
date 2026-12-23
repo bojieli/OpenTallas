@@ -256,3 +256,28 @@ def test_report_count_aligned_landed_is_info(tmp_path, capsys):
     (tmp_path / "die_sta_related.json").write_text(json.dumps(rec))
     V.report(tmp_path)
     assert {x["status"] for x in json.loads((tmp_path / "hold_report.json").read_text())} == {"FAIL"}
+
+
+def test_plan_die_reads_the_dict_form_of_the_die_field_without_a_die_plan_path():
+    """plan_vt2_d.json: plan['die'] = {'name', 'label'} and the file sits in real4/ (no die_plan path component): the die was None and the store was never read"""
+    assert V.plan_die("/x/real4/plan_vt2_d.json", {"die": {"name": "s81_head", "label": "x"}}) == "s81_head"
+    assert V.plan_die("/x/real4/p.json", {"die": "s81_head"}) == "s81_head"
+    assert V.plan_die("/x/physical/die_plan/dz/p.json", {"die": {"label": "x"}}) == "dz"
+    assert V.plan_die("/x/real4/p.json", {"die": {"label": "x"}}) is None
+
+
+def test_main_reads_the_store_for_a_plan_whose_die_field_is_a_dict(tmp_path, monkeypatch):
+    """real plan form (die dict, plan outside physical/die_plan): the signed type is REAL, the unsigned one stays CONTRACT with its reason"""
+    monkeypatch.setattr(G, "type_pins", lambda P, t: [("d", 0, "M5", 10.0, 0.0, "S")])
+    kit = {"corners": {"TT": dict(lat_min_ps=50.0, lat_max_ps=260.0), "FF": dict(lat_min_ps=40.0, lat_max_ps=200.0)}}
+    el = lambda verdict: dict(verdict=verdict, kit=kit, pins={"d[0]": ["M5", 10.0, 0.3]}, record="h:/x/signoff.json")
+    raw = _plan(early=False)
+    raw["die"] = dict(raw.get("die") or {}, name="dz", label="test die")      # the die dict also carries outline_um
+    (tmp_path / "real4").mkdir()
+    (tmp_path / "real4" / "plan_vt2_d.json").write_text(json.dumps(raw))
+    store = tmp_path / "store"; store.mkdir()
+    (store / "digest_dz.json").write_text(json.dumps({"elements": {"fa": el("LOCAL_PASS_NEEDS_PARENT"), "fb": el("NOT SIGNED")}}))
+    assert V.main([str(tmp_path / "real4" / "plan_vt2_d.json"), "--out", str(tmp_path / "rv"), "--store", str(store)]) == 0
+    rep = json.loads((tmp_path / "rv" / "real_views.json").read_text())
+    assert rep["die"] == "dz" and rep["types"]["fa"]["status"] == "REAL"
+    assert rep["types"]["fb"]["status"] == "CONTRACT" and "NOT SIGNED" in rep["types"]["fb"]["reasons"][-1]
