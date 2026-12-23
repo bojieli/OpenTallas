@@ -100275,3 +100275,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:44 PST FLEET ALERT epyc8 scratch2 free 7 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 19:44 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:45 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:45 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 19:45 PST PLATEAU-ACT [PLATEAU-ACT -> S81-OVFSTOP-10; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): dsdv_slice_c1x_C__t6 epyc9 oth-ubuntu-4022420-1797903344: DRT DEAD (880 violations, best fell 4.7 % (< 5 %) over the last 10 iterations (11.1 h)), job 26.1 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t6_pinacc/gen/dsdv_slice_c1x_C__t6/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
