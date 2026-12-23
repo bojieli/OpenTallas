@@ -100451,3 +100451,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:39 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:39 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:40 PST FLEET epyc14 scratch2 free 94 GB (< 150): fleet floor alarm
+- 2026-12-22 20:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798000802 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-22 20:40 PST URGENT: epyc8 scratch2 below 40 GB free
