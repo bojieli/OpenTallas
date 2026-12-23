@@ -28,6 +28,7 @@ class Net:
         self.vias = collections.defaultdict(list)        # (low layer, xbin) -> [(x, y)]
         self.rows = {}                                   # M12 stripes: y0 -> [(x0, y0, x1, y1)]
         self.top = collections.defaultdict(list)         # y centre of M12-M13 vias -> [x]
+        self.enc = {}                                    # (low layer, x, y) -> {layer: (half x, half y)} metal of that via (tech via boxes)
         self.n = 0
         self.centres = None
 
@@ -41,8 +42,10 @@ class Net:
         for b in range(x0 // BIN, x1 // BIN + 1):
             self.boxes[layer, b].append((x0, y0, x1, y1, self.n))
 
-    def via(self, name, x, y):
+    def via(self, name, x, y, enc=None):
         lo = VIA_LAYERS[name][0]
+        if enc:
+            self.enc[lo, x, y] = enc
         if lo == 12:
             self.top[y].append(x)
         else:
@@ -69,21 +72,33 @@ class Net:
         return False
 
 
+def enclosed(net, lo, x, y, layer, r):
+    """the metal of the via at (lo, x, y) on `layer` lies wholly inside rect r.  A via without recorded metal boxes (enc) is
+    judged by its centre point alone, as before; with them the check is the enclosure, not the point"""
+    e = net.enc.get((lo, x, y))
+    if not e or layer not in e:
+        return r[0] <= x <= r[2] and r[1] <= y <= r[3]
+    hx, hy = e[layer]
+    return r[0] <= x - hx and x + hx <= r[2] and r[1] <= y - hy and y + hy <= r[3]
+
+
 def reaches(net, pin):
-    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe"""
-    todo = [(8, x, y) for x, y in net.vias_in(7, pin)]
+    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe.  Every via on
+    the path must have its own metal (its boxes on both layers) wholly inside the shape it joins: the M7 pin rectangle for VIA78
+    and the die rectangle on each higher layer"""
+    todo = [(8, x, y, 7) for x, y in net.vias_in(7, pin) if enclosed(net, 7, x, y, 7, pin)]
     seen = set()
     while todo:
-        layer, x, y = todo.pop()
+        layer, x, y, lo = todo.pop()
         if layer == 12:
             if net.stripe_ok(x, y):
                 return True
             continue
         for b in net.at(layer, x, y):
-            if (layer, b[4]) in seen:
+            if (layer, b[4]) in seen or not enclosed(net, lo, x, y, layer, b[:4]):
                 continue
             seen.add((layer, b[4]))
-            todo += [(layer + 1, vx, vy) for vx, vy in net.vias_in(layer, b[:4])]
+            todo += [(layer + 1, vx, vy, layer) for vx, vy in net.vias_in(layer, b[:4]) if enclosed(net, layer, vx, vy, layer, b[:4])]
     return False
 
 
@@ -166,7 +181,12 @@ def run(env=os.environ):
                     v = s.getTechVia() or s.getBlockVia()
                     if v.getName() in VIA_LAYERS:
                         p = s.getViaXY()
-                        net.via(v.getName(), p[0], p[1])
+                        enc = {}
+                        for bx in (v.getBoxes() if hasattr(v, "getBoxes") else ()):
+                            ly = bx.getTechLayer()
+                            if ly is not None and ly.getName()[0] == "M":
+                                enc[int(ly.getName()[1:])] = (max(-bx.xMin(), bx.xMax()), max(-bx.yMin(), bx.yMax()))
+                        net.via(v.getName(), p[0], p[1], enc)
                 else:
                     lay = s.getTechLayer().getName()
                     if lay[0] == "M":
