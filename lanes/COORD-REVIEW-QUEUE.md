@@ -105181,3 +105181,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-23 03:24 PST 11:24Z lepw_mu box x526-553 y339-382 (C marker box, cell centres, 3_5_place_dp, measured): C(intel3) 4410 cells 756um2 util 0.65, 470 xf_ecol flops, 932 wire# bufs 248um2; D(epyc10) 4273 cells 933um2 util 0.80, 101 xf_ecol flops, 1783 wire# bufs 471um2. D moved the flops out but holds 1.9x the wire# buffers = NOT cleaner there; D passes only if wire# density is cured. C is not stopped yet. Need: padding/blockage on D wire# in that box before its route (D at CTS).
 - 2026-12-23 03:24 PST #866 head c94e498e4d5b04cbdcc7366fce68ec896774d96c main 11a306814a30 merge 2997077594b1: MERGE. truncated/empty/junk/flipped zst hidden, tmp removed, size cached (1 subprocess for 2 locates), 2 hash_on_archive calls pinned (3 mutants red). gaps: dc-error branch, key parts. #857 791e01ab6a66 real hd_ctl_e on epyc7: byte-equal sha 166625d761ec, 34.3->26.3 s; fuzz 0 diffs incl degenerate.
 - 2026-12-23 03:24 PST KIT GENERATED, ARM FROZEN [CLOSURE-SVC-LO] M-T1p on epyc7: FROZEN 521624 21f205d2e547 3c0029fa624e export MAX_ROUTING_LAYER = M11. Dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T1p/kit/gen/svc_lo_dsdv_svc_rs__t1. COUNT-AUDIT: write the row now; I remove the marker, rerun the guard and resume only after it.
+- 2026-12-23 03:25 PST KIT GENERATED, ARM FROZEN [CLOSURE-SVC-LO] M-T5p on epyc7: FROZEN 675565 00cf1de4c380 43f8ece5d4ca export MAX_ROUTING_LAYER = M11. Dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T5p/kit/gen/svc_lo_dsdv_svc_rs__t5. COUNT-AUDIT: write the row now; I remove the marker, rerun the guard and resume only after it.
+- 2026-12-23 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 145G; epyc14 99% 139G; epyc9100% 64G; epyc10 99% 86G; epyc7 99% 110G; intel3 98% 67G;
+# UNIT-FAIL 2026-12-23 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
