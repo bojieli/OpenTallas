@@ -5818,3 +5818,18 @@
 2026-12-22 16:05 qc provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
 2026-12-22 16:05 kv provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
 2026-12-22 16:05 hbm provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-22 17:05 ? records=1474 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 KV records=2 signed_off=0 routed=2 routed_drc=2 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 QC records=4 signed_off=0 routed=4 routed_drc=4 routed_timing=4 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 _ records=4 signed_off=0 routed=4 routed_drc=4 routed_timing=4 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 audit records=15 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 hbm records=108 signed_off=101 routed=101 routed_drc=101 routed_timing=101 routed_unverified=2 routed_by_signoff=2 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 qwen_compute records=890 signed_off=550 routed=784 routed_drc=707 routed_timing=640 routed_unverified=12 routed_by_signoff=108 signed_conflict=2 EXTRACTED
+2026-12-22 17:05 qwen_kvsys records=374 signed_off=156 routed=335 routed_drc=223 routed_timing=172 routed_unverified=0 routed_by_signoff=52 signed_conflict=2 EXTRACTED
+2026-12-22 17:05 s81 records=1070 signed_off=372 routed=834 routed_drc=610 routed_timing=421 routed_unverified=0 routed_by_signoff=29 signed_conflict=0 EXTRACTED
+2026-12-22 17:05 s81_head records=327 signed_off=210 routed=271 routed_drc=257 routed_timing=224 routed_unverified=0 routed_by_signoff=30 signed_conflict=1 EXTRACTED
+2026-12-22 17:05 s81 provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-22 17:05 head provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-22 17:05 qc provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-22 17:05 kv provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-22 17:05 hbm provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
