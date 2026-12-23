@@ -100373,3 +100373,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:12 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 20:12 PST trend: epyc10 scratch2 179267 MB (floor 50 GB), epyc14 scratch2 95505 MB (floor 150 GB).
 - 2026-12-22 20:13 PST DONE 20:13 hourly: 643 any / 498 current (+1 / +0 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-22 20:13 PST URGENT: epyc8 scratch2 below 40 GB free
