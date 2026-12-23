@@ -100055,3 +100055,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:45 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:45 PST SMELL [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t3 postplace_setup [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3/kit/gen/svc_lo_dsdv_svc_rs__t3/smell_review/postplace_setup-1222-1845PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-22 18:46 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 18:46 PST trend: epyc10 scratch2 131178 MB (floor 50 GB), epyc14 scratch2 95355 MB (floor 150 GB).
+- 2026-12-22 18:46 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 9 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
