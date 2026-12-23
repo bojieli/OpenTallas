@@ -21,3 +21,4 @@
 - 2026-12-23 00:35 PST #826 recheck head a636ae0ad1a4 main d8d91d6ad2bd merge 9bdc5bc810b2: MERGE. verify pin-edge over and inclusivity mutants red; stage-to-stage over line alone still green, test supplied. unplaced_detail write untested.
 - 2026-12-23 00:37 PST #826 head c3ce63eebdaa main d8d91d6ad2bd merge ee8718cd51e3: MERGE. test-only delta, stage-to-stage over mutant red.
 - 2026-12-23 00:43 PST #827 head f2f27523230f main f4dd972f2d23 merge fb8276618d12: MERGE. test-only; CHECK_ONLY filter and M3 pin window mutants red. old gate(M3) assertion dropped.
+- 2026-12-23 00:45 PST #832 head 0a12301a5f83 main a26c271c904d (ff): MERGE. test-only; gate drops M3 mutant red. Free now; asking PR-REVIEW for part of #828.

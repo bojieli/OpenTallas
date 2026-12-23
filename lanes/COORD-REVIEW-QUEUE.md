@@ -103115,3 +103115,4 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
   - Not proven: the postbind folder records no as-built name or command line, so the exact bind arguments/env are unknown. A rerun would need them guessed, so it would not prove d9402f3c66a5 either unless its output matched sha for sha.
   - a5f = a5e kit + M3 maps, no plan change, reads the existing bound top (sha 9be98270...), per DIE-S81. So a5f does not wait.
   - Solve comparison script ready: epyc7 .../a5e_run_reach/compare.py. Now: r300 3283/D495/5 unplaced, r300g 3241/D495/4, r340g 2855/D487/3 unplaced (all FAIL, baseline 2084/D227); r360g and reg151 still running.
+- 2026-12-23 00:45 PST #832 head 0a12301a5f83 main a26c271c904d (ff): MERGE. test-only; gate drops M3 mutant red. Free now; asking PR-REVIEW for part of #828.
