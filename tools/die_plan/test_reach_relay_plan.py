@@ -57,11 +57,12 @@ def test_short_edges_untouched():
     assert RP.start_relays(_P(), pv, regions) == [] and pv == before and regions["st:b1"]["pad"] == 0
 
 
+# pins sit inside the 10 x 500 outline (a placed pin rectangle must not poke out, #585); to_die shifts them back to die x=0, y=0..462
 def _lc_plan(relays=None, group=True, clk_relay_xy=None):
-    pins = {"s": [dict(name="cland_up_ready", dir="out", kind="ctl", epoch=False, layer="M4", xy_um=[0.0, 0.0]),
-                  dict(name="fclk_out_cland_up", dir="out", kind="clock", epoch=False, layer="M4", xy_um=[0.0, 2.0])],
-            "d": [dict(name="cland_dn_ready_0", dir="in", kind="ctl", epoch=False, layer="M4", xy_um=[0.0, 460.0]),
-                  dict(name="fclk_in_cland_dn_0", dir="in", kind="clock", epoch=False, layer="M4", xy_um=[0.0, 462.0])]}
+    pins = {"s": [dict(name="cland_up_ready", dir="out", kind="ctl", epoch=False, layer="M4", xy_um=[5.0, 10.0]),
+                  dict(name="fclk_out_cland_up", dir="out", kind="clock", epoch=False, layer="M4", xy_um=[5.0, 12.0])],
+            "d": [dict(name="cland_dn_ready_0", dir="in", kind="ctl", epoch=False, layer="M4", xy_um=[5.0, 470.0]),
+                  dict(name="fclk_in_cland_dn_0", dir="in", kind="clock", epoch=False, layer="M4", xy_um=[5.0, 472.0])]}
     types = {tn: dict(outline_um=[10.0, 500.0], clock=dict(landing_contract=dict(pins=ps),
                                                             edge_clocks=[dict(port="fclk_in_cland_dn_0")]))
              for tn, ps in pins.items()}
@@ -78,7 +79,7 @@ def _lc_plan(relays=None, group=True, clk_relay_xy=None):
                 ed["relay_group"] = "cland_mon__s"
     net = dict(edges=edges, root_observer=dict(part="s", module="m", fault_port="f", ready_port="r"))
     return SimpleNamespace(types=types, parts={"s": dict(type="s"), "d": dict(type="d")}, layers={"M4": {}},
-                           clock=dict(landing_network=net), to_die=lambda pn, xy: (xy[0], xy[1]))
+                           clock=dict(landing_network=net), to_die=lambda pn, xy: (xy[0] - 5.0, xy[1] - 10.0))
 
 
 def test_monitor_bundle_relay_segments_checked():
@@ -168,7 +169,7 @@ def _mon_plan(dy=900.0, clock=True):
         t["outline_um"] = [10.0, 2000.0]
     for tn, y in (("d", dy),):
         for p in P.types[tn]["clock"]["landing_contract"]["pins"]:
-            p["xy_um"] = [0.0, y + (2.0 if p["kind"] == "clock" else 0.0)]
+            p["xy_um"] = [5.0, y + 10.0 + (2.0 if p["kind"] == "clock" else 0.0)]      # local; to_die puts it at x = 0, y
     if not clock:
         P.clock["landing_network"]["edges"] = [e for e in P.clock["landing_network"]["edges"] if e["kind"] != "clock"]
         for t in P.types.values():
