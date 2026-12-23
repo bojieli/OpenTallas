@@ -242,3 +242,100 @@ def test_mini_plan_validates_in_the_plan_schema(tmp_path):
     m.write_text(json.dumps(B.mini(r, r["bridges"][1]["part"])))
     q = subprocess.run([sys.executable, str(H / "schema.py"), "validate", str(m)], capture_output=True, text=True)
     assert q.returncode == 0, (q.stdout + q.stderr)[-2000:]
+
+
+# ------------------------------------------------------------------------------------------------ stagger (12-23)
+def seam_plan():
+    """plan() with a's `up` window moved to start where its `dn` window ends: the two ribbons (opposite flow, sheared
+    604.8 um) touch along a seam; b's two windows keep their 43 um gap."""
+    p = plan()
+    for b in p["partition_types"]["phy_t"]["buses"]:
+        if b["name"] == "a_up":
+            b["window_um"] = [40 * G, 40 * G + WIN]
+    for b in p["partition_types"]["a_t"]["buses"]:
+        if b["name"] == "up":
+            b["window_um"] = [30 * G, 30 * G + WIN]
+    for q in p["ports"]:
+        if q["id"] == "up_a":
+            q["window_um"] = [40 * G, 40 * G + WIN]
+    return p
+
+
+def srows(**kw):
+    p = seam_plan()
+    r = B.rows(p, "phy", strip_h=STRIP, shifts=SH, **kw)
+    return r, B.check(r, 31, p["latency"]["lanes"])
+
+
+def _gap(r, part):
+    b = [b for b in r["bridges"] if b["part"] == part][0]
+    return {(x[0], x[1]): x[2] for x in B.seam_gaps(r["partition_types"][b["type"]])}
+
+
+def test_stagger_zero_is_the_first_release_bit_for_bit():
+    r0, _ = srows()
+    r1, _ = srows(stagger=0.0, stagger_in={"phy_br_a"})
+    assert json.dumps(r0, sort_keys=True) == json.dumps(r1, sort_keys=True)
+    assert _gap(r0, "phy_br_a")[("ft0", "ft1")] < B.SEAM_UM            # the seam is there to begin with
+
+
+def test_stagger_opens_the_seam_and_keeps_hops_depth_and_bits():
+    r0, e0 = srows()
+    r1, e1 = srows(stagger=40.0)
+    assert e0 == [] and e1 == []
+    assert 39.0 <= _gap(r1, "phy_br_a")[("ft0", "ft1")] <= 41.0       # the clear gap asked for, not the shift
+    assert _gap(r1, "phy_br_b")[("ft0", "ft1")] == _gap(r0, "phy_br_b")[("ft0", "ft1")]   # no seam: untouched
+    for b0, b1 in zip(r0["bridges"], r1["bridges"]):
+        for s0, s1 in zip(b0["slots"], b1["slots"]):
+            assert s1["stations"] == s0["stations"] and s1["hop_um"] == s0["hop_um"]
+            assert s1["worst_bit_hop_um"] <= REACH_OK and abs(s1["worst_bit_hop_um"] - s0["worst_bit_hop_um"]) < 0.5
+    assert r1["latency_delta"] == r0["latency_delta"] and r1["reset_min_cycles"] == r0["reset_min_cycles"]
+    moved = {s["slot"]: s["stagger_um"] for s in r1["bridges"][0]["slots"] if "stagger_um" in s}
+    assert set(moved) == {"ft0", "ft1"} and moved["ft0"][0] < 0 < moved["ft1"][0]      # left west, right east
+    # every end hop keeps its Manhattan length: along * sign(along) + across * sign(flow) sum to zero
+    for s in r1["bridges"][0]["slots"]:
+        if "stagger_um" in s:
+            da, dc = s["stagger_um"]
+            sa = 1 if s["along_um"] > 0 else -1
+            sy = 1 if s["dir"] == "up" else -1
+            assert abs(sa * da + sy * dc) < 1e-6
+
+
+REACH_OK = B.REACH
+
+
+def test_stagger_in_names_the_bridges_and_other_rows_stay():
+    r0, _ = srows()
+    r1, e = srows(stagger=40.0, stagger_in={"phy_br_b"})
+    assert e == []
+    assert _gap(r1, "phy_br_a")[("ft0", "ft1")] == _gap(r0, "phy_br_a")[("ft0", "ft1")]   # a is not in the list
+    assert r1["bridges"][0] == r0["bridges"][0]                                          # a's rows unchanged
+
+
+def test_rule7_a_seam_left_open_is_refused():
+    r, e = srows(stagger=40.0)
+    assert e == []
+    r0, _ = srows()
+    bad = copy.deepcopy(r)
+    bad["partition_types"] = r0["partition_types"]                    # the generator "forgot" to move the stations
+    errs = B.check(bad, 31, plan()["latency"]["lanes"])
+    assert any("rule 7" in x and "seam" in x for x in errs), errs
+    # a moved slot that does not reach the declared gap is refused as well
+    r2, _ = srows(stagger=10.0)
+    r2["args"]["stagger_um"] = 40.0
+    assert any("rule 7" in x for x in B.check(r2, 31, plan()["latency"]["lanes"]))
+
+
+def test_stagger_cli_flags_and_recipe_fields(tmp_path):
+    pf = tmp_path / "plan.json"
+    pf.write_text(json.dumps(seam_plan()))
+    out = tmp_path / "rows.json"
+    cp = subprocess.run([sys.executable, str(H / "phy_bridge.py"), "rows", str(pf), "--hard", "phy", "--strip-h", str(STRIP),
+                         "--shift", "a=604.8,b=1209.6", "--stagger", "40", "--stagger-in", "phy_br_a", "--out", str(out)],
+                        capture_output=True, text=True)
+    assert cp.returncode == 0, cp.stdout + cp.stderr
+    r = json.loads(out.read_text())
+    rc = {b["part"]: b["recipe"] for b in r["bridges"]}
+    assert "dense_hop_wires_per_um" in rc["phy_br_a"] and "dense_hop_wires_per_um" not in rc["phy_br_b"]
+    assert r["args"]["stagger_um"] == 40.0 and r["args"]["stagger_in"] == ["phy_br_a"]
+    assert "dense-hop" in cp.stdout

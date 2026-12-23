@@ -11,7 +11,8 @@ hands the new lane depth to the compiler.  What this tool adds is the ROWS (no p
 into a strip) and the CONTRACT those rows must keep.
 
     phy_bridge.py rows  PLAN.json --hard phy_hbm [--strip-h 432] [--shift svc_2=604.8,svc_4=1209.6 ...]
-                        [--hard-shift 1209.6] [--hop-um 380] [--no-merge] --out ROWS.json [--tsv SITES.tsv]
+                        [--hard-shift 1209.6] [--hop-um 380] [--no-merge] [--stagger GAP [--stagger-in PART,..]]
+                        --out ROWS.json [--tsv SITES.tsv]
     phy_bridge.py check ROWS.json [--proven-depth 31]            contract of the rows; exit 1 on a violation
     phy_bridge.py apply PLAN.json ROWS.json OUT.json             the plan with the bridges (types, partitions, ports, lanes)
     phy_bridge.py mini  ROWS.json BRIDGE --out MINI.json         a stand-alone plan of ONE bridge (die IO on both faces):
@@ -31,6 +32,14 @@ Station 0 is the in-face register (the kit places it at the pin, face_flops.tcl)
 sites (bit_sites_um) on a SHEARED ROW BANK: bit i of station j sits at its in pin + j/k of (along, across).  Every bit
 of every hop then travels path / k, the ribbons of two ports with the same shift never cross, and the bits keep the
 pin order (no fan-in to a compact bank and back).
+Stagger (--stagger GAP, 12-23).  Two ports that flow in OPPOSITE directions across the gap (hard -> partner and partner ->
+hard) with the same shear lie side by side with their pin windows touching, so their sheared ribbons touch along a SEAM
+and every station and hop buffer cloud of the one meets that of the other (the 8_12 bridge: ft3 | ft4 at x = 2358.7 um,
+station 2, 1855 markers in one 12 x 15 um box, global-route overflow 466).  --stagger opens GAP um of clear distance at
+each such seam: the left ribbon's internal stations move west and its right neighbour's east by GAP/2/(1+|along|/across)
+each and, so that no hop gets longer, across by the same amount the other way (sign(along)*d_along + sign(flow)*d_across
+= 0: every end hop keeps its Manhattan length; the pin rows do not move).  Station count, bit order and hop sum are the
+unstaggered ones; rule 7 of check proves the gap.  Without the option the rows are those of the first release, bit for bit.
 Bridges whose spans along the face overlap are merged into one partition (a partition must touch both faces, so they
 cannot be stacked); --no-merge refuses instead.
 
@@ -45,6 +54,8 @@ Contract (check; the same list is in tools/die_plan/PHY_BRIDGE.md):
      run_ctrl_pcr_transport.sh runs the real controller against the real PHY controller up to 31 / 31).
   6. reset: data registers are reset-less and are flushed by the producer; reset must be held for more cycles than the
      deepest lane (rows.reset_min_cycles) before either end is released.
+  7. seam (rows made with --stagger): counter-flowing sheared ribbons of a staggered bridge are not closer than SEAM_UM
+     (20 um), and a moved pair is not closer than 0.9 x the stagger.
 """
 import argparse
 import hashlib
@@ -62,6 +73,7 @@ GRID = 8.64                  # die lattice (schema.GRID_UM)
 SITE_X, ROW_Y = 0.054, 0.27  # ASAP7 site
 CELL = (1.404, 0.27)         # station bit cell envelope (the bit_site_cell_um of every S81 slot)
 REACH = 405.0                # schema.SIGNAL_REACH_UM
+SEAM_UM = 20.0               # counter-flowing ribbons whose edges lie closer than this (at mid gap) MEET at a seam
 OPP = dict(N="S", S="N", E="W", W="E")
 EPS = 1e-6
 
@@ -134,13 +146,15 @@ def snap(v, g, up=False):
     return round(k * g, 6)
 
 
-def bit_sites(width, in_lo, in_hi, order, along, across, k, in_at, sgn_across, vertical_gap, origin, outline=None):
+def bit_sites(width, in_lo, in_hi, order, along, across, k, in_at, sgn_across, vertical_gap, origin, outline=None,
+              shift=(0.0, 0.0)):
     """Sheared row bank of one slot.  Returns (regs, sites, worst):
     regs   k station points in the TYPE frame (station 0 = the in pin row, then the centre of each internal bank);
     sites  k - 1 stages (stations 1 .. k-1) of width + 1 cell lower-left points (payload bits, then the epoch);
     worst  the longest hop of any bit (in pin -> station 1 -> ... -> station k-1 -> out pin), centre to centre.
     `origin` is the bridge's lower-left corner in the die frame.  Bits that share one cell width along the face are
     stacked across it (rows of a vertical gap, columns of a horizontal one), so no two bits of a stage share a site.
+    `shift` = (along, across) die-frame displacement of every INTERNAL station (the pin rows stay): the stagger of rows().
     A stage whose end cell would cross the bridge's `outline` (a pin window that starts at the outline's edge: the cell
     is wider than half a pin pitch) is moved as a whole, by less than one cell, back inside."""
     n = width + 1
@@ -156,6 +170,8 @@ def bit_sites(width, in_lo, in_hi, order, along, across, k, in_at, sgn_across, v
             a = pin + f * along                                      # along the face, die frame
             c = in_at + sgn_across * f * across                      # across the gap, die frame
             if 0 < j < k:                                            # an internal station: a legal site
+                a += shift[0]
+                c += shift[1]
                 c += (i % stack - (stack - 1) / 2.0) * step
                 x, y = (a, c) if vertical_gap else (c, a)
                 x = snap(x - origin[0] - CELL[0] / 2.0, SITE_X)
@@ -185,6 +201,45 @@ def bit_sites(width, in_lo, in_hi, order, along, across, k, in_at, sgn_across, v
     return regs, sites, worst
 
 
+def _interp(xs, ys, x):
+    for (x0, y0), (x1, y1) in zip(zip(xs, ys), zip(xs[1:], ys[1:])):
+        if x0 - EPS <= x <= x1 + EPS:
+            return y0 if x1 - x0 < EPS else y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    raise ValueError(x)
+
+
+def seam_gaps(t):
+    """[(slot, slot, gap_um)] of the counter-flowing slot pairs of a bridge TYPE that have internal stations: the least
+    clear distance between the two ribbons' edges (bit centres, cell width added) over the y span both cover between
+    their first and last internal station.  Negative = the ribbons overlap.  Vertical gaps (N / S faces) only."""
+    prof = {}
+    for s in t["ft_slots"]:
+        st = s.get("bit_sites_um") or []
+        if s["in_face"] not in "NS" or len(st) < 2:
+            continue
+        pts = sorted((sum(p[1] for p in g) / len(g) + CELL[1] / 2, min(p[0] for p in g),
+                      max(p[0] for p in g) + CELL[0]) for g in st)
+        prof[s["name"]] = (s["in_face"], [q[0] for q in pts], [q[1] for q in pts], [q[2] for q in pts])
+    out = []
+    names = sorted(prof)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            fa, ya, la, ha = prof[a]
+            fb, yb, lb, hb = prof[b]
+            if fa == fb:
+                continue
+            y0, y1 = max(ya[0], yb[0]), min(ya[-1], yb[-1])
+            if y1 - y0 < EPS:
+                continue
+            gap = 1e18
+            for m in range(9):
+                y = y0 + (y1 - y0) * m / 8.0
+                al, ah, bl, bh = _interp(ya, la, y), _interp(ya, ha, y), _interp(yb, lb, y), _interp(yb, hb, y)
+                gap = min(gap, (bl - ah) if bl >= al else (al - bh))
+            out.append((a, b, r3(gap)))
+    return out
+
+
 def plan_parts(raw):
     return {p["name"]: p for p in raw["partitions"]}
 
@@ -193,9 +248,38 @@ def lane_of(raw):
     return {pid: ln["id"] for ln in raw.get("lanes", []) for pid in ln["ports"]}
 
 
+def seam_shifts(cs, c_lo, c_hi, gap):
+    """Stagger of the ports of ONE bridge: {id(c): (along, across)} die-frame displacement of the internal stations.
+    Two ports that flow in OPPOSITE directions across the gap and whose sheared ribbons touch (edge to edge closer than
+    SEAM_UM at mid gap) MEET along a seam; `gap` um of clear distance is opened between them, half by each (the left
+    one moves west, the right one east).  The across component keeps every end hop's Manhattan length:
+    sign(along) * d_along + sign(flow across) * d_across = 0, so no hop gets longer than in the unstaggered rows.
+    A shear of |along| / across moves a ribbon's edge at a fixed y by d_along * (1 + |along| / across), so the
+    displacement of one slot is gap / 2 / (1 + |along| / across): a few um for the S81 PHY shear."""
+    ym = (c_lo + c_hi) / 2.0
+    items = []
+    for c in cs:
+        f = (ym - c["src"]["at"]) * c["sgn"] / c["across"]
+        items.append((c["src"]["lo"] + f * c["along"], c["src"]["hi"] + f * c["along"], c))
+    items.sort(key=lambda it: (it[0], it[2]["port"]["id"]))
+    d = {id(c): 0.0 for c in cs}
+    for (l0, h0, c0), (l1, h1, c1) in zip(items, items[1:]):
+        if c0["sgn"] != c1["sgn"] and abs(c0["along"]) > EPS and abs(c1["along"]) > EPS and l1 - h0 < SEAM_UM:
+            d[id(c0)] -= gap / 2.0 / (1.0 + abs(c0["along"]) / c0["across"])
+            d[id(c1)] += gap / 2.0 / (1.0 + abs(c1["along"]) / c1["across"])
+    out = {}
+    for c in cs:
+        da = d[id(c)]
+        sa = 1.0 if c["along"] > 0 else -1.0
+        out[id(c)] = (da, -sa * c["sgn"] * da)
+    return out
+
+
 def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, merge=True, prefix="phy_br",
-         type_prefix="phy_bridge", only=None, base=None):
-    """The bridge rows of every port between `hard` and a partner whose pin window no longer meets it."""
+         type_prefix="phy_bridge", only=None, base=None, stagger=0.0, stagger_in=None):
+    """The bridge rows of every port between `hard` and a partner whose pin window no longer meets it.
+    stagger = clear gap (um) opened at every seam between counter-flowing sheared ribbons (see seam_shifts), in the bridges
+    named by stagger_in (None = all); 0 = the rows of the first release, bit for bit."""
     if not 0 < hop_um <= REACH:
         raise BridgeError(f"hop-um {hop_um:g} must be in (0, {REACH:g}]")
     parts = plan_parts(raw)
@@ -277,7 +361,9 @@ def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, mer
             merged.append(dict(gap=g["gap"], partners=list(g["partners"]), ports=list(g["ports"]), lo=lo, hi=hi))
     out = dict(schema=SCHEMA, hard=hard, base_plan=base,
                args=dict(strip_h=strip_h, shifts={k: list(v) for k, v in (shifts or {}).items()},
-                         hard_shift=hard_shift, hop_um=hop_um, merge=merge),
+                         hard_shift=hard_shift, hop_um=hop_um, merge=merge,
+                         **(dict(stagger_um=stagger, stagger_in=sorted(stagger_in) if stagger_in else None)
+                            if stagger else {})),
                bridges=[], partition_types={}, partitions=[], ports_replace={}, lanes_patch={}, latency_delta={})
     lane_ports = {ln["id"]: list(ln["ports"]) for ln in raw.get("lanes", [])}
     used_names = set(parts) | set(raw["partition_types"])
@@ -292,6 +378,8 @@ def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, mer
         origin = (g["lo"], c_lo) if vertical else (c_lo, g["lo"])
         outline = (g["hi"] - g["lo"], c_hi - c_lo) if vertical else (c_hi - c_lo, g["hi"] - g["lo"])
         slots, brow = [], []
+        stag = seam_shifts(g["ports"], c_lo, c_hi, stagger) if stagger and (not stagger_in or pname in stagger_in) \
+            else {}
         for si, c in enumerate(sorted(g["ports"], key=lambda c: (c["src"]["lo"] if c["down"] else c["dst"]["lo"],
                                                                c["port"]["id"]))):
             port, s, d = c["port"], c["src"], c["dst"]
@@ -299,7 +387,8 @@ def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, mer
             k = c["stations"]
             off = g["lo"]
             regs, sites, worst = bit_sites(port["width"], s["lo"], s["hi"], s["order"], c["along"], c["across"], k,
-                                           s["at"], c["sgn"], vertical, origin, outline)
+                                           s["at"], c["sgn"], vertical, origin, outline,
+                                           stag.get(id(c), (0.0, 0.0)))
             in_face, out_face = OPP[s["face"]], OPP[d["face"]]       # the bridge's faces (R0) meet the ends' faces
             slot = dict(name=name, in_face=in_face, out_face=out_face, width=port["width"], stations=k,
                         in_window_um=[r3(s["lo"] - off), r3(s["hi"] - off)],
@@ -339,7 +428,8 @@ def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, mer
                              dir="down" if c["down"] else "up", width=port["width"], stations=k,
                              along_um=r3(c["along"]), across_um=r3(c["across"]), path_um=r3(c["path"]),
                              hop_um=r3(c["path"] / k), worst_bit_hop_um=r3(worst),
-                             in_die_um=[r3(s["lo"]), r3(s["hi"])], out_die_um=[r3(d["lo"]), r3(d["hi"])]))
+                             in_die_um=[r3(s["lo"]), r3(s["hi"])], out_die_um=[r3(d["lo"]), r3(d["hi"])],
+                             **(dict(stagger_um=[r3(v) for v in stag[id(c)]]) if any(stag.get(id(c), ())) else {})))
         bits = sum(s["width"] + 1 for s in slots)
         flops = sum((s["width"] + 1) * s["stations"] for s in slots)
         area = outline[0] * outline[1]
@@ -353,7 +443,9 @@ def rows(raw, hard, strip_h=None, shifts=None, hard_shift=0.0, hop_um=380.0, mer
         out["partitions"].append(dict(name=pname, type=tname, origin_um=[r3(origin[0]), r3(origin[1])], orient="R0"))
         out["bridges"].append(dict(part=pname, type=tname, partners=g["partners"], origin_um=[r3(origin[0]), r3(origin[1])],
                                    outline_um=[r3(outline[0]), r3(outline[1])], slots=brow, bits=bits, flops=flops,
-                                   area_um2=r3(area), recipe=recipe(outline, slots, brow, vertical)))
+                                   area_um2=r3(area), recipe=recipe(outline, slots, brow, vertical),
+                                   **(dict(seam_gaps_um=[list(x) for x in seam_gaps(t) if x[2] < 100.0])
+                                      if any("stagger_um" in b for b in brow) else {})))
     out["reset_min_cycles"] = 0
     return out
 
@@ -403,7 +495,22 @@ def recipe(outline, slots, brow, vertical):
     taps_grid = math.ceil(w / TAP_PITCH) * math.ceil(h / TAP_PITCH)
     taps = max(taps_grid, math.ceil(flops / TAP_SINKS))
     hop = max((b["worst_bit_hop_um"] for b in brow), default=0.0)
-    return dict(outline_um=[r3(w), r3(h)], area_mm2=round(area / 1e6, 4), station_flops=flops,
+    extra = {}
+    if any("stagger_um" in b for b in brow):
+        # a staggered bridge: the densest single hop (the end hop that gives the stagger back) and the ribbons' clearance
+        dense = 0.0
+        for s, b in zip(slots, brow):
+            win = s["in_window_um"][1] - s["in_window_um"][0]
+            pts = [s["regs_um"][0]] + [list(p) for p in s["regs_um"][1:]]
+            end = [s["out_window_um"][0] + (s["out_window_um"][1] - s["out_window_um"][0]) / 2.0,
+                   0.0 if s["out_face"] == "S" else h]
+            pts = pts + [end]
+            for p, q in zip(pts, pts[1:]):
+                dy, dx = (abs(q[1] - p[1]), abs(q[0] - p[0])) if vertical else (abs(q[0] - p[0]), abs(q[1] - p[1]))
+                dense = max(dense, (s["width"] + 1) / win * dx / max(dy, 1e-9))
+        extra = dict(dense_hop_wires_per_um=round(dense, 2), congestion_est_dense_hop_m4_m7=round(dense / cap7, 3),
+                     stagger_um=sorted({tuple(b["stagger_um"]) for b in brow if "stagger_um" in b}))
+    return dict(extra, outline_um=[r3(w), r3(h)], area_mm2=round(area / 1e6, 4), station_flops=flops,
                 cells_est=int(flops * 1.25), cells_note="flops + 25 % clock / hold / reset buffers (ESTIMATE)",
                 density_est=round(flops * 1.25 * DFF_UM2 / area, 5),
                 along_demand_wires_per_um=round(peak, 2),
@@ -467,6 +574,15 @@ def check(rows_, proven_depth=31, base_latency=None):
                 deepest = max(deepest, d)
                 if d > proven_depth:
                     errs.append(f"lane {b['lane']}: rule 5: {d} cycles with the bridge > the proven depth {proven_depth}")
+        stg = (rows_.get("args") or {}).get("stagger_um") or 0.0
+        sin = (rows_.get("args") or {}).get("stagger_in")
+        if stg and (not sin or br["part"] in sin):
+            sheared = {b["slot"] for b in br["slots"] if abs(b["along_um"]) > EPS}
+            moved = {b["slot"] for b in br["slots"] if "stagger_um" in b}
+            for a_, b_, gap in seam_gaps(t):
+                if a_ in sheared and b_ in sheared and (gap < SEAM_UM or (gap < 0.9 * stg and {a_, b_} & moved)):
+                    errs.append(f"{br['type']}: rule 7: slots {a_} and {b_} flow in opposite directions and their sheared "
+                                f"ribbons are {gap:.1f} um apart (seam; the stagger {stg:g} um must open it)")
         for (partner, dr), ks in sorted(depth.items()):
             if len(ks) > 1:
                 errs.append(f"{br['type']}: rule 1: {partner} {dr} ports have unequal depths {sorted(ks)}")
@@ -773,6 +889,9 @@ def main(argv=None):
     a.add_argument("--hop-um", type=float, default=380.0)
     a.add_argument("--no-merge", action="store_true")
     a.add_argument("--only", help="comma separated partner partitions")
+    a.add_argument("--stagger", type=float, default=0.0,
+                   help="um of clear gap opened at every seam of counter-flowing sheared ribbons (0 = off)")
+    a.add_argument("--stagger-in", help="comma separated bridge partitions the stagger applies to (default all)")
     a.add_argument("--prefix", default="phy_br")
     a.add_argument("--type-prefix", default="phy_bridge")
     a.add_argument("--out", required=True)
@@ -801,7 +920,8 @@ def main(argv=None):
             raw = json.loads(Path(g.plan).read_text())
             r = rows(raw, g.hard, strip_h=g.strip_h, shifts=_shifts(g.shift), hard_shift=g.hard_shift, hop_um=g.hop_um,
                      merge=not g.no_merge, prefix=g.prefix, type_prefix=g.type_prefix,
-                     only=set(g.only.split(",")) if g.only else None,
+                     only=set(g.only.split(",")) if g.only else None, stagger=g.stagger,
+                     stagger_in=set(g.stagger_in.split(",")) if g.stagger_in else None,
                      base=dict(path=str(g.plan), sha12=sha12(g.plan)))
             errs = check(r, g.proven_depth, (raw.get("latency") or {}).get("lanes"))
             Path(g.out).write_text(json.dumps(r, separators=(",", ":")) + "\n")
@@ -812,7 +932,9 @@ def main(argv=None):
                 print(f"BRIDGE {b['part']} type {b['type']} origin {b['origin_um']} outline {b['outline_um']} slots "
                       f"{len(b['slots'])} bits {b['bits']} flops {b['flops']} density {rc['density_est']} "
                       f"demand {rc['along_demand_wires_per_um']}/um cap {rc['along_capacity_m4_m7_per_um']}/"
-                      f"{rc['along_capacity_to_m11_per_um']} taps {rc['clock_taps']} worst hop {rc['worst_bit_hop_um']}")
+                      f"{rc['along_capacity_to_m11_per_um']} taps {rc['clock_taps']} worst hop {rc['worst_bit_hop_um']}"
+                      + (f" dense-hop {rc['dense_hop_wires_per_um']}/um ({rc['congestion_est_dense_hop_m4_m7']:.3f} of "
+                         f"M4-M7) seams {b['seam_gaps_um']}" if "dense_hop_wires_per_um" in rc else ""))
                 for s in b["slots"]:
                     print(f"  {s['slot']} {s['port']} {s['dir']} {s['width']} b along {s['along_um']:+.1f} across "
                           f"{s['across_um']:.1f} stations {s['stations']} hop {s['worst_bit_hop_um']:.1f}")
