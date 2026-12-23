@@ -100741,3 +100741,4 @@ intel3: ot-disk-autoprune.service
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 22:02 PST epyc13 canary 256 MB dsync: 5.363979877 s
 - 2026-12-22 22:02 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 22:03 PST URGENT: epyc8 scratch2 below 40 GB free
