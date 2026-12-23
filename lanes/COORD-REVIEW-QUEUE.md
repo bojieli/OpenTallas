@@ -100476,3 +100476,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-22 20:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-22 20:50 PST ALERT NO-PROGRESS s81: 9 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last 01:56 private_specs/CLOSURE-SVC-LO/s81_svc_lo_dsdv_svc_rs__t2_1222015615); 195 hold(s): 0 without eta, 195 overdue; NO-LAUNCH x1
+- OPS-LANE 20:50 PST epyc13 canary 256 MB dsync: 7.642852524 s
