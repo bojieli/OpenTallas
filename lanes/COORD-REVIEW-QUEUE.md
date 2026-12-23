@@ -99510,3 +99510,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 334 / 1007 | 123 | 138.78 / 96 | ? / ? | -
   intel3 | 647 / 1007 | 15 | 50.99 / 112 | ? / ? | -
   intel2 | 948 / 1007 | 260 | 8.32 / 112 | ? / ? | -
+- 2026-12-22 16:03 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 27.852884053 s (samples 51.709713966,27.852884053,26.477503940, io PSI avg10/avg60 1.37 1.80) at 00:02Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
