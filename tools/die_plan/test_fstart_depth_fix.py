@@ -280,3 +280,71 @@ def test_extra_relays_op_applies_checks_the_old_value_and_keeps_existing_rows_in
     assert F.apply_ops(raw, [op])[2]                                # the plan changed under the ops file: refused
     op2 = F.extra_relays_op("u", raw["partition_types"]["u"], new); assert op2["op"] == "add" and "old" not in op2
     assert F.apply_ops(raw, [op2])[0] == 1
+
+
+# ---- main(['fix', '--standins']) end to end on a real wavefront plan (examples/tiny_plan.json), the generator probe replaced by a depth rule
+
+def _tiny_main_plan(d):
+    import json
+    p = json.loads((Path(__file__).parent / "examples/tiny_plan.json").read_text())
+    p["reset"].update(release="wavefront", start="broadcast")
+    for ty in p["partition_types"].values():
+        ty.pop("sources", None)
+    ck = p["partition_types"]["mid"]["clock"]
+    ck["landing_local_resets"] = [dict(name="fstart_0", raw="rst_rl_12", xy_um=[100.0, 100.0], consumers=["u_c0"])]
+    ck["reset_tree_anchor"] = dict(inputs={}, tol_um=300.0, relays={"rst_rl_12": dict(depth=2, xy=[100.0, 100.0])})
+    src = Path(d) / "plan.json"
+    src.write_text(json.dumps(p))
+    ab = Path(d) / "asbuilt.json"
+    ab.write_text("{}")
+    return src, ab
+
+
+def _fake_env(monkeypatch, need=5):
+    import reset_tree as RT, reset_anchor as RA, schema as S, json
+
+    def setup(plan_path, asbuilt, tree, tools):
+        F.CTX.RT, F.CTX.RA = RT, RA
+        F.CTX.plan_path = Path(plan_path).resolve()
+        F.CTX.raw = json.loads(F.CTX.plan_path.read_text())
+        F.CTX.P = S.Plan(json.loads(json.dumps(F.CTX.raw)), F.CTX.plan_path)
+
+    def scan(types, jobs, release=True):
+        out = []
+        for tn in types:
+            tree = RT.for_type(S.Plan(json.loads(json.dumps(F.CTX.raw)), F.CTX.plan_path), tn)
+            by = {r["q"]: r for r in tree["relays"]}
+            e = F.CTX.raw["partition_types"][tn]["clock"]["landing_local_resets"][0]
+            ok = e["raw"] in by and by[e["raw"]]["depth"] == need
+            v = dict(ok=ok, raw=e["raw"], old="r", old_depth=None if ok else need + 1, copy_depth=need + 1, rederived_from=None, error=None)
+            out.append(dict(type=tn, probe={"fstart_0": dict(raw=e["raw"], plan_raw=e["raw"], xy_um=e["xy_um"], consumers={"u_c0": v})},
+                            resolved={}, tree=dict(relays=tree["relays"], root=tree["root"]), ported=sorted(RA.ported(tree))))
+        return out, None
+    monkeypatch.setattr(F, "setup", setup)
+    monkeypatch.setattr(F, "scan", scan)
+
+
+def test_main_fix_standins_end_to_end_writes_the_plan_the_ops_and_a_clean_rescan(tmp_path, monkeypatch, capsys):
+    import json
+    import reset_tree as RT, schema as S
+    src, ab = _tiny_main_plan(tmp_path)
+    _fake_env(monkeypatch)
+    out, ops, rep = tmp_path / "o.json", tmp_path / "ops.json", tmp_path / "r.json"
+    args = ["fix", str(src), str(out), "--ops", str(ops), "--asbuilt", str(ab), "--types", "mid", "--json", str(rep)]
+    assert F.main(args) == 1                                           # without --standins: NO-CANDIDATE stays unfixed
+    assert "NO-CANDIDATE" in capsys.readouterr().out and "extra_relays" not in json.loads(out.read_text())["partition_types"]["mid"].get("reset", {})
+    assert F.main(args + ["--standins"]) == 0, capsys.readouterr().out
+    o = json.loads(out.read_text())["partition_types"]["mid"]
+    rows = o["reset"]["extra_relays"]
+    assert rows and rows[-1]["depth"] == 5 and o["clock"]["landing_local_resets"][0]["raw"] == rows[-1]["name"]
+    assert abs(rows[-1]["xy"][0] - 100.0) + abs(rows[-1]["xy"][1] - 100.0) <= 50.0
+    od = json.loads(ops.read_text())
+    op = next(x for x in od["ops"] if x["path"].endswith("/reset/extra_relays"))
+    assert op["op"] == "add" and op["value"] == rows and od["standin_rows"] == rows and od["unfixed"] == []
+    assert any(x["path"].endswith("/landing_local_resets/0/raw") for x in od["ops"])
+    r = json.loads(rep.read_text()); assert r["rescan_left"] == [] and r["repicks"][0]["standin"] == [x["name"] for x in rows]
+    tr = RT.for_type(S.Plan(json.loads(json.dumps(json.loads(out.read_text()))), out), "mid")      # the bind's tree from the written plan
+    assert [x["q"] for x in tr["relays"] if x["kind"] == "stand_in"] == [x["name"] for x in rows] and RT.verify(tr) == []
+    plan2 = tmp_path / "p2.json"                                       # the ops file applied to the ORIGINAL plan gives the same plan
+    assert F.main(["apply", str(src), str(ops), str(plan2)]) == 0
+    assert json.loads(plan2.read_text()) == json.loads(out.read_text())

@@ -382,7 +382,7 @@ def probe_type(tn):
                     cons[c] = v
                 pr[e.get("name")] = dict(raw=e.get("raw"), plan_raw=plan_llr.get(e.get("name")), xy_um=e.get("xy_um"), consumers=cons)
             t["clock"]["landing_local_resets"] = llr
-            res.update(probe=pr, resolved=resolved, tree=dict(relays=tree["relays"]), ported=sorted(RA.ported(tree)))
+            res.update(probe=pr, resolved=resolved, tree=dict(relays=tree["relays"], root=tree.get("root")), ported=sorted(RA.ported(tree)))
         finally:
             L.types[key] = saved
             L.reset_placements.pop(tn, None)
