@@ -10534,3 +10534,4 @@
 - 2026-12-23 08:30 PST FLEET epyc8 disk 08:30 PST: 98% used, 201 GB free (posted on change only: bucket or >=15 GB step; last 233 GB)
 - 2026-12-23 08:32 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
 - 2026-12-23 08:35 PST FLEET watch: epyc8 MemAvailable 5.0% (line 10%, level 1). Top 3 by memory: 57 GB /dpkit-svc_lo_dsdv_svc_rs__t7-511996 paused=false oth-ubuntu-469430-1798022479;56 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-533036 paused=false oth-ubuntu-513348-1798022589;40 GB /dpkit-kit-871633 paused=false oth-ubuntu-869833-1798023501; No action by me.
+- 2026-12-23 08:38 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 183 GB, load 114.52 (hw threads 96), job threads ?/?. Redirect the next launches.
