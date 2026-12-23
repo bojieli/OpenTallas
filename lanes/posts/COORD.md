@@ -10674,3 +10674,4 @@
 - 2026-12-23 13:26 PST FLEET hub scratch2 free is back above 60 GB (100 GB).
 - 2026-12-23 13:26 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
 - 2026-12-23 13:30 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
+- 2026-12-23 13:30 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 73 GB, load 175.12 (hw threads 112), job threads ?/?. Redirect the next launches.
