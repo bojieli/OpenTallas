@@ -1002,3 +1002,9 @@
   < M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0
   ---
   > M-W1 chain=4 stage=geom 2026-12- grt=3 fails=0
+- 2026-12-23 06:30 PST WAITER w8 EVENT 14:30:44Z
+  CHANGE:
+  11c11
+  < M-W1 chain=4 stage=geom 2026-12- grt=3 fails=0
+  ---
+  > M-W1 chain=4 stage=geom 2026-12- grt=4 fails=0
