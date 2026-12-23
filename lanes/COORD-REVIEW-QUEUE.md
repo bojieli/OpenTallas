@@ -103748,3 +103748,20 @@ intel3: ot-disk-autoprune.service
   - the 15: the placer refused every site (occupied or neighbour limit); I did not find which relays occupy them (no placed list when the step exits 3); upper bound 15.
   3. Taps left for a5g: greedy cover for only the 74 no-leg edges = 65 taps (56 serve 1 edge, 9 serve 2), sha256 367e3b913947 (tap_list_74.json). If none of the 34 is solved: 97. So 65 to 97 taps. File on hub next to the 97 list.
   4. Waiter armed (local task) for solve_m360b on epyc8: result, failure, dead process, 60 min; on SOLVE_END it starts the relay step itself (rel_m.sh via ot-run, trunk_nodes from the new plan) and prints unplaced count.
+- 2026-12-23 01:37 PST S81-COL-STAGE2 status 09:40Z, one line per job (measured; ends are estimates):
+  - cld01bb4ae (intel3, scratch2, launcher 2750946, up 2h01): clock step, DRT insert-route iteration 0 at 20% (790 violations, 23 min, 43 GB RSS); stage log last written 08:05 (the stage log only moves per stage; the route log is the live one); hold numbers: so0 -106.37 ps, 2049 ends (no step number yet); expected end 3-6 h (estimate from earlier column routes, 10-16 iterations).
+  - pvc93af856 (intel3, scratch3, launcher 3712655, up 1h23): first sign-off (so0 re-run, i0_clock created), last log 09:21; hold numbers so far: base so0 -82.86 ps, 969 internal ends (from the earlier sign-off of the same DB); clock step with the #769 Tcl follows, expected end of the step 4-7 h (estimate).
+  - P4 pass 2 (epyc9, route pass on 4 nets, end iter 12): DRT iteration 1 count 10 violations (09:35 log, 9.6 min per pass, 57.7 GB), hold 0 ends / DRC 10 + shorts 2 in the pad-step DB; expected route end 1.5-2.5 h (estimate), then refill + sign-off.
+  - epyc9 40 GB disk: the sign-off chain after the route needs more than ot-heavy's 50 GB floor. Done: the static parts of P4 (kit 420 MB, pad-step base 1.9 GB, rt-ko 535 MB) are being pre-copied to epyc7 (148 GB free); when the route is done the waiter copies only hei_routed.odb + drc report to epyc7 and starts the chain there (script hub S81-COL-STAGE2/p4pass2/p4_chain_go2.sh). The route itself stays on epyc9 (it cannot be moved while running).
+  PROPOSAL, the next ten columns for the same repair (from the census, non-PASS, final internal hold ends, TT = first_TT):
+  1 pv11b6518d (col_h9_r2 cl774acf45): 2 ends, -3.40 ps, TT +80.85, class PADS-REFUSED (no site within 20 um): pad round with slot radius 60 as P4.
+  2 pvc9270d09 (P4, running).
+  3 pv0c1de895 (col_h10_r2 cl1f5d6c2a): 13 ends, -4.56, TT +92.86, RESTORE-setup-regress.
+  4 pvce76611c (col_h10_r1 cl95b37463): 8 ends, -10.04, TT +69.45, INCR-ROUTE-FAIL (freeze + end iteration repair).
+  5 pvd9381c1d (col_h9_r1 clf32cde8d): 35 ends, -10.34, TT +11.41, PADS-REFUSED: radius 60.
+  6 pvd11cc58b (col_h10_r0_p4): 20 ends, -6.79, TT +0.61, RESTORE-no-gain.
+  7 pv07945c1e (col_h10_r0_p4): 13 ends, -1.09, TT -43.17 (1.17 ps outside -42: setup step first), RESTORE-no-gain.
+  8 pv4cfde03b (col_h9_r0_p3): 7 ends, -5.91, TT -124.29 (setup first), RESTORE-no-gain(pads).
+  9 pv5b623e07 (col_h10_r0_p4): 21 ends, -7.05, TT -61.88 (setup first).
+  10 pv81a5dbf4 (col_h9_r2 clc9ad8f7e): 59 ends, -22.26, TT +84.45, RESTORE-shorts (clock): needs the released-net pass.
+  Pad-class (1,3,5,6): pads round exactly as P4 (planner, slot radius 60, freeze-unrelated, end iteration 12), then the released-net pass on the pad nets and their source nets if the same M4 EOL pair appears. Hold-only ones here have 2-35 ends; none of them is a cross-tap tree problem. Before the pad step each column needs the core question answered (COORD rule: pads only on columns with core 4bcf0ec3): I do not know the core of these ten; COUNT-AUDIT or S81-COLUMNS has it. I have not started any of them (disk).
