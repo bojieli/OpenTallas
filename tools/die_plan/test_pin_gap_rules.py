@@ -102,3 +102,14 @@ def test_same_pin_pair_is_skipped():
 def test_corner_rule(a, b, kind, bad):
     g, k, m = R.pair_gap_nm(a, b, "M7")
     assert k == kind and (g < m) == bool(bad)
+
+
+def test_view_pin_gap_and_pinfix_use_the_same_wide_rule():
+    import pinfix_core as C
+    rows = [("a", "M7", 0, 0, 0.08, 0.432), ("b", "M7", 0.08 + 0.05, 0, 0.21, 0.432)]      # 80 nm wires, 50 nm apart: < 72
+    assert G.check(rows, G.DEFAULT_RULES)
+    boxes = [["M7", 0, 0, 80, 432, "a"], ["M7", 130, 0, 210, 432, "b"]]
+    rep, _ = C.analyse("m", boxes, R.min_gap_nm, 1000, pair_rule=R.pair_min_xy, max_rule=R.max_gap_nm)
+    assert len(rep) == 1 and rep[0]["rule_x_nm"] == 72
+    thin = [("a", "M7", 0, 0, 0.032, 0.432), ("b", "M7", 0.032 + 0.05, 0, 0.114, 0.432)]
+    assert not G.check([thin[0], ("b", "M7", 0.082, 0, 0.114, 0.432)], G.DEFAULT_RULES)       # both 32 nm wide, 50 nm apart: fine

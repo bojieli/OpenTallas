@@ -82,8 +82,9 @@ def test_y_rule_is_40_not_32():
         assert len(G.check(rows, G.DEFAULT_RULES)) == n, gap_nm
 
 
-def test_x_rule_is_32():
-    for gap_nm, n in ((8, 1), (31, 1), (32, 0), (39, 0)):
+def test_x_rule_is_72_for_the_80_nm_wide_pins_of_the_fixture():
+    # 80 nm wide wires are in the wide class (>= 33 nm): 72 nm side by side (stack13.lef); 32 nm applies to minimum-width wires
+    for gap_nm, n in ((8, 1), (31, 1), (32, 1), (71, 1), (72, 0), (80, 0)):
         rows = _rows(0, 0, 0.08 + gap_nm / 1000, 0.1)
         assert len(G.check(rows, G.DEFAULT_RULES)) == n, gap_nm
 

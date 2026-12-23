@@ -91,6 +91,25 @@ def pair_gap_nm(a, b, layer, table=None):
     return g, "corner", rx if dx >= dy else ry
 
 
+def pair_min_xy(a, b, layer, table=None):
+    """(min gap in x, min gap in y) that applies to THIS pair: the plain directional minimum, raised to the wide-wire 72 nm on the side-by-side
+    axis when either wire is wide (default table only).  The one function view_pin_gap and pinfix use, so a scan and a repair agree."""
+    rx, ry = min_gap_nm(layer, "x", table), min_gap_nm(layer, "y", table)
+    t = LEF_TECH.get(layer) if table is None else None
+    if t and t["wide_w"] and max(_width(a), _width(b)) >= t["wide_w"]:
+        if t["dir"] == "V":
+            rx = max(rx, t["wide_gap"])
+        else:
+            ry = max(ry, t["wide_gap"])
+    return rx, ry
+
+
+def max_gap_nm(layer, table=None):
+    """largest minimum gap any pair on this layer can need (search window)"""
+    t = LEF_TECH.get(layer) if table is None else None
+    return max(min_gap_nm(layer, "x", table), min_gap_nm(layer, "y", table), (t or {}).get("wide_gap") or 0)
+
+
 def violates(a, b, layer, table=None):
     g, _, m = pair_gap_nm(a, b, layer, table)
     return g < m
