@@ -10279,3 +10279,4 @@
 - 2026-12-23 01:49 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-23 01:50 PST FLEET epyc14 scratch2 free 27 GB (< 150): fleet floor alarm
 - 2026-12-23 01:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1798017324 rtx-pro byte report is dated in the future (1798018813)'); no counted database is released;
+- 2026-12-23 01:50 PST FLEET bigproc epyc7 01:50 PST: BIG pid 2157392 ppid 2106975 PSS 27.4 GB cgroup /user.slice/user-1000.slice/session-7017765.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/ea2ae5b54814/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/SVC-LO-RTL/arm_t2c/plan/plan.json --out /srv/openta | parent: bash /tmp/svlo_t/gbind_t2c.sh (outside ot-run; reported only, nothing stopped)
