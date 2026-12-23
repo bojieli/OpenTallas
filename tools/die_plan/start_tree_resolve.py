@@ -625,11 +625,42 @@ class BayDir(dict):
         return self[ty]
 
 
+class BayColumns:
+    """the kit's halo-clear column test, for the placer: bay (x, y) of a mapped type is a legal START cell site only when
+    clock_bay_openings.Columns (the function the kit opens bays with, landing halo ON, columns per the map's criterion) finds
+    a column there.  Built from the type's block-metal map DIR/<type>.bm.json.gz; a type without one is not checked (the kit
+    does not open it either).  Read when a type is first asked for."""
+
+    def __init__(self, directory):
+        self.dir, self.cols, self.absent, self.seen = Path(directory), {}, set(), set()
+
+    def get(self, ty, bay_map):
+        if ty is None or ty in self.absent:
+            return None
+        if ty not in self.cols:
+            import block_metal as BM
+            import clock_bay_openings as BO
+            f = BM.find_map(str(self.dir), ty)
+            if f is None:
+                self.absent.add(ty)
+                return None
+            d = BM.load_map(f)
+            keep = BO.HALO_NM
+            try:
+                BO.set_halo(True)
+                self.cols[ty] = BO.Columns(bay_map, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)}, n=bay_map.d["criterion"]["columns"])
+            finally:
+                BO.HALO_NM = keep
+            self.seen.add(ty)
+        return self.cols[ty]
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
-    def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None):
+    def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None, columns=None):
         self.legal, self.bays, self.to_type, self.to_die = legal, ({} if bays is None else bays), to_type, to_die
+        self.columns = columns
         self.rects = collections.defaultdict(list)
         for name, ty, r in parts_rects:
             for i in range(int(r[0] // 500), int(r[2] // 500) + 1):
@@ -693,8 +724,11 @@ class Placer:
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
+        col = self.columns.get(ty, m) if self.columns is not None else None
 
         def accept(x, y):
+            if col is not None and not col(x, y):          # no halo-clear via column at this bay: the kit cannot open it
+                return False
             a = self.to_die(name, (x / 1000, y / 1000))
             b = self.to_die(name, ((x + bw) / 1000, (y + bh) / 1000))
             r = [round(min(a[0], b[0]), 4), round(min(a[1], b[1]), 4), round(max(a[0], b[0]), 4), round(max(a[1], b[1]), 4)]
@@ -1057,7 +1091,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
     raise ResolveError(f"legal placement did not converge: {log[-1]}")
 
 
-def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects):
+def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects, free_stages=()):
     """--keep-sites with --free-part: every stage keeps its site, except those that belong to the legs of the free
     parts: a stage with a START output to a free part, or sited inside a free part.  Those are seated again against
     the frozen rest (same site tests, region search and relays as a free solve).  -> (D, n0, edges, initially free ids)"""
@@ -1069,10 +1103,10 @@ def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects):
         n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
         n.pos = centre(n.rect)
         n.flops = len(n.sites["flops"])
-        if set(n.parts) & set(free_parts) or any(b[0] <= n.pos[0] < b[2] and b[1] <= n.pos[1] < b[3] for b in boxes):
+        if s["id"] in free_stages or set(n.parts) & set(free_parts) or any(b[0] <= n.pos[0] < b[2] and b[1] <= n.pos[1] < b[3] for b in boxes):
             free.append(s["region"])
     if not free:
-        raise ResolveError(f"--free-part {sorted(free_parts)}: no stage feeds or sits in these parts")
+        raise ResolveError(f"--free-part {sorted(free_parts)} --free-stage {sorted(free_stages)}: no stage feeds or sits in these parts")
     log.append(dict(partial=True, free_parts=sorted(free_parts), free=len(free), frozen=len(tree.N) - len(free)))
     D, n0, edges = legalise(tree, placer_factory, cyc, A, log, frozen=set(tree.N) - set(free))
     return D, n0, edges, [tree.N[x].id for x in free]
@@ -1475,8 +1509,14 @@ def run(a):
         ox, oy = p["origin_um"]
         prects.append((pn, p["type"], (ox, oy, ox + w, oy + h)))
 
+    columns = None
+    if getattr(a, "bay_columns", None):
+        if not Path(a.bay_columns).is_dir():
+            raise ResolveError(f"--bay-columns {a.bay_columns}: not a directory")
+        columns = BayColumns(a.bay_columns)
+
     def placer():
-        return Placer(prects, legal, bays, P.to_type, P.to_die)
+        return Placer(prects, legal, bays, P.to_type, P.to_die, columns)
     log = []
     keep = a.keep_sites is not None
     if keep:
@@ -1485,14 +1525,19 @@ def run(a):
     tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok
     free_parts = sorted(set(getattr(a, "free_part", None) or []))
+    free_stages = set(getattr(a, "free_stage", None) or [])
     free_ids = None
-    if free_parts and not keep:
+    if (free_parts or free_stages) and not keep:
         raise ResolveError("--free-part needs --keep-sites (the solve whose other sites are kept)")
-    if free_parts:
+    if free_stages and not free_parts:
+        known = {x["id"] for x in stages["stages"]}
+        if free_stages - known:
+            raise ResolveError(f"--free-stage: not stages of the kept manifest: {sorted(free_stages - known)}")
+    if free_parts or free_stages:
         unknown = sorted(set(free_parts) - set(P.parts))
         if unknown:
             raise ResolveError(f"--free-part: not a part of the plan: {unknown}")
-        D, n0, edges, free_ids = partial(tree, stages, placer, cyc, A, log, free_parts, prects)
+        D, n0, edges, free_ids = partial(tree, stages, placer, cyc, A, log, free_parts, prects, free_stages)
     elif keep:
         D, n0, edges = retime(tree, stages, cyc, A, log)
     else:
@@ -1571,7 +1616,7 @@ def run(a):
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window, partial_freeze=changes, strap_sidecar_check=strap_record,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
         bay_maps=sorted(set(bays) | set(getattr(bays, "seen", ()))) if bays is not None else [],
-        bay_map_reads=getattr(bays, "reads", None), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+        bay_map_reads=getattr(bays, "reads", None), bay_columns_types=sorted(columns.seen) if columns is not None else None, arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
         arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
                       "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
         stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
@@ -1614,6 +1659,8 @@ def main(argv=None):
     r.add_argument("--top-straps", help="STRAP-AGREE (required): gen_clock_landings.json of the bound top; its count straps and the "
                    "plan cycles must equal the sidecar's or the solve stops")
     r.add_argument("--strap-check-waive", metavar="REASON", help="STRAP-AGREE: skip, with a reason that is written to report.json")
+    r.add_argument("--bay-columns", metavar="DIR", help="DIR/<type>.bm.json.gz block-metal maps: a bay is a legal START cell site only with a halo-clear via column (clock_bay_openings.Columns, halo on), as the kit opens bays")
+    r.add_argument("--free-stage", action="append", metavar="ID", help="with --keep-sites: this stage id is seated again like the stages of --free-part (repeatable)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")
