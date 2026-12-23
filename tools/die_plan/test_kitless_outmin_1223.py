@@ -1,0 +1,92 @@
+"""OUTMIN 12-23 (TOOLFIX, COORD; blocks hd_host_n e028b95da2a8): a record whose applied out_min is positive (contract + tap window, split unknown) no longer
+refuses the sdc_lint.json: kitless writes the APPLIED values (hold_out_min_applied_ps), seam = -in_min, source 'record overlay, out_min split unknown',
+and sdc_lint checks every output's min delay against the applied value.  No overlay line = no such context; a --plan that contradicts in_min refuses.
+Also: kitless imports ring_tags from its own directory under python3 -I; a post-route SDC the tags cannot be read from refuses (RingTagsError)."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import kitless as K  # noqa: E402
+import sdc_lint  # noqa: E402
+from test_kitless_seam_1223 import plan_file, rec, tiny_kit  # noqa: E402
+from test_sdc_lint import _errs  # noqa: E402
+
+
+def with_out(txt, v):
+    """the kit SDC with every min output delay set to v"""
+    out = re.sub(r"(set_output_delay\s+)(-?[\d.]+)(\s[^\n]*-min)", lambda m: m.group(1) + "%.4f" % v + m.group(3), txt)
+    out = re.sub(r"(set_output_delay[^\n]*-min\s+)(-?[\d.]+)", lambda m: m.group(1) + "%.4f" % v, out)
+    return out
+
+
+def test_a_positive_applied_out_min_is_written_as_applied():
+    c = K.synth_sdc_lint(rec(-90.0, 50.0))
+    assert (c["hold_in_min_ps"], c["hold_out_min_applied_ps"], c["hold_out_min_ps"], c["seam_hold_ps"]) == (-90.0, 50.0, 0.0, 90.0)
+    assert "out_min split unknown" in c["seam_hold_source"] and "NOT cross-checked" in c["seam_hold_source"]
+    assert K.synth_sdc_lint(rec(-110.0, 10.0))["seam_hold_ps"] == 110.0                        # follows the record's in_min, not a constant
+    assert "hold_out_min_applied_ps" not in K.synth_sdc_lint(rec(-40.0, 0.0))                  # out_min 0 stays the plain contract
+
+
+def test_plan_in_min_equal_is_named_and_different_refuses(tmp_path):
+    sh = {"seam_hold": {"sender_ps": 0.0, "seam_ps": 90.0}}
+    c = K.synth_sdc_lint(rec(-90.0, 50.0), plan=plan_file(tmp_path, sh), unit="u")
+    assert "in_min equal to the plan's" in c["seam_hold_source"]
+    with pytest.raises(K.KitlessError, match="declares in_min"):
+        K.synth_sdc_lint(rec(-40.0, 50.0), plan=plan_file(tmp_path, sh), unit="u")
+
+
+def test_the_lint_checks_the_constraint_against_the_applied_value():
+    txt, ctx = tiny_kit()
+    c = K.synth_sdc_lint(rec(-40.0, 50.0))
+    kit = dict(ctx, hold_in_min_ps=c["hold_in_min_ps"], hold_out_min_ps=c["hold_out_min_ps"], hold_out_min_applied_ps=50.0, seam_hold_ps=c["seam_hold_ps"])
+    at50 = with_out(txt, 50.0)
+    assert at50 != txt and not [e for e in _errs(at50, kit) if "min output delay" in e]               # out_min 50 accepted, checked at 50
+    assert any("applied 50" in e for e in _errs(with_out(txt, 0.0), kit))                           # a constraint with out_min 0 is red
+    assert any("applied 50" in e for e in _errs(with_out(txt, 60.0), kit))                          # and one above it
+    assert not any("applied" in e for e in _errs(at50, dict(kit, hold_out_min_applied_ps=None)))   # without the key the old legacy check applies instead
+
+
+def test_without_an_overlay_line_no_applied_context_exists_and_a_50_constraint_is_red():
+    r = rec(-40.0, 50.0)
+    for c in ("tt", "ff"):
+        r["corners"][c]["overlay"] = "legacy"
+    c = K.synth_sdc_lint(r)
+    assert "hold_out_min_applied_ps" not in c and "hold_in_min_ps" not in c
+    txt, ctx = tiny_kit()
+    assert any("min output delay" in e for e in _errs(with_out(txt, 50.0), ctx))
+
+
+def test_check_lint_keeps_hold_compares_the_applied_value():
+    c = K.synth_sdc_lint(rec(-90.0, 50.0))
+    K.check_lint_keeps_hold(rec(-90.0, 50.0), c)
+    with pytest.raises(K.KitlessError):
+        K.check_lint_keeps_hold(rec(-90.0, 50.0), dict(c, hold_out_min_applied_ps=40.0))
+
+
+# ---- python3 -I and RingTagsError -----------------------------------------------------------------------------------------------------
+LOAD = ("import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('kitless_iso', sys.argv[1]); K = importlib.util.module_from_spec(spec); spec.loader.exec_module(K)\n")
+
+
+def run_iso(body, *args):
+    return subprocess.run([sys.executable, "-I", "-B", "-c", LOAD + body, str(HERE / "kitless.py"), *args], capture_output=True, text=True, cwd="/")
+
+
+def test_ring_tags_import_works_under_isolated_mode():
+    sdc = "create_clock -name fclk_in_a -period 833 [get_ports {fclk_in_a[0]}]\nset_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max -add_delay [get_ports {a[0]}]\n"
+    r = run_iso("print(K.derive_ring_tags(sys.argv[2], 'x'))", sdc)
+    assert r.returncode == 0 and "OT_FWD_RING_INPUTS" in r.stdout, r.stderr
+
+
+def test_a_post_route_sdc_the_tags_cannot_be_read_from_refuses():
+    bad = "create_clock -name fclk_in_a -period 833 [get_ports {fclk_in_a[0]}]\nset_input_delay 1.0 -clock [get_clocks {fclk_in_a}] -max \\\n  -add_delay [get_ports {a[0]}]\n"
+    with pytest.raises(K.KitlessError, match="cannot be derived"):
+        K.derive_ring_tags(bad, "6_final.sdc")
+    r = run_iso("\ntry:\n    K.derive_ring_tags(sys.argv[2], 'x')\nexcept K.KitlessError as e:\n    print('REFUSED', e)\n", bad)
+    assert "REFUSED" in r.stdout, r.stderr
