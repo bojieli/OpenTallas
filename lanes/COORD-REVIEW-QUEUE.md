@@ -100832,3 +100832,4 @@ intel3: ot-disk-autoprune.service
   - epyc8 pid 4031062 419 h lane CODEX-H2 (last post 414 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 419 h lane QC-WAVE (last post 417 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-22 22:17 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 22:18 PST URGENT: epyc8 scratch2 below 40 GB free
