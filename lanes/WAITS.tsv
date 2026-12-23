@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-15 19:09:42	tolerant-swine	KV-PV2NE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:cts	0	0	no	-
 2026-12-15 19:39:53	tolerant-swine	KV-PV2NE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:grt	124	1811	yes	-
 2026-12-15 19:52:58	tolerant-swine	KV-PV2NE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:grt	1	786	no	-
 2026-12-15 20:21:51	tolerant-swine	KV-PV1	kit	/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1e_por_1215/gen/kv3_pv_v1e:cts	0	966	no	-
@@ -2539,7 +2538,9 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-22 18:39:30	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Wo_1222131002/gen/kv3_hub_Wo:grt	124	1847	yes	-
 2026-12-22 18:48:25	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1808	yes	-
 2026-12-22 18:50:55	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo:cts	124	1846	yes	-
+2026-12-22 19:05:09	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Wo_1222131002/gen/kv3_hub_Wo:grt	0	1539	no	-
 2026-12-22 19:18:34	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1809	yes	-
+2026-12-22 19:21:41	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo:cts	124	1846	yes	-
 2026-12-22 19:44:42	outgoing-giraffe	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/armP_t6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	0	1568	no	-
 2026-12-22 22:17:51	loved-redfish	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t3p_m11/gen/ot_s81sl_leaf__t3:cts	124	1821	yes	-
 2026-12-22 22:18:52	loved-redfish	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t3p_m11/gen/ot_s81sl_leaf__t3:cts	124	61	yes	-
@@ -2555,3 +2556,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-23 02:17:38	loved-redfish	S81-DSDV-DEAD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DSDV-DEAD/dsdv_slice_c1x_C__t8_1222151507/gen/dsdv_slice_c1x_C__t8:grt	124	1808	yes	-
 2026-12-23 02:39:43	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2b/kit/gen/svc_lo_dsdv_svc_rs__t2:grt	124	1807	yes	-
 2026-12-23 02:47:45	loved-redfish	S81-DSDV-DEAD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DSDV-DEAD/dsdv_slice_c1x_C__t8_1222151507/gen/dsdv_slice_c1x_C__t8:grt	124	1807	yes	-
+2026-12-23 03:09:50	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2b/kit/gen/svc_lo_dsdv_svc_rs__t2:grt	124	1807	yes	-
+2026-12-23 03:17:52	loved-redfish	S81-DSDV-DEAD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DSDV-DEAD/dsdv_slice_c1x_C__t8_1222151507/gen/dsdv_slice_c1x_C__t8:grt	124	1807	yes	-
