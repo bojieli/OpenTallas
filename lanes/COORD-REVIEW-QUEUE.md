@@ -110098,3 +110098,4 @@ epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
 - 2026-12-23 10:25 PST FLEET-FIX [FLEET-FIX -> COORD] 18:25Z epyc9 scratch2 free 35.1 GB; epyc8 scratch2 free 70 GB; epyc9 root 122 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 10:25 PST DIED [KV-WIDE9] ot-run oth-ubuntu-2539876-1798049798 on renewed-glider: rc=143 after 564 s, ended 18:25:54, log /srv/opentallas-scratch2/claude/KV-WIDE9/gate5.out, cmd: --die --disk 10 --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/kitin/tree_cl -- sg ubuntu -c bash /srv/opentallas- | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=KV-WIDE (ot-heavy-stop, class design): manual: superseded by gate on intel2 with rt 601d0aad and OT_STAGE=1
