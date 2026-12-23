@@ -1,0 +1,3 @@
+boxes 1430 {'M7': 290, 'M4': 566, 'M6': 566, 'M5': 8}
+pairs of different nets with dx<40 and dy<40 nm: 1
+('M7', 32.0, 0, 'arst_n', 'strap_row0[2]')
