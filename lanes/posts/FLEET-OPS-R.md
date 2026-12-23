@@ -8069,3 +8069,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 07:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 4482 min, rt/current a088a128cfc7: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-23 07:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the cleanup timer has not completed a pass for 201 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc8
 - 2026-12-23 07:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the cleanup timer has not completed a pass for 200 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc9
+- 2026-12-23 07:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 169 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
