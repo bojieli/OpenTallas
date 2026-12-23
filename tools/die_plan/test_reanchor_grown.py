@@ -217,6 +217,24 @@ class StandIns(unittest.TestCase):
         raw = plan_s(("rst_rl_9", 3, (900.0, 900.0))); before = copy.deepcopy(raw); self.run_(raw, reach=2000.0); self.assertEqual(raw, before)
         out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
 
+    def test_allow_depth_takes_the_smallest_deeper_level_that_reaches_the_site_and_reports_it(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)))
+        out, tab, err = self.run_(raw, reach=300.0, allow_depth=8)
+        self.assertIsNone(err); self.assertEqual(tab[0]["kind"], "standin")
+        self.assertEqual(tab[0]["new_depth"], 6)                        # 1800 um Manhattan / 300 um: depth 6 is the least
+        self.assertEqual(tab[0]["old_depth"], 3)
+        self.assertEqual(out["partition_types"]["T"]["reset"]["extra_relays"][-1]["depth"], 6)
+
+    def test_allow_depth_zero_or_a_depth_that_still_fails_stops_naming_the_limit(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)))
+        self.assertIn("cannot be met", self.run_(raw, reach=300.0)[2])
+        out, _, err = self.run_(raw, reach=300.0, allow_depth=2)
+        self.assertIsNone(out); self.assertIn("no depth up to 5 reaches it", err)
+
+    def test_allow_depth_leaves_a_landing_that_already_meets_its_depth_alone(self):
+        out, tab, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0))), reach=300.0, allow_depth=8)
+        self.assertIsNone(err); self.assertEqual(tab[0]["new_depth"], 3)
+
 
 class AsScript(unittest.TestCase):
     def test_every_function_the_script_calls_exists_before_main_runs(self):

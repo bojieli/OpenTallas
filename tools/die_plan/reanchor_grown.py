@@ -20,7 +20,7 @@ NOT DONE in this version: the table of landings in OTHER blocks that depend on a
 neighbours (they need the plan field that names a relay of this type from another block, not yet identified). The output line
 `CROSS-BLOCK NOT CHECKED` says so on every run: a row from this tool is not checked against routed neighbours.
 
-    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE] [--standins] [--allow-shared=PATH,PATH --reason=TEXT]      exit 0 written, 1 stopped, 2 usage"""
+    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE] [--standins] [--allow-depth[=N]] [--allow-shared=PATH,PATH --reason=TEXT]      exit 0 written, 1 stopped, 2 usage"""
 import copy, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +92,7 @@ def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outlin
     return None, f"no legal site chain for depth {depth} at {list(target)} within reach {reach:g} (blockages or outline)"
 
 
-def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None, standins=False, reach=None, outline=None, clear=8.64, boxes=()):
+def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None, standins=False, reach=None, outline=None, clear=8.64, boxes=(), allow_depth=0):
     """-> (new raw, table rows, error or None). tree: the grown type's reset tree (tests); default reset_tree.for_type."""
     sys.path.insert(0, HERE)
     import reset_anchor as RA
@@ -108,7 +108,7 @@ def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=N
     rows_old = anc.get("relays") or {}
     by = {r["q"]: r for r in tree["relays"]}
     if standins:
-        return _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
+        return _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes, allow_depth)
     anc["tol_um"] = 1e12                                      # lifted for the pick only
     kw = {} if ported_fn is None else dict(ported_fn=ported_fn)
     try:
@@ -149,9 +149,11 @@ def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=N
 
 def main(argv):
     pos = [a for a in argv if not a.startswith("--")]
-    bare = [a for a in argv if a.startswith("--") and "=" not in a and a != "--standins"]
+    bare = [a for a in argv if a.startswith("--") and "=" not in a and a not in ("--standins", "--allow-depth")]
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     if "--standins" in argv: opts["standins"] = "1"
+    if "--allow-depth" in argv: opts["allow-depth"] = "8"
+    if "allow-depth" in opts: opts["standins"] = "1"
     if len(pos) != 3 or bare:
         print(__doc__, file=sys.stderr); return 2
     plan, tn, out = pos
@@ -163,13 +165,18 @@ def main(argv):
     if "standins" in opts:
         import reset_tree as RT, schema
         P = schema.Plan(json.loads(json.dumps(raw))); t = raw["partition_types"][tn]
-        kw = dict(standins=True, reach=RT.relay_um(P, tn), outline=tuple(t["outline_um"]), clear=RT.CLEAR_UM, boxes=RT.blockages(P.types[tn]))
+        kw = dict(standins=True, reach=RT.relay_um(P, tn), outline=tuple(t["outline_um"]), clear=RT.CLEAR_UM, boxes=RT.blockages(P.types[tn]), allow_depth=int(opts.get("allow-depth", 0)))
     new, table, err = reanchor(raw, tn, root, allow_shared=allow, reason=opts.get("reason"), **kw)
     for r in table:
         if r.get("kind") == "stop":
             print(f"STOP  {r['stop']}"); continue
         print(f"{'MOVED' if r['changed'] else 'KEPT '} {r['path']}: {r['old']} (depth {r['old_depth']} @ {r['old_xy']}) -> {r['new']} (depth {r['new_depth']} @ {r['new_xy']})" + (f"  SHARED with {r['shared_with']}" if r.get("shared_with") else ""))
     if opts.get("table"): json.dump(table, open(opts["table"], "w"), indent=1)
+    deeper = [r for r in table if r.get("new_depth") is not None and int(r["old_depth"]) != r["new_depth"]]
+    if deeper:                                   # not written into the plan (the clock schema is closed): the consumer side must follow
+        print(f"DEPTH RAISED on {len(deeper)} landing(s); block start depth = {max(r['new_depth'] for r in table)} (starts that arrive together take the largest). "
+              "The consumer's fstart depth and RTL latency must follow (fstart_depth_fix.py scan):")
+        for r in deeper: print(f"  {r['path']}: depth {r['old_depth']} -> {r['new_depth']}")
     print("CROSS-BLOCK NOT CHECKED: landings of other blocks that depend on a relay of this type are not tabled by this version")
     if err:
         print(f"reanchor_grown: STOP {err}. Nothing written.", file=sys.stderr); return 1
@@ -179,7 +186,7 @@ def main(argv):
 
 
 
-def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes):
+def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes, allow_depth=0):
     """COORD 12-23: a landing keeps its relay when it still stands at its site; takes the nearest same-depth relay within the tolerance when
     that relay is free; every other landing gets its own declared stand-in relay (reset.extra_relays) at the old site. -> as reanchor()"""
     import reset_anchor as RA
@@ -206,9 +213,14 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
         c = [r for r in cand.get(D, []) if r["q"] not in taken and _man(r["xy"], a["xy"]) <= tol + 1e-6]
         if c:
             b = min(c, key=lambda r: (_man(r["xy"], a["xy"]), r["q"])); plan[p] = ("moved", b["q"]); taken.add(b["q"]); continue
-        got, err = plan_standin(tuple(a["xy"]), D, tree["relays"] + [dict(q=x["name"], xy=x["xy"], depth=x["depth"]) for x in new_rows], root_xy, root_net,
-                                port | {x["name"] for x in new_rows if False}, float(reach), outline, clear, boxes, top + 1 + len(new_rows),
-                                f"stand-in for {n0} ({p}) at its old site (depth {D}), grown outline")
+        for D2 in range(D, D + int(allow_depth) + 1):          # --allow-depth=N: the smallest depth D..D+N that reaches the site (COORD 12-23: latency is free)
+            got, err = plan_standin(tuple(a["xy"]), D2, tree["relays"] + [dict(q=x["name"], xy=x["xy"], depth=x["depth"]) for x in new_rows], root_xy, root_net,
+                                    port, float(reach), outline, clear, boxes, top + 1 + len(new_rows),
+                                    f"stand-in for {n0} ({p}) at its old site (depth {D}" + (f" -> {D2}" if D2 != D else "") + "), grown outline")
+            if got is not None:
+                break
+            if D2 == D: err0 = err
+        if got is None and allow_depth: err = f"{err0}; no depth up to {D + int(allow_depth)} reaches it either ({err})"
         if got is None:                                       # keep going: the table lists EVERY landing, stops included
             plan[p] = ("stop", None); stops[p] = f"{p} ({n0}, depth {D} @ {a['xy']}): {err}"; continue
         new_rows += got; plan[p] = ("standin", got[-1]["name"])
