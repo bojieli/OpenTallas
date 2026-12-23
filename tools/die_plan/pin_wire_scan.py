@@ -13,6 +13,7 @@ import json
 import os
 import sys
 
+GRID_UM = float(os.environ.get("PWS_GRID_UM", "1.0"))
 EXLIM = int(os.environ.get("PWS_EXAMPLES", "8"))     # examples kept per (kind, layer)
 
 
@@ -44,13 +45,16 @@ def main():
     db=odb.dbDatabase.create(); odb.read_db(db,sys.argv[1]); blk=db.getChip().getBlock()
     D = blk.getDbUnitsPerMicron()
     box = tuple(int(round(v * D)) for v in bb) if bb else None
-    G=20000
+    # Bin size.  Only speed depends on it: every pair that overlaps shares a bin, and `seen` counts it once.  20 um bins held
+    # thousands of wires each and one scan took hours; about 1 um keeps the candidate lists short.
+    G=max(1,int(round(GRID_UM*D)))
     wires=collections.defaultdict(list)   # (layer,gx,gy) -> [(box,net)]
     def add(layer,b,net):
         if box and not overlaps(b, box):
             return
+        t=(b,net)
         for gx in range(b[0]//G,b[2]//G+1):
-            for gy in range(b[1]//G,b[3]//G+1): wires[(layer,gx,gy)].append((b,net))
+            for gy in range(b[1]//G,b[3]//G+1): wires[(layer,gx,gy)].append(t)
     for net in blk.getNets():
         w=net.getWire()
         if not w: continue
@@ -84,32 +88,42 @@ def main():
         p=odb.Point(b.xMin(),b.yMin()); q=odb.Point(b.xMax(),b.yMax()); tr.apply(p); tr.apply(q)
         return (min(p.getX(),q.getX()),min(p.getY(),q.getY()),max(p.getX(),q.getX()),max(p.getY(),q.getY()))
     res=collections.Counter(); ex=collections.defaultdict(list); seen=set()
-    def chk(layer,b,kind,name,net,own=()):
+    def hits(layer,b):
+        """wires that overlap box b with positive area; a wire in several bins of b may come more than once"""
         for gx in range(b[0]//G,b[2]//G+1):
             for gy in range(b[1]//G,b[3]//G+1):
-                for wb,wn in wires.get((layer,gx,gy),()):
-                    if exempt(wn,net,own): continue
-                    if overlaps(wb,b):
-                        k=(kind,layer,name,wn,b,wb)
-                        if k in seen: continue
-                        seen.add(k); res[(kind,layer)]+=1
-                        if len(ex[(kind,layer)])<EXLIM: ex[(kind,layer)].append((name,wn,list(b),list(wb)))
+                for w in wires.get((layer,gx,gy),()):
+                    if overlaps(w[0],b): yield w
+    def shapes(m,inst):
+        """[(term name or None for OBS, layer, box relative to the instance offset)] of master m in the orientation of inst"""
+        tr=inst.getTransform(); o=tr.getOffset(); ox,oy=o[0],o[1]
+        rel=lambda g:(lambda b:(b[0]-ox,b[1]-oy,b[2]-ox,b[3]-oy))(TR(tr,g))
+        out=[(None,g.getTechLayer().getName(),rel(g)) for g in m.getObstructions()]
+        out+=[(mt.getName(),g.getTechLayer().getName(),rel(g)) for mt in m.getMTerms() for mp in mt.getMPins() for g in mp.getGeometry()]
+        return out
+    # The shapes of a master are read once per orientation and moved by the instance offset; nets are read only for an instance
+    # that has an overlap.  Most instances have none, and reading their terminals was most of the run time.
+    cache={}
     for inst in blk.getInsts():
         if box:
             ib = inst.getBBox()
             if not overlaps((ib.xMin(), ib.yMin(), ib.xMax(), ib.yMax()), box):
                 continue
-        m=inst.getMaster(); tr=inst.getTransform()
-        nets={}
-        for it in inst.getITerms():
-            n=it.getNet(); nets[it.getMTerm().getName()]=n.getName() if n else None
-        own={it.getNet().getName() for it in inst.getITerms() if it.getNet()}
-        for ob in m.getObstructions():
-            chk(ob.getTechLayer().getName(),TR(tr,ob),"obs",inst.getName(),None,own)
-        for mt in m.getMTerms():
-            for mp in mt.getMPins():
-                for g in mp.getGeometry():
-                    chk(g.getTechLayer().getName(),TR(tr,g),"pin",inst.getName()+"/"+mt.getName(),nets.get(mt.getName()))
+        m=inst.getMaster(); key=(m.getName(),str(inst.getOrient()))
+        if key not in cache: cache[key]=shapes(m,inst)
+        o=inst.getTransform().getOffset(); ox,oy=o[0],o[1]; nets=None
+        for term,layer,r in cache[key]:
+            b=(r[0]+ox,r[1]+oy,r[2]+ox,r[3]+oy)
+            for wb,wn in hits(layer,b):
+                if nets is None:
+                    nets={it.getMTerm().getName():(it.getNet().getName() if it.getNet() else None) for it in inst.getITerms()}
+                    own={n for n in nets.values() if n}
+                kind,name,net,o_=("obs",inst.getName(),None,own) if term is None else ("pin",inst.getName()+"/"+term,nets.get(term),())
+                if exempt(wn,net,o_): continue
+                k=(kind,layer,name,wn,b,wb)
+                if k in seen: continue
+                seen.add(k); res[(kind,layer)]+=1
+                if len(ex[(kind,layer)])<EXLIM: ex[(kind,layer)].append((name,wn,list(b),list(wb)))
     print(dict(res))
     json.dump({"%s|%s"%k:v for k,v in res.items()},open(sys.argv[2]+".sum","w"))
     json.dump({"%s|%s"%k:v for k,v in ex.items()},open(sys.argv[2],"w"))
