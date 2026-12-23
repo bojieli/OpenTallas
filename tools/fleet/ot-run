@@ -55,6 +55,11 @@ Queue candidates must have enough total physical RAM after mandatory headroom fo
          load cap, the past-peak/reservation charge and DIE-RESERVE.  Disk floors, held hosts and MemoryMax stay.  Running jobs
          are never touched.  Without that memory on any host it waits and re-places.  Not for new builds.
 --max-wait SEC: give up (exit 75, NOT RUN) when the host has not admitted the command after SEC seconds.
+Exit 80 (WILL NOT START, ROOTSCR_1101): --dir is on a second scratch root that is a directory of the ROOT filesystem (/srv/opentallas-scratch3)
+                 and every candidate host holding it is below that root's floor after the 150 GB root floor; ot-run says so at once
+                 ("ot-run: WILL NOT START: ...", last line NOT-RUN) instead of waiting for ever.  Use --dir under
+                 /srv/opentallas-scratch2/claude/<lane>/... or another host; OT_RUN_ROOTSCR_WAIT=1 keeps the old wait.  Mixed refusals
+                 (memory, other disks) or a host that admits behave as before.
 
 Exit status (v2, 2026-10-13, after a bench was reported "EXIT 0" although nothing had run): ot-run returns the command's
 status ONLY when the remote side reported both the start (ot-heavy "admitted ... OT_RUN_START") and the exit of the
@@ -165,6 +170,33 @@ except ImportError:
 # <host> <unit>" on stderr: a chain must wait for that unit (ot-wait <unit>), never treat 79 as a failed run.
 REMOTE_RUNNING_EXIT = 79   # OTRUN-ORPHAN 11-23: the client ended but its admitted unit may still run
 NOTRUN_EXIT = 78   # FLOW-1700: every refusal before the unit starts ends with "NOT-RUN <reason>" on stderr and this status
+ROOTSCR_EXIT = 80  # ROOTSCR-FAILFAST: every candidate refuses ONLY with ROOTSCR_1101 (--dir on a root-fs scratch root below its floor): "WILL NOT START", no waiting
+ROOTSCR_NOTE = "(ROOTSCR_1101)"
+ROOTSCR_USABLE_RE = re.compile(r"has (-?\d+) GB usable < floor (\d+) GB after keeping (\d+) GB free")
+
+
+def rootscr_failfast(hosts, notes, d, env=None):
+    """ROOTSCR-FAILFAST: the 'ot-run: WILL NOT START:' block when EVERY candidate host that holds --dir refuses with ROOTSCR_1101 and no host
+    refuses for another reason (a host that merely lacks --dir does not count); None otherwise (also with OT_RUN_ROOTSCR_WAIT=1)."""
+    if (os.environ if env is None else env).get("OT_RUN_ROOTSCR_WAIT") == "1":
+        return None
+    rs = [h for h in hosts if ROOTSCR_NOTE in str(notes.get(h) or "")]
+    if not rs:
+        return None
+    for h in hosts:
+        if h not in rs and str(notes.get(h) or "") != "no " + str(d):
+            return None                       # mixed reasons (memory, probe, other disk rail) or a host that admits: old behaviour
+    figs = []
+    for h in rs:
+        mt = ROOTSCR_USABLE_RE.search(str(notes[h]))
+        figs.append((h, mt.group(1) if mt else "?", mt.group(2) if mt else "?", mt.group(3) if mt else "150"))
+    return (f"ot-run: WILL NOT START: --dir {d} is on the root disk of {', '.join(f[0] for f in figs)} "
+            f"(a second scratch root on the root filesystem): usable "
+            + ", ".join(f"{f[0]} {f[1]} GB" for f in figs)
+            + f" < floor {figs[0][2]} GB after the {figs[0][3]} GB root floor (ROOTSCR_1101).\n"
+            "ot-run: it will not start until root disk space is freed; this client exits now (status "
+            f"{ROOTSCR_EXIT}) instead of waiting. Use --dir under /srv/opentallas-scratch2/claude/<lane>/... (separate disk) or another host. "
+            "OT_RUN_ROOTSCR_WAIT=1 keeps the old wait.")
 
 
 REPEAT_CTX = {}     # P-LAUNCH-SETUP-FAIL: set by main() once the command is known; a SETUP refusal then counts toward the repeat guard
@@ -4584,6 +4616,10 @@ def main():
                 spill = not SPILL_REFUSED_REAL
             elif first or permanent:
                 say(f"ot-run: REFUSED-SOURCE SPILL not possible now: {why}")
+            if not plan and not pick and (_rs := rootscr_failfast(hosts, PLACE_NOTES, d)):
+                say(_rs)
+                log_signal(f"ot-run WILL-NOT-START ROOTSCR_1101 {','.join(hosts)} dir {d}")
+                not_run(f"WILL NOT START: --dir {d} on the root disk below its floor (ROOTSCR_1101); free root disk space or use /srv/opentallas-scratch2/claude/<lane>", ROOTSCR_EXIT)
             if not pick and not permanent and (max_wait is None or time.time() - t0 < max_wait):
                 # the data exists and only disk / a spill host is short: wait and re-place (disk gets freed, a spill
                 # host frees memory), never a NOT RUN that a caller would count as a failed attempt
@@ -4610,6 +4646,10 @@ def main():
                 SPILL_ONLY_HOSTS.clear()
                 first = True
                 continue
+            if not pick and (_rs := rootscr_failfast(hosts, PLACE_NOTES, d)):
+                say(_rs)
+                log_signal(f"ot-run WILL-NOT-START ROOTSCR_1101 {','.join(hosts)} dir {d}")
+                not_run(f"WILL NOT START: --dir {d} on the root disk below its floor (ROOTSCR_1101); free root disk space or use /srv/opentallas-scratch2/claude/<lane>", ROOTSCR_EXIT)
             _nod = [h for h in hosts if PLACE_NOTES.get(h) == "no " + str(d)]
             if pin_wait(_pinned_req is not None, pick, hosts, _nod + [h for h in hosts if "exceeds physical RAM" in str(PLACE_NOTES.get(h) or "")],
                         max_wait, elapsed, d=d):
