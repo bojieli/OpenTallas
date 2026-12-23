@@ -752,6 +752,9 @@ def _data_target(d):
         return None
 
 
+DRY_RUN = object()      # rm=DRY_RUN: a prune that only lists (COORD 12-23: no prune without a dry list first)
+
+
 def _prune_snapshots_locked(root, keep, protect, text, rm):
     snaps = sorted((d for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name) and d.is_dir() and (not d.is_symlink() or _data_target(d))),
                    key=lambda d: d.stat().st_mtime, reverse=True)
@@ -783,6 +786,9 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     for d in snaps:
         if d.name in stay or d.name == current(root) or named_in(d.name, text) or in_use(d):
             continue
+        if rm is DRY_RUN:                                                   # `prune --dry`: list what a real run would remove, change nothing
+            gone.append(d.name)
+            continue
         try:
             if rm: rm(d)
             else:
@@ -799,9 +805,36 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
             gone.append(d.name)
         except Exception as e:
             log(f"prune {d.name} failed: {e}")
-    if gone:
+    if rm is None:                                                          # a real run only: a recorded / dry run touches nothing
+        dangling = unlink_dangling(root)
+        if dangling:
+            log(f"PRUNE dangling rt links removed: {len(dangling)} ({' '.join(dangling[:6])}{' ...' if len(dangling) > 6 else ''})")
+    if gone and rm is not DRY_RUN:
         log(f"pruned {len(gone)} old snapshots (kept {keep} newest + current): {' '.join(gone[:6])}{' ...' if len(gone) > 6 else ''}")
     return gone
+
+
+def unlink_dangling(root):
+    """TOOLFIX 12-23 (epyc13: 93 of them): RT/<12 hex> symlinks whose data tree is gone (an earlier prune removed the tree, the link and its <sha>.manifest.json /
+    <sha>.materialized stayed) are never listed as snapshots (not a dir), so nothing removed them.  Unlink exactly those names under ROOT; never a tree, never a link
+    that still resolves, never the current / candidate name.  -> the names removed"""
+    root = Path(root)
+    keep = {current(root)}
+    try:
+        keep.add(os.readlink(root / "candidate"))
+    except OSError:
+        pass
+    out = []
+    for e in sorted(root.iterdir()):
+        if not re.fullmatch(r"[0-9a-f]{12}", e.name) or not e.is_symlink() or e.exists() or e.name in keep:
+            continue
+        for suf in ("", ".manifest.json", ".materialized"):
+            try:
+                (root / f"{e.name}{suf}").unlink(missing_ok=True)
+            except OSError as ex:
+                log(f"dangling {e.name}{suf}: {ex}")
+        out.append(e.name)
+    return out
 
 
 def now():
@@ -2792,6 +2825,7 @@ def _main():
     ap.add_argument("--no-hosts", action="store_true")
     ap.add_argument("--no-tests", action="store_true", help="smoke without the wave test suite")
     ap.add_argument("--post", action="store_true")
+    ap.add_argument("--dry", action="store_true", help="prune: print the snapshots a real run would remove (name, GB, age h) and remove nothing")
     a = ap.parse_args()
     if a.cmd == "sync":
         if a.coalesce_latest:
@@ -2847,6 +2881,16 @@ def _main():
     if a.cmd == "follow":
         return follow(not a.no_hosts)
     if a.cmd == "prune":                       # run ON a build host: prune its rt/ (text naming pinned snapshots arrives on stdin from the hub)
+        if a.dry:
+            gone = prune_snapshots(RT, protect=(current() or "",), text=sys.stdin.read(), rm=DRY_RUN)
+            tot = 0.0
+            for n in gone:
+                p = os.path.realpath(RT / n)
+                sz = sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file() and not f.is_symlink()) / 2**30
+                tot += sz
+                print(f"DRY {n} {sz:.2f}G age_h={(time.time() - os.stat(p).st_mtime) / 3600:.0f}")
+            print(f"DRY-RUN would remove {len(gone)} snapshots, {tot:.1f} GB; nothing changed")
+            return 0
         gone = prune_snapshots(RT, protect=(current() or "",), text=sys.stdin.read())
         print(f"pruned {len(gone)}")
         return 0
