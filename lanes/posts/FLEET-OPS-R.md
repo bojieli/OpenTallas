@@ -8153,3 +8153,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 259 / 1007 | 196 | 164.39 / 96 | ? / ? | -
   intel3 | 103 / 1007 | 158 | 216.97 / 112 | ? / ? | -
   intel2 | 367 / 1007 | 471 | 137.94 / 112 | ? / ? | -
+- 2026-12-23 09:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the cleanup timer has not completed a pass for 322 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc8
