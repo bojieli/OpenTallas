@@ -9926,3 +9926,4 @@
 - 2026-12-22 19:37 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 19:37 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-22 19:39 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 19:40 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
