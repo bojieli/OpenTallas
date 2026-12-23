@@ -99512,3 +99512,7 @@ intel3: ot-disk-autoprune.service
   intel2 | 948 / 1007 | 260 | 8.32 / 112 | ? / ? | -
 - 2026-12-22 16:03 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 27.852884053 s (samples 51.709713966,27.852884053,26.477503940, io PSI avg10/avg60 1.37 1.80) at 00:02Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 16:04 PST trend: epyc10 scratch2 135451 MB (floor 50 GB), epyc14 scratch2 127684 MB (floor 150 GB).
+## 2026-12-23T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1222154128-b5fe5f4d written 2026-12-22 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T00:05Z | 29 | 18 | 0 | 11 | 171 | 63 | 0 | 108 | 81 | +6 |

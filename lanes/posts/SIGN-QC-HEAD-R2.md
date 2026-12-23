@@ -2314,3 +2314,15 @@ FALSIFIERS (stop, report, no further arm):
   - the known kv3_hg violation not red.
   - If PROBE.M2.EOLKO is absent at a marker box with valid seeds: report it as "probe does not reproduce the router" for that marker (not a falsifier of the method; no class claim for it).
 SCOPE: the five units' existing windows on epyc14 (ot-run 16 GB). Extension to the other 58 only if all five validate; at most 5 merged builds at a time, 64 GB each, spread over epyc14/epyc10/epyc13 by free RAM.
+
+## 2026-12-23T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1222154128-b5fe5f4d written 2026-12-22 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T02:41Z | 29 | 11 | 3 | 15 | 176 | 42 | 4 | 130 | 53 |  |
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 | +0 |
+| 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+| 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
+| 2026-12-20T00:05Z | 29 | 15 | 0 | 14 | 173 | 56 | 0 | 117 | 71 | +5 |
+| 2026-12-21T00:05Z | 29 | 15 | 0 | 14 | 174 | 58 | 0 | 116 | 73 | +2 |
+| 2026-12-22T00:05Z | 29 | 17 | 0 | 12 | 175 | 58 | 0 | 117 | 75 | +2 |
+| 2026-12-23T00:05Z | 29 | 18 | 0 | 11 | 171 | 63 | 0 | 108 | 81 | +6 |
