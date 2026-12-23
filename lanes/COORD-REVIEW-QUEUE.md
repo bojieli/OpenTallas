@@ -114034,3 +114034,15 @@ intel3: ok
   | epyc13 | 620 GB | 0 | 65 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 85 GB | 8 (602 GB, oldest 0.1 h) | 567 GB free | new folders ok |
   | intel3 | 458 GB | 0 | 153 GB free | new folders ok |
+- 2026-12-23 15:53 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:53Z (read-only watch; owner lane in column; no restart by me):
+  - 23:40Z epyc7 runitem runitem-dsdv_slice_c1x_C__t9-8fbc442c  lane=S81-* | (no error line in journal)
+  - 23:41Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t4_att_part-9cf29f45  lane=M11-SVC-HI | (no error line in journal)
+  - 23:43Z epyc7 runitem runitem-dsdv_slice_lepe_mu_C__t1-3d2661a6  lane=S81-* | (no error line in journal)
+  - 23:26Z epyc7 marker FAIL_route.try-taphalo SIGN-QC-SLW/sc_v1/kit lane=? | FAIL_route make exit 2: 2_4_floorplan_pdn.log: Error: pdn.tcl, 9 OT_DIE_BAYS_TAP_HALO: relay rectangle 301860 
+  - 23:41Z epyc7 KW_FAIL chain_t4hi4m11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/tree/
+  - 23:40Z epyc7 KW_FAIL chain_t9m11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t9 has no placement_guides; no spec 
+  - 23:43Z epyc7 KW_FAIL chain_lepem11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_lepe_mu_C__t1 has no placement_guides; no s
+  - 23:41Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q00_s2-3604385 exit=137 oth-ubuntu-3604245-1798068976
+  - 23:38Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-719134-31666 exit=137 oth-ubuntu-610114-1798067995
+  - 23:38Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: pipe_3403516_8390 exit=137 oth-ubuntu-3402518-1798068915
+  - 23:36Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: so_922342_tt_85465 exit=137 oth-ubuntu-921917-1798068954
