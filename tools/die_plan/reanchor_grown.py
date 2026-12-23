@@ -11,20 +11,26 @@ freely (COORD ruling); the DEPTH may not change (the copy releases at depth D, t
      relay of the SAME depth nearest to the old site, with no distance limit (the same pick as reset_anchor.resolve, tolerance lifted);
   3. records the new anchor set (reset_anchor.record) in the output plan; the old tolerance stays;
   4. prints the table (SHARED marks a relay now taken by two old references, which were two relays before): reference path, old relay (name, depth, site), new relay (name, depth, site), moved um;
-  5. STOPS (exit 1, nothing written) when a referenced relay's depth has no relay in the new tree (the pick is per depth, so the depth
+  5. STOPS (exit 1, nothing written) when several landings collapse onto one relay or a landing moves more than the tolerance (COORD 12-23:
+     a stand-in relay at the old site is the remedy, not built yet; --allow-shared=<landing paths> with --reason is the only override and is
+     written into clock.reset_tree_anchor_notes), and when a referenced relay's depth has no relay in the new tree (the pick is per depth, so the depth
      of every reference is the old one by construction).
 
 NOT DONE in this version: the table of landings in OTHER blocks that depend on a relay of this type, and stand-in relays for routed
 neighbours (they need the plan field that names a relay of this type from another block, not yet identified). The output line
 `CROSS-BLOCK NOT CHECKED` says so on every run: a row from this tool is not checked against routed neighbours.
 
-    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE]       exit 0 written, 1 stopped, 2 usage"""
+    reanchor_grown.py PLAN TYPE OUT [--root=R] [--table=FILE] [--allow-shared=PATH,PATH --reason=TEXT]      exit 0 written, 1 stopped, 2 usage"""
 import copy, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def reanchor(raw, tn, root, tree=None, ported_fn=None):
+def _man(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def reanchor(raw, tn, root, tree=None, ported_fn=None, allow_shared=(), reason=None):
     """-> (new raw, table rows, error or None). tree: the grown type's reset tree (tests); default reset_tree.for_type."""
     sys.path.insert(0, HERE)
     import reset_anchor as RA
@@ -56,7 +62,23 @@ def reanchor(raw, tn, root, tree=None, ported_fn=None):
                           new_xy=[round(float(v), 3) for v in r1["xy"]] if r1 else None, changed=n0 != n1))
     cnt = {}
     for r in table: cnt.setdefault(r["new"], set()).add(r["old"])
-    for r in table: r["shared_with"] = sorted(cnt[r["new"]] - {r["old"]}) if r["changed"] else []       # two old relays now one: warned, not stopped
+    for r in table:
+        r["shared_with"] = sorted(cnt[r["new"]] - {r["old"]}) if r["changed"] else []       # two old relays now one
+        r["moved_um"] = round(_man(r["old_xy"], r["new_xy"]), 3) if r["old_xy"] and r["new_xy"] else None
+    far = [r for r in table if r["changed"] and r["moved_um"] is not None and r["moved_um"] > tol + 1e-6]
+    shared = [r for r in table if r["shared_with"]]
+    allowed = set(allow_shared)
+    if allowed and not reason:
+        return None, table, f"{tn}: --allow-shared needs --reason (it is written into the plan row)"
+    shared = [r for r in shared if r["path"] not in allowed]
+    if shared or far:
+        why = []
+        if shared: why.append(f"{len(shared)} landing(s) collapse onto a relay another landing already uses, e.g. {shared[0]['path']} -> {shared[0]['new']}")
+        if far: why.append(f"{len(far)} landing(s) move more than {tol:g} um, e.g. {far[0]['path']} by {far[0]['moved_um']:.0f} um")
+        return None, table, (f"{tn}: " + "; ".join(why) + ". Needs stand-in relays at the old sites (not built in this version), "
+                             "or --allow-shared=<landing paths> --reason=<text> for the shared ones only")
+    if allowed:
+        out["partition_types"][tn]["clock"].setdefault("reset_tree_anchor_notes", {})["allow_shared"] = dict(paths=sorted(allowed), reason=reason)
     t["clock"][RA.KEY] = RA.record(t, tree, root, tol)        # the new anchor set, the old tolerance
     return out, table, None
 
@@ -70,7 +92,8 @@ def main(argv):
     plan, tn, out = pos
     root = opts.get("root") or os.path.abspath(os.path.join(HERE, "..", ".."))
     sys.path.insert(0, HERE)
-    new, table, err = reanchor(json.load(open(plan)), tn, root)
+    allow = [x for x in opts.get("allow-shared", "").split(",") if x]
+    new, table, err = reanchor(json.load(open(plan)), tn, root, allow_shared=allow, reason=opts.get("reason"))
     for r in table:
         print(f"{'MOVED' if r['changed'] else 'KEPT '} {r['path']}: {r['old']} (depth {r['old_depth']} @ {r['old_xy']}) -> {r['new']} (depth {r['new_depth']} @ {r['new_xy']})" + (f"  SHARED with {r['shared_with']}" if r.get("shared_with") else ""))
     if opts.get("table"): json.dump(table, open(opts["table"], "w"), indent=1)

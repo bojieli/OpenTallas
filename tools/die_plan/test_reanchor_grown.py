@@ -19,27 +19,46 @@ class Re(unittest.TestCase):
     def run_(self, tr, raw=None):
         return R.reanchor(raw or plan(), "T", ".", tree=tr, ported_fn=NOPORT)
 
-    def test_far_relay_of_the_same_depth_is_taken_with_no_distance_limit(self):
-        out, table, err = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_2", 3, (9000.0, 0.0)), ("rst_rl_8", 5, (50.0, 50.0))))
-        self.assertIsNone(err)
-        raws = [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
-        self.assertEqual(raws, ["rst_rl_1", "rst_rl_8"])                       # nearest same-depth, 1200 um away; the unchanged one kept
-        self.assertEqual([r["changed"] for r in table], [True, False])
+    NEAR = tree(("rst_rl_1", 3, (1200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0)))
 
-    def test_two_old_relays_merging_into_one_are_marked_shared(self):
-        raw = plan(); raw["partition_types"]["T"]["clock"]["reset_tree_anchor"]["relays"]["rst_rl_8"] = dict(depth=3, xy=[1100.0, 1000.0])
-        out, table, err = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0))), raw)
-        self.assertIsNone(err); self.assertEqual([r["shared_with"] for r in table], [["rst_rl_8"], ["rst_rl_9"]])
-        out, table, _ = self.run_(tree(("rst_rl_9", 3, (1000.0, 1000.0)), ("rst_rl_8", 3, (1100.0, 1000.0))), raw)
-        self.assertEqual([r["shared_with"] for r in table], [[], []])
-        out, table, _ = self.run_(tree(("rst_rl_8", 3, (1100.0, 1000.0)),), raw)                # rst_rl_8 stays, rst_rl_9 moves onto it
+    def shared_raw(self):
+        raw = plan(); raw["partition_types"]["T"]["clock"]["reset_tree_anchor"]["relays"]["rst_rl_8"] = dict(depth=3, xy=[1100.0, 1000.0]); return raw
+
+    def test_relay_of_the_same_depth_within_the_tolerance_is_taken(self):
+        out, table, err = self.run_(self.NEAR); self.assertIsNone(err)
+        raws = [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
+        self.assertEqual(raws, ["rst_rl_1", "rst_rl_8"])                       # 200 um away; the unchanged one kept
+        self.assertEqual([(r["changed"], r["moved_um"]) for r in table], [(True, 200.0), (False, 0.0)])
+
+    def test_a_landing_that_moves_more_than_the_tolerance_stops_and_names_the_remedy(self):
+        out, table, err = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))
+        self.assertIsNone(out); self.assertIn("move more than 300", err); self.assertIn("stand-in", err)
+
+    def test_exactly_the_tolerance_is_allowed(self):
+        out, _, err = self.run_(tree(("rst_rl_1", 3, (1300.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0)))); self.assertIsNone(err); self.assertIsNotNone(out)
+
+    def test_two_old_relays_merging_into_one_stop_unless_allowed_with_a_reason(self):
+        raw = self.shared_raw(); tr = tree(("rst_rl_1", 3, (1200.0, 1000.0)))
+        out, table, err = self.run_(tr, raw); self.assertIsNone(out); self.assertIn("collapse onto a relay", err)
+        self.assertEqual([r["shared_with"] for r in table], [["rst_rl_8"], ["rst_rl_9"]])
+        paths = [r["path"] for r in table]
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths)
+        self.assertIsNone(out); self.assertIn("needs --reason", err)
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths[:1], reason="why")
+        self.assertIsNone(out)                                                                      # the other landing is still unallowed
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths, reason="two consumers, one site")
+        self.assertIsNone(err); self.assertEqual(out["partition_types"]["T"]["clock"]["reset_tree_anchor_notes"]["allow_shared"], dict(paths=sorted(paths), reason="two consumers, one site"))
+
+    def test_unchanged_relay_is_not_marked_shared(self):
+        raw = self.shared_raw()
+        out, table, _ = R.reanchor(raw, "T", ".", tree=tree(("rst_rl_8", 3, (1100.0, 1000.0))), ported_fn=NOPORT, allow_shared=["clock/landing_local_resets/0/raw"], reason="r")
         self.assertEqual([(r["old"], r["changed"], r["shared_with"]) for r in table], [("rst_rl_9", True, ["rst_rl_8"]), ("rst_rl_8", False, [])])
 
     def test_new_anchor_set_is_recorded_with_the_old_tolerance_and_new_names(self):
-        out, _, _ = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))
+        out, _, _ = self.run_(self.NEAR)
         a = out["partition_types"]["T"]["clock"]["reset_tree_anchor"]
         self.assertEqual(a["tol_um"], 300.0); self.assertEqual(sorted(a["relays"]), ["rst_rl_1", "rst_rl_8"])
-        self.assertEqual(a["relays"]["rst_rl_1"], dict(depth=3, xy=[2200.0, 1000.0]))
+        self.assertEqual(a["relays"]["rst_rl_1"], dict(depth=3, xy=[1200.0, 1000.0]))
 
     def test_depth_is_kept_stops_when_no_relay_of_that_depth(self):
         out, table, err = self.run_(tree(("rst_rl_1", 4, (1000.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))      # no depth-3 relay at all
@@ -47,7 +66,7 @@ class Re(unittest.TestCase):
 
     def test_input_plan_is_not_modified(self):
         raw = plan(); before = copy.deepcopy(raw)
-        self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))), raw); self.assertEqual(raw, before)
+        self.run_(self.NEAR, raw); self.assertEqual(raw, before)
 
     def test_no_anchor_is_a_message_not_a_crash(self):
         raw = plan(); del raw["partition_types"]["T"]["clock"]["reset_tree_anchor"]
