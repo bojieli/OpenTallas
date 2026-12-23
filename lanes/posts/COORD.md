@@ -10561,3 +10561,4 @@
 - 2026-12-23 09:36 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-23 09:39 PST FLEET-FIX ALARM local machine / free 24 GB < 40 GB
 - 2026-12-23 09:40 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
+- 2026-12-23 09:41 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 142 GB, load 178.55 (hw threads 112), job threads ?/?. Redirect the next launches.
