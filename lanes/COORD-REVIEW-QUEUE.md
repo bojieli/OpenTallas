@@ -100294,3 +100294,4 @@ intel3: ot-disk-autoprune.service
   AUTO-EXPORT s81_head/ot_s81hd_spn_strip (scan epyc9:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_spn/armH_edit/so_pre/signoff.json) RTX-FULL-AGI-META s81_head/ot_s81hd_spn_strip__ax_db3e142513 (full record rtx-pro, metadata+display AGIdock), ODB sha db3e142513b9, record 43f1274b83ee, TT 119.72 FF -113.57 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-22 19:48 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:48 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 19:49 PST URGENT: epyc8 scratch2 below 40 GB free
