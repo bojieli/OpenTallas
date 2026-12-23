@@ -842,3 +842,4 @@
   - pvso_entry t2_rs: arm nr34_pvso_t2_rs, epyc14, DR iter1 41,142 at 70% (iter0 111,292), 22:01Z; iter1 end ~22:30Z; the follow-up (5_3 fill, stage1 signoff, export) is chained there.
   NO running step: none. Weakest (candidates for a second arm with more outline): rs t5 (1.95M), pvso t2 (1.0M), pvso t1 (A1 stuck), t6_rs (2.9M). Second arms need folders: epyc14 (145 GB mem, 270 GB disk) is the only host that takes a new folder; kits for rs t5 / pvso t2 are 0.9-5 GB there; I wait for your word which weak type gets the epyc14 slot and whether the grown rows (not bindable: pin diff != 0) or the origin-corrected t3/t4_att rows of OUTLINE-FIT are the "new row with more outline".
 
+
