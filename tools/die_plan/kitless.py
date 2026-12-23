@@ -476,6 +476,7 @@ def plan_kit_context(plan, unit):
     # every plan key the record does not already give (record-owned: period, insertion, ports, uncertainty, hold overlay); nothing is dropped silently
     got = {k: v for k, v in full.items() if k not in RECORD_CONTEXT_KEYS}
     got["kit_context_source"] = "die plan %s row %s (keys taken from the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
+    got["kit_context_not_copied"] = sorted(k for k in RECORD_CONTEXT_KEYS if full.get(k) not in (None, "", [], {}, ()))   # record-owned: the record's value is used, listed here
     got["_plan_hold"] = {k: full.get(k) for k in ("hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps", "tap_window_ps")}
     return got
 

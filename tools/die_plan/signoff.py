@@ -3799,6 +3799,8 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         for k_ in ("seam_hold_source", "hold_out_min_source", "kit_context_source", "fwd_ring_source"):
             if ctx.get(k_):
                 mode += f"; {k_}: {ctx[k_]}"
+        if ctx.get("kit_context_not_copied"):
+            mode += f"; plan-context keys NOT copied (the record's value is used): {', '.join(ctx['kit_context_not_copied'])}"
         if ctx.get("kit_context_absent"):
             mode += f"; NOTE plan-context keys absent, their checks are SKIPPED: {', '.join(ctx['kit_context_absent'])}"
         ips = ctx.get("insertion_ps_source")
