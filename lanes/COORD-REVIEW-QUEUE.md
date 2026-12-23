@@ -103087,3 +103087,4 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 00:40 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 00:40 PST DIED [hub-coord] ot-run oth-ubuntu-3872699-1798013496 on tolerant-swine: rc=1 after 1742 s, ended 00:40:35, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/PIN-GAP/res/slw_hc3__clccfc3e6b__pv39aac7a1/drc.log, cmd: --threads 1 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PIN-GAP/chk/slw_hc3__clccfc3e6b__pv39aac7a1 --mem 40 --threads 8 - | class=DESIGN-FAIL cause=DRC_TRUTH markers 1107 class_a 880 class_b 0 real 11 odb 770a2ea9a157
 - 2026-12-23 00:40 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 08:40Z
+- OPS-LANE 00:40 PST trend: epyc10 scratch2 38976 MB (floor 50 GB), epyc14 scratch2 37044 MB (floor 150 GB). ALARM epyc14 below 90 GB;
