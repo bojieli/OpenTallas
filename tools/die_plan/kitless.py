@@ -460,7 +460,7 @@ def plan_kit_context(plan, unit):
     except KitlessError:
         raise
     except Exception as e:        # a plan that does not build is a refusal, never a silently thinner context
-        raise KitlessError("die plan %s: kit_context of %s cannot be built: %r" % (plan, unit, e))
+        raise KitlessError("die plan %s: kit_context of %s cannot be built: %r%s" % (plan, unit, e, " (missing file: %s; the plan's kit_context reads prep assets of its own tree: run kitless from a tree that carries them)" % e.filename if isinstance(e, FileNotFoundError) and e.filename else ""))
     got = {k: full[k] for k in PLAN_CONTEXT_KEYS if k in full}
     got["kit_context_source"] = "die plan %s row %s (keys present in the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
     return got

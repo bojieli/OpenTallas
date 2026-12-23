@@ -178,3 +178,11 @@ def test_the_signoff_lint_line_names_the_sources_and_the_absent_fields(tmp_path)
     res = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})
     assert "out_min split unknown" in res["mode"] and "plan-context keys absent" in res["mode"] and "io_floor_ps" in res["mode"]
 
+
+
+def test_a_missing_prep_asset_is_named_in_the_refusal(tmp_path, monkeypatch):
+    def boom(P, tn):
+        raise FileNotFoundError(2, "No such file or directory", "/rt/prep/NF6/assets/sink_bins_8.json")
+    monkeypatch.setattr(sdc_lint, "kit_context", boom)
+    with pytest.raises(K.KitlessError, match="sink_bins_8.json"):
+        K.synth_sdc_lint(rec(-40.0, 0.0), plan=tiny_plan(tmp_path), unit=tiny_type())
