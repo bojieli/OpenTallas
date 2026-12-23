@@ -188,3 +188,4 @@
   Measured:
   - test_corners_etm_margin.py on the merge: 4 passed.
   - Real openroad (asap7lock, epyc7 via ot-run), merged corners.tcl, RES with a corrupt 6_final.odb, OT_OUT already holding m_tt.lib "OLD LIBRARY FROM A PREVIOUS RUN": the child fails at read_db, the parent stops at the exec ("child process exited abnormally", parent exit code 1, so run_kit_kv.sh adds 100 to rc and the sign-off is skipped) BUT the old m_tt.lib is still in OT_OUT, untouched. Noth
+- 2026-12-23 05:50 PST #902 MERGE at 246fe1384a7d (merge-tested vs main eaa462f1e89c): flags match signoff.py CLI; new tests pass; 22 other failures identical on main (narrow scratch cone); 5 mutants red, 1 survivor (rebind with a stated bound), non-blocking. Detail in the PR comment.
