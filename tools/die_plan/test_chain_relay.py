@@ -333,3 +333,17 @@ def test_hop_of_exactly_the_bound_is_untouched_and_one_over_is_rebuilt():
     assert CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of, 405.0)["changed"] is False and t == before
     t = one_stage(505.5)
     assert CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of, 405.0)["changed"] is True
+
+
+def test_final_check_uses_the_lowered_bound_not_405():
+    t = one_stage(1000.0)
+    t["clock"][CR.KEY] = 250.0
+    nudge = lambda p: (p[0] + 100.0, p[1]) if 300.0 <= p[0] < 360.0 else tuple(p)       # noqa: E731
+    with pytest.raises(ValueError, match="after the rewrite"):
+        CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (1700.0, 50.0)}}, nudge, raw_of, 300.0)
+
+
+def test_main_max_um_defaults_to_405(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr(CR, "run", lambda plan, out, rx, set_um, max_um: seen.update(max_um=max_um) or ([], []))
+    assert CR.main(["in.json", str(tmp_path / "o.json")]) == 0 and seen == {"max_um": 405.0}
