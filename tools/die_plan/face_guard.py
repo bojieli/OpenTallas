@@ -1764,6 +1764,15 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                         for b in _bits_of(T, p)}
     strap_roots = {port_root[b] for p in (straps or ()) if p in T.ports for b in _bits_of(T, p)}
 
+    def _same_clock_domain(a, b):
+        """COORD 12-23: two clock nets are one domain when they are the same net, or when both trace back (through
+        single-driver clock buffers / inverters only, inversion parity counted) to declared clock ports of the SDC clock
+        (clk, clk_tN: one create_clock over every tap port) with the same parity.  Another root or an unknown cell: not."""
+        if a == b:
+            return True
+        (ra, pa), (rb, pb) = clk_root(a), clk_root(b)
+        return pa == pb and (ra == rb or (ra in clock_port_roots and rb in clock_port_roots))
+
     def _private_copy_output(ci):
         """A copy's sole output drives one face output through private BUF/INV cells."""
         outs = [F.find(v[0]) for _, (dd, v) in F.cells[ci][2].items() if dd == "out" and len(v) == 1]
@@ -2001,7 +2010,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                     if x in roots_ports:
                         if x not in strap_roots:
                             return f"origin sampler {path} D cone leaf port {roots_ports[x][0]} (want declared straps only)", None
-                    elif d is None or not is_ff(F.cells[d[0]][0]) or _ckpin(d[0]) != sc:
+                    elif d is None or not is_ff(F.cells[d[0]][0]) or not _same_clock_domain(_ckpin(d[0]), sc):
                         return f"origin sampler {path} D cone leaf {x} is not a flop on the sampler clock", None
                 if len(ctl) > 12:
                     return f"origin sampler {path}: {len(ctl)} D cone leaves (too wide to prove)", None

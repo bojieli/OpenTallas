@@ -2034,3 +2034,32 @@ def test_typed_origin_other_type_is_not_rescued_by_flat_rule():
     # a hierarchical netlist whose origin is typed as something else is judged by its type
     text = _origin_only_net().replace("ot_dp_landing_origin_s", "unrelated_origin")
     assert _rs(text, land=_FSPEC)["verdict"] == "FAIL"
+
+
+# COORD 12-23: the reset-relay flop in the origin's D cone is judged by the ROOT of its clock, not by the leaf net.
+def _flat_cone_clock(path):
+    text = _origin_only_net()
+    a = text.index("module top(")
+    text = text[:a] + text[a:].replace("module top(clk, ", "module top(clk, clk_t6, ", 1).replace(" input clk;", " input clk; input clk_t6;", 1)
+    old = f"DFFHQNx1{_X} rf (.CLK(clk)"
+    assert old in text
+    cells = {"same_root": f"BUFx2{_X} cb1 (.A(clk_t6), .Y(ck1)); BUFx4{_X} cb2 (.A(ck1), .Y(ck6));",
+             "same_root_even_inv": f"INVx2{_X} ci1 (.A(clk_t6), .Y(ck1)); INVx2{_X} ci2 (.A(ck1), .Y(ck6));",
+             "odd_inv": f"INVx2{_X} ci1 (.A(clk_t6), .Y(ck6));",
+             "other_root": f"BUFx2{_X} cb1 (.A(d), .Y(ck6));",
+             "unknown_cell": f"AND2x2{_X} cg (.A(clk_t6), .B(rst_n), .Y(ck6));",
+             "forked": f"BUFx2{_X} cb1 (.A(clk_t6), .Y(ck6)); DFFHQNx1{_X} cx (.CLK(ck6), .D(rst_n), .QN(cq));"}[path]
+    text = text.replace(old, f"{cells}\n DFFHQNx1{_X} rf (.CLK(ck6)", 1)
+    return _flat_like_odb(text)
+
+
+def test_cone_flop_on_other_tap_of_the_same_clock_root_passes():
+    for p in ("same_root", "same_root_even_inv", "forked"):
+        r = _rs(_flat_cone_clock(p), land=_FSPEC)
+        assert r["verdict"] == "PASS", (p, r["fails"])
+
+
+@pytest.mark.parametrize("p", ["odd_inv", "other_root", "unknown_cell"])
+def test_cone_flop_on_other_root_odd_inversion_or_unknown_cell_fails(p):
+    r = _rs(_flat_cone_clock(p), land=_FSPEC)
+    assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], (p, r)
