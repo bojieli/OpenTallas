@@ -110931,3 +110931,4 @@ intel3: ok
   OWNER to ask: whoever runs the signed-store scan / archive index (ARCHIVE-SPACE, TOOLFIX). Check whether the 11:21 scan saw the signed-export records ...__ax_c69d4268f0__ree73e5d117 and ...__ax_c6f80412a2__r4ab3d2e7db, and whether the next 11:5x run restores 135.
   REPAIR DIFF: none. No ledger row is wrong, so there is nothing for me to patch; a COUNT-DIRECT row (like dchn5) would be a workaround and I will not write one without your GO. If you want it, I give the exact dry row next.
   cl76m8 and cl086m8: noted as signed (QC-REBUILD). I wait for their packages with counted libs, pin scan, pin gap and face_guard chain. No ledger written in this check.
+- 2026-12-23 11:41 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 34 GB (< 60). Biggest writers (10 s): none above 1 MB/s
