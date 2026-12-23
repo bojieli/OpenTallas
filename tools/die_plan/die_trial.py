@@ -7580,7 +7580,10 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     for tn in sorted(cells):
         used.setdefault(tn, set())
     halo_all, halo_skipped = BO.HALO_NM, []
+    _n_done = 0
     for tn, bays in sorted(used.items()):
+        _t_type = time.time()
+        _n_done += 1
         m = BAY_MAPS[tn]
         # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
         BO.HALO_NM = halo_for_type(halo_all, block_metal, tn)
@@ -7621,6 +7624,8 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+        print(f"BAY-OPENINGS {tn}: bays {len(bays)} die_cells {len(cells.get(tn, ()))} abstract {len(txt) / 1e6:.0f} MB "
+              f"{time.time() - _t_type:.0f} s ({_n_done}/{len(used)} types)", flush=True)
     BO.HALO_NM = halo_all
     if halo_all:
         rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
