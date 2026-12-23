@@ -326,3 +326,29 @@ def test_full_map_is_identical_with_parse_jobs(tmp_path):
     finally:
         B.NET_CHUNK = old
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+CELLS = {"DFF": dict(width_nm=1080, pins=[["CLK", [[0, 0, 10, 10]]], ["D", [[100, 0, 110, 10]]]]),
+         "NOR": dict(width_nm=216, pins=[["A", [[5, 5, 9, 9]]], ["Y", [[100, 5, 110, 9]]]]),
+         "INV": dict(width_nm=162, pins=[])}
+
+
+def test_compose_places_the_second_cell_to_the_right_and_drops_the_parts():
+    c = B.compose_cells(CELLS, ["DFF+NOR@20"])
+    assert sorted(c) == ["DFF+NOR", "INV"]                      # the parts leave, an unrelated master stays
+    k = c["DFF+NOR"]
+    assert k["width_nm"] == 1296                                # 20 sites (1080) + the NOR width 216
+    d = dict(k["pins"])
+    assert d["DFF.CLK"] == [[0, 0, 10, 10]]                     # the first cell keeps its place
+    assert d["NOR.A"] == [[1085, 5, 1089, 9]] and d["NOR.Y"] == [[1180, 5, 1190, 9]]     # the second is shifted 1080 nm
+    assert CELLS["DFF"]["pins"][0][1] == [[0, 0, 10, 10]]       # the input is not changed
+
+
+@pytest.mark.parametrize("spec", ["DFF+GONE@20", "DFF@20", "DFF+NOR", "DFF+NOR@x"])
+def test_compose_fails_closed(spec):
+    with pytest.raises(SystemExit):
+        B.compose_cells(CELLS, [spec])
+
+
+def test_compose_without_specs_is_the_identity():
+    assert B.compose_cells(CELLS, []) == CELLS and B.compose_cells(CELLS, None) == CELLS

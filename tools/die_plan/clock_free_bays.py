@@ -848,15 +848,44 @@ def odb_to_def(odb, work, image=IMAGE, cells=()):
     return work / "block.def", json.loads((work / "lib.json").read_text())
 
 
+def compose_cells(cells, specs):
+    """START real flop = DFF + NOR2 side by side (start_cell_geom: DFFHQNx1 20 sites + NOR2xp33 4 sites).  specs: ["A+B@SITES"]:
+    one composite die cell named 'A+B' with the pins of A and the pins of B shifted by SITES sites; A and B themselves leave the
+    list (a bare B at the body's left edge is not a placement the die makes).  Pin terms keep their names with a 'A.' / 'B.' prefix so
+    the greedy column choice never shares a column between the two cells.  Fails closed: unknown master, bad spec, or a composite
+    wider than the body (checked later by free_rows)."""
+    cells = {k: dict(width_nm=v["width_nm"], pins=[list(p) for p in v["pins"]]) for k, v in cells.items()}
+    drop = set()
+    for sp in specs or ():
+        try:
+            names, off = sp.split("@")
+            a, b = names.split("+")
+            off_nm = int(off) * SITE
+        except ValueError:
+            raise SystemExit(f"--compose {sp!r}: want MASTER_A+MASTER_B@SITES")
+        for m in (a, b):
+            if m not in cells:
+                raise SystemExit(f"--compose {sp!r}: master {m} is not in --cells")
+        ca, cb = cells[a], cells[b]
+        pins = [[f"{a}.{t}", [list(r) for r in rs]] for t, rs in ca["pins"]]
+        pins += [[f"{b}.{t}", [[r[0] + off_nm, r[1], r[2] + off_nm, r[3]] for r in rs]] for t, rs in cb["pins"]]
+        cells[f"{a}+{b}"] = dict(width_nm=max(ca["width_nm"], off_nm + cb["width_nm"]), pins=pins)
+        drop.update((a, b))
+    for k in drop:
+        cells.pop(k, None)
+    return cells
+
+
 def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE,
-            body_w=BODY_W, cell_names=(), parse_jobs=1):
+            body_w=BODY_W, cell_names=(), parse_jobs=1, compose=()):
     """bay map of a routed database written to `out`; masters and tech vias come from the database itself"""
     tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(out).resolve().parent))
     try:
         path, lib = odb_to_def(odb, tmp, image, cell_names)
         size = {k: tuple(v) for k, v in lib["size"].items()}
         vias = {k: [tuple(r) for r in v] for k, v in lib["vias"].items()}
-        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, lib.get("cells"), parse_jobs)
+        cells = compose_cells(lib.get("cells"), compose) if compose else lib.get("cells")
+        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, cells, parse_jobs)
         if lib["obstructions"] and not d["stats"]["obstructions"] and d["stats"].get("def_layer_blockages", 0) == 0:
             d["stats"]["warning"] = f"database holds {lib['obstructions']} obstructions, none on M2-M7 in the written DEF"
     finally:
@@ -920,6 +949,8 @@ def main(argv=None):
     m.add_argument("--body-um", type=float, default=BODY_W / 1000, help="cell width (default the 1.62 um clock cell; a "
                    "die DFF is 1.08 with --columns 3: D, Q, CLK)")
     m.add_argument("--cells", nargs="*", default=[], help="criterion pins: the die cell masters the die places here")
+    m.add_argument("--compose", nargs="*", default=[], metavar="A+B@SITES", help="criterion pins: one composite die cell of "
+                   "master A with master B SITES sites to its right (the START flop DFFHQNx1+NOR2xp33@20); both must be in --cells")
     m.add_argument("--image", default=IMAGE)
     m.add_argument("--parse-jobs", type=int, default=1, help="worker processes for the DEF routing sections (same map as 1; "
                    "the Python loop over every wire and via is most of the time of a map)")
@@ -939,7 +970,7 @@ def main(argv=None):
     cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
     if a.odb:
         d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000), a.cells,
-                    a.parse_jobs)
+                    a.parse_jobs, a.compose)
     else:
         if a.criterion == "pins":
             raise SystemExit("criterion pins needs --odb (the die cell pin shapes come from the database)")
