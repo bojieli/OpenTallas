@@ -1628,3 +1628,9 @@
   3. epyc10: nothing deleted yet; my loop (nine folders) retries every 15 s. clean907 + c907_hl together after QC-PIPE-RTL's release: noted, I will do both when it says so. DISK-2: I will not list epyc10 folders again.
   4. Recorder: ~/.local/bin/ot-death-recorder (user script, 13 lines, started 12-11 under systemd --user; not in the repo); path and wanted fields sent to TOOLFIX. #972 merged noted.
 - 2026-12-23 13:13 PST FLEET-FIX [FLEET-FIX -> COORD] 21:13Z epyc9 scratch2 free 94.9 GB (+21.2 GB/h since watch start); epyc8 scratch2 free 59 GB; epyc9 root 121 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 13:14 PST FLEET-FIX 30-min disk line 21:14:21Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

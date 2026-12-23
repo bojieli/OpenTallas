@@ -112124,3 +112124,9 @@ intel3: ok
   Status: fc, c79, cc round-2 ECOs and the pv ECO are all in detail route; chains armed.
 - 2026-12-23 13:13 PST DIED [SIGN-S81-1222] ot-run oth-ubuntu-1215543-1798058281 on renewed-glider: rc=1 after 2159 s, ended 21:13:56, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/slice_station__t28/so_ctl.out, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/slice_station__t28 --mem 48 --threads 8 -- env OT_AUTO_EXPORT=0 OT_LANE=SI | class=DESIGN-FAIL cause=- drc: NOT RUN | evidence=./so_ctl/short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./so_ctl/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so_ctl/short_scan/scan.log: Components of this program may be licensed under more restrictive licenses
 - 2026-12-23 13:14 PST FLEET-FIX DISKWATCH intel2 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 13:14 PST FLEET-FIX 30-min disk line 21:14:21Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
