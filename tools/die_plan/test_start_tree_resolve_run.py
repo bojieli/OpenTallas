@@ -229,3 +229,17 @@ def test_run_free_stage_needs_keep_sites_and_known_ids(env):
         env(keep_sites=keep, free_stage=['no_such_stage'])
     with pytest.raises(R.ResolveError, match='not stages of the kept manifest'):
         env(keep_sites=keep, free_part=['a'], free_stage=['no_such_stage'])
+
+
+def test_run_free_stage_fails_when_the_reseat_touches_stages_outside_or_adds_stages(env, monkeypatch):
+    """guard: a --free-stage run raises when site_changes reports sites changed outside the freed set or new stages"""
+    rc, rep, doc = env()
+    keep = str(env.tmp / 'out' / 'start_stages.json')
+    sid = doc['stages'][-1]['id']
+    real = R.site_changes
+    rc, rep, doc2 = env(keep_sites=keep, free_stage=[sid])                                    # clean re-seat: passes
+    assert rep['partial_freeze']['site_changed_outside'] == 0 and rep['partial_freeze']['new_stages'] == 0
+    for key in ('site_changed_outside', 'new_stages'):
+        monkeypatch.setattr(R, 'site_changes', lambda *a, _k=key, **k: dict(real(*a, **k), **{_k: 1}))
+        with pytest.raises(R.ResolveError, match='touched stages outside the freed set'):
+            env(keep_sites=keep, free_stage=[sid])
