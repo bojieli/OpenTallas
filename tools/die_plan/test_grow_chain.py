@@ -69,6 +69,21 @@ class ChainTest(unittest.TestCase):
         f = Fake(); self.assertEqual(self.run_chain(f, asbuilt=None), 1); self.assertNotIn("explicit_tap_append.py", f.calls)
         f = Fake(); self.assertEqual(self.run_chain(f, asbuilt=None, no_fstart=True), 0); self.assertNotIn("fstart_depth_fix.py", f.calls)
 
+    def test_grid_explicit_type_is_materialized_before_anchors_and_then_gets_taps(self):
+        p = json.loads(json.dumps(PLAN)); p["partition_types"]["T"]["clock"]["tap_mode"] = "grid+explicit"; json.dump(p, open(self.base, "w"))
+        class F2(Fake):
+            def __call__(s, cmd, **kw):
+                r = Fake.__call__(s, cmd, **kw)
+                if any(x.endswith("tap_materialize.py") for x in cmd):         # what the real tool does to the plan
+                    out = [x for x in cmd if x.endswith(".json")][-1]; d = json.load(open(out)); d["partition_types"]["T"]["clock"]["tap_mode"] = "explicit"; json.dump(d, open(out, "w"))
+                return r
+        f = F2(); self.assertEqual(self.run_chain(f), 0)
+        self.assertEqual(f.calls[:3], ["grow.py", "tap_materialize.py", "reset_anchor.py"]); self.assertIn("explicit_tap_append.py", f.calls)
+        f = Fake({"tap_materialize.py": 1}); self.assertEqual(self.run_chain(f), 1); self.assertEqual(f.calls, ["grow.py", "tap_materialize.py"])
+
+    def test_explicit_type_is_not_materialized(self):
+        f = Fake(); self.run_chain(f); self.assertNotIn("tap_materialize.py", f.calls)
+
     def test_append_skipped_for_a_non_explicit_type(self):
         p = json.loads(json.dumps(PLAN)); p["partition_types"]["T"]["clock"]["tap_mode"] = "grid"; json.dump(p, open(self.base, "w"))
         f = Fake(); self.assertEqual(self.run_chain(f), 0); self.assertNotIn("explicit_tap_append.py", f.calls)

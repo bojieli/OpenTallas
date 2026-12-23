@@ -7,6 +7,8 @@
 Steps (each reads the previous step's plan from DIR; the first one that fails stops the chain with its name and exit code 1):
   1 grow     grow.py BASE TYPE FX FY --mode=extend (v5: also writes a shifted copy of clock.sink_bins_file)
   2 origin   every partition of the type moved by the GROW-ORIGIN-SHIFT (grown_row_checks.apply_origin)
+  3 materialize  a grid+explicit type becomes an explicit table that keeps every old tap name and index (tap_materialize.py), so the
+             append / far / check steps then apply to it
   3 anchors  reset_anchor.py record --types TYPE --repick   (only when the type carries clock.reset_tree_anchor)
   4 relays   reset.die_relays: mismatching parent/site replaced by the planned entry (grown_row_checks.check_die_relays fix)
   5 fstart   fstart_depth_fix.py fix --types TYPE --asbuilt AB --tree T   (copy depth of landing_local_resets; needs --asbuilt unless --no-fstart)
@@ -19,7 +21,7 @@ import copy, hashlib, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOLERANCE_MSG = "no relay within the recorded site tolerance"
-STEPS = ("grow", "origin", "anchors", "relays", "fstart", "far", "append", "check")
+STEPS = ("grow", "origin", "materialize", "anchors", "relays", "fstart", "far", "append", "check")
 
 
 def sha(path):
@@ -88,6 +90,15 @@ class Chain:
         problems = C.check_origin(base_raw, g, tn, self.a["ax"], self.a["ay"])
         if problems: return "; ".join(problems[:3])
         json.dump(g, open(o, "w")); self.log(f"[origin] {n} partition(s) moved"); self.done("origin", o, f"{n} partitions")
+
+    def step_materialize(self, base_raw):
+        tn = self.a["type"]
+        if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "grid+explicit":
+            self.log("[materialize] not a grid+explicit type, skipped"); return
+        o = self.out("materialize")
+        rc = self.sh("materialize", self.py("tap_materialize.py", self.a["base"], self.cur, tn, o))
+        if rc: return f"tap_materialize.py exit {rc}"
+        self.done("materialize", o)
 
     def step_anchors(self, base_raw):
         tn = self.a["type"]
