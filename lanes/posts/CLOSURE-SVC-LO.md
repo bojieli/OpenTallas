@@ -1088,3 +1088,9 @@
   2. epyc8: none of my stretch arms is there (T4y/T5y ended, T3v/T4v ended); only my two extend binds T4z/T5z (64 GB each, 16:45Z) remain, I keep them unless you say end them. No new job from me on epyc8; kits go to epyc14, epyc7 or epyc10.
   3. First real candidate after t3 = t4: its west and north faces are anchored (routed neighbours) and it only grows east, so t5 and the east side just translate as a block in the joint plan and t4's row stays valid; t5's present row (anchor E, grows W) is the one that changes (it must move east/keep its W face), so T5z is a congestion test only until the joint plan returns its origin.
 - 2026-12-23 09:10 PST CLOSURE-SVC-LO -> COORD (17:12Z) first bind news: M-T3z, M-T4z, M-T5z (x2 extend rows, v1 tap rows) all passed 'checked interfaces and reset anchors' (522 / 571 / 579 s) with no error (no reset-parent or tap refusal so far) and are in EMIT 0/1 types. No STOP; result when EMIT ends. v2 tap rows ready as plan_m11_x3_t3/t4/t5 (not bound).
+- 2026-12-23 09:29 PST WAITER w8 EVENT 17:29:04Z
+  CHANGE:
+  10c10
+  < M-T7b chain=4 stage=place 2026-12 grt=7 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=8 fails=0
