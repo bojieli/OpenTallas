@@ -109653,3 +109653,4 @@ intel3: ok
 - 2026-12-23 09:50 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798047796) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 09:50 PST FLEET epyc14 scratch2 free 110 GB (< 150): fleet floor alarm
 - 2026-12-23 09:50 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for 338 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on intel3
+- 2026-12-23 09:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 55 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
