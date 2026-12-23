@@ -111749,3 +111749,4 @@ intel3: ok
   Dry diff for batch 7 (dchn excluded): I can prepare the 2 sc-unit rows once (c) is settled; not prepared yet.
 - OPS-LANE 12:50 PST trend: intel3 scratch2 82066 MB.
 - 2026-12-23 12:50 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
+- 2026-12-23 12:50 PST ALERT guard archived_dbs.txt push to epyc7: not installed: archived_dbs.txt.new is not this run's list (epoch 1798058833) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
