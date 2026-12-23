@@ -9886,3 +9886,4 @@
 - 2026-12-22 18:18 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 20 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 18:20 PST FLEET epyc8 disk 18:20 PST: 100% used, 20 GB free (posted on change only: bucket or >=15 GB step; last 35 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-22 18:20 PST FLEET epyc14 scratch2 free 93 GB (< 150): fleet floor alarm
+- 2026-12-22 18:21 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 6 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
