@@ -825,3 +825,12 @@
   5 min on intel3: pid 2016285 17 GB lane M11-SVC-HI --hosts helped-puma --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/m11arm/t5k/gen/svc_hi_dsdv_svc_rs__t5/review
   4 min on intel3: pid 2018583 64 GB lane HEAD-DRC-FIX --hosts intel3 --dir /srv/opentallas-scratch3/claude/SIGN-QC-SLW/hdf/slw_fe_v1__cl95cd1d0c
   2 min on intel3: pid 2071764 64 GB lane HEAD-DRC-FIX --hosts intel3 --dir /srv/opentallas-scratch3/claude/SIGN-QC-SLW/hdf/slw_fw_v2__cl8537f156
+- 2026-12-23 07:54 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 15:54Z. Waiters over 10 min (host, declared GB, lane):
+  21 min epyc10 42 GB SEAM-REVIEW (pid 3102636)
+  20 min epyc10 42 GB SEAM-REVIEW (pid 3110989)
+  19 min epyc10 42 GB SEAM-REVIEW (pid 3142478)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  21 min epyc10 42 GB SEAM-REVIEW (pid 3102636) -> admits now: intel3
+  20 min epyc10 42 GB SEAM-REVIEW (pid 3110989) -> admits now: intel3
+  19 min epyc10 42 GB SEAM-REVIEW (pid 3142478) -> admits now: intel3
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
