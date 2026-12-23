@@ -99498,3 +99498,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:00 PST FLEET epyc14 scratch2 free 124 GB (< 150): fleet floor alarm
 - 2026-12-22 16:00 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_io_ft_v1 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_io_ft_v1_1222131209/gen/kv3_io_ft_v1/vis_review/place-gp-1222-1600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 16:02 PST trend: intel3 scratch2 16075 MB. ALARM intel3 below 20 GB;
+- 2026-12-22 16:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.07 avg60=2.04; load 210.14
