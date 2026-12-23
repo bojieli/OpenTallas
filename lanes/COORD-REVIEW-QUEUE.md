@@ -100769,3 +100769,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 22:08 PST trend: epyc10 scratch2 349742 MB (floor 50 GB), epyc14 scratch2 75142 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-22 22:09 PST 21:05 hourly: signed any plan 643 | current 498 (was 643/498 at 20:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 102t KV 81 + 6t HBM 90 + 4t. Deferred head:1,kv:3,qc:13,s81:6, retired kv:17,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-22 22:09 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 22:10 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
