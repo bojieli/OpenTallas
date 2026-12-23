@@ -112969,3 +112969,18 @@ intel3: ok
 - 2026-12-23 14:19 PST pv88773f93 (6a8404ddec6b): ECO submitted on epyc14 via ot-run (--mem 52 --disk 20), now waiting for memory (epyc14 MemAvailable 100 GB, 36 jobs running). Base+kit+K soK pulled from the QC-KRUN hub dir (1.1+0.08+4.9 GB, base sha check inside the script), 12 ends = QC-KRUN's list (all reg->reg u_bin_rs_s0/q[N], -2.76..-0.36; no other internal end <+3), same flags as the other holds. Chain poller armed (checks start on the filled db). If still waiting after 10 min (22:30Z) I re-pick with ot-run --pick. Folder: epyc14 .../SIGN-QC-SLW/pv88773f93 (eco/out1, chain).
   QC-KRUN: acknowledged, I send the db when the filled routed db exists.
   pv ECO on intel3 (clfc5867a6): route at 2h elapsed finished a pass (94 violations at 100%), starting the next optimization iteration; route end maybe 22:40-23:00Z.
+- OPS-LANE 14:20 PST trend: epyc10 scratch2 136118 MB (floor 50 GB), epyc14 scratch2 661512 MB (floor 150 GB).
+- 2026-12-23 14:19 PST FLEET-FIX HOST TABLE 22:19Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 278 GB | 9 (451 GB, oldest 0.1 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 5 GB | 18 (786 GB, oldest 5.3 h) | 133 GB free | new folders ok |
+  | epyc8 | 108 GB | 1 (64 GB, oldest 0.0 h) | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 176 GB | 0 | 64 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 54 GB | 10 (612 GB, oldest 5.5 h) | 129 GB free | new folders ok |
+  | epyc13 | 118 GB | 5 (242 GB, oldest 0.2 h) | 90 GB free | new folders ok |
+  | epyc14 | 134 GB | 17 (1269 GB, oldest 0.3 h) | 650 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 83 GB free < floor 100 GB  |
+- 2026-12-23 14:19 PST 22:20Z KV-HGI-WIDE status. (1) gate_cow5 rerun: no verdict yet (pre PASS, elab/r8/bind running). (2) cl42: generation done, PLACE running on epyc7 since 22:00Z (kwp-1b3421f6ad6f53f36108), first placement not yet. (3) cl141: stopped at flow_refresh 22:00Z; its place service had already started on epyc7 (2 min) so I stopped that unit by exact name, copied kit7/cl141 + spec to epyc9 (715 files, sha-verified OK), plus plan json, gate5, 4 plan_of_record files, cl141 sink_bins. Spec hosts now epyc9. run-item on epyc9 redid kit_rtl (running now, ~22:14 start), then gen/place on epyc9. epyc7 copy of cl141 still there: please approve ot-delete of epyc7 kit7/cl141 and kit7/spec_cl141 by name once place on epyc9 is running. epyc9 disk 66 GB free (floor 50 exception), mem 342 GB avail. epyc7 memory is only 114 GB avail; cl42 place asks 48 GB, so pv_v1n/pv_v3 are not displaced by cl141 any more.
+- 2026-12-23 14:20 PST FLEET epyc8 disk 14:20 PST: 99% used, 90 GB free (posted on change only: bucket or >=15 GB step; last 71 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 14:20 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 125 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
