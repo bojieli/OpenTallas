@@ -11,6 +11,10 @@ rule; stop the service (or drop a path from the list) and the next sweep deletes
   ot_input_holder.py hold  [--dir D] [--period 30]   run forever: hold every existing directory named in D/*.txt (default ~/.local/state/ot-input-holder/paths.d)
   ot_input_holder.py build KIT_WAVE.json             print the list for the wave: dies.<die>.src / queue_src and every COUNTED prov_view_sources dir
   ot_input_holder.py status                          print the status file (held / listed-but-absent paths)
+RELEASE (TOOLFIX 12-23): the automatic KIT RULE (a kit < 24 h old, or with a late-stage database < 48 h old and no ROUTED record) holds a dead arm until it ages out.  A line in
+releases.d/*.txt (next to paths.d, same line format) releases that kit path AND everything below it from the kit rule on the next period; the holder closes its descriptors, and
+ot-delete then judges only real processes.  It never releases a paths.d line or an auto-export-pending kit.  The releasing party (COORD / FLEET-FIX / the lane) is responsible
+that the arm is dead; ot-delete still refuses a path a running process uses.
 List lines: an absolute path, optionally TAB reason; '#' comments.  The hub writes paths.d/wave.txt (fleet_live_sync.py, every 2 min); a lane that needs a
 shared input held across hosts adds its own file there (and removes it when done).  At most MAX_PATHS paths; only /srv/opentallas-scratch*/claude/<lane>/... paths."""
 import glob, json, os, re, resource, sys, time
@@ -141,23 +145,59 @@ def unexported_kits(spool=None):
     return out
 
 
-def write_status(state, held, want, absent):
+def read_releases(rd):
+    """-> {path: reason} from every *.txt in rd (the releases.d next to paths.d): an absolute /srv/opentallas-scratch*/claude/<lane>/... path, optionally TAB reason.  A bad line is
+    ignored (never widens a release).  TOOLFIX 12-23 (FLEET-FIX / COORD: 53 / 46 / 63 / 38 / 48 kit-rule holds on epyc7 / 8 / 9 / 10 / 13 blocked ot-delete of dead arms for up to 48 h)"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(rd, "*.txt"))):
+        try:
+            with open(f, errors="replace") as fh:
+                for line in fh:
+                    line = line.rstrip("\n")
+                    if not line.strip() or line.lstrip().startswith("#"):
+                        continue
+                    p, _, why = line.partition("\t")
+                    p = p.strip().rstrip("/")
+                    if OK_PATH.match(p) and ".." not in p.split("/") and len(out) < MAX_PATHS:
+                        out.setdefault(p, (why.strip() or os.path.basename(f))[:120])
+        except OSError:
+            continue
+    return out
+
+
+def want_with_kits(want, kits, released):
+    """the holder's want list with the automatic KIT-RULE holds added: a kit path equal to or BELOW a released path (releases.d) is not held; an explicit paths.d line
+    (already in want) is never released, and neither is an auto-export hold ('auto-export pending': the export still has to read it).  -> (want, released_kits)"""
+    gone = []
+    for p, why in kits.items():
+        if p in want:
+            continue                                  # an explicit paths.d line holds it whatever the kit rule says
+        if why != "auto-export pending" and any(p == r or p.startswith(r + "/") for r in released):
+            gone.append(p)
+            continue
+        if len(want) < MAX_PATHS:
+            want.setdefault(p, why)
+    return want, gone
+
+
+def write_status(state, held, want, absent, released=()):
     try:
         os.makedirs(state, exist_ok=True)
         tmp = os.path.join(state, "status.json.tmp")
         with open(tmp, "w") as f:
-            json.dump({"t": int(time.time()), "pid": os.getpid(), "listed": len(want), "held": sorted(held), "absent": sorted(absent)}, f, indent=0)
+            json.dump({"t": int(time.time()), "pid": os.getpid(), "listed": len(want), "held": sorted(held), "absent": sorted(absent), "kit_released": sorted(released)[:200]}, f, indent=0)
         os.replace(tmp, os.path.join(state, "status.json"))
     except OSError:
         pass
 
 
-def hold(d, period=30, state=STATE, once=False):
+def hold(d, period=30, state=STATE, once=False, releases=None):
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     try:
         resource.setrlimit(resource.RLIMIT_NOFILE, (min(hard, MAX_PATHS + 256) if hard != resource.RLIM_INFINITY else MAX_PATHS + 256, hard))
     except (ValueError, OSError):
         pass
+    rel_dir = releases or os.path.join(os.path.dirname(os.path.abspath(d.rstrip("/"))), "releases.d")      # next to paths.d
     held = {}
     kits, t_kits = {}, 0.0
     last_dropped = None
@@ -179,11 +219,9 @@ def hold(d, period=30, state=STATE, once=False):
             except OSError:
                 pass
             t_kits = time.time()
-        for p, why in kits.items():
-            if len(want) < MAX_PATHS:
-                want.setdefault(p, why)
+        want, gone = want_with_kits(want, kits, read_releases(rel_dir))
         absent = sync(held, want)
-        write_status(state, held, want, absent)
+        write_status(state, held, want, absent, gone)
         if once:
             return held
         time.sleep(period)
