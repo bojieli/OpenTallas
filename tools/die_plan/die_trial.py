@@ -4352,7 +4352,7 @@ EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take p
 EXTRA_PART_REGION = None  # {die-owned part: region} of the late attach
 EXTRA_TAPS = None        # --extra-taps FILE: die-owned clock taps (die_owned.load_extra_taps)
 DIE_CELLS = []           # --die-cells: [(name, x0, y0, x1, y1)] um of die-owned cells (die_owned.load_die_cells)
-DIE_CELLS_SRC = None     # the --die-cells file itself: the kit keeps a copy and records its sha (record_die_cells_file)
+DIE_CELLS_FILE = None    # the --die-cells file, read ONCE in main (die_owned.read_die_cells_file): the cells are parsed from these bytes, the kit copies and records them
 DIE_CELL_MAPS = None     # --die-cell-bays DIR: {type: flop-sized BayMap}
 BAY_DME = False          # --bay-dme: the tree builder itself sites on / by bays (clock_site: SiteMap.bay)
 BAY_REUSE_UM = 0.0       # --bay-reuse-um: a mapped type's cells first take bays another instance already uses
@@ -7620,15 +7620,30 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
-def record_die_cells_file(out, meta, src):
+def record_die_cells_file(out, meta, rec, cells):
     """the BUILD records the --die-cells file it read (the START stages: count_align_plan --start-solved-kit believes a solved leg list only against
-    this record): a copy in the kit (die_cells/<name>) and meta['die_cells_file'] = {name, sha256, source}.  The sha is of the bytes copied."""
-    src = Path(src)
-    data = src.read_bytes()
+    this record).  rec = die_owned.read_die_cells_file result, read once in main; the copy written is exactly those bytes and the sha is of them.
+    meta['die_cells_file'] = {name, sha256, source (absolute)}; without --die-cells it is {"status": "NONE"} (a kit with no such key predates
+    this record).  Files of an earlier build in a reused die_cells/ are removed (a sub-directory there refuses the build)."""
     d = Path(out) / "die_cells"
+    if d.is_dir():
+        old = sorted(d.iterdir())
+        for f in old:
+            if f.is_dir():
+                raise SystemExit(f"die_trial kit: {f} is a directory in a reused out dir: refuse (use a fresh --out)")
+        for f in old:
+            f.unlink()
+    if rec is None:
+        if cells:
+            raise SystemExit("die_trial kit: die cells are set without their --die-cells file: the kit cannot record what they came from")
+        meta["die_cells_file"] = dict(status="NONE")
+        return meta["die_cells_file"]
+    if hashlib.sha256(rec["data"]).hexdigest() != rec["sha256"]:
+        raise SystemExit("die_trial kit: the --die-cells bytes do not match the sha taken at read time")
+    name = Path(rec["path"]).name
     d.mkdir(parents=True, exist_ok=True)
-    (d / src.name).write_bytes(data)
-    meta["die_cells_file"] = dict(name=f"die_cells/{src.name}", sha256=hashlib.sha256(data).hexdigest(), source=str(src))
+    (d / name).write_bytes(rec["data"])
+    meta["die_cells_file"] = dict(name=f"die_cells/{name}", sha256=rec["sha256"], source=str(rec["path"]))
     return meta["die_cells_file"]
 
 
@@ -7952,8 +7967,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta.update(bay_count_policy(bay_openings, meta["block_metal"]["status"]))
     if meta.get("count_policy"):
         (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
-    if DIE_CELLS_SRC:
-        record_die_cells_file(out, meta, DIE_CELLS_SRC)
+    record_die_cells_file(out, meta, DIE_CELLS_FILE, DIE_CELLS)
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
@@ -9039,8 +9053,9 @@ def main(argv=None):
             globals()["EXTRA_TAPS_MODE"] = a.extra_taps_mode
         if a.die_cells:
             import die_owned
-            globals()["DIE_CELLS"] = die_owned.load_die_cells(a.die_cells)
-            globals()["DIE_CELLS_SRC"] = a.die_cells
+            _dcf = die_owned.read_die_cells_file(a.die_cells)       # read once: parse, hash and (in write_kit) copy these bytes
+            globals()["DIE_CELLS"] = die_owned.parse_die_cells(_dcf["data"], _dcf["path"])
+            globals()["DIE_CELLS_FILE"] = _dcf
         if a.die_cell_bays:
             import clock_free_bays
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)
@@ -9081,7 +9096,7 @@ def main(argv=None):
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
-            globals()["DIE_CELLS_SRC"] = None
+            globals()["DIE_CELLS_FILE"] = None
             globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
         if strap_gate.get("record"):       # STRAP-AGREE evidence travels with the kit
             m["strap_sidecar_check"] = strap_gate["record"]
