@@ -1,18 +1,18 @@
-die	unit	archive_sdc_files
-HEAD	hd_host_n	no sdc file in archive folder
-QC	sle_su_c	no sdc file in archive folder
-HEAD	ot_s81hd_elemA_cv	no sdc file in archive folder
-HEAD	ot_s81hd_lep_pair	no sdc file in archive folder
-QC	coll_ft__cla4a25d77	no sdc file in archive folder
-QC	coll_n	no sdc file in archive folder
-QC	sle_hc2__cl9c4c4509__cl3edce1b8	no sdc file in archive folder
-QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	no sdc file in archive folder
-QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	no sdc file in archive folder
-QC	sle_hc2__clcc5e3e61	no sdc file in archive folder
-QC	slw_hc2__cl6bcaba89	no sdc file in archive folder
-QC	slw_hc2__cla3497502__cl16607c7a	no sdc file in archive folder
-QC	slw_hc2__cla3497502__cldc737267	no sdc file in archive folder
-QC	slw_hc3__clccfc3e6b__pv39aac7a1	no sdc file in archive folder
-QC	slw_hc3__clccfc3e6b__pvcca9ff41	no sdc file in archive folder
-QC	slw_hc3__cld86a7ad4__pv6c2c33ed	no sdc file in archive folder
-QC	slw_hc3__cld86a7ad4__pvfd488b8f	no sdc file in archive folder
+die	unit	archive_sdc_files	control_within_5ps
+HEAD	hd_host_n	no sdc file in archive folder	measured yes (SIGN-HEAD packet: 322 corner numbers compared, 320 equal <0.01 ps, 2 differ, their size not read by me)
+QC	sle_su_c	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+HEAD	ot_s81hd_elemA_cv	no sdc file in archive folder	measured yes (SIGN-HEAD NOMCAP test on original db 8b179951550a7d26 with a 203-byte clock-only golden SDC: TT setup +220.06 = record, FF hold +8.99 = record, all four numbers equal)
+HEAD	ot_s81hd_lep_pair	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	coll_ft__cla4a25d77	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	coll_n	no sdc file in archive folder	no (control run FAILED: signoff.py refuses hold overlay out_min 64 > 0; SIGN-QC-REST UNIT-TABLE-1222)
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	sle_hc2__clcc5e3e61	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc2__cl6bcaba89	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc2__cla3497502__cl16607c7a	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc2__cla3497502__cldc737267	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	no sdc file in archive folder	not run (no control record found in SIGN-HEAD / SIGN-QC-SLE / SIGN-QC-SLW / TRUTH-RECHECK evidence or posts)
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	no sdc file in archive folder	not run (SIGN-QC-SLW: controls not started, disk/hosts; epyc9 first)
