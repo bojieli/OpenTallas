@@ -1,4 +1,4 @@
-# 2026-12-22 23:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 00:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -255,7 +255,7 @@ S81	dsfd_node_NNfu	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2
 S81	dsfd_qbank_N	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	0	1860	1860	285	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsfd_qbank_S	9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	0	6813	6813	1237	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsfd_rstg	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	0	858	858	148	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	dsfd_su_t_rxsb	c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66	0	81064	81298	192	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+S81	dsfd_su_t_rxsb	b2a569ff51bb8daa3950da5033ded9cb1f38955f94da48fcc8910e2e37255eed	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	dsfd_su_t_rxsf	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	0	77897	78048	192	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	eng__t1	2f74180ff51504a30ddfb5bea6d6dff5a2708e0d57f142f731460e4b6dcd04fe	0	169640	169696	6921	-	-	3	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	gunit__t1	5f1d221a559b85845b0bff1b536589ecac380d40a3a45f73553f69305ce8e68f	0	93649	97709	2131	-	-	22	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
