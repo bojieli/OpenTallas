@@ -10569,3 +10569,4 @@
 - 2026-12-23 09:50 PST FLEET epyc14 scratch2 free 110 GB (< 150): fleet floor alarm
 - 2026-12-23 09:50 PST FLEET hourly rt/current promotion: 122eedd4c3d2 -> 513c3c57526f (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-23 09:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 134 GB, load 183.03 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-23 09:55 PST FLEET load table: 2026-12-23T17:55:19Z | intel2 123.26/112 422GB MemAvailable, disk 91% used | epyc7 196.44/96 185GB MemAvailable, disk 97% used | epyc8 79.36/96 383GB MemAvailable, disk 99% used | epyc9 48.59/96 534GB MemAvailable, disk 100% used | epyc10 183.59/96 133GB MemAvailable, disk 98% used | epyc13 89.72/96 590GB MemAvailable, disk 99% used | epyc14 203.11/96 99GB MemAvailable, disk 99% used | intel3 168.69/112 48GB MemAvailable, disk 97% used
