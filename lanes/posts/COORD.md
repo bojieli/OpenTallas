@@ -10609,3 +10609,5 @@
 - 2026-12-23 11:13 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-23 11:18 PST FLEET hub scratch2 free is back above 100 GB (126 GB).
 - 2026-12-23 11:19 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=7.32 avg60=9.04; load 52.87
+- 2026-12-23 11:20 PST FLEET epyc8 disk 11:20 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 71 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 11:20 PST FLEET epyc14 scratch2 free 36 GB (< 150): fleet floor alarm

@@ -110691,3 +110691,4 @@ intel3: ok
   c79c3773c4ec ECO db: drc_truth and pin sweep run on epyc9; merged DRC waits for memory there. clcc9d0155 ECO still routing on epyc14.
 - 2026-12-23 11:20 PST FLEET epyc8 disk 11:20 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 71 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 11:20 PST FLEET epyc14 scratch2 free 36 GB (< 150): fleet floor alarm
+- 2026-12-23 11:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 132 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
