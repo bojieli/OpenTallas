@@ -67,10 +67,11 @@ def _sha(path, cap):
     return h.hexdigest()
 
 
-def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
+def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=(), name_as=None):
     """-> manifest path, or None (not recorded / failed).  Never raises."""
     try:
         tree = os.path.abspath(tree)
+        shown = os.path.abspath(name_as) if name_as else tree       # SEALED-DELETE: the tree walked is renamed <tree>.deleting-<id>; the record carries the original name
         if not os.environ.get("OT_DELETE_MANIFEST_DIR") and not tree.startswith("/srv/"):
             return None
         sha_max = int(float(sha_max_mb if sha_max_mb is not None else os.environ.get("OT_DELETE_MANIFEST_SHA_MAX_MB", "50")) * 2**20)
@@ -78,7 +79,7 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
         day, hms = time.strftime("%Y-%m-%d"), time.strftime("%H%M%S")
         d = os.path.join(root_dir(), day)
         os.makedirs(d, exist_ok=True)
-        name = re.sub(r"[^A-Za-z0-9._-]+", "_", tree.strip("/"))[-150:]
+        name = re.sub(r"[^A-Za-z0-9._-]+", "_", shown.strip("/"))[-150:]
         out = os.path.join(d, f"{hms}-{re.sub(r'[^A-Za-z0-9_-]+', '_', tool)}-{name}.jsonl.gz")
         tmp = out + f".tmp{os.getpid()}"
         t0 = time.time()
@@ -88,7 +89,7 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
         in_total = int(float(os.environ.get("OT_DELETE_INPUT_TOTAL_MB", "200")) * 2**20)
         small, small_b = [], 0
         with gzip.open(tmp, "wt") as fh:
-            fh.write(json.dumps({"schema": SCHEMA, "tree": tree, "tool": tool, "host": socket.gethostname().split(".")[0],
+            fh.write(json.dumps({"schema": SCHEMA, "tree": shown, "walked": tree, "tool": tool, "host": socket.gethostname().split(".")[0],
                                  "lane": os.environ.get("OT_LANE", ""), "time": time.strftime("%F %T %Z"),
                                  "realpath": os.path.realpath(tree)}) + "\n")
             if os.path.islink(tree) or not os.path.isdir(tree):

@@ -31,7 +31,7 @@ def test_spools_drain_before_and_during_a_slow_scan(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, 'load_ledger', lambda: dict(units={}, last_scan=0))
     monkeypatch.setattr(AE, 'agi_index', lambda: [])
     monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', u['odb'].split('/')[2], 't', 'hint'))
-    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10) for p in arg['paths']}])
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10, []) for p in arg['paths']}])
     exported, release = [], threading.Event()
     monkeypatch.setattr(AE, 'export_agi_meta', lambda u: exported.append((u['element'], u['via'])))
     spools = [[unit('fresh1', 'spool')], [unit('fresh1', 'spool'), unit('fresh2', 'spool')]]
@@ -63,7 +63,7 @@ def test_a_scan_longer_than_the_budget_is_still_exported(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, 'load_ledger', lambda: dict(units={}, last_scan=0))
     monkeypatch.setattr(AE, 'agi_index', lambda: [])
     monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', u['odb'].split('/')[2], 't', 'hint'))
-    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10) for p in arg['paths']}])
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10, []) for p in arg['paths']}])
     exported = []
     monkeypatch.setattr(AE, 'export_agi_meta', lambda u: exported.append(u['element']))
 

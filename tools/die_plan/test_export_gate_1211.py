@@ -90,3 +90,36 @@ def test_the_host_probe_passes_the_load_box_flag_on():
     assert make(dict(odb_sha256=A, real_candidates=0, load_box={}))["load_box"] is True
     assert make(dict(odb_sha256=A, real_candidates=0, class_l=0))["load_box"] is True
     assert make(dict(odb_sha256=A, real_candidates=0)) == dict(odb_sha256=A, real_candidates=0, error=None)
+
+
+# ---- STA_CA mark for whole-die records ------------------------------------------------------------------------------------------------
+def _v(verdict="PASS", reason="r", plan=A, tree=A, bind=A):
+    return dict(schema="ot_sta_ca_verdict/1", verdict=verdict, reason=reason, sha256=dict(plan=plan, tree=tree, bind=bind))
+
+
+def test_sta_ca_off_by_default_and_never_in_the_unit_gate():
+    assert EG.STA_CA_REQUIRED_DIES == ()
+    assert EG.sta_ca_mark(None, "s81_head") is None and EG.sta_ca_mark(_v("FAIL"), "qwen_compute") is None
+    good = dict(drc_truth=[t()], netlist={})
+    assert EG.gate(good, A, "s81_head") is None                                    # the unit gate does not take the verdict at all
+    assert EG.die_gate(good, A, "s81_head", sta_ca=None) is None                   # whole-die: still off while the tuple is empty
+
+
+def test_sta_ca_required_marks():
+    r = ("s81_head",)
+    assert EG.sta_ca_mark(None, "s81_head", required=r).startswith("STA_CA-NOT-PROVEN no verdict")
+    assert EG.sta_ca_mark(dict(verdict="PASS"), "s81_head", required=r).startswith("STA_CA-NOT-PROVEN")        # not a verdict of this schema
+    assert EG.sta_ca_mark(_v("NOT_PROVEN", "skipped"), "s81_head", required=r).startswith("STA_CA-NOT-PROVEN (skipped")
+    assert EG.sta_ca_mark(_v("FAIL", "rc 37"), "s81_head", required=r).startswith("STA_CA-FAIL (rc 37")
+    assert EG.sta_ca_mark(_v(), "s81_head", required=r) is None
+    assert EG.sta_ca_mark(_v(), "s81_head", plan_sha=A, tree_sha=A, bind_sha=A, required=r) is None
+    for kw in ("plan_sha", "tree_sha", "bind_sha"):
+        assert EG.sta_ca_mark(_v(), "s81_head", required=r, **{kw: B}).startswith("STA_CA-STALE")
+    assert EG.sta_ca_mark(_v("FAIL"), "qwen_compute", required=r) is None             # another die is not required
+
+
+def test_die_gate_adds_the_mark_to_the_unit_marks():
+    bad = dict(drc_truth=[t(real=2)], netlist={})
+    m = EG.die_gate(bad, A, "s81_head", sta_ca=_v("FAIL"), required=("s81_head",))
+    assert m.startswith("DRC-FAIL real 2") and "STA_CA-FAIL" in m
+    assert EG.die_gate(dict(drc_truth=[t()], netlist={}), A, "s81_head", sta_ca=_v(), required=("s81_head",)) is None

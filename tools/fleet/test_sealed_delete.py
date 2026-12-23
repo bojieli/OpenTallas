@@ -467,9 +467,9 @@ def test_tree_is_renamed_before_manifest_and_old_path_is_gone_meanwhile(tmp_path
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     seen = {}
     real = S.write_manifest
-    def hook(t):
+    def hook(t, name_as=None):
         seen["old_exists"], seen["moved"] = tree.exists(), t
-        return real(t)
+        return real(t, name_as)
     monkeypatch.setattr(S, "write_manifest", hook)
     rc, out = go(tree, rcp, execute=True)
     assert rc == 0 and seen["old_exists"] is False and ".deleting-" in seen["moved"] and not tree.exists() and _leftovers(tree) == []
@@ -478,8 +478,8 @@ def test_tree_is_renamed_before_manifest_and_old_path_is_gone_meanwhile(tmp_path
 def test_file_added_during_the_manifest_write_stops_and_restores(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     real = S.write_manifest
-    def hook(t):
-        r = real(t)
+    def hook(t, name_as=None):
+        r = real(t, name_as)
         (Path(t) / "physical/a/late.txt").write_text("late")          # after the manifest walk, before the first unlink
         return r
     monkeypatch.setattr(S, "write_manifest", hook)
@@ -491,9 +491,9 @@ def test_file_added_during_the_manifest_write_stops_and_restores(tmp_path, monke
 def test_file_added_before_the_manifest_walk_stops_and_restores(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     real = S.write_manifest
-    def hook(t):
+    def hook(t, name_as=None):
         (Path(t) / "physical/a/late.txt").write_text("late")
-        return real(t)
+        return real(t, name_as)
     monkeypatch.setattr(S, "write_manifest", hook)
     rc, out = go(tree, rcp, execute=True, rmtree=lambda t: pytest.fail("deleted"))
     assert rc == 1 and "renamed back" in out and (tree / "physical/a/late.txt").exists()
@@ -502,7 +502,7 @@ def test_file_added_before_the_manifest_walk_stops_and_restores(tmp_path, monkey
 def test_manifest_file_set_must_equal_the_verified_set(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     real = S.write_manifest
-    monkeypatch.setattr(S, "write_manifest", lambda t: (lambda r: (r[0], r[1] - {"physical/a/own1.txt"}))(real(t)))
+    monkeypatch.setattr(S, "write_manifest", lambda t, name_as=None: (lambda r: (r[0], r[1] - {"physical/a/own1.txt"}))(real(t, name_as)))
     rc, out = go(tree, rcp, execute=True, rmtree=lambda t: pytest.fail("deleted"))
     assert rc == 1 and "file set differs" in out and tree.exists() and _leftovers(tree) == []
 
@@ -539,3 +539,26 @@ def test_rename_back_failure_is_loud(tmp_path, monkeypatch):
     monkeypatch.setattr(S.os, "rename", ren)
     rc, out = go(tree, rcp, execute=True, g=Guard(live_now="x"), rmtree=lambda t: pytest.fail("deleted"))
     assert rc == 1 and "rename back FAILED" in out and ".deleting-" in out
+
+
+def test_live_usage_is_checked_once_more_directly_before_chmod_and_rmtree(tmp_path, monkeypatch):
+    """PR-REVIEW #729: a process that opens the tree between the manifest and the delete"""
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    class G4(Guard):
+        calls = 0
+        def live_usage_refusal(self, t, *, fresh=False):
+            G4.calls += 1
+            return "opened after the manifest" if G4.calls > 2 else None          # calls 1-2: the two names after the rename; 3rd: before chmod
+    chmods = []
+    monkeypatch.setattr(S, "make_writable", lambda t: chmods.append(t))
+    rc, out = go(tree, rcp, execute=True, g=G4())
+    assert rc == 1 and "opened after the manifest" in out and "renamed back" in out and chmods == [] and tree.exists()
+
+
+def test_manifest_carries_the_original_name(tmp_path, monkeypatch):
+    import gzip
+    tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
+    rc, out = go(tree, rcp, execute=True)
+    mf = next((tmp_path / "mf").rglob("*.jsonl.gz"))
+    head = json.loads(gzip.open(mf, "rt").readline())
+    assert rc == 0 and head["tree"] == str(tree) and ".deleting-" in head["walked"] and ".deleting-" not in mf.name
