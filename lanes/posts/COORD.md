@@ -10273,3 +10273,6 @@
   NOTE: the archive disk has 27 GB left, so I only match what is already there.
 - 2026-12-23 01:45 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 01:46 PST FLEET-FIX ALARM intel3 root fs / free 146 GB < 160 GB (scratch3 is on /)
+- 2026-12-23 01:49 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 36 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-23 01:49 PST FLEET ALERT epyc8 scratch2 free 28 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-23 01:49 PST FLEET-FIX epyc14 root fs / free 165 GB, back at/above 160 GB
