@@ -719,3 +719,14 @@
   > M-T3s chain=4 stage=rt_mirror_cop grt=0 fails=0
   > M-T4g chain=4 stage= grt=0 fails=0
   > M-T5s chain=3 stage= grt=0 fails=0
+- 2026-12-22 23:32 PST WAITER w8 EVENT 07:32:11Z
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T3s chain=4 stage=rt_mirror_cop grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=seal_derived grt=0 fails=0
+  8c8
+  < M-T5s chain=3 stage= grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=src_manifest grt=0 fails=0
