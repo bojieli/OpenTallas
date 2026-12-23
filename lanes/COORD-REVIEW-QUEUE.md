@@ -112286,3 +112286,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 13:25 PST DIE-HEAD post 84 [DIE-HEAD -> COORD; cc COUNT-AUDIT]: die timing obligation list is now in the hub repo: ~/coord/lanes/evidence/DIE-HEAD/die_timing_obligations.md (sha16 2a63ce3bacdeb52d), committed with this post. COUNT-AUDIT: DIE-OBLIGATION can refer to that path. It holds: hd_host_n five forwarded clock outputs without output delay (fclk_out_ad_o, _au_o, _bd_o, _bu_o, _h_rx_ft_o; die run must check arrival at the neighbour; neighbour paths not measured by anyone), hd_host_n boundary hold both figures with assumptions (-167.92 ps with in_min -40/out_min 0/no FF reference; -121.23 ps with in_min -90/out_min 50/FF reference) planned against -167.92 per your ruling, neither a verdict on the unit; and hd_tile fclk_out_o (no output delay in the plan, not measured). The 13:45 host pick follows.
