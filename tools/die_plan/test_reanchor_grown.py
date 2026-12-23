@@ -217,6 +217,24 @@ class StandIns(unittest.TestCase):
         raw = plan_s(("rst_rl_9", 3, (900.0, 900.0))); before = copy.deepcopy(raw); self.run_(raw, reach=2000.0); self.assertEqual(raw, before)
         out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
 
+    def test_allow_depth_takes_the_smallest_deeper_level_that_reaches_the_site_and_reports_it(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)))
+        out, tab, err = self.run_(raw, reach=300.0, allow_depth=8)
+        self.assertIsNone(err); self.assertEqual(tab[0]["kind"], "standin")
+        self.assertEqual(tab[0]["new_depth"], 6)                        # 1800 um Manhattan / 300 um: depth 6 is the least
+        self.assertEqual(tab[0]["old_depth"], 3)
+        self.assertEqual(out["partition_types"]["T"]["reset"]["extra_relays"][-1]["depth"], 6)
+
+    def test_allow_depth_zero_or_a_depth_that_still_fails_stops_naming_the_limit(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)))
+        self.assertIn("cannot be met", self.run_(raw, reach=300.0)[2])
+        out, _, err = self.run_(raw, reach=300.0, allow_depth=2)
+        self.assertIsNone(out); self.assertIn("no depth up to 5 reaches it", err)
+
+    def test_allow_depth_leaves_a_landing_that_already_meets_its_depth_alone(self):
+        out, tab, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0))), reach=300.0, allow_depth=8)
+        self.assertIsNone(err); self.assertEqual(tab[0]["new_depth"], 3)
+
 
 class AsScript(unittest.TestCase):
     def test_every_function_the_script_calls_exists_before_main_runs(self):
@@ -249,6 +267,65 @@ class AsScript(unittest.TestCase):
         self.assertEqual(json.load(open(tab))[0]["kind"], "standin")
         r2 = subprocess.run([sys.executable, "-I", R.__file__, src, "mid", os.path.join(d, "o2.json")], capture_output=True, text=True)
         self.assertEqual(r2.returncode, 1); self.assertFalse(os.path.exists(os.path.join(d, "o2.json")))       # without --standins the same row stops
+
+    def _tiny(self):
+        from pathlib import Path
+        p = json.loads((Path(__file__).parent / "examples/tiny_plan.json").read_text())
+        p["reset"].update(release="wavefront", start="broadcast")
+        for ty in p["partition_types"].values(): ty.pop("sources", None)
+        ck = p["partition_types"]["mid"]["clock"]
+        ck["landing_local_resets"] = [dict(consumer="c0", raw="rst_rl_12")]
+        ck["reset_tree_anchor"] = dict(inputs={}, tol_um=100.0, relays={"rst_rl_12": dict(depth=1, xy=[100.0, 100.0])})     # depth 1 is 1195 um from the root: needs depth 4+
+        d = tempfile.mkdtemp(); src = os.path.join(d, "p.json"); json.dump(p, open(src, "w"))
+        return d, src
+
+    def test_allow_depth_as_a_script_default_8_writes_depth_raised_and_the_bind_check_refuses_until_declared(self):
+        import subprocess
+        import reset_anchor as RA, reset_tree as RT, schema as S
+        d, src = self._tiny(); dst = os.path.join(d, "o.json")
+        r0 = subprocess.run([sys.executable, "-I", R.__file__, "--standins", src, "mid", dst], capture_output=True, text=True)
+        self.assertEqual(r0.returncode, 1)                                                   # without --allow-depth the depth cannot be met
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--allow-depth", src, "mid", dst], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("DEPTH RAISED", r.stdout)
+        out = json.load(open(dst)); ck = out["partition_types"]["mid"]["clock"]
+        dr = ck["depth_raised"]; self.assertEqual(len(dr), 1); self.assertEqual((dr[0]["old"], dr[0]["path"]), (1, "clock/landing_local_resets/0/raw")); self.assertGreater(dr[0]["new"], 1)
+        self.assertEqual([e for e in S.validate_structure(json.loads(json.dumps(out))) if "depth_raised" in e], [])                  # the new clock key is in the closed schema
+        tree = RT.for_type(S.Plan(json.loads(json.dumps(out))), "mid")
+        with self.assertRaises(RA.AnchorError) as cm: RA.resolve("mid", out["partition_types"]["mid"], tree, ".")
+        self.assertIn("rtl_declared", str(cm.exception))
+        ck["depth_raised"][0]["rtl_declared"] = "c0 start depth 1 -> %d" % dr[0]["new"]
+        self.assertIsNotNone(RA.resolve("mid", out["partition_types"]["mid"], tree, "."))
+
+    def test_a_second_run_keeps_the_depth_raised_row_and_its_declaration_and_resolve_still_refuses(self):
+        import subprocess
+        import reset_anchor as RA, reset_tree as RT, schema as S
+        d, src = self._tiny(); o1, o2, o3, o4 = (os.path.join(d, n) for n in ("o1.json", "o2.json", "o3.json", "o4.json"))
+        run = lambda *a: subprocess.run([sys.executable, "-I", R.__file__, *a], capture_output=True, text=True)
+        self.assertEqual(run("--allow-depth", src, "mid", o1).returncode, 0)
+        r1 = json.load(open(o1))["partition_types"]["mid"]["clock"]["depth_raised"][0]
+        def refuses(path):
+            out = json.load(open(path)); tr = RT.for_type(S.Plan(json.loads(json.dumps(out))), "mid")
+            try: RA.resolve("mid", out["partition_types"]["mid"], tr, "."); return False
+            except RA.AnchorError: return True
+        for flag, src_, dst in (("--allow-depth", o1, o2), ("--standins", o2, o3)):          # run 2 and a --standins run: the row survives with the ORIGINAL old
+            self.assertEqual(run(flag, src_, "mid", dst).returncode, 0)
+            got = json.load(open(dst))["partition_types"]["mid"]["clock"].get("depth_raised")
+            self.assertEqual(got, [r1]); self.assertTrue(refuses(dst))
+        p = json.load(open(o3)); p["partition_types"]["mid"]["clock"]["depth_raised"][0]["rtl_declared"] = "c0 start depth 1 -> %d" % r1["new"]; json.dump(p, open(o3, "w"))
+        self.assertEqual(run("--allow-depth", o3, "mid", o4).returncode, 0)
+        got = json.load(open(o4))["partition_types"]["mid"]["clock"]["depth_raised"][0]
+        self.assertEqual(got["rtl_declared"], p["partition_types"]["mid"]["clock"]["depth_raised"][0]["rtl_declared"]); self.assertFalse(refuses(o4))
+
+    def test_allow_depth_value_must_be_a_whole_number_not_negative(self):
+        import subprocess
+        d, src = self._tiny()
+        for bad in ("--allow-depth=-1", "--allow-depth=x"):
+            r = subprocess.run([sys.executable, "-I", R.__file__, bad, src, "mid", os.path.join(d, "o.json")], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2, bad); self.assertNotIn("Traceback", r.stderr)
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--allow-depth=0", src, "mid", os.path.join(d, "o.json")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)                                                    # 0 extra levels = plain --standins
+        with self.assertRaises(ValueError): R.reanchor(plan_s(("rst_rl_9", 3, (900.0, 900.0))), "T", ".", tree=tree3(), ported_fn=NOPORT, standins=True, reach=300.0, outline=(1000.0, 1000.0), allow_depth=-1)
+
 
     def test_the_standins_path_runs_from_the_command_line_until_it_needs_a_plan(self):
         import subprocess
