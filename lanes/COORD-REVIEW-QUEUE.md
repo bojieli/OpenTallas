@@ -103352,3 +103352,13 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 01:07 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-892212-1798007580 on renewed-glider: rc=2 after 9288 s, ended 09:07:44 env=wave+4, log /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/b5_t3/route.launch.log, cmd: --mem 64 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/b5_t3/ge | class=TOOL-TRACEBACK cause=Error: resize.tcl, 5 PLACE-HPWL: global placement left at HPWL 9.4628e+07 um = 2.52 x its converged minimum (l | evidence=./svc_hi_dsdv_svc_rs__t3/run_route.log: child process exited abnormally ./svc_hi_dsdv_svc_rs__t3/run_route.log: Error: resize.tcl, 5 PLACE-HPWL: global placement left at HPWL 9.4628e+07 um = 2.52 x its converged minimum (limit 1.3; per netlist segment 2.523 x 1.000, rows from overflow <= 0.3 or the 
 - 2026-12-23 01:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: rt/current 3d792fa702db != hub 9fefb77d3402 ; epyc9: rt/current f4dd972f2d23 != hub 9fefb77d3402. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-23 01:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current 3d792fa702db != hub a26c271c904d ; epyc9: rt/current f4dd972f2d23 != hub a26c271c904d
+- 2026-12-23 01:08 PST FLEET HOSTS TABLE 2026-12-23 01:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 239 / 1007 | 314 | 132.91 / 96 | ? / ? | -
+  epyc8 | 859 / 1007 | 69 | 33.37 / 96 | ? / ? | -
+  epyc9 | 369 / 1007 | 43 | 91.31 / 96 | ? / ? | -
+  epyc10 | 463 / 1007 | 35 | 77.46 / 96 | ? / ? | -
+  epyc13 | 953 / 1007 | 68 | 5.91 / 96 | ? / ? | -
+  epyc14 | 720 / 1007 | 33 | 22.19 / 96 | ? / ? | -
+  intel3 | 328 / 1007 | 58 | 107.10 / 112 | ? / ? | -
+  intel2 | 408 / 1007 | 91 | 155.13 / 112 | ? / ? | -
