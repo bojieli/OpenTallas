@@ -99561,3 +99561,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-22 16:26 PST DIED [SIGN-QC-REST] ot-run oth-ubuntu-535381-1797983233 on loved-redfish: rc=1 after 2366 s, ended 00:26:34 env=wave+1, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q00__cldbcda913/rb2.log, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q00__cldbcda913 --mem 32 --threads 16 -- env OT_AUTO_EXPORT=0 python3 - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rb2.log: - hold_ff: FAIL WNS -307.97 ps < 0 | evidence=./rb2.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./rb2.log: SIGNOFF ADVISORY children: 6 of 6 macro masters without a prove
