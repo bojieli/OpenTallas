@@ -1,0 +1,33 @@
+##### DIE-BOUND
+--- DIE-BOUND.tsv (live, base sha a7513d7a6f98)
++++ DIE-BOUND.tsv (dry)
+@@ -96,0 +97 @@
++QC	slw_st_a_v2__clf4365a62	fc0492fecce8aed557378a55384f602d5beeb448445e88d09d145dd53cd532be	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 1a4dd9c10ecd; judged sweep real 0 of 289 (tool 61cc00834b7b); x; old pin: QC slw_st_a_v2__clf4365a62 counted ee9bc57c97b7
+
+##### DIE-FIT
+--- DIE-FIT.tsv (live, base sha bf2a1ab5d573)
++++ DIE-FIT.tsv (dry)
+@@ -892,0 +893 @@
++QC	slw_st_a_v2__clf4365a62	yes	no	fc0492fecce8	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1a4dd9c10ecd; dump sha fc0492fecce8; 10821 pins, bbox [0.0, 0.0, 622.08, 1339.2]; x
+
+##### results
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha a6df887b84ff)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -815,0 +816 @@
++slw_st_a_v2__clf4365a62	fc0492fecce8aed557378a55384f602d5beeb448445e88d09d145dd53cd532be	OK	0	289	2026-12-23T06:12:19-08:00	1	64	final	54	-
+
+##### DIE-OBLIGATION (live base a47c89638463)
+--- DIE-OBLIGATION.tsv (live)
++++ DIE-OBLIGATION.tsv (dry)
+@@ -286 +286 @@
+-QC	slw_st_a_v2__clf4365a62	DRC FAIL: 9 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_st_a_v2__clf4365a62/result.json: 722 markers, class A 598, real 9, odb ee9bc57c97b7 = the counted database, tool df4946754fa0; EXTRACTED). Real markers, boxes in database units: M2 Lef58EolKeepOut [492769,648900,492769,648918] u_bound.u_ft_x_fw_ctl_o_1/net72900; M2 Lef58EolKeepOut [572589,715824,572598,715842] u_bound.u_cland_x_st_b_i/_029_; M4 Lef58EolKeepOut [217457,599604,217457,599628] u_bound.u_ft_b_hw_ctl_hc0_o_1/_1280_,u_bound.u_ft_b_hw_ctl_hc0_o_1/_1301_; M4 Lef58EolKeepOut [229421,762180,229421,762204] u_bound.u_ft_cws0_o_1/net85288,u_bound.u_ft_cws0_o_1/net85322; M4 Lef58EolKeepOut [229421,771012,229421,771036] u_bound.u_ft_cws0_o_1/net85098,u_bound.u_ft_cws0_o_1/net85328; M4 Lef58EolKeepOut [500749,642468,500749,642492] u_bound.u_cland_collect_rst_rl_438/net22476,u_bound.u_ft_x_fw_ctl_o_1/net70155; M4 Lef58EolKeepOut [516701,182484,516701,182508] u_bound.x_fe_o_is1_q\[227\],u_bound.x_fe_o_is1_q\[242\]; M4 Lef58EolKeepOut [600492,53028,600492,53052] net1587,net1916; M5 Lef58EolKeepOut [224148,859845,224172,859845] clk_t259,u_bound.u_ft_b_hw_ctl_hc0_o_2/net81964. Label only; owner QC-SWEEP-FIX a44302067a41d9389 || COUNT-AUDIT 12-22 (TRUTH-RECHECK question): the counted record is 53818b7719ac (INDEX row element slw_st_a_v2__clf4365a62, src epyc10:/srv/opentallas-scratch2/claude/abstract-exact/probe_qc4/gen/slw_st_a_v2__clf4365a62/signoff/signoff.json, generated 2026-11-26, dp_slw_st_a_v2__clf4365a62, profile minimal) and its own verdict is NOT SIGNED (probe_through kit, OT_PROBE_THROUGH=1): the unit counts under the R-MINIMAL COUNTED rule (owner 11-29), not as a SIGNED record. Timing in that record: setup TT FAIL -30.42 ps (3 endpoints, inside the -42 ps tolerance), hold FF -108.02 ps over 1036 ends (input-port starts, advisory, io_hold_parent NOT RUN); clock check NOT RUN and child-flop pair coverage NOT RUN (status UNEXPANDED_CHILD_ETM: no signed child view provenance for the 7 hard children), so the timing pass is not shown at child level. Libraries named (tt and ff): ot_sram_1r1w_128x256_m1_r2c2, sta_cland_w1574_e_s26, w1081_e_s18, w515_s_s10_2, w515_s_s10_3, w632_e_s11, w537_s_s10_1, sta_region_nb0_h15_n9_s11_bt2; the bt2 library is loaded in this record (the SIGN-QC-SLW records load bt3, a different region view). Merged-layout DRC on this exact database and record: FAIL, 1304 new markers at hard cores (MERGED-DRC.tsv 11-30; the later PASS rows are on other databases of the unit); a HOLD row for this record dir (COUNT-DO-NOT-COUNT 11-30, after the 11-29 release) names the same defect. The unit is not DRC proven.
++QC	slw_st_a_v2__clf4365a62	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold record 1a4dd9c10ecd on db fc0492fecce8 (bt3 build): std -118.0 ps (sdc -113.53), 1036 violators all starting at INPUT ports arst_n, cws0_i, start_i, x_hc1_i (port_only_needs_parent true; SIGNED minimal, read by COUNT-AUDIT from epyc13 SIGN-QC-SLW/edeb_so/so2/signoff.json); internal FF hold complete 0 violators, reg and output-port ends 0; TT setup -12.91 ps on 1 end (limit -42); the die/parent must buffer the input ports for hold (parent_hold_buf.py); not closed at the type. DRC on this database: drc_truth real 0 of 289 markers (tool 61cc00834b7b), route_bind OK, short scan 0 (SIGN-QC-SLW); COUNT-AUDIT pins-only scan 0 shorts, 10962 pin shapes, 310 pin pairs under 40 nm all exactly 32.0 nm. FF libs of the 8 hard children read by COUNT-AUDIT: nom_voltage 0.77, nom_temperature 0 (ot_sram_1r1w_128x256_m1_r2c2, sta_cland_w1081_e_s18, w1574_e_s26, w515_s_s10_2, w515_s_s10_3, w537_s_s10_1, w632_e_s11, sta_region_nb0_h15_n9_s11_bt3); DIE-HEAD-PIPE macro-launched FF hold on this record: pending. MERGED-DRC on this exact database: NOT RUN (the PASS rows are on edeb93ed99fd, 5 nets different); until a PASS row names fc0492fecce8 the unit stays out of SIGNED. Previous counted database ee9bc57c97b7 (record 53818b7719ac, bt2 build, NOT SIGNED, merged DRC FAIL 1304 markers, DRC FAIL 9 real markers EXTRACTED 12-22) is replaced by this swap; its row text is kept in lanes/evidence/COUNT-AUDIT-BACKUPS before the write.
+
+##### COUNT-DIRECT (until the INDEX row exists; one line appended)
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/slwfc_direct/signoff.json
+# byte copy of epyc13 SIGN-QC-SLW/edeb_so/so2/signoff.json, sha256 1a4dd9c10ecd17c4d978f2c404a780b937564331e1d20a14d5b29dca81ad157a; hub counts_signed on it: True (timing_masked empty, rminimal True)
+
+##### NOT IN THIS DIFF (needs a GO later)
+- SIGNED-EXCLUDE row 'QC slw_st_a_v2__clf4365a62' stays until a MERGED-DRC PASS row names fc0492fecce8 (hard macros: mgd_needed); then a dry diff removes it.
+- MERGED-DRC row for fc0492fecce8: queued by SIGN-QC-SLW on my request.
+- INDEX row after export (SIGN-QC-SLW: auto_export enqueue, normal path); then the COUNT-DIRECT line is removed.
