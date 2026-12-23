@@ -216,3 +216,27 @@ def test_preflight_sees_the_extra_as_built(tmp_path):
     assert ok["verdict"] == "PASS"
     miss = GPF.inputs_visible(src, "physical/base.json", REL, [], [], None)           # without the extra the as-built is missing
     assert miss["verdict"] == "FAIL" and "as-built" in miss["detail"] if "detail" in miss else miss["verdict"] == "FAIL"
+
+
+def test_preflight_run_hands_the_extra_map_to_the_input_check(tmp_path, monkeypatch):
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    def fake_inputs(*args, **kw):
+        seen.update(kw)
+        raise Stop
+
+    monkeypatch.setattr(GPF, "rt_full", lambda rt: dict(verdict="PASS"))
+    monkeypatch.setattr(GPF, "inputs_visible", fake_inputs)
+    p, _ = make_extra(tmp_path)
+
+    class Opts(Namespace):
+        def __getattr__(self, name):
+            return None
+
+    a = Opts(out=str(tmp_path / "o"), base="physical/base.json", asbuilt=REL, extra_ro=[f"{REL}={p}"], env=[])
+    with pytest.raises(Stop):
+        GPF.run(a, [], tmp_path / "source", "rt", {}, None, None)
+    assert seen["extra"] == {REL: str(p)}
