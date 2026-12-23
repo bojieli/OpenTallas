@@ -100146,3 +100146,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:13 PST FLEET ALERT epyc8 scratch2 free 17 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 19:14 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:15 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:15 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): iq_route2 5_2_route [DRT] epyc14: fell < 70 % from iteration 3 to 6: 1362 -> 600; render host-unfit: /srv/opentallas-scratch2 has 92 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
