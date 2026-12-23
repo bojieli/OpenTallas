@@ -10276,3 +10276,4 @@
 - 2026-12-23 01:49 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 36 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 01:49 PST FLEET ALERT epyc8 scratch2 free 28 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-23 01:49 PST FLEET-FIX epyc14 root fs / free 165 GB, back at/above 160 GB
+- 2026-12-23 01:49 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
