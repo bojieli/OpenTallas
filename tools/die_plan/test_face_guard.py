@@ -2002,9 +2002,10 @@ _FSPEC = dict(RS, st={"form": "origin_start", "origin": "u_cland_origin"})
 def test_flat_origin_tstart_two_load_form():
     assert _rs(_flat_tstart(), land=_FSPEC)["verdict"] == "PASS"
     assert _rs(_flat_tstart("buffered"), land=_FSPEC)["verdict"] == "PASS"      # flow port buffer is followed
+    assert _rs(_flat_tstart("buffer_in_origin"), land=_FSPEC)["verdict"] == "PASS"   # placement repeater inside the origin
 
 
-@pytest.mark.parametrize("mut", ["third_flop", "outside_logic", "inverter", "second_in_origin", "buffer_in_origin", "dup_in_origin"])
+@pytest.mark.parametrize("mut", ["third_flop", "outside_logic", "inverter", "second_in_origin", "dup_in_origin"])
 def test_flat_origin_tstart_extra_load_fails(mut):
     r = _rs(_flat_tstart(mut), land=_FSPEC)
     assert r["verdict"] == "FAIL", r
