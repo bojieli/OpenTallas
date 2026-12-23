@@ -199,18 +199,17 @@ GRID_NM = 16000                  # bucket edge of the hole index (open_lef)
 
 
 class HoleGrid:
-    """the holes of one layer in a uniform grid: near(rect) = every hole whose interior meets the rect's interior, plus possibly
-    others in the same buckets (rect_minus filters again, so the result of _decompose does not depend on the extras and not on the
-    order of the holes).  A view LEF carries up to millions of OBS rects per layer; testing each against every opening was
-    rects x openings (hd_mesh: 20 M rects x 1300 openings, 60 min; hd_tile 104 min)."""
+    """the holes of one layer in a uniform grid: near(rect) = every hole whose CLOSED box meets the rect's closed box, plus
+    possibly others in the same buckets (rect_minus filters again, so the result of _decompose does not depend on the extras and
+    not on the order of the holes).  Empty (zero-width / zero-height) holes are indexed too: rect_minus lets them split a rect.
+    A view LEF carries up to millions of OBS rects per layer; testing each against every opening was rects x openings
+    (hd_mesh: 20 M rects x 1300 openings, 60 min; hd_tile 104 min)."""
 
     def __init__(self, holes, grid=GRID_NM):
         self.holes, self.g, self.cells = list(holes), grid, defaultdict(list)
         for i, (a, b, c, d) in enumerate(self.holes):
-            if c <= a or d <= b:                       # an empty hole never cuts (rect_minus clips it to nothing)
-                continue
-            for gx in range(a // grid, (c - 1) // grid + 1):
-                for gy in range(b // grid, (d - 1) // grid + 1):
+            for gx in range(min(a, c) // grid, max(a, c) // grid + 1):
+                for gy in range(min(b, d) // grid, max(b, d) // grid + 1):
                     self.cells[gx, gy].append(i)
 
     def near(self, rect):
@@ -218,8 +217,8 @@ class HoleGrid:
         if x1 <= x0 or y1 <= y0:                       # a degenerate rect: keep the old path (all holes)
             return self.holes
         g, seen = self.g, set()
-        for gx in range(x0 // g, (x1 - 1) // g + 1):
-            for gy in range(y0 // g, (y1 - 1) // g + 1):
+        for gx in range(x0 // g, x1 // g + 1):
+            for gy in range(y0 // g, y1 // g + 1):
                 seen.update(self.cells.get((gx, gy), ()))
         return [self.holes[i] for i in sorted(seen)]
 

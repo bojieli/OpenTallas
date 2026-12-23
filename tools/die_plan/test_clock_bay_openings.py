@@ -335,3 +335,19 @@ def test_hole_grid_keeps_every_overlapping_hole_incl_empty_and_degenerate():
         if r[2] > r[0] and r[3] > r[1]:
             assert all(h in got for h in want), (r, want, got)
         assert O._decompose(r, got) == O._decompose(r, holes), r
+
+
+def test_open_grid_degenerate_holes_same_pieces_as_all_holes_filter():
+    # PR-REVIEW-4: a zero-width hole splits a rect in rect_minus; the grid must hand it over, pieces identical to the old path
+    rect, holes = (0, 0, 6000, 10000), [(0, 4000, 2000, 8000), (5000, 6000, 5000, 8000)]
+    assert O._decompose(rect, O.HoleGrid(holes).near(rect)) == O._decompose(rect, holes)
+    import random
+    rnd = random.Random(3)
+    for _ in range(300):
+        hs = []
+        for _ in range(rnd.randrange(1, 8)):
+            x, y = rnd.randrange(0, 40000), rnd.randrange(0, 40000)
+            hs.append((x, y, x + rnd.choice((0, 0, 500, 20000)), y + rnd.choice((0, 700, 30000))))
+        x, y = rnd.randrange(0, 40000), rnd.randrange(0, 40000)
+        r = (x, y, x + rnd.choice((100, 16000, 33000)), y + rnd.choice((100, 16000, 33000)))
+        assert O._decompose(r, O.HoleGrid(hs).near(r)) == O._decompose(r, hs), (r, hs)
