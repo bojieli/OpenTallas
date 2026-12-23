@@ -100493,3 +100493,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 26.3 h: no stage log, cpu idle 0.0 cores, job 26.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 25.6 h: no stage log, cpu idle 0.0 cores, job 25.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 26.3 h: no stage log, cpu idle 0.0 cores, job 26.3 h (hung)
+- OPS-LANE 20:52 PST trend: epyc10 scratch2 179255 MB (floor 50 GB), epyc14 scratch2 81030 MB (floor 150 GB). ALARM epyc14 below 90 GB;
