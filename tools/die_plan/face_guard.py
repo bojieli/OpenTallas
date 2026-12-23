@@ -1890,7 +1890,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             seen_.add((ci, pin))
             m_, path_, pp_ = F.cells[ci]
             outs_ = [v for k_, (d_, v) in pp_.items() if d_ == "out"]
-            if _is_noninv_buf(m_) and _parent(path_) != origin:
+            if _is_noninv_buf(m_):          # repeaters, placement or port buffers, inside the origin or not
                 if len(outs_) != 1 or len(outs_[0]) != 1:
                     return False
                 pend += loads[F.find(outs_[0][0])]
@@ -1900,7 +1900,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             return False
         ci, pin = next(x for x in direct if x[0] != by["sf"])
         m_ = F.cells[ci][0]
-        if is_ff(m_) or not _std_cell(m_) or _is_inv(m_) or _is_noninv_buf(m_):
+        if is_ff(m_) or not _std_cell(m_) or _is_inv(m_):
             return False
         todo, done, ends = [ci], set(), []
         while todo:

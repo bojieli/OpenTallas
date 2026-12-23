@@ -1982,9 +1982,11 @@ def _flat_tstart(mut=None):
            "buffered": f"BUFx2{_X} inbuf (.A(st), .Y(stb));"}[mut]
     assert anchor in text
     text = text.replace(anchor, f" {add}\n{anchor}")
-    if mut == "buffer_in_origin":       # a buffer inside the origin ahead of the bypass logic
-        text = text.replace(" DFFHQNx1" + _X + " s0 (", f" BUFx2{_X} ib (.A(st), .Y(stq));\n DFFHQNx1{_X} s0 (", 1)
-        text = text.replace("AND2x4" + _X + " a0 (.A(st)", "AND2x4" + _X + " a0 (.A(stq)", 1)
+    if mut == "buffer_in_origin":       # a placement repeater inside the origin ahead of BOTH loads
+        o0 = text.index("module ot_dp_landing_origin_s("); o1 = text.index("endmodule", o0)
+        body = text[o0:o1].replace(".D(st)", ".D(stq)").replace(".A(st)", ".A(stq)")
+        body = body.replace(" DFFHQNx1" + _X + " s0 (", f" BUFx2{_X} ib (.A(st), .Y(stq));\n DFFHQNx1{_X} s0 (", 1)
+        text = text[:o0] + body + text[o1:]
     if mut == "dup_in_origin":          # a second load of the start inside the origin whose logic still ends in s0 only
         text = text.replace(" DFFHQNx1" + _X + " s0 (", f" AND2x2{_X} xa (.A(st), .B(1'b0), .Y(xo));\n OR2x2{_X} xb (.A(a1), .B(xo), .Y(a1x));\n DFFHQNx1{_X} s0 (", 1)
         text = text.replace(".A1(a1)", ".A1(a1x)", 1)
@@ -2002,9 +2004,10 @@ _FSPEC = dict(RS, st={"form": "origin_start", "origin": "u_cland_origin"})
 def test_flat_origin_tstart_two_load_form():
     assert _rs(_flat_tstart(), land=_FSPEC)["verdict"] == "PASS"
     assert _rs(_flat_tstart("buffered"), land=_FSPEC)["verdict"] == "PASS"      # flow port buffer is followed
+    assert _rs(_flat_tstart("buffer_in_origin"), land=_FSPEC)["verdict"] == "PASS"   # placement repeater inside the origin
 
 
-@pytest.mark.parametrize("mut", ["third_flop", "outside_logic", "inverter", "second_in_origin", "buffer_in_origin", "dup_in_origin"])
+@pytest.mark.parametrize("mut", ["third_flop", "outside_logic", "inverter", "second_in_origin", "dup_in_origin"])
 def test_flat_origin_tstart_extra_load_fails(mut):
     r = _rs(_flat_tstart(mut), land=_FSPEC)
     assert r["verdict"] == "FAIL", r
