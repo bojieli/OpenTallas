@@ -1327,8 +1327,10 @@ def grt_layer_gate(kit, env=None):
     low = low_stack_reason(str(kit), "local", env)
     if low:
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
-    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and (admits(exceptions(), kit) or stack13_windows(str(kit), eff, "local")):
-        return 0, head + " (accepted: M10-M11 on a stack13 kit (OWNER 12-23: no longer an exception), router at M%d)" % got
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
+        return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and stack13_windows(str(kit), eff, "local"):
+        return 0, head + " (accepted: M10-M11 on a stack13 kit with proven windows, OWNER 12-23 no longer an exception, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
         try:
