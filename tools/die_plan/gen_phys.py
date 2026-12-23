@@ -2337,11 +2337,21 @@ def _snap_tap(P, x, y, pg_legal=True, tn=None, pin_h=None):
         pitch = LL["pitch_um"]
         k = round((v - LL["offset_um"]) / pitch)
         if not pg_legal:
-            return round(LL["offset_um"] + k * pitch, 4)
+            q = round(LL["offset_um"] + k * pitch, 4)
+            if rects and ln == top and other is not None:
+                # a hard interface keeps its declared coordinate, but an opted-in type must not keep it silently inside the band
+                cx, cy = (q, other) if LL["dir"] == "V" else (other, q)
+                if any(r[0] < cx + hw and cx - hw < r[2] and r[1] < cy + hh and cy - hh < r[3] for r in rects):
+                    raise ValueError(f"{tn}: hard pin at ({cx:g},{cy:g}) lies in the {top} feedthrough reservation (plan clock.tap_reserve_snap)")
+            return q
         # Band guards already include the stripe pair, pin half-width and at least two routing pitches.
         def clear(q):
             if any(S.pg_blocked(ln, q - origin) for origin in (0.0, CORE_MARGIN_UM)):
                 return False
+            if rects:       # an opted-in type: never slide a pin off the type outline to get away from a band
+                lim = P.types[tn]["outline_um"][0 if LL["dir"] == "V" else 1]
+                if not (0.0 < q < lim):
+                    return False
             if rects and ln == top and other is not None:     # the reservation test: pin box (q, other) against the rects
                 cx, cy = (q, other) if LL["dir"] == "V" else (other, q)
                 return not any(r[0] < cx + hw and cx - hw < r[2] and r[1] < cy + hh and cy - hh < r[3] for r in rects)

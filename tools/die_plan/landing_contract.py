@@ -513,6 +513,7 @@ def _placed_pin(P,t,p,site=None):
     if edge is not None and getattr(P,"layer_budget",None):
         import gen_phys as GP
         tn_=next((n for n,v in P.types.items() if v is t),None)     # the type's own reservation (plan clock.tap_reserve_snap)
+        if tn_ is None and t.get("clock",{}).get("tap_reserve_snap"):raise ValueError("landing pin of an opted-in type (clock.tap_reserve_snap) passed as a copy: its type name is unknown, the reservation would be dropped")
         x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site),tn=tn_)
         layer=P.layer_budget["partition_signal_max"]
         width=GP.LAYER_W.get(layer,.04)
