@@ -2274,7 +2274,18 @@ def drain_state(hosts, d=None):
 
     def one(h):
         row = probe(h, d)[1] if d else None
-        if row is None:                                       # no --dir, or it does not exist on that host (new job dir): the best permitted root
+        if row is None and d:                                 # a NEW job dir: the disk of its nearest existing ancestor (TOOLFIX 12-23, FLEET-FIX case: a new dir on scratch3 was judged by scratch2)
+            up = d
+            while True:
+                up = os.path.dirname(up.rstrip("/"))
+                if up in ("", "/", "/srv", "/home", "/tmp"):
+                    row = None
+                    break
+                row = probe(h, up)[1]
+                if row is not None and not row.get("error"):
+                    break
+                row = None
+        if row is None:                                       # no --dir, or no ancestor exists on that host: the best permitted root
             return h, drain_free(probe(h, None)[1], None)
         return h, drain_free(row, d)
     if not cand:

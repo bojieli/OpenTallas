@@ -106,3 +106,18 @@ class DrainFreeFigure(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewDirOnScratch3(unittest.TestCase):
+    """FLEET-FIX 12-23: a NEW --dir (it does not exist yet) under scratch3 was judged by the best permitted root = scratch2; now by its nearest existing ancestor"""
+    def test_new_dir_on_scratch3_is_judged_by_scratch3_via_its_existing_parent(self):
+        t = {S3 + "/claude/L": (ON3, None)}                                  # only the parent exists
+        self.assertEqual(drain(t, S3 + "/claude/L/newjob"), {})
+        self.assertEqual(drain(t, S3 + "/claude/L/a/b/newjob"), {})          # two levels missing
+
+    def test_new_dir_on_scratch2_with_scratch2_full_is_still_refused(self):
+        t = {S2 + "/claude/L": (FULL2, None)}
+        self.assertEqual(drain(t, S2 + "/claude/L/newjob"), {"epyc14": (14, 90)})
+
+    def test_no_existing_ancestor_falls_back_to_the_best_root_as_before(self):
+        self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/newjob"), {})          # best permitted root = scratch3's 184 GB (own=100 in the fake)
