@@ -104,17 +104,20 @@ class K(unittest.TestCase):
         W.main(a + (["--apply"] if apply else []))
 
     def test_keep_in_folder_child_and_parent(self):
-        d1 = mk(self.t, "s81", "p1", "items", "own", "NOT SIGNED", keep=True)
-        d2 = mk(self.t, "s81", "p1", "items", "child", "NOT SIGNED")
+        d1 = mk(self.t, "s81", "p4", "items", "own", "NOT SIGNED", keep=True)
+        d2 = mk(self.t, "s81", "p2", "items", "child", "NOT SIGNED")
         os.makedirs(os.path.join(d2, "deep/er")); open(os.path.join(d2, "deep/er/.keep"), "w").close()
-        d3 = mk(self.t, "s81", "p1", "items", "par", "NOT SIGNED")
+        d3 = mk(self.t, "s81", "p3", "items", "par", "NOT SIGNED")
         open(os.path.join(os.path.dirname(os.path.dirname(d3)), ".keep"), "w").close()      # in .../p1, above items/
-        d4 = mk(self.t, "s81", "p1", "private/FAM", "free", "NOT SIGNED")
+        d4 = mk(self.t, "s81", "p3", "private/FAM", "free", "NOT SIGNED")
         self.go()
         for d in (d1, d2, d3):
             self.assertTrue(os.path.isdir(d), d)
-        # d4 sits under p1 too: kept by the parent marker
+        # d4 sits under p3 too: kept by the parent marker
         self.assertTrue(os.path.isdir(d4))
+        d5 = mk(self.t, "s81", "p5", "items", "free", "NOT SIGNED")      # control: an unmarked sibling plan goes
+        self.go()
+        self.assertFalse(os.path.exists(d5))
 
     def test_unmarked_goes_and_manifest_has_odb_sha(self):
         d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")

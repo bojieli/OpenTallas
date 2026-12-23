@@ -115,9 +115,6 @@ def keep_marker(d):
     """First .keep* marker found in d, in a parent up to the kwNN-wave-* lane root (no such component: every parent), or below d; else None.
     A read error while looking counts as a marker (any doubt keeps)."""
     try:
-        for f in os.listdir(d):
-            if f.startswith(KEEP_PREFIX):
-                return os.path.join(d, f)
         m = WAVE_RX.match(d)
         stop = m.group(1) if m else "/"
         p = os.path.dirname(d)
