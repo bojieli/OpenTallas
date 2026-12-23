@@ -100090,3 +100090,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797994774 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-22 19:00 PST FLEET epyc14 scratch2 free 94 GB (< 150): fleet floor alarm
 - 2026-12-22 19:00 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:00 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 4_1_cts [CTS] intel3: CTS stage 2.0 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 0 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
