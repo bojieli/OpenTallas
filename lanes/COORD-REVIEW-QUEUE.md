@@ -100227,3 +100227,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:25 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:26 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 19:26 PST trend: epyc10 scratch2 183284 MB (floor 50 GB), epyc14 scratch2 93908 MB (floor 150 GB).
+- 2026-12-22 19:26 PST WAITER w8 EVENT 03:26:56Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0

@@ -609,3 +609,5 @@
   < M-T2b chain=4 stage=grt 2026-12-2 grt=6 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
+- 2026-12-22 19:26 PST WAITER w8 EVENT 03:26:56Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
