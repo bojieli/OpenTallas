@@ -13,11 +13,13 @@ KV_DIES = ("qwen_kvsys",)
 
 
 def is_kv_plan(plan, path=""):
-    """KV die plan: top-level die/name is qwen_kvsys, else <...>/die_plan/qwen_kvsys/ in its path"""
-    if str(plan.get("die") or plan.get("name") or "") in KV_DIES:
-        return True
-    parts = Path(str(path)).parts
-    return any(x == "die_plan" and i + 1 < len(parts) and parts[i + 1] in KV_DIES for i, x in enumerate(parts))
+    """KV die plan: top-level die (str or {name, ..}) / name is qwen_kvsys, else <...>/die_plan/qwen_kvsys/ in its path"""
+    import die_name
+    try:
+        key = die_name.key_die(plan)
+    except ValueError as e:      # a malformed die is an error naming the plan: never 'not KV' (that switched the KV halo gate off silently)
+        raise ValueError(f"{path or '<plan>'}: {e}") from None
+    return (key or str(plan.get("name") or "") or die_name.path_die(path)) in KV_DIES
 
 
 def check(plan, halo=HALO_UM, rx=r"."):
