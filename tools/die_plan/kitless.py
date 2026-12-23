@@ -281,7 +281,12 @@ def declared_straps(rec, sdc_text):
 VCLK_SOURCE_LATENCY_RE = re.compile(r"set_clock_latency\s+-source\s+([0-9.]+)\s+\[get_clocks\s+\{?(\w+)\}?\]")
 
 
-def stated_insertion_bound(rec, sdc_text=None, notes=None):
+def sdc_vclk_latencies(sdc_text):
+    """distinct set_clock_latency -source values of the clock named vclk (the virtual IO clock); a latency on any other clock is not the IO bound.  No vclk latency -> []"""
+    return sorted({float(m.group(1)) for m in VCLK_SOURCE_LATENCY_RE.finditer(sdc_text or "") if m.group(2) == "vclk"})
+
+
+def stated_insertion_bound(rec, sdc_text=None, notes=None, src=None):
     """SIGN-HEAD 12-23 (COORD): the insertion bound the archived record STATES, by name, TT and FF separately; never guessed.
     policy.insertion_bound {tt, ff, tol} when present (unchanged contract); a record signed on the FF bound (ff_vclk bound-ff) carries
     insertion_bound null and states the FF value as policy.ff_vclk_bound_ps (SIGN-S81 idx: 592.8 ps).  The TT bound is then not in the
@@ -299,20 +304,26 @@ def stated_insertion_bound(rec, sdc_text=None, notes=None):
     if tt is None and ff is None:
         raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
     if tt is None and ff is not None:
-        lat = sorted({float(m.group(1)) for m in VCLK_SOURCE_LATENCY_RE.finditer(sdc_text or "")})
+        lat = sdc_vclk_latencies(sdc_text)
         if len(lat) != 1:
             raise KitlessError("archived record states only the FF insertion bound %g ps and the golden SDC does not carry exactly one vclk "
                                "source latency (found %s): the TT bound is not stated anywhere, refusing to guess" % (float(ff), lat))
         tt = lat[0]
+        if src is not None:
+            src.append("sdc")
         if notes is not None:
-            notes.append("insertion_ps %g = the golden SDC's vclk set_clock_latency -source (the record states no TT bound)" % tt)
+            notes.append("insertion_ps %g READ FROM SDC: the SDC's vclk set_clock_latency -source (the record states no TT bound; the lint TT latency check is then not independent)" % tt)
+    if ff is None:
+        raise KitlessError("archived record states the TT insertion bound %g ps but no FF bound: refusing (FF hold would be timed against the TT clock "
+                           "silently); give the kit's own sdc_lint.json through --donor DIR" % float(tt))
     return (None if tt is None else float(tt)), (None if ff is None else float(ff)), tol
 
 
-def synth_sdc_lint(rec, sdc_text=None, notes=None):
+def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     tt = (rec["corners"].get("tt") or {})
-    ins_tt, ins_ff, ins_tol = stated_insertion_bound(rec, sdc_text, notes)
+    tsrc = []
+    ins_tt, ins_ff, ins_tol = stated_insertion_bound(rec, sdc_text, notes, tsrc)
     if not tt.get("clock_ports"):
         raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
     out = {"period_ps": float((rec.get("policy") or {}).get("period_ps") or 833.0),
@@ -320,8 +331,8 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None):
            "clock_ports": tt["clock_ports"], "inputs": tt.get("inputs") or [], "outputs": tt.get("outputs") or [],
            "unc_setup_ps": float((rec.get("policy") or {}).get("uncertainty_setup_ps", 0.0)),
            "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
-    if ins_ff is not None:
-        out["insertion_ff_ps"] = ins_ff
+    out["insertion_ff_ps"] = ins_ff
+    out["insertion_ps_source"] = sdc_kind if tsrc else "record"      # "record" or the SDC kind the TT latency was read from (not independent)
     h = record_hold_overlay(rec)
     if h is not None:                  # the record's own min input / output delays (signoff.session_tcl hold_in_min / hold_out_min)
         if h[1] > 0:
@@ -492,7 +503,7 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if not no_sdc and not (out / "sdc_lint.json").is_file():
         sdc_txt = (out / "constraint.sdc").read_text(errors="replace")
         bnotes = []
-        lint = synth_sdc_lint(rec, sdc_txt, bnotes)
+        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC")
         st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st

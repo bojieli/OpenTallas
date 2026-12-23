@@ -2,7 +2,8 @@
 
 Repo tools: tools/die_plan/kitless.py (kit rebuild), kitless_lint_donor.py (regenerates the plan context and requires the donor SDC to reproduce exactly), signoff.py, sdc_lint.py, route_bind.py, drc_truth.py.
 The scratch scripts named below (ctx_from_plan.py, pscan.py, pd.tcl, drv_e6.sh, tA.sh) hardcode scratch paths and stay on the hub (lanes/evidence/SIGN-HEAD/RECIPE-KITLESS/); they are not repository code.
-kitless.py insertion bound (12-23): the bound the archived record STATES is used, FF or TT by name: policy.insertion_bound {tt, ff, tol}; or, for a record signed on the FF bound (ff_vclk bound-ff, insertion_bound null), policy.ff_vclk_bound_ps. If only the FF bound is stated, the TT bound is read from the golden SDC's single vclk `set_clock_latency -source`; zero or several values: refused. Neither stated: refused.
+kitless.py insertion bound (12-23): the bound the archived record STATES is used, FF or TT by name: policy.insertion_bound {tt, ff, tol}; or, for a record signed on the FF bound (ff_vclk bound-ff, insertion_bound null), policy.ff_vclk_bound_ps. If only the FF bound is stated, the TT bound is read from the golden SDC's single vclk `set_clock_latency -source`; zero or several values: refused. Only a TT bound stated (no FF): refused. Neither stated: refused.
+sdc_lint.json carries `insertion_ps_source` ("record", or "post-route SDC"/"golden SDC" when the TT latency was read from the SDC); signoff.py prints the lint mode as "TT latency check NOT INDEPENDENT" then. The independent proof for such a kit is the CONTROL: the record's TT and FF numbers reproduced on the counted database with the same kit (required, section 4 gate 8).
 
 Honest scope. I never SIGNED he_epc. For he_epc I ran only a CONTROL (post of 12-22 04:19 PST: archived 6_final.sdc sha 7e4e43af68c70dac,
 OT_NOMCAP=0, original db 63bb24d399d3: TT sdc max/min 14.59/14.18, FF sdc max 132.09 / min -72.57, 956 FF violating ends, all equal to the record;

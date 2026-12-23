@@ -3788,6 +3788,9 @@ def run_sdc_lint(disc, ports, margin_policy=None):
     if disc.get("sdc_lint_ctx"):
         ctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
         mode = "kit sdc_lint.json"
+        ips = ctx.get("insertion_ps_source")
+        if ips not in (None, "record"):                  # kitless: the TT insertion was read from the SDC itself
+            mode += f"; insertion_ps_source {ips}: TT latency check NOT INDEPENDENT (proof = the control on the counted database)"
     else:
         ins = INSERTION_PS
         m = re.search(r"set_clock_latency\s+-source\s+([0-9.]+)", text)
@@ -3812,8 +3815,11 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         err = sdc_lint.lint(text, **ctx)
     except Exception as e:                    # parser limits are a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
-    return dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
-                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
+    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
+               sdc=disc["sdc"], sdc_source=disc["sdc_source"])
+    if disc.get("sdc_lint_ctx") and ctx.get("insertion_ps_source") is not None:
+        res["insertion_ps_source"] = ctx["insertion_ps_source"]
+    return res
 
 
 def kit_ctx_dir(disc, *names):
