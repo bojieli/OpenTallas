@@ -7971,3 +7971,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 02:52 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 114 GB, falling 58 GB/h, floor 50 GB in 1.1 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): CLOSURE-SVC-LO 14 GB/h units oth-ubuntu-1158506-1798021363,oth-ubuntu-1158572-1798021363,oth-ubuntu-731521-1798020734,oth-ubuntu-975395-1798021114; S81-COLUMNS-1221 9 GB/h units oth-ubuntu-3753618-1798019110; SIGN-QC-SLW 7 GB/h units oth-ubuntu-2231475-1798022860; PIN-GAP 4 GB/h units oth-ubuntu-3027698-1798018081,oth-ubuntu-3034624-1798018091,oth-ubuntu-3084868-1798018163,oth-ubuntu-3105430-1798018181 +11; QC-REBUILD 4 GB/h units oth-ubuntu-1202759-1798015511,oth-ubuntu-3508774-1798018772,oth-ubuntu-3508775-1798018772,oth-ubuntu-569438-1798020515 +1 AUTO-RETIRE rc 0: df before: 107G / df after: 107G; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-23 02:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 156.467196058 s (samples 198.323893071,156.467196058,130.651951878, io PSI avg10/avg60 31.80 33.76) at 10:46Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-23 02:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 4239 min, rt/current baf835de550f: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-23 03:01 PST FLEET HOSTS TABLE 2026-12-23 03:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 219 / 1007 | 102 | 155.64 / 96 | ? / ? | -
+  epyc8 | 486 / 1007 | 165 | 136.47 / 96 | ? / ? | -
+  epyc9 | 609 / 1007 | 68 | 57.84 / 96 | ? / ? | -
+  epyc10 | 567 / 1007 | 37 | 49.02 / 96 | ? / ? | -
+  epyc13 | 744 / 1007 | 95 | 78.42 / 96 | ? / ? | -
+  epyc14 | 456 / 1007 | 161 | 108.87 / 96 | ? / ? | -
+  intel3 | 194 / 1007 | 64 | 134.92 / 112 | ? / ? | -
+  intel2 | 303 / 1007 | 105 | 181.18 / 112 | ? / ? | -
