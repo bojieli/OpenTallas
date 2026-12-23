@@ -235,6 +235,28 @@ class StandIns(unittest.TestCase):
         out, tab, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0))), reach=300.0, allow_depth=8)
         self.assertIsNone(err); self.assertEqual(tab[0]["new_depth"], 3)
 
+    P0 = "clock/landing_local_resets/0/raw"
+
+    def _prev(self, *rows):
+        raw = plan_s(("rst_rl_2", 3, (300.0, 0.0)))                 # rst_rl_2 stands at depth 3 in tree3: kept
+        raw["partition_types"]["T"]["clock"]["depth_raised"] = [dict(r) for r in rows]
+        out, table, err = self.run_(raw); self.assertIsNone(err); self.assertEqual(table[0]["kind"], "kept")
+        return out["partition_types"]["T"]["clock"].get("depth_raised")
+
+    def test_depth_raised_row_is_dropped_when_the_landing_is_back_at_its_original_depth(self):
+        self.assertIsNone(self._prev(dict(path=self.P0, old=3, new=5, old_relay="rst_rl_2", new_relay="rst_rl_77", rtl_declared="x")))
+
+    def test_depth_raised_rows_of_landings_this_run_does_not_table_are_preserved(self):
+        other = dict(path="clock/landing_local_resets/9/raw", old=2, new=4, old_relay="rst_rl_5", new_relay="rst_rl_88", rtl_declared="d")
+        self.assertEqual(self._prev(other), [other])
+
+    def test_a_declaration_is_kept_only_for_the_depth_it_was_written_for(self):
+        base = dict(path=self.P0, old=2, new=3, old_relay="rst_rl_1", new_relay="rst_rl_2")
+        kept = self._prev(dict(base, rtl_declared="start 2 -> 3"))
+        self.assertEqual(kept, [dict(base, rtl_declared="start 2 -> 3")])                    # same depth as before: declaration stays
+        moved = self._prev(dict(base, new=4, rtl_declared="start 2 -> 4"))                  # the landing is now at 3, not 4: the declaration no longer fits
+        self.assertEqual(moved, [base])
+
 
 class AsScript(unittest.TestCase):
     def test_every_function_the_script_calls_exists_before_main_runs(self):
