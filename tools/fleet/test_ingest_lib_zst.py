@@ -157,3 +157,26 @@ def test_next_pass_cleans_only_its_own_leftovers(tmp_path):
     assert not (tmp_path / "t_tt.lib").exists() and (tmp_path / "t_tt.lib.zst").is_file()
     assert (tmp_path / "u_tt.lib").is_file() and (tmp_path / "u_tt.lib.zst").is_file()
     assert not (tmp_path / "v_tt.lib.zst.tmp").exists() and (tmp_path / "foreign.tmp").is_file()
+
+
+def test_with_the_switch_off_no_archive_call_is_made_and_with_it_on_the_step_runs(monkeypatch):
+    calls = []
+    monkeypatch.setattr(SI, "run", lambda *a, **k: calls.append(a) or (_ for _ in ()).throw(AssertionError("archive called")))
+    monkeypatch.setattr(SI, "say", lambda *a: calls.append(("say",) + a))
+    monkeypatch.setattr(SI, "LIB_ZST", False)
+    SI.lib_zst_step("h", "/b", {"x.lib": [1, "0" * 64]}, ["x.lib"], [])
+    assert calls == []
+    monkeypatch.setattr(SI, "LIB_ZST", True)
+    monkeypatch.setattr(SI, "compress_new_libs", lambda *a: "ran")
+    SI.lib_zst_step("h", "/b", {}, [], [])
+    assert calls == [("say", "h", "ran")]
+
+
+def test_broken_zst_named_by_the_hash_tool_is_logged(monkeypatch):
+    said = []
+    monkeypatch.setattr(SI, "say", lambda *a: said.append(" ".join(map(str, a))))
+    class R:
+        stdout = "{}"; stderr = "BROKEN-ZST /x/y_tt.lib.zst\nnoise\n"
+    monkeypatch.setattr(SI, "run", lambda *a, **k: R())
+    assert SI.hash_on_archive("epyc9", "hashcmd", "l\n", 60) == "{}"
+    assert said == ["epyc9 BROKEN-ZST /x/y_tt.lib.zst"]
