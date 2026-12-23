@@ -10183,3 +10183,5 @@
 - 2026-12-23 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 48G; epyc14100% 43G; epyc9100% 57G; epyc10100% 48G; epyc7 99% 108G; intel3 99% 42G;
 - 2026-12-23 00:26 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
 - 2026-12-23 00:29 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 9 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 00:30 PST FLEET epyc8 disk 00:30 PST: 99% used, 93 GB free (posted on change only: bucket or >=15 GB step; last 27 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 00:30 PST FLEET epyc14 scratch2 free 41 GB (< 150): fleet floor alarm
