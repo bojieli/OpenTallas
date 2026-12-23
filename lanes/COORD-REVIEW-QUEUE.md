@@ -109240,3 +109240,4 @@ intel3: ok
   - epyc7 pid 541288 430 h lane CODEX-AC (last post 392 h ago): bash -s
 - 2026-12-23 09:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the cleanup timer has not completed a pass for 284 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc13
 - 2026-12-23 09:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 328 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-23 09:18 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
