@@ -643,3 +643,7 @@
   LOST SCRATCHPAD: my scripts (w8.sh waiter, qgrt.sh, qwatch.sh, qarms.txt, move_arm.sh, cong_split.py) lived only there; copied now to hub ~/coord/lanes/work/CLOSURE-SVC-LO/. The two background loops w8.sh (pid 1086621) and qwatch.sh (pid 1261558) are alive on the hub-side session.
 - 2026-12-22 22:36 PST WAITER w8 EVENT 06:36:39Z
   DEATH M-T6: M-T6 chain=6 stage=chain_receipt grt=0 fails=0 procs=0 cpu=0 files20=2
+- 2026-12-22 22:42 PST WAITER w8 EVENT 06:42:25Z
+  CHANGE:
+  11d10
+  < M-T4 chain=8 stage=stack13_postg grt=0 fails=0
