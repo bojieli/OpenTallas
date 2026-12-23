@@ -603,3 +603,9 @@
   < M-T2b chain=4 stage=grt 2026-12-2 grt=0 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=6 fails=0
+- 2026-12-22 19:05 PST WAITER w8 EVENT 03:05:42Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=6 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
