@@ -8123,3 +8123,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 266 / 1007 | 242 | 148.49 / 112 | ? / ? | -
   intel2 | 189 / 1007 | 416 | 176.37 / 112 | ? / ? | -
 - 2026-12-23 08:08 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-DSDV-DEAD on epyc14 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-23 08:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 264 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
