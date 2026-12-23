@@ -948,3 +948,5 @@
   t5  T5p epyc10 (plan_m11, no-repair recipe): admitted 12:2xZ after 26 min wait, kit flow running; GRT none; next 3_x ~14:30Z.
   t6/t7/rs_w__t1: SVC-LO-RTL (resumes in place on epyc9/epyc8), no numbers from me.
   G0 t1x vs baseline (plan_m11): both FAIL with the same 2 errors, both environmental (a reset check cannot resolve one pin table; census input s81_lanes.tsv missing in the plan dir); warnings 48,953 vs 10,827: +38,042 all hard_cores warnings of the kind 'pins_file inputs/core_pins/... / no pins listed' = pin-file paths not resolved from the plan dir plan_m11_t1x, not geometry. Reading: t1x is not worse geometrically, so its kit starts now (rule from COORD).
+- 2026-12-23 04:46 PST WAITER w8 EVENT 12:46:38Z
+  DEATH M-T2b: M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0 procs=0 cpu=0 files20=6

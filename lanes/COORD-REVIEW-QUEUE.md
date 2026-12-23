@@ -106113,3 +106113,5 @@ intel3: ok
   epyc7: I started nothing new. Ended on epyc7 5 containers, left 3 arms (t5, t8g, t10) that were admitted before the no-new-jobs rule.
 - 2026-12-23 04:45 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): 1b25be8d6c8a check [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-23 04:46 PST SMELL [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t8 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-23 04:46 PST WAITER w8 EVENT 12:46:38Z
+  DEATH M-T2b: M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0 procs=0 cpu=0 files20=6
