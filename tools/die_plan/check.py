@@ -2891,21 +2891,13 @@ def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False, l
         hits = sorted(pd.glob(f"*/{P.name}_r8_landing.json")) + sorted(pd.glob(f"{P.name}_r8_landing.json"))
         landing = hits[0] if hits else None
     lmap = None
-    if landing is None and asbuilt:
-        try:
-            r8.require_extra_applied(asbuilt, landing_extra, "check.py r8")
-            if landing_extra:
-                R.err("r8", "LAND_R8_EXTRA_WITHOUT_LANDING: extra pad tables were passed but no R8 landing table was found to apply them to")
-        except ValueError as e:
-            R.err("r8", str(e) + " (and no R8 landing table was found)")
+    try:
+        r8.require_extra_applied(asbuilt, landing_extra, "check.py r8", plan_raw=P.raw)
+    except ValueError as e:
+        R.err("r8", str(e) + ("" if landing is not None else " (and no R8 landing table was found)"))
+    if landing is None and landing_extra:
+        R.err("r8", "LAND_R8_EXTRA_WITHOUT_LANDING: extra pad tables were passed but no R8 landing table was found to apply them to")
     if landing is not None:
-        if not asbuilt:
-            R.err("r8", "ASBUILT_REQUIRED: the R8 landing table is checked without --asbuilt AS_BUILT.json: a die whose as-built names land_r8_extra tables would be checked without their pads")
-        else:
-            try:
-                r8.require_extra_applied(asbuilt, landing_extra, "check.py r8")
-            except ValueError as e:
-                R.err("r8", str(e))
         lmap, ljs = r8.load_landing(landing)
         if landing_extra:
             ljs, _xi = r8.overlay_extra(ljs, landing_extra)
@@ -3337,7 +3329,7 @@ def main(argv=None):
     ap.add_argument("--groups", help="R8: BINDER2 bus_groups.json (default PLANDIR/bind/bus_groups.json)")
     ap.add_argument("--landing", help="R8: <die>_r8_landing.json (default PLANDIR/*/<die>_r8_landing.json)")
     ap.add_argument("--landing-extra", action="append", default=[], help="R8: owner pad table (asbuilt.land_r8_extra), authoritative per id")
-    ap.add_argument("--asbuilt", help="R8: as-built json; every land_r8_extra it lists must be passed with --landing-extra")
+    ap.add_argument("--asbuilt", help="R8: as-built json (default: the plan's own asbuilt section; NONE = none); every land_r8_extra it lists must be passed with --landing-extra")
     ap.add_argument("--r8-strap-pads", action="store_true",
                     help="R8: check static-count pad banks when the actual asbuilt manifest enables "
                          "land_r8_strap_pads; default off. Does not waive bank-capacity checks.")

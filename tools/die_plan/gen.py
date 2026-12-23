@@ -144,7 +144,7 @@ def main(argv=None):
     a1.add_argument("--rebase-bind", help="R8: the bind's bind_latency.json[.gz]: rebase bound depths onto this plan")
     a1.add_argument("--fold-r8", action="store_true", help="R8: cycles = base + r8_pad in the JSON / SV table")
     a1.add_argument("--land-r8-extra", action="append", default=[], help="R8: owner pad table (asbuilt.land_r8_extra schema), authoritative per id, applied to the derived landing table before --fold-r8")
-    a1.add_argument("--asbuilt", help="as-built json: every land_r8_extra it lists must be passed with --land-r8-extra (named error otherwise)")
+    a1.add_argument("--asbuilt", help="as-built json (default: the plan's own asbuilt section, as bind.py reads it; NONE = there is none): every land_r8_extra it lists must be passed with --land-r8-extra (named error otherwise)")
     a2 = sub.add_parser("rtl")
     a2.add_argument("plan")
     a2.add_argument("--out", required=True)
@@ -319,8 +319,6 @@ def _run(a):
         print("\n".join(str(f) for f in files))
         return 0
     if a.cmd == "latency":
-        if a.groups and not a.asbuilt:
-            raise SystemExit("latency: ASBUILT_REQUIRED: --groups prices the R8 landing pads and needs --asbuilt AS_BUILT.json (and every land_r8_extra it lists via --land-r8-extra): without it a die whose as-built names an extra pad table is priced without those pads")
         raw = S.load(a.plan)
         out = a.out or str(Path(a.plan).resolve().parent / "gen")
         if (a.land_r8_extra or a.asbuilt) and not a.groups:
@@ -339,11 +337,10 @@ def _run(a):
                 bl = load_json(a.rebase_bind)
                 bg, rb = r8.rebase(bg, bl, latency_table(S.Plan(raw)))
                 r8blk["rebase"] = dict(bind_latency_digest=r8.bg_digest(bl), **rb)
-            if a.asbuilt:
-                try:
-                    r8.require_extra_applied(a.asbuilt, a.land_r8_extra, "gen.py latency")
-                except ValueError as e:
-                    raise SystemExit(f"latency: {e}")
+            try:
+                r8.require_extra_applied(a.asbuilt, a.land_r8_extra, "gen.py latency", plan_raw=raw)
+            except ValueError as e:
+                raise SystemExit(f"latency: {e}")
             lp, sm = r8.write_pads(raw, bg, out, a.replica, a.bus)
             if a.land_r8_extra:
                 lj, xinfo = r8.overlay_extra(json.loads(lp.read_text()), a.land_r8_extra)

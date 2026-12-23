@@ -467,10 +467,18 @@ def overlay_extra(js, paths):
     return js, info
 
 
-def require_extra_applied(asbuilt, given, where):
+def require_extra_applied(asbuilt, given, where, plan_raw=None):
     """LAND_R8_EXTRA_NOT_APPLIED: the as-built lists land_r8_extra tables the caller did not pass: stop by name instead of pricing
-    or checking the die without the pads its RTL carries."""
-    ab = json.loads(Path(asbuilt).read_text())
+    or checking the die without the pads its RTL carries.  `asbuilt` = a path (explicit), False / "NONE" (the caller says there is none:
+    nothing is checked), or None (look where bind.py looks: the plan's own `asbuilt` section, plan_raw["asbuilt"]).  Only a listed,
+    unapplied table fails: a die without land_r8_extra needs no flag."""
+    if asbuilt is False or (isinstance(asbuilt, str) and asbuilt.upper() == "NONE"):
+        return
+    if asbuilt is None:
+        ab = (plan_raw or {}).get("asbuilt") or {}
+        asbuilt = "the plan's asbuilt section"
+    else:
+        ab = json.loads(Path(asbuilt).read_text())
     have = {Path(g).name for g in given}
     miss = [x for x in (ab.get("land_r8_extra") or []) if Path(x).name not in have]
     if miss:
