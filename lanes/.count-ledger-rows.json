@@ -40,8 +40,8 @@
   "max": 42
  },
  "MERGED-DRC.tsv": {
-  "last": 728,
-  "max": 728
+  "last": 731,
+  "max": 731
  },
  "OLD-STACK.tsv": {
   "last": 6,
@@ -64,7 +64,7 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 645,
+  "last": 643,
   "max": 645
  },
  "UNIT-LEFT-ACK.tsv": {
