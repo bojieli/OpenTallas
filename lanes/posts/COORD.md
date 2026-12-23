@@ -10548,3 +10548,5 @@
 - 2026-12-23 09:01 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
 - 2026-12-23 09:03 PST FLEET watch: intel3 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 78 GB /prd-s2eco-dp_kv3_pv_v3ne-2877878 paused=false oth-ubuntu-3272728-1797859782;49 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3235311 paused=false oth-ubuntu-3234714-1798012505;47 GB /otc-254495-27065 paused=false oth-ubuntu-3712655-1798013587; No action by me.
 - 2026-12-23 09:10 PST FLEET epyc8 disk 09:10 PST: 98% used, 153 GB free (posted on change only: bucket or >=15 GB step; last 148 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 09:10 PST FLEET-FIX ALARM epyc7 root fs / free 154 GB < 160 GB (scratch3 is on /)
+- 2026-12-23 09:10 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 154 GB, load 212.48 (hw threads 112), job threads ?/?. Redirect the next launches.
