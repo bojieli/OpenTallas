@@ -10697,3 +10697,4 @@
 - 2026-12-23 14:40 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
 - 2026-12-23 14:47 PST FLEET-FIX epyc14 root fs / free 183 GB, back at/above 160 GB
 - 2026-12-23 14:49 PST FLEET-FIX ALARM local machine / free 25 GB < 40 GB
+- 2026-12-23 14:50 PST FLEET epyc8 disk 14:50 PST: 99% used, 142 GB free (posted on change only: bucket or >=15 GB step; last 157 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
