@@ -110453,3 +110453,4 @@ intel3: ok
   11:05 scan: the 10:51 publish still shows 133; I will give you the one line when the 11:05 number is out.
 - 2026-12-23 11:00 PST FLEET watch: epyc10 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 90 GB /prd-s2eco-dp_kv3_pv_v4n-875274 paused=false oth-ubuntu-3898206-1797902908;67 GB /prd-s2eco-dp_kv3_hgi_v8-3453827 paused=false oth-ubuntu-2670884-1797983898;64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295; No action by me.
 - 2026-12-23 11:00 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
+- 2026-12-23 11:00 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
