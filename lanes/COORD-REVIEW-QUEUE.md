@@ -100213,3 +100213,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:23 PST URGENT: epyc8 scratch2 below 40 GB free
 - 19:23 DIE-QC epyc14 scratch2 free 92 GB, falling 3 GB/h, floor ETA 20 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 19:24 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_su_l0__cl1a1c1f8f signed but not counted for 2.2 h: missing gate merged-GDS DRC (retired record slw_su_l0__cl1a1c1f8f: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
