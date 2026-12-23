@@ -154,6 +154,63 @@ class K(unittest.TestCase):
         W.main(["--roots", os.path.join(self.t, "runs"), "--ot-delete", self.fd, "--log", self.log, "--manifest", self.man, "--apply"])
         self.assertTrue(os.path.isdir(u))
 
+    def test_keep_x_marker_above_folder_directory_and_dangling_symlink(self):
+        d1 = mk(self.t, "s81", "q1", "items", "a", "NOT SIGNED")
+        open(os.path.join(os.path.dirname(os.path.dirname(d1)), ".keep_x"), "w").close()          # .keep_x in the plan dir above items/
+        d2 = mk(self.t, "s81", "q2", "items", "b", "NOT SIGNED")
+        os.makedirs(os.path.join(d2, ".keep"))                                                   # a directory named .keep in the folder
+        d3 = mk(self.t, "s81", "q3", "items", "c", "NOT SIGNED")
+        os.symlink("/nonexistent/target", os.path.join(d3, ".keep"))                              # dangling symlink in the folder
+        d4 = mk(self.t, "s81", "q4", "items", "d", "NOT SIGNED")
+        os.symlink("/nonexistent/target", os.path.join(os.path.dirname(os.path.dirname(d4)), ".keep"))   # dangling symlink in a parent
+        d5 = mk(self.t, "s81", "q5", "items", "e", "NOT SIGNED")
+        os.makedirs(os.path.join(d5, "sub", ".keep_dir"))                                         # directory below
+        d6 = mk(self.t, "s81", "q6", "items", "free", "NOT SIGNED")
+        self.go()
+        for d in (d1, d2, d3, d4, d5):
+            self.assertTrue(os.path.isdir(d), d)
+        self.assertFalse(os.path.exists(d6))
+
+    def test_lane_root_scan_stops_at_the_lane_root(self):
+        lane = os.path.join(self.t, "kw9-wave-x")
+        d1 = mk(lane, "s81", "p1", "items", "a", "NOT SIGNED")
+        d2 = mk(lane, "s81", "p2", "items", "b", "NOT SIGNED")
+        open(os.path.join(lane, ".keep"), "w").close()                      # at the lane root: keeps everything under it
+        self.go_roots([os.path.join(lane, "runs")])
+        self.assertTrue(os.path.isdir(d1) and os.path.isdir(d2))
+        os.remove(os.path.join(lane, ".keep"))
+        open(os.path.join(self.t, ".keep"), "w").close()                    # ABOVE the lane root: not in scope
+        self.go_roots([os.path.join(lane, "runs")])
+        self.assertFalse(os.path.exists(d1) or os.path.exists(d2))
+
+    def go_roots(self, roots):
+        W.main(["--roots", ",".join(roots), "--ot-delete", self.fd, "--log", self.log, "--apply"])
+
+    def test_corrupt_or_unreadable_signoff_keeps(self):
+        for i, (name, body) in enumerate((("signoff.json", '{"verdict": "SIGN'), ("SIGNOFF.json", '{"verdict": "SIGN'),
+                                          ("signoff_x.json", "[1, 2]"), ("Signoff.JSON", '{"verdict": 3}'), ("signoff.json", ""))):
+            d = mk(self.t, "s81", "c%d" % i, "items", "x", None)
+            open(os.path.join(d, name), "w").write(body)
+            self.go()
+            self.assertTrue(os.path.isdir(d), (name, body))
+        u = mk(self.t, "s81", "ok", "items", "x", "NOT SIGNED")             # a readable NOT SIGNED unit still goes
+        self.go()
+        self.assertFalse(os.path.exists(u))
+
+    def test_capital_SIGNOFF_counts_as_counted(self):
+        d = mk(self.t, "s81", "cap", "items", "x", None)
+        json.dump({"verdict": "SIGNED"}, open(os.path.join(d, "SIGNOFF.json"), "w"))
+        h = odb(d, "x.odb", b"abc")
+        self.go(shas=[]); self.assertTrue(os.path.isdir(d))
+        self.go(shas=[h]); self.assertFalse(os.path.exists(d))
+
+    def test_two_databases_only_one_listed_keeps(self):
+        d = mk(self.t, "s81", "two", "items", "x", "SIGNED")
+        h1 = odb(d, "a.odb", b"aaa"); h2 = odb(d, "b.odb", b"bbb")
+        self.go(shas=[h1]); self.assertTrue(os.path.isdir(d))
+        self.go(shas=[h2]); self.assertTrue(os.path.isdir(d))
+        self.go(shas=[h1, h2]); self.assertFalse(os.path.exists(d))
+
     def test_dry_run_deletes_nothing_and_apply_needs_manifest(self):
         d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
         self.go(apply=False); self.assertTrue(os.path.isdir(d)); self.assertFalse(os.path.exists(self.man))

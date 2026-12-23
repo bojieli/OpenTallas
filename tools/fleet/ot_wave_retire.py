@@ -120,14 +120,14 @@ def keep_marker(d):
         p = os.path.dirname(d)
         while True:
             for f in os.listdir(p):
-                if f.startswith(KEEP_PREFIX) and os.path.isfile(os.path.join(p, f)):
+                if f.startswith(KEEP_PREFIX):      # a file, a directory or a dangling symlink: any entry named .keep* keeps
                     return os.path.join(p, f)
             if p == stop or p == os.path.dirname(p):
                 break
             p = os.path.dirname(p)
         errs = []
         for dp, dn, fn in os.walk(d, onerror=errs.append):
-            for f in fn:
+            for f in list(fn) + list(dn):
                 if f.startswith(KEEP_PREFIX):
                     return os.path.join(dp, f)
         if errs:
@@ -151,8 +151,34 @@ def odb_shas(d):
     return out
 
 
+def signoff_files(d):
+    """every signoff*.json below d, name matched case-insensitively (SIGNOFF.json too)"""
+    out = []
+    for dp, dn, fn in os.walk(d):
+        for f in fn:
+            if f.lower().startswith("signoff") and f.lower().endswith(".json"):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
+
+
+def counted_state(d):
+    """-> (counted, problem): counted when a signoff json has verdict SIGNED / LOCAL_PASS; problem is set when any signoff file cannot be read,
+    is not a json object or has no string verdict (truncated / corrupt file): the unit is then neither counted nor deletable (any doubt keeps)."""
+    counted, problem = False, ""
+    for f in signoff_files(d):
+        try:
+            with open(f) as fh:
+                v = json.load(fh).get("verdict")
+        except Exception as e:  # noqa: BLE001
+            return False, "signoff-unreadable:%s:%s" % (f, type(e).__name__)
+        if not isinstance(v, str):
+            return False, "signoff-no-verdict:" + f
+        counted = counted or v in SIGNED_V
+    return counted, problem
+
+
 def is_counted(d):
-    return any(verdict_of(f) in SIGNED_V for f in signoffs(d))
+    return counted_state(d)[0]
 
 
 def write_manifest(path, d, shas):
@@ -172,7 +198,10 @@ def pre_delete(d, manifest, archive_shas):
         shas = odb_shas(d)
     except OSError as e:
         return False, "odb-unreadable:" + str(e), {}
-    if is_counted(d):
+    counted, problem = counted_state(d)
+    if problem:
+        return False, problem, shas
+    if counted:
         if not shas:
             return False, "counted-no-odb", shas
         missing = sorted(r for r, h in shas.items() if h not in archive_shas)
