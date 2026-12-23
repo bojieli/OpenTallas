@@ -99824,3 +99824,4 @@ intel3: ot-disk-autoprune.service
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-22 17:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 94 containers {'DRT-BOX-STALL': 2, 'NO-PROGRESS': 1, 'GRT-LABEL': 2, 'YOUNG': 51, 'NO-DATA': 27, 'KEEP': 7, 'PROGRESS': 4}; full table lanes/NOPROG-TABLE.md; flagged: intel3 kvhubc-hold-hubc-pt-i3 bind [NO-PROGRESS: no new non-iteration log line for 7.0 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 7559 at round 10 > 1000] ; intel3 dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 4613 at round 10 > 1000] 
 - 2026-12-22 17:46 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 33 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 17:46 PST URGENT: epyc8 scratch2 below 40 GB free
