@@ -298,3 +298,15 @@ def test_run_free_stage_fails_when_the_reseat_touches_stages_outside_or_adds_sta
         monkeypatch.setattr(R, 'site_changes', lambda *a, _k=key, **k: dict(real(*a, **k), **{_k: 1}))
         with pytest.raises(R.ResolveError, match='touched stages outside the freed set'):
             env(keep_sites=keep, free_stage=[sid])
+
+
+def test_reach_flag_reaches_the_tree_and_the_verification_and_cannot_relax(env, monkeypatch):
+    seen = []
+    orig = R.Tree.__init__
+    monkeypatch.setattr(R.Tree, '__init__', lambda self, *a, **k: (seen.append(k.get('reach')), orig(self, *a, **k))[1])
+    env()
+    env(reach=295.0, out=str(env.tmp / 'o2'))
+    assert seen == [R.REACH, 295.0]
+    for bad in (406.0, -1.0):
+        with pytest.raises(R.ResolveError, match='--reach'):
+            env(reach=bad, out=str(env.tmp / 'o3'))

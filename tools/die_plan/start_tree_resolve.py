@@ -1540,7 +1540,10 @@ def run(a):
         if kept_model != G.model():
             raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
                                f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
-    tree = Tree(stages, pins, ex)
+    reach = float(getattr(a, "reach", None) or REACH)
+    if not (0 < reach <= REACH):
+        raise ResolveError(f"--reach {reach}: must be in (0, {REACH}] (the registered reach of the die; a larger value would relax it)")
+    tree = Tree(stages, pins, ex, reach=reach)
     tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok
     free_parts = sorted(set(getattr(a, "free_part", None) or []))
@@ -1568,7 +1571,7 @@ def run(a):
             pl.take(f)
     rrows = reset_feed(tree, pl)
     ver, n, got = verify(tree, cyc, A, D)
-    if ver["origin_errors"] or ver["max_start_hop_um"] > REACH:
+    if ver["origin_errors"] or ver["max_start_hop_um"] > reach:
         raise ResolveError(f"verification failed: {ver}")
     if ring_mode:
         broken = ring_verify(side, got)
@@ -1691,6 +1694,8 @@ def main(argv=None):
     r.add_argument("--site-reach-guard", action="store_true", help="legalise: a candidate stage site whose bounding box is out of reach of a fixed neighbour is refused inside the bay search (default off)")
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
     r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")
+    r.add_argument("--reach", type=float, default=None, metavar="UM", help="START hop reach the tree is solved for (default and ceiling %g, the registered reach). A lower value (the "
+                   "generator reach 300 less a margin) solves START edges that need no relay in reach_relay_plan, at the price of more stages" % REACH)
     r.add_argument("--out", required=True)
     return run(ap.parse_args(argv))
 
