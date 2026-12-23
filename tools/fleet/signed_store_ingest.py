@@ -330,6 +330,21 @@ def metadata_only(files):
     return [f for f in files if not DB_FILE.search(f[0])]
 
 
+def hash_on_archive(h, hash_cmd, lst, timeout):
+    """the archive-side `hash` run; -> its stdout.  A stored .lib.zst that does not decompress is named BROKEN-ZST on the tool's stderr: it goes into the ingest log here (it counts as absent and is healed)"""
+    r = run(AGI + [hash_cmd], lst, timeout)
+    for ln in (r.stderr or '').splitlines():
+        if ln.startswith('BROKEN-ZST'):
+            say(h, ln)
+    return r.stdout
+
+
+def lib_zst_step(h, base, good, todo, free):
+    """the one gate of the lib compression: nothing at all runs (no probe, no archive call) unless OT_INGEST_LIB_ZST=1"""
+    if LIB_ZST:
+        say(h, compress_new_libs(base, good, todo, free))
+
+
 def archive_tool_reads_zst():
     """the archive host runs its OWN copy of ot-autoclean.py (HOST_TOOL, installed by the autoclean drive).  An old copy has no zst_plain: its `hash` would call a stored .lib.zst absent and every pass would
     stream the whole mirror again.  -> True only when the copy on the archive names zst_plain (capability probe on the file itself)"""
@@ -376,7 +391,7 @@ def archive_host(h, cands, fails, max_bytes=None):
     base = ss.ARCHIVE_ROOT + '/' + h
     lst = '\n'.join(sorted(files)) + '\n'
     hash_ = 'nice -n 10 python3 -I %s hash --base %s' % (HOST_TOOL, shlex.quote(base))
-    a0 = json.loads(run(AGI + [hash_], lst, 3600).stdout)
+    a0 = json.loads(hash_on_archive(h, hash_, lst, 3600))
     if max_bytes and len(recfiles) > 1:
         # FLOW-CANARY-1121 (COORD): one epyc2 pass of 84 records / 23 GB outlived the 3000 s unit cap every hour from 11-20 05:51, so no record of
         # any later host (epyc7/8/9/10) entered the store for 27 h.  Take the records smallest-first up to max_bytes of NEW bytes (at least
@@ -414,13 +429,12 @@ def archive_host(h, cands, fails, max_bytes=None):
             say(h, 'stale archive copies', len(diff_), 'replaceable', len(free))
             if free and not stream(h, base, free, overwrite=True):
                 fails.append([h, '*', 'stale-copy overwrite failed']); return {}, P
-    A = json.loads(run(AGI + [hash_], lst, 7200).stdout)
+    A = json.loads(hash_on_archive(h, hash_, lst, 7200))
     H = json.loads(run(host_cmd(h, 'nice -n 15 ionice -c2 -n7 python3 -I %s hash' % tool), lst, 7200).stdout)
     good = {p: A[p] for p in files if A.get(p) is not None and A.get(p) == H.get(p)}
     bad = [p for p in files if p not in good]
     if bad: say(h, 'hash differs on', len(bad), 'files, first', bad[0])
-    if LIB_ZST:
-        say(h, compress_new_libs(base, good, todo, free))
+    lib_zst_step(h, base, good, todo, free)
     return good, P
 
 
