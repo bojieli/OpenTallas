@@ -48,10 +48,10 @@ class Verdict(unittest.TestCase):
         stops, warns = G.verdict(b, dict(b, beyond=11), self.NAMES, self.NAMES); self.assertTrue(stops)
         stops, warns = G.verdict(b, dict(b, beyond=10), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)   # exactly 1% is not over it
 
-    def test_max_distance_over_one_and_a_half_times_the_base_stops(self):
+    def test_max_distance_over_one_and_a_half_times_the_base_only_warns(self):             # COORD 12-23 second decision
         b = self.m(total_n=1000, maxd=10.0)
-        self.assertTrue(G.verdict(b, dict(b, maxd=15.5), self.NAMES, self.NAMES)[0])
-        self.assertEqual(G.verdict(b, dict(b, maxd=14.9), self.NAMES, self.NAMES)[0], [])
+        stops, warns = G.verdict(b, dict(b, maxd=15.5), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(any("max sink-to-tap" in w for w in warns))
+        self.assertEqual(G.verdict(b, dict(b, maxd=14.9), self.NAMES, self.NAMES), ([], []))
 
     def test_over_cap_excess_stops_only_over_one_percent_count_rise_warns(self):
         b = self.m(total_n=1000, over_cap=0)
@@ -63,6 +63,17 @@ class Verdict(unittest.TestCase):
         stops, warns = G.verdict(b, dict(b, loads=[0.0, 1.0, 2.0]), self.NAMES, self.NAMES); self.assertEqual(stops, []); self.assertTrue(warns)
         g = dict(b, loads=b["loads"] + [0.0, 0.0])
         self.assertEqual(G.verdict(b, g, self.NAMES, self.NAMES + ["n1", "n2"]), ([], []))
+
+
+class Far(unittest.TestCase):
+    def test_lists_only_sinks_beyond_one_and_a_half_times_the_base_max(self):
+        taps = [("a", 0.0, 0.0), ("b", 100.0, 0.0)]
+        sinks = [(10.0, 0.0, 1.0), (30.0, 0.0, 2.0), (100.0, 40.0, 1.0), (100.0, 41.0, 1.0)]
+        rows = G.far_sinks(taps, sinks, 27.0)                     # limit 40.5
+        self.assertEqual([r["index"] for r in rows], [3]); self.assertEqual(rows[0]["nearest"], "b"); self.assertAlmostEqual(rows[0]["dist"], 41.0)
+
+    def test_nothing_without_a_base_maximum_or_taps(self):
+        self.assertEqual(G.far_sinks([], [(0.0, 0.0, 1.0)], 10.0), []); self.assertEqual(G.far_sinks([("a", 0.0, 0.0)], [(5.0, 0.0, 1.0)], 0.0), [])
 
 
 class Majority(unittest.TestCase):

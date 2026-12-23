@@ -10,12 +10,14 @@ class Fake:
 
     def __call__(self, cmd, capture_output=True, text=True):
         script = next(os.path.basename(c) for c in cmd if c.endswith(".py"))
-        self.calls.append(script)
+        self.cmds = getattr(self, 'cmds', []) + [cmd]
+        if script == 'growth_tap_check.py' and 'far' in cmd: open(next(x[6:] for x in cmd if x.startswith('--out=')), 'w').write('{"sinks": []}')
+        self.calls.append(script); rc = self.fail.get(script, 0) or self.fail.get(len(self.calls) - 1, 0)
         js = [c for c in cmd if c.endswith(".json") and not c.startswith("--")]
-        if self.fail.get(script, 0) == 0 and script != "growth_tap_check.py":
+        if rc == 0 and script != "growth_tap_check.py":
             src, out = (js[0], js[1]) if script == "fstart_depth_fix.py" else (js[-2], js[-1])
             shutil.copyfile(src, out)
-        return type("R", (), dict(returncode=self.fail.get(script, 0), stdout="", stderr=""))()
+        return type("R", (), dict(returncode=rc, stdout="", stderr=""))()
 
 
 PLAN = {"partition_types": {"T": {"outline_um": [100, 100], "clock": {"tap_mode": "explicit", "reset_tree_anchor": {"relays": {}}}}}, "partitions": []}
@@ -36,14 +38,19 @@ class ChainTest(unittest.TestCase):
 
     def test_order_and_out_written_on_success(self):
         f = Fake(); self.assertEqual(self.run_chain(f), 0)
-        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "explicit_tap_append.py", "growth_tap_check.py"])
+        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "growth_tap_check.py"])
         self.assertTrue(os.path.exists(self.out)); self.assertIn("grow", open(os.path.join(self.d, "w", "chain.log")).read())
 
+    def test_far_list_goes_to_the_appender(self):
+        f = Fake(); self.assertEqual(self.run_chain(f), 0)
+        app = [c for c in f.cmds if any(x.endswith('explicit_tap_append.py') for x in c)][0]
+        self.assertTrue(any(x.startswith('--far-list=') and x.endswith('far_sinks.json') for x in app))
+
     def test_each_failing_step_stops_the_chain_and_writes_no_out(self):
-        order = ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "explicit_tap_append.py", "growth_tap_check.py"]
+        order = ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "growth_tap_check.py"]
         for i, s in enumerate(order):
             if os.path.exists(self.out): os.remove(self.out)
-            f = Fake({s: 1}); self.assertEqual(self.run_chain(f), 1, s)
+            f = Fake({i: 1}); self.assertEqual(self.run_chain(f), 1, s)
             self.assertEqual(f.calls, order[:i + 1], s); self.assertFalse(os.path.exists(self.out), s)
 
     def test_fstart_needs_asbuilt_unless_explicitly_skipped(self):

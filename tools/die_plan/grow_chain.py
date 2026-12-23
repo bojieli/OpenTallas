@@ -10,14 +10,15 @@ Steps (each reads the previous step's plan from DIR; the first one that fails st
   3 anchors  reset_anchor.py record --types TYPE --repick   (only when the type carries clock.reset_tree_anchor)
   4 relays   reset.die_relays: mismatching parent/site replaced by the planned entry (grown_row_checks.check_die_relays fix)
   5 fstart   fstart_depth_fix.py fix --types TYPE --asbuilt AB --tree T   (copy depth of landing_local_resets; needs --asbuilt unless --no-fstart)
-  6 append   explicit_tap_append.py  (only tap_mode explicit: taps for the new area)
-  7 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
+  6 far      growth_tap_check.py far: sinks beyond 1.5 x the base maximum distance (never stops); append gets them with --far-list
+  7 append   explicit_tap_append.py  (only tap_mode explicit: taps for the new area and for the far sinks)
+  8 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
 Not done by the chain: tapremap (grid+explicit grids renumber; see tapremap.py), nor any G0 / bind.
 Every step is logged with the sha256 of its output to DIR/chain.log. --dry-run prints the commands and runs nothing."""
 import copy, hashlib, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = ("grow", "origin", "anchors", "relays", "fstart", "append", "check")
+STEPS = ("grow", "origin", "anchors", "relays", "fstart", "far", "append", "check")
 
 
 def sha(path):
@@ -114,12 +115,21 @@ class Chain:
         if not a.get("dry_run") and not os.path.exists(o): shutil.copyfile(self.cur, o)
         self.done("fstart", o)
 
+    def step_far(self, base_raw):
+        tn = self.a["type"]
+        if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "explicit":
+            self.log("[far] not an explicit-table type, skipped"); return
+        o = os.path.join(self.a["workdir"], "far_sinks.json")
+        rc = self.sh("far", self.py("growth_tap_check.py", "far", self.a["base"], self.cur, tn, f"--out={o}"))
+        if rc: return f"growth_tap_check far exit {rc}"
+
     def step_append(self, base_raw):
         tn = self.a["type"]
         if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "explicit":
             self.log("[append] not an explicit-table type, skipped"); return
-        o = self.out("append"); rep = os.path.join(self.a["workdir"], "append_report.json")
-        rc = self.sh("append", self.py("explicit_tap_append.py", self.a["base"], self.cur, tn, o, f"--report={rep}"))
+        o = self.out("append"); rep = os.path.join(self.a["workdir"], "append_report.json"); far = os.path.join(self.a["workdir"], "far_sinks.json")
+        rc = self.sh("append", self.py("explicit_tap_append.py", self.a["base"], self.cur, tn, o, f"--report={rep}",
+                                                  *([f"--far-list={far}"] if self.a.get("dry_run") or os.path.exists(far) else [])))
         if rc: return f"explicit_tap_append.py exit {rc}"
         self.done("append", o)
 
