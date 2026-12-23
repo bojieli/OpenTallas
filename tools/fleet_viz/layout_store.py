@@ -90,6 +90,12 @@ def archive_db(el, job):
     return None
 
 
+def zst_plain_size(z):
+    """decompressed size of a .zst: counted through zstd -dc (a stream written by a pipe has no size in its header); the compressed size when that fails"""
+    out = subprocess.run(['bash', '-c', 'set -o pipefail; zstd -dcq -- %s | wc -c' % shlex.quote(z)], capture_output=True, text=True)
+    return int(out.stdout.strip() or 0) if out.returncode == 0 else os.path.getsize(z)
+
+
 def element_json(el):
     try: return json.loads((ELEM_DATA / (el + '.json')).read_text())
     except Exception: return None
@@ -111,6 +117,8 @@ def locate(el, job=None):
         host, path = db.split(':', 1)
         if host in ('localhost', '127.0.0.1'):
             if os.path.exists(path): return dict(kind='archive', path=path, size=os.path.getsize(path), job=job or d.get('job'))
+            if os.path.exists(path + '.zst'):   # DB-ZST: the same database stored as <path>.zst (_cut_local decompresses a .zst); size = the PLAIN size, which sizes the memory cap
+                return dict(kind='archive', path=path + '.zst', size=zst_plain_size(path + '.zst'), job=job or d.get('job'))
         else:
             r = ssh(host, 'stat -c "%%s" %s' % shlex.quote(path), timeout=60)
             if r.returncode == 0:
