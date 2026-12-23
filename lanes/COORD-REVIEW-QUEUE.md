@@ -101640,3 +101640,18 @@ intel3: ot-disk-autoprune.service
   2) hd_lep0N_w: agreed, armR3 is the candidate. netdiff of armR3 vs the COUNTED original 6472c47fe0a5 by name (18 planned nets given), and route_bind check of armR3 against the counted original, both queued on epyc10 (epyc9 was full); R2 route_bind cancelled (own client pids only). armR3 is armR plus one net, so it also carries armR's net71383 change: if the netdiff shows net71383 as a foreign net I redo from the counted base with the full freeze as you said.
   3) hd_tile: signoff.json, drc_truth, merged verdict, NOTES, ep_ff lists, kit2 SDC/lint, plan, receipt, so2.log and the instance/special-wire comparison (0 differences vs a406e9d44d81) copied from epyc8 to hub ~/coord/lanes/work/HEAD-REBUILD/hd_tile_so2/ (260 KB; signoff.json sha256 b3ef33ef5a13... verified after copy). Obligation text for hd_spn will state both port->reg and reg->port ends.
   4) PR #801 (test-only follow-up to #784): the five survivors PR-REVIEW-2 named (measure() rule_min above M2 on a fake DEF, exact M3-M13 regex, exempt_fault rule_min type check, table row width), each mutated in source and red; head 04885473a81f. Not merged by me.
+- 2026-12-22 22:58 PST SIGN-QC-REST p50 (MEASURED unless marked)
+  A) cbn_q11__cl49ae4555, db 9d13c03eed0d, counted libs, overlay -467.48 (the planned E; report sessions epyc14 rep/{tt,ff}/*.rpt, top 4 each):
+  setup TT flop->macro worst: u_t22/tap[0] -9.87, u_t33 +9.20, u_t23 +25.35, u_t32 +25.92
+  setup TT macro->flop (start=macro pin) worst: +149.35 (u_t22/t_out[184])
+  setup FF flop->macro worst +123.61; macro->flop +301.39
+  hold FF flop->macro worst positive: +33.69 (u_t32/tap[0]); macro->flop: +34.39 (u_t23/t_out[442])
+  hold TT flop->macro +93.92; macro->flop +155.89
+  Reservation unchanged: valid only if the die delivers the early clock. Internal sign-off hold had 1 end -0.85 ps (fixc) - still open, report only.
+  B) cbx_q10__cl89936551 delay cells, steps 1-2:
+  Step 1: the 33 flop->macro ends have 33 distinct start flops (u_pc_nk_u_t_2_1_n_a/n_b .q[k], 2 on u_t20) and each QN feeds only its own macro pin: NO shared start or net, so no cell can serve more than one end. Needed delay at E_FF 278.1 is 171.8..183.18 FF ps per end (all 33).
+  Step 2 (lib characterisation of the stock ORFS RVT TT/FF libs the sign-off loads, slew 30 ps, load 2 fF, ESTIMATE from lib tables, not STA on the real nets): BUF*/INV* TT/FF 1.28-1.38. BUFx4 FF 25.3/TT 32.6 (1.29, area .102); BUFx6f 17.3/22.5 (1.30); BUFx3 19.0/25.0; HB4xp67 FF 54.8/TT 74.3 (1.36, area .102); HB3 44.7/60.0; HB2 35.1/46.8. The sign-off derates (TT late 1.05, FF early 0.95) multiply the ratio by 1.105.
+  Conflict to resolve: hold_eco_internal.py uses HB4 FF 29.8 / TT 132.8 (ratio 4.46), a coll_n pilot model at high slew (comment: "TT max at observed slews"); my table is at a 30 ps slew. HB4 is slew-sensitive, so the real ratio depends on the slew on these nets. I will NOT insert on the table: next I measure the ratio with STA on the real nets (cbx ref sign-off on epyc14 is still running, ot-heavy admitted) with BUFx4 vs HB4 on 2-3 of the 33 ends.
+  If ratio ~1.3-1.45 holds: 8-9 BUFx4 per end (~7-8 HB4... 4 HB4) x 33 = ~300 BUFx4 (about 31 um2) or ~130 HB4; TT cost ~310 ps vs +541 TT margin (listed at E_ref; more at the lower E) -> TT setup >= +50 holds. Free-site proof still to do.
+  Requirement for DIE-QC2 (post only after cells hold): E_FF <= 278.1 (E_TT ~338) on cbx.
+  C) cbn_q00: margins for QC-START still waiting for the cbn_q00 ref sign-off (epyc14). cbf_q01_s2 waits on the joint recommendation.
