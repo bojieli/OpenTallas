@@ -67,3 +67,5 @@
 - 2026-12-23 14:03 PST iq driver: driver armed: epyc14 ot-run pid 3498475 start Wed Dec 23 22:01:57 2026
 - 2026-12-23 14:16 PST RUN ENDED t6 stage1 signoff on epyc9 (pid 1351443): /home/ubuntu/.local/state/ot-auto-export/spool/187d764a47dc9031.json|2026-12-23T22:16:25Z enqueue exit=0|2026-12-23T22:16:25Z t6fin done|
 - 2026-12-23 14:17 PST t6 STAGE-1 RECEIPT: tier ROUTED, router drc 1 (INFO, open M5 marker), pg_connectivity PASS (VDD+VSS one network, open_after 0), route_layer PASS (max M11), odb sha d28a1555ac70..., enqueue exit 0, spool 187d764a47dc9031.json
+- 2026-12-23 15:00 PST RUN ENDED xrt1 parent check c1x_C__t1 (epyc13 pid 2620327): 
+- 2026-12-23 15:00 PST RUN ENDED xrt1 parent check lepe_nh_mus_C__t1 (epyc14 pid 286384): 
