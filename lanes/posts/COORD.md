@@ -10685,3 +10685,4 @@
 - 2026-12-23 14:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 83, IO pressure full avg10=28.81
 - 2026-12-23 14:09 PST FLEET ALERT epyc8 scratch2 free 80 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-23 14:10 PST FLEET watch: epyc7 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 84 GB /prd-s2eco-dp_kv3_io_ft_v1-2383997 paused=false oth-ubuntu-92498-1797991159;71 GB /dpkit-svc_hi_dsdv_svc_rs__t3-1017620 paused=false oth-ubuntu-1015363-1798017403;64 GB /prd-s2eco-dp_kv3_io_ft-2146151 paused=false oth-ubuntu-3030055-1798020380; No action by me.
+- 2026-12-23 14:12 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 138 GB, load 132.70 (hw threads 96), job threads ?/?. Redirect the next launches.
