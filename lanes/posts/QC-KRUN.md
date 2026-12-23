@@ -1,0 +1,1 @@
+- 2026-12-23 09:00 PST slw_su_l1__clcc9d0155 K run (counted db 54dc3460bb4b, all manifest libs): TT setup -10.82, internal FF hold FAIL -2.73 ps (20 reg->macro ends into l4/l5), port-start -109.5 (die obligation). Control with record libs reproduces record (-26.22 / 0). Files intel2:~/coord/lanes/work/QC-KRUN/cc
