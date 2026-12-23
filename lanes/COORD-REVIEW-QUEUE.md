@@ -100226,3 +100226,4 @@ epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-22 19:25 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:26 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 19:26 PST trend: epyc10 scratch2 183284 MB (floor 50 GB), epyc14 scratch2 93908 MB (floor 150 GB).
