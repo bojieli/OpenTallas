@@ -1950,3 +1950,15 @@
   WATCH: I started the 58 GB watcher (polls every 60 s; at 58 GB it posts the writer list and the running ot-heavy jobs to you at once; nothing is ended without your answer). Canary at 23:10Z.
 - 2026-12-23 14:52 PST FLEET-FIX to COORD, correction 22:55Z: tar xf pid 1766306 on epyc13 (xrt1_parents/c1x_C__t1) is ARCHIVE-SPACE's copy, not S81-DSDV-LIVE's process. It is 91 % done (2.40 of 2.63 GB at 22:51Z, about 225 MB left) and will finish in minutes; S81-DSDV-LIVE then reads it in place on epyc13 (a few GB scratch at most). It asked ARCHIVE-SPACE to send the second copy (lepe_nh_mus_C__t1, 2.7 GB) to epyc14, not epyc13. So item 4 of my writer list needs no action.
 - 2026-12-23 14:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:54Z: MemAvailable 237 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 14:56 PST FLEET-FIX 30-min disk line 22:56:32Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 14:56 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:56Z (read-only watch; owner lane in column; no restart by me):
+  - 22:34Z epyc7 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t5/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | }
+  - 22:35Z epyc7 marker FAIL_route S81-DSDV-DEAD/b5/armb_t5/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 22:40Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3825645-31803 exit=137 oth-ubuntu-3824959-1798065630
+  - 22:43Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_kv512d2a/gen/dsdv_slice_kv512_C__t1 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.6799e+08 um = 5.91 x its converged minimum (limit 1.3; per netlist
+  - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-633419-26637 exit=137 oth-ubuntu-631764-1798065782
