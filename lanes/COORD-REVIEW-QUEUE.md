@@ -103323,3 +103323,5 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
   Worst ten by name are in ~/coord/lanes/work/PHY-BRIDGE/br2_m2_through_wires_1223.txt. Sent to S81-GROWTH-PLAN.
   k5 (staggered 8_12) is still routing on intel2; I'll report when global route finishes.
 - 2026-12-23 01:05 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
+- OPS-LANE 01:05 PST trend: intel3 scratch2 59967 MB.
+- 2026-12-23 01:05 PST HOST-REPORT 2026-12-23 01:05 | tolera L145.28/112 units0 free95G | loved- L88.90/96 units35 free330G | outgoi L11.66/96 units10 free78G | renewe L92.64/96 units40 free46G | civil- L81.41/96 units20 free37G | mighty L6.79/96 units7 free73G | exact- L26.81/96 units13 free34G | helped L127.36/112 units34 free59G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
