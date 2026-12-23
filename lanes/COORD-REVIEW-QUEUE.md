@@ -100126,3 +100126,4 @@ intel3: ot-disk-autoprune.service
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
 - 2026-12-22 19:06 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 19:06 PST trend: epyc10 scratch2 184476 MB (floor 50 GB), epyc14 scratch2 95354 MB (floor 150 GB).
