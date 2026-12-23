@@ -1,0 +1,4 @@
+--- SIGNED-EXCLUDE.tsv
++++ SIGNED-EXCLUDE.tsv (dry)
+@@ -45,0 +46 @@
++HEAD	hd_lep0N_w	MEASURED 12-23 (COORD word 12-23; sign-off HEAD-LEP0N so327/so_pg, hub copy evidence/COUNT-AUDIT/lepw_unsign-1223/): out of SIGNED, stage 1 stays. Database 327cae364328 timed with the counted lep_pair libraries (ff 8473db36854f, tt 89e9dea8628f) is NOT SIGNED (minimal profile): internal FF hold -8.38 ps on 19 ends (u_rg1.u_pair/k_lo_d[*], coll_i[*], one at u_rg2; list hold19_endpoints.tsv sha 5ac05ecb9031), TT setup -38.36 ps; record 5a48bb1b09ae (reason 'hold_ff: FAIL WNS -8.38 ps < 0'). The earlier record 0ed80af0fe06 used the superseded lep_pair libraries (internal hold 0 violators only with them). The earlier bound database b51199abd078 fails too (internal -131.82 ps, TT -58.49 ps): no return to it.
