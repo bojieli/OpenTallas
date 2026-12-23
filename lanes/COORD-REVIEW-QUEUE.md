@@ -105870,3 +105870,13 @@ intel3: ok
 - 04:24 DIE-QC epyc14 scratch2 free 302 GB, falling 57 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-23 04:24 PST DIE-S81 (measured 2026-12-23 12:22Z, epyc10 DO_NOT_COUNT, a5f ckpt_grt.odb sha16 a8b588fdca5d4d8a verified on epyc10): the 3 stand-in tiles, 600 um, offset 5.4, 4 DRT iterations, clock-ndr footprint, one job 12:01-12:21Z (about 5-9 min per tile, DRT only). Result: kvleaf t23_30 (x 13805-14405, y 18005-18605, ot_s81sl_kv_leaf__t2, no counted db): DRT 84 -> 0, final 0. serdes t47_1 (x 28205-28805, y 5-605, serdes__t2, counted db): 264 -> 0, final 0. start t38_21 (x 22805-23405, y 12605-13205, around the START tap site (23010,12950) in slice_station__t29__cl2e5c855a): 1 -> 0, final 0. M3 marks on ck_ nets by class: 0 in all three (a5e t5_6 had 22, a5b 5). LABEL: OPTIMISTIC. These tiles route over the stand-in abstract (plan outline + blanket M1-M3 and block-metal map only for 9 mapped types); the kv_leaf and slice_station types have no real metal in the kit, and for serdes__t2 post 74/75 shows 77 % of the sites lie on real metal or cells, so a clean DRT here does not mean the sites are legal. The tiles prove the router and the cut/tile path work on these regions with a5f's tree, nothing more. Paths: epyc10 /srv/opentallas-scratch2/claude/DIE-S81/tiles_a5f/{kvleaf,serdes,start}/t*/{drt.log,routed.odb}.
   Also: (a) PR #882 (stack13_mode_check, tests mutated red: no merge by me); (b) site-query package fix for empty layers (START-PROVIDER found a crash) is on the hub, sha16 5345d8035b935b7c; (c) BATCH A paused at 60 of 192 receipts: epyc14 root fs has 102 GB free (floor 150, other lanes' data: my DIE-S81 dir is 50 GB, 49 GB of it views_m8 = the 60 finished views at ~0.8 GB each); I stopped the hub pull loop (exact PIDs), the 7 pulls in flight finish. Remaining 132 types need about 105 GB more for views: I need either a disk with room or an approved place to move finished views (not the archive: add-only, reachable only via hub). Your call.
+- 2026-12-23 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 332G; epyc14 96% 304G; epyc9 94% 453G; epyc10 95% 374G; epyc7 99% 129G; intel3 97% 111G;
+# UNIT-FAIL 2026-12-23 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: run-p1727065-i2407782080.service,run-p1729335-i2407919915.service,run-p1743001-i2407729923.service,run-p1866224-i2407803633.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
