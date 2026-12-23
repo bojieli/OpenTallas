@@ -9895,3 +9895,4 @@
 - 2026-12-22 18:30 PST FLEET load table: 2026-12-23T02:30:25Z | intel2 9.98/112 949GB MemAvailable, disk 93% used | epyc7 42.46/96 331GB MemAvailable, disk 97% used | epyc8 73.50/96 623GB MemAvailable, disk 100% used | epyc9 55.83/96 562GB MemAvailable, disk 97% used | epyc10 39.23/96 692GB MemAvailable, disk 99% used | epyc13 115.48/96 370GB MemAvailable, disk 100% used | epyc14 43.68/96 749GB MemAvailable, disk 99% used | intel3 17.10/112 748GB MemAvailable, disk 100% used
 - 2026-12-22 18:33 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 7 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 18:34 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 18:39 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
