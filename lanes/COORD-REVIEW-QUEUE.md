@@ -108339,3 +108339,5 @@ intel3: ok
   5. Moved off epyc10: ended 4 waiting ot-run clients by exact pid (3012546,3012794,3013141,3038272; no container existed), staged elemA/elemB/he_epc dbs + he_epc2 to epyc13, restarted drc_truth x3 and he_epc control there (waiting admission).
   6. elemB SEAM three-grid: 199/1351/309 all ARTEFACT, real 0 (from SEAM-REVIEW, verdict.json eba85e85...). elemA same earlier.
   7. lep_pair5 receipt marker probe re-running (first probe saw no M2 shape in box, my script printed nothing; fixing).
+- OPS-LANE 08:14 PST trend: epyc10 scratch2 217075 MB (floor 50 GB), epyc14 scratch2 259467 MB (floor 150 GB).
+- 2026-12-23 08:14 PST ALERT guard archived_dbs.txt push to epyc13: not installed: archived_dbs.txt.new is not this run's list (epoch 1798040178) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
