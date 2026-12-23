@@ -329,7 +329,21 @@ def record_signoff_flags(rec):
     return {}
 
 
-def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
+def plan_seam(plan, unit):
+    """-> (seam_ps, basis) the die plan's declared seam hold contract for `unit` (gen_phys.seam_hold on the plan's clock block: clock.seam_hold
+    seam_ps / per_type_ps[unit], else the legacy basis insertion_tol_ps - 0), or None when no plan is given"""
+    if not plan:
+        return None
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_phys
+    import schema
+    raw = json.loads(Path(plan).read_text())
+    sh = gen_phys.seam_hold(SimpleNamespace(clock=dict(schema.DEFAULT_CLOCK, **raw.get("clock", {}))), unit)
+    return float(sh["seam_ps"]), sh["basis"]
+
+
+def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", plan=None, unit=None):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     tt = (rec["corners"].get("tt") or {})
     tsrc = []
@@ -354,6 +368,18 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
                                "through --donor DIR beside a constraint.sdc equal to the golden one.  --plan does not supply sdc_lint: it only "
                                "regenerates core_taps_ff.sdc" % h[1])
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
+        # SEAM-HOLD (TOOLFIX 12-23, COORD): the lint compares the contract's sender + receiver halves with seam_hold_ps; without the key the check reported
+        # 'seam None ps' on every kitless lint.  Both halves come from the RECORD's overlay (never from the SDC under test: the lint still compares the
+        # SDC's own min delays with them).  A number derived from the same two halves proves nothing alone, so it must equal the die plan's declared
+        # seam contract where a plan is given (--plan); a difference refuses.  The context says where the value came from.
+        seam = round(-h[1] - h[0], 6)
+        declared = plan_seam(plan, unit)
+        if declared is not None and abs(declared[0] - seam) > 1e-6:
+            raise KitlessError("archived record's hold overlay in_min %g out_min %g gives seam %g ps but the die plan %s declares %g ps (%s): "
+                               "refusing to write a lint context that disagrees with the plan" % (h[0], h[1], seam, plan, declared[0], declared[1]))
+        out["seam_hold_ps"] = seam
+        out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
+                                   if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
     return out
 
@@ -522,7 +548,7 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if not no_sdc and not (out / "sdc_lint.json").is_file():
         sdc_txt = (out / "constraint.sdc").read_text(errors="replace")
         bnotes = []
-        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC")
+        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC", plan=plan, unit=unit)
         st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st
