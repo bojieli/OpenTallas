@@ -143,6 +143,12 @@ proc ot_clr_guarded_source {file} {
   }
   if {![regexp {GRT-0228|EST-0104|EST-0165} $err]} { return -options $opts $err }
   puts "OT_GRT_CLR_GUARD WARNING: the leaf-repeat step failed ($err) after the global route passed its gate; placement parasitics, detailed route follows; saved design: [expr {$pre ne "" ? $pre : "none"}]"
+  # PR-REVIEW 12-23: the failed step leaves a half-updated in-memory state (cells vs guides); continue ONLY from the saved database, else stop with the original error
+  if {$pre eq "" || [catch {read_db $pre} rerr]} {
+    puts "OT_GRT_CLR_GUARD ERROR: the saved design could not be reloaded ([expr {$pre eq "" ? "none saved" : $rerr}]); the stage stops with the step's error"
+    return -options $opts $err
+  }
+  puts "OT_GRT_CLR_GUARD reloaded $pre"
   set f [open $dir/5_1_grt.clr_guard.json w]
   puts $f "\{\"guard\": \"OT_GRT_CLR_GUARD\", \"error\": \"[string map [list \\ \\\\ \" \\\"] $err]\", \"saved_design\": \"$pre\", \"continued\": true\}"
   close $f

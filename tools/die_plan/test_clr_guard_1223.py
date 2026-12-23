@@ -23,6 +23,7 @@ def guard_tcl(tmp_path, step_body, cfg="", env=None):
     (w / "step.tcl").write_text(step_body)
     drv = tmp_path / "drv.tcl"
     drv.write_text('set ::env(RESULTS_DIR) %s\nproc write_db {f} {set h [open $f w]; puts $h odb; close $h; puts "WRITE_DB $f"}\n'
+                   'proc read_db {f} {if {[info exists ::env(FAIL_READ)]} {error "no such db"}; puts "READ_DB $f"}\n'
                    'proc estimate_parasitics {args} {puts "EST $args"}\n'
                    'source %s/clr_guard.tcl\nset rc [catch {ot_clr_guarded_source %s/step.tcl} e]\nputs "RC=$rc E=$e"\n' % (res, w, w))
     r = subprocess.run([TCLSH, str(drv)], capture_output=True, text=True, timeout=30)
@@ -34,6 +35,7 @@ def test_a_failed_step_after_the_gate_continues_with_a_record(tmp_path, err):
     r, res, _, _ = guard_tcl(tmp_path, 'error "%s inconsistent"\n' % err)
     assert r.returncode == 0, r.stderr
     assert "RC=0" in r.stdout and "OT_GRT_CLR_GUARD WARNING: the leaf-repeat step failed" in r.stdout and "EST -placement" in r.stdout, r.stdout
+    assert "READ_DB" in r.stdout and r.stdout.index("READ_DB") < r.stdout.index("EST -placement")      # the saved database is reloaded before anything goes on
     assert (res / "5_1_grt.pre_clk_repeat.odb").is_file()                       # the design with its guides before the step is kept
     rec = json.loads((res / "5_1_grt.clr_guard.json").read_text())
     assert err in rec["error"] and rec["continued"] is True and rec["saved_design"].endswith("5_1_grt.pre_clk_repeat.odb")
@@ -74,3 +76,10 @@ def test_a_save_failure_does_not_stop_the_step(tmp_path):
     drv.write_text('set ::env(RESULTS_DIR) /nonexistent/x\nproc estimate_parasitics {args} {}\nsource %s/clr_guard.tcl\nputs "RC=[catch {ot_clr_guarded_source %s/step.tcl}]"\n' % (w, w))
     r = subprocess.run([TCLSH, str(drv)], capture_output=True, text=True, timeout=30)
     assert "could not be saved" in r.stdout and "STEP_RAN" in r.stdout and "RC=0" in r.stdout
+
+
+def test_a_failed_reload_of_the_saved_design_stops_the_stage_with_the_steps_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAIL_READ", "1")
+    r, res, _, _ = guard_tcl(tmp_path, 'error "GRT-0228 inconsistent"\n')
+    assert "RC=1 E=GRT-0228 inconsistent" in r.stdout and "could not be reloaded" in r.stdout and "EST -placement" not in r.stdout
+    assert not (res / "5_1_grt.clr_guard.json").exists()
