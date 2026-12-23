@@ -1100,7 +1100,8 @@ def check_owner_repair_ref(fs_hub, ref):
     pat = re.compile(r"^- (?:%d|%d)-%s-%s OWNER\b" % (yr, yr - 1, m.group(1), m.group(2)))
     for x in raw.decode(errors="replace").split("\n"):
         if pat.match(x) and REPAIR_WORD.search(x):
-            return "%s entry '%s'" % (where, x[:60])
+            q = re.search(r'"([^"]{10,300})"', x)                 # the owner's own words go into the row (COORD 12-23)
+            return "%s entry '%s'%s" % (where, x[:60], " quote \"%s\"" % q.group(1) if q else "")
     raise Refused("UNROUTED", "%s has no entry for %s that says 'up to M11': %r names nothing the hub allows" % (where, m.group(0), ref))
 
 

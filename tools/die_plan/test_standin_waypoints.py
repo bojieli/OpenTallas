@@ -100,3 +100,33 @@ def test_leg_clear_and_detours_helpers():
     for p in R._detours((100.0, 500.0), (1500.0, 500.0), OUT, 4.0, WALL):
         assert all(R._leg_clear(p[i], p[i + 1], WALL) for i in range(len(p) - 1))
     assert R._along([(0, 0), (100, 0), (100, 50)], 120) == (100.0, 20.0)
+
+
+def _reanchor_with(monkeypatch, **kw):
+    import test_reanchor_grown as T
+    seen = []
+    real = R.plan_standin
+    def spy(*a, **k):
+        seen.append(dict(k))
+        return real(*a, **k)
+    monkeypatch.setattr(R, "plan_standin", spy)
+    out, _, err = R.reanchor(T.plan_s(("rst_rl_9", 3, (650.0, 0.0))), "T", ".", tree=T.tree3(), ported_fn=lambda t: set(), standins=True, reach=500.0,
+                             outline=(1000.0, 1000.0), clear=8.64, boxes=(), **kw)
+    assert err is None
+    return seen
+
+
+def test_reanchor_passes_waypoints_to_the_planner_only_when_asked(monkeypatch):
+    on = _reanchor_with(monkeypatch, waypoints=True)
+    assert on and all(k.get("waypoints") is True for k in on)
+    off = _reanchor_with(monkeypatch)
+    assert off and all("waypoints" not in k for k in off)
+
+
+def test_reanchor_cli_takes_the_waypoints_flag(monkeypatch, capsys):
+    got = {}
+    def fake_reanchor(*a, **k):
+        got.update(k); return None, [], "stop"
+    monkeypatch.setattr(R, "reanchor", fake_reanchor)
+    src = Path(R.__file__).read_text()
+    assert '"--waypoints"' in src and 'waypoints="--waypoints" in argv' in src

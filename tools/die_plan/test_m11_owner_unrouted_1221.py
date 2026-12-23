@@ -682,3 +682,25 @@ def test_the_12_23_ref_needs_its_entry_and_a_tally_row_and_m11_only(unrouted, ca
     m10 = make_kit(root, "t_m10_arm", cfg.replace("MAX_ROUTING_LAYER = M11", "MAX_ROUTING_LAYER = M10"), grt=False)
     tally.write_text(HEAD + "t_m10_arm\tKV\tyes\t-\t-\n")
     assert run(m10, exc, ref="OWNER 12-23", unit="t_m10_arm") == 2 and "M11 arms only" in capsys.readouterr().err
+
+
+# ---- COORD 12-23: kv3_hgi_v1__cl42bc8b12 / kv3_hgi_v8: the type ALSO has an old M12 'counted at stage 1' row in the hub ledger ----
+OLD_M12 = "%s\tM12\tsignal metal above M9 on the superseded 13-layer-stack plan\tKV-DISPATCH\tcounted at stage 1 (cited db)\tKV\t24e8c83f5139\n"
+
+
+def test_a_type_with_an_old_m12_counted_row_still_takes_the_12_23_m11_arm(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + REPAIR)
+    tally.write_text(HEAD + YES)
+    exc.write_text(exc.read_text() + OLD_M12 % NEW)
+    assert run(m11, exc, ref="OWNER 12-23") == 0, capsys.readouterr().err
+    assert last(exc)[1] == "M11" and last(exc)[4] == X.UNROUTED_COUNTED
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+
+
+def test_the_row_carries_the_owner_quote_verbatim(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + REPAIR)
+    tally.write_text(HEAD + YES)
+    assert run(m11, exc, ref="OWNER 12-23") == 0, capsys.readouterr().err
+    assert 'quote "you need to do all of the remaining fixes in parallel, using up to M11 (no longer an exception) and aggressive area expansion"' in last(exc)[2]
