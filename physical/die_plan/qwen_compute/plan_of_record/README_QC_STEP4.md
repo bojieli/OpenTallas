@@ -42,3 +42,16 @@ them (files + prefer) instead of the repo paths. sha256 (first 12): ot_qfd_coll_
 commit; main's last change is 12-01), ot_qfd_xslice.sv 62b4db78abec (git blob 408c1908 = commit 1a2846af 11-18; main moved on with
 c9db79d3 11-30), qfd_tt_ctlm_dv_hp13_rrloc_native32_f5_cpub39_1.sv b025318f6369 (git blob f8d94d69, 9.7 MB, never committed).
 They are byte-equal to the files DIE-QC2's attempt-six bind read (bind_sources.json) and to the counted glue tree. Not proved by a bind from a clean checkout yet.
+
+## Clean-checkout bind (QC-PIPE-RTL 12-23)
+
+A clean checkout of this branch (git archive, no other tree) binds the step5 plan only with these files, which no earlier
+commit held: the 120 sink-bin plan assets (plan_of_record/sink_bins/*, street_rule_bins x2, tap_density_class_1106/bins x5),
+qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json (clock_landing_table, sha256 8229d69d03e0), dead_inputs_tt_ctlm_f16_obs.json,
+deadin_qc_c1g_proof.json and n41_sites.json (same shas in the counted glue tree and in the attempt-six tree), and the three
+rtl_counted/ sources.
+
+ot_qfd_coll_static_face.sv (rtl_counted/, sha256 8e088f6a8cb3, in no commit): equal in function to main's version
+(1538c6aea449, commit 1f59b593 of 12-01); main adds only the TCOPY / RXPIPE parameters (macros OT_QFD_FACE_TCOPY /
+OT_QFD_FACE_RXPIPE, both off unless defined, and the as-built defines do not define them), which feed PTRREP / ABREP / HITREP /
+RXPIPE of the submodules with 0, i.e. the counted logic; the counted file simply does not have those parameters.
