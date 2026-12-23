@@ -198,3 +198,25 @@ def test_the_links_resolve_to_the_core_builds_and_finish_removes_them(monkeypatc
     assert rm, cmds                                            # finish() removes the per-record links, not the cores
     real_run(["bash", "-c", rm[0]], check=True)
     assert not (tmp_path / "core-run" / NAME).exists() and (tmp_path / "core" / "m1__aaaaaaaa" / "6_final.odb").exists()
+
+
+def test_two_cores_are_both_named_on_the_job_command_line_and_in_the_hold(monkeypatch):
+    """PR-REVIEW #850 follow-up: with TWO core builds a [:1] anywhere would name only the first; both keys must be on the command line and in the hold,
+    a third unrelated core must be in neither."""
+    import re
+    events, cmds, held = [], [], []
+    _stub(monkeypatch, events)
+    monkeypatch.setattr(Q, "push", lambda *a, **k: None)
+    monkeypatch.setattr(Q, "release_hold", lambda p: None)
+    monkeypatch.setattr(Q, "stage_hold", lambda name, keys=None, **k: held.append(Q.hold_dirs(name, keys)) or "H")
+    monkeypatch.setattr(Q.subprocess, "run", lambda argv, **kw: cmds.append(argv[-1]))
+    monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {"m1__aaaaaaaa": "/x/k1", "m2__cccccccc": "/x/k2"})
+    shs, real_sh = [], Q.sh
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: shs.append(cmd) or real_sh(host, cmd, *a, **k))
+    Q.run_one(UNIT, [])
+    ln = [c for c in shs if "ln -s" in c][0]
+    assert "ln -s ../../core/m1__aaaaaaaa m1__aaaaaaaa" in ln and "ln -s ../../core/m2__cccccccc m2__cccccccc" in ln, ln       # both links in core-run/<record>
+    cmd_named = set(re.findall(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+", cmds[0]))
+    for k in ("m1__aaaaaaaa", "m2__cccccccc"):
+        assert Q.WORK + "/core/" + k in cmd_named and Q.WORK + "/core/" + k in held[0], k
+    assert Q.WORK + "/core/m9__bbbbbbbb" not in cmd_named and Q.WORK + "/core/m9__bbbbbbbb" not in held[0]
