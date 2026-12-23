@@ -318,7 +318,7 @@
   "c16_[WE]\\d_\\d\\.u_fab\\.\\$not\\$.*\\.A",
   "tt_ctlm\\.init_u0"
  ],
- "map_file": "physical/die_plan/qwen_compute/bind/asbuilt_map_p6.json",
+ "map_file": "../bind/asbuilt_map_p6.json",
  "strap_note": "position straps (tile_id = cid/row/col, column station index, far flag): partition parameters, as built | QC-F16-PRODUCER 11-24: tt_ctlm.init_u0 = 0 (static admission INIT selector): composed media stage-0 descriptor (0,70) has no INIT programme at the compiled INIT range 52/3, sys_face T calendar has no INIT event",
  "lint_waive": [
   {
