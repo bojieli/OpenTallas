@@ -107973,3 +107973,10 @@ intel3: ok
 - 2026-12-23 07:40 PST DIED [M11-SVC-HI] ot-run otrun-tolerant-swine-3802701 on tolerant-swine: rc=78 after 6 s, ended 07:40:53, log /srv/opentallas-scratch2/claude/M11-SVC-HI/m11bind/bindG_g2_t6rs/bind.log, cmd: --mem 64 --threads 4 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11bind/bindG_g2_t6rs -- sg ubuntu -c env | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11bind/bindG_g2_t6rs exists on none of the ca
 - 2026-12-23 07:41 PST FLEET watch: epyc10 MemAvailable 2.8% (line 10%, level 2). Top 3 by memory: 171 GB /prd-s2eco-dp_kv3_hub_C-304332 paused=false oth-ubuntu-3572259-1797891295;91 GB /prd-s2eco-dp_kv3_pv_v4n-875274 paused=false oth-ubuntu-3898206-1797902908;89 GB /prd-s2eco-dp_kv3_pv_v5-3350318 paused=false oth-ubuntu-1672461-1797952330; No action by me.
 - 2026-12-23 07:41 PST FLEET die-memwatch: epyc10 MemAvailable 2% (25 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2632445-1798038840;ot-heavy-exit oth-ubuntu-2670884-1797983898;ot-heavy-exit oth-ubuntu-2778728-1798008836;ot-heavy-exit oth-ubuntu-2854851-1798039287;]; largest resident containers: prd-s2eco-dp_kv3_pv_v4n-875274 91.2GiB;prd-s2eco-dp_kv3_hgi_v8-3453827 67.47GiB;prd-s2eco-dp_col_h9_r0_p4__t1__clcb2fbfe8__pvec137455-2966547 46.94GiB;dpkit-ot_s81sl_kv_leaf__t2-2653082 50.25GiB;prd-s2eco-dp_kv3_pv_v5-3350318 89GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-23 07:42 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 15:42Z. Waiters over 10 min (host, declared GB, lane):
+  12 min epyc10 48 GB SIGN-HEAD (pid 3017157)
+  12 min epyc10 48 GB SIGN-HEAD (pid 3017185)
+  11 min epyc10 50 GB rt-data (pid 3040985)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  none
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
