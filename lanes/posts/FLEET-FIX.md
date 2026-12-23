@@ -2158,3 +2158,14 @@
   19 min | kw43-wave-1109n | ..__cl19bb38ef_1223231042/gen/slw_su_c__cl19bb38ef | asked epyc14 | declared 48 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 99 - 48 headroom - 3 | admits now: intel3
   19 min | QC-REBUILD-3 | ..claude/private/QC-REBUILD-3/ts/cbxctl_8a349096ef | asked epyc9 | declared 72 -> keep (?) | gate@epyc9 ot-heavy: admitted on renewed-glider as oth-ubuntu-655699-1798068517 after 254 s | admits now: intel3
   15 min | SIGN-QC-SLW | ..opentallas-scratch2/claude/SIGN-QC-SLW/sc_v1/eco | asked epyc10 | declared 46 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 177 - 100 h | admits now: intel3,epyc7
+- 2026-12-23 15:52 PST FLEET-FIX HOST TABLE 23:52Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 277 GB | 0 | 217 GB free | new folders ok |
+  | epyc7 | 128 GB | 3 (249 GB, oldest 6.8 h) | 199 GB free | new folders ok |
+  | epyc8 | 95 GB | 0 | 205 GB free | new folders ok |
+  | epyc9 | 147 GB | 2 (162 GB, oldest 0.2 h) | 257 GB free | new folders ok |
+  | epyc10 | 30 GB | 11 (691 GB, oldest 7.1 h) | 510 GB free | new folders ok |
+  | epyc13 | 620 GB | 0 | 65 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 85 GB | 8 (602 GB, oldest 0.1 h) | 567 GB free | new folders ok |
+  | intel3 | 458 GB | 0 | 153 GB free | new folders ok |

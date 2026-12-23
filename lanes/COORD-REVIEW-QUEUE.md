@@ -114023,3 +114023,14 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 45.3 h: no stage log, cpu idle 0.0 cores, job 45.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 44.6 h: no stage log, cpu idle 0.0 cores, job 44.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 45.3 h: no stage log, cpu idle 0.0 cores, job 45.3 h (hung)
+- 2026-12-23 15:52 PST FLEET-FIX HOST TABLE 23:52Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 277 GB | 0 | 217 GB free | new folders ok |
+  | epyc7 | 128 GB | 3 (249 GB, oldest 6.8 h) | 199 GB free | new folders ok |
+  | epyc8 | 95 GB | 0 | 205 GB free | new folders ok |
+  | epyc9 | 147 GB | 2 (162 GB, oldest 0.2 h) | 257 GB free | new folders ok |
+  | epyc10 | 30 GB | 11 (691 GB, oldest 7.1 h) | 510 GB free | new folders ok |
+  | epyc13 | 620 GB | 0 | 65 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 85 GB | 8 (602 GB, oldest 0.1 h) | 567 GB free | new folders ok |
+  | intel3 | 458 GB | 0 | 153 GB free | new folders ok |
