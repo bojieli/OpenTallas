@@ -867,3 +867,16 @@ def test_region_rectangle_edges_are_inclusive():
     for pt in [(850.0, 0.0), (950.0, 0.0), (900.0, -50.0), (900.0, 50.0)]:
         assert tree.reach_at(pt) == 150.0
     assert tree.reach_at((950.1, 0.0)) == tree.reach
+
+
+def test_verify_sees_a_stage_to_stage_edge_over_the_regional_reach():
+    # PR-REVIEW-4 (#826): the stage-to-stage `over` line of verify, region around a child stage's centre
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)}); A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    u, c = [(tree.N[x], tree.N[k]) for x in tree.order() for k in tree.N[x].kids][0]
+    cx, cy = R.centre(c.rect)
+    tree.reach_regions = [(cx - 1, cy - 1, cx + 1, cy + 1, R.hop(u.rect, c.rect) / 2)]
+    ver, n, got = R.verify(tree, cyc, A, D)
+    assert ver['max_over_edge_reach_um'] > 1e-6
