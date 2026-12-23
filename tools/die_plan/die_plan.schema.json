@@ -4341,6 +4341,11 @@
        "landing_origin_export_copy": {
         "type": "boolean"
        },
+       "landing_chain_relay_um": {
+        "type": "number",
+        "minimum": 50,
+        "maximum": 405
+       },
        "landing_reader_start": {
         "type": "object",
         "additionalProperties": false,
