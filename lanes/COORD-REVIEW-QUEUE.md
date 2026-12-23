@@ -102050,3 +102050,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 23:20 PST WAITER w8 EVENT 07:20:38Z
   DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
   DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=1
+- 2026-12-22 23:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 106 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
