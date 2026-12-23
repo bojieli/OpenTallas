@@ -1,0 +1,50 @@
+A 15 B 28 C 6
+A ot_s81hd_lep_pair | netlist 6_final.v | 
+A coll_ftm | DEF | 
+A qfd_qc_su_lane_w_l2 | DEF | 
+A sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59 | DEF | 
+A sle_st_b_v2__cl14c98df5__pv41c959f3 | DEF | 
+A sle_stm_v3 | DEF | 
+A slw_fe_v1__cl95cd1d0c | DEF | 
+A slw_fw_v2__cl8537f156 | DEF | 
+A slw_fw_v3 | DEF | 
+A slw_hc1__cl3449ea95 | DEF | 
+A slw_hc1__cl68f9248e__cle683a076 | DEF | 
+A slw_hc3__clccfc3e6b__pv39aac7a1 | DEF | 
+A slw_hc3__clccfc3e6b__pvcca9ff41 | DEF | 
+A slw_st_b_v2__pva66d0f22__pv3d7bec84 | DEF | 
+A slw_st_b_v2__pva66d0f22__pvb80e2003 | DEF | 
+B hd_host_e | DEF | hard macros ot_s81hd_he_epcx1: merged DRC/libs needed (mdrc row: PASS-ROW )
+B hd_serdes | netlist 6_final.v | hard macros ot_s81_kp4_dchnx1: merged DRC/libs needed (mdrc row: n/a)
+B hd_spn_end | DEF | sweep/drc_truth not on counted sha (owner QC-SWEEP/SEAM: fresh drc_truth); SEAM pass1 count != drc_truth total
+B ot_s81_kp4_dchn | DEF | real markers matched 20/28 (drc_truth lists only first 20; need full list); internal hold field None/None/None
+B ot_s81hd_elemA_cv | DEF | internal hold field None/None/None
+B cbf_q00__cl870de686 | DEF | counted record verdict NOT SIGNED; hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown)
+B cbn_q00__cld7bf7197 | DEF | hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: none)
+B cbn_q01__clab6e67f2 | DEF | counted record verdict NOT SIGNED; hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown)
+B cbn_q01__cld9ff4c40 | netlist 6_final.v | hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: n/a)
+B cbn_q11__cl49ae4555 | DEF | counted record verdict NOT SIGNED; hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown)
+B cbn_q11__cl5cc92dfe | DEF | counted record verdict NOT SIGNED; hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown)
+B cbx_q10__cl89936551_h | DEF | hard macros qfd_tile_nk_a0cx3,qfd_tile_nl_a0cx1: merged DRC/libs needed (mdrc row: none)
+B coll_ftc | DEF | sweep/drc_truth not on counted sha (owner QC-SWEEP/SEAM: fresh drc_truth); SEAM pass1 count != drc_truth total
+B qfd_dv_s5_sc2_leaf_dn0 | DEF | internal hold field None/None/None
+B qfd_dv_s5_sc2_leaf_up0 | DEF | internal hold field None/None/None
+B sle_fe_v1__cl8210183c | DEF | real markers matched 20/21 (drc_truth lists only first 20; need full list)
+B sle_fw_v2__cl69f5e854 | DEF | counted record verdict ERR 'setup_tt'; TT unreadable (record schema); internal hold field ; route drc 
+B sle_sc_v1__cl115da35f | DEF | real markers matched 20/24 (drc_truth lists only first 20; need full list); counted record verdict NOT SIGNED; hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s5_sc2_lea)
+B sle_st_a_v1__cl67389ecd | DEF | hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8_station)
+B sle_st_a_v1__cl989804f6__cled3c1d7b | DEF | hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8_station)
+B sle_st_a_v2__pv30dda31f__pv88773f93 | netlist 6_final.v | hard macros sta_cland_w1574_e_s26x1,sta_cland_w537_s_s10_1x1,sta_region_nb0_h18_n7: merged DRC/libs needed (mdrc row: n/a)
+B sle_st_a_v2__pv4242de79 | netlist 6_final.v | hard macros sta_cland_w1574_e_s26x1,sta_cland_w537_s_s10_1x1,sta_region_nb0_h17_n7: merged DRC/libs needed (mdrc row: n/a)
+B sle_su_l1__clc6d66f5b | netlist 6_final.v | real markers matched 20/32 (drc_truth lists only first 20; need full list); hard macros qfd_qc_su_lane_w_l4x1,qfd_qc_su_lane_w_l5x1,qfd_qc_su_lane_w_l6x1,qfd_: merged DRC/libs needed (mdrc row: n/a)
+B slw_fw_v1__clf51c11d8__cl592e3d37 | DEF | real markers matched 20/31 (drc_truth lists only first 20; need full list); counted record verdict ERR 'setup_tt'; TT unreadable (record schema); internal hold field ; route drc 
+B slw_sc_v1__cl64543eaf__cl4590432d | netlist 6_final.v | hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: n/a)
+B slw_st_a_v1__clb036e152 | DEF | hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8_station)
+B slw_st_a_v1__clfc5867a6__pvdf8e5ca4 | netlist 6_final.v | hard macros qfd_dv_s8_station_tail1_h15_n9_s11_bt3x4,sta_cland_w1574_e_s26x1,sta_c: merged DRC/libs needed (mdrc row: n/a)
+B slw_stm_v2__cl1ca9c415 | DEF | real markers matched 20/28 (drc_truth lists only first 20; need full list)
+C hd_spn | netlist 6_final.v | SEAM non-ARTEFACT 5
+C sle_sc_v1__cl7479a5ec | netlist 6_final.v | SEAM non-ARTEFACT 1; SIGNED-EXCLUDE row; hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: n/a)
+C sle_stm_v1__clbe630b9c | netlist 6_final.v | SIGNED-EXCLUDE row
+C slw_sc_v1__cl63e5a7a2 | netlist 6_final.v | SIGNED-EXCLUDE row; hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: n/a)
+C slw_sc_v2 | netlist 6_final.v | SEAM non-ARTEFACT 1; SIGNED-EXCLUDE row; hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: n/a)
+C slw_sc_v3 | netlist 6_final.v | SIGNED-EXCLUDE row; hard macros qfd_dv_s5_sc2_leaf_up0x1: merged DRC/libs needed (mdrc row: n/a)

@@ -1,0 +1,50 @@
+unit	def	hard_macros	mdrc_pass_row_on_db
+hd_host_e	DEF	ot_s81hd_he_epcx1	PASS-ROW 
+hd_serdes	NO-DEF		
+hd_spn	NO-DEF		
+hd_spn_end	DEF		none
+ot_s81_kp4_dchn	DEF		none
+ot_s81hd_elemA_cv	DEF		none
+ot_s81hd_lep_pair	NO-DEF		
+cbf_q00__cl870de686	DEF	qfd_tile_nk_a0cx4	PASS-ROW exact=unknown
+cbn_q00__cld7bf7197	DEF	qfd_tile_nk_a0cx4	none
+cbn_q01__clab6e67f2	DEF	qfd_tile_nk_a0cx4	PASS-ROW exact=unknown
+cbn_q01__cld9ff4c40	NO-DEF		
+cbn_q11__cl49ae4555	DEF	qfd_tile_nk_a0cx4	PASS-ROW exact=unknown
+cbn_q11__cl5cc92dfe	DEF	qfd_tile_nk_a0cx4	PASS-ROW exact=unknown
+cbx_q10__cl89936551_h	DEF	qfd_tile_nk_a0cx3,qfd_tile_nl_a0cx1	none
+coll_ftc	DEF		none
+coll_ftm	DEF		none
+qfd_dv_s5_sc2_leaf_dn0	DEF		none
+qfd_dv_s5_sc2_leaf_up0	DEF		none
+qfd_qc_su_lane_w_l2	DEF		none
+sle_fe_v1__cl8210183c	DEF		none
+sle_fw_v2__cl69f5e854	DEF		PASS-ROW exact=unknown
+sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	DEF		none
+sle_sc_v1__cl115da35f	DEF	qfd_dv_s5_sc2_leafx1	PASS-ROW exact=unknown;qfd_dv_s5_sc2_leaf=-:09dbfae5cdcdea83dc2a30840efe6946e73ef94236723
+sle_sc_v1__cl7479a5ec	NO-DEF		
+sle_st_a_v1__cl67389ecd	DEF	sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,qfd_dv_s8_station_tail1_h17_n9_s10_bt3x4,sta_cland_w259_s_s6x1,sta_cland_w515_s_s10_1x1,sta_cland_w632_e_s11x1,sta_cland_w1574_e_s26x1	PASS-ROW exact=unknown;qfd_dv_s8_station_tail1_h17_n9_s10_bt3=-:79cc5d69d4cb65981c4fc481a
+sle_st_a_v1__cl989804f6__cled3c1d7b	DEF	sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,qfd_dv_s8_station_tail1_h17_n7_s8_bt3x4,sta_cland_w259_s_s6x1,sta_cland_w515_s_s10_1x1,sta_cland_w632_e_s11x1,sta_cland_w1574_e_s26x1	PASS-ROW exact=unknown;qfd_dv_s8_station_tail1_h17_n7_s8_bt3=-:da839e1fce690bee0ea1071397
+sle_st_a_v2__pv30dda31f__pv88773f93	NO-DEF		
+sle_st_a_v2__pv4242de79	NO-DEF		
+sle_st_b_v2__cl14c98df5__pv41c959f3	DEF		none
+sle_stm_v1__clbe630b9c	NO-DEF		
+sle_stm_v3	DEF		none
+sle_su_l1__clc6d66f5b	NO-DEF		
+slw_fe_v1__cl95cd1d0c	DEF		none
+slw_fw_v1__clf51c11d8__cl592e3d37	DEF		PASS-ROW exact=unknown
+slw_fw_v2__cl8537f156	DEF		none
+slw_fw_v3	DEF		none
+slw_hc1__cl3449ea95	DEF		none
+slw_hc1__cl68f9248e__cle683a076	DEF		none
+slw_hc3__clccfc3e6b__pv39aac7a1	DEF		none
+slw_hc3__clccfc3e6b__pvcca9ff41	DEF		none
+slw_sc_v1__cl63e5a7a2	NO-DEF		
+slw_sc_v1__cl64543eaf__cl4590432d	NO-DEF		
+slw_sc_v2	NO-DEF		
+slw_sc_v3	NO-DEF		
+slw_st_a_v1__clb036e152	DEF	sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,sta_cland_w259_s_s6x1,sta_cland_w515_s_s10_1x1,qfd_dv_s8_station_tail1_h16_n9_s11_bt3x4,sta_cland_w632_e_s11x1,sta_cland_w1574_e_s26x1	PASS-ROW exact=unknown;qfd_dv_s8_station_tail1_h16_n9_s11_bt3=-:33db64b4f94027cdafa891e47
+slw_st_a_v1__clfc5867a6__pvdf8e5ca4	NO-DEF		
+slw_st_b_v2__pva66d0f22__pv3d7bec84	DEF		none
+slw_st_b_v2__pva66d0f22__pvb80e2003	DEF		none
+slw_stm_v2__cl1ca9c415	DEF		none
