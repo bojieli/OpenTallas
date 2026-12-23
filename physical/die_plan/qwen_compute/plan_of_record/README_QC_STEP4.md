@@ -55,3 +55,7 @@ ot_qfd_coll_static_face.sv (rtl_counted/, sha256 8e088f6a8cb3, in no commit): eq
 (1538c6aea449, commit 1f59b593 of 12-01); main adds only the TCOPY / RXPIPE parameters (macros OT_QFD_FACE_TCOPY /
 OT_QFD_FACE_RXPIPE, both off unless defined, and the as-built defines do not define them), which feed PTRREP / ABREP / HITREP /
 RXPIPE of the submodules with 0, i.e. the counted logic; the counted file simply does not have those parameters.
+
+Correction (same day): the native32_f5_cpub39_1 head (sha256 b025318f6369) lives at rtl/qwen_dv/headprep13/corepub39/, the
+path the dead-input proof deadin/dead_inputs_tt_ctlm_f16_obs.json names as its source (dead_inputs.py requires that exact
+file to be the unique preferred definition); the as-built files/prefer name it there, not under rtl_counted/.
