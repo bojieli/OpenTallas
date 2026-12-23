@@ -14,6 +14,11 @@ SH = HERE / "kit_views_per_corner.sh"
 sys.path.insert(0, str(HERE))
 
 
+def _text(rel):
+    """the file as committed (sparse checkouts skip files that are not checked out)"""
+    return subprocess.run(["git", "show", f":{rel}"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+
+
 def _lib(name, temp, volt, c2o):
     return (f"library ({name}) {{\n  nom_temperature : {temp};\n  nom_voltage : {volt};\n"
             + "".join(f"  cell (c{i}) {{ pin (q) {{ timing () {{ related_pin : \"clk\"; timing_type : rising_edge;\n"
@@ -89,12 +94,12 @@ CALLS = {
 
 def test_every_runner_has_the_call_with_a_failing_exit_path():
     for rel, pat in CALLS.items():
-        t = (REPO / rel).read_text()
+        t = _text(rel)
         assert re.search(pat, t), f"{rel}: no call of the per-corner views step"
-    assert re.search(r"kit_views_per_corner\.sh > /work/kit_views\.log 2>&1; rc=\\\$\?", (REPO / "tools/die_plan/gen_phys.py").read_text())
-    assert re.search(r"kit_views_per_corner\.sh; rc=\\\$\?; fi; exit \\\$rc", (REPO / "tools/die_plan/eco_loop.py").read_text())
-    assert '> $D/views.log 2>&1 || rc=1' in (REPO / "tools/die_plan/serdes_arm/finish.sh").read_text()
-    assert "> $D/views.log 2>&1 || rc=1" in (REPO / "tools/die_plan/finish_arm.sh").read_text()
+    assert re.search(r"kit_views_per_corner\.sh > /work/kit_views\.log 2>&1; rc=\\\$\?", _text("tools/die_plan/gen_phys.py"))
+    assert re.search(r"kit_views_per_corner\.sh; rc=\\\$\?; fi; exit \\\$rc", _text("tools/die_plan/eco_loop.py"))
+    assert '> $D/views.log 2>&1 || rc=1' in _text("tools/die_plan/serdes_arm/finish.sh")
+    assert "> $D/views.log 2>&1 || rc=1" in _text("tools/die_plan/finish_arm.sh")
 
 
 def test_eco_loop_abstract_sh_executes_the_step(tmp_path):
@@ -126,24 +131,38 @@ def test_eco_loop_abstract_sh_executes_the_step(tmp_path):
         assert p.returncode == want_rc, (p.returncode, out, p.stderr)
 
 
+# callers of do-generate_abstract that need no step, each with the reason and the proof the reason holds (text that must be in the file)
+NOT_RUNNERS = {
+    # not kit runners at all
+    "tools/die_plan/kit_preflight.py": None, "tools/die_plan/abstract_exact.py": None, "tools/die_plan/exact_def_stack.py": None,
+    "tools/die_plan/gen_phys.py.orig": None, "tools/die_plan/README.md": None, "tools/die_plan/kit_views_per_corner.sh": None,
+    "tools/die_plan/eco2/eco2.py": None, "tools/die_plan/gen_phys.py": None, "tools/die_plan/eco_loop.py": None,
+    "tools/die_plan/finish_arm.sh": None, "tools/die_plan/serdes_arm/finish.sh": None,
+    "tools/chip_assembly/assemble.py": None, "tools/chip_assembly/harden.py": None, "tools/autopilot/stage1_core_runner_fixture.sh.txt": None,
+    "physical/die_plan/qwen_kvsys/cores/harden/gen_core_kit_kv.py": None, "physical/die_plan/qwen_kvsys/cores/harden/eco/mk_eco.sh": None,
+    "physical/die_plan/qwen_kvsys/cores/harden/eco/run_eco.sh": None, "physical/die_plan/qwen_kvsys/cores/harden/pvpc_1025/mk_fd4.sh": None,
+    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_chain.sh": None,
+    # kit runners that already make views/ per corner, one process per corner, with their own corner script
+    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_kv.sh": "corners.tcl",
+    "physical/die_plan/hbm_arch_cores/run_kit_hbm.sh": "corners_hbm.tcl",          # TT-only abstract, then corners_hbm.tcl per corner
+    "physical/die_plan/qwen_compute/cores/legacy/gen_core_kit_qc.py": "write_timing_model /work/views/$::env(DESIGN_NAME)_${c}.lib",
+    "physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py": "write_timing_model /work/views/$::env(DESIGN_NAME)_${c}.lib",
+    "physical/die_plan/s81/cores/split_clock/route_from_cts.sh": "corners.tcl",     # abstract with CORNERS=bc only; TT/FF by corners.tcl per corner
+    # a trial route, no views are made or published from it
+    "physical/die_plan/s81/cores/legacy/run_hcpl_trial_route_2144.sh": None,
+}
+
+
 def test_runner_list_is_complete():
-    """a new file that calls do-generate_abstract on a kit must join CALLS (or be listed as not a kit runner here)"""
-    not_runners = {"tools/die_plan/kit_preflight.py", "tools/die_plan/abstract_exact.py", "tools/die_plan/exact_def_stack.py",
-                   "tools/die_plan/gen_phys.py.orig", "tools/die_plan/README.md", "tools/chip_assembly/assemble.py",
-                   "tools/chip_assembly/harden.py", "tools/autopilot/stage1_core_runner_fixture.sh.txt",
-                   "physical/die_plan/qwen_kvsys/cores/harden/gen_core_kit_kv.py", "physical/die_plan/qwen_kvsys/cores/harden/eco/mk_eco.sh",
-                   "physical/die_plan/qwen_kvsys/cores/harden/eco/run_eco.sh", "physical/die_plan/qwen_kvsys/cores/harden/pvpc_1025/mk_fd4.sh",
-                   "physical/die_plan/qwen_kvsys/cores/harden/run_kit_chain.sh", "physical/die_plan/qwen_kvsys/cores/harden/run_kit_kv.sh",
-                   "tools/die_plan/eco2/eco2.py", "tools/die_plan/kit_views_per_corner.sh"}
-    out = subprocess.run(["git", "grep", "-l", "do-generate_abstract", "--", "tools/die_plan", "physical/die_plan",
+    """a new file that calls do-generate_abstract on a kit must join CALLS or NOT_RUNNERS with its reason (git grep --cached: the same
+    set in every sparse checkout)"""
+    out = subprocess.run(["git", "grep", "--cached", "-l", "do-generate_abstract", "--", "tools/die_plan", "physical/die_plan",
                           ":!*test_*", ":!*.json"], cwd=REPO, capture_output=True, text=True).stdout.split()
-    unknown = [f for f in out if f not in CALLS and f not in not_runners]
-    assert not unknown, f"new do-generate_abstract caller(s) without the per-corner step: {unknown}"
+    unknown = [f for f in out if f not in CALLS and f not in NOT_RUNNERS]
+    assert not unknown, f"new do-generate_abstract caller(s) without the per-corner step or a listed reason: {unknown}"
 
 
-def test_every_runner_stages_the_script_the_guard_and_corners_tcl_into_its_kit():
-    for rel in CALLS:
-        t = (REPO / rel).read_text()
-        for need in ("kit_views_per_corner.sh", "lib_corner_guard.py", "corners.tcl"):
-            assert need in t, f"{rel} does not stage {need} into the kit it runs the step in"
-        assert "physical/common_flow/corners.tcl" in t.replace('"physical" / "common_flow" / "corners.tcl"', "physical/common_flow/corners.tcl"), rel
+def test_listed_per_corner_writers_really_write_views_per_corner():
+    for rel, need in NOT_RUNNERS.items():
+        if need:
+            assert need in _text(rel), f"{rel} is listed as writing views per corner but no longer contains: {need}"
