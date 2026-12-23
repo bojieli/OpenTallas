@@ -105378,3 +105378,5 @@ intel3: ok
   E) coll_n hold split (see p64): 605 ends, all port-start, 0 internal; DIE-OBLIGATION rows are yours to write; face_guard NOT RUN for lack of a synthesized netlist.
   F) cbn_q00__cl622f65d2: route_bind admitted on epyc13; SEAM cut-out queued behind coll_ftm.
   My sign-offs are all admitted, nothing waits for memory, so no moves to epyc9.
+- OPS-LANE 03:46 PST trend: intel3 scratch2 67119 MB.
+- 2026-12-23 03:46 PST DIED [QC-PIPE-RTL] ot-run oth-ubuntu-2238586-1798026089 on loved-redfish: rc=143 after 304 s, ended 11:46:27, log /srv/opentallas-scratch2/claude/QC-PIPE-RTL/gplan/bind.log, cmd: --plan-job bind --mem 36 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-PIPE-RTL/glue_r -- env OT_PLAN_GATE_BASELINE=/srv/opentallas | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
