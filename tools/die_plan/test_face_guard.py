@@ -810,7 +810,7 @@ def test_flat_odb_netlist_types_from_hierarchical_netlist():
     spec = dict(RS, st={"form": "origin_start", "origin": "u_cland_origin"})
     oh = _origin_only_net()
     of = _flat_like_odb(oh)
-    assert _rs(of, land=spec)["verdict"] == "FAIL"
+    assert _rs(of, land=spec)["verdict"] == "PASS"     # COORD 12-23: the origin's own two-load form needs no types
     r = face_guard.guard(of, "top", clocks=["fclk"], land=spec, straps=["strap_efall"],
                          types=face_guard.hier_module_types(oh, "top"))
     assert r["verdict"] == "PASS", r["fails"]
@@ -1968,3 +1968,69 @@ def test_outputless_cell_on_data_net_is_a_load():
     bad2 = NET_OK.replace("endmodule", f"BUFx2{_X} clkload1 (.A(_0_));\nendmodule")
     r = face_guard.guard(bad2, pins=pins)
     assert r["verdict"] == "FAIL" and "shared" in r["fail_counts"], (r["fail_counts"], r["fails"])
+
+
+# COORD 12-23: tstart of a count origin in a FLAT netlist: loads (after port buffers) are exactly <origin>/sf (falling
+# edge) and the bypass logic of <origin>/s0 (rising edge), both inside the origin; nothing else.
+def _flat_tstart(mut=None):
+    text = _origin_only_net()
+    anchor = " ot_dp_landing_origin_s u_cland_origin"
+    add = {None: "", "second_in_origin": "",
+           "third_flop": f"DFFHQNx1{_X} xf (.CLK(clk), .D(st), .QN(xq));",
+           "outside_logic": f"AND2x2{_X} xg (.A(st), .B(d), .Y(xy)); DFFHQNx1{_X} xf (.CLK(clk), .D(xy), .QN(xq));",
+           "buffer_in_origin": "", "dup_in_origin": "", "inverter": f"INVx1{_X} xi (.A(st), .Y(xy)); DFFHQNx1{_X} xf (.CLK(clk), .D(xy), .QN(xq));",
+           "buffered": f"BUFx2{_X} inbuf (.A(st), .Y(stb));"}[mut]
+    assert anchor in text
+    text = text.replace(anchor, f" {add}\n{anchor}")
+    if mut == "buffer_in_origin":       # a buffer inside the origin ahead of the bypass logic
+        text = text.replace(" DFFHQNx1" + _X + " s0 (", f" BUFx2{_X} ib (.A(st), .Y(stq));\n DFFHQNx1{_X} s0 (", 1)
+        text = text.replace("AND2x4" + _X + " a0 (.A(st)", "AND2x4" + _X + " a0 (.A(stq)", 1)
+    if mut == "dup_in_origin":          # a second load of the start inside the origin whose logic still ends in s0 only
+        text = text.replace(" DFFHQNx1" + _X + " s0 (", f" AND2x2{_X} xa (.A(st), .B(1'b0), .Y(xo));\n OR2x2{_X} xb (.A(a1), .B(xo), .Y(a1x));\n DFFHQNx1{_X} s0 (", 1)
+        text = text.replace(".A1(a1)", ".A1(a1x)", 1)
+    if mut == "second_in_origin":       # a second logic cell on the start net, inside the origin
+        text = text.replace(" DFFHQNx1" + _X + " s0 (", f" AND2x2{_X} xa (.A(st), .B(rq), .Y(xo));\n DFFHQNx1{_X} s0 (", 1)
+    if mut == "buffered":
+        a = text.index(anchor)
+        text = text[:a] + text[a:].replace(".st(st)", ".st(stb)", 1)
+    return _flat_like_odb(text)
+
+
+_FSPEC = dict(RS, st={"form": "origin_start", "origin": "u_cland_origin"})
+
+
+def test_flat_origin_tstart_two_load_form():
+    assert _rs(_flat_tstart(), land=_FSPEC)["verdict"] == "PASS"
+    assert _rs(_flat_tstart("buffered"), land=_FSPEC)["verdict"] == "PASS"      # flow port buffer is followed
+
+
+@pytest.mark.parametrize("mut", ["third_flop", "outside_logic", "inverter", "second_in_origin", "buffer_in_origin", "dup_in_origin"])
+def test_flat_origin_tstart_extra_load_fails(mut):
+    r = _rs(_flat_tstart(mut), land=_FSPEC)
+    assert r["verdict"] == "FAIL", r
+
+
+def _flat_edit(old, new, count=1):
+    flat = _flat_tstart()
+    assert old in flat, old
+    return flat.replace(old, new, count)
+
+
+def test_flat_origin_tstart_structure_mutants():
+    flat = _flat_tstart()
+    cases = {
+        "sf_rising": flat.replace("DFFLQNx1", "DFFHQNx1"),
+        "s0_falling": flat.replace("DFFHQNx1_ASAP7_75t_R \\u_cland_origin/s0", "DFFLQNx1_ASAP7_75t_R \\u_cland_origin/s0"),
+        "other_module": flat.replace("u_cland_origin/s0", "u_other/s0"),
+        "wrong_leaf": flat.replace("u_cland_origin/sf", "u_cland_origin/zz"),
+        "wrong_origin": flat.replace("u_cland_origin/", "u_elsewhere/"),
+    }
+    for name, net in cases.items():
+        assert net != flat, name
+        assert _rs(net, land=_FSPEC)["verdict"] == "FAIL", name
+
+
+def test_typed_origin_other_type_is_not_rescued_by_flat_rule():
+    # a hierarchical netlist whose origin is typed as something else is judged by its type
+    text = _origin_only_net().replace("ot_dp_landing_origin_s", "unrelated_origin")
+    assert _rs(text, land=_FSPEC)["verdict"] == "FAIL"

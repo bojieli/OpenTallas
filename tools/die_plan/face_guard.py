@@ -1857,6 +1857,61 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 pending.append((F.find(outputs[0]), inverted ^ inv))
         return found == set(targets)
 
+    def _flat_origin_s(r, origin, samplers, copies, stages):
+        """COORD 12-23: the tstart of a count origin in a flat netlist (module types lost, paths kept).  The start net's
+        loads, after the flow's non-inverting port buffers, are EXACTLY two cells, both inside `origin`: the falling-edge
+        sample flop <origin>/sf (DFFLQN) and one non-inverting logic cell that is the bypass multiplexer of the
+        rising-edge flop <origin>/s0 (DFFHQN): the logic cone from that cell ends, inside `origin`, only in s0's D pin.
+        A hierarchical netlist (origin typed) is judged by its type, never by this rule."""
+        if copies or stages or origin in F.module_types:
+            return False
+        by = {}
+        for ci in samplers:
+            by[F.cells[ci][1].rsplit("/", 1)[-1].split("$")[0]] = ci   # (the caller proved every sampler sits in `origin`)
+        if len(samplers) != 2 or set(by) != {"s0", "sf"}:
+            return False
+        if (not re.fullmatch(r"DFFHQNx[123]_ASAP7_75t_R", F.cells[by["s0"]][0])
+                or not re.fullmatch(r"DFFLQNx[123]_ASAP7_75t_R", F.cells[by["sf"]][0])):
+            return False
+        direct, pend, seen_ = [], list(loads[r]), set()
+        while pend:
+            ci, pin = pend.pop()
+            if (ci, pin) in seen_:
+                continue
+            seen_.add((ci, pin))
+            m_, path_, pp_ = F.cells[ci]
+            outs_ = [v for k_, (d_, v) in pp_.items() if d_ == "out"]
+            if _is_noninv_buf(m_) and _parent(path_) != origin:
+                if len(outs_) != 1 or len(outs_[0]) != 1:
+                    return False
+                pend += loads[F.find(outs_[0][0])]
+            else:
+                direct.append((ci, pin))
+        if len(direct) != 2 or (by["sf"], "D") not in direct:
+            return False
+        ci, pin = next(x for x in direct if x[0] != by["sf"])
+        m_ = F.cells[ci][0]
+        if is_ff(m_) or not _std_cell(m_) or _is_inv(m_) or _is_noninv_buf(m_):
+            return False
+        todo, done, ends = [ci], set(), []
+        while todo:
+            cj = todo.pop()
+            if cj in done:
+                continue
+            done.add(cj)
+            for k_, (d_, v) in F.cells[cj][2].items():
+                if d_ != "out" or not v:
+                    continue
+                for ck_, pk_ in loads[F.find(v[0])]:
+                    mk_ = F.cells[ck_][0]
+                    if is_ff(mk_):
+                        ends.append((ck_, pk_))
+                    elif _std_cell(mk_):
+                        todo.append(ck_)
+                    else:
+                        return False
+        return bool(ends) and set(ends) == {(by["s0"], "D")}
+
     def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):
         """(None, record) = OK, else (failure text, None)."""
         if drv[r]:
@@ -1912,9 +1967,9 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             sck = {_ckpin(ci) for ci in samplers}
             if origin is not None:
                 declared = {origin, *copies, *stages}
-                if par != declared or not any(_module_is(origin, t) for t in
+                if par != declared or not (_flat_origin_s(r, origin, samplers, copies, stages) or any(_module_is(origin, t) for t in
                                               ("ot_dp_landing_origin", "ot_dp_landing_origin_s", "ot_dp_landing_origin_s_regional", "ot_dp_landing_relay",
-                                               "ot_dp_rrelay")):   # FACEDECL: bare rx_pin_plain pin flop
+                                               "ot_dp_rrelay"))):   # FACEDECL: bare rx_pin_plain pin flop
                     return f"origin start reaches {sp[:3]} outside declared typed origin {origin}", None
                 if (copies or stages) and not all(_module_is(x, "ot_dp_landing_relay") for x in declared):
                     return "origin face copies require actual typed relay instances", None
