@@ -14,7 +14,7 @@ LIB = "library (m_ff) {\n  comment : \"\";\n  cell (a) { }\n}\n"
 
 
 def _run(tmp_path, lib=LIB):
-    (tmp_path / "m_ff.lib").write_text(lib)
+    (tmp_path / "m_ff.lib.tmp").write_text(lib)  # the child writes <lib>.tmp; the block adds the line and renames it to <lib>
     script = tmp_path / "blk.tcl"
     script.write_text("set c ff\n" + BLOCK)
     r = subprocess.run(["tclsh", str(script)], capture_output=True, text=True,
@@ -30,7 +30,7 @@ def test_block_inserts_five_ps_line_at_line_two_and_changes_nothing_else(tmp_pat
     assert lines[0] == "library (m_ff) {"
     assert re.fullmatch(r"  /\* OT_ETM_HOLD_MARGIN_PS: 5 -- .* \*/", lines[1])
     assert "\n".join(lines[:1] + lines[2:]) == LIB
-    assert not (tmp_path / "m_ff.lib.tmp").exists()
+    assert not (tmp_path / "m_ff.lib.tmp").exists() and not (tmp_path / "m_ff.lib.m").exists()
 
 
 @pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
@@ -59,7 +59,71 @@ def test_model_is_written_by_a_child_run_before_any_timing_query():
     assert code.index("if {[info exists ::env(OT_ETM_ONLY)]} {") < w < branch_end < code.index("proc ot_ck")
     for q in ("worst_slack", "find_timing_paths", "report_checks", "arrival_max_rise", "all_registers -clock_pins", "total_negative_slack"):
         assert code.index(q) > branch_end, f"{q!r} must stay behind the child branch"
-    spawn = code.index("exec [info nameofexecutable] -exit [info script]")
+    spawn = code.index("exec $ot_bin -exit [info script]")
     assert spawn < code.index("read_lef") and spawn < code.index("read_db")
     assert code.count("set_clock_latency -source 0") == 1 and code.index("set_clock_latency -source 0") < w
     assert code.index("set_propagated_clock $k") < w  # forwarded clocks stay propagated for the model
+
+
+# ---- executed parent/child test: the real spawn block, the real child branch (stub commands), a fake child binary --------------------
+def _between(a, b):
+    return T[T.index(a):T.index(b) + len(b)]
+
+
+SPAWN = _between("# ETM-SPAWN-BEGIN", "# ETM-SPAWN-END")
+CHILD = _between("# ETM-CHILD-BEGIN", "# ETM-CHILD-END")
+STUBS = r"""
+proc all_clocks {} { return {clk} }
+proc set_clock_latency {args} { }
+proc write_timing_model {args} {
+  set f [open [lindex $args end] w]; puts -nonewline $f "library (m_ff) {\n  comment : \"\";\n}\n"; close $f
+  puts stderr "\[STA-1212\] warning on stderr, like every liberty read"
+}
+"""
+
+
+def _parent(tmp_path, spawn=SPAWN, child=CHILD, stale=True, fake_fail=False):
+    (tmp_path / "fake_openroad").write_text("#!/bin/sh\n[ -n \"$FAKE_FAIL\" ] && exit 3\nexec tclsh \"$2\"\n")
+    (tmp_path / "fake_openroad").chmod(0o755)
+    if stale:
+        (tmp_path / "m_ff.lib").write_text("library (stale) {\n  /* OT_ETM_HOLD_MARGIN_PS: 5 -- stale */\n}\n")
+        (tmp_path / "m_ff.lib.tmp").write_text("stale tmp\n")
+    script = tmp_path / "corners_fake.tcl"
+    script.write_text(STUBS + spawn + "\nset c $::env(OT_CORNER)\n" + child + '\nputs "PARENT_OK"\n')
+    env = {"OT_OUT": str(tmp_path), "OT_MOD": "m", "OT_CORNER": "ff", "OT_OPENROAD": str(tmp_path / "fake_openroad"), "PATH": "/usr/bin:/bin"}
+    if fake_fail:
+        env["FAKE_FAIL"] = "1"
+    return subprocess.run(["tclsh", str(script)], capture_output=True, text=True, env=env)
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+def test_executed_parent_spawns_the_child_and_checks_the_library(tmp_path):
+    r = _parent(tmp_path)
+    assert r.returncode == 0 and "PARENT_OK" in r.stdout, r.stdout + r.stderr
+    lib = (tmp_path / "m_ff.lib").read_text().split("\n")
+    assert lib[0] == "library (m_ff) {" and "OT_ETM_HOLD_MARGIN_PS: 5" in lib[1]  # the child's, not the stale one
+    assert "stale" not in "".join(lib) and not (tmp_path / "m_ff.lib.tmp").exists()
+    assert "[STA-1212]" in r.stderr  # the child's stderr reaches ours and does not make exec fail
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+def test_executed_failed_child_is_an_error_and_a_stale_library_does_not_pass(tmp_path):
+    r = _parent(tmp_path, fake_fail=True)
+    assert r.returncode != 0 and "PARENT_OK" not in r.stdout
+    assert not (tmp_path / "m_ff.lib").exists()  # the stale one was removed before the child started
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+@pytest.mark.parametrize("mutant", [
+    (lambda t: t.replace("if {![info exists ::env(OT_ETM_ONLY)]} {", "if {0} {", 1), "child never runs"),
+    (lambda t: t.replace("  unset ::env(OT_ETM_ONLY)\n", "", 1), "parent keeps OT_ETM_ONLY and takes the child branch"),
+    (lambda t: t.replace(" >@ stdout 2>@ stderr", " >@ stdout", 1), "child stderr makes exec fail"),
+    (lambda t: t.replace("file delete -force $ot_final $ot_final.tmp $ot_final.m\n", "", 1), "stale library survives"),
+])
+def test_executed_mutants_of_the_spawn_block_are_caught(tmp_path, mutant):
+    fn, why = mutant
+    spawn = fn(SPAWN)
+    assert spawn != SPAWN, why
+    r = _parent(tmp_path, spawn=spawn, fake_fail=("stale" in why))
+    ok = r.returncode == 0 and "PARENT_OK" in r.stdout and (tmp_path / "m_ff.lib").exists() and "stale" not in (tmp_path / "m_ff.lib").read_text()
+    assert not ok, why

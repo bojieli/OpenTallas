@@ -2,11 +2,20 @@
 # env: OT_CORNER (tt|ff) OT_LIBS (liberty list of that corner) OT_LEFS (tech + std + macro LEFs) RES (results dir)
 #      OT_MOD (module) OT_OUT (output dir)
 # OT_ETM_ONLY child (see ORDER 12-23 below): run first, in its own process, so it shares no state with the sta json section.
+# ETM-SPAWN-BEGIN
 if {![info exists ::env(OT_ETM_ONLY)]} {
+  # a stale library (or .tmp) must never pass for this run's model: remove them before the child starts
+  set ot_final $::env(OT_OUT)/$::env(OT_MOD)_$::env(OT_CORNER).lib
+  file delete -force $ot_final $ot_final.tmp $ot_final.m
   set ::env(OT_ETM_ONLY) 1
-  exec [info nameofexecutable] -exit [info script] >@ stdout 2>@ stderr
+  set ot_bin [expr {[info exists ::env(OT_OPENROAD)] ? $::env(OT_OPENROAD) : [info nameofexecutable]}]
+  exec $ot_bin -exit [info script] >@ stdout 2>@ stderr
   unset ::env(OT_ETM_ONLY)
+  # the child writes <lib>.tmp and renames it after the margin line is in: the library must exist with the line at line 2
+  set ot_fh [open $ot_final r]; gets $ot_fh; set ot_l2 [gets $ot_fh]; close $ot_fh
+  if {![string match "*OT_ETM_HOLD_MARGIN_PS*" $ot_l2]} { error "corners.tcl: $ot_final has no margin line at line 2 (child run failed)" }
 }
+# ETM-SPAWN-END
 foreach l $::env(OT_LEFS) { read_lef $l }
 foreach l $::env(OT_LIBS) { read_liberty $l }
 read_db $::env(RES)/6_final.odb
@@ -24,11 +33,12 @@ foreach k [all_clocks] {
 # moves every clock-to-output arc: +3.35 ps (FF) / +4.65 ps (TT) on QC sle_su_l0 against a separate single-corner run (0.00 ps when the write
 # comes straight after the clock setup).  The sta json needs those queries under the SDC's own source latency, the model needs latency 0 and
 # no queries, so the model is written by a child openroad run of this same script (OT_ETM_ONLY=1) that exits right after the write.
+# ETM-CHILD-BEGIN
 if {[info exists ::env(OT_ETM_ONLY)]} {
   set c $::env(OT_CORNER)
   # write_timing_model includes the source latency in the model (ORFS generate_abstract does the same)
   set_clock_latency -source 0 [all_clocks]
-  write_timing_model -library_name $::env(OT_MOD)_$c $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
+  write_timing_model -library_name $::env(OT_MOD)_$c $::env(OT_OUT)/$::env(OT_MOD)_$c.lib.tmp
   # ETM-MARGIN 12-23: on a multi-clock unit (QC sle_su_l0 cl086d85ba) this run's clock-to-output is +3.35 ps (median, FF; +4.65 TT)
   # above a separate single-corner write_timing_model run of the same database; setup/hold/insertion equal.  Cause found 12-23 (timing queries ahead of the
   # write, see ORDER 12-23) and removed: the child-run model equals the single-corner one (0.00 ps on 1,308,412 arcs).  The 5 ps line stays until DIE-HEAD decides.
@@ -36,15 +46,17 @@ if {[info exists ::env(OT_ETM_ONLY)]} {
   # check adds OT_ETM_HOLD_MARGIN_PS (5) on libs of this generator until the cause is found.
   # ETM-MARGIN-BEGIN
   set ot_lib $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
-  set ot_fh [open $ot_lib r]; set ot_txt [read $ot_fh]; close $ot_fh
+  set ot_fh [open $ot_lib.tmp r]; set ot_txt [read $ot_fh]; close $ot_fh
   set ot_nl [string first "\n" $ot_txt]
   set ot_txt "[string range $ot_txt 0 $ot_nl]  /* OT_ETM_HOLD_MARGIN_PS: 5 -- corners.tcl model equals the single-corner run since ORDER 12-23; margin kept until DIE-HEAD lowers it (older libs: +3.4 ps clock-to-output) */\n[string range $ot_txt [expr {$ot_nl + 1}] end]"
-  set ot_fh [open $ot_lib.tmp w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
-  file rename -force $ot_lib.tmp $ot_lib
+  set ot_fh [open $ot_lib.m w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
+  file rename -force $ot_lib.m $ot_lib
+  file delete -force $ot_lib.tmp
   # ETM-MARGIN-END
   puts "OT_ETM_DONE $c"
   exit
 }
+# ETM-CHILD-END
 proc ot_ck {pin} { global per; if {[catch {set a [get_property $pin arrival_max_rise]}] || $a eq ""} { return "" }
   if {$a >= $per / 2.0 && $a < $per} { set a [expr {$a - $per / 2.0}] }; return $a }
 # additive json key, only when there are forwarded clocks: insertion (max CK arrival) over each one's register pins
