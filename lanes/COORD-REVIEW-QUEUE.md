@@ -112190,3 +112190,4 @@ intel3: ok
   - epyc8 pid 4031062 434 h lane CODEX-H2 (last post 429 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 434 h lane QC-WAVE (last post 432 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
   - epyc7 pid 541288 434 h lane CODEX-AC (last post 396 h ago): bash -s
+- 2026-12-23 13:17 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 55 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
