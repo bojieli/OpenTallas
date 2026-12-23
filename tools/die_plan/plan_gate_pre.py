@@ -3726,7 +3726,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             reach_base, how = remap_base(plan, keep_identical=True)
             if how.startswith("FAIL "):
                 raise ValueError(how)
-        findings += adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE)
+        findings += adv_c2_reach.stage1_demote(adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE))   # SIGN-KV 12-23: length findings advisory in stage 1
     except Exception as e:  # fail closed on incomplete stage geometry or unreadable baseline
         findings.append(f"FAIL ADV-C2-REACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}")
     warmed_plans = {}
