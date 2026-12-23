@@ -546,64 +546,114 @@ def _stages_doc():
 
 
 GOOD_LEGS = [{"from": [0.0, 0.0], "to": [100.0, 0.0]}, {"from": [100.0, 0.0], "to": [200.0, 0.0]}, {"from": [200.0, 0.0], "to": [250.0, 10.0]}]
+PINS = lambda plan, parts: {p: [250.0, 10.0] for p in parts}          # the built plan's cland_tstart_in pin (die um), injected
 
 
-def _mk(tmp_path, parts=None, stages_mut=None, **over):
-    """-> (solved file, plan file, stages file): a consistent trio unless overridden"""
+def _mk(tmp_path, parts=None, stages_mut=None, record=True, plan_sha_in_kit=None, **over):
+    """-> (solved file, plan file, kit dir): a consistent trio unless overridden.  The kit dir is what the BUILD wrote: kit.json with die_cells_file
+    {name, sha256} and the copy of the stages file"""
     plan = tmp_path / "plan.json"; plan.write_text(json.dumps(dict(die=dict(outline_um=[1000.0, 1000.0]))))
+    psha = hashlib.sha256(plan.read_bytes()).hexdigest()
     sd = _stages_doc()
     if stages_mut: stages_mut(sd)
-    stages = tmp_path / "start_stages.json"; stages.write_text(json.dumps(sd))
-    d = dict(schema="ot_start_solved/1", plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest(),
-             stages_sha256=hashlib.sha256(stages.read_bytes()).hexdigest(), parts=parts if parts is not None else {"P1": GOOD_LEGS})
+    kit = tmp_path / "kit"; (kit / "die_cells").mkdir(parents=True)
+    sf = kit / "die_cells" / "start_stages.json"; sf.write_text(json.dumps(sd))
+    ssha = hashlib.sha256(sf.read_bytes()).hexdigest()
+    kj = dict(plan_sha256=plan_sha_in_kit or psha)
+    if record: kj["die_cells_file"] = dict(name="die_cells/start_stages.json", sha256=ssha)
+    (kit / "kit.json").write_text(json.dumps(kj))
+    d = dict(schema="ot_start_solved/1", plan_sha256=psha, stages_sha256=ssha, parts=parts if parts is not None else {"P1": GOOD_LEGS})
     d.update(over)
-    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f, plan, stages
+    f = tmp_path / "solved.json"; f.write_text(json.dumps(d)); return f, plan, kit
 
 
-def test_load_start_solved_accepts_a_consistent_trio_and_records_the_stages(tmp_path):
-    f, plan, stages = _mk(tmp_path)
-    ok = cap.load_start_solved(f, plan, stages)
-    assert ok["stages_sha256"] == hashlib.sha256(stages.read_bytes()).hexdigest() and ok["stages_verified_parts"] == 1 and ok["stages_path"] == str(stages)
+def _load(f, plan, kit, **kw):
+    return cap.load_start_solved(f, plan, kit, pins_of=kw.pop("pins_of", PINS))
+
+
+def test_load_start_solved_accepts_a_consistent_trio_and_records_the_kit(tmp_path):
+    f, plan, kit = _mk(tmp_path)
+    ok = _load(f, plan, kit)
+    sha = hashlib.sha256((kit / "die_cells" / "start_stages.json").read_bytes()).hexdigest()
+    assert ok["stages_sha256"] == sha and ok["stages_verified_parts"] == 1 and ok["stages_recorded_by_build"] is True and ok["kit_dir"] == str(kit)
     assert ok["sha256"] == hashlib.sha256(f.read_bytes()).hexdigest() and ok["plan_sha256"] == hashlib.sha256(plan.read_bytes()).hexdigest()
 
 
 def test_load_start_solved_fails_closed_on_the_file(tmp_path):
-    f, plan, stages = _mk(tmp_path)
+    f, plan, kit = _mk(tmp_path)
     with pytest.raises(ValueError, match="made for plan"):                       # another plan's sha
-        cap.load_start_solved(_mk(tmp_path / "a" if (tmp_path / "a").mkdir() is None else tmp_path, plan_sha256="b" * 64)[0], plan, stages)
+        _load(_mk(tmp_path / "a" if (tmp_path / "a").mkdir() is None else tmp_path, plan_sha256="b" * 64)[0], plan, kit)
     with pytest.raises(ValueError, match="unreadable"):                          # missing file
-        cap.load_start_solved(tmp_path / "none.json", plan, stages)
+        _load(tmp_path / "none.json", plan, kit)
     with pytest.raises(ValueError, match="unreadable"):                          # missing plan
-        cap.load_start_solved(f, tmp_path / "noplan.json", stages)
+        _load(f, tmp_path / "noplan.json", kit)
     for k, (kw, msg) in enumerate(((dict(schema="x/1"), "ot_start_solved/1"), (dict(parts={"P1": []}), "no legs"),
                     (dict(parts={"P1": [{"from": [0, 0], "to": [float("nan"), 1]}]}), "finite"), (dict(parts={"P1": [{"from": [0, 0]}]}), "finite"))):
         sub = tmp_path / f"v{k}"; sub.mkdir()
-        g, p, s = _mk(sub, **kw)
+        g, p, kd = _mk(sub, **kw)
         with pytest.raises(ValueError, match=msg):
-            cap.load_start_solved(g, p, s)
+            _load(g, p, kd)
 
 
-def test_stages_sha256_is_required_and_must_be_the_sha_of_the_stages_given(tmp_path):
-    f, plan, stages = _mk(tmp_path)
+def test_the_stages_must_be_recorded_by_the_build_and_the_record_must_hold(tmp_path):
+    f, plan, kit = _mk(tmp_path)
     d = json.loads(f.read_text()); del d["stages_sha256"]; f.write_text(json.dumps(d))
-    with pytest.raises(ValueError, match="no stages_sha256"):                    # missing: never a PASS
-        cap.load_start_solved(f, plan, stages)
+    with pytest.raises(ValueError, match="no stages_sha256"):
+        _load(f, plan, kit)
     d["stages_sha256"] = "c" * 64; f.write_text(json.dumps(d))
-    with pytest.raises(ValueError, match="is not the sha of"):                   # another stages file than the one given
-        cap.load_start_solved(f, plan, stages)
-    f2, plan2, stages2 = _mk(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)
-    with pytest.raises(ValueError, match="--start-solved-stages"):               # no stages given alongside
-        cap.load_start_solved(f2, plan2, None)
-    with pytest.raises(ValueError, match="unreadable"):
-        cap.load_start_solved(f2, plan2, tmp_path / "nostages.json")
+    with pytest.raises(ValueError, match="not the stages the build recorded"):   # the file names other stages than the kit recorded
+        _load(f, plan, kit)
+    g, p2, k2 = _mk(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)
+    with pytest.raises(ValueError, match="--start-solved-kit"):                  # no kit given
+        _load(g, p2, None)
+    with pytest.raises(ValueError, match="kit.json unreadable"):
+        _load(g, p2, tmp_path / "nokit")
+    h, p3, k3 = _mk(tmp_path / "c" if (tmp_path / "c").mkdir() is None else tmp_path, record=False)
+    with pytest.raises(ValueError, match="records no die_cells_file sha256"):    # the build recorded nothing: NOT_PROVEN
+        _load(h, p3, k3)
+    i, p4, k4 = _mk(tmp_path / "d" if (tmp_path / "d").mkdir() is None else tmp_path)
+    (k4 / "die_cells" / "start_stages.json").write_text(json.dumps(dict(_stages_doc(), note="hand edited")))
+    with pytest.raises(ValueError, match="not the one the build recorded"):      # a hand-edited stages file in the kit
+        _load(i, p4, k4)
+    j2, p5, k5 = _mk(tmp_path / "e" if (tmp_path / "e").mkdir() is None else tmp_path, plan_sha_in_kit="d" * 64)
+    with pytest.raises(ValueError, match="kit was built from plan"):             # a kit of another plan
+        _load(j2, p5, k5)
+
+
+def test_fabricated_stages_file_with_matching_legs_and_own_sha_is_refused(tmp_path):
+    """PR-REVIEW-2's bypass: one root stage per failing part at [10,10], legs that match it, the fabricated file's own sha in the legs file: the two files
+    only vouch for each other.  The kit's record (made by the build from the real stages) does not name it, so it is refused."""
+    f, plan, kit = _mk(tmp_path)
+    fake = dict(schema="ot_start_stages/1", stages=[dict(id="x0", region="st:x", parent=None, root=True, clock_pin_xy_um=[10.0, 10.0])],
+                die_outputs=[dict(dst_part="P1", stage="x0")])
+    fk = tmp_path / "fake_stages.json"; fk.write_text(json.dumps(fake))
+    d = json.loads(f.read_text()); d["stages_sha256"] = hashlib.sha256(fk.read_bytes()).hexdigest()
+    d["parts"] = {"P1": [{"from": [10.0, 10.0], "to": [250.0, 10.0]}]}; f.write_text(json.dumps(d))
+    with pytest.raises(ValueError, match="not the stages the build recorded"):
+        _load(f, plan, kit)
+    # even with the kit's copy replaced by the fabricated file the build's record no longer matches
+    (kit / "die_cells" / "start_stages.json").write_bytes(fk.read_bytes())
+    with pytest.raises(ValueError, match="not the one the build recorded"):
+        _load(f, plan, kit)
+
+
+def test_the_part_start_pin_is_the_built_plans_not_the_files(tmp_path):
+    f, plan, kit = _mk(tmp_path)
+    with pytest.raises(ValueError, match="not the built plan's pin"):            # file says [250,10], the plan's pin is elsewhere
+        _load(f, plan, kit, pins_of=lambda p, parts: {x: [260.0, 10.0] for x in parts})
+    with pytest.raises(ValueError, match="not the built plan's pin"):            # the plan has no such pin
+        _load(f, plan, kit, pins_of=lambda p, parts: {x: None for x in parts})
+    near = [dict(g) for g in GOOD_LEGS]; near[2] = {"from": [200.0, 0.0], "to": [250.0004, 10.0]}
+    g, p2, k2 = _mk(tmp_path / "n" if (tmp_path / "n").mkdir() is None else tmp_path, parts={"P1": near})
+    assert _load(g, p2, k2)["parts"]["P1"][-1]["to"] == [250.0, 10.0]            # the measured end is the plan's pin
 
 
 def test_legs_must_match_the_placed_stages_in_number_and_end_points(tmp_path):
     n = [0]
     def run(parts=None, mut=None):
         n[0] += 1; sub = tmp_path / f"c{n[0]}"; sub.mkdir()
-        f, plan, stages = _mk(sub, parts=parts, stages_mut=mut)
-        return cap.load_start_solved(f, plan, stages)
+        f, plan, kit = _mk(sub, parts=parts, stages_mut=mut)
+        return _load(f, plan, kit)
     run()                                                                          # the control passes
     with pytest.raises(ValueError, match="2 legs, the placed chain"):             # one leg fewer than the chain
         run(parts={"P1": GOOD_LEGS[:2]})
@@ -625,26 +675,18 @@ def test_legs_must_match_the_placed_stages_in_number_and_end_points(tmp_path):
         run(mut=move_stage)
 
 
-def test_start_solved_cli_needs_clock_tree_and_reach(tmp_path):
-    f = tmp_path / "rows.json"; f.write_text("[]")
-    for extra in (["--start-solved", "x.json"], ["--start-tree", "clock", "--start-solved", "x.json"]):
-        with pytest.raises(SystemExit):
-            cap.main([str(f), "--corner", "TT_x", "--margin-policy", "legacy"] + extra)
-
-
 def test_legs_are_derived_from_the_placed_stages_not_taken_from_the_file(tmp_path):
     near = [dict(g) for g in GOOD_LEGS]; near[1] = {"from": [100.0004, 0.0], "to": [199.9996, 0.0]}      # within the 1e-3 um comparison tolerance
-    f, plan, stages = _mk(tmp_path, parts={"P1": near})
-    got = cap.load_start_solved(f, plan, stages)["parts"]["P1"]
-    assert got == GOOD_LEGS                                                       # the measured legs are the placed stage pins; only the part pin is the file's
+    f, plan, kit = _mk(tmp_path, parts={"P1": near})
+    assert _load(f, plan, kit)["parts"]["P1"] == GOOD_LEGS
 
 
 def test_root_outline_and_gaps(tmp_path):
     n = [0]
-    def run(parts=None, mut=None):
+    def run(parts=None, mut=None, pins=None):
         n[0] += 1; sub = tmp_path / f"d{n[0]}"; sub.mkdir()
-        f, plan, stages = _mk(sub, parts=parts, stages_mut=mut)
-        return cap.load_start_solved(f, plan, stages)
+        f, plan, kit = _mk(sub, parts=parts, stages_mut=mut)
+        return _load(f, plan, kit, **({"pins_of": pins} if pins else {}))
     def notroot(sd): sd["stages"][0]["root"] = False
     with pytest.raises(ValueError, match="does not start at the root"):
         run(mut=notroot)
@@ -656,17 +698,24 @@ def test_root_outline_and_gaps(tmp_path):
         run(mut=outside)
     far = [dict(g) for g in GOOD_LEGS]; far[2] = {"from": [200.0, 0.0], "to": [1.0e6, 0.0]}        # a part pin far outside the die
     with pytest.raises(ValueError, match="START pin is outside the die outline"):
-        run(parts={"P1": far})
+        run(parts={"P1": far}, pins=lambda p, parts: {x: [1.0e6, 0.0] for x in parts})
 
 
 def test_the_reviewers_bypasses_are_rejected(tmp_path):
     """6 parts each with one leg [0,0]->[0,0] and no stages sha; legs of 1e6 um: neither may reach clean_ok"""
-    f, plan, stages = _mk(tmp_path, parts={f"P{i}": [{"from": [0, 0], "to": [0, 0]}] for i in range(6)}, stages_sha256=None)
+    f, plan, kit = _mk(tmp_path, parts={f"P{i}": [{"from": [0, 0], "to": [0, 0]}] for i in range(6)}, stages_sha256=None)
     with pytest.raises(ValueError, match="no stages_sha256"):
-        cap.load_start_solved(f, plan, stages)
-    g, p2, s2 = _mk(tmp_path / "z" if (tmp_path / "z").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [0, 0]}]})   # with the right sha
+        _load(f, plan, kit)
+    g, p2, k2 = _mk(tmp_path / "z" if (tmp_path / "z").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [0, 0]}]})
     with pytest.raises(ValueError, match="1 legs, the placed chain"):
-        cap.load_start_solved(g, p2, s2)
-    h, p3, s3 = _mk(tmp_path / "y" if (tmp_path / "y").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [1e6, 0]}] * 3})
+        _load(g, p2, k2)
+    h, p3, k3 = _mk(tmp_path / "y" if (tmp_path / "y").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [1e6, 0]}] * 3})
     with pytest.raises(ValueError, match="outside the die outline|end points differ"):
-        cap.load_start_solved(h, p3, s3)
+        _load(h, p3, k3)
+
+
+def test_start_solved_cli_needs_clock_tree_and_reach(tmp_path):
+    f = tmp_path / "rows.json"; f.write_text("[]")
+    for extra in (["--start-solved", "x.json"], ["--start-tree", "clock", "--start-solved", "x.json"]):
+        with pytest.raises(SystemExit):
+            cap.main([str(f), "--corner", "TT_x", "--margin-policy", "legacy"] + extra)
