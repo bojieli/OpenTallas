@@ -110097,3 +110097,4 @@ epyc10: oth-ubuntu-1925019-1798046998.scope
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
+- 2026-12-23 10:25 PST FLEET-FIX [FLEET-FIX -> COORD] 18:25Z epyc9 scratch2 free 35.1 GB; epyc8 scratch2 free 70 GB; epyc9 root 122 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
