@@ -99866,3 +99866,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 103.854236961 s (samples 113.505109358,103.854236961,96.272185372, io PSI avg10/avg60 1.20 1.68) at 01:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 18:00 PST FLEET epyc14 scratch2 free 96 GB (< 150): fleet floor alarm
 - 2026-12-22 18:00 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 18:00 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
