@@ -83,3 +83,14 @@ def test_kitless_appends_comment_lines_only_for_a_post_route_sdc(tmp_path):
     odb2, sha2, exp2, don2, mac2 = TK.world(_mk(tmp_path / "g"), sdc=True)
     r2 = KL.build_kit(TK.UNIT, odb2, sha2, tmp_path / "kit2", [exp2], [don2], [mac2])
     assert "OT_FWD_RING_DERIVED" not in (Path(r2["kit"]) / "constraint.sdc").read_text()
+
+
+def test_same_build_pair_coll_ft_cla4a25d77_ax_093324d681():
+    """COORD's fixture: the golden constraint.sdc and the STA-written 6_final.sdc of ONE build (excerpts, as above): both derive the golden's own tags."""
+    gold = (D / "ring2_golden_excerpt.sdc").read_text()
+    post = (D / "ring2_postroute_excerpt.sdc").read_text()
+    tags = [ln for ln in gold.splitlines() if ln.startswith("# OT_FWD_RING")]
+    assert len(tags) == 7 and tags[0] == "# OT_FWD_RING_MIN -85.0000"            # 6 rings + the min
+    assert RT.tag_lines(post, with_min=True)[1:] == tags                          # from the post-route SDC
+    assert RT.tag_lines(strip(gold), with_min=True)[1:] == tags                   # from the golden SDC with its tag lines removed
+    assert [ln for ln in RT.tag_lines(post) if ln.startswith(RT.TAG)] == tags[1:]
