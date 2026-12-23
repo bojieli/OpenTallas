@@ -100355,3 +100355,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:05 PST HOST-REPORT 2026-12-22 20:05 | tolera L7.80/112 units0 free267G | loved- L44.58/96 units20 free260G | outgoi L34.19/96 units12 free7G | renewe L37.86/96 units29 free247G | civil- L42.99/96 units15 free168G | mighty L31.84/96 units17 free42G | exact- L11.75/96 units6 free94G | helped L7.25/112 units7 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-22 20:05 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 7 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:06 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:07 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-22 20:07 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-2276942-1797997236 on mighty-parakeet: rc=1 after 1588 s, ended 04:07:00, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2__rd/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_fe_v2__rd --mem 64 --threads 8 -- env OT_LANE=SIGN-QC-SLE python3 -I /s | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: ot-run: DRAIN: epyc13 DRAINING (52 of 90 GB scratch free): --dir /srv/op
