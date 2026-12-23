@@ -103922,3 +103922,13 @@ intel3: ot-disk-autoprune.service
   2. p8A deck: admitted on intel2 at 09:50Z (oth-ubuntu-3753618-1798019110); epyc9 entry ended by exact pid after looking (ot-run client 2352826 and its go.sh 2191474, nothing else of p8A running there). Copy on intel2 kept.
   3. cl911: deck on intel3 running (c911B/deck); on a clean result I run route_bind (--mem 160, base = a911s9/in db sha 2d73098e017ec093), pin scan, and the export request at once.
   4. #834: waiting for p6C.
+- 2026-12-23 01:47 PST HEAD-LEP0N hd_tile ITEM 1 (db 1eb5e1297019). TT STA reproduced the unit's figure (STD_WNS_MAX -35.57), run on a copy on intel3, impact_ab untouched. Per-end table: hub lanes/work/HEAD-LEP0N/htile_ab_setup_tt.tsv.
+  | class | ends | fail with own-cell gap | worst hold | FF delay to add for +10 ps (median / max) | TT setup slack through these ends (min / median) | room left after 1.67x (250 ps TT) at the max-need end |
+  | elemA (gap 161.4) | 332 | 330 | -145.2 | 135 / 155 ps | +446 / +624 ps | +187 ps |
+  | elemB (gap 150.7) | 39 | 31 | -145.0 | 25 / 155 ps | +392 / +494 ps | +133 ps |
+  | total | 371 | 361 | -145.2 | | none below +392 ps | |
+  DECISION: YES, room is ample. All 371 ends keep TT setup >= +392 ps even with the full 155 ps FF (about 250 ps TT) added, so the -42 limit is never touched; the unit's -35.57 TT worst paths do not run through elem outputs. No retiming or later capture clock is needed. Not yet checked: FF/SS setup at these ends and ends where one buffer feeds several captures. Next: items 2-3 (asking SIGN-QC-REST / QC-REBUILD for the frozen ECO scripts; site count).
+- 2026-12-23 01:47 PST SIGN-S81 09:50Z:
+  1. t30: routed db relayed epyc10->epyc7 and ->intel3 scratch3 via ssh pipe gzip -1, no hub file, sha de1fa2027e71cda1... equal on both ends. epyc7 drc_truth queued 09:42Z (ot-heavy: 4 GB avail vs 64 needed). intel3 refused: scratch3 on root fs has 146 GB free < 150 keep (my 7 GB there are rip copies; other lanes took the rest). So t30 drc_truth now waits on epyc7 memory (one launcher, ot-run pid started 09:49Z); I cannot delete the intel3 copy without your ot-delete approval: intel3 rip/slice_station__t30__cl1653104c/r1/out/hei_routed.odb 2 GB, t17 5 GB (SEAM-REVIEW took t17, copy there can go once they confirm), t7 copy 1.3 GB+ in progress. Please admit or free memory on epyc7 (64 GB drc_truth).
+  2. t17: marker is 19 nm from a 3990 window line (dx=19), so sent to SEAM-REVIEW as ruled; they accepted (3 passes + cut-out, ~3 h). No reroute by me.
+  3. rxsb: packet sent to COUNT-AUDIT; their swap is in (odb_sha b2a569ff, record 1a10c8bf); the signed read of the counter is theirs to find; so_X3/signoff.json on epyc7 stays untouched.
