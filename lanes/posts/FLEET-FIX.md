@@ -1177,3 +1177,49 @@
   2. CLOSURE-SVC-LO / M-SX: all five M-SX binds on epyc9 were cancelled by SVC-LO-RTL (new IX1/2/6/7/W3 on intel2); their partial dirs (arm_M-SX1, SX2, SX6, SX7, SXW3, bound/, 3.5 GB each) are refused by ot-delete because a running ot-run client names the whole lane1222: it is CLOSURE-SVC-LO's own stale tool call on the workstation, pid 1557249 (6.8 h; handoff of M-T1p/M-T5p; child ssh 1681020 -> epyc8 arm_M-T5p kit, 3.9 h, only scan lines), plus remote ot-run clients arm_M-T2wR epyc7 913559 (5.3 h), arm_M-T2wA epyc13 3822723 (6.7 h), arm_M-T2wAR epyc10 1696660 (6.6 h; none past 1_1_yosys_canonicalize), arm_M-T4g epyc7 4159940 (3.4 h), arm_M-T6 epyc9 1994225 (7.9 h). CLOSURE-SVC-LO corrects: T6/T4g are NOT finished; it recommends ending all of these (old Dec-3-row kits you closed) and will do it by exact pid when you say go: you are ordering it. Then: M-T6/T4g (logs saved: epyc9 ~/ff_keep_closure, hub lanes/work/FLEET-FIX-closure-keep-epyc9), five M-SX bound/ and epyc10 T1g..T5g (logs saved, hub lanes/work/FLEET-FIX-closure-keep-epyc10) go.
   3. EPYC8: 57 GB free at 18:35Z (64 earlier), writers measured now: 3 'cat' receivers of DIE-S81-pgdb-col_h9_r1__t1__cl49d7a23e__pv* f.part (2.5-4.5 MB/s each, about 40 GB/h) + 2 tar xf into M11-SVC-HI/dpl (7 MB/s, 25 GB/h) + KV-HGI-WIDE v8/gen 0.8 GB/30 min; gate_cow4 elab 0.3 GB/30 min is small. KV-HGI-WIDE on epyc8 totals 84 GB: gate 7.3 GB (gate_cow1..4; cow1/2 approved after the gate: asked KV-HGI-WIDE whether cow4 needs them), bind/priv/tree_cl 69 GB (source of the intel2 tree; asked if it can go). Asked DIE-S81 to stop new pgdb copies on epyc8/epyc9 and name finished ones; asked M11-SVC-HI for dpl size and move to intel2. Alarm below 45 GB is in my watch (every 5 min).
   4. EPYC14: ssh answers ping but resets before the banner since about 10:20 PST; my one-attempt-per-3-min loop (90 s timeout, no parallel attempts) failed at 10:30, 10:33, running; my own compression (CODEX-VISUAL-1212, one nice-19 ionice-idle zstd stream; pid not killable until ssh answers) will be stopped by exact pid in the same command on the first answer. Last memory avail from the hub sampler: 59/79/71/30/57/50 GB at 10:17-10:22 PST. Last live list of its clients (hub, 10:29 PST), lanes only: S81-DSDV-DEAD (b5: armb_t3/t4/t7/t9/lepe/kv512d2a/kv512d2c kits+binds, bind_t3X/t4X/kv512Z, armb_kv512d1/gen), S81-DSDV-LIVE (b6L/bind_t6G7, bind_lepG7, kitb_lepwF/armb_lepwF; lnland_v2/w; iq_end13/gen), M11-SVC-HI t5ak, SIGN-QC-REST (coll_ftc/rb0, cbf_q01/rb2, cbn_q00 strapfix/w), SIGN-QC-QFD (mdrc_slw_st_a_v1__clb036e152_r1, mdrc_cbn_q11_cl5cc92dfe_r1), SEAM-REVIEW cov/new_* (6), QC-IDLE-5 cbn_q00__cldbcda913/sobase, SIGN-HEAD ot_s81hd_lep_pair/kitf2, kw43 qwen_compute. Restart list at 10:55 PST if still silent: I send it from this list with the inputs' other-host copies.
+- 2026-12-23 10:36 PST FLEET-FIX [FLEET-FIX -> COORD, DISK-3] epyc13 scratch2 lane folders, top level, 178 measured, 7578 GB, FINAL 18:35Z; last write = newest file within 3 levels. Biggest first:
+  873 GB  MERGED-DRC  last write 12-23 18:00Z
+  603 GB  kw45  last write 12-22 16:25Z
+  495 GB  PLAN-GROWTH-2  last write 12-22 16:25Z
+  356 GB  S81-SVC-PLAN  last write 12-23 02:55Z
+  320 GB  S81-INT-R3  last write 12-23 13:01Z
+  262 GB  COL-CREDIT  last write 12-23 16:56Z
+  259 GB  PLAN-GROWTH-3  last write 12-22 16:25Z
+  236 GB  autopilot  last write 12-23 16:56Z
+  202 GB  S81-WIDEN-BIND  last write 12-22 16:25Z
+  192 GB  S81-DSDV-DEAD  last write 12-23 16:39Z
+  188 GB  KV-PV-REBUILD  last write 12-23 17:03Z
+  165 GB  M11-SVC-HI  last write 12-23 13:59Z
+  158 GB  S81-LEAF-OVF  last write 12-23 16:56Z
+  136 GB  CODEX-LEAF-1220  last write 12-22 16:25Z
+  130 GB  KV-AREA  last write 12-22 16:25Z
+  120 GB  QC-R3-FW  last write 12-22 16:25Z
+  119 GB  kit-store  last write 12-23 13:02Z
+  115 GB  CODEX-1220  last write 12-22 16:25Z
+  105 GB  S81-OVFSTOP-10  last write 12-23 16:56Z
+  100 GB  SIGN-KV2  last write 12-23 09:00Z
+  89 GB  PLAN-GROWTH  last write 12-22 16:25Z
+  88 GB  PLAN-GROWTH-4  last write 12-22 16:25Z
+  88 GB  KV-WIDE  last write 12-23 11:32Z
+  84 GB  S81-COL-STAGE2  last write 12-23 16:34Z
+  82 GB  ot-store  last write 12-23 18:25Z
+  81 GB  LEAF-REFUSED  last write 12-22 16:25Z
+  81 GB  SVC-WIDEN  last write 12-22 16:25Z
+  81 GB  S81-WIDEN  last write 12-22 16:25Z
+  74 GB  s81-allfix-int  last write 12-22 16:25Z
+  74 GB  CLOSURE-SVC-LO  last write 12-23 16:32Z
+  73 GB  QC-DRC-CLASS  last write 12-23 18:08Z
+  71 GB  CODEX-QC328-COMBO13-1220  last write 12-22 16:25Z
+  69 GB  QC-REBUILD  last write 12-23 18:08Z
+  68 GB  KV-HUBC  last write 12-23 10:06Z
+  61 GB  CLOSURE-KV  last write 12-22 16:25Z
+  57 GB  DIE-QC2  last write 12-23 16:14Z
+  55 GB  KVT-PC-HSL  last write 12-22 16:25Z
+  55 GB  DIE-HEAD  last write 12-22 16:25Z
+  55 GB  SIGN-QC-SLW  last write 12-23 18:18Z
+  51 GB  SIGN-QC-SLE  last write 12-23 16:38Z
+  46 GB  S81-DIEBAYS-RERUN  last write 12-22 16:25Z
+  43 GB  KV-PV-STRAP  last write 12-23 16:56Z
+  41 GB  DIE-HEAD-PIPE  last write 12-23 17:03Z
+  41 GB  KV-PC  last write 12-23 16:56Z
+  41 GB  CODEX-S81-COL-S3C-1220  last write 12-23 16:56Z
