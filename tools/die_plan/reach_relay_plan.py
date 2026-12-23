@@ -59,6 +59,7 @@ ROW = 0.27
 CLK_HALF = 0.81
 GAP = 0.54
 MAX_LOADS = 48
+JOG_UM = 2.0        # a built leg whose cells are off axis by at most this much is a straight leg that site legalisation slid (COORD 12-23): not a course the router chooses
 # start_stage_emit relay instance (ot_die_start_relay): one START flop + its one-flop bounded-reset relay
 START_RELAY_MODULE = "ot_die_start_relay"
 START_RELAY_FLOPS = 2
@@ -121,6 +122,10 @@ class Grid:
     def hit(self, r):
         return any(overlaps(r, self.b.get(k, ())) for k in self.keys(r))
 
+    def remove(self, r):
+        for k in self.keys(r):
+            self.b[k].remove(r)
+
 
 def trunks(pv):
     """straight die clock-tree trunk legs between provider clock nodes (parent stage clock node -> child stage clock
@@ -148,12 +153,71 @@ def load_trunks(doc):
         if lg.get("detour_um"):
             continue
         p, q = tuple(lg["a_xy_um"]), tuple(lg["b_xy_um"])
-        if p == q or not (abs(p[0] - q[0]) < 1e-6 or abs(p[1] - q[1]) < 1e-6):
+        if p == q:
             continue
+        dx, dy = abs(p[0] - q[0]), abs(p[1] - q[1])
+        jog = 0.0
+        if not (dx < 1e-6 or dy < 1e-6):
+            # a jog of JOG_UM or less is site legalisation of a straight leg: the leg runs along its major axis at the
+            # source cell's minor coordinate; the site rules add the jog to every hop measured from it.  A real bend stays out.
+            jog = min(dx, dy)
+            if jog > JOG_UM + 1e-9:
+                continue
+            q = (q[0], p[1]) if dx >= dy else (p[0], q[1])
         sg = (min(p, q), max(p, q), lg["a"], lg["b"])
         segs.append(sg)
-        meta[sg] = lg
+        meta[sg] = lg if not jog else dict(lg, jog_um=round(jog, 4))
     return doc["stages"], sorted(segs), meta
+
+
+class LeafPool:
+    """existing leaf clock cells of the built tree (trunk_nodes leaf_cells): a START relay may hang its one clock tap on one of
+    them (COORD 12-23) while the leaf keeps at most max_sinks sinks, its sink span (sinks + the new relay flops) at most span_um,
+    and its load (sinks x tap_load_ff) at most max_load_ff.  The limits come from the file (today's maximum over the built
+    tree, the kit's span) and may only be lowered by the caller; a file without them is refused (no invented limit)."""
+    CELL = 150.0
+
+    def __init__(self, doc, max_sinks=None, max_load_ff=None):
+        rules = doc.get("leaf_rules") or {}
+        for k in ("max_sinks", "span_um", "tap_load_ff", "max_load_ff"):
+            if not isinstance(rules.get(k), (int, float)) or rules[k] <= 0:
+                raise RelayError(f"trunks: leaf_cells need leaf_rules.{k} (a positive number)")
+        self.max_sinks = rules["max_sinks"] if max_sinks is None else min(rules["max_sinks"], max_sinks)
+        self.max_load = rules["max_load_ff"] if max_load_ff is None else min(rules["max_load_ff"], max_load_ff)
+        self.span, self.tap_ff = rules["span_um"], rules["tap_load_ff"]
+        self.cells, self.grid, self.added = {}, {}, {}
+        for c in doc["leaf_cells"]:
+            if c["cell"] in self.cells:
+                raise RelayError(f"trunks: leaf cell {c['cell']} listed twice")
+            self.cells[c["cell"]] = dict(c, bbox_um=list(c["bbox_um"]))
+            self.grid.setdefault((int(c["xy_um"][0] // self.CELL), int(c["xy_um"][1] // self.CELL)), []).append(c["cell"])
+
+    def near(self, tg, region, n=400):
+        """candidate leaf cells of the region, nearest (Manhattan) to tg first"""
+        cx, cy = int(tg[0] // self.CELL), int(tg[1] // self.CELL)
+        out = []
+        for i in range(cx - 3, cx + 4):
+            for j in range(cy - 3, cy + 4):
+                for k in self.grid.get((i, j), ()):
+                    c = self.cells[k]
+                    if c.get("region") == region:
+                        out.append((abs(c["xy_um"][0] - tg[0]) + abs(c["xy_um"][1] - tg[1]), k))
+        return [self.cells[k] for _d, k in sorted(out)[:n]]
+
+    def fits(self, c, rect):
+        b = c["bbox_um"]
+        sinks = c["sinks"] + self.added.get(c["cell"], 0) + 1
+        span = max(max(b[2], rect[2]) - min(b[0], rect[0]), max(b[3], rect[3]) - min(b[1], rect[1]))
+        return sinks <= self.max_sinks and span <= self.span + 1e-9 and sinks * self.tap_ff <= self.max_load + 1e-9
+
+    def take(self, c, rect):
+        b = c["bbox_um"]
+        b[:] = [min(b[0], rect[0]), min(b[1], rect[1]), max(b[2], rect[2]), max(b[3], rect[3])]
+        self.added[c["cell"]] = self.added.get(c["cell"], 0) + 1
+
+    def release(self, c, old_bbox):
+        self.added[c["cell"]] -= 1
+        c["bbox_um"][:] = old_bbox
 
 
 def by_region(segs, meta):
@@ -219,9 +283,12 @@ def free_rect(cxy, taken, ok, n=1, width=None):
     return None
 
 
-def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
+def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None, unplaced=None, leaves=None):
     """insert relay nodes on long stage -> stage edges; returns rows.  built = (segs, meta) of the built clock: relays
-    sit on BUILT legs of the source stage's own clock region only (a leg of another region is rejected and counted)."""
+    sit on BUILT legs of the source stage's own clock region only (a leg of another region is rejected and counted).
+    A built leg that is a straight leg with a jog of JOG_UM or less is used with the jog added to every hop from the site.
+    leaves = LeafPool: where no leg has a site, a relay hangs on an existing leaf cell within reach (sink/span/load rules of the pool).
+    unplaced = list: an edge with no site is appended (by position) and left unrelayed, nothing placed for it; None = raise."""
     nodes, edges = pv["nodes"], pv["edges"]
     by = {n["id"]: n for n in nodes}
     taken = Grid([tuple(n["rect_um"]) for n in nodes])
@@ -231,6 +298,7 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
         if not ("src_stage" in e and "dst_stage" in e) or e.get("signal") == "reset":
             new_edges.append(e)
             continue
+        n0, ne0, undo, failed = len(nodes), len(new_edges), [], False
         h = SP.hop(e["src_rect_um"], e["dst_rect_um"])
         if h <= (START_TRIGGER if trigger is None else trigger) + 1e-6:
             new_edges.append(e)
@@ -246,9 +314,9 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
             last = i == k - 1
             best = None
 
-            def ok(r, prev=prev, last=last):
-                return SP.hop(prev["rect_um"], r) <= SITE_MAX and (not last or SP.hop(r, dst["rect_um"]) <= SITE_MAX) and \
-                    SP.hop(r, dst["rect_um"]) <= SITE_MAX * (k - i)
+            def ok(r, prev=prev, last=last, i=i, jog=0.0):
+                return SP.hop(prev["rect_um"], r) + jog <= SITE_MAX and (not last or SP.hop(r, dst["rect_um"]) + jog <= SITE_MAX) and \
+                    SP.hop(r, dst["rect_um"]) + jog <= SITE_MAX * (k - i)
             # the tree leg src node -> dst node: straight, or either L of it (its wire runs one of them)
             own = [(ca, cb)] if (abs(ca[0] - cb[0]) < 1e-6 or abs(ca[1] - cb[1]) < 1e-6) else \
                 [(ca, (cb[0], ca[1])), ((cb[0], ca[1]), cb), (ca, (ca[0], cb[1])), ((ca[0], cb[1]), cb)]
@@ -264,27 +332,56 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
                     cand += [(c, sg, "dst") for c, sg in trunk_sites(tg, built[2].get(dst.get("clock_region"), []))]
             else:
                 cand = [(c, sg, "src") for c, sg in trunk_sites(tg, segs)]
+            leaf = None
             for cxy, sg, sd in [(c, sg, "src") for c, sg in trunk_sites(tg, own, 4, 60)] + cand:
                 nf = START_RELAY_FLOPS * (2 if sd == "dst" else 1)
-                r = free_rect(cxy, taken, ok, n=nf, width=G.row_width_um(nf))   # START relays hold the real cells (start_cell_geom), like the stage rows
+                jog = (built[1][sg].get("jog_um") or 0.0) if built is not None and sg in built[1] else 0.0
+                r = free_rect(cxy, taken, lambda r_, ok=ok, jog=jog: ok(r_, jog=jog), n=nf, width=G.row_width_um(nf))   # START relays hold the real cells (start_cell_geom), like the stage rows
                 if r:
                     best = ((dst if sd == "dst" else src)["clock_node"], (round(cxy[0], 4), round(cxy[1], 4)), r, sg)
                     side = sd
                     break
+            if best is None and leaves is not None and built is not None:
+                nf = START_RELAY_FLOPS
+                for lc in leaves.near(tg, src.get("clock_region")):
+                    cxy = tuple(lc["xy_um"])
+                    r = free_rect(cxy, taken, lambda r_, lc=lc: ok(r_) and leaves.fits(lc, r_), n=nf, width=G.row_width_um(nf))
+                    if r:
+                        best = (src["clock_node"], (round(cxy[0], 4), round(cxy[1], 4)), r, None)
+                        leaf, side = lc, "src"
+                        break
             if best is None and built is not None and rejected is not None:
                 near = [built[1][sg].get("region") for _c, sg in trunk_sites(tg, segs, 50, 1)]
                 rejected.update((src["id"], dst["id"], g) for g in near if g not in (src.get("clock_region"), dst.get("clock_region")))
             if best is None:
-                raise RelayError(f"no relay site within {SITE_MAX} um for {src['id']} -> {dst['id']} (hop {h:.1f})")
+                if unplaced is None:
+                    raise RelayError(f"no relay site within {SITE_MAX} um for {src['id']} -> {dst['id']} (hop {h:.1f})")
+                unplaced.append(dict(src=src["id"], dst=dst["id"], hop_um=round(h, 1), relays_needed=k, relay_index=i + 1,
+                                     target_xy_um=[round(tg[0], 1), round(tg[1], 1)], src_clock_node_xy_um=list(ca),
+                                     dst_clock_node_xy_um=list(cb), src_rect_um=src["rect_um"], dst_rect_um=dst["rect_um"]))
+                for u in undo:                  # nothing stays placed for an edge that cannot be completed
+                    u()
+                for n_ in nodes[n0:]:
+                    by.pop(n_["id"], None)
+                del nodes[n0:]
+                failed = True
+                break
             cn, cxy, r, sg = best
             taken.add(tuple(r))
+            if leaf is not None:
+                old_bb = list(leaf["bbox_um"])
+                leaves.take(leaf, r)
+                undo.append(lambda lc=leaf, bb=old_bb: leaves.release(lc, bb))
+            undo.append(lambda r=tuple(r): taken.remove(r))
             rid = f"{dst['id']}_rl{i + 1}"
             rn = dict(id=rid, region=f"{dst['region']}#rl{i + 1}", kind="relay", relay_for=dst["region"], rect_um=r,
                       clock_node=cn, clock_node_xy_um=list(cxy), clock_port=f"t_st_{rid}__clk",
-                      clock_tap=f"trunk {sg[2]} -> {sg[3]}",
+                      clock_tap=f"trunk {sg[2]} -> {sg[3]}" if leaf is None else f"leaf {leaf['cell']}",
                       **({} if built is None else dict(clock_net=(dst if side == "dst" else src).get("clock_net"),
                                                        clock_region=(dst if side == "dst" else src).get("clock_region"),
-                                                       site_net=built[1][sg].get("net"))),
+                                                       site_net=built[1][sg].get("net") if leaf is None else leaf.get("net"))),
+                      **({"leaf_cell": leaf["cell"]} if leaf is not None else {}),
+                      **({"site_jog_um": built[1][sg]["jog_um"]} if leaf is None and built is not None and built[1][sg].get("jog_um") else {}),
                       **({"clock_side": "dst"} if side == "dst" else {}),
                       module=START_RELAY_MODULE, flops=START_RELAY_FLOPS * (2 if side == "dst" else 1), parent=prev["region"], root=False,
                       cell_model=G.model())
@@ -294,6 +391,10 @@ def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
                                   max_hop_um=405, source_registered=True, capture_registered=True))
             chain.append(rn)
             prev = rn
+        if failed:
+            del new_edges[ne0:]                 # the relay edges of the half-built chain go with its nodes
+            new_edges.append(e)
+            continue
         new_edges.append(dict(e, src_stage=prev["id"], src_rect_um=prev["rect_um"]))
         dst["fed_by"] = prev["region"]
         dst["relay_cycles"] = k
@@ -561,7 +662,15 @@ def reset_relays(P, raw):
                 long_hops_after=W1["long_hops"][:20], rows=rows)
 
 
-def plan(raw, side, skip_unplaced=False, trunks_doc=None, reset=True):
+class Unplaced(RelayError):
+    """--list-unplaced: START edges with no relay site after legs (jog legs included) and leaf cells; nothing is written for them"""
+
+    def __init__(self, unplaced, rows, stats):
+        super().__init__(f"{len(unplaced)} START edges have no relay site (listed in the report by position)")
+        self.unplaced, self.rows, self.stats = unplaced, rows, stats
+
+
+def plan(raw, side, skip_unplaced=False, trunks_doc=None, reset=True, leaf_limits=None, list_unplaced=False):
     raw, side = copy.deepcopy(raw), copy.deepcopy(side)
     P = S.Plan(raw)
     ln = raw["clock"]["landing_network"]
@@ -582,7 +691,13 @@ def plan(raw, side, skip_unplaced=False, trunks_doc=None, reset=True):
             _s, bsegs, meta = load_trunks(trunks_doc)
             built = (bsegs, meta, by_region(bsegs, meta))
         segs = trunks(pv) if built is None else built[0]
-        srows = start_relays(P, pv, regions, built, rejected)
+        leaves = None
+        if built is not None and trunks_doc.get("leaf_cells") is not None and leaf_limits is not False:
+            leaves = LeafPool(trunks_doc, **(leaf_limits or {}))
+        unpl = [] if list_unplaced else None
+        srows = start_relays(P, pv, regions, built, rejected, unplaced=unpl, leaves=leaves)
+        if unpl:
+            raise Unplaced(unpl, srows, _site_stats(pv))
         taken = Grid([tuple(n["rect_um"]) for n in pv["nodes"]])
     else:
         # existing-clock form (die_start_stages, no provider): no START relay step; monitor relays off hard boxes
@@ -626,8 +741,17 @@ def plan(raw, side, skip_unplaced=False, trunks_doc=None, reset=True):
                                   relays_dst_side=sum(1 for n in pv["nodes"] if n.get("kind") == "relay" and n.get("clock_side") == "dst"),
                                   rejected_edges=len({(a, b) for a, b, _r in rejected}),
                                   rejected_examples=sorted(rejected)[:10],
-                                  max_relay_segment_um=max([max(r["hops_um"]) for r in srows] or [0]))
+                                  max_relay_segment_um=max([max(r["hops_um"]) for r in srows] or [0]),
+                                  **_site_stats(pv))
     return raw, side, rep
+
+
+def _site_stats(pv):
+    rl = [n for n in pv["nodes"] if n.get("kind") == "relay"]
+    return dict(relays=len(rl), relays_on_jog_legs=sum(1 for n in rl if n.get("site_jog_um")),
+                max_site_jog_um=max([n.get("site_jog_um", 0.0) for n in rl] or [0.0]),
+                relays_on_leaf_cells=sum(1 for n in rl if n.get("leaf_cell")),
+                leaf_cells_used=len({n["leaf_cell"] for n in rl if n.get("leaf_cell")}))
 
 
 def main(argv=None):
@@ -647,13 +771,26 @@ def main(argv=None):
                    help="leave reset.die_relays alone (no die reset relays on wavefront hops over reset.hop_um)")
     p.add_argument("--trunks", help="built clock trunk_nodes.json (opentallas.qc_trunk_nodes.v1): rewrite the provider "
                    "clock nodes from it and seat relays on its legs (same clock region as the source stage)")
+    ap.add_argument("--no-leaf-cells", action="store_true", help="do not hang relays on existing leaf cells (trunk_nodes leaf_cells)")
+    ap.add_argument("--leaf-max-sinks", type=int, help="lower the leaf sink limit (the file's leaf_rules.max_sinks is the ceiling)")
+    ap.add_argument("--leaf-max-load-ff", type=float, help="lower the leaf load limit in fF (the kit's own figure, when it is below the file's)")
+    ap.add_argument("--list-unplaced", action="store_true",
+                    help="START edges with no site are listed by position in --report (start.unplaced) and nothing else is written; exit 3")
     a = ap.parse_args(argv)
     if a.cell_model:
         G.set_model(a.cell_model)
+    lim = False if a.no_leaf_cells else dict(max_sinks=a.leaf_max_sinks, max_load_ff=a.leaf_max_load_ff)
     try:
         raw, side, rep = plan(json.loads(Path(a.plan).read_text()), json.loads(Path(a.sidecar).read_text()),
                               a.skip_unplaced_monitor,
-                              json.loads(Path(a.trunks).read_text()) if a.trunks else None, not a.no_reset_relays)
+                              json.loads(Path(a.trunks).read_text()) if a.trunks else None, not a.no_reset_relays,
+                              leaf_limits=lim, list_unplaced=a.list_unplaced)
+    except Unplaced as ex:
+        Path(a.report).write_text(json.dumps(dict(schema="opentallas.reach_relay_plan.v1", status="UNPLACED", start=dict(
+            unplaced=ex.unplaced, n_unplaced=len(ex.unplaced), placed_edges=len(ex.rows), **ex.stats)), indent=1))
+        print(f"reach_relay_plan: {ex}; placed {len(ex.rows)} edges ({ex.stats['relays']} relays, {ex.stats['relays_on_jog_legs']} on jog legs, "
+              f"{ex.stats['relays_on_leaf_cells']} on leaf cells)", file=sys.stderr)
+        return 3
     except RelayError as ex:
         print(f"reach_relay_plan: NOT PLACED: {ex}", file=sys.stderr)
         return 2
