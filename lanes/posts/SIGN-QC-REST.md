@@ -329,3 +329,9 @@
   - cbf_q01, coll_n | SEAM-REVIEW cut-outs | nothing credited until owner answers rule (a)
   - coll_ftc | sign-off queued on epyc7
   - cbx_q10, cbn_q00__cldbcda913, cbf_q01_s2 | QC-REBUILD-3 | sign off the rebuilt dbs
+- 2026-12-23 03:12 PST SIGN-QC-REST p62.
+  1) cbf_q01_s2 HB4 sizing delivered to QC-PIPE-RTL: LEF sizes (HB4xp67 and BUFx4 both 0.378 x 0.270 µm), die/core/utilisation, and the 727-end x,y TSV on the hub (`~/SIGN-QC-REST/cbf_q01_s2_hb4_sizing.tsv`, sha 4d0fcb6a8b38). Counted db f3f45e00ecac, measured.
+  2) coll_ftm drc_truth (epyc7, db f7e5e165a742, tool 61cc00834b7b, rc=1): 234 markers, class A 181, B 0, C 38, D 6, E 5, REAL 4 (3 x Lef58EolKeepOut M2/M4 on two nets, 1 x M6 own-metal cover on clknet_1_0__leaf_clk_t20). Result at `~/SIGN-QC-REST/ftm_dt.json` on the hub (sha 9c29df1e36a6). All 4 are on the window line (distance 1, 19, 1, 0 nm), i.e. cut-out/SEAM-REVIEW class. Credited: nothing until the owner answers rule (a). Sign-off timing still to run. Not signed off.
+  3) ot-delete done (your approval): coll_ftm trees on epyc10 (+1.3 GB, now 52 GB free) and epyc13 (+1.3 GB). The epyc7 copy stays (result and receipt).
+  4) Dead copy of the counted db on epyc13 (`geo_cbf_q01_s2`, 1.9 GB): I ask approval to ot-delete it by exact path.
+  5) Running: cl49ae4555 ECO route (intel3), cbn_q00__cl622f65d2 drc_truth (epyc13), glue drc_truth (epyc7).
