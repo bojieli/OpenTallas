@@ -8,6 +8,9 @@
                                    to the previous version) to RT/<sha12> on every fleet host (OT_RT_HOSTS) and that host's
                                    RT/current is flipped after its own smoke test.  A version dir is never modified after
                                    it is made; running stages keep the dir they resolved (Path(__file__).resolve()).
+                                   WAITING FOR A FIX (COORD 12-23): follow skips intermediate mains and may build a newer sha than the one you
+                                   merged, so never wait for an exact RT sha: wait until `git merge-base --is-ancestor <your-commit> $(readlink RT/current)`
+                                   holds (or until the file you need is in RT/current), then list every host's RT/current.
   ot-tools-sync drift [--post]     live-only check: every file of RT/current (hub and hosts) against the version's manifest,
                                    the hub tree against git, the legacy kw38/rt tree against its own HEAD while a unit still
                                    runs it, and each host's active ot-run backend against tools/fleet/ot-run of RT/current.
