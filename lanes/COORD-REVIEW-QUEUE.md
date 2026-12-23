@@ -100303,3 +100303,4 @@ intel3: ot-disk-autoprune.service
   AUTO-EXPORT qwen_kvsys/kv3_io_ft_v1 (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_io_ft_v1_1222131209/gen/kv3_io_ft_v1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_io_ft_v1__ax_f0b7238ebd (full record rtx-pro, metadata+display AGIdock), ODB sha f0b7238ebd0a, record 2d7fd01c9194, TT None FF None, INDEX rows on both
 - 2026-12-22 19:50 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:51 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:51 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
