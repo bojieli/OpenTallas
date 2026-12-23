@@ -10181,3 +10181,4 @@
 - 2026-12-23 00:21 PST FLEET-FIX epyc13 scratch2 (11 GB free) by folder (du): MERGED-DRC 869 G, kw45 604, PLAN-GROWTH-2 493, S81-SVC-PLAN 354, COL-CREDIT 319, S81-INT-R3 316, autopilot 301, PLAN-GROWTH-3 256, CODEX-LEAF-1220 220, KV-PV-REBUILD 200, S81-WIDEN-BIND 196. Archive check by sha of these (starting with MERGED-DRC, kw45, PLAN-GROWTH-2) next; say if another host comes first.
 - 2026-12-23 00:23 PST FLEET-FIX local machine / free 40 GB, back above 40 GB
 - 2026-12-23 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 48G; epyc14100% 43G; epyc9100% 57G; epyc10100% 48G; epyc7 99% 108G; intel3 99% 42G;
+- 2026-12-23 00:26 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
