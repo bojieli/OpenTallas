@@ -10581,3 +10581,5 @@
 - 2026-12-23 10:13 PST FLEET epyc14 scratch2 free 77 GB (< 150): fleet floor alarm
 - 2026-12-23 10:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=6.29 avg60=7.04; load 90.62
 - 2026-12-23 10:19 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 48 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 72G; epyc14 ?; epyc9100% 34G; epyc10 99% 131G; epyc7 98% 201G; intel3 97% 128G;
+- 2026-12-23 10:25 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 69 GB, load 177.10 (hw threads 96), job threads ?/?. Redirect the next launches.
