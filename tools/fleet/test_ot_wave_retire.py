@@ -204,6 +204,20 @@ class K(unittest.TestCase):
         self.go(shas=[]); self.assertTrue(os.path.isdir(d))
         self.go(shas=[h]); self.assertFalse(os.path.exists(d))
 
+    def test_two_signoff_files_every_file_is_read(self):
+        # first (sorted) file corrupt, second SIGNED with an unlisted odb: kept either way; first fine NOT SIGNED, second SIGNED: counted -> needs the sha
+        d = mk(self.t, "s81", "ts1", "items", "x", None)
+        open(os.path.join(d, "signoff_a.json"), "w").write('{"verdict": "SIGN')
+        json.dump({"verdict": "SIGNED"}, open(os.path.join(d, "signoff_b.json"), "w"))
+        h = odb(d, "x.odb", b"abc")
+        self.go(shas=[h]); self.assertTrue(os.path.isdir(d))            # the corrupt first file keeps it even though the odb is listed
+        e = mk(self.t, "s81", "ts2", "items", "x", None)
+        json.dump({"verdict": "NOT SIGNED"}, open(os.path.join(e, "signoff_a.json"), "w"))
+        json.dump({"verdict": "SIGNED"}, open(os.path.join(e, "signoff_b.json"), "w"))
+        he = odb(e, "y.odb", b"zzz")
+        self.go(shas=[]); self.assertTrue(os.path.isdir(e))            # second file SIGNED counts the unit: odb not listed -> kept
+        self.go(shas=[he]); self.assertFalse(os.path.exists(e))
+
     def test_two_databases_only_one_listed_keeps(self):
         d = mk(self.t, "s81", "two", "items", "x", "SIGNED")
         h1 = odb(d, "a.odb", b"aaa"); h2 = odb(d, "b.odb", b"bbb")

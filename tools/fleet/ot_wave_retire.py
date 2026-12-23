@@ -173,7 +173,7 @@ def counted_state(d):
             return False, "signoff-unreadable:%s:%s" % (f, type(e).__name__)
         if not isinstance(v, str):
             return False, "signoff-no-verdict:" + f
-        counted = counted or v in SIGNED_V
+        counted = counted or v in SIGNED_V      # every file is read: the first one does not decide
     return counted, problem
 
 
