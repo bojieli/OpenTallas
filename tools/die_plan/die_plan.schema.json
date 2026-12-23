@@ -4341,6 +4341,9 @@
        "landing_origin_export_copy": {
         "type": "boolean"
        },
+       "tap_reserve_snap": {
+        "type": "boolean"
+       },
        "landing_chain_relay_um": {
         "type": "number",
         "minimum": 50,
