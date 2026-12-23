@@ -69,6 +69,27 @@ class Grow(unittest.TestCase):
         self.assertEqual(o["ft_slots"][0]["in_window_um"], [round(14.123457 + dx, 6), round(20.5 + dx, 6)])
         self.assertEqual(o["ft_slots"][0]["out_window_um"], [round(30.000001 + dx, 6), round(31.25 + dx, 6)])
 
+    def test_translated_sites_and_face_windows_keep_their_decimals(self):
+        """sx / sy (extend, clock sites), face_win (anchored) and the 4-decimal floor of rshift: each old round(..,4) /
+        a lower floor changes one of these values.  wx is unreachable in extend mode (its callers sit behind a `continue`)."""
+        def grow(d, plan_, fx, fy, *opts):
+            base, out = os.path.join(d, "b.json"), os.path.join(d, "o.json")
+            json.dump(plan_, open(base, "w"))
+            r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "grow.py"), base, "T", str(fx), str(fy), out, *opts], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            return json.load(open(out))["partition_types"]["T"]
+        d = tempfile.mkdtemp(); p = plan(False)
+        p["partition_types"]["T"]["clock"]["tap_um"] = [8.123457, 17.234567]                # 6-decimal x and y
+        t = grow(d, p, 2.0, 2.0, "--mode=extend", "--anchor-x=high", "--anchor-y=high")
+        self.assertEqual(t["clock"]["tap_um"], [round(8.123457 + 172.8, 6), round(17.234567 + 172.8, 6)])    # sx, sy
+        p = plan(False); p["partition_types"]["T"]["outline_um"] = [172.8123, 172.8123]    # shift 172.7877 carries 4 decimals
+        p["partition_types"]["T"]["clock"]["tap_um"] = [8.5, 17.5]
+        t = grow(d, p, 2.0, 2.0, "--mode=extend", "--anchor-x=high", "--anchor-y=high")
+        self.assertEqual(t["clock"]["tap_um"], [181.2877, 190.2877])                          # a floor of 3 decimals gives 181.288
+        p = plan(False); p["partition_types"]["T"]["buses"] = [{"name": "u", "face": "N", "window_um": [618.787368, 675.980351]}]
+        t = grow(d, p, 2.0, 1.0, "--mode=anchored", "--anchor-x=high", "--anchor-y=low")
+        self.assertEqual(t["buses"][0]["window_um"], [round(618.787368 + 172.8, 6), round(675.980351 + 172.8, 6)])   # face_win
+
     def test_mixed_orientations_are_refused(self):
         d = tempfile.mkdtemp(); base, out = os.path.join(d, "b.json"), os.path.join(d, "o.json")
         p = plan(False); p["partitions"].append({"name": "q", "type": "T", "orient": "MY"}); json.dump(p, open(base, "w"))
