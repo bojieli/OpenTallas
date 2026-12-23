@@ -180,3 +180,16 @@ def test_broken_zst_named_by_the_hash_tool_is_logged(monkeypatch):
     monkeypatch.setattr(SI, "run", lambda *a, **k: R())
     assert SI.hash_on_archive("epyc9", "hashcmd", "l\n", 60) == "{}"
     assert said == ["epyc9 BROKEN-ZST /x/y_tt.lib.zst"]
+
+
+def test_archive_host_calls_the_lib_step_with_the_pass_results_after_the_verified_hash():
+    """archive_host is far too wired to the fleet to run here; this pins the call itself: lib_zst_step(h, base, good, todo, free) comes AFTER `good` is built from the host-vs-archive hash and before the return"""
+    import ast
+    import inspect
+    fn = ast.parse(inspect.getsource(SI.archive_host)).body[0]
+    calls = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "lib_zst_step"]
+    assert len(calls) == 1 and [a.id for a in calls[0].args] == ["h", "base", "good", "todo", "free"]
+    good_line = next(n.lineno for n in ast.walk(fn) if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "good" for t in n.targets))
+    ret_line = max(n.lineno for n in ast.walk(fn) if isinstance(n, ast.Return))
+    assert good_line < calls[0].lineno < ret_line
+    assert not any(isinstance(n, ast.If) and getattr(n.test, "id", "") == "LIB_ZST" for n in ast.walk(fn))       # the switch is read in lib_zst_step only, one gate
