@@ -681,17 +681,22 @@ def test_bay_columns_is_the_kit_function_with_halo_on(monkeypatch):
             return [(x, y, x + 1, y + 1)]
     monkeypatch.setattr(BO, 'Columns', FakeCols)
     monkeypatch.setattr(BM, 'find_map', lambda d, t: 'f' if t == 'T' else None)
-    monkeypatch.setattr(BM, 'load_map', lambda f: {})
+    monkeypatch.setattr(BM, 'load_map', lambda f: {'odb_sha256': 'abc'})
     monkeypatch.setattr(BM, 'layer_rects', lambda d, L: [])
     monkeypatch.setattr(BM, 'map_layers', lambda d: [])
 
     class Bm:
-        d = {'criterion': {'columns': 3}}
+        d = {'criterion': {'columns': 3}, 'source': {'sha256': 'abc'}}
+
+    class BmOther:
+        d = {'criterion': {'columns': 3}, 'source': {'sha256': 'zzz'}}
     monkeypatch.setattr(BO, 'HALO_NM', None)
     bc = R.BayColumns('/nonexistent')
     c = bc.get('T', Bm())
     assert c(1, 2) and seen['halo'] == BO.SPACING_HALO_NM and seen['n'] == 3 and seen['call'] == BO.SPACING_HALO_NM
-    assert bc.get('U', Bm()) is None and bc.get(None, Bm()) is None and bc.seen == {'T'}
+    assert bc.get('U', Bm()) is None and bc.get(None, Bm()) is None and bc.seen == {'T'} and bc.absent == {'U'}
+    with pytest.raises(R.ResolveError, match='different databases'):          # the kit's check: one database behind both maps
+        R.BayColumns('/nonexistent').get('T', BmOther())
 
 
 def test_partial_free_stage_seats_again_exactly_the_named_stage(flags):
@@ -704,3 +709,29 @@ def test_partial_free_stage_seats_again_exactly_the_named_stage(flags):
     log = []
     D, n0, edges, free_ids = R.partial(tree, doc, lambda: R.Placer(PRECTS_PF), cyc, A_PF, log, set(), PRECTS_PF, {sid})
     assert free_ids == [sid] and log[0]["free"] == 1 and log[0]["frozen"] == len(doc["stages"]) - 1
+
+
+def test_place_refuses_a_box_that_straddles_a_part_edge():
+    """guards: Placer.place (free-form and bay branch) and straddles(): a stage box on the edge of a part is no site"""
+    rect = [('P', 'T', (0, -50, 110, 50))]                       # part P ends at x = 110: the box at x 100..101.62 (bay 100 um) is inside
+    kw = dict(to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    pl = R.Placer(rect, bays={'T': FakeBayMap()}, **kw)
+    assert pl.straddles([100.0, 0.0, 101.0, 0.27]) is False and pl.straddles([109.5, 0.0, 111.0, 0.27]) is True
+    r, flops, ty = R.Placer([('P', 'T', (0, -50, 110.5, 50))], bays={'T': FakeBayMap()}, **kw).place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 100                              # FakeBayMap body 1.62 um: inside, taken
+    r, flops, ty = R.Placer([('P', 'T', (0, -50, 100.8, 50))], bays={'T': FakeBayMap()}, **kw).place((100.0, 0.0), 1)
+    assert round(flops[0][0]) == 120 or flops is None             # box 100..101.62 sticks out of the part by 0.82: refused, next bay
+    free = R.Placer([('P', None, (0, -50, 100.2, 50))], **kw)     # no bay map: free-form box at the part edge
+    assert free.place((100.0, 0.0), 1) is None
+
+
+def test_site_ok_uses_the_column_test_of_the_bay_search():
+    """guard: site_ok() asks the same column test as place(): a bay without a column is no geometry-only site either"""
+    class OptAccept(FakeBayMap):
+        def nearest(self, x, y, accept=None, max_um=60):
+            return super().nearest(x, y, accept or (lambda *a: True), max_um)
+    rect = [('grid', 'T', (0, -50, 5000, 50))]
+    kw = dict(bays={'T': OptAccept()}, to_type=lambda name, xy: xy, to_die=lambda name, xy: xy)
+    assert R.Placer(rect, **kw).site_ok((100.0, 0.0), 1) is True
+    assert R.Placer(rect, columns=FakeColumns({(100000, 0)}), **kw).site_ok((100.0, 0.0), 1) is True
+    assert R.Placer(rect, columns=FakeColumns(set()), **kw).site_ok((100.0, 0.0), 1) is False
