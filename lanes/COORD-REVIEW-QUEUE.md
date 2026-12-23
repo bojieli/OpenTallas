@@ -106666,3 +106666,4 @@ intel3: ok
   WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 150 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:YYnn epyc13:YYYY epyc14:YYnn intel2:YYYY intel3:YYYY
+- 2026-12-23 05:50 PST #902 MERGE at 246fe1384a7d (merge-tested vs main eaa462f1e89c): flags match signoff.py CLI; new tests pass; 22 other failures identical on main (narrow scratch cone); 5 mutants red, 1 survivor (rebind with a stated bound), non-blocking. Detail in the PR comment.
