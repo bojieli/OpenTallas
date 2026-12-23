@@ -69,3 +69,4 @@
 - 2026-12-23 14:17 PST t6 STAGE-1 RECEIPT: tier ROUTED, router drc 1 (INFO, open M5 marker), pg_connectivity PASS (VDD+VSS one network, open_after 0), route_layer PASS (max M11), odb sha d28a1555ac70..., enqueue exit 0, spool 187d764a47dc9031.json
 - 2026-12-23 15:00 PST RUN ENDED xrt1 parent check c1x_C__t1 (epyc13 pid 2620327): 
 - 2026-12-23 15:00 PST RUN ENDED xrt1 parent check lepe_nh_mus_C__t1 (epyc14 pid 286384): 
+- 2026-12-23 15:54 PST RUN ENDED iq g12 bind (epyc14 pid 3638831): PLAN sha f99adfce0f68bc89cc2eb0083f3526340b8e627f46cde2393c18292604567119 start 22:09Z host epyc14|BIND rc=1 end 23:54Z|BIND_REPORT {'n_errors': 2, 'n_advisories': 0, 'plan_sha256': 'f99adfce0f68bc89cc2eb0083f3526340b8e627f46cde2393c18292604567119'}|
