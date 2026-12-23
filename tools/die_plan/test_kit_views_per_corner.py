@@ -91,7 +91,7 @@ def test_runner_list_is_complete():
                    "physical/die_plan/qwen_kvsys/cores/harden/gen_core_kit_kv.py", "physical/die_plan/qwen_kvsys/cores/harden/eco/mk_eco.sh",
                    "physical/die_plan/qwen_kvsys/cores/harden/eco/run_eco.sh", "physical/die_plan/qwen_kvsys/cores/harden/pvpc_1025/mk_fd4.sh",
                    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_chain.sh", "tools/die_plan/serdes_arm/finish.sh",
-                   "tools/die_plan/eco2/eco2.py", "tools/die_plan/gen_phys.py"}
+                   "tools/die_plan/eco2/eco2.py", "tools/die_plan/gen_phys.py", "tools/die_plan/kit_views_per_corner.sh"}
     out = subprocess.run(["git", "grep", "-l", "do-generate_abstract", "--", "tools/die_plan", "physical/die_plan",
                           ":!*test_*", ":!*.json"], cwd=REPO, capture_output=True, text=True).stdout.split()
     unknown = [f for f in out if f not in RUNNERS and f not in not_runners]
