@@ -2861,7 +2861,7 @@ def check_registered_pins(P, R, plan_dir=None, repo_root=None):
     return summ
 
 
-def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False):
+def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False, landing_extra=(), asbuilt=None):
     """COORD R8 (r8.py) on BINDER2's bus groups.  No bus groups -> WARN (R8 cannot be judged without the bind)."""
     import r8
     pd = Path(plan_dir) if plan_dir else None
@@ -2892,7 +2892,15 @@ def check_r8(P, R, plan_dir=None, groups=None, landing=None, strap_pads=False):
         landing = hits[0] if hits else None
     lmap = None
     if landing is not None:
+        if asbuilt:
+            try:
+                r8.require_extra_applied(asbuilt, landing_extra, "check.py r8")
+            except ValueError as e:
+                R.err("r8", str(e))
         lmap, ljs = r8.load_landing(landing)
+        if landing_extra:
+            ljs, _xi = r8.overlay_extra(ljs, landing_extra)
+            lmap = {m["id"]: m["landed"] for m in ljs["members"]}
         if ljs.get("bus_groups_digest") != r8.bg_digest(bg):
             R.err("r8", f"R8 landing table {landing} was made from other bus groups (digest {ljs.get('bus_groups_digest')}"
                   f" != {r8.bg_digest(bg)}): regenerate with gen.py latency --groups")
@@ -3119,7 +3127,7 @@ def _native_cover_exact_receipt(raw, receipt_path):
 def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, core_conns=None, completeness=False,
         clock_builds=None, core_macros=None, strict_core_pg=False, plan_geom=None, native_reset_receipt=None,
         seam_hop="warn", core_shape_index=None, m8_grant_lock=None, m8_grant_guide=None, full_cut="verdict", tap_sink_cap="warn",
-        street_rule="off", r8_strap_pads=False, timing_audit="warn", repo_root=None, tap_sinks=(), routed_reach=None, band_base=None,
+        street_rule="off", r8_strap_pads=False, landing_extra=(), asbuilt=None, timing_audit="warn", repo_root=None, tap_sinks=(), routed_reach=None, band_base=None,
         pre=None, start_stages=None, die_ctree=None, abut_rule="warn"):
     R = Report(completeness)
     io_src = "plan" if raw.get("die", {}).get("io") else None
@@ -3217,7 +3225,7 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
         summ["tap_sink_measured"] = check_tap_sink_measured(P, R, tap_sinks)
     summ["cuts"] = check_cuts(P, R, geo, full_cut)
     summ["latency"] = check_latency(P, R)
-    summ["r8"] = check_r8(P, R, plan_dir, groups, landing, strap_pads=r8_strap_pads)
+    summ["r8"] = check_r8(P, R, plan_dir, groups, landing, strap_pads=r8_strap_pads, landing_extra=landing_extra, asbuilt=asbuilt)
     rp = check_registered_pins(P, R, plan_dir, repo_root)
     if rp:
         summ["registered_pins"] = rp
@@ -3319,6 +3327,8 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--groups", help="R8: BINDER2 bus_groups.json (default PLANDIR/bind/bus_groups.json)")
     ap.add_argument("--landing", help="R8: <die>_r8_landing.json (default PLANDIR/*/<die>_r8_landing.json)")
+    ap.add_argument("--landing-extra", action="append", default=[], help="R8: owner pad table (asbuilt.land_r8_extra), authoritative per id")
+    ap.add_argument("--asbuilt", help="R8: as-built json; every land_r8_extra it lists must be passed with --landing-extra")
     ap.add_argument("--r8-strap-pads", action="store_true",
                     help="R8: check static-count pad banks when the actual asbuilt manifest enables "
                          "land_r8_strap_pads; default off. Does not waive bank-capacity checks.")
@@ -3416,7 +3426,7 @@ def _main_run(a, raw, out):
 
 def _run_main(a, raw, out):
     return run(raw, png=(out / "die_plan.png") if a.png else None, plan_dir=Path(a.plan).resolve().parent, pre=a.pre,
-                  groups=a.groups, landing=a.landing, r8_strap_pads=a.r8_strap_pads,
+                  groups=a.groups, landing=a.landing, r8_strap_pads=a.r8_strap_pads, landing_extra=a.landing_extra, asbuilt=a.asbuilt,
                   evidence=a.cells_evidence, core_conns=a.core_conns,
                   completeness=a.completeness, clock_builds=a.clock_build,
                   core_macros=a.core_macros, strict_core_pg=a.strict_core_pg, native_reset_receipt=a.native_reset_receipt, seam_hop=a.seam_hop, tap_sink_cap=a.tap_sink_cap, tap_sinks=a.tap_sinks, core_shape_index=a.core_shape_index,
