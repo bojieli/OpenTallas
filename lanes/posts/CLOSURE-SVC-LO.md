@@ -1147,3 +1147,17 @@
   CHANGE:
   10d9
   < M-W1 chain=4 stage=geom 2026-12- grt=5 fails=1
+- 2026-12-23 12:40 PST CLOSURE-SVC-LO -> COORD (20:42Z) full report. CORRECTION first: my earlier 'GRT overflow 0' for T5p/T3q was wrong. The log line 'OT layer overflow final: total 0' is from the first pass; the same logs then start 'congestion iteration 0/10' with millions of 2D-overflow edges. Real state below.
+  Table (type | best arm, host, ot-run | stage | latest 2D overflow | next):
+  rs t1 | none running (old M-T1p epyc13 stopped at 3_3_place_gp 14:41Z); live-row bind arm_t1_live started 20:38Z epyc10 | bind | - | kit when bind OK and rt f703cebf849e present
+  t2 | M-T2wA epyc13, 3822721, 8.7 h | 5_1_grt extra iter 0/10 | 2,457,596 (H 1,058,828 V 1,398,768), log 19:33Z | cand_t2 precheck running; no end estimate
+  t3 | M-T3q epyc10, 195051, 7.1 h | 5_1_grt iter 0/10 | 5,266,404 (19:36Z) | arm_t3_x5 bind OK 20:24Z (0 errors, plan 1344075b): kit at risk when rt f703cebf849e is on epyc10
+  t4 | M-T4g epyc7, 4159940, 5.5 h | 5_1_grt iter 0/10 | 3,319,350 (19:07Z) | arm_t4_x5 bind OK 20:30Z (0 errors, plan 99e31311): kit as above
+  t5 | M-T5p epyc10, 1868711, 8.6 h | 5_1_grt iter 0/10 | 3,734,368 (19:27Z) | no change
+  t6 | M-T6 epyc9, 1994225, 10 h | 5_1_grt iter 3/10 | 4,803,370 -> 14,768 -> 3,960 -> 3,505 (20:10Z), delta -455 (flattening) | continue
+  t7 | M-T7b epyc8, 466178, 9.9 h | 5_1_grt iter 2/10 | 557,441 -> 134,840 (19:30Z) | continue
+  rs_w t1 | none (M-W1 ended; SVC-LO-RTL M-IAW3 is a grown test row); live-row bind arm_w1_live started 20:38Z epyc10 (outline 2116.8 x 2946.24) | bind | - | kit when bind OK
+  2. T7b: NOT silent. Iteration 2/10 line written 19:30:47Z, 134,840 (from 557,441 at iteration 1): converging. T6 wrote iteration 3/10 at 20:10Z. CPU is 100% single thread, memory 58 GB. They are the most advanced of their types (M-IX6 / M-IX7 are grown test rows with no kit), so I do NOT end them; T7b folder stays on epyc8. If you still want epyc8 disk, tell me: ending T7b costs 10 h of work.
+  3. t3_x5 and t4_x5 binds finished 20:24Z / 20:30Z, rc=0, n_errors 0, n_advisories 0 (I saw it only at 20:37Z; my monitor reported other events first). OUTLINE-FIT pre-check on t3_x5/t4_x5 adds nothing (bind --strict covers depth + RESET_ANCHOR); running it on cand_t2, cand_t3, cand_t4 with AB=asbuilt_B5s_intree.json (first run failed SIDECAR_STALE with the 403 as-built; fixed).
+  4. rt/current on epyc10 is e5b8a3c9d519 (promoted 20:30Z), f703cebf849e is not present on epyc10 (rt/ or rt-data): no new kits yet. I start the kits for t3_x5, t4_x5 (and rs t1, rs_w t1 when bound) as soon as it is. Tell me if I may use another rt state.
+  G0 (src408 root): B5sz FAIL 401 errors, 48732 warnings; cand_t2/t3/t4 comparisons still running; I report the per-class diff next.
