@@ -149,3 +149,59 @@ def test_drain_list_only_refuses_without_writing(tmp_path, monkeypatch):
     before = json.dumps(L['units'], sort_keys=True)
     assert real_drain(tmp_path, monkeypatch, L, rows, [SR.cand()], ["OT_NOTREAL_X"], list_only=True) == []
     assert json.dumps(L['units'], sort_keys=True) == before and not (tmp_path / "lanes").exists()
+
+
+# --- COORD 12-23: the database is never compressed; stage2_kit.tar.gz is read as a stream, not refused ---
+import gzip, io, tarfile
+
+
+def tgz(path, members):
+    with tarfile.open(path, "w:gz") as tf:
+        for n, data in members.items():
+            ti = tarfile.TarInfo(n); ti.size = len(data); tf.addfile(ti, io.BytesIO(data))
+
+
+def kit_unit(d):
+    u = unit(d, files=("6_final.odb", "6_final.v", "stage2_kit.tar.gz"))
+    return u
+
+
+def test_a_clean_kit_tarball_is_scanned_and_not_refused(tmp_path):
+    d = mk(tmp_path)
+    tgz(d / "stage2_kit.tar.gz", {"config.mk": b"export X=1\n", "views/a.lef": b"MACRO m\n" * 1000})
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    assert hs[str(d / "stage2_kit.tar.gz")][2] == [] and AE.notreal_err(kit_unit(d), hs) is None
+
+
+@pytest.mark.parametrize("where", ["member_bytes", "member_name", "straddle"])
+def test_a_master_inside_the_kit_tarball_is_found(tmp_path, where):
+    d = mk(tmp_path)
+    members = {"member_bytes": {"a.v": b"x " + NAME + b" u (.clk(c));\n"}, "member_name": {"cells/" + NAME.decode() + ".lef": b"MACRO\n"},
+               "straddle": {"big.v": b"a" * ((4 << 20) - 10) + NAME + b" u;\n"}}[where]
+    tgz(d / "stage2_kit.tar.gz", members)
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    assert hs[str(d / "stage2_kit.tar.gz")][2] == [NAME.decode()]
+    assert AE.notreal_err(kit_unit(d), hs).startswith("NOTREAL-MASTER OT_NOTREAL_START_STAGE_CLK_ANCHOR")
+
+
+def test_an_unreadable_kit_tarball_is_refused(tmp_path):
+    d = mk(tmp_path)
+    (d / "stage2_kit.tar.gz").write_bytes(b"\x1f\x8b\x08\x00" + b"not a real stream" * 20)
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    assert "unreadable tarball" in AE.notreal_err(kit_unit(d), hs)
+
+
+@pytest.mark.parametrize("magic", [b"\x1f\x8b\x08\x00", b"\x28\xb5\x2f\xfd", b"\xfd7zXZ\x00", b"PK\x03\x04", b"BZh91AY&SY"])
+def test_a_compressed_database_is_refused_but_a_compressed_netlist_is_not(tmp_path, magic):
+    d = mk(tmp_path, odb=magic + b"z" * 40)
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v"])
+    assert "6_final.odb is compressed" in AE.notreal_err(unit(d), hs)
+    d2 = mk(tmp_path / "b", v=magic + b"z" * 40) if (tmp_path / "b").mkdir() is None else None
+    hs2 = probe_hash(tmp_path, [d2 / "6_final.odb", d2 / "6_final.v"])
+    assert AE.notreal_err(unit(d2), hs2) is None                                # a compressed non-database file: not refused
+
+
+def test_a_database_starting_with_bzh_letters_is_a_plain_file(tmp_path):
+    d = mk(tmp_path, odb=b"BZh9 and then plain text, not bzip2 " + b"x" * 40)
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v"])
+    assert AE.notreal_err(unit(d), hs) is None
