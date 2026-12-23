@@ -786,7 +786,15 @@ def finish(u, units, name, offered):
     except Exception as e:  # noqa: BLE001
         print("MDRC core-run not removed for %s: %s" % (name, e), flush=True)
     note_tried(u, units)
-    return read_record(name)
+    rec = read_record(name)
+    if rec and rec.get("verdict") not in (None, "STATIC", "ERROR"):
+        # FLEET-FIX 12-23 (epyc13 MERGED-DRC/rec ~162 GB): the unpacked copy (6_final.odb / .def, 1.4-3.4 GB per unit) is this run's own input; the finished
+        # record (out/drc/<name>/record.json) is the result.  A run with no verdict, STATIC or ERROR keeps its inputs for the look at what went wrong.
+        try:
+            sh(HOST, "rm -rf %s" % shlex.quote("%s/rec/%s" % (WORK, name)))
+        except Exception as e:  # noqa: BLE001
+            print("MDRC rec not removed for %s: %s" % (name, e), flush=True)
+    return rec
 
 
 # DISK-RECLAIM-R2 12-16 (COORD review of PR #24): the queue stages a run's inputs (rec/<name>, core/, core-exact/<name>, tool/) on HOST BEFORE its ot-run

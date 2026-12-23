@@ -220,3 +220,16 @@ def test_two_cores_are_both_named_on_the_job_command_line_and_in_the_hold(monkey
     for k in ("m1__aaaaaaaa", "m2__cccccccc"):
         assert Q.WORK + "/core/" + k in cmd_named and Q.WORK + "/core/" + k in held[0], k
     assert Q.WORK + "/core/m9__bbbbbbbb" not in cmd_named and Q.WORK + "/core/m9__bbbbbbbb" not in held[0]
+
+
+def test_finish_removes_the_unpacked_rec_only_after_a_finished_verdict(monkeypatch):
+    """FLEET-FIX 12-23: rec/<name> (GBs per unit) goes when the record has a PASS / FAIL verdict; none, STATIC or ERROR keep it"""
+    monkeypatch.setattr(Q, "note_tried", lambda *a, **k: None)
+    for rec, gone in (({"verdict": "PASS"}, True), ({"verdict": "FAIL"}, True), ({"verdict": "ERROR"}, False), ({"verdict": "STATIC"}, False), (None, False)):
+        cmds = []
+        monkeypatch.setattr(Q, "read_record", lambda name, r=rec: r)
+        monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: cmds.append(cmd) or "")
+        assert Q.finish(UNIT, [], NAME, False) == rec
+        removed = [c for c in cmds if "rm -rf" in c and "/rec/" in c]
+        assert bool(removed) == gone, (rec, cmds)
+        assert not [c for c in cmds if "out/drc" in c and "rm" in c]          # the record itself stays
