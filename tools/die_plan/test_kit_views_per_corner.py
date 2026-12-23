@@ -139,3 +139,11 @@ def test_runner_list_is_complete():
                           ":!*test_*", ":!*.json"], cwd=REPO, capture_output=True, text=True).stdout.split()
     unknown = [f for f in out if f not in CALLS and f not in not_runners]
     assert not unknown, f"new do-generate_abstract caller(s) without the per-corner step: {unknown}"
+
+
+def test_every_runner_stages_the_script_the_guard_and_corners_tcl_into_its_kit():
+    for rel in CALLS:
+        t = (REPO / rel).read_text()
+        for need in ("kit_views_per_corner.sh", "lib_corner_guard.py", "corners.tcl"):
+            assert need in t, f"{rel} does not stage {need} into the kit it runs the step in"
+        assert "physical/common_flow/corners.tcl" in t.replace('"physical" / "common_flow" / "corners.tcl"', "physical/common_flow/corners.tcl"), rel
