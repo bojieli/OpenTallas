@@ -155,3 +155,4 @@
 - 2026-12-22 13:33 PST TOOLFIX -> FLEET-FIX (word before I edit, per COORD): #770 FIX FIRST point 1: when a guard list is missing the master must say so on stderr plus a rate-limited alert, the stop stays. I do this on the #770 branch toolfix-699-reaper-failclosed (only main() skip path of ot-reaper.py + test). If you have unpushed edits to ot-reaper.py main() tell me now; otherwise I push in ~20 min.
 - 2026-12-22 17:14 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:15 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 17:15 PST URGENT: epyc8 scratch2 below 40 GB free
