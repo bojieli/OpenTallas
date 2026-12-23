@@ -148,8 +148,10 @@ def geo_rules(name, body, spacing, default, has_table, table_ok, dbu):
     if default is None or has_table or not table_ok or "SPACINGTABLE" in body:
         return None
     for m in re.finditer(r"^\s*SPACING\s+[\d.]+\s*([^;]*);", body, re.M):
-        if m.group(1).strip() and not _PLAIN_SPACING_RX.match("SPACING " + m.group(0).split(None, 1)[1].rstrip(";")):
-            return None
+        if m.group(1).strip():
+            q = _PLAIN_SPACING_RX.match("SPACING " + m.group(0).split(None, 1)[1].rstrip(";"))
+            if not q or "RANGE" in m.group(0) and float(m.group(0).split()[1]) > default + 1e-9:
+                return None             # a qualifier other than RANGE, or a RANGE spacing above the default: not read
     props = re.findall(r"PROPERTY\s+(LEF58_\w+)\s*\"(.*?)\"", body, re.S)
     corner, eol = 0.0, []
     for key, val in props:

@@ -59,6 +59,7 @@ def test_the_tech_lef_is_read_into_geometry_rules():
     'PROPERTY LEF58_CORNERSPACING " CORNERSPACING CONCAVECORNER SPACING 0.02 ;" ;',
     'PROPERTY LEF58_SPACINGTABLE " SOMETHING ;" ;',
     "SPACING 0.020 ADJACENTCUTS 2 ;",
+    "SPACING 0.030 RANGE 0.05 1.0 ;",                                                  # a RANGE spacing above the default
 ])
 def test_a_rule_that_is_not_read_exactly_turns_the_geometry_off(text):
     t = G.tech("LAYER M3\n TYPE ROUTING ;\n WIDTH 0.018 ;\n SPACING 0.018 ;\n %s\nEND M3\n" % text, 1000)["layers"]["M3"]
@@ -159,6 +160,11 @@ def test_an_unrelated_flop_at_18_and_27_nm_side_to_side_is_exempt_on_m1_and_m2()
                                 dict(gap=17.0, pairs_ok=False), dict(gap=17.0), dict(gap=None), dict(gap=0.0), dict(pair_need=None), dict(pair_need=17), dict(shapes=[True, True])])
 def test_an_unrelated_flop_with_anything_unmeasured_or_too_close_is_refused(kw):
     assert ex("M2", inst(**kw), SRC) is False
+
+
+def test_a_range_spacing_at_or_below_the_default_is_the_redundant_form_and_is_read():
+    t = G.tech("LAYER M3\n TYPE ROUTING ;\n WIDTH 0.018 ;\n SPACING 0.018 ;\n SPACING 0.018 RANGE 0.036 1.0 ;\nEND M3\n", 1000)["layers"]["M3"]
+    assert t["geo"] is not None
 
 
 def test_the_unrelated_flop_is_refused_without_the_new_fields_exactly_as_before():
@@ -275,3 +281,41 @@ def test_the_keepout_ahead_of_a_tip_applies_to_one_tip_with_anything_inside_its_
 def test_a_touching_pair_gives_no_verdict_in_measure():
     r = nets((1000, 0, 400), (1000, 300, 900))                       # the two wires overlap
     assert "pairs_ok" not in r and "pair_need" not in r
+
+
+# ---- review of #917 (PR-REVIEW bb9731820305) --------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("gap", [5.0, 17.9])
+def test_above_m2_a_gap_below_the_default_is_refused_whatever_the_verdict_says(gap):
+    assert ex("M3", info(gap=gap)) is False
+    assert ex("M3", info(gap=18.0)) is True
+
+
+def test_one_clean_pair_and_one_bad_pair_is_a_bad_marker():
+    L = ["SPECIALNETS 1 ;", "- sig + USE SIGNAL + ROUTED M3 18 ( 1000 0 ) ( 1000 200 ) NEW M3 18 ( 1036 230 ) ( 1036 800 ) ;", "END SPECIALNETS",
+         "NETS 1 ;", "- clk + USE CLOCK + ROUTED M3 ( 1036 0 ) ( 1036 200 ) ;", "END NETS"]
+    mk = marker("M3", "net:sig net:clk")
+    r = G.measure(Side(L), [mk])[mk]
+    # the first sig wire sits 18 nm beside the clock wire (clean); the second is in line with it, 22 nm tip to tip (< 31): one bad pair makes a bad marker
+    assert r["pairs_ok"] is False and r["pair_need"] == 31
+
+
+def test_the_keepout_applies_exactly_at_the_side_extension_and_not_beyond_it():
+    tip, wide = (0, 0, 18, 100), lambda dx: (18 + dx, 125, 100, 300)       # a tip against a wide shape offset sideways by dx
+    assert need(tip, wide(12), M2G) == 31 or need(tip, wide(12), M2G) == 20
+    # side extension 12.5 nm: the other shape starting 12 nm beside the tip is inside, 13 nm is outside (corner rule only)
+    assert need(tip, (30, 125, 100, 300), M2G) == 31 and need(tip, (31, 125, 100, 300), M2G) == 20
+    assert need((0, 0, 18, 100), (30.5, 125, 100, 300), M2G) == 31 and need((0, 0, 18, 100), (31.0, 125, 100, 300), M2G) == 20
+
+
+def test_a_horizontal_facing_end_to_end_pair_needs_31():
+    hs = (0, 0, 100, 18)
+    assert need(hs, (129, 0, 300, 18)) == 31 and need(hs, (129, 48, 300, 66)) == 20          # tips on one track; the next track over only the corner rule
+    assert need(hs, (129, 0, 300, 18)) > 29
+
+
+def test_a_low_or_negative_pair_need_in_a_receipt_is_refused():
+    m = marker("M3", "net:sig net:clknet_0_clk_t9")
+    for v in (-1, True, float("nan")):
+        e = dict(kind="router", markers_exempt=1, markers_total=1, drc=0, violations=0, special_nets=sorted(SPECIAL), exempt_nets=["clknet_0_clk_t9"],
+                 exempt_rule=RB.EXEMPT_RULE_ANY, exempt_first=[m], measured=[dict(marker=m, **info(pair_need=v))])
+        assert "pair_need must be a finite nonnegative measurement" in (RB.exempt_fault(e, m + "\n") or "")

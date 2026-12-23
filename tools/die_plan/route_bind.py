@@ -832,7 +832,7 @@ def exempt(marker, info, special, any_layer=False):
         # WITHIN window).  pairs_ok says every pair closer than rule_min meets its own requirement; pair_need is the largest requirement found.  Absent,
         # not a bool, or from a layer whose rules were not read exactly (no geo): the largest value stays the bar, as before.
         pn = info.get("pairs_ok"), info.get("pair_need")
-        return pn[0] is True and num(pn[1]) and pn[1] >= sp and pn[1] <= rm
+        return pn[0] is True and num(pn[1]) and pn[1] >= sp and pn[1] <= rm and gap >= sp
     if len(m["srcs"]) == 1:
         return info.get("notch_clear") is True
     gap = info.get("gap")
