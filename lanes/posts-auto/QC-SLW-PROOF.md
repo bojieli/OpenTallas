@@ -1,0 +1,1 @@
+- 2026-12-23 10:07 PST DIED [QC-SLW-PROOF] ot-run oth-ubuntu-2945788-1798049254 on tolerant-swine: rc=3 after 12 s, ended 10:07:41, log none, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-SLW-PROOF/fw --mem 16 --threads 4 -- env OT_AUTO_EXPORT=0 python3 -I /srv/opentallas | class=NO-PATTERN cause=rc 3 after 12 s, no log
