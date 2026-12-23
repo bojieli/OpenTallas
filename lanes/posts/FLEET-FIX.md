@@ -669,3 +669,8 @@
 - 2026-12-23 05:07 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 13:07Z. Waiters over 10 min (host, declared GB, lane):
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:YYYn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:YYYY intel3:YYYY
+- 2026-12-23 05:12 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 13:12Z. Waiters over 10 min (host, declared GB, lane):
+  10 min epyc10 96 GB SIGN-QC-QFD (pid 3529071)
+  WAITING >30 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (epyc7 only counted for SEAM-REVIEW <=70 GB):
+  none
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:YYYY epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:YYYn epyc14:nnnn intel2:YYYY intel3:YYYY
