@@ -117,6 +117,22 @@ class YRows(unittest.TestCase):
         x = json.load(open(out))["partition_types"]["G"]["clock"]["x"]
         self.assertEqual(x, ["clk_t7", "rst_n_t5"])
 
+    def test_x_distance_mode_keeps_old_columns_at_the_anchored_edge(self):
+        lo = T.col_map(4, 8, 1600.0, 3200.0, "low"); hi = T.col_map(4, 8, 1600.0, 3200.0, "high")
+        self.assertEqual(lo, [0, 1, 2, 3]); self.assertEqual(hi, [4, 5, 6, 7])
+        idx = T.build_idx(4, 2, 8, 2, 800.0, 800.0, 0, None, "distance", 1600.0, 3200.0, "low")
+        self.assertEqual([idx[k] for k in range(8)], [0, 1, 2, 3, 8, 9, 10, 11])      # row 1 starts at 8 in the 8-wide grid
+
+    def test_x_default_is_the_legacy_proportional_map(self):
+        self.assertEqual(T.build_idx(4, 2, 8, 2, 800.0, 800.0, 3), legacy_x_only(4, 2, 8, 3))
+        self.assertEqual(T.build_idx(4, 2, 8, 2, 800.0, 800.0, 3, None, "proportional"), legacy_x_only(4, 2, 8, 3))
+        self.assertNotEqual(T.build_idx(4, 2, 8, 2, 800.0, 800.0, 3, None, "distance", 1600.0, 3200.0, "low"), legacy_x_only(4, 2, 8, 3))
+
+    def test_x_distance_needs_an_anchor_and_a_known_mode(self):
+        with self.assertRaises(T.TapRemapError): T.build_idx(4, 2, 8, 2, 800.0, 800.0, 0, None, "distance", 1600.0, 3200.0, None)
+        with self.assertRaises(T.TapRemapError): T.build_idx(4, 2, 8, 2, 800.0, 800.0, 0, None, "nearest")
+        self.assertEqual(T.build_idx(4, 2, 4, 2, 800.0, 800.0, 0, None, "distance", 1600.0, 1600.0, None)[3], 3)     # unchanged columns need no anchor
+
     def test_shrink_rejected(self):
         with self.assertRaises(T.TapRemapError): T.row_map(8, 4, 3200.0, 1600.0, "low")
 
