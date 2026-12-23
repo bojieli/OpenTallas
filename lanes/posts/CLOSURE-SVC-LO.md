@@ -588,3 +588,10 @@
   < M-W1 chain=4 stage=place 2026-12 grt=0 fails=0
   ---
   > M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0
+- 2026-12-22 18:12 PST WAITER w8 EVENT 02:12:14Z
+  STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=cts 2026-12-2 grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=0 fails=0
