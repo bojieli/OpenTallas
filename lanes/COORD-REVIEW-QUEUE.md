@@ -100555,3 +100555,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:10 PST FLEET epyc14 scratch2 free 78 GB (< 150): fleet floor alarm
 - OPS-LANE 21:11 PST epyc13 canary 256 MB dsync: 6.428062955 s
 - 2026-12-22 21:11 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 21:11 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 31 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
