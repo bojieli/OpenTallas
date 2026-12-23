@@ -100045,3 +100045,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:43 PST FLEET ALERT epyc8 scratch2 free 27 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-22 18:43 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:44 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 18:44 PST WAITER w8 EVENT 02:44:28Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=6 fails=0
