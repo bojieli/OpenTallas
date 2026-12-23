@@ -322,7 +322,9 @@ def exempt_fault(e, text):
         # Receipt JSON is untrusted. Check types before exempt() evaluates truth and ordering.
         if "inst_on_net" in d and type(d["inst_on_net"]) is not bool:
             return "inst_on_net must be a boolean"
-        for field in ("gap", "spacing", "rule_min"):
+        if "pairs_ok" in d and type(d["pairs_ok"]) is not bool:
+            return "pairs_ok must be a boolean"
+        for field in ("gap", "spacing", "rule_min", "pair_need"):
             if field in d:
                 v = d[field]
                 if type(v) not in (int, float) or v < 0 or (isinstance(v, float) and not math.isfinite(v)):
@@ -810,11 +812,27 @@ def exempt(marker, info, special, any_layer=False):
     if info is None:
         return False
     if any(k == "inst" for k, _ in m["srcs"]) and not info.get("inst_on_net"):
-        return False
+        # EXEMPT-GEOM 12-23 (COORD ruling): an instance that is not on the net may be set aside ONLY when every shape of it on the layer was measured
+        # (route_geom.measure: all its pin and OBS shapes at the box, source-net pins left out, via enclosures of the net included) and the geometry's
+        # own requirement is met for each pair: Metal Spacing, two sources, clock/NDR net (checked above); anything unmeasured is refused as before.
+        if not (len(m["srcs"]) == 2 and info.get("unread") is not True and info.get("pairs_ok") is True and type(info.get("pair_need")) in (int, float)
+                and info["pair_need"] >= (info.get("spacing") or 0) > 0 and type(info.get("gap")) in (int, float) and info["gap"] > 0
+                and all(type(n) is int and n > 0 for n in info.get("shapes") or [0])):
+            return False
+        return info["gap"] >= info.get("spacing")
     if high:
         rm, gap, sp = info.get("rule_min"), info.get("gap"), info.get("spacing")
         num = lambda v: type(v) in (int, float) and math.isfinite(v)  # noqa: E731 - bool is not a measurement
-        return (len(m["srcs"]) == 2 and num(rm) and num(gap) and num(sp) and gap > 0 and sp > 0 and gap >= max(sp, rm))
+        if not (len(m["srcs"]) == 2 and num(rm) and num(gap) and num(sp) and gap > 0 and sp > 0):
+            return False
+        if gap >= max(sp, rm):
+            return True
+        # EXEMPT-GEOM 12-23 (COORD, cbf_q01): below the largest rule the marker is exempt only when the rules THE GEOMETRY triggers are all met: measured per
+        # pair of shapes (route_geom.pair_need: default and corner spacing always, end-to-end only for two facing end edges with the other end inside the
+        # WITHIN window).  pairs_ok says every pair closer than rule_min meets its own requirement; pair_need is the largest requirement found.  Absent,
+        # not a bool, or from a layer whose rules were not read exactly (no geo): the largest value stays the bar, as before.
+        pn = info.get("pairs_ok"), info.get("pair_need")
+        return pn[0] is True and num(pn[1]) and pn[1] >= sp and pn[1] <= rm
     if len(m["srcs"]) == 1:
         return info.get("notch_clear") is True
     gap = info.get("gap")
