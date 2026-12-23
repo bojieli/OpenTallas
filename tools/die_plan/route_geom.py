@@ -6,6 +6,7 @@ reads OpenROAD's write_def / write_lef output in the sign-off container and the 
   opens()       signal nets whose terminals are not all joined by wire / via / pin metal
 Coordinates are DEF database units.  Anything this reader cannot resolve is reported, never skipped as clean."""
 import collections
+import math
 import re
 
 TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\S+')
@@ -129,6 +130,86 @@ def net_use(attrs):
 
 
 # ---- LEF ------------------------------------------------------------------------------------------------------------
+_EOL_RX = re.compile(r"^\s*SPACING\s+([\d.]+)\s+ENDOFLINE\s+([\d.]+)\s+WITHIN\s+([\d.]+)(?:\s+ENDTOEND\s+([\d.]+))?"
+                     r"(?:\s+PARALLELEDGE\s+([\d.]+)\s+WITHIN\s+([\d.]+))?\s*$")
+_CORNER_RX = re.compile(r"^\s*CORNERSPACING\s+CONVEXCORNER(?:\s+CORNERONLY\s+[\d.]+)?\s+WIDTH\s+[\d.]+\s+SPACING\s+([\d.]+)\s*$")
+_KEEPOUT_RX = re.compile(r"^\s*EOLKEEPOUT\s+([\d.]+)\s+EXTENSION\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s+CORNERONLY)?\s*$")
+_PLAIN_SPACING_RX = re.compile(r"^\s*SPACING\s+([\d.]+)(?:\s+RANGE\s+[\d.]+\s+[\d.]+)?\s*$", re.M)
+
+
+def geo_rules(name, body, spacing, default, has_table, table_ok, dbu):
+    """the default spacing rules of one layer in a form route_bind.exempt can apply to GEOMETRY (EXEMPT-GEOM 12-23, COORD): dict(default, corner,
+    eol=[(kind, edge_max, within, need)]) in dbu (floats), or None when any spacing rule of the layer is not read exactly (a SPACINGTABLE, a
+    LEF58 spacing statement of another form, an EOL spacing above the default, a corner rule of another form, a SPACING statement with a qualifier
+    other than RANGE at or below the default): then the caller keeps the largest value, rule_min.
+    kind "e2e" (LEF58_SPACING ENDOFLINE .. ENDTOEND): both facing edges are end edges shorter than edge_max and the offset is within `within`.
+    kind "keepout" (LEF58_EOLKEEPOUT eolWidth EXTENSION back side forward): ONE facing edge shorter than eolWidth, the other shape inside the side
+    extension; the keepout depth `forward` is the spacing asked (the larger reading of the 18.25 nm tip rule: in doubt the largest value)."""
+    if default is None or has_table or not table_ok or "SPACINGTABLE" in body:
+        return None
+    for m in re.finditer(r"^\s*SPACING\s+[\d.]+\s*([^;]*);", body, re.M):
+        if m.group(1).strip():
+            q = _PLAIN_SPACING_RX.match("SPACING " + m.group(0).split(None, 1)[1].rstrip(";"))
+            if not q or "RANGE" in m.group(0) and float(m.group(0).split()[1]) > default + 1e-9:
+                return None             # a qualifier other than RANGE, or a RANGE spacing above the default: not read
+    props = re.findall(r"PROPERTY\s+(LEF58_\w+)\s*\"(.*?)\"", body, re.S)
+    corner, eol = 0.0, []
+    for key, val in props:
+        stmts = [x for x in (t.strip() for t in re.sub(r"\s+", " ", val).split(";")) if x]
+        if key == "LEF58_SPACING":
+            for st in stmts:
+                m = _EOL_RX.match(st)
+                if not m or float(m.group(1)) > default or m.group(4) is None:
+                    return None
+                eol.append(("e2e", float(m.group(2)), float(m.group(3)), float(m.group(4))))
+        elif key == "LEF58_CORNERSPACING":
+            for st in stmts:
+                m = _CORNER_RX.match(st)
+                if not m:
+                    return None
+                corner = max(corner, float(m.group(1)))
+        elif key == "LEF58_EOLKEEPOUT":
+            for st in stmts:
+                m = _KEEPOUT_RX.match(st)
+                if not m:
+                    return None
+                eol.append(("keepout", float(m.group(1)), float(m.group(3)), float(m.group(4))))
+        elif "SPACING" in key or "EOL" in key:
+            return None
+    to = lambda v: round(v * dbu, 3)      # noqa: E731
+    return dict(default=to(default), corner=to(corner), eol=[(k, to(a), to(b), to(c)) for k, a, b, c in eol])
+
+
+def pair_need(geo, a, b):
+    """the spacing (dbu) the layer's default rules ask between two rectangles a, b of different nets, from their geometry, or None in any doubt
+    (touching / overlapping, no rules read).  Default spacing always; corner spacing when the nearest points are two corners (both axes apart);
+    the end-to-end value only when the facing edges are both end edges (shorter than ENDOFLINE) and the other end lies inside the WITHIN window; the
+    end-of-line keepout depth only when one facing edge is an end edge (narrower than the keepout's eolWidth) and the other shape is inside its side
+    extension.  The facing edges are the horizontal ones when the rectangles are apart in y, the vertical ones when apart in x; at a diagonal both
+    readings are tried (the larger wins).  Never lower than the default."""
+    if not geo:
+        return None
+    dx = max(b[0] - a[2], a[0] - b[2], 0)
+    dy = max(b[1] - a[3], a[1] - b[3], 0)
+    if dx == 0 and dy == 0:
+        return None
+    need = geo["default"]
+    if dx > 0 and dy > 0:
+        need = max(need, geo["corner"])
+    views = []                                  # (len_a, len_b, offset) per facing axis
+    if dy > 0:
+        views.append((a[2] - a[0], b[2] - b[0], dx))
+    if dx > 0:
+        views.append((a[3] - a[1], b[3] - b[1], dy))
+    for la, lb, off in views:
+        for kind, edge, within, v in geo["eol"]:
+            if kind == "e2e" and la < edge and lb < edge and off <= within:
+                need = max(need, v)
+            elif kind == "keepout" and (la < edge or lb < edge) and off <= within:
+                need = max(need, v)
+    return need
+
+
 def tech(text, dbu):
     """tech LEF -> dict(layers={name: dict(type, width, spacing, eol)}, order=[routing names], vias={name: [(layer, rect)]})"""
     layers, order = collections.OrderedDict(), []
@@ -149,11 +230,12 @@ def tech(text, dbu):
         eol = [0.0]
         for e in re.findall(r"EOLKEEPOUT\s+[\d.]+\s+EXTENSION\s+([\d.\s]+)", body):
             eol.extend(float(x) for x in e.split()[2:3])
+        geo = geo_rules(name, body, spacing, default, bool(table), table_ok, dbu)
         layers[name] = dict(type=kind.group(1) if kind else None, width=int(round(float(width.group(1)) * dbu)) if width else 0,
                             spacing=int(round(max(spacing or [0.0]) * dbu)),
                             default=None if default is None else int(round(default * dbu)), eol=int(round(max(eol) * dbu)),
                             # every default rule of the layer: its SPACING, corner spacing, end-of-line end-to-end spacing and all SPACINGTABLE values
-                            rule_min=int(round(max(spacing + e2e + table or [0.0]) * dbu)) if table_ok else None)
+                            rule_min=int(round(max(spacing + e2e + table or [0.0]) * dbu)) if table_ok else None, geo=geo)
         if layers[name]["type"] == "ROUTING":
             order.append(name)
     vias = {}
@@ -738,11 +820,29 @@ def measure(side, markers):
         rec = dict(spacing=T["layers"][m["layer"]]["default"], shapes=[len(shapes[text, i]) for i in range(len(srcs))],
                    inst_on_net=all(any(inst == s[1] for k, n in srcs if k == "net" for inst, _ in terms_of.get(n, ()))
                                    for s in srcs if s[0] == "inst"))
+        if any(k == "inst" and (n_ not in comps or lib[comps[n_][0]].unresolved) for k, n_ in srcs):
+            rec["unread"] = True        # an instance whose library cell has shapes this reader does not resolve (PATH, unknown VIA): route_bind.exempt refuses
         if m["layer"] not in ("M1", "M2"):
             rec["rule_min"] = T["layers"][m["layer"]]["rule_min"]       # route_bind.exempt above M2 needs it (a missing value = no exemption)
         if len(srcs) == 2:
             a, b = shapes[text, 0], shapes[text, 1]
             rec["gap"] = round(min(gap_between(x, y) for x in a for y in b), 1) if a and b else None
+            geo = T["layers"][m["layer"]].get("geo")
+            if a and b and geo:
+                # EXEMPT-GEOM 12-23: the requirement from the rules the GEOMETRY triggers, per pair of shapes (route_geom.pair_need).  pairs_ok = every
+                # pair closer than the layer's largest default rule meets its own requirement; a touching pair or one the rules cannot be read for = absent.
+                thr = max([geo["default"], geo["corner"]] + [e[3] for e in geo["eol"]])
+                needs, bad = [], False
+                for x in a:
+                    for y in b:
+                        d = gap_between(x, y)
+                        if d < thr:
+                            need = pair_need(geo, x, y)
+                            bad = bad or need is None
+                            needs.append((d, need))
+                if not bad:
+                    rec["pair_need"] = max([n_ for _, n_ in needs] or [geo["default"]])
+                    rec["pairs_ok"] = all(d_ >= n_ for d_, n_ in needs)
         else:
             rec["notch_clear"] = rec["spacing"] is not None and notch_clear(m["box"], shapes[text, 0], rec["spacing"])
         out[text] = rec
