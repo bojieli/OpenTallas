@@ -100563,3 +100563,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:13 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:14 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 2 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 21:14 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 21:15 PST FLEET ALERT epyc8 scratch2 free 1 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
