@@ -101366,3 +101366,4 @@ intel3: ot-disk-autoprune.service
   CHANGE:
   11d10
   < M-T4 chain=8 stage=stack13_postg grt=0 fails=0
+- 2026-12-22 22:42 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-2542392-1798007195 on loved-redfish: rc=1 after 954 s, ended 06:42:27, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_hc2__cl9c4c4509__cl3edce1b8__rd/r1/v/drc_truth.log, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_hc2__cl9c4c4509__cl3edce1b8__rd --mem 64 --threads 8 -- env OT_LANE=SIGN | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: DRC_TRUTH markers 1383 class_a 1060 class_b 0 real 2 odb aae27d48d270 | evidence=./r1/v/drc_truth.log: ot-run: epyc7 admits 513 GB (avail 613, reserve 0, fresh 0, peak 382.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 43/96 running 18 disk 219 GB ./r1/v/drc_truth.log: ot-run: -> epyc7 ./r1/v/drc_truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scra
