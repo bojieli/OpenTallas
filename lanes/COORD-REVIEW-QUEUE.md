@@ -99749,3 +99749,4 @@ intel3: ot-disk-autoprune.service
 - 17:23 DIE-QC epyc14 scratch2 free 104 GB, falling 15 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 17:23 PST WAITER w8 EVENT 01:23:54Z
   DEATH T-T1: T-T1 chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=13
+- OPS-LANE 17:23 PST epyc13 canary 256 MB dsync: 86.650768820 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
