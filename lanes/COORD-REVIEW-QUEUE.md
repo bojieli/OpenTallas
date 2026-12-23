@@ -113718,3 +113718,14 @@ intel3: ok
   - 23:07Z intel3 marker FAIL_route M11-SVC-HI/m11arm/t5k/gen/svc_hi_dsdv_svc_rs__t5 lane=M11-SVC-HI | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
 - 2026-12-23 15:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69 signed but not counted for 28.0 h: missing gate merged-GDS DRC (retired record sle_st_a_v1__cl989804f6__cl18eece69: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 15:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h10_r0_p4__t1__pvc9270d09 signed but not counted for 2.4 h: missing gate merged-GDS DRC (retired record col_h10_r0_p4__t1__pvc9270d09: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 215G; epyc14 91% 644G; epyc9 98% 208G; epyc10 95% 413G; epyc7 98% 185G; intel3 99% 67G;
+- 2026-12-23 15:25 PST DIED [hub-coord] ot-run oth-ubuntu-579162-1798068278 on tolerant-swine: rc=90 after 30 s, ended 15:25:04, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/QC-KRUN/sle_sc_v1__cl115da35f_otrun2.log, cmd: --mem 25 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-KRUN/sle_sc_v1__cl115da35f -- bash /srv/opentallas-scratch2/claude/QC-KRUN/s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: KITLESS FAIL | evidence=./so.log: start=2026-12-23T23:25:02Z rt=/srv/opentallas-scratch2/claude/rt/94f87d1af061 ./so.log: KITLESS FAILED-INPUT: no archived signoff.json of sle_sc_v1__cl115da35f / 1c4c884634 under [] ./so.log: KITLESS FAIL ./so.log: EXIT 90 2026-12-23T23:25:04Z
+# UNIT-FAIL 2026-12-23 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
