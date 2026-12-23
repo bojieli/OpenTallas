@@ -111038,3 +111038,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 40.6 h: no stage log, cpu idle 0.0 cores, job 40.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 41.3 h: no stage log, cpu idle 0.0 cores, job 41.3 h (hung)
 - 2026-12-23 11:53 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798055350) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- OPS-LANE 11:53 PST trend: epyc10 scratch2 85159 MB (floor 50 GB), epyc14 scratch2 30943 MB (floor 150 GB). ALARM epyc14 below 90 GB;
