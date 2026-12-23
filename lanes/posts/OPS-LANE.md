@@ -9999,3 +9999,4 @@ LESSON (for the hold text and for every lane): our own 66 GB tree copies raise t
 - OPS-LANE 17:23 PST epyc13 canary 256 MB dsync: 86.650768820 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
 - OPS-LANE 17:25 PST trend: epyc10 scratch2 152190 MB (floor 50 GB), epyc14 scratch2 105550 MB (floor 150 GB).
 - OPS-LANE 17:28 PST trend: intel3 scratch2 2023 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:30 PST trend: epyc10 scratch2 152190 MB (floor 50 GB), epyc14 scratch2 105550 MB (floor 150 GB).
