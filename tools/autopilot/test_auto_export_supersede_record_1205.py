@@ -112,7 +112,7 @@ def _drain(tmp_path, monkeypatch, L, rows, cands, list_only=False, die_el=('s81'
 
     def probe(h, mode, arg, timeout=0):
         if mode == 'hash':
-            return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+            return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}]
         return []
     monkeypatch.setattr(AE, 'probe', probe)
     out = []

@@ -4776,12 +4776,25 @@ def ensure_flow_tag(kit, here=None):
 EXPORT_GATE_RC = 6
 
 
-def export_gate_rc(rec, signoff, rc):
+def export_gate_rc(rec, signoff, rc, write=True):
     """EXPORT-GATE 12-11 (R46-06, OWNER rule): a SIGNED record of a NEW HEAD / QC unit (die from $OT_EXPORT_DIE, as the auto-export hook reads it) is exported as
     signed only with a fresh drc_truth bound to its database sha, real = 0, and no recorded netlist difference (tools/die_plan/export_gate.py, the rule
     auto_export.py applies).  When that gate would fail, the exit code is 6 instead of 0 and the line EXPORT-GATE says why.  The record's own verdict
     string stays SIGNED (R-MINIMAL timing/DRC-receipt judgement); the export step turns it into TIER-ROUTED.  Die unknown or another die: unchanged.
     The module is not in the mandatory kit bundle: a kit copy without it prints that the gate was not evaluated and keeps the exit code."""
+    masters = notreal_masters(rec)
+    if masters:      # NOTREAL-GATE 12-22: any die, any tier, no opt-out: the exit code says so; the record file is rewritten NOT SIGNED only when this run produced it
+        why = "notreal_master: %s in the database bytes (placeholder cells, not countable)" % ",".join(masters[:4])
+        rec["verdict"] = "NOT SIGNED"
+        rec["notreal_masters"] = masters
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("notreal_master:")] + [why]
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+        if write:
+            Path(signoff).write_text(json.dumps(rec, indent=1) + "\n")
+        print(f"NOTREAL-GATE {why}; exit {NOTREAL_RC}" + ("" if write else " (read-only verdict: the record file was not changed)"))
+        return NOTREAL_RC
     if rc != 0 or rec.get("verdict") != "SIGNED" or os.environ.get("OT_EXPORT_DIE") not in ("s81_head", "qwen_compute"):
         return rc
     try:
@@ -5241,6 +5254,44 @@ def auto_export_scan_mark(rec):
     return rec
 
 
+NOTREAL_RC = 7
+_NOTREAL_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+
+
+def notreal_masters(rec):
+    """NOTREAL-GATE 12-22 (COORD, review of #768): the OT_NOTREAL_* master names in the BYTES of the record's database (inputs.odb) and of the netlist /
+    DEF beside it (6_final.v, 6_final.def): stand-in cells of a START placeholder (start_clk_anchor.py).  Inline, so every kit copy of signoff.py carries it
+    (same rule as export_gate.notreal_scan_file).  -> sorted names ([] clean).  FAIL CLOSED (COORD review of #768): the database named by inputs.odb
+    that is not there, or a database / netlist / DEF that is compressed (its bytes cannot show a master name), is reported as 'UNSCANNED: ...'
+    -- never skipped as clean.  A record with no inputs.odb at all has no database to scan."""
+    odb = (rec.get("inputs") or {}).get("odb")
+    if not odb:
+        return []
+    d = Path(odb).parent
+    found = set()
+    if not Path(odb).is_file():
+        found.add("UNSCANNED: database %s is not a readable file" % odb)
+    for q in (Path(odb), d / "6_final.v", d / "6_final.def"):
+        for ext in (".gz", ".zst", ".xz", ".bz2"):        # a compressed twin beside the plain name: what is exported may be that one
+            if q.with_name(q.name + ext).exists():
+                found.add("UNSCANNED: %s is compressed" % (q.name + ext))
+        if not q.is_file():
+            continue
+        tail = b""
+        with open(q, "rb") as fh:
+            head = fh.read(10)
+            fh.seek(0)
+            if head[:2] == b"\x1f\x8b" or head[:4] == b"\x28\xb5\x2f\xfd" \
+                    or head[:6] == b"\xfd7zXZ\x00" or (head[:3] == b"BZh" and head[3:4] in (b"1", b"2", b"3", b"4", b"5", b"6", b"7", b"8", b"9") and head[4:10] == b"1AY&SY") or head[:4] == b"PK\x03\x04":
+                found.add("UNSCANNED: %s is compressed" % q.name)
+                continue
+            for b in iter(lambda: fh.read(1 << 22), b""):
+                w = tail + b
+                found.update(m.group(0).decode() for m in _NOTREAL_RX.finditer(w))
+                tail = w[-160:]
+    return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -5249,6 +5300,8 @@ def auto_export_enqueue(signoff, rec):
     from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
     (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
+        if notreal_masters(rec):          # NOTREAL-GATE 12-22: placeholder masters in the database: never spooled, whatever the verdict says
+            return None
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
         # before, every macro block waited for the 6-hourly scan to be exported at all.
         why = rec.get("reasons") or []
@@ -5439,7 +5492,8 @@ def cmd_verdict(a):
     print("SIGNOFF " + summary_line(rec))
     for r in rec["reasons"]:
         print(f"  - {r}")
-    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1)
+    # read-only unless --write: a verdict on a record this run did not produce (database on another host, an old record) must never rewrite the file
+    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1, write=bool(getattr(a, "write", False)))
 
 
 def main(argv=None):

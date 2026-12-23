@@ -330,8 +330,14 @@ def counter_signed_dbs(cache):
     return out
 
 
+def notreal_dbs(path):
+    """NOTREAL-GATE 12-22, second line: the database shas lanes/NOTREAL-MASTER.tsv (written by the export drain when a file of the unit held an OT_NOTREAL_*
+    master: time, host, odb, sha, why) names.  Such a database is never counted at stage 1 or signed, whatever an INDEX row or a counter record says."""
+    return frozenset(f[3].strip() for f in tally_marks._lines(path) if len(f) >= 4 and f[3].strip() not in ("", "-"))
+
+
 def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
-          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None):
+          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None, notreal=frozenset()):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -342,6 +348,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for c in items:
         if c.get("source", "INDEX") != "INDEX":
             continue
+        if c.get("odb_sha256") and c.get("odb_sha256") in notreal:
+            continue                       # NOTREAL-GATE: a placeholder database is neither stage-1 evidence nor a signed export
         die, element = c.get("die"), c.get("element") or ""
         stem = VARIANT.sub("", element)
         alias = aliases.get((die, element)) or aliases.get((die, stem))
@@ -355,22 +363,25 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for die, short in DIES:
         for key, u in sorted(units.get(die, {}).items()):
             recs = [c for n in u["names"] for c in by_name.get((die, n), ())]
+            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
+            # NOTREAL-GATE 12-22 (COORD): a unit whose counter-signed record names a placeholder database is NOT signed, so it has no SIGNOFF basis either
+            sg = u["signed"] and not any(x and x in notreal for x in own)
             if recs:
                 basis = EVIDENCE
-            elif u["signed"]:
+            elif sg:
                 basis = SIGNOFF
             else:
                 basis = ""
             prov = u["composed"] and not recs
             # 12-08: a row never cites a held record while an unheld one exists (qfd_tile_nk_a0c cited its logic-empty database)
             cite = [c for c in recs if not is_held(c, held)]
-            if recs and not cite and u["signed"]:
+            if recs and not cite and sg:
                 cite = [c for n in u["names"] for c in signed_by_name.get((die, n), ())]
                 if cite and not any(c.get("short_scan") == "PASS" and c.get("power") == "POWERED" for c in cite):
                     basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
             cite = cite or recs
             want = (bound or {}).get((short, key))          # 12-08: the database the die view is bound to is the one to cite
-            if want and u["signed"] and not any((c.get("odb_sha256") or "") == want for c in cite):
+            if want and sg and not any((c.get("odb_sha256") or "") == want for c in cite):
                 alt = [c for n in u["names"] for c in signed_by_name.get((die, n), ()) if (c.get("odb_sha256") or "") == want]
                 if alt:                                      # the bound database is signed but carries no routed evidence of its own
                     cite, basis = alt, SIGNOFF
@@ -402,9 +413,9 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
-                if not u["signed"]:                          # COORD 12-08: only held records left = not stage 1; returns by itself
+                if not sg:                          # COORD 12-08: only held records left = not stage 1; returns by itself
                     basis = ""
-            if basis == EVIDENCE and not u["signed"]:
+            if basis == EVIDENCE and not sg:
                 if u["unmatched"] or all(PRIVATE_OUTLINE.search(c.get("src") or "") for c in recs):
                     private = "PRIVATE-OUTLINE"
                 elif all(PRIVATE_KIT.search(c.get("src") or "") for c in recs):
@@ -416,15 +427,14 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # sign-off held (OWNER 11-30 merged DRC) only when the COUNTER'S OWN signed records of the unit all name a database a
             # merged-deck FAIL holds or marks (re-review of PR 29: an exported record is not the counter's; a signed record still in
             # the store, or one whose database is unknown, keeps the sign-off)
-            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
-                            signed="yes" if u["signed"] and not deck_held_signoff else "no",
+                            signed="yes" if sg and not deck_held_signoff else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", grt_overflow=best.get("grt_overflow", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner=owner_list.owner_of(short, key) if (not basis or not u["signed"]) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
+                            owner=owner_list.owner_of(short, key) if (not basis or not sg) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
     return out
 
 
@@ -740,7 +750,7 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+PUBLISH_INPUTS = ("NOTREAL-MASTER.tsv", "RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
                   "DIE-FIT.tsv",   # R93 N13: decides whether a DIE-BOUND pin may swap a counted unit (die_fit_fits); a change must show in the header
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
@@ -1307,7 +1317,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     fits = die_fit_fits(lanes / "DIE-FIT.tsv")
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
                  keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
-                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits)
+                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits,
+                 notreal=notreal_dbs(lanes / "NOTREAL-MASTER.tsv"))
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())

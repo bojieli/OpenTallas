@@ -519,6 +519,47 @@ def codex_lift_export_err(u, osha, lift=None):
     return ''
 
 
+NOTREAL_TSV = os.environ.get('OT_NOTREAL_MASTER_TSV', os.path.join(os.path.expanduser('~'), 'coord/lanes/NOTREAL-MASTER.tsv'))
+
+
+def notreal_err(u, hs):
+    """NOTREAL-GATE 12-22 (COORD, review of #768): the host probe read every exported file's own bytes (hash mode, third value = the OT_NOTREAL_* master
+    names in it).  -> None, or the mark text when ANY file of the unit (database, netlist, display files) holds such a master, or was not scanned
+    (fail closed).  Every die, every tier, counted or not: no exemption, no environment opt-out (export_gate.notreal_mark)."""
+    names = {}
+    for d, f in list(u.get('files') or ()) + list(u.get('display') or ()):
+        v = hs.get(os.path.join(d, f))
+        if not v or v[0] is None:
+            continue                       # unreadable files are handled by unreadable() / the display drop
+        if len(v) < 3 or not isinstance(v[2], list):
+            return EG.notreal_mark(None)
+        if v[2]:
+            names[f] = v[2]
+    return EG.notreal_mark(sorted({m for ms in names.values() for m in ms})) if names else None
+
+
+def notreal_refuse(L, u, hs, list_only=False, tsv=None, now=None):
+    """True = the unit is refused (ledger state err, one row in lanes/NOTREAL-MASTER.tsv for the tally's second line); False = clean"""
+    why = notreal_err(u, hs)
+    if not why:
+        return False
+    key = '%s:%s' % (u.get('host'), u.get('odb'))
+    odb = next((hs.get(os.path.join(d, f)) for d, f in u.get('files') or () if f == '6_final.odb'), None)
+    osha = odb[0] if odb else None
+    say('NOTREAL-GATE %s: %s; not exported' % (u.get('odb'), why))
+    if not list_only:
+        L['units'][key] = dict(state='err', err=why, odb_sha=osha, signoff=u.get('signoff'), at=time.time() if now is None else now,
+                               tries=3)               # tries 3: not retried until the database changes (a new database is a new key / sha)
+        path = tsv or NOTREAL_TSV
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'a') as fh:
+                fh.write('%s\t%s\t%s\t%s\t%s\n' % (time.strftime('%FT%TZ', time.gmtime()), u.get('host'), u.get('odb'), osha or '-', why.replace('\t', ' ')[:200]))
+        except OSError as e:
+            say('NOTREAL-GATE: could not append %s: %s' % (path, e))
+    return True
+
+
 def signed_drc_gate(u, osha, die, final_v_sha=None):
     """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
     database sha, real = 0, and no recorded netlist identity that differs from the exported database (export_gate.gate).  -> None or the mark
@@ -1132,14 +1173,17 @@ def checked_grt_layer(inp, odb, why=None):
         return no('config.mk / run_kit.sh differ from the compared run or are newer than its log')
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
+NR_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
 def sha(p, cache):
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
-    if k not in cache:
-        h = hashlib.sha256()
+    # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value)
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR"
+    if k not in cache or kn not in cache:
+        h = hashlib.sha256(); found = set(); tail = b""
         with open(p, "rb") as f:
-            for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
-        cache[k] = h.hexdigest()
-    return cache[k], st.st_size
+            for b in iter(lambda: f.read(1 << 22), b""):
+                h.update(b); w = tail + b; found.update(m.group(0).decode() for m in NR_RX.finditer(w)); tail = w[-160:]
+        cache[k] = h.hexdigest(); cache[kn] = sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+    return cache[k], st.st_size, cache[kn]
 if mode == "spool" and CODEX_LIFT_HUB:
     write_host_lift(CODEX_LIFT)      # EXPORT-NOW 12-15: the hook on this host sees the hub's Codex lift (refreshed with every spool read)
 if mode == "spool":
@@ -3514,6 +3558,10 @@ def drain(a):
         bad = unreadable(u['files'], hs)
         if bad:       # COUNT-11 12-03: one vanished file made the size sum raise TypeError and killed the whole drain
             say('hash %s: unreadable, unit left for the next run: %s' % (u['odb'], bad))
+            return
+        if notreal_refuse(L, u, hs, a.list_only):         # NOTREAL-GATE 12-22: placeholder masters in the bytes -> never exported, whatever the record says
+            if not a.list_only:
+                save_ledger(L)
             return
         shas = {f: hs[os.path.join(d, f)][0] for d, f in u['files']}
         u['bytes'] = sum(hs[os.path.join(d, f)][1] or 0 for d, f in u['files'])
