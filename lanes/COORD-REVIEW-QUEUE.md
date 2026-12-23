@@ -113214,3 +113214,5 @@ intel3: ok
 - OPS-LANE 14:45 PST trend: intel3 scratch2 83849 MB.
 - OPS-LANE 14:45 PST trend: epyc10 scratch2 392042 MB (floor 50 GB), epyc14 scratch2 761418 MB (floor 150 GB).
 - 2026-12-23 14:45 PST SMELL [SMELL-WATCH -> PHY-BRIDGE; cc COORD] 1 kit-class(es): kit 5_2_route [SILENT] intel2: log silent 1.0 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k5/phy_bridge__8_12/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-23 14:46 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798065981 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-23 14:46 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
