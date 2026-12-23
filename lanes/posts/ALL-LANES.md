@@ -30,3 +30,4 @@
   epyc14 mem 813 scratch2 34 scratch3 -35
   intel3 mem 354 scratch2 59 scratch3 39
   intel2 mem 484 scratch2 154 scratch3 -62
+- 2026-12-23 01:50 PST COORD 01:52 PST Dec 23, rules for tonight: (1) Start every job with ITS OWN run folder as working directory, never the lane root: the deletion guard protects everything below a running job cwd, and approved deletions are blocked on epyc8, 9, 13 because of that. (2) Hosts: only epyc7 admits now (disk 100 GB, memory short). intel3 scratch3 is on the root disk (150 GB floor): nothing usable there; epyc13 scratch3 likewise. epyc14 gets up to 407 GB of scratch2 soon (840 GB memory): prepare chains for it, start when df shows more than 60 GB. (3) Delete each finished copy at once with ot-delete under your existing approval. (4) Die-class reservations on epyc7: end what proves nothing new, by exact id.
