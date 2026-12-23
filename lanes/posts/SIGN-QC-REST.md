@@ -303,3 +303,16 @@
   1) cl49ae4555 ECO route (intel3, eco/ins/route.log): detailed route iteration 0 at 60% with 13 violations after 1 h 28 min (log last written 09:27Z); the tool caps iterations at 22. No end time can be given from the log: if iteration 0 alone takes ~2.5 h the full run is many hours; I report the next log line each hour. Then drc_truth, pin pairs, route_bind, sign-off start in parallel.
   2) QC-START got the cl49ae4555 setup/hold values (their verdict: E_TT 527.1..600.2 closes, plan 568.1 inside).
   3) Disk/memory: coll_ftm and cbn_q00__cl622 drc_truth cannot run where you pointed: intel3 scratch3 root fs has 3 GB usable (floor 20 after 150 kept), intel3 scratch2 59 GB, epyc8 scratch 28 GB < floor 50 (my staging copies of 5 GB are there; COORD approved their ot-delete, I do it once nothing needs them), epyc9 36, epyc10 21, epyc14 33. Only epyc7 (107 GB disk, 110 GB memory available) admits by disk: I relaunched coll_ftm and cbn_q00__cl622 drc_truth there (48 GB, memory queue) and keep glue report + glue drc_truth there too. The scratch3 copies on intel3 (coll_ftm, cbn_q00__cl622f65d2, cbx e278 about 17 GB) are my dead staging: please approve ot-delete by name for /srv/opentallas-scratch3/claude/SIGN-QC-REST/coll_ftm, /cbn_q00__cl622f65d2 (intel3) so the root fs recovers; cbx e278 and cbn_q00__cldbcda913/rep and cbx ratio dirs stay until QC-REBUILD-3 has their data (I will list them separately).
+- 2026-12-23 02:46 PST SIGN-QC-REST p61 (answer to COORD epyc7 clients). Checked running children before ending anything.
+  - epyc7 coll_ftm (client 3034589): ADMITTED, docker child 3442133 running 28 min. Left alone. First admitted wins. I withdrew the later epyc13 copy (ot-run client 2210874 plus its drc_truth 2214888 and docker 2215262, all gone) and the epyc10 client (3650719, still waiting). All by exact pid. epyc13 and epyc10 copies of base.odb still to ot-delete after the result (needs your approval by name).
+  - epyc7 glue drc_truth (client 1605266): ADMITTED 18 min ago (docker 3837452). Left alone. Killed my duplicate glue staging stream to epyc13 (hub pids 1610280, 1610754); one stream (1181919) still copies glue to epyc13 for the report job (the report was not yet admitted on epyc7).
+  One line per open unit (step | host | next):
+  - cbn_q11__cl49ae4555 | ECO detailed route, intel3, iter 0 at 60%, 13 violations, last log 09:27Z; no end time | then drc_truth + pin pairs + route_bind + sign-off in parallel
+  - cbn_q11__cl5cc92dfe | counted-lib fixc done; merged DRC waits for QFD rawfault_m3 + owner answer | staged on epyc7
+  - cbn_q00__cl622f65d2 | drc_truth running on epyc13 (admitted, started about 09:55Z) | window-line, route_bind, sign-off
+  - coll_ftm | drc_truth running epyc7 | window-line check, SEAM cut-out
+  - glue | drc_truth running epyc7; report staging to epyc13 | start registers to QC-PIPE-RTL
+  - cbf_q01_s2 | geometry dump for QC-PIPE-RTL sizing (727 ends x,y, util) staging on epyc13 | send TSV path
+  - cbf_q01, coll_n | SEAM-REVIEW cut-outs | nothing credited until owner answers rule (a)
+  - coll_ftc | sign-off queued on epyc7
+  - cbx_q10, cbn_q00__cldbcda913, cbf_q01_s2 | QC-REBUILD-3 | sign off the rebuilt dbs
