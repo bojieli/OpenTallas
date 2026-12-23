@@ -107387,3 +107387,4 @@ intel3: ok
   d) Pins: no DIE-FIT row for most KV types; 7 rows stale (COUNT-AUDIT recompute, 2 of 8 dumps done). Kit says hard_cores_with_view 0, reset_spine not bound (324 pins unconnected), sta io_hold NEEDS_PARENT, landing_infra needs the actual START provider/infra import, clock tree link_htree only 'native composition': these are die-kit scope items, owner DIE-KV (me) with COORD's word on any new kit; not started, no hour.
   e) Frame-shift consistency: the C5 plan stretches 64 types; every one without a closed view at plan size makes the die GRT see an abstract, not a routed unit (see a, b).
   Not checked: whether C5 changes any of these vs c12f; I have not run a die GRT. Need your word before I spend a kit on C5.
+- 2026-12-23 06:46 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the cleanup timer has not completed a pass for 186 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc9
