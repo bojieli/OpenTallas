@@ -110689,3 +110689,5 @@ intel3: ok
 - 2026-12-23 11:19 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=7.32 avg60=9.04; load 52.87
 - 2026-12-23 11:19 PST SIGN-QC-SLW: slw_st_a_v1__clfc5867a6__pvdf8e5ca4 hold ECO moved from epyc7 (waited >10 min, admits 15-17 GB < 50) to intel3 and is now RUNNING (admitted at once, started ~19:50Z, base sha dc021ef13ce5 checked; plan 14 ends x 1 HB4; setup-room pre-check skipped, final sign-off judges TT setup). epyc7 waiter cancelled by exact pid. QC-KRUN: no merged DRC on the counted db. Dir intel3 /srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_a_v1__clfc5867a6__pvdf8e5ca4 (eco/run1.log). Waiter set.
   c79c3773c4ec ECO db: drc_truth and pin sweep run on epyc9; merged DRC waits for memory there. clcc9d0155 ECO still routing on epyc14.
+- 2026-12-23 11:20 PST FLEET epyc8 disk 11:20 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 71 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 11:20 PST FLEET epyc14 scratch2 free 36 GB (< 150): fleet floor alarm
