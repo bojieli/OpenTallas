@@ -113312,3 +113312,9 @@ intel3: ok
   t10: A armb_t10 (epyc7) GRT 2nd pass it3 260,612 (-14%/it): hopeless, I end it by exact pid when t10X kit is through; B armb_t10B (epyc10) placement 3h20m; X t10X ea7ff661 (clean, no shift): kit RUNNING since 22:55Z via a chain on epyc8 with --host exact-sole (the localhost/self-ssh routes failed), inputs copied direct epyc8->epyc14 in one compressed stream (18 GB in 3 min; the hub relay was the slow part).
   kv512: d2a/d2c (epyc14) early placement; X kv512Vc 48f0621e (corrected): strict bind running epyc8; kit next.
   Total: every type has a running arm (A or B) except t5 (retry route from 22:49Z). Note the OT_GRT_ABORT default aborts any arm whose final GRT overflow >= 1000 (t5 hit it); my other A arms t3/t4 will stop the same way if they end above 1000; I will set abort off for those only on your word, as it makes the later DRT hopeless.
+- 2026-12-23 14:56 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:56Z (read-only watch; owner lane in column; no restart by me):
+  - 22:34Z epyc7 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t5/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | }
+  - 22:35Z epyc7 marker FAIL_route S81-DSDV-DEAD/b5/armb_t5/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 22:40Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3825645-31803 exit=137 oth-ubuntu-3824959-1798065630
+  - 22:43Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_kv512d2a/gen/dsdv_slice_kv512_C__t1 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.6799e+08 um = 5.91 x its converged minimum (limit 1.3; per netlist
+  - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-633419-26637 exit=137 oth-ubuntu-631764-1798065782
