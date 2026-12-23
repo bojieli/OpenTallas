@@ -100776,3 +100776,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 22:12 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 22:12 PST epyc13 canary 256 MB dsync: 5.360783364 s
 - 2026-12-22 22:13 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 22:13 PST DONE 22:13 hourly: 643 any / 498 current (+0 / +0 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-22 22:13 PST DIED [QC-MARKS-SLE] ot-run otrun-outgoing-giraffe-4103496 on outgoing-giraffe: rc=1 after 9661 s, ended 06:13:22, log /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_stm_v1__clbe630b9c/r1/v/drc_truth.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_stm_v1__clbe630b9c --mem 64 --threads 8 -- env OT_LANE=QC-MARKS-SLE pyt | class=RAIL-KILL cause=ot-run: BLOCKED 150 min: --disk 20 GB (default); epyc8: scratch disk /srv/opentallas-scratch has 0 GB free < f
