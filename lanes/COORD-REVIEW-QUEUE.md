@@ -112900,3 +112900,5 @@ intel3: ok
   3. DIE-QC2 root refusal: the exact-root line only appears in the workstation list when an agent shell command here mentions the bare path; at 14:14 no list has it.
 - 2026-12-23 14:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 22:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:390GB/oomkill+0/earlyoom+0 epyc10:216GB/oomkill+2/earlyoom+0 epyc13:248GB/oomkill+0/earlyoom+0 epyc14:235GB/oomkill+0/earlyoom+0 intel3:355GB/oomkill+0/earlyoom+0 epyc7:81GB/oomkill+2/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 461 admitted since change, 443 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
+- OPS-LANE 14:15 PST trend: epyc10 scratch2 128240 MB (floor 50 GB), epyc14 scratch2 694151 MB (floor 150 GB).
+- OPS-LANE 14:15 PST trend: intel3 scratch2 85368 MB.
