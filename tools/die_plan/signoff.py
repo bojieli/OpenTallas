@@ -327,15 +327,25 @@ def kit_stage(kit, environ=None):
 
 def refuse_not_timing_ready(kit, environ=None):
     """REPAIR-MODE 12-23: a FULL sign-off (stage 2 / 3) of a kit that carries the NOT_TIMING_READY marker has no repair behind it -> SystemExit naming
-    the marker.  Stage 1 (the stage-1 record, signoff.py stage1) and a kit without the marker are untouched."""
-    if not kit or kit_stage(kit, environ) == 1:
+    the marker.  The marker is looked for in the kit AND in its parent kit (kit_config root: an ECO folder below a marked kit is the same no-repair route),
+    and the stage is OT_STAGE, else the kit's own stage file, else the parent kit's stage file (an ECO folder carries none of its own).  Stage 1
+    (the stage-1 record, signoff.py stage1) and a kit without the marker are untouched."""
+    if not kit:
         return
     cfg, root = kit_config(kit)
-    for d in {Path(kit), Path(root)} if root else {Path(kit)}:
+    dirs = list(dict.fromkeys([Path(kit)] + ([Path(root)] if root else [])))
+    st = 1
+    for d in dirs:                                   # first of: OT_STAGE (kit_stage reads it first), the kit's stage file, the parent's stage file
+        st = kit_stage(d, environ)
+        if st != 1 or (d / "stage").is_file() or str((os.environ if environ is None else environ).get("OT_STAGE") or "").strip():
+            break
+    if st == 1:
+        return
+    for d in dirs:
         m = d / NOT_TIMING_READY_MARKER
         if m.is_file():
             raise SystemExit(f"signoff: kit {d} carries the {NOT_TIMING_READY_MARKER} marker (repair_mode stage1: 3_4 repair_design and the 5_1 incremental "
-                             f"repair were skipped; {m.read_text().strip()}): a stage {kit_stage(kit, environ)} sign-off is refused; "
+                             f"repair were skipped; {m.read_text().strip()}): a stage {st} sign-off is refused; "
                              "run stage 2 on a regenerated kit without repair_mode")
 
 
