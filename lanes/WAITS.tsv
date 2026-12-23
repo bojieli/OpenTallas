@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-15 17:05:27	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:grt	124	1807	yes	-
 2026-12-15 17:35:42	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:grt	124	1815	yes	-
 2026-12-15 18:05:51	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:grt	124	1809	yes	-
 2026-12-15 18:35:59	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:grt	124	1807	yes	-
@@ -2546,3 +2545,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-22 22:36:07	renewed-glider	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1817	yes	-
 2026-12-22 22:37:08	renewed-glider	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T6/kit/gen/svc_lo_dsdv_svc_rs__t6:cts	124	61	yes	-
 2026-12-23 00:56:17	loved-redfish	S81-DSDV-DEAD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DSDV-DEAD/dsdv_slice_c1x_C__t8_1222151507/gen/dsdv_slice_c1x_C__t8:cts	124	1809	yes	-
+2026-12-23 01:26:24	loved-redfish	S81-DSDV-DEAD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DSDV-DEAD/dsdv_slice_c1x_C__t8_1222151507/gen/dsdv_slice_c1x_C__t8:cts	124	1808	yes	-
+2026-12-23 01:29:26	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2b/kit/gen/svc_lo_dsdv_svc_rs__t2:cts	124	1808	yes	-
