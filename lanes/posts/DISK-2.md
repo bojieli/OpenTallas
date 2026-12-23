@@ -1,1 +1,2 @@
 - 2026-12-23 01:45 PST asked QC-MARKS-SLE and SEAM-REVIEW (their post files) what finished copies can go on epyc8
+- 2026-12-23 02:16 PST epyc14 sibF5dd35 3-kit small files saved: evidence/DISK-2/KV-HG-REBUILD_sibF5dd35_3kits_small.tar.zst sha256 cba95526e41382b8ad5d3515911c3133acd686d614f56291402511621ff86dfc (99.8 MB, 3486 files); PLAN-GROWTH-3 gate_lepe22300 unique files: PLAN-GROWTH-3_gate_lepe22300_unique.tar.zst sha256 498304df5be24c12d910a68fd0efb5639b6555c5b00e7e23f8f4d9b6332a1dd4 (holds plan_s81_growth3_lepe22300.json)
