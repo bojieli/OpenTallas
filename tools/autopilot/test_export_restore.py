@@ -28,6 +28,30 @@ class Restore(unittest.TestCase):
         self.assertEqual((len(done), fail, bad), (3, [], []))
         self.assertEqual(open(self.t + "/x/arch/elemA/xbase/6_final.odb", "rb").read(), b"ODBDATA")
 
+    def zst_odb(self, data=b"ODBDATA"):
+        import subprocess
+        p = self.root + "/s81/elemA/6_final.odb"
+        os.unlink(p)
+        open(p + ".zst", "wb").write(subprocess.run(["zstd", "-q", "-c"], input=data, capture_output=True).stdout)
+
+    def test_a_database_stored_as_zst_is_restored_by_its_plain_sha(self):
+        self.zst_odb()
+        (done, fail), bad = self.run_(["/x/arch/elemA/xbase/6_final.odb"])
+        self.assertEqual((len(done), fail, bad), (1, [], []))
+        self.assertEqual(open(self.t + "/x/arch/elemA/xbase/6_final.odb", "rb").read(), b"ODBDATA")
+
+    def test_a_zst_of_other_bytes_or_a_broken_zst_is_never_placed(self):
+        self.zst_odb(b"OTHER")                                  # decompresses fine, but the plain sha is not the record's
+        (done, fail), _ = self.run_(["/x/arch/elemA/xbase/6_final.odb"])
+        self.assertEqual(done, []); self.assertIn("does not match the signed record", fail[0][1])
+        open(self.root + "/s81/elemA/6_final.odb.zst", "wb").write(b"junk")
+        (done, fail), _ = self.run_(["/x/arch/elemA/xbase/6_final.odb"])
+        self.assertEqual(done, []); self.assertIn("broken", fail[0][1])
+        os.unlink(self.root + "/s81/elemA/6_final.odb.zst")      # neither name: the original fetch error, as before
+        (done, fail), _ = self.run_(["/x/arch/elemA/xbase/6_final.odb"])
+        self.assertEqual(done, []); self.assertIn("fetch failed", fail[0][1])
+        self.assertFalse(os.path.exists(self.t + "/x/arch/elemA/xbase/6_final.odb"))
+
     def test_a_corrupt_export_file_is_never_placed(self):
         def evil(s, d): open(d, "wb").write(b"CORRUPT")
         (done, fail), _ = self.run_(["/x/arch/elemA/xbase/6_final.odb"], evil)

@@ -2963,14 +2963,15 @@ def bytes_check(path, size, want, cache, now, reverify_s, deadline):
     (size equal, content differs) or pending (would need a hash after `deadline`).  The sha is cached per (path, inode, ctime_ns, size, mtime_ns): a
     file replaced in place or by rename, even with its size and mtime kept (cp -p, rsync -a), is hashed again.  An entry is reused for a window in
     [0.5, 1] x reverify_s fixed per key (staggered expiry); one hashed in the future is never reused.  Self-contained: shipped to AGIdock."""
-    import hashlib, os, stat, time
+    import hashlib, os, stat, subprocess, time
     try:
         st = os.lstat(path)
     except OSError:
         return ['missing', None]
     if not stat.S_ISREG(st.st_mode):
         return ['missing', None]
-    if st.st_size != int(size):
+    zst = path.endswith('.zst')       # DB-ZST: a stored <name>.zst counts for <name>: its DECOMPRESSED size and sha256 are compared (never the compressed bytes)
+    if not zst and st.st_size != int(size):
         return ['size', None]
     key = '%s|%d|%d|%d|%d' % (path, st.st_ino, st.st_ctime_ns, st.st_size, st.st_mtime_ns)
     win = reverify_s * (0.5 + 0.5 * int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) / 0xffffffff)
@@ -2979,10 +2980,19 @@ def bytes_check(path, size, want, cache, now, reverify_s, deadline):
         if time.time() > deadline:
             return ['pending', None]
         h = hashlib.sha256()
+        n = 0
         try:
-            with open(path, 'rb') as f:
-                for b in iter(lambda: f.read(8 << 20), b''):
+            if zst:
+                pr = subprocess.Popen(['zstd', '-dc', '--', path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                for b in iter(lambda: pr.stdout.read(8 << 20), b''):
                     h.update(b)
+                    n += len(b)
+                if pr.wait() != 0 or n != int(size):
+                    return ['sha', None]            # a broken or truncated .zst is a mismatch, never 'missing' and never ok
+            else:
+                with open(path, 'rb') as f:
+                    for b in iter(lambda: f.read(8 << 20), b''):
+                        h.update(b)
         except OSError:
             return ['missing', None]
         c = cache[key] = [h.hexdigest(), now]
@@ -3023,8 +3033,16 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
     cache = bytes_cache_load(cache_path)
     out = []
     for sha, size, hints in searches:
-        cands = by_size.get(int(size), [])
+        cands = list(by_size.get(int(size), []))
         hs = set(hints or ())
+        for h_ in sorted(hs):                  # DB-ZST: the INDEX db path, stored as <path>.zst (its size is the compressed one, so the size walk cannot find it)
+            if h_.endswith('.zst') or h_ + '.zst' in cands:
+                continue
+            try:
+                if stat.S_ISREG(os.lstat(h_ + '.zst').st_mode):
+                    cands.append(h_ + '.zst'); hs.add(h_ + '.zst')
+            except OSError:
+                pass
         cands = sorted(cands, key=lambda p: (p not in hs, sha[:10] not in p, p))
         res = [sha, 'none' if not cands else 'sha', None, None]
         for p in cands:
@@ -3937,9 +3955,13 @@ def archive_stream_receipt_ok(u, d):
     path = '%s/%s/%s/6_final.odb' % (AGI_ROOT, u['die'], u['unit'])
     if a.get('sha') != u.get('odb_sha') or a.get('path') != path or int(a.get('size') or -1) != int(u.get('odb_size') or -2):
         return False
-    r = subprocess.run(AGI + ['sha256sum -- %s && stat -c %%s -- %s' % (shlex.quote(path), shlex.quote(path))], capture_output=True, text=True, timeout=6 * 3600)
+    q = shlex.quote(path)
+    # DB-ZST: the plain file when it is there, else <path>.zst read through zstd -dc (sha256 and byte count of the DECOMPRESSED stream); a broken .zst fails the pipeline
+    cmd = ('if [ -f %s ]; then sha256sum -- %s && stat -c %%s -- %s; '
+           'elif [ -f %s.zst ]; then set -o pipefail; zstd -dc -- %s.zst | { sha256sum | cut -d" " -f1; } && zstd -dc -- %s.zst | wc -c; else exit 1; fi' % ((q,) * 3 + (q,) * 3))
+    r = subprocess.run(AGI + ['bash -c %s' % shlex.quote(cmd)], capture_output=True, text=True, timeout=6 * 3600)
     out = r.stdout.split()
-    return r.returncode == 0 and len(out) >= 3 and out[0] == u['odb_sha'] and int(out[-1]) == int(u['odb_size'])
+    return r.returncode == 0 and len(out) >= 2 and out[0] == u['odb_sha'] and int(out[-1]) == int(u['odb_size'])
 
 
 def send_receipts(hub, reports):

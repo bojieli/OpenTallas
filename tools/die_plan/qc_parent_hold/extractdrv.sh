@@ -6,7 +6,7 @@ LOG=/tmp/claude-1000/-home-ubuntu-OpenTallas/115f08c6-6829-4439-be2b-47b4783c550
 for u in "$@"; do
   d=$B/headodb/$u
   ssh -n -T epyc13 "mkdir -p $d"
-  ssh -n -T intel2 "ssh -n -o ConnectTimeout=60 -i ~/.ssh/agidock_ot ubuntu@155.103.253.53 'cat /archive/opentallas-signed-1114/s81_head/$u/6_final.odb'" | ssh -T epyc13 "cat > $d/6_final.odb"
+  ssh -n -T intel2 "ssh -n -o ConnectTimeout=60 -i ~/.ssh/agidock_ot ubuntu@155.103.253.53 'f=/archive/opentallas-signed-1114/s81_head/$u/6_final.odb; if [ -f \$f ]; then cat \$f; else zstd -dc \$f.zst; fi'" | ssh -T epyc13 "cat > $d/6_final.odb"
   sha=$(ssh -n -T epyc13 "sha256sum $d/6_final.odb | cut -d' ' -f1"); pre=${u##*__ax_}
   case "$sha" in $pre*) echo "ODB_OK $u $sha" >> $LOG;; *) echo "ODB_SHA_MISMATCH $u $sha" >> $LOG; continue;; esac
   ot-run --mem 64 --threads 8 --hosts epyc13 --dir $B -- /usr/bin/time -v python3 -I $B/tools/die_plan/die_sta.py extract --odb $d/6_final.odb --out $B/headext/$u --mem 48 > $S/ext_$u.log 2>&1
