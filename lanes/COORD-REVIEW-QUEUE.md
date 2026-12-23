@@ -112033,3 +112033,4 @@ intel3: ok
   epyc14 | 535 / 1007 | 28 | 36.87 / 96 | ? / ? | -
   intel3 | 146 / 1007 | 74 | 167.69 / 112 | ? / ? | -
   intel2 | 503 / 1007 | 64 | 63.52 / 112 | ? / ? | -
+- 2026-12-23 13:09 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
