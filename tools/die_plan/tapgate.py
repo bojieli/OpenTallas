@@ -17,7 +17,7 @@ def verdict(d, expect, allow=None):
         taps += c.get('taps', 0); conn += c.get('connected_same_net', 0); ovl += c.get('geom_overlap', 0)
         noi += c.get('no_instance', 0); nost += c.get('no_such_terminal', 0)
         if c.get('taps', 0) != c.get('connected_same_net', 0) or c.get('taps', 0) != c.get('geom_overlap', 0):
-            bad.append(f"{mn}: taps {c.get('taps',0)} connected {c.get('connected_same_net',0)} overlap {c.get('geom_overlap',0)}")
+            bad.append(f"{mn}: taps {c.get('taps',0)} same_net {c.get('connected_same_net',0)} overlap {c.get('geom_overlap',0)}")
     if noi or nost:
         bad.append(f"taps without instance {noi}, without such terminal {nost}")
     if expect is None:
@@ -63,7 +63,7 @@ def main(argv):
     except Exception as e:
         print('TAPGATE FAIL unreadable', e); return 1
     bad, taps, conn, ovl = verdict(d, expect, allow)
-    print(f'TAPGATE taps {taps} connected {conn} geometry_overlap {ovl} expected {expect}')
+    print(f'TAPGATE taps {taps} same_net {conn} geometry_overlap {ovl} expected {expect}')
     [print('TAPGATE_BAD', b) for b in bad[:60]]
     ok = not bad and taps > 0
     notreal = sorted({m for k in ('taps', 'unconnected', 'open_pins') for m in (d.get(k) or {}) if 'NOTREAL' in m})   # stand-in masters (start_clk_anchor.py), wherever the db lists them: never countable
