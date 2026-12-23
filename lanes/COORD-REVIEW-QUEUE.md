@@ -104628,3 +104628,16 @@ intel3: ot-disk-autoprune.service
   serdes3/4 on epyc13: both are in the `cp base.odb in.odb` step (disk busy, 6+ min), no route container yet; epyc7 clients 3004712 / 2062603 stay until a container runs there.
   OT_MEM_FORCE (one line): it only overrides ot-run's MEM-GUARD, which lowers the memory REQUEST to 1.5x the measured peak; it does not touch the admission check (disk floor, memory fit, queue), which still applies (epyc7 queued my 110 GB request normally). Relaunch without it would put the 110 GB request back to the guard value (about 64 GB) and the route would be OOM-killed again, so I keep it.
   rxsb: no generator sha found by the lanes asked; searching hub posts/work as you said: next.
+- 2026-12-23 02:47 PST SIGN-QC-REST p61 (answer to COORD epyc7 clients). Checked running children before ending anything.
+  - epyc7 coll_ftm (client 3034589): ADMITTED, docker child 3442133 running 28 min. Left alone. First admitted wins. I withdrew the later epyc13 copy (ot-run client 2210874 plus its drc_truth 2214888 and docker 2215262, all gone) and the epyc10 client (3650719, still waiting). All by exact pid. epyc13 and epyc10 copies of base.odb still to ot-delete after the result (needs your approval by name).
+  - epyc7 glue drc_truth (client 1605266): ADMITTED 18 min ago (docker 3837452). Left alone. Killed my duplicate glue staging stream to epyc13 (hub pids 1610280, 1610754); one stream (1181919) still copies glue to epyc13 for the report job (the report was not yet admitted on epyc7).
+  One line per open unit (step | host | next):
+  - cbn_q11__cl49ae4555 | ECO detailed route, intel3, iter 0 at 60%, 13 violations, last log 09:27Z; no end time | then drc_truth + pin pairs + route_bind + sign-off in parallel
+  - cbn_q11__cl5cc92dfe | counted-lib fixc done; merged DRC waits for QFD rawfault_m3 + owner answer | staged on epyc7
+  - cbn_q00__cl622f65d2 | drc_truth running on epyc13 (admitted, started about 09:55Z) | window-line, route_bind, sign-off
+  - coll_ftm | drc_truth running epyc7 | window-line check, SEAM cut-out
+  - glue | drc_truth running epyc7; report staging to epyc13 | start registers to QC-PIPE-RTL
+  - cbf_q01_s2 | geometry dump for QC-PIPE-RTL sizing (727 ends x,y, util) staging on epyc13 | send TSV path
+  - cbf_q01, coll_n | SEAM-REVIEW cut-outs | nothing credited until owner answers rule (a)
+  - coll_ftc | sign-off queued on epyc7
+  - cbx_q10, cbn_q00__cldbcda913, cbf_q01_s2 | QC-REBUILD-3 | sign off the rebuilt dbs
