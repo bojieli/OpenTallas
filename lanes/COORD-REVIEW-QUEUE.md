@@ -110713,3 +110713,5 @@ intel3: ok
   4) G0 candidates: B5sz baseline FAIL 402 errors; cand_t2 and cand_t4 also 402 (counts equal, no new errors by count); per-class comparison rerun in progress.
 - 2026-12-23 11:22 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:22Z: MemAvailable 304 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 3.5 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-23 11:23 PST DONE 11:22 hourly: 645 any / 495 current (+0 / -1 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 11:23 PST trend: epyc10 scratch2 152948 MB (floor 50 GB), epyc14 scratch2 36107 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-23 11:23 PST ALERT guard archived_dbs.txt push to epyc10: not installed: archived_dbs.txt.new is not this run's list (epoch 1798053406) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
