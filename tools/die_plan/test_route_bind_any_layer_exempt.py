@@ -208,3 +208,64 @@ def test_an_unreadable_table_gives_no_exemption_at_any_gap(chk):
     r = entry("net:VDD net:clk", layer="M5")
     e = chk.run(r, gaps={key(r): dict(spacing=24, rule_min=G.tech(TECH_WIDE, 1000)["layers"]["M5"]["rule_min"], gap=500.0, inst_on_net=True)})
     assert (e["drc"], e.get("markers_exempt", 0)) == (1, 0)
+
+
+# ---- test debt named by PR-REVIEW-2 on #784 (fb08a44c134f): five mutants that survived -------------------------------------------------------
+
+class FakeSide:
+    """just what route_geom.measure reads: tech, library, unit, and the routed DEF as lines"""
+    def __init__(self, T, layer, gap_x):
+        self.T, self.lib, self.dbu = T, {}, 1000
+        self.lines = ["SPECIALNETS 1 ;", "- VDD + USE POWER + ROUTED %s 36 ( 1000 0 ) ( 1000 1000 ) ;" % layer, "END SPECIALNETS",
+                      "NETS 1 ;", "- clk + USE CLOCK + ROUTED %s ( %d 0 ) ( %d 1000 ) ;" % (layer, gap_x, gap_x), "END NETS"]
+
+    def source(self):
+        return iter(self.lines)
+
+
+def marker_text(layer):
+    return "Metal Spacing | srcs: net:VDD net:clk | bbox = (1.018, 0.200) - (1.061, 0.220) on Layer %s" % layer
+
+
+@pytest.mark.parametrize("layer,expect", [("M3", 31), ("M4", 24)])
+def test_measure_delivers_rule_min_above_m2(layer, expect):
+    """if measure() stopped attaching rule_min the whole feature would silently turn off (hd_spn back to 2 markers)"""
+    T = G.tech(TECH_M3, 1000)
+    rec = G.measure(FakeSide(T, layer, 1070), [marker_text(layer)])[marker_text(layer)]
+    assert rec["rule_min"] == expect and rec["gap"] > 0 and rec["spacing"] == T["layers"][layer]["default"]
+
+
+def test_measure_leaves_rule_min_out_on_m1_and_m2():
+    T = G.tech(TECH_M3.replace("LAYER M3", "LAYER M2").replace("END M3", "END M2"), 1000)
+    rec = G.measure(FakeSide(T, "M2", 1070), [marker_text("M2")])[marker_text("M2")]
+    assert "rule_min" not in rec
+
+
+@pytest.mark.parametrize("layer", ["M2", "M14", "M20", "M0", "M30", "M1"])
+def test_only_m3_to_m13_take_the_any_layer_exemption(chk, layer):
+    """the layer regex is exact: M14 and above (a LEF that carries them) and M0 are not exempt at any gap; M1/M2 keep the old rule (spacing only)"""
+    r = entry("net:VDD net:clk", layer=layer)
+    e = chk.run(r, gaps={key(r): dict(spacing=18, rule_min=31, inst_on_net=True, gap=500.0)})
+    if layer in ("M1", "M2"):
+        assert e["drc"] == 0 and e["exempt_rule"] == RB.EXEMPT_RULE                           # the old rule, not the any-layer text
+    else:
+        assert e["drc"] == 1 and e.get("markers_exempt", 0) == 0
+
+
+@pytest.mark.parametrize("bad", ["31", True, float("nan"), -1, 0, None, [31]])
+def test_a_receipt_whose_rule_min_is_not_a_positive_number_is_refused(chk, bad):
+    r = entry("net:VDD net:clk", layer="M3")
+    e = chk.run(r, gaps={key(r): M3})
+    d = json.loads((chk.tmp / "base" / "route_binding.json").read_text())
+    d["entries"][-1]["measured"][0]["rule_min"] = bad
+    (chk.tmp / "base" / "route_binding.json").write_text(json.dumps(d))
+    why = RB.exempt_fault(d["entries"][-1], "")
+    assert why is not None
+    if bad != 0:                              # zero is a number: the type check passes it, exempt() re-derivation refuses it; everything else is stopped by the type check itself
+        assert "rule_min must be a finite nonnegative measurement" in why
+
+
+def test_the_width_in_a_table_row_is_not_a_spacing():
+    """WIDTH 0.9 0.04: the first number of a row is the wire width, not a spacing; rule_min stays 40 nm"""
+    tech = "LAYER M6\n  TYPE ROUTING ;\n WIDTH 0.032 ;\n SPACING 0.032 ;\n  SPACINGTABLE\n PARALLELRUNLENGTH 0.0\n WIDTH 0.0 0.032\n WIDTH 0.9 0.04 ;\nEND M6\n"
+    assert G.tech(tech, 1000)["layers"]["M6"]["rule_min"] == 40
