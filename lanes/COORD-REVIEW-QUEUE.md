@@ -99524,3 +99524,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:09 PST 15:05 hourly: signed any plan 641 | current 497 (was 641/497 at 14:05; +0/+0). Types signed: S81 71 + 45t HEAD 5 + 24t QC 69 + 102t KV 81 + 6t HBM 90 + 4t. Deferred head:1,kv:3,qc:13,s81:6, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 16:09 PST trend: epyc10 scratch2 140777 MB (floor 50 GB), epyc14 scratch2 127890 MB (floor 150 GB).
 - 2026-12-22 16:09 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 40 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 16:10 PST FLEET epyc14 scratch2 free 124 GB (< 150): fleet floor alarm
