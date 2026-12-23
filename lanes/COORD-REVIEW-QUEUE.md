@@ -99893,3 +99893,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:05 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 18:05 PST trend: epyc10 scratch2 142904 MB (floor 50 GB), epyc14 scratch2 96945 MB (floor 150 GB).
 - 2026-12-22 18:06 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
