@@ -2074,6 +2074,11 @@ def kit_live_cmd(owner):
             "[ $live = 1 ] && echo KW_LIVE || echo KW_DEAD") % (pid, pid, sd, sd, sd)
 
 
+def kit_owner_dead(rc, txt):
+    """True only when the owner's host ANSWERED (rc 0) that the owner is dead; live, garbage, or an ssh failure is 'not free'"""
+    return rc == 0 and "KW_DEAD" in (txt or "") and "KW_LIVE" not in (txt or "")
+
+
 def kit_takeover_cmd(W, expected, claim):
     """stale claim -> ours, under flock, only if the owner file still reads `expected` (two takers: one wins, the other prints KW_LOST); rename, then exclusive re-create"""
     c, lock = shlex.quote(f"{W}/{KIT_CLAIM}"), shlex.quote(f"{W}/.kit_claim.lock")
@@ -15013,7 +15018,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             argv = ["bash", "-c", cmd] if info["host"] in (hub, "localhost") and on_hub else \
                 ["ssh", "-n", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", info["host"], cmd]
             lrc, ltxt = run(f"{stage}_live", argv, idempotent=True)
-            if lrc != 0 or "KW_DEAD" not in ltxt:           # live, or the owner's host cannot be asked: the kit is NOT free
+            if not kit_owner_dead(lrc, ltxt):           # live, or the owner's host cannot be asked: the kit is NOT free
                 why = f"kit path is claimed by {info['spec_dir']} on {info['host']} (pid {info['pid']}): " + ("controller / place unit live" if "KW_LIVE" in ltxt else "owner liveness unknown")
                 print(f"KW_KIT_PATH_IN_USE {W}: {why}", flush=True)
                 return fail(stage, f"KW_KIT_PATH_IN_USE {why}")
