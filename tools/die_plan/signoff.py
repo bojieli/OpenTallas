@@ -1772,7 +1772,7 @@ def stack14_session(text, kit, od):
 
 def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FANOUT_MAX, odb="6_final.odb",
                 ff_vclk="sdc", ff_bound_ps=None, hold_in_min=None, hold_out_min=None, hold_in_min_ports=None, core_taps_ff=False, hold_out_min_ports=None,
-                ft_decl=None, tap_window=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
+                ft_decl=None, tap_window=None, hold_out_applied=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
                 fwd_ring_min=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0,
                 static_straps=(), tt_vclk="sdc", native_pad_inputs=(), hard_ins=None, allow_empty=None):
     """tt_vclk: 'rebind' = the TT session alone rebinds the IO vclk to its routed pin-register mean (hard_core_latency
@@ -1790,9 +1790,14 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
     'nominal' sets the OWNER 12.24b/c (setup) uncertainty in-session after read_sdc (unc_policy_tcl); 'legacy' = SDC as written."""
     hin = -float(ins_tol) if hold_in_min is None else float(hold_in_min)
     hout = 0.0 if hold_out_min is None else float(hold_out_min)
-    if hout > 0:
-        raise ValueError(f"hold overlay: min output delay {hout:g} > 0 waives the sender hold check")
-    hout += float(tap_window or 0.0)
+    if hold_out_applied is not None:
+        # kitless record overlay (OUTMIN 12-23): the archived record's session applied this min output delay (contract + tap window, split unknown):
+        # apply exactly that, the window is already in it
+        hout = float(hold_out_applied)
+    else:
+        if hout > 0:
+            raise ValueError(f"hold overlay: min output delay {hout:g} > 0 waives the sender hold check")
+        hout += float(tap_window or 0.0)
     if spef:
         par, src = "read_spef /base/6_final.spef", "spef"
     else:
@@ -2654,6 +2659,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                                                 hold_in_min_ports=lctx.get("hold_in_min_ports_ps"), core_taps_ff=core_overlay,
                                                 hold_out_min_ports=lctx.get("hold_out_min_ports_ps"),
                                                 tap_window=lctx.get("tap_window_ps"),
+                                                hold_out_applied=lctx.get("hold_out_min_applied_ps"),
                                                 droop=droop if corner == "tt" else None,
                                                 pair_targets=ptf is not None,
                                                 fwd_ring=fwd_ring_inputs(Path(disc["sdc"]).read_text()),
@@ -3790,6 +3796,11 @@ def run_sdc_lint(disc, ports, margin_policy=None):
     if disc.get("sdc_lint_ctx"):
         ctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
         mode = "kit sdc_lint.json"
+        for k_ in ("seam_hold_source", "hold_out_min_source", "kit_context_source", "fwd_ring_source"):
+            if ctx.get(k_):
+                mode += f"; {k_}: {ctx[k_]}"
+        if ctx.get("kit_context_absent"):
+            mode += f"; NOTE plan-context keys absent, their checks are SKIPPED: {', '.join(ctx['kit_context_absent'])}"
         ips = ctx.get("insertion_ps_source")
         if ips not in (None, "record"):                  # kitless: the TT insertion was read from the SDC itself
             mode += f"; insertion_ps_source {ips}: TT latency check NOT INDEPENDENT (proof = the control on the counted database)"

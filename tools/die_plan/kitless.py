@@ -395,13 +395,20 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
             pin = plan_in_min(plan, unit)
             if pin is not None and abs(pin[0] - h[0]) > 1e-6:
                 raise KitlessError("archived record applied in_min %g but the die plan %s declares in_min %g (%s): refusing" % (h[0], plan, pin[0], pin[1]))
-            out["hold_in_min_ps"], out["hold_out_min_ps"], out["hold_out_min_applied_ps"] = h[0], 0.0, h[1]
-            out["seam_hold_ps"] = round(-h[0], 6)
+            declared = plan_seam(plan, unit)
+            out_c, seam = 0.0, round(-h[0], 6)
+            if declared is not None:          # the plan's own halves: contract out_min = -(seam + in_min) = -sender (the plan forbids a negative sender, and in_min was checked equal above)
+                out_c, seam = round(-declared[0] - h[0], 6), declared[0]
+            out["hold_in_min_ps"], out["hold_out_min_ps"], out["hold_out_min_applied_ps"] = h[0], out_c, h[1]
+            out["seam_hold_ps"] = seam
             out["hold_out_min_source"] = out["seam_hold_source"] = (
-                "record overlay, out_min split unknown (applied in_min %g out_min %g; seam = -in_min)%s" % (
-                    h[0], h[1], "; in_min equal to the plan's" if pin is not None else "; NOT cross-checked: no --plan given"))
+                "record overlay, out_min split unknown (applied in_min %g out_min %g; seam %g ps %s)%s" % (
+                    h[0], h[1], seam, "= -in_min" if declared is None else "= the plan's, contract out_min %g" % out_c,
+                    ("; in_min equal to the plan's" if pin is not None else "; NOT cross-checked: no --plan given")
+                    + ("; DIFFERENCE: seam from the record's in_min alone would be %g ps, the plan declares %g ps" % (-h[0], declared[0])
+                       if declared is not None and abs(declared[0] + h[0]) > 1e-6 else "")))
             check_lint_keeps_hold(rec, out)
-            return out
+            return finish_plan_context(out, plan, unit, h)
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
         # SEAM-HOLD (TOOLFIX 12-23, COORD): the lint compares the contract's sender + receiver halves with seam_hold_ps; without the key the check reported
         # 'seam None ps' on every kitless lint.  Both halves come from the RECORD's overlay (never from the SDC under test: the lint still compares the
@@ -416,9 +423,16 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", pl
         out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
                                    if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
+    return finish_plan_context(out, plan, unit, h)
+
+
+def finish_plan_context(out, plan, unit, h):
     ctx = plan_kit_context(plan, unit)
     if ctx:
         out.update(ctx)
+    absent = [k for k in PLAN_CONTEXT_KEYS if k not in out]
+    if absent and (ctx or h is not None):
+        out["kit_context_absent"] = absent          # the plan-derived checks of sdc_lint run only for a key that is present: say which are not
     return out
 
 

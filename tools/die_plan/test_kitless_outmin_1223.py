@@ -132,3 +132,49 @@ def test_the_lint_with_the_plan_context_checks_what_it_skipped():
     if floor is not None:
         bad = dict(ctx, io_floor_ps={floor: full["io_floor_ps"][floor] + 100000.0})
         assert any("relaxation" in e for e in _errs(txt, bad))                         # the IO budget check is armed by the context key
+
+
+# ---- PR-REVIEW / COORD on #919 -------------------------------------------------------------------------------------------------------------
+def test_the_signoff_session_times_with_the_applied_out_min():
+    import signoff
+    c = K.synth_sdc_lint(rec(-90.0, 50.0))
+    t = signoff.session_tcl("tt", [], True, hold_in_min=c["hold_in_min_ps"], hold_out_min=c["hold_out_min_ps"], hold_out_applied=c["hold_out_min_applied_ps"])
+    assert "out_min 50" in t and "out_min 0" not in t
+    t2 = signoff.session_tcl("tt", [], True, hold_in_min=-90.0, hold_out_min=0.0, tap_window=50.0)          # the window of a plan context is NOT added twice
+    assert "out_min 50" in t2
+    t3 = signoff.session_tcl("tt", [], True, hold_in_min=-90.0, hold_out_min=0.0, tap_window=50.0, hold_out_applied=50.0)
+    assert "out_min 50" in t3 and "out_min 100" not in t3
+    with pytest.raises(ValueError):
+        signoff.session_tcl("tt", [], True, hold_in_min=-90.0, hold_out_min=10.0)                           # the old waiver guard stays for a plain context
+
+
+def test_the_session_reads_the_applied_key_from_the_context_file():
+    import inspect
+    import signoff
+    assert 'hold_out_applied=lctx.get("hold_out_min_applied_ps")' in inspect.getsource(signoff).replace("\n", " ").replace("  ", " ") or \
+        "hold_out_min_applied_ps" in inspect.getsource(signoff.run_signoff if hasattr(signoff, "run_signoff") else signoff)
+
+
+def test_a_plan_with_sender_20_and_seam_110_is_a_reported_difference(tmp_path):
+    sh = {"seam_hold": {"sender_ps": 20.0, "seam_ps": 110.0}}
+    c = K.synth_sdc_lint(rec(-90.0, 50.0), plan=plan_file(tmp_path, sh), unit="u")
+    assert c["seam_hold_ps"] == 110.0 and c["hold_out_min_ps"] == -20.0 and c["hold_out_min_applied_ps"] == 50.0
+    assert "DIFFERENCE" in c["seam_hold_source"] and "110" in c["seam_hold_source"] and "90" in c["seam_hold_source"]
+    ok = K.synth_sdc_lint(rec(-90.0, 50.0), plan=plan_file(tmp_path, {"seam_hold": {"sender_ps": 0.0, "seam_ps": 90.0}}), unit="u")
+    assert "DIFFERENCE" not in ok["seam_hold_source"]
+    with pytest.raises(K.KitlessError, match="declares in_min"):                       # plan seam below -in_min: its in_min differs from the record's
+        K.synth_sdc_lint(rec(-90.0, 50.0), plan=plan_file(tmp_path, {"seam_hold": {"sender_ps": 0.0, "seam_ps": 60.0}}), unit="u")
+
+
+def test_the_signoff_lint_line_names_the_sources_and_the_absent_fields(tmp_path):
+    import signoff
+    c = K.synth_sdc_lint(rec(-90.0, 50.0))
+    assert c["kit_context_absent"] and "io_floor_ps" in c["kit_context_absent"] and "tap_window_ps" in c["kit_context_absent"]
+    txt, _ = tiny_kit()
+    d = tmp_path / "ctx.json"
+    d.write_text(json.dumps(dict(c)))
+    s = tmp_path / "c.sdc"
+    s.write_text(txt)
+    res = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})
+    assert "out_min split unknown" in res["mode"] and "plan-context keys absent" in res["mode"] and "io_floor_ps" in res["mode"]
+
