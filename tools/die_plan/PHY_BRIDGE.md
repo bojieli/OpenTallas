@@ -76,6 +76,7 @@ while the controller's landing FIFO drains every cycle. A change that lets it st
 4. Order, width and layers are those of the port; both pin windows lie on the bridge's faces; one site per bit.
 5. Each lane with its bridge stays inside the depth the transport gate has run (`--proven-depth`, 31).
 6. Reset is held for more cycles than the deepest lane (`reset_min_cycles` in the rows).
+7. Seam (rows made with `--stagger GAP`): the sheared ribbons of two ports that flow in opposite directions are not closer than 20 um in a staggered bridge, and a moved pair is at least 0.9 x GAP apart. The stagger moves the internal stations of the left ribbon of a seam west and of the right one east by GAP/2/(1+|along|/across), and across by the same amount the other way, so every end hop keeps its Manhattan length, the station count is unchanged and `--stagger 0` gives the first release's rows bit for bit. Why: ft3 | ft4 of `phy_br_8_12` touch at x = 2358.7 um and their station-2 hop buffers piled into one 12 x 15 um box (global route overflow 466, 1855 detailed-route markers).
 
 `tools/die_plan/test_phy_bridge.py` breaks each rule in good rows and expects its message.
 
