@@ -104363,3 +104363,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-23 02:24 PST 12-23 (1) w525: fresh read of the archive file qwen_kvsys/kq_kv_cland_w525_ns_4e51a_synth0__ax_8ac7be0c54/6_final.odb = sha256 8ac7be0c542833cd...7431 (full match). INDEX line 2806 already carries MY SIGNED record caee160d47a07a0e8ed49727f4bf2fdd358382b920e08f4eff9bb4e2d319419d for that db (so the first final sign-off was exported by a scan although I ran it with OT_AUTO_EXPORT=0); COUNT-AUDIT: ledgers key on unit name, need record sha + drc_truth json + signoff.json path: sent (hub evidence/SIGN-KV/w525/signoff_final_caee160d47a0.json, drc_truth_acc_8ac7be0c5428.json); no new INDEX row, no db copy. My dry re-run (intel2, record c958060b..., spool redirected) reproduces SIGNED 160.9/3.3 and spool row die qwen_kvsys element kv_cland_w525_ns_4e51a kind core, 36 MB, NOT queued for real. (2) e6: dry run still running (intel2); I queue the real export only after it reproduces SIGNED 27.59/1.97; e6 record 0dcabe26e940d07583ddff0bd9b5a49bbf0583ae68d620d7774d31da51d9539a is NOT in INDEX (grep). (4) ahub correction: step D drc_truth json says tool_sha256 61cc00834b7b (rt c3760c3e0fba) = the accepted tool already; real 0 of 69 on 29a1b2c65c89; my earlier sentence that it was not 61cc was wrong. Runtime now: intel2 rt/current 4376fb79761c drc_truth.py 61cc00834b7b. Step E still running. (5) e2/w781 cases (5 lines each): hub evidence/SIGN-KV/CASE-E2-W781.txt; key point: e2 target db has NO signed record at all (routed-only), w781 target record exists (160.53/-27.74) but no original constraint anywhere.
 - 2026-12-23 02:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l1__cl5ea486db signed but not counted for 2.8 h: missing gate merged-GDS DRC (retired record sle_su_l1__cl5ea486db: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 02:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/dsfd_su_t_rxsb signed but not counted for 2.0 h: missing gate flow tag (record has no src_commit / flow_tag) (intel1:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsfd_su_t_rxsb_c/signoff/signoff.json SIGNED-NO-TAG | epyc8:/srv/opentallas-scratch2/claude/ds85-ch); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 71G; epyc14100% 47G; epyc9100% 38G; epyc10100% 47G; epyc7100% 74G; intel3 99% 57G;
+- 2026-12-23 02:25 PST #852 head 3707d5fa2b44 main 4376fb79761c merge 4c41f828c7cd: MERGE. hub rsync 3.4.1: green with --chmod=Du+w (5 pass), red without (2 fail: new sibling-dir test mkdir stack14 Permission denied rc 23, plus mode-string test), green restored. old main test stayed green without the line.
+# UNIT-FAIL 2026-12-23 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: runitem-kwide-sysc7b.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
