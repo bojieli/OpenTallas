@@ -7908,6 +7908,14 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
+def _closed_view_key(view_bytes, module, smod_tn, sc, iw_tn, low_tn, landing_infra, merge_nm, bmf, clock_pins):
+    """cache key of one type's closed-view abstract: every input by CONTENT, and the --block-metal-m3-residue switch (an abstract made with it must never be served
+    to a run without it: it would pass the gate's M3 check with no sign in the record; COORD / PR-REVIEW on #988)"""
+    return _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), module, smod_tn, sorted(sc), iw_tn, low_tn,
+                    landing_infra, merge_nm, hashlib.sha256(Path(bmf).read_bytes()).hexdigest() if bmf else None, clock_pins,
+                    BM_M3_RESIDUE)
+
+
 def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infra, block_metal, merge_nm, ab):
     """the closed-view abstract of one type (--abstract-cache: by content of the view, windows, landing pins, block-metal map).
     Writes out/abstracts/<smod>.lef, fills ab[tn]; -> (raw text before block metal, cache hit)"""
@@ -7918,9 +7926,8 @@ def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infr
         _w[bus] = max(_w.get(bus, 0), bit + 1)
     _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
     _bmf = BM_find_map_safe(block_metal, tn)
-    _k1 = _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), t["module"], smod_tn, sorted(_sc), iw_tn, low_tn,
-                   landing_infra, merge_nm, hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None,
-                   sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
+    _k1 = _closed_view_key(view_bytes, t["module"], smod_tn, _sc, iw_tn, low_tn, landing_infra, merge_nm, _bmf,
+                           sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
     _hit = _abs_cache_get("view", _k1)
     if _hit:
         (out / "abstracts" / f"{smod_tn}.lef").write_bytes(_hit["final.lef"])
