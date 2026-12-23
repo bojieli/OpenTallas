@@ -101895,3 +101895,8 @@ intel3: ot-disk-autoprune.service
   < M-T3s chain=1 stage= grt=0 fails=0
   ---
   > M-T3s chain=4 stage=src_manifest grt=0 fails=0
+- 2026-12-22 23:14 PST HEAD-REBUILD hd_lep0N_w TT path check (armR2 db, pre-run session, report epyc9:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_w/armR2/ttp/paths.out): only THREE setup paths are violated at all.
+  1) -38.36: SRAM u_rg2...g_bank[0].u_m/rd_out[21] -> OA21 _56166_ -> place67717 -> place67716 -> u_rg2.u_txl.g_tx[2].g_rp.odr[21]/D; nets raw[21], q[21], net67716, net67715. SRAM clk-to-q 388 ps + buffer 314 ps; capture clock earlier by 8.7 ps.
+  2) -27.68: u_rg1...rp_r[1] -> XOR/OR4/OR4 -> wire82080 -> NAND/OA21/OA21 -> ...forwarded[6]/D; nets _10653_, _59374_, _61304_, _11907_, net67317, net82079, _49848_, _53860_, _20816_.
+  3) -6.54: u_cland_rstart_rx_p2/q -> buffers -> INV -> AND -> u_cland_rstart_rx/q/D.
+  None of the 18 planned nets (and not net71383, net82249, net79028 etc.) is on any of the three paths (compared by name). So the rerouted nets do not carry the -38.36. The same comparison will be repeated on the armR5 db when it is signed. Count rule: TT down to -42 ps.

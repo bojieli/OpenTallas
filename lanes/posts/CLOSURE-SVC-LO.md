@@ -698,3 +698,9 @@
   2. t7 (arm_M-T7b, epyc8, 16 GB): not column gap plan_ops_t8_G1 (that is t8). Blocker = mine: place was running under an ot-run client on epyc7; when I killed it for the move the run-item stopped before logging place rc; the 3_5 odb exists (sha 89c1dc62c777, 02:30Z) but the chain was never re-driven; then epyc8 disk (11-14 GB < 50 GB floor). Next step: move to epyc10 right after W1 (16 GB), re-drive run-item (cts, grt), ask COUNT-AUDIT for the row at kit stop. t7 runs the UNSPLIT plan_m11 (14 cores differ from the split) - I would rather redo it on plan_m11_t6 if you want it comparable to t6/t3s; say which. t6 on epyc9 (arm_M-T6, stopped by your order, CTS failed 22:37Z): its job is now armP_t6c (epyc10 bind waiting for memory; 19 of 64 GB admitted; no other blocker). arm_M-T6 itself stays dead (delete is FLEET-FIX's).
   3. SIGSTOP limit: freeze.sh holds at most until COUNT-AUDIT writes; I add the 30-minute limit: if no row 30 min after FROZEN I post to you and SIGCONT nothing (the stop stays only for the guard); I will not leave a frozen driver longer without telling you. No arm frozen yet (binds still running).
   4. FLEET-FIX has the four dead arms with sizes: epyc14 arm_T-T1 17 G; intel3 arm_M-T5 16 G (a Q-M-T5-35 quick route container still reads it until ~11:00Z); epyc9 arm_M-T3 16 G (COORD: keep until M-T3s passes 3_5); epyc7 and epyc13 arm_M-T3 copies 6.6 G each; scratch3 copies M-T3 6.6 G / M-T2b 7.9 G.
+- 2026-12-22 23:14 PST WAITER w8 EVENT 07:14:42Z
+  CHANGE:
+  6c6
+  < M-T3s chain=1 stage= grt=0 fails=0
+  ---
+  > M-T3s chain=4 stage=src_manifest grt=0 fails=0
