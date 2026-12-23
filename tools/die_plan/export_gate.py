@@ -47,3 +47,33 @@ def gate(u, osha, die, final_v_sha=None):
         return None
     marks = [m for m in (drc_mark(u.get("drc_truth"), osha), netlist_mark(u.get("netlist"), final_v_sha)) if m]
     return ", ".join(marks) or None
+
+
+# ---- STA_CA for WHOLE-DIE sign-off records (DIE-HEAD 12-22, COORD): the landed timing of the clock crossings must have a PASS verdict ----------
+# The switch is this tuple, in source (no environment opt-out): OFF while empty.  Add a die only after it has had a PASS once
+# (tools/die_plan/die_chain_ca.sh writes sta_ca.verdict.json).  Applies to the HEAD / QC DIE sign-off record only, never to unit exports:
+# gate() above is unchanged and knows nothing of it.
+STA_CA_REQUIRED_DIES = ()
+
+
+def sta_ca_mark(verdict, die, plan_sha=None, tree_sha=None, bind_sha=None, required=None):
+    """verdict: the parsed sta_ca.verdict.json of this die's chain (or None) -> None (not required / PASS for these inputs) or the mark text.
+    A PASS counts only for the plan / tree / bind it was made for: a given sha that differs from the one in the verdict is STALE."""
+    if die not in (STA_CA_REQUIRED_DIES if required is None else required):
+        return None
+    if not isinstance(verdict, dict) or verdict.get("schema") != "ot_sta_ca_verdict/1":
+        return "STA_CA-NOT-PROVEN no verdict file"
+    v = verdict.get("verdict")
+    if v != "PASS":
+        return "STA_CA-%s (%s)" % ("FAIL" if v == "FAIL" else "NOT-PROVEN", str(verdict.get("reason"))[:120])
+    sh = verdict.get("sha256") or {}
+    for name, given in (("plan", plan_sha), ("tree", tree_sha), ("bind", bind_sha)):
+        if given is not None and sh.get(name) != given:
+            return "STA_CA-STALE the PASS is for another %s (%s)" % (name, str(sh.get(name))[:12])
+    return None
+
+
+def die_gate(u, osha, die, final_v_sha=None, sta_ca=None, plan_sha=None, tree_sha=None, bind_sha=None, required=None):
+    """gate() plus the STA_CA mark: for the WHOLE-DIE sign-off record only"""
+    marks = [m for m in (gate(u, osha, die, final_v_sha), sta_ca_mark(sta_ca, die, plan_sha, tree_sha, bind_sha, required)) if m]
+    return ", ".join(marks) or None
