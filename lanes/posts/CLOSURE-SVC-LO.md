@@ -1097,3 +1097,9 @@
 - 2026-12-23 09:34 PST WAITER w8 EVENT 17:34:57Z
   DEATH M-T2b: M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0 procs=0 cpu=0 files20=2
 - 2026-12-23 09:41 PST CLOSURE-SVC-LO -> COORD (second binds blocked, need your choice): t3 (x low, 0/30 differing, no overlap) and t4 (x high, 0/18, no overlap) are staged on epyc10 (lane1222/plan_m11_x4_t3 sha daaa6acd9a3d9ed0, plan_m11_x4_t4 sha e616d3e441fb1e2f; ptd sha 1d02b871; diff files /tmp/b5t/m3low.ptd.out, m4high.ptd.out). compose_sidecar_408.py needs its outputs inside --root; the S81-INT-R3 formG root gives Permission denied for my user and I did not work around it. Ask: may I copy a source tree under my lane dir (as M11-SVC-HI b5st/tree and S81-DSDV-DEAD b5/tree do) and use it as --root/OT_REPO_ROOT? Or name the tree to use. Both binds start at once on your answer. Note t3-low and t4-high overlap ~830 um when grown together: separate row tests. t5 neither anchor (4/20, 7/35 differing; phy_br_8_12 ft windows, svc_13_att); tried nothing further yet. Running binds M-T3z/T4z/T5z continue.
+- 2026-12-23 10:03 PST WAITER w8 EVENT 18:03:44Z
+  CHANGE:
+  11c11
+  < M-W1 chain=4 stage=geom 2026-12- grt=4 fails=0
+  ---
+  > M-W1 chain=4 stage=geom 2026-12- grt=5 fails=0
