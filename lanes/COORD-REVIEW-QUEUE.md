@@ -112302,3 +112302,4 @@ intel3: ok
   3. Old rt trees on intel2: claude/rt is 134.6 GB with 220 tree directories (+ manifests); `current` -> 716f8e39f69a. That is the largest single prune target on the host; TOOLFIX prunes (I give no list).
   4. Waiter table now says "intel2: NO NEW FOLDERS until 100 GB". The HEAD/QC owners already acted on epyc8/epyc13/epyc10 resubmits; SIGN-QC-REST's coll_ftc goes to epyc10 at --mem 84. CORRECTION of mine: "measured sign-off peak 40" came from my generic table; ot-run's class peak is 67 GB (suggests 84): use 84. Same warning to everyone: do not use my class numbers.
   5. epyc10: nine folders gone (65 GB). clean907 + c907_hl: owners released both; ot-delete is running on them now (epyc10 83 GB free).
+- 2026-12-23 13:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 94 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
