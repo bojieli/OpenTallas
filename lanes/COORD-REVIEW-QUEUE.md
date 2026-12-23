@@ -107146,3 +107146,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 06:25 PST trend: epyc10 scratch2 250780 MB (floor 50 GB), epyc14 scratch2 348035 MB (floor 150 GB).
+- 2026-12-23 06:25 PST DIED [QC-DRC-CLASS] ot-run oth-ubuntu-1970331-1798035109 on renewed-glider: rc=1 after 827 s, ended 14:25:32 env=wave+0, log /srv/opentallas-scratch2/claude/QC-DRC-CLASS/cft_so/so_c.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-DRC-CLASS/cft_so --mem 90 --threads 16 -- env OT_AUTO_EXPORT=0 python3 -I /srv/openta | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_c.log: - hold_ff: NOT RUN | evidence=./so_c.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so_c.log: SIGNOFF WARN route: route binding not established (no route c
