@@ -1,0 +1,1 @@
+- 2026-12-23 01:45 PST asked QC-MARKS-SLE and SEAM-REVIEW (their post files) what finished copies can go on epyc8
