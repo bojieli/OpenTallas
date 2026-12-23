@@ -12,7 +12,9 @@
  "files": [
   "physical/qwen_missing_phy/nface_tall_1017/ot_qfd_serdes_112g_x12_phy_s597/ot_qfd_serdes_112g_x12_phy_s597_bb.v",
   "physical/qwen_missing_phy/nface_tall_g5_lclk_1020/ot_qfd_ucie_x64_phy/ot_qfd_ucie_x64_phy_bb.v",
-  "physical/qwen_kv_die_phy/ot_qkvd_ucie_x64_phy/ot_qkvd_ucie_x64_phy_model.sv"
+  "physical/qwen_kv_die_phy/ot_qkvd_ucie_x64_phy/ot_qkvd_ucie_x64_phy_model.sv",
+  "physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_core.sv",
+  "physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_wrapped.sv"
  ],
  "prefer": [
   "rtl/qwen_dv/headprep13/corepub39/qfd_tt_ctlm_dv_hp13_rrloc_native32_f5_cpub39_1.sv",
@@ -23,7 +25,9 @@
   "physical/asap7_memory_macros",
   "rtl/qwen_dv/s5/s8/qfd_dv_s8_rp1.sv",
   "rtl/qwen_dv/s5/s8/qfd_dv_s8_fdn_arf1.sv",
-  "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv"
+  "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+  "physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_core.sv",
+  "physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_wrapped.sv"
  ],
  "defines": [
   "OT_QFD_UP4_CK_ENTRIES",

@@ -23,7 +23,7 @@ OT_PLAN_ROOT=<tree>/physical/die_plan/qwen_compute python3 tools/die_plan/bind.p
 `OT_PLAN_ROOT` must point at the tree whose `plan_of_record/` holds `feed_s4q9m.json` and `regions_s29.json`, else CLOCK_LANDING reports "count frame files not found".
 
 ## RTL
-`DQ_COPIES` (default 0 = unchanged netlist, `if (DQ_COPIES != 0)` generate) is already in `rtl/qwen_split/qfd_sys_face_lctx3_{core,wrapped}.sv` on main (12-22). Only glue sets it (leaf_params DQ_COPIES=1). The counted glue RTL (hash `945f05288362`, `98edbd3c3f45`) is the cc_fork3 form; it differs from main in two unrelated places: an extra output `f16_auth` (core + wrapped) and main's `(* keep *)` on `tcyc_inc`. Those files are therefore NOT included here.
+`rtl_counted/qfd_sys_face_lctx3_{core,wrapped}.sv` (sha256 945f05288362, 98edbd3c3f45) are the COUNTED glue RTL. They carry `DQ_COPIES` (default 0 = unchanged netlist) and differ from main's `rtl/qwen_split/` copies by an extra output `f16_auth` (core and wrapped) and no `(* keep *)` on `tcyc_inc`. They are versioned files; main is NOT overwritten (main already has `DQ_COPIES`, default 0, generate guarded `!= 0`). `asbuilt_pad.json` names them by repo-relative path in `files` and `prefer`, so the repository alone gives the counted glue. NOT yet proved by a bind from a clean checkout.
 
 ## cbf kits
 cbf_q00_s2 / cbf_q01_s2 use the RCAP overlay (`ot_dp_clk_landing_ca.sv` c6d6f7ecc533, `ot_meso_fifo.sv` b654f45859e1), not in this PR.
