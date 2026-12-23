@@ -46,7 +46,7 @@ FAILED_SEARCH_UM = 3000.0     # search radius of the nearest-legal-bay distance 
 FAILED_LIST_MAX = 400
 # DIE-QC2 12-23: a cell whose own edges (parent, children, tap pins) leave no bay is placed TOGETHER with its neighbours; every cell
 # has a time budget, a cell that exceeds it is reported with its reason instead of walking the whole search window
-CELL_SECS = float(os.environ.get("OT_CLOCK_BAY_CELL_SECS", "20"))
+CELL_SECS = float(os.environ.get("OT_CLOCK_BAY_CELL_SECS", "0"))      # 0 = no per-cell budget (every die as before); die_trial --bay-cell-secs sets it
 JOINT_SEARCH_UM = float(os.environ.get("OT_CLOCK_BAY_JOINT_UM", "80"))      # bays tried for the cell itself / for a moved neighbour
 JOINT_CANDS = 200               # candidate places (1 um cells) of the cell tried in the joint step (nearest first)
 JOINT_MOVE_UM = 60.0            # a placed neighbour may move at most this much further away than the reach allows the cell to be
@@ -438,9 +438,17 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                                  window=window_of(n_, vlim))
         return None if hit_ is None else (parts.to_die_ll(n_, hit_[0] / 1000, hit_[1] / 1000), hit_)
 
+    def undo(moved):
+        """take back the moves of try_site: occupancy and positions as before"""
+        for v, (old, (qv, _ab)) in moved.items():
+            occ.remove(qv)
+            if old is not None:
+                occ.add(old)
+            xy[v] = old if old is not None else want[v]
+
     def try_site(c, q_, edges, dl):
         """move the neighbours whose edge to c at q_ is too long (a neighbour not yet placed is placed now, at the bay that keeps all its
-        edges); {v: (old site or None, (new site, type nm))} or None (nothing changed)"""
+        edges); {v: (old site or None, (new site, type nm))} or None (nothing changed).  The moves are APPLIED (occupancy, xy)."""
         moved = {}
         for kind, v, pt, m in edges:
             if _man(q_, pt) <= m + 1e-6:
@@ -463,11 +471,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
             xy[v] = got_v[0]                 # so that a second neighbour of c sees this one at its new place
         else:
             return moved
-        for v, (old, (qv, _ab)) in moved.items():      # undo
-            occ.remove(qv)
-            if old is not None:
-                occ.add(old)
-            xy[v] = old if old is not None else want[v]
+        undo(moved)
         return None
 
     def joint(c, dl):
@@ -481,7 +485,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
         lim = [(pt, m if (kind == "tap" or rule.get(v) != "bay") else m + JOINT_MOVE_UM) for kind, v, pt, m in edges]
         orient_ = "FS" if parts.flipped_y(n) else "N"
         u_, v_ = parts.to_type_ll(n, *want[c])
-        tried, found = set(), []
+        tried = set()
 
         def acc(a_, b_):
             if dl is not None and time.monotonic() > dl:
@@ -498,14 +502,18 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
             mv = try_site(c, q_, edges, dl)
             if mv is None:
                 return False
-            found.append((q_, mv))
-            return True
+            undo(mv)            # DRY RUN: BayMap.nearest calls accept on several candidates and keeps the nearest one; a move made here
+            return True         # for a candidate that is not kept would stay (found by PR-REVIEW-4 on #828: c2 moved twice)
         try:
-            maps[tn].nearest(round(u_ * 1000), round(v_ * 1000), orient=orient_, max_um=JOINT_SEARCH_UM, accept=acc,
-                             window=window_of(n, lim))
+            hit = maps[tn].nearest(round(u_ * 1000), round(v_ * 1000), orient=orient_, max_um=JOINT_SEARCH_UM, accept=acc,
+                                   window=window_of(n, lim))
         except _Stop:
             return None
-        return found[0] if found else None
+        if hit is None:
+            return None
+        q_ = parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
+        mv = try_site(c, q_, edges, dl)         # the same moves again, now kept
+        return None if mv is None else (q_, mv)
 
     for c in order:
         if rule[c] == "fixed" or c in placed:
@@ -628,6 +636,12 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                        + (f"; ... {len(failed) - FAILED_LIST_MAX} more in LegalError.failed" if len(failed) > FAILED_LIST_MAX else ""))
         e.failed = failed
         raise e
+    bad = final_check(P, parts, place, xy, want, parent_of, tap_pins, maps, rule, home, reach_um, blocked, row_sites)
+    if bad:
+        e = LegalError(f"OT_CLOCK_BAY_LEGAL: final check failed on {len(bad)} items (an edge over its limit, overlapping bodies, a cell off "
+                       f"its bay / row / partition); first: {bad[:5]}")
+        e.failed = bad
+        raise e
     dup = coincident_origins({c: xy[c] for c, _, _ in place})
     if dup:
         raise LegalError(f"OT_CLOCK_BAY_LEGAL: {sum(len(v) - 1 for v in dup.values())} clock cells share an origin with another cell "
@@ -655,6 +669,47 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                reuse_um=reuse_um, bays_reused=reused, joint_cells=joint_n, joint_neighbours_moved=len(joint_moved), cells_timed_out=timed_out, fixed_separated=fixed_sep, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
+
+
+def final_check(P, parts, place, xy, want, parent_of, tap_pins, maps, rule, home, reach_um, blocked, row_sites):
+    """DIE-QC2 12-23 (PR-REVIEW-4 on #828): the answer is checked on its own, whatever path built it.  [] or rows
+    dict(kind, ...): edge (parent / child / tap longer than reach, or longer than the requested length + OVER_LAST_UM when the request
+    was already over the reach), body (two clock bodies or a body and a blocked die cell overlap), bay (a bay-rule cell not on a free bay of its
+    map), partition (a cell moved out of its partition)."""
+    bad = []
+    lim = lambda o: reach_um if o <= reach_um else o + OVER_LAST_UM
+    for c, p in parent_of.items():
+        if c in xy and p in xy:
+            d = _man(xy[c], xy[p])
+            if d > lim(_man(want[c], want[p])) + 1e-6:
+                bad.append(dict(kind="edge", cell=c, to=p, len_um=round(d, 1), limit_um=round(lim(_man(want[c], want[p])), 1)))
+    for c, qs in (tap_pins or {}).items():
+        for q_ in qs:
+            if c in xy:
+                d = _man(xy[c], q_)
+                if d > lim(_man(want[c], q_)) + 1e-6:
+                    bad.append(dict(kind="edge", cell=c, to="tap", len_um=round(d, 1), limit_um=round(lim(_man(want[c], q_)), 1)))
+    occ = Occupied(blocked=blocked)
+    for c, _, _ in place:                  # a fixed cell is never moved by the legaliser (the old shared-origin check covers it)
+        if rule[c] == "fixed":
+            occ.add(xy[c])
+    for c, _, _ in place:
+        if rule[c] == "fixed":
+            continue
+        if not occ.clear(xy[c]):
+            bad.append(dict(kind="body", cell=c, at=list(xy[c])))
+        occ.add(xy[c])
+        if rule[c] == "bay":
+            n = home[c]
+            tn = P.parts[n]["type"]
+            u, v = parts.to_type_ll(n, *xy[c])
+            if parts.at(*xy[c]) != n:
+                bad.append(dict(kind="partition", cell=c, at=list(xy[c]), want_part=n))
+            elif not maps[tn].free(round(u * 1000), round(v * 1000)):
+                bad.append(dict(kind="bay", cell=c, at=list(xy[c]), type=tn))
+        elif rule[c] == "row" and parts.at(*xy[c]) != home[c]:
+            bad.append(dict(kind="partition", cell=c, at=list(xy[c]), want_part=home[c]))
+    return bad
 
 
 def tree_tap_pins(tree):
