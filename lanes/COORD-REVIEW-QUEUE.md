@@ -112246,3 +112246,4 @@ intel3: ok
   G0 on candidate rows (rt ff5b98021f43, from src408): B5sz base 401 errors; cand_t2 401 errors (same); t4/t3 not finished.
   Waiter armed (45 min max, re-armed after each event): ends on bind result t1/w1, t3/t4 kit CHAIN.log, G0 done, or any overflow/stage change on the six kits.
 - 2026-12-23 13:21 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798059403) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 13:21 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 57 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
