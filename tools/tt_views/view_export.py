@@ -717,17 +717,21 @@ def pg_brief(rep):
                 raw_verdict=rep.get("raw_verdict", rep["verdict"]))
 
 
-def apply_pin_landing(out, name):
+def apply_pin_landing(out, name, ss=True):
     """pin_landing_rules.json: a macro whose pin offers an illegal via landing (ot_s81_sstn_base566 ck: V4 centred on the 120 nm
     M5 box = V4.M5.AUX.2 in the merged deck) gets a view with the legal landings only; the rest of the real box stays as OBS on
     the pin layer and the cut layer (pin_landing.check_landing proves the metal is not hidden).  -> None (no rule) | dict"""
     lef = out / f"{name}.lef"
-    if not lef.is_file():
-        return None
     try:
         spec = importlib.util.spec_from_file_location("ot_pin_landing", Path(__file__).resolve().parent / "pin_landing.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        if not ss:
+            # the abstract is written by the SS pass only: say that the rule did NOT run (a rule for this macro must never vanish silently)
+            return dict(skipped="no SS corner in this export: abstract LEF not written, pin_landing rule not applied") \
+                if mod.load_rules().get(name) else None
+        if not lef.is_file():
+            return None
         done = mod.apply_file(lef, name)
         return dict(applied=done, sha256=sha(lef)) if done else None
     except Exception as exc:  # noqa: BLE001 - a rule that does not fit must stop the export, not be skipped
@@ -1273,12 +1277,13 @@ def main():
             corner['done'] = False
     rec["abstract"] = choose_abstract(out, a.name, base, a.image, pg_access=a.exact_m5_pg_windows) if "ss" in a.corners.split(",") else \
         dict(mode="default", why="no SS pass: abstract not written by this export")
-    if "ss" in a.corners.split(","):
-        pin_landing_rec = apply_pin_landing(out, a.name)
-        if pin_landing_rec:
-            rec["pin_landing"] = pin_landing_rec
-            if "error" in pin_landing_rec:
-                print("VIEW_EXPORT PIN_LANDING FAIL: " + pin_landing_rec["error"])
+    pin_landing_rec = apply_pin_landing(out, a.name, ss="ss" in a.corners.split(","))
+    if pin_landing_rec:
+        rec["pin_landing"] = pin_landing_rec
+        if "error" in pin_landing_rec:
+            print("VIEW_EXPORT PIN_LANDING FAIL: " + pin_landing_rec["error"])
+        elif "skipped" in pin_landing_rec:
+            print("VIEW_EXPORT PIN_LANDING " + pin_landing_rec["skipped"])
     if rec["abstract"]["mode"] in ("exact", "exact_windows", "exact_pg", "exact_pg_windows", "exact_forced"):
         print(f"VIEW_EXPORT exact-shape abstract published: {rec['abstract']['why']}")
     pgx = rec["abstract"].get("pg_crossing") or {}

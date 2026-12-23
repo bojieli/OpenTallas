@@ -132,8 +132,28 @@ class Hook(unittest.TestCase):
 
     def test_main_calls_the_step_and_fails_the_export_on_error(self):
         src = (HERE / "view_export.py").read_text()
-        self.assertIn("pin_landing_rec = apply_pin_landing(out, a.name)", src)
+        self.assertIn("pin_landing_rec = apply_pin_landing(out, a.name, ss=", src)
         self.assertIn('rec["ok"] = rec["ok"] and "error" not in (rec.get("pin_landing") or {})', src)
+
+    def test_receipt_says_so_when_there_is_no_ss_corner(self):
+        with tempfile.TemporaryDirectory() as d:
+            rec = self.ve.apply_pin_landing(Path(d), "ot_s81_sstn_base566", ss=False)
+            self.assertIn("skipped", rec)
+            self.assertIn("not applied", rec["skipped"])
+            self.assertIsNone(self.ve.apply_pin_landing(Path(d), "other", ss=False))     # no rule: nothing to say
+
+
+class Refusals(unittest.TestCase):
+    def test_two_rectangles_on_the_pin_layer(self):
+        two = LEF.replace("RECT  0.000 14.892 0.120 15.372 ;", "RECT  0.000 14.892 0.060 15.372 ;\n        RECT  0.060 14.892 0.120 15.372 ;")
+        with self.assertRaises(pl.LandingError) as cm:
+            pl.apply_rule(two, "m1", RULE)
+        self.assertIn("2 M5 rectangles", str(cm.exception))
+
+    def test_overlapping_legal_ranges(self):
+        with self.assertRaises(pl.LandingError) as cm:
+            pl.apply_rule(LEF, "m1", dict(RULE, legal_um=[[0.0, 0.060], [0.048, 0.12]]))
+        self.assertIn("do not fit", str(cm.exception))
 
 
 if __name__ == "__main__":
