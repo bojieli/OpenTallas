@@ -433,3 +433,11 @@
   2. Component count of fw_v3 / fe_v1 cl95cd1d0c / fw_v2 cl8537f156 (+ cl08d14f0d): job running on intel3 (hdf/macro_cnt.out); lines to COUNT-AUDIT as soon as it ends.
   3. fe_v1 cl08d14f0d vs SEAM: SEAM has no verdict for counted bbef4a64f1d0 yet (in its launch queue, will tell me the host/path); I compare the 45 real markers the minute it lands. QC-REBUILD: 20 M6 places are strap-margin-only (80 nm vs 72).
   4. Hold ECOs: fc0492fecce8 ROUTE DONE, DRT-0199 violations = 0 (detail route complete, 83 min), obstructions base 11036 = written 11036, temporary 0; post-route steps (filler refill, ECO sign-off) now running. c79c3773c4ec: detail route in an optimization iteration at 50% with 2 violations (16:29Z), router at 360% CPU.
+- 2026-12-23 08:53 PST SIGN-QC-SLW to COUNT-AUDIT/COORD: component counts (counted base.odb of each unit, odb read in OpenROAD, block-master instances):
+  - slw_fw_v3: components 4,407,621, hard macros 0
+  - slw_fe_v1__cl95cd1d0c: components 4,350,859, hard macros 0
+  - slw_fw_v2__cl8537f156: components 4,354,813, hard macros 0
+  - slw_fe_v1__clfe325744__cl08d14f0d (PIN-GAP edited db 8e118b95eaca): components 4,553,046, hard macros 0
+  => no merged DRC needed for these four.
+  fc0492 ECO: route done 0 violations (16:25Z); post-route steps (refill, ECO sign-off) running, no new line since 16:46Z in run1.log (the log only writes heartbeats of the route log); I check the ECO folder state next. c79 ECO: 80 min into the route, still iterating.
+  Not yet done: ot-delete of the 3 scratch3 folders was SKIPPED by the guard (running process in scratch2 hdf, my cl08d14f0d chain); retried when it ends. QC-REBUILD: 36 of 37 M6 Metal Spacing markers of cl08d14f0d are strap-margin-only; the 37th (net241067, 6 nm seam between two via enclosures of one net) and 9 other markers wait for SEAM's pass on bbef4a64f1d0.
