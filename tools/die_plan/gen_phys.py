@@ -9262,6 +9262,78 @@ def install_pin_gap_guard(kd, tn, t, tool_dir=None, env=None):
     return "pin_gap_gpl_pre.tcl", base, mode
 
 
+def place_blockage_rows(t):
+    """PLACE-BLOCKAGE 12-23: the validated rows of the plan type key place_blockages (absent / empty = [])."""
+    rows = (t or {}).get("place_blockages") or []
+    for i, r in enumerate(rows):
+        x0, y0, x1, y1 = r["rect_um"]
+        if not (x0 < x1 and y0 < y1):
+            raise ValueError(f"place_blockages[{i}]: rect_um {r['rect_um']} is empty or inverted")
+        d = r["max_density_pct"]
+        if not (0 < d <= 100):
+            raise ValueError(f"place_blockages[{i}]: max_density_pct {d} not in (0, 100]")
+        if r.get("until") != "global":
+            raise ValueError(f"place_blockages[{i}]: until must be 'global', got {r.get('until')!r}")
+    return rows
+
+
+def install_place_blockages(kd, tn, t):
+    """PLACE-BLOCKAGE 12-23 (plan type key place_blockages): each row is one odb::dbBlockage_create + setMaxDensity, made after the kit's last
+    PRE_GLOBAL_PLACE_TCL ran (the placer honours the cap in global placement) and destroyed again, with every other blockage whose
+    getMaxDensity() > 0, in front of the kit's last PRE_DETAIL_PLACE_TCL (dpl treats a blockage as a hard obstacle).  Reads the written
+    config.mk, appends two override lines.  Key absent: nothing written (byte-identical kit).  A kit with no PRE_GLOBAL_PLACE_TCL / PRE_DETAIL_PLACE_TCL to chain stops with an error
+    (as pad_keepout and pin_gap_guard).  -> (pre, dpre) file names or None."""
+    rows = place_blockage_rows(t)
+    if not rows:
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    lines = cfgp.read_text().splitlines()
+    gbase = _last_hook(lines, "PRE_GLOBAL_PLACE_TCL")
+    dbase = _last_hook(lines, "PRE_DETAIL_PLACE_TCL")
+    for var, base in (("PRE_GLOBAL_PLACE_TCL", gbase), ("PRE_DETAIL_PLACE_TCL", dbase)):
+        if base is None:
+            raise SystemExit(f"place_blockages: the kit config.mk sets no {var} to chain")
+    pre = ["# GENERATED (plan place_blockages): the kit's PRE_GLOBAL_PLACE_TCL, then partial placement blockages (max density) for global place",
+           "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }"]
+    pre.append(f"source {gbase}")
+    pre.append("set blk [ord::get_db_block]; set dbu [$blk getDbUnitsPerMicron]")
+    for r in rows:
+        x0, y0, x1, y1 = (f"{float(v):.6g}" for v in r["rect_um"])
+        pre += [f"set b [odb::dbBlockage_create $blk [expr {{int({x0}*$dbu)}}] [expr {{int({y0}*$dbu)}}] [expr {{int({x1}*$dbu)}}] [expr {{int({y1}*$dbu)}}]]",
+                f"$b setMaxDensity {float(r['max_density_pct']):.6g}",
+                f"puts \"OT_PLACE_BLOCKAGE partial blockage x{x0}-{x1} y{y0}-{y1} max density {float(r['max_density_pct']):.6g} %\""]
+    dpre = ["# GENERATED (plan place_blockages): drop every partial placement blockage (max density > 0), then the kit's PRE_DETAIL_PLACE_TCL",
+            "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }",
+            "set blk [ord::get_db_block]; set nd 0",
+            "foreach b [$blk getBlockages] { if {[$b getMaxDensity] > 0} { odb::dbBlockage_destroy $b; incr nd } }",
+            'puts "OT_PLACE_BLOCKAGE removed $nd partial blockage(s) before detail place"']
+    dpre.append(f"source {dbase}")
+    (kd / "place_blockage_gpl_pre.tcl").write_text("\n".join(pre) + "\n")
+    (kd / "place_blockage_dpl_pre.tcl").write_text("\n".join(dpre) + "\n")
+    with cfgp.open("a") as f:
+        f.write("# PLACE-BLOCKAGE 12-23 (plan partition_types.<type>.place_blockages): partial blockage in global place, destroyed before detail place\n"
+                "override export PRE_GLOBAL_PLACE_TCL = /work/place_blockage_gpl_pre.tcl\n"
+                "override export PRE_DETAIL_PLACE_TCL = /work/place_blockage_dpl_pre.tcl\n")
+    return "place_blockage_gpl_pre.tcl", "place_blockage_dpl_pre.tcl"
+
+
+def gpl_routability_lines(t, gpl_plain):
+    """GPL-ROUTABILITY 12-23: the config.mk lines for GPL_ROUTABILITY_DRIVEN / GPL_TIMING_DRIVEN.  Plan type key gpl_routability 'on' = 1,
+    'off' = 0 (overrides the run-wide gpl_plain for the routability line); absent = as before (both 0 under gpl_plain, else nothing)."""
+    v = (t or {}).get("gpl_routability")
+    if v not in (None, "on", "off"):
+        raise ValueError(f"gpl_routability must be 'on' or 'off', got {v!r}")
+    out = []
+    if v is not None:
+        out.append(f"export GPL_ROUTABILITY_DRIVEN = {1 if v == 'on' else 0}")
+    elif gpl_plain:
+        out.append("export GPL_ROUTABILITY_DRIVEN = 0")
+    if gpl_plain:
+        out.append("export GPL_TIMING_DRIVEN = 0")
+    return out
+
+
 def install_pad_keepout(kd, tn, t, tool_dir=None):
     """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
     its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
@@ -10348,7 +10420,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # plan sites, ~3k um2 movable vs 200k fixed) place on plain wirelength; routability-driven GPL inflated
            # +1495% and diverged on kv3_hub_Ei (GPL-0305 after 2h25m), plain GPL converged in 438 s
            *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"] if plain_optin else []),
-           *(["export GPL_ROUTABILITY_DRIVEN = 0", "export GPL_TIMING_DRIVEN = 0"] if gpl_plain else []),
+           *gpl_routability_lines(t, gpl_plain),
            *(["export SKIP_INCREMENTAL_REPAIR = 1   # proof kit: seam / abutment proof, partition IO budgets not "
               "closed (the post-GRT repair loop otherwise runs for hours on the IO paths)"] if proof else []),
            "export TNS_END_PERCENT = 100",
@@ -11541,6 +11613,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
     install_pin_gap_guard(kd, tn, t)  # PIN-GAP 12-22: default on; plan key pin_gap_guard false + pin_gap_guard_waiver = report only
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
+    install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
