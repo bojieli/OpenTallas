@@ -2,7 +2,7 @@
 unit whose RSS plateaued far below max(declared, class p90) kept its charge forever: epyc14 12-20/21 held stage-1 route units 256-514 min with
 513-713 GB MemAvailable (canary rolled back by COORD).  Now the charge of a running unit also ends PEAK_RAMP_S (default 900 s) after it started, and drops
 at once when the unit is no longer a live scope.  Replays: the epyc14 stuck case (must admit) and the epyc7 09:50-10:04Z 12-23 burst (must spread)."""
-import os, sys, tempfile, time, unittest, pathlib
+import os, sys, tempfile, time, unittest, unittest.mock, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import test_ot_heavy_ramp_charge_1219 as T     # Gate harness, R, AL
@@ -11,14 +11,17 @@ AL, R, Gate, ok = T.AL, T.R, T.Gate, T.ok
 RAMP = 900.0
 
 
-def age_files(d, units, age_s, now=None):
-    """res.<unit> files written age_s ago: what ramp_figures reads as the unit's start"""
+def named(i, age_s, now=None):
+    """a real unit name oth-ubuntu-<pid>-<start epoch> started age_s ago (PR-REVIEW-4: the age comes from the name, res.<unit> is rewritten by set_res)"""
     now = time.time() if now is None else now
+    return "oth-ubuntu-%d-%d" % (1000 + i, int(now - age_s))
+
+
+def age_files(d, units, age_s, now=None):
+    """res.<unit> files with a FRESH mtime (as after set_res): the age must not be read from them"""
     for u, dec, *_ in units:
-        p = os.path.join(d, "res." + u)
-        with open(p, "w") as fh:
+        with open(os.path.join(d, "res." + u), "w") as fh:
             fh.write("%s %d\n" % (u, dec))
-        os.utime(p, (now - age_s, now - age_s))
 
 
 class Bound(unittest.TestCase):
@@ -54,7 +57,7 @@ class Epyc14Stuck(unittest.TestCase):
     HIST = {"route": [80.0, 90.0, 100.0, 100.0, 100.0]}
 
     def run_gate(self, age_s, ramp="900"):
-        units = [("rt%d" % i, 64.0, "route", 12.0) for i in range(30)]
+        units = [(named(i, age_s), 64.0, "route", 12.0) for i in range(30)]
         g = Gate(600, units, hist=self.HIST, conf={"PEAK_RAMP_CHARGE": "1", "PEAK_RAMP_S": ramp})
         age_files(g.d, units, age_s)
         return g.run(64, cls="route")
@@ -72,6 +75,38 @@ class Epyc14Stuck(unittest.TestCase):
         self.assertTrue(out.startswith("NO "), out)
 
 
+class Ages(unittest.TestCase):
+    """unit_ages: epoch of the unit name; res.<unit> mtime is ignored; scope directory mtime is the fallback; a name without epoch and no scope = unknown"""
+    NOW = 1_800_000_000.0
+
+    def test_age_from_the_unit_name_not_from_res(self):
+        d = tempfile.mkdtemp()
+        u = "oth-ubuntu-4242-%d" % (self.NOW - 5000)
+        with open(os.path.join(d, "res." + u), "w") as fh:
+            fh.write("x 1\n")
+        os.utime(os.path.join(d, "res." + u), (self.NOW, self.NOW))      # set_res just rewrote it
+        with unittest.mock.patch.object(R, "D", d):
+            self.assertAlmostEqual(R.unit_ages([(u, 1.0, "c", 0.0)], now=self.NOW)[u], 5000.0)
+
+    def test_scope_directory_is_the_fallback(self):
+        d = tempfile.mkdtemp()
+        sc = os.path.join(d, "u@1.service", "app.slice"); os.makedirs(os.path.join(sc, "plain_unit.scope"))
+        os.utime(os.path.join(sc, "plain_unit.scope"), (self.NOW - 700, self.NOW - 700))
+        real = R.glob.glob
+        with unittest.mock.patch.object(R.glob, "glob", lambda pat, *a, **k: real(os.path.join(sc, "plain_unit.scope")) if pat.endswith("/plain_unit.scope") else real(pat)):
+            self.assertAlmostEqual(R.unit_ages([("plain_unit", 1.0, "c", 0.0)], now=self.NOW)["plain_unit"], 700.0)
+        self.assertNotIn("nope", R.unit_ages([("nope", 1.0, "c", 0.0)], now=self.NOW))
+
+    def test_module_default_is_900(self):
+        self.assertEqual(R.DEFAULTS["PEAK_RAMP_S"], 900.0)
+        units = [(named(0, 899.0), 64.0, "x", 5.0)]
+        for age, want in ((899.0, True), (901.0, False)):
+            units = [(named(0, age), 64.0, "x", 5.0)]
+            g = Gate(100, units, hist={}, conf={"PEAK_RAMP_CHARGE": "1"})      # no PEAK_RAMP_S in the environment: the module default decides
+            out = g.run(40, cls="x")
+            self.assertEqual(ok(out), not want, (age, out))     # 100 - 48 - 59 < 40 refuses inside the ramp, admits after it
+
+
 class Liveness(unittest.TestCase):
     def test_with_no_new_starts_every_fitting_waiter_is_admitted_within_the_ramp_time(self):
         """units started at t=0 and ramp to only 25 % of their request (plateau), nothing else starts; at every probe time t >= PEAK_RAMP_S a waiter whose
@@ -81,7 +116,7 @@ class Liveness(unittest.TestCase):
             for need in (8.0, 40.0, 64.0, 150.0):
                 if need > avail - 48.0:
                     continue
-                units = [("w%d" % i, decl, "x", plateau) for i in range(n)]
+                units = [(named(i, RAMP + 1.0), decl, "x", plateau) for i in range(n)]
                 g = Gate(avail, units, hist={}, conf={"PEAK_RAMP_CHARGE": "1", "PEAK_RAMP_S": "900"})
                 age_files(g.d, units, RAMP + 1.0)
                 out = g.run(int(need), cls="x")
@@ -114,6 +149,15 @@ class Epyc7Burst(unittest.TestCase):
         self.assertGreaterEqual(len(adm), 5)
         self.assertLess(len(adm), 42)
         self.assertLessEqual(sum(m for _t, m in adm), 300.0 - 48.0)
+
+    def test_replay_numbers_and_host_stays_above_zero(self):
+        """PR-REVIEW-4 (4): memory curve = linear ramp to the request in 600 s (the real RSS series are not kept); MemAvailable at the first row 231 / 270 / 311 GB
+        (the logged range).  Result: 7 / 11 / 11 of 42 admitted (180 / 222 / 258 GB); lowest MemAvailable on the curve 51 / 48 / 53 GB, never below the 48 GB headroom"""
+        for a0 in (231.0, 270.0, 311.0):
+            adm = self.replay(a0)
+            self.assertTrue(5 <= len(adm) <= 12, (a0, len(adm)))
+            low = min(a0 - sum(m * min(1.0, (t - ta) / 600.0) for ta, m in adm if ta <= t) for t in range(0, 1500, 5))
+            self.assertGreaterEqual(low, 47.0, (a0, low))
 
     def test_fixture_is_the_logged_burst(self):
         self.assertEqual(len(self.BURST), 42)

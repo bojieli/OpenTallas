@@ -1907,12 +1907,16 @@ FIG = {"avail": 0.0, "grow": 0.0, "ledger": 0.0, "class": "ordinary", "ramp": No
 
 
 def unit_ages(units, now=None):
-    """FLEET-FIX 12-23: {unit: seconds since it started} for running_units_light() rows = now - mtime of res.<unit> (written at admission), else of its scope
-    directory; a unit with neither is absent (ramp_charge then keeps the old rule for it only)"""
+    """FLEET-FIX 12-23: {unit: seconds since it started}.  The start epoch is the last number of the unit name (oth-<user>-<pid>-<epoch>); res.<unit> is NOT used
+    (set_res rewrites it).  Fallback: mtime of the unit's scope directory.  A unit with neither is absent (ramp_charge then keeps the old rule for it only)"""
     now = time.time() if now is None else now
     out = {}
     for u, _r, _c, _n in units:
-        for f in (f"{D}/res.{u}", *glob.glob(f"/sys/fs/cgroup/user.slice/user-*.slice/user@*.service/*/{u}.scope")):
+        m = re.search(r"-(\d{9,11})$", u)
+        if m and int(m.group(1)) <= now + 60:
+            out[u] = max(0.0, now - int(m.group(1)))
+            continue
+        for f in glob.glob(f"/sys/fs/cgroup/user.slice/user-*.slice/user@*.service/*/{u}.scope"):
             try:
                 out[u] = max(0.0, now - os.path.getmtime(f))
                 break
