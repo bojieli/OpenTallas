@@ -108313,3 +108313,4 @@ intel3: ok
   Changed texts: sle_stm_v1__cl27746664 now says the former text was about the older database 4410aacb81ad (889/real 7), current sweep 961/real 7 on aed3309975c8 (measured 12-18 18:42:53).
   Order when you give GO: base recheck (DIE-OBLIGATION c81652a23751 and no DRC-EDGE-WAIVER.tsv), backup, write both, one commit, wait for scan, report before/after with the 33 units.
   Still queued: sle_stm_v2__cl55be2264 waiver row and dsdv_idx_tx_n32 repaired record (DIE-FIT dump running), hd_tile merged-DRC row (verdict.json sha 0d4eb00e1cc6, I read it myself before dry diff).
+- 2026-12-23 08:09 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798040178) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
