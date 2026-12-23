@@ -120,12 +120,14 @@ def native_setup_vclk(path):
     return ref[1], ref[2]
 
 
-def custom_drv_tcl(name, setup_frame=None):
+def custom_drv_tcl(name, setup_frame=None, keepout_nm=0):
     """the insert driver of a --insert-tcl run: the same session, /ins_tcl/NAME in place of the HB4 insert, no data-net check"""
     a, b = "source /out/netcheck.tcl\n", "source /ro/hold_eco_internal_insert.tcl\n"
     assert DRV.count(a) == 1 and DRV.count(b) == 1
     text = DRV.replace(a, "")
     setup = "set ::env(S2_SDC) /out/in.sdc\n"
+    if keepout_nm and keepout_nm > 0:      # S81-COL-STAGE2 12-22 arm B: clk_trim_insert.tcl keeps trim cells this far from original clock/reset wires
+        setup += "set ::env(OT_CLKTRIM_KEEPOUT_NM) %g\n" % keepout_nm
     if setup_frame is not None:
         clock, latency = setup_frame
         # The ranked setup endpoints include paths through timed hard macros.
@@ -780,6 +782,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
+    ap.add_argument("--clktrim-keepout-nm", type=float, default=0, metavar="NM", help="clock step (--insert-tcl clk_trim_insert.tcl): keep every trim cell NM nanometres away from the M1-M3 wires of the original clock and reset nets (0 = off)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
@@ -940,7 +943,7 @@ def main(argv=None):
             if setup_frame is not None:
                 res["setup_vclk"] = {"clock": setup_frame[0], "latency_ps": float(setup_frame[1])}
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-        driver = custom_drv_tcl(custom.name, setup_frame) if custom is not None else drv_tcl(a.slot_radius_um, a.avoid_frozen_m2, a.macro_entry_search, a.wire_window)
+        driver = custom_drv_tcl(custom.name, setup_frame, a.clktrim_keepout_nm) if custom is not None else drv_tcl(a.slot_radius_um, a.avoid_frozen_m2, a.macro_entry_search, a.wire_window)
         if a.die_spots:
             shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
             driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
