@@ -101901,3 +101901,4 @@ intel3: ot-disk-autoprune.service
   3) -6.54: u_cland_rstart_rx_p2/q -> buffers -> INV -> AND -> u_cland_rstart_rx/q/D.
   None of the 18 planned nets (and not net71383, net82249, net79028 etc.) is on any of the three paths (compared by name). So the rerouted nets do not carry the -38.36. The same comparison will be repeated on the armR5 db when it is signed. Count rule: TT down to -42 ps.
 - OPS-LANE 23:14 PST trend: intel3 scratch2 86653 MB.
+- 2026-12-22 23:15 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 41 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
