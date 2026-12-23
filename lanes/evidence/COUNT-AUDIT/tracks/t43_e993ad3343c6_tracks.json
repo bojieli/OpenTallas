@@ -1,0 +1,138 @@
+{
+ "units": 1000.0,
+ "die": [
+  0.0,
+  0.0,
+  1503.36,
+  1226.88
+ ],
+ "insts": 4340705,
+ "tracks": {
+  "M9": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M7": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M5": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M3": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  }
+ },
+ "lines": [
+  {
+   "layer": "M3",
+   "line": "mirror",
+   "y": 177.08,
+   "signal": 3566
+  },
+  {
+   "layer": "M3",
+   "line": "mirror",
+   "y": 997.98,
+   "signal": 4690
+  },
+  {
+   "layer": "M3",
+   "line": "straight",
+   "y": 228.9,
+   "signal": 3661
+  },
+  {
+   "layer": "M3",
+   "line": "straight",
+   "y": 1049.8,
+   "signal": 4297
+  },
+  {
+   "layer": "M5",
+   "line": "mirror",
+   "y": 177.08,
+   "signal": 1581,
+   "special_power": 366
+  },
+  {
+   "layer": "M5",
+   "line": "mirror",
+   "y": 997.98,
+   "signal": 1989,
+   "special_power": 504
+  },
+  {
+   "layer": "M5",
+   "line": "straight",
+   "y": 228.9,
+   "signal": 1735,
+   "special_power": 312
+  },
+  {
+   "layer": "M5",
+   "line": "straight",
+   "y": 1049.8,
+   "signal": 876,
+   "special_power": 638
+  },
+  {
+   "layer": "M7",
+   "line": "mirror",
+   "y": 177.08,
+   "signal": 2244,
+   "special_power": 345
+  },
+  {
+   "layer": "M7",
+   "line": "mirror",
+   "y": 997.98,
+   "signal": 2022,
+   "special_power": 345
+  },
+  {
+   "layer": "M7",
+   "line": "straight",
+   "y": 228.9,
+   "signal": 2455,
+   "special_power": 345
+  },
+  {
+   "layer": "M7",
+   "line": "straight",
+   "y": 1049.8,
+   "signal": 859,
+   "special_power": 345
+  },
+  {
+   "layer": "M9",
+   "line": "mirror",
+   "y": 177.08,
+   "signal": 286
+  },
+  {
+   "layer": "M9",
+   "line": "mirror",
+   "y": 997.98,
+   "signal": 668
+  },
+  {
+   "layer": "M9",
+   "line": "straight",
+   "y": 228.9,
+   "signal": 332
+  },
+  {
+   "layer": "M9",
+   "line": "straight",
+   "y": 1049.8,
+   "signal": 280
+  }
+ ]
+}
