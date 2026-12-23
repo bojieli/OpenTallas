@@ -100539,3 +100539,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 854 / 1007 | 0 | 6.78 / 112 | ? / ? | -
   intel2 | 945 / 1007 | 264 | 7.29 / 112 | ? / ? | -
 - 2026-12-22 21:05 PST HOST-REPORT 2026-12-22 21:05 | tolera L6.98/112 units0 free265G | loved- L36.59/96 units15 free244G | outgoi L7.64/96 units12 free1G | renewe L33.69/96 units29 free246G | civil- L65.17/96 units15 free349G | mighty L26.40/96 units12 free32G | exact- L6.86/96 units7 free78G | helped L6.78/112 units6 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-22 21:06 PST URGENT: epyc8 scratch2 below 40 GB free
