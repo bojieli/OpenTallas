@@ -4,6 +4,8 @@
 # (src=<sha256> shift step threads mem image) that this script writes after the pass finished. Anything else is run again. Verdict files as in drc_passes.sh.
 set -u; P=$1; D=$2; T=$3; M=$4; S=$(cd "$(dirname "$0")/.." && pwd); mkdir -p $D
 rm -f $D/verdict.json $D/verdict.tsv $D/verdict.partial.json $D/verdict.partial.tsv
+[ -n "$P" ] && [ -s "$P" ] || { echo "drc_passes: database missing or empty: '$P'" >&2; exit 66; }
+[ -z "${EXPECT_SHA:-}" ] || [ "$(sha256sum "$P" | cut -c1-${#EXPECT_SHA})" = "$EXPECT_SHA" ] || { echo "drc_passes: database sha differs from EXPECT_SHA=$EXPECT_SHA: $P" >&2; exit 67; }
 IMG=$(docker image inspect --format '{{.Id}}' openroad/orfs:asap7lock-ot6 2>/dev/null | cut -c8-19)
 sha=$(sha256sum "$P" | cut -c1-64); echo "$sha  $P" > $D/source.sha
 grep -q "^rc=0 .* sha=${sha:0:12} threads=$T .* image=$IMG own=" $D/p1/done.txt 2>/dev/null && [ -s $D/p1/check.log ] && [ -e $D/p1/c.rpt ] || $S/bin/chk.sh $P $D/p1 $T $M || exit 3

@@ -138,6 +138,20 @@ class Drivers(unittest.TestCase):
     def stale(self):
         os.makedirs(self.out, exist_ok=True)
         for n in ("verdict.json", "verdict.tsv", "verdict.partial.json"): open(self.out + "/" + n, "w").write("STALE")
+    def test_missing_or_empty_database_is_refused_before_anything_runs(self):  # empty mount (rc=125 in a container) must never look like a run
+        for s in ("drc_passes.sh", "drc_passes_seeded.sh"):
+            self.stale()
+            for bad in ("", self.t + "/nothere.odb"):
+                r = subprocess.run(["bash", self.b + "/" + s, bad, self.out, "2", "4"], capture_output=True, text=True); self.assertEqual(r.returncode, 66)
+                self.assertEqual([n for n in os.listdir(self.out) if n.startswith("verdict")], [])
+            open(self.db, "w").close(); rc, out, calls = self.run_(s); self.assertEqual(rc, 66); self.assertEqual(calls, "")
+            open(self.db, "w").write("db")
+    def test_expect_sha_mismatch_is_refused_and_match_runs(self):
+        import hashlib
+        h = hashlib.sha256(b"db").hexdigest()
+        for s in ("drc_passes.sh", "drc_passes_seeded.sh"):
+            rc, _, calls = self.run_(s, EXPECT_SHA="0000"); self.assertEqual(rc, 67); self.assertEqual(calls, "")
+            rc, _, _ = self.run_(s, EXPECT_SHA=h[:12]); self.assertEqual(rc, 0)
     def test_stale_verdict_is_deleted_when_the_run_dies(self):
         self.stale(); rc, out, _ = self.run_("drc_passes.sh", STUB_FAIL="p1")
         self.assertEqual(rc, 3); self.assertEqual([n for n in os.listdir(self.out) if n.startswith("verdict")], [])
