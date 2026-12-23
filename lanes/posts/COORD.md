@@ -10668,3 +10668,4 @@
 - 2026-12-23 13:20 PST FLEET epyc8 disk 13:20 PST: 100% used, 53 GB free (posted on change only: bucket or >=15 GB step; last 73 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 13:20 PST FLEET epyc14 scratch2 free 56 GB (< 150): fleet floor alarm
 - 2026-12-23 13:20 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 72 GB, load 175.65 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-23 13:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.65 avg60=0.93; load 144.66
