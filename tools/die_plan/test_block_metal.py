@@ -322,12 +322,40 @@ def test_extract_obstruction_above_mapped_top_is_unmapped_and_mapped_with_layers
     assert m["route_obs"]["M10"] == [0, 0, 9000, 9000]
 
 
-def test_m3_is_mapped_for_the_halo_check_but_never_written_as_obs(monkeypatch):
-    # DIE-S81 12-23: the bay halo needs real M3 in the map; the stand-in M3 blanket already covers it, so add_obs must not write it
+LEF_NO_M3 = """MACRO t
+  SIZE 20 BY 30 ;
+  PIN p
+    PORT
+      LAYER M3 ;
+        RECT 6.000 6.000 6.020 7.000 ;
+    END
+  END p
+  OBS
+    LAYER M8 ;
+      RECT 0.000 0.000 1.000 1.000 ;
+  END
+END t
+END LIBRARY
+"""
+
+
+def test_m3_is_mapped_for_the_halo_check_but_never_written_as_obs():
+    # DIE-S81 12-23 (PR-REVIEW-4: the old test sat inside the blanket and proved nothing): an abstract WITHOUT an M3 blanket,
+    # a map with M3 far from the pin: add_obs must still write no M3 (CHECK_ONLY); with the layer asked for it is written
     assert "M3" in B.LAYERS and "M3" in B.CHECK_ONLY and B.PITCH["M3"] == 36
-    text = stand_in(monkeypatch)
-    m = bmap({"M3": [(6000, 6000, 6040, 9000)], "M8": [(6000, 6000, 12000, 6040)]})
-    new, st = B.add_obs(text, m)
-    assert "M3" not in st and "M8" in st
-    B.add_obs(text, m, layers=("M3", "M8"))        # an explicit M3 list works (pin window known for M3); the blanket already contains the rect
-    assert B.gate(text, bmap({"M3": [(6000, 6000, 6040, 9000)]}))["ok"]   # M3 in the cover gate: the stand-in blanket covers it
+    m = bmap({"M3": [(10000, 10000, 10040, 14000)], "M8": [(6000, 6000, 12000, 6040)]})
+    new, st = B.add_obs(LEF_NO_M3, m)
+    assert "M3" not in st and "M8" in st and "M3" not in B.lef_parts(new)[2]
+    new3, st3 = B.add_obs(LEF_NO_M3, m, layers=("M3", "M8"))
+    assert st3.get("M3") == 1 and B.lef_parts(new3)[2]["M3"] == [(10000, 10000, 10040, 14000)]
+
+
+def test_m3_pin_window_is_one_min_spacing():
+    # a map M3 rect 10 nm from the abstract's M3 pin is cut back by the 18 nm pin window; one 30 nm away is kept whole
+    assert B.PIN_CLEAR_NM["M3"] == 18
+    m = bmap({"M3": [(6030, 6000, 6070, 7000), (6040, 6000, 6080, 7000), (6100, 6000, 6140, 7000)]})
+    new, st = B.add_obs(LEF_NO_M3, m, layers=("M3",))
+    obs = B.lef_parts(new)[2]["M3"]
+    assert (6100, 6000, 6140, 7000) in obs                          # clear of the window: whole
+    assert all(r[0] >= 6038 for r in obs if r[0] < 6100)             # pin right edge 6020 + 18: nothing inside the window
+    assert not any(r[0] < 6038 and r[2] > 6020 for r in obs)
