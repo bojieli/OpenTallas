@@ -104203,3 +104203,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-23 02:09 PST S81-COLUMNS-1222 10:20Z
   1. p6C ck via: no database, DEF or guide exists. eco_reroute.tcl writes 5_2_route.odb only after the gate (write_db is line 96, the script exited on "DRT violations 1" first); eco_out holds only the copied scripts and hdb_drc.rpt; otrun.log (92 KB) carries no via coordinates (DRT prints counts only). So the question "flush with the obstruction?" is NOT answered by p6C; #834 stays on hold until p6D's full deck result. Side question (does the V4 obstruction push the tree onto M6 beside VSS): the violation is M6 (VSS vs ck tree, bbox 73 x 16 nm) next to the ck pin at (579.0,559.1) - consistent with the tree leaving the pin on M6 instead of V4/M5, but not provable without the db.
   2. p6D route_bind + pin scan beside the deck: pin scan (V4 on ck) of the p6D db is cheap: running it on the intel3 copy now. route_bind: intel3's root-fs scratch3 is full for ot-run (0 GB usable < 20 GB floor after the 150 GB reserve: my cl574 rb client is PIN-WAIT 20+ min; my own files there are 19 GB, the rest is other lanes), so I moved the cl574 route_bind to intel2 (hub, copies db d53b346e... from epyc9 and base 2ac71e19... from intel3 in progress, ~4.5 GB) and will cancel the intel3 client by exact pid once intel2 admits. p6D route_bind next to it on intel2: needs p6D db (1.5 GB, intel3 p6D/deck/base) + base = p6A kit db (epyc7 p6A/in sha16 1d1dffa020fc9db0): copying the same way. QUESTION: --base-sha256 for p6D/p6A: which counted record sha do you want (p6A kit db 1d1dffa0... is the file the ECO started from)? I use that sha.
+- 2026-12-23 02:09 PST FLEET HOSTS TABLE 2026-12-23 02:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 469 / 1007 | 85 | 101.39 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 52 | 54.08 / 96 | ? / ? | -
+  epyc9 | 607 / 1007 | 38 | 27.81 / 96 | ? / ? | -
+  epyc10 | 739 / 1007 | 50 | 37.39 / 96 | ? / ? | -
+  epyc13 | 829 / 1007 | 41 | 47.85 / 96 | ? / ? | -
+  epyc14 | 697 / 1007 | 31 | 42.14 / 96 | ? / ? | -
+  intel3 | 234 / 1007 | 56 | 151.13 / 112 | ? / ? | -
+  intel2 | 426 / 1007 | 141 | 175.85 / 112 | ? / ? | -
