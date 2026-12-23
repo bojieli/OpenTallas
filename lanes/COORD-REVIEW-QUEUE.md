@@ -100266,3 +100266,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:40 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-22 19:40 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 58 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-22 19:40 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:41 PST URGENT: epyc8 scratch2 below 40 GB free
