@@ -99860,3 +99860,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:58 PST trend: intel3 scratch2 1 MB. ALARM intel3 below 20 GB;
 - 2026-12-22 17:58 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:59 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 17:59 PST epyc13 canary 256 MB dsync: 106.726314104 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
+- 2026-12-22 17:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797991155 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
