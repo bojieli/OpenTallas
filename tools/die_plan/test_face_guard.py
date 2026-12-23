@@ -2066,3 +2066,25 @@ def test_cone_flop_on_other_tap_of_the_same_clock_root_passes():
 def test_cone_flop_on_other_root_odd_inversion_or_unknown_cell_fails(p):
     r = _rs(_flat_cone_clock(p), land=_FSPEC)
     assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], (p, r)
+
+
+# the sampler clock itself may be a CTS branch of a tap port (clknet_*): judged by its root, parity counted
+def _flat_sampler_clock(kind):
+    text = _origin_only_net()
+    a = text.index("module top(")
+    top = text[a:].replace("module top(clk, ", "module top(clk, clk_t18, ", 1).replace(" input clk;", " input clk; input clk_t18;", 1)
+    old = "u_cland_origin (.clk(clk)"
+    assert old in top
+    cells = {"tree": f"BUFx2{_X} sb1 (.A(clk_t18), .Y(sk1)); BUFx4{_X} sb2 (.A(sk1), .Y(skO));",
+             "odd_inv": f"INVx2{_X} si1 (.A(clk_t18), .Y(skO));",
+             "other_root": f"BUFx2{_X} sb1 (.A(d), .Y(skO));",
+             "unknown_cell": f"AND2x2{_X} sg (.A(clk_t18), .B(rst_n), .Y(skO));"}[kind]
+    top = top.replace(old, f"{cells}\n ot_dp_landing_origin_s u_cland_origin (.clk(skO)".replace("ot_dp_landing_origin_s ", "", 1) if False else "u_cland_origin (.clk(skO)", 1)
+    top = top.replace(" ot_dp_landing_origin_s u_cland_origin (.clk(skO)", f" {cells}\n ot_dp_landing_origin_s u_cland_origin (.clk(skO)", 1)
+    return _flat_like_odb(text[:a] + top)
+
+
+def test_sampler_clock_branch_of_a_tap_port_passes_other_roots_fail():
+    assert _rs(_flat_sampler_clock("tree"), land=_FSPEC)["verdict"] == "PASS"
+    for kind in ("odd_inv", "other_root", "unknown_cell"):
+        assert _rs(_flat_sampler_clock(kind), land=_FSPEC)["verdict"] == "FAIL", kind

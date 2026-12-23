@@ -1991,7 +1991,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 return f"ring start reaches non-writer flops {sp[:3]} outside one origin instance", None
             if not (copies or stages) and len(samplers) > 2:
                 return f"ring start reaches {len(samplers)} origin flops {sp[:3]} (want <= 2 sampler flops)", None
-            if len(sck) != 1 or not (sck <= clock_port_roots) or sck & rck:
+            if len(sck) != 1 or not (sck <= clock_port_roots or all(
+                    (lambda rp: rp[1] == 0 and rp[0] in clock_port_roots)(clk_root(c)) for c in sck)) or sck & rck:
                 return f"origin sampler flops {sp} on clock(s) {sorted(map(str, sck))} (want one clock port, not the ring clock)", None
             sc = next(iter(sck))
             for ci in samplers:
