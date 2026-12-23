@@ -107319,3 +107319,4 @@ intel3: ok
 - 2026-12-23 06:41 PST ALERT guard archived_dbs.txt push to epyc8: not installed: archived_dbs.txt.new is not this run's list (epoch 1798035567) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 06:42 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798035567) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 06:42 PST HOST-DOWN epyc14 since 12-23 14:39 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 06:42 PST trend: intel3 scratch2 285502 MB.
