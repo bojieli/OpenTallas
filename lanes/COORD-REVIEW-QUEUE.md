@@ -99607,3 +99607,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:45 PST NOTICE [NOPROG-WATCHDOG -> KV-HUBC] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-HUBC/hubC_pt (intel3 None bind, job 81.4 h): no new non-iteration log line for 6.0 h (cpu idle: hung); last meaningful line 6.0 h ago (3565/3565 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
 - OPS-LANE 16:47 PST trend: intel3 scratch2 8149 MB. ALARM intel3 below 20 GB;
 - 2026-12-22 16:48 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- OPS-LANE 16:49 PST epyc13 canary 256 MB dsync: 64.969434524 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
+- OPS-LANE 16:49 PST trend: epyc10 scratch2 118434 MB (floor 50 GB), epyc14 scratch2 115075 MB (floor 150 GB).
