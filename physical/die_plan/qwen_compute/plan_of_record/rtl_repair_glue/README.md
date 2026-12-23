@@ -21,3 +21,16 @@ Proofs (same state sequence, same cycles, no latency change in any port):
 * test_depth_opt.py::test_late_input_is_joined_last_by_the_late_option is red without the LATE lookup in depth_opt.py.
 Estimate: 7 gates after the replica instead of 13, the 324 ps launch route replaced by a local net: 450-720 ps against the 800 ps budget, depending
 on placement (to be measured by the kit). Not covered: row 13-19 (dq_idx[10] fan-out) and row 20 (tcyc logic), see SIGN-QC-REST.
+
+## Second stage (rtl_repair_glue_all/, mk_glue_repair.py --all): the three other glue rows (COORD 12-23)
+All three are independent of execution_active; the cycle sequence is unchanged in every case.
+* dq_idx[10] -> tt_pw_a / dh_prog_a (-499 ... -335 ps): the row-decode select  dq_prog && dq_idx < 1024  is now 6 + 3 registered copies
+  (ot_qc_dq_sel, D = rd_prog && !rd_idx[10] / rd_prog && rd_idx[10], same reset as dq_prog), one per slice of the 218 decode flops,
+  instead of one compare fanning out over 190 x 580 um.
+* tcyc[26] (-329 ps): face_fault_go is split into its flop terms (early) and rp_fault | head_tx_fault (the u_record cone, late);
+  tcyc D = late ? hold : ((go && !early) ? 0 : hold), the late term one mux from D.
+* Proof: tools/qwen_split/record32/prove_glue_lookahead.sh COUNTED_CORE REPAIRED_CORE ot_qc_dq_sel.sv (yosys temporal induction; the compared
+  blocks are cut out of the two files, not retyped): GLUE_LOOKAHEAD_PROOF_PASS pa, pb.  --mutate=A (one slice reads the wrong half of rom_qr) and
+  --mutate=B (late branch swapped) both go red.
+* Row 18 (collect_rst_n_t17 -> seq_cfg_image_ready, -377 ps, skew -100 ps) is NOT in this stage: the AND with cland_up_ready is emitted by bind.py
+  into the glue wrapper, not by the core RTL; DIE-QC2 offers no landing change (the glue has 2 clock taps, collect_rst_n_t17 is not in the plan).
