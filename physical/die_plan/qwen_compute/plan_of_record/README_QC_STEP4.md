@@ -30,3 +30,8 @@ cbf_q00_s2 / cbf_q01_s2 use the RCAP overlay (`ot_dp_clk_landing_ca.sv` c6d6f7ec
 
 ## Effect on counted units
 None: no existing file changes. A unit is affected only if a bind/kit is started with these files.
+
+## Step 5 (12-23): plan6p_step5.json.gz (unzipped sha a8d54318d415)
+= step4 + lane c_W5_bn_00__rsn fixed_cycles 4->6 (latency row 25/4/25 -> 27/6/27), so W5 near and far S words both land 2 edges later and
+slw_st_a_v2__clf4365a62 keeps SKEW_S 11 (step4 gave 13) + the 24-tap clock row of coll_ft__cla4a25d77 (view_taps.py, provisional LEF 96d79dd1f637).
+Test bind (slw_st_a type emitted, rc=0, 0 errors): SKEW_S/SKEW_N/BT_LAT per slice W0..W5 11/9/3, E0 10/9/3, E1..E5 8/7/3.
