@@ -1954,3 +1954,17 @@ def test_clock_export_sibling_exports_through_shared_cts_buffers():
 def test_clock_export_sibling_mutants(extra):
     r = face_guard.guard(_two_exports(extra), "top", exports=EXP2)
     assert "clock_export" in r["fail_counts"], r["fails"]
+
+
+def test_outputless_cell_on_data_net_is_a_load():
+    # reviewer case (#893): a clkload-style cell (no output pin) is dropped only on a clock net; on a face data net it is
+    # a second load of that net -> shared; the same netlist without the cell passes
+    pins = [dict(bus="a", bit=0), dict(bus="a", bit=1), dict(bus="o", bit=0), dict(bus="o", bit=1)]
+    assert face_guard.guard(NET_OK, pins=pins)["verdict"] == "PASS"
+    bad = NET_OK.replace("endmodule", f"BUFx2{_X} clkload0 (.A(a[0]));\nendmodule")
+    r = face_guard.guard(bad, pins=pins)
+    assert r["verdict"] == "FAIL" and "shared" in r["fail_counts"], (r["fail_counts"], r["fails"])
+    # and on the relay Q net feeding the output port
+    bad2 = NET_OK.replace("endmodule", f"BUFx2{_X} clkload1 (.A(_0_));\nendmodule")
+    r = face_guard.guard(bad2, pins=pins)
+    assert r["verdict"] == "FAIL" and "shared" in r["fail_counts"], (r["fail_counts"], r["fails"])
