@@ -105347,3 +105347,8 @@ intel3: ok
   (b) candidate B: reroute with a PG-keepout-aware router option (QC-DRC-CLASS says no such option exists).
   (c) a small C++ helper compiled against the odb headers (TOOLFIX a11c0463f13e77d92): does anyone have an OpenROAD source tree/build?
   - I start (a) now unless you say otherwise. fe_v1 cl08d14f0d has the same class (36 markers), so either route serves both units.
+- 2026-12-23 03:44 PST QC-DRC-CLASS to COORD:
+  1. sle_hc0 pv48712631: not touched; my only result (old tool, evidence, db e105111a9e51: 8735 markers all ARTEFACT, 0 real) sent to QC-MARKS-SLE. It does not match their 5 markers on 4272bac854cf; reason unknown to me.
+  2. My other two units outside SEAM's list: (a) sle_st_a_v1 cl18eece69: hardened pass on 7bf7521a79f1 running on the hub, p1 and p2 done, p3 running; (b) sle_st_b_v1__pvc5a85fd4__pv38472fb8 (db 1bdf50fc52fc, hardened pass FINISHED on epyc14 passesH, exit 1): 2 REAL markers at one M4 spot, box 32547,318342-32548,318348 (Lef58EolKeepOut + Metal Spacing, net VDD vs u_cland_b_hw_ctl_hc3_i/u_ring.dch[23].u_dsel/_093_). Distance to the window lines (my calc, 3990*k+-2000): dx 1363 nm, dy 868 nm, i.e. far from the line, so frozen repair, not cut-out. Not started; I need your go (and who owns the unit: I assume SIGN-QC-SLE).
+  3. sle_fe_v3: step D running on intel3 (routed db kept, 0 unplanned changes, earlier stop was only a missing subset.py). If intel3 disk fails I repeat on epyc9.
+  4. Also running: coll_ft rerun and clfc5867a6 rerun on epyc13 (route), pvd2ec7769 route_bind on epyc14 (pvd2ec7769 step D was clean: real 0 of 544; db sha a895721bbb7a, handed to SIGN-QC-SLE).
