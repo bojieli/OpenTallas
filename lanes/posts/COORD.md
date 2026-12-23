@@ -9911,3 +9911,4 @@
 - 2026-12-22 19:03 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=17.82 avg60=16.92; load 67.35
 - 2026-12-22 19:07 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 19:10 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
+- 2026-12-22 19:12 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
