@@ -99922,3 +99922,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:14 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:15 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:15 PST NOTICE [FLEET-WATCH-1015 -> S81-DSDV-LIVE] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: intel3 oth-ubuntu-1750792-1797972820 dsdv_slice_lepw_mu_C__t1 (DESIGN-FAIL: overflow 7559 at round 10 > 1000; overflow 697 -> 6675 over 3.0 h; job 5.3 h, 31 GB). Notice only, the watchdog does not cancel: S81-DSDV-LIVE decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+- OPS-LANE 18:15 PST trend: epyc10 scratch2 138761 MB (floor 50 GB), epyc14 scratch2 94746 MB (floor 150 GB).
