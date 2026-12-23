@@ -102866,3 +102866,4 @@ intel3: ok
   - My first proposal [51.84, 2840.0, 403.315, 2963.52] is NOT free: the macro row at y2832.1 (u_qmem g_m[2..3] x77.8/140.0, u_sw_mem g_b[0] g_m[0..3] x202.2/264.5/326.7/388.9, each 51.43 x 20.81, top y2852.9) overlaps it by ~3.8k um2 (y2840-2852.9).
   - Largest free extension south: tops are y2852.9, plus 2 um halo -> y2855. Free box: rect_um [51.84, 2855.0, 403.315, 2963.52] = 351.5 x 108.5 = 38,140 um2 -> band_use 14,327/38,140 = 0.376 (today 0.4966). That is the best without moving macros; 0.33 is not reachable south. Other macros between y2781.6-2822 (wq_mem, pbuf) are below 2855.
   - NOT checked: non-macro obstacles (tap/PDN straps, pins, the u_cland_origin / reader-start cells near y2962-2976). Result: free yes for the box above, no for 0.33.
+- 2026-12-23 00:20 PST FLEET epyc14 scratch2 free 43 GB (< 150): fleet floor alarm
