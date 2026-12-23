@@ -1361,6 +1361,14 @@ def gen_red(name):
 HOST_LOCK_WAIT_S = float(os.environ.get("OT_SYNC_HOST_LOCK_WAIT_S", "900"))
 
 
+def rsync_mode(prev):
+    """rsync's archive options for a host copy.  TOOLFIX 12-23: with `-a` (which includes -t) --link-dest linked NOTHING: every snapshot is a fresh git checkout, so an unchanged
+    file has a new mtime and rsync's quick check calls it changed.  Measured 12-23 on all 8 hosts: 14-280 snapshots of ~0.5 GB each, 0 % shared (hub 158 GB, epyc13 120 GB, ...).
+    With a previous snapshot on the host: archive WITHOUT times plus --checksum, so a file with the same bytes and mode is hard-linked to the previous snapshot's inode (the
+    sealed trees stay read-only, only the changed files are new bytes); the manifest check after the copy compares hashes, not mtimes.  First cut on a host: plain -a."""
+    return ["-rlpgoD", "--checksum"] if prev else ["-a"]
+
+
 def host_sync(host, name, prev, do_flip=True, smoke_here=False, lock_dir=None, _inner=None, *, only_current=False):
     """HOST-LOCK-1119 (COORD, FABLE-FLOW-0035: three failed syncs in 45 min and epyc10 one revision behind: the follower, the catch-up timer and manual syncs pushed the same host's .partial dir at the
     same time): ONE push per host at a time, under a flock on RT/.hostsync.<host>.lock; a second pusher waits up to HOST_LOCK_WAIT_S (a push that finished meanwhile is then a no-op because the
@@ -1425,7 +1433,7 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
-        args = ["rsync", "-a", "--relative", "--exclude=__pycache__", *link,
+        args = ["rsync", *rsync_mode(prev), "--relative", "--exclude=__pycache__", *link,
                 "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)

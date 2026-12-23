@@ -1,0 +1,56 @@
+"""TOOLFIX 12-23: snapshots on a host share unchanged files as hard links.  Measured: with `rsync -a --link-dest` 0 % of the files were shared (a fresh checkout has a new mtime for every
+file); rsync_mode(prev) drops -t and compares checksums, so the same bytes are linked to the previous snapshot's inode.  Runs the real rsync locally with the same options."""
+import importlib.machinery
+import importlib.util
+import os
+import subprocess
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("ots_link", str(HERE / "ot-tools-sync"))
+spec = importlib.util.spec_from_loader("ots_link", loader)
+ots = importlib.util.module_from_spec(spec)
+loader.exec_module(ots)
+
+
+def tree(root, files, mtime):
+    for rel, body in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body)
+        os.utime(p, (mtime, mtime))
+
+
+def copy(src, dst, prev):
+    link = ["--link-dest", str(prev) + "/"] if prev else []
+    subprocess.run(["rsync", *ots.rsync_mode(prev), "--relative", *link, f"{src}/./tools", f"{dst}/"], check=True)
+
+
+def test_unchanged_files_are_hard_linked_to_the_previous_snapshot_and_changed_ones_are_not(tmp_path):
+    a_src, b_src = tmp_path / "srcA", tmp_path / "srcB"
+    tree(a_src, {"tools/x.py": "same\n", "tools/y.py": "old\n", "tools/z.sh": "keep\n"}, 1_000_000)
+    tree(b_src, {"tools/x.py": "same\n", "tools/y.py": "new!\n", "tools/z.sh": "keep\n"}, 2_000_000)      # a fresh checkout: every mtime differs
+    a_dst, b_dst = tmp_path / "A", tmp_path / "B"
+    copy(a_src, a_dst, None)
+    copy(b_src, b_dst, a_dst)
+    ino = lambda root, rel: (root / rel).stat().st_ino
+    assert ino(a_dst, "tools/x.py") == ino(b_dst, "tools/x.py") and ino(a_dst, "tools/z.sh") == ino(b_dst, "tools/z.sh")       # linked
+    assert ino(a_dst, "tools/y.py") != ino(b_dst, "tools/y.py") and (b_dst / "tools/y.py").read_text() == "new!\n"              # changed: its own bytes
+    assert (a_dst / "tools/y.py").read_text() == "old\n"                                                                      # the older snapshot is untouched
+
+
+def test_the_old_options_linked_nothing_which_is_the_measured_bug(tmp_path):
+    a_src, b_src = tmp_path / "srcA", tmp_path / "srcB"
+    tree(a_src, {"tools/x.py": "same\n"}, 1_000_000)
+    tree(b_src, {"tools/x.py": "same\n"}, 2_000_000)
+    a_dst, b_dst = tmp_path / "A", tmp_path / "B"
+    subprocess.run(["rsync", "-a", "--relative", f"{a_src}/./tools", f"{a_dst}/"], check=True)
+    subprocess.run(["rsync", "-a", "--relative", "--link-dest", str(a_dst) + "/", f"{b_src}/./tools", f"{b_dst}/"], check=True)
+    assert (a_dst / "tools/x.py").stat().st_ino != (b_dst / "tools/x.py").stat().st_ino
+
+
+def test_the_first_copy_on_a_host_is_plain_archive_and_host_sync_uses_rsync_mode():
+    assert ots.rsync_mode(None) == ["-a"] and ots.rsync_mode("abc123abc123") == ["-rlpgoD", "--checksum"]
+    src = (HERE / "ot-tools-sync").read_text()
+    assert 'args = ["rsync", *rsync_mode(prev), "--relative"' in src
