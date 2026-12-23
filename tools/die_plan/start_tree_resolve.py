@@ -666,6 +666,12 @@ class BayColumns:
         return self.cols[ty]
 
 
+class Site(tuple):
+    """(bbox rect, [flop rects], bay type | None) of Placer.place, plus .clock: the extra clock-cell bay of a stage of >= BUF_MIN_FLOPS
+    flops on a bay map (real cell model), else None"""
+    clock = None
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
@@ -758,10 +764,35 @@ class Placer:
                       round(r[0] + f0 + (i % ROW_FLOPS + 1) * fw, 4), round(r[1] + (i // ROW_FLOPS + 1) * ROW, 4)]
                      for i in range(n)]
             return r, flops, None
-        if G.model() != "legacy":
-            raise ResolveError("bay maps are flop-sized (1.08 um bodies): the real START cells (flop + NOR) do not fit them; use --cell-model legacy or wider bays")
+        if G.model() != "legacy" and m.body[0] / 1000 < G.flop_pitch_um() - 1e-9:
+            raise ResolveError(f"bay map of {ty}: body {m.body[0]} nm is narrower than the real START flop pitch {G.flop_pitch_um() * 1000:.0f} nm "
+                               f"(flop {G.DFF_SITES * G.SITE_UM * 1000:.0f} nm + NOR2 {G.NOR_SITES * G.SITE_UM * 1000:.0f} nm); use --cell-model legacy or wider bays")
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
+        bw, bh = m.body[0], m.body[1]
+        accept = self._accept_fn(name, ty, m, got, used, allow_rect)
+        centres = []
+        for _ in range(n):
+            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
+            if p is None:
+                return None
+            got.append(used[-1])
+            centres.append(p)
+        r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
+        site = Site((r, got, ty))
+        if G.model() != "legacy" and n >= G.BUF_MIN_FLOPS:     # real cells: clock buffer + inverters need one more free bay of this stage
+            # the clock bay is searched around the chosen flop bays (type frame), not around the target: the flops of a stage may lie
+            # up to 60 um from the target, and the buffer must be near them
+            cx = round(sum(p[0] for p in centres) / len(centres))
+            cy = round(sum(p[1] for p in centres) / len(centres))
+            p = m.nearest(cx, cy, accept=accept, max_um=60)
+            if p is None:
+                return None
+            site.clock = used[-1]
+        return site
+
+    def _accept_fn(self, name, ty, m, got, used, allow_rect):
+        """the bay test of place(): halo-clear via column, free of other stages and of `got`, inside one part, reach guard, die legality"""
         bw, bh = m.body[0], m.body[1]
         col = self.columns.get(ty, m) if self.columns is not None else None
 
@@ -781,13 +812,19 @@ class Placer:
                 return False
             used.append(r)
             return True
-        for _ in range(n):
-            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
-            if p is None:
-                return None
-            got.append(used[-1])
-        r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
-        return r, got, ty
+        return accept
+
+    def clock_bay(self, xy, allow_rect=None, max_um=60):
+        """-> rect of one more free bay near xy (a stage's clock buffer and inverters), or None; the caller takes it"""
+        name, ty = self.part_at(*xy)
+        m = self.bays.get(ty)
+        if m is None:
+            return None
+        tx, ty_ = self.to_type(name, xy)
+        used = []
+        p = m.nearest(round(tx * 1000) - m.body[0] // 2, round(ty_ * 1000) - m.body[1] // 2,
+                      accept=self._accept_fn(name, ty, m, [], used, allow_rect), max_um=max_um)
+        return None if p is None else used[-1]
 
     @staticmethod
     def hit_local(r, rs):
@@ -1025,7 +1062,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
         for x in tree.order():
             n = tree.N[x]
             if x in frozen:
-                for f in n.sites["flops"]:
+                for f in n.sites["flops"] + ([n.sites["clock_bay"]] if n.sites.get("clock_bay") else []):
                     placer.take(f)
             else:
                 n.rect = None
@@ -1096,8 +1133,9 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
                 n.rect = [n.pos[0], n.pos[1], n.pos[0], n.pos[1]]
                 continue
             r, flops, bay = best[1]
-            n.rect, n.sites = [round(v, 4) for v in r], dict(flops=flops, bay_type=bay)
-            for f in flops:
+            clock = getattr(best[1], "clock", None)
+            n.rect, n.sites = [round(v, 4) for v in r], dict(flops=flops, bay_type=bay, clock_bay=clock)
+            for f in flops + ([clock] if clock else []):
                 placer.take(f)
             n.pos = centre(n.rect)
         # cycles on the final sites (arrivals follow the sites); new splits / over-reach -> another geometry pass
@@ -1175,7 +1213,7 @@ def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects, f
     for s in stages["stages"]:
         n = tree.N[s["region"]]
         n.rect = list(s["rect_um"])
-        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"), clock_bay=s.get("clock_bay_um"))
         n.pos = centre(n.rect)
         n.flops = len(n.sites["flops"])
         if s["id"] in free_stages or set(n.parts) & set(free_parts) or any(b[0] <= n.pos[0] < b[2] and b[1] <= n.pos[1] < b[3] for b in boxes):
@@ -1220,7 +1258,7 @@ def retime(tree, stages, cyc, A, log):
     for s in stages["stages"]:
         n = tree.N[s["region"]]
         n.rect = list(s["rect_um"])
-        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"), clock_bay=s.get("clock_bay_um"))
         n.pos = centre(n.rect)
     D, n0, need, edges = equalise(tree, cyc, A)
     bad = push_pads(tree, need)
@@ -1234,6 +1272,39 @@ def retime(tree, stages, cyc, A, log):
         fl = n.sites["flops"] = n.sites["flops"][:n.flops]
         n.rect = [min(g[0] for g in fl), min(g[1] for g in fl), max(g[2] for g in fl), max(g[3] for g in fl)]
     return D, n0, edges
+
+
+CLOCK_BAY_REACH_UM = 60.0
+
+
+def clock_reach(a):
+    """--clock-bay-reach (default 60 um): how far from a stage's flops its clock-cell bay may be"""
+    v = getattr(a, "clock_bay_reach", None)
+    return CLOCK_BAY_REACH_UM if v is None else float(v)
+
+
+def seat_clock_bays(tree, placer_factory, log, max_um=CLOCK_BAY_REACH_UM):
+    """--seat-clock-bays: every stage of >= BUF_MIN_FLOPS flops on a bay map gets one more free bay (clock buffer + inverters) near the
+    centre of its flops; flop sites and every other stage's sites are kept and held first.  Fails when one has no bay within 60 um."""
+    pl = placer_factory()
+    for n in tree.N.values():
+        for f in n.sites["flops"] + ([n.sites["clock_bay"]] if n.sites.get("clock_bay") else []):
+            pl.take(f)
+    missing, dist = [], []
+    for x in tree.order():
+        n = tree.N[x]
+        if n.sites["bay_type"] is None or n.flops < G.BUF_MIN_FLOPS or n.sites.get("clock_bay"):
+            continue
+        c = pl.clock_bay(centre(n.rect), max_um=max_um)
+        if c is None:
+            missing.append(f"{n.id}({n.sites['bay_type']})")
+            continue
+        n.sites["clock_bay"] = c
+        pl.take(c)
+        dist.append(md(centre(n.rect), centre(c)))
+    log.append(dict(clock_bays=len(dist), clock_bay_max_um=round(max(dist or [0]), 2), clock_bay_missing=len(missing)))
+    if missing:
+        raise ResolveError(f"--seat-clock-bays: no free halo-clear bay within {max_um:g} um for the clock cells of {len(missing)} stages: {missing[:8]}")
 
 
 def reset_feed(tree, placer, reach=REACH):
@@ -1308,6 +1379,8 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
                                    **({"wavefront": True, "net": tree.reset_nets[n.reset[0], n.reset[1]]}
                                       if tree.reset_nets else {})),
                  reset_port="wrst_" + re.sub(r"\W", "_", f"{n.reset[0]}__{n.reset[1]}"))
+        if n.sites.get("clock_bay"):                 # only a real-model stage on a bay map has one: a legacy manifest stays byte-identical
+            s["clock_bay_um"] = n.sites["clock_bay"]
         if n.rrel:
             s["reset_relays"] = n.rrel
         if n.root:
@@ -1631,7 +1704,10 @@ def run(a):
     if keep:
         stages = json.loads(Path(a.keep_sites).read_text())
         kept_model = stages.get("cell_model") or "legacy"        # a manifest without the field is a legacy one (written before start_cell_geom)
-        if kept_model != G.model():
+        seat = bool(getattr(a, "seat_clock_bays", False))
+        if seat and not (kept_model == "legacy" and G.model() == "real"):
+            raise ResolveError("--seat-clock-bays: the kept manifest must be a legacy-model solve and the run --cell-model real")
+        if kept_model != G.model() and not seat:
             raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
                                f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
     reach = REACH if getattr(a, "reach", None) is None else float(a.reach)      # 0 is an error below, never the default
@@ -1644,6 +1720,13 @@ def run(a):
     tree.site_ok = placer().site_ok
     free_parts = sorted(set(getattr(a, "free_part", None) or []))
     free_stages = set(getattr(a, "free_stage", None) or [])
+    if keep and getattr(a, "seat_clock_bays", False):
+        # bay-sited flops are bodies of the bay map and stay; a stage with no bay map was reserved at the legacy row width: seat it again
+        too_narrow = sorted({x["bay_type"] for x in stages["stages"] if x.get("bay_type") is not None
+                             and (bays is None or bays.get(x["bay_type"]) is None or bays.get(x["bay_type"]).body[0] / 1000 < G.flop_pitch_um() - 1e-9)})
+        if too_narrow:
+            raise ResolveError(f"--seat-clock-bays: bay maps {too_narrow} have a body narrower than the real flop pitch {G.flop_pitch_um()} um")
+        free_stages |= {x["id"] for x in stages["stages"] if x.get("bay_type") is None}
     free_ids = None
     if (free_parts or free_stages) and not keep:
         raise ResolveError("--free-part/--free-stage need --keep-sites (the solve whose other sites are kept)")
@@ -1660,10 +1743,12 @@ def run(a):
         D, n0, edges = retime(tree, stages, cyc, A, log)
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
+    if keep and getattr(a, "seat_clock_bays", False):
+        seat_clock_bays(tree, placer, log, clock_reach(a))
     # reset feeds on the final sites
     pl = placer()
     for x in tree.order():
-        for f in tree.N[x].sites["flops"]:
+        for f in tree.N[x].sites["flops"] + ([tree.N[x].sites["clock_bay"]] if tree.N[x].sites.get("clock_bay") else []):
             pl.take(f)
     rrows = reset_feed(tree, pl)
     ver, n, got = verify(tree, cyc, A, D)
@@ -1785,6 +1870,9 @@ def main(argv=None):
     r.add_argument("--bay-columns", metavar="DIR", help="DIR/<type>.bm.json.gz block-metal maps: a bay is a legal START cell site only with a halo-clear via column (clock_bay_openings.Columns, halo on), as the kit opens bays")
     r.add_argument("--bay-columns-waive", metavar="REASON", help="run without the halo-clear column test of --bay-columns (reason recorded in the report)")
     r.add_argument("--free-stage", action="append", metavar="ID", help="with --keep-sites: this stage id is seated again like the stages of --free-part (repeatable)")
+    r.add_argument("--seat-clock-bays", action="store_true", help="with --keep-sites of a LEGACY solve and --cell-model real: keep the flop sites on bay maps, seat the "
+                   "stages without a bay map again at the real row width, and give every bay stage of >= 3 flops one more free bay for its clock cells (clock_bay_um)")
+    r.add_argument("--clock-bay-reach", type=float, default=None, metavar="UM", help="--seat-clock-bays: search radius for a stage's clock-cell bay (default 60)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")

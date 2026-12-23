@@ -188,17 +188,6 @@ def test_legacy_cell_model_is_still_selectable_and_marked(env):
     assert rc == 0 and doc['cell_model'] == 'legacy' and doc['flop_w_um'] == 1.08
 
 
-def test_bays_are_refused_with_real_cells():
-    import start_cell_geom as G
-    class Bay:
-        body = (1080, 270)
-        def nearest(self, x, y, max_um=12): return (x, y)
-    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': Bay()}, to_type=lambda n, xy: xy, to_die=lambda n, xy: xy)
-    G.set_model('real')
-    with pytest.raises(R.ResolveError, match="flop-sized"):
-        pl.place((100.0, 0.0), 1)
-
-
 def _keep(env, tmp_path, model, drop_field=False):
     rc, rep, doc = env(cell_model=model)
     assert rc == 0
@@ -323,3 +312,49 @@ def test_the_verification_uses_the_given_reach(env, monkeypatch):
     assert rc == 0
     with pytest.raises(R.ResolveError, match='verification failed'):
         env(reach=300.0, out=str(env.tmp / 'o_300'))                   # over 300: the run fails (it was `> REACH`, the registered 405, before)
+
+
+# --- real START cells on bay maps: the clock bay of a stage (PR-REVIEW-4 on the clock-bay PR) ------------------------------------
+def test_legacy_manifest_has_no_clock_bay_key(env):
+    """guard: clock_bay_um is written only when set, so a legacy solve stays byte-identical to the one before the clock bays"""
+    rc, rep, doc = env(cell_model='legacy')
+    assert rc == 0 and all('clock_bay_um' not in s for s in doc['stages'])
+
+
+def test_seat_clock_bays_refuses_a_manifest_that_is_not_legacy_or_a_run_that_is_not_real(env):
+    """guard: --seat-clock-bays needs a LEGACY kept manifest and --cell-model real"""
+    f = _keep(env, env.tmp, 'legacy')
+    with pytest.raises(R.ResolveError, match='must be a legacy-model solve and the run --cell-model real'):
+        env(cell_model='legacy', keep_sites=str(f), seat_clock_bays=True, out=str(env.tmp / 'o2'))
+    g = _keep(env, env.tmp, 'real')
+    with pytest.raises(R.ResolveError, match='must be a legacy-model solve and the run --cell-model real'):
+        env(cell_model='real', keep_sites=str(g), seat_clock_bays=True, out=str(env.tmp / 'o3'))
+
+
+def test_the_clock_bay_of_a_kept_stage_is_held_in_every_placer(env, monkeypatch):
+    """guards: a stage's clock bay joins the frozen held set of legalise (--keep-sites --free-stage) and the final held set before the
+    reset feed: the placers take it together with the flops"""
+    f = _keep(env, env.tmp, 'legacy')
+    doc = json.loads(f.read_text())
+    clock = [4000.0, 40.0, 4001.62, 40.27]                       # nowhere near any site of the fixture
+    doc['stages'][1]['clock_bay_um'] = clock
+    f.write_text(json.dumps(doc))
+    taken, made = [], []
+    real = R.Placer
+
+    class Spy(real):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.mine = []
+            made.append(self)
+
+        def take(self, r):
+            self.mine.append(list(r))
+            return super().take(r)
+    monkeypatch.setattr(R, 'Placer', Spy)
+    free = doc['stages'][0]['id']
+    rc, rep, out = env(cell_model='legacy', keep_sites=str(f), free_stage=[free], out=str(env.tmp / 'o4'))
+    assert rc == 0
+    holders = [p for p in made if clock in p.mine]
+    assert made[-1] in holders                                   # the final placer (reset feed) holds it
+    assert len(holders) >= 2                                     # and so does a placer of legalise (frozen stage)
