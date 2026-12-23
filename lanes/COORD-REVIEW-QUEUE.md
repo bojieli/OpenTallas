@@ -107822,3 +107822,13 @@ intel3: ok
 - 07:24 DIE-QC epyc14 scratch2 free 280 GB, falling 67 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-23 07:24 PST QC-MARKS-SLE (measured). pvcf529cc9 repaired sign-off (a088 kitn, repaired db bcbc4bbfac23 + route_binding files, name repm_cf, --mem 84 = class peak 67.1 measured) submitted on epyc9, waiting for memory; first launch failed SETUP (dir missing on epyc9), no job ran; I removed my own tiny so.done with plain rm -f (disclosure). pvcf proofs HAVE: plain drc_truth (6 real, all on window lines 5-19 nm = question 1), cut-out 0 real / anomaly 0, short scan 0, route_bind OK drc 0 obstructions 5910 = design, SDC = SDC-BANK sha fc68899305bb = MANIFEST. MISSING: pin scan (running, epyc9 1412518), seam, ident.py (repaired vs original), netdiff changed-nets subset of planned, control match (a088 control epyc8 2949039 running), repaired sign-off (queued), question 1. If the control differs from the record, the repaired run is void. pv0e7b1dcc handed to QC-DRC-CLASS (told them 010f8b6207b6 is my repaired db, not the counted 341a621d6cba). Next: repaired sign-offs for pv38/pv48/pv41 on picked hosts.
 - 2026-12-23 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_st_a_v2__clf4365a62 signed but not counted for 2.4 h: missing gate merged-GDS DRC (retired record slw_st_a_v2__clf4365a62: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 275G; epyc14 96% 282G; epyc9 98% 175G; epyc10 97% 256G; epyc7 96% 331G; intel3 92% 272G;
+# UNIT-FAIL 2026-12-23 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
