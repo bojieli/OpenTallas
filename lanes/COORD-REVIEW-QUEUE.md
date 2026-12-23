@@ -100312,3 +100312,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 24.6 h: no stage log, cpu idle 0.0 cores, job 24.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 25.3 h: no stage log, cpu idle 0.01 cores, job 25.3 h (hung)
 - 2026-12-22 19:52 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:53 PST URGENT: epyc8 scratch2 below 40 GB free
