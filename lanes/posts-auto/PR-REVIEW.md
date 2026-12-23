@@ -1,0 +1,1 @@
+- 2026-12-23 07:07 PST DONE [PR-REVIEW] ot-run oth-ubuntu-1084460-1798032430 on renewed-glider: rc=0 after 6033 s, ended 15:07:39, log /srv/opentallas-scratch2/claude/PR-REVIEW/abscache761/ot-run2.log, cmd: --mem 60 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/DIE-HEAD -- bash /srv/opentallas-scratch2/claude/PR-REVIEW/abscache
