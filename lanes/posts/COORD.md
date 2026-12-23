@@ -10671,3 +10671,4 @@
 - 2026-12-23 13:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.65 avg60=0.93; load 144.66
 - 2026-12-23 13:22 PST FLEET die-memwatch: intel3 MemAvailable 7% (76 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3234714-1798012505;ot-heavy-exit oth-ubuntu-3289961-1798012633;ot-heavy-exit oth-ubuntu-3322258-1798012699;]; largest resident containers: otc-2485362-5848 59.74GiB;otc-2129241-27735 57.66GiB;ot-rb-2015729-0-check 43.79GiB;dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3235311 47.95GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-23 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 50G; epyc14100% 51G; epyc9 99% 80G; epyc10 99% 82G; epyc7 99% 113G; intel3 98% 73G;
+- 2026-12-23 13:26 PST FLEET hub scratch2 free is back above 60 GB (100 GB).
