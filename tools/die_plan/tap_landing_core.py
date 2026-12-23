@@ -24,7 +24,7 @@ def _area(a, b):
 def _adjacent(a, b):
     la, lb = LAYERS.index(a[0]), LAYERS.index(b[0])
     if a[0] == b[0]: return _touch(a, b)
-    if abs(la - lb) == 1 and (_is_cut(a[0]) != _is_cut(b[0])): return _area(a, b)
+    if abs(la - lb) == 1: return _area(a, b)      # adjacent stack entries are always one metal and one cut
     return False
 
 

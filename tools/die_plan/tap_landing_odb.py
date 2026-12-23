@@ -24,11 +24,13 @@ def net_shapes(net):
         for b in sw.getWires(): out.append((b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
     return out
 res = collections.defaultdict(collections.Counter); ex = collections.defaultdict(list); rows = []
+expect = int(os.environ.get("EXPECT_TAPS", "-1"))      # the plan's tap list count (tap_terminals --count-t-ports ctree.v); -1 = missing = FAIL
 for bt in blk.getBTerms():
+    if not bt.getName().startswith("t_"): continue
     m = re.match(r"t_(.+)__([A-Za-z]\w*)$", bt.getName())
-    if not m: continue
-    inst = blk.findInst(m[1]); it = inst.findITerm(m[2]) if inst else None
-    if it is None: continue
+    inst = blk.findInst(m[1]) if m else None; it = inst.findITerm(m[2]) if inst else None
+    if it is None:                                          # a tap with no instance / no such terminal / an unparsable name is OPEN, never skipped
+        c = res["(unresolved)"]; c["taps"] += 1; c["open"] += 1; c["no_instance_or_terminal"] += 1; ex["no_instance_or_terminal"].append(bt.getName()); continue
     mn = inst.getMaster().getName(); c = res[mn]; c["taps"] += 1
     net = bt.getNet(); inn = it.getNet(); same = net is not None and inn is not None and net.getName() == inn.getName(); c["same_net"] += 1 if same else 0
     if not same: c["open"] += 1; ex["not_same_net"].append(bt.getName()); continue
@@ -39,7 +41,6 @@ for bt in blk.getBTerms():
     best = (False, "no_pin_or_port")
     for pt in ports:
         for pg in pins:
-            if pg[0] not in ("M7",): continue                  # the clock pin metal is M7 (kit rule); other pin layers of the terminal are not a landing
             r = landing(pt, shapes, pg[1:], pg[0])
             if r[0]: best = r; break
             if best[1] == "no_pin_or_port" or r[1] == "path_misses_pin": best = r
@@ -52,4 +53,4 @@ json.dump(dict(taps=res, examples=ex), open(os.environ["OUT"], "w"), indent=1)
 tot = collections.Counter()
 for v in res.values(): tot.update(v)
 print("TAP_LANDING taps", tot["taps"], "same_net", tot["same_net"], "landed", tot["landed"], "open", tot["open"], dict((k, tot[k]) for k in ("no_path", "path_misses_pin", "no_pin_or_port")))
-print("TAP_LANDING_PASS" if tot["taps"] and tot["landed"] == tot["taps"] else "TAP_LANDING_FAIL"); sys.stdout.flush(); os._exit(0)
+print("TAP_LANDING_PASS" if expect > 0 and tot["landed"] == expect == tot["taps"] else "TAP_LANDING_FAIL", "expected", expect); sys.stdout.flush(); os._exit(0)

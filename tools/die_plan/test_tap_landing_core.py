@@ -43,3 +43,7 @@ def test_cut_over_pin_edge_with_wide_pad_but_enough_overlap():
     ok, _ = landing(PORT, stack([("V7", 1008, 240, 1032, 264), ("M7", 998, 232, 1040, 272)]), PIN, L); assert ok   # pad overlaps the pin by 32 x 40
 def test_cut_hanging_off_the_pin_end_is_no_landing():
     ok, _ = landing(PORT, stack([("V7", 1004, -14, 1028, 10), ("M7", 1000, -18, 1032, 14)]), PIN, L); assert not ok     # pad overlaps the pin end by 14 nm < 24 nm cut side
+def test_cut_overlapping_the_pin_by_1nm_is_no_landing():
+    ok, _ = landing(PORT, stack([("V7", 1031, 240, 1055, 264), ("M7", 1031, 236, 1067, 268)]), PIN, L); assert not ok
+def test_port_on_the_pin_layer_is_not_a_wire_landing():
+    ok, _ = landing(("M7", 1000, 100, 1032, 200), [], PIN, L); assert not ok     # the port itself overlapping the pin is the OVERLAP class of the gate, not wire metal
