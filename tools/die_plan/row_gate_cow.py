@@ -2,7 +2,10 @@
 import json
 import os
 from pathlib import Path
+import pwd
+import grp
 import runpy
+import shlex
 import shutil
 import stat
 import hashlib
@@ -95,6 +98,23 @@ def root_mounts(environ=None):
     return m
 
 
+def gid_wrap(src, argv, *, gid=None, uid=None, which=shutil.which):
+    """TOOLFIX 12-23 (COORD, repro on epyc8): bwrap --unshare-user maps only the process's PRIMARY gid.  Started under `sg docker` (gid 109) on a source tree of gid 1000,
+    every directory copy-up fails with Errno 75 deep inside the gate.  -> argv unchanged when the gids agree; when they differ and the tree's group is the user's OWN login
+    group, `sg <group> -c '<argv>'`; otherwise ValueError naming both gids (stop at once, before anything is built)."""
+    gid = os.getgid() if gid is None else gid
+    uid = os.getuid() if uid is None else uid
+    want = os.stat(src).st_gid
+    if gid == want:
+        return list(argv)
+    login = pwd.getpwuid(uid).pw_gid
+    if want == login and which("sg"):
+        return ["sg", grp.getgrgid(want).gr_name, "-c", shlex.join(argv)]
+    raise ValueError(f"copy-on-write: this process runs with primary gid {gid} but the source tree {src} has gid {want}: bwrap --unshare-user maps only the primary gid, "
+                     f"so every copy-up would fail with Errno 75; start it with gid {want} (e.g. `sg {want} -c ...`, only possible when {want} is your own login group)"
+                     + ("" if want == login else f" (it is not: your login gid is {login})"))
+
+
 def run(argv, src, out, ledger=None, extras=()):
     """Invoke the same gate in a private mount namespace with writable OUT."""
     bwrap = shutil.which("bwrap")
@@ -106,6 +126,7 @@ def run(argv, src, out, ledger=None, extras=()):
         ledger = Path(ledger).resolve()
         if ledger == src or ledger.is_relative_to(src):
             raise ValueError("ledger must not write into the sealed source")
+    gid_wrap(src, ["true"])                              # a gid that cannot be mapped stops here, before anything is created under OUT
     out.mkdir(parents=True, exist_ok=True)
     if RZ.enabled() and (out / RZ.CKPT).is_dir():
         # GATE-RESUME: an earlier attempt with checkpoints.  The new overlay is empty; the checkpoints put back what the good steps
@@ -140,8 +161,7 @@ def run(argv, src, out, ledger=None, extras=()):
     extra_mounts = []
     for e in extras:                                      # read-only files at a path inside the tree: the mount point is made in the upper layer
         extra_mounts += ["--ro-bind", e["path"], str(view / e["rel"])]
-    try:
-        rc = subprocess.run([
+    cmd = gid_wrap(src, [
             bwrap, "--unshare-user", "--die-with-parent", *root_mounts(),
             "--dev-bind", "/dev", "/dev", "--tmpfs", "/tmp", *mounts,
             "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view), *extra_mounts,
@@ -150,7 +170,9 @@ def run(argv, src, out, ledger=None, extras=()):
             "--setenv", "OT_PRE_SLOT_DIR", str(SHARED_PRE_SLOTS),
             "--setenv", LEDGER, str(out / ".cow-ledger"),
             sys.executable, "-I", *argv,
-        ]).returncode
+        ])
+    try:
+        rc = subprocess.run(cmd).returncode
     finally:
         # The mount lives only in bwrap. Remove its empty placeholder so the
         # ordinary gate cannot mistake it for an already materialized fork.
