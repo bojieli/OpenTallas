@@ -65,6 +65,7 @@ def test_require_extra_applied_sources():
     r8.require_extra_applied(None, ["/q/b.json"], "t", plan_raw={"asbuilt": {"land_r8_extra": ["a/b.json"]}})
     r8.require_extra_applied(None, [], "t", plan_raw={"asbuilt": {}})
     r8.require_extra_applied("NONE", [], "t", plan_raw={"asbuilt": {"land_r8_extra": ["a/b.json"]}})
+    r8.require_extra_applied(False, [], "t", plan_raw={"asbuilt": {"land_r8_extra": ["a/b.json"]}})
 
 
 def test_gen_latency_reads_plan_asbuilt_and_stops_by_name(tmp_path):
