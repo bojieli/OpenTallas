@@ -11,6 +11,8 @@
 #   docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v $K:/work -w /OpenROAD-flow-scripts/flow $IMG bash -c 'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; export M="make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base"; bash /work/kit_views_per_corner.sh'
 set -u
 K=${KIT:-/work}; : "${M:?M (make prefix) must be set}"
+# make print-* needs the ORFS flow dir as cwd, whatever the caller did before
+FLOW=${FLOW_DIR:-/OpenROAD-flow-scripts/flow}; [ -d "$FLOW" ] && cd "$FLOW"
 HAND="by hand: see the header of tools/die_plan/kit_views_per_corner.sh"
 R=$(ls -d "$K"/run/results/asap7/*/base 2>/dev/null | head -1)
 [ -n "$R" ] && [ -f "$R/6_final.odb" ] || { echo "KIT_VIEWS skipped: no 6_final.odb"; exit 0; }
