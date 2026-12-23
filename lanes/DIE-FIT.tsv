@@ -133,7 +133,7 @@ S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	yes	yes	95a37e0cd906	FITS
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	yes	yes	535da5d19c53	FITS	0	0	0	
 S81	ot_s81_cfg7_seq	yes	yes	9de8cd8147e5	FITS	0	0	0	
 S81	ot_s81_cfg7_seq_bfp	yes	yes	ba6f142adeaa	PIN-MOVED	0	0	1	rst_n[0]
-S81	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
+S81	ot_s81_kp4_dchn	yes	yes	551189309373	FITS	0	0	0	repaired database of record f5e5b38900b9 (replaces 3afdd80f74ad); pins identical to the old database (2ea91d9050cc, 1069 pins)
 S81	ot_s81_mu72_lnland	yes	yes	cdf96f7c0c91	FITS	0	0	0	
 S81	ot_s81_mu72_lnland_nst	yes	yes	394a4bcc32e7	FITS	0	0	0	
 S81	ot_s81_sstn_base566	yes	yes	f13e2df909f5	FITS	0	0	0	
@@ -303,7 +303,7 @@ HEAD	hd_st_turn	yes	yes	03e3f5731316	FITS	0	0	0
 HEAD	hd_tile	yes	no	50cde4f3dbd0	FITS	0	0	0	pin dump 12-10 (P10)
 # COUNT-AUDIT 12-21 superseded: db d1ad21838626 is an older hd_turn_a database; the counted one is checked by the later row of db 4a981d6631ad (after the swap) and the 1e604561ba5b dump FITS (12-21): HEAD hd_turn_a yes yes d1ad21838626 FITS 0 0 0 
 HEAD	hd_turn_b	yes	yes	4acee67e5567	FITS	0	0	0	
-HEAD	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
+HEAD	ot_s81_kp4_dchn	yes	yes	551189309373	FITS	0	0	0	repaired database of record f5e5b38900b9 (replaces 3afdd80f74ad); pins identical to the old database (2ea91d9050cc, 1069 pins)
 HEAD	ot_s81hd_elemA_cv	yes	yes	8b179951550a	FITS	0	0	0	
 HEAD	ot_s81hd_elemB_cv	yes	yes	ec8e457d9732	FITS	0	0	0	
 HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0	
