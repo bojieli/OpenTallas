@@ -864,6 +864,16 @@ def run_core_keys(u, units):
     return sorted(core_exports(units, wanted_masters(u)))
 
 
+def attached_keys(name):
+    """the core keys a LIVE run reads = the links in core-run/<record> on HOST (not recomputed from today's units: a core build with a new sha may have appeared since the
+    run started).  None (no such folder: a run started before core-run existed) = hold the whole core/ tree as before"""
+    out = sh(HOST, "d=%s/core-run/%s; if [ -d \"$d\" ]; then echo DIR; ls -1 \"$d\"; fi" % (WORK, shlex.quote(name)), timeout=120)
+    lines = [x.strip() for x in out.splitlines() if x.strip()]
+    if not lines or lines[0] != "DIR":
+        return None
+    return sorted(lines[1:])
+
+
 def run_one(u, units):
     name = name_of(u)
     # MDRC-FIX 12-06: a run that outlived its starter (ssh drop, the 12 h cron limit) is waited for, never started a second time in
@@ -871,7 +881,7 @@ def run_one(u, units):
     host = live_run(name)
     if host:
         print(time.strftime("%H:%M"), name, "already running (seen on %s): re-attached, no second run" % host, flush=True)
-        held = stage_hold(name, required=False, keys=run_core_keys(u, units))   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
+        held = stage_hold(name, required=False, keys=attached_keys(name))   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
         try:
             wait_run(name)
         finally:
@@ -922,9 +932,12 @@ def stage_and_run(u, units, name):
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name).  OWNER 12-08: stage 2 / 3 runs get the same CPU
     # shares as builds: OT_HEAVY_STAGE=1 keeps ot-heavy-docker from lowering them to 128
-    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s/out/drc/%s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 "
+    # PR-REVIEW #850: the guard's text match does not follow links, and the hold ends with the starter (a run outlives it): the JOB's own command line names core/<key> too
+    # (OT_MDRC_CORES, unused by the record tool; every path is matched separately, the comma is not a path character)
+    cores_env = ",".join("%s/core/%s" % (WORK, k) for k in sorted(exports))
+    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s/out/drc/%s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 OT_MDRC_CORES=%s "
            "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core-run/%s --core-cache %s/out/cores --out %s/out/drc/%s%s"
-           % (HOST, WORK, name, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile, u) else "", WORK, name, WORK, WORK, name, exact))
+           % (HOST, WORK, name, cores_env, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile, u) else "", WORK, name, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on

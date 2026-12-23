@@ -144,6 +144,10 @@ def test_the_guard_sees_only_this_record_and_its_cores_not_the_whole_lane(monkey
         return any(t == n or t.startswith(n + "/") for n in named)
     for t in ("rec/%s/6_final.odb" % NAME, "out/drc/%s/record.json" % NAME, "core/m1__aaaaaaaa/6_final.odb", "core-run/%s/m1__aaaaaaaa" % NAME):
         assert covered("%s/%s" % (Q.WORK, t)), t
+    # PR-REVIEW #850: the hold ends with the starter while the job lives on; the JOB's own command line must name core/<key> (the guard does not follow the links)
+    cmd_named = set(re.findall(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+", cmds[0]))
+    assert any(n == Q.WORK + "/core/m1__aaaaaaaa" for n in cmd_named), cmd_named
+    assert not any(n == Q.WORK + "/core/m9__bbbbbbbb" or n == Q.WORK + "/core" for n in cmd_named)
     for t in ("rec/other__finished__99999999", "out/drc/other__finished__99999999/record.json", "core/m9__bbbbbbbb/6_final.odb", "core-exact/other__finished__99999999"):
         assert not covered("%s/%s" % (Q.WORK, t)), t
     assert "--dir %s/out/drc/%s " % (Q.WORK, NAME) in cmds[0] and "--cores %s/core-run/%s " % (Q.WORK, NAME) in cmds[0]
@@ -151,3 +155,46 @@ def test_the_guard_sees_only_this_record_and_its_cores_not_the_whole_lane(monkey
 
 def test_hold_with_unknown_keys_stays_the_whole_core_tree():
     assert "%s/core" % Q.WORK in Q.hold_dirs(NAME) and "%s/core" % Q.WORK not in Q.hold_dirs(NAME, ["k1"])
+
+
+def test_reattach_holds_the_cores_the_live_run_links_not_todays_units(monkeypatch):
+    """PR-REVIEW #850: a run that outlived its starter keeps the cores of core-run/<record> (read on HOST), whatever core_exports says now; no such folder = the whole core/"""
+    events, kw = [], []
+    _stub(monkeypatch, events)
+    monkeypatch.setattr(Q, "live_run", lambda name: "epyc13")
+    monkeypatch.setattr(Q, "wait_run", lambda name, poll=None: None)
+    monkeypatch.setattr(Q, "release_hold", lambda p: None)
+    monkeypatch.setattr(Q, "stage_hold", lambda name, **k: kw.append(k) or "H")
+    monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {"today__newsha": "/x"})
+    answers = iter(["DIR\nm1__aaaaaaaa\nm2__cccccccc\n", ""])
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: next(answers) if "core-run" in cmd and "ls -1" in cmd else '{"verdict": "PASS"}')
+    Q.run_one(UNIT, [])
+    assert kw[-1]["keys"] == ["m1__aaaaaaaa", "m2__cccccccc"] and kw[-1]["required"] is False
+    Q.run_one(UNIT, [])
+    assert kw[-1]["keys"] is None
+
+
+def test_the_links_resolve_to_the_core_builds_and_finish_removes_them(monkeypatch, tmp_path):
+    """the link depth (../../core/<key>) and the cleanup are real shell commands: run them"""
+    import subprocess as sp
+    real_run = sp.run                                   # Q.subprocess IS this module: keep the real run before it is stubbed
+    monkeypatch.setattr(Q, "WORK", str(tmp_path))
+    events, cmds = [], []
+    _stub(monkeypatch, events)
+    monkeypatch.setattr(Q, "push", lambda *a, **k: None)
+    monkeypatch.setattr(Q, "release_hold", lambda p: None)
+    monkeypatch.setattr(Q, "stage_hold", lambda name, **k: "H")
+    monkeypatch.setattr(Q.subprocess, "run", lambda argv, **kw: None)
+    monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {"m1__aaaaaaaa": "/x/k1"})
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: cmds.append(cmd) or ('{"verdict": "PASS"}' if cmd.endswith("record.json") else ""))
+    Q.run_one(UNIT, [])
+    mk = [c for c in cmds if "ln -s" in c][0]
+    (tmp_path / "core" / "m1__aaaaaaaa").mkdir(parents=True)
+    (tmp_path / "core" / "m1__aaaaaaaa" / "6_final.odb").write_text("x")
+    real_run(["bash", "-c", mk.replace("mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (tmp_path, NAME), "true")], check=True)
+    link = tmp_path / "core-run" / NAME / "m1__aaaaaaaa"
+    assert link.is_symlink() and (link / "6_final.odb").read_text() == "x" and os.path.realpath(link) == str(tmp_path / "core" / "m1__aaaaaaaa")
+    rm = [c for c in cmds if "rm -rf" in c and "core-run" in c and "ln -s" not in c]
+    assert rm, cmds                                            # finish() removes the per-record links, not the cores
+    real_run(["bash", "-c", rm[0]], check=True)
+    assert not (tmp_path / "core-run" / NAME).exists() and (tmp_path / "core" / "m1__aaaaaaaa" / "6_final.odb").exists()
