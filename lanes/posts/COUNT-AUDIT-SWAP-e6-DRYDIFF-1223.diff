@@ -1,0 +1,13 @@
+--- DIE-BOUND.tsv (live, base sha a7513d7a6f98)
++++ DIE-BOUND.tsv (dry)
+@@ -96,0 +97 @@
++KV	kv3_head_eighth_e6	3cae5d9d05c73614dd3b0b10f57e612126c1398ec0c01eaf97c854eaca6ecf3e	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record bbf68d4036c8; judged sweep real 0 of 462 (tool df4946754fa0); repaired db 3cae5d9d05c7 of record bbf68d4036c8 (SIGN-KV 12-23; SIGNED minimal, TT +27.59 FF +1.97, internal FF hold 0, SDC-PROVENANCE-WAIVER row 33, post-route SDC sha f81470dfce86; control on the original db reproduces TT 27.59 FF 1.97); drc_truth real 0 of 462 markers; COUNT-AUDIT pins-only scan 0 shorts, 1454 pin shapes, 0 pairs below 40 nm; cell/pin identity of 366393 instances vs counted 37e42e905c9d diff 0 (SIGN-KV); sdc_lint FAIL and face_guard NOT RUN as w525 (post-route SDC kit); counted before: 37e42e905c9d. INDEX row bbf68d4036c8 carries the TIER-ROUTED NOT signed off stamp (like w525): the tally will not take the record until the row is re-exported; old pin: KV kv3_head_eighth_e6 counted 3cae5d9d05c7
+--- DIE-FIT.tsv (live, base sha bf2a1ab5d573)
++++ DIE-FIT.tsv (dry)
+@@ -892,0 +893 @@
++KV	kv3_head_eighth_e6	yes	yes	3cae5d9d05c7	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record bbf68d4036c8; dump sha 3cae5d9d05c7; 1358 pins, bbox [0.0, 0.0, 216.0, 216.0]; repaired db 3cae5d9d05c7 of record bbf68d4036c8 (SIGN-KV 12-23; SIGNED minimal, TT +27.59 FF +1.97, internal FF hold 0, SDC-PROVENANCE-WAIVER row 33, post-route SDC sha f81470dfce86; control on the original db reproduces TT 27.59 FF 1.97); drc_truth real 0 of 462 markers; COUNT-AUDIT pins-only scan 0 shorts, 1454 pin shapes, 0 pairs below 40 nm; cell/pin identity of 366393 instances vs counted 37e42e905c9d diff 0 (SIGN-KV); sdc_lint FAIL and face_guard NOT RUN as w525 (post-route SDC kit); counted before: 37e42e905c9d. INDEX row bbf68d4036c8 carries the TIER-ROUTED NOT signed off stamp (like w525): the tally will not take the record until the row is re-exported
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha a6df887b84ff)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -815,0 +816 @@
++kv3_head_eighth_e6	3cae5d9d05c73614dd3b0b10f57e612126c1398ec0c01eaf97c854eaca6ecf3e	OK	0	462	2026-12-23T05:25:29-08:00	1	64	final	54	-
+NOT IN THIS DIFF: a COUNT-DIRECT line (the hub copy's counts_signed drops this minimal-profile record, as for w525) and the INDEX row: INDEX row bbf68d4036c8 carries the TIER-ROUTED NOT signed off stamp, count_hourly.py:397 refuses it, so the tally keeps 37e42e905c9d until the record is re-exported through the REGATE path. Rows are written only on COORD's GO.
