@@ -1061,3 +1061,4 @@
   1 GB  FABLE-REVIEW-QC-HEAD  last write 12-22 16:25Z
   1 GB  CODEX-AC  last write 12-22 16:25Z
   1 GB  KV-AHUB-STAGE  last write 12-22 16:25Z
+- 2026-12-23 09:35 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (22 GB) at 2026-12-23T17:35:01Z.
