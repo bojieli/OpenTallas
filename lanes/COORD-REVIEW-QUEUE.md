@@ -99683,3 +99683,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:15 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 17:15 PST trend: epyc10 scratch2 151962 MB (floor 50 GB), epyc14 scratch2 108297 MB (floor 150 GB).
 - 2026-12-22 17:15 PST SMELL [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 kit-class(es): dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT] epyc9: overflow 23221 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen__s2r1/dsdv_slice_lepe_nh_mus_C__t1/smell_review/5_1_grt-1222-1715PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-22 17:15 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 39 GB (< 60). Biggest writers (10 s): none above 1 MB/s
