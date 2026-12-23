@@ -112800,3 +112800,4 @@ intel3: ok
   4. Bind timing: x5 bind of t3 (same tool class) took 19:22:27Z -> 20:24:04Z = 62 min in total. t1_n on epyc14 now at 22:04Z: die graph 116 s, reset-anchor prewarm 502 s, interfaces+anchors 606 s, mapped die cells 54 s - all normal; the step after (lanes/landings, emit) was the long one before. At 21 min it is inside the normal range; I look again at 22:45Z (double the earlier time).
   5. epyc9 (221 GB on the root drive): will use for the second kit copy of t1 / rs_w t1 once a bind is clean (scratch2 there is 72 GB free).
   1. Second arms only with GROWTH-PLAN rows; I will ask it for the order t5, t3, t2, t1, rs_w t1 and only start when it gives a plan sha and says certain.
+- 2026-12-23 14:06 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798063567 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
