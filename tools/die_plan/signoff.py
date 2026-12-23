@@ -4769,14 +4769,14 @@ def ensure_flow_tag(kit, here=None):
 EXPORT_GATE_RC = 6
 
 
-def export_gate_rc(rec, signoff, rc):
+def export_gate_rc(rec, signoff, rc, write=True):
     """EXPORT-GATE 12-11 (R46-06, OWNER rule): a SIGNED record of a NEW HEAD / QC unit (die from $OT_EXPORT_DIE, as the auto-export hook reads it) is exported as
     signed only with a fresh drc_truth bound to its database sha, real = 0, and no recorded netlist difference (tools/die_plan/export_gate.py, the rule
     auto_export.py applies).  When that gate would fail, the exit code is 6 instead of 0 and the line EXPORT-GATE says why.  The record's own verdict
     string stays SIGNED (R-MINIMAL timing/DRC-receipt judgement); the export step turns it into TIER-ROUTED.  Die unknown or another die: unchanged.
     The module is not in the mandatory kit bundle: a kit copy without it prints that the gate was not evaluated and keeps the exit code."""
     masters = notreal_masters(rec)
-    if masters:      # NOTREAL-GATE 12-22: any die, any tier, no opt-out: the record is rewritten NOT SIGNED and the exit code says so
+    if masters:      # NOTREAL-GATE 12-22: any die, any tier, no opt-out: the exit code says so; the record file is rewritten NOT SIGNED only when this run produced it
         why = "notreal_master: %s in the database bytes (placeholder cells, not countable)" % ",".join(masters[:4])
         rec["verdict"] = "NOT SIGNED"
         rec["notreal_masters"] = masters
@@ -4784,8 +4784,9 @@ def export_gate_rc(rec, signoff, rc):
         for k in ("local_verdict", "release_qualified"):
             if k in rec:
                 rec[k] = "NOT SIGNED" if k == "local_verdict" else False
-        Path(signoff).write_text(json.dumps(rec, indent=1) + "\n")
-        print(f"NOTREAL-GATE {why}; exit {NOTREAL_RC}")
+        if write:
+            Path(signoff).write_text(json.dumps(rec, indent=1) + "\n")
+        print(f"NOTREAL-GATE {why}; exit {NOTREAL_RC}" + ("" if write else " (read-only verdict: the record file was not changed)"))
         return NOTREAL_RC
     if rc != 0 or rec.get("verdict") != "SIGNED" or os.environ.get("OT_EXPORT_DIE") not in ("s81_head", "qwen_compute"):
         return rc
@@ -5271,10 +5272,10 @@ def notreal_masters(rec):
             continue
         tail = b""
         with open(q, "rb") as fh:
-            head = fh.read(6)
+            head = fh.read(10)
             fh.seek(0)
             if head[:2] == b"\x1f\x8b" or head[:4] == b"\x28\xb5\x2f\xfd" \
-                    or head[:6] == b"\xfd7zXZ\x00" or head[:3] == b"BZh" or head[:4] == b"PK\x03\x04":
+                    or head[:6] == b"\xfd7zXZ\x00" or (head[:3] == b"BZh" and head[3:4] in (b"1", b"2", b"3", b"4", b"5", b"6", b"7", b"8", b"9") and head[4:10] == b"1AY&SY") or head[:4] == b"PK\x03\x04":
                 found.add("UNSCANNED: %s is compressed" % q.name)
                 continue
             for b in iter(lambda: fh.read(1 << 22), b""):
@@ -5484,7 +5485,8 @@ def cmd_verdict(a):
     print("SIGNOFF " + summary_line(rec))
     for r in rec["reasons"]:
         print(f"  - {r}")
-    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1)
+    # read-only unless --write: a verdict on a record this run did not produce (database on another host, an old record) must never rewrite the file
+    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1, write=bool(getattr(a, "write", False)))
 
 
 def main(argv=None):

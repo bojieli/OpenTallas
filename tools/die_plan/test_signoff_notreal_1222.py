@@ -76,7 +76,7 @@ def test_missing_database_blocks_the_record_and_the_spool(tmp_path):
     assert got["verdict"] == "NOT SIGNED" and got["notreal_masters"][0].startswith("UNSCANNED: database")
 
 
-@pytest.mark.parametrize("magic,suffix", [(b"\x1f\x8b\x08\x00", ""), (b"\x28\xb5\x2f\xfd", ""), (b"\xfd7zXZ\x00", ""), (b"BZh9", ""), (b"PK\x03\x04", "")])
+@pytest.mark.parametrize("magic,suffix", [(b"\x1f\x8b\x08\x00", ""), (b"\x28\xb5\x2f\xfd", ""), (b"\xfd7zXZ\x00", ""), (b"BZh91AY&SY", ""), (b"PK\x03\x04", "")])
 @pytest.mark.parametrize("which", ["odb", "v"])
 def test_compressed_files_are_refused_not_skipped(tmp_path, magic, suffix, which):
     d = tmp_path / "kit"; d.mkdir()
@@ -98,3 +98,57 @@ def test_a_compressed_twin_beside_the_plain_name_is_refused(tmp_path, twin):
     (Path(rec["inputs"]["odb"]).parent / twin).write_bytes(b"\x1f\x8b\x08\x00zz")
     r = S.notreal_masters(rec)
     assert len(r) == 1 and r[0] == "UNSCANNED: %s is compressed" % twin
+
+
+# --- PR-REVIEW-4 on 8af0d0a1a225: a read-only verdict never rewrites a record file ---
+import argparse, hashlib
+
+
+def _sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def _verdict_args(p, write):
+    return argparse.Namespace(record=str(p), insertion_target=None, write=write, rejudge=False, rescore_unconstrained=False)
+
+
+@pytest.mark.parametrize("case", ["missing", "placeholder", "compressed", "clean"])
+def test_read_only_verdict_never_changes_the_record_file(tmp_path, monkeypatch, case):
+    monkeypatch.setattr(S, "evaluate", lambda rec, t=None: None)
+    p, rec = mk(tmp_path, odb={"placeholder": NAME, "compressed": b"\x1f\x8b\x08\x00zz"}.get(case, b"clean"))
+    if case == "missing":
+        Path(rec["inputs"]["odb"]).unlink()
+    before = _sha(p)
+    rc = S.cmd_verdict(_verdict_args(p, write=False))
+    assert _sha(p) == before                                                      # the file on disk is byte-identical
+    assert json.loads(p.read_text())["verdict"] == "SIGNED"
+    assert rc == (0 if case == "clean" else S.NOTREAL_RC)                          # the refusal is the exit code, on stdout
+
+
+@pytest.mark.parametrize("case", ["missing", "placeholder"])
+def test_verdict_with_write_still_rewrites_the_record_it_produced(tmp_path, monkeypatch, case):
+    monkeypatch.setattr(S, "evaluate", lambda rec, t=None: None)
+    p, rec = mk(tmp_path, odb=NAME if case == "placeholder" else b"clean")
+    if case == "missing":
+        Path(rec["inputs"]["odb"]).unlink()
+    assert S.cmd_verdict(_verdict_args(p, write=True)) == S.NOTREAL_RC
+    assert json.loads(p.read_text())["verdict"] == "NOT SIGNED"
+
+
+def test_export_gate_rc_default_writes_for_the_producing_run_and_read_only_prints_the_refusal(tmp_path, capsys):
+    p, rec = mk(tmp_path, odb=NAME)
+    before = _sha(p)
+    assert S.export_gate_rc(rec, p, 0, write=False) == S.NOTREAL_RC
+    out = capsys.readouterr().out
+    assert "NOTREAL-GATE" in out and "record file was not changed" in out and _sha(p) == before
+    p2, rec2 = mk(tmp_path / "w", odb=NAME) if (tmp_path / "w").mkdir() is None else (None, None)
+    assert S.export_gate_rc(rec2, p2, 0) == S.NOTREAL_RC and json.loads(p2.read_text())["verdict"] == "NOT SIGNED"
+
+
+def test_a_plain_file_starting_with_bzh_is_scanned_not_refused(tmp_path):
+    d = tmp_path / "kit"; d.mkdir()
+    (d / "6_final.odb").write_bytes(b"BZhello module m; endmodule " + b"x" * 40)
+    assert S.notreal_masters(dict(inputs=dict(odb=str(d / "6_final.odb")))) == []
+    (d / "6_final.odb").write_bytes(b"BZh91AY&SY" + b"x" * 40)                       # a real bzip2 stream header
+    r = S.notreal_masters(dict(inputs=dict(odb=str(d / "6_final.odb"))))
+    assert len(r) == 1 and "compressed" in r[0]
