@@ -2088,3 +2088,21 @@ def test_sampler_clock_branch_of_a_tap_port_passes_other_roots_fail():
     assert _rs(_flat_sampler_clock("tree"), land=_FSPEC)["verdict"] == "PASS"
     for kind in ("odd_inv", "other_root", "unknown_cell"):
         assert _rs(_flat_sampler_clock(kind), land=_FSPEC)["verdict"] == "FAIL", kind
+
+
+def _flat_sampler_and_cone_clock(kind):
+    """sampler AND the cone's reset flop on one derived clock net: only the sampler-clock root guard can reject it."""
+    text = _origin_only_net()
+    a = text.index("module top(")
+    top = text[a:].replace("module top(clk, ", "module top(clk, clk_t18, ", 1).replace(" input clk;", " input clk; input clk_t18;", 1)
+    cells = {"odd_inv": f"INVx2{_X} si1 (.A(clk_t18), .Y(skO));", "other_root": f"BUFx2{_X} sb1 (.A(d), .Y(skO));",
+             "tree": f"BUFx2{_X} sb1 (.A(clk_t18), .Y(skO));"}[kind]
+    top = top.replace("u_cland_origin (.clk(clk)", "u_cland_origin (.clk(skO)", 1)
+    top = top.replace(f"DFFHQNx1{_X} rf (.CLK(clk)", f"{cells}\n DFFHQNx1{_X} rf (.CLK(skO)", 1)
+    return _flat_like_odb(text[:a] + top)
+
+
+def test_sampler_clock_root_guard_is_needed_when_cone_flop_shares_the_clock():
+    assert _rs(_flat_sampler_and_cone_clock("tree"), land=_FSPEC)["verdict"] == "PASS"
+    for kind in ("odd_inv", "other_root"):
+        assert _rs(_flat_sampler_and_cone_clock(kind), land=_FSPEC)["verdict"] == "FAIL", kind
