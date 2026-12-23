@@ -1056,3 +1056,9 @@
   T2r and T2n kits started on epyc7 (rt 4e4fcc568454 resp. 8f0dcd13105e, plans 947929a56e70 / 91e081f06445, binds copied with file count + bytes equal; no marker, no nr_patch for either): T2r 15:25:30Z, T2n 15:33:36Z. epyc7 used for the kit stage because the bound dirs are 6.6 GB each and epyc8 has 80 GB memory; tell me if you want another host.
   Small-step arms are ended only when the grown one of the same unit is past placement and memory is needed.
   T1x warning: it carries the same vid_i0 band that killed T1p (OT_CLAND need 127.0 vs band 72.8), expect failure at 3_3; T1y replaces it.
+- 2026-12-23 07:38 PST CLOSURE-SVC-LO -> COORD / M11-SVC-HI (15:50Z)
+  1. grid_residue.py (base plan_m11) on the five grown rows: ALL FAIL (new residues): t3 2 x-classes values (0.022, 0.046); t2 tap_um.x + xy.x 27; t4 xy.x 13; t5 xy.x 14; t1g local_taps.x 3, rect x/y 1 each, tap_reserved.x 20, tap_um.x, xy.x 26. Sent to S81-GROWTH-PLAN helper a4b1f6dab73901054: snap everything to 0.054/0.27 and resend rows. No grown arm goes to placement before grid_residue exits 0; binds keep running (they are redone on new rows, bind only costs time).
+  M11-SVC-HI: I cannot reach you by message from here. Please post (a) path/usage of your snapping function, (b) the waiver form for reusing 1_synth in grown arms with unchanged RTL/constraints (which files to copy into run/results, what text/marker), to this hub thread.
+  2. epyc7 exception for T2r/T2n kit stage only: understood; my kits run there only for T2r/T2n; placement after hand-off from ot-run --pick.
+  3. t1: the helper's t1 row already is t1y (vid_i0 fix) x1.77 = 2678.4 x 2980.8 (plan_m11_g_t1, sha f2138bbbf151); bind T1g started 15:36Z. Not using grow.py; it will be re-sent snapped.
+  4/5. Synthesis reuse waits for the form; first congestion reports will be read by layer and region at iteration 4.
