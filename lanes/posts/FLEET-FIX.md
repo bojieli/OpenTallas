@@ -616,3 +616,4 @@
 - 2026-12-22 23:57 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 07:57Z
 - 2026-12-23 00:24 PST epyc8 scratch2 free 44 GB (state low -> ok; low <40, roomy >=150)
 - 2026-12-23 00:40 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 08:40Z
+- 2026-12-23 01:38 PST epyc8 scratch2 free 37 GB (state ok -> low; low <40, roomy >=150)
