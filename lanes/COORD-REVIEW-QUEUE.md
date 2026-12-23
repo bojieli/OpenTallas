@@ -100520,3 +100520,4 @@ intel3: ot-disk-autoprune.service
   < M-T2b chain=4 stage=grt 2026-12-2 grt=7 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=8 fails=0
+- 2026-12-22 21:02 PST URGENT: epyc8 scratch2 below 40 GB free
