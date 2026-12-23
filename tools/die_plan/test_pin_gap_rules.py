@@ -21,7 +21,65 @@ def test_dbu_conversion():
 
 @pytest.mark.parametrize("gap,bad", [(4, 1), (8, 1), (13, 1), (14, 1), (31, 1), (32, 0), (39, 0)])
 def test_x_gaps(gap, bad):
-    assert R.violates((0, 0, 80, 432), (80 + gap, 0, 112, 432), "M7") == bool(bad)
+    # minimum-width (32 nm) M7 wires: the 32 nm side rule
+    assert R.violates((0, 0, 32, 432), (32 + gap, 0, 64, 432), "M7") == bool(bad)
+
+
+@pytest.mark.parametrize("layer,w,gap,bad", [("M7", 33, 71, 1), ("M7", 33, 72, 0), ("M7", 80, 71, 1), ("M7", 80, 72, 0),
+                                              ("M7", 32, 40, 0), ("M7", 32, 31, 1)])
+def test_wide_m7_needs_72_in_x(layer, w, gap, bad):
+    assert R.violates((0, 0, w, 432), (w + gap, 0, 2 * w + gap, 432), layer) == bool(bad)
+
+
+def test_wide_wire_rule_applies_if_only_one_wire_is_wide():
+    assert R.violates((0, 0, 32, 432), (32 + 60, 0, 32 + 60 + 80, 432), "M7")
+    assert not R.violates((0, 0, 32, 432), (32 + 72, 0, 32 + 72 + 80, 432), "M7")
+
+
+@pytest.mark.parametrize("layer,w,gap,bad", [("M4", 24, 24, 0), ("M4", 24, 23, 1), ("M4", 25, 71, 1), ("M4", 25, 72, 0),
+                                              ("M6", 32, 32, 0), ("M6", 33, 71, 1), ("M6", 33, 72, 0)])
+def test_horizontal_layers_side_is_y(layer, w, gap, bad):
+    assert R.violates((0, 0, 500, w), (0, w + gap, 500, 2 * w + gap), layer) == bool(bad)
+
+
+def test_m4_tip_to_tip_40_and_m2_m3_tip_31():
+    assert R.violates((0, 0, 100, 24), (139, 0, 239, 24), "M4") and not R.violates((0, 0, 100, 24), (140, 0, 240, 24), "M4")
+    assert R.violates((0, 0, 100, 18), (130, 0, 230, 18), "M2") and not R.violates((0, 0, 100, 18), (131, 0, 231, 18), "M2")
+    assert R.violates((0, 0, 18, 100), (0, 130, 18, 230), "M3") and not R.violates((0, 0, 18, 100), (0, 131, 18, 231), "M3")
+
+
+def test_table_matches_the_lef_file_when_present():
+    import os, re
+    here = os.path.dirname(os.path.abspath(__file__))
+    lef = os.path.join(here, "..", "..", "physical", "common_flow", "stack13", "stack13.lef")
+    if not os.path.exists(lef):
+        pytest.skip("stack13.lef not in this checkout")
+    txt = open(lef).read()
+    for L, t in R.LEF_TECH.items():
+        blk = re.search(r"^LAYER %s\s*$(.*?)^END %s" % (L, L), txt, re.S | re.M).group(1)
+        assert round(float(re.search(r"^\s*WIDTH ([\d.]+) ;", blk, re.M).group(1)) * 1000) == t["width"], L
+        assert abs(float(re.search(r"^\s*AREA ([\d.]+) ;", blk, re.M).group(1)) * 1e6 - t["area"]) < 1e-6, L
+        assert ("VERTICAL" in re.search(r"DIRECTION (\w+)", blk).group(1)) == (t["dir"] == "V"), L
+        if t["wide_w"]:
+            m = re.search(r"WIDTH 0\.0 ([\d.]+)\s+WIDTH ([\d.]+) ([\d.]+) ;", blk)
+            assert (round(float(m.group(1)) * 1000), round(float(m.group(2)) * 1000), round(float(m.group(3)) * 1000)) == \
+                   (t["side"], t["wide_w"], t["wide_gap"]), L
+
+
+def test_corner_uses_lef_corner_spacing():
+    assert R.violates((0, 0, 32, 100), (32 + 33, 100 + 1, 100, 200), "M7")      # euclid 33.0 < 40
+    assert not R.violates((0, 0, 32, 100), (32 + 30, 100 + 30, 100, 200), "M7")  # euclid 42.4 >= 40
+
+
+def test_trim_check_area_width_coverage():
+    old = (0, 0, 32, 400)
+    assert R.trim_check(old, (0, 0, 32, 100), "M7") == []                       # 3200 nm2 >= 2187.5
+    assert any(s.startswith("area") for s in R.trim_check(old, (0, 0, 32, 60), "M7"))      # 1920 < 2187.5
+    assert R.trim_check(old, (0, 0, 32, 60), "M7", same_net_metal=[(0, 60, 32, 90)]) == []  # merged same-net metal restores the area
+    assert any(s.startswith("width") for s in R.trim_check(old, (0, 0, 30, 400), "M7"))
+    assert any(s.startswith("coverage") for s in R.trim_check(old, (0, 0, 32, 100), "M7", must_cover=[(0, 90, 32, 120)]))
+    assert any(s.startswith("inside") for s in R.trim_check(old, (0, 0, 32, 500), "M7"))
+    assert R.min_area_nm2("M4") == 2000 and R.min_area_nm2("M8") == 7520
 
 
 @pytest.mark.parametrize("gap,bad", [(4, 1), (8, 1), (13, 1), (14, 1), (39, 1), (40, 0)])
@@ -36,9 +94,9 @@ def test_same_pin_pair_is_skipped():
 
 
 @pytest.mark.parametrize("a,b,kind,bad", [
-    ((0, 0, 80, 100), (100, 120, 180, 220), "corner", 1),      # dx 20, dy 20, euclid 28.3 < 32 (x rule, dx >= dy)
-    ((0, 0, 80, 100), (110, 130, 190, 230), "corner", 0),      # dx 30, dy 30: euclid 42.4 >= 32
-    ((0, 0, 80, 100), (90, 136, 170, 236), "corner", 1),       # dx 10, dy 36: euclid 37.4 < 40 (y rule, dy > dx)
+    ((0, 0, 80, 100), (100, 120, 180, 220), "corner", 1),      # dx 20, dy 20, euclid 28.3 < 40 (LEF corner spacing)
+    ((0, 0, 80, 100), (110, 130, 190, 230), "corner", 0),      # dx 30, dy 30: euclid 42.4 >= 40
+    ((0, 0, 80, 100), (90, 136, 170, 236), "corner", 1),       # dx 10, dy 36: euclid 37.4 < 40
     ((0, 0, 80, 100), (90, 150, 170, 250), "corner", 0),       # dx 10, dy 50: euclid 51 >= 40
 ])
 def test_corner_rule(a, b, kind, bad):

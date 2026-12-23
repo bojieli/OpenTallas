@@ -21,29 +21,52 @@ def test_y_tip_to_tip_gap_is_repaired_to_40(gap):
     assert R.gap_clean(r["new"], pb["rect"] if r["net"] == "A" else pa["rect"], "M7")
 
 
+LEGACY = {"M7": (32, 40)}      # plain directional table (the pre-12-23 rule): no wide-wire 72 nm rule
+
+
 @pytest.mark.parametrize("gap", [4, 8, 13, 14, 31])
-def test_x_side_gap_is_repaired_to_32(gap):
+def test_x_side_gap_is_repaired_to_32_legacy_table(gap):
     pa, pb = pins([0, 0, 100, 432], [100 + gap, 0, 180, 432])
-    r = R.plan_trim(pa, pb, "M7", ctx())
+    r = R.plan_trim(pa, pb, "M7", ctx(), table=LEGACY)
     assert r["sep_after_dx_dy"][0] >= 32 and r["trim_nm"] == 32 - gap
 
 
+@pytest.mark.parametrize("gap", [4, 8, 13, 31, 60])
+def test_x_side_gap_of_wide_pins_is_repaired_to_72(gap):
+    pa, pb = pins([0, 0, 100, 432], [100 + gap, 0, 180 + gap, 432])
+    r = R.plan_trim(pa, pb, "M7", ctx())
+    assert r["sep_after_dx_dy"][0] >= 72 and r["trim_nm"] == 72 - gap
+
+
 def test_exact_rule_gaps_need_no_repair():
-    for pa, pb in (pins([0, 0, 80, 432], [0, 472, 80, 900]), pins([0, 0, 80, 432], [112, 0, 192, 432])):
+    # y tip to tip 40 is clean; side by side 72 (wide pins) is clean, 32 is not
+    for pa, pb in (pins([0, 0, 80, 432], [0, 472, 80, 900]), pins([0, 0, 80, 432], [152, 0, 232, 432])):
         with pytest.raises(R.RefuseError, match="already clean"):
             R.plan_trim(pa, pb, "M7", ctx())
+    for pa, pb in (pins([0, 0, 80, 432], [112, 0, 192, 432]),):
+        with pytest.raises(R.RefuseError, match="already clean"):
+            R.plan_trim(pa, pb, "M7", ctx(), table=LEGACY)
+
+
+def test_hd_st_n3_pair_trim_goes_to_minimum_width_under_the_wide_rule():
+    rst = {"net": "rst_start_raw_1", "rect": [713464, 361488, 713544, 361920]}
+    clk = {"net": "clk_t15", "rect": [713552, 361312, 713584, 362080]}
+    # 80 nm wide pin 8 nm from a 32 nm one needs 72 nm; the plain 24 nm trim (legacy) is not enough: trimming rst to the
+    # 32 nm minimum width takes it out of the wide class (<33 nm), so the 32 nm rule applies and the gap becomes 56 nm
+    r = R.plan_trim(rst, clk, "M7", ctx())
+    assert r["net"] == "rst_start_raw_1" and r["new"] == [713464, 361488, 713496, 361920] and r["sep_after_dx_dy"][0] == 56
 
 
 def test_short_pin_inside_long_pins_range_hd_st_n3_turn():
     rst = {"net": "rst_start_raw_1", "rect": [713464, 361488, 713544, 361920]}
     clk = {"net": "clk_t15", "rect": [713552, 361312, 713584, 362080]}
-    # no pads: smallest centre shift = trim the short rst pin's right edge by 24 nm (gap 32)
-    r = R.plan_trim(rst, clk, "M7", ctx())
+    # legacy table, no pads: smallest centre shift = trim the short rst pin's right edge by 24 nm (gap 32)
+    r = R.plan_trim(rst, clk, "M7", ctx(), table=LEGACY)
     assert r["net"] == "rst_start_raw_1" and r["edge"] == "R" and r["new"] == [713464, 361488, 713520, 361920]
     # SIGN-HEAD: its via pad covers the full 80 nm: the right trim is refused, clk_t15 is trimmed from the bottom instead
     pads = {"rst_start_raw_1": [[713464, 361600, 713544, 361700]]}
     wire = {"clk_t15": [[713552, 362040, 713584, 362144]]}
-    r = R.plan_trim(rst, clk, "M7", ctx(pads=pads, metal=wire))
+    r = R.plan_trim(rst, clk, "M7", ctx(pads=pads, metal=wire), table=LEGACY)
     assert r["net"] == "clk_t15" and r["edge"] == "B" and r["new"][1] == 361960 and r["sep_after_dx_dy"][1] == 40
 
 

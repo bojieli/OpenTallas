@@ -34,6 +34,9 @@ def sep(a, b):
 
 
 def gap_clean(a, b, layer, table=None):
+    if table is None:      # technology rules in full: wide-wire 72 nm side spacing and corner spacing (pin_gap_rules.pair_gap_nm)
+        g, _, m = PR.pair_gap_nm(a, b, layer)
+        return g >= m
     rx, ry = PR.min_gap_nm(layer, "x", table), PR.min_gap_nm(layer, "y", table)
     dx, dy = sep(a, b)
     return dx >= rx or dy >= ry
