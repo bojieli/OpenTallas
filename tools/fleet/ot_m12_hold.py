@@ -378,6 +378,24 @@ def probe_why_not(path, where="", env=None):
                                                  " (checked %s)" % where if where else "", got if got else "unset")
 
 
+def stack13_windows(path, n, where="local"):
+    """OWNER 12-23 "up to M11 is no longer an exception": M10 / M11 on stack13 are admitted WITHOUT a unit row when the kit's own pdn.tcl carries the
+    STACK13 keepout block (the PG via-stack windows the die's M12 / M13 stacks land on, stack13.keepout_tcl) for every layer up to M<n>.  Read here only: a kit on
+    another host, an unreadable pdn.tcl, a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
+    if where != "local":
+        return False
+    try:
+        with open(os.path.join(path, "pdn.tcl"), errors="replace") as fh:
+            t = fh.read()
+    except OSError:
+        return False
+    blk = re.search(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", t, re.M | re.S)
+    if not blk:
+        return False
+    want = " ".join("M%d" % k for k in range(8, n + 1))
+    return ("{%s}" % want) in blk.group(0)
+
+
 def judge(text, path, allowed, probe=False, where="", env=None):
     """-> why a kit with this config is not admitted, or ''"""
     n = top_layer(text)
@@ -390,7 +408,7 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         return ""
     elif n > EXCEPTION_TOP:
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
-    elif not admits(allowed, path, text, where):
+    elif not admits(allowed, path, text, where) and not stack13_windows(path, n, where):
         _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
                "run: %s%s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else "",

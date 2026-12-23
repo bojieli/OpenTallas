@@ -334,83 +334,49 @@ def prov_row(k, sha, unit="s81_t", layer="M11", counted="arm (not counted; basis
     return (unit, layer, "basis=PROVISIONAL ref=OWNER 12-18; M9 kit x" + b, "S81", counted, "S81", "-")
 
 
-def test_a_provisional_exceptions_row_stands_in_for_the_plans_stack_exception(tmp_path, monkeypatch):
-    """P9 12-18: the plan lists no stack_exception; the exceptions file's BOUND arm row for this very kit admits M11 here, as it does at the hold"""
+def test_m11_needs_no_exceptions_row_the_stack13_windows_admit_it_1223(tmp_path, monkeypatch):
+    """OWNER 12-23 "up to M11 is no longer an exception": the patched kit (via-stack windows up to M11 in its pdn.tcl) is generated and admitted with NO plan stack_exception
+    and NO exceptions-file row; the receipt carries no exception_row"""
     k = m8_kit(tmp_path)
-    sha = with_placement(k)
-    f = exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    exc_file(tmp_path, monkeypatch)                                              # a ledger with no row at all
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and '"max_routing_layer": "M11"' in line and '"exception_row"' in line and "PROVISIONAL" in line, line
-    rec = json.loads((k / "stack13_postgen.json").read_text())["exception_row"]
-    assert rec["unit"] == "s81_t" and rec["file"] == str(f) and len(rec["file_sha256"]) == 64 and rec["bind"]["kit"] == str(k)     # the receipt names its source
-    import hashlib
-    assert rec["file_sha256"] == hashlib.sha256(f.read_bytes()).hexdigest()
+    assert ok and "PATCHED" in line and '"max_routing_layer": "M11"' in line and "exception_row" not in line, line
+    assert "{M8 M9 M10 M11}" in (k / "pdn.tcl").read_text()                      # the windows reach M11
     ceil = json.loads((k / "stack_ceiling.json").read_text())
-    assert ceil["max_layer"] == "M11" and "exceptions file" in json.dumps(ceil)
-    # each way the row stops granting, one at a time: the kit is refused and untouched
-    import time
-    past = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
-    cases = (("struck", lambda k, s: prov_row(k, s, counted="struck (not counted; basis=PROVISIONAL-STRUCK)")),
-             ("other unit bound elsewhere", lambda k, s: prov_row("/elsewhere/gen/x", s)),
-             ("layer M10", lambda k, s: prov_row(k, s, layer="M10")),
-             ("old stack row", lambda k, s: prov_row(k, s, counted="counted")),
-             ("expired", lambda k, s: prov_row(k, s, expires=past)),
-             ("no bind (an old unit-name row)", lambda k, s: prov_row(k, s, bind=False, counted="arm (not counted)")),
-             ("other placement", lambda k, s: prov_row(k, "0" * 64)))
-    for name, mk in cases:
-        d = tmp_path / name.replace(" ", "_")
-        k = m8_kit(d)
-        s = with_placement(k)
-        f.write_text(EXC_HEADER + "\t".join(mk(k, s)) + "\n")
-        ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(d), rt(d))
-        assert ok and '"exception_row_pending"' in line and ("no bound arm row" in line or "bound to macro_place" in line), (name, line)     # generated, row still pending
-        assert "exception_row\"" not in line.replace("exception_row_pending", "")                                                          # and no row is recorded as granting
+    assert ceil["max_layer"] == "M11"
 
 
-def test_the_exceptions_row_never_admits_what_it_does_not_name(tmp_path, monkeypatch):
+def test_m12_is_never_a_block_layer_and_a_low_stack_never_carries_m11_1223(tmp_path, monkeypatch):
     k = m8_kit(tmp_path)
-    sha = with_placement(k)
-    exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    exc_file(tmp_path, monkeypatch)
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))     # M12 is never a block layer
     assert not ok and "M12" in line, line
-    k = m8_kit(tmp_path / "x")
-    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "x", stack_exception={"max": "M10", "reason": "listed"}), rt(tmp_path / "x"))
-    assert not ok, line                                       # a plan that lists a DIFFERENT exception is not overridden by the file
 
 
-def test_the_exceptions_cli_argument_reaches_ensure(tmp_path, monkeypatch):
-    """--exceptions FILE (P9): run the tool itself with a file that is not ~/coord's"""
+def test_the_cli_patches_m11_with_no_row_and_no_exceptions_argument_1223(tmp_path, monkeypatch):
     k = m8_kit(tmp_path)
-    sha = with_placement(k)
     monkeypatch.setenv("HOME", str(tmp_path / "emptyhome"))
-    f = tmp_path / "my.tsv"
-    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")
     r = rt(tmp_path)
     cmd = ["python3", "-I", str(r / "tools/die_plan/stack13_postgen.py"), str(k), "--plan", str(plan(tmp_path)), "--type", "s81_t", "--max-layer", "M11"]
     p = subprocess.run(cmd, capture_output=True, text=True)
-    assert p.returncode == 3 and "STACK13_POSTGEN FAIL" in p.stdout, p.stdout                          # ~/coord has no file: refused
-    p = subprocess.run(cmd + ["--exceptions", str(f)], capture_output=True, text=True)
-    assert p.returncode == 0 and "STACK13_POSTGEN PATCHED" in p.stdout and "exception_row" in p.stdout, p.stdout + p.stderr
+    assert p.returncode == 0 and "STACK13_POSTGEN PATCHED" in p.stdout and "exception_row" not in p.stdout, p.stdout + p.stderr
 
 
-def test_a_present_kit_records_the_row_in_its_receipt_too(tmp_path, monkeypatch):
-    """the generator applied stack13 itself (PRESENT path): the receipt still names the row the ceiling came from"""
+def test_a_present_m11_kit_passes_its_checks_without_a_row_1223(tmp_path, monkeypatch):
     k = m8_kit(tmp_path)
-    sha = with_placement(k)
-    exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    exc_file(tmp_path, monkeypatch)
     rtp, pl = rt(tmp_path), plan(tmp_path)
     ok, _ = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, pl, rtp)
     assert ok
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, pl, rtp)      # second pass: the kit is already stack13 -> PRESENT
-    assert ok and "PRESENT" in line and '"exception_row"' in line, line
-    assert json.loads((k / "stack13_postgen.json").read_text())["exception_row"]["unit"] == "s81_t"
+    assert ok and "PRESENT" in line and "exception_row" not in line, line
 
 
-def test_m10_m11_need_the_plans_listed_exception(tmp_path, monkeypatch):
-    exc_file(tmp_path, monkeypatch)                           # no row: hermetic against the real hub file
+def test_m10_m11_with_or_without_a_plan_listing_are_generated_1223(tmp_path, monkeypatch):
+    exc_file(tmp_path, monkeypatch)
     k = m8_kit(tmp_path / "a")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "a"), rt(tmp_path / "a"))
-    assert ok and '"exception_row_pending"' in line, line      # COORD 12-23: the kit is generated; the admission hold refuses its first launch (test below)
+    assert ok and '"max_routing_layer": "M11"' in line and "exception_row" not in line, line
     k = m8_kit(tmp_path / "b")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "b", stack_exception={"max": "M11", "reason": "listed"}),
                     rt(tmp_path / "b"))
@@ -720,9 +686,9 @@ def test_cons_override_does_not_silently_keep_m8(tmp_path, monkeypatch):
     assert got["verdict"] == "FAIL" and "ambiguous" in got["reason"]
 
 
-def test_m11_kit_is_generated_without_a_row_and_the_hold_refuses_its_first_launch_1223(tmp_path, monkeypatch):
-    """COORD 12-23 (circle): the row is bound to the generated kit's macro_place sha256, so generation must finish without it; the first launch step
-    (the admission hold every place / route passes) refuses the kit until a bound row exists, then admits it"""
+def test_m11_kit_is_generated_without_a_row_and_the_hold_admits_it_by_its_windows_1223(tmp_path, monkeypatch):
+    """OWNER 12-23: the generated M11 kit carries the stack13 windows up to M11 in pdn.tcl, and the admission hold admits it WITHOUT a unit row; a kit whose windows stop
+    below M11 (or have no block) is held again until a bound row exists; M12 is never admitted"""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fleet"))
     import ot_m12_hold as H
     k = m8_kit(tmp_path)
@@ -731,21 +697,19 @@ def test_m11_kit_is_generated_without_a_row_and_the_hold_refuses_its_first_launc
     monkeypatch.setattr(H, "EXCEPTIONS", str(f))
     monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and "PATCHED" in line and '"exception_row_pending"' in line, line   # the kit exists, the row is pending
-    assert 'MAX_ROUTING_LAYER = M11' in (k / "config.mk").read_text().replace(":=", "=") or "M11" in (k / "config.mk").read_text()
+    assert ok and "PATCHED" in line and "exception_row" not in line, line
     cmd = ["bash", "run_kit.sh", "place"]
-    assert H.refusal(str(k), cmd, env={}).startswith("HELD")                    # the first launch step refuses it
-    assert H.refusal(str(k), ["bash", "run_kit.sh", "route"], env={}).startswith("HELD")
-    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")               # the row, bound to the generated kit's placement
-    assert H.refusal(str(k), cmd, env={}) == ""                                 # now admitted
-    # without the flag (default) the old refusal stands: the flag is only passed for an M10 / M11 request
-    k2 = m8_kit(tmp_path / "y")
-    f.write_text(EXC_HEADER)
-    r = rt(tmp_path / "y")
-    p = subprocess.run(["python3", "-I", str(r / "tools/die_plan/stack13_postgen.py"), str(k2), "--plan", str(plan(tmp_path / "y")), "--type", "s81_t", "--max-layer", "M11",
-                        "--exceptions", str(f)], capture_output=True, text=True)
-    assert p.returncode == 3 and "FAIL" in p.stdout, p.stdout
-    # and the deferral never lifts M12
+    assert H.refusal(str(k), cmd, env={}) == "" and H.refusal(str(k), ["bash", "run_kit.sh", "route"], env={}) == ""      # admitted by the windows
+    pdn = k / "pdn.tcl"
+    full = pdn.read_text()
+    pdn.write_text(full.replace("{M8 M9 M10 M11}", "{M8 M9}"))                   # windows stop below M11
+    assert H.refusal(str(k), cmd, env={}).startswith("HELD")
+    pdn.write_text(full.replace("# STACK13 BEGIN", "# not the block"))          # no block at all
+    assert H.refusal(str(k), cmd, env={}).startswith("HELD")
+    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")               # the old bound row still admits it
+    assert H.refusal(str(k), cmd, env={}) == ""
+    pdn.write_text(full)
+    assert H.stack13_windows(str(k), 11, "local") and not H.stack13_windows(str(k), 11, "somehost")     # another host: fail closed
     k3 = m8_kit(tmp_path / "z")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M12"}}, k3, plan(tmp_path / "z"), rt(tmp_path / "z"))
     assert not ok and "M12" in line
@@ -771,7 +735,8 @@ def test_the_hold_compares_the_kits_macro_placement_sha_with_the_row_1223(tmp_pa
     monkeypatch.setattr(H, "EXCEPTIONS", str(f))
     monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and "exception_row_pending" in line
+    assert ok
+    (k / "pdn.tcl").write_text((k / "pdn.tcl").read_text().replace("{M8 M9 M10 M11}", "{M8 M9}"))    # a kit the windows do not admit: the bound row path (OWNER 12-23 keeps it)
     cmd = ["bash", "run_kit.sh", "place"]
     f.write_text(EXC_HEADER + "\t".join(prov_row(k, "0" * 64)) + "\n")                       # wrong sha
     why = H.refusal(str(k), cmd, env={})
