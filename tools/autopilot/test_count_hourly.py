@@ -284,3 +284,17 @@ def test_a_private_controls_release_does_not_depend_on_the_src_prefix(tmp_path, 
     assert held("ARCHIVE-SPACE epyc9:/srv/x/a.json epyc9:" + ok) == {"c" * 64}         # two places: held
     row = INDEX_ROW.split("\t"); row[11] = "ARCHIVE-SPACE 12-23 " + ok; row.append("extra")
     assert CH.dnc_held_units(tmp_path, ["\t".join(row)], ledger=tmp_path / "none.json") == {row[3]}   # not a 12-column row: held
+
+
+def test_a_second_place_after_the_verified_one_holds_the_row(tmp_path, monkeypatch):
+    """#957 follow-up: the verified place is FIRST and a second host:path follows; only the 'exactly one place' condition holds it (the first match equals the release)"""
+    lanes = tmp_path / "lanes"; lanes.mkdir()
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("epyc9:/srv/x/\tHOLD\tprivate controls only\t2026-12-17\n")
+    place = ("epyc9", "/srv/x/unit_q00/signoff/signoff.json")
+    monkeypatch.setattr(CH, "verified_sources", lambda coord: {("qwen_compute", "unit_q00", "c" * 64, "b" * 64): (place, CH._calendar_day("2026-12-18"))})
+    def held(src):
+        row = INDEX_ROW.split("\t"); row[11] = src
+        return CH.dnc_held_units(tmp_path, ["\t".join(row)], ledger=tmp_path / "none.json")
+    one = "ARCHIVE-SPACE 12-23 epyc9:/srv/x/unit_q00/signoff/signoff.json x"
+    assert held(one) == set()
+    assert held(one + " epyc9:/srv/x/other/signoff.json") == {"c" * 64}
