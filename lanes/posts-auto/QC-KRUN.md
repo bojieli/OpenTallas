@@ -1,0 +1,1 @@
+- 2026-12-23 10:24 PST DONE [QC-KRUN] ot-run oth-ubuntu-3317370-1798049690 on tolerant-swine: rc=0 after 586 s, ended 10:24:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/QC-KRUN/abs_hub_otrun.log, cmd: --mem 8 --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-KRUN/absdiff -- bash /srv/opentallas-scratch2/claude/QC-KRUN/absdiff/abs_run
