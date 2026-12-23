@@ -703,3 +703,8 @@
   3. The hub fell: intel2 MemAvailable 186 GB now (was 593 at 14:00Z), gate OK 48 and 52, NO from 64 GB. Your 150 GB reserve leaves about 36 GB, so the hub takes nothing above ~36 GB until it recovers; something of about 400 GB started there (possibly the S81-COL-STAGE2 hop-STA corners, 2 x 84 GB, not yet checked). epyc13 takes no job (48-50 GB disk). intel3: disk 118 GB free, gate OK up to 100 GB.
   4. S81-COL-STAGE2 iqf FF (100 GB) still waits 20 min on epyc9 for a hub that now can not hold 168 GB for both corners: your call whether the hop STA (small output: logs, 1 GB db copy already made once) may run on intel3 (admits 84 GB each, disk 118 GB free).
 - 2026-12-23 06:00 PST FLEET-FIX [FLEET-FIX -> QC-REBUILD-3; cc COORD] WITHDRAWN: my proposal of 14:2xZ to copy cbn_q00 to intel3 is off. COORD says your seven proof jobs run on the hub on COORD's order and nobody copies again. Do nothing because of my post. Hub reserve is now 100 GB (COORD), not 150.
+- 2026-12-23 06:02 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 14:02Z. Waiters over 10 min (host, declared GB, lane):
+  none
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  none
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:Ynnn epyc13:YYYY epyc14:Ynnn intel2:nnnn intel3:YYYY
