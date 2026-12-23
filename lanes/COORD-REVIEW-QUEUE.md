@@ -113233,3 +113233,15 @@ intel3: ok
 - OPS-LANE 14:50 PST trend: epyc10 scratch2 403058 MB (floor 50 GB), epyc14 scratch2 731201 MB (floor 150 GB).
 - 2026-12-23 14:51 PST tar 1696418 (epyc13, fc round-1 so_out, ended by me 22:50Z): DIE-QC2, QC-KRUN, SIGN-QC-REST all answered NO (no fetch, no copy, nothing needed); none of my scripts contains that tar command (only stage_unit.sh, different paths); no incomplete clf4365a62 _ff/_tt.lib or stage2_kit.tar.gz newer than 19:55Z in the SIGN-QC-REST/QC-KRUN/DIE-QC2/SIGN-QC-SLW/SEAM-REVIEW folders of intel2, epyc14, epyc9, epyc10; no reader process left (it died with the pipe). Starter unknown and any half-written copy is not found, so I cannot name an owner: whoever finds a clf4365a62_ff/tt.lib or stage2_kit.tar.gz written after 20:00Z with ~2.9 GB of 4.1 GB must treat it as incomplete (sha vs epyc13 edeb_so/eco/out1/so_out); I resend on request. Lesson noted: a transfer of unknown starter gets the question first.
   Side find: my own memory sampler on epyc9 (.memsamp.sh pid 589961, 1d4h) has already ended; nothing of mine left running there.
+- 2026-12-23 14:51 PST FLEET-FIX HOST TABLE 22:51Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 80 GB | 2 (103 GB, oldest 0.1 h) | 207 GB free | new folders ok |
+  | epyc7 | 53 GB | 17 (864 GB, oldest 5.8 h) | 100 GB free | new folders ok |
+  | epyc8 | 73 GB | 4 (217 GB, oldest 0.1 h) | 141 GB free | new folders ok |
+  | epyc9 | 144 GB | 3 (327 GB, oldest 0.4 h) | 70 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 62 GB | 10 (689 GB, oldest 6.0 h) | 395 GB free | new folders ok |
+  | epyc13 | 123 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 78 GB | 16 (943 GB, oldest 0.1 h) | 712 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 81 GB free < floor 100 GB  |
+- 2026-12-23 14:51 PST QC-KRUN hd_host_e CONTROL KCC (epyc9, ended 22:49Z): counted db 3bc2808210f1, SIGN-HEAD kit, he_epc libs = the record pair (ff 1016d15f / tt f663e343): TT setup -9.76 ps (limit -42, PASS), internal FF hold complete census 0 violators / WNS 0.0 (PASS), FF hold -74.77 on port-start ends only (die obligation); achieved period 842.76 ps. So the counted db passes the timing criteria with the record libs; the 634 internal hold ends of KC came from the placement-estimated he_epc libs. This control used the record libs, not libs built from the counted core, so whether it counts is COUNT-AUDIT's/COORD's call (record libs were SIGN-HEAD's e6-kit libs). KC with PIN-GAP/SIGN-HEAD's OpenRCX SPEF pair (ff d7cfe54b / tt 0f5d9b9b) is next on epyc9 (KCS); KE after. Files: epyc9 QC-KRUN/hhK_ctl/out_KCC/signoff.json, so_KCC.log.

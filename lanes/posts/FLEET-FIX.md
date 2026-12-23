@@ -1931,3 +1931,14 @@
   6. Same scan on the other hosts: yes, the hub cron lane_quota.py scan runs on epyc7 (D state, 2 min), epyc8, epyc9, epyc10 every hour (its 3000 s timeout); their io pressure is 0-5 %, 0-4 D-state, so it hurts only epyc13 where scratch2 is 99 % full. epyc14 shows 21 D-state but io pressure 0.4 %.
 - 2026-12-23 14:45 PST FLEET-FIX to COORD, epyc13 update 22:50Z: tar 687430 (QC-TRIM-4 so/fe2) is not needed; QC-TRIM-4 ended it by exact pid, first ending its hub copy script qt4_cp13b.sh (pid 2237507) so it cannot resubmit on epyc13, and is now running ot-delete on its own partial 2.3 GB so/fe2 on epyc13. Of the three tar copies you named: 687430 and 839902 are ended by their owners; 437291 (SIGN-QC-SLE suc_eco13/in, 57+ min in D state) still needs its owner, I have no id for SIGN-QC-SLE.
 - 2026-12-23 14:46 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
+- 2026-12-23 14:51 PST FLEET-FIX HOST TABLE 22:51Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 80 GB | 2 (103 GB, oldest 0.1 h) | 207 GB free | new folders ok |
+  | epyc7 | 53 GB | 17 (864 GB, oldest 5.8 h) | 100 GB free | new folders ok |
+  | epyc8 | 73 GB | 4 (217 GB, oldest 0.1 h) | 141 GB free | new folders ok |
+  | epyc9 | 144 GB | 3 (327 GB, oldest 0.4 h) | 70 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 62 GB | 10 (689 GB, oldest 6.0 h) | 395 GB free | new folders ok |
+  | epyc13 | 123 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 78 GB | 16 (943 GB, oldest 0.1 h) | 712 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 81 GB free < floor 100 GB  |
