@@ -61,5 +61,5 @@ def test_a_failed_host_with_the_alert_still_blocks_the_prune(tmp_path):
     assert run_rollout(tmp_path, ["h1:FAILED rsync rc=23"], ["x differs"]) == []
 
 
-def test_a_skipped_host_still_blocks_the_prune(tmp_path):
-    assert run_rollout(tmp_path, ["h1:SKIP 6 GB free < 50 GB"], []) == []
+def test_a_skipped_host_blocks_the_build_host_prune_only(tmp_path):
+    assert run_rollout(tmp_path, ["h1:SKIP 6 GB free < 50 GB"], []) == ["hub"]      # COORD 12-23: the hub prune no longer waits for a low-disk host
