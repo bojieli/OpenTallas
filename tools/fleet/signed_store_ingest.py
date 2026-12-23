@@ -202,6 +202,72 @@ def run(cmd, inp=None, timeout=3600):
     return subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=min(timeout, max(30.0, T_START + HARD_S - time.time())))
 
 
+LIB_ZST = os.environ.get('OT_INGEST_LIB_ZST', '0') == '1'      # COORD 12-23 (archive nearly full): 1 = new .lib files of the signed-1106 mirror are stored as .lib.zst.  DEFAULT OFF until one observed full pass streams nothing twice.  Reading always accepts .zst.
+# runs ON the archive host; argv[1] = the host's archive base, stdin = JSON {path relative to base: plain sha256}.  Per file: zstd -3 to a temp name, decompress + sha256 against the
+# given sha, rename over any stored .zst (a broken one is healed), then drop the plain file.  A failing file keeps its plain copy.  Prints "N of M".
+ZST_LIBS_PY = r"""
+import hashlib, json, os, subprocess, sys
+base = sys.argv[1]
+want = json.load(sys.stdin)
+SUF = ".lib.zst.tmp"                       # the temp name only this tool writes: a leftover of a crashed pass is removed, nothing else is ever swept
+
+
+def plain_sha(z):
+    pr = subprocess.Popen(["zstd", "-dc", "--", z], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    h = hashlib.sha256()
+    for b in iter(lambda: pr.stdout.read(1 << 22), b""):
+        h.update(b)
+    return h.hexdigest() if pr.wait() == 0 else None
+
+
+def file_sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# sweep of the directories this pass touches: our own leftover temp files, and a crash between rename and unlink (plain + .zst of EQUAL bytes) -> drop the plain copy
+for d in sorted({os.path.dirname(os.path.join(base, r.lstrip("/"))) for r in want}):
+    try:
+        names = os.listdir(d)
+    except OSError:
+        continue
+    for n in names:
+        p = os.path.join(d, n)
+        if n.endswith(SUF) and os.path.isfile(p) and not os.path.islink(p):
+            os.unlink(p)
+        elif n.endswith(".lib") and (n + ".zst") in names and os.path.isfile(p) and not os.path.islink(p) and not os.path.islink(p + ".zst"):
+            z = plain_sha(p + ".zst")
+            if z is not None and z == file_sha(p):
+                os.unlink(p)
+done = 0
+for rel, sha in want.items():
+    p = os.path.join(base, rel.lstrip("/"))
+    t = p + ".zst.tmp"
+    try:
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        st = os.stat(p)
+        with open(t, "wb") as out:                   # -c to a plain handle: zstd copies no attributes here, so the explicit utime/chmod below are what keep the original's mtime and mode
+            subprocess.run(["zstd", "-q", "-3", "-c", "--", p], stdout=out, check=True)
+        if plain_sha(t) != sha:
+            os.unlink(t); continue
+        os.utime(t, (st.st_atime, st.st_mtime))      # the .zst keeps the original's mtime and mode
+        os.chmod(t, st.st_mode & 0o7777)
+        os.replace(t, p + ".zst")
+        os.unlink(p)
+        done += 1
+    except (OSError, subprocess.CalledProcessError):
+        try:
+            os.unlink(t)
+        except OSError:
+            pass
+print("%d of %d" % (done, len(want)))
+"""
+
+
 def stream(host, base, todo, overwrite=False):
     """tar on the host, zstd through localhost, untar on the archive with --skip-old-files.  -> True when both ends exit 0"""
     p1 = subprocess.Popen(host_cmd(host, 'set -o pipefail; nice -n 15 tar -C / --null -T - -cf - | nice -n 15 zstd -q -T2 -3 -c'),
@@ -264,6 +330,29 @@ def metadata_only(files):
     return [f for f in files if not DB_FILE.search(f[0])]
 
 
+def archive_tool_reads_zst():
+    """the archive host runs its OWN copy of ot-autoclean.py (HOST_TOOL, installed by the autoclean drive).  An old copy has no zst_plain: its `hash` would call a stored .lib.zst absent and every pass would
+    stream the whole mirror again.  -> True only when the copy on the archive names zst_plain (capability probe on the file itself)"""
+    try:
+        return run(AGI + ['grep -q zst_plain %s' % HOST_TOOL], None, 60).returncode == 0
+    except Exception:     # noqa: BLE001 -- unreachable archive: no compression this pass
+        return False
+
+
+def compress_new_libs(base, good, todo, free):
+    """INGEST-LIB-ZST: only the .lib files THIS pass wrote (todo / stale replacements), after the host-vs-archive hash agreed, and only when the archive's tool copy can read them back.  -> a log line"""
+    fresh = {p: good[p][1] for p in set(todo) | set(free) if p.endswith('.lib') and p in good}
+    if not fresh:
+        return 'no new libs to store as .zst'
+    if not archive_tool_reads_zst():
+        return 'libs stay plain: the archive host\'s %s has no zst_plain (not updated yet)' % HOST_TOOL
+    try:
+        r = run(AGI + ['python3 -I -c %s %s' % (shlex.quote(ZST_LIBS_PY), shlex.quote(base))], json.dumps(fresh), 7200)
+        return 'libs stored as .zst: ' + (r.stdout.strip() or ('rc %s %s' % (r.returncode, r.stderr[-120:])))
+    except Exception as e:     # noqa: BLE001 -- best effort: the plain files stay, nothing is lost
+        return 'lib compress failed (plain kept): ' + type(e).__name__
+
+
 def archive_host(h, cands, fails, max_bytes=None):
     """-> {path: {file: sha}} for the records whose every file is on the archive and equal to the host copy"""
     try:
@@ -304,6 +393,7 @@ def archive_host(h, cands, fails, max_bytes=None):
         P = {p: o for p, o in P.items() if p in keep or p not in need}
         lst = '\n'.join(sorted(files)) + '\n'
     todo = [p for p in sorted(files) if a0.get(p) is None]
+    free = []
     say(h, 'files', len(files), '%.2f GB' % (sum(files.values()) / 1e9), 'to send', len(todo))
     if todo and not stream(h, base, todo):
         fails.append([h, '*', 'stream failed']); return {}, P
@@ -329,6 +419,8 @@ def archive_host(h, cands, fails, max_bytes=None):
     good = {p: A[p] for p in files if A.get(p) is not None and A.get(p) == H.get(p)}
     bad = [p for p in files if p not in good]
     if bad: say(h, 'hash differs on', len(bad), 'files, first', bad[0])
+    if LIB_ZST:
+        say(h, compress_new_libs(base, good, todo, free))
     return good, P
 
 

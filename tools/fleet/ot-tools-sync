@@ -1437,7 +1437,7 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
             hf = None
         if hf is not None and hf < HOST_MIN_FREE_GB:
             return False, f"SKIP {hf:.0f} GB free < {HOST_MIN_FREE_GB:g} GB (OT_RT_HOST_MIN_FREE_GB); not copied"      # SKIP = a low-disk host is a warning, not a failed sync (11-18)
-        r = run(SSH + [host, f"mkdir -p {D}/.{name}.partial"], input="")
+        r = run(SSH + [host, f"mkdir -p {D}/.{name}.partial && find {D}/.{name}.partial -type d -exec chmod u+w {{}} +"], input="")      # TOOLFIX 12-23: this sync's OWN partial may be a sealed leftover of a failed run (0fd8cc81f503 on epyc7/8): DIRECTORIES writable again (never files: since #829 its files are hard links into finished sealed snapshots, chmod -R would change those shared inodes), nothing deleted
     if r.returncode:
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:

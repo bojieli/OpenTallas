@@ -148,3 +148,87 @@ def test_file_that_grew_after_the_listed_size_is_not_listed(arch):
     with open(arch["f"], "ab") as fh:
         fh.write(b"z")
     assert AE.agidock_recheck(arch["S"], arch["prev"])[0][1] == "pending"
+
+
+def test_report_stamped_during_the_lookup_is_not_future_dated(arch, tmp_path):
+    """TOOLFIX 12-23 (COORD): `now` was read before a 25 min lookup, the rtx-pro report is stamped during it: 'dated in the future' -> UNVERIFIED for the fleet.
+    With the clock read after the lookup (clock=) the same inputs verify; without it (an injected now) nothing moves"""
+    rtx = tmp_path / "rtx.txt"
+    rtx.write_text("%s %d root=/r files=0\n" % (AE.RTX_REPORT_HEADER, 2500))
+    rows = [["d", "e", "k", "r", str(arch["f"]), "", "1000", arch["sha"], "", "", "", ""]]
+    full = lambda s: AE.archive_lookup(s, str(arch["root"]), AE.AGI_VERIFY_CACHE, 60, AE.ARCHIVE_REVERIFY_S)
+    t = AE.build_guard_archived(rows, lookup=full, rtx_report=str(rtx), counted={arch["sha"]}, now=1000)
+    assert t.startswith(AE.ARCHIVED_UNVERIFIED) and "future" in t
+    t = AE.build_guard_archived(rows, lookup=full, rtx_report=str(rtx), counted={arch["sha"]}, now=1000, clock=lambda: 2600)
+    assert t.startswith(AE.ARCHIVED_HEADER + " 2600 ")
+
+
+def test_an_unverified_rebuild_keeps_the_last_verified_list_while_it_is_young(arch, tmp_path, monkeypatch):
+    home, state = tmp_path / "home", tmp_path / "state"
+    gd = home / ".local/state/ot-delete-guard"
+    gd.mkdir(parents=True)
+    state.mkdir()
+    monkeypatch.setattr(AE, "HOME", str(home))
+    monkeypatch.setattr(AE, "STATE", str(state))
+    alerts = []
+    monkeypatch.setattr(AE, "alert", lambda msg, key=None: alerts.append(msg))
+    (gd / "counted_dbs.txt").write_text(arch["sha"] + "\tx\n")
+    now = int(time.time())
+    rep = state / "rtx_verified_dbs.txt"
+    rep.write_text("%s %d root=/r files=0\n" % (AE.RTX_REPORT_HEADER, now))
+    rows = [["d", "e", "k", "r", str(arch["f"]), "", "1000", arch["sha"], "", "", "", ""]]
+    full = lambda s: AE.archive_lookup(s, str(arch["root"]), AE.AGI_VERIFY_CACHE, 60, AE.ARCHIVE_REVERIFY_S)
+    WGA(rows, [], push=False, lookup=full, now=now)
+    good = (gd / "archived_dbs.txt").read_text()
+    assert good.startswith(AE.ARCHIVED_HEADER) and "\tagidock\t" in good
+    os.unlink(rep)                                             # the rtx-pro report is gone: the rebuild is UNVERIFIED
+    h = WGA(rows, [], push=False, lookup=full, now=now + 60)
+    assert (gd / "archived_dbs.txt").read_text() == good and h == good.split("\n", 1)[0]       # the verified list stays, with its own stamp
+    assert alerts and "last verified list stays" in alerts[-1] and "unreadable" in alerts[-1]    # and the failure is still alerted
+    h = WGA(rows, [], push=False, lookup=full, now=now + int(AE.ARCHIVED_KEEP_MAX_H * 3600) - 60)
+    assert (gd / "archived_dbs.txt").read_text() == good                                      # just inside the keep window (2 h): still kept
+    h = WGA(rows, [], push=False, lookup=full, now=now + int(AE.ARCHIVED_KEEP_MAX_H * 3600) + 60)
+    assert (gd / "archived_dbs.txt").read_text().startswith(AE.ARCHIVED_UNVERIFIED)            # older than the keep window: nothing is kept (not 12 h)
+
+
+def test_write_guard_archived_reads_the_clock_after_the_lookup(arch, tmp_path, monkeypatch):
+    """the real path (no injected now): the lookup takes 25 min, the rtx-pro report is stamped while it runs -> the list is VERIFIED"""
+    home, state = tmp_path / "home", tmp_path / "state"
+    gd = home / ".local/state/ot-delete-guard"
+    gd.mkdir(parents=True)
+    state.mkdir()
+    monkeypatch.setattr(AE, "HOME", str(home))
+    monkeypatch.setattr(AE, "STATE", str(state))
+    (gd / "counted_dbs.txt").write_text(arch["sha"] + "\tx\n")
+    real, off = time.time, [0]
+    monkeypatch.setattr(AE.time, "time", lambda: real() + off[0])
+    (state / "rtx_verified_dbs.txt").write_text("%s %d root=/r files=0\n" % (AE.RTX_REPORT_HEADER, int(real()) + 1500))
+    rows = [["d", "e", "k", "r", str(arch["f"]), "", "1000", arch["sha"], "", "", "", ""]]
+
+    def slow(s):
+        off[0] = 1500
+        return AE.archive_lookup(s, str(arch["root"]), AE.AGI_VERIFY_CACHE, 60, AE.ARCHIVE_REVERIFY_S)
+    h = WGA(rows, [], push=False, lookup=slow)
+    assert h.startswith(AE.ARCHIVED_HEADER + " "), h
+
+
+def test_a_future_dated_last_verified_list_is_not_kept(tmp_path):
+    p = tmp_path / "last.txt"
+    p.write_text("%s 5000 agidock=0/0 rtx-pro=0/0 counted_listed=0/0 (agidock )\n" % AE.ARCHIVED_HEADER)
+    assert AE.last_verified_text(str(p), 5000 + 60) is not None            # young: kept
+    assert AE.last_verified_text(str(p), 5000 - 60) is not None            # a minute of clock skew is tolerated
+    assert AE.last_verified_text(str(p), 5000 - 3600) is None              # dated an hour ahead of now: refused
+    assert AE.last_verified_text(str(p), 5000 + int(AE.ARCHIVED_KEEP_MAX_H * 3600) + 1) is None
+    assert AE.last_verified_text(str(tmp_path / "missing"), 5000) is None
+
+
+def test_the_keep_window_is_an_env_variable():
+    import importlib
+    import os as _os
+    _os.environ["OT_ARCHIVE_KEEP_MAX_H"] = "0.5"
+    try:
+        m = importlib.reload(AE)
+        assert m.ARCHIVED_KEEP_MAX_H == 0.5
+    finally:
+        del _os.environ["OT_ARCHIVE_KEEP_MAX_H"]
+        importlib.reload(AE)

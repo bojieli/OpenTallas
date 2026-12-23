@@ -2925,6 +2925,7 @@ ARCHIVE_REVERIFY_S = float(os.environ.get('OT_ARCHIVE_REVERIFY_H', 168)) * 3600
 ARCHIVE_VERIFY_BUDGET_S = float(os.environ.get('OT_ARCHIVE_VERIFY_BUDGET_S', 120))     # AGIdock hashing per drain (the cache carries it over)
 RTX_VERIFY_BUDGET_S = float(os.environ.get('OT_RTX_VERIFY_BUDGET_S', 600))             # rtx-pro hashing per rtx-pull
 RTX_REPORT_MAX_AGE_H = float(os.environ.get('OT_RTX_REPORT_MAX_AGE_H', 12))
+ARCHIVED_KEEP_MAX_H = float(os.environ.get('OT_ARCHIVE_KEEP_MAX_H', 2))  # TOOLFIX 12-23 (COORD, PR-REVIEW-2 #853): a failed rebuild keeps the last VERIFIED list at most this long (a database that left the archive stays 'archived' for no longer)
 ARCHIVED_ROW_MAX_AGE_H = 12.0  # = ot_delete_guard.ARCHIVED_MAX_AGE_H default: a row whose file was last seen longer ago is not listed
 AGI_VERIFY_CACHE = '~/.local/state/ot-archive-verify/sha_cache.json'
 ARCHIVED_HEADER = '# archived-bytes-verified'
@@ -3233,7 +3234,7 @@ def row_fresh(seen, now):
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
 
 
-def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None):
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None, clock=None):
     """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
     A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
     with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
@@ -3261,6 +3262,8 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
                 return unverified('AGIdock archive lookup failed: %s; recheck of the last verified rows failed: %s' % (e, e2))
         if res is None:
             return unverified('AGIdock archive lookup failed: %s' % e)
+    if clock is not None:       # TOOLFIX 12-23 (COORD): `now` was read before the lookup (up to 25 min); the rtx-pro report and the AGIdock rows are stamped DURING it
+        now = max(now, clock())      # (01:15 list: "report is dated in the future" -> UNVERIFIED for every host); the age checks and the header use the clock after it
     rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
     if rtx is None:
         return unverified(why)
@@ -3313,12 +3316,26 @@ def push_guard_file(out, name, hosts, epoch):
     return bad
 
 
+def last_verified_text(path, now):
+    """the text of the last FULL verified list when its header stamp is not in the future (more than 2 min ahead of now) and at most ARCHIVED_KEEP_MAX_H old (default 2 h), else None"""
+    try:
+        with open(path) as f:
+            text = f.read()
+    except OSError:
+        return None
+    m = re.match(re.escape(ARCHIVED_HEADER) + r' (\d+) ', text)
+    if not m or not -120 <= now - int(m.group(1)) <= ARCHIVED_KEEP_MAX_H * 3600:
+        return None
+    return text
+
+
 def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
     d = os.path.join(HOME, '.local/state/ot-delete-guard')
     os.makedirs(d, exist_ok=True)
     os.makedirs(STATE, exist_ok=True)
+    clock = time.time if now is None else None        # an injected `now` (tests) is never moved
     now = int(time.time() if now is None else now)
     with open(os.path.join(STATE, 'archive_verify.lock'), 'a') as lk:
         try:
@@ -3331,7 +3348,15 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=
         except OSError:
             pass
         last = os.path.join(d, 'archived_dbs.last_verified.txt')
-        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck)
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck, clock=clock)
+        reason = None
+        if not text.startswith(ARCHIVED_HEADER + ' '):
+            # TOOLFIX 12-23 (COORD): a header-only UNVERIFIED file replaced the last verified list for the whole run, refusing every archived database fleet-wide.
+            # The last VERIFIED list stays in force for at most ARCHIVED_KEEP_MAX_H (2 h, env OT_ARCHIVE_KEEP_MAX_H; PR-REVIEW-2: a database that left the archive must not stay
+            # releasable for the guard's whole 12 h; its header keeps its own stamp); the failure is still alerted below with its reason.
+            kept = last_verified_text(last, int(time.time()) if clock else now)
+            if kept is not None:
+                reason, text = text.split('\n', 1)[0], kept
         out = os.path.join(d, 'archived_dbs.txt')
         with open(out + '.tmp', 'w') as f:
             f.write(text)
@@ -3341,7 +3366,9 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=
                 f.write(text)
             os.replace(last + '.tmp', last)
     head = text.split('\n', 1)[0]
-    if not text.startswith(ARCHIVED_HEADER + ' '):
+    if reason is not None:
+        alert('guard archived list rebuild NOT verified, the last verified list stays in force until it is %g h old: %s' % (ARCHIVED_KEEP_MAX_H, reason[:300]), key='archived-unverified')
+    elif not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
     if push:
         push_guard_file(out, 'archived_dbs.txt', hosts, now)
