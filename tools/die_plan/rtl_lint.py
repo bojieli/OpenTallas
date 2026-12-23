@@ -426,7 +426,7 @@ def _kit_path(kit, name, mount='/work'):
 def cache_key(kit, ys_text, yosys, mount='/work'):
     """-> (key hex, key document).  Raises Uncacheable when any input cannot be read or the script is not fully understood."""
     files, writes, incdirs = {}, [], []
-    queue = []
+    queue = []                           # (name, scan): scan = read it for `include / $readmem references
     for line in ys_text.splitlines():
         tok = line.split()
         if not tok:
@@ -434,41 +434,49 @@ def cache_key(kit, ys_text, yosys, mount='/work'):
         if tok[0] not in _CACHEABLE_CMDS:
             raise Uncacheable(f'yosys command {tok[0]} is not covered by the key')
         if tok[0] == 'read_liberty':
-            queue.append(tok[-1])
+            queue.append((tok[-1], False))
         elif tok[0] == 'read_verilog':
             rest = tok[1:]
             incdirs += [t[2:] for t in rest if t.startswith('-I') and len(t) > 2]
-            queue += [t for t in rest if not t.startswith('-')]
+            queue += [(t, True) for t in rest if not t.startswith('-')]
         elif tok[0] == 'write_json':
             if len(tok) != 2 or not tok[1].startswith(mount + '/') or '/' in tok[1][len(mount) + 1:]:
                 raise Uncacheable('write_json outside the kit root')
             writes.append(tok[1][len(mount) + 1:])
+    cwd = os.getcwd()
     seen = set()
     while queue:
-        name = queue.pop()
-        if name in seen:
+        name, scan = queue.pop()
+        if (name, scan) in seen:
             continue
-        seen.add(name)
+        seen.add((name, scan))
         path = _kit_path(kit, name, mount)
         files[name] = _sha_file(path)
-        if re.search(r'\.(?:s?v|vh|svh)$', name):
+        if scan:
             try:
                 text = path.read_text(errors='replace')
             except OSError as error:
                 raise Uncacheable(f'unreadable source {name}: {error}')
-            for ref in _INC_RE.findall(text) + _MEM_RE.findall(text):
-                cands = [str(Path(name).parent / ref)] + [str(Path(d) / ref) for d in incdirs] + [ref] + [f'{mount}/{ref}']
-                hit = next((c for c in cands if _kit_path(kit, c, mount).is_file()), None)
-                if hit is None:
+            for ref, nested in [(r, True) for r in _INC_RE.findall(text)] + [(r, False) for r in _MEM_RE.findall(text)]:
+                # (a bare relative name is resolved against the process working directory, which is yosys's too)
+                # yosys resolves a relative name against its working directory, the -I directories and the including
+                # file's directory; which one it takes is not modelled here, so EVERY existing candidate is keyed
+                # (a same-named file in two places with different content can then never be keyed by the wrong one)
+                cands = [str(Path(name).parent / ref)] + [str(Path(d) / ref) for d in incdirs] + [ref, f'{mount}/{ref}']
+                hits = []
+                for c in cands:
+                    if c not in hits and _kit_path(kit, c, mount).is_file():
+                        hits.append(c)
+                if not hits:
                     raise Uncacheable(f'{name}: include/readmem {ref} not found')
-                queue.append(hit)
+                queue += [(h, nested) for h in hits]
     exe = shutil.which(yosys)
     if not exe:
         raise Uncacheable(f'yosys binary {yosys} not found')
     exe = os.path.realpath(exe)
     doc = dict(schema=CACHE_SCHEMA, script_sha256=hashlib.sha256(ys_text.encode()).hexdigest(),
                lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=_sha_file(exe),
-               yosys_argv=['-q', '-s', '<script>'], files=dict(sorted(files.items())), writes=sorted(writes))
+               yosys_argv=['-q', '-s', '<script>'], cwd=cwd, files=dict(sorted(files.items())), writes=sorted(writes))
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
 
 
