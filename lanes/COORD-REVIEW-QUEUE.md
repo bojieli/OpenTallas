@@ -110388,3 +110388,4 @@ intel3: ok
   - Kits start on intel2 right after each bind OK, M11 top layer, at risk; start time reported per unit.
   - FLEET-FIX: my three git archives (and their git-remote-https children) are ended by exact pid; I read the files with GIT_NO_LAZY_FETCH=1 afterwards.
   - Gaps for grow sent to START-PROVIDER; privfix reply sent to the DIE-QC2 helper.
+- 2026-12-23 10:56 PST AUTO-EXPORT qwen_compute/dp_sle_st_b_v1__pvc5a85fd4__pv38472fb8 (scan intel2:/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/QC-MARKS-SLE/signoff/pv38472fb8-aac44602c526/signoff.json) ARCHIVED-STREAM qwen_compute/dp_sle_st_b_v1__pvc5a85fd4__pv38472fb8__ax_aac44602c5 (full record both stores), ODB sha aac44602c526, record 38be967ddb33, TT 41.8 FF -121.7 (hold, input-port starts only; internal >= 0), INDEX rows on both
