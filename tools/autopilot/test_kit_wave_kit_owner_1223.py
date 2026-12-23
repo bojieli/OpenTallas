@@ -90,5 +90,25 @@ class KitClaim(unittest.TestCase):
         self.assertGreaterEqual(src.count("kit_guard_rm_cmd(W, out"), 3)
 
 
+    def test_the_closures_use_no_undefined_name(self):
+        """12-23 incident (QC-REBUILD-2): claim_kit_path used `on_hub`, a local of another function: NameError in every run-item.  Every global symbol of
+        claim_kit_path must be a module global or a builtin"""
+        import builtins, symtable
+        src = Path(KW.__file__).read_text()
+        top = symtable.symtable(src, KW.__file__, "exec")
+        def find(tab, name):
+            for c in tab.get_children():
+                if c.get_name() == name:
+                    return c
+                r = find(c, name)
+                if r:
+                    return r
+        tab = find(top, "claim_kit_path")
+        self.assertIsNotNone(tab)
+        missing = [s.get_name() for s in tab.get_symbols() if s.is_global() and s.is_referenced()
+                   and not hasattr(builtins, s.get_name()) and not hasattr(KW, s.get_name())]
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()

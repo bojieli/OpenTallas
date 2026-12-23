@@ -14990,6 +14990,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         mkdir += f" && {probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
     def claim_kit_path(stage):
         """KW_KIT_PATH_IN_USE: one atomic claim of kit path W on the gen host before any wipe of W/gen; liveness judged on the owner's host"""
+        on_hub = G in ("localhost", hub)
         me_host = hub if on_hub else G
         claim = kit_claim_json(out, me_host, os.getpid())
         def sh(label, cmd):
