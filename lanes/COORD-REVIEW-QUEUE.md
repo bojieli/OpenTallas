@@ -99518,3 +99518,4 @@ intel3: ot-disk-autoprune.service
 | 2026-12-23T00:05Z | 29 | 18 | 0 | 11 | 171 | 63 | 0 | 108 | 81 | +6 |
 - OPS-LANE 16:05 PST epyc13 canary 256 MB dsync: 22.259368011 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
 - 2026-12-22 16:05 PST HOST-REPORT 2026-12-22 16:05 | tolera L8.48/112 units0 free266G | loved- L98.59/96 units30 free367G | outgoi L182.06/96 units32 free52G | renewe L58.34/96 units37 free284G | civil- L38.67/96 units18 free133G | mighty L209.62/96 units35 free40G | exact- L131.26/96 units26 free125G | helped L53.15/112 units17 free16G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-22 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
