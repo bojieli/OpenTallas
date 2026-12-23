@@ -18,6 +18,7 @@ Every step is logged with the sha256 of its output to DIR/chain.log. --dry-run p
 import copy, hashlib, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TOLERANCE_MSG = "no relay within the recorded site tolerance"
 STEPS = ("grow", "origin", "anchors", "relays", "fstart", "far", "append", "check")
 
 
@@ -42,7 +43,8 @@ class Chain:
         self.log(f"[{step}] " + " ".join(cmd))
         if self.a.get("dry_run"): return 0
         r = self.run(cmd, capture_output=True, text=True)
-        tail = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()[-3:]
+        self.last_out = (r.stdout or "") + (r.stderr or "")
+        tail = self.last_out.strip().splitlines()[-3:]
         for l in tail: self.log(f"[{step}]   {l}")
         return r.returncode
 
@@ -92,9 +94,16 @@ class Chain:
         if not self.a.get("dry_run") and not (self.load()["partition_types"][tn].get("clock") or {}).get("reset_tree_anchor"):
             self.log("[anchors] no reset_tree_anchor on the type, skipped"); return
         o = self.out("anchors")
-        rc = self.sh("anchors", self.py("reset_anchor.py", "record", self.cur, o, "--types", tn, "--repick", *( ["--root", self.a["root"]] if self.a.get("root") else [])))
+        extra = ["--root", self.a["root"]] if self.a.get("root") else []
+        rc = self.sh("anchors", self.py("reset_anchor.py", "record", self.cur, o, "--types", tn, "--repick", *extra))
+        if rc and TOLERANCE_MSG in getattr(self, "last_out", ""):
+            # a relay moved farther than --repick may follow (S81-OUTLINE-FIT c3x 2.25x in x: 1071 um > 300): re-anchor this type by name from
+            # the tree as it stands; the relays and fstart steps and the final check judge the result
+            self.log(f"[anchors] --repick cannot follow the moved relays; re-anchoring {tn} by name (--allow-tap-change)")
+            rc = self.sh("anchors", self.py("reset_anchor.py", "record", self.cur, o, "--types", tn, f"--allow-tap-change={tn}", *extra))
+            self.note = "re-anchored by name"
         if rc: return f"reset_anchor.py record exit {rc}"
-        self.done("anchors", o)
+        self.done("anchors", o, getattr(self, "note", ""))
 
     def step_relays(self, base_raw):
         if self.a.get("dry_run"): self.log("[relays] grown_row_checks.check_die_relays(fix=True)"); return
