@@ -100340,3 +100340,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:02 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:03 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:04 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:04 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=0.71 avg60=1.00; load 33.55
