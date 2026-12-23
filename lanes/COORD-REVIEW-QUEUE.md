@@ -100485,3 +100485,4 @@ intel3: ot-disk-autoprune.service
   ---
   > M-T5 chain=6 stage=geom 2026-12- grt=0 fails=0
 - 2026-12-22 20:51 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 20:51 PST URGENT: epyc8 scratch2 below 40 GB free
