@@ -39,11 +39,26 @@ def mk(p, size=10):
         f.truncate(size)
 
 
-def host_run(**kw):
+def guard_home(td, protected="/srv/none/claude/KIT/plan.json\n", live="/srv/none/claude/LIVE\n", holder=None):
+    """a HOME with the host's ot-delete guard lists (None: the file is absent) and optional ot-input-holder paths.d/<name>.txt files"""
+    h = Path(td) / "home"
+    g = h / ".local/state/ot-delete-guard"
+    g.mkdir(parents=True, exist_ok=True)
+    for name, text in (("protected.txt", protected), ("fleet_live.txt", live)):
+        if text is not None:
+            (g / name).write_text(text)
+    for name, text in (holder or {}).items():
+        (h / ".local/state/ot-input-holder/paths.d").mkdir(parents=True, exist_ok=True)
+        (h / ".local/state/ot-input-holder/paths.d" / name).write_text(text)
+    return h
+
+
+def host_run(home=None, **kw):
+    home = home or guard_home(tempfile.mkdtemp(prefix="reaper-home-"))
     arg = dict(refs=[], dry=False, quiet_min=20, jobs={}, roots=[], hand_idle_h=48, hand=[], gate_roots=[],
                gate_idle_h=12, mentions="", umbrella_gb=0)
     arg.update(kw)
-    r = subprocess.run([sys.executable, "-c", R.HOST_PY], input=json.dumps(arg), capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-c", R.HOST_PY], input=json.dumps(arg), capture_output=True, text=True, env=dict(os.environ, HOME=str(home)))
     assert r.returncode == 0, r.stderr
     return r.stdout
 
@@ -157,3 +172,274 @@ class OtRunTrigger(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InputGuard(unittest.TestCase):
+    """FLEET-FIX 12-22: epyc13 CODEX-VISUAL-1212 (four queued builds' input) was removed by HAND; the reaper must hold inputs, log before deleting, stop when the ssh is cut"""
+
+    def _idle_dir(self, td, name="CODEX-VISUAL-1212"):
+        root = Path(td) / "claude"
+        mk(root / name / "x.bin")
+        mk(root / "other" / "y.bin")
+        age(root, 72)
+        return root
+
+    def test_idle_folder_is_still_reaped_without_an_input(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertFalse((root / "CODEX-VISUAL-1212").exists())
+
+    def test_keep_tree_marker_holds_the_folder_and_its_children(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            mk(root / "CODEX-VISUAL-1212" / "KEEP-TREE")
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists(), out)
+            self.assertIn("HELD", out)
+            self.assertFalse((root / "other").exists())
+
+    def test_a_folder_read_only_through_a_symlink_of_a_queued_job_is_held(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            link = Path(td) / "alias"
+            link.symlink_to(root)                      # /srv/opentallas-scratch/claude -> scratch2/claude
+            out = host_run(hand=[(str(root), R.HAND_NEVER)], inputs=[str(link / "CODEX-VISUAL-1212" / "hgi-reset-1217" / "strict1" / "plan" / "HGI796.json")])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists(), out)
+            self.assertIn("input of a live/queued job", out)
+            self.assertFalse((root / "other").exists())
+
+    def test_delete_start_is_written_before_the_deletion(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td, "gone")
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertLess(out.index("DELETE-START " + str(root / "gone")), out.index("HAND " + str(root / "gone")))
+
+    def test_a_cut_ssh_stops_the_run_before_the_next_deletion(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "claude"
+            for n in ("a1", "a2", "a3"):
+                mk(root / n / "x.bin")
+            age(root, 72)
+            arg = dict(refs=[], dry=False, quiet_min=20, jobs={}, roots=[], hand_idle_h=48, hand=[(str(root), R.HAND_NEVER)], gate_roots=[],
+                       gate_idle_h=12, mentions="", umbrella_gb=0)
+            pr = subprocess.Popen([sys.executable, "-c", R.HOST_PY], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  env=dict(os.environ, HOME=str(guard_home(td))))
+            pr.stdout.close()                          # the ssh client is gone before the run writes anything
+            pr.stdin.write(json.dumps(arg)); pr.stdin.close()
+            pr.wait(timeout=60)
+            self.assertEqual(pr.returncode, 75)
+            left = [n for n in ("a1", "a2", "a3") if (root / n).exists()]
+            self.assertEqual(len(left), 3, left)       # nothing was deleted
+
+    def test_a_keep_tree_in_an_ancestor_holds_every_child(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._idle_dir(td)
+            mk(root / "KEEP-TREE")
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)])
+            self.assertTrue((root / "CODEX-VISUAL-1212" / "x.bin").exists() and (root / "other" / "y.bin").exists(), out)
+
+    def test_rt_snapshots_are_never_reaped_by_umbrella_or_hand(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "claude"
+            for n in ("a", "b", "c", "d", "e"):
+                mk(root / "rt" / ("45da5b9c477" + n) / "tools" / "x.py", 400)
+            mk(root / "other" / "y.bin", 400)
+            age(root, 72)
+            out = host_run(hand=[(str(root), R.HAND_NEVER)], umbrella_gb=0.0000001)
+            self.assertTrue((root / "rt" / "45da5b9c477a" / "tools" / "x.py").exists(), out)
+            self.assertFalse((root / "other").exists())
+
+
+class MasterInputs(unittest.TestCase):
+    def test_guard_lists_are_sent_as_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / ".local/state/ot-delete-guard"
+            g.mkdir(parents=True)
+            (g / "protected.txt").write_text("# built 1\n/srv/x/claude/KIT-A/plan.json\n")
+            (g / "fleet_live.txt").write_text("/srv/x/claude/KIT-B\nnot-a-path\n")
+            with patch.dict(os.environ, {"HOME": td}):
+                self.assertEqual(R.guard_inputs(), ["/srv/x/claude/KIT-A/plan.json", "/srv/x/claude/KIT-B"])
+
+
+class FailClosed(unittest.TestCase):
+    """PR-REVIEW #699: a guard list that is missing / unreadable / empty holds EVERYTHING; the gate archive goes through rm(); a dry run shows HELD;
+    lists are read again when they change; the ot-input-holder lists (queued waves) hold too"""
+
+    def _root(self, td, names=("gone", "other")):
+        root = Path(td) / "claude"
+        for n in names:
+            mk(root / n / "x.bin")
+        age(root, 72)
+        return root
+
+    def _nothing_deleted(self, td, home, **kw):
+        root = self._root(td)
+        out = host_run(home=home, hand=[(str(root), R.HAND_NEVER)], **kw)
+        self.assertTrue((root / "gone" / "x.bin").exists() and (root / "other" / "x.bin").exists(), out)
+        self.assertIn("HELD", out)
+        return out
+
+    def test_missing_protected_list_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertIn("protected.txt", self._nothing_deleted(td, guard_home(td, protected=None)))
+
+    def test_missing_fleet_live_list_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertIn("fleet_live.txt", self._nothing_deleted(td, guard_home(td, live=None)))
+
+    def test_unreadable_list_a_directory_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            h = guard_home(td, protected=None)
+            (h / ".local/state/ot-delete-guard/protected.txt").mkdir()
+            self.assertIn("unreadable", self._nothing_deleted(td, h))
+
+    def test_a_list_without_one_path_line_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertIn("no path line", self._nothing_deleted(td, guard_home(td, live="# built 1\n")))
+
+    def test_with_both_lists_the_idle_folders_are_still_reaped(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td)
+            host_run(home=guard_home(td), hand=[(str(root), R.HAND_NEVER)])
+            self.assertFalse((root / "gone").exists())
+
+    def test_gate_archive_named_in_a_guard_list_is_not_unlinked(self):
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / "ref_gate"
+            mk(g / "keep.tgz")
+            mk(g / "old.tgz")
+            age(g, 72)
+            h = guard_home(td, protected=f"{g}/keep.tgz\n")
+            out = host_run(home=h, hand=[(str(g), R.HAND_NEVER)])
+            self.assertTrue((g / "keep.tgz").exists(), out)
+            self.assertFalse((g / "old.tgz").exists())
+            self.assertIn("DELETE-START " + str(g / "old.tgz"), out)
+            self.assertIn("HELD not deleted: " + str(g / "keep.tgz"), out)
+
+    def test_gate_archive_with_a_broken_list_is_not_unlinked(self):
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / "ref_gate"
+            mk(g / "old.tgz")
+            age(g, 72)
+            out = host_run(home=guard_home(td, live=None), hand=[(str(g), R.HAND_NEVER)])
+            self.assertTrue((g / "old.tgz").exists(), out)
+
+    def test_dry_run_shows_what_is_held_and_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td)
+            mk(root / "gone" / "KEEP-TREE")
+            age(root, 72)
+            out = host_run(home=guard_home(td), dry=True, hand=[(str(root), R.HAND_NEVER)])
+            self.assertIn("HELD not deleted: " + str(root / "gone"), out)
+            self.assertNotIn("HAND " + str(root / "gone"), out)
+            self.assertIn("HAND " + str(root / "other"), out)          # the candidate a real run would delete
+            self.assertTrue((root / "gone" / "x.bin").exists() and (root / "other" / "x.bin").exists())
+            self.assertNotIn("DELETE-START", out)
+
+    def test_input_holder_list_of_a_queued_wave_holds_the_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td)
+            h = guard_home(td, holder={"wave.txt": "# wave\n" + str(root / "gone" / "src") + "\tcounted view\n"})
+            out = host_run(home=h, hand=[(str(root), R.HAND_NEVER)])
+            self.assertTrue((root / "gone" / "x.bin").exists(), out)
+            self.assertFalse((root / "other").exists())
+
+    def _ns(self, home, **inputs):
+        code = R.HOST_PY.split("tot = 0\n", 1)[0].replace("A = json.loads(sys.stdin.read())", "A = ARG")
+        ns = dict(ARG=dict(dry=True, quiet_min=20, inputs=list(inputs.get("inputs", []))))
+        with patch.dict(os.environ, {"HOME": str(home)}):
+            exec(code, ns)
+        return ns
+
+    def test_lists_are_read_again_when_they_change_during_the_run(self):
+        with tempfile.TemporaryDirectory() as td:
+            h = guard_home(td)
+            ns = self._ns(h)
+            p = str(Path(td) / "claude" / "queued-after-start")
+            (Path(td) / "claude" / "queued-after-start").mkdir(parents=True)
+            self.assertEqual(ns["held"](p), "")
+            time.sleep(0.01)
+            (h / ".local/state/ot-delete-guard/fleet_live.txt").write_text("/srv/none/claude/LIVE\n" + p + "/spec.json\n")
+            self.assertIn("input of a live/queued job", ns["held"](p))
+            (h / ".local/state/ot-delete-guard/protected.txt").unlink()
+            self.assertIn("protected.txt unreadable", ns["held"](str(Path(td) / "claude" / "any")))
+
+    def test_master_names_unusable_lists_and_main_reaps_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            h = guard_home(td, protected="", live=None)
+            logs, calls = [], []
+            with patch.dict(os.environ, {"HOME": str(h)}), patch.object(R, "log", logs.append):
+                bad = []
+                R.guard_inputs(bad)
+                self.assertEqual(len(bad), 2)
+                self.assertIn("protected.txt: no path line", bad)
+                with patch.object(R, "table", lambda: ({}, [])), patch.object(R.subprocess, "run", lambda *a, **k: calls.append(a)), \
+                        patch.object(sys, "argv", ["ot-reaper.py", "--host", "h1"]):
+                    R.main()
+            self.assertEqual(calls, [])
+            self.assertTrue(any(l.startswith("SKIP: nothing is reaped") and "fleet_live.txt" in l for l in logs), logs)
+
+
+    def _alert_env(self, td):
+        st = Path(td) / "stamp"
+        post = Path(td) / "post.sh"
+        post.write_text('#!/bin/bash\necho "$@" >> %s/posted.txt\n' % td)
+        return patch.multiple(R, ALERT_STAMP=str(st), ALERT_LOG=str(Path(td) / "alerts.log"), ALERT_POST=str(post)), st
+
+    def test_skip_goes_to_stderr_and_a_rate_limited_alert(self):
+        import io
+        with tempfile.TemporaryDirectory() as td:
+            env, st = self._alert_env(td)
+            err = io.StringIO()
+            with env, patch.object(R, "log", lambda m: None), patch.object(sys, "stderr", err):
+                self.assertTrue(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0))
+                self.assertFalse(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0 + 3600))       # within 6 h: stderr only
+                self.assertTrue(R.skip_alert("SKIP: nothing is reaped, X", now=1000000.0 + 7 * 3600))    # after 6 h: alerted again
+            self.assertEqual(err.getvalue().count("ot-reaper: SKIP: nothing is reaped, X"), 3)
+            self.assertEqual(len((Path(td) / "posted.txt").read_text().splitlines()), 2)
+            self.assertEqual(len((Path(td) / "alerts.log").read_text().splitlines()), 2)
+            self.assertIn("OT-REAPER ALERT", (Path(td) / "posted.txt").read_text())
+
+    def test_main_stops_with_stderr_and_an_alert_when_a_list_is_missing(self):
+        import io
+        with tempfile.TemporaryDirectory() as td:
+            h = guard_home(td, live=None)
+            env, st = self._alert_env(td)
+            err, calls = io.StringIO(), []
+            with env, patch.dict(os.environ, {"HOME": str(h)}), patch.object(R, "log", lambda m: None), patch.object(sys, "stderr", err), \
+                    patch.object(R, "table", lambda: ({}, [])), patch.object(R.subprocess, "run", lambda *a, **k: calls.append(a)), \
+                    patch.object(sys, "argv", ["ot-reaper.py", "--host", "h1"]):
+                R.main()
+            self.assertIn("fleet_live.txt", err.getvalue())
+            self.assertTrue((Path(td) / "alerts.log").exists())
+            self.assertEqual([c for c in calls if c and "ssh" in str(c[0])], [])        # the stop stays: no host run (the only subprocess is the alert post)
+
+    def test_master_with_both_lists_has_no_bad_entry(self):
+        with tempfile.TemporaryDirectory() as td:
+            with patch.dict(os.environ, {"HOME": str(guard_home(td))}), patch.object(R, "log", lambda m: None):
+                bad = []
+                self.assertEqual(R.guard_inputs(bad), ["/srv/none/claude/KIT/plan.json", "/srv/none/claude/LIVE"])
+                self.assertEqual(bad, [])
+
+
+class UmbrellaWorktree(unittest.TestCase):
+    def test_a_clean_git_worktree_that_is_an_input_is_held_not_removed(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo, root = Path(td) / "repo", Path(td) / "claude"
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+            for cmd in (["init", "-q", str(repo)], ["-C", str(repo), "commit", "-q", "--allow-empty", "-m", "x"]):
+                subprocess.run(["git"] + cmd, check=True, env=env, capture_output=True)
+            umb = root / "umb"
+            umb.mkdir(parents=True)
+            for n in ("a", "b", "c", "d"):
+                mk(umb / n / "x.bin", 1 << 20)
+            for n in ("wt", "wt2"):
+                subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", "--detach", str(umb / n)], check=True, env=env, capture_output=True)
+            age(root, 72)
+            out = host_run(home=guard_home(td), hand=[(str(root), R.HAND_NEVER)], umbrella_gb=0.0000001, inputs=[str(umb / "wt" / "spec.json")])
+            self.assertTrue((umb / "wt" / ".git").exists(), out)
+            self.assertIn("HELD not deleted: " + str(umb / "wt"), out)
+            self.assertFalse((umb / "wt2").exists(), out)              # the other clean worktree is removed as before

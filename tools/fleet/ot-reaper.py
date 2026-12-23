@@ -62,6 +62,58 @@ ADOPT_HOLDS = os.path.expanduser("~/.local/state/closure_loop/adoption_holds")
 POSTROUTE_STAGES = {"collect", "verdict", "meas_resta", "export", "record"}
 POSTROUTE_GRACE_H = 24
 
+GUARD_LISTS = ("protected.txt", "fleet_live.txt")
+ALERT_STAMP = os.path.expanduser("~/.local/state/ot-reaper-skip-alert.stamp")
+ALERT_LOG = os.path.expanduser("~/.local/state/ot-reaper-alerts.log")
+ALERT_POST = os.path.expanduser("~/coord/bin/post.sh")
+ALERT_EVERY_S = 6 * 3600
+
+
+def skip_alert(msg, now=None):
+    """PR-REVIEW #770: the master's stop for an unusable guard list is written to the log, to STDERR (cron mails / journals it) and, at most once every 6 hours, as an
+    alert: a line in ~/.local/state/ot-reaper-alerts.log and a post to COORD when the coord post script exists here.  The stop itself is unchanged."""
+    now = time.time() if now is None else now
+    log(msg)
+    print(f"ot-reaper: {msg}", file=sys.stderr, flush=True)
+    try:
+        if now - os.stat(ALERT_STAMP).st_mtime < ALERT_EVERY_S:
+            return False
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(ALERT_STAMP), exist_ok=True)
+        with open(ALERT_LOG, "a") as f: f.write(f"{dt.datetime.fromtimestamp(now).isoformat(timespec='seconds')} {msg}\n")
+        with open(ALERT_STAMP, "w") as f: f.write(str(now))
+        os.utime(ALERT_STAMP, (now, now))
+    except OSError:
+        pass
+    if os.path.exists(ALERT_POST):
+        try: subprocess.run(["bash", ALERT_POST, "COORD", "OT-REAPER ALERT: " + msg[:600]], capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError): pass
+    return True
+
+
+def guard_inputs(bad=None):
+    """COORD 12-22: the paths the ot-delete guard protects (kit specs, src / bind / plan paths and snapshot manifests of running and queued jobs, fleet_live.txt)
+    go to every host with the run, so the HAND / UMBRELLA rules hold what a live or queued job reads.  FAIL CLOSED (PR-REVIEW #699): a list that is missing,
+    unreadable or without a single path line is a hold on the whole run (`bad` receives "name: why"; main() then reaps nothing), never "no hold"."""
+    out = []
+    d = os.path.expanduser("~/.local/state/ot-delete-guard")
+    for f in GUARD_LISTS:
+        try:
+            got = [l.strip() for l in open(os.path.join(d, f), errors="replace") if l.strip().startswith("/")]
+        except OSError as e:
+            got = []
+            if bad is not None: bad.append(f"{f}: {e.strerror or e}")
+            log(f"guard list {f} unreadable: {e}")
+        else:
+            if not got:
+                if bad is not None: bad.append(f"{f}: no path line")
+                log(f"guard list {f} holds no path line")
+        out += got
+    return out
+
+
 HOST_PY = r'''
 import json, os, re, shutil, stat, subprocess, sys, time
 A = json.loads(sys.stdin.read())
@@ -92,13 +144,92 @@ def live(d): return (d + "/") in BLOB or (d + " ") in BLOB or (d + "\n") in BLOB
 def blocks(p):
     try: return os.lstat(p).st_blocks * 512
     except OSError: return 0
+# FLEET-FIX 12-22 (COORD, epyc13 CODEX-VISUAL-1212 lost: a folder idle > 48 h that four queued KV builds read): every deletion goes through rm(), which now
+#   1. refuses a path that is, holds or lies under an INPUT: a KEEP-TREE marker (the ot-delete guard's own hold), a path of the guard's protected.txt / fleet_live.txt (kit specs,
+#      src/bind/plan paths, snapshot manifests of running and queued jobs) or of A["inputs"], all compared by REALPATH, so a folder that a job reads only through a symlink
+#      (/srv/opentallas-scratch/claude -> scratch2/claude) is still held;
+#   2. WRITES "DELETE-START <path>" to stdout and to a durable host log BEFORE deleting; a broken stdout pipe (the ssh client is gone: the remote run used to go on deleting for
+#      hours) stops the whole run before any further deletion.
+GUARD_DIR = os.path.expanduser("~/.local/state/ot-delete-guard")
+HOLDER_DIR = os.path.expanduser("~/.local/state/ot-input-holder/paths.d")     # queued waves' shared inputs (fleet_live_sync, lanes): held too
+GUARD_LISTS = ("protected.txt", "fleet_live.txt")
+import bisect, glob
+def _sig():
+    out = []
+    for f in [os.path.join(GUARD_DIR, n) for n in GUARD_LISTS] + sorted(glob.glob(HOLDER_DIR + "/*.txt")):
+        try: st = os.stat(f); out.append((f, st.st_mtime_ns, st.st_size))
+        except OSError: out.append((f, None, None))
+    return tuple(out)
+def _held_paths():
+    """-> (set of held paths incl. their realpaths, [why a guard list is unusable]).  FAIL CLOSED: a guard list that is missing, unreadable (a directory,
+    permissions) or without one path line is an entry in the second value, and rm() then refuses EVERY path until the list is back."""
+    out, bad = set(), []
+    for f in GUARD_LISTS:
+        n = 0
+        try:
+            for line in open(os.path.join(GUARD_DIR, f), errors="replace"):
+                line = line.strip()
+                if line.startswith("/"): out.add(os.path.realpath(line)); out.add(line); n += 1
+        except OSError as e: bad.append(f"{f} unreadable: {e.strerror or e}")
+        else:
+            if not n: bad.append(f"{f} holds no path line")
+    for f in sorted(glob.glob(HOLDER_DIR + "/*.txt")):
+        try:
+            for line in open(f, errors="replace"):
+                line = line.split("\t")[0].strip()
+                if line.startswith("/"): out.add(os.path.realpath(line)); out.add(line)
+        except OSError as e: bad.append(f"{os.path.basename(f)} unreadable: {e.strerror or e}")
+    for line in A.get("inputs", []):
+        if str(line).startswith("/"): out.add(os.path.realpath(line)); out.add(str(line))
+    return out, bad
+_SIG = _sig(); HELD, HELD_BAD = _held_paths(); HELD_SORTED = sorted(HELD)
+def _fresh():
+    """the lists are read again when one of them changed (a job queued after the run started is held too)"""
+    global _SIG, HELD, HELD_BAD, HELD_SORTED
+    g = _sig()
+    if g != _SIG:
+        _SIG = g; HELD, HELD_BAD = _held_paths(); HELD_SORTED = sorted(HELD)
+def held(p):
+    _fresh()
+    if HELD_BAD: return "ot-delete guard list not usable: " + "; ".join(HELD_BAD)
+    rp = os.path.realpath(p)
+    for q in (rp, p):
+        if os.path.isdir(q):
+            if os.path.exists(q + "/KEEP-TREE"): return "KEEP-TREE in " + q
+            r = subprocess.run(["find", q, "-xdev", "-maxdepth", "8", "-name", "KEEP-TREE", "-print", "-quit"], capture_output=True, text=True)
+            if r.stdout.strip(): return "KEEP-TREE " + r.stdout.strip()
+    if os.path.basename(rp) in ("rt", "rt-data") or os.path.basename(os.path.dirname(rp)) in ("rt", "rt-data"):
+        return "rt snapshot: pins are read and pruned by ot-tools-sync only"      # COORD 12-22: UMBRELLA removed rt/45da5b9c4773 under a running KV-WIDE kit
+    a = rp
+    while a not in ("/", ""):                 # a KEEP-TREE in an ancestor holds everything below it; so does a held ancestor
+        if os.path.exists(a + "/KEEP-TREE"): return "KEEP-TREE in ancestor " + a
+        if a in HELD: return "input of a live/queued job: " + a
+        a = os.path.dirname(a)
+    for q in {rp, p}:                         # a held path below this one
+        k = bisect.bisect_left(HELD_SORTED, q.rstrip("/") + "/")
+        if k < len(HELD_SORTED) and HELD_SORTED[k].startswith(q.rstrip("/") + "/"): return "input of a live/queued job: " + HELD_SORTED[k]
+    return ""
+def say(msg):
+    try:
+        sys.stdout.write(msg + "\n"); sys.stdout.flush()
+    except (BrokenPipeError, OSError, ValueError):
+        os._exit(75)                          # the ssh client is gone: stop before the next deletion
 def rm(p, isdir):
-    if DRY: return
+    """-> True when p was deleted (a dry run: would be), False when it is HELD.  A dry run prints the HELD lines too: it shows what the real run holds."""
+    why = held(p)
+    if why:
+        say(f"HELD not deleted: {p} ({why})"); return False
+    if DRY: return True
+    say(f"DELETE-START {p}")                  # before, so a cut ssh stops here and the log names what was going
+    try:
+        with open(os.path.expanduser("~/.local/state/ot-reaper-host-delete.log"), "a") as lg: lg.write(f"{time.strftime('%F %T')} DELETE-START {p}\n")
+    except OSError: pass
     try:
         shutil.rmtree(p) if isdir else os.unlink(p)
     except FileNotFoundError: pass
     except OSError:
-        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", p], capture_output=True)
+        subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", "--", p], capture_output=True)
+    return True
 def tree(p):
     t = 0
     for r, ds, fs in os.walk(p):
@@ -108,7 +239,8 @@ def strip(d):
     freed = 0
     for e in os.scandir(d):
         if e.is_dir(follow_symlinks=False) and SRC_RE.match(e.name):
-            freed += tree(e.path); rm(e.path, True)
+            f = tree(e.path)
+            if rm(e.path, True): freed += f
     for r, ds, fs in os.walk(d, topdown=False):
         rel = os.path.relpath(r, d)
         if rel == "record" or rel.startswith("record/"): continue
@@ -118,7 +250,7 @@ def strip(d):
             except OSError: continue
             if f == ".keep": continue
             if stat.S_ISREG(st.st_mode) and x in KEEP_EXT and st.st_size <= KEEP_MAX.get(x, KEEP_DEF): continue
-            freed += st.st_blocks * 512; rm(p, False)
+            if rm(p, False): freed += st.st_blocks * 512
         if not DRY and r != d:
             try: os.rmdir(r)
             except OSError: pass
@@ -155,8 +287,8 @@ for root, never in A["hand"]:
                 old = e.is_file(follow_symlinks=False) and NOW - e.stat(follow_symlinks=False).st_mtime > A["hand_idle_h"] * 3600
                 if old and not live(e.path):
                     f = blocks(e.path)
-                    if not DRY: os.unlink(e.path)
-                    tot += f; print(f"HAND {e.path} {f/1e9:.2f} GB (gate archive idle > {A['hand_idle_h']} h)")
+                    if rm(e.path, False):                  # the same guards as every other deletion (guard lists, KEEP-TREE, DELETE-START, HELD in a dry run)
+                        tot += f; print(f"HAND {e.path} {f/1e9:.2f} GB (gate archive idle > {A['hand_idle_h']} h)")
             except OSError:
                 pass
             continue
@@ -167,7 +299,9 @@ for root, never in A["hand"]:
             continue
         r = subprocess.run(["find", d, "-xdev", "-newermt", f"-{A['hand_idle_h']} hours", "-print", "-quit"], capture_output=True, text=True)
         if r.returncode or r.stdout.strip(): continue
-        f = tree(d); rm(d, True); tot += f
+        f = tree(d)
+        if not rm(d, True): continue
+        tot += f
         print(f"HAND {d} {f/1e9:.2f} GB (no process, no .keep, idle > {A['hand_idle_h']} h)")
 BULK = re.compile(r"\.(odb|def|spef|v|v\.gz|gds|gds\.gz|sv|vcd|fst|o|a|gch)$")
 GATE_KEEP = (".png", ".json", ".log", ".rpt")
@@ -246,13 +380,18 @@ for root, never in A["hand"] if A.get("umbrella_gb") else []:
                 if not ok:
                     print(f"SKIP {c}: git worktree {why}"); continue
                 f = tree(c)
+                why = held(c)
+                if why:
+                    say(f"HELD not deleted: {c} ({why})"); continue
                 if not DRY:
                     rr = subprocess.run(["git", "-C", c, "worktree", "remove", "--force", c], capture_output=True, text=True, timeout=1800)
                     if rr.returncode:
                         print(f"SKIP {c}: git worktree remove failed {rr.stderr.strip()[-200:]}"); continue
                 tot += f; print(f"UMBRELLA {c} {f/1e9:.2f} GB (clean git worktree, idle > {A['hand_idle_h']} h)")
                 continue
-            f = tree(c); rm(c, True); tot += f
+            f = tree(c)
+            if not rm(c, True): continue
+            tot += f
             print(f"UMBRELLA {c} {f/1e9:.2f} GB (child of a > {A['umbrella_gb']} GB dir; no process, no .keep, idle > {A['hand_idle_h']} h)")
 F1 = free()
 print("DF " + "; ".join(f"{F1[k][0]} {F0[k][1]/1e9:.0f} -> {F1[k][1]/1e9:.0f} GB free" for k in F1))
@@ -622,8 +761,12 @@ def main():
     except OSError: return
     jobs, roots = table()
     if jobs is None: log("SKIP: a job record was unreadable (mid-write)"); return
+    bad = []
+    GUARD_INPUTS = guard_inputs(bad)
+    if bad:
+        skip_alert("SKIP: nothing is reaped, the ot-delete guard list is not usable here: " + "; ".join(bad)); return
     def one(h):
-        arg = dict(refs=REFS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
+        arg = dict(refs=REFS, inputs=GUARD_INPUTS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
                    hand=[] if "--no-hand" in sys.argv else [(r, HAND_NEVER) for r in HAND_ROOTS],
                    gate_roots=GATE_ROOTS, gate_idle_h=GATE_IDLE_H, mentions=MENTIONS,
                    umbrella_gb=0 if "--no-umbrella" in sys.argv else UMBRELLA_GB)

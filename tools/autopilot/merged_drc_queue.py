@@ -197,7 +197,19 @@ def exports(export=EXPORT):
             raw = (d / "signoff.json").read_bytes()
             rec = json.loads(raw)
         except (OSError, ValueError):
-            continue
+            # a STREAMED unit (ARCHIVED-STREAM, empty rtx_db, no local copy): the dir is <EXPORT>/<die>/<unit>, its signoff.json is read on the archive
+            parts = (row.get("db") or "").split("/")
+            if row.get("status") != "ARCHIVED-STREAM" or not ARCHIVE or len(parts) < 3:
+                continue
+            d = Path(export) / parts[-3] / parts[-2]
+            rel = os.path.relpath(str(d / "signoff.json"), str(export))
+            try:
+                if rel not in archived():
+                    continue
+                raw = subprocess.run(archive_cmd("cat %s/%s" % (shlex.quote(ARCHIVE.partition(":")[2]), shlex.quote(rel))), capture_output=True, timeout=300, check=True).stdout
+                rec = json.loads(raw)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                continue
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+?)(?:signoff\.json)?(?:\s|$)", row.get("src") or "")
         out.append(dict(die=row["die"], element=row["element"], odb_sha=row["sha256"], record=row.get("record") or "",
                         signoff_sha=hashlib.sha256(raw).hexdigest(),     # older index rows leave record empty

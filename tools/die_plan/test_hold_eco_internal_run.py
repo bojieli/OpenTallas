@@ -470,3 +470,119 @@ def test_the_insert_run_goes_through_insert_cmd():
     src = SRC
     assert 'ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image), out / "ins" / "drv.log")' in src
     assert src.count('"-exit", "/out/drv.tcl"') == 1                                      # the only place that builds the insert command
+
+
+# ---- S81-COL-STAGE2 12-22: the released-net second route pass ------------------------------------------------------------------
+RPT = """violation type: Short
+\tsrcs: net:_22190_ net:clktrim_124_drv_n
+\tbbox = (452.9110, 616.0500) - (452.9480, 616.0680) on Layer M2
+violation type: Short
+\tsrcs: net:clknet_leaf_18_clk_t74_regs net:u_bound.u_y.r\\[0\\]\\[254\\]
+\tbbox = (735.8710, 617.6340) - (735.9350, 617.6520) on Layer M2
+violation type: Short
+\tsrcs: net:u_bound.u_y.r\\[0\\]\\[4\\] net:clktrim_13_drv_n
+\tbbox = (736.1950, 617.5620) - (736.2320, 617.5800) on Layer M2
+violation type: Short
+\tsrcs: net:clktrim_1_drv_n net:clktrim_2_drv_n
+\tbbox = (1.0, 1.0) - (1.1, 1.1) on Layer M2
+violation type: Short
+\tsrcs: net:data_a net:data_b
+\tbbox = (2.0, 2.0) - (2.1, 2.1) on Layer M2
+violation type: Metal Spacing
+\tsrcs: inst:u_x net:clktrim_7_drv_n net:data_c
+\tbbox = (3.0, 3.0) - (3.1, 3.1) on Layer M3
+violation type: Short
+\tsrcs: net:u_bound.rst_rl_233 net:clktrim_9_drv_n
+\tbbox = (4.0, 4.0) - (4.1, 4.1) on Layer M2
+"""
+SEL = ["clktrim_124_drv_n", "clktrim_13_drv_n", "clktrim_1_drv_n", "clktrim_2_drv_n", "clktrim_7_drv_n", "clktrim_9_drv_n"]
+
+
+def test_release_candidates_are_the_frozen_side_of_selected_vs_frozen_markers_only():
+    got = H.release_candidates(RPT, SEL)
+    # kept: the two data nets next to a trim net.  not: the clock net, the reset net, sel-sel, frozen-frozen, the marker with a cell pin
+    assert got == ["_22190_", "u_bound.u_y.r[0][4]"]
+
+
+def test_release_candidates_honour_the_cap_and_sort():
+    rpt = "".join("violation type: Short\n\tsrcs: net:d%03d net:t\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" % i for i in range(300))
+    got = H.release_candidates(rpt, ["t"], cap=200)
+    assert len(got) == 200 and got == sorted(got)
+
+
+def test_release_extra_nets_escapes_bus_brackets_for_tcl():
+    assert H.release_extra_nets(["a[1]", "b"]) == "{a\\[1\\]} {b}"
+
+
+def test_relchk_ok_keeps_only_accepted_nets():
+    assert H.relchk_ok("noise\nRELCHK a OK \nRELCHK b DROP direct:x/RESETN(+0)\nRELCHK c OK \n") == ["a", "c"]
+
+
+def test_release_env_moves_the_route_to_pass2_and_drops_the_first_passes_resume():
+    env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/c.tsv", "-e", "OT_HEI_OUT=/out/route", "-e", "OT_ECO_DRT_MAX_ITER=16",
+           "-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_GRT_IN=/resume/hei_grt.odb", "-v", "/x:/resume:ro"]
+    got = H.release_env(env, ["a[1]"])
+    assert "OT_HEI_FREEZE_UNRELATED=1" in got and "OT_HEI_GRT_IN=/resume/hei_grt.odb" not in got and "/x:/resume:ro" not in got
+    assert got.count("OT_ECO_DRT_MAX_ITER=12") == 1 and "OT_ECO_DRT_MAX_ITER=16" not in got
+    assert "OT_HEI_IN=/out/pass2/in.odb" in got and "OT_HEI_OUT=/out/pass2/route" in got and "OT_HEI_EXTRA_NETS={a\\[1\\]}" in got
+
+
+def _fake_ins(tmp_path, rpt=RPT):
+    ins = tmp_path / "ins"
+    (ins / "route").mkdir(parents=True)
+    (ins / "route" / "hei_drc.rpt").write_text(rpt)
+    (ins / "route" / "selected_nets.txt").write_text("\n".join(SEL) + "\n")
+    (ins / "route" / "hei_routed.odb").write_text("pass1")
+    return ins
+
+
+def _runner(ins, pass2_markers, ok=("_22190_",)):
+    calls = []
+
+    def run(cmd, log):
+        calls.append((cmd, log))
+        if "/ro/release_check.tcl" in cmd:
+            Path(log).write_text("".join("RELCHK %s OK \n" % n for n in ok) + "RELCHK u_bound.u_y.r[0][4] DROP port\n")
+        else:
+            r2 = ins / "pass2" / "route"
+            r2.mkdir(parents=True, exist_ok=True)
+            (r2 / "hei_routed.odb").write_text("pass2")
+            (r2 / "hei_drc.rpt").write_text("".join("violation type: Short\n\tsrcs: net:a net:b\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" for _ in range(pass2_markers)))
+            Path(log).write_text("OT_HEI_ROUTE_DONE nets 3\n")
+        return 0
+    return run, calls
+
+
+def test_release_pass_routes_only_the_database_checked_nets_and_adopts_a_better_result(tmp_path):
+    ins = _fake_ins(tmp_path)
+    run, calls = _runner(ins, 0)
+    rec = H.release_pass(ins, ["docker", "run"], ["-e", "OT_HEI_IN=/out/ins.odb"], Path("/ro"), Path("/kit"), "img", "openroad", run,
+                         copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert rec["released"] == 1 and rec["dropped"] == 1 and rec["markers_pass1"] == 7 and rec["markers_pass2"] == 0 and rec["adopted"]
+    route_cmd = calls[1][0]
+    assert "OT_HEI_EXTRA_NETS={_22190_}" in route_cmd and "OT_ECO_DRT_MAX_ITER=12" in route_cmd and "OT_HEI_IN=/out/pass2/in.odb" in route_cmd
+    assert (ins / "route" / "hei_routed.odb").read_text() == "pass2" and (ins / "route_pass1" / "hei_routed.odb").read_text() == "pass1"
+    assert (ins / "pass2" / "in.odb").read_text() == "pass1"
+
+
+def test_release_pass_keeps_the_first_result_when_the_second_is_not_better(tmp_path):
+    ins = _fake_ins(tmp_path)
+    run, _ = _runner(ins, 7)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert "adopted" not in rec and (ins / "route" / "hei_routed.odb").read_text() == "pass1"
+
+
+def test_release_pass_does_nothing_without_markers_or_without_an_accepted_net(tmp_path):
+    ins = _fake_ins(tmp_path, rpt="")
+    run, calls = _runner(ins, 0)
+    assert H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run)["skipped"] == "no DRC markers" and not calls
+    ins2 = _fake_ins(tmp_path / "b")
+    run2, calls2 = _runner(ins2, 0, ok=())
+    rec = H.release_pass(ins2, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run2)
+    assert "skipped" in rec and len(calls2) == 1          # only the database check ran, no second route
+
+
+def test_main_runs_the_release_pass_after_the_frozen_route_only():
+    """the route step calls release_pass only when --release-pass and the freeze are on, and before the obstruction check"""
+    i = SRC.index("if a.release_pass and freeze_unrelated_on(a.freeze_unrelated):")
+    assert i < SRC.index('obs_in, obs_out = obstructions(out / "in", "6_final.odb")', i - 200)

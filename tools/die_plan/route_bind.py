@@ -289,6 +289,14 @@ def evidence_count(directory, ev):
 
 
 EXEMPT_RULE = "route_bind.exempt M1/M2 Metal Spacing clock/NDR, measured gap >= default spacing"
+# HEAD-REBUILD 12-22 (hd_spn): the same class above M2 is exempt only where the measured gap meets ALL default rules of the layer
+EXEMPT_RULE_ANY = ("route_bind.exempt Metal Spacing clock/NDR on any metal layer, measured gap >= the layer's default rules "
+                   "(spacing, corner spacing, end-of-line end-to-end), signal against supply included")
+
+
+def exempt_rule_of(markers):
+    """the exempt_rule text a receipt must carry: the old M1/M2 text when every exempt marker is on M1/M2, else the any-layer text"""
+    return EXEMPT_RULE_ANY if any((G.parse_marker(m) or {}).get("layer") not in ("M1", "M2") for m in markers) else EXEMPT_RULE
 
 
 EXEMPT_KEYS = ("markers_total", "markers_exempt", "exempt_nets", "exempt_first", "exempt_rule", "measured", "special_nets")
@@ -324,14 +332,14 @@ def exempt_fault(e, text):
         # Receipt JSON is untrusted. Check types before exempt() evaluates truth and ordering.
         if "inst_on_net" in d and type(d["inst_on_net"]) is not bool:
             return "inst_on_net must be a boolean"
-        for field in ("gap", "spacing"):
+        for field in ("gap", "spacing", "rule_min"):
             if field in d:
                 v = d[field]
                 if type(v) not in (int, float) or v < 0 or (isinstance(v, float) and not math.isfinite(v)):
                     return "%s must be a finite nonnegative measurement" % field
         meas[d["marker"]] = {k: v for k, v in d.items() if k != "marker"}
     found = PED.drc_markers(text)
-    derived = {m for m in found if exempt(m, meas.get(m), set(sp))}
+    derived = {m for m in found if exempt(m, meas.get(m), set(sp), any_layer=True)}
     if set(meas) != derived:
         return "re-derived from the report, exempt() passes %d marker(s) and the receipt lists %d (%s)" % (
             len(derived), len(meas), "swapped, forged or missing measurement / net" if derived != set(meas) else "")
@@ -344,8 +352,9 @@ def exempt_fault(e, text):
         return "exempt_nets %r is not the nets of the re-derived exempt markers %r" % (e.get("exempt_nets"), nets)
     if e.get("exempt_first") != sorted(m for m in derived for _ in range(found[m]))[:20]:
         return "exempt_first is not the first re-derived exempt markers"
-    if e.get("exempt_rule") != EXEMPT_RULE:
-        return "exempt_rule is not %r" % EXEMPT_RULE
+    want = exempt_rule_of(derived)
+    if e.get("exempt_rule") != want:
+        return "exempt_rule is not %r" % want
     return None
 
 
@@ -507,7 +516,7 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
         extra.update(markers_total=total, markers_exempt=len(free),
                      exempt_nets=sorted({n for m in free for k, n in G.parse_marker(m)["srcs"] if k == "net"}),
                      exempt_first=sorted(free)[:20], measured=exempt_info["measured"], special_nets=exempt_info["special_nets"],
-                     exempt_rule=EXEMPT_RULE)
+                     exempt_rule=exempt_rule_of(free))
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=total - len(free), antenna=antenna, tool=tool,
                                         how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=total,
@@ -789,14 +798,22 @@ def hidden_metal(d):
     return ""
 
 
-def exempt(marker, info, special):
+def exempt(marker, info, special, any_layer=False):
     """the iteration-0 exemption: a re-check artefact seen on router-clean, never-edited builds is an M1/M2 Metal Spacing marker at the
     stacked access of a clock or non-default-rule net.  Exempt only when the database's own attributes make a source net such a net
     (special: sigType CLOCK or a non-default rule), an instance source is on that net, AND the measured geometry (route_geom.measure,
     info) shows no violation: two sources apart by at least the layer's default spacing, or (one source) no gap in that net's own
-    metal at the box narrower than it"""
+    metal at the box narrower than it.
+    any_layer (route_bind check, HEAD-REBUILD 12-22, hd_spn): the same class on a layer ABOVE M2 is exempt only for a TWO-source marker
+    (the other source may be a supply net: the check covers signal against PG too) whose measured gap reaches ALL the default rules of
+    that layer, info["rule_min"] = the largest of its spacing, corner spacing and end-of-line end-to-end spacing from the tech LEF
+    (route_geom.tech): a stricter NDR/clock routing rule that the router's own check applies is the only reason such a marker exists;
+    no rule_min, no gap or a gap below it = a violation."""
     m = G.parse_marker(marker)
-    if not m or m["type"] != "Metal Spacing" or m["layer"] not in ("M1", "M2"):
+    if not m or m["type"] != "Metal Spacing":
+        return False
+    high = m["layer"] not in ("M1", "M2")
+    if high and not (any_layer and re.fullmatch(r"M[3-9]|M1[0-3]", m["layer"] or "")):
         return False
     if not any(k == "net" and n in special for k, n in m["srcs"]):
         return False
@@ -804,6 +821,10 @@ def exempt(marker, info, special):
         return False
     if any(k == "inst" for k, _ in m["srcs"]) and not info.get("inst_on_net"):
         return False
+    if high:
+        rm, gap, sp = info.get("rule_min"), info.get("gap"), info.get("spacing")
+        num = lambda v: type(v) in (int, float) and math.isfinite(v)  # noqa: E731 - bool is not a measurement
+        return (len(m["srcs"]) == 2 and num(rm) and num(gap) and num(sp) and gap > 0 and sp > 0 and gap >= max(sp, rm))
     if len(m["srcs"]) == 1:
         return info.get("notch_clear") is True
     gap = info.get("gap")
@@ -828,7 +849,7 @@ def iter0(s, odb, odb_sha):
         used = re.findall(r"^OT_TOP_LAYER (M\d+)\s*$", log, re.M)
         special = {G.plain(x) for x in (s.work / "ndr.txt").read_text().split()}
         found = list(PED.drc_markers(rpt.read_text(errors="replace")).elements())
-        ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=0), special)})
+        ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=1, rule_min=0), special, any_layer=True)})
         d = s.digest(odb, after, odb_sha, opens="always", tag="iter0_digest", metal=True, markers=ask)
         gaps = d.pop("gaps", None) or {}
         free = [m for m in found if exempt(m, gaps.get(m), special)]
@@ -954,15 +975,15 @@ def check_exemption(s, odb, rpt, work):
     found = list(PED.drc_markers(Path(rpt).read_text(errors="replace")).elements())
     nets = Path(work) / "ndr.txt"
     special = {G.plain(x) for x in nets.read_text().split()} if nets.is_file() else set()
-    ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=0), special)})
+    ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=1, rule_min=0), special, any_layer=True)})
     gaps = {}
     if ask:
         try:
             gaps = s.digest(odb, odb, sha256(odb), tag="check_gaps", metal=True, markers=ask).get("gaps") or {}
         except Exception:  # noqa: BLE001 - no measurement: every marker counts
             gaps = {}
-    free = [m for m in found if exempt(m, gaps.get(m), special)]
-    left = [m for m in found if not exempt(m, gaps.get(m), special)]
+    free = [m for m in found if exempt(m, gaps.get(m), special, any_layer=True)]
+    left = [m for m in found if not exempt(m, gaps.get(m), special, any_layer=True)]
     named = {n for m in found for k, n in (G.parse_marker(m) or {"srcs": []})["srcs"] if k == "net" and n in special}
     return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(set(free))],
                 special_nets=sorted(named))
@@ -1057,7 +1078,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     how = ("router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); "
            "count = its DRC report")
     if ex["free"]:
-        how += "; %d of %d markers clock/NDR M1/M2 exempt (measured)" % (len(ex["free"]), ex["total"])
+        how += "; %d of %d markers clock/NDR %sexempt (measured)" % (
+            len(ex["free"]), ex["total"], "M1/M2 " if exempt_rule_of(ex["free"]) == EXEMPT_RULE else "")
     work_box = None
     if tried:
         work_box = dict(size=box, offset=0, step=BOX_STEP % box, reason="DRT-1231", tried=tried)

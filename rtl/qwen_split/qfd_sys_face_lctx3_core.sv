@@ -109,6 +109,7 @@ module qfd_sys_face_lctx3_core #(
     parameter ROM_INSTANCE = "sys_face_cfg",
     parameter integer ROPE = 0,                // tagged eight-word RoPE row follows the embedding
     parameter integer MU_HEAD = 0,             // 1: filler head contexts (tt_native_pos[17:16] != 0) not checked here
+    parameter integer DQ_COPIES = 0,           // QC-PIPE-RTL 12-22: 1 = same-D keep copies of dq_idx for the program-row writers (0 cycles); 0 = unchanged netlist
     // DIE-QC-59Q: u_cseq landing pad (edges), byte k: 0 cfg_tx_we 1 cfg_rx_we 2 cfg_addr 3 cfg_data 4 cal_start
     // 5 cal_seg 6 cal_start_rx 7 cal_seg_rx (QC die as built: the tuple lands on D7; see qfd_sysface_cseq_single)
     parameter [8*8-1:0] CTL_PAD = {8'd0, 8'd1, 8'd1, 8'd2, 8'd2, 8'd3, 8'd3, 8'd2},
@@ -249,6 +250,21 @@ module qfd_sys_face_lctx3_core #(
     reg         boot_done;
     reg         iss_boot, iss_prog, rd_boot, rd_prog, dq_boot, dq_prog;
     reg  [10:0] iss_idx, rd_idx, dq_idx, pidx;
+    // DQ_COPIES: dq_idx fans out to the 143 program-row writer flops (tt_pw_a / dh_prog_a) spread over 360 um (SIGN-QC-REST glue: 25
+    // repeaters, -499 ps).  The copies take exactly the D and reset of dq_idx (a pure register replica, never merged: keep), one per
+    // reader group: compare, TT program-word writer, DH program writer.  Cycle-exact with dq_idx.
+    wire [10:0] dq_cmp, dq_ttw, dq_dhw;
+    if (DQ_COPIES != 0) begin : g_dqc
+        (* keep="true", dont_touch="true" *) reg [10:0] c_cmp;
+        (* keep="true", dont_touch="true" *) reg [10:0] c_ttw;
+        (* keep="true", dont_touch="true" *) reg [10:0] c_dhw;
+        always @(posedge ck or negedge rst_boot)
+            if (!rst_boot) begin c_cmp <= 11'd0; c_ttw <= 11'd0; c_dhw <= 11'd0; end
+            else begin c_cmp <= rd_idx; c_ttw <= rd_idx; c_dhw <= rd_idx; end
+        assign dq_cmp = c_cmp; assign dq_ttw = c_ttw; assign dq_dhw = c_dhw;
+    end else begin : g_dq0
+        assign dq_cmp = dq_idx; assign dq_ttw = dq_idx; assign dq_dhw = dq_idx;
+    end
     reg         boot_iss_last;                 // boot row 0x7ff (ROM row 4095) has been issued: nothing left to stream
     reg  [71:0] rom_qr;                        // ROM output register (no reset / enable: the macro output is its only D)
     always @(posedge ck) rom_qr <= rom_q;
@@ -417,11 +433,11 @@ module qfd_sys_face_lctx3_core #(
         end else begin
             `QFD_SF_TTPW[74] <= 1'b0; `QFD_SF_DHP[142] <= 1'b0; `QFD_SF_DHP[74] <= 1'b0;
             if (dq_prog) begin
-                if (dq_idx < PW_ROWS[10:0]) begin
-                    `QFD_SF_TTPW <= {1'b1, dq_idx[9:0], rom_qr[63:0]};
-                    `QFD_SF_DHP[74] <= 1'b1; `QFD_SF_DHP[73:64] <= dq_idx[9:0]; `QFD_SF_DHP[63:0] <= rom_qr[63:0];
+                if (dq_cmp < PW_ROWS[10:0]) begin
+                    `QFD_SF_TTPW <= {1'b1, dq_ttw[9:0], rom_qr[63:0]};
+                    `QFD_SF_DHP[74] <= 1'b1; `QFD_SF_DHP[73:64] <= dq_dhw[9:0]; `QFD_SF_DHP[63:0] <= rom_qr[63:0];
                 end else begin
-                    `QFD_SF_DHP[142] <= 1'b1; `QFD_SF_DHP[141:139] <= dq_idx[2:0]; `QFD_SF_DHP[138:75] <= rom_qr[63:0];
+                    `QFD_SF_DHP[142] <= 1'b1; `QFD_SF_DHP[141:139] <= dq_dhw[2:0]; `QFD_SF_DHP[138:75] <= rom_qr[63:0];
                 end
             end
         end

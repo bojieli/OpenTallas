@@ -108,3 +108,68 @@ def test_chain_uses_the_die_frame_unless_caller_supplies_a_plan(tmp_path):
     assert explicit.count("--frame-plan") == 1 and "--frame-plan other.json" in explicit
     implicit = _fall_plan_args(tmp_path / "implicit", "--sta-plan character.json")
     assert "--frame-plan" not in implicit and "--sta-plan character.json" in implicit
+
+
+# ---- STA_CA verdict file (DIE-HEAD 12-22): PASS / FAIL / NOT_PROVEN, never a silent skip ------------------------------------------
+import json
+
+
+def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None):
+    t = tmp_path / "die_plan"; (tmp_path / "s81_head").mkdir(); t.mkdir()
+    for n, d, rc in (("landed_phase_ocv.py", tmp_path / "s81_head", ocv_rc), ("count_align_plan.py", t, 0), ("count_align_bind.py", t, 0),
+                     ("die_sta_related.py", t, None)):
+        body = "import sys, pathlib\n"
+        if n == "landed_phase_ocv.py": body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
+        if n in ("count_align_plan.py", "count_align_bind.py"): body += "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('{}')\n"
+        body += f"sys.exit({rc})\n" if rc is not None else f"sys.exit({ca_rc} if '--count-align' in sys.argv else 0)\n"
+        (d / n).write_text(body)
+    (tmp_path / "plan.json").write_text("{\"p\":1}")
+    env = dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0"); env.pop("CA_ALLOW_NOT_PROVEN", None)
+    if allow: env["CA_ALLOW_NOT_PROVEN"] = allow
+    r = subprocess.run(["bash", str(SH), str(tmp_path / "proof"), str(tmp_path / "plan.json"), str(tmp_path / "out")], capture_output=True, text=True, env=env)
+    return r, json.loads((tmp_path / "out" / "sta_ca.verdict.json").read_text()), (tmp_path / "out" / "CHAIN.log").read_text()
+
+
+def test_verdict_pass_carries_rcs_and_shas(tmp_path):
+    r, v, log = _run_ca(tmp_path)
+    assert r.returncode == 0 and v["verdict"] == "PASS" and "STA_CA_VERDICT PASS" in log
+    assert v["step_rc"]["sta_ca"] == "0" and v["sha256"]["plan"] and v["sha256"]["bind"] and v["sha256"]["count_align_plan"]
+
+
+def test_verdict_planted_failure_is_fail(tmp_path):
+    r, v, log = _run_ca(tmp_path, ca_rc=37)
+    assert r.returncode == 37 and v["verdict"] == "FAIL" and v["step_rc"]["sta_ca"] == "37"
+
+
+def test_verdict_planted_skipped_step_is_not_proven_own_exit_code(tmp_path):
+    r, v, log = _run_ca(tmp_path, ocv_rc=5)
+    assert "STA_CA SKIPPED" in log
+    assert v["verdict"] == "NOT_PROVEN" and v["step_rc"]["sta_ca"] == "NA" and v["step_rc"]["landed_phase_ocv"] == "5"
+    assert r.returncode == 3
+
+
+def test_not_proven_may_continue_only_by_explicit_switch_and_stays_not_proven(tmp_path):
+    r, v, log = _run_ca(tmp_path, ocv_rc=5, allow="1")
+    assert r.returncode == 0 and v["verdict"] == "NOT_PROVEN" and v["allow_not_proven"] is True
+    assert "continues by explicit CA_ALLOW_NOT_PROVEN=1" in log
+    r2, v2, _ = _run_ca(tmp_path / "x", ocv_rc=5, allow="0") if (tmp_path / "x").mkdir() is None else (None, None, None)
+    assert r2.returncode == 3 and v2["verdict"] == "NOT_PROVEN"
+
+
+def test_chain_step_without_proof_is_not_proven_and_writes_the_run_copy(tmp_path):
+    (tmp_path / "plan.json").write_text("{}")
+    run = tmp_path / "run"; run.mkdir()
+    r = subprocess.run(["bash", str(HERE / "chain_sta_ca.sh"), str(run), str(tmp_path / "plan.json")], capture_output=True, text=True)
+    v = json.loads((run / "STA_CA.verdict.json").read_text())
+    assert r.returncode == 3 and v["verdict"] == "NOT_PROVEN" and "no proof dir" in v["reason"]
+
+
+def test_chain_step_runs_the_ca_chain_and_ignores_a_caller_allow_switch(tmp_path):
+    """the chain step never inherits CA_ALLOW_NOT_PROVEN: a skipped CA step is NOT_PROVEN with exit 3 there"""
+    t = tmp_path / "die_plan"; t.mkdir(); (tmp_path / "s81_head").mkdir()
+    (tmp_path / "s81_head" / "landed_phase_ocv.py").write_text("import sys\nsys.exit(5)\n")
+    for n in ("count_align_plan.py", "count_align_bind.py", "die_sta_related.py"): (t / n).write_text("import sys\nsys.exit(0)\n")
+    run = tmp_path / "run"; (run / "proof").mkdir(parents=True); (tmp_path / "plan.json").write_text("{}")
+    r = subprocess.run(["bash", str(HERE / "chain_sta_ca.sh"), str(run), str(tmp_path / "plan.json")], capture_output=True, text=True,
+                       env=dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0", CA_ALLOW_NOT_PROVEN="1"))
+    assert r.returncode == 3 and json.loads((run / "STA_CA.verdict.json").read_text())["verdict"] == "NOT_PROVEN"

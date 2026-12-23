@@ -1643,6 +1643,13 @@
      "landing_control_status_copy": {
       "type": "boolean"
      },
+     "landing_ring_slot_capture": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "uniqueItems": true
+     },
      "landing_status_reg": {
       "type": "boolean"
      },
@@ -1717,6 +1724,64 @@
         "existing_port": {
          "type": "string",
          "minLength": 1
+        },
+        "counted_db": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "odb_sha256",
+          "db_port",
+          "db_instance",
+          "relay_cell",
+          "cell_xy_um",
+          "chain",
+          "chain_end",
+          "distance_um"
+         ],
+         "properties": {
+          "odb_sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "db_port": {
+           "type": "string",
+           "minLength": 1
+          },
+          "db_instance": {
+           "type": "string",
+           "minLength": 1
+          },
+          "relay_cell": {
+           "type": "string"
+          },
+          "cell_xy_um": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "chain_end": {
+           "type": "string"
+          },
+          "chain": {
+           "type": "array",
+           "minItems": 1,
+           "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "distance_um": {
+           "type": "number",
+           "minimum": 0
+          }
+         }
         }
        }
       }

@@ -2061,6 +2061,25 @@ def _push_out(x, y, rects, W, H, margin=0.54):
     return x, y
 
 
+LOCAL_TAP_CLEAR_UM = 5.4   # reset_tree.CLEAR_UM (4.32) + one 1.08 um site: the clearance the reset check (consumer_taps -> blockages) demands of a local reset tap
+
+
+def clear_moved_local_taps(old, new, rects, W, H, clear=LOCAL_TAP_CLEAR_UM):
+    """KV-HGI-WIDE 12-22: a local reset tap that the free map MOVED out of a core was parked 0.54 um off the face (_push_out), but the reset check
+    (reset_tree.consumer_taps: blockages grown by CLEAR_UM 4.32, + one site) refuses anything nearer than `clear`: 'local reset tap [1076.22, 120.96] is
+    blocked' for every widening of kv3_hgi_v8.  Move such a tap out to `clear` instead.  A tap the map did not move is left alone (output unchanged
+    where nothing collides).  Returns the new list."""
+    grown = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in rects]
+    out = []
+    for po, pn in zip(old, new):
+        if list(po) == list(pn) or not _xy(pn):
+            out.append(pn)
+            continue
+        x, y = _push_out(float(pn[0]), float(pn[1]), grown, W, H, margin=0.01)
+        out.append([round(x, 4), round(y, 4)] + list(pn[2:]))
+    return out + list(new[len(out):])
+
+
 def make_free_map(R0, R1, WH0, WH1):
     """f(x, y) -> new (x, y) for an off-core point: x by the x edges of the cores in its y band, y likewise."""
     kx = [(r0[1], r0[3], r0[0], r1[0]) for r0, r1 in zip(R0, R1)] + [(r0[1], r0[3], r0[2], r1[2]) for r0, r1 in zip(R0, R1)]
@@ -2142,6 +2161,9 @@ def free_remap(t0, tnew, M, WH0, WH1, cfg, repo):
         if k in CP.SKIP_KEYS or k in SIZE_KEYS or k not in t0:
             continue
         tnew[k] = _remap_walk(t0[k], tnew[k], f, R0, k)
+    lt0, lt1 = (t0.get("reset") or {}).get("local_taps_um"), (tnew.get("reset") or {}).get("local_taps_um")
+    if lt0 and lt1 and len(lt0) == len(lt1):
+        tnew["reset"]["local_taps_um"] = clear_moved_local_taps(lt0, lt1, R1, WH1[0], WH1[1])
     ck = tnew.get("clock") or {}
     bf = ck.get("sink_bins_file")
     if bf and cfg.get("_bins_dir"):

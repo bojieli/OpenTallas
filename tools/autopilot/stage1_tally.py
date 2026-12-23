@@ -1226,6 +1226,78 @@ def die_fit_fits(path):
     return out
 
 
+WITHHOLD_ENV = "OT_COUNT_WITHHOLD_MDRC_WARN"       # COORD 12-22: withholding is a switch, default OFF until the list has been seen
+
+
+def mdrc_warn_units(rows, items, lanes):
+    """COORD 12-22 (COUNT-AUDIT audit): counted units (stage1 yes, not HBM) the count never lowered although (a) the LATEST decisive merged-DRC verdict of their counted database or record is
+    a FAIL / LANDING-FAIL that is neither a deck-only FAIL (deck_free) nor a WAIVED row in force, or (b) a HOLD row of COUNT-DO-NOT-COUNT.tsv keyed ONLY by a host:dir/ (no record / ODB id in key or
+    text: hold_identities gives it no identity) whose directory is the INDEX src of the unit's counted database.  -> [(row, [reason, ...])] in row order.  Reads only; changes nothing."""
+    lanes = Path(lanes)
+    mrows = merged_drc_gate._rows(lanes / "MERGED-DRC.tsv")
+    latest = merged_drc_gate.latest_verdicts(mrows)
+    waived = merged_drc_gate.load_waived(lanes / "MERGED-DRC.tsv")
+    by_db, by_rec = {}, []
+    for f in latest.values():
+        if f[5] in ("FAIL", "LANDING-FAIL") and not merged_drc_gate.deck_free(mrows, f) and f[0] not in waived and not (len(f[1]) >= 12 and f[1] in waived):
+            by_db[f[0]] = f
+            if len(f[1]) >= 12:
+                by_rec.append(f)
+    sup = merged_drc_gate.superseded_holds(lanes / "MERGED-DRC.tsv")
+    dir_holds = {}
+    try:
+        for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"):
+            f = ln.split("\t")
+            if ln.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD" or f[0].startswith(("db:", "RECORD:", "INDEX:")) or ":" not in f[0]:
+                continue
+            if "KNOWN-DEFECT[C-MERGED-DRC]" in ln and f[0].strip().rstrip("/") + "/" in sup:
+                continue
+            if merged_drc_gate.logic_released(f[2], lanes / "MERGED-DRC.tsv"):
+                continue
+            recs, odbs = merged_drc_gate.hold_ids(f[2])
+            krecs, kodbs = merged_drc_gate.key_ids(f[0])
+            if recs | odbs | krecs | kodbs:
+                continue                                    # held by identity: hold_identities already applies it
+            dir_holds[f[0].strip().partition(":")[2].rstrip("/") + "/"] = ln.split("\t")[2][:120]
+    except OSError:
+        pass
+    src_of = {}
+    for c in items:
+        if c.get("src") and (c.get("odb_sha256") or c.get("record")):
+            d = c["src"].partition(":")[2] if ":" in c["src"] and not c["src"].startswith("/") else c["src"]
+            src_of.setdefault(c.get("odb_sha256") or "", set()).add(d.rstrip("/") + "/")
+            src_of.setdefault(c.get("record") or "", set()).add(d.rstrip("/") + "/")
+    out = []
+    for r in rows:
+        if r["die"] == "HBM" or r.get("stage1") != "yes":
+            continue
+        why = []
+        db, rec = r.get("odb_sha256") or "", r.get("record") or ""
+        f = by_db.get(db) or next((g for g in by_rec if len(rec) >= 12 and (g[1].startswith(rec) or rec.startswith(g[1]))), None)
+        if f:
+            why.append("merged-DRC %s on database %s record %s: %s" % (f[5], f[0][:12], f[1][:12], (f[6] if len(f) > 6 else "")[:100]))
+        dirs = (src_of.get(db, set()) | src_of.get(rec, set())) if (db or rec) else set()
+        for d in sorted(dirs & set(dir_holds)):
+            why.append("HOLD keyed by directory only %s: %s" % (d, dir_holds[d]))
+        if why:
+            out.append((r, why))
+    return out
+
+
+def mdrc_warn_text(warn, stamp, withheld):
+    """-> (PUBLISHED-COUNT block, COUNT-MDRC-WARN.tsv text)"""
+    tsv = "# %s counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=%s\n" % (stamp, "yes" if withheld else "no")
+    tsv += "".join("\t".join((r["die"], r["unit"], r["signed"] if not withheld else "withheld", r["stage1"], (r.get("odb_sha256") or "")[:12], (r.get("record") or "")[:12], " | ".join(w))) + "\n" for r, w in warn)
+    if not warn:
+        return "", tsv
+    sig = [(r, w) for r, w in warn if r["signed"] == "yes" or withheld]
+    by = ", ".join("%s %d" % (s, sum(r["die"] == s for r, _ in warn)) for _, s in DIES[:4] if any(r["die"] == s for r, _ in warn))
+    txt = ("WARN MERGED-DRC FAIL / DIRECTORY-ONLY HOLD ON THE COUNTED DATABASE (report only: %s; ledger lanes/COUNT-MDRC-WARN.tsv; switch %s=1 withholds signed, default off): %d counted units (%s), of them signed %d%s\n"
+           % ("WITHHELD from signed this run" if withheld else "the count is NOT changed", WITHHOLD_ENV, len(warn), by, len(sig),
+              (": " + "; ".join("%s %s" % (r["die"], r["unit"]) for r, _ in sig[:12]) + (" ..." if len(sig) > 12 else "")) if sig else ""))
+    return txt, tsv
+
+
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = hub_coord.lanes(coord)
@@ -1257,6 +1329,14 @@ def _write_locked(items, cache_path, coord, stamp=None):
     tally_marks.ensure_bytes_gone_file(lanes)           # header-only until the verified-absent census writes rows
     tally_marks.apply(rows, lanes)
     attach_signed_records(rows, cache, lanes)
+    warn = mdrc_warn_units(rows, items, lanes)
+    withheld = os.environ.get(WITHHOLD_ENV) == "1"
+    if withheld:
+        for r, _w in warn:
+            if r.get("signed") == "yes":
+                r["signed"] = "no"
+                r["blocker"] = (r.get("blocker") + "; " if r.get("blocker") else "") + "merged-DRC FAIL / directory-only HOLD on the counted database (withheld by %s)" % WITHHOLD_ENV
+    warn_block, warn_tsv = mdrc_warn_text(warn, stamp, withheld)
     scanned = float(cache.get("generated") or 0)
     try:
         last = float((lanes / ".tally.scan").read_text())
@@ -1336,7 +1416,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+    _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 

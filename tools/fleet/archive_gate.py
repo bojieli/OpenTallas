@@ -124,7 +124,7 @@ class Gate:
             for d in EXPORT_DIES.get(die, (die,)):
                 r = self.index.get((d, nm))
                 if not r: continue
-                if (r.get('status') or '').startswith(('ARCHIVED-BOTH', 'RTX-FULL-AGI-META')): return 'INDEX.tsv ' + r['status'], None   # OWNER split 11-18: full DB on rtx-pro, metadata on AGIdock
+                if (r.get('status') or '').startswith(('ARCHIVED-BOTH', 'ARCHIVED-STREAM', 'RTX-FULL-AGI-META')): return 'INDEX.tsv ' + r['status'], None   # OWNER split 11-18: full DB on rtx-pro, metadata on AGIdock
                 miss = dict(missing=['db'] if 'NO-DB' in (r.get('status') or '') else ['db', 'metadata'], path=r.get('db') or None, index_status=r.get('status'))
         for nm in names:
             for d in EXPORT_DIES.get(die, (die,)):
@@ -136,7 +136,7 @@ class Gate:
         for nm in names:       # a variant element of the module (variant_of): the same ARCHIVED-BOTH / RTX-FULL-AGI-META rule
             for d in EXPORT_DIES.get(die, (die,)):
                 for r in self.by_die.get(d, ()):
-                    if variant_of(nm, r.get('element') or '') and (r.get('status') or '').startswith(('ARCHIVED-BOTH', 'RTX-FULL-AGI-META')):
+                    if variant_of(nm, r.get('element') or '') and (r.get('status') or '').startswith(('ARCHIVED-BOTH', 'ARCHIVED-STREAM', 'RTX-FULL-AGI-META')):
                         return 'INDEX.tsv variant ' + r['element'], None
         for nm in names:
             if nm in self.rows: return 'INDEX.tsv row', None

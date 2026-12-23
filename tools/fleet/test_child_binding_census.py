@@ -89,3 +89,21 @@ def test_newest_child_without_view_is_not_called_stale(tmp_path):
         ("lane", "b", "2026-12-03T10:00:00+00:00", {}, None),
         ("parent", "p1", "2026-11-29T00:00:00+00:00", {"lane": "some unexported lane ff"}, None)])
     assert rows(root)[("parent", digest("recp1")[:12], "lane")]["status"] == "UNRESOLVED"
+
+
+def test_a_streamed_row_without_rtx_db_has_no_record_dir_and_is_never_read_from_cwd(tmp_path, monkeypatch):
+    """PR-REVIEW #679: ARCHIVED-STREAM rows have an empty rtx_db; Path("").parent is '.', so the census used to read ./signoff.json of the cwd"""
+    assert C.record_dir(tmp_path, dict(rtx_db="")) is None and C.record_dir(tmp_path, {}) is None
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    (cwd / "signoff.json").write_text(json.dumps(dict(verdict="SIGNED", generated="2026-12-01T00:00:00+00:00", corners=dict(ff=dict(
+        clock_endpoint_coverage=dict(models=[dict(master="child", liberty_sha256=digest("x"))]))))))
+    (cwd / "views").mkdir()
+    (cwd / "views" / "child_ff.lib").write_text("x")
+    exp = tmp_path / "exp"
+    exp.mkdir()
+    row = dict.fromkeys(COLS, "")
+    row.update(die="die", element="p", kind="t", record=digest("r"), sha256=digest("o"), db="/agi/die/p__1/6_final.odb", status="ARCHIVED-STREAM")
+    (exp / "INDEX.tsv").write_text("\t".join(COLS) + "\n" + "\t".join(row[c] for c in COLS) + "\n")
+    monkeypatch.chdir(cwd)
+    assert C.census(exp) == [] and C.view_libs(exp, C.index_rows(exp)) == {}
