@@ -71,7 +71,7 @@ def test_require_stops_names_and_lists(tmp_path, monkeypatch, capsys):
     P = FakeP()
     monkeypatch.setattr(DT, "WRITTEN_PORTS", [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))])
     DT.require_written_ports(P, [("clk_u0", 17.72, 10.25, "u0", "clk", 0)])
-    assert "NEAR 1" in capsys.readouterr().out and DT.TAP_PORT_REPORT["near"] and DT.TAP_PORT_REPORT["counts"]["T"]["NEAR"] == 1
+    assert "T checked 1 (OVERLAP 0 NEAR 1)" in capsys.readouterr().out and DT.TAP_PORT_REPORT["near"] and DT.TAP_PORT_REPORT["counts"]["T"]["NEAR"] == 1
     monkeypatch.setattr(DT, "WRITTEN_PORTS", [("clk_u0", "M9", 18.22, 10.25, *m9(18.22, 10.25))])
     with pytest.raises(SystemExit) as e:
         DT.require_written_ports(P, [("clk_u0", 18.22, 10.25, "u0", "clk", 0)])
@@ -96,3 +96,50 @@ def test_clock_kit_runs_the_check_after_the_port_lines():
     i = src.index("tcl += clock_port_lines(P, (root")
     assert "require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER)" in src[i:i + 200]
     assert 'globals()["PORT_CHECK_VIEWS"] = dict(view_ok)' in src
+
+
+def test_the_recorded_m9_box_sits_on_the_written_point(monkeypatch):
+    class PP: pass
+    monkeypatch.setattr(DT, "TAP_PIN_SNAP", False)
+    monkeypatch.setattr(DT, "TAP_PIN_PG_CLEAR", False)
+    DT.clock_port_lines(PP(), (1.0, 2.0), [("t0", 17.72, 10.25, "u0", "clk", 0)])
+    assert DT.WRITTEN_PORTS[0] == ("root", "M9", 1.0, 2.0, 0.98, 1.84, 1.02, 2.16)
+    assert DT.WRITTEN_PORTS[1] == ("t0", "M9", 17.72, 10.25, 17.70, 10.09, 17.74, 10.41)
+
+
+def test_the_m8_branch_records_its_stub_box(monkeypatch):
+    class PP: pass
+    monkeypatch.setattr(DT, "TAP_PIN_PG_CLEAR", True)
+    monkeypatch.setattr(DT, "TAP_STUB_ON_TERMINAL", False)
+    monkeypatch.setattr(DT, "die_m8_stripes", lambda P: [])
+    monkeypatch.setattr(DT, "tap_pin_pg_clear", lambda stripes, x, y, **k: (x, y))
+    lines = DT.clock_port_lines(PP(), (1.0, 2.0), [("t0", 17.72, 10.25, "u0", "clk", 0)])
+    assert all("-layer M8" in ln for ln in lines)
+    got = {w[0]: w for w in DT.WRITTEN_PORTS}
+    L, W = DT.TAP_PIN_LEN_UM, DT.TAP_PIN_W_UM
+    assert got["t0"][1] == "M8" and got["t0"][4:] == (17.72 - L / 2, 10.25 - W / 2, 17.72 + L / 2, 10.25 + W / 2)
+    assert len(got) == 2
+
+
+def test_a_tap_without_a_written_port_or_without_a_pin_in_view_stops(tmp_path):
+    P = FakeP()
+    tap = [("clk_u0", 17.76, 10.25, "u0", "clk", 0)]
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, [])
+    assert bad == [("T", "u0", "clk_u0", "no written port")]
+    tap = [("clk_u0", 17.76, 10.25, "u0", "nopin", 0)]
+    w = [("clk_u0", "M9", 17.76, 10.25, *m9(17.76, 10.25))]
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, w)
+    assert bad == [("T", "u0", "clk_u0", "no pin in view")]
+
+
+def test_a_closed_type_with_no_tap_ports_shows_up_with_zero_checked(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(DT, "PORT_CHECK_VIEWS", {"T": lef(tmp_path)})
+    monkeypatch.setattr(DT, "WRITTEN_PORTS", [])
+    DT.require_written_ports(FakeP(), [])
+    assert "T checked 0 (OVERLAP 0 NEAR 0)" in capsys.readouterr().out
+
+
+def test_the_report_reaches_the_kit_meta():
+    src = pathlib.Path(DT.__file__).read_text()
+    i = src.index("if TAP_PORT_REPORT:")
+    assert 'meta["tap_port_pin"] = dict(TAP_PORT_REPORT)' in src[i:i + 120]

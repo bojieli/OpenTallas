@@ -7554,7 +7554,9 @@ def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9):
 def check_written_ports(P, view_ok, tap_ports, written, waiver=()):
     """-> (counts per type {type: {'OVERLAP': n, 'NEAR': n}}, near [(type, instance, tap, gap)], bad [(type, instance, tap, why)])"""
     boxes = {w[0]: w for w in written}
-    cache, counts, near, bad = {}, {}, [], []
+    cache, near, bad = {}, [], []
+    counts = {tn: {"OVERLAP": 0, "NEAR": 0} for tn in sorted(view_ok)          # every closed type with view taps shows up, a silently skipped one with 0 / 0
+              if tn not in waiver and (P.types[tn].get("clock") or {}).get("view_taps")}
     for tp, _x, _y, part, port, _i in tap_ports:
         tn = P.parts[part]["type"]
         lef = view_ok.get(tn)
@@ -7574,7 +7576,7 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=()):
             bad.append((tn, part, tp, "no pin in view"))
             continue
         cls, gap = classify_port_box(box, pr)
-        c = counts.setdefault(tn, {"OVERLAP": 0, "NEAR": 0})
+        c = counts[tn]
         if cls == "OVERLAP":
             c["OVERLAP"] += 1
         elif cls == "NEAR":
@@ -7595,7 +7597,7 @@ def require_written_ports(P, tap_ports, waiver=()):
     if bad:
         raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
                          + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))
-    print("TAP_PORT_PIN ok: " + ", ".join(f"{t} OVERLAP {c['OVERLAP']} NEAR {c['NEAR']}" for t, c in sorted(counts.items()))
+    print("TAP_PORT_PIN ok: " + ", ".join(f"{t} checked {c['OVERLAP'] + c['NEAR']} (OVERLAP {c['OVERLAP']} NEAR {c['NEAR']})" for t, c in sorted(counts.items()))
           + (f" -- {len(near)} NEAR ports need the landing test (listed in kit.json tap_port_pin)" if near else ""), flush=True)
 
 
