@@ -182,5 +182,20 @@ class StandIns(unittest.TestCase):
         out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
 
 
+class AsScript(unittest.TestCase):
+    def test_every_function_the_script_calls_exists_before_main_runs(self):
+        import ast
+        src = open(R.__file__).read(); tree_ = ast.parse(src)
+        guard = next(n.lineno for n in tree_.body if isinstance(n, ast.If) and "__name__" in ast.dump(n.test))
+        later = [n.name for n in tree_.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.lineno > guard]
+        self.assertEqual(later, [])                                  # a def after the main guard does not exist when the script runs
+
+    def test_the_standins_path_runs_from_the_command_line_until_it_needs_a_plan(self):
+        import subprocess
+        d = tempfile.mkdtemp(); p = os.path.join(d, "p.json"); json.dump(plan(), open(p, "w"))
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--standins", p, "T", os.path.join(d, "o.json")], capture_output=True, text=True)
+        self.assertNotIn("NameError", r.stderr)                      # it gets as far as building the reset tree of a stub plan (KeyError 'die'), never a missing function
+
+
 if __name__ == "__main__":
     unittest.main()

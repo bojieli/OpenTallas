@@ -175,8 +175,6 @@ def main(argv):
     print(f"reanchor_grown: {sum(r['changed'] for r in table)} of {len(table)} references re-pointed -> {out}"); return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
 
 
 def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes):
@@ -227,3 +225,7 @@ def _with_standins(out, tn, root, tree, ported_fn, reach, outline, clear, boxes)
         tree2 = tree
     ck[RA.KEY] = RA.record(t, tree2, root, tol)
     return out, table, None
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
