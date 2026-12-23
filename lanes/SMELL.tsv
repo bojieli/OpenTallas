@@ -8702,3 +8702,9 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798068605	/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t2a	S81	nr34_pvso_t2a	otrun_rr	SILENT	log silent 1.2 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t2a/DO_NOT_COUNT	M11-SVC-HI
 1798068605	/srv/opentallas-scratch2/claude/QC-KRUN/mdrc_clc6d66f5b/out	?	out	deck_pin	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-KRUN
 1798068605	/srv/opentallas-scratch2/claude/private/QC-REBUILD-3/mdrc/cbx_q10__cl89936551_c/out/m	?	m	deck_pin	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-REBUILD-3
+1798069505	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t8g/gen	?	armb_t8g	sdc_lint	SILENT	log silent 1.2 h (> 1 h)	epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t8g/gen/dsdv_slice_c1x_C__t8/smell_review/sdc_lint-1223-1545PST (rendering)	S81-DSDV-DEAD
+1798069505	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/kitb_kv512d2c/work/gen/dsdv_slice_kv512_C__t1	?	dsdv_slice_kv512_C__t1	3_5_place_dp	SILENT	log silent 1.1 h (> 1 h)	epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/kitb_kv512d2c/work/gen/dsdv_slice_kv512_C__t1/smell_review/3_5_place_dp-1223-1545PST (rendering)	S81-DSDV-DEAD
+1798069505	/srv/opentallas-scratch2/claude/QC-KRUN/mdrc_su_l0_cl1a1/out	?	out	deck_pin	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	QC-KRUN
+1798069505	/srv/opentallas-scratch2/claude/QC-TRIM-4/so/fe2/kit	?	kit	sta	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-TRIM-4
+1798069505	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_notd_norout_d35_1223/gen/kv3_pv_v3	KV	kv3_pv_v3	4_1_cts	SILENT	log silent 1.1 h (> 1 h)	host-unfit: root 97 % full (> 95 %)	KV-GEOM-STUCK
+1798069505	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8	?	kv3_hgi_v8	GRT	CHECKPOINT	GRT render rendering	epyc8:/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8/vis_review/grt-1223-1545PST	KV-HGI-WIDE
