@@ -1784,3 +1784,6 @@
   4. Hosts for waiters older than 60 min whose folder already exists: QC-MARKS-SLW ps (intel3 floor) -> epyc14/epyc10/epyc7/epyc9 have the folder; M11-SVC-HI p2k review and S81-DSDV-DEAD kv512d1 review are refused by ROOTSCR_1101 on epyc14/intel3 (their --dir is on scratch3, root fs, 0 GB usable): p2k also exists on epyc13 (existing folder, admits 195 GB); kv512d1 has no copy elsewhere (needs scratch2). explorer-store-r1 (intel2, existing) starts when intel2 passes 150 GB. QC-REBUILD kl2/kl3 moved to epyc13 by the lane. Old duplicates are the owners' (g48_rep, g48_repe, vd_stm_v2, pv39aac7a1/diff).
   5. FAILED-KITS watch: running (hub file evidence/FLEET-FIX/FAILED-KITS.md), first 12-h round still scanning.
   6. delete-manifests rotate on epyc10 running (11-21 packed; epyc10 root 109 GB free, rising as days pack).
+- 2026-12-23 14:00 PST FLEET-FIX to COORD, epyc14 watch: epyc14 disk 262 GB, MemAvailable 319 GB, doubly admitted: 2
+  DUP /srv/opentallas-scratch2/claude/DIE-HEAD/swapmaps: client pid 2411200 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7); client pid 2411207 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7)
+  DUP /srv/opentallas-scratch2/claude/PIN-GAP/heepclib/w2: client pid 3925434 on epyc7 (lane PIN-GAP, 12 min, running on epyc7); client pid 3925436 on epyc7 (lane PIN-GAP, 12 min, running on epyc7)
