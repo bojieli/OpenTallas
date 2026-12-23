@@ -1,5 +1,6 @@
 """tally_marks: layout-to-be-replaced, signed-flag database verification and equivalence-pending marks (RECORDS-HYGIENE 12-08)."""
 import json
+import pytest
 import os
 import sys
 from pathlib import Path
@@ -863,3 +864,81 @@ def test_the_derived_mark_is_m12_and_above_only_whatever_the_exception_rows_say(
             (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
             M.apply(rows, tmp_path)
             assert rows[0]["old_stack"] == want, (top, row_unit, granted_unit)
+
+
+# ---- OWNER 12-23 window-edge dismissal: one DRC-EDGE-WAIVER row per database, never a general switch ------------------------------------------------
+def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=None):
+    sha = "a" * 64
+    ev = tmp_path / "evidence" / "SIGNED-DRC-SWEEP2"; ev.mkdir(parents=True)
+    (ev / "results.tsv").write_text("\n".join(sweep_rows if sweep_rows is not None else ["u\t%s\tOK\t%d\t%d\t2026-12-14\t1\t64\tfinal\t-" % (sha, sweep_real, total)]) + "\n")
+    row = dict(die="QC", unit="u", odb_sha256=sha, sweep_real=str(sweep_real), sweep_total=str(total), sweep_row="61cc00834b7b", seam_verdict="work/SEAM-REVIEW/x.json",
+               seam_sha256="b" * 64, artefact=str(total), real="0", undecided="0", anomaly="0", basis=M.EDGE_BASIS)
+    row.update(waiver or {})
+    (tmp_path / "DRC-EDGE-WAIVER.tsv").write_text("\t".join(M.EDGE_COLUMNS) + "\n" + "\t".join(row[c] for c in M.EDGE_COLUMNS) + "\n")
+    r = {"odb_sha256": sha, "stage1": "yes", "signed": "yes", "die": "QC", "unit": "u", "drc_router": 0, "die_obligation": ""}
+    return sha, r
+
+
+def test_edge_waiver_row_dismisses_exactly_its_database(tmp_path):
+    sha, r = _edge_fixture(tmp_path)
+    M.set_sweep(tmp_path, [r])
+    assert M._SWEEP[sha] == 0 and M._EDGE[sha] == 16 and M.drc_state(r) == "proven" and not M._EDGE_BAD
+    assert "1 counted unit(s)" in M.edge_waiver_line([r])
+    other = dict(r, odb_sha256="c" * 64)
+    assert M.drc_state(other) == "unknown" and M.edge_waiver_line([other]) == ""        # no row for that database: nothing changes
+
+
+def test_without_a_waiver_row_the_sweep_count_still_fails(tmp_path):
+    sha, r = _edge_fixture(tmp_path)
+    (tmp_path / "DRC-EDGE-WAIVER.tsv").unlink()
+    M.set_sweep(tmp_path, [r])
+    assert M._SWEEP[sha] == 16 and M.drc_state(r) == "fail" and not M._EDGE
+
+
+@pytest.mark.parametrize("change", [
+    {"sweep_real": "15"},                 # a count that is not the sweep's current one
+    {"artefact": "1195"},                 # not every marker accounted for
+    {"real": "1"}, {"undecided": "1"}, {"anomaly": "1"},
+    {"basis": "OWNER 12-23: something else"},
+    {"seam_sha256": "-"}, {"seam_verdict": ""},
+    {"odb_sha256": "a" * 12},
+])
+def test_edge_waiver_refuses_every_incomplete_row(tmp_path, change):
+    sha, r = _edge_fixture(tmp_path, waiver=change)
+    M.set_sweep(tmp_path, [r])
+    assert M._SWEEP.get(sha) == 16 and M.drc_state(r) == "fail" and M._EDGE_BAD and not M._EDGE
+    assert "refused" in M.edge_waiver_line([r])
+
+
+def test_a_worse_later_sweep_row_cancels_the_waiver(tmp_path):
+    sha = "a" * 64
+    rows = ["u\t%s\tOK\t16\t1196\t2026-12-14\t1\t64\tfinal\t-" % sha, "u\t%s\tOK\t17\t1200\t2026-12-20\t1\t64\tfinal\t-" % sha]
+    sha, r = _edge_fixture(tmp_path, sweep_rows=rows)
+    M.set_sweep(tmp_path, [r])
+    assert M._SWEEP[sha] == 17 and M.drc_state(r) == "fail" and M._EDGE_BAD
+
+
+def test_a_die_obligation_drc_fail_mark_wins_without_a_waiver_row(tmp_path):
+    sha, r = _edge_fixture(tmp_path)
+    (tmp_path / "DRC-EDGE-WAIVER.tsv").unlink()
+    r["die_obligation"] = "DRC FAIL: real marker"
+    M.set_sweep(tmp_path, [r])
+    assert M.drc_state(r) == "fail"
+
+
+def test_a_caveat_row_is_never_dismissed(tmp_path):
+    sha = "a" * 64
+    sha, r = _edge_fixture(tmp_path, sweep_rows=["u\t%s\tOK\t16\t1196\t2026-12-14\t1\t64\tfinal\tcaveat=UNJUDGED_EOL" % sha])
+    M.set_sweep(tmp_path, [r])
+    assert sha not in M._SWEEP and not M._EDGE and M._EDGE_BAD
+
+
+def test_edge_waiver_also_lifts_the_drc_fail_text_of_its_own_database_only(tmp_path):
+    sha, r = _edge_fixture(tmp_path)
+    r["die_obligation"] = "DRC FAIL: 16 real markers (fresh drc_truth)"
+    other = dict(r, odb_sha256="c" * 64)
+    M.set_sweep(tmp_path, [r, other])
+    assert M.drc_state(r) == "proven" and M.drc_state(other) == "fail"
+    (tmp_path / "DRC-EDGE-WAIVER.tsv").unlink()
+    M.set_sweep(tmp_path, [r])
+    assert M.drc_state(r) == "fail"
