@@ -113652,3 +113652,9 @@ intel3: ok
   ONLY HERE, NOT ARCHIVED (keep until archived/decided): sha b87f4ebe3da1 (the pv hold-repaired candidate db of clfc5867a6__pvf82a6c28, 1.09 GB, 5 copies: sobase_final, p, sobase_new, old/nomcap_rvt_only/sobase_new.dir, mdrc/..pvf82a6c28/in; keep 1, other 4 are duplicates = ~4.4 GB); fc0492fecce8 (mdrc/slw_st_a_v2__clf4365a62__fc0492/in/6_final.odb, 980 MB, pre-ECO fc db); b12800051d24 (mdrc/core_b128/sta_cland_w515_s_s10_1, 24 MB core copy).
   Note: ot-delete --dry skips every sibling folder while the pvdf8e5ca4 ECO runs in the same lane dir (guard: "inside a directory a running process uses"): so deletion by name needs COORD's approval and the ECO's folder excluded; after the ECO ends (~00:30Z) the guard lets them go.
   Proposal for COORD approval by name (≈ 45 GB): slw_st_b_v1__cl6357f1cc__pv6ace3e48, ..__pvffd43fdc, slw_fw_v2__cl8537f156, slw_sc_v1__cl63e5a7a2, slw_hc1__cl68f9248e__cle683a076, slw_hc0__cl4f54b7a3__pvde134a90, slw_stm_v2__cl1ca9c415, slw_fw_v3, hdf/slw_fw_v3, hdf/slw_fw_v2__cl8537f156, hdf/slw_fe_v1__cl95cd1d0c, and the 4 duplicate copies of b87f4ebe3da1.
+- 2026-12-23 15:22 PST FLEET-FIX 30-min disk line 23:22:00Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
