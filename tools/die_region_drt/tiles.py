@@ -16,6 +16,7 @@ import argparse
 import array
 import bisect
 import collections
+import contextlib
 import hashlib
 import json
 import os
@@ -846,6 +847,32 @@ def apply_moves(block, moves):
     return len(moves)
 
 
+@contextlib.contextmanager
+def routed_odb(out, name):
+    """the path of a routed tile's database, or None when the tile has none: <tile>/routed.odb as it is, or <tile>/routed.odb.zst
+    (zstd -3, about a third of the size) decompressed to a private temp file that is removed afterwards.  Both present is
+    refused (two copies of one result: the stale one would be read by whoever looks next)."""
+    d = Path(out) / name
+    plain, comp = d / 'routed.odb', d / 'routed.odb.zst'
+    if plain.exists() and comp.exists():
+        raise SystemExit(f'merge: tile {name}: both routed.odb and routed.odb.zst exist in {d}; remove one')
+    if plain.exists():
+        yield plain
+        return
+    if not comp.exists():
+        yield None
+        return
+    tmp = d / f'.routed.{os.getpid()}.odb'
+    try:
+        r = subprocess.run(['zstd', '-d', '-q', '-f', '-o', str(tmp), str(comp)], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f'merge: tile {name}: zstd -d {comp} failed rc {r.returncode}: {r.stderr.strip()[:300]}')
+        yield tmp
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
 def merge():
     """DRD_MERGE=T: the die checkpoint + every routed tile -> T/merged.odb; per-net connectivity -> T/connectivity.json"""
     import odb
@@ -855,23 +882,23 @@ def merge():
     st = collections.Counter()
     done, missing = set(), []
     for name in man['tiles']:
-        p = out / name / 'routed.odb'
-        if not p.exists():
-            missing.append(name)
-            continue
-        tdb = odb.dbDatabase.create()
-        odb.read_db(tdb, str(p))
-        tb = tdb.getChip().getBlock()
-        for net in tb.getNets():
-            if net.isSpecial():
+        with routed_odb(out, name) as p:
+            if p is None:
+                missing.append(name)
                 continue
-            ops = wire_ops(odb, net)
-            if ops:
-                pieces[net.getName()].append(ops)
-                if any(o[0] == 'via' and not o[2] for o in ops):
-                    st['block_via_nets'] += 1
-        done.add(name)
-        odb.dbDatabase.destroy(tdb)
+            tdb = odb.dbDatabase.create()
+            odb.read_db(tdb, str(p))
+            tb = tdb.getChip().getBlock()
+            for net in tb.getNets():
+                if net.isSpecial():
+                    continue
+                ops = wire_ops(odb, net)
+                if ops:
+                    pieces[net.getName()].append(ops)
+                    if any(o[0] == 'via' and not o[2] for o in ops):
+                        st['block_via_nets'] += 1
+            done.add(name)
+            odb.dbDatabase.destroy(tdb)
     db = R.load_checkpoint(odb, man['ckpt'], man['clock_ndr'])
     block, tech = db.getChip().getBlock(), db.getTech()
     st['cells_moved'] = apply_moves(block, tile_moves(out, done))
