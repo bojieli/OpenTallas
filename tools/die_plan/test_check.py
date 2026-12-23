@@ -309,6 +309,29 @@ def test_census_coverage():
                 assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
             finally:
                 os.environ.pop("OT_PLAN_ROOT", None)
+        (Path(d) / "bw.json").write_text(json.dumps({"u_a.x": 64}))             # bus_widths JSON path, through the plan root
+        bcast = [row("u_a", "x", "u_b", "x0", 64), row("u_a", "x", "u_b", "x1", 64)]
+        e2, s2 = _census_case(d, bcast, dict(MAP, bus_widths="bw.json"))
+        assert e2 == [] and s2["dropped_bits"] == 0, e2                         # found in the plan folder
+        with tempfile.TemporaryDirectory() as away2:
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, summ = check.run(copy.deepcopy(pq), plan_dir=away2)
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            assert summ["census"]["dropped_bits"] == 0
+        with tempfile.TemporaryDirectory() as away3:                            # the plan folder comes first
+            (Path(away3) / "f.json").write_text("{}")
+            (Path(d) / "f.json").write_text("{\"other\": 1}")
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                import census_cov
+                assert census_cov._plan_file(schema.Plan(EX), away3, "f.json") == Path(away3) / "f.json"
+                assert census_cov._plan_file(schema.Plan(EX), away3, "bw.json") == Path(d) / "bw.json"
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert census_cov._plan_file(schema.Plan(EX), away3, "bw.json") == Path(away3) / "bw.json"   # nothing found: plan folder
         assert s["sources"][0]["exempt"] == {"reset:^rst": 1} and s["sources"][0]["intra_bits"] == 999
         e, s = _census_case(d, ok + [row("u_a", "y", "u_b", "y", 100)], MAP)            # a bus the plan lacks
         assert s["dropped_bits"] == 100 and any("pa -> pb" in m for m in e), e
@@ -375,6 +398,17 @@ def test_census_taptree_bit_audit():
                  dict(s="u_a", sp="c", d="u_m1", dp="c", pairs=[[i, i] for i in range(w)])]
         e, s = case(d, bcast)                                       # broadcast: same bits everywhere -> PASS
         assert e == [] and s["sources"][0]["taptree"]["under_carrying_lanes"] == 0, e
+        import os                                                   # the bit pairs live in the plan root, the plan elsewhere
+        with tempfile.TemporaryDirectory() as away:
+            pq = copy.deepcopy(EX)
+            pq["census"] = [{"rows": "c.json", "map": "m.json", "bitcon": "b.json"}]
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, summ = check.run(pq, plan_dir=away)
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
+            assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            assert summ["census"]["sources"][0]["taptree"]["under_carrying_lanes"] == 0
         split = [dict(s="u_a", sp="c", d="u_m2", dp="c", pairs=[[i, i] for i in range(w)]),
                  dict(s="u_a", sp="c", d="u_m1", dp="c", pairs=[[w + i, i] for i in range(w)])]
         e, s = case(d, split)                                       # split bus: the pa->pm1 trunk needs 2w
@@ -542,6 +576,20 @@ def test_census_mixed_lane_bit_requires_the_same_frozen_driver(tmp_path):
         summary, errors = check_selected(bit)
         assert summary["dropped_bits"] == 1 and errors
     assert check_selected(2, "missing.json")[1]
+
+    import os                                                       # plan outside its tree: rows, map and route_lane_reference
+    away = tmp_path / "away"                                        # all resolve through OT_PLAN_ROOT
+    away.mkdir()
+    os.environ["OT_PLAN_ROOT"] = str(tmp_path)
+    try:
+        mp = json.loads((tmp_path / "map.json").read_text())
+        mp["route_lane_reference"] = "native.json"
+        (tmp_path / "map.json").write_text(json.dumps(mp))
+        Ra = check.Report()
+        summary = census_cov.coverage(P, away, Ra)
+        assert summary["dropped_bits"] == 0 and not Ra.errors(), Ra.errors()
+    finally:
+        os.environ.pop("OT_PLAN_ROOT", None)
 
     ref["lanes"][1]["drivers"][2] = ["u_other", "data", 2]
     (tmp_path / "native.json").write_text(json.dumps(ref))

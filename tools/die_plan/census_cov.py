@@ -291,7 +291,7 @@ def coverage(P, plan_dir, R):
         if has_reference or any(isinstance(r, dict) and r.get("lane_bits") for r in forward_routes):
             from split_bind_routes import SCHEMA, payload_sha256
             try:
-                ref = json.loads((Path(plan_dir) / mp["route_lane_reference"]).read_text())
+                ref = json.loads(_plan_file(P, plan_dir, mp["route_lane_reference"]).read_text())
                 lanes = ref["lanes"]
                 if ref["schema"] != SCHEMA or payload_sha256(lanes) != ref["payload_sha256"]:
                     raise ValueError("wrong split reference schema or payload digest")
