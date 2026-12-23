@@ -4442,6 +4442,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
+BM_M3_RESIDUE = False    # --block-metal-m3-residue: the abstract's OBS also gets the real M3 its own OBS does not cover (block_metal.add_obs residue)
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
 EXTRA_PART_REGION = None  # {die-owned part: region} of the late attach
@@ -7676,7 +7677,7 @@ def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     if f is None:
         return text
     m = BM.load_map(f)
-    text, st = BM.add_obs(text, m, merge_nm)
+    text, st = BM.add_obs(text, m, merge_nm, residue=BM_M3_RESIDUE)
     rec.setdefault(tn, {})["block_metal_obs"] = dict(map=f, odb=m["odb"], odb_sha256=m["odb_sha256"], rects=st)
     return text
 
@@ -7755,7 +7756,7 @@ def _bay_key(raw_txt, mod, bays, cell_at, map_path, cellmap_path, bm_path, merge
     # BO.OPEN_MARGIN_NM (env OT_BAY_OPEN_MARGIN_NM, read at import) shapes the openings: a margin of 0 and of 500 must never share an entry
     return _abs_key("bay", hashlib.sha256(raw_txt.encode()).hexdigest(), mod, sorted(bays), sorted(cell_at),
                     sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()),
-                    BO.OPEN_MARGIN_NM)
+                    BO.OPEN_MARGIN_NM, BM_M3_RESIDUE)
 
 
 def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns, halo):
@@ -8838,6 +8839,8 @@ def main(argv=None):
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
     k.add_argument("--block-metal-gate", choices=("fail", "report"), default="fail",
                    help="what a gate FAIL (uncovered real metal) does when maps are given or required (default: fail)")
+    k.add_argument("--block-metal-m3-residue", action="store_true",
+                   help="also write the real M3 (check-only layer) that the abstract's own OBS leaves uncovered, so the gate's M3 check passes by construction")
     k.add_argument("--block-metal-require", action="store_true", help="a placed type without a map fails the gate")
     k.add_argument("--block-metal-merge-nm", type=int, help="coarser OBS: close along-track gaps up to this length")
     k.add_argument("--plan-root", action="append", default=[],
@@ -9190,6 +9193,7 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    globals()["BM_M3_RESIDUE"] = bool(getattr(a, "block_metal_m3_residue", False))
     if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
         ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
