@@ -158,7 +158,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
     view, gates, problems = AP.view_payload(r, j, so)
     lib_corner = corner_guard(view["files"], mod)      # a TT-like "FF" ETM (two-scene write_timing_model, bc scene) must not be published
     if lib_corner and lib_corner["status"] == "REFUSED":
-        problems.append(f"FF library is not an FF library ({lib_corner['reason']})")
+        problems.append(f"FF library is not an FF library ({lib_corner['reason']}); make views/<mod>_ff.lib with tools/die_plan/kit_views_per_corner.sh (by-hand command in its header)")
     prov = view["provenance"]
     kitblk = prov["kit"]
     pf = os.path.join(kit, "pins.json")
