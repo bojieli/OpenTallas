@@ -9953,3 +9953,4 @@
 - 2026-12-22 20:20 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:22 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 3 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 2.5G; epyc14 99% 94G; epyc9 97% 247G; epyc10 98% 176G; epyc7 97% 255G; intel3100% 0;
+- 2026-12-22 20:26 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
