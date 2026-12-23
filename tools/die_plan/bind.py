@@ -7190,6 +7190,9 @@ def _bind_through_landings(a, *, report_open_inputs=True):
             B._clock_landing_table = json.loads(landing_path.read_text())
             CL.expand_station_types(B, B._clock_landing_table)
             B.clock_landings = CL.Landings(raw, B._clock_landing_table, plan_path=B.source_plan, collect=B.collect_gaps)
+            # the sidecar the as-built names is an INPUT of the bound top: record its path and sha256 in bind_clock_landings.json
+            # (STRAP-AGREE compares it with the sidecar a START solve reads; 12-23: the a5e bind recorded nothing)
+            B.clock_landings.sidecar = dict(path=str(B.ab["clock_landing_table"]), sha256=hashlib.sha256(landing_path.read_bytes()).hexdigest())
             from scoped_bind_inputs import clock_landing_libraries
             B.extra_lib.extend(str(landing_base / f) for f in clock_landing_libraries(B._clock_landing_table))
         except (ValueError, OSError) as exc:

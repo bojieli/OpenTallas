@@ -58,3 +58,29 @@ def test_main_exit_code(monkeypatch, tmp_path):
     bad["count_straps"]["instances"]["a"]["values"]["strap_ca_pad"] = 1
     f["t"].write_text(json.dumps(bad))
     assert G.main(args) == 1
+
+
+def test_recorded_sidecar_sha_is_compared(monkeypatch):
+    _stub(monkeypatch, TOP["count_straps"]["instances"])
+    top = dict(TOP, clock_landing_sidecar=dict(path="s.json", sha256="aa"))
+    assert G.check(SIDE, PLAN, top, "aa")["sidecar_record"] == "MATCH"
+    r = G.check(SIDE, PLAN, top, "bb")
+    assert r["sidecar_record"] == "MISMATCH" and r["recorded_sidecar"]["sha256"] == "aa"
+    assert G.check(SIDE, PLAN, TOP, "aa")["sidecar_record"] == "NOT_RECORDED"      # an old bind: said, never a silent match
+    assert G.check(SIDE, PLAN, top)["sidecar_record"] == "NOT_CHECKED"
+
+
+def test_main_exit_code_on_a_sidecar_sha_mismatch(monkeypatch, tmp_path):
+    import json
+    import hashlib
+    _stub(monkeypatch, TOP["count_straps"]["instances"])
+    s, p, t = tmp_path / "s.json", tmp_path / "p.json", tmp_path / "t.json"
+    s.write_text(json.dumps(SIDE)); p.write_text(json.dumps(PLAN))
+    sha = hashlib.sha256(s.read_bytes()).hexdigest()
+    args = ["--sidecar", str(s), "--plan", str(p), "--top", str(t)]
+    t.write_text(json.dumps(dict(TOP, clock_landing_sidecar=dict(path="s.json", sha256=sha))))
+    assert G.main(args) == 0
+    t.write_text(json.dumps(dict(TOP, clock_landing_sidecar=dict(path="s.json", sha256="0" * 64))))
+    assert G.main(args) == 1
+    t.write_text(json.dumps(TOP))
+    assert G.main(args) == 0                  # no record in an old bind: reported NOT_RECORDED, exit unchanged
