@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """archive_recompress.py: lossless zstd of unit files inside an /archive/opentallas-* tree (ARCHIVE-SPACE-1223), one file at a time.
 
+OWNER'S YES NEEDED: this tool changes the archive.  Merging this file into the repository is NOT permission to run it with --apply;
+only the owner's explicit yes is.  Without --apply it is a DRY RUN: nothing is written, hashed or removed (the plan is printed).
+--root must be an opentallas-* folder (its resolved name starts with "opentallas-"); any other root is refused (exit 2), and so is any
+path with a .partial component (a leftover .partial folder or file belongs to the owner and is never touched).
+
 Run ON the archive host (agidock).  Nothing in the archive is changed unless a file passes every check, and an ORIGINAL is removed only
-when the operator has handed out the switch (--delete-original YESFILE, a non-empty file) AND the file passed the whole chain:
+when the operator has handed out the switch (--delete-original YESFILE, a non-empty file; it is read again before EVERY removal, so
+deleting it stops the removals at once) AND the file passed the whole chain:
 
   1. the file is a regular, unlinked, single-link file with an allowed suffix (.odb .def .spef .lib), inside --root, older than --age-min;
   2. its sha256 (streamed) equals the INDEX.tsv sha256 of its unit when INDEX names it (a 6_final.odb that INDEX does not name is
@@ -13,10 +19,10 @@ when the operator has handed out the switch (--delete-original YESFILE, a non-em
   6. only now, and only with the switch: the original is unlinked.  Without the switch both files stay (a rerun with the switch re-verifies
      the existing .zst against the original and then removes the original).
 Anything that fails leaves the original untouched, removes the partial and logs REFUSED.  --min-free-gb: stop (exit 3) when the free space
-of --root is below it; a file whose partial could not fit above it is skipped.  Order = the order of --list (largest superseded first is
+of --root is below it; a file whose partial could not fit above it (free < floor + 1.0 x the file's size) is skipped.  Order = the order of --list (largest superseded first is
 the caller's choice).  Readers get the uncompressed bytes through `zstd -dc <name>.zst`; the INDEX sha256 stays the sha of the
 UNCOMPRESSED bytes.
-  archive_recompress.py --root R --list FILE [--index R/INDEX.tsv] [--level 3] [--threads 2] [--age-min 120] [--min-free-gb 10]
+  archive_recompress.py [--apply] --root R --list FILE [--index R/INDEX.tsv] [--level 3] [--threads 2] [--age-min 120] [--min-free-gb 10]
                         [--ledger R/COMPRESS-ARCHIVE-1223.tsv] [--delete-original YESFILE] [--no-require-index]
 Exit: 0 done, 3 stopped for low space, 2 usage."""
 import argparse
@@ -99,6 +105,8 @@ def check_candidate(root, p, age_s, now):
     rp = os.path.realpath(p)
     if not (rp + os.sep).startswith(os.path.realpath(root) + os.sep):
         raise Refused("outside --root")
+    if any(".partial" in c for c in (rp + os.sep + p).split(os.sep)):
+        raise Refused(".partial component (a leftover that belongs to the owner)")
     if os.path.islink(p):
         raise Refused("symlink")
     if not p.endswith(ALLOWED):
@@ -243,9 +251,16 @@ def main(argv=None):
     ap.add_argument("--no-require-index", dest="require_index", action="store_false")
     ap.add_argument("--zstd", default="zstd", help="zstd command (tests only)")
     ap.add_argument("--lock", default="/tmp/ot-archive-recompress.lock")
-    ap.add_argument("--dry-run", action="store_true", help="write nothing, hash nothing: print every candidate with its size, the INDEX decision and the expected gain")
+    ap.add_argument("--apply", action="store_true", help="WRITE (owner's yes needed); without it the run is a dry run: nothing written or hashed, the plan is printed")
+    ap.add_argument("--dry-run", action="store_true", help="the default; kept so that old command lines still work (refused together with --apply)")
     ap.add_argument("--ratio", type=float, default=0.14, help="expected compressed/plain size for --dry-run (measured: odb 0.14 at -3, 0.12 at -10)")
     a = ap.parse_args(argv)
+    if a.apply and a.dry_run:
+        print("archive_recompress: --apply and --dry-run exclude each other", file=sys.stderr)
+        return 2
+    if not os.path.basename(os.path.realpath(a.root)).startswith("opentallas-"):
+        print("archive_recompress: --root must be an opentallas-* folder, not %s" % os.path.realpath(a.root), file=sys.stderr)
+        return 2
     a.zstd = a.zstd.split()
     a.ledger = a.ledger or os.path.join(a.root, LEDGER)
     index = load_index(a.index or os.path.join(a.root, "INDEX.tsv"))
@@ -260,7 +275,7 @@ def main(argv=None):
     def log(m):
         print("%s %s" % (time.strftime("%H:%M:%S"), m), flush=True)
 
-    if a.dry_run:
+    if not a.apply:
         return dry_run(a, index, log)
     cnt = {"ZST": 0, "REMOVED": 0, "REFUSED": 0, "SKIP-NOSPACE": 0}
     freed = 0
@@ -277,9 +292,9 @@ def main(argv=None):
             size = os.lstat(p).st_size
         except OSError:
             size = 0
-        if free_bytes(a.root) < a.min_free_gb * 1e9 + 0.5 * size and not os.path.exists(p + ".zst"):
+        if free_bytes(a.root) < a.min_free_gb * 1e9 + 1.0 * size and not os.path.exists(p + ".zst"):
             cnt["SKIP-NOSPACE"] += 1
-            log("SKIP-NOSPACE %s (%d bytes: a partial might not fit above the floor)" % (p, size))
+            log("SKIP-NOSPACE %s (%d bytes: free space is below floor + 1.0 x size)" % (p, size))
             continue
         try:
             r, gain = process(a, p, index, time.time(), log)

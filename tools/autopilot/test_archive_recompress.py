@@ -23,7 +23,7 @@ def sha(b):
 
 
 def make_root(tmp_path, body=BODY, name="u__ax_%s", index_ok=True):
-    root = tmp_path / "root"
+    root = tmp_path / "opentallas-test"
     d = root / "die" / (name % sha(body)[:10])
     d.mkdir(parents=True)
     f = d / "6_final.odb"
@@ -38,9 +38,9 @@ def make_root(tmp_path, body=BODY, name="u__ax_%s", index_ok=True):
     return root, f, lst
 
 
-def run(root, lst, *extra, tmp_path=None):
-    cmd = [sys.executable, str(HERE / "archive_recompress.py"), "--root", str(root), "--list", str(lst), "--age-min", "60",
-           "--lock", str(root.parent / "lock"), *extra]
+def run(root, lst, *extra, tmp_path=None, apply=True):
+    cmd = [sys.executable, str(HERE / "archive_recompress.py"), *(["--apply"] if apply else []), "--root", str(root), "--list", str(lst),
+           "--age-min", "60", "--lock", str(root.parent / "lock"), *extra]
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -178,7 +178,7 @@ def test_a_ledger_that_cannot_be_written_removes_nothing(tmp_path):
 
 
 def test_lib_def_spef_suffixes_round_trip(tmp_path):
-    root = tmp_path / "root"; d = root / "die" / "u"; d.mkdir(parents=True)
+    root = tmp_path / "opentallas-test"; d = root / "die" / "u"; d.mkdir(parents=True)
     old = time.time() - 99999
     fs = []
     for n in ("a_tt.lib", "6_final.def", "6_final.spef"):
@@ -216,7 +216,63 @@ def test_dry_run_writes_and_hashes_nothing_and_prints_the_plan(tmp_path):
     assert not list(root.rglob("*.zst*")) and not (root / A.LEDGER).exists() and f.read_bytes() == BODY
 
 
-def test_dry_run_mutant_check_a_real_run_still_writes(tmp_path):
+def test_no_apply_is_a_dry_run_by_default_and_apply_writes(tmp_path):
     root, f, lst = make_root(tmp_path)
-    r = subprocess.run([sys.executable, str(HERE / "archive_recompress.py"), "--root", str(root), "--list", str(lst), "--lock", str(tmp_path / "l.lock")], capture_output=True, text=True)
+    r = run(root, lst, apply=False)                                          # no --apply, no --dry-run: still a dry run
+    assert r.returncode == 0 and "nothing written" in r.stdout and not list(root.rglob("*.zst*")) and ledger(root) == []
+    r = run(root, lst)
     assert r.returncode == 0 and (f.parent / "6_final.odb.zst").is_file() and f.is_file()
+    assert run(root, lst, "--dry-run", apply=False).returncode == 0                      # old flag alone: dry run
+    r = subprocess.run([sys.executable, str(HERE / "archive_recompress.py"), "--apply", "--dry-run", "--root", str(root), "--list", str(lst),
+                        "--lock", str(tmp_path / "l2.lock")], capture_output=True, text=True)
+    assert r.returncode == 2
+
+
+def test_root_must_be_an_opentallas_folder_in_both_modes(tmp_path):
+    root, f, lst = make_root(tmp_path)
+    other = tmp_path / "somebody-else"; root.rename(other)
+    lst.write_text(str(other / "die" / f.parent.name / "6_final.odb") + "\n")
+    for apply in (True, False):
+        r = run(other, lst, apply=apply)
+        assert r.returncode == 2 and "opentallas-*" in r.stderr
+    assert not list(other.rglob("*.zst*"))
+    link = tmp_path / "opentallas-link"; link.symlink_to(other)             # the name is judged after resolving links
+    assert run(link, lst).returncode == 2
+
+
+def test_a_path_with_a_partial_component_is_refused(tmp_path):
+    root, f, lst = make_root(tmp_path)
+    part = root / "die" / "u.partial"; part.mkdir()
+    g = part / "6_final.def"; g.write_bytes(b"x y\n" * 4000); old = time.time() - 99999; os.utime(g, (old, old))
+    h = root / "die" / "R12x_1.json.partial.def"; h.write_bytes(b"x y\n" * 4000); os.utime(h, (old, old))
+    lst.write_text("%s\n%s\n" % (g, h))
+    for apply in (True, False):
+        r = run(root, lst, apply=apply)
+        assert r.stdout.count(".partial component") == 2 and "OK\t" not in r.stdout
+    assert not Path(str(g) + ".zst").exists() and not Path(str(h) + ".zst").exists() and g.read_bytes().startswith(b"x y")
+
+
+def test_free_space_reserve_is_one_times_the_file_size(tmp_path, monkeypatch, capsys):
+    root, f, lst = make_root(tmp_path)
+    size = len(BODY)
+    argv = ["--apply", "--root", str(root), "--list", str(lst), "--age-min", "60", "--lock", str(tmp_path / "lk"), "--min-free-gb", "0"]
+    monkeypatch.setattr(A, "free_bytes", lambda r: size - 1)
+    assert A.main(argv) == 0
+    assert "SKIP-NOSPACE" in capsys.readouterr().out and not Path(str(f) + ".zst").exists()
+    monkeypatch.setattr(A, "free_bytes", lambda r: size)
+    assert A.main(argv) == 0 and Path(str(f) + ".zst").exists()
+
+
+def test_the_switch_file_is_read_before_every_single_removal(tmp_path):
+    root = tmp_path / "opentallas-test"; d = root / "die"; d.mkdir(parents=True)
+    old = time.time() - 99999
+    fs = []
+    for n in ("a.def", "b.def", "c.def"):
+        p = d / n; p.write_bytes((n.encode() + b" x y z\n") * 5000); os.utime(p, (old, old)); fs.append(p)
+    lst = tmp_path / "list.txt"; lst.write_text("\n".join(str(p) for p in fs) + "\n")
+    yes = tmp_path / "yes"; yes.write_text("yes\n")
+    pull = fake_zstd(tmp_path, '[[ "$OUT" == *b.def.zst.partial ]] && rm -f "' + str(yes) + '"')       # the owner withdraws the yes while b.def is compressed
+    r = run(root, lst, "--zstd", pull, "--delete-original", str(yes))
+    assert r.returncode == 0, r.stdout
+    assert not fs[0].exists() and fs[1].exists() and fs[2].exists()          # a.def removed; b.def and c.def kept (their .zst written)
+    assert all(Path(str(p) + ".zst").exists() for p in fs)
