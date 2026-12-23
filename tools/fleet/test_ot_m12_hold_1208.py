@@ -1,5 +1,6 @@
 """OWNER 12-08 admission by routing layer: M9 free; M10+ old tech never; stack13 M10/M11 by exception list or probe mark"""
 import os
+import pathlib
 import subprocess
 import sys
 
@@ -180,8 +181,17 @@ def test_hold_says_where_the_marker_was_looked_for(tmp_path, monkeypatch):
 
 
 # ---- OWNER 12-21: an arm row of basis OWNER-M11-UNROUTED is bound to its kit and 48 h like a provisional one
-def unrouted_row(unit, kitdir, expires, basis="basis=OWNER-M11-UNROUTED"):
-    reason = "%s ref=OWNER 12-21 (x); coord-ref C [bind kit=%s sha=%s expires=%s]" % (basis, kitdir, "a" * 64, expires)
+def with_placement(kitdir, body=b"place_macro u0 1 2 R0\n"):
+    """a fixed macro placement file in the kit (the sha a bound row names) -> its sha256"""
+    import hashlib
+    (pathlib.Path(kitdir) / "macro_place.tcl").write_bytes(body)
+    with open(pathlib.Path(kitdir) / "config.mk", "a") as fh:
+        fh.write("export MACRO_PLACEMENT_TCL = /work/macro_place.tcl\n")
+    return hashlib.sha256(body).hexdigest()
+
+
+def unrouted_row(unit, kitdir, expires, basis="basis=OWNER-M11-UNROUTED", sha=None):
+    reason = "%s ref=OWNER 12-21 (x); coord-ref C [bind kit=%s sha=%s expires=%s]" % (basis, kitdir, sha or "a" * 64, expires)
     return "%s\tM11\t%s\tTF\tarm (not counted; %s)\tKV\t-\n" % (unit, reason, basis)
 
 
@@ -189,10 +199,12 @@ def test_an_unrouted_arm_row_grants_its_bound_kit_only_and_only_until_it_expires
     import time
     k = kit(tmp_path, 11, name="unit_u")
     other = kit(tmp_path / "elsewhere", 11, name="unit_u")
+    sha = with_placement(k)
+    with_placement(other)                                                              # the same placement: only the bound kit dir differs
     f = tmp_path / "exc.tsv"
     now = time.time()
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now + 47 * 3600))
-    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + unrouted_row("unit_u", k, exp))
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + unrouted_row("unit_u", k, exp, sha=sha))
     monkeypatch.setattr(H, "EXCEPTIONS", str(f))
     monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
     assert H.refusal(k, BUILD, env={}) == ""                                          # the bound kit starts
@@ -211,3 +223,16 @@ def test_an_unrouted_arm_row_without_a_bind_or_with_a_far_expiry_grants_nothing(
                  + "unit_v\tM11\tbasis=OWNER-M11-UNROUTED ref=OWNER 12-21 no bind\tTF\tarm (not counted; basis=OWNER-M11-UNROUTED)\tKV\t-\n")
     monkeypatch.setattr(H, "EXCEPTIONS", str(f))
     assert H.exception_rows(str(f), time.time()) == []
+
+
+def test_the_held_text_names_the_kits_own_sha_even_without_a_row_1223(tmp_path, monkeypatch):
+    k = kit(tmp_path, 11, name="unit_n")
+    sha = with_placement(k)
+    f = tmp_path / "exc.tsv"
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n")
+    monkeypatch.setattr(H, "EXCEPTIONS", str(f))
+    monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
+    why = H.refusal(k, BUILD, env={})
+    assert why.startswith("HELD") and sha in why, why
+    k2 = kit(tmp_path / "x", 11, name="unit_m")                                         # no placement file: says so
+    assert "unreadable" in H.refusal(k2, BUILD, env={})

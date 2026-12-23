@@ -1003,6 +1003,10 @@ def _label_extra(rows, unscanned):
     fam = sum(bool(r.get("fam_drc")) for r in act)
     if fam:
         out.append("FAM-RECORD-DRC UNJUDGED on %d routed units. The fam_drc column reports candidates pending Lef58EolKeepOut review. Only independent evidence determines DRC status." % fam)
+    km = [r for r in act if r.get("kit_marker")]
+    if km:
+        out.append("KIT-MARKER (label only, the count is NOT changed): %d counted routed unit(s) have a database that came from a kit carrying a measurement marker (lanes/KIT-MARKERS.tsv, bound by database sha256): %s%s"
+                   % (len(km), ", ".join("%s %s" % (r["die"], r["unit"]) for r in km[:12]), " ..." if len(km) > 12 else ""))
     if tally_marks._CONFLICTS:
         out.append(tally_marks.sweep_conflict_line())
     if unscanned:

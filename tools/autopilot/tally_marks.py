@@ -35,6 +35,7 @@ COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fi
 MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")   # slot_unchecked is a label, not a mark
 
 COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
+COLS += ("kit_marker",)  # COORD 12-23: advisory LABEL (kit_marker_label.py, bound by database sha); never a mark class, never a count change
 
 
 def is_marked(r):
@@ -983,6 +984,11 @@ def apply(rows, lanes):
     gone = bytes_gone_read(lanes)
     grt = grt_layer_read(lanes)
     trim = trim_spacing_read(lanes)
+    import kit_marker_label
+    _kw = []
+    kitm = kit_marker_label.read(lanes, _kw)
+    for _w in _kw:
+        print("tally_marks: " + _w, file=sys.stderr)
     for r in rows:
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
@@ -1051,6 +1057,7 @@ def apply(rows, lanes):
         r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
         r["trim_spacing"] = trim.get(r.get("odb_sha256") or "", "")
+        r["kit_marker"] = kitm.get(r.get("odb_sha256") or "", "") if r.get("stage1") == "yes" else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:

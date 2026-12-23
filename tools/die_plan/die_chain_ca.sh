@@ -10,6 +10,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); T=${CA_TOOLS:-$HERE}; H=$T/../s81_head
 mkdir -p "$OUT"; log(){ echo "$1 $(date '+%F %T')" >> "$OUT/CHAIN.log"; }
 rc=0; R_OCV=NA; R_PLAN=NA; R_BIND=NA; R_STA=NA; R_LEG=NA; STA_NOTE=""
 rm -f "$OUT/sta_ca.verdict.json"
+# a real_views.json left by an EARLIER run is not evidence for this one (REAL_VIEWS=0 or a failed step would otherwise read it): only the caller's own (REAL_VIEWS_GIVEN=1) or this run's step may write it
+[ "${REAL_VIEWS_GIVEN:-0}" = 1 ] || rm -f "$OUT/real_views/real_views.json"
 # CA_REGIONS=regions.json ({part_region}): the OCV rows (and so the plan and the bind) are keyed by the DECLARED region, not the finer partition
 PRA=(); [ -n "${CA_REGIONS:-}" ] && PRA=(--part-region "$CA_REGIONS")
 python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" ${PRA[@]+"${PRA[@]}"} --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; R_OCV=$r; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1
@@ -54,6 +56,7 @@ rv_for(){ # STA_TOOLS -> RVF (RVA filtered for that die_sta_related)
 RVF=()
 if [ "${REAL_VIEWS_GIVEN:-0}" = 1 ]; then log "REAL_VIEWS passed by caller"
 else rt=$T; [ -f "$rt/real_views.py" ] || rt=$HERE; rv_resolve "$rt" "$PLAN" "$OUT/real_views"; rv_for "$T"; log "$RVMSG"; fi
+RVJ="$OUT/real_views/real_views.json"; [ -f "$RVJ" ] || RVJ=      # coverage of real views: named in the hold report and the verdict
 if [ $rc -eq 0 ]; then
   ( cd "$T" && python3 -s die_sta_related.py "$PROOF" --plan "$PLAN" --out "$OUT/sta_ca" --corner TT --corner FF --core-insertion declared --cppr-lca --clock-cell "$CC" \
       --count-align "$OUT/count_align_bind.json" --count-align-key part $WF "${RVF[@]}" "$@" ) > "$OUT/sta_ca.log" 2>&1
@@ -61,7 +64,7 @@ if [ $rc -eq 0 ]; then
   log "STA_CA $r"
   if [ "$r" -eq 0 ]; then
     # measured vs contract hold per pair class (CONTRACT = declared/kit-contract window; MEASURED = both endpoints real views)
-    python3 -I "$HERE/real_views.py" report "$OUT/sta_ca" > "$OUT/hold_report.log" 2>&1
+    python3 -I "$HERE/real_views.py" report "$OUT/sta_ca" ${RVJ:+--views "$RVJ"} > "$OUT/hold_report.log" 2>&1
     while read -r l; do log "$l"; done < "$OUT/hold_report.log"
   else
     rc=$r
@@ -72,9 +75,9 @@ R_LEG=$?; log "STA_LEGACY $R_LEG (LEGACY T/2 landed result: informational only, 
 # DIE-HEAD 12-22 (COORD): machine-readable landed verdict.  PASS = STA_CA ran and returned 0; FAIL = STA_CA ran and failed;
 # NOT_PROVEN = STA_CA was skipped (a CA step failed) or did not run.  NOT_PROVEN exits 3 (own code) unless the caller
 # switches CA_ALLOW_NOT_PROVEN=1 on purpose (pre-solve run): then exit 0, the verdict file still says NOT_PROVEN.
-python3 -I - "$OUT" "$PLAN" "$PROOF" "$R_OCV" "$R_PLAN" "$R_BIND" "$R_STA" "$R_LEG" "$STA_NOTE" "${CA_ALLOW_NOT_PROVEN:-0}" <<'PY'
+python3 -I - "$OUT" "$PLAN" "$PROOF" "$R_OCV" "$R_PLAN" "$R_BIND" "$R_STA" "$R_LEG" "$STA_NOTE" "${CA_ALLOW_NOT_PROVEN:-0}" "$HERE" <<'PY'
 import hashlib, json, os, sys
-out, plan, proof, ocv, cplan, bind, sta, leg, note, allow = sys.argv[1:11]
+out, plan, proof, ocv, cplan, bind, sta, leg, note, allow, here = sys.argv[1:12]
 def sha(p):
     try: return hashlib.sha256(open(p, "rb").read()).hexdigest()
     except OSError: return None
@@ -110,6 +113,19 @@ ss = d.get("start_solved")
 if d["verdict"] == "PASS" and ss is not None and not (ss.get("stages_recorded_by_build") is True and ss.get("stages_sha256")):
     # a solved START input that is only a file pair (legs + stages vouching for each other) never makes a PASS
     d["verdict"], d["reason"] = "NOT_PROVEN", "the solved START input is not backed by a stages sha recorded by the build"
+# real-view coverage: a PASS is PASS only when every core and type of the die was timed on a real (signed, pin-matched) view; else PASS_CONTRACT
+# (the chain goes on, it proves less).  No real_views.json (REAL_VIEWS off / failed) = nothing known to be real.
+sys.path.insert(0, here)
+try:
+    import real_views as _RV
+    cov = _RV.coverage(json.load(open(os.path.join(out, "real_views", "real_views.json"))))
+except (OSError, ValueError, ImportError, AttributeError):
+    cov = None
+d["coverage"] = cov
+if d["verdict"] == "PASS" and not (cov and cov["complete"]):
+    d["verdict"] = "PASS_CONTRACT"
+    d["reason"] = (d["reason"] + "; " if d["reason"] else "") + ("no real_views.json: no core or type is known to be on a real view" if cov is None else
+        f"not every view is real: cores {cov['cores_real']}/{cov['cores']}, types {cov['types_real']}/{cov['types']}")
 tmp = os.path.join(out, "sta_ca.verdict.json.tmp"); open(tmp, "w").write(json.dumps(d, indent=1) + "\n"); os.replace(tmp, os.path.join(out, "sta_ca.verdict.json"))
 print("STA_CA_VERDICT", d["verdict"], d["reason"])
 PY

@@ -1866,10 +1866,22 @@ def prepare_rollout(full, hosts, tests, coalesce):
 ALERT_NOTE = "ALERT installed != rt"      # the live-only ot-heavy / ot-oom-age copies differ from main: a known, standing comparison result, not a failed copy
 
 
+def _note_kind(n):
+    """the state a per-host note names, read RIGHT AFTER the host name ('h:ok', 'h:SKIP ...', 'h:FAIL ...'), never as a substring: 'b:FAIL rsync x:SKIP y' is a FAIL.  -> 'ok' | 'SKIP' | 'FAIL' | ''"""
+    m = re.match(r"^[^\s:]+:(ok$|SKIP |FAIL )", str(n))
+    return m.group(1).strip() if m else ""
+
+
+def hub_prune_allowed(notes):
+    """COORD 12-23: the HUB snapshot prune also runs when a host was skipped for low disk (epyc8 / epyc14 sat below OT_RT_HOST_MIN_FREE_GB for days and the hub rt/
+    kept growing).  A skip is kept visible: it stays in the notes and the final line, and the prune logs it as its own state.  A failed copy (FAIL...) still blocks."""
+    return all(n == ALERT_NOTE or _note_kind(n) in ("ok", "SKIP") for n in notes)
+
+
 def prune_allowed(notes):
     """FLEET 12-22 (COORD): the pruning after a sync runs when every host note is ok; the installed-tools ALERT note alone does not stop it (since ~12-20 it did, and the hub
     rt/ grew ~57 GB a day, 1233 entries).  Any other note (a failed or skipped host, a smoke result) still blocks it."""
-    return all(":ok" in n or n == ALERT_NOTE for n in notes)
+    return all(n == ALERT_NOTE or _note_kind(n) == "ok" for n in notes)
 
 
 def deliver_rollout(full, prev, hosts, *, supersedable=False):
@@ -1915,7 +1927,10 @@ def deliver_rollout(full, prev, hosts, *, supersedable=False):
         prune_build_hosts(pins)
         if AUTO_DEDUPE:
             dedupe_build_hosts()
-    if prune_allowed(notes):
+    if hub_prune_allowed(notes):
+        _sk = [n for n in notes if ":SKIP " in n]
+        if _sk:
+            log("hub prune runs although host(s) were skipped for low disk (own state, not a failure): " + " ; ".join(n[:60] for n in _sk))
         try:
             prune_snapshots(RT, protect=(prev or "", name))
         except Exception as e:
