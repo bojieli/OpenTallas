@@ -105434,3 +105434,4 @@ intel3: ok
   3. First type, slice_station__t29__cl2e5c855a (db sha ok, 2.1 GB, 146 candidates): 0 clean, 30 filler only (no M3-M9 metal), 93 only PG metal in M3-M9, 18 signal/macro/pin metal, 5 cell. So no clean box; the best case there is filler-only (30) or under a power strap (93). Whether a power strap over the cell box is acceptable (cell pins are M1/M2; the strap layers are in the per-layer metal.json) is not decided by me; I report tiers A clean / B +filler only / C +power strap only.
   4. Edges: 4 of 108 can use a gap site (no partition); the 104 others need a partition site (86 types: 68 with db, 18 without).
   5. Not a mistake to flag: COORD said 'rerun the chain at reach 405 with the legal sites'. The 108 edges are the reach-360 solve (r360g); at 405 the unplaced edges are 151 (a different set, 138 taps). I do the 360 set first; say so if you want 405.
+- OPS-LANE 03:51 PST trend: intel3 scratch2 67118 MB.
