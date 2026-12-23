@@ -112245,3 +112245,4 @@ intel3: ok
   t3_x5 / t4_x5 (grown-row candidates): t3 kit start launched on epyc7 21:00:21Z (copy of 6.3 GB bound dir); at 21:20Z no CHAIN.log yet, so the kit has NOT started; t4 follows 5 min after t3 starter ends.
   G0 on candidate rows (rt ff5b98021f43, from src408): B5sz base 401 errors; cand_t2 401 errors (same); t4/t3 not finished.
   Waiter armed (45 min max, re-armed after each event): ends on bind result t1/w1, t3/t4 kit CHAIN.log, G0 done, or any overflow/stage change on the six kits.
+- 2026-12-23 13:21 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798059403) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
