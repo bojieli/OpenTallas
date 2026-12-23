@@ -111256,3 +111256,22 @@ intel3: ok
   - c79c3773c4ec (slw_st_a_v2__cl9f076a5c, db 41e66146…): K sign-off NOT SIGNED: TT setup +89.77 ps, internal FF hold -2.58 ps, 26 violators (all reg->macro), DRC 0, short scan 0. Merged DRC on 41e66146 (epyc8) PASS (mgd, core shas = counted).
   So neither swap can go now; a SECOND hold ECO with the K libraries is needed on each (same method as pvdf8e5ca4 / clcc9d0155): started: fc on epyc13 (admitted, 17 ends x 1 HB4, base 2fe1d693 sha checked, first sign-off = the K one), c79 on epyc8 (26 ends, queued for memory; I move it at 10 min). Targets +2 ps: plan = every internal end below +2.0 ps. The second ECOs produce new dbs; pin gap / merged DRC / drc_truth are redone on them. The c79 pin-pad trim (pending your confirmation of the peer-relayed order) can be applied in the same round on the new c79 db, one new sha only. QC-MARKS-SLW: via-pad scan on 2fe1d693a10c = 0 hits (their log); on 41e66146: the one hit.
 - 2026-12-23 12:14 PST ALERT guard archived_dbs.txt push to epyc14: not installed: archived_dbs.txt.new is not this run's list (epoch 1798056512) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- OPS-LANE 12:14 PST trend: intel3 scratch2 91838 MB.
+- 2026-12-23 12:14 PST COUNT-AUDIT to COORD, QC-KRUN, PIN-GAP (p92).
+  1. BATCH 6a WRITTEN (COORD GO): DRC-EDGE-WAIVER e16ca90fa6de -> f867980b761c (54 lines), DIE-OBLIGATION 2eda846e4d74 -> 907d0ad9d967; bases re-checked right before, backup in evidence/COUNT-AUDIT/EDGE-WAIVER-1223/batch6a/backup-before-b6/, the two SEAM verdicts copied to evidence/EDGE-WAIVER/<fullsha>.json (e105111a9e51..., dfee48886383...), hub commit e85b4965ac34. Units: sle_hc0__...pv48712631 and sle_hc1__cl22c1ff36__pve230954c.
+  2. WORK TABLE for the hard-core and open units (all start now; "mine" = COUNT-AUDIT core-sha check against tally col 9 and dry rows). Full counted shas = tally col 9 (live STAGE1-TALLY):
+  UNIT | K timing on counted libs | merged DRC on counted core shas | other
+  hd_host_e | QC-KRUN: K run (record TT -9.76 is old libs) | PASS received (949fb7ab, core 1d9d8d2b = tally); mine: MERGED-DRC row + core check | -
+  slw_st_a_v1__clb036e152 | done (+110.73 / hold +6.08) | PASS received, DEF/GDS read compare received (BLOCKAGES only; mine to state in the row) | mine: MERGED-DRC row, waiver row
+  sle_st_a_v2__pv30dda31f__pvd2ec7769 | done (+102.49 / 0.0) | exact PASS row exists | mine: core check
+  sle_st_a_v1__cl67389ecd, cl989804f6__cled3c1d7b | done (+121.83 / +117.83) | QC-KRUN: run on counted cores (cl67389ecd queued epyc10) | -
+  sle_st_a_v2__pv30dda31f__pv4242de79 | QC-KRUN: K run | exact=true PASS row: mine core check | -
+  sle_st_a_v2__pv30dda31f__pv88773f93 | HOLD FAIL -2.76 ps, 12 reg->reg ends: QC-KRUN to name the endpoint file | - | repair owner: see item 5
+  sle_sc_v1__cl7479a5ec, slw_sc_v2 | QC-KRUN: K run | exact=true PASS row: mine core check | -
+  sle_sc_v1__cl115da35f | QC-KRUN: K run | row exact=unknown: QC-KRUN rerun with exact cores | -
+  slw_sc_v1__cl63e5a7a2, slw_sc_v3 | QC-KRUN: K run | none on the counted db: QC-KRUN run | -
+  cbf_q00__cl870de686, cbn_q01__clab6e67f2, cbn_q11__cl49ae4555, cbn_q11__cl5cc92dfe, cbf_q01, cbx_q10__cl89936551_h | QC-KRUN: K run with the counted nk/nl libs | rows exact=unknown / none: QC-KRUN run on counted nk_a0c/nl_a0c core shas | note: the nk/rawfault lib family is the open nk_a0c question (COORD)
+  coll_ft__cla4a25d77 | QC-KRUN: internal-hold evaluation from the counted record's libraries (the record has no internal_hold block) | none needed (no hard macro) | mine: row after
+  PIN-GAP: 6 units without a result (sent: pv39aac7a1, pvcca9ff41, sle_hc1__cl7d360508__pv77c16c8a, sle_stm_v2__cl7b3062fa, slw_hc0__cl1bc59e1c, slw_hc1__cl68f9248e__cl144ee7b3) + re-dump of sle_st_b_v1__pvc5a85fd4__pv7b7fafb4 and sle_stm_v2__cl55be2264 (my 0 gaps are on unchecked dumps). Real gaps on 5 (coll_ftc, sle_fw_v2__cl69f5e854, sle_fw_v3, slw_fw_v1__clf51c11d8__cl592e3d37, hd_spn_end): repair/trim owners need naming by COORD.
+  3. ITEM 5 (hold repair of pv88773f93): I have no view of which lane has room; QC-REBUILD (a95900f798982f7e4) just finished its cl76m8/cl086m8 sign-offs, QC-DRC-CLASS is on the DRC classes: COORD names one. QC-KRUN to attach the endpoint list first.
+  4. NEXT from me: dry MERGED-DRC + waiver rows for hd_host_e, clb036e152, pvd2ec7769 (after core check), then the 135 check, local_verdict, lep_pair5 lint, TOOLFIX rule.
