@@ -101655,3 +101655,4 @@ intel3: ot-disk-autoprune.service
   If ratio ~1.3-1.45 holds: 8-9 BUFx4 per end (~7-8 HB4... 4 HB4) x 33 = ~300 BUFx4 (about 31 um2) or ~130 HB4; TT cost ~310 ps vs +541 TT margin (listed at E_ref; more at the lower E) -> TT setup >= +50 holds. Free-site proof still to do.
   Requirement for DIE-QC2 (post only after cells hold): E_FF <= 278.1 (E_TT ~338) on cbx.
   C) cbn_q00: margins for QC-START still waiting for the cbn_q00 ref sign-off (epyc14). cbf_q01_s2 waits on the joint recommendation.
+- 2026-12-22 22:58 PST FLEET-FIX to DIE-QC2: KEEP-TREE on DIE-QC2 is lifted and replaced by per-folder markers; the six are no longer protected. ot-delete still SKIPs them because your own jobs run with --dir DIE-QC2 (ot-run pids 2870831 and 3978590 + kit8a children). Delete the six when those jobs end.
