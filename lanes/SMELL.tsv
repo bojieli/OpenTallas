@@ -8484,3 +8484,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798021807	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo	KV	kv3_hub_Eo	4_1_cts	CTS	CTS stage 3.6 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 75 GB free (< 150 GB scratch floor: draining)	KV-WIDE
 1798021807	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pws_clbeo	?	pws_clbeo	pws	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
 1798021807	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_st_b_v1__pvc5a85fd4__pv38472fb8/repaired	?	repaired	pws	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1798022705	/srv/opentallas-scratch2/claude/QC-REBUILD/frz/cl5ea/pws2	?	pws2	run	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-REBUILD
+1798022705	/srv/opentallas-scratch3/claude/HEAD-REBUILD/hd_spn/so/base_new/6_final.odb	?	hd_spn	pg_check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	HEAD-REBUILD
