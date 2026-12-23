@@ -7807,3 +7807,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 950 / 1007 | 259 | 7.14 / 112 | ? / ? | -
 - 2026-12-22 18:05 PST HOST-REPORT 2026-12-22 18:05 | tolera L7.23/112 units0 free267G | loved- L31.23/96 units22 free278G | outgoi L85.88/96 units23 free28G | renewe L50.51/96 units33 free257G | civil- L26.05/96 units15 free140G | mighty L120.97/96 units29 free11G | exact- L44.47/96 units10 free95G | helped L22.40/112 units13 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-22 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-22 18:10 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
