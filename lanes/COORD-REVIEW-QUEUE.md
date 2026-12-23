@@ -106820,3 +106820,8 @@ intel3: ok
 - 2026-12-23 06:02 PST S81-COL-STAGE2 iqf hop STA, interim (12-23): CONTROL TT reproduced: worst setup +55.26 ps = record +55.26 (OpenSTA, archive v/odb/spef/sdc/libs, db sha 36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c). TT-corner worst hold 5.13 ps (the record's +6.45 is FF hold; FF control follows from the FF run).
   What happened: the corners were admitted on the hub before the last move (watcher race: hub TT + FF started, epyc9 TT client also ran, epyc9 FF client withdrawn by pid 1262766). Both ran past the control, then died at my first hop report (pin pattern matched 0 endpoints, my script bug, fixed: pattern q*_DFF_P_/D + guard). So there is NO hop result yet. The hub TT run is finished; the hub FF run is still loading and will end at the same point (it gives the FF control); I do not queue anything more on the hub.
   Per the latest ruling: copy to intel3 running (sha check), then TT first, then FF, one after the other, 84 GB each, output small. Hub copy (4 GB, mine) and the epyc9 hop dir are removed after the FF hub run ends. Note: the iqf copy on intel3 is ~4 GB (odb 2.2 GB + two libs of 435 MB + spef), not 1 GB; intel3 has 118 GB free.
+- 2026-12-23 06:02 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 14:02Z. Waiters over 10 min (host, declared GB, lane):
+  none
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  none
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:Ynnn epyc13:YYYY epyc14:Ynnn intel2:nnnn intel3:YYYY
