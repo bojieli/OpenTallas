@@ -24,8 +24,15 @@ def trim_to(s, l, gap):
     return new if new[3] - new[1] >= MINLEN else None
 
 
-def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False, pair_rule=None, max_rule=None, pair_gap=None):
-    """-> (report list [nm], edits {id(box_dbu): (x0, y0, x1, y1) in dbu})"""
+def inside(new, old):
+    return old[0] <= new[0] and old[1] <= new[1] and new[2] <= old[2] and new[3] <= old[3] and new[0] < new[2] and new[1] < new[3]
+
+
+def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False, pair_rule=None, max_rule=None, pair_gap=None, trim_boxes=None):
+    """-> (report list [nm], edits {id(box_dbu): (x0, y0, x1, y1) in dbu})
+    trim_boxes = {(master, pin): {"layer", "new_nm": [x0, y0, x1, y1]}} (explicit list from the block owner): a close pair is trimmed ONLY by replacing a box of a LISTED
+    pin by its listed new box (inside the old box, and the pair no longer violates by the same test that reported it); every other pair stays reported (fixed False),
+    never trimmed silently.  The legacy y-trim of trim_close is off while a list is given."""
     k = 1000.0 / dbu_per_um
     nm = {id(b): [b[0]] + [v * k for v in b[1:5]] + [b[5]] for b in boxes_dbu}
     order = sorted(boxes_dbu, key=lambda b: (b[0], b[2]))
@@ -63,7 +70,24 @@ def analyse(name, boxes_dbu, rule, dbu_per_um, trim_close=False, pair_rule=None,
                      boxes_nm=[a[1:5], c[1:5]], fixed=False)
             new = trim_to(s, l, ry) if dy == 0 else None                    # a trim along y only helps when the pins overlap in y (side by side)
             r["contained"] = dy == 0 and new is None
-            if trim_close and new is not None and id(S) not in edits:
+            if trim_boxes is not None:
+                for X, Y in ((S, Lg), (Lg, S)):
+                    x, y = nm[id(X)], nm[id(Y)]
+                    ent = trim_boxes.get((name, x[5]))
+                    if not ent or ent["layer"] != x[0] or id(X) in edits or not inside(ent["new_nm"], x[1:5]):
+                        continue
+                    nx = ent["new_nm"]
+                    d2, dx2, dy2 = dist([x[0]] + nx, y)
+                    if pair_gap:
+                        g2, kind2, m2 = pair_gap(nx, y[1:5], x[0]); clear = g2 >= m2
+                    else:
+                        rx2, ry2 = rule(x[0], "x"), rule(x[0], "y"); clear = dx2 >= rx2 or dy2 >= ry2
+                    if clear:
+                        edits[id(X)] = tuple(round(v / k) for v in nx)
+                        r.update(fixed=True, listed=True, trimmed_pin=x[5], was_nm=x[1:5], now_nm=list(nx), gap_after_nm=round(d2, 1))
+                        break
+                    r["listed_but_not_clearing"] = x[5]
+            elif trim_close and new is not None and id(S) not in edits:
                 edits[id(S)] = tuple(round(v / k) for v in new); r.update(fixed=True, was_nm=s[1:5], now_nm=list(new))
             rep.append(r)
     return rep, edits

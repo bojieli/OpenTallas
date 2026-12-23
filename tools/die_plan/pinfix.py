@@ -39,6 +39,14 @@ for i in block.getInsts():
     if str(m.getType()).startswith("BLOCK"):
         masters.setdefault(m.getName(), m)
 trim_close = os.environ.get("PINFIX_TRIM_CLOSE") == "1"
+trim_boxes = None
+if os.environ.get("PINFIX_TRIM_BOXES"):
+    # explicit list from the block owner: [{"master","pin","layer","new_nm":[x0,y0,x1,y1]}]; needs PINFIX_TRIM_CLOSE=1; only these pins are trimmed, every other close pair stays reported
+    if not trim_close:
+        sys.exit("PINFIX_TRIM_BOXES needs PINFIX_TRIM_CLOSE=1")
+    trim_boxes = {(e["master"], e["pin"]): e for e in json.load(open(os.environ["PINFIX_TRIM_BOXES"]))}
+    trim_close = False
+seen_pin_box = {}
 report = []
 for name, m in sorted(masters.items()):
     boxes = []
@@ -49,7 +57,9 @@ for name, m in sorted(masters.items()):
             for b in p.getGeometry():
                 if b.getTechLayer() is not None:
                     boxes.append([b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), t.getName(), p, b])
-    rep, edits = C.analyse(name, boxes, rule, dbu, trim_close, pair_rule=pair_rule, max_rule=max_rule, pair_gap=pair_gap)
+    rep, edits = C.analyse(name, boxes, rule, dbu, trim_close, pair_rule=pair_rule, max_rule=max_rule, pair_gap=pair_gap, trim_boxes=trim_boxes)
+    for b in boxes:
+        seen_pin_box.setdefault((name, b[5]), []).append((b[0], [v * 1000.0 / dbu for v in b[1:5]]))
     for b in boxes:
         if id(b) in edits:
             x0, y0, x1, y1 = edits[id(b)]
@@ -57,6 +67,15 @@ for name, m in sorted(masters.items()):
             odb.dbBox_destroy(b[7])
             odb.dbBox_create(pin, layer, x0, y0, x1, y1)
     report += rep
+if trim_boxes:
+    # a listed pin of a master that is in this die must end up trimmed (applied now) or already equal to its listed box: else stop (a stale list never passes silently)
+    for (m, pin), e in sorted(trim_boxes.items()):
+        if not any(mm == m for mm, _ in seen_pin_box):
+            continue
+        done = any(r["master"] == m and r.get("listed") and r.get("trimmed_pin") == pin for r in report)
+        already = any(L == e["layer"] and all(abs(v - w) < 0.5 for v, w in zip(bx, e["new_nm"])) for L, bx in seen_pin_box.get((m, pin), []))
+        if not (done or already):
+            sys.exit(f"PINFIX_TRIM_BOXES: listed pin {m}/{pin} not trimmed and not already at {e['new_nm']}: the list does not fit this abstract")
 json.dump(report, open(os.environ["PINFIX_REPORT"], "w"), indent=1)
 odb.write_db(db, os.environ["PINFIX_OUT"])
 print("PINFIX pairs", len(report), "overlap", sum(r["kind"] == "overlap" for r in report), "overlap_fixed", sum(r["kind"] == "overlap" and r["fixed"] for r in report),
