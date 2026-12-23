@@ -114014,3 +114014,4 @@ intel3: ok
   19 min | kw43-wave-1109n | ..__cl19bb38ef_1223231042/gen/slw_su_c__cl19bb38ef | asked epyc14 | declared 48 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 99 - 48 headroom - 3 | admits now: intel3
   19 min | QC-REBUILD-3 | ..claude/private/QC-REBUILD-3/ts/cbxctl_8a349096ef | asked epyc9 | declared 72 -> keep (?) | gate@epyc9 ot-heavy: admitted on renewed-glider as oth-ubuntu-655699-1798068517 after 254 s | admits now: intel3
   15 min | SIGN-QC-SLW | ..opentallas-scratch2/claude/SIGN-QC-SLW/sc_v1/eco | asked epyc10 | declared 46 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 177 - 100 h | admits now: intel3,epyc7
+- 2026-12-23 15:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12659 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
