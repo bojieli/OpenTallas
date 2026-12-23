@@ -28,6 +28,37 @@ def _adjacent(a, b):
     return False
 
 
+def _inter(a, b):
+    return (max(a[1], b[1]), max(a[2], b[2]), min(a[3], b[3]), min(a[4], b[4]))
+
+
+def _covered(box, rects):    # is `box` (x0,y0,x1,y1) wholly inside the union of `rects`?  coordinate compression
+    xs = sorted({box[0], box[2]} | {v for r in rects for v in (r[0], r[2]) if box[0] < v < box[2]})
+    ys = sorted({box[1], box[3]} | {v for r in rects for v in (r[1], r[3]) if box[1] < v < box[3]})
+    for i in range(len(xs) - 1):
+        for k in range(len(ys) - 1):
+            cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[k] + ys[k + 1]) / 2
+            if not any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in rects): return False
+    return True
+
+
+def _cut_on_pin(cut, pn, pads):
+    """the cut sits wholly on metal that belongs to the pin (the pin plus the same-net pin-layer shapes joined to it, transitively), and the pad that carries it
+    overlaps the pin by at least the cut's smaller side in BOTH directions: a sliver of overlap, or a cut half beside the pin, is not a landing."""
+    comp = [pn]; rest = list(pads); grew = True
+    while grew:
+        grew = False
+        for q in list(rest):
+            if any(_touch(q, c) for c in comp): comp.append(q); rest.remove(q); grew = True
+    cb = (cut[1], cut[2], cut[3], cut[4]); side = min(cb[2] - cb[0], cb[3] - cb[1])
+    if not _covered(cb, [(c[1], c[2], c[3], c[4]) for c in comp]): return False
+    for q in comp:
+        if q is pn or not _area(q, cut): continue
+        ix = _inter(q, pn)
+        if ix[2] - ix[0] >= side and ix[3] - ix[1] >= side: return True
+    return False
+
+
 def landing(port, shapes, pin, pin_layer):
     """port: the tap's shape; shapes: every shape of the net; pin: (x0,y0,x1,y1) of one pin geometry; -> (landed:bool, how:str)"""
     nodes = [port] + [s for s in shapes if s != port]
@@ -38,10 +69,13 @@ def landing(port, shapes, pin, pin_layer):
             if j not in seen and _adjacent(nodes[i], s): seen.add(j); todo.append(j)
     up = LAYERS[LAYERS.index(pin_layer) + 1]; pn = (pin_layer,) + tuple(pin)
     cut_name = up if _is_cut(up) else None
+    pads = [nodes[j] for j in seen if nodes[j][0] == pin_layer]
     for j in seen:
         s = nodes[j]
-        if cut_name and s[0] == cut_name and _area(s, pn): return True, "via_on_pin"
+        if cut_name and s[0] == cut_name and _area(s, pn) and _cut_on_pin(s, pn, pads): return True, "via_on_pin"
     for j in seen:
         s = nodes[j]
-        if s[0] == pin_layer and j != 0 and _area(s, pn): return True, "wire_on_pin"
+        if s[0] == pin_layer and j != 0 and _area(s, pn):      # a wire/pad laid onto the pin: must cover the pin's full narrow side, not a sliver of it
+            ix = _inter(s, pn); wx, wy = pn[3] - pn[1], pn[4] - pn[2]
+            if ix[2] - ix[0] >= wx if wx <= wy else ix[3] - ix[1] >= wy: return True, "wire_on_pin"
     return False, "no_path" if len(seen) == 1 else "path_misses_pin"

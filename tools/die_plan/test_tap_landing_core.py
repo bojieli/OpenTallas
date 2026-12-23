@@ -10,7 +10,7 @@ def stack(extra):
 
 
 def test_jog_lands_on_pin():
-    ok, how = landing(PORT, stack([("V7", 1004, 240, 1028, 264)]), PIN, L)
+    ok, how = landing(PORT, stack([("V7", 1004, 240, 1028, 264), ("M7", 1000, 236, 1032, 268)]), PIN, L)
     assert ok and how == "via_on_pin"
 def test_wire_ends_4nm_beside_pin_without_via_fails():
     ok, how = landing(PORT, stack([("M7", 1036, 240, 1100, 264)]), PIN, L)   # same-layer wire that stops 4 nm beside the pin
@@ -21,12 +21,12 @@ def test_tap_moved_1um_away_without_wire_fails():
 def test_via_pad_beside_the_pin_fails():
     ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264)]), PIN, L); assert not ok
 def test_wire_overlapping_pin_lands():
-    ok, how = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1020, 240, 1064, 264)]), PIN, L)
+    ok, how = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1000, 240, 1064, 264)]), PIN, L)
     assert ok and how == "wire_on_pin"
 def test_gap_in_the_stack_fails():
     ok, _ = landing(PORT, [("M8", 1000, 230, 1090, 290), ("V7", 1004, 240, 1028, 264)], PIN, L); assert not ok   # no V8 joins M9 to M8
 def test_corner_touch_is_no_join():
-    ok, _ = landing(PORT, stack([("V7", 1004, 240, 1028, 264), ("M7", 1032, 768, 1100, 800)]), PIN, L); assert ok   # via already lands; corner shape irrelevant
+    ok, _ = landing(PORT, stack([("V7", 1004, 240, 1028, 264), ("M7", 1000, 236, 1032, 268), ("M7", 1032, 768, 1100, 800)]), PIN, L); assert ok   # via already lands; corner shape irrelevant
     ok, _ = landing(PORT, stack([("M7", 1032, 768, 1100, 800)]), PIN, L); assert not ok
 def test_wire_abutting_the_pin_edge_is_not_on_it():
     ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1032, 240, 1100, 264)]), PIN, L); assert not ok
@@ -34,3 +34,12 @@ def test_corner_only_joint_does_not_connect():
     pin = (1064, 264, 1100, 300)
     ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1040, 240, 1064, 264), ("M7", 1064, 264, 1100, 300)]), pin, L); assert not ok
     ok, _ = landing(PORT, stack([("V7", 1040, 240, 1064, 264), ("M7", 1040, 240, 1064, 270), ("M7", 1064, 264, 1100, 300)]), pin, L); assert ok   # shares an edge segment
+def test_cut_half_beside_the_pin_is_no_landing():
+    # pad 36 wide centred on a cut that is half beside the 32 nm pin: the pad overlaps the pin by 18 nm in x (< the 24 nm cut side) -> sliver, not landed
+    ok, _ = landing(PORT, stack([("V7", 1020, 240, 1044, 264), ("M7", 1014, 234, 1050, 270)]), PIN, L); assert not ok
+def test_cut_wholly_on_pin_with_pad_lands():
+    ok, how = landing(PORT, stack([("V7", 1004, 240, 1028, 264), ("M7", 1000, 236, 1032, 268)]), PIN, L); assert ok and how == "via_on_pin"
+def test_cut_over_pin_edge_with_wide_pad_but_enough_overlap():
+    ok, _ = landing(PORT, stack([("V7", 1008, 240, 1032, 264), ("M7", 998, 232, 1040, 272)]), PIN, L); assert ok   # pad overlaps the pin by 32 x 40
+def test_cut_hanging_off_the_pin_end_is_no_landing():
+    ok, _ = landing(PORT, stack([("V7", 1004, -14, 1028, 10), ("M7", 1000, -18, 1032, 14)]), PIN, L); assert not ok     # pad overlaps the pin end by 14 nm < 24 nm cut side
