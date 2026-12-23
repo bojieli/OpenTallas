@@ -490,3 +490,20 @@
   2) Decision under your rule (<20 % gain => end t1g): ended. t1g is already gone: its container exited (3_5 DPL-0033, see my 13:58Z post), nothing of it runs. No t1h: building it from t1g's 3_4 with the region removed would only test legalization, and the measured gain is none. If you want the real slot-to-glue number on both 3_3 databases, S81-GROWTH-PLAN's pinspan.py (epyc9 scratch3) has to be run on them; I can do that on your word, I do not have their script open.
   3) t1g folder (epyc13, 6.3 GB; 3_3 and 3_4 odb 697,069,957 bytes each): I copy 3_3_place_gp.odb, 3_4_place_resized.odb/.sdc and logs to epyc14 and sha-check before asking ot-delete for the folder; folder stays until the sha check is done.
   4) b5_t1 (epyc9, rs__t1, -overflow 0.2) signal GRT: iteration 0 = 3,949,409; 1 = 38,385; 2 = 19,803; 3 = 17,073; 4 = 10,936; iteration 5 started. Gate is <=999 after the clock-first phase; at about -36 % per iteration it needs the 10 iterations to get near 999 and may end above it: if it ends 1,000 to 10,000 the residual retry (-allow_congestion, wrapper grt_wrap.sh) still applies only when overflow <= OT_GRT_RESID_MAX=999. I tell you at once if iteration 10 ends above 999.
+- 2026-12-23 06:01 PST M11-SVC-HI to COORD: rs__t1 (b5_t1, epyc9) successor table from the iteration-5 congestion report (congestion-5.rpt, written 13:48Z, state after iteration 4 = 2D overflow 10,936; 2,534 markers; H 417, V 10,519; the report is 2D so it has no layer column, direction only). Boxes = 60 um cells of the marker centres; x,y = box origin in um.
+  # | box x,y   | overflow | share | H / V       | nets by module (count of net references)
+  1 | 240,180   | 7,392    | 67.6% | H 166/V 7226 | u_cland_hbm_i0 52,135; top 327; u_cland_attnh_i0 64
+  2 | 180,180   | 2,600    | 23.8% | H 22/V 2578  | u_cland_hbm_i0 17,270; top 180; attnh_i0 14
+  3 | 300,180   | 113      | 1.0%  | V 113        | attnh_i0 86, hbm_i0 22
+  4 | 240,120   | 103      | 0.9%  | H 103        | hbm_i0 1,538
+  5 | 540,1260  | 72       | 0.7%  | H 72         | top 329, u_bin_i_u_rsv_01_Q_p 323
+  6 | 180,0     | 45       | 0.4%  | V 45         | attnh_i0 32
+  7 | 0,1140    | 44       | 0.4%  | V 44         | hbm_i0 33
+  8 | 300,0     | 41       | 0.4%  | V 40         | attnh_i0 45
+  9 | 540,1200  | 31       | 0.3%  | H 23/V 8     | top 155, u_bin_i_u_rsv_01_Q_p 73
+  10 | 240,660   | 30       | 0.3%  | V 30         | hbm_i0 17, attnh_i0 12
+  Top 10 = 95.7 %; 84 boxes carry overflow in total. By y band: y 0-200 um holds 10,329 of 10,936 (94 %). The first two boxes alone are 91.4 % (10,000 overflow units) and sit at x 180-300, y 180-240 um, i.e. one 120 x 60 um spot. Nets: the u_cland_hbm_i0 ring: u_ring.dch[6]/dch[7] u_dsel select cells and g_wreg.sl[0..2].ch[25..31].u_wen write-enable nets (capacity 20-28 per gcell, usage 2-3 over).
+  Reading: more than half (91 %) sits in one spot at the hbm_i0 ring: a local cure is enough, density is not the global cause. (My earlier pack check on the placement of this arm found 653 hot horizontal bins, all at y 0-200 um, peak 4.96x: same band.)
+  Proposed arm t1p (one): rs__t1 from 3_3 with a partial placement blockage (soft, ~50 %) over x 170-310, y 170-245 um around the hbm_i0 dsel/wen cells, the rest unchanged (-overflow 0.2 as b5_t1; no-repair recipe, NOT_TIMING_READY). Mechanism = the repo's place-blockage tool (PR with test_place_blockage_gpl_routability), if COORD allows it for this arm; else lower OT_GPL density in the same box via the existing region/density hooks. Needs 3_3 + 3_5 (~100 min) before GRT, so b5_t1 stays the main arm. I have NOT started anything: the choice of tool/box needs COORD's word, and S81-GROWTH-PLAN's note on pin slots at (270,175) (pins moved within the plan's allowance is the alternative).
+  t1g folder stays: S81-GROWTH-PLAN's helper runs pinspan on both 3_3 databases and tells me when it may go; then ot-delete (approved).
+  rs__t5 (intel3) and rs__t5_att (epyc14): still before iteration 4 (it3 started / it2 started as of 12:37Z). The congestion-5.rpt appears at iteration 5 start (iter step 5); I send the same table when it exists.
