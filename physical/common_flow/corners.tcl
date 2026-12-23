@@ -52,9 +52,13 @@ write_timing_model -library_name $::env(OT_MOD)_$c $::env(OT_OUT)/$::env(OT_MOD)
 # above a separate single-corner write_timing_model run of the same database; setup/hold/insertion equal, cause open
 # (he_epc: 0.00 ps on 17304 arcs). That is optimistic for hold, so the library carries the line below and the die hold
 # check adds OT_ETM_HOLD_MARGIN_PS (5) on libs of this generator until the cause is found.
-set ot_fh [open $::env(OT_OUT)/$::env(OT_MOD)_$c.lib r]; set ot_txt [read $ot_fh]; close $ot_fh
+# ETM-MARGIN-BEGIN
+set ot_lib $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
+set ot_fh [open $ot_lib r]; set ot_txt [read $ot_fh]; close $ot_fh
 set ot_nl [string first "\n" $ot_txt]
 set ot_txt "[string range $ot_txt 0 $ot_nl]  /* OT_ETM_HOLD_MARGIN_PS: 5 -- corners.tcl clock-to-output is up to +3.4 ps above single-corner, cause open */\n[string range $ot_txt [expr {$ot_nl + 1}] end]"
-set ot_fh [open $::env(OT_OUT)/$::env(OT_MOD)_$c.lib w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
+set ot_fh [open $ot_lib.tmp w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
+file rename -force $ot_lib.tmp $ot_lib
+# ETM-MARGIN-END
 puts "OT_ETM_DONE $c"
 exit
