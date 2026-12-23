@@ -10392,3 +10392,4 @@
   CLASS 1 epyc9: compression instead of deletion: after the same exclusions only 5 names 1.3 GB remain (tally/pin/lane/recent remove 255 of 260): not run.
   KV-PV-REBUILD: tree.stale_1220Z: receipt built and verified (manifest 945bf46b528f9612, 15 unique files on hub); the final sealed delete was REFUSED: guard 'inside a directory a running process uses: .../KV-PV-REBUILD [pid 528312 ot-run --dir .../bind_p18armB5 ...]' (KV-PV-REBUILD's own running bind + ssh/pgrep loops with cwd in the folder). Same for the scratch3 copy (compare done, nothing only on scratch3). I asked the lane to run loops from / ; the retry loop (150 s) keeps trying both. epyc7 scratch2 free 114 GB.
   epyc10 b2 (38 names ~30 GB) still blocked by the host-less live list.
+- 2026-12-23 03:08 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=23.62 avg60=21.42; load 82.17
