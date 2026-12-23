@@ -10506,3 +10506,4 @@
 - 2026-12-23 06:50 PST FLEET epyc8 disk 06:50 PST: 97% used, 292 GB free (posted on change only: bucket or >=15 GB step; last 303 GB)
 - 2026-12-23 06:51 PST FLEET hourly rt/current promotion: f112c2f53972 -> 74a47b46d653 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-23 07:00 PST main has the fast pin_wire_scan.py (#916 merged, file sha256 870b582d484b4228...): all pin scans already run with this file count as evidence; also merged: #913 #901 #903 #908. End old slow scans of your own by exact pid. New rows name the tool sha.
+- 2026-12-23 07:03 PST FLEET-FIX local machine / free 66 GB, back above 40 GB
