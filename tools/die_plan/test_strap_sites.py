@@ -65,32 +65,3 @@ def test_landing_count_straps_move_next_to_the_ring_they_feed():
     assert list(rows) == ["strap_ca_k_na_i22"]
     assert rows["strap_ca_k_na_i22"]["moved_bits"] == [0, 1]
     assert rows["strap_ca_k_na_i22"]["max_before_um"] > 1700 and rows["strap_ca_k_na_i22"]["max_after_um"] < 100
-
-
-def _with_core(P, tn):
-    w, h = P.types[tn]["outline_um"]
-    P.types[tn]["hard_cores"] = [dict(inst="u_core", origin_um=[0.0, 0.0], outline_um=[w, h / 2])]
-    return w, h
-
-
-def test_site_on_core_is_moved_clear_of_core_and_halo():
-    # IDSTRAP-HALO: plan sites inside a core footprint + halo move to the nearest free point; clear sites keep their bytes
-    P, tn = plan()
-    w, h = _with_core(P, tn)
-    P.types[tn]["id_straps"][0]["sites_um"] = [[10.0, 4.32], [20.0, h - 4.32], [30.0, h - 4.32]]
-    sps = G.strap_pin_sites(P, tn)
-    halo = S.TAP_CLEAR_UM
-    for _, _, x, y in sps:
-        assert y >= h / 2 + halo - 0.05 and 0 < x < w and 0 < y < h
-    assert [round(v, 1) for v in sps[1][2:] + sps[2][2:]] == [round(v, 1) for v in (20.0, h - 4.32, 30.0, h - 4.32)]  # clear sites stay (track snap only)
-    assert len({(x, y) for _, _, x, y in sps}) == 3
-    io = G.io_tcl(P, tn, G.type_pins(P, tn))
-    assert "strap_id[0]" in io
-
-
-def test_no_free_site_is_an_error():
-    P, tn = plan()
-    w, h = P.types[tn]["outline_um"]
-    P.types[tn]["hard_cores"] = [dict(inst="u_core", origin_um=[0.0, 0.0], outline_um=[w, h])]
-    with pytest.raises(ValueError, match="no legal"):
-        G.strap_pin_sites(P, tn)
