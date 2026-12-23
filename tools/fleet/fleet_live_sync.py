@@ -15,6 +15,7 @@ import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, tim
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
+from ot_delete_guard import HOST_ALIAS
 
 import ot_hub as HUBID
 # COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."): the hub was the literal "intel2", asked LOCALLY.  Run on a hub elsewhere that
@@ -64,6 +65,23 @@ def is_client(c):
     return False
 
 
+KNOWN = KNOWN_HOSTS_HERE
+
+
+def scoped(c):
+    """TOOLFIX 12-23: 'h1,h2' when this ot-run client names its hosts explicitly (--hosts, once, every name a known fleet alias), else '' (unclear: counts on every host, as before).
+    Same rule as ot_delete_guard.cmd_targets for the ot-run form; the ssh form is not exported (a remote ot-run decides by its own --hosts)"""
+    a = [x for x in c.split("\n") if x]
+    base = lambda x: x.rsplit("/", 1)[-1]
+    if a and base(a[0]).startswith("python"):
+        k = next((i for i, x in enumerate(a[1:], 1) if not x.startswith("-")), 0)
+        a = a[k:] if k else []
+    if not a or base(a[0]) != "ot-run" or a.count("--hosts") != 1 or a.index("--hosts") + 1 >= len(a):
+        return ""
+    hs = a[a.index("--hosts") + 1].split(",")
+    return ",".join(sorted(hs)) if hs and all(h in KNOWN for h in hs) else ""
+
+
 def client_path(p):
     m = LANE.match(p)
     return p + "/." if m and m.group(1) in DOT else p
@@ -78,7 +96,8 @@ for p in glob.glob("/proc/[0-9]*"):
     if "ot-fleet-hold" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
     elif is_client(c):
-        out.update(client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
+        tg = scoped(c)
+        out.update(("@" + tg + " " if tg else "") + client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
     elif "ot-run" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form
 dk = "none"
@@ -99,7 +118,7 @@ except Exception as e:
     dk = "no-answer"
 print("# host %s %d docker=%s" % (socket.gethostname(), time.time(), dk))
 print("\n".join(sorted(out)))
-'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES))
+'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES)).replace("KNOWN_HOSTS_HERE", repr(sorted(set(HOST_ALIAS.values()))))
 
 
 def export_host(h, timeout=EXPORT_TIMEOUT_S):
@@ -121,7 +140,7 @@ def store(host_dir, h, txt):
     dst = os.path.join(host_dir, h + ".txt")
     if "docker=no-answer" in txt.split("\n", 1)[0] and os.path.exists(dst):
         old = open(dst, errors="replace").read().split("\n")
-        txt = "\n".join([old[0]] + sorted({x for x in old[1:] + txt.split("\n")[1:] if x.startswith("/srv/")})) + "\n"
+        txt = "\n".join([old[0]] + sorted({x for x in old[1:] + txt.split("\n")[1:] if x.startswith("/srv/") or x.startswith("@")})) + "\n"
     tmp = dst + ".tmp"
     open(tmp, "w").write(txt); os.replace(tmp, dst)
 
@@ -170,7 +189,7 @@ def merge(host_dir, now=None):
         except (OSError, IndexError, ValueError):
             continue
         ages[f[:-4]] = int(now - t)
-        paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/"))
+        paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/") or (x.startswith("@") and " /srv/" in x))
     head = "# built %d\n# hosts %s\n" % (now, " ".join("%s:%ds" % kv for kv in sorted(ages.items())))
     return head + "\n".join(sorted(paths)) + "\n", ages
 

@@ -160,6 +160,56 @@ def self_alias():
     return HOST_ALIAS.get(h, h if h in HOST_ALIAS.values() else None)
 
 
+_SSH_OPTS_WITH_VALUE = set("bcDEeFIiJLlmOopQRSWw")      # ssh options that take the next argument as a value
+
+
+def cmd_targets(argv):
+    """TOOLFIX 12-23 (COORD: a process on host B named the same absolute path as the delete on host A): the fleet aliases a client command line is ABOUT, or None when that is
+    not clear (None = the line counts on every host, exactly as before).  Only two forms are scoped:
+      ot-run ... --hosts A[,B]   (argv[0] ot-run, or python .../ot-run): the job runs on A / B;
+      ssh [opts] HOST CMD...     (CMD without ot-run: a scan / ls / du on HOST; with ot-run the ot-run's own --hosts decides, else unclear).
+    Every host name must be a known fleet alias, and `--hosts` given twice, a variable, a glob or any other word makes the line unclear."""
+    a = [x for x in argv if x != ""]
+    if not a:
+        return None
+    base = lambda x: x.rsplit("/", 1)[-1]
+    known = set(HOST_ALIAS.values())
+    i = 0
+    if base(a[0]).startswith("python"):
+        i = next((k for k, x in enumerate(a[1:], 1) if not x.startswith("-")), 0)
+        if not i or base(a[i]) != "ot-run":
+            return None
+        a = a[i:]
+    if base(a[0]) == "ot-run":
+        if a.count("--hosts") != 1 or a.index("--hosts") + 1 >= len(a):
+            return None
+        hs = a[a.index("--hosts") + 1].split(",")
+        return frozenset(hs) if hs and all(h in known for h in hs) else None
+    if base(a[0]) == "ssh":
+        k = 1
+        while k < len(a) and a[k].startswith("-"):
+            k += 2 if (len(a[k]) == 2 and a[k][1] in _SSH_OPTS_WITH_VALUE) else 1
+        if k >= len(a):
+            return None
+        dest = a[k].rsplit("@", 1)[-1]
+        if dest not in known:
+            return None
+        rest = " ".join(a[k + 1:])
+        if "ot-run" in rest or "ssh " in rest or "ot-fleet-hold" in rest:
+            return None                       # a remote ot-run decides by its own --hosts (a bare one may place anywhere), a hop is unclear
+        return frozenset([dest])
+    return None
+
+
+def cmd_elsewhere(cmdline_text, me=None):
+    """True when the command line (NUL or newline separated) is scoped to hosts that do NOT include this one (so it does not protect a path HERE); unknown self or unclear = False"""
+    me = me or self_alias()
+    if not me:
+        return False
+    tg = cmd_targets(cmdline_text.replace("\0", "\n").split("\n"))
+    return tg is not None and me not in tg
+
+
 _CACHE = {"t": float("-inf"), "v": ""}    # monotonic stamps (live_text): -inf, so no first call -- even seconds after boot -- reads as a fresh scan
 
 # These managed Explorer/fleet-viz settings each name one absolute local path.
@@ -368,7 +418,9 @@ def _live_text(skip=()):
             if pid not in anc:            # an ancestor's cmdline is the delete request itself; its cwd / open files still count
                 with open(p + "/cmdline", "rb") as f:
                     cmdline = f.read()
-                t.append(cmdline.decode("latin1").replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
+                ctext = cmdline.decode("latin1")
+                if not cmd_elsewhere(ctext):          # TOOLFIX 12-23: `ssh epyc7 ls <path>` / `ot-run --hosts epyc9 --dir <path>` here protect the path on THAT host only
+                    t.append(ctext.replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
             cwd, own = _proc_paths(p)
             if not kit_only:
                 t.extend(own)
@@ -1949,6 +2001,21 @@ def fleet_live(path=None, now=None):
     return txt, (now or time.time()) - int(m.group(1))
 
 
+def fleet_text_here(txt, me=""):
+    """the fleet list as it applies on THIS host: a line `@A[,B] /srv/..` (an ot-run client with explicit --hosts, a container on host A) counts only when this host is named
+    (this host unknown = counts, fail closed); a bare path line counts everywhere, as before.  The `@hosts ` prefix is dropped."""
+    me = self_alias() if me == "" else me                  # "" = this host; None = unknown (everything counts)
+    out = []
+    for ln in txt.split("\n"):
+        if ln.startswith("@") and " /srv/" in ln:
+            hs, _, p = ln[1:].partition(" ")
+            if me is None or me in hs.split(","):
+                out.append(p.strip())
+        else:
+            out.append(ln)
+    return "\n".join(out)
+
+
 def fleet_refusal(t):
     """DELETE-SAFETY 12-06: a running process on ANOTHER machine protects the path too.  Measured 18:38 PST: 483 ot-run clients on the hub named 199
     --dir values, 188 of them on build hosts where no local process names the dir until the unit starts (a queued or spilled job: S81 t40 lost its
@@ -1961,6 +2028,7 @@ def fleet_refusal(t):
     EVID["fleet_age_s"] = None if age is None else int(age)
     if txt is None or age > FLEET_MAX_MIN * 60:
         return "fleet live list missing or older than %g min: cannot tell whether a queued or remote job names it" % FLEET_MAX_MIN
+    txt = fleet_text_here(txt)
     ct = canon_text(txt)
     if names_path(ct, t):
         return "a running ot-run client or container on another host names it (fleet live list)"
