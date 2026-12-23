@@ -62,3 +62,44 @@ def test_no_free_site_is_an_error():
     P, tn = _core_plan([[10.0, 4.32]], 100.0)
     with pytest.raises(ValueError, match="no legal"):
         G.strap_pin_sites(P, tn)
+
+
+def test_wide_rungs_opt_in_and_order():
+    default = [x[0] for x in E.rung_list(",".join(x[0] for x in E.LADDER))]
+    assert default == ["nets", "box0.5", "box2", "move", "clock"]                      # box4 / box8 are not in the default ladder
+    assert [x[0] for x in E.rung_list("box8,box4,box2,nets")] == ["nets", "box2", "box4", "box8"]   # ladder order, not spec order
+    assert dict((n, m) for n, _, m in E.rung_list("box4,box8")) == {"box4": 4.0, "box8": 8.0}
+    assert [x[1] for x in E.rung_list("box4,box8")] == ["box", "box"]
+    assert E.rung_list("nope") == []
+
+
+def test_refused_truth_note_wide_rung():
+    n = E.refused_truth_note("box8", 6, 0)
+    assert "box8" in n and "6 standalone markers added" in n and "real 0" in n and "stays REFUSED" in n and "rung_box8/edited.odb" in n and "DRC clean" in n
+    assert "not clean" in E.refused_truth_note("box8", 6, 2)
+    assert "NOT MEASURED" in E.refused_truth_note("box4", 1, -1)
+
+
+def test_two_blocked_sites_on_the_same_spot_come_out_distinct():
+    # IDSTRAP-HALO: the guard records each moved site as taken, so a second blocked site on the same spot cannot reuse it
+    P, tn = _core_plan([[10.0, 4.32], [10.0, 4.32], [10.0, 4.32]], 50.0)
+    sps = G.strap_pin_sites(P, tn)
+    xy = [(x, y) for _, _, x, y in sps]
+    assert len(set(xy)) == 3
+    for (ax, ay), (bx, by) in ((a, b) for i, a in enumerate(xy) for b in xy[i + 1:]):
+        assert abs(ax - bx) >= G.STRAP_STEP_UM - 1e-6 or abs(ay - by) >= G.STRAP_STEP_UM - 1e-6
+
+
+def test_blocked_site_moves_to_the_nearest_free_lattice_point():
+    # IDSTRAP-HALO: independent oracle - brute-force every lattice point around the site, keep the free ones, take the
+    # minimum distance; the guard must land at exactly that distance (not a farther free point)
+    step, x0, y0, core_h = G.STRAP_STEP_UM, 10.0, 49.0, 50.0
+    P, tn = _core_plan([[x0, y0]], core_h)
+    (_, _, x, y), = G.strap_pin_sites(P, tn)
+    free = [(i, j) for i in range(-40, 41) for j in range(-40, 41)
+            if 0 < x0 + i * step < 100.0 and 0 < y0 + j * step < 100.0 and y0 + j * step >= core_h + S.TAP_CLEAR_UM]
+    best = min(i * i + j * j for i, j in free)
+    assert best > 1                                            # the nearest point is not trivially adjacent
+    got = ((x - x0) / step) ** 2 + ((y - y0) / step) ** 2
+    assert got == pytest.approx(best, abs=1e-3)
+    assert y >= core_h + S.TAP_CLEAR_UM - 0.05
