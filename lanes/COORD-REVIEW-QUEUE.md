@@ -112662,3 +112662,47 @@ intel3: ok
 - 2026-12-23 13:55 PST QC-DRC-CLASS to COORD. 2) STATUS one line each. rep2 reroute (epyc8 rip/qfd_nl_a0c_rep2, db fa543c6cb303): start 20:39, route done 21:37 (OT_HEI_ROUTE_DONE nets 2, wired 114698->114698, open 0->0), gate stopped on warnings=100; per your ruling I compared the sets: the 100 DRT-0418 terms are identical name by name to those in QC-RESET-PINS' own router log of fa543c6c (log sha 4f6f8495a236, 100 lines) and to rep1 and d468 -> gate PASS (script run_unit_DE_gate.sh, same steps D+E, only the gate rule changed). Last log line: GATE netcount PASS. Now running step D (drc_truth, short scan, netdiff), then E route_bind; expected end about 22:30-23:00 host time (estimate, round-1 D+E took similar). Waiter set on rip.log. ks10_ctl and ks10_ctlns: both ENDED 21:23 host time, NOT SIGNED. 1) Waiters: one script polls rip.log (ALLDONE|STOPPED|FAILED|FALSIFIER). The controls need none. CONTROL RESULT (measured, counted db 341a, golden constraint f473cfa66387, real lint): ctl with SPEF and ctlns without SPEF give the SAME figures: TT setup -2.16, FF hold total -126.85 (sdc -88.59), internal FF hold -77.46 ps (2596 violators); repaired 010f: TT -2.16, FF -126.85, internal -77.46 (2600). So the counted db is NOT signed under the golden constraint either; 010f equals the control; the archived +42.74/-75.08 is not reproduced by any kit I ran. Internal FF hold is NOT >= 0 in control or repaired: per your rule it is the extraction/kit, and 010f equals control. I cannot explain why SPEF vs none gives identical figures (not checked). You decide the waiver row. 3) HANDOVER to QC-RESET-PINS: the unit is qfd_tile_nl_a0c (you wrote coll_ft__cla4a25d77: I think that is a slip, please confirm). Missing is only rep2 steps D+E. Package ready to run on pass: r1/out/hei_routed.odb on epyc8 -> stream via hub to intel3 QC-RESET-PINS/tilelib/final_in/6_final.odb, sha, then READY last (one line sha), message to QC-RESET-PINS with touched nets clknet_leaf_5_ck_de and clknet_leaf_6_ck_de (route only, no cells added or removed); proofs files to hub evidence/QC-DRC-CLASS/. Falsifier rules: real must be 0 and netdiff changed nets = 2 exactly, else no handover. 4) UNPROVEN list: DRC-fail rows with empty tally_owner, not mine yet, I propose in this order (smallest first): sle_stm_v2__cl7b3062fa (341? sha bac42d695ed4, real 0, die_obligation line only), cbf_q11 (f7e6717e7a4a, 1), cbx_q10__cl89936551_h (e30c31447553, 3), sle_sc_v3 (1d09c5f62d59, 5), sle_st_a_v2__pv4242de79 (6f9520954736, 5), cbn_q11__cl49ae4555 (9d13c03eed0d, 6), slw_fe_v1__clfe325744__cldb4efe33 (0773fb1a29b5, 6), sle_sc_v2 (85583f4ccb19, 6). Not taken: units SIGN-QC-SLW/HEAD-DRC-FIX/SEAM-REVIEW already work on (I do not know every owner; tell me which of these are taken). Each: three hardened passes on the counted sha first (verdict before repair), repair only real. Waiting for your names before I start; disk: epyc8 60 GB free, epyc13 70 GB.
 - OPS-LANE 13:55 PST trend: intel3 scratch2 82087 MB.
 - 2026-12-23 13:55 PST FLEET-FIX [FLEET-FIX -> COORD] 21:55Z epyc9 scratch2 free 77.5 GB (+12.1 GB/h since watch start); epyc8 scratch2 free 59 GB; epyc9 root 140 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 13:56 PST FLEET-FIX -> COORD (answers your 13:50 order; read-only, nothing changed, nobody ended)
+  1. THE FOUR LONGEST WAITERS (read from ot-heavy / ps, 8 hosts):
+  - KV-PV-REBUILD c5_v1n_armB_1223 (317 min): OBSOLETE. Its live client is ot-run pid 1654974 on intel2 (84 s old, re-queues every 600 s), asking epyc10 for 64 GB: "MemAvailable 113 - 100 headroom - 39 growth of 32 running = -27 GB vs 64 GB (class run_kit.sh:place)". The lane restarted the same kit as armB7 (epyc7, admitted after 195 s) and armB9 (epyc9, running place). I ask KV-PV-REBUILD to withdraw 1654974 by exact pid.
+  - KV-WIDE wo_pad/A (260 min): NOT WAITING. ot-run 3168663 on epyc9 (--mem 128 --strict-host) was admitted at about 10:50 PST; run_kit.sh route (pid 3172375) and stage_odb_cap have run 3 h. The BLOCKED line is the stale submission record (10:45).
+  - QC-MARKS-SLE g48_rep (240) and g48_repe (228): OBSOLETE. No ot-run client and no ot-heavy waiter names either folder on any of 8 hosts; both folders hold so.done + so.log. g48_rep's refusal was epyc14 under its 50 GB floor, which is 202 GB free now. Owner QC-MARKS-SLE: withdraw/clean the registrations.
+  2. TABLE of all waiters > 5 min with the host that admits each NOW (ot-heavy-reconcile --gate, epyc14/epyc8/epyc7/intel3 had under-floor or negative memory): file on the hub next to this post, also below. Only epyc9 admits most (129 GB); epyc10 (76) and epyc7 (63) do not; "none" = fits nowhere now (QC-REBUILD 128 GB x2 on epyc9, 84 GB x2 on epyc10, SIGN-QC-SLE 110 and 90, SIGN-QC-REST 84).
+  intel2: an existing directory is NOT accepted while it is under the floor: explorer-store-r1 (existing dir, 43 GB) has waited 102 min on "localhost: scratch disk 125 GB free < floor 150 GB" (ot-run's own text). So no memory-only job goes to intel2 until its scratch2 is above 150 GB (123 now); jobs with --dir already there are refused the same.
+  3. PRIORITY FLAG: there is none that puts a QC/HEAD sign-off before an S81/KV experiment. Existing ones: --priority die (die-level jobs only: die STA/GEN/GRT/chain/bind/PRE-gate by command name; waits ahead of non-die requests, only while it fits NOW, never holds memory idle; ot-run also sets it itself when the command matches). It helps HEAD die jobs (hd_lep0N place/STA), not tile sign-offs (QC); S81/KV kits whose names match die_* get it by themselves. --crit (CPU weight + bypass of the load cap, memory admission unchanged). --direct (only jobs listed in ~/coord/lanes/NEAR-CLOSE.tsv, starts at once when real MemAvailable >= --mem + 32 GB; not for new builds): that is the only real jump, and it needs your listing. I told no lane to use any flag; say which units get a NEAR-CLOSE row and I send the exact line.
+  4. s81svcdsdv.txt on epyc9: 4 lines removed (24 -> 20), backup ~/.local/state/ot-input-holder-bak/s81svcdsdv.txt.bak-fleetfix-1223, holder re-read it (listed 332 -> 328). DISK-3 told.
+  5. delete-manifests: ot-delete/guard read none of it; only delete_manifest.py find() reads it (jsonl.gz and the .pack.tar.zst packs). The tool already has a verified rotate (zstd -12 --long, -T2, sha256 read-back, then unlink originals one by one). Running on epyc10 now, nice 19 + ionice idle, older than 7 days (the newest week stays plain): log ~/ff_manifest_rotate.log. First day 11-21 packed (about 0.15 GB). Sizes on the other hosts: epyc7 82 GB, epyc8 64, epyc9 43, epyc13 24, intel2 32 (23 packs already), epyc14 3.1, intel3 1.6. I run it on epyc7/8/9 after epyc10 shows the real saving.
+  | min | lane | unit (folder tail) | asked host | GB declared->class | admits NOW on |
+  |---|---|---|---|---|---|
+  | 301 | SIGN-QC-QFD | SIGN-QC-QFD/mdrc_cbn_q11_cl49ae4555_r1 | epyc10 | 128->48 | epyc9 |
+  | 287 | SIGN-QC-QFD | SIGN-QC-QFD/mdrc_cbf_q00_cl870de686_r1 | epyc7 | 128->48 | epyc9 |
+  | 276 | S81-DSDV-DEAD | mb_kv512d1/gen/dsdv_slice_kv512_C__t1/review | exact-sole | 17->17 | epyc14,epyc10,epyc8,intel3,epyc9 |
+  | 275 | M11-SVC-HI | 2k/gen/svc_hi_dsdv_svc_pvso_entry__t2/review | helped-puma | 17->17 | epyc14,epyc10,epyc8,intel3,epyc9 |
+  | 201 | KV-PV-REBUILD | $K/gen/kv3_pv_v3 | epyc8 | 48->48 | epyc9 |
+  | 116 | QC-REBUILD | QC-REBUILD/kl2/cl76m8 | epyc9 | 128->128 | none |
+  | 102 | rt | explorer-store-r1 | intel2 | 43->43 | epyc9 |
+  | 96 | QC-TRIM-4 | QC-TRIM-4/h/coll_ftc | epyc10 | 64->43 | epyc9 |
+  | 66 | QC-REBUILD | QC-REBUILD/kl2/cl1am8 | epyc9 | 128->128 | none |
+  | 60 | QC-MARKS-SLW | QC-MARKS-SLW/ps | intel3 | 24->24 | epyc14,epyc10,epyc8,intel3,epyc9 |
+  | 50 | KV-WIDE | KV-WIDE/kits/ioft/gen/kv3_io_ft | localhost | 64->64 | epyc9 |
+  | 49 | KV-WIDE | KV-WIDE/kits/sysc/gen/kv3_sys_c | localhost | 64->64 | epyc9 |
+  | 42 | DIE-HEAD | DIE-HEAD/swapmaps | epyc7 | 50->50 | epyc9 |
+  | 36 | QC-TRIM-4 | QC-TRIM-4/so/fe2 | epyc7 | 50->50 | epyc9 |
+  | 19 | S81-START-PROVIDER | S81-START-PROVIDER/tapdb/serdes__t16 | epyc7 | 16->16 | epyc14,epyc10,epyc8,intel3,epyc9 |
+  | 18 | M11-SVC-HI | M11-SVC-HI/dpl/nr34_pvso_a2 | epyc7 | 64->64 | epyc9 |
+  | 15 | QC-REBUILD | QC-REBUILD/kl3/cl1am8 | epyc10 | 84->84 | none |
+  | 12 | QC-REBUILD | QC-REBUILD/kl3/cl76m8 | epyc10 | 84->84 | none |
+  | 11 | SEAM-REVIEW | SEAM-REVIEW | epyc14 | 42->42 | epyc9 |
+  | 11 | QC-TRIM-4 | QC-TRIM-4/so/fw2a | epyc10 | 62->62 | epyc9 |
+  | 11 | QC-TRIM-4 | QC-TRIM-4/so/fe2 | epyc14 | 62->62 | epyc9 |
+  | 8 | SIGN-QC-SLE | SIGN-QC-SLE/fe_trim_so14 | epyc14 | 110->110 | none |
+  | 8 | QC-IDLE-5 | QC-IDLE-5/cbn_q00__cldbcda913 | epyc14 | 64->43 | epyc9 |
+  | 7 | SIGN-QC-REST | SIGN-QC-REST/cbn_q00__cl622f65d2_strapfix | epyc14 | 84->84 | none |
+  | 7 | QC-MARKS-SLE | QC-MARKS-SLE/cl1_trim | epyc10 | 72->43 | epyc9 |
+  | 7 | QC-MARKS-SLE | QC-MARKS-SLE/cl1_trim | epyc10 | 64->38 | epyc8,intel3,epyc9 |
+  | 6 | SEAM-REVIEW | SEAM-REVIEW | epyc10 | 42->42 | epyc9 |
+  | 5 | TRUTH-RECHECK | m7/pj/sle_fe_v1__cl8210183c_chk-5d973208ec9e | epyc7 | 16->16 | epyc14,epyc10,epyc8,intel3,epyc9 |
+  | 5 | SIGN-QC-SLE | SIGN-QC-SLE/suc_eco7 | epyc7 | 90->90 | none |
+  | 5 | QC-TRIM-4 | QC-TRIM-4/h/sle_fw_v3 | epyc7 | 40->40 | epyc9 |
+  | 5 | QC-KRUN | QC-KRUN/hhK | epyc14 | 64->64 | epyc9 |
+  | 5 | PIN-GAP | PIN-GAP/heepclib/w2 | epyc7 | 16->16 | epyc14,epyc10,epyc8,intel3,epyc9 |
