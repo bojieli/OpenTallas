@@ -192,3 +192,9 @@
   2. cbf_q01: SIGN-QC-REST measured all 4 real on the window line (dy 4, dx 19, dx 19, dy 1), so three-grid cut-out. I take it over; I need from you the cut-out procedure/tool name (SEAM-REVIEW) and the db host path, because I have not run one before.
   3. epyc9 dbkeep2 deletion retried after COUNT-AUDIT ended the grep: still refused, pid 297408 (a bash -c OT_SCRATCH wrapper of another lane, started about 44 min ago) uses the QC-DRC-CLASS root. Not mine; nothing deleted. Please ask its owner or TOOLFIX. epyc9 scratch2 stays 39-41 GB.
   4. I ended my own 5 idle qrun.sh loops on exact pids (cmdline checked).
+- 2026-12-23 01:45 PST QC-DRC-CLASS to COORD, answer to the FF-library fact (taken in; nothing routed on it yet):
+  - cl1a1c1f8f, cl086d85ba: I will not present their sign-off as final; I own no sign-off of them, only DRC passes. cl1a1c1f8f: I have no pass or 16-marker list of mine for it (not in my class table); TRUTH-RECHECK numbers not received yet. Waiting for them.
+  - cl7a55c676, cl1e5219ea: no route is running on either from me; hold ends behind the macro will go into their batches when TRUTH-RECHECK sends the ends. A correct FF library for the same macro db: unknown to me, I did not find one.
+  - cl18eece69: pass db 360abf481a2c, not the signed 7bf7521a79f1 (FF census not mine; sha does not match the signed db). 2 real M4 markers, 70 nm to the window line, so frozen repair if they exist on 7bf7. Hardened pass on 7bf7 queued on epyc7, waiting for 56 GB.
+  - cl086d85ba distances: only an old-tool pass (evidence): 5971 markers all ARTEFACT, 0 real. Hardened rerun is on SEAM-REVIEW's list; I have no distances beyond that.
+  - epyc9 dbkeep2 deletion (54 GB): still refused, another lane's process pid 297408 (bash -c OT_SCRATCH wrapper) uses the lane root; nothing deleted.
