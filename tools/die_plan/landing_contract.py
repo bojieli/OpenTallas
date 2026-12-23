@@ -30,10 +30,69 @@ def _dormant_open(t,part):
         f"{pin}_{n}_o" for n in sp for pin in ("fclk_out","cland_fstart_out")}
 
 
+STAGE_HOP_LIMIT_UM=405.0
+STAGE_HOP_FROZEN=None
+
+
+def _frozen_hops():
+    """landing_stage_hops_frozen.json: {type: {chain: longest hop um}} of the chains already over the limit when the plan was frozen (report-only)"""
+    global STAGE_HOP_FROZEN
+    if STAGE_HOP_FROZEN is None:
+        import json
+        from pathlib import Path
+        f=Path(__file__).with_name("landing_stage_hops_frozen.json")
+        try:STAGE_HOP_FROZEN=json.loads(f.read_text())
+        except (OSError,ValueError):STAGE_HOP_FROZEN={}
+    return STAGE_HOP_FROZEN
+
+
+def _stage_chains(o,path):
+    """-> (path, stage xy list) of every `stages` list whose entries carry xy_um, anywhere under o"""
+    if isinstance(o,dict):
+        st=o.get("stages")
+        if isinstance(st,list) and st and isinstance(st[0],dict) and "xy_um" in st[0]:
+            yield path,[s["xy_um"] for s in st if s.get("xy_um")]
+        for k,v in o.items():yield from _stage_chains(v,path+"/"+k)
+    elif isinstance(o,list):
+        for i,v in enumerate(o):yield from _stage_chains(v,path+"[%d]"%i)
+
+
+def check_stage_hops(P,frozen=None,limit=STAGE_HOP_LIMIT_UM):
+    """KV-WIDE 12-23 (COORD GO): the 405 um landing reach also holds between CONSECUTIVE STAGES of every clock.landing_* chain (reader_start, writer_start,
+    raw_branches, ...): partition_types.<t>.clock.<landing_*>...stages[*].xy_um.  Until now only landing_network edges and declared export relays were checked; io_ft's
+    1.5 mm hops (12 repeaters of wire per hop) are the 35 TT-setup fails of the rebuilt kit.  A chain over the limit that is NOT in the frozen list (a new or changed row), or
+    whose hop grew past the frozen one, is an ERROR; a frozen one that did not grow is a WARNING (report-only).  Every finding names type, chain, hop index and length.
+    -> dict(errors=[..], warnings=[..], findings=[dict(type,chain,hop,length_um,frozen_um,level)])"""
+    import math
+    die=(getattr(P,"die",None) or {}).get("name")
+    if frozen is None:
+        doc=_frozen_hops()
+        # a die with no frozen list (QC, S81, HEAD: 21 QC types are over the limit today) is REPORT-ONLY until its own list exists: the check never turns a whole existing die red
+        frozen=doc.get("chains",{}) if doc.get("die")==die else None
+    out=dict(errors=[],warnings=[],findings=[])
+    types=getattr(P,"types",None) or {}
+    for tn,t in sorted(types.items()):
+        clock=(t.get("clock") if isinstance(t,dict) else None) or {}
+        for k,v in clock.items():
+            if not str(k).startswith("landing_"):continue
+            for path,xy in _stage_chains(v,k):
+                hops=[math.dist(xy[i],xy[i+1]) for i in range(len(xy)-1)]
+                if not hops or max(hops)<=limit:continue
+                i=max(range(len(hops)),key=hops.__getitem__)
+                ref=((frozen or {}).get(tn) or {}).get(path)
+                level="warning" if frozen is None or (ref is not None and max(hops)<=ref+1) else "error"
+                msg=(f"{tn}.{path}: stage hop {i}->{i+1} is {hops[i]:.0f} um > {limit:g} um landing reach"
+                     +(" (die has no frozen list: report-only)" if frozen is None else f" (frozen plan row: {ref} um, report-only)" if level=="warning" else (f" (grew from the frozen {ref} um)" if ref is not None else " (new or changed chain)")))
+                out["errors" if level=="error" else "warnings"].append(msg)
+                out["findings"].append(dict(type=tn,chain=path,hop=i,length_um=round(hops[i],1),frozen_um=ref,level=level))
+    return out
+
+
 def check(P,sidecar=None):
     """sidecar: optional compose sidecar; with it a declared START tree must equal the sidecar's (see _start_tree_check)."""
     net=P.clock.get("landing_network")
-    if not net:return dict(errors=[],pins=0,edges=0,max_hop_um=0)
+    hops=check_stage_hops(P)
+    if not net:return dict(errors=list(hops["errors"]),warnings=list(hops["warnings"]),pins=0,edges=0,max_hop_um=0)
     errors=[];pinmap={};count=0
     for tn,t in P.types.items():
         c=t.get("clock",{}).get("landing_contract",{})
@@ -118,8 +177,9 @@ def check(P,sidecar=None):
     if obs.get("part") not in P.parts or not all(obs.get(k) for k in ("module","fault_port","ready_port")):
         errors.append("real local controller observer is required (no new external status ports)")
     errors+=check_export_relays(P)["errors"]   # KV-HUB-LEG405: declared export relays only
+    errors+=hops["errors"]                     # KV-WIDE 12-23: consecutive-stage hops of the landing start / raw chains
     return dict(errors=errors,pins=count,edges=len(net.get("edges",[])),max_hop_um=maxhop,
-                warnings=[f"counted reset row {w['type']}.{w['port']} {w['instance']}: tree xy {w['tree_xy_um']} / net {w['tree_net']} "
+                warnings=hops["warnings"]+[f"counted reset row {w['type']}.{w['port']} {w['instance']}: tree xy {w['tree_xy_um']} / net {w['tree_net']} "
                           f"is {w['tree_distance_um']} um from the row; the counted database ({w['odb_sha256'][:12]}) is {w['counted_distance_um']} um"
                           for _,w in sorted(getattr(P,"_counted_row_warnings",{}).items())],
                 physical_qualified=False,observer=obs,**({"start_tree":st_sum} if st_sum is not None else {}))
