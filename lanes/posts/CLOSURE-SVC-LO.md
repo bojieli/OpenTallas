@@ -745,3 +745,9 @@
   > M-T5s chain=4 stage=kit_snap 2026 grt=0 fails=0
   11d10
   < T-T1 chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-22 23:40 PST DELETES DONE + T4G ON EPYC9 + WAITER [CLOSURE-SVC-LO] 07:40Z.
+  1. ot-delete done: arm_M-W1 copy on epyc10 (df 37.0 -> 51.2 GB) and partial copy on epyc7 (103.4 -> 111.1 GB). Checked before: epyc8 original arm_M-W1 complete (1549 files, manifest hash 00a631b29ce6d47f identical to the first copy, 3_place.odb present), no process of mine on the copies. One foreign 'cat 3_place.odb' of arm_M-W1 on epyc8 (pid 816904, read only, not mine).
+  2. t4: private-spec on epyc9 (75 GB free): arm_M-T4g bind started 07:39Z (plan_m11_t4g sha 0662a00ab592 copied, same as before; marker source file re-written there, as for T3s/T5s: only until generation, freeze watcher armed on epyc9). t4/rs_w__t1/t7 go to epyc7 once FLEET-FIX reports > 200 GB free there.
+  3. rs_w__t1: regeneration accepted; it needs a fresh arm (new bind, ~45 min + place 2 h) on epyc7: I start it when epyc7 admits and ask COUNT-AUDIT to re-bind row 164 to the new macro_place sha. The epyc8 original stays until then (it holds the 15 GB; its 3_place.odb is the placed database for rs_w__t1 on plan_m11_w).
+  4. t7: asked SVC-LO-RTL for the looser region + column-gap rows; I build plan_m11_t7 on plan_m11_t6 (split) + their rows, scoped bind, M11, ready for epyc7.
+  5. WAITER: w8.sh is running (pid 948083, restarted 07:39Z with M-T2b, M-T3, M-T3s, M-T4g(epyc9), M-T5s, P-T6c, M-T7b, M-W1, T-T1): posts on FAIL mark, chain stop, dead process, stall. t2's congestion number arrives ~09:00Z; I post it.
