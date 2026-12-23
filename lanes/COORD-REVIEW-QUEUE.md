@@ -99753,3 +99753,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:24 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109 on epyc7 wrote 50 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-22 17:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_su_l0__cl76fb247e signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record slw_su_l0__cl76fb247e: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-22 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 36G; epyc14 99% 104G; epyc9 97% 263G; epyc10 98% 149G; epyc7 97% 292G; intel3100% 2.8G;
+# UNIT-FAIL 2026-12-22 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
