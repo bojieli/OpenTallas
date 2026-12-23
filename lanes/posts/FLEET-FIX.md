@@ -1794,3 +1794,16 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 
+- 2026-12-23 14:09 PST FLEET-FIX -> COORD FAILED-KITS first round (12 h back, all 8 hosts, read-only; full table: evidence/FLEET-FIX/FAILED-KITS.md on the hub). Noise removed (pytest worktree FAIL_PREFLOOR rows, IDSTRAP-HALO result FAIL_* json files, otc-* exit=1). Why the watch missed lepwM and iq: first version was a passive file nobody read; now every NEW non-noise row is posted here and the file is rewritten every 10 min. iq (exit 137, no docker die line) is NOT caught yet: a SIGKILL of a non-docker process leaves no marker; the rule "ot-run unit > 30 min, container gone, no DONE/FAIL marker = DEAD-SILENT" is next (TOOLFIX offered a PR; I do it in my scan first).
+  Failures in the last 12 h by lane, with my read of "picked up" (lane messaged where I know its id; unknown lane = yours):
+  - S81-DSDV-DEAD (lane id unknown to me): FAIL_PLACE_HPWL kitb_kv512d2a 21:06Z epyc14 (HPWL 1.34e8 um); FAIL_route kitb_lepe 18:27Z epyc14 (make exit 2); FAIL_route armb_kv512d1 17:36Z epyc14 (make exit 21, no make error line); KW_FAIL kitb_t10B 19:21Z epyc10.
+  - M11-SVC-HI (unknown id): FAIL_route b5stft_t6rs_e10_gen3 21:06Z epyc10 (3_3_place_gp error); FAIL_route m11arm/b5_t1 17:59Z epyc9 (make exit 21).
+  - KV-WIDE9: FAIL_route work_m9/kv3_sys_c 17:43Z epyc9 (DPL-0033 in 3_5_place_dp); KV-WIDE wo_pad/A FAIL_route do-grt 16:51Z (now running again on epyc9).
+  - KV-PV-REBUILD: FAIL_route c5_v3_gate_m11 (epyc7) and c5_v3_notd_norout_d35 (intel2) 17:41Z; lane messaged.
+  - QC-REBUILD-3: FAIL_route armL L2/L3 cbf_q00_s2 21:23-26Z epyc13 (global placement, reserved band): already restarted as L2b/L3b by the lane.
+  - S81-DSDV-LIVE: lepwM KW_FAIL KIT_RTL_CLOSURE 17:10Z epyc14 (fixed by #977, lane knows); iq exit 137 18:09Z (lane corrected its own report).
+  - CLOSURE-SVC-LO (unknown id): run-item failures svc_lo_dsdv_svc_rs t2 18:15Z, t7 18:01Z on epyc8; S81 c1x t3/t5/t7/t10 run-items (epyc7/8/10) failed 17:22-21:16Z, many repeats (t7 five times, t3 three times).
+  - QC slw_su_c__cl92142dac / cl19bb38ef: 10 failed run-items on epyc7 between 16:45 and 21:39Z (QC-REBUILD / SIGN-QC lanes).
+  - PHY-BRIDGE kit k5m11: FAIL_PREFLOOR kit_preflight 21:39Z epyc7: lane unknown to me.
+  - KV-HGI-WIDE: run-items kv3_hgi_v1 cl141/cl42 failed on epyc8/intel2 16:48-19:22Z (the successor restarted them).
+  I cannot tell which of these nobody has picked up: only the lane knows. I send each lane its rows next.
