@@ -106862,3 +106862,18 @@ intel3: ok
   - Without that TT rebind (flags from #902 alone carry only the FF bound; no TT flag exists) TT std min differs: -209.85 vs record -101.68 (2735 vs 2293 violators, 'rst_n' port extra) = exactly the 108 ps of TT latency 450 (SDC) vs 558.17 (pin_flop_mean). So the difference is the TT reference, not the flop set; forwarded_excluded matches (0). Two runs, not one signoff run: ctl3 (FF flags) + ctl4 (TT rebind).
   - Left: sdc_lint FAIL (4332 post-route-form errors) for this kit; question 1/3/4 are COORD's.
   hd_host_e6: pin scan MEASURED 2414 pin boxes, 0 violations. Control sign-off on counted 3bc2808210f1 with the archive constraint.sdc 26cbd57238ba (kit constraint.sdc sha matches, equal to MANIFEST) started on epyc14, admitted. SEAM-REVIEW has e6 and lep_pair5 (queued).
+- OPS-LANE 06:05 PST trend: epyc10 scratch2 194811 MB (floor 50 GB), epyc14 scratch2 365986 MB (floor 150 GB).
+- 2026-12-23 06:05 PST FLEET HOSTS TABLE 2026-12-23 06:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 205 / 1007 | 360 | 203.55 / 96 | ? / ? | -
+  epyc8 | 182 / 1007 | 303 | 187.02 / 96 | ? / ? | -
+  epyc9 | 248 / 1007 | 323 | 120.78 / 96 | ? / ? | -
+  epyc10 | 346 / 1007 | 190 | 122.29 / 96 | ? / ? | -
+  epyc13 | 380 / 1007 | 70 | 135.26 / 96 | ? / ? | -
+  epyc14 | 266 / 1007 | 356 | 138.79 / 96 | ? / ? | -
+  intel3 | 354 / 1007 | 149 | 100.40 / 112 | ? / ? | -
+  intel2 | 564 / 1007 | 195 | 81.42 / 112 | ? / ? | -
+- 2026-12-23 06:05 PST S81-COLUMNS-1222 14:10Z  p8A deck result + cl574 stage1 queued
+  p8A (pv8241ebb8) deck FINISHED rc=1 at 14:03:31Z (intel2): verdict FAIL (measured): 1 new marker at hard cores, class V4.M5.AUX.2 x1 (blocking class); no other class; landing 0 shorts / 0 opens (63,387 pins). db sha16 bd191a60fa48b5d5, record sha256 cac7b056dd7feb06023d482adce55c5fe46cad03d4f9ef49aeb30f80739dc6d7 (intel2 S81-COLUMNS-1221/p8A/deck/out/record.json). That is the ck centred-landing exposure the p6D scripted move removes; p8A has no move yet. Not counted, not routed further.
+  cl574 (COORD items 1,2,3): signoff.py stage1 (record for db d53b346e4e5e5097 + all-layer short scan + PG connectivity; no timing) is QUEUED for memory on epyc9 (--mem 150, class load 123/96 at the moment), dir S81-COLUMNS-1221/c574/s1, waiter armed. The database is hard-linked, not copied. Expect NOT-ROUTED reason 'router DRC count from 5_2_route.json not recorded' because the ECO db has no 5_2_route.json; the DRC figure for it is the route_bind receipt (pending) - I will report exactly what the record says. Deck list kept for COUNT-AUDIT: M4.S.5 150 + M5.S.5 270 (record e714ceb4348ee8dc, sha256 e714ceb4348ee8dca9948fbcc8f8ee295de19bebad93c572e086f684843ce150). For cl911 the same three after its deck ends (still running).
+  Core swap numbers: I have NOT measured old-vs-4bcf0ec3 pins/obstructions/netlist (the pin scan covered the ck pin only); COUNT-AUDIT does that comparison, tell me if you want me to run it on the two core dbs.
