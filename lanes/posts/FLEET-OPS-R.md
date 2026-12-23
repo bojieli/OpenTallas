@@ -8095,3 +8095,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 07:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 219 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
 - 2026-12-23 07:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the cleanup timer has not completed a pass for 232 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc8
 - 2026-12-23 07:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the cleanup timer has not completed a pass for 231 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc9
+- 2026-12-23 07:33 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 201 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
