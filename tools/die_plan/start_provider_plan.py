@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import schema as S
+import start_cell_geom as G
 
 
 def corners(rect):
@@ -136,7 +137,7 @@ def move_output_stages(pv, limit=404.0):
         far = max(es, key=lambda e: hop(src, e['dst_rect_um']))
         L = [RR._along(a, RR.centre(far['dst_rect_um']), f * sum(abs(x - y) for x, y in zip(a, RR.centre(far['dst_rect_um']))))
              for f in (.5, .55, .45, .6, .4, .65, .35, .7, .3)]
-        r = next((q for q in (RR.free_rect((c[0] + dx, c[1] + dy), taken, ok, n=n)
+        r = next((q for q in (RR.free_rect((c[0] + dx, c[1] + dy), taken, ok, n=n, width=G.row_width_um(n))
                               for c in L for dx in (0, -20, 20, -60, 60) for dy in (0, -5.4, 5.4, -27, 27, -81, 81)) if q), None)
         if r is None:
             continue
@@ -178,7 +179,7 @@ def relay_over_reach(raw, side, plan_path=None, trigger=405.0, move=True, output
         prev, rects = start, []
         for i, tg in enumerate(RR.targets(a, b, k)):
             ok = lambda r: hop(prev, r) <= RR.SITE_MAX and hop(r, end) <= RR.SITE_MAX * (k - i)
-            r = next((q for q in (RR.free_rect((tg[0] + dx, tg[1] + dy), taken, ok, n=flops)
+            r = next((q for q in (RR.free_rect((tg[0] + dx, tg[1] + dy), taken, ok, n=flops, width=G.row_width_um(flops))
                                   for dx in (0, -5, 5, -15, 15, -30, 30) for dy in (0, -2.7, 2.7, -10.8, 10.8, -27, 27))
                       if q), None)
             if r is None:

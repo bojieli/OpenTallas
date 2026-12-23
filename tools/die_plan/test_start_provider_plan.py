@@ -121,3 +121,59 @@ def test_output_stage_is_moved_toward_its_pin_instead_of_relayed(monkeypatch):
     out, s2, rep = SP.relay_over_reach(dict(clock=dict(landing_network=p.clock['landing_network'])), side)
     assert rep['moved_leaf_stages'] == 1 and rep['output_relays'] == rep['stage_relays'] == 0
     assert rep['provider_check']['errors'] == 0 and s2 == side and rep['start_cycles_added_max_part'] == 0
+
+
+# --- #779 follow-up: output-stage moves and relay chains reserve the real cells, not 1.08 um per flop ---
+import start_cell_geom as G
+import reach_relay_plan as R2
+
+
+def _spy(monkeypatch, widths):
+    real = R2.free_rect
+    monkeypatch.setattr(R2, 'free_rect', lambda cxy, taken, ok, n=1, width=None: (widths.append((n, width)), real(cxy, taken, ok, n, width))[1])
+
+
+def _moved(monkeypatch):
+    p, c = fixture()
+    p.ptype = lambda n: dict(clock=dict(landing_contract=dict(pins=[dict(name='cland_tstart_in', xy_um=[600, 0])])))
+    c['edges'][-1]['dst_rect_um'] = [600, 0, 600, 0]
+    p.clock['landing_network']['start_tree']['provider'] = c
+    monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
+    side = dict(count_aligned=dict(regions={'st:a': dict(pad=0), 'st:b': dict(pad=0), 'real': dict(pad=0)}))
+    return SP.relay_over_reach(dict(clock=dict(landing_network=p.clock['landing_network'])), side)
+
+
+@pytest.mark.parametrize('model', ['real', 'legacy'])
+def test_moved_output_stage_reserves_the_model_width(monkeypatch, model):
+    saved = G.model()
+    G.set_model(model)
+    try:
+        widths = []
+        _spy(monkeypatch, widths)
+        out, s2, rep = _moved(monkeypatch)
+        assert rep['moved_leaf_stages'] == 1 and widths
+        assert all(w == pytest.approx(G.row_width_um(n)) for n, w in widths)
+        if model == 'real':
+            assert all(w > n * 1.08 + 1e-6 for n, w in widths)
+    finally:
+        G.set_model(saved)
+
+
+@pytest.mark.parametrize('model', ['real', 'legacy'])
+def test_relay_chain_rows_reserve_the_model_width(monkeypatch, model):
+    saved = G.model()
+    G.set_model(model)
+    try:
+        widths = []
+        _spy(monkeypatch, widths)
+        p, c = fixture()
+        p.ptype = lambda n: dict(clock=dict(landing_contract=dict(pins=[dict(name='cland_tstart_in', xy_um=[900, 0])])))
+        c['edges'][-1]['dst_rect_um'] = [900, 0, 900, 0]
+        p.clock['landing_network']['start_tree']['provider'] = c
+        monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
+        raw = dict(clock=dict(landing_network=p.clock['landing_network']))
+        side = dict(count_aligned=dict(regions={'st:a': dict(pad=0), 'st:b': dict(pad=0), 'real': dict(pad=0)}))
+        SP.relay_over_reach(raw, side, move=False)
+        assert widths and all(w == pytest.approx(G.row_width_um(n)) for n, w in widths)
+    finally:
+        G.set_model(saved)
