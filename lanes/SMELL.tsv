@@ -8491,3 +8491,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798023606	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/kitb_t4/work/gen/dsdv_slice_c1x_C__t4	?	dsdv_slice_c1x_C__t4	gen_lint_yosys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-DSDV-DEAD
 1798023606	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/kitb_t5/work/gen/dsdv_slice_c1x_C__t5	?	dsdv_slice_c1x_C__t5	gen_lint_yosys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-DSDV-DEAD
 1798023606	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/su_c_m9_B/kit	?	kit	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc8:/srv/opentallas-scratch2/claude/SIGN-QC-SLE/su_c_m9_B/kit/vis_review/place-gp-1223-0300PST	SIGN-QC-SLE
+1798024506	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/kitb_c3x/work/gen/dsdv_slice_c3x_C__t1	?	dsdv_slice_c3x_C__t1	gen_lint_yosys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-DSDV-DEAD
+1798024506	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pws_pv38o	?	pws_pv38o	pws	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1798024506	/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/b5_t1/gen/svc_hi_dsdv_svc_rs__t1	?	svc_hi_dsdv_svc_rs__t1	5_1_grt	SILENT	log silent 1.0 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 68 GB free (< 150 GB scratch floor: draining)	M11-SVC-HI
