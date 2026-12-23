@@ -24,3 +24,4 @@
 - 2026-12-23 00:45 PST #832 head 0a12301a5f83 main a26c271c904d (ff): MERGE. test-only; gate drops M3 mutant red. Free now; asking PR-REVIEW for part of #828.
 - 2026-12-23 01:01 PST #738 head 56344ff60c32 main f7863898826a merge 7c9757724b93: code MERGE (default off). 10+ mutants red; NOT red: specific_class in peak_of (bare class flat release untested). Knobs probably do not touch the a5d incident: no a5d class in epyc7 peaks.tsv, 4x-ask rule keeps 128 GB asks. Pilot needs recorder.
 - 2026-12-23 01:20 PST #840 head a5e2ff69b42b main 03c4199c6a5a merge 093a8859588a: FIX FIRST small. A row with unhashable ff_sha256 still raises TypeError out of check(); OSError path untested. Other mutants red.
+- 2026-12-23 01:21 PST #840 head a5e2ff69b42b main 03c4199c6a5a merge 093a8859588a: FIX FIRST small. A row with unhashable ff_sha256 still raises TypeError out of check(); OSError path untested. Other mutants red.
