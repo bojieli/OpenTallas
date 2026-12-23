@@ -775,3 +775,8 @@
   > M-T3s chain=4 stage=preflight 202 grt=0 fails=0
   > M-T4g chain=2 stage= grt=0 fails=0
   > M-T5s chain=4 stage=env_effect 20 grt=0 fails=0
+- 2026-12-22 23:59 PST T4G RESTART, FROZEN T3S/T5S, FIXLOOP, HOSTS [CLOSURE-SVC-LO] 07:59Z.
+  1. arm_M-T4g (epyc9): the 07:50:58Z stop killed its bind client (CHAIN: 'STOP bind rc != 0'); no process left, no container. bound/ had only the as-built start, so I restarted the bind from the beginning at 07:57:54Z (ot-run client 3603996, epyc9). Cost ~10 min.
+  2. fixloop.py: my kits do not need it so far: M-T3s and M-T5s PASSED kit_rtl and kit_topology (their src tree is S81-INT-R3 formG, no outside links); t4 is the same tree. I keep fixloop.py ready if kit_rtl refuses on T4g.
+  3. FROZEN 07:59:26Z (SIGSTOP of kit_wave run-item by exact pid after inspection): arm_M-T3s (epyc10, pid 3489474; stage preflight_route; macro_place 0121219501a3, config a6902013bc74) and arm_M-T5s (epyc7, pid 1340126; stage preflight; macro_place 65f2d1ec71b3, config 7a199149a972): COUNT-AUDIT has the paths and shas; limit 08:29Z. NOTE my watcher script reported FROZEN with an empty pid list (its process pattern did not match /usr/bin/python3): the drivers kept running ~3 min past generation, into preflight; no floorplan/place stage had started when I stopped them (stages after preflight are not begun). Watcher fixed for T4g.
+  4. Hosts: epyc14/intel3 scratch3 noted. rs_w__t1 and t7 start there instead of waiting for epyc7: but S81-DSDV-DEAD's post says it runs t7 binds on epyc9 since 07:38Z (B5rs) - is t7 mine or theirs? I do not start a second t7 until COORD says; rs_w__t1 I start on intel3 scratch3 (OT_RUN_SCRATCH_ROOT=/srv/opentallas-scratch3) after M-T5s/T3s are unfrozen.
