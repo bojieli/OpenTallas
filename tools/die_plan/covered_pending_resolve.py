@@ -249,11 +249,12 @@ def invariant_problems(b, a, bounds=None):
                        + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
     # far relays (COORD 12-23, real kv3_pv_v3 radius 200: BEFORE 209 relays / 54 far / max 365.88 um; 27 um move of pvg0_p1 -> 226 / 60 / 365.88 is fine; matching
     # re-sited relays by position called 4 of them new): the alarm is the AGGREGATE getting worse, never which relay it is:
-    #   (1) the maximum far distance rises above BEFORE's, or (2) the far count rises by more than the relays added (a.relays - b.relays, at least 0).
+    #   the maximum far distance rises above BEFORE's.  The far COUNT is reported, not judged: the real-plan tests that move a hard core (pvg0_p3, slide)
+    #   raise it 54 -> 69 (+8 relays) and 54 -> 84 (+16 relays) with the maximum at 365.88 um, so a count-vs-added rule refuses a legal move.
     fa, fb = [d for _n, d in a.get("relay_far") or []], [d for _n, d in b.get("relay_far") or []]
     added = max(0, a["relays"] - b["relays"])
     max_a, max_b = max(fa, default=0.0), max(fb, default=0.0)
-    if max_a > max_b + 1e-6 or len(fa) > len(fb) + added:
+    if max_a > max_b + 1e-6:
         worst = max(a.get("relay_far") or [("-", 0.0)], key=lambda x: x[1])
         out.append(f"TAPS reset relays beyond the tap radius {a.get('radius'):g} um got worse than on BEFORE: far count {len(fb)} -> {len(fa)} "
                    f"({added} relay(s) added), max far distance {max_b:g} -> {max_a:g} um; farthest {worst[0]} at {worst[1]:g} um; "

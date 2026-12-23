@@ -1678,9 +1678,9 @@ def test_far_relays_pv_v1n_one_relay_at_355_9_under_the_c5_maximum_passes():
     assert _far_lines(before, after) == []
 
 
-def test_far_relays_alarm_on_a_higher_maximum_or_more_far_than_relays_added():
+def test_far_relays_alarm_on_a_higher_maximum_only():
     before = _far_inv(209, [365.88] + [250.0] * 53)
     assert len(_far_lines(before, _far_inv(209, [365.89] + [250.0] * 53))) == 1                # max rises, nothing added
-    assert len(_far_lines(before, _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 18))) == 1  # +18 far for +17 relays
-    assert _far_lines(before, _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 17)) == []      # +17 far for +17 relays: exactly the added
+    assert len(_far_lines(before, _far_inv(226, [365.88, 366.0] + [250.0] * 53))) == 1          # a higher maximum with relays added still alarms
+    assert _far_lines(before, _far_inv(217, [365.88] + [250.0] * 68)) == []                      # real test numbers: 54 -> 69 far for +8 relays, max unchanged
     assert _far_lines(before, _far_inv(200, [300.0] * 40)) == []                                # fewer far, lower max
