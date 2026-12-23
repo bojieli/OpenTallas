@@ -14,12 +14,12 @@ import die_sta_related as R  # noqa: E402
 
 def lib(path, temp, volt, c2o, n=10, edge="rising", split=False):
     """n clock-to-output arcs; c2o is a number or a list (one per arc).  edge falling: timing_type falling_edge + cell_fall only.
-    split: the three table values on two lines (values("a,b", \\ "c"))."""
+    split: the three table values on three lines (values("a", \\ "b", \\ "c"))."""
     cell = "cell_rise" if edge == "rising" else "cell_fall"
     arcs = ""
     for i in range(n):
         b = c2o[i] if isinstance(c2o, list) else c2o
-        vals = f'values("{b},{b + 5}", \\\n            "{b + 9}");' if split else f'values("{b},{b + 5},{b + 9}");'
+        vals = f'values("{b}", \\\n            "{b + 5}", \\\n            "{b + 9}");' if split else f'values("{b},{b + 5},{b + 9}");'
         arcs += f'''
     pin("o{i}") {{
       timing() {{
@@ -78,7 +78,7 @@ def test_falling_edge_arcs_are_read(tmp_path):
 
 
 def test_multi_line_values_are_read_whole(tmp_path):
-    # two lines: "b,b+5" and "b+9": the median of the three numbers is b+5; reading only the first line would give b+2.5
+    # three lines: the median of the three numbers is b+5; reading only the first line would give b
     a = pair(tmp_path, 500.0, 410.0, split=True)
     assert G.check(*a)["gap_ps"] == -90.0
     assert G._read(a[0])[1][0] == 505.0
