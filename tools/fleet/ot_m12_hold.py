@@ -384,16 +384,31 @@ def stack13_windows(path, n, where="local"):
     another host, an unreadable pdn.tcl, a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
     if where != "local":
         return False
+    # the kit dir the hold judges is the launch --dir: the kit itself, or a unit dir holding it as gen/<name>/ (as read_config reads config.mk)
+    for d in [path] + sorted(glob.glob(os.path.join(path, "gen", "*"))):
+        if _stack13_windows_in(d, n):
+            return True
+    return False
+
+
+def _stack13_windows_in(d, n):
     try:
-        with open(os.path.join(path, "pdn.tcl"), errors="replace") as fh:
+        with open(os.path.join(d, "pdn.tcl"), errors="replace") as fh:
             t = fh.read()
     except OSError:
         return False
     blk = re.search(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", t, re.M | re.S)
     if not blk:
         return False
-    want = " ".join("M%d" % k for k in range(8, n + 1))
-    return ("{%s}" % want) in blk.group(0)
+    try:                                     # the kit's own stack13 record must reach the layer too (COORD 12-23: stack13_kit.json max_routing_layer)
+        with open(os.path.join(d, "stack13_kit.json"), errors="replace") as fh:
+            got = _layer_n(json.load(fh).get("max_routing_layer"))
+    except (OSError, ValueError, AttributeError):
+        return False
+    if not got or got < n:
+        return False
+    want = {"M%d" % k for k in range(8, n + 1)}
+    return any(want <= set(g.split()) for g in re.findall(r"\{([^{}]*)\}", blk.group(0)))     # a layer list naming every layer M8..M<n> (a longer list also proves a lower layer)
 
 
 def judge(text, path, allowed, probe=False, where="", env=None):
@@ -1299,8 +1314,8 @@ def grt_layer_gate(kit, env=None):
     low = low_stack_reason(str(kit), "local", env)
     if low:
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
-    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
-        return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and (admits(exceptions(), kit) or stack13_windows(str(kit), eff, "local")):
+        return 0, head + " (accepted: M10-M11 on a stack13 kit (OWNER 12-23: no longer an exception), router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
         try:

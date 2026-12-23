@@ -1274,10 +1274,10 @@ def cons_kit_settings(env=None, layer_budget=None):
         except _S13.StackCeilingRefused as e:
             raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: {e}")
         exc = r.get("exception") or {}
-        if not (r.get("wanted") and r.get("max_layer") == layer and exc.get("max") == layer):
-            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} by the plan's listed "
-                             f"exception (layer_budget.stack_exception max {layer}, OT_GEN_STACK13_MAX={layer}); stack13 resolves "
-                             f"wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18)")
+        # OWNER 12-23 "up to M11 is no longer an exception": no plan listing is needed; the kit must be a stack13 kit lifted to that very layer (the windows come with the patch)
+        if not (r.get("wanted") and r.get("max_layer") == layer):
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} (OT_GEN_STACK13_MAX={layer}, stack13 patch wanted); "
+                             f"stack13 resolves wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18, 12-23)")
     elif not re.fullmatch(r"M[2-9]", layer):
         raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9 (M10 / M11 only with the stack13 exception)")
     adj = float(env.get("OT_CONS_PIN_LAYER_ADJ") or CONS_KIT_PIN_LAYER_ADJ)
