@@ -666,6 +666,12 @@ class BayColumns:
         return self.cols[ty]
 
 
+class Site(tuple):
+    """(bbox rect, [flop rects], bay type | None) of Placer.place, plus .clock: the extra clock-cell bay of a stage of >= BUF_MIN_FLOPS
+    flops on a bay map (real cell model), else None"""
+    clock = None
+
+
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
@@ -758,8 +764,9 @@ class Placer:
                       round(r[0] + f0 + (i % ROW_FLOPS + 1) * fw, 4), round(r[1] + (i // ROW_FLOPS + 1) * ROW, 4)]
                      for i in range(n)]
             return r, flops, None
-        if G.model() != "legacy":
-            raise ResolveError("bay maps are flop-sized (1.08 um bodies): the real START cells (flop + NOR) do not fit them; use --cell-model legacy or wider bays")
+        if G.model() != "legacy" and m.body[0] / 1000 < G.flop_pitch_um() - 1e-9:
+            raise ResolveError(f"bay map of {ty}: body {m.body[0]} nm is narrower than the real START flop pitch {G.flop_pitch_um() * 1000:.0f} nm "
+                               f"(flop {G.DFF_SITES * G.SITE_UM * 1000:.0f} nm + NOR2 {G.NOR_SITES * G.SITE_UM * 1000:.0f} nm); use --cell-model legacy or wider bays")
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
@@ -787,7 +794,13 @@ class Placer:
                 return None
             got.append(used[-1])
         r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
-        return r, got, ty
+        site = Site((r, got, ty))
+        if G.model() != "legacy" and n >= G.BUF_MIN_FLOPS:     # real cells: clock buffer + inverters need one more free bay of this stage
+            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
+            if p is None:
+                return None
+            site.clock = used[-1]
+        return site
 
     @staticmethod
     def hit_local(r, rs):
@@ -1025,7 +1038,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
         for x in tree.order():
             n = tree.N[x]
             if x in frozen:
-                for f in n.sites["flops"]:
+                for f in n.sites["flops"] + ([n.sites["clock_bay"]] if n.sites.get("clock_bay") else []):
                     placer.take(f)
             else:
                 n.rect = None
@@ -1096,8 +1109,9 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
                 n.rect = [n.pos[0], n.pos[1], n.pos[0], n.pos[1]]
                 continue
             r, flops, bay = best[1]
-            n.rect, n.sites = [round(v, 4) for v in r], dict(flops=flops, bay_type=bay)
-            for f in flops:
+            clock = getattr(best[1], "clock", None)
+            n.rect, n.sites = [round(v, 4) for v in r], dict(flops=flops, bay_type=bay, clock_bay=clock)
+            for f in flops + ([clock] if clock else []):
                 placer.take(f)
             n.pos = centre(n.rect)
         # cycles on the final sites (arrivals follow the sites); new splits / over-reach -> another geometry pass
@@ -1175,7 +1189,7 @@ def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects, f
     for s in stages["stages"]:
         n = tree.N[s["region"]]
         n.rect = list(s["rect_um"])
-        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"), clock_bay=s.get("clock_bay_um"))
         n.pos = centre(n.rect)
         n.flops = len(n.sites["flops"])
         if s["id"] in free_stages or set(n.parts) & set(free_parts) or any(b[0] <= n.pos[0] < b[2] and b[1] <= n.pos[1] < b[3] for b in boxes):
@@ -1220,7 +1234,7 @@ def retime(tree, stages, cyc, A, log):
     for s in stages["stages"]:
         n = tree.N[s["region"]]
         n.rect = list(s["rect_um"])
-        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"), clock_bay=s.get("clock_bay_um"))
         n.pos = centre(n.rect)
     D, n0, need, edges = equalise(tree, cyc, A)
     bad = push_pads(tree, need)
@@ -1298,7 +1312,7 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
         s = dict(id=n.id, region=x, parent=n.parent, root=n.root,
                  module="ot_dp_landing_root" if n.root else "ot_dp_landing_origin", settle=settle if n.root else None,
                  pad=n.pad, edge_fall=bool(n.fall) and not n.root, flops=n.flops, rect_um=n.rect,
-                 flop_rects_um=n.sites["flops"], bay_type=n.sites["bay_type"],
+                 flop_rects_um=n.sites["flops"], bay_type=n.sites["bay_type"], clock_bay_um=n.sites.get("clock_bay"),
                  node_cell=tap[4], node_xy_um=[tap[0], tap[1]], clock_port=f"t_st_{n.id}__clk",
                  clock_from="die clock rebuild: new tap", clock_pin_xy_um=n.rect[:2],
                  start_port_in=None if n.root else start_pid(n.parent, x),
@@ -1663,7 +1677,7 @@ def run(a):
     # reset feeds on the final sites
     pl = placer()
     for x in tree.order():
-        for f in tree.N[x].sites["flops"]:
+        for f in tree.N[x].sites["flops"] + ([tree.N[x].sites["clock_bay"]] if tree.N[x].sites.get("clock_bay") else []):
             pl.take(f)
     rrows = reset_feed(tree, pl)
     ver, n, got = verify(tree, cyc, A, D)
