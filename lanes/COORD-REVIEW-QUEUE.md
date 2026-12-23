@@ -102843,3 +102843,4 @@ intel3: ok
   - epyc7 pid 1658195 422 h lane COL-BFT (last post 398 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 421 h lane CODEX-H2 (last post 416 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 421 h lane QC-WAVE (last post 419 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-23 00:17 PST FLEET ALERT epyc8 scratch2 free 36 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.

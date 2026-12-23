@@ -10170,3 +10170,4 @@
   (2) QC-RESET-PINS: epyc8 DELETED cea/db (5 copies; sha == INDEX col 8 for all 5, agidock sizes equal), cea/kit4src, cea/ev, the six plan json, bb, in: df 26.9 -> 36.0 GB (9.1 GB); epyc14 bb + lec: 20.4 -> 23.7 GB; epyc7 sdc3b, sdc3, tools.tgz (fixtree and cea untouched). epyc13: nothing deleted, listing follows.
 - 2026-12-23 00:14 PST FLEET-FIX local machine / free 75 GB, back above 40 GB
 - 2026-12-23 00:15 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 12 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 00:17 PST FLEET ALERT epyc8 scratch2 free 36 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
