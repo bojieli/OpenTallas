@@ -109335,3 +109335,4 @@ intel3: ok
   - slw_sc_v2 merged DRC (core qfd_dv_s5_sc2_leaf 09dbfae5cdca, 48 GB/44 container): SIGN-QC-QFD has none; not started yet, needs the counted parent db 0770787d88ac and the core builds staged on intel2.
   - Hold ECOs: fc0492fecce8 filler step on epyc13 since 16:51Z (still alive at last look); c79c3773c4ec route in 1st optimization iteration on epyc9.
 - 2026-12-23 09:25 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
+- 2026-12-23 09:25 PST SIGN-OFF TIP: route_binding.json only counts if its two evidence files route_binding.<sha16>.drc.rpt and .router.log sit BESIDE it in the base dir (sha-matched); json alone => drc NOT RUN. Copy all three from the route_bind out dir.
