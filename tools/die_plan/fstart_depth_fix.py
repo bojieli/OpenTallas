@@ -191,9 +191,13 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
             sin = None
             if new is None and standin is not None and int(row["need_depth"]) >= 1:
                 import reanchor_grown as RG
-                got, err = RG.plan_standin(tuple(e["xy_um"]), int(row["need_depth"]), relays, standin["root_xy"], standin["root_net"], ported,
-                                           reach_um, standin["outline"], standin["clear"], standin["boxes"], top + 1,
-                                           f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)")
+                got = None
+                for off in _toward_root(e["xy_um"], standin["root_xy"], reach_um):         # the entry's own site first, then up to reach_um toward the root
+                    got, err = RG.plan_standin(off, int(row["need_depth"]), relays, standin["root_xy"], standin["root_net"], ported,
+                                               reach_um, standin["outline"], standin["clear"], standin["boxes"], top + 1,
+                                               f"stand-in at depth {int(row['need_depth'])} for {tn} {e['name']} (nearest relay of that depth {None if d is None else round(d, 1)} um > reach)")
+                    if got is not None:
+                        break
                 if got is not None:
                     sin = got
                     new = got[-1]["name"]; r = dict(q=new, depth=got[-1]["depth"], xy=got[-1]["xy"]); d = man(r["xy"], e["xy_um"])
@@ -229,6 +233,22 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
         rows_a = {k: v for k, v in rows_a.items() if k in used or k not in {x["old_raw"] for x in reps}}
         ck[ANCHOR_KEY] = dict(anc, relays=dict(sorted(rows_a.items())))
     return ck, reps, unfixed
+
+
+def _toward_root(xy, root, reach_um, step=25.0):
+    """candidate relay targets for an entry at xy: xy itself, then points on the Manhattan L path (x first) toward the root, 25 um apart, the
+    last at most reach_um (Manhattan) from xy -- the raw may sit that far from its consumer (the bind keeps one up to 405 um)"""
+    yield tuple(xy)
+    sx = 1.0 if root[0] >= xy[0] else -1.0
+    sy = 1.0 if root[1] >= xy[1] else -1.0
+    dx, dy = abs(root[0] - xy[0]), abs(root[1] - xy[1])
+    lim = min(reach_um, dx + dy)
+    ms = [k * step for k in range(1, int(lim // step) + 1)]
+    if lim > 1e-9 and (not ms or lim - ms[-1] > 1e-9):
+        ms.append(lim)                                                  # the last candidate is exactly as far as allowed (or the root)
+    for m in ms:
+        mx = min(m, dx)
+        yield (round(xy[0] + sx * mx, 3), round(xy[1] + sy * min(m - mx, dy), 3))
 
 
 def standin_args(t, tree, clear, boxes):
