@@ -112647,3 +112647,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 43.3 h: no stage log, cpu idle 0.0 cores, job 43.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 42.6 h: no stage log, cpu idle 0.0 cores, job 42.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 43.3 h: no stage log, cpu idle 0.0 cores, job 43.3 h (hung)
+- 2026-12-23 13:52 PST FLEET bigproc intel2 13:52 PST: BIG pid 1784419 ppid 1784415 PSS 24.3 GB cgroup /system.slice/cron.service cmd: /usr/lib/git-core/git pack-objects --quiet --delta-base-offset --honor-pack-keep .git/objects/pack/.tmp-1784415-pack --keep-true-parents --non-empty --all --reflog --inde | parent: git -C /srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas repack -d -q (outside ot-run; reported only, nothing stopped)
