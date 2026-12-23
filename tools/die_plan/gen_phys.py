@@ -1765,12 +1765,44 @@ def logical_strap_pin_records(t):
     return out
 
 
+STRAP_STEP_UM = 2.16     # candidate lattice of the strap-site search (same step as the tap / landing-scalar lattices)
+
+
+def _strap_blocked(boxes, x, y):
+    return any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in boxes)
+
+
+def _strap_free_site(P, tn, x, y, taken, boxes, layer):
+    """IDSTRAP-HALO: nearest lattice point to (x, y) that is inside the type outline, outside every core footprint grown
+    by the halo, and >= one lattice step from every `taken` site; ValueError when the type has none."""
+    w, h = P.types[tn]["outline_um"]
+    ok = lambda px, py: (0 < px < w and 0 < py < h and not _strap_blocked(boxes, px, py)
+                         and all(abs(px - a) >= STRAP_STEP_UM or abs(py - b) >= STRAP_STEP_UM for a, b in taken))
+    rmax = int(math.ceil(max(w, h) / STRAP_STEP_UM)) + 1
+    for r in range(1, rmax + 1):
+        cand = []
+        for i in range(-r, r + 1):
+            for dx, dy in ((i, -r), (i, r), (-r, i), (r, i)):
+                px, py = x + dx * STRAP_STEP_UM, y + dy * STRAP_STEP_UM
+                if ok(px, py):
+                    cand.append((dx * dx + dy * dy, round(px, 4), round(py, 4)))
+        if cand:
+            _, px, py = min(cand)
+            return px, py
+    raise ValueError(f"type {tn}: no legal {layer} strap site near ({x:.3f}, {y:.3f}) outside the core footprints + "
+                     f"{S.TAP_CLEAR_UM} um halo")
+
+
 def strap_pin_sites(P, tn):
     """[(pin, layer, x, y)] interior pin centres of declared ID/count straps (plan straps[].sites_um, one
     [x, y] per bit, on each strap's layer), or [] when the plan declares no sites (opt-in, DIE-HEAD-5 TILEIO 10-28:
     without sites the strap ports had no pin, port_bind counted them as extra).  Tied per instance at the die top."""
     from clock_landings import SCALAR_STRAPS
-    out = []
+    out, raw = [], []
+    from placement_obstacles import placement_boxes
+    # IDSTRAP-HALO: a plan site inside a core footprint + halo (an ID / count strap pin dropped on a hard core) is moved
+    # to the nearest free lattice point; a site already clear keeps its bytes.  No free point is an error.
+    boxes = list(placement_boxes(P.types[tn], halo=S.TAP_CLEAR_UM).values())
     ids = P.types[tn].get("id_straps", []) or []
     for sp in ids + (P.types[tn].get("count_straps", []) or []):
         xy = sp.get("sites_um")
@@ -1788,11 +1820,15 @@ def strap_pin_sites(P, tn):
         if sp not in ids and sp["name"] in SCALAR_STRAPS:
             if sp["width"] != 1:
                 raise ValueError(f"type {tn}: strap {sp['name']} is a scalar RTL port, width must be 1")
-            sx, sy = LC.on_track(P, sp["layer"], float(xy[0][0]), float(xy[0][1]))
-            out.append((sp["name"], sp["layer"], sx, sy))
+            raw.append((sp["name"], sp["layer"], float(xy[0][0]), float(xy[0][1])))
             continue
-        out += [(f"{sp['name']}[{i}]", sp["layer"], *LC.on_track(P, sp["layer"], float(x), float(y)))
-                for i, (x, y) in enumerate(xy)]
+        raw += [(f"{sp['name']}[{i}]", sp["layer"], float(x), float(y)) for i, (x, y) in enumerate(xy)]
+    fixed = [(x, y) for _, _, x, y in raw if not _strap_blocked(boxes, x, y)]
+    for name, ln, x, y in raw:
+        if _strap_blocked(boxes, x, y):
+            x, y = _strap_free_site(P, tn, x, y, fixed, boxes, ln)
+            fixed.append((x, y))
+        out.append((name, ln, *LC.on_track(P, ln, x, y)))
     return out
 
 

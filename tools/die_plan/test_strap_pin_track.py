@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_phys as G  # noqa: E402
+import pytest  # noqa: E402
+import schema as S  # noqa: E402
 
 M5 = {"dir": "V", "pitch_um": 0.048, "offset_um": 0.024}
 
@@ -36,3 +38,27 @@ def test_horizontal_layer_snaps_y_and_unknown_layer_is_unchanged():
     assert x == 5.0 and abs((y - 0.024) / 0.048 - round((y - 0.024) / 0.048)) < 1e-6
     P, tn = _plan([[302.4, 9.0]], layers={})
     assert [(s[2], s[3]) for s in G.strap_pin_sites(P, tn)] == [(302.4, 9.0)]
+
+
+def _core_plan(sites, core_h, w=100.0, h=100.0):
+    """A type with one hard core over the bottom `core_h` um of the outline; unknown layer -> no track snap."""
+    P, tn = _plan(sites, layers={})
+    P.types[tn].update(outline_um=[w, h], hard_cores=[dict(inst="u_core", origin_um=[0.0, 0.0], outline_um=[w, core_h])])
+    return P, tn
+
+
+def test_site_on_core_is_moved_clear_of_core_and_halo():
+    # IDSTRAP-HALO: plan sites inside a core footprint + halo move to the nearest free point; clear sites keep their bytes
+    P, tn = _core_plan([[10.0, 4.32], [20.0, 95.68], [30.0, 95.68]], 50.0)
+    sps = G.strap_pin_sites(P, tn)
+    assert [s[0] for s in sps] == [f"strap_ca_k_rsn_i[{i}]" for i in range(3)]
+    for _, _, x, y in sps:
+        assert y >= 50.0 + S.TAP_CLEAR_UM - 0.05 and 0 < x < 100.0 and 0 < y < 100.0
+    assert [(s[2], s[3]) for s in sps[1:]] == [(20.0, 95.68), (30.0, 95.68)]      # clear sites stay
+    assert len({(x, y) for _, _, x, y in sps}) == 3                                # moved site does not collide
+
+
+def test_no_free_site_is_an_error():
+    P, tn = _core_plan([[10.0, 4.32]], 100.0)
+    with pytest.raises(ValueError, match="no legal"):
+        G.strap_pin_sites(P, tn)
