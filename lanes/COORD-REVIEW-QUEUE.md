@@ -99500,3 +99500,13 @@ intel3: ot-disk-autoprune.service
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 16:02 PST trend: intel3 scratch2 16075 MB. ALARM intel3 below 20 GB;
 - 2026-12-22 16:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.07 avg60=2.04; load 210.14
+- 2026-12-22 16:02 PST FLEET HOSTS TABLE 2026-12-22 16:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 285 / 1007 | 366 | 84.53 / 96 | ? / ? | -
+  epyc8 | 341 / 1007 | 53 | 195.71 / 96 | ? / ? | -
+  epyc9 | 565 / 1007 | 285 | 68.53 / 96 | ? / ? | -
+  epyc10 | 571 / 1007 | 128 | 42.99 / 96 | ? / ? | -
+  epyc13 | 204 / 1007 | 39 | 209.01 / 96 | ? / ? | -
+  epyc14 | 334 / 1007 | 123 | 138.78 / 96 | ? / ? | -
+  intel3 | 647 / 1007 | 15 | 50.99 / 112 | ? / ? | -
+  intel2 | 948 / 1007 | 260 | 8.32 / 112 | ? / ? | -
