@@ -111387,3 +111387,14 @@ intel3: ok
 - 2026-12-23 12:24 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798057082) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 12:24 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-23 12:24 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-429390-1798053420 on civil-redfish: rc=1 after 4058 s, ended 20:24:28, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_of11_t9/bind.log, cmd: --mem 64 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_of11_t9 -- sg ubuntu -c env PY | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: EMIT dsdv_slice_c1x_C__t9: dsdv_slice_c1x_C__t9: landing_local_resets.fstart_3: co | evidence=./bind.log: bind: ADV_STN_SRC_HOP post-bind check SKIPPED: the bind already has errors (it fails on those) ./bind.log: bind: TYPE_RECEIPT PARTIAL (1 types refused, 402 clean) ./bind.log: BIND_ALL_ERRORS 2 error(s) on 1 type(s); classes EMIT=1, RESET_ANCHOR=1; full list /srv/opentallas-scratch2/claud
+- OPS-LANE 12:24 PST trend: intel3 scratch2 98061 MB.
+- 2026-12-23 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14100% 42G; epyc9 99% 109G; epyc10 99% 80G; epyc7 99% 93G; intel3 98% 96G;
+# UNIT-FAIL 2026-12-23 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: oth-ubuntu-207984-1798056218.scope
+epyc8: oth-ubuntu-1872961-1798054360.scope,oth-ubuntu-2906263-1798056470.scope,oth-ubuntu-4104878-1798049985.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
