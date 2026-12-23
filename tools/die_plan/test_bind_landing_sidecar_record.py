@@ -74,3 +74,27 @@ def test_consumer_stops_on_the_key_the_gen_manifest_carries(monkeypatch):
     side, plan = {"count_aligned": {"ports": {}}}, {"clock": {"landing_network": {}}}
     assert G.check(side, plan, top, "aa")["sidecar_record"] == "MATCH"
     assert G.check(side, plan, top, "bb")["sidecar_record"] == "MISMATCH"
+
+
+def test_gen_phys_cli_passes_the_sidecar_record_to_write_phys(tmp_path, monkeypatch):
+    import gen_phys
+    side = tmp_path / "side.json"
+    side.write_text("{}")
+    seen = {}
+    monkeypatch.setattr(gen.S, "load", lambda p: {})
+    monkeypatch.setattr(gen_phys, "write_phys", lambda *a, **k: seen.update(k) or [])
+    gen.main(["phys", str(tmp_path / "plan.json"), "--out", str(tmp_path / "o"), "--clock-landing", str(side)])
+    assert seen["landing_sidecar"] == {"path": str(side), "sha256": hashlib.sha256(side.read_bytes()).hexdigest()}
+    seen.clear()
+    gen.main(["phys", str(tmp_path / "plan.json"), "--out", str(tmp_path / "o")])
+    assert seen["landing_sidecar"] is None
+
+
+def test_write_phys_hands_the_sidecar_record_to_write_rtl():       # ast: the call is inside a long function that needs a full die plan
+    import gen_phys
+    tree = ast.parse(Path(gen_phys.__file__).read_text())
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "write_phys")
+    calls = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and ast.unparse(n.func) == "gen_rtl.write_rtl"]
+    assert len(calls) == 1
+    kw = {k.arg: ast.unparse(k.value) for k in calls[0].keywords}
+    assert kw.get("landing_sidecar") == "landing_sidecar"
