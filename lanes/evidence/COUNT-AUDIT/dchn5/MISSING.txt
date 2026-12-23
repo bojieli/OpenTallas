@@ -5,7 +5,8 @@ HAVE (read by me from hub files):
  - sdc file sha 1e0a5b7e481f... in so_cur = sha of archived 6_final.sdc (copy in this folder).
  - drc_truth on the new sha: 1797 markers, real_candidates 0 (tool 61cc00834b7b); SEAM verdict.json f8bdc3eea509, source.sha = 5511..., 1797/4015/1953 ARTEFACT per pass, 0 real, 0 undecided, anomaly 0.
  - pin short scan (pins-only) 1069 pin shapes, 0 shorts. HEAD-DRC-FIX states pair check with rt 513c3c57526f: 0 of 1069 pin rows (I did not rerun).
-MISSING:
+STATUS 10:3x: items 1,2,3(overlay,control_delta),5(pins) CLOSED by HEAD-DRC-FIX files (see p70); still open: archive INDEX row, other swap-chain ledgers (DIE-FIT, DIE-OBLIGATION, DIE-BOUND, results.tsv row).
+MISSING (as of first draft):
  1. CONTROL: no sign-off run on the counted db 3afdd80f74ad with the same rt/kit. so/signoff.json c648c3f583c4 and so_cur are both on the repaired db. So "control reproduces the archived record" and "constraint sha same in control and repaired run" are not shown (archived record's own constraint was head-serdes-2/e13a/constraint.sdc, not present; the repaired run used the post-route 6_final.sdc as kit constraint).
  2. overlay_in_min / overlay_out_min / control_delta for the waiver row: not measured.
  3. PINS EQUAL to counted db apart from the repair: no counted-vs-repaired pin box comparison in the folder (r1/netdiff.json is a net/wire diff only; pinsweep is a short scan of the new db).

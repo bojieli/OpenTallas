@@ -1,0 +1,7 @@
+--- COUNT-DIRECT.tsv	2026-12-23 07:15:03.102531283 -0800
++++ /tmp/ca_cd.t	2026-12-23 10:30:56.506310734 -0800
+@@ -56,3 +56,4 @@
+ intel3	/srv/opentallas-scratch3/claude/HEAD-DRC-FIX/he_so2/so_A/signoff.json
+ intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/w525_direct/signoff.json
+ intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/lepw_direct/signoff.json
++intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/dchn5/direct/signoff.json
