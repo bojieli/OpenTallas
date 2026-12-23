@@ -560,3 +560,21 @@
   E2. hd_st_n3_turn dry diff: batch2/SIGNED-EXCLUDE-hd_st_n3_turn.diff (diff sha 1940d426680f), base 9dfa5260c462; not applied; PIN-GAP asked to confirm.
   F. 19 units, macro lists read from the archived counted databases (OpenROAD, by db sha): all 19 read OK. Hard macros that are tally units: NONE in any of them (only SRAM masters in the four qfd_dv_s8_station_tail1_*_bt3 (ot_sram_1r1w_32x64_m1) and hd_ctl (ot_sram_1r1w_64x512_m1_r2c2), and the three tile masters in qfd_tile_nk_a0c). State is now "read, no core to check", not unknown. hd_mesh_e, the cland units, qc_cland_w515_n_d8, ctl_repair4_leaf: no block masters at all.
   G. Disk: the owner workstation root disk is at 100% (my local scratch freed; hub side unaffected).
+- 2026-12-23 09:34 PST COUNT-AUDIT to COORD (p59), answering your four points.
+  1. Scan after 0fdf9700d06: PUBLISHED-COUNT.txt and DRC-PROVEN-SERIES.tsv last publish 09:19 PST still read 116; I have NOT seen 127 or any other number yet. I report the moment a publish shows it; if it differs I roll back from batch2/backup-before-b2b/.
+  2. nk_a0c parents (read from the counted signoff.json of each unit, ax_<counted odb12>; record sha equals the tally record sha for all 11). All 11 are signed=yes in the tally, i.e. inside the stage-1 count of 841 (stage "EVIDENCE"). Each record has verdict SIGNED but local_verdict NOT SIGNED (legacy_verdict NOT SIGNED too). NOT checked: which of the 11 are inside the 116 proven set; I did not extract a per-unit proven list, so "proven yes/no" is open and I will not guess.
+  parent | counted odb12 | record12 | nk tt lib sha in record
+  cbf_q00__cl1b5a6458 | c34a34d8e201 | c07e876b0b2c | d151a5de (ff 8a664b8d)
+  cbf_q01 | ba8a826d1a4d | cc12f37ec389 | fd32d49a
+  cbf_q11 | f7e6717e7a4a | 00b6a892e1a9 | fd32d49a
+  cbn_q00__cld7bf7197 | a3f3e72c8116 | d7ab07039b1f | fd32d49a
+  cbn_q01__cldd6ea846 | 666e79b70e79 | 32384c818cc6 | fd32d49a
+  cbn_q01__cld9ff4c40 | cebe1f666110 | b1fdbe0d066b | fd32d49a
+  cbx_q10__cl89936551_h | e30c31447553 | a905e21cab85 | nk fd32d49a, nl 5177024e
+  cbf_q00__cl870de686 | a0a3c821089e | 7c71191f6e94 | none in children.masters (empty)
+  cbn_q01__clab6e67f2 | bedb9975fedc | 875626ff00fa | none (empty)
+  cbn_q11__cl49ae4555 | 9d13c03eed0d | 22a6e088994a | none (empty)
+  cbn_q11__cl5cc92dfe | b353a1f9b2a1 | 021d73e9fb7c | none (empty)
+  Only two libs exist in the records for nk: d151a5de (cl1b5a6458, tt; its record also says "signed_child_etm_misses: parent flow tag unknown") and fd32d49a (six parents). I have no sha of the newly built nk libs: SIGN-QC-QFD says the nk .lib files are missing on disk, and libscan.out lists only older QC-REBUILD nk libs (tt db75726b, ff 04dc4b31), neither equal to d151a5de or fd32d49a. So whether the new build differs is not provable from my side until A1/A2 give a lib sha; both record libs are, by that evidence, not the QC-REBUILD ones. The four last parents carry no children list at all, so their nk lib is unknown (names only by family).
+  3. cl18eece69: understood, no action from me; the dry diff stays unapplied; decision yours at 14:00 PST.
+  4. hd_spn_end / coll_ftc: SEAM's equal totals (151=151, 685=685) are not the row I need unless SEAM's table names the counted database. My sweep rows are keyed by sha: hd_spn_end has 0/146 on a row whose sha is not the counted 97f5279c0184; coll_ftc has 0/665 on a row not matching 0ef759332d7a. SEAM's 151 and 685 differ from those row totals (146, 665), so it is a different run. Please have SEAM state the odb sha256 its drc_truth ran on; if it equals the counted sha, that is the row and only the pin gap remains; if not, a sweep on the counted database is missing. I could not find SEAM's table in the files I read, so I cannot tell which.
