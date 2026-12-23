@@ -1,0 +1,15 @@
+dchn5 (ot_s81_kp4_dchn), counted db 3afdd80f74ad, repaired db 5511893093730cd0 (COUNT-AUDIT 12-23, dry)
+HAVE (read by me from hub files):
+ - so_cur/signoff.json f5e5b38900b9: odb 5511..., rt b52d3ad3599d, DRC PASS count 0, binding BOUND-RECEIPT (route_binding.json ef992fe16f84), TT +2.48, FF hold +11.85 (sdc +3.77), verdict NOT SIGNED (sdc_lint, sdc_provenance).
+ - archived record (s81_head signoff.json, sha de0d15ef3ebc, verdict SIGNED 11-01): TT sdc wns 2.48, FF sdc wns 3.77, drc 0 (5_2_route.json). Timing keys archived vs so_cur differ only in pair_skew p99 ff 35.78 -> 35.77 ps (-0.01) and run seconds.
+ - sdc file sha 1e0a5b7e481f... in so_cur = sha of archived 6_final.sdc (copy in this folder).
+ - drc_truth on the new sha: 1797 markers, real_candidates 0 (tool 61cc00834b7b); SEAM verdict.json f8bdc3eea509, source.sha = 5511..., 1797/4015/1953 ARTEFACT per pass, 0 real, 0 undecided, anomaly 0.
+ - pin short scan (pins-only) 1069 pin shapes, 0 shorts. HEAD-DRC-FIX states pair check with rt 513c3c57526f: 0 of 1069 pin rows (I did not rerun).
+MISSING:
+ 1. CONTROL: no sign-off run on the counted db 3afdd80f74ad with the same rt/kit. so/signoff.json c648c3f583c4 and so_cur are both on the repaired db. So "control reproduces the archived record" and "constraint sha same in control and repaired run" are not shown (archived record's own constraint was head-serdes-2/e13a/constraint.sdc, not present; the repaired run used the post-route 6_final.sdc as kit constraint).
+ 2. overlay_in_min / overlay_out_min / control_delta for the waiver row: not measured.
+ 3. PINS EQUAL to counted db apart from the repair: no counted-vs-repaired pin box comparison in the folder (r1/netdiff.json is a net/wire diff only; pinsweep is a short scan of the new db).
+ 4. ARCHIVE: the new db is not in the signed archive / INDEX (only at HEAD-DRC-FIX/dchn5 on epyc8); INDEX row + agidock copy needed.
+ 5. SEAM verdict on the counted db is CLEAN but that is on 3afdd80f74ad (1823 markers, real 28 on sweep); the new sha has its own verdict (done above).
+ 6. Which dies: tally lists ot_s81_kp4_dchn under S81, HEAD and HBM; DIE-BOUND row is per die: COORD decides which rows.
+ 7. owner_quote/date for the waiver row: COORD.
