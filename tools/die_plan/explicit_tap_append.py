@@ -134,6 +134,7 @@ def append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, halo_boxes, clear, radius
 
 
 def main(argv):
+    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
     args = [a for a in argv if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     base, grown, tn, out = args[:4]
@@ -141,14 +142,17 @@ def main(argv):
     ck = g["clock"]
     if ck.get("tap_mode") != "explicit" or ck.get("child_root_taps") is not None:
         sys.exit(f"explicit_tap_append: {tn} is not a plain tap_mode explicit type (tap_mode={ck.get('tap_mode')!r}). Nothing written.")
-    tb = [p for p in b["clock"]["taps"] if p.get("kind") != "core"]
+    if b["clock"].get("tap_mode") == "grid+explicit":      # a materialized type (tap_materialize.py): its base table is the base's grid + added sites
+        import tap_materialize
+        tb = [dict(name=n, xy=[x, y]) for n, x, y in tap_materialize.sites_of(json.load(open(base)), tn)]
+    else:
+        tb = [p for p in b["clock"]["taps"] if p.get("kind") != "core"]
     tg = [p for p in ck["taps"] if p.get("kind") != "core"]
     assert [p["name"] for p in tb] == [p["name"] for p in tg][:len(tb)], "grown table names differ from the base table"
     (W0, H0), (W1, H1) = b["outline_um"], g["outline_um"]
     sx, sy = round(tg[0]["xy"][0] - tb[0]["xy"][0], 6), round(tg[0]["xy"][1] - tb[0]["xy"][1], 6)
     for p, q in zip(tb, tg):                       # every old tap is the base tap translated by (sx, sy)
         assert abs(q["xy"][0] - p["xy"][0] - sx) < 1e-6 and abs(q["xy"][1] - p["xy"][1] - sy) < 1e-6, f"tap {p['name']} not a pure translation"
-    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
     import schema
     from placement_obstacles import placement_boxes
     clear = schema.type_tap_clear(g)
