@@ -1,0 +1,1 @@
+Grid counts for the 4 rows (kept out of the basis column): slw_sc_v2 4 grids, sle_sc_v1__cl7479a5ec 4 grids, slw_stm_v2__cl9beb65e6 3 grids, sle_stm_v2__cl7b3062fa 3 grids; undecided 0 in each (verdict4.json / verdict.json copies in evidence/EDGE-WAIVER/<fullsha>.json).
