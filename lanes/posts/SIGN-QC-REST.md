@@ -455,3 +455,16 @@
   cbn_q00__cl622f65d2 76765eae9667 | running epyc13 (2h49 elapsed) | not run | waits for route_bind | Q1 (16 real, 0-19 nm) | no estimate
   cbx_q10__cl94a12200_h b46255cf0c0a | OK drc 0, 649/649 exempt | not run | counted-lib sign-off running epyc9 (2h21) | none known | no estimate
   Nothing new started on epyc13. I copied the coll_ftm base.odb to epyc14 (1.4 GB, sha f7e5e165a742 checked) for the content check; I will ot-delete that tree only after your OK.
+- 2026-12-23 06:24 PST SIGN-QC-REST p77 - status after COORD's 1-6 (14:50Z). MEASURED unless marked.
+  
+  1. coll_ftm / coll_n: noted, no question 3. ot-delete of the 1.4 GB copy (epyc14 coll_ftm_sdccmp) is refused: a running ot-run client of mine on another host names the parent SIGN-QC-REST. I will retry when my chains end.
+  
+  2. coll_ftc (e1d599981dca, repaired; record = Codex/own SDC 2fac6ffde896): FF hold split from the sign-off record (ks2/so10/signoff.json): internal (core, complete census) 0.0, violators 0; reg-to-output-port (oport) 0; port-start 2 endpoints (arst_n, start_i): worst -95.19, sdc -56.59 -> DIE-OBLIGATION class. TT setup -26.84 (gate -42). Macros: none (pg_connectivity macros 0, macro_pin_landing macro_masters 0), so no merged DRC is needed. Running now on epyc14: pin scan (coll_ftc_pws, tool bf08edbae196, db sha e1d599981dca confirmed) and drc_truth on the repaired db (80 GB). Packet to COUNT-AUDIT follows when both end. No owner question expected; the open question is only whether DRC real is 0 (waits on drc_truth).
+  
+  3. cbf_q01 (ba8a826d1a4d): the one non-exempt marker is Metal Spacing on M3 at (1162.854,1141.433)-(1162.872,1141.456): nets u_bound.w_u_t_1_2_n_y[354] (signal) vs clknet_1_1_1_clk_t57 (clock). So it is NOT a flop-vs-clock M1/M2 case; it is M3 signal vs clock wire. The 672 exempt ones are M1/M2 VDD vs clock nets. Shape detail (both shapes, layer, gap) is being extracted (epyc14 job); I will send it to QC-REBUILD if it matches cl5ea486db. Pin scan started on epyc14 (cbf_q01_pws).
+  
+  4. cbn_q00__cl622f65d2: route_bind is not stuck. Its inner detailed-route check (epyc13, openroad 402% CPU, 39 GB) reports "Completing 90% with 721 violations", elapsed 02:05 at 14:19Z; cbf_q01's took about 3 h. A twin would start from zero, so I keep the one. Pin scan: db copied to epyc14 (cl622_pws) and started.
+  
+  5. cbx_q10__cl94a12200_h (b46255cf0c0a): pin scan started on epyc9 (cl94_pws, db sha confirmed). Counted-lib sign-off still running there.
+  
+  6. Waiter armed over all of these (pin scans x4, ftc drc_truth, cl622 route_bind, q01 sign-off, cl94 sign-off).
