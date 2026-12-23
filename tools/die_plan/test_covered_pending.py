@@ -1630,3 +1630,22 @@ def test_explicit_tap_type_over_cap_is_reported(monkeypatch):
     over = explicit_type(monkeypatch, [("u_rl_000", (10.0, 0.0))], sinks=sinks, cap=3)             # 3 data sinks + 1 relay on one tap, the other tap is out of reach
     assert ok["taps_over_cap"] == [] and over["taps_over_cap"] == ["clk_t1"] and over["tap_max_load"] == 4
     assert any(p.startswith("TAPS 1 tap(s) loaded above the cap 3 (not so on BEFORE): clk_t1") for p in R.invariant_problems(ok, over))
+
+
+def test_far_relays_are_matched_by_position_not_by_name(monkeypatch):
+    """KV-PV-REBUILD 12-23 (real plans): relay names renumber (u_rrl_623 vs u_rrl_644) when a plan gains a relay; the same far geometry is not a new violation"""
+    before = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 600.0))])
+    renum = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (150.0, 0.0)), ("u_rl_002", (1000.0, 600.0))])    # the far relay is now u_rl_002, plus an extra near one
+    assert renum["relay_far"][0][0] == "u_rl_002" and renum["relay_far"][0][1] == before["relay_far"][0][1]
+    assert not any("beyond the tap radius" in p for p in R.invariant_problems(before, renum))
+    moved = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 650.0))])                                # the far relay moved: new violation
+    assert any("beyond the tap radius" in p for p in R.invariant_problems(before, moved))
+
+
+def test_data_sinks_beyond_the_radius_are_a_direct_invariant(monkeypatch):
+    ok = explicit_type(monkeypatch, [], sinks=[(0.0, 0.0, 1.0), (1000.0, 0.0, 1.0)])
+    hole = explicit_type(monkeypatch, [], sinks=[(0.0, 0.0, 1.0), (1000.0, 700.0, 1.0)])
+    assert ok["data_far"] == [] and hole["data_far"] == [(700.0, (1000.0, 700.0))] and hole["data_far_max"] == 700.0
+    probs = [p for p in R.invariant_problems(ok, hole) if "data sink" in p and "radius" in p]
+    assert len(probs) == 1 and "farthest 700 um" in probs[0]
+    assert not [p for p in R.invariant_problems(hole, hole) if "radius" in p]                          # present on BEFORE too: not new

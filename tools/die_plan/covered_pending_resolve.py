@@ -183,14 +183,23 @@ def tap_binding(raw, plan_path, tn):
     for i, j in enumerate(asg):
         binding[names[j]].append(ids[i])
     nd = len(ids) - len(relays)                      # relay sinks follow the data sinks: Manhattan distance of each relay to the tap it is bound to, and the tap loads
-    relay_dist = {}
+    relay_dist, relay_xy = {}, {}
     for k, r in enumerate(relays):
         _n, tx, ty = grid[asg[nd + k]]
         relay_dist[str(r["name"])] = round(abs(float(r["xy"][0]) - float(tx)) + abs(float(r["xy"][1]) - float(ty)), 3)
+        relay_xy[str(r["name"])] = (round(float(r["xy"][0]), 3), round(float(r["xy"][1]), 3))
     far = sorted(((d, n) for n, d in relay_dist.items() if d > radius + 1e-6), reverse=True)
+    data_far = []                                    # data sinks bound to a tap beyond the radius (by position: the sink index is not stable across plans)
+    for i in range(nd):
+        _n, tx, ty = grid[asg[i]]
+        d = abs(float(sinks[i][0]) - float(tx)) + abs(float(sinks[i][1]) - float(ty))
+        if d > radius + 1e-6:
+            data_far.append((round(d, 3), (round(float(sinks[i][0]), 3), round(float(sinks[i][1]), 3))))
+    data_far.sort(reverse=True)
     over = sorted(n for n, v in binding.items() if len(v) > cap)
     return {"taps": names, "binding": binding, "sinks": nd, "relay_sinks": len(relays),
-            "cap": cap, "radius": radius, "relay_far": [(n, d) for d, n in far], "relay_max_dist": max(relay_dist.values(), default=0.0),
+            "cap": cap, "radius": radius, "relay_far": [(n, d) for d, n in far], "relay_far_xy": [relay_xy[n] for _d, n in far], "data_far": data_far,
+            "data_far_max": data_far[0][0] if data_far else 0.0, "relay_max_dist": max(relay_dist.values(), default=0.0),
             "tap_max_load": max((len(v) for v in binding.values()), default=0), "taps_over_cap": over}
 
 
@@ -238,11 +247,17 @@ def invariant_problems(b, a, bounds=None):
         if moved:
             out.append(f"TAPS {len(moved)} tap(s) bound to another DATA sink set than on BEFORE: "
                        + ", ".join(f"{n} ({len(db[n])} -> {len(da[n])} data sinks)" for n in moved[:8]))
-    far_b = {n for n, _d in b.get("relay_far") or []}
-    far_new = [(n, d) for n, d in a.get("relay_far") or [] if n not in far_b]
+    # relays are matched by POSITION: their names (u_rrl_<n>) renumber when the plan gains or loses a relay, the geometry is what the tap radius is about
+    far_b = {tuple(x) for x in b.get("relay_far_xy") or []}
+    far_new = [(n, d) for (n, d), xy in zip(a.get("relay_far") or [], a.get("relay_far_xy") or []) if tuple(xy) not in far_b]
     if far_new:
         out.append(f"TAPS {len(far_new)} reset relay(s) bound to a tap beyond the tap radius {a.get('radius'):g} um (not so on BEFORE); first: {far_new[0][0]} at {far_new[0][1]:g} um; "
                    f"max relay distance {a.get('relay_max_dist'):g} um, tap max load {a.get('tap_max_load')} / cap {a.get('cap')}")
+    dfar_b = {tuple(x) for _d, x in b.get("data_far") or []}
+    dfar_new = [(d, x) for d, x in a.get("data_far") or [] if tuple(x) not in dfar_b]
+    if dfar_new:
+        out.append(f"TAPS {len(dfar_new)} data sink(s) bound to a tap beyond the tap radius {a.get('radius'):g} um (not so on BEFORE, by position); farthest {max(d for d, _ in dfar_new):g} um "
+                   f"at {dfar_new[0][1]}; {len(a.get('data_far') or [])} in all")
     over_new = sorted(set(a.get("taps_over_cap") or []) - set(b.get("taps_over_cap") or []))
     if over_new:
         out.append(f"TAPS {len(over_new)} tap(s) loaded above the cap {a.get('cap')} (not so on BEFORE): {', '.join(over_new[:8])} (max load {a.get('tap_max_load')})")
