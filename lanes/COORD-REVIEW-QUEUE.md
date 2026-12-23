@@ -106913,3 +106913,4 @@ intel3: ok
   pvec137455 (epyc10, clock step, declared 64 GB, class peak 195): its container prd-s2eco-dp_col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 up about 1 h; clk_rebal + hold_eco steps running; no slack yet.
   P4 pvc9270d09 retry (epyc13, pad round with 0.3 um exclusion): ECO route 61 min, 58 GB memory, route.log last write at 6600 s heartbeat; no violation count yet.
   DISK-3 / epyc13: released all 19 names (20 GB), nothing of mine under proof/ is read there; p4/ and rt-ko stay.
+- 2026-12-23 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
