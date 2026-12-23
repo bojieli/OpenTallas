@@ -100105,3 +100105,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:02 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:03 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:03 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=17.82 avg60=16.92; load 67.35
+- 2026-12-22 19:04 PST FLEET HOSTS TABLE 2026-12-22 19:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 335 / 1007 | 265 | 34.00 / 96 | ? / ? | -
+  epyc8 | 640 / 1007 | 25 | 49.87 / 96 | ? / ? | -
+  epyc9 | 559 / 1007 | 248 | 52.63 / 96 | ? / ? | -
+  epyc10 | 718 / 1007 | 180 | 36.44 / 96 | ? / ? | -
+  epyc13 | 397 / 1007 | 87 | 69.51 / 96 | ? / ? | -
+  epyc14 | 800 / 1007 | 93 | 21.00 / 96 | ? / ? | -
+  intel3 | 792 / 1007 | 0 | 13.01 / 112 | ? / ? | -
+  intel2 | 950 / 1007 | 260 | 9.22 / 112 | ? / ? | -

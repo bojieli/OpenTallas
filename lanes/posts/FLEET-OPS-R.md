@@ -7812,3 +7812,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-22 18:24 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 1 GB, top writers 4 h: moved 4 GB, FLOW-CANARY-R2 0 GB, autopilot 0 GB, precheck-cache 0 GB, AUTO-CLOSE 0 GB | epyc7 freed 0 GB, top writers 4 h: kw43-wave-1109 89 GB, DIE-HEAD-PIPE 18 GB, SIGN-QC-REST 17 GB, COLUMNS-STAGE2 13 GB, CLOSURE-SVC-LO 10 GB | epyc8 freed 0 GB, top writers 4 h: SIGN-QC-REST 26 GB, CLOSURE-SVC-LO 14 GB, QC-MARKS-SLE 12 GB, SIGN-QC-HEAD 8 GB, QC-DRC-CLASS 5 GB | epyc9 freed 0 GB, top writers 4 h: SIGN-S81-1222 16 GB, SIGN-KV2 15 GB, M11-SVC-HI 14 GB, S81-DSDV-LIVE 11 GB, CLOSURE-SVC-LO 10 GB | epyc10 freed 0 GB, top writers 4 h: KV-PV-REBUILD 21 GB, KV-PC-STUCK 20 GB, KV-PV-STRAP 14 GB, SIGN-QC-SLE 11 GB, QC-MARKS-SLW 4 GB | epyc13 freed 0 GB, top writers 4 h: S81-COL-STAGE2 16 GB, SIGN-QC-SLE 13 GB, MERGED-DRC 11 GB, SIGN-KV2 10 GB, QC-REBUILD 9 GB | epyc14 freed 6 GB, top writers 4 h: SIGN-KV2 26 GB, SIGN-HEAD 13 GB, CLOSURE-SVC-LO 8 GB, QC-PIPE-RTL 7 GB, DIE-HEAD 6 GB | intel3 freed 0 GB, top writers 4 h: kw43-wave-1109n 13 GB, SIGNOFF-CENSUS 10 GB, S81-COL-STAGE2 4 GB, S81-DSDV-LIVE 3 GB, S81-COLUMNS-1221 2 GB | FAILED UNITS: intel3: ot-disk-autoprune.service
 - 2026-12-22 18:33 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 25.306541098 s (samples 45.405853244,25.306541098,23.699907880, io PSI avg10/avg60 0.81 1.93) at 02:31Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 19:00 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 147.465659868 s (samples 90.719834124,147.465659868,161.115616041, io PSI avg10/avg60 16.40 15.78) at 02:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-22 19:04 PST FLEET HOSTS TABLE 2026-12-22 19:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 335 / 1007 | 265 | 34.00 / 96 | ? / ? | -
+  epyc8 | 640 / 1007 | 25 | 49.87 / 96 | ? / ? | -
+  epyc9 | 559 / 1007 | 248 | 52.63 / 96 | ? / ? | -
+  epyc10 | 718 / 1007 | 180 | 36.44 / 96 | ? / ? | -
+  epyc13 | 397 / 1007 | 87 | 69.51 / 96 | ? / ? | -
+  epyc14 | 800 / 1007 | 93 | 21.00 / 96 | ? / ? | -
+  intel3 | 792 / 1007 | 0 | 13.01 / 112 | ? / ? | -
+  intel2 | 950 / 1007 | 260 | 9.22 / 112 | ? / ? | -
