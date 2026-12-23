@@ -1,0 +1,12 @@
+level	die	unit_or_item	change	reason
+plan cache	QC	coll_n (signed_types)	10 -> 11 refs	new record SIGN-QC-REST ks/so_fg/signoff.json read direct (rt counts_signed accepts it, hub copy drops it)
+plan cache	KV	kv_cland_w525_ns_4e51a (signed_cores)	1 -> 2 refs	COUNT-DIRECT record read (hub copy drops it); the tally still keeps 9bcd23e17a40 in the dry run (see report)
+plan cache	S81	dsfd_su_t_rxsb (signed_cores 0->3, signed_designs 0->2, design_unmatched, pending_archive 1->0)	GAINED signed	rt accepts intel1 S81-INT-R3-VIEWS kit, epyc8 ds85-child kit and epyc7 SIGN-S81-1222 so_X3 (direct read) which the hub copy rejects; tally S81 116->117, signed 403->404; conflicts with the rxsb hold for owner Q3
+plan cache	HEAD	hd_st_n3_transit (signed_types)	17 -> 16 refs	one ref rejected by rt (dp_hd_st_n3_transit record)
+plan cache	HEAD	hd_lep0N_w	excluded_known_defect entry missing in rt cache; 3 dp_hd_lep0N_w records not in rt signed_records	not analysed further; unit stays unsigned either way
+records	all	159 signed_records in hub cache only	135 name blk, 14 signoff, 6 x (test-fixture signoff.json under SIGNOFF-INTEG/PG-AUDIT, epyc10 104, intel2 42, epyc9 6, epyc7 4, epyc14 2, epyc13 1)	rt rejects these; no unit counts on them
+records	all	5 signed_records in rt cache only	dp_coll_n, ot_qwen_tile_lsl_rawfault_m3_a0k7s_eco2, kv_cland_w525_ns_4e51a (direct), sigF_dsfd_su_t_rxsb, qkd_hr_cdc_ch	direct reads: 9 against 6
+cache fields	S81,KV	abutment_credited / abutment_obligations / abutment_tiles / abutment_waiting	NOT written by rt/current release_tree_plan.py (0 mentions; hub copy 6); count_hourly.py and tests on main still read them	abutment rule (OWNER 12-03) missing in the rt copy: abutment_credited was {} in the hub cache so no count changes today; the waiting/obligation reports (S81 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895, KV kv3_hgi) are lost
+cache fields	HEAD	strap_evidence_missing	NOT written by rt (hub copy: report-only, 1 unit hd_lep0N_w)	rt applies COUNT-STRAP-EVIDENCE (drops refs without evidence); hub copy only reports (owner 12-03)
+tally (hub tiers file, both caches)	S81	dsfd_su_t_rxsb	signed no -> yes	same as the plan-cache row
+tally	all others	1077 other rows	NO difference in stage1, signed, basis, record, odb_sha256	headline identical 85 of 227; signed as counted 403 -> 404
