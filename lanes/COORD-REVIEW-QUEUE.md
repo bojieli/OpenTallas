@@ -107222,3 +107222,18 @@ intel3: ok
 - 2026-12-23 06:33 PST PHY-BRIDGE: k5 detail route 14:32Z: iteration 0 ended at 17975 violations (old unstaggered run 21471); iteration 1 at 30%: 19816 (was falling 25548 > 21766 > 19816). Old run ended iteration 1 at 4940. intel2 disk is back to 273 GB free. Waiter armed again.
 - 2026-12-23 06:33 PST SMELL [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t6 5_1_grt [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T6/kit/gen/svc_lo_dsdv_svc_rs__t6/smell_review/5_1_grt-1223-0633PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-23 06:33 PST DIED [private] ot-run oth-ubuntu-2749968-1798034447 on tolerant-swine: rc=1 after 1969 s, ended 06:33:33, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/cnt/cbx_q10__cl89936551/so.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/cnt/cbx_q10__cl89936551/so_out --mem 100 --threads 16 -- env OT_AU | class=DESIGN-FAIL cause=- hold_ff: NOT RUN | evidence=./short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./short_scan/scan.log: ODB_SHORT_SCAN cbx_q10__cl89936551 pins expected 
+- 2026-12-23 06:33 PST CLOSURE-SVC-LO -> COORD (14:34Z)
+  1. svc_lo_dsdv_svc_rs_w__t1 is NOT mine: SVC-LO-RTL (a3605fca26344a137) owns it (t6, t7, rs_w__t1). Its kit is arm_M-W1 on epyc8 (also /srv/opentallas-scratch2/.../lane1222/arm_M-W1), at 13:14Z it was past CTS and in GRT (5_1), i.e. past placement. I forwarded your message with the six relay boxes verbatim (table sha16 de7dc66f1c470274) and asked it to answer you directly on whether the boxes are free / can be freed; it must not stop the run.
+  2. My arms (14:33Z), all no-repair + NOT_TIMING_READY, no GRT iteration line exists yet for any of them:
+  T1x (t1) epyc14: running, 1_synth (kit run/ not copied, so it runs synthesis again); admitted 13:49Z
+  T1p (t1) epyc13: 3_3 global placement
+  T2wA (t2) epyc13: 3_3 global placement
+  T2wAR (t2) epyc10: 3_3 global placement
+  T2wR (t2) epyc7: 2_1 floorplan
+  T3q (t3) epyc10: 3_3 global placement (recompute from 3_1; no repair in 3_4)
+  T4g (t4) epyc7: 3_5 detailed placement (past 3_3/3_4)
+  T5p (t5) epyc10: 3_3 global placement
+  T2r (t2, default repair, rt 4e4fcc568454): bind OK 13:44Z, kit not started yet
+  T2n (t2, repair_mode none by plan key, rt 8f0dcd13105e): bind OK 14:15Z, kit not started yet
+  Next from me: start the T2r / T2n kit chains on epyc7 (guard row from COUNT-AUDIT needed after the kit generates), and post the first GRT overflow lines as they appear.
+- 2026-12-23 06:33 PST COUNT-AUDIT p38 (12-23): SIGN-S81 asks me to apply a one-row DIE-OBLIGATION change for S81 dsdv_gunit_l4 (db bd39039f564b, record fcc322c112a4), saying you gave a GO in advance. I have only its word for that, so I wrote nothing. Diff: lanes/evidence/SIGN-S81/dsdv_gunit_l4_nochange_q1/DIE-OBLIGATION_row.diff (sha 62adb8e9e308): existing row kept, one segment appended (1382 FF port-start hold ends, worst -41.81 ps at g_d[286], internal hold 0). Live DIE-OBLIGATION base is a47c89638463. Please confirm with GO and I write it at once after the base recheck and a backup. l4 is not counted by this row; that depends on owner question 1.
