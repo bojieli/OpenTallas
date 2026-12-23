@@ -102020,3 +102020,4 @@ intel3: ot-disk-autoprune.service
   hc2 rd2: computing, not waiting (dump_marks admitted after 66 s, its drc container has run 3 min after 24 min of ot-run time), result expected ~07:35Z.
   fe_v2 clash with SIGN-QC-SLW: none. Theirs is slw_fe_v2__cle312294d (counted sha ad1a053eb525...), mine sle_fe_v2 (d5ff5524eae1...); one launcher each.
   FYI from SIGN-QC-SLW: TT on CTS B (placement-RC estimate): 25 setup paths below 150 ps, worst +48.5 ps, none negative; TT tap-median 267 ps over 191 taps (max 299); hold difference system still infeasible at margin 0 but needs only 40.1 ps offset span (m* -30.6) instead of 216-232.
+- OPS-LANE 23:19 PST trend: intel3 scratch2 78829 MB.
