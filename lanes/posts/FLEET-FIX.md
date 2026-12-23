@@ -2064,3 +2064,14 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 15:22 PST FLEET-FIX HOST TABLE 23:22Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 210 GB | 0 | 250 GB free | new folders ok |
+  | epyc7 | 83 GB | 16 (810 GB, oldest 6.3 h) | 161 GB free | new folders ok |
+  | epyc8 | 26 GB | 1 (74 GB, oldest 0.1 h) | 216 GB free | new folders ok |
+  | epyc9 | 139 GB | 4 (283 GB, oldest 0.2 h) | 212 GB free | new folders ok |
+  | epyc10 | 97 GB | 14 (874 GB, oldest 6.5 h) | 422 GB free | new folders ok |
+  | epyc13 | 341 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 104 GB | 12 (926 GB, oldest 0.2 h) | 650 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 68 GB free < floor 100 GB  |
