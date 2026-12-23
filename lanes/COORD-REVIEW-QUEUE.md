@@ -106229,3 +106229,4 @@ intel3: ok
 - 2026-12-23 05:05 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-23 05:05 PST HOST-REPORT 2026-12-23 05:05 | tolera L86.01/112 units0 free113G | loved- L137.75/96 units32 free284G | outgoi L233.77/96 units46 free323G | renewe L131.27/96 units48 free403G | civil- L99.56/96 units36 free248G | mighty L159.76/96 units32 free102G | exact- L133.41/96 units31 free431G | helped L87.74/112 units19 free108G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-23 05:05 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798029872) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 05:06 PST ALERT guard archived_dbs.txt push to epyc10: not installed: archived_dbs.txt.new is not this run's list (epoch 1798029872) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
