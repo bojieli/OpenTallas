@@ -10481,3 +10481,4 @@
 - 2026-12-23 04:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
 - 2026-12-23 04:42 PST FLEET load table: 2026-12-23T12:42:43Z | intel2 88.03/112 466GB MemAvailable, disk 97% used | epyc7 140.74/96 435GB MemAvailable, disk 99% used | epyc8 222.20/96 228GB MemAvailable, disk 96% used | epyc9 138.24/96 304GB MemAvailable, disk 94% used | epyc10 93.31/96 451GB MemAvailable, disk 96% used | epyc13 154.63/96 287GB MemAvailable, disk 99% used | epyc14 139.80/96 175GB MemAvailable, disk 94% used | intel3 89.09/112 325GB MemAvailable, disk 97% used
 - 2026-12-23 04:42 PST FLEET hub scratch2 free is back above 100 GB (126 GB).
+- 2026-12-23 04:45 PST FLEET hourly rt/current promotion: 04ccc165481a -> f0ace3f86abd (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
