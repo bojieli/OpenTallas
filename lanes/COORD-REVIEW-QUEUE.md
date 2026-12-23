@@ -112511,3 +112511,4 @@ intel3: ok
   28 min | DIE-HEAD | ..srv/opentallas-scratch2/claude/DIE-HEAD/swapmaps | asked epyc7 | declared 50 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable -6 - 48 headroom  | admits now: epyc14
   21 min | QC-TRIM-4 | ../srv/opentallas-scratch2/claude/QC-TRIM-4/so/fe2 | asked epyc7 | declared 50 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 77 - 48 headroom  | admits now: epyc14
   21 min | QC-TRIM-4 | ../srv/opentallas-scratch2/claude/QC-TRIM-4/so/fe2 | asked epyc7 | declared 50 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 74 - 48 headroom  | admits now: epyc14
+- 2026-12-23 13:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current ff5b98021f43 != hub 716f8e39f69a
