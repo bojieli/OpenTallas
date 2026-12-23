@@ -10698,3 +10698,4 @@
 - 2026-12-23 14:47 PST FLEET-FIX epyc14 root fs / free 183 GB, back at/above 160 GB
 - 2026-12-23 14:49 PST FLEET-FIX ALARM local machine / free 25 GB < 40 GB
 - 2026-12-23 14:50 PST FLEET epyc8 disk 14:50 PST: 99% used, 142 GB free (posted on change only: bucket or >=15 GB step; last 157 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 14:50 PST FLEET ALERT epyc8 scratch2 free 141 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
