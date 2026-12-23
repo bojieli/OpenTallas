@@ -6,11 +6,14 @@
 # in another pass (hidden or non-deterministic violation: stop, do not count); 3 = a pass failed, was not complete, or input unusable.
 # verdict.json / verdict.tsv exist ONLY as the final verdict of this run: an earlier one is deleted at the start, the verdict after pass 2 is
 # written as verdict.partial.* (read only once the line "drc_passes rc=" is in the run log) and renamed when the last pass is in.
-set -u; P=$1; D=$2; T=$3; M=$4; S=$(cd "$(dirname "$0")/.." && pwd); mkdir -p $D
+set -u; P=$1; D=$2; T=$3; M=$4; S=$(cd "$(dirname "$0")/.." && pwd)
+[ -n "$D" ] || { echo "drc_passes: empty OUTDIR" >&2; exit 64; }; mkdir -p $D
 rm -f $D/verdict.json $D/verdict.tsv $D/verdict.partial.json $D/verdict.partial.tsv
-[ -n "$P" ] && [ -s "$P" ] || { echo "drc_passes: database missing or empty: '$P'" >&2; exit 66; }
+[ -n "$P" ] && [ -f "$P" ] && [ -s "$P" ] || { echo "drc_passes: database missing or empty: '$P'" >&2; exit 66; }
+[ -z "${EXPECT_SHA:-}" ] || [ ${#EXPECT_SHA} -ge 12 ] || { echo "drc_passes: EXPECT_SHA needs at least 12 characters: $EXPECT_SHA" >&2; exit 67; }
 [ -z "${EXPECT_SHA:-}" ] || [ "$(sha256sum "$P" | cut -c1-${#EXPECT_SHA})" = "$EXPECT_SHA" ] || { echo "drc_passes: database sha differs from EXPECT_SHA=$EXPECT_SHA: $P" >&2; exit 67; }
 sha=$(sha256sum "$P" | cut -c1-64); echo "$sha  $P" > $D/source.sha
+if [ -n "${EXPECT_SHA:-}" ]; then echo "EXPECT_SHA given: $EXPECT_SHA" > $D/expect_sha.txt; else echo "EXPECT_SHA not given" > $D/expect_sha.txt; fi
 $S/bin/chk.sh $P $D/p1 $T $M || exit 3; grep -q "^rc=0 " $D/p1/done.txt || exit 3
 step=$(sed -n 's/.*GCELLGRID X -\?[0-9]* DO [0-9]* STEP \([0-9]*\).*/\1/p' $D/p1/check.log | head -1); x0=$(sed -n 's/.*GCELLGRID X \(-\?[0-9]*\) DO.*/\1/p' $D/p1/check.log | head -1)
 [ -n "$step" ] || exit 3

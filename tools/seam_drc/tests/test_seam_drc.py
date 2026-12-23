@@ -152,6 +152,15 @@ class Drivers(unittest.TestCase):
         for s in ("drc_passes.sh", "drc_passes_seeded.sh"):
             rc, _, calls = self.run_(s, EXPECT_SHA="0000"); self.assertEqual(rc, 67); self.assertEqual(calls, "")
             rc, _, _ = self.run_(s, EXPECT_SHA=h[:12]); self.assertEqual(rc, 0)
+    def test_expect_sha_shorter_than_12_characters_is_refused_and_recorded_otherwise(self):  # a 1-character prefix would match one database in 16
+        for s in ("drc_passes.sh", "drc_passes_seeded.sh"):
+            import hashlib; h = hashlib.sha256(b"db").hexdigest()
+            rc, _, calls = self.run_(s, EXPECT_SHA=h[:11]); self.assertEqual(rc, 67); self.assertEqual(calls, "")   # a TRUE prefix, only too short
+            rc, _, _ = self.run_(s); self.assertEqual(rc, 0); self.assertEqual(open(self.out + "/expect_sha.txt").read().strip(), "EXPECT_SHA not given")
+    def test_empty_outdir_and_a_directory_as_database_are_refused(self):  # empty OUTDIR would run rm -f /verdict.json; a directory passes -s
+        for s in ("drc_passes.sh", "drc_passes_seeded.sh"):
+            r = subprocess.run(["bash", self.b + "/" + s, self.db, "", "2", "4"], capture_output=True, text=True); self.assertEqual(r.returncode, 64)
+            r = subprocess.run(["bash", self.b + "/" + s, self.t, self.out, "2", "4"], capture_output=True, text=True); self.assertEqual(r.returncode, 66)
     def test_stale_verdict_is_deleted_when_the_run_dies(self):
         self.stale(); rc, out, _ = self.run_("drc_passes.sh", STUB_FAIL="p1")
         self.assertEqual(rc, 3); self.assertEqual([n for n in os.listdir(self.out) if n.startswith("verdict")], [])
