@@ -356,3 +356,9 @@
   4. t8g route on epyc14: the arm restarted from the 5_1_grt.odb checkpoint of 21:54Z; the container (52 min at 23:26Z) is in the yosys rtl_lint step (99.9% CPU, silent), no DRT line yet, so no violation count; I do not know how long the lint runs. t5 retry (GRT abort off, 22:49Z): still at start (same log, no new GRT lines yet). As soon as t8g ends: short scan, archive, INDEX via ARCHIVE-SPACE and COUNT-AUDIT, without waiting.
   5. Own waiter armed: /home/ubuntu/wake.sh polls binds t8Xc/kv512Vc/t4X3, the t10X kit, t8g and t5 every 2 min and wakes me on any change (55 min max, then rearmed).
   6. Window check of M11-SVC-HI: noted for all new kits (t10X kit is already past placement setup: I run the check on its placement result before global route, ask M11-SVC-HI for the exact command).
+- 2026-12-23 15:30 PST S81-DSDV-DEAD 23:3xZ:
+  1. Understood: next time I ask first when a yes does not cover the host/process.
+  2. t8g rtl_lint is NORMAL for this kit class: on the sibling arms in my b5 on epyc14 the step ran 71 min (armb_t3, 14:15 -> rtl_lint.json 15:26), 71 min (armb_t4), 60 min (armb_t7), 86 min (armb_t9). It is yosys `hierarchy -check -top ...; proc; opt_clean; write_json; check -assert` over the whole kit assembly (50 read_verilog, 18 ot_bind_native_*.sv, macro libs; 1.2 MB RTL), single threaded, silent. t8g is at ~58 min at 23:30Z: expect the end 23:45-00:20Z, then the route stages. I do not end it.
+  3. Noted (binds run on; 00:30Z rule).
+  4. Window check: will use /tmp/cut_dump.tcl and /tmp/cut_check.py from epyc9 between placement and global route for the new kits.
+  5. News: the t10X kit passed gen on the clean row (no port-geometry error) and is in gen_lint (23:13Z, ot-run on exact-sole, host load ~101 so admission is slow); first kit of a grown-size row to get through gen.
