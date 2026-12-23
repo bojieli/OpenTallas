@@ -1,0 +1,63 @@
+import json, os, shutil, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grow_chain as GC
+
+
+class Fake:
+    """stands for subprocess.run: records the script name, copies the plan argument to the output argument, returns the planned exit code"""
+    def __init__(self, fail=None):
+        self.calls, self.fail = [], fail or {}
+
+    def __call__(self, cmd, capture_output=True, text=True):
+        script = next(os.path.basename(c) for c in cmd if c.endswith(".py"))
+        self.calls.append(script)
+        js = [c for c in cmd if c.endswith(".json") and not c.startswith("--")]
+        if self.fail.get(script, 0) == 0 and script != "growth_tap_check.py":
+            src, out = (js[0], js[1]) if script == "fstart_depth_fix.py" else (js[-2], js[-1])
+            shutil.copyfile(src, out)
+        return type("R", (), dict(returncode=self.fail.get(script, 0), stdout="", stderr=""))()
+
+
+PLAN = {"partition_types": {"T": {"outline_um": [100, 100], "clock": {"tap_mode": "explicit", "reset_tree_anchor": {"relays": {}}}}}, "partitions": []}
+
+
+class ChainTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.base = os.path.join(self.d, "base.json"); json.dump(PLAN, open(self.base, "w"))
+        self.out = os.path.join(self.d, "out.json")
+
+    def args(self, **kw):
+        a = dict(base=self.base, type="T", fx="1", fy="2", out=self.out, ax="low", ay="high", workdir=os.path.join(self.d, "w"), asbuilt="AB", tree=None,
+                 root=None, grow=None, no_fstart=False, skip=["origin", "relays"], dry_run=False)
+        a.update(kw); return a
+
+    def run_chain(self, fake, **kw):
+        c = GC.Chain(self.args(**kw), run=fake, log=lambda *_: None); return c.go()
+
+    def test_order_and_out_written_on_success(self):
+        f = Fake(); self.assertEqual(self.run_chain(f), 0)
+        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "explicit_tap_append.py", "growth_tap_check.py"])
+        self.assertTrue(os.path.exists(self.out)); self.assertIn("grow", open(os.path.join(self.d, "w", "chain.log")).read())
+
+    def test_each_failing_step_stops_the_chain_and_writes_no_out(self):
+        order = ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "explicit_tap_append.py", "growth_tap_check.py"]
+        for i, s in enumerate(order):
+            if os.path.exists(self.out): os.remove(self.out)
+            f = Fake({s: 1}); self.assertEqual(self.run_chain(f), 1, s)
+            self.assertEqual(f.calls, order[:i + 1], s); self.assertFalse(os.path.exists(self.out), s)
+
+    def test_fstart_needs_asbuilt_unless_explicitly_skipped(self):
+        f = Fake(); self.assertEqual(self.run_chain(f, asbuilt=None), 1); self.assertNotIn("explicit_tap_append.py", f.calls)
+        f = Fake(); self.assertEqual(self.run_chain(f, asbuilt=None, no_fstart=True), 0); self.assertNotIn("fstart_depth_fix.py", f.calls)
+
+    def test_append_skipped_for_a_non_explicit_type(self):
+        p = json.loads(json.dumps(PLAN)); p["partition_types"]["T"]["clock"]["tap_mode"] = "grid"; json.dump(p, open(self.base, "w"))
+        f = Fake(); self.assertEqual(self.run_chain(f), 0); self.assertNotIn("explicit_tap_append.py", f.calls)
+
+    def test_parse_requires_both_anchors(self):
+        self.assertIsNone(GC.parse(["b", "T", "1", "1", "o", "--anchor-x=low"]))
+        self.assertEqual(GC.parse(["b", "T", "1", "1", "o", "--anchor-x=low", "--anchor-y=high"])["ay"], "high")
+
+
+if __name__ == "__main__":
+    unittest.main()
