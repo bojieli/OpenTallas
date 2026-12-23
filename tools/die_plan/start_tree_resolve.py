@@ -1630,7 +1630,7 @@ def run(a):
         if kept_model != G.model():
             raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
                                f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
-    reach = float(getattr(a, "reach", None) or REACH)
+    reach = REACH if getattr(a, "reach", None) is None else float(a.reach)      # 0 is an error below, never the default
     if not (0 < reach <= REACH):
         raise ResolveError(f"--reach {reach}: must be in (0, {REACH}] (the registered reach of the die; a larger value would relax it)")
     tree = Tree(stages, pins, ex, reach=reach)
@@ -1789,7 +1789,8 @@ def main(argv=None):
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
     r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")
     r.add_argument("--reach", type=float, default=None, metavar="UM", help="START hop reach the tree is solved for (default and ceiling %g, the registered reach). A lower value (the "
-                   "generator reach 300 less a margin) solves START edges that need no relay in reach_relay_plan, at the price of more stages" % REACH)
+                   "generator reach 300 less a margin) solves START edges that need no relay in reach_relay_plan, at the price of more stages. Reset relays "
+                   "(reset_feed) are still planned for the registered reach: the reset path has its own budget" % REACH)
     r.add_argument("--reach-regions", metavar="FILE", help="ot_start_reach_regions/1: rectangles with a lower reach; a START edge with either end in one is solved for the "
                    "lowest reach of the rectangles holding its ends (else --reach / 405). Only lowers the reach; positions, not stage ids, so it is stable across runs")
     r.add_argument("--out", required=True)

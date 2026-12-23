@@ -627,3 +627,84 @@ def test_cli_flags_leaf_and_list_unplaced_are_on_the_plan_subcommand(tmp_path, c
     assert rc == 3 and seen == dict(lim=dict(max_sinks=20, max_load_ff=50.0), lst=True)
     rep = json.loads((tmp_path / "r.json").read_text())
     assert rep["status"] == "UNPLACED" and rep["start"]["unplaced"] == [dict(src="a", dst="b")] and not (tmp_path / "op.json").exists()
+
+
+def _two_edge_pv():
+    """two parallel b -> b edges of 460 um, the second 20 um further up: both want the same leaf cell"""
+    pv = _pv()
+    n0 = copy.deepcopy(pv)
+    shift = lambda r: [r[0], r[1] + 20.0, r[2], r[3] + 20.0]
+    nodes2 = []
+    for n in n0["nodes"]:
+        m = copy.deepcopy(n)
+        m.update(id=n["id"] + "x", region=n["region"] + "x", rect_um=shift(n["rect_um"]), clock_node=n["clock_node"] + "x",
+                 clock_node_xy_um=[n["clock_node_xy_um"][0], n["clock_node_xy_um"][1] + 20.0], clock_port=n["clock_port"] + "x",
+                 parent=(n["parent"] + "x") if n["parent"] else None)
+        nodes2.append(m)
+    pv["nodes"] += nodes2
+    pv["edges"].append(dict(pv["edges"][0], src_stage="b0x", dst_stage="b1x", src_rect_um=nodes2[0]["rect_um"], dst_rect_um=nodes2[1]["rect_um"]))
+    return pv
+
+
+def test_two_relays_wanting_one_leaf_cell_count_its_sinks():
+    doc = _leaf_doc([_leaf(sinks=32)])                   # 34 is the limit: room for two relays (2 x 1 tap)
+    doc["stages"].update(b0x=dict(doc["stages"]["b0"], clock_node="c0", clock_node_xy_um=[2.0, 23.0]),
+                         b1x=dict(doc["stages"]["b1"], clock_node="c1", clock_node_xy_um=[455.0, 23.0]))
+    st, built = _built(doc)
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    pool = RP.LeafPool(doc)
+    reg = dict(REG(), **{"st:b0x": dict(pad=0), "st:b1x": dict(pad=0)})
+    rows = RP.start_relays(_P(), pv, reg, built, set(), leaves=pool)
+    assert len(rows) == 2 and pool.added == {"b7": 2}    # the second relay sees the first on the same cell
+    doc = _leaf_doc([_leaf(sinks=33)])                   # one place left: the second edge has no site and is listed
+    doc["stages"].update(b0x=dict(doc["stages"]["b0"], clock_node="c0", clock_node_xy_um=[2.0, 23.0]),
+                         b1x=dict(doc["stages"]["b1"], clock_node="c1", clock_node_xy_um=[455.0, 23.0]))
+    st, built = _built(doc)
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    pool, unpl = RP.LeafPool(doc), []
+    rows = RP.start_relays(_P(), pv, dict(reg), built, set(), unplaced=unpl, leaves=pool)
+    assert len(rows) == 1 and len(unpl) == 1 and pool.added == {"b7": 1}
+    with pytest.raises(RP.RelayError):
+        RP.start_relays(_P(), _two_edge_pv_rewritten(doc, st), dict(reg), built, set(), leaves=RP.LeafPool(doc))
+
+
+def _two_edge_pv_rewritten(doc, st):
+    pv = _two_edge_pv()
+    RP.rewrite_provider(pv, st)
+    return pv
+
+
+def test_trunk_file_must_be_bound_to_this_plan(tmp_path, capsys):
+    import hashlib
+    import json
+    plan_path = tmp_path / "p.json"
+    plan_path.write_text("{}")
+    (tmp_path / "s.json").write_text("{}")
+    sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    args = ["plan", str(plan_path), str(tmp_path / "s.json"), "--out-plan", str(tmp_path / "op.json"), "--out-sidecar", str(tmp_path / "os.json"),
+            "--report", str(tmp_path / "r.json"), "--trunks", str(tmp_path / "t.json")]
+    for bind, want in (("", "no plan_sha256"), ("0" * 64, "STALE")):
+        (tmp_path / "t.json").write_text(json.dumps(dict(_trunks(), plan_sha256=bind)))
+        assert RP.main(args) == 2 and want in capsys.readouterr().err
+    (tmp_path / "t.json").write_text(json.dumps(dict(_trunks(), plan_sha256=sha)))
+    orig = RP.plan
+    RP.plan = lambda *a, **k: (_ for _ in ()).throw(RP.RelayError("reached plan()"))     # past the binding check
+    try:
+        assert RP.main(args) == 2 and "reached plan()" in capsys.readouterr().err
+    finally:
+        RP.plan = orig
+
+
+def test_relays_on_leaf_cells_require_the_start_windows_to_be_proved_again(monkeypatch):
+    doc = _leaf_doc([_leaf()])
+    pv = _pv()
+    raw = dict(clock=dict(landing_network=dict(start_tree=dict(provider=pv), edges=[])))
+    monkeypatch.setattr(RP.S, "Plan", lambda r: _P())
+    _r, _s, rep = RP.plan(raw, dict(count_aligned=dict(regions=REG())), trunks_doc=doc, reset=False)
+    assert rep["built_clock"]["relays_on_leaf_cells"] == 1 and rep["built_clock"]["proof_required"] == ["start_windows"]
+    pv2 = _pv()
+    _r, _s, rep = RP.plan(dict(clock=dict(landing_network=dict(start_tree=dict(provider=pv2), edges=[]))), dict(count_aligned=dict(regions=REG())),
+                          trunks_doc=_trunks(), reset=False)
+    assert rep["built_clock"]["relays_on_leaf_cells"] == 0 and rep["built_clock"]["proof_required"] == []

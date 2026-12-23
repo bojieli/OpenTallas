@@ -12,6 +12,8 @@ S81 H-tree).  This is that producer for a die clock that is ONE tree (S81): one 
   leaf_cells / leaf_rules  the existing leaf clock cells (a tap's 'driver'): cell, xy, net, sinks (taps on it), bbox of its taps + cell, region.  Rules =
   today's maximum sinks over the leaves, the kit's leaf span (meta.leaf_um) and tap load (meta.tap_load_ff), max_load_ff = max sinks x tap load.  The caller
   may only lower them (reach_relay_plan --leaf-max-sinks / --leaf-max-load-ff).
+  The file carries plan_sha256 (the sha256 of the --plan FILE bytes), tree_sha256, ctree_sha256 and leg_spans_sha256: reach_relay_plan --trunks refuses a file whose
+  plan_sha256 is empty or differs from the plan it is run on (a stale or unbound trunk file).
   legs    consecutive cells (buffer / repeater) along every tap's path in tree.json; xy = tree.json 'sites' (cell position); net = the net the upstream cell drives
           (ctree.v: CELL name (.A(x), .Y(y)) -> y).  A leg is kept whole: reach_relay_plan itself skips legs that are not straight.  detour_um comes from --leg-spans
           (see below); 'detoured_legs_total' carries meta.site_legal.detoured_legs.
@@ -20,6 +22,7 @@ S81 H-tree).  This is that producer for a die clock that is ONE tree (S81): one 
 Refuses: no legs, a path cell without a site or a net, a provider node without its tap.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -49,7 +52,11 @@ def leg_id(cell):
         return None
 
 
-def build(tree, ctree_text, plan, region="die", leg_spans=None):
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def build(tree, ctree_text, plan, region="die", leg_spans=None, shas=None):
     out_net, tap_net = ctree_nets(ctree_text)
     sites = tree["sites"]
     meta = tree.get("meta") or {}
@@ -110,7 +117,9 @@ def build(tree, ctree_text, plan, region="die", leg_spans=None):
         if not isinstance(meta.get(k), (int, float)):
             raise TrunkError(f"tree.json meta has no {k}: the leaf rules cannot be stated")
     mx = max(c["sinks"] for c in leaf_cells)
-    return dict(schema=SCHEMA, clock_build="trunk_nodes_from_tree", plan_sha256="", legs=legs, stages=stages,
+    shas = shas or {}
+    return dict(schema=SCHEMA, clock_build="trunk_nodes_from_tree", plan_sha256=shas.get("plan", ""), tree_sha256=shas.get("tree", ""),
+                ctree_sha256=shas.get("ctree", ""), leg_spans_sha256=shas.get("leg_spans", ""), legs=legs, stages=stages,
                 detoured_legs_total=n_det, leaf_cells=leaf_cells,
                 leaf_rules=dict(max_sinks=mx, span_um=meta["leaf_um"], tap_load_ff=meta["tap_load_ff"], max_load_ff=mx * meta["tap_load_ff"]))
 
@@ -126,7 +135,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         doc = build(json.loads(Path(a.tree).read_text()), Path(a.ctree).read_text(), json.loads(Path(a.plan).read_text()), a.region,
-                    json.loads(Path(a.leg_spans).read_text()) if a.leg_spans else None)
+                    json.loads(Path(a.leg_spans).read_text()) if a.leg_spans else None,
+                    shas=dict(plan=sha256_file(a.plan), tree=sha256_file(a.tree), ctree=sha256_file(a.ctree),
+                              leg_spans=sha256_file(a.leg_spans) if a.leg_spans else ""))
     except TrunkError as e:
         print(f"trunk_nodes_from_tree: REFUSED: {e}", file=sys.stderr)
         return 2
