@@ -4864,6 +4864,18 @@ def export_gate_rc(rec, signoff, rc, write=True):
     return rc
 
 
+def resolve_tt_vclk(requested, core_contract, ff_vclk):
+    """TT IO vclk reference: 'rebind' (routed TT pin-register mean) or 'sdc'.  requested 'rebind' = explicit, any kit
+    (a record signed with the TT rebind, e.g. a kitless re-sign whose FF side is bound-ff: without it TT std min keeps
+    the SDC latency, 108 ps off on lep_pair).  'auto' = rebind only for a hard_core_latency contract kit without a typed
+    io_reference_ps whose FF is not already rebind (KW-FIX-34-SIG); 'sdc' = never."""
+    if requested == "rebind":
+        return "rebind"
+    if requested == "auto" and core_contract and core_contract.get("io_reference_ps") is None and ff_vclk != "rebind":
+        return "rebind"
+    return "sdc"
+
+
 def cmd_run(a):
     base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
     disc = discover(base, kit=a.kit, sdc=a.sdc, record=a.record)
@@ -4922,8 +4934,7 @@ def cmd_run(a):
         # KW-FIX-34-SIG (COORD 11-08 02:06): TT IO against the measured TT pin-flop insertion (rebind basis); FF keeps
         # the reference chosen above (bound-ff).  A typed plan-declared IO reference (io_reference_ps) keeps its
         # declared TT value (core_io_reference: a planning input, not the measured insertion).
-        if getattr(a, "tt_vclk", "auto") == "auto" and core_contract.get("io_reference_ps") is None \
-                and a.ff_vclk != "rebind":
+        if resolve_tt_vclk(getattr(a, "tt_vclk", "auto"), core_contract, a.ff_vclk) == "rebind":
             disc["tt_vclk"] = "rebind"
     elif disc.get("sdc_lint_ctx"):                                  # die-plan kit: the bound (plan) insertion
         lctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
@@ -4932,6 +4943,8 @@ def cmd_run(a):
         if lctx.get("insertion_ff_ps") is not None:                 # FLOW 10-25 per-corner binding
             bound = dict(tt=float(lctx["insertion_ps"]), ff=float(lctx["insertion_ff_ps"]),
                          tol=float(lctx.get("insertion_tol_ps", INSERTION_TOL_PS)), source=disc["sdc_lint_ctx"])
+    if getattr(a, "tt_vclk", "auto") == "rebind":     # explicit, any kit: TT IO against the routed TT pin-register mean
+        disc["tt_vclk"] = "rebind"
     if a.ff_vclk == "auto":
         a.ff_vclk = "rebind" if bound else "sdc"
         if bound:
@@ -4950,8 +4963,8 @@ def cmd_run(a):
                            insertion_tol_ps=INSERTION_TOL_PS, fanout_max=FANOUT_MAX,
                            ff_vclk=a.ff_vclk, ff_vclk_contract=a.ff_vclk_contract, insertion_bound=bound,
                            ff_vclk_bound_ps=disc.get("ff_bound_ps"),
-                           **({"tt_vclk": "rebind", "tt_vclk_contract": "hard_core_latency clock_contract: TT IO vs the "
-                               "routed TT pin-register mean (COORD 11-08 02:06, OWNER 11-03 insertion band -> die STA)"}
+                           **({"tt_vclk": "rebind", "tt_vclk_contract": (getattr(a, "tt_vclk_contract", None) or "hard_core_latency clock_contract: TT IO vs the "
+                               "routed TT pin-register mean (COORD 11-08 02:06, OWNER 11-03 insertion band -> die STA)")}
                               if disc.get("tt_vclk") == "rebind" else {}),
                            hold_overlay="set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
                            clock_pin_cap=("nominal-r708" if nomcap_dir() is not None else "range"),
@@ -5554,9 +5567,11 @@ def main(argv=None):
     r.add_argument("--ff-vclk", choices=("auto",) + VCLK_MODES, default="auto",
                    help="IO virtual-clock reference: auto = rebind when the kit carries a per-corner insertion "
                         "binding (FLOW 10-25), else sdc; pin-flop-mean = opt-in FF-only measured reference")
-    r.add_argument("--tt-vclk", choices=("auto", "sdc"), default="auto",
+    r.add_argument("--tt-vclk", choices=("auto", "sdc", "rebind"), default="auto",
                    help="TT IO virtual-clock reference: auto = rebind to the routed TT pin-register mean for a "
-                        "hard_core_latency contract kit (COORD 11-08), else the kit SDC; sdc = always the kit SDC")
+                        "hard_core_latency contract kit (COORD 11-08), else the kit SDC; sdc = always the kit SDC; rebind = explicit for any kit "
+                        "(needs --tt-vclk-contract)")
+    r.add_argument("--tt-vclk-contract", help="source of an explicit --tt-vclk rebind (the record whose TT numbers it reproduces)")
     r.add_argument("--ff-vclk-contract", help="source-pinned measured core clock contract authorizing the FF reference")
     r.add_argument("--ff-bound-ps", type=float,
                    help="bound-ff: declared FF IO insertion (ps) for an already-routed core kit whose sdc_lint ctx has no "
@@ -5630,6 +5645,8 @@ def main(argv=None):
         ap.error("--ff-bound-ps requires --ff-vclk bound-ff")
     if a.cmd == "run" and a.ff_bound_ps is not None and not (a.ff_vclk_contract or "").strip():
         ap.error("--ff-bound-ps requires --ff-vclk-contract (source of the declared FF insertion)")
+    if a.cmd == "run" and a.tt_vclk == "rebind" and not (a.tt_vclk_contract or "").strip():
+        ap.error("--tt-vclk rebind requires --tt-vclk-contract")
     if a.cmd == "run" and a.ff_vclk == "pin-flop-mean" and not (a.ff_vclk_contract or "").strip():
         ap.error("--ff-vclk pin-flop-mean requires --ff-vclk-contract (measured core clock contract)")
     return cmd_run(a) if a.cmd == "run" else cmd_verdict(a)

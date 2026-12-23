@@ -322,10 +322,13 @@ def stated_insertion_bound(rec, sdc_text=None, notes=None, src=None):
 def record_signoff_flags(rec):
     """SIGN-HEAD 12-23 (lep_pair control 3, SIGN-S81 idx): a record signed on the declared FF insertion (policy.ff_vclk bound-ff) must be re-signed with the same
     FF reference; the auto mode picks the measured pin-flop mean (idx 562.34 vs the record's 592.8) and the std minima differ.  -> {} or
-    {ff_vclk: bound-ff, ff_bound_ps}.  The TT reference of such a record (tt_vclk rebind) is not a signoff.py flag and is not carried."""
+    {ff_vclk: bound-ff, ff_bound_ps}.  A record that also states tt_vclk rebind carries it (signoff.py --tt-vclk rebind)."""
     pol = rec.get("policy") or {}
     if pol.get("ff_vclk") == "bound-ff" and pol.get("ff_vclk_bound_ps") is not None:
-        return {"ff_vclk": "bound-ff", "ff_bound_ps": float(pol["ff_vclk_bound_ps"])}
+        out = {"ff_vclk": "bound-ff", "ff_bound_ps": float(pol["ff_vclk_bound_ps"])}
+        if pol.get("tt_vclk") == "rebind":       # the record's TT side: routed TT pin-register mean (lep_pair: 108 ps in TT std min)
+            out["tt_vclk"] = "rebind"
+        return out
     return {}
 
 

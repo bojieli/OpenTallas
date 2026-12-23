@@ -764,6 +764,8 @@ def signoff_cmd(rt, base, kit, name, out, image):
         f = json.loads(fl.read_text())
         cmd += ["--ff-vclk", f["ff_vclk"], "--ff-bound-ps", repr(float(f["ff_bound_ps"])),
                 "--ff-vclk-contract", "declared core FF insertion %s" % (Path(kit) / "sdc_lint.json")]
+        if f.get("tt_vclk") == "rebind":
+            cmd += ["--tt-vclk", "rebind", "--tt-vclk-contract", "record.json policy.tt_vclk rebind (%s)" % (Path(kit) / "record.json")]
     return cmd
 
 
