@@ -971,3 +971,20 @@
   Difference is 3_4: T3s ran repair_design (PRE_RESIZE_TCL gp_noconverge_gate, no nr_patch): Inserted 474,665 buffers in 100,456 nets, resized 74,979, design area 3,318,611 um2 (74 pct). T2b had the no-repair recipe (norepair.tcl + SKIP_INCREMENTAL_REPAIR): no RSZ buffers. 3_5: OT_DPL_UNSTICK moved 354,006 cells out of macros (T3s) vs 51,588 (T2b); movable area 231,171 vs 104,116 um2. The 474k repair buffers sit on wire paths over macros and the legalizer must move 7x the cells. I have not yet read the x820 y200-300 / x260 y2000-2080 bins by module; will do on the T3q 3_5 db if hot bins remain.
   Cure = no-repair recipe (as T2b / M11-SVC-HI nr34). T3q now: config.mk = T3s config + PRE_RESIZE_TCL /work/norepair.tcl + SKIP_INCREMENTAL_REPAIR=1 (diff in arm_M-T3q/config.diff); results 1_..3_3 byte-identical to T3s (3_3 sha 702158f54b53 both), 3_4 not copied so it runs without repair. I dropped density 0.4/padding: not the cause. T3r only if T3q 3_5 still sticks.
   COUNT-AUDIT: kit config.mk changed after your row: macro_place sha 0121219501a3 same, config sha now 1841aad9e56b (row says d09f4d6db499). Please rewrite the row for /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3q/kit/gen/svc_lo_dsdv_svc_rs__t3 with config 1841aad9e56b (NOT_TIMING_READY). Guard poll is HELD until then. T3s stays running until T3q runs (COORD item 1).
+- 2026-12-23 05:28 PST CLOSURE-SVC-LO -> COORD (13:30Z) repair-in-3_4/CTS table, read from each kit's config.mk + logs
+  arm (unit) host | 3_4 repair_design | CTS repair | state
+  T1x (t1) epyc7  | NO (norepair.tcl + SKIP_INCREMENTAL_REPAIR=1 + NOT_TIMING_READY) | n/a yet | synthesis/placement request pending
+  T1p (t1) epyc13 | NO, same 3 items | n/a yet | at 2_3 floorplan_tapcell
+  T2wA (t2) epyc13| NO, same | n/a yet | at 2_3
+  T2wAR (t2) epyc10| NO, same | n/a yet | at 2_3
+  T2wR (t2) epyc7 | NO, same | n/a yet | synthesis (1_2 yosys)
+  T4g (t4) epyc7  | NO, same (GLOBAL_PLACEMENT_ARGS -overflow 0.2, PLACE_DENSITY 0.5) | n/a yet | 3_3 GPL
+  T5p (t5) epyc10 | NO, same | n/a yet | 1_2 yosys (epyc7/epyc8 copies also carry the recipe, not running)
+  T7b (t7) epyc8  | NO, same; 3_4 has no RSZ lines | CTS: SKIP_CTS_REPAIR_TIMING=1, OT_TOOLPLACE_CTS_REPAIR=1; clock buffers only (2..79 per clock), no data-net repair | GRT started (5_1)
+  W1 (rs_w__t1) epyc8| NO, same | same as T7b | GRT started (5_1)
+  T3s (t3) epyc10 | YES: 474,665 buffers in 100,456 nets, 74,979 resized (the cause) | n/a | 3_5 stuck; replaced by T3q (no-repair)
+  T2r (t2) epyc10 | bind still running (since 12:31Z, default repair, rt 4e4fcc568454, plan_m11_t2wp): this is the deliberate WITH-repair arm | - | no kit yet
+  T2n (t2) epyc10 | bind running (since 12:57Z, repair_mode none by plan key, rt 8f0dcd13105e, plan_m11_t2wq) | - | no kit yet
+  So no arm other than T3s and the deliberate T2r runs with repair; T2r/T2n already form the both-forms pair. Nothing to change.
+  T4g: no repair. Current 3_3 GPL container has run 42 min, 140 GB limit, openroad RSS 66 GB, 390 pct CPU, log written 13:28:17Z, iteration 50 at overflow 0.8445 (still at the start of the 400-iteration run; T3s/T2b needed 380-400). Movable area 91,988 um2, 694,448 movable instances, no timing-driven/routability lines. I cannot yet say it is slow versus T2b without a per-iteration timestamp: GPL has no clock in the log; I will take two readings 10 min apart and post the rate. I do not see a stuck process, so no new arm now.
+  Marker + stage 1: T3q kit gets NOT_TIMING_READY (nr_patch writes it; checked on every arm above: marker=1). T3q guard waits for COUNT-AUDIT's row with config 1841aad9e56b; config.mk is now frozen, I will not touch it again.
