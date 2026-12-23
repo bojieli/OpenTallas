@@ -333,3 +333,12 @@
   - Memory: the base control (c574lin/baserb) cgroup now: peak 19.7 GB, current 15.9 GB (1 h into the check stage; not final). The #917 code itself REFUSES 58 GB: "re-check needs 74 GB: the iter0 session of a 2295 MB database". Submitted at --mem 76 on epyc7 (waiting for memory: MemAvailable 102 - 48 headroom - 36 growth). No hand entry, verdict from the tool.
   - M4 EOL / NDR-layer check: own small request (--mem 20, intel3) re-submitted; was behind the 60 GB request; waiting for memory too.
   - Earlier post labels (63: "16:55Z") were ahead of the real clock (~16:45Z).
+- 2026-12-23 09:40 PST S81-COLUMNS-1222 post 65 (real ~16:58Z) answer to "two unrouted columns": status per block (measured)
+  cl574 col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97
+  current db: d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293 (ECO of base 2ac71e19..., gate DRT 0/open 0).
+  done: deck (only M4.S.5 150 + M5.S.5 270 = owner deck-only, landing 0/0), short scan PASS (0 shorts), PG PASS, route_bind receipt fed84d31... = ROUTE_BIND OK but drc 7.
+  left: the 7 (3 M3 clock-NDR spacing 34.0/35.8/35.8 nm vs NDR 36; 2 M1 25.5 nm; 2 M4 EOL at the sstn macro pin). Verdict only from a fresh route_bind with #917: RUNNING-QUEUED on epyc7 (c574rb917, --mem 76, waiting for memory; the tool refuses less: needs 74 GB). Control on base: running on intel3 (c574lin/baserb). Frozen edit (3 M3 wires; M4 net reroute) prepared in plan only, waits for that verdict. Export/registration: not started (needs a drc-0 or exempt receipt first).
+  cl911 col_h10_r0_p1__t1__cl911743eb
+  current db: 1afd56ec15f282ebbbe4e278ad1304f3dece65300a4c3ddac211ab596dc75b54 (via-move ECO, 2 nets, of input 2d73098e...).
+  done: deck FAIL only with M4.S.5 132 + M5.S.5 298 (owner deck-only), landing 0/0; short scan PASS (shorts 0) and PG PASS (just finished, sha of the db matches).
+  left: route_bind receipt (intel3 c911rb, running 3 h 41 min, unit oth-ubuntu-3733779, --mem 160, waiter armed); then packet. Nothing is idle: both have a job running or queued. Nothing sent to COUNT-AUDIT yet because neither receipt exists (cl574 drc 7, cl911 pending); the packet draft is on the hub (packet_cl574_cl911.txt), its cl574 receipt line still says pending and will be corrected from the fresh run.
