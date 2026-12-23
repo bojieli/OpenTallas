@@ -48,7 +48,7 @@ class YRows(unittest.TestCase):
 
     def test_index_map_is_injective_and_in_range_with_new_rows_unmapped(self):
         nx0, ny0, nx1, ny1 = 3, 8, 3, 15
-        idx = T.build_idx(nx0, ny0, nx1, ny1, 2877.12, 5754.24, 2)
+        idx = T.build_idx(nx0, ny0, nx1, ny1, 2877.12, 5754.24, 2, "low")
         old = [idx[k] for k in range(nx0 * ny0)]
         self.assertEqual(len(set(old)), len(old)); self.assertLess(max(old), nx1 * ny1)
         self.assertEqual(idx[nx0 * ny0], nx1 * ny1)                      # added taps move behind the new grid
@@ -59,19 +59,54 @@ class YRows(unittest.TestCase):
         self.assertEqual(sorted({idx[k] // 3 for k in range(24)}), list(range(7, 15)))   # old rows occupy the top 8 of 15
         self.assertEqual(idx[0] // 3, 7); self.assertEqual(idx[23] // 3, 14)
 
-    def test_explicit_table_types_are_detected(self):
-        self.assertFalse(T.is_explicit({"tap_pitch_um": 400.0}))
-        self.assertFalse(T.is_explicit({"tap_mode": "grid+explicit", "taps": [{"name": "clk"}, {"name": "clk_t4"}]}))   # svc_pvso_entry__t1
-        self.assertTrue(T.is_explicit({"tap_mode": "explicit"}))
-        self.assertTrue(T.is_explicit({"child_root_taps": []}))
+    def test_mode_allow_list(self):
+        for ok in ("grid", "grid+sinks", "sinks", "grid+explicit"):
+            T.check_mode({"tap_mode": ok}, "X")
+        T.check_mode({}, "X")                                            # taps.py reads a missing tap_mode as "sinks"
+        for bad in ("explicit", "density", "none", "grid+density"):
+            with self.assertRaises(T.TapRemapError): T.check_mode({"tap_mode": bad}, "X")
+        with self.assertRaises(T.TapRemapError): T.check_mode({"tap_mode": "grid", "child_root_taps": []}, "X")
 
-    def test_main_refuses_explicit_type_and_writes_nothing(self):
+    def _plans(self, new_mode, base_mode, H0=800.0, H1=1600.0, W1=800.0):
         import json, tempfile
-        d = tempfile.mkdtemp(); inp, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        plan = {"partition_types": {"X": {"outline_um": [1000.0, 1000.0], "clock": {"tap_mode": "explicit", "taps": [{"name": "clk"}, {"name": "clk_t1"}]}}}}
-        json.dump(plan, open(inp, "w"))
-        with self.assertRaises(SystemExit) as cm: T.main([inp, out, "X", inp])
-        self.assertIn("explicit-table", str(cm.exception)); self.assertFalse(os.path.exists(out))
+        d = tempfile.mkdtemp(); p = lambda n: os.path.join(d, n)
+        mk = lambda mode, H, W: {"partition_types": {"G": {"outline_um": [W, H], "clock": {"tap_mode": mode, "tap_pitch_um": 400.0, "x": ["clk_t3"]}}}}
+        json.dump(mk(base_mode, H0, 800.0), open(p("b.json"), "w")); json.dump(mk(new_mode, H1, W1), open(p("n.json"), "w"))
+        return p("n.json"), p("o.json"), p("b.json")
+
+    def _main(self, new_mode, base_mode, *extra, **kw):
+        n, o, b = self._plans(new_mode, base_mode, **kw)
+        try:
+            T.main([n, o, "G", b, *extra]); return o
+        except T.TapRemapError:
+            self.assertFalse(os.path.exists(o)); raise
+
+    def test_density_type_is_refused_even_with_y_growth(self):
+        with self.assertRaises(T.TapRemapError): self._main("density", "density", "--anchor-y=low")
+
+    def test_base_in_a_refused_mode_is_refused_too(self):
+        with self.assertRaises(T.TapRemapError): self._main("grid", "explicit", "--anchor-y=low")     # new type looks like grid, base was explicit
+        self._main("grid", "grid", "--anchor-y=low")
+
+    def test_changed_rows_need_an_anchor_but_x_only_does_not(self):
+        with self.assertRaises(T.TapRemapError): self._main("grid", "grid")                          # ny 2 -> 4, no anchor given
+        with self.assertRaises(T.TapRemapError): self._main("grid", "grid", "--anchor-y=middle")
+        self._main("grid", "grid", H1=800.0, W1=1600.0)                                              # x-only: no anchor needed
+
+    def test_refusals_are_errors_with_an_exit_code_even_under_python_O(self):
+        import subprocess
+        n, o, b = self._plans("density", "density")
+        r = subprocess.run([sys.executable, "-O", "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tapremap.py"), n, o, "G", b],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0); self.assertIn("tapremap:", r.stderr); self.assertFalse(os.path.exists(o))
+
+    def test_row_distance_uses_the_old_pitch(self):                    # H0/ny0 = 400, H1/ny1 = 334: old rows 3 and 4 land one row further than identity
+        self.assertEqual(T.row_map(5, 6, 2000.0, 2005.0, "low"), [0, 1, 2, 4, 5])
+        hi = T.row_map(5, 6, 2000.0, 2005.0, "high")
+        self.assertEqual(hi, [5 - r for r in reversed(T.row_map(5, 6, 2000.0, 2005.0, "low"))])
+
+    def test_column_shrink_is_an_error(self):
+        with self.assertRaises(T.TapRemapError): T.build_idx(4, 2, 3, 2, 800.0, 800.0, 0)
 
     def test_main_runs_on_grid_type_y_growth(self):
         import json, tempfile
@@ -83,10 +118,10 @@ class YRows(unittest.TestCase):
         self.assertEqual(x, ["clk_t7", "rst_n_t5"])
 
     def test_shrink_rejected(self):
-        with self.assertRaises(AssertionError): T.row_map(8, 4, 3200.0, 1600.0)
+        with self.assertRaises(T.TapRemapError): T.row_map(8, 4, 3200.0, 1600.0, "low")
 
     def test_remap_rewrites_refs(self):
-        idx = T.build_idx(3, 8, 3, 15, 2877.12, 5754.24, 0)
+        idx = T.build_idx(3, 8, 3, 15, 2877.12, 5754.24, 0, "low")
         node = {"a": "clk_t3", "b": ["rst_n_t5", "clk"], "landing_contract": {"tap": 6}, "note": "clk_t3"}
         cnt = [0]
         r = T.remap(node, idx, cnt)
