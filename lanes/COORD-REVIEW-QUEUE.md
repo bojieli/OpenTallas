@@ -112035,3 +112035,5 @@ intel3: ok
   intel2 | 503 / 1007 | 64 | 63.52 / 112 | ? / ? | -
 - 2026-12-23 13:09 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 13:10 PST FLEET epyc14 scratch2 free 29 GB (< 150): fleet floor alarm
+- OPS-LANE 13:10 PST trend: intel3 scratch2 75785 MB.
+- 2026-12-23 13:10 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 69 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
