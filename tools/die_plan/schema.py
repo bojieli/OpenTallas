@@ -1403,6 +1403,10 @@ SCHEMA = {
                            "source": {"type": "string"}, "note": {"type": "string"}}}},
         "clock": {"type": "object", "additionalProperties": False, "properties": {
             "source": _end, "insertion_ps": _pos, "insertion_tol_ps": _nonneg, "neighbour_skew_ps": _pos,
+            # TOOLFIX 12-23: gen_phys.tap_core_direct(P.clock) reads it (opt-in, early core taps keep their direct connection); no plan sets it yet
+            "core_tap_direct": {"type": "boolean"},
+            # TOOLFIX 12-23: gen_phys reads both off P.clock (OT_TAP_WINDOW_PS default 20, OT_TAP_TOL_PS default 10; tools/die_plan/README.md)
+            "local_window_ps": _pos, "local_tol_ps": _pos,
             # Accepted die mesh profile and immutable generated cell-site ledger.
             "mesh": {"type": "object", "additionalProperties": False,
                      "properties": {
