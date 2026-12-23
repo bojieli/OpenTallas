@@ -67,19 +67,22 @@ def rsync_doc():
     return ots.rsync_mode.__doc__
 
 
-def test_sealed_read_only_trees_with_a_nested_directory_copy_with_hard_links(tmp_path):
-    """the 12-23 promotion failure: rsync 3.4.1 `-rlpgoD --checksum --link-dest` failed `mkdir <dir>/stack14: Permission denied` on SEALED (a-w) trees with a nested directory (rsync 3.2.8
-    does not show it: this test is red only where rsync is 3.4.x, e.g. the hub); the real trees are sealed, so the fixture is too"""
-    a_src, b_src = tmp_path / "srcA", tmp_path / "srcB"
-    for src, mt in ((a_src, 1_000_000), (b_src, 2_000_000)):
-        tree(src, {"physical/common_flow/x.tcl": "same\n", "physical/common_flow/stack14/s.json": "s\n", "physical/common_flow/y.tcl": "y%d\n" % mt}, mt)
-        subprocess.run(["chmod", "-R", "a-w", str(src)], check=True)
-    a_dst, b_dst = tmp_path / "A", tmp_path / "B"
-    copy(a_src, a_dst, None, "physical/common_flow")
-    subprocess.run(["chmod", "-R", "a-w", str(a_dst)], check=True)
-    copy(b_src, b_dst, a_dst, "physical/common_flow")
-    ino = lambda root, rel: (root / rel).stat().st_ino
-    assert ino(a_dst, "physical/common_flow/stack14/s.json") == ino(b_dst, "physical/common_flow/stack14/s.json")
-    assert (b_dst / "physical/common_flow/y.tcl").read_text() == "y2000000\n"
-    for r in (a_src, b_src, a_dst, b_dst):
-        subprocess.run(["chmod", "-R", "u+w", str(r)], check=True)
+def test_sealed_trees_with_two_sibling_directories_copy_with_a_previous_snapshot(tmp_path):
+    """the 12-23 promotion failure, reproduced on the hub (rsync 3.4.1, tmpfs and xfs): `rsync -rlpgoD --checksum --link-dest` into an existing writable directory fails
+    `mkdir <dir>/<second sub-directory>: Permission denied` (rc 23) when the source tree is sealed (a-w) and has TWO OR MORE sibling directories (the real
+    physical/common_flow has stack13 and stack14); one sub-directory copies fine.  Red without --chmod=Du+w on rsync 3.4.x; the dev rsync 3.2.8 never fails (stated)."""
+    for name in ("src", "prev", "dst"):
+        (tmp_path / name / "physical" / "common_flow").mkdir(parents=True)
+    for d in ("stack13", "stack14"):
+        for name in ("src", "prev"):
+            (tmp_path / name / "physical" / "common_flow" / d).mkdir()
+            (tmp_path / name / "physical" / "common_flow" / d / "s.json").write_text(d)
+    subprocess.run(["chmod", "-R", "a-w", str(tmp_path / "src"), str(tmp_path / "prev")], check=True)
+    try:
+        r = subprocess.run(["rsync", *ots.rsync_mode("prev"), "--relative", "--link-dest", str(tmp_path / "prev") + "/", "./physical/common_flow", str(tmp_path / "dst") + "/"],
+                           cwd=tmp_path / "src", capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        a = (tmp_path / "prev/physical/common_flow/stack14/s.json").stat().st_ino
+        assert a == (tmp_path / "dst/physical/common_flow/stack14/s.json").stat().st_ino        # still hard-linked
+    finally:
+        subprocess.run(["chmod", "-R", "u+w", str(tmp_path)], check=True)
