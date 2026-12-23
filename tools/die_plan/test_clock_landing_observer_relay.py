@@ -84,3 +84,22 @@ def test_formal_relay_proof_and_mutations(mutation, tmp_path):
                        env=dict(os.environ, YOSYS=str(yosys), LANDING_SV=str(sv), WORK=str(tmp_path)))
     assert r.returncode == 0, r.stdout + r.stderr
     assert ("proof PASS" if mutation is None else "proof FAILED (expected)") in r.stdout
+
+
+def _side(relay):
+    bud = dict(raw_reset_release_max_cycles=8, ring_train_max_cycles=21, local_registered_depths={"root": 3, "west": 2},
+               ready_at_glue_max_cycles=0, **({"observer_ready_relay_cycles": 1} if relay else {}))
+    return dict(collector=dict(root="root", edges=[dict(src="west", dst="root", seam=True, boot_transport_extra_cycles=3)], boot_budget=bud))
+
+
+def test_every_ready_bound_rederivation_keeps_the_relay_cycle():
+    """START-SETTLE (plan_gate_pre.start_settle_bound), the monitor relay reprice and the monleg rebase all re-derive
+    boot_budget.ready_at_glue_max_cycles from the collector graph: each must add observer_ready_relay_cycles."""
+    import plan_gate_pre as G
+    import reach_relay_plan as RP
+    base = G.start_settle_bound(_side(False), 8)
+    assert G.start_settle_bound(_side(True), 8) == base + 1
+    for relay in (False, True):
+        side = _side(relay)
+        rep = RP.reprice_monitor_budget(side, [dict(src="west", dst="root", bundle="west", relays=2)], raw_release_cycles=8)
+        assert rep["root_cycles"] == side["collector"]["boot_budget"]["ready_at_glue_max_cycles"] == base + 2 + relay
