@@ -45,7 +45,11 @@ def regions(die):
 #     the outer edge of the last same-net orthogonal stripe of the same grid it crosses (pdngen trims dangling
 #     metal back to its last via); a stripe with an inner end and no same-net crossing is removed.
 DBU = 1000
-DIRS = {'M1': 'V', 'M2': 'H', 'M3': 'V', 'M4': 'H', 'M5': 'V', 'M6': 'H', 'M7': 'V', 'M8': 'H', 'M9': 'V'}
+# preferred directions: M1-M9 as asap7_tech_1x_201209.lef; M10-M13 (the die's 13-layer stack) as DIRECTION in
+# physical/common_flow/stack13/stack13.lef (M10 HORIZONTAL, M11 VERTICAL, M12 HORIZONTAL, M13 VERTICAL).  Only DIE power
+# rows (die.pg.grid / die.pg.domains[].grid) may name M10-M13; a type kit never generates metal there.
+DIRS = {'M1': 'V', 'M2': 'H', 'M3': 'V', 'M4': 'H', 'M5': 'V', 'M6': 'H', 'M7': 'V', 'M8': 'H', 'M9': 'V',
+        'M10': 'H', 'M11': 'V', 'M12': 'H', 'M13': 'V'}
 
 
 def _d(x):
@@ -64,6 +68,9 @@ def row_spec(s, rect, nets):
     nets = list(s.get('nets') or nets)
     if len(nets) != 2:
         raise ValueError(f"PG row {s['layer']}: pdngen stripes alternate exactly one power and one ground net, got {nets}")
+    if s['layer'] not in DIRS:
+        raise ValueError(f"PG row {s['layer']}: no preferred direction known (pg_regions.DIRS has {sorted(DIRS, key=lambda k: int(k[1:]))}); "
+                         f"add the layer's DIRECTION from the stack LEF, or remove the row")
     V = DIRS[s['layer']] == 'V'
     lo, hi = (rect[0], rect[2]) if V else (rect[1], rect[3])
     w, pitch, off = _d(s['width_um']), _d(s['pitch_um']), _d(s['offset_um'])
