@@ -103280,3 +103280,9 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 01:02 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_sys_c PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_sys_c_1222225005/gen/kv3_sys_c/vis_review/place-gp-1223-0100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 01:02 PST STATE NOT-READY [KV-HGI-WIDE] ot-run oth-ubuntu-376541-1798016445 on loved-redfish: rc=1 after 124 s, ended 09:02:30, log /srv/opentallas-scratch2/claude/KV-HGI-WIDE/gate/gate_hgi3e7.log, cmd: --die --mem 48 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind/tree_cl -- /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/93db | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-HGI-WIDE die=qwen_kvsys plan=- seconds=33.5 why=ot-tree-fork rc 5 -> /srv/opentalla
+- 2026-12-23 01:02 PST WAITER w8 EVENT 09:02:55Z
+  CHANGE:
+  7c7
+  < M-T4g chain=7 stage=src_manifest grt=0 fails=0
+  ---
+  > M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0

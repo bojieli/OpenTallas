@@ -826,3 +826,9 @@
   < M-T4g chain=4 stage= grt=0 fails=0
   ---
   > M-T4g chain=7 stage=src_manifest grt=0 fails=0
+- 2026-12-23 01:02 PST WAITER w8 EVENT 09:02:55Z
+  CHANGE:
+  7c7
+  < M-T4g chain=7 stage=src_manifest grt=0 fails=0
+  ---
+  > M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
