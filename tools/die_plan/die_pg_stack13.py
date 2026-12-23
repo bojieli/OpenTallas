@@ -449,6 +449,22 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
     return None
 
 
+def jog_stack_ops(pin, x, yp, yr, width, lower_width, via_offsets, bottom_offsets):
+    """geometry of one jog, as ("box", layer, x0, y0, x1, y1) / ("via", via, x, y) in emission order: the pad M8..M11 at yp, its
+    cuts (VIA78 at cut_y(pin, yp): inside the pin, M8 enclosure covered), VIAM10_M11, and the M11 strap up to the row yr (the
+    VIAM11_M12 landing at yr is added by the caller)."""
+    ops = []
+    for lay in PAD_LAYERS:
+        half_w = (lower_width if lay in ("M8", "M9") else width) // 2
+        ops.append(("box", lay, x - half_w, yp - PAD_H // 2, x + half_w, yp + PAD_H // 2))
+    for v in PAIR_VIAS:
+        for offset in bottom_offsets if v == "VIA78" else via_offsets:
+            ops.append(("via", v, x + offset, cut_y(pin, yp) if v == "VIA78" else yp))
+    ops.append(("via", ONE_VIAS[0], x, yp))
+    ops.append(("box", "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2))
+    return ops
+
+
 def build(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -603,16 +619,13 @@ def build(env=os.environ):
                                   stagger=stagger.get((name, local_pin)), bounds=(loc[1], loc[1] + h))
                         if j:
                             x, yp, yr = j
-                            for lay in PAD_LAYERS:
-                                half_w = (lower_width if lay in ("M8", "M9") else width) // 2
-                                box(name, lay, x - half_w, yp - PAD_H // 2, x + half_w, yp + PAD_H // 2)
-                            for v in PAIR_VIAS:
-                                for offset in bottom_offsets if v == "VIA78" else via_offsets:
-                                    via(name, v, x + offset, cut_y(pin, yp) if v == "VIA78" else yp)
-                            via(name, ONE_VIAS[0], x, yp)
+                            for op in jog_stack_ops(pin, x, yp, yr, width, lower_width, via_offsets, bottom_offsets):
+                                if op[0] == "box":
+                                    box(name, *op[1:])
+                                else:
+                                    via(name, *op[1:])
                             stats["jogged_pad_overhangs_pin"] += not pin[1] + PAD_H // 2 <= yp <= pin[3] - PAD_H // 2
                             stats["jogged_staggered"] += (name, local_pin) in stagger
-                            box(name, "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2)
                             top_landing(name, x, yr, width)
                             radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
                             reservations.add(name, x, min(yp, yr) - radius, max(yp, yr) + radius, width, pad_y=yp, lower_width=lower_width)
