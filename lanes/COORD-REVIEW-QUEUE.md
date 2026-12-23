@@ -109763,3 +109763,4 @@ intel3: ok
   (4) clknet_1_1_1_fclk_in_x_i0[0] (NDR 36): M2 jog y855135 x1553049-1553121 with VIA12 at x1553121 (landing at 1553121,855135); M3 x1553049 y855135-855240. VDD stub top 855107, x1553091-181. M1 pin geometry of this landing not yet dumped (my first transform had a mirror error for MX cells: fixed in the logic above but not re-run). Candidate: raise the M2 jog by one track to y855171 if the M1 pin covers it; else lift 9 nm like (3).
   M4 net: the odb name has literal backslashes (u_bound.u_u_r0_u_y_nf_0_1.u.r\[0\]); my dump keyed the wrong spelling, so no routed-ops yet for the M4 pair; second run needed.
   I have NOT built an edited database yet: (3)/(4) need the landing geometry checked first; (5) is ready to write. Build order next: (5) + M4, then (3)/(4) with your OK on an off-grid 9 nm lift.
+- OPS-LANE 09:59 PST trend: intel3 scratch2 134548 MB.
