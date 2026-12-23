@@ -99819,3 +99819,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:44 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 94.590932610 s (samples 94.590932610,59.707076420,96.032815781, io PSI avg10/avg60 2.04 2.07) at 01:39Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-22 17:44 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:45 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 17:45 PST trend: epyc10 scratch2 151932 MB (floor 50 GB), epyc14 scratch2 99955 MB (floor 150 GB).
+- 2026-12-22 17:45 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_hub_Wo PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Wo_1222131002/gen/kv3_hub_Wo/vis_review/place-gp-1222-1745PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
