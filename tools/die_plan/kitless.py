@@ -278,17 +278,50 @@ def declared_straps(rec, sdc_text):
     return sorted(r for r in roots if face_guard.STRAP_RE.match(r))
 
 
-def synth_sdc_lint(rec):
+VCLK_SOURCE_LATENCY_RE = re.compile(r"set_clock_latency\s+-source\s+([0-9.]+)\s+\[get_clocks\s+\{?(\w+)\}?\]")
+
+
+def stated_insertion_bound(rec, sdc_text=None, notes=None):
+    """SIGN-HEAD 12-23 (COORD): the insertion bound the archived record STATES, by name, TT and FF separately; never guessed.
+    policy.insertion_bound {tt, ff, tol} when present (unchanged contract); a record signed on the FF bound (ff_vclk bound-ff) carries
+    insertion_bound null and states the FF value as policy.ff_vclk_bound_ps (SIGN-S81 idx: 592.8 ps).  The TT bound is then not in the
+    record; the only place that states it is the golden SDC's own vclk source latency (the identity signoff.py enforces: OT_VCLK_TT ==
+    constraint.sdc vclk == sdc_lint insertion_ps), so it is read from there when the SDC has exactly one such value, else refused.
+    -> (tt, ff, tol); tt or ff None when the record does not state it; KitlessError when it states neither."""
+    pol = rec.get("policy") or {}
+    ib = pol.get("insertion_bound") or {}
+    tt, ff = ib.get("tt"), ib.get("ff")
+    tol = float(ib["tol"]) if ib.get("tol") is not None else float(pol.get("insertion_tol_ps", 40.0))
+    if ff is None and pol.get("ff_vclk") == "bound-ff" and pol.get("ff_vclk_bound_ps") is not None:
+        ff = pol["ff_vclk_bound_ps"]
+        if notes is not None:
+            notes.append("insertion_ff_ps %g from the record's policy.ff_vclk_bound_ps (ff_vclk bound-ff)" % float(ff))
+    if tt is None and ff is None:
+        raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
+    if tt is None and ff is not None:
+        lat = sorted({float(m.group(1)) for m in VCLK_SOURCE_LATENCY_RE.finditer(sdc_text or "")})
+        if len(lat) != 1:
+            raise KitlessError("archived record states only the FF insertion bound %g ps and the golden SDC does not carry exactly one vclk "
+                               "source latency (found %s): the TT bound is not stated anywhere, refusing to guess" % (float(ff), lat))
+        tt = lat[0]
+        if notes is not None:
+            notes.append("insertion_ps %g = the golden SDC's vclk set_clock_latency -source (the record states no TT bound)" % tt)
+    return (None if tt is None else float(tt)), (None if ff is None else float(ff)), tol
+
+
+def synth_sdc_lint(rec, sdc_text=None, notes=None):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
-    ib = (rec.get("policy") or {}).get("insertion_bound") or {}
     tt = (rec["corners"].get("tt") or {})
-    if not ib or not tt.get("clock_ports"):
+    ins_tt, ins_ff, ins_tol = stated_insertion_bound(rec, sdc_text, notes)
+    if not tt.get("clock_ports"):
         raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
     out = {"period_ps": float((rec.get("policy") or {}).get("period_ps") or 833.0),
-           "insertion_ps": float(ib["tt"]), "insertion_ff_ps": float(ib["ff"]), "insertion_tol_ps": float(ib.get("tol", 40.0)),
+           "insertion_ps": ins_tt, "insertion_tol_ps": ins_tol,
            "clock_ports": tt["clock_ports"], "inputs": tt.get("inputs") or [], "outputs": tt.get("outputs") or [],
            "unc_setup_ps": float((rec.get("policy") or {}).get("uncertainty_setup_ps", 0.0)),
            "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
+    if ins_ff is not None:
+        out["insertion_ff_ps"] = ins_ff
     h = record_hold_overlay(rec)
     if h is not None:                  # the record's own min input / output delays (signoff.session_tcl hold_in_min / hold_out_min)
         if h[1] > 0:
@@ -457,12 +490,15 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
             (out / "core_taps_ff.sdc").write_text("# kitless: overlay ABSENT (%s); FF hold diagnostic only\n" % e)
             src["core_taps_ff.sdc"] = "ABSENT: %s" % e
     if not no_sdc and not (out / "sdc_lint.json").is_file():
-        lint = synth_sdc_lint(rec)
-        st = declared_straps(rec, (out / "constraint.sdc").read_text(errors="replace"))
+        sdc_txt = (out / "constraint.sdc").read_text(errors="replace")
+        bnotes = []
+        lint = synth_sdc_lint(rec, sdc_txt, bnotes)
+        st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st
         (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
-        src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports" + (", straps %s" % st if st else "") + ")"
+        src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports" + (", straps %s" % st if st else "") + ")" + \
+            ("; " + "; ".join(bnotes) if bnotes else "")
     libs = lib_names(rec)
     (out / "macros").mkdir(exist_ok=True)
     missing = []
