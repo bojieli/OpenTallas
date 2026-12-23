@@ -106226,3 +106226,4 @@ intel3: ok
 - OPS-LANE 05:04 PST trend: epyc10 scratch2 254117 MB (floor 50 GB), epyc14 scratch2 441824 MB (floor 150 GB). ALARM epyc10 fell 113 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-23.tsv;
 - 2026-12-23 05:04 PST ALERT guard archived_dbs.txt push to epyc7: not installed: archived_dbs.txt.new is not this run's list (epoch 1798029872) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 05:05 PST ALERT guard archived_dbs.txt push to epyc8: not installed: archived_dbs.txt.new is not this run's list (epoch 1798029872) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 05:05 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
