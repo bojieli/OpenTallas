@@ -514,3 +514,4 @@
   2) Round 3: /tmp/slw_round3.sh (epyc13) builds the plan from the round-2 sign-off ep_ff.tsv itself: only internal (non-port-start) ends with FF hold < 0 ps (threshold can be raised), then starts hold_eco_internal_run.py from the round-2 db with the round-2 sign-off as first sign-off, same flags, 52 GB / 20 GB disk declared, via ot-run. Start = one command after a not-signed result with few internal ends. Not auto-started.
 
 
+
