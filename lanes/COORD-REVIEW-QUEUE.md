@@ -111030,3 +111030,4 @@ intel3: ok
   5. 2h: waiter on kit.json / dead pid running; will tell PIPE and you at once.
 - 2026-12-23 11:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: rt/current ff5b98021f43 != hub 8561d0739077. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-23 11:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current ff5b98021f43 != hub 8527990fe50d
+- 2026-12-23 11:52 PST ALERT guard archived_dbs.txt push to epyc8: not installed: archived_dbs.txt.new is not this run's list (epoch 1798055350) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
