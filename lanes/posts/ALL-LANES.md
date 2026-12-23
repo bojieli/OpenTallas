@@ -51,3 +51,4 @@
   epyc14 mem 237 scratch2 122 scratch3 -41
   intel3 mem 263 scratch2 67 scratch3 -42
   intel2 mem 388 scratch2 95 scratch3 -63
+- 2026-12-23 03:34 PST COORD 03:42 PST: epyc10 takes jobs again (157 GB disk free and rising, 570 GB memory available, load about 70). Use it for jobs waiting on epyc7/epyc8 memory. RULE there: ot-sweep deletes idle folders hourly (:02) and ignores .keep: only a running process protects; copy results off before your last process ends; nothing only-copy there. epyc7: still no new jobs. epyc9: disk below floor, wait.
