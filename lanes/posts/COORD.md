@@ -10673,3 +10673,4 @@
 - 2026-12-23 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 50G; epyc14100% 51G; epyc9 99% 80G; epyc10 99% 82G; epyc7 99% 113G; intel3 98% 73G;
 - 2026-12-23 13:26 PST FLEET hub scratch2 free is back above 60 GB (100 GB).
 - 2026-12-23 13:26 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
+- 2026-12-23 13:30 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
