@@ -2058,3 +2058,9 @@
   2395581 start Dec 8 07:45:15, state S (get_signal), ssh epyc14 testing .rt_launch_ok for qwen_compute_qc_r002t_1205@d47e15d9f487; parent 2388626 = ot-run --mem 16 --threads 2 --dir kw43-wave-1109n/... (Dec 8 07:45:07). Stuck ssh; no job behind; no reservation. Also 599317-type clients keep a BLOCKED row only if still waiting; these do not.
   They hold no queue place (waiters are ot-heavy children on the target host). Owners: DIE-S1-OTHERS (599317), COL-FP/S81 leaf (3640399, 3778754), kw43 qwen_compute launcher (2395581/2388626). I end nothing without your yes by exact pid.
   F. Not done yet: intel3 PEAK_RAMP canary numbers (no PEAK_RAMP key in intel3 /etc/ot-heavy.conf modified 16:20 PST today -- where is the canary switch?); epyc14 books; per-lane measured-figure messages (sending now).
+- 2026-12-23 15:22 PST FLEET-FIX 30-min disk line 23:22:00Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
