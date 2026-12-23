@@ -112303,3 +112303,4 @@ intel3: ok
   4. Waiter table now says "intel2: NO NEW FOLDERS until 100 GB". The HEAD/QC owners already acted on epyc8/epyc13/epyc10 resubmits; SIGN-QC-REST's coll_ftc goes to epyc10 at --mem 84. CORRECTION of mine: "measured sign-off peak 40" came from my generic table; ot-run's class peak is 67 GB (suggests 84): use 84. Same warning to everyone: do not use my class numbers.
   5. epyc10: nine folders gone (65 GB). clean907 + c907_hl: owners released both; ot-delete is running on them now (epyc10 83 GB free).
 - 2026-12-23 13:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 94 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-23 13:26 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798061154 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
