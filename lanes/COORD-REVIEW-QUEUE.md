@@ -101799,3 +101799,4 @@ intel3: ot-disk-autoprune.service
   intel2 | 937 / 1007 | 257 | 17.66 / 112 | ? / ? | -
 - 2026-12-22 23:06 PST DIED [QC-MARKS-SLW] ot-run oth-ubuntu-1559326-1798008345 on mighty-parakeet: rc=1 after 12117 s, ended 07:06:44, log /srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_st_b_v2__pva66d0f22__pvb80e2003/rep/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_st_b_v2__pva66d0f22__pvb80e2003/rep --mem 48 --threads 8 -- env OT_LAN | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: ot-run: BLOCKED 170 min: --disk 20 GB (default); epyc13: scratch disk /s
 - 2026-12-22 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-22 23:07 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 14 GB (< 60). Biggest writers (10 s): none above 1 MB/s
