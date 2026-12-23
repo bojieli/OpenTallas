@@ -59,6 +59,29 @@ class YRows(unittest.TestCase):
         self.assertEqual(sorted({idx[k] // 3 for k in range(24)}), list(range(7, 15)))   # old rows occupy the top 8 of 15
         self.assertEqual(idx[0] // 3, 7); self.assertEqual(idx[23] // 3, 14)
 
+    def test_explicit_table_types_are_detected(self):
+        self.assertFalse(T.is_explicit({"tap_pitch_um": 400.0}))
+        self.assertFalse(T.is_explicit({"tap_mode": "grid+explicit", "taps": [{"name": "clk"}, {"name": "clk_t4"}]}))   # svc_pvso_entry__t1
+        self.assertTrue(T.is_explicit({"tap_mode": "explicit"}))
+        self.assertTrue(T.is_explicit({"child_root_taps": []}))
+
+    def test_main_refuses_explicit_type_and_writes_nothing(self):
+        import json, tempfile
+        d = tempfile.mkdtemp(); inp, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        plan = {"partition_types": {"X": {"outline_um": [1000.0, 1000.0], "clock": {"tap_mode": "explicit", "taps": [{"name": "clk"}, {"name": "clk_t1"}]}}}}
+        json.dump(plan, open(inp, "w"))
+        with self.assertRaises(SystemExit) as cm: T.main([inp, out, "X", inp])
+        self.assertIn("explicit-table", str(cm.exception)); self.assertFalse(os.path.exists(out))
+
+    def test_main_runs_on_grid_type_y_growth(self):
+        import json, tempfile
+        d = tempfile.mkdtemp(); base, new, out = (os.path.join(d, n) for n in ("b.json", "n.json", "o.json"))
+        mk = lambda H: {"partition_types": {"G": {"outline_um": [800.0, H], "clock": {"tap_pitch_um": 400.0, "x": ["clk_t3", "rst_n_t1"]}}}}
+        json.dump(mk(800.0), open(base, "w")); json.dump(mk(1600.0), open(new, "w"))
+        T.main([new, out, "G", base, "--anchor-y=high"])     # 2x2 -> 2x4, old rows move to the top
+        x = json.load(open(out))["partition_types"]["G"]["clock"]["x"]
+        self.assertEqual(x, ["clk_t7", "rst_n_t5"])
+
     def test_shrink_rejected(self):
         with self.assertRaises(AssertionError): T.row_map(8, 4, 3200.0, 1600.0)
 

@@ -9,6 +9,12 @@ SKIP = {"note", "module", "base_type", "type", "inst", "name_note"}
 PAT = re.compile(r"^(clk_t|rst_n_t)(\d+)$")
 
 
+def is_explicit(ck):
+    """Pure explicit-table types (taps.py explicit_tap_sites): the table keeps its own order through growth, so renumbering breaks the
+    validator. tap_mode "grid+explicit" (grid plus a table of explicit extras, e.g. svc_pvso_entry__t1) is grid mode and is remapped."""
+    return ck.get("tap_mode") == "explicit" or ck.get("child_root_taps") is not None
+
+
 def grid(W, H, pitch):
     return max(1, math.ceil(W / pitch - 1e-9)), max(1, math.ceil(H / pitch - 1e-9))
 
@@ -90,6 +96,9 @@ def main(argv):
     B = json.load(open(base))["partition_types"][tn]
     W0, H0 = B["outline_um"]
     W1, H1 = t["outline_um"]
+    if is_explicit(ck) or is_explicit(B.get("clock", {})):
+        sys.exit(f"tapremap: {tn} is an explicit-table type (tap_mode explicit / child_root_taps); "
+                 "its table keeps its order through growth and must not be renumbered. Nothing written.")
     pitch = float(ck.get("tap_pitch_um", 400.0))
     nx0, ny0 = grid(W0, H0, pitch)
     nx1, ny1 = grid(W1, H1, pitch)
