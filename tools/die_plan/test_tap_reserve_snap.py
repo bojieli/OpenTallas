@@ -1,0 +1,108 @@
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import schema  # noqa: E402
+import gen_phys as G  # noqa: E402
+import landing_contract as LC  # noqa: E402
+import partition_ft_reserve as R  # noqa: E402
+
+
+def plan(opt):
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["ports"] = []
+    raw["lanes"] = []
+    raw["partitions"] = raw["partitions"][:1]
+    typ = raw["partitions"][0]["type"]
+    t = raw["partition_types"][typ]
+    t["hard_cores"] = []
+    t["hard"] = False
+    t["die_ft_bands"] = [dict(dir="NS", span_um=[0, t["outline_um"][0]], layers=["M7"], die_share=0.5)]
+    if opt:
+        t.setdefault("clock", {})["tap_reserve_snap"] = True
+    return schema.Plan(raw), typ
+
+
+def rects(P, typ):
+    return [z["rect"] for z in R.reservation(P, typ)["rectangles_um"] if z["layer"] == "M7"]
+
+
+def hit(q, x, y, w=0.032, h=0.768):
+    return x + w / 2 > q[0] and x - w / 2 < q[2] and y + h / 2 > q[1] and y - h / 2 < q[3]
+
+
+def inside(P, typ):
+    q = rects(P, typ)[0]
+    return (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
+
+
+def test_opted_in_snap_moves_a_pin_out_of_the_reservation():
+    P, typ = plan(True)
+    x, y = inside(P, typ)
+    sx, sy = G._snap_tap(P, x, y, tn=typ)
+    assert not any(hit(q, sx, sy) for q in rects(P, typ))
+    assert abs(sx - x) < 6.0
+
+
+def test_not_opted_in_snap_is_unchanged():
+    P, typ = plan(False)
+    x, y = inside(P, typ)
+    assert G._snap_tap(P, x, y, tn=typ) == G._snap_tap(P, x, y)
+    assert G.tap_reserve_rects(P, typ) == ()
+
+
+def test_opted_in_snap_without_tn_is_unchanged():
+    P, typ = plan(True)
+    x, y = inside(P, typ)
+    assert G._snap_tap(P, x, y) == G._snap_tap(P, x, y, tn=None)
+
+
+def test_far_from_any_reservation_nothing_moves():
+    P, typ = plan(True)
+    qs = rects(P, typ)
+    x = (qs[0][2] + qs[2][0]) / 2
+    y = (qs[0][1] + qs[0][3]) / 2
+    a = G._snap_tap(P, x, y, tn=typ)
+    P0, _ = plan(False)
+    assert a == G._snap_tap(P0, x, y)
+
+
+# ---- landing separation and core-tap paths (the v8 plan uses both) --------------------------------------------------
+from types import SimpleNamespace  # noqa: E402
+
+import pytest  # noqa: E402
+
+LAYERS = {"M7": {"dir": "V", "pitch_um": 0.064, "offset_um": 0.032}, "M6": {"dir": "H", "pitch_um": 0.064, "offset_um": 0.032}}
+
+
+def _pin(name, x, y):
+    return dict(name=name, dir="out", kind="ctl", layer="M7", xy_um=[x, y], epoch=False)
+
+
+def test_landing_separation_slides_a_pin_out_of_the_reservation(monkeypatch):
+    rs = ((21.0, 0.0, 24.5, 100.0),)
+    t = {"outline_um": [777.6, 518.4], "clock": {"tap_reserve_snap": True,
+                                                 "landing_contract": {"pins": [_pin("a", 20.064, 2.656), _pin("b", 20.064, 2.656)]},
+                                                 "edge_clocks": []}}
+    P = SimpleNamespace(types={"t": t}, layers=LAYERS, layer_budget={"partition_signal_max": "M7"})
+    base = {p["name"]: p["xy_um"] for p in LC.separate_pins(P, "t")["clock"]["landing_contract"]["pins"]}
+    assert 21.0 < base["b"][0] < 24.5                                  # without a reservation it slides into the band
+    monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: rs)
+    got = {p["name"]: p["xy_um"] for p in LC.separate_pins(P, "t")["clock"]["landing_contract"]["pins"]}
+    assert got["a"] == [20.064, 2.656]
+    assert not any(hit(r, got["b"][0], got["b"][1], 0.08, 0.432) for r in rs)
+
+
+def test_core_tap_pin_is_snapped_out_of_the_reservation(monkeypatch):
+    rs = ((10.0, 0.0, 15.4, 500.0),)
+    t = {"outline_um": [777.6, 518.4], "clock": {}, "hard_cores": []}
+    P = SimpleNamespace(types={"t": t}, layers={r["name"]: r for r in G.S.ASAP7_LAYERS}, layer_budget={"partition_signal_max": "M7"})
+    monkeypatch.setattr(G.S, "core_taps", lambda *_: [("clk_c0", 12.7, 200.0, {})])
+    monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: ())
+    (n0, x0, y0), = G.core_tap_pins(P, "t")
+    assert hit(rs[0], x0, y0)                                          # the as-routed site lies in the band
+    monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: rs)
+    (n1, x1, y1), = G.core_tap_pins(P, "t")
+    assert not hit(rs[0], x1, y1) and abs(x1 - x0) < 6.0

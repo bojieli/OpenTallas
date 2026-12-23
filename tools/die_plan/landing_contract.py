@@ -512,7 +512,8 @@ def _placed_pin(P,t,p,site=None):
     edge=next((e for e in t.get("clock",{}).get("edge_clocks",[]) if e["port"]==p["name"]),None)
     if edge is not None and getattr(P,"layer_budget",None):
         import gen_phys as GP
-        x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site))
+        tn_=next((n for n,v in P.types.items() if v is t),None)     # the type's own reservation (plan clock.tap_reserve_snap)
+        x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site),tn=tn_)
         layer=P.layer_budget["partition_signal_max"]
         width=GP.LAYER_W.get(layer,.04)
     else:
@@ -611,9 +612,10 @@ def separate_pins(P,tn):
 
         def legal(q):
             if not (.432<=q[0]<=w-.432 and margin<=q[1]<=h-margin):return None
-            q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
+            q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"),tn=tn)
             _,xy,_,_=_placed_pin(P,t,pins[name],q)
             if not _pin_inside(P,t,pins[name],q) or not _pin_pg_ok(P,t,pins[name],q):return None
+            if any(xy[0]+.04+GP.TAP_RESERVE_CLEAR_UM>r[0] and xy[0]-.04-GP.TAP_RESERVE_CLEAR_UM<r[2] and xy[1]+.216+GP.TAP_RESERVE_CLEAR_UM>r[1] and xy[1]-.216-GP.TAP_RESERVE_CLEAR_UM<r[3] for r in (GP.tap_reserve_rects(P,tn) or [])):return None
             if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,tall),hb)
                    for l,b,hb in taken):return q
             return None

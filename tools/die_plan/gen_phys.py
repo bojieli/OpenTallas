@@ -2291,8 +2291,34 @@ RELAY_MID_RE_QC = (r"^(.*[._]u_y_[A-Za-z0-9_]+(?=[.])"
 RELAY_MID_RE_DIE = {"qwen_compute": RELAY_MID_RE_QC}
 
 
-def _snap_tap(P, x, y, pg_legal=True):
+TAP_RESERVE_CLEAR_UM = 1.08      # a snapped pin keeps this far from the type's own layer reservation (>= 2 M7 pitches, one M7 space)
+
+
+def tap_reserve_rects(P, tn):
+    """Rects (type frame, um) of the type's reservation on the partition signal layer that its snapped interior pins must avoid.
+
+    Only a type that opts in with plan clock.tap_reserve_snap = true (else the kit keeps its pins where they are: a type already
+    routed with its pins must not move) and declares die_ft_bands.  Cached on P per type."""
+    t = P.types[tn]
+    if not t.get("clock", {}).get("tap_reserve_snap"):
+        return ()
+    cache = P.__dict__.setdefault("_tap_reserve_rects", {})
+    if tn not in cache:
+        try:
+            from . import partition_ft_reserve as _R
+        except ImportError:
+            import partition_ft_reserve as _R
+        res = _R.reservation(P, tn)
+        top = P.layer_budget["partition_signal_max"]
+        cache[tn] = tuple(tuple(z["rect"]) for z in (res["rectangles_um"] if res else []) if z["layer"] == top)
+    return cache[tn]
+
+
+def _snap_tap(P, x, y, pg_legal=True, tn=None, pin_h=None):
     """Interior tap at a crossing of the top two routing layers, clear of both layers' PG access bands.
+
+    tn (optional): a type that opted in (plan clock.tap_reserve_snap) also keeps TAP_RESERVE_CLEAR_UM away from its own layer
+    reservation (partition_ft_reserve), so the pin is not shorted by the reservation obstruction; pin_h = pin height.
 
     Partition stripes are offset from CORE_AREA (CORE_MARGIN_UM); the face-pin band policy also includes the
     zero-origin phase. Keeping access clear at both phases protects the pin rectangle AND its lower-layer via.
@@ -2303,14 +2329,23 @@ def _snap_tap(P, x, y, pg_legal=True):
     below = f"M{int(top[1:]) - 1}"
     Lb = P.layers.get(below, L)
 
-    def snap(v, LL, ln):
+    rects = tap_reserve_rects(P, tn) if tn is not None else ()
+    hw = LAYER_W.get(top, 0.04) / 2 + TAP_RESERVE_CLEAR_UM
+    hh = (pin_h if pin_h is not None else 4 * PIN_LEN_UM) / 2 + TAP_RESERVE_CLEAR_UM
+
+    def snap(v, LL, ln, other=None):
         pitch = LL["pitch_um"]
         k = round((v - LL["offset_um"]) / pitch)
         if not pg_legal:
             return round(LL["offset_um"] + k * pitch, 4)
         # Band guards already include the stripe pair, pin half-width and at least two routing pitches.
         def clear(q):
-            return not any(S.pg_blocked(ln, q - origin) for origin in (0.0, CORE_MARGIN_UM))
+            if any(S.pg_blocked(ln, q - origin) for origin in (0.0, CORE_MARGIN_UM)):
+                return False
+            if rects and ln == top and other is not None:     # the reservation test: pin box (q, other) against the rects
+                cx, cy = (q, other) if LL["dir"] == "V" else (other, q)
+                return not any(r[0] < cx + hw and cx - hw < r[2] and r[1] < cy + hh and cy - hh < r[3] for r in rects)
+            return True
         for radius in range(1000):
             ks = [k] if radius == 0 else [k-radius, k+radius]
             ok = [round(LL["offset_um"] + j*pitch, 4) for j in ks
@@ -2318,8 +2353,8 @@ def _snap_tap(P, x, y, pg_legal=True):
             if ok:
                 return min(ok, key=lambda q: (abs(q-v), q))
         raise ValueError(f"no PG-free interior tap track near {v:g} on {ln}")
-    return ((snap(x, L, top), snap(y, Lb, below)) if L["dir"] == "V" else
-            (snap(x, Lb, below), snap(y, L, top)))
+    return ((snap(x, L, top, y), snap(y, Lb, below)) if L["dir"] == "V" else
+            (snap(x, Lb, below), snap(y, L, top, x)))
 
 
 
@@ -2350,7 +2385,8 @@ def clock_pins(P, tn):
     """every clock tap pin of a type (COORD 10-23 R4 grid, schema.tap_grid), snapped: [(port, x, y)]."""
     if (P.types[tn].get("clock", {}) or {}).get("view_taps"):
         return list(S.tap_grid(P, tn))          # real block pins: never snapped away from the metal
-    return [(n,) + _snap_tap(P, x, y, pg_legal=not P.types[tn].get("hard")) for n, x, y in S.tap_grid(P, tn)]
+    return [(n,) + _snap_tap(P, x, y, pg_legal=not P.types[tn].get("hard"), tn=tn)
+            for n, x, y in S.tap_grid(P, tn)]
 
 
 def tap_points(P, tn):
@@ -2372,8 +2408,8 @@ def tap_points(P, tn):
         rs = [ck[0], ck[1] + 8.64 if ck[1] + 8.64 < h - 1 else ck[1] - 8.64]
         if t.get("hard_cores"):     # S81-P8 10-23: the reset tap also sits in a channel, off the clock taps
             rs = list(S.tap_clear(t, rs[0], rs[1], cks, clear=4.32))
-    return [_snap_tap(P, *ck, pg_legal=not t.get("hard")),
-            _snap_tap(P, *rs, pg_legal=not t.get("hard"))]
+    return [_snap_tap(P, *ck, pg_legal=not t.get("hard"), tn=tn),
+            _snap_tap(P, *rs, pg_legal=not t.get("hard"), tn=tn)]
 
 
 def view_root():
@@ -2407,7 +2443,7 @@ def core_tap_pins(P, tn):
             if abs(k - round(k)) > 1e-6:
                 raise ValueError(f"{tn}.{n}: explicit entry off preferred routing track")
         else:
-            sx, sy = _snap_tap(P, x, y, pg_legal=pg)
+            sx, sy = _snap_tap(P, x, y, pg_legal=pg, tn=tn)
         port_blocks = entry_block_boxes(P, tn, port=n, entry_xy=(sx, sy)) if any(
             c.get("clock_entry_access") for c in P.types[tn].get("hard_cores", [])) else blocks
         if port_blocks and _pin_hits(P, tn, n, sx, sy, port_blocks):
@@ -2852,7 +2888,7 @@ def ff_overlay_text(P, tn):
 
 def edge_clock_pins(P, tn):
     """[(port, x, y, period_mult)]: the type's PHY-edge clocks (schema clock.edge_clocks), snapped like taps."""
-    return [(e["port"],) + _snap_tap(P, *e["tap_um"]) + (int(e.get("period_mult", 1)),)
+    return [(e["port"],) + _snap_tap(P, *e["tap_um"], tn=tn) + (int(e.get("period_mult", 1)),)
             for e in P.types[tn].get("clock", {}).get("edge_clocks", [])]
 
 
