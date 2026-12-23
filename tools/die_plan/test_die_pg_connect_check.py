@@ -72,7 +72,7 @@ def test_jog_reaches_the_nearest_same_net_row_and_respects_blocks():
     assert PG.jog13(pin, "VDD", rows, metal=[(0, 0, 5000, 60000)]) is None
 
 
-def enc_die(pin_half, m8_half, up=20):
+def enc_die(pin_half, m8_half, up=20, top=None):
     """stack at x=5000 whose VIA78 has M7-side metal half 16 x 27 and M8-side half 27 x 20; the pin and the M8 pad vary"""
     net = C.Net()
     for y in (2160,):
@@ -85,7 +85,7 @@ def enc_die(pin_half, m8_half, up=20):
     for v in ("VIA89", "VIAM9_M10"):
         net.via(v, x, y, {8: (up, 20), 9: (up, 20), 10: (up, 20)})
     net.via("VIAM10_M11", x, y)
-    net.via("VIAM11_M12", x, y)
+    net.via("VIAM11_M12", x, y, top)
     return {"VDD": net}, [("a", "VDD", (x - pin_half, 1000, x + pin_half, 4000))]
 
 
@@ -97,7 +97,9 @@ def test_via_metal_must_be_enclosed_by_the_pin_and_by_the_die_pad():
     nets, pins = enc_die(144, 26)
     assert C.check(nets, pins) == pins               # M8 pad narrower than the M8 metal of the via that lands on it
     nets, pins = enc_die(144, 27, up=28)
-    assert C.check(nets, pins) == pins               # landing metal fits, the via that leaves the pad does not
+    assert C.check(nets, pins) == pins               # the next layer's landing metal does not fit
+    nets, pins = enc_die(144, 144, top={11: (150, 20)})
+    assert C.check(nets, pins) == pins               # the M11 metal of the via that leaves to M12 does not fit its pad
     nets, pins = enc_die(144, 27)
     assert C.check(nets, pins) == []
 
