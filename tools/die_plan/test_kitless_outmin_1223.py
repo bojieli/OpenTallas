@@ -198,6 +198,7 @@ def test_every_plan_key_not_owned_by_the_record_is_taken(tmp_path, monkeypatch):
         assert c[k] == fake[k], k
     assert c["hold_in_min_ps"] == -40.0 and c["seam_hold_ps"] == 40.0 and "_plan_hold" not in c        # record-owned keys stay the record's
     assert "DIFFERENCE" in c["kit_context_source"] and "seam_hold_ps 110 vs derived 40" in c["kit_context_source"]      # plan vs derived reported
+    assert "plan hold_out_min_ps -20 vs derived 0" in c["kit_context_source"]
     assert "hold_out_min_ps" in c["kit_context_not_copied"] and "seam_hold_ps" in c["kit_context_not_copied"] and "tap_window_in_ps" not in c["kit_context_not_copied"]
     assert "tap_window_ps 30.0 vs applied out_min minus contract out_min 50" in c["kit_context_source"]
 
