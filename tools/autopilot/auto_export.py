@@ -3329,6 +3329,15 @@ def last_verified_text(path, now):
     return text
 
 
+def header_epoch(head, default):
+    """the epoch stamp of a guard list's header line (the 3rd space-separated field, what push_guard_file's remote check reads); `default` when the line has none"""
+    f = head.split(' ')
+    try:
+        return int(f[2])
+    except (IndexError, ValueError):
+        return default
+
+
 def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
@@ -3371,7 +3380,9 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=
     elif not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
     if push:
-        push_guard_file(out, 'archived_dbs.txt', hosts, now)
+        # TOOLFIX 12-23 (ARCHIVE-SPACE): the epoch the host checks is the one IN the list's own header (build_guard_archived stamps it from the clock at the END of the agidock
+        # lookup, minutes after `now`, and a kept last-verified list carries its old stamp): `now` made the install check fail on every host, the .new was never installed
+        push_guard_file(out, 'archived_dbs.txt', hosts, header_epoch(head, now))
     return head
 
 
