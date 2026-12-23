@@ -1220,3 +1220,12 @@
   4. Bind timing: x5 bind of t3 (same tool class) took 19:22:27Z -> 20:24:04Z = 62 min in total. t1_n on epyc14 now at 22:04Z: die graph 116 s, reset-anchor prewarm 502 s, interfaces+anchors 606 s, mapped die cells 54 s - all normal; the step after (lanes/landings, emit) was the long one before. At 21 min it is inside the normal range; I look again at 22:45Z (double the earlier time).
   5. epyc9 (221 GB on the root drive): will use for the second kit copy of t1 / rs_w t1 once a bind is clean (scratch2 there is 72 GB free).
   1. Second arms only with GROWTH-PLAN rows; I will ask it for the order t5, t3, t2, t1, rs_w t1 and only start when it gives a plan sha and says certain.
+- 2026-12-23 15:33 PST CLOSURE-SVC-LO 23:58Z cut-line window check (M11-SVC-HI cut_dump.tcl / cut_check.py copied unchanged, on 4_cts.odb of each svc_lo kit; outputs lane1222/cutcheck/ on each host; capacity table is the svc_hi stack13 table, NOT adjusted - my kits are stack13 to M11 but I did not verify the layer adjustments are equal):
+  unit (kit, GRT now) | h-cuts: line min / 100um-window min / windows<1.3 | v-cuts: line min / window min / windows<1.3
+  rs t2 (M-T2wA, GRT iter 2 = 23,605) | 1.43 / 0.50 / 282 | 2.10 / 0.73 / 140
+  rs t3 (M-T3q, iter 1 = 2,389,631) | 0.90 (3 lines<1.3) / 0.31 / 426 | 1.91 / 0.34 / 196
+  rs t4 (M-T4g, iter 5 = 37) | 1.88 / 0.66 / 190 | 2.33 / 0.84 / 68
+  rs t5 (M-T5p, iter 2 = 447,855) | 1.26 (1 line<1.3) / 0.53 / 299 | 1.82 / 0.41 / 219
+  rs t6 (M-T6, iter 5 = 2,767) | 1.88 / 0.65 / 239 | 2.06 / 0.76 / 120
+  rs t7 (M-T7b, iter 3 = 33,078) | 1.61 / 0.49 / 289 | 2.12 / 0.56 / 134
+  Reading: every svc_lo arm fails the window rule (windows<1.3 in the hundreds, minimum 0.31-0.84), while whole-line figures pass except t3 (3 lines) and t5 (1 line). The worst windows are t3 (0.31/0.34) and t5 (0.53/0.41), which are also the arms with the highest GRT overflow; but t4 (190/68 failing windows) is at overflow 37 in iteration 5, and t6/t7 converge too, so on these arms the window figure does not by itself predict a failed GRT. Not measured: whether the rule changes anything for the detailed route of these arms.
