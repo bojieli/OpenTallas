@@ -10683,3 +10683,4 @@
 - 2026-12-23 13:57 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 14:02 PST FLEET load table: 2026-12-23T22:02:22Z | intel2 49.50/112 584GB MemAvailable, disk 97% used | epyc7 150.58/96 116GB MemAvailable, disk 99% used | epyc8 115.79/96 257GB MemAvailable, disk 100% used | epyc9 76.23/96 426GB MemAvailable, disk 99% used | epyc10 87.87/96 315GB MemAvailable, disk 99% used | epyc13 125.68/96 386GB MemAvailable, disk 99% used | epyc14 99.99/96 285GB MemAvailable, disk 96% used | intel3 174.06/112 100GB MemAvailable, disk 98% used
 - 2026-12-23 14:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 83, IO pressure full avg10=28.81
+- 2026-12-23 14:09 PST FLEET ALERT epyc8 scratch2 free 80 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
