@@ -113386,3 +113386,4 @@ intel3: ok
   epyc14 | 193 / 1007 | 676 | 109.18 / 96 | ? / ? | -
   intel3 | 569 / 1007 | 70 | 62.24 / 112 | ? / ? | -
   intel2 | 315 / 1007 | 244 | 108.24 / 112 | ? / ? | -
+- 2026-12-23 15:04 PST DIED [DIE-HEAD-PIPE] ot-run oth-ubuntu-1592516-1798066973 on tolerant-swine: rc=2 after 92 s, ended 15:04:21, log /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/pgdom/pgdom_otrun.out, cmd: --mem 60 --threads 8 --hosts intel2 --disk 40 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/pgnew -- bash /srv/opentallas-scratch2/cla | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./wires2/wires2.log: [INFO ORD-0030] Using 4 thread(s).; job log tail: ./wires2/wires2.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./wires2/wires2.log: Features included (+) or not (-): +GPU +GUI +Python ./wires2/wires2.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./wires2/w
