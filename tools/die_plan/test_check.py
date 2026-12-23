@@ -1074,3 +1074,45 @@ def test_channel_narrower_than_tall_unchanged():
         mut(p)
         p["die"]["channels"][0]["width_um"] = 150.0       # wrong width still reported
     assert [m for m in errs(bad, "geometry") if "narrow_gap" in m and "gap between" in m]
+
+
+# ------------------------------------------------------------------------------------------------ STREET-SPLIT
+def _street(gap):
+    """pm1, pm2, pb moved right by `gap` um: a street of that width between pa and pm1; lane x crosses it into pm1.fx."""
+    def m(p):
+        for n in ("pm1", "pm2", "pb"):
+            part(p, n)["origin_um"][0] += gap
+        p["die"]["outline_um"][0] += gap
+    return m
+
+
+def _street_errs(mut):
+    R, _ = g0(mut)
+    return [(i["check"], i["msg"]) for i in R.errors() if i["check"] in ("stations", "street")]
+
+
+def test_street_split_street_too_long_is_red_and_slot_stays_green():
+    """a 600-um street before pm1.fx: 3 stations inside 864 um are 288 um apart (green); the street hop 600 um > 405 is
+    its own 'street' ERROR. The old check charged street + slot (1464 um / 3 = 488 um) to the slot's 'stations'."""
+    assert _street_errs(None) == []
+    e = _street_errs(_street(600.0))
+    assert [c for c, _ in e] == ["street"], e
+    assert "lane x" in e[0][1] and "pm1.fx" in e[0][1] and "600 um > reach 405" in e[0][1] and "pa" in e[0][1]
+    # a street within reach (400 um) is clean on both checks
+    assert _street_errs(_street(400.0)) == []
+
+
+def test_street_split_slot_fault_alone_and_both_faults():
+    """the slot fault (stations 288 um apart > a 250-um ft_station_max_um) and the street fault (600 um before pm1.fx) are
+    separate errors: each alone gives its own, together both stay (neither hides the other)."""
+    def slot(p):
+        p["budgets"]["ft_station_max_um"] = 250.0
+
+    def both(p):
+        slot(p)
+        _street(600.0)(p)
+    only_slot = [(c, m) for c, m in _street_errs(slot)]
+    assert only_slot and all(c == "stations" and "route inside the partition / 3 stations = 288" in m for c, m in only_slot), only_slot
+    e = _street_errs(both)
+    assert {c for c, _ in e} == {"stations", "street"}, e
+    assert len([1 for c, m in e if c == "street"]) == 1 and len([1 for c, m in e if c == "stations"]) == len(only_slot), e
