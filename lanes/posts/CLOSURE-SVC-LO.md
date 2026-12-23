@@ -883,3 +883,4 @@
   < M-T2b chain=4 stage=grt 2026-12-2 grt=10 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=11 fails=0
+- 2026-12-23 03:03 PST t1/t2/t5 KITS STARTED on epyc7 [CLOSURE-SVC-LO] 11:03Z: binds copied from intel2 to the same absolute paths on epyc7 (plan sha + 345 files + bytes equal), kit stages running: svc_lo_dsdv_svc_rs__t1 arm_M-T1p (plan_m11_t1w2, 95.04 gap + ring box, since 10:50Z), svc_lo_dsdv_svc_rs__t5 arm_M-T5p (plan_m11, 10:55Z), svc_lo_dsdv_svc_rs__t2 arm_M-T2w (plan_m11_t2w efa2c3bacb61, 11:02Z). Each carries the temporary marker only until generation; freeze watchers armed, I will send COUNT-AUDIT host/path/sha at each freeze. arm_M-T1x bind (plan_m11_t1x) and the two G0 runs (t1x vs plan_m11 baseline) still running on intel2. arm_M-T4g resumed 10:40Z (row 98fe5f8c).
