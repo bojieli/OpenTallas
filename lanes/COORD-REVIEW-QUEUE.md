@@ -100634,3 +100634,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:24 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 21:24 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l0__cl086d85ba signed but not counted for 2.9 h: missing gate merged-GDS DRC (retired record sle_su_l0__cl086d85ba: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-22 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 1.9G; epyc14 99% 74G; epyc9 97% 245G; epyc10 96% 348G; epyc7 97% 240G; intel3100% 0;
+- 2026-12-22 21:25 PST URGENT: epyc8 scratch2 below 40 GB free
+# UNIT-FAIL 2026-12-22 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
