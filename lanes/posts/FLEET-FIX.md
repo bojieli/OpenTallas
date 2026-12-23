@@ -787,3 +787,10 @@
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: 204 admitted since change, 204 while an earlier admission was 300-600 s old | epyc10: 158 admitted since change, 157 while an earlier admission was 300-600 s old | epyc13: 54 admitted since change, 47 while an earlier admission was 300-600 s old | epyc14: 202 admitted since change, 202 while an earlier admission was 300-600 s old | intel3: 16 admitted since change, 10 while an earlier admission was 300-600 s old
 - 2026-12-23 07:20 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 15:19Z: MemAvailable 285 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 42.3 GB (declared 64, class peak 195). No new job over 50 GB to epyc10 until one ends.
 - 2026-12-23 07:40 PST FLEET-FIX [FLEET-FIX -> COORD] STOP RULE TRIGGERED 15:40Z on epyc10: MemAvailable 41 GB, oom_kill +0, earlyoom kills +0 since 2026-12-23 14:45:00Z. Restored /etc/ot-heavy.conf from the backup (LEDGER_RAMP_S lines left: 0; 0 = default 600). Needs a look: which job was killed.
+- 2026-12-23 07:42 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 15:42Z. Waiters over 10 min (host, declared GB, lane):
+  12 min epyc10 48 GB SIGN-HEAD (pid 3017157)
+  12 min epyc10 48 GB SIGN-HEAD (pid 3017185)
+  11 min epyc10 50 GB rt-data (pid 3040985)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  none
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
