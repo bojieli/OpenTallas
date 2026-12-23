@@ -100397,3 +100397,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:20 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797999596 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 20:20 PST epyc13 canary 256 MB dsync: 8.447620724 s
 - 2026-12-22 20:20 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 20:21 PST URGENT: epyc8 scratch2 below 40 GB free
