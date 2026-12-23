@@ -22,9 +22,9 @@ def tree(root, files, mtime):
         os.utime(p, (mtime, mtime))
 
 
-def copy(src, dst, prev):
+def copy(src, dst, prev, top="tools"):
     link = ["--link-dest", str(prev) + "/"] if prev else []
-    subprocess.run(["rsync", *ots.rsync_mode(prev), "--relative", *link, f"{src}/./tools", f"{dst}/"], check=True)
+    subprocess.run(["rsync", *ots.rsync_mode(prev), "--relative", *link, f"{src}/./{top}", f"{dst}/"], check=True)
 
 
 def test_unchanged_files_are_hard_linked_to_the_previous_snapshot_and_changed_ones_are_not(tmp_path):
@@ -51,7 +51,7 @@ def test_the_old_options_linked_nothing_which_is_the_measured_bug(tmp_path):
 
 
 def test_the_first_copy_on_a_host_is_plain_archive_and_host_sync_uses_rsync_mode():
-    assert ots.rsync_mode(None) == ["-a"] and ots.rsync_mode("abc123abc123") == ["-rlpgoD", "--checksum"]
+    assert ots.rsync_mode(None) == ["-a"] and ots.rsync_mode("abc123abc123") == ["-rlpgoD", "--checksum", "--chmod=Du+w"]
     src = (HERE / "ot-tools-sync").read_text()
     assert 'args = ["rsync", *rsync_mode(prev), "--relative"' in src
 
@@ -65,3 +65,21 @@ def test_snapshots_are_made_read_only_after_the_copy_and_an_existing_snapshot_is
 
 def rsync_doc():
     return ots.rsync_mode.__doc__
+
+
+def test_sealed_read_only_trees_with_a_nested_directory_copy_with_hard_links(tmp_path):
+    """the 12-23 promotion failure: rsync 3.4.1 `-rlpgoD --checksum --link-dest` failed `mkdir <dir>/stack14: Permission denied` on SEALED (a-w) trees with a nested directory (rsync 3.2.8
+    does not show it: this test is red only where rsync is 3.4.x, e.g. the hub); the real trees are sealed, so the fixture is too"""
+    a_src, b_src = tmp_path / "srcA", tmp_path / "srcB"
+    for src, mt in ((a_src, 1_000_000), (b_src, 2_000_000)):
+        tree(src, {"physical/common_flow/x.tcl": "same\n", "physical/common_flow/stack14/s.json": "s\n", "physical/common_flow/y.tcl": "y%d\n" % mt}, mt)
+        subprocess.run(["chmod", "-R", "a-w", str(src)], check=True)
+    a_dst, b_dst = tmp_path / "A", tmp_path / "B"
+    copy(a_src, a_dst, None, "physical/common_flow")
+    subprocess.run(["chmod", "-R", "a-w", str(a_dst)], check=True)
+    copy(b_src, b_dst, a_dst, "physical/common_flow")
+    ino = lambda root, rel: (root / rel).stat().st_ino
+    assert ino(a_dst, "physical/common_flow/stack14/s.json") == ino(b_dst, "physical/common_flow/stack14/s.json")
+    assert (b_dst / "physical/common_flow/y.tcl").read_text() == "y2000000\n"
+    for r in (a_src, b_src, a_dst, b_dst):
+        subprocess.run(["chmod", "-R", "u+w", str(r)], check=True)

@@ -1368,9 +1368,12 @@ def rsync_mode(prev):
     in the new snapshot, and a prune removes a snapshot's own names while the other links stay.  The 11-26 rule (no hard links INTO a sealed tree) stays for everything
     else.  After the copy every file is made read-only for everyone (chmod -R a-w, before the rename), and host_sync refuses an existing snapshot dir without a manifest
     (it never modifies a snapshot in place).
+    --chmod=Du+w (12-23, PROMOTION FAILURE of ec5aa371e195): with --link-dest and no -t, rsync 3.4.1 created a destination directory with the source's read-only mode and then could not make
+    the sub-directory under it (`mkdir .../physical/common_flow/stack14 failed: Permission denied`, rc 23, every smoke host, nothing flipped).  Directories are never linked, so they are
+    written u+w during the copy; the chmod -R a-w before the rename seals them again.  Files keep their modes (a mode change would stop the hard link).
     With a previous snapshot on the host: archive WITHOUT times plus --checksum, so a file with the same bytes and mode is hard-linked to the previous snapshot's inode (the
     sealed trees stay read-only, only the changed files are new bytes); the manifest check after the copy compares hashes, not mtimes.  First cut on a host: plain -a."""
-    return ["-rlpgoD", "--checksum"] if prev else ["-a"]
+    return ["-rlpgoD", "--checksum", "--chmod=Du+w"] if prev else ["-a"]
 
 
 def host_sync(host, name, prev, do_flip=True, smoke_here=False, lock_dir=None, _inner=None, *, only_current=False):
