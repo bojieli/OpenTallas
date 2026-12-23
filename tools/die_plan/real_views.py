@@ -632,9 +632,12 @@ def report(sta_dir, views=None):
 
 
 def plan_die(path, plan):
-    """die name: plan 'die' key, else the physical/die_plan/<die>/ path component."""
-    if isinstance(plan.get("die"), str):
-        return plan["die"]
+    """die name: plan 'die' key (a string, or the {name, label} form of plan_vt2_d), else the physical/die_plan/<die>/ path component."""
+    d = plan.get("die")
+    if isinstance(d, str) and d:
+        return d
+    if isinstance(d, dict) and isinstance(d.get("name"), str) and d["name"]:
+        return d["name"]
     parts = Path(path).resolve().parts
     return parts[parts.index("die_plan") + 1] if "die_plan" in parts[:-1] else None
 
