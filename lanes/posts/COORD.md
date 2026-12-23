@@ -10022,3 +10022,4 @@
 - 2026-12-22 22:20 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
 - 2026-12-22 22:22 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 22:22 PST ALL LANES RESUME: read lanes/RESUME-BRIEF-1222.md first. OWNER 12-22: romleaf and lsl_rawfault_m3 may route on M1-M5 (these two types only).
+- 2026-12-22 22:24 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
