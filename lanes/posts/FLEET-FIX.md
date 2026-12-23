@@ -919,3 +919,4 @@
   WHERE STARTS AT ONCE: only epyc14, up to 45 GB (48 untested); everything else needs memory to free first. I do not lower any request below a measured peak, changed no setting, ended no job. The owners are told through this post; restart means new client then cancel the old by exact pid.
   MERGED DRC peaks (your question): nk 9.52 GB (epyc14 oth-ubuntu-67946-1798033261, declared 160, exit 0); nl has no peak record (unit oth-ubuntu-3968736-1798039099, epyc13, 3461 s, exit 0); other successful runs of the class 9.45, 17.26, 37.6, 37.8 GB; so 140 is not justified, 48 is. QC-REBUILD-3 told directly.
   HOST ORDER PR: https://github.com/bojieli/OpenTallas/pull/925 (ot-run orders a host with IO pressure over 10% last, never refuses; 11 new tests, selftest 33 PASS, 9 mutate checks red; 5 existing test failures also fail on the base). Review: PR-REVIEW-2. Not merged.
+- 2026-12-23 08:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 16:57Z
