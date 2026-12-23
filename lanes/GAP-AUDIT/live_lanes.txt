@@ -1,4 +1,5 @@
 # generated from lanes/LIVE-LANES.tsv (status live or live-with-jobs) before each gap_run; do not edit
+ALL-LANES
 ATTEND
 AUTO-CLOSE
 AUTO-CLOSE2
@@ -94,5 +95,6 @@ SVC-LO-RTL
 TOOLFIX
 TRUTH-RECHECK
 explorer-store-r1
+hub-coord
 kw43-wave-1109n
 rt-data
