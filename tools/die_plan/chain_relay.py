@@ -78,17 +78,24 @@ def refine_chain(origin, stages, end, relay_um, free):
     return out
 
 
-def pad_to(chain, n, end, free, relay_um):
-    """split the last hop (stage before the end) in half until the chain has n stages (new stages: raw None)"""
+def pad_to(chain, n, end, free, relay_um, origin=None):
+    """split the last hop (the hop into the last stage) in half until the chain has n stages (new stages: raw None).
+    A one-stage chain splits origin -> stage; without an origin, or when the hop has no length, it cannot be padded
+    (two relays on one site) and raises ValueError."""
     chain = list(chain)
+    if not chain:
+        raise ValueError("cannot pad a chain with no stages (empty stages list)")
     while len(chain) < n:
-        a = chain[-2][0] if len(chain) > 1 else None
+        a = chain[-2][0] if len(chain) > 1 else (tuple(origin) if origin is not None else None)
         b = chain[-1][0]
         if a is None:
-            p = free(tuple(b))
-        else:
-            d = man(a, b)
-            p = free(tuple(l_point(a, b, d / 2.0)))
+            raise ValueError("cannot pad a one-stage chain without an origin (the new stage would sit on the existing one)")
+        d = man(a, b)
+        if d <= 0:
+            raise ValueError(f"cannot pad: hop {tuple(a)} -> {tuple(b)} has no length (two relays on one site)")
+        p = free(tuple(l_point(a, b, d / 2.0)))
+        if tuple(p) == tuple(b) or tuple(p) == tuple(a):
+            raise ValueError(f"cannot pad: the split site {tuple(p)} equals a neighbouring stage")
         chain.insert(len(chain) - 1, (tuple(p), None))
     return chain
 
@@ -104,11 +111,13 @@ def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of):
     br = new.get("branches") or {}
     chains = {}
     for b in sorted(br):
+        if not br[b].get("stages"):
+            raise ValueError(f"{kind}.{b}: empty stages list")
         st = [(tuple(s["xy_um"]), s.get("raw_reset")) for s in br[b]["stages"]]
         chains[b] = refine_chain(origin, st, ends.get(b), relay_um, free)
     n = max(len(c) for c in chains.values()) if chains else 0
     for b in chains:
-        chains[b] = pad_to(chains[b], n, ends.get(b), free, relay_um)
+        chains[b] = pad_to(chains[b], n, ends.get(b), free, relay_um, origin)
     changed = False
     for b, ch in chains.items():
         old = br[b]["stages"]
@@ -140,7 +149,9 @@ def apply_type(t, tn, origin, ends_by_kind, free, raw_of):
     rep = dict(type=tn, changed=False, keys=[])
     if um is None:
         return rep
-    if not (isinstance(um, (int, float)) and not isinstance(um, bool) and 50.0 <= um <= REACH_UM):
+    if isinstance(um, bool):
+        raise ValueError(f"{tn}: clock.{KEY} must be a number, not a bool")
+    if not (isinstance(um, (int, float)) and 50.0 <= um <= REACH_UM):
         raise ValueError(f"{tn}: clock.{KEY} must be a number in 50..{REACH_UM:g}")
     for key, kind in KEYS:
         cfg = ck.get(key)
@@ -165,18 +176,32 @@ def _ends(si, t):
     return ins, outs
 
 
+def nearest_tap(taps, prefix, xy):
+    """raw reset net of the tap nearest to xy (Manhattan; lowest index on a tie): taps = [(name, x, y)]"""
+    return f"{prefix}{min(range(len(taps)), key=lambda j: (man(xy, taps[j][1:]), j))}"
+
+
+def reader_ends(branches, ins):
+    """{bus: nearest point of the bus ring band to the bus's last stage} of a landing_reader_start branches dict"""
+    return {b: _near_rect(branches[b]["stages"][-1]["xy_um"], ins[b]) for b in branches if b in ins}
+
+
 def _near_rect(p, r):
     return (min(max(p[0], r[0]), r[2]), min(max(p[1], r[1]), r[3]))
 
 
 def run(plan_path, out_path, rx=None, set_um=None, repo=None):
+    if Path(out_path).exists():
+        raise SystemExit(f"{out_path} exists: a plan edit is a NEW file")
     import schema
     import reach_rules as RR
     import reset_tree as RT
-    raw = json.loads(Path(plan_path).read_text())
+    text = Path(plan_path).read_text()
+    raw = json.loads(text)
+    if set_um is None and not any(KEY in (t.get("clock") or {}) for t in raw.get("partition_types", {}).values()):
+        Path(out_path).write_bytes(Path(plan_path).read_bytes())     # no type carries the key: the plan is copied as it is
+        return [], []
     P = schema.Plan(copy.deepcopy(raw), Path(plan_path))
-    if Path(out_path).exists():
-        raise SystemExit(f"{out_path} exists: a plan edit is a NEW file")
     reports, bad = [], []
     for tn in RR.used_types(raw, rx):
         t = raw["partition_types"][tn]
@@ -194,7 +219,7 @@ def run(plan_path, out_path, rx=None, set_um=None, repo=None):
         prefix = RR._raw_prefix(P, t)
 
         def raw_of(xy, taps=taps, prefix=prefix):
-            return f"{prefix}{min(range(len(taps)), key=lambda j: (man(xy, taps[j][1:]), j))}"
+            return nearest_tap(taps, prefix, xy)
 
         def free(p, obs=obs, W=W, H=H):
             return RR._free_in(p, obs, W, H)
@@ -202,13 +227,15 @@ def run(plan_path, out_path, rx=None, set_um=None, repo=None):
         try:
             # reader ends: the ring band, approached from the last stage -> nearest rect point (a point per bus)
             rd = (t["clock"].get("landing_reader_start") or {}).get("branches") or {}
-            ends_r = {b: _near_rect(rd[b]["stages"][-1]["xy_um"], ins[b]) for b in rd if b in ins}
+            ends_r = reader_ends(rd, ins)
             rep = apply_type(t, tn, si["origin"], {"reader": ends_r, "writer": outs}, free, raw_of)
         except ValueError as ex:
             bad.append(dict(type=tn, error=str(ex)))
             continue
         reports.append(rep)
-    Path(out_path).write_text(json.dumps(raw, indent=1, sort_keys=False) + "\n")
+    second = text.split("\n", 2)[1] if text.count("\n") > 1 else ""
+    indent = len(second) - len(second.lstrip(" ")) or None       # the input's own indent (compact input stays compact)
+    Path(out_path).write_text(json.dumps(raw, indent=indent, sort_keys=False) + "\n")
     return reports, bad
 
 

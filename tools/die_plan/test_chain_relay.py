@@ -149,3 +149,76 @@ def test_short_bus_is_padded_to_the_longest_chain():
     assert t["clock"]["landing_reader_start"]["depth"] == counts["c"]
     p = pts(t, "landing_reader_start", "c")
     assert max(man(a, c) for a, c in zip(p, p[1:])) <= 340.0 + 1e-6
+
+
+# ---- PR-REVIEW-4 on #845: guards that were inert
+def test_bool_key_value_is_refused_as_a_bool():
+    t = typ(True)
+    with pytest.raises(ValueError, match="not a bool"):
+        go(t)
+
+
+def test_float_noise_does_not_add_a_stage():
+    # 2 x relay plus 1e-13: the hop is within epsilon of 2 relays, no third relay (without the epsilon one more is added)
+    assert len(CR.insert_points((0.0, 0.0), (680.0000000000001, 0.0), 340.0)) == 1
+
+
+def test_pad_splits_the_last_hop_in_half():
+    ch = [((0.0, 0.0), "r0"), ((100.0, 0.0), "r1")]
+    out = CR.pad_to(ch, 3, None, free, 340.0)
+    assert [c[0] for c in out] == [(0.0, 0.0), (50.0, 0.0), (100.0, 0.0)] and out[1][1] is None
+
+
+def test_pad_of_a_one_stage_chain_splits_origin_to_stage_not_the_same_site():
+    out = CR.pad_to([((200.0, 0.0), "r")], 2, None, free, 340.0, origin=(0.0, 0.0))
+    assert out[0][0] == (100.0, 0.0) and out[1][0] == (200.0, 0.0)
+    with pytest.raises(ValueError):
+        CR.pad_to([((200.0, 0.0), "r")], 2, None, free, 340.0)                # no origin: refuse, never two relays on one xy
+    with pytest.raises(ValueError):
+        CR.pad_to([((200.0, 0.0), "r")], 2, None, free, 340.0, origin=(200.0, 0.0))   # zero-length hop
+
+
+def test_empty_stages_list_is_refused_with_a_message():
+    t = typ(340.0)
+    t["clock"]["landing_reader_start"]["branches"]["z"] = {"stages": []}
+    with pytest.raises(ValueError, match="empty stages"):
+        go(t)
+    with pytest.raises(ValueError, match="no stages"):
+        CR.pad_to([], 2, None, free, 340.0)
+
+
+def test_nearest_tap_and_tie_break():
+    taps = [("a", 0.0, 0.0), ("b", 100.0, 0.0), ("c", 300.0, 0.0)]
+    assert CR.nearest_tap(taps, "rr_t", (90.0, 5.0)) == "rr_t1"
+    assert CR.nearest_tap(taps, "rr_t", (290.0, 0.0)) == "rr_t2"
+    assert CR.nearest_tap(taps, "rr_t", (50.0, 0.0)) == "rr_t0"          # tie a / b: lowest index
+
+
+def test_reader_ends_are_the_nearest_ring_band_points_and_reach_the_rewrite():
+    br = {"a": {"stages": [{"xy_um": [100.0, 100.0], "raw_reset": "r"}]}, "n": {"stages": [{"xy_um": [1.0, 1.0], "raw_reset": "r"}]}}
+    ends = CR.reader_ends(br, {"a": [300.0, 90.0, 400.0, 110.0]})
+    assert ends == {"a": (300.0, 100.0)}                                   # bus without a band: no end
+    t = {"clock": {CR.KEY: 340.0, "landing_reader_start": {"depth": 1, "branches": {"a": br["a"]}}}}
+    calls = []
+    CR.apply_type(t, "tt", None, {"reader": ends}, lambda p: (calls.append(p), tuple(p))[1], raw_of)
+    assert len(t["clock"]["landing_reader_start"]["branches"]["a"]["stages"]) == 1       # 200 um end hop: no stage needed
+    far = {"a": (900.0, 100.0)}
+    CR.apply_type(t, "tt", None, {"reader": far}, lambda p: (calls.append(p), tuple(p))[1], raw_of)
+    assert len(t["clock"]["landing_reader_start"]["branches"]["a"]["stages"]) == 3
+    assert len(calls) == 2                                                  # free() ran on every inserted end-hop site
+
+
+def test_out_plan_must_not_exist_and_is_not_touched(tmp_path):
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text("{}")
+    out.write_text("keep")
+    with pytest.raises(SystemExit):
+        CR.run(str(src), str(out))
+    assert out.read_text() == "keep"
+
+
+def test_plan_without_the_key_is_copied_byte_for_byte(tmp_path):
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_bytes(b'{"partition_types":{"t":{"clock":{}}},   "x":1}')
+    reports, bad = CR.run(str(src), str(out))
+    assert out.read_bytes() == src.read_bytes() and reports == [] and bad == []
