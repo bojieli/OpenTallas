@@ -519,6 +519,7 @@ class Verification:
                         for key in ("ready", "fault"):
                             self.equal_input(c, key + "_i", [self.output(prev, key + "_o")])
                     prev = path
+        self._observer_relay()
         actual={c.path for c in self.F.cells if c.module in ('ot_dp_clk_landing','ot_dp_landing_collect','ot_dp_clk_landing_ca','ot_dp_landing_face',
                                                              'ot_dp_landing_origin','ot_dp_landing_root','ot_dp_landing_relay',
                                                              'ot_dp_clk_landing_cas','ot_dp_landing_origin_s','ot_dp_landing_origin_s_regional',
@@ -892,6 +893,19 @@ class Verification:
                         self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(ident(q)+f'.u_cland_rstart_rx_p{i}','q')
                     self.equal_input(rx,'d',[rxd])
 
+    def _observer_relay(self):
+        """ROW-18: a sidecar observer row with ready_relay prices exactly one ot_dp_landing_face on the observer part's clock
+        whose D is the registered monitor root ready (the AND operand is checked in observer_input)."""
+        import clock_landings as CL
+        obs=(self.collector or {}).get('observer') if isinstance(getattr(self,'collector',None),dict) else None
+        if not obs:return
+        try:relay=CL.observer_relay(obs)
+        except CL.LandingError as e:self.fail(str(e));return
+        if not relay:return
+        rpath=ident(obs['part'])+'.'+relay['name'];rc=self.instance(rpath,'ot_dp_landing_face')
+        if not rc:return
+        self.clock(rc,obs['part']);self.equal_input(rc,'d',[self.output(self.root_collect[obs['part']],'ready_o')])
+
     def observer_input(self,c,port,bit):
         """Return original input net only after the exact live gate is proved."""
         obs=self.collector['observer'];root=self.root_collect[obs['part']]
@@ -908,6 +922,17 @@ class Verification:
         a=gate.ports.get('A',[]);b=gate.ports.get('B',[])
         if len(a)!=1 or len(b)!=1:self.fail('observer gate operand width');return None
         monitor=self.output(root,outport)
+        import clock_landings as CL
+        try:relay=CL.observer_relay(obs) if port==obs['ready_port'] else None
+        except CL.LandingError as e:self.fail(str(e));return None
+        if relay:
+            # ROW-18 ready relay: the AND operand must be the q of ONE reset-less ot_dp_landing_face on the observer part's
+            # clock whose D is exactly the registered monitor root ready (+1 status cycle, 0 data cycles)
+            rpath=ident(obs['part'])+'.'+relay['name']   # instance, clock and D are proved in _check_all (_observer_relay)
+            want=self.output(rpath,'q')
+            if self.term(a[0])==want:return b[0]
+            if self.term(b[0])==want:return a[0]
+            self.fail('observer '+port+': ready relay q absent from the exact AND');return None
         if self.term(a[0])==monitor:return b[0]
         if self.term(b[0])==monitor:return a[0]
         self.fail('observer '+port+': actual registered monitor root absent');return None
