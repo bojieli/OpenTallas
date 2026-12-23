@@ -1116,3 +1116,31 @@ def test_street_split_slot_fault_alone_and_both_faults():
     e = _street_errs(both)
     assert {c for c, _ in e} == {"stations", "street"}, e
     assert len([1 for c, m in e if c == "street"]) == 1 and len([1 for c, m in e if c == "stations"]) == len(only_slot), e
+
+
+def _street_items(mut, env):
+    import os
+    old = {k: os.environ.get(k) for k in ("OT_STAGE", "OT_STAGE1_STRICT")}
+    for k in old:
+        os.environ.pop(k, None)
+    os.environ.update(env)
+    try:
+        R, _ = g0(mut)
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+    return [i for i in R.items if i["check"] == "street"]
+
+
+def test_street_hop_is_a_warning_at_exactly_stage_1_and_an_error_elsewhere():
+    """COORD 12-23: OT_STAGE=1 -> WARN (hop line kept + count line); unset / 2 / 3 / strict keep the ERROR"""
+    w = _street_items(_street(600.0), {"OT_STAGE": "1"})
+    assert [i["level"] for i in w] == ["WARN", "WARN"], w
+    assert "600 um > reach 405" in w[0]["msg"] and "STREET-HOP STAGE1-ADVISORY: 1 street hop" in w[1]["msg"]
+    for env in ({}, {"OT_STAGE": ""}, {"OT_STAGE": "x"}, {"OT_STAGE": "2"}, {"OT_STAGE": "3"},
+                {"OT_STAGE": "1", "OT_STAGE1_STRICT": "1"}, {"OT_STAGE": "1", "OT_STAGE1_STRICT": "STREET_HOP"}):
+        e = _street_items(_street(600.0), env)
+        assert [i["level"] for i in e] == ["ERROR"], (env, e)
+    assert _street_items(_street(400.0), {"OT_STAGE": "1"}) == []
