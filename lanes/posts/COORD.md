@@ -9861,3 +9861,4 @@
 - 2026-12-22 17:29 PST FLEET load table: 2026-12-23T01:29:11Z | intel2 9.02/112 949GB MemAvailable, disk 93% used | epyc7 27.33/96 396GB MemAvailable, disk 97% used | epyc8 120.24/96 380GB MemAvailable, disk 100% used | epyc9 63.94/96 507GB MemAvailable, disk 97% used | epyc10 52.37/96 652GB MemAvailable, disk 98% used | epyc13 180.06/96 160GB MemAvailable, disk 100% used | epyc14 43.44/96 720GB MemAvailable, disk 99% used | intel3 24.82/112 744GB MemAvailable, disk 100% used
 - 2026-12-22 17:30 PST FLEET epyc8 disk 17:30 PST: 100% used, 35 GB free (posted on change only: bucket or >=15 GB step; last 53 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-22 17:30 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
+- 2026-12-22 17:32 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 2 GB (< 60). Biggest writers (10 s): none above 1 MB/s
