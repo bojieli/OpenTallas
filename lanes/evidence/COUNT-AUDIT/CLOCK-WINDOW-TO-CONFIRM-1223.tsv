@@ -1,0 +1,11 @@
+unit	max_clock_latency_change_ps	source_table	tally_stage1	tally_signed	counted_sha12	status
+slw_hc2__cla3497502__cl16607c7a	196.0	both tables	yes	yes	f67c843ceb34	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_hc1__cl7d360508__pv77c16c8a	175.5	plan vs record	yes	yes	bc7e4f157c58	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_hc1__cl22c1ff36__pve230954c	160.5	plan vs record	yes	yes	dfee48886383	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+slw_st_a_v2__clf4365a62	73.8	plan vs record	yes	no	ee9bc57c97b7	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_st_b_v1__pv0e7b1dcc	71.6	both tables	yes	yes	341a621d6cba	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+slw_hc0__cl1bc59e1c	64.8	plan vs record	yes	yes	b935e416eb9d	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	61.2	plan vs record	yes	yes	5dea9380ad5f	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+slw_fe_v1__cl95cd1d0c	57.2	plan vs record	yes	yes	1b25be8d6c8a	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_fe_v1__cl8210183c	54.2	both tables	yes	yes	5d973208ec9e	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
+sle_st_b_v1__pvc5a85fd4__pv38472fb8	52.1	plan vs record	yes	yes	1bdf50fc52fc	clock window to be confirmed at die level (COORD 12-23 interim rule); deciding run uses the counted record 6_final.sdc, plan-table run kept beside it
