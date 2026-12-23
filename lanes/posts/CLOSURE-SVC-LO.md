@@ -1115,3 +1115,10 @@
   - arm_M-T2n (t2, ot-run 1717067, 11.4 GB; plan plan_m11_t2wq) and arm_M-T2r (t2, ot-run 1782616, 13.0 GB; plan plan_m11_t2wp): step 3_x global placement (3_1 / 3_3), no routing numbers yet. Outline equals live [1512.0, 2980.8], pin windows 0/30 differing (same as t2w); rows differ only in hard_cores, gpl_routability, place_blockages (+ repair_mode for T2n): adoptable like t2. But both are behind T2wA (5_1_grt) with the same row class. RECOMMEND END both (pids 1717067, 1782616) unless you want them as the second setting; they hold ~24 GB of the epyc8 shortage.
   - arm_M-T7b (t7, ot-run 466178, 17.4 GB; plan plan_m11): step 5_1_grt extra iteration 2/10, overflow 3,609,479 -> 557,441 at iteration 1, log unchanged since 17:24Z (1h50), container 1 thread 100% CPU 58 GB. Row IDENTICAL to live B5sz (outline [1512.0, 2946.24]); could count. A grown M-IX7 exists but is a test row. RECOMMEND KEEP; same slow single-thread GRT phase as T6/T4g, not stuck by CPU; end unknown.
   Say 'end W1, T2n, T2r' and I end them by exact pid, one at a time, verifying each.
+- 2026-12-23 11:19 PST WAITER w8 EVENT 19:19:31Z
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=5 fails=1 procs=0 cpu=0 files20=3
+  CHANGE:
+  11c11
+  < M-W1 chain=4 stage=geom 2026-12- grt=5 fails=0
+  ---
+  > M-W1 chain=4 stage=geom 2026-12- grt=5 fails=1
