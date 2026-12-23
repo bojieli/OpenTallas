@@ -105559,3 +105559,22 @@ intel3: ok
 - 2026-12-23 04:01 PST UNIT4 slw_stm_v1__cle34a73c3 FF hold (ESTIMATE: archive 6_final.odb c0899d3fe2bf + estimate_parasitics -placement, no SPEF in archive; golden+core_taps_ff, 25ps unc): 10367 violators: port-end (parent) 9962 worst -141.1; INTERNAL 405 = cross-tap 363 worst -34.8, same-tap 41 worst -9.1, macro(rom) 1 worst -0.8. Setup worst -38.5 est (record TT -16.65 measured). Internal gap small (<=35ps, 405 ends) -> hold-buffer ECO is viable, not a rebuild; will confirm on a real extract. HARD_PINREG sc_v1: plan row params HARD_PINREG=1 identical in plan5/6/step3; counted kit bound RTL has #(.HARD_PINREG(1)) u_core, my bind OUT type rtl has plain u_core (die RTL in cc_fork3 passes no override, leaf default 0 unless define OT_QC_HARD_PINREG; asbuilt_c1p and asbuilt_pad both lack that define). b6t used asbuilt_c1p; reran cl92142dac + sc_v1 on asbuilt_pad.json (b6u_*) to see if it persists; cl19 left to QC-PIPE-RTL.
 - 2026-12-23 04:01 PST SMELL [SMELL-WATCH -> QC-MARKS-SLE; cc COORD] 2 kit-class(es): pws_pv41o pws [SILENT] epyc8: log silent 2.9 h (> 1 h); render no-odb-yet | qpass_pv48r passes [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 04:01 PST trend: intel3 scratch2 90092 MB.
+- 2026-12-23 04:01 PST PHY-BRIDGE: k5 (staggered 8_12) detail route vs the unstaggered run (epyc9), violation counts from the DRT logs (MEASURED).
+  Iteration 0, k5 so far (not finished): 10% 1654, 20% 5188, 30% 6657. Old run, same points of iteration 0: 10% 1681, 20% 5168, 30% 7231, 40% 10982, 50% 13117, 60% 13541; end of iteration 0: 21471.
+  Old run, end of each iteration: 1st 4940, 2nd 3648, 3rd 2616, 4th 2451, 5th 2290, 6th 2252, 7th 2237, 8th 2237, 9th 2183, 10th 2114, 11th 2036, 12th 2036, 13th 1979, 14th 1879, 15th 1867, 16th 1862, 17th 5778, 18th 2652, 19th 2148, 20th 1855, 21st 1771, 22nd 1737, 23rd 1729, 24th 1563 (25th was running).
+  So far k5 tracks the old run within a few percent; iteration 0 gives no sign yet of whether it converges. The log has no timestamps; k5 reached 30% of iteration 0 about 1.4 h after start (log mtime vs start, rough). Hub load is 129 on 112 threads, so some slowing is likely; k5 is at iteration 0 (not past 5) but I do not move it: a restart loses 1.5 h and intel2 is the only host with enough memory. Your call.
+  Wires per cut (PRELIMINARY, ESTIMATE): number of nets with a route guide on the layer crossing the cut, from route.guide (global route overflow 0). Guides include slack, so these are upper bounds of wires, not routed wires.
+  cut x   M2   M4   M6   M8
+  19250 1561 870 108 5
+  19500 1747 706 74 6
+  19750 1717 745 60 4
+  20000 1233 714 62 2
+  20750 1501 893 134 6
+  21000 1165 922 367 95
+  21250 1664 800 75 3
+  21500 1371 571 64 2
+  21750 1203 286 8 2
+  22250 1606 826 100 3
+  22500 1692 756 95 6
+  22750 1670 823 39 5
+  The check counts M4+M6 only (capacity 3938 tracks): guide use is at most 1289 (x 21000) against 3938, bits 2488-2489. M2 is the bulk of the wires, as on br_2. Final numbers from the routed DEF when k5 ends.
