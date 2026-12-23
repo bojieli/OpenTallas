@@ -78,5 +78,18 @@ class DrainMeasuresTheDirsDisk(unittest.TestCase):
         self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/new"), {})
 
 
+class WiredToTheJobsDir(unittest.TestCase):
+    def test_drain_hosts_and_its_fallback_pass_the_jobs_dir_to_the_probe(self):
+        seen = []
+
+        def fake(hosts, d=None):
+            seen.append((tuple(hosts), d))
+            return HD, ({h: (14, 90) for h in hosts} if len(seen) == 1 else {})
+        with mock.patch.object(m, "drain_state", fake), mock.patch.object(m, "dir_has_data", return_value=False):
+            got = m.drain_hosts(["epyc14"], S3 + "/claude/L/job", None, fallback=lambda: ["intel3"])
+        self.assertEqual(got, ["intel3"])
+        self.assertEqual(seen, [(("epyc14",), S3 + "/claude/L/job"), (("intel3",), S3 + "/claude/L/job")])
+
+
 if __name__ == "__main__":
     unittest.main()
