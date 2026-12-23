@@ -801,7 +801,7 @@ def plan_start_pins(plan_path, parts, tools_dir=None):
     return out
 
 
-def load_start_solved(path, plan_path, kit_dir=None, pins_of=plan_start_pins):
+def load_start_solved(path, plan_path, kit_dir=None, pins_of=plan_start_pins, kit_record=None):
     """--start-solved FILE --start-solved-kit KITDIR (ot_start_solved/1, written from HEAD-START-SOLVE's solved stages): {schema, plan_sha256, stages_sha256,
     parts: {"<dst part>": [{"from": [x, y], "to": [x, y]}, ... the solved root-to-part legs]}} in die um (keyed by the destination part: the solved tree
     is rebuilt, so its stages are not the plan's start nodes).  The two files only vouch for each other, so the stages are NOT taken from beside the file:
@@ -831,6 +831,12 @@ def load_start_solved(path, plan_path, kit_dir=None, pins_of=plan_start_pins):
     rec = kit.get("die_cells_file") if isinstance(kit, dict) else None
     if not isinstance(rec, dict) or not rec.get("sha256") or not rec.get("name"):
         raise ValueError(f"--start-solved-kit {kit_dir}: kit.json records no die_cells_file sha256 (the build did not record the placed stages): NOT_PROVEN")
+    if not kit_record:
+        raise ValueError("--start-solved needs --start-solved-kit-record (the write-once record the build job wrote outside the kit dir; kit_record.py): NOT_PROVEN")
+    import kit_record as KR
+    bad = KR.check(kit_dir, kit_record)
+    if bad:
+        raise ValueError("--start-solved-kit-record: " + "; ".join(bad) + ": NOT_PROVEN")
     if kit.get("plan_sha256") != plan_sha:
         raise ValueError(f"--start-solved-kit {kit_dir}: the kit was built from plan {str(kit.get('plan_sha256'))[:12]}, --sta-plan is {plan_sha[:12]}")
     stages_path = Path(kit_dir) / rec["name"]
@@ -858,7 +864,8 @@ def load_start_solved(path, plan_path, kit_dir=None, pins_of=plan_start_pins):
     if problems:
         raise ValueError(f"--start-solved {path}: {len(problems)} parts do not match the built stages / plan (e.g. {problems[:3]})")
     return dict(parts=derived, path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=rec["sha256"],
-                stages_path=str(stages_path), stages_recorded_by_build=True, kit_dir=str(kit_dir), stages_verified_parts=len(d["parts"]))
+                stages_path=str(stages_path), stages_recorded_by_build=True, kit_dir=str(kit_dir), stages_verified_parts=len(d["parts"]),
+                kit_record=str(kit_record), kit_record_sha256=hashlib.sha256(Path(kit_record).read_bytes()).hexdigest())
 
 
 def clock_start_edges(rows, ctx, T=833.0, ap=833.0 / 8, sync_ap=26.5, start_skew=(0.0, 0.0), skew_clean=False,
@@ -1526,6 +1533,9 @@ def add_start_tree_args(ap):
                          "a part that is not listed keeps the pre-solve geometry (and its reach failure)")
     ap.add_argument("--start-solved-kit", metavar="KITDIR",
                     help="the built kit whose kit.json recorded the placed stages (die_cells_file sha256; the kit's copy is re-hashed); the --start-solved legs are only believed against them")
+    ap.add_argument("--start-solved-kit-record", metavar="RECORD",
+                    help="the write-once record (kit_record.py write) the build job wrote OUTSIDE the kit dir: the kit's kit.json sha, plan sha and die_cells sha must equal it. "
+                         "Limit: a record directory the same hand can write proves nothing")
     ap.add_argument("--start-leaf-origins", action="store_true", help="opt-in: each data START origin is a leaf of the virtual clock-node tree; needed for nested physical clock groups")
     ap.add_argument("--start-lift", action="store_true",
                     help="--start-tree clock (opt-in, HBM-CLKLOC-7): an unclean START into a region with no capture-side "
@@ -1569,7 +1579,7 @@ def check_start_tree_args(a, err):
             err("--start-max-hop-um needs --start-tree clock")
         if getattr(a, "start_data_delay", None):
             err("--start-data-delay needs --start-tree clock")
-        if getattr(a, "start_solved", None) or getattr(a, "start_solved_kit", None):
+        if getattr(a, "start_solved", None) or getattr(a, "start_solved_kit", None) or getattr(a, "start_solved_kit_record", None):
             err("--start-solved needs --start-tree clock")
         return
     if not (a.sta_proof and a.sta_plan):
@@ -1581,6 +1591,8 @@ def check_start_tree_args(a, err):
         err("--start-solved needs --start-max-hop-um (the reach it re-measures)")
     if bool(getattr(a, "start_solved", None)) != bool(getattr(a, "start_solved_kit", None)):
         err("--start-solved and --start-solved-kit go together (the legs are only believed against the stages the build recorded)")
+    if bool(getattr(a, "start_solved", None)) != bool(getattr(a, "start_solved_kit_record", None)):
+        err("--start-solved and --start-solved-kit-record go together (the kit itself is only believed against the record the build job wrote outside it)")
     if a.tree_parent:
         err("--start-tree clock and --tree-parent exclude each other (the clock tree fixes every start edge)")
 
@@ -1619,7 +1631,7 @@ def start_tree_from_args(a, rows, err):
                                           load_start_data_delay(a.start_data_delay)
                                           if getattr(a, "start_data_delay", None) else None,
                                           getattr(a, "start_lift", False),
-                                          load_start_solved(a.start_solved, a.sta_plan, a.start_solved_kit) if getattr(a, "start_solved", None) else None)
+                                          load_start_solved(a.start_solved, a.sta_plan, a.start_solved_kit, kit_record=getattr(a, "start_solved_kit_record", None)) if getattr(a, "start_solved", None) else None)
     if native is not None:
         info["native_origin_clocks"] = native
     return edges, root, info
