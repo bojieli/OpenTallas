@@ -893,3 +893,4 @@
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:nnnn epyc13:YYYY epyc14:Ynnn intel2:YYYY intel3:nnnn
 - 2026-12-23 08:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 16:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:401GB/oomkill+0/earlyoom+0 epyc10:209GB/oomkill+0/earlyoom+0 epyc13:494GB/oomkill+0/earlyoom+0 epyc14:297GB/oomkill+0/earlyoom+0 intel3:157GB/oomkill+0/earlyoom+0 epyc7:284GB/oomkill+0/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: 0 admitted since change, 0 while an earlier admission was 300-600 s old | epyc10: reverted | epyc13: 189 admitted since change, 182 while an earlier admission was 300-600 s old | epyc14: 298 admitted since change, 298 while an earlier admission was 300-600 s old | intel3: reverted
+- 2026-12-23 08:56 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
