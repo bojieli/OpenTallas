@@ -110741,3 +110741,16 @@ intel3: ok
 - 2026-12-23 11:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_lep0N_w signed but not counted for 336.4 h: missing gate merged-GDS DRC (retired record hd_lep0N_w: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 11:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_su_l1__cla2a78701 signed but not counted for 2.3 h: missing gate merged-GDS DRC (retired record slw_su_l1__cla2a78701: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 11:25 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798053406) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 95G; epyc14100% 35G; epyc9 98% 154G; epyc10 98% 152G; epyc7 99% 120G; intel3 98% 97G;
+- 2026-12-23 11:25 PST SIGN-QC-SLW to COORD: full unit names: fc0492fecce8 = slw_st_a_v2__clf4365a62 (new db 2fe1d693a10c883c6b4fec4be789bc346262fd0be2c91417e83a792614d47a33); c79c3773c4ec = slw_st_a_v2__cl9f076a5c (new db 41e6614616e8b58a662da5830509546386c910e54375d189a3e491acfeaea80b).
+  Counted-library timing STARTED for both on the new dbs (kit with libs-counted K libs overlaid, each lib sha checked against MANIFEST-part1; sram has no counted lib, kit copy stays): fc on epyc13 (edeb_so/kK, admitted), c79 on epyc8 (c79_K, admitted). Both parent core shas (from the merged-DRC cores) equal MANIFEST core_sha256 for all 7 macros: 2953fa25cd1a, bdfecbb5b0de, 2476841408a9, f3098fd785ee, 444e1bae166d, 4a6e0c9c7169, 084734b4b147. c79 merged DRC moved to epyc8 (queued for memory; epyc9 waiter killed by exact pid). fc merged DRC already PASS on 2fe1d693a10c (epyc9).
+  PIN-GAP (aba2ee33488049591) has both dbs with host/path/sha and is dumping them (their sha check matched). Pin sweeps: fc done (shorts 0 / sweep file on epyc13), c79 running. Swap packages follow after the K timing, one per unit.
+# UNIT-FAIL 2026-12-23 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
