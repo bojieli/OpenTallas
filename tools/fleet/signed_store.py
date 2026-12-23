@@ -388,8 +388,11 @@ for rel, size in want.items():
         tf.add(rel, arcname=rel, recursive=False)
     elif os.path.isfile(rel + ".zst"):
         pr = subprocess.Popen(["zstd", "-dc", "--", rel + ".zst"], stdout=subprocess.PIPE)
-        ti = tarfile.TarInfo(rel); ti.size = int(size); ti.mode = 0o644; ti.mtime = int(os.path.getmtime(rel + ".zst"))
+        st = os.stat(rel + ".zst")                           # the .zst carries the original's mtime and mode (the compress step copies them)
+        ti = tarfile.TarInfo(rel); ti.size = int(size); ti.mode = st.st_mode & 0o7777; ti.mtime = int(st.st_mtime)
         tf.addfile(ti, pr.stdout)
+        if pr.stdout.read(1):                                # the declared size is SMALLER than the real one: stop, do not wait on a writer that blocks on a full pipe
+            pr.kill(); pr.wait(); sys.exit("size mismatch (stored file is longer than declared) " + rel)
         if pr.wait() != 0:
             sys.exit("broken zst " + rel)
     else:

@@ -85,3 +85,75 @@ def test_the_archive_tar_sends_plain_bytes_for_a_stored_zst_and_fails_on_a_broke
     (tmp_path / "d/q_tt.lib.zst").write_bytes(b"junk")
     assert py(SS.ARCHIVE_TAR_PY, want, cwd=tmp_path).returncode != 0
     assert py(SS.ARCHIVE_TAR_PY, json.dumps({"d/none": 1}).encode(), cwd=tmp_path).returncode != 0
+
+
+def test_the_switch_is_off_by_default():
+    assert SI.LIB_ZST is False
+
+
+def _local_archive(monkeypatch, tool_text):
+    import tempfile
+    tool = Path(tempfile.mkdtemp()) / "ot-autoclean.py"
+    tool.write_text(tool_text)
+    monkeypatch.setattr(SI, "HOST_TOOL", str(tool))
+    monkeypatch.setattr(SI, "AGI", ["archive-shell"])
+    monkeypatch.setattr(SI, "run", lambda cmd, inp=None, timeout=3600: subprocess.run(["sh", "-c", cmd[-1]], input=inp, capture_output=True, text=True))
+
+
+def test_the_archives_old_tool_copy_keeps_the_libs_plain(tmp_path, monkeypatch):
+    _local_archive(monkeypatch, "def hash_main(a): pass\n")                      # no zst_plain: its `hash` would call a stored .zst absent and stream the mirror again
+    (tmp_path / "n_tt.lib").write_bytes(BODY)
+    msg = SI.compress_new_libs(str(tmp_path), {"n_tt.lib": [len(BODY), sha(BODY)]}, ["n_tt.lib"], [])
+    assert "stay plain" in msg and (tmp_path / "n_tt.lib").is_file() and not (tmp_path / "n_tt.lib.zst").exists()
+
+
+def test_compress_step_takes_new_and_stale_replaced_libs_only(tmp_path, monkeypatch):
+    _local_archive(monkeypatch, "def zst_plain(p): pass\n")
+    for n in ("new_tt.lib", "stale_tt.lib", "old_tt.lib", "unverified_tt.lib", "x.log"):
+        (tmp_path / n).write_bytes(BODY)
+    good = {n: [len(BODY), sha(BODY)] for n in ("new_tt.lib", "stale_tt.lib", "old_tt.lib", "x.log")}      # unverified_tt.lib is not in good (hash differed)
+    msg = SI.compress_new_libs(str(tmp_path), good, ["new_tt.lib", "unverified_tt.lib", "x.log"], ["stale_tt.lib"])
+    assert msg.endswith("2 of 2"), msg
+    assert (tmp_path / "new_tt.lib.zst").is_file() and (tmp_path / "stale_tt.lib.zst").is_file()
+    for n in ("old_tt.lib", "unverified_tt.lib", "x.log"):                       # not written by this pass / not verified / not a lib: untouched
+        assert (tmp_path / n).is_file() and not (tmp_path / (n + ".zst")).exists()
+
+
+def test_a_symlinked_lib_is_never_compressed_or_removed(tmp_path):
+    (tmp_path / "real.lib").write_bytes(BODY)
+    (tmp_path / "l_tt.lib").symlink_to(tmp_path / "real.lib")
+    r = py(SI.ZST_LIBS_PY, json.dumps({"l_tt.lib": sha(BODY)}).encode(), str(tmp_path))
+    assert r.stdout.strip() == b"0 of 1" and (tmp_path / "l_tt.lib").is_symlink() and (tmp_path / "real.lib").is_file() and not (tmp_path / "l_tt.lib.zst").exists()
+
+
+def test_the_zst_keeps_the_originals_mtime_and_mode_and_the_tar_sends_them(tmp_path):
+    import os
+    p = tmp_path / "m_tt.lib"; p.write_bytes(BODY); os.chmod(p, 0o640); os.utime(p, (1_000_000_000, 1_000_000_000))
+    py(SI.ZST_LIBS_PY, json.dumps({"m_tt.lib": sha(BODY)}).encode(), str(tmp_path))
+    z = tmp_path / "m_tt.lib.zst"
+    assert (z.stat().st_mode & 0o7777, int(z.stat().st_mtime)) == (0o640, 1_000_000_000)
+    r = py(SS.ARCHIVE_TAR_PY, json.dumps({"m_tt.lib": len(BODY)}).encode(), cwd=tmp_path)
+    m = tarfile.open(fileobj=io.BytesIO(r.stdout)).getmembers()[0]
+    assert (m.mode, m.mtime) == (0o640, 1_000_000_000)
+
+
+def test_a_declared_size_smaller_than_the_real_one_ends_the_tar_with_an_error_not_a_hang(tmp_path):
+    (tmp_path / "s_tt.lib.zst").write_bytes(zst(BODY))
+    r = subprocess.run([sys.executable, "-I", "-c", SS.ARCHIVE_TAR_PY], input=json.dumps({"s_tt.lib": len(BODY) - 100}).encode(), capture_output=True, cwd=tmp_path, timeout=30)
+    assert r.returncode != 0 and b"size mismatch" in r.stderr
+    r = subprocess.run([sys.executable, "-I", "-c", SS.ARCHIVE_TAR_PY], input=json.dumps({"s_tt.lib": len(BODY) + 100}).encode(), capture_output=True, cwd=tmp_path, timeout=30)
+    assert r.returncode != 0                                                    # declared LARGER: tarfile reports the short data
+
+
+def test_next_pass_cleans_only_its_own_leftovers(tmp_path):
+    (tmp_path / "t_tt.lib").write_bytes(BODY)                                   # a pass of ours crashed after the rename, before the unlink: plain + .zst of equal bytes
+    (tmp_path / "t_tt.lib.zst").write_bytes(zst(BODY))
+    (tmp_path / "u_tt.lib").write_bytes(BODY)                                   # plain + a .zst of OTHER bytes: both kept
+    (tmp_path / "u_tt.lib.zst").write_bytes(zst(BODY + b"x"))
+    (tmp_path / "v_tt.lib.zst.tmp").write_bytes(b"half written")                # our own temp name: removed
+    (tmp_path / "foreign.tmp").write_bytes(b"not ours")                         # anything else: never touched
+    (tmp_path / "w_tt.lib").write_bytes(BODY)
+    py(SI.ZST_LIBS_PY, json.dumps({"w_tt.lib": sha(BODY)}).encode(), str(tmp_path))
+    assert not (tmp_path / "t_tt.lib").exists() and (tmp_path / "t_tt.lib.zst").is_file()
+    assert (tmp_path / "u_tt.lib").is_file() and (tmp_path / "u_tt.lib.zst").is_file()
+    assert not (tmp_path / "v_tt.lib.zst.tmp").exists() and (tmp_path / "foreign.tmp").is_file()
