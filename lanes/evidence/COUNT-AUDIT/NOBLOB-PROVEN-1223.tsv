@@ -1,0 +1,36 @@
+die	unit	record12	db12
+HEAD	ot_s81hd_elemA_cv		8b179951550a
+HEAD	ot_s81hd_elemB_cv		ec8e457d9732
+QC	ot_coll_fold_slice	2e2469166b50	182b8bf904a9
+QC	qfd_dv_s5_red2_leaf	1122586a813b	468d77ec169e
+QC	qfd_dv_s5_sc2_leaf	5a101fddc5a8	09dbfae5cdcd
+QC	qfd_dv_s5_sc2_leaf_dn0	3cc7c2b57fdb	637aa27a7f9f
+QC	qfd_dv_s5_sc2_leaf_up0	addfb9342185	974b11c41536
+QC	qfd_dv_s8_tap_bounded		790e3201db00
+QC	qfd_dv_s8x_prog	1756e1285b37	66fba7457844
+QC	qfd_dv_s8x_vmr	dfecc3725a27	4c6148c307af
+QC	sle_cland_w120_s_s3		26712989e610
+QC	sle_cland_w257_e_s6		5175e2cf48c7
+QC	sle_cland_w269_w_s6		b2e5faccabc3
+QC	sle_cland_w2_e_200	d8f3f5253a17	d300246f8720
+QC	sle_cland_w457_s_s9		30dbd2e88292
+QC	sle_cland_w515_n	5bf5637fb962	205980c56fa4
+QC	sle_cland_w515_n_300	12433d50081a	2e19de443f80
+QC	sle_cland_w515_n_301	d14231ba9d55	2a8cf1b9ce6c
+QC	sle_cland_w515_s_200	8f7fc14cb962	c2ab3f6d9990
+QC	sle_cland_w517_n_s10		dfa901519e28
+QC	sle_cland_w517_n_s10_1		d252a0b34577
+QC	sle_cland_w517_s_300	148a9865806f	367a8fa384c3
+QC	sle_cland_w517_s_301	6887937d89db	6b8b334b2fcb
+QC	sle_cland_w537_e_s10		46a425d7916a
+QC	sle_cland_w653_w_s12		607df2b4b8d9
+QC	sle_cland_w765_e_200	c1be12d00c8c	ea34fa385307
+QC	sle_cland_w767_e_200	0b8cb56d95bc	0da2c80b2048
+QC	sle_cland_w94_s_s3		ec9cb20bdffa
+QC	sta_cland_w1081_e_s18		2953fa25cd1a
+QC	sta_cland_w515_s_s10_1		5a3a9d44f130
+QC	sta_cland_w515_s_s10_2		2476841408a9
+QC	sta_cland_w515_s_s10_3		f3098fd785ee
+QC	sta_cland_w537_s_s10		491148c81e96
+QC	sta_cland_w537_s_s10_1		444e1bae166d
+QC	sta_cland_w632_e_s11		4a6e0c9c7169
