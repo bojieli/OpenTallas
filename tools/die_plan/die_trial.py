@@ -7518,6 +7518,27 @@ def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
 check_taps_on_pins.checked = 0
 
 
+def check_region_feed(plan, regions_map, feed, dme_only=None):
+    """DIE-HEAD 12-23 (kit 2f died after 72 min in build_link_fishbone: "regions not in the feed tree: ['host_e']"): the region inputs of
+    --tree-form link_fishbone / link_htree checked up front.  (1) every region of a plan part is a key of feed["parent"] (the feed root is one: its
+    parent is null) -- the SAME condition as build_link_fishbone (set(box) - set(par)), neither stricter nor looser; (2) every plan part has a region
+    in regions_map["part_region"]; (3) every --region-dme-only name is a region of the map.  SystemExit with all problems (5 names shown, all counted).
+    plan = the plan json (["partitions"]); regions_map = the --region-trees json; feed = the --feed json; dme_only = list of names or None."""
+    pr = regions_map["part_region"]
+    parts = [p["name"] for p in plan["partitions"]]
+    par = feed["parent"]
+    no_region = sorted(n for n in parts if n not in pr)
+    miss = sorted(set(pr[n] for n in parts if n in pr) - set(par))     # as build_link_fishbone: regions of plan parts, not the whole map
+    bad_dme = sorted(set(dme_only or ()) - set(pr.values()))
+    msg = []
+    for what, names in (("regions not in the feed tree", miss), ("plan parts without a region", no_region),
+                        ("--region-dme-only names that are not regions", bad_dme)):
+        if names:
+            msg.append(f"{what}: {names[:5]}" + (f" (+{len(names) - 5} more, {len(names)} in all)" if len(names) > 5 else f" ({len(names)})"))
+    if msg:
+        raise SystemExit("region/feed check: " + "; ".join(msg))
+
+
 def require_taps_on_pins(P, view_ok, waiver=()):
     """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
     bad = check_taps_on_pins(P, view_ok, waiver)
@@ -7865,6 +7886,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
+    if regions and tree_form in ("link_fishbone", "link_htree") and (tree_opts or {}).get("feed"):   # DIE-HEAD 12-23: stop in the first second, not after 72 min
+        check_region_feed(raw, json.loads(Path(regions).read_text()), json.loads(Path(tree_opts["feed"]).read_text()), region_dme_only)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
