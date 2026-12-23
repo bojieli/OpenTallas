@@ -1,0 +1,12 @@
+--- DIE-BOUND.tsv (live, base sha 56eee3f54ffa)
++++ DIE-BOUND.tsv (dry)
+@@ -94,0 +95 @@
++KV	kv_cland_w525_ns_4e51a	8ac7be0c542833cd36dc499a5496d73d10dcaf688f4ef4917fca61671dc45858	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record caee160d47a0; judged sweep real 0 of 23 (tool 61cc00834b7b); repaired db of record caee160d47a0 (SIGN-KV, SIGNED under SDC-PROVENANCE-WAIVER row 32: TT +160.9 FF +3.3); drc_truth 61cc00834b7b real 0 of 23 markers; pins-only scan 0 shorts, 1119 pin shapes, 0 pin pairs below 40 nm; counted before: 9bcd23e17a40; old pin: KV kv_cland_w525_ns_4e51a counted 9bcd23e17a40
+--- DIE-FIT.tsv (live, base sha 4acc00b6f57b)
++++ DIE-FIT.tsv (dry)
+@@ -890,0 +891 @@
++KV	kv_cland_w525_ns_4e51a	yes	yes	8ac7be0c5428	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record caee160d47a0; dump sha 8ac7be0c5428; 1081 pins, bbox [0.0, 0.0, 85.968, 54.432]; repaired db of record caee160d47a0 (SIGN-KV, SIGNED under SDC-PROVENANCE-WAIVER row 32: TT +160.9 FF +3.3); drc_truth 61cc00834b7b real 0 of 23 markers; pins-only scan 0 shorts, 1119 pin shapes, 0 pin pairs below 40 nm; counted before: 9bcd23e17a40
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha 67cbc1e67fe1)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -812,0 +813 @@
++kv_cland_w525_ns_4e51a	8ac7be0c542833cd36dc499a5496d73d10dcaf688f4ef4917fca61671dc45858	OK	0	23	2026-12-23T02:45:08-08:00	1	64	final	54	-
