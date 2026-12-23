@@ -114016,3 +114016,4 @@ intel3: ok
   15 min | SIGN-QC-SLW | ..opentallas-scratch2/claude/SIGN-QC-SLW/sc_v1/eco | asked epyc10 | declared 46 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 177 - 100 h | admits now: intel3,epyc7
 - 2026-12-23 15:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12659 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
 - OPS-LANE 15:51 PST trend: intel3 scratch2 158390 MB.
+- OPS-LANE 15:51 PST trend: epyc10 scratch2 466783 MB (floor 50 GB), epyc14 scratch2 581067 MB (floor 150 GB).
