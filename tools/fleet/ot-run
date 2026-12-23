@@ -2257,7 +2257,7 @@ def drain_free(row, d=None):
     if row.get("disk_refusal"):
         return 0
     if d:
-        return row.get("scratch_disk_gb", row.get("disk_gb"))
+        return row.get("disk_gb")
     return row.get("disk_gb", row.get("scratch_disk_gb"))
 
 
