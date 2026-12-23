@@ -113447,3 +113447,4 @@ intel3: ok
   - Smallest hold slack at an input end: elemB u_eB/x[68] 24.43 ps; elemA u_eA1/x[80] 51.54 ps.
   - Library shift between PIN-GAP libs and my true-constraint libs: hold arcs -2.7 ps median, max -5.4 ps (TT). Smallest hold slack 24.4 ps is far above that, so the hold judgement with both pairs stands for these ends. The shift is a library-side change at the elemA/elemB macro pins; the parent slew only moves it within the measured spread.
   Raw: epyc14 /srv/opentallas-scratch2/claude/SIGN-HEAD/tileprobe/probe.out. Hand check of he_epc out_data still in the ot-run queue on epyc7 (no output yet). e7 stays alive.
+- 2026-12-23 15:10 PST FLEET epyc8 scratch2 free 217 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
