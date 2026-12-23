@@ -6,7 +6,7 @@ grown_row_report(), for grow.py, grow_kv3 and the gate. CLI:
              (grow.py prints this as GROW-ORIGIN-SHIFT; an unshifted origin puts every face window off by exactly the growth, e.g. t7 604.8 um).
 (b) RELAYS   reset.die_relays: declared parent/site vs the wavefront solve (reset_tree.wf_solve); mismatching names; --fix replaces only those
              entries with reset_tree.plan_die_relays (the SVC-LO-RTL privfix.py rule: a full replacement differs from the base in 15 of 47 entries).
-(c) ANCHORS  clock.reset_tree_anchor: a dry run of the bind's reset_anchor.resolve_plan; every remap and its distance, and every anchor error
+(c) ANCHORS  clock.reset_tree_anchor: a type-scoped dry run of the bind's reset_anchor.resolve; every remap and its distance, and every anchor error
              (anchors recorded in the old frame fail or remap far).
 Not covered: the landing_local_resets copy depth (no definition of the fault is available); the exit code is 1 on any problem."""
 import copy, json, sys, os
@@ -73,16 +73,21 @@ def check_die_relays(raw, fix=False):
     return [f"RELAYS die_relays {n}: replaced by the planned entry" for n in fixed], new
 
 
-def check_reset_anchors(raw, root, max_remap_um=None):
-    import schema, reset_anchor
+def check_reset_anchors(raw, root, tn, max_remap_um=None):
+    """type-scoped dry run of the bind's reset_anchor.resolve for ONE type (building every other type's tree needs their inputs)"""
+    import schema, reset_anchor, reset_tree
     r2 = copy.deepcopy(raw); P = schema.Plan(r2)
-    receipts, errors = reset_anchor.resolve_plan(r2, P, root)
-    out = [f"ANCHOR {e}" for e in errors]
-    for rc in receipts:
-        if rc and rc["remaps"]:
-            mx = max(x["moved_um"] for x in rc["remaps"])
-            if max_remap_um is None or mx > max_remap_um:
-                out.append(f"ANCHOR {rc['type']}: {len(rc['remaps'])} of {rc['anchored']} anchored relays remapped, max {mx:.1f} um (inputs changed: {rc['changed_inputs']})")
+    t = r2["partition_types"][tn]
+    if not (t.get("clock") or {}).get(reset_anchor.KEY): return []
+    try:
+        rc = reset_anchor.resolve(tn, t, reset_tree.for_type(P, tn), root)
+    except (reset_anchor.AnchorError, OSError) as exc:
+        return [f"ANCHOR RESET_ANCHOR {exc}"]
+    out = []
+    if rc and rc["remaps"]:
+        mx = max(x["moved_um"] for x in rc["remaps"])
+        if max_remap_um is None or mx > max_remap_um:
+            out.append(f"ANCHOR {rc['type']}: {len(rc['remaps'])} of {rc['anchored']} anchored relays remapped, max {mx:.1f} um (inputs changed: {rc['changed_inputs']})")
     return out
 
 
@@ -92,7 +97,7 @@ def grown_row_report(base_raw, grown_raw, tn, ax, ay, root=None, relays=True, an
     if relays and not out:                       # relay/anchor checks read the solved geometry: meaningless with an unshifted origin
         out += check_die_relays(grown_raw)[0]
     if anchors and root is not None and not out:
-        out += check_reset_anchors(grown_raw, root)
+        out += check_reset_anchors(grown_raw, root, tn)
     return out
 
 

@@ -70,19 +70,25 @@ class Relays(unittest.TestCase):
 
 
 class Anchors(unittest.TestCase):
-    def run_(self, receipts, errors, limit=None):
-        fake = types.SimpleNamespace(resolve_plan=lambda raw, P, root: (receipts, errors))
-        with mock.patch.dict(sys.modules, {"reset_anchor": fake, "schema": types.SimpleNamespace(Plan=lambda r: object())}):
-            return C.check_reset_anchors({}, "/root", limit)
+    def run_(self, receipt, exc=None, limit=None, anchored=True):
+        class AnchorError(ValueError): pass
+        def resolve(tn, t, tree, root):
+            if exc: raise AnchorError(exc)
+            return receipt
+        fake = types.SimpleNamespace(resolve=resolve, KEY="reset_tree_anchor", AnchorError=AnchorError)
+        raw = {"partition_types": {"T": {"clock": ({"reset_tree_anchor": {"relays": {"r": 1}}} if anchored else {})}}}
+        with mock.patch.dict(sys.modules, {"reset_anchor": fake, "reset_tree": types.SimpleNamespace(for_type=lambda P, tn: {}), "schema": types.SimpleNamespace(Plan=lambda r: object())}):
+            return C.check_reset_anchors(raw, "/root", "T", limit)
 
     def test_errors_and_remaps_are_reported(self):
-        rc = [dict(type="T", anchored=5, remaps=[dict(moved_um=109.0), dict(moved_um=3.0)], changed_inputs=["taps"])]
-        out = self.run_(rc, ["RESET_ANCHOR T: no relay within tol"])
-        self.assertEqual(len(out), 2); self.assertIn("max 109.0 um", out[1]); self.assertIn("RESET_ANCHOR T", out[0])
+        rc = dict(type="T", anchored=5, remaps=[dict(moved_um=109.0), dict(moved_um=3.0)], changed_inputs=["taps"])
+        out = self.run_(rc); self.assertEqual(len(out), 1); self.assertIn("max 109.0 um", out[0])
+        out = self.run_(None, exc="T: no relay within tol"); self.assertEqual(len(out), 1); self.assertIn("RESET_ANCHOR T: no relay", out[0])
 
-    def test_small_remaps_pass_with_a_limit_and_clean_plan_is_clean(self):
-        rc = [dict(type="T", anchored=5, remaps=[dict(moved_um=3.0)], changed_inputs=[])]
-        self.assertEqual(self.run_(rc, [], limit=10.0), []); self.assertEqual(self.run_([None, dict(type="U", anchored=1, remaps=[], changed_inputs=[])], []), [])
+    def test_small_remaps_pass_with_a_limit_and_clean_or_unanchored_type_is_clean(self):
+        rc = dict(type="T", anchored=5, remaps=[dict(moved_um=3.0)], changed_inputs=[])
+        self.assertEqual(self.run_(rc, limit=10.0), []); self.assertEqual(self.run_(dict(type="T", anchored=1, remaps=[], changed_inputs=[])), [])
+        self.assertEqual(self.run_(rc, anchored=False), [])
 
 
 class Report(unittest.TestCase):
