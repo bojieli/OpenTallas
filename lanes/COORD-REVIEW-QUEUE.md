@@ -100499,3 +100499,4 @@ intel3: ot-disk-autoprune.service
 - 20:53 DIE-QC epyc14 scratch2 free 78 GB, falling 31 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-22 20:54 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:55 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:55 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
