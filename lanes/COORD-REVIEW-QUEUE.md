@@ -103286,3 +103286,4 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
   < M-T4g chain=7 stage=src_manifest grt=0 fails=0
   ---
   > M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
+- 2026-12-23 01:03 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 41 GB (< 60). Biggest writers (10 s): none above 1 MB/s
