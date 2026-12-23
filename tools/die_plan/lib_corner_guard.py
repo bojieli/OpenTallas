@@ -61,11 +61,25 @@ def _read(path):
     return head, arcs
 
 
+class AllowanceError(Exception):
+    pass
+
+
 def load_allowances(path=None):
     p = Path(path or ALLOW_FILE)
     if not p.exists():
         return {}
-    d = json.loads(p.read_text())
+    try:
+        d = json.loads(p.read_text())
+        rows = d.get("allow", [])
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise ValueError("'allow' is not a list of rows")
+        for r in rows:
+            if "ff_sha256" in r and not isinstance(r["ff_sha256"], str):
+                raise ValueError("ff_sha256 is not a string")
+    except (OSError, ValueError, AttributeError) as e:
+        raise AllowanceError(f"{p}: {type(e).__name__}: {str(e)[:120]}")
+    d = {"allow": rows}
     return {r["ff_sha256"]: r for r in d.get("allow", []) if r.get("ff_sha256") and r.get("reason") and r.get("measured_gap_ps") is not None}
 
 
@@ -81,7 +95,11 @@ def check(tt_lib, ff_lib, gap_min=GAP_MIN_PS, min_arcs=MIN_ARCS, allow_file=None
     gap = statistics.median(f - t for f, t in zip(af, at))
     if gap > -gap_min:
         sha = hashlib.sha256(Path(ff_lib).read_bytes()).hexdigest()
-        row = load_allowances(allow_file).get(sha)
+        try:
+            row = load_allowances(allow_file).get(sha)
+        except AllowanceError as e:
+            return dict(status="REFUSED", reason=f"allowance file unreadable, no allowance applied ({e}); gap {gap:.1f} ps above -{gap_min:g}",
+                        gap_ps=round(gap, 2), arcs=len(at))
         if row:
             return dict(status="ALLOWED", reason=f"gap {gap:.2f} ps allowed by sha256 {sha[:12]}: {row['reason']}", gap_ps=round(gap, 2), arcs=len(at), allowance=row)
         return dict(status="REFUSED", reason=f"clock-to-output median FF - TT = {gap:.1f} ps (a real FF is about -90 ps; refused above -{gap_min:g})",
