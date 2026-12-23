@@ -5661,6 +5661,7 @@ def cmd_rebind(a):
     why = rebind_route_refusals(route.get("binding"), old)
     if why:
         print("REBIND REFUSED: " + "; ".join(why))
+        shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
         return 4
     rec = json.loads(old_bytes)
     rec["route"] = route

@@ -32,7 +32,8 @@ class W:
         (self.base / "6_final.odb").write_bytes(b"ODB-A")
         (self.kit / "constraint.sdc").write_bytes(b"create_clock\n")
         self.lib.write_bytes(b"LIB")
-        self.rec = dict(schema=SO.SCHEMA, name="u", inputs=dict(odb_sha256=sha(b"ODB-A")), sdc_file=dict(sha256=sha(b"create_clock\n")),
+        self.verdict_if_zero = "SIGNED"
+        self.rec = dict(schema=SO.SCHEMA, name="u", generated="2026-12-23T10:00:00-08:00", inputs=dict(odb_sha256=sha(b"ODB-A")), sdc_file=dict(sha256=sha(b"create_clock\n")),
                         corners={"tt": dict(done=True), "ff": dict(done=True)},
                         library_files={c: [dict(path=str(self.lib), sha256=sha(b"LIB"))] for c in ("tt", "ff")},
                         route=dict(drc=None, binding=dict(state="UNBOUND", reason="x")), verdict="NOT SIGNED", reasons=["drc: NOT RUN"],
@@ -56,7 +57,7 @@ class W:
     def evaluate(self, rec, insertion_target=None):
         self.calls.append("evaluate")
         assert rec["route"]["binding"]["state"] == self.binding["state"]          # the new route is in place before today's rules run
-        rec["verdict"] = "SIGNED" if rec["route"]["drc"] == 0 else "NOT SIGNED"
+        rec["verdict"] = self.verdict_if_zero if rec["route"]["drc"] == 0 else "NOT SIGNED"
         rec["reasons"] = []
 
     def write_old(self):
@@ -91,7 +92,21 @@ def test_rebinds_keeps_timing_stamps_old_sha_and_never_touches_the_old_record(w)
     r = new["rebound"]
     assert r["note"] == "REBOUND, timing not repeated" and r["from_sha256"] == sha(before) and r["receipt"].endswith("route_binding.json")
     assert w.old.read_bytes() == before                                                                # the old record is not overwritten
+    assert new["generated"] == "2026-12-23T10:00:00-08:00"                                             # record identity key (name, top, generated): unchanged
+    assert new["inputs"] == w.rec["inputs"] and new["inputs"]["odb_sha256"] == sha(b"ODB-A")           # the database the timing judged is not overwritten
+    assert "export" in w.calls                                                                         # the new record is spooled like a run's
     assert ("bind", sha(b"ODB-A")) in w.calls and "evaluate" in w.calls
+
+
+def test_exit_code_zero_only_for_signed(w):
+    w.verdict_if_zero = "NOT SIGNED"
+    assert w.run() == 1
+    assert json.loads((w.tmp / "new" / "signoff.json").read_text())["verdict"] == "NOT SIGNED"
+
+
+def test_a_refusal_after_the_receipt_leaves_no_directory_behind(w, capsys):
+    w.binding = dict(w.binding, drc=3)
+    assert refused(w, capsys) and not (w.tmp / "new").exists()
 
 
 def test_out_must_be_new(w):
