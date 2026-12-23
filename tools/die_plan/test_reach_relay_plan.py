@@ -604,3 +604,26 @@ def test_plan_list_unplaced_raises_unplaced_with_the_list_and_the_stats(monkeypa
         assert len(ex.unplaced) == 1 and ex.stats["relays"] == 0
     else:
         raise AssertionError("expected Unplaced")
+
+
+def test_cli_flags_leaf_and_list_unplaced_are_on_the_plan_subcommand(tmp_path, capsys):
+    import json
+    args = ["plan", str(tmp_path / "p.json"), str(tmp_path / "s.json"), "--out-plan", str(tmp_path / "op.json"), "--out-sidecar",
+            str(tmp_path / "os.json"), "--report", str(tmp_path / "r.json")]
+    for n in ("p.json", "s.json"):
+        (tmp_path / n).write_text("{}")
+    # the parser must accept the new flags (a stub plan() returns an Unplaced so the report path is exercised; exit code 3)
+    seen = {}
+
+    def fake(raw, side, skip, trunks_doc, reset, leaf_limits=None, list_unplaced=False):
+        seen.update(lim=leaf_limits, lst=list_unplaced)
+        raise RP.Unplaced([dict(src="a", dst="b")], [], dict(relays=0, relays_on_jog_legs=0, relays_on_leaf_cells=0))
+    orig = RP.plan
+    RP.plan = fake
+    try:
+        rc = RP.main(args + ["--leaf-max-sinks", "20", "--leaf-max-load-ff", "50", "--list-unplaced"])
+    finally:
+        RP.plan = orig
+    assert rc == 3 and seen == dict(lim=dict(max_sinks=20, max_load_ff=50.0), lst=True)
+    rep = json.loads((tmp_path / "r.json").read_text())
+    assert rep["status"] == "UNPLACED" and rep["start"]["unplaced"] == [dict(src="a", dst="b")] and not (tmp_path / "op.json").exists()

@@ -771,10 +771,10 @@ def main(argv=None):
                    help="leave reset.die_relays alone (no die reset relays on wavefront hops over reset.hop_um)")
     p.add_argument("--trunks", help="built clock trunk_nodes.json (opentallas.qc_trunk_nodes.v1): rewrite the provider "
                    "clock nodes from it and seat relays on its legs (same clock region as the source stage)")
-    ap.add_argument("--no-leaf-cells", action="store_true", help="do not hang relays on existing leaf cells (trunk_nodes leaf_cells)")
-    ap.add_argument("--leaf-max-sinks", type=int, help="lower the leaf sink limit (the file's leaf_rules.max_sinks is the ceiling)")
-    ap.add_argument("--leaf-max-load-ff", type=float, help="lower the leaf load limit in fF (the kit's own figure, when it is below the file's)")
-    ap.add_argument("--list-unplaced", action="store_true",
+    p.add_argument("--no-leaf-cells", action="store_true", help="do not hang relays on existing leaf cells (trunk_nodes leaf_cells)")
+    p.add_argument("--leaf-max-sinks", type=int, help="lower the leaf sink limit (the file's leaf_rules.max_sinks is the ceiling)")
+    p.add_argument("--leaf-max-load-ff", type=float, help="lower the leaf load limit in fF (the kit's own figure, when it is below the file's)")
+    p.add_argument("--list-unplaced", action="store_true",
                     help="START edges with no site are listed by position in --report (start.unplaced) and nothing else is written; exit 3")
     a = ap.parse_args(argv)
     if a.cell_model:
