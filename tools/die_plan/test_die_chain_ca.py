@@ -247,7 +247,7 @@ def test_a_pass_with_any_contract_view_reads_pass_contract_and_names_every_one(t
     r, v, log = _run_ca(tmp_path, rv=rv)
     assert r.returncode == 0 and v["verdict"] == "PASS_CONTRACT" and "STA_CA_VERDICT PASS_CONTRACT" in log
     assert v["coverage"] == dict(cores_real=1, cores=4, types_real=1, types=2, contract_cores=["core0", "core1", "core2"],
-                                 contract_types=["hd_lep0N"], complete=False)
+                                 contract_types=["hd_lep0N"], hard_macro_cores=[], complete=False)
     assert "cores 1/4, types 1/2" in v["reason"] and v["step_rc"]["sta_ca"] == "0"
 
 
@@ -289,3 +289,10 @@ def test_an_empty_real_views_document_is_never_complete(tmp_path):
     assert RV.coverage(dict(cores={}, types={"t": {"status": "REAL"}}))["complete"] is True
     r, v, _ = _run_ca(tmp_path, rv=dict(cores={}, types={}))
     assert v["verdict"] == "PASS_CONTRACT"
+
+def test_hard_macros_are_named_in_the_verdict_and_do_not_break_a_pass(tmp_path):
+    rv = dict(cores={"sram_a": {"status": "HARD_MACRO"}, "k": {"status": "REAL"}}, types={"t": {"status": "REAL"}})
+    r, v, _ = _run_ca(tmp_path, rv=rv)
+    assert v["verdict"] == "PASS" and v["coverage"]["hard_macro_cores"] == ["sram_a"] and v["coverage"]["cores_real"] == 1
+    rv["cores"]["x"] = {"status": "CONTRACT"}
+    assert _run_ca(tmp_path / "b", rv=rv)[1]["verdict"] == "PASS_CONTRACT" if (tmp_path / "b").mkdir() is None else False
