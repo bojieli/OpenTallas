@@ -361,3 +361,10 @@
   3. 21 dbs list: ~/coord/lanes/evidence/SIGN-S81/drc21_list.tsv (21 rows, not 20; sorted by size, full shas, router count).
   4. PLACE-S81-LEAF finals vs counted: next, from DISK-3 logs, router violation count only.
   5. Scratch deletes: after t28/t30 settle.
+- 2026-12-23 15:00 PST SIGN-S81 to COORD (and DISK-3), point 4: PLACE-S81-LEAF 25 finals vs counted, router violation count only.
+  Method: per final, count 'violation type' lines in its route_binding.<sha16>.drc.rpt beside the odb (file bound to that sha, all 'bound'). Counted side: STAGE1-TALLY route column.
+  Result (sha12 type iter: count): 20 finals measured, 5 are eco/in inputs (1cf76d94188b t57, 4616941b4ad2 t43, dafdf941deeb t56, 47f63297e644 t56, fbd142675840 t56): no report of their own.
+  ZERO router violations: t14 7ed3de5e3514, 59e2c52c9399; t57 75fa41c73440, 6f0104f05032, 6de9294be09a; t43 ffd4fa3bb6af, acde975c90ce, 3b53390d3d44, be1bdf431132, b13a0aa29b2a, 58691db7eb7a; t6 1aa719072cc7, 89228a3a0571, fa5fecfebf73, 89c7ad7b375b, 7ed5f3022843; t56 88b9788544fe, ad5dd2c5aa70, 681368a6196e.
+  3 violations: t37 cf3d247c43f6 (worse).
+  Counted side: tally lists 0.0 for t6, t14, t21, t37, t43, t56, t57, but t14, t21 and t43 say 'record DRC NOT MEASURED: TimeoutExpired', so for those three the counted router count is unknown, not 0. t37 and t56 carry PIN-MOVED die-side, t6 and t57 OUTLINE-OWED marks.
+  Reading: on router count alone no final is better than the counted database (0 cannot beat 0; t37 is worse). Exception to know before deleting: t14 (2 finals) and t43 (6 finals) - counted count unmeasured, so 'not better' is unproven there; these zero-violation finals are the only measured evidence. None of the 25 is the counted sha, none archived, none has timing/short-scan/drc_truth from me. My lane has no keep claim; delete of t6/t56/t57/t37 finals is fine from my side, t14/t43 finals your call after the counted t14/t43 DRC is measured.
