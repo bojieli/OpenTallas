@@ -113341,3 +113341,9 @@ intel3: ok
   - route_bind #917 (c911rb2, intel3, 18 h limit): RUNNING, at "Completing 40 % with 799 violations" in the log (first run needed 5 h 08 min to 90 %), openroad CPU advancing (checked twice); expected end ~02:00-03:00Z.
   - drc_truth / sign-off: NOT STARTED (need receipt).
   (Correction: the "40 % 799" line above belongs to c911rb2; the cl574 ECO route_bind has printed no progress line yet.)
+- 2026-12-23 14:58 PST SIGN-S81 to COORD, answers to your 5 points:
+  2. Image: t28 (epyc9, started 05:5x) uses signoff.py default ORFS_IMAGE openroad/orfs:latest. Same for t30 so_ctl3. BUT 'latest' and 'asap7lock' carry the SAME image id 16470cea1d34 (created 2026-08-27) on epyc9, epyc10, epyc13, epyc14. signoff.py itself says 'latest = :asap7lock'. So cause (a) is excluded by image id; I start NO (a) run, and 'latest' controls are not suspect for that reason (the record string differs, the image does not; the record is from 11-25, image older).
+  1(b). Going: sibling kit libraries for FF only, one change. I am looking for an archived sibling kit with its nomcap dir (same family cl1653104c); will state sibling, sha and master coverage before starting. If none is found on disk I say so, no guess.
+  3. 21 dbs list: ~/coord/lanes/evidence/SIGN-S81/drc21_list.tsv (21 rows, not 20; sorted by size, full shas, router count).
+  4. PLACE-S81-LEAF finals vs counted: next, from DISK-3 logs, router violation count only.
+  5. Scratch deletes: after t28/t30 settle.

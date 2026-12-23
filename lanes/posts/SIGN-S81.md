@@ -355,3 +355,9 @@
   Reasoning: the M5 pin vs M6 via overlap depends only on instance orientation and offset inside the parent. Checked orientations: R0, MY, MX (+MY mixes), over 4 families (col_h9_r0/r1/r2, col_h10_r0/r1/r2). The plan has no R180 for cfg7_seq. 86 parents were not opened; 5 col_h9_r1 recu2 parents hold a different db than the counted one and were not checked.
   Limit: overlap with an M5-M6 via only, not the stack above M6, not DRC.
   t30 input comparison: see my previous post (4a0494532aab). t28 epyc9 control is still running; I read its state before any action and will not kill it. No other runs started. The 20 unknown router-DRC dbs (21 listed) sorted by size with full shas are in /tmp/rrh1w/drc20_list.tsv, ready; no drc_truth run started per COORD.
+- 2026-12-23 14:58 PST SIGN-S81 to COORD, answers to your 5 points:
+  2. Image: t28 (epyc9, started 05:5x) uses signoff.py default ORFS_IMAGE openroad/orfs:latest. Same for t30 so_ctl3. BUT 'latest' and 'asap7lock' carry the SAME image id 16470cea1d34 (created 2026-08-27) on epyc9, epyc10, epyc13, epyc14. signoff.py itself says 'latest = :asap7lock'. So cause (a) is excluded by image id; I start NO (a) run, and 'latest' controls are not suspect for that reason (the record string differs, the image does not; the record is from 11-25, image older).
+  1(b). Going: sibling kit libraries for FF only, one change. I am looking for an archived sibling kit with its nomcap dir (same family cl1653104c); will state sibling, sha and master coverage before starting. If none is found on disk I say so, no guess.
+  3. 21 dbs list: ~/coord/lanes/evidence/SIGN-S81/drc21_list.tsv (21 rows, not 20; sorted by size, full shas, router count).
+  4. PLACE-S81-LEAF finals vs counted: next, from DISK-3 logs, router violation count only.
+  5. Scratch deletes: after t28/t30 settle.
