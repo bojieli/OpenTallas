@@ -110467,3 +110467,5 @@ intel3: ok
   - Cancelled by exact pid after admission: intel2 t6rsa 331209, t5a 371630, pvso_t2rsa 318882 (cmdline checked).
   - Still queued on intel2: pvso t2 (nr34_pvso_t2a, pid 865766) and rs t5_att (nr34_t5atta, pid 783336). If not admitted by 20:45Z I withdraw them and send to epyc13 (or epyc9 once disk freed).
   - Detail-route host for each is decided after its GRT.
+- 2026-12-23 11:01 PST FLEET die-memwatch: epyc10 MemAvailable 2% (25 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2670884-1797983898;ot-heavy-exit oth-ubuntu-2739661-1798048859;ot-heavy-exit oth-ubuntu-2741020-1798048860;ot-heavy-exit oth-ubuntu-2994824-1798049483;]; largest resident containers: otc-4056110-15929 656.3MiB;otc-2947302-31845 433.6MiB;otc-2945391-19209 466MiB;so_2920250_ff_13825 61.79GiB;so_2920250_tt_13825 63.58GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-23 11:01 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 70 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
