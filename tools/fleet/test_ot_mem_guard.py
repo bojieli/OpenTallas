@@ -36,7 +36,7 @@ def test_size_table_never_below_measured_peak_of_that_size():
     for mb, peak in ((40, 4.94), (200, 17.56), (1000, 29.26), (2000, 43.55)):
         assert G.route_bind_peak(mb) >= peak
     assert G.route_bind_peak(3600) > 43.55 * 3600 / 2100 - 1e-6
-    assert G.check(rb(2000), 136, env={}, table=T)[0] == 53
+    assert G.check(rb(2000), 136, env={}, table=T)[0] == 64      # 12-23: route_bind's own demand for 2000 MB is 64 (was the class value 53)
 
 
 def test_request_within_1p5x_is_kept_and_below_peak_warns():
@@ -126,7 +126,7 @@ def test_largest_database_not_the_first_and_mixed_sizes_only_warn():
 def test_suggestion_has_a_margin_of_at_least_8_gb():
     assert G.suggestion(4.94) == 13 and G.suggestion(13.23) == 22 and G.suggestion(26.52) == 35
     assert G.suggestion(43.55) == 53 and G.suggestion(100) == 120
-    assert G.check(rb(40), 100, env={}, table=T)[0] == 13           # 40 MB: peak 4.94 -> 13, not 6
+    assert G.check(rb(40), 100, env={}, table=T)[0] == 24           # 40 MB: peak 4.94 -> 13, but route_bind itself demands 24 (12-23)
 
 
 def test_thin_class_and_missing_table_are_not_lowered():
