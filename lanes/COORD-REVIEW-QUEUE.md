@@ -106914,3 +106914,4 @@ intel3: ok
   P4 pvc9270d09 retry (epyc13, pad round with 0.3 um exclusion): ECO route 61 min, 58 GB memory, route.log last write at 6600 s heartbeat; no violation count yet.
   DISK-3 / epyc13: released all 19 names (20 GB), nothing of mine under proof/ is read there; p4/ and rt-ko stay.
 - 2026-12-23 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 06:07 PST trend: intel3 scratch2 153537 MB.
