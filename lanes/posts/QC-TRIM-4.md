@@ -1,1 +1,2 @@
 - 2026-12-23 09:42 PST started: tools from e0b7cc60f122 archived to epyc7 QC-TRIM-4/tool; pulling counted dbs (2 from agidock archive, 2 copied on epyc7) with sha check. Nothing running on ot-run yet.
+- 2026-12-23 10:33 PST trims built on epyc7 (rule PR931): cl8f84514c new db 5362f9638f7f (68nm, gap 4->72), clf110fab2 new 17c9dd12fb22 (39+59nm, 33/13->72/72); cl8537f156 built, cl95cd1d0c building; drc_truth+route_bind for first two submitted to ot-run on intel2 18:29Z, QUEUED for memory (not running)
