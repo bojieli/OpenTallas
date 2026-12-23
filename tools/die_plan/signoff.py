@@ -5563,6 +5563,122 @@ def cmd_verdict(a):
     return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1, write=bool(getattr(a, "write", False)))
 
 
+REBOUND_NOTE = "REBOUND, timing not repeated"
+
+
+def rebind_lib_host(path, kit=None):
+    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X in nomcap_dir(),
+    a kit-relative /kit or /work/kit path in the kit dir; None when it lives in the ORFS image (checked by image id) or cannot be found"""
+    path = str(path or "")
+    if os.path.isfile(path) and not path.startswith("/OpenROAD-flow-scripts/"):
+        return Path(path)
+    nd = nomcap_dir()
+    if path.startswith("/work/nomcap/") and nd is not None and (nd / Path(path).name).is_file():
+        return nd / Path(path).name
+    for pre in ("/work/kit/", "/kit/"):
+        if kit and path.startswith(pre) and (Path(kit) / path[len(pre):]).is_file():
+            return Path(kit) / path[len(pre):]
+    return None
+
+
+def rebind_refusals(old, disc, image=None):
+    """OWNER/COORD 12-23 (HEAD-DRC-FIX): why `old` (a finished record whose route binding came late) may NOT be rebound to a receipt now; [] = it may.
+    Every sha the record carries (odb, SDC, each corner's libraries) must equal the file hashed now; a missing sha, a file that cannot be hashed,
+    an unfinished or refused run, a SPEF (the record holds no sha of it) and an already rebound record all refuse.  The libraries inside the ORFS image
+    are covered by the image id of the record."""
+    why = []
+    inp, corners = old.get("inputs") or {}, old.get("corners") or {}
+    if old.get("rebound"):
+        why.append("the record is itself a rebound record")
+    if not corners or not all((c or {}).get("done") for c in corners.values()):
+        why.append("a corner session did not finish (refused or incomplete run): timing is not complete")
+    if ((old.get("route") or {}).get("binding") or {}).get("state") in ROUTE_VERIFIED:
+        why.append("the record is already bound to a receipt")
+    try:
+        osha, nsha = inp.get("odb_sha256"), _sha_file(disc["odb"])
+    except (OSError, KeyError, TypeError):
+        osha, nsha = None, None
+    if not osha or osha != nsha:
+        why.append("odb sha256 differs or is missing (record %s, file now %s)" % (str(osha)[:12], str(nsha)[:12]))
+    try:
+        ssha, nsdc = (old.get("sdc_file") or {}).get("sha256"), _sha_file(disc["sdc"])
+    except (OSError, KeyError, TypeError):
+        ssha, nsdc = None, None
+    if not ssha or ssha != nsdc:
+        why.append("SDC sha256 differs or is missing (record %s, file now %s)" % (str(ssha)[:12], str(nsdc)[:12]))
+    if disc.get("spef") or (Path(disc["base"]) / "6_final.spef").is_file():
+        why.append("a SPEF is read by the timing sessions and the record carries no sha256 of it")
+    lf = old.get("library_files") or {}
+    image_libs = 0
+    for c in corners:
+        for e in (lf.get(c) or [None]):
+            if not e or not e.get("sha256"):
+                why.append("library sha256 missing for corner %s" % c)
+                break
+            host = rebind_lib_host(e.get("path"), disc.get("kit"))
+            if host is None:
+                image_libs += str(e.get("path")).startswith("/OpenROAD-flow-scripts/")
+                if not str(e.get("path")).startswith("/OpenROAD-flow-scripts/"):
+                    why.append("library %s cannot be hashed now" % e.get("path"))
+            elif _sha_file(host) != e["sha256"]:
+                why.append("library sha256 differs: %s" % e.get("path"))
+    if image_libs:
+        oid, nid = (old.get("orfs_image") or {}).get("id"), (image_record(image) if image else {}).get("id")
+        if not oid or oid != nid:
+            why.append("ORFS image id differs or is missing (record %s, now %s): its libraries cannot be shown equal" % (oid, nid))
+    return why
+
+
+def rebind_route_refusals(binding, old):
+    """the receipt must be a verified binding of the SAME database with router DRC 0"""
+    why = []
+    if (binding or {}).get("state") not in ROUTE_VERIFIED:
+        why.append("no verified receipt for this database (%s)" % route_warn(binding or {}))
+    elif binding.get("odb_sha256") != (old.get("inputs") or {}).get("odb_sha256"):
+        why.append("the receipt names another odb sha256 (%s)" % str(binding.get("odb_sha256"))[:12])
+    elif binding.get("drc") != 0:
+        why.append("the receipt has DRC %s, not 0" % binding.get("drc"))
+    return why
+
+
+def cmd_rebind(a):
+    """REBIND 12-23 (COORD, HEAD-DRC-FIX): bind a finished record to the route_bind receipt that arrived after its timing, without timing again."""
+    rpath = Path(a.record).resolve()
+    out = Path(a.out).resolve()
+    if out == rpath.parent or (out / "signoff.json").exists():
+        raise SystemExit("rebind: --out must be a new directory (the old record is never overwritten)")
+    old_bytes = rpath.read_bytes()
+    old = json.loads(old_bytes)
+    base = Path(a.base).resolve()
+    disc = discover(base, kit=a.kit, sdc=a.sdc)
+    why = rebind_refusals(old, disc, a.image)
+    if why:
+        print("REBIND REFUSED: " + "; ".join(why))
+        return 4
+    osha = old["inputs"]["odb_sha256"]
+    out.mkdir(parents=True)
+    route = bind_route(disc, route_counts(disc), out, a.image, a.docker, osha)
+    why = rebind_route_refusals(route.get("binding"), old)
+    if why:
+        print("REBIND REFUSED: " + "; ".join(why))
+        shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
+        return 4
+    rec = json.loads(old_bytes)
+    rec["route"] = route
+    if a.insertion_target is None and disc.get("sdc_lint_ctx"):
+        a.insertion_target = float(json.loads(Path(disc["sdc_lint_ctx"]).read_text())["insertion_ps"])
+    evaluate(rec, a.insertion_target)
+    rec["rebound"] = dict(note=REBOUND_NOTE, from_record=str(rpath), from_sha256=hashlib.sha256(old_bytes).hexdigest(),
+                          receipt=str(base / "route_binding.json"), receipt_state=route["binding"].get("state"), odb_sha256=osha,
+                          by="signoff.py rebind", tool_commit=_git_head(), at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"))
+    (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
+    auto_export_enqueue(out / "signoff.json", rec)
+    print("SIGNOFF " + summary_line(rec) + "  [%s]" % REBOUND_NOTE)
+    for r in rec["reasons"]:
+        print(f"  - {r}")
+    return export_gate_rc(rec, out / "signoff.json", 0 if rec["verdict"] == "SIGNED" else 1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -5619,6 +5735,16 @@ def main(argv=None):
     s1.add_argument("--out", required=True)
     s1.add_argument("--image", default=IMAGE)
     s1.add_argument("--docker", default=DOCKER_DEFAULT)
+    rb = sub.add_parser("rebind", help="bind a finished record to the route_bind receipt that arrived after its timing (no timing repeated; "
+                        "refuses on any sha difference or missing sha); writes a NEW record, never the old one")
+    rb.add_argument("--record", required=True)
+    rb.add_argument("--base", required=True, help="the database dir holding 6_final.odb and the receipt (route_binding.json)")
+    rb.add_argument("--kit")
+    rb.add_argument("--sdc")
+    rb.add_argument("--out", required=True)
+    rb.add_argument("--insertion-target", type=float)
+    rb.add_argument("--image", default=IMAGE)
+    rb.add_argument("--docker", default=DOCKER_DEFAULT)
     v = sub.add_parser("verdict")
     v.add_argument("record")
     v.add_argument("--insertion-target", type=float)
@@ -5650,6 +5776,8 @@ def main(argv=None):
         return 1 if lp else 0
     if a.cmd == "refresh-coverage":
         return cmd_refresh_coverage(a)
+    if a.cmd == "rebind":
+        return cmd_rebind(a)
     if a.cmd == "stage1":
         return cmd_stage1(a)
     if a.cmd == "bundle":
