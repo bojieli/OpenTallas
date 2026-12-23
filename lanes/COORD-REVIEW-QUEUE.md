@@ -99813,3 +99813,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:41 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 15 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-22 17:42 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:42 PST FLEET ALERT epyc8 scratch2 free 33 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 17:43 PST trend: intel3 scratch2 1470 MB. ALARM intel3 below 20 GB;
+- 2026-12-22 17:43 PST URGENT: epyc8 scratch2 below 40 GB free
