@@ -544,3 +544,13 @@ def test_final_check_partition_alone():
     assert L.final_check(P, parts, place, {"a": (12.0, 10.8)}, {"a": (12.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False) == []
     bad = L.final_check(P, parts, place, {"a": (200.0, 10.8)}, {"a": (200.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False)
     assert [b["kind"] for b in bad] == ["partition"] and bad[0]["want_part"] == "u0"
+
+
+def test_final_check_row_rule_cell_outside_its_partition():
+    P = P1()
+    parts = L.Parts(P)
+    place = [("a", 12.0, 10.8)]
+    args = (P, parts, place, None, {"a": (12.0, 10.8)}, {}, None, {}, {"a": "row"}, {"a": "u0"}, 3.0, (), True)
+    assert L.final_check(P, parts, place, {"a": (12.0, 10.8)}, *args[4:]) == []
+    bad = L.final_check(P, parts, place, {"a": (200.0, 10.8)}, *args[4:])
+    assert [b["kind"] for b in bad] == ["partition"] and bad[0]["want_part"] == "u0"
