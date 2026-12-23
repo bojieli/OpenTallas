@@ -106678,3 +106678,9 @@ intel3: ok
   Latency package, kit10, strap-tie what-if for QC-REBUILD-2 stay blocked on a bind rc 0. Block-metal reruns (tt_ctlm, coll_ftn/ftm/ftc) failed once on my script escaping, relaunched on epyc14.
 - OPS-LANE 05:52 PST trend: intel3 scratch2 97100 MB.
 - 2026-12-23 05:52 PST DIED [QC-MARKS-SLE] ot-run oth-ubuntu-2784318-1798029515 on tolerant-swine: rc=1 after 4432 s, ended 05:52:23, log /srv/opentallas-scratch2/claude/QC-MARKS-SLE/pv38_so/so_rep3_pv38/so.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLE/pv38_so/so_rep3_pv38 --mem 84 --threads 16 -- env OT_LANE=QC-MARKS-SLE OT_ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: SIGNOFF rep3_pv38: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 8 | evidence=./so.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2784318-1798029515 after 2 s ./so.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./so.log: short_scan: pins expected: unknown (no kit pins.json); pin co
+- 2026-12-23 05:52 PST WAITER w8 EVENT 13:52:35Z
+  CHANGE:
+  11c11
+  < M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0
+  ---
+  > M-W1 chain=4 stage=geom 2026-12- grt=3 fails=0
