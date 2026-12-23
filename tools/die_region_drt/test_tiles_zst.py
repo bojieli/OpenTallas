@@ -192,3 +192,42 @@ def test_results_and_reroute_know_the_zst_and_receipt():
     import inspect
     assert 'routed.odb.zst' in T.RESULTS and T.RECEIPT in T.RESULTS
     assert 'RECEIPT' in inspect.getsource(T.route_tile)
+
+
+def _merge_cmd(tmp_path, monkeypatch, zst):
+    import types
+    (tmp_path / 't0_0').mkdir()
+    if zst:
+        (tmp_path / 't0_0' / 'routed.odb.zst').write_bytes(b'x')
+    (tmp_path / 'run.json').write_text(json.dumps(dict(ckpt='/x/ck/ckpt.odb')))
+    seen = []
+    monkeypatch.setattr(T.subprocess, 'run', lambda cmd, *a, **k: seen.append(cmd) or types.SimpleNamespace(returncode=0))
+    monkeypatch.setattr(T.shutil, 'which', lambda n: '/usr/bin/zstd')
+    a = types.SimpleNamespace(dir=tmp_path, image='img', mem=1, threads=1)
+    with pytest.raises(SystemExit):
+        T.host_merge(a)
+    return seen[-1]
+
+
+def test_merge_container_gets_the_hosts_zstd_when_a_tile_is_compressed(tmp_path, monkeypatch):
+    cmd = _merge_cmd(tmp_path, monkeypatch, zst=True)
+    assert '/hz/zstd:ro' in cmd and '-v /lib/x86_64-linux-gnu:/hz/lib:ro' in cmd
+    assert "-e 'OT_ZSTD=/hz/lib/ld-linux-x86-64.so.2 --library-path /hz/lib /hz/zstd'" in cmd
+
+
+def test_merge_container_gets_nothing_extra_for_plain_tiles(tmp_path, monkeypatch):
+    cmd = _merge_cmd(tmp_path, monkeypatch, zst=False)
+    assert '/hz' not in cmd and 'OT_ZSTD' not in cmd
+
+
+def test_routed_odb_runs_the_zstd_the_environment_names(tmp_path, monkeypatch):
+    d = _tile(tmp_path, compress=True)
+    real = shutil.which('zstd')
+    wrapper = tmp_path / 'myzstd'
+    wrapper.write_text('#!/bin/sh\necho used >> ' + str(tmp_path / 'used.log') + '\nexec ' + real + ' "$@"\n')
+    wrapper.chmod(0o755)
+    monkeypatch.setenv('OT_ZSTD', str(wrapper))
+    monkeypatch.setenv('PATH', str(tmp_path / 'nowhere'))          # no zstd on the PATH, as in the ORFS image
+    with T.routed_odb(tmp_path, 't0_0') as p:
+        assert p.read_bytes() == BODY
+    assert (tmp_path / 'used.log').exists() and d.exists()
