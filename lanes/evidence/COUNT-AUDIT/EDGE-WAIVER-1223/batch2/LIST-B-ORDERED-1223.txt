@@ -1,0 +1,77 @@
+1 cbn_q00__cld7bf7197
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: none) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 cbn_q01__cld9ff4c40
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 cbx_q10__cl89936551_h
+   - hard macros qfd_tile_nk_a0cx3,qfd_tile_nl_a0cx1: merged DRC/libs needed (mdrc row: none) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 hd_host_e
+   - hard macros ot_s81hd_he_epcx1: merged DRC/libs needed (mdrc row: PASS-ROW ) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 hd_serdes
+   - hard macros ot_s81_kp4_dchnx1: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 ot_s81hd_elemA_cv
+   - internal hold field None/None/None | owner: HEAD-REBUILD
+1 qfd_dv_s5_sc2_leaf_dn0
+   - internal hold field None/None/None | owner: QC-DRC-CLASS
+1 qfd_dv_s5_sc2_leaf_up0
+   - internal hold field None/None/None | owner: SEAM-REVIEW
+1 sle_fe_v1__cl8210183c
+   - real markers matched 20/21 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+1 sle_st_a_v1__cl67389ecd
+   - hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8 | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 sle_st_a_v1__cl989804f6__cled3c1d7b
+   - hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8 | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 sle_st_a_v2__pv30dda31f__pv88773f93
+   - hard macros sta_cland_w1574_e_s26x1,sta_cland_w537_s_s10_1x1,sta_region_nb0_h18_n7: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 sle_st_a_v2__pv4242de79
+   - hard macros sta_cland_w1574_e_s26x1,sta_cland_w537_s_s10_1x1,sta_region_nb0_h17_n7: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 slw_sc_v1__cl64543eaf__cl4590432d
+   - hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 slw_st_a_v1__clb036e152
+   - hard macros sta_cland_w537_s_s10x1,sta_cland_w515_s_s10x1,sta_cland_w1081_e_s18x1,: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s8 | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 slw_st_a_v1__clfc5867a6__pvdf8e5ca4
+   - hard macros qfd_dv_s8_station_tail1_h15_n9_s11_bt3x4,sta_cland_w1574_e_s26x1,sta_c: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+1 slw_stm_v2__cl1ca9c415
+   - real markers matched 20/28 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+2 cbf_q00__cl870de686
+   - counted record verdict NOT SIGNED | owner: COORD ruling + SIGN-QC-QFD
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+2 cbn_q01__clab6e67f2
+   - counted record verdict NOT SIGNED | owner: COORD ruling + SIGN-QC-QFD
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+2 cbn_q11__cl49ae4555
+   - counted record verdict NOT SIGNED | owner: COORD ruling + SIGN-QC-QFD
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+2 cbn_q11__cl5cc92dfe
+   - counted record verdict NOT SIGNED | owner: COORD ruling + SIGN-QC-QFD
+   - hard macros qfd_tile_nk_a0cx4: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+2 coll_ftc
+   - sweep/drc_truth not on counted sha (owner QC-SWEEP/SEAM: fresh drc_truth) | owner: SIGN-QC-REST
+   - SEAM pass1 count != drc_truth total | owner: SIGN-QC-REST
+2 hd_spn_end
+   - sweep/drc_truth not on counted sha (owner QC-SWEEP/SEAM: fresh drc_truth) | owner: HEAD-DRC-FIX (hd_spn_end5)
+   - SEAM pass1 count != drc_truth total | owner: HEAD-DRC-FIX (hd_spn_end5)
+2 ot_s81_kp4_dchn
+   - real markers matched 20/28 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+   - internal hold field None/None/None | owner: SIGN-HEAD
+2 sle_su_l1__clc6d66f5b
+   - real markers matched 20/32 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+   - hard macros qfd_qc_su_lane_w_l4x1,qfd_qc_su_lane_w_l5x1,qfd_qc_su_lane_w_l6x1,qfd_: merged DRC/libs needed (mdrc row: n/a) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+3 sle_sc_v1__cl115da35f
+   - real markers matched 20/24 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+   - counted record verdict NOT SIGNED | owner: COORD ruling + QC-DRC-CLASS
+   - hard macros qfd_dv_s5_sc2_leafx1: merged DRC/libs needed (mdrc row: PASS-ROW exact=unknown;qfd_dv_s5_sc2_lea) | owner: QC-REBUILD-3 (merged DRC) + PIN-GAP (libs)
+4 sle_fw_v2__cl69f5e854
+   - counted record verdict ERR 'setup_tt' | owner: QC-DRC-CLASS
+   - TT unreadable (record schema) | owner: QC-DRC-CLASS
+   - internal hold field  | owner: QC-DRC-CLASS
+   - route drc  | owner: QC-DRC-CLASS
+5 slw_fw_v1__clf51c11d8__cl592e3d37
+   - real markers matched 20/31 (drc_truth lists only first 20; need full list) | owner: SIGNED-DRC-SWEEP2 owner / SEAM-REVIEW (full real list)
+   - counted record verdict ERR 'setup_tt' | owner: QC-REBUILD-2
+   - TT unreadable (record schema) | owner: QC-REBUILD-2
+   - internal hold field  | owner: QC-REBUILD-2
+   - route drc  | owner: QC-REBUILD-2
+1 slw_hc3__clccfc3e6b__pv39aac7a1
+   - M7 pin trim 58 nm (cland_fstart_out_x_ctl_o[0] vs cland_up_ready[0], 14 nm, 72 required) | owner: PIN-GAP/COORD
+1 slw_hc3__clccfc3e6b__pvcca9ff41
+   - M7 pin trim 58 nm (same pair) | owner: PIN-GAP/COORD
