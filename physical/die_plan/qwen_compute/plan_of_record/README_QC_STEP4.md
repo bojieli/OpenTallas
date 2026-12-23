@@ -1,0 +1,32 @@
+# QC plan line step4 (532825d22f8f) and its as-built set
+
+Inputs of the QC-PIPE-RTL plan line (12-23), as accepted by COORD. All files are NEW; no existing file is changed.
+
+| file | what | sha256 (starts) |
+|---|---|---|
+| `plan6p_step4.json.gz` | plan of record step4; `gunzip` gives `plan6p_step4.json` | 532825d22f8f797d (of the unzipped file) |
+| `asbuilt_pad.json` | as-built for the step4 binds; no `base` key, so `base` defaults to the repository root; all paths repo-relative | 03bb3623d2a3 |
+| `feed_s4q9m.json` | count-frame feed file (`OT_PLAN_ROOT`) | d073c78fa4c3 (git blob) |
+| `zz_extra_qcpipe_w5s_links.json`, `zz_r8_refreshed_e39b1f269ef7.json` | files the as-built names (`land_extra`, `land_r8`) | |
+| `physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_extra_s29q103S4Q9N46V0EBQ_{0,1}.json`, `zz_extra_red_plus2_c4.json` | three more files the as-built names; they existed only in the cc_fork3 tree, not in the repository | 2a73836ff3b2 / 46a62e7f6597 / 3daaf93866cb |
+
+`regions_s29.json` (d981a64844df) is already in this directory and byte-equal to the copy the binds used.
+
+## Plan lineage
+step1 (c2ff23bd0c69) + 4 rows (step2 c90ca3702c61: `lanes[c_W5_bf_00__bc01].fixed_cycles=2`, matching latency row, 1 station on `cbf_q00_s2` bus `bc_o01`, `landing_ring_slot_capture=['rx_flit_serdes_rx_i']` on cbf_q00_s2/cbf_q01_s2) + removal of `partition_types/slw_hc1__cl3449ea95/clock/tap_group` (step3 146a4ba1965f) + `partition_types.glue.leaf_params` (DQ_COPIES=1) and `logic_cluster_rects_um` (step4).
+
+## Use
+```
+gunzip -k plan6p_step4.json.gz
+OT_PLAN_ROOT=<tree>/physical/die_plan/qwen_compute python3 tools/die_plan/bind.py elab ... --asbuilt physical/die_plan/qwen_compute/plan_of_record/asbuilt_pad.json
+```
+`OT_PLAN_ROOT` must point at the tree whose `plan_of_record/` holds `feed_s4q9m.json` and `regions_s29.json`, else CLOCK_LANDING reports "count frame files not found".
+
+## RTL
+`DQ_COPIES` (default 0 = unchanged netlist, `if (DQ_COPIES != 0)` generate) is already in `rtl/qwen_split/qfd_sys_face_lctx3_{core,wrapped}.sv` on main (12-22). Only glue sets it (leaf_params DQ_COPIES=1). The counted glue RTL (hash `945f05288362`, `98edbd3c3f45`) is the cc_fork3 form; it differs from main in two unrelated places: an extra output `f16_auth` (core + wrapped) and main's `(* keep *)` on `tcyc_inc`. Those files are therefore NOT included here.
+
+## cbf kits
+cbf_q00_s2 / cbf_q01_s2 use the RCAP overlay (`ot_dp_clk_landing_ca.sv` c6d6f7ecc533, `ot_meso_fifo.sv` b654f45859e1), not in this PR.
+
+## Effect on counted units
+None: no existing file changes. A unit is affected only if a bind/kit is started with these files.
