@@ -1,0 +1,6 @@
+unit	counted_sha12	reason_as_counter_sees_it	seam_class_from_HEADQC_table	tally_owner	tally_blocker	seam_table_last_col	missing_item	owner
+hd_host_e	3bc2808210f1	DRC fail: sweep real 10; DRC FAIL line in die_obligation	CLEAN			epyc10:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_h	window-edge row; pin scan: 0 pairs	COUNT-AUDIT (write) after checks
+hd_lep0N	566976b27306	not signed (counter: signed=no)	queued	HEAD-FIX		HEAD-FIX	signed record on counted sha	HEAD-FIX
+hd_lep0N_w	327cae364328	not signed (counter: signed=no)	queued	HEAD-FIX		HEAD-FIX	signed record on counted sha	HEAD-FIX
+hd_spn	1bd3fd857837	DRC fail: sweep real 1; DRC FAIL line in die_obligation	NOT-CLEAN			epyc14:/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_h	SEAM verdict (class NOT-CLEAN)	SEAM-REVIEW
+hd_tile	1eb5e1297019	not signed (counter: signed=no)	running	HEAD-FIX		HEAD-FIX	signed record on counted sha	HEAD-FIX
