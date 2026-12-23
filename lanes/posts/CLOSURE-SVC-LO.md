@@ -816,3 +816,13 @@
 - 2026-12-23 00:40 PST svc_lo_dsdv_svc_rs__t7: ROW WRITTEN, GUARD PASSED, RESUMED [CLOSURE-SVC-LO] 08:41Z. Frozen 08:37Z -> resumed 08:40:50Z (13 min). Row by COUNT-AUDIT (commit e3b0f66c), macro_place 1b8c380462c3 unchanged, kit epyc14 .../arm_M-T7d/kit/gen/svc_lo_dsdv_svc_rs__t7. No LAYER_PROBE in the kit (never restored; the driver stopped at stage gen). Guard on epyc14 (ot_m12_hold.py --dir kit/gen/<unit> --hosts epyc14 -- bash run_kit.sh <kit> route 64 8): first HELD (build-host snapshot did not yet list the unit, 08:38-08:40Z), after TOOLFIX's push ADMITTED. Driver pid 198999 SIGCONT, state Ss. Snapshot push to a build host took ~3 min after the hub row: arms on intel3/epyc9/intel2 will need the same wait.
 - 2026-12-23 00:45 PST svc_lo_dsdv_svc_rs_w__t1: arm_M-W1b on intel3 REFUSED, restarted on epyc14 [CLOSURE-SVC-LO] 08:45Z. private-spec on intel3 stopped at 08:42:21Z: 'host intel3 is DRAINING (scratch free under its admit cap, dies.<die>.gen_host_min_free_gb); pick another --host (gen hosts: epyc8, epyc7)': it checks scratch2 free (42 GB), not scratch3, so OT_RUN_SCRATCH_ROOT does not help intel3 for generation. epyc14 (same check, passed for arm_M-T7d) now runs arm_M-W1c: bind since 08:45:03Z, plan_m11_w sha 15bae2a134b1, /srv/opentallas-scratch3/claude/CLOSURE-SVC-LO/lane1222/arm_M-W1c. Freeze watcher and wait50.sh re-armed on it. COUNT-AUDIT: row 164 for svc_lo_dsdv_svc_rs_w__t1 will need the new kit path when frozen.
 - 2026-12-23 00:54 PST M-W1b COPY REJECTED, M-T4g GENERATION [CLOSURE-SVC-LO] 08:54Z. Copy of the finished M-W1b bind (intel3, 6.2 GB, 39 files) to epyc14: intel3 cannot be reached from the build hosts (no name/host key), so I relayed it through the hub shell by tar pipe: 224 MB after 90 s, 348 MB after 190 s (~1.3 MB/s) = ~80 min, slower than the running arm_M-W1c bind (started 08:45Z, the same bind took 37 min on intel3: ends ~09:22Z). I stopped the relay by exact pids 702545/702547/702548; epyc14 has a partial arm_M-W1b/bound (348 MB) to be removed with ot-delete: your word. arm_M-W1c continues. Later cases: no bind on intel3 while draining. arm_M-T4g (epyc9, ~54 GB free): bind OK 08:51:38Z (0 errors), run-item started 08:51:39Z; I report if private-spec/generation is refused there (the 'DRAINING' check reads scratch2 free vs gen_host_min_free_gb).
+- 2026-12-23 00:56 PST WAITER w8 EVENT 08:56:54Z
+  CHANGE:
+  4c4
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=9 fails=0
+  ---
+  > M-T2b chain=4 stage=grt 2026-12-2 grt=10 fails=0
+  7c7
+  < M-T4g chain=4 stage= grt=0 fails=0
+  ---
+  > M-T4g chain=7 stage=src_manifest grt=0 fails=0
