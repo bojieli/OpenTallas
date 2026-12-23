@@ -102687,3 +102687,4 @@ intel3: ok
   intel3 | 513 / 1007 | 41 | 91.98 / 112 | ? / ? | -
   intel2 | 922 / 1007 | 309 | 14.74 / 112 | ? / ? | -
 - 2026-12-23 00:07 PST fe10.sh (rt pinned 1a2a8e247376 by name, dump_marks passes all args, netdiff subset-by-name before drc_truth, STAGE2 freeze, block dir) + subset.py + README at hub lanes/work/HEAD-DRC-FIX/ and /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/ on epyc7-14, intel3; sha256 fe10.sh 2295d287c1bb7ad0. Old fe8 88a6ef799898d939 fe9 9a80e2b4bd76296a.
+- 2026-12-23 00:07 PST FLEET-FIX intel3 root fs / free 292 GB, back at/above 160 GB
