@@ -1,0 +1,1 @@
+- 2026-12-23 07:19 PST DONE [KV-WIDE9] ot-run oth-ubuntu-2028910-1798035290 on renewed-glider: rc=0 after 4003 s, ended 15:19:30, log /srv/opentallas-scratch2/claude/KV-WIDE9/gate9.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/kitin/tree_cl -- sg ubuntu -c bash /srv/opentallas-scratch2/c
