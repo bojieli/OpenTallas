@@ -36,6 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import lib_corner_guard  # noqa: E402
 
 NM = 1e-3
 TANG_NM = 2.0       # along the face: same track (1 nm grid, rounding both sides)
@@ -282,17 +283,21 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digest
             if bad:
                 why.append(f"{d}: ETM unusable ({bad})")
                 continue
+            lc = lib_corner_guard.check(d / f"{mod}_tt.lib", d / f"{mod}_ff.lib")
+            if lc["status"] == "REFUSED":
+                why.append(f"{d}: FF library is not an FF library ({lc['reason']})")
+                continue
             hit = [h for h in hs if R.pins_match(meta, h.get("pins_file"), plan_dir, h.get("outline_um")) is None]
             if not hit:
                 r = R.pins_match(meta, hs[0].get("pins_file"), plan_dir, hs[0].get("outline_um"))
                 why.append(f"{d}: pins mismatch ({r})")
                 continue
-            chosen = (vdir, d, len(hit))
+            chosen = (vdir, d, len(hit), lc)
             break
         if chosen:
             args.append(f"--core-view={mod}={chosen[0]}")
             status[mod] = dict(status="REAL", verdict=signed_verdict(chosen[1]), view=str(chosen[1]), via=str(chosen[0]), instances=len(hs),
-                               instances_pin_match=chosen[2])
+                               instances_pin_match=chosen[2], lib_corner={k: v for k, v in chosen[3].items() if k != "allowance"})
         else:
             status[mod] = dict(status="CONTRACT", instances=len(hs), reasons=why or ["no view dir found"])
     return args, status
