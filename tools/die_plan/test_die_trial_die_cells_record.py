@@ -144,3 +144,19 @@ def test_stale_files_of_an_earlier_build_are_removed_and_a_subdirectory_refuses(
     with pytest.raises(SystemExit):
         _run_write_kit(tmp_path / "kit", rec, [])
     assert (stale / "sub").is_dir() and (stale / "keep.json").exists()      # refused, nothing removed
+
+
+def test_main_sets_and_resets_the_die_cells_file():
+    import inspect
+    src = inspect.getsource(DT.main)
+    assert 'globals()["DIE_CELLS_FILE"] = _dcf' in src and 'globals()["DIE_CELLS_FILE"] = None' in src
+    assert src.index('globals()["DIE_CELLS_FILE"] = None') > src.index("finally")
+
+
+def test_a_relative_die_cells_path_is_recorded_absolute(tmp_path, monkeypatch):
+    _file(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    rec = die_owned.read_die_cells_file("start_stages.json")
+    assert Path(rec["path"]).is_absolute() and rec["path"] == str((tmp_path / "start_stages.json").resolve())
+    r = _run_write_kit(tmp_path / "kit", rec, [])["die_cells_file"]
+    assert r["source"] == rec["path"] and Path(r["source"]).is_absolute()
