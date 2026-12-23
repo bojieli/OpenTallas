@@ -8643,3 +8643,9 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798053311	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cbf_q11/p3	?	p3	regrid2	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1798053311	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/0114babfbd99	?	0114babfbd99	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	COORD
 1798053311	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/aac44602c526	?	aac44602c526	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
+1798054209	/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_a1	?	nr34_pvso_a1	5_1_grt	SILENT	log silent 1.2 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_a1/DO_NOT_COUNT	M11-SVC-HI
+1798054209	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_fe_v1__cl1cbb7497/p3	?	p3	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798054209	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_slw_stm_v2__cl9beb65e6/p3	?	p3	regrid2	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798054209	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_cbn_q00__cldbcda913/p1	?	p1	check	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798054209	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/ab7b162bc753	?	ab7b162bc753	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	COORD
+1798054209	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_ctl__cla4f6f12f/p2/chk	?	chk	check	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
