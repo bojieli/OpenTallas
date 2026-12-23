@@ -1104,3 +1104,4 @@
 - 2026-12-23 09:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 17:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:502GB/oomkill+0/earlyoom+0 epyc10:226GB/oomkill+2/earlyoom+0 epyc13:608GB/oomkill+0/earlyoom+0 epyc14:195GB/oomkill+0/earlyoom+0 intel3:49GB/oomkill+0/earlyoom+0 epyc7:249GB/oomkill+1/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: 0 admitted since change, 0 while an earlier admission was 300-600 s old | epyc10: reverted | epyc13: 226 admitted since change, 219 while an earlier admission was 300-600 s old | epyc14: 404 admitted since change, 404 while an earlier admission was 300-600 s old | intel3: reverted
 - 2026-12-23 09:48 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (19 GB) at 2026-12-23T17:45:01Z.
+- 2026-12-23 09:50 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (18 GB) at 2026-12-23T17:50:01Z.
