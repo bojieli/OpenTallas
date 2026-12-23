@@ -264,3 +264,23 @@ def test_stop_rows_drops_a_hold_whose_latest_verdict_is_pass(tmp_path):
 def test_no_reader_builds_the_ledger_path_twice():
     src = (Path(__file__).resolve().parent / "count_hourly.py").read_text()
     assert '"lanes" / merged_drc_gate.VERDICTS' not in src and "'lanes' / merged_drc_gate.VERDICTS" not in src
+
+
+def test_a_private_controls_release_does_not_depend_on_the_src_prefix(tmp_path, monkeypatch):
+    """COORD 12-23: the release is bound to record id + database sha + the verified place; words before the place in src (ARCHIVE-SPACE 12-23 ...) do not matter"""
+    lanes = tmp_path / "lanes"; lanes.mkdir()
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("epyc9:/srv/x/\tHOLD\tprivate controls only\t2026-12-17\n")
+    place = ("epyc9", "/srv/x/unit_q00/signoff/signoff.json")
+    monkeypatch.setattr(CH, "verified_sources", lambda coord: {("qwen_compute", "unit_q00", "c" * 64, "b" * 64): (place, CH._calendar_day("2026-12-18"))})
+    def held(src, rid="c" * 64, odb="b" * 64):
+        row = INDEX_ROW.split("\t"); row[3], row[7], row[11] = rid, odb, src
+        return CH.dnc_held_units(tmp_path, ["\t".join(row)], ledger=tmp_path / "none.json")
+    ok = "epyc9:/srv/x/unit_q00/signoff/signoff.json x"
+    assert held("AUTO-EXPORT-1118 " + ok) == set()                      # the original form is released
+    assert held("ARCHIVE-SPACE 12-23 " + ok) == set()                   # another prefix: still released
+    assert held("ARCHIVE-SPACE 12-23 " + ok, rid="d" * 64) == {"d" * 64}   # another record id: held
+    assert held("ARCHIVE-SPACE 12-23 " + ok, odb="e" * 64) == {"c" * 64}   # another database sha: held
+    assert held("AUTO-EXPORT-1118 epyc9:/srv/x/other/signoff.json x") == {"c" * 64}   # another place: held
+    assert held("ARCHIVE-SPACE epyc9:/srv/x/a.json epyc9:" + ok) == {"c" * 64}         # two places: held
+    row = INDEX_ROW.split("\t"); row[11] = "ARCHIVE-SPACE 12-23 " + ok; row.append("extra")
+    assert CH.dnc_held_units(tmp_path, ["\t".join(row)], ledger=tmp_path / "none.json") == {row[3]}   # not a 12-column row: held
