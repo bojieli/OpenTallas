@@ -1,0 +1,42 @@
+#!/bin/bash
+# FLEET 12-08: unprivileged death recorder. kill/oom events say a docker API kill or a cgroup oom; a "die 137/143" without them
+# is a signal from outside docker (earlyoom). The 10 s memory samples say whether the host was near the earlyoom threshold.
+# TOOLFIX 12-23 (FLEET-FIX): the `mem` line keeps its first three columns `<epoch> mem <GiB>` and gains `dirty=<MiB> wb=<MiB> cached=<GiB> shmem=<GiB>`
+# (Dirty, Writeback, Cached, Shmem of /proc/meminfo); every earlyoom "sending SIG" line is followed by `<epoch> victim pid=<pid> container=<name|->`
+# (the container of the signalled pid, from /proc/<pid>/cgroup).  The die / kill / oom / earlyoom / kernel line formats are unchanged.
+#   ot-death-recorder --mem-line     print one mem line (OT_MEMINFO overrides /proc/meminfo, OT_NOW the epoch)
+#   ot-death-recorder --victim PID   print `<epoch> victim pid=PID container=NAME` (OT_PROC overrides /proc; OT_DOCKER_NAME=cmd maps an id to a name)
+MI=${OT_MEMINFO:-/proc/meminfo}
+mem_line() {
+  awk -v now="${OT_NOW:-$(date +%s)}" '
+    /^MemAvailable:/ {a=int($2/1048576)} /^Dirty:/ {d=int($2/1024)} /^Writeback:/ {w=int($2/1024)}
+    /^Cached:/ {c=int($2/1048576)} /^Shmem:/ {s=int($2/1048576)}
+    END {printf "%s mem %d dirty=%d wb=%d cached=%d shmem=%d\n", now, a, d, w, c, s}' "$MI"
+}
+victim_line() {
+  local pid=$1 id name="-"
+  id=$(grep -oE 'docker-[0-9a-f]{64}|/docker/[0-9a-f]{64}' "${OT_PROC:-/proc}/$pid/cgroup" 2>/dev/null | head -1 | grep -oE '[0-9a-f]{64}')
+  if [ -n "$id" ]; then
+    if [ -n "${OT_DOCKER_NAME:-}" ]; then name=$($OT_DOCKER_NAME "$id" 2>/dev/null)
+    else name=$(sg docker -c "docker inspect -f '{{.Name}}' $id" 2>/dev/null | tr -d /); fi
+    [ -n "$name" ] || name=${id:0:12}
+  fi
+  echo "${OT_NOW:-$(date +%s)} victim pid=$pid container=$name"
+}
+case "${1:-}" in
+  --mem-line) mem_line; exit 0;;
+  --victim) victim_line "$2"; exit 0;;
+esac
+L=$HOME/.local/state/ot-deaths.log
+( while true; do sg docker -c "docker events --filter event=kill --filter event=oom --filter event=die --format '{{.Time}} {{.Action}} {{.Actor.Attributes.name}} exit={{.Actor.Attributes.exitCode}} sig={{.Actor.Attributes.signal}} unit={{index .Actor.Attributes \"ot.unit\"}}'" 2>/dev/null | grep --line-buffered -vE " die .* exit=0 " >> $L; sleep 30; done ) &
+# HOST-KILL-CAUSE 12-11: also record who killed (earlyoom lines + kernel OOM lines), same log, prefix earlyoom/kernel
+( while true; do sudo -n journalctl -f -n0 -u earlyoom -o short-unix 2>/dev/null | grep --line-buffered -E "sending SIG|low memory" | cut -c1-420 | sed -u "s/^/earlyoom /" | while IFS= read -r ln; do
+    echo "$ln" >> $L
+    p=$(echo "$ln" | sed -nE 's/.*sending SIG[A-Z]+ to process ([0-9]+).*/\1/p'); [ -n "$p" ] && victim_line "$p" >> $L
+  done; sleep 30; done ) &
+( while true; do sudo -n journalctl -f -n0 -k -o short-unix 2>/dev/null | grep --line-buffered -E "Out of memory: Killed|invoked oom-killer|Memory cgroup out of memory" | cut -c1-420 | sed -u "s/^/kernel /" >> $L; sleep 30; done ) &
+while true; do
+  [ $(stat -c %s $L 2>/dev/null || echo 0) -gt 20000000 ] && mv $L $L.1
+  mem_line >> $L
+  sleep 10
+done
