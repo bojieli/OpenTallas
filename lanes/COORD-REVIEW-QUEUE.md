@@ -100731,3 +100731,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:59 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 22:00 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
 - 2026-12-22 22:00 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 22:00 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798005624 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-22 22:00 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t6 5_2_route [DRT] epyc9: iteration-3 violations 2393 (> 1500); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/t6_spread/gen/dsdv_slice_c1x_C__t6/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
