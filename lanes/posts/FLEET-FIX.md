@@ -783,3 +783,5 @@
   26 min epyc14 160 GB rt (pid 1048183) -> admits now: epyc10,epyc13,intel3
   20 min epyc14 160 GB rt (pid 1135982) -> admits now: epyc10,epyc13,intel3
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:YYnn epyc9:nnnn epyc10:YYYY epyc13:YYYY epyc14:YYnn intel2:nnnn intel3:YYYY
+- 2026-12-23 07:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 15:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:352GB/oomkill+0/earlyoom+0 epyc10:357GB/oomkill+0/earlyoom+0 epyc13:501GB/oomkill+0/earlyoom+0 epyc14:364GB/oomkill+0/earlyoom+0 intel3:318GB/oomkill+0/earlyoom+0 epyc7:203GB/oomkill+0/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: 204 admitted since change, 204 while an earlier admission was 300-600 s old | epyc10: 158 admitted since change, 157 while an earlier admission was 300-600 s old | epyc13: 54 admitted since change, 47 while an earlier admission was 300-600 s old | epyc14: 202 admitted since change, 202 while an earlier admission was 300-600 s old | intel3: 16 admitted since change, 10 while an earlier admission was 300-600 s old
