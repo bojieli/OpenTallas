@@ -106161,3 +106161,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 34.3 h: no stage log, cpu idle 0.0 cores, job 34.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 33.6 h: no stage log, cpu idle 0.0 cores, job 33.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 34.3 h: no stage log, cpu idle 0.0 cores, job 34.3 h (hung)
+- 2026-12-23 04:53 PST cl55be2264 control on the ORIGINAL db (own archived kit/SDC, record mode, epyc9, ended 12:52Z): TT setup -22.29 / FF hold -220.02 (sdc -122.49) = record -22.29 / -220.02 (-122.49), delta 0.0. Of 1225 numeric fields compared with the archived signoff.json, 1214 equal, 11 differ (wall-clock seconds, route budget, short_scan shapes 145,912,500 vs 146,409,320 - a count, not read yet). Verdict NOT SIGNED only because of reason drc: NOT RUN (control base has no route_binding), record had none. sdc_lint PASS both (kit constraint.sdc). Repaired sign-off follows route_bind (still running).
