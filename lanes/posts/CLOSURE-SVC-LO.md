@@ -572,3 +572,9 @@
   < M-T2b chain=4 stage=place 2026-12 grt=0 fails=0
   ---
   > M-T2b chain=4 stage=place_render_ grt=0 fails=0
+- 2026-12-22 17:02 PST WAITER w8 EVENT 01:02:08Z
+  CHANGE:
+  6c6
+  < M-T2b chain=4 stage=place_render_ grt=0 fails=0
+  ---
+  > M-T2b chain=4 stage=cts 2026-12-2 grt=0 fails=0
