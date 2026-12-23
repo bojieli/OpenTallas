@@ -106466,3 +106466,4 @@ intel3: ok
   C. rs__t4_att old row (kit b5_t4att, line 167, macro_place 154ea7f77ea5, same as t4o3's row line 181): retire diff posts/COUNT-AUDIT-M11-retire-t4att-b5-DRYDIFF-1223.diff sha256 dc2aa8ee76bc504be13db3852a98d425e2b070b8e472cf3dd646b4190b7f80c9, base M10-M11-EXCEPTIONS d56a410a488e, removes line 167 only. Waiting for your GO.
   D. TOOLFIX's STALE report (PR #901) will tell the 7 KV DIE-FIT rows as FITS-NO-PLAN-SHA, not stale; I run it from the PR branch next and report.
   E. Still open: rawfault_m3 (pws_f6g, nk_a0c merged DRC, nk/nl FF re-measure), hd_lep0N_w (merged DRC verdict), EMPTY-FINALV note, scratch folder rest (ot-delete after 15 min).
+- OPS-LANE 05:27 PST trend: intel3 scratch2 104213 MB.
