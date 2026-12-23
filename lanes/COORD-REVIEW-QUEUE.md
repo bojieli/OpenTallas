@@ -109948,3 +109948,4 @@ intel3: ok
   rs__t5_att: baseline 14/0; grown rows fail pin diff (31/25, y trials 28/14, 29/21); probe bind 0 errors; next: wait for joint plan/x east.
   rs__t6: ?; rs__t6_rs: bind restart (item 1), row origin final_B5st_t6rs_fix_ft.json unclear.
   Violations/overflow: only pvso_entry__t1 (738) and rs__t1 b5_t1 (38,385 DRC iteration 1) measured by me now. I did not re-read the other arms' logs in this reply: tell me if COORD wants a full census (needs a read of every kit dir on epyc7/9/10/13).
+- 2026-12-23 10:15 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (62 GB) at 2026-12-23T18:15:01Z.
