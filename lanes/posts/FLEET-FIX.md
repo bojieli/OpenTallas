@@ -834,3 +834,5 @@
   20 min epyc10 42 GB SEAM-REVIEW (pid 3110989) -> admits now: intel3
   19 min epyc10 42 GB SEAM-REVIEW (pid 3142478) -> admits now: intel3
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
+- 2026-12-23 08:07 PST FLEET-FIX [FLEET-FIX -> COORD] SCRATCH3 TRAP: ot-run clients with --dir on scratch3 and no child process (on intel3 it never starts; root-fs floor). Owner: rerun with --pick and --dir under scratch2/claude:
+  7 min on intel3: pid 2382569 11 GB lane M11-SVC-HI --hosts helped-puma --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/m11arm/p2k/gen/svc_hi_dsdv_svc_pvso_entry__t2/vis_review/place-gp-1223-0800PST
