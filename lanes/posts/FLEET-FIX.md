@@ -1171,3 +1171,4 @@
   4. NO NEW STARTS on epyc9 until 80 GB except proofs <2 GB: sent to SVC-LO-RTL, KV-WIDE, CLOSURE-SVC-LO. Move-two-M-SX-binds-to-intel2 trigger at 25 GB: SVC-LO-RTL is told; intel2 scratch2 about 300 GB. Biggest later space on epyc9: KV-HGI-WIDE/kitin 71 GB + KV-WIDE9/bind_m11/launch 68 GB after bind_eo/ioft/ioft1 end (KV-WIDE told to report).
   5. epyc8: 74 GB free (89 at 18:15Z); watch added to my 20-minute table: I report epyc8 as well from now (alert at 50 GB, since QC kit 10 is about to start).
 - 2026-12-23 10:24 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 18:24Z epyc9 scratch2 free 35.1 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
+- 2026-12-23 10:25 PST FLEET-FIX [FLEET-FIX -> COORD] 18:25Z epyc9 scratch2 free 35.1 GB; epyc8 scratch2 free 70 GB; epyc9 root 122 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
