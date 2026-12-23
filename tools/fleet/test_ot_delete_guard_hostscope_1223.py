@@ -145,3 +145,32 @@ def test_the_export_uses_the_guards_own_rule_text():
     assert "def cmd_targets(argv):" in F.EXPORT_PY and F.EXPORT_PY.count("--strict-host") >= 1
     import inspect
     assert inspect.getsource(G.cmd_targets) in F.EXPORT_PY
+
+
+def _export_with_fake_docker(tmp_path, alias):
+    """the real export script with a fake `docker` on PATH (one container mounting M) and this machine named `alias` in its host table (None = unknown)"""
+    import socket
+    M = "/srv/opentallas-scratch2/claude/ZZT-DK/dbkeep2"
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    d = bindir / "docker"
+    d.write_text('#!/bin/sh\nif [ "$1" = ps ]; then echo c1; else echo %s; fi\n' % M)
+    d.chmod(0o755)
+    src = F.EXPORT_PY.replace("HOST_ALIAS = %r" % (dict(G.HOST_ALIAS),), "HOST_ALIAS = %r" % ({socket.gethostname(): alias} if alias else {},))
+    r = subprocess.run([sys.executable, "-I", "-"], input=src, capture_output=True, text=True, timeout=300, env=dict(os.environ, PATH="%s:%s" % (bindir, os.environ["PATH"])))
+    return M, r.stdout.split("\n")
+
+
+def test_a_container_mount_protects_the_path_only_on_the_host_it_runs_on(tmp_path):
+    """FLEET-FIX 12-23: a job's container on epyc7 (mount dbkeep2) made the same path undeletable on epyc9 (54 GB).  The export scopes a mount source to its own host"""
+    M, lines = _export_with_fake_docker(tmp_path, "epyc7")
+    assert "@epyc7 " + M in lines and M not in lines
+    txt = "\n".join(lines)
+    assert M in G.fleet_text_here(txt, "epyc7").split("\n")            # on epyc7 the mount still protects it
+    assert M not in G.fleet_text_here(txt, "epyc9").split("\n")        # on epyc9 it does not
+    assert M in G.fleet_text_here(txt, None).split("\n")               # this host unknown: counts (fail closed)
+
+
+def test_a_container_mount_on_an_unknown_host_stays_bare(tmp_path):
+    M, lines = _export_with_fake_docker(tmp_path, None)
+    assert M in lines and "@epyc7 " + M not in lines
