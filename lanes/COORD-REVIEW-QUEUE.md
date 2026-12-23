@@ -106615,3 +106615,4 @@ intel3: ok
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:Ynnn epyc13:Ynnn epyc14:YYnn intel2:YYYY intel3:YYYY
 - OPS-LANE 05:44 PST trend: epyc10 scratch2 186930 MB (floor 50 GB), epyc14 scratch2 393264 MB (floor 150 GB).
+- 2026-12-23 05:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
