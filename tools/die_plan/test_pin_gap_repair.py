@@ -14,10 +14,10 @@ def ctx(**kw):
 
 
 @pytest.mark.parametrize("gap", [4, 8, 13, 14, 39])
-def test_y_tip_to_tip_gap_is_repaired_to_40(gap):
+def test_y_tip_to_tip_gap_is_repaired_to_72_for_wide_pins(gap):
     pa, pb = pins([0, 0, 80, 432], [0, 432 + gap, 80, 864])
     r = R.plan_trim(pa, pb, "M7", ctx())
-    assert r["sep_after_dx_dy"][1] >= 40 and r["trim_nm"] == 40 - gap
+    assert r["sep_after_dx_dy"][1] >= 72 and r["trim_nm"] == 72 - gap
     assert R.gap_clean(r["new"], pb["rect"] if r["net"] == "A" else pa["rect"], "M7")
 
 
@@ -39,8 +39,8 @@ def test_x_side_gap_of_wide_pins_is_repaired_to_72(gap):
 
 
 def test_exact_rule_gaps_need_no_repair():
-    # y tip to tip 40 is clean; side by side 72 (wide pins) is clean, 32 is not
-    for pa, pb in (pins([0, 0, 80, 432], [0, 472, 80, 900]), pins([0, 0, 80, 432], [152, 0, 232, 432])):
+    # y tip to tip 72 (wide pins) is clean; side by side 72 is clean, 32 is not
+    for pa, pb in (pins([0, 0, 80, 432], [0, 504, 80, 900]), pins([0, 0, 80, 432], [152, 0, 232, 432])):
         with pytest.raises(R.RefuseError, match="already clean"):
             R.plan_trim(pa, pb, "M7", ctx())
     for pa, pb in (pins([0, 0, 80, 432], [112, 0, 192, 432]),):

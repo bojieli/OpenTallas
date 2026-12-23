@@ -77,7 +77,7 @@ def _rows(ax, ay, bx, by, w=0.08, h=0.432):
 
 def test_y_rule_is_40_not_32():
     # tip to tip in y: 33 nm and 39 nm are under 40 nm (missed by the old isotropic 32 nm), 40 nm passes
-    for gap_nm, n in ((33, 1), (39, 1), (40, 0), (4, 1)):
+    for gap_nm, n in ((33, 1), (39, 1), (40, 1), (71, 1), (72, 0), (4, 1)):      # 80 nm wide pins: 72 tip to tip as well
         rows = _rows(0, 0, 0, 0.432 + gap_nm / 1000)
         assert len(G.check(rows, G.DEFAULT_RULES)) == n, gap_nm
 

@@ -66,7 +66,7 @@ def _width(r):
 
 def pair_gap_nm(a, b, layer, table=None):
     """With the default table (table None) the technology is applied in full: a pair where either wire is wider than the minimum
-    width (M4/M5 >= 25 nm, M6/M7 >= 33 nm) needs 72 nm side by side (parallel run >= 0), and a true corner pair needs the LEF corner
+    width (M4/M5 >= 25 nm, M6/M7 >= 33 nm) needs 72 nm to a facing wire whose projection overlaps or touches (parallel run >= 0), side by side AND tip to tip, and a true corner pair needs the LEF corner
     spacing (40 nm on M4-M9).  A caller-supplied table is a plain directional (x, y) minimum and gets the old arithmetic."""
     rx, ry = min_gap_nm(layer, "x", table), min_gap_nm(layer, "y", table)
     dx = max(b[0] - a[2], a[0] - b[2])
@@ -76,15 +76,14 @@ def pair_gap_nm(a, b, layer, table=None):
     if dx < 0 and dy < 0:
         return 0.0, "overlap", max(rx, ry)
     if dy < 0:
-        return dx, "gap-in-x", (tech["wide_gap"] if wide and tech["dir"] == "V" else rx)
+        return dx, "gap-in-x", (tech["wide_gap"] if wide else rx)
     if dx < 0:
-        return dy, "gap-in-y", (tech["wide_gap"] if wide and tech["dir"] == "H" else ry)
+        return dy, "gap-in-y", (tech["wide_gap"] if wide else ry)
     if dx == 0 or dy == 0:          # touching along one axis: parallel run length 0 -> the side-by-side rule of that axis
-        side_x = tech is not None and tech["dir"] == "V"
         if dy == 0 and dx > 0:
-            return dx, "gap-in-x", (tech["wide_gap"] if wide and side_x else rx)
+            return dx, "gap-in-x", (tech["wide_gap"] if wide else rx)
         if dx == 0 and dy > 0:
-            return dy, "gap-in-y", (tech["wide_gap"] if wide and tech is not None and tech["dir"] == "H" else ry)
+            return dy, "gap-in-y", (tech["wide_gap"] if wide else ry)
     g = (dx * dx + dy * dy) ** 0.5
     if tech:
         return g, "corner", tech["corner"]
@@ -97,10 +96,7 @@ def pair_min_xy(a, b, layer, table=None):
     rx, ry = min_gap_nm(layer, "x", table), min_gap_nm(layer, "y", table)
     t = LEF_TECH.get(layer) if table is None else None
     if t and t["wide_w"] and max(_width(a), _width(b)) >= t["wide_w"]:
-        if t["dir"] == "V":
-            rx = max(rx, t["wide_gap"])
-        else:
-            ry = max(ry, t["wide_gap"])
+        rx, ry = max(rx, t["wide_gap"]), max(ry, t["wide_gap"])      # SPACINGTABLE PARALLELRUNLENGTH 0: any facing edges, side-by-side or tip-to-tip
     return rx, ry
 
 

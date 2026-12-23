@@ -82,8 +82,9 @@ def test_trim_check_area_width_coverage():
     assert R.min_area_nm2("M4") == 2000 and R.min_area_nm2("M8") == 7520
 
 
-@pytest.mark.parametrize("gap,bad", [(4, 1), (8, 1), (13, 1), (14, 1), (39, 1), (40, 0)])
+@pytest.mark.parametrize("gap,bad", [(4, 1), (8, 1), (13, 1), (14, 1), (39, 1), (40, 1), (71, 1), (72, 0)])
 def test_y_gaps(gap, bad):
+    # 80 nm wide pins: wide class, 72 nm tip to tip too (SPACINGTABLE PARALLELRUNLENGTH 0); min-width wires keep 40 (test below)
     assert R.violates((0, 0, 80, 432), (0, 432 + gap, 80, 864), "M7") == bool(bad)
 
 
@@ -113,3 +114,17 @@ def test_view_pin_gap_and_pinfix_use_the_same_wide_rule():
     assert len(rep) == 1 and rep[0]["rule_x_nm"] == 72
     thin = [("a", "M7", 0, 0, 0.032, 0.432), ("b", "M7", 0.032 + 0.05, 0, 0.114, 0.432)]
     assert not G.check([thin[0], ("b", "M7", 0.082, 0, 0.114, 0.432)], G.DEFAULT_RULES)       # both 32 nm wide, 50 nm apart: fine
+
+
+@pytest.mark.parametrize("gap,bad", [(33, 1), (40, 1), (71, 1), (72, 0)])
+def test_wide_pin_tip_to_tip_needs_72_when_projections_overlap(gap, bad):
+    """80 nm wide M7 pin above a 32 nm pin (the b2b pairs): the LEF SPACINGTABLE PARALLELRUNLENGTH 0 row gives 72 nm for any facing edges, not only side by side"""
+    a = (0, 0, 80, 432); b = (24, 432 + gap, 56, 432 + gap + 768)
+    assert R.violates(a, b, "M7") == bool(bad)
+    g, kind, m = R.pair_gap_nm(a, b, "M7")
+    assert kind == "gap-in-y" and g == gap and m == 72
+
+
+def test_thin_tip_to_tip_stays_40_and_wide_corner_stays_40():
+    assert R.violates((0, 0, 32, 432), (0, 432 + 39, 32, 900), "M7") and not R.violates((0, 0, 32, 432), (0, 432 + 40, 32, 900), "M7")
+    assert not R.violates((0, 0, 80, 432), (80 + 30, 432 + 30, 112 + 30, 900), "M7")        # corner distance 42.4 >= 40: the width table does not apply
