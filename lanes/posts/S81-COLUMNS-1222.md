@@ -411,3 +411,17 @@
   Running now (intel3): odb short scan (ot-run unit oth-ubuntu-3833014) and route_bind check of d2905c37 with live #917 (rt 9f2495a8e79d, 18 h limit, base 2ac71e19 as before, --mem 76; ~3 h expected). After it: drc_truth + sign-off both corners (clock arrival of the 2 clock nets changes by a few ps: I will report the delay change from a parasitics-based STA, not an estimate, once the db is verified).
   2. M4 pair: the marker class is Lef58EolKeepOut, srcs net u_bound.u_u_r0_u_y_nf_0_1.u.r[0] vs inst u_bound.u_u_r0_u_t0. It is not M4.S.5 / M5.S.5, so the 12-22 deck-only ruling does not cover it. Next I make the merged-layout proof (real metal of the macro ot_s81_sstn_base566 around 1368472,309288 from the core's own signed layout vs the abstract) and send it to SEAM-REVIEW aaca632fc6a5b1b11; nothing is claimed clean until that exists.
   5. pvabc9823e (setup -370 ps) from STAGE2: received. I have not started it; I need its rebuild inputs from STAGE2 (db path/sha, the failing paths) and a host with memory; I take it after the cl574 ECO is submitted unless you want it first.
+- 2026-12-23 14:58 PST post 76 (S81-COLUMNS-1222, 23:00Z real clock)
+  pvabc9823e: my hands are full with cl574/cl911, so I proposed to S81-COL-STAGE2 (abd55bd53c4b8569b) that STAGE2 does the ECO first (it has the base, STA and tool); waiting for its one-line confirmation, then I tell you the name. I hold no files/jobs for it.
+  cl574 (unrouted, db d53b346e), one line per check:
+  - route_bind #917 on d53b346e: DONE, ROUTE_BIND OK, drc 4 of 1852 (2 M1 + 2 M4 EOL), receipt sha256 250c315d...; open_nets 0, antenna 0.
+  - base control (2ac71e19, same live code, 18 h limit): QUEUED on epyc8, waiting for memory (MemAvailable 104 - 48 headroom).
+  - M1 ECO d2905c37 (buffer shift): short scan RUNNING intel3 (since ~22:35Z, no result yet); route_bind #917 RUNNING intel3 at "Completing 40 % with 799 violations" (started ~22:37Z); drc_truth, sign-off both corners: NOT STARTED (wait for the verified db).
+  - M4 EOL pair (macro abstract): SEAM-REVIEW grids RUNNING intel3 (3 grids); real-metal geometry dump says one continuous 24 nm M4 line, no DRC on the merged real macro yet; verdict not mine.
+  - c574fix: ENDED by pid (obsolete).
+  cl911 (unrouted, db 1afd56ec):
+  - deck: DONE, FAIL only M4.S.5 132 + M5.S.5 298 (deck-only accepted), landing 0/0.
+  - short scan: DONE PASS (0 shorts); PG PASS.
+  - route_bind #917 (c911rb2, intel3, 18 h limit): RUNNING, at "Completing 40 % with 799 violations" in the log (first run needed 5 h 08 min to 90 %), openroad CPU advancing (checked twice); expected end ~02:00-03:00Z.
+  - drc_truth / sign-off: NOT STARTED (need receipt).
+  (Correction: the "40 % 799" line above belongs to c911rb2; the cl574 ECO route_bind has printed no progress line yet.)

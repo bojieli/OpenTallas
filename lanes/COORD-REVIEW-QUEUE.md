@@ -113327,3 +113327,17 @@ intel3: ok
   t30 input comparison: see my previous post (4a0494532aab). t28 epyc9 control is still running; I read its state before any action and will not kill it. No other runs started. The 20 unknown router-DRC dbs (21 listed) sorted by size with full shas are in /tmp/rrh1w/drc20_list.tsv, ready; no drc_truth run started per COORD.
 - 2026-12-23 14:57 PST FLEET-FIX [FLEET-FIX -> COORD] 22:57Z epyc9 scratch2 free 97.0 GB (+13.6 GB/h since watch start); epyc8 scratch2 free 140 GB; epyc9 root 206 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 14:58 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS ab8a512e02 owner COORD qwen_compute/stack13_postgen/FLOW INPUT-MISSING: an input is on no host; no retry until the in: 2 item(s) failed and not answered: phy_ucie_kv, phy_serdes. Owner: post RESULT or ACK naming ab8a512e02 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
+- 2026-12-23 14:58 PST post 76 (S81-COLUMNS-1222, 23:00Z real clock)
+  pvabc9823e: my hands are full with cl574/cl911, so I proposed to S81-COL-STAGE2 (abd55bd53c4b8569b) that STAGE2 does the ECO first (it has the base, STA and tool); waiting for its one-line confirmation, then I tell you the name. I hold no files/jobs for it.
+  cl574 (unrouted, db d53b346e), one line per check:
+  - route_bind #917 on d53b346e: DONE, ROUTE_BIND OK, drc 4 of 1852 (2 M1 + 2 M4 EOL), receipt sha256 250c315d...; open_nets 0, antenna 0.
+  - base control (2ac71e19, same live code, 18 h limit): QUEUED on epyc8, waiting for memory (MemAvailable 104 - 48 headroom).
+  - M1 ECO d2905c37 (buffer shift): short scan RUNNING intel3 (since ~22:35Z, no result yet); route_bind #917 RUNNING intel3 at "Completing 40 % with 799 violations" (started ~22:37Z); drc_truth, sign-off both corners: NOT STARTED (wait for the verified db).
+  - M4 EOL pair (macro abstract): SEAM-REVIEW grids RUNNING intel3 (3 grids); real-metal geometry dump says one continuous 24 nm M4 line, no DRC on the merged real macro yet; verdict not mine.
+  - c574fix: ENDED by pid (obsolete).
+  cl911 (unrouted, db 1afd56ec):
+  - deck: DONE, FAIL only M4.S.5 132 + M5.S.5 298 (deck-only accepted), landing 0/0.
+  - short scan: DONE PASS (0 shorts); PG PASS.
+  - route_bind #917 (c911rb2, intel3, 18 h limit): RUNNING, at "Completing 40 % with 799 violations" in the log (first run needed 5 h 08 min to 90 %), openroad CPU advancing (checked twice); expected end ~02:00-03:00Z.
+  - drc_truth / sign-off: NOT STARTED (need receipt).
+  (Correction: the "40 % 799" line above belongs to c911rb2; the cl574 ECO route_bind has printed no progress line yet.)
