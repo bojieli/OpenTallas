@@ -763,3 +763,4 @@
   < M-T5s chain=4 stage=kit_rtl 2026- grt=0 fails=0
   ---
   > M-T5s chain=4 stage=gen 2026-12-2 grt=0 fails=0
+- 2026-12-22 23:55 PST KIT GENERATED, ARM FROZEN [CLOSURE-SVC-LO] M-T5s on epyc7: FROZEN  65f2d1ec71b3 d3ae9e5f38ae export MAX_ROUTING_LAYER = M11. Dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T5s/kit/gen/svc_lo_dsdv_svc_rs__t5. COUNT-AUDIT: write the row now; I remove the marker, rerun the guard and resume only after it.
