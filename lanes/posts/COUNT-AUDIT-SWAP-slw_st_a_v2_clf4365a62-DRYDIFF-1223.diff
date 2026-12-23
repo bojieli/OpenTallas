@@ -2,13 +2,13 @@
 --- DIE-BOUND.tsv (live, base sha a7513d7a6f98)
 +++ DIE-BOUND.tsv (dry)
 @@ -96,0 +97 @@
-+QC	slw_st_a_v2__clf4365a62	fc0492fecce8aed557378a55384f602d5beeb448445e88d09d145dd53cd532be	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 1a4dd9c10ecd; judged sweep real 0 of 289 (tool 61cc00834b7b); x; old pin: QC slw_st_a_v2__clf4365a62 counted ee9bc57c97b7
++QC	slw_st_a_v2__clf4365a62	fc0492fecce8aed557378a55384f602d5beeb448445e88d09d145dd53cd532be	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 1a4dd9c10ecd; judged sweep real 0 of 289 (tool 61cc00834b7b); new bt3 build of the unit, record 1a4dd9c10ecd (SIGN-QC-SLW, SIGNED minimal, TT -12.91 FF hold port-start only -118.0, internal 0); NOT a repair of the counted ee9bc57c97b7 (bt2): 402 pins differ from it (338 clk_t taps incl. 59 new, 42 strap_ca_k_*, 22 others), 10360 equal; FITS 0/0/0 against the plan ports, the counted db had CLOCK-TAP-ONLY 59; drc_truth real 0 of 289 markers tool 61cc00834b7b; COUNT-AUDIT pins-only scan 0 shorts, 10962 pin shapes, 310 pairs under 40 nm all exactly 32.0 nm; 8 hard-child FF libs 0.77 V 0 C; merged DRC on this database NOT RUN (PASS rows are on edeb93ed99fd); counted before: ee9bc57c97b7; old pin: QC slw_st_a_v2__clf4365a62 counted ee9bc57c97b7
 
 ##### DIE-FIT
 --- DIE-FIT.tsv (live, base sha bf2a1ab5d573)
 +++ DIE-FIT.tsv (dry)
 @@ -892,0 +893 @@
-+QC	slw_st_a_v2__clf4365a62	yes	no	fc0492fecce8	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1a4dd9c10ecd; dump sha fc0492fecce8; 10821 pins, bbox [0.0, 0.0, 622.08, 1339.2]; x
++QC	slw_st_a_v2__clf4365a62	yes	no	fc0492fecce8	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1a4dd9c10ecd; dump sha fc0492fecce8; 10821 pins, bbox [0.0, 0.0, 622.08, 1339.2]; new bt3 build of the unit, record 1a4dd9c10ecd (SIGN-QC-SLW, SIGNED minimal, TT -12.91 FF hold port-start only -118.0, internal 0); NOT a repair of the counted ee9bc57c97b7 (bt2): 402 pins differ from it (338 clk_t taps incl. 59 new, 42 strap_ca_k_*, 22 others), 10360 equal; FITS 0/0/0 against the plan ports, the counted db had CLOCK-TAP-ONLY 59; drc_truth real 0 of 289 markers tool 61cc00834b7b; COUNT-AUDIT pins-only scan 0 shorts, 10962 pin shapes, 310 pairs under 40 nm all exactly 32.0 nm; 8 hard-child FF libs 0.77 V 0 C; merged DRC on this database NOT RUN (PASS rows are on edeb93ed99fd); counted before: ee9bc57c97b7
 
 ##### results
 --- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha a6df887b84ff)
