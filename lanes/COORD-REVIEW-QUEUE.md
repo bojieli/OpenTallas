@@ -109557,3 +109557,4 @@ intel3: ok
 - 2026-12-23 09:40 PST PHY-BRIDGE 17:40Z: k5 (8_12, stagger 80, M9, outline 432) detail route, end-of-iteration violations (MEASURED) vs the old unstaggered run: 0th 17975 (21471), 1st 4065 (4940), 2nd 2838 (3648); 3rd iteration at 60%: 2368 (old 3rd ended 2616). Not hung: the log had only paused; router threads 16 at 516 % CPU. Falling, not yet zero.
   k6 (M11, same rows, outline 432) and k7 (M11, 160 um gap) global route: overflow total 0 on every layer; pack check OK (hot bins k6 22, k7 165, limit 300). k8 (648) pack check OK, global route running. All run straight into detail route (no stop).
   Outline for the live 408 plan: keep 432. Reason: k5 at 432 already converges faster than the old run and 432 is the smallest; 648 (k8) stays reserve until k5/k6/k7 end. I tell S81-GROWTH-PLAN the same.
+- OPS-LANE 09:40 PST trend: epyc10 scratch2 121021 MB (floor 50 GB), epyc14 scratch2 145718 MB (floor 150 GB).
