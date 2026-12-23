@@ -1,4 +1,4 @@
-# 2026-12-23 10:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 10:42 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -446,7 +446,7 @@ HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	
 HEAD	hd_host_n	e028b95da2a8752673f8004bf5bb0d76288f82d527ab9dd3f10a6131fb0f5208	0	33649	33657	2061	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_lep0N	566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	0	299906	300904	7375	-	-	37	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-HEAD	hd_lep0N_w	b51199abd07882ec89aa7ca7e5948e7a437eb8025266fbad9dd2a3837ebb30f3	0	144860	145158	5884	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+HEAD	hd_lep0N_w	327cae364328569b35f06902bf08d261947c49cb754ac3f8cea8f644602ddeb2	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_mesh_e	19b42862ae4e0cdff37702d205d50ab99706b22dc3fe5e3a1bd03da303c74463	0	3670	3674	482	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	0	295097	295280	5101	-	-	3	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
