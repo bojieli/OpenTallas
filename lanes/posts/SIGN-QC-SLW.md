@@ -451,3 +451,9 @@
   - PIN CONFLICT to settle: COORD named pin trims on slw_fw_v2__cl8f84514c (68 nm) and slw_fe_v2__clf110fab2 (39 nm); PIN-GAP's scan (PIN-SCAN-72-b2b-1223.tsv) names OTHER units: slw_fe_v1__cl95cd1d0c (3 pins: trim 7/32/28 nm) and slw_fw_v2__cl8537f156 (trim 36 nm). Those two units are the ones SEAM called ARTEFACT (no repair, to COUNT-AUDIT). Which pair do you want built? I start no trim before you say, since a trim changes the counted db of a unit that is otherwise accepted. PIN-GAP has no plan file for 72 nm; trim_check is in PR #929.
   - slw_sc_v2 merged DRC (core qfd_dv_s5_sc2_leaf 09dbfae5cdca, 48 GB/44 container): SIGN-QC-QFD has none; not started yet, needs the counted parent db 0770787d88ac and the core builds staged on intel2.
   - Hold ECOs: fc0492fecce8 filler step on epyc13 since 16:51Z (still alive at last look); c79c3773c4ec route in 1st optimization iteration on epyc9.
+- 2026-12-23 09:37 PST SIGN-QC-SLW: handover answered; clcc9d0155 hold ECO now RUNNING on epyc14.
+  - QC-SLW-PROOF and QC-TRIM-4 got command lines and paths by message. I keep only the 3 hold ECOs.
+  - clcc9d0155: admitted on epyc14 after 243 s wait, started ~17:05Z, base sha 54dc3460bb4b checked. intel2 waiter cancelled by exact pid.
+  - RECORD NOTE: the setup-room pre-check was skipped (--skip-setup-room) for clcc9d0155 because the l4/l5 macro input pins c_i are not in the TT endpoint dump. The final sign-off judges TT setup (neighbouring c_i pins ~500 ps slack vs -42 ps limit).
+  - Insertion memory: measured route peaks 41.0 GB (fc0492) and ~38.6 GB (c79). +25 % = ~50 GB, so --mem 50 stands; the insert step itself is smaller than the route. epyc7 admits 76 GB now but the clcc inputs are on epyc14/intel2 only, so it stays on epyc14.
+  - fc0492fecce8: route 0 violations, filler step running, merged DRC on intel3 running. c79c3773c4ec: route running on epyc9.
