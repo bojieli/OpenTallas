@@ -1,4 +1,5 @@
 {
+"built": "2026-12-23: per chain the LARGEST longest-consecutive-stage hop (um, rounded) over the plans above; they differ on 19 kv3_pv_v12 chains (e.g. landing_raw_branches[49]: 791 in v3, 845 in v1n)",
 "chains": {
 "kv3_hg": {
 "landing_raw_branches[0]": 1348,
@@ -1108,7 +1109,7 @@
 "landing_raw_branches[46]": 501,
 "landing_raw_branches[47]": 501,
 "landing_raw_branches[48]": 611,
-"landing_raw_branches[49]": 791,
+"landing_raw_branches[49]": 845,
 "landing_raw_branches[4]": 456,
 "landing_raw_branches[50]": 720,
 "landing_raw_branches[52]": 621,
@@ -3068,6 +3069,17 @@
 },
 "die": "qwen_kvsys",
 "limit_um": 405,
-"note": "KV-WIDE 12-23 hop sweep (HOPS-1223.tsv): chains whose longest consecutive-stage hop exceeded 405 um when the plan was frozen; value = longest hop (um, rounded). A chain listed here is REPORT-ONLY while its hop does not grow; any other chain over 405, or a listed one that grew, is an ERROR.",
-"plan": "qwen_kvsys C5 plan 8357b39a4765"
+"note": "Chains over 405 um in a plan in use: REPORT-ONLY while the hop does not grow (+1 um); any other chain over 405, or a listed one that grew, is an ERROR. Replaces the 8357b39a4765 list (KV-WIDE HOPS-1223.tsv).",
+"plans": [
+{
+"path": "epyc7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a6_main_1222/gate_c6v3/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-REBUILD-V3.json",
+"role": "v3 plan row (most KV types)",
+"sha256": "2abc80a58bb0b3314ca1de85831976ed6fa190128b8e94816250aad2613869c6"
+},
+{
+"path": "epyc13 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P18v4ne_c5_v4ne_clands/plan_row_KV-AREA-C5.p18bp.json",
+"role": "v1n plan row (epyc13 kit)",
+"sha256": "2625e26cd6f8398f1406832feaedf7dc1294171ba24df0f48342c5a70e253303"
+}
+]
 }

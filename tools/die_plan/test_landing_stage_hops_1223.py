@@ -79,3 +79,30 @@ def test_check_with_a_landing_network_also_carries_the_hop_errors_and_warnings()
     finally:
         LC.STAGE_HOP_FROZEN = None
     assert not any("stage hop" in e for e in r2["errors"]) and any("stage hop" in w and "report-only" in w for w in r2["warnings"])
+
+
+def test_a_missing_frozen_list_is_an_error_for_kv_and_a_visible_warning_elsewhere():
+    LC.STAGE_HOP_FROZEN = {"unreadable": "/x/landing_stage_hops_frozen.json"}
+    try:
+        r = LC.check_stage_hops(plan([100]))                                   # KV die, nothing over the limit: the missing list still shows
+        assert r["errors"] and "missing or unreadable" in r["errors"][0]
+        r = LC.check_stage_hops(plan([1527]))                                  # KV die with a long hop: error for the missing list AND for the hop (nothing is frozen)
+        assert len(r["errors"]) == 2
+        r = LC.check_stage_hops(plan([1527], die="qwen_compute"))
+        assert not r["errors"] and any("missing or unreadable" in w for w in r["warnings"]) and any("report-only" in w for w in r["warnings"])
+    finally:
+        LC.STAGE_HOP_FROZEN = None
+
+
+def test_an_unreadable_file_on_disk_takes_the_same_path(tmp_path, monkeypatch):
+    monkeypatch.setattr(LC, "STAGE_HOP_FROZEN", None)
+    monkeypatch.setattr(LC, "__file__", str(tmp_path / "landing_contract.py"))              # no list beside it
+    r = LC.check_stage_hops(plan([100]))
+    assert r["errors"] and "missing or unreadable" in r["errors"][0]
+    LC.STAGE_HOP_FROZEN = None
+
+
+def test_the_frozen_list_names_the_plans_it_was_built_from_and_takes_the_larger_hop():
+    doc = LC._frozen_hops()
+    assert [p["sha256"][:12] for p in doc["plans"]] == ["2abc80a58bb0", "2625e26cd6f8"]
+    assert doc["chains"]["kv3_pv_v12"]["landing_raw_branches[49]"] == 845          # 791 in the v3 plan, 845 in the v1n plan: no ERROR for either

@@ -42,7 +42,7 @@ def _frozen_hops():
         from pathlib import Path
         f=Path(__file__).with_name("landing_stage_hops_frozen.json")
         try:STAGE_HOP_FROZEN=json.loads(f.read_text())
-        except (OSError,ValueError):STAGE_HOP_FROZEN={}
+        except (OSError,ValueError):STAGE_HOP_FROZEN={"unreadable":str(f)}      # a missing / unreadable list is never a silent report-only (COORD 12-23)
     return STAGE_HOP_FROZEN
 
 
@@ -65,11 +65,16 @@ def check_stage_hops(P,frozen=None,limit=STAGE_HOP_LIMIT_UM):
     -> dict(errors=[..], warnings=[..], findings=[dict(type,chain,hop,length_um,frozen_um,level)])"""
     import math
     die=(getattr(P,"die",None) or {}).get("name")
+    out=dict(errors=[],warnings=[],findings=[])
     if frozen is None:
         doc=_frozen_hops()
         # a die with no frozen list (QC, S81, HEAD: 21 QC types are over the limit today) is REPORT-ONLY until its own list exists: the check never turns a whole existing die red
         frozen=doc.get("chains",{}) if doc.get("die")==die else None
-    out=dict(errors=[],warnings=[],findings=[])
+        if "unreadable" in doc:
+            # a missing / unreadable list is never a silent report-only (COORD 12-23): the KV die cannot be judged without it = ERROR; any other die stays report-only with a visible line
+            msg=f"landing_stage_hops_frozen.json missing or unreadable ({doc['unreadable']}): the stage-hop check cannot tell frozen chains from new ones"
+            out["errors" if die=="qwen_kvsys" else "warnings"].append(msg)
+            frozen={} if die=="qwen_kvsys" else None
     types=getattr(P,"types",None) or {}
     for tn,t in sorted(types.items()):
         clock=(t.get("clock") if isinstance(t,dict) else None) or {}
