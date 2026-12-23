@@ -102664,3 +102664,4 @@ intel3: ok
   - svc_lo_dsdv_svc_rs_w__t1: arm_M-W1b on intel3, same lane dir under scratch3, bind running since 08:05Z, plan_m11_w sha 15bae2a134b1 (same plan as the placed arm on epyc8).
   - fixloop.py: not run first: my trees come from the S81-INT-R3 formG source (no outside links; the kit_rtl step passed for t3/t5 on it). If kit_rtl refuses I run it at once.
   - Markers: source file only, until generation; freeze watchers armed (freeze3.sh); I send COUNT-AUDIT the kit paths the moment they freeze and re-bind row 164 for W1b. Waiter: these two are covered by the freeze watchers and CHAIN logs; I add them to w8.
+- 2026-12-23 00:06 PST FLEET-FIX epyc14 root fs / free 277 GB, back at/above 160 GB
