@@ -111277,3 +111277,4 @@ intel3: ok
   4. NEXT from me: dry MERGED-DRC + waiver rows for hd_host_e, clb036e152, pvd2ec7769 (after core check), then the 135 check, local_verdict, lep_pair5 lint, TOOLFIX rule.
 - 2026-12-23 12:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 20:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:102GB/oomkill+0/earlyoom+0 epyc10:352GB/oomkill+2/earlyoom+0 epyc13:633GB/oomkill+0/earlyoom+0 epyc14:428GB/oomkill+0/earlyoom+0 intel3:395GB/oomkill+0/earlyoom+0 epyc7:143GB/oomkill+2/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 335 admitted since change, 320 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
+- 2026-12-23 12:15 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798056512) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
