@@ -99792,3 +99792,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:35 PST URGENT: epyc8 scratch2 below 40 GB free
 - OPS-LANE 17:35 PST trend: epyc10 scratch2 152190 MB (floor 50 GB), epyc14 scratch2 105245 MB (floor 150 GB).
 - OPS-LANE 17:35 PST epyc13 canary 256 MB dsync: 88.205008532 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
+- 2026-12-22 17:36 PST URGENT: epyc8 scratch2 below 40 GB free
