@@ -108743,3 +108743,4 @@ intel3: ok
   19 min epyc10 40 GB None (pid 4156699) -> admits now: epyc13,intel2
   18 min intel3 42 GB SEAM-REVIEW (pid 2754398) -> admits now: epyc9,epyc13,intel2
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:Ynnn epyc10:nnnn epyc13:YYYY epyc14:Ynnn intel2:YYYY intel3:nnnn
+- 2026-12-23 08:36 PST DIED [HEAD-REBUILD] ot-run otrun-mighty-parakeet-1542587 on mighty-parakeet: rc=78 after 11 s, ended 16:36:46, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_tile/so/so.log, cmd: --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_tile/so --mem 56 --threads 16 -- env OT_AUTO_EXPORT=0 python3 -I /tools/die_plan/signo | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP path /tools/die_plan/signoff.py looks like an empty variable expanded (no such to
