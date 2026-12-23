@@ -245,7 +245,20 @@ def build(cfg):
     return out
 
 
-def check(state=None, max_age=300.0, now=None, restart=False, runner=None):
+def holder_procs(proc="/proc"):
+    """pids of running `ot_input_holder.py hold` processes (cmdline scan of /proc; skips this process)"""
+    out = []
+    for d in glob.glob(os.path.join(proc, "[0-9]*")):
+        try:
+            argv = open(os.path.join(d, "cmdline"), "rb").read().split(b"\0")
+        except OSError:
+            continue
+        if any(a.endswith(b"ot_input_holder.py") for a in argv) and b"hold" in argv and int(os.path.basename(d)) != os.getpid():
+            out.append(int(os.path.basename(d)))
+    return sorted(out)
+
+
+def check(state=None, max_age=300.0, now=None, restart=False, runner=None, procs=None):
     """FLEET-FIX 12-23 dead-man: (ok, message).  The holder is alive when status.json is younger than max_age seconds AND its pid is a live process.
     epyc7 ran 6 days with no holder (service stopped 12-17 02:06Z, a stray status writer until 12-23 07:01Z) and intel2's has been dead since 12-16
     without anyone seeing it.  restart=True runs `systemctl --user start ot-input-holder.service` (the original start; idempotent) when it is dead."""
@@ -262,6 +275,9 @@ def check(state=None, max_age=300.0, now=None, restart=False, runner=None):
         if alive and age <= max_age:
             return True, "holder alive pid %d, status %.0f s old, %d held / %d absent" % (pid, age, len(st.get("held", [])), len(st.get("absent", [])))
         why = "pid %d %s, status %.0f s old (max %.0f)" % (pid, "alive" if alive else "DEAD", age, max_age)
+    running = holder_procs() if procs is None else procs
+    if running:     # a holder process exists (hand-started, or status.json unwritable / stale): never start a second one over it
+        return False, "HOLDER-STALE %s: %s; but `ot_input_holder.py hold` runs as pid %s: not restarting" % (os.uname()[1], why, ",".join(map(str, running)))
     msg = "HOLDER-DEAD %s: %s" % (os.uname()[1], why)
     if restart:
         runner = runner or (lambda c: subprocess.run(c, check=False).returncode)
