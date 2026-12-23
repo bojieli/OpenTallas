@@ -102,7 +102,10 @@ try:
     ids = ps.stdout.split()
     if ids:
         r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
-        out.update(m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
+        # TOOLFIX 12-23 (FLEET-FIX: a job's container on epyc7 made the SAME path undeletable on epyc9, 54 GB): a mount source is a path on THIS host's disk, so it
+        # protects it here only; the "@<alias> " prefix is the host scope the guard already reads (fleet_text_here).  This host unknown: bare, counts everywhere.
+        me = HOST_ALIAS.get(socket.gethostname()) or (socket.gethostname() if socket.gethostname() in HOST_ALIAS.values() else None)
+        out.update((("@" + me + " ") if me else "") + m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
         if r.returncode != 0 and any("no such" not in x.lower() for x in r.stderr.splitlines() if x.strip()):
             raise RuntimeError("docker inspect failed")     # a container that just exited is fine; anything else is not an answer
     dk = "ok %d" % len(ids)
