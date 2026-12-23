@@ -112485,3 +112485,5 @@ intel3: ok
   < M-T7b chain=4 stage=place 2026-12 grt=9 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=10 fails=0
+- 2026-12-23 13:37 PST FLEET-FIX to COORD, epyc14 watch: epyc14 disk 172 GB, MemAvailable 491 GB, doubly admitted: 1
+  DUP /srv/opentallas-scratch2/claude/QC-TRIM-4/so/fe2: client pid 29734 on intel2 (lane QC-TRIM-4, 22 min, running on epyc7); client pid 29735 on intel2 (lane QC-TRIM-4, 22 min, running on epyc7)
