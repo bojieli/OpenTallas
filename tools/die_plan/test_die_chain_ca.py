@@ -112,12 +112,14 @@ def test_chain_uses_the_die_frame_unless_caller_supplies_a_plan(tmp_path):
 
 # ---- STA_CA verdict file (DIE-HEAD 12-22): PASS / FAIL / NOT_PROVEN, never a silent skip ------------------------------------------
 import json
+import sys
+sys.path.insert(0, str(HERE))
 
 
 _RV_ALL = dict(cores={"c1": {"status": "REAL"}}, types={"t1": {"status": "REAL"}, "t2": {"status": "REAL"}})
 
 
-def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}', plan_args=None, rv=None):
+def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}', plan_args=None, rv=None, stale=False):
     t = tmp_path / "die_plan"; (tmp_path / "s81_head").mkdir(); t.mkdir()
     for n, d, rc in (("landed_phase_ocv.py", tmp_path / "s81_head", ocv_rc), ("count_align_plan.py", t, 0), ("count_align_bind.py", t, 0),
                      ("die_sta_related.py", t, None)):
@@ -132,6 +134,8 @@ def _run_ca(tmp_path, ocv_rc=0, ca_rc=0, allow=None, plan_doc='{"summary": {}}',
         (tmp_path / "out" / "real_views").mkdir(parents=True, exist_ok=True)
         (tmp_path / "out" / "real_views" / "real_views.json").write_text(json.dumps(rv if rv is not None else _RV_ALL))
     env = dict(os.environ, CA_TOOLS=str(t), REAL_VIEWS="0"); env.pop("CA_ALLOW_NOT_PROVEN", None)
+    if rv is not False and not stale:
+        env["REAL_VIEWS_GIVEN"] = "1"      # the caller's own real_views.json (like kit2e_ca_fallback.sh)
     if allow: env["CA_ALLOW_NOT_PROVEN"] = allow
     if plan_args: env["CA_PLAN_ARGS"] = plan_args
     r = subprocess.run(["bash", str(SH), str(tmp_path / "proof"), str(tmp_path / "plan.json"), str(tmp_path / "out")], capture_output=True, text=True, env=env)
@@ -272,3 +276,16 @@ def test_the_hold_report_names_the_contract_cores_and_types(tmp_path, capsys):
     RV.report(str(sd), str(rvj))
     out = capsys.readouterr().out
     assert "CONTRACT (not measured): cores kp4,sram | types hd_lep0N" in out and "never PASS" in out
+
+
+def test_a_real_views_json_left_by_an_earlier_run_is_not_evidence(tmp_path):
+    r, v, _ = _run_ca(tmp_path, stale=True)             # a complete json is on disk, REAL_VIEWS=0 and not given by the caller: this run proved none
+    assert v["verdict"] == "PASS_CONTRACT" and v["coverage"] is None and not (tmp_path / "out" / "real_views" / "real_views.json").exists()
+
+
+def test_an_empty_real_views_document_is_never_complete(tmp_path):
+    import real_views as RV
+    assert RV.coverage(dict(cores={}, types={}))["complete"] is False
+    assert RV.coverage(dict(cores={}, types={"t": {"status": "REAL"}}))["complete"] is True
+    r, v, _ = _run_ca(tmp_path, rv=dict(cores={}, types={}))
+    assert v["verdict"] == "PASS_CONTRACT"

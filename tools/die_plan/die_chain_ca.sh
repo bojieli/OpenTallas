@@ -10,6 +10,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); T=${CA_TOOLS:-$HERE}; H=$T/../s81_head
 mkdir -p "$OUT"; log(){ echo "$1 $(date '+%F %T')" >> "$OUT/CHAIN.log"; }
 rc=0; R_OCV=NA; R_PLAN=NA; R_BIND=NA; R_STA=NA; R_LEG=NA; STA_NOTE=""
 rm -f "$OUT/sta_ca.verdict.json"
+# a real_views.json left by an EARLIER run is not evidence for this one (REAL_VIEWS=0 or a failed step would otherwise read it): only the caller's own (REAL_VIEWS_GIVEN=1) or this run's step may write it
+[ "${REAL_VIEWS_GIVEN:-0}" = 1 ] || rm -f "$OUT/real_views/real_views.json"
 # CA_REGIONS=regions.json ({part_region}): the OCV rows (and so the plan and the bind) are keyed by the DECLARED region, not the finer partition
 PRA=(); [ -n "${CA_REGIONS:-}" ] && PRA=(--part-region "$CA_REGIONS")
 python3 -s "$H/landed_phase_ocv.py" "$PLAN" "$PROOF" --tools "$T" --clock-cell "$CC" ${PRA[@]+"${PRA[@]}"} --out "$OUT/landed_phase_ocv.json" > "$OUT/ca_ocv.log" 2>&1; r=$?; R_OCV=$r; log "CA_OCV $r"; [ $r -ne 0 ] && rc=1

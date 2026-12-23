@@ -594,7 +594,7 @@ def coverage(rv):
     cc = sorted(n for n, v in rv["cores"].items() if not isinstance(v, dict) or v.get("status") != "REAL")
     ct = sorted(n for n, v in rv["types"].items() if not isinstance(v, dict) or v.get("status") != "REAL")
     return dict(cores_real=len(rv["cores"]) - len(cc), cores=len(rv["cores"]), types_real=len(rv["types"]) - len(ct), types=len(rv["types"]),
-                contract_cores=cc, contract_types=ct, complete=not cc and not ct)
+                contract_cores=cc, contract_types=ct, complete=bool(rv["cores"] or rv["types"]) and not cc and not ct)
 
 
 def report(sta_dir, views=None):
