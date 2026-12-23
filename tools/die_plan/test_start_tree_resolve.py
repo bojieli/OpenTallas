@@ -742,3 +742,106 @@ def test_site_ok_uses_the_column_test_of_the_bay_search():
     assert R.Placer(rect, **kw).site_ok((100.0, 0.0), 1) is True
     assert R.Placer(rect, columns=FakeColumns({(100000, 0)}), **kw).site_ok((100.0, 0.0), 1) is True
     assert R.Placer(rect, columns=FakeColumns(set()), **kw).site_ok((100.0, 0.0), 1) is False
+
+
+# ---- --reach-regions: a lower reach where an edge end lies in a rectangle ------------------------------------------------------------
+def _solve_regions(regions):
+    pins = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+    tree, cyc = build(pins)
+    tree.reach_regions = regions
+    A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    ver, n, got = R.verify(tree, cyc, A, D)
+    hops = []                           # (hop, lowest reach of the two ends) per START edge between stages
+    for x in tree.order():
+        for k in tree.N[x].kids:
+            u, c = tree.N[x], tree.N[k]
+            hops.append((R.hop(u.rect, c.rect), tree.reach_between(R.centre(u.rect), R.centre(c.rect)), u.pos, c.pos))
+    return tree, ver, hops, sorted((n.id, tuple(n.pos)) for n in tree.N.values())
+
+
+def test_regions_helper_takes_the_minimum_over_both_ends():
+    tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    tree.reach_regions = [(0.0, -10.0, 100.0, 10.0, 250.0), (50.0, -10.0, 300.0, 10.0, 200.0)]
+    assert tree.reach_at((10.0, 0.0)) == 250.0 and tree.reach_at((75.0, 0.0)) == 200.0 and tree.reach_at((1000.0, 0.0)) == tree.reach == 405.0
+    assert tree.reach_between((10.0, 0.0), (1000.0, 0.0)) == 250.0 and tree.reach_between((1000.0, 0.0), (75.0, 0.0)) == 200.0
+    assert tree.reach_between((1000.0, 0.0), (2000.0, 0.0)) == 405.0
+
+
+def test_no_regions_or_a_region_at_the_full_reach_changes_nothing():
+    base = _solve_regions([])
+    same = _solve_regions([(900.0, -50.0, 1700.0, 50.0, 405.0)])         # a region at the base reach lowers nothing
+    assert same[3] == base[3] and same[1] == base[1] | {'max_over_edge_reach_um': same[1]['max_over_edge_reach_um']} and 'max_over_edge_reach_um' not in base[1]
+    assert same[1]['max_over_edge_reach_um'] <= 0
+
+
+def _part_hops(tree):
+    return {q: R.hop(tree.N[x].rect, list(tree.pins[q]) * 2) for x in tree.order() for q in tree.N[x].parts}
+
+
+@pytest.mark.parametrize('guard', [False, True])
+def test_an_edge_with_an_end_in_a_region_is_split_further_one_outside_is_not(monkeypatch, guard):
+    monkeypatch.setattr(R, 'SITE_REACH_GUARD', guard)               # the opt-in guard tests the same per-edge reach
+    base = _solve_regions([])
+    low = _solve_regions([(850.0, -50.0, 950.0, 50.0, 150.0)])           # around the START pin of part q only
+    hb, hl = _part_hops(base[0]), _part_hops(low[0])
+    assert hb['q'] > 150.0 and hl['q'] <= 150.0                            # the edge that ends in the region got shorter (a stage was added)
+    assert len(low[0].N) > len(base[0].N)
+    assert hl['p'] == pytest.approx(hb['p']) and hl['p'] > 150.0           # the edge to p, ends outside the rectangle, is not touched
+    assert low[1]['max_over_edge_reach_um'] <= 1e-6 and low[1]['origin_errors'] == 0
+
+
+def test_regions_file_validation(tmp_path):
+    def f(doc):
+        p = tmp_path / 'r.json'
+        p.write_text(json.dumps(doc))
+        return str(p)
+    ok = dict(schema='ot_start_reach_regions/1', regions=[dict(rect_um=[0, 0, 10, 10], reach_um=300)])
+    assert R.load_reach_regions(f(ok), 405.0) == [(0.0, 0.0, 10.0, 10.0, 300.0)] and R.load_reach_regions(None, 405.0) == []
+    for bad in (dict(ok, schema='x'), dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10, 10], reach_um=406)]),
+                dict(schema=ok['schema'], regions=[dict(rect_um=[10, 0, 0, 10], reach_um=300)]), dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10], reach_um=300)]),
+                dict(schema=ok['schema'], regions=[dict(rect_um=[0, 0, 10, 10], reach_um=0)]), dict(schema=ok['schema'])):
+        with pytest.raises(R.ResolveError, match='reach-regions'):
+            R.load_reach_regions(f(bad), 405.0)
+    with pytest.raises(R.ResolveError, match='reach-regions'):
+        R.load_reach_regions(f(ok), 250.0)                                  # a region above the run's reach would relax it
+
+
+def test_unplaced_detail_names_position_part_blocker_and_the_nearest_placeable_site():
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    pl = R.Placer([('grid', 'g', (0, -50, 5000, 50))])
+    n = tree.N['st:ha']
+    n.pos = (300.0, 0.0)
+    pl.take([270.0, -2.0, 330.0, 2.0])                                       # the whole neighbourhood of the wish is taken
+    fixed = [[100.0, 0.0, 100.0, 0.0]]
+    d = R.unplaced_detail(tree, pl, n, fixed)
+    assert d['want_um'] == [300.0, 0.0] and d['part'] == 'grid' and d['spiral_sites'].get('occupied', 0) > 0
+    assert d['nearest_placeable'] is not None and d['nearest_placeable']['moved_um'] > 0 and d['neighbours'][0]['reach_um'] == 405.0
+    assert pl.why_not((300.0, 0.0), 4) == 'occupied' and pl.why_not((1000.0, 0.0), 4) is None
+
+
+def test_neighbour_budgets_and_the_verdict_follow_the_regions():
+    tree, cyc = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    n = tree.N['st:ha']
+    n.pos = (300.0, 0.0)
+    plain = {tuple(p): b for p, b in tree.neighbours(n, reset=False)}
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]                 # around q's START pin
+    low = {tuple(p): b for p, b in tree.neighbours(n, reset=False)}
+    assert low[(900.0, 0.0)] == pytest.approx(plain[(900.0, 0.0)] - 255.0) and low[(2500.0, 0.0)] == plain[(2500.0, 0.0)]
+    assert R.verification_failed(dict(origin_errors=0, max_start_hop_um=100.0, max_over_edge_reach_um=0.5), 405.0)
+    assert R.verification_failed(dict(origin_errors=1, max_start_hop_um=100.0), 405.0) and R.verification_failed(dict(origin_errors=0, max_start_hop_um=300.1), 300.0)
+    assert not R.verification_failed(dict(origin_errors=0, max_start_hop_um=300.0, max_over_edge_reach_um=-3.0), 300.0)
+
+
+def test_split_output_stands_closer_to_the_pin_inside_a_region():
+    def final_pos(regions):
+        tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+        tree.reach_regions = regions
+        tree.N['st:ha'].pos = (300.0, 0.0)
+        tree.split_output('st:ha', 'q')
+        return [n.pos for n in tree.N.values() if n.parts == ['q'] and n.region != 'st:ha'][0]
+    far, near = final_pos([]), final_pos([(850.0, -50.0, 950.0, 50.0, 150.0)])
+    assert far[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 405.0 / 600.0))
+    assert near[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 150.0 / 600.0)) and near[0] > far[0]
