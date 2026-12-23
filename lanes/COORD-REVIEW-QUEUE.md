@@ -107768,3 +107768,4 @@ intel3: ok
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=7 fails=0
 - 2026-12-23 07:19 PST SMELL [SMELL-WATCH -> QC-MARKS-SLW; cc COORD] 1 kit-class(es): rbp route_binding.61b86d4dadc04f7b.router [SILENT] epyc10: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-23 07:19 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 209 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
