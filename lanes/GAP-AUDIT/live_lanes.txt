@@ -1,5 +1,6 @@
 # generated from lanes/LIVE-LANES.tsv (status live or live-with-jobs) before each gap_run; do not edit
 ATTEND
+AUTO-CLOSE
 AUTO-CLOSE2
 AUTO-EXPORT
 CLOSURE-SVC-LO
@@ -39,7 +40,6 @@ KV-WIDE
 KV-WIDE9
 M11-SVC-HI
 MDRC-CORES
-MERGED-DRC
 NOPROG-FIX-1115
 OPS-WRITEUP
 ORPHAN-WATCH
