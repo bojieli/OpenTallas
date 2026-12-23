@@ -113026,3 +113026,13 @@ intel3: ok
   DUP /srv/opentallas-scratch2/claude/DIE-HEAD/swapmaps: client pid 2411187 on epyc7 (lane DIE-HEAD, 74 min, running on epyc7); client pid 2411200 on epyc7 (lane DIE-HEAD, 74 min, running on epyc7); client pid 2411207 on epyc7 (lane DIE-HEAD, 74 min, running on epyc7)
 - 2026-12-23 14:24 PST DIED [QC-REBUILD-3] ot-run oth-ubuntu-181840-1798062033 on mighty-parakeet: rc=2 after 2649 s, ended 22:24:36 env=wave+0, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/armL/L3b/run_L3b.log, cmd: --mem 18 --threads 16 --disk 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/armL/L3b/kit -- bash | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./cbf_q00_s2/run_grt.log: make: *** [Makefile:499: /work/run/results/asap7/dp_cbf_q00_s2/base/ | evidence=./cbf_q00_s2/run_grt.log: OT_CLAND BAND FAIL u_cland_bc_i10 (ring:bc_i10+ff): 12541 cells, reserve need 4299.7 um2, band area 5453.2 um2 (ratio 0.79): OT_CLAND no legal nonoverlapping row/site in reserved band for u_bound.u_cland_bc_i10/u_ring.dch\[7\].sd_c\[254\]$_DFFE_NP_ (ring:bc_i10+x+ff) ./cbf_
 - 2026-12-23 14:24 PST DIED [QC-REBUILD-3] ot-run oth-ubuntu-181630-1798062033 on mighty-parakeet: rc=2 after 2667 s, ended 22:24:54 env=wave+0, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/armL/L2b/run_L2b.log, cmd: --mem 18 --threads 16 --disk 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/armL/L2b/kit -- bash | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./cbf_q00_s2/run_grt.log: make: *** [Makefile:499: /work/run/results/asap7/dp_cbf_q00_s2/base/ | evidence=./cbf_q00_s2/run_grt.log: OT_CLAND BAND FAIL u_cland_writer_start_y_o11_5 (writer-start:y_o11): 3 cells, reserve need 1.2 um2, band area 18.7 um2 (ratio 0.06): OT_CLAND no legal nonoverlapping row/site in reserved band for u_bound.u_cland_writer_start_y_o11_5/_0_ (writer-start:y_o11) ./cbf_q00_s2/ru
+- 2026-12-23 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 90G; epyc14 92% 615G; epyc9100% 70G; epyc10 99% 136G; epyc7 99% 132G; intel3 98% 85G;
+# UNIT-FAIL 2026-12-23 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
