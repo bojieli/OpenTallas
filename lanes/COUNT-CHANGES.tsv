@@ -1831,3 +1831,5 @@
 2026-12-23 11:05 run 1223111933-fdd2c102	HEAD	hd_lep0N_w	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: MEASURED 12-23 (COORD word 12-23; sign-off HEAD-LEP0N so327/so_pg, hub copy evidence/COUNT-AUDIT/lepw_unsign-1223/): out of SIGNED, stage 1 stays. Database 327cae364328 timed with the counted lep_pair libraries (ff 8473db368
 2026-12-23 11:21 run 1223113414-8bae0bf6	QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database c69d4268f0d7: reason not recorded
 2026-12-23 11:21 run 1223113414-8bae0bf6	QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database c6f80412a2d8: reason not recorded
+2026-12-23 12:16 run 1223121627-bb6e2c07	QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database c69d4268f0d7
+2026-12-23 12:16 run 1223121627-bb6e2c07	QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database c6f80412a2d8
