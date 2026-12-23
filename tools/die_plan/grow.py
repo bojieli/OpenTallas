@@ -72,10 +72,14 @@ def pt(p,key=''):
     return [sx(p[0],d),sy(p[1],d)]+p[2:]
 
 
+def rshift(v,s):
+    """v+s rounded to the decimals v already carries (at least 4, at most 6): a 6-decimal base value must not lose digits, or the die-frame sum differs from the peer type that keeps them"""
+    t=repr(float(v)); d=len(t.split(".")[1]) if "." in t and "e" not in t else 4
+    return round(v+s,max(4,min(6,d)))
 if MODE=="extend":
-    def sx(v,dense=False): return round(v+TX,4)
-    def sy(v,dense=False): return round(v+TY,4)
-    def wx(v): return round(v+TX,4)
+    def sx(v,dense=False): return rshift(v,TX)
+    def sy(v,dense=False): return rshift(v,TY)
+    def wx(v): return rshift(v,TX)
     mx,my=sx,sy
     mx_raw=lambda v:v+TX
     my_raw=lambda v:v+TY
@@ -94,7 +98,7 @@ def face_xy(f,x,y):
     return [x+(DW if _anchor_high(f) else 0), y+(DH if f=="N" else 0)]
 def face_win(f,a,b):
     sft=(DH if f in("E","W") else DW) if _anchor_high(f) else 0
-    return [round(a+sft,4),round(b+sft,4)]
+    return [rshift(a,sft),rshift(b,sft)]
 FACECNT={}
 def face_point(p,key,tol):
     f,dist=face_of(p[0],p[1],tol)
@@ -205,7 +209,7 @@ for b in t.get("buses",[]):
     if not b.get("face"): skipped("bus",b,"face",{"window_um"}); continue
     if "window_um" not in b: skipped("bus",b,"window_um",set()); continue
     if MODE=="extend":
-        sft=TY if b["face"] in("E","W") else TX; b["window_um"]=[round(b["window_um"][0]+sft,4),round(b["window_um"][1]+sft,4)]; continue
+        sft=TY if b["face"] in("E","W") else TX; b["window_um"]=[rshift(b["window_um"][0],sft),rshift(b["window_um"][1],sft)]; continue
     if MODE=="anchored": b["window_um"]=face_win(b["face"],b["window_um"][0],b["window_um"][1]); continue
     ax=my if b.get("face") in ("E","W") else wx
     if b.get("face") and "window_um" in b: b["window_um"]=[ax(b["window_um"][0]),ax(b["window_um"][1])]
@@ -213,7 +217,7 @@ for s in t.get("ft_slots",[]):
     for side,kw in (("in","in_face"),("out","out_face")):
         if not s.get(kw) or (side+"_window_um") not in s: skipped("ft_slot",s,kw+"/"+side+"_window_um",{side+"_window_um"}); continue
         if MODE=="extend":
-            sft=TY if s[kw] in("E","W") else TX; s[side+"_window_um"]=[round(s[side+"_window_um"][0]+sft,4),round(s[side+"_window_um"][1]+sft,4)]; continue
+            sft=TY if s[kw] in("E","W") else TX; s[side+"_window_um"]=[rshift(s[side+"_window_um"][0],sft),rshift(s[side+"_window_um"][1],sft)]; continue
         if MODE=="anchored": s[side+"_window_um"]=face_win(s[kw],s[side+"_window_um"][0],s[side+"_window_um"][1]); continue
         ax=my if s[kw] in ("E","W") else wx
         s[side+"_window_um"]=[ax(s[side+"_window_um"][0]),ax(s[side+"_window_um"][1])]
