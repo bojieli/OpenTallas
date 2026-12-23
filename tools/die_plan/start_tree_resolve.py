@@ -770,6 +770,24 @@ class Placer:
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
+        accept = self._accept_fn(name, ty, m, got, used, allow_rect)
+        for _ in range(n):
+            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
+            if p is None:
+                return None
+            got.append(used[-1])
+        r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
+        site = Site((r, got, ty))
+        if G.model() != "legacy" and n >= G.BUF_MIN_FLOPS:     # real cells: clock buffer + inverters need one more free bay of this stage
+            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
+            if p is None:
+                return None
+            site.clock = used[-1]
+        return site
+
+    def _accept_fn(self, name, ty, m, got, used, allow_rect):
+        """the bay test of place(): halo-clear via column, free of other stages and of `got`, inside one part, reach guard, die legality"""
+        bw, bh = m.body[0], m.body[1]
         col = self.columns.get(ty, m) if self.columns is not None else None
 
         def accept(x, y):
@@ -788,19 +806,19 @@ class Placer:
                 return False
             used.append(r)
             return True
-        for _ in range(n):
-            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
-            if p is None:
-                return None
-            got.append(used[-1])
-        r = [min(g[0] for g in got), min(g[1] for g in got), max(g[2] for g in got), max(g[3] for g in got)]
-        site = Site((r, got, ty))
-        if G.model() != "legacy" and n >= G.BUF_MIN_FLOPS:     # real cells: clock buffer + inverters need one more free bay of this stage
-            p = m.nearest(round(tx * 1000) - bw // 2, round(ty_ * 1000) - bh // 2, accept=accept, max_um=60)
-            if p is None:
-                return None
-            site.clock = used[-1]
-        return site
+        return accept
+
+    def clock_bay(self, xy, allow_rect=None):
+        """-> rect of one more free bay near xy (a stage's clock buffer and inverters), or None; the caller takes it"""
+        name, ty = self.part_at(*xy)
+        m = self.bays.get(ty)
+        if m is None:
+            return None
+        tx, ty_ = self.to_type(name, xy)
+        used = []
+        p = m.nearest(round(tx * 1000) - m.body[0] // 2, round(ty_ * 1000) - m.body[1] // 2,
+                      accept=self._accept_fn(name, ty, m, [], used, allow_rect), max_um=60)
+        return None if p is None else used[-1]
 
     @staticmethod
     def hit_local(r, rs):
@@ -1250,6 +1268,30 @@ def retime(tree, stages, cyc, A, log):
     return D, n0, edges
 
 
+def seat_clock_bays(tree, placer_factory, log):
+    """--seat-clock-bays: every stage of >= BUF_MIN_FLOPS flops on a bay map gets one more free bay (clock buffer + inverters) near the
+    centre of its flops; flop sites and every other stage's sites are kept and held first.  Fails when one has no bay within 60 um."""
+    pl = placer_factory()
+    for n in tree.N.values():
+        for f in n.sites["flops"] + ([n.sites["clock_bay"]] if n.sites.get("clock_bay") else []):
+            pl.take(f)
+    missing, dist = [], []
+    for x in tree.order():
+        n = tree.N[x]
+        if n.sites["bay_type"] is None or n.flops < G.BUF_MIN_FLOPS or n.sites.get("clock_bay"):
+            continue
+        c = pl.clock_bay(centre(n.rect))
+        if c is None:
+            missing.append(n.id)
+            continue
+        n.sites["clock_bay"] = c
+        pl.take(c)
+        dist.append(md(centre(n.rect), centre(c)))
+    log.append(dict(clock_bays=len(dist), clock_bay_max_um=round(max(dist or [0]), 2), clock_bay_missing=len(missing)))
+    if missing:
+        raise ResolveError(f"--seat-clock-bays: no free halo-clear bay within 60 um for the clock cells of {len(missing)} stages: {missing[:8]}")
+
+
 def reset_feed(tree, placer, reach=REACH):
     """nearest declared raw export per stage; reset relays (1 flop, +1 raw release each) beyond the reach.  When the
     relay chain from the nearest export finds no legal site (a hard core or macro field on the straight line), the next
@@ -1645,7 +1687,10 @@ def run(a):
     if keep:
         stages = json.loads(Path(a.keep_sites).read_text())
         kept_model = stages.get("cell_model") or "legacy"        # a manifest without the field is a legacy one (written before start_cell_geom)
-        if kept_model != G.model():
+        seat = bool(getattr(a, "seat_clock_bays", False))
+        if seat and not (kept_model == "legacy" and G.model() == "real"):
+            raise ResolveError("--seat-clock-bays: the kept manifest must be a legacy-model solve and the run --cell-model real")
+        if kept_model != G.model() and not seat:
             raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
                                f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
     reach = REACH if getattr(a, "reach", None) is None else float(a.reach)      # 0 is an error below, never the default
@@ -1658,6 +1703,13 @@ def run(a):
     tree.site_ok = placer().site_ok
     free_parts = sorted(set(getattr(a, "free_part", None) or []))
     free_stages = set(getattr(a, "free_stage", None) or [])
+    if keep and getattr(a, "seat_clock_bays", False):
+        # bay-sited flops are bodies of the bay map and stay; a stage with no bay map was reserved at the legacy row width: seat it again
+        too_narrow = sorted({x["bay_type"] for x in stages["stages"] if x.get("bay_type") is not None
+                             and (bays is None or bays.get(x["bay_type"]) is None or bays.get(x["bay_type"]).body[0] / 1000 < G.flop_pitch_um() - 1e-9)})
+        if too_narrow:
+            raise ResolveError(f"--seat-clock-bays: bay maps {too_narrow} have a body narrower than the real flop pitch {G.flop_pitch_um()} um")
+        free_stages |= {x["id"] for x in stages["stages"] if x.get("bay_type") is None}
     free_ids = None
     if (free_parts or free_stages) and not keep:
         raise ResolveError("--free-part/--free-stage need --keep-sites (the solve whose other sites are kept)")
@@ -1674,6 +1726,8 @@ def run(a):
         D, n0, edges = retime(tree, stages, cyc, A, log)
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
+    if keep and getattr(a, "seat_clock_bays", False):
+        seat_clock_bays(tree, placer, log)
     # reset feeds on the final sites
     pl = placer()
     for x in tree.order():
@@ -1799,6 +1853,8 @@ def main(argv=None):
     r.add_argument("--bay-columns", metavar="DIR", help="DIR/<type>.bm.json.gz block-metal maps: a bay is a legal START cell site only with a halo-clear via column (clock_bay_openings.Columns, halo on), as the kit opens bays")
     r.add_argument("--bay-columns-waive", metavar="REASON", help="run without the halo-clear column test of --bay-columns (reason recorded in the report)")
     r.add_argument("--free-stage", action="append", metavar="ID", help="with --keep-sites: this stage id is seated again like the stages of --free-part (repeatable)")
+    r.add_argument("--seat-clock-bays", action="store_true", help="with --keep-sites of a LEGACY solve and --cell-model real: keep the flop sites on bay maps, seat the "
+                   "stages without a bay map again at the real row width, and give every bay stage of >= 3 flops one more free bay for its clock cells (clock_bay_um)")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--free-part", action="append", metavar="PART", help="with --keep-sites: every stage keeps its site except those with a START output to PART or sited inside PART; those are seated again (repeatable)")
     r.add_argument("--no-sitemap", action="store_true")

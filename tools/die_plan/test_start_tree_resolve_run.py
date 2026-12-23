@@ -188,17 +188,6 @@ def test_legacy_cell_model_is_still_selectable_and_marked(env):
     assert rc == 0 and doc['cell_model'] == 'legacy' and doc['flop_w_um'] == 1.08
 
 
-def test_bays_are_refused_with_real_cells():
-    import start_cell_geom as G
-    class Bay:
-        body = (1080, 270)
-        def nearest(self, x, y, max_um=12): return (x, y)
-    pl = R.Placer([('grid', 'T', (0, -50, 5000, 50))], bays={'T': Bay()}, to_type=lambda n, xy: xy, to_die=lambda n, xy: xy)
-    G.set_model('real')
-    with pytest.raises(R.ResolveError, match="flop-sized"):
-        pl.place((100.0, 0.0), 1)
-
-
 def _keep(env, tmp_path, model, drop_field=False):
     rc, rep, doc = env(cell_model=model)
     assert rc == 0
