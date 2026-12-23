@@ -12126,6 +12126,46 @@ def probe_through_ab(ab, why, probe_through=False, probe_only=False):
     return ab, why
 
 
+def _output_dir_for_drain(a, lane=""):
+    """the dir the private kit's work lands in, as far as the command line / environment say: --work, else <OT_RUN_SCRATCH_ROOT>/claude/<lane> (the lane's dir on the pinned
+    second scratch root); '' when neither is given (then the status figure decides, as before)"""
+    if getattr(a, "work", None):
+        return str(a.work)
+    root = os.environ.get("OT_RUN_SCRATCH_ROOT", "").rstrip("/")
+    lane = lane or os.environ.get("OT_LANE", "")
+    return f"{root}/claude/{lane}" if root and lane else ""
+
+
+def _drain_cleared_by_output_disk(a, cfg, hub, dr):
+    """TOOLFIX 12-23 (COORD, CLOSURE-SVC-LO arm_M-W1b on intel3): private-spec judged --host by ot-run --status = scratch2's free space although the job's work dir is on
+    /srv/opentallas-scratch3.  -> {a.host} when the disk that holds the output dir (ot-run's dir_free: nearest existing ancestor) has room under the SAME admit cap
+    (die caps merged with host_drain's, unchanged); {} otherwise.  Any failure (no dir known, probe error, ot-run not loadable) -> {}: the status verdict stands, as before."""
+    try:
+        d = _output_dir_for_drain(a, getattr(a, "lane", "") or "")
+        if not d or a.host not in dr:
+            return set()
+        import importlib.machinery, importlib.util
+        real = os.path.realpath(OT_RUN)
+        sys.path.insert(0, os.path.dirname(real))
+        ld = importlib.machinery.SourceFileLoader("ot_run_dirfree", real)
+        sp = importlib.util.spec_from_loader("ot_run_dirfree", ld)
+        m = importlib.util.module_from_spec(sp)
+        ld.exec_module(m)
+        free = m.dir_free(a.host, d)
+        if free is None:
+            return set()
+        HD = _host_drain()
+        allc = dict(HD.load_caps())
+        for h, v in (((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}).items():
+            try:
+                allc[h] = max(int(allc.get(h) or 0), int(v))
+            except (TypeError, ValueError):
+                pass
+        return set() if HD.draining(allc, {a.host: free}) else {a.host}
+    except Exception:
+        return set()
+
+
 def private_spec_cmd(a):
     detach_stdin(getattr(a, "stdin", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -12145,6 +12185,8 @@ def private_spec_cmd(a):
             _dr = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, parse_otrun_status(_p.stdout if _p.returncode == 0 else ""), hub)
         except Exception:
             _dr = set()
+        if a.host in _dr:
+            _dr = _dr - _drain_cleared_by_output_disk(a, cfg, hub, _dr)
         if a.host in _dr:
             print(f"private-spec: --host {a.host} is DRAINING (scratch free under its admit cap, dies.<die>.gen_host_min_free_gb); pick another --host "
                   f"(gen hosts: {', '.join(h for h in gen_hosts(cfg, a.die, a.item) if h not in _dr)})", file=sys.stderr)
