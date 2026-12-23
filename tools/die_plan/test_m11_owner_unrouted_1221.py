@@ -635,3 +635,50 @@ def test_nit_sha_is_case_insensitive_and_the_refusal_lists_each_arm_with_its_sha
     sha_a = X._key([r for r in X._rows_of(exc.read_bytes()) if r[0] == NEW and X._bind_of(r) and X._bind_of(r)["kit"] == str(m11)][0])[2]
     assert X.main(["strike", "--unit", NEW, "--kit", str(m11), "--sha", sha_a[:10].upper(), "--why", "x", "--file", str(exc), "--write"]) == 0, capsys.readouterr().err
     assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and H.refusal(str(other), BUILD, env={}) == ""
+
+
+# ---- OWNER 12-23: M11 is the default for remaining fixes, also for a type that already has a stage-1 record ----
+REPAIR = ("- 2026-12-23 OWNER (direct message to COORD, verbatim): \"you need to do all of the remaining fixes in parallel, using up to M11 (no longer an exception) and "
+          "aggressive area expansion\". COORD consequences: M12/M13 stay reserved.\n")
+
+
+def test_a_routed_type_is_accepted_with_the_12_23_ref_and_still_an_arm_row(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + REPAIR)
+    tally.write_text(HEAD + YES)
+    assert run(m11, exc, ref="OWNER 12-23") == 0, capsys.readouterr().err
+    row = last(exc)
+    assert row[4] == X.UNROUTED_COUNTED and "ref=OWNER 12-23" in row[2] and H.parse_bind(row[2])["kit"] == str(m11)         # bound to kit + placement + 48 h, counts nothing
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+
+
+def test_the_12_21_ref_still_refuses_a_routed_type(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + PLAIN + REPAIR)
+    tally.write_text(HEAD + YES)
+    assert run(m11, exc, ref="OWNER 12-21") == 2 and "already has a stage-1 record" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ref", ["OWNER 12-22", "OWNER 12-24", "12-23", "owner 12-23"])
+def test_an_unknown_ref_is_refused(unrouted, capsys, ref):
+    root, m11, exc, rules, tally = unrouted
+    rules.write_text("# OWNER RULES\n" + PLAIN + REPAIR + REPAIR.replace("12-23", "12-22") + REPAIR.replace("12-23", "12-24"))      # even an entry that says it: only the pinned ref counts
+    tally.write_text(HEAD + YES)
+    assert run(m11, exc, ref=ref) == 2 and "REFUSED (UNROUTED)" in capsys.readouterr().err
+
+
+def test_the_12_23_ref_needs_its_entry_and_a_tally_row_and_m11_only(unrouted, capsys):
+    root, m11, exc, rules, tally = unrouted
+    tally.write_text(HEAD + YES)
+    rules.write_text("# OWNER RULES\n" + PLAIN)                                                       # no 12-23 entry
+    assert run(m11, exc, ref="OWNER 12-23") == 2
+    rules.write_text("# OWNER RULES\n- 2026-12-23 OWNER something else.\n")                           # entry without 'up to M11'
+    assert run(m11, exc, ref="OWNER 12-23") == 2
+    rules.write_text("# OWNER RULES\n" + REPAIR)
+    tally.write_text(HEAD + "other\tKV\tyes\t-\t-\n")                                                 # unit not in the tally: fail closed
+    assert run(m11, exc, ref="OWNER 12-23") == 2
+    tally.write_text(HEAD + YES)
+    cfg = (FIX / "m11_config.mk").read_text()
+    m10 = make_kit(root, "t_m10_arm", cfg.replace("MAX_ROUTING_LAYER = M11", "MAX_ROUTING_LAYER = M10"), grt=False)
+    tally.write_text(HEAD + "t_m10_arm\tKV\tyes\t-\t-\n")
+    assert run(m10, exc, ref="OWNER 12-23", unit="t_m10_arm") == 2 and "M11 arms only" in capsys.readouterr().err
