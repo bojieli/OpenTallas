@@ -1970,6 +1970,45 @@ def fleet_refusal(t):
     return None
 
 
+def _cmd_around(cmd, t, n=400):
+    """the command line for a refusal text: the first n characters, or, when the path the refusal names lies beyond them, the head plus a window around that path
+    (PR-REVIEW-4 on #755: a cut at 160 characters could cut off the very path it was to name)"""
+    if len(cmd) <= n:
+        return cmd
+    i = cmd.find(t) if t else -1
+    if i < 0 or i + len(t) <= n:
+        return cmd[:n]
+    return cmd[:80] + " ... " + cmd[max(80, i - 100):i + len(t) + 100]
+
+
+def users_of(t, limit=4, proc="/proc"):
+    """COORD 12-22: WHO uses `t` (canonical path): [(pid, 'cmdline')] of the readable processes whose command line names it, or whose cwd / open files are it or inside it.
+    Only read for the refusal text (one more /proc pass); another user's process we cannot read is not listed."""
+    out = []
+    for p in sorted(glob.glob(proc + "/[0-9]*"), key=lambda x: int(x.rsplit("/", 1)[1])):
+        if int(p.rsplit("/", 1)[1]) == os.getpid():
+            continue                                  # this delete request itself names the target
+        try:
+            with open(p + "/cmdline", "rb") as f:
+                cmd = f.read().decode("latin1")
+            hit = names_path(canon_text(cmd.replace("\0", "\n")), t)
+            if not hit:
+                cwd, own = _proc_paths(p)
+                hit = any(canon_text(_strip_deleted(x)) == t or canon_text(_strip_deleted(x)).startswith(t + "/") for x in own if x.startswith("/"))
+        except OSError:
+            continue
+        if hit:
+            out.append((int(p.rsplit("/", 1)[1]), _cmd_around(cmd.replace("\0", " ").strip(), t)))
+            if len(out) >= limit:
+                break
+    return out
+
+
+def users_text(t):
+    u = users_of(t)
+    return (" [" + "; ".join("pid %d: %s" % x for x in u) + "]") if u else " [no readable process names it now: a container, or another user's process]"
+
+
 def live_usage_refusal(target, ptext=None, *, fresh=False):
     """Check current process and container use without walking the target tree."""
     t = canon(os.path.abspath(target))
@@ -1985,10 +2024,10 @@ def live_usage_refusal(target, ptext=None, *, fresh=False):
     _CACHE["mounts"] = (time.monotonic(), mounts)     # KIT-SCOPE reuses this answer within the live-scan TTL instead of a second docker ps / inspect
     pt = canon_text(ptext + "\n" + mounts)
     if names_path(pt, t):
-        return "a running process or container uses it"
+        return "a running process or container uses it" + users_text(t)
     above = live_dir_above(pt, t)
     if above:
-        return "inside a directory a running process or container uses: " + above
+        return "inside a directory a running process or container uses: " + above + users_text(canon(above))
     return fleet_refusal(t)
 
 

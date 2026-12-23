@@ -93,6 +93,8 @@ def sta_ca_mark(verdict, die, plan_sha=None, tree_sha=None, bind_sha=None, requi
     if not isinstance(verdict, dict) or verdict.get("schema") != "ot_sta_ca_verdict/1":
         return "STA_CA-NOT-PROVEN no verdict file"
     v = verdict.get("verdict")
+    if v == "PASS_CONTRACT":     # STA_CA returned 0 but some core or type was timed on its contract, not a real view: proves less, never a die sign-off
+        return "STA_CA-PASS-CONTRACT (%s)" % str(verdict.get("reason"))[:120]
     if v != "PASS":
         return "STA_CA-%s (%s)" % ("FAIL" if v == "FAIL" else "NOT-PROVEN", str(verdict.get("reason"))[:120])
     sh = verdict.get("sha256") or {}

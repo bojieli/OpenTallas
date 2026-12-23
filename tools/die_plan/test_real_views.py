@@ -176,9 +176,9 @@ def test_report_prints_measured_next_to_contract(tmp_path, capsys):
 STUB_RV = r'''import sys, pathlib
 a = sys.argv[1:]
 if a[0] == "report":
-    print("HOLD-REPORT stub"); sys.exit(0)
+    print("HOLD-REPORT stub", " ".join(a)); sys.exit(0)
 o = pathlib.Path(a[a.index("--out") + 1]); o.mkdir(parents=True, exist_ok=True)
-(o / "args.txt").write_text("--core-view=cmod=/v/cmod\n--kit=fa=/k/fa.json\n"); print("REAL_VIEWS cores 1/1 types 1/2")
+(o / "args.txt").write_text("--core-view=cmod=/v/cmod\n--kit=fa=/k/fa.json\n"); (o / "real_views.json").write_text('{"cores": {}, "types": {}}'); print("REAL_VIEWS cores 1/1 types 1/2")
 '''
 STUB_STA = r'''import sys, pathlib
 a = sys.argv[1:]
@@ -195,8 +195,8 @@ def _chain(tmp_path, kit_fallback):
     shutil.copy(HERE / "die_chain_ca.sh", t)
     (t / "real_views.py").write_text(STUB_RV)
     (t / "die_sta_related.py").write_text(STUB_STA + ("# def kit_model(spec, corner, name, reg=None)\n" if kit_fallback else ""))
-    for f in ("count_align_plan.py", "count_align_bind.py"):
-        (t / f).write_text(OK)
+    (t / "count_align_bind.py").write_text(OK)
+    (t / "count_align_plan.py").write_text(OK.replace("'{}'", "'{\"summary\": {}}'"))     # the document the verdict reads (#791): an object with a summary
     (tmp_path / "tools" / "s81_head" / "landed_phase_ocv.py").write_text(OK)
     (tmp_path / "plan.json").write_text("{}")
     env = dict(os.environ)
@@ -215,6 +215,11 @@ def test_chain_passes_views_to_both_sta_runs(tmp_path):
     for d in ("sta_ca", "sta_legacy"):
         a = argv(d)
         assert "--core-view=cmod=/v/cmod" in a and "--kit=fa=/k/fa.json" in a and a[-1] == "--extra"
+
+
+def test_chain_hands_the_real_views_document_to_the_hold_report(tmp_path):
+    r, chain, argv = _chain(tmp_path, kit_fallback=True)
+    assert f"--views {tmp_path / 'out' / 'real_views' / 'real_views.json'}" in chain
 
 
 def test_chain_drops_kits_for_tools_without_register_fallback(tmp_path):
@@ -284,3 +289,60 @@ def test_main_reads_the_store_for_a_plan_whose_die_field_is_a_dict(tmp_path, mon
     rep = json.loads((tmp_path / "rv" / "real_views.json").read_text())
     assert rep["die"] == "dz" and rep["types"]["fa"]["status"] == "REAL"
     assert rep["types"]["fb"]["status"] == "CONTRACT" and "NOT SIGNED" in rep["types"]["fb"]["reasons"][-1]
+
+
+def _hm(tmp_path, **over):
+    """-> (plan dict, plan path, root, record) of an unsigned vendor view dir cmod (libs + LEF) and its macro record"""
+    plan, root = _plan_tree(tmp_path, PINS, PINS, signed=False)
+    vd = root / "cmod"; (vd / "cmod.lef").write_text("MACRO cmod\nEND cmod\n")
+    sh = V._sha
+    rec = dict(source="vendor memory compiler 1114", lib_tt_sha256=sh(vd / "cmod_tt.lib"), lib_ff_sha256=sh(vd / "cmod_ff.lib"),
+               lef_sha256=sh(vd / "cmod.lef"), pins_sha256=sh(plan.parent / "pins" / "cmod.json"))
+    rec.update(over)
+    return json.loads(plan.read_text()), plan, root, rec
+
+
+def test_hard_macro_with_matching_shas_is_hard_macro_never_real(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "parse_etm", lambda path, load: {})
+    raw, plan, root, rec = _hm(tmp_path)
+    args, st = V.resolve_cores(raw, plan, [root], tmp_path / "rv", hard_macros={"cmod": rec})
+    assert st["cmod"]["status"] == "HARD_MACRO" and st["cmod"]["source"] == rec["source"] and "verdict" not in st["cmod"]
+    assert len(args) == 1 and args[0].startswith("--core-view=cmod=")
+    prov = json.loads((Path(args[0].split("=", 2)[2]) / "provenance.json").read_text())
+    assert prov["hard_macro"]["lef_sha256"] == rec["lef_sha256"] and "HARD_MACRO" in prov["note"]
+
+
+def test_hard_macro_stays_contract_on_any_sha_or_source_mismatch(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "parse_etm", lambda path, load: {})
+    for k, bad in (("lib_tt_sha256", "0" * 64), ("lib_ff_sha256", "0" * 64), ("lef_sha256", "0" * 64), ("pins_sha256", "0" * 64), ("source", "")):
+        sub = tmp_path / k; sub.mkdir()
+        raw, plan, root, rec = _hm(sub, **{k: bad})
+        args, st = V.resolve_cores(raw, plan, [root], sub / "rv", hard_macros={"cmod": rec})
+        assert args == [] and st["cmod"]["status"] == "CONTRACT", k
+    sub = tmp_path / "nolef"; sub.mkdir()
+    raw, plan, root, rec = _hm(sub); (root / "cmod" / "cmod.lef").unlink()
+    assert V.resolve_cores(raw, plan, [root], sub / "rv", hard_macros={"cmod": rec})[1]["cmod"]["status"] == "CONTRACT"
+
+
+def test_a_signed_core_is_not_taken_as_hard_macro_and_the_class_is_opt_in(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "parse_etm", lambda path, load: {})
+    plan, root = _plan_tree(tmp_path, PINS, PINS)
+    _, st = V.resolve_cores(json.loads(plan.read_text()), plan, [root], tmp_path / "rv", hard_macros={})
+    assert st["cmod"]["status"] == "REAL"
+    raw, plan2, root2, rec = _hm(tmp_path / "u" if (tmp_path / "u").mkdir() is None else tmp_path)
+    assert V.resolve_cores(raw, plan2, [root2], tmp_path / "rv2")[1]["cmod"]["status"] == "CONTRACT"      # no record given: unsigned stays contract
+
+
+def test_coverage_names_hard_macros_apart_and_counts_them_complete_only_with_everything_else_real():
+    rv = dict(cores={"sram": {"status": "HARD_MACRO"}, "k": {"status": "REAL"}}, types={"t": {"status": "REAL"}})
+    c = V.coverage(rv)
+    assert c["hard_macro_cores"] == ["sram"] and c["cores_real"] == 1 and c["cores"] == 2 and c["complete"] is True and c["contract_cores"] == []
+    rv["cores"]["x"] = {"status": "CONTRACT"}
+    assert V.coverage(rv)["complete"] is False and V.coverage(rv)["contract_cores"] == ["x"]
+
+
+def test_main_rejects_a_hard_macro_document_of_the_wrong_schema(tmp_path, capsys):
+    raw = _plan(early=False); raw["die"] = dict(raw.get("die") or {}, name="dz")
+    p = tmp_path / "p.json"; p.write_text(json.dumps(raw))
+    hm = tmp_path / "hm.json"; hm.write_text(json.dumps({"macros": {}}))
+    assert V.main([str(p), "--out", str(tmp_path / "o"), "--hard-macros", str(hm)]) == 2 and "ot_hard_macro_record/1" in capsys.readouterr().err

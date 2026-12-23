@@ -61,3 +61,12 @@ def test_failed_host_blocks_both(tmp_path):
 def test_all_ok_prunes_both_no_skip_line(tmp_path):
     calls, logs = run_rollout(tmp_path, ["h1:ok"])
     assert calls == ["hosts", "hub"] and not any("skipped for low disk" in m for m in logs)
+
+
+def test_a_state_word_inside_another_hosts_note_never_counts_1223():
+    """#808 review: ':SKIP ' / ':ok' were matched as substrings, so 'b:FAIL rsync x:SKIP y' allowed a prune"""
+    S = ots
+    for bad in ("b:FAIL rsync x:SKIP y", "b:FAIL rsync x:ok", "smoke failed a:ok", "b:FAILED x:SKIP y"):
+        assert not S.hub_prune_allowed(["a:ok", bad]), bad
+        assert not S.prune_allowed(["a:ok", bad]), bad
+    assert S.hub_prune_allowed(["a:ok", "b:SKIP 15 GB free < 50 GB"]) and not S.prune_allowed(["a:ok", "b:SKIP 15 GB free"])
