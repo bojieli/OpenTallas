@@ -17,12 +17,12 @@ def build(path, case):
     net = odb.dbNet.create(blk, "n1"); bt = odb.dbBTerm.create(net, "t_i0__clk_t1"); bp = odb.dbBPin.create(bt)
     dx = 1000 if case == "far" else 0
     odb.dbBox.create(bp, L["M9"], 1036 + dx, 1100, 1076 + dx, 1420); bp.setPlacementStatus("PLACED")
-    inst.findITerm("clk_t1").connect(net)
+    inst.findITerm("clk_t1").connect(odb.dbNet.create(blk, "other") if case == "wrongnet" else net)      # wrongnet: the terminal sits on ANOTHER net than the tap
     if case == "ghost": odb.dbBTerm.create(odb.dbNet.create(blk, "gn"), "t_nope__clk_t3")      # a tap whose instance does not exist
     if case == "m8":
         wire = odb.dbWire.create(net); enc = odb.dbWireEncoder(); enc.begin(wire)
         enc.newPath(L["M9"], "ROUTED"); enc.addPoint(1056, 1200); enc.addPoint(1016, 1200); enc.addTechVia(tech.findVia("VIA89")); enc.end()
-    if case in ("jog", "ghost"):
+    if case in ("jog", "ghost", "wrongnet"):
         wire = odb.dbWire.create(net); enc = odb.dbWireEncoder(); enc.begin(wire)
         enc.newPath(L["M9"], "ROUTED"); enc.addPoint(1056, 1200); enc.addTechVia(tech.findVia("VIA89")); enc.addPoint(1016, 1200); enc.addTechVia(tech.findVia("VIA78")); enc.end()
     if case in ("jog_old", "wire_beside"):
@@ -32,5 +32,5 @@ def build(path, case):
         else: enc.newPath(L["M8"], "ROUTED"); enc.addPoint(1056, 1200); enc.addPoint(1056, 1300)
         enc.end()
     odb.write_db(db, path)
-for c in ("jog", "nowire", "wire_beside", "far", "ghost", "m8"): build(f"/out/{c}.odb", c)
+for c in ("jog", "nowire", "wire_beside", "far", "ghost", "m8", "wrongnet"): build(f"/out/{c}.odb", c)
 print("FIXTURE_DONE"); sys.stdout.flush(); os._exit(0)

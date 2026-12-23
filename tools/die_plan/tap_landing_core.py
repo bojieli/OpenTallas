@@ -75,7 +75,7 @@ def landing(port, shapes, pin, pin_layer):
         if cut_name and s[0] == cut_name and _area(s, pn) and _cut_on_pin(s, pn, pads): return True, "via_on_pin"
     for j in seen:
         s = nodes[j]
-        if s[0] == pin_layer and j != 0 and _area(s, pn):      # a wire/pad laid onto the pin: must cover the pin's full narrow side, not a sliver of it
-            ix = _inter(s, pn); wx, wy = pn[3] - pn[1], pn[4] - pn[2]
-            if ix[2] - ix[0] >= wx if wx <= wy else ix[3] - ix[1] >= wy: return True, "wire_on_pin"
+        if s[0] == pin_layer and j != 0 and _area(s, pn):      # a wire/pad laid onto the pin: overlap at least the pin's narrow side in both directions, not a sliver
+            ix = _inter(s, pn); need = min(pn[3] - pn[1], pn[4] - pn[2])
+            if ix[2] - ix[0] >= need and ix[3] - ix[1] >= need: return True, "wire_on_pin"
     return False, "no_path" if len(seen) == 1 else "path_misses_pin"
