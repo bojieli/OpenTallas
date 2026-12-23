@@ -3819,8 +3819,11 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
     res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
-    if disc.get("sdc_lint_ctx") and ctx.get("insertion_ps_source") is not None:
-        res["insertion_ps_source"] = ctx["insertion_ps_source"]
+    if disc.get("sdc_lint_ctx"):
+        # TOOLFIX 12-23 (SIGN-QC-REST coll_n ks897): kitless writes the field only when it SYNTHESISES sdc_lint.json; a donor's sdc_lint.json (copied
+        # from the build that routed the database, older than #897) has none, and the record then carried the key nowhere.  Always say where the TT
+        # insertion came from: the field, or "donor sdc_lint.json" (the original build's own context, independent of this SDC).
+        res["insertion_ps_source"] = ctx.get("insertion_ps_source") if ctx.get("insertion_ps_source") is not None else "donor sdc_lint.json (no insertion_ps_source field)"
     return res
 
 
