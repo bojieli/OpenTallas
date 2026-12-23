@@ -100230,3 +100230,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:26 PST WAITER w8 EVENT 03:26:56Z
   STALL M-T3 (no file written, no CPU growth, 20 min): M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=2 cpu=0 files20=0
 - 2026-12-22 19:27 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 19:28 PST URGENT: epyc8 scratch2 below 40 GB free
