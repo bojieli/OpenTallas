@@ -100333,3 +100333,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:00 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:00 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_hub_Eo PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo/vis_review/place-gp-1222-2000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-22 20:01 PST URGENT: epyc8 scratch2 below 40 GB free
