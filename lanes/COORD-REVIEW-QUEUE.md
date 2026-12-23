@@ -99915,3 +99915,5 @@ intel3: ot-disk-autoprune.service
   < M-T2b chain=4 stage=cts 2026-12-2 grt=0 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=0 fails=0
+- OPS-LANE 18:12 PST epyc13 canary 256 MB dsync: 181.483357144 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
+- 2026-12-22 18:12 PST FLEET ALERT epyc8 scratch2 free 23 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
