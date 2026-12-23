@@ -8655,3 +8655,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798055111	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/ad1a053eb525	?	ad1a053eb525	check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	COORD
 1798055111	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_slw_su_c__cl92142dac/p1	?	p1	check	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1798055111	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_ctl__cla4f6f12f/p2	?	p2	regrid2	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798057808	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T5p/kit/gen	?	kit	5_1_grt	SILENT	log silent 1.0 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 78 GB free (< 150 GB scratch floor: draining)	CLOSURE-SVC-LO
+1798057808	/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen__s2r1/kv3_pv_v5	?	kv3_pv_v5	s2close.queue	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 78 GB free (< 150 GB scratch floor: draining)	KV-PV-STRAP
+1798057808	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4	?	svc_lo_dsdv_svc_rs__t4	5_1_grt	SILENT	log silent 1.1 h (> 1 h)	render-skipped: MemAvailable 136 GB < 150 GB	CLOSURE-SVC-LO
+1798057808	/srv/opentallas-scratch3/claude/M11-SVC-HI/m11arm/p2k/gen	?	p2k	5_1_grt	SILENT	log silent 1.0 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 95 GB free (< 150 GB scratch floor: draining)	M11-SVC-HI
