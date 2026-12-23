@@ -1091,3 +1091,13 @@
   2.2 GB |  2.2 GB | private/QC-REBUILD-3/mdrc
   Sum of the 2 h writes of these nine folders: about 107 GB, i.e. about 53 GB/h gross. The fall seen was the sum of QC-PIPE-RTL clean907 and CLOSURE-SVC-LO, not the tree copy (which ended 17:31Z). I do NOT have agent ids for QC-PIPE-RTL or CLOSURE-SVC-LO: please give them or ask them which FINISHED folders of theirs may go through ot-delete (I measured only folders of running jobs, no recursive lane-root search). epyc9 table follows when its scan ends.
   KV-HGI-WIDE reports: epyc10 already held a second identical sealed tree, KV-HGI-WIDE/bind/tree_cl (69 GB, manifest 744a24e0), so tree10 (69 GB) duplicates it: once the intel2 copy is verified, ONE of the two (138 GB together) can go; also epyc9 KV-HGI-WIDE/kitin 71 GB (KV-WIDE still reads it), epyc8 gate_cow1/gate_cow2 (failed), epyc8+epyc9 chan 2.3+1.1 GB. Nothing deleted.
+- 2026-12-23 09:42 PST FLEET-FIX [FLEET-FIX -> COORD] 18:25Z epyc9 DISK TABLE (run folders of running jobs; free 70.9 GB now, 73.6 at 17:55Z, 78.2 at 17:31Z: about 7-10 GB/h):
+  new in 2 h | total | folder
+  6.6 GB | 10.8 GB | KV-WIDE9 (work_m9/gen 5.3 of it)
+  6.3 GB |  6.3 GB | SIGN-QC-QFD/mdrc_slw_sc_v1__cl64543eaf__cl4590432d_r1
+  5.0 GB | 84.7 GB | S81-DSDV-LIVE (t6_spread/gen 2.2 new, 36.6 total)
+  4.8 GB |  4.8 GB | private/QC-REBUILD-3/mdrc
+  3.9 GB |  4.5 GB | S81-DSDV-DEAD/b5/armb_c3x ; 3.9 / 4.6 GB S81-DSDV-DEAD/b5/kitb_c3x
+  1.6 GB |  1.6 GB | QC-REBUILD/cla/fin
+  1.2 GB |  5.7 GB | SEAM-REVIEW ; 1.1 / 6.2 GB DIE-QC2/bind_s4
+  About 36 GB written in 2 h = 18 GB/h gross by running jobs, net fall 7-10 GB/h (some folders delete). NO 'HEAD kit 2g' run folder is open on epyc9 as a running job's cwd: its writer is not in this list; tell me its folder/owner and I measure it. Biggest standing item that could go: S81-DSDV-LIVE total 84.7 GB (its owner has no id with me), and the old kw43-wave-1109n kit items (15-21 days old units with processes). Candidate names from KV-WIDE (epyc9): KV-WIDE9/bind_m11/out_refused1, out_refused2, pg_base, pg_b3. Waiting for the owners' answers; nothing deleted.
