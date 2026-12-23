@@ -181,3 +181,4 @@
   k8: rows shift648_stag80 (sha12 025ab7b56ba9), strip 648, stagger 80, root (2358.72, 324), mini sha12 0d78e7b9ed45. Reserve arm; no plan row yet.
   Grid residue check (grid_residue.py, vs the k5 mini): y/row residues clean in both; one new class in both, regs_um x mod 0.054 (k7: 0.004; k8: 0.029, 0.033). These are station reference points from the stagger shift, not placed cells; the kit snaps flops to sites. Not a pass of the script (exit 1): flagged for COORD.
   k5 iteration 1 not finished yet; k6 is in placement. Marker comparison k5 vs k6 follows per iteration.
+- 2026-12-23 08:34 PST PHY-BRIDGE: k5 iteration 1 at 80%: 8338 violations (old run ended iteration 1 at 4940; iteration 0 of k5 ended 17975 vs 21471). Pin windows of k8 (648) and k7 (160 gap) in die x are identical to the 432/stag80 rows for every slot (anchored, not scaled): MEASURED from the rows files. k6/k7/k8 are on intel3 (k6 placement); the comparison waiter prints k5..k8 per iteration.
