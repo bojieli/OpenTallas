@@ -111881,3 +111881,5 @@ intel3: ok
 - 2026-12-23 12:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 716f8e39f69a: RuntimeError: /srv/opentallas-scratch2/claude/rt: 80 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-23 13:00 PST FLEET epyc14 scratch2 free 31 GB (< 150): fleet floor alarm
 - 2026-12-23 13:00 PST DIED [M11-SVC-HI] ot-run otrun-mighty-parakeet-3244733 on mighty-parakeet: rc=80 after 5 s, ended 21:00:04 env=wave+4, log /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta/otrun_rr.log, cmd: --mem 64 --threads 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta -- bash -c docker run -- | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3/claude/M11-SVC-HI/dpl/nr34_t5atta on the root disk belo
+- OPS-LANE 13:00 PST trend: intel3 scratch2 78492 MB.
+- 2026-12-23 13:00 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
