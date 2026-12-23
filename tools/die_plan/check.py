@@ -1464,6 +1464,45 @@ def _cut_lanes(hits, lo, hi):
     return sorted(([k, v] for k, v in acc.items()), key=lambda t: (-t[1], str(t[0])))
 
 
+def lane_point_windows(P, lid, pts):
+    """CUT-WINDOW-1 (COORD 12-23): per lane point, {axis: (lo, hi)} of the port window that fixes that coordinate.
+    The lane polyline runs through the window CENTRE; its bits are spread over the whole window (t52 lane ft5 leaves
+    on the W face at y 6..246: 320 of its 1105 bits end below a cut at y 75.6, the centre line crosses it)."""
+    out = [dict() for _ in pts]
+    ports = [P.ports[p] for p in P.lanes[lid]["ports"]]
+    wins = []
+    for pr in ports:
+        if not pr.get("window_um") or not pr.get("face"):
+            continue
+        lo, hi = pr["window_um"]
+        wins.append(("y" if pr["face"] in "EW" else "x", (lo + hi) / 2.0, (float(lo), float(hi))))
+    for i, p in enumerate(pts):
+        for ax, c0, win in wins:
+            k = 1 if ax == "y" else 0
+            if abs(p[k] - c0) < EPS and win[1] - win[0] > EPS and ax not in out[i]:
+                out[i][ax] = win
+    return out
+
+
+def cut_cross_fraction(a, b, wa, wb, c, n=256):
+    """share of a lane's bits whose own end coordinates (uniform over the end windows wa / wb, order preserving;
+    None = the point itself) put the segment across the cut c. No window = the centre line alone: 1.0 or 0.0."""
+    if not wa and not wb:
+        return 1.0 if min(a, b) < c - EPS and max(a, b) > c + EPS else 0.0
+    ea = wa or (a, a)
+    eb = wb or (b, b)
+    if not (min(ea + eb) < c - EPS and max(ea + eb) > c + EPS):
+        return 0.0
+    hit = 0
+    for i in range(n):
+        t = (i + 0.5) / n
+        u = ea[0] + t * (ea[1] - ea[0])
+        v = eb[0] + t * (eb[1] - eb[0])
+        if min(u, v) < c - EPS and max(u, v) > c + EPS:
+            hit += 1
+    return hit / n
+
+
 def check_cuts(P, R, geo, full_cut="verdict"):
     """full_cut: verdict (default) = a full-line cut over cut_ratio_max is an ERROR; band (GRT-CALIB-1, COORD 11-11) =
     it is a die-band WARN [cuts_full_band] only: the full line assumes perfect spreading along the line and predicted
@@ -1490,8 +1529,9 @@ def check_cuts(P, R, geo, full_cut="verdict"):
     for lid, (pts, _, _) in geo.items():
         w = P.ports[P.lanes[lid]["ports"][0]]["width"]
         tags = owned.get(lid) or {}
+        pw = lane_point_windows(P, lid, pts)
         for i, (p, q) in enumerate(zip(pts, pts[1:])):
-            segs.append((p, q, w, tags.get(i), lid))
+            segs.append((p, q, w, tags.get(i), lid, pw[i], pw[i + 1]))
     carried = {}
     rects = {n: P.rect(n) for n in P.parts}
     worst_full, worst_loc = (0, None), (0, None)
@@ -1507,9 +1547,14 @@ def check_cuts(P, R, geo, full_cut="verdict"):
             if c >= D - EPS:
                 break
             hits = []
-            for p, q, w, own, lid in segs:
+            for p, q, w0, own, lid, wp, wq in segs:
                 a, b = (p[0], q[0]) if orient == "vertical" else (p[1], q[1])
-                if min(a, b) < c - EPS and max(a, b) > c + EPS:
+                ax = "x" if orient == "vertical" else "y"
+                fr = cut_cross_fraction(a, b, wp.get(ax), wq.get(ax), c)
+                if fr > 0:
+                    w = w0 if fr >= 1.0 else int(round(w0 * fr))
+                    if w <= 0:
+                        continue
                     y_ = p[1] if orient == "vertical" else p[0]
                     pt = (c, y_) if orient == "vertical" else (y_, c)
                     # stations_in (DIE-S81-85 11-09): a slot's bits crossing the cut inside a hard child that owns
