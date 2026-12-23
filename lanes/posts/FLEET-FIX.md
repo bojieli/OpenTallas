@@ -1129,3 +1129,4 @@
   19 min | QC-MARKS-SLW | ..h2/claude/QC-MARKS-SLW/pin72/slw_hc2__cl6bcaba89 | asked epyc7 | declared 64 -> 38 (drc_truth) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 122 - 48 headroom | admits now: epyc8,epyc9
   19 min | QC-MARKS-SLW | ..h2/claude/QC-MARKS-SLW/pin72/slw_hc2__cl6bcaba89 | asked epyc7 | declared 64 -> 43 (bind) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 119 - 48 headroom | admits now: epyc8,epyc9
   18 min | QC-MARKS-SLW | ..-MARKS-SLW/pin72/slw_hc2__cla3497502__cl16607c7a | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 114 - 100 headroo | admits now: epyc8,epyc9
+- 2026-12-23 09:55 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (17 GB) at 2026-12-23T17:55:01Z.
