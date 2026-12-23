@@ -91,5 +91,18 @@ class WiredToTheJobsDir(unittest.TestCase):
         self.assertEqual(seen, [(("epyc14",), S3 + "/claude/L/job"), (("intel3",), S3 + "/claude/L/job")])
 
 
+
+class DrainFreeFigure(unittest.TestCase):
+    """PR-REVIEW-4: the dir's own disk (scratch_disk_gb) and the best-root figure (disk_gb) differ in the real code; the fake probe made them equal"""
+    def test_dir_uses_its_own_disk_and_no_dir_uses_the_best_root(self):
+        row = {"scratch_disk_gb": 14, "disk_gb": 184}
+        self.assertEqual(m.drain_free(row, S2 + "/claude/x"), 14)
+        self.assertEqual(m.drain_free(row, None), 184)
+
+    def test_a_disk_refusal_is_zero_not_unknown(self):
+        self.assertEqual(m.drain_free({"disk_refusal": "root fs", "scratch_disk_gb": 300, "disk_gb": 300}, "/home/x"), 0)
+        self.assertIsNone(m.drain_free({"error": "ssh"}, "/x"))
+
+
 if __name__ == "__main__":
     unittest.main()
