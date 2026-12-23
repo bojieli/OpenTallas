@@ -634,7 +634,7 @@ def report(sta_dir, views=None):
 def plan_die(path, plan):
     """die name: plan 'die' (str, or the {name, label} form of plan_vt2_d), else the physical/die_plan/<die>/ path component (die_name.die_of)."""
     import die_name
-    return die_name.die_of(plan, path)
+    return die_name.die_of(plan, str(Path(path).resolve()))      # the resolved path: a relative plan path still finds its die_plan/<die>/ component
 
 
 def main(argv=None):

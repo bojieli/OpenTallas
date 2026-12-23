@@ -382,7 +382,11 @@ def resetpub_solve(plan, env=None):
     v = str(env.get("OT_RESETPUB_SOLVE", "")).strip()
     if v in ("0", "1"):
         return v == "1"
-    return plan_die(plan) in RESETPUB_SOLVE_DIES
+    try:
+        die = plan_die(plan)
+    except ValueError as e:        # a malformed die in the plan: say which plan, no traceback (it must not read as 'not a RESETPUB die')
+        raise SystemExit(f"resetpub_solve: {plan}: {e}")
+    return die in RESETPUB_SOLVE_DIES
 
 
 def _canon_sha(obj):
