@@ -102703,3 +102703,16 @@ intel3: ok
   Coming: hd_spn (tally 1bd3fd857837; HEAD-START-SOLVE named trimmed new.odb c6357a2c039b), hd_host_n (tally e028b95da2a8, trim by HEAD-REBUILD pending): both views would change with their trims.
   PLAN: ONE collected re-pin so that the abstracts (about 70-78 min, one core) are made once: (1) wait for the final dbs of hd_spn, hd_host_n and n3_turn pin trims, mesh, tile, host_w; (2) new views via PIPE sync_swap (new files / new views dir, never edit the hard-linked store LEF) for the 6 types; (3) plan version = plan_vt2_e: counted_db rows of the 3 types re-pinned + proofs re-verified (counted_reset_rows.py --verify), plus the 12-lane latency refresh (c712462cc2cf, needs LC.check + lane_cmp 0 flagged), link_htree declaration (frame not proven), and hd_spn rst_start_raw_0 +64 nm / n3_turn raw_1 / host_n raw_5 landing moves (HEAD-START-SOLVE: re-solve on real6 base); (4) START solve re-run on those (HEAD-START-SOLVE), (5) ONE kit 2. I do not start any of it until you give the db list as final. Kit 2e and both proof kits finish on old views and prove the flow only; kit1_vt3 stays frozen (kit geometry independent of the latency block).
   Also: PIPE's PR #819 (zstd read of routed tiles) is open; I will not compress before it is merged. view_pin_gap over the 27 views of real5 is running (ot-run, 16 GB), result next post.
+- 2026-12-23 00:08 PST WAITER w8 EVENT 08:08:10Z
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  CHANGE:
+  8c8
+  < M-T5s chain=4 stage=preflight 202 grt=0 fails=0
+  ---
+  > M-T5s chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-23 00:08 PST PLAN6 RESET TABLE DONE + #812 FIXED (QC-RESET-PINS)
+  1. The 24 differences: all are sl_{E0-5,W0-5}_su_l0/l1. release, parent, depth_K, entry_stages equal; only core_release differs. Bind has u_lane0..7.rst_n = release+1 (internal_depth 1, read from the netlist); my reach run came from the plan alone, which has no such rows. Neither is wrong for the RTL; the bound top carries the lanes.
+  2. Inputs: sink_bins/hf1c were present in event/qwen_compute_qc_r002t_1205 on epyc7 (OT_REPO_ROOT). Nothing regenerated.
+  3. Table: hub evidence wf_plan6_e6f5ea57dbae.json, sha256 13c987110b8625dd570b09de238a4d630ae280032d98720c731fd37cbddce834 (plan e6f5ea57dbae; command sent to DIE-QC2). Same 377 partitions, max_release 464, unreachable none, release/parent/depth/entry equal to the bind in all 377. Bench on it: 619/619 QC PASS, 17/17 reference PASS, 12/12 mutant runs FAIL, START-LEGS OK (first run showed 438/619 because /tmp was full; two reruns clean).
+  4. Counted blocks: depth, entry and max_hop in each of 127 bound reset_tree.json equal plan6. No release or depth constant differs, so no connection error found. Gap: plan6 table lacks the 124 su_lane hard-core reset rows (9 types); kit 9 must take them from the netlist bind.
+  #812 (head fe46937889e): sha computed over file bytes, table and expected sha256 are arguments (wrong or short sha exits 4), 617 QC cases reported apart from 17 reference cases, both tables in the PR. bind_reset.json is on the hub as lanes/evidence/QC-RESET-PINS/bind_reset_qc_r002t_1205.json (sha 02f550f5eab2...), original epyc7:/srv/opentallas-scratch2/claude/DIE-QC2/event/qwen_compute_qc_r002t_1205_bind/bind_reset.json. Needs review again.
