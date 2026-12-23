@@ -41,17 +41,17 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "growth_tap_check.py"])
         self.assertTrue(os.path.exists(self.out)); self.assertIn("grow", open(os.path.join(self.d, "w", "chain.log")).read())
 
-    def test_anchor_out_of_tolerance_falls_back_to_a_by_name_re_anchor_and_says_so(self):
+    def test_anchor_out_of_tolerance_falls_back_to_reanchor_grown_and_says_the_cross_block_is_unchecked(self):
         f = Fake({1: 1}, say={1: "AnchorError: 5 anchored relay(s) have no relay within the recorded site tolerance"})
         self.assertEqual(self.run_chain(f), 0)
-        self.assertEqual(f.calls[1:3], ["reset_anchor.py", "reset_anchor.py"])
-        self.assertIn("--repick", f.cmds[1]); self.assertTrue(any(x.startswith("--allow-tap-change=") for x in f.cmds[2])); self.assertNotIn("--repick", f.cmds[2])
-        self.assertIn("re-anchored by name", open(os.path.join(self.d, "w", "chain.log")).read())
+        self.assertEqual(f.calls[1:3], ["reset_anchor.py", "reanchor_grown.py"])
+        self.assertIn("--repick", f.cmds[1]); self.assertTrue(any(x.endswith("reanchor_grown.py") for x in f.cmds[2])); self.assertNotIn("--repick", f.cmds[2])
+        self.assertIn("cross-block landings NOT checked", open(os.path.join(self.d, "w", "chain.log")).read())
 
     def test_any_other_anchor_failure_stops_without_the_fallback(self):
         f = Fake({1: 1}, say={1: "something else"}); self.assertEqual(self.run_chain(f), 1); self.assertEqual(f.calls, ["grow.py", "reset_anchor.py"])
         f = Fake({1: 1, 2: 1}, say={1: "no relay within the recorded site tolerance"}); self.assertEqual(self.run_chain(f), 1)
-        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "reset_anchor.py"])
+        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "reanchor_grown.py"])
 
     def test_far_list_goes_to_the_appender(self):
         f = Fake(); self.assertEqual(self.run_chain(f), 0)
