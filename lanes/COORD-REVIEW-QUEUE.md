@@ -100039,3 +100039,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797993567 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-22 18:40 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-22 18:40 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 18:41 PST trend: epyc10 scratch2 136709 MB (floor 50 GB), epyc14 scratch2 93613 MB (floor 150 GB).
+- 2026-12-22 18:41 PST URGENT: epyc8 scratch2 below 40 GB free
