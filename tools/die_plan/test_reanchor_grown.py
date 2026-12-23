@@ -1,0 +1,246 @@
+import copy, json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reanchor_grown as R
+
+NOPORT = lambda tree: set()
+
+
+def plan():
+    ck = dict(landing_local_resets=[dict(consumer="c", raw="rst_rl_9"), dict(consumer="d", raw="rst_rl_8")],
+              reset_tree_anchor=dict(inputs={}, tol_um=300.0, relays={"rst_rl_9": dict(depth=3, xy=[1000.0, 1000.0]), "rst_rl_8": dict(depth=5, xy=[50.0, 50.0])}))
+    return {"partition_types": {"T": {"clock": ck}}}
+
+
+def tree(*rows):
+    return {"relays": [dict(q=q, depth=d, xy=list(xy)) for q, d, xy in rows]}
+
+
+class Re(unittest.TestCase):
+    def run_(self, tr, raw=None):
+        return R.reanchor(raw or plan(), "T", ".", tree=tr, ported_fn=NOPORT)
+
+    NEAR = tree(("rst_rl_1", 3, (1200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0)))
+
+    def shared_raw(self):
+        raw = plan(); raw["partition_types"]["T"]["clock"]["reset_tree_anchor"]["relays"]["rst_rl_8"] = dict(depth=3, xy=[1100.0, 1000.0]); return raw
+
+    def test_relay_of_the_same_depth_within_the_tolerance_is_taken(self):
+        out, table, err = self.run_(self.NEAR); self.assertIsNone(err)
+        raws = [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
+        self.assertEqual(raws, ["rst_rl_1", "rst_rl_8"])                       # 200 um away; the unchanged one kept
+        self.assertEqual([(r["changed"], r["moved_um"]) for r in table], [(True, 200.0), (False, 0.0)])
+
+    def test_a_landing_that_moves_more_than_the_tolerance_stops_and_names_the_remedy(self):
+        out, table, err = self.run_(tree(("rst_rl_1", 3, (2200.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))
+        self.assertIsNone(out); self.assertIn("move more than 300", err); self.assertIn("stand-in", err)
+
+    def test_exactly_the_tolerance_is_allowed(self):
+        out, _, err = self.run_(tree(("rst_rl_1", 3, (1300.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0)))); self.assertIsNone(err); self.assertIsNotNone(out)
+
+    def test_two_old_relays_merging_into_one_stop_unless_allowed_with_a_reason(self):
+        raw = self.shared_raw(); tr = tree(("rst_rl_1", 3, (1200.0, 1000.0)))
+        out, table, err = self.run_(tr, raw); self.assertIsNone(out); self.assertIn("collapse onto a relay", err)
+        self.assertEqual([r["shared_with"] for r in table], [["rst_rl_8"], ["rst_rl_9"]])
+        paths = [r["path"] for r in table]
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths)
+        self.assertIsNone(out); self.assertIn("needs --reason", err)
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths[:1], reason="why")
+        self.assertIsNone(out)                                                                      # the other landing is still unallowed
+        out, _, err = R.reanchor(raw, "T", ".", tree=tr, ported_fn=NOPORT, allow_shared=paths, reason="two consumers, one site")
+        self.assertIsNone(err); self.assertEqual(out["partition_types"]["T"]["clock"]["reset_tree_anchor_notes"]["allow_shared"], dict(paths=sorted(paths), reason="two consumers, one site"))
+
+    def test_unchanged_relay_is_not_marked_shared(self):
+        raw = self.shared_raw()
+        out, table, _ = R.reanchor(raw, "T", ".", tree=tree(("rst_rl_8", 3, (1100.0, 1000.0))), ported_fn=NOPORT, allow_shared=["clock/landing_local_resets/0/raw"], reason="r")
+        self.assertEqual([(r["old"], r["changed"], r["shared_with"]) for r in table], [("rst_rl_9", True, ["rst_rl_8"]), ("rst_rl_8", False, [])])
+
+    def test_new_anchor_set_is_recorded_with_the_old_tolerance_and_new_names(self):
+        out, _, _ = self.run_(self.NEAR)
+        a = out["partition_types"]["T"]["clock"]["reset_tree_anchor"]
+        self.assertEqual(a["tol_um"], 300.0); self.assertEqual(sorted(a["relays"]), ["rst_rl_1", "rst_rl_8"])
+        self.assertEqual(a["relays"]["rst_rl_1"], dict(depth=3, xy=[1200.0, 1000.0]))
+
+    def test_depth_is_kept_stops_when_no_relay_of_that_depth(self):
+        out, table, err = self.run_(tree(("rst_rl_1", 4, (1000.0, 1000.0)), ("rst_rl_8", 5, (50.0, 50.0))))      # no depth-3 relay at all
+        self.assertIsNone(out); self.assertIn("cannot meet the depth", err)
+
+    def test_input_plan_is_not_modified(self):
+        raw = plan(); before = copy.deepcopy(raw)
+        self.run_(self.NEAR, raw); self.assertEqual(raw, before)
+
+    def test_no_anchor_is_a_message_not_a_crash(self):
+        raw = plan(); del raw["partition_types"]["T"]["clock"]["reset_tree_anchor"]
+        out, _, err = self.run_(tree(), raw); self.assertIsNone(out); self.assertIn("no clock.reset_tree_anchor", err)
+
+    def test_main_writes_only_on_success_and_always_says_cross_block_is_unchecked(self):
+        from unittest import mock
+        import io, contextlib
+        d = tempfile.mkdtemp(); p, o = os.path.join(d, "p.json"), os.path.join(d, "o.json"); json.dump(plan(), open(p, "w"))
+        rows = [dict(path="clock/x/0/raw", old="rst_rl_9", old_depth=3, old_xy=[0, 0], new="rst_rl_1", new_depth=3, new_xy=[1, 1], changed=True)]
+        for res, rc, exists in (((plan(), rows, None), 0, True), ((None, rows, "T: cannot meet the depth"), 1, False)):
+            if os.path.exists(o): os.remove(o)
+            buf = io.StringIO()
+            with mock.patch.object(R, "reanchor", return_value=res), contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(R.main([p, "T", o]), rc)
+            self.assertEqual(os.path.exists(o), exists); self.assertIn("CROSS-BLOCK NOT CHECKED", buf.getvalue())
+
+    def test_main_refuses_option_with_a_space(self):
+        self.assertEqual(R.main(["p", "T", "o", "--root"]), 2)
+
+
+def tree3():
+    rl = lambda n, d, depth, xy: dict(name=f"u_rrl_{n}", xy=list(xy), d=d, q=f"rst_rl_{n}", depth=depth, tap=None, kind="wire")
+    return dict(root=(0.0, 0.0), depth=3, relays=[rl(0, "rst_root_n", 1, (100.0, 0.0)), rl(1, "rst_rl_0", 2, (200.0, 0.0)), rl(2, "rst_rl_1", 3, (300.0, 0.0))],
+                max_hop_um=100.0, n_tree=3, n_pad=0)
+
+
+def plan_s(*landings):
+    """landings: (raw name, depth, xy)"""
+    ck = dict(landing_local_resets=[dict(consumer=f"c{i}", raw=n) for i, (n, d, xy) in enumerate(landings)],
+              reset_tree_anchor=dict(inputs={}, tol_um=300.0, relays={n: dict(depth=d, xy=list(xy)) for n, d, xy in landings}))
+    return {"partition_types": {"T": {"clock": ck}}}
+
+
+class StandIns(unittest.TestCase):
+    def run_(self, raw, tr=None, **kw):
+        a = dict(standins=True, reach=400.0, outline=(1000.0, 1000.0), clear=8.64, boxes=())
+        a.update(kw)
+        return R.reanchor(raw, "T", ".", tree=tr or tree3(), ported_fn=NOPORT, **a)
+
+    def raws(self, out): return [x["raw"] for x in out["partition_types"]["T"]["clock"]["landing_local_resets"]]
+
+    def test_standing_relay_is_kept_and_no_row_is_added(self):
+        out, table, err = self.run_(plan_s(("rst_rl_2", 3, (300.0, 0.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["kept"]); self.assertNotIn("extra_relays", out["partition_types"]["T"].get("reset", {}))
+
+    def test_two_landings_that_already_shared_one_relay_still_do(self):
+        out, table, err = self.run_(plan_s(("rst_rl_2", 3, (300.0, 0.0)), ("rst_rl_2", 3, (300.0, 0.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["kept", "kept"]); self.assertNotIn("extra_relays", out["partition_types"]["T"].get("reset", {}))
+
+    def test_a_ported_relay_is_never_taken_and_existing_extra_rows_stay_in_front(self):
+        raw = plan_s(("rst_rl_9", 3, (450.0, 0.0)))
+        raw["partition_types"]["T"]["reset"] = dict(extra_relays=[dict(name="rst_rl_1", xy=[1.0, 1.0], depth=1, parent="rst_root_n", reason="old")])
+        out, table, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=lambda tr: {"rst_rl_2"}, standins=True, reach=700.0, outline=(1000.0, 1000.0), clear=8.64, boxes=())
+        self.assertIsNone(err); self.assertEqual(table[0]["kind"], "standin")                          # rst_rl_2 is ported: not a pick
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([r["name"] for r in rows], ["rst_rl_1", "rst_rl_3"])
+
+    def test_a_free_same_depth_relay_within_the_tolerance_is_taken(self):
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (450.0, 0.0))))
+        self.assertEqual((self.raws(out), table[0]["kind"]), (["rst_rl_2"], "moved"))
+
+    def test_second_landing_for_the_same_relay_gets_its_own_stand_in_never_shares(self):
+        out, table, err = self.run_(plan_s(("rst_rl_8", 3, (400.0, 0.0)), ("rst_rl_9", 3, (420.0, 10.0))))
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["moved", "standin"])
+        self.assertEqual(len(set(self.raws(out))), 2)
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["name"], r["depth"], r["parent"], r["xy"]) for r in rows], [("rst_rl_3", 3, "rst_rl_1", [420.0, 10.0])])
+        self.assertIn("rst_rl_9", rows[0]["reason"])
+
+    def test_far_landing_gets_a_stand_in_at_the_old_site_and_the_rows_pass_the_bind_rule(self):
+        import reset_tree as RT
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0)), ("rst_rl_2", 3, (300.0, 0.0))), reach=700.0)
+        self.assertIsNone(err); self.assertEqual([t["kind"] for t in table], ["standin", "kept"])
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["xy"], r["depth"], r["parent"]) for r in rows], [([500.0, 300.0], 3, "rst_rl_1")])
+        RT.apply_extra_relays(tree3(), rows, 700.0, (1000.0, 1000.0), 8.64)               # the exact check the bind runs
+        a = out["partition_types"]["T"]["clock"]["reset_tree_anchor"]["relays"]
+        self.assertEqual(a["rst_rl_3"], dict(depth=3, xy=[500.0, 300.0]))
+        self.assertEqual(self.raws(out), ["rst_rl_3", "rst_rl_2"])
+
+    def test_no_relay_one_level_up_in_reach_gives_a_short_chain_of_rising_depth(self):
+        import reset_tree as RT
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (600.0, 300.0))), reach=450.0)
+        self.assertIsNone(err); rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(2, "rst_rl_0"), (3, "rst_rl_3")])             # depth 1 -> 2 -> 3
+        self.assertEqual(rows[-1]["xy"], [600.0, 300.0]); self.assertEqual(self.raws(out), ["rst_rl_4"])
+        RT.apply_extra_relays(tree3(), rows, 450.0, (1000.0, 1000.0), 8.64)
+        out, table, err = self.run_(plan_s(("rst_rl_9", 3, (500.0, 300.0))), reach=300.0)                            # only the root is near enough
+        rows = out["partition_types"]["T"]["reset"]["extra_relays"]
+        self.assertEqual([(r["depth"], r["parent"]) for r in rows], [(1, "rst_root_n"), (2, "rst_rl_3"), (3, "rst_rl_4")])
+        RT.apply_extra_relays(tree3(), rows, 300.0, (1000.0, 1000.0), 8.64)
+
+    def test_a_stop_does_not_hide_the_other_landings(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)), ("rst_rl_8", 3, (500.0, 300.0)), ("rst_rl_2", 3, (300.0, 0.0)))
+        out, table, err = self.run_(raw, reach=300.0)
+        self.assertIsNone(out)
+        self.assertEqual([(r["old"], r["kind"]) for r in table], [("rst_rl_9", "stop"), ("rst_rl_8", "standin"), ("rst_rl_2", "kept")])
+        self.assertIn("1 of 3 landing(s)", err); self.assertIn("rst_rl_9", err); self.assertNotIn("rst_rl_8 (", err)
+        self.assertIn("cannot be met", table[0]["stop"]); self.assertIsNone(table[0]["new"])
+        self.assertEqual(raw["partition_types"]["T"]["clock"]["landing_local_resets"][0]["raw"], "rst_rl_9")          # input untouched
+
+    def test_main_prints_every_landing_and_writes_the_table_even_when_it_stops(self):
+        import io, contextlib
+        from unittest import mock
+        d = tempfile.mkdtemp(); p, o, tb = (os.path.join(d, n) for n in ("p.json", "o.json", "t.json")); json.dump(plan(), open(p, "w"))
+        rows = [dict(path="clock/x/0/raw", old="rst_rl_9", old_depth=3, old_xy=[0, 0], new=None, new_depth=None, new_xy=None, changed=True, kind="stop", stop="depth 3 cannot be met"),
+                dict(path="clock/x/1/raw", old="rst_rl_8", old_depth=3, old_xy=[1, 1], new="rst_rl_1", new_depth=3, new_xy=[2, 2], changed=True, kind="moved")]
+        buf = io.StringIO()
+        with mock.patch.object(R, "reanchor", return_value=(None, rows, "T: 1 of 2 landing(s) cannot keep their depth")), contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(R.main([p, "T", o, f"--table={tb}"]), 1)
+        self.assertIn("STOP  depth 3 cannot be met", buf.getvalue()); self.assertIn("MOVED clock/x/1/raw", buf.getvalue()); self.assertFalse(os.path.exists(o))
+        self.assertEqual([r["kind"] for r in json.load(open(tb))], ["stop", "moved"])
+
+    def test_a_depth_that_the_distance_cannot_give_says_so_with_the_hop_it_would_need(self):
+        out, _, err = self.run_(plan_s(("rst_rl_9", 3, (900.0, 900.0))), reach=300.0)
+        self.assertIsNone(out); self.assertIn("cannot be met", err); self.assertIn("> reach 300", err); self.assertIn("rst_rl_9", err)
+        self.assertIn("rst_root_n, 3 hop(s)", err); self.assertIn("600.0 um", err)          # the least demanding parent, not the first one tried
+
+    def test_site_is_nudged_off_a_blockage_within_50_um_and_refused_beyond(self):
+        raw = plan_s(("rst_rl_9", 3, (500.0, 300.0)))
+        out, _, err = self.run_(raw, reach=700.0, boxes=[(490.0, 290.0, 510.0, 310.0)])
+        x, y = out["partition_types"]["T"]["reset"]["extra_relays"][0]["xy"]
+        self.assertFalse(490.0 < x < 510.0 and 290.0 < y < 310.0); self.assertLessEqual(abs(x - 500.0) + abs(y - 300.0), 50.0)
+        out, _, err = self.run_(raw, reach=700.0, boxes=[(400.0, 200.0, 600.0, 400.0)])
+        self.assertIsNone(out); self.assertIn("rst_rl_9", err)
+
+    def test_nothing_in_reach_stops_with_the_landing_named(self):
+        out, _, err = self.run_(plan_s(("rst_rl_9", 3, (950.0, 950.0))), reach=100.0)
+        self.assertIsNone(out); self.assertIn("clock/landing_local_resets/0/raw", err)
+
+    def test_input_plan_not_modified_and_plain_mode_unchanged(self):
+        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0))); before = copy.deepcopy(raw); self.run_(raw, reach=2000.0); self.assertEqual(raw, before)
+        out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
+
+
+class AsScript(unittest.TestCase):
+    def test_every_function_the_script_calls_exists_before_main_runs(self):
+        import ast
+        src = open(R.__file__).read(); tree_ = ast.parse(src)
+        guard = next(n.lineno for n in tree_.body if isinstance(n, ast.If) and "__name__" in ast.dump(n.test))
+        later = [n.name for n in tree_.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.lineno > guard]
+        self.assertEqual(later, [])                                  # a def after the main guard does not exist when the script runs
+
+    def test_standins_end_to_end_as_a_script_on_a_real_wavefront_plan(self):
+        import subprocess
+        import reset_tree as RT, schema as S
+        from pathlib import Path
+        p = json.loads((Path(__file__).parent / "examples/tiny_plan.json").read_text())
+        p["reset"].update(release="wavefront", start="broadcast")
+        for ty in p["partition_types"].values(): ty.pop("sources", None)
+        ck = p["partition_types"]["mid"]["clock"]
+        ck["landing_local_resets"] = [dict(consumer="c0", raw="rst_rl_12")]
+        ck["reset_tree_anchor"] = dict(inputs={}, tol_um=100.0, relays={"rst_rl_12": dict(depth=4, xy=[250.0, 780.0])})     # nothing of depth 4 within 100 um
+        d = tempfile.mkdtemp(); src, dst, tab = (os.path.join(d, n) for n in ("p.json", "o.json", "t.json")); json.dump(p, open(src, "w"))
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--standins", f"--table={tab}", src, "mid", dst], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("CROSS-BLOCK NOT CHECKED", r.stdout)
+        out = json.load(open(dst)); rows = out["partition_types"]["mid"]["reset"]["extra_relays"]
+        self.assertTrue(rows); self.assertEqual(rows[-1]["depth"], 4)
+        self.assertLessEqual(abs(rows[-1]["xy"][0] - 250.0) + abs(rows[-1]["xy"][1] - 780.0), 50.0)
+        new_raw = out["partition_types"]["mid"]["clock"]["landing_local_resets"][0]["raw"]; self.assertEqual(new_raw, rows[-1]["name"])
+        tr = RT.for_type(S.Plan(json.loads(json.dumps(out))), "mid")                          # what the bind builds from the written plan
+        self.assertEqual([x["q"] for x in tr["relays"] if x["kind"] == "stand_in"], [x["name"] for x in rows])
+        self.assertEqual(RT.verify(tr), [])
+        self.assertEqual(json.load(open(tab))[0]["kind"], "standin")
+        r2 = subprocess.run([sys.executable, "-I", R.__file__, src, "mid", os.path.join(d, "o2.json")], capture_output=True, text=True)
+        self.assertEqual(r2.returncode, 1); self.assertFalse(os.path.exists(os.path.join(d, "o2.json")))       # without --standins the same row stops
+
+    def test_the_standins_path_runs_from_the_command_line_until_it_needs_a_plan(self):
+        import subprocess
+        d = tempfile.mkdtemp(); p = os.path.join(d, "p.json"); json.dump(plan(), open(p, "w"))
+        r = subprocess.run([sys.executable, "-I", R.__file__, "--standins", p, "T", os.path.join(d, "o.json")], capture_output=True, text=True)
+        self.assertNotIn("NameError", r.stderr)                      # it gets as far as building the reset tree of a stub plan (KeyError 'die'), never a missing function
+
+
+if __name__ == "__main__":
+    unittest.main()

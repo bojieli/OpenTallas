@@ -119,6 +119,15 @@ class Cli(unittest.TestCase):
                 C.main(["check", bp, gp, "T", "--anchor-x=low", "--anchor-y=high", f"--fix={out}"])
             f = json.load(open(out)); self.assertEqual(f["partitions"][0]["origin_um"], [1000.0, 2000.0 - 604.0]); self.assertIn("r", f["reset"]["die_relays"])
 
+    def test_option_with_a_space_instead_of_equals_is_an_error_not_silently_ignored(self):
+        d = tempfile.mkdtemp(); b, g = plans((0.0, 0.0)); bp, gp, out = (os.path.join(d, n) for n in ("b.json", "g.json", "o.json"))
+        json.dump(b, open(bp, "w")); json.dump(g, open(gp, "w"))
+        with mock.patch.object(C, "check_die_relays", return_value=([], None)), mock.patch.object(C, "check_reset_anchors", return_value=[]):
+            self.assertEqual(C.main(["check", bp, gp, "T", "--anchor-x=low", "--anchor-y=high", "--fix", out]), 2)
+            self.assertFalse(os.path.exists(out))
+            self.assertEqual(C.main(["check", bp, gp, "T", "--anchor-x=low", "--anchor-y=high", "--fix"]), 2)
+            self.assertEqual(C.main(["check", bp, gp, "--anchor-x=low", "--anchor-y=high"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

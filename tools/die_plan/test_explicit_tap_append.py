@@ -43,6 +43,14 @@ class Append(unittest.TestCase):
     def run_(self, boxes=(), halo=(), W1=1000.0, H1=2000.0, old=None):
         return E.append_taps(1000.0, 1000.0, W1, H1, 0.0, 0.0, old if old is not None else self.OLD, list(boxes), list(halo), CLEAR, R)
 
+    def test_far_sink_in_the_old_area_gets_a_tap_within_radius_and_without_it_none(self):
+        old = [(8.64 + 100 * i, 8.64 + 100 * j) for i in range(10) for j in range(10)][:99]    # one tap gone: its corner is now far
+        far = (958.0, 958.0)
+        n0, _ = E.append_taps(1000.0, 1000.0, 1000.0, 1000.0, 0.0, 0.0, old, [], [], CLEAR, R)
+        n1, bad = E.append_taps(1000.0, 1000.0, 1000.0, 1000.0, 0.0, 0.0, old, [], [], CLEAR, R, extra=[far])
+        self.assertEqual((n0, bad), ([], [])); self.assertEqual(len(n1), 1)
+        self.assertLessEqual(abs(n1[0][0] - far[0]) + abs(n1[0][1] - far[1]), R)
+
     def test_no_growth_appends_nothing(self):
         new, bad = E.append_taps(1000.0, 1000.0, 1000.0, 1000.0, 0.0, 0.0, self.OLD, [], [], CLEAR, R)
         self.assertEqual((new, bad), ([], []))

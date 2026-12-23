@@ -104,8 +104,11 @@ def grown_row_report(base_raw, grown_raw, tn, ax, ay, root=None, relays=True, an
 def main(argv):
     if not argv or argv[0] != "check": print(__doc__, file=sys.stderr); return 2
     args = [a for a in argv[1:] if not a.startswith("--")]
+    bare = [a for a in argv[1:] if a.startswith("--") and "=" not in a]
+    if bare or len(args) != 3:       # "--fix OUT" would silently drop the option and the file name: options are --name=value only
+        print(f"grown_row_checks: options are written --name=value (got {bare or args[3:]}); positional arguments are BASE GROWN TYPE", file=sys.stderr); return 2
     opts = dict(a[2:].split("=", 1) for a in argv[1:] if a.startswith("--") and "=" in a)
-    base, grown, tn = args[:3]
+    base, grown, tn = args
     ax, ay = opts.get("anchor-x"), opts.get("anchor-y")
     if ax not in ("low", "high") or ay not in ("low", "high"):
         print("grown_row_checks: --anchor-x and --anchor-y (low|high) are required", file=sys.stderr); return 2

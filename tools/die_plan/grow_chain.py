@@ -7,17 +7,21 @@
 Steps (each reads the previous step's plan from DIR; the first one that fails stops the chain with its name and exit code 1):
   1 grow     grow.py BASE TYPE FX FY --mode=extend (v5: also writes a shifted copy of clock.sink_bins_file)
   2 origin   every partition of the type moved by the GROW-ORIGIN-SHIFT (grown_row_checks.apply_origin)
+  3 materialize  a grid+explicit type becomes an explicit table that keeps every old tap name and index (tap_materialize.py), so the
+             append / far / check steps then apply to it
   3 anchors  reset_anchor.py record --types TYPE --repick   (only when the type carries clock.reset_tree_anchor)
   4 relays   reset.die_relays: mismatching parent/site replaced by the planned entry (grown_row_checks.check_die_relays fix)
   5 fstart   fstart_depth_fix.py fix --types TYPE --asbuilt AB --tree T   (copy depth of landing_local_resets; needs --asbuilt unless --no-fstart)
-  6 append   explicit_tap_append.py  (only tap_mode explicit: taps for the new area)
-  7 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
+  6 far      growth_tap_check.py far: sinks beyond 1.5 x the base maximum distance (never stops); append gets them with --far-list
+  7 append   explicit_tap_append.py  (only tap_mode explicit: taps for the new area and for the far sinks)
+  8 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
 Not done by the chain: tapremap (grid+explicit grids renumber; see tapremap.py), nor any G0 / bind.
 Every step is logged with the sha256 of its output to DIR/chain.log. --dry-run prints the commands and runs nothing."""
 import copy, hashlib, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = ("grow", "origin", "anchors", "relays", "fstart", "append", "check")
+TOLERANCE_MSG = "no relay within the recorded site tolerance"
+STEPS = ("grow", "origin", "materialize", "anchors", "relays", "fstart", "far", "append", "check")
 
 
 def sha(path):
@@ -41,7 +45,8 @@ class Chain:
         self.log(f"[{step}] " + " ".join(cmd))
         if self.a.get("dry_run"): return 0
         r = self.run(cmd, capture_output=True, text=True)
-        tail = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()[-3:]
+        self.last_out = (r.stdout or "") + (r.stderr or "")
+        tail = self.last_out.strip().splitlines()[-3:]
         for l in tail: self.log(f"[{step}]   {l}")
         return r.returncode
 
@@ -86,14 +91,31 @@ class Chain:
         if problems: return "; ".join(problems[:3])
         json.dump(g, open(o, "w")); self.log(f"[origin] {n} partition(s) moved"); self.done("origin", o, f"{n} partitions")
 
+    def step_materialize(self, base_raw):
+        tn = self.a["type"]
+        if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "grid+explicit":
+            self.log("[materialize] not a grid+explicit type, skipped"); return
+        o = self.out("materialize")
+        rc = self.sh("materialize", self.py("tap_materialize.py", self.a["base"], self.cur, tn, o))
+        if rc: return f"tap_materialize.py exit {rc}"
+        self.done("materialize", o)
+
     def step_anchors(self, base_raw):
         tn = self.a["type"]
         if not self.a.get("dry_run") and not (self.load()["partition_types"][tn].get("clock") or {}).get("reset_tree_anchor"):
             self.log("[anchors] no reset_tree_anchor on the type, skipped"); return
         o = self.out("anchors")
-        rc = self.sh("anchors", self.py("reset_anchor.py", "record", self.cur, o, "--types", tn, "--repick", *( ["--root", self.a["root"]] if self.a.get("root") else [])))
+        extra = ["--root", self.a["root"]] if self.a.get("root") else []
+        rc = self.sh("anchors", self.py("reset_anchor.py", "record", self.cur, o, "--types", tn, "--repick", *extra))
+        if rc and TOLERANCE_MSG in getattr(self, "last_out", ""):
+            # the grown tree has no relay of the recorded depth within the tolerance of the old site (c1x t4: 1056 um, c3x: 1071 um):
+            # inside this block the relay is chosen freely at the SAME depth; reanchor_grown stops if a depth cannot be met
+            self.log(f"[anchors] --repick cannot follow the moved relays; reanchor_grown.py keeps, re-points to a free relay within the tolerance, or declares a stand-in relay (reset.extra_relays) for {tn}")
+            tab = os.path.join(self.a["workdir"], "reanchor_table.json")
+            rc = self.sh("anchors", self.py("reanchor_grown.py", self.cur, tn, o, "--standins", f"--table={tab}", *([f"--root={self.a['root']}"] if self.a.get("root") else [])))
+            self.note = "re-anchored by reanchor_grown with stand-in relays where needed (cross-block landings NOT checked)"
         if rc: return f"reset_anchor.py record exit {rc}"
-        self.done("anchors", o)
+        self.done("anchors", o, getattr(self, "note", ""))
 
     def step_relays(self, base_raw):
         if self.a.get("dry_run"): self.log("[relays] grown_row_checks.check_die_relays(fix=True)"); return
@@ -114,12 +136,21 @@ class Chain:
         if not a.get("dry_run") and not os.path.exists(o): shutil.copyfile(self.cur, o)
         self.done("fstart", o)
 
+    def step_far(self, base_raw):
+        tn = self.a["type"]
+        if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "explicit":
+            self.log("[far] not an explicit-table type, skipped"); return
+        o = os.path.join(self.a["workdir"], "far_sinks.json")
+        rc = self.sh("far", self.py("growth_tap_check.py", "far", self.a["base"], self.cur, tn, f"--out={o}"))
+        if rc: return f"growth_tap_check far exit {rc}"
+
     def step_append(self, base_raw):
         tn = self.a["type"]
         if not self.a.get("dry_run") and (self.load()["partition_types"][tn].get("clock") or {}).get("tap_mode") != "explicit":
             self.log("[append] not an explicit-table type, skipped"); return
-        o = self.out("append"); rep = os.path.join(self.a["workdir"], "append_report.json")
-        rc = self.sh("append", self.py("explicit_tap_append.py", self.a["base"], self.cur, tn, o, f"--report={rep}"))
+        o = self.out("append"); rep = os.path.join(self.a["workdir"], "append_report.json"); far = os.path.join(self.a["workdir"], "far_sinks.json")
+        rc = self.sh("append", self.py("explicit_tap_append.py", self.a["base"], self.cur, tn, o, f"--report={rep}",
+                                                  *([f"--far-list={far}"] if self.a.get("dry_run") or os.path.exists(far) else [])))
         if rc: return f"explicit_tap_append.py exit {rc}"
         self.done("append", o)
 

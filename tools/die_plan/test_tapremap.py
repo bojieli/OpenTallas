@@ -117,6 +117,18 @@ class YRows(unittest.TestCase):
         x = json.load(open(out))["partition_types"]["G"]["clock"]["x"]
         self.assertEqual(x, ["clk_t7", "rst_n_t5"])
 
+    def test_main_passes_anchor_x_widths_and_mode_to_the_x_map(self):
+        import json, tempfile
+        d = tempfile.mkdtemp(); base, new = os.path.join(d, "b.json"), os.path.join(d, "n.json")
+        mk = lambda W: {"partition_types": {"G": {"outline_um": [W, 400.0], "clock": {"tap_pitch_um": 400.0, "x": ["clk", "clk_t1"]}}}}
+        json.dump(mk(800.0), open(base, "w")); json.dump(mk(1500.0), open(new, "w"))       # 2 -> 4 columns, old pitch 400, new 375
+        def run(*opts):
+            out = os.path.join(d, "o%d.json" % len(os.listdir(d))); T.main([new, out, "G", base, *opts])
+            return json.load(open(out))["partition_types"]["G"]["clock"]["x"]
+        self.assertEqual(run("--x-mode=distance", "--anchor-x=high"), ["clk_t2", "clk_t3"])      # col_map(2, 4, 800, 1500, high) = [2, 3]; swapped widths give [0, 2]
+        self.assertEqual(run("--x-mode=distance", "--anchor-x=low"), ["clk", "clk_t1"])
+        self.assertEqual(run(), ["clk", "clk_t2"])                                                 # default: the legacy proportional map
+
     def test_x_distance_mode_keeps_old_columns_at_the_anchored_edge(self):
         lo = T.col_map(4, 8, 1600.0, 3200.0, "low"); hi = T.col_map(4, 8, 1600.0, 3200.0, "high")
         self.assertEqual(lo, [0, 1, 2, 3]); self.assertEqual(hi, [4, 5, 6, 7])

@@ -88,7 +88,7 @@ def uncovered(P, taps, radius):
     return P[keep]
 
 
-def append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, halo_boxes, clear, radius, keepouts=(), frac=0.9, sample_step=None):
+def append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, halo_boxes, clear, radius, keepouts=(), frac=0.9, sample_step=None, extra=()):
     """-> (new [(x, y)], uncoverable [(x, y)]); old_xy = every existing tap (core taps included) in the grown frame;
     boxes = placed cores / blockages (placeable area excludes them), halo_boxes = the same grown by the tap clear (site legality)."""
     rects = region_rects(W0, H0, W1, H1, sx, sy)
@@ -107,6 +107,8 @@ def append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, halo_boxes, clear, radius
                 if (x, y) in seen or not geo.legal(x, y): continue
                 seen.add((x, y)); new.append((x, y)); geo.taken.append((x, y))
     S = samples(rects, boxes, sample_step or max(2.0, radius / 20.0))
+    import numpy as np
+    if len(extra): S = np.vstack([np.asarray(S, float).reshape(-1, 2), np.asarray(extra, float).reshape(-1, 2)])   # sinks the far list names must reach a tap too
     S0 = uncovered(S, list(old_xy), radius)                 # placeable points the old taps do not reach
     import numpy as np
     new = [t for t in new if len(S0) and (np.abs(S0[:, 0] - t[0]) + np.abs(S0[:, 1] - t[1]) <= radius).any()]   # drop sites that help nobody
@@ -168,7 +170,10 @@ def main(argv):
     radius = float(ck.get("tap_radius_um", 200.0))
     keepouts = ck.get("keepouts_um", [])
     old_xy = [tuple(map(float, p["xy"])) for p in ck["taps"] if "xy" in p]
-    new, bad = append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, boxes_halo, clear, radius, keepouts, float(opts.get("anchor-pitch-frac", 0.9)))
+    extra = []
+    if opts.get("far-list"):
+        extra = [(r["x"], r["y"]) for r in json.load(open(opts["far-list"]))["sinks"]]
+    new, bad = append_taps(W0, H0, W1, H1, sx, sy, old_xy, boxes, boxes_halo, clear, radius, keepouts, float(opts.get("anchor-pitch-frac", 0.9)), extra=extra)
     if bad:
         print(f"explicit_tap_append: {tn}: {len(bad)} placeable points have no legal tap site within radius {radius}: {bad[:5]}", file=sys.stderr)
         sys.exit(3)

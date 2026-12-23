@@ -38,19 +38,21 @@ def measure(taps_xy, sinks, cap, radius):
 
 
 STOP_FRAC = 0.01      # COORD 12-23: stop when beyond-radius / over-cap sinks exceed the base by more than 1% of all sinks ...
-STOP_MAXD = 1.5       # ... or the largest sink-to-tap distance exceeds 1.5 x the base's
+STOP_MAXD = 1.5       # the largest sink-to-tap distance over 1.5 x the base's only warns (and `far` lists the sinks)
 
 
 def verdict(base, grown, base_names, grown_names):
-    """-> (stops, warnings). Stops: beyond-radius sinks or over-cap excess above the base by > 1% of all sinks, max distance > 1.5 x base.
-    Warnings: any smaller rise of those, and every rise of empty taps (advisory, counted over the taps that exist in the base)."""
+    """-> (stops, warnings). Stops: beyond-radius sinks or over-cap taps above the base by > 1% of all sinks.
+    Warnings: any smaller rise of those, max distance over 1.5 x base, and every rise of empty taps (advisory, counted over the taps that exist in the base)."""
     stops, warns = [], []
     tot = max(grown.get("total_n", grown["sinks"]), 1.0)
     d_beyond = grown["beyond"] - base["beyond"]
-    if d_beyond > STOP_FRAC * tot or (base.get("maxd", 0) and grown.get("maxd", 0) > STOP_MAXD * base["maxd"]):
-        stops.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']} (+{d_beyond:g} of {tot:g}), max distance {base.get('maxd', 0):.1f} -> {grown.get('maxd', 0):.1f}")
+    if d_beyond > STOP_FRAC * tot:
+        stops.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']} (+{d_beyond:g} vs {STOP_FRAC * tot:g} = 1% of {tot:g} sinks)")
     elif grown["beyond"] > base["beyond"]:
         warns.append(f"sinks beyond radius {base['beyond']} -> {grown['beyond']}")
+    if base.get("maxd", 0) and grown.get("maxd", 0) > STOP_MAXD * base["maxd"]:      # COORD 12-23: max distance alone never stops, it warns and lists the sinks (far command)
+        warns.append(f"max sink-to-tap distance {base['maxd']:.1f} -> {grown['maxd']:.1f} (over {STOP_MAXD} x base): sinks listed by `far`")
     d_cap = grown["over_cap"] - base["over_cap"]
     if d_cap > STOP_FRAC * tot:
         stops.append(f"taps over cap {base['over_cap']} -> {grown['over_cap']} (+{d_cap:g} vs {STOP_FRAC * tot:g} = 1% of {tot:g} sinks)")
@@ -75,6 +77,37 @@ def majority_shift(tb, tg, tol=1e-3):
     if not cnt: return (0.0, 0.0), 0.0
     d, k = max(cnt.items(), key=lambda kv: kv[1])
     return d, k / max(common, 1)
+
+
+def far_sinks(taps, sinks, base_maxd):
+    """taps [(name, x, y)], sinks [(x, y, w)] -> rows of the sinks whose nearest tap (Manhattan) is farther than STOP_MAXD x base_maxd:
+    dict(index, x, y, w, nearest, dist). Sinks carry no names in the plan, so the sink is named by its index in the sink list."""
+    import numpy as np
+    if not taps or not sinks or not base_maxd: return []
+    T = np.array([(x, y) for _, x, y in taps], float); S = np.array([(s[0], s[1]) for s in sinks], float)
+    out = []
+    for i in range(0, len(S), 512):
+        d = np.abs(S[i:i + 512, None, 0] - T[None, :, 0]) + np.abs(S[i:i + 512, None, 1] - T[None, :, 1])
+        j = d.argmin(1); dj = d[np.arange(len(j)), j]
+        for k in np.nonzero(dj > STOP_MAXD * base_maxd + 1e-6)[0]:
+            s = sinks[i + int(k)]
+            out.append(dict(index=i + int(k), x=float(s[0]), y=float(s[1]), w=float(s[2]) if len(s) > 2 else 1.0, nearest=taps[int(j[k])][0], dist=float(dj[k])))
+    return out
+
+
+def cmd_far(args, opts):
+    """far BASE GROWN TYPE --out=FILE: write the sinks of GROWN farther than 1.5 x the BASE maximum from their nearest tap; exit 0 (never stops)."""
+    base, grown, tn = args[:3]
+    _, PB = _load(base); _, PG = _load(grown)
+    tb, sb, nb = _taps_and_sinks(PB, tn); tg, sg, ng = _taps_and_sinks(PG, tn)
+    if tb is None or tg is None:
+        print(f"UNCHECKED {tn}: {nb or ng}"); return 1
+    ck = PG.types[tn].get("clock", {}); radius = float(ck.get("tap_radius_um", 200.0)); cap = int(ck.get("tap_max_sinks", 1500))
+    mb = measure([(x, y) for _, x, y in tb], sb, cap, radius)
+    rows = far_sinks(tg, sg, mb["maxd"])
+    json.dump(dict(type=tn, base_max_um=mb["maxd"], limit_um=STOP_MAXD * mb["maxd"], sinks=rows), open(opts["out"], "w"), indent=1)
+    print(f"FAR {tn}: {len(rows)} sinks beyond {STOP_MAXD} x base max {mb['maxd']:.1f} um -> {opts['out']}")
+    return 0
 
 
 def shift_rows(rows, sx, sy):
@@ -171,10 +204,13 @@ def cmd_shift(args, opts):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("check", "shift-bins"):
+    if not argv or argv[0] not in ("check", "shift-bins", "far"):
         print(__doc__, file=sys.stderr); return 2
     args = [a for a in argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in argv[1:] if a.startswith("--") and "=" in a)
+    if argv[0] == "far":
+        if "out" not in opts: print("far needs --out=FILE", file=sys.stderr); return 2
+        return cmd_far(args, opts)
     return cmd_check(args) if argv[0] == "check" else cmd_shift(args, opts)
 
 
