@@ -100271,3 +100271,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 19:42 PST DIED [QC-MARKS-SLW] ot-run oth-ubuntu-2043762-1797996594 on mighty-parakeet: rc=1 after 753 s, ended 03:42:23, log /srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_hc3__cld86a7ad4__pv6c2c33ed/rep/r1/v/drc_truth.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_hc3__cld86a7ad4__pv6c2c33ed/rep --mem 48 --threads 8 -- env OT_LANE=QC | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: ot-run: DRAIN: epyc13 DRAINING (73 of 90 GB scratch free): --dir /srv/op
 - 2026-12-22 19:42 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 19:42 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 19:43 PST URGENT: epyc8 scratch2 below 40 GB free
