@@ -112961,3 +112961,4 @@ intel3: ok
   - epyc10 pid 1984037 435 h lane QC-WAVE (last post 433 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
   - epyc7 pid 541288 435 h lane CODEX-AC (last post 397 h ago): bash -s
 - 2026-12-23 14:17 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): phy_serdes LAUNCHED (kw-qwenco-physerdes-1-64120); phy_ucie_kv LAUNCHED (kw-qwenco-phyuciekv-1-64122)
+- 2026-12-23 14:17 PST t6 STAGE-1 RECEIPT: tier ROUTED, router drc 1 (INFO, open M5 marker), pg_connectivity PASS (VDD+VSS one network, open_after 0), route_layer PASS (max M11), odb sha d28a1555ac70..., enqueue exit 0, spool 187d764a47dc9031.json
