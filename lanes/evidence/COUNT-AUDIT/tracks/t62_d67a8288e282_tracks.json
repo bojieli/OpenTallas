@@ -1,0 +1,114 @@
+{
+ "units": 1000.0,
+ "die": [
+  0.0,
+  0.0,
+  1546.56,
+  1278.72
+ ],
+ "insts": 4819652,
+ "tracks": {
+  "M9": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M7": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M5": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  },
+  "M3": {
+   "nx": 1,
+   "ny": 1,
+   "xcount": 0
+  }
+ },
+ "lines": [
+  {
+   "layer": "M3",
+   "line": "mirror",
+   "y": 377.42,
+   "signal": 4537
+  },
+  {
+   "layer": "M3",
+   "line": "mirror",
+   "y": 901.32,
+   "signal": 3658
+  },
+  {
+   "layer": "M3",
+   "line": "straight",
+   "y": 377.4,
+   "signal": 4524
+  },
+  {
+   "layer": "M3",
+   "line": "straight",
+   "y": 901.3,
+   "signal": 3668
+  },
+  {
+   "layer": "M5",
+   "line": "mirror",
+   "y": 377.42,
+   "signal": 2630,
+   "special_power": 278
+  },
+  {
+   "layer": "M5",
+   "line": "mirror",
+   "y": 901.32,
+   "signal": 1350,
+   "special_power": 534
+  },
+  {
+   "layer": "M5",
+   "line": "straight",
+   "y": 377.4,
+   "signal": 2630,
+   "special_power": 278
+  },
+  {
+   "layer": "M5",
+   "line": "straight",
+   "y": 901.3,
+   "signal": 1349,
+   "special_power": 534
+  },
+  {
+   "layer": "M7",
+   "line": "mirror",
+   "y": 377.42,
+   "signal": 1980,
+   "special_power": 355
+  },
+  {
+   "layer": "M7",
+   "line": "mirror",
+   "y": 901.32,
+   "signal": 594,
+   "special_power": 355
+  },
+  {
+   "layer": "M7",
+   "line": "straight",
+   "y": 377.4,
+   "signal": 1980,
+   "special_power": 355
+  },
+  {
+   "layer": "M7",
+   "line": "straight",
+   "y": 901.3,
+   "signal": 594,
+   "special_power": 355
+  }
+ ]
+}
