@@ -109481,3 +109481,6 @@ intel3: ok
   1 GB  CODEX-AC  last write 12-22 16:25Z
   1 GB  KV-AHUB-STAGE  last write 12-22 16:25Z
 - 2026-12-23 09:34 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 33.133575943 s (samples 33.133575943,33.716012119,27.770010147, io PSI avg10/avg60 12.40 12.58) at 17:28Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+- 2026-12-23 09:34 PST WAITER w8 EVENT 17:34:57Z
+  DEATH M-T2b: M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0 procs=0 cpu=0 files20=2
+- 2026-12-23 09:34 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 345 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
