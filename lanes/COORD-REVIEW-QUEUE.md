@@ -106418,3 +106418,4 @@ intel3: ok
   c3x | kit | epyc9 | kit stage (chain 13:12Z, kit_snap done 13:15Z) | none | arm 48 GB launch est 14:00-14:40Z
   lepe | kit | epyc14 | kit gen_lint, admitted | none | arm launch (lepe.go present) est 14:00Z, 64 GB (old chain) or 48 if I relaunch
   All time estimates are guesses from kv512d1 and earlier kit durations; no c1x arm has produced a stage timing yet.
+- 2026-12-23 05:23 PST DIED [CLOSURE-SVC-LO] ot-run otrun-civil-redfish-4170329 on civil-redfish: rc=78 after 1 s, ended 13:23:14 env=wave+5, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3q/handoff_grt.log, cmd: --mem 64 --threads 16 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3q/kit/ge | class=NOT-RUN cause=NOT-RUN HELD (OWNER 12-08): M11 on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and fa
