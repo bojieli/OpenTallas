@@ -17,3 +17,8 @@ routing by declared size band 0-32	(cell count not recorded)	31	24	9.0	14.5	26.8
 routing by declared size band 32-64	(cell count not recorded)	54	48	33.6	59.0	94.8	19%	65	1.9%	UP		proxy band: declared size
 routing by declared size band 64-96	(cell count not recorded)	105	64	35.7	69.5	117.5	7%	77	3.8%	UP		proxy band: declared size
 routing by declared size band 96-999	(cell count not recorded)	29	128	41.8	133.6	133.6	0%	147	0.0%	UP		proxy band: declared size
+G0/bind SPLIT: unit binds (bind.py:bind, declared 16-40)	bind.py:bind	22	24	14.7	29.2	30.3	0%	33	0.0%	UP		26 h sample only (peaks.tsv last 26 h, 6 hosts); 72 h max of the pooled class was 482 GB (row_gate / gate.sh)
+G0/bind SPLIT: bind.py:bind declared 40-100	bind.py:bind	22	64	59.4	65.8	66.2	36%	73	0.0%	UP		26 h sample only (peaks.tsv last 26 h, 6 hosts); 72 h max of the pooled class was 482 GB (row_gate / gate.sh)
+G0/bind SPLIT: gbind.sh	gbind.sh	23	64	77.5	82.0	82.1	91%	91	0.0%	UP		26 h sample only (peaks.tsv last 26 h, 6 hosts); 72 h max of the pooled class was 482 GB (row_gate / gate.sh)
+G0/bind SPLIT: die gate row_gate.py:gate	row_gate.py:gate	32	120	43.5	192.0	192.0	22%	212	0.0%	UP		26 h sample only (peaks.tsv last 26 h, 6 hosts); 72 h max of the pooled class was 482 GB (row_gate / gate.sh)
+G0/bind SPLIT: die gate gate.sh	gate.sh	9	110	120.3	134.5	134.5	67%	148	0.0%	UP		26 h sample only (peaks.tsv last 26 h, 6 hosts); 72 h max of the pooled class was 482 GB (row_gate / gate.sh)
