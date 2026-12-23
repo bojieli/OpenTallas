@@ -15,7 +15,15 @@ import die_sta_related as DSR  # noqa: E402
 LIB = 'library (m) {\n time_unit : "1ps";\n cell (m) {\n  pin (ck) { clock : true; direction : input; }\n }\n}\n'
 
 
-def mk_run(root, freeze_pins_sha=None, kit_libs=True, generated="2099-01-01T00:00:00-07:00"):
+def c2o_lib(temp, volt, delay, n=10):
+    """a Liberty with n clock-to-output arcs of the given delay (what write_timing_model writes), plus the nominal header"""
+    arcs = "".join(f' pin (q{i}) {{ direction : output;\n  timing () {{\n   related_pin : "ck";\n   timing_type : rising_edge;\n'
+                   f'   cell_rise (t) {{\n    values ("{delay}, {delay}");\n   }}\n  }}\n }}\n' for i in range(n))
+    return (f'library (m) {{\n time_unit : "1ps";\n nom_temperature : {temp};\n nom_voltage : {volt};\n cell (m) {{\n'
+            f' pin (ck) {{ clock : true; direction : input; }}\n{arcs} }}\n}}\n')
+
+
+def mk_run(root, freeze_pins_sha=None, kit_libs=True, generated="2099-01-01T00:00:00-07:00", libs=None):
     kit, base = Path(root) / "arch" / "kit", Path(root) / "arch" / "base"
     (kit / "signoff").mkdir(parents=True)
     base.mkdir(parents=True)
@@ -31,10 +39,10 @@ def mk_run(root, freeze_pins_sha=None, kit_libs=True, generated="2099-01-01T00:0
     if kit_libs:
         (kit / "views").mkdir()
         for c in ("tt", "ff"):
-            (kit / "views" / f"m_{c}.lib").write_text(LIB)
+            (kit / "views" / f"m_{c}.lib").write_text((libs or {}).get(c, LIB))
     else:
         for c in ("tc", "bc"):
-            (base / f"m_{c}.lib").write_text(LIB)
+            (base / f"m_{c}.lib").write_text((libs or {}).get({"tc": "tt", "bc": "ff"}[c], LIB))
     so = dict(verdict="SIGNED", generated=generated, corners=dict(tt=dict(std_wns_max=12.5), ff=dict(std_wns_min=3.0)))
     (kit / "signoff" / "signoff.json").write_text(json.dumps(so))
     return kit, pins
@@ -93,6 +101,46 @@ class TestExportView(unittest.TestCase):
         self.assertTrue(res["complete"], res["problems"])
         self.assertEqual((out / "m" / "m_ff.lib").read_text(), LIB)
         self.assertIn("m_BC.lib", json.loads((out / "m" / "provenance.json").read_text())["export"]["lib_basis"]["m_ff.lib"])
+
+    def _export(self, libs, kit_libs):
+        kit, _ = mk_run(self.tmp.name, kit_libs=kit_libs, libs=libs)
+        out = Path(self.tmp.name) / "views"
+        return EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(out), "s81"), out
+
+    def _tt_like(self, kit_libs):
+        # the bc scene of a two-scene write_timing_model: header 25 C / 0.70 V and clock-to-output 3 ps under TT (a real FF is ~ -90)
+        res, out = self._export(dict(tt=c2o_lib(25.0, 0.7, 100), ff=c2o_lib(25.0, 0.7, 97)), kit_libs)
+        self.assertFalse(res["complete"])
+        self.assertTrue(any("FF library is not an FF library" in p for p in res["problems"]), res["problems"])
+        prov = json.loads((out / "m" / "provenance.json").read_text())
+        self.assertEqual(prov["export"]["lib_corner"]["status"], "REFUSED")
+        self.assertTrue(prov["views_status"].startswith("incomplete"))
+        self.assertFalse(json.loads((out / "m" / "gates.json").read_text())["view_complete"])
+
+    def test_tt_like_ff_etm_from_the_two_scene_generator_is_not_published_complete_kit_views(self):
+        self._tt_like(True)
+
+    def test_tt_like_ff_etm_from_the_two_scene_generator_is_not_published_complete_orfs_etm(self):
+        self._tt_like(False)
+
+    def test_tt_like_ff_with_a_different_header_is_still_refused_by_the_gap(self):
+        res, out = self._export(dict(tt=c2o_lib(25.0, 0.7, 100), ff=c2o_lib(0.0, 0.77, 96)), False)
+        self.assertFalse(res["complete"])
+        self.assertIn("clock-to-output median FF - TT", " ".join(res["problems"]))
+
+    def test_real_ff_etm_is_published_and_the_guard_result_is_recorded(self):
+        res, out = self._export(dict(tt=c2o_lib(25.0, 0.7, 100), ff=c2o_lib(0.0, 0.77, 10)), False)
+        self.assertTrue(res["complete"], res["problems"])
+        prov = json.loads((out / "m" / "provenance.json").read_text())
+        self.assertEqual(prov["export"]["lib_corner"]["status"], "OK")
+        self.assertEqual(json.loads((out / "m" / "gates.json").read_text())["lib_corner"]["status"], "OK")
+
+    def test_placeholder_libs_without_arcs_are_unchecked_not_refused(self):
+        kit, _ = mk_run(self.tmp.name)
+        out = Path(self.tmp.name) / "views"
+        res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(out), "s81")
+        self.assertTrue(res["complete"], res["problems"])
+        self.assertEqual(json.loads((out / "m" / "provenance.json").read_text())["export"]["lib_corner"]["status"], "UNCHECKED")
 
     def test_canonical_superset_coverage_and_legacy_fallback(self):
         cases = [({"superset_vec": {"all_shown": True}}, True),
