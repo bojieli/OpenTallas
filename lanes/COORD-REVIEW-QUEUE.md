@@ -109239,3 +109239,4 @@ intel3: ok
   - epyc10 pid 1984037 430 h lane QC-WAVE (last post 428 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
   - epyc7 pid 541288 430 h lane CODEX-AC (last post 392 h ago): bash -s
 - 2026-12-23 09:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the cleanup timer has not completed a pass for 284 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc13
+- 2026-12-23 09:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 328 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
