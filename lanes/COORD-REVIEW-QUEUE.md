@@ -105632,3 +105632,37 @@ intel3: ok
   t52 by class: OFF-LINE 34 = Metal Spacing M5 14 + M6 4 (signal+VSS), Short M5 12 (+4 with supply); ON-LINE 20 = EolKeepOut M5 8, M6 9, M2 1 (clock), Metal Spacing M5 1, Short M5 1. t52 off-line nets: 33 signal nets, none shared with on-line markers.
   ACTIONS: rr_h1fz3 handed to SEAM-REVIEW (aaca632fc6a5b1b11) cand sha eb786c9e01bcfe79fb7d41ab5e019da5ecbf43eefdc493a7460d570c69bd3f45; route_bind (E-only) started 12:00:50Z. t7: chain stopped before route (both markers on line). t52: its chain had started the 64-net merged route; I stopped it and restarted with plan_manual = the 33 off-line nets, ft M9 (B' merged plan overwritten by manual). idx: left running (verification only), its 2 base markers are ON-line, so its candidate (real 0) needs SEAM-REVIEW too - COORD to confirm.
 - 2026-12-23 04:03 PST 12:03Z epyc9 move (12:0xZ): cla2a78701 hold ECO withdrawn from epyc8 (ot-run client 1935049 + ot-heavy 2515977 exact pids; it was still 'waiting for memory') and started on epyc9 (same command; log cla/eco1/run.log on epyc9, also waiting for memory: MemAvailable 3 GB at the moment). NOT moved because they had already started routing on epyc8 (never two hosts): cl086m8 (DRT groups), cl1am8 (docker running ~17 min, 'Complete 30000 groups'), cl76m8 (ceiling forced M9, container started). Their epyc9 copies stopped by exact pids (partial dirs on epyc9: cla db+kit, frz/cl1am8, to remove with ot-delete after use). epyc10 copy of cla also stopped (partial on epyc10) and epyc13 cla partial: to remove with ot-delete (15 min rule).
+- 2026-12-23 04:03 PST SIGN-S81 12:15 LINE RE-CHECK (lines at 3990*k+-2000 nm, distance box->nearest line, ON = <=19 nm). Full 63-row table: /tmp/rrh1w/lines.out on the lane host; copy: epyc13:/tmp/lines_s81.py generates it.
+  SUMMARY: on-line -> SEAM-REVIEW: idx 2/2 (base markers; candidate f4f520bd3dc1 real 0), t7 2/2, rr_h1fz3 1 (5 base incl), t52 20 of 54; off-line: t52 34. t30: candidate real 0, no base real list staged (nothing to check).
+  ON-LINE rows (unit rule layer box dx dy):
+  idx|Lef58E|M2|[357107, 254124, 357107, 254142]|dx3|dy754
+  idx|Lef58E|M4|[373069, 122520, 373069, 122544]|dx1|dy820
+  t52|Metal |M5|[472836, 433908, 472884, 433919]|dx16|dy988
+  t52|Lef58E|M2|[45909, 1204128, 45918, 1204146]|dx19|dy1138
+  t52|Lef58E|M5|[67236, 21957, 67260, 21957]|dx1396|dy7
+  t52|Lef58E|M5|[432084, 1989, 432108, 1989]|dx802|dy1
+  t52|Lef58E|M5|[629700, 9979, 629724, 9979]|dx1270|dy1
+  t52|Lef58E|M5|[707364, 9979, 707388, 9979]|dx832|dy1
+  t52|Lef58E|M5|[786708, 404987, 786732, 404987]|dx1288|dy3
+  t52|Lef58E|M5|[786708, 404988, 786732, 404988]|dx1288|dy2
+  t52|Lef58E|M5|[868788, 385029, 868812, 385029]|dx958|dy1
+  t52|Lef58E|M5|[1201044, 532667, 1201068, 532667]|dx1912|dy3
+  t52|Lef58E|M6|[368351, 277296, 368379, 277328]|dx691|dy0
+  t52|Lef58E|M6|[656351, 18928, 656379, 18960]|dx0|dy968
+  t52|Lef58E|M6|[718075, 21936, 718081, 21968]|dx1865|dy0
+  t52|Lef58E|M6|[755141, 9968, 755141, 10000]|dx959|dy0
+  t52|Lef58E|M6|[898319, 532656, 898321, 532688]|dx1419|dy0
+  t52|Lef58E|M6|[1064159, 245360, 1064187, 245392]|dx819|dy0
+  t52|Lef58E|M6|[1201055, 532656, 1201057, 532688]|dx1923|dy0
+  t52|Lef58E|M6|[1399931, 903728, 1399931, 903760]|dx1431|dy0
+  t52|Lef58E|M6|[1434095, 756080, 1434097, 756112]|dx303|dy0
+  t52|Short|M5|[1039404, 410437, 1039428, 410491]|dx4|dy1457
+  t7|Lef58E|M2|[468792, 1204326, 468801, 1204344]|dx19|dy1336
+  t7|Lef58E|M2|[596529, 244278, 596538, 244296]|dx19|dy1084
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  rr_h1fz3|Lef58E|M2|[65830, 97020, 65830, 97038]|dx0|dy712
+  rr_h1fz3|Lef58E|M2|[141669, 175158, 141678, 175176]|dx19|dy1588
+  rr_h1fz3|Lef58E|M3|[33102, 69849, 33120, 69858]|dx790|dy19
+  rr_h1fz3|Metal |M1|[137655, 184234, 137664, 184246]|dx0|dy1284
+  t52 by class: OFF-LINE 34 = Metal Spacing M5 14 + M6 4 (signal+VSS), Short M5 12 (+4 with supply); ON-LINE 20 = EolKeepOut M5 8, M6 9, M2 1 (clock), Metal Spacing M5 1, Short M5 1. t52 off-line nets: 33 signal nets, none shared with on-line markers.
+  ACTIONS: rr_h1fz3 handed to SEAM-REVIEW (aaca632fc6a5b1b11) cand sha eb786c9e01bcfe79fb7d41ab5e019da5ecbf43eefdc493a7460d570c69bd3f45; route_bind (E-only) started 12:00:50Z. t7: chain stopped before route (both markers on line). t52: its chain had started the 64-net merged route; I stopped it and restarted with plan_manual = the 33 off-line nets, ft M9 (B' merged plan overwritten by manual). idx: left running (verification only), its 2 base markers are ON-line, so its candidate (real 0) needs SEAM-REVIEW too - COORD to confirm.
