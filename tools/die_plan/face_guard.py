@@ -1877,6 +1877,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
         by = {}
         for ci in samplers:
             by[F.cells[ci][1].rsplit("/", 1)[-1].split("$")[0]] = ci   # (the caller proved every sampler sits in `origin`)
+        # (the sampler count and the cone end below are also proved by the caller's sampler checks; kept here as a second guard,
+        # no test can reach them alone)
         if len(samplers) != 2 or set(by) != {"s0", "sf"}:
             return False
         if (not re.fullmatch(r"DFFHQNx[123]_ASAP7_75t_R", F.cells[by["s0"]][0])
@@ -1908,6 +1910,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             if cj in done:
                 continue
             done.add(cj)
+            if not F.cells[cj][1].startswith(origin + "/"):     # the bypass logic is part of the origin, not of its parent
+                return False
             for k_, (d_, v) in F.cells[cj][2].items():
                 if d_ != "out" or not v:
                     continue

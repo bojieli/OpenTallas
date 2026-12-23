@@ -2001,6 +2001,20 @@ def _flat_tstart(mut=None):
 _FSPEC = dict(RS, st={"form": "origin_start", "origin": "u_cland_origin"})
 
 
+@pytest.mark.parametrize("moved", [("a0",), ("a0", "o0")])
+def test_flat_origin_tstart_bypass_logic_must_sit_in_the_origin(moved):
+    # the netlist is flat, so only the instance PATH says where a cell lives: the start's logic load and its cone end only in
+    # s0 D, but a cell of that cone sits outside the origin -> FAIL (the same netlist with the paths kept PASSES)
+    good = _flat_tstart()
+    assert _rs(good, land=_FSPEC)["verdict"] == "PASS"
+    bad = good
+    for c in moved:
+        assert f"\\u_cland_origin/{c} " in bad
+        bad = bad.replace(f"\\u_cland_origin/{c} ", f"\\u_outer/{c} ")
+    r = _rs(bad, land=_FSPEC)
+    assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], (moved, r["fail_counts"])
+
+
 def test_flat_origin_tstart_two_load_form():
     assert _rs(_flat_tstart(), land=_FSPEC)["verdict"] == "PASS"
     assert _rs(_flat_tstart("buffered"), land=_FSPEC)["verdict"] == "PASS"      # flow port buffer is followed
@@ -2079,8 +2093,8 @@ def _flat_sampler_clock(kind):
              "odd_inv": f"INVx2{_X} si1 (.A(clk_t18), .Y(skO));",
              "other_root": f"BUFx2{_X} sb1 (.A(d), .Y(skO));",
              "unknown_cell": f"AND2x2{_X} sg (.A(clk_t18), .B(rst_n), .Y(skO));"}[kind]
-    top = top.replace(old, f"{cells}\n ot_dp_landing_origin_s u_cland_origin (.clk(skO)".replace("ot_dp_landing_origin_s ", "", 1) if False else "u_cland_origin (.clk(skO)", 1)
-    top = top.replace(" ot_dp_landing_origin_s u_cland_origin (.clk(skO)", f" {cells}\n ot_dp_landing_origin_s u_cland_origin (.clk(skO)", 1)
+    # the origin's clock comes from the kind's cells instead of `clk`; they are declared just before the instance
+    top = top.replace(f" ot_dp_landing_origin_s {old}", f" {cells}\n ot_dp_landing_origin_s u_cland_origin (.clk(skO)", 1)
     return _flat_like_odb(text[:a] + top)
 
 
