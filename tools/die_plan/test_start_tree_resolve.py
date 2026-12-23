@@ -845,3 +845,25 @@ def test_split_output_stands_closer_to_the_pin_inside_a_region():
     far, near = final_pos([]), final_pos([(850.0, -50.0, 950.0, 50.0, 150.0)])
     assert far[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 405.0 / 600.0))
     assert near[0] == pytest.approx(300.0 + (900.0 - 300.0) * (1 - 0.9 * 150.0 / 600.0)) and near[0] > far[0]
+
+
+def test_verify_sees_a_placement_over_the_regional_reach():
+    # PR-REVIEW-4 (#826): verify's own over-edge measure must follow the regions; lowered AFTER the placement
+    pins = {'p': (2500.0, 0.0), 'q': (900.0, 0.0)}
+    tree, cyc = build(pins); A = {'p': 5, 'q': 6}
+    prects = [('grid', 'g', (0, -50, 5000, 50))]
+    D, n0, edges = R.solve(tree, lambda: R.Placer(prects), cyc, A, [])
+    R.reset_feed(tree, R.Placer(prects))
+    ver0, _, _ = R.verify(tree, cyc, A, D)
+    assert not R.verification_failed(ver0, 405.0)
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]
+    ver, n, got = R.verify(tree, cyc, A, D)
+    assert ver['max_over_edge_reach_um'] > 1e-6 and R.verification_failed(ver, 405.0)
+
+
+def test_region_rectangle_edges_are_inclusive():
+    tree, _ = build({'p': (2500.0, 0.0), 'q': (900.0, 0.0)})
+    tree.reach_regions = [(850.0, -50.0, 950.0, 50.0, 150.0)]
+    for pt in [(850.0, 0.0), (950.0, 0.0), (900.0, -50.0), (900.0, 50.0)]:
+        assert tree.reach_at(pt) == 150.0
+    assert tree.reach_at((950.1, 0.0)) == tree.reach
