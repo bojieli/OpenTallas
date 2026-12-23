@@ -119,3 +119,28 @@
   PASSES (three shifted passes, counted sha): 43 finished exit 0 (published on hub), 2 exit 1 (nl_a0c on intel3 = old: SIGN-QC-QFD/me repair; sle_su_c epyc7 rc1 = real markers, see below), 49 folders DEAD: marked running but no process and no write for hours (killed by the pause/limit or disk). Finished passes are kept on rerun, so each dead one only repeats the missing pass (44 are in pass 3, 3 in pass 2, 1 in pass 1). By host: epyc8 17, epyc10 12, epyc13 9, epyc9 5, intel3 4, epyc14 3, epyc7 1. I restart them now, those on epyc8/epyc13/intel3 (no disk) moved to epyc7/9/10; no process is started on a host with <60 GB free.
   REPAIR CHAINS (steps A-D): qfd_dv_s5_sc2_leaf_dn0 (epyc8): D PASS, real 0 of 506 markers, 5 nets changed = 5 ripped, new db ed4b1037c702 (E/F not run, needs disk/host); sle_st_a_v2__pv30dda31f__pvd2ec7769 (epyc14): D real 0 BUT 30 nets changed vs 4 ripped -> FALSIFIER, E/F not run, to rerun with HEAD-DRC-FIX fe8.sh (freeze unrelated); qfd_tile_nl_a0c (epyc8): C route ok, GATE netcount FAIL (warnings 100, clock freeze re-encoded 0 nets): no credit, cause open; sle_fe_v3 (epyc8): gate PASS, step D died with the pause (no process); coll_ft__cla4a25d77 and slw_st_a_v1__clfc5867a6__pvdf8e5ca4 (intel3): C route rc=120 (no disk), no db. sta_cland_w515_s_s10 b8d431264282: exported, INDEX row verified.
   Unchanged open: PR #680 re-review; the epyc14/epyc8 deletions of my finished db copies wait (one folder per job); nothing deleted since the guard refusals. I now work down: (1) restart dead passes with disk, (2) the unit table you asked for (marker class, count, owner lane, repair running or not; unowned units flagged first).
+- 2026-12-22 22:32 PST QC-DRC-CLASS CLASS TABLE (134 QC+HEAD units with real>0 in census207; full file hub lanes/evidence/QC-DRC-CLASS/CLASS-TABLE-1222.tsv: unit, counted sha, marker class and count per layer, SEAM category, my 3-pass result, owner lane, repair folders). Owner = a lane with a repair folder on any host in the last 25 h; MEASURED from folders, not from posts, so a lane may own a unit without a folder yet.
+  A) NO OWNER, not proven clean by my three passes: 20 units, no repair running on any. My three passes are (re)running on all except 'no db copy' ones:
+  - hd_st_turn a627f983e54b: Lef58EolKeepOut M2=1; SEAM not in SEAM table
+  - hd_turn_a 4a981d6631ad: Lef58EolKeepOut M2=1; SEAM not in SEAM table
+  - cbf_q00__cl1b5a6458 c34a34d8e201: Lef58EolKeepOut M2=3;Lef58EolKeepOut M4=1;Lef58EolKeepOut M6=2; SEAM not in SEAM table
+  - cbn_q01__cldd6ea846 666e79b70ea7: Lef58EolKeepOut M2=1;Lef58EolKeepOut M4=4;Lef58EolKeepOut M5=3;Lef58Eo; SEAM PENDING (running)
+  - cbx_q10__cl89936551_h e30c31447553: Lef58EolKeepOut M2=1;Lef58EolKeepOut M4=1;Metal Spacing M4=1; SEAM PENDING (running)
+  - coll_n 35798622b3a6: Corner Spacing M2=1;Lef58EolKeepOut M2=1;Metal Spacing M4=1; SEAM PENDING (running)
+  - sle_cland_w517_n_200 ee80414b943d: Lef58EolKeepOut M2=2; SEAM not in SEAM table
+  - sle_fe_v1__cl1cbb7497 cbc1bc130d33: Lef58EolKeepOut M2=1;Lef58EolKeepOut M4=5;Lef58EolKeepOut M5=3;Lef58Eo; SEAM PENDING (running)
+  - sle_fw_v1__clf58b4dfb 02d93ca52a3f: Lef58EolKeepOut M2=6;Lef58EolKeepOut M4=1;Lef58EolKeepOut M5=2; SEAM PENDING-RERUN
+  - sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 e105111a9e51: Lef58EolKeepOut M2=5;Lef58EolKeepOut M3=1;Lef58EolKeepOut M4=2;Lef58Eo; SEAM PENDING (QC-MARKS lane)
+  - sle_sc_v1__cl115da35f 1c4c88463481: Corner Spacing M2=2;Lef58EolKeepOut M2=10;Lef58EolKeepOut M4=6;Lef58Eo; SEAM PENDING (no db copy reachable)
+  - sle_stm_v3 ccb3c413a6bd: Lef58EolKeepOut M2=3;Lef58EolKeepOut M3=1;Lef58EolKeepOut M4=3;Metal S; SEAM PENDING (no db copy reachable)
+  - slw_fe_v1__cl95cd1d0c 1b25be8d6c8a: Corner Spacing M2=1;Lef58EolKeepOut M2=7;Lef58EolKeepOut M4=1;Lef58Eol; SEAM PENDING (running)
+  - slw_fe_v2__cle312294d ad1a053eb525: Lef58EolKeepOut M2=4;Lef58EolKeepOut M3=2;Lef58EolKeepOut M4=1;Lef58Eo; SEAM MIX a+b
+  - slw_fw_v2__cl8537f156 42825e5bb61c: Lef58EolKeepOut M2=8;Lef58EolKeepOut M4=3;Lef58EolKeepOut M5=2;Lef58Eo; SEAM PENDING (running)
+  - slw_fw_v3 fbd13170f11e: Lef58EolKeepOut M2=3;Lef58EolKeepOut M4=2;Lef58EolKeepOut M5=1;Lef58Eo; SEAM PENDING (no db copy reachable)
+  - slw_st_a_v2__cl9f076a5c c79c3773c4ec: Lef58EolKeepOut M4=1;Lef58EolKeepOut M5=3;Lef58EolKeepOut M6=2; SEAM not in SEAM table
+  - slw_st_a_v2__clf4365a62 ee9bc57c97b7: Lef58EolKeepOut M2=2;Lef58EolKeepOut M4=6;Lef58EolKeepOut M5=1; SEAM not in SEAM table
+  - slw_stm_v2__cl9beb65e6 61b86d4dadc0: Lef58EolKeepOut M2=1;Lef58EolKeepOut M4=4;Lef58EolKeepOut M5=1; SEAM PENDING (QC-MARKS lane)
+  - slw_su_l1__clcc9d0155 54dc3460bb4b: Lef58EolKeepOut M4=2;Lef58EolKeepOut M5=1;Lef58EolKeepOut M6=5; SEAM not in SEAM table
+  B) No owner but already clean by three passes (real 0) or SEAM box-edge only: 52 units (box-edge/power-strap-halo class stays open with the owner, not dismissed).
+  C) Owned: 62 units (SIGN-QC-QFD/SLE/SLW/REST, SIGN-HEAD, HEAD-DRC-FIX, QC-MARKS-*). Mine: leaf_dn0 (D PASS real 0, 5=5 nets, E/F next), sle_fe_v3, nl_a0c, sle_st_a_v2 pvd2ec7769 (D real 0 but 30 changed vs 4 ripped: fe8 rerun), coll_ft and slw pvdf8e5ca4 (C failed, intel3 disk 0).
+  Passes: 49 dead after the pause, all restarted on hosts with disk (epyc7 11, epyc9 11, epyc10 ~21, epyc14 3); epyc8/epyc13/intel3 emptied (db copy checked by sha before restart). Nothing started on epyc8. Need from COORD: owners for list A (my proposal: SIGN-QC-SLE sle_*, SIGN-QC-SLW slw_*, SIGN-QC-REST cb*/coll_n, SIGN-HEAD hd_st_turn/hd_turn_a), and disk for repair chains (intel3/epyc8 at 0).
