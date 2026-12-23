@@ -539,7 +539,7 @@ def test_start_solved_missing_stage_stays_a_failure_and_unknown_port_is_an_error
 
 
 def _stages_doc():
-    st = [dict(id="b0", region="st:h", parent=None, clock_pin_xy_um=[0.0, 0.0]),
+    st = [dict(id="b0", region="st:h", parent=None, root=True, clock_pin_xy_um=[0.0, 0.0]),
           dict(id="b1", region="st:h0", parent="st:h", clock_pin_xy_um=[100.0, 0.0]),
           dict(id="b2", region="st:h00", parent="st:h0", clock_pin_xy_um=[200.0, 0.0])]
     return dict(schema="ot_start_stages/1", stages=st, die_outputs=[dict(dst_part="P1", stage="b2")])
@@ -550,7 +550,7 @@ GOOD_LEGS = [{"from": [0.0, 0.0], "to": [100.0, 0.0]}, {"from": [100.0, 0.0], "t
 
 def _mk(tmp_path, parts=None, stages_mut=None, **over):
     """-> (solved file, plan file, stages file): a consistent trio unless overridden"""
-    plan = tmp_path / "plan.json"; plan.write_text("{\"a\":1}")
+    plan = tmp_path / "plan.json"; plan.write_text(json.dumps(dict(die=dict(outline_um=[1000.0, 1000.0]))))
     sd = _stages_doc()
     if stages_mut: stages_mut(sd)
     stages = tmp_path / "start_stages.json"; stages.write_text(json.dumps(sd))
@@ -630,3 +630,43 @@ def test_start_solved_cli_needs_clock_tree_and_reach(tmp_path):
     for extra in (["--start-solved", "x.json"], ["--start-tree", "clock", "--start-solved", "x.json"]):
         with pytest.raises(SystemExit):
             cap.main([str(f), "--corner", "TT_x", "--margin-policy", "legacy"] + extra)
+
+
+def test_legs_are_derived_from_the_placed_stages_not_taken_from_the_file(tmp_path):
+    near = [dict(g) for g in GOOD_LEGS]; near[1] = {"from": [100.0004, 0.0], "to": [199.9996, 0.0]}      # within the 1e-3 um comparison tolerance
+    f, plan, stages = _mk(tmp_path, parts={"P1": near})
+    got = cap.load_start_solved(f, plan, stages)["parts"]["P1"]
+    assert got == GOOD_LEGS                                                       # the measured legs are the placed stage pins; only the part pin is the file's
+
+
+def test_root_outline_and_gaps(tmp_path):
+    n = [0]
+    def run(parts=None, mut=None):
+        n[0] += 1; sub = tmp_path / f"d{n[0]}"; sub.mkdir()
+        f, plan, stages = _mk(sub, parts=parts, stages_mut=mut)
+        return cap.load_start_solved(f, plan, stages)
+    def notroot(sd): sd["stages"][0]["root"] = False
+    with pytest.raises(ValueError, match="does not start at the root"):
+        run(mut=notroot)
+    def orphan(sd): sd["stages"][1]["parent"] = "st:nowhere"                         # a gap in the chain: the walk ends below the root
+    with pytest.raises(ValueError, match="does not start at the root"):
+        run(mut=orphan)
+    def outside(sd): sd["stages"][2]["clock_pin_xy_um"] = [1.0e6, 0.0]
+    with pytest.raises(ValueError, match="outside the die outline"):
+        run(mut=outside)
+    far = [dict(g) for g in GOOD_LEGS]; far[2] = {"from": [200.0, 0.0], "to": [1.0e6, 0.0]}        # a part pin far outside the die
+    with pytest.raises(ValueError, match="START pin is outside the die outline"):
+        run(parts={"P1": far})
+
+
+def test_the_reviewers_bypasses_are_rejected(tmp_path):
+    """6 parts each with one leg [0,0]->[0,0] and no stages sha; legs of 1e6 um: neither may reach clean_ok"""
+    f, plan, stages = _mk(tmp_path, parts={f"P{i}": [{"from": [0, 0], "to": [0, 0]}] for i in range(6)}, stages_sha256=None)
+    with pytest.raises(ValueError, match="no stages_sha256"):
+        cap.load_start_solved(f, plan, stages)
+    g, p2, s2 = _mk(tmp_path / "z" if (tmp_path / "z").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [0, 0]}]})   # with the right sha
+    with pytest.raises(ValueError, match="1 legs, the placed chain"):
+        cap.load_start_solved(g, p2, s2)
+    h, p3, s3 = _mk(tmp_path / "y" if (tmp_path / "y").mkdir() is None else tmp_path, parts={"P1": [{"from": [0, 0], "to": [1e6, 0]}] * 3})
+    with pytest.raises(ValueError, match="outside the die outline|end points differ"):
+        cap.load_start_solved(h, p3, s3)

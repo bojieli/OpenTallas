@@ -732,10 +732,12 @@ def solved_leg_um(g):
     return sum(abs(float(p) - float(q)) for p, q in zip(a, b))
 
 
-def verify_solved_stages(parts, stages_doc, tol_um=1e-3):
+def verify_solved_stages(parts, stages_doc, outline=None, tol_um=1e-3):
     """the solved leg list of every part must be the root-to-part chain of the PLACED stages: one leg per stage of the chain (leg i from the clock pin of
     chain stage i, to the clock pin of stage i+1; the last leg from the last stage's pin to the part pin, which only the landing contract knows).
-    -> list of problems (empty = the legs, their number and their end points agree with the stages)"""
+    The legs the tool MEASURES are derived here from the placed stages (only the part's own START pin, the end of the last leg, comes from the file);
+    the file's other legs are a comparison.  outline [W, H] (die um, origin 0,0): every stage pin and every part pin must lie inside it.
+    -> (problems, derived parts {part: legs}); empty problems = number, end points and root of the chain agree with the stages"""
     st = stages_doc.get("stages") or []
     by_region = {s_["region"]: s_ for s_ in st}
     by_id = {s_["id"]: s_ for s_ in st}
@@ -743,7 +745,8 @@ def verify_solved_stages(parts, stages_doc, tol_um=1e-3):
     for o in stages_doc.get("die_outputs") or []:
         if o.get("dst_part") in parts and o.get("stage") in by_id:
             outs[o["dst_part"]].append(o["stage"])
-    bad = []
+    bad, derived = [], {}
+    inside = lambda p: outline is None or (-tol_um <= float(p[0]) <= float(outline[0]) + tol_um and -tol_um <= float(p[1]) <= float(outline[1]) + tol_um)
     for part, legs in sorted(parts.items()):
         if not outs.get(part):
             bad.append(f"{part}: no placed stage feeds this part")
@@ -757,7 +760,13 @@ def verify_solved_stages(parts, stages_doc, tol_um=1e-3):
             chain.reverse()
             pins = [c["clock_pin_xy_um"] for c in chain]
             why = None
-            if len(legs) != len(pins):
+            if chain[0].get("parent") is not None or not chain[0].get("root"):
+                why = f"the chain to stage {sid} does not start at the root of the START tree"
+            elif not all(inside(p) for p in pins):
+                why = f"a placed stage pin of the chain to {sid} is outside the die outline"
+            elif not inside(legs[-1]["to"]):
+                why = "the part's START pin is outside the die outline"
+            elif len(legs) != len(pins):
                 why = f"{len(legs)} legs, the placed chain to stage {sid} has {len(pins)}"
             else:
                 for i, g in enumerate(legs):
@@ -768,10 +777,11 @@ def verify_solved_stages(parts, stages_doc, tol_um=1e-3):
                         break
             if why is None:
                 problems = []
+                derived[part] = [{"from": list(pins[i]), "to": list(pins[i + 1])} for i in range(len(pins) - 1)] + [{"from": list(pins[-1]), "to": list(legs[-1]["to"])}]
                 break
             problems.append(why)
         bad += [f"{part}: {p}" for p in problems]
-    return bad
+    return bad, derived
 
 
 def load_start_solved(path, plan_path, stages_path=None):
@@ -808,10 +818,14 @@ def load_start_solved(path, plan_path, stages_path=None):
             pts = [g.get("from"), g.get("to")] if isinstance(g, dict) else [None]
             if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts):
                 raise ValueError(f"--start-solved {path}: part {port} has a leg without finite from/to coordinates")
-    problems = verify_solved_stages(d["parts"], sdoc)
+    try:
+        outline = json.load(open(plan_path))["die"]["outline_um"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError(f"--start-solved {path}: --sta-plan {plan_path} has no die.outline_um (the points must lie inside the die)")
+    problems, derived = verify_solved_stages(d["parts"], sdoc, outline)
     if problems:
         raise ValueError(f"--start-solved {path}: {len(problems)} parts do not match the placed stages of {stages_path} (e.g. {problems[:3]})")
-    return dict(parts=d["parts"], path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d["stages_sha256"],
+    return dict(parts=derived, path=str(path), sha256=hashlib.sha256(raw).hexdigest(), plan_sha256=plan_sha, stages_sha256=d["stages_sha256"],
                 stages_path=str(stages_path), stages_verified_parts=len(d["parts"]))
 
 
