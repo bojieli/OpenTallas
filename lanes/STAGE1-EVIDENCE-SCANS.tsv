@@ -1,4 +1,4 @@
-# 2026-12-23 10:42 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 10:51 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -466,7 +466,7 @@ HEAD	hd_st_turn	a627f983e54b66ced2a3673692a3266c515a106925458a291fc7d430df422ca5
 HEAD	hd_tile	1eb5e1297019279dcb10c833b5ee39008dfe092986a1c986b5632aba4b212213	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_turn_a	4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1	0	22755	22766	1200	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	3
 HEAD	hd_turn_b	5aa3c8cabf9ccaaa96cb979d526279ea89898430086391e74c708d7e98842110	0	18479	18489	1195	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-HEAD	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0	179097	179097	1069	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+HEAD	ot_s81_kp4_dchn	5511893093730cd0579736508204326c08b4723af2870a2a3bc222810b7a6b13	0	179097	179099	1069	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	3
 HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	0	130177	131708	616	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	0	114294	115645	437	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	ot_s81hd_he_epc	1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc	0	67212	67393	2546	-	-	36	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
