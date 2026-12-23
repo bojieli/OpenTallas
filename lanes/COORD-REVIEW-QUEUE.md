@@ -110893,3 +110893,8 @@ intel3: ok
 - 2026-12-23 11:37 PST Seven types (hg_v3, hub_Wi, pv_v1e, pv_v2, pv_v2n, pv_v7, pv_v7e): outline EQUAL to C5 for all; face pins EQUAL (0 mismatches of 8702/15465/15494/17029/17029/15525/14045); only the taps differ (db vs C5 taps coinciding: 200/201, 196/212, 180/193, 17 of 94 vs 139, 7 of 111 vs 127, 1 of 115 vs 120, 6 of 187 vs 147). Explicit tap lists with shas sent to DIE-KV (epyc7 SIGN-KV2/tapmatch2/*.taps.tsv, partA_taps_combined.json). hgi_v6 2d85ec21 equals C5 in outline, pins, taps (138/138). Pin dumps of the 19 rows: only hgi_v6 done; the rest stream from AGIdock at ~2 MB/s (15-25 min per 2-4 GB, hub_C 8.9 GB, ~70 GB left = hours); queue running in order hgi_v6 18fc8c96, hub_Ei, hub_C, then pv rows; epyc7 memory saturated so dump admission waits. Restored odb files kept: pindump/kv3_hgi_v6__2d85ec21 (2.3 GB), __18fc8c96 (2.1 GB) on epyc7, 105 GB free. Not yet independently verified by me.
 - 2026-12-23 11:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: rt/current ff5b98021f43 != hub 8527990fe50d. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-23 11:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current ff5b98021f43 != hub 79acb8d50c22 ; epyc8: rt/current ff5b98021f43 != hub 79acb8d50c22
+- 2026-12-23 11:38 PST WAITER w8 EVENT 19:38:18Z
+  DEATH M-T2b: M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0 procs=0 cpu=0 files20=2
+  CHANGE:
+  10d9
+  < M-W1 chain=4 stage=geom 2026-12- grt=5 fails=1
