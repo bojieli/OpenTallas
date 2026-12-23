@@ -1,0 +1,46 @@
+die	unit	counted_db12	record12	record_file (host:path, first alias)	internal_hold_wns_ps	internal_hold_violators	n_hard_macro_ff_libs	macro_masters(ff lib file names)
+HEAD	hd_ctl	2504eecda99a	787a60c16d8b	intel3:/srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/so1/signoff.json	0.0	0	1	ot_sram_1r1w_64x512_m1_r2c2
+HEAD	hd_host_w	babf48a7ce59	9f68213331c5	epyc10:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/so/signoff.json	0.0	0	2	ot_sram_1r1w2c_256x64_m1,ot_sram_1r1w2c_32x64_m1
+HEAD	hd_mesh	b995800a32fc	cbcc42596eb3	epyc8:/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/so4/signoff.json	0.0	0	2	ot_sram_1r1w2c_256x64_m1,ot_sram_1r1w2c_32x64_m1
+HEAD	ot_s81hd_elemB_cv	ec8e457d9732	?	UNREADABLE				
+QC	cbf_q00__cl1b5a6458	c34a34d8e201	c07e876b0b2c	epyc7:/srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00_m9/so_bound/signoff.json	0.0	0	1	qfd_tile_nk_a0c
+QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c66	?	UNREADABLE				
+QC	qfd_dv_s8_crh_rp1	a6f9421e0a6d	b3ceccd8febb	epyc7:/srv/opentallas-scratch2/claude/QC-STAGE/crh_mif1_m4fix_release_1208/signoff_ft_edges/signoff.json	0.0	0	1	ot_sram_1r1w_1024x256_m1b2_r2c2_ns
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932	60f023663eb2	epyc10:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/sourcecheck/verified/so/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503	5cd3adcf0e6f	epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3/sourcecheck/rebound/so/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7	ee73e5d1171c	epyc10:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n7_s8_bt3/sourcecheck/full/so/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d8	4ab3d2e7db85	epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n9_s10_bt3/sourcecheck/full/so/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	qfd_dv_s8_tap_bounded	790e3201db00	?	UNREADABLE				
+QC	qfd_dv_s8x_btab	aba225c442d9	d3e0ce129114	epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-QFD/qfd_dv_s8x_btab/final/so/signoff.json	0.0	0	1	ot_sram_1r1w_128x256_m1_r2c2
+QC	qfd_dv_s8x_prog	66fba7457844	1756e1285b37	intel2:/srv/opentallas-scratch2/claude/dq92/resign_ed/qfd_dv_s8x_prog/signoff/signoff.json	None	None	1	ot_sram_1r1w_256x256_m2_r2c2
+QC	qfd_dv_s8x_vmr	4c6148c307af	dfecc3725a27	epyc2:/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/vmrV1_declared_ft/signoff.json	None	None	1	ot_sram_1r1w_1024x256_m1b2_r2c2_ns
+QC	qfd_tile_nk_a0c	f13163598a4b	d112bdd4ef60	epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_tile_nk_a0c/verified/so/signoff.json	0.0	0	3	ot_qwen_tile_lsl_rawfault_m3,ot_qwen_tile_node,ot_qwen_tile_romleaf
+QC	sle_cland_w120_s_s3	26712989e610	?	UNREADABLE				
+QC	sle_cland_w2104_s_s34	346edbc718db	?	UNREADABLE				
+QC	sle_cland_w257_e_s6	5175e2cf48c7	?	UNREADABLE				
+QC	sle_cland_w269_w_s6	b2e5faccabc3	?	UNREADABLE				
+QC	sle_cland_w457_e_s9	dbc8f86a87b7	?	UNREADABLE				
+QC	sle_cland_w457_s_s9	30dbd2e88292	?	UNREADABLE				
+QC	sle_cland_w517_n_s10_1	d252a0b34577	?	UNREADABLE				
+QC	sle_cland_w517_n_s10_2	fc082a9674e9	?	UNREADABLE				
+QC	sle_cland_w517_n_s10	dfa901519e28	?	UNREADABLE				
+QC	sle_cland_w537_e_s10	46a425d7916a	?	UNREADABLE				
+QC	sle_cland_w537_s_s10	6d023b78b1ab	?	UNREADABLE				
+QC	sle_cland_w537_w_s10	ce8245d4bec2	?	UNREADABLE				
+QC	sle_cland_w653_w_s12	607df2b4b8d9	?	UNREADABLE				
+QC	sle_cland_w94_s_s3	ec9cb20bdffa	?	UNREADABLE				
+QC	slw_st_a_v2__cl9f076a5c	c79c3773c4ec	25bef097d479	epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_a_v2__cl9f076a5c/so_final/signoff.json	0.0	0	8	ot_sram_1r1w_128x256_m1_r2c2,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w515_s_s10_2,sta_cland_w515_s_s10_3,sta_cland_w537_s_s10_1,sta_cland_w632_e_s11,sta_region_nb0_h15_n9_s11_bt3
+QC	slw_su_l1__clcc9d0155	54dc3460bb4b	e7a6445afc1b	epyc13:/srv/opentallas-scratch2/claude/CLOSURE-QC-STAGE/g_slw_su_l1__clcc9d0155__repaired2/s2/i1_pads/eco/so_out/signoff.json	0.0	0	10	qfd_qc_su_lane_w_l4,qfd_qc_su_lane_w_l5,qfd_qc_su_lane_w_l6,qfd_qc_su_lane_w_l7,sle_cland_w2_e_200,sle_cland_w515_s_200,sle_cland_w515_s_201,sle_cland_w517_n_200,sle_cland_w765_e_200,sle_cland_w767_e_
+QC	sta_cland_w1081_e_s18	2953fa25cd1a	?	UNREADABLE				
+QC	sta_cland_w1574_e_s26	bdfecbb5b0de	?	UNREADABLE				
+QC	sta_cland_w259_s_s6	8f56ce7d8309	?	UNREADABLE				
+QC	sta_cland_w515_s_s10_1	5a3a9d44f130	?	UNREADABLE				
+QC	sta_cland_w515_s_s10_2	2476841408a9	?	UNREADABLE				
+QC	sta_cland_w515_s_s10_3	f3098fd785ee	?	UNREADABLE				
+QC	sta_cland_w515_s_s10	b8d431264282	?	UNREADABLE				
+QC	sta_cland_w537_s_s10_1	444e1bae166d	?	UNREADABLE				
+QC	sta_cland_w537_s_s10	491148c81e96	?	UNREADABLE				
+QC	sta_cland_w632_e_s11	4a6e0c9c7169	?	UNREADABLE				
+QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b147	c951527f4fa5	epyc2:/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h15_n9_s11_bt3/kits/sta_region_nb0_h15_n9_s11_bt3_synth0/signoff/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6e	79cd330e4ff4	epyc13:/srv/opentallas-scratch2/claude/SIGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3/rep3/so/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
+QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63	08132a0ea98b	epyc2:/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h18_n7_s8_bt3/kits/sta_region_nb0_h18_n7_s8_bt3_synth0/signoff/signoff.json	0.0	0	1	ot_sram_1r1w_32x64_m1
