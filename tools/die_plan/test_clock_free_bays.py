@@ -352,3 +352,44 @@ def test_compose_fails_closed(spec):
 
 def test_compose_without_specs_is_the_identity():
     assert B.compose_cells(CELLS, []) == CELLS and B.compose_cells(CELLS, None) == CELLS
+
+
+# --- composite START flop (flop + NOR2): external pins keep a via column, neighbour nets need only an access point ---
+def _comp(local=("NOR.A", "NOR.Y"), nor_a_y=(100, 120)):
+    c = {"DFF": dict(width_nm=1080, pins=[["CLK", [[100, 100, 120, 120]]], ["D", [[400, 100, 420, 120]]], ["QN", [[700, 100, 720, 120]]]]),
+         "NOR": dict(width_nm=1000, pins=[["A", [[20, nor_a_y[0], 40, nor_a_y[1]]]], ["B", [[400, 100, 420, 120]]], ["Y", [[700, 100, 720, 120]]]])}
+    return B.compose_cells(c, ["DFF+NOR@20"], local)
+
+
+def _ok(cells, blocked=()):
+    np = pytest.importorskip("numpy")
+    blk = np.zeros((6, 40), bool)                              # one row, 40 raster columns of 54 nm
+    for x in blocked:                                          # block the raster column holding this x (nm)
+        blk[:, x // 54] = True
+    return bool(B.pin_ok(np, blk, 0, np.array([0]), cells, "N")[0])
+
+
+def test_composite_clear_body_is_legal():
+    assert _ok(_comp())
+
+
+def test_composite_external_pin_needs_its_column():
+    assert not _ok(_comp(), blocked=[110])                     # DFF clock pin column blocked
+    assert not _ok(_comp(), blocked=[1080 + 410])              # NOR reset input B (external) blocked
+
+
+def test_composite_local_pin_needs_no_column():
+    # block metal on the column of NOR.A (x 1100..1120): legal with A local, illegal when A is treated as external
+    assert _ok(_comp(), blocked=[1080 + 30])
+    assert not _ok(_comp(local=("NOR.Y",)), blocked=[1080 + 30])
+
+
+def test_composite_local_pin_still_needs_an_access_point():
+    assert not _ok(_comp(nor_a_y=(0, 9)))                      # A only inside the M2 followpin rail: no legal access point
+
+
+def test_local_pins_fail_closed():
+    with pytest.raises(SystemExit):
+        B.compose_cells(CELLS, ["DFF+NOR@20"], ["NOR.NOPE"])
+    with pytest.raises(SystemExit, match="needs --compose"):
+        B.map_odb("x.odb", "t", "out.json", compose=[], local_pins=["NOR.A"])
