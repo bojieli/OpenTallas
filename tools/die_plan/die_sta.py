@@ -1943,7 +1943,7 @@ ETM_HOLD_MARGIN_PS = 5.0
 # --------------------------------------------------------------------------------------------------------------- STA tcl
 def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mode, period_ps, groups, spine=None,
             die_spef=None, etm_libs=None, seam_paths=100000, reduce=False, spine_model="ports", stitch=None,
-            extra_verilog=(), crpr_pairs=200, intra_pairs=0, clock_transfers=(), entry_phase=(), witness_pairs=False):
+            extra_verilog=(), crpr_pairs=200, intra_pairs=0, clock_transfers=(), entry_phase=(), witness_pairs=False, strap_case=()):
     """OpenSTA script of one die run.  stitch: dict(core={instance: core SPEF}, spef=stitch SPEF, die_core=die SPEF
     without the stitched nets | None) from write_stitch; when given, the partition (and die-clock-tree) SPEFs are
     read as their core SPEFs with -path and the stitch SPEF (all port-crossing nets) after them.  crpr_pairs: CPPR
@@ -2006,6 +2006,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           f"puts $fh \"mode {mode} corner {corner}\"",
           f"puts $fh \"etm_hold_margin_ps {hold_margin:.4f} (on top of hold uncertainty {UNC_HOLD_PS:.4f})\"",
           *(__import__("pin_entry_phase").sta_tcl_lines(entry_phase) if entry_phase else ()),
+          *strap_case,
           f"proc ot_ck {{pin}} {{ if {{[catch {{set a [get_property $pin arrival_max_rise]}}] || $a eq \"\"}} {{ return NA }}; "
           "return [format %.2f $a] }",
           "proc ot_ckpin {pin} { set i [file dirname $pin]; foreach c {CLK CK clk} { set q [get_pins -quiet $i/$c]; "
@@ -2516,6 +2517,14 @@ def cmd_run(a):
         consumed_libs = libs + (etm_libs or [])
         consumed_hashes = {str(Path(lib)): hashlib.sha256(Path(lib).read_bytes()).hexdigest()
                            for lib in consumed_libs}
+        strap_case = ()
+        if a.strap_case:
+            import strap_case_sta
+            try:
+                strap_case = strap_case_sta.lines(json.loads(Path(a.strap_case[0]).read_text()), json.loads(Path(a.strap_case[1]).read_text()))
+            except strap_case_sta.StrapCaseRed as e:
+                print(f"die_sta: {e}", file=sys.stderr)
+                raise SystemExit(2)
         txt = out / f"sta_{a.mode}_{corner}.txt"
         tcl = out / f"sta_{a.mode}_{corner}.tcl"
         tcl.write_text(sta_tcl(top_path, top.name, inst_mods, mod_files, corner, libs, txt, a.mode,
@@ -2523,7 +2532,8 @@ def cmd_run(a):
                                spine_model=a.spine_model, stitch=stitch, extra_verilog=extra_v,
                                crpr_pairs=a.crpr_pairs, intra_pairs=a.intra_pairs if a.mode == "flat" else 0,
                                clock_transfers=clock_transfers, witness_pairs=witness,
-                               entry_phase=json.loads(Path(a.entry_phase).read_text())["rows"] if a.entry_phase else ()))
+                               entry_phase=json.loads(Path(a.entry_phase).read_text())["rows"] if a.entry_phase else (),
+                               strap_case=strap_case))
         if a.no_stitch and a.spine_tree and CTREE_INST in inst_spef:
             t = tcl.read_text().replace("puts \"OT_PARASITICS", f"read_spef -path {CTREE_INST} {inst_spef[CTREE_INST]}\nputs \"OT_PARASITICS", 1)
             tcl.write_text(t)
@@ -2856,6 +2866,9 @@ def main(argv=None):
                    help="record stitched die RC, paired bits and measured CPPR (include all HEAD turn pairs)")
     r.add_argument("--no-stitch", action="store_true", help="old parasitics: partition SPEFs only (port nets lose RC)")
     r.add_argument("--crpr-pairs", type=int, default=200, help="CPPR search for the N worst related seam pairs")
+    r.add_argument("--strap-case", nargs=2, metavar=("VALUES", "TIES"),
+                   help="set_case_analysis on every strap_* pin (strap_tie --values file + strap_tie plan ties.json); refused "
+                        "unless strap_case_tie_check is green: a constant without its tie row never reaches the STA")
     r.add_argument("--entry-phase", help="pin_entry_phase rows JSON (pin_entry_phase.py rows --plan): declared reset/"
                    "START entry capture edge per instance (setup multiplier + masked unselected capture)")
     r.add_argument("--intra-pairs", type=int, default=200, help="flat mode: worst-K internal setup / hold paths per "
