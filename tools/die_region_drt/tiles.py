@@ -665,6 +665,11 @@ def cgroup_oom_kills():
     return -1
 
 
+def plan_pool_size(cfg):
+    """forked tile cuts at the same time: --cut-jobs, else --jobs (--jobs alone also sets the container cpu limit)"""
+    return cfg.get('cut_jobs') or cfg['jobs']
+
+
 def select_tiles(pick, only):
     """--only-tiles: keep exactly the named tiles of the plan (selection only; a name that is not in the plan is an error, never silently dropped)"""
     if not only:
@@ -812,7 +817,7 @@ def plan():
         finally:
             print('DRD_CHILD_PEAK', name, json.dumps(mem_status()), flush=True)      # this child's own peak (see mem_status)
 
-    failed = cut_pool([f't{i}_{j}' for i, j in pick], cfg['jobs'], cut_one, prepare)
+    failed = cut_pool([f't{i}_{j}' for i, j in pick], plan_pool_size(cfg), cut_one, prepare)
     man['cut_failed'] = failed
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
     print('DRD_PLAN_DONE tiles', len(pick), 'failed', len(failed), flush=True)
@@ -1303,7 +1308,7 @@ def host_plan(a):
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
         drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None,
         check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
-        only_tiles=[t for t in a.only_tiles.split(',') if t] if a.only_tiles else None,
+        only_tiles=[t for t in getattr(a, 'only_tiles', '').split(',') if t] or None, cut_jobs=getattr(a, 'cut_jobs', 0),
         local_pin_obs=getattr(a, "local_pin_obs", False),
         reuse_plan='/reuse' if reuse else None)))
     content = image_content(a.image)
@@ -1550,6 +1555,7 @@ def main(argv=None):
     p.add_argument('--tile-um', type=float, default=600)
     p.add_argument('--offset-um', type=float, default=5.4, help='seam shift off the die GRT gcell edges (half a gcell)')
     p.add_argument('--region', default='', help='x0,y0,x1,y1 (um): cut only the tiles touching it')
+    p.add_argument('--cut-jobs', type=int, default=0, help='forked tile cuts at the same time (default: --jobs); --jobs also sets the container cpu limit that the obstruction read uses, so a slow cut-pool needs this flag, not a small --jobs')
     p.add_argument('--only-tiles', default='', help='comma list (t3_4,t5_6): cut exactly these tiles of the plan (a name not in the plan is an error)')
     p.add_argument('--local-pin-obs', action='store_true',
                    help='preserve M4-M7 obstructions outside 96 nm access windows around each clipped macro pin')
