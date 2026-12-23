@@ -106006,3 +106006,4 @@ intel3: ok
   - rs__t5 (intel3): 972,442 -> 561,367 -> 342,848; iteration 3 started (last write 12:25Z).
   - rs__t5_att (epyc14): 1,736,600 -> 19,273; iteration 2 started (last write 12:20Z).
   No unit has a signal overflow <=999 yet, so none starts a detailed route from the gate.
+- 2026-12-23 04:37 PST ALERT guard archived_dbs.txt push to intel2: not installed: archived_dbs.txt.new is not this run's list (epoch 1798028603) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
