@@ -113,6 +113,20 @@ def pin_access(lef):
         sys.path.remove(str(HERE.parent / "die_plan"))
 
 
+def corner_guard(files, mod):
+    """lib_corner_guard on the TT/FF pair about to be published (None when either lib is missing)"""
+    tt, ff = files.get(f"{mod}_tt.lib"), files.get(f"{mod}_ff.lib")
+    if not (mod and tt and ff and os.path.isfile(tt) and os.path.isfile(ff)):
+        return None
+    sys.path.insert(0, str(HERE.parent / "die_plan"))
+    try:
+        import lib_corner_guard as LCG
+        r = LCG.check(tt, ff)
+    finally:
+        sys.path.remove(str(HERE.parent / "die_plan"))
+    return {k: v for k, v in r.items() if k != "allowance"}
+
+
 def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, flow_tag=None, note=None, clock_witness_dir=None):
     kit = os.path.realpath(kit)
     sdoc, so = so_record(signoff)
@@ -142,6 +156,9 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
             r.setdefault("files_sha256", {})[rel] = sha256(alt)
             lib_basis[rel] = f"base {mod}_{orfs}.lib (ORFS finish ETM of 6_final; no kit/views or signoff-dir lib)"
     view, gates, problems = AP.view_payload(r, j, so)
+    lib_corner = corner_guard(view["files"], mod)      # a TT-like "FF" ETM (two-scene write_timing_model, bc scene) must not be published
+    if lib_corner and lib_corner["status"] == "REFUSED":
+        problems.append(f"FF library is not an FF library ({lib_corner['reason']})")
     prov = view["provenance"]
     kitblk = prov["kit"]
     pf = os.path.join(kit, "pins.json")
@@ -168,6 +185,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
                           signoff_generated=sdoc.get("generated"), odb=odb if os.path.isfile(odb) else None,
                           odb_not_newer_than_signoff=fresh, lec=lec, note=note, lib_basis=lib_basis or None,
                           files_sha256={k: sha256(v) for k, v in sorted(view["files"].items())})
+    prov["export"]["lib_corner"] = gates["lib_corner"] = lib_corner
     gates.update(view_complete=not problems, view_problems=problems)
     lef_src = view["files"].get(f"{mod}.lef") if mod else None
     if lef_src and os.path.isfile(lef_src):
