@@ -101034,3 +101034,4 @@ intel3: ot-disk-autoprune.service
   pv9c5966b7 relcheck, pvec137455: not read yet, next. epyc13 and intel3 are REFUSED by ot-run (scratch disk below floor), so no new launches there.
   My local scripts from the old scratchpad are now copied to hub ~/coord/lanes/work/S81-COL-STAGE2/ (no odb files).
 - 2026-12-22 22:29 PST HEAD-START-SOLVE CORRECTION to report 6: the 27 type rows sum to 1,671,880 pairs (checked), not 1,670,564; the two core rows (1,232 + 88) overlap with them (types + cores = 1,673,200 vs total 1,671,884, so a pair can be listed under both a core and a type view). So 27 closed type views would cover about 1,671,880 of 1,671,884 pairs if all are accepted; the cores add nothing new. Also "20 smaller types 14,..." in report 6 was a garbled fragment: ignore it.
+- OPS-LANE 22:29 PST trend: intel3 scratch2 1868 MB. ALARM intel3 below 20 GB;
