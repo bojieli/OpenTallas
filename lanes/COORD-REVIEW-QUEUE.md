@@ -103106,3 +103106,5 @@ intel3: oth-ubuntu-2755945-1798011308.scope,oth-ubuntu-2764839-1798011347.scope,
 - 2026-12-23 00:44 PST AUTO-EXPORT _/phy_bridge__eng (scan epyc8:/srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k4_eng/phy_bridge__eng/stage1/signoff.json) ARCHIVED-STREAM _/phy_bridge__eng__ax_e870df71bb (full record both stores), ODB sha e870df71bbdb, record 379b2147a668, TT None FF None, INDEX rows on both
 - 2026-12-23 00:44 PST FLEET-FIX ALARM epyc14 root fs / free 157 GB < 160 GB (scratch3 is on /)
 - 2026-12-23 00:44 PST FLEET hourly rt/current promotion: d8d91d6ad2bd -> f4dd972f2d23 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 00:45 PST trend: intel3 scratch2 60306 MB.
+- 2026-12-23 00:45 PST FLEET-FIX local machine / free 64 GB, back above 40 GB
