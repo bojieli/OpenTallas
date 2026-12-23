@@ -8,6 +8,7 @@ against the export's own record, instead of failing the kit (KIT_INPUT_MISSING).
 Anything else is reported unrestorable (a re-sign copy's signoff.json is another file than the element's and cannot be verified).
 The export lives off the fleet (AGIdock /archive/opentallas-signed-1114, rtx-pro ~/signed-export-1114).  fetch(src_path, dst) is injected: a local copy in tests, `ssh HOST cat` or rsync from a
 configured export host in production (kit_wave.json option signed_export = {"root": ..., "ssh": "host or ''"}); no option = this stage does nothing."""
+import subprocess
 import csv, hashlib, json, os
 
 
@@ -70,6 +71,26 @@ def plan(missing, provenance_of, index_rows, root):
     return out, bad
 
 
+def fetch_plain(fetch, src, tmp):
+    """DB-ZST: fetch(src, tmp); when the exported file is absent but <src>.zst is there, fetch that and decompress it to tmp (zstd -dc).  The hash that follows is of the PLAIN bytes.
+    A broken .zst raises (the unit fails with 'fetch failed: ...', never 'absent' and never a placed file); the original error is raised when neither name can be fetched."""
+    try:
+        return fetch(src, tmp)
+    except Exception as e1:      # noqa: BLE001 -- any fetch error: try the stored .zst before giving up
+        try:
+            fetch(src + ".zst", tmp + ".zst")
+        except Exception:        # noqa: BLE001
+            raise e1
+        try:
+            with open(tmp, "wb") as out:
+                rc = subprocess.run(["zstd", "-dc", "--", tmp + ".zst"], stdout=out, stderr=subprocess.DEVNULL).returncode
+        finally:
+            os.unlink(tmp + ".zst")
+        if rc:
+            os.unlink(tmp)
+            raise RuntimeError("stored %s.zst is broken (zstd -dc failed)" % src)
+
+
 def restore(items, fetch, tmpdir, hash_ok=sha256_file):
     """fetch(src, dst) copies the exported file to dst.  -> (restored dsts, failures [(dst, why)]).  A file whose hash does not match is never placed."""
     done, fail = [], []
@@ -78,7 +99,7 @@ def restore(items, fetch, tmpdir, hash_ok=sha256_file):
             os.makedirs(dst, exist_ok=True); done.append(dst); continue
         tmp = os.path.join(tmpdir, hashlib.md5(dst.encode()).hexdigest())
         try:
-            fetch(src, tmp)
+            fetch_plain(fetch, src, tmp)
             got = hash_ok(tmp)
         except Exception as e:
             fail.append((dst, "fetch failed: %s" % e)); continue

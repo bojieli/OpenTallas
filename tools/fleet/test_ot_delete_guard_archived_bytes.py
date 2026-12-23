@@ -572,3 +572,36 @@ def test_future_dated_rows_are_not_released(tmp_path, monkeypatch):
     assert b in good and w.refusal("both_ok") is None
     Path(G.ARCHIVED_LIST).write_text("".join(l if not l.startswith(b) else "\t".join(l.split("\t")[:4] + ["%d\n" % fut]) for l in good.splitlines(True)))
     assert "not archived" in w.refusal("both_ok")                                    # guard: row dated in the future
+
+
+# ---- DB-ZST (PR A): why ot_delete_guard needs no line ---------------------------------------------------------------------------------------------------
+# The guard hashes only the PLAIN *.odb files of a build host and compares the sha with archived_dbs.txt.  That list is built by auto_export.archive_lookup, which now
+# finds an archive copy stored as NAME.odb.zst by its DECOMPRESSED size and sha256.  So the plain sha lands in the list and the guard's rule is unchanged.
+def _zst_world(tmp_path, monkeypatch):
+    w = World(tmp_path, monkeypatch)
+    for n in ("z_ok", "z_other", "z_broken", "z_gone"):
+        w.unit(n, "ARCHIVED-BOTH")                                                                          # db column: the plain path; nothing written there
+    for n, data in (("z_ok", w.b["z_ok"]), ("z_other", body("z_othex"))):                                  # z_other: a valid .zst of other bytes, same plain size
+        p = Path(str(w.plain(n)) + ".zst"); p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(subprocess.run(["zstd", "-q", "-c"], input=data, capture_output=True).stdout)
+    p = Path(str(w.plain("z_broken")) + ".zst"); p.parent.mkdir(parents=True, exist_ok=True)
+    full = subprocess.run(["zstd", "-q", "-c"], input=w.b["z_broken"], capture_output=True).stdout
+    p.write_bytes(full[:len(full) // 2])                                                                  # truncated
+    return w
+
+
+def test_a_database_archived_only_as_zst_releases_the_plain_file_with_that_sha(tmp_path, monkeypatch):
+    w = _zst_world(tmp_path, monkeypatch)
+    assert len(body("z_othex")) == len(w.b["z_other"])
+    text = w.publish(rtx_report=True)
+    assert "%s\tagidock\t%s.zst\t" % (sha(w.b["z_ok"]), w.plain("z_ok")) in text                    # the list carries the PLAIN sha, the .zst path
+    assert w.refusal("z_ok") is None                                                                # the plain host file with that sha is allowed
+
+
+def test_a_zst_of_other_bytes_a_broken_zst_or_no_copy_keeps_the_host_file_refused(tmp_path, monkeypatch):
+    w = _zst_world(tmp_path, monkeypatch)
+    text = w.publish(rtx_report=True)
+    for n in ("z_other", "z_broken", "z_gone"):
+        assert sha(w.b[n]) not in text, n
+        why = w.refusal(n)
+        assert why and "not archived" in why, n
