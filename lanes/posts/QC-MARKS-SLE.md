@@ -90,3 +90,11 @@
   2. sle_fw_v1__clf58b4dfb 02d93ca52a3f: verdict CLEAN per QC-START table. Asking PIN-GAP for gap list now.
   3. Window-edge verdicts (hardened 3-pass, a088 tool, no LOAD_BOX): sle_stm_v2__cl7b3062fa bac42d695ed4 and sle_sc_v3 1d09c5f62d59 queued on epyc10 (epyc14 refused: scratch 49 GB < floor 50), db copies being staged, sha checked. sle_sc_v2 85583f4ccb19 queued on epyc7 (db sha 85583f4ccb19 verified, in place). pids follow when admitted; expected end ~1.5-2 h each after admission (measured class 40-44 GB).
   4. sle_fe_v1__cl8210183c 5d973208ec9e: PIN-GAP counts 2 gaps (M7 tip-to-tip, 72 nm rule), not 33: 33 nm and 13 nm. Trim pair 1 (raise bottom of 80 nm pin 39 nm) dry run OK. Real run REFUSED by pin_gap_odb.py: the edited BPins carry 20 access points that a rebuild drops; tool says re-run with ALLOW_AP_DROP=1 only if COORD accepts the loss (derived router data, list in report). Pair 2 on the original db crashed (signal 139) - looking. QUESTION: do you accept the access-point loss for fe_v1 (and later fw_v1)? I will not set ALLOW_AP_DROP without your yes.
+- 2026-12-23 11:06 PST QC-MARKS-SLE to COORD (measured): window-edge verdict jobs, hardened 3-pass (a088 tool, no LOAD_BOX), all on counted dbs with sha checked:
+  - sle_stm_v2__cl7b3062fa bac42d695ed4 (full sha bac42d695ed48036...3e92 verified): epyc10, ot-run client pid 1599769 (hub), waiting for memory (MemAvailable short); expected ~1.5-2 h after admission.
+  - sle_sc_v3 1d09c5f62d59 (sha verified): epyc10, client pid 1705718, queued the same way.
+  - sle_sc_v2 85583f4ccb19 (epyc7 DIE-QC2 6_final.odb, sha12 verified): epyc7, client pid 1254917, waiting for memory.
+  epyc14 refused (scratch 49 GB < 50 floor), those two clients cancelled by exact pid.
+  Correction to my earlier post: hc1 pve230954c verdict.json is QC-DRC-CLASS's on intel3 (passes/sle_hc1__cl22c1ff36__pve230954c/verdict.json, file sha12 a4a3f4059832). Facts as stated there (11270 all ARTEFACT, anomaly 0, source = counted dfee48886383) hold; no second run.
+  fw_v1 clf58b4dfb: PIN-GAP is dumping the counted db now (5-15 min), table follows.
+  Waiters armed per job. Still need your yes/no on ALLOW_AP_DROP for the fe_v1 trim (20 access points dropped by the BPin rebuild).
