@@ -8168,6 +8168,48 @@
        }
       }
      },
+     "place_blockages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "rect_um",
+        "max_density_pct",
+        "until"
+       ],
+       "properties": {
+        "rect_um": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "number"
+         }
+        },
+        "max_density_pct": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "maximum": 100
+        },
+        "until": {
+         "enum": [
+          "global"
+         ]
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "gpl_routability": {
+      "enum": [
+       "on",
+       "off"
+      ]
+     },
      "leaf_params": {
       "type": "array",
       "minItems": 1,

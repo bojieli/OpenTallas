@@ -2169,6 +2169,16 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                    # cone auto (default: both-way cone, joined under 0.5 coverage, DROP when > 8 x members) | between (only the cells on
                    # member -> member paths join, always; LOCAL-CONE-SCATTER counters / decode cones)
                    "cone": {"enum": ["auto", "between", "exact"]}}}}
+# PLACE-BLOCKAGE (CLOSURE-SVC-LO 12-23; absent = unchanged kit): partial placement blockages (max density cap) that exist during global
+# placement only; gen_phys.install_place_blockages writes the pre / dpre hooks (the blockage is destroyed before detail place).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["place_blockages"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
+    "required": ["rect_um", "max_density_pct", "until"],
+    "properties": {"rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+                   "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+                   "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
+# GPL-ROUTABILITY (12-23; absent = the run-wide setting): per-type GPL_ROUTABILITY_DRIVEN, overrides --gpl-plain / OT_GPL_PLAIN_OPTIN.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["gpl_routability"] = {"enum": ["on", "off"]}
 # Fixed seats name exact native members and their reviewed reservations.
 _place_region = SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["place_regions"]["items"]
 _place_region["properties"]["fixed_sites"] = {"type": "array", "minItems": 1, "items": {
