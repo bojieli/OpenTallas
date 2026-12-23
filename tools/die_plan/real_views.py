@@ -587,6 +587,16 @@ def resolve_types(plan, records, out, fetch, digests=()):
     return args, status
 
 
+def coverage(rv):
+    """real_views.json -> {cores_real, cores, types_real, types, contract_cores, contract_types (names), complete}; None when rv is not a real_views document"""
+    if not isinstance(rv, dict) or not isinstance(rv.get("cores"), dict) or not isinstance(rv.get("types"), dict):
+        return None
+    cc = sorted(n for n, v in rv["cores"].items() if not isinstance(v, dict) or v.get("status") != "REAL")
+    ct = sorted(n for n, v in rv["types"].items() if not isinstance(v, dict) or v.get("status") != "REAL")
+    return dict(cores_real=len(rv["cores"]) - len(cc), cores=len(rv["cores"]), types_real=len(rv["types"]) - len(ct), types=len(rv["types"]),
+                contract_cores=cc, contract_types=ct, complete=bool(rv["cores"] or rv["types"]) and not cc and not ct)
+
+
 def report(sta_dir, views=None):
     """measured vs contract hold per pair class of a die_sta_related run (FF corner holds, TT setup)."""
     r = _json(Path(sta_dir) / "die_sta_related.json")
@@ -597,6 +607,10 @@ def report(sta_dir, views=None):
     if isinstance(rv, dict):
         s = rv.get("summary", {})
         print(f"HOLD-REPORT views: cores {s.get('cores_real')}/{s.get('cores')} types {s.get('types_real')}/{s.get('types')} real")
+        cv = coverage(rv)
+        if cv and not cv["complete"]:
+            print(f"HOLD-REPORT views CONTRACT (not measured): cores {','.join(cv['contract_cores']) or '-'} | types {','.join(cv['contract_types']) or '-'} "
+                  f"-> the verdict reads PASS_CONTRACT, never PASS")
     # KV-DIE 12-01: on a count-aligned die timed with --physical-landings every landed pair is a ringed crossing, judged by
     # the ring margins (pair_slack_gate); its single-cycle slack is INFO.  WITHOUT --physical-landings the landed class can
     # hold plain single-cycle ports (KV: 1076 unringed data ports), so its status stays as measured.

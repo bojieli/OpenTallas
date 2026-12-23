@@ -123,3 +123,9 @@ def test_die_gate_adds_the_mark_to_the_unit_marks():
     m = EG.die_gate(bad, A, "s81_head", sta_ca=_v("FAIL"), required=("s81_head",))
     assert m.startswith("DRC-FAIL real 2") and "STA_CA-FAIL" in m
     assert EG.die_gate(dict(drc_truth=[t()], netlist={}), A, "s81_head", sta_ca=_v(), required=("s81_head",)) is None
+
+
+def test_pass_contract_is_not_a_die_sign_off():
+    m = EG.sta_ca_mark(_v("PASS_CONTRACT", "not every view is real: cores 0/13"), "s81_head", required=("s81_head",))
+    assert m.startswith("STA_CA-PASS-CONTRACT (not every view is real")
+    assert EG.sta_ca_mark(_v("PASS_CONTRACT"), "qwen_compute", required=("s81_head",)) is None      # another die is not required

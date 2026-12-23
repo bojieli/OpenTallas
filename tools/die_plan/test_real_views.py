@@ -176,9 +176,9 @@ def test_report_prints_measured_next_to_contract(tmp_path, capsys):
 STUB_RV = r'''import sys, pathlib
 a = sys.argv[1:]
 if a[0] == "report":
-    print("HOLD-REPORT stub"); sys.exit(0)
+    print("HOLD-REPORT stub", " ".join(a)); sys.exit(0)
 o = pathlib.Path(a[a.index("--out") + 1]); o.mkdir(parents=True, exist_ok=True)
-(o / "args.txt").write_text("--core-view=cmod=/v/cmod\n--kit=fa=/k/fa.json\n"); print("REAL_VIEWS cores 1/1 types 1/2")
+(o / "args.txt").write_text("--core-view=cmod=/v/cmod\n--kit=fa=/k/fa.json\n"); (o / "real_views.json").write_text('{"cores": {}, "types": {}}'); print("REAL_VIEWS cores 1/1 types 1/2")
 '''
 STUB_STA = r'''import sys, pathlib
 a = sys.argv[1:]
@@ -195,8 +195,8 @@ def _chain(tmp_path, kit_fallback):
     shutil.copy(HERE / "die_chain_ca.sh", t)
     (t / "real_views.py").write_text(STUB_RV)
     (t / "die_sta_related.py").write_text(STUB_STA + ("# def kit_model(spec, corner, name, reg=None)\n" if kit_fallback else ""))
-    for f in ("count_align_plan.py", "count_align_bind.py"):
-        (t / f).write_text(OK)
+    (t / "count_align_bind.py").write_text(OK)
+    (t / "count_align_plan.py").write_text(OK.replace("'{}'", "'{\"summary\": {}}'"))     # the document the verdict reads (#791): an object with a summary
     (tmp_path / "tools" / "s81_head" / "landed_phase_ocv.py").write_text(OK)
     (tmp_path / "plan.json").write_text("{}")
     env = dict(os.environ)
@@ -215,6 +215,11 @@ def test_chain_passes_views_to_both_sta_runs(tmp_path):
     for d in ("sta_ca", "sta_legacy"):
         a = argv(d)
         assert "--core-view=cmod=/v/cmod" in a and "--kit=fa=/k/fa.json" in a and a[-1] == "--extra"
+
+
+def test_chain_hands_the_real_views_document_to_the_hold_report(tmp_path):
+    r, chain, argv = _chain(tmp_path, kit_fallback=True)
+    assert f"--views {tmp_path / 'out' / 'real_views' / 'real_views.json'}" in chain
 
 
 def test_chain_drops_kits_for_tools_without_register_fallback(tmp_path):
