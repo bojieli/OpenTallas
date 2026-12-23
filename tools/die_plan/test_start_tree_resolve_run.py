@@ -63,7 +63,8 @@ def env(monkeypatch, tmp_path):
     def go(**kw):
         a = dict(plan=str(tmp_path / 'plan.json'), sidecar=str(tmp_path / 'side.json'), seed=True, stages=None, arr=[f'TT={tmp_path}/arr.json'],
                  stage_arr=None, no_sitemap=True, clock_leaves=None, clock_leaf_um=350.0, bays=None, bay_maps=None, keep_sites=None,
-                 crossings=None, out=str(tmp_path / 'out'), origins='ring', reset_source='wavefront', root_settle='sidecar')
+                 crossings=None, out=str(tmp_path / 'out'), origins='ring', reset_source='wavefront', root_settle='sidecar',
+                 top_straps=None, strap_check_waive='fixture: synthetic sidecar has no bound top')
         a.update(kw)
         rc = R.run(argparse.Namespace(**a))
         out = Path(a['out'])
@@ -169,3 +170,11 @@ def test_wavefront_reset_wire_is_bound_on_the_stage_anchor():
     plain = dict(stage='s1')
     LR._bind_anchor(plain, {})
     assert plain['bindings'] == {}
+
+
+def test_seed_run_goes_through_the_strap_agree_gate(env):
+    """guard: run() calls strap_agree_gate before the --stages/--seed branch, so --seed is gated like --stages"""
+    rc, rep, doc = env()
+    assert rc == 0 and rep['strap_sidecar_check']['status'] == 'WAIVED'
+    with pytest.raises(R.ResolveError, match='STRAP-AGREE'):
+        env(strap_check_waive=None)                                           # no --top-straps and no waiver: stop, also with --seed
