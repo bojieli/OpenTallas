@@ -107622,3 +107622,14 @@ intel3: ok
 - 2026-12-23 07:04 PST DIED [hub-coord] ot-run oth-ubuntu-4074956-1798025466 on tolerant-swine: rc=137 after 12818 s, ended 07:04:33, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/PIN-GAP/res/slw_fe_v1__clfe325744__cldb4efe33/pws2.log, cmd: --threads 1 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PIN-GAP/chk/slw_fe_v1__clfe325744__cldb4efe33 --mem 24 -- docker r | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./route_binding.3b8437ac05ef5f13.check/check.log: [INFO DRT-0180] Post processing. ./route_binding.3b8437ac05ef5f13.check/check.log: [INFO DRT-0501] Runtime: 10518.65s ./route_binding.3b8437ac05ef5f13.check/check.log: [INFO ANT-0002] Found 0 net violations. ./route_binding.3b8437ac05ef5f13.check/che
 - 2026-12-23 07:05 PST HOST-REPORT 2026-12-23 07:05 | tolera L179.47/112 units0 free357G | loved- L181.61/96 units35 free343G | outgoi L136.25/96 units37 free293G | renewe L83.01/96 units53 free227G | civil- L98.71/96 units26 free275G | mighty L108.18/96 units19 free250G | exact- L179.77/96 units45 free312G | helped L87.98/112 units21 free275G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-23 07:05 PST DIED [QC-MARKS-SLE] ot-run oth-ubuntu-1794378-1798033308 on tolerant-swine: rc=1 after 5282 s, ended 07:05:45, log /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_st_b_v2__cl14c98df5__pv41c959f3/so_ctl41/so.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_st_b_v2__cl14c98df5__pv41c959f3/so_ctl41 --mem 84 --threads 16 -- env  | class=RAIL-KILL cause=ot-run: PIN-WAIT: pinned localhost admits no job now (localhost: scratch disk /srv/opentallas-scratch2 has 91  | evidence=./so.log: SIGNOFF WARN route: route binding not established (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only) (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 run
+- OPS-LANE 07:06 PST trend: epyc10 scratch2 279311 MB (floor 50 GB), epyc14 scratch2 317912 MB (floor 150 GB).
+- 2026-12-23 07:06 PST FLEET HOSTS TABLE 2026-12-23 07:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 184 / 1007 | 342 | 184.10 / 96 | ? / ? | -
+  epyc8 | 237 / 1007 | 291 | 133.00 / 96 | ? / ? | -
+  epyc9 | 404 / 1007 | 226 | 86.13 / 96 | ? / ? | -
+  epyc10 | 375 / 1007 | 272 | 95.67 / 96 | ? / ? | -
+  epyc13 | 506 / 1007 | 251 | 109.78 / 96 | ? / ? | -
+  epyc14 | 340 / 1007 | 310 | 170.19 / 96 | ? / ? | -
+  intel3 | 297 / 1007 | 274 | 87.07 / 112 | ? / ? | -
+  intel2 | 312 / 1007 | 358 | 162.90 / 112 | ? / ? | -
