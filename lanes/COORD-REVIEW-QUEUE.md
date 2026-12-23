@@ -100351,3 +100351,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 819 / 1007 | 93 | 13.09 / 96 | ? / ? | -
   intel3 | 854 / 1007 | 0 | 8.03 / 112 | ? / ? | -
   intel2 | 950 / 1007 | 266 | 7.34 / 112 | ? / ? | -
+- 2026-12-22 20:05 PST URGENT: epyc8 scratch2 below 40 GB free
