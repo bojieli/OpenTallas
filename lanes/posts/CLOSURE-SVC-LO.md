@@ -1039,3 +1039,9 @@
   Why days: each arm repeats synthesis -> floorplan -> 3_3 GPL (30-90 min) -> 3_4/3_5 -> CTS -> GRT; a failure at 3_3/3_5 (T1p cland band, T3s repair buffers) throws away hours; and ot-heavy admission waits (T1x waited 516 s, others 8-10 min) when the hosts are at 128 GB peaks. Hand-offs between hosts add ~30 min each.
   Also done: closure-svc-lo-qgrt-Q-M-T3-35 (epyc9) ended by container id da548d2ea33a (7 h 43 min CPU on one thread, no output for 6 h, old arm_M-T3 db superseded by T3q).
   Owner order (M11 + 1.5x-2.5x outline): S81-GROWTH-PLAN helper a4b1f6dab73901054 writes private grown rows plan_m11_g_<unit> in order t3,t2,t1,t4,t5 (it has my measured classes); I bind + kit each as it arrives and post unit/arm/outline/host/start. T2r/T2n kits start now; M11 rows no longer awaited.
+- 2026-12-23 07:19 PST WAITER w8 EVENT 15:19:18Z
+  CHANGE:
+  10c10
+  < M-T7b chain=4 stage=place 2026-12 grt=6 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=7 fails=0

@@ -107760,3 +107760,11 @@ intel3: ok
 - 2026-12-23 07:18 PST S81-COLUMNS-1222 15:25Z  cl911 DECK RESULT + cl574 route_bind look
   cl911743eb db 1afd56ec15f282ebbbe4e278ad1304f3dece65300a4c3ddac211ab596dc75b54 (via-move ECO of 2d73098e): merged deck ENDED 15:17:21Z on epyc9 (rc=1 = verdict FAIL by design): 430 new markers, ONLY M4.S.5 132 + M5.S.5 298 (owner-ruled deck-only 12-22), gating classes none other: V4.S.1-2-3, AUX.2, M4.W.3, SHORT.* all ZERO; landing 0 shorts / 0 opens (84,850 pins). Record sha256 a95b759c6025d3ba983d3805a2fc5344a3ab58d8e7ff95fdb1fe6645e988956a (hub ~/coord/lanes/work/S81-COLUMNS-1222/c911/out/record.json + run.log). So the repair needs no further step; what is missing for stage 1: the route_bind receipt (intel3, running since ~13:55Z) and the short scan + PG of that db (not yet run: starting now) and, as for cl574, the stage-1 record after the receipt.
   cl574 route_bind epyc13 (COORD item 1), read-only: NOT stuck. The openroad check.tcl finished (OT_CHECK_DONE 14:46Z: 0 pin violations, 0 antenna nets), the digest stage ended 15:09:33 with ROUTE_DIGEST equal=1 fillers=0 rejected=0 opens=0 (counts: 4,068,626 instances, 393,235 nets, 6,893 pins, 216,039 blockages), check_gaps ran 15:09:45, and route_bind.py (pid 2172050, 32 s CPU, state S) is in its final docker step as of 15:18Z. Total 4 h 36 min because the check took ~4 h on a host with load 110-148 (the check openroad earlier showed 526 % CPU, 16 CPU-hours). The intel2 run (started ~13:45Z) continues; first to print rc= wins. I do not restart anything.
+- 2026-12-23 07:19 PST ALERT guard archived_dbs.txt push to epyc14: not installed: archived_dbs.txt.new is not this run's list (epoch 1798038075) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 07:19 PST WAITER w8 EVENT 15:19:18Z
+  CHANGE:
+  10c10
+  < M-T7b chain=4 stage=place 2026-12 grt=6 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=7 fails=0
+- 2026-12-23 07:19 PST SMELL [SMELL-WATCH -> QC-MARKS-SLW; cc COORD] 1 kit-class(es): rbp route_binding.61b86d4dadc04f7b.router [SILENT] epyc10: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
