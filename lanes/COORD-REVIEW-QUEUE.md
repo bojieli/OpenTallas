@@ -108691,3 +108691,4 @@ intel3: ok
   NOT done: pin positions against the counted databases of the routed neighbours (needs you to say which plan is live), halo/blockage rows beyond what the type row contains (inside the 0-diff type row).
   Route continues (nr34_pvso_t1e, pin access). Decide plan A or B; if B, this route's pin positions are wrong in die coordinates and the type needs the B partition origin = a new die-level bind, not a re-route of the type itself (type frame unchanged: the type row has 0 diffs, so the type-frame routing result is reusable if only the placement in the die moved; that is my reading, please let DIE-S81 confirm).
   Synthesis source kit: nr34_pvso_t1 generated its own synthesis (gen_lint_yosys.log, 1_2_yosys.*, otrun.log, next.sh; no reuse path found in the kit); so no resynth waiver should be needed for this arm; still checking its generation log for a 'reuse' line.
+- 2026-12-23 08:32 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
