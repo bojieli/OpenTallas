@@ -1298,9 +1298,28 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             port = pp.get(spec['port'])
             if port is None or len(port[1]) != width:
                 return 'actual hard child port width differs from proved evidence'
-            if [F.find(x) for x in port[1]] != [port_root[x] for x in bits]:
+            # post-route: the flow buffers every input port (BUFx2 'inputNNN'); follow the port net through such
+            # single-load non-inverting buffers to the logical endpoint.  Anything else on the way (a second load,
+            # logic, an inverter, a second driver) still fails.
+            def thru(root):
+                chain = []
+                while len(loads[root]) == 1 and loads[root][0][0] not in chain:
+                    bi, bpin = loads[root][0]
+                    bm, _bp, bpp = F.cells[bi]
+                    if not _is_noninv_buf(bm) or bi == ci:
+                        break
+                    ins_ = [v for k_, (d_, v) in bpp.items() if d_ == "in"]
+                    outs_ = [v for k_, (d_, v) in bpp.items() if d_ == "out"]
+                    if len(ins_) != 1 or len(outs_) != 1 or len(ins_[0]) != 1 or len(outs_[0]) != 1:
+                        break
+                    chain.append(bi)
+                    root = F.find(outs_[0][0])
+                return root, chain
+            ends = [thru(port_root[x]) for x in bits]
+            if [F.find(x) for x in port[1]] != [e[0] for e in ends]:
                 return 'parent bus is not wired in order to the exact child port'
-            if any(drv[port_root[b]] or loads[port_root[b]] != [(ci, spec['port'])] for b in bits):
+            if any(drv[port_root[b]] or loads[e[0]] != [(ci, spec['port'])] or len(drv[e[0]]) != (1 if e[1] else 0)
+                   for b, e in zip(bits, ends)):
                 return 'hard landing input must exclusively load its exact child pin'
             clock = spec['clock_port']
             cp = pp.get(spec['clock_pin'])
