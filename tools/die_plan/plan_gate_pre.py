@@ -2128,7 +2128,8 @@ def start_settle_bound(sidecar_doc, max_release):
                 arr.append(deadline(e["src"]) + t)
             memo[part] = max(arr) + depths[part]
         return memo[part]
-    return deadline(col["root"])
+    # ROW-18: the observer ready relay (sidecar observer ready_relay) is +1 cycle after the root collector's ready
+    return deadline(col["root"]) + int(bud.get("observer_ready_relay_cycles", 0))
 
 
 def startsettle_sidecar(tree, sidecar=None, asbuilt=None):
