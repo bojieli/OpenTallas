@@ -45,8 +45,43 @@ def test_windows_not_proven(tmp_path, what):
     assert not H.stack13_windows(str(tmp_path / "u"), 11)
 
 
-def test_other_host_fails_closed(tmp_path):
-    assert not H.stack13_windows(str(kit(tmp_path / "k")), 11, "epyc10")
+def fake_ssh(monkeypatch, fail=False):
+    """ssh -n ... HOST SCRIPT runs SCRIPT in a local shell (the kit lives on 'the other host' = this machine); fail=True -> ssh itself fails (rc 255)"""
+    import subprocess
+    real, seen = subprocess.run, []
+
+    def run(cmd, **kw):
+        if cmd and cmd[0] == "ssh":
+            seen.append(cmd[-2])
+            if fail:
+                return subprocess.CompletedProcess(cmd, 255, "", "ssh: connect failed")
+            return real(["bash", "-c", cmd[-1]], **kw)
+        return real(cmd, **kw)
+    monkeypatch.setattr(H.subprocess, "run", run)
+    return seen
+
+
+def test_other_host_fails_closed_when_ssh_fails(tmp_path, monkeypatch):
+    seen = fake_ssh(monkeypatch, fail=True)
+    assert not H.stack13_windows(str(kit(tmp_path / "k")), 11, "epyc10") and seen == ["epyc10"]
+
+
+def test_other_host_is_read_over_ssh_like_locally(tmp_path, monkeypatch):
+    """QC-REBUILD-2 12-23: the kit is on epyc10, the hold runs on the hub: the same proof must come from the remote files"""
+    seen = fake_ssh(monkeypatch)
+    k = kit(tmp_path / "k")
+    assert H.stack13_windows(str(k), 11, "epyc10") and H.stack13_windows(str(k), 10, "epyc10") and seen == ["epyc10", "epyc10"]
+    u = tmp_path / "u"
+    kit(u / "gen" / "x")
+    assert H.stack13_windows(str(u), 11, "epyc10")                                  # --dir = the unit dir, kit in gen/<name>/ (one)
+    kit(u / "gen" / "y")
+    assert not H.stack13_windows(str(u), 11, "epyc10")                              # two gen folders and none named: refused, as locally
+    assert not H.stack13_windows(str(kit(tmp_path / "a", pdn=BLOCK.replace("M10 ", ""))), 11, "epyc10")     # window list misses M10
+    assert not H.stack13_windows(str(kit(tmp_path / "b", maxl="M9")), 11, "epyc10")                       # record stops at M9
+    assert not H.stack13_windows(str(kit(tmp_path / "c", pdn=None)), 11, "epyc10")                        # no pdn.tcl
+    assert not H.stack13_windows(str(kit(tmp_path / "d", maxl=None)), 11, "epyc10")                       # no stack13_kit.json
+    assert not H.stack13_windows(str(tmp_path / "missing"), 11, "epyc10")
+    assert not H.stack13_windows(str(k), 11, "bad host;rm") and not H.stack13_windows(str(k), 11, "")        # not a host name: no ssh at all
 
 
 def test_judge_four_cases(tmp_path):
