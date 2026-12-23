@@ -1964,3 +1964,14 @@
   - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-633419-26637 exit=137 oth-ubuntu-631764-1798065782
 - 2026-12-23 14:57 PST FLEET-FIX [FLEET-FIX -> COORD] 22:57Z epyc9 scratch2 free 97.0 GB (+13.6 GB/h since watch start); epyc8 scratch2 free 140 GB; epyc9 root 206 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 15:06 PST epyc8 scratch2 free 218 GB (state ok -> roomy; low <40, roomy >=150)
+- 2026-12-23 15:10 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:10Z (read-only watch; owner lane in column; no restart by me):
+  - 23:04Z epyc7 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t3-2483361 exit=137 oth-ubuntu-2393027-1798019427
+  - 23:03Z epyc9 KW_FAIL run_cl141_e9c.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/kit-store/snaps/956dfa0e712fb
+  - 22:56Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-206761-26171 exit=137 oth-ubuntu-50960-1798065869
+  - 23:02Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1396818-19273 exit=137 oth-ubuntu-1279456-1798066597
+  - 23:07Z intel3 marker NEXT_ITERATION.json M11-SVC-HI/m11arm/t5k/gen/svc_hi_dsdv_svc_rs__t5 lane=M11-SVC-HI | }
+  - 23:02Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-158091-7332 exit=137 oth-ubuntu-157731-1798066907
+- 2026-12-23 15:10 PST FLEET-FIX epyc7 scratch2 (23:10Z): 73.7 GB at 23:07, 75.1 at 23:08-23:09, 80.4 at 23:10 -- rising, not falling. Draining state: ot-run says epyc7 DRAINING (77 of 90 GB, new job dirs refused); nothing new lands on scratch2 there.
+  Two 60 s samples of /proc/<pid>/io on epyc7: (1) 23:06:47 sum write_bytes 152 MB/s, free 73.73->72.77. ALL of it one burst: pid 2489812 = ot-run client of S81-COL-STAGE2 col_h9_r1__t1__cl49d7a23e__pv0a45e191 (eco2 stage copy, ssh child, log only now), over before 23:08. (2) 23:09 sum 3.8 MB/s, free 75.08->77.28: DIE-KV/h7 row_gate (pid 2432463, scratch3 cwd) 3.5 MB/s, QC-PIPE-RTL rel_on bind.py 0.3 MB/s. No other writer above 0.1 MB/s.
+  The hd_lep0N route (HEAD-LEP0N, openroad pid 811841, 13 h 55 min, 16 threads, ot-heavy-exit 656193) writes nothing now (io not readable as ubuntu inside its container; no file in its folder changed in the sample). I am asking HEAD-LEP0N where 5_2_route.odb goes and how large.
+  Pattern: epyc7 free space moves in jumps (copies of 100+ GB from ot-run staging of S81-COL-STAGE2 eco2 runs, 4 such waiters queued: col_h10_r2, col_h9_r1, col_h9_r0_p3, col_h9_r2). Ask S81-COL-STAGE2 (abd55bd53c4b8569b) to stage on epyc10/epyc14 instead -- done by SendMessage below. No job ended or paused.
