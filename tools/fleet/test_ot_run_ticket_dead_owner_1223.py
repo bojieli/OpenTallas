@@ -49,3 +49,8 @@ def test_resubmit_takes_over_the_ticket(tmp_path):
     t = json.load(open(p)); t["/srv/x/job"]["pid"] = _dead_pid(); json.dump(t, open(p, "w"))
     assert RUN.ticket_open("/srv/x/job", now=now, path=p) == now - 600       # queue age kept
     assert json.load(open(p))["/srv/x/job"]["pid"] == os.getpid()
+
+
+def test_a_live_pid_without_start_ticks_is_not_dead(tmp_path):
+    """older ticket: pid but no pid_start -> judged by the process existing"""
+    assert _blocked(tmp_path, {"pid": os.getpid(), "pid_start": None}) == ["/srv/x/job"]
