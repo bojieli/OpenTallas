@@ -1083,9 +1083,28 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
 
 
 UNROUTED_WORD = re.compile(r"\bunrouted\s+types?\b", re.I)
+# OWNER 12-23 "all of the remaining fixes ... using up to M11 (no longer an exception)": signal routing up to M11 is the default for every remaining fix, also for a type that ALREADY has a
+# stage-1 record (no M9 pair, no waiver).  Pinned: only these refs take that path; the entry must exist in the hub OWNER-RULES file and say "up to M11".  M12 / M13 are still refused
+# (unrouted_row accepts M11 only, check_stack13 refuses the rest); the row stays an ARM row bound to kit + placement + 48 h, counts nothing.
+REPAIR_REFS = frozenset({"OWNER 12-23"})
+REPAIR_WORD = re.compile(r"\bup to M11\b", re.I)
 
 
-def tally_unrouted_check(hub, die, tokens):
+def check_owner_repair_ref(fs_hub, ref):
+    """-> the OWNER-RULES entry text of a pinned REPAIR_REFS ref: a one-line entry of that date, `OWNER` in the first words, containing "up to M11", else refused (fail closed)"""
+    m = WAIVER_REF.match(ref or "")
+    if not m or ref not in REPAIR_REFS:
+        raise Refused("UNROUTED", "%r is not a pinned owner reference for M11 on a routed type (%s)" % (ref, ", ".join(sorted(REPAIR_REFS))))
+    where, raw = hub_read(fs_hub, HUB_OWNER_RULES, "OWNER-RULES file")
+    yr = time.gmtime(_now()).tm_year
+    pat = re.compile(r"^- (?:%d|%d)-%s-%s OWNER\b" % (yr, yr - 1, m.group(1), m.group(2)))
+    for x in raw.decode(errors="replace").split("\n"):
+        if pat.match(x) and REPAIR_WORD.search(x):
+            return "%s entry '%s'" % (where, x[:60])
+    raise Refused("UNROUTED", "%s has no entry for %s that says 'up to M11': %r names nothing the hub allows" % (where, m.group(0), ref))
+
+
+def tally_unrouted_check(hub, die, tokens, allow_routed=False):
     """OWNER 12-21: POSITIVE evidence from the hub STAGE1-TALLY that the unit is a tally unit WITHOUT a stage-1 record: the tally must spell `die` (exactly: S81 / KV / QC / HEAD ...), hold at
     least one row of that die for one of `tokens`, and every such row must say stage1 `no`.  A row `yes` refuses (names its record); anything else (no row, another die spelling, a blank
     or other stage1 value, a header-only or unreadable or malformed tally) refuses too: fail closed, never 'no row found = fine'."""
@@ -1105,6 +1124,8 @@ def tally_unrouted_check(hub, die, tokens):
     mine = [r for r in rows if r.get("die") == die and r.get("unit") in tokens]
     if not mine:
         raise Refused("UNROUTED", "the hub tally has no %s row for %s: --unit / the kit dir name a tally unit, or the type is not in the tally yet (fail closed)" % (die, " / ".join(sorted(tokens))))
+    if allow_routed:                                   # OWNER 12-23: the unit must still be a tally unit of this die (fail closed), its stage1 value does not matter
+        return mine
     yes = [r for r in mine if (r.get("stage1") or "").strip() == "yes"]
     if yes:
         raise Refused("UNROUTED", "%s/%s already has a stage-1 record in the hub tally (record %s, stage1 yes): an unrouted-type arm is for types without one; "
@@ -1125,14 +1146,16 @@ def unrouted_row(args, fs, kit, unit, tokens, layer, text):
         raise Refused("UNROUTED", "--die is required (the tally is read by die and unit)")
     ref = args.owner_unrouted.strip()
     hub = hub_fs(fs.run)
-    rule = check_owner_ref(hub, ref, flag="--owner-unrouted", code="UNROUTED", require=UNROUTED_WORD)
-    tally_unrouted_check(hub, args.die, set(tokens))
+    repair = ref in REPAIR_REFS
+    rule = check_owner_repair_ref(hub, ref) if repair else check_owner_ref(hub, ref, flag="--owner-unrouted", code="UNROUTED", require=UNROUTED_WORD)
+    tally_unrouted_check(hub, args.die, set(tokens), allow_routed=repair)
     sha, where, _mp = macro_sha(fs, kit, text)
     if sha is None:
         raise Refused("UNROUTED", "kit has no macro placement file at %s to bind the row to" % where)
     expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
-    reason = ("%s ref=%s (%s); no routed stage-1 record in the hub tally; stack13 %s arm; M9 pair and M9 failure cite not required; at most %d h, this kit only; coord-ref %s"
-              % (UNROUTED_BASIS, clean(ref), rule, layer, PROVISIONAL_HOURS, args.coord_ref))
+    reason = ("%s ref=%s (%s); %s; stack13 %s arm; M9 pair and M9 failure cite not required; at most %d h, this kit only; coord-ref %s"
+              % (UNROUTED_BASIS, clean(ref), rule, "type with a stage-1 record allowed by %s (M11 is the default for remaining fixes)" % ref if repair else "no routed stage-1 record in the hub tally",
+                 layer, PROVISIONAL_HOURS, args.coord_ref))
     if getattr(args, "renew", False):
         reason += "; RENEWAL (same kit, same macro_place sha256, tally still stage1 no)"
     reason = with_bind(reason, bind_text(kit, sha, expires))
