@@ -353,6 +353,7 @@ class Tree:
     def __init__(self, stages, pins, exports, reach=REACH):
         """stages: ot_start_stages/1 rows; pins {part: die xy of its START pin}; exports [(part, port, xy, release)]"""
         self.reach = reach
+        self.reach_regions = []         # [(x0, y0, x1, y1, reach)]: a lower reach where an edge end lies in the rectangle (--reach-regions)
         self.pins, self.exports = pins, exports
         self.reset_nets = None          # --reset-source wavefront: {(part, pin): existing die reset net}
         by = {s["region"]: s for s in stages["stages"]}
@@ -409,6 +410,14 @@ class Tree:
         self.ids.add(nid)
         return n
 
+    def reach_at(self, p):
+        """reach of the START edges that end at die point p: the lowest reach of the regions holding p, else the tree's"""
+        return min([self.reach] + [r for x0, y0, x1, y1, r in self.reach_regions if x0 <= p[0] <= x1 and y0 <= p[1] <= y1])
+
+    def reach_between(self, a, b):
+        """reach of the edge a -> b: the minimum over its two ends (the one helper every reach test uses)"""
+        return min(self.reach_at(a), self.reach_at(b))
+
     def split_output(self, region, part):
         """give `part` its own final stage under `region`"""
         u = self.N[region]
@@ -418,7 +427,7 @@ class Tree:
         n.parts = [part]
         pin = self.pins[part]
         d = md(u.pos, pin)
-        f = max(0.0, 1.0 - 0.9 * self.reach / d) if d else 0.0
+        f = max(0.0, 1.0 - 0.9 * self.reach_between(u.pos, pin) / d) if d else 0.0
         n.pos = (u.pos[0] + f * (pin[0] - u.pos[0]), u.pos[1] + f * (pin[1] - u.pos[1]))
 
     def order(self):
@@ -435,18 +444,18 @@ class Tree:
     def neighbours(self, n, reset=True):
         """[(point, budget um, weight class)] centre-to-point budgets"""
         out = []
-        lim = self.reach - 0.6
+        lim = lambda p: self.reach_between(n.pos, p) - 0.6
         if n.parent is not None:
             p = self.N[n.parent]
-            out.append((p.pos, lim - half(n) - half(p)))
+            out.append((p.pos, lim(p.pos) - half(n) - half(p)))
         for k in n.kids:
             c = self.N[k]
-            out.append((c.pos, lim - half(n) - half(c)))
+            out.append((c.pos, lim(c.pos) - half(n) - half(c)))
         for q in n.parts:
-            out.append((self.pins[q], lim - half(n)))
+            out.append((self.pins[q], lim(self.pins[q]) - half(n)))
         if reset:
             e = self.nearest_export(n.pos)
-            out.append((e[2], lim - half(n)))
+            out.append((e[2], lim(e[2]) - half(n)))
         return out
 
     @staticmethod
@@ -505,16 +514,16 @@ class Tree:
     def over(self, slack=0.0):
         """START edges whose centre distance exceeds the budget: [(parent region, child region | None, part | None, d, budget)]"""
         out = []
-        lim = self.reach - 0.6 - slack
+        lim = lambda a, b: self.reach_between(a, b) - 0.6 - slack
         for x in self.order():
             n = self.N[x]
             for k in n.kids:
                 c = self.N[k]
-                d, b = md(n.pos, c.pos), lim - half(n) - half(c)
+                d, b = md(n.pos, c.pos), lim(n.pos, c.pos) - half(n) - half(c)
                 if d > b + 1e-6:
                     out.append((x, k, None, d, b))
             for q in n.parts:
-                d, b = md(n.pos, self.pins[q]), lim - half(n)
+                d, b = md(n.pos, self.pins[q]), lim(n.pos, self.pins[q]) - half(n)
                 if d > b + 1e-6:
                     out.append((x, None, q, d, b))
         return out
@@ -686,6 +695,25 @@ class Placer:
                 v = m.nearest(round(tx * 1000), round(ty_ * 1000), max_um=12, **({"accept": lambda x, y: bool(col(x, y))} if col is not None else {})) is not None
             self._ok[k] = v
         return v
+
+    def why_not(self, xy, n):
+        """why place(xy, n) fails (no reach test): 'occupied' (another stage), 'part edge' (the row straddles two parts / none),
+        'die site illegal' (SiteMap: core, strap, reservation, outside), 'bay' (no free halo-clear bay within 60 um); None = it places"""
+        name, ty = self.part_at(*xy)
+        m = self.bays.get(ty)
+        if m is not None:
+            return None if self.place(xy, n) is not None else "bay"
+        w, h = G.row_width_um(min(n, ROW_FLOPS), n), ((n - 1) // ROW_FLOPS + 1) * ROW
+        x0 = round(math.floor((xy[0] - w / 2) / 0.054) * 0.054, 4)
+        y0 = round(math.floor((xy[1] - h / 2) / ROW) * ROW, 4)
+        r = [x0, y0, round(x0 + w, 4), round(y0 + h, 4)]
+        if self.hit(r):
+            return "occupied"
+        if self.straddles(r):
+            return "part edge"
+        if self.legal and not all(self.legal(p) for p in ((r[0], r[1]), (r[2], r[3]), (r[0], r[3]), (r[2], r[1]))):
+            return "die site illegal"
+        return None
 
     def straddles(self, r):
         """the box r overlaps a part edge: its four corners and centre are not all in the same part (or all in none)"""
@@ -957,6 +985,34 @@ def region_points(pos, fixed, reach, step=REGION_STEP):
     return out
 
 
+def unplaced_detail(tree, placer, n, fixed):
+    """a stage that found no site: where it wanted to sit, the part there, how the sites of the 90 um spiral around it fail (reach to a
+    fixed neighbour / why no legal row), and the nearest site that places at all with the most it exceeds the reach of its edges"""
+    why, near = collections.Counter(), None
+    for xy in spiral(n.pos):
+        w = placer.why_not(xy, n.flops)
+        if w is not None:
+            why[w] += 1
+            continue
+        got = placer.place(xy, n.flops)
+        if got is None:
+            why["no row"] += 1
+            continue
+        r = got[0]
+        over = max([hop(r, f) - tree.reach_between(centre(r), centre(f)) for f in fixed] or [0.0])
+        if any(md(xy, centre(f)) > tree.reach_between(xy, centre(f)) for f in fixed):
+            why["reach"] += 1
+        if near is None or over < near["exceeds_reach_um"]:
+            near = dict(site_um=[round(v, 2) for v in centre(r)], exceeds_reach_um=round(over, 2), moved_um=round(md(n.pos, centre(r)), 1))
+    return dict(id=n.id, flops=n.flops, want_um=[round(v, 1) for v in n.pos], part=placer.part_at(*n.pos)[0], reach_um=round(tree.reach_at(n.pos), 1),
+                spiral_sites=dict(why), neighbours=[dict(centre_um=[round(v, 1) for v in centre(f)], dist_um=round(md(n.pos, centre(f))),
+                                                        reach_um=round(tree.reach_between(n.pos, centre(f)), 1)) for f in fixed],
+                nearest_placeable=near)
+
+
+UNPLACED_DETAIL_OUT = None      # run(): path of unplaced_detail.json, written when legalise gives up
+
+
 def legalise(tree, placer_factory, cyc, A, log, frozen=None):
     """frozen (--keep-sites with --free-part): regions whose rect and flop sites are kept as they are.  They hold their
     sites in the placer and are fixed neighbours at their real rectangle; a frozen stage that needs more flops than its
@@ -965,7 +1021,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
     thawed = []
     for attempt in range(8):
         placer = placer_factory()
-        failed, region_seated = [], []
+        failed, region_seated, details = [], [], []
         for x in tree.order():
             n = tree.N[x]
             if x in frozen:
@@ -989,7 +1045,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
                 fixed.append([c.pos[0] - w / 2, c.pos[1] - h / 2, c.pos[0] + w / 2, c.pos[1] + h / 2])
             fixed += [list(tree.pins[q]) * 2 for q in n.parts]
             def within_reach(rect):
-                return all(hop(rect, f) <= tree.reach - 1e-6 for f in fixed)
+                return all(hop(rect, f) <= tree.reach_between(centre(rect), centre(f)) - 1e-6 for f in fixed)
 
             allow = within_reach if SITE_REACH_GUARD else None
             best = None
@@ -998,13 +1054,13 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
                 """the first clean site of `points` (else the first one): the reach, legality and occupancy tests"""
                 nonlocal best
                 for xy in points:
-                    if centre_test and any(md(xy, centre(r)) > tree.reach for r in fixed):
+                    if centre_test and any(md(xy, centre(r)) > tree.reach_between(xy, centre(r)) for r in fixed):
                         continue
                     got = placer.place(xy, n.flops, allow_rect=allow)
                     if got is None:
                         continue
                     r = got[0]
-                    if any(hop(r, f) > tree.reach - 1e-6 for f in fixed):
+                    if any(hop(r, f) > tree.reach_between(centre(r), centre(f)) - 1e-6 for f in fixed):
                         continue
                     dirty = 0
                     if n.parts:
@@ -1019,16 +1075,18 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
             seat(spiral(n.pos), True)
             if best is None and SITE_REGION_SEARCH:
                 # the lattice point may lie outside the region while the bay found from it lies inside: no centre test
-                seat(region_points(n.pos, fixed, tree.reach), False)
+                seat(region_points(n.pos, fixed, min([tree.reach] + [tree.reach_between(n.pos, centre(f)) for f in fixed])), False)
                 if best is not None:
                     region_seated.append(x)
             if best is None:
                 failed.append(x)
+                if len(failed) <= 25:
+                    details.append(unplaced_detail(tree, placer, n, fixed))
                 import os
                 if os.environ.get("OT_START_DEBUG") and len(failed) <= 25:
                     c = collections.Counter()
                     for xy in spiral(n.pos):
-                        if any(md(xy, centre(r)) > tree.reach for r in fixed):
+                        if any(md(xy, centre(r)) > tree.reach_between(xy, centre(r)) for r in fixed):
                             c["reach"] += 1
                             continue
                         got = placer.place(xy, n.flops, allow_rect=allow)
@@ -1058,6 +1116,7 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
             log[-1]["frozen"] = len(frozen)
         if failed:
             log[-1]["unplaced_ids"] = [tree.N[x].id for x in failed[:25]]
+            log[-1]["unplaced_detail"] = details
         if region_seated:
             log[-1]["region_seated"] = len(region_seated)
         if not failed and not bad and not grew:
@@ -1099,7 +1158,12 @@ def legalise(tree, placer_factory, cyc, A, log, frozen=None):
             tree.solve_geometry()
             for x in frozen:                        # the geometry sweep moves model points only: a frozen stage stays on its site
                 tree.N[x].pos = centre(tree.N[x].rect)
-    raise ResolveError(f"legal placement did not converge: {log[-1]}")
+    if UNPLACED_DETAIL_OUT is not None and log[-1].get("unplaced_detail"):
+        Path(UNPLACED_DETAIL_OUT).parent.mkdir(parents=True, exist_ok=True)
+        Path(UNPLACED_DETAIL_OUT).write_text(json.dumps(dict(schema="ot_start_unplaced/1", log=log[-1]), indent=1))
+    ids = log[-1].get("unplaced_ids")
+    raise ResolveError(f"legal placement did not converge: {({k: v for k, v in log[-1].items() if k != 'unplaced_detail'})}"
+                       + ("; position / blocker / nearest legal site per stage: unplaced_detail.json" if log[-1].get("unplaced_detail") else ""))
 
 
 def partial(tree, stages, placer_factory, cyc, A, log, free_parts, part_rects, free_stages=()):
@@ -1318,7 +1382,7 @@ def verify(tree, cyc, A, D):
     """independent walk: origins from final sites == A + D for every part; all START hops and flop counts"""
     order = tree.order()
     n = {order[0]: 0}
-    got, worst, dirty, die_min = {}, 0.0, [], 1e9
+    got, worst, dirty, die_min, over = {}, 0.0, [], 1e9, -1e9
     for x in order:
         u = tree.N[x]
         for k in u.kids:
@@ -1327,10 +1391,12 @@ def verify(tree, cyc, A, D):
             n[k] = n[x] + c.pad + 2 + e[cyc.main][0]
             die_min = min(die_min, min(v[1] for v in e.values()))
             worst = max(worst, hop(u.rect, c.rect))
+            over = max(over, hop(u.rect, c.rect) - tree.reach_between(centre(u.rect), centre(c.rect)))
         for q in u.parts:
             e = cyc.part_edge(centre(u.rect), q, q in u.neg, tap_of(u))
             got[q] = n[x] + 2 + e[cyc.main][0]
             worst = max(worst, hop(u.rect, list(tree.pins[q]) * 2))
+            over = max(over, hop(u.rect, list(tree.pins[q]) * 2) - tree.reach_between(centre(u.rect), tree.pins[q]))
             dist = min(v[1] for v in e.values())
             if len({v[0] for v in e.values()}) != 1 or dist < CLEAN_PS:
                 dirty.append(dict(part=q, stage=u.id, fall=cyc.part_fall[q],
@@ -1338,7 +1404,8 @@ def verify(tree, cyc, A, D):
     wrong = {q: got[q] - A[q] - D for q in got if got[q] - A[q] != D}
     return dict(parts=len(got), origin_errors=len(wrong), first_origin_errors=dict(list(wrong.items())[:5]),
                 max_start_hop_um=round(worst, 3), die_edge_min_sample_distance_ps=round(die_min, 1),
-                part_edges_not_clean=len(dirty), part_edges_not_clean_rows=dirty), n, got
+                part_edges_not_clean=len(dirty), part_edges_not_clean_rows=dirty,
+                **({"max_over_edge_reach_um": round(over, 3)} if tree.reach_regions else {})), n, got
 
 
 def bench_parts(side_parts, R):
@@ -1435,8 +1502,31 @@ def strap_agree_gate(side, raw_plan, top_path, waive):
                            f"differ between the sidecar and the bound top, e.g. {(r['instance_diffs'] or r['cycle_diffs'])[0]}")
     return rec
 
+def verification_failed(ver, reach):
+    """the final walk fails the run: an origin error, a START hop over the run's reach, or (with --reach-regions) an edge over the reach of its ends"""
+    return bool(ver["origin_errors"] or ver["max_start_hop_um"] > reach or ver.get("max_over_edge_reach_um", -1.0) > 1e-6)
+
+
+def load_reach_regions(path, reach):
+    """--reach-regions FILE: {"schema": "ot_start_reach_regions/1", "regions": [{"rect_um": [x0, y0, x1, y1], "reach_um": R}]}.  A START edge whose
+    either end lies in a rectangle is solved for the lowest reach of the rectangles holding its ends (else --reach / 405).  A region can only
+    lower the reach (0 < R <= the run's reach); an unknown schema, a malformed rectangle or a missing list is an error."""
+    if not path:
+        return []
+    doc = json.loads(Path(path).read_text())
+    if doc.get("schema") != "ot_start_reach_regions/1" or not isinstance(doc.get("regions"), list):
+        raise ResolveError(f"--reach-regions {path}: schema must be ot_start_reach_regions/1 with a regions list")
+    out = []
+    for i, g in enumerate(doc["regions"]):
+        r, v = g.get("rect_um"), g.get("reach_um")
+        if not (isinstance(r, list) and len(r) == 4 and r[0] < r[2] and r[1] < r[3]) or not isinstance(v, (int, float)) or not (0 < v <= reach):
+            raise ResolveError(f"--reach-regions {path}: region {i} needs rect_um [x0, y0, x1, y1] (x0 < x1, y0 < y1) and 0 < reach_um <= {reach}")
+        out.append((float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(v)))
+    return out
+
+
 def run(a):
-    global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH
+    global SITE_REACH_GUARD, SITE_RELAYS, SITE_REGION_SEARCH, UNPLACED_DETAIL_OUT
     SITE_REACH_GUARD, SITE_RELAYS = bool(getattr(a, "site_reach_guard", False)), bool(getattr(a, "site_relays", False))
     SITE_REGION_SEARCH = bool(getattr(a, "site_region_search", False))
     G.set_model(getattr(a, "cell_model", None) or G.model())
@@ -1540,10 +1630,12 @@ def run(a):
         if kept_model != G.model():
             raise ResolveError(f"--keep-sites: {a.keep_sites} was solved with cell model '{kept_model}' but this run uses '{G.model()}'; its rectangles "
                                f"cannot be stamped '{G.model()}': re-run with --cell-model {kept_model}, or solve without --keep-sites")
-    reach = float(getattr(a, "reach", None) or REACH)
+    reach = REACH if getattr(a, "reach", None) is None else float(a.reach)      # 0 is an error below, never the default
     if not (0 < reach <= REACH):
         raise ResolveError(f"--reach {reach}: must be in (0, {REACH}] (the registered reach of the die; a larger value would relax it)")
     tree = Tree(stages, pins, ex, reach=reach)
+    tree.reach_regions = load_reach_regions(getattr(a, "reach_regions", None), reach)
+    UNPLACED_DETAIL_OUT = str(Path(a.out) / "unplaced_detail.json")
     tree.reset_nets = reset_nets
     tree.site_ok = placer().site_ok
     free_parts = sorted(set(getattr(a, "free_part", None) or []))
@@ -1571,7 +1663,7 @@ def run(a):
             pl.take(f)
     rrows = reset_feed(tree, pl)
     ver, n, got = verify(tree, cyc, A, D)
-    if ver["origin_errors"] or ver["max_start_hop_um"] > reach:
+    if verification_failed(ver, reach):
         raise ResolveError(f"verification failed: {ver}")
     if ring_mode:
         broken = ring_verify(side, got)
@@ -1646,6 +1738,8 @@ def run(a):
                       "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
         stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
         log=log)
+    if tree.reach_regions:
+        rep["reach_regions"] = dict(n=len(tree.reach_regions), min_reach_um=min(g[4] for g in tree.reach_regions), reach_um=reach)
     (out / "report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps({k: v for k, v in rep.items() if k not in ("log", "reset_relay_rows", "verify", "data_window_recheck",
                                                                    "stages_by_block_type", "flops_by_block_type")}, indent=1))
@@ -1695,7 +1789,10 @@ def main(argv=None):
     r.add_argument("--site-relays", action="store_true", help="legalise: a stage that stays unplaced after the first attempt is uncoupled from its farthest neighbour with a relay stage (default off)")
     r.add_argument("--site-region-search", action="store_true", help="legalise: a stage the 90 um spiral could not seat is tried on every lattice point of its reach region, nearest first, with the same site tests (default off)")
     r.add_argument("--reach", type=float, default=None, metavar="UM", help="START hop reach the tree is solved for (default and ceiling %g, the registered reach). A lower value (the "
-                   "generator reach 300 less a margin) solves START edges that need no relay in reach_relay_plan, at the price of more stages" % REACH)
+                   "generator reach 300 less a margin) solves START edges that need no relay in reach_relay_plan, at the price of more stages. Reset relays "
+                   "(reset_feed) are still planned for the registered reach: the reset path has its own budget" % REACH)
+    r.add_argument("--reach-regions", metavar="FILE", help="ot_start_reach_regions/1: rectangles with a lower reach; a START edge with either end in one is solved for the "
+                   "lowest reach of the rectangles holding its ends (else --reach / 405). Only lowers the reach; positions, not stage ids, so it is stable across runs")
     r.add_argument("--out", required=True)
     return run(ap.parse_args(argv))
 

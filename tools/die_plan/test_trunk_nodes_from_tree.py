@@ -73,7 +73,11 @@ def test_cli_writes_the_file_and_refuses_with_rc_2(tmp_path, capsys):
     (tmp_path / "leg_spans.json").write_text(json.dumps(SPANS))
     args = ["--tree", str(tmp_path / "tree.json"), "--ctree", str(tmp_path / "ctree.v"), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / "o.json"),
             "--leg-spans", str(tmp_path / "leg_spans.json")]
-    assert T.main(args) == 0 and json.loads((tmp_path / "o.json").read_text())["schema"] == T.SCHEMA
+    assert T.main(args) == 0
+    out = json.loads((tmp_path / "o.json").read_text())
+    assert out["schema"] == T.SCHEMA
+    for k, n in (("plan_sha256", "plan.json"), ("tree_sha256", "tree.json"), ("ctree_sha256", "ctree.v"), ("leg_spans_sha256", "leg_spans.json")):
+        assert out[k] == T.sha256_file(tmp_path / n) and len(out[k]) == 64
     (tmp_path / "ctree.v").write_text(CTREE.replace("assign t_q__clk_t1 = n1;", ""))
     assert T.main(args) == 2 and "REFUSED" in capsys.readouterr().err
 
@@ -109,4 +113,12 @@ def test_leaf_cells_and_rules_come_from_the_taps_and_the_kit_meta():
     assert d["leaf_rules"] == dict(max_sinks=2, span_um=300.0, tap_load_ff=3.0, max_load_ff=6.0)
     del t["meta"]["tap_load_ff"]
     with pytest.raises(T.TrunkError, match="tap_load_ff"):
+        T.build(t, CTREE, plan())
+
+
+def test_a_tap_without_a_driver_is_refused():
+    t = tree()
+    t["meta"]["site_legal"]["detoured_legs"] = 0
+    del t["taps"][1]["driver"]
+    with pytest.raises(T.TrunkError, match="names no driver"):
         T.build(t, CTREE, plan())

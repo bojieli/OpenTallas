@@ -38,6 +38,7 @@ Plan step (opt-in, guarded): nothing else in the plan changes.
 """
 import argparse
 import copy
+import hashlib
 from functools import cache
 import json
 import math
@@ -218,6 +219,15 @@ class LeafPool:
     def release(self, c, old_bbox):
         self.added[c["cell"]] -= 1
         c["bbox_um"][:] = old_bbox
+
+
+def check_trunks_binding(doc, plan_sha256):
+    """the trunk file must be made for THIS plan: plan_sha256 (sha256 of the plan file bytes) present and equal, else it is stale or unbound"""
+    got = doc.get("plan_sha256")
+    if not got:
+        raise RelayError("trunks: the file carries no plan_sha256 (unbound to a plan): regenerate it with trunk_nodes_from_tree.py")
+    if got != plan_sha256:
+        raise RelayError(f"trunks: STALE: the file was made for plan sha256 {got[:12]}, this plan is {plan_sha256[:12]}: regenerate it")
 
 
 def by_region(segs, meta):
@@ -743,6 +753,8 @@ def plan(raw, side, skip_unplaced=False, trunks_doc=None, reset=True, leaf_limit
                                   rejected_examples=sorted(rejected)[:10],
                                   max_relay_segment_um=max([max(r["hops_um"]) for r in srows] or [0]),
                                   **_site_stats(pv))
+        # a relay hung on a leaf cell takes over that leaf's clock: the START windows are not the ones that were proved
+        rep["built_clock"]["proof_required"] = ["start_windows"] if rep["built_clock"]["relays_on_leaf_cells"] else []
     return raw, side, rep
 
 
@@ -781,9 +793,11 @@ def main(argv=None):
         G.set_model(a.cell_model)
     lim = False if a.no_leaf_cells else dict(max_sinks=a.leaf_max_sinks, max_load_ff=a.leaf_max_load_ff)
     try:
+        trunks_doc = json.loads(Path(a.trunks).read_text()) if a.trunks else None
+        if trunks_doc is not None:
+            check_trunks_binding(trunks_doc, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
         raw, side, rep = plan(json.loads(Path(a.plan).read_text()), json.loads(Path(a.sidecar).read_text()),
-                              a.skip_unplaced_monitor,
-                              json.loads(Path(a.trunks).read_text()) if a.trunks else None, not a.no_reset_relays,
+                              a.skip_unplaced_monitor, trunks_doc, not a.no_reset_relays,
                               leaf_limits=lim, list_unplaced=a.list_unplaced)
     except Unplaced as ex:
         Path(a.report).write_text(json.dumps(dict(schema="opentallas.reach_relay_plan.v1", status="UNPLACED", start=dict(
@@ -805,6 +819,10 @@ def main(argv=None):
     rs = "" if r is None else (f"; reset {r['hops']} hops +{r['relays']} die relays (long hops {r['before']['long_hops']} -> "
                                f"{r['after']['long_hops']}, max release {r['before']['max_release']} -> "
                                f"{r['after']['max_release']}, over_hard {len(r['over_hard'])})")
+    bc = rep.get("built_clock") or {}
+    if bc.get("proof_required"):
+        print(f"reach_relay_plan: PROOF REQUIRED: {bc['relays_on_leaf_cells']} relays hang on {bc['leaf_cells_used']} existing leaf cells and take over their clock: "
+              f"prove the START windows again on this result (fixed last step)", file=sys.stderr)
     print(f"reach_relay_plan: START {st}; monitor {rep['monitor']['bundles']} bundles +{rep['monitor']['relays']} relays, "
           f"{len(rep['monitor']['unplaced'])} unplaced {[u['bundle'] for u in rep['monitor']['unplaced']]}{rs}")
     return 1 if s["provider_check"]["n_errors"] or (r and (r["after"]["long_hops"] or r["after"]["unreachable"])) else 0

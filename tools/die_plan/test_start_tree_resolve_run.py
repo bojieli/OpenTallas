@@ -307,6 +307,19 @@ def test_reach_flag_reaches_the_tree_and_the_verification_and_cannot_relax(env, 
     env()
     env(reach=295.0, out=str(env.tmp / 'o2'))
     assert seen == [R.REACH, 295.0]
-    for bad in (406.0, -1.0):
+    for bad in (406.0, -1.0, 0.0):
         with pytest.raises(R.ResolveError, match='--reach'):
             env(reach=bad, out=str(env.tmp / 'o3'))
+
+
+def test_the_verification_uses_the_given_reach(env, monkeypatch):
+    orig = R.verify
+
+    def seen(*a, **k):
+        ver, n, got = orig(*a, **k)
+        return dict(ver, max_start_hop_um=300.5), n, got            # a final walk that finds a 300.5 um hop
+    monkeypatch.setattr(R, 'verify', seen)
+    rc, rep, doc = env(reach=405.0, out=str(env.tmp / 'o_405'))        # within 405: passes
+    assert rc == 0
+    with pytest.raises(R.ResolveError, match='verification failed'):
+        env(reach=300.0, out=str(env.tmp / 'o_300'))                   # over 300: the run fails (it was `> REACH`, the registered 405, before)
