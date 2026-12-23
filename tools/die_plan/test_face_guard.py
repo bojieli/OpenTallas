@@ -1789,3 +1789,67 @@ def test_empty_wrapped_data_requires_portless_type(rows):
     net = "module top(clk);\n  input clk;\nendmodule\n"
     assert face_guard.guard(net, pins={"pins": rows})["verdict"] == "PASS"
     assert face_guard.guard(NET_OK, pins=rows)["verdict"] == "PASS"
+
+
+# ---- post-CTS clock-buffer collapse (CLKBUF-1223): clock-only, non-inverting buffer trees are not logic -------------
+def _cts(net, extra=""):
+    """slot flops sf0/sf1 on a clknet buffer, sf2/sf3 on a second-level buffer behind it (post-CTS shape)."""
+    for k, n in ((0, "ca"), (1, "ca"), (2, "cb"), (3, "cb")):
+        net = net.replace(f"sf{k} (.CLK(fclk)", f"sf{k} (.CLK({n})")
+    return net.replace("endmodule", f"BUFx4{_X} clknet_a (.A(fclk), .Y(ca));\nBUFx4{_X} clknet_r (.A(fclk), .Y(cr));\n"
+                       f"BUFx4{_X} clknet_b (.A(cr), .Y(cb));\n{extra}endmodule")
+
+
+def _base():
+    return _mux_mod(_mux_tc() + _mux_slots4())
+
+
+def test_cts_collapse_repairs_land_slot():
+    net = _cts(_base())
+    off = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4, collapse_clock_tree=False)
+    assert off["verdict"] == "FAIL" and "land_slot" in off["fail_counts"], off["fail_counts"]
+    on = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4)
+    assert on["verdict"] == "PASS" and on["clock_buffers_collapsed"] == 3, (on["fails"], on["clock_buffers_collapsed"])
+
+
+def test_cts_collapse_positive_control_shared_load_still_fails():
+    # a real defect: the landing bit d also loads a second flop D (no longer one slot flop per bit) -> FAIL on both forms
+    extra = f"DFFHQNx1{_X} leak (.CLK(ca), .D(d), .QN(leakn));\n"
+    for net in (_base().replace("endmodule", extra.replace("ca", "fclk") + "endmodule"), _cts(_base(), extra)):
+        r = _g(net)
+        assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], (r["fail_counts"], r["fails"])
+
+
+def test_cts_collapse_positive_control_face_flop_shared_q():
+    # plain face register: a second load on the face flop Q is the 'shared' class with or without a CTS buffer on clk
+    pins = [dict(bus="a", bit=0), dict(bus="a", bit=1), dict(bus="o", bit=0), dict(bus="o", bit=1)]
+    cts = NET_OK.replace("module top(clk,", "module top(clk,").replace("(.CLK(clk)", "(.CLK(ck_b)").replace(
+        "endmodule", f"BUFx4{_X} clknet_0 (.A(clk), .Y(ck_b));\nendmodule")
+    assert face_guard.guard(cts, pins=pins)["verdict"] == "PASS"
+    for net in (NET_OK, cts):
+        for src in ("a[0]", "_0_"):      # input face bit loaded twice / output relay Q loaded besides its port
+            bad = net.replace("endmodule", f"DFFHQNx1_ASAP7_75t_R sh (.CLK(clk), .D({src}), .QN(shy));\nendmodule")
+            r = face_guard.guard(bad, pins=pins)
+            assert r["verdict"] == "FAIL" and "shared" in r["fail_counts"], (src, r["fail_counts"], r["fails"])
+
+
+@pytest.mark.parametrize("name", ["buf_to_port", "inverter", "data_load", "driven_twice"])
+def test_cts_collapse_mutants_not_collapsed(name):
+    # each mutation breaks one qualifier of the collapse; the buffer must stay, so the netlist keeps failing
+    net = _cts(_base())
+    if name == "buf_to_port":
+        net = net.replace("module top(fclk, d", "module top(fclk, d, ca").replace(" input d;", " input d; output ca;")
+    elif name == "inverter":
+        net = net.replace(f"BUFx4{_X} clknet_a", f"INVx3{_X} clknet_a")
+    elif name == "data_load":
+        net = net.replace("endmodule", f"AND2x2{_X} dl (.A(ca), .B(d), .Y(dlo));\nendmodule")
+    else:
+        net = net.replace("endmodule", f"BUFx4{_X} clknet_a2 (.A(fclk), .Y(ca));\nendmodule")
+    r = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4)
+    assert r["clock_buffers_collapsed"] == 2 and r["verdict"] == "FAIL", (name, r["clock_buffers_collapsed"], r["fail_counts"])
+
+
+def test_cts_collapse_unloaded_buffer_kept():
+    net = _cts(_base(), f"BUFx4{_X} clknet_dead (.A(fclk), .Y(cdead));\n")
+    r = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4)
+    assert r["clock_buffers_collapsed"] == 3, r["clock_buffers_collapsed"]
