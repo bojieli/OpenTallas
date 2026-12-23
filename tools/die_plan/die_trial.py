@@ -516,7 +516,13 @@ def _abs_cache_put(kind, key, files):
         (tmp / n).write_bytes(b if isinstance(b, bytes) else b.encode())
     (tmp / "DONE").write_text("1")
     shutil.rmtree(d, ignore_errors=True)
-    tmp.rename(d)
+    try:
+        tmp.rename(d)
+    except OSError:                       # two writers of one key: the other one finished first; the entry is a pure function of its key
+        if (d / "DONE").exists():
+            shutil.rmtree(tmp, ignore_errors=True)
+            return
+        raise
 
 
 def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, landing_infra=False, reset_infra=False,
@@ -7624,10 +7630,13 @@ def _bay_key(raw_txt, mod, bays, cell_at, map_path, cellmap_path, bm_path, merge
     """cache key of one type's bay stage: every input by CONTENT.  `columns` (clock_bay_openings.Columns or None) enters as the
     columns it gives at each bay (its repr carries an object address and would never hit), `halo` is the halo table the stage
     runs with (None = off): kits with and without --bay-halo never share an entry"""
+    import clock_bay_openings as BO
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest() if p else None
     cols = None if columns is None else [[list(c) for c in columns(x, y)] for x, y in sorted(bays)]
+    # BO.OPEN_MARGIN_NM (env OT_BAY_OPEN_MARGIN_NM, read at import) shapes the openings: a margin of 0 and of 500 must never share an entry
     return _abs_key("bay", hashlib.sha256(raw_txt.encode()).hexdigest(), mod, sorted(bays), sorted(cell_at),
-                    sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()))
+                    sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()),
+                    BO.OPEN_MARGIN_NM)
 
 
 def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns, halo):

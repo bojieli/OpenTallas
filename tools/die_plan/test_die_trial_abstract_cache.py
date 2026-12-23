@@ -302,3 +302,39 @@ def test_bay_worker_loads_the_layers_the_block_metal_map_carries():
     import inspect
     src = inspect.getsource(DT._bay_one)
     assert "BM.map_layers(d_)" in src and "BM.LAYERS" not in src
+
+
+def test_bay_key_misses_for_the_open_margin_the_die_cell_map_and_the_die_cells(tmp_path, monkeypatch):
+    m, mp, bays = _setup(tmp_path)
+    cols = _O.Columns(m, {"M5": []})
+    base = DT._bay_key(_LEF, "t_mod", bays, [(1, 2)], str(mp), None, None, 20000, cols, None)
+    monkeypatch.setattr(_O, "OPEN_MARGIN_NM", 500)                       # OT_BAY_OPEN_MARGIN_NM shapes the openings
+    assert DT._bay_key(_LEF, "t_mod", bays, [(1, 2)], str(mp), None, None, 20000, cols, None) != base
+    monkeypatch.undo()
+    assert DT._bay_key(_LEF, "t_mod", bays, [(1, 2)], str(mp), None, None, 20000, cols, None) == base
+    cm = tmp_path / "cellmap.json"; cm.write_text("cells-1")
+    k1 = DT._bay_key(_LEF, "t_mod", bays, [(1, 2)], str(mp), str(cm), None, 20000, cols, None)
+    assert k1 != base                                                    # the die-cell map is an input (None vs a file)
+    cm.write_text("cells-2")
+    assert DT._bay_key(_LEF, "t_mod", bays, [(1, 2)], str(mp), str(cm), None, 20000, cols, None) != k1       # and by its bytes
+    assert DT._bay_key(_LEF, "t_mod", bays, [(1, 3)], str(mp), None, None, 20000, cols, None) != base        # the die cells
+    assert DT._bay_key(_LEF, "t_mod", bays, [], str(mp), None, None, 20000, cols, None) != base
+
+
+def test_cache_put_when_another_writer_finished_the_same_key_is_not_an_error(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.setattr(DT, "ABS_CACHE", str(tmp_path))
+    real, calls = shutil.rmtree, []
+
+    def rm(p, *a, **k):
+        real(p, *a, **k)
+        calls.append(str(p))
+        if len(calls) == 2:                                              # the second call removes the (absent) final dir: the other writer lands now
+            d = tmp_path / "view" / "k"
+            d.mkdir(parents=True)
+            (d / "final.lef").write_text("OTHER")
+            (d / "DONE").write_text("1")
+    monkeypatch.setattr(shutil, "rmtree", rm)
+    DT._abs_cache_put("view", "k", {"final.lef": "MINE"})
+    assert DT._abs_cache_get("view", "k") == {"final.lef": b"OTHER"}
+    assert not [p for p in (tmp_path / "view").iterdir() if p.name.startswith(".")]      # no tmp left behind
