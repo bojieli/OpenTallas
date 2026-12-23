@@ -110501,3 +110501,5 @@ intel3: ok
   Asked S81-DSDV-DEAD to put armb_t3B/t4B/t5B on epyc13 or epyc7 and no new large writers on epyc8/epyc14.
 - OPS-LANE 11:04 PST trend: intel3 scratch2 123541 MB.
 - 2026-12-23 11:04 PST DIED [SIGN-QC-QFD] ot-run oth-ubuntu-4110567-1798052325 on civil-redfish: rc=1 after 351 s, ended 19:04:29, log /srv/opentallas-scratch2/claude/SIGN-QC-QFD/rawnest/gds/ot2.out, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-QC-QFD/rawnest/gds --mem 30 --threads 2 -- bash /srv/opentallas-scratch2/claude/SI | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc10 0.0 %
+- 2026-12-23 11:04 PST epyc8 scratch2 free 38 GB (state ok -> low; low <40, roomy >=150)
+- 2026-12-23 11:04 PST 19:05Z status: 4 trimmed dbs built (AP drop accepted by COORD): cl8f84514c->5362f9638f7f, clf110fab2->17c9dd12fb22, cl8537f156->5697ba96490a, cl95cd1d0c->c0c3f6b5222b. RUNNING on epyc9 since 18:45Z (drc_truth) and 18:47Z (route_bind) for the first two. QUEUED on epyc7 since 19:04Z: drc_truth+route_bind for cl8537f156, cl95cd1d0c; pin_wire_scan for first two; sign-off kits being prepared by a helper.
