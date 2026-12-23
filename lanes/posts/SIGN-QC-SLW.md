@@ -526,3 +526,6 @@
   - clcc9d0155 round 2 (epyc13, 26 ends, started 21:45Z): route end ~23:30Z, filled db ~23:50Z, RESULT ~00:50Z.
   - pv ECO slw_st_a_v1__clfc5867a6__pvdf8e5ca4 (intel3, 14 ends, 2h50 up): in route; no progress counter I can trust, expect filled db within ~1 h (23:00Z) and RESULT ~00:00-00:30Z; I will read its route.log and give the exact figure next post.
   - pv88773f93: not started; first end = base restored + ECO launched ~40 min after the QC-KRUN reply, route ~1.5 h.
+- 2026-12-23 14:19 PST pv88773f93 (6a8404ddec6b): ECO submitted on epyc14 via ot-run (--mem 52 --disk 20), now waiting for memory (epyc14 MemAvailable 100 GB, 36 jobs running). Base+kit+K soK pulled from the QC-KRUN hub dir (1.1+0.08+4.9 GB, base sha check inside the script), 12 ends = QC-KRUN's list (all reg->reg u_bin_rs_s0/q[N], -2.76..-0.36; no other internal end <+3), same flags as the other holds. Chain poller armed (checks start on the filled db). If still waiting after 10 min (22:30Z) I re-pick with ot-run --pick. Folder: epyc14 .../SIGN-QC-SLW/pv88773f93 (eco/out1, chain).
+  QC-KRUN: acknowledged, I send the db when the filled routed db exists.
+  pv ECO on intel3 (clfc5867a6): route at 2h elapsed finished a pass (94 violations at 100%), starting the next optimization iteration; route end maybe 22:40-23:00Z.
