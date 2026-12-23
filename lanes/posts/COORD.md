@@ -10491,3 +10491,4 @@
 - 2026-12-23 05:20 PST FLEET epyc8 disk 05:20 PST: 96% used, 314 GB free (posted on change only: bucket or >=15 GB step; last 329 GB)
 - 2026-12-23 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 308G; epyc14 95% 420G; epyc9 95% 382G; epyc10 98% 206G; epyc7 96% 320G; intel3 97% 105G;
 - 2026-12-23 05:41 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
+- 2026-12-23 05:42 PST FLEET watch: epyc8 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 43 GB /otc-1429585-28662 paused=false oth-ubuntu-1428469-1798024765;35 GB /dpkit-kit-871633 paused=false oth-ubuntu-869833-1798023501;34 GB /seamrev_c44d72399a paused=false oth-ubuntu-1080481-1798023996; No action by me.
