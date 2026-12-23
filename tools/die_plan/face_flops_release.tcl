@@ -109,7 +109,14 @@ if {[file exists $ff_f]} {
 # overlap again).  Frozen cells keep their master.  No file = nothing changes.
 proc ot_firm_size_restore {blk} {
  set f $::env(RESULTS_DIR)/ot_firm_size_lock.txt
- if {![file exists $f]} return
+ if {![file exists $f]} {
+  # TOOLFIX 12-23: a kit that asked for the freeze (config.mk exports OT_FIRM_RESIZE_FREEZE = 1) and has no lock file would run repair_design
+  # with every FIRM cell free to grow, silently (KV-WIDE sys_c).  Refuse; a kit without the freeze keeps "no file = nothing changes".
+  if {[info exists ::env(OT_FIRM_RESIZE_FREEZE)] && $::env(OT_FIRM_RESIZE_FREEZE) eq "1" && (![info exists ::env(OT_FIRM_RESIZE_RISK)] || $::env(OT_FIRM_RESIZE_RISK) ne "0")} {
+   error "OT_FIRM_SIZE_LOCK: OT_FIRM_RESIZE_FREEZE=1 but $f is missing (the 3_3 guard in face_flops.tcl did not run or wrote elsewhere); refusing to resize FIRM cells unprotected. Set OT_FIRM_RESIZE_FREEZE=0 to run without the lock."
+  }
+  return
+ }
  set db [ord::get_db]
  set n 0; set same 0; set miss 0
  set fh [open $f r]; set data [read $fh]; close $fh
