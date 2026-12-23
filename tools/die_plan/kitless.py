@@ -319,6 +319,16 @@ def stated_insertion_bound(rec, sdc_text=None, notes=None, src=None):
     return (None if tt is None else float(tt)), (None if ff is None else float(ff)), tol
 
 
+def record_signoff_flags(rec):
+    """SIGN-HEAD 12-23 (lep_pair control 3, SIGN-S81 idx): a record signed on the declared FF insertion (policy.ff_vclk bound-ff) must be re-signed with the same
+    FF reference; the auto mode picks the measured pin-flop mean (idx 562.34 vs the record's 592.8) and the std minima differ.  -> {} or
+    {ff_vclk: bound-ff, ff_bound_ps}.  The TT reference of such a record (tt_vclk rebind) is not a signoff.py flag and is not carried."""
+    pol = rec.get("policy") or {}
+    if pol.get("ff_vclk") == "bound-ff" and pol.get("ff_vclk_bound_ps") is not None:
+        return {"ff_vclk": "bound-ff", "ff_bound_ps": float(pol["ff_vclk_bound_ps"])}
+    return {}
+
+
 def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     tt = (rec["corners"].get("tt") or {})
@@ -508,6 +518,10 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         if st:
             lint["straps"] = st
         (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
+        flags = record_signoff_flags(rec)
+        if flags:
+            (out / "signoff_flags.json").write_text(json.dumps(flags, indent=1) + "\n")
+            bnotes.append("signoff_flags.json: the record's FF reference mode %s %g ps (a control without it picks pin_flop_mean and differs in the std minima)" % (flags["ff_vclk"], flags["ff_bound_ps"]))
         src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports" + (", straps %s" % st if st else "") + ")" + \
             ("; " + "; ".join(bnotes) if bnotes else "")
     libs = lib_names(rec)
