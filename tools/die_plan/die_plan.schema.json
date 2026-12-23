@@ -8210,6 +8210,12 @@
        "off"
       ]
      },
+     "repair_mode": {
+      "enum": [
+       "none",
+       "stage1"
+      ]
+     },
      "leaf_params": {
       "type": "array",
       "minItems": 1,
