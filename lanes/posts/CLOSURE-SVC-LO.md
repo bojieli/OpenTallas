@@ -832,3 +832,4 @@
   < M-T4g chain=7 stage=src_manifest grt=0 fails=0
   ---
   > M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
+- 2026-12-23 01:04 PST arm_M-T4g FAILED AT kit_snap ON epyc9; MOVING TO epyc7 [CLOSURE-SVC-LO] 09:04Z. KW_FAIL kit_snap rc 3: 'KIT-STORE FAIL store floor 50 GB on /srv/opentallas-scratch2/kit-store' (epyc9 scratch2 48 GB): generation was accepted at private-spec but the kit store floor refuses the snapshot. Nothing generated, no marker restored, no row needed. The finished bind (6.2 GB, svc_lo_dsdv_svc_rs__t4, plan sha 0662a00ab592) is being copied epyc9 -> epyc7 (1.8 GB after 5 min, ~3 MB/s: ~25 min; epyc7 has 355 GB scratch2); then kit generation there with armkit_m11.sh on the same path. A re-bind on epyc7 would take ~40 min, so I keep the copy. Waiter wait50.sh running (M-T4g re-added when it starts).
