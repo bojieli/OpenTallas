@@ -54,3 +54,14 @@ def test_the_first_copy_on_a_host_is_plain_archive_and_host_sync_uses_rsync_mode
     assert ots.rsync_mode(None) == ["-a"] and ots.rsync_mode("abc123abc123") == ["-rlpgoD", "--checksum"]
     src = (HERE / "ot-tools-sync").read_text()
     assert 'args = ["rsync", *rsync_mode(prev), "--relative"' in src
+
+
+def test_snapshots_are_made_read_only_after_the_copy_and_an_existing_snapshot_is_never_modified_in_place():
+    src = (HERE / "ot-tools-sync").read_text()
+    assert "chmod -R a-w {D}/.{name}.partial/* && mv -T {D}/.{name}.partial {D}/{name}" in src          # read-only for everyone, then the rename
+    assert "test -e {D}/{name} && echo EXISTS" in src and '"EXISTS" in r.stdout' in src                  # a dir without a manifest: refused
+    assert "never modified in place" in src and "FOR rt SNAPSHOTS ONLY" in rsync_doc()
+
+
+def rsync_doc():
+    return ots.rsync_mode.__doc__
