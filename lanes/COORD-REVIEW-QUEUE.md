@@ -99867,3 +99867,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:00 PST FLEET epyc14 scratch2 free 96 GB (< 150): fleet floor alarm
 - 2026-12-22 18:00 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 18:00 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-22 18:00 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/b5_t1_gen3/gen/svc_hi_dsdv_svc_rs__t1/smell_review/3_5_place_dp-1222-1800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
