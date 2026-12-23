@@ -111750,3 +111750,4 @@ intel3: ok
 - OPS-LANE 12:50 PST trend: intel3 scratch2 82066 MB.
 - 2026-12-23 12:50 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
 - 2026-12-23 12:50 PST ALERT guard archived_dbs.txt push to epyc7: not installed: archived_dbs.txt.new is not this run's list (epoch 1798058833) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 12:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 83 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
