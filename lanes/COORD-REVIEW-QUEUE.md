@@ -103608,3 +103608,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-23 01:25 PST COUNT-AUDIT: correction: the Q3 list file is lanes/evidence/COUNT-AUDIT/NOSDC-144-1223.tsv (not a /tmp file).
+- OPS-LANE 01:25 PST trend: intel3 scratch2 58692 MB.
