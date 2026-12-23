@@ -21,6 +21,8 @@ import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import socket
 import subprocess
 import sys
@@ -849,6 +851,13 @@ def apply_moves(block, moves):
 
 
 RECEIPT = 'routed.odb.zst.json'
+HOST_ZSTD = '/hz'           # host_merge mounts the host's zstd and its libraries here: the ORFS image has no zstd
+
+
+def zstd_cmd():
+    """argv prefix of zstd: $OT_ZSTD (a command line, set by host_merge inside the container) or `zstd`"""
+    return shlex.split(os.environ.get('OT_ZSTD') or 'zstd')
+
 
 
 def _sha256(p):
@@ -892,11 +901,11 @@ def compress_tile(d):
     if z.exists():
         raise SystemExit(f'compress_tile: {z} exists; remove it first')
     odb_sha = _sha256(p)
-    r = subprocess.run(['zstd', '-3', '-q', '-o', str(z), str(p)], capture_output=True, text=True)
+    r = subprocess.run(zstd_cmd() + ['-3', '-q', '-o', str(z), str(p)], capture_output=True, text=True)
     if r.returncode:
         z.unlink(missing_ok=True)
         raise SystemExit(f'compress_tile: zstd failed rc {r.returncode}: {r.stderr.strip()[:300]}')
-    back = subprocess.run(['zstd', '-d', '-q', '-c', str(z)], stdout=subprocess.PIPE)
+    back = subprocess.run(zstd_cmd() + ['-d', '-q', '-c', str(z)], stdout=subprocess.PIPE)
     if back.returncode or hashlib.sha256(back.stdout).hexdigest() != odb_sha:
         z.unlink(missing_ok=True)
         raise SystemExit(f'compress_tile: {z} does not decompress to {p}')
@@ -947,7 +956,7 @@ def routed_odb(out, name):
     os.close(fd)
     tmp = Path(tmp)
     try:
-        r = subprocess.run(['zstd', '-d', '-q', '-f', '-o', str(tmp), str(comp)], capture_output=True, text=True)
+        r = subprocess.run(zstd_cmd() + ['-d', '-q', '-f', '-o', str(tmp), str(comp)], capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f'merge: tile {name}: zstd -d {comp} failed rc {r.returncode}: {r.stderr.strip()[:300]}')
         if _sha256(tmp) != _receipt(d)['odb_sha256']:
@@ -1390,9 +1399,13 @@ def host_merge(a):
     run = json.loads((out / 'run.json').read_text())
     pin_image(a, run.get('image_content'))
     ck = Path(run['ckpt'])
-    cmd = docker(a, tag(out) + '_merge', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
-                 'cd /work && openroad -python -exit /work/tiles.py > /work/merge.log 2>&1', a.mem, a.threads,
-                 ('DRD_MERGE=/work',))
+    vols, env = [f'{out}:/work', f'{ck.parent}:/ck:ro'], ['DRD_MERGE=/work']
+    zs = shutil.which('zstd')
+    if zs and any(out.glob('t*/routed.odb.zst')):          # the image has no zstd: the host's binary runs on the host's loader and libraries
+        vols += [f'{os.path.realpath(zs)}:{HOST_ZSTD}/zstd:ro', f'/lib/x86_64-linux-gnu:{HOST_ZSTD}/lib:ro']
+        env.append(f"'OT_ZSTD={HOST_ZSTD}/lib/ld-linux-x86-64.so.2 --library-path {HOST_ZSTD}/lib {HOST_ZSTD}/zstd'")
+    cmd = docker(a, tag(out) + '_merge', vols,
+                 'cd /work && openroad -python -exit /work/tiles.py > /work/merge.log 2>&1', a.mem, a.threads, tuple(env))
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
