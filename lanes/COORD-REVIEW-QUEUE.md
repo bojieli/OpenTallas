@@ -99778,3 +99778,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:30 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
 - 2026-12-22 17:30 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 98 containers {'DRT-BOX-STALL': 2, 'NO-PROGRESS': 1, 'GRT-LABEL': 1, 'YOUNG': 56, 'NO-DATA': 27, 'KEEP': 7, 'PROGRESS': 4}; full table lanes/NOPROG-TABLE.md; flagged: intel3 kvhubc-hold-hubc-pt-i3 bind [NO-PROGRESS: no new non-iteration log line for 6.8 h (cpu idle: hung)] REPORT-ONLY: lane-own kit (K; intel3 dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 4613 at round 10 > 1000] 
+- OPS-LANE 17:30 PST trend: epyc10 scratch2 152190 MB (floor 50 GB), epyc14 scratch2 105550 MB (floor 150 GB).
