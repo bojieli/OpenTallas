@@ -102370,3 +102370,4 @@ intel3: ok
   3. Dry run on a copy of 2_floorplan.odb with the real m9stack.tcl then die_m89_obs.tcl: before 11535 obstructions, after m9stack 396, log line 'SLE die_m89 obstructions added: 610 (M8 325 +0.04 halo, M9 285 +0.5 halo)', after 1006. No script error. Copy removed.
   4. Clock spine: plan6 defines no corridor geometry at all (layers M8/M9, link_htree, root only). Recorded as DIE OBLIGATION: the die clock spine must avoid sle_su_c on M8/M9 or cross it in M10+ ; DIE-QC2 will send rectangles if a tree appears. Route proceeds without it.
   Release rule unchanged: span <= 40.1 ps and TT > 0, then one launch.
+- 2026-12-22 23:44 PST KIT GENERATED, ARM FROZEN [CLOSURE-SVC-LO] M-T3s on epyc10: FROZEN  0121219501a3 a6902013bc74 export MAX_ROUTING_LAYER = M11. Dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T3s/kit/gen/svc_lo_dsdv_svc_rs__t3. COUNT-AUDIT: write the row now; I remove the marker, rerun the guard and resume only after it.
