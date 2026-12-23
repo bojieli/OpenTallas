@@ -137,6 +137,14 @@ def keep_marker(d):
     return None
 
 
+ROUTED_ODB_NAMES = ("5_route.odb", "6_1_fill.odb", "6_final.odb")      # COORD 12-23: a routed/repaired database is never released on the cleaner's own
+
+
+def routed_unarchived(shas, archive_shas):
+    """Relative paths of routed/repaired databases (ROUTED_ODB_NAMES) whose sha is not in archive_shas, sorted."""
+    return sorted(r for r, h in shas.items() if os.path.basename(r) in ROUTED_ODB_NAMES and h not in archive_shas)
+
+
 def odb_shas(d):
     """{relative path: sha256} of every *.odb below d (symlinks not followed); raises OSError when one cannot be read."""
     out = {}
@@ -201,6 +209,9 @@ def pre_delete(d, manifest, archive_shas):
     counted, problem = counted_state(d)
     if problem:
         return False, problem, shas
+    routed = routed_unarchived(shas, archive_shas)
+    if routed:       # counted or not: kept, and the log line {"kept": "routed-odb-no-archive-copy:..."} is the list for the folder's owner
+        return False, "routed-odb-no-archive-copy:" + routed[0], shas
     if counted:
         if not shas:
             return False, "counted-no-odb", shas

@@ -47,6 +47,16 @@ def test_unit_stage1_chains_the_last_hook_and_appends_override(tmp_path):
     assert G._last_hook(mk, "PRE_RESIZE_TCL") == "/work/norepair.tcl"
 
 
+def test_unit_appended_line_is_override_export(tmp_path):
+    """a plain 'export PRE_RESIZE_TCL' appended after the original would not win in make: the line must carry 'override export'"""
+    _mk(tmp_path, f"export PRE_RESIZE_TCL = {GATE}\n")
+    G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
+    lines = (tmp_path / "config.mk").read_text().splitlines()
+    new = [x for x in lines[1:] if "PRE_RESIZE_TCL" in x and "norepair.tcl" in x]
+    assert new == ["override export PRE_RESIZE_TCL = /work/norepair.tcl"]
+    assert all(x.startswith("override export ") for x in new)
+
+
 def test_unit_norepair_sources_whatever_the_last_hook_is(tmp_path):
     _mk(tmp_path, "export PRE_RESIZE_TCL = /work/a.tcl\noverride export PRE_RESIZE_TCL = /work/h4_meta_reflow.tcl\n")
     G.install_repair_mode(tmp_path, "t", {"repair_mode": "stage1"})
@@ -139,23 +149,18 @@ def _kit(tmp_path, marker=True, stage=None):
     return k
 
 
-@pytest.mark.parametrize("env,file", [("2", None), ("3", None), (None, "2"), (None, "3")])
-def test_signoff_refuses_marker_kit_at_stage_2_3(tmp_path, monkeypatch, env, file):
+STAGES = [(None, None), ("1", None), ("2", None), ("3", None), (None, "1"), (None, "2"), (None, "3"), ("1", "2"), ("2", "1")]
+REFUSE = r"NOT_TIMING_READY.*signoff\.py stage1.*regenerated kit without repair_mode"
+
+
+@pytest.mark.parametrize("env,file", STAGES)
+def test_run_refuses_marker_kit_whatever_the_stage(tmp_path, monkeypatch, env, file):
     k = _kit(tmp_path, stage=file)
     monkeypatch.delenv("OT_STAGE", raising=False)
     if env:
         monkeypatch.setenv("OT_STAGE", env)
-    with pytest.raises(SystemExit, match=r"NOT_TIMING_READY.*run stage 2 on a regenerated kit without repair_mode"):
+    with pytest.raises(SystemExit, match=REFUSE):
         signoff.refuse_not_timing_ready(k)
-
-
-@pytest.mark.parametrize("env,file", [(None, None), ("1", None), (None, "1"), ("1", "2")])
-def test_signoff_accepts_marker_kit_at_stage_1(tmp_path, monkeypatch, env, file):
-    k = _kit(tmp_path, stage=file)
-    monkeypatch.delenv("OT_STAGE", raising=False)
-    if env:
-        monkeypatch.setenv("OT_STAGE", env)
-    assert signoff.refuse_not_timing_ready(k) is None
 
 
 @pytest.mark.parametrize("env", ["2", "3"])
@@ -163,6 +168,37 @@ def test_signoff_without_marker_unchanged(tmp_path, monkeypatch, env):
     monkeypatch.setenv("OT_STAGE", env)
     assert signoff.refuse_not_timing_ready(_kit(tmp_path, marker=False)) is None
     assert signoff.refuse_not_timing_ready(None) is None
+
+
+def _eco(tmp_path, marker=True, parent_stage="2", eco_stage=None):
+    """an ECO folder below a kit: <kit>/eco_x/i1 holds config_eco.mk only; the marker / stage file sit in the parent kit"""
+    k = _kit(tmp_path, marker=marker, stage=parent_stage)
+    e = k / "eco_20261105_015748_1651180" / "i1"
+    e.mkdir(parents=True)
+    (e / "config_eco.mk").write_text("override export CORNERS = bc\n")
+    if eco_stage:
+        (e / "stage").write_text(eco_stage + "\n")
+    return k, e
+
+
+@pytest.mark.parametrize("env", [None, "1", "2", "3"])
+@pytest.mark.parametrize("pstage,estage", [(None, None), ("1", None), ("2", None), ("3", None), ("2", "1"), ("2", "2"), ("1", "2"), (None, "1")])
+def test_run_refuses_eco_below_marked_parent_whatever_the_stage(tmp_path, monkeypatch, env, pstage, estage):
+    k, e = _eco(tmp_path, parent_stage=pstage, eco_stage=estage)
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    if env:
+        monkeypatch.setenv("OT_STAGE", env)
+    with pytest.raises(SystemExit, match=REFUSE):
+        signoff.refuse_not_timing_ready(e)
+
+
+def test_signoff_eco_below_unmarked_parent_unchanged(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    k, e = _eco(tmp_path, marker=False, parent_stage="2")
+    assert signoff.refuse_not_timing_ready(e) is None
+    for v in ("1", "3"):
+        monkeypatch.setenv("OT_STAGE", v)
+        assert signoff.refuse_not_timing_ready(e) is None
 
 
 def test_kit_stage_agrees_with_stage_profile(tmp_path, monkeypatch):
@@ -205,3 +241,21 @@ def test_stage1_command_does_not_look_at_the_marker():
     import inspect
     assert "refuse_not_timing_ready" not in inspect.getsource(signoff.cmd_stage1) + inspect.getsource(signoff.stage1_record)
 
+
+
+def test_cmd_run_is_guarded_at_stage_1_too(tmp_path, monkeypatch):
+    k = _kit(tmp_path)
+    monkeypatch.setenv("OT_STAGE", "1")
+    with pytest.raises(SystemExit, match="NOT_TIMING_READY"):
+        _run_main(monkeypatch, tmp_path, k, "run")
+
+
+def test_stage1_command_still_takes_a_marked_kit_and_its_eco(tmp_path, monkeypatch):
+    """`signoff.py stage1` on a marked kit (and on an ECO folder below a marked parent) goes through to stage1_record: no SystemExit from the marker"""
+    k, e = _eco(tmp_path, parent_stage="2")
+    monkeypatch.setattr(signoff, "stage1_record", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("REACHED-STAGE1-RECORD")))
+    for kit in (k, e):
+        for env in ("1", "2"):
+            monkeypatch.setenv("OT_STAGE", env)
+            with pytest.raises(RuntimeError, match="REACHED-STAGE1-RECORD"):
+                _run_main(monkeypatch, tmp_path, kit, "stage1")

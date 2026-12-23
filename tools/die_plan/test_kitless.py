@@ -414,3 +414,13 @@ def test_build_kit_full_binding_source_is_record(tmp_path):
     odb, sha, exp, don, mac = world(tmp_path)
     k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
     assert json.loads((k / "sdc_lint.json").read_text())["insertion_ps_source"] == "record"
+
+
+def test_build_kit_writes_signoff_flags_for_bound_ff_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    exd = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    rec = json.loads((exd / "signoff.json").read_text())
+    rec["policy"].update({"ff_vclk": "bound-ff", "ff_vclk_bound_ps": 202.5})
+    (exd / "signoff.json").write_text(json.dumps(rec))
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    assert json.loads((k / "signoff_flags.json").read_text()) == {"ff_vclk": "bound-ff", "ff_bound_ps": 202.5}

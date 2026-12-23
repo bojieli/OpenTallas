@@ -21,7 +21,9 @@ Known mismatch with the spec text: fitcmp.py (kept as is) puts a core-face pin t
 STRAP-OR-TAP-POSITION class the spec says; only faces other than E/W/N/S/core are soft.  Refusals exit 2 and print no verdict: unreadable files, a pin dump of another sha or with an error, a sha that is
 known to none of tally / candidates / index for (die, unit), a NOT-CHECKED verdict (a non-measurement is not a row), a duplicate key, another header.
 
-fit_verdict is the comparison of fitcmp.py moved here as a pure function, same rules in the same order.  Producing a pin dump for a new
+fit_verdict is the comparison of fitcmp.py moved here as a pure function, same rules in the same order.  STALE (TOOLFIX 12-23): a new row ends its examples column with ` plan=<sha12>` = plan_sha(ports of the unit, slot outline); `die_fit_row.py stale --file DIE-FIT.tsv
+--slot-outlines S --ports DIE=PORTS` (read only) shows a FITS row whose plan sha is no longer the current one as STALE, one without a plan sha as FITS-NO-PLAN-SHA.  Nothing
+reads that state: stage1_tally.die_fit_fits is unchanged, so no count moves.  Producing a pin dump for a new
 database (defx / odbx) is a separate step: without one the tool says so and stops.
 """
 import argparse
@@ -29,6 +31,7 @@ import csv
 import difflib
 import fcntl
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -108,10 +111,83 @@ def examples(miss, tap, moved, soft, note=""):
     return text or note
 
 
-def row_for(die, unit, sha, stage1, signed, plan_ports, db_pins, bbox, slot, note="plan ports vs pin dump (die_fit_row)"):
-    """-> the one row (a tab-joined line without the newline)"""
+def plan_sha(plan_ports, slot):
+    """TOOLFIX 12-23 (COORD, DIE-KV): sha256[:12] of what a verdict was measured against: the slot outline (w, h) and every plan-port key of the unit
+    (pins with layer / x / y / face = the pin sides, and any other key such as cuts); only the free-text `errors` notices are left out."""
+    ports = {k: plan_ports[k] for k in sorted(plan_ports) if k != "errors"} if isinstance(plan_ports, dict) else {}
+    blob = json.dumps({"slot": [float(x) for x in slot] if slot else None, "ports": ports}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
+PLAN_TOKEN = re.compile(r" plan=([0-9a-f]{12})$")
+
+
+def row_plan(row):
+    """-> the plan sha12 a row was measured on (the ` plan=<sha12>` token at the end of its examples column), or None for a row without one"""
+    m = PLAN_TOKEN.search(row.rstrip("\n").split("\t")[-1])
+    return m.group(1) if m else None
+
+
+def row_for(die, unit, sha, stage1, signed, plan_ports, db_pins, bbox, slot, note="plan ports vs pin dump (die_fit_row)", plan=None):
+    """-> the one row (a tab-joined line without the newline); plan = plan_sha(...) is appended to the examples column as ` plan=<sha12>`"""
     v, miss, tap, moved, soft = fit_verdict(plan_ports, db_pins, bbox, slot)
-    return "\t".join((die, unit, stage1, signed, sha[:12], v, str(len(miss)), str(len(tap)), str(len(moved)), examples(miss, tap, moved, soft, note)))
+    ex = examples(miss, tap, moved, soft, note) + (" plan=" + plan if plan else "")
+    return "\t".join((die, unit, stage1, signed, sha[:12], v, str(len(miss)), str(len(tap)), str(len(moved)), ex))
+
+
+def stale_state(row, current):
+    """-> FITS | STALE | FITS-NO-PLAN-SHA | UNKNOWN-CURRENT | the row's own verdict.  `current` = the plan sha12 now (None = not known).
+    A FITS row whose plan sha differs from the current one is STALE; a FITS row without a plan sha cannot be judged (FITS-NO-PLAN-SHA);
+    a FITS row whose current plan is unknown is UNKNOWN-CURRENT.  Report only: nothing reads this state to change a count."""
+    v = verdict_of(row)
+    if v != "FITS":
+        return v
+    have = row_plan(row)
+    if have is None:
+        return "FITS-NO-PLAN-SHA"
+    if current is None:
+        return "UNKNOWN-CURRENT"
+    return "FITS" if have == current else "STALE"
+
+
+def stale_main(argv):
+    """die_fit_row.py stale --file DIE-FIT.tsv --slot-outlines S.tsv --ports DIE=PORTS.json [--ports DIE2=...]: READ ONLY.
+    Per (die, unit, db12) FITS row: the current plan sha from that die's ports file and the slot outline; prints the states and per-die counts."""
+    ap = argparse.ArgumentParser(prog="die_fit_row.py stale")
+    ap.add_argument("--file", required=True)
+    ap.add_argument("--slot-outlines", required=True)
+    ap.add_argument("--ports", action="append", default=[], help="DIE=PORTS.json[.gz] (repeat per die)")
+    a = ap.parse_args(argv)
+    try:
+        ports = {}
+        for spec in a.ports:
+            d, _, pth = spec.partition("=")
+            if not pth:
+                raise Refused("--ports needs DIE=PATH, got %r" % spec)
+            ports[d] = _load_json(pth, "ports file")
+        text = Path(a.file).read_text(errors="surrogateescape")
+        check_header(text, Path(a.file).name)
+        counts, stale_rows = {}, []
+        for ln in _data_lines(text)[1:]:
+            f = ln.split("\t")
+            if len(f) != 10:
+                continue
+            P = (ports.get(f[0]) or {}).get(f[1]) if isinstance(ports.get(f[0]), dict) else None
+            cur = plan_sha(P, read_slot(a.slot_outlines, f[0], f[1])) if P else None
+            st = stale_state(ln, cur)
+            counts.setdefault(f[0], {}).setdefault(st, 0)
+            counts[f[0]][st] += 1
+            if st == "STALE":
+                stale_rows.append((f[0], f[1], f[4], row_plan(ln), cur))
+    except (Refused, OSError) as e:
+        print("die_fit_row stale: refused: %s" % e, file=sys.stderr)
+        return 2
+    for d in sorted(counts):
+        print("DIE %s %s" % (d, " ".join("%s=%d" % (k, v) for k, v in sorted(counts[d].items()))))
+    for r in stale_rows:
+        print("STALE %s %s db %s measured-on %s now %s" % r)
+    print("READ ONLY: %s not touched" % a.file)
+    return 0
 
 
 def verdict_of(row):
@@ -291,11 +367,14 @@ def build(a):
     slot = read_slot(a.slot_outlines, a.die, a.unit) if a.slot_outlines else None
     if a.write and not a.slot_outlines:
         raise Refused("--write needs --slot-outlines: a FITS row without the outline check is not a measurement")
-    row = row_for(a.die, a.unit, sha, stage1, signed, P, dump["pins"], dump["bbox"], slot)
+    row = row_for(a.die, a.unit, sha, stage1, signed, P, dump["pins"], dump["bbox"], slot, plan=plan_sha(P, slot))
     return row
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "stale":
+        return stale_main(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("die")
     ap.add_argument("unit")
