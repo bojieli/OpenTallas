@@ -9827,3 +9827,4 @@
 - 2026-12-22 16:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.07 avg60=2.04; load 210.14
 - 2026-12-22 16:09 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 40 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 16:10 PST FLEET epyc14 scratch2 free 124 GB (< 150): fleet floor alarm
+- 2026-12-22 16:11 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
