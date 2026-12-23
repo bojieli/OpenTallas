@@ -11309,7 +11309,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
     # KIT-VIEWS-PER-CORNER 12-23: views/ TT and FF libs come from corners.tcl, one process per corner (kit_views_per_corner.sh, run after
     # do-generate_abstract); ORFS' two-scene write_timing_model writes the bc scene as a TT-like "FF"
-    shutil.copyfile(Path(__file__).resolve().parents[2] / "physical" / "die_plan" / "qwen_kvsys" / "cores" / "harden" / "corners.tcl", kd / "corners.tcl")
+    shutil.copyfile(Path(__file__).resolve().parents[2] / "physical" / "common_flow" / "corners.tcl", kd / "corners.tcl")
     # SERDES-ECO 12-05 (arm4 recipe): OT_SERDES_FINAL_BIND=1 (gen env) -> run_kit.sh makes the exported 6_final.odb/.v/.def ONE database after the
     # ORFS finish (output_net_identity, then odb/v/def rewritten from it, antenna count) and, after the in-flow merged DRC, runs the all-layer
     # short scan + a fresh drt::check_drc on that same database and verifies every result against its sha256 (final_bind.json).

@@ -29,7 +29,7 @@ for f in kit_signoff_bind.py merged_gds_drc.py merged_gds_drc_pya.py merged_net_
          abstract_detail.py kvpc_exact_m45.py view_sources.py kit_views_per_corner.sh lib_corner_guard.py serdes_final_bind.sh serdes_final_bind.py serdes_final_bind.tcl odb_short_scan.py; do
   [ -f $TOOLS/$f ] && cp -f $TOOLS/$f $K/$f
 done
-cp -f $TOOLS/../../physical/die_plan/qwen_kvsys/cores/harden/corners.tcl $K/corners.tcl
+cp -f $TOOLS/../../physical/common_flow/corners.tcl $K/corners.tcl
 [ -f $K/output_net_identity.tcl ] || cp $TOOLS/post_route_drv/output_net_identity.tcl $K/output_net_identity.tcl
 { echo "# serdes_final_bind marker (lines: core MASTER=GDS / allow-empty REGEX)"
   for c in ${OT_SERDES_FINAL_BIND_CORES//,/ }; do echo "core $c"; done

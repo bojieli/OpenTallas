@@ -874,7 +874,7 @@ def stage_views_step(d):
     after do-generate_abstract so views/ TT and FF libs come from corners.tcl, never from the two-scene ETM's bc scene."""
     here = Path(__file__).resolve().parent
     for src, name in ((here / "kit_views_per_corner.sh", "kit_views_per_corner.sh"), (here / "lib_corner_guard.py", "lib_corner_guard.py"),
-                      (here.parents[1] / "physical/die_plan/qwen_kvsys/cores/harden/corners.tcl", "corners.tcl")):
+                      (here.parents[1] / "physical/common_flow/corners.tcl", "corners.tcl")):
         shutil.copyfile(src, Path(d) / name)
 
 
