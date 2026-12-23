@@ -106206,3 +106206,4 @@ intel3: ok
   (2) #893 + --types-from not run yet (not merged); QC-PIPE-RTL's own run with #893: 2320/2321, only cland_tstart_in[0].
   (3) hand trace: port -> BUFx2 input6553 (ORFS input buffer) -> sf flop D, and AND2x2 u_cland_origin/_20_ -> OA21x2 u_cland_origin/_22_ -> s0 flop D. No clkbuf/clkload/CKINV. Two LOGIC cells (AND2, OA21) ARE on the path, both inside the declared origin u_bound.u_cland_origin with yosys names. Your rule says a logic cell in that path = real failure: I tell you now, you judge; my reading is they are the origin's own logic (inside the declared origin), the message is a flat-netlist artefact.
   Also: coll_ftc sign-off is moving to epyc10 (copy in progress; epyc14 client 2786670 has no container, ends after the epyc10 run is admitted).
+- OPS-LANE 05:01 PST trend: intel3 scratch2 106173 MB.
