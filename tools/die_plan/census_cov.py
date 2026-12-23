@@ -110,6 +110,18 @@ def collapse(rows, pats, err):
     return out
 
 
+def _plan_file(P, plan_dir, rel):
+    """Path of a census input named in the plan. The plan's own folder first (unchanged historical behaviour); a plan
+    placed outside its tree then falls back to the explicit plan roots (OT_PLAN_ROOT, die_trial --plan-root, the plan's
+    "plan_root", the tree root) that every other plan input already honours (plan_inputs.resolve). Nothing found: the plan
+    folder path, so the missing-input error names it as before."""
+    p = Path(plan_dir) / rel
+    if p.is_file():
+        return p
+    import plan_inputs
+    return plan_inputs.resolve(P, rel) or p
+
+
 def coverage(P, plan_dir, R):
     """run every census of the plan; returns the summary dict (and files ERROR / WARN into R)."""
     spec = P.raw.get("census")
@@ -170,8 +182,8 @@ def coverage(P, plan_dir, R):
             planned[(a["src"]["part"], b["dst"]["part"])] += wb
     out = dict(declared=True, sources=[])
     for k, src in enumerate(spec):
-        rows = load_rows(Path(plan_dir) / src["rows"])
-        mp = json.loads((Path(plan_dir) / src["map"]).read_text())
+        rows = load_rows(_plan_file(P, plan_dir, src["rows"]))
+        mp = json.loads(_plan_file(P, plan_dir, src["map"]).read_text())
         exact = mp.get("parts", {})
         rules = [(re.compile(rx), tgt) for rx, tgt in mp.get("rules", [])]
         groups = mp.get("groups", {})
@@ -202,7 +214,7 @@ def coverage(P, plan_dir, R):
         # width (the FT census bits_unique rule; rows are per (src bus, dst inst, dst bus) and repeat broadcast nets)
         bw = mp.get("bus_widths") or {}
         if isinstance(bw, str):
-            bwp = Path(plan_dir) / bw
+            bwp = _plan_file(P, plan_dir, bw)
             bw = json.load(gzip.open(bwp, "rt")) if bwp.name.endswith(".gz") else json.loads(bwp.read_text())
         capped = defaultdict(int)
         unmapped = defaultdict(int)
@@ -461,7 +473,7 @@ def coverage(P, plan_dir, R):
                    "census (cover it with a finer census)")
         tt = None
         if src.get("bitcon"):
-            tt = taptree_audit(P, Path(plan_dir) / src["bitcon"], mp, where, R, k)
+            tt = taptree_audit(P, _plan_file(P, plan_dir, src["bitcon"]), mp, where, R, k)
         elif fwd_tree:
             R.err("census", f"census[{k}]: {fwd_tree} bits credited through forward_via without a bit-level tap-tree "
                   "audit: add the as-built bit pairs as census[].bitcon (R5)")

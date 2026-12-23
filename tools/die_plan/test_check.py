@@ -296,6 +296,19 @@ def test_census_coverage():
               row("u_a", "rst_q", "u_b", "rst_n", 1, "reset"), row("u_a", "loc", "u_a", "loc", 999)]
         e, s = _census_case(d, ok, MAP)
         assert e == [] and s["dropped_bits"] == 0, e
+        import os                                                    # a plan placed outside its tree: plan-root fallback
+        with tempfile.TemporaryDirectory() as away:
+            pq = copy.deepcopy(EX)
+            pq["census"] = [{"rows": "c.json", "map": "m.json"}]
+            os.environ.pop("OT_PLAN_ROOT", None)
+            R, _ = check.run(copy.deepcopy(pq), plan_dir=away)
+            assert any(i["check"] == "census" and "not found" in i["msg"] for i in R.errors())   # no root: still an ERROR
+            os.environ["OT_PLAN_ROOT"] = d
+            try:
+                R, _ = check.run(copy.deepcopy(pq), plan_dir=away)
+                assert [i["msg"] for i in R.errors() if i["check"] == "census"] == [], R.errors()
+            finally:
+                os.environ.pop("OT_PLAN_ROOT", None)
         assert s["sources"][0]["exempt"] == {"reset:^rst": 1} and s["sources"][0]["intra_bits"] == 999
         e, s = _census_case(d, ok + [row("u_a", "y", "u_b", "y", 100)], MAP)            # a bus the plan lacks
         assert s["dropped_bits"] == 100 and any("pa -> pb" in m for m in e), e
