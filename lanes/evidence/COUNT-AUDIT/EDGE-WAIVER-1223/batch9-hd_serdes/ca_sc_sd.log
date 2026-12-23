@@ -1,0 +1,6 @@
+sd got 7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a
+sd pinsonly shorts 0 pins 5101 macro 0
+boxes.json
+boxes 5101 {'M7': 3814, 'M5': 523, 'M6': 764}
+pairs of different nets with dx<40 and dy<40 nm: 0
+sd SCDONE
