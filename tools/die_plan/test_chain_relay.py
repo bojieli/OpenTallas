@@ -292,3 +292,44 @@ def test_pad_site_goes_through_free():
     chain = [((500.0, 50.0), "rr_t0"), ((900.0, 50.0), "rr_t1")]
     out = CR.pad_to(chain, 3, None, lambda p: (p[0], p[1] + 8.0), 340.0, ORIGIN)
     assert [c[0] for c in out] == [(500.0, 50.0), (700.0, 58.0), (900.0, 50.0)] and out[1][1] is None
+
+
+# ---- COORD ruling on #845: 405 is the hard bound, the key is only the target for a stage that must be placed anyway
+def one_stage(x):
+    return {"clock": {CR.KEY: 250.0, "landing_reader_start": {"depth": 1, "branches": {"a": {"stages": [stage(x, 50.0)]}}}}}
+
+
+def test_main_max_um_300_rebuilds_a_350_hop(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr(CR, "run", lambda plan, out, rx, set_um, max_um: seen.update(max_um=max_um, set_um=set_um) or ([], []))
+    assert CR.main(["in.json", str(tmp_path / "o.json"), "--set-um", "250", "--max-um", "300"]) == 0
+    assert seen == {"max_um": 300.0, "set_um": 250.0}
+    t = one_stage(450.0)                                              # origin (100,50) -> stage: a 350 um hop
+    end = {"reader": {"a": (700.0, 50.0)}}
+    assert CR.apply_type(copy.deepcopy(t), "tt", ORIGIN, end, free, raw_of, 405.0)["changed"] is False
+    rep = CR.apply_type(t, "tt", ORIGIN, end, free, raw_of, 300.0)
+    p = pts(t, "landing_reader_start", "a") + [end["reader"]["a"]]
+    assert rep["changed"] is True and max(man(a, c) for a, c in zip(p, p[1:])) <= 300.0 + 1e-6
+
+
+def test_nudge_landing_between_the_bound_and_405_is_stable():
+    t = one_stage(1000.0)
+    t["clock"][CR.KEY] = 250.0
+    end = {"reader": {"a": (1700.0, 50.0)}}
+    nudge = lambda p: (p[0] + 120.0, p[1]) if 340.0 <= p[0] < 360.0 else tuple(p)       # noqa: E731
+    CR.apply_type(t, "tt", ORIGIN, end, nudge, raw_of, 300.0)
+    p = pts(t, "landing_reader_start", "a") + [end["reader"]["a"]]
+    worst = max(man(a, c) for a, c in zip(p, p[1:]))
+    assert worst <= 300.0 + 1e-6
+    once = copy.deepcopy(t)
+    assert CR.apply_type(t, "tt", ORIGIN, end, nudge, raw_of, 300.0)["changed"] is False and t == once
+    # the same chain read with the 405 bound is not touched either
+    assert CR.apply_type(t, "tt", ORIGIN, end, nudge, raw_of, 405.0)["changed"] is False and t == once
+
+
+def test_hop_of_exactly_the_bound_is_untouched_and_one_over_is_rebuilt():
+    t = one_stage(505.0)                                              # origin x 100 -> 505 = 405 um exactly
+    before = copy.deepcopy(t)
+    assert CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of, 405.0)["changed"] is False and t == before
+    t = one_stage(505.5)
+    assert CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of, 405.0)["changed"] is True
