@@ -250,3 +250,307 @@ def test_coincident_origins_helper():
         L.coincident_origins({"a": (1.0, 2.0), "b": (1.0, 2.0), "c": (1.0, 2.27)}) == {(1.0, 2.0): ["a", "b"]}
     assert not L.coincident_origins({"a": (1.0, 2.0), "b": (2.674, 2.0)})
 
+
+
+# ---- DIE-QC2 12-23: joint placement of a cell with its neighbours, per-cell time budget, exact row window ----
+class PlanJ(Plan):
+    """u0 (type t0) R0 at (0, 0), u1 (type t1) MX at (216, 0): one reach edge across the street"""
+    parts = {"u0": {"type": "t0"}, "u1": {"type": "t1"}}
+    types = {"t0": {"outline_um": [108.0, 54.0]}, "t1": {"outline_um": [108.0, 54.0]}}
+    org = {"u0": (0.0, 0.0), "u1": (216.0, 0.0)}
+    ori = {"u0": "R0", "u1": "MX"}
+
+
+def bay_map_of(tn, free_x):
+    rows = [[y, "N" if (y // 270) % 2 == 0 else "FS", [[x, x] for x in free_x]] for y in range(0, 54000, 270)]
+    return B.BayMap(dict(schema=B.SCHEMA, type=tn, site_nm=54, body_nm=[1620, 270], outline_nm=[108000, 54000], rows=rows))
+
+
+def _joint_case(a_bays=(96000, 100000)):
+    # a (parent) wants x = 94 and takes its nearest bay (96); b (child, wants 216.5) has ONE bay, die x = 226, which is
+    # 130 um from a at 96 but 126 from a at 100: only a joint placement of the two meets the 126 um reach
+    maps = {"t0": bay_map_of("t0", a_bays), "t1": bay_map_of("t1", (10000,))}
+    return PlanJ(), [("a", 94.0, 11.0), ("b", 216.5, 11.0)], {"b": "a"}, maps
+
+
+def test_a_cell_without_a_bay_in_reach_is_placed_together_with_its_parent():
+    P, place, par, maps = _joint_case()
+    with pytest.raises(L.LegalError) as ei:                               # the greedy pass alone fails
+        L.legalize(P, place, par, maps=maps, reach_um=126.0, joint_=False)
+    assert ei.value.failed[0]["cell"] == "b" and ei.value.failed[0]["reason"] == "reach"
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert round(xy["a"][0], 3) == 100.0 and round(xy["b"][0], 3) == 226.0   # the parent moved to its second bay
+    assert rep["joint_cells"] == 1 and rep["joint_neighbours_moved"] == 1
+    assert rep["edges_over"] == 0 and rep["worst_edge_um"] <= 126.0 + 1e-6
+
+
+def test_an_unsolvable_cell_is_reported_with_its_failing_edge_and_excess():
+    P, place, par, maps = _joint_case(a_bays=(96000,))                    # a has no second bay: nothing can meet 126
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    (f,) = ei.value.failed
+    assert f["cell"] == "b" and f["reason"] == "reach" and abs(f["nearest_legal_bay_um"] - 9.7) < 0.3
+    (e,) = f["edges"]
+    assert e["kind"] == "parent" and e["to"] == "a" and e["len_um"] == 130.0 and e["limit_um"] == 126.0 and e["excess_um"] == 4.0
+
+
+def test_the_per_cell_time_budget_ends_a_search_with_a_reason():
+    P, place, par, maps = _joint_case()
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=126.0, cell_secs=1e-12)
+    reasons = {f["cell"]: f["reason"] for f in ei.value.failed}
+    assert reasons["a"] == "time"                    # a had bays to scan and ran out of time; b's reach window is empty, found without a scan
+    assert set(reasons.values()) <= {"time", "reach"}
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=126.0, cell_secs=60.0)
+    assert rep["cells_timed_out"] == 0
+
+
+def test_row_window_changes_no_answer_only_the_work():
+    bm = B.BayMap(dict(schema=B.SCHEMA, type="t", site_nm=54, body_nm=[1620, 270], outline_nm=[40000, 2700],
+                       rows=[[y, "N", [[0, 5400], [8100, 20520], [30000, 31080]]] for y in range(0, 2700, 270)]))
+    import random
+    rnd = random.Random(7)
+    for _ in range(400):
+        y, x = rnd.choice(bm.ys), rnd.randint(-500, 35000)
+        lo = rnd.choice([None, rnd.randint(0, 30000)])
+        hi = rnd.choice([None, (lo or 0) + rnd.randint(0, 12000)])
+        got = list(bm.row_candidates(y, x, lo, hi))
+        ref = [v for v in bm.row_candidates(y, x) if (lo is None or v >= lo) and (hi is None or v <= hi)]
+        assert sorted(got) == sorted(ref)
+        assert [abs(v - x) for v in got] == sorted(abs(v - x) for v in got)
+    # nearest() with a window equals nearest() whose accept rejects the same sites; a False row is skipped
+    win = lambda row: (9000, 12000) if row % 540 == 0 else False
+    acc = lambda a, b: 9000 <= a <= 12000 and b % 540 == 0
+    assert bm.nearest(10000, 1000, window=win) == bm.nearest(10000, 1000, accept=acc)
+
+
+def test_a_neighbour_not_yet_placed_is_placed_with_the_cell_and_follows_it():
+    # the tree edge a-b is already 146 um in the plan (reach 100): a may grow it by 2 um only.  a's only bay (80) makes it 160 um at b's
+    # wanted place; b has a second bay 19 um nearer to a, which a joint placement takes (a greedy a-then-b order never could)
+    P = PlanJ()
+    maps = {"t0": bay_map_of("t0", (80000,)), "t1": bay_map_of("t1", (5000, 24000))}
+    place, par = [("a", 94.0, 11.0), ("b", 240.0, 11.0)], {"b": "a"}
+    with pytest.raises(L.LegalError):
+        L.legalize(P, place, par, maps=maps, reach_um=100.0, joint_=False)
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=100.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert round(xy["a"][0], 3) == 80.0 and round(xy["b"][0], 3) == 221.0
+    assert abs(xy["a"][0] - xy["b"][0]) + abs(xy["a"][1] - xy["b"][1]) <= 148.0 + 1e-6
+    assert rep["joint_cells"] == 1 and rep["joint_neighbours_moved"] == 1 and rep["bay"]["n"] == 2
+
+
+# ---- PR-REVIEW-4 on #828: the joint step must never return an edge over its limit; the answer is checked on its own -----------------
+class P1(Plan):
+    parts = {"u0": {"type": "t0"}}
+    types = {"t0": {"outline_um": [108.0, 54.0]}}
+    org = {"u0": (0.0, 0.0)}
+    ori = {"u0": "R0"}
+
+
+def _case_828():
+    free = [12000, 13600, 23200, 89600]
+    place = [("c0", 44.31685431987673, 44.272949506155534), ("c1", 47.45572753695645, 20.92532834863903),
+             ("c2", 43.05858926991891, 45.7433467164732), ("c3", 89.04407955682218, 27.699544958793723)]
+    return P1(), place, {"c1": "c0", "c2": "c0", "c3": "c1"}, {"t0": bay_map_of("t0", free)}
+
+
+def _edges_ok(place, out, par, reach, taps=None):
+    want = {n: (x, y) for n, x, y in place}
+    xy = {n: (x, y) for n, x, y in out}
+    lim = lambda o: reach if o <= reach else o + L.OVER_LAST_UM
+    for c, p in par.items():
+        if abs(xy[c][0] - xy[p][0]) + abs(xy[c][1] - xy[p][1]) > lim(abs(want[c][0] - want[p][0]) + abs(want[c][1] - want[p][1])) + 1e-6:
+            return False
+    for c, qs in (taps or {}).items():
+        for q in qs:
+            if abs(xy[c][0] - q[0]) + abs(xy[c][1] - q[1]) > lim(abs(want[c][0] - q[0]) + abs(want[c][1] - q[1])) + 1e-6:
+                return False
+    return True
+
+
+def test_828_a_neighbour_is_moved_once_and_no_edge_ends_over_its_limit():
+    P, place, par, maps = _case_828()
+    out, rep = L.legalize(P, place, par, maps=maps, reach_um=3.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert abs(xy["c0"][0] - xy["c2"][0]) + abs(xy["c0"][1] - xy["c2"][1]) <= 3.0          # was 83.7 um: c2 moved twice
+    assert abs(xy["c0"][0] - xy["c1"][0]) + abs(xy["c0"][1] - xy["c1"][1]) <= 3.0 + 28.5 - 3.0 + 12
+    assert _edges_ok(place, out, par, 3.0)
+    assert rep["worst_edge_um"] <= 28.5 + 12
+    # the occupancy holds exactly the final cells (no stale reservation of a bay that no cell uses)
+    seen = {}
+    for n, x, y in out:
+        assert (x, y) not in seen
+        seen[x, y] = n
+
+
+def _fuzz(seed, n_cases, with_taps=False):
+    import random
+    rnd = random.Random(seed)
+    cases = []
+    for _ in range(n_cases):
+        free = sorted(rnd.sample(range(6000, 100000, 1620), rnd.randint(2, 7)))
+        bm = bay_map_of("t0", free)
+        k = rnd.randint(2, 5)
+        place = [(f"c{i}", rnd.uniform(5, 95), rnd.uniform(1, 52)) for i in range(k)]
+        par = {f"c{i}": f"c{rnd.randrange(i)}" for i in range(1, k)}
+        taps = {f"c{i}": [(rnd.uniform(0, 108), rnd.uniform(0, 54))] for i in range(k) if with_taps and rnd.random() < .4}
+        cases.append((place, par, taps, rnd.choice((3.0, 8.0, 20.0)), {"t0": bm}))
+    return cases
+
+
+def test_828_fuzz_the_search_itself_never_returns_an_edge_over_its_limit(monkeypatch):
+    """with the final check OFF: the search alone keeps every edge in its limit and every body apart; the cases are the 417 of 6000
+    in which PR-REVIEW-4 found neighbour moves, so a search that drops a reach test, an undo or a placed mark is caught here"""
+    monkeypatch.setattr(L, "final_check", lambda *a, **k: [])
+    n_ok = n_joint = 0
+    for place, par, taps, reach, maps in _fuzz(828, 6000, with_taps=True):
+        try:
+            out, rep = L.legalize(P1(), place, par, taps, maps=maps, reach_um=reach)
+        except L.LegalError:
+            continue
+        n_ok += 1
+        n_joint += bool(rep["joint_neighbours_moved"])
+        assert _edges_ok(place, out, par, reach, taps), (place, par, taps, reach, out)
+        xs = {(round(x, 3), round(y, 3)) for _, x, y in out}
+        assert len(xs) == len(out)
+        for _, x, y in out:                                  # every cell sits on a free bay of its map (type frame = die frame here, R0)
+            assert maps["t0"].free(round(x * 1000), round(y * 1000)), (x, y)
+        # two bodies never overlap
+        for i, (_, x1, y1) in enumerate(out):
+            for _, x2, y2 in out[:i]:
+                assert abs(x1 - x2) >= L.BODY[0] - 1e-6 or abs(y1 - y2) >= L.BODY[1] - 1e-6
+    assert n_joint >= 80 and n_ok >= 2800              # the fuzz really reaches the joint step with neighbour moves, and solves most cases
+
+
+def test_final_check_names_every_kind_of_violation():
+    P, place, par, maps = _case_828()
+    parts = L.Parts(P)
+    want = {n: (x, y) for n, x, y in place}
+    xy = {"c0": (23.2, 24.3), "c1": (23.2, 21.06), "c2": (89.6, 45.9), "c3": (23.2, 27.54)}          # c2 far from c0: an edge over its limit
+    rule = {c: "bay" for c in xy}
+    home = {c: "u0" for c in xy}
+    bad = L.final_check(P, parts, place, xy, want, par, None, maps, rule, home, 3.0, (), False)
+    assert [b["kind"] for b in bad] == ["edge"] and bad[0]["cell"] == "c2" and bad[0]["to"] == "c0"
+    xy2 = dict(xy, c2=(23.2, 24.3))                                                     # on top of c0
+    assert {"body"} <= {b["kind"] for b in L.final_check(P, parts, place, xy2, want, par, None, maps, rule, home, 3.0, (), False)}
+    xy3 = dict(xy, c2=(23.2, 27.0), c3=(50.0, 27.54))                                                    # not on a bay of the map
+    assert "bay" in {b["kind"] for b in L.final_check(P, parts, place, xy3, want, par, None, maps, rule, home, 3.0, (), False)}
+    tap = {"c3": [(0.0, 0.0)]}
+    assert "edge" in {b["kind"] for b in L.final_check(P, parts, place, xy, dict(want, c3=(1.0, 1.0)), par, tap, maps, rule, home, 3.0, (), False)}
+    ok = {"c0": (23.2, 24.3), "c1": (23.2, 21.06), "c2": (23.2, 27.0), "c3": (23.2, 27.54)}
+    assert L.final_check(P, parts, place, ok, want, par, None, maps, rule, home, 3.0, (), False) == []
+
+
+def test_legalize_raises_when_the_final_check_finds_a_violation(monkeypatch):
+    P, place, par, maps = _case_828()
+    monkeypatch.setattr(L, "final_check", lambda *a, **k: [dict(kind="edge", cell="c2", to="c0", len_um=83.7, limit_um=3.0)])
+    with pytest.raises(L.LegalError, match="final check"):
+        L.legalize(P, place, par, maps=maps, reach_um=3.0)
+
+
+def test_a_joint_step_never_takes_a_tap_pin_or_a_fixed_cell_as_a_movable_neighbour():
+    # a (bay) has a child b that is OUTSIDE every partition (fixed) and a tap pin: neither may be moved to make a fit
+    P = P1()
+    maps = {"t0": bay_map_of("t0", (12000, 23200))}
+    place = [("a", 40.0, 11.0), ("b", 300.0, 11.0)]            # b: outside u0 -> fixed
+    with pytest.raises(L.LegalError):
+        L.legalize(P, place, {"b": "a"}, maps=maps, reach_um=3.0)            # a cannot reach a fixed b: the build fails, b is not moved
+    with pytest.raises(L.LegalError):
+        L.legalize(P, [("a", 40.0, 11.0)], {}, {"a": [(60.0, 11.0)]}, maps=maps, reach_um=3.0)          # a tap pin does not move either
+
+
+def test_the_joint_step_stops_after_JOINT_CANDS_places(monkeypatch):
+    P, place, par, maps = _joint_case()
+    monkeypatch.setattr(L, "JOINT_CANDS", 0)
+    with pytest.raises(L.LegalError):
+        L.legalize(P, place, par, maps=maps, reach_um=126.0)
+
+
+def test_bay_row_window_skips_and_clips_rows():
+    bm = bay_map_of("t0", (12000, 13600, 23200, 89600))
+    seen = []
+    bm.nearest(40000, 20000, orient="N", max_um=200, accept=lambda x, y: seen.append((x, y)) and False,
+               window=lambda r: False if r != 20520 else (20000, 30000))
+    assert seen and {y for _, y in seen} == {20520} and all(20000 <= x <= 30000 for x, _ in seen)
+
+
+def test_a_joint_neighbour_without_a_bay_in_reach_fails_with_reason_reach_not_in_the_final_check():
+    # a has ONE bay (96): b's only bay (226) is 130 um from it, reach 126: nothing can fix that.  The failure is the search's own
+    # (reason reach), not an answer that the final check had to refuse.
+    P, place, par, maps = _joint_case(a_bays=(96000,))
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    assert ei.value.failed and all(f.get("reason") == "reach" for f in ei.value.failed) and "final check" not in str(ei.value)
+
+
+def test_a_candidate_out_of_reach_of_the_fixed_partners_is_not_counted_against_JOINT_CANDS(monkeypatch):
+    # the reach test in joint() prunes before try_site and before the candidate count: with room for ONE candidate, an out-of-reach
+    # nearest candidate must not use it up
+    P = PlanJ()
+    maps = {"t0": bay_map_of("t0", (96000, 100000)), "t1": bay_map_of("t1", (10000, 100000))}
+    place, par = [("a", 94.0, 11.0), ("b", 216.5, 11.0)], {"b": "a"}
+    monkeypatch.setattr(L, "JOINT_CANDS", 1)
+    try:
+        out, rep = L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    except L.LegalError:
+        out = None
+    ref = None
+    monkeypatch.setattr(L, "JOINT_CANDS", 200)
+    ref, _ = L.legalize(P, place, par, maps=maps, reach_um=126.0)
+    assert out is not None and sorted(out) == sorted(ref)
+
+
+def test_a_neighbour_bay_2_nm_beyond_the_reach_is_refused_by_the_search_itself():
+    # the window prune of the row scan keeps 3 nm of slack; the reach test on the candidate bay is what refuses a bay 2 nm too far
+    P, place, par, maps = _joint_case()
+    out, _ = L.legalize(P, place, par, maps=maps, reach_um=126.0)           # exactly 126.0 between a (100) and b (226): fine
+    assert abs(dict((n, x) for n, x, y in out)["b"] - dict((n, x) for n, x, y in out)["a"]) <= 126.0 + 1e-6
+    with pytest.raises(L.LegalError) as ei:
+        L.legalize(P, place, par, maps=maps, reach_um=125.998)
+    assert ei.value.failed and all(f.get("reason") == "reach" for f in ei.value.failed) and "final check" not in str(ei.value)
+
+
+def test_the_bay_a_moved_neighbour_leaves_is_free_again_for_the_next_cell():
+    # b (child of a) cannot be placed unless a moves from its bay 96 to 100; d (also a child of a, listed after b) wants exactly a's old site
+    P, place, par, maps = _joint_case()
+    a_old, _ = L.legalize(P, place[:1], {}, maps=maps, reach_um=126.0)            # a alone: its own nearest site
+    place3 = place + [("d", a_old[0][1], a_old[0][2])]
+    out, rep = L.legalize(P, place3, dict(par, d="a"), maps=maps, reach_um=126.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert rep["joint_neighbours_moved"] == 1 and round(xy["a"][0], 3) == 100.0
+    assert xy["d"] == (a_old[0][1], a_old[0][2])                                 # the site a left, not a neighbour site
+
+
+def test_final_check_tap_edge_alone():
+    P, place, par, maps = _case_828()
+    parts = L.Parts(P)
+    want = {n: (x, y) for n, x, y in place}
+    ok = {"c0": (23.2, 24.3), "c1": (23.2, 21.06), "c2": (23.2, 27.0), "c3": (23.2, 27.54)}
+    rule, home = {c: "bay" for c in ok}, {c: "u0" for c in ok}
+    far = {"c3": [(90.0, 50.0)]}              # c3 asked for a tap 3 um away (want (89, 27.7) -> tap (90, 25)): now ~70 um away
+    bad = L.final_check(P, parts, place, ok, dict(want, c3=(89.0, 27.7)), par, {"c3": [(90.0, 25.0)]}, maps, rule, home, 3.0, (), False)
+    assert [b["kind"] for b in bad] == ["edge"] and bad[0]["cell"] == "c3" and bad[0]["to"] == "tap"
+    near = L.final_check(P, parts, place, ok, dict(want, c3=(23.5, 27.7)), par, {"c3": [(24.0, 27.0)]}, maps, rule, home, 3.0, (), False)
+    assert near == []
+
+
+def test_final_check_partition_alone():
+    P = P1()
+    maps = {"t0": bay_map_of("t0", (12000,))}
+    place = [("a", 12.0, 10.8)]
+    parts = L.Parts(P)
+    kw = dict(maps=maps, rule={"a": "bay"}, home={"a": "u0"})
+    assert L.final_check(P, parts, place, {"a": (12.0, 10.8)}, {"a": (12.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False) == []
+    bad = L.final_check(P, parts, place, {"a": (200.0, 10.8)}, {"a": (200.0, 10.8)}, {}, None, kw["maps"], kw["rule"], kw["home"], 3.0, (), False)
+    assert [b["kind"] for b in bad] == ["partition"] and bad[0]["want_part"] == "u0"
+
+
+def test_final_check_row_rule_cell_outside_its_partition():
+    P = P1()
+    parts = L.Parts(P)
+    place = [("a", 12.0, 10.8)]
+    args = (P, parts, place, None, {"a": (12.0, 10.8)}, {}, None, {}, {"a": "row"}, {"a": "u0"}, 3.0, (), True)
+    assert L.final_check(P, parts, place, {"a": (12.0, 10.8)}, *args[4:]) == []
+    bad = L.final_check(P, parts, place, {"a": (200.0, 10.8)}, *args[4:])
+    assert [b["kind"] for b in bad] == ["partition"] and bad[0]["want_part"] == "u0"

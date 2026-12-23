@@ -352,6 +352,123 @@ class _HierarchyTypes(dict):
         self.relay_data_pins = set()
 
 
+def _is_noninv_buf(master):
+    return master.upper().startswith(("BUF", "HB", "$_BUF_"))
+
+
+def _is_clock_pin(master, pin):
+    return (is_ff(master) and pin in ("CLK", "C", "CK")) or (master.upper().startswith("ICG") and pin == "CLK")
+
+
+def _is_inv(master):
+    return master.upper().startswith(("INV", "CKINV", "$_NOT_"))
+
+
+def collapse_clock_buffers(F, export_roots=()):
+    """Post-CTS netlists carry clknet buffer trees the synthesized form lacks.  Follow the clock net through the
+    inserted cells to its logical endpoint:
+      * a CTS dummy load (buffer/inverter with an unconnected output on a net that clocks flops) is dropped;
+      * a non-inverting single-in/single-out buffer whose output net has one driver, no top-level port and at least one
+        load, every load a flop/ICG CLK pin or another collapsible cell, is a pure clock-tree element: its output net
+        is unioned into its input net;
+      * an inverter A whose output net has one driver, no port, and whose every load is an inverter B whose own
+        output net has one driver, no port and only flop/ICG CLK pins as loads is an even-parity CTS pair (CKINV
+        pairs): A.in is unioned into every such B.out; the pair is dropped.
+    A single (odd) inverter, a buffer feeding a port, data, an ICG enable or a macro, a multi-driven net or an
+    unloaded cell is left untouched, so data used as a clock, the declared clock-export chain and polarity stay
+    visible.  Returns the set of collapsed cell indices."""
+    ports = set()
+    for r in list(F.top_port_bits):
+        ports.add(F.find(r))
+    gone = set()
+
+    def single_io(pp):
+        ins = [b for p, (d, b) in pp.items() if d == "in"]
+        outs = [b for p, (d, b) in pp.items() if d == "out"]
+        if len(ins) == 1 and len(outs) == 1 and len(ins[0]) == 1 and len(outs[0]) == 1:
+            return ins[0][0], outs[0][0]
+        return None
+
+    def clk_load(ci, p, m):
+        return (is_ff(m) and p in ("CLK", "C", "CK")) or (m.upper().startswith("ICG") and p == "CLK")
+
+    while True:
+        drivers, loads = defaultdict(int), defaultdict(list)
+        for ci, (m, path, pp) in enumerate(F.cells):
+            if ci in gone:
+                continue
+            for p, (d, bits) in pp.items():
+                for b in bits:
+                    if d == "out":
+                        drivers[F.find(b)] += 1
+                    else:
+                        loads[F.find(b)].append((ci, p, m))
+        cand, invs = {}, {}
+        for ci, (m, path, pp) in enumerate(F.cells):
+            if ci in gone:
+                continue
+            io = single_io(pp) if (_is_noninv_buf(m) or _is_inv(m)) else None
+            if io:
+                (cand if _is_noninv_buf(m) else invs)[ci] = (F.find(io[0]), F.find(io[1]))
+        # buffers that drive a declared forwarded-clock port are the export terminals: never collapsed themselves, but
+        # a clock-tree buffer may feed them (the export chain proof follows the net from the terminal to its source)
+        term = {ci for ci, (rin, rout) in cand.items() if rout in export_roots}
+
+        # CTS load-balancing dummies (OpenROAD clkload cells): a buffer/inverter whose output is unconnected, hung on a net
+        # that clocks flops.  It influences nothing; dropped so it does not count as a non-clock load of the tree.
+        def clocky(ci, rin):
+            """the net a dummy hangs on is a clock net: besides the dummy it feeds clock pins, collapsible clock buffers
+            or export terminals, and nothing else"""
+            others = [l for l in loads[rin] if l[0] != ci]
+            return bool(others) and all(clk_load(*l) or l[0] in cand or l[0] in term for l in others)
+
+        dummies = {ci for ci, (rin, rout) in list(cand.items()) + list(invs.items())
+                   if rout not in ports and drivers[rout] == 1 and not loads.get(rout)
+                   and any(clk_load(*l) for l in loads[rin])}
+        for ci, (m, path, pp) in enumerate(F.cells):       # clkload cells: no output pin connected at all
+            if ci in gone or ci in dummies or not (_is_noninv_buf(m) or _is_inv(m)):
+                continue
+            ins = [b for p, (d, b) in pp.items() if d == "in"]
+            if (len(ins) == 1 and len(ins[0]) == 1 and not any(d == "out" for p, (d, b) in pp.items())
+                    and clocky(ci, F.find(ins[0][0]))):
+                dummies.add(ci)
+        for ci in dummies:
+            cand.pop(ci, None)
+            invs.pop(ci, None)
+        for r in list(loads):
+            loads[r] = [l for l in loads[r] if l[0] not in dummies]
+        def net_ok(rout, rin):
+            return rout not in ports and rin != rout and drivers[rout] == 1 and bool(loads.get(rout))
+
+        while True:
+            bad = [ci for ci, (rin, rout) in cand.items()
+                   if ci in term or not net_ok(rout, rin)
+                   or not all(clk_load(*l) or l[0] in cand or l[0] in term for l in loads[rout])]
+            if not bad:
+                break
+            for ci in bad:
+                del cand[ci]
+        pairs = {}
+        okb = {ci for ci, (rin, rout) in invs.items()
+               if net_ok(rout, rin) and all(clk_load(*l) for l in loads[rout])}
+        for ci, (rin, rout) in invs.items():
+            ls = loads[rout]
+            if net_ok(rout, rin) and all(l[0] in okb and l[0] != ci for l in ls):
+                pairs[ci] = [l[0] for l in ls]
+        done = set(cand) | set(pairs) | {b for bs in pairs.values() for b in bs} | dummies
+        if not done:
+            break
+        for ci, (rin, rout) in cand.items():
+            F.union(rin, rout)
+        for ci, bs in pairs.items():
+            for bi in bs:
+                F.union(invs[ci][0], invs[bi][1])
+        gone |= done
+        if not (set(cand) | set(pairs) | dummies):
+            break
+    return gone
+
+
 def hier_module_types(text, top=None):
     """(top, {instance path: original module type}) of a HIERARCHICAL netlist (the kit 1_2_yosys.v). An ODB
     write_verilog netlist is flat (one module) yet keeps the same hierarchical instance paths, so the typed
@@ -902,7 +1019,8 @@ def _wrapped_pin_rows(data):
 
 
 def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(), clocks=(), land=None, dead=(),
-          exports=(), types=None, pad_clocks=(), native_clock_pins=(), spare=(), timed=(), seam=None, ring_reset=False):
+          exports=(), types=None, pad_clocks=(), native_clock_pins=(), spare=(), timed=(), seam=None, ring_reset=False,
+          collapse_clock_tree=True, fail_cap=50):
     """types: (top, {path: module}) from hier_module_types of the hierarchical netlist this flat netlist was written
     from (kit ODB write_verilog pass); fills only paths the netlist itself does not type; its top must match.
     straps: declared ID strap ports (OWNER 10-25 option B, straps.py): quasi-static strap_* inputs tied at the
@@ -992,8 +1110,13 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             raise ValueError(f"types netlist top {types[0]} != {top}")
         for k, v in types[1].items():
             F.module_types.setdefault(k, v)
+    F.top_port_bits = [b for p in T.ports for b in _bits_of(T, p)]
+    collapsed = collapse_clock_buffers(
+        F, {F.find(b) for t_, _s in (exports or ()) for b in _bits_of(T, t_)}) if collapse_clock_tree else set()
     drv, loads = defaultdict(list), defaultdict(list)
     for ci, (m, path, pp) in enumerate(F.cells):
+        if ci in collapsed:
+            continue
         for p, (d, bits) in pp.items():
             for b in bits:
                 r = F.find(b)
@@ -1037,7 +1160,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     roots_ports = defaultdict(list)
     for b, r in port_root.items():
         roots_ports[r].append(b)
-    res = dict(top=top, checked=0, ok=0, fails=defaultdict(list), flops={}, straps_exempt=sorted(straps or ()))
+    res = dict(top=top, checked=0, ok=0, fails=defaultdict(list), flops={}, straps_exempt=sorted(straps or ()),
+               clock_buffers_collapsed=len(collapsed))
     dead = set(dead or ())
     dead_seen = set()
     res["dead_declared"] = []
@@ -2062,19 +2186,25 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                                      f"from a 1-bit clock input port")
             continue
         cur, inv, why, seen = port_root[_bits_of(T, t_)[0]], 0, None, set()
+        prev_ci = None
         src_r = port_root[_bits_of(T, s_)[0]]
         first = True
         while cur != src_r:
             if not first and cur in roots_ports:
                 why = f"wired from port {roots_ports[cur][0]}, contract source {s_}"
                 break
-            if cur in seen or len(drv[cur]) != 1 or len(loads[cur]) != (0 if first else 1) or \
+            # post-CTS: a chain net may also feed clock pins (the collapsed clock-only side branches of the CTS tree);
+            # anything else beside the chain cell (data, a macro, a non-collapsed cell, a second port) still fails
+            side_bad = [ci2 for ci2, p2 in loads[cur] if not _is_clock_pin(F.cells[ci2][0], p2)]
+            if cur in seen or len(drv[cur]) != 1 or \
+                    (len(loads[cur]) != 0 if first else (len(side_bad) != 1 or side_bad[0] != prev_ci)) or \
                     len(roots_ports.get(cur, [])) != (1 if first else 0):
                 why = f"net {cur}: {len(drv[cur])} driver(s), {len(loads[cur])} load(s), ports {roots_ports.get(cur, [])[:3]}"
                 break
             seen.add(cur)
             first = False
             ci, _ = drv[cur][0]
+            prev_ci = ci
             m, path, pp = F.cells[ci]
             ins = [v for k, (dd, v) in pp.items() if dd == "in"]
             if not is_buf(m) or len(ins) != 1 or len(ins[0]) != 1:
@@ -2363,7 +2493,7 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     res["fails"] = {k: v for k, v in res["fails"].items()}
     nf = sum(len(v) for v in res["fails"].values())
     res["fail_counts"] = {k: len(v) for k, v in res["fails"].items()}
-    res["fails"] = {k: v[:50] for k, v in res["fails"].items()}
+    res["fails"] = {k: (v[:fail_cap] if fail_cap else v) for k, v in res["fails"].items()}
     empty = pins is not None and not res.get("planned_bits") and res["checked"] == 0    # a planned port-less type
     res["verdict"] = "PASS" if nf == 0 and (res["checked"] > 0 or empty) else "FAIL"
     res["flops"] = dict(list(res["flops"].items())[:20])
@@ -2384,6 +2514,9 @@ def main(argv=None):
                                    "{bus: D} (ICG form) or {bus: {D, form: hold_mux}} or {bus: {form: ring_start, ring: R}}")
     ap.add_argument("--types-from", help="hierarchical netlist (kit 1_2_yosys.v) giving instance-path module types "
                                          "for a flat ODB-written netlist (typed status-copy / origin proofs)")
+    ap.add_argument("--no-collapse-clock-tree", action="store_true",
+                    help="keep post-CTS clock-only buffer trees as cells (default: collapse them to their root)")
+    ap.add_argument("--all-fails", action="store_true", help="keep every failure message (default: first 50 per class)")
     a = ap.parse_args(argv)
     stf = a.straps or (str(Path(a.pins).parent) if a.pins else None)
     sl = kit_strap_list(Path(stf).parent if stf.endswith(".json") else stf) if stf else []
@@ -2402,7 +2535,7 @@ def main(argv=None):
     tml = kit_timed_list(Path(a.pins).parent) if a.pins else []
     sml = kit_seam_map(Path(a.pins).parent) if a.pins else {}
     pad_clocks, native_clock_pins = kit_pad_clocks(bd) if bd else ([], set())
-    r = guard(Path(a.netlist).read_text(), a.top, pins=pins, ft1=ft1, straps=sl, bumps=bl, clocks=ck, land=land, dead=dl, exports=ex, pad_clocks=pad_clocks, native_clock_pins=native_clock_pins, spare=spl, timed=tml, seam=sml,
+    r = guard(Path(a.netlist).read_text(), a.top, pins=pins, ft1=ft1, straps=sl, bumps=bl, clocks=ck, land=land, dead=dl, exports=ex, pad_clocks=pad_clocks, native_clock_pins=native_clock_pins, spare=spl, collapse_clock_tree=not a.no_collapse_clock_tree, fail_cap=None if a.all_fails else 50, timed=tml, seam=sml,
               types=hier_module_types(Path(a.types_from).read_text(), a.top) if a.types_from else None)
     r["netlist"] = a.netlist
     if a.types_from:

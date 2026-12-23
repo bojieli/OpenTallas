@@ -279,3 +279,26 @@ def test_write_kit_calls_closed_view_abstract_with_the_kit_inputs():
     assert a == ["P", "tn", "t", "v", "smod[tn]", "out", "iw.get(tn)", "low.get(tn)", "landing_infra", "block_metal", "block_metal_merge_nm", "ab"], a
     names = {getattr(n.func, "id", "") for n in ast.walk(tree) if isinstance(n, ast.Call)}
     assert not names & {"retarget_lef_macro", "scalar_view_pins", "cut_reserved_lef"}
+
+
+def test_bay_key_ignores_the_legaliser_budget_and_the_cached_stages_never_read_it(tmp_path, monkeypatch):
+    """--bay-cell-secs (#828): a cell that spends the budget is listed and the build FAILS (LegalError) before any abstract stage runs, so a
+    cut-off result has no way into the cache; the cached stages take the legaliser's output (the bays) as an input, by content, and never
+    read the budget themselves; a change of the legaliser code moves every bay key (clock_bay_legal.py is in the code sha)"""
+    import inspect
+    m, mp, bays = _setup(tmp_path)
+    cols = _O.Columns(m, {"M5": []})
+    monkeypatch.setattr(DT, "BAY_CELL_SECS", None)
+    k0 = _key(m, mp, bays, cols)
+    monkeypatch.setattr(DT, "BAY_CELL_SECS", 0.01)
+    assert _key(m, mp, bays, cols) == k0
+    for f in (DT._bay_one, DT._bay_key, DT._closed_view_abstract, DT.bay_openings_apply):
+        assert "BAY_CELL_SECS" not in inspect.getsource(f), f.__name__
+    assert '"clock_bay_legal.py"' in inspect.getsource(DT._abs_code_sha)
+
+
+def test_bay_worker_loads_the_layers_the_block_metal_map_carries():
+    """main (DIE-S81 12-23): block-metal maps carry M3 and only some layers; the die-cell columns must use the map's own layers, not a fixed list"""
+    import inspect
+    src = inspect.getsource(DT._bay_one)
+    assert "BM.map_layers(d_)" in src and "BM.LAYERS" not in src

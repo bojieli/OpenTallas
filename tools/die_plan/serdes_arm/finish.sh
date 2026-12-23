@@ -8,12 +8,15 @@ K=$D/kit
 N=$(basename "$(dirname "$(ls -d $SEED/run/results/asap7/*/base | head -1)")")
 S=run/results/asap7/$N/base
 IMG=openroad/orfs:asap7lock
+TOOLS=${TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}
 test -s $R/5_2_route.odb; test ! -s $R/unrouted.txt; test ! -e $K
 mkdir -p $D
 rsync -a --exclude /run --exclude '/*.odb' --exclude '/signoff*' --exclude '/merged_gds_drc*' --exclude '/lec*/' --exclude '/lec.json' $SEED/ $K/
 cp $SEED/signoff.py $SEED/signoff_profile.py $K/
 # SERDES-ECO 12-06: finish_arm.sh excluded /merged_gds_drc* and so lost merged_gds_drc.py (signoff.py: merged_gds_drc NOT RUN, ModuleNotFoundError)
 for f in merged_gds_drc.py merged_gds_drc_pya.py merged_net_witness.py merged_net_witness_odb.py view_sources.py; do [ -f $SEED/$f ] && cp $SEED/$f $K/ || true; done
+# KIT-VIEWS-PER-CORNER 12-23: the shared per-corner FF view step (ORFS' two-scene bc scene is a TT-like FF)
+cp -f $TOOLS/kit_views_per_corner.sh $TOOLS/lib_corner_guard.py $K/; cp -f $TOOLS/../../physical/common_flow/corners.tcl $K/corners.tcl
 mkdir -p $K/$S
 for d in logs reports objects; do cp -a $SEED/run/$d $K/run/; done
 for f in $SEED/$S/*; do
@@ -31,6 +34,7 @@ docker run --rm --network none -e HOME=/tmp -v $K:/work -w /OpenROAD-flow-script
 test -s $K/$S/6_final.odb; test -s $K/$S/6_final.spef
 rc=0
 docker run --rm --network none -e HOME=/tmp -v $K:/work -w /OpenROAD-flow-scripts/flow $IMG bash -c "source /OpenROAD-flow-scripts/env.sh >/dev/null; $M do-generate_abstract 'CORNERS=tc bc'; rc=\$?; chown -R $(id -u):$(id -g) /work; exit \$rc" > $D/abstract.log 2>&1 || rc=1
+docker run --rm --network none -e HOME=/tmp -v $K:/work -w /OpenROAD-flow-scripts/flow $IMG bash -c "source /OpenROAD-flow-scripts/env.sh >/dev/null; export M='$M'; bash /work/kit_views_per_corner.sh; rc=\$?; chown -R $(id -u):$(id -g) /work; exit \$rc" > $D/views.log 2>&1 || rc=1
 python3 -I $K/signoff.py run --run-dir $K/run --kit $K --out $K/signoff --image $IMG --corners tt,ff --flow-tag "$(cat $K/flow_tag)" > $D/signoff.log 2>&1 || rc=1
 grep -E '^SIGNOFF|^  - ' $D/signoff.log | head -20
 exit $rc

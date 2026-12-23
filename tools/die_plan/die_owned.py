@@ -67,10 +67,24 @@ def assign_regions(block_taps, extra, regions, cell=200.0):
     return res
 
 
+def read_die_cells_file(path):
+    """the --die-cells file, read ONCE: {path (absolute), data (the bytes), sha256}.  The cells in use are parsed from these bytes
+    (parse_die_cells) and the kit records and copies exactly these bytes, so a file replaced later cannot be recorded for cells it never gave."""
+    import hashlib
+    p = Path(path).resolve()
+    data = p.read_bytes()
+    return dict(path=str(p), data=data, sha256=hashlib.sha256(data).hexdigest())
+
+
 def load_die_cells(path):
     """[(name, x0, y0, x1, y1)] um of every die-owned flop of a START stage manifest (stages[].flop_rects_um and the reset
     relays)"""
-    d = json.loads(Path(path).read_text())
+    return parse_die_cells(Path(path).read_bytes(), path)
+
+
+def parse_die_cells(data, path="<die-cells>"):
+    """load_die_cells of bytes already read"""
+    d = json.loads(data)
     out = []
     for s in d["stages"]:
         for k, r in enumerate(s["flop_rects_um"]):

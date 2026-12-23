@@ -136,6 +136,23 @@ def suggestion(peak):
     return max(math.ceil(peak * 1.2), math.ceil(peak + MARGIN_GB))
 
 
+def route_bind_demand(mb):
+    """GB route_bind.py check itself demands for a database of this size (tools/die_plan/route_bind_need.py, the table route_bind's Session.fits uses);
+    None when that module cannot be found next to this tool: then the class is never lowered (a cut below the demand makes route_bind refuse)"""
+    try:
+        import importlib.util
+        here = os.path.dirname(os.path.realpath(__file__))
+        for c in (os.path.join(here, "..", "die_plan", "route_bind_need.py"), os.path.join(here, "route_bind_need.py")):
+            if os.path.isfile(c):
+                sp = importlib.util.spec_from_file_location("route_bind_need", c)
+                m = importlib.util.module_from_spec(sp)
+                sp.loader.exec_module(m)
+                return m.demand_gb(int(mb * 1e6))
+    except Exception:                                      # noqa: BLE001
+        pass
+    return None
+
+
 def route_bind_peak(mb):
     for lim, peak in ROUTE_BIND_BY_MB:
         if mb <= lim:
@@ -169,12 +186,20 @@ def check(words, mem, env=None, table=None):
     sugg = e.get("suggest_gb") or math.ceil(max(peak * 1.25, peak + 4))
     how_s = "class %s: peak %.1f GB over %d finished runs" % (key, peak, n)
     sized = True
+    dem = None
     if key == "route_bind.py:check":
         mb, mixed = db_mb(words)
         if mb is not None:
             p = route_bind_peak(mb)
             peak, sugg = p, suggestion(p)
             how_s = "route_bind check of a %.0f MB database (largest found): measured peak %.1f GB" % (mb, p)
+            dem = route_bind_demand(mb)
+            if dem is None:
+                sized = False
+                how_s += "; route_bind's own demand could not be read (route_bind_need.py missing), so no lowering"
+            elif dem > sugg:                    # 12-23: never cut below what route_bind.py itself demands for this database (else it refuses: re-check needs N GB)
+                sugg = dem
+                how_s += "; route_bind demands %d GB" % dem
             if mixed:
                 sized = False
                 how_s += "; databases of different sizes found, which one is used is unclear"
@@ -195,6 +220,8 @@ def check(words, mem, env=None, table=None):
         sugg = max(sugg, math.ceil(peak))           # never below the class peak (growers up to 195 GB)
     if mem < peak:
         return mem, "MEM-WARN: --mem %g is below the measured peak (%s); suggested --mem %d; %s" % (mem, how_s, max(sugg, math.ceil(peak)), NOTE)
+    if key == "route_bind.py:check" and sized and dem is not None and mem < dem:
+        return mem, "MEM-WARN: --mem %g is below route_bind's own demand of %d GB for this database (%s); route_bind will refuse it; suggested --mem %d; %s" % (mem, dem, how_s, max(sugg, dem), NOTE)
     if mem > FACTOR * sugg and n >= MIN_RUNS:
         if not certain:
             return mem, "MEM-WARN: --mem %g is above 1.5 x the measured suggestion %d (%s) but the command is %s, so it is NOT lowered; %s" % (

@@ -43,6 +43,7 @@ static Res run_case(long L) {
       m.d = 0x5A000000u + (unsigned)(t >= tw0 ? (t - tw0) / T : 0);
     }
     if (rr) m.rst_n = (t >= tr0) ? 1 : 0;
+    m.eval();                         // settle the wrapper's combinational data path BEFORE any clock moves (NW > 1 wide stamp)
     if (ff) m.fclk = 0;
     if (rf) m.clk = 0;
     if (fr) m.fclk = 1;

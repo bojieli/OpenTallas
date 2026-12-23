@@ -2043,7 +2043,7 @@ def probe_restore_cmd(W):
             f'rm -f {w}/{PROBE_KEEP}/"$u"; done; true')
 
 
-def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
+def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request="", defer_row=False):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
     tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
@@ -2052,7 +2052,7 @@ def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=
     base = f"python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}"
     old = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "")
     new_flags = (" --default-stack" if default_stack else "") + (f" --low-stack-reason {q(low_reason)}" if low_reason else "") + (" --stack-off" if stack_off else "") \
-        + (f" --cons-request {q(cons_request)}" if cons_request else "")
+        + (f" --cons-request {q(cons_request)}" if cons_request else "") + (" --defer-exception-row" if defer_row else "")
     if new_flags:
         # LAYER-DEFAULT review 4: an rt older than 12-17 (a job pinned with flow_refresh_pin) rejects the new flags (argparse rc 2).  The tool then runs
         # in the form every rt supports, = the explicit OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=<max> path (stack13 applied, that max layer); the refusals
@@ -2120,7 +2120,8 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
         return True, (f"STACK13_POSTGEN CORE-NOT-STACK13 {kit}: stack13 is requested (OT_GEN_STACK13=1) "
                       "but no core generator applies it and a core kit is not patched after gen: this core kit is NOT a stack13 kit (warning)")
     cons_req = str(env.get("OT_CONS_MAX_LAYER") or "").strip() if str(env.get("OT_CONS_KIT", "")).strip() == "1" else ""
-    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, default_stack=mode == "default", low_reason=low, cons_request=cons_req))
+    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, default_stack=mode == "default", low_reason=low, cons_request=cons_req,
+                                         defer_row=str(mx).upper() in ("M10", "M11")))
     ok, line = stack13_postgen_verdict(rc, txt)
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 
@@ -6274,6 +6275,9 @@ def spec_for(cfg, die, item, hub, parent=None, kind="type"):
             "host_caps": dict(d.get("gen_host_min_free_gb") or {}),
             "hosts": tree_hosts(cfg, die, item, opt(cfg, die, "hosts")), "hub": hub, "place_prefer": tree_hosts(cfg, die, item, opt(cfg, die, "place_prefer") or [], keep_order=True),
             "place_mem_gb": place_mem_gb(cfg, die, item), "place_threads": int(opt(cfg, die, "place_threads")),
+            # TOOLFIX 12-23: the route ladder's memory cap was 2 x place_mem_gb (2 x 48 = 96 GB) although a global route peaks at ~100 GB; a die / global route_mem_cap_gb in kit_wave.json
+            # reaches the spec (the chain reads sp["route_mem_cap_gb"]); absent = no key = the old 2 x mem
+            **({"route_mem_cap_gb": int(opt(cfg, die, "route_mem_cap_gb"))} if opt(cfg, die, "route_mem_cap_gb") else {}),
             "kit_self_contained": str((d.get("kit_self_contained_by_item") or {}).get(item) or opt(cfg, die, "kit_self_contained") or cfg.get("kit_self_contained") or "list"),
             "geom_mem_gb": int(opt(cfg, die, "geom_mem_gb")), "geom_grt_wall_s": int(opt(cfg, die, "geom_grt_wall_s")), "gen_mem_gb": int(opt(cfg, die, "gen_mem_gb")),
             # A measured large elaboration can override its own lint container
@@ -8209,7 +8213,7 @@ def counted_now(cfg, st, die, item, block=None):
 # src_base (KW-FIX-44 11-10, COORD): the commit a wave source tree actually started from; src_sha names the commit its
 # switch inputs came from, and the tree was never at it.  A record of provenance, so not an input.
 INPUT_SKIP = {"kit_self_contained", "src_base", "die", "item", "kind", "event", "gen_host", "roam_hosts", "work", "root", "hosts", "hub", "place_prefer", "place_mem_gb",
-              "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
+              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
               "start_delay_s", "resume_from", "kit_rtl_reuse", "future_lec", "src", "plan", "queue_src", "region_guide_geom", "leafslew_form",
               "prov_views", "geom_advisory", "place_spill", "hold_items", "route_hold_items", "dedup_group",
               "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins",
@@ -11065,6 +11069,14 @@ def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
 from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    # P-RUNTIME-MANIFEST 11-27
 
 
+def private_work_dir(root, lane=None, work=None):
+    """the dir a private kit's work dir is created IN: --work as given (then the work dir IS that path), else <root>/private/<lane>; private_spec appends <item>_<stamp>.
+    ONE function for private_spec and for the private-spec --host drain check, so the disk judged is the disk the job writes to (COORD 12-23, #836)"""
+    if work:
+        return work
+    return f"{root}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}"
+
+
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
                  host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
                  prep_dir=None, plan_bundle=True):
@@ -11231,7 +11243,7 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if keys:
         sp["env_ab"] = {"keys": sorted(set(keys)), "why": str(why).strip()}
     stamp = time.strftime("%m%d%H%M%S")
-    sp["work"] = work or f"{sp['root']}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}/{item}_{stamp}"
+    sp["work"] = work or f"{private_work_dir(sp['root'], lane)}/{item}_{stamp}"
     sp["private"] = {"of": f"{die}/{item}", "lane": lane, "created": now_s(), "wave_env": wave["env"],
                      "wave_env_sha": hashlib.sha256(json.dumps(wave["env"], sort_keys=True).encode()).hexdigest()[:16],
                      "wave_gen_args": wave["gen_args"], "wave_plan": wave["plan"], "wave_src": wave["src"], "plan_derived": sorted(derived)}
@@ -12125,6 +12137,45 @@ def probe_through_ab(ab, why, probe_through=False, probe_only=False):
     return ab, why
 
 
+def _output_dir_for_drain(a, cfg, lane=""):
+    """the dir the private kit is created in, from the SAME function private_spec uses (private_work_dir): --work as given, else <root>/private/<lane> with the root spec_for
+    computes for this die/item (work_root/<die>/<event>).  No guess from the environment: lanes that want scratch3 pass --work on scratch3.  '' when unknown."""
+    if getattr(a, "work", None):
+        return str(a.work)
+    root = spec_for(cfg, a.die, a.item, a.host)["root"]
+    return private_work_dir(root, lane or os.environ.get("OT_LANE", ""))
+
+
+def _drain_cleared_by_output_disk(a, cfg, hub, dr):
+    """TOOLFIX 12-23 (COORD, CLOSURE-SVC-LO arm_M-W1b on intel3): private-spec judged --host by ot-run --status = scratch2's free space although the job's work dir is on
+    /srv/opentallas-scratch3.  -> {a.host} when the disk that holds the output dir (ot-run's dir_free: nearest existing ancestor) has room under the SAME admit cap
+    (die caps merged with host_drain's, unchanged); {} otherwise.  Any failure (no dir known, probe error, ot-run not loadable) -> {}: the status verdict stands, as before."""
+    try:
+        d = _output_dir_for_drain(a, cfg, getattr(a, "lane", "") or "")
+        if not d or a.host not in dr:
+            return set()
+        import importlib.machinery, importlib.util
+        real = os.path.realpath(OT_RUN)
+        sys.path.insert(0, os.path.dirname(real))
+        ld = importlib.machinery.SourceFileLoader("ot_run_dirfree", real)
+        sp = importlib.util.spec_from_loader("ot_run_dirfree", ld)
+        m = importlib.util.module_from_spec(sp)
+        ld.exec_module(m)
+        free = m.dir_free(a.host, d)
+        if free is None:
+            return set()
+        HD = _host_drain()
+        allc = dict(HD.load_caps())
+        for h, v in (((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}).items():
+            try:
+                allc[h] = max(int(allc.get(h) or 0), int(v))
+            except (TypeError, ValueError):
+                pass
+        return set() if HD.draining(allc, {a.host: free}) else {a.host}
+    except Exception:
+        return set()
+
+
 def private_spec_cmd(a):
     detach_stdin(getattr(a, "stdin", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -12144,6 +12195,8 @@ def private_spec_cmd(a):
             _dr = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, parse_otrun_status(_p.stdout if _p.returncode == 0 else ""), hub)
         except Exception:
             _dr = set()
+        if a.host in _dr:
+            _dr = _dr - _drain_cleared_by_output_disk(a, cfg, hub, _dr)
         if a.host in _dr:
             print(f"private-spec: --host {a.host} is DRAINING (scratch free under its admit cap, dies.<die>.gen_host_min_free_gb); pick another --host "
                   f"(gen hosts: {', '.join(h for h in gen_hosts(cfg, a.die, a.item) if h not in _dr)})", file=sys.stderr)

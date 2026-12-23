@@ -51,3 +51,27 @@ class ItemMem(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class RouteMemCap(unittest.TestCase):
+    """TOOLFIX 12-23: the route ladder cap (chain: sp route_mem_cap_gb or 2 x mem = 96 GB at 48) must be settable from kit_wave.json (die > global); a global route peaks near 100 GB"""
+    def spec(self, c, item="kv3_pc"):
+        return KW.spec_for(c, "qwen_kvsys", item, "intel2")
+
+    def test_absent_means_no_key_and_the_chain_default_stays(self):
+        self.assertNotIn("route_mem_cap_gb", self.spec(cfg()))
+
+    def test_die_value_beats_global_and_reaches_the_spec(self):
+        c = cfg(route_mem_cap_gb=160)
+        self.assertEqual(self.spec(c)["route_mem_cap_gb"], 160)
+        c = cfg()
+        c["route_mem_cap_gb"] = 120
+        self.assertEqual(self.spec(c)["route_mem_cap_gb"], 120)
+        c["dies"]["qwen_kvsys"]["route_mem_cap_gb"] = 200
+        self.assertEqual(self.spec(c)["route_mem_cap_gb"], 200)
+
+    def test_the_cap_is_not_an_input_so_the_input_hash_is_unchanged(self):
+        self.assertEqual(KW.input_hash(self.spec(cfg())), KW.input_hash(self.spec(cfg(route_mem_cap_gb=160))))
+
+    def test_the_chain_reads_the_spec_key(self):
+        self.assertIn('int(sp.get("route_mem_cap_gb") or 2 * mem)', (Path(KW.__file__)).read_text())

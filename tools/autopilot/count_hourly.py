@@ -343,6 +343,23 @@ def index_record_counts(listing, row):
     return archive_record_counts(row_record(listing, row), re.search(r"\bR-MINIMAL\b", row.get("src") or "") is not None)
 
 
+NOTREAL_TSV = "NOTREAL-MASTER.tsv"      # lanes/: time, host, odb, sha, why -- written by auto_export's drain for a database holding an OT_NOTREAL_* master
+
+
+def notreal_shas(coord):
+    """NOTREAL-GATE 12-22 (COORD): database shas named by lanes/NOTREAL-MASTER.tsv (4th column).  A placeholder database is never counted:
+    index_row_states calls it revoked, stop_rows holds it as odb:<sha>.  A missing file = nothing was ever recorded."""
+    out = set()
+    try:
+        for ln in (Path(coord) / "lanes" / NOTREAL_TSV).read_text().splitlines():
+            f = ln.split("\t")
+            if ln.strip() and not ln.startswith("#") and len(f) >= 4 and f[3].strip() not in ("", "-"):
+                out.add(f[3].strip())
+    except OSError:
+        pass
+    return out
+
+
 def index_row_states(index_json, honour_holds=True):
     """-> (row dict, None when the row is a signed unit, else why not) for every AGIdock INDEX row"""
     try:
@@ -354,6 +371,7 @@ def index_row_states(index_json, honour_holds=True):
         return
     head = lines[0].split("\t")
     revoked = revoked_odb_shas(COORD)
+    notreal = notreal_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
     done = merged_drc_gate.load_gate_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30; the latest verdict of the database wins; a COORD-allowlisted WAIVED row (owner ruling) passes the gate, never as a measured PASS
     gone = revoked_index_units(COORD, lines[1:])
@@ -367,6 +385,8 @@ def index_row_states(index_json, honour_holds=True):
             return "die not counted"
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             return "not an archived export"
+        if row.get("sha256") in notreal:
+            return "placeholder database (OT_NOTREAL_* master, NOTREAL-MASTER.tsv)"
         if row.get("sha256") in revoked or (row.get("die"), row.get("element"), row.get("record"), row.get("sha256")) in gone:
             return "revoked (COUNT-REVOKED)"
         if ((rid or "%s/%s" % (row.get("die"), row.get("element"))) in held
@@ -459,6 +479,7 @@ def stop_rows(coord):
                 hold.append(f[0].strip())
     except OSError:
         pass
+    hold += ["odb:" + x for x in sorted(notreal_shas(coord))]                      # NOTREAL-GATE 12-22: a placeholder database is held like a revoked one
     hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
                                                                   Path(coord) / merged_drc_gate.VERDICTS))]
     return rev, hold

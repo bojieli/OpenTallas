@@ -88,6 +88,24 @@ def main(argv=None):
     decl=[l for l in cv[mc.end():].split('\n') if l.strip().startswith(('input','output'))]
     t=open(K+'/grt/grt.tcl').read()
     rports,rbody,unrouted=demote_provisional(K,t,rports,rbody)
+    anc = os.environ.get("OT_START_CLK_ANCHORS")      # start_clk_anchor.py OUT: NOT-REAL route-only sinks of the START stage clock taps
+    anc_tcl = []
+    if anc:
+        av = Path(anc, "start_clk_anchors.v").read_text()
+        names = re.findall(r"^\s*\S+\s+(st_\w+)\s+\(\.clk\((t_st_\w+__clk)\)\);$", av, re.M)
+        if len(names) != len([l for l in av.split("\n") if l.strip()]) or not names:
+            raise SystemExit("OT_START_CLK_ANCHORS: unparsed line in start_clk_anchors.v")
+        taken = set(re.findall(r"\b\w+\b", rbody))
+        if clash := sorted(n for n, _ in names if n in taken):
+            raise SystemExit(f"OT_START_CLK_ANCHORS: instance name already in the route netlist: {clash[:3]}")
+        if missing := sorted(t for _, t in names if t not in P):
+            raise SystemExit(f"OT_START_CLK_ANCHORS: tap port not in the die clock tree: {missing[:3]}")
+        rbody += av                    # BEFORE the tap join: tap_terminals.apply then joins t_st_<id>__clk to st_<id>.clk by name like any other tap
+        anc_tcl = [l for l in Path(anc, "start_clk_anchors.tcl").read_text().split("\n") if l.startswith("place_inst")]
+        if len(anc_tcl) != len(names):
+            raise SystemExit("OT_START_CLK_ANCHORS: place_inst count differs from the instance count")
+        Path(O, "start_clk_anchor.lef").write_text(Path(anc, "start_clk_anchor.lef").read_text())
+        print("OT_START_CLK_ANCHORS NOT-REAL route-only sinks:", len(names))
     rbody=TT.apply(K,rbody,cports,O)     # the instance clk_tN terminals join their die tap nets (shared with dieclock_route_step.combo)
     v=f"module die_combo ({', '.join(rports+cports)});\n"+'\n'.join(decl)+'\n'+rbody+'\n'.join(out)+'\nendmodule\n'
     open(O+'/combo.v','w').write(v)
@@ -104,6 +122,7 @@ def main(argv=None):
     tail=f"""source /work/grt/obs.tcl
 {chr(10).join(pins)}
 {chr(10).join(insts)}
+{chr(10).join(anc_tcl)}
 puts "OT_T clockplaced [expr {{[clock seconds]-$t0}}]"
 foreach f [glob $::env(LIBDIR)/*RVT_$::env(CORNER)_nldm*.lib*] {{ read_liberty $f }}
 create_clock -name dck -period {PERIOD_PS} [get_ports root]
@@ -133,6 +152,7 @@ puts OT_DONE
     tail=tail.replace("foreach f [glob $::env(LIBDIR)/*RVT_$::env(CORNER)_nldm*.lib*] { read_liberty $f }\n","")
     pre=pre.replace('read_verilog /out/combo.v',"foreach f [glob $::env(LIBDIR)/*RVT_$::env(CORNER)_nldm*.lib*] { read_liberty $f }\nread_verilog /out/combo.v")
     pre=pre.replace('/work/grt/tracks.tcl','/work/grt/tracks.tcl')
+    if anc: pre=pre.replace('read_verilog /out/combo.v','read_lef /out/start_clk_anchor.lef\nread_verilog /out/combo.v')
     open(O+'/combo.tcl','w').write(pre+tail)
     print('ports',len(rports),len(cports),'ck insts',len(insts),'pins',len(pins))
     return 0

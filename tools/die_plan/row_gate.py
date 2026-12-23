@@ -673,8 +673,10 @@ def resume_inputs(a, specs, src, rt, out, bind_env, lane, R):
         gate=one([a.die, lane, bool(getattr(a, "cow", False)), a.plan_name, a.row_id, sorted(set(a.overrides)), a.drop_failed_rows]),
         source=one([str(src), RZ.tree_identity(src)]), base=one([a.base, R["base"]["sha256"]]), asbuilt=one([a.asbuilt, R["asbuilt"]["sha256"]]),
         row_meta=files(a.row_meta), prior_writes=files(a.prior_writes))
+    ex = {e["rel"]: Path(e["path"]) for e in COW.parse_extra(getattr(a, "extra_ro", None), src)}
+    apply_in["extra_ro"] = one([[e, str(p), sha(p)] for e, p in sorted(ex.items())])   # a changed extra file re-runs the steps
     for rel in (a.base, a.asbuilt):
-        for q in RZ.json_paths(src / rel):
+        for q in RZ.json_paths(ex.get(rel, src / rel)):
             if not q.startswith((str(src) + os.sep, str(out) + os.sep, rt + os.sep)):
                 apply_in[f"plan.names.{q}"] = RZ.path_files(q, out)
     receipt, ctree = getattr(a, "native_reset_receipt", None), getattr(a, "die_ctree", None)
@@ -735,12 +737,20 @@ def gate(a):
         return 0 if verdict == "READY" else 1
 
     # inputs
+    try:
+        extras = COW.parse_extra(getattr(a, "extra_ro", None), src)
+    except (OSError, ValueError) as e:
+        done("NOT", str(e))
+        return finish()
+    xin = {e["rel"]: Path(e["path"]) for e in extras}
+    if extras:
+        R["extra_ro"] = extras                            # path + sha256 of every file mounted read-only into the tree
     for rel in (a.base, a.asbuilt):
-        if not (src / rel).is_file():
-            done("NOT", f"input missing: {src / rel}")
+        if not (xin.get(rel) or src / rel).is_file():
+            done("NOT", f"input missing: {xin.get(rel) or src / rel}")
             return finish()
     R["base"]["sha256"] = sha(src / a.base)
-    R["asbuilt"]["sha256"] = sha(src / a.asbuilt)
+    R["asbuilt"]["sha256"] = sha(xin.get(a.asbuilt) or src / a.asbuilt)
     try:
         fj = json.loads((src / ".fork.json").read_text())
         R["src_tree"].update(manifest=fj.get("src_manifest_hash"), fork_of=fj.get("src"))
@@ -761,7 +771,7 @@ def gate(a):
     r8_pin = {}
     if not a.no_r8:                                       # P-ROLL-R8-PIN-DROP: every path that re-derives R8 (ordinary fork, scoped or whole --cow)
         try:
-            r8_pin = whole_cow_r8_pin(src, a.asbuilt, a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)
+            r8_pin = whole_cow_r8_pin(src, str(xin.get(a.asbuilt) or a.asbuilt), a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)
         except (OSError, ValueError) as e:
             done("NOT", str(e))
             return finish()
@@ -811,7 +821,7 @@ def gate(a):
         try:
             if not COW.mounted(out):
                 raise ValueError("copy-on-write requires the private overlay")
-            R["fork"] = COW.prepare(src, tree, rt, a.base, a.asbuilt, lane, RN.r8_tables)
+            R["fork"] = COW.prepare(src, tree, rt, a.base, a.asbuilt, lane, RN.r8_tables, extras)
             R["src_tree"].update(manifest=R["fork"]["src_manifest_hash"])
         except (OSError, ValueError) as e:
             done("NOT", str(e))
@@ -1550,6 +1560,7 @@ def gate_inputs(a, environ=None):
             vals.append(str(autopilot))
         vals += [r.get("path"), r.get("base")] + re.findall(r"(?<![\w.-])/[\w.@+=/-]+", r.get("args") or "")
     vals += [str(kv).partition("=")[2] for kv in a.env or []]
+    vals += [str(kv).partition("=")[2].partition(":")[0] for kv in getattr(a, "extra_ro", None) or []]
     vals += [env.get(k) for k in ("OT_ROW_GATE_KW_JSON", "OT_BIND_YOSYS", "OT_TAPLOAD_MANIFEST")]
     # FLOW-RESUME 12-06 (leaf gates: the row-meta file was not visible inside the gate container): every path an OPTION names is declared too
     vals += [str(getattr(a, k)) for k in OPTION_PATHS if getattr(a, k, None)]
@@ -1833,6 +1844,10 @@ def main(argv=None):
     g.add_argument("--light", action="store_true", default=os.environ.get("OT_ROW_GATE_LIGHT") != "0",
                    help="P-POSTPUBLISH-DISK: use the sparse --cow overlay instead of a full 60 GB fork when the gate is eligible "
                         "(scoped types, sealed source, pinned OT_BIND_YOSYS, no --keep-*); otherwise the ordinary fork. DEFAULT ON (COORD 11-26); OT_ROW_GATE_LIGHT=0 turns it off")
+    g.add_argument("--extra-ro", action="append", default=[], metavar="REL=ABS[:SHA256]",
+                   help="with --cow: mount the regular file ABS read-only at REL inside the tree (an as-built or landing sidecar that is not in the "
+                        "sealed source); nothing is copied, the lower tree is untouched, the path and sha256 go into ROW-READY.extra_ro; "
+                        "refused when REL already exists in the source or the pinned SHA256 differs")
     g.add_argument("--cow", action="store_true",
                    help="isolate a terminal gate in a copy-on-write overlay of a sealed source")
     a = ap.parse_args(argv)
@@ -1849,6 +1864,14 @@ def main(argv=None):
             g.error("R8 pin inputs require all three --r8-pin-* options and an R8 refresh (no --no-r8)")
         if not re.fullmatch(r"[0-9a-f]{64}", a.r8_pin_pre_sha256):
             g.error("--r8-pin-pre-sha256 requires a full lowercase SHA-256")
+    if a.extra_ro and not a.cow:
+        g.error("--extra-ro requires --cow")
+    if a.extra_ro:
+        try:
+            if str(a.base) in {e["rel"] for e in COW.parse_extra(a.extra_ro, Path(a.src).resolve())}:
+                g.error("--extra-ro cannot supply --base: the base plan must be inside the sealed source")
+        except (OSError, ValueError) as e:
+            g.error(str(e))
     if a.cow and (a.keep_tree or a.keep_fork):
         g.error("--cow cannot retain a materialized tree or fork")
     if a.cow and a.resume_fork:
@@ -1887,7 +1910,8 @@ def run_here(a, argv, g, cow_whole):
                     print("row_gate: cached declared action (OT_ROW_GATE_CACHE=0 turns it off)", flush=True)
                     return subprocess.run(cc, cwd=str(out), env={**os.environ, GATE_CACHED_ENV: "1"}).returncode
                 local = [] if a.local else ["--local"]
-                return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger)
+                kw = {"extras": COW.parse_extra(a.extra_ro, src)} if a.extra_ro else {}      # no --extra-ro: the call is unchanged
+                return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger, **kw)
         except (OSError, ValueError) as e:
             g.error(str(e))
     with in_process_env(a.env):

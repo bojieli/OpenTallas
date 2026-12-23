@@ -10,6 +10,9 @@ B=$(ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none $H "ls -d $K/r
 scp -o ControlPath=none -q $H:$B/$M.lef $V/$M.lef
 scp -o ControlPath=none -q $H:$B/${M}_tc.lib $V/${M}_tt.lib
 scp -o ControlPath=none -q $H:$B/${M}_bc.lib $V/${M}_ff.lib
+# the bc scene of a two-scene write_timing_model is TT-like (header 25 C / 0.70 V, clock-to-output ~3 ps under TT): never publish it as the FF view
+python3 "$(dirname "$0")/../lib_corner_guard.py" $V/${M}_tt.lib $V/${M}_ff.lib \
+  || { echo "publish_view: $M ${M}_ff.lib is not an FF library (lib_corner_guard REFUSED)"; exit 2; }
 for f in config.mk constraint.sdc pins.json ECO.json; do scp -o ControlPath=none -q $H:$K/$f $V/$f; done
 scp -o ControlPath=none -q $H:$K/signoff/signoff.json $V/signoff.json
 scp -o ControlPath=none -q $H:$K/lec_routed/lec.json $V/lec_routed.json

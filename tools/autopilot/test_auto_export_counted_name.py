@@ -33,7 +33,7 @@ def _drain(tmp_path, monkeypatch, L, rows, cands, osha, list_only=False, hashed=
         if mode == 'hash':
             if hashed is not None:
                 hashed.append(arg['paths'])
-            return [{p: ((osha if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+            return [{p: ((osha if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}]
         if mode == 'refusal' and markers is not None:
             markers.append((h, arg))
         return []
@@ -127,7 +127,7 @@ def test_the_refusal_is_saved_before_the_log_line_and_the_marker(tmp_path, monke
 
     def boom(h, mode, arg, timeout=0):
         if mode == 'hash':
-            return [{p: ((OTHER if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+            return [{p: ((OTHER if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}]
         if mode == 'refusal':
             raise Crash()
         return []
@@ -166,7 +166,7 @@ def test_the_marker_probe_is_best_effort_with_a_short_timeout(tmp_path, monkeypa
 
     def probe(h, mode, arg, timeout=0):
         if mode == 'hash':
-            return [{p: ((OTHER if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+            return [{p: ((OTHER if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}]
         if mode == 'refusal':
             calls.append((h, timeout))
             raise TimeoutError('host unreachable')

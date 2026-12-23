@@ -1046,7 +1046,7 @@ ROOT_SCRATCH_ROOTS = tuple(x for x in os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS"
 # EPYC2-S3 11-15 (COORD, FABLE-FLOW-0815 item 2): epyc2 scratch2 (880 GB nvme) sat at 100% while its 3.5 TB root disk
 # (scratch3 bind) was idle.  Per-host authorized second roots, in addition to OT_RUN_ROOT_SCRATCH_ROOTS (every host):
 # "host=root;root,host=root".  OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS= (empty) turns the default off.
-_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
+_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
 ROOT_SCRATCH_ROOTS_HOSTS = {k.strip(): tuple(r for r in v.split(";") if r) for k, _, v in (x.partition("=") for x in _RSH.split(","))
                             if k.strip() and v.strip()}
 
@@ -2248,19 +2248,58 @@ def status(hosts):
         print(f"ot-run status: BLOCKED {_age / 60:.0f} min {_ln or '-'} {_d}: {_w}")
 
 
-def drain_state(hosts):
-    """FLOW-OPS-0900 fix 4: (host_drain module or None, {host: (free, cap)}) for the hosts with an admit cap, probed now"""
+def drain_free(row, d=None):
+    """the free GB the drain cap is compared with: the disk the job's --dir really lies on (the probe resolves symlinks, OT_DIR_ONROOT / OT_DIR_DEV), or, without a
+    --dir, the best permitted root; a root-fs --dir outside every authorized second root is no scratch at all (0).  The second-root floor and the root reserve are
+    already inside the row's figure (scratch_disk)."""
+    if not isinstance(row, dict) or row.get("error"):
+        return None
+    if row.get("disk_refusal"):
+        return 0
+    if d:
+        return row.get("scratch_disk_gb", row.get("disk_gb"))
+    return row.get("disk_gb", row.get("scratch_disk_gb"))
+
+
+def dir_free(h, d=None):
+    """the free GB the drain cap is compared with for a job whose output dir is d on host h: the disk of d, else (a NEW dir) of its nearest existing ancestor, else the
+    best permitted root.  ONE function for ot-run's drain_state and for kit_wave private-spec's --host check (COORD 12-23: private-spec judged scratch2's figure for a job on scratch3)."""
+    row = probe(h, d)[1] if d else None
+    if row is None and d:                                 # a NEW job dir: the disk of its nearest existing ancestor (TOOLFIX 12-23, FLEET-FIX case: a new dir on scratch3 was judged by scratch2)
+        up = d
+        while True:
+            up = os.path.dirname(up.rstrip("/"))
+            if up in ("", "/", "/srv", "/home", "/tmp"):
+                return 0                                  # nothing exists up to the stop list: the dir is under no scratch root of that host, its disk is undetermined = no scratch at all (COORD 12-23; same as a root-fs --dir outside every authorized second root)
+            row = probe(h, up)[1]
+            if row is not None and not row.get("error"):
+                break
+            if row is not None:
+                return None                               # a probe ERROR (ssh failure ...) is unknown, never 0: a flaky link must not hold every job
+            row = None
+    if row is None:                                       # no --dir, or no ancestor exists on that host: the best permitted root
+        return drain_free(probe(h, None)[1], None)
+    return drain_free(row, d)
+
+
+def drain_state(hosts, d=None):
+    """FLOW-OPS-0900 fix 4: (host_drain module or None, {host: (free, cap)}) for the hosts with an admit cap, probed now.
+    TOOLFIX 12-23: the figure is the disk of the job's --dir d (was always STATUS_DIR = scratch2: a job on scratch3 with 184 GB was refused for scratch2's 14), and
+    without a --dir the best permitted root."""
     try:
         import host_drain as HD
     except ImportError:
         return None, {}
     caps = HD.load_caps()
     cand = [h for h in hosts if HD.cap_of(caps, h)]          # FLOW-OPS-1300: every host has a computed cap (floor + margin) now
+
+    def one(h):
+        return h, dir_free(h, d)
     if not cand:
         return HD, {}
     with cf.ThreadPoolExecutor(len(cand)) as ex:
-        res = dict(ex.map(lambda h: probe(h, STATUS_DIR if dir_aware(h) else None), cand))
-    return HD, HD.draining(caps, {h: (res.get(h) or {}).get("scratch_disk_gb") for h in cand})
+        res = dict(ex.map(one, cand))
+    return HD, HD.draining(caps, res)
 
 
 def dir_has_data(host, d):
@@ -2277,7 +2316,7 @@ def dir_has_data(host, d):
 def drain_hosts(hosts, d, job, held=None, fallback=None):
     """FLOW-OPS-0900 fix 4: drop draining hosts (scratch free under the admit cap, host_drain.py) from this job's hosts, except where its --dir already
     holds data (a sealed --job or a job-root dir never does).  Every host draining -> NOT-RUN with the drain state and the hosts to use.  -> hosts (same object when unchanged)"""
-    HD, dr = drain_state(hosts)
+    HD, dr = drain_state(hosts, d)
     if not HD or not dr:
         return hosts
     exist = bool(d) and not job and not str(d).startswith(JOB_ROOT)
@@ -2291,7 +2330,7 @@ def drain_hosts(hosts, d, job, held=None, fallback=None):
     if not kept:
         fb = fallback() if fallback else None
         if fb:
-            _hd2, dr2 = drain_state(fb)
+            _hd2, dr2 = drain_state(fb, d)
             fb = [h for h in fb if h not in dropped and h not in (dr2 or {})]
         if fb:
             print(f"ot-run: PIN-FALLBACK: every pinned host drains ({', '.join(dropped)}); trying {', '.join(fb)} (--strict-host keeps the pin)", file=sys.stderr)

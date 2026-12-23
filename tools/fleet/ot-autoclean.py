@@ -64,7 +64,7 @@ TOOLS_DIR = os.path.join(HOME, ".local/share/ot-autoclean-auto")
 OFF_FILES = tuple(os.environ.get("OT_AUTOCLEAN_OFF_FILES", f"{HOME}/.config/ot-autoclean/OFF:{HOME}/.config/ot-autoclean-auto/OFF").split(":"))
 DEFAULT_ROOTS = ["/srv/opentallas-scratch/claude", "/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude",
                  os.path.join(HOME, "scratch-root/claude")]
-HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3", "localhost"]   # LOCALHOST_1111 (COORD 11-11): + localhost (root md0 at 100 %, no cleaner ran there)   # AUTOCLEAN-12 11-10: + epyc7/epyc8 (COORD). KW-FIX-44 2026-11-10: epyc5/epyc6 terminated 11-09 (was + "epyc5", "epyc6")
+HOSTS = ["intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3", "localhost"]   # LOCALHOST_1111 (COORD 11-11): + localhost (root md0 at 100 %, no cleaner ran there)   # AUTOCLEAN-12 11-10: + epyc7/epyc8 (COORD). KW-FIX-44 2026-11-10: epyc5/epyc6 terminated 11-09 (was + "epyc5", "epyc6")   # TOOLFIX 12-23 (COORD): intel1 removed, terminated (the drive's push failed with 'Could not resolve hostname intel1')
 HOSTNAME_ALIAS = {"ubuntu": "localhost", "key-cardinal": "intel1", "tolerant-swine": "intel2", "dear-crayfish": "epyc2",
                   "aware-parakeet": "epyc4", "devoted-wren": "epyc5", "eager-sunfish": "epyc6"}
 AGIDOCK_SSH = "ssh -o ControlPath=none -o BatchMode=yes -o ConnectTimeout=10 -i ~/.ssh/agidock_ot ubuntu@155.103.253.53"
@@ -3172,6 +3172,26 @@ def sha256(p):
     return h.hexdigest()
 
 
+def zst_plain(p):
+    """INGEST-LIB-ZST: <p> is absent but <p>.zst is stored -> [plain size, plain sha256] read through zstd -dc (the sha the store keeps is that of the PLAIN file); None when there is no
+    .zst or it does not decompress (a broken one is named on stderr and counts as absent, so the next pass streams a fresh copy and the compress step replaces the broken file)"""
+    z = p + ".zst"
+    try:
+        if not stat.S_ISREG(os.lstat(z).st_mode):
+            return None
+    except OSError:
+        return None
+    import hashlib
+    h, n = hashlib.sha256(), 0
+    pr = subprocess.Popen(["zstd", "-dc", "--", z], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    for b in iter(lambda: pr.stdout.read(1 << 22), b""):
+        h.update(b); n += len(b)
+    if pr.wait() != 0:
+        print("BROKEN-ZST " + z, file=sys.stderr)
+        return None
+    return [n, h.hexdigest()]
+
+
 def hash_main(a):
     """stdin: one path per line (paths relative to --base when given) -> JSON {path: [size, sha256]}"""
     out = {}
@@ -3183,7 +3203,7 @@ def hash_main(a):
             st = os.lstat(p)
             out[ln] = [st.st_size, sha256(p)] if stat.S_ISREG(st.st_mode) else None
         except OSError:
-            out[ln] = None
+            out[ln] = zst_plain(p) if ln.endswith(".lib") else None
     json.dump(out, sys.stdout, sort_keys=True)
     return 0
 

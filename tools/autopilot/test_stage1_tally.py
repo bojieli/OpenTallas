@@ -2292,3 +2292,53 @@ def test_scan_requests_follow_counted_odb_and_keep_gate_requests():
             row("invalid", "xyz"), row("pending", "f" * 64, stage="no")]
     assert S.publish_scan_requests(items, rows, {old: 0, failed: 1}) == [
         ("s81", "hold", held), ("s81_head", "swap", new)]
+
+
+# NOTREAL-GATE 12-22 (second line): a database lanes/NOTREAL-MASTER.tsv names is neither stage-1 evidence nor a signed export
+NR_SHA = "e" * 64
+
+
+def _nr_tsv(tmp_path, sha=NR_SHA):
+    p = tmp_path / "NOTREAL-MASTER.tsv"
+    p.write_text("# time\thost\todb\tsha\twhy\n2026-12-22T00:00:00Z\th1\t/k/6_final.odb\t%s\tNOTREAL-MASTER OT_NOTREAL_X\n" % sha)
+    return p
+
+
+def test_notreal_dbs_reads_the_sha_column_and_a_missing_file_is_empty(tmp_path):
+    assert S.notreal_dbs(_nr_tsv(tmp_path)) == {NR_SHA} and S.notreal_dbs(tmp_path / "nope.tsv") == frozenset()
+
+
+def test_a_notreal_database_gets_no_stage1_and_no_signed_from_an_index_row(tmp_path):
+    plan = {S.DIES[0][0]: {"u": dict(names=["u"], signed=False, composed=False, unmatched=False, kind="type")}}
+    c = dict(die=S.DIES[0][0], element="u", record="a" * 64, odb_sha256=NR_SHA, routed=True, routed_evidence=True, signed_off="yes", source="INDEX")
+    S.plan_units, keep = (lambda cache: plan), S.plan_units
+    try:
+        assert S.tally([c], {})[0]["stage1"] == "yes"                                     # control: the same row counts without the file
+        assert S.tally([c], {}, notreal=S.notreal_dbs(_nr_tsv(tmp_path)))[0]["stage1"] == "no"
+        assert S.tally([c], {}, notreal=S.notreal_dbs(_nr_tsv(tmp_path, "f" * 64)))[0]["stage1"] == "yes"   # another database is unaffected
+    finally:
+        S.plan_units = keep
+
+
+def test_the_counters_own_signed_record_on_a_notreal_database_is_not_signed(monkeypatch, tmp_path):
+    die = S.DIES[0][0]
+    monkeypatch.setattr(S, "plan_units", lambda cache: {die: {"u": dict(names=["u"], signed=True, composed=False, unmatched=False, kind="type")}})
+    cache = _counter(NR_SHA, die=die, unit="u")
+    ctl = S.tally([], cache)[0]
+    assert (ctl["signed"], ctl["stage1"], ctl["basis"]) == ("yes", "yes", "SIGNOFF")           # control: signed, stage 1 by SIGNOFF without the file
+    r = S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path)))[0]
+    assert (r["signed"], r["stage1"], r["basis"]) == ("no", "no", "")                          # COORD 12-22: stage1=no, not yes/SIGNOFF
+    o = S.tally([], cache, notreal=S.notreal_dbs(_nr_tsv(tmp_path, "f" * 64)))[0]               # another database listed: this one still counts
+    assert (o["signed"], o["stage1"], o["basis"]) == ("yes", "yes", "SIGNOFF")
+
+
+def test_write_passes_the_file_to_the_tally(tmp_path, monkeypatch):
+    seed_required_ledgers(tmp_path)
+    (tmp_path / "lanes" / "NOTREAL-MASTER.tsv").write_text(_nr_tsv(tmp_path).read_text())
+    seen = {}
+    real = S.tally
+    monkeypatch.setattr(S, "tally", lambda *a, **k: seen.update(nr=k.get("notreal")) or real(*a, **k))
+    cache = tmp_path / "c.json"; cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "now")
+    assert seen["nr"] == {NR_SHA}
+    assert "NOTREAL-MASTER.tsv" in S.PUBLISH_INPUTS

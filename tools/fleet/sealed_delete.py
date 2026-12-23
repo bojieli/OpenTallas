@@ -451,7 +451,7 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
         if why:
             return back(why)
     try:                                               # the per-file record of what goes MUST exist before the first unlink: no record, no delete
-        mf, files = write_manifest(moved)
+        mf, files = write_manifest(moved, tree)
     except Exception as e:                             # noqa: BLE001
         mf, files = None, None
     if not mf or not os.path.isfile(mf):
@@ -464,6 +464,9 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
     out(f"MANIFEST {tree} -> {mf}")
     if hasattr(g, "log_liveness"):
         g.log_liveness(g.liveness_row(tree, "ot-delete", "delete-sealed", receipt=os.path.abspath(receipt_path)))
+    why = g.live_usage_refusal(moved, fresh=True) or g.live_usage_refusal(tree, fresh=True)    # PR-REVIEW #729: once more directly before chmod / rmtree
+    if why:
+        return back(why)
     if rmtree is None:
         make_writable(moved)
     try:
@@ -475,12 +478,12 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
     return 0
 
 
-def write_manifest(tree):
-    """-> (manifest path, set of file/link paths it lists); the one place tests hook"""
+def write_manifest(tree, name_as=None):
+    """-> (manifest path, set of file/link paths it lists); the one place tests hook.  name_as: the original name the record carries"""
     import gzip
     sp = importlib.util.spec_from_file_location("delete_manifest", os.path.join(HERE, "delete_manifest.py"))
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    mf = m.write(tree, "ot-delete-sealed")
+    mf = m.write(tree, "ot-delete-sealed", name_as=name_as)
     if not mf:
         return None, None
     files = set()

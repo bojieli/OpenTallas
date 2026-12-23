@@ -28,14 +28,42 @@ import time
 from collections import defaultdict
 
 SCHEMA = "ot_block_metal/1"
-LAYERS = ("M4", "M5", "M6", "M7", "M8", "M9")            # layers a die abstract may leave open; M1-M3 are blanket OBS
-ALL_LAYERS = ("M1", "M2", "M3") + LAYERS
-HORIZ = {"M2", "M4", "M6", "M8"}                          # ASAP7 preferred directions (M1/M3/M5/M7/M9 vertical)
-PITCH = {"M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80}   # nm, track pitch = cross bin
+LAYERS = ("M3", "M4", "M5", "M6", "M7", "M8", "M9")        # layers a die abstract may leave open: M3 (DIE-S81 12-23: the bay halo needs real M3) .. M9; M1-M2 are blanket OBS
+ALL_LAYERS = ("M1", "M2") + LAYERS
+CHECK_ONLY = ("M3",)                                       # mapped for the bay halo / cover gate, NOT written as OBS: the stand-in blanket M3 already covers the block (a 2.7M-rect M3 map would bloat every abstract)
+UPPER = ("M10", "M11", "M12", "M13")                      # stack13 layers above M9: map them with --layers when a block routes there
+HORIZ = {"M2", "M4", "M6", "M8", "M10", "M12"}            # preferred directions (M1/M3/M5/M7/M9/M11/M13 vertical)
+PITCH = {"M3": 36, "M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80,
+         "M10": 124, "M11": 124, "M12": 720, "M13": 720}  # nm, track pitch = cross bin (M10-M13: stack13.py STACK13 table, M12/M13 thick pitch 720 nm)
 GAP_NM = 200
 BIG_BINS = 8                                              # a shape wider than this many bins is kept as itself
 CLASSES = ("signal", "pg", "macro", "pin")
 _RECT = re.compile(r"^\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*;")
+
+
+def above_mapped(name, layers):
+    """True when metal layer `name` (M<n>) lies above the highest layer in `layers`: shapes there would be missing from the map"""
+    m = re.match(r"M(\d+)$", name)
+    top = max(int(x[1:]) for x in layers)
+    return bool(m) and int(m.group(1)) > top
+
+
+def map_layers(m):
+    """the metal layers (M<n>, any n) a map carries rects on, in stack order: what a reader must read"""
+    return tuple(sorted((L for L, v in m.get("layers", {}).items() if re.match(r"M\d+$", L) and v), key=lambda x: int(x[1:])))
+
+
+def read_layers(m, layers, what):
+    """the layers a reader of map `m` covers.  layers None: every layer the map has.  Given: they must include every layer the
+    map has rects on; metal that would be left unread (M10-M13 of a map read with the M4-M9 default) is an error, never dropped"""
+    have = map_layers(m)
+    if layers is None:
+        return have
+    left = [L for L in have if L not in layers]
+    if left:
+        raise ValueError(f"{what}: map {m.get('type')} has metal on {left} that this reader would silently drop "
+                         f"(layers {list(layers)}): read them (--layers) or extract the map without them")
+    return tuple(layers)
 
 
 def compact(rects, layer, gap=GAP_NM):
@@ -195,7 +223,8 @@ def lef_cover(text_or_lines):
 
 
 # ---------------------------------------------------------------------------------------------- abstract truth + gate
-PIN_CLEAR_NM = {"M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40}     # asap7 1x min spacing
+PIN_CLEAR_NM = {"M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40,         # asap7 1x min spacing
+                "M10": 62, "M11": 62, "M12": 360, "M13": 360}                        # stack13.lef SPACING (M10/M11 table min, M12/M13 flat)
 SIZE_TOL_NM = 1
 
 
@@ -231,7 +260,7 @@ def check_size(m, size_nm, what):
                          f"abstract is {list(size_nm)} nm (stale view: extract the map from a view of this outline)")
 
 
-def add_obs(text, m, merge_nm=None, layers=LAYERS):
+def add_obs(text, m, merge_nm=None, layers=None):
     """the abstract LEF `text` with OBS added for the real block metal of map `m` on `layers`: every map rect, minus a
     min-spacing window around the abstract's own pins on that layer (pin access), minus rects an existing OBS rect
     already contains.  merge_nm: close gaps up to this length along the preferred direction (coarser superset).
@@ -240,6 +269,10 @@ def add_obs(text, m, merge_nm=None, layers=LAYERS):
     if size is None:
         raise ValueError("add_obs: abstract has no SIZE")
     check_size(m, size, "add_obs")
+    layers_default = layers is None
+    layers = read_layers(m, layers, "add_obs")
+    if layers_default:
+        layers = tuple(L for L in layers if L not in CHECK_ONLY)
     block, st = [], {}
     for L in layers:
         rs = layer_rects(m, L)
@@ -271,12 +304,13 @@ def add_obs(text, m, merge_nm=None, layers=LAYERS):
     return text[:end.start()] + "  OBS\n" + "".join(block) + "  END\n" + text[end.start():], st
 
 
-def gate(text, m, layers=LAYERS):
+def gate(text, m, layers=None):
     """coverage verdict of one abstract against one map.  uncovered: real metal in no OBS / pin rect and outside every
     pin window; pin_window: real metal exposed only because it lies within min spacing of an abstract pin (reported:
     it is normally that pin's own wire)."""
     size, pins, obs = lef_parts(text)
     check_size(m, size, "gate")
+    layers = read_layers(m, layers, "gate")
     un, near = {}, {}
     for L in layers:
         metal = layer_rects(m, L)
@@ -306,7 +340,7 @@ def orient_xy(orient, x, y):
 
 
 # ------------------------------------------------------------------------------------------------ openroad extraction
-def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
+def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM, mapped=LAYERS, allow_unmapped=False):
     import odb
     t0 = time.time()
     db = odb.dbDatabase.create()
@@ -320,10 +354,12 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
         k = None
     tech = db.getTech()
     die = block.getDieArea()
-    want = set(LAYERS)
+    lay_t = tuple(mapped)
+    want = set(lay_t)
+    above = defaultdict(int)     # shapes on layers above the highest mapped one (an error unless allow_unmapped)
     # raw[layer][class] = array of x0,y0,x1,y1,port
-    raw = {L: [array.array("i") for _ in CLASSES] for L in ALL_LAYERS}
-    stats = {L: defaultdict(lambda: [0, 0.0]) for L in ALL_LAYERS}
+    raw = {L: [array.array("i") for _ in CLASSES] for L in ("M1", "M2", "M3") + lay_t}
+    stats = {L: defaultdict(lambda: [0, 0.0]) for L in ("M1", "M2", "M3") + lay_t}
     lname = {}
 
     def ln(layer):
@@ -335,6 +371,8 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
     def add(L, cls, x0, y0, x1, y1, port=-1):
         s = stats.get(L)
         if s is None:
+            if above_mapped(L, lay_t):
+                above[L] += 1
             return
         e = s[CLASSES[cls]]
         e[0] += 1
@@ -351,7 +389,7 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
             v = []
             for b in via.getBoxes():
                 lay = b.getTechLayer()
-                if lay is not None and ln(lay) in raw:
+                if lay is not None and (ln(lay) in raw or above_mapped(ln(lay), lay_t)):
                     v.append((ln(lay), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
             vcache[key] = v
         return v
@@ -462,7 +500,7 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
                 continue
             (u0, v0), (u1, v1) = orient_xy(orient, a, b), orient_xy(orient, c, d)
             add(L, 2, min(u0, u1) + dx, min(v0, v1) + dy, max(u0, u1) + dx, max(v0, v1) + dy)
-    robs = {L: array.array("i") for L in LAYERS}
+    robs = {L: array.array("i") for L in lay_t}
     for o in block.getObstructions():
         b = o.getBBox()
         lay = b.getTechLayer()
@@ -470,16 +508,21 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
             continue
         nm = ln(lay)
         if nm not in stats:
+            if above_mapped(nm, lay_t):          # a routing obstruction above the mapped top is as unmapped as metal there
+                above[nm] += 1
             continue
         e = stats[nm]["route_obs"]
         e[0] += 1
         e[1] += (b.xMax() - b.xMin()) * (b.yMax() - b.yMin())
         if nm in robs:
             robs[nm].extend((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    if above and not allow_unmapped:
+        raise ValueError("%s: block metal / obstructions above the last mapped layer %s: %s -- extract with --layers M4,...,M13 (or --allow-unmapped to drop it knowingly)" % (
+            odb_path, max(lay_t, key=lambda x: int(x[1:])), dict(sorted(above.items()))))
     if k is not None:
         raise SystemExit(f"block_metal: unexpected database unit {dbu}")
     layers = {}
-    for L in LAYERS:
+    for L in lay_t:
         def gen(L=L):
             for arr in raw[L]:
                 for i in range(0, len(arr), 5):
@@ -502,32 +545,36 @@ def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
         json.dump(d, fh, separators=(",", ":"))
     os.replace(tmp, out_path)
     if raw_path:
-        hdr = dict(ports=ports, classes=list(CLASSES), layers={L: [len(a) for a in raw[L]] for L in LAYERS},
+        hdr = dict(ports=ports, classes=list(CLASSES), layers={L: [len(a) for a in raw[L]] for L in lay_t},
                    itemsize=array.array("i").itemsize)
         rtmp = f"{raw_path}.tmp{os.urandom(4).hex()}"
         with gzip.open(rtmp, "wb", compresslevel=1) as fh:
             b = json.dumps(hdr).encode()
             fh.write(len(b).to_bytes(8, "little") + b)
-            for L in LAYERS:
+            for L in lay_t:
                 for a in raw[L]:
                     fh.write(a.tobytes())
         os.replace(rtmp, raw_path)
     print("OT_BLOCK_METAL", tname, "secs", d["secs"], {L: len(v["rects"]) // 4 for L, v in layers.items()}, flush=True)
 
 
-def load_raw(path):
-    """-> (ports, {layer: [array of x0,y0,x1,y1,port per class]})"""
+def load_raw(path, layers=None):
+    """-> (ports, {layer: [array of x0,y0,x1,y1,port per class]}) for every layer of the file (layers: a subset to return; a
+    layer the file does not hold is an error, a file layer outside `layers` is skipped knowingly)"""
     with gzip.open(path, "rb") as fh:
         n = int.from_bytes(fh.read(8), "little")
         hdr = json.loads(fh.read(n))
+        if layers is not None and [L for L in layers if L not in hdr["layers"]]:
+            raise ValueError(f"{path}: raw file holds {list(hdr['layers'])}, not {[L for L in layers if L not in hdr['layers']]}")
         out = {}
-        for L in LAYERS:
+        for L, counts in hdr["layers"].items():           # file order = byte order
             v = []
-            for cnt in hdr["layers"][L]:
+            for cnt in counts:
                 a = array.array("i")
                 a.frombytes(fh.read(cnt * hdr["itemsize"]))
                 v.append(a)
-            out[L] = v
+            if layers is None or L in layers:
+                out[L] = v
     return hdr["ports"], out
 
 
@@ -542,7 +589,7 @@ def type_modules(plan_path):
 
 
 def apply_kit(a):
-    layers = tuple(a.layers.split(","))
+    layers = tuple(a.layers.split(",")) if a.layers else None      # None: every layer of each map
     mods = type_modules(a.plan)
     os.makedirs(a.out, exist_ok=True)
     if os.path.samefile(a.out, a.abstracts):
@@ -585,6 +632,8 @@ def main(argv=None):
     e.add_argument("--out", required=True)
     e.add_argument("--raw")
     e.add_argument("--gap-nm", type=int, default=GAP_NM)
+    e.add_argument("--layers", default=",".join(LAYERS), help="layers to map (default M4-M9); a database with metal above the last one is an error")
+    e.add_argument("--allow-unmapped", action="store_true", help="drop metal above the last mapped layer instead of failing")
     s = sub.add_parser("show")
     s.add_argument("maps", nargs="+")
     c = sub.add_parser("cover", help="gate one abstract LEF against one map (exit 1: real metal uncovered)")
@@ -597,14 +646,15 @@ def main(argv=None):
     p.add_argument("--plan", help="die plan (type -> module) when the kit.json has none")
     p.add_argument("--out", required=True)
     p.add_argument("--merge-nm", type=int)
-    p.add_argument("--layers", default=",".join(LAYERS))
+    p.add_argument("--layers", help="comma list (default: every layer each map has; a map with metal outside the list is an error)")
     a = ap.parse_args(argv)
     if a.cmd == "extract":
-        extract(a.odb, a.type, a.out, a.raw, a.gap_nm)
+        extract(a.odb, a.type, a.out, a.raw, a.gap_nm, tuple(a.layers.split(",")), a.allow_unmapped)
     elif a.cmd == "show":
         for f in a.maps:
             m = load_map(f)
-            print(m["type"], m["design"], [v / 1000 for v in m["size_nm"]], json.dumps(m["stats"]))
+            print(m["type"], m["design"], [v / 1000 for v in m["size_nm"]], json.dumps(m["stats"]),
+                  "rects", json.dumps({L: len(m["layers"][L]["rects"]) // 4 for L in map_layers(m)}))
     elif a.cmd == "apply":
         return apply_kit(a)
     else:

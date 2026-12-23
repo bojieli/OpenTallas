@@ -911,7 +911,7 @@ def check_kit_rtl_ports(P, tn, ep, filelist):
 
 
 def write_rtl(raw, out, rtl_root=None, types=None, plan_path=None, landing=None, *, emit_die_top=True,
-              validate_types=None, typed_scope=False, kit_rtl=None, prewarm_reset=False):
+              validate_types=None, typed_scope=False, kit_rtl=None, prewarm_reset=False, landing_sidecar=None):
     """landing (opt-in, LAND-HEAD-BIND-1): the clock_landing_plan sidecar of a landed plan.  The SAME emitter the
     as-built binder uses (clock_landings.Landings.type_rtl / top_rtl) is applied to every generated wrapper and to the
     generated die top, so the landed form is one complete source-bound netlist; the declared observer is checked
@@ -945,6 +945,8 @@ def write_rtl(raw, out, rtl_root=None, types=None, plan_path=None, landing=None,
             # PRE-QC-GENCHECK 11-23: plan_path resolves the count frame (clock.spine.feed / region_map, plan-relative)
             # from the plan file, not the cwd: QC GENDRY (cwd = tree root) failed all 14 cb types "count frame files not found"
             L = CL.Landings(raw, landing, plan_path=plan_path)
+            if landing_sidecar:           # {path, sha256} of the sidecar file (gen.py sidecar_record): gen_clock_landings.json carries it
+                L.sidecar = dict(landing_sidecar)
             if landing.get("collector", {}).get("observer") != raw["clock"]["landing_network"].get("root_observer"):
                 raise CL.LandingError("sidecar observer differs from the plan's landing_network.root_observer")
             if rtl_root is not None:
