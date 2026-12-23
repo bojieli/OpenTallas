@@ -10526,3 +10526,4 @@
 - 2026-12-23 08:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 101, IO pressure full avg10=12.28
 - 2026-12-23 08:15 PST FLEET epyc13 hourly: dockerd D-state 39 of 220 threads; io PSI avg10=47.44 avg60=42.89; load 192.17
 - 2026-12-23 08:16 PST FLEET epyc8 scratch2 free 227 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-23 08:20 PST FLEET load table: 2026-12-23T16:20:22Z | intel2 192.44/112 214GB MemAvailable, disk 88% used | epyc7 159.19/96 233GB MemAvailable, disk 96% used | epyc8 119.96/96 99GB MemAvailable, disk 97% used | epyc9 125.43/96 204GB MemAvailable, disk 98% used | epyc10 127.44/96 207GB MemAvailable, disk 98% used | epyc13 188.98/96 579GB MemAvailable, disk 98% used | epyc14 121.46/96 263GB MemAvailable, disk 97% used | intel3 212.16/112 64GB MemAvailable, disk 94% used
