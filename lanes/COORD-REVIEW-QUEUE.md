@@ -99734,3 +99734,5 @@ intel3: ot-disk-autoprune.service
   - epyc10 pid 1984037 414 h lane QC-WAVE (last post 412 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - OPS-LANE 17:18 PST trend: intel3 scratch2 2699 MB. ALARM intel3 below 20 GB;
 - 2026-12-22 17:18 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 17:19 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797988742 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-22 17:19 PST URGENT: epyc8 scratch2 below 40 GB free
