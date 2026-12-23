@@ -10623,3 +10623,4 @@
 - 2026-12-23 11:41 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 34 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 11:41 PST FLEET watch: epyc7 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 75 GB /prd-s2eco-dp_kv3_io_ft_v1-2383997 paused=false oth-ubuntu-92498-1797991159;71 GB /dpkit-svc_hi_dsdv_svc_rs__t3-1017620 paused=false oth-ubuntu-1015363-1798017403;63 GB /prd-s2eco-dp_kv3_io_ft-2146151 paused=false oth-ubuntu-3030055-1798020380; No action by me.
 - 2026-12-23 11:46 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 100 GB, load 148.47 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-23 11:46 PST FLEET hourly rt/current promotion: 0978c93dadad -> 8561d0739077 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
