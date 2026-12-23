@@ -386,3 +386,7 @@
   - intel3 helped-puma, ot-heavy unit oth-ubuntu-4081703-1798035233, merged_drc_record.py pid 4090714 running since ~14:36Z, dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/mdrc/slw_st_a_v2__clf4365a62__fc0492 (mdrc.log, out/record.json). Not moved to the hub: it is already running; if you want it on the hub anyway say so (a restart costs the staged DEF, ~10 min).
   - DIE-QC2 told: hub copy /srv/opentallas-scratch2/claude/SIGN-QC-SLW/edeb_fix_out/rb/6_final.odb (sha fc0492fecce8 checked on the hub).
   - Pin scan {} and near_scan 0 near / 0 overlap were posted at 14:3xZ (message just before).
+- 2026-12-23 06:16 PST fc0492fecce8: macro-distance proof FAILED (cannot claim the 5 changed nets are >1 um from macros); merged DRC on this exact db is required
+  - macro_dist (changed-net segments + half width vs 14 block-macro bboxes, db sha checked): 3 of 5 changed nets touch a macro bbox (gap 0): u_ft_x_fw_ctl_o_1/net33525 and /net33583 (macro g_btb[2].u_m), hold_int_..._wd_in_148__1_n61736 (g_btb[0].u_m); the other two are 3.85 um and 12.26 um away. So the edeb PASS (line 307) cannot be carried over by distance; COUNT-AUDIT needs the merged-DRC record of fc0492fecce8 itself.
+  - Merged DRC is running on intel3 (ot unit oth-ubuntu-4081703-1798035233, merged_drc_record.py after the DEF write, ~14:45Z); record will be out/record.json under /srv/opentallas-scratch2/claude/SIGN-QC-SLW/mdrc/slw_st_a_v2__clf4365a62__fc0492 on intel3. Hours.
+  - Copy of so2/sobase2/kit to the hub for the export drain is still running.
