@@ -10277,3 +10277,5 @@
 - 2026-12-23 01:49 PST FLEET ALERT epyc8 scratch2 free 28 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-23 01:49 PST FLEET-FIX epyc14 root fs / free 165 GB, back at/above 160 GB
 - 2026-12-23 01:49 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
+- 2026-12-23 01:50 PST FLEET epyc14 scratch2 free 27 GB (< 150): fleet floor alarm
+- 2026-12-23 01:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1798017324 rtx-pro byte report is dated in the future (1798018813)'); no counted database is released;
