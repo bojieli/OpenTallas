@@ -8615,3 +8615,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798047905	/srv/opentallas-scratch2/claude/rt/eaa462f1e89c/tools/die_plan	?	die_plan	route_binding.bcbc4bbfac23552c.router	SILENT	log silent 2.4 h (> 1 h)	no-odb-yet	COORD
 1798047905	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/bbef4a64f1d0	?	bbef4a64f1d0	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
 1798047905	/srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k5/phy_bridge__8_12	?	kit	5_2_route	DRT	iteration-3 violations 1737 (> 1500)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k5/phy_bridge__8_12/DO_NOT_COUNT	PHY-BRIDGE
+1798048805	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_hd_spn/p4/chk	?	chk	check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798048805	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_fw_v1__clf58b4dfb/p3	?	p3	regrid2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798048805	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_fw_v3/p3	?	p3	regrid2	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798048805	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/1bdf50fc52fc	?	1bdf50fc52fc	check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	COORD
+1798048805	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/e27a4a4b9636	?	e27a4a4b9636	check	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	COORD
