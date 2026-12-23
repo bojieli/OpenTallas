@@ -3907,8 +3907,8 @@ def agi_zst_libs(part, final, shas, names):
         q, z, t, fin = shlex.quote(f), shlex.quote(f + '.zst'), shlex.quote(f + '.zst.tmp'), shlex.quote('%s/%s' % (final, f))
         fz = shlex.quote('%s/%s.zst' % (final, f))
         same = '[ "$(zstd -dc -- %%s | sha256sum | cut -d" " -f1)" = %s ]' % shlex.quote(h)
-        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && ( ( [ -f %s ] && %s && rm -f -- %s ) || ( zstd -q -3 -f -o %s %s && %s && mv -T %s %s && rm -f -- %s ) )'
-               % (shlex.quote(part), q, fin, fz, same % fz, q, t, q, same % t, t, z, q))
+        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && ( ( [ -f %s ] && %s && rm -f -- %s ) || ( zstd -q -3 -f -o %s %s && touch -r %s %s && chmod --reference=%s %s && %s && mv -T %s %s && rm -f -- %s ) )'
+               % (shlex.quote(part), q, fin, fz, same % fz, q, t, q, q, t, q, t, same % t, t, z, q))
         r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
         n += r.returncode == 0
     return n

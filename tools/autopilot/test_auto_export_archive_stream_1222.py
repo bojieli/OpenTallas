@@ -281,3 +281,15 @@ def test_db_zst_off_still_reads_a_stored_zst_database(tmp_path, monkeypatch):
     import hashlib
     shas = {n: hashlib.sha256((tmp_path / "kit" / "base" / n).read_bytes()).hexdigest() for n in names}
     assert AE.agi_sha_check(str(root / "d" / "u1"), shas, names) == ""
+
+
+def test_the_zst_keeps_the_originals_mtime_and_mode(tmp_path, monkeypatch):
+    root = agi_shim(tmp_path, monkeypatch)
+    part = root / "d" / "u1.partial"; part.mkdir(parents=True)
+    body = b"".join(b"cell %d\n" % i for i in range(3000))
+    f = part / LIB
+    f.write_bytes(body); os.chmod(f, 0o640); os.utime(f, (1_000_000_000, 1_000_000_000))
+    import hashlib
+    assert AE.agi_zst_libs(str(part), str(root / "d" / "u1"), {LIB: hashlib.sha256(body).hexdigest()}, [LIB]) == 1
+    z = part / (LIB + ".zst")
+    assert (z.stat().st_mode & 0o7777, int(z.stat().st_mtime)) == (0o640, 1_000_000_000)
