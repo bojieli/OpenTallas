@@ -10555,3 +10555,6 @@
 - 2026-12-23 09:24 PST FLEET load table: 2026-12-23T17:24:10Z | intel2 131.22/112 380GB MemAvailable, disk 87% used | epyc7 179.75/96 99GB MemAvailable, disk 97% used | epyc8 89.92/96 255GB MemAvailable, disk 98% used | epyc9 82.74/96 556GB MemAvailable, disk 99% used | epyc10 141.79/96 167GB MemAvailable, disk 99% used | epyc13 134.08/96 361GB MemAvailable, disk 99% used | epyc14 180.27/96 148GB MemAvailable, disk 98% used | intel3 202.82/112 95GB MemAvailable, disk 96% used
 - 2026-12-23 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 149G; epyc14 98% 162G; epyc9 99% 87G; epyc10 99% 118G; epyc7 97% 287G; intel3 96% 151G;
 - 2026-12-23 09:28 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 0 GB < 20 GB
+- 2026-12-23 09:31 PST FLEET-FIX ALARM local machine / free 24 GB < 40 GB
+- 2026-12-23 09:31 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 147 GB, load 197.10 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-23 09:31 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
