@@ -1730,3 +1730,5 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 13:43 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:43Z: MemAvailable 302 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 13:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 21:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:322GB/oomkill+0/earlyoom+0 epyc10:246GB/oomkill+2/earlyoom+0 epyc13:429GB/oomkill+0/earlyoom+0 epyc14:360GB/oomkill+0/earlyoom+0 intel3:111GB/oomkill+0/earlyoom+0 epyc7:173GB/oomkill+2/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 0 admitted since change, 0 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
