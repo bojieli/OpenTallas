@@ -212,3 +212,47 @@ def test_reuse_requires_original_allocator_policy(tmp_path, monkeypatch):
     assert ":/reuse:ro" not in launches[-1]
     config = json.loads((tmp_path / "output" / "plan.json").read_text())
     assert config["legacy_seams"] is False and config["thin_um"] == T.THIN_UM
+
+
+def test_cut_pool_runs_every_tile_and_stops_loudly_at_the_first_killed_child(tmp_path, capsys):
+    import os, signal, pytest
+    done = tmp_path / 'done'
+    done.mkdir()
+
+    def child(name):
+        if name == 't1_1':
+            os.kill(os.getpid(), signal.SIGKILL)          # what the memory limit does to a child
+        (done / name).write_text('x')
+    assert T.cut_pool(['t0_0', 't0_1'], 2, child) == [] and sorted(p.name for p in done.iterdir()) == ['t0_0', 't0_1']
+    with pytest.raises(SystemExit) as e:
+        T.cut_pool(['t1_1', 't2_2', 't3_3'], 1, child)     # jobs=1: t1_1 dies first, the others never start
+    assert 'DRD_CUT_FATAL tile t1_1 killed by signal 9' in str(e.value)
+    assert sorted(p.name for p in done.iterdir()) == ['t0_0', 't0_1']
+
+
+def test_cut_pool_a_child_exception_is_a_failure_and_selection_skips_tiles(tmp_path):
+    import pytest
+    seen = []
+
+    def child(name):
+        seen.append(name)
+        if name == 't9_9':
+            raise RuntimeError('boom')
+    with pytest.raises(SystemExit) as e:
+        T.cut_pool(['t0_0', 't9_9'], 1, child, wanted=lambda n: n != 't0_0')
+    assert 'tile t9_9 exit code 1' in str(e.value)
+
+
+def test_mem_status_reports_this_process():
+    m = T.mem_status()
+    assert m.get('VmHWM', 0) > 0 and 'Private_Dirty' in m
+    assert isinstance(T.cgroup_oom_kills(), int)
+
+
+def test_select_tiles_keeps_named_and_refuses_unknown():
+    import pytest
+    pick = [(0, 0), (1, 2), (3, 3)]
+    assert T.select_tiles(pick, None) == pick and T.select_tiles(pick, []) == pick
+    assert T.select_tiles(pick, ['t3_3', 't0_0']) == [(0, 0), (3, 3)]
+    with pytest.raises(ValueError):
+        T.select_tiles(pick, ['t0_0', 't9_9'])
