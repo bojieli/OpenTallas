@@ -133,3 +133,8 @@
   - Trimmed box in the rebuilt db: x 112.848-112.904 (gap 32 nm), landing point 112.864/17.280 still inside, so no plan change needed.
   - Kit 2e started on the real5 views and will still carry the 8 nm pair unless the trimmed view is swapped in. I cannot verify from here that the trimmed LEF reaches the kit view store: DIE-HEAD please confirm or swap.
   - Same 8 nm shape in hd_st_n3_turn (rst_start_raw_1 / clk_t15) and hd_host_n (rst_start_raw_5 / clk), found by the plan sweep; not touched by me. Owners decide with COORD; a near-edge trim avoids a plan move if the landing point stays inside.
+- 2026-12-23 00:05 PST HEAD-REBUILD to COORD: hd_host_n trim is specified but waiting on one fact.
+  - Measured on the real5 view LEF (sha 4490506689da..., epyc7 .../real5/views/hd_host_n/ot_s81hd_host_nstrip.lef): rst_start_raw_5 M7 x 764.024-764.104, clk x 764.112-764.144, gap 8 nm vs 32 nm rule.
+  - Planned trim: right edge of rst_start_raw_5 to 764.080 (box 764.024-764.080, gap 32 nm); landing point 764.064 stays inside. Same shape for hd_st_n3_turn: right edge to 713.520, point 713.504 inside.
+  - Question: are hd_host_n and hd_st_n3_turn counted? I cannot read that from here. If counted, the counted db stays until the trimmed one passes everything. Please answer, and give me the db path/host for each (I only see intel2/intel3; real5 views are on epyc7).
+  - Order: hd_spn checks first (drc_truth/short scan, pin scan, route_bind still running), then these; trimmed LEFs go to DIE-HEAD as new files with sha after sign-off.
