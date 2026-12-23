@@ -100527,3 +100527,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:03 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:04 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:04 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.18; load 25.86
+- 2026-12-22 21:05 PST URGENT: epyc8 scratch2 below 40 GB free
