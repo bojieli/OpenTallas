@@ -5,7 +5,7 @@ Inputs of the QC-PIPE-RTL plan line (12-23), as accepted by COORD. All files are
 | file | what | sha256 (starts) |
 |---|---|---|
 | `plan6p_step4.json.gz` | plan of record step4; `gunzip` gives `plan6p_step4.json` | 532825d22f8f797d (of the unzipped file) |
-| `asbuilt_pad.json` | as-built for the step4 binds; no `base` key, so `base` defaults to the repository root; all paths repo-relative | 03bb3623d2a3 |
+| `asbuilt_pad.json` | as-built for the step4 binds; no `base` key, so `base` defaults to the repository root; all paths repo-relative | e8cb2e009cc2 |
 | `feed_s4q9m.json` | count-frame feed file (`OT_PLAN_ROOT`) | d073c78fa4c3 (git blob) |
 | `zz_extra_qcpipe_w5s_links.json`, `zz_r8_refreshed_e39b1f269ef7.json` | files the as-built names (`land_extra`, `land_r8`) | |
 | `physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_extra_s29q103S4Q9N46V0EBQ_{0,1}.json`, `zz_extra_red_plus2_c4.json` | three more files the as-built names; they existed only in the cc_fork3 tree, not in the repository | 2a73836ff3b2 / 46a62e7f6597 / 3daaf93866cb |
@@ -41,7 +41,7 @@ rtl_counted/ also holds the three bind sources of the counted design that main l
 them (files + prefer) instead of the repo paths. sha256 (first 12): ot_qfd_coll_static_face.sv 8e088f6a8cb3 (git blob f60a9440, in no
 commit; main's last change is 12-01), ot_qfd_xslice.sv 62b4db78abec (git blob 408c1908 = commit 1a2846af 11-18; main moved on with
 c9db79d3 11-30), qfd_tt_ctlm_dv_hp13_rrloc_native32_f5_cpub39_1.sv b025318f6369 (git blob f8d94d69, 9.7 MB, never committed).
-They are byte-equal to the files DIE-QC2's attempt-six bind read (bind_sources.json) and to the counted glue tree. Not proved by a bind from a clean checkout yet.
+They are byte-equal to the files DIE-QC2's attempt-six bind read (bind_sources.json) and to the counted glue tree. The strict bind from a clean checkout of this branch passes (section below).
 
 ## Clean-checkout bind (QC-PIPE-RTL 12-23)
 
@@ -59,3 +59,24 @@ RXPIPE of the submodules with 0, i.e. the counted logic; the counted file simply
 Correction (same day): the native32_f5_cpub39_1 head (sha256 b025318f6369) lives at rtl/qwen_dv/headprep13/corepub39/, the
 path the dead-input proof deadin/dead_inputs_tt_ctlm_f16_obs.json names as its source (dead_inputs.py requires that exact
 file to be the unique preferred definition); the as-built files/prefer name it there, not under rtl_counted/.
+
+## Strict bind result, die netlist, open items (QC-PIPE-RTL 12-23, head 07469e3fd9)
+
+Strict `bind.py bind --asbuilt` from a clean checkout of this branch (tree of the commit only): rc=0, 377 partitions, 130 types,
+1922 crossings, errors / unbound / tied / undriven / multiply_bound all 0 (plan gate: baseline step4, OT_PLAN_GATE_PRE=warn). Two runs, with
+attempt six's four latency files and with main's four latency files, emit identical `.sv` (140 files, 0 differences), so no latency file is carried.
+
+`die_r56_f5_att6.v.gz` (sha256 94afcbf4a73f..., 323355 bytes) replaces main's `die_r56.v.gz` through the as-built `netlist` key; main's file is
+untouched. It differs from main's in 3 lines: `n_qc_f16_auth` (83 bit) is added; tt_ctlm is the f5 head `..._native32_f5_cpub39_1` with `.f16_obs(38'h0) .init_u0(1'h0) .f16_auth(n_qc_f16_auth)`;
+sys_face gets `.f16_auth(n_qc_f16_auth)`.
+
+OPEN A/B ITEM (COORD): `init_u0` is tied to 0, i.e. the "INIT_U0=0 machine" of results/arch/qdie5_hp13_1022/README.md, which is marked there as
+"B candidate, not applied". The f5 core still consumes `init_u0` (assign n_265 = init_u0, one use). The tie is taken over from attempt six and
+is not proven equivalent to a different start value in this PR.
+
+Bound RTL against attempt six (DIE-QC2 bind_s4/out_att6_s5b): 404 files, 393 equal after tree-path normalisation; 127 `*.reset_tree.json` differ
+only in provenance fields. The 11 `.sv` that differ differ ONLY in these two one-line classes: (a) `qfd_qc_su_lane_w_l0..l7` (one line each):
+`ot_qc_su_qfd_dv_s5_lrly` (commit 58cecd9127, 12-22, OWNER DECISION 13 synchronous reset relay; the counted su_lane_w netlist, e.g. SIGN-QC-QFD/qfd_qc_su_lane_w_l0
+rec/6_final.v, base.odb e8bdca2ee03a, holds `u_u_lrly0.u_rlz.rs1$_DFF_P_` and `rst$_SDFF_PN0_`, no async-reset flop) against att6's older asynchronous `qfd_dv_s5_lrly`;
+(b) `qfd_qc_coll_{core,n,s}_part` (one line per face instance, 5 in total): `.REPLAY_FAST_B2_BIT(-1)` printed in attempt six, absent here. Both binds resolved
+`qfd_coll_static_face` to a file with sha256 8e088f6a8cb3 (here `rtl_counted/`, there its `rtl/physical/` copy, byte-equal); its parameter default is -1.
