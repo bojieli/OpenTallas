@@ -125,6 +125,43 @@ class Stage(unittest.TestCase):
         self.assertEqual([n for n, _ in order], ["early_young", "grt_young", "early_old", "drt"])
 
 
+LOW = {"MemTotal": 1000000, "MemAvailable": 20000}     # 2 %: still under pressure
+
+
+class EscalateMemory(unittest.TestCase):
+    """FLEET-FIX 12-23: SIGKILL only while MemAvailable is still low; the lines run for real against a live SIGTERM-ignoring process"""
+    def run_case(self, pct, meminfo_ok=True):
+        p, d = spawn_openroad(ignore_term=True)
+        try:
+            now = time.time(); hz = os.sysconf("SC_CLK_TCK"); sent = []
+            cmd = open(f"/proc/{p.pid}/cmdline").read().replace("\0", " ").strip()
+            mi = {"MemTotal": 1000000, "MemAvailable": int(pct * 10000)} if meminfo_ok else {"MemTotal": 0}
+            n = M.escalate({p.pid: (now, "openroad", cmd)}, now + 100, hz, kill=lambda *a: sent.append(a), log=os.path.join(d, "kills.log"), meminfo=mi)
+            return n, sent
+        finally:
+            p.kill(); p.wait(timeout=5)
+
+    def test_recovered_memory_skips_the_kill(self):
+        self.assertEqual(self.run_case(8.7), (0, []))         # the epyc14 case: 89 GiB of 1 TiB
+        self.assertEqual(self.run_case(5.5), (0, []))
+
+    def test_still_low_memory_kills(self):
+        n, sent = self.run_case(2.98)
+        self.assertEqual(n, 1); self.assertEqual(len(sent), 1)
+        n, sent = self.run_case(5.0)                          # exactly line + margin: still killed
+        self.assertEqual(n, 1)
+
+    def test_unreadable_meminfo_keeps_the_old_kill(self):
+        n, sent = self.run_case(0, meminfo_ok=False)
+        self.assertEqual(n, 1)
+
+    def test_mem_recovered_reads_proc_text(self):
+        txt = lambda: "MemTotal:       1000000 kB\nMemAvailable:    90000 kB\n"
+        self.assertEqual(M.mem_recovered(read=txt), (True, 9.0))
+        self.assertEqual(M.mem_recovered(read=lambda: "MemTotal: 1000 kB\nMemAvailable: 10 kB\n"), (False, 1.0))
+        self.assertEqual(M.mem_recovered(read=lambda: "garbage"), (False, None))
+
+
 class Escalate(unittest.TestCase):
     def line(self, t, pid, comm, cmd):
         return f'{t} host earlyoom[1]: sending SIGTERM to process {pid} uid 0 "{comm}": oom_score 1200, oom_score_adj 800, VmRSS 5 MiB, cmdline "{cmd}"'
@@ -140,22 +177,22 @@ class Escalate(unittest.TestCase):
             log = os.path.join(d, "kills.log"); cmd = open(f"/proc/{p.pid}/cmdline").read().replace("\0", " ").strip()
             t_old = now - 120; later = now + 100     # t_old predates the process (a reused pid); `later` makes a SIGTERM at `now` 100 s old
             # process started AFTER the logged SIGTERM (pid reused) -> no kill
-            self.assertEqual(M.escalate({p.pid: (t_old, "openroad", cmd)}, now, hz, kill=lambda *a: sent.append(a), log=log), 0)
+            self.assertEqual(M.escalate({p.pid: (t_old, "openroad", cmd)}, now, hz, kill=lambda *a: sent.append(a), log=log, meminfo=LOW), 0)
             # wrong comm / wrong cmdline -> no kill
-            self.assertEqual(M.escalate({p.pid: (now, "yosys", cmd)}, later, hz, kill=lambda *a: sent.append(a), log=log), 0)
-            self.assertEqual(M.escalate({p.pid: (now, "openroad", "other cmd")}, later, hz, kill=lambda *a: sent.append(a), log=log), 0)
+            self.assertEqual(M.escalate({p.pid: (now, "yosys", cmd)}, later, hz, kill=lambda *a: sent.append(a), log=log, meminfo=LOW), 0)
+            self.assertEqual(M.escalate({p.pid: (now, "openroad", "other cmd")}, later, hz, kill=lambda *a: sent.append(a), log=log, meminfo=LOW), 0)
             # SIGTERMed only 30 s ago -> not yet
-            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, now + 30, hz, kill=lambda *a: sent.append(a), log=log), 0)
+            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, now + 30, hz, kill=lambda *a: sent.append(a), log=log, meminfo=LOW), 0)
             self.assertEqual(sent, [])
             # SIGTERM after the start, 100 s old, same comm+cmdline -> killed once; dry run sends nothing
-            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, dry=True, kill=lambda *a: sent.append(a), log=log), 1)
+            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, dry=True, kill=lambda *a: sent.append(a), log=log, meminfo=LOW), 1)
             self.assertEqual(sent, [])
-            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, log=log), 1)
+            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, log=log, meminfo=LOW), 1)
             p.wait(timeout=5)
             self.assertEqual(p.returncode, -9)     # SIGKILL, not the ignored SIGTERM
             self.assertIn("SIGKILL", open(log).read())
             # gone now -> nothing more
-            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, log=log), 0)
+            self.assertEqual(M.escalate({p.pid: (now, "openroad", cmd)}, later, hz, log=log, meminfo=LOW), 0)
         finally:
             if p.poll() is None:
                 p.kill()
