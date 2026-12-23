@@ -287,3 +287,16 @@
 - 2026-12-23 12:31 PST S81-DSDV-DEAD 20:4xZ, BLOCKER for every NEW kit chain: private run-item now re-execs into rt/current (KW_DRIVER_REEXEC 48c7ee436e21 -> 6b49dc05cc38, earlier 7e3d1aea44cd) and that kit_wave.py dies in stage mkdir_generation_work: kit_wave.py line 14993 claim_kit_path: `me_host = hub if on_hub else G` -> NameError: name 'on_hub' is not defined (on_hub is defined only at lines 6583/14726 in other functions). Hit on t7B (epyc8) and t3X (epyc7) at 20:26 and 20:30Z; logs b5/kitb_t7B/specs/runitem.log, b5/kitb_t3X/specs/runitem.log. t9B/t10B (kit written 19:2xZ before that rt) are unaffected, their arms run. Needs a fix in rt/current (owner of kit_wave / FLEET-FIX); I do not edit rt. Until then t3X (clean bind), t7B cannot get a kit.
   Also: kit_rtl died with rc 143 once per new tree on epyc7/epyc8 (MEMCG-OOM at the 16 GB scope; peak printed 16.0 GiB = at the cap on t7B); I set kit_rtl_mem_gb=32 in the spec of t7B and t3X.
   kv512T (standins, own relays, no sharing, moved 37/98 um): fstart scan 5 MISMATCH (need depth 12, consumers d13): `fix` running on epyc8 -> plan_B5rs_kv512U.json; scan 0 then bind (chain949 toolset: rt lacks #955).
+- 2026-12-23 12:38 PST S81-DSDV-DEAD 21:0xZ answers:
+  1. waiters armed on epyc7 (t3X) and epyc8 (t7B): they poll rt/current kit_wave.py for 3 hits of "on_hub = G in" (now 2) and then run the chain (kit_rtl_mem_gb 32 already in the spec).
+  4. kv_leaf__t2 (epyc10, 1h33 in yosys, parent bash 8h50): NOT mine: it is S81-OUTLINE-FIT's (cwd /srv/.../claude/S81-OUTLINE-FIT, BTAG=kvt2_b5rs_i3, chain9.sh); the yosys stage is the current 1_2_yosys, I cannot see progress inside it.
+  3. Table, c1x types, all "global route" goal; 21:0x state read from the run logs (only GRT numbers I actually have):
+  t3: arms: t3B (epyc7, old size, 1h46 in synthesis, no place yet); t3X kit waits for rt fix; value none; next: t3B GPL ~1-2 h.
+  t4: t4B (epyc8, 1h17 synthesis); t4X not bindable (landing 1 needs --allow-depth #960); none.
+  t5: armb_t5 (A row, epyc7, 9h28, GRT extra iteration 7/10, 2D overflow 7,067 at iter 6, was 10,812 at 5): best; t5B (epyc8, 1h16 synthesis); t5Y bind running on epyc7 started 19:2x (check below).
+  t7: t7B kit waits (rt fix); t7X bind (epyc7) at EMIT 0/1 since 18:47 with clean scan.
+  t8: armb_t8g (A row, epyc7, 9h16, GRT extra iteration 8/10, 2D overflow 1,136 at iter 7, 1,341 at 6): best of all, ends ~ within 1 h; t8X bind (epyc8) at EMIT, clean scan.
+  t9: t9B (epyc10, 1h14 synthesis); grown row = OUTLINE-FIT.
+  t10: armb_t10 (A row, epyc7, 9h14, GRT extra iteration 3/10, 2D overflow 304,896 at iter 2, 380,484 at 1: above 100,000, ends early if it does not fall below by iter 5); t10B (epyc10, 1h15 synthesis); t10X bind at EMIT, clean scan.
+  kv512 t1: kv512d2a (epyc14, GPL iteration 2100, 113,523 overflowed tiles 1.41%), kv512d2c (GPL 580, 134,836 tiles 1.67%): no GRT number; kv512T (own stand-ins) fstart fix running, bind next.
+  2. Overtaken arms: none yet, no X kit exists, so I end nothing now; B arms stay as the old-size fallback. If you want t3B/t4B/t5B ended to free epyc8 (63 GB) and epyc7 (load 157): say which; I would end t4B (X t4 still blocked: no, it is the only t4 arm) -> keep. Proposal: end armb_t10 (305k overflow at iter 2) if still above 100,000 at iter 5.
