@@ -740,15 +740,14 @@ def strap_verdict(r, rows):
 
 
 def strap_filter(st, vrefs):
-    """drop refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit carries no evidence) -> dropped refs"""
+    """report-only (OWNER 12-03; the hub counter's rule): refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit
+    carries no evidence) -> those refs; st is not changed"""
     out = {}
     for k in STRAP_EVIDENCE_TYPES:
         if k in st:
             bad = [x for x in st[k] if x not in vrefs]
             if bad:
                 out[k] = bad
-                st[k] = [x for x in st[k] if x in vrefs]
-                if not st[k]: st.pop(k)
     return out
 
 
@@ -2113,6 +2112,115 @@ NETLIST_INHERIT_SCHEMA = 'opentallas.netlist_inherit.v1'
 INHERIT_SCHEMAS = (INHERIT_SCHEMA, NETLIST_INHERIT_SCHEMA)
 
 
+# ABUTMENT (OWNER 12-03 "count it once the tiles are signed"): a type DIECOMP composes of abutted tiles counts when every tile is signed off.
+# The mapping is read ONLY from origin/main physical/die_plan/<die>/diecomp/composition.json (generated; hub handoff/DIECOMP/INPUT-SCHEMA.md
+# v1.1 / v1.1a, schema diecomp.composition.v1).  Seam DRC, seam timing and port hold are die-level obligations: reported, never gating.
+def composition_doc(die, read=None):
+    def git(path):
+        o = sh(['git', '-C', str(REPO), 'show', 'origin/main:' + path], 60)
+        return o.stdout if o.returncode == 0 else None
+    text = (read or git)('physical/die_plan/%s/diecomp/composition.json' % die)
+    if not text:
+        return {}
+    doc = json.loads(text)
+    if doc.get('schema') != 'diecomp.composition.v1':
+        raise ValueError('composition.json of %s: schema %r' % (die, doc.get('schema')))
+    return doc
+
+
+def tile_keys(r):
+    """COL-TILES 12-05: record keys for the abutment tile match only: rec_keys plus the variant-suffix strip (ot_s81_bftile__t1 -> ot_s81_bftile).
+    Kept out of rec_keys, whose other users match plan cores such as slice_station__t30 that must not credit their base name."""
+    ks = set(rec_keys(r))
+    for k in list(ks):
+        ks.add(re.sub(r"__t\d+$", "", k))
+    return ks
+
+
+# COL-TILES 12-05 (COORD ruling: no over-crediting by tile name).  A tile of a die in TILE_CONTRACT_DIES counts only when the composition names
+# BOTH a stage contract and an abstract-LEF sha for it and the signed record carries the same two values.  Records do not carry them in
+# signoff.json, so lanes/TILE-CONTRACTS.tsv binds them: '<die>\t<module>\t<sha256 of the record signoff.json (the record's mgd_need)>\t<contract>\t<lef_sha256>\t<evidence>'.
+# contract = tools/tile_contract.py contract_of(...) (sha256 of the canonical stage table of the tile boundary); lef_sha256 = sha256 of the exported abstract LEF.
+TILE_CONTRACT_DIES = ('s81',)
+TILE_CONTRACTS = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'TILE-CONTRACTS.tsv'
+
+
+def tile_contract_rows(path=None):
+    out = []
+    try: lines = pathlib.Path(path or TILE_CONTRACTS).read_text().splitlines()
+    except OSError: return out
+    for ln in lines:
+        f = [x.strip() for x in ln.split('\t')]
+        if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[0] != 'die':
+            out.append(dict(die=f[0], module=f[1], rec=f[2], contract=f[3], lef_sha256=f[4], odb_sha256=f[6] if len(f) > 6 else '', export=f[7] if len(f) > 7 else ''))
+    return out
+
+
+def tile_attrs(r, die, module, rows):
+    """-> {contract, lef_sha256} of record r for tile `module`: the record's own fields, else its TILE-CONTRACTS row (keyed on the signoff.json sha256)"""
+    out = {a: r.get(a) for a in ('contract', 'lef_sha256') if r.get(a)}
+    for row in rows:
+        if row['die'] == die and row['module'] == module and row['rec'] and row['rec'] == r.get('mgd_need'):
+            for a in ('contract', 'lef_sha256'): out.setdefault(a, row[a])
+            if row.get('odb_sha256') and row.get('export'): out['export'] = row['export']   # OWNER 12-06: a tile counts only with an EXPORTED record bound by db hash
+    return out
+
+
+def abutment_credit(die, st, tm, doc, recs, names, contract_rows=None, require=None):
+    """-> (credited {type: [tile module]}, waiting {type: [why]}, tiles set, obligations {type: [..]}); st gains the credited types.  A tile
+    is signed when a record that survived every count filter (timing, DRC, merged DRC, holds, revocations) bears its module name; a contract /
+    lef_sha256 given for a tile must also be on that record."""
+    credited, waiting, tiles_seen, obligations = {}, {}, set(), {}
+    by_type = doc.get('types') or {}
+    for k, m in tm.items():
+        entry = by_type.get(k) or by_type.get(m)
+        if not isinstance(entry, dict) or entry.get('form') != 'abutted':
+            continue
+        tiles = entry.get('tiles') or []
+        tiles_seen.update(t['module'] for t in tiles if isinstance(t, dict) and t.get('module'))
+        obligations[k] = ['%s %s' % (o.get('kind'), o.get('status')) for o in entry.get('obligations') or []]
+        if k in st:
+            continue
+        if entry.get('glue') != 'none' or not tiles or not all(isinstance(t, dict) and t.get('module') and int(t.get('count') or 0) >= 1 for t in tiles):
+            waiting[k] = ['composition entry unusable (needs glue "none" and tiles with module and count)']
+            continue
+        refs, why = [], []
+        need = (die in TILE_CONTRACT_DIES) if require is None else require
+        crows = (tile_contract_rows() if contract_rows is None else contract_rows) if need else []
+        # COL-TILES 12-06 (COORD): a tile whose positions are different designs (ETILE ET00..ET04: relay flops at the boundary differ) lists
+        # "variants": [{module: <record name, exact>, count, contract, lef_sha256}]; counts must add up to the tile count and EVERY variant needs its own
+        # signed record matching its own contract + LEF (a record of one variant never credits another: the match is the exact record name).
+        units = []
+        for t in tiles:
+            vs = t.get('variants')
+            if vs is None:
+                units.append((t, False)); continue
+            if not (isinstance(vs, list) and vs and all(isinstance(v, dict) and v.get('module') and int(v.get('count') or 0) >= 1 for v in vs)
+                    and sum(int(v['count']) for v in vs) == int(t.get('count') or 0)):
+                why.append('tile %s: variants unusable (need module and count per variant, counts adding up to the tile count)' % t['module'])
+                continue
+            units += [(v, True) for v in vs]
+        for t, exact in units:
+            if need and not (t.get('contract') and t.get('lef_sha256')):
+                why.append('tile %s: composition names no stage contract / abstract LEF sha256' % t['module'])
+                continue
+            hit = [r for r in recs if t['module'] in (rec_keys(r) if exact else tile_keys(r)) and not name_retired(r, die, names, (t['module'],))
+                   and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))
+                   and (not need or tile_attrs(r, die, t['module'], crows).get('export'))]
+            if not hit:
+                why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
+                continue
+            r = max(hit, key=lambda x: str(x.get('generated') or ''))
+            refs.append(r['scan_host'] + ':' + r['path'] if r['scan_host'] != 'origin/main' else r['path'])
+        if why:
+            waiting[k] = why
+            continue
+        credited[k] = [t['module'] for t in tiles]
+        note = ' ABUTMENT ' + ','.join('%sx%d' % (t['module'], int(t['count'])) for t in tiles)
+        st[k] = [x + note for x in refs]
+    return credited, waiting, tiles_seen, obligations
+
+
 def inherit_rows(path=None):
     """autopilot/inherit_members.tsv (S81-COL-INHERIT 11-14): die, member type, representative type, record json path, record sha256.  -> [dict]"""
     out = []
@@ -2293,8 +2401,12 @@ def refresh(log=lambda *a: None, old=None):
             r_['legacy'] = is_legacy(r_, cutoff)
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
-        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
+        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone; dnc_gone = gone
         recs, gone = split_ported_holds(recs); res['retired_records'] += gone
+        # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
+        # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.  Every other known defect (route short, unpowered macros, ...) keeps the tile out.
+        _mgd = lambda g: str(g.get('retired', '')).startswith(('MERGED-DRC-PENDING', 'KNOWN-DEFECT[C-MERGED-DRC]')) or g.get('known_defect') == 'C-MERGED-DRC'
+        tile_recs = recs + [{k: v for k, v in g.items() if k not in ('retired', 'known_defect')} for g in list(dnc_gone) + list(gone) if _mgd(g)]
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()
@@ -2334,11 +2446,10 @@ def refresh(log=lambda *a: None, old=None):
                             continue
                         why = name_retired(r_, ent['die'], names, (k, m))
                         if why: res['retired_records'].append(dict(r_, retired=why, retired_type=k))
-                        elif k in STRAP_EVIDENCE_TYPES and strap_verdict(r_, srows):
-                            res['retired_records'].append(dict(r_, retired='STRAP-EVIDENCE ' + strap_verdict(r_, srows), retired_type=k))
                         else:
-                            T.setdefault(k, []).append(ref)
-                            if k in STRAP_EVIDENCE_TYPES: vrefs.add(ref)
+                            note = strap_verdict(r_, srows) if k in STRAP_EVIDENCE_TYPES else ''
+                            T.setdefault(k, []).append(ref + (' STRAP-EVIDENCE-NOTE ' + note if note else ''))
+                            if k in STRAP_EVIDENCE_TYPES and not note: vrefs.add(ref)
                 for m in ent['hard_cores']:
                     if m in ks:
                         why = name_retired(r_, ent['die'], names, (m,))
@@ -2355,7 +2466,7 @@ def refresh(log=lambda *a: None, old=None):
             except Exception as e:
                 errs.append('INHERIT credit %s: %s' % (d, e))
             _sd = strap_filter(st, vrefs)
-            if _sd: ent['strap_evidence_dropped'] = _sd
+            if _sd: ent['strap_evidence_missing'] = _sd
             ent['signed_types'] = st; ent['signed_cores'] = sc
             if ent.get('type_blocks'):
                 try:
@@ -2364,6 +2475,11 @@ def refresh(log=lambda *a: None, old=None):
                     for k in ent['digest_kept']: ut.pop(k, None)
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
+            try:   # after digest-keep: an abutment credit is recomputed from its tiles each refresh, never carried by the ledger
+                got = abutment_credit(ent['die'], dict(st), tm, composition_doc(ent['die']), tile_recs, names)   # OWNER 12-07: provisional, never signed_types
+                ent['abutment_credited'], ent['abutment_waiting'], ent['abutment_tiles'], ent['abutment_obligations'] = got[0], got[1], sorted(got[2]), got[3]
+            except Exception as e:
+                errs.append('ABUTMENT %s: %s' % (d, e))
             if ent.get('designs') is not None:
                 rp = fetch_rec_pins([r_ for m in core_recs for _, r_ in core_recs[m]], log) if core_recs else {}
                 ent['signed_designs'], ent['design_unmatched'] = credit_designs(ent['designs'], design_rows.get(d) or {}, core_recs, rp)
@@ -2427,7 +2543,7 @@ def carry_unreachable(new, old, retired=None, names=None):
         die = o.get('die') or ent.get('die')
         st, T = ent.get('signed_types'), ent.get('plan_types') or {}
         for k, refs in (o.get('signed_types') or {}).items() if st is not None else ():
-            if k in st or k not in T: continue
+            if k in st or k not in T or k in (o.get('abutment_credited') or {}): continue     # composed is never carried as signed
             keep = keep_refs(refs, die, (k, T[k]))
             if keep is None: continue
             st[k] = keep

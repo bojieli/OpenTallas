@@ -27,10 +27,11 @@ def test_verdict_fails_closed(tmp_path):
     assert "no count_strap" in R.strap_verdict(dict(scan_host="origin/main", pins_path="x/pins.json"), {})
 
 
-def test_filter_drops_credited_refs_of_strap_types_only():
+def test_filter_reports_credited_refs_of_strap_types_only():
+    # OWNER 12-03 (COUNT-AUDIT RT-PLAN-PORT-LIST-1223 item 3): report-only, nothing is dropped from st
     st = {"hd_lep0N": ["a", "credit"], "hd_lep0N_w": ["credit2"], "hd_x": ["credit3"]}
     assert R.strap_filter(st, {"a"}) == {"hd_lep0N": ["credit"], "hd_lep0N_w": ["credit2"]}
-    assert st == {"hd_lep0N": ["a"], "hd_x": ["credit3"]}
+    assert st == {"hd_lep0N": ["a", "credit"], "hd_lep0N_w": ["credit2"], "hd_x": ["credit3"]}
     assert set(R.STRAP_EVIDENCE_TYPES) == {"hd_lep0N", "hd_lep0N_w"}
 
 
