@@ -747,3 +747,4 @@
   WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
   24 min epyc14 60 GB QC-RESET-PINS (pid 538585) -> admits now: epyc8,epyc9,intel2,intel3
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:YYnn epyc9:nnnn epyc10:Ynnn epyc13:YYnn epyc14:nnnn intel2:YYYY intel3:YYYY
+- 2026-12-23 06:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 14:40Z
