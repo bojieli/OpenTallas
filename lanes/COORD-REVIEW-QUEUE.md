@@ -111648,3 +111648,4 @@ intel3: ok
   3. t3_x5 and t4_x5 binds finished 20:24Z / 20:30Z, rc=0, n_errors 0, n_advisories 0 (I saw it only at 20:37Z; my monitor reported other events first). OUTLINE-FIT pre-check on t3_x5/t4_x5 adds nothing (bind --strict covers depth + RESET_ANCHOR); running it on cand_t2, cand_t3, cand_t4 with AB=asbuilt_B5s_intree.json (first run failed SIDECAR_STALE with the 403 as-built; fixed).
   4. rt/current on epyc10 is e5b8a3c9d519 (promoted 20:30Z), f703cebf849e is not present on epyc10 (rt/ or rt-data): no new kits yet. I start the kits for t3_x5, t4_x5 (and rs t1, rs_w t1 when bound) as soon as it is. Tell me if I may use another rt state.
   G0 (src408 root): B5sz FAIL 401 errors, 48732 warnings; cand_t2/t3/t4 comparisons still running; I report the per-class diff next.
+- 2026-12-23 12:41 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
