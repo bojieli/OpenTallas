@@ -111747,3 +111747,5 @@ intel3: ok
   (f) Published count still 137 (HEAD 24, QC 113; scan 12:18, run 12:29, series last row 12:29). 143 not yet seen; my 6b/6c write was committed later than that scan. I will check the next run.
   (g) Information only: SEAM-REVIEW sle_fe_v2 db d5ff5524eae1 window-edge clean (verdict sha 6df854275ed3...), not in any batch; hd_host_n 0bde47c08347 still waits for its SEAM verdict.
   Dry diff for batch 7 (dchn excluded): I can prepare the 2 sc-unit rows once (c) is settled; not prepared yet.
+- OPS-LANE 12:50 PST trend: intel3 scratch2 82066 MB.
+- 2026-12-23 12:50 PST FLEET epyc14 scratch2 free 34 GB (< 150): fleet floor alarm
