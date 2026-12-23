@@ -117,6 +117,42 @@ if [ -f "$W/clk_leaf_repeat_default.tcl" ]; then
     else echo "OT_CLK_LEAF_REPEAT default inactive: no POST CTS step in $SD/cts.tcl"; fi
   fi
   GH="set ::ot_clr_stage grt; source /work/clk_leaf_repeat_default.tcl; unset -nocomplain ::ot_clr_stage ;# OT_CLK_LEAF_REPEAT grt"
+  # OT_GRT_CLR_GUARD begin
+  # COORD 12-23 (svc_hi pvso_entry__t1, M11: 9 h of global route passed the residual gate, overflow 742 of 999, then the leaf-repeat step's incremental
+  # route / detailed placement / 'estimate_parasitics -global_routing' died with GRT-0228 'Horizontal edge usage exceeds the maximum allowed (664, 2764)
+  # usage=65535 limit=4400' (an unsigned 16-bit usage that went below zero) and EST-0104, global_route.tcl line 184 = this sourced step).  Default on:
+  # the design with its guides is saved BEFORE the step (5_1_grt.pre_clk_repeat.odb; removed again when the step succeeds); if the step fails with
+  # GRT-0228 / EST-0104 / EST-0165 the stage goes on with placement parasitics (as OT_GRT_EST_FALLBACK does) and detailed route follows, a warning
+  # and 5_1_grt.clr_guard.json record it.  Any other error still stops the stage.  'export OT_GRT_CLR_GUARD = 0' (env or config.mk) = off.
+  if ! grep -Eq '^export OT_GRT_CLR_GUARD[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null && [ "${OT_GRT_CLR_GUARD:-1}" != 0 ]; then
+    [ -f "$W/clr_guard.tcl" ] || cat > "$W/clr_guard.tcl" <<'OT_CLR_GUARD_TCL'
+# OT_GRT_CLR_GUARD (COORD 12-23): source the leaf-repeat step with a saved design before it and a fallback after a GRT-0228 / EST-0104 / EST-0165 failure.
+proc ot_clr_guarded_source {file} {
+  set dir $::env(RESULTS_DIR)
+  set pre $dir/5_1_grt.pre_clk_repeat.odb
+  if {[catch {write_db $pre} werr]} {
+    puts "OT_GRT_CLR_GUARD WARNING: the design before the leaf-repeat step could not be saved ($werr); the step runs unprotected by a save"
+    set pre ""
+  } else {
+    puts "OT_GRT_CLR_GUARD saved $pre (design with guides before the leaf-repeat step)"
+  }
+  set rc [catch {uplevel #0 [list source $file]} err opts]
+  if {!$rc} {
+    if {$pre ne ""} { catch {file delete $pre} }
+    return
+  }
+  if {![regexp {GRT-0228|EST-0104|EST-0165} $err]} { return -options $opts $err }
+  puts "OT_GRT_CLR_GUARD WARNING: the leaf-repeat step failed ($err) after the global route passed its gate; placement parasitics, detailed route follows; saved design: [expr {$pre ne "" ? $pre : "none"}]"
+  set f [open $dir/5_1_grt.clr_guard.json w]
+  puts $f "\{\"guard\": \"OT_GRT_CLR_GUARD\", \"error\": \"[string map [list \\ \\\\ \" \\\"] $err]\", \"saved_design\": \"$pre\", \"continued\": true\}"
+  close $f
+  catch {estimate_parasitics -placement}
+  return
+}
+OT_CLR_GUARD_TCL
+    GH="set ::ot_clr_stage grt; source /work/clr_guard.tcl; ot_clr_guarded_source /work/clk_leaf_repeat_default.tcl; unset -nocomplain ::ot_clr_stage ;# OT_CLK_LEAF_REPEAT grt"
+  fi
+  # OT_GRT_CLR_GUARD end
   if [ -f "$S" ] && ! grep -qF "OT_CLK_LEAF_REPEAT grt" "$S"; then
     if grep -q '^ *log_cmd estimate_parasitics -global_routing' "$S"; then
       sed -i "0,\|^\( *\)log_cmd estimate_parasitics -global_routing.*|s||&\n\1$GH|" "$S"
