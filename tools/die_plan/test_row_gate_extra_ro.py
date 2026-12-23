@@ -240,3 +240,15 @@ def test_preflight_run_hands_the_extra_map_to_the_input_check(tmp_path, monkeypa
     with pytest.raises(Stop):
         GPF.run(a, [], tmp_path / "source", "rt", {}, None, None)
     assert seen["extra"] == {REL: str(p)}
+
+
+def test_gate_inputs_declare_the_extra_file(tmp_path):
+    p, _ = make_extra(tmp_path)
+
+    class Opts(Namespace):
+        def __getattr__(self, name):
+            return None
+
+    a = Opts(row=[], env=[], extra_ro=[f"{REL}={p}:{'0' * 64}"])
+    assert any(str(p).startswith(d) for d in RG.gate_inputs(a, {}))          # the container declares the file's root
+    assert not any(str(p).startswith(d) for d in RG.gate_inputs(Opts(row=[], env=[], extra_ro=[]), {}))
