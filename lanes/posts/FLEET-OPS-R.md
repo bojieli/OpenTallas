@@ -8112,3 +8112,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 08:05 PST HOST-REPORT 2026-12-23 08:05 | tolera L194.59/112 units0 free426G | loved- L184.65/96 units38 free367G | outgoi L80.64/96 units35 free252G | renewe L108.99/96 units48 free141G | civil- L133.22/96 units27 free206G | mighty L195.06/96 units36 free215G | exact- L122.13/96 units43 free249G | helped L145.66/112 units31 free246G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-23 08:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 4547 min, rt/current bac6f93f95b9: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-23 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-23 08:08 PST FLEET HOSTS TABLE 2026-12-23 08:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 143 / 1007 | 365 | 187.82 / 96 | ? / ? | -
+  epyc8 | 317 / 1007 | 249 | 89.17 / 96 | ? / ? | -
+  epyc9 | 125 / 1007 | 138 | 106.83 / 96 | ? / ? | -
+  epyc10 | 217 / 1007 | 204 | 151.44 / 96 | ? / ? | -
+  epyc13 | 510 / 1007 | 209 | 183.39 / 96 | ? / ? | -
+  epyc14 | 235 / 1007 | 260 | 127.12 / 96 | ? / ? | -
+  intel3 | 266 / 1007 | 242 | 148.49 / 112 | ? / ? | -
+  intel2 | 189 / 1007 | 416 | 176.37 / 112 | ? / ? | -
