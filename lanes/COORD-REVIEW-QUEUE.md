@@ -112737,3 +112737,4 @@ intel3: ok
 - 2026-12-23 14:00 PST FLEET-FIX to COORD, epyc14 watch: epyc14 disk 262 GB, MemAvailable 319 GB, doubly admitted: 2
   DUP /srv/opentallas-scratch2/claude/DIE-HEAD/swapmaps: client pid 2411200 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7); client pid 2411207 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7)
   DUP /srv/opentallas-scratch2/claude/PIN-GAP/heepclib/w2: client pid 3925434 on epyc7 (lane PIN-GAP, 12 min, running on epyc7); client pid 3925436 on epyc7 (lane PIN-GAP, 12 min, running on epyc7)
+- 2026-12-23 14:01 PST SMELL [SMELL-WATCH -> S81-OUTLINE-FIT; cc COORD] 1 kit-class(es): ot_s81sl_kv_leaf__t2 1_2_yosys [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
