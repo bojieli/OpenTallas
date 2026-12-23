@@ -47,19 +47,20 @@ def test_the_override_needs_the_flag_and_a_reason():
     assert S.resolve({"stack_layers": 8}, dict(LOW))["wanted"] is False
 
 
-def test_m10_m11_only_through_the_listed_exception():
+def test_m10_m11_are_the_default_with_the_stack13_patch_and_refused_without_it():
+    """OWNER 12-23 "up to M11 is no longer an exception": no plan stack_exception is needed while the stack13 patch (the via-stack windows) is wanted"""
     for mx in ("M10", "M11"):
-        with pytest.raises(S.StackCeilingRefused, match="stack_exception"):
-            S.resolve({}, {"OT_GEN_STACK13_MAX": mx})
+        r = S.resolve({}, {"OT_GEN_STACK13_MAX": mx})
+        assert r["max_layer"] == mx and r["wanted"] is True and r["low_stack_reason"] is None
+    with pytest.raises(S.StackCeilingRefused, match="without the stack13 patch"):
+        S.resolve({"stack_layers": 12}, dict(LOW, OT_GEN_STACK13_MAX="M11"))              # a low-stack override (no stack13 patch) never carries M10 / M11
+    with pytest.raises(S.StackCeilingRefused, match="without the stack13 patch"):
+        S.resolve({}, dict(LOW, OT_GEN_STACK13="0", OT_GEN_STACK13_MAX="M10"))
+    with pytest.raises(S.StackCeilingRefused):
+        S.resolve({}, {"OT_GEN_STACK13_MAX": "M12"})                                                      # M12 / M13 are die PG, never a block layer
     with pytest.raises(S.StackCeilingRefused, match="stack_exception"):
-        S.resolve({"stack_exception": {"max": "M10", "reason": "x"}}, {"OT_GEN_STACK13_MAX": "M11"})     # exception names another layer
-    with pytest.raises(S.StackCeilingRefused, match="stack_exception"):
-        S.resolve({"stack_exception": {"max": "M11", "reason": " "}}, {"OT_GEN_STACK13_MAX": "M11"})      # no reason
-    with pytest.raises(S.StackCeilingRefused, match="stack_exception"):
-        S.resolve({"stack_exception": {"max": "M9", "reason": "x"}}, {})                                   # an exception only lists M10 / M11
-    r = S.resolve(EXC11, {"OT_GEN_STACK13_MAX": "M11"})
-    assert r["max_layer"] == "M11" and r["exception"] == EXC11["stack_exception"]
-    assert S.resolve(EXC11, {})["max_layer"] == "M9"                  # listing the exception never enables it by itself
+        S.resolve({"stack_exception": {"max": "M11", "reason": " "}}, {"OT_GEN_STACK13_MAX": "M11"})      # a malformed listing is still refused
+    assert S.resolve({}, {})["max_layer"] == "M9"
 
 
 def test_a_cons_kit_cap_is_a_low_stack():
