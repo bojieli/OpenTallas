@@ -111346,3 +111346,4 @@ intel3: ok
 - OPS-LANE 12:18 PST trend: epyc10 scratch2 72199 MB (floor 50 GB), epyc14 scratch2 43554 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-23 12:19 PST DONE 12:19 hourly: 645 any / 495 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 12:19 PST trend: intel3 scratch2 97349 MB.
+- 2026-12-23 12:20 PST FLEET epyc14 scratch2 free 42 GB (< 150): fleet floor alarm
