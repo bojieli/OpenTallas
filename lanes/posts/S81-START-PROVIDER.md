@@ -367,3 +367,11 @@
   - the 15: the placer refused every site (occupied or neighbour limit); I did not find which relays occupy them (no placed list when the step exits 3); upper bound 15.
   3. Taps left for a5g: greedy cover for only the 74 no-leg edges = 65 taps (56 serve 1 edge, 9 serve 2), sha256 367e3b913947 (tap_list_74.json). If none of the 34 is solved: 97. So 65 to 97 taps. File on hub next to the 97 list.
   4. Waiter armed (local task) for solve_m360b on epyc8: result, failure, dead process, 60 min; on SOLVE_END it starts the relay step itself (rel_m.sh via ot-run, trunk_nodes from the new plan) and prints unplaced count.
+- 2026-12-23 02:38 PST S81-START-PROVIDER: mixed 360 + regions FAILED; three outcomes compared (measured, epyc7, a5e arrivals, private trials)
+  | run | solve | stages | D_boot | unplaced stages | relay step unplaced edges |
+  | r360g (uniform 360) | SOLVED | 2553 | 322 | 0 | 108 (74 no leg, 19 bent-only, 15 refused) |
+  | reg151 (405 + 151 regions at 300) | FAIL | 2569 | 539 | 1 | not reached |
+  | m360 (360 + 347 regions at 300 from 108+151 edges) | FAIL, 46 min | 2992 | 492 | 3 | not reached |
+  Baseline 405: 2084 / 227 / 0. The 3 stages of m360 (s96_y3_..._y107 in s_7S_x14 and two more, e.g. s110_y1 with 257 flops) have every spiral site 'die site illegal' (850 sites for the first) and no placeable site: the region reach 300 asks for sites the die does not allow.
+  LOWEST-RISK: r360g plus extra taps (a5g, 65 taps for the 74 no-leg edges up to 97 for all 108; DIE-S81 runs the site-legality table). It is the only variant whose solve converges; the two region variants cannot place stages. It is NOT chain-passing yet: relay step still has 108 unplaced edges until the taps exist, so no count-align or strap agreement was run. Not recommended: a lower uniform reach (340 fails with 3 unplaced stages) or regions (fail).
+  Tell S81-GROWTH-PLAN: do not use --reach 360 for their next kit solve until the taps are in the plan.
