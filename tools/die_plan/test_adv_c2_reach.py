@@ -49,7 +49,7 @@ LISTED = "LIST ADV-C2-REACH LISTED kv3_hg ft0_i 0->1 500.000000000 um > 405 um b
 
 
 def test_stage1_length_findings_become_one_advisory_and_a_list_line(capsys):
-    out = A.stage1_demote([LEN, LEN_NEW, UNCHECKED, LISTED, "LIST ADV-C2-REACH checked 2 changed types, 2 over-limit reader hops"], environ={})
+    out = A.stage1_demote([LEN, LEN_NEW, UNCHECKED, LISTED, "LIST ADV-C2-REACH checked 2 changed types, 2 over-limit reader hops"], environ={"OT_STAGE": "1"})
     assert out[0] == "LIST ADV-C2-REACH STAGE1-ADVISORY kv3_hg ft0_i 0->1 690.112000000 um > 405 um base=275.392000000"
     assert out[1].startswith("LIST ADV-C2-REACH STAGE1-ADVISORY kv3_hg_v1__r889141819")
     assert out[2] == UNCHECKED and out[3] == LISTED                                  # a crash / unreadable baseline stays a FAIL
@@ -59,7 +59,7 @@ def test_stage1_length_findings_become_one_advisory_and_a_list_line(capsys):
 
 
 def test_signoff_profile_keeps_the_fail():
-    for env in ({"OT_STAGE": "2"}, {"OT_STAGE": "3"}, {"OT_STAGE1_STRICT": "1"}, {"OT_STAGE1_STRICT": "ADV_C2_REACH"}):
+    for env in ({}, {"OT_STAGE": ""}, {"OT_STAGE": "x"}, {"OT_STAGE": "0"}, {"OT_STAGE": "2"}, {"OT_STAGE": "3"}, {"OT_STAGE1_STRICT": "1"}, {"OT_STAGE1_STRICT": "ADV_C2_REACH"}):
         assert A.stage1_demote([LEN, LEN_NEW, UNCHECKED], environ=env) == [LEN, LEN_NEW, UNCHECKED]
 
 
@@ -68,7 +68,7 @@ def test_through_reader_gate_a_real_length_finding(capsys):
     p["partition_types"]["sle_st_a_v1"]["relay_sites"] = {}
     gate = A.reader_gate(p, {"partition_types": {}}, None)
     assert any(x.startswith("FAIL ADV-C2-REACH ") for x in gate)
-    s1 = A.stage1_demote(gate, environ={})
+    s1 = A.stage1_demote(gate, environ={"OT_STAGE": "1"})
     assert not any(x.startswith("FAIL ADV-C2-REACH ") for x in s1) and len(s1) == len(gate)
     assert any(x.startswith("FAIL ADV-C2-REACH ") for x in A.stage1_demote(gate, environ={"OT_STAGE": "2"}))
 
