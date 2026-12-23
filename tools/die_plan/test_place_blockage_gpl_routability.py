@@ -60,8 +60,17 @@ def test_unit_hooks_chain_the_kit_hooks(tmp_path):
         "override export PRE_DETAIL_PLACE_TCL = /work/place_blockage_dpl_pre.tcl"]
 
 
+@pytest.mark.parametrize("mk,var", [("export PRE_DETAIL_PLACE_TCL = /work/d.tcl\n", "PRE_GLOBAL_PLACE_TCL"),
+                                    ("export PRE_GLOBAL_PLACE_TCL = /work/g.tcl\n", "PRE_DETAIL_PLACE_TCL")])
+def test_kit_without_a_hook_to_chain_stops(tmp_path, mk, var):
+    (tmp_path / "config.mk").write_text(mk)
+    with pytest.raises(SystemExit, match=var):
+        G.install_place_blockages(tmp_path, "t", {"place_blockages": [ROW]})
+    assert not (tmp_path / "place_blockage_gpl_pre.tcl").exists() and (tmp_path / "config.mk").read_text() == mk
+
+
 def test_unit_absent_or_empty_writes_nothing(tmp_path):
-    (tmp_path / "config.mk").write_text("export PRE_GLOBAL_PLACE_TCL = /work/face_flops.tcl\n")
+    (tmp_path / "config.mk").write_text("export X = 1\n")
     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     assert G.install_place_blockages(tmp_path, "t", {}) is None
     assert G.install_place_blockages(tmp_path, "t", {"place_blockages": []}) is None

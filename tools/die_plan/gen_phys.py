@@ -9281,7 +9281,8 @@ def install_place_blockages(kd, tn, t):
     """PLACE-BLOCKAGE 12-23 (plan type key place_blockages): each row is one odb::dbBlockage_create + setMaxDensity, made after the kit's last
     PRE_GLOBAL_PLACE_TCL ran (the placer honours the cap in global placement) and destroyed again, with every other blockage whose
     getMaxDensity() > 0, in front of the kit's last PRE_DETAIL_PLACE_TCL (dpl treats a blockage as a hard obstacle).  Reads the written
-    config.mk, appends two override lines.  Key absent: nothing written (byte-identical kit).  -> (pre, dpre) file names or None."""
+    config.mk, appends two override lines.  Key absent: nothing written (byte-identical kit).  A kit with no PRE_GLOBAL_PLACE_TCL / PRE_DETAIL_PLACE_TCL to chain stops with an error
+    (as pad_keepout and pin_gap_guard).  -> (pre, dpre) file names or None."""
     rows = place_blockage_rows(t)
     if not rows:
         return None
@@ -9290,10 +9291,12 @@ def install_place_blockages(kd, tn, t):
     lines = cfgp.read_text().splitlines()
     gbase = _last_hook(lines, "PRE_GLOBAL_PLACE_TCL")
     dbase = _last_hook(lines, "PRE_DETAIL_PLACE_TCL")
+    for var, base in (("PRE_GLOBAL_PLACE_TCL", gbase), ("PRE_DETAIL_PLACE_TCL", dbase)):
+        if base is None:
+            raise SystemExit(f"place_blockages: the kit config.mk sets no {var} to chain")
     pre = ["# GENERATED (plan place_blockages): the kit's PRE_GLOBAL_PLACE_TCL, then partial placement blockages (max density) for global place",
            "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }"]
-    if gbase:
-        pre.append(f"source {gbase}")
+    pre.append(f"source {gbase}")
     pre.append("set blk [ord::get_db_block]; set dbu [$blk getDbUnitsPerMicron]")
     for r in rows:
         x0, y0, x1, y1 = (f"{float(v):.6g}" for v in r["rect_um"])
@@ -9305,8 +9308,7 @@ def install_place_blockages(kd, tn, t):
             "set blk [ord::get_db_block]; set nd 0",
             "foreach b [$blk getBlockages] { if {[$b getMaxDensity] > 0} { odb::dbBlockage_destroy $b; incr nd } }",
             'puts "OT_PLACE_BLOCKAGE removed $nd partial blockage(s) before detail place"']
-    if dbase:
-        dpre.append(f"source {dbase}")
+    dpre.append(f"source {dbase}")
     (kd / "place_blockage_gpl_pre.tcl").write_text("\n".join(pre) + "\n")
     (kd / "place_blockage_dpl_pre.tcl").write_text("\n".join(dpre) + "\n")
     with cfgp.open("a") as f:
