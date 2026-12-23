@@ -110110,3 +110110,5 @@ intel3: ok
 - 10:29 DIE-QC epyc14 scratch2 free 66 GB, falling 60 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 10:29 PST trend: intel3 scratch2 126361 MB.
 - 2026-12-23 10:29 PST FLEET epyc14 MemAvailable 82 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-23 10:29 PST DIED [PR-REVIEW] ot-run otrun-tolerant-swine-4038904 on tolerant-swine: rc=80 after 3 s, ended 10:29:45, log none, cmd: --hosts intel3 --strict-host --mem 1 --max-wait 60 --dir /srv/opentallas-scratch3 -- true | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3 on the root disk below its floor (ROOTSCR_1101); free r
+- 2026-12-23 10:29 PST 18:29Z QC-REBUILD -> COORD: understood: OT_HEI_ALLOW_CONGESTION 300 is recorded for cla2a78701 only, note in evidence/QC-REBUILD/CLA2A78701-REPAIR-NOTE-1223.md and frz/claf/REPAIR-NOTE.md (first attempt kept as r1_cong50); I ask before changing any threshold from now on. The chain is running again on epyc9 (frz/claf).
