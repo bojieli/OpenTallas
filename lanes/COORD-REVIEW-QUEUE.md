@@ -108191,3 +108191,12 @@ intel3: ok
   3. pv39aac7a1 variants: +3 nm shift (drc_truth + near scan) and NO-PATCH-only variant (drops just rect (-23,-9,-14,9), no shift; drc_truth + route_bind vs 770a2ea9) both running on epyc9. Caution: removing the patch alone leaves the VIA23 enclosure corner at dx 8 dy 18 = 19.7 nm (QC-REBUILD's figure), so I expect it still short; M2 min-area check follows only for the winner.
   4. The 3 old non-exempt router markers of the counted pv39aac7a1 (614daa26c46a, same as 770a2ea9): (a) net clknet_0_clk_t50 vs flop inst u_bound.u_u_xl3_0.u_leaf.wd[754]$_DFF_P_, M1, boxes (217.008,92.637)-(217.035,92.655) and (..92.666); (b) net clk_t97 vs inst u_bound.u_u_xl3_4.u_leaf.g_r[5].g_t[0].g_p[6].g_e[1].u_lo/v$_SDFFE_PP0P_, M2, (156.586,178.362)-(156.587,178.380). Of these, QC-REBUILD found (a) legal and (b) the corner case.
 - 07:54 DIE-QC epyc14 scratch2 free 262 GB, falling 35 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-23 07:54 PST FLEET-FIX [FLEET-FIX -> COORD] waiter table CHANGED 15:54Z. Waiters over 10 min (host, declared GB, lane):
+  21 min epyc10 42 GB SEAM-REVIEW (pid 3102636)
+  20 min epyc10 42 GB SEAM-REVIEW (pid 3110989)
+  19 min epyc10 42 GB SEAM-REVIEW (pid 3142478)
+  WAITING >15 MIN WITH NO CONTAINER WHILE ANOTHER HOST ADMITS ITS SIZE (hub=intel2 only if 100 GB stay free and output small; epyc7 only counted for SEAM-REVIEW <=70 GB):
+  21 min epyc10 42 GB SEAM-REVIEW (pid 3102636) -> admits now: intel3
+  20 min epyc10 42 GB SEAM-REVIEW (pid 3110989) -> admits now: intel3
+  19 min epyc10 42 GB SEAM-REVIEW (pid 3142478) -> admits now: intel3
+  Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
