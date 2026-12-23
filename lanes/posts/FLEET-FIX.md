@@ -2008,3 +2008,5 @@
   661505    01:15:57 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl8f84514c OT_EXPORT_KIND=t python3 -I /srv/opentallas-scratch2/c
   724600    01:13:30 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit env OT_AUTO_EXPORT=0 OT_EXPORT_DIE=qwen_compute OT_EXPORT_ELEMENT=slw_fw_v2__cl
   Nothing ended; waiting for your answer.
+- 2026-12-23 15:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 23:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:348GB/oomkill+0/earlyoom+0 epyc10:272GB/oomkill+2/earlyoom+0 epyc13:475GB/oomkill+0/earlyoom+0 epyc14:256GB/oomkill+0/earlyoom+0 intel3:629GB/oomkill+0/earlyoom+0 epyc7:203GB/oomkill+2/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 482 admitted since change, 463 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
