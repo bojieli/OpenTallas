@@ -60,7 +60,7 @@ def test_waypoint_chain_never_has_a_hop_over_the_reach_and_ends_on_the_target():
         assert rows[-1]["xy"] == [t[0], t[1]]
 
 
-def test_two_cores_in_a_row_need_two_waypoints():
+def test_two_walls_in_a_row_a_detour_with_two_waypoints_is_found_and_no_site_is_in_a_core():
     boxes = [(900.0, 0.0, 1000.0, 900.0), (1200.0, 100.0, 1300.0, 1000.0)]  # one wall from the bottom, one from the top: an S route
     t = (1500.0, 500.0)
     d = R._detours(ROOT, t, OUT, 4.0, boxes)
@@ -75,6 +75,23 @@ def test_the_target_inside_a_box_is_not_hidden_by_waypoints():
     assert rows is None or R._man(rows[-1]["xy"], (1050.0, 500.0)) <= 50     # nudged out by <= 50 um or refused, never inside
     if rows:
         assert not any(a < rows[-1]["xy"][0] < c and b < rows[-1]["xy"][1] < d for a, b, c, d in WALL)
+
+
+def test_the_shortest_detour_comes_first_and_the_cap_decides_which_detours_are_tried(monkeypatch):
+    d = R._detours(ROOT, (1500.0, 500.0), OUT, 4.0, [(900.0, 0.0, 1000.0, 900.0), (1200.0, 100.0, 1300.0, 1000.0)])
+    ln = [sum(R._man(p[i], p[i + 1]) for i in range(len(p) - 1)) for p in d]
+    assert ln == sorted(ln) and 1 < len(d) <= R.WAYPOINT_MAX
+    # the root hugs the outline (y=2 < clear): the shortest detour has sites nudged off the edge and a hop over the reach, so it is refused;
+    # the next one is accepted.  With the cap at 1 only the shortest is tried, so the plan stops; with 2 it passes.
+    root, box, t, depth = (100.0, 2.0), [(1066.748831125131, 24.834088330350458, 1203.7031195866132, 746.6592264554027)], (1906.0612134205, 291.3090222277792), 7
+    def run():
+        return R.plan_standin(t, depth, [], root, "r", set(), 300.0, OUT, 4.0, box, 900, "x", waypoints=True)
+    assert run()[0] is not None
+    monkeypatch.setattr(R, "WAYPOINT_MAX", 1)
+    assert run()[0] is None
+    monkeypatch.setattr(R, "WAYPOINT_MAX", 2)
+    assert run()[0] is not None
+    assert R.plan_standin(t, depth, [], root, "r", set(), 300.0, OUT, 4.0, box, 900, "x")[0] is None       # option off: stops, as before
 
 
 def test_leg_clear_and_detours_helpers():
