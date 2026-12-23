@@ -109,7 +109,7 @@ class Review738(unittest.TestCase):
 
     def test_gap_inside_the_window_breaks_flat(self):
         t = L.FlatTracker(tempfile.mkdtemp() + "/f.json", 600, 2)
-        for ts in (0, 60, 120, 180, 400, 460, 520, 580, 640):         # a 220 s hole
+        for ts in list(range(0, 301, 30)) + list(range(500, 661, 30)):  # plenty of samples (>= 10 in the window) but a 200 s hole
             r = t("u", 1.0, float(ts))
         self.assertFalse(r)
 
