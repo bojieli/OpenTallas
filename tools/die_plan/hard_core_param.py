@@ -118,7 +118,7 @@ def main(argv=None):
             missing.append(tn)
             continue
         rows += check_bound_text(tn, f.read_text(errors="replace"), t.get("hard_cores"))
-        pass
+        rows += check_names(tn, t.get("hard_cores"))
     for r in rows:
         print("HARD_CORE_PARAM_WRAP", r)
     for tn in missing:
