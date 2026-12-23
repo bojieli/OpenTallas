@@ -9871,3 +9871,4 @@
 - 2026-12-22 17:49 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 17:50 PST FLEET epyc14 scratch2 free 96 GB (< 150): fleet floor alarm
 - 2026-12-22 17:54 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 17:55 PST FLEET-FIX 01:55:18Z URGENT epyc8 free 29 GB (<30): DRAIN set (INV_HEADROOM_GB=100000 in /etc/ot-heavy.conf, backup /etc/ot-heavy.conf.bak-fleetfix-drain-1222; no job stopped; die/plan bypass unchanged). Revert: sudo cp the backup back.
