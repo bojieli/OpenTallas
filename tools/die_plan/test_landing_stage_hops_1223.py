@@ -62,13 +62,20 @@ def test_only_landing_clock_keys_are_judged():
     assert LC.check_stage_hops(P, frozen={}) == dict(errors=[], warnings=[], findings=[])
 
 
-def test_check_with_a_landing_network_also_carries_the_hop_errors():
-    P = plan([700], tn="kv3_new")
-    P.clock = {"landing_network": {"edges": [], "root_observer": {}}}
-    P.parts = {}
+def test_check_with_a_landing_network_also_carries_the_hop_errors_and_warnings():
+    """the wiring into check(): a plan with a real landing_network (the start-tree test's plan) plus a chain over 405 um"""
+    import test_landing_start_tree as ST
+    base = LC.check(ST._plan())
+    assert not any("stage hop" in e for e in base["errors"])
+    P = ST._plan()
+    P.die = {"name": "qwen_kvsys"}
+    P.types["t_org"]["clock"]["landing_reader_start"] = {"branches": [{"stages": [{"xy_um": [0, 0]}, {"xy_um": [1527, 0]}]}]}
+    r = LC.check(P)
+    assert [e for e in r["errors"] if "t_org" in e and "stage hop 0->1" in e and "1527 um" in e]
+    assert len(r["errors"]) == len(base["errors"]) + 1                       # nothing else changed
+    LC.STAGE_HOP_FROZEN = {"die": "qwen_kvsys", "chains": {"t_org": {"landing_reader_start/branches[0]": 1527}}}
     try:
-        r = LC.check(P)
-    except Exception as e:                                  # the network part needs a real plan: the point is only that the hop error is not lost when it runs
-        import pytest
-        pytest.skip("landing_network check needs a fuller plan: %s" % type(e).__name__)
-    assert any("kv3_new" in e and "stage hop" in e for e in r["errors"])
+        r2 = LC.check(P)
+    finally:
+        LC.STAGE_HOP_FROZEN = None
+    assert not any("stage hop" in e for e in r2["errors"]) and any("stage hop" in w and "report-only" in w for w in r2["warnings"])
