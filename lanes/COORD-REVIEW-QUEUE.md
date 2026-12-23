@@ -112786,3 +112786,11 @@ intel3: ok
 - 2026-12-23 14:05 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 158.155738967 s (samples 180.563216978,155.334454886,158.155738967, io PSI avg10/avg60 32.57 36.33) at 21:57Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-23 14:05 PST STATUS 22:25Z: unit1 (5362f9638f7f) trimmed + counted control RUNNING on epyc13 (admitted 21:55Z / +147s). Units 3,4 trimmed sign-offs QUEUED on epyc14 (waiting memory, staged 21:59:45), route_bind/drc_truth for them queued on epyc9. Unit 2 trimmed+control QUEUED on epyc14 (pids 1414516/1414519); epyc13 copy still running, will withdraw the dup by exact pid after one admits. No results yet; no package at COUNT-AUDIT yet.
 - OPS-LANE 14:05 PST trend: epyc10 scratch2 140275 MB (floor 50 GB), epyc14 scratch2 328126 MB (floor 150 GB).
+- OPS-LANE 14:05 PST trend: intel3 scratch2 77659 MB.
+- 2026-12-23 14:05 PST FLEET-FIX 30-min disk line 22:05:32Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 14:05 PST HOST-REPORT 2026-12-23 14:05 | tolera L41.26/112 units0 free142G | loved- L147.67/96 units30 free143G | outgoi L121.96/96 units30 free81G | renewe L111.13/96 units42 free72G | civil- L85.08/96 units30 free138G | mighty L134.69/96 units35 free76G | exact- L97.43/96 units33 free321G | helped L169.34/112 units24 free76G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok

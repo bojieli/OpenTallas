@@ -1787,3 +1787,9 @@
 - 2026-12-23 14:00 PST FLEET-FIX to COORD, epyc14 watch: epyc14 disk 262 GB, MemAvailable 319 GB, doubly admitted: 2
   DUP /srv/opentallas-scratch2/claude/DIE-HEAD/swapmaps: client pid 2411200 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7); client pid 2411207 on epyc7 (lane DIE-HEAD, 50 min, running on epyc7)
   DUP /srv/opentallas-scratch2/claude/PIN-GAP/heepclib/w2: client pid 3925434 on epyc7 (lane PIN-GAP, 12 min, running on epyc7); client pid 3925436 on epyc7 (lane PIN-GAP, 12 min, running on epyc7)
+- 2026-12-23 14:05 PST FLEET-FIX 30-min disk line 22:05:32Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
