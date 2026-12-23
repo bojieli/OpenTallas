@@ -10529,7 +10529,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += install_place_regions(kd, P.types[tn].get("place_regions"))
     cfg += gpl_sparse_overflow_cfg(P.name, tn, gpl_plain=gpl_plain)
     cfg += gpl_sparse_util_cfg(P.name, tn, gpl_plain=gpl_plain)
-    cfg += firm_resize_freeze_cfg()
+    cfg += firm_resize_freeze_cfg(kd=kd)
     cfg += gpl_sparse_spread_cfg()
     if skip_ir:
         # opt-in gen.py phys --skip-kit-ir (CODEX-LOG 10-24 root practice): ORFS 6_report's per-kit PDNSim (PSM) IR
@@ -12010,19 +12010,26 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None, gpl_plain=False):
             line]
 
 
-def firm_resize_freeze_cfg(env=None):
+def firm_resize_freeze_cfg(env=None, kd=None):
     """FIRM-RESIZE-FREEZE DEFAULT ON FOR NEW KITS (TOOLFIX 12-23, COORD after KV-WIDE's sys_c finding): repair_design in the 3_5 hook resized FIRM
     std cells AFTER the release check and they grew into fixed neighbours (sys_c: 14 cells, INVx8 -> CKINVDCx20 beside a FIRM cell).  face_flops.tcl
     (ot_firm_resize_guard, 3_3) records the master of every at-risk FIRM cell in $RESULTS_DIR/ot_firm_size_lock.txt and face_flops_release.tcl
     (ot_firm_size_restore, 3_5) swaps them back; both only run with OT_FIRM_RESIZE_FREEZE = 1.  config.mk of a NEWLY generated kit now exports it.
     A kit that already exists keeps its config.mk (no line added, a re-run of it is unchanged); gen env OT_FIRM_RESIZE_FREEZE=0 is the switch
-    (no line, kit as before).  Any other non-empty value is refused."""
+    (no line, kit as before).  Any other non-empty value is refused.
+    REGENERATION OF AN EXISTING KIT FOLDER (PR-REVIEW on #862): write_type_kit rewrites config.mk, and a new line would change the recorded config sha of
+    counted units (kit_resume then redoes them from placement).  So when the setting is NOT explicit and kd/config.mk already exists without the key, no line is
+    added (old behaviour) and one line says so; an explicit OT_FIRM_RESIZE_FREEZE=0|1 always wins; a brand-new kit folder gets 1."""
     env = os.environ if env is None else env
     v = str(env.get("OT_FIRM_RESIZE_FREEZE", "")).strip()
     if v == "0":
         return []
     if v not in ("", "1"):
         raise ValueError(f"OT_FIRM_RESIZE_FREEZE must be 0 (off) or 1 (on, the default), got {v!r}")
+    old = Path(kd) / "config.mk" if kd is not None else None
+    if not v and old is not None and old.is_file() and not re.search(r"^\s*export\s+OT_FIRM_RESIZE_FREEZE\b", old.read_text(errors="replace"), re.M):
+        print(f"OT_FIRM_RESIZE_FREEZE: existing kit {Path(kd).name} has a config.mk without the key: not added (config sha unchanged); set OT_FIRM_RESIZE_FREEZE=1 to add it")
+        return []
     return ["# FIRM RESIZE FREEZE (TOOLFIX 12-23): the 3_3 guard writes ot_firm_size_lock.txt, the 3_5 hook restores those masters after repair_design; "
             "gen env OT_FIRM_RESIZE_FREEZE=0 turns it off",
             "export OT_FIRM_RESIZE_FREEZE = 1"]

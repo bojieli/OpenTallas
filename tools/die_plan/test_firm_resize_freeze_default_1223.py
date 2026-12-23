@@ -27,8 +27,8 @@ def test_new_kits_export_the_freeze_by_default_and_zero_is_the_switch():
 def test_the_flag_is_registered_and_the_generator_calls_it_next_to_the_sparse_util_line():
     assert kit_flags.KIT_FLAGS["OT_FIRM_RESIZE_FREEZE"]["config"] == "OT_FIRM_RESIZE_FREEZE"
     src = Path(G.__file__).read_text()
-    assert len(re.findall(r"^    cfg \+= firm_resize_freeze_cfg\(\)$", src, re.M)) == 1
-    i = src.index("    cfg += firm_resize_freeze_cfg()")
+    assert len(re.findall(r"^    cfg \+= firm_resize_freeze_cfg\(kd=kd\)$", src, re.M)) == 1
+    i = src.index("    cfg += firm_resize_freeze_cfg(kd=kd)")
     assert "cfg += gpl_sparse_util_cfg(P.name, tn, gpl_plain=gpl_plain)" in src[i - 400:i]
 
 
@@ -65,3 +65,21 @@ def test_missing_lock_file_with_the_freeze_on_is_a_clear_error(tmp_path):
 def test_missing_lock_file_without_the_freeze_keeps_no_file_no_change(tmp_path, env):
     out = _restore(tmp_path, env, None)
     assert "ERROR" not in out and "SWAP" not in out and "FINAL:" in out, out
+
+
+def test_regenerating_an_existing_kit_without_the_key_does_not_add_it(tmp_path, capsys):
+    """PR-REVIEW #862: the old config.mk has no key -> no line (the config sha of counted units stays), one message; the text a regeneration writes is byte-equal"""
+    old = "DIE_AREA = 0 0 10 10\nexport OT_X = 1\n"
+    (tmp_path / "config.mk").write_text(old)
+    cfg = ["DIE_AREA = 0 0 10 10", "export OT_X = 1"] + G.firm_resize_freeze_cfg({}, kd=tmp_path)           # what write_type_kit joins
+    assert "\n".join(cfg) + "\n" == old
+    out = capsys.readouterr().out
+    assert out.count("\n") == 1 and "existing kit" in out and "not added" in out
+    # explicit always wins; a kit that already has the key, or a new folder, gets 1
+    assert G.firm_resize_freeze_cfg({"OT_FIRM_RESIZE_FREEZE": "1"}, kd=tmp_path)[-1] == "export OT_FIRM_RESIZE_FREEZE = 1"
+    assert G.firm_resize_freeze_cfg({"OT_FIRM_RESIZE_FREEZE": "0"}, kd=tmp_path) == []
+    (tmp_path / "config.mk").write_text(old + "export OT_FIRM_RESIZE_FREEZE = 1\n")
+    assert G.firm_resize_freeze_cfg({}, kd=tmp_path)[-1] == "export OT_FIRM_RESIZE_FREEZE = 1"
+    assert G.firm_resize_freeze_cfg({}, kd=tmp_path / "new")[-1] == "export OT_FIRM_RESIZE_FREEZE = 1"
+    (tmp_path / "empty").mkdir()
+    assert G.firm_resize_freeze_cfg({}, kd=tmp_path / "empty")[-1] == "export OT_FIRM_RESIZE_FREEZE = 1"       # folder without a config.mk = brand new
