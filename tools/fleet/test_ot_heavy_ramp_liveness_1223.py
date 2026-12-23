@@ -136,6 +136,40 @@ class OldestWaiter(unittest.TestCase):
         self.assertIn("RAMP-REFUSED", open(os.path.join(g.d, "ramp-oldest.log")).read())
 
 
+class ClearOnOk(unittest.TestCase):
+    """PR-REVIEW-4: a waiter refused by the ramp and then admitted through another branch (die / PLAN_PRIO / bypass) must lose its row"""
+    def test_ok_from_another_branch_clears_the_row(self):
+        units = [(named(i, 60.0), 64.0, "x", 5.0) for i in range(12)]
+        g = Gate(200, units, hist={}, conf={"PEAK_RAMP_CHARGE": "1"})
+        self.assertTrue(g.run(64, cls="x").startswith("NO "))
+        rows = open(os.path.join(g.d, "ramp-refused.tsv")).read()
+        self.assertTrue(rows.strip())
+        with unittest.mock.patch.object(R, "_gate_locked", lambda m, a: print("OK 8 die | DIECLASS_1125: admitted")), \
+             unittest.mock.patch.object(R, "D", g.d), unittest.mock.patch.object(R, "waiter_pid", lambda *a: int(rows.split()[0])):
+            buf = __import__("io").StringIO()
+            with __import__("contextlib").redirect_stdout(buf):
+                R.gate_locked(8, ["x"])
+        self.assertTrue(buf.getvalue().startswith("OK "))
+        self.assertEqual(open(os.path.join(g.d, "ramp-refused.tsv")).read(), "")
+
+
+class Gaps(unittest.TestCase):
+    def test_dead_pid_row_is_dropped(self):
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "ramp-refused.tsv"), "w").write("%d\t1799990000\n" % (2 ** 22 + 99))
+        line = R.ramp_refusal_note(True, os.getpid(), "r", now=1_800_000_000.0, d=d)
+        self.assertIn("waiters=1", line)
+
+    def test_future_epoch_unit_name_is_not_an_age(self):
+        now = 1_800_000_000.0
+        self.assertNotIn("oth-u-1-%d" % (now + 5000), R.unit_ages([("oth-u-1-%d" % (now + 5000), 1.0, "c", 0.0)], now=now))
+
+    def test_bound_default_is_900(self):
+        self.assertEqual(AL.RAMP_BOUND_S, 900)
+        self.assertEqual(AL.ramp_charge([("u", 64.0, "x", 5.0, 899.0)], lambda c: None)[0], 59.0)
+        self.assertEqual(AL.ramp_charge([("u", 64.0, "x", 5.0, 900.0)], lambda c: None)[0], 0.0)
+
+
 class Liveness(unittest.TestCase):
     def test_with_no_new_starts_every_fitting_waiter_is_admitted_within_the_ramp_time(self):
         """units started at t=0 and ramp to only 25 % of their request (plateau), nothing else starts; at every probe time t >= PEAK_RAMP_S a waiter whose

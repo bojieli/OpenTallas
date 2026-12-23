@@ -138,7 +138,7 @@ usage: ot-heavy-reconcile [--dry-run] [--verbose]     one pass
        ot-heavy-reconcile --size MEM -- CMD...         print a warning line if MEM > 2x the measured peak of CMD's class
        ot-heavy-reconcile --admit MEM -- CMD...        print "<GB> <why>" when MEM is charged less than requested
 """
-import calendar, fcntl, glob, json, math, os, re, subprocess, sys, time
+import calendar, contextlib, fcntl, glob, io, json, math, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import ot_admit_ledger as _AL      # FLEET-FIX 12-17: per-host reserved-memory ledger
 import ot_job_class as _JC         # FLEET-FIX 12-17: the one plan / die class definition (ot-run imports it too)
@@ -2050,6 +2050,19 @@ def ledger_add(unit, mem, cls, prio, now=None, d=None):
 
 
 def gate_locked(mem, argv):
+    """FLEET-FIX 12-23 (PR-REVIEW-4): every OK answer (ramp, PLAN_PRIO, die, bypass, any branch) clears this waiter's row of ramp-refused.tsv"""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            return _gate_locked(mem, argv)
+    finally:
+        out = buf.getvalue()
+        sys.stdout.write(out)
+        if out.startswith("OK ") and os.path.exists(f"{D}/ramp-refused.tsv"):
+            ramp_refusal_note(False, waiter_pid(), "")
+
+
+def _gate_locked(mem, argv):
     # With thread admission disabled, let the scheduled reconciler collect
     # terminal thread receipts. The Docker scan would otherwise hold the
     # global admission lock for work that cannot affect this decision.
