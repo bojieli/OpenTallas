@@ -6275,6 +6275,9 @@ def spec_for(cfg, die, item, hub, parent=None, kind="type"):
             "host_caps": dict(d.get("gen_host_min_free_gb") or {}),
             "hosts": tree_hosts(cfg, die, item, opt(cfg, die, "hosts")), "hub": hub, "place_prefer": tree_hosts(cfg, die, item, opt(cfg, die, "place_prefer") or [], keep_order=True),
             "place_mem_gb": place_mem_gb(cfg, die, item), "place_threads": int(opt(cfg, die, "place_threads")),
+            # TOOLFIX 12-23: the route ladder's memory cap was 2 x place_mem_gb (2 x 48 = 96 GB) although a global route peaks at ~100 GB; a die / global route_mem_cap_gb in kit_wave.json
+            # reaches the spec (the chain reads sp["route_mem_cap_gb"]); absent = no key = the old 2 x mem
+            **({"route_mem_cap_gb": int(opt(cfg, die, "route_mem_cap_gb"))} if opt(cfg, die, "route_mem_cap_gb") else {}),
             "kit_self_contained": str((d.get("kit_self_contained_by_item") or {}).get(item) or opt(cfg, die, "kit_self_contained") or cfg.get("kit_self_contained") or "list"),
             "geom_mem_gb": int(opt(cfg, die, "geom_mem_gb")), "geom_grt_wall_s": int(opt(cfg, die, "geom_grt_wall_s")), "gen_mem_gb": int(opt(cfg, die, "gen_mem_gb")),
             # A measured large elaboration can override its own lint container
@@ -8210,7 +8213,7 @@ def counted_now(cfg, st, die, item, block=None):
 # src_base (KW-FIX-44 11-10, COORD): the commit a wave source tree actually started from; src_sha names the commit its
 # switch inputs came from, and the tree was never at it.  A record of provenance, so not an input.
 INPUT_SKIP = {"kit_self_contained", "src_base", "die", "item", "kind", "event", "gen_host", "roam_hosts", "work", "root", "hosts", "hub", "place_prefer", "place_mem_gb",
-              "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
+              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
               "start_delay_s", "resume_from", "kit_rtl_reuse", "future_lec", "src", "plan", "queue_src", "region_guide_geom", "leafslew_form",
               "prov_views", "geom_advisory", "place_spill", "hold_items", "route_hold_items", "dedup_group",
               "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins",
