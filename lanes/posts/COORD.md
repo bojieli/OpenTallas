@@ -10189,3 +10189,4 @@
 - 2026-12-23 00:32 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 43 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 00:33 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 41 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 00:34 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 8 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 00:35 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
