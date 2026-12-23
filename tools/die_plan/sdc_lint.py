@@ -390,7 +390,7 @@ def root_s2_async_block(port, root):
 def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs, outputs,
          unc_setup_ps=None, unc_hold_ps=None, time_unit_ps=1.0, liberty_unit_ps=None,
          io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None, fwd_ring_source=None,
-         hold_in_min_ps=None, hold_out_min_ps=None, seam_hold_ps=None, hold_in_min_ports_ps=None,
+         hold_in_min_ps=None, hold_out_min_ps=None, seam_hold_ps=None, hold_in_min_ports_ps=None, hold_out_min_applied_ps=None, hold_out_min_source=None, kit_context_source=None, kit_context_absent=None,
          reset_pad_pins=None, root_async_reset=False, ft_ports=None, ft_interface=None,
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
          landed_clock_inputs=None, edge_clock_latency_ps=None, pad_clock_inputs=None, pad_clock_outputs=None,
@@ -1067,7 +1067,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
         for m in ("max", "min"):
             if m not in odly[p]:
                 err.append(f"ports: output {p} has no {m} output delay")
-        if "min" in odly[p] and odly[p]["min"][1] > out_lim + tw + EPS:
+        if hold_out_min_applied_ps is not None:
+            # kitless, record overlay (TOOLFIX 12-23, COORD): the archived record applied this min output delay (contract + tap window, split unknown);
+            # the constraint under test must carry exactly the applied value on every output
+            if "min" in odly[p] and abs(odly[p]["min"][1] - float(hold_out_min_applied_ps)) > EPS:
+                err.append(f"hold: output {p} min output delay {odly[p]['min'][1]:g} ps != the record's applied {float(hold_out_min_applied_ps):g} ps")
+        elif "min" in odly[p] and odly[p]["min"][1] > out_lim + tw + EPS:
             err.append(f"hold: output {p} min output delay {odly[p]['min'][1]:g} ps > {out_lim + tw:g} ps "
                        "(sender hold check waived)")
     for p, fl in (io_floor_ps or {}).items():
