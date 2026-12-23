@@ -112037,3 +112037,4 @@ intel3: ok
 - 2026-12-23 13:10 PST FLEET epyc14 scratch2 free 29 GB (< 150): fleet floor alarm
 - OPS-LANE 13:10 PST trend: intel3 scratch2 75785 MB.
 - 2026-12-23 13:10 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 69 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 13:10 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
