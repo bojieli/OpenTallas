@@ -526,15 +526,23 @@ def notreal_err(u, hs):
     """NOTREAL-GATE 12-22 (COORD, review of #768): the host probe read every exported file's own bytes (hash mode, third value = the OT_NOTREAL_* master
     names in it).  -> None, or the mark text when ANY file of the unit (database, netlist, display files) holds such a master, or was not scanned
     (fail closed).  Every die, every tier, counted or not: no exemption, no environment opt-out (export_gate.notreal_mark)."""
-    names = {}
+    names, unscanned = {}, []
     for d, f in list(u.get('files') or ()) + list(u.get('display') or ()):
         v = hs.get(os.path.join(d, f))
         if not v or v[0] is None:
             continue                       # unreadable files are handled by unreadable() / the display drop
         if len(v) < 3 or not isinstance(v[2], list):
             return EG.notreal_mark(None)
-        if v[2]:
-            names[f] = v[2]
+        real = [m for m in v[2] if not m.startswith('UNSCANNED:')]
+        if real:
+            names[f] = real
+        # COORD 12-23: the database itself is never compressed; a kit tarball must be readable as a stream; other compressed files are not refused
+        if f == '6_final.odb' and 'UNSCANNED:compressed' in v[2]:
+            unscanned.append('%s is compressed' % f)
+        if 'UNSCANNED:tar-unreadable' in v[2]:
+            unscanned.append('%s is an unreadable tarball' % f)
+    if unscanned:
+        return 'NOTREAL-NOT-SCANNED ' + '; '.join(sorted(unscanned))
     return EG.notreal_mark(sorted({m for ms in names.values() for m in ms})) if names else None
 
 
@@ -1174,14 +1182,37 @@ def checked_grt_layer(inp, odb, why=None):
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 NR_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+def comp_magic(h):
+    # gzip / zstd / xz / zip, and bzip2 only with its full block header (a plain file starting with BZh is not bzip2)
+    return (h[:3] == b"\x1f\x8b\x08" or h[:4] == b"\x28\xb5\x2f\xfd" or h[:6] == b"\xfd7zXZ\x00" or h[:4] == b"PK\x03\x04"
+            or (h[:3] == b"BZh" and len(h) >= 10 and h[3:4] in b"123456789" and h[4:10] == b"1AY&SY"))
 def sha(p, cache):
-    # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value)
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR"
+    # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value).
+    # COORD 12-23: a .tar.gz / .tgz (stage2_kit.tar.gz travels with every kit export) is read as a STREAM: member names and the bytes of every member are scanned;
+    # an unreadable tarball is the pseudo-name UNSCANNED:tar-unreadable; any other compressed file is UNSCANNED:compressed (the drain refuses it only as the database)
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR2"
     if k not in cache or kn not in cache:
-        h = hashlib.sha256(); found = set(); tail = b""
+        h = hashlib.sha256(); found = set(); tail = b""; first = b""
         with open(p, "rb") as f:
             for b in iter(lambda: f.read(1 << 22), b""):
+                if not first: first = b[:16]
                 h.update(b); w = tail + b; found.update(m.group(0).decode() for m in NR_RX.finditer(w)); tail = w[-160:]
+        if p.endswith((".tar.gz", ".tgz")):
+            import tarfile
+            try:
+                with tarfile.open(p, "r|gz") as tf:
+                    for m in tf:
+                        found.update(x.group(0).decode() for x in NR_RX.finditer(m.name.encode()))
+                        ef = tf.extractfile(m) if m.isfile() else None
+                        t2 = b""
+                        while ef is not None:
+                            b = ef.read(1 << 22)
+                            if not b: break
+                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w)); t2 = w[-160:]
+            except Exception:
+                found.add("UNSCANNED:tar-unreadable")
+        elif comp_magic(first):
+            found.add("UNSCANNED:compressed")
         cache[k] = h.hexdigest(); cache[kn] = sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
     return cache[k], st.st_size, cache[kn]
 if mode == "spool" and CODEX_LIFT_HUB:
