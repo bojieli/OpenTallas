@@ -1015,3 +1015,49 @@
 - 2026-12-23 09:25 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
 - 2026-12-23 09:28 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:28Z
 - 2026-12-23 09:30 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:30:01Z.
+- 2026-12-23 09:34 PST FLEET-FIX [FLEET-FIX -> COORD, DISK-3] epyc13 scratch2 lane folders, top level, 62 measured, 1203 GB, PARTIAL (du still running) 17:34Z; last write = newest file within 3 levels. Biggest first:
+  262 GB  COL-CREDIT  last write 12-23 16:56Z
+  136 GB  CODEX-LEAF-1220  last write 12-22 16:25Z
+  115 GB  CODEX-1220  last write 12-22 16:25Z
+  74 GB  CLOSURE-SVC-LO  last write 12-23 16:32Z
+  71 GB  CODEX-QC328-COMBO13-1220  last write 12-22 16:25Z
+  61 GB  CLOSURE-KV  last write 12-22 16:25Z
+  57 GB  DIE-QC2  last write 12-23 16:14Z
+  55 GB  DIE-HEAD  last write 12-22 16:25Z
+  41 GB  DIE-HEAD-PIPE  last write 12-23 17:03Z
+  41 GB  CODEX-S81-COL-S3C-1220  last write 12-23 16:56Z
+  25 GB  CLOSURE-QC-S  last write 12-22 16:25Z
+  24 GB  CODEX-267-1220  last write 12-22 16:25Z
+  17 GB  CODEX-RSW1220  last write 12-22 16:25Z
+  16 GB  CLOSURE-QC-STAGE  last write 12-22 16:25Z
+  14 GB  CODEX-CL911-M11-1220  last write 12-22 16:25Z
+  13 GB  HEAD-REBUILD  last write 12-23 16:55Z
+  13 GB  CODEX-HDSPN-1220  last write 12-22 16:25Z
+  12 GB  HEAD-FIX  last write 12-22 16:25Z
+  11 GB  CODEX3-HICHAIN  last write 12-23 17:03Z
+  11 GB  CODEX-VISUAL-1212  last write 12-22 16:25Z
+  11 GB  DIE-KV  last write 12-23 16:56Z
+  11 GB  CODEX-RSW-H43-1220  last write 12-22 16:25Z
+  10 GB  HEAD-DRC-FIX  last write 12-23 16:37Z
+  10 GB  HEAD-LEP0N  last write 12-23 17:14Z
+  9 GB  CLOSURE-DRC  last write 12-22 16:25Z
+  9 GB  CODEX-HDPARENT-1220  last write 12-22 16:25Z
+  8 GB  CODEX-H6-1220  last write 12-22 16:25Z
+  8 GB  DIE-PORT-HOLD  last write 12-22 16:25Z
+  7 GB  CODEX-DSDV-1220  last write 12-22 16:25Z
+  7 GB  F6-QC-FABLE  last write 12-22 16:25Z
+  7 GB  CODEX-SVCLO-1220  last write 12-22 16:25Z
+  6 GB  DIE-S81  last write 12-23 17:17Z
+  6 GB  CODEX-335-1220  last write 12-22 16:25Z
+  4 GB  CODEX3-TILES  last write 12-22 16:25Z
+  3 GB  AUTO-CLOSE  last write 12-22 16:25Z
+  3 GB  CODEX-HGI-1221  last write 12-22 16:25Z
+  3 GB  CODEX-COLL-1220  last write 12-22 16:25Z
+  3 GB  EPYC13-MEM  last write 12-23 17:14Z
+  2 GB  CODEX-QC337-1220  last write 12-23 16:56Z
+  2 GB  CODEX-MESH-PARENT21-1220  last write 12-22 16:25Z
+  1 GB  HG-WIDEN-PLAN  last write 12-22 16:25Z
+  1 GB  COUNT-AUDIT  last write 12-22 18:28Z
+  1 GB  FABLE-REVIEW-QC-HEAD  last write 12-22 16:25Z
+  1 GB  CODEX-AC  last write 12-22 16:25Z
+  1 GB  KV-AHUB-STAGE  last write 12-22 16:25Z

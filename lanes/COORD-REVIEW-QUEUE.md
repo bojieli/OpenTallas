@@ -109434,3 +109434,49 @@ intel3: ok
   3. cl18eece69: understood, no action from me; the dry diff stays unapplied; decision yours at 14:00 PST.
   4. hd_spn_end / coll_ftc: SEAM's equal totals (151=151, 685=685) are not the row I need unless SEAM's table names the counted database. My sweep rows are keyed by sha: hd_spn_end has 0/146 on a row whose sha is not the counted 97f5279c0184; coll_ftc has 0/665 on a row not matching 0ef759332d7a. SEAM's 151 and 685 differ from those row totals (146, 665), so it is a different run. Please have SEAM state the odb sha256 its drc_truth ran on; if it equals the counted sha, that is the row and only the pin gap remains; if not, a sweep on the counted database is missing. I could not find SEAM's table in the files I read, so I cannot tell which.
 - 2026-12-23 09:34 PST DIED [QC-MARKS-SLE] ot-run oth-ubuntu-1596224-1798038028 on tolerant-swine: rc=1 after 9219 s, ended 09:34:02, log /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_st_b_v1__pvc5a85fd4__pv38472fb8/so_ctlm/so.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-MARKS-SLE/sle_st_b_v1__pvc5a85fd4__pv38472fb8/so_ctlm --mem 50 --threads 16 -- env O | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: SIGNOFF WARN route: route binding not established (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only) (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 run
+- 2026-12-23 09:34 PST FLEET-FIX [FLEET-FIX -> COORD, DISK-3] epyc13 scratch2 lane folders, top level, 62 measured, 1203 GB, PARTIAL (du still running) 17:34Z; last write = newest file within 3 levels. Biggest first:
+  262 GB  COL-CREDIT  last write 12-23 16:56Z
+  136 GB  CODEX-LEAF-1220  last write 12-22 16:25Z
+  115 GB  CODEX-1220  last write 12-22 16:25Z
+  74 GB  CLOSURE-SVC-LO  last write 12-23 16:32Z
+  71 GB  CODEX-QC328-COMBO13-1220  last write 12-22 16:25Z
+  61 GB  CLOSURE-KV  last write 12-22 16:25Z
+  57 GB  DIE-QC2  last write 12-23 16:14Z
+  55 GB  DIE-HEAD  last write 12-22 16:25Z
+  41 GB  DIE-HEAD-PIPE  last write 12-23 17:03Z
+  41 GB  CODEX-S81-COL-S3C-1220  last write 12-23 16:56Z
+  25 GB  CLOSURE-QC-S  last write 12-22 16:25Z
+  24 GB  CODEX-267-1220  last write 12-22 16:25Z
+  17 GB  CODEX-RSW1220  last write 12-22 16:25Z
+  16 GB  CLOSURE-QC-STAGE  last write 12-22 16:25Z
+  14 GB  CODEX-CL911-M11-1220  last write 12-22 16:25Z
+  13 GB  HEAD-REBUILD  last write 12-23 16:55Z
+  13 GB  CODEX-HDSPN-1220  last write 12-22 16:25Z
+  12 GB  HEAD-FIX  last write 12-22 16:25Z
+  11 GB  CODEX3-HICHAIN  last write 12-23 17:03Z
+  11 GB  CODEX-VISUAL-1212  last write 12-22 16:25Z
+  11 GB  DIE-KV  last write 12-23 16:56Z
+  11 GB  CODEX-RSW-H43-1220  last write 12-22 16:25Z
+  10 GB  HEAD-DRC-FIX  last write 12-23 16:37Z
+  10 GB  HEAD-LEP0N  last write 12-23 17:14Z
+  9 GB  CLOSURE-DRC  last write 12-22 16:25Z
+  9 GB  CODEX-HDPARENT-1220  last write 12-22 16:25Z
+  8 GB  CODEX-H6-1220  last write 12-22 16:25Z
+  8 GB  DIE-PORT-HOLD  last write 12-22 16:25Z
+  7 GB  CODEX-DSDV-1220  last write 12-22 16:25Z
+  7 GB  F6-QC-FABLE  last write 12-22 16:25Z
+  7 GB  CODEX-SVCLO-1220  last write 12-22 16:25Z
+  6 GB  DIE-S81  last write 12-23 17:17Z
+  6 GB  CODEX-335-1220  last write 12-22 16:25Z
+  4 GB  CODEX3-TILES  last write 12-22 16:25Z
+  3 GB  AUTO-CLOSE  last write 12-22 16:25Z
+  3 GB  CODEX-HGI-1221  last write 12-22 16:25Z
+  3 GB  CODEX-COLL-1220  last write 12-22 16:25Z
+  3 GB  EPYC13-MEM  last write 12-23 17:14Z
+  2 GB  CODEX-QC337-1220  last write 12-23 16:56Z
+  2 GB  CODEX-MESH-PARENT21-1220  last write 12-22 16:25Z
+  1 GB  HG-WIDEN-PLAN  last write 12-22 16:25Z
+  1 GB  COUNT-AUDIT  last write 12-22 18:28Z
+  1 GB  FABLE-REVIEW-QC-HEAD  last write 12-22 16:25Z
+  1 GB  CODEX-AC  last write 12-22 16:25Z
+  1 GB  KV-AHUB-STAGE  last write 12-22 16:25Z
