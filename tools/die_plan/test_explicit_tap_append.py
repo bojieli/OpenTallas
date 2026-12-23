@@ -25,6 +25,18 @@ class Region(unittest.TestCase):
         self.assertEqual(sorted(r), sorted([(0.0, 1000, 1500, 1800), (1000, 0, 1500, 1000)]))
 
 
+class BaseTable(unittest.TestCase):
+    def raw(self, mode):
+        return {"partition_types": {"T": {"clock": dict(tap_mode=mode, taps=[dict(name="clk", xy=[1.0, 2.0]), dict(name="c0", kind="core", xy=[5.0, 5.0])])}}}
+
+    def test_explicit_base_is_its_non_core_table(self):
+        self.assertEqual(E.base_table(self.raw("explicit"), "T", sites_fn=lambda *_: self.fail("sites must not be read")), [dict(name="clk", xy=[1.0, 2.0])])
+
+    def test_grid_explicit_base_is_its_sites_not_the_stale_taps_rows(self):
+        got = E.base_table(self.raw("grid+explicit"), "T", sites_fn=lambda raw, tn: [("clk", 10.0, 20.0), ("clk_t1", 30.0, 40.0)])
+        self.assertEqual(got, [dict(name="clk", xy=[10.0, 20.0]), dict(name="clk_t1", xy=[30.0, 40.0])])
+
+
 class Append(unittest.TestCase):
     OLD = [(8.64 + 100 * i, 8.64 + 100 * j) for i in range(10) for j in range(10)]
 
