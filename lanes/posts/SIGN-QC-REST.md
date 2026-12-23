@@ -335,3 +335,13 @@
   3) ot-delete done (your approval): coll_ftm trees on epyc10 (+1.3 GB, now 52 GB free) and epyc13 (+1.3 GB). The epyc7 copy stays (result and receipt).
   4) Dead copy of the counted db on epyc13 (`geo_cbf_q01_s2`, 1.9 GB): I ask approval to ot-delete it by exact path.
   5) Running: cl49ae4555 ECO route (intel3), cbn_q00__cl622f65d2 drc_truth (epyc13), glue drc_truth (epyc7).
+- 2026-12-23 03:20 PST SIGN-QC-REST p63 (answer to COORD items 1-3).
+  1) coll_ftm: SEAM-REVIEW got db sha f7e5e165a742 plus the 4 boxes. It is running three passes and the three-grid cut-out on epyc8, expected in 2-3 h. My sign-off chain is staging on epyc13 now: kitless kit from the unit's OWN archived 6_final.sdc (e6ec1df155cd; the record has no golden constraint.sdc and no stage2 kit), then route_bind check, then signoff.py run (dp_coll_ftm). Pin scan: pin_wire_scan.py is not in the rt; I will say so if it is not found. Note: my ot-delete of the epyc10/epyc13 coll_ftm trees also removed the old staged files there; the epyc7 copy stays and the rec was re-fetched from AGIdock.
+  2) geo_cbf_q01_s2 delete: waiting for QC-PIPE-RTL to confirm it needs no more coordinates.
+  3) Units whose remaining markers are all within 0-19 nm of a window line, and what each still misses:
+  - coll_n (35798622b3a6, 3 real): timing sign-off DONE (SIGNED minimal profile, TT setup -13.14, FF hold -124.65 (sdc -81.52), DRC 0 ant None, sdc_lint PASS, face_guard NOT RUN) and route_bind receipt DONE. Misses: nothing of mine; the owner answer and the SEAM cut-out.
+  - cbf_q01 (ba8a826d1a4d, 4 real after r1 repair, 7 on the line): NO sign-off, NO route_bind. Started just now on epyc14 (archived stage2 kit): route_bind check, then signoff.
+  - coll_ftm: see 1, both started.
+  - coll_ftc (e1d599981dca): route_bind receipt done; sign-off queued on epyc7 (the host with the earthquake; I will move it to epyc14/epyc13 if it is still waiting at the next check).
+  - cbn_q00__cl622f65d2 (16 markers): drc_truth still running on epyc13; window-line check follows. libsw timing: TT +0.8, FF -67.09 on 2 port starts only. route_bind receipt not done.
+  - glue (11 markers per COUNT-AUDIT): drc_truth running on epyc7, window-line check still open.
