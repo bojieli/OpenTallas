@@ -2098,3 +2098,4 @@
   - 23:08Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t9/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-DEAD | }
   - 23:08Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t9/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
   - 23:07Z intel3 marker FAIL_route M11-SVC-HI/m11arm/t5k/gen/svc_hi_dsdv_svc_rs__t5 lane=M11-SVC-HI | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+- 2026-12-23 15:30 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:30Z: MemAvailable 241 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
