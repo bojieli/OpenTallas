@@ -1863,6 +1863,15 @@ def prepare_rollout(full, hosts, tests, coalesce):
     return prev
 
 
+ALERT_NOTE = "ALERT installed != rt"      # the live-only ot-heavy / ot-oom-age copies differ from main: a known, standing comparison result, not a failed copy
+
+
+def prune_allowed(notes):
+    """FLEET 12-22 (COORD): the pruning after a sync runs when every host note is ok; the installed-tools ALERT note alone does not stop it (since ~12-20 it did, and the hub
+    rt/ grew ~57 GB a day, 1233 entries).  Any other note (a failed or skipped host, a smoke result) still blocks it."""
+    return all(":ok" in n or n == ALERT_NOTE for n in notes)
+
+
 def deliver_rollout(full, prev, hosts, *, supersedable=False):
     name = sha12(full)
     notes = []
@@ -1894,19 +1903,19 @@ def deliver_rollout(full, prev, hosts, *, supersedable=False):
         if diffs:
             msg = "ALERT installed tools differ from rt/%s: %s" % (name, " ; ".join(diffs)[:1500])
             log(msg); print(msg)
-            notes.append("ALERT installed != rt")
+            notes.append(ALERT_NOTE)
         if len(notes) == len(rollout_receipt(full, hosts)["hosts"]) and all(note.endswith(":ok") for note in notes):
             receipt = RT / ".rollout-complete.json"
             temporary = receipt.with_suffix(".tmp")
             temporary.write_text(json.dumps(rollout_receipt(full, hosts)) + "\n")
             temporary.replace(receipt)
-    if all(":ok" in n for n in notes) and KEEP > 0:
+    if prune_allowed(notes) and KEEP > 0:
         pins = names_in_use_text()
         pins_live_log()
         prune_build_hosts(pins)
         if AUTO_DEDUPE:
             dedupe_build_hosts()
-    if all(":ok" in n for n in notes):
+    if prune_allowed(notes):
         try:
             prune_snapshots(RT, protect=(prev or "", name))
         except Exception as e:

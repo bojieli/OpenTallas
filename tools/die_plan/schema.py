@@ -604,6 +604,8 @@ SCHEMA = {
                                                                  "required": ["inst", "pin", "xy", "stages"]}}}},
                     # Optional same-cycle private CA status drivers; emitted by clock_landings.
                     "landing_control_status_copy": {"type": "boolean"},
+                    # QC-PIPE-RTL: landed buses read out through per-slot capture flops (ot_dp_clk_landing_ca RCAP).
+                    "landing_ring_slot_capture": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                     "landing_status_reg": {"type": "boolean"},
                     "landing_guard_reg": {"type": "boolean"},   # GUARD-REG-1 (implies landing_status_reg)
                     "landing_guard_reg_buses": {"type": "array", "uniqueItems": True,
@@ -625,7 +627,15 @@ SCHEMA = {
                         "required": ["port", "instance", "net", "xy_um"],
                         "properties": {"port": _name, "instance": {"type": "string", "minLength": 1},
                                        "net": {"type": "string", "minLength": 1}, "xy_um": _xy,
-                                       "existing_port": _name}}},
+                                       "existing_port": _name,
+                                       # DIE-HEAD 12-22: the counted database's own record of this relay (landing_contract.counted_row_confirmed)
+                                       "counted_db": {"type": "object", "additionalProperties": False,
+                                                      "required": ["odb_sha256", "db_port", "db_instance", "relay_cell", "cell_xy_um", "chain", "chain_end", "distance_um"],
+                                                      "properties": {"odb_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                                                                     "db_port": _name, "db_instance": {"type": "string", "minLength": 1}, "relay_cell": {"type": "string"},
+                                                                     "cell_xy_um": _xy, "chain_end": {"type": "string"},
+                                                                     "chain": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
+                                                                     "distance_um": {"type": "number", "minimum": 0}}}}}},
                     # HEAD-BIND-4 10-27 (OWNER 10-25 option B): per-INSTANCE ID strap input ports of the partition
                     # (strap_* names, exact widths in parent_id_straps.PHYSICAL_ID_WIDTHS).  No pin register, kit SDC
                     # set_false_path -from, each instance ties its own value (partitions[].id_straps) at the die top;
@@ -779,6 +789,12 @@ SCHEMA = {
                         # DIE-ASSEMBLY 12-07: the block's REAL clock pins [name, x, y] (type frame), taken from its exported
                         # view (view_taps.py); the die clock feeds exactly these, whatever tap_mode says
                         "view_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
+                        # DIE-QC2 12-22: the block's real clk_c<k> (early core tap) pins [name, x, y], from its view
+                        # (view_taps.py): core_taps() returns exactly these positions
+                        "view_core_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
+                        "view_fixed_pins": {"type": "array", "items": {"type": "string"}},
+                        "view_fixed_boxes": {"type": "object"},
+                        "view_fixed_waived_pairs": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}},
                         # opt-in per type: density taps as frozen plans solved them (pre-0ddc1ccd8c8 anchor lattice, see taps.density_taps)
                         "tap_model": {"enum": ["consumed", "frozen_anchor"]},
                         # C-TAP-DENSITY-GROUPED-NOLEVER: a density type frozen to explicit taps keeps the density kit recipe (gen_phys._density)
@@ -3368,7 +3384,9 @@ class Plan:
             types = dict(self.types)
             self.types = types
             for tn in sorted(hit):
-                types[tn] = LC.separate_pins(self, tn)
+                moved = LC.separate_pins(self, tn)
+                if moved is not None:       # None: every flagged pin is view-fixed and its pair passes or is waived: the type stays as read
+                    types[tn] = moved
 
     # -- port geometry from the type's bus declaration
     def _type_geom(self, part, bus):
@@ -3824,7 +3842,15 @@ def core_taps(P, tn):
         if tp.get("kind") == "core":
             out.append((f"clk_c{len(out)}", float(tp["xy"][0]), float(tp["xy"][1]), tp))
     import core_clock_groups as CG
-    return CG.merge_taps(P, tn, out)
+    out = CG.merge_taps(P, tn, out)
+    vc = ck.get("view_core_taps")
+    if vc:
+        pos = {str(n): (float(x), float(y)) for n, x, y in vc}
+        miss = [p for p, *_ in out if p not in pos]
+        if miss:
+            raise ValueError(f"{tn}: core tap(s) {miss} have no pin in clock.view_core_taps (the view has none: stop)")
+        out = [(p, pos[p][0], pos[p][1], tp) for p, _x, _y, tp in out]
+    return out
 
 
 # = gen_phys.FF_TT_INSERTION_RATIO (routed RCX FF/TT pin-register mean ratio); used only when a plan gives no FF value

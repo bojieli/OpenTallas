@@ -153,6 +153,7 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
+SO_ALLOW_EMPTY = r"ot_(sram|rom)_"       # masters that may have no liberty cell (generated SRAM / ROM, owner 12-05); disc["allow_empty"] overrides
 BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna")
 
 
@@ -307,6 +308,27 @@ def kit_config(kit):
     if parent is not None and any(x.name.startswith("eco_") for x in [k] + list(k.parents)[:2]):
         return parent / "config.mk", parent
     return None, k
+
+
+def library_files_record(out, corners):
+    """{corner: [{path, sha256}]} from each corner's libraries.json receipt (what read_liberty loaded), plus the link census numbers: never raises"""
+    res = {}
+    for c in corners:
+        try:
+            d = json.loads((Path(out) / c / "libraries.json").read_text())
+            res[c] = [dict(path=x.get("path"), sha256=x.get("sha256")) for x in (d.get("libraries") or [])]
+        except (OSError, ValueError, AttributeError):
+            res[c] = None
+    return res
+
+
+def sdc_file_record(disc):
+    """{path, sha256, size} of the constraint file the corners were timed with (never raises)"""
+    try:
+        b = Path(disc["sdc"]).read_bytes()
+        return dict(path=str(disc["sdc"]), sha256=hashlib.sha256(b).hexdigest(), size=len(b))
+    except (OSError, KeyError, TypeError):
+        return None
 
 
 def macro_libs(kit, corner):
@@ -601,6 +623,13 @@ def copy_core_tap_overlay(golden, destination):
     overlay = golden.with_name("core_taps_ff.sdc")
     if not overlay.is_file():
         raise ValueError("signoff: missing marked core_taps_ff.sdc")
+    commands = [l for l in overlay.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    if not commands:
+        # SIGN-QC-REST 12-22 (cbn_q11__cl5cc92dfe): the marked overlay was a one-line comment, so the FF run silently used the TT early delivery
+        # (-568.1 instead of -455.57 on clk_c0..c3).  A marker promises FF values: an overlay without one command is a NOT SIGNED, not a TT-timed FF corner.
+        raise ValueError("signoff: core_taps_ff.sdc is marked but holds no command (comments only): the FF corner would use the TT early delivery")
+    if "# CP2 early core tap" in text and not any(l.lstrip().startswith("set_clock_latency") for l in commands):
+        raise ValueError("signoff: the kit has early core taps but core_taps_ff.sdc sets no clock latency: the FF corner would use the TT early delivery")
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(overlay, destination / overlay.name)
     return True
@@ -1228,9 +1257,32 @@ proc so_check_model {inst master} {
   }
 }
 unset -nocomplain so_model_state
+# LINK census (COORD 12-22, SIGN-QC-SLW slw_st_a_v2__clf4365a62: four instances of a block master with a LEF but no liberty cell were timed as nothing and the
+# run went to SO DONE): every instance whose master has a signal/clock pin must have a liberty cell after the link, except masters declared allow-empty.
+# A master without signal pins (fill, tap, decap, endcap) is physical-only and not counted.
+unset -nocomplain so_link_state so_link_n so_link_first
+set so_link_total 0
+proc so_link_class {m} {
+  foreach t [$m getMTerms] { if {[$t getSigType] in {SIGNAL CLOCK}} { set sig 1; break } }
+  if {![info exists sig]} { return phys }
+  set name [$m getName]
+  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
+  set lc [get_lib_cells -quiet */$name]
+  if {[llength $lc]} {
+    # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
+    set arcs 0
+    foreach l $lc { incr arcs [llength [$l timing_arc_sets]] }
+    if {!$arcs} { return bbox }
+    return linked
+  }
+  return unlinked
+}
 foreach so_i [[ord::get_db_block] getInsts] {
   set so_master [$so_i getMaster]
   so_check_model $so_i $so_master
+  set so_mn [$so_master getName]
+  if {![info exists so_link_state($so_mn)]} { set so_link_state($so_mn) [so_link_class $so_master]; set so_link_n($so_mn) 0; set so_link_first($so_mn) [$so_i getName] }
+  incr so_link_n($so_mn); incr so_link_total
   foreach so_mt [$so_master getMTerms] {
     set so_r [$so_mt getSigType]
     if {$so_r ni {POWER GROUND}} continue
@@ -1245,6 +1297,20 @@ foreach so_i [[ord::get_db_block] getInsts] {
   }
 }
 so PG $so_pg_terms $so_pg_open $so_pg_first
+set so_l_bbox 0; set so_l_bl {}
+set so_l_logic 0; set so_l_linked 0; set so_l_empty 0; set so_l_unl 0; set so_l_ul {}; set so_l_el {}
+foreach so_mn [lsort [array names so_link_state]] {
+  switch -- $so_link_state($so_mn) {
+    linked { incr so_l_linked $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn) }
+    bbox { incr so_l_linked $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); incr so_l_bbox $so_link_n($so_mn); lappend so_l_bl "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
+    empty { incr so_l_empty $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_el "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
+    unlinked { incr so_l_unl $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_ul "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
+  }
+}
+so LINK $so_link_total $so_l_logic $so_l_linked $so_l_empty $so_l_unl
+so LINK_UNLINKED [lrange $so_l_ul 0 59]
+so LINK_EMPTY [lrange $so_l_el 0 59]
+so LINK_BBOX $so_l_bbox [lrange $so_l_bl 0 59]
 @PARASITICS@
 read_sdc /sdc/golden.sdc
 @CORE_TAPS_FF@
@@ -1677,7 +1743,7 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
                 ff_vclk="sdc", ff_bound_ps=None, hold_in_min=None, hold_out_min=None, hold_in_min_ports=None, core_taps_ff=False, hold_out_min_ports=None,
                 ft_decl=None, tap_window=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
                 fwd_ring_min=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0,
-                static_straps=(), tt_vclk="sdc", native_pad_inputs=(), hard_ins=None):
+                static_straps=(), tt_vclk="sdc", native_pad_inputs=(), hard_ins=None, allow_empty=None):
     """tt_vclk: 'rebind' = the TT session alone rebinds the IO vclk to its routed pin-register mean (hard_core_latency
     contract kits, KW-FIX-34-SIG) whatever ff_vclk says for FF; 'sdc' = no TT-only rebind (session byte-identical).
     pair_targets: True = the corner's planned core clock-pin earliness file is mounted at /sdc/pair_targets.txt
@@ -1745,7 +1811,7 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
         "puts \"SO_PATH_BEGIN DROOP665\"\nreport_checks -path_delay max -format full_clock_expanded -digits 2\n"
         "puts \"SO_PATH_END\"\nunset_timing_derate\n"))
     t = t.replace("@UNC_POLICY@", unc_policy_tcl(margin_policy))
-    for k, v in (("@ODB@", odb), ("@PLAT@", PLAT), ("@C@", corner.upper()), ("@PARASITICS@", par), ("@PARSRC@", src),
+    for k, v in (("@ODB@", odb), ("@PLAT@", PLAT), ("@C@", corner.upper()), ("@ALLOW_EMPTY@", allow_empty or SO_ALLOW_EMPTY), ("@PARASITICS@", par), ("@PARSRC@", src),
                  ("@TIMING_LIBRARIES@", EXACT_TIMING_LIBRARIES_TCL),
                  ("@CORE_TAPS_FF@", "read_sdc /sdc/core_taps_ff.sdc" if corner == "ff" and core_taps_ff else ""),
                  ("@INS_TOL@", f"{ins_tol:g}"), ("@IN_MIN@", f"[expr {{-{ins_tol:g}}}]" if hold_in_min is None else f"{hin:g}"),
@@ -2325,7 +2391,12 @@ def check_setup_counts(text, ft_out=(), static_strap_endpoints=(), hard_signed=(
     return c
 
 
-def corner_result(parsed, hard_signed=()):
+def _tcl_words(v):
+    """a Tcl list as printed by `so` (an element with [ ] is braced and its brackets backslashed): plain words"""
+    return [w.strip("{}").replace("\\", "") for w in (v or "").split()]
+
+
+def corner_result(parsed, hard_signed=(), fresh=False):
     kv = parsed["kv"]
     allck = [a for _, a, _ in parsed["ck"]]
     bnd = [a for b, a, _ in parsed["ck"] if b]
@@ -2378,6 +2449,15 @@ def corner_result(parsed, hard_signed=()):
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None
     out["pg_first_open"] = pg[2] if len(pg) > 2 and pg[2] != "-" else None
+    lk = (kv.get("LINK") or "").split()
+    if len(lk) < 5 and fresh:
+        out["link"] = None                             # a session of THIS tool prints the census: none = unlinked_instances FAILs (fail closed)
+    if len(lk) >= 5:                                   # absent in the log of an older session script: no key (run_corner marks a fresh run without a census)
+        out["link"] = dict(instances=_f(lk[0]), logical=_f(lk[1]), linked=_f(lk[2]), allowed_empty=_f(lk[3]), unlinked=_f(lk[4]),
+                           unlinked_masters=_tcl_words(kv.get("LINK_UNLINKED")), allowed_empty_masters=_tcl_words(kv.get("LINK_EMPTY")))
+        bb = (kv.get("LINK_BBOX") or "").split(None, 1)
+        if bb and bb[0].isdigit():
+            out["link"].update(blackbox=int(bb[0]), blackbox_masters=_tcl_words(bb[1] if len(bb) > 1 else ""))
     out["insertion_all"] = stats(allck)
     out["insertion_pinflops"] = stats(bnd)
     if parsed.get("ckp"):
@@ -2554,7 +2634,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                                                 parent_boundary_std_limit=parent_boundary_std_limit,
                                                 static_straps=declared_static_straps(disc.get("kit"), Path(disc["sdc"]).read_text()),
                                                 tt_vclk=disc.get("tt_vclk", "sdc"),
-                                                hard_ins=hard_core_insertion(mlibs)))
+                                                hard_ins=hard_core_insertion(mlibs), allow_empty=disc.get("allow_empty")))
     (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od))
     if corner == "tt":
         export_related_pairs_tcl(od)
@@ -2574,7 +2654,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
     with open(od / "sta.log", "w") as lf:
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")
-    res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")))
+    res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")), fresh=True)
     res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
                errors=re.findall(r"\[ERROR[^\n]*", text)[:5])
     if ftd:
@@ -4231,6 +4311,24 @@ def evaluate(rec, insertion_target=None):
     mm = {c: C[c].get("macro_missing") for c in done if C[c].get("macro_missing")}     # sign-off corners only
     if mm:
         put("macro_libs", "FAIL", missing=mm)
+    # LINK census (COORD 12-22, SIGN-QC-SLW): after the link every instance with a signal pin must have a liberty cell, in EVERY sign-off corner; one that has none is timed as
+    # nothing.  Only the allow-empty masters (generated SRAM / ROM) are listed, never refused.  A record of an older tool has no 'link' key at all and gets no such check;
+    # a corner that ran with this tool and printed no census FAILs (fail closed).
+    lkc = {c: C[c]["link"] for c in done if "link" in C[c]}
+    if lkc:
+        bad = {c: (v or {}) for c, v in lkc.items() if v is None or v.get("unlinked") or v.get("unlinked") is None}
+        put("unlinked_instances", "FAIL" if bad else "PASS",
+            by_corner={c: (dict(instances=v.get("instances"), logical=v.get("logical"), linked=v.get("linked"), allowed_empty=v.get("allowed_empty"), unlinked=v.get("unlinked"))
+                           if v else None) for c, v in lkc.items()},
+            unlinked_count={c: v.get("unlinked") for c, v in bad.items()},
+            unlinked_masters={c: v.get("unlinked_masters") for c, v in bad.items() if v.get("unlinked_masters")},
+            allowed_empty_masters={c: v.get("allowed_empty_masters") for c, v in lkc.items() if v and v.get("allowed_empty_masters")},
+            allow_empty_pattern=(rec.get("link_allow_empty") or {}).get("pattern", SO_ALLOW_EMPTY),
+            allow_empty_declared_by_unit=bool((rec.get("link_allow_empty") or {}).get("declared_by_unit")),
+            blackbox_count={c: v.get("blackbox") for c, v in lkc.items() if v and v.get("blackbox") is not None},
+            blackbox_masters={c: v.get("blackbox_masters") for c, v in lkc.items() if v and v.get("blackbox_masters")},
+            problems=[f"{c.upper()}: " + ("no LINK census in the STA session" if not v else f"{int(v['unlinked'])} instance(s) without a liberty cell: " + " ".join((v.get('unlinked_masters') or [])[:8]))
+                      for c, v in bad.items()])
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}
@@ -4315,7 +4413,7 @@ def evaluate(rec, insertion_target=None):
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
-            (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
+            (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
             (("latch_swap",) if ch.get("latch_swap", {}).get("verdict") in ("PASS", "FAIL") else ()):
         v = ch[k]["verdict"]
         if v != "PASS" and not (k == "pg_connectivity" and v != "FAIL"):          # REPORT: never a reason
@@ -4534,6 +4632,8 @@ def _detail(k, c):
         return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
+    if k == "unlinked_instances":
+        return " " + "; ".join(c.get("problems") or [])
     if k == "lec_superset" and c.get("problems"):
         return " " + "; ".join(c["problems"][:3])
     if k == "pg_connectivity" and c.get("reason"):
@@ -4676,12 +4776,25 @@ def ensure_flow_tag(kit, here=None):
 EXPORT_GATE_RC = 6
 
 
-def export_gate_rc(rec, signoff, rc):
+def export_gate_rc(rec, signoff, rc, write=True):
     """EXPORT-GATE 12-11 (R46-06, OWNER rule): a SIGNED record of a NEW HEAD / QC unit (die from $OT_EXPORT_DIE, as the auto-export hook reads it) is exported as
     signed only with a fresh drc_truth bound to its database sha, real = 0, and no recorded netlist difference (tools/die_plan/export_gate.py, the rule
     auto_export.py applies).  When that gate would fail, the exit code is 6 instead of 0 and the line EXPORT-GATE says why.  The record's own verdict
     string stays SIGNED (R-MINIMAL timing/DRC-receipt judgement); the export step turns it into TIER-ROUTED.  Die unknown or another die: unchanged.
     The module is not in the mandatory kit bundle: a kit copy without it prints that the gate was not evaluated and keeps the exit code."""
+    masters = notreal_masters(rec)
+    if masters:      # NOTREAL-GATE 12-22: any die, any tier, no opt-out: the exit code says so; the record file is rewritten NOT SIGNED only when this run produced it
+        why = "notreal_master: %s in the database bytes (placeholder cells, not countable)" % ",".join(masters[:4])
+        rec["verdict"] = "NOT SIGNED"
+        rec["notreal_masters"] = masters
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("notreal_master:")] + [why]
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+        if write:
+            Path(signoff).write_text(json.dumps(rec, indent=1) + "\n")
+        print(f"NOTREAL-GATE {why}; exit {NOTREAL_RC}" + ("" if write else " (read-only verdict: the record file was not changed)"))
+        return NOTREAL_RC
     if rc != 0 or rec.get("verdict") != "SIGNED" or os.environ.get("OT_EXPORT_DIE") not in ("s81_head", "qwen_compute"):
         return rc
     try:
@@ -4858,6 +4971,9 @@ def cmd_run(a):
         if proof:
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
+    rec["library_files"] = library_files_record(out, rec["corners"])      # COORD 12-22 (SIGN-HEAD): the liberty files each corner consumed, with sha256
+    rec["sdc_file"] = sdc_file_record(disc)
+    rec["link_allow_empty"] = dict(pattern=disc.get("allow_empty") or SO_ALLOW_EMPTY, declared_by_unit=bool(disc.get("allow_empty")))
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
@@ -5138,6 +5254,44 @@ def auto_export_scan_mark(rec):
     return rec
 
 
+NOTREAL_RC = 7
+_NOTREAL_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+
+
+def notreal_masters(rec):
+    """NOTREAL-GATE 12-22 (COORD, review of #768): the OT_NOTREAL_* master names in the BYTES of the record's database (inputs.odb) and of the netlist /
+    DEF beside it (6_final.v, 6_final.def): stand-in cells of a START placeholder (start_clk_anchor.py).  Inline, so every kit copy of signoff.py carries it
+    (same rule as export_gate.notreal_scan_file).  -> sorted names ([] clean).  FAIL CLOSED (COORD review of #768): the database named by inputs.odb
+    that is not there, or a database / netlist / DEF that is compressed (its bytes cannot show a master name), is reported as 'UNSCANNED: ...'
+    -- never skipped as clean.  A record with no inputs.odb at all has no database to scan."""
+    odb = (rec.get("inputs") or {}).get("odb")
+    if not odb:
+        return []
+    d = Path(odb).parent
+    found = set()
+    if not Path(odb).is_file():
+        found.add("UNSCANNED: database %s is not a readable file" % odb)
+    for q in (Path(odb), d / "6_final.v", d / "6_final.def"):
+        for ext in (".gz", ".zst", ".xz", ".bz2"):        # a compressed twin beside the plain name: what is exported may be that one
+            if q.with_name(q.name + ext).exists():
+                found.add("UNSCANNED: %s is compressed" % (q.name + ext))
+        if not q.is_file():
+            continue
+        tail = b""
+        with open(q, "rb") as fh:
+            head = fh.read(10)
+            fh.seek(0)
+            if head[:2] == b"\x1f\x8b" or head[:4] == b"\x28\xb5\x2f\xfd" \
+                    or head[:6] == b"\xfd7zXZ\x00" or (head[:3] == b"BZh" and head[3:4] in (b"1", b"2", b"3", b"4", b"5", b"6", b"7", b"8", b"9") and head[4:10] == b"1AY&SY") or head[:4] == b"PK\x03\x04":
+                found.add("UNSCANNED: %s is compressed" % q.name)
+                continue
+            for b in iter(lambda: fh.read(1 << 22), b""):
+                w = tail + b
+                found.update(m.group(0).decode() for m in _NOTREAL_RX.finditer(w))
+                tail = w[-160:]
+    return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -5146,6 +5300,8 @@ def auto_export_enqueue(signoff, rec):
     from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
     (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
+        if notreal_masters(rec):          # NOTREAL-GATE 12-22: placeholder masters in the database: never spooled, whatever the verdict says
+            return None
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
         # before, every macro block waited for the 6-hourly scan to be exported at all.
         why = rec.get("reasons") or []
@@ -5336,7 +5492,8 @@ def cmd_verdict(a):
     print("SIGNOFF " + summary_line(rec))
     for r in rec["reasons"]:
         print(f"  - {r}")
-    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1)
+    # read-only unless --write: a verdict on a record this run did not produce (database on another host, an old record) must never rewrite the file
+    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1, write=bool(getattr(a, "write", False)))
 
 
 def main(argv=None):

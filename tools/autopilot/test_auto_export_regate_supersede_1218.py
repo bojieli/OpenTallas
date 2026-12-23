@@ -119,7 +119,7 @@ def _drain(tmp_path, mp, L, rows, cands, dropped=None):
     def probe(h, mode, arg, timeout=0):
         if mode == 'rmspool' and dropped is not None:
             dropped.extend(arg['files'])
-        return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}] if mode == 'hash' else []
+        return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}] if mode == 'hash' else []
     mp.setattr(AE, 'probe', probe)
     out = []
     mp.setattr(AE, 'export_agi_meta', lambda u: out.append(dict(u)) and None)

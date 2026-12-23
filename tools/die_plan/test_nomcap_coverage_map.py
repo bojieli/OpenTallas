@@ -85,3 +85,40 @@ def test_refresh_coverage_rederives_finished_record(tmp_path, monkeypatch):
     assert new['checks']['clock']['verdict'] == 'PASS' and new['clock_coverage_refresh']['clock_before'] == 'NOT RUN'
     assert json.loads((out / 'signoff.json.pre_cov_refresh').read_text())['checks']['clock']['verdict'] == 'NOT RUN'
     assert json.loads((out / 'ff' / 'corner.json').read_text())['clock_endpoint_coverage']['verdict'] == 'PASS'
+
+
+# ---- the REAL r708 libraries (tools/die_plan/nomcap_libs), as listed in a receipt of a corner session (TRUTH-RECHECK 12-22: 18 records show clock coverage NOT RUN) ----
+REAL_NAMES = ('asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz', 'asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz')
+NATIVE = '/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz'
+
+
+def _real_rows(sha=None):
+    nd = signoff.nomcap_dir()
+    rows = [{'path': '/nomcap/' + n, 'sha256': sha or _sha(nd / n)} for n in REAL_NAMES]
+    return rows + [{'path': NATIVE, 'sha256': '0' * 64}]
+
+
+def test_real_nomcap_libraries_with_the_receipt_sha_are_consumed(tmp_path):
+    found = signoff.consumed_clock_model_coverage(_receipt(tmp_path / 'r.json', _real_rows()), {'kit': str(tmp_path)}, ['DFFHQNx1_ASAP7_75t_R'])
+    assert found['status'] == 'NO_UNEXPANDED_CHILD_ETM' and found['verdict'] == 'PASS', found
+
+
+def test_real_nomcap_libraries_with_another_sha_are_refused(tmp_path):
+    found = signoff.consumed_clock_model_coverage(_receipt(tmp_path / 'r.json', _real_rows('1' * 64)), {'kit': str(tmp_path)}, ['DFFHQNx1_ASAP7_75t_R'])
+    assert found['status'] == 'UNAVAILABLE' and 'hash mismatch' in found['reason'] and found['verdict'] == 'NOT RUN'
+
+
+def test_unknown_nomcap_name_and_other_mounts_are_refused(tmp_path):
+    for p in ('/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_999999.lib.gz', '/nomcap2/' + REAL_NAMES[0], '/tmp/nomcap/' + REAL_NAMES[0]):
+        rows = [{'path': p, 'sha256': '0' * 64}]
+        found = signoff.consumed_clock_model_coverage(_receipt(tmp_path / 'u.json', rows), {'kit': str(tmp_path)}, ['x'])
+        assert found['status'] == 'UNAVAILABLE' and found['verdict'] == 'NOT RUN', (p, found)
+
+
+def test_the_repo_copies_are_the_manifest_derivative():
+    """the libs the receipt sha is compared with ARE the r708 outputs recorded in MANIFEST.json (nomcap.py check)"""
+    man = json.loads((signoff.nomcap_dir() / 'MANIFEST.json').read_text())
+    out = {r['file']: r for r in man['libraries']}
+    for n in REAL_NAMES:
+        assert n in out
+        assert out[n]['sha256'] == _sha(signoff.nomcap_dir() / n) and out[n]['source_sha256'] != out[n]['sha256'], n

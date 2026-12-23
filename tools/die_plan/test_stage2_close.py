@@ -1550,3 +1550,110 @@ def test_an_insert_that_failed_with_its_own_error_or_the_frame_guard_is_not_retr
     monkeypatch.setattr(S2, "eco_once", lambda *a, **k: (calls.append(a[4].name), (1, {"why": "insert failed (x): rc 137 SIGKILL"}))[1])
     rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "e3", 4, tmp_path / "p")
     assert rc == 1 and calls == ["e3"]                                                      # only rc 3 (a failed step) is retried
+
+
+def test_freeze_unrelated_is_default_for_s81_flat_columns_only():
+    """S81-COL-STAGE2 12-22: column ECO routes freeze kept nets (else DRT plateaus and leaves shorts); other types keep today's route"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "/x/kits/col_h9_r0_p5__t1__pvee6f8140"):
+        assert S2.freeze_default(n)
+        assert not S2.freeze_default(n, off=True)              # --hei-no-freeze-unrelated wins
+    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e", "dp_qfd_tile_nl_a0c", "dp_dsdv_col_h9_x", "", None):
+        assert not S2.freeze_default(n)                       # not a column: default stays off
+        assert S2.freeze_default(n, on=True) is True           # explicit flag still forces it
+        assert not S2.freeze_default(n, on=True, off=True)
+
+
+def _main_setting(monkeypatch, name, *flags):
+    """the HEI_FREEZE_UNRELATED setting main() leaves for `run` of this unit (run() itself is stubbed)"""
+    monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", None)
+    monkeypatch.setattr(S2, "run", lambda a: 0)
+    assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+    return S2.HEI_FREEZE_UNRELATED
+
+
+def test_main_sets_freeze_default_for_columns_and_honours_both_flags(monkeypatch):
+    """no flag at all (the new default, not the explicit flag the proofs used), other units, and the explicit opposite flag"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_col_h10_r0_p4__t1__pvc9270d09"):
+        assert _main_setting(monkeypatch, n) is True
+        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
+        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
+    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e"):
+        assert _main_setting(monkeypatch, n) is False
+        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
+        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
+
+
+def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for on in (True, False):
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", on)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert "--freeze-unrelated" in seen[0] and "--freeze-unrelated" not in seen[1]
+
+
+def test_main_sets_drt_end_iter_16_for_columns(monkeypatch):
+    def setting(name, *flags):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_DRT_END_ITER
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191") == 16
+    assert setting("dp_col_h10_r0_p4__t1__pvc9270d09") == 16
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "--hei-drt-end-iter", "12") == 12
+    assert setting("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "--hei-drt-end-iter", "0") == 0
+    assert setting("dp_hd_serdes") == 0 and setting("dp_kv3_pv_v3e") == 0
+
+
+def test_eco_command_carries_the_end_iteration_and_the_runner_turns_it_into_router_env(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for n in (16, 0):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", n)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    i = seen[0].index("--drt-end-iter")
+    assert seen[0][i + 1] == "16" and "--drt-end-iter" not in seen[1]
+    assert HR.drt_end_iter_env(16) == ["-e", "OT_ECO_DRT_MAX_ITER=16"]      # the value the router guard reads
+    assert HR.drt_end_iter_env(0) == [] and HR.drt_end_iter_env(None) == []
+    assert "env += drt_end_iter_env(a.drt_end_iter)" in (HERE / "hold_eco_internal_run.py").read_text()
+
+
+def test_eco_command_carries_the_release_pass_with_the_freeze_unless_switched_off(monkeypatch, tmp_path):
+    """S81-COL-STAGE2 12-22: the released-net second route pass is on wherever the freeze is on; --hei-no-release-pass and no freeze both drop it"""
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for freeze, rel in ((True, True), (True, False), (False, True)):
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", freeze)
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", rel)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert "--release-pass" in seen[0] and "--release-pass" not in seen[1] and "--release-pass" not in seen[2]
+
+
+def test_main_release_pass_default_is_for_s81_columns_only(monkeypatch):
+    def setting(name, *flags):
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_RELEASE_PASS
+    col = "dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd"
+    assert setting(col) is True and setting(col, "--hei-no-release-pass") is False
+    assert setting("dp_hd_serdes") is False and setting("dp_hd_serdes", "--hei-freeze-unrelated") is False
+    assert setting("dp_hd_serdes", "--hei-release-pass") is True
+
+
+def test_no_freeze_switch_restores_the_old_route_completely(monkeypatch):
+    """PR-REVIEW 12-22: --hei-no-freeze-unrelated on a column = no freeze, no end iteration 16, no released-net pass; an explicit end iteration still wins"""
+    def setting(*flags):
+        monkeypatch.setattr(S2, "HEI_DRT_END_ITER", None)
+        monkeypatch.setattr(S2, "HEI_RELEASE_PASS", None)
+        monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        name = "dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd"
+        assert S2.main(["run", "--kit", "/k/" + name, "--base", "/k/b", "--name", name, "--steps", "pads", *flags]) == 0
+        return S2.HEI_FREEZE_UNRELATED, S2.HEI_DRT_END_ITER, S2.HEI_RELEASE_PASS
+    assert setting("--hei-no-freeze-unrelated") == (False, 0, False)
+    assert setting() == (True, 16, True)
+    assert setting("--hei-no-freeze-unrelated", "--hei-drt-end-iter", "12")[1] == 12

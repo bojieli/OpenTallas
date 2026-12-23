@@ -1288,7 +1288,7 @@ def _partial_holder(partial, ptext=None):
     return held
 
 
-def sealed_refusal(t, ptext=None):
+def sealed_refusal(t, ptext=None, root_marker_ok=False):
     """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
     and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
     sf = sealed_file_refusal(t)
@@ -1314,6 +1314,8 @@ def sealed_refusal(t, ptext=None):
         if skip_from is not None and n >= skip_from:
             continue
         d = "/".join(parts[:n])
+        if root_marker_ok and d == t:           # SEALED-DELETE 12-22: the tree's OWN markers are what a verified archive receipt answers (sealed_delete.py); every ancestor marker still refuses
+            continue
         for m in SEALED_MARKERS:
             if os.path.isfile(os.path.join(d, m)) and d != "/".join(parts[:4]):
                 return "sealed source tree (%s holds %s)" % (d, m)
@@ -2066,7 +2068,7 @@ def live_export(proc="/proc"):
 _LEGACY_SAID = []
 
 
-def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
+def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
@@ -2091,7 +2093,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
             return cd_
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or keep_tree_below(target)
     EVID.clear()
-    why = _refuse_running_only(target, ptext)
+    why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
         why = keep_tree_below(target)                     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
@@ -2348,6 +2350,25 @@ def load_archived(path=None, now=None):
         return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
+def archived_paths(sha, path=None, now=None):
+    """-> [AGIdock paths] of `sha` in a list load_archived() trusts (header, age) with a row seen within ARCHIVED_MAX_AGE_H; [] otherwise"""
+    now = time.time() if now is None else now
+    ok, _why = load_archived(path, now)
+    if not ok or sha not in ok:
+        return []
+    out = []
+    try:
+        with open(path or ARCHIVED_LIST) as f:
+            f.readline()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) == 5 and a[0] == sha and a[1] == "agidock" and a[2].startswith("/") and a[4].isdigit() and -600 <= now - int(a[4]) <= ARCHIVED_MAX_AGE_H * 3600:
+                    out.append(a[2])
+    except (OSError, UnicodeDecodeError):
+        return []
+    return out
+
+
 COUNTED_HASH_MAX_BYTES = int(float(os.environ.get("OT_GUARD_COUNTED_HASH_MAX_GB", "64")) * (1 << 30))   # uncached bytes one delete may hash
 
 
@@ -2489,14 +2510,14 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
     return hit
 
 
-def _refuse_running_only(target, ptext=None):
+def _refuse_running_only(target, ptext=None, sealed_ok=False):
     ab = os.path.abspath(target)
     t = canon(ab)
     if os.path.islink(target) or canon(os.path.realpath(target)) != t:
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
-    sr_ = sealed_refusal(t, ptext)
+    sr_ = sealed_refusal(t, ptext, root_marker_ok=sealed_ok)
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)

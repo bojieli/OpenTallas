@@ -13,6 +13,7 @@ import auto_export as AE  # noqa: E402
 
 OSHA, OLD, NEW = 'e' * 64, '2c' * 32, '74' * 32
 HEAD = 'die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc\n'
+SIGNED_SAME = 'AUTO-EXPORT-1118 h1:/k/w/signoff/signoff.json (spool, die by lane dir) R-MINIMAL SIGNED TT 301.63 FF -12.43'     # the candidate's own figures: an equivalent copy
 NOT_SIGNED = 'AUTO-EXPORT-1118 h1:/k/w/signoff/signoff.json (spool, die by INDEX element) R-MINIMAL COUNTED (record verdict NOT SIGNED) TT 49.01 FF -309.08'
 BY_GATES = 'AUTO-EXPORT-1118 h1:/k/w/signoff/signoff.json (spool, die by lane dir) R-MINIMAL EXPORTED, count decided by the counter gates (record verdict NOT SIGNED) TT 1 FF 2'
 SIGNED = 'AUTO-EXPORT-1118 h1:/k/w/signoff/signoff.json (spool, die by lane dir) R-MINIMAL SIGNED TT 49.01 FF -309.08'
@@ -45,9 +46,8 @@ def test_superseding_rule_and_negative_controls():
     assert AE.superseded_records(L, cand(), OSHA, [irow(), irow(BY_GATES, rec='ab' * 32)]) == sorted([OLD, 'ab' * 32])
     assert AE.superseded_records(L, cand(verdict='NOT SIGNED'), OSHA, rows) is None      # the new record must itself be SIGNED
     assert AE.superseded_records(L, cand(verdict=None), OSHA, rows) is None
-    assert AE.superseded_records(L, cand(), OSHA, [irow(SIGNED)]) is None                # archived record SIGNED: the equivalent-copy path, as before
-    assert AE.superseded_records(L, cand(), OSHA, [irow(), irow(SIGNED, rec='ab' * 32)]) is None    # one SIGNED row of that ODB is enough
-    assert AE.superseded_records(L, cand(), OSHA, [irow('old text')]) is None            # legacy row
+    assert AE.superseded_records(L, cand(), OSHA, [irow(SIGNED_SAME)]) is None           # archived record SIGNED with the SAME measured TT / FF: the equivalent-copy path, as before
+    assert AE.superseded_records(L, cand(), OSHA, [irow(), irow(SIGNED_SAME, rec='ab' * 32)]) is None    # one SIGNED row of that ODB is enough
     assert AE.superseded_records(L, cand(), OSHA, [irow(rec=NEW)]) is None               # this record is already a row
     assert AE.superseded_records(L, cand(), OSHA, [irow(), irow(SIGNED, rec=NEW)]) is None
     assert AE.superseded_records(L, cand(), 'f' * 64, rows) is None                      # ODB not indexed: an ordinary first export
@@ -90,7 +90,7 @@ def test_spool_file_of_a_superseding_record_is_kept(monkeypatch):
     L, rows = ledger(), [irow()]
     keep, aside, drop = AE.spool_triage(L, [cand()], rows=rows)
     assert [u['record'] for u in keep] == [NEW] and not drop and not aside
-    for bad_rows, c in (([irow(SIGNED)], cand()), (rows, cand(verdict='NOT SIGNED')), (None, cand()), ([irow(rec=NEW)], cand())):
+    for bad_rows, c in (([irow(SIGNED_SAME)], cand()), (rows, cand(verdict='NOT SIGNED')), (None, cand()), ([irow(rec=NEW)], cand())):
         keep, aside, drop = AE.spool_triage(ledger(), [c], rows=bad_rows)
         assert not keep and drop == {'h1': ['7458.json']}                                # negative controls: dropped exactly as before
     k2 = AE.supersede_key('h1:/k/w/base/6_final.odb', NEW)
@@ -100,19 +100,19 @@ def test_spool_file_of_a_superseding_record_is_kept(monkeypatch):
     assert AE.spool_triage(L, [cand()], rows=rows)[2] == {'h1': ['7458.json']}           # done: dropped
 
 
-def _drain(tmp_path, monkeypatch, L, rows, cands, list_only=False):
+def _drain(tmp_path, monkeypatch, L, rows, cands, list_only=False, die_el=('s81', 'wing')):
     monkeypatch.setattr(AE, 'STATE', str(tmp_path))
     for f in ('write_guard_exported', 'save_ledger', 'finish', 'kick_view_packs'):
         monkeypatch.setattr(AE, f, lambda *a, **k: None)
     monkeypatch.setattr(AE, 'load_ledger', lambda: L)
     monkeypatch.setattr(AE, 'agi_index', lambda: rows)
-    monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', 'wing', 't', 'INDEX element'))
+    monkeypatch.setattr(AE, 'infer', lambda u, rows: (die_el[0], die_el[1], 't', 'INDEX element'))
     monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts, **k: [])
     monkeypatch.setattr(AE, 'release_held', lambda L, **k: False)
 
     def probe(h, mode, arg, timeout=0):
         if mode == 'hash':
-            return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+            return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}]
         return []
     monkeypatch.setattr(AE, 'probe', probe)
     out = []
@@ -147,15 +147,14 @@ def test_drain_finds_a_signed_record_of_an_indexed_odb_at_a_new_path(tmp_path, m
 
 
 def test_drain_negative_controls(tmp_path, monkeypatch):
-    for rows, c in (([irow(SIGNED)], cand()),                      # archived record SIGNED
-                    ([irow('old text')], cand()),                  # legacy row
+    for rows, c in (([irow(SIGNED_SAME)], cand()),                 # archived record SIGNED, same figures
                     ([irow()], cand(verdict='NOT SIGNED')),        # new record not SIGNED
                     ([irow(), irow(SIGNED, rec=NEW)], cand())):    # record already indexed
         L = ledger()
         assert _drain(tmp_path, monkeypatch, L, rows, [c]) == []
         assert not [k for k in L['units'] if '#record=' in k]
     L = ledger()                                                   # a copy at a new path of an ODB whose archived record is SIGNED: skipped as before
-    assert _drain(tmp_path, monkeypatch, L, [irow(SIGNED)], [cand(odb='/copy/base/6_final.odb', via='scan')]) == []
+    assert _drain(tmp_path, monkeypatch, L, [irow(SIGNED_SAME)], [cand(odb='/copy/base/6_final.odb', via='scan')]) == []
     assert L['units']['h1:/copy/base/6_final.odb']['state'] == 'skip'
 
 
@@ -201,3 +200,43 @@ def test_pending_list_carries_the_field(tmp_path, monkeypatch):
     AE.save_ledger(dict(units={k2: dict(state='meta', die='s81', unit='u', element='wing', kind='t', record=NEW, odb_sha=OSHA, supersedes=[OLD])}))
     pend = json.load(open(tmp_path / 'pending_rtx.json'))
     assert pend[0]['supersedes'] == [OLD] and pend[0]['key'] == k2
+
+
+# ---- COORD 12-22: the export key is RECORD sha + DATABASE sha (S81 ba0: db indexed since 11-17, new record b80f6e817266 consumed with no INDEX row)
+def test_a_new_record_with_its_own_measured_result_on_an_indexed_database_is_exported():
+    L = ledger()
+    assert AE.superseded_records(L, cand(), OSHA, [irow(SIGNED)]) == [OLD]                  # archived SIGNED row, other figures (49.01 / -309.08 vs 301.63 / -12.43)
+    assert AE.superseded_records(L, cand(), OSHA, [irow('old text')]) == [OLD]               # legacy row: no figures, equivalence cannot be proven
+    assert AE.superseded_records(L, cand(), OSHA, [irow(SIGNED_SAME)]) is None               # same figures: equivalent copy (claim_equivalent_record), not a new export
+    assert AE.superseded_records(L, cand(), OSHA, [irow(SIGNED), irow(SIGNED_SAME, rec='ab' * 32)]) is None   # ANY row of the database with the same figures
+    c = cand(); c['tt'] = None
+    assert AE.superseded_records(L, c, OSHA, [irow(SIGNED)]) is None                         # a candidate without figures proves nothing: as before
+    assert AE.superseded_records(L, cand(rec=OLD), OSHA, [irow(SIGNED)]) is None             # the record already has a row
+
+
+def test_the_drain_exports_it_as_its_own_unit_and_the_old_row_stays(tmp_path, monkeypatch):
+    L = ledger()
+    out = _drain(tmp_path, monkeypatch, L, [irow(SIGNED)], [cand()])
+    assert len(out) == 1 and [k for k in L['units'] if '#record=' in k]
+
+
+def test_a_new_measured_record_is_a_record_of_the_same_unit_never_a_new_unit(tmp_path, monkeypatch):
+    """COORD 12-22: unit count and denominators do not move by a re-export; a result that would land under another die / element is refused"""
+    L = ledger()
+    out = _drain(tmp_path, monkeypatch, L, [irow(SIGNED)], [cand()])
+    assert len(out) == 1 and (out[0]['die'], out[0]['element']) == ('s81', 'wing') and out[0]['supersedes'] == [OLD]       # = die / element of the indexed row
+    L2 = ledger()
+    assert _drain(tmp_path, monkeypatch, L2, [irow(SIGNED)], [cand()], die_el=('s81', 'wing_other')) == []               # another element: refused, nothing exported
+    assert not [k for k in L2['units'] if '#record=' in k]
+    assert _drain(tmp_path, monkeypatch, ledger(), [irow(SIGNED)], [cand()], die_el=('hbm', 'wing')) == []               # another die: refused
+
+
+def test_the_count_does_not_move_when_the_new_record_is_exported():
+    """tally over the INDEX items before and after the re-export: same units, same stage-1 / signed numbers (the new row is a record of the same die / element)"""
+    import stage1_tally as S
+    from test_stage1_tally import CACHE, item
+    before = [item("wing", odb_sha256="e" * 64, record="r_old", src="x:/a/signoff.json")]
+    after = before + [item("wing", odb_sha256="e" * 64, record="r_new", src="x:/b/signoff.json")]
+    n = lambda items: (lambda rows: (len(rows), sum(r["stage1"] == "yes" for r in rows), sum(r["signed"] == "yes" for r in rows)))(S.tally(items, CACHE))
+    assert n(after) == n(before)
+    assert sum(r["unit"] == "wing" for r in S.tally(after, CACHE)) <= 1

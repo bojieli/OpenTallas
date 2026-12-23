@@ -247,3 +247,83 @@ def test_forwarded_clock_declared_on_m6_does_not_repeat_pg_moves():
     assert LC.pg_pin_ok(P, P.types["t"], "M7", xy)
     assert not LC.pg_bad_pins(P, P.types["t"])
     assert LC.separate_pins(P, "t") is None
+
+
+def test_view_fixed_pin_keeps_site_the_other_moves():
+    """DIE-QC2 12-22 PR-REVIEW-2: the loader moved sle_fe_v2 landing pins that sit at their counted view position (1.7-4.3 um)."""
+    pins = [_pin("a_ctl_fixed", 20.064, 2.656), _pin("fclk_out_b", 20.064, 2.656, "clock")]
+    P = _plan(pins)
+    t0 = LC.separate_pins(P, "t")                      # without the mark the (ctl, name-first) pin... the clock keeps its site
+    assert {p["name"]: p["xy_um"] for p in t0["clock"]["landing_contract"]["pins"]}["a_ctl_fixed"] != [20.064, 2.656]
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a_ctl_fixed"]
+    t = LC.separate_pins(P, "t")
+    got = {p["name"]: p["xy_um"] for p in t["clock"]["landing_contract"]["pins"]}
+    assert got["a_ctl_fixed"] == [20.064, 2.656] and got["fclk_out_b"] != [20.064, 2.656]
+
+
+def _fixed_pair(gap_um, waived=False):
+    """two view-fixed M7 pins whose NOMINAL boxes touch but whose REAL view boxes are gap_um apart in y (tip to tip)"""
+    P = _plan([_pin("a", 20.064, 2.656), _pin("b", 20.064, 2.656)])
+    ck = P.types["t"]["clock"]
+    ck["view_fixed_pins"] = ["a", "b"]
+    ck["view_fixed_boxes"] = {"a": ["M7", 20.024, 2.0, 20.104, 2.432], "b": ["M7", 20.024, 2.432 + gap_um, 20.104, 2.432 + gap_um + 0.432]}
+    ck["view_fixed_waived_pairs"] = [["a", "b"]] if waived else []
+    return P
+
+
+def test_two_view_fixed_pins_with_real_gap_under_the_rule_stop_by_name():
+    with pytest.raises(ValueError, match=r"gap 33 nm.*< 40 nm"):
+        LC.separate_pins(_fixed_pair(0.033), "t")
+
+
+def test_two_view_fixed_pins_with_real_gap_at_the_rule_stay_put():
+    assert LC.separate_pins(_fixed_pair(0.040), "t") is None
+
+
+def test_named_pair_waiver_lets_a_trial_kit_through():
+    assert LC.separate_pins(_fixed_pair(0.033, waived=True), "t") is None
+
+
+def test_view_fixed_pin_flagged_only_by_pg_is_left_in_place(monkeypatch):
+    P = _plan([_pin("a", 20.064, 2.656)])
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a"]
+    monkeypatch.setattr(LC, "overlapping_pins", lambda P_, t_: ["a"])
+    monkeypatch.setattr(LC, "pg_bad_pins", lambda P_, t_: ["a"])
+    assert LC.separate_pins(P, "t") is None                 # PG-bad exception: the block's pin does not move, no stop
+    monkeypatch.setattr(LC, "pg_bad_pins", lambda P_, t_: [])
+    with pytest.raises(ValueError, match="no view box"):
+        LC.separate_pins(P, "t")
+
+
+def test_loaded_plan_check_reports_a_moved_fixed_pin(monkeypatch, tmp_path):
+    import view_taps as VT
+    lef = tmp_path / "t" / "m.lef"
+    lef.parent.mkdir()
+    monkeypatch.setattr(VT, "pin_centres", lambda f: {"a": (20.064, 2.656)})
+    P = _plan([_pin("a", 22.0, 2.656)])
+    P.types["t"]["module"] = "m"
+    P.types["t"]["clock"]["view_fixed_pins"] = ["a"]
+    monkeypatch.setattr(S, "Plan", lambda raw, path: P)
+    monkeypatch.setattr(S, "load", lambda p: {})
+    bad = VT.check_loaded("x.json", tmp_path)
+    assert [b[:2] for b in bad] == [("t", "a")]
+    P.types["t"]["clock"]["landing_contract"]["pins"][0]["xy_um"] = [20.064, 2.656]
+    assert VT.check_loaded("x.json", tmp_path) == []
+
+
+def test_plan_load_keeps_a_type_whose_flagged_pairs_are_all_waived():
+    """PR-REVIEW-2: separate_pins returned None for a fully waived type and _separate_landing_pins stored None in P.types"""
+    P = _fixed_pair(0.033, waived=True)
+    P.types["t"]["clock"]["landing_contract"]["pins"][1]["name"] = "b"
+    before = P.types["t"]
+    S.Plan._separate_landing_pins(P)
+    assert P.types["t"] is before and P.types["t"] is not None
+
+
+def test_pins_of_different_layers_are_not_judged_against_each_other():
+    # flagged nominally (same layer, same site) but the REAL boxes are on different layers: not a gap violation of one rule
+    P2 = _fixed_pair(0.0)
+    P2.types["t"]["clock"]["view_fixed_boxes"]["b"][0] = "M6"
+    assert LC.separate_pins(P2, "t") is None
+    with pytest.raises(ValueError, match="gap"):
+        LC.separate_pins(_fixed_pair(0.0), "t")

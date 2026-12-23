@@ -18,9 +18,12 @@ import pin_gap_repair as R  # noqa: E402
 import pin_gap_rules as PR  # noqa: E402
 
 
+LOGGER = utl.Logger()   # kept alive for the whole run: a temporary was garbage-collected and write_db of a 1.7 GB database then segfaulted (pushScope)
+
+
 def load(path):
     db = odb.dbDatabase.create()
-    db.setLogger(utl.Logger())
+    db.setLogger(LOGGER)
     odb.read_db(db, path)
     return db, db.getChip().getBlock()
 
@@ -147,7 +150,7 @@ def fingerprint(blk):
 
 def main():
     layer = os.environ.get("LAYER", "M7")
-    na, nb = os.environ["NETS"].split(",")
+    pairs = [tuple(x.split(",")) for x in os.environ["NETS"].split(";") if x.strip()]    # "a,b" or "a,b;c,d": several pairs of ONE database
     opts = json.loads(os.environ.get("OPTS", "{}"))
     db, blk = load(os.environ["ODB"])
     tech = db.getTech()
@@ -156,87 +159,114 @@ def main():
         return 2
     L = tech.findLayer(layer)
     rows = pin_rows(blk)
-    pins, metal, pads = [], {}, {}
-    for nn in (na, nb):
+    cur, metal, pads = {}, {}, {}
+    for nn in sorted({n for pr in pairs for n in pr}):
         cand = [r for r in rows if r[0] == layer and r[1] == nn]
         if len(cand) != 1:
             print(f"STOP: {nn} has {len(cand)} pin boxes on {layer}, need exactly 1")
             return 2
-        pins.append({"net": nn, "rect": list(cand[0][2:])})
-        net = blk.findNet(nn)
-        m, p = net_shapes(blk, tech, net, layer)
-        metal[nn], pads[nn] = m, p
+        cur[nn] = list(cand[0][2:])
+        metal[nn], pads[nn] = net_shapes(blk, tech, blk.findNet(nn), layer)
     ctx = {"min_width": L.getMinWidth() or L.getWidth(), "min_area": L.getArea(), "metal": metal, "pads": pads}
-    rep = {"schema": "ot_pin_gap_repair/1", "odb": os.environ["ODB"], "layer": layer, "pins_before": pins, "ctx": ctx,
+    rep = {"schema": "ot_pin_gap_repair/2", "odb": os.environ["ODB"], "layer": layer, "pairs": [list(x) for x in pairs],
+           "pins_before": dict(cur), "ctx": ctx,
            "shape_note": "wire width = net NDR width on the layer, a per-path rule, else the layer default; via pads = via boxes on the layer at the via point"}
-    try:
-        edit = R.plan_trim(pins[0], pins[1], layer, ctx, grid=opts.get("grid", 1), max_shift=opts.get("max_shift"))
-    except R.RefuseError as e:
-        rep["refused"] = str(e)
-        json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
-        print("REFUSE:", e)
-        return 3
-    rep["edit"] = edit
+    edits = []
+    for na, nb in pairs:             # pairs are planned one after the other on the CURRENT pin rectangles (a pin in two pairs is trimmed twice, not twice from the original)
+        try:
+            e = R.plan_trim({"net": na, "rect": cur[na]}, {"net": nb, "rect": cur[nb]}, layer, ctx, grid=opts.get("grid", 1), max_shift=opts.get("max_shift"))
+        except R.RefuseError as ex:
+            rep["refused"] = f"pair {na} / {nb}: {ex}"
+            rep["edits_planned_before_refusal"] = edits
+            json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
+            print("REFUSE:", rep["refused"])
+            return 3
+        cur[e["net"]] = e["new"]
+        edits.append(e)
+    rep["edits"], rep["edit"] = edits, edits[0]
     if os.environ.get("DRY") == "1":
         json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
-        print("DRY:", json.dumps(edit))
+        print("DRY:", json.dumps(edits))
         return 0
     before_fp, before_pins, before_groups, ap_before = fingerprint(blk), pin_rows(blk), pin_groups(blk), access_points(blk)
     rep["access_points_before"] = ap_before
+    allow_drop = os.environ.get("ALLOW_AP_DROP") == "1"
     if ap_before is None:
         rep["access_points_note"] = "NOT COVERED: this OpenROAD build has no dbBPin.getAccessPoints; the rebuilt BPin carries none"
-    elif ap_before:
-        rep["refused"] = f"{ap_before} BPin access point(s) in the database: rebuilding the BPin would drop them (not preserved by this tool)"
+    drop = []                                   # access points OF THE EDITED BPINS: rebuilding them drops them
+    for e in edits:
+        for bt in blk.getBTerms():
+            if bt.getNet() and bt.getNet().getName() == e["net"]:
+                for bp in bt.getBPins():
+                    if any(b.getTechLayer().getName() == layer and [b.xMin(), b.yMin(), b.xMax(), b.yMax()] == e["old"] for b in bp.getBoxes()):
+                        for ap in bp.getAccessPoints():
+                            drop.append({"net": e["net"], "point": list(ap.getPoint()), "layer": ap.getLayer().getName() if ap.getLayer() else None})
+    rep["access_points_of_edited_bpins_dropped"] = drop
+    if drop and not allow_drop:
+        rep["refused"] = (f"the edited BPins carry {len(drop)} access point(s); rebuilding them drops them (this tool cannot copy them). "
+                          "Re-run with ALLOW_AP_DROP=1 only if COORD accepts the loss (derived router data; the list is in the report). "
+                          "A database trimmed this way is not routed again without a new pin access step")
         json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
         print("REFUSE:", rep["refused"])
         return 3
-    done = 0
-    for bt in blk.getBTerms():
-        if not bt.getNet() or bt.getNet().getName() != edit["net"]:
-            continue
-        for bp in list(bt.getBPins()):
-            boxes = [(b.getTechLayer(), [b.xMin(), b.yMin(), b.xMax(), b.yMax()]) for b in bp.getBoxes()]
-            hit = [i for i, (ly, r) in enumerate(boxes) if ly.getName() == layer and r == edit["old"]]
-            if not hit:
+    # edits of one pin are chained (old of the second = new of the first): apply in order on the live database
+    for e in edits:
+        done = 0
+        for bt in blk.getBTerms():
+            if not bt.getNet() or bt.getNet().getName() != e["net"]:
                 continue
-            status = bp.getPlacementStatus()
-            odb.dbBPin.destroy(bp)                      # dbBox has no destroy in the python API: rebuild this ONE bpin with its boxes
-            nbp = odb.dbBPin.create(bt)
-            for i, (ly, r) in enumerate(boxes):
-                odb.dbBox.create(nbp, ly, *(edit["new"] if i in hit else r))
-            nbp.setPlacementStatus(status)
-            done += len(hit)
-    if done != 1:
-        print("STOP: matched", done, "boxes to replace")
-        return 2
+            for bp in list(bt.getBPins()):
+                boxes = [(b.getTechLayer(), [b.xMin(), b.yMin(), b.xMax(), b.yMax()]) for b in bp.getBoxes()]
+                hit = [i for i, (ly, r) in enumerate(boxes) if ly.getName() == layer and r == e["old"]]
+                if not hit:
+                    continue
+                status = bp.getPlacementStatus()
+                odb.dbBPin.destroy(bp)                  # dbBox has no destroy in the python API: rebuild this ONE bpin with its boxes
+                nbp = odb.dbBPin.create(bt)
+                for i, (ly, r) in enumerate(boxes):
+                    odb.dbBox.create(nbp, ly, *(e["new"] if i in hit else r))
+                nbp.setPlacementStatus(status)
+                done += len(hit)
+        if done != 1:
+            print("STOP: matched", done, "boxes to replace for", e["net"])
+            return 2
     out = os.environ["OUT_ODB"]
     tmp = out + ".tmp"
     if os.path.exists(out) or os.path.exists(tmp):
         print("STOP: OUT_ODB or its .tmp exists")
         return 2
     odb.write_db(db, tmp)
+    odb.dbDatabase.destroy(db)           # free the edited database before the reload: halves the peak memory
     db2, blk2 = load(tmp)
     after_fp, after_pins, after_groups = fingerprint(blk2), pin_rows(blk2), pin_groups(blk2)
     if os.environ.get("FORCE_BAD_COMPARE") == "1":      # test hook: pretend the reloaded database differs
         after_fp["insts"] = [0, "forced"]
     rem, add = R.pin_diff(before_pins, after_pins)
-    old_box, new_box = (layer, *edit["old"]), (layer, *edit["new"])
-    exp = sorted((n, tuple(sorted(tuple(sorted(new_box if b == old_box else b for b in grp)) for grp in groups))) for n, groups in before_groups)
-    exp = [(n, tuple(sorted(g))) for n, g in exp]
+    exp_pins, exp_groups = list(before_pins), before_groups
+    for e in edits:                  # the expected state: the edits applied one by one to the BEFORE state
+        ob, nb_ = (layer, *e["old"]), (layer, *e["new"])
+        exp_pins = [(r[0], r[1], *e["new"]) if (r[0], *r[2:]) == ob and r[1] == e["net"] else r for r in exp_pins]
+        exp_groups = [(n, tuple(sorted(tuple(sorted(nb_ if (n == e["net"] and b == ob) else b for b in grp)) for grp in groups))) for n, groups in exp_groups]
+    if os.environ.get("FORCE_BAD_PINS") == "1" and exp_pins:      # test hook: one expected pin box is wrong
+        exp_pins[0] = (*exp_pins[0][:2], exp_pins[0][2] + 1, *exp_pins[0][3:])
     got = [(n, tuple(sorted(g))) for n, g in after_groups]
+    exp = [(n, tuple(sorted(g))) for n, g in exp_groups]
     rep.update(fingerprint_before=before_fp, fingerprint_after=after_fp, pins_removed=rem, pins_added=add,
                other_categories_equal=before_fp == after_fp, n_pin_boxes=[len(before_pins), len(after_pins)],
-               bpin_grouping_as_expected=sorted(exp) == sorted(got), access_points_after=access_points(blk2))
-    ok = (before_fp == after_fp and len(rem) == 1 and len(add) == 1 and list(rem[0][2:]) == edit["old"] and list(add[0][2:]) == edit["new"]
-          and rep["bpin_grouping_as_expected"] and rep["access_points_after"] == ap_before)
-    rep["verdict"] = "ONLY_ONE_BPIN_BOX_CHANGED" if ok else "DIFF_NOT_CLEAN"
+               bpin_grouping_as_expected=sorted(exp) == sorted(got), access_points_after=access_points(blk2),
+               pins_as_expected=sorted(map(tuple, exp_pins)) == sorted(map(tuple, after_pins)))
+    ok = (before_fp == after_fp and rep["pins_as_expected"] and rep["bpin_grouping_as_expected"]
+          and (ap_before is None or rep["access_points_after"] == ap_before - len(drop)))
+    n = len(edits)
+    rep["verdict"] = ((f"ONLY_{n}_BPIN_BOX{'ES' if n > 1 else ''}_CHANGED" if n > 1 else "ONLY_ONE_BPIN_BOX_CHANGED")
+                      + (f"_APS_DROPPED:{len(drop)}" if drop else "")) if ok else "DIFF_NOT_CLEAN"
     if ok:
         os.rename(tmp, out)             # the new database appears under its name only after a clean comparison
     else:
         os.remove(tmp)
         rep["new_database"] = "NOT WRITTEN (comparison not clean)"
     json.dump(rep, open(os.environ["REPORT"], "w"), indent=1)
-    print(rep["verdict"], json.dumps(edit))
+    print(rep["verdict"], json.dumps(edits))
     return 0 if ok else 4
 
 

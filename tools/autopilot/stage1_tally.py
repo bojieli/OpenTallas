@@ -25,6 +25,7 @@ import csv
 HEX64_RE = __import__("re").compile(r"^[0-9a-f]{64}$")
 import fnmatch
 import fcntl
+import gzip
 import hashlib
 import json
 import os
@@ -329,8 +330,14 @@ def counter_signed_dbs(cache):
     return out
 
 
+def notreal_dbs(path):
+    """NOTREAL-GATE 12-22, second line: the database shas lanes/NOTREAL-MASTER.tsv (written by the export drain when a file of the unit held an OT_NOTREAL_*
+    master: time, host, odb, sha, why) names.  Such a database is never counted at stage 1 or signed, whatever an INDEX row or a counter record says."""
+    return frozenset(f[3].strip() for f in tally_marks._lines(path) if len(f) >= 4 and f[3].strip() not in ("", "-"))
+
+
 def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
-          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None):
+          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None, notreal=frozenset()):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -341,6 +348,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for c in items:
         if c.get("source", "INDEX") != "INDEX":
             continue
+        if c.get("odb_sha256") and c.get("odb_sha256") in notreal:
+            continue                       # NOTREAL-GATE: a placeholder database is neither stage-1 evidence nor a signed export
         die, element = c.get("die"), c.get("element") or ""
         stem = VARIANT.sub("", element)
         alias = aliases.get((die, element)) or aliases.get((die, stem))
@@ -354,22 +363,25 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     for die, short in DIES:
         for key, u in sorted(units.get(die, {}).items()):
             recs = [c for n in u["names"] for c in by_name.get((die, n), ())]
+            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
+            # NOTREAL-GATE 12-22 (COORD): a unit whose counter-signed record names a placeholder database is NOT signed, so it has no SIGNOFF basis either
+            sg = u["signed"] and not any(x and x in notreal for x in own)
             if recs:
                 basis = EVIDENCE
-            elif u["signed"]:
+            elif sg:
                 basis = SIGNOFF
             else:
                 basis = ""
             prov = u["composed"] and not recs
             # 12-08: a row never cites a held record while an unheld one exists (qfd_tile_nk_a0c cited its logic-empty database)
             cite = [c for c in recs if not is_held(c, held)]
-            if recs and not cite and u["signed"]:
+            if recs and not cite and sg:
                 cite = [c for n in u["names"] for c in signed_by_name.get((die, n), ())]
                 if cite and not any(c.get("short_scan") == "PASS" and c.get("power") == "POWERED" for c in cite):
                     basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
             cite = cite or recs
             want = (bound or {}).get((short, key))          # 12-08: the database the die view is bound to is the one to cite
-            if want and u["signed"] and not any((c.get("odb_sha256") or "") == want for c in cite):
+            if want and sg and not any((c.get("odb_sha256") or "") == want for c in cite):
                 alt = [c for n in u["names"] for c in signed_by_name.get((die, n), ()) if (c.get("odb_sha256") or "") == want]
                 if alt:                                      # the bound database is signed but carries no routed evidence of its own
                     cite, basis = alt, SIGNOFF
@@ -401,9 +413,9 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
-                if not u["signed"]:                          # COORD 12-08: only held records left = not stage 1; returns by itself
+                if not sg:                          # COORD 12-08: only held records left = not stage 1; returns by itself
                     basis = ""
-            if basis == EVIDENCE and not u["signed"]:
+            if basis == EVIDENCE and not sg:
                 if u["unmatched"] or all(PRIVATE_OUTLINE.search(c.get("src") or "") for c in recs):
                     private = "PRIVATE-OUTLINE"
                 elif all(PRIVATE_KIT.search(c.get("src") or "") for c in recs):
@@ -415,15 +427,14 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # sign-off held (OWNER 11-30 merged DRC) only when the COUNTER'S OWN signed records of the unit all name a database a
             # merged-deck FAIL holds or marks (re-review of PR 29: an exported record is not the counter's; a signed record still in
             # the store, or one whose database is unknown, keeps the sign-off)
-            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
-                            signed="yes" if u["signed"] and not deck_held_signoff else "no",
+                            signed="yes" if sg and not deck_held_signoff else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", grt_overflow=best.get("grt_overflow", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner=owner_list.owner_of(short, key) if (not basis or not u["signed"]) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
+                            owner=owner_list.owner_of(short, key) if (not basis or not sg) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
     return out
 
 
@@ -739,7 +750,7 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+PUBLISH_INPUTS = ("NOTREAL-MASTER.tsv", "RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
                   "DIE-FIT.tsv",   # R93 N13: decides whether a DIE-BOUND pin may swap a counted unit (die_fit_fits); a change must show in the header
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
@@ -1040,6 +1051,62 @@ def mdrc_deck_only_line(rows, lanes):
     return "MERGED-DRC DECK-ONLY CLASS (owner ruling 12-22: M4.S.5 / M5.S.5 only, NOT a measured PASS; DRC proven above counts measured rows only): deck-only class %d (%s)\n" % (len(hit), by)
 
 
+def _tier_record(rid):
+    """the signed record body by its 64-hex id from the counter's hash-checked tier cache (count_hourly.STATE/tier_record_cache); None = not readable here"""
+    try:
+        import count_hourly
+        raw = gzip.decompress((count_hourly.STATE / "tier_record_cache" / (rid + ".json.gz")).read_bytes())
+        if hashlib.sha256(raw).hexdigest() != rid:
+            return None
+        d = json.loads(raw)
+        return d if isinstance(d, dict) else None
+    except Exception:                                                           # a report line never stops a publish: any failure = not readable here
+        return None
+
+
+def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
+    """COORD 12-22 (COUNT-AUDIT table): of the units counted as 'timing + DRC proven' (HEAD / QC, stage1 yes, signed yes, drc_state proven), how many carry hard macros (merged_drc_gate.mgd_hard_macros of
+    their counted record, date-independent) and have neither a measured PASS nor a WAIVED row in force for exactly the counted database or record.  REPORT LINE ONLY: it changes no count and no rule.
+    A record with no macro data at all (blind) is not claimed clean unless lanes/evidence/MDRC-MASTERS/CHECKED.tsv names its database + record with result 'none' (instance masters read from the database);
+    a record not readable here makes the number UNKNOWN ('at least n'), never 0.  -> a text line ending in a newline, empty when no unit is proven"""
+    import merged_drc_gate as G
+    record_of = record_of or _tier_record
+    proven = proven or (lambda r: tally_marks.drc_state(r) == "proven")
+    done = G.load_gate_passed(Path(lanes) / "MERGED-DRC.tsv")
+    checked = set()
+    try:
+        for ln in (Path(lanes) / "evidence" / "MDRC-MASTERS" / "CHECKED.tsv").read_text().splitlines():
+            f = ln.split("\t")
+            if ln and not ln.startswith("#") and len(f) >= 4 and f[3] == "none":
+                checked.add((f[0], f[1]))                                       # odb sha256, record sha256: exactly the counted pair
+    except OSError:
+        pass
+    pr = [r for r in rows if r["die"] in ("HEAD", "QC") and r["stage1"] == "yes" and r["signed"] == "yes" and proven(r)]
+    if not pr:
+        return ""
+    hard, blind, unread, by_masters = [], 0, 0, 0
+    for r in pr:
+        rec = r.get("record") or ""
+        if (r.get("odb_sha256"), rec) in checked:
+            by_masters += 1
+            continue
+        try:
+            body = record_of(rec) if len(rec) == 64 else None
+            if body is None:
+                unread += 1
+            elif G.mgd_hard_macros(body):
+                if not G.passed((r.get("odb_sha256"), rec), done):
+                    hard.append(r)
+            elif G.mgd_blind(body):
+                blind += 1
+        except Exception:                                                       # a malformed record body (corners a list, macro_libs not a list ...) is not readable, never a crash of the publish
+            unread += 1
+    by = ", ".join("%s %d" % (d, sum(r["die"] == d for r in hard)) for d in ("HEAD", "QC"))
+    n = ("%d" % len(hard)) if not unread else "UNKNOWN (at least %d)" % len(hard)
+    return ("OF THE PROVEN (%d), report line only, no change of the count rule: %s with hard macros without merged-layout DRC on the counted database (%s); "
+            "%d proven records carry no macro data (blind, children unknown), %d checked by instance masters (no hard macro), %d proven records not readable here\n") % (len(pr), n, by, blind, by_masters, unread)
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -1159,6 +1226,78 @@ def die_fit_fits(path):
     return out
 
 
+WITHHOLD_ENV = "OT_COUNT_WITHHOLD_MDRC_WARN"       # COORD 12-22: withholding is a switch, default OFF until the list has been seen
+
+
+def mdrc_warn_units(rows, items, lanes):
+    """COORD 12-22 (COUNT-AUDIT audit): counted units (stage1 yes, not HBM) the count never lowered although (a) the LATEST decisive merged-DRC verdict of their counted database or record is
+    a FAIL / LANDING-FAIL that is neither a deck-only FAIL (deck_free) nor a WAIVED row in force, or (b) a HOLD row of COUNT-DO-NOT-COUNT.tsv keyed ONLY by a host:dir/ (no record / ODB id in key or
+    text: hold_identities gives it no identity) whose directory is the INDEX src of the unit's counted database.  -> [(row, [reason, ...])] in row order.  Reads only; changes nothing."""
+    lanes = Path(lanes)
+    mrows = merged_drc_gate._rows(lanes / "MERGED-DRC.tsv")
+    latest = merged_drc_gate.latest_verdicts(mrows)
+    waived = merged_drc_gate.load_waived(lanes / "MERGED-DRC.tsv")
+    by_db, by_rec = {}, []
+    for f in latest.values():
+        if f[5] in ("FAIL", "LANDING-FAIL") and not merged_drc_gate.deck_free(mrows, f) and f[0] not in waived and not (len(f[1]) >= 12 and f[1] in waived):
+            by_db[f[0]] = f
+            if len(f[1]) >= 12:
+                by_rec.append(f)
+    sup = merged_drc_gate.superseded_holds(lanes / "MERGED-DRC.tsv")
+    dir_holds = {}
+    try:
+        for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"):
+            f = ln.split("\t")
+            if ln.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD" or f[0].startswith(("db:", "RECORD:", "INDEX:")) or ":" not in f[0]:
+                continue
+            if "KNOWN-DEFECT[C-MERGED-DRC]" in ln and f[0].strip().rstrip("/") + "/" in sup:
+                continue
+            if merged_drc_gate.logic_released(f[2], lanes / "MERGED-DRC.tsv"):
+                continue
+            recs, odbs = merged_drc_gate.hold_ids(f[2])
+            krecs, kodbs = merged_drc_gate.key_ids(f[0])
+            if recs | odbs | krecs | kodbs:
+                continue                                    # held by identity: hold_identities already applies it
+            dir_holds[f[0].strip().partition(":")[2].rstrip("/") + "/"] = ln.split("\t")[2][:120]
+    except OSError:
+        pass
+    src_of = {}
+    for c in items:
+        if c.get("src") and (c.get("odb_sha256") or c.get("record")):
+            d = c["src"].partition(":")[2] if ":" in c["src"] and not c["src"].startswith("/") else c["src"]
+            src_of.setdefault(c.get("odb_sha256") or "", set()).add(d.rstrip("/") + "/")
+            src_of.setdefault(c.get("record") or "", set()).add(d.rstrip("/") + "/")
+    out = []
+    for r in rows:
+        if r["die"] == "HBM" or r.get("stage1") != "yes":
+            continue
+        why = []
+        db, rec = r.get("odb_sha256") or "", r.get("record") or ""
+        f = by_db.get(db) or next((g for g in by_rec if len(rec) >= 12 and (g[1].startswith(rec) or rec.startswith(g[1]))), None)
+        if f:
+            why.append("merged-DRC %s on database %s record %s: %s" % (f[5], f[0][:12], f[1][:12], (f[6] if len(f) > 6 else "")[:100]))
+        dirs = (src_of.get(db, set()) | src_of.get(rec, set())) if (db or rec) else set()
+        for d in sorted(dirs & set(dir_holds)):
+            why.append("HOLD keyed by directory only %s: %s" % (d, dir_holds[d]))
+        if why:
+            out.append((r, why))
+    return out
+
+
+def mdrc_warn_text(warn, stamp, withheld):
+    """-> (PUBLISHED-COUNT block, COUNT-MDRC-WARN.tsv text)"""
+    tsv = "# %s counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=%s\n" % (stamp, "yes" if withheld else "no")
+    tsv += "".join("\t".join((r["die"], r["unit"], r["signed"] if not withheld else "withheld", r["stage1"], (r.get("odb_sha256") or "")[:12], (r.get("record") or "")[:12], " | ".join(w))) + "\n" for r, w in warn)
+    if not warn:
+        return "", tsv
+    sig = [(r, w) for r, w in warn if r["signed"] == "yes" or withheld]
+    by = ", ".join("%s %d" % (s, sum(r["die"] == s for r, _ in warn)) for _, s in DIES[:4] if any(r["die"] == s for r, _ in warn))
+    txt = ("WARN MERGED-DRC FAIL / DIRECTORY-ONLY HOLD ON THE COUNTED DATABASE (report only: %s; ledger lanes/COUNT-MDRC-WARN.tsv; switch %s=1 withholds signed, default off): %d counted units (%s), of them signed %d%s\n"
+           % ("WITHHELD from signed this run" if withheld else "the count is NOT changed", WITHHOLD_ENV, len(warn), by, len(sig),
+              (": " + "; ".join("%s %s" % (r["die"], r["unit"]) for r, _ in sig[:12]) + (" ..." if len(sig) > 12 else "")) if sig else ""))
+    return txt, tsv
+
+
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = hub_coord.lanes(coord)
@@ -1178,7 +1317,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     fits = die_fit_fits(lanes / "DIE-FIT.tsv")
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
                  keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
-                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits)
+                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits,
+                 notreal=notreal_dbs(lanes / "NOTREAL-MASTER.tsv"))
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
@@ -1189,6 +1329,14 @@ def _write_locked(items, cache_path, coord, stamp=None):
     tally_marks.ensure_bytes_gone_file(lanes)           # header-only until the verified-absent census writes rows
     tally_marks.apply(rows, lanes)
     attach_signed_records(rows, cache, lanes)
+    warn = mdrc_warn_units(rows, items, lanes)
+    withheld = os.environ.get(WITHHOLD_ENV) == "1"
+    if withheld:
+        for r, _w in warn:
+            if r.get("signed") == "yes":
+                r["signed"] = "no"
+                r["blocker"] = (r.get("blocker") + "; " if r.get("blocker") else "") + "merged-DRC FAIL / directory-only HOLD on the counted database (withheld by %s)" % WITHHOLD_ENV
+    warn_block, warn_tsv = mdrc_warn_text(warn, stamp, withheld)
     scanned = float(cache.get("generated") or 0)
     try:
         last = float((lanes / ".tally.scan").read_text())
@@ -1268,7 +1416,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + mdrc_deck_only_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+    _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
