@@ -10579,3 +10579,4 @@
 - 2026-12-23 10:10 PST FLEET epyc8 disk 10:10 PST: 99% used, 85 GB free (posted on change only: bucket or >=15 GB step; last 126 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 10:12 PST FLEET epyc14 MemAvailable 84 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-23 10:13 PST FLEET epyc14 scratch2 free 77 GB (< 150): fleet floor alarm
+- 2026-12-23 10:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=6.29 avg60=7.04; load 90.62
