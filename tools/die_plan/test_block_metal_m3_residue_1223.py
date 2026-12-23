@@ -56,3 +56,19 @@ def test_m4_to_m9_obs_are_identical_with_the_option():
     on, st_on = B.add_obs(lef, m, residue=True)
     assert _non_m3(off) == _non_m3(on) and {k: v for k, v in st_off.items()} == {k: v for k, v in st_on.items() if k != "M3"}
     assert "M3" in st_on and "M3" not in st_off and all(L in st_off for L in ("M4", "M5", "M6", "M7", "M8", "M9"))
+
+
+def test_a_rect_touching_an_existing_m4_to_m9_obs_is_handled_as_before(monkeypatch=None):
+    """PR-REVIEW gap on #988: the M4..M9 map rects overlap/touch an OBS the abstract already has; the residue branch (CHECK_ONLY only) must not subtract them differently"""
+    base = TB.LEF_NO_M3.replace("RECT 0.000 0.000 1.000 1.000 ;", "RECT 0.000 0.000 1.000 1.000 ;\n    LAYER M3 ;\n      RECT 10.000 10.000 10.100 14.000 ;")
+    lines = []
+    for L, (x0, y0, x1, y1) in {"M4": (2.0, 2.0, 2.048, 9.0), "M5": (3.0, 2.0, 3.048, 9.0), "M6": (2.0, 4.0, 9.0, 4.064), "M7": (4.0, 2.0, 4.064, 9.0), "M9": (7.0, 2.0, 7.08, 9.0)}.items():
+        lines.append("    LAYER %s ;\n      RECT %.3f %.3f %.3f %.3f ;\n" % (L, x0, y0, x1, y1))
+    lef = base.replace("    LAYER M3 ;", "".join(lines) + "    LAYER M3 ;", 1)
+    m = TB.bmap({"M4": [(2000, 2000, 2048, 9000), (2048, 2000, 2096, 9000)], "M5": [(3000, 2000, 3048, 9000), (3020, 8000, 3100, 9500)],     # touching / overlapping the existing OBS
+                 "M6": [(2000, 4000, 9000, 4064), (9000, 4000, 9500, 4064)], "M7": [(4000, 2000, 4064, 9000), (4000, 9000, 4064, 9500)],
+                 "M9": [(7000, 2000, 7080, 9000), (7040, 2000, 7120, 9000)], "M3": [(10000, 10000, 10110, 14000)]})
+    off, st_off = B.add_obs(lef, m)
+    on, st_on = B.add_obs(lef, m, residue=True)
+    assert _non_m3(off) == _non_m3(on) and {L: v for L, v in st_off.items()} == {L: v for L, v in st_on.items() if L != "M3"}
+    assert "M4" in st_off and "M5" in st_off                                                                   # the touching rects did produce OBS pieces
