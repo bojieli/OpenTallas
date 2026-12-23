@@ -9922,3 +9922,4 @@
 - 2026-12-22 19:30 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-22 19:31 PST FLEET load table: 2026-12-23T03:31:26Z | intel2 8.58/112 948GB MemAvailable, disk 93% used | epyc7 47.30/96 387GB MemAvailable, disk 97% used | epyc8 38.77/96 852GB MemAvailable, disk 100% used | epyc9 46.00/96 569GB MemAvailable, disk 97% used | epyc10 34.29/96 755GB MemAvailable, disk 98% used | epyc13 39.38/96 496GB MemAvailable, disk 100% used | epyc14 24.02/96 813GB MemAvailable, disk 99% used | intel3 8.90/112 823GB MemAvailable, disk 100% used
 - 2026-12-22 19:31 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 9 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 19:34 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
