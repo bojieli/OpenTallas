@@ -99536,3 +99536,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:13 PST DONE 16:13 hourly: 641 any / 497 current (+0 / +0 vs 15:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 16:14 PST trend: epyc10 scratch2 134495 MB (floor 50 GB), epyc14 scratch2 122627 MB (floor 150 GB).
 - 2026-12-22 16:15 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): nr34_pvso_t2 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-22 16:15 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 52 GB (< 60). Biggest writers (10 s): none above 1 MB/s
