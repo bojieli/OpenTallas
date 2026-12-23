@@ -111650,3 +111650,4 @@ intel3: ok
   G0 (src408 root): B5sz FAIL 401 errors, 48732 warnings; cand_t2/t3/t4 comparisons still running; I report the per-class diff next.
 - 2026-12-23 12:41 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 12:42 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798058192) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
+- 2026-12-23 12:42 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 36 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
