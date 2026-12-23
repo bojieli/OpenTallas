@@ -193,3 +193,17 @@ def test_archive_host_calls_the_lib_step_with_the_pass_results_after_the_verifie
     ret_line = max(n.lineno for n in ast.walk(fn) if isinstance(n, ast.Return))
     assert good_line < calls[0].lineno < ret_line
     assert not any(isinstance(n, ast.If) and getattr(n.test, "id", "") == "LIB_ZST" for n in ast.walk(fn))       # the switch is read in lib_zst_step only, one gate
+
+
+def test_archive_host_reads_both_hashes_through_hash_on_archive_and_never_runs_the_hash_directly():
+    """a revert to run(AGI + [hash_], ...).stdout at either hash call would drop BROKEN-ZST from the log with every other test green"""
+    import ast
+    import inspect
+    fn = ast.parse(inspect.getsource(SI.archive_host)).body[0]
+    named = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "hash_on_archive"]
+    assert len(named) == 2 and all(getattr(c.args[0], "id", "") == "h" and getattr(c.args[1], "id", "") == "hash_" for c in named)
+    first, second = sorted(c.lineno for c in named)
+    assert first < second
+    for n in ast.walk(fn):                                                  # no direct call of run(...) with the hash command left
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "run":
+            assert "hash_" not in ast.dump(n), "a hash call that bypasses hash_on_archive at line %d" % n.lineno

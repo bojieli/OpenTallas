@@ -22,7 +22,7 @@ CLI (deployed copy: ~/.local/share/fleet-viz/layout_store.py):
   backfill [--limit N] [--only a,b] [--workers 4]   every CLOSED element of the registry, priority order
   gc | status | audit     (audit: re-run the round trip on every published closure, from the store files -> AUDIT.json)
 """
-import argparse, collections, concurrent.futures as cf, fcntl, hashlib, json, os, pathlib, shlex, shutil, struct, subprocess, sys, threading, time, traceback
+import argparse, re, collections, concurrent.futures as cf, fcntl, hashlib, json, os, pathlib, shlex, shutil, struct, subprocess, sys, threading, time, traceback
 
 import brotli
 
@@ -90,6 +90,33 @@ def archive_db(el, job):
     return None
 
 
+_ZST_SIZE = {}   # (path, compressed size, mtime_ns) -> plain size | None
+
+
+def zst_plain_size(z):
+    """plain size of a .zst, or None when it is not a complete, readable zstd stream (empty, junk, truncated).  Cheap first: the frame
+    header walk of `zstd -l -v` (content size, fails on a truncated or junk file); only a frame written from a pipe (no size in the
+    header) is counted through zstd -dc.  Cached by path + size + mtime, so locate() never decompresses the same file twice.  A flaw
+    inside a block is found by the decompress of the cut itself (it raises)."""
+    try:
+        st = os.stat(z)
+    except OSError:
+        return None
+    key = (z, st.st_size, st.st_mtime_ns)
+    if key not in _ZST_SIZE:
+        size = None
+        r = subprocess.run(['zstd', '-l', '-v', '--', z], capture_output=True, text=True)
+        if r.returncode == 0:
+            m = re.search(r'Decompressed Size:[^(]*\((\d+) B\)', r.stdout)
+            if m:
+                size = int(m.group(1))
+            else:
+                out = subprocess.run(['bash', '-c', 'set -o pipefail; zstd -dcq -- %s | wc -c' % shlex.quote(z)], capture_output=True, text=True)
+                size = int(out.stdout.strip() or 0) if out.returncode == 0 else None
+        _ZST_SIZE[key] = size if size else None          # an empty stream is no database either
+    return _ZST_SIZE[key]
+
+
 def element_json(el):
     try: return json.loads((ELEM_DATA / (el + '.json')).read_text())
     except Exception: return None
@@ -111,6 +138,8 @@ def locate(el, job=None):
         host, path = db.split(':', 1)
         if host in ('localhost', '127.0.0.1'):
             if os.path.exists(path): return dict(kind='archive', path=path, size=os.path.getsize(path), job=job or d.get('job'))
+            zs = zst_plain_size(path + '.zst') if os.path.exists(path + '.zst') else None   # DB-ZST: the same database stored as <path>.zst; size = the PLAIN size (sizes the memory cap)
+            if zs: return dict(kind='archive', path=path + '.zst', size=zs, job=job or d.get('job'))
         else:
             r = ssh(host, 'stat -c "%%s" %s' % shlex.quote(path), timeout=60)
             if r.returncode == 0:
@@ -159,8 +188,11 @@ def _cut_local(el, odb, dst, meta, mark):
         plain = w / '6_final.odb'
         if not (plain.exists() and plain.stat().st_mtime >= odb.stat().st_mtime):
             mark(stage='decompress archived DB')
-            r = subprocess.run(['bash', '-c', 'zstd -dcq < %s > %s.tmp && mv %s.tmp %s' % (shlex.quote(str(odb.resolve())), plain, plain, plain)], capture_output=True, text=True)
-            if r.returncode: raise RuntimeError('zstd: %s' % r.stderr[-200:])
+            tmp = pathlib.Path(str(plain) + '.tmp')
+            r = subprocess.run(['bash', '-c', 'set -o pipefail; zstd -dcq < %s > %s && mv %s %s' % (shlex.quote(str(odb.resolve())), shlex.quote(str(tmp)), shlex.quote(str(tmp)), shlex.quote(str(plain)))], capture_output=True, text=True)
+            if r.returncode:
+                tmp.unlink(missing_ok=True)      # a broken stream leaves no half database behind
+                raise RuntimeError('zstd: %s' % r.stderr[-200:])
         odb = plain
     mem = mem_for(odb.stat().st_size)
     WORK.mkdir(parents=True, exist_ok=True)
