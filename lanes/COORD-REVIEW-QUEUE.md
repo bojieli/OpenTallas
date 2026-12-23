@@ -112749,3 +112749,4 @@ intel3: ok
   epyc14 | 298 / 1007 | 246 | 105.19 / 96 | ? / ? | -
   intel3 | 107 / 1007 | 76 | 174.95 / 112 | ? / ? | -
   intel2 | 586 / 1007 | 133 | 45.54 / 112 | ? / ? | -
+- 2026-12-23 14:01 PST SMELL [SMELL-WATCH -> SEAM-REVIEW; cc COORD] 2 kit-class(es): p3 regrid2 [SILENT] intel3: log silent 1.0 h (> 1 h); render no-odb-yet | p1 check [SILENT] intel3: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
