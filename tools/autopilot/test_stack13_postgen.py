@@ -758,3 +758,39 @@ def test_only_an_m10_m11_request_defers_the_row_1223():
     KW.stack13_postgen_step({"gen_env": {"OT_GEN_STACK13_MAX": "M11", "OT_GEN_STACK13": "1"}}, "/k", "/p.json", "t", "/rt", lambda c: (seen.append(c) or (0, "STACK13_POSTGEN PATCHED /k: x")), lambda c: (0, ""))
     KW.stack13_postgen_step({"gen_env": {"OT_GEN_STACK13_MAX": "M9", "OT_GEN_STACK13": "1"}}, "/k", "/p.json", "t", "/rt", lambda c: (seen.append(c) or (0, "STACK13_POSTGEN PATCHED /k: x")), lambda c: (0, ""))
     assert "--defer-exception-row" in seen[0] and "--defer-exception-row" not in seen[1]
+
+
+def test_the_hold_compares_the_kits_macro_placement_sha_with_the_row_1223(tmp_path, monkeypatch):
+    """PR-REVIEW-2 on the deferred M11 row: bound_match compared only the kit dir, so a row with another sha, or a macro_place.tcl changed after the row was written, was
+    admitted at launch.  The hold now requires the sha, names the expected one in the HELD text, and fails closed on an unreadable placement."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fleet"))
+    import ot_m12_hold as H
+    k = m8_kit(tmp_path)
+    sha = with_placement(k)
+    f = exc_file(tmp_path, monkeypatch)
+    monkeypatch.setattr(H, "EXCEPTIONS", str(f))
+    monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
+    assert ok and "exception_row_pending" in line
+    cmd = ["bash", "run_kit.sh", "place"]
+    f.write_text(EXC_HEADER + "\t".join(prov_row(k, "0" * 64)) + "\n")                       # wrong sha
+    why = H.refusal(str(k), cmd, env={})
+    assert why.startswith("HELD") and "0" * 64 in why and sha in why, why                    # names the expected sha and the kit's
+    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")                            # right sha: admitted
+    assert H.refusal(str(k), cmd, env={}) == ""
+    (k / "macro_place.tcl").write_bytes(b"place_macro u0 9 9 R0\n")                          # placement changed afterwards
+    assert H.refusal(str(k), cmd, env={}).startswith("HELD")
+    (k / "macro_place.tcl").write_bytes(b"place_macro u0 1 2 R0\n")
+    assert H.refusal(str(k), cmd, env={}) == ""                                              # restored: admitted again
+    (k / "macro_place.tcl").unlink()                                                         # unreadable: fail closed
+    assert H.refusal(str(k), cmd, env={}).startswith("HELD")
+
+
+def test_a_make_expression_or_missing_placement_has_no_sha_1223(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fleet"))
+    import ot_m12_hold as H
+    (tmp_path / "m.tcl").write_bytes(b"x")
+    assert H.macro_sha(tmp_path, "export MACRO_PLACEMENT_TCL = $(KIT)/m.tcl\n") is None
+    assert H.macro_sha(tmp_path, "export MACRO_PLACEMENT_TCL = /work/m.tcl\n") is not None
+    assert H.macro_sha(tmp_path, "export MACRO_PLACEMENT_TCL = /work/nope.tcl\n") is None
+    assert H.macro_sha(tmp_path, "") is None

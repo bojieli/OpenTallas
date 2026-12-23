@@ -204,26 +204,81 @@ def exception_rows(path=None, now=None):
     return out
 
 
-def bound_match(path, bound):
-    """does a provisional row bind the job path: exactly its kit dir, or the arm dir above gen/ whose gen/ holds ONLY that kit (checked on disk; a
+MACRO_TCL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MACRO_PLACEMENT_TCL\s*[:?]?=\s*(\S+)\s*$", re.M)
+
+
+def macro_sha(kit, text=None, where="local", run=subprocess.run):
+    """sha256 of the kit's fixed macro placement file (config.mk MACRO_PLACEMENT_TCL, /work/ = the kit; same reading as m11_exception.macro_sha), read from the kit
+    dir here, else on `where` (the host read_config found the kit on).  None for anything unreadable: a make expression, no file, no host (fail closed)."""
+    import hashlib
+    kit = str(kit).rstrip("/")
+    if text is None:
+        try:
+            with open(os.path.join(kit, "config.mk"), errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            return None
+    found = MACRO_TCL.findall(text)
+    if not found or "$" in found[-1]:
+        return None
+    f = found[-1]
+    f = os.path.join(kit, f[len("/work/"):]) if f.startswith("/work/") else (f if f.startswith("/") else os.path.join(kit, f))
+    try:
+        with open(f, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        pass
+    if where and where != "local":
+        try:
+            r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", where, "sha256sum %s" % shlex.quote(f)], capture_output=True, text=True, timeout=20)
+            w = (r.stdout or "").split()
+            return w[0] if r.returncode == 0 and w and re.fullmatch(r"[0-9a-f]{64}", w[0]) else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    return None
+
+
+def _bound_rows_for(path, bound):
+    """the provisional rows whose bound kit this job path names: exactly its kit dir, or the arm dir above gen/ whose gen/ holds ONLY that kit (checked on disk; a
     directory that cannot be listed here admits nothing)"""
     p = str(path).rstrip("/")
+    out = []
     for r in bound:
         k = r["bind"]["kit"].rstrip("/")
         if p == k:
-            return True
-        if os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k)):
+            out.append(r)
+        elif os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k)):
             try:
                 if os.listdir(os.path.dirname(k)) == [os.path.basename(k)]:
-                    return True
+                    out.append(r)
             except OSError:
                 pass
+    return out
+
+
+def bound_match(path, bound, text=None, where="local"):
+    """does a provisional row bind the job path (_bound_rows_for) AND does the kit's macro placement still have the sha256 the row is bound to?  A row with another
+    sha, a macro_place.tcl changed after the row was written, or a placement that cannot be read admits nothing (COORD 12-23, PR-REVIEW-2 on the deferred M11 row)"""
+    for r in _bound_rows_for(path, bound):
+        got = macro_sha(r["bind"]["kit"], text, where)
+        if got and got == r["bind"].get("sha"):
+            return True
     return False
 
 
-def admits(allowed, path):
-    """a kit path is granted by a unit-name component (full rows, as before) or by a provisional row bound to exactly this kit"""
-    return bool(allowed & set(str(path).rstrip("/").split("/"))) or bound_match(path, getattr(allowed, "bound", ()))
+def bound_why(path, bound, text=None, where="local"):
+    """'' or the text that names the sha a bound row expects and the one the kit has (for the HELD message)"""
+    out = []
+    for r in _bound_rows_for(path, bound):
+        got = macro_sha(r["bind"]["kit"], text, where)
+        if not (got and got == r["bind"].get("sha")):
+            out.append("row %s is bound to macro_place sha256 %s but the kit has %s" % (r.get("unit"), r["bind"].get("sha"), got or "an unreadable placement"))
+    return "; ".join(out)
+
+
+def admits(allowed, path, text=None, where="local"):
+    """a kit path is granted by a unit-name component (full rows, as before) or by a provisional row bound to exactly this kit with the kit's macro placement sha"""
+    return bool(allowed & set(str(path).rstrip("/").split("/"))) or bound_match(path, getattr(allowed, "bound", ()), text, where)
 
 
 # names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs
@@ -335,9 +390,10 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         return ""
     elif n > EXCEPTION_TOP:
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
-    elif not admits(allowed, path):
+    elif not admits(allowed, path, text, where):
+        _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
-               "run: %s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else ""))
+               "run: %s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else ""))
     else:
         return ""
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)
