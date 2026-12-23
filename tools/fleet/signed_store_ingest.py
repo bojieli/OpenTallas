@@ -250,7 +250,8 @@ for rel, sha in want.items():
         if os.path.islink(p) or not os.path.isfile(p):
             continue
         st = os.stat(p)
-        subprocess.run(["zstd", "-q", "-3", "-f", "-o", t, p], check=True)
+        with open(t, "wb") as out:                   # -c to a plain handle: zstd copies no attributes here, so the explicit utime/chmod below are what keep the original's mtime and mode
+            subprocess.run(["zstd", "-q", "-3", "-c", "--", p], stdout=out, check=True)
         if plain_sha(t) != sha:
             os.unlink(t); continue
         os.utime(t, (st.st_atime, st.st_mtime))      # the .zst keeps the original's mtime and mode
