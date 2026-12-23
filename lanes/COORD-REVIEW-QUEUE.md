@@ -99854,3 +99854,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:54 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 1 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 17:55 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:55 PST FLEET-FIX 01:55:18Z URGENT epyc8 free 29 GB (<30): DRAIN set (INV_HEADROOM_GB=100000 in /etc/ot-heavy.conf, backup /etc/ot-heavy.conf.bak-fleetfix-drain-1222; no job stopped; die/plan bypass unchanged). Revert: sudo cp the backup back.
+- OPS-LANE 17:55 PST trend: epyc10 scratch2 147705 MB (floor 50 GB), epyc14 scratch2 97689 MB (floor 150 GB).
