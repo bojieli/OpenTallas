@@ -1,0 +1,11 @@
+HEAD 20th = ot_s81hd_he_epc db 1d9d8d2b865e
+Counter({('QC', 'real=11'): 12, ('QC', 'real=10'): 10, ('QC', 'real=7'): 8, ('QC', 'real=9'): 7, ('QC', 'real=6'): 7, ('QC', 'real=8'): 7, ('QC', 'real=5'): 7, ('QC', 'real=13'): 6, ('QC', 'real=16'): 5, ('QC', 'real=14'): 4, ('QC', 'real=3'): 4, ('QC', 'real=15'): 4, ('QC', 'real=12'): 3, ('QC', 'real=2'): 3, ('HEAD', 'real=1'): 2, ('QC', 'real=4'): 2, ('QC', 'real=21'): 2, ('QC', 'real=20'): 2, ('QC', 'real=28'): 2, ('QC', 'real=18'): 2, ('QC', 'real=17'): 2, ('HEAD', 'real=10'): 1, ('HEAD', 'real0'): 1, ('HEAD', 'real=4'): 1, ('HEAD', 'real=3'): 1, ('HEAD', 'real=28'): 1, ('HEAD', 'real=2'): 1, ('HEAD', 'real=7'): 1, ('QC', 'real=1'): 1, ('QC', 'real=27'): 1, ('QC', 'real=24'): 1, ('QC', 'real=23'): 1, ('QC', 'real=32'): 1, ('QC', 'real=45'): 1, ('QC', 'real=89'): 1, ('QC', 'real=31'): 1, ('QC', 'real=19'): 1})
+HEAD hd_ctl_n real=1 of 126 | DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2
+HEAD hd_host_e real=10 of 213 | DRC FAIL: 10 real markers (fresh drc_truth 12-12 03:12 UTC, 
+HEAD hd_host_n real=0 of 56 | DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 1 M7 pin pair
+HEAD hd_serdes real=4 of 797 | C-PG-DIE-TIE-HDSERDES-VSS: split VSS grid, die must tie it (
+HEAD hd_spn real=1 of 194 | ECO reroute of the 430 occupied die clock spots (HEAD-FIX re
+HEAD hd_spn_end real=3 of 151 | DRC FAIL: 3 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2
+HEAD ot_s81_kp4_dchn real=28 of 1823 | DRC FAIL: 28 real markers (fresh drc_truth, SIGNED-DRC-SWEEP
+HEAD ot_s81hd_elemA_cv real=2 of 199 | DRC FAIL: 2 real markers (fresh drc_truth 12-11 17:15 PST, S
+HEAD ot_s81hd_lep_pair real=7 of 483 | DRC FAIL: 7 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2
