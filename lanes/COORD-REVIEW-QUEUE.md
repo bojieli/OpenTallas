@@ -107320,3 +107320,4 @@ intel3: ok
 - 2026-12-23 06:42 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798035567) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 06:42 PST HOST-DOWN epyc14 since 12-23 14:39 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 06:42 PST trend: intel3 scratch2 285502 MB.
+- 2026-12-23 06:42 PST STATE NOT-READY [KV-HGI-WIDE] ot-run oth-ubuntu-3014280-1798028005 on outgoing-giraffe: rc=1 after 9340 s, ended 14:42:36, log /srv/opentallas-scratch2/claude/KV-HGI-WIDE/gate/gate_cow3.log, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind/priv/tree_cl -- sg ubuntu -c bash /srv/opentallas-scratc | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-HGI-WIDE die=qwen_kvsys plan=87ff4c92fa88 seconds=2153.8 why=PRE-DIFF: 1 new findin
