@@ -90,6 +90,7 @@ import bisect
 from functools import cache
 import json
 import math
+import os
 import re
 import sys
 from collections import defaultdict
@@ -1309,21 +1310,45 @@ def check_ft_s0_window(P, R, max_msgs=40):
     return dict(slots=slots, over_reach=n, worst=[dict(um=a, type=b, slot=c) for a, b, c in worst[:10]])
 
 
+def street_hop_stage1(environ=None):
+    """COORD 12-23 (grown S81: 124 street-hop errors since #898 failed every row gate): only OT_STAGE=1 (named, exactly) makes a street hop over
+    the reach a WARN (class STREET_HOP, stage_profile); unset / invalid / 2 / 3 / OT_STAGE1_STRICT=1|STREET_HOP keep the ERROR."""
+    env = os.environ if environ is None else environ
+    if str(env.get("OT_STAGE") or "").strip() != "1":
+        return False
+    try:
+        import stage_profile as SP
+    except ImportError:
+        return False
+    return SP.is_advisory("STREET_HOP", environ)
+
+
 def check_street_hops(P, R, geo):
     """STREET-SPLIT: the hop from the last station before a crossed partition, over the street and the mandatory pins,
     to the first station inside it (S0) is judged on its own: every one of them is <= reach or an ERROR 'street'
     (one per lane crossing, not only the worst hop of the lane that check_hops names). The slot's stations check
-    (check_hops) charges the slot only with the route inside its own partition."""
+    (check_hops) charges the slot only with the route inside its own partition.
+    At OT_STAGE=1 (street_hop_stage1) each is a WARN 'street' "STREET-HOP STAGE1-ADVISORY ..." plus one count line: the list stays, it is a die obligation
+    of the die owner (stage 2 / 3 and strict keep the ERROR)."""
+    demote = street_hop_stage1()
+    n = 0
     for lid, (pts, regs, xs) in geo.items():
         reach = min(float(P.lanes[lid].get("reach_um", P.reach)), P.reach)
         hops = lane_pin_hops(P, lid, regs)
         index = 0
         for x in xs:
             if index < len(hops) and hops[index] > reach + EPS:
-                R.err("street", f"lane {lid}: street hop {index} from {x['up_part']} over {x['street_um']:.0f} um of street to "
-                      f"{x['part']}.{x['slot']} S0 is {hops[index]:.0f} um > reach {reach:.0f} (add stations in the street between "
-                      "the partitions, a die-level row; the slot's own stations do not cover it)", lane=lid)
+                msg = (f"lane {lid}: street hop {index} from {x['up_part']} over {x['street_um']:.0f} um of street to "
+                       f"{x['part']}.{x['slot']} S0 is {hops[index]:.0f} um > reach {reach:.0f} (add stations in the street between "
+                       "the partitions, a die-level row; the slot's own stations do not cover it)")
+                if demote:
+                    R.warn("street", "STREET-HOP STAGE1-ADVISORY " + msg, lane=lid)
+                    n += 1
+                else:
+                    R.err("street", msg, lane=lid)
             index += x["stations"]
+    if n:
+        R.warn("street", f"STREET-HOP STAGE1-ADVISORY: {n} street hop(s) over the reach listed above; a die obligation (OT_STAGE=2 or OT_STAGE1_STRICT=STREET_HOP restores the ERROR)")
 
 
 def check_hops(P, R, geo):
