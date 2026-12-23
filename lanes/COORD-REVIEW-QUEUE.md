@@ -100474,3 +100474,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:49 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 20:50 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-22 20:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
