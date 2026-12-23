@@ -99789,3 +99789,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 17:34 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 17:34 PST WAITER w8 EVENT 01:34:49Z
   DEATH M-T3: M-T3 chain=3 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=39
+- 2026-12-22 17:35 PST URGENT: epyc8 scratch2 below 40 GB free
