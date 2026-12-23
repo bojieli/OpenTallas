@@ -5633,3 +5633,11 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 35.3 h: no stage log, cpu idle 0.0 cores, job 35.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 34.6 h: no stage log, cpu idle 0.0 cores, job 34.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 35.3 h: no stage log, cpu idle 0.0 cores, job 35.3 h (hung)
+- 2026-12-23 06:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-23 06:52 PST: 232 running jobs, PROGRESSING 212, PLATEAU 0, SLOW 13, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel3 kv3_pv_v3ne s2close.queue stage 45.4 h job 45.4 h: no new meaningful log line for 12.7 h; last: STAGE2-QUEUE 2026-12-23T03:46:07Z dp_kv3_pv_v3ne stage2_close exit 1
+  NO-PROGRESS epyc14 dsdv_slice_iq_C__t1 stage1 stage 9.5 h job 10.0 h: no new meaningful log line for 8.4 h; last: - stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t3 grt stage 7.6 h job 7.6 h: no new meaningful log line for 6.9 h; last: [INFO GRT-0102] Start extra iteration 1/3
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 83.5 h: no stage log, cpu idle 0.0 cores, job 83.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 36.3 h: no stage log, cpu idle 0.0 cores, job 36.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 35.6 h: no stage log, cpu idle 0.0 cores, job 35.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 36.3 h: no stage log, cpu idle 0.0 cores, job 36.3 h (hung)
