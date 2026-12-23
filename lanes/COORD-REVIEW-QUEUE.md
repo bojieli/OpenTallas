@@ -109391,3 +109391,4 @@ intel3: ok
 - 2026-12-23 09:30 PST DIED [TRUTH-RECHECK] ot-run otrun-tolerant-swine-1100265 on tolerant-swine: rc=78 after 3 s, ended 09:30:02, log none, cmd: --mem 16 --threads 1 --disk 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pj/sle_cland_w457_s_s9-30dbd2e88292 -- d | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pindump.py
 - 2026-12-23 09:30 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:30:01Z.
 - 2026-12-23 09:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 339 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
+- 2026-12-23 09:30 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 81 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
