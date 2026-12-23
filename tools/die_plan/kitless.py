@@ -476,9 +476,18 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
             shutil.copyfile(f, out / name)
             src[name] = str(f) + (" (POST-ROUTE SDC: routing-only ECO on this db, not a from-scratch rebuild)" if postroute else "")
             if postroute:
+                # RING-TAGS (TOOLFIX 12-23, COORD): the STA-written SDC has no '# OT_FWD_RING_INPUTS' comment lines, so sign-off timed every forwarded ring
+                # input against vclk (forwarded_excluded 8 instead of 16399).  The set is derived from the SDC's own clock definitions (ring_tags.py);
+                # comment lines only, the SDC's semantics are unchanged.
+                import ring_tags
+                added = ring_tags.tag_lines((out / name).read_text(errors="replace"))
+                if added:
+                    with open(out / name, "a") as fh:
+                        fh.write(("" if (out / name).read_text(errors="replace").endswith("\n") else "\n") + "\n".join(added) + "\n")
                 (out / "POSTROUTE_SDC.json").write_text(json.dumps({"constraint.sdc": str(f),
                     "warning": "post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc: valid for a routing-only "
-                               "ECO re-check of this exact odb, never for a from-scratch rebuild"}, indent=1) + "\n")
+                               "ECO re-check of this exact odb, never for a from-scratch rebuild",
+                    "ring_tags_appended": added}, indent=1) + "\n")
     # the die M9 reservation of a kit that routes M9 (stack13 config): taken from ONE donor dir that carries pdn.tcl with the STACK13 block, stack13_kit.json
     # and plan_pins.json; nothing is derived, so a kit with no such donor carries none and signoff's m9_reservation check keeps failing it
     if (no_sdc if stack13_cfg is None else stack13_cfg):
