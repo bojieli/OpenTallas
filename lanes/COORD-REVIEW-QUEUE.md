@@ -99986,3 +99986,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:21 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 18:21 PST URGENT FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 6 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-22 18:22 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 18:22 PST URGENT: epyc8 scratch2 below 40 GB free
