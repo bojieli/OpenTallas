@@ -1136,3 +1136,9 @@
   3. cand_t3 built: /tmp/b5t/cand/cand_t3.plan.json on epyc10, sha 37fd6f86fba56a0ac03ce57b4dc6d588aeaf82452b90dc844cfde090219c0131; B5sz with only hard_cores and clock.taps of T3q's plan_m11_t6 row copied in. t2: cand_t2 sha b8a9e542fcaa5e4c5fe90d09eb179c3877bf9a3425c4daff80eeae764f540bc1 (hard_cores only); t4: cand_t4 sha 4622d16797fd525574b699dda8dff06dc2ce950268974446109cb701b5655065 (hard_cores, taps, tap_um). G0 note: my first G0 runs (rt ff5b98021f43) had no repo root, so many core LEF/pins files were 'not found': counts (402 errors for B5sz and both candidates) are NOT a valid comparison. Rerunning sequentially from the src408 tree with OT_REPO_ROOT for B5sz, t2, t4, t3 (about 35 min), then per-class diff, then growth_tap_check.
   4. arm_t3_x5 / arm_t4_x5 (relay re-planned) continue. arm_t5_ug ended (pid 3753025): the live row is already carried by T5p.
   5. T7b (epyc8, ot-run 466178, row identical to live): 5_1_grt extra iteration 2/10, still computing (100% CPU, 57.9 GB, CPU time advancing), no new overflow line since iteration 1 = 557,441 (log 17:24Z). Next check 20:30Z. No detailed-route violation count exists yet for any of my kits.
+- 2026-12-23 11:31 PST WAITER w8 EVENT 19:31:55Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=8 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=9 fails=0

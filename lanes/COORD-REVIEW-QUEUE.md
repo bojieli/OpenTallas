@@ -110807,3 +110807,4 @@ intel3: ok
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=9 fails=0
 - 2026-12-23 11:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 94.421494567 s (samples 94.421494567,72.784844912,105.845554666, io PSI avg10/avg60 22.48 20.10) at 19:27Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-23 11:32 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
