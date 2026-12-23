@@ -1274,7 +1274,16 @@ def retime(tree, stages, cyc, A, log):
     return D, n0, edges
 
 
-def seat_clock_bays(tree, placer_factory, log, max_um=60):
+CLOCK_BAY_REACH_UM = 60.0
+
+
+def clock_reach(a):
+    """--clock-bay-reach (default 60 um): how far from a stage's flops its clock-cell bay may be"""
+    v = getattr(a, "clock_bay_reach", None)
+    return CLOCK_BAY_REACH_UM if v is None else float(v)
+
+
+def seat_clock_bays(tree, placer_factory, log, max_um=CLOCK_BAY_REACH_UM):
     """--seat-clock-bays: every stage of >= BUF_MIN_FLOPS flops on a bay map gets one more free bay (clock buffer + inverters) near the
     centre of its flops; flop sites and every other stage's sites are kept and held first.  Fails when one has no bay within 60 um."""
     pl = placer_factory()
@@ -1360,7 +1369,7 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
         s = dict(id=n.id, region=x, parent=n.parent, root=n.root,
                  module="ot_dp_landing_root" if n.root else "ot_dp_landing_origin", settle=settle if n.root else None,
                  pad=n.pad, edge_fall=bool(n.fall) and not n.root, flops=n.flops, rect_um=n.rect,
-                 flop_rects_um=n.sites["flops"], bay_type=n.sites["bay_type"], clock_bay_um=n.sites.get("clock_bay"),
+                 flop_rects_um=n.sites["flops"], bay_type=n.sites["bay_type"],
                  node_cell=tap[4], node_xy_um=[tap[0], tap[1]], clock_port=f"t_st_{n.id}__clk",
                  clock_from="die clock rebuild: new tap", clock_pin_xy_um=n.rect[:2],
                  start_port_in=None if n.root else start_pid(n.parent, x),
@@ -1370,6 +1379,8 @@ def manifest(tree, stages, D, cyc, settle=SETTLE):
                                    **({"wavefront": True, "net": tree.reset_nets[n.reset[0], n.reset[1]]}
                                       if tree.reset_nets else {})),
                  reset_port="wrst_" + re.sub(r"\W", "_", f"{n.reset[0]}__{n.reset[1]}"))
+        if n.sites.get("clock_bay"):                 # only a real-model stage on a bay map has one: a legacy manifest stays byte-identical
+            s["clock_bay_um"] = n.sites["clock_bay"]
         if n.rrel:
             s["reset_relays"] = n.rrel
         if n.root:
@@ -1733,7 +1744,7 @@ def run(a):
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
     if keep and getattr(a, "seat_clock_bays", False):
-        seat_clock_bays(tree, placer, log, float(getattr(a, "clock_bay_reach", None) or 60.0))
+        seat_clock_bays(tree, placer, log, clock_reach(a))
     # reset feeds on the final sites
     pl = placer()
     for x in tree.order():

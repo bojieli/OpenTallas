@@ -116,3 +116,25 @@ def test_clock_bay_is_searched_around_the_flop_bays_not_the_target():
     assert placer(bays).place((125.0, 0.0), 3) is None           # target 125 um is 45 um from that bay, the flops' centroid is not
     bays.xs = [100000, 102000, 104000, 150000]                   # 48 um from the centroid: found
     assert placer(bays).place((125.0, 0.0), 3).clock is not None
+
+
+def test_default_clock_bay_reach_is_60_um():
+    import argparse
+    assert R.clock_reach(argparse.Namespace()) == 60.0 and R.clock_reach(argparse.Namespace(clock_bay_reach=None)) == 60.0
+    assert R.clock_reach(argparse.Namespace(clock_bay_reach=90)) == 90.0
+    tree = fake_tree([(3, "T")])
+    far = Bays(n=0)
+    far.xs = [100000 + 100000]                                   # one free bay 100 um away: the default reach refuses it
+    with pytest.raises(R.ResolveError, match="within 60 um"):
+        R.seat_clock_bays(tree, lambda: placer(far), [])
+
+
+def test_a_seated_clock_bay_is_held_against_the_next_stage():
+    tree = fake_tree([(3, "T"), (3, "T")])
+    for n in tree.N.values():                                    # both stages at the same spot: they compete for one extra bay
+        n.rect = [100.0, 0.0, 101.62, 0.27]
+    bays = Bays(n=0)
+    bays.xs = [150000]                                           # one free bay for two stages
+    with pytest.raises(R.ResolveError, match="1 stages"):
+        R.seat_clock_bays(tree, lambda: placer(bays), [])
+    assert sum(1 for n in tree.N.values() if n.sites["clock_bay"]) == 1
