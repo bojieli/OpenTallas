@@ -127,16 +127,27 @@ def ceil_peak(declared_gb, p90_gb=None):
     return max(float(declared_gb), float(p90_gb or 0.0))
 
 
-def ramp_charge(units, p90_of, young=()):
-    """FLEET-FIX 12-19 (R1, R4): GB the running jobs of EVERY class (die / plan included) are still going to take on top of MemAvailable.
-    units: [(unit, declared_gb, cls, rss_now_gb)] of the live scopes; young: [(unit, declared_gb, cls)] admitted, no scope yet (charged in full).
-    charge(u) = max(0, ceil_peak(u) - rss_now(u)): it ends when the RSS reaches ceil_peak or the unit exits, never on a timer.
-    p90_of(cls) -> GB or None.  Returns (total_gb, [(unit, declared, ceil_peak, rss_now, charge)])"""
+RAMP_BOUND_S = 900     # FLEET-FIX 12-23: a running unit's growth charge ends this long after it started (PEAK_RAMP_S)
+
+
+def ramp_charge(units, p90_of, young=(), ramp_s=RAMP_BOUND_S):
+    """FLEET-FIX 12-19 (R1, R4), 12-23 liveness fix: GB the running jobs of EVERY class (die / plan included) are still going to take on top of MemAvailable.
+    units: [(unit, declared_gb, cls, rss_now_gb[, age_s])] of the live scopes; young: [(unit, declared_gb, cls)] admitted, no scope yet (charged in full,
+    the caller bounds them by the age of the admission).  age_s = seconds since the unit started; None / missing = unknown (old behaviour: no time bound).
+    charge(u) = max(0, ceil_peak(u) - rss_now(u)) while age_s < ramp_s, else 0 (ceil_peak = max(declared, class p90): a request below the measured
+    class peak is NOT trusted: 33 stage2 jobs at 10 GB must still be refused, test T2Ramp).
+    Bounds: (1) the charge shrinks with the present use, (2) it ends ramp_s after the start whatever the RSS does (epyc14 12-20/21: units whose RSS plateaued below the peak kept the charge for 256-514 min and held stage-1 units with 513-713 GB
+    available), and it drops at once when the unit ends (it is no longer a live scope).
+    p90_of(cls) -> GB or None.  Returns (total_gb, [(unit, declared, cap, rss_now, charge)])"""
     rows, total = [], 0.0
-    for u, dec, cls, rss in units:
-        cp = ceil_peak(dec, p90_of(cls))
-        c = max(0.0, cp - float(rss))
-        rows.append((u, float(dec), cp, float(rss), c))
+    for row in units:
+        u, dec, cls, rss = row[:4]
+        age = row[4] if len(row) > 4 else None
+        cap = ceil_peak(dec, p90_of(cls))
+        c = max(0.0, cap - float(rss))
+        if age is not None and ramp_s and float(age) >= float(ramp_s):
+            c = 0.0
+        rows.append((u, float(dec), cap, float(rss), c))
         total += c
     for u, dec, cls in young:
         cp = ceil_peak(dec, p90_of(cls))
