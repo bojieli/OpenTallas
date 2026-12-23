@@ -1,0 +1,1 @@
+{"grids": [[0, 570, 0, 570], [1995, 570, 1995, 570], [997, 570, 997, 570]], "markers": [1613, 5931, 1839], "verdicts": {"first seen in pass 1: ARTEFACT": 1613, "first seen in pass 2: ARTEFACT": 5931, "first seen in pass 3: ARTEFACT": 1839}, "anomaly": 0, "same_metal": true, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
