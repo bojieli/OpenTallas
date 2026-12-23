@@ -17,7 +17,7 @@ ot-delete then judges only real processes.  It never releases a paths.d line or 
 that the arm is dead; ot-delete still refuses a path a running process uses.
 List lines: an absolute path, optionally TAB reason; '#' comments.  The hub writes paths.d/wave.txt (fleet_live_sync.py, every 2 min); a lane that needs a
 shared input held across hosts adds its own file there (and removes it when done).  At most MAX_PATHS paths; only /srv/opentallas-scratch*/claude/<lane>/... paths."""
-import glob, json, os, re, resource, sys, time
+import glob, json, os, re, resource, subprocess, sys, time
 
 STATE = os.path.expanduser("~/.local/state/ot-input-holder")
 MAX_PATHS = 4000
@@ -245,6 +245,31 @@ def build(cfg):
     return out
 
 
+def check(state=None, max_age=300.0, now=None, restart=False, runner=None):
+    """FLEET-FIX 12-23 dead-man: (ok, message).  The holder is alive when status.json is younger than max_age seconds AND its pid is a live process.
+    epyc7 ran 6 days with no holder (service stopped 12-17 02:06Z, a stray status writer until 12-23 07:01Z) and intel2's has been dead since 12-16
+    without anyone seeing it.  restart=True runs `systemctl --user start ot-input-holder.service` (the original start; idempotent) when it is dead."""
+    state = state or STATE
+    now = time.time() if now is None else now
+    try:
+        st = json.load(open(os.path.join(state, "status.json")))
+        age, pid = now - float(st["t"]), int(st["pid"])
+    except (OSError, ValueError, KeyError) as e:
+        age, pid, st = None, None, None
+        why = "no readable status.json (%s)" % e
+    else:
+        alive = os.path.exists("/proc/%d" % pid)
+        if alive and age <= max_age:
+            return True, "holder alive pid %d, status %.0f s old, %d held / %d absent" % (pid, age, len(st.get("held", [])), len(st.get("absent", [])))
+        why = "pid %d %s, status %.0f s old (max %.0f)" % (pid, "alive" if alive else "DEAD", age, max_age)
+    msg = "HOLDER-DEAD %s: %s" % (os.uname()[1], why)
+    if restart:
+        runner = runner or (lambda c: subprocess.run(c, check=False).returncode)
+        rc = runner(["systemctl", "--user", "start", "ot-input-holder.service"])
+        msg += "; restart rc=%s" % rc
+    return False, msg
+
+
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     if not a or a[0] in ("-h", "--help"):
@@ -260,6 +285,16 @@ def main(argv=None):
         except OSError as e:
             print("no status: %s" % e); return 1
         return 0
+    if a[0] == "check":     # dead-man: exit 1 + HOLDER-DEAD line when the holder is not running; --restart starts the systemd unit; for a timer / cron
+        ok, msg = check(max_age=float(a[a.index("--max-age") + 1]) if "--max-age" in a else 300.0, restart="--restart" in a)
+        print(msg)
+        if not ok:
+            try:
+                with open(os.path.join(STATE, "deadman.log"), "a") as fh:
+                    fh.write("%s %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S%z"), msg))
+            except OSError:
+                pass
+        return 0 if ok else 1
     if a[0] == "hold":
         d = a[a.index("--dir") + 1] if "--dir" in a else os.path.join(STATE, "paths.d")
         period = float(a[a.index("--period") + 1]) if "--period" in a else 30
