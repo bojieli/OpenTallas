@@ -121,3 +121,28 @@ class NewDirOnScratch3(unittest.TestCase):
 
     def test_no_existing_ancestor_falls_back_to_the_best_root_as_before(self):
         self.assertEqual(drain({None: (FULL2, None)}, S3 + "/claude/L/newjob"), {})          # best permitted root = scratch3's 184 GB (own=100 in the fake)
+
+    def test_an_ancestor_probe_that_errors_is_not_taken_as_the_dirs_disk(self):
+        calls = []
+
+        def probe(host, d):
+            calls.append(d)
+            if d == S3 + "/claude/L":
+                return host, {"error": "ssh failed", "scratch_disk_gb": 999}        # a failed probe row must never admit
+            if d is None:
+                return host, {"disk_gb": 14, "scratch_disk_gb": 14}
+            return host, None
+        with mock.patch.object(HD, "load_caps", return_value={"epyc14": 90}), mock.patch.object(m, "probe", probe), mock.patch.object(m, "dir_aware", return_value=True):
+            dr = m.drain_state(["epyc14"], S3 + "/claude/L/new")[1]
+        self.assertEqual(dr, {"epyc14": (14, 90)})                                    # fell on to the best root, not the 999 of the errored row
+
+    def test_the_walk_stops_at_srv_and_never_probes_it(self):
+        seen = []
+
+        def probe(host, d):
+            seen.append(d)
+            return host, ({"disk_gb": 14, "scratch_disk_gb": 14} if d is None else None)
+        with mock.patch.object(HD, "load_caps", return_value={"epyc14": 90}), mock.patch.object(m, "probe", probe), mock.patch.object(m, "dir_aware", return_value=True):
+            m.drain_state(["epyc14"], "/srv/opentallas-scratch3/claude/L/new")
+        self.assertNotIn("/srv", seen)
+        self.assertNotIn("/", seen)
