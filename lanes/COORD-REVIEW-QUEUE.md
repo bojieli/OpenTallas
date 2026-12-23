@@ -102047,3 +102047,6 @@ intel3: ot-disk-autoprune.service
   rs_w__t1 x1000 y2500: 25,464; 68%; 10%; 6.5% -> mixed, leaning channel   x600 y2500: 17,634; 56%; 25%; 14% (channel); x700 y2200: 17,575; 40%; 15%; 26%
   Reading: t1 and t7 are piles (placement means: looser region and a placement row, like t6). t3 is a channel like t2 (crossing means: other y, layers, fewer bits). t5 and rs_w__t1 are mixed: tile x600 y2500 is a channel in all of t3/t7/rs_w__t1 (thx 17-25%), so the same die column may be the common channel. This is placement-bbox, not routed congestion; it says what kind of strip it is, not whether it overflows. Post-CTS/GRT on these arms would settle it.
   Dies: t1/t3 1512x2980, t5/t7/rs_w__t1 1512x2946 um. t4 has no database. Method: tiles.tcl run read-only on the build hosts with output to stdout (nothing written). For epyc8's t7 and rs_w__t1 I streamed the odb through a pipe to epyc7 and ran there (no run on epyc8, no disk used on epyc7).
+- 2026-12-22 23:20 PST WAITER w8 EVENT 07:20:38Z
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=1

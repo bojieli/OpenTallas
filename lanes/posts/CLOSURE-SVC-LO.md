@@ -704,3 +704,6 @@
   < M-T3s chain=1 stage= grt=0 fails=0
   ---
   > M-T3s chain=4 stage=src_manifest grt=0 fails=0
+- 2026-12-22 23:20 PST WAITER w8 EVENT 07:20:38Z
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=0 fails=0 procs=0 cpu=0 files20=0
+  DEATH M-W1: M-W1 chain=4 stage=geom 2026-12- grt=0 fails=0 procs=0 cpu=0 files20=1
