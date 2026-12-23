@@ -88,3 +88,24 @@ def test_unknown_current_when_the_die_has_no_ports_file(tmp_path, capsys):
     f, so, ports = _setup(tmp_path)
     assert D.main(["stale", "--file", str(f), "--slot-outlines", str(so)]) == 0
     assert "UNKNOWN-CURRENT=1" in capsys.readouterr().out
+
+
+def test_the_row_the_tool_writes_ends_with_the_plan_sha_of_its_inputs(tmp_path, capsys):
+    import test_die_fit_row as T
+    Y = "8" * 64
+    sub = tmp_path
+    ports = {"a": {"pins": {"p[0]": T.pp()}, "errors": []}}
+    (sub / "ports.json").write_text(json.dumps(ports))
+    (sub / "pins.json").write_text(json.dumps({"sha": Y, "pins": {"p[0]": ["M5", 0.0, 0.0]}, "bbox": [0, 0, 10, 5], "error": None}))
+    (sub / "tally.tsv").write_text(T.tally_text(("KV", "a", "yes", "no", "7" * 64)))
+    (sub / "cand.tsv").write_text(T.cand_text(("KV", "a", Y)))
+    (sub / "slots.tsv").write_text("KV\ta\t10.0\t5.0\tp\n")
+    fit = sub / "DIE-FIT.tsv"
+    fit.write_text(D.HEADER + "\n")
+    args = ["KV", "a", Y, "--ports", str(sub / "ports.json"), "--pins", str(sub / "pins.json"), "--tally", str(sub / "tally.tsv"),
+            "--slot-outlines", str(sub / "slots.tsv"), "--candidates", str(sub / "cand.tsv"), "--file", str(fit)]
+    assert D.main(args + ["--write"]) == 0
+    last = fit.read_text().strip().split("\n")[-1]
+    assert D.verdict_of(last) == "FITS" and D.row_plan(last) == D.plan_sha(ports["a"], (10.0, 5.0))
+    # the slot outline moves: the same row is STALE against the new plan
+    assert D.stale_state(last, D.plan_sha(ports["a"], (10.0, 6.0))) == "STALE"
