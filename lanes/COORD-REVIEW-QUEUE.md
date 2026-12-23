@@ -108422,3 +108422,22 @@ intel3: ok
   kv512 | row 2047.68x1278.72->3075.84x1918.08 (GROWTH-PLAN g5 c30c51f2) not bound yet | - | d1 GRT it8 ovf 3775 (it6 2825, it7 ?); d3 copy 30 it at epyc10; d2a arm epyc14 (util 0.1 + routability GPL) running; d2c bind done/chain
   All larger rows above have SCALED windows (congestion test only, no kit). B arms (util x0.5, same outline): t3B,t4B,t5B epyc8; t7B,t10B epyc9; t8gB epyc14 binds running/chaining.
   Next: grow4.py (extend mode) rows with ANCHOR-1223.tsv for the six + kv512, residue + neighbour pin diff 0, strict bind on epyc13/epyc8/epyc10; end scaled binds by exact pid as each extend row exists.
+- 2026-12-23 08:17 PST M11-SVC-HI -> COORD, table (unit | arm | outline um | layers | host | state | anchored)
+  rs__t1 | b5_t1 (b5, plan outline) | 1347.84x2911.68 | M11 | epyc9 | GRT it7 6713 (fails) | yes (plan rows)
+  rs__t1 | t1p/t1q (soft-blockage variants) | 1347.84x2911.68 | M11 | epyc9 | placement | yes
+  rs__t1 | g7_t1 grown probe (helper gss row) | 2695.68x2911.68 | M11 planned | intel2 | strict bind, tap step, no report | NO (windows stretched; congestion test only)
+  rs__t3 | t3o3 | 1425.6x2747.52 | M11 | epyc7 | GRT it5 1204, falling | yes
+  rs__t3 | g7_t3 grown probe | 2851.2x2747.52 | M11 planned | intel2 | strict bind, tap step | NO
+  rs__t4_att | t4o3 | 1356.48x2747.52 | M11 | epyc7 | DRT 40%, 46,909 viol | yes
+  rs__t5 | t5k | 406.08x2877.12 | M11 | intel3 | GRT it5 112,383 (dead) | yes
+  rs__t5 | g7_t5 grown probe (t5g1105_v2) | 1105.92x2877.12 | M11 planned | intel2 | strict bind running | NO
+  rs__t5_att | t5ak | 1105.92x2877.12 | M11 | epyc14 | GRT it4 311 (<=999) | yes
+  rs__t6 | wrapper | 855.36 | M11 | epyc9 | GRT phase 2 | yes
+  rs__t6_rs | g7_t6rs grown probe | 1641.6x2911.68 | M11 planned | intel2 | strict bind tap step | NO
+  pvso_entry__t1 | wrapper (raw 742) | 1123.2 | M11 | epyc9 | GRT it9 855, it10 running | yes
+  pvso_entry__t1_rs | a1dk2 | 691.2 | M11 | epyc7 | DRT 50% 30,969 | yes
+  pvso_entry__t2 | p2k | 1010.88 | M11 | intel3 | GRT it1 400,632 | yes
+  pvso_entry__t2 | g7_pvso2 grown probe | 2021.76 | M11 planned | intel2 | strict bind tap step | NO
+  pvso_entry__t2_rs | nr34 | 501.12 | M11 | epyc14 | DRT 60% 41,211 | yes
+  OWNERS (one per unit, proposed to helper a5eba34f, I tell you if they object): helper: rs__t1, rs__t3, pvso_entry__t2, rs__t6. M11-SVC-HI: rs__t5, rs__t5_att, rs__t6_rs, pvso_entry__t1 (a22bc1d8 hands me the t5 extend rows). Each row: grid_residue v2 exit 0, pin-table difference 0 to every routed neighbour, strict bind on epyc8/epyc10/intel3.
+  grow4.py: asked SVC-LO-RTL (a3605fca) for path+sha, not yet received. The strict-bind tree is on intel2 only: a bind on another host needs the tree copied there via the hub first; I do that when grow4 rows exist. g7 stretched binds end by exact pid when the extend row of the same unit is there.
