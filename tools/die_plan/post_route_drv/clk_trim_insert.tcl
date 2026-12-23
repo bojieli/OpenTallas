@@ -99,6 +99,8 @@ namespace eval ::s2 {
     set n_wire 0; set n_net 0
     set rowset [dict create]; set ry0 [lindex [lindex $rows 0] 0]
     foreach rw $rows { dict set rowset [lindex $rw 0] 1; if {[lindex $rw 0] < $ry0} { set ry0 [lindex $rw 0] } }
+    # the walk below visits ry0 + k*rowh only: a row off that lattice would silently get no keepout (the old all-rows scan blocked it), so refuse
+    foreach rw $rows { set ry [lindex $rw 0]; if {($ry - $ry0) % $rowh != 0} { error "keepout_build: row at y=$ry is off the lattice ry0 $ry0 + k*rowh $rowh (irregular row pitch); the row walk would leave it without keepout" } }
     foreach net [$blk getNets] {
       set nn [$net getName]
       if {[string match clktrim_* $nn]} continue
