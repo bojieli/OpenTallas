@@ -8561,3 +8561,11 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798038008	/srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_stm_v2__cl9beb65e6/in	?	in	route_binding.61b86d4dadc04f7b.router	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-MARKS-SLW
 1798038008	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N/hd_lep0N_1222073708_G/gen	HEAD	hd_lep0N_1222073708_G	5_2_route	DRT	iteration-3 violations 3799 (> 1500)	epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N/hd_lep0N_1222073708_G/gen/hd_lep0N/smell_review/5_2_route-1223-0700PST (rendering)	HEAD-WEST
 1798038008	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pkg_cf/pws	?	pws	pws	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1798038905	/srv/opentallas-scratch2/claude/QC-MARKS-SLW/slw_stm_v2__cl9beb65e6/rbp	?	rbp	route_binding.61b86d4dadc04f7b.router	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-MARKS-SLW
+1798038905	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pws_pv38o2	?	pws_pv38o2	pws	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1798038905	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pv38_so/pws38r	?	pws38r	pws	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-MARKS-SLE
+1798038905	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/1d09c5f62d59	?	1d09c5f62d59	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
+1798038905	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/85583f4ccb19	?	85583f4ccb19	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
+1798038905	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/bac42d695ed4	?	bac42d695ed4	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
+1798038905	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/38f6db11ff4c	?	38f6db11ff4c	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	COORD
+1798038905	/srv/opentallas-scratch3/claude/M11-SVC-HI/m11arm/t5k/gen	?	t5k	5_1_grt	SILENT	log silent 1.1 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch3/claude/M11-SVC-HI/m11arm/t5k/gen/svc_hi_dsdv_svc_rs__t5/DO_NOT_COUNT	M11-SVC-HI
