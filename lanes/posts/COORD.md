@@ -10532,3 +10532,4 @@
 - 2026-12-23 08:23 PST FLEET watch: intel3 MemAvailable 4.2% (line 10%, level 2). Top 3 by memory: 78 GB /prd-s2eco-dp_kv3_pv_v3ne-2877878 paused=false oth-ubuntu-3272728-1797859782;62 GB /otc-1720986-12697 paused=false oth-ubuntu-1719454-1798018303;51 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3235311 paused=false oth-ubuntu-3234714-1798012505; No action by me.
 - 2026-12-23 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 216G; epyc14 97% 244G; epyc9 98% 162G; epyc10 97% 224G; epyc7 95% 375G; intel3 94% 210G;
 - 2026-12-23 08:30 PST FLEET epyc8 disk 08:30 PST: 98% used, 201 GB free (posted on change only: bucket or >=15 GB step; last 233 GB)
+- 2026-12-23 08:32 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
