@@ -100375,3 +100375,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:13 PST DONE 20:13 hourly: 643 any / 498 current (+1 / +0 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-22 20:13 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:14 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:14 PST FLEET ALERT epyc8 scratch2 free 4 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
