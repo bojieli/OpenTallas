@@ -58,3 +58,16 @@ def test_finish_plan_context_applies_the_split_and_says_so(monkeypatch):
     out = KL.finish_plan_context(o, "plan.json", "u", None, SDC)
     assert out["forwarded_clock_split"] == ["fclk_out_ad_o", "fclk_out_au_o"]
     assert not clash(out)
+
+
+def test_the_record_path_with_a_positive_out_min_passes_the_sdc_text_too(monkeypatch):
+    """PR-REVIEW-4 on #979: the first finish_plan_context call (record with a plan hold) must pass the SDC text as well"""
+    from test_kitless_seam_1223 import rec
+    r = rec(-90.0, 50.0)
+    r["corners"]["tt"]["outputs"] = list(r["corners"]["tt"].get("outputs") or []) + ["fclk_out_ad_o"]
+    r["corners"]["tt"]["clock_ports"] = list(r["corners"]["tt"]["clock_ports"]) + ["fclk_out_ad_o"]
+    monkeypatch.setattr(KL, "plan_in_min", lambda plan, unit: (-90.0, "stub"))
+    monkeypatch.setattr(KL, "plan_seam", lambda plan, unit: None)
+    monkeypatch.setattr(KL, "plan_kit_context", lambda plan, unit: {"forwarded_clock_outputs": ["fclk_out_ad_o"], "kit_context_source": "stub", "_plan_hold": {"hold_out_min_ps": 0.0, "seam_hold_ps": 90.0, "tap_window_ps": 50.0}})
+    c = KL.synth_sdc_lint(r, sdc_text=SDC, plan="p.json", unit="u")
+    assert c["forwarded_clock_split"] == ["fclk_out_ad_o"] and "fclk_out_ad_o" not in c["outputs"] + c["clock_ports"]
