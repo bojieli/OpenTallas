@@ -109392,3 +109392,4 @@ intel3: ok
 - 2026-12-23 09:30 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (23 GB) at 2026-12-23T17:30:01Z.
 - 2026-12-23 09:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 339 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
 - 2026-12-23 09:30 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 81 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 09:30 PST trend: epyc10 scratch2 93347 MB (floor 50 GB), epyc14 scratch2 165422 MB (floor 150 GB). ALARM epyc10 fell 106 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-23.tsv;
