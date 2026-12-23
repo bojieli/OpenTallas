@@ -100051,3 +100051,4 @@ intel3: ot-disk-autoprune.service
   < M-T2b chain=4 stage=grt 2026-12-2 grt=0 fails=0
   ---
   > M-T2b chain=4 stage=grt 2026-12-2 grt=6 fails=0
+- 2026-12-22 18:44 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
