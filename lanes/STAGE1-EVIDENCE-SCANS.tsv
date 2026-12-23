@@ -1,4 +1,4 @@
-# 2026-12-23 14:17 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 14:20 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -443,7 +443,7 @@ HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	0	1
 HEAD	hd_ctl_e	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	0	4466	4468	485	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_ctl_n	00c6f465f52b0e6bd0d649064012515a2324533c6e8d892b8cb5b25f1dfee102	0	88582	88595	2649	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	0	98752	98898	2414	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-HEAD	hd_host_n	e028b95da2a8752673f8004bf5bb0d76288f82d527ab9dd3f10a6131fb0f5208	0	33649	33657	2061	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+HEAD	hd_host_n	0bde47c08347c41a55a38ac8919332f6dd8b2ce475461d6cb9e0fa7522294b6a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_lep0N	566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	0	299906	300904	7375	-	-	37	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 HEAD	hd_lep0N_w	327cae364328569b35f06902bf08d261947c49cb754ac3f8cea8f644602ddeb2	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
