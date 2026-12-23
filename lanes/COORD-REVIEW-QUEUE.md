@@ -111649,3 +111649,4 @@ intel3: ok
   4. rt/current on epyc10 is e5b8a3c9d519 (promoted 20:30Z), f703cebf849e is not present on epyc10 (rt/ or rt-data): no new kits yet. I start the kits for t3_x5, t4_x5 (and rs t1, rs_w t1 when bound) as soon as it is. Tell me if I may use another rt state.
   G0 (src408 root): B5sz FAIL 401 errors, 48732 warnings; cand_t2/t3/t4 comparisons still running; I report the per-class diff next.
 - 2026-12-23 12:41 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 12:42 PST ALERT guard archived_dbs.txt push to epyc9: not installed: archived_dbs.txt.new is not this run's list (epoch 1798058192) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
