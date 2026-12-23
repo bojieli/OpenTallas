@@ -3834,12 +3834,28 @@ def stream_wanted(u, free_bytes):
     return free_bytes < float(u.get('odb_size') or 0) + STREAM_MARGIN_GB * 1e9
 
 
+LIB_ZST = os.environ.get('OT_EXPORT_LIB_ZST', '1') != '0'      # COORD 12-23 (archive nearly full): NEW exports keep a view .lib as .lib.zst (OT_EXPORT_LIB_ZST=0 = the old plain write)
+
+
+def is_lib_name(n):
+    return LIB_ZST and os.path.basename(n).endswith('.lib') and not n.endswith('.lib.zst')
+
+
 def agi_sha_check(directory, shas, names):
-    """sha256 of `names` inside AGIdock `directory` against the hub's `shas` -> '' | error text.  Files without a hub sha (the live kit binding files) only have to exist."""
+    """sha256 of `names` inside AGIdock `directory` against the hub's `shas` -> '' | error text.  Files without a hub sha (the live kit binding files) only have to exist.
+    A .lib that is stored as <name>.zst is hashed through `zstd -dc`: the sha stays that of the PLAIN file (the hub's, the MANIFEST's)."""
     names = list(names)
     if not names:
         return 'nothing to check'
-    r = subprocess.run(AGI + ['cd %s && sha256sum -- %s' % (shlex.quote(directory), ' '.join(shlex.quote(n) for n in names))], capture_output=True, text=True, timeout=6 * 3600)
+    parts = []
+    for n in names:
+        q = shlex.quote(n)
+        if is_lib_name(n):
+            parts.append('if [ -e %s ]; then sha256sum -- %s; elif [ -e %s ]; then printf "%%s  %%s\\n" "$(zstd -dc -- %s | sha256sum | cut -d" " -f1)" %s; fi'
+                         % (q, q, shlex.quote(n + '.zst'), shlex.quote(n + '.zst'), q))
+        else:
+            parts.append('sha256sum -- %s' % q)
+    r = subprocess.run(AGI + ['cd %s && { %s; }' % (shlex.quote(directory), '; '.join(parts))], capture_output=True, text=True, timeout=6 * 3600)
     if r.returncode:
         return 'archive sha256sum rc %d %s' % (r.returncode, r.stderr[-200:])
     got = {}
@@ -3848,6 +3864,23 @@ def agi_sha_check(directory, shas, names):
         got[n] = h
     bad = [n for n in names if n not in got or (shas.get(n) and got[n] != shas[n])]
     return ('sha mismatch or missing on AGIdock: %s' % bad[:5]) if bad else ''
+
+
+def agi_zst_libs(part, final, shas, names):
+    """AFTER every file of `part` (a <unit>.partial) passed agi_sha_check: each .lib the hub hashed becomes <name>.zst there (zstd -3 to a temp name, decompressed again and hashed
+    against the hub's sha of the PLAIN file, only then renamed; then the plain .lib of this .partial is removed).  A .lib that already sits in `final` stays plain (nothing to merge
+    twice).  Best effort: a failure leaves the plain file, which is what the old code stored.  -> number of libs compressed"""
+    n = 0
+    for f in names:
+        h = (shas or {}).get(f)
+        if not (is_lib_name(f) and h):
+            continue
+        q, z, t, fin = shlex.quote(f), shlex.quote(f + '.zst'), shlex.quote(f + '.zst.tmp'), shlex.quote('%s/%s' % (final, f))
+        cmd = ('cd %s && [ -f %s ] && [ ! -e %s ] && zstd -q -3 -f -o %s %s && [ "$(zstd -dc -- %s | sha256sum | cut -d" " -f1)" = %s ] && mv -T %s %s && rm -f -- %s'
+               % (shlex.quote(part), q, fin, t, q, t, shlex.quote(h), t, z, q))
+        r = subprocess.run(AGI + [cmd + ' || { rm -f -- %s; exit 1; }' % t], capture_output=True, text=True, timeout=3600)
+        n += r.returncode == 0
+    return n
 
 
 def stream_to_archive(u, k):
@@ -3880,6 +3913,8 @@ def stream_to_archive(u, k):
             err = 'archive stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
             break
     err = err or agi_sha_check(part, u['shas'], names)
+    if not err:
+        agi_zst_libs(part, final, u['shas'], names)      # COORD 12-23: .lib -> .lib.zst inside the .partial, sha of the plain file checked again, before any rename
     if not err and not final_exists:
         mv = subprocess.run(AGI + ['mv -T %s %s' % (shlex.quote(part), shlex.quote(final))], capture_output=True, text=True, timeout=120)
         err = ('archive rename rc %d %s' % (mv.returncode, mv.stderr[-200:])) if mv.returncode else ''
