@@ -1,0 +1,28 @@
+PKG hd_host_n e028 (HEAD-REBUILD, 2026-12-23)   all values measured unless marked
+DB      host epyc14  /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_n_e028/rb/6_final.odb
+        sha256 e028b95da2a8752673f8004bf5bb0d76288f82d527ab9dd3f10a6131fb0f5208 (1061129859 bytes)
+RECORD  host epyc14  /srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_n_ctl2/expB/s81_head/hd_host_n__ax_e028b95da2/signoff.json
+        sha256 528411a54845b199a876176c768378d2ed29f5b806851621b968b4ea9a78735f
+        record has: face_guard PASS (1675 checked), latch_swap PASS (0/0), antenna PASS (0), fwd_pads PASS, drc PASS (0, from 5_2_route.json), sdc_lint PASS (0 errors)
+        record's own sdc_lint.json: path in record inputs.sdc_lint_ctx (kw43-wave-1109n/.../attempt_3/gen/hd_host_n/sdc_lint.json) NO LONGER EXISTS on epyc14; sha NOT available.
+        Dec 9 donor lint (NOT in package): hd_host_n_ctl2/donor/sdc_lint.json b2bcb98b8013e6d3c95c0b0f26ccc5568337691dd6741f6e3ef29aae0fd141a4
+TIMING  host epyc14  hd_host_n_ctl2/soR/signoff.json  sha256 b62d4fc4b98046fd83cc710ad1f92fc1beeeedf4df60b5208dae0bdbb0dcbeb8
+        TT setup 112.85; FF hold -121.23 (sdc -117.92), tns -4084.02, violators 284, forwarded_excluded 0 (= record); pair skew TT/FF 150.2/132.2
+        every setup/hold/corner/pair-skew key equal to record except run seconds, paths, sdc_lint, timing_modes, insertion_band (30 of 238 timing-related keys)
+        FF hold -121.23 split (soR/ff/ep_ff.tsv, 284 rows): port->reg 284 (worst -121.23); port-end (output) 0; reg->reg internal 0 (ep_ff_reg.tsv header only)
+        port-start ports: arst_n, cland_dn_fault_h_rx_ft_i, cland_dn_ready_h_rx_ft_i, cland_fstart_in_au_i, cland_fstart_in_bu_i, cland_fstart_in_h_tx_ft_i, h_rx_ft_i, start_i
+        verdict NOT SIGNED [minimal profile]: sdc_lint FAIL 3713 errors (post-route SDC form: set_propagated_clock x8, current_design, parse errors, forwarded-clock landing);
+        face_guard/latch_swap/antenna/DRC-in-signoff NOT RUN (DRC UNBOUND in signoff; proof = route_bind + drc_truth)
+KIT     host epyc14  hd_host_n_ctl2/kitR  (kitless from PR #919 head 7ebd6bbc6145, --plan SIGN-HEAD/plan_a539.json sha a539f305a9bcf2a2e755b0188bb628bb8c87db616da32f1ad39093f9a77c1168; PR reviewed MERGE at 3cec7c15b0bc)
+        sdc_lint.json sha256 3e4e549deb7b7ac1ce0bfc9cd1d6a6f851fd014603dcc55459f972baa77160ae (written by kitless, no donor lint)
+        constraint.sdc sha256 59bf4739407e3ab4ef07bcd495f82cb98f891ca4eaf32397977d5774de1d3366
+        plan context 22 keys; nine plan keys equal donor file; none of tap_window_in/port, tap_offset, pad_clock_*, edge_clock_*, hard_clock_sources, mcp_lines, const_false_path_pins, root_* present
+        lines: out_min 50 applied vs plan contract 0; seam 90 = plan 90 = record (no seam row); sink_bins_8.json sha256 0c98200e3395495592010a6e2634cd66bc2f54be013c5b1bfe3d9976d8cb2f1e
+ROUTE   host epyc14  hd_host_n_e028/rb/route_binding.json sha256 34b1c526c55cdf6685fd6013157d70ea69e40e9b3ceb07752540179ec0ce7f95
+        ROUTE_BIND OK drc 0 obstructions 2858 design 2858 markers_total 147 markers_exempt 147
+DRC     host epyc8   hd_host_n_e028/dt/drc_truth.json sha256 74bdaec2e92d6cba42c5b10bab415a241e52068232ce8febfcb8a817d253d6ad
+        56 markers class a43 b0 c6 d3 e4, real 0, unjudged 0; all 56 within 34 nm of a window line
+SEAM    host epyc10  /srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_hd_host_n/verdict.json sha256 bec4e11d1999e1e179927ac34e9d4f67afbea55acce8d7e0d865e9caccf6dd64
+        56/264/123 all ARTEFACT real 0 undecided 0 anomaly 0 (standalone check_drc markers only, per SEAM-REVIEW)
+PINS    host epyc14  hd_host_n_e028/pws/pin_wire_scan.json sha256 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a   result {} = 0 violations (6727 wire cells)
+OPEN    class-B waiver row for sdc_lint 3713 post-route-form errors (COORD); #919 ran at 7ebd6bbc6145 vs reviewed 3cec7c15b0bc; merged-DRC with the counted cores (below)
