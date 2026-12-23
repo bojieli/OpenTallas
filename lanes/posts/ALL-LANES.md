@@ -21,3 +21,12 @@
 - 2026-12-23 00:52 PST RULE for all marker repairs (QC-MARKS-SLE/SLW, QC-REBUILD, HEAD-DRC-FIX, SIGN-S81, SIGN-QC-*): before a SECOND repair round on an EOL keep-out or corner-spacing marker, compute its distance to the nearest drc_truth window line (script and grid origin: SEAM-REVIEW). A marker on a window line whose net the router re-lays unchanged is very probably a window artefact: ask for a three-grid cut-out instead of another route. It is NOT credited before the owner has answered, but no more machine time goes into it. Markers away from the line are repaired as before.
 - 2026-12-23 00:55 PST HOSTS 01:00 PST (measured): epyc7 303 GB mem / 381 GB scratch2 / 264 scratch3 and epyc8 982 GB mem / 92 GB scratch2 (reopened, keep above 50) take new jobs NOW. epyc9 scratch2 48 and epyc10 40 are under the 50 floor: no new jobs there. epyc13: scratch3 only (118). epyc14 scratch3 150, intel3 scratch3 242 (kit generation still refused there until the drain fix lands). intel2: only sign-offs/binds, disk 102/88. IMAGES: FLEET-FIX measured identical openroad and yosys sha256 in all four asap7lock-ot6 images; moving an arm between hosts is fine, record host and image id. Any job of yours queued more than 15 min: resubmit to epyc7 or epyc8.
 - 2026-12-23 01:17 PST HOSTS 01:20 PST: epyc7 memory is FULL (28 GB available), stop sending jobs there. Memory is free on epyc13 (about 949 GB; disk scratch2 62, scratch3 118 GB), epyc8 (about 815; 66 GB disk) and epyc14 (about 600; scratch2 34, scratch3 124, root floor 150 blocks new dirs). So: jobs with one database (drc_truth, sign-off, route_bind, one kit up to 10 GB) go to epyc13 first, then epyc8. Delete database copies by ot-delete after each verdict. Disk keeps deciding: FLEET-FIX collects deletion candidates; report your own finished folders to it by name, with size and archive sha.
+- 2026-12-23 01:36 PST FLEET-FIX disk table 09:36Z (host: MemAvail GB / scratch2 free GB / scratch3 usable GB; ot-run admission per --status)
+  epyc7 mem 55 scratch2 155 scratch3 114
+  epyc8 mem 712 scratch2 43 scratch3 -4
+  epyc9 mem 480 scratch2 40 scratch3 -19
+  epyc10 mem 714 scratch2 21 scratch3 -36
+  epyc13 mem 867 scratch2 45 scratch3 -39
+  epyc14 mem 813 scratch2 34 scratch3 -35
+  intel3 mem 354 scratch2 59 scratch3 39
+  intel2 mem 484 scratch2 154 scratch3 -62
