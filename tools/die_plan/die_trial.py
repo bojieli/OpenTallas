@@ -672,7 +672,8 @@ def die_m8_stripes(P):
     out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
     for dom in (P.die.get("pg", {}).get("domains") or []):
         rx0, ry0, rx1, ry1 = dom["rect_um"]
-        for g in dom.get("grid", []):
+        import pg_regions
+        for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
             if g["layer"] != "M8":
                 continue
             k = max(1, len(g.get("nets", ["VDD", "VSS"])))
@@ -5445,8 +5446,9 @@ def coarse_tracks(P, coarse):
 
 def pg_stripes(P):
     """[(layer, x0, y0, x1, y1)] of the die PG stripes (die.pg.grid)."""
+    import pg_regions
     out = []
-    for g in P.die.get("pg", {}).get("grid", []):
+    for g in pg_regions.stack13_rows(P.die, P.die.get("pg", {}).get("grid", [])):      # stack-13 die: no die M8/M9 straps
         L = P.layers.get(g["layer"])
         if not L:
             continue
@@ -6937,7 +6939,7 @@ def psm_pdn_tcl(P):
     pg_regions.pdn_tcl (PG first = real view), so the die-trial kit, the assembly and the die_infra model agree."""
     import pg_regions
     die = dict(P.die, outline_um=[P.W, P.H])
-    g = die.get("pg", {}).get("grid")
+    g = pg_regions.stack13_rows(die, die.get("pg", {}).get("grid") or [])
     lines = ["add_global_connection -net {VDD} -inst_pattern {.*} -pin_pattern {^VDD$} -power",
              "add_global_connection -net {VSS} -inst_pattern {.*} -pin_pattern {^VSS$} -ground"]
     if die.get("pg", {}).get("domains"):
@@ -6949,7 +6951,8 @@ def psm_pdn_tcl(P):
         # PG region domains the stripes live in the ot_pg_* domains, the default Core domain has none, so ONE {parts}
         # macro grid in Core came out empty for every partition (PDN-0233).  One macro grid per region domain, a
         # partition belongs to the region that holds its centre; every hard instance must be assigned (fail closed).
-        lines += [PARTS_BY_REGION_TCL.replace("@L0@", g[0]['layer'])]
+        if g:       # a stack-13 die has no M8/M9 rows: no core grid to give the macro grids a first layer
+            lines += [PARTS_BY_REGION_TCL.replace("@L0@", g[0]['layer'])]
         return "\n".join(lines) + "\n"
     else:
         lines += ["global_connect", "set_voltage_domain -name {CORE} -power {VDD} -ground {VSS}",
@@ -6960,7 +6963,9 @@ def psm_pdn_tcl(P):
             lines.append(f"add_pdn_connect -grid {{top}} -layers {{{a} {b}}}")
         dom = "CORE"
     lines += [f"define_pdn_grid -name {{parts}} -voltage_domains {{{dom}}} -macro -orient {{R0 R180 MX MY}} "
-              "-halo {0 0 0 0} -default", f"add_pdn_connect -grid {{parts}} -layers {{M7 {g[0]['layer']}}}"]
+              "-halo {0 0 0 0} -default"]
+    if g:
+        lines.append(f"add_pdn_connect -grid {{parts}} -layers {{M7 {g[0]['layer']}}}")
     return "\n".join(lines) + "\n"
 
 

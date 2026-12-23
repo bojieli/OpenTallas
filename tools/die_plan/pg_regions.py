@@ -7,6 +7,16 @@ OpenROAD voltage regions: https://openroad.readthedocs.io/en/latest/main/src/pdn
 import json
 
 
+def stack13_rows(die, rows):
+    """the plan PG rows that exist on the die: a stack-13 die (schema.is_stack13_die) has NO die M8/M9 power straps
+    (die_stack13_grt.py deletes every die M8/M9 obstruction, die_pg_stack13.py writes only M12/M13 stripes + the supply
+    pins' pad stacks), so the model drops the plan rows on M8/M9.  Any other die: rows unchanged (same list object)."""
+    import schema
+    if not schema.is_stack13_die(die.get('layer_budget')):
+        return rows
+    return [g for g in rows if g.get('layer') not in ('M8', 'M9')]
+
+
 def regions(die):
     w,h=die['outline_um']; ds=die.get('pg',{}).get('domains',[])
     xs=sorted({0.,w,*[max(0,min(w,d['rect_um'][i])) for d in ds for i in (0,2)]})
@@ -17,10 +27,10 @@ def regions(die):
         for x0,x1 in zip(xs,xs[1:]):
             x,y=(x0+x1)/2,(y0+y1)/2
             hit=[d for d in ds if d['rect_um'][0]<=x<d['rect_um'][2] and d['rect_um'][1]<=y<d['rect_um'][3]]
-            keys={(tuple(d['nets']),json.dumps(d['grid'],sort_keys=True)) for d in hit}
+            keys={(tuple(d['nets']),json.dumps(stack13_rows(die,d['grid']),sort_keys=True)) for d in hit}
             if len(keys)>1:raise ValueError('Overlapping PHY domains have different supplies or mesh contracts')
-            if hit:power,ground=hit[0]['nets'];grid=hit[0]['grid']
-            else:power,ground='VDD','VSS';grid=die['pg']['grid']
+            if hit:power,ground=hit[0]['nets'];grid=stack13_rows(die,hit[0]['grid'])
+            else:power,ground='VDD','VSS';grid=stack13_rows(die,die['pg']['grid'])
             key=(power,ground,json.dumps(grid,sort_keys=True))
             if row and row[-1][0]==key and row[-1][1][2]==x0:row[-1][1][2]=x1
             else:row.append((key,[x0,y0,x1,y1]))
@@ -108,7 +118,7 @@ def stripe_tcl(grid_name, spec):
 def core_stripes_tcl(die, grid_name, grid=None):
     """the add_pdn_stripe lines of a plain CORE grid over the whole die (plans without domains): same lattice rule."""
     W, H = die['outline_um']
-    g = grid if grid is not None else die.get('pg', {}).get('grid', [])
+    g = stack13_rows(die, grid if grid is not None else die.get('pg', {}).get('grid', []))
     rect = [0, 0, _d(W), _d(H)]
     return [stripe_tcl(grid_name, sp) for sp in (row_spec(s, rect, ('VDD', 'VSS')) for s in g) if sp]
 
