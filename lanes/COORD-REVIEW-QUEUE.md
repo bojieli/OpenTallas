@@ -99637,3 +99637,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 16:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 70.236246193 s (samples 70.236246193,70.999528911,37.303876845, io PSI avg10/avg60 0.20 0.16) at 00:56Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 17:00 PST trend: epyc10 scratch2 122777 MB (floor 50 GB), epyc14 scratch2 111293 MB (floor 150 GB).
 - 2026-12-22 17:00 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
+- OPS-LANE 17:00 PST epyc13 canary 256 MB dsync: 38.173080171 s TWO IN A ROW above 20 s: ALERT ONLY, nothing is held (owner rule 12-13), COORD informed here
+- 2026-12-22 17:00 PST SMELL [SMELL-WATCH -> S81-COLUMNS-1221; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc9: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
