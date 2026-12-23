@@ -99891,3 +99891,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 18:05 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-22 18:05 PST HOST-REPORT 2026-12-22 18:05 | tolera L7.23/112 units0 free267G | loved- L31.23/96 units22 free278G | outgoi L85.88/96 units23 free28G | renewe L50.51/96 units33 free257G | civil- L26.05/96 units15 free140G | mighty L120.97/96 units29 free11G | exact- L44.47/96 units10 free95G | helped L22.40/112 units13 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-22 18:05 PST URGENT: epyc8 scratch2 below 40 GB free
+- OPS-LANE 18:05 PST trend: epyc10 scratch2 142904 MB (floor 50 GB), epyc14 scratch2 96945 MB (floor 150 GB).
