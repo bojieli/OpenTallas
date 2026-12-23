@@ -1849,7 +1849,107 @@ def test_cts_collapse_mutants_not_collapsed(name):
     assert r["clock_buffers_collapsed"] == 2 and r["verdict"] == "FAIL", (name, r["clock_buffers_collapsed"], r["fail_counts"])
 
 
-def test_cts_collapse_unloaded_buffer_kept():
-    net = _cts(_base(), f"BUFx4{_X} clknet_dead (.A(fclk), .Y(cdead));\n")
+def test_cts_dummy_load_dropped_only_on_clock_nets():
+    # CTS load-balancing dummies: unconnected-output buffer/inverter on a clocked net is dropped; the same cell on a data
+    # net is kept (it is a load of that data net, the shared-load checks keep seeing it)
+    clk = _cts(_base(), f"INVx3{_X} clkload0 (.A(ca), .Y(cl0));\nBUFx2{_X} clkload1 (.A(cb));\n")
+    r = face_guard.guard(clk, "top", clocks=["fclk"], land=MUX4)
+    assert r["verdict"] == "PASS" and r["clock_buffers_collapsed"] == 5, (r["clock_buffers_collapsed"], r["fail_counts"])
+    off = face_guard.guard(clk, "top", clocks=["fclk"], land=MUX4, collapse_clock_tree=False)
+    assert off["verdict"] == "FAIL"
+    data = _cts(_base(), f"BUFx4{_X} dead_d (.A(d), .Y(cdead));\n")
+    r = face_guard.guard(data, "top", clocks=["fclk"], land=MUX4)
+    assert r["clock_buffers_collapsed"] == 3 and r["verdict"] == "FAIL", (r["clock_buffers_collapsed"], r["fail_counts"])
+
+
+def _cts_pair(net):
+    return net.replace(f"BUFx4{_X} clknet_a (.A(fclk), .Y(ca));",
+                       f"INVx3{_X} ckinv_1 (.A(fclk), .Y(cai));\nINVx3{_X} ckinv_2 (.A(cai), .Y(ca));")
+
+
+def test_cts_inverter_pair_collapsed_and_odd_inverter_kept():
+    net = _cts_pair(_cts(_base()))
+    off = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4, collapse_clock_tree=False)
+    on = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4)
+    assert off["verdict"] == "FAIL" and on["verdict"] == "PASS", (off["fail_counts"], on["fails"])
+    assert on["clock_buffers_collapsed"] == 4, on["clock_buffers_collapsed"]    # clknet_r, clknet_b + the pair
+    odd = net.replace(f"INVx3{_X} ckinv_2 (.A(cai), .Y(ca));", f"BUFx4{_X} ckinv_2 (.A(cai), .Y(ca));")
+    r = face_guard.guard(odd, "top", clocks=["fclk"], land=MUX4)
+    assert r["verdict"] == "FAIL" and r["clock_buffers_collapsed"] == 3, (r["clock_buffers_collapsed"], r["fail_counts"])
+
+
+@pytest.mark.parametrize("name", ["pair_second_feeds_data", "pair_first_feeds_data", "buffer_to_icg_enable"])
+def test_cts_inverter_pair_mutants(name):
+    net = _cts_pair(_cts(_base()))
+    if name == "pair_second_feeds_data":
+        net = net.replace("endmodule", f"AND2x2{_X} dl (.A(ca), .B(d), .Y(dlo));\nendmodule")
+    elif name == "pair_first_feeds_data":
+        net = net.replace("endmodule", f"AND2x2{_X} dl (.A(cai), .B(d), .Y(dlo));\nendmodule")
+    else:                                   # a buffer into an ICG ENA pin (not a clock pin) is data, never collapsed
+        net = net.replace("endmodule", f"BUFx4{_X} enbuf (.A(d), .Y(enb));\nICGx1{_X} ig (.CLK(fclk), .ENA(enb), .GCLK(gq));\nendmodule")
     r = face_guard.guard(net, "top", clocks=["fclk"], land=MUX4)
-    assert r["clock_buffers_collapsed"] == 3, r["clock_buffers_collapsed"]
+    if name == "buffer_to_icg_enable":
+        assert r["clock_buffers_collapsed"] == 4, r["clock_buffers_collapsed"]     # enbuf not among them
+    else:
+        assert r["clock_buffers_collapsed"] == 2 and r["verdict"] == "FAIL", (name, r["clock_buffers_collapsed"], r["fail_counts"])
+
+
+def test_cts_swapped_slot_still_fails():
+    # slot 1 takes slot 0's write enable (a swapped slot): fails on the plain netlist and on the CTS-buffered one
+    bad = _mux_mod(_mux_tc() + _mux_slot(0) + _mux_slot(1, w="w0", nw="nw0") + _mux_slot(2) + _mux_slot(3))
+    for net in (bad, _cts(bad), _cts_pair(_cts(bad))):
+        r = _g(net)
+        assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], r["fail_counts"]
+
+
+@pytest.mark.parametrize("name,body,ok", [
+    ("side_clock_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3));", True),
+    ("side_cts_buffer_tree", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
+     "DFFHQNx1{X} f3 (.CLK(m), .D(a), .QN(q3));", True),
+    ("side_clock_dummy", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(n), .D(a), .QN(q3)); "
+     "BUFx2{X} clkload0 (.A(n));", True),
+    ("side_data_pin", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); DFFHQNx1{X} f3 (.CLK(clk), .D(n), .QN(q3));", False),
+    ("side_buffer_into_data", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); BUFx2{X} s (.A(n), .Y(m)); "
+     "DFFHQNx1{X} f3 (.CLK(clk), .D(m), .QN(q3)); DFFHQNx1{X} f4 (.CLK(n), .D(a), .QN(q4));", False),
+    ("side_logic_on_clock", " BUFx2{X} b (.A(clk_t3), .Y(n)); BUFx2{X} c (.A(n), .Y(fclk_out_o)); AND2x2{X} g (.A(n), .B(a), .Y(m)); "
+     "DFFHQNx1{X} f3 (.CLK(m), .D(a), .QN(q3));", False),
+])
+def test_clock_export_follows_cts_side_branches(name, body, ok):
+    r = face_guard.guard(_exp_net(body.replace("{X}", _X)), "top", exports=[("fclk_out_o", "clk_t3")])
+    cls = {k for k in r["fail_counts"] if k == "clock_export"}
+    assert (not cls) == ok, (name, r["fails"])
+    if not ok:
+        assert "clock_export" in r["fail_counts"]
+    off = face_guard.guard(_exp_net(body.replace("{X}", _X)), "top", exports=[("fclk_out_o", "clk_t3")], collapse_clock_tree=False)
+    if name in ("side_cts_buffer_tree", "side_clock_dummy"):
+        assert "clock_export" in off["fail_counts"], (name, "collapse is what makes this pass")
+
+
+def _two_exports(extra=""):
+    return ("module top(clk, clk_t3, a, o, fo1, fo2);\n input clk; input clk_t3; input a; output o; output fo1; output fo2;\n"
+            + f" DFFHQNx1{_X} f1 (.CLK(clk), .D(a), .QN(q)); DFFHQNx1{_X} f2 (.CLK(clk), .D(q), .QN(n2));"
+            + f" INVx1{_X} io (.A(n2), .Y(o));\n"
+            + f" BUFx2{_X} r0 (.A(clk_t3), .Y(n0)); BUFx2{_X} r1 (.A(n0), .Y(n1)); BUFx2{_X} r2 (.A(n0), .Y(n2b));\n"
+            + f" BUFx2{_X} c1 (.A(n1), .Y(fo1)); BUFx2{_X} c2 (.A(n2b), .Y(fo2));\n"
+            + f" DFFHQNx1{_X} f3 (.CLK(n1), .D(a), .QN(q3)); DFFHQNx1{_X} f4 (.CLK(n2b), .D(a), .QN(q4));\n" + extra + "endmodule\n")
+
+
+EXP2 = [("fo1", "clk_t3"), ("fo2", "clk_t3")]
+
+
+def test_clock_export_sibling_exports_through_shared_cts_buffers():
+    r = face_guard.guard(_two_exports(), "top", exports=EXP2)
+    assert "clock_export" not in r["fail_counts"], r["fails"]
+    assert r["clock_exports"] == {"fo1": "clk_t3", "fo2": "clk_t3"}
+    off = face_guard.guard(_two_exports(), "top", exports=EXP2, collapse_clock_tree=False)
+    assert "clock_export" in off["fail_counts"]          # the collapse is what makes the shared tree provable
+
+
+@pytest.mark.parametrize("extra", [
+    f"DFFHQNx1{_X} f5 (.CLK(clk), .D(n0), .QN(q5));\n",                         # data load on the shared tree net
+    f"BUFx2{_X} s (.A(n0), .Y(m)); DFFHQNx1{_X} f5 (.CLK(clk), .D(m), .QN(q5));\n",   # side buffer into data
+    f"AND2x2{_X} g (.A(n0), .B(a), .Y(m)); DFFHQNx1{_X} f5 (.CLK(m), .D(a), .QN(q5));\n",  # logic on the clock
+])
+def test_clock_export_sibling_mutants(extra):
+    r = face_guard.guard(_two_exports(extra), "top", exports=EXP2)
+    assert "clock_export" in r["fail_counts"], r["fails"]
