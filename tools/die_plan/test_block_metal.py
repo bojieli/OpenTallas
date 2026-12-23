@@ -359,3 +359,13 @@ def test_m3_pin_window_is_one_min_spacing():
     assert (6100, 6000, 6140, 7000) in obs                          # clear of the window: whole
     assert all(r[0] >= 6038 for r in obs if r[0] < 6100)             # pin right edge 6020 + 18: nothing inside the window
     assert not any(r[0] < 6038 and r[2] > 6020 for r in obs)
+
+
+def test_gate_checks_m3_covered_ok_uncovered_red():
+    # DIE-S81 12-23 (COORD): gate() now reads M3 from the map: a map M3 rect inside the abstract's M3 OBS passes, one outside fails
+    lef = LEF_NO_M3.replace("RECT 0.000 0.000 1.000 1.000 ;", "RECT 0.000 0.000 1.000 1.000 ;\n    LAYER M3 ;\n      RECT 10.000 10.000 10.100 14.000 ;")
+    covered = bmap({"M3": [(10000, 10000, 10040, 14000)]})
+    uncovered = bmap({"M3": [(15000, 10000, 15040, 14000)]})
+    assert B.gate(lef, covered)["ok"]
+    bad = B.gate(lef, uncovered)
+    assert not bad["ok"] and set(bad["uncovered"]) == {"M3"}
