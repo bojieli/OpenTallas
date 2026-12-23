@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parent / "fleet"))
 KW = importlib.import_module("kit_wave")
 
 S3 = "/srv/opentallas-scratch3/claude/CLOSURE-SVC-LO/lane1222/arm_M-W1b"
-CFG = {"dies": {"d": {"gen_host_min_free_gb": {"intel3": 90}}}}
+CFG = {"dies": {"qwen_kvsys": {"gen_host_min_free_gb": {"intel3": 90}}}}
 
 
 def fake_otrun(tmp_path, body):
@@ -26,12 +26,12 @@ def fake_otrun(tmp_path, body):
 
 
 def args(**kw):
-    return argparse.Namespace(host="intel3", die="d", work=kw.get("work", S3), lane="CLOSURE-SVC-LO")
+    return argparse.Namespace(host="intel3", die="qwen_kvsys", item="kv3_pc", work=kw.get("work", S3), lane="CLOSURE-SVC-LO")
 
 
 @pytest.fixture(autouse=True)
 def caps(monkeypatch):
-    hd = types.SimpleNamespace(load_caps=lambda: {"intel3": 90}, draining=lambda c, f: {h: (v, c[h]) for h, v in f.items() if v is not None and c.get(h) and v < c[h]})
+    hd = types.SimpleNamespace(draining_from_status=lambda *a, **k: set(), load_caps=lambda: {"intel3": 90}, draining=lambda c, f: {h: (v, c[h]) for h, v in f.items() if v is not None and c.get(h) and v < c[h]})
     monkeypatch.setattr(KW, "_host_drain", lambda: hd)
 
 
@@ -51,7 +51,7 @@ def test_a_full_target_disk_still_refuses(monkeypatch, tmp_path):
 
 def test_the_die_cap_is_the_same_cap_as_the_status_check(monkeypatch, tmp_path):
     with_free(monkeypatch, tmp_path, 120)
-    cfg = {"dies": {"d": {"gen_host_min_free_gb": {"intel3": 200}}}}     # a die cap above the free space keeps the host draining
+    cfg = {"dies": {"qwen_kvsys": {"gen_host_min_free_gb": {"intel3": 200}}}}     # a die cap above the free space keeps the host draining
     assert KW._drain_cleared_by_output_disk(args(), cfg, "hub", {"intel3"}) == set()
 
 
@@ -67,10 +67,22 @@ def test_probe_failure_unknown_free_no_dir_or_unloadable_otrun_leave_the_status_
     assert KW._drain_cleared_by_output_disk(args(work=None), CFG, "hub", {"intel3"}) == set()  # no output dir known
 
 
-def test_the_output_dir_is_work_else_the_pinned_scratch_root_and_lane(monkeypatch):
-    assert KW._output_dir_for_drain(args(work="/w/x")) == "/w/x"
-    monkeypatch.setenv("OT_RUN_SCRATCH_ROOT", "/srv/opentallas-scratch3/")
-    assert KW._output_dir_for_drain(args(work=None), "L1") == "/srv/opentallas-scratch3/claude/L1"
+def test_the_judged_dir_is_the_dir_the_job_is_created_in_with_and_without_work(monkeypatch):
+    from test_kit_wave import cfg as kcfg
+    c = kcfg()
+    sp = KW.spec_for(c, "qwen_kvsys", "kv3_pc", "intel3")
+    monkeypatch.setenv("OT_RUN_SCRATCH_ROOT", "/srv/opentallas-scratch3")            # must NOT move the judged path
+    judged = KW._output_dir_for_drain(args(work=None), c, "L1")
+    assert judged == f"{sp['root']}/private/L1"
+    created = f"{KW.private_work_dir(sp['root'], 'L1')}/kv3_pc_0101000000"           # what private_spec builds for sp['work'] (same function)
+    assert os.path.dirname(created) == judged and not judged.startswith("/srv/opentallas-scratch3")
+    assert KW._output_dir_for_drain(args(work="/srv/opentallas-scratch3/claude/L1/w"), c, "L1") == "/srv/opentallas-scratch3/claude/L1/w"     # --work as given
+
+
+def test_private_spec_builds_its_work_with_the_same_function():
+    src = (HERE / "kit_wave.py").read_text()
+    assert '''sp["work"] = work or f"{private_work_dir(sp['root'], lane)}/{item}_{stamp}"''' in src
+    assert "OT_RUN_SCRATCH_ROOT" not in src[src.index("def _output_dir_for_drain"):src.index("def _drain_cleared_by_output_disk")]
 
 
 def test_private_spec_cmd_uses_the_override():

@@ -11066,6 +11066,14 @@ def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
 from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    # P-RUNTIME-MANIFEST 11-27
 
 
+def private_work_dir(root, lane=None, work=None):
+    """the dir a private kit's work dir is created IN: --work as given (then the work dir IS that path), else <root>/private/<lane>; private_spec appends <item>_<stamp>.
+    ONE function for private_spec and for the private-spec --host drain check, so the disk judged is the disk the job writes to (COORD 12-23, #836)"""
+    if work:
+        return work
+    return f"{root}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}"
+
+
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
                  host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
                  prep_dir=None, plan_bundle=True):
@@ -11232,7 +11240,7 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if keys:
         sp["env_ab"] = {"keys": sorted(set(keys)), "why": str(why).strip()}
     stamp = time.strftime("%m%d%H%M%S")
-    sp["work"] = work or f"{sp['root']}/private/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}/{item}_{stamp}"
+    sp["work"] = work or f"{private_work_dir(sp['root'], lane)}/{item}_{stamp}"
     sp["private"] = {"of": f"{die}/{item}", "lane": lane, "created": now_s(), "wave_env": wave["env"],
                      "wave_env_sha": hashlib.sha256(json.dumps(wave["env"], sort_keys=True).encode()).hexdigest()[:16],
                      "wave_gen_args": wave["gen_args"], "wave_plan": wave["plan"], "wave_src": wave["src"], "plan_derived": sorted(derived)}
@@ -12126,14 +12134,13 @@ def probe_through_ab(ab, why, probe_through=False, probe_only=False):
     return ab, why
 
 
-def _output_dir_for_drain(a, lane=""):
-    """the dir the private kit's work lands in, as far as the command line / environment say: --work, else <OT_RUN_SCRATCH_ROOT>/claude/<lane> (the lane's dir on the pinned
-    second scratch root); '' when neither is given (then the status figure decides, as before)"""
+def _output_dir_for_drain(a, cfg, lane=""):
+    """the dir the private kit is created in, from the SAME function private_spec uses (private_work_dir): --work as given, else <root>/private/<lane> with the root spec_for
+    computes for this die/item (work_root/<die>/<event>).  No guess from the environment: lanes that want scratch3 pass --work on scratch3.  '' when unknown."""
     if getattr(a, "work", None):
         return str(a.work)
-    root = os.environ.get("OT_RUN_SCRATCH_ROOT", "").rstrip("/")
-    lane = lane or os.environ.get("OT_LANE", "")
-    return f"{root}/claude/{lane}" if root and lane else ""
+    root = spec_for(cfg, a.die, a.item, a.host)["root"]
+    return private_work_dir(root, lane or os.environ.get("OT_LANE", ""))
 
 
 def _drain_cleared_by_output_disk(a, cfg, hub, dr):
@@ -12141,7 +12148,7 @@ def _drain_cleared_by_output_disk(a, cfg, hub, dr):
     /srv/opentallas-scratch3.  -> {a.host} when the disk that holds the output dir (ot-run's dir_free: nearest existing ancestor) has room under the SAME admit cap
     (die caps merged with host_drain's, unchanged); {} otherwise.  Any failure (no dir known, probe error, ot-run not loadable) -> {}: the status verdict stands, as before."""
     try:
-        d = _output_dir_for_drain(a, getattr(a, "lane", "") or "")
+        d = _output_dir_for_drain(a, cfg, getattr(a, "lane", "") or "")
         if not d or a.host not in dr:
             return set()
         import importlib.machinery, importlib.util
