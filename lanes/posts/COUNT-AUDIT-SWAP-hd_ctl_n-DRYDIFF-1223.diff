@@ -1,0 +1,19 @@
+--- DIE-BOUND.tsv (live, base sha 67c61b6c39f3)
++++ DIE-BOUND.tsv (dry)
+@@ -5 +4,0 @@
+-HEAD	hd_ctl_n	f2a4ca6159c27187e781b41f01509a1fc40167d5ac9b29cd20287e8c286867b5	COUNT-AUDIT 12-20 (COORD): repointed from the counted record 98ab6a16c03c to the restored-wire-types repaired db of record b5834661382a (CLOSURE-DRC-S: drc_truth real 0 on this db, short scan 0, route_bind drc 0 with 243/243 clock-NDR markers exempt under merged #401, TT +68.35 FF -67.63 identical to counted; face_guard carried over: netlist connectivity identical (normalised sha de0946e4d850), not LEC; flow tag UNRESOLVED rt 2e3bbe6b0a50; KLayout deck verdict at the exempt boxes pending: credit waits on it unless COORD rules otherwise); INDEX element is dp_hd_ctl_n on die s81_head, reached through the COUNT-ALIAS row; old pin: HEAD hd_ctl_n 98ab6a16c03c (COORD/DIE-ASSEMBLY 12-08, SIGNED 12-01)
+@@ -94,0 +94 @@
++HEAD	hd_ctl_n	00c6f465f52b0e6bd0d649064012515a2324533c6e8d892b8cb5b25f1dfee102	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 8d2cb5297815; judged sweep real 0 of 125 (tool 61cc00834b7b); repaired db of record 8d2cb5297815 (2 nets changed = the 2 planned: w3u_s1_q[500], u_ft_w3u_s2/net51288); drc_truth 61cc00834b7b real 0 of 125 markers; short scan 0; route_bind OK drc 0 (3154 obstructions equal to base); pin scan 2649 pin boxes, 0 pairs below 32 nm (19 M6 pairs at exactly 32.0); counted before: 98ab6a16c03c (real 1); old pin: HEAD hd_ctl_n counted 98ab6a16c03c
+--- DIE-FIT.tsv (live, base sha 105fd41730f7)
++++ DIE-FIT.tsv (dry)
+@@ -889,0 +890 @@
++HEAD	hd_ctl_n	yes	yes	00c6f465f52b	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 8d2cb5297815; dump sha 00c6f465f52b; 2352 pins, bbox [0.0, 0.0, 1296.0, 708.48]; repaired db of record 8d2cb5297815 (2 nets changed = the 2 planned: w3u_s1_q[500], u_ft_w3u_s2/net51288); drc_truth 61cc00834b7b real 0 of 125 markers; short scan 0; route_bind OK drc 0 (3154 obstructions equal to base); pin scan 2649 pin boxes, 0 pairs below 32 nm (19 M6 pairs at exactly 32.0); counted before: 98ab6a16c03c (real 1)
+--- DIE-OBLIGATION.tsv (live, base sha dcd33f5a273f)
++++ DIE-OBLIGATION.tsv (dry)
+@@ -279 +279 @@
+-HEAD	hd_ctl_n	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/hd_ctl_n/result.json: 126 markers, class A 89, real 1, odb 98ab6a16c03c = the counted database, tool df4946754fa0; EXTRACTED). Real markers, boxes in database units: M3 Lef58EolKeepOut [637290,432913,637308,432913] w3u_s1_q\[500\],u_ft_w3u_s2/net51288. Label only; owner HEAD-FIX
++HEAD	hd_ctl_n	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold record 8d2cb5297815 on db 00c6f465f52b: -67.93 ps (sdc -64.67), 1038 violating ends ALL starting at 11 input ports, 0 reg, 0 output port, 0 internal (SIGN-HEAD); the die/parent must buffer these for hold (parent_hold_buf.py); not closed at the type. sdc_lint PASS = real sdc_lint.py with the kit context of HEAD-DRC-FIX hd_ctl_n2/kit (24 of 24 fields equal to plan_vt2_d a539f305a9bc, ctxdiff.tsv); library path kit_fix deviation, control 0.00 ps. Old counted db 98ab6a16c03c had 1 real M3 Lef58EolKeepOut marker, gone on the new db. Die clock-spot map (42 of 231 under signal wire) not yet measured for the new db
+--- evidence/SIGNED-DRC-SWEEP2/results.tsv (live, base sha 67cbc1e67fe1)
++++ evidence/SIGNED-DRC-SWEEP2/results.tsv (dry)
+@@ -812,0 +813 @@
++hd_ctl_n	00c6f465f52b0e6bd0d649064012515a2324533c6e8d892b8cb5b25f1dfee102	OK	0	125	2026-12-23T02:05:00-08:00	1	64	final	54	-
