@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""CHAIN-RELAY-1 (DIE-KV 12-23, COORD ask): opt-in plan key `clock.landing_chain_relay_um` = the hop limit (um, Manhattan,
-<= 405) of the START chains of a type.  Rewrites clock.landing_reader_start / clock.landing_writer_start so that
+"""CHAIN-RELAY-1 (DIE-KV 12-23, COORD ask): opt-in plan key `clock.landing_chain_relay_um` = the DESIGN TARGET hop (um,
+Manhattan, 50..405) of the START chains of a type; the HARD BOUND is 405 um (reach_rules.REACH_UM; --max-um may lower it).
+Rewrites clock.landing_reader_start / clock.landing_writer_start so that
 
-  * every hop origin -> stage 0 -> ... -> last stage -> end (ring band / FSTART pin) is <= relay_um (a longer hop gets
-    ceil(hop / relay_um) - 1 new stages on the L-route (x first), cleared of the macros by reach_rules._free_in);
+  * a hop origin -> stage 0 -> ... -> last stage -> end (ring band / FSTART pin) that is LONGER THAN THE HARD BOUND is
+    split into ceil(hop / target) - 1 new stages on the L-route (x first), cleared of the macros by
+    reach_rules._free_in (that nudge may leave a new hop above the target, never above the hard bound: the rewrite fails
+    closed then).  A hop at or under the hard bound is never touched, even when it is over the target;
   * every bus of one key has the SAME stage count N (the longest chain; shorter ones split their last hop): the plan form
     needs len(stages) == depth on every branch;
   * `depth` of the key is set to N (+1 for a writer with reuse_relay_origin: its first stage is the existing relay);
@@ -15,12 +18,13 @@ so the new depth is absorbed by the count-aligned bind; a start chain only adds 
 depth, steady_data_cycles_added = 0).  Measured on the real RTL: bench/landing_depth (data side: run_depth.sh, reset side:
 run_reset.sh).
 
-Absent key = nothing is changed (the output type dict equals the input, byte for byte).  Idempotent: a second run changes nothing.
+Absent key = nothing is changed (the output type dict equals the input, byte for byte).  Idempotent: a second run on the
+output changes nothing (every hop of the output is <= the hard bound, so no chain is rebuilt; the bus stage counts are equal).
 Only types that carry the key are touched; the CLI sets the key itself with --set-um on the types it is asked to rebuild
 (signed types that pass timing stay as they are: do not pass them).  Branches of a share_trunk reader keep equal prefixes (the
 inserted sites are a function of the hop ends only).  Never edits a plan in place: OUT must not exist.
 
-    python3 -I chain_relay.py PLAN OUT [--types RX] [--set-um 340] [--report R.json] [--reset-tree-from-plan]
+    python3 -I chain_relay.py PLAN OUT [--types RX] [--set-um 340] [--max-um 405] [--report R.json]
 Exit 0 = every selected type is clean after the rewrite; 1 = a type could not be rewritten (listed; OUT still written for the
 others); 2 = usage / unreadable input.
 """
@@ -57,24 +61,26 @@ def hops(pts):
     return [man(a, b) for a, b in zip(pts, pts[1:])]
 
 
-def insert_points(a, b, relay_um):
-    """new sites between a and b so that every hop is <= relay_um; [] when a -> b already is"""
+def insert_points(a, b, relay_um, max_um=REACH_UM):
+    """new sites between a and b so that every hop is about <= relay_um (the target); [] when a -> b is <= max_um (the hard bound)"""
     d = man(a, b)
+    if d <= max_um + 1e-9:
+        return []
     k = max(0, math.ceil(d / relay_um - 1e-9) - 1)
     return [l_point(a, b, d * (j + 1) / (k + 1)) for j in range(k)]
 
 
-def refine_chain(origin, stages, end, relay_um, free):
+def refine_chain(origin, stages, end, relay_um, free, max_um=REACH_UM):
     """stages: [(xy, raw|None)].  -> new list of (xy, raw|None) (raw None = new stage, to be given its tap)."""
     out = []
     prev = tuple(origin) if origin is not None else None
     for xy, raw in stages:
         if prev is not None:
-            out += [(tuple(free(p)), None) for p in insert_points(prev, xy, relay_um)]
+            out += [(tuple(free(p)), None) for p in insert_points(prev, xy, relay_um, max_um)]
         out.append((tuple(xy), raw))
         prev = tuple(xy)
     if end is not None and prev is not None:
-        out += [(tuple(free(p)), None) for p in insert_points(prev, end, relay_um)]
+        out += [(tuple(free(p)), None) for p in insert_points(prev, end, relay_um, max_um)]
     return out
 
 
@@ -105,7 +111,7 @@ def chain_hops(origin, chain, end):
     return hops(pts)
 
 
-def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of):
+def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of, max_um=REACH_UM):
     """cfg = clock.landing_<kind>_start dict (copied).  ends: {bus: end point}.  -> (new cfg, report) or raises ValueError"""
     new = copy.deepcopy(cfg)
     br = new.get("branches") or {}
@@ -114,7 +120,7 @@ def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of):
         if not br[b].get("stages"):
             raise ValueError(f"{kind}.{b}: empty stages list")
         st = [(tuple(s["xy_um"]), s.get("raw_reset")) for s in br[b]["stages"]]
-        chains[b] = refine_chain(origin, st, ends.get(b), relay_um, free)
+        chains[b] = refine_chain(origin, st, ends.get(b), relay_um, free, max_um)
     n = max(len(c) for c in chains.values()) if chains else 0
     for b in chains:
         chains[b] = pad_to(chains[b], n, ends.get(b), free, relay_um, origin)
@@ -131,8 +137,8 @@ def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of):
             changed = True
         br[b]["stages"] = stages
         worst = max(chain_hops(origin, ch, ends.get(b)) or [0.0])
-        if worst > REACH_UM + 1e-6:
-            raise ValueError(f"{kind}.{b}: hop {worst:.0f} um > {REACH_UM:g} after the rewrite (no legal site on the route)")
+        if worst > max_um + 1e-6:
+            raise ValueError(f"{kind}.{b}: hop {worst:.0f} um > {max_um:g} after the rewrite (no legal site on the route)")
     if chains and not changed:
         return cfg, dict(kind=kind, changed=False, depth=cfg.get("depth"), stages=n)
     reuse = 1 if (kind == "writer" and cfg.get("reuse_relay_origin")) else 0
@@ -142,7 +148,7 @@ def rewrite_key(cfg, kind, origin, ends, relay_um, free, raw_of):
                      worst_hop_um=round(max(max(chain_hops(origin, ch, ends.get(b)) or [0.0]) for b, ch in chains.items()), 1))
 
 
-def apply_type(t, tn, origin, ends_by_kind, free, raw_of):
+def apply_type(t, tn, origin, ends_by_kind, free, raw_of, max_um=REACH_UM):
     """t = type dict, edited in place only when clock.landing_chain_relay_um is set.  -> report (changed False without the key)"""
     ck = t.get("clock") or {}
     um = ck.get(KEY)
@@ -153,11 +159,13 @@ def apply_type(t, tn, origin, ends_by_kind, free, raw_of):
         raise ValueError(f"{tn}: clock.{KEY} must be a number, not a bool")
     if not (isinstance(um, (int, float)) and 50.0 <= um <= REACH_UM):
         raise ValueError(f"{tn}: clock.{KEY} must be a number in 50..{REACH_UM:g}")
+    if not (isinstance(max_um, (int, float)) and not isinstance(max_um, bool) and um <= max_um <= REACH_UM):
+        raise ValueError(f"{tn}: the hard bound {max_um!r} must be a number in {um:g}..{REACH_UM:g} (target..405)")
     for key, kind in KEYS:
         cfg = ck.get(key)
         if not cfg or not cfg.get("branches"):
             continue
-        new, r = rewrite_key(cfg, kind, origin, ends_by_kind.get(kind) or {}, float(um), free, raw_of)
+        new, r = rewrite_key(cfg, kind, origin, ends_by_kind.get(kind) or {}, float(um), free, raw_of, float(max_um))
         r["key"] = key
         rep["keys"].append(r)
         if r["changed"]:
@@ -190,7 +198,19 @@ def _near_rect(p, r):
     return (min(max(p[0], r[0]), r[2]), min(max(p[1], r[1]), r[3]))
 
 
-def run(plan_path, out_path, rx=None, set_um=None, repo=None):
+def rewrite_wanted(raw, set_um):
+    """False = no type carries the key and --set-um is not given: the plan is copied as it is (byte for byte)"""
+    return set_um is not None or any(KEY in (t.get("clock") or {}) for t in raw.get("partition_types", {}).values())
+
+
+def dump_like(raw, text):
+    """json text of raw in the input text's own indent (a compact input stays compact)"""
+    second = text.split("\n", 2)[1] if text.count("\n") > 1 else ""
+    indent = len(second) - len(second.lstrip(" ")) or None
+    return json.dumps(raw, indent=indent, sort_keys=False) + "\n"
+
+
+def run(plan_path, out_path, rx=None, set_um=None, max_um=REACH_UM):
     if Path(out_path).exists():
         raise SystemExit(f"{out_path} exists: a plan edit is a NEW file")
     import schema
@@ -198,7 +218,7 @@ def run(plan_path, out_path, rx=None, set_um=None, repo=None):
     import reset_tree as RT
     text = Path(plan_path).read_text()
     raw = json.loads(text)
-    if set_um is None and not any(KEY in (t.get("clock") or {}) for t in raw.get("partition_types", {}).values()):
+    if not rewrite_wanted(raw, set_um):
         Path(out_path).write_bytes(Path(plan_path).read_bytes())     # no type carries the key: the plan is copied as it is
         return [], []
     P = schema.Plan(copy.deepcopy(raw), Path(plan_path))
@@ -228,14 +248,12 @@ def run(plan_path, out_path, rx=None, set_um=None, repo=None):
             # reader ends: the ring band, approached from the last stage -> nearest rect point (a point per bus)
             rd = (t["clock"].get("landing_reader_start") or {}).get("branches") or {}
             ends_r = reader_ends(rd, ins)
-            rep = apply_type(t, tn, si["origin"], {"reader": ends_r, "writer": outs}, free, raw_of)
+            rep = apply_type(t, tn, si["origin"], {"reader": ends_r, "writer": outs}, free, raw_of, max_um)
         except ValueError as ex:
             bad.append(dict(type=tn, error=str(ex)))
             continue
         reports.append(rep)
-    second = text.split("\n", 2)[1] if text.count("\n") > 1 else ""
-    indent = len(second) - len(second.lstrip(" ")) or None       # the input's own indent (compact input stays compact)
-    Path(out_path).write_text(json.dumps(raw, indent=indent, sort_keys=False) + "\n")
+    Path(out_path).write_text(dump_like(raw, text))
     return reports, bad
 
 
@@ -245,10 +263,11 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--types")
     ap.add_argument("--set-um", type=float)
+    ap.add_argument("--max-um", type=float, default=REACH_UM, help="hard bound: only hops longer than this are rebuilt (default 405)")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     try:
-        reports, bad = run(a.plan, a.out, a.types, a.set_um)
+        reports, bad = run(a.plan, a.out, a.types, a.set_um, a.max_um)
     except (OSError, ValueError, KeyError) as ex:
         print(f"chain_relay: {ex}", file=sys.stderr)
         return 2

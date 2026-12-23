@@ -61,7 +61,7 @@ def test_every_hop_within_limit_and_depth_follows():
         cfg = t["clock"][key]
         for b in bs:
             p = pts(t, key, b)
-            assert max(man(a, c) for a, c in zip(p, p[1:])) <= 340.0 + 1e-6
+            assert max(man(a, c) for a, c in zip(p, p[1:])) <= 405.0 + 1e-6      # the hard bound
             assert len(cfg["branches"][b]["stages"]) == cfg["depth"]
 
 
@@ -90,7 +90,7 @@ def test_share_trunk_prefix_stays_equal():
     k = 0
     while k < min(len(a), len(b)) and a[k] == b[k]:
         k += 1
-    assert k >= 2                     # origin -> (500,50) hop and its inserted stage are one trunk
+    assert k >= 1                     # the origin -> (500,50) hop (400 um, under the hard bound) is one trunk stage
 
 
 def test_idempotent():
@@ -148,7 +148,7 @@ def test_short_bus_is_padded_to_the_longest_chain():
     assert len(set(counts.values())) == 1 and counts["c"] > 2
     assert t["clock"]["landing_reader_start"]["depth"] == counts["c"]
     p = pts(t, "landing_reader_start", "c")
-    assert max(man(a, c) for a, c in zip(p, p[1:])) <= 340.0 + 1e-6
+    assert max(man(a, c) for a, c in zip(p, p[1:])) <= 405.0 + 1e-6
 
 
 # ---- PR-REVIEW-4 on #845: guards that were inert
@@ -222,3 +222,73 @@ def test_plan_without_the_key_is_copied_byte_for_byte(tmp_path):
     src.write_bytes(b'{"partition_types":{"t":{"clock":{}}},   "x":1}')
     reports, bad = CR.run(str(src), str(out))
     assert out.read_bytes() == src.read_bytes() and reports == [] and bad == []
+
+
+# ---- #845 review 2: 340 is the TARGET, 405 the HARD BOUND; a second run changes nothing
+def macro_free(p):
+    """a free() that nudges: every site with 350 <= x < 450 is moved to x = 450 (a macro on the route)"""
+    return (450.0, p[1]) if 350.0 <= p[0] < 450.0 else tuple(p)
+
+
+def long_type():
+    return {"clock": {CR.KEY: 340.0, "landing_reader_start": {"depth": 1, "branches": {
+        "a": {"stages": [stage(1000.0, 50.0)]}}}}}
+
+
+def test_hop_over_the_target_but_under_the_bound_is_not_rebuilt():
+    t = long_type()
+    t["clock"]["landing_reader_start"]["branches"]["a"]["stages"] = [stage(480.0, 50.0)]     # origin -> stage 380 um: > 340, <= 405
+    before = copy.deepcopy(t)
+    rep = CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of)       # stage -> end 320 um
+    assert t == before and rep["changed"] is False
+
+
+def test_nudged_sites_second_run_changes_nothing():
+    t = long_type()
+    ends = {"reader": {"a": (1700.0, 50.0)}}
+    rep = CR.apply_type(t, "tt", ORIGIN, ends, macro_free, raw_of)
+    assert rep["changed"] is True
+    p = pts(t, "landing_reader_start", "a") + [ends["reader"]["a"]]
+    hops = [man(a, c) for a, c in zip(p, p[1:])]
+    assert max(hops) <= 405.0 + 1e-6 and max(hops) > 340.0 + 1e-6       # the nudge pushed a hop over the target, not the bound
+    once = copy.deepcopy(t)
+    rep2 = CR.apply_type(t, "tt", ORIGIN, ends, macro_free, raw_of)
+    assert t == once and rep2["changed"] is False
+
+
+def test_max_um_lowers_the_bound_and_is_checked():
+    t = long_type()
+    t["clock"]["landing_reader_start"]["branches"]["a"]["stages"] = [stage(480.0, 50.0)]
+    rep = CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (800.0, 50.0)}}, free, raw_of, 350.0)
+    assert rep["changed"] is True                                    # the 380 um hop is over an explicit 350 bound
+    for bad in (339.0, 406.0, True):
+        with pytest.raises(ValueError):
+            CR.apply_type(long_type(), "tt", ORIGIN, {"reader": {"a": (1700.0, 50.0)}}, free, raw_of, bad)
+
+
+def test_nudge_over_the_bound_fails_closed():
+    t = long_type()
+    with pytest.raises(ValueError, match="after the rewrite"):
+        CR.apply_type(t, "tt", ORIGIN, {"reader": {"a": (1700.0, 50.0)}}, lambda p: (p[0] + 200.0, p[1]), raw_of)
+
+
+# ---- #845 review 2: the plan-file helpers and the free() of pad_to
+def test_dump_like_keeps_the_input_indent():
+    raw = {"a": {"b": [1, 2]}}
+    for ind in (None, 1, 2, 4):
+        text = json.dumps(raw, indent=ind) + "\n"
+        assert CR.dump_like(raw, text) == text
+
+
+def test_rewrite_wanted_copy_rule():
+    plain = {"partition_types": {"x": {"clock": {}}, "y": {}}}
+    keyed = {"partition_types": {"x": {"clock": {CR.KEY: 340.0}}}}
+    assert CR.rewrite_wanted(plain, None) is False
+    assert CR.rewrite_wanted(keyed, None) is True
+    assert CR.rewrite_wanted(plain, 340.0) is True
+
+
+def test_pad_site_goes_through_free():
+    chain = [((500.0, 50.0), "rr_t0"), ((900.0, 50.0), "rr_t1")]
+    out = CR.pad_to(chain, 3, None, lambda p: (p[0], p[1] + 8.0), 340.0, ORIGIN)
+    assert [c[0] for c in out] == [(500.0, 50.0), (700.0, 58.0), (900.0, 50.0)] and out[1][1] is None
