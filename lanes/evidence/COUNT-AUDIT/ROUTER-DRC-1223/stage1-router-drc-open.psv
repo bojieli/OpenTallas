@@ -1,0 +1,69 @@
+die|unit|kind|signed|drc_router|db12|sweep|waiver|obligation_text
+HEAD|hd_lep0N|type|no|2.0|566976b27306|nosweep||RE-CITE REVERTED 12-12 (COORD): the 12-12 re-cite to record 70acd949e0d3 (db c3ea2228203b, PLACE-HEAD arm v4r-wrongway0-1210, router DRC 48) is withdrawn until its provenance is known; the unit cites 
+KV|kv3_hg|type|no|3.0|d6155a12ebbd|sweep 29/1519||
+KV|kv3_hg_v1__r889141819|type|no|21.0|cdebfa701615|sweep 84/2553||
+KV|kv3_hg_v1__r88f4bfb40|type|no|22.0|023767de79c3|sweep 59/2206||
+KV|kv3_hg_v1__r8dffc461a|type|no|22.0|1c4ad10f235b|nosweep||
+KV|kv3_hg_v1p2|type|no|21.0|8ab4362a15e9|sweep 96/2396||
+KV|kv3_hg_v1p3__r81da466fe|type|no|22.0|274f22209e2d|sweep 79/2402||
+KV|kv3_hg_v1p3__r838481cd7|type|no|21.0|3b56dff4343b|sweep 78/2257||
+KV|kv3_hg_v1p3__r8c662a835|type|no|22.0|bd1554528d09|sweep 72/2157||
+KV|kv3_hg_v1p4|type|no|21.0|d5ae5850a5cd|sweep 77/2351||
+KV|kv3_hg_v1p5|type|no|22.0|887054d84a9c|nosweep||
+KV|kv3_hg_v1p6|type|no|21.0|a880334283f4|nosweep||
+KV|kv3_hg_v3|type|no|3.0|08671ec21036|nosweep||
+KV|kv3_hgi_v5|type|no|22.0|9430d63fbbb0|nosweep||
+KV|kv3_hgi_v6|type|no|3.0|18fc8c9601e4|nosweep||
+KV|kv3_hgi_v7|type|no|1.0|57f831116cf6|nosweep||
+KV|kv3_hgi_v8|type|no|21.0|ffb770b4c983|nosweep||
+KV|kv3_hub_Eo|type|no|11.0|49e6b9e631df|nosweep||plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16; die assembly needs the slot size (OWNER 12-13)
+KV|kv3_hub_Wi|type|no|12.0|b46b9bd960ad|nosweep||owed plan row (COORD 12-20): the counted record 8776308d8781 (db b46b9bd960ad, KV-HUBC hubWi_e10) was built on a PRIVATE plan 4a7bc2f1, not the plan of record; the plan fix is PR #360 (open) with KV-H
+KV|kv3_hub_Wo|type|no|7.0|edf4290de338|nosweep||plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16; die assembly needs the slot size (OWNER 12-13)
+KV|kv3_pc__cl254f2e73__r872e39b5a|type|no|1.0|80948f3e59bd|sweep 44/887||
+KV|kv3_pc__cl254f2e73__r8b421e514|type|no|1.0|667f4b4c86b5|sweep 26/856||
+KV|kv3_pc__cl5a95b461__r85c02c25c|type|no|1.0|40be98be5563|sweep 63/895||
+KV|kv3_pv|type|no|39.0|ae1455c4bfa8|nosweep||
+KV|kv3_pv_v1|type|no|3.0|995ff772df77|sweep 35/2307||
+KV|kv3_pv_v12|type|no|39.0|b9f534315a95|nosweep||
+KV|kv3_pv_v2|type|no|75.0|3a6988874c8b|nosweep||
+KV|kv3_pv_v2e|type|no|36.0|1aaa5b470ae4|nosweep||
+KV|kv3_pv_v2n|type|no|75.0|8e630de20003|nosweep||
+KV|kv3_pv_v3n|type|no|57.0|6d4788474567|nosweep||
+KV|kv3_pv_v3ne|type|no|54.0|457c7ced7c2d|nosweep||
+KV|kv3_pv_v4|type|no|22.0|b99ad471b411|nosweep||
+KV|kv3_pv_v4e|type|no|90.0|bfe98de623ce|sweep 54/1873||
+KV|kv3_pv_v4n|type|no|3.0|11382bee7e25|nosweep||
+KV|kv3_pv_v5|type|no|3.0|200f71e548d7|nosweep||
+KV|kv3_pv_v5e|type|no|78.0|6aea2957b936|nosweep||
+KV|kv3_pv_v5n|type|no|57.0|8c8a628d6759|nosweep||
+KV|kv3_pv_v5ne|type|no|54.0|40ef80806812|nosweep||
+KV|kv3_pv_v6e|type|no|36.0|846df5ca9b50|nosweep||
+KV|kv3_pv_v6n|type|no|3.0|e4071e3b6f43|nosweep||
+KV|kv3_pv_v6ne|type|no|25.0|ce236b2b84ba|nosweep||
+KV|kv3_pv_v7|type|no|37.0|7649176604ab|nosweep||
+KV|kv3_pv_v7e|type|no|54.0|362766d5e376|nosweep||
+KV|kv3_pv_v8|type|no|39.0|3f96c1f9aa03|nosweep||
+QC|sle_su_c|type|no|9.0|2d3912bedd33|nosweep||post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original db f5f2206374bc; edited db 2d3912bedd33 (short scan 0, was 7; PG PASS; die bays P
+S81|col_h10_r1__t1__cl95b37463__pv1a6ec9c2|type|no|1.0|05ce123ec269|nosweep||
+S81|col_h9_r0_p3__t1__cl0cd90c0e__pv13474472|type|no|60.0|1e258fdb7691|sweep 18/1734||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 879 pg / 86 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 1e258fdb7691); label only, count unchanged
+S81|col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef|type|no|2.0|ca6722e68ab8|sweep 25/1094||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 525 pg / 63 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb ca6722e68ab8); label only, count unchanged
+S81|col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c|type|no|34.0|c8999ad6dc2b|sweep 15/1142||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 507 pg / 69 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb c8999ad6dc2b); label only, count unchanged
+S81|col_h9_r0_p5__t1__pv8995e794|type|no|56.0|175d93fc3a2c|sweep 22/1629||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 631 pg / 104 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 175d93fc3a2c); label only, count unchanged
+S81|col_h9_r1__t1__cl49d7a23e__pvadbd1880|type|no|1.0|3411d51b7c60|sweep 14/639||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 278 pg / 33 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 3411d51b7c60); label only, count unchanged
+S81|col_h9_r1__t1__cl49d7a23e__pvc25aad1b|type|no|1.0|54ca50a0254a|sweep 14/639||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 278 pg / 33 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 54ca50a0254a); label only, count unchanged
+S81|col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4|type|no|16.0|e09ed8e08bef|sweep 25/491||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 134 pg / 28 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb e09ed8e08bef); label only, count unchanged
+S81|col_h9_r2__t1__clce45cab5__pv9a22736e|type|no|136.0|769ccd207105|sweep 113/580||DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 121 pg / 30 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 769ccd207105); label only, count unchanged
+S81|dsdv_slice_c1x_C__t1|type|no|3.0|ed712f9ec241|nosweep||COUNT-AUDIT 12-21 (independent read of the lane evidence file): stage-1 die-PG obligation of the counted record 71401d60bf96 (db ed712f9ec241, routed to M11, router DRC 3): the die must supply the sup
+S81|dsdv_slice_lepe_mu_LP__t2|type|no|16.0|7f5c9e6ec7b3|nosweep||
+S81|dsdv_slice_lepe_nh_mus_C__t1|type|no|2.0|130cd6c21470|nosweep||COUNT-AUDIT 12-21 (independent read, Z52): stage-1 die-PG obligation of record c3647cc5ae35 (db 130cd6c21470, routed to M11, router DRC 2, short scan 0, PG PASS-WITH-DIE-OBLIGATION, GRT total overflow
+S81|dsdv_slice_lepe_nh_mus_LP__t1|type|no|4.0|03399c61820c|nosweep||
+S81|dsdv_slice_lepw_mu_LP__t2|type|no|16.0|f6e03dc3ea4a|nosweep||
+S81|dsdv_slice_lepw_mus_LP__t2|type|no|8.0|bd005888ff30|nosweep||
+S81|ot_s81sl_leaf__t16|type|no|3.0|13f74247aa00|nosweep||die-bay read-back FAIL (windows 18, pinface 75.05); 13 (DIE-S81-KV 12-10); mark only
+S81|ot_s81sl_leaf__t33|type|no|74.0|d6c6ee205b1b|sweep 32/828||
+S81|ot_s81sl_leaf__t52|type|no|66.0|d201d2c183ad|sweep 35/1302||
+S81|ot_s81sl_leaf__t70|type|no|3.0|b5e9e244b33a|nosweep||
+S81|ot_s81sl_leaf__t72|type|no|1.0|a40f8b91b395|nosweep||COUNT-AUDIT 12-21: counted record 45edc89040ab (db a40f8b91b395, TIER-ROUTED router DRC 1, not signed) is the Codex t72-combo kit built from CLOSURE-LEAF-COL private plan live_m11.json, not the plan o
+S81|ot_s81sl_leaf__t8|type|no|1.0|e22982c4bc2f|nosweep||owed plan row (COORD 12-20, record owner S81-OVFSTOP-10): Codex hand-moved macros in the M9 route (macro_moves.json of CODEX-LEAF-1220/t8-dual-m9-drt, macro_place 72d2ab2a1c9e2264; e.g. u_lf.u_vs [699
+S81|serdes__t4|type|no|4.0|2a88e45d3258|nosweep||
+S81|svc_hi_dsdv_svc_rs__t3_rs|type|no|8.0|0c1a5dd5adc3|nosweep||plan row owed: record 777.6x2747.52 vs plan 388.8x2747.52; die assembly needs the slot size (OWNER 12-13)

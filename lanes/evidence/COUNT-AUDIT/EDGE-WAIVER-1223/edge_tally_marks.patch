@@ -1,0 +1,80 @@
+--- a/tools/autopilot/tally_marks.py	2026-12-23 07:00:10.000000000 -0800
++++ b/tools/autopilot/tally_marks.py	2026-12-23 07:28:57.167556891 -0800
+@@ -371,6 +371,7 @@
+     if _BAD_CAVEAT:
+         print("TALLY WARNING: %d unknown caveat= token(s) in sweep rows (counted as JUDGED; known token %s): %s" % (
+             len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
++    _edge_waive(lanes)
+     for row in rows:
+         count = _CAVEAT.get(row.get("odb_sha256"))
+         row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
+@@ -378,6 +379,59 @@
+     return len(_SWEEP)
+ 
+ 
++EDGE_WAIVER = "DRC-EDGE-WAIVER.tsv"
++EDGE_BASIS = "OWNER 12-23: window-edge-only errors dismissed"
++EDGE_COLUMNS = ("die", "unit", "odb_sha256", "sweep_real", "sweep_total", "sweep_row", "seam_verdict", "seam_sha256", "artefact", "real", "undecided", "anomaly", "basis")
++_EDGE = {}           # odb sha256 -> number of sweep markers the owner's 12-23 window-edge ruling dismissed on that exact database
++_EDGE_BAD = []       # (unit, why) of every refused waiver row
++
++
++def _edge_waive(lanes):
++    """OWNER 12-23 ("may I dismiss layout errors that appear only at the edge of the checker's own window? yes"): one row per database in
++    lanes/DRC-EDGE-WAIVER.tsv (columns EDGE_COLUMNS, header row first) sets that database's sweep real count to 0 ONLY when every point holds:
++    the sha is a full 64-hex sha with a judged (not caveat) sweep row; sweep_real equals the count the sweep rows give now (a newer, worse sweep
++    cancels the row); artefact equals sweep_total (every marker of the sweep is accounted for by the SEAM-REVIEW verdict); real, undecided and
++    anomaly are all 0; the basis is exactly EDGE_BASIS; seam_verdict and seam_sha256 are named.  Anything else is refused and logged, never
++    partly applied.  Not a general switch: a database without its own row keeps its count."""
++    _EDGE.clear(); _EDGE_BAD.clear()
++    try:
++        lines = [l for l in (Path(lanes) / EDGE_WAIVER).read_text().split("\n") if l.strip() and not l.startswith("#")]
++    except OSError:
++        return
++    hdr = lines[0].split("\t") if lines else []
++    if tuple(hdr[:len(EDGE_COLUMNS)]) != EDGE_COLUMNS:
++        _EDGE_BAD.append(("-", "header is not %s" % ",".join(EDGE_COLUMNS)))
++        return
++    for l in lines[1:]:
++        r = dict(zip(hdr, l.split("\t")))
++        sha, unit = r.get("odb_sha256", ""), r.get("unit", "")
++        def ints(*ks):
++            try:
++                return [int(r[k]) for k in ks]
++            except (KeyError, ValueError):
++                return None
++        v = ints("sweep_real", "sweep_total", "artefact", "real", "undecided", "anomaly")
++        why = ""
++        if not re.fullmatch(r"[0-9a-f]{64}", sha): why = "odb_sha256 is not a full sha"
++        elif v is None: why = "a count is not a number"
++        elif sha not in _SWEEP: why = "no judged sweep row for this database"
++        elif v[0] != _SWEEP[sha] or v[0] <= 0: why = "sweep_real %s is not the current sweep count %s" % (v[0], _SWEEP[sha])
++        elif v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
++        elif v[3] or v[4] or v[5]: why = "real/undecided/anomaly not all 0"
++        elif r.get("basis") != EDGE_BASIS: why = "basis is not the owner's"
++        elif not r.get("seam_verdict") or not re.fullmatch(r"[0-9a-f]{64}", r.get("seam_sha256", "")): why = "SEAM verdict file or its sha256 missing"
++        if why:
++            _EDGE_BAD.append((unit, why)); continue
++        _EDGE[sha] = v[0]; _SWEEP[sha] = 0
++
++
++def edge_waiver_line(rows):
++    """one report line: how many counted units are DRC proven only through the owner's window-edge dismissal (never silent)"""
++    n = [r for r in rows if r.get("stage1") == "yes" and r.get("odb_sha256") in _EDGE]
++    bad = "; %d row(s) refused (first: %s)" % (len(_EDGE_BAD), "%s: %s" % _EDGE_BAD[0]) if _EDGE_BAD else ""
++    return "DRC WINDOW-EDGE DISMISSAL (OWNER 12-23): %d counted unit(s) have their sweep markers dismissed by a DRC-EDGE-WAIVER row%s\n" % (len(n), bad) if (n or _EDGE_BAD) else ""
++
++
+ def sweep_conflict_line():
+     return "SWEEP CONFLICTS (EXTRACTED): %d database sha(s) with different counts in two result rows%s" % (
+         len(_CONFLICTS), "".join("; %s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items())))
+@@ -394,7 +448,8 @@
+     """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
+     counted sha) / 'unknown' (no sweep result for the counted database yet; the SWEPT row of the table says how many per die)"""
+     real = _SWEEP.get(r.get("odb_sha256") or "")
+-    if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
++    mark = "DRC FAIL:" in (r.get("die_obligation") or "") and (r.get("odb_sha256") or "") not in _EDGE     # OWNER 12-23: a waived database's own DRC FAIL text names the markers the SEAM verdict proved artefact
++    if mark or (real or 0) > 0:
+         return "fail"
+     if r.get("trim_spacing"):
+         return "unknown"           # a post-route trim added spacing markers a fresh check_drc sees: not proven until the rebuild replaces the record

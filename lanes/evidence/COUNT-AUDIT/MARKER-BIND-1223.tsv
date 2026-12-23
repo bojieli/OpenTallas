@@ -1,0 +1,39 @@
+S81	bk_sel__t2	no	bec3c91afb56	no		epyc13:/srv/opentallas-scratch2/claude/S81-LANE/bksel_pinfix/kit/stage1_bf_20261216_082359
+QC	cbf_q00_s2	no	75813ea9564b	HIT	/srv/opentallas-scratch2/claude/F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2/DO_NOT_COUNT	intel3:/srv/opentallas-scratch2/claude/F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2/stage1
+S81	col_h9_r0_p1__t1__pv697f40c9	no	83bc475c5f82	HIT	/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9/DO_NOT_COUNT.lifted-owner-1213	epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9/stage1_bf_20261216_035715
+S81	col_h9_r0_p1__t1__pva2e3974f	no	a645e533c46c	no		epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p1__t1__pva2e3974f_1210182353/gen/col_h9_r0_p1__t1__pva2e3974f/stage1
+S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	no	b1535bdcab70	no		epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pv858fb2ba_1216024533/gen/col_h9_r2__t1__cl774acf45__pv858fb2ba/stage1
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	no	458ea7d87b5e	no		epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pve3ab90e7_1216024533/gen/col_h9_r2__t1__cl774acf45__pve3ab90e7/stage1
+S81	dsdv_slice_c1x_C__t1	no	ed712f9ec241	no		epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1/stage1_r1221pg
+S81	dsdv_slice_lepe_nh_mus_C__t1	no	130cd6c21470	HIT	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/DO_NOT_COUNT.inherited_measurement_arm_1222.txt|/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/LAYER_PROBE	epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/nhmus_route/gen/dsdv_slice_lepe_nh_mus_C__t1/stage1_r1221pg
+S81	dsdv_slice_lepe_nh_mus_LP__t1	no	03399c61820c	no		epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepe_nh_mus_LP__t1/attempt_4/gen__s2r1/dsdv_slice_lepe_nh_mus_LP__t1/stage1
+HEAD	hd_host_w	yes	babf48a7ce59	no		epyc10:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/so
+HEAD	hd_mesh	yes	b995800a32fc	no		epyc8:/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/so4
+HEAD	hd_tile	no	1eb5e1297019	no		epyc7:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_tile/armB_blk/so
+HEAD	hd_turn_a	yes	4a981d6631ad	no		epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/rip/hd_turn_a_1221/so
+HEAD	hd_turn_b	yes	5aa3c8cabf9c	no		epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b/s2close_hq/w1/i0_pads/eco/so_out
+KV	kv3_hg_v1__r889141819	no	cdebfa701615	no		epyc10:/srv/opentallas-scratch3/claude/KV-OVF-hg/genB3/kv3_hg_v1__r889141819/work/gen/kv3_hg_v1__r889141819/stage1
+KV	kv3_hg_v1__r88f4bfb40	no	023767de79c3	no		epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1__r88f4bfb40/work/gen/kv3_hg_v1__r88f4bfb40/stage1
+KV	kv3_hg_v1__r8dffc461a	no	1c4ad10f235b	no		epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1__r8dffc461a/work/gen/kv3_hg_v1__r8dffc461a/stage1
+KV	kv3_hgi_v1__cl141fc26e	no	0f4e2d8f26d0	no		epyc14:/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl141fc26e/kv3_hgi_v1__cl141fc26e/stage1_bf_20261207_220541
+KV	kv3_hub_Wi	no	b46b9bd960ad	no		epyc10:/srv/opentallas-scratch2/claude/KV-HUBC/hubWi_e10/kv3_hub_Wi_1219055147/gen/kv3_hub_Wi/s2close/so0
+KV	kv3_pv	no	ae1455c4bfa8	no		epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv/kit/stage1_bf_20261218_163227
+KV	kv3_pv_v2	no	3a6988874c8b	no		epyc7:/srv/opentallas-scratch2/claude/KV-PV-TRIM/exp_kv3_pv_v2/stage1_trim
+KV	kv3_pv_v2ne	no	64d2cc7a5843	HIT	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne/LAYER_PROBE	epyc14:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne/stage1
+KV	kv3_pv_v4	no	b99ad471b411	no		epyc8:/srv/opentallas-scratch2/claude/KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/s2close/i5_pads/eco/so_out
+KV	kv3_pv_v4ne	no	24ceb8982f85	no		epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4ne_p18v/gen/kv3_pv_v4ne/stage1
+KV	kv3_pv_v5n	no	8c8a628d6759	no		epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/codex_v5n_96/kit/stage1_bf_20261217_091812
+KV	kv3_pv_v6	no	3c1202c8b6fe	no		intel2:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6/stage1
+S81	ot_s81sl_leaf__t22	no	54b95015e78a	no		epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/ot_s81sl_leaf__t22_3292601/ot_s81sl_leaf__t22/stage1_bf_20261213_041227
+S81	ot_s81sl_leaf__t3	no	c72fd9380e18	no		epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-ERR/t3armA/gen/ot_s81sl_leaf__t3/stage1
+S81	ot_s81sl_leaf__t32	no	2031a973db3c	no		epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/ot_s81sl_leaf__t32_1713120/ot_s81sl_leaf__t32/stage1_bf_20261214_020155
+S81	ot_s81sl_leaf__t41	no	61cad74cb0a7	no		epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t41/attempt_8/gen/ot_s81sl_leaf__t41/stage1
+S81	ot_s81sl_leaf__t57	no	8ac5a3cc729f	no		epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/b57-growN2/ot_s81sl_leaf__t57/kit/gen/ot_s81sl_leaf__t57/stage1
+S81	ot_s81sl_leaf__t67	no	0a948aad7ac2	HIT	/srv/opentallas-scratch2/claude/F3-S81-LEAF/t67-drtprobe/gen/ot_s81sl_leaf__t67/DO_NOT_COUNT	epyc8:/srv/opentallas-scratch2/claude/F3-S81-LEAF/t67-drtprobe/gen/ot_s81sl_leaf__t67/s2close/so0
+S81	ot_s81sl_leaf__t72	no	a40f8b91b395	HIT	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72/DO_NOT_COUNT.inherited_closure_leaf_col_1221.txt|/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72/LAYER_PROBE	epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t72_record/gen/ot_s81sl_leaf__t72/stage1
+S81	ot_s81sl_leaf__t8	no	e22982c4bc2f	HIT	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8/DO_NOT_COUNT.inherited_closure_leaf_col_1219.txt|/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8/LAYER_PROBE	epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t8dual_record/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8/stage1
+QC	sle_ctl__cla4f6f12f	no	e27a4a4b9636	no		epyc9:/srv/opentallas-scratch2/claude/QC-SLECTL-1215/armA_H8D/sle_ctl__cla4f6f12f/stage1
+QC	sle_fe_v2	no	d5ff5524eae1	no		epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/sle_fe_v2_1207011541/gen/sle_fe_v2/stage1
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	eedf68201d98	no		epyc13:/srv/opentallas-scratch2/claude/ATTEND/pineco/slw_fw_v1__clf51c11d8__cl592e3d37/stage1b; epyc13:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/signoff_pin
+QC	slw_su_c__cl19bb38ef	no	7b39dee8b033	no		intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/slw19_4c9665db6c_1217/m9fork/gen/slw_su_c__cl19bb38ef/s2close/so0
+S81	svc_hi_dsdv_svc_rs__t3_rs	no	0c1a5dd5adc3	no		epyc7:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t3rs_route/gen/svc_hi_dsdv_svc_rs__t3_rs/stage1

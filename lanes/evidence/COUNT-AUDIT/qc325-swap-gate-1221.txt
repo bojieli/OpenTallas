@@ -1,0 +1,5 @@
+COUNT-AUDIT 12-21 swap gate evidence, QC cbx_q10__cl94a12200_h, new record be4ba17759c0e1aefb859e8f1aef6b8761d88a54d0275595a788099b3def3e5b, db b46255cf0c0a2b99d12ef26b3a4749c90d39078ed9c280fea4f0ac1fa8ef148c (counted record 16640ae25329, db 90d4757e70e3):
+- judged sweep (SWEEP-RUNNER, rt d3c5310c8dfa tool afbc5313 incl. #592): real 0 on 312 markers (class A 280 C 24 D 5 E 3); row in SIGNED-DRC-SWEEP2/results.tsv (793 lines, sha 9a13d58f9f37).
+- DIE-FIT: die_fit_row.fit_verdict on complete plan ports (3863 pins, errors []) vs the pin dump of a sha-checked copy (lanes/evidence/KV-PV-REBUILD/qc325-pindump-1221, SHA256SUMS OK, db sha = INDEX sha, 3863 pins, bbox 1235.52x2566.08 = slot): FITS, 0 missing, 0 taps, 0 moved, 0 extra.
+- INDEX: AGIdock qwen_compute cbx_q10__cl94a12200_h record be4ba17759c0 R-MINIMAL SIGNED TT 13.88 FF 2.13 LEC NONE.
+- not required by the tally for the swap: production re-sign, real-parent receipt, child nl_a0c obligation (open items, see DIE-OBLIGATION row).
