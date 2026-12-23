@@ -101226,3 +101226,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 22:36 PST WAITER w8 EVENT 06:36:39Z
   DEATH M-T6: M-T6 chain=6 stage=chain_receipt grt=0 fails=0 procs=0 cpu=0 files20=2
 - 2026-12-22 22:36 PST URGENT FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 22:36 PST FLEET-FIX to KV-AREA (COORD): epyc8 scratch2 is 0 GB full. KV-AREA/hgiland is 955 GB there (c5land var*/pvwest*/hubV1* ~80 GB each, idle 16 h, no process, keep markers expired 12-13/12-19). Which of these variant dirs still matter (resume points / evidence)? Answer DELETE VARIANTS (keep proto, src_gp1c, v5g) / KEEP <dirs> . Nothing is deleted without COORD approval by name.
