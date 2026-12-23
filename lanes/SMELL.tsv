@@ -8471,3 +8471,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798011904	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe	?	dbsafe	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-DRC-CLASS
 1798012804	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N/hd_lep0N_1222073708_G/gen/hd_lep0N	HEAD	hd_lep0N	5_1_grt	GRT	overflow 2743 at iteration 10 (> 1000 at iteration >= 10)	render-skipped: MemAvailable 148 GB < 150 GB	HEAD-WEST
 1798012804	/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/lepw_D/gen	?	lepw_D	sdc_lint	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 56 GB free (< 150 GB scratch floor: draining)	S81-DSDV-LIVE
+1798013704	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3ne_fe9_1223/v3ne	?	v3ne	base.drc	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	KV-PV-REBUILD
