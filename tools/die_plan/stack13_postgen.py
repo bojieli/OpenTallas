@@ -247,7 +247,7 @@ def _receipt(kit, ceil):
 
 
 def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False,
-           default_stack=False, low_reason=None, stack_off=False, cons_request=None, exceptions=None):
+           default_stack=False, low_reason=None, stack_off=False, cons_request=None, exceptions=None, defer_row=False):
     """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL | ERROR, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN.
     FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries.
     LAYER-DEFAULT 12-17: the ceiling is judged by stack13.resolve (default M9; below M9 / OT_GEN_STACK13=0 / a plan stack_layers != 13 only with
@@ -274,6 +274,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     if low_reason:
         renv.update({stack13.LOW_STACK_ENV: "1", stack13.LOW_STACK_REASON_ENV: low_reason})
     granted = None
+    pending = None
     try:
         try:
             ceil = stack13.resolve(layer_budget, renv)
@@ -283,15 +284,24 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
             if _n(max_layer) not in (10, 11) or (layer_budget or {}).get("stack_exception") is not None:
                 raise
             granted, why = exception_grant(kit, max_layer, exceptions)
-            if not granted:
+            if not granted and not defer_row:
                 raise stack13.StackCeilingRefused(f"{exc} [no exceptions-file row either: {why}]") from exc
-            layer_budget = dict(layer_budget or {}, stack_exception={
-                "max": max_layer, "reason": f"row {granted['unit']} of the exceptions file ({granted['counted']})"})
+            if granted:
+                layer_budget = dict(layer_budget or {}, stack_exception={
+                    "max": max_layer, "reason": f"row {granted['unit']} of the exceptions file ({granted['counted']})"})
+            else:
+                # COORD 12-23 (the circle): the provisional row is bound to the kit's macro_place.tcl sha256, which only the GENERATED kit has, while generation refused
+                # without the row.  With defer_row the kit is generated and checked, and the ceiling is NOT admitted: the receipt says "pending", and the admission hold
+                # (ot_m12_hold, every place / route launch through ot-run) refuses the kit at its first launch step until a bound row exists.  Nothing is relaxed at launch.
+                pending = {"max": max_layer, "why": why}
+                layer_budget = dict(layer_budget or {}, stack_exception={"max": max_layer, "reason": "DEFERRED: no exceptions-file row yet; the admission hold refuses place / route until a bound row exists"})
             ceil = stack13.resolve(layer_budget, renv)
     except stack13.StackCeilingRefused as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
     via_row = {"exception_row": dict(unit=granted["unit"], layer=granted["layer"], counted=granted["counted"], bind=granted["bind"],
                                                        file=granted["file"], file_sha256=granted["file_sha256"], from_snapshot=granted["from_snapshot"])} if granted else {}
+    if pending:
+        via_row = {"exception_row_pending": pending}
     if not ceil["wanted"]:
         _receipt(kit, ceil)
         return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")
@@ -376,14 +386,15 @@ def main(argv=None):
     ap.add_argument("--low-stack-reason", help="the row's OT_ALLOW_LOW_STACK_REASON (a ceiling below M9 is refused without it)")
     ap.add_argument("--cons-request", help="the row is a cons kit (OT_CONS_KIT=1) that asked this signal cap (OT_CONS_MAX_LAYER): M9+ lifts OT_CONS_SIGNAL_MAX")
     ap.add_argument("--exceptions", help="M10-M11-EXCEPTIONS.tsv read for an M10 / M11 ceiling the plan does not list (P9 12-18; default: the hold's path)")
+    ap.add_argument("--defer-exception-row", action="store_true", help="M10 / M11 with no row yet: finish the kit, record the row as pending; the admission hold refuses place / route until a bound row exists")
     ap.add_argument("--stack-off", action="store_true", help="the row set OT_GEN_STACK13=0 (a low stack: needs --low-stack-reason)")
     ap.add_argument("--check-only", action="store_true", help="a kit with stack13_kit.json: check and write the receipt, never patch")
     a = ap.parse_args(argv)
     r = (check_only(a.kit, a.plan, runner=a.runner) if a.check_only
          else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in,
-                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off, cons_request=a.cons_request, exceptions=a.exceptions))
+                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off, cons_request=a.cons_request, exceptions=a.exceptions, defer_row=a.defer_exception_row))
     keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory", "runner_warning", "m9_reservation_note",
-            "plan_note", "cons_signal_max_lifted", "exception_row")
+            "plan_note", "cons_signal_max_lifted", "exception_row", "exception_row_pending")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
           + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
     return 3 if r["verdict"] in ("FAIL", "ERROR") else 0
