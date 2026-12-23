@@ -1868,7 +1868,8 @@ def main(argv=None):
         g.error("--extra-ro requires --cow")
     if a.extra_ro:
         try:
-            COW.parse_extra(a.extra_ro, Path(a.src).resolve())
+            if str(a.base) in {e["rel"] for e in COW.parse_extra(a.extra_ro, Path(a.src).resolve())}:
+                g.error("--extra-ro cannot supply --base: the base plan must be inside the sealed source")
         except (OSError, ValueError) as e:
             g.error(str(e))
     if a.cow and (a.keep_tree or a.keep_fork):
@@ -1909,7 +1910,8 @@ def run_here(a, argv, g, cow_whole):
                     print("row_gate: cached declared action (OT_ROW_GATE_CACHE=0 turns it off)", flush=True)
                     return subprocess.run(cc, cwd=str(out), env={**os.environ, GATE_CACHED_ENV: "1"}).returncode
                 local = [] if a.local else ["--local"]
-                return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger, COW.parse_extra(a.extra_ro, src))
+                kw = {"extras": COW.parse_extra(a.extra_ro, src)} if a.extra_ro else {}      # no --extra-ro: the call is unchanged
+                return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger, **kw)
         except (OSError, ValueError) as e:
             g.error(str(e))
     with in_process_env(a.env):

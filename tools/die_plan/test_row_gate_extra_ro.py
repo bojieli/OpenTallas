@@ -118,3 +118,101 @@ else:
     assert p.read_text() == '{"x": 1}\n'                                    # the outside file is unchanged
     assert sorted(str(q.relative_to(src)) for q in src.rglob("*")) == before    # the lower tree gained no mount point and no file
     assert not (src / REL).exists()
+
+
+# ---- wiring outside row_gate_cow (PR-REVIEW-4 on #846)
+import json
+from argparse import Namespace
+
+import gate_preflight as GPF
+import row_gate as RG
+
+
+def gate_argv(src, out, *extra):
+    return ["gate", "--local", "--cow", "--die", "x", "--src", str(src), "--base", "physical/base.json", "--asbuilt", REL,
+            "--row", "ops:o.json", "--out", str(out), *extra]
+
+
+def test_extra_ro_needs_cow_and_cannot_supply_the_base(tmp_path):
+    src = tmp_path / "source"
+    sealed(src)
+    p, _ = make_extra(tmp_path)
+    argv = gate_argv(src, tmp_path / "o", "--extra-ro", f"{REL}={p}")
+    argv.remove("--cow")
+    with pytest.raises(SystemExit) as e:
+        RG.main(argv)
+    assert e.value.code == 2                                               # --extra-ro without --cow
+    with pytest.raises(SystemExit) as e:
+        RG.main(gate_argv(src, tmp_path / "o2", "--extra-ro", f"physical/newbase.json={p}", "--base", "physical/newbase.json"))
+    assert e.value.code == 2                                               # the base plan cannot be an extra file
+
+
+def test_runner_gets_extras_only_when_given(tmp_path, monkeypatch):
+    src = tmp_path / "source"
+    sealed(src)
+    p, digest = make_extra(tmp_path)
+    seen = []
+    monkeypatch.setenv("OT_ROW_GATE_CACHE", "0")
+    monkeypatch.setattr(RG.COW, "mounted", lambda out: False)
+    monkeypatch.setattr(RG, "preflight_stage", lambda a, argv: (argv, None))
+
+    def launch(argv, src_, out_, ledger, extras=()):
+        seen.append(list(extras))
+        return 0
+
+    monkeypatch.setattr(RG.COW, "run", launch)
+    assert RG.main(gate_argv(src, tmp_path / "o", "--extra-ro", f"{REL}={p}:{digest}")) == 0
+    assert seen[-1] == [dict(rel=REL, path=str(p), sha256=digest)]
+    assert RG.main(gate_argv(src, tmp_path / "o3")) == 0 and seen[-1] == []
+
+
+def test_receipt_records_the_extra_file_and_a_missing_asbuilt_is_not_ready(tmp_path, monkeypatch):
+    src = tmp_path / "source"
+    sealed(src)
+    p, digest = make_extra(tmp_path)
+    monkeypatch.setattr(RG, "rt_dir", lambda rt=None: str(tmp_path))
+    monkeypatch.setattr(RG.COW, "mounted", lambda out: True)               # already inside the overlay: the gate itself runs
+    rc = RG.main(gate_argv(src, tmp_path / "o", "--extra-ro", f"{REL}={p}"))
+    rec = json.loads((tmp_path / "o" / "ROW-READY.json").read_text())
+    assert rc == 1 and rec["extra_ro"] == [dict(rel=REL, path=str(p), sha256=digest)]
+    assert rec["asbuilt"]["sha256"] == digest                              # the as-built is the extra file, not a source file
+    argv = gate_argv(src, tmp_path / "o4", "--extra-ro", f"physical/other.json={p}")      # the as-built REL names nothing
+    assert RG.main(argv) == 1
+    rec = json.loads((tmp_path / "o4" / "ROW-READY.json").read_text())
+    assert "input missing" in rec["why"][0]
+
+
+def test_resume_key_changes_with_the_extra_file(tmp_path, monkeypatch):
+    src = tmp_path / "source"
+    sealed(src)
+    p, _ = make_extra(tmp_path)
+    for name in ("row_inputs", "env_inputs", "tool_identity"):
+        monkeypatch.setattr(RG.RZ, name, (lambda *a, **k: ({}, set())) if name == "row_inputs" else (lambda *a, **k: {}))
+    monkeypatch.setattr(RG.RZ, "tree_identity", lambda s: "tree")
+    monkeypatch.setattr(RG.RZ, "json_paths", lambda path: [])
+    class Opts(Namespace):                                              # every option the gate reads, unset = empty
+        def __getattr__(self, name):
+            return ""
+
+    a = Opts(die="x", plan_name=None, row_id=None, overrides=[], drop_failed_rows=False, base="physical/base.json", asbuilt=REL,
+                  row_meta=None, prior_writes=None, env=[], cow=True, extra_ro=[f"{REL}={p}"])
+    R = {"base": {"sha256": "b"}, "asbuilt": {"sha256": "a"}}
+    one = RG.resume_inputs(a, [], src, "rt", tmp_path, {}, "lane", R)
+    assert "extra_ro" in one["apply"]
+    p.write_text("another as-built\n")
+    two = RG.resume_inputs(a, [], src, "rt", tmp_path, {}, "lane", R)
+    assert one["apply"]["extra_ro"] != two["apply"]["extra_ro"]                              # a changed extra file re-runs the checkpointed steps
+    a.extra_ro = []
+    assert RG.resume_inputs(a, [], src, "rt", tmp_path, {}, "lane", R)["apply"]["extra_ro"] != two["apply"]["extra_ro"]
+
+
+def test_preflight_sees_the_extra_as_built(tmp_path):
+    src = tmp_path / "source"
+    sealed(src)
+    p, _ = make_extra(tmp_path)
+    a = Namespace(extra_ro=[f"{REL}={p}:{'0' * 64}"])
+    assert GPF.extra_map(a) == {REL: str(p)} and GPF.extra_map(Namespace()) == {}
+    ok = GPF.inputs_visible(src, "physical/base.json", REL, [], [], None, extra=GPF.extra_map(a))
+    assert ok["verdict"] == "PASS"
+    miss = GPF.inputs_visible(src, "physical/base.json", REL, [], [], None)           # without the extra the as-built is missing
+    assert miss["verdict"] == "FAIL" and "as-built" in miss["detail"] if "detail" in miss else miss["verdict"] == "FAIL"
