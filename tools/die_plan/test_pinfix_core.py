@@ -104,3 +104,42 @@ def test_corner_pair_judged_by_distance_like_the_scan():
     assert len(rep) == 1 and rep[0]["kind"] == "close" and rep[0]["dx_nm"] == 35 and rep[0]["dy_nm"] == 10 and not ed
     far = [box("M7", 0, 0, 32, 1000, "a"), box("M7", 32 + 35, 1000 + 25, 64 + 35, 2000, "b")]      # distance 43.0 >= 40: not a violation
     assert P.analyse("blk", far, rule, 1000, pair_gap=PR.pair_gap_nm, pair_rule=PR.pair_min_xy, max_rule=PR.max_gap_nm)[0] == []
+
+
+# ---- explicit trim list (block owner's boxes): only listed pins are trimmed, nothing else, never silently
+HOST = [box("M7", 764024, 216048, 764104, 216480, "rst_start_raw_5"), box("M7", 764112, 215904, 764144, 216672, "clk")]
+LIST = {("blk", "rst_start_raw_5"): {"layer": "M7", "new_nm": [764024, 216048, 764056, 216480]}}
+
+
+def test_listed_trim_replaces_only_the_listed_pin_box():
+    rep, ed = P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes=LIST)
+    assert len(rep) == 1 and rep[0]["fixed"] is True and rep[0]["listed"] is True and rep[0]["trimmed_pin"] == "rst_start_raw_5"
+    assert rep[0]["was_nm"] == [764024, 216048, 764104, 216480] and rep[0]["now_nm"] == [764024, 216048, 764056, 216480] and rep[0]["gap_after_nm"] == 56
+    assert list(ed.values()) == [(764024, 216048, 764056, 216480)]
+
+
+def test_unlisted_pair_stays_reported_and_the_legacy_y_trim_is_off():
+    rep, ed = P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes={})
+    assert len(rep) == 1 and rep[0]["fixed"] is False and ed == {}
+    other = {("blk", "zzz"): LIST[("blk", "rst_start_raw_5")]}
+    assert P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes=other)[1] == {}
+    bx = [box("M7", 0, 0, 32, 1500, "a"), box("M7", 40, 1000, 72, 3000, "b")]               # a legacy-trimmable pair: not trimmed while a list is given
+    rep, ed = P.analyse("blk", bx, rule, 1000, trim_close=True, trim_boxes={})
+    assert rep[0]["fixed"] is False and ed == {}
+
+
+def test_listed_box_must_lie_inside_the_old_box_and_clear_the_rule():
+    wider = {("blk", "rst_start_raw_5"): {"layer": "M7", "new_nm": [764024, 216048, 764056, 216482]}}     # clears the rule but sticks 2 nm out of the old box
+    rep, ed = P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes=wider)
+    assert rep[0]["fixed"] is False and ed == {}
+    short = {("blk", "rst_start_raw_5"): {"layer": "M7", "new_nm": [764024, 216048, 764084, 216480]}}      # gap 28 nm < 32: does not clear
+    rep, ed = P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes=short)
+    assert rep[0]["fixed"] is False and rep[0]["listed_but_not_clearing"] == "rst_start_raw_5" and ed == {}
+    wrong_layer = {("blk", "rst_start_raw_5"): {"layer": "M6", "new_nm": [764024, 216048, 764056, 216480]}}
+    assert P.analyse("blk", [list(b) for b in HOST], rule, 1000, trim_boxes=wrong_layer)[1] == {}
+
+
+def test_listed_trim_in_dbu_4000():
+    bx = [box("M7", 764024, 216048, 764104, 216480, "rst_start_raw_5", 4000), box("M7", 764112, 215904, 764144, 216672, "clk", 4000)]
+    rep, ed = P.analyse("blk", bx, rule, 4000, trim_boxes=LIST)
+    assert list(ed.values()) == [(U(764024, 4000), U(216048, 4000), U(764056, 4000), U(216480, 4000))] and rep[0]["fixed"] is True
