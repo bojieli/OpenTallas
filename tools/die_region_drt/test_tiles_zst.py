@@ -114,23 +114,46 @@ def test_receipt_odb_sha_must_match_the_decompressed_bytes(tmp_path):
     assert not [x for x in d.iterdir() if x.name.startswith('.routed.')]
 
 
-def test_both_present_uses_the_one_matching_the_receipt(tmp_path):
+def test_both_present_plain_matching_receipt_is_used(tmp_path):
     d = _tile(tmp_path, compress=True)
-    (d / 'routed.odb').write_bytes(b'stale partial copy')          # plain does not match: the zst is used
-    with T.routed_odb(tmp_path, 't0_0') as p:
-        assert p.read_bytes() == BODY
-    (d / 'routed.odb').write_bytes(BODY)                            # plain matches: it is used, no decompress
+    (d / 'routed.odb').write_bytes(BODY)
     with T.routed_odb(tmp_path, 't0_0') as p:
         assert p == d / 'routed.odb'
+
+
+def test_both_present_plain_not_matching_refused_even_with_a_valid_zst(tmp_path):
+    d = _tile(tmp_path, compress=True)
+    (d / 'routed.odb').write_bytes(b'stale partial copy')
+    assert T.zst_verified(d)
+    with pytest.raises(SystemExit, match='t0_0.*does not match'):
+        with T.routed_odb(tmp_path, 't0_0'):
+            pass
 
 
 def test_both_present_neither_matching_refused(tmp_path):
     d = _tile(tmp_path, compress=True)
     (d / 'routed.odb').write_bytes(b'other')
     (d / 'routed.odb.zst').write_bytes(b'garbage')
-    with pytest.raises(SystemExit, match='neither'):
+    with pytest.raises(SystemExit, match='does not match'):
         with T.routed_odb(tmp_path, 't0_0'):
             pass
+
+
+def test_compress_checks_the_zst_decompresses_to_the_odb(tmp_path, monkeypatch):
+    d = _tile(tmp_path)
+    real = T.subprocess.run
+
+    def bad_zstd(cmd, *a, **k):
+        r = real(cmd, *a, **k)
+        if cmd[:2] == ['zstd', '-3']:                    # the compressor "succeeds" but writes another file's content
+            other = tmp_path / 'other'
+            other.write_bytes(b'something else')
+            real(['zstd', '-q', '-f', '-o', cmd[cmd.index('-o') + 1], str(other)], check=True)
+        return r
+    monkeypatch.setattr(T.subprocess, 'run', bad_zstd)
+    with pytest.raises(SystemExit, match='does not decompress'):
+        T.compress_tile(d)
+    assert _names(d) == ['drt.log', 'routed.odb']
 
 
 def test_none_when_no_result(tmp_path):

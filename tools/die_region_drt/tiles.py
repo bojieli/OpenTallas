@@ -925,7 +925,7 @@ def routed_odb(out, name):
     """the path of a routed tile's database, or None when the tile has none.
     routed.odb alone: as it is.  routed.odb.zst alone: it must verify against the receipt (size, sha256), is decompressed to a
     private temp (mkstemp: host, pid, random) in the tile dir, checked against the receipt's odb sha256, and removed afterwards.
-    Both present: the one that matches the receipt is used (the plain file when both do); neither matching is refused."""
+    Both present: the plain file when it matches the receipt, otherwise refused (a stale plain next to a valid zst is a half-finished replace; nobody reads the zst by guess)."""
     d = Path(out) / name
     plain, comp = d / 'routed.odb', d / 'routed.odb.zst'
     _sweep_stale_temps(d)
@@ -939,9 +939,9 @@ def routed_odb(out, name):
         if plain_verified(d):
             yield plain
             return
-        if not zst_verified(d):
-            raise SystemExit(f'merge: tile {name}: both routed.odb and routed.odb.zst exist in {d} and neither matches {RECEIPT}')
-    elif not zst_verified(d):
+        raise SystemExit(f'merge: tile {name}: both routed.odb and routed.odb.zst exist in {d} and routed.odb does not match {RECEIPT}; '
+                         'remove the stale file by hand (the zst is not read silently)')
+    if not zst_verified(d):
         raise SystemExit(f'merge: tile {name}: {comp} does not match {RECEIPT} (missing, wrong size or sha256)')
     fd, tmp = tempfile.mkstemp(prefix=f'.routed.{re.sub(r"[^A-Za-z0-9-]", "_", socket.gethostname())}.{os.getpid()}.', suffix='.odb', dir=d)
     os.close(fd)
