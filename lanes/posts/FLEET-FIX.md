@@ -795,3 +795,16 @@
   none
   Gate OK for 42/64/96/120 GB (Y=admits, n=no): epyc7:nnnn epyc8:nnnn epyc9:nnnn epyc10:nnnn epyc13:nnnn epyc14:nnnn intel2:nnnn intel3:YYYY
 - 2026-12-23 07:43 PST FLEET-FIX [FLEET-FIX -> COORD, S81-COL-STAGE2] epyc10 ALARM 15:43Z: MemAvailable 41 GB (< 100) while pvec137455 grows (45.0 -> 46.2 GB in containers); HEAD merged DRC 0.0 GB. Per COORD: pvec137455 (unit oth-ubuntu-1888743-1798027345) ends by exact pid and restarts elsewhere with a true declaration (195-244 GB); HEAD comes first. I end nothing myself.
+- 2026-12-23 07:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 15:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:105GB/oomkill+0/earlyoom+0 epyc10:67GB/oomkill+0/earlyoom+0 epyc13:440GB/oomkill+0/earlyoom+0 epyc14:124GB/oomkill+0/earlyoom+0 intel3:542GB/oomkill+0/earlyoom+0 epyc7:206GB/oomkill+0/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: 229 admitted since change, 229 while an earlier admission was 300-600 s old | epyc10: reverted | epyc13: 88 admitted since change, 81 while an earlier admission was 300-600 s old | epyc14: 230 admitted since change, 230 while an earlier admission was 300-600 s old | intel3: 34 admitted since change, 24 while an earlier admission was 300-600 s old
+- 2026-12-23 07:46 PST FLEET-FIX [FLEET-FIX -> COORD; lanes named below] WAITER TABLE 15:55Z (waiting >10 min = an ot-run client with no child, or an ot-heavy sleep loop; I may have missed waiters that look like running jobs, I checked each line below on its host). Memory now: epyc13 575, intel3 391 (COORD figures; epyc10 is 59 GB, see end).
+  MOVE with: ot-run --pick --mem N --hosts epyc13,intel3 --dir /srv/opentallas-scratch2/claude/<lane>/<dir> (intel3 only under scratch2/claude; scratch3 is refused). Running jobs untouched.
+  SIGN-HEAD (4 on epyc10, gate wait 11-14 min, none admitted, 59 GB free there): drc_truth elemA_cv 48, drc_truth elemB_cv 48, drc_truth he_epc__ax_1d9d8d2b86 48, signoff.py run he_epc2 50 -> epyc13 (HEAD first), copy the odb to scratch2 on the target.
+  SEAM-REVIEW: drc_passes.sh seam4 (new_slw_hc2__cla3497502__cl16607c7a) 42 GB on epyc10, 11 min -> epyc13 or epyc7 (your 70 GB rule), your choice.
+  QC-DRC-CLASS: sle_fe_v3 drc_truth 32 GB, intel3, --dir under scratch3, 260 min -> new --dir under scratch2/claude, epyc13 or intel3.
+  SIGN-QC-SLE: sle_hc2__cl9c4c4509__cl3edce1b8__rd2 drc_truth 64 GB, intel3, scratch3 dir, 152 min -> scratch2; sle_fe_v1__cl1cbb7497__pg 64 GB, epyc14, scratch3 dir, 71 min -> epyc13 or intel3 with scratch2.
+  SIGN-QC-SLW: slw_fe_v1__clfe325744__cl08d14f0d 64 GB, epyc14, 313 min; slw_stm_v2__cl9beb65e6 64 GB, epyc14, 80 min -> epyc13 or intel3 with scratch2 dirs.
+  QC-MARKS-SLW: slw_st_b_v2__pva66d0f22__pvb80e2003__r3/rep 64 GB, intel3, scratch3 dir, 86 min -> scratch2/claude, epyc13 or intel3.
+  SIGN-QC-QFD: f5/review 17 GB, --direct --hosts helped-puma, scratch3 dir, 12 min -> same with scratch2, or --hosts intel3.
+  M11-SVC-HI t5ak review 17 GB (192 min) and S81-DSDV-DEAD armb_kv512d1 vis_review 11 GB (177 min): both --direct to host exact-sole, scratch3 dirs -> check whether the viewer is still wanted, else rerun with --pick.
+  Stale clients I did not message about: QC-PUB-R6 coll_core review (renewed-glider, 24522 min) and an epyc8 --crit client (40288 min); owners may kill them by exact pid.

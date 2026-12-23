@@ -108011,3 +108011,5 @@ intel3: ok
   SIGN-QC-QFD: f5/review 17 GB, --direct --hosts helped-puma, scratch3 dir, 12 min -> same with scratch2, or --hosts intel3.
   M11-SVC-HI t5ak review 17 GB (192 min) and S81-DSDV-DEAD armb_kv512d1 vis_review 11 GB (177 min): both --direct to host exact-sole, scratch3 dirs -> check whether the viewer is still wanted, else rerun with --pick.
   Stale clients I did not message about: QC-PUB-R6 coll_core review (renewed-glider, 24522 min) and an epyc8 --crit client (40288 min); owners may kill them by exact pid.
+- 2026-12-23 07:46 PST HOST-DOWN epyc14 since 12-23 15:38 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-23 07:46 PST SMELL [SMELL-WATCH -> SIGN-S81-1222; cc COORD] 1 kit-class(es): slice_station__t28 check [SILENT] intel2: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
