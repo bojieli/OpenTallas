@@ -1,0 +1,38 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "mode": "pins-only",
+ "shapes": 921852,
+ "pin_shapes": 1119,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 0,
+ "per_layer": {},
+ "sites": [],
+ "macro_sites": [],
+ "truncated": false,
+ "block": "kv_cland_w525_ns_4e51a",
+ "db": "/w/in.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 14902,
+  "wired": 14894,
+  "fixed_wired": 0,
+  "special": 2,
+  "macros": 0,
+  "block_pin_shapes": 1119,
+  "wire_layers": {
+   "M1": 14894,
+   "M2": 14894,
+   "M3": 12622,
+   "M4": 2078,
+   "M5": 1253
+  },
+  "pin_layers": [
+   "M5"
+  ]
+ },
+ "load_s": 7.7,
+ "scan_s": 0.0,
+ "unrouted": null,
+ "allow_unrouted": false
+}

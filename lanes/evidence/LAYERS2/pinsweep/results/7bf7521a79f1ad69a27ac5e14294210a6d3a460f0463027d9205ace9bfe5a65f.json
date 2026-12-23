@@ -1,0 +1,44 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "mode": "pins-only",
+ "shapes": 81566829,
+ "pin_shapes": 11169,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 0,
+ "per_layer": {},
+ "sites": [],
+ "macro_sites": [],
+ "truncated": false,
+ "block": "sle_st_a_v1__cl989804f6__cl18eece69",
+ "db": "/w/in.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 191293,
+  "wired": 190674,
+  "fixed_wired": 4116,
+  "special": 2,
+  "macros": 15,
+  "block_pin_shapes": 11169,
+  "wire_layers": {
+   "M1": 190661,
+   "M2": 190661,
+   "M3": 183240,
+   "M4": 74418,
+   "M5": 45899,
+   "M6": 18764,
+   "M7": 12104,
+   "M8": 2170
+  },
+  "pin_layers": [
+   "M4",
+   "M5",
+   "M6",
+   "M7"
+  ]
+ },
+ "load_s": 442.5,
+ "scan_s": 0.0,
+ "unrouted": null,
+ "allow_unrouted": false
+}
