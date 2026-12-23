@@ -35,3 +35,10 @@ None: no existing file changes. A unit is affected only if a bind/kit is started
 = step4 + lane c_W5_bn_00__rsn fixed_cycles 4->6 (latency row 25/4/25 -> 27/6/27), so W5 near and far S words both land 2 edges later and
 slw_st_a_v2__clf4365a62 keeps SKEW_S 11 (step4 gave 13) + the 24-tap clock row of coll_ft__cla4a25d77 (view_taps.py, provisional LEF 96d79dd1f637).
 Test bind (slw_st_a type emitted, rc=0, 0 errors): SKEW_S/SKEW_N/BT_LAT per slice W0..W5 11/9/3, E0 10/9/3, E1..E5 8/7/3.
+
+## Counted sources that are not (or no longer) in git (12-23)
+rtl_counted/ also holds the three bind sources of the counted design that main lacks or has moved past; the as-built names
+them (files + prefer) instead of the repo paths. sha256 (first 12): ot_qfd_coll_static_face.sv 8e088f6a8cb3 (git blob f60a9440, in no
+commit; main's last change is 12-01), ot_qfd_xslice.sv 62b4db78abec (git blob 408c1908 = commit 1a2846af 11-18; main moved on with
+c9db79d3 11-30), qfd_tt_ctlm_dv_hp13_rrloc_native32_f5_cpub39_1.sv b025318f6369 (git blob f8d94d69, 9.7 MB, never committed).
+They are byte-equal to the files DIE-QC2's attempt-six bind read (bind_sources.json) and to the counted glue tree. Not proved by a bind from a clean checkout yet.
