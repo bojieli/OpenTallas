@@ -67,6 +67,25 @@ proc ot_hei_blocks_strip {blk rows} {
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
 # STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
 # the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
+# ROUTE-OPTS: the pin-access options of the unit's own DETAILED_ROUTE_ARGS (config.mk), handed over by the runner in OT_HEI_ROUTE_OPTS
+# (route_opts.py: -via_in_pin_bottom_layer / -via_in_pin_top_layer / -min_access_points only).  Unset or empty = the route commands below
+# are byte-identical to the ones without this block.  A value that is not exactly these options is refused here too.
+proc ot_hei_route_opts {} {
+  if {![info exists ::env(OT_HEI_ROUTE_OPTS)] || [string trim $::env(OT_HEI_ROUTE_OPTS)] eq ""} { return {} }
+  set toks [regexp -all -inline {\S+} $::env(OT_HEI_ROUTE_OPTS)]
+  if {[llength $toks] % 2} { error "OT_HEI_ROUTE refusing OT_HEI_ROUTE_OPTS '$::env(OT_HEI_ROUTE_OPTS)': odd number of words" }
+  foreach {o v} $toks {
+    if {$o eq "-min_access_points"} {
+      if {![regexp {^[0-9]+$} $v]} { error "OT_HEI_ROUTE refusing OT_HEI_ROUTE_OPTS: $o $v" }
+    } elseif {$o in {-via_in_pin_bottom_layer -via_in_pin_top_layer}} {
+      if {![regexp {^M[0-9]+$} $v]} { error "OT_HEI_ROUTE refusing OT_HEI_ROUTE_OPTS: $o $v" }
+    } else {
+      error "OT_HEI_ROUTE refusing OT_HEI_ROUTE_OPTS: option $o is not one of the three taken over from DETAILED_ROUTE_ARGS"
+    }
+  }
+  puts "OT_HEI_ROUTE route options from DETAILED_ROUTE_ARGS: $toks"
+  return $toks
+}
 set hei_fz [expr {[info exists ::env(OT_HEI_FREEZE_UNRELATED)] && $::env(OT_HEI_FREEZE_UNRELATED) eq "1"}]
 if {$hei_fz} {
   source [expr {[info exists ::env(OT_HEI_CLK_FREEZE)] ? $::env(OT_HEI_CLK_FREEZE) : [file join [file dirname [info script]] .. clk_freeze.tcl]}]
@@ -111,6 +130,7 @@ if {[info exists ::env(OT_HEI_FORCE_TOP)] && $::env(OT_HEI_FORCE_TOP) ne ""} {
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
 set out $::env(OT_HEI_OUT)
+set hei_ropts [ot_hei_route_opts]
 if {$resume} {
   set selected_file [file join [file dirname $input] selected_nets.txt]
   file copy $selected_file $out/selected_nets.txt
@@ -143,7 +163,7 @@ if {$resume} {
     file copy -force $fz_state $out/fz_state.tsv
     ot_fz_load_state $out/fz_state.tsv
   }
-  ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+  ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1 {*}$hei_ropts
   if {$hei_fz} { ot_fz_thaw }
   # CKPT-BLOCKS: the temporary block rects of the run that wrote the checkpoint leave before the final write, and the count is the base's
   set hei_ck_n [ot_hei_blocks_strip $blk $hei_ck_rows]
@@ -241,7 +261,7 @@ if {[info exists ::env(OT_HEI_BLOCK_DIR)] && $::env(OT_HEI_BLOCK_DIR) ne ""} {
   }
 }
 dict for {name net} $selected { grt::add_net_to_route $net }
-pin_access
+pin_access {*}$hei_ropts
 # OT_HEI_ALLOW_CONGESTION=N (AUTO-CLOSE2 12-11, opt-in, unset = unchanged): global_route -allow_congestion, then fail when the congestion report
 # counts more than N overflows (one capacity-0 gcell under a kept wire must not stop the step; detail route and the DRC check decide).
 set hei_allow 0
@@ -283,7 +303,7 @@ if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 if {$hei_fz} { ot_fz_after_grt $out }
 ot_hei_blocks_save $out/hei_blocks.tsv $hei_base_obs [llength [$blk getObstructions]] $hei_blocks
 write_db $out/hei_grt.odb
-ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1 {*}$hei_ropts
 if {$hei_fz} { ot_fz_thaw }
 foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }
 # the written db holds exactly the base's obstruction set (route_bind check --base-odb enforces it too): a temporary one left behind fails here
