@@ -103960,3 +103960,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-23 01:50 PST FLEET epyc14 scratch2 free 27 GB (< 150): fleet floor alarm
 - 2026-12-23 01:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1798017324 rtx-pro byte report is dated in the future (1798018813)'); no counted database is released;
 - 2026-12-23 01:50 PST epyc8 scratch2 free 53 GB (state low -> ok; low <40, roomy >=150)
+- OPS-LANE 01:50 PST trend: intel3 scratch2 58187 MB.
