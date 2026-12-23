@@ -111490,3 +111490,4 @@ intel3: ok
   BASES (live now): DRC-EDGE-WAIVER f867980b761c, DIE-OBLIGATION 907d0ad9d967. PROPOSED: DRC-EDGE-WAIVER 58ae67f4bafd (59 lines, +5), DIE-OBLIGATION a93422f06ef7 (4 lines rewritten, all "same database"; the 5th unit had no DRC FAIL text). Rows: DRC-EDGE-WAIVER.rows-b6c; diff DIE-OBLIGATION-EDGE-b6c.diff; SEAM verdict copies in batch6c/verdicts/.
   STILL OUT: pv39aac7a1 and pvcca9ff41 (real gap, 14 nm M7 cland_up_ready[0] vs cland_fstart_out_x_ctl_o[0], 72 required: need a trim or ECO, owner to be named), sle_stm_v2__cl7b3062fa (no dump yet: unchecked, not clean).
   Expected count if 6a is in and 6b + 6c get a GO: +2 (6b) +5 (6c) -> 144.
+- 2026-12-23 12:34 PST ALERT guard archived_dbs.txt push to intel3: not installed: archived_dbs.txt.new is not this run's list (epoch 1798057598) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
