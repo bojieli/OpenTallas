@@ -82,8 +82,10 @@ proc write_timing_model {args} {
 """
 
 
-def _parent(tmp_path, spawn=SPAWN, child=CHILD, stale=True, fake_fail=False):
-    (tmp_path / "fake_openroad").write_text("#!/bin/sh\n[ -n \"$FAKE_FAIL\" ] && exit 3\nexec tclsh \"$2\"\n")
+def _parent(tmp_path, spawn=SPAWN, child=CHILD, stale=True, fake_fail=False, nomargin=False):
+    (tmp_path / "fake_openroad").write_text(
+        "#!/bin/sh\n[ -n \"$FAKE_FAIL\" ] && exit 3\n"
+        "[ -n \"$FAKE_NOMARGIN\" ] && { printf 'library (x) {\\n}\\n' > \"$OT_OUT/m_ff.lib\"; exit 0; }\nexec tclsh \"$2\"\n")
     (tmp_path / "fake_openroad").chmod(0o755)
     if stale:
         (tmp_path / "m_ff.lib").write_text("library (stale) {\n  /* OT_ETM_HOLD_MARGIN_PS: 5 -- stale */\n}\n")
@@ -93,6 +95,8 @@ def _parent(tmp_path, spawn=SPAWN, child=CHILD, stale=True, fake_fail=False):
     env = {"OT_OUT": str(tmp_path), "OT_MOD": "m", "OT_CORNER": "ff", "OT_OPENROAD": str(tmp_path / "fake_openroad"), "PATH": "/usr/bin:/bin"}
     if fake_fail:
         env["FAKE_FAIL"] = "1"
+    if nomargin:
+        env["FAKE_NOMARGIN"] = "1"
     return subprocess.run(["tclsh", str(script)], capture_output=True, text=True, env=env)
 
 
@@ -127,3 +131,14 @@ def test_executed_mutants_of_the_spawn_block_are_caught(tmp_path, mutant):
     r = _parent(tmp_path, spawn=spawn, fake_fail=("stale" in why))
     ok = r.returncode == 0 and "PARENT_OK" in r.stdout and (tmp_path / "m_ff.lib").exists() and "stale" not in (tmp_path / "m_ff.lib").read_text()
     assert not ok, why
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+def test_executed_child_that_exits_zero_without_the_margin_line_is_an_error(tmp_path):
+    r = _parent(tmp_path, nomargin=True)
+    assert r.returncode != 0 and "PARENT_OK" not in r.stdout and "margin line" in r.stderr
+    # and the check itself is what catches it: with the check disabled the same run is accepted
+    off = SPAWN.replace('if {![string match "*OT_ETM_HOLD_MARGIN_PS*" $ot_l2]} {', "if {0} {", 1)
+    assert off != SPAWN
+    r2 = _parent(tmp_path, spawn=off, nomargin=True)
+    assert r2.returncode == 0 and "PARENT_OK" in r2.stdout
