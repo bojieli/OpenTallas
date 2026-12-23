@@ -4356,6 +4356,8 @@ DIE_CELLS_FILE = None    # the --die-cells file, read ONCE in main (die_owned.re
 DIE_CELL_MAPS = None     # --die-cell-bays DIR: {type: flop-sized BayMap}
 BAY_DME = False          # --bay-dme: the tree builder itself sites on / by bays (clock_site: SiteMap.bay)
 BAY_REUSE_UM = 0.0       # --bay-reuse-um: a mapped type's cells first take bays another instance already uses
+BAY_CELL_SECS = None     # --bay-cell-secs: per-cell time budget of the bay legaliser (None / 0: none, as before); a cell out of time is listed
+BAY_LEVEL_SKEW_UM = None  # --bay-level-skew-um: fail the kit when the legaliser changes the root-to-node wire length of two nodes of one level by more than UM relative to each other
 ROW_SITES = False
 BAY_CTX = None
 
@@ -4363,6 +4365,30 @@ BAY_CTX = None
 def row_sites_default(flag, tree_json=None):
     """kit --clock-row-sites: explicit flag wins; unset = on for a tree this run builds, off for a stamped tree"""
     return bool(flag) if flag is not None else not tree_json
+
+
+def level_skew(nodes, before, after, limit_um=None):
+    """DIE-QC2 12-23 (PR-REVIEW-4 on #828, point 2): the bay legaliser moves cells by bays, not by levels, and reach_balance (the pad of the
+    branches next to a reach-fixed leg) ran BEFORE it.  What remains to check is the change of the wire from the root to each node: per level
+    the spread (max - min) of (after - before) over its nodes; a node moved 20 um further than its sibling is 20 um of wire later.
+    -> {level: spread_um} (worst first in 'worst'); raises ValueError over limit_um (None: report only)"""
+    def path(pos, i):
+        d, n = 0.0, i
+        while nodes[n]["parent"] is not None:
+            p = nodes[n]["parent"]
+            d += abs(pos[n][0] - pos[p][0]) + abs(pos[n][1] - pos[p][1])
+            n = p
+        return d
+    delta = defaultdict(list)
+    for i, nd in nodes.items():
+        delta[nd.get("level", 0)].append(path(after, i) - path(before, i))
+    spread = {lv: round(max(v) - min(v), 1) for lv, v in sorted(delta.items())}
+    worst = max(spread.items(), key=lambda t: t[1]) if spread else (None, 0.0)
+    out = dict(per_level_um=spread, worst_level=worst[0], worst_um=worst[1], limit_um=limit_um)
+    if limit_um is not None and worst[1] > limit_um + 1e-6:
+        raise ValueError(f"--bay-level-skew-um {limit_um:g}: the bay legaliser changed the wire to the nodes of level {worst[0]} by a spread "
+                         f"of {worst[1]:g} um: the per-level balance of the tree no longer holds (re-run reach_balance / the die STA)")
+    return out
 
 
 def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
@@ -4380,12 +4406,15 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
         pins[driver].append((x, y))
     # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
     legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
+    before_xy = {i: (nd["x"], nd["y"]) for i, nd in nodes.items()}
     place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
                                              BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
+                                             cell_secs=BAY_CELL_SECS,
                                bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
                                if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS])
     BAY_CTX["report"] = report
     xy = {c: (x, y) for c, x, y in place}
+    report["level_skew"] = level_skew(nodes, before_xy, {i: xy[node_buf[i]] for i in nodes}, BAY_LEVEL_SKEW_UM)
     for i, nd in nodes.items():
         nd["x"], nd["y"] = xy[node_buf[i]]
     for i, nd in nodes.items():
@@ -8612,6 +8641,13 @@ def main(argv=None):
     k.add_argument("--bay-dme", action="store_true",
                    help="CLKBAY opt-in (with --bay-maps): the tree builder treats a mapped block point as a clock site only "
                         "when a bay is by it, so merge points / repeaters are balanced where they will be placed")
+    k.add_argument("--bay-cell-secs", type=float, default=None, metavar="SECS",
+                   help="CLKBAY opt-in (DIE-QC2 12-23, PR-REVIEW-4 on #828): per-cell time budget of the bay legaliser; a cell that spends it "
+                        "is listed with reason 'time' and the build fails with the whole list.  Default off (no budget, as before)")
+    k.add_argument("--bay-level-skew-um", type=float, default=None, metavar="UM",
+                   help="CLKBAY opt-in: after the bay legaliser, the root-to-node wire length of each node is compared with the length "
+                        "before it; nodes of one level that changed by more than UM relative to each other fail the kit.  The per-level "
+                        "spread is always reported (BAY_CTX report level_skew); default only reports")
     k.add_argument("--bay-reuse-um", type=float, default=0.0, metavar="UM",
                    help="CLKBAY: a cell first takes a bay another instance of its type already uses within UM (bounds the "
                         "union of bays, hence abstract rectangles and the view update)")
@@ -9055,6 +9091,7 @@ def main(argv=None):
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["BAY_CELL_SECS"], globals()["BAY_LEVEL_SKEW_UM"] = a.bay_cell_secs, a.bay_level_skew_um
         globals()["NO_VIEW_TAPS_WAIVER"] = tuple(a.allow_no_view_taps)
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
@@ -9103,6 +9140,7 @@ def main(argv=None):
                                             set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
         finally:                        # one kit per call: a second caller of this process starts from the module defaults
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
+            globals()["BAY_CELL_SECS"], globals()["BAY_LEVEL_SKEW_UM"] = None, None
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
             globals()["DIE_CELLS_FILE"] = None
