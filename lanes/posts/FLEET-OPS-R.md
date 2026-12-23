@@ -8035,3 +8035,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 05:40 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 05:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
 - 2026-12-23 05:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for 94 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on intel3
+- 2026-12-23 05:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 4419 min, rt/current ceb0aa1e542f: exit 4 (see /home/ubuntu/merge-queue/log)
