@@ -378,6 +378,44 @@ def test_cached_kit_rechecks_odb_with_new_receipt(tmp_path):
         KL.cached_kit(receipt, sha)
 
 
+# SIGN-HEAD 12-23 (#897 follow-up, PR-REVIEW-2): the insertion_ps_source label written by build_kit
+def _ff_only_world(tmp_path, golden):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=golden)
+    exd = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    rec = json.loads((exd / "signoff.json").read_text())
+    rec["policy"]["insertion_bound"] = None
+    rec["policy"].update({"ff_vclk": "bound-ff", "ff_vclk_bound_ps": 202.5})
+    (exd / "signoff.json").write_text(json.dumps(rec))
+    text = "create_clock -name vclk -period 833\nset_clock_latency -source 250.0000 [get_clocks {vclk}]\n"
+    if golden:
+        (don / "constraint.sdc").write_text(text)
+    else:
+        (exd / "6_final.sdc").write_text(text)
+    return odb, sha, exp, don, mac
+
+
+def test_build_kit_labels_golden_sdc(tmp_path):
+    odb, sha, exp, don, mac = _ff_only_world(tmp_path, True)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    lint = json.loads((k / "sdc_lint.json").read_text())
+    assert (lint["insertion_ps"], lint["insertion_ff_ps"], lint["insertion_ps_source"]) == (250.0, 202.5, "golden SDC")
+    assert not (k / "POSTROUTE_SDC.json").exists()
+
+
+def test_build_kit_labels_post_route_sdc(tmp_path):
+    odb, sha, exp, don, mac = _ff_only_world(tmp_path, False)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [], [mac], postroute_sdc=True)["kit"])
+    lint = json.loads((k / "sdc_lint.json").read_text())
+    assert lint["insertion_ps"] == 250.0 and lint["insertion_ps_source"] == "post-route SDC"
+    assert (k / "POSTROUTE_SDC.json").is_file()
+
+
+def test_build_kit_full_binding_source_is_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    assert json.loads((k / "sdc_lint.json").read_text())["insertion_ps_source"] == "record"
+
+
 def test_build_kit_writes_signoff_flags_for_bound_ff_record(tmp_path):
     odb, sha, exp, don, mac = world(tmp_path)
     exd = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
