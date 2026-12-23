@@ -1,0 +1,18 @@
+die	unit	archive_sdc_files
+HEAD	hd_host_n	no sdc file in archive folder
+QC	sle_su_c	no sdc file in archive folder
+HEAD	ot_s81hd_elemA_cv	no sdc file in archive folder
+HEAD	ot_s81hd_lep_pair	no sdc file in archive folder
+QC	coll_ft__cla4a25d77	no sdc file in archive folder
+QC	coll_n	no sdc file in archive folder
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	no sdc file in archive folder
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	no sdc file in archive folder
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	no sdc file in archive folder
+QC	sle_hc2__clcc5e3e61	no sdc file in archive folder
+QC	slw_hc2__cl6bcaba89	no sdc file in archive folder
+QC	slw_hc2__cla3497502__cl16607c7a	no sdc file in archive folder
+QC	slw_hc2__cla3497502__cldc737267	no sdc file in archive folder
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	no sdc file in archive folder
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	no sdc file in archive folder
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	no sdc file in archive folder
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	no sdc file in archive folder
