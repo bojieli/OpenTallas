@@ -10562,3 +10562,4 @@
 - 2026-12-23 09:39 PST FLEET-FIX ALARM local machine / free 24 GB < 40 GB
 - 2026-12-23 09:40 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
 - 2026-12-23 09:41 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 142 GB, load 178.55 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-23 09:42 PST FLEET die-memwatch: intel3 MemAvailable 5% (52 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3234714-1798012505;ot-heavy-exit oth-ubuntu-3289961-1798012633;ot-heavy-exit oth-ubuntu-3322258-1798012699;ot-heavy-exit oth-ubuntu-3368400-1798043776;]; largest resident containers: otc-3077991-14344 43.38GiB;dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3235311 47.8GiB;prd-s2eco-dp_kv3_pv_v3ne-2877878 78.1GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
