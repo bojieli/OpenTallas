@@ -172,6 +172,30 @@ def test_cut_overflow():
     assert any("vertical cut" in x for x in e)
 
 
+def test_cut_counts_bits_by_port_window_not_lane_centre():
+    """CUT-WINDOW-1 (COORD 12-23, t52 lane ft5): a lane leaving over a wide port window counts at a cut only the bits
+    whose own exit lies across the cut, not the whole lane because the window centre does."""
+    def bits_at(win, at=250.0):
+        def m(p):
+            port(p, "x1")["window_um"] = list(win)
+        _, summ = g0(m)
+        return next(r["bits"] for r in summ["cuts"]["horizontal"] if r["at_um"] == at)
+    assert bits_at([190.0, 210.0]) == 128            # window wholly below the cut: both jogs (64 + 64) cross
+    assert bits_at([100.0, 300.0]) == 96             # centre 200 crosses; only 3/4 of the window's bits do (48 + 48)
+    assert bits_at([200.0, 300.0]) == 64             # window 200..300, bits ordered: half leave below the cut, 32 + 32
+    assert bits_at([100.0, 550.0]) == 43             # centre 325 misses the cut, 1/3 of the bits cross: 2 x 21.33 rounded UP once
+    assert bits_at([400.0, 420.0]) == 0              # no jog: nothing crosses y=250
+    import check as C
+    assert C.cut_cross_fraction(0.0, 0.0, None, (6.0, 60.0), 75.6) == 0.0   # whole window below the cut
+    assert abs(C.cut_cross_fraction(0.0, 126.0, None, (6.0, 246.0), 75.6) - 0.71) < 0.01   # ft5: 785 of 1105
+    assert C.cut_cross_fraction(0.0, 126.0, None, None, 75.6) == 1.0
+    # bit order across windows at BOTH ends is not stated: the larger of the two orders counts
+    assert C.cut_cross_fraction(50.0, 50.0, (0.0, 100.0), (0.0, 101.0), 50.0) > 0.9       # same order ~0.0, reversed ~1.0
+    assert C.cut_cross_fraction(50.0, 50.0, (0.0, 100.0), (0.0, 100.0), 50.0) == 0.0      # the SAME window both ends: a straight run
+    assert C.cut_cross_fraction(0.0, 100.0, (0.0, 10.0), (90.0, 110.0), 50.0) == 1.0
+    assert C._up(0.4) == 1 and C._up(2.0) == 2 and C._up(2.0000000001) == 2     # a 1-bit lane at 0.4 is not dropped                         # no window: as before
+
+
 def test_full_cut_band_mode_keeps_segments_demotes_full_line():
     """GRT-CALIB-1: --full-cut band moves the full-line cut to an advisory die-band WARN; segment cuts stay ERRORs;
     the default (verdict) is unchanged."""
