@@ -4,7 +4,7 @@
 //   -> real ot_dp_rsync_s2 (the die root synchroniser) -> SA (leg A) / SB (leg B) x ot_dp_rrelay -> a receiving leaf of kind K:
 //   K 0 = ot_qc_su_qfd_dv_s5_rst2 (su_lane, synchronous), 1 = ot_qc_coll_rst_leaf (coll_fold, synchronous),
 //   2 = ot_coll_rst_leaf (tp8, asynchronous assert).
-// The published table (wf_plan.json) gives for a block its release R = clocks after the die reset deasserts at its taps; the stage count
+// The published table (wf_table.json = the QC bind reset table bind_reset.json) gives for a block its release R = clocks after the die reset deasserts at its taps; the stage count
 // after the root synchroniser is S = R - 2 (the synchroniser is 2 flops) and the leaf adds 2: the leaf rises after edge
 // E_DOM + R + 2 with E_DOM = FLUSH + DOM*STEP + 6 (edges counted from the first edge after rst_n is released).
 // The expected edge numbers are computed here from the parameters; the pair check compares the two legs with each other.

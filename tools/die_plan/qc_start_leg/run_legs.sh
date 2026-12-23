@@ -9,6 +9,11 @@ modcut() { sed -n "/^module $2\b/,/^endmodule/p" $1; }
   modcut physical/die_plan/qwen_kvsys/bind/bound_b3/rtl/bind_cells.sv ot_dp_rsync_s2; modcut tools/die_plan/gen_rtl.py ot_dp_rrelay | head -3; } > $W/dut.v
 [ "$(grep -c '^module' $W/dut.v)" = 7 ] || { echo "FAIL: expected 7 modules cut, got $(grep -c '^module' $W/dut.v)"; exit 3; }
 D=tools/die_plan/qc_start_leg
+# the reset table and the root synchroniser: say which inputs this run used
+python3 -c "import json;d=json.load(open('$D/wf_table.json'));print('reset table: %s sha256 %s' % (d['source'], d['source_sha256'][:12]))"
+rs=$(sed -n "/^module ot_dp_rsync_s2/,/^endmodule/p" physical/die_plan/qwen_kvsys/bind/bound_b3/rtl/bind_cells.sv | sha256sum | cut -c1-12)
+echo "ot_dp_rsync_s2 text sha $rs (the QC bind event/qwen_compute_qc_r002t_1205_bind/rtl/bind_cells.sv has a9ed19714da6)"
+[ "$rs" = a9ed19714da6 ] || { echo "FAIL: ot_dp_rsync_s2 text differs from the QC bind's"; exit 3; }
 python3 $D/gen_cases.py $D/wf_table.json > $W/cases.txt || { echo "FAIL: reset table arithmetic"; exit 2; }
 echo "table arithmetic: release(child) = release(parent) + entry + K holds for every partition; cases: $(wc -l < $W/cases.txt)"
 one() { # DEF DOM SA KA SB KB TAG
