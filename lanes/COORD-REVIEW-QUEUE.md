@@ -100513,3 +100513,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 21:00 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v3ne s2close.queue [SILENT] intel3: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 0 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 21:00 PST epyc13 canary 256 MB dsync: 9.255904462 s
 - 2026-12-22 21:01 PST URGENT FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 0 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-22 21:01 PST URGENT: epyc8 scratch2 below 40 GB free
