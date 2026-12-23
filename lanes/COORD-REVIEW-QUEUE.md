@@ -100508,3 +100508,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-22 20:58 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 20:59 PST URGENT: epyc8 scratch2 below 40 GB free
 - 2026-12-22 21:00 PST FLEET epyc14 scratch2 free 78 GB (< 150): fleet floor alarm
+- 2026-12-22 21:00 PST URGENT: epyc8 scratch2 below 40 GB free
