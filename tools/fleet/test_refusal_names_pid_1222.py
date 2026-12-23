@@ -47,7 +47,7 @@ def test_refusal_text_carries_the_pid_for_both_branches(tmp_path, monkeypatch):
     p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(base / "run")])
     try:
         time.sleep(0.3)
-        why = G.live_usage_refusal(str(child))
+        why = G.live_usage_refusal(str(child), fresh=True)
         assert why and "inside a directory a running process or container uses" in why and "pid %d" % p.pid in why
         p2 = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(child)])
         time.sleep(0.3)
