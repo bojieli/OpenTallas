@@ -1,0 +1,5 @@
+--- SIGNED-EXCLUDE.tsv (live)
++++ SIGNED-EXCLUDE.tsv (dry)
+@@ -1 +1 @@
+-QC	slw_su_l1__cla2a78701	COORD 12-17 03:10 selected ea416ceb4298 ODB bfd909d09b7c TT and FF both CK_ERRORS 3, 28379 unconstrained. Older 51b55014e193 ODB 1ba48cf83597 also missing clocks. Restore only after complete fresh signoff. Stage 1 retained.
++QC	slw_su_l1__cla2a78701	COORD 12-17 03:10 selected ea416ceb4298 ODB bfd909d09b7c TT and FF both CK_ERRORS 3, 28379 unconstrained. Older 51b55014e193 ODB 1ba48cf83597 also missing clocks. Restore only after complete fresh signoff. Stage 1 retained. COORD 12-23 (QC-REBUILD complete rerun, same database bfd909d09b7c, same SDC and libs, read-only report to COUNT-AUDIT): FF hold -79.16 ps with 0 clock-endpoint errors and 220 internal violators; the counted 12-10 record ea416ceb4298 shows FF hold +1.91 ps with 3 clock-endpoint errors (TT and FF, ff_ref_missing, endpoint model coverage NOT RUN): a false pass. Known internal hold defect; stays out of SIGNED until a complete fresh sign-off on a repaired database counts.
