@@ -108,18 +108,50 @@ def test_core_tap_pin_is_snapped_out_of_the_reservation(monkeypatch):
     assert not hit(rs[0], x1, y1) and abs(x1 - x0) < 6.0
 
 
-def test_margin_and_pin_height_are_kept():
+def test_margin_is_kept():
     P, typ = plan(True)
     qs = rects(P, typ)
     x, y = inside(P, typ)
     sx, sy = G._snap_tap(P, x, y, tn=typ)
     gap = min(max(q[0] - (sx + 0.016), (sx - 0.016) - q[2], q[1] - (sy + 0.384), (sy - 0.384) - q[3]) for q in qs)
     assert gap >= 1.08 - 1e-6                         # pin box + margin (mutant: margin 0)
-    try:
-        _, y2 = G._snap_tap(P, 8.1, 852.0, tn=typ)
-    except ValueError:
-        return                                                          # loud refusal is acceptable
+
+
+def test_pin_height_is_kept():
+    P, typ = plan(True)
+    _, y2 = G._snap_tap(P, 8.1, 851.0, tn=typ)
     assert y2 + 0.384 + 1.08 <= 853.2 + 1e-6          # pin height term (mutant: height 0)
+
+
+def test_no_room_under_the_band_is_a_loud_refusal():
+    P, typ = plan(True)
+    with pytest.raises(ValueError, match="no PG-free interior tap track"):
+        G._snap_tap(P, 8.1, 852.0, tn=typ)
+
+
+def _wide_core_tap(outline, rs, x, y, monkeypatch):
+    from types import SimpleNamespace
+    t = {"outline_um": outline, "clock": {}, "hard_cores": []}
+    P = SimpleNamespace(types={"t": t}, layers={r["name"]: r for r in G.S.ASAP7_LAYERS}, layer_budget={"partition_signal_max": "M7"})
+    monkeypatch.setattr(G.S, "core_taps", lambda *_: [("clk_c0", x, y, {})])
+    monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: rs)
+    (_, sx, sy), = G.core_tap_pins(P, "t")
+    return sx, sy
+
+
+def test_outline_bound_uses_the_axis_of_the_pin_layer_on_a_non_square_outline(monkeypatch):
+    # outline 100 x 900: the band reaches the right edge, so the only exit on the right lies at x >= 100.6 (off the outline);
+    # with the axes swapped (bound 900) the snap would take it.  It has to go left.
+    sx, _ = _wide_core_tap([100.0, 900.0], ((40.0, 0.0, 99.5, 900.0),), 96.0, 200.0, monkeypatch)
+    assert 0.0 < sx < 40.0
+
+
+def test_outline_bound_is_strict_at_the_edge(monkeypatch):
+    # x = 100.0 is a track of the 100 um wide outline and a clear exit of this band (band edge 98.9 + pin half 0.016 + 1.08):
+    # intended: a pin ON the outline edge is not legal (0 < q < lim), so the snap goes to the left exit (mutant: <=).
+    sx, _ = _wide_core_tap([100.0, 900.0], ((40.0, 0.0, 98.9, 900.0),), 97.0, 200.0, monkeypatch)
+    assert sx < 100.0 - 1e-6
+    # (q == 0 cannot be a track: M7 tracks sit at 0.032 + k * 0.064)
 
 
 def test_opted_in_hard_pin_in_the_band_is_loud():
