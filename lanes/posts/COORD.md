@@ -10486,3 +10486,4 @@
 - 2026-12-23 04:55 PST ALL-LANES: epyc7 is open again for PROOF jobs (route_bind, drc_truth, pin and short scans, sign-off, three-grid passes): 228 GB scratch2 free, the gate admits about 200 GB. Rules: at most two jobs per lane there, declared memory = measured need plus margin, no new kits and no new whole-die jobs (COORD gives those), ot-run decides, no override. Jobs of yours that have waited more than 15 minutes on epyc8 or epyc14 without a container: move them now (check: no container, no child; copy the database by sha). epyc10 admits as well, limit there one 195 GB class job.
 - 2026-12-23 05:05 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-23 05:09 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
+- 2026-12-23 05:13 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=3.91 avg60=1.67; load 160.43
