@@ -384,16 +384,41 @@ def stack13_windows(path, n, where="local"):
     another host, an unreadable pdn.tcl, a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
     if where != "local":
         return False
+    d, _why = judged_kit_dir(path)
+    return bool(d) and _stack13_windows_in(d, n)
+
+
+def judged_kit_dir(path):
+    """(dir, why): the folder whose config.mk read_config reads for this launch dir -- path itself when it has a config.mk, else its single gen/<name>/ with one.
+    The windows must be proven in exactly that folder.  Several gen folders and none named (no config.mk at the root): (None, why), refused (PR-REVIEW-4 on #928)."""
+    if os.path.isfile(os.path.join(path, "config.mk")):
+        return path, ""
+    gens = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(path, "gen", "*", "config.mk")))
+    if len(gens) == 1:
+        return gens[0], ""
+    if len(gens) > 1:
+        return None, "%d kit folders under %s/gen (%s) and none named: set --dir to the exact gen folder" % (len(gens), path, ", ".join(os.path.basename(g) for g in gens))
+    return None, "no config.mk in %s or its gen/*" % path
+
+
+def _stack13_windows_in(d, n):
     try:
-        with open(os.path.join(path, "pdn.tcl"), errors="replace") as fh:
+        with open(os.path.join(d, "pdn.tcl"), errors="replace") as fh:
             t = fh.read()
     except OSError:
         return False
     blk = re.search(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", t, re.M | re.S)
     if not blk:
         return False
-    want = " ".join("M%d" % k for k in range(8, n + 1))
-    return ("{%s}" % want) in blk.group(0)
+    try:                                     # the kit's own stack13 record must reach the layer too (COORD 12-23: stack13_kit.json max_routing_layer)
+        with open(os.path.join(d, "stack13_kit.json"), errors="replace") as fh:
+            got = _layer_n(json.load(fh).get("max_routing_layer"))
+    except (OSError, ValueError, AttributeError):
+        return False
+    if not got or got < n:
+        return False
+    want = {"M%d" % k for k in range(8, n + 1)}
+    return any(want <= set(g.split()) for g in re.findall(r"\{([^{}]*)\}", blk.group(0)))     # a layer list naming every layer M8..M<n> (a longer list also proves a lower layer)
 
 
 def judge(text, path, allowed, probe=False, where="", env=None):
@@ -410,6 +435,9 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
     elif not admits(allowed, path, text, where) and not stack13_windows(path, n, where):
         _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
+        _jd, _jwhy = judged_kit_dir(path)
+        if not _jd and where == "local" and _jwhy.startswith(tuple("0123456789")):
+            return "HELD (OWNER 12-08): M%d on stack13: %s [%s]" % (n, _jwhy, path)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
                "run: %s%s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else "",
                                "; the kit's macro_place sha256 is %s (a row binds to it)" % (macro_sha(path, text, where) or "unreadable")))
@@ -1301,6 +1329,8 @@ def grt_layer_gate(kit, env=None):
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
     if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
         return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and stack13_windows(str(kit), eff, "local"):
+        return 0, head + " (accepted: M10-M11 on a stack13 kit with proven windows, OWNER 12-23 no longer an exception, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
         try:
