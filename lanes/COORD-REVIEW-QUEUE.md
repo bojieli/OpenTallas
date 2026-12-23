@@ -100420,3 +100420,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-22 20:25 PST URGENT: epyc8 scratch2 below 40 GB free
+- 2026-12-22 20:26 PST URGENT: epyc8 scratch2 below 40 GB free
