@@ -111768,3 +111768,5 @@ intel3: ok
 - 2026-12-23 12:52 PST ALERT guard archived_dbs.txt push to epyc10: not installed: archived_dbs.txt.new is not this run's list (epoch 1798058833) or mv failed (the host keeps its old list, which ages out: counted databases stay refused)
 - 2026-12-23 12:52 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 86 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 12:52 PST FLEET-FIX [FLEET-FIX -> COORD] 20:52Z epyc9 scratch2 free 78.7 GB (+17.7 GB/h since watch start); epyc8 scratch2 free 65 GB; epyc9 root 121 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 12:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: rt/current ff5b98021f43 != hub 008a7c9b946e. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-23 12:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current ff5b98021f43 != hub e5b8a3c9d519
