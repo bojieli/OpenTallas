@@ -1,0 +1,1 @@
+- 2026-12-23 09:07 PST DONE [QC-IDLE-5] ot-run oth-ubuntu-1564232-1798043836 on mighty-parakeet: rc=0 after 1821 s, ended 17:07:35, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core/drc.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core --mem 64 --threads 8 -- env OT_LANE=QC-IDLE-5 python3 -I /srv/opent
