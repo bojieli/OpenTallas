@@ -436,3 +436,22 @@
   cbn_q00__cl622f65d2 76765eae9667 | running epyc13 (2h49 elapsed) | not run | waits for route_bind | Q1 (16 real, 0-19 nm) | no estimate
   cbx_q10__cl94a12200_h b46255cf0c0a | OK drc 0, 649/649 exempt | not run | counted-lib sign-off running epyc9 (2h21) | none known | no estimate
   Nothing new started on epyc13. I copied the coll_ftm base.odb to epyc14 (1.4 GB, sha f7e5e165a742 checked) for the content check; I will ot-delete that tree only after your OK.
+- 2026-12-23 06:18 PST SIGN-QC-REST p76 - SDC content proof (coll_n, coll_ftm) + chain table. MEASURED.
+  
+  METHOD: both SDCs loaded in OpenSTA (openroad ot6 image) on the counted database (coll_n 35798622b3a6 base.odb; coll_ftm f7e5e165a742, sha checked), each written back with write_sdc -no_timestamp, then diffed. Files: kit constraint.sdc vs the counted db's own 6_final.sdc. Normalised files on epyc14: coll_n/sdccmp/{cn_con,cn_final}.norm.sdc, coll_ftm_sdccmp/{ftm_con,ftm_final}.norm.sdc.
+  
+  coll_n (794ca69894fd vs SDC-BANK 039a1ccef081): clocks (clk, fclk_in_rec_tx_s0_i, vclk, 4 generated), periods, uncertainties, all input/output delays on all ports (612+550 inputs, 1168 outputs), min/max delays, false path, set_load, driving cells: identical after normalisation. NOT identical: (1) set_propagated_clock on 6 clocks only in 6_final (post-CTS writer form); (2) all 66 source clock latencies (-early/-late on clk_tN ports) differ in value, from -1.3 to +7.0 ps. So this is not only a writer-form difference: the latency numbers differ.
+  coll_ftm (68eeb65e1c8a vs e6ec1df155cd): clocks (25 + 23 generated), IO delays, min/max delays, uncertainties, load, driving cell, false path: identical (no line only on one side). Different: 47 set_propagated_clock only in 6_final; 86 of 88 source latencies differ, -3.5 to +4.3 ps.
+  Limits to state in the packages: (a) the record stores no constraint sha; the archive has a constraint file in only 2 of 5 builds (coll_ftm) and 2 of 5 (coll_n); the others are "not archived". (b) Source latencies of the kit constraint differ by a few ps from the counted 6_final.sdc; I have not shown which one the record's numbers used, except that the control reproduces them (below). I did not run a re-sign with the 6_final latencies.
+  
+  coll_ftm control (ks2 kit, sibling-donor constraint 68eeb65e1c8a) vs record: SIGNED. TT sdc +19.61, FF sdc -52.8 (all-endpoint FF -108.38 = port starts), internal 0. 578 numeric corner fields: 576 equal, 2 differ = pair_skew seconds (runtime). ff_vclk_reference identical in both corners: TT latency 243.251509 ps, FF 194.424487 ps, samples 2815, missing 0, forwarded_excluded 8, mode pin_flop_mean; ff_vclk rebind; sdc_lint PASS. Only policy engine image tag and kit path strings differ. DRC 0 (274 clock/NDR exempt of 274). Pin scan (PIN-GAP, tool 47adb07b37d2): {} clean. Open: question 1 (all markers 0-19 nm), SEAM three-grid.
+  
+  TABLE (14:20Z)
+  unit | route_bind | pin scan | sign-off | owner question | end
+  coll_ftm f7e5e165a742 | OK drc 0 | {} (PIN-GAP) | SIGNED TT +19.61 FF-sdc -52.8, control = record | Q1; Q3 per ruling above | done; SEAM pending
+  coll_n 35798622b3a6 | OK drc 0 | {} (mine, rt bf08edbae196) | SIGNED TT -13.14, 605 port-start holds -> DIE-OBLIGATION | Q1; Q3 accepted by COORD | done
+  coll_ftc e1d599981dca | OK | not run | SIGNED minimal: TT -26.84 (period 859.84), FF -95.19 all / sdc -56.59 (port starts; internal not yet split out) | none (own SDC 2fac6ffde896) | done; I will split internal/port-start next
+  cbf_q01 ba8a826d1a4d | OK, 673 Metal Spacing markers, 672 exempt, 1 not exempt (not yet identified) | not run | running epyc14 since ~11:20Z | Q1 (SEAM cut-out pending) | no estimate
+  cbn_q00__cl622f65d2 76765eae9667 | running epyc13 (2h49 elapsed) | not run | waits for route_bind | Q1 (16 real, 0-19 nm) | no estimate
+  cbx_q10__cl94a12200_h b46255cf0c0a | OK drc 0, 649/649 exempt | not run | counted-lib sign-off running epyc9 (2h21) | none known | no estimate
+  Nothing new started on epyc13. I copied the coll_ftm base.odb to epyc14 (1.4 GB, sha f7e5e165a742 checked) for the content check; I will ot-delete that tree only after your OK.
