@@ -1820,3 +1820,4 @@
 2026-12-22 23:11 run 1222231125-1e5770a6	HEAD	hd_tile	stage1 yes signed no	stage1 yes signed no	counted database swapped: database a406e9d44d81 -> 1eb5e1297019, record 14b80db2544c -> b3ef33ef5a13 (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-23 00:11 run 1223001138-21bb4938	S81	dsfd_su_t_rxsb	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database c0261b8e5891: reason not recorded
 2026-12-23 00:47 run 1223004703-61f9fd85	HEAD	ot_s81hd_he_epc	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 63bb24d399d3 -> 1d9d8d2b865e, record - -> 25b50e5049c3 (count unchanged)
+2026-12-23 02:37 run 1223023745-8f0786ee	HEAD	hd_ctl_n	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 98ab6a16c03c -> 00c6f465f52b, record 18ebd698685e -> 8d2cb5297815 (count unchanged); SWAP VIA DIE-BOUND PIN
