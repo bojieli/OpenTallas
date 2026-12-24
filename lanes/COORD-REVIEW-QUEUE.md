@@ -115774,3 +115774,15 @@ intel3: ok
 - 2026-12-23 19:55 PST PHY-BRIDGE 04:20Z. Ruling noted: k9 counts at stage 1; the drc_truth candidate (M5 EOL ft2_s3_q[878] / clknet_leaf_9_clk_t2, db box 849156,161595..849180,161595 on 5_2_route.odb sha 4ae4f2a4...) goes to SEAM-REVIEW's list behind all QC/HEAD items; two-net repair after stage 2 if real.
   k5: ended by drt_end_early (applied 02:18-02:35Z, 491 violations at iteration 22, 5_2_route.odb written); its container dpkit-phy_bridge__8_12-3590859 on intel2 is still in post-route steps (20 h up), k5 not enqueued.
   Stage-2 job on k9: not one of my lanes; it was queued by the kit's own AUTO-CLOSE (stage2_queue.sh). Host epyc13, stage2_queue.sh pid 2587776, stage2_close.py run pid 3384743 (wrapper 3384704), unit oth-ubuntu-3384704-1798082246, container prd-s2eco-dp_phy_bridge__8_12-3520233-ins (up 31 min at 04:20Z), env OT_HEAVY_STAGE=2, kit k9, log kit/k9/phy_bridge__8_12/s2close.queue.log. Waiter w11 armed on pid 3384743 (reads queue log + result files when it ends). Cleanup list stays unapproved until then.
+- OPS-LANE 19:56 PST trend: epyc10 scratch2 421205 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-23 19:56 PST WAITER w8 EVENT 03:56:24Z
+  CHANGE:
+  7c7
+  < M-T7b chain=4 stage=place 2026-12 grt=14 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=15 fails=0
+- 2026-12-23 19:56 PST S81-DSDV-DEAD 04:0xZ:
+  1. t4X4/kv512V4 binds on epyc8 are NOT starving: the two bind.py processes (767d6cd4ffbb tools) are alive 1h03 at ~79% CPU each with 42 GB RSS, emit jobs spawn seconds ago, output dirs written 03:13/03:17. epyc8 load average is ~98 (155 sessions on the host), so slower than t4X3's 25 min. No BIND_REPORT yet at 03:54Z.
+  2. No reporting-only waiters: after BIND_REPORT clean I copy bind+tree to epyc10 and run the kit chain to placement (chaingD/arm4D, goal place) without asking. Scripts are ready on epyc10.
+  3. epyc14 away: t8 -> t8Xc (enlarged-origin row, strict bind clean 00:03Z) restarts from kit on epyc10: tree (13 GB) + bind_t8Xc (6 GB) streaming epyc8 -> epyc10 now, then chain with goal place (rt 48c7ee436e21, as before), image + note, then GRT. The old t8Xc chain on epyc8 (waiting on epyc14 admission) ended by exact pid 4184822 and its run-item unit stopped. t5: no usable row: t5B kit failed earlier (HPWL), t5Y/t7X rows have the origin error; only t5 arm A (epyc14, restart from CTS) exists; waits for the corrected base from GROWTH-PLAN (helper B). t10G4: asked helper B for the plan copy at 03:35Z; if none by 03:50Z I regenerate with plan_B5rs_t10X.json via the gshift generator once helper B's tap fix exists (my own gshift4 runs give 17-19 empty taps, not usable).
+  4. Rule noted: every plan I bind gets a copy on the hub (~/coord/lanes/evidence/VISUAL-1223/plans/). Hub copies owed for t4X3/kv512Vc/t8Xc (all three exist on epyc8 b5/tree).
