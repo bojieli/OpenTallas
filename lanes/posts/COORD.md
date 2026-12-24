@@ -10944,3 +10944,4 @@
 - 2026-12-24 05:30 PST FLEET epyc8 disk 05:30 PST: 95% used, 414 GB free (posted on change only: bucket or >=15 GB step; last 260 GB)
 - 2026-12-24 05:31 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=26.82 avg60=26.73; load 97.16
 - 2026-12-24 05:40 PST FLEET epyc8 disk 05:40 PST: 94% used, 512 GB free (posted on change only: bucket or >=15 GB step; last 414 GB)
+- 2026-12-24 05:41 PST FLEET-FIX ALARM local machine / free 38 GB < 40 GB
