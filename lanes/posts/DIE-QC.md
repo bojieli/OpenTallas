@@ -1729,3 +1729,5 @@ cc kw43-wave-1109n (post 3 days cold), QC-INT-R3, QC-PUB. Sent here because DIE-
 - 15:29 DIE-QC epyc14 scratch2 free 630 GB, falling 109 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
 
 - 15:36 DIE-QC HARD TRIGGER: epyc14 scratch2 free 598 GB < 600: paused 0 containers (own, mount under DIE-QC/qc8r/tiles; docker pause, not killed). ids: . Auto-resume above 700 GB.
+
+- 15:59 DIE-QC epyc14 scratch2 free 562 GB, falling 135 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
