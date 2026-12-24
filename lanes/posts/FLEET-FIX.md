@@ -2232,3 +2232,9 @@
 - 2026-12-23 16:35 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:35Z (read-only watch; owner lane in column; no restart by me):
   - 00:27Z epyc14 marker NEXT_ITERATION.json S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | }
   - 00:28Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+- 2026-12-23 16:38 PST FLEET-FIX 30-min disk line 00:38:44Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
