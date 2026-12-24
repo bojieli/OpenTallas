@@ -280,7 +280,7 @@ def unmodeled(rec, path):
     return False
 
 
-def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0, defer=False):
+def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0, defer=False, ride_strip=False):
     """-> (new plan dict, report dict).  ValueError on any refusal.  displace = (dx, dy) of --displace-riders or None.
     defer (--defer-covered): a staying point of a DEFER_CLASSES class that a NEW footprint (+halo) covers is left in place and
     listed in rep["pending_covered"] instead of refusing (a rider class with --displace-riders is still displaced)."""
@@ -335,6 +335,17 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
     rode = []
     for p, xy, ref, i0 in pts:
         own = [inst for inst in moves if inside(xy, olds[inst], 0.0)]
+        if ride_strip and not own:
+            # --ride-strip (DIE-QC2 12-24, COORD: 'everything in the strip shifts by the same amount'): a point in the strip the core moves
+            # INTO (new footprint + halo, inclusive edges, on the far side of the old footprint along the move) rides with the core, and so
+            # does the core's own contents origin.  Default off: without it such a point refuses (or is displaced) as before.
+            for inst in moves:
+                dx_, dy_ = moves[inst]; nw = final[inst]; od = olds[inst]; e_ = 1e-6
+                inc = nw[0] - halo - e_ <= xy[0] <= nw[2] + halo + e_ and nw[1] - halo - e_ <= xy[1] <= nw[3] + halo + e_
+                if inc and ((dy_ < 0 and xy[1] < od[1] - e_) or (dy_ > 0 and xy[1] > od[3] + e_)):
+                    own.append(inst)
+                elif re.match(r"^contents\[\d+\]\.origin_um$", p) and abs(xy[0] - od[0]) < e_ and abs(xy[1] - od[1]) < e_:
+                    own.append(inst)
         if len(own) > 1:
             rep["refusals"].append(f"plan point {p} = {xy} lies inside the old footprints of several moved cores {own}")
             continue
@@ -741,6 +752,9 @@ def main(argv=None):
                          "instead of the first k x offset step (which can jump a legal band narrower than the offset)")
     ap.add_argument("--max-tap-move-um", type=float, default=TAP_MAX_MOVE_UM,
                     help="refuse a covered tap that --stable-tap-names would re-site farther than this (Manhattan um)")
+    ap.add_argument("--ride-strip", action="store_true",
+                    help="points in the strip a core moves INTO (new footprint + halo, beyond the old footprint along the move) and the "
+                         "core's own contents origin ride with it by the same offset (receipted as riders), instead of refusing")
     ap.add_argument("--defer-covered", action="store_true",
                     help="write the move although it covers explicit taps / start stages / station sites: each is a pending_covered "
                          "item in OUT and the receipt; plan_gate_pre FAILs until covered_pending_resolve.py clears them")
@@ -776,7 +790,7 @@ def _main(a):
     plan = json.load(open(a.plan_in))
     try:
         new, rep = apply_moves(plan, a.type, moves, a.min_gap_um, a.halo_um, a.edge_um, displace=a.displace_riders, max_hop=a.max_hop_um,
-                               max_unmodeled=a.max_unmodeled_shift_um, defer=a.defer_covered)
+                               max_unmodeled=a.max_unmodeled_shift_um, defer=a.defer_covered, ride_strip=a.ride_strip)
     except (ValueError, KeyError, TypeError) as e:
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE {e}", file=sys.stderr)
         return 2
