@@ -576,10 +576,33 @@ dpl_check() {   # $1 = stage pid: past the limit inside the diamond 3_5 -> stop 
   dstop=1; kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid; sleep "${OT_GRT_STALL_KILL_WAIT:-20}"; kill -KILL -- -$pid 2>/dev/null
   return 0
 }
+# GPL-ROUTABILITY-GUARD 12-24 (COORD, KV-WIDE kv3_pv_v3 G2d: 24 routability resets, overflow 0.78 -> 0.31 again and again, congestion 1.28 -> 1.16, ~7 h lost): in the
+# global placement log (3_3_place_gp.tmp.log) every "GPL-0087 Routability end iteration: increase inflation and revert back to snapshot" is a reset; the best weighted routing
+# congestion so far is the minimum of the "GPL-0047 ... weighted routing congestion: X" values.  After OT_GPL_RB_MAX resets (default 2; 0 = off; env or 'export OT_GPL_RB_MAX = N' in
+# config.mk) with that minimum still >= OT_GPL_RB_CONG (default 1.0) the stage is stopped (process group of THIS run) and run ONCE more with GPL_ROUTABILITY_DRIVEN=0 on the
+# make command line; the global placement then goes on without the routability loop.  Marker run/gpl_routability_guard.json.  No gate, margin or check changes.
+GPL_RB_MAX=${OT_GPL_RB_MAX:-$(cfg_num OT_GPL_RB_MAX 2)}
+GPL_RB_CONG=${OT_GPL_RB_CONG:-1.0}
+gstop2=""
+gpl_check() {   # $1 = stage pid
+  local pid=$1 Gl n minc
+  [ "$GPL_RB_MAX" -gt 0 ] && [ -z "${OT_GPL_FALLBACK_RUN:-}" ] || return 1
+  grep -Eq '^export GPL_ROUTABILITY_DRIVEN[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null && return 1
+  Gl=$(ls "$W"/run/logs/asap7/*/base/3_3_place_gp.tmp.log 2>/dev/null | head -1)
+  [ -n "$Gl" ] && [ "$(stat -c %Y "$Gl")" -ge "$T0" ] || return 1
+  n=$(grep -c 'GPL-0087' "$Gl"); [ "$n" -ge "$GPL_RB_MAX" ] || return 1
+  minc=$(sed -n 's/.*GPL-0047.*weighted routing congestion: \([0-9.][0-9.]*\).*/\1/p' "$Gl" | sort -g | head -1)
+  [ -n "$minc" ] || return 1
+  awk -v m="$minc" -v c="$GPL_RB_CONG" 'BEGIN{exit !(m >= c)}' || return 1
+  echo "OT_GPL_RB_GUARD $n routability resets, best weighted routing congestion $minc >= $GPL_RB_CONG: stopping the stage (process group $pid), re-run once with GPL_ROUTABILITY_DRIVEN=0 $(date -u '+%F %T')"
+  printf '{"resets": %s, "best_congestion": %s, "limit_resets": %s, "limit_congestion": %s, "utc": "%s"}\n' "$n" "$minc" "$GPL_RB_MAX" "$GPL_RB_CONG" "$(date -u +%FT%TZ)" > "$W/run/gpl_routability_guard.json" 2>/dev/null
+  gstop2=1; kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid; sleep "${OT_GRT_STALL_KILL_WAIT:-20}"; kill -KILL -- -$pid 2>/dev/null
+  return 0
+}
 watch_run() {
   stall=0; gstop=""; tpost=""
   rm -f "$W/run/failfast_state.json" 2>/dev/null
-  if stall_off && [ "$POST_MAX" -le 0 ] && [ ! -f "$FF" ] && [ "$RSTALL" -le 0 ] && [ "$RLOG" -le 0 ] && { [ "$DPL_LIM" -le 0 ] || [ -n "${OT_DPL_FALLBACK_RUN:-}" ]; }; then "$@"; return $?; fi
+  if stall_off && [ "$POST_MAX" -le 0 ] && [ ! -f "$FF" ] && [ "$RSTALL" -le 0 ] && [ "$RLOG" -le 0 ] && { [ "$DPL_LIM" -le 0 ] || [ -n "${OT_DPL_FALLBACK_RUN:-}" ]; } && { [ "$GPL_RB_MAX" -le 0 ] || [ -n "${OT_GPL_FALLBACK_RUN:-}" ]; }; then "$@"; return $?; fi
   if command -v setsid >/dev/null; then setsid "$@" & else "$@" & fi
   local pid=$! Rw Tl age last
   trap 'kill -TERM -- -$pid 2>/dev/null' TERM INT
@@ -588,6 +611,7 @@ watch_run() {
     kill -0 $pid 2>/dev/null || break
     Rw=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); Tl=$(ls "$W"/run/logs/asap7/*/base/5_1_grt.tmp.log 2>/dev/null | head -1)
     if dpl_check $pid; then break; fi
+    if gpl_check $pid; then break; fi
     if ff_check; then kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid; sleep "${OT_GRT_STALL_KILL_WAIT:-20}"; kill -KILL -- -$pid 2>/dev/null; break; fi
     if [ -n "$Tl" ] && gstop_check "$Tl" $pid; then break; fi
     if [ -n "$Tl" ] && repair_check "$Tl" $pid; then break; fi
@@ -660,6 +684,11 @@ if [ -n "$dstop" ]; then
   echo "OT_DPL_DIAMOND_FALLBACK re-run with DETAIL_PLACEMENT_ARGS='$DFB' $(date -u '+%F %T')"
   OT_DPL_FALLBACK_RUN=1 watch_run "$@" "DETAIL_PLACEMENT_ARGS=$DFB"; rc=$?
   echo "OT_DPL_DIAMOND_FALLBACK rc $rc $(date -u '+%F %T')"
+fi
+if [ -n "$gstop2" ]; then
+  echo "OT_GPL_RB_GUARD re-run with GPL_ROUTABILITY_DRIVEN=0 $(date -u '+%F %T')"
+  OT_GPL_FALLBACK_RUN=1 watch_run "$@" "GPL_ROUTABILITY_DRIVEN=0"; rc=$?
+  echo "OT_GPL_RB_GUARD rc $rc $(date -u '+%F %T')"
 fi
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
 [ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then LT=60; for lf in "$W"/run/results/asap7/*/base/6_final.odb; do [ -f "$lf" ] || continue; LS=$(stat -c %s "$lf" 2>/dev/null) && [ "$LS" -ge 0 ] 2>/dev/null && LT=$((60 + LS / 20000000)); done; [ "$LT" -le 1800 ] || LT=1800; ERRF=$(mktemp "$W/grt_layer_check.err.XXXXXX" 2>/dev/null) || ERRF=/dev/null; timeout "$LT" python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>"$ERRF"; lrc=$?; [ "$lrc" = 0 ] || echo "OT_GRT_LAYER_CHECK NOT-RUN: the check ended with rc $lrc$([ "$lrc" = 124 ] && echo " (timeout after ${LT}s: 60 s plus 6_final.odb size at 20 MB/s, capped at 1800 s)") (stderr in $ERRF): the router layer was not compared, no record is written"; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
