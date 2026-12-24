@@ -348,3 +348,33 @@ def test_copied_head_kit_does_not_trust_metadata_over_exact_plan_parts(copied_he
         CSE.write_for_kit(tmp_path, HEAD_TYPE, kr, parts=HEAD_PARTS, strict=True, plan_path=plan)
     with pytest.raises(ValueError, match="UNVERIFIED"):
         CSE.write_for_kit(tmp_path, HEAD_TYPE, kr, parts=parts, strict=True, plan_path=plan)
+
+
+def unverified(ev):
+    ev["verification"] = "UNVERIFIED"
+    ev["unverified_bits"] = ["strap_ca_pad[0]", "strap_ca_pad[1]", "strap_ca_efall[0]"]
+    ev["parent_ties"] = {}
+    return ev
+
+
+def test_unverified_scalar_one_bit_strap_is_warned_not_extra(tmp_path, monkeypatch):
+    """KV-BRIDGE 12-24: a width-1 strap whose RTL port is scalar (bterm 'strap_ca_efall') was 'extra' under UNVERIFIED"""
+    rc, res = run_audit(tmp_path, monkeypatch, ["strap_ca_pad[0]", "strap_ca_pad[1]", "strap_ca_efall"], unverified(evidence()))
+    assert (rc, res["verdict"], res["extra"], sorted(res["count_straps_unverified"])) == \
+        (0, "PASS", [], ["strap_ca_efall", "strap_ca_pad[0]", "strap_ca_pad[1]"])
+
+
+def test_unverified_one_bit_bus_form_still_warned(tmp_path, monkeypatch):
+    rc, res = run_audit(tmp_path, monkeypatch, ["strap_ca_efall[0]"], unverified(evidence()))
+    assert (rc, res["verdict"], res["count_straps_unverified"]) == (0, "PASS", ["strap_ca_efall[0]"])
+
+
+def test_unverified_real_extra_pin_still_fails(tmp_path, monkeypatch):
+    rc, res = run_audit(tmp_path, monkeypatch, ["strap_ca_efall", "strap_other"], unverified(evidence()))
+    assert (rc, res["verdict"], res["extra"]) == (1, "FAIL", ["strap_other"])
+
+
+def test_unverified_wide_strap_bare_name_is_not_aliased(tmp_path, monkeypatch):
+    """only declared width-1 straps get the bare name: a bare 'strap_ca_pad' (2-bit strap) stays extra"""
+    rc, res = run_audit(tmp_path, monkeypatch, ["strap_ca_pad"], unverified(evidence()))
+    assert (rc, res["extra"]) == (1, ["strap_ca_pad"])
