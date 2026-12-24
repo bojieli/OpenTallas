@@ -5275,7 +5275,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "source /work/clock/make_tracks.tcl"]
     root = nodes[0]
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
-    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER)
+    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra})      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -7586,13 +7586,23 @@ def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9):
     return best
 
 
-def check_written_ports(P, view_ok, tap_ports, written, waiver=()):
-    """-> (counts per type {type: {'OVERLAP': n, 'NEAR': n}}, near [(type, instance, tap, gap)], bad [(type, instance, tap, why)])"""
+def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None, declared=()):
+    """-> (counts per type {type: {'OVERLAP': n, 'NEAR': n}}, near [(type, instance, tap, gap)], bad [(type, instance, tap, why)]).
+    DIE-HEAD 12-23 (kit4m died after 9846 s, KeyError 'st_b1312'): a tap whose `part` is not a plan part (a START stage tap of --extra-taps, kind "stage") has no
+    type and no view pin to check: it is skipped BEFORE the P.parts lookup and its tap name is appended to `skipped` (counted in TAP_PORT_REPORT) -- but ONLY when
+    its part is one `declared` by die_owned.load_extra_taps (COORD 12-23); any other part that is not a plan part (a misspelt real one) is a `bad` entry."""
     boxes = {w[0]: w for w in written}
     cache, near, bad = {}, [], []
     counts = {tn: {"OVERLAP": 0, "NEAR": 0} for tn in sorted(view_ok)          # every closed type with view taps shows up, a silently skipped one with 0 / 0
               if tn not in waiver and (P.types[tn].get("clock") or {}).get("view_taps")}
     for tp, _x, _y, part, port, _i in tap_ports:
+        if part not in P.parts:
+            if part in declared:
+                if skipped is not None:
+                    skipped.append(tp)
+            else:
+                bad.append(("-", part, tp, "its part is neither a plan part nor declared by --extra-taps (a misspelt part name?)"))
+            continue
         tn = P.parts[part]["type"]
         lef = view_ok.get(tn)
         if lef is None or tn in waiver or not (P.types[tn].get("clock") or {}).get("view_taps"):
@@ -7622,13 +7632,14 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=()):
     return counts, near, bad
 
 
-def require_written_ports(P, tap_ports, waiver=()):
+def require_written_ports(P, tap_ports, waiver=(), declared=()):
     """stop (SystemExit) when a written tap port of a closed type is neither on its view pin (OVERLAP) nor NEAR it; print the NEAR counts per type (listed in TAP_PORT_REPORT)"""
     if not PORT_CHECK_VIEWS:
         return
-    counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver)
+    skipped = []
+    counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver, skipped, declared)
     TAP_PORT_REPORT.clear()
-    TAP_PORT_REPORT.update(counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
+    TAP_PORT_REPORT.update(skipped_not_plan_part=len(skipped), skipped_not_plan_part_first=skipped[:10], counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
     if bad:
         raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
                          + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))

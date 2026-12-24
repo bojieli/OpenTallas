@@ -58,6 +58,11 @@ module ot_coll_tp8_static #(
     parameter integer GC      = 8,      // gather input cadence: 8 output words per input word on a 1-word output
     parameter integer CCLK    = 0,      // 1: each hardened fold slice on its own clock entry (clk_pfold / clk_xfold)
     parameter integer FSRST   = 0,      // 1: each hardened fold slice on its own reset entry (rst_pfold / rst_xfold), same release depth
+`ifdef OT_TP8S_SWDP_MASK
+    parameter integer SWDP    = `OT_TP8S_SWDP_MASK,   // build define form (e.g. OT_TP8S_SWDP_MASK=8 = macro 3 only); parameter default 0 otherwise
+`else
+    parameter integer SWDP    = 0,      // S ring write-data pre-stage mask (bit m: macro g_sring[m] gets one more write register); needs OT_TP8S_SWDREG, 0 = unchanged
+`endif
     parameter integer FW      = 32 * LANES,
     parameter integer PW      = FW + 2 + TAGW,
     parameter integer RW      = FW + 2
@@ -421,6 +426,9 @@ module ot_coll_tp8_static #(
     assign sx_peer_slot = sxp_q;
     wire [SEW-1:0] s_rd;
     genvar gm;
+`ifndef OT_TP8S_SWDREG
+    initial if (SWDP != 0) $error("ot_coll_tp8_static: SWDP needs OT_TP8S_SWDREG (and SRDREG)");
+`endif
 `ifdef OT_TP8S_SRDREG
     // QC-PLAN-R7 V2 (FABLE-PD-QC-1840 row 4, OWNER: registered memory reads): the S ring read is issued one cycle earlier
     // (cc - LS: the word written LS >= 2 cycles before; read-before-write macro) and its output is registered on the
@@ -433,6 +441,7 @@ module ot_coll_tp8_static #(
 `endif
 `ifdef OT_TP8S_SWDREG
     initial if (LS < 3) $error("ot_coll_tp8_static: OT_TP8S_SWDREG needs LS >= 3");
+    initial if (SWDP != 0 && LS < 4) $error("ot_coll_tp8_static: SWDP needs LS >= 4");
 `else
     initial if (LS < 2) $error("ot_coll_tp8_static: OT_TP8S_SRDREG needs LS >= 2");
 `endif
@@ -444,7 +453,21 @@ module ot_coll_tp8_static #(
         // The write lands one cycle later (data and address both delayed 1); with LS >= 3 the read still follows the
         // write, so s_rd carries the same word in the same cycle (0 added cycles).
         reg [127:0] s_wd_q; reg [8:0] s_wa_q;
-        always @(posedge s_ck) begin s_wd_q <= s_wd[gm*128 +: 128]; s_wa_q <= cc; end
+        // SWDP bit gm (QC-IDLE-5 coll_core: g_wd[3].u_tcv -> mux -> long wire -> g_sring[3].s_wd_q, -235..-285 ps): a second write
+        // register in front of s_wd_q (data and address both delayed one more cycle). The ring macro gm alone lands its word two
+        // cycles after the unregistered form; the read of that address comes LS cycles later (LS >= 4), so s_rd carries the same
+        // word in the same cycle: 0 added cycles, no port changes latency, and the other macros need no stage (each macro's
+        // content is time-shifted on its own; every reader sees complete words LS cycles after the write).
+        if ((SWDP >> gm) & 1) begin : g_pre
+            reg [127:0] s_wd_p; reg [8:0] s_wa_p;
+`ifdef OT_TP8S_MUT_SWDP
+            always @(posedge s_ck) begin s_wd_p <= s_wd[gm*128 +: 128]; s_wa_p <= cc; s_wd_q <= s_wd_p; s_wa_q <= cc; end   // mutant: address not delayed with the data
+`else
+            always @(posedge s_ck) begin s_wd_p <= s_wd[gm*128 +: 128]; s_wa_p <= cc; s_wd_q <= s_wd_p; s_wa_q <= s_wa_p; end
+`endif
+        end else begin : g_nopre
+            always @(posedge s_ck) begin s_wd_q <= s_wd[gm*128 +: 128]; s_wa_q <= cc; end
+        end
         ot_sram_1r1w_512x128_m4_r2c2 u_m (.clk(s_ck), .r_ce_in(1'b1), .r_addr_in(cc - 9'(LS)),
             .rd_out(s_rd_m[gm*128 +: 128]), .w_ce_in(1'b1), .w_addr_in(s_wa_q), .wd_in(s_wd_q),
             .w_mask_in({128{1'b1}}), .rr_en(2'b0), .rr_addr(14'b0), .cr_en(2'b0), .cr_sel(14'b0));

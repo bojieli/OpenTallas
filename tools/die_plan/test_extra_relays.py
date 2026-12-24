@@ -27,6 +27,15 @@ class Extra(unittest.TestCase):
         r = t["relays"][3]; self.assertEqual((r["q"], r["d"], r["depth"], r["xy"], r["kind"], r["tap"]), ("rst_rl_9", "rst_rl_1", 3, [250.0, 100.0], "stand_in", None))
         self.assertEqual(r["name"], "u_rrl_9"); self.assertEqual(t["n_tree"], 4)
 
+    def test_a_stand_in_never_takes_the_name_of_a_tap_relay(self):
+        tr = tree()
+        tr["relays"].append(dict(name="u_rrl_9", xy=[50.0, 50.0], d="rst_rl_0", q="rst_n_t5", depth=2, tap=0, kind="tap"))       # a tap relay is named by its index, not its net
+        t = RT.apply_extra_relays(tr, [row(), row(name="rst_rl_10", parent="rst_rl_9", depth=4, xy=[260.0, 100.0])], 300.0, (1000.0, 1000.0), 8.64)
+        names = [r["name"] for r in t["relays"]]
+        self.assertEqual(len(set(names)), len(names)); self.assertEqual(len({r["q"] for r in t["relays"]}), len(t["relays"]))
+        self.assertEqual(names[-2:], ["u_rrl_10", "u_rrl_11"])         # the second row's own number (10) is taken by the first, so it moves on again
+        self.assertEqual(apply([row()])["relays"][3]["name"], "u_rrl_9")  # no clash: the name stays u_rrl_<k> as before
+
     def test_depth_one_hangs_off_the_root(self):
         t = apply([row(depth=1, parent="rst_root_n", xy=[100.0, 100.0])]); self.assertEqual(t["relays"][3]["d"], "rst_root_n")
 
