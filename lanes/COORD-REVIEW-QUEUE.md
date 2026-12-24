@@ -114069,3 +114069,7 @@ intel3: ok
   epyc14 | 200 / 1007 | 559 | 102.31 / 96 | ? / ? | -
   intel3 | 735 / 1007 | 149 | 46.66 / 112 | ? / ? | -
   intel2 | 508 / 1007 | 225 | 79.89 / 112 | ? / ? | -
+## 2026-12-24T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1223154444-ac7a0a4b written 2026-12-23 15:44; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-24T00:05Z | 29 | 27 | 0 | 2 | 168 | 130 | 0 | 38 | 157 | +76 |
