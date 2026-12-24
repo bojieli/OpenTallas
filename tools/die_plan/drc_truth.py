@@ -462,6 +462,12 @@ def _geometry_verdict(m, need=MIN_GAP_NM):
     return "REAL-CANDIDATE", "two-net non-spacing" if len(nets) == 2 else "not a judged class"
 
 
+def real_all(rows):
+    """COORD 12-24: EVERY real candidate of the report (real_first keeps 20), so a dismissal can be matched box by box: rule, layer, box (nm), nets, why
+    (the class text of the judgement).  len(real_all) == real_candidates.  Embedding callers drop it like real_first (records stay small)."""
+    return [dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], why=r["why"]) for r in rows if r["verdict"] == "REAL-CANDIDATE"]
+
+
 def _real_examples(rows, limit=32):
     """Keep the first real marker per rule and layer, prioritizing shorts when capped."""
     groups = {}
@@ -511,7 +517,8 @@ def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None):
                 class_e=cnt["ARTIFACT-E"], **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}), real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
                 real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
-                real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20])
+                real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20],
+                real_all=real_all(rows))
 
 
 def count_rule(router_drc, router_sha, odb_sha, truth):

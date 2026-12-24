@@ -56,7 +56,7 @@ def record_truth(run, truth):
     """the absolute count of the edited database into the run's 5_2_route.json (drc_truth); nothing else is changed"""
     for p in Path(run).glob("logs/asap7/*/base/5_2_route.json"):
         m = json.loads(p.read_text())
-        m["drc_truth"] = {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}
+        m["drc_truth"] = {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}
         p.unlink()
         p.write_text(json.dumps(m, indent=2) + "\n")
 

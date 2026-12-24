@@ -5178,7 +5178,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
                            **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {}),
                            **({"kit_hooks": hooks} if hooks else {}),
-                           **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
+                           **({"drc_truth": {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
