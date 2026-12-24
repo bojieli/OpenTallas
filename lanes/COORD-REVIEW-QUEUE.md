@@ -104015,3 +104015,4 @@ intel3: ok
 - OPS-LANE 14:12 PST trend: intel3 scratch2 181521 MB.
 - 2026-12-24 14:12 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 22:12Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   59 min | SIGN-QC-QFD-OWN | ..GN-QC-QFD-OWN/NKLIST/RBIND_76765eae_DO_NOT_COUNT | asked epyc7 | declared 83 -> keep (?) | client-blocked 1685197 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc7 --strict- | admits now: epyc8,intel3
+- OPS-LANE 14:14 PST trend: epyc10 scratch2 546821 MB (floor 50 GB), epyc14 scratch2 282227 MB (floor 150 GB).
