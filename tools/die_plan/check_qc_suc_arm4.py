@@ -19,7 +19,7 @@ import rows_qc_suc_vwc_seat as R  # noqa: E402
 from rows_qc_suc_arm4 import l1, OLD_E, OLD_N, BANKS  # noqa: E402
 
 
-def check(plan, T, ref, root=".", hop=405.0, validate=True):
+def check(plan, T, ref, root=".", hop=405.0, validate=True, refuse_dup=False):
     bad, info = [], {}
     t, r = plan["partition_types"][T], ref["partition_types"][T]
     W, H = t["outline_um"]
@@ -70,6 +70,13 @@ def check(plan, T, ref, root=".", hop=405.0, validate=True):
             bad.append(f"(b) seat {k} {q} inside a hard core or outside the outline")
             break
     info["bank_seats_checked"] = len(new_bank)
+    seen = {}
+    for k in new_bank:
+        seen.setdefault(tuple(rs[k]), []).append(k)
+    info["duplicate_bank_seats"] = sum(len(v) - 1 for v in seen.values())
+    info["max_flops_on_one_seat"] = max((len(v) for v in seen.values()), default=0)
+    if refuse_dup and info["duplicate_bank_seats"]:
+        bad.append(f"(b) {info['duplicate_bank_seats']} bank flops share a seat with another re-seated flop (max {info['max_flops_on_one_seat']} on one site)")
     a, b = json.loads(json.dumps(plan)), json.loads(json.dumps(ref))
     for x, y in ((a, b),):
         ta, tb = x["partition_types"][T], y["partition_types"][T]
@@ -96,9 +103,10 @@ def main(argv=None):
     ap.add_argument("plan"); ap.add_argument("type"); ap.add_argument("--ref", required=True)
     ap.add_argument("--root", default="."); ap.add_argument("--hop", type=float, default=405.0)
     ap.add_argument("--no-validate", action="store_true")
+    ap.add_argument("--refuse-duplicates", action="store_true", help="fail when two re-seated bank flops get the same seat")
     A = ap.parse_args(argv)
     plan = json.loads(Path(A.plan).read_bytes()); ref = json.loads(Path(A.ref).read_bytes())
-    bad, info = check(plan, A.type, ref, A.root, A.hop, not A.no_validate)
+    bad, info = check(plan, A.type, ref, A.root, A.hop, not A.no_validate, A.refuse_duplicates)
     print(json.dumps(info))
     for line in bad:
         print("FAIL " + line)

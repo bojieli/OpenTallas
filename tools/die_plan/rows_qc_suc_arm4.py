@@ -44,7 +44,7 @@ def along(poly, d):
 
 
 def free_near(q, boxes, W, H, step=8.64, halo=2.0):
-    """q if it is outside every hard core, else the nearest lattice site that is (L1 search, inside the outline)."""
+    """q if it is outside every hard core, else the nearest lattice site that is (L1 search, inside the outline); None when no site is free."""
     if not any(R.inside(q, b, halo) for b in boxes.values()):
         return q
     best = None
@@ -54,7 +54,14 @@ def free_near(q, boxes, W, H, step=8.64, halo=2.0):
                 c = (round(q[0] + dx * step, 3), round(q[1] + dy * step, 3))
                 if 0 <= c[0] <= W and 0 <= c[1] <= H and not any(R.inside(c, b, halo) for b in boxes.values()):
                     return list(c)
-    return q
+    return None
+
+
+def need_free(q, boxes, W, H, what):
+    c = free_near(q, boxes, W, H)
+    if c is None:
+        raise ValueError(f"{what}: no free site near {q} (every lattice site within 200 rings is inside a hard core or outside the outline)")
+    return c
 
 
 def estation(t, W, rep, boxes, hop=300.0):
@@ -89,7 +96,7 @@ def estation(t, W, rep, boxes, hop=300.0):
             continue
         L = sum(l1(a, b) for a, b in zip(poly, poly[1:]))
         n = len(old)
-        new = [free_near(along(poly, L * (k + 1) / (n + 1)), boxes, W, H) for k in range(n)]
+        new = [need_free(along(poly, L * (k + 1) / (n + 1)), boxes, W, H, f"row {i} {s['conn']} reg {k}") for k in range(n)]
         if e_from:
             s["from_um"] = e_from
         if e_to:
@@ -108,15 +115,15 @@ def estation(t, W, rep, boxes, hop=300.0):
             for key in list(rs):
                 if key.startswith(pre) and key[len(pre):len(pre) + 1] in (".", "/"):
                     q = [min(max(rs[key][0] + d[0], 0.0), W), min(max(rs[key][1] + d[1], 0.0), H)]   # stay inside the outline
-                    rs[key] = [round(v, 3) for v in free_near(q, boxes, W, H)]                       # and out of every hard core
+                    rs[key] = [round(v, 3) for v in need_free(q, boxes, W, H, f"seat {key}")]                       # and out of every hard core
                     shifted += 1
     rep["estation_rows"] = [dict(row=i, conn=c, regs=len(o), route_um=round(L, 1), hop_um=round(L / (len(o) + 1), 1)) for i, c, o, n_, L in moved]
     rep["estation_seats_moved"] = shifted
 
 
-def parse_bank(path):
+def parse_bank_lines(lines):
     out = []
-    for ln in Path(path).read_text().splitlines():
+    for ln in lines:
         m = BF.match(ln.replace("\\", ""))
         if not m:
             continue
@@ -124,6 +131,10 @@ def parse_bank(path):
         sv = [float(v) for v in s.split()] if s.strip() else []
         out.append(dict(bank=bank, idx=int(idx), f=(float(x), float(y)), s=(sv[0], sv[1]) if len(sv) >= 2 and ff else None, p=(float(px), float(py)), mac=mac))
     return out
+
+
+def parse_bank(path):
+    return parse_bank_lines(Path(path).read_text().splitlines())
 
 
 def free_grid(boxes, W, H, step=8.64, halo=2.0):
@@ -137,12 +148,12 @@ def free_grid(boxes, W, H, step=8.64, halo=2.0):
     return pts
 
 
-def bank_balance(t, rows, hop, rep, boxes):
+def bank_balance(t, rows, hop, rep, boxes, unique=False):
     W, H = t["outline_um"]
     grid = free_grid(boxes, W, H)
     rs = t.setdefault("relay_sites", {})
     n_set = n_skip = 0
-    before = after = 0.0
+    taken = set()
     worst = []
     for r in rows:
         if r["bank"] not in BANKS or r["s"] is None:
@@ -151,7 +162,8 @@ def bank_balance(t, rows, hop, rep, boxes):
         d0, q0 = l1(r["s"], r["f"]), l1(r["f"], r["p"])
         if max(d0, q0) <= hop:
             continue
-        c = min(grid, key=lambda g: (max(l1(r["s"], g), l1(g, r["p"])), l1(r["s"], g) + l1(g, r["p"])))
+        c = min((g for g in grid if not (unique and g in taken)), key=lambda g: (max(l1(r["s"], g), l1(g, r["p"])), l1(r["s"], g) + l1(g, r["p"])))
+        taken.add(c)
         d1, q1 = l1(r["s"], c), l1(c, r["p"])
         if max(d1, q1) >= max(d0, q0):
             n_skip += 1
@@ -178,6 +190,7 @@ def main(argv=None):
     ap.add_argument("--no-bank", action="store_true")
     ap.add_argument("--root", default=".")
     ap.add_argument("--hop", type=float, default=300.0)
+    ap.add_argument("--unique-seats", action="store_true", help="give every re-seated bank flop its own lattice site (default: flops with equal D and Q ends share the best site)")
     A = ap.parse_args(argv)
     raw = json.loads(Path(A.inp).read_bytes())
     t = raw["partition_types"].get(A.type)
@@ -190,7 +203,7 @@ def main(argv=None):
     if not A.no_bank:
         if not A.bank:
             sys.exit("REFUSED: --bank BANK.txt is required (or pass --no-bank)")
-        bank_balance(t, parse_bank(A.bank), A.hop, rep, boxes)
+        bank_balance(t, parse_bank(A.bank), A.hop, rep, boxes, A.unique_seats)
     Path(A.out).write_text(json.dumps(raw, separators=(",", ":")) + "\n")
     Path(A.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps(rep))
