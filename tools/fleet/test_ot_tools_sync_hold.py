@@ -1,5 +1,6 @@
 """RT/rt-hold: follow does not promote a main a hold line matches (COORD 12-24); real functions, tmp dirs, a real temporary git repo."""
 import calendar
+import json
 import pathlib
 import shutil
 import subprocess
@@ -109,6 +110,46 @@ class Hold(unittest.TestCase):
         rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12]))
         self.assertEqual((rc, synced), (0, []))
         self.assertTrue(any(l.startswith("follow: HOLD ") for l in self.logs))
+
+    def qual(self, full):
+        (self.m.RT / f"{full[:12]}.qual.json").write_text(json.dumps(
+            {"cand": full[:12], "verdict": "GREEN", "version": 1, "tier": "full", "checks": ["x"]}))
+
+    def gated(self, cur, full, hold_sha, greens):
+        m = self.m
+        for gr in greens:
+            self.qual(gr)
+        self.hold(self.line(hold_sha[:12]))
+        m.fetch_runtime_main = lambda: full
+        m.current = lambda: cur[:12]
+        m.release_mode = lambda: "gated"
+        synced = []
+        m.sync_guarded = lambda sha, *a, **k: synced.append(sha) or 0
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            rc = m.follow_locked(False)
+        return rc, synced
+
+    def extend(self, n):
+        r = self.m.REPO
+        for i in range(n):
+            g(r, "commit", "-q", "--allow-empty", "-m", f"d{i}")
+            self.c.append(g(r, "rev-parse", "HEAD"))
+
+    def test_held_newest_skips_to_older_green_without_held_commit(self):
+        # c0 current, c1 green older (no held), c2 = held commit, c3 green containing it, c4 = main (held)
+        self.extend(2)
+        c = self.c
+        rc, synced = self.gated(c[0], c[4], c[2], [c[1], c[3]])
+        self.assertEqual((rc, synced), (0, [c[1]]))                 # c1 promoted; c3 (contains the held commit) and c4 skipped
+        holds = [l for l in self.logs if l.startswith("follow: HOLD ")]
+        self.assertTrue(any(c[4][:12] in l for l in holds) and any(c[3][:12] in l for l in holds))
+        self.assertFalse(any(c[1][:12] in l for l in holds))
+
+    def test_held_newest_and_only_green_contains_held_promotes_nothing(self):
+        self.extend(2)
+        c = self.c
+        rc, synced = self.gated(c[0], c[4], c[2], [c[3]])
+        self.assertEqual((rc, synced), (0, []))
 
     def test_follow_without_hold_syncs(self):
         rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12], PAST))

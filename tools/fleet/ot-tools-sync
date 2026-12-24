@@ -2793,9 +2793,9 @@ def requalify(name, root=None):
     return 0
 
 
-def newest_green(cur, full, root=None):
+def newest_green(cur, full, root=None, hold=None):
     """the newest qualified-green candidate strictly after rt/current and on main (fast-forward), else ''"""
-    root = root or RT
+    root = root or RT                                      # hold(g, cur_full) -> a hold line or None: held candidates are skipped (logged HOLD), never promoted
     best, best_n = "", -1
     try:
         cur_full = git("rev-parse", f"{cur}^{{commit}}").strip()
@@ -2810,6 +2810,10 @@ def newest_green(cur, full, root=None):
         except Exception:                                  # noqa: BLE001
             continue
         if not (runtime_ancestor(cur_full, g) and runtime_ancestor(g, full)):
+            continue
+        h = hold(g, cur_full) if hold else None
+        if h:
+            hold_log_once(g, h, cur)
             continue
         n = int(git("rev-list", "--count", f"{cur_full}..{g}").strip() or 0)
         if n > best_n:
@@ -3000,12 +3004,17 @@ def follow_locked(hosts):
         if not cur_full or S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", cur_full, full]).returncode != 0:
             log(f"follow: origin/main {sha12(full)} does not contain rt/current {cur}; not fast-forward, skipped")
             return 0
-    held = hold_match(full, cur_full)                      # COORD 12-24: RT/rt-hold stops the promotion, the timer cannot read messages
-    if held:
+    held = hold_match(full, cur_full)                      # COORD 12-24: RT/rt-hold, the timer cannot read messages
+    if held:                                               # the held main is skipped, not the tick: an older qualified-green candidate that does not contain the held commit still goes
         hold_log_once(full, held, cur)
-        return 0
+        g = newest_green(cur, full, hold=hold_match) if cur and release_mode() == "gated" else ""
+        if not g:
+            return 0
+        rc = sync_guarded(g, hosts, False, operation=sync_locked)
+        log(f"release: promoted qualified {sha12(g)} (main {sha12(full)} is on hold) rc={rc}")
+        return rc
     if release_mode() == "gated":                           # TOOL-RELEASE: an older candidate qualified green while main moved on: promote it first
-        g = newest_green(cur, full) if cur else ""
+        g = newest_green(cur, full, hold=hold_match) if cur else ""
         if g and sha12(g) != sha12(full):
             rc = sync_guarded(g, hosts, False, operation=sync_locked)
             log(f"release: promoted qualified {sha12(g)} (main is {sha12(full)}) rc={rc}")
