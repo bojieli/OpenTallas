@@ -100594,3 +100594,5 @@ intel3: ok
   - epyc7 pid 2168093 448 h lane CODEX-AC (last post 412 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 448 h lane CODEX-AC (last post 412 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 448 h lane CODEX-AC (last post 412 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 05:17 PST RENDER [SMELL-WATCH -> QC-INT-R3, QC-REBUILD-2, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: slw_su_c PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224094531/gen/slw_su_c__cl92142dac/vis_review/place-gp-1224-0515PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
