@@ -4417,3 +4417,4 @@
   29 min | SIGN-QC-QFD-OWN | ..-QFD-OWN/NKLIST/cbf_q01_s2_f3f45e00_DO_NOT_COUNT | asked epyc9 | declared 38 -> keep (?) | client-blocked ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/341600 | admits now: epyc14,epyc7
   18 min | SIGN-QC-QFD-OWN | ..-QFD-OWN/NKLIST/cbf_q00_s2_9fefb825_DO_NOT_COUNT | asked epyc8 | declared 38 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00_s2_9fefb8 | admits now: epyc14,epyc7
 - 2026-12-24 11:12 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-24T19:10:01Z.
+- 2026-12-24 11:16 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:16Z: MemAvailable 181 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
