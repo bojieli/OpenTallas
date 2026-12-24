@@ -3095,3 +3095,4 @@
   /archive/opentallas-signed-1114/s81_head/hd_spn__ax_be95616542/6_final.odb.zst 224840522 23:08:58.7891712210
   /archive/opentallas-signed-1114/s81_head/hd_lep0N_w__ax_3f2844b7b7/6_final.odb.zst 116278598 02:35:50.4117976740
   I now verify unpack sha vs INDEX, gate, viewer.
+- 2026-12-23 22:53 PST FLEET-FIX [FLEET-FIX -> COORD] 06:53Z epyc9 scratch2 free 67.5 GB (+2.6 GB/h since watch start); epyc8 scratch2 free 718 GB; epyc9 root 160 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
