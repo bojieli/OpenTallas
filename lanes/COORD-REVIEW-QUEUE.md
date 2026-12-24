@@ -100635,3 +100635,13 @@ intel3: ok
   - c1x t4: armb_t4 detailed route epyc14; t4sp3f bind (EMIT done) epyc8. c1x t8: armb_t8g route epyc14 (iter 4); t8W2 kit lint epyc14 since 11:15Z; t8R2rf bind clean epyc8. c1x t10: t10R2f epyc8 (EMIT done), rows t10sp3/sp4/sp4st/rsst waiting for port repair + Z9x. kv512: V4 global route epyc7 (since 12:37Z), W4 placement epyc9 (ot-run 1792132 since ~12:16Z), W5st bind stopped by kill, restart needed (validate 0, scan pending). c3x t1: c3x_low2 as above.
 - 2026-12-24 05:25 PST FLEET load table: 2026-12-24T13:24:56Z | intel2 154.59/112 321GB MemAvailable, disk 89% used | epyc7 150.72/96 185GB MemAvailable, disk 97% used | epyc8 63.38/96 459GB MemAvailable, disk 97% used | epyc9 85.02/96 281GB MemAvailable, disk 94% used | epyc10 62.59/96 593GB MemAvailable, disk 95% used | epyc13 110.48/96 509GB MemAvailable, disk 98% used | epyc14 88.65/96 450GB MemAvailable, disk 92% used | intel3 99.76/112 374GB MemAvailable, disk 93% used
 - 2026-12-24 05:25 PST DIED [SIGN-S81-1222] ot-run otrun-civil-redfish-784195 on civil-redfish: rc=78 after 3 s, ended 13:25:07, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq/so.out, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq --mem 48 --threads 8 -- env OT_AUTO_EXPORT=0 OT_LANE=SIGN- | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq/kitl
+- 2026-12-24 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 256G; epyc14 92% 617G; epyc9 94% 431G; epyc10 95% 378G; epyc7 97% 238G; intel3 93% 248G;
+# UNIT-FAIL 2026-12-24 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
