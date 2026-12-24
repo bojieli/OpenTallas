@@ -104355,3 +104355,4 @@ intel3: ok
   (5) e2_abf6eff1: my own drc_truth is not run (queued at POOL); the 'check on intel3 since 14:58 PST' is not mine (unknown which job): please say what it is if it is mine to collect.
   Packets at COUNT-AUDIT: 01 (w292, w525), 02 (w524, w525, w652). Lint results to COUNT-AUDIT when the so_ctx records land.
 - 2026-12-24 15:10 PST FLEET load table: 2026-12-24T23:09:54Z | intel2 182.07/112 371GB MemAvailable, disk 97% used | epyc7 169.59/96 125GB MemAvailable, disk 94% used | epyc8 122.80/96 228GB MemAvailable, disk 97% used | epyc9 108.26/96 331GB MemAvailable, disk 99% used | epyc10 107.65/96 311GB MemAvailable, disk 94% used | epyc13 129.14/96 440GB MemAvailable, disk 97% used | epyc14 88.30/96 144GB MemAvailable, disk 96% used | intel3 122.62/112 325GB MemAvailable, disk 97% used
+- 2026-12-24 15:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
