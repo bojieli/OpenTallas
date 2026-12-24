@@ -3520,3 +3520,4 @@
   168 min | SIGN-QC-QFD-OWN | ..cratch2/claude/private/SIGN-QC-QFD-OWN/cbx_mdrc3 | asked epyc9 | declared 64 -> keep (?) | client-blocked allow_empty": "(^|>)ot_rom_4096x266_m8(\\$[0-9]+)?\\$" | admits now: epyc14,epyc10,epyc8,epyc7
   104 min | S81-COL-STAGE2 | ..col_h9_r2__t1__clce45cab5__pvb7e88dd2/s2close_r1 | asked epyc10 | declared 100 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 101 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 237 - 100  | admits now: epyc8,epyc7
   31 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_mrg | asked intel2 | declared 96 -> keep (?) | gate@intel2 ot-heavy: waiting for memory on tolerant-swine: SIMPLE_PEAK: MemAvailable 116 - 128 headro | admits now: epyc8,epyc7
+- 2026-12-24 01:43 PST FLEET-FIX to COORD: canary epyc8 60 min CLEAN. Jobs admitted 57 (admit.log lines), min MemAvailable 147 GB (headroom 48), swap used max 8.0 GB (start 8.0), oom_kill counter 325->325. Started avail 259 GB.

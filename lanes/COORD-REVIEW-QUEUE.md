@@ -118745,3 +118745,4 @@ intel3: ok
   t5 global route (armb_t5) | 3391258 | ended | 64 GB
   total 304 GB requested. Kept: armb_t4 and armb_t8g (detailed route), kv512V4 placement on epyc7 (ot-run 872353) until the wide kv512 is ready. Databases, logs and DEAD_* pictures stay on disk and in VISUAL-1223 (t4X4/t8Xc had no 3_place.odb yet). Input for the wide rows: t8 = armb_t8g GRT 827 (picture DEAD_t8g), kv512 = DEAD_kv512 (GRT 1272 iter4 / final 625, 22 bins), t10 = armb_t10X GRT log.
   Wide rows: spread_type.py from merge 26178486 running on epyc8 now for t8Xc (->plan_B5rs_t8W.json) and kv512V4 (->plan_B5rs_kv512W.json), floor 60 um (no D/C measured).
+- 2026-12-24 01:43 PST FLEET-FIX to COORD: canary epyc8 60 min CLEAN. Jobs admitted 57 (admit.log lines), min MemAvailable 147 GB (headroom 48), swap used max 8.0 GB (start 8.0), oom_kill counter 325->325. Started avail 259 GB.
