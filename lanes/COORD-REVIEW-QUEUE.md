@@ -114227,3 +114227,5 @@ intel3: ok
 - 2026-12-23 16:35 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:35Z (read-only watch; owner lane in column; no restart by me):
   - 00:27Z epyc14 marker NEXT_ITERATION.json S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | }
   - 00:28Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+- OPS-LANE 16:36 PST trend: intel3 scratch2 151185 MB.
+- 2026-12-23 16:36 PST FLEET load table: 2026-12-24T00:36:26Z | intel2 76.50/112 483GB MemAvailable, disk 94% used | epyc7 125.33/96 292GB MemAvailable, disk 98% used | epyc8 55.41/96 487GB MemAvailable, disk 98% used | epyc9 60.50/96 251GB MemAvailable, disk 97% used | epyc10 113.84/96 192GB MemAvailable, disk 93% used | epyc13 17.21/96 774GB MemAvailable, disk 100% used | epyc14 112.44/96 246GB MemAvailable, disk 93% used | intel3 48.09/112 723GB MemAvailable, disk 96% used
