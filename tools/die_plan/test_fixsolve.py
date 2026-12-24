@@ -357,3 +357,41 @@ def test_z_rd_reference_lift_end_to_end():
     assert r["pads"][(f"{SUB}.u_ctl", "r_d")][0] == (0, 255, 2)
     for counted in ({0: base}, {0: base - 1}):             # equal or below the die value: no lift (threshold and sign)
         assert not [m for m in _zsolve(counted)["moves"] if m["kind"] == "rd_reference_lift"], counted
+
+
+class _LiftQ(StubQ):
+    """derive refuses ('r_d of region 0 is not the latest') until the r_d reference carries `need` lift stages"""
+    need = 0
+
+    @classmethod
+    def derive(cls, view):
+        n = len(view.pads.get((f"{SUB}.u_ctl", "r_d"), [])) if hasattr(view, "pads") else 0
+        if n < cls.need:
+            raise ValueError(f"{S}: r_d of region 0 is not the latest; its r_v would need a pad")
+        return StubQ.derive(view)
+
+
+def _lift_solve(need):
+    _LiftQ.need = need
+    sol = F0.Solver(_LiftQ, V0, make_cap(), _zmembers(), z_relay=True)
+    sol.bt = {}
+    return sol.solve_slice(S, {"heads": {}, "regions": {}})
+
+
+def test_lift_cap_8_passes_9_refuses():
+    ok = _lift_solve(8)
+    assert not ok["unsolved"], ok["unsolved"]
+    assert len(ok["pads"][(f"{SUB}.u_ctl", "r_d")]) == 8
+    bad = _lift_solve(9)
+    assert [u["param"] for u in bad["unsolved"]] == ["derive"], bad["unsolved"]
+
+
+def test_rd_shortfall_of_exactly_one_lifts():
+    r = _zsolve({0: RD_BASE + 1})
+    assert [m["stages"] for m in r["moves"] if m["kind"] == "rd_reference_lift"] == [1]
+
+
+def test_bind_py_calls_the_two_param_checks():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bind.py")).read()
+    assert "Binder._param_wrap_check(self, tn, f, t)" in src
+    assert "Binder._param_all_check(B, hard_core_param_all, out, fl)" in src
