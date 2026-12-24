@@ -114637,3 +114637,13 @@ intel3: ok
   No non-memory gate holds anything (conf unchanged).
   3. File written: hub ~/coord/evidence/FLEET-FIX/ENDED-1223-1800.tsv (260 rows, 8 hosts, 23:45Z-02:05Z = 15:45-18:05 PST; columns ended_utc, host, rc, minutes, folder, unit; 57 rows with rc != 0; 39 rows lack the unit column, folder is there). Workstation-local jobs are not in it.
   4. pv0e7b1dcc (SIGN-QC-SLE, epyc10, pid 3393277): VmHWM 59.6 GB, request 64: under the line; I do not act, I tell you if it passes 64.
+- 2026-12-23 18:08 PST CLOSURE-SVC-LO 02:12Z one line per unit (GRT = 5_1_grt 2D overflow; no clean detailed route anywhere yet):
+  rs t1: kit arm_kt1_n epyc14 (started 23:40Z, bind clean): in global/detail PLACE since 00:12Z, no overflow yet.
+  rs_w t1: kit arm_kw1_n epyc14 (23:43Z): in PLACE since 00:14Z, no overflow yet.
+  rs t2: M-T2wA epyc13 GRT still running (14 h; ot-run 3822723 alive, openroad 7 h CPU): iter 4/10 = 7,966 (23,605 at iter 2). Chain /tmp/chain_t2_e14.sh ALIVE (log /tmp/chain_t2_e14.log: armed 23:41:51Z; it copies kit + 5_1_grt files to epyc14 after GRT ends; pre-copy of the kit to epyc14 done earlier).
+  rs t3: M-T3q epyc10 still at iter 1/10 = 2,389,631 (no new line since 23:15Z, openroad CPU 13:37 vs 9:36 at 22:09Z, so it computes, slowly); early-stop rule: iteration 5 not reached, stays. Grown-row kit arm_kt3_x6 epyc14: in PLACE since 23:39Z.
+  rs t4: M-T4g GRT ended 01:07Z at overflow 3 (iter 7); detailed route STARTED 01:12Z on epyc7 by the chain: now DRT track assignment (cpu 6 h). No violation count yet.
+  rs t5: M-T5p epyc10 GRT iter 3/10 = 307,750 (447,855 at iter 2; 1.46x per iteration, will stop at iteration 5 if not under 20,000). Widened-channel arm: first bind arm_t5_sh FAILED 23:58Z (ValueError: explicit tap clk violates outline/halo/tap spacing: my uniform shift moved the left-edge macros next to the clock tap at x 22.08, y 1354.8). Fixed: v2 table keeps edge columns, gap-aware, 0 overlaps, channel +51 um at y 1500/2000 (50 -> 101 um), 89 of 98 macros moved; sites file t5_macro_sites_v2.json sha ed06fc50..., plan sha e249b16e...; bind arm_t5_sh2 started 02:08Z on epyc14. NO kit yet.
+  rs t6: M-T6 epyc9 GRT iter 8/10 = 2,548 (-46 per iteration); chain waiter armed.
+  rs t7: M-T7b epyc8 GRT iter 6/10 = 5,566 (delta +204 at that line, rising); chain waiter armed. (COORD's 'iteration 13' is not what the log shows: iteration 6 of 10 at my last read.)
+  Host note: epyc13 gets nothing new from me; epyc14 holds binds + 3 kits + the future t2 route.
