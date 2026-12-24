@@ -116448,3 +116448,5 @@ intel3: ok
   < M-T7b chain=4 stage=place 2026-12 grt=16 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=17 fails=0
+- OPS-LANE 20:57 PST trend: epyc10 scratch2 370843 MB (floor 50 GB), epyc14 scratch2 207357 MB (floor 150 GB).
+- 2026-12-23 20:57 PST DIED [private] ot-run oth-ubuntu-128053-1798085154 on mighty-parakeet: rc=1 after 3087 s, ended 04:57:18, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/dt8a_e13/dt.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/dt8a_e13 --mem 40 --threads 8 -- env OT_AUTO_EXPORT=0 TMPDIR=/s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./dt.log: DRC_TRUTH markers 351 class_a 265 class_b 0 real 5 odb 8a349096ef9d | evidence=./dt.log: ot-run: io pressure full avg60: epyc13 8.4 % ./dt.log: ot-run: -> epyc13 ./dt.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/93c2d5502ba2 (current; TOOLSTALE reference for the whole run) ./dt.log: ot-heavy: waiting for memory on mighty-parakee
