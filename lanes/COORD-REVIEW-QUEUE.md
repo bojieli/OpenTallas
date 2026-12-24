@@ -118141,3 +118141,5 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- OPS-LANE 00:18 PST trend: intel3 scratch2 119154 MB.
+- 2026-12-24 00:18 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-76686-1798096065 on renewed-glider: rc=1 after 4878 s, ended 08:18:56, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r15b/run_plan/submit.out, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r15b/run_plan --mem 80 --threads 8 --max-wait 21600 -- env OT_AUTO_EXPOR | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
