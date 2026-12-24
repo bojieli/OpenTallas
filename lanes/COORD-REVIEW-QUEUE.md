@@ -100882,3 +100882,5 @@ intel3: ok
   epyc14  samples 143 min   43 GB P5  112 P50  257 | <100 GB:  6 samples  <80 GB:  5 samples (23 18:10, 23 18:20, 23 18:30, 24 03:50...)
   intel2  samples  95 min  177 GB P5  227 P50  417 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min   41 GB P5   78 P50  358 | <100 GB: 17 samples  <80 GB:  8 samples (23 16:20, 23 17:10, 23 17:30, 23 17:40...)
+- OPS-LANE 06:00 PST trend: intel3 scratch2 241999 MB.
+- 2026-12-24 06:00 PST SMELL [SMELL-WATCH -> QC-REBUILD; cc COORD] 1 kit-class(es): sle_st_b_v1__pvc5a85fd4__pv38472fb8 4_1_cts [CTS] epyc8: CTS stage 2.2 h (> 2 h); render epyc8:/srv/opentallas-scratch2/claude/QC-REBUILD/kit11_pv38b/gen/sle_st_b_v1__pvc5a85fd4__pv38472fb8/smell_review/4_1_cts-1224-0600PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
