@@ -20,19 +20,21 @@ proc ot_lsgbg_start {} {
   if {!$inline} { file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp] }
   file delete -force [file join $R ot_lec_synth_guidance.done]
   if {[info exists ::env(OT_LEC_SYNTH_GUIDANCE)] && $::env(OT_LEC_SYNTH_GUIDANCE) eq "0"} {
-    file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp]
+    file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp] [file join $R ot_lsg_input.rtlil]
     return
   }
   if {$inline} { return }
   set d [file dirname [file normalize [info script]]]
   set tcl [file join $d ot_lec_synth_guidance.tcl]
   set rtlil [file join $R 1_1_yosys_canonicalize.rtlil]
+  if {[file isfile [file join $R ot_lsg_input.rtlil]]} { set rtlil [file join $R ot_lsg_input.rtlil] }
   foreach f [list $tcl [file join $d ot_lec_synth_guidance.py] $rtlil] {
-    if {![file isfile $f]} { puts "OT_LEC_SYNTH_GUIDANCE: not started, $f is missing (no records for this run)"; return }
+    if {![file isfile $f]} { file delete -force [file join $R ot_lsg_input.rtlil]; puts "OT_LEC_SYNTH_GUIDANCE: not started, $f is missing (no records for this run)"; return }
   }
   set min [expr {[info exists ::env(OT_LSG_MIN_AVAIL_GB)] ? $::env(OT_LSG_MIN_AVAIL_GB) : 16}]
   set avail [ot_lsgbg_mem_avail_gb]
   if {$avail < $min} {
+    file delete -force [file join $R ot_lsg_input.rtlil]
     puts "OT_LEC_SYNTH_GUIDANCE: not started, MemAvailable [format %.1f $avail] GB < $min GB (no records for this run)"
     return
   }
@@ -54,9 +56,10 @@ proc ot_lsgbg_join {} {
   while {![file exists $done] && [file isdirectory /proc/$::ot_lsgbg_pid] && ![ot_lsgbg_zombie $::ot_lsgbg_pid]} { after 5000 }
   if {[file exists $done]} {
     set fh [open $done]; puts [string trim [read $fh]]; close $fh
-    file delete -force $done
+    file delete -force $done [file join $R ot_lsg_input.rtlil]
   } else {
     file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp]
+    file delete -force [file join $R ot_lsg_input.rtlil]
     puts "OT_LEC_SYNTH_GUIDANCE: background emitter ended without a result (killed or out of memory; see ot_lec_synth_guidance.log); no records for this run"
   }
 }

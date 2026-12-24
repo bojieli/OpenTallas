@@ -79,7 +79,11 @@ if {(![info exists ::env(OT_LEC_SYNTH_GUIDANCE)] || $::env(OT_LEC_SYNTH_GUIDANCE
     set ot_lsg_done [file join $::env(RESULTS_DIR) ot_lec_synth_guidance.done]
     file delete -force $ot_lsg_done
     set ot_lsg_r [catch {
-      yosys read_rtlil [file join $::env(RESULTS_DIR) 1_1_yosys_canonicalize.rtlil]
+      # the snapshot the canonicalize hook wrote (the design exactly as the inline emitter saw it, before the flow's
+      # opt_clean -purge), else the canonical RTLIL
+      set ot_lsg_in [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]
+      if {![file isfile $ot_lsg_in]} { set ot_lsg_in [file join $::env(RESULTS_DIR) 1_1_yosys_canonicalize.rtlil] }
+      yosys read_rtlil $ot_lsg_in
       ot_lsg_run $ot_lsg_json $ot_lsg_out
     } ot_lsg_res]
     if {$ot_lsg_r} { file delete -force $ot_lsg_out $ot_lsg_out.tmp; set ot_lsg_res [list 1 "OT_LEC_SYNTH_GUIDANCE: failed ([string range $ot_lsg_res 0 400])"] }
@@ -90,6 +94,12 @@ if {(![info exists ::env(OT_LEC_SYNTH_GUIDANCE)] || $::env(OT_LEC_SYNTH_GUIDANCE
     yosys design -push-copy
     ot_lsg_run $ot_lsg_json $ot_lsg_out
     yosys design -pop
+  } else {
+    # launcher installed: only snapshot the design here (seconds); ot_synth_canon.tcl runs the emitter beside synthesis
+    file delete -force $ot_lsg_out [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]
+    if {[catch {yosys write_rtlil [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]} ot_lsg_msg]} {
+      puts "OT_LEC_SYNTH_GUIDANCE: snapshot not written ($ot_lsg_msg); the canonical RTLIL is used instead"
+    }
   }
 }
 # a file left by an earlier run never survives a run that does not write one (GUIDANCE=0, missing inputs, ...)

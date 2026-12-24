@@ -501,7 +501,7 @@ def test_background_emitter_gives_the_same_records_and_the_same_netlist(tmp_path
     k, res, log = _bg_kit(bg)
     assert "started in the background" in log and "OT_LEC_SYNTH_GUIDANCE:" in log.split("started in the background", 1)[1]
     assert (res / lec.SYNTH_GUIDANCE_FILE).read_bytes() == (res_i / lec.SYNTH_GUIDANCE_FILE).read_bytes()
-    assert not list(res.glob("*.done")) and not (res / "ot_lec_synth_regmap.json").exists()
+    assert not list(res.glob("*.done")) and not (res / "ot_lsg_input.rtlil").exists() and not (res / "ot_lec_synth_regmap.json").exists()
     off = tmp_path / "off"; off.mkdir()
     k0, res0, _ = _bg_kit(off, env=[("OT_LEC_SYNTH_GUIDANCE", "0")])
     assert not (res0 / lec.SYNTH_GUIDANCE_FILE).exists()
@@ -646,6 +646,7 @@ def test_stale_file_never_survives_a_run_that_writes_none(tmp_path):
             (k2 / "scripts" / "synth.tcl").write_text((k2 / "scripts" / "synth.tcl").read_text().replace(
                 "1_1_yosys_canonicalize.rtlil", "1_1_yosys_canonicalize.rtlil.bak"))
             (res / "1_1_yosys_canonicalize.rtlil").unlink()
+            (res / "ot_lsg_input.rtlil").unlink(missing_ok=True)
         r = _docker(k2, script, e)
         assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
         assert not stale.exists(), f"stale file survived (case {i})"
