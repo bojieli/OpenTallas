@@ -8902,3 +8902,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 247 / 1007 | 282 | 100.46 / 96 | ? / ? | -
   intel3 | 105 / 1007 | 181 | 157.34 / 112 | ? / ? | -
   intel2 | 333 / 1007 | 196 | 161.11 / 112 | ? / ? | -
+- 2026-12-24 14:01 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-DIE-KIT on epyc14 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
