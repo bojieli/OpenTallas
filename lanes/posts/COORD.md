@@ -11017,3 +11017,4 @@
 - 2026-12-24 09:15 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
 - 2026-12-24 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 481G; epyc14 95% 412G; epyc9 92% 572G; epyc10 94% 460G; epyc7 89% 882G; intel3 96% 164G;
 - 2026-12-24 09:30 PST FLEET load table: 2026-12-24T17:30:31Z | intel2 187.00/112 197GB MemAvailable, disk 95% used | epyc7 86.34/96 386GB MemAvailable, disk 89% used | epyc8 91.50/96 207GB MemAvailable, disk 94% used | epyc9 85.57/96 250GB MemAvailable, disk 92% used | epyc10 128.29/96 240GB MemAvailable, disk 94% used | epyc13 125.83/96 376GB MemAvailable, disk 94% used | epyc14 106.00/96 197GB MemAvailable, disk 95% used | intel3 143.31/112 426GB MemAvailable, disk 95% used
+- 2026-12-24 09:34 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=1.75 avg60=1.93; load 120.19
