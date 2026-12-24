@@ -2325,3 +2325,6 @@
 - 2026-12-23 17:15 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 01:15Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:384GB/oomkill+0/earlyoom+0 epyc10:262GB/oomkill+2/earlyoom+0 epyc13:867GB/oomkill+0/earlyoom+0 epyc14:320GB/oomkill+0/earlyoom+0 intel3:747GB/oomkill+0/earlyoom+0 epyc7:340GB/oomkill+2/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 496 admitted since change, 471 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
 - 2026-12-23 17:15 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:15Z: MemAvailable 262 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 17:16 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:16Z (read-only watch; owner lane in column; no restart by me):
+  - 01:12Z epyc7 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_t3B/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 9.2806e+07 um = 3.50 x its converged minimum (limit 1.3; per netlist
+  - 01:01Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-511508-27147 exit=137 oth-ubuntu-504565-1798067641
