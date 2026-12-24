@@ -117758,3 +117758,4 @@ intel3: ok
 - 23:29 DIE-QC epyc14 scratch2 free 286 GB, falling -83 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 23:29 PST trend: epyc10 scratch2 399372 MB (floor 50 GB), epyc14 scratch2 292300 MB (floor 150 GB).
 - 2026-12-23 23:30 PST FLEET epyc8 disk 23:30 PST: 91% used, 679 GB free (posted on change only: bucket or >=15 GB step; last 721 GB)
+- 2026-12-23 23:30 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 126 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
