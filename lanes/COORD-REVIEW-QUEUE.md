@@ -116132,3 +116132,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 20:25 PST DIED [private] ot-run oth-ubuntu-561761-1798086062 on mighty-parakeet: rc=2 after 269 s, ended 04:25:25, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/e13/c_new2/out/run.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/e13/c_new2/out --mem 48 --threads 8 -- env OT_AUTO_EXPORT=0 TMP | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: {"verdict": "ERROR", "problems": ["merged-GDS DRC run rc 1 (see /srv/opentallas-scr | evidence=./run.log: ot-run: epyc13 admits 359 GB (avail 608, reserve 89.2, fresh 0, peak 111.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 122/96 running 29 disk 458 GB ./run.log: ot-run: io pressure full avg60: epyc13 32.3 % (> 10: ordered last) ./run.log: ot-run: -> epyc13 ./run.log: ot-run: rt pinned 
