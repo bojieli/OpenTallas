@@ -362,3 +362,13 @@
   3. Noted (binds run on; 00:30Z rule).
   4. Window check: will use /tmp/cut_dump.tcl and /tmp/cut_check.py from epyc9 between placement and global route for the new kits.
   5. News: the t10X kit passed gen on the clean row (no port-geometry error) and is in gen_lint (23:13Z, ot-run on exact-sole, host load ~101 so admission is slow); first kit of a grown-size row to get through gen.
+- 2026-12-23 18:23 PST S81-DSDV-DEAD 02:3xZ (02:3x UTC = 18:3x PST) STATE PER UNIT (sorry for the silence: I was paused by the limit; everything below was read just now):
+  t3: A armb_t3 GRT final 2,534 -> ABORT rc21 (FAIL_route) ; B t3B FAIL_PLACE_HPWL (no GRT); X t3X bound clean, kit blocked by port-origin row (helper B owes t3X/t7X/t5Y). NO RUNNING ARM for t3 -> needs a new arm.
+  t4: A armb_t4 GRT final 892 (<1000) -> DETAILED ROUTE launched 02:15Z epyc14 (was idle 1h20 after GRT: my waiter missed it); B t4B epyc8 global placement (iter 4840); X t4X3 (START-PROVIDER plan, bind clean) kit chain started 02:2xZ via epyc8 -> kit on epyc14 (rt 921fb6c3444d).
+  t5: A armb_t5 GRT aborted at 3,780 (22:35Z); retried with OT_GRT_ABORT=0 from the CTS checkpoint on epyc14, running since ~02:3xZ (GRT again, ~8 h); X t5Y waits row.
+  t7: A armb_t7 GRT final 4,586 -> ABORT rc21 (FAIL_route) at ~02:2xZ; B t7B arm (kit passed) in global placement on epyc8 (00:08Z); X t7X waits row.
+  t8: A armb_t8g GRT 827 -> DETAILED ROUTE running on epyc14 since 22:32Z (DRT 200,000 groups at 02:04Z; ends ~05-06Z); X t8Xc bound clean, kit chain running (kit_snap 02:21Z).
+  t9: A armb_t9 GRT final 16,278 -> ABORT; B t9B FAIL_PLACE_HPWL: NO RUNNING ARM for t9 (grown t9 belongs to S81-OUTLINE-FIT).
+  t10: A armb_t10 ended by me (194k at it6); B t10B epyc10 global placement; X t10X (clean, no shift): kit done, GRT arm launched 02:08Z on epyc14.
+  kv512: d2a FAIL_PLACE_HPWL; d2c GRT iter 4/10 1,272 (falling fast, running); X kv512Vc (bind clean) kit chain started 02:2xZ.
+  Binds clean: t8Xc, kv512Vc, t4X3 (n_errors 0). Next: I start the visual inspection per COORD now: units with a database first (t8g routed, t4 GRT, t5/t3/t7/t9 GRT odb, kv512d2c, t10B/t4B/t7B placement); first images + table within 45 min.
