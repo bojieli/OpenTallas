@@ -116200,3 +116200,9 @@ intel3: ok
   15 min | S81-DSDV-DEAD | ..-scratch2/claude/S81-DSDV-DEAD/b5/kitb_t8Xc/work | asked epyc10 | declared 32 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -20 - 100 h | admits now: epyc14,intel3,epyc7,epyc9
 - 2026-12-23 20:29 PST DIED [TRUTH-RECHECK] ot-run otrun-civil-redfish-2079041 on civil-redfish: rc=1 after 421 s, ended 04:29:05, log none, cmd: --mem 16 --threads 1 --disk 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pj/hd_tile_330d_t-330d23dd4a94 -- docker | class=NO-LOG cause=rc 1 after 421 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-23 20:29 PST DIED [TRUTH-RECHECK] ot-run otrun-civil-redfish-1699734 on civil-redfish: rc=1 after 1254 s, ended 04:29:05, log none, cmd: --mem 16 --threads 1 --disk 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pj/coll_ft_cla4a25d77_t-093324d68119 --  | class=NO-LOG cause=rc 1 after 1254 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-23 20:29 PST WAITER w8 EVENT 04:29:10Z
+  CHANGE:
+  7c7
+  < M-T7b chain=4 stage=place 2026-12 grt=15 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=16 fails=0
