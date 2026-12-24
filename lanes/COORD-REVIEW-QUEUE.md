@@ -103244,3 +103244,4 @@ intel3: ok
   | epyc13 | 0 GB | 0 | 403 GB free | new folders ok |
   | epyc14 | 122 GB | 2 (128 GB, oldest 0.0 h) | 391 GB free | new folders ok |
   | intel3 | 105 GB | 0 | 270 GB free | new folders ok |
+- 2026-12-24 11:51 PST FLEET watch: epyc8 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 61 GB /dpkit-kv3_pv_v1n-3218088 paused=false oth-ubuntu-3217419-1798139802;44 GB /prd-s2eco-dp_col_h9_r1__t1__clf32cde8d__pvd9381c1d-1683182 paused=false oth-ubuntu-1682720-1798135954;37 GB /ot-rb-2772532-0-check paused=false ; No action by me.
