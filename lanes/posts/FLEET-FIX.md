@@ -4326,3 +4326,14 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 10:18 PST FLEET-FIX HOST TABLE 18:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 17 GB | 0 | 171 GB free | new folders ok |
+  | epyc7 | 79 GB | 1 (150 GB, oldest 0.2 h) | 807 GB free | new folders ok |
+  | epyc8 | 150 GB | 0 | 446 GB free | new folders ok |
+  | epyc9 | 178 GB | 2 (40 GB, oldest 0.0 h) | 551 GB free | new folders ok |
+  | epyc10 | 162 GB | 1 (110 GB, oldest 0.2 h) | 465 GB free | new folders ok |
+  | epyc13 | 103 GB | 1 (110 GB, oldest 0.0 h) | 467 GB free | new folders ok |
+  | epyc14 | 179 GB | 0 | 357 GB free | new folders ok |
+  | intel3 | 120 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
