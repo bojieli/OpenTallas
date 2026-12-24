@@ -13,12 +13,16 @@ import collections, copy, json, os, sys
 def check_relay_names(raw, tn):
     """-> list of problem strings (empty = clean)"""
     import schema, reset_tree
+    if tn not in (raw.get("partition_types") or {}):
+        return [f"NAMES {tn}: no such partition type in the plan (names like svc_hi_dsdv_svc_rs__t4_att; e.g. {sorted(raw.get('partition_types') or {})[:2]})"]
     try:
         tree = reset_tree.for_type(schema.Plan(copy.deepcopy(raw)), tn)
     except Exception as exc:           # the stand-in rules (name beyond every generated relay, parent, reach) raise ResetError here
         return [f"NAMES {tn}: the reset tree cannot be built: {exc}"]
     relays = tree.get("relays") or []
     out = []
+    if not relays:                      # the kit refuses a native reset without explicit relays
+        out.append(f"NAMES {tn}: the reset tree has no relays (the kit stops on that)")
     for key, what in (("name", "instance name"), ("q", "q net")):
         for v, c in sorted(collections.Counter(r.get(key) for r in relays).items(), key=lambda x: str(x[0])):
             if c > 1:
