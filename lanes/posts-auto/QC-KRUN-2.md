@@ -1,0 +1,1 @@
+- 2026-12-24 06:23 PST DONE [QC-KRUN-2] ot-run oth-ubuntu-1572181-1798099346 on mighty-parakeet: rc=0 after 22870 s, ended 14:23:34, log /srv/opentallas-scratch2/claude/QC-KRUN-2/cl89a/otrun.log, cmd: --mem 56 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-KRUN-2/cl89a -- bash /srv/opentallas-scratch2/claude/QC-KRUN-2/
