@@ -9060,6 +9060,12 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--abstract-tally", metavar="TSV", default=os.environ.get("OT_ABSTRACT_TALLY"),
+                   help="STAGE1-TALLY.tsv: every abstract under --views must name its counted db sha256 (header line 1) equal to col 9 "
+                        "(abstract_sha_gate.py); default env OT_ABSTRACT_TALLY")
+    k.add_argument("--abstract-die", metavar="DIE", help="tally die column (QC, HEAD, S81, KV) for --abstract-tally")
+    k.add_argument("--do-not-count", action="store_true",
+                   help="TRIAL ONLY: the abstract-sha gate reports but does not stop; the kit is private, DO NOT COUNT")
     k.add_argument("--allow-no-view-taps", action="append", default=[], metavar="TYPE", help="trial waiver: this closed type keeps plan-generated taps; recorded in kit.json meta")
     k.add_argument("--block-metal", metavar="DIR",
                    help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
@@ -9618,6 +9624,9 @@ def main(argv=None):
             return PROVISIONAL_REACH_EXIT
         return 0
     if a.cmd == "kit":
+        if a.views:
+            import abstract_sha_gate
+            abstract_sha_gate.gate(a.views, a.abstract_tally, a.abstract_die, a.do_not_count)
         globals()["BAND_SHARE_FORM"] = a.band_share_form
         globals()["REPORT_REACH"] = a.report_reach
         globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
