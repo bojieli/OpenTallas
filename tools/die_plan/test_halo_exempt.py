@@ -111,3 +111,22 @@ def test_m8_cli_write_built_writes_the_sha(tmp_path):                # the --wri
     r = subprocess.run([sys.executable, "-I", str(HERE / "halo_check.py"), "--write-built", str(tmp_path / "o.json"), f"{T}={db}"],
                        capture_output=True, text=True, cwd=str(tmp_path))
     assert r.returncode == 0 and json.loads((tmp_path / "o.json").read_text()) == {T: hashlib.sha256(b"db-bytes").hexdigest()}
+
+
+# ---- KV-DIE-KIT 12-24: a stale halo_check.py (no load_built) earlier on sys.path / already imported must not win over the tool's own ----
+STALE = 'HALO_UM = 4.0\nKEY = "die_bays_macro_halo_um"\nSTALE = True\ndef is_kv_plan(plan, path=""): return True\ndef check(plan, halo=4.0, rx=".", built=None): return 0, [("x", 2.0)], []\ndef line(*a, **k): return "stale"\n'
+
+
+def test_stale_halo_check_first_on_sys_path_does_not_win(tmp_path, monkeypatch):
+    stale = tmp_path / "stale"; stale.mkdir(); (stale / "halo_check.py").write_text(STALE)
+    monkeypatch.syspath_prepend(str(stale))
+    monkeypatch.delitem(sys.modules, "halo_check", raising=False)
+    import importlib; sm = importlib.import_module("halo_check"); assert getattr(sm, "STALE", False)       # the stale copy IS the one importable by name
+    assert gate(tmp_path, P(T, 2.0), {T: SHA}) == []                                                      # the tool still judges with its own load_built / EXEMPT
+    f = gate(tmp_path, P("kv3_other", 2.0), {"kv3_other": SHA})
+    assert f and f[0].startswith("FAIL KVHALO kv3_other") and "halo_check.py]" in f[-1] and str(stale) not in f[-1]
+    assert str(Path(H.__file__).resolve()) in f[-1]                                                       # the file actually used is printed
+
+
+def test_own_module_is_the_file_next_to_plan_gate_pre():
+    assert G._halo_check_module().FILE_USED == str(Path(G.__file__).resolve().parent / "halo_check.py")
