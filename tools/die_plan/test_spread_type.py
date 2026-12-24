@@ -821,3 +821,71 @@ def test_bit_sites_on_the_macro_edge_are_not_conflicts_but_inside_ones_are():
     t = _t_with_macro()                                                                 # macro x 100..300, y 100..300
     t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0]]]}]
     assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0])]
+
+
+def test_port_window_guard_blocks_changed_or_partner_mismatched_windows(tmp_path):
+    import json
+    P = _plan(_packed())
+    P["partition_types"]["T"]["buses"] = [{"name": "b0", "face": "N", "window_um": [100.0, 200.0], "layers": ["M7", "M5"], "order": "lsb_low", "width": 8, "dir": "in"}]
+    src, out, pw = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "pw.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix"]) == 0
+    out.unlink()
+    pw.write_text(json.dumps({"b0": [100.0, 200.0]}))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--partner-windows", str(pw)]) == 0
+    out.unlink()
+    pw.write_text(json.dumps({"b0": [1016.0, 1116.0]}))                                  # routed partner sits 915.84 um away
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--partner-windows", str(pw)]) == 3 and not out.exists()
+    assert S.port_window_errors({"buses": [{"name": "b", "window_um": [1, 2]}]}, {"buses": [{"name": "b", "window_um": [3, 4]}]})
+
+
+def test_extra_relays_are_renumbered_beyond_the_new_generated_relays(monkeypatch, tmp_path):
+    import sys
+    import types
+    state = {"top": 813}
+
+    class RE(Exception):
+        pass
+
+    def for_type(P, tn):
+        rows = P["partition_types"][tn]["reset"]["extra_relays"]
+        for r in rows:
+            if int(r["name"].rsplit("_", 1)[1]) <= state["top"]:
+                raise RE("reset.extra_relays %s: name must be beyond every generated relay (highest rst_rl_%d) and unused: re-plan" % (r["name"], state["top"]))
+        return {"relays": []}
+    rt = types.ModuleType("reset_tree")
+    rt.ResetError, rt.for_type = RE, for_type
+    sch = types.ModuleType("schema")
+    sch.Plan = lambda P: P
+    monkeypatch.setitem(sys.modules, "reset_tree", rt)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    P = _plan(_packed())
+    P["partition_types"]["T"]["reset"] = {"extra_relays": [{"name": "rst_rl_754", "parent": "rst_rl_503"}, {"name": "rst_rl_755", "parent": "rst_rl_754"}]}
+    P["partition_types"]["T"]["clock"]["landing_local_resets"] = [{"raw": "rst_rl_755"}]
+    mp, err = S.renumber_extra_relays(P, "T", tmp_path)
+    t = P["partition_types"]["T"]
+    assert err is None and mp == {"rst_rl_754": "rst_rl_814", "rst_rl_755": "rst_rl_815"}
+    assert t["reset"]["extra_relays"][1] == {"name": "rst_rl_815", "parent": "rst_rl_814"}
+    assert t["clock"]["landing_local_resets"][0]["raw"] == "rst_rl_815"            # references follow; the generated parent rst_rl_503 stays
+    assert t["reset"]["extra_relays"][0]["parent"] == "rst_rl_503" and S.renumber_extra_relays(P, "T", tmp_path) == ({}, None)
+
+
+def test_apply_partner_windows_moves_the_row_to_the_routed_partner(tmp_path):
+    import json
+    P = _plan(_packed())
+    P["partition_types"]["T"]["buses"] = [{"name": "b0", "face": "S", "window_um": [100.0, 200.0], "layers": ["M7"], "order": "lsb_low", "width": 8, "dir": "in"}]
+    src, out, pw = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "pw.json"
+    src.write_text(json.dumps(P))
+    pw.write_text(json.dumps({"b0": [566.56, 666.56]}))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--partner-windows", str(pw)]) == 3          # without the flag the guard stops it
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--partner-windows", str(pw), "--apply-partner-windows", "--report", str(tmp_path / "r.json")]) == 0
+    assert json.load(open(out))["partition_types"]["T"]["buses"][0]["window_um"] == [566.56, 666.56]
+    assert json.load(open(tmp_path / "r.json"))["port_windows_applied"] == [["b0", [100.0, 200.0], [566.56, 666.56]]]
+    pw.write_text(json.dumps({"b0": [566.56, 700.0]}))                                                  # different width: refused
+    out.unlink()
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--partner-windows", str(pw), "--apply-partner-windows"]) == 3
+
+
+def test_nearest_free_site_clamps_a_target_outside_the_outline():
+    r = S._nearest_free_site(4871.5, 82.08, 4.32, 3248.64, 1226.88, [], [])
+    assert r is not None and r[1] <= 3248.64 - 4.32 + 1e-6 and abs(r[2] - 82.08) < 1.1

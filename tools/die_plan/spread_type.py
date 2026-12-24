@@ -355,6 +355,27 @@ def hot_channel_errors(rep):
     return errs
 
 
+def port_window_errors(t_before, t_after, partner=None):
+    """every bus window (face, window_um, layers, order, width, dir) of the row must equal the plan's, and equal the routed partner's
+    window when `partner` {bus: [lo, hi]} is given: a bus whose window differs from the routed neighbour's cannot connect (t4X4: 915.84 um)."""
+    errs = []
+    b0 = {b["name"]: b for b in t_before.get("buses", [])}
+    b1 = {b["name"]: b for b in t_after.get("buses", [])}
+    for n in sorted(set(b0) | set(b1)):
+        if n not in b0 or n not in b1:
+            errs.append("bus %s %s" % (n, "added" if n not in b0 else "removed"))
+            continue
+        for k in ("face", "window_um", "layers", "order", "width", "dir"):
+            if b0[n].get(k) != b1[n].get(k):
+                errs.append("bus %s %s %s -> %s" % (n, k, b0[n].get(k), b1[n].get(k)))
+    for n, w in (partner or {}).items():
+        if n not in b1:
+            errs.append("partner window for unknown bus %s" % n)
+        elif any(abs(float(x) - float(y)) > 1e-6 for x, y in zip(b1[n]["window_um"], w)) or len(w) != 2:
+            errs.append("bus %s window %s != routed partner %s" % (n, b1[n]["window_um"], w))
+    return errs
+
+
 def array_key(m):
     """memory bank key: inst without its trailing .u_mem and the last .g_m[k](.g_x) level; None for non-memory macros."""
     if not str(m.get("module", "")).startswith(("ot_sram_", "ot_rom_")):
@@ -626,6 +647,8 @@ def _nearest_free_site(x, y, clear, w, h, taken, boxes, limit=None, eps=1e-8, ma
                 return [(0, a_ + eps), (0, c_ - eps), (1, b_ + eps), (1, d_ - eps)]
         return []
 
+    x = min(max(x, clear), w - clear)                # a target outside the outline (a tap moved with a far macro) starts at the margin
+    y = min(max(y, clear), h - clear)
     start = (snap(x, x), snap(y, y))
     heap = [(0.0, start)]
     seen = {start}
@@ -649,6 +672,39 @@ def _nearest_free_site(x, y, clear, w, h, taken, boxes, limit=None, eps=1e-8, ma
                 seen.add(c)
                 heapq.heappush(heap, (abs(c[0] - x) + abs(c[1] - y), c))
     return None
+
+
+def renumber_extra_relays(P, tn, here):
+    """the spread changes the generated reset tree (more / fewer relays), so reset.extra_relays names must lie beyond the new highest
+    generated rst_rl_<k> (reset_tree.apply_extra_relays).  Renumber them in order (every reference in the type follows) and prove the tree builds.
+    -> (mapping {old: new}, error or None)"""
+    import re
+    t = P["partition_types"][tn]
+    rows = (t.get("reset") or {}).get("extra_relays") or []
+    if not rows:
+        return {}, None
+    sys.path.insert(0, str(here))
+    import reset_tree as RT
+    import schema
+    pl = schema.Plan(P)
+    try:
+        RT.for_type(pl, tn)
+        return {}, None
+    except RT.ResetError as ex:
+        m = re.search(r"highest rst_rl_(\d+)", str(ex))
+        if not m or "extra_relays" not in str(ex):
+            return {}, str(ex)[:400]
+        top = int(m.group(1))
+    names = [r["name"] for r in rows]
+    mp = {n: "rst_rl_%d" % (top + 1 + i) for i, n in enumerate(sorted(names, key=lambda n: int(n.rsplit("_", 1)[1])))}
+    txt = json.dumps(t)
+    txt = re.sub(r'"(rst_rl_\d+)"', lambda g: '"%s"' % mp.get(g.group(1), g.group(1)), txt)
+    P["partition_types"][tn] = json.loads(txt)
+    try:
+        RT.for_type(schema.Plan(P), tn)
+    except RT.ResetError as ex:
+        return mp, str(ex)[:400]
+    return mp, None
 
 
 def legalise_reset_taps(P, tn, here):
@@ -1125,6 +1181,8 @@ def main(argv=None):
     ap.add_argument("--png")
     ap.add_argument("--report")
     ap.add_argument("--no-tap-fix", action="store_true")
+    ap.add_argument("--apply-partner-windows", action="store_true", help="set the row's bus windows to the --partner-windows values first (the routed partner is fixed, the row moves to it); reported as port_windows_applied")
+    ap.add_argument("--partner-windows", help="JSON {bus: [lo, hi]}: the routed partners' windows; the row's must equal them")
     a = ap.parse_args(argv)
     import os
     global FOLLOW_RADIUS
@@ -1173,6 +1231,11 @@ def main(argv=None):
         rep["taps_rebalance_before"] = tb
         rep["taps_rebalance_after"] = ta
         rep["taps_no_legal_site"] = nolegal
+    rep["extra_relays_renumbered"], rep["reset_tree_error"] = {}, None
+    if not a.no_tap_fix:
+        mp, err = renumber_extra_relays(P, a.type, here)
+        rep["extra_relays_renumbered"], rep["reset_tree_error"] = mp, err
+        t = P["partition_types"][a.type]
     nb, mb_, err_b = legalize_bit_sites(t, here, a.bit_radius)
     rep["bit_sites_relegalised"] = nb
     rep["bit_sites_max_move_um"] = mb_
@@ -1191,9 +1254,25 @@ def main(argv=None):
     rep["hot_channel_errors"] = hot_channel_errors(rep["hot_channels"])
     for r in rep["hot_channels"]:
         print("hot channel %(axis)s %(a)s | %(b)s: %(before_um)s -> %(after_um)s um (asked %(asked_um)s)" % r, file=sys.stderr)
+    pw = json.load(open(a.partner_windows)) if a.partner_windows else None
+    rep["port_windows_applied"] = []
+    expect = t0
+    if a.apply_partner_windows and pw:
+        expect = copy.deepcopy(t0)
+        for b in t.get("buses", []):
+            w = pw.get(b["name"])
+            if w is not None and b["window_um"] != list(w):
+                if abs((w[1] - w[0]) - (b["window_um"][1] - b["window_um"][0])) > 0.01:
+                    rep.setdefault("port_window_width_errors", []).append(b["name"])
+                rep["port_windows_applied"].append([b["name"], b["window_um"], list(w)])
+                b["window_um"] = list(w)
+        for b in expect.get("buses", []):
+            if b["name"] in pw:
+                b["window_um"] = list(pw[b["name"]])
+    rep["port_window_errors"] = port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool(rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
