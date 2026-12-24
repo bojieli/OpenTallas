@@ -10807,3 +10807,4 @@
 - 2026-12-23 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 85G; epyc14 98% 163G; epyc9 99% 78G; epyc10 96% 330G; epyc7 99% 108G; intel3 98% 84G;
 - 2026-12-23 21:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.25 avg60=0.76; load 102.08
 - 2026-12-23 21:30 PST FLEET epyc8 disk 21:30 PST: 99% used, 79 GB free (posted on change only: bucket or >=15 GB step; last 97 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 21:38 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
