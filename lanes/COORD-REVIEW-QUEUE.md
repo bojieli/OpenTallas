@@ -116795,3 +116795,10 @@ intel3: ok
   Open: 21:30 routed_tier by hand is still running (publish with the three trims already in the 169; hd_tile and hd_lep0N_w were not signed in the 21:18 run, their direct records read after it).
   For the cl9d029624 trim (8fd6a452) I still need: INDEX row (ARCHIVE-SPACE), pin dump on the hub, judged sweep row + SEAM verdict on that sha, PIN-GAP 0 (72 nm rule), DIE-FIT, record copy with sha.
 - OPS-LANE 21:32 PST trend: epyc10 scratch2 323919 MB (floor 50 GB), epyc14 scratch2 158441 MB (floor 150 GB).
+- 2026-12-23 21:32 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:32Z (read-only watch; owner lane in column; no restart by me):
+  - 05:16Z epyc9 runitem runitem-dsdv_slice_kv512_C__t1-584bd058  lane=S81-* | (no error line in journal)
+  - 05:23Z epyc14 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-79ecb7a6  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 05:22Z epyc14 marker FAIL_PLACE_HPWL CLOSURE-SVC-LO/lane1222/arm_kw1_n/kit/gen/svc_lo_dsdv_svc_rs_w__t1 lane=CLOSURE-SVC-LO | PLACE-HPWL: global placement left at HPWL 1.0979e+08 um = 1.99 x its converged minimum (limit 1.3; per netlist
+  - 05:23Z epyc14 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_kw1_n lane=CLOSURE-SVC-LO | 2026-12-24T05:23:36Z run-item rc=1: KW_FAIL place: OSURE-SVC-LO/lane1222/arm_kw1_n/kit/gen/svc_lo_dsdv_svc_rs_
+  - 05:23Z epyc14 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_kw1_n lane=CLOSURE-SVC-LO | KW_FAIL place: OSURE-SVC-LO/lane1222/arm_kw1_n/kit/gen/svc_lo_dsdv_svc_rs_w__t1", "step": "-", "done": [], "ba
+  - 05:20Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2437053_ff_99448 exit=137 oth-ubuntu-2435164-1798088619
