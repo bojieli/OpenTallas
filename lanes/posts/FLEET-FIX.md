@@ -3029,3 +3029,4 @@
   - 05:59Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-81d79d80  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 05:59Z epyc10 marker FAIL_route M11-SVC-HI/m11kit/b5stft_pvt1_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t1 lane=M11-SVC-HI | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t1/bas
   - 06:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1550279_ff_76398 exit=137 oth-ubuntu-1549964-1798091986
+- 2026-12-23 22:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:24Z: MemAvailable 196 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
