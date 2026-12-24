@@ -102372,3 +102372,4 @@ intel3: ok
   - 17:38Z epyc13 containers 8 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2503353-0-check exit=137 
   - 17:35Z intel2 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1325435-27364 exit=137 oth-ubuntu-1307832-1798133446
   - 17:35Z intel3 containers 11 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-1753171 exit=137 oth-ubuntu-1752627-1798133383
+- OPS-LANE 09:47 PST trend: intel3 scratch2 156326 MB.

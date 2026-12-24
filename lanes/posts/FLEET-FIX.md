@@ -4288,3 +4288,23 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 09:47 PST FLEET-FIX HOST TABLE 17:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 57 GB | 0 | 189 GB free | new folders ok |
+  | epyc7 | 39 GB | 3 (262 GB, oldest 0.1 h) | 826 GB free | new folders ok |
+  | epyc8 | 124 GB | 7 (216 GB, oldest 0.2 h) | 462 GB free | new folders ok |
+  | epyc9 | 117 GB | 0 | 564 GB free | new folders ok |
+  | epyc10 | 112 GB | 0 | 442 GB free | new folders ok |
+  | epyc13 | 98 GB | 0 | 495 GB free | new folders ok |
+  | epyc14 | 197 GB | 0 | 406 GB free | new folders ok |
+  | intel3 | 113 GB | 0 | 152 GB free | new folders ok |
+- 2026-12-24 09:47 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 17:47Z (read-only watch; owner lane in column; no restart by me):
+  - 17:37Z epyc7 containers 9 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3498732-0-digest exit=137 oth-ubuntu-3488790-1798126800
+  - 17:21Z epyc8 KW_FAIL chain_t5o2.log S81-WIDE-A4 lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t5 has no placement_guides; no spec 
+  - 17:20Z epyc8 KW_FAIL runitem.log S81-WIDE-A4/kit_t5o2/specs lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t5 has no placement_guides; no spec 
+  - 17:32Z epyc8 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-705044-4653 exit=137 oth-ubuntu-631123-1798122992
+  - 17:35Z epyc9 containers 7 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3444019_ff_16293 exit=137 oth-ubuntu-3431671-1798133256
+  - 17:38Z epyc13 containers 8 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2503353-0-check exit=137 
+  - 17:35Z intel2 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1325435-27364 exit=137 oth-ubuntu-1307832-1798133446
+  - 17:35Z intel3 containers 11 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-1753171 exit=137 oth-ubuntu-1752627-1798133383
