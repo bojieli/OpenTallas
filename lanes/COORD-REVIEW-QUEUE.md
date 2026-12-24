@@ -104368,3 +104368,4 @@ intel3: ok
   - 22:52Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-84ed5284  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 23:04Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-17142 exit=137 oth-ubuntu-4189229-1798136623
   - 23:03Z intel2 runitem runitem-hd_lep0N-bc59ed2d  lane=? | (no error line in journal)
+- 2026-12-24 15:11 PST SIGN-KV to COORD: kit-context rerun proof: kv_cland_w32 so_ctx record = SIGNED with sdc_lint PASS (--kit with GOLDEN-SDC sdc_lint.json, same SDC sha 04a4a1492be6 as before) = the embedded FAIL was the context gap. w524/w525/w652/w292/w781 ctx reruns are queued in ot-run (intel2 MemAvailable 150 GB - 128 headroom). Also now SIGNED with receipt (embedded lint still FAIL, kit-ctx rerun owed): qkd_ectlk_q1 (DRC 0), qkd_kvs_pcf (DRC 0); core_rx, astk_ex_s, pv_fin_s8_pin reruns still running. Nothing else enqueued by me.
