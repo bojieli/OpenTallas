@@ -175,6 +175,25 @@ def deck_only(detail):
 _EXACT_MARK = re.compile(r"exact=(?:true|false|unknown)(?:;[A-Za-z0-9_.\-]+=(?:-|[0-9a-f]{64}):(?:-|[0-9a-f]{64}))*")
 
 
+_CORE_PAIR = re.compile(r"([A-Za-z0-9_.\-]+)=(-|[0-9a-f]{64}):(-|[0-9a-f]{64})\Z")
+
+
+def core_pairs(row):
+    """MDRC-CORE 12-24 (COORD): the cores a ledger row names in column 10 (the queue's exact mark).  -> [(master, view_odb|'', judged_odb|'')] ('' for '-');
+    [] when the row has no column 10, no exact mark, or no master pair in it.  A token that is not exactly <master>=<64 hex|->:<64 hex|-> is skipped (never guessed)."""
+    col = str(row[9]).strip() if len(row) > 9 else ""
+    if not col.startswith("exact="):
+        return []
+    out = []
+    for tok in col.split(";")[1:]:
+        if tok.startswith("reason="):
+            break
+        m = _CORE_PAIR.match(tok)
+        if m:
+            out.append((m.group(1), "" if m.group(2) == "-" else m.group(2), "" if m.group(3) == "-" else m.group(3)))
+    return out
+
+
 def _col10_text(col):
     col = str(col).strip()
     m = _EXACT_MARK.match(col)

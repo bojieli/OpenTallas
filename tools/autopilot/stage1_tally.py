@@ -1004,6 +1004,11 @@ def _label_extra(rows, unscanned):
     fam = sum(bool(r.get("fam_drc")) for r in act)
     if fam:
         out.append("FAM-RECORD-DRC UNJUDGED on %d routed units. The fam_drc column reports candidates pending Lef58EolKeepOut review. Only independent evidence determines DRC status." % fam)
+    mc = [r for r in act if r.get("mdrc_core")]
+    if mc:
+        n = lambda k: sum(k in r["mdrc_core"] for r in mc)
+        out.append("MDRC-CORE (report only, the count is NOT changed): %d counted parent(s) whose merged-DRC PASS names cores that are not the counted core dbs: %d MISMATCH, %d UNKNOWN, %d VIEW-ONLY, %d with a candidate core (column mdrc_core): %s%s"
+                   % (len(mc), n("MDRC-CORE-MISMATCH"), n("MDRC-CORE-UNKNOWN"), n("MDRC-CORE-VIEW-ONLY"), n("candidate core"), ", ".join("%s %s" % (r["die"], r["unit"]) for r in mc[:12]), " ..." if len(mc) > 12 else ""))
     km = [r for r in act if r.get("kit_marker")]
     if km:
         out.append("KIT-MARKER (label only, the count is NOT changed): %d counted routed unit(s) have a database that came from a kit carrying a measurement marker (lanes/KIT-MARKERS.tsv, bound by database sha256): %s%s"
