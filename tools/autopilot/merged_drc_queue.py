@@ -522,7 +522,7 @@ def exact_mark(record):
     if not static:
         return "exact=unknown"
     mark = "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
-        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or "-") for m, s in sorted(static.items())))
+        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or s.get("judged_odb_sha256") or "-") for m, s in sorted(static.items())))
     if record.get("exact_reason"):
         mark += ";reason=" + re.sub(r"\s+", " ", str(record["exact_reason"]))[:300]
     return mark

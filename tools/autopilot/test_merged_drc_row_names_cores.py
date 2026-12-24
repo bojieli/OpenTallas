@@ -18,11 +18,12 @@ def rec(verdict="PASS", static=None, def_sha=DEF, why="0 new markers at hard cor
 def test_a_pass_that_names_its_judged_core_is_written_as_pass_and_parses_back():
     row = Q.row_of(U, rec(static={"a": dict(core_odb_sha256=JUDGED)}), "2026-12-24")
     assert row[5] == "PASS" and "PASS REFUSED" not in row[6]
-    assert G.core_pairs(row) == [("a", "", JUDGED)]
+    assert row[9] == "exact=unknown;a=-:" + JUDGED                      # column 10 itself names the judged core (no dependency on the reader of #1093)
 
 
-def test_a_pass_judged_by_the_judged_odb_field_counts_too():
-    assert Q.row_of(U, rec(static={"a": dict(judged_odb_sha256=JUDGED)}), "d")[5] == "PASS"
+def test_a_pass_judged_by_the_judged_odb_field_counts_too_and_column_10_carries_it():
+    row = Q.row_of(U, rec(static={"a": dict(judged_odb_sha256=JUDGED)}), "d")
+    assert row[5] == "PASS" and row[9].endswith("a=-:" + JUDGED), row[9]        # PASS and column 10 agree (PR-REVIEW: exact_mark wrote -:- for this field)
 
 
 def test_a_pass_with_no_core_and_no_def_proof_is_refused_as_an_error_row():
