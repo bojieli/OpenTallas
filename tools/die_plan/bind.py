@@ -7551,6 +7551,12 @@ def cmd_bind(a):
         print("bind: REFUSED: the plan has keys this tool does not know (a tool older than the plan reads them as nothing): "
               + "; ".join(f"{k} x{n} at {p}" for k, n, p in _unk[:12]) + " (use a newer rt; OT_UNKNOWN_KEYS=warn to override)", flush=True)
         return 4
+    import ft_leg_gate           # S81-OUTLINE-FIT 12-24: the type(s) this bind builds (--types) are not routed: ft leg > OT_FT_LEG_MAX_UM fails
+    try:
+        ft_leg_gate.check(raw, ft_leg_gate.resolve_targets(raw.get("partition_types") or {}, os.environ.get("OT_BIND_ONLY_TYPES")))
+    except ft_leg_gate.FtLegError as exc:
+        print("bind: REFUSED: " + str(exc), flush=True)
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is not None:
