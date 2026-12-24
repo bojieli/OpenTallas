@@ -61,7 +61,7 @@ class _P(type(Path())):
     def write_text(self, data, *a, **k): return super().write_text(str(data), *a, **k)    # stubbed generators hand back stubs
 
 
-def _run_write_kit(out, rec, cells):
+def _run_write_kit(out, rec, cells, **kw):
     g = dict(vars(DT))
     for k, v in list(g.items()):
         if k.startswith("__") or k in REAL:
@@ -82,7 +82,7 @@ def _run_write_kit(out, rec, cells):
     g["route_netlist"].channel = {"bits": 0}
     plan = out.parent / "plan.json"; plan.write_text("{}")
     try:
-        fn(str(plan), out)
+        fn(str(plan), out, **kw)
     except SystemExit:
         raise
     return json.loads((out / "kit.json").read_text())

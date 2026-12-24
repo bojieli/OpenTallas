@@ -8068,7 +8068,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
               cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None, block_metal=None,
-              block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False):
+              block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False,
+              view_pins=None, view_pins_require=False, view_pin_waiver=()):
     _kit_stage("plan load")
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
@@ -8173,6 +8174,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             bits[bus] = max(bits[bus], bit + 1)
         type_bits[tn] = dict(bits)
     meta["abstracts"] = ab
+    import view_pin_gate        # closed views' pin boxes vs the database they claim (kit4n: 5 stale M7 boxes went unnoticed)
+    meta["view_pins"] = view_pin_gate.gate(ab, view_pins, view_pin_waiver, view_pins_require)
+    if meta["view_pins"]["status"] != "PASS":
+        print(f"VIEW_PIN_GATE {meta['view_pins']['status']}: " + (meta['view_pins'].get('why') or
+              f"{sum(1 for r in meta['view_pins'].get('types', {}).values() if r['status'] != 'PASS')} type(s) not PASS"), flush=True)
     if island_sites:
         meta["island_windows"] = meta_iw
     meta["closed_views"] = sum(1 for a in ab.values() if a["source"] == "closed view")
@@ -8934,6 +8940,11 @@ def main(argv=None):
     k.add_argument("--block-metal-m3-residue", action="store_true",
                    help="also write the real M3 (check-only layer) that the abstract's own OBS leaves uncovered, so the gate's M3 check passes by construction")
     k.add_argument("--block-metal-require", action="store_true", help="a placed type without a map fails the gate")
+    k.add_argument("--view-pins", help="view_pin_gate.py dumps DIR/<type>.pins.json of the databases the closed views claim: the view's M4-M9 signal pin "
+                                       "rectangles must equal the db's (else the kit stops); without it the gate is UNVERIFIED in kit.json")
+    k.add_argument("--view-pins-require", action="store_true", help="a closed view without a pin dump stops the kit")
+    k.add_argument("--allow-view-pin-mismatch", action="append", default=[], metavar="TYPE",
+                   help="waiver: this closed type's view may differ from its database; named in kit.json view_pins")
     k.add_argument("--block-metal-merge-nm", type=int, help="coarser OBS: close along-track gaps up to this length")
     k.add_argument("--plan-root", action="append", default=[],
                    help="extra folder (repeatable) for plan-relative inputs (core pins_file, native_domains census files): "
@@ -9530,6 +9541,7 @@ def main(argv=None):
                           reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
+                          view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
