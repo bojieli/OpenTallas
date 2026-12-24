@@ -3714,3 +3714,14 @@
   - 11:43Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free5 exit=137 oth-ubuntu-1195561-1798112587
   - 11:47Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2595682-22769 exit=137 oth-ubuntu-2592977-1798094663
 - 2026-12-24 04:06 PST FLEET-FIX [FLEET-FIX -> COORD] 12:06Z epyc9 scratch2 free 356.1 GB (+18.1 GB/h since watch start); epyc8 scratch2 free 192 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 04:08 PST FLEET-FIX HOST TABLE 12:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 141 GB | 0 | 186 GB free | new folders ok |
+  | epyc7 | 90 GB | 0 | 264 GB free | new folders ok |
+  | epyc8 | 127 GB | 2 (95 GB, oldest 0.0 h) | 188 GB free | new folders ok |
+  | epyc9 | 194 GB | 0 | 357 GB free | new folders ok |
+  | epyc10 | 206 GB | 0 | 138 GB free | new folders ok |
+  | epyc13 | 150 GB | 0 | 252 GB free | new folders ok |
+  | epyc14 | 57 GB | 14 (645 GB, oldest 0.4 h) | 558 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 81 GB free < floor 100 GB  |

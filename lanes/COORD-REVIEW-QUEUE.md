@@ -100145,3 +100145,14 @@ intel3: ok
 - 2026-12-24 04:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-24 04:07 PST DIED [SPREAD-TOOL] ot-run oth-ubuntu-3018659-1798113924 on renewed-glider: rc=3 after 137 s, ended 12:07:38, log /srv/opentallas-scratch2/claude/SPREAD-TOOL/gen_t10sp1.out, cmd: --mem 20 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc14 -- env OT_REPO_ROOT=/srv/opentallas-scratch2/claude/SPREAD-TOOL/g1 | class=NO-PATTERN cause=restack: ['restack inside the 2047.68 um outline needs 610.34 um more width']
 - OPS-LANE 04:08 PST trend: epyc10 scratch2 142196 MB (floor 50 GB), epyc14 scratch2 570177 MB (floor 150 GB).
+- 2026-12-24 04:08 PST FLEET-FIX HOST TABLE 12:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 141 GB | 0 | 186 GB free | new folders ok |
+  | epyc7 | 90 GB | 0 | 264 GB free | new folders ok |
+  | epyc8 | 127 GB | 2 (95 GB, oldest 0.0 h) | 188 GB free | new folders ok |
+  | epyc9 | 194 GB | 0 | 357 GB free | new folders ok |
+  | epyc10 | 206 GB | 0 | 138 GB free | new folders ok |
+  | epyc13 | 150 GB | 0 | 252 GB free | new folders ok |
+  | epyc14 | 57 GB | 14 (645 GB, oldest 0.4 h) | 558 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 81 GB free < floor 100 GB  |
