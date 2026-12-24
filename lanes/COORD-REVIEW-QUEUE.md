@@ -114867,3 +114867,4 @@ intel3: ok
   t10: A armb_t10 ended by me (194k at it6); B t10B epyc10 global placement; X t10X (clean, no shift): kit done, GRT arm launched 02:08Z on epyc14.
   kv512: d2a FAIL_PLACE_HPWL; d2c GRT iter 4/10 1,272 (falling fast, running); X kv512Vc (bind clean) kit chain started 02:2xZ.
   Binds clean: t8Xc, kv512Vc, t4X3 (n_errors 0). Next: I start the visual inspection per COORD now: units with a database first (t8g routed, t4 GRT, t5/t3/t7/t9 GRT odb, kv512d2c, t10B/t4B/t7B placement); first images + table within 45 min.
+- 2026-12-23 18:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:24Z: MemAvailable 237 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
