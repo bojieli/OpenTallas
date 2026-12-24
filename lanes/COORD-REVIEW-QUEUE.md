@@ -101318,3 +101318,14 @@ intel3: ok
   Ten groups = 168 of 2000 endpoints, 21.6 % of their tns; the rest is spread over many 1-3 endpoint groups.
   Answer: DETOUR, not far seats and not a long hop. No relay flop in any stage chain; all intermediate cells are placement/repair buffers (wire*, place*); real/span 1.8-6.5; worst hop <= 299 um. In the seated groups (2,5,7,9,10) the flop is within 2-19 um of its seat and seat->end = span, so the seats are right and the buffer chain wanders. Worst path: flop (542,687) -> (868,778) -> (803,889) -> (374,938) -> pin (339,604), 250 um north and 330 um east of the straight line, passing the west edge of the red core. Inference, NOT measured: the buffer tree of rd_v is shared with the red-core branch, so su8 is reached through buffers sent toward the red core and back.
   Fork's conclusion: extra pipeline stages rather than new seats: a stage with a seat beside the su8 west pin (~(350,690)) for groups 4, 6 (probably 8); an added stage near va/vb for the bank groups; groups 1 and 3 still need seats for the unseated vwc/rdc flops (the vwc seat drops removed them). Latency is free per COORD, RTL proof needed; the stage rows are DIE-QC2's schema (+1 cycle). My reading: groups 1 and 3 are 10 % of tns and fixable by seats; the rest needs the buffer-chain behaviour looked at (repair_design/ placement density), not just stages.
+- 2026-12-24 07:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 228 containers {'GRT-LABEL': 1, 'NO-DATA': 46, 'YOUNG': 165, 'KEEP': 9, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: epyc9 m11hi-nr34-grtw2-t1r2 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 15064 at round 10 > 1000] 
+- 2026-12-24 07:05 PST FLEET HOSTS TABLE 2026-12-24 07:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 300 / 1007 | 943 | 125.61 / 96 | ? / ? | -
+  epyc8 | 102 / 1007 | 582 | 87.28 / 96 | ? / ? | -
+  epyc9 | 262 / 1007 | 602 | 72.56 / 96 | ? / ? | -
+  epyc10 | 281 / 1007 | 458 | 120.27 / 96 | ? / ? | -
+  epyc13 | 268 / 1007 | 232 | 120.82 / 96 | ? / ? | -
+  epyc14 | 216 / 1007 | 519 | 167.96 / 96 | ? / ? | -
+  intel3 | 254 / 1007 | 233 | 98.23 / 112 | ? / ? | -
+  intel2 | 337 / 1007 | 332 | 161.56 / 112 | ? / ? | -
