@@ -101357,3 +101357,14 @@ intel3: ok
 - 2026-12-24 07:11 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 132.733213690 s (samples 148.556740768,132.733213690,111.959398064, io PSI avg10/avg60 28.28 27.53) at 15:05Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 07:11 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: rt/current 837e4a5d3dc1 != hub c343b6843b42. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-24 07:11 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current b3488cea4b35 != hub 837e4a5d3dc1
+- 2026-12-24 07:13 PST FLEET-FIX HOST TABLE 15:13Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 49 GB | 0 | 326 GB free | new folders ok |
+  | epyc7 | 30 GB | 1 (60 GB, oldest 0.0 h) | 942 GB free | new folders ok |
+  | epyc8 | 2 GB | 2 (32 GB, oldest 0.2 h) | 579 GB free | new folders ok |
+  | epyc9 | 116 GB | 3 (168 GB, oldest 0.2 h) | 582 GB free | new folders ok |
+  | epyc10 | 21 GB | 15 (628 GB, oldest 0.2 h) | 438 GB free | new folders ok |
+  | epyc13 | 103 GB | 0 | 229 GB free | new folders ok |
+  | epyc14 | 69 GB | 8 (490 GB, oldest 0.2 h) | 501 GB free | new folders ok |
+  | intel3 | 118 GB | 2 (144 GB, oldest 0.1 h) | 230 GB free | new folders ok |
