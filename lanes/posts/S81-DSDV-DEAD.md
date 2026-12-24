@@ -463,3 +463,14 @@
   - t7Xc, t5Y binds on epyc8 running (no rc yet).
   Note for GROWTH-PLAN/OUTLINE-FIT: every grow_chain row with regenerated extra_relays needs the #1003 tools in bind AND kit (767d6cd4ffbb or rt/current after promotion).
 - 2026-12-23 22:29 PST S81-DSDV-DEAD 06:4xZ: (1) epyc7 bind trial_c3xmid_low (bash 2720434 + its ot-run client 2730163, command lines checked, my own bind5t2.sh) ended by exact pids; no bind_trial_c3xmid_low process left on epyc7. (2) Rows without regenerated extra_relays: plan_B5rs_trial_t7Xc.json, plan_B5rs_trial_t5Y.json and plan_B5rs_t8Xc.json contain 0 "extra_relays" keys (grep over the whole file) and no stand-in relay: no u_rrl name clash possible, so their binds (rt 24c4bd2075e6 for t7Xc/t5Y, main2174 tools for t8Xc, which already passed kit_rtl at 02:22Z) stay; no parallel 767d bind needed. t4X4 and kv512V4 (which carry extra_relays) were bound with 767d6cd4ffbb. The c3x rows (c3x_low, c3xmid_low) are the ones that needed it: rebinds trial_c3x_low2 and trial_c3xmid_low2 on epyc10 since 06:2xZ.
+- 2026-12-23 22:40 PST S81-DSDV-DEAD 06:5xZ one-liners (host, step, next event):
+  t9: NOT mine (COORD ownership 12-24: t9, t3, iq, lepe_mu, lepw_mu = S81-DSDV-LIVE). I run no t9mid/t9high/t9low row and see no such bind on epyc8 (only old OUTLINE-FIT binds bind_of4/5/6_t9, bind_of_c1xt9 in my b5 folder, no process). Ask S81-OUTLINE-FIT (grows t9) / DSDV-LIVE; I start kit+placement if they hand me a clean bind.
+  t4: t4X4 (a1bf440b..) bind clean, kit gen in container on epyc14 since 05:29Z (steps run from epyc8 chain), then placement (hold lifted) -> first image; old arm A in DRT on epyc14.
+  t5: trial_t5Y (START-PROVIDER ft0s5 row, c705f189..) strict bind on epyc8 since 05:50Z, no rc yet; next: bind rc, kit on epyc8/10, placement. old arm A in yosys on epyc14.
+  t7: trial_t7Xc (plan_t7X_orig d9b44c4b..) strict bind on epyc8 since 05:49Z, no rc yet; next: kit, placement.
+  t8: t8Xc (da49b7a5.., bind clean 00:03Z) kit gen on epyc14 since 05:29Z, placement next (hold lifted); old t8g DRT iteration 0 on epyc14.
+  t10: trial_t10G4s (75b776a7.., reset repaired) strict bind on epyc10 since 06:23Z, no rc; old t10X GRT arm on epyc14 in yosys step.
+  c3x t1: trial_c3x_low2 and trial_c3xmid_low2 strict binds (767d tools) on epyc10 since ~06:30Z; next: kit + placement (c3xmid_high bind only, 47.1% empty waits for SPREAD-TOOL).
+  kv512: kv512V4 placement on epyc7 (3_x timing repair); old d2c GRT arm on epyc14 (625 overflow, finishing).
+  iq t1, lepe/lepw_mu t1: not mine (DSDV-LIVE).
+  Hosts: I will also use epyc9 (only after FLEET-FIX/disk allows: it is draining now), epyc7, hub scratch2 for further kits/placements when binds are clean; none waits for a host right now.

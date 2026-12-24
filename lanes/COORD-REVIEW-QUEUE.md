@@ -117296,3 +117296,14 @@ intel3: ok
   2. signed-1114 = ot-auto-export: hub ot-auto-export.timer (drain, every 30 min, pid 2323003 running 8 h) + workstation cron */5 cron.sh. Raw .odb/.def/.spef because OT_EXPORT_DB_ZST defaults 0 (auto_export.py:3920; LIB_ZST already 1).
   PROPOSAL (needs your yes, I do none of it yet): (a) signed-1106 pause = tool has no class switch, so either stop signed-store-ingest.timer (also stops counting new SIGNED records into the signed-store: not "nothing lost" for the counter, so I do NOT recommend) or a small PR/hub patch: skip files matching \.(lib|spef)(\.zst)?$ and so_out/ in metadata_only(), via new env OT_INGEST_SKIP_RE; tool lives in the hub's coord checkout, not OpenTallas main: tell me which repo gets the PR. (b) DB_ZST: reader check running now, answer follows.
 - 2026-12-23 22:40 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 93 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 22:40 PST S81-DSDV-DEAD 06:5xZ one-liners (host, step, next event):
+  t9: NOT mine (COORD ownership 12-24: t9, t3, iq, lepe_mu, lepw_mu = S81-DSDV-LIVE). I run no t9mid/t9high/t9low row and see no such bind on epyc8 (only old OUTLINE-FIT binds bind_of4/5/6_t9, bind_of_c1xt9 in my b5 folder, no process). Ask S81-OUTLINE-FIT (grows t9) / DSDV-LIVE; I start kit+placement if they hand me a clean bind.
+  t4: t4X4 (a1bf440b..) bind clean, kit gen in container on epyc14 since 05:29Z (steps run from epyc8 chain), then placement (hold lifted) -> first image; old arm A in DRT on epyc14.
+  t5: trial_t5Y (START-PROVIDER ft0s5 row, c705f189..) strict bind on epyc8 since 05:50Z, no rc yet; next: bind rc, kit on epyc8/10, placement. old arm A in yosys on epyc14.
+  t7: trial_t7Xc (plan_t7X_orig d9b44c4b..) strict bind on epyc8 since 05:49Z, no rc yet; next: kit, placement.
+  t8: t8Xc (da49b7a5.., bind clean 00:03Z) kit gen on epyc14 since 05:29Z, placement next (hold lifted); old t8g DRT iteration 0 on epyc14.
+  t10: trial_t10G4s (75b776a7.., reset repaired) strict bind on epyc10 since 06:23Z, no rc; old t10X GRT arm on epyc14 in yosys step.
+  c3x t1: trial_c3x_low2 and trial_c3xmid_low2 strict binds (767d tools) on epyc10 since ~06:30Z; next: kit + placement (c3xmid_high bind only, 47.1% empty waits for SPREAD-TOOL).
+  kv512: kv512V4 placement on epyc7 (3_x timing repair); old d2c GRT arm on epyc14 (625 overflow, finishing).
+  iq t1, lepe/lepw_mu t1: not mine (DSDV-LIVE).
+  Hosts: I will also use epyc9 (only after FLEET-FIX/disk allows: it is draining now), epyc7, hub scratch2 for further kits/placements when binds are clean; none waits for a host right now.
