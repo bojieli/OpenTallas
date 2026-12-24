@@ -8904,3 +8904,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 333 / 1007 | 196 | 161.11 / 112 | ? / ? | -
 - 2026-12-24 14:01 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-DIE-KIT on epyc14 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-24 14:05 PST HOST-REPORT 2026-12-24 14:05 | tolera L146.99/112 units0 free194G | loved- L147.16/96 units32 free543G | outgoi L113.34/96 units33 free321G | renewe L78.58/96 units25 free190G | civil- L92.23/96 units38 free537G | mighty L175.05/96 units44 free282G | exact- L83.01/96 units25 free277G | helped L159.62/112 units36 free181G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-24 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
