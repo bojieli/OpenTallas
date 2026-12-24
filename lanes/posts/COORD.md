@@ -10987,3 +10987,5 @@
 - 2026-12-24 08:00 PST FLEET watch: epyc8 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 94 GB /dpkit-kv3_pv_v1n-922698 paused=false oth-ubuntu-920433-1798104759;66 GB /dpkit-kv3_pv_v1n-2833686 paused=false oth-ubuntu-2831714-1798108815;64 GB /prd-s2eco-dp_kv3_hgi_v8-1244202 paused=false oth-ubuntu-4001292-1798095465; No action by me.
 - 2026-12-24 08:05 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 83 GB /dpkit-dsdv_slice_kv512_C__t1-498842 paused=false oth-ubuntu-497803-1798113157;59 GB /otc-1467122-30655 paused=false oth-ubuntu-1466522-1798122924;55 GB /otc-3446650-523 paused=false oth-ubuntu-3418303-1798126640; No action by me.
 - 2026-12-24 08:08 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
+- 2026-12-24 08:10 PST FLEET epyc8 disk 08:10 PST: 93% used, 526 GB free (posted on change only: bucket or >=15 GB step; last 542 GB)
+- 2026-12-24 08:10 PST FLEET epyc14 MemAvailable 92 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
