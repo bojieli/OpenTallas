@@ -115360,3 +115360,4 @@ intel3: ok
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P6] tl-colh9r0p6/fc on epyc10: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 19:07 PST trend: intel3 scratch2 147650 MB.
+- 2026-12-23 19:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
