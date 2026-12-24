@@ -5,6 +5,7 @@
 #   NEW_FULL_SHA the 64-hex db sha; RECORD12 = first 12 hex of sha256(SIGNOFF_JSON) (checked here).
 #   waiver args optional: with them (real total) a DRC-EDGE-WAIVER row is added, which needs evidence/EDGE-WAIVER/<NEW_FULL_SHA>/verdict.json
 #   and a judged sweep row (SIGNED-DRC-SWEEP2/results.tsv) on NEW_FULL_SHA; both are checked and the script stops if absent.
+# env NO_PIN=1: no DIE-BOUND pin (the unit moves through SWAP-ALLOWED.tsv instead; one route per unit)
 # Writes: COUNT-DIRECT.tsv, DIE-BOUND.tsv, DIE-OBLIGATION.tsv, DRC-EDGE-WAIVER.tsv, evidence/EDGE-WAIVER/<sha>.json, evidence/COUNT-AUDIT/<unit>_direct/signoff.json,
 #   backups in evidence/COUNT-AUDIT-BACKUPS-switch-<unit>-<time>/ (restore = copy the four files back).  Does NOT commit or publish.
 # Then: python3 -I waiver_obl_check.py LANES_DIR ; run stage1_tally on the copy (sim) ; only after the sim, commit with bin/coord-commit.sh.
@@ -43,7 +44,8 @@ import sys,hashlib
 L,die,u,old,new,rec,arch,note,wr,wt,tt,D=sys.argv[1:]
 hubD='/srv/opentallas-scratch2/claude/hub-coord/lanes/'+D.split('/lanes/',1)[1] if '/lanes/' in D else D
 open(L+'/COUNT-DIRECT.tsv','a').write('intel2\t%s/signoff.json\t%s %s\n'%(hubD,rec,new[:12]))
-open(L+'/DIE-BOUND.tsv','a').write('%s\t%s\t%s\tCOUNT-AUDIT (switch_direct.sh): counted db %s -> %s; %s; record %s SIGNED (COUNT-DIRECT), TT %s ps; archive %s\n'%(die,u,new,old,new[:12],note,rec,tt,arch))
+import os
+if not os.environ.get('NO_PIN'): open(L+'/DIE-BOUND.tsv','a').write('%s\t%s\t%s\tCOUNT-AUDIT (switch_direct.sh): counted db %s -> %s; %s; record %s SIGNED (COUNT-DIRECT), TT %s ps; archive %s\n'%(die,u,new,old,new[:12],note,rec,tt,arch))
 Lg=open(L+'/DIE-OBLIGATION.tsv').read().split('\n'); n=0
 vsha=''
 if wr:
