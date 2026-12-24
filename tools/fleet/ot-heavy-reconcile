@@ -738,7 +738,7 @@ def main():
         if s.get("cls") in ("cd", "?"):
             s["cls"] = None
         s["cls"] = s.get("cls") or (classify(cmd.split() if cmd else ps[0]["argv"]) if (cmd or ps) else "?")
-        if "outlier" not in s:
+        if "outlier" not in s and (cmd or ps):          # no command and no process yet: look again next pass, never latch False
             s["outlier"] = bool(OUTLIER_RE.search(cmd or " ".join(ps[0]["argv"] if ps else [])))
         # v6: the cgroup peak is the measurement; the sum of the live processes' VmHWM (peaks at different times, shared
         # pages counted per process) read 105 GB for builds whose cgroup never passed 57 GB and went into the class table
@@ -1147,7 +1147,7 @@ def die_admissible(avail, b, floor, need, can):
 _LATE = {}
 
 
-def class_late(cls, table):
+def class_late(cls, table, outlier=False):
     """v17.4: a class's measured late growth = the 75th percentile of its finished runs' peaks (peaks.tsv; table
     entries may carry it as 'p75_gb') when >= 3 runs are recorded, else its measured peak (class_peak)"""
     e = table.get(cls) if cls else None
@@ -1163,7 +1163,7 @@ def class_late(cls, table):
                 except ValueError:
                     pass
         _LATE["_"] = {c: sorted(v)[min(len(v) - 1, int(0.75 * len(v)))] for c, v in runs.items() if len(v) >= 3}
-    return _LATE["_"].get(cls) or class_peak(cls, table)
+    return _LATE["_"].get(cls) or class_peak(cls, table, outlier)
 
 
 def phase_target(r, table):
@@ -1175,7 +1175,7 @@ def phase_target(r, table):
     if not ph or not conf("PHASE_MARGIN"):
         return 0.0
     cap = r.get("decl") or r.get("declared") or r.get("req") or 0.0
-    cp = class_late(r.get("cls"), table or {})
+    cp = class_late(r.get("cls"), table or {}, r.get("outlier", False))
     if cp:
         return min(cap, cp) if cap else cp
     if ph == "vl":

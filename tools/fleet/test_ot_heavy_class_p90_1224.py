@@ -57,3 +57,52 @@ def test_rebuild_sizes_writes_p90_only_from_enough_finished_runs():
         t = R.rebuild_sizes({})
     assert t["run_kit.sh:place"]["peak_gb"] == 151.0 and t["run_kit.sh:place"]["p90_gb"] == 30.0
     assert "p90_gb" not in t["other.sh"]
+
+
+# --- PR-REVIEW-2: wiring through books() / phase_target / the n boundary
+def _row(**k):
+    return dict(dict(unit="u", res=100, active=True, file="", file_age=0, req=100.0, now=10.0, obs=10.0, age=60.0, cls="c"), **k)
+
+
+def _cp(table, **k):
+    with patch.dict(os.environ, {"CLASS_P90_PEAK": "1"}):
+        rs = [_row(unit="a", **k)]
+        R.books(rs, 1008, 600, table, 0.5)
+        return rs[0]["cp"]
+
+
+def test_books_p90_for_plain_unit_and_max_for_outlier():
+    tab = {"c": dict(n=14, live=0, proved=0, peak_gb=151.0, req_gb=300, p90_gb=30.0)}
+    assert _cp(tab) == 30.0
+    assert _cp(tab, outlier=True) == 151.0
+
+
+def test_boundary_n7_n8():
+    for n, want in ((7, 151.0), (8, 30.0)):
+        tab = {"c": dict(n=n, live=0, proved=0, peak_gb=151.0, req_gb=300, p90_gb=30.0)}
+        with patch.dict(os.environ, {"CLASS_P90_PEAK": "1"}):
+            assert R.class_peak("c", tab) == want, n
+
+
+def test_class_late_passes_outlier():
+    tab = {"c": dict(n=14, live=0, proved=0, peak_gb=151.0, req_gb=300, p90_gb=30.0)}
+    with patch.dict(os.environ, {"CLASS_P90_PEAK": "1"}), patch.dict(R._LATE, {"_": {}}):
+        assert R.class_late("c", tab) == 30.0
+        assert R.class_late("c", tab, True) == 151.0
+
+
+def test_sizes_merges_p90_by_max():
+    import json
+    d = tempfile.mkdtemp()
+    a, b = os.path.join(d, "a.json"), os.path.join(d, "b.json")
+    json.dump({"c": dict(n=9, peak_gb=100.0, req_gb=300, p90_gb=20.0)}, open(a, "w"))
+    json.dump({"c": dict(n=3, peak_gb=151.0, req_gb=300, p90_gb=30.0)}, open(b, "w"))
+    with patch.object(R, "SIZES", a), patch.object(R, "FLEET", b):
+        t = R.sizes()
+    assert t["c"]["p90_gb"] == 30.0 and t["c"]["n"] == 9
+
+
+def test_outlier_flag_wiring_in_source():
+    src = open(P).read()
+    assert 'outlier=bool(s.get("outlier"))' in src                      # read_units carries it
+    assert 'if "outlier" not in s and (cmd or ps):' in src              # never latches False without a command
