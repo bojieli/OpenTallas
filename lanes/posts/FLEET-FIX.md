@@ -3856,3 +3856,9 @@
   - 13:43Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t5-3955669 exit=137 oth-ubuntu-3955015-1798049634
   - 13:40Z intel2 runitem runitem-hd_lep0N-d814d5eb  lane=? | (no error line in journal)
   - 13:26Z intel2 marker FAIL_PREFLOOR QC-PIPE-RTL/ptE/glue lane=QC-PIPE-RTL | FAIL_PREFLOOR ENV-PROVENANCE FAIL: config.mk OT_* exports changed after run-item recorded them (hand edit?): O
+- 2026-12-24 05:51 PST FLEET-FIX 30-min disk line 13:51:51Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
