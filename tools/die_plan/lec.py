@@ -10321,8 +10321,11 @@ def via_docker(args, image, mem):
     out = str(Path(args.out or Path(kit) / "lec").resolve())
     Path(out).mkdir(parents=True, exist_ok=True)
     me = str(Path(__file__).resolve())
+    sys.path.insert(0, str(Path(me).parent))
+    from host_id import host_ids      # the ids the docker daemon sees (differ from os.getuid() only under `unshare -r`)
+    _huid, _hgid = host_ids()
     cmd = ["docker", "run", "--rm", f"--memory={mem}g", f"--memory-swap={mem}g", "-v", f"{kit}:/work:ro",
-           "-v", f"{out}:/lecout", "-v", f"{me}:/lec.py:ro", "-e", f"HUID={os.getuid()}", "-e", f"HGID={os.getgid()}", "-e", f"OT_LEC_REFINE_S={os.environ.get('OT_LEC_REFINE_S', '3600')}", "-e", f"OT_LEC_CONE_S={os.environ.get('OT_LEC_CONE_S', str(CONE_S_DEFAULT))}"]
+           "-v", f"{out}:/lecout", "-v", f"{me}:/lec.py:ro", "-e", f"HUID={_huid}", "-e", f"HGID={_hgid}", "-e", f"OT_LEC_REFINE_S={os.environ.get('OT_LEC_REFINE_S', '3600')}", "-e", f"OT_LEC_CONE_S={os.environ.get('OT_LEC_CONE_S', str(CONE_S_DEFAULT))}"]
     if "OT_LEC_PARITY_TERMS" in os.environ:
         # Exact GF(2) normalization capacity, not a model or timing constraint.
         cmd += ["-e", f"OT_LEC_PARITY_TERMS={max(2, int(os.environ['OT_LEC_PARITY_TERMS']))}"]
