@@ -78,3 +78,6 @@
 - 2026-12-23 18:58 PST RUN ENDED iq CS110 kit chain (epyc14 pid 3686414): 02:33Z CHAING iqCS110: start: wait for bind_report n_errors=0|
 - 2026-12-23 18:58 PST RUN ENDED lepw CS65 kit chain (epyc14 pid 3686410): 02:33Z CHAING lepCS65: start: wait for bind_report n_errors=0|
 - 2026-12-23 19:34 PST iq driver: route client ended
+- 2026-12-23 19:36 PST RUN ENDED lepwM2 route (epyc14 pid 3280780): PARTITION_IR_PATCH installed|SDC_LINT PASS /work errors 0 liberty 16|
+- 2026-12-23 19:36 PST iq driver: FAIL no done line / db
+- 2026-12-23 19:36 PST RUN ENDED iq detailed-route cont2 on epyc14 (pid 3498475): [INFO DRT-0245] skipped writing guide updates to database.|[INFO DRT-0181] Start track assignment.|[INFO DRT-0184] Done with 3811609 vertical wires in 51 frboxes and 2912387 horizontal wires in 44 frboxes.|
