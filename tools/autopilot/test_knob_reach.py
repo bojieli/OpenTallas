@@ -86,3 +86,70 @@ def test_kit_wave_identity_tags_are_declared_and_no_flow_script_reads_one():
     read = re.compile(r"env(?:iron)?(?:\(|\[|\.get\(|::env\()\s*['\"]?OT_KW\d+_|\$\{?OT_KW\d+_")
     bad = [str(p) for d_ in ("physical/common_flow", "tools/die_plan") for p in (root / d_).rglob("*.tcl") if read.search(p.read_text(errors="replace"))]
     assert not bad, bad
+
+
+def test_tap_est_is_declared_set_by_script_and_stage_and_converge_are_not_silent():
+    """QC-IDLE-5 12-24: OT_TAP_EST is set by tapbal_grt.tcl itself, OT_STAGE lives in the kit `stage` file, OT_TAP_CONVERGE exists only with clock.tap_grid."""
+    real = Path(__file__).resolve().parents[2]
+    env = {"OT_TAP_EST": "grt", "OT_TAP_CONVERGE": "1", "OT_STAGE": "2"}
+    cfg = "export OT_TT_SETUP_REPAIR = both\n"
+    assert EE.unreached(env, cfg, root=real) == []
+    mm = EE.mismatches(env, cfg, known=EE.known_keys(real)) + EE.stage_mismatches(env, "2")
+    assert [m[0] for m in mm] == ["OT_TAP_CONVERGE"]
+    assert "needs clock.tap_grid in the plan row" in EE.describe(mm)
+    assert EE.stage_mismatches(env, "1") == [("OT_STAGE", "2", "kit stage file", "1")]
+    assert EE.stage_mismatches(env, None)[0][3] is None
+    assert EE.stage_mismatches({}, "1") == []
+
+
+def test_tap_est_declaration_names_its_consumer():
+    real = Path(__file__).resolve().parents[2]
+    assert "tapbal_grt.tcl" in EE.declared_consumers(real)["OT_TAP_EST"]
+    assert "set ::env(OT_TAP_EST) grt" in (real / "tools/die_plan/tapbal_grt.tcl").read_text()
+
+
+def refusal(tmp, env, cfg, stage, plan_fields=None):
+    """runs the REAL remote command of env_effect_refusal with bash on a tmp kit dir (reviewer PR-REVIEW-2)"""
+    import subprocess
+    k = Path(tmp) / "kit"
+    k.mkdir()
+    (k / "config.mk").write_text(cfg)
+    if stage is not None:
+        (k / "stage").write_text(stage)
+
+    def run(name, cmd, idempotent=False):
+        r = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
+        return r.returncode, r.stdout
+    return KW.env_effect_refusal({"gen_env": env, "plan_fields": plan_fields or {}}, run, lambda c: c, str(k))
+
+
+CFG = "export OT_TT_SETUP_REPAIR = both\nexport OT_TAP_CONVERGE = 1\n"
+
+
+def test_stage_ok(tmp_path):
+    assert refusal(tmp_path, {"OT_STAGE": "2"}, CFG, "2\n") == ""
+
+
+def test_stage_wrong(tmp_path):
+    assert "stage file holds '1'" in refusal(tmp_path, {"OT_STAGE": "2"}, CFG, "1\n")
+
+
+def test_stage_absent_file_still_judged(tmp_path):
+    assert "<absent>" in refusal(tmp_path, {"OT_STAGE": "2"}, CFG, None)
+
+
+def test_stage_blank(tmp_path):
+    assert "<absent>" in refusal(tmp_path, {"OT_STAGE": "2"}, CFG, "\n")
+
+
+def test_no_stage_request_no_stage_file_keeps_guard_on(tmp_path):
+    assert refusal(tmp_path, {"OT_TT_SETUP_REPAIR": "both"}, CFG, None) == ""
+    assert "OT_TT_SETUP_REPAIR" in refusal(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path, {"OT_TT_SETUP_REPAIR": "both"}, "", None)
+
+
+def test_converge_missing_hint_without_stage_file(tmp_path):
+    assert "clock.tap_grid" in refusal(tmp_path, {"OT_TAP_CONVERGE": "1"}, "export OT_TT_SETUP_REPAIR = both\n", None)
+
+
+def test_tap_est(tmp_path):
+    assert refusal(tmp_path, {"OT_TAP_EST": "grt"}, CFG, None) == ""

@@ -13620,6 +13620,7 @@ def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
 
 
 ENV_EFFECT_MARK = "ENV_EFFECT_CONFIG_BEGIN"
+ENV_EFFECT_STAGE_MARK = "ENV_EFFECT_STAGE_BEGIN"
 
 
 def env_effect_refusal(sp, run, remote, K):
@@ -13631,13 +13632,18 @@ def env_effect_refusal(sp, run, remote, K):
     env = dict(sp.get("gen_env") or {})
     if not any(str(k).startswith("OT_") for k in env) and not sp.get("plan_fields"):
         return ""
-    rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; fi"), idempotent=True)
+    rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; "
+                                  f"echo {ENV_EFFECT_STAGE_MARK}; if [ -f {shlex.quote(K)}/stage ]; then cat {shlex.quote(K)}/stage; fi; fi"), idempotent=True)
     if rc or ENV_EFFECT_MARK not in str(txt or ""):
         return ""
     cfg_txt = str(txt).split(ENV_EFFECT_MARK, 1)[1]
+    stage_txt = None                                     # OT_STAGE lives in the kit `stage` file, not config.mk (stage_profile.py)
+    if ENV_EFFECT_STAGE_MARK in cfg_txt:
+        cfg_txt, stage_txt = cfg_txt.split(ENV_EFFECT_STAGE_MARK, 1)
+        stage_txt = stage_txt.strip() or None
     # SHARED-GATES 11-29 (P-KNOB-NOT-EXPORTED, every kit and the DEFAULT-FLIP smoke kit): a requested OT_* knob that is in no config.mk, read by no python
     # tool and declared in no knob_consumers.py is a silent knob = hard FAIL at gen (OT_IST_RANK_BAND=1 sat in the env record, four A/B arms placed one DB).
-    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields"))),
+    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields")) + EE.stage_mismatches(env, stage_txt)),
                                  EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 

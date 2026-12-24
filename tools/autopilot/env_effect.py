@@ -95,6 +95,19 @@ def declared_consumers(root=ROOT):
         return {}
 
 
+STAGE_KEY = "OT_STAGE"        # read by tools/die_plan/stage_profile.py from env OT_STAGE or the kit file <kit>/stage, never from config.mk
+PLAN_DRIVEN = {"OT_TAP_CONVERGE": "clock.tap_grid", "OT_TAP_CAP_CASCADE": "clock.tap_grid", "OT_TAP_SPAN_UM": "clock.tap_grid"}   # gen_phys.tap_grid_exports()
+
+
+def stage_mismatches(gen_env, stage_text):
+    """-> [(OT_STAGE, wanted, 'kit stage file', value)] when OT_STAGE is requested and the kit's `stage` file (None = no such file) differs"""
+    want = str((gen_env or {}).get(STAGE_KEY, "")).strip()
+    if not want:
+        return []
+    got = None if stage_text is None else str(stage_text).strip()
+    return [] if got == want else [(STAGE_KEY, want, "kit stage file", got)]
+
+
 def unreached(gen_env, cfg_text, root=ROOT, known=None, declared=None, pyread=None):
     """-> [(requested key, value, why)] of OT_* keys that never reach the flow: not in config.mk (nor the OT_GEN_<X> target), no generator exports them
     (those are mismatches()' business), no python tool reads them, and no KNOB_CONSUMERS declaration.  Falsy values (0 / blank / off) are not checked."""
@@ -177,6 +190,8 @@ def mismatches(gen_env, cfg_text, known=None, plan_fields=None):
     out = []
     for k, v in sorted((gen_env or {}).items()):
         t = target(str(k), known)
+        if str(k) == STAGE_KEY:                    # the kit stage file, see stage_mismatches()
+            continue
         if t and not same(v, cfg.get(t), t):
             out.append((str(k), str(v), t, cfg.get(t)))
     for f, v in sorted((plan_fields or {}).items()):
@@ -187,7 +202,12 @@ def mismatches(gen_env, cfg_text, known=None, plan_fields=None):
 
 
 def describe(mm):
-    return "; ".join(f"{k}={v!r} requested but config.mk {t}=" + ("<absent>" if g is None else repr(g)) for k, v, t, g in mm)
+    def one(k, v, t, g):
+        if t == "kit stage file":
+            return f"{k}={v!r} requested but the kit stage file holds " + ("<absent>" if g is None else repr(g))
+        hint = f" (needs {PLAN_DRIVEN[t]} in the plan row: written only by gen_phys.tap_grid_exports)" if t in PLAN_DRIVEN and g is None else ""
+        return f"{k}={v!r} requested but config.mk {t}=" + ("<absent>" if g is None else repr(g)) + hint
+    return "; ".join(one(*m) for m in mm)
 
 
 def _ssh_cat(host, path, timeout=60):
