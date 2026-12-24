@@ -101767,3 +101767,4 @@ intel3: ok
 - 2026-12-24 08:05 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 83 GB /dpkit-dsdv_slice_kv512_C__t1-498842 paused=false oth-ubuntu-497803-1798113157;59 GB /otc-1467122-30655 paused=false oth-ubuntu-1466522-1798122924;55 GB /otc-3446650-523 paused=false oth-ubuntu-3418303-1798126640; No action by me.
 - OPS-LANE 08:06 PST trend: epyc10 scratch2 553595 MB (floor 50 GB), epyc14 scratch2 472186 MB (floor 150 GB).
 - 2026-12-24 08:06 PST HOST-DOWN epyc14 since 12-24 16:03 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 08:06 PST trend: intel3 scratch2 178914 MB.
