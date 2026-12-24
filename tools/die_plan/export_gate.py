@@ -15,7 +15,7 @@ def _int(x):
     return x if isinstance(x, int) and not isinstance(x, bool) else None
 
 
-def drc_mark(truths, osha):
+def drc_mark(truths, osha, waived=None):
     bound = [t for t in truths or [] if isinstance(t, dict) and isinstance(osha, str) and t.get("odb_sha256") == osha and not t.get("error")
              and _int(t.get("real_candidates")) is not None and t["real_candidates"] >= 0]
     # LOAD-BOX 12-22: a record made with the load-box rule (drc_truth OT_DRC_TRUTH_LOAD_BOX=1: keys load_box / class_l) is not a measured
@@ -25,6 +25,10 @@ def drc_mark(truths, osha):
         return "DRC-NOT-RUN (record made with the load-box rule, not ruled by the owner)" if bound else "DRC-NOT-RUN"
     bound = ruled
     worst = max(t["real_candidates"] for t in bound)
+    # COORD 12-23: real candidates pass ONLY when the owner's window-edge dismissal row for exactly this database sha (tally_marks._edge_waive, the one check; the
+    # caller hands its result in as {sha: markers dismissed}) covers all of them.  No row, or a row for fewer markers: it stays FAIL.  Never loosened here.
+    if worst and isinstance(waived, dict) and isinstance(waived.get(osha), int) and waived[osha] >= worst:
+        return None
     return "DRC-FAIL real %d" % worst if worst else None
 
 
@@ -41,11 +45,11 @@ def netlist_mark(netlist, final_v_sha):
     return None
 
 
-def gate(u, osha, die, final_v_sha=None):
+def gate(u, osha, die, final_v_sha=None, waived=None):
     """u: evidence dict (drc_truth list, netlist dict, counted, tier) -> None (signed export allowed / not subject) or the mark text"""
     if die not in GATE_DIES or u.get("counted") or u.get("tier") == "ROUTED":
         return None
-    marks = [m for m in (drc_mark(u.get("drc_truth"), osha), netlist_mark(u.get("netlist"), final_v_sha)) if m]
+    marks = [m for m in (drc_mark(u.get("drc_truth"), osha, waived), netlist_mark(u.get("netlist"), final_v_sha)) if m]
     return ", ".join(marks) or None
 
 

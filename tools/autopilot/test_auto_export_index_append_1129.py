@@ -59,3 +59,47 @@ def test_archive_full_unit_is_retried_and_staged_to_rtx(tmp_path, monkeypatch):
 def test_tar_short_write_counts_as_archive_full():
     u = dict(state='err', err="stream failed host rc 0 agi rc 2 b'tar: x_ff.lib: Wrote only 2560 of 10240 bytes'")
     assert AE.archive_full(u) and not AE.archive_full(dict(state='err', err='hash mismatch'))
+
+
+# COUNT-LOSS 12-23 (sle_st_a_v1__cl989804f6__cl18eece69): a DRC-NOT-RUN control row of a counted element, whose folder held only odb + sdc, replaced the counted row
+def _crow(root, el, rec, status, src, files=('6_final.odb', 'signoff.json')):
+    d = root / el / rec
+    d.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        (d / f).write_bytes(b'x')
+    return '\t'.join(['qwen_compute', el, 't', rec, str(d / '6_final.odb'), '', '1', rec * 2, '', str(d / 'signoff.json'), status, src]) + '\n'
+
+
+def _two(tmp_path):
+    (tmp_path / 'INDEX.tsv').write_text(HEAD + _crow(tmp_path, 'sle_x', 'aaaa', 'ARCHIVED-BOTH', 'AUTO-EXPORT SIGNED TT -7.01'))
+    return tmp_path
+
+
+def test_an_incomplete_folder_gets_no_row(tmp_path):
+    _two(tmp_path)
+    r = append(tmp_path, _crow(tmp_path, 'sle_y', 'bbbb', 'ARCHIVED-STREAM', 'AUTO-EXPORT SIGNED', files=('6_final.odb',)), 'bbbb' * 2)
+    assert r.returncode and 'INCOMPLETE' in r.stderr and 'sle_y' not in (tmp_path / 'INDEX.tsv').read_text()
+    (tmp_path / 'sle_y' / 'bbbb' / 'signoff.json').write_bytes(b'')                    # a zero-byte file is not there
+    assert append(tmp_path, _crow(tmp_path, 'sle_y', 'bbbb', 'ARCHIVED-STREAM', 'AUTO-EXPORT SIGNED', files=('6_final.odb',)), 'bbbb' * 2).returncode
+
+
+def test_a_control_row_of_a_counted_element_gets_its_own_element_name(tmp_path):
+    _two(tmp_path)
+    new = _crow(tmp_path, 'sle_x', 'dddd', 'ARCHIVED-STREAM', 'AUTO-EXPORT TIER-ROUTED[router DRC 0, NOT signed off, DRC-NOT-RUN] SIGNED')
+    assert append(tmp_path, new, 'dddd' * 2).stdout.strip() == 'APPENDED'
+    rows = [l.split('\t') for l in (tmp_path / 'INDEX.tsv').read_text().splitlines()[1:]]
+    assert [r[1] for r in rows] == ['sle_x', 'sle_x.ctl_dddd'] and rows[1][3] == 'dddd'
+
+
+def test_a_signed_row_of_a_counted_element_and_a_control_row_of_a_new_element_keep_their_names(tmp_path):
+    _two(tmp_path)
+    assert append(tmp_path, _crow(tmp_path, 'sle_x', 'cccc', 'ARCHIVED-BOTH', 'AUTO-EXPORT SIGNED TT 59'), 'cccc' * 2).stdout.strip() == 'APPENDED'
+    assert append(tmp_path, _crow(tmp_path, 'sle_n', 'eeee', 'ARCHIVED-BOTH', 'AUTO-EXPORT DRC-NOT-RUN'), 'eeee' * 2).stdout.strip() == 'APPENDED'
+    assert [l.split('\t')[1] for l in (tmp_path / 'INDEX.tsv').read_text().splitlines()[1:]] == ['sle_x', 'sle_x', 'sle_n']
+
+
+def test_a_control_row_of_the_same_record_is_not_renamed(tmp_path):
+    (tmp_path / 'INDEX.tsv').write_text(HEAD + _crow(tmp_path, 'sle_x', 'dddd', 'ARCHIVED-BOTH', 'AUTO-EXPORT SIGNED'))
+    new = _crow(tmp_path, 'sle_x', 'dddd', 'ARCHIVED-BOTH', 'AUTO-EXPORT DRC-NOT-RUN').replace('dddddddd', 'ffffffff')      # same record id, another ODB sha
+    assert append(tmp_path, new, 'ffffffff').stdout.strip() == 'APPENDED'
+    assert [l.split('\t')[1] for l in (tmp_path / 'INDEX.tsv').read_text().splitlines()[1:]] == ['sle_x', 'sle_x']
