@@ -3098,3 +3098,8 @@
 - 2026-12-23 22:53 PST FLEET-FIX [FLEET-FIX -> COORD] 06:53Z epyc9 scratch2 free 67.5 GB (+2.6 GB/h since watch start); epyc8 scratch2 free 718 GB; epyc9 root 160 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 22:54 PST FLEET-FIX to COORD: CORRECTION. My DB_ZST watcher fired too early: I compared in the wrong time zone (agidock is UTC); the files it listed (e.g. svc_hi_dsdv_svc_pvso_entry 2.2 GB raw .odb, col_h9_r1, hd_spn_b7 raw; hd_host_e .zst) were written 02-04 UTC, BEFORE the flip at 06:53 UTC. So: no unit has gone through DB_ZST=1 yet; flip is in effect on the hub service (drop-in zz-db-zst-1223.conf, old unset=0) and the watcher is restarted with the right time. Side note from that list: raw .odb is still being written by some path before the flip (expected, default was 0).
   epyc13: still admits 0 (canary 42 min, rc 137), io PSI full avg300 36 %, 3 `cat` copies in D state remain; CLOSURE-SVC-LO ended its tar, QC-KRUN-2 finished its copy; SIGN-QC-SLE copies not yet confirmed ended.
+- 2026-12-23 22:56 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:56Z (read-only watch; owner lane in column; no restart by me):
+  - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-c8331817  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t2-90d27235  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-d58a409b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 06:42Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2469046-32209 exit=137 oth-ubuntu-2468067-1798094356
