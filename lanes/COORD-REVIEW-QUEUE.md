@@ -114362,3 +114362,13 @@ intel3: ok
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 17:04 PST FLEET-FIX ALARM local machine / free 26 GB < 40 GB
+- 2026-12-23 17:05 PST FLEET HOSTS TABLE 2026-12-23 17:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 317 / 1007 | 149 | 136.16 / 96 | ? / ? | -
+  epyc8 | 495 / 1007 | 194 | 44.94 / 96 | ? / ? | -
+  epyc9 | 390 / 1007 | 229 | 43.23 / 96 | ? / ? | -
+  epyc10 | 224 / 1007 | 547 | 78.96 / 96 | ? / ? | -
+  epyc13 | 838 / 1007 | 52 | 10.49 / 96 | ? / ? | -
+  epyc14 | 195 / 1007 | 532 | 92.42 / 96 | ? / ? | -
+  intel3 | 749 / 1007 | 146 | 36.87 / 112 | ? / ? | -
+  intel2 | 577 / 1007 | 216 | 63.85 / 112 | ? / ? | -

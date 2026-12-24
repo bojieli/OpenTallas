@@ -8413,3 +8413,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 16:43 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 171 GB, falling 73 GB/h, floor 50 GB in 1.7 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): kw43-wave-1109 20 GB/h units oth-ubuntu-1420881-1797994261,oth-ubuntu-1615247-1798004990,oth-ubuntu-2907492-1797979361,oth-ubuntu-3030055-1798020380 +1; M11-SVC-HI 12 GB/h units oth-ubuntu-1015363-1798017403,oth-ubuntu-281210-1798016300,oth-ubuntu-328417-1798016377; KV-WIDE 8 GB/h units oth-ubuntu-337441-1798070105; kw43-wave-1109n 8 GB/h units oth-ubuntu-3072461-1798067639,oth-ubuntu-3123784-1798067710,oth-ubuntu-3246711-1798067901,oth-ubuntu-3463842-1798068268 +3; S81-COL-STAGE2 4 GB/h units oth-ubuntu-150140-1798069702,oth-ubuntu-3576093-1798068476 AUTO-RETIRE rc 0: df before: 155G / df after: 155G; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-23 16:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12687 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
 - 2026-12-23 16:52 PST DISK-RATE epyc9 /srv/opentallas-scratch: free 178 GB, falling 33 GB/h, floor 50 GB in 3.9 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on epyc9 (written last hour): private 17 GB/h; QC-REBUILD 7 GB/h; QC-KRUN 6 GB/h; S81-COLUMNS-1221 4 GB/h; HEAD-LEP0N 3 GB/h (cron disk_rate.py; read-only)
+- 2026-12-23 17:05 PST FLEET HOSTS TABLE 2026-12-23 17:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 317 / 1007 | 149 | 136.16 / 96 | ? / ? | -
+  epyc8 | 495 / 1007 | 194 | 44.94 / 96 | ? / ? | -
+  epyc9 | 390 / 1007 | 229 | 43.23 / 96 | ? / ? | -
+  epyc10 | 224 / 1007 | 547 | 78.96 / 96 | ? / ? | -
+  epyc13 | 838 / 1007 | 52 | 10.49 / 96 | ? / ? | -
+  epyc14 | 195 / 1007 | 532 | 92.42 / 96 | ? / ? | -
+  intel3 | 749 / 1007 | 146 | 36.87 / 112 | ? / ? | -
+  intel2 | 577 / 1007 | 216 | 63.85 / 112 | ? / ? | -
