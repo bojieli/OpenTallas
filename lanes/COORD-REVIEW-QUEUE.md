@@ -104356,3 +104356,15 @@ intel3: ok
   Packets at COUNT-AUDIT: 01 (w292, w525), 02 (w524, w525, w652). Lint results to COUNT-AUDIT when the so_ctx records land.
 - 2026-12-24 15:10 PST FLEET load table: 2026-12-24T23:09:54Z | intel2 182.07/112 371GB MemAvailable, disk 97% used | epyc7 169.59/96 125GB MemAvailable, disk 94% used | epyc8 122.80/96 228GB MemAvailable, disk 97% used | epyc9 108.26/96 331GB MemAvailable, disk 99% used | epyc10 107.65/96 311GB MemAvailable, disk 94% used | epyc13 129.14/96 440GB MemAvailable, disk 97% used | epyc14 88.30/96 144GB MemAvailable, disk 96% used | intel3 122.62/112 325GB MemAvailable, disk 97% used
 - 2026-12-24 15:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 15:10 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:10Z (read-only watch; owner lane in column; no restart by me):
+  - 23:03Z epyc8 runitem runitem-coll_core-49be6d48  lane=? | (no error line in journal)
+  - 23:03Z epyc8 runitem runitem-coll_core-893dee25  lane=? | (no error line in journal)
+  - 23:03Z epyc8 runitem runitem-coll_core-c8b042a5  lane=? | (no error line in journal)
+  - 23:03Z epyc8 KW_FAIL runitem_ccw3.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 23:03Z epyc8 KW_FAIL runitem_ccw1.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 23:03Z epyc8 KW_FAIL runitem_ccw2.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 22:54Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1004012-5279 exit=137 oth-ubuntu-931082-1798152318
+  - 22:54Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2316944-23963 exit=137 oth-ubuntu-2315570-1798152808
+  - 22:52Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-84ed5284  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 23:04Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-17142 exit=137 oth-ubuntu-4189229-1798136623
+  - 23:03Z intel2 runitem runitem-hd_lep0N-bc59ed2d  lane=? | (no error line in journal)
