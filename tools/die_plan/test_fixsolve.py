@@ -307,3 +307,20 @@ class RealInterfaceTest(unittest.TestCase):
             self.assertTrue(hasattr(q, n), n)
         self.assertEqual(sorted(q.NEAR), ["N", "S"])
         self.assertEqual(sorted(q.FAR), ["N", "S"])
+
+
+def test_schema_knows_qc_bt_lat_st_b():
+    import schema
+    assert not any("qc_bt_lat_st_b" in e for e in schema.validate_structure({"qc_bt_lat_st_b": 1}))
+    assert any("qc_bt_lat_st_b" in e for e in schema.validate_structure({"qc_bt_lat_st_b": 0}))
+
+
+def test_hook_reads_key_from_bound_plan():
+    """the param hook's view is built on ctx.plan (the bound plan): the key must reach CtxView.bt_lat_st_b"""
+    import sys, types
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "physical/die_plan/qwen_compute/bind"))
+    import qc_fabric_transport as Q
+    v = Q.CtxView.__new__(Q.CtxView); v.ctx = types.SimpleNamespace(plan={"qc_bt_lat_st_b": 1})
+    assert v.bt_lat_st_b() == 1
+    v.ctx = types.SimpleNamespace(plan={})
+    assert v.bt_lat_st_b() is None

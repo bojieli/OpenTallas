@@ -302,8 +302,8 @@ def derive(view):
             # QC-START 12-24 option Z: st_b regions (4..7) were built with BT_LAT bt_b, so they must differ by bt_b - BT_LAT(r0).
             want = (bt_b - (bt if bt is not None else 1)) if (bt_b is not None and r >= 4) else 0
             if (view.delta(u, "bt_q_p") - bt0) - (row["E"] - rows[0]["E"]) != want:
-                raise ValueError(f"{u}: bt_q return shift differs from the region shift"
-                                 + (f" by {(view.delta(u, 'bt_q_p') - bt0) - (row['E'] - rows[0]['E'])}, st_b BT_LAT {bt_b} needs {want}" if want else ""))
+                raise ValueError(f"{u}: bt_q return shift differs from the region shift by "
+                                 f"{(view.delta(u, 'bt_q_p') - bt0) - (row['E'] - rows[0]['E'])} (st_b BT_LAT {bt_b}, r0 BT_LAT {bt}, needs {want})")
             params[u] = {k: row[k] for k in ("SKEW_S", "SKEW_N", "HI_PAD", "NB_IN_PAD", "RD_PAD", "NB_PAD")}
             if bt_b is not None and r >= 4:
                 params[u]["BT_LAT"] = bt_b

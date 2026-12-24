@@ -1746,6 +1746,8 @@ SCHEMA = {
                     "note": {"type": "string"}}}}}},
         # mandatory G0 census coverage (census_cov.py): [{rows, map, note}] or {"none": reason}
         "census": {"type": ["array", "object"]},
+        # QC-START option Z: BT_LAT the st_b region cores (counted flat units) were built with; st_a hard cores keep the param_wrap pin
+        "qc_bt_lat_st_b": {"type": "integer", "minimum": 1},
         # METHODOLOGY 12.7c (OWNER 10-26): the die master plan the kits consume, set at the plan freeze through COORD;
         # required=true -> gen.py phys / core kit generators refuse a sign-off kit without a slice (master_slice.py)
         "master_plan": {"type": "object", "properties": {"required": {"type": "boolean"}, "sha256": {"type": "string"},

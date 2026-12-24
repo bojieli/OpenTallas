@@ -59,6 +59,7 @@ class T(unittest.TestCase):
             finally:
                 os.environ.pop("OT_BIND_PARAM_STRICT", None)
             self.assertTrue(any(str(e).startswith("PARAM_HOOK_PENDING") for e in s.errors))
+            self.assertTrue(any("cause: PARAM_REGEN" in str(e) for e in s.errors))        # one line names the cause
 
 
 if __name__ == "__main__":

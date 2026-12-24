@@ -3483,7 +3483,7 @@ class Binder:
                     self.param_pending = dict(hook=f.name, reason=msg[:300], status="PENDING: pair image stale",
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
                     if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
-                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
+                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale); cause: {msg[:300]}")
                     # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
                     # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
                     # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
@@ -4359,7 +4359,10 @@ class Binder:
         native_istations.materialize(self, tn, f)
         # FABLE-PD-QCC-0740: a plan hard-core param_wrap row must equal the instance this bind just emitted (module + params)
         import hard_core_param
-        for _m in hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores")):
+        # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
+        # naming its cause; every param_wrap row would then differ only because the parameters sit at module defaults.
+        _hook_down = os.environ.get("OT_BIND_PARAM_STRICT") == "1" and getattr(self, "param_pending", None)
+        for _m in ([] if _hook_down else hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores"))):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         for _m in hard_core_param.check_names(tn, t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
@@ -7589,7 +7592,8 @@ def cmd_bind(a):
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
-    B.errors.extend(hard_core_param_all.gate(B, out, fl))
+    if not (os.environ.get("OT_BIND_PARAM_STRICT") == "1" and getattr(B, "param_pending", None)):     # see _hook_down above
+        B.errors.extend(hard_core_param_all.gate(B, out, fl))
     if getattr(B, "hcparam_stats", None):
         rep["hard_core_param_all"] = B.hcparam_stats
     strict_info = None
