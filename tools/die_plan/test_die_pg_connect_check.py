@@ -223,3 +223,13 @@ def test_excusing_pins_is_linear_too(monkeypatch):
     bad, via_block = C.classify(nets, pins, {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, frame, [])
     assert len(via_block) == n and len(bad) == n and {p[2][1] for p in bad} == {6500} and {p[2][1] for p in via_block} == {4500}
     assert sum(built) <= 4 * len(pins), (len(built), sum(built))
+
+
+def test_an_injected_disconnect_is_never_excused_by_a_block_pin_rectangle():
+    """the negative control: a pin in `cut` that a database pin rectangle would excuse stays in bad; the same pin not in cut is excused"""
+    nets, pins = die()
+    stub = ("a", "VDD", (4856, 4500, 5144, 4770))
+    pins = pins + [stub]
+    blocks, frame = {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, {"a": ("m", lambda r: r), "b": ("m", lambda r: r)}
+    assert C.classify(nets, pins, blocks, frame, []) == ([], [stub])
+    assert C.classify(nets, pins, blocks, frame, [stub]) == ([stub], [])
