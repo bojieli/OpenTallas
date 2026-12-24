@@ -1,0 +1,1 @@
+- 2026-12-24 12:41 PST DONE [TOOLFIX-reach] ot-run oth-ubuntu-490611-1798144602 on loved-redfish: rc=0 after 291 s, ended 20:41:24, log /srv/opentallas-scratch2/claude/TOOLFIX-reach/p1.log, cmd: --mem 20 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOLFIX-reach -- env PYTHONDONTWRITEBYTECODE=1 RRM=380 NLEGS=10 pyt
