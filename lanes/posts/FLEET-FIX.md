@@ -3046,3 +3046,4 @@
   | epyc13 | 0 GB | 0 | 348 GB free | new folders ok |
   | epyc14 | 116 GB | 0 | 186 GB free | new folders ok |
   | intel3 | 294 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-23 22:32 PST FLEET-FIX [FLEET-FIX -> COORD] 06:32Z epyc9 scratch2 free 98.8 GB (+5.2 GB/h since watch start); epyc8 scratch2 free 669 GB; epyc9 root 162 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
