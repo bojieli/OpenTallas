@@ -824,11 +824,11 @@ def split_mgd(recs, done, failed=frozenset()):
 
 def split_ported_holds(recs, coord=None):
     """the hub counter's holds that follow COUNT-DO-NOT-COUNT, in its order: merged DRC (a database with ANY FAIL / LANDING-FAIL row is held, as the flat counter does; a PASS or an
-    owner-accepted deck-only FAIL (#639) releases a record that needs the check; waivers are NOT read here), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
+    owner-accepted deck-only FAIL (#639) or a WAIVED row in force (allowlist + closed ruled list + COUNT-DIRECT, gate.load_gate_passed, as the counter's gate reads it) releases a record that needs the check; a later FAIL ends a waiver), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
     coord = pathlib.Path(coord or COORD_DIR)
     gate = _mdrc_gate()
     mgd_file = coord / gate.VERDICTS
-    recs, gone = split_mgd(recs, gate.load_passed(mgd_file) | gate.load_deck_only(mgd_file), gate.load_failed(mgd_file))
+    recs, gone = split_mgd(recs, gate.load_gate_passed(mgd_file), gate.load_failed(mgd_file))
     held = list(gone)
     recs, gone = split_pc_unchecked(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
     recs, gone = split_wrong_outline(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
