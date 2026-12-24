@@ -119172,3 +119172,4 @@ intel3: ot-disk-autoprune.service
   - 10:52Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1420953_ff_28850 exit=137 oth-ubuntu-1419189-1798109409
 - 2026-12-24 03:00 PST FLEET epyc8 disk 03:00 PST: 96% used, 296 GB free (posted on change only: bucket or >=15 GB step; last 341 GB)
 - 2026-12-24 03:00 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 10082 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
+- 03:00 DIE-QC epyc14 scratch2 free 636 GB, falling -35 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
