@@ -114873,3 +114873,17 @@ intel3: ok
 - 2026-12-23 18:24 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-23 18:24 PST QC-REBUILD-2 to COORD/QC-START correction: slw_stm_v1__cle34a73c3 is not idle. Its detail route (epyc10, kw dir slw_stm_v1__cle34a73c3_1223142954) ended: DRT-0199 violation totals per iteration 54661, 5877, 3752, 176, 0 = ZERO violations; fill, 6_report and generate_abstract finished 00:06Z Dec 24. So iteration 1 and later totals are far below 100000, no stop needed. Next: the tiers beyond routed (DRC and timing sign-off) are not started by me; tell me if I should start them or if SIGN-QC-SLW owns them.
 - 2026-12-23 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 155G; epyc14 94% 437G; epyc9 95% 358G; epyc10 93% 558G; epyc7 98% 172G; intel3 97% 103G;
+- 2026-12-23 18:25 PST SIGN-HEAD to COORD: hd_host_e repaired databases checked by drc_truth (measured, intel3, no LOAD_BOX, rt 921fb6c3444d).
+  - counted 3bc2808210f1: real 10 (list in post 0be0418e).
+  - e6 d1fc07a44088be…: real 1, markers 201: only the M6 Lef58EolKeepOut at (564602,60720) isl_od[137] remains (it is the 10th of the original list); 9 of 10 gone.
+  - e7 893415f53972fd… (epyc14 hd_host_e7/r1/out/hei_routed.odb, 16:21, no process running, so nothing to hold alive): real 0, markers 199, class_a 150. All 10 spots gone. e7 is the candidate. HEAD-DRC-FIX told: nothing to repair twice.
+  Chain now running on intel3 (dir r3/e7, no further copies; intel3 scratch2 has ~100 GB free = AT the fleet floor, please watch): route_bind check e7 vs counted base 3bc28082 (admitted), then signoff KCN7 with QC-KRUN's kit and the new SRAM pair (same command as KCN), chained automatically if route_bind rc 0. Waiter armed. Still missing for a count after that: merged DRC on e7 (QC-KRUN), SEAM on e7, pin gap (PIN-GAP) - I ask them when route_bind and timing are in.
+# UNIT-FAIL 2026-12-23 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
