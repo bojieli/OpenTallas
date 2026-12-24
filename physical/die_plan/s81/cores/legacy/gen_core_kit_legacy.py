@@ -1019,6 +1019,22 @@ def native_multiport_tcl(name, rects):
     return lines
 
 
+def write_plan_pin_offset(kd, mode, n_pins, pin_offsets):
+    """--plan-pin-offset report: PLAN_PIN_OFFSET.json next to pins.json (nothing in refuse mode)."""
+    if mode != "report":
+        return
+    (Path(kd) / "PLAN_PIN_OFFSET.json").write_text(json.dumps(dict(
+        mode="report", note="plan pins off their declared edge rectangle, kept at the plan position (no projection); die obligation",
+        n_pins=n_pins, n_offset=len(pin_offsets), offsets=pin_offsets), indent=1) + "\n")
+
+
+def freeze_plan_pin_offset(fz, kd, mode, pin_offsets):
+    """freeze.json block naming PLAN_PIN_OFFSET.json by sha (report mode only)."""
+    if mode == "report":
+        fz["plan_pin_offset"] = dict(mode="report", n_offset=len(pin_offsets), file="PLAN_PIN_OFFSET.json",
+                                     sha256=sha(Path(kd) / "PLAN_PIN_OFFSET.json"))
+
+
 def planned_pin_geometry(q, shapes, w, h, modern=True, interior_clock=None, pin_offset="refuse", offsets=None):
     """Preserve a declared edge rectangle; modern kits never silently move plan pins.
 
@@ -2164,10 +2180,7 @@ def main():
     io[0] += f" {snapped} pins snapped from the access-extension centre onto their face."
     (kd / "io.tcl").write_text("\n".join(io) + "\n")
     (kd / "pins.json").write_text(json.dumps(rows) + "\n")
-    if a.plan_pin_offset == "report":
-        (kd / "PLAN_PIN_OFFSET.json").write_text(json.dumps(dict(
-            mode="report", note="plan pins off their declared edge rectangle, kept at the plan position (no projection); die obligation",
-            n_pins=len(pins), n_offset=len(pin_offsets), offsets=pin_offsets), indent=1) + "\n")
+    write_plan_pin_offset(kd, a.plan_pin_offset, len(pins), pin_offsets)
     base = lambda n: re.sub(r"\[\d+\]$", "", n)
     names = [q["name"] for q in pins]
     ckb, rsb = spec["clock_port"], list(spec.get("reset_ports", []))
@@ -2638,9 +2651,7 @@ def main():
               **({"hard_children": hcb} if hcb else {}),
               rtl_patches=[dict(file=f, why=pt["why"], sha256=hashlib.sha256(json.dumps(pt["edits"]).encode()).hexdigest())
                            for f, pt in patches.items()], kit_hash=kit_hash(kd))
-    if a.plan_pin_offset == "report":
-        fz["plan_pin_offset"] = dict(mode="report", n_offset=len(pin_offsets), file="PLAN_PIN_OFFSET.json",
-                                     sha256=sha(kd / "PLAN_PIN_OFFSET.json"))
+    freeze_plan_pin_offset(fz, kd, a.plan_pin_offset, pin_offsets)
     if ms is not None:
         fz["master_plan"] = ms
     if reset_contract is not None:
