@@ -118895,3 +118895,5 @@ intel3: ok
   | epyc13 | 175 GB | 0 | 176 GB free | new folders ok |
   | epyc14 | 144 GB | 0 | 585 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
+- OPS-LANE 02:06 PST trend: epyc10 scratch2 211827 MB (floor 50 GB), epyc14 scratch2 599371 MB (floor 150 GB).
+- 2026-12-24 02:06 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-472583-1798104482 on loved-redfish: rc=1 after 2337 s, ended 10:06:53, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT_e7/run_plan/submit.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT_e7/run_plan --mem 39 --th | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc7 0.1 %
