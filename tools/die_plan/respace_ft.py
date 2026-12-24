@@ -9,6 +9,7 @@ count raised where needed (never lowered). Stations are kept off macro rects + h
 Pins/windows are unchanged. bit_sites_um of a respaced slot are dropped (the kit re-sites the bit columns at each regs_um station).
 Output: new plan + report (old/new stage count, longest leg, added cycles per slot)."""
 import json,sys,math,copy
+from pathlib import Path
 MINSEP=8.64; HALO_DEF=10.8
 man=lambda a,b:abs(a[0]-b[0])+abs(a[1]-b[1])
 def fp(face,win,w,h):
@@ -65,9 +66,32 @@ def respace(slot,w,h,rects,others,limit,target):
         t=copy.deepcopy(slot); t["regs_um"]=[list(p) for p in pts]; t["stations"]=len(pts)
         if max(legs(t,w,h))<=limit: return t
     return None
+class Refused(Exception):
+    pass
+def lane_fit(raw):
+    """{lane: [reasons]} of the lanes whose STORED latency row (stations / cycles) does not fit the live ft stations of the plan
+    (adv_ist_price.judge = the ISTPRICE rule; a bind then dies on 'native stations exceed priced lane depth').  A plan without lanes: {}."""
+    if not raw.get("lanes"): return {}
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    import schema, adv_ist_price as A, lane_asbuilt_latency as LA
+    P=schema.Plan(copy.deepcopy(raw),Path("respace_ft.json"))
+    return {lid:A.judge(row,st,land,depth,bnd) for lid,row,st,land,depth,bnd in A.lane_rows(P,LA,schema,raw["partition_types"]) if row and A.judge(row,st,land,depth,bnd)}
+def require_lane_fit(before,after,changed):
+    """REFUSE when the respaced station counts make a lane's priced cycles stale or short (10 -> 15 stations with unchanged lane cycles)"""
+    try:
+        b=lane_fit(before); a=lane_fit(after)
+    except Exception as e:
+        raise Refused("respace_ft: REFUSED: cannot verify the lane cycles of the respaced plan (%s: %s). Nothing was written."%(type(e).__name__,str(e)[:150]))
+    bad={l:w for l,w in a.items() if b.get(l)!=w}
+    if bad:
+        raise Refused("respace_ft: REFUSED: lane cycles do not fit the new station count (%s): %s. Reprice the lane latency first "
+                      "(plan_gate_pre.py reprice / latency table refresh) and rerun. Nothing was written."
+                      %("; ".join("%s.%s stations %d -> %d"%(t,n,o,nw) for t,n,o,nw in changed),
+                        " | ".join("lane %s: %s"%(l,"; ".join(w)) for l,w in sorted(bad.items()))))
 def run(d,limit,target,only):
     """respace the slots of the types in `only` (mutates d); only empty: report the slots over the limit, d unchanged"""
     T=d["partition_types"]; rep=dict(limit=limit,mode="respace" if only else "report-only",types={})
+    before=copy.deepcopy(d) if only else None; changed=[]
     miss=sorted(only-set(T))
     if miss: raise SystemExit("respace_ft: --types names no plan type: %s"%miss)
     for t,ty in T.items():
@@ -83,16 +107,20 @@ def run(d,limit,target,only):
             new=respace(s,w,h,rects,others,limit,target)
             if new is None: tr["fail"].append(s["name"]); continue
             for k in ("bit_sites_um","bit_site_cell_um"): new.pop(k,None)
-            s.clear(); s.update(new)
+            s.clear(); s.update(new); changed.append((t,s["name"],old,new["stations"]))
             tr["slots"][s["name"]]=dict(old_stages=old,new_stages=new["stations"],old_longest=round(lo,1),new_longest=round(max(legs(new,w,h)),1),added_cycles=new["stations"]-old)
         if tr["slots"] or tr["fail"]: rep["types"][t]=tr
+    if changed: require_lane_fit(before,d,changed)
     return rep
 def main(a=None):
     a=sys.argv[1:] if a is None else a; opt=lambda n,d:a[a.index(n)+1] if n in a else d
     if len(a)<3: raise SystemExit(__doc__)
     limit=float(opt("--limit",380)); target=float(opt("--target",360))
     only=set(opt("--types","").split(",")) - {""}
-    d=json.load(open(a[0])); rep=run(d,limit,target,only); rep["plan_in"]=a[0]
+    d=json.load(open(a[0]))
+    try: rep=run(d,limit,target,only)
+    except Refused as e: raise SystemExit(str(e))
+    rep["plan_in"]=a[0]
     if only:
         json.dump(d,open(a[1],"w"),separators=(",",":")); json.dump(rep,open(a[2],"w"),indent=1)
     else:
