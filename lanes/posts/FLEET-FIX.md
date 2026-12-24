@@ -3741,3 +3741,4 @@
   - 11:59Z epyc10 KW_FAIL runitem_vwcK11_19.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL geom_run: NOT-RUN-REPEAT SETUP key=QC-REBUILD-2:2121cb048c cause=SETUP: NOT-RUN SETUP missing input /s
   - 12:09Z epyc13 KW_FAIL runitem.log PHY-BRIDGE/widen10/arm_phyb_w1w2 lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs_w__t1 has no placement_guides; no s
   - 12:00Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2675482_tt_65273 exit=137 oth-ubuntu-2674675-1798112830
+- 2026-12-24 04:15 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:15Z: MemAvailable 405 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
