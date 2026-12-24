@@ -867,9 +867,18 @@ def renumber_extra_relays(P, tn, here):
         return {}, None, 0
     except RT.ResetError as ex:
         m = re.search(r"highest rst_rl_(\d+)", str(ex))
-        if not m or "extra_relays" not in str(ex):
+        if "extra_relays" not in str(ex):
             return {}, str(ex)[:400], 0
-        top = int(m.group(1))
+        top = int(m.group(1)) if m else None
+    if top is None:                                           # a parent is no relay of the new tree (not just a name clash): drop the stand-ins
+        saved = copy.deepcopy(t)
+        P["partition_types"][tn]["reset"]["extra_relays"] = []
+        try:
+            RT.for_type(schema.Plan(P), tn)
+        except RT.ResetError as ex2:
+            P["partition_types"][tn] = saved
+            return {}, str(ex2)[:400], 0
+        return {}, None, len(rows)
     names = [r["name"] for r in rows]
     mp = {n: "rst_rl_%d" % (top + 1 + i) for i, n in enumerate(sorted(names, key=lambda n: int(n.rsplit("_", 1)[1])))}
     saved = copy.deepcopy(t)
@@ -1552,7 +1561,9 @@ def main(argv=None):
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
-        if rep.get("extra_relays_dropped"):                # stand-ins were planned on the old tree: declare new ones on the new tree
+        if rep.get("extra_relays_dropped") or "reset_tree_anchor" in t.get("clock", {}):
+            # stand-ins were planned on the old tree, and the taps/relays moved: the anchored START/local-reset relays (recorded site + depth)
+            # no longer match the rebuilt tree (bind RESET_ANCHOR refusal of lepw8): re-point them at the same DEPTH, declare stand-ins
             import subprocess
             tmp = a.out + ".reanchor"
             r = subprocess.run([sys.executable, "-I", str(here / "reanchor_grown.py"), a.out, a.type, tmp, "--standins", "--root=" + str(here.parent.parent)],

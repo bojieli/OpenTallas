@@ -1177,3 +1177,45 @@ def test_main_moves_a_clock_tap_with_the_restacked_macro_it_feeds(tmp_path):
     tap = row["clock"]["taps"][0]["xy"]
     assert m2["origin_um"] != last["origin_um"] and (abs(tap[0] - cx) > 1.0 or abs(tap[1] - cy) > 1.0)
     assert abs(tap[0] - (m2["origin_um"][0] + 80.0)) < 80.0 and abs(tap[1] - (m2["origin_um"][1] + 50.0)) < 120.0            # still beside its macro
+
+
+def test_main_reanchors_a_row_that_carries_a_reset_tree_anchor_and_fails_closed(tmp_path, monkeypatch):
+    import json, subprocess
+    P = _plan(_packed())
+    P["partition_types"]["T"]["clock"]["reset_tree_anchor"] = {"stub": 1}
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    calls = []
+
+    def fake(cmd, **kw):
+        calls.append(cmd)
+        open(cmd[5], "w").write(open(cmd[3]).read())
+        return subprocess.CompletedProcess(cmd, 0, "ok", "")
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 0
+    assert len(calls) == 1 and calls[0][2].endswith("reanchor_grown.py")
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "refused"))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r2.json")]) == 3
+    assert not out.exists()
+
+def test_stale_parent_of_an_extra_relay_drops_the_stand_ins_instead_of_failing(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    class RE(Exception):
+        pass
+
+    def for_type(P, tn):
+        for r in P["partition_types"][tn]["reset"]["extra_relays"]:
+            raise RE("reset.extra_relays %s: parent %s is not a relay of the tree: re-plan" % (r["name"], r["parent"]))
+        return {"relays": []}
+    rt = types.ModuleType("reset_tree")
+    rt.ResetError, rt.for_type = RE, for_type
+    sch = types.ModuleType("schema")
+    sch.Plan = lambda P: P
+    monkeypatch.setitem(sys.modules, "reset_tree", rt)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    P = _plan(_packed())
+    P["partition_types"]["T"]["reset"] = {"extra_relays": [{"name": "rst_rl_2040", "parent": "rst_rl_1973"}]}
+    assert S.renumber_extra_relays(P, "T", tmp_path) == ({}, None, 1)
+    assert P["partition_types"]["T"]["reset"]["extra_relays"] == []
