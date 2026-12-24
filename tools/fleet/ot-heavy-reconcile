@@ -977,7 +977,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0, DIE_MAX_WAIT_S=600.0,       # OWNER 10-22 20:10: growth reservation 0 %
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
-                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
+                SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, LEDGER_P90=1.0, LEDGER_P90_MULT=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
                 CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_RAMP_S=900.0, PEAK_RAMP_WARN_S=900.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
@@ -2025,8 +2025,18 @@ def ledger_charge(now=None, d=None, live=None, avail=None):
         return 0.0, []
     if live is None:
         live = {u: n for u, _r, _c, n in running_units_light()}
+    # FLEET-FIX 12-23 (COORD): an entry is charged min(request, class p90 of this host's completed peaks, needing PEAK_MIN_N runs) - RSS now, not request - RSS now
+    # (hub 19:2x: seven jobs 6-8 min old were charged 351 GB; merged DRC peaks 14-17 GB against a 48 GB request).  No history = the request, exactly as before.
+    # LEDGER_P90=0 restores the old charge.  The 600 s window and the RSS term are untouched: a fresh job still holds its whole expected peak until it has grown.
+    _hist = []
+    def _p90_of(c):
+        if not _hist:
+            _hist.append(peak_history())
+        _p = _AL.class_p90(_hist[0].get(c), conf("PEAK_PCT"), conf("PEAK_MIN_N"))
+        return None if _p is None else _p * conf("LEDGER_P90_MULT")      # LEDGER_P90_MULT 1.0 = the p90 itself (COORD 12-23); 1.2 leaves 20 % over it (replay: 19 -> 6 under-charged of 104)
     total, rows = _AL.unramped_gb(ent, now, live, None if conf("LEDGER_ALL") else _AL.DEFAULT_PRIOS,
-                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None)
+                                  ordinary_min_gb=conf("LEDGER_ORDINARY_MIN_GB") if conf("LEDGER_ORDINARY_MIN_GB") > 0 else None,
+                                  p90_of=_p90_of if conf("LEDGER_P90") else None)
     # FLEET-FIX 12-22 (COORD): the ORDINARY entries (not die / plan / bypass) are charged their declared size minus what they hold for LEDGER_RAMP_S
     # whatever they really use: epyc8 10:49Z, 7 visible entries held 0-2 GB and were charged 343 GB with 518 GB available, three gates waited at
     # "29 GB admissible".  Their sum is bounded like the growth of running units (v16 GROWTH_CAP): LEDGER_ORDINARY_CAP_FRAC x MemAvailable.  DEFAULT 0 = OFF (PR-REVIEW #649: a fixed fraction removes the burst bound for jobs that get a scope fast and grow late; a cap needs a bound that grows with the number of unramped entries before any host gets it).
@@ -2047,6 +2057,53 @@ def ledger_add(unit, mem, cls, prio, now=None, d=None):
         return 0
     except (OSError, ValueError):
         return 1
+
+
+def simple_peak_terms(avail, led, ledrows, gclass, h=None):
+    """FLEET-FIX 12-23 (COORD): the SIMPLE_PEAK arithmetic of the gate, one copy.  avail = what the gate reads: MemAvailable, minus the ledger charge for an
+    ORDINARY job (the caller subtracts it: _gate_locked does at the top, free() below); returns the unstarted,
+    stage-growth and ledger terms and free = what a request may be at most (the gate admits when free >= its need).  The gate (_gate_locked) and
+    free() (ot-run --status) both call this, so the status figure and the gate's agree (before: status ignored the ledger and the unstarted res files)."""
+    _led, _ledrows, _gclass = led, ledrows, gclass
+    _h = peak_history() if h is None else h
+    _units = running_units_light()
+    _grow = peak_reserve(_units, _h, conf("PEAK_GROWTH_FRAC"), conf("PEAK_PCT"), conf("PEAK_MIN_N"), conf("PEAK_FALLBACK_SHARE"))
+    _yu = {}     # unit -> its charge inside _young
+    _young = 0   # res files younger than SIMPLE_FRESH_S with no scope yet: whole expected peak
+    _live = {u for u, _, _, _ in _units}
+    for _f in glob.glob(f"{D}/res.*"):
+        try:
+            if time.time() - os.path.getmtime(_f) < max(conf("SIMPLE_FRESH_S"), 1):
+                _u, _m = open(_f).read().split()[:2]
+                if _u not in _live:
+                    _mm = rd(f"{D}/meta.{_u}").split()
+                    _yc = charge_gb(expected_peak(_mm[1] if len(_mm) > 1 else "?", int(_m), _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")), int(_m))
+                    _young += _yc
+                    _yu[_u] = _yc
+        except (OSError, ValueError, IndexError):
+            pass
+    _sg, _sn = (stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC")) if conf("STAGE_PEAK") else (0.0, 0))
+    _grow += min(_sg, growth_cap(avail))    # GROWTH_CAP_FRAC 12-06; STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
+    # FLEET-FIX 12-22 (COORD): a unit admitted < SIMPLE_FRESH_S ago with no scope is charged twice, by _young and by its ledger entry (epyc8 10:49Z:
+    # 100 of the 116 GB "unstarted" were also in the ledger).  The larger of the two stands, the smaller is credited back (ordinary jobs only: the
+    # ledger is subtracted from avail for them alone).
+    _dup = min(_led, sum(min(_c, _yu[_u]) for _u, _d, _cur, _c in _ledrows if _u in _yu)) if _gclass == "ordinary" else 0.0
+    # FLEET-FIX 12-22 (COORD proposal 1): a SCOPED ordinary unit is charged by its ledger remainder (declared - held) AND by stage_growth (stage peak - held):
+    # the same GB twice.  Per unit the larger charge stays; the smaller is credited back.  A unit with no attributable process gets no credit, an unreadable
+    # ledger has no rows, an unreadable stage table has no growth: every failure keeps the stricter (summed) value.
+    _dup2 = 0.0
+    if _gclass == "ordinary" and conf("LEDGER_STAGE_MAX") and conf("STAGE_PEAK"):
+        try:
+            _sgu = stage_growth_by_unit(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC"))
+            _ent = _AL.parse(_AL.read(f"{D}/ledger.tsv"))
+            _dup2 = sum(min(_c, _sgu.get(_u, 0.0)) for _u, _d, _cur, _c in _ledrows
+                        if _u in _live and _u not in _yu and _ent.get(_u, {}).get("prio") == "ordinary")
+            _dup2 = max(0.0, min(_dup2, _led - _dup, min(_sg, growth_cap(avail))))      # the growth is CHARGED capped (below): never credit more than what is charged
+        except (OSError, ValueError, TypeError):
+            _dup2 = 0.0
+    _dup += _dup2
+    _free = avail + _dup - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
+    return dict(free=_free, grow=_grow, young=_young, dup=_dup, sg=_sg, sn=_sn, units=_units)
 
 
 def gate_locked(mem, argv):
@@ -2174,48 +2231,14 @@ def _gate_locked(mem, argv):
         if conf("SIMPLE_PEAK"):   # SIMPLE_PEAK_1114 ADMIT-TUNE-1 (COORD): admit on expected PEAK, not request or current RSS
             _h = peak_history()
             _need = math.ceil(expected_peak(cls, mem, _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")))
-            _units = running_units_light()
-            _grow = peak_reserve(_units, _h, conf("PEAK_GROWTH_FRAC"), conf("PEAK_PCT"), conf("PEAK_MIN_N"), conf("PEAK_FALLBACK_SHARE"))
-            _yu = {}     # unit -> its charge inside _young
-            _young = 0   # res files younger than SIMPLE_FRESH_S with no scope yet: whole expected peak
+            _t = simple_peak_terms(avail, _led, _ledrows, _gclass, _h)      # FLEET-FIX 12-23: the SAME terms free() / ot-run --status use
+            _units, _grow, _young, _dup, _sg, _sn, _free = _t["units"], _t["grow"], _t["young"], _t["dup"], _t["sg"], _t["sn"], _t["free"]
             _live = {u for u, _, _, _ in _units}
-            for _f in glob.glob(f"{D}/res.*"):
-                try:
-                    if time.time() - os.path.getmtime(_f) < max(conf("SIMPLE_FRESH_S"), 1):
-                        _u, _m = open(_f).read().split()[:2]
-                        if _u not in _live:
-                            _mm = rd(f"{D}/meta.{_u}").split()
-                            _yc = charge_gb(expected_peak(_mm[1] if len(_mm) > 1 else "?", int(_m), _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")), int(_m))
-                            _young += _yc
-                            _yu[_u] = _yc
-                except (OSError, ValueError, IndexError):
-                    pass
-            _sg, _sn = (stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC")) if conf("STAGE_PEAK") else (0.0, 0))
             if conf("STAGE_PEAK"):
                 _fs = first_stage_peak(load_stage_table())
                 if _fs > 0:
                     _need = min(_need, math.ceil(_fs))
             _need = charge_gb(_need, mem)           # after every estimate: never below the stated size
-            _grow += min(_sg, growth_cap(avail))    # GROWTH_CAP_FRAC 12-06; STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
-            # FLEET-FIX 12-22 (COORD): a unit admitted < SIMPLE_FRESH_S ago with no scope is charged twice, by _young and by its ledger entry (epyc8 10:49Z:
-            # 100 of the 116 GB "unstarted" were also in the ledger).  The larger of the two stands, the smaller is credited back (ordinary jobs only: the
-            # ledger is subtracted from avail for them alone).
-            _dup = min(_led, sum(min(_c, _yu[_u]) for _u, _d, _cur, _c in _ledrows if _u in _yu)) if _gclass == "ordinary" else 0.0
-            # FLEET-FIX 12-22 (COORD proposal 1): a SCOPED ordinary unit is charged by its ledger remainder (declared - held) AND by stage_growth (stage peak - held):
-            # the same GB twice.  Per unit the larger charge stays; the smaller is credited back.  A unit with no attributable process gets no credit, an unreadable
-            # ledger has no rows, an unreadable stage table has no growth: every failure keeps the stricter (summed) value.
-            _dup2 = 0.0
-            if _gclass == "ordinary" and conf("LEDGER_STAGE_MAX") and conf("STAGE_PEAK"):
-                try:
-                    _sgu = stage_growth_by_unit(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC"))
-                    _ent = _AL.parse(_AL.read(f"{D}/ledger.tsv"))
-                    _dup2 = sum(min(_c, _sgu.get(_u, 0.0)) for _u, _d, _cur, _c in _ledrows
-                                if _u in _live and _u not in _yu and _ent.get(_u, {}).get("prio") == "ordinary")
-                    _dup2 = max(0.0, min(_dup2, _led - _dup, min(_sg, growth_cap(avail))))      # the growth is CHARGED capped (below): never credit more than what is charged
-                except (OSError, ValueError, TypeError):
-                    _dup2 = 0.0
-            _dup += _dup2
-            _free = avail + _dup - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
             _ok = _free >= _need
             FIG["grow"] = _grow + _young
             FIG["ledger"] = _led - _dup
@@ -2821,6 +2844,14 @@ def free(path):
             _sg, _sn = stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC"))     # current + next stage minus its RSS now), so ot-run does not place onto a host the gate will refuse
             gap = max(gap, min(_sg, growth_cap(avail)))                                                                                 # (max, not sum: the class-level reserve and the stage reserve estimate the same growth)
         can = max(0, math.floor(avail - conf("INV_HEADROOM_GB") - gap))
+        _terms = None
+        if conf("SIMPLE_PEAK") and not (conf("PEAK_RAMP_CHARGE") and conf("SIMPLE_ADMIT")):
+            # FLEET-FIX 12-23 (COORD): ot-run --status shows the number the gate computes (hub 19:2x: status 349 GB, gate 11 GB: status never read the ledger or the
+            # unstarted res files).  Same function as _gate_locked, ordinary class; the gate's small lane / CPU charge / class-specific need are not in it (they
+            # only refuse), so this is the most any ordinary request can be.  PEAK_RAMP_CHARGE keeps its own figures (not changed here).
+            _led, _ledrows = ledger_charge(avail=avail)
+            _terms = simple_peak_terms(avail - _led, _led, _ledrows, "ordinary")
+            can = max(0, math.floor(_terms["free"]))
         try:
             v = os.statvfs(path)
             disk = v.f_bavail * v.f_frsize >> 30
@@ -2836,7 +2867,8 @@ def free(path):
                               ncpu=os.cpu_count(), running=running, fresh=0, committed_threads=committed_threads(), waiting=len(wait), oldest_waiter_s=WAIT_OLDEST["s"], waiting_gb=sum(wait),
                               waiting_req_gb=sum(req), disk_gb=disk, admit_gb=can, free_gb=can - sum(wait), die_admit_gb=can,
                               die_reserve=None, inv_free_gb=can, committed_gb=round(total - avail), inv_limit_gb=round(total - conf("INV_HEADROOM_GB")),
-                              other_gb=0, admit_gb_v16=can, inv_terms=dict(in_use=round(total - avail, 1), peak_gap=round(raw_gap, 1), reserve=0, fresh=0, phase_extra=0, phase_raw=0),
+                              other_gb=0, admit_gb_v16=can, inv_terms=(dict(in_use=round(total - avail, 1), peak_gap=round(_terms["grow"], 1), reserve=round(_led - _terms["dup"], 1), fresh=round(_terms["young"], 1), phase_extra=0, phase_raw=0) if _terms
+                                         else dict(in_use=round(total - avail, 1), peak_gap=round(raw_gap, 1), reserve=0, fresh=0, phase_extra=0, phase_raw=0)),
                               simple_admit=True)))
         return
     rows = read_units()

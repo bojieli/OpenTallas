@@ -76,25 +76,33 @@ def read(path, tail=TAIL_BYTES, uid=None):
     return data
 
 
-def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None):
+def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None, p90_of=None):
     """GB that admitted jobs are still going to take.  entries: parse() result; live: {unit: current_gb} of the running scopes;
     prios: classes that are charged (None = every class); ordinary_min_gb: an ordinary entry declaring at least this much is charged too
-    (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).  Returns (total_gb, [(unit, declared, current, charge)])"""
+    (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).  Returns (total_gb, [(unit, declared, current, charge)])
+    FLEET-FIX 12-23 (COORD): p90_of(cls) -> the class p90 of completed peaks (GB) or None (fewer than 3 runs, no history); an ORDINARY entry is then charged
+    min(declared, p90) - RSS now instead of declared - RSS now.  The 600 s window, the RSS term and the grace period are unchanged; the declared size
+    stays the eligibility test of ordinary_min_gb and the unit's declared in the returned row is the size actually charged."""
     rows, total = [], 0.0
     for u, e in entries.items():
         if prios is not None and e["prio"] not in prios and not (ordinary_min_gb is not None and e["declared"] >= ordinary_min_gb):
             continue
         if now >= e["expire"]:
             continue
+        dec = e["declared"]
+        if p90_of is not None and e["prio"] not in DEFAULT_PRIOS:      # ordinary entries only: die / plan / bypass keep the full request (the 12-17 epyc7 OOM)
+            _p = p90_of(e["cls"])
+            if _p is not None:
+                dec = min(dec, float(_p))
         if u in live:
             cur = float(live[u])
-            c = max(0.0, e["declared"] - cur)
+            c = max(0.0, dec - cur)
         elif now - e["ts"] <= grace_s:
-            cur, c = 0.0, e["declared"]
+            cur, c = 0.0, dec
         else:
             continue
         if c > 0:
-            rows.append((u, e["declared"], cur, c))
+            rows.append((u, dec, cur, c))
             total += c
     return total, rows
 
