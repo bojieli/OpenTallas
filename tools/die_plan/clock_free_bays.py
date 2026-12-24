@@ -838,18 +838,7 @@ for name in @CELLS@:
     cells[name] = dict(width_nm=m.getWidth(), pins=pins)
 json.dump(dict(size=size, cls=cls, vias=vias, cells=cells, obstructions=len(list(b.getObstructions()))), open('/o/lib.json', 'w'))
 d.evalTclString('write_def /o/block.def')
-# DIE-HEAD 12-24: write_def omits the routing obstructions; append them as a DEF BLOCKAGES section (M2-M7 are read as metal by the map)
-NL = chr(10)
-obs = []
-for o in b.getObstructions():
-    bb = o.getBBox(); tl = bb.getTechLayer()
-    if tl is not None and tl.getName().startswith('M'):
-        obs.append('   - LAYER %s RECT ( %d %d ) ( %d %d ) ;' % (tl.getName(), bb.xMin(), bb.yMin(), bb.xMax(), bb.yMax()))
-txt = open('/o/block.def').read()
-if obs and 'BLOCKAGES' not in txt:
-    i = txt.rindex('END DESIGN')
-    txt = txt[:i] + 'BLOCKAGES %d ;' % len(obs) + NL + NL.join(obs) + NL + 'END BLOCKAGES' + NL + NL + txt[i:]
-    open('/o/block.def', 'w').write(txt)
+# DIE-HEAD 12-24: the database's routing obstructions per layer, to check that the DEF carried the M2-M7 ones into the map
 lay = {}
 for o in b.getObstructions():
     tl = o.getBBox().getTechLayer()
@@ -911,14 +900,15 @@ def compose_cells(cells, specs, local=()):
     return cells
 
 
-def dropped_obstruction_warning(lib, stats):
-    """DIE-HEAD 12-24: the warning text when the database holds routing obstructions on M2-M7 that the map did not read (None otherwise).
-    Obstructions on M1 / M8 and above are die-owned reservations the map skips by design (hd_tile: 5,751, all M8) and are no finding."""
+def check_obstructions_read(lib, stats, odb=""):
+    """DIE-HEAD 12-24: stop when the database holds routing obstructions on M2-M7 that the written DEF did not carry into the map (the map would
+    read bays under them as free).  Obstructions on M1 / M8 and above are die-owned reservations the map skips by design (hd_tile: 5,751, all
+    M8) and no longer produce a warning (the former text "none on M2-M7 in the written DEF" fired for them)."""
     held = int(lib.get("obs_m2_m7", 0) or 0)
     read = int(stats.get("obstructions", 0) or 0)
     if held and read < held:
-        return f"database holds {held} obstructions on M2-M7, only {read} read from the written DEF"
-    return None
+        raise SystemExit(f"{odb}: the database holds {held} routing obstructions on M2-M7, the map read only {read} from the written DEF: "
+                         f"the map would show bays under them as free")
 
 
 def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE,
@@ -934,9 +924,7 @@ def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, column
         cells = compose_cells(lib.get("cells"), compose, local_pins) if compose else lib.get("cells")
         d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, cells, parse_jobs)
         d["stats"]["db_obstruction_layers"] = lib.get("obs_layers", {})
-        warn = dropped_obstruction_warning(lib, d["stats"])
-        if warn:
-            d["stats"]["warning"] = warn
+        check_obstructions_read(lib, d["stats"], odb)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     source = Path(odb).resolve()

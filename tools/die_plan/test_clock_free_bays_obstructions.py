@@ -1,49 +1,41 @@
-"""clock_free_bays: routing obstructions of the database reach the map (DIE-HEAD 12-24).
-ODB write_def drops them, so the dump script appends a BLOCKAGES section; the map warns only when M2-M7 obstructions are NOT read."""
+"""clock_free_bays: a database with M2-M7 routing obstructions the DEF did not carry is refused; M1 / M8+ ones are no finding (DIE-HEAD 12-24)."""
 import ast
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clock_free_bays as B  # noqa: E402
 
 
-def test_dump_script_is_valid_python_and_appends_blockages():
+def test_dump_script_is_valid_python_and_counts_layers():
     ast.parse(B.ODB_DUMP.replace("@ODB@", "x.odb").replace("@CELLS@", "[]"))
-    assert "BLOCKAGES" in B.ODB_DUMP and "getObstructions" in B.ODB_DUMP and "obs_m2_m7" in B.ODB_DUMP
+    assert "obs_m2_m7" in B.ODB_DUMP and "('M2', 'M3', 'M4', 'M5', 'M6', 'M7')" in B.ODB_DUMP and "obs_layers" in B.ODB_DUMP
 
 
-def test_warning_only_for_dropped_m2_m7():
-    assert B.dropped_obstruction_warning({"obs_m2_m7": 0}, {"obstructions": 0}) is None          # hd_tile: 5751 on M8 only
-    assert B.dropped_obstruction_warning({"obs_m2_m7": 804}, {"obstructions": 804}) is None      # all read from the DEF
-    w = B.dropped_obstruction_warning({"obs_m2_m7": 804}, {"obstructions": 0})
-    assert w and "804" in w and "obstruction" in w                                                # dropped: named
+def test_m8_only_database_is_no_finding():
+    B.check_obstructions_read({"obstructions": 5751, "obs_m2_m7": 0}, {"obstructions": 0})          # hd_tile: 5751, all M8
 
 
-def test_warning_breaks_when_the_rule_breaks():
-    # mutation check: a rule that warns on any obstruction would fire for the M8-only case
-    assert B.dropped_obstruction_warning({"obs_m2_m7": 0, "obstructions": 5751}, {"obstructions": 0}) is None
+def test_all_m2_m7_read_is_no_finding():
+    B.check_obstructions_read({"obstructions": 900, "obs_m2_m7": 804}, {"obstructions": 804})        # hd_lep0N_w
 
 
-def _appended_section(rects):
-    """the exact lines the ODB dump appends (re-created from its source text, one per obstruction)"""
-    src = B.ODB_DUMP
-    assert "'   - LAYER %s RECT ( %d %d ) ( %d %d ) ;'" in src and "'BLOCKAGES %d ;' % len(obs)" in src
-    lines = ["   - LAYER %s RECT ( %d %d ) ( %d %d ) ;" % r for r in rects]
-    return "BLOCKAGES %d ;\n" % len(lines) + "\n".join(lines) + "\nEND BLOCKAGES\n"
+def test_missing_m2_m7_obstructions_are_refused_with_the_counts():
+    with pytest.raises(SystemExit) as e:
+        B.check_obstructions_read({"obstructions": 900, "obs_m2_m7": 804}, {"obstructions": 800}, "db.odb")
+    m = str(e.value)
+    assert "804" in m and "800" in m and "db.odb" in m
+    with pytest.raises(SystemExit):
+        B.check_obstructions_read({"obs_m2_m7": 1}, {"obstructions": 0})                              # one missing is enough
 
 
-def test_the_appended_section_is_read_by_the_map_as_metal(tmp_path):
+def test_the_map_reads_a_blockage_section_as_metal(tmp_path):
     import test_clock_free_bays as T
     T.make(tmp_path)
-    sec = _appended_section([("M5", 5400, 0, 8000, 270), ("M8", 0, 0, 10800, 1080)])
-    d = (tmp_path / "t.def").read_text().replace("END DESIGN", sec + "END DESIGN")
+    d = (tmp_path / "t.def").read_text().replace("END DESIGN", "BLOCKAGES 2 ;\n - LAYER M5 RECT ( 5400 0 ) ( 8000 270 ) ;\n - LAYER M8 RECT ( 0 0 ) ( 10800 1080 ) ;\nEND BLOCKAGES\nEND DESIGN")
     (tmp_path / "t.def").write_text(d)
     size, cls = B.read_lef_sizes([tmp_path / "x_sc7p5t.lef"])
     m = B.BayMap(B.build_map(tmp_path / "t.def", "t", size, cls, {}, "stack"))
-    assert m.free(0, 0) and not m.free(5832, 0)         # M5 obstruction blocks the bay, the M8 one does not
-    assert m.d["stats"]["obstructions"] == 1
-    # without the appended section (what write_def alone gives) the same bay reads free: the bug this change fixes
-    (tmp_path / "t.def").write_text(d.replace(sec, ""))
-    m0 = B.BayMap(B.build_map(tmp_path / "t.def", "t", size, cls, {}, "stack"))
-    assert m0.free(5832, 0) and m0.d["stats"]["obstructions"] == 0
+    assert m.free(0, 0) and not m.free(5832, 0) and m.d["stats"]["obstructions"] == 1                # M5 blocks, M8 does not
