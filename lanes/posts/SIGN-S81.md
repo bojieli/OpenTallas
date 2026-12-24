@@ -446,3 +446,4 @@
   Class D 0. Class E 5: leaf t56 (TT -53.65, core_n 3274), t65 (-863, 20222), t67 (-3622, 10005), t75 (-123, 303), dsdv_slice_lepw_mus_C__t1 (-765, 28403): hold ends far above 50.
   Class C cannot be told from records: no unit has a passing timing record plus open DRC only.
   Next (A/B at once, per your order): (1) find which B units still have kit + base on a host (record inputs.kit / base paths, sha of the db); (2) sign-off run on those, leaves and serdes first, one batch script, on epyc10 and hosts with room (not epyc9/13), HEAD/QC priority; the units without a surviving kit need the kitless route (needs a timed record, which stage-1 records are not) so they stay B-blocked: list follows.
+- 2026-12-23 23:13 PST SIGN-S81 WAITER2: f58691db7 ended on epyc13: rc=1; DRC_TRUTH markers 1206 class_a 1036 class_b 0 real 25 odb 58691db7eb7a (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_f58691db7/drc_truth.out)
