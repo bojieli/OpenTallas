@@ -56,7 +56,26 @@ def bounds(path=BOOTAGE):
     raise ValueError(f"no BOUNDS = dict(...) in {path}")
 
 
+# boot-age modules of the narrow (WIDE=0) and wide (WIDE=1, tools/qwen_kv_die/kv_bootage.py SUCC) successor sets
+WIDE_MODS = {"qkd_kv_die_cfg_aw", "qkd_attn_cal_gen_bw", "ot_qwen_tp8_pv_wide_ctl_tbfw"}
+NARROW_MODS = {"qkd_kv_die_cfg_a", "qkd_attn_cal_gen_b", "ot_qwen_tp8_pv_wide_ctl_tb", "ot_qwen_tp8_pv_wide_ctl_tbf"}
+
+
+def check_wide(ctx, env_wide=None):
+    """OT_KV_BOOT_WIDE (what bounds() resolves WIDE from) must agree with the elaborated design: wide successor modules
+    need WIDE=1, narrow ones WIDE=0, a design holding both is wrong.  A design with neither is not checked."""
+    env_wide = os.environ.get("OT_KV_BOOT_WIDE", "0") == "1" if env_wide is None else env_wide
+    mods = {c.module for c in ctx.F.cells}
+    wide, narrow = mods & WIDE_MODS, mods & NARROW_MODS
+    if wide and narrow:
+        raise ValueError(f"design mixes wide {sorted(wide)} and narrow {sorted(narrow)} boot-age modules")
+    if (wide and not env_wide) or (narrow and env_wide):
+        raise ValueError(f"OT_KV_BOOT_WIDE={int(env_wide)} but the design holds {'wide' if wide else 'narrow'} boot-age "
+                         f"modules {sorted(wide or narrow)}")
+
+
 def regen(ctx):
+    check_wide(ctx)
     b = bounds()
     rt, fia = int(b["VPORT_RT"]), int(b["PV_FIRST_INPUT_AGE"])
     params = {}

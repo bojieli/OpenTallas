@@ -58,3 +58,68 @@ def test_tree_kv_bootage_parses_default_and_wide(monkeypatch):
     assert _hook().bounds(BOOTAGE)["D_RL"] == 255
     monkeypatch.setenv("OT_KV_BOOT_WIDE", "1")
     assert _hook().bounds(BOOTAGE)["D_RL"] == 511
+
+
+# ---- design-vs-env WIDE check ----
+class _Cell:
+    def __init__(self, module):
+        self.module = module
+
+
+class _Ctx:
+    def __init__(self, *modules):
+        self.F = type("F", (), {"cells": [_Cell(m) for m in modules]})()
+
+
+def test_check_wide_narrow_design_wide_env_fails():
+    with pytest.raises(ValueError, match="OT_KV_BOOT_WIDE=1 but the design holds narrow"):
+        _hook().check_wide(_Ctx("ot_qwen_tp8_pv_wide_ctl_tbf"), env_wide=True)
+
+
+def test_check_wide_wide_design_narrow_env_fails():
+    with pytest.raises(ValueError, match="OT_KV_BOOT_WIDE=0 but the design holds wide"):
+        _hook().check_wide(_Ctx("ot_qwen_tp8_pv_wide_ctl_tbfw"), env_wide=False)
+
+
+def test_check_wide_matching_passes_and_empty_unchecked():
+    h = _hook()
+    h.check_wide(_Ctx("ot_qwen_tp8_pv_wide_ctl_tbf"), env_wide=False)
+    h.check_wide(_Ctx("qkd_kv_die_cfg_aw", "ot_qwen_tp8_pv_wide_ctl_tbfw"), env_wide=True)
+    h.check_wide(_Ctx("other"), env_wide=True)
+
+
+def test_check_wide_mixed_design_fails():
+    with pytest.raises(ValueError, match="mixes wide"):
+        _hook().check_wide(_Ctx("qkd_kv_die_cfg_aw", "qkd_attn_cal_gen_b"), env_wide=True)
+
+
+def test_check_wide_reads_env(monkeypatch):
+    monkeypatch.setenv("OT_KV_BOOT_WIDE", "1")
+    with pytest.raises(ValueError, match="OT_KV_BOOT_WIDE=1"):
+        _hook().check_wide(_Ctx("qkd_attn_cal_gen_b"))
+    monkeypatch.delenv("OT_KV_BOOT_WIDE")
+    _hook().check_wide(_Ctx("qkd_attn_cal_gen_b"))
+
+
+# ---- equivalence with the restricted two-name evaluator used in the KV-WIDE G2d v6 trial tree (sha d77157cb) ----
+def _restricted(path, wide, rt):
+    import ast
+    out = {}
+    for node in ast.parse(Path(path).read_text()).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "BOUNDS":
+            for k in node.value.keywords:
+                ex = ast.Expression(k.value)
+                for n in ast.walk(ex):
+                    assert not isinstance(n, ast.Name) or n.id in ("WIDE", "VPORT_RT_BOUND")
+                out[k.arg] = eval(compile(ex, str(path), "eval"), {"__builtins__": {}}, {"WIDE": wide, "VPORT_RT_BOUND": rt})
+    return out
+
+
+@pytest.mark.parametrize("wide,rt", [(False, None), (True, None), (True, "159"), (False, "120")])
+def test_equivalent_to_restricted_evaluator_on_current_bootage(monkeypatch, wide, rt):
+    monkeypatch.setenv("OT_KV_BOOT_WIDE", "1" if wide else "0")
+    if rt:
+        monkeypatch.setenv("OT_KV_VPORT_RT", rt)
+    else:
+        monkeypatch.delenv("OT_KV_VPORT_RT", raising=False)
+    assert _hook().bounds(BOOTAGE) == _restricted(BOOTAGE, wide, int(rt or 95))
