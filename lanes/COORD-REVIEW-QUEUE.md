@@ -102874,3 +102874,4 @@ intel3: ok
   Also: TOOLFIX PR #1129 (linkempty fix) is in; PR-REVIEW-4 got the cdc_pc/ingest paths; note cdc_pc is NOT an untimed-SRAM case - I told it only the ingest_eng so3 case applies.
 - OPS-LANE 10:51 PST trend: intel3 scratch2 143618 MB.
 - 2026-12-24 10:51 PST FLEET-FIX ALARM local machine / free 28 GB < 40 GB
+- 2026-12-24 10:51 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-2673760-1798138283 on outgoing-giraffe: rc=12 after 8 s, ended 18:51:26 env=wave+4, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t4C3/launch.log, cmd: --mem 48 --threads 8 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t4C3/gen -- bash /sr | class=NO-PATTERN cause=RESYNTH-GUARD: make goal place would rebuild from synth: /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb
