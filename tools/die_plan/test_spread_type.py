@@ -399,3 +399,62 @@ def test_array_key_groups_banks_for_sram_and_rom_with_any_generate_name():
     r = _m("v.g_m[2].g_32.u_mem", 0, 0, 10, 10, "ot_rom_4096x72_m8")
     assert S.array_key(a) == S.array_key(b) != S.array_key(c)          # same bank only
     assert S.array_key(r) is not None and S.array_key(_m("core", 0, 0, 1, 1)) is None
+
+
+def _t_with_macro():
+    return _plan([_m("a", 100.0, 100.0, 200.0, 200.0)])["partition_types"]["T"]
+
+
+def test_internal_station_moves_and_anchor_hop_is_capped():
+    t = _t_with_macro()
+    orig_t = copy.deepcopy(t)
+    orig_t["internal_stations"] = [{"conn": "c0", "from_um": [150.0, 600.0], "to_um": [900.0, 600.0],
+                                    "regs_um": [[150.0, 150.0]]}]            # reg on macro a
+    t["internal_stations"] = copy.deepcopy(orig_t["internal_stations"])
+    moved, failed = S.fix_ft_stations(t, orig_t)
+    assert failed == [] and moved[0][0] == "is:c0"
+    p = t["internal_stations"][0]["regs_um"][0]
+    assert not S._on_macro(p, S.halo_rects(t))
+    assert S._man(p, [150.0, 600.0]) <= max(S.FT_HOP_LIMIT, S._man([150.0, 150.0], [150.0, 600.0])) + 1e-6
+    assert S.row_errors(t, orig_t) == []
+    # a station left 700 um from its fixed anchor is an error (anchor hop guard)
+    t["internal_stations"][0]["regs_um"][0] = [900.0, 100.0]
+    t["internal_stations"][0]["from_um"] = [20.0, 900.0]
+    assert any("anchor hop" in e for e in S.row_errors(t, orig_t))
+
+
+def test_halo_counts_for_stations_relay_sites_and_taps():
+    t = _t_with_macro()
+    t["hard_cores"][0]["halo_um"] = 20.0
+    t["ft_slots"] = [{"name": "f", "regs_um": [[90.0, 200.0]]}]                 # 10 um left of the macro: inside its halo
+    t["relay_sites"] = {"r0": [95.0, 200.0]}
+    t["clock"]["taps"] = [{"name": "t0", "xy": [310.0, 200.0]}]
+    errs = S.row_errors(t, t)
+    assert any("station f" in e for e in errs) and any("relay site r0" in e for e in errs) and any("clock tap t0" in e for e in errs)
+    t["hard_cores"][0]["halo_um"] = 0.0
+    assert S.row_errors(t, t) == []
+
+
+def test_relay_sites_follow_nearest_macro():
+    P = _plan(_packed())
+    t = P["partition_types"]["T"]
+    t["relay_sites"] = {"r": [300.0, 300.0]}                                    # on macro d
+    t2, ms, old, new, disp, info = S.spread(P, "T")
+    nx = {m["inst"]: m["origin_um"] for m in ms}["d"]
+    assert nx != [216.0, 216.0]                                                  # d really moved
+    assert t2["relay_sites"]["r"] == [round(300.0 + nx[0] - 216.0, 4), round(300.0 + nx[1] - 216.0, 4)]
+
+
+def test_bit_sites_relegalised_off_macro(tmp_path):
+    here = tmp_path
+    (here / "ft_bit_sites.py").write_text(
+        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
+        "    assert radius_um == 60.0 and blocks\n"
+        "    out = [dict(s, bit_sites_um=[[[999.0, 999.0]]]) for s in slots]\n"
+        "    return out, [('x', [150.0, 150.0], [999.0, 999.0], 1700.0)]\n")
+    t = _t_with_macro()
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[150.0, 150.0]]]}]
+    n, mx, err = S.legalize_bit_sites(t, here, 60.0)
+    assert (n, mx, err) == (1, 1700.0, None) and t["ft_slots"][0]["bit_sites_um"] == [[[999.0, 999.0]]]
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[800.0, 800.0]]]}]         # already legal: untouched, module not called
+    assert S.legalize_bit_sites(t, tmp_path / "none", 60.0) == (0, 0.0, None)
