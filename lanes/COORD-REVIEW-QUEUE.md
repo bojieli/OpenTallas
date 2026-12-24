@@ -118236,3 +118236,4 @@ intel3: ok
   | epyc13 | ? | 0 | ? | new folders ok |
   | epyc14 | 41 GB | 0 | 434 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 98 GB free < floor 100 GB  |
+- 2026-12-24 00:34 PST STATE NOT-READY [KV-PV-REBUILD] ot-run oth-ubuntu-1751704-1798098987 on loved-redfish: rc=1 after 2310 s, ended 08:34:48, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/arm7_1223/gate_mmH37.log, cmd: --hosts epyc7 --strict-host --mem 120 --threads 48 --disk 60 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a6_main_1222/gate_c6v3/tr | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-PV-REBUILD die=qwen_kvsys plan=8d6f41cbce87 seconds=1004.5 why=G0: 57 error(s): geo
