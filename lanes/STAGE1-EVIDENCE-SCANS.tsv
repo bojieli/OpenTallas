@@ -1,4 +1,4 @@
-# 2026-12-24 04:46 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-24 05:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -440,6 +440,7 @@ S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	1c00e338d43e57ba487423b84fc1dd968dcff09012
 S81	svc_hi_dsdv_svc_rs__t1_rs	a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9	0	390640	403124	22570	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	svc_hi_dsdv_svc_rs__t2	b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b	0	410053	420375	24122	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	svc_hi_dsdv_svc_rs__t2_att	225750b3054b4b631066d4c2b089105e75d231ccb4ea3bde823abfe8847f80e3	0	409370	417783	10274	-	-	98	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
+S81	svc_hi_dsdv_svc_rs__t3	c3b6bbacc3eca9fc8696758c9c87f02ad8255524d2da222533824635bd9c46d9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	svc_hi_dsdv_svc_rs__t3_rs	0c1a5dd5adc3d9ec7696064a17d9857e92fbd515fca3cb59ae62c0dd3d8ac056	0	454570	465574	24256	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	svc_hi_dsdv_svc_rs__t4	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0	395276	406448	15287	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	svc_hi_dsdv_svc_rs__t4_att	dcd80fe36653cca493dfd4d63045e60806a497918189ba1b38d3b85d932ec3d8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
