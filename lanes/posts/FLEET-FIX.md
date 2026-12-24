@@ -3625,3 +3625,9 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 02:58 PST FLEET-FIX ALARM workstation / free 27 GB at/below the 30 GB line.
+- 2026-12-24 02:59 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 10:59Z (read-only watch; owner lane in column; no restart by me):
+  - 10:50Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t7-fe27f01f  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 10:50Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-9ac26aca  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 10:51Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-622f0d5b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 10:51Z epyc10 runitem runitem-sle_fe_v2-87e92126  lane=QC-* | (no error line in journal)
+  - 10:52Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1420953_ff_28850 exit=137 oth-ubuntu-1419189-1798109409
