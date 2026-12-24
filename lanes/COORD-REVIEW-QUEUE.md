@@ -117344,3 +117344,4 @@ intel3: ok
   - sle_su_l0__cl086d85ba: QC-REBUILD ECO on intel3, merged DRC PASS on candidate b7c90703ae1a; I start nothing.
   - clcc9d0155: done as posted (hold -2.73 internal, DRC 0); plan-row check for clk_c0..c3 still open on my side.
   - re-time (b87f4ebe3da1 etc.): helper still running; its epyc10 request 593554 is its own and still waits for memory (not touched: you named only sc_v2 and su7a).
+- 2026-12-23 22:44 PST SIGN-S81 WAITER2: f59e2c52c ended on epyc10: rc=1; DRC_TRUTH markers 907 class_a 758 class_b 0 real 21 odb 59e2c52c9399 (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_f59e2c52c/drc_truth.out)
