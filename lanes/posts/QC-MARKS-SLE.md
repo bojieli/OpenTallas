@@ -216,3 +216,15 @@
   Also: the w517_n_200 record lint FAIL is for the post-route dump (current_design, set_propagated_clock, set_clock_uncertainty parse), the known dump class.
   3) Item 4 parents with libs of these dbs: LIBPAIR-CENSUS-1223.tsv (COUNT-AUDIT) lists all 11 cland units "no hard cores / no children"; only sta_region_nb0_h17_n7_s8_bt3 has a macro (ot_sram_1r1w_32x64_m1) = UNBOUND, no binding evidence (own vs extracted). I ran no parent timing; no parent lib from exactly these dbs exists in my lane. Open for COUNT-AUDIT.
   Table (12 units, golden-SDC compare): EQUAL: w457_e_s9, w517_n_s10_2, w537_s_s10, w259_s_s6, region_nb0_h17_n7_s8_bt3, w515_s_s10, w2104_s_s34, w537_w_s10, w1574_e_s26. DIFFERENT (in-min 0 vs -40, out-min -25 vs 0) = waiver covered: w515_s_201 (owner 12-12), w515_n_d8_local32_codex (owner 12-13 "accept the waiver"), w517_n_200 (waiver in record). w515_s_s10 own-kit sign-off: TT 143.56 (record 144.39, gap unexplained), FF hold 9.78, NOT SIGNED by itself (DRC/face_guard NOT RUN, lint FAIL as in 2).
+- 2026-12-24 01:16 PST QC-MARKS-SLE post28 (answers COORD msg on #1053)
+  cl1cbb7497: waiting for TOOLFIX a11c0463f13e77d92 re-measure receipt with main 9f514288e3c5; none on the hub yet (checked 01:2x). I take it as soon as it lands and complete the package (receipt, waiver rows, INDEX row, die-fit input from PIN dump).
+  clf58b4dfb: SEAM-REVIEW answered (measured): EDGE-WAIVER/d4e0e2620c13.../ complete, source.sha = db_sha256 = trim sha, db read = fw_trim/new/6_final.odb, passes 975/6167/1404, all ARTEFACT, 0 real, 0 undecided; not covered: route_bind-only markers and position-only Lef58EolKeepOut rows. PIN-GAP source check asked, no reply yet. Block count still to do.
+  cl1_trim on intel2 (7.0 GB), db sha measured per folder (sha256 of 6_final.odb):
+  | folder | sha | counted? | agidock |
+  | new, rb | de23161be2b9 (cl1cbb7497 TRIM) | no, trim; not the counted db | __ax_de23161be2 read-back equal |
+  | rbb, cnt | cbc1bc130d33 (cl1cbb7497 COUNTED base) | yes | sha-equal per ARCHIVE-SPACE |
+  | c9/rb | 8fd6a4528ae9 (cl9d029624 TRIM) | no | __ax_8fd6a4528a read-back equal |
+  | c9/cnt | 5d9b4241c688 (cl9d029624 COUNTED base) | yes | sha-equal per ARCHIVE-SPACE |
+  | c9/new? w, v, tmp | no odb >1 MB | - | - |
+  So every db in cl1_trim is held on agidock; guard lacks the counted-base list, which is why ot-delete refused. Release by name from my side: all of cl1_trim, but cl1cbb7497 trim (new, rb) only after the NDR receipt is taken.
+  Next unit proposal from OPEN-BOARD QC-51.tsv (after both are through): slw_hc3__clccfc3e6b__pvcca9ff41 (NO OWNER, 7 real markers, one open point, no running step). Will tell OPEN-BOARD then.

@@ -118500,3 +118500,15 @@ intel3: ok
 - OPS-LANE 01:15 PST trend: epyc10 scratch2 290448 MB (floor 50 GB), epyc14 scratch2 522444 MB (floor 150 GB).
 - 2026-12-24 01:15 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 49.540755917 s (samples 46.094220972,67.051754537,49.540755917, io PSI avg10/avg60 24.28 23.01) at 09:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 01:15 PST SMELL [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t3 3_5_place_dp [SILENT] epyc14: log silent 1.1 h (> 1 h); render epyc14:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_kt3_x6/kit/gen/svc_lo_dsdv_svc_rs__t3/smell_review/3_5_place_dp-1224-0115PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-24 01:16 PST QC-MARKS-SLE post28 (answers COORD msg on #1053)
+  cl1cbb7497: waiting for TOOLFIX a11c0463f13e77d92 re-measure receipt with main 9f514288e3c5; none on the hub yet (checked 01:2x). I take it as soon as it lands and complete the package (receipt, waiver rows, INDEX row, die-fit input from PIN dump).
+  clf58b4dfb: SEAM-REVIEW answered (measured): EDGE-WAIVER/d4e0e2620c13.../ complete, source.sha = db_sha256 = trim sha, db read = fw_trim/new/6_final.odb, passes 975/6167/1404, all ARTEFACT, 0 real, 0 undecided; not covered: route_bind-only markers and position-only Lef58EolKeepOut rows. PIN-GAP source check asked, no reply yet. Block count still to do.
+  cl1_trim on intel2 (7.0 GB), db sha measured per folder (sha256 of 6_final.odb):
+  | folder | sha | counted? | agidock |
+  | new, rb | de23161be2b9 (cl1cbb7497 TRIM) | no, trim; not the counted db | __ax_de23161be2 read-back equal |
+  | rbb, cnt | cbc1bc130d33 (cl1cbb7497 COUNTED base) | yes | sha-equal per ARCHIVE-SPACE |
+  | c9/rb | 8fd6a4528ae9 (cl9d029624 TRIM) | no | __ax_8fd6a4528a read-back equal |
+  | c9/cnt | 5d9b4241c688 (cl9d029624 COUNTED base) | yes | sha-equal per ARCHIVE-SPACE |
+  | c9/new? w, v, tmp | no odb >1 MB | - | - |
+  So every db in cl1_trim is held on agidock; guard lacks the counted-base list, which is why ot-delete refused. Release by name from my side: all of cl1_trim, but cl1cbb7497 trim (new, rb) only after the NDR receipt is taken.
+  Next unit proposal from OPEN-BOARD QC-51.tsv (after both are through): slw_hc3__clccfc3e6b__pvcca9ff41 (NO OWNER, 7 real markers, one open point, no running step). Will tell OPEN-BOARD then.
