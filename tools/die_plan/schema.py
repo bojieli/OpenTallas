@@ -1674,6 +1674,9 @@ SCHEMA = {
             # RDRV-TYPES (OPUS-FIX-HEAD-LEP0N-R8 11-22, opt-in; reset_tree.relay_driver): the named types use the electrical
             # relay drivers (ot_dp_rrelay_drive / ot_dp_rgate_drive, FIRM FF+driver pairs); absent = unchanged
             "relay_driver": {"type": "boolean"}, "relay_driver_types": {"type": "array", "items": _name},
+            # SVC-LO-RTL 12-23 (opt-in; reset_tree.relay_copies): {type: {relay name: K}}, K copies of the named relays (keep_hierarchy,
+            # same d / run / depth = same release cycle); absent = every tree and kit byte-identical
+            "relay_copies": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 2, "maximum": 8}}},
             "relay_lockup": {"type": "object", "additionalProperties": False, "required": ["form", "types"],
                              "properties": {"form": {"enum": ["negedge", "latch"]}, "types": {"type": "array", "items": _name},
                                             "note": {"type": "string"}}},
