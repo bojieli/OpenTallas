@@ -103055,3 +103055,4 @@ intel3: ok
   - 19:00Z epyc7 runitem runitem-kv3_pv_v1n-fafba4dd  lane=KV-PV-REBUILD | (no error line in journal)
   - 19:12Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1951084-23262 exit=137 oth-ubuntu-1950440-1798136525
   - 19:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-293462-14283 exit=137 oth-ubuntu-291393-1798130359
+- 2026-12-24 11:18 PST SMELL [SMELL-WATCH -> QC-IDLE-5; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: coll_core PLACE-GP: WNS -1024.3 ps, TNS -1024, 1 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_cc7/gen/coll_core/vis_review/place-gp-1224-1100PST. Early trigger: start the structural fix now; the kit keeps running.
