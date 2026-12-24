@@ -11077,3 +11077,4 @@
 - 2026-12-24 13:11 PST FLEET epyc8 scratch2 free 192 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 174G; epyc14 96% 345G; epyc9 97% 212G; epyc10 93% 552G; epyc7 93% 573G; intel3 95% 190G;
 - 2026-12-24 13:30 PST FLEET epyc8 disk 13:30 PST: 98% used, 149 GB free (posted on change only: bucket or >=15 GB step; last 185 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 13:32 PST FLEET ALERT epyc8 scratch2 free 136 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
