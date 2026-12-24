@@ -104080,3 +104080,13 @@ intel3: ok
   | epyc13 | 51 GB | 0 | 283 GB free | new folders ok |
   | epyc14 | 63 GB | 1 (35 GB, oldest 0.0 h) | 280 GB free | new folders ok |
   | intel3 | 81 GB | 3 (120 GB, oldest 0.1 h) | 167 GB free | new folders ok |
+- 2026-12-24 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 294G; epyc14 97% 281G; epyc9 98% 166G; epyc10 93% 535G; epyc7 94% 509G; intel3 95% 168G;
+# UNIT-FAIL 2026-12-24 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: oth-ubuntu-642629-1798148387.scope
+epyc10: oth-ubuntu-1921241-1798148793.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
