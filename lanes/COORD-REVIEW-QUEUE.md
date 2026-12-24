@@ -117420,3 +117420,4 @@ intel3: ok
   /archive/opentallas-signed-1114/s81_head/hd_spn__ax_be95616542/6_final.odb.zst 224840522 23:08:58.7891712210
   /archive/opentallas-signed-1114/s81_head/hd_lep0N_w__ax_3f2844b7b7/6_final.odb.zst 116278598 02:35:50.4117976740
   I now verify unpack sha vs INDEX, gate, viewer.
+- OPS-LANE 22:53 PST trend: intel3 scratch2 148383 MB.
