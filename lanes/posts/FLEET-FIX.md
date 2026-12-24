@@ -3562,3 +3562,4 @@
   - 09:59Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k5 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
   - 09:51Z epyc9 KW_FAIL run_cl141_e9h.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ce live=1 bytes=5549 code_lines=7
   - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
+- 2026-12-24 02:01 PST FLEET-FIX [FLEET-FIX -> COORD] 10:01Z epyc9 scratch2 free 135.4 GB (+6.4 GB/h since watch start); epyc8 scratch2 free 377 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
