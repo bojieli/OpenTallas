@@ -72,7 +72,7 @@ def test_jog_reaches_the_nearest_same_net_row_and_respects_blocks():
     assert PG.jog13(pin, "VDD", rows, metal=[(0, 0, 5000, 60000)]) is None
 
 
-def enc_die(pin_half, m8_half, up=20, top=None):
+def enc_die(pin_half, m8_half, up=20, top=None, pin=None, pad_y=100):
     """stack at x=5000 whose VIA78 has M7-side metal half 16 x 27 and M8-side half 27 x 20; the pin and the M8 pad vary"""
     net = C.Net()
     for y in (2160,):
@@ -80,13 +80,13 @@ def enc_die(pin_half, m8_half, up=20, top=None):
         net.via("VIAM12_M13", 50000, y)
     x, y = 5000, 2160
     for lay in (8, 9, 10, 11):
-        net.box(lay, x - m8_half, y - 100, x + m8_half, y + 100)
+        net.box(lay, x - m8_half, y - pad_y, x + m8_half, y + pad_y)
     net.via("VIA78", x, y, {7: (16, 27), 8: (27, 20)})
     for v in ("VIA89", "VIAM9_M10"):
         net.via(v, x, y, {8: (up, 20), 9: (up, 20), 10: (up, 20)})
     net.via("VIAM10_M11", x, y)
     net.via("VIAM11_M12", x, y, top)
-    return {"VDD": net}, [("a", "VDD", (x - pin_half, 1000, x + pin_half, 4000))]
+    return {"VDD": net}, [("a", "VDD", pin or (x - pin_half, 1000, x + pin_half, 4000))]
 
 
 def test_via_metal_must_be_enclosed_by_the_pin_and_by_the_die_pad():
@@ -107,3 +107,109 @@ def test_via_metal_must_be_enclosed_by_the_pin_and_by_the_die_pad():
 def test_via_without_recorded_metal_keeps_the_point_rule():
     nets, pins = die()
     assert C.check(nets, pins) == []
+
+
+def test_enclosure_is_checked_on_every_side_of_the_pin_and_of_the_pad():
+    """the via metal on M7 is half 16 x 27 (x, y) around (5000, 2160); on the M8 pad half 27 x 20.  Each of the four pin sides and the pad's y extent, at the exact fit and one nm short"""
+    x, y = 5000, 2160
+    for pin, ok in (((x - 16, y - 27, x + 144, 4000), True), ((x - 16, y - 26, x + 144, 4000), False),       # lower y (and lower x at the exact fit)
+                    ((x - 144, 1000, x + 144, y + 27), True), ((x - 144, 1000, x + 144, y + 26), False),    # upper y
+                    ((x - 144, 1000, x + 16, 4000), True), ((x - 144, 1000, x + 15, 4000), False),          # upper x
+                    ((x - 15, 1000, x + 144, 4000), False)):                                                # lower x
+        nets, pins = enc_die(144, 144, pin=pin)
+        assert (C.check(nets, pins) == []) is ok, pin
+    for pad_y, ok in ((20, True), (19, False)):                                                              # the pad's own y extent against the via's M8 metal (half 20)
+        nets, pins = enc_die(144, 144, pad_y=pad_y)
+        assert (C.check(nets, pins) == []) is ok, pad_y
+    nets, pins = enc_die(144, 144, up=20, top={11: (20, 21)})                                                 # upper-y of the M11 landing: half 21 > the pad's half 100? no: fits
+    assert C.check(nets, pins) == []
+    nets, pins = enc_die(144, 144, pad_y=100, top={11: (20, 101)})
+    assert C.check(nets, pins) == pins                                                                        # y half 101 does not fit the 100 pad
+    nets, pins = enc_die(144, 144, pad_y=100, top={11: (145, 20)})
+    assert C.check(nets, pins) == pins                                                                        # x half 145 does not fit the 144 pad
+
+
+# ---------------------------------------------------------------- the 94 minutes: set(bad) per pin
+def old_joined(pins, bad, block_pins, frame):
+    """the code of main before this change (oracle)"""
+    import collections
+    ok = [p for p in pins if p not in set(bad)]
+    by = collections.defaultdict(list)
+    for lab, n, r in ok:
+        by[lab, n].append(r)
+    out = []
+    for lab, n, r in bad:
+        master, fn = frame.get(lab, (None, None))
+        for b in (block_pins.get(master) or {}).get(n, ()):
+            def inside(q, b=b, fn=fn):
+                q = fn(q)
+                return b[0] <= q[0] and b[1] <= q[1] and q[2] <= b[2] and q[3] <= b[3]
+            if inside(r) and any(inside(q) for q in by[lab, n]):
+                out.append((lab, n, r))
+                break
+    return out
+
+
+def old_classify(nets, pins, block_pins, frame, cut):
+    bad = C.check(nets, pins)
+    via_block = old_joined(pins, bad, block_pins, frame)
+    via_block = [p for p in via_block if p not in cut]
+    bad = [p for p in bad if p not in set(via_block)]
+    return bad, via_block
+
+
+def test_classify_equals_the_old_code_on_random_cases():
+    import random
+    for seed in range(300):
+        rnd = random.Random(seed)
+        nets, _ = die()
+        pins = []
+        for i in range(rnd.randint(1, 14)):
+            x = rnd.choice((5000, 9000, 20000))
+            y0 = rnd.choice((1000, 4300, 5800))
+            pins.append((rnd.choice("ab"), rnd.choice(("VDD", "VDD", "VSS")), (x - 144 + rnd.randint(0, 3), y0, x + 144, y0 + rnd.choice((200, 3000)))))
+        pins = list(dict.fromkeys(pins))
+        blocks = {"m": {"VDD": [[rnd.randint(4700, 5000), rnd.randint(0, 5800), rnd.randint(5100, 9500), rnd.randint(4000, 7000)] for _ in range(rnd.randint(0, 3))]}}
+        frame = {"a": ("m", lambda r: r), "b": ("m", lambda r: r)}
+        cut = rnd.sample(pins, rnd.randint(0, min(2, len(pins))))
+        assert C.classify(nets, pins, blocks, frame, cut) == old_classify(nets, pins, blocks, frame, cut), seed
+    assert C.classify(nets, pins, blocks, frame, cut)[0] is not None
+
+
+class Counted(tuple):
+    hashes = 0
+
+    def __hash__(self):
+        Counted.hashes += 1
+        return tuple.__hash__(self)
+
+
+def test_membership_sets_are_built_once_not_per_pin():
+    """n pins, every one unconnected (its net is absent): the work is counted in hash() calls of the pin tuples, not in seconds.  Linear: a few per pin; the old code hashed n * n"""
+    n = 1500
+    pins = [("i%d" % i, "VDD", Counted((i, 0, i + 10, 10))) for i in range(n)]       # check() rebuilds the (lab, net, rect) tuples: the counted object is the rect
+    Counted.hashes = 0
+    bad, via_block = C.classify({}, pins, {}, {}, [pins[0]])
+    assert len(bad) == n and via_block == []
+    assert Counted.hashes <= 8 * n, Counted.hashes
+    Counted.hashes = 0
+    assert len(old_classify({}, pins, {}, {}, [pins[0]])[0]) == n and Counted.hashes > 100 * n                  # the oracle is the quadratic one: the counter can tell them apart
+    nets, _ = die()
+    Counted.hashes = 0
+    C.joined(pins, pins, {}, {})
+    assert Counted.hashes <= 4 * n
+
+
+def test_excusing_pins_is_linear_too():
+    """n instances, each with a contacted piece, one stub on the same block database rectangle (excused) and one stub outside it (still bad): via_block and bad both have n entries"""
+    n = 1200
+    nets, _ = die()
+    pins, frame = [], {}
+    for i in range(n):
+        lab = "i%d" % i
+        frame[lab] = ("m", lambda r: r)
+        pins += [(lab, "VDD", Counted((4856, 1000, 5144, 4000))), (lab, "VDD", Counted((4856, 4500, 5144, 4770))), (lab, "VDD", Counted((4856, 6500, 5144, 6700)))]
+    Counted.hashes = 0
+    bad, via_block = C.classify(nets, pins, {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, frame, [])
+    assert len(via_block) == n and len(bad) == n and {p[2][1] for p in bad} == {6500} and {p[2][1] for p in via_block} == {4500}
+    assert Counted.hashes <= 12 * len(pins), Counted.hashes

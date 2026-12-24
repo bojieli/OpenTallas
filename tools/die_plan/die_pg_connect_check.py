@@ -110,7 +110,8 @@ def check(nets, pins):
 def joined(pins, bad, block_pins, frame):
     """the pins of `bad` that share a block database pin rectangle with a pin outside `bad`.  frame {inst: (master, fn)}
     where fn maps a die rect into the master frame"""
-    ok = [p for p in pins if p not in set(bad)]
+    bad_set = set(bad)                                   # once, not per pin (572,051 pins x set(bad) was the 94 minutes of the real kit2h run)
+    ok = [p for p in pins if p not in bad_set]
     by = collections.defaultdict(list)
     for lab, n, r in ok:
         by[lab, n].append(r)
@@ -141,6 +142,16 @@ def inject(nets, pins, n):
             net.vias[8, x // BIN].remove((x, y))
         cut.append((lab, name, r))
     return cut
+
+
+def classify(nets, pins, block_pins, frame, cut):
+    """-> (bad, via_block): the pins with no die path of their own that no database pin rectangle excuses, and the ones it excuses.  `cut` = the injected
+    disconnects (never excused).  Every membership test is against a set built ONCE (cost len(pins) + len(bad), not their product)"""
+    bad = check(nets, pins)
+    cut_set = set(cut)
+    via_block = [p for p in joined(pins, bad, block_pins, frame) if p not in cut_set]          # an injected disconnect is never excused
+    via_set = set(via_block)
+    return [p for p in bad if p not in via_set], via_block
 
 
 def dump_block_pins(env=os.environ):
@@ -229,14 +240,12 @@ def run(env=os.environ):
             return a, b, c, d
         frame[i.getName()] = (m.getName(), fn)
     cut = inject(nets, pins, int(env.get("PG_INJECT", 0)))
-    bad = check(nets, pins)
-    via_block = joined(pins, bad, block_pins, frame)
-    via_block = [p for p in via_block if p not in cut]          # an injected disconnect is never excused
-    bad = [p for p in bad if p not in set(via_block)]
+    bad, via_block = classify(nets, pins, block_pins, frame, cut)
+    bad_set = set(bad)
     master = {i.getName(): i.getMaster().getName() for i in block.getInsts() if i.getMaster().isBlock()}
     by = collections.Counter(master[p[0]] for p in bad)
     out = dict(schema="opentallas.die_pg_connect_check.v1", pin_rects=len(pins), unconnected=len(bad), by_master=dict(by),
-               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad for c in cut), examples=bad[:20],
+               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad_set for c in cut), examples=bad[:20],
                verdict="PASS" if pins and not bad else "FAIL")
     json.dump(out, open(env["OUT"], "w"), indent=1)
     print("DIE_PG_CONNECT", json.dumps({k: v for k, v in out.items() if k != "examples"}), flush=True)
