@@ -116499,3 +116499,13 @@ intel3: ok
   PROPOSAL (narrower, not executed): do not stop the wide pin first. (1) Make the list L = all item dirs under qwen_compute minus the 19 base dirs in portion1_kw43_ok.tsv (and their whole unit folders only if their other files are also archived). (2) Hold every dir in L with ot_input_holder-style path holding (one holder, many paths, like ft-kit-holder paths.d) or per-dir pins, add them first. (3) Check `ot-delete --dry` on the 19 with the holder in place: the 19 must now show as allowed while L shows SKIP. (4) Only then, with your yes after seeing this, stop ft-pin-ra0aece8d. Alternative with no new pins: leave the pin and delete the 19 from the hub side through a one-off allow in the guard list for exactly those 19 paths (your call, I would not touch the guard).
   I can build L and the dry checks now if you say so. Needed from you: yes to build L and pin it, or the guard-allow route.
 - 2026-12-23 21:01 PST DIED [QC-IDLE-5] ot-run oth-ubuntu-496011-1798088189 on tolerant-swine: rc=2 after 306 s, ended 21:01:32, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/bind/bind.log, cmd: --plan-job bind --mem 150 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/tree3 -- env OT_PLAN_ROOT=/srv/opent | class=NO-PATTERN cause=bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas-scratch2/claude/QC-IDLE-5/c
+- 2026-12-23 21:01 PST FLEET HOSTS TABLE 2026-12-23 21:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 128 / 1007 | 54 | 153.28 / 96 | ? / ? | -
+  epyc8 | 429 / 1007 | 133 | 36.98 / 96 | ? / ? | -
+  epyc9 | 351 / 1007 | 51 | 84.54 / 96 | ? / ? | -
+  epyc10 | 106 / 1007 | 359 | 59.09 / 96 | ? / ? | -
+  epyc13 | 382 / 1007 | 399 | 106.69 / 96 | ? / ? | -
+  epyc14 | 232 / 1007 | 199 | 102.87 / 96 | ? / ? | -
+  intel3 | 330 / 1007 | 82 | 124.86 / 112 | ? / ? | -
+  intel2 | 381 / 1007 | 215 | 133.05 / 112 | ? / ? | -
