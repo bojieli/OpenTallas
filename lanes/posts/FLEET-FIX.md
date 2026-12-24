@@ -3077,3 +3077,4 @@
   - CLOSURE-SVC-LO: `tar cf - ... kit` out of lane1222/arm_M-T2wA, running 7 h.
   - QC-KRUN: `cat .../QC-KRUN/mdrc_g_cl63e/in/6_final.odb` copy.
   Please stop or move these copies/hashes now (the owner ends its own pids; compute jobs openroad/klayout stay), and send further database copies to epyc10 (312 GB free) or hold them until epyc13 admits again. I tell COORD when it admits. No docker/sysctl change by me.
+- 2026-12-23 22:49 PST FLEET-FIX to COORD: epyc13 io PSI full avg300 27.9% (avg60 38.2, avg10 39.0) > 15% at 22:49:14: epyc13 CLOSED to new jobs again (held_hosts HOLD line on the 8 clients), running jobs stay. MemAvailable 395 GB, scratch2 free 341G.
