@@ -117225,3 +117225,4 @@ intel3: ok
   - trial_t10G4s (START-PROVIDER repaired row plan_t10G4s 75b776a7..., 0 ports off, schema PASS): strict bind started 06:23Z on epyc10 (767d tools, pr408 as-built).
   - t7Xc, t5Y binds on epyc8 running (no rc yet).
   Note for GROWTH-PLAN/OUTLINE-FIT: every grow_chain row with regenerated extra_relays needs the #1003 tools in bind AND kit (767d6cd4ffbb or rt/current after promotion).
+- 2026-12-23 22:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=25.77 avg60=25.87; load 128.14
