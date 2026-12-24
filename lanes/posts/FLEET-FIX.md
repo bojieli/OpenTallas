@@ -2959,3 +2959,7 @@
   | epyc13 | 223 GB | 0 | 381 GB free | new folders ok |
   | epyc14 | 192 GB | 0 | 157 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 85 GB free < floor 100 GB  |
+- 2026-12-23 21:30 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 05:30Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  36 min | SIGN-KV2 | ..ntallas-scratch2/claude/SIGN-KV2/units/kv3_pc_v3 | asked epyc9 | declared 200 -> keep (?) | gate@epyc9 ot-heavy: BLOCKED 30 min on renewed-glider by memory: SIMPLE_PEAK: MemAvailable 227 - 48 h | admits now: intel3
+  33 min | SIGN-QC-QFD-OWN | ..aude/private/SIGN-QC-QFD-OWN/mdrc_verdict_cbfq00 | asked epyc7 | declared 48 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 25 - 48 headroom  | admits now: epyc14,epyc10,intel3
+- 2026-12-23 21:30 PST FLEET-FIX [FLEET-FIX -> COORD] 05:30Z epyc9 scratch2 free 79.6 GB (+4.0 GB/h since watch start); epyc8 scratch2 free 78 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
