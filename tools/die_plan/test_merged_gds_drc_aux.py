@@ -1,5 +1,6 @@
 """Flat-window DRC categories and location matching."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -262,3 +263,135 @@ def test_nested_generated_memories_are_allow_empty_only(tmp_path):
     assert M.nested_memories(g) == []
     (tmp_path / "core.gds.json").write_text('{"empty_cells": ["ot_sram_1r1w2c_256x64_m1", "ot_rom_x", "BUFx2", "ot_phy"]}')
     assert M.nested_memories(g) == ["ot_rom_x", "ot_sram_1r1w2c_256x64_m1"]
+
+
+# ---- verdict alone must run the same-pin witness (COORD 12-24): `run` records the cores, `verdict` rebuilds the witness inputs from run_meta.json ----
+def _rerun_dir(tmp_path, complete=True, core_bytes=b"GDS", record_paths=True):
+    """a finished run's directory (window evidence with one gating SHORT marker) whose run_meta.json carries the recorded core"""
+    out = tmp_path / "out"
+    win = out / "win"
+    win.mkdir(parents=True)
+    core = tmp_path / "core_x.gds"
+    core.write_bytes(core_bytes)
+    (tmp_path / "6_final.def").write_bytes(b"DEF")
+    (out / "lefs").mkdir()
+    (out / "lefs" / "0_m.lef").write_text("LEF")
+    meta = dict(parent_def=str(tmp_path / "6_final.def"), parent_def_sha256=hashlib.sha256(b"DEF").hexdigest(), allow_empty="", halo_um=1.0, deck="beol", cores=["x"],
+                tool_sha256=M.tool_sha256(), core_sha256={"x": hashlib.sha256(core_bytes).hexdigest()}, core_db_sha256={"x": None},
+                image="img:1", mem_gb=12, local=True)
+    if record_paths:
+        meta["core_paths"] = {"x": str(core)}
+    (out / "run_meta.json").write_text(json.dumps(meta))
+    if complete:
+        (out / "run_complete").write_text("OT_MGD_DONE\n")
+    (out / "parent_cells.json").write_text(json.dumps({"hard_core_insts": [{"master": "x", "bbox": [0, 0, 10, 10]}], "dbu": 0.00025}))
+    (win / "merged_windows.json").write_text("[]")
+    return out, core
+
+
+def _stub_windows(monkeypatch, short=True):
+    seen = {}
+
+    def fake_compare(out, cells, halo):
+        (Path(out) / "new_markers.jsonl").write_text(json.dumps(dict(category="SHORT.M1", zone=M.GATING_ZONE, master="x", bbox_dbu=[0, 0, 1, 1], window=0), separators=(",", ":")) + "\n")
+        return dict(per_category={})
+    monkeypatch.setattr(M, "window_compare", fake_compare)
+    monkeypatch.setattr(M, "judge", lambda cmp, cells, hier=None: dict(verdict="FAIL", problems=[]))
+    monkeypatch.setattr(M, "apply_witness", lambda cmp, out, sha: cmp)
+    return seen
+
+
+from pathlib import Path  # noqa: E402
+
+
+def test_verdict_alone_runs_the_witness_with_the_cores_and_args_recorded_by_run(tmp_path, monkeypatch):
+    out, core = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    got = {}
+    monkeypatch.setattr(M, "_net_witness", lambda a, o, cores: got.update(cores=cores, parent=a.parent_def, lef=a.lef, image=a.image, mem=a.mem_gb, local=a.local))
+    M.verdict(argparse.Namespace(out=str(out)))                                  # no _witness_cores, no run(): only the directory
+    assert got["cores"] == [("x", str(core))] and got["parent"].endswith("6_final.def")
+    assert got["lef"] == [str(out / "lefs" / "0_m.lef")] and (got["image"], got["mem"], got["local"]) == ("img:1", 12, True)
+    got.clear()                                                                  # explicit arguments win over the recorded ones
+    M.verdict(argparse.Namespace(out=str(out), parent_def="/p.def", lef=["/a.lef"], image="other", mem_gb=3, local=False))
+    assert (got["parent"], got["lef"], got["image"], got["mem"], got["local"]) == ("/p.def", ["/a.lef"], "other", 3, False)
+
+
+def test_verdict_alone_with_the_real_witness_step_uses_OT_MDRC_CORE_ODB_MAP(tmp_path, monkeypatch):
+    out, core = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    odb = tmp_path / "signed.odb"
+    odb.write_bytes(b"ODB")
+    mp = tmp_path / "map.json"
+    mp.write_text(json.dumps({"x": str(odb)}))
+    ran = {}
+    import types
+    nw = types.ModuleType("merged_net_witness")
+    nw.run = lambda ns: (ran.update(core=ns.core, parent=ns.parent_def), (Path(ns.out) / "net_witness.json").write_text("{}"))[0]
+    monkeypatch.setitem(sys.modules, "merged_net_witness", nw)
+    monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(mp))
+    monkeypatch.delenv("OT_MDRC_NET_WITNESS", raising=False)
+    M.verdict(argparse.Namespace(out=str(out)))
+    assert ran["core"] == ["x=%s" % odb] and not (out / "net_witness_error.json").is_file()
+    monkeypatch.delenv("OT_MDRC_CORE_ODB_MAP")                                   # without the map the old failure stays a loud ERROR, not a skip
+    M.verdict(argparse.Namespace(out=str(out)))
+    assert "no core ODB for x" in (out / "net_witness_error.json").read_text()
+
+
+def test_verdict_alone_refuses_a_changed_core_a_missing_core_and_an_incomplete_run(tmp_path, monkeypatch):
+    out, core = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    monkeypatch.setattr(M, "_net_witness", lambda *a: (_ for _ in ()).throw(AssertionError("the witness must not run")))
+    core.write_bytes(b"CHANGED")
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    assert "changed since the run" in json.loads((out / "verdict.json").read_text())["problems"][0]
+    core.unlink()
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    assert "is gone" in json.loads((out / "verdict.json").read_text())["problems"][0]
+    out2, _ = _rerun_dir(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path, complete=False)
+    assert M.verdict(argparse.Namespace(out=str(out2))) == 2
+    assert "did not complete" in json.loads((out2 / "verdict.json").read_text())["problems"][0]
+
+
+def test_a_signed_odb_sha_change_is_refused_too(tmp_path, monkeypatch):
+    out, core = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    monkeypatch.setattr(M, "core_db_sha", lambda src: "b" * 64)                  # recorded: None
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    assert "signed ODB sha256 changed" in json.loads((out / "verdict.json").read_text())["problems"][0]
+
+
+def test_a_run_before_this_record_has_no_core_paths_and_judges_as_before(tmp_path, monkeypatch):
+    out, _ = _rerun_dir(tmp_path, record_paths=False)
+    _stub_windows(monkeypatch)
+    monkeypatch.setattr(M, "_net_witness", lambda *a: (_ for _ in ()).throw(AssertionError("no cores recorded: no witness")))
+    M.verdict(argparse.Namespace(out=str(out)))
+    assert json.loads((out / "verdict.json").read_text())["verdict"] in ("FAIL", "NOT-BOUND", "UNVERIFIABLE")
+
+
+def test_run_records_the_cores_paths_and_run_args_in_run_meta(tmp_path, monkeypatch):
+    core = tmp_path / "c.gds"
+    core.write_bytes(b"GDS")
+    parent = tmp_path / "p.def"
+    parent.write_text("DEF")
+    monkeypatch.setattr(M, "validate_run_args", lambda a, masters: None)
+    monkeypatch.setattr(M, "_run", lambda a, out, cores: 0)
+    a = argparse.Namespace(out=str(tmp_path / "o"), core=["x=%s" % core], parent_def=str(parent), allow_empty="", halo_um=1.0, image="img:2", mem_gb=9, local=True)
+    assert M.run(a) == 0
+    meta = json.loads((tmp_path / "o" / "run_meta.json").read_text())
+    assert meta["core_paths"] == {"x": os.path.realpath(core)} and (meta["image"], meta["mem_gb"], meta["local"]) == ("img:2", 9, True)
+
+
+def test_a_changed_or_missing_parent_def_is_refused_when_it_comes_from_the_meta(tmp_path, monkeypatch):
+    out, _ = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    monkeypatch.setattr(M, "_net_witness", lambda *a: (_ for _ in ()).throw(AssertionError("the witness must not run")))
+    (tmp_path / "6_final.def").write_bytes(b"OTHER")
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    assert "parent DEF" in json.loads((out / "verdict.json").read_text())["problems"][0]
+    (tmp_path / "6_final.def").unlink()
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    got = {}
+    monkeypatch.setattr(M, "_net_witness", lambda a, o, c: got.update(p=a.parent_def))
+    M.verdict(argparse.Namespace(out=str(out), parent_def="/given.def"))          # a path given on the command line is the caller's choice
+    assert got["p"] == "/given.def"

@@ -638,7 +638,8 @@ def run(a):
     meta = dict(parent_def=os.path.realpath(a.parent_def), parent_def_sha256=sha256_file(a.parent_def), allow_empty=a.allow_empty or "",
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
                 tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
-                core_db_sha256={m: core_db_sha(src) for m, src in cores})
+                core_db_sha256={m: core_db_sha(src) for m, src in cores},
+                core_paths={m: src for m, src in cores}, image=getattr(a, "image", None), mem_gb=getattr(a, "mem_gb", None), local=bool(getattr(a, "local", False)))        # verdict alone rebuilds the same-pin witness inputs from these (witness_cores_from_meta)
     try:
         if getattr(a, "pg_overlays", None):
             meta.update(stage_pg(a.pg_overlays, out))
@@ -848,10 +849,54 @@ def nested_logic_empty(out, cores):
     return got
 
 
+def witness_cores_from_meta(out):
+    """[(master, core path)] a verdict-only rerun needs for the same-pin witness: the paths `run` recorded in run_meta.json, each checked against the
+    sha256 (core GDS) and db sha256 (signed core ODB) recorded there.  ValueError on a changed core, a missing core file or an incomplete run;
+    None when run_meta.json carries no core_paths (a run from before this record: the witness cannot run, as before)."""
+    meta_path = Path(out) / "run_meta.json"
+    if not meta_path.is_file():
+        return None
+    meta = json.loads(meta_path.read_text())
+    paths = meta.get("core_paths")
+    if not paths:
+        return None
+    if not (Path(out) / "run_complete").is_file():
+        raise ValueError("run did not complete (no run_complete sentinel): the recorded core paths are not trusted")
+    cores = []
+    for m, src in sorted(paths.items()):
+        if not os.path.isfile(src):
+            raise ValueError("core %s: recorded path %s is gone: re-run the merged-GDS DRC" % (m, src))
+        if sha256_file(src) != (meta.get("core_sha256") or {}).get(m):
+            raise ValueError("core %s: %s changed since the run (sha256 differs from run_meta.json)" % (m, src))
+        if core_db_sha(src) != (meta.get("core_db_sha256") or {}).get(m):
+            raise ValueError("core %s: its signed ODB sha256 changed since the run (run_meta.json core_db_sha256)" % m)
+        cores.append((m, src))
+    return cores
+
+
+def hydrate_run_args(a, out):
+    """the witness run needs the parent DEF, the LEFs, the image, the memory and the local flag of the run: whatever a verdict-only call did not
+    get on its command line comes from run_meta.json (and the run's own copies of the LEFs in <out>/lefs)"""
+    meta = json.loads((Path(out) / "run_meta.json").read_text())
+    if getattr(a, "parent_def", None) is None:
+        a.parent_def = meta["parent_def"]
+        if not os.path.isfile(a.parent_def) or sha256_file(a.parent_def) != meta.get("parent_def_sha256"):
+            raise ValueError("parent DEF %s changed or is gone since the run (sha256 differs from run_meta.json)" % a.parent_def)
+    if getattr(a, "lef", None) is None:
+        a.lef = sorted(str(p) for p in (Path(out) / "lefs").glob("*"))
+    for k, d in (("image", "openroad/orfs:asap7lock"), ("mem_gb", 64), ("local", False)):
+        if getattr(a, k, None) is None:
+            setattr(a, k, meta.get(k) if meta.get(k) is not None else d)
+
+
 def _verdict(a, out):
     (out / "verdict.json").unlink(missing_ok=True)
     if (out / "run_meta.json").is_file() and not (out / "run_complete").is_file():
         raise ValueError("run did not complete (no run_complete sentinel): window evidence may be stale")
+    if getattr(a, "_witness_cores", None) is None:        # verdict alone (not via run): the same-pin witness inputs come from run_meta.json
+        a._witness_cores = witness_cores_from_meta(out)
+        if a._witness_cores:
+            hydrate_run_args(a, out)
     cells = json.loads((out / "parent_cells.json").read_text())
     hier = json.loads((out / "compare.json").read_text()) if (out / "compare.json").is_file() else None
     if (out / "win" / "merged_windows.json").is_file():
@@ -1426,6 +1471,11 @@ def main(argv=None):
     t.add_argument("--local", action="store_true")
     v = sub.add_parser("verdict")
     v.add_argument("--out", required=True)
+    v.add_argument("--parent-def", default=None, help="default: the run's (run_meta.json)")
+    v.add_argument("--lef", action="append", default=None, help="default: the LEF copies of the run (<out>/lefs)")
+    v.add_argument("--image", default=None, help="default: the run's")
+    v.add_argument("--mem-gb", type=int, default=None, help="default: the run's")
+    v.add_argument("--local", action="store_const", const=True, default=None, help="default: the run's")
     a = ap.parse_args(argv)
     return {"run": run, "kit": kit_run, "core-gds": core_gds, "selftest": selftest}.get(a.cmd, verdict)(a)
 
