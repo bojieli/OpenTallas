@@ -4586,6 +4586,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
+BAY_MAP_GATE_REC = None      # bay_map_gate.gate record of this kit (kit.json meta)
 BM_M3_RESIDUE = False    # --block-metal-m3-residue: the abstract's OBS also gets the real M3 its own OBS does not cover (block_metal.add_obs residue)
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
@@ -8400,6 +8401,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                                               if region_dme_early_merge_only else {}))
     (out / "clock" / "make_tracks.tcl").write_text(gen_phys.make_tracks_tcl(P))
     meta["clock_tree"] = cm
+    if BAY_MAP_GATE_REC is not None:
+        meta["bay_map_gate"] = dict(BAY_MAP_GATE_REC)
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
     if TAP_OVERRIDES_REC[0] is not None:      # v2g: --tap-overrides (file, sha, applied rows, kit-end check)
@@ -9188,6 +9191,8 @@ def main(argv=None):
     k.add_argument("--rep-reach-report", default=None, metavar="FILE",
                    help="with --rep-reach-max: do not stop at the first leg without a legal placement within reach; "
                         "append each one to FILE (JSON lines) and keep its default chain. Default off = fail closed")
+    k.add_argument("--bay-map-waiver", default=None, metavar="FILE",
+                   help="with --bay-maps: placed types (one per line or a JSON list) allowed to run without a bay map although the tally counts a db for them")
     k.add_argument("--bay-maps", default=None, metavar="DIR",
                    help="CLKBAY opt-in: ot_clock_bay_map/1 files (clock_free_bays.py): in a mapped partition type a die clock "
                         "cell sits only on a free bay of that routed view, one per bay per instance, reach evaluated on the "
@@ -9710,6 +9715,8 @@ def main(argv=None):
         if a.bay_maps:
             import clock_free_bays
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
+            import bay_map_gate
+            globals()["BAY_MAP_GATE_REC"] = bay_map_gate.gate(BAY_MAPS, a.plan, a.abstract_tally, a.abstract_die, a.bay_map_waiver, a.do_not_count)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
         globals()["BAY_CELL_SECS"], globals()["BAY_LEVEL_SKEW_UM"] = a.bay_cell_secs, a.bay_level_skew_um
@@ -9778,6 +9785,7 @@ def main(argv=None):
                                             set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
         finally:                        # one kit per call: a second caller of this process starts from the module defaults
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
+            globals()["BAY_MAP_GATE_REC"] = None
             globals()["BAY_CELL_SECS"], globals()["BAY_LEVEL_SKEW_UM"] = None, None
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
