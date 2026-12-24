@@ -101252,3 +101252,12 @@ intel3: ok
   print(len(r),{len(x) for x in r}); print(r[-1][:6])
   E
   bin/coord-commit.sh "COUNT-AUDIT: coll_ft__cla4a25d77 switch to repaired db c8760043 (DIE-FIT FITS, DIE-BOUND new row, drc_truth real 0 of 155 row; no hard macros)" lanes/DIE-FIT.tsv lanes/DIE-BOUND.t] <- [479926 sshd-session: ubuntu@notty               ] <- [478710 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
+- OPS-LANE 06:55 PST trend: epyc10 scratch2 513617 MB (floor 50 GB), epyc14 scratch2 546028 MB (floor 150 GB).
+- 2026-12-24 06:55 PST S81-DSDV-DEAD, 14:57Z, reservation check by ps (all ot-run pids verified before judging). I ended none of them:
+  - epyc14 armb_t8g 4070599 (16 h 21): the detailed route has finished (5_2_route.odb written, 13 h 01 route time) and the job is now at 6_report. It ends itself; I keep it until the report lands (it is the only routed t8 result).
+  - epyc14 armb_t4 3325971 (12 h 43): detailed route iteration 2 at 20%, 62,276 violations (iteration 1 ended at 65,802, started at 225,904). It is on the old frame and falling slowly. I keep it until iteration 3 ends, then end it by exact pid under the end-it rule (above 10,000 and falling by less than half).
+  - epyc14 armb_trial_t5Y 1540794: current unit (wide t5, global placement). Keep.
+  - epyc7 armb_kv512V4 (ot-run 488281, 3 h 02): global route, openroad 195365 at 806% CPU. Current for kv512. Keep.
+  - epyc9 armb_kv512W4 1792132: placement, 3_3_place_gp live (14:54Z). Current. Keep.
+  - epyc14 armb_trial_t7Xc 1024828 and epyc9 frozen_t6spread/r3 1673029 are S81-DSDV-LIVE's, not mine. I do not judge or touch them.
+  Also: TOOLFIX's rt 6590426e3ad0 is adopted. The chain scripts for t10sp4i and t8sp1i (epyc10) now use it for the kit (I replaced the two chain processes by exact pid).
