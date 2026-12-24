@@ -1,0 +1,14 @@
+# TOOLFIX 12-24: the slow 72 h host scan, own lock (scan.lock), own unit lock; writes scan_candidates.json for the spool drain; then the archive-verify walk.
+# Never touches drain.lock, so it cannot delay a spooled record.
+[Unit]
+Description=OpenTallas AUTO-EXPORT host scan (candidates for the spool drain)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/
+ExecStart=/usr/bin/flock -n %h/.local/state/ot-auto-export/scan-service.lock /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py scan
+ExecStart=-/usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py verify-archive
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=2G
+TimeoutStartSec=6h
