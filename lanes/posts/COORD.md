@@ -11075,3 +11075,4 @@
 - 2026-12-24 13:08 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 200 GB, load 143.14 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-24 13:08 PST FLEET watch: intel3 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 59 GB /dpkit-svc_hi_dsdv_svc_rs__t1-283532 paused=false oth-ubuntu-282345-1798130351;54 GB /dpkit-cbf_q00_s2-1967473 paused=false oth-ubuntu-1898029-1798103044;49 GB /prd-s2eco-dp_phy_bridge__8_12-192964 paused=false oth-ubuntu-3595681-1798128451; No action by me.
 - 2026-12-24 13:11 PST FLEET epyc8 scratch2 free 192 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-24 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 174G; epyc14 96% 345G; epyc9 97% 212G; epyc10 93% 552G; epyc7 93% 573G; intel3 95% 190G;

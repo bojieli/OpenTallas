@@ -103736,3 +103736,12 @@ intel3: ok
   (1) C2 time: ot-run admitted 19:27Z; RTL lint finished; it now sits in selrange_gate (yosys, 18 min in at 21:24Z; typically 20-100 min, NO cache code for selrange in any kit; the rtl_lint cache only covers rtl_lint). So C2 starts openroad GRT in 0-80 min. t4's own tools have no lint-cache code, so no PASS reuse possible there. GRT itself is long: t4 main's 5_1_grt took 29,817 s (8.3 h) and kv512 V4's ~9.5 h (clock-first loops + all-signal 2D iterations). So ETA of C2's 5_1_grt.odb = about 08:00-09:30Z Dec 25, detailed route afterwards (43 min/iteration on t4 at 1,100 violations; the C2 start count is unknown). Honest: "within hours" is not reachable through GRT; the only quicker path is skipping GRT, which needs a routed db (the main run's, ~34 h away).
   (3) Main run memory: container dpkit-dsdv_slice_c1x_C__t4-3328735 on epyc14 holds 55.97 GiB of its 96 GiB cap (DRT reports 56.7 GB peak), up 19 h.
 - 2026-12-24 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 174G; epyc14 96% 345G; epyc9 97% 212G; epyc10 93% 552G; epyc7 93% 573G; intel3 95% 190G;
+# UNIT-FAIL 2026-12-24 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
