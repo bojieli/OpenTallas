@@ -100908,3 +100908,4 @@ intel3: ok
   - 13:52Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-3313082 exit=137 oth-ubuntu-3312495-1798119952
   - 13:47Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: hgiw_cl42fix_A exit=137 oth-ubuntu-22071-1798100902
   - 13:54Z intel2 runitem runitem-hd_lep0N-d995af89  lane=? | (no error line in journal)
+- 2026-12-24 06:05 PST HOST-REPORT 2026-12-24 06:05 | tolera L170.25/112 units0 free359G | loved- L142.95/96 units29 free611G | outgoi L86.18/96 units36 free617G | renewe L88.54/96 units24 free464G | civil- L167.76/96 units27 free379G | mighty L90.96/96 units24 free263G | exact- L100.14/96 units31 free577G | helped L83.78/112 units20 free237G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
