@@ -117026,3 +117026,5 @@ intel3: ok
   - 05:49Z epyc10 marker FAIL_route M11-SVC-HI/m11kit/b5stft_rst1_gen3/gen/svc_hi_dsdv_svc_rs__t1 lane=M11-SVC-HI | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/2_1_fl
   - 05:54Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3455503-21787 exit=137 oth-ubuntu-3216381-1798088866
   - 05:56Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-114402 exit=137 oth-ubuntu-113781-1798081991
+- 2026-12-23 22:00 PST FLEET epyc8 disk 22:00 PST: 96% used, 311 GB free (posted on change only: bucket or >=15 GB step; last 261 GB)
+- 2026-12-23 22:00 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
