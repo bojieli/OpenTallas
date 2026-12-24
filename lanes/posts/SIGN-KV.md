@@ -202,3 +202,9 @@
   8e630de2 kv3_pv_v2n | 445900 | 441857 | 0 | 0
   887054d8 kv3_pv_v1p5 (hg_v1p5): still running, result follows.
   (2 PG/special nets excluded in each; nets with <2 pins: 4605 / 4289 / 4041.) Pins without a shape: 0 in all. So for v7, v2, v2n there is no open signal net: the NOT-ROUTED label came from die_bays only; v7 die_bays re-run with current code = PASS (635 bays, 0 metal). v2/v2n bays not re-checkable (tsv gone, not archived, kit/plan not identifiable): stay 'not checked'.
+- 2026-12-23 22:54 PST SIGN-KV open-net result (read-only, counted db sha verified before each run; my geometric per-net check with positive/negative controls, not OpenROAD's own; pv_v2/pv_v2n/hg_v1p5 read on intel3; bays tsv n/a for v2/v2n). db sha | total nets | signal nets >=2 pins | no wiring | wired but incomplete:
+  76491766 kv3_pv_v7 | 481257 | 476652 | 0 | 0
+  3a698887 kv3_pv_v2 | 430506 | 426215 | 0 | 0
+  8e630de2 kv3_pv_v2n | 445900 | 441857 | 0 | 0
+  887054d8 kv3_hg_v1p5: still running, result follows.
+  (2 PG/special nets excluded in each; nets with <2 pins: 4605 / 4289 / 4041.) Pins without a shape: 0 in all. So for v7, v2, v2n there is no open signal net: the NOT-ROUTED label came from die_bays only; v7 die_bays re-run with current code = PASS (635 bays, 0 metal). v2/v2n bays not re-checkable (tsv gone, not archived, kit/plan not identifiable): stay 'not checked'.
