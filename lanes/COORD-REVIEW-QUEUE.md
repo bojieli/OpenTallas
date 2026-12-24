@@ -115786,3 +115786,14 @@ intel3: ok
   2. No reporting-only waiters: after BIND_REPORT clean I copy bind+tree to epyc10 and run the kit chain to placement (chaingD/arm4D, goal place) without asking. Scripts are ready on epyc10.
   3. epyc14 away: t8 -> t8Xc (enlarged-origin row, strict bind clean 00:03Z) restarts from kit on epyc10: tree (13 GB) + bind_t8Xc (6 GB) streaming epyc8 -> epyc10 now, then chain with goal place (rt 48c7ee436e21, as before), image + note, then GRT. The old t8Xc chain on epyc8 (waiting on epyc14 admission) ended by exact pid 4184822 and its run-item unit stopped. t5: no usable row: t5B kit failed earlier (HPWL), t5Y/t7X rows have the origin error; only t5 arm A (epyc14, restart from CTS) exists; waits for the corrected base from GROWTH-PLAN (helper B). t10G4: asked helper B for the plan copy at 03:35Z; if none by 03:50Z I regenerate with plan_B5rs_t10X.json via the gshift generator once helper B's tap fix exists (my own gshift4 runs give 17-19 empty taps, not usable).
   4. Rule noted: every plan I bind gets a copy on the hub (~/coord/lanes/evidence/VISUAL-1223/plans/). Hub copies owed for t4X3/kv512Vc/t8Xc (all three exist on epyc8 b5/tree).
+- 2026-12-23 19:56 PST FLEET-FIX HOST TABLE 03:56Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 0 | 148 GB free | new folders ok |
+  | epyc7 | 355 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 96 GB | 7 (382 GB, oldest 0.1 h) | 71 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 93 GB | 0 | 221 GB free | new folders ok |
+  | epyc10 | 62 GB | 13 (831 GB, oldest 11.1 h) | 409 GB free | new folders ok |
+  | epyc13 | 776 GB | 0 | 536 GB free | new folders ok |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 204 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |

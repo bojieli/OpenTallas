@@ -2691,3 +2691,14 @@
   17 min | SIGN-QC-SLE | ..aude/SIGN-QC-SLE/pindump_sle_st_a_v2__pv4242de79 | asked epyc14 | declared 20 -> keep (?) | client-blocked ot-run: RETRY: previously qualified host probe temporarily unavailable (epyc14); request r | admits now: intel3,epyc7,epyc9
   15 min | QC-START | ..r/slw_fe_v1__clfe325744__cl08d14f0d_620f686c0d7c | asked epyc8 | declared 46 -> 38 (drc_truth) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 21 - 48 headro | admits now: intel3,epyc7,epyc9
   15 min | QC-START | ..e/QC-START/nr/slw_fe_v2__cle312294d_f58740381199 | asked epyc8 | declared 46 -> 38 (drc_truth) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 31 - 48 headro | admits now: intel3,epyc7,epyc9
+- 2026-12-23 19:56 PST FLEET-FIX HOST TABLE 03:56Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 0 | 148 GB free | new folders ok |
+  | epyc7 | 355 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 96 GB | 7 (382 GB, oldest 0.1 h) | 71 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 93 GB | 0 | 221 GB free | new folders ok |
+  | epyc10 | 62 GB | 13 (831 GB, oldest 11.1 h) | 409 GB free | new folders ok |
+  | epyc13 | 776 GB | 0 | 536 GB free | new folders ok |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 204 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
