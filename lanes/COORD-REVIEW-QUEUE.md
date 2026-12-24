@@ -101009,3 +101009,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 06:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 52.851596083 s (samples 102.846763930,52.851596083,10.504147645, io PSI avg10/avg60 17.96 22.45) at 14:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
