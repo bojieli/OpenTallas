@@ -3674,3 +3674,14 @@
   - 11:12Z epyc8 KW_FAIL runitem_s2.log QC-REBUILD/kit11_pv38b lane=QC-REBUILD | KW_FAIL cts: ot-run: epyc10 skipped: no /srv/opentallas-scratch2/claude/QC-REBUILD/kit11_pv38b/gen/sle_st_b_v1
   - 11:19Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/a3k1 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
   - 11:12Z epyc9 KW_FAIL run_item4.log KV-WIDE/kit_pv_v3_G2d lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL bind: bind of record not clean / unreadable (plan not fully bound) BIND errors 1
+- 2026-12-24 03:38 PST FLEET-FIX HOST TABLE 11:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 154 GB | 0 | 193 GB free | new folders ok |
+  | epyc7 | 225 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 226 GB | 2 (48 GB, oldest 0.0 h) | 234 GB free | new folders ok |
+  | epyc9 | 230 GB | 0 | 423 GB free | new folders ok |
+  | epyc10 | 68 GB | 2 (93 GB, oldest 0.8 h) | 157 GB free | new folders ok |
+  | epyc13 | 297 GB | 0 | 230 GB free | new folders ok |
+  | epyc14 | 192 GB | 1 (80 GB, oldest 0.0 h) | 592 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 87 GB free < floor 100 GB  |

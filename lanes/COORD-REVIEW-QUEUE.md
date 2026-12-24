@@ -99965,3 +99965,14 @@ intel3: ok
 - 2026-12-24 03:37 PST DIED [PIN-GAP] ot-run oth-ubuntu-1971980-1798112051 on civil-redfish: rc=1 after 222 s, ended 11:37:45, log /srv/opentallas-scratch2/claude/PIN-GAP/dumps2/cl89h_inst/job.log, cmd: --threads 1 --disk 1 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/PIN-GAP/dumps2/cl89h_inst --mem 24 -- docker run --rm --network no | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbTransform_apply'. | evidence=./job.log: odb::dbTransform::apply(odb::Point &) const ./job.log: odb::dbTransform::apply(odb::Point3D &) const ./job.log: odb::dbTransform::apply(odb::Rect &) const ./job.log: odb::dbTransform::apply(odb::Cuboid &) const ./job.log: odb::dbTransform::apply(odb::Polygon &) const ./job.log:
 - 2026-12-24 03:37 PST DIED [S81-OUTLINE-FIT] ot-run oth-ubuntu-3120984-1798110029 on loved-redfish: rc=1 after 2242 s, ended 11:37:44, log /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kvt2w/bindjob.out, cmd: --mem 64 --threads 8 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT -- bash /srv/opentallas-scratch2/clau | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./kvt2w/bind/bind.log: LANE_LANDING_LATENCY xtier__s_4S_C__bk_sel: latency table clock_landing; job log tail: ./kvt2w/bind/bind.log: LANE_LANDING_LATENCY x_E2_out: latency table clock_landing 4 != bound landing hardware cycles 3 ./kvt2w/bind/bind.log: LANE_LANDING_LATENCY attn__s_4S_C__svc_11: latency table clock_landing 3 != bound landing hardware
 - 2026-12-24 03:38 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-3806733-1798107037 on civil-redfish: rc=1 after 5255 s, ended 11:38:00, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand_run_rank25_CANDIDATE_DO_NOT_COUNT/run/submit.out, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand_run_rank25_CANDIDATE_DO_NOT_COUNT/run --mem 50 --threads | class=DESIGN-FAIL cause=ot-run: ADMIT die-class exempt from fall-rate hold (epyc10: free 198 GB, falling 101 GB/h)
+- 2026-12-24 03:38 PST FLEET-FIX HOST TABLE 11:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 154 GB | 0 | 193 GB free | new folders ok |
+  | epyc7 | 225 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 226 GB | 2 (48 GB, oldest 0.0 h) | 234 GB free | new folders ok |
+  | epyc9 | 230 GB | 0 | 423 GB free | new folders ok |
+  | epyc10 | 68 GB | 2 (93 GB, oldest 0.8 h) | 157 GB free | new folders ok |
+  | epyc13 | 297 GB | 0 | 230 GB free | new folders ok |
+  | epyc14 | 192 GB | 1 (80 GB, oldest 0.0 h) | 592 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 87 GB free < floor 100 GB  |
