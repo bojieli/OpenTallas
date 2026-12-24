@@ -100356,3 +100356,4 @@ intel3: ok
   - 12:38Z epyc10 KW_FAIL pw_t3_wide_slr.log CLOSURE-SVC-LO/lane1222 lane=CLOSURE-SVC-LO | 2026-12-24T12:02:35Z STOP kit failed: 2026-12-24T12:02:07Z STOP FAIL rc=1: KW_FAIL kit_rtl: ot-run: io pressur
   - 12:34Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3541858-18863 exit=137 oth-ubuntu-3528605-1798115414
   - 12:29Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-11ee6848  lane=CLOSURE-SVC-LO | (no error line in journal)
+- 2026-12-24 04:39 PST DIED [private] ot-run oth-ubuntu-3740611-1798115915 on tolerant-swine: rc=2 after 53 s, ended 04:39:24, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/c9/bind/bind.log, cmd: --plan-job bind --mem 150 --hosts intel2 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/c9/tree -- env OT_PLAN_GATE_PRE_REUSE=0  | class=DESIGN-FAIL cause=bind: REFUSED before the elab: FAIL PRE-INPUT-STOP 6 missing-input finding(s) above; the slow classes were not
