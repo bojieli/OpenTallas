@@ -123,3 +123,52 @@ def test_the_old_fields_keep_their_place(tmp_path):
     M.once(str(tmp_path / "o"), str(cg), str(led), now=1_800_000_000)
     f = next((tmp_path / "o").glob("mem-*.tsv")).read_text().rstrip("\n").split("\t")
     assert f[1:6] == ["oth-ubuntu-1-100", "die", "128", "1500", "2000"] and f[7] == "a5d.sh:x" and f[8] == "-"
+
+
+def run_stub(monkeypatch, rc=0, out="", calls=None, exc=None):
+    def run(cmd, **kw):
+        if calls is not None:
+            calls.append(cmd)
+        if exc:
+            raise exc
+        return type("R", (), {"returncode": rc, "stdout": out + "\n"})()
+    monkeypatch.setattr(M.subprocess, "run", run)
+
+
+@pytest.mark.parametrize("label,want", [("oth-ubuntu-1-2", "oth-ubuntu-1-2"), ("not-ours", ""), ("xoth-a", ""), ("oth-a b", ""), ("oth-a/b", ""), ("", ""), ("<no value>", "")])
+def test_label_validation(monkeypatch, label, want):
+    run_stub(monkeypatch, 0, label)
+    assert M.container_unit("11" * 32, 1000.0) == want
+
+
+def test_a_nonzero_docker_rc_is_not_attributed_even_with_a_valid_label(monkeypatch):
+    run_stub(monkeypatch, 1, "oth-ubuntu-1-2")
+    assert M.container_unit("22" * 32, 1000.0) == ""
+
+
+@pytest.mark.parametrize("exc", [M.subprocess.TimeoutExpired("docker", 3), OSError("x"), ValueError("y")])
+def test_lookup_exceptions_are_swallowed(monkeypatch, exc):
+    run_stub(monkeypatch, exc=exc)
+    assert M.container_unit("33" * 32, 1000.0) == ""
+
+
+def test_cache_window_exact(monkeypatch):
+    calls = []; run_stub(monkeypatch, 1, "", calls)
+    M.container_unit("44" * 32, 1000.0); M.container_unit("44" * 32, 1059.0); assert len(calls) == 1      # failed lookup: not retried inside 60 s
+    M.container_unit("44" * 32, 1061.0); assert len(calls) == 2                                          # retried after 60 s
+    calls.clear(); run_stub(monkeypatch, 0, "oth-a", calls)
+    M.container_unit("55" * 32, 1000.0); M.container_unit("55" * 32, 9e9); assert len(calls) == 1        # a hit is never asked again
+
+
+def test_only_64_hex_docker_scopes_count(tmp_path, monkeypatch):
+    dk = tmp_path / "dk"; ct_scope(dk, CID, 10); ct_scope(dk, "ab" * 31, 20); ct_scope(dk, "zz" * 32, 30); ct_scope(dk, "ab" * 32 + "c", 40)
+    fake_inspect(monkeypatch, {CID: "oth-u", "ab" * 31: "oth-u", "zz" * 32: "oth-u", "ab" * 32 + "c": "oth-u"})
+    assert M.container_mem_mb(str(dk), 1000.0) == {"oth-u": 10}
+
+
+def test_default_docker_cgroup_and_cli_flag(tmp_path, monkeypatch):
+    monkeypatch.undo()                                  # drop the autouse stub: the real default is under test
+    assert M.DOCKER_CGROUP == "/sys/fs/cgroup/system.slice"
+    seen = {}
+    monkeypatch.setattr(M, "once", lambda *a, **k: seen.update(k) or 0)
+    assert M.main(["--once", "--dir", str(tmp_path), "--docker-cgroup", "/x/y"]) == 0 and seen["docker_cgroup"] == "/x/y"
