@@ -1,0 +1,6 @@
+unit	clock_diffs	latency_diffs	uncertainty_diffs	io_diffs	io_final_ports	other_only_gen	other_only_final	verdict
+kv_cland_w32_ns_58467	0	0	0	70	76	5	4	DIFFERENT
+kv_cland_w292_ns_abd47	0	0	0	590	607	5	4	DIFFERENT
+kv_cland_w525_ns_4e51a	0	0	0	1056	1081	5	4	DIFFERENT
+kv_cland_w524_ns_52911	0	0	0	1054	1079	5	4	DIFFERENT
+kv_cland_w652_ns_2a350	0	0	0	1310	1339	5	4	DIFFERENT
