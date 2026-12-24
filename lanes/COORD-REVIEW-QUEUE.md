@@ -115299,3 +115299,6 @@ intel3: ok
 - 2026-12-23 19:02 PST RESULT-WATCH [RESULT-WATCH-1 -> TYPE-COLH9R1] type-colh9r1/g2 on epyc10: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:03 PST RESULT-WATCH [RESULT-WATCH-1 -> TYPE-S81-MISC] type-s81-t29/r16 on epyc7: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:03 PST RESULT-WATCH [RESULT-WATCH-1 -> TYPE-S81LEAF29] type-s81leaf29/formB10 on epyc10: process gone (no signoff.json/result.json) [no kit dir]
+- OPS-LANE 19:04 PST trend: epyc10 scratch2 537584 MB (floor 50 GB), epyc14 scratch2 323343 MB (floor 150 GB).
+- 2026-12-23 19:04 PST DIED [QC-REBUILD] ot-run oth-ubuntu-1170142-1798080835 on loved-redfish: rc=2 after 624 s, ended 03:04:12, log /srv/opentallas-scratch2/claude/QC-REBUILD/fe2k/bind3.log, cmd: --plan-job bind --mem 24 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/trees/rt_tools_launch/cc_fork3@477b07f781f5 -- env O | class=NO-PATTERN cause=bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas-scratch2/claude/QC-REBUILD/
+- 2026-12-23 19:04 PST RESULT-WATCH [RESULT-WATCH-1 -> TYPE-S81LEAF29] type-s81leaf29/t44f10 on epyc10: process gone (no signoff.json/result.json) [no kit dir]
