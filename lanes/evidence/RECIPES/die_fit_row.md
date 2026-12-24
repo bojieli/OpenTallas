@@ -12,3 +12,4 @@ Tool: tools/die_plan/die_fit_row.py (rt/current/tools, run with python3 -I). Dry
    The sha must be a counted db in the tally or a candidate in CANDIDATES-WAITING / the archive index. FITS/no-fit comes from the tool; no hand-written rows, no position fallback.
 5. Dry run on a scratch copy of DIE-FIT.tsv first (--file /dev/shm/...), then live with backup. A changed verdict on an existing row is a row replacement, only from a full dump with matching sha.
 Batch wrapper: /tmp/ca_b1.py [sha12...] (reads PIN-GAP dumps/TABLE-1224.tsv).
+- DEFAULT (COORD 12-24): QC rows use plan 62730cdf ports, sha d4fc07738b49 (copy: lanes/evidence/RECIPES/ports_QC_62730cdf.json.gz); not ports_QC_clkref (8d92873b). Rerun die_fit_row.py stale for all rows when DIE-QC2 delivers the corrected plan.

@@ -92,3 +92,7 @@ QC	cbf_q00__cl870de686	a0a3c821089e	True	no	11	0	16	evidence/SIGN-QC-QFD/drc_tru
 #	QC	slw_hc2__cl6bcaba89	dce8dc151fbf	True	yes
 #	QC	sle_fw_v1__cl9d029624	8fd6a4528ae9	False	no
 #	QC	slw_hc3__clccfc3e6b__pvcca9ff41	26c53368f0d1	True	yes
+#added-from-HEAD-DRC-FIX 12-24	cbn_q11__cl49ae4555	9d13c03e 4/0 of 6	proven=False
+#added-from-HEAD-DRC-FIX 12-24	cbn_q11__cl5cc92dfe	b353a1f9 6/0 of 8	proven=False
+#added-from-HEAD-DRC-FIX 12-24	cbn_q01__clab6e67f2	bedb9975 8/0 of 13	proven=False
+#added-from-HEAD-DRC-FIX 12-24	slw_hc2__cla3497502__cldc737267	a4b1f498 1/0	proven=False
