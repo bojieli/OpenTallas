@@ -118634,3 +118634,4 @@ intel3: ok
   sle_sc_v2 85583f4ccb19 | sc2h_eco = SIGN-QC-SLE (not mine) | hub | -
   sle_su_l0 cl086d85ba | QC-REBUILD ECO on intel3 (not mine) | intel3 | -
   Everything else of mine finished.
+- 2026-12-24 01:28 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=17.17 avg60=16.87; load 74.79
