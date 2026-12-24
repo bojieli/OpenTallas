@@ -4475,3 +4475,9 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 11:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:54Z: MemAvailable 204 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 12:01 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:01Z (read-only watch; owner lane in column; no restart by me):
+  - 19:56Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-91c6fd98  lane=QC-* | (no error line in journal)
+  - 19:49Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-776080-19361 exit=137 oth-ubuntu-775062-1798140014
+  - 19:52Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-874639 exit=137 oth-ubuntu-841697-1798140369
+  - 19:43Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3279456_pg_1049 exit=137 oth-ubuntu-2904525-1798140730
+  - 19:48Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1134617-0-check exit=137 oth-ubuntu-1133862-1798132121
