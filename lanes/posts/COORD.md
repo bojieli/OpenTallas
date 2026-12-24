@@ -10897,3 +10897,4 @@
 - 2026-12-24 02:07 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 47 GB, load 124.19 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-24 02:10 PST FLEET epyc8 disk 02:10 PST: 96% used, 357 GB free (posted on change only: bucket or >=15 GB step; last 377 GB)
 - 2026-12-24 02:12 PST FLEET-FIX local machine / free 40 GB, back above 40 GB
+- 2026-12-24 02:18 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 55 GB (< 60). Biggest writers (10 s): none above 1 MB/s
