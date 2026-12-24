@@ -4773,3 +4773,6 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 15:47 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 23:47Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  50 min | SIGN-KV2 | ..e/SIGN-KV2/golden1224/fresh/qkd_hr_core_peer/rb3 | asked epyc7 | declared 48 -> 43 (bind) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 136 - 48 headroom | admits now: epyc14,epyc10,intel3,epyc9
+  36 min | SIGN-QC-SLW | ..rv/opentallas-scratch2/claude/SIGN-QC-SLW/c08rb8 | asked epyc8 | declared 66 -> 43 (bind) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -3 - 48 headro | admits now: epyc14,epyc10,intel3,epyc9
