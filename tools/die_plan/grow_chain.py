@@ -14,14 +14,15 @@ Steps (each reads the previous step's plan from DIR; the first one that fails st
   5 fstart   fstart_depth_fix.py fix --types TYPE --asbuilt AB --tree T   (copy depth of landing_local_resets; needs --asbuilt unless --no-fstart)
   6 far      growth_tap_check.py far: sinks beyond 1.5 x the base maximum distance (never stops); append gets them with --far-list
   7 append   explicit_tap_append.py  (only tap_mode explicit: taps for the new area and for the far sinks)
-  8 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
+  8 names    relay_names_check.py: no relay instance name or q net used twice (the kit stops on it after the bind otherwise)
+  9 check    growth_tap_check.py check BASE PLAN TYPE: stops / warnings as COORD decided; OUT_PLAN is written ONLY when it passes
 Not done by the chain: tapremap (grid+explicit grids renumber; see tapremap.py), nor any G0 / bind.
 Every step is logged with the sha256 of its output to DIR/chain.log. --dry-run prints the commands and runs nothing."""
 import copy, hashlib, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOLERANCE_MSG = "no relay within the recorded site tolerance"
-STEPS = ("grow", "origin", "materialize", "anchors", "relays", "fstart", "far", "append", "check")
+STEPS = ("grow", "origin", "materialize", "anchors", "relays", "fstart", "far", "append", "names", "check")
 
 
 def sha(path):
@@ -153,6 +154,10 @@ class Chain:
                                                   *([f"--far-list={far}"] if self.a.get("dry_run") or os.path.exists(far) else [])))
         if rc: return f"explicit_tap_append.py exit {rc}"
         self.done("append", o)
+
+    def step_names(self, base_raw):
+        rc = self.sh("names", self.py("relay_names_check.py", self.cur, self.a["type"]))
+        if rc: return "relay_names_check: a relay name or net is used twice (see its line above)"
 
     def step_check(self, base_raw):
         rc = self.sh("check", self.py("growth_tap_check.py", "check", self.a["base"], self.cur, self.a["type"]))

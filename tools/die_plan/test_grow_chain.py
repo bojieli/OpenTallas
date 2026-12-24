@@ -14,7 +14,7 @@ class Fake:
         if script == 'growth_tap_check.py' and 'far' in cmd: open(next(x[6:] for x in cmd if x.startswith('--out=')), 'w').write('{"sinks": []}')
         self.calls.append(script); rc = self.fail.get(script, 0) or self.fail.get(len(self.calls) - 1, 0)
         js = [c for c in cmd if c.endswith(".json") and not c.startswith("--")]
-        if rc == 0 and script != "growth_tap_check.py":
+        if rc == 0 and script not in ("growth_tap_check.py", "relay_names_check.py"):
             src, out = (js[0], js[1]) if script == "fstart_depth_fix.py" else (js[-2], js[-1])
             shutil.copyfile(src, out)
         return type("R", (), dict(returncode=rc, stdout=self.say.get(len(self.calls) - 1, "") if rc else "", stderr=""))()
@@ -38,7 +38,7 @@ class ChainTest(unittest.TestCase):
 
     def test_order_and_out_written_on_success(self):
         f = Fake(); self.assertEqual(self.run_chain(f), 0)
-        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "growth_tap_check.py"])
+        self.assertEqual(f.calls, ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "relay_names_check.py", "growth_tap_check.py"])
         self.assertTrue(os.path.exists(self.out)); self.assertIn("grow", open(os.path.join(self.d, "w", "chain.log")).read())
 
     def test_anchor_out_of_tolerance_falls_back_to_reanchor_grown_and_says_the_cross_block_is_unchecked(self):
@@ -59,7 +59,7 @@ class ChainTest(unittest.TestCase):
         self.assertTrue(any(x.startswith('--far-list=') and x.endswith('far_sinks.json') for x in app))
 
     def test_each_failing_step_stops_the_chain_and_writes_no_out(self):
-        order = ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "growth_tap_check.py"]
+        order = ["grow.py", "reset_anchor.py", "fstart_depth_fix.py", "growth_tap_check.py", "explicit_tap_append.py", "relay_names_check.py", "growth_tap_check.py"]
         for i, s in enumerate(order):
             if os.path.exists(self.out): os.remove(self.out)
             f = Fake({i: 1}); self.assertEqual(self.run_chain(f), 1, s)
@@ -80,6 +80,10 @@ class ChainTest(unittest.TestCase):
         f = F2(); self.assertEqual(self.run_chain(f), 0)
         self.assertEqual(f.calls[:3], ["grow.py", "tap_materialize.py", "reset_anchor.py"]); self.assertIn("explicit_tap_append.py", f.calls)
         f = Fake({"tap_materialize.py": 1}); self.assertEqual(self.run_chain(f), 1); self.assertEqual(f.calls, ["grow.py", "tap_materialize.py"])
+
+    def test_duplicate_relay_name_stops_the_chain_before_the_tap_check(self):
+        f = Fake({"relay_names_check.py": 1}); self.assertEqual(self.run_chain(f), 1)
+        self.assertEqual(f.calls[-1], "relay_names_check.py"); self.assertFalse(os.path.exists(self.out))
 
     def test_explicit_type_is_not_materialized(self):
         f = Fake(); self.run_chain(f); self.assertNotIn("tap_materialize.py", f.calls)
