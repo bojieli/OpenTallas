@@ -114279,3 +114279,34 @@ intel3: ok
   62 min | QC-KRUN | ..tallas-scratch2/claude/QC-KRUN/mdrc_m_f41b0d20be | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 185 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   37 min | CLOSURE-SVC-LO | ..ane1222/arm_kt1_n/kit/gen/svc_lo_dsdv_svc_rs__t1 | asked epyc14 | declared 128 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 124 - 48 headroom -  | admits now: epyc8,intel3,epyc9
 - 2026-12-23 16:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12687 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
+- 2026-12-23 16:50 PST FLEET-FIX ALARM epyc13 scratch2 free 57.9 GB (<= 58 GB, hard line 50). Top writers over 20 s:
+  scratch2 free 57.91 -> 57.91 GB over 20 s
+  sum write_bytes MB/s 0.0 ; sum wchar MB/s 0.6
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 808747 [S] cwd=/home/ubuntu :: python3 /usr/local/bin/ot-heavy-reconcile 
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 3822308 [S] cwd=/home/ubuntu :: python3 /home/ubuntu/ot_mem_rec.py 
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 612300 [S] cwd=/srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/phy_bridge__8_12 :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-612060-1798053134 bash /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/run_kit_trial.sh /srv/opentallas-scrat
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 2484296 [S] cwd=/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-2484007-1798022968 bash /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen/run_kit.sh /srv/opentallas-sc
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 3826894 [S] cwd=/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-3825801-1798026786 bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 575222 [S] cwd=/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/svc_lo_dsdv_svc_rs__t2 :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-574235-1798062771 bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/run_ki
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 73728 [S] cwd=/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB7/kit/gen/svc_lo_dsdv_svc_rs__t7 :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-73649-1798070945 bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB7/kit/gen/run_kit
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 3507586 [S] cwd=/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_t6rsa :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-3506708-1798060080 bash -c docker run --rm --memory=64g -e HUID=1000 -e HGID=1000 --name m11hi-nr34-t6rsa13c -e
+  0.0 MB/s disk(write_bytes)     0.0 MB/s wchar pid 3717025 [S] cwd=/srv/opentallas-scratch2/claude/S81-INT-R3/formG/rt_tools_launch :: /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit oth-ubuntu-3716636-1797928276 sleep 172800 
+  0.0 MB/s disk(wr
+  Running ot-heavy jobs (pid, elapsed, command; progress is the owner's to say):
+  73649       41:30 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB7/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  73728       41:29 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB7/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  574235    02:57:44 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  575222    02:57:42 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-
+  612060    05:38:21 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/run_kit_trial.sh /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9 phy_bridge__8_12 rou
+  612300    05:38:20 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9/run_kit_trial.sh /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k9 phy_bridge__8_12 rou
+  2484007    14:01:07 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen/run_kit.sh /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen/svc_hi_dsd
+  2484296    14:01:06 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen/run_kit.sh /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t1r/gen/svc_hi_dsd
+  3506708    03:42:35 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c docker run --rm --memory=64g -e HUID=1000 -e HGID=1000 --name m11hi-nr34-t6rsa13c -e OT_S1=1 -e OT_KIT_IR=defer -e OT_LAYOUT_RENDER=0 
+  3507586    03:42:33 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash -c docker run --rm --memory=64g -e HUID=1000 -e HGID=1000 --name m11hi-nr34-t6rsa13c -e OT_S1=1 -e OT_KIT_IR=defer -e OT_LAYOUT_RENDER=0 
+  3564671  1-19:25:31 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit sleep 172800
+  3565222  1-19:25:30 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit sleep 172800
+  3716636  1-16:19:19 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit sleep 172800
+  3717025  1-16:19:17 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit sleep 172800
+  3825801    12:57:29 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
+  3826894    12:57:27 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
+  Nothing ended; waiting for your answer.
