@@ -114465,3 +114465,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 17:29 DIE-QC epyc14 scratch2 free 519 GB, falling 27 GB/h, floor ETA 18 h; exported 2004 tiles, region.odb deleted 1164
