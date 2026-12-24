@@ -4088,6 +4088,18 @@ def relay_copies(P, tn):
     return rows
 
 
+def relay_copy_notice(T):
+    """LOUD notice for reset.relay_copies: the copy nets <q>_k<i> are declared and kept but NOTHING in this tree wires a sink to them (the
+    post-place sink split is a separate step).  One RTL comment per named relay plus the same text on stderr, so a forgotten split is not silent.
+    -> [] without the key."""
+    msgs = [f"NOTICE reset.relay_copies {T.get('type')}/{nm}: {k - 1} copy net(s) {nm}_k1..{nm}_k{k - 1} declared and kept, NOT wired to any sink: "
+            f"the post-place sink split must follow (a copy with no sink is a dead flop)"
+            for nm, k in sorted((T.get("relay_copies") or {}).items())]
+    for m in msgs:
+        print(m, file=sys.stderr)
+    return msgs
+
+
 def relay_copy_rows(T, r):
     """the K-1 copy rows of relay row r (same cell inputs, name <name>_k<i>, q <q>_k<i>); [] when r is not named."""
     k = (T.get("relay_copies") or {}).get(r["name"])
@@ -4233,6 +4245,7 @@ def rtl_lines(T, ind="    ", src="arst_n", start_src="start_i", lock_src=LOCK_SR
     oq = out_relays(T)
     lkd = {r["name"]: lockup_latch_names(r["name"]) for r in lockup_hops(T)}
     check_relay_copies(T, {r['name'] for r in physical_reset_relays(T)})
+    out.extend(f"{ind}// {m}" for m in relay_copy_notice(T))
     for r in physical_reset_relays(T):
         if not r["q"].startswith("rst_n_t"):
             out.append(f"{ind}wire {r['q']};")
@@ -4314,6 +4327,7 @@ def _rtl_lines_start(T, ind, src, start_src, lock_src=LOCK_SRC):
                                              if v != T["start_role"]) if any(v != T["start_role"] for v in
                                                                               T["tap_roles"].values()) else ""))
     check_relay_copies(T, {r['name'] for r in physical_reset_relays(T)})
+    out.extend(f"{ind}// {m}" for m in relay_copy_notice(T))
     declared = {f"rst_n_t{i}" for i in taps} | {"rst_root_n", "run_root"}
     for r in physical_reset_relays(T):
         if r["q"] not in declared:
