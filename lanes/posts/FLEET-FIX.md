@@ -3335,3 +3335,4 @@
   15 min | SIGN-QC-SLE | ..ntallas-scratch2/claude/SIGN-QC-SLE/stm_v3_eco20 | asked epyc8 | declared 60 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 39 - 48 headro | admits now: epyc14,intel3
   15 min | SIGN-QC-SLE | ..allas-scratch2/claude/SIGN-QC-SLE/pvt_pvcf529cc9 | asked epyc7 | declared 39 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 40 - 48 headroom  | admits now: epyc14,intel3
   15 min | SEAM-REVIEW | ../srv/opentallas-scratch2/claude/SEAM-REVIEW | asked epyc7 | declared 42 -> 41 (drc passes) | gate@epyc7 ot-heavy: BLOCKED 10 min on loved-redfish by memory: SIMPLE_PEAK: MemAvailable 45 - 48 hea | admits now: epyc14,intel3
+- 2026-12-24 00:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (52 GB) at 2026-12-24T08:10:01Z.
