@@ -4741,3 +4741,14 @@
   - 23:12Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3251793-8457 exit=137 oth-ubuntu-3249853-1798150301
   - 23:08Z intel2 marker NEXT_ITERATION.json KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | }
   - 23:09Z intel2 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+- 2026-12-24 15:26 PST FLEET-FIX HOST TABLE 23:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 70 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 28 GB | 2 (56 GB, oldest 0.1 h) | 473 GB free | new folders ok |
+  | epyc8 | 68 GB | 1 (66 GB, oldest 0.1 h) | 264 GB free | new folders ok |
+  | epyc9 | 125 GB | 3 (128 GB, oldest 0.1 h) | 215 GB free | new folders ok |
+  | epyc10 | 116 GB | 2 (154 GB, oldest 0.1 h) | 456 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 268 GB free | new folders ok |
+  | epyc14 | 75 GB | 0 | 302 GB free | new folders ok |
+  | intel3 | 146 GB | 1 (40 GB, oldest 0.0 h) | 111 GB free | new job folders REFUSED (DRAINING) |
