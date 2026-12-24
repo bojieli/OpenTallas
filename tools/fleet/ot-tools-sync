@@ -2843,7 +2843,8 @@ def _hold_until(txt):
 
 
 def hold_lines(path=None, now=None):
-    """-> [(sha, until_text, reason, set_by)] of the UNEXPIRED, well-formed lines; missing file = []; a malformed line is ignored with one log line"""
+    """-> [(sha, until_text, reason, set_by)] of the UNEXPIRED, well-formed lines; missing file = [].  An unreadable / undecodable / truncated file or ANY malformed non-comment line
+    -> one synthetic hold on everything (set_by HOLD_ERR_BY) whose reason names the file and the problem"""
     f = Path(path) if path is not None else hold_file()
     now = time.time() if now is None else now
     try:
@@ -2864,8 +2865,7 @@ def hold_lines(path=None, now=None):
                 raise ValueError("need sha (12 hex or *), until, reason, set_by")
             end = _hold_until(c[1])
         except ValueError as e:
-            log(f"hold: ignored malformed line {f}:{n}: {e}")
-            continue
+            return [("*", "unreadable", f"HOLD-FILE MALFORMED LINE {n} in {f}: {line.strip()[:120]}"[:300], HOLD_ERR_BY)]   # a typo must not vanish: fails CLOSED
         if end > now:
             out.append((c[0], c[1], c[2], c[3]))
     return out
@@ -2940,6 +2940,11 @@ def hold_cli(args, out=print, who=None):
             return 1
         raw = ""
     keep = raw.splitlines()
+    if sub in ("add", "rm"):
+        bad = [h for h in hold_lines() if h[3] == HOLD_ERR_BY and h[1] == "unreadable"]
+        if bad:
+            out(f"hold {sub}: not rewriting {f}: {bad[0][2]}; fix or delete that line by hand first")
+            return 1
     if sub == "list":
         out(f"hold file: {f}")
         for h in hold_lines():

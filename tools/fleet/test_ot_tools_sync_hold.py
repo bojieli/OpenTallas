@@ -77,10 +77,44 @@ class Hold(unittest.TestCase):
         self.hold(self.line("*"))
         self.assertTrue(self.match(self.c[0]) and self.match(self.c[2]))
 
-    def test_malformed_ignored_with_one_log_line(self):
-        self.hold("garbage", self.line("zz", FUT), self.line(self.c[1][:12], "tomorrow"), "# c", "", self.line(self.c[1][:12]))
-        self.assertTrue(self.match(self.c[1]))
-        self.assertEqual(len([l for l in self.logs if "malformed" in l]), 3)
+    def test_malformed_line_blocks_everything_comments_blank_ignored(self):
+        self.hold("# comment", "", "   ", self.line(self.c[1][:12], PAST))
+        self.assertFalse(self.match(self.c[0]))                       # comments / blanks / an expired valid line: no hold
+        for bad in ("garbage", self.line("zz", FUT), self.line(self.c[1][:12], "tomorrow"), self.c[1][:12] + "\t" + FUT):
+            with self.subTest(bad):
+                self.hold(self.line(self.c[1][:12]), bad)             # typo line next to a valid one
+                h = self.match(self.c[0])
+                self.assertTrue(h and "HOLD-FILE MALFORMED LINE 2 in " in h[2] and bad.strip() in h[2], h)
+
+    def test_malformed_line_follow_and_merge_hook_no_promotion(self):
+        for via in ("follow", "hook"):
+            with self.subTest(via):
+                self.logs.clear()
+                (self.m.RT / ".rt-hold-logged.json").unlink(missing_ok=True)
+                self.hold(self.line(self.c[1][:12], PAST), "typo line")
+                if via == "follow":
+                    got = self.follow_locked_nofile(self.c[0], self.c[2])
+                else:
+                    got = self.hook(self.c[2], self.c[0])
+                self.assertEqual(got, (0, []))
+                self.assertTrue(any(l.startswith("follow: HOLD-FILE MALFORMED LINE 2 in ") and l.endswith("typo line; no promotion; rt/current stays " + self.c[0][:12])
+                                    for l in self.logs), self.logs)
+
+    def test_malformed_line_explicit_sync_bypasses_and_cli_refuses(self):
+        m = self.m
+        self.hold("typo line")
+        calls = []
+        m.sync_guarded = lambda *a, **k: calls.append(a) or 0
+        m.current = lambda: ""
+        with mock.patch("sys.argv", ["x", "sync", "--sha", self.c[1], "--no-hosts"]):
+            self.assertEqual(m._main(), 0)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(any("WARNING" in l for l in self.logs))
+        out = []
+        for argv in (["add", self.c[1][:12], FUT, "x"], ["rm", self.c[1][:12]]):
+            self.assertEqual(m.hold_cli(argv, out.append), 1)
+        self.assertEqual((m.RT / "rt-hold").read_text(), "typo line\n")
+        self.assertTrue(any("fix or delete that line by hand" in o for o in out))
 
     def test_missing_file_no_hold(self):
         self.assertFalse(self.match(self.c[1]))
