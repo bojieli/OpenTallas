@@ -1253,3 +1253,7 @@
   < M-T7b chain=4 stage=place 2026-12 grt=11 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=12 fails=0
+- 2026-12-23 17:18 PST WAITER w8 EVENT 01:18:42Z
+  CHANGE:
+  7d6
+  < M-T5s chain=4 stage=place 2026-12 grt=0 fails=0
