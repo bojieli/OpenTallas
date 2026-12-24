@@ -1,0 +1,362 @@
+die	unit	record12	core_master	corner	consumed_lib_sha12	binding_in_record	matches_counted_core	detail	status_1224
+HEAD	hd_ctl	787a60c16d8b	ot_sram_1r1w_64x512_m1_r2c2	ff	b15626b72d40	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_ctl	787a60c16d8b	ot_sram_1r1w_64x512_m1_r2c2	tt	bcd68206a860	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_ctl_e	3d80ec4b7ac4	(no child masters)				n/a		
+HEAD	hd_ctl_n	8d2cb5297815	(no child masters)				n/a		
+HEAD	hd_host_e	949fb7abdd96	(no child masters)				n/a		
+HEAD	hd_host_n	bac76b8b7c35	(no record file)				unknown	record not in signed-store	
+HEAD	hd_host_w	9f68213331c5	ot_sram_1r1w2c_256x64_m1	ff	8c99c107d228	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_host_w	9f68213331c5	ot_sram_1r1w2c_256x64_m1	tt	fb26470c4a3e	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_host_w	9f68213331c5	ot_sram_1r1w2c_32x64_m1	ff	a2fc1ab2421e	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_host_w	9f68213331c5	ot_sram_1r1w2c_32x64_m1	tt	fd9dfbb0ab51	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_mesh	85a56bbd0a0d	ot_sram_1r1w2c_256x64_m1	ff	8c99c107d228	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_mesh	85a56bbd0a0d	ot_sram_1r1w2c_256x64_m1	tt	fb26470c4a3e	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_mesh	85a56bbd0a0d	ot_sram_1r1w2c_32x64_m1	ff	a2fc1ab2421e	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_mesh	85a56bbd0a0d	ot_sram_1r1w2c_32x64_m1	tt	fd9dfbb0ab51	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_mesh_e	2a90da9d759b	(no child masters)				n/a		
+HEAD	hd_serdes	21e7976d0978	ot_s81_kp4_dchn	ff	8bc587a4f5b9	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_serdes	21e7976d0978	ot_s81_kp4_dchn	tt	e240e3b28304	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_serdes	21e7976d0978	ot_sram_1r1w2c_64x546_m1	ff	3267f513a584	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_serdes	21e7976d0978	ot_sram_1r1w2c_64x546_m1	tt	0e6668f4417a	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_serdes	21e7976d0978	ot_sram_1r1w_32x546_m1	ff	3d94fe5a3c38	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_serdes	21e7976d0978	ot_sram_1r1w_32x546_m1	tt	6fd25b08829e	unbound	unknown	unknown (record says: miss)	
+HEAD	hd_spn	cf6d3b63a6a6	(no child masters)				n/a		
+HEAD	hd_spn_end	14ff36568e4b	(no child masters)				n/a		
+HEAD	hd_spn_eshim_rx	ad9b8d26bcdd	(no child masters)				n/a		
+HEAD	hd_spn_eshim_tx	30e8ca3b116b	(no child masters)				n/a		
+HEAD	hd_spn_wshim_rx	d63822689b24	(no child masters)				n/a		
+HEAD	hd_spn_wshim_tx	eb868f24a7b7	(no child masters)				n/a		
+HEAD	hd_st_k5	453211a09479	(no child masters)				n/a		
+HEAD	hd_st_m	46bd8815b9a7	(no child masters)				n/a		
+HEAD	hd_st_n3_transit	52aba0e8cf78	(no child masters)				n/a		
+HEAD	hd_st_n3_turn	9c5c4887f4b5	(no child masters)				n/a		
+HEAD	hd_st_n4	d7513fa999da	(no child masters)				n/a		
+HEAD	hd_st_str	7f9e7b37d7dc	(no child masters)				n/a		
+HEAD	hd_st_turn	d53e327c3a21	(no child masters)				n/a		
+HEAD	hd_turn_a	aed851dbf72f	(no child masters)				n/a		
+HEAD	hd_turn_b	4db00fff9140	(no child masters)				n/a		
+HEAD	ot_s81_kp4_dchn	57ac16f755ec	(no child masters)				n/a		
+HEAD	ot_s81hd_elemA_cv	6f038f9f2601	(no child masters)				n/a		
+HEAD	ot_s81hd_elemB_cv	e574117b8751	(no child masters)				n/a		
+HEAD	ot_s81hd_he_epc	25b50e5049c3	ot_sram_1r1w2c_256x64_m1	ff	8c99c107d228	unbound	unknown	unknown (record says: miss)	
+HEAD	ot_s81hd_he_epc	25b50e5049c3	ot_sram_1r1w2c_256x64_m1	tt	fb26470c4a3e	unbound	unknown	unknown (record says: miss)	
+HEAD	ot_s81hd_lep_pair	68e0bd3c34b6	(no child masters)				n/a		
+QC	cbf_q00__cl1b5a6458	c07e876b0b2c	qfd_tile_nk_a0c	ff	8a664b8d5b5a	bound	yes	yes (bound by child record/db)	
+QC	cbf_q00__cl1b5a6458	c07e876b0b2c	qfd_tile_nk_a0c	tt	d151a5de4f6e	bound	yes	yes (bound by child record/db)	
+QC	cbf_q01	cc12f37ec389	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbf_q01	cc12f37ec389	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbf_q11	00b6a892e1a9	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbf_q11	00b6a892e1a9	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q00__cld7bf7197	d7ab07039b1f	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q00__cld7bf7197	d7ab07039b1f	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q01__cld9ff4c40	b1fdbe0d066b	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q01__cld9ff4c40	b1fdbe0d066b	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q01__cldd6ea846	32384c818cc6	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbn_q01__cldd6ea846	32384c818cc6	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbx_q10__cl89936551_h	a905e21cab85	qfd_tile_nk_a0c	ff	5c67353c5afd	unbound	unknown	unknown (record says: miss)	
+QC	cbx_q10__cl89936551_h	a905e21cab85	qfd_tile_nk_a0c	tt	fd32d49a8c88	unbound	unknown	unknown (record says: miss)	
+QC	cbx_q10__cl89936551_h	a905e21cab85	qfd_tile_nl_a0c	ff	61f286a71420	unbound	unknown	unknown (record says: miss)	
+QC	cbx_q10__cl89936551_h	a905e21cab85	qfd_tile_nl_a0c	tt	5177024ecff6	unbound	unknown	unknown (record says: miss)	
+QC	coll_ft__cl78c7b300	477ac1a439f3	(no child masters)				n/a		
+QC	coll_ft__cla4a25d77	214dcb2a239e	(no child masters)				n/a		
+QC	coll_ftm	0f1d5b026323	(no child masters)				n/a		
+QC	coll_ftn	1fd2c9326b65	(no child masters)				n/a		
+QC	coll_n	312ae84ad1cb	(no child masters)				n/a		
+QC	coll_s	25c5a5e933aa	(no child masters)				n/a		
+QC	native59	76f84a8df215	ot_sram_1r1w_32x512_m1	ff	c02e3852c2cd	unbound	unknown	unknown (record says: miss)	
+QC	native59	76f84a8df215	ot_sram_1r1w_32x512_m1	tt	301a96e90885	unbound	unknown	unknown (record says: miss)	
+QC	ot_coll_fold_slice	2e2469166b50	(no child masters)				n/a		
+QC	qc_cland_w515_n_d8_local32_codex	6dac8931206a	(no record file)				unknown	record not in signed-store	
+QC	qc_cland_w515_n_d8_nb_codex	0575e2612707	(no child masters)				n/a		
+QC	qc_cland_w515_n_d8_rsf_codex	c0ffb5d30fbb	(no child masters)				n/a		
+QC	qc_cland_w517_s_d4_bci00_codex	4d26e9ad57a3	(no child masters)				n/a		
+QC	qc_cland_w517_s_d4_bci10_codex	ade573b51f0d	(no child masters)				n/a		
+QC	qfd_dv_s5_ctl_repair4_leaf	84b5b09f0593	(no child masters)				n/a		
+QC	qfd_dv_s5_red2_leaf	01ff48b6ef0f	(no child masters)				n/a		
+QC	qfd_dv_s5_sc2_leaf	5a101fddc5a8	(no child masters)				n/a		
+QC	qfd_dv_s5_sc2_leaf_dn0	33a779fd4281	(no child masters)				n/a		
+QC	qfd_dv_s5_sc2_leaf_up0	1844d6d629ea	(no child masters)				n/a		
+QC	qfd_dv_s5_su8_rst3	429b350f9cd2	(no child masters)				n/a		
+QC	qfd_dv_s8_crh_rp1	b3ceccd8febb	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	ff	4ec5c91bf23f	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_crh_rp1	b3ceccd8febb	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	tt	a243dd3e030b	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	60f023663eb2	ot_sram_1r1w_32x64_m1	ff	ebe2aed58691	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	60f023663eb2	ot_sram_1r1w_32x64_m1	tt	89e8a678c954	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	5cd3adcf0e6f	ot_sram_1r1w_32x64_m1	ff	ebe2aed58691	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	5cd3adcf0e6f	ot_sram_1r1w_32x64_m1	tt	89e8a678c954	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ee73e5d1171c	ot_sram_1r1w_32x64_m1	ff	ebe2aed58691	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ee73e5d1171c	ot_sram_1r1w_32x64_m1	tt	89e8a678c954	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	4ab3d2e7db85	ot_sram_1r1w_32x64_m1	ff	ebe2aed58691	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	4ab3d2e7db85	ot_sram_1r1w_32x64_m1	tt	89e8a678c954	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8_tap_bounded	cf4fd54c324d	(no child masters)				n/a		
+QC	qfd_dv_s8x_btab	777e9161f55a	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8x_btab	777e9161f55a	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	
+QC	qfd_dv_s8x_prog	1756e1285b37	(no child masters)				n/a		
+QC	qfd_dv_s8x_vmr	dfecc3725a27	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l0	4dc9cb3e2bca	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l1	9ebdfb0cb497	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l2	37aae89dc162	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l3	54c607cfa39a	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l4	17914ea37794	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l5	fb7286d5c2ce	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l6	aff65014b60a	(no child masters)				n/a		
+QC	qfd_qc_su_lane_w_l7	a3eb8bd08900	(no child masters)				n/a		
+QC	sle_cland_w120_s_s3	2678a57dbf36	(no child masters)				n/a		
+QC	sle_cland_w2104_s_s34	b9d114112a5d	(no record file)				unknown	record not in signed-store	
+QC	sle_cland_w257_e_s6	0ed09cc70ba7	(no child masters)				n/a		
+QC	sle_cland_w269_w_s6	1d4c7bac2f73	(no child masters)				n/a		
+QC	sle_cland_w2_e_200	46f5f5959c88	(no child masters)				n/a		
+QC	sle_cland_w457_e_s9	c2ee9e194962	(no record file)				unknown	record not in signed-store	
+QC	sle_cland_w457_s_s9	de5194336d91	(no child masters)				n/a		
+QC	sle_cland_w515_n	2989ea074602	(no child masters)				n/a		
+QC	sle_cland_w515_n_300	12433d50081a	(no child masters)				n/a		
+QC	sle_cland_w515_n_301	b77580d1351d	(no child masters)				n/a		
+QC	sle_cland_w515_s_200	8f7fc14cb962	(no child masters)				n/a		
+QC	sle_cland_w515_s_201	4a07d37b1c94	(no child masters)				n/a		
+QC	sle_cland_w517_n_200	60354bedf8da	(no child masters)				n/a		
+QC	sle_cland_w517_n_s10	bc6130f064dd	(no child masters)				n/a		
+QC	sle_cland_w517_n_s10_1	77ba33adcf1c	(no child masters)				n/a		
+QC	sle_cland_w517_n_s10_2	0bd2451dac44	(no record file)				unknown	record not in signed-store	
+QC	sle_cland_w517_s_300	148a9865806f	(no child masters)				n/a		
+QC	sle_cland_w517_s_301	6887937d89db	(no child masters)				n/a		
+QC	sle_cland_w537_e_s10	5c44da5ff64a	(no child masters)				n/a		
+QC	sle_cland_w537_s_s10	815551f90c43	(no record file)				unknown	record not in signed-store	
+QC	sle_cland_w537_w_s10	830c97b2a7ef	(no record file)				unknown	record not in signed-store	
+QC	sle_cland_w653_w_s12	b16c486d98f3	(no child masters)				n/a		
+QC	sle_cland_w765_e_200	c1be12d00c8c	(no child masters)				n/a		
+QC	sle_cland_w767_e_200	0b8cb56d95bc	(no child masters)				n/a		
+QC	sle_cland_w94_s_s3	d6852fd77f5e	(no child masters)				n/a		
+QC	sle_fe_v3	ca8c2af01ce1	(no child masters)				n/a		
+QC	sle_fw_v1__clf58b4dfb	2b0f3d7d522a	(no child masters)				n/a		
+QC	sle_fw_v2__cl69f5e854	740a1361f00d	(no child masters)				n/a		
+QC	sle_hc0__cl05696ed1	03c5d604402b	(no child masters)				n/a		
+QC	sle_hc0__cl929603c0__cl38badc56	825e4105f9d2	(no child masters)				n/a		
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	6482948e9250	(no child masters)				n/a		
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	2f9273bc5c71	(no child masters)				n/a		
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	32da6c3b9dec	(no child masters)				n/a		
+QC	sle_hc1__cl22c1ff36__pve230954c	369a9d37a733	(no child masters)				n/a		
+QC	sle_hc1__cl22c1ff36__pve289215f	20ad6bea47ef	(no child masters)				n/a		
+QC	sle_hc1__cl7d360508__pv77c16c8a	5cc121ea8175	(no child masters)				n/a		
+QC	sle_hc1__cl7d360508__pv97423966	08b742ca653f	(no child masters)				n/a		
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	075969e2b8e1	(no child masters)				n/a		
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	b1ae8764a1f8	(no child masters)				n/a		
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	5110ab0102f7	(no child masters)				n/a		
+QC	sle_hc2__clcc5e3e61	c33decc6573e	(no child masters)				n/a		
+QC	sle_sc_v1__cl115da35f	b2aa7858e3a7	(no child masters)				n/a		
+QC	sle_sc_v1__cl7479a5ec	2d14307d5c61	qfd_dv_s5_sc2_leaf	ff	a1522137be93	unbound	unknown	unknown (record says: miss)	
+QC	sle_sc_v1__cl7479a5ec	2d14307d5c61	qfd_dv_s5_sc2_leaf	tt	274dfad26446	unbound	unknown	unknown (record says: miss)	
+QC	sle_sc_v3	b952acb797ae	qfd_dv_s5_sc2_leaf_dn0	ff	705110549f95	unbound	unknown	unknown (record says: miss)	
+QC	sle_sc_v3	b952acb797ae	qfd_dv_s5_sc2_leaf_dn0	tt	b895d5e98f46	unbound	unknown	unknown (record says: miss)	
+QC	sle_st_a_v1__cl67389ecd	670423244624	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	ff	fc05a1cee23e	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	tt	d0098b57af88	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w259_s_s6	ff	c00b8d6353f5	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w259_s_s6	tt	e203f97c0f1a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w515_s_s10	ff	d68d59e56936	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w515_s_s10	tt	6edffdfee92c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w515_s_s10_1	ff	dcd1307ba47a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w515_s_s10_1	tt	3a69138b7561	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w537_s_s10	ff	961049d70b41	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w537_s_s10	tt	f1f508f23420	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl67389ecd	670423244624	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ff	52abd3572b34	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	tt	c0dbfefeb662	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	ff	01d597419861	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	ff	dd87320c3fe6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	tt	be90c48fda10	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	ff	07c1236ca700	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	tt	69456f8a4b50	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	ff	016d2c4d3508	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	tt	9bf7a27bfa51	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	ff	74606db42948	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	tt	e63f9c503dd2	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ff	b54a2f4740e8	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	tt	4f42c7fbac13	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w259_s_s6	ff	c00b8d6353f5	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w259_s_s6	tt	e203f97c0f1a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w515_s_s10	ff	d68d59e56936	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w515_s_s10	tt	6edffdfee92c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w515_s_s10_1	ff	dcd1307ba47a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w515_s_s10_1	tt	3a69138b7561	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w537_s_s10	ff	961049d70b41	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w537_s_s10	tt	f1f508f23420	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w515_s_s10_2	ff	7b1548f3e405	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w515_s_s10_2	tt	cb57b5201b54	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w515_s_s10_3	ff	ab982219fd91	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w515_s_s10_3	tt	6cab4a6c61e4	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w537_s_s10_1	ff	0769aea7f08a	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w537_s_s10_1	tt	61c10e403af2	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_region_nb0_h18_n7_s8_bt3	ff	6219192dc666	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	sta_region_nb0_h18_n7_s8_bt3	tt	daf7a04ba470	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w515_s_s10_2	ff	7b1548f3e405	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w515_s_s10_2	tt	cb57b5201b54	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w515_s_s10_3	ff	ab982219fd91	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w515_s_s10_3	tt	6cab4a6c61e4	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w537_s_s10_1	ff	0769aea7f08a	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w537_s_s10_1	tt	61c10e403af2	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_region_nb0_h17_n7_s8_bt3	ff	beef5bdde273	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	sta_region_nb0_h17_n7_s8_bt3	tt	d81fa7b6e19d	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sle_st_b_v1__pv0e7b1dcc	24752ff0c6a1	(no child masters)				n/a		
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	7c18e9c4cd1c	(no child masters)				n/a		
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	27844adbbfca	(no child masters)				n/a		
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	39272b000b52	(no child masters)				n/a		
+QC	sle_st_b_v2__clfde1249e	763660a78f3e	(no child masters)				n/a		
+QC	sle_stm_v1__cl27746664	bb58bc8f462d	ot_rom_4096x266_m8	ff	b8cd5098208b	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v1__cl27746664	bb58bc8f462d	ot_rom_4096x266_m8	tt	f8427fe04089	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v1__clbe630b9c	2190f022aeb6	ot_rom_4096x266_m8	ff	b8cd5098208b	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v1__clbe630b9c	2190f022aeb6	ot_rom_4096x266_m8	tt	f8427fe04089	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v2__cl55be2264	86c7fbf0f700	ot_rom_4096x266_m8	ff	b8cd5098208b	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v2__cl55be2264	86c7fbf0f700	ot_rom_4096x266_m8	tt	f8427fe04089	unbound	unknown	unknown (record says: miss)	
+QC	sle_stm_v2__cl7b3062fa	8987c6743584	(no child masters)				n/a		
+QC	sle_stm_v3	829b145d5c1e	(no child masters)				n/a		
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	ff	9c18460d9229	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	tt	b2afdafea269	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	ff	93dc8ce54ab4	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	tt	3f403b3584ca	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	ff	10f8d4e5df53	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	tt	26ecd9d9b590	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	ff	70e93e7d9f94	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	tt	72077e9cba4e	bound	yes	yes (bound by child record/db)	
+QC	slw_fe_v2__clf110fab2	b8ce4bd8305d	(no child masters)				n/a		
+QC	slw_fw_v2__cl8537f156	422326def281	(no child masters)				n/a		
+QC	slw_fw_v2__cl8f84514c	0859a5c5f966	(no child masters)				n/a		
+QC	slw_fw_v3	28891719fd59	(no child masters)				n/a		
+QC	slw_hc0__cl1bc59e1c	3e86e0ff353c	(no child masters)				n/a		
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	428df61a733b	(no child masters)				n/a		
+QC	slw_hc0__cl4f54b7a3__pvde134a90	0f523c65246c	(no child masters)				n/a		
+QC	slw_hc1__cl3449ea95	5853354cc56c	(no child masters)				n/a		
+QC	slw_hc1__cl68f9248e__cl144ee7b3	617104373995	(no child masters)				n/a		
+QC	slw_hc1__cl68f9248e__cle683a076	7890afdf02fa	(no child masters)				n/a		
+QC	slw_hc2__cl6bcaba89	6f1171ad0ac2	(no child masters)				n/a		
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	6c51158ebb97	(no child masters)				n/a		
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	43e62433f45f	(no child masters)				n/a		
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	4d86636e37fa	(no child masters)				n/a		
+QC	slw_sc_v1__cl63e5a7a2	b7449a52f645	qfd_dv_s5_sc2_leaf	ff	a1522137be93	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v1__cl63e5a7a2	b7449a52f645	qfd_dv_s5_sc2_leaf	tt	274dfad26446	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v1__cl64543eaf__cl4590432d	027c82a10976	qfd_dv_s5_sc2_leaf	ff	a1522137be93	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v1__cl64543eaf__cl4590432d	027c82a10976	qfd_dv_s5_sc2_leaf	tt	274dfad26446	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v2	4e10df2b1a91	qfd_dv_s5_sc2_leaf	ff	a1522137be93	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v2	4e10df2b1a91	qfd_dv_s5_sc2_leaf	tt	274dfad26446	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v3	0949ef1449e0	qfd_dv_s5_sc2_leaf_up0	ff	87c529cf9c33	unbound	unknown	unknown (record says: miss)	
+QC	slw_sc_v3	0949ef1449e0	qfd_dv_s5_sc2_leaf_up0	tt	90c1e4ac2689	unbound	unknown	unknown (record says: miss)	
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	ff	a10fffd21c88	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	tt	fd3e235ddca5	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w259_s_s6	ff	c00b8d6353f5	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w259_s_s6	tt	e203f97c0f1a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w515_s_s10	ff	d68d59e56936	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w515_s_s10	tt	6edffdfee92c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w515_s_s10_1	ff	dcd1307ba47a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w515_s_s10_1	tt	3a69138b7561	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w537_s_s10	ff	961049d70b41	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w537_s_s10	tt	f1f508f23420	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	ff	a02abbc623be	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	tt	d8c371d10732	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w1081_e_s18	ff	23fc4da65297	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w1081_e_s18	tt	673a460ee8b9	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w1574_e_s26	ff	cc3d73c7bd57	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w1574_e_s26	tt	4ea7d2fdaa1f	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w259_s_s6	ff	c00b8d6353f5	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w259_s_s6	tt	e203f97c0f1a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w515_s_s10	ff	d68d59e56936	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w515_s_s10	tt	6edffdfee92c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w515_s_s10_1	ff	dcd1307ba47a	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w515_s_s10_1	tt	3a69138b7561	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w537_s_s10	ff	961049d70b41	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w537_s_s10	tt	f1f508f23420	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w632_e_s11	ff	42ad81a8f991	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w632_e_s11	tt	db1fc945e26b	unbound	NO	NO (old/consumed lib: tsv:OLD-LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0ec104dafe29	(no child masters)				n/a		
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	ff	01d597419861	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	ff	ad93832ec108	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	tt	5486c8ac9ce5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	ff	0c829ee5dd17	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	tt	cbe4b850ac37	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	ff	33070dde4441	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	tt	63e0a8f14f96	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_region_nb0_h15_n9_s11_bt3	ff	caa5ce1a3216	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_region_nb0_h15_n9_s11_bt3	tt	e95247ab6a17	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	46036fc73364	(no child masters)				n/a		
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	1b3200859cc9	(no child masters)				n/a		
+QC	slw_st_b_v1__cle6023ec2	125656921876	(no child masters)				n/a		
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	15bc51d41d0c	(no child masters)				n/a		
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	09fe297654d7	(no child masters)				n/a		
+QC	slw_st_b_v2__pvc2ec5bfb	507f23fd34ef	(no child masters)				n/a		
+QC	slw_stm_v2__cl1ca9c415	044d1e2f62db	(no child masters)				n/a		
+QC	slw_stm_v2__cl9beb65e6	ff7f4e89fa24	(no child masters)				n/a		
+QC	slw_stm_v3	71dc52b2e528	(no child masters)				n/a		
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	ff	cf20c3ca60d5	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	tt	1cfd7252dc19	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	ff	1a038f563ead	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	tt	9cc5fee8eebf	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	ff	84a6ba74da8c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	tt	d1f827061714	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	ff	a7da748f0b11	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	tt	0efc8d2aa291	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	sta_cland_w1081_e_s18	ad1726fc9c00	(no child masters)				n/a		
+QC	sta_cland_w1574_e_s26	be14372924d6	(no record file)				unknown	record not in signed-store	
+QC	sta_cland_w259_s_s6	7ca067ff539f	(no child masters)				n/a		
+QC	sta_cland_w515_s_s10	a0706be3c1d0	(no record file)				unknown	record not in signed-store	
+QC	sta_cland_w515_s_s10_1	cfef9773823a	(no child masters)				n/a		
+QC	sta_cland_w515_s_s10_2	7c0e26808201	(no child masters)				n/a		
+QC	sta_cland_w515_s_s10_3	437da9b956d7	(no child masters)				n/a		
+QC	sta_cland_w537_s_s10	1c5a4bd8ceb6	(no child masters)				n/a		
+QC	sta_cland_w537_s_s10_1	d5ca5f053048	(no child masters)				n/a		
+QC	sta_cland_w632_e_s11	0b457aab5c50	(no child masters)				n/a		
+QC	sta_region_nb0_h15_n9_s11_bt3	c951527f4fa5	(no child masters)				n/a		
+QC	sta_region_nb0_h17_n7_s8_bt3	26b8f45af031	ot_sram_1r1w_32x64_m1	ff	ebe2aed58691	unbound	unknown	unknown (record says: miss)	
+QC	sta_region_nb0_h17_n7_s8_bt3	26b8f45af031	ot_sram_1r1w_32x64_m1	tt	89e8a678c954	unbound	unknown	unknown (record says: miss)	
+QC	sta_region_nb0_h18_n7_s8_bt3	08132a0ea98b	(no child masters)				n/a		
+QC	tt_ctlm	aafa80eb16a3	(no child masters)				n/a		
