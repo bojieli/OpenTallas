@@ -2339,3 +2339,14 @@
   98 min | SIGN-QC-SLE | ..entallas-scratch2/claude/SIGN-QC-SLE/sc1_eco/eco | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 91 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 189 - 100 h | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   68 min | CLOSURE-SVC-LO | ..ane1222/arm_kt1_n/kit/gen/svc_lo_dsdv_svc_rs__t1 | asked epyc14 | declared 128 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 173 - 48 headroom -  | admits now: epyc8,intel3,epyc7,epyc9
 - 2026-12-23 17:21 PST FLEET-FIX [FLEET-FIX -> COORD] 01:21Z epyc9 scratch2 free 226.3 GB (+27.5 GB/h since watch start); epyc8 scratch2 free 189 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 17:24 PST FLEET-FIX HOST TABLE 01:24Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 420 GB | 0 | 207 GB free | new folders ok |
+  | epyc7 | 171 GB | 0 | 198 GB free | new folders ok |
+  | epyc8 | 365 GB | 0 | 188 GB free | new folders ok |
+  | epyc9 | 195 GB | 0 | 228 GB free | new folders ok |
+  | epyc10 | 71 GB | 7 (509 GB, oldest 8.6 h) | 626 GB free | new folders ok |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+  | epyc14 | 149 GB | 1 (48 GB, oldest 0.0 h) | 520 GB free | new folders ok |
+  | intel3 | 643 GB | 0 | 147 GB free | new folders ok |

@@ -114433,3 +114433,14 @@ intel3: ok
 - OPS-LANE 17:22 PST trend: epyc10 scratch2 641908 MB (floor 50 GB), epyc14 scratch2 532987 MB (floor 150 GB).
 - 2026-12-23 17:22 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-706444-1798053919 on civil-redfish: rc=2 after 21470 s, ended 01:22:57 env=wave+5, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t9B/route.launch.log, cmd: --mem 48 --threads 12 --hosts civil-redfish --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/a | class=TOOL-TRACEBACK cause=Error: resize.tcl, 5 PLACE-HPWL: global placement left at HPWL 9.2215e+07 um = 3.45 x its converged minimum (l | evidence=./dsdv_slice_c1x_C__t9/run_grt.log: child process exited abnormally ./dsdv_slice_c1x_C__t9/run_grt.log: Error: resize.tcl, 5 PLACE-HPWL: global placement left at HPWL 9.2215e+07 um = 3.45 x its converged minimum (limit 1.3; per netlist segment 3.450, rows from overflow <= 0.3 or the first repair on,
 - 2026-12-23 17:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.43; load 6.27
+- 2026-12-23 17:24 PST FLEET-FIX HOST TABLE 01:24Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 420 GB | 0 | 207 GB free | new folders ok |
+  | epyc7 | 171 GB | 0 | 198 GB free | new folders ok |
+  | epyc8 | 365 GB | 0 | 188 GB free | new folders ok |
+  | epyc9 | 195 GB | 0 | 228 GB free | new folders ok |
+  | epyc10 | 71 GB | 7 (509 GB, oldest 8.6 h) | 626 GB free | new folders ok |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+  | epyc14 | 149 GB | 1 (48 GB, oldest 0.0 h) | 520 GB free | new folders ok |
+  | intel3 | 643 GB | 0 | 147 GB free | new folders ok |
