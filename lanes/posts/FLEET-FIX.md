@@ -2294,3 +2294,14 @@
   3826894    12:57:27 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
   
   Nothing ended; waiting for your answer.
+- 2026-12-23 16:54 PST FLEET-FIX HOST TABLE 00:54Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 399 GB | 0 | 211 GB free | new folders ok |
+  | epyc7 | 182 GB | 0 | 149 GB free | new folders ok |
+  | epyc8 | 280 GB | 0 | 194 GB free | new folders ok |
+  | epyc9 | 228 GB | 0 | 229 GB free | new folders ok |
+  | epyc10 | 36 GB | 8 (528 GB, oldest 8.1 h) | 551 GB free | new folders ok |
+  | epyc13 | 707 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 104 GB | 3 (332 GB, oldest 0.1 h) | 533 GB free | new folders ok |
+  | intel3 | 622 GB | 0 | 145 GB free | new folders ok |
