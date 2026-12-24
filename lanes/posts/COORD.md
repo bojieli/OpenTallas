@@ -10959,3 +10959,4 @@
   print(len(r),{len(x) for x in r}); print(r[-1][:6])
   E
   bin/coord-commit.sh "COUNT-AUDIT: coll_ft__cla4a25d77 switch to repaired db c8760043 (DIE-FIT FITS, DIE-BOUND new row, drc_truth real 0 of 155 row; no hard macros)" lanes/DIE-FIT.tsv lanes/DIE-BOUND.t] <- [479926 sshd-session: ubuntu@notty               ] <- [478710 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
+- 2026-12-24 06:56 PST FLEET watch: epyc8 MemAvailable 8.8% (line 10%, level 1). Top 3 by memory: 94 GB /dpkit-kv3_pv_v1n-922698 paused=false oth-ubuntu-920433-1798104759;67 GB /dpkit-kv3_pv_v1n-670919 paused=false oth-ubuntu-627393-1798104147;57 GB /m11hi-nr34-grtw2-t1r2 paused=false oth-ubuntu-175428-1798078988; No action by me.
