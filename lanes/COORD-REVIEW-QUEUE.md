@@ -103901,3 +103901,4 @@ intel3: ok
   (c) Open on these two records: the json keys 'drc' and 'route_binding' read null in my quick read (key names may differ; not verified), so I do not yet say 'BOUND'. I will read the record properly before any packet to COUNT-AUDIT. w292's FF -25.97 (14 port ends) needs your parent-obligation rule applied in the packet text.
   (d) SEAM-REVIEW: dbs staged on intel2 under SEAM-REVIEW-DB/<sha12>/db.odb (w32, w781, w292, w524, w525, w652, q2, pcf_h_head_p), sha checked. cl086d85ba I do not hold.
   (e) e0: understood (regenerate SDC from plan with today's gen, prove method on e5 or another eighth with signed SDC by line comparison); not started, e1..e7 SDC byte comparison is next after the records are read.
+- OPS-LANE 13:52 PST trend: intel3 scratch2 186556 MB.
