@@ -486,8 +486,8 @@ def _edge_markers_why(lanes, sha, marks, ver):
     for i, want in enumerate(marks, 1):
         try:
             text, done = (d / ("p%d.rpt" % i)).read_text(), (d / ("p%d.done.txt" % i)).read_text()
-        except OSError:
-            return "pass %d report or its done.txt is missing in evidence/EDGE-WAIVER/%s/" % (i, sha[:12])
+        except (OSError, ValueError):       # ValueError: UnicodeDecodeError, not UTF-8
+            return "pass %d report or its done.txt is missing or unreadable in evidence/EDGE-WAIVER/%s/" % (i, sha[:12])
         keys = _rpt_keys(text)
         m = re.search(r"\bmarkers=(\d+)", done)
         if keys is None:
@@ -499,8 +499,10 @@ def _edge_markers_why(lanes, sha, marks, ver):
         passes.append(set(keys))
     try:
         lines = [l for l in (d / "verdict.tsv").read_text().split("\n") if l.strip()]
-    except OSError:
-        return "verdict.tsv is missing in evidence/EDGE-WAIVER/%s/" % sha[:12]
+    except (OSError, ValueError):
+        return "verdict.tsv is missing or unreadable in evidence/EDGE-WAIVER/%s/" % sha[:12]
+    if not lines:
+        return "verdict.tsv is empty in evidence/EDGE-WAIVER/%s/" % sha[:12]
     hdr = lines[0].split("\t")
     rows, seen, first_count = {}, {}, {}
     for ln in lines[1:]:

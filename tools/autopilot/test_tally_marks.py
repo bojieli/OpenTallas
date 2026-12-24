@@ -1118,3 +1118,26 @@ def test_the_verdict_json_counts_must_be_the_rows_counts(tmp_path):
 def test_a_report_block_without_a_bbox_fails(tmp_path):
     why, _ = _edge_refusal(tmp_path, "x", blocks_extra="violation type: Corner Spacing\n\tsrcs: net:q\n")
     assert "without a bbox" in why
+
+
+def test_a_report_with_more_distinct_markers_than_the_verdict_json_says_fails(tmp_path):
+    v = _verdict()
+    v["markers"][1] -= 1                                              # the other direction: no tolerance either way
+    assert "distinct markers" in _edge_refusal(tmp_path, "more", verdict=v)[0]
+
+
+def test_an_empty_verdict_tsv_refuses_and_does_not_raise(tmp_path):
+    d = tmp_path / "e"; d.mkdir()
+    sha, r = _edge_fixture(d)
+    (d / "evidence" / "EDGE-WAIVER" / sha / "verdict.tsv").write_text("")
+    M.set_sweep(d, [r])
+    assert "empty" in M._EDGE_BAD[0][1] and sha not in M._EDGE
+
+
+@pytest.mark.parametrize("name", ["p2.rpt", "p1.done.txt", "verdict.tsv"])
+def test_a_non_utf8_evidence_file_refuses_and_does_not_raise(tmp_path, name):
+    d = tmp_path / "u"; d.mkdir()
+    sha, r = _edge_fixture(d)
+    (d / "evidence" / "EDGE-WAIVER" / sha / name).write_bytes(b"\xff\xfe\x80 not utf-8\n")
+    M.set_sweep(d, [r])
+    assert M._EDGE_BAD and sha not in M._EDGE
