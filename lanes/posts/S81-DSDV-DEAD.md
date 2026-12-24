@@ -416,3 +416,8 @@
   t4 (A, DRT restart 02:15Z): container up 2 h, run_route.log last line 03:51Z (DONT_USE_CHECK, step 5): no violation number yet; stalled-by-hang or slow: will recheck at the next report; t5 (A, restart from CTS): same, last log 03:54Z, no overflow number yet; t10X (GRT, since 02:08Z): last log line 03:24Z (yosys re-read), no overflow number yet.
   trial_t10G4 (epyc14 bind, since 03:26Z, rt 48c7 tools): running, bound dir has rtl + native_topology.d, no BIND_REPORT. A second bind with the 767d tools is queued on epyc10.
   Ownership noted: mine t4, t5, t7, t8, t10, kv512, c3x t1; LIVE: iq, lepw_mu, lepe_mu, t3, t9.
+- 2026-12-23 20:11 PST S81-DSDV-DEAD 04:2xZ:
+  1. kv512d2c: old waiter (it would have submitted route in place on epyc14) ended by exact pid 3069284. New waiter kvcopy.sh: when the GRT arm (pid 3139183 on epyc14) ends, it only copies the arm dir (8.4 GB, same absolute path) epyc14 -> epyc10 in one stream; it does NOT submit. On epyc10 (420 GB disk; epyc7 has 52 GB, too small) I then render placement + congestion with the 22 bins marked, write the note in hub VISUAL-1223/DEAD_kv512d2c/, and only then submit detailed route on epyc10 (--hosts epyc10). Detailed route host: epyc10.
+  2. CPU readings 60 s apart, in the containers over one ssh: t4 yosys (selrange gate, pid 608218) 18:50 -> 19:50 CPU min; t5 yosys (pid 624218) 16:01 -> 17:01; t10X yosys (pid 305891) 45:00 -> 46:00. All three grow by 1 min per minute = alive, single-threaded yosys inside the kit step (select-range gate / re-read) before the router starts, no router pid yet. Not stuck; nothing ended.
+  3. t8g: no change (iteration 0, 103,744 at 60%).
+  4. b5x (epyc13) is still being written; I message M11-SVC-HI and S81-DSDV-LIVE when complete.
