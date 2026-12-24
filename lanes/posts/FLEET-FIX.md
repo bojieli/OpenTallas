@@ -2890,3 +2890,6 @@
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 82 GB free < floor 100 GB  |
 - 2026-12-23 20:58 PST FLEET-FIX to COORD: epyc13 io PSI full is below 15% again (avg60 1%, avg10 0%). canary: {"t": 1798088282.0591896, "ok": true, "rc": 0, "secs": 1.5, "last_ok": 1798088282.0591896}
 - 2026-12-23 20:59 PST FLEET-FIX to COORD: epyc7 scratch2 free is 59 GB < 60 GB at 20:59:06.
+- 2026-12-23 20:59 PST FLEET-FIX to COORD: epyc9 scratch2 free is 57 GB < 60 GB at 20:59:53.
+- 2026-12-23 20:59 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 04:59Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  62 min | QC-KRUN | ..s-scratch2/claude/QC-KRUN/mdrc_m_cl76m8_eco1_e10 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 93 - 100 headroom | admits now: epyc14,epyc8,intel3,epyc9
