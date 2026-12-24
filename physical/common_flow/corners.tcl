@@ -46,10 +46,16 @@ if {[info exists ::env(OT_ETM_ONLY)]} {
   # check adds OT_ETM_HOLD_MARGIN_PS (5) on libs of this generator until the cause is found.
   # ETM-MARGIN-BEGIN
   set ot_lib $::env(OT_OUT)/$::env(OT_MOD)_$c.lib
-  set ot_fh [open $ot_lib.tmp r]; set ot_txt [read $ot_fh]; close $ot_fh
-  set ot_nl [string first "\n" $ot_txt]
-  set ot_txt "[string range $ot_txt 0 $ot_nl]  /* OT_ETM_HOLD_MARGIN_PS: 5 -- corners.tcl model equals the single-corner run since ORDER 12-23; margin kept until DIE-HEAD lowers it (older libs: +3.4 ps clock-to-output) */\n[string range $ot_txt [expr {$ot_nl + 1}] end]"
-  set ot_fh [open $ot_lib.m w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh
+  # ETM-MARGIN-STREAM 12-24: STREAMING (a whole-file `read` aborts on a library over 2 GiB: "max size for a Tcl value (2147483647 bytes) exceeded", SIGABRT on
+  # slw_stm_v1__cle34a73c3 FF, 2.6 GB): first line, the margin line, then the rest copied in binary mode.  Output bytes are those of the old read-all version.
+  set ot_in [open $ot_lib.tmp r]; fconfigure $ot_in -translation binary -encoding binary
+  set ot_out [open $ot_lib.m w]; fconfigure $ot_out -translation binary -encoding binary
+  set ot_first [gets $ot_in]
+  if {[eof $ot_in]} { set ot_first "" } else { set ot_first "$ot_first\n" }    ;# no newline at all: the margin line goes first, the whole text after it (old nl = -1)
+  puts -nonewline $ot_out "$ot_first  /* OT_ETM_HOLD_MARGIN_PS: 5 -- corners.tcl model equals the single-corner run since ORDER 12-23; margin kept until DIE-HEAD lowers it (older libs: +3.4 ps clock-to-output) */\n"
+  if {$ot_first eq ""} { seek $ot_in 0 start }
+  fcopy $ot_in $ot_out
+  close $ot_in; close $ot_out
   file rename -force $ot_lib.m $ot_lib
   file delete -force $ot_lib.tmp
   # ETM-MARGIN-END
