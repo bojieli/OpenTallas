@@ -1,0 +1,1 @@
+- 2026-12-24 11:45 PST DONE [S81-COLUMNS] ot-run oth-ubuntu-1186653-1798141151 on mighty-parakeet: rc=0 after 406 s, ended 19:45:51, log /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/c911e/wr/wP/ot.log, cmd: --mem 32 --threads 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/c911e/wr/wP -- bash /srv/opentallas
