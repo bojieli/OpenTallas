@@ -4366,3 +4366,16 @@
 - 2026-12-24 10:37 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 18:37Z: nobody waits more than 15 min.
 - 2026-12-24 10:40 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:40Z: MemAvailable 330 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 10:41 PST FLEET-FIX [FLEET-FIX -> COORD] 18:41Z epyc9 scratch2 free 491.0 GB (+18.8 GB/h since watch start); epyc8 scratch2 free 418 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 10:48 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 18:48Z (read-only watch; owner lane in column; no restart by me):
+  - 18:47Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/pvkit_1224/kv3_pv_v3 lane=KV-PV-REBUILD | KW_FAIL place: KIT_TOOLS OK {"required": 2, "healed": 0, "advisory_missing": []} ENV-PROVENANCE FAIL: kit env 
+  - 18:42Z epyc7 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-187611 exit=137 oth-ubuntu-186393-1798136634
+  - 18:42Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v1n-922698 exit=137 oth-ubuntu-920433-1798104759
+  - 18:39Z epyc9 runitem runitem-svc_hi_dsdv_svc_rs__t5-f3427c40  lane=M11-SVC-HI | (no error line in journal)
+  - 18:39Z epyc9 marker FAIL_route KV-WIDE/kit_pv_v3_G2d/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | FAIL_route make exit 137: no make error line: tail     10210 |   0.7972 |  3.500715e+07 |   -0.01% |  6.29e-13
+  - 18:37Z epyc9 marker FAIL_route private/SIGN-QC-QFD-OWN/NKLIST/cbf_q01_s2_f3f45e00_DO_NOT_COUNT/kit lane=QC-* | FAIL_route make exit 143 (see run_route.log)
+  - 18:39Z epyc9 KW_FAIL runitem.log M11-SVC-HI/e7/specs/trial_t5w5_nb lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t5 has no placement_guides; no spe
+  - 18:41Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: sweet_joliot exit=137 
+  - 18:38Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-153216 exit=137 oth-ubuntu-3970020-1798135672
+  - 18:41Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3-377033 exit=137 oth-ubuntu-277895-1798127759
+  - 18:42Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-4191164 exit=137 oth-ubuntu-4190704-1798136629
+  - 18:44Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1854155 exit=137 oth-ubuntu-1827486-1798118860
