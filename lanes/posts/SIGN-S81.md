@@ -435,3 +435,4 @@
   A waiter (pid 3896510) posts one line per end.
 - 2026-12-23 22:39 PST SIGN-S81 WAITER2: facde975c ended on epyc10: rc=1; DRC_TRUTH markers 1240 class_a 1039 class_b 0 real 21 odb acde975c90ce (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_facde975c/drc_truth.out)
 - 2026-12-23 22:44 PST SIGN-S81 WAITER2: f59e2c52c ended on epyc10: rc=1; DRC_TRUTH markers 907 class_a 758 class_b 0 real 21 odb 59e2c52c9399 (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_f59e2c52c/drc_truth.out)
+- 2026-12-23 22:45 PST SIGN-S81 WAITER2: fffd4fa3b ended on epyc10: rc=1; DRC_TRUTH markers 1237 class_a 1037 class_b 0 real 21 odb ffd4fa3bb6af (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_fffd4fa3b/drc_truth.out)
