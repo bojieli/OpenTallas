@@ -501,7 +501,11 @@ def build(env=os.environ):
         pins[name] = odb.dbBPin.create(bt)
         pins[name].setPlacementStatus("FIRM")
 
+    pad_boxes = []                       # every M8..M11 rectangle written below: the die's M8..M11 PG metal (die_infra.pg_pads reads exactly this list)
+
     def box(net, lay, a, b, c, d):
+        if lay in PAD_LAYERS:
+            pad_boxes.append({"net": net, "layer": lay, "um": [a / DBU, b / DBU, c / DBU, d / DBU]})
         odb.dbSBox_create(wires[net], layer[lay], a, b, c, d, "STRIPE")
 
     def via(net, v, x, y):
@@ -676,6 +680,13 @@ def build(env=os.environ):
         proof["reasons"].append("%d M7 PG contacts have no clear stack or jog" % stats["opposite_net_unseated"])
     out.update(unseated_pins=unseated)
     out.update(checked=proof["verdict"] == "PASS", metal_proof=proof)
+    if env.get("PG_PADS_OUT"):           # the pad-stack file the stack-13 PG model reads ($OT_DIE_PG_PADS); its sha256 goes into the kit record
+        import gzip
+        import hashlib
+        text = json.dumps(pad_boxes, sort_keys=True).encode()
+        with (gzip.GzipFile(env["PG_PADS_OUT"], "wb", mtime=0) if env["PG_PADS_OUT"].endswith(".gz") else open(env["PG_PADS_OUT"], "wb")) as f:
+            f.write(text)
+        out.update(pads_out=env["PG_PADS_OUT"], pads_sha256=hashlib.sha256(open(env["PG_PADS_OUT"], "rb").read()).hexdigest(), pads_count=len(pad_boxes))
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK13", json.dumps(out))
     print("DIE_PG_STACK13_PROOF", proof["verdict"], json.dumps(proof["coverage"]), "; ".join(proof["reasons"]), flush=True)

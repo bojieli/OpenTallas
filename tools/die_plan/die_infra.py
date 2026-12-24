@@ -140,6 +140,31 @@ def pg_pads(P, path=None):
     return [(r["net"], r["layer"], *map(float, r["um"])) for r in rows]
 
 
+def pg_model_record(P, grid_layers=None):
+    """COORD 12-23: what the die kit says about the PG grid it used: the model, the switch value, the die M8/M9 stripe layers of the grid,
+    the pad-stack file and its sha256 (file bytes).  Checked by pg_model_check; written as pg_model.json next to obs.tcl."""
+    import pg_regions
+    on = pg_regions.no_die_m8m9(P.die)
+    path = os.environ.get(PG_PADS_ENV) or ""
+    sha = hashlib.sha256(Path(path).read_bytes()).hexdigest() if path and Path(path).is_file() else None
+    return dict(model="stack13" if on else "plan", switch=os.environ.get(pg_regions.PG_MODEL_ENV, ""), die_layers=(P.die.get("layer_budget") or {}).get("die_layers"),
+                grid_layers=sorted(grid_layers if grid_layers is not None else {g["layer"] for g in pg_grid(P)}), pads_file=path or None, pads_sha256=sha)
+
+
+def pg_model_check(rec):
+    """-> [why not] when the recorded switch contradicts the grid really drawn: stack-13 model with an M8/M9 stripe in the grid; the pad file given while the
+    model is off (its pads would be silently ignored); the pad file's sha256 not the one the producer stated ($OT_DIE_PG_PADS_SHA256)"""
+    bad = []
+    if rec["model"] == "stack13" and {"M8", "M9"} & set(rec["grid_layers"]):
+        bad.append("stack-13 PG model on but the grid still has die %s stripes" % "/".join(sorted({"M8", "M9"} & set(rec["grid_layers"]))))
+    if rec["model"] != "stack13" and rec["pads_file"]:
+        bad.append("$%s names a pad-stack file but the stack-13 PG model is off: the pads would be ignored" % PG_PADS_ENV)
+    want = os.environ.get("OT_DIE_PG_PADS_SHA256")
+    if want and rec["pads_sha256"] != want:
+        bad.append("pad-stack file sha256 %s is not the producer's %s" % (rec["pads_sha256"], want))
+    return bad
+
+
 def pg_rects(P, grid, pads=None):
     """[(net, layer, x0, y0, x1, y1)] of every die PG stripe; the same stripe rule as die_trial.pg_stripes, with the
     net of every stripe (VDD/VSS alternate within one pitch) and optional region-limited rows (row["rect_um"]).

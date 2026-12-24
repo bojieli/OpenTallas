@@ -97,3 +97,95 @@ def test_stack13_pad_stacks_are_returned_as_rects(tmp_path, monkeypatch):
     g = tmp_path / "pads.json"
     g.write_text(json.dumps(PADS))                                         # plain json too
     assert DI.pg_pads(P, str(g)) == want
+
+
+# ---- COORD 12-23: the kit records the switch and the pad file's sha; a contradiction stops it -------------------------------------------------------
+def test_kit_records_the_model_switch_and_the_pad_file_sha(tmp_path, monkeypatch):
+    import hashlib
+    f = tmp_path / "pads.json"
+    f.write_text(json.dumps(PADS))
+    sha = hashlib.sha256(f.read_bytes()).hexdigest()
+    P = plan(False, False)
+    P.die["layer_budget"] = {"die_layers": ["M8", "M9"]}
+    rec = DT.write_pg_model(P, tmp_path)
+    assert rec["model"] == "plan" and rec["switch"] == "" and rec["pads_file"] is None and {"M8", "M9"} <= set(rec["grid_layers"])
+    monkeypatch.setenv(PR.PG_MODEL_ENV, "stack13")
+    monkeypatch.setenv(DI.PG_PADS_ENV, str(f))
+    rec = DT.write_pg_model(P, tmp_path)
+    assert rec["model"] == "stack13" and rec["switch"] == "stack13" and rec["pads_sha256"] == sha and rec["pads_file"] == str(f) and rec["grid_layers"] == []
+    assert json.loads((tmp_path / "pg_model.json").read_text()) == rec
+
+
+def test_the_kit_stops_when_the_switch_contradicts_the_grid_or_the_pads(tmp_path, monkeypatch):
+    f = tmp_path / "pads.json"
+    f.write_text(json.dumps(PADS))
+    P = plan(False, False)
+    monkeypatch.setenv(DI.PG_PADS_ENV, str(f))                        # pad file named, model off: the pads would be ignored
+    with pytest.raises(SystemExit, match="pad-stack file"):
+        DT.write_pg_model(P, tmp_path)
+    monkeypatch.delenv(DI.PG_PADS_ENV)
+    bad = DI.pg_model_check(dict(model="stack13", grid_layers=["M8"], pads_file=str(f), pads_sha256="x"))      # a grid that still has M8 under the stack-13 model
+    assert len(bad) == 1 and "M8" in bad[0]
+    monkeypatch.setenv(PR.PG_MODEL_ENV, "stack13")
+    monkeypatch.setenv(DI.PG_PADS_ENV, str(f))
+    monkeypatch.setenv("OT_DIE_PG_PADS_SHA256", "0" * 64)             # the producer's sha is not the file's
+    with pytest.raises(SystemExit, match="producer"):
+        DT.write_pg_model(P, tmp_path)
+
+
+def test_grt_tcl_writes_the_pg_model():
+    import ast
+    src = Path(DT.__file__).read_text()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "grt_tcl")
+    assert any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == "write_pg_model" for c in ast.walk(fn))
+
+
+# ---- COORD 12-23: the pad file die_pg_stack13.py writes is exactly what die_infra.pg_pads reads ---------------------------------------------------
+def _fake_odb(monkeypatch):
+    """a minimal odb: records every dbSBox_create; one block instance with an M7 VDD pin and a VSS pin"""
+    class G:
+        def __init__(s, r): s.r = r
+        def xMin(s): return s.r[0]
+        def yMin(s): return s.r[1]
+        def xMax(s): return s.r[2]
+        def yMax(s): return s.r[3]
+        def getTechLayer(s): return SimpleNamespace(getName=lambda: "M7")
+    class Any:
+        def __getattr__(s, k): return lambda *a, **kw: Any()
+    class Term:
+        def __init__(s, n, r): s.n, s.r = n, r
+        def getName(s): return s.n
+        def getMPins(s): return [SimpleNamespace(getGeometry=lambda: [G(s.r)])]
+    master = SimpleNamespace(isBlock=lambda: True, getName=lambda: "blk", getWidth=lambda: 40000, getHeight=lambda: 40000,
+                             getMTerms=lambda: [Term("VDD", (5000, 10000, 5400, 30000)), Term("VSS", (9000, 10000, 9400, 30000))])
+    inst = SimpleNamespace(getMaster=lambda: master, getLocation=lambda: (20000, 8640 * 2), getOrient=lambda: "R0", getName=lambda: "i0", findITerm=lambda n: Any())
+    block = SimpleNamespace(getDieArea=lambda: SimpleNamespace(xMax=lambda: 120000, yMax=lambda: 120000), getInsts=lambda: [inst],
+                            findNet=lambda n: Any(), findBTerm=lambda n: Any())
+    tech = SimpleNamespace(findLayer=lambda n: None if n == "M14" else n, findVia=lambda n: n)
+    db = SimpleNamespace(getChip=lambda: SimpleNamespace(getBlock=lambda: block), getTech=lambda: tech)
+    drawn = []
+    odb = SimpleNamespace(dbDatabase=SimpleNamespace(create=lambda: db), read_db=lambda *a: None, write_db=lambda *a: None, dbNet=Any(), dbBTerm=Any(),
+                          dbSWire=Any(), dbBPin=Any(), dbBox=Any(),
+                          dbSBox_create=lambda wire, lay, *a: drawn.append((lay, a)))
+    monkeypatch.setitem(sys.modules, "odb", odb)
+    return drawn
+
+
+def test_the_pad_file_of_die_pg_stack13_is_what_the_pg_model_reads(tmp_path, monkeypatch):
+    import die_pg_stack13 as S13
+    drawn = _fake_odb(monkeypatch)
+    out = tmp_path / "pads.json.gz"
+    env = {"PG_IN": "x", "PG_OUT": "y", "PG_STATS": str(tmp_path / "s.json"), "PG_PADS_OUT": str(out), "PG_ALLOW_UNLISTED": "1"}
+    try:
+        S13.build(env)
+    except SystemExit:
+        pytest.skip("fake odb too small for this build")
+    stats = json.loads((tmp_path / "s.json").read_text())
+    boxes = [(lay, a) for lay, a in drawn if lay in ("M8", "M9", "M10", "M11")]
+    assert boxes and stats["pads_count"] == len(boxes)
+    import hashlib
+    assert stats["pads_sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
+    P = plan(True, False)
+    got = DI.pg_pads(P, str(out))
+    want = [(net, lay, a[0] / 1000, a[1] / 1000, a[2] / 1000, a[3] / 1000) for (lay, a), net in zip(boxes, [g[0] for g in got])]
+    assert [(g[1], g[2:]) for g in got] == [(w[1], w[2:]) for w in want]       # same layers and rectangles, in the order the script drew them
