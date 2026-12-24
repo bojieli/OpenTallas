@@ -4756,3 +4756,14 @@
 - 2026-12-24 15:33 PST FLEET-FIX [FLEET-FIX -> COORD] 23:33Z epyc9 scratch2 free 321.4 GB (+9.8 GB/h since watch start); epyc8 scratch2 free 251 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 15:33 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-24 15:35 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
+- 2026-12-24 15:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:39Z (read-only watch; owner lane in column; no restart by me):
+  - 23:23Z epyc7 runitem runitem-kv3_pv_v6-0b1c421e  lane=KV-PV-REBUILD | (no error line in journal)
+  - 23:23Z epyc7 KW_FAIL patch_gplrd.log KV-PV-REBUILD/v6W_pv_1224 lane=KV-PV-REBUILD | 23:23:34 KW_FAIL seen, watcher exits
+  - 23:23Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/v6W_pv_1224 lane=KV-PV-REBUILD | KW_FAIL gen_lint: KIT_RTL_CLOSURE {} GEN_LINT FAIL issues 1 pins_vs_plan=PASS clock_export_form=PASS macro_tcl
+  - 23:25Z epyc8 runitem runitem-cbf_q00_s2-58f6195a  lane=QC-* | (no error line in journal)
+  - 23:25Z epyc8 runitem runitem-cbf_q01_s2-17966240  lane=QC-* | (no error line in journal)
+  - 23:33Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-1205781 exit=137 oth-ubuntu-1204853-1798152929
+  - 23:21Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: s81c911-wrP exit=137 oth-ubuntu-3074464-1798145309
+  - 23:21Z epyc14 marker FAIL_route KV-BRIDGE/kz_hg_WS_3__2/kv3_bb_hg_WS_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_kv3_bb_hg_WS_3__2/base/2_1_floorpl
+  - 23:26Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t8W2/gen/dsdv_slice_c1x_C__t8 lane=S81-DSDV-DEAD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 23:34Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-4108425 exit=137 oth-ubuntu-4009157-1798153738
