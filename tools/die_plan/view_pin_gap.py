@@ -184,7 +184,7 @@ def main(argv=None):
         return 2
     # rules_wide (COORD 12-24: PIN-GAP's rules_wide scan decides pin gaps for the count): a SEPARATE verdict, stricter than the deck (stack13.lydrc has
     # no 72 nm rule); `pairs` / `detail` stay the deck verdict, `rules_wide` is the one the count gate reads (it contains every deck pair, also_deck true)
-    wide = dict(decides_count=True, pairs=len(wide_found), types=len({x["type"] for x in wide_found}), only_wide=len(wide_found),
+    wide = dict(decides_count=True, pairs=len(wide_found), types=len({x["type"] for x in wide_found}), only_wide=sum(1 for x in wide_found if not x["also_deck"]),
                 detail=wide_found)
     rec = dict(schema="ot_view_pin_gap/3", report_only=True, rules_um={k: list(v) for k, v in rules.items()}, views=n,
                pairs=len(found), types=len({x["type"] for x in found}), detail=found, rules_wide=wide)
