@@ -4511,3 +4511,10 @@
   | epyc14 | 138 GB | 0 | 361 GB free | new folders ok |
   | intel3 | 53 GB | 0 | 242 GB free | new folders ok |
 - 2026-12-24 12:25 PST FLEET-FIX [FLEET-FIX -> COORD] 20:25Z epyc9 scratch2 free 279.6 GB (+9.4 GB/h since watch start); epyc8 scratch2 free 249 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 12:29 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:29Z (read-only watch; owner lane in column; no restart by me):
+  - 20:14Z epyc7 KW_FAIL run_item_notree.log KV-PV-REBUILD/v1nB_pv_v1n_1224 lane=KV-PV-REBUILD | KW_FAIL place: ot-run: io pressure full avg60: epyc14 0.0 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/
+  - 20:17Z epyc8 runitem runitem-sle_ctl__cla4f6f12f-1e943f11  lane=QC-* | (no error line in journal)
+  - 20:19Z epyc8 runitem runitem-coll_core-89bfdcd4  lane=? | (no error line in journal)
+  - 20:17Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t7-8c6805cc  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 20:24Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_l1__cl5ea486db-1331526-ins exit=137 oth-ubuntu-1093212-1798143590
+  - 20:24Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_l1__cl5ea486db-2635611 exit=137 oth-ubuntu-2543534-1798142988
