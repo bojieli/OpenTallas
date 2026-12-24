@@ -320,3 +320,146 @@ def test_record_and_verify(tmp_path, monkeypatch):
     (tmp_path / "calls.jsonl").write_text("\n".join(json.dumps(x) for x in rows) + "\n")
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "identical 2/3" in r.stdout
+
+
+def test_verify_unpickler_maps_main_classes():
+    import io
+    import reach_detour_verify as V
+    u = V._Unpickler(io.BytesIO(b""))
+    assert u.find_class("__main__", "SiteMap") is DT.SiteMap
+    assert u.find_class("collections", "OrderedDict").__name__ == "OrderedDict"
+    with pytest.raises((AttributeError, ImportError)):
+        u.find_class("__main__", "NoSuchClassAnywhere")
+
+
+# ---- C -> python fallback log, cache entry validation ----------------------------------------------------------------
+
+def test_fallback_logged_once(monkeypatch, capsys):
+    site, a, b = random_case(5)
+    monkeypatch.setattr(DT, "_RD_FALLBACK_NOTED", False)
+    monkeypatch.setenv("OT_REACH_NO_C", "1")
+    r1 = DT.reach_detour_fast(site, a, b, 120, margin=300.)
+    r2 = DT.reach_detour_fast(site, a, b, 120, margin=300.)
+    err = capsys.readouterr().err
+    assert err.count("reach_detour: python A* fallback") == 1 and "OT_REACH_NO_C=1" in err
+    assert r1 == r2 == DT.reach_detour_legacy(site, a, b, 120, margin=300.)
+
+
+def test_fallback_logged_with_reason_when_c_unavailable(monkeypatch, capsys):
+    import reach_astar_c
+    site, a, b = random_case(5)
+
+    def boom():
+        raise reach_astar_c.ReachAstarUnavailable("gcc: not found")
+    monkeypatch.setattr(reach_astar_c, "_lib", boom)
+    monkeypatch.setattr(DT, "_RD_FALLBACK_NOTED", False)
+    monkeypatch.delenv("OT_REACH_NO_C", raising=False)
+    assert DT.reach_detour_fast(site, a, b, 120, margin=300.) == DT.reach_detour_legacy(site, a, b, 120, margin=300.)
+    err = capsys.readouterr().err
+    assert err.count("python A* fallback") == 1 and "no C A* (gcc: not found)" in err
+
+
+def test_no_fallback_line_when_c_runs(monkeypatch, capsys):
+    site, a, b = random_case(5)
+    monkeypatch.setattr(DT, "_RD_FALLBACK_NOTED", False)
+    monkeypatch.delenv("OT_REACH_NO_C", raising=False)
+    DT.reach_detour_fast(site, a, b, 120, margin=300.)
+    assert "fallback" not in capsys.readouterr().err
+
+
+def _cached(tmp_path, monkeypatch, forb_extra=()):
+    monkeypatch.setenv("OT_REACH_DETOUR_CACHE", str(tmp_path))
+    for seed in range(60):
+        site, a, b = random_case(seed)
+        site = Fake(site.W, site.H, site.parts, site.forb + list(forb_extra))
+        route = DT.reach_detour_legacy(site, a, b, 120, margin=300.)
+        if route is not None and len(route) >= 5:
+            break
+    else:
+        pytest.fail("no case with a bent route")
+    DT.reach_detour(site, a, b, 120, margin=300.)
+    (f,) = list(tmp_path.glob("*.json"))
+    return site, a, b, route, f, json.loads(f.read_text())
+
+
+def _corrupt_case(tmp_path, monkeypatch, capsys, edit, expect):
+    site, a, b, route, f, ent = _cached(tmp_path, monkeypatch)
+    capsys.readouterr()
+    assert DT.reach_detour(site, a, b, 120, margin=300.) == route and capsys.readouterr().err == ""    # a good entry is used
+    edit(ent, route)
+    f.write_text(json.dumps(ent))
+    calls = []
+    real = DT.reach_detour_fast
+    monkeypatch.setattr(DT, "reach_detour_fast", lambda *x, **k: calls.append(1) or real(*x, **k))
+    assert DT.reach_detour(site, a, b, 120, margin=300.) == route          # recomputed, never the corrupt route
+    assert len(calls) == 1
+    err = capsys.readouterr().err
+    assert "dropping" in err and expect in err
+    again = json.loads(f.read_text())
+    assert again["route"] == [list(q) for q in route] and again["key"] == f.stem      # entry rewritten valid
+    assert DT.reach_detour(site, a, b, 120, margin=300.) == route and len(calls) == 1
+
+
+def _resha(ent):
+    ent["route_sha"] = DT._rd_route_sha(ent["route"])
+
+
+def test_corrupt_flipped_key_sha(tmp_path, monkeypatch, capsys):
+    def edit(ent, route):
+        ent["key"] = ("0" if ent["key"][0] != "0" else "1") + ent["key"][1:]
+    _corrupt_case(tmp_path, monkeypatch, capsys, edit, "entry key differs")
+
+
+def test_corrupt_route_sha(tmp_path, monkeypatch, capsys):
+    def edit(ent, route):
+        ent["route"][1][0] += 5.4                    # payload changed, sha not
+    _corrupt_case(tmp_path, monkeypatch, capsys, edit, "route sha mismatch")
+
+
+def test_corrupt_path_with_gap(tmp_path, monkeypatch, capsys):
+    def edit(ent, route):
+        del ent["route"][2]                          # a missing bend: a diagonal jump, sha made consistent
+        _resha(ent)
+    _corrupt_case(tmp_path, monkeypatch, capsys, edit, "gap")
+
+
+def test_corrupt_path_cell_outside_grid(tmp_path, monkeypatch, capsys):
+    def edit(ent, route):
+        far = 1e6
+        ent["route"] = [ent["route"][0], [ent["route"][0][0], far], [ent["route"][-1][0], far], ent["route"][-1]]
+        _resha(ent)
+    _corrupt_case(tmp_path, monkeypatch, capsys, edit, "outside the search box")
+
+
+def test_corrupt_path_does_not_join_a_and_b(tmp_path, monkeypatch, capsys):
+    def edit(ent, route):
+        ent["route"][-1] = [ent["route"][-1][0] + 5.4, ent["route"][-1][1]]
+        _resha(ent)
+    _corrupt_case(tmp_path, monkeypatch, capsys, edit, "does not run from a to b")
+
+
+def test_corrupt_illegal_bend(tmp_path, monkeypatch, capsys):
+    site, a, b, route, f, ent = _cached(tmp_path, monkeypatch)
+    # an inner bend moved onto a forbidden core: still axis-parallel, in the box, a to b, sha consistent
+    bend = route[2]
+    capsys.readouterr()
+    ent["route"][2] = [bend[0], bend[1]]
+    ent["route"][1] = [route[1][0], route[1][1]]
+    site.forb.append((bend[0] - 50., bend[1] - 50., bend[0] + 50., bend[1] + 50., "core"))
+    # the site changed, so its key changed: store the bad entry under the new key
+    key = DT._rd_cache_key(site, a, b, 120, 5.4, 300., 20., 2_000_000)
+    ent["key"] = key
+    _resha(ent)
+    (tmp_path / (key + ".json")).write_text(json.dumps(ent))
+    new = DT.reach_detour(site, a, b, 120, margin=300.)
+    assert new == DT.reach_detour_legacy(site, a, b, 120, margin=300.) and new != route
+    err = capsys.readouterr().err
+    assert "dropping" in err and "not a legal site" in err
+
+
+def test_corrupt_unparsable_and_old_format_entries(tmp_path, monkeypatch, capsys):
+    site, a, b, route, f, ent = _cached(tmp_path, monkeypatch)
+    capsys.readouterr()
+    f.write_text(json.dumps({"route": ent["route"]}))             # first-version entry: no key / sha
+    assert DT.reach_detour(site, a, b, 120, margin=300.) == route
+    assert "unknown entry format" in capsys.readouterr().err

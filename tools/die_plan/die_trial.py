@@ -1895,23 +1895,73 @@ def reach_detour(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_ex
         return _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand)
     if not cdir or getattr(site, "bay", None) is not None:
         return reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
-    path = os.path.join(cdir, _rd_cache_key(site, a, b, reach, step, margin, turn_um, max_expand) + ".json")
+    key = _rd_cache_key(site, a, b, reach, step, margin, turn_um, max_expand)
+    path = os.path.join(cdir, key + ".json")
     try:
         with open(path) as fh:
-            got = json.load(fh)["route"]
-        return None if got is None else [tuple(q) for q in got]
-    except (OSError, ValueError, KeyError):
-        pass
+            ent = json.load(fh)
+    except (OSError, ValueError):
+        ent = None
+    if ent is not None:
+        why = _rd_cache_check(ent, key, site, a, b, margin)
+        if why is None:
+            return None if ent["route"] is None else [tuple(q) for q in ent["route"]]
+        print(f"reach_detour cache: dropping {path}: {why}; recomputing", file=sys.stderr, flush=True)
     route = reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
     try:
         os.makedirs(cdir, exist_ok=True)
         tmp = f"{path}.{os.getpid()}.tmp"
         with open(tmp, "w") as fh:
-            json.dump({"route": route}, fh)
+            json.dump({"v": 1, "key": key, "route_sha": _rd_route_sha(route), "route": route}, fh)
         os.replace(tmp, path)
     except OSError:
         pass
     return route
+
+
+def _rd_route_sha(route):
+    return hashlib.sha256(json.dumps(route).encode()).hexdigest()
+
+
+def _rd_cache_check(ent, key, site, a, b, margin):
+    """None when a cache entry may be used, else the reason it must not: the entry names its own key and the sha of its
+    route; a route must start at a and end at b, run on axis-parallel segments (no gap), stay inside the search box, and
+    its bends (all but the two first / last vertices, which sit on the leg's own coordinates) must be legal sites"""
+    if not isinstance(ent, dict) or ent.get("v") != 1:
+        return "unknown entry format"
+    if ent.get("key") != key:
+        return "entry key differs from its file key"
+    route = ent.get("route")
+    if ent.get("route_sha") != _rd_route_sha(route):
+        return "route sha mismatch"
+    if route is None:
+        return None
+    try:
+        pts = [(float(p[0]), float(p[1])) for p in route]
+    except (TypeError, ValueError, IndexError):
+        return "route is not a point list"
+    if len(pts) < 2 or pts[0] != (float(a[0]), float(a[1])) or pts[-1] != (float(b[0]), float(b[1])):
+        return "route does not run from a to b"
+    x0, y0 = max(0.0, min(a[0], b[0]) - margin), max(0.0, min(a[1], b[1]) - margin)
+    x1, y1 = min(site.W, max(a[0], b[0]) + margin), min(site.H, max(a[1], b[1]) + margin)
+    for p in pts:
+        if not (x0 - 1e-6 <= p[0] <= x1 + 1e-6 and y0 - 1e-6 <= p[1] <= y1 + 1e-6):
+            return f"vertex {p} outside the search box"
+    for u, w in zip(pts, pts[1:]):
+        if abs(u[0] - w[0]) > 1e-6 and abs(u[1] - w[1]) > 1e-6:
+            return f"gap: segment {u} -> {w} is not axis-parallel"
+    nx, ny = int((x1 - x0) / 5.4) + 1, int((y1 - y0) / 5.4) + 1
+
+    def cell_pt(q):         # the start / goal cell is legal by definition (its point may not be a site)
+        i = min(nx - 1, max(0, int(round((q[0] - x0) / 5.4))))
+        j = min(ny - 1, max(0, int(round((q[1] - y0) / 5.4))))
+        return (round(x0 + i * 5.4, 3), round(y0 + j * 5.4, 3))
+    ca, cb = cell_pt(a), cell_pt(b)
+    forced = {ca, cb, (ca[0], float(a[1])), (cb[0], float(b[1]))}      # the cells and the two joints to a / b are not grid sites
+    for p in pts[1:-1]:
+        if p not in forced and not site.legal(p):
+            return f"bend {p} is not a legal site"
+    return None
 
 
 def _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand):
@@ -2024,6 +2074,17 @@ def _rd_next_legal(ok, jmax):
     return out
 
 
+_RD_FALLBACK_NOTED = False
+
+
+def _rd_note_fallback(why):
+    """one line per process (stderr) when reach_detour runs the python A* instead of the C one (same routes, ~3.5x slower)"""
+    global _RD_FALLBACK_NOTED
+    if not _RD_FALLBACK_NOTED:
+        _RD_FALLBACK_NOTED = True
+        print(f"reach_detour: python A* fallback ({why}); same routes, about 3.5x slower than the C A*", file=sys.stderr, flush=True)
+
+
 def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_expand=2_000_000):
     """reach_detour_legacy with SiteMap.legal replaced by a vectorised grid (_rd_legal_grid) and the per-direction scan
     for the first legal cell by a table (_rd_next_legal); heap tuples (f, g, cell, dir) are ordered exactly as in the legacy
@@ -2043,16 +2104,17 @@ def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, m
     import numpy as np
     tabs = _rd_next_legal(ok, jmax)
     del ok
-    cells = None
-    if not os.environ.get("OT_REACH_NO_C") == "1":
+    why = "OT_REACH_NO_C=1"
+    if os.environ.get("OT_REACH_NO_C") != "1":
         try:
             import reach_astar_c
             cells = reach_astar_c.solve(nx, ny, tabs, s, g, step, turn_um, max_expand)
             return None if cells is None else _rd_polyline([(xs[i], ys[j]) for i, j in cells], a, b)
-        except ImportError:
-            pass
-        except reach_astar_c.ReachAstarUnavailable:
-            pass
+        except ImportError as e:
+            why = f"reach_astar_c not importable ({e})"
+        except reach_astar_c.ReachAstarUnavailable as e:
+            why = f"no C A* ({e})"
+    _rd_note_fallback(why)
     nxt = [t.astype(np.uint8).tobytes() if jmax <= 255 else t.ravel().tolist() for t in tabs]
     DV = ((-1, 0), (0, -1), (0, 1), (1, 0))
     STEP = ((-ny, 1), (-1, 1), (1, 1), (ny, 1))     # flat-index delta of one cell per direction code

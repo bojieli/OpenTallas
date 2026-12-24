@@ -18,6 +18,13 @@ import die_trial as DT  # noqa: E402
 SITES = {}
 
 
+class _Unpickler(pickle.Unpickler):
+    def find_class(self, module, name):         # a kit runs die_trial.py as __main__: its classes are pickled as __main__.X
+        if module == "__main__" and hasattr(DT, name):
+            return getattr(DT, name)
+        return super().find_class(module, name)
+
+
 def one(row):
     t = time.time()
     old = DT.reach_detour_legacy(SITES[row["site"]], tuple(row["a"]), tuple(row["b"]), row["reach"], row["step"], row["margin"],
@@ -38,7 +45,7 @@ def main():
     rows = [r for r in rows if r.get("site") is not None]       # bay sites are not recorded
     for k in sorted({r["site"] for r in rows}):
         with open(os.path.join(a.dir, f"site{k}.pkl"), "rb") as fh:
-            SITES[k] = pickle.load(fh)
+            SITES[k] = _Unpickler(fh).load()
     pri = [r for r in rows if r["margin"] > 600.0 or r["route"] is None]
     rest = [r for r in rows if r["margin"] <= 600.0 and r["route"] is not None]
     random.Random(a.seed).shuffle(rest)
