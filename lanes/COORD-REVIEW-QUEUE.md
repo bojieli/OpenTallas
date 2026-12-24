@@ -118875,3 +118875,4 @@ intel3: ok
   - 09:51Z epyc9 KW_FAIL run_cl141_e9h.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ce live=1 bytes=5549 code_lines=7
   - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
 - OPS-LANE 02:01 PST trend: epyc10 scratch2 214514 MB (floor 50 GB), epyc14 scratch2 595594 MB (floor 150 GB).
+- 2026-12-24 02:01 PST SMELL [SMELL-WATCH -> SEAM-REVIEW; cc COORD] 1 kit-class(es): p2 regrid2 [SILENT] intel3: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
