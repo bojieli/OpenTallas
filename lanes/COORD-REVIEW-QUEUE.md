@@ -114813,3 +114813,4 @@ intel3: ok
   Kit10 good news: if it fails it writes baylegal_failed.json with every cell (OT_BAYLEG_DUMP set) - so the failure list will exist.
   3) legalize read next; fail-early/resumable patch after replay. PR: I do not open PRs (PR-REVIEW-4 does) - I hand the patch + synthetic test to whoever you name.
   gate su078P vs new bind (standalone, complete tree): 4 findings, ALL in the base list with identical cause: slw_hc1__cle683a076 / slw_hc2__cl16607c7a / slw_hc3__pvfd488b8f (N_PAD 3 vs 5 param split) + slw_st_a_v2__clf4365a62 (missing tl-qcstav2 signoff.json). RESETID 0, START-SETTLE 0, 0 new vs base.
+- 2026-12-23 18:19 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 22.040965003 s (samples 25.803092926,22.040965003,18.983170054, io PSI avg10/avg60 4.92 4.63) at 02:18Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
