@@ -40,10 +40,10 @@ def test_horizontal_layer_snaps_y_and_unknown_layer_is_unchanged():
     assert [(s[2], s[3]) for s in G.strap_pin_sites(P, tn)] == [(302.4, 9.0)]
 
 
-def _core_plan(sites, core_h, w=100.0, h=100.0):
+def _core_plan(sites, core_h, w=100.0, h=100.0, halo=S.TAP_CLEAR_UM):
     """A type with one hard core over the bottom `core_h` um of the outline; unknown layer -> no track snap."""
     P, tn = _plan(sites, layers={})
-    P.types[tn].update(outline_um=[w, h], hard_cores=[dict(inst="u_core", origin_um=[0.0, 0.0], outline_um=[w, core_h])])
+    P.types[tn].update(outline_um=[w, h], hard_cores=[dict(inst="u_core", origin_um=[0.0, 0.0], outline_um=[w, core_h])], idstrap_halo_um=halo)
     return P, tn
 
 
@@ -87,3 +87,24 @@ def test_blocked_site_moves_to_the_nearest_free_lattice_point():
     got = ((x - x0) / step) ** 2 + ((y - y0) / step) ** 2
     assert got == pytest.approx(best, abs=1e-3)
     assert y >= core_h + S.TAP_CLEAR_UM - 0.05
+
+
+def test_default_halo_is_zero_only_a_site_inside_a_core_moves():
+    # COORD 12-24: the counted QC dbs keep sites 0-8.64 um off a core; without the plan key the ports stay byte-identical to them
+    P, tn = _core_plan([[10.0, 53.0], [20.0, 47.0]], 50.0, halo=None)
+    del P.types[tn]["idstrap_halo_um"]
+    sps = G.strap_pin_sites(P, tn)
+    assert (sps[0][2], sps[0][3]) == (10.0, 53.0)          # 3 um above the core edge: inside the 8.64 um halo only -> kept
+    assert sps[1][3] >= 50.0                                 # 3 um inside the core -> moved out
+
+
+def test_plan_key_sets_the_halo_per_type():
+    P, tn = _core_plan([[10.0, 53.0]], 50.0, halo=S.TAP_CLEAR_UM)
+    assert G.strap_halo_um(P, tn) == S.TAP_CLEAR_UM
+    assert G.strap_pin_sites(P, tn)[0][3] >= 50.0 + S.TAP_CLEAR_UM - 0.05
+    P, tn = _core_plan([[10.0, 53.0]], 50.0, halo=0)
+    assert G.strap_pin_sites(P, tn)[0][3] == 53.0
+
+
+def test_schema_accepts_the_key():
+    assert S.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"]["minimum"] == 0

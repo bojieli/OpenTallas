@@ -8216,6 +8216,10 @@
        "stage1"
       ]
      },
+     "idstrap_halo_um": {
+      "type": "number",
+      "minimum": 0
+     },
      "leaf_params": {
       "type": "array",
       "minItems": 1,
