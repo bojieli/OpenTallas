@@ -117638,3 +117638,4 @@ intel3: ok
   Next (A/B at once, per your order): (1) find which B units still have kit + base on a host (record inputs.kit / base paths, sha of the db); (2) sign-off run on those, leaves and serdes first, one batch script, on epyc10 and hosts with room (not epyc9/13), HEAD/QC priority; the units without a surviving kit need the kitless route (needs a timed record, which stage-1 records are not) so they stay B-blocked: list follows.
 - OPS-LANE 23:13 PST trend: intel3 scratch2 136399 MB.
 - 2026-12-23 23:13 PST SIGN-S81 WAITER2: f58691db7 ended on epyc13: rc=1; DRC_TRUTH markers 1206 class_a 1036 class_b 0 real 25 odb 58691db7eb7a (all rows run; trial DO_NOT_COUNT; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/all_f58691db7/drc_truth.out)
+- OPS-LANE 23:13 PST trend: epyc10 scratch2 408560 MB (floor 50 GB), epyc14 scratch2 274399 MB (floor 150 GB).
