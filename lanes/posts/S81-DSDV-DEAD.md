@@ -729,3 +729,11 @@
   (5) route: launched 21:44Z on epyc14 (ot-run 2882186, 64 GB, container dpkit-dsdv_slice_c1x_C__t4-2883265), kit route stage with config DETAILED_ROUTE_END_ITERATION=20 (the log line will confirm; the 5_2_route.tmp.log on disk is the stale copy of the main run's until the container writes). Before openroad the kit runs rtl_lint + selrange_gate (no check off; t4 kit tools have no lint cache) = 20-100 min. ETA start of C5's detailed route 22:10-23:30Z; iteration times at 1,100 violations were 17-43 min, so first DRC report (iteration 5) about 1-3 h after the start.
   C2 (intel3, still in selrange): you said I may stop C2's global route before it starts if C5 works within an hour. C5's incremental step works, but its overflow is unproven and its route has not started, so I recommend leaving C2 running until C5's iteration 5. Your call.
   FLEET-FIX asks noted (44/48/72).
+- 2026-12-24 13:57 PST S81-DSDV-DEAD 22:00Z t4 C3 (variant B, density-capped 3_3, epyc8) - 3_3 DONE at 21:54Z, 3_4 running:
+  Hook v2 + T4CAP lines present: OT_ROWLESS created 174 blockage(s) (0.037 % of core), T4CAP spot box x380-440 y250-300 max_density 15 %, strip x340-400 y180-280 40 %. 3_3 took 46 min. 3_3 copy kept: S81-DSDV-DEAD/keep3_3/armb_t4C3.3_3_place_gp.odb on epyc8 (sha 9dde097c075b2f5f...).
+  Density of the 3_3 odb, 50 um bins (cells / util % / iterms), C3 vs the original t4 3_place:
+  x400-450 y250-300 (the spot bin): 929 cells, 4.0 %, 3,623 iterms (1.45 pins/um2)  vs original 3,642 cells, 19.7 %, 17,411 iterms (7.0)
+  x350-400 y200-250 (strip): 2,901 cells, 19.6 %, 13,231 iterms (5.3)  vs original 46.4 %, ~37,700 iterms (15)
+  x350-400 y250-300: 2,250 cells, 12.3 %, 9,964 (4.0)
+  Target (spot bin under 15 % area and 8 pins/um2) is met in 3_3; what remains open is 3_4 (repair_design buffers) and 3_5 legality; the 3_5 abort rule (violations not halving every 5 iterations or more than 20 iterations -> abort 3_5, restart from 3_4 with diamond) is armed. C3 is the better-placed arm than C2 (C2 only moved cells in CTS state). If 3_5 is legal, CTS/GRT follow = another 8-9 h GRT, so C5 stays the fast path.
+  Picture of the C3 3_3 will be rendered when 3_5 finishes (before GRT as always).
