@@ -117458,3 +117458,4 @@ intel3: ok
   - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t2-90d27235  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-d58a409b  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 06:42Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2469046-32209 exit=137 oth-ubuntu-2468067-1798094356
+- 2026-12-23 22:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 148.491490571 s (samples 346.082404737,148.491490571,106.556948840, io PSI avg10/avg60 46.21 47.20) at 06:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
