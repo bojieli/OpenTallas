@@ -2645,3 +2645,10 @@
   | epyc14 | 81 GB | 13 (759 GB, oldest 0.5 h) | 273 GB free | new folders ok |
   | intel3 | 136 GB | 1 (60 GB, oldest 0.0 h) | 118 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-23 19:32 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:32Z: MemAvailable 214 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 19:36 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:36Z (read-only watch; owner lane in column; no restart by me):
+  - 03:30Z epyc7 runitem runitem-slw_su_c__cl19bb38ef-882dab37  lane=QC-* | (no error line in journal)
+  - 03:30Z epyc7 runitem runitem-slw_su_c__cl92142dac-a41d9adb  lane=QC-* | (no error line in journal)
+  - 03:25Z epyc7 marker FAIL_route KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12 lane=KV-HGI-WIDE | FAIL_route make exit 127: no make error line: tail Took 99 seconds: write_abstract_lef -bloat_occupied_layers 
+  - 03:30Z epyc7 KW_FAIL runitem_gx311_cl19bb38ef.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
+  - 03:30Z epyc7 KW_FAIL runitem_gx311_cl92142dac.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
+  - 03:25Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: compassionate_visvesvaraya exit=137 
