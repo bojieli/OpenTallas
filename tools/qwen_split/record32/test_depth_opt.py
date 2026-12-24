@@ -105,3 +105,41 @@ def test_shared_nets_and_flops_are_kept():
     assert m['cells']['ff']['connections'] == {'C': [9], 'D': [21], 'Q': [30], 'R': [8]}
     drv = {c['connections']['Y'][0] for c in m['cells'].values() if 'Y' in c['connections']}
     assert {20, 21, 22} <= drv
+
+
+def _depth_from(m, bit):
+    """gates on the longest path from input net BIT to the output (unit cost, inverters free)"""
+    net = D.Net(m); memo = {}
+
+    def lv(b):
+        if b in memo:
+            return memo[b]
+        n = net.drv.get(b)
+        if n is None:
+            memo[b] = 0 if b == bit else -10**6
+        else:
+            c = net.cells[n]
+            ins = [x for p, bs in c['connections'].items() if c['port_directions'][p] == 'input' for x in bs if isinstance(x, int)]
+            memo[b] = D.UNIT.get(c['type'], 1.0) + max(lv(x) for x in ins)
+        return memo[b]
+    return lv(m['ports']['o']['bits'][0])
+
+
+def test_late_input_is_joined_last_by_the_late_option():
+    # QC-PIPE-RTL 12-23: LATE = an input that arrives late by routing (execution_active) sits one gate from the root of its AND/OR tree
+    def build():
+        cells = {}; prev = 2
+        for k in range(15):
+            cells[f'o{k}'] = cell('$_OR_', 100 + k, A=prev, B=3 + k); prev = 100 + k
+        return module(cells, range(2, 18), [prev])
+    m = build(); D.LATE.clear(); D.optimize(m)
+    assert _depth_from(m, 2) == 4                      # without the option the first leaf sits at the bottom of the balanced tree
+    m = build(); D.LATE.clear(); D.LATE[2] = 10.0; D.optimize(m)
+    try:
+        assert _depth_from(m, 2) == 1
+    finally:
+        D.LATE.clear()
+    rng = random.Random(5)
+    for _ in range(100):
+        v = [rng.randint(0, 1) for _ in range(16)]
+        assert evaluate(m, v) == evaluate(build(), v)
