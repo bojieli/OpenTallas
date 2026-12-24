@@ -3823,3 +3823,4 @@
   - 13:15Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_t3rl/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t3 has no placement_guides; no spec 
   - 13:18Z intel2 runitem runitem-hd_lep0N-17cccbda  lane=? | (no error line in journal)
   - 13:18Z intel2 KW_FAIL runitem.launch.log oord/autopilot/private_specs/HEAD-REBUILD/s81_head_hd_lep0N_1224051511 lane=S81-* | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc14 0.4 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
+- 2026-12-24 05:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:23Z: MemAvailable 570 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
