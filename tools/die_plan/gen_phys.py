@@ -2029,7 +2029,7 @@ def tail_copy_place(kd):
 
 PAD_CHAIN_SITE_HOOK = ("\n# PAD-CHAIN-SITE (FABLE-FIX-QC 11-18): landing-pad chains u_pd<D>_<bus>_<bit> sited from the kit netlist (launch -> captures)\n"
                        "uplevel #0 {source /work/pad_chain_site.tcl}\n")
-PAD_CHAIN_SITE_MODES = ("unsited", "auto", "all")
+PAD_CHAIN_SITE_MODES = ("unsited", "auto", "all", "spread")
 
 
 def pad_chain_site_place(kd, env=None, cap_um=None):
@@ -2058,6 +2058,11 @@ def pad_chain_site_place(kd, env=None, cap_um=None):
         f_.write(PAD_CHAIN_SITE_HOOK)
     mk = (kd / "config.mk").read_text()
     cap = "" if cap_um is None else f"export OT_PAD_CHAIN_PITCH_CAP_UM = {float(cap_um):g}\n"
+    if mode == "spread":      # TOOLFIX-PADSPREAD: the spread knobs travel with the kit (only in this mode; other modes' config.mk unchanged)
+        e = os.environ if env is None else env
+        for k_ in ("OT_PAD_CHAIN_SPREAD_ROWS", "OT_PAD_CHAIN_SPREAD_UM"):
+            if str(e.get(k_, "")).strip():
+                cap += f"export {k_} = {str(e[k_]).strip()}\n"
     (kd / "config.mk").write_text(mk.rstrip("\n") + f"\nexport OT_PAD_CHAIN_SITE = {mode}\n" + cap)
     return mode
 
