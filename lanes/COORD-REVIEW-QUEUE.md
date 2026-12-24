@@ -118225,3 +118225,14 @@ intel3: ok
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-24 00:33 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e46b3d1cbc8f: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 00:34 PST trend: intel3 scratch2 100757 MB.
+- 2026-12-24 00:34 PST FLEET-FIX HOST TABLE 08:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 98 GB free < floor 100 GB  |
+  | epyc7 | 16 GB | 12 (680 GB, oldest 0.3 h) | 260 GB free | new folders ok |
+  | epyc8 | 85 GB | 16 (980 GB, oldest 0.3 h) | 595 GB free | new folders ok |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 18 GB free < floor 50 GB  |
+  | epyc10 | 126 GB | 15 (1036 GB, oldest 0.9 h) | 403 GB free | new folders ok |
+  | epyc13 | ? | 0 | ? | new folders ok |
+  | epyc14 | 41 GB | 0 | 434 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 98 GB free < floor 100 GB  |
