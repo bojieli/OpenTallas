@@ -116862,3 +116862,4 @@ intel3: ok
 - 2026-12-23 21:42 PST epyc8 scratch2 free 178 GB (state ok -> roomy; low <40, roomy >=150)
 - 2026-12-23 21:42 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 136 GB < 145. Writers: dpkit-svc_hi_dsdv_svc_pvso_entry__t1_rs-114366  MB-upper;dpkit-dsdv_slice_lepe_mu_C__t1-392359  MB-upper;
 - OPS-LANE 21:42 PST trend: epyc10 scratch2 304549 MB (floor 50 GB), epyc14 scratch2 138669 MB (floor 150 GB).
+- OPS-LANE 21:43 PST trend: intel3 scratch2 85710 MB.
