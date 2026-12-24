@@ -46,12 +46,13 @@ import signoff_profile as SP  # noqa: E402
 GS, GH = -42.0, 0.0
 HEI_AVOID_FROZEN_M2 = False
 def freeze_default(name, on=False, off=False):
-    """S81-COL-STAGE2 12-22 (COORD): ECO routes of S81 flat columns (unit name col_h9_* / col_h10_*) hold every unrelated net FIXED by default.
-    Measured: without it DRT re-routes kept neighbours and plateaus (30..2900 violations, 0 on a selected net), leaving 42-352 shorts (34 of 112 columns)
-    and DRT-1231.  --hei-no-freeze-unrelated restores the old route; --hei-freeze-unrelated forces it on any unit."""
+    """HEI-FREEZE-DEFAULT 12-24 (COORD): EVERY ECO route holds every unrelated net FIXED by default (was: S81 flat columns col_h9_* / col_h10_* only; two other S81 runs
+    printed 'OT_ECO_DRT guard: 0 FIXED-wired nets snapshotted', routed the whole block again, 33,007 violations in iteration 0, 10 h without finishing).  Measured on columns:
+    without it DRT re-routes kept neighbours and plateaus (30..2900 violations), leaving 42-352 shorts and DRT-1231.  --hei-no-freeze-unrelated restores the old route
+    (the explicit opposite flag wins over --hei-freeze-unrelated); `name` is kept for the callers."""
     if off:
         return False
-    return bool(on) or re.match(r"^(dp_)?col_h(9|10)_", os.path.basename(str(name or ""))) is not None
+    return True
 
 
 def release_pass_default(name, on=False, off=False):
@@ -73,7 +74,7 @@ def drt_end_iter_default(name, n=None):
 HEI_DRT_END_ITER = 0
 SLOT_RADIUS_UM = 20.0           # free-site search radius around a padded capture pin (--slot-radius-um; 20 = the value every earlier run used; S81-COL-STAGE2 12-24: pv0a45e191 / pvd9381c1d were refused 'no_site ... within 20 um')
 HEI_RELEASE_PASS = False       # S81-COL-STAGE2 12-22: a frozen ECO route that ends with DRC markers gets the released-net second pass (--hei-no-release-pass = off)
-HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
+HEI_FREEZE_UNRELATED = False   # the ECO routes hold every unrelated net FIXED (main() sets it True by default, freeze_default; --hei-no-freeze-unrelated = off)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
 
@@ -824,6 +825,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--freeze-unrelated"]
         if HEI_RELEASE_PASS:
             cmd += ["--release-pass"]
+    else:
+        cmd += ["--no-freeze-unrelated"]                  # the run's default is the frozen route: the plain one is asked for by name
     if HEI_DRT_END_ITER > 0:
         cmd += ["--drt-end-iter", HEI_DRT_END_ITER]
     if insert_tcl:

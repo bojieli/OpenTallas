@@ -1552,15 +1552,13 @@ def test_an_insert_that_failed_with_its_own_error_or_the_frame_guard_is_not_retr
     assert rc == 1 and calls == ["e3"]                                                      # only rc 3 (a failed step) is retried
 
 
-def test_freeze_unrelated_is_default_for_s81_flat_columns_only():
-    """S81-COL-STAGE2 12-22: column ECO routes freeze kept nets (else DRT plateaus and leaves shorts); other types keep today's route"""
-    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "/x/kits/col_h9_r0_p5__t1__pvee6f8140"):
-        assert S2.freeze_default(n)
+def test_freeze_unrelated_is_default_for_every_unit():
+    """HEI-FREEZE-DEFAULT 12-24: two S81 runs of other names routed the whole block again (33,007 violations in iteration 0); every unit freezes unless told not to"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "dp_hd_serdes", "dp_kv3_pv_v3e", "dp_dsdv_col_h9_x", "", None):
+        assert S2.freeze_default(n) is True
         assert not S2.freeze_default(n, off=True)              # --hei-no-freeze-unrelated wins
-    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e", "dp_qfd_tile_nl_a0c", "dp_dsdv_col_h9_x", "", None):
-        assert not S2.freeze_default(n)                       # not a column: default stays off
-        assert S2.freeze_default(n, on=True) is True           # explicit flag still forces it
         assert not S2.freeze_default(n, on=True, off=True)
+        assert S2.freeze_default(n, on=True) is True
 
 
 def _main_setting(monkeypatch, name, *flags):
@@ -1571,16 +1569,11 @@ def _main_setting(monkeypatch, name, *flags):
     return S2.HEI_FREEZE_UNRELATED
 
 
-def test_main_sets_freeze_default_for_columns_and_honours_both_flags(monkeypatch):
-    """no flag at all (the new default, not the explicit flag the proofs used), other units, and the explicit opposite flag"""
-    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_col_h10_r0_p4__t1__pvc9270d09"):
+def test_main_sets_freeze_default_for_every_unit_and_honours_both_flags(monkeypatch):
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_hd_serdes", "dp_kv3_pv_v3e", "dp_s81_other_x"):
         assert _main_setting(monkeypatch, n) is True
         assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
         assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
-    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e"):
-        assert _main_setting(monkeypatch, n) is False
-        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
-        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
 
 
 def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
@@ -1590,7 +1583,8 @@ def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
     for on in (True, False):
         monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", on)
         S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
-    assert "--freeze-unrelated" in seen[0] and "--freeze-unrelated" not in seen[1]
+    assert "--freeze-unrelated" in seen[0] and "--no-freeze-unrelated" not in seen[0]
+    assert "--freeze-unrelated" not in seen[1] and "--no-freeze-unrelated" in seen[1]          # the run defaults to frozen: the plain route is asked for by name
 
 
 def test_main_sets_drt_end_iter_16_for_columns(monkeypatch):

@@ -431,3 +431,33 @@ def test_have_routes_stage_check_is_answered_from_the_guide_census_after_the_kep
     r = tcl(mock + AUDIT.replace("nok {g3}", "nok {}").replace("nstale {g4} nbare {}", "nstale {} nbare {}")
             + f'set ::env(OT_ECO_GUARD_AUDIT) warn\nsource {RD / "eco_drt_pre.tcl"}\nputs "HR [grt::have_routes]"\n')
     assert "HR 0" in r.stdout
+
+
+def test_a_freeze_with_zero_fixed_nets_on_a_routed_database_stops_the_route():
+    """HEI-FREEZE-DEFAULT 12-24: 'OT_ECO_DRT guard: 0 FIXED-wired nets snapshotted' with the freeze on means the whole block is re-routed: stop with a clear error"""
+    body = 'proc dec {m args} {switch $m {begin {} next {} getWireType {return ROUTED}}}\not_eco_detailed_route -verbose 1\nputs "ARGS $::DRT_ARGS"\n'      # every wire ROUTED: nothing FIXED
+    r = drt(body, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL: the freeze is on" in r.stderr and "0 FIXED-wired nets exist on a routed database" in r.stderr
+    assert "ARGS -droute_end_iter" not in r.stdout                  # detailed_route was never called (tclsh on stdin goes on after an error: the output is the verdict)
+    r = drt(body, env={"OT_HEI_FREEZE_UNRELATED": "1", "OT_ECO_DRT_ALLOW_EMPTY_FREEZE": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout
+    r = drt(body)
+    assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout      # no freeze: nothing to snapshot is normal
+
+
+def test_a_freeze_on_a_database_with_zero_routed_nets_does_not_stop_the_route():
+    """PR-REVIEW-4 #1106: the guard errors only when the database holds routed nets but no FIXED one; with no wired net at all the route runs"""
+    nowire = ('proc dec {m args} {switch $m {begin {} next {} getWireType {return ROUTED}}}\n'
+              'proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return NULL} default {error "net a $m"}}}\n'
+              'proc nb {m args} {switch $m {getName {return net_b} isSpecial {return 0} getWire {return NULL} default {error "net b $m"}}}\n'
+              'ot_eco_detailed_route -verbose 1\nputs "ARGS $::DRT_ARGS"\n')
+    r = drt(nowire, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stderr + r.stdout and "ARGS -droute_end_iter 22" in r.stdout
+    # the same database with one wired net errors (the wire test and the count are both load-bearing)
+    onewire = nowire.replace("proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return NULL}", "proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return wa}")
+    r = drt(onewire, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "0 FIXED-wired nets exist on a routed database" in r.stderr
+    # a special net does not count as routed
+    special = onewire.replace("proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0}", "proc na {m args} {switch $m {getName {return net_a} isSpecial {return 1}")
+    r = drt(special, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stderr and "ARGS -droute_end_iter 22" in r.stdout

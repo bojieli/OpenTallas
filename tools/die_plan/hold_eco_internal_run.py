@@ -587,10 +587,46 @@ def drt_end_iter_env(n):
     return ["-e", "OT_ECO_DRT_MAX_ITER=%d" % n] if n > 0 else []
 
 
-def freeze_unrelated_on(flag, environ=None):
-    """STAGE2-FREEZE 12-17: the ECO route freezes every unrelated net when --freeze-unrelated is given or OT_HEI_FREEZE_UNRELATED=1; unset = today's route"""
+def freeze_unrelated_on(flag, environ=None, off=False):
+    """HEI-FREEZE-DEFAULT 12-24 (COORD): the ECO route freezes every unrelated net BY DEFAULT; --no-freeze-unrelated or OT_HEI_FREEZE_UNRELATED=0 gives today's plain route back
+    (STAGE2-FREEZE 12-17 had it opt-in).  A plain route re-routes the whole block (two S81 runs: 33,007 violations in iteration 0, 10 h)."""
     environ = os.environ if environ is None else environ
-    return bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
+    if off or environ.get("OT_HEI_FREEZE_UNRELATED") == "0":
+        return False
+    return True
+
+
+def freeze_for_run(flag, off, checkpoint, environ=None):
+    """the freeze setting of one run: freeze_unrelated_on, except that a resume of an UNFROZEN checkpoint (no fz_state.tsv beside hei_grt.odb) continues unfrozen when the
+    freeze is on only by the new default (not asked for by --freeze-unrelated / OT_HEI_FREEZE_UNRELATED=1): the route would otherwise stop on 'the checkpoint has no fz_state.tsv'"""
+    environ = os.environ if environ is None else environ
+    on = freeze_unrelated_on(flag, environ, off=off)
+    asked = bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
+    if on and not asked and checkpoint is not None and not (Path(checkpoint) / "fz_state.tsv").is_file():
+        print("OT_HEI_FREEZE default off for this run: the checkpoint %s comes from an unfrozen route (no fz_state.tsv); ask --freeze-unrelated to fail instead" % checkpoint, flush=True)
+        return False
+    return on
+
+
+def freeze_why(flag, off, checkpoint, environ=None):
+    """the reason of the freeze setting, for RESULT.json (limits.freeze_reason): a consumer sees an unfrozen run without reading the log"""
+    environ = os.environ if environ is None else environ
+    if freeze_for_run(flag, off, checkpoint, environ):
+        return "on"
+    if off:
+        return "off: --no-freeze-unrelated"
+    if environ.get("OT_HEI_FREEZE_UNRELATED") == "0":
+        return "off: OT_HEI_FREEZE_UNRELATED=0"
+    return "off: resumed checkpoint without fz_state"
+
+
+def route_freeze_env(rt, flag, off, checkpoint, environ=None):
+    """-> (freeze on?, docker env/mount args of the route container for it): the one place --freeze-unrelated / --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED / the
+    checkpoint of a resume are turned into OT_HEI_FREEZE_UNRELATED=1 and the clock lock (none when the plain route is asked for)"""
+    on = freeze_for_run(flag, off, checkpoint, environ)
+    if not on:
+        return False, []
+    return True, ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (Path(rt) / "tools/die_plan/clk_freeze.tcl")]
 
 
 RELEASE_CAP = 200
@@ -800,6 +836,7 @@ def main(argv=None):
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
+    ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
@@ -1036,9 +1073,10 @@ def main(argv=None):
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
     env += drt_end_iter_env(a.drt_end_iter)
-    if freeze_unrelated_on(a.freeze_unrelated):
-        env += ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (rt / "tools/die_plan/clk_freeze.tcl")]
-        res["limits"]["freeze_unrelated"] = True
+    freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
+    env += fz_env
+    res["limits"]["freeze_unrelated"] = bool(freeze)
+    res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
     extra = []
@@ -1075,7 +1113,7 @@ def main(argv=None):
             if ln.startswith("LIM obstructions"):
                 return int(ln.split()[-1])
         return None
-    if a.release_pass and freeze_unrelated_on(a.freeze_unrelated):
+    if a.release_pass and freeze:
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
                                                      lambda cmd, log: run(cmd, log))
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
