@@ -31,6 +31,8 @@ def relto(path):
     return os.path.relpath(os.path.realpath(str(path)), os.path.realpath(str(COORD)))
 WINDOW_H = float(os.environ.get('OT_INGEST_WINDOW_H', 96))
 CHUNK_BYTES = float(os.environ.get('OT_INGEST_CHUNK_GB', 3)) * 1e9     # FLOW-CANARY-1121: new bytes per archive pass
+HOUR_BYTES = float(os.environ.get('OT_INGEST_HOUR_GB', 0)) * 1e9        # COORD 12-23: cap on the NEW bytes streamed in ONE run (CHUNK_GB is per pass, passes repeat); 0 = no cap (old behaviour)
+SENT_TOTAL = 0                                                          # bytes streamed to the archive by this run
 DEADLINE_S = float(os.environ.get('OT_INGEST_DEADLINE_S', 2600))        # stop starting passes before the 3000 s unit cap
 RATE = float(os.environ.get('OT_INGEST_MBPS', 40)) * 1e6
 HOST_TOOL = '~/.local/share/ot-autoclean-auto/ot-autoclean.py'
@@ -289,12 +291,13 @@ def stream(host, base, todo, overwrite=False):
     p2 = subprocess.Popen(AGI + ['set -o pipefail; mkdir -p %s && zstd -q -d -c | tar -C %s %s -xf -' % (q, q, '--unlink-first' if overwrite else '--skip-old-files')],
                           stdin=subprocess.PIPE)
     t0, sent = time.time(), 0
+    global SENT_TOTAL
     while True:
         if time.time() > T_START + HARD_S:
             p1.kill(); p2.kill(); p1.wait(); p2.wait(); return False
         b = p1.stdout.read(1 << 20)
         if not b: break
-        p2.stdin.write(b); sent += len(b)
+        p2.stdin.write(b); sent += len(b); SENT_TOTAL += len(b)
         wait = sent / RATE - (time.time() - t0)
         if wait > 0: time.sleep(wait)
     p2.stdin.close()
@@ -325,9 +328,13 @@ DB_FILE = re.compile(r'\.(odb|def|gds|gds2|oas)(\.(zst|gz))?$')
 
 
 def metadata_only(files):
-    """[(path, size, ...)] without the routed-DB files, unless OT_INGEST_FULL_DB is set"""
+    """[(path, size, ...)] without the routed-DB files, unless OT_INGEST_FULL_DB is set.
+    OT_INGEST_SKIP_RE (COORD 12-23, archive nearly full; unset = nothing more is skipped): a regex on the path; matching files are not archived
+    either, like the routed DB files (e.g. '\\.(lib|spef)(\\.zst)?$' for the re-creatable sign-off kit libs); records still count"""
     if os.environ.get('OT_INGEST_FULL_DB'): return list(files)
-    return [f for f in files if not DB_FILE.search(f[0])]
+    skip = os.environ.get('OT_INGEST_SKIP_RE')
+    skip = re.compile(skip) if skip else None
+    return [f for f in files if not DB_FILE.search(f[0]) and not (skip and skip.search(f[0]))]
 
 
 def hash_on_archive(h, hash_cmd, lst, timeout):
@@ -671,6 +678,8 @@ def main():
     if not dry:
         for h in ORDER * 8:                              # one pass per chunk; a host with more than CHUNK_BYTES comes round again
             if not byh.get(h) or time.time() - t0 > DEADLINE_S: continue
+            if HOUR_BYTES and SENT_TOTAL >= HOUR_BYTES:
+                say('hour cap', HOUR_BYTES / 1e9, 'GB reached (sent %.2f GB): no further archive pass this run' % (SENT_TOTAL / 1e9)); break
             try:
                 sha, P = archive_host(h, byh[h], fails, CHUNK_BYTES)
             except Exception as e:                      # one host's archive step never aborts the other hosts' records
