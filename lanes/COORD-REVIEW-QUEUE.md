@@ -102906,3 +102906,4 @@ intel3: ok
   kv3_head_eighth_e5: TT +34.15, FF -1.84 (3) unchanged -> those 3 are NOT strap-related: still open, class to check.
   kv3_head_eighth_e1: so7 not finished yet.
   Still running: so6 (v2 SRAM libs) for ectlk_q1/q3 (intel2), q2 (epyc13), core_prompt (intel3). All NOT SIGNED (drc NOT RUN). Nothing enqueued.
+- 2026-12-24 10:56 PST DIED [SIGN-S81-1222] ot-run oth-ubuntu-1275035-1798138519 on renewed-glider: rc=3 after 69 s, ended 18:56:24, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/pf/dsdv_gunit_l4r/rb.out, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/pf/dsdv_gunit_l4r/rb --mem 16 --threads 8 -- python3 -I /srv/opentallas-sc | class=NO-PATTERN cause=ROUTE_BIND REFUSED oom 85fe04f1d36d re-check needs 32 GB: the iter0 session of a 104 MB database; the sign-off
