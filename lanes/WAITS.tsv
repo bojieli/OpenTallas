@@ -1,28 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-17 01:05:35	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_p9m9/gen/kv3_pv_v3:grt	1	1374	no	-
-2026-12-17 01:09:41	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv8c197f8e_1216220133/gen/col_h9_r0_p1__t1__pv8c197f8e:cts	0	1609	no	-
-2026-12-17 01:09:44	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb49c16c8_1216220040/gen/col_h9_r0_p1__t1__pvb49c16c8:cts	0	1614	no	-
-2026-12-17 01:10:14	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb3e2a60a_1216220226/gen/col_h9_r0_p1__t1__pvb3e2a60a:cts	0	1618	no	-
-2026-12-17 01:10:46	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1216220325/gen/col_h9_r0_p1__t1__pv697f40c9:cts	0	1675	no	-
-2026-12-17 01:11:48	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_p9r2/gen/kv3_pv_v1n:grt	124	1811	yes	-
-2026-12-17 01:12:21	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p5__t1__pvb22875c0_1216214606/gen/col_h9_r0_p5__t1__pvb22875c0:cts	124	1824	yes	-
-2026-12-17 01:15:00	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3ne_p9m9/gen/kv3_pv_v3ne:grt	124	1828	yes	-
-2026-12-17 01:15:55	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1216211111/gen/svc_hi_dsdv_svc_rs__t4_att:cts	124	1808	yes	-
-2026-12-17 01:18:28	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p5__t1__pvb22875c0_1216214606/gen/col_h9_r0_p5__t1__pvb22875c0:cts	0	367	no	-
-2026-12-17 01:20:31	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r1__t1__cl49d7a23e__pv88891f20_1216212052/gen/col_h9_r1__t1__cl49d7a23e__pv88891f20:route	124	1835	yes	-
-2026-12-17 01:20:34	tolerant-swine	-	status	oth-ubuntu-223114-1797498756	66	21	no	-
-2026-12-17 01:20:34	tolerant-swine	-	status	oth-ubuntu-2722776-1797497992	66	21	no	-
-2026-12-17 01:20:34	tolerant-swine	-	status	oth-ubuntu-3219549-1797498683	66	21	no	-
-2026-12-17 01:20:34	tolerant-swine	-	status	oth-ubuntu-3931496-1797497992	66	21	no	-
-2026-12-17 01:22:33	tolerant-swine	-	status	otrun-ubuntu-1607090	66	0	no	-
-2026-12-17 01:22:33	tolerant-swine	-	status	otrun-ubuntu-1700053	66	0	no	-
-2026-12-17 01:22:34	tolerant-swine	-	status	otrun-ubuntu-1607217	66	0	no	-
-2026-12-17 01:22:34	tolerant-swine	-	status	otrun-ubuntu-1710310	66	0	no	-
-2026-12-17 01:22:45	tolerant-swine	-	pid	1607217	66	0	no	-
-2026-12-17 01:25:24	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4_p9m9/gen/kv3_pv_v4:route	124	1826	yes	-
-2026-12-17 01:27:10	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3ne_p9m9/gen/kv3_pv_v3ne:grt	0	730	no	-
-2026-12-17 01:27:43	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen/kv3_pv_v6:route	124	1807	yes	-
-2026-12-17 01:28:40	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1_p9m9/gen/kv3_pv_v1:route	124	1822	yes	-
 2026-12-17 01:40:40	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv8c197f8e_1216220133/gen/col_h9_r0_p1__t1__pv8c197f8e:grt	124	1859	yes	-
 2026-12-17 01:40:40	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb49c16c8_1216220040/gen/col_h9_r0_p1__t1__pvb49c16c8:grt	124	1855	yes	-
 2026-12-17 01:41:07	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb3e2a60a_1216220226/gen/col_h9_r0_p1__t1__pvb3e2a60a:grt	124	1853	yes	-
@@ -2215,10 +2191,12 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-24 00:44:54	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1814	yes	-
 2026-12-24 00:48:29	outgoing-giraffe	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8:route	124	1811	yes	-
 2026-12-24 00:53:31	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/ioft/gen/kv3_io_ft:cts	0	420	no	-
+2026-12-24 01:03:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/eo/gen/kv3_hub_Eo:cts	124	1800	yes	-
 2026-12-24 01:07:01	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4:grt	0	1814	no	-
 2026-12-24 01:11:18	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
 2026-12-24 01:15:08	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1814	yes	-
 2026-12-24 01:18:36	outgoing-giraffe	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8:route	124	1807	yes	-
+2026-12-24 01:20:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/eo/gen/kv3_hub_Eo:cts	0	1020	no	-
 2026-12-24 01:41:32	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
 2026-12-24 01:43:01	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1814	yes	-
 2026-12-24 01:45:21	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1813	yes	-
@@ -2272,3 +2250,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-24 08:44:38	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	0	302	no	-
 2026-12-24 08:49:52	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1822	yes	-
 2026-12-24 08:59:06	civil-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_fe_v2_1224065057/gen/sle_fe_v2:cts	124	1811	yes	-
+2026-12-24 09:20:16	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1824	yes	-
+2026-12-24 09:29:16	civil-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_fe_v2_1224065057/gen/sle_fe_v2:cts	124	1809	yes	-
