@@ -40,7 +40,7 @@ proc BLK {m} { return {K1 K2 K3} }
 def test_a_log_with_hook_blockages_is_refused_and_a_log_with_none_is_not(tmp_path, monkeypatch):
     c = Check(tmp_path, monkeypatch)
     orig = RB.run_logged
-    for n, refused in ((0, False), (3, True)):
+    for n, refused in ((0, False), (1, True), (3, True)):
         def runner(cmd, log, n=n):
             work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
             (work / "check.drc.rpt").write_text("")
@@ -53,3 +53,34 @@ def test_a_log_with_hook_blockages_is_refused_and_a_log_with_none_is_not(tmp_pat
             assert "hook blockage left" in str(e.value)
         else:
             RB.check_only(c.p, "img", runner=runner, mem=8)
+
+
+def run_with_log(tmp_path, monkeypatch, lines):
+    c = Check(tmp_path, monkeypatch)
+
+    def runner(cmd, log, lines=lines):
+        work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
+        (work / "check.drc.rpt").write_text("")
+        (work / "after.odb").write_text("copy of the database")
+        Path(log).write_text("OT_OBSTRUCTIONS 0\n%s%sOT_CHECK_DONE\n" % (lines, CLEAN_LOG))
+        return 0
+    return RB.check_only(c.p, "img", runner=runner, mem=8)
+
+
+def test_a_check_log_without_the_count_line_is_refused(tmp_path, monkeypatch):
+    with pytest.raises(RB.Refused) as e:
+        run_with_log(tmp_path, monkeypatch, "")
+    assert "no OT_HOOK_BLOCKAGES line" in str(e.value)
+
+
+@pytest.mark.parametrize("lines", ["OT_HOOK_BLOCKAGES 0\nOT_HOOK_BLOCKAGES 2\n", "OT_HOOK_BLOCKAGES 2\nOT_HOOK_BLOCKAGES 0\n"])
+def test_every_count_line_counts_not_the_first_or_the_last(tmp_path, monkeypatch, lines):
+    with pytest.raises(RB.Refused) as e:
+        run_with_log(tmp_path, monkeypatch, lines)
+    assert "hook blockage left" in str(e.value)
+
+
+def test_an_error_text_instead_of_a_count_is_no_count(tmp_path, monkeypatch):
+    with pytest.raises(RB.Refused) as e:
+        run_with_log(tmp_path, monkeypatch, "OT_HOOK_BLOCKAGES ERROR invalid command\n")
+    assert "no OT_HOOK_BLOCKAGES line" in str(e.value)

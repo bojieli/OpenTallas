@@ -1434,7 +1434,7 @@ foreach so_mn [lsort [array names so_link_state]] {
 # HOOK-BLOCKAGE gate (COORD 12-24): a placement blockage the rowless_block hook made (record: block properties ot_rowless_boxes / ot_rowless_fixed, kept in the written db)
 # must not be in a database that is signed; plan-owned blockages are not in the record and stay allowed
 set so_hb 0; set so_hb_first {}
-catch {
+if {[catch {
   set so_gb [ord::get_db_block]; array unset so_hk
   foreach so_pn {ot_rowless_boxes ot_rowless_fixed} {
     set so_pr [odb::dbStringProperty_find $so_gb $so_pn]
@@ -1442,8 +1442,11 @@ catch {
   }
   foreach so_bk [$so_gb getBlockages] { set so_bb [$so_bk getBBox]; set so_key "[$so_bb xMin],[$so_bb yMin],[$so_bb xMax],[$so_bb yMax]"
     if {[info exists so_hk($so_key)]} { incr so_hb; if {$so_hb_first eq {}} { set so_hb_first $so_key } } }
+} so_hb_err]} {
+  so HOOK_BLOCKAGES ERROR [string map {"\n" " "} $so_hb_err]
+} else {
+  so HOOK_BLOCKAGES $so_hb [expr {$so_hb_first eq {} ? {-} : $so_hb_first}]
 }
-so HOOK_BLOCKAGES $so_hb [expr {$so_hb_first eq {} ? {-} : $so_hb_first}]
 so LINK $so_link_total $so_l_logic $so_l_linked $so_l_empty $so_l_unl
 so LINK_UNLINKED [lrange $so_l_ul 0 59]
 so LINK_EMPTY [lrange $so_l_el 0 59]
@@ -2591,6 +2594,8 @@ def corner_result(parsed, hard_signed=(), fresh=False):
     if hb and hb[0].isdigit():
         out["hook_blockages"] = int(hb[0])
         out["hook_blockage_first"] = hb[1] if len(hb) > 1 and hb[1] != "-" else None
+    elif hb:
+        out["hook_blockage_error"] = " ".join(hb[1:])[:200] or hb[0]
     pg = (kv.get("PG") or "").split()
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None
@@ -2802,6 +2807,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")
     res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")), fresh=True)
+    res["hook_blockage_probe"] = True       # COORD 12-24: this session script asked for the hook-blockage count; a corner record without the marker is an older one and stays valid
     res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_libs_sha256=macro_libs_sha(mlibs), macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
                errors=re.findall(r"\[ERROR[^\n]*", text)[:5])
     if ftd:
@@ -4539,10 +4545,13 @@ def evaluate(rec, insertion_target=None):
                       for c, v in bad.items()] +
                      [f"{c.upper()}: empty master {m}: {why}" for c, eb in empty_bad.items() for m, why in sorted(eb.items())])
     hbc = {c: C[c]["hook_blockages"] for c in done if C[c].get("hook_blockages") is not None}
-    if hbc:                                                   # a record of an older session script has no census: no check (nothing to refuse on)
-        put("hook_blockages", "FAIL" if any(hbc.values()) else "PASS", by_corner=hbc,
+    hb_unknown = {c: C[c].get("hook_blockage_error") or "no HOOK_BLOCKAGES count in the session log" for c in done
+                  if C[c].get("hook_blockage_probe") and C[c].get("hook_blockages") is None}      # the corner asked for the count and got none / an error: fail closed
+    if hbc or hb_unknown:                                     # a record of an older session script (no probe marker) has no census: no check (nothing to refuse on)
+        put("hook_blockages", "FAIL" if (any(hbc.values()) or hb_unknown) else "PASS", by_corner=hbc,
             problems=[f"{c.upper()}: hook blockage left: {n} placement blockage(s) of the rowless_block hook in the database (first {C[c].get('hook_blockage_first')})"
-                      for c, n in hbc.items() if n])
+                      for c, n in hbc.items() if n]
+                     + [f"{c.upper()}: hook blockage count unknown ({why}): hook blockage not excluded" for c, why in hb_unknown.items()])
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}

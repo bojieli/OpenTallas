@@ -1094,12 +1094,35 @@ def test_the_default_memory_macro_directory_is_part_of_every_rt_payload():
     assert src.count("physical/asap7_memory_macros_v2") >= 2          # the sparse export set and the host copy set
 
 
-def hb_rec(tt, ff):
+def hb_rec(tt, ff, probe=None):
+    """v: an int count, None (no line), or a string (the text after SO HOOK_BLOCKAGES); probe None = marker present when the corner printed anything"""
     rec = record()
     for c, v in (("tt", tt), ("ff", ff)):
-        txt = session_text()[c] + ("" if v is None else f"\nSO HOOK_BLOCKAGES {v} {'1,2,3,4' if v else '-'}")
-        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(txt)), corner=c, macro_missing=[])
+        line = "" if v is None else (f"\nSO HOOK_BLOCKAGES {v} {'1,2,3,4' if v else '-'}" if isinstance(v, int) else f"\nSO HOOK_BLOCKAGES {v}")
+        res = dict(signoff.corner_result(signoff.parse_session(session_text()[c] + line)), corner=c, macro_missing=[])
+        if (v is not None) if probe is None else probe:
+            res["hook_blockage_probe"] = True
+        rec["corners"][c] = res
     return rec
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_one_leftover_blockage_is_enough(n):
+    out = signoff.evaluate(hb_rec(0, n))
+    assert out["checks"]["hook_blockages"]["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+
+
+def test_a_corner_that_asked_for_the_count_and_got_none_or_an_error_is_refused():
+    for ff, why in ((None, "no HOOK_BLOCKAGES count"), ("ERROR invalid command name getBlockages", "invalid command name getBlockages")):
+        out = signoff.evaluate(hb_rec(0, ff, probe=None if ff else True))
+        c = out["checks"]["hook_blockages"]
+        assert c["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED" and why in " ".join(c["problems"]), ff
+    assert signoff.parse_session("SO HOOK_BLOCKAGES ERROR boom x")["kv"]["HOOK_BLOCKAGES"] == "ERROR boom x"
+
+
+def test_an_old_record_without_the_probe_marker_stays_valid_whatever_it_lacks():
+    out = signoff.evaluate(hb_rec(None, None, probe=False))
+    assert "hook_blockages" not in out["checks"] and out["verdict"] == "SIGNED"
 
 
 def test_a_hook_blockage_left_in_the_signed_database_fails(tmp_path):
@@ -1137,3 +1160,29 @@ proc BLK {m} { return {K1 K2 K3} }
     p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
     assert "SO HOOK_BLOCKAGES 2 1,2,3,4" in p.stdout            # K1 and K2 are the hook's, K3 (a plan blockage, different box) is not
+
+
+def test_a_tcl_api_error_is_an_error_not_a_zero(tmp_path):
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+proc ::odb::dbStringProperty_find {b n} { return NULL }
+proc BLK {m} { error "invalid command name \"getBlockages\"" }
+"""
+    s = tmp_path / "hbe.tcl"
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert "SO HOOK_BLOCKAGES ERROR" in p.stdout and "SO HOOK_BLOCKAGES 0" not in p.stdout
+
+
+def test_the_corner_record_carries_the_probe_marker():
+    assert 'res["hook_blockage_probe"] = True' in (Path(__file__).with_name("signoff.py")).read_text()

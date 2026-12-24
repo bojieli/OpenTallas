@@ -32,7 +32,7 @@ def fake_runner(lines_by_odb):
                 src = Path(str(c).split("source=")[1].split(",")[0])
         text = src.read_text() if src else ""
         lines = lines_by_odb.get(text, [])
-        body = "OT_OBSTRUCTIONS %d\n%s" % (len(lines), "".join("OT_OBS %s\n" % x for x in lines))
+        body = "OT_OBSTRUCTIONS %d\nOT_HOOK_BLOCKAGES 0\n%s" % (len(lines), "".join("OT_OBS %s\n" % x for x in lines))
         if "/w/check.tcl" in joined:
             log.write_text(body + "OT_CHECK_DONE\n[INFO DRT-0199]   Number of violations = 0.\n")
             (work / "check.drc.rpt").write_text("")

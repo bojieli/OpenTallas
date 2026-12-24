@@ -62,7 +62,7 @@ class Check:
             if ndr:
                 (work / "ndr.txt").write_text("\n".join(special))
             (work / "after.odb").write_text("copy of the database")
-            Path(log).write_text("OT_OBSTRUCTIONS 0\n%s%sOT_CHECK_DONE\n" % (CLEAN_LOG, antenna))
+            Path(log).write_text("OT_OBSTRUCTIONS 0\nOT_HOOK_BLOCKAGES 0\n%s%sOT_CHECK_DONE\n" % (CLEAN_LOG, antenna))
             return 0
         RB.check_only(self.p, "img", runner=runner, mem=8)
         return RB.receipts(self.tmp / "base")[0]

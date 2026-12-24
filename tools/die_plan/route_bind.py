@@ -1176,9 +1176,12 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
             raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
         hbn = re.findall(r"^OT_HOOK_BLOCKAGES (\d+)\s*$", log, re.M)
-        if hbn and int(hbn[-1]):                       # the line is printed by CHECK_TCL itself (test_route_bind_hook_blockage pins that); a log without it comes from a stand-in
+        if not hbn:                                    # COORD 12-24: fail closed; CHECK_TCL prints the line, a Tcl API error before it stops the script and leaves none
+            raise Refused("hook_blockages", "no OT_HOOK_BLOCKAGES line in the check log of %s: the count of the rowless_block hook's placement blockages is unknown "
+                          "(hook blockage not excluded)" % odb)
+        if any(int(n) for n in hbn):                   # every line counts: one non-zero count is enough, whichever comes first or last
             raise Refused("hook_blockages", "hook blockage left: %s holds %s placement blockage(s) of the rowless_block hook (block property ot_rowless_boxes / ot_rowless_fixed): "
-                          "remove them (the hook's post step) and write the database again" % (odb, hbn[-1]))
+                          "remove them (the hook's post step) and write the database again" % (odb, max(int(n) for n in hbn)))
         if int(n[-1]):
             if base_odb is None:
                 raise Refused("obstructions", "%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then "
