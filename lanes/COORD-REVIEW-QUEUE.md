@@ -117466,3 +117466,4 @@ intel3: ok
 - 2026-12-23 22:58 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:58Z: MemAvailable 239 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 22:58 PST trend: epyc10 scratch2 424381 MB (floor 50 GB), epyc14 scratch2 247749 MB (floor 150 GB).
 - 2026-12-23 22:58 PST FLEET-FIX to COORD: epyc13 admits again: admit_gb 263 (MemAvailable 437 GB), canary: ok; full avg10=42.51 avg60=44.54 avg300=41.05 total=99798326954
+- 2026-12-23 22:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5440 min, rt/current 497d8df985a0: exit 4 (see /home/ubuntu/merge-queue/log)
