@@ -114561,3 +114561,5 @@ intel3: ok
   < M-T7b chain=4 stage=place 2026-12 grt=12 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=13 fails=0
+- 2026-12-23 18:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 110 containers {'NO-PROGRESS': 1, 'YOUNG': 73, 'NO-DATA': 15, 'KEEP': 5, 'PROGRESS': 15, 'END-EARLY': 1}; full table lanes/NOPROG-TABLE.md; flagged: intel2 2549406 pws [NO-PROGRESS: no new non-iteration log line for 12.0 h] REPORT-ONLY: lane-own kit (Q
+- 2026-12-23 18:00 PST NOTICE [NOPROG-WATCHDOG -> QC-MARKS-SLE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/QC-MARKS-SLE/pv38_so/pws38r (intel2 oth-ubuntu-2547307-1798034240 pws, job 12.0 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (10/10 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2547307-1798034240 <why>.
