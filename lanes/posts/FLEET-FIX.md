@@ -3609,3 +3609,6 @@
   | epyc14 | 137 GB | 0 | 621 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 100 GB  |
 - 2026-12-24 02:43 PST FLEET-FIX [FLEET-FIX -> COORD] 10:43Z epyc9 scratch2 free 321.1 GB (+17.5 GB/h since watch start); epyc8 scratch2 free 334 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 02:44 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 10:44Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  229 min | SIGN-QC-QFD-OWN | ..cratch2/claude/private/SIGN-QC-QFD-OWN/cbx_mdrc3 | asked epyc9 | declared 64 -> keep (?) | client-blocked allow_empty": "(^|>)ot_rom_4096x266_m8(\\$[0-9]+)?\\$" | admits now: epyc14,epyc8,epyc7,epyc9
+  30 min | SIGN-QC-QFD-OWN | ..-scratch2/claude/private/SIGN-QC-QFD-OWN/cbf_gk2 | asked epyc10 | declared 97 -> keep (?) | client-blocked 3895638 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc1 | admits now: epyc14,epyc9
