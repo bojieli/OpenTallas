@@ -1745,13 +1745,14 @@ if {[catch {
 } so_ep_msg]} { so EP_DUMP error $so_ep_msg }
 # TT-MACRO-PINS: an input pin of a macro (block master) with a setup check is a real endpoint, but the table above stops at the slack
 # cut, so the post-route hold insert's setup-room pre-check read "pin not in the TT endpoint dump" for every lane-core c_i pin with room above
-# the cut.  Their rows (same two columns, no slack cut, endpoints only: a pin without a setup check has no path) are APPENDED after the
+# the cut.  The instance name is used as it is (get_cells matches dots, brackets and backslashes in it; escaping them found nothing for
+# g_rb\[0\].u_leaf-style cores).  Their rows (same two columns, no slack cut, endpoints only: a pin without a setup check has no path) are APPENDED after the
 # rows above, which stay unchanged; a pin already listed is not written twice.  A failure here prints SO EP_DUMP error and keeps the table.
 if {[catch {
   set so_mp {}; array set so_mp_set {}
   foreach so_i [[ord::get_db_block] getInsts] {
     if {![[$so_i getMaster] isBlock]} { continue }
-    foreach so_p [get_pins -quiet -of_objects [get_cells -quiet [string map {\\ \\\\ [ \\[ ] \\] * \\* ? \\?} [$so_i getName]]]] {
+    foreach so_p [get_pins -quiet -of_objects [get_cells -quiet [$so_i getName]]] {
       if {[get_property $so_p direction] eq "input"} { lappend so_mp $so_p; set so_mp_set([get_full_name $so_p]) 1 }
     }
   }
