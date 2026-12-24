@@ -11,7 +11,8 @@ OTHER = "b" * 64
 
 def tally(tmp_path, rows):
     p = tmp_path / "tally.tsv"
-    p.write_text("hdr\nhdr2\n" + "".join("\t".join([die, unit, "type", "", "", "yes", "", "", sha]) + "\n" for die, unit, sha in rows))
+    p.write_text("# generated\ndie\tunit\tkind\tstage1\tbasis\tsigned\toutline\trecord\todb_sha256\n"
+                 + "".join("\t".join([die, unit, "type", "", "", "yes", "", "", sha]) + "\n" for die, unit, sha in rows))
     return str(p)
 
 
@@ -88,3 +89,28 @@ def test_kit_without_tally_refuses(tmp_path):
     with pytest.raises(SystemExit) as e:
         DT.main(["kit", str(tmp_path / "no_plan.json"), "--out", str(tmp_path / "o"), "--views", str(v)])
     assert "abstract gate" in str(e.value)
+
+
+def test_pass_path_continues_and_records(tmp_path, capsys):
+    """A clean views dir passes: gate() returns a PASS record, prints PASS and raises nothing."""
+    t = tally(tmp_path, [("QC", "u1", SHA)])
+    v = tmp_path / "v"; v.mkdir()
+    flat(v, "u1", SHA)
+    rec = G.gate(str(v), t, "QC")
+    assert rec["status"] == "PASS" and rec["checked"] == 1 and rec["refused"] == []
+    assert "ABSTRACT_SHA_GATE PASS" in capsys.readouterr().out
+
+
+def test_tally_columns_are_read_by_header_name(tmp_path):
+    """The sha column is found by name: a tally with the columns in another order reads the same."""
+    p = tmp_path / "t.tsv"
+    p.write_text("# x\nodb_sha256\tdie\tunit\n" f"{SHA}\tQC\tu1\n")      # header does not start 'die<TAB>unit': refused, not misread
+    with pytest.raises(SystemExit):
+        G.read_tally(str(p), "QC")
+    q = tmp_path / "q.tsv"
+    q.write_text("die\tunit\tx\todb_sha256\n" f"QC\tu1\t-\t{SHA}\n")
+    assert G.read_tally(str(q), "QC") == {"u1": SHA}
+    r = tmp_path / "r.tsv"
+    r.write_text("die\tunit\tkind\n" "QC\tu1\ttype\n")
+    with pytest.raises(SystemExit):
+        G.read_tally(str(r), "QC")
