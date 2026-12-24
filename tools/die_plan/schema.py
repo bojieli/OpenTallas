@@ -4484,9 +4484,9 @@ def plan_scope_mode(env=None, trial=False, types=None):
 
 def split_foreign_port_errors(errs, types, raw):
     """OT_PLAN_VALIDATE_SCOPE=type: -> (errors that still refuse, foreign port-geometry errors).  A foreign error is a PORT-GEOMETRY error
-    (exact text patterns above) whose port id is in the plan and whose two ends touch no partition of the kit's own types and no partition
-    that is a direct partner (the other end of any port) of one of them.  Everything else refuses as today: every non-geometry error, every
-    error of an own type / partition / port, every port error of a partner's port, and every geometry error line that cannot be mapped
+    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances) and
+    lies on no lane that has such a port.  Everything else refuses as today: every non-geometry error, every
+    error of an own port (both ends of an own<->partner port), every port on a lane through an own partition, and every geometry error line that cannot be mapped
     exactly (port id not in the plan, text not one of the known forms)."""
     keep = set(types or ())
     if not keep:                       # no selection: the whole plan is the kit's, nothing is foreign
@@ -4494,20 +4494,20 @@ def split_foreign_port_errors(errs, types, raw):
     parts = {p.get("name"): p.get("type") for p in raw.get("partitions", [])}
     own = {n for n, tn in parts.items() if tn in keep}
     ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
-    near = set(own)
-    for pr in ports.values():
-        ends = {(pr.get(k) or {}).get("part") for k in ("src", "dst")}
-        if ends & own:
-            near |= ends
+    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
+    # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
+    read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
+    for ln in raw.get("lanes", []):
+        lp = [p for p in ln.get("ports", []) if isinstance(p, str)]
+        if set(lp) & read:
+            read |= set(lp)
     mine, foreign = [], []
     for e in errs:
         m = _PORT_GEOM_ERR.match(e)
         if m is None or m.group(1) not in ports:
             mine.append(e)
             continue
-        pr = ports[m.group(1)]
-        ends = {(pr.get(k) or {}).get("part") for k in ("src", "dst")}
-        (mine if ends & near else foreign).append(e)
+        (mine if m.group(1) in read else foreign).append(e)
     return mine, foreign
 
 

@@ -12,13 +12,17 @@ import gen_rtl  # noqa: E402
 import schema as S  # noqa: E402
 
 RAW = {
-    "partitions": [{"name": "a0", "type": "TA"}, {"name": "b0", "type": "TB"}, {"name": "c0", "type": "TC"}, {"name": "d0", "type": "TD"}],
+    "partitions": [{"name": "a0", "type": "TA"}, {"name": "b0", "type": "TB"}, {"name": "c0", "type": "TC"}, {"name": "d0", "type": "TD"}, {"name": "a1", "type": "TA"}, {"name": "e0", "type": "TE"}],
     "ports": [
         {"id": "own_p", "src": {"part": "a0", "bus": "o"}, "dst": {"part": "b0", "bus": "i"}},       # touches the own type TA
         {"id": "partner_p", "src": {"part": "b0", "bus": "o"}, "dst": {"part": "c0", "bus": "i"}},   # touches the direct partner b0 (TB) of own_p
         {"id": "far_p", "src": {"part": "c0", "bus": "o"}, "dst": {"part": "d0", "bus": "i"}},       # TC -> TD: no end on TA or TB
         {"id": "far_q", "src": {"part": "d0", "bus": "o"}, "dst": {"part": "d0", "bus": "i"}},
+        {"id": "a1_p", "src": {"part": "e0", "bus": "o"}, "dst": {"part": "a1", "bus": "i"}},          # only the SECOND instance of TA
+        {"id": "lane_a", "src": {"part": "d0", "bus": "o"}, "dst": {"part": "c0", "bus": "i"}},        # on a lane that also has a port of own a0
+        {"id": "lane_b", "src": {"part": "a0", "bus": "o"}, "dst": {"part": "e0", "bus": "i"}},
     ],
+    "lanes": [{"id": "L1", "ports": ["lane_a", "lane_b"]}, {"id": "L2", "ports": ["far_p"]}],
 }
 GEOM = {
     "no_geometry": "port far_p: no pin geometry (give face/layers/window_um on the port, or face/window_um/layers on the src or dst type's bus / slot)",
@@ -46,7 +50,7 @@ def test_every_port_geometry_text_of_a_foreign_port_is_set_aside(name):
 
 def test_own_partner_and_unmapped_errors_still_refuse():
     own = "port own_p: window lo >= hi"
-    partner = "port partner_p: window lo >= hi"            # a port of a direct partner of an own-type port
+    partner = "port own_p: window lo >= hi"                  # the other end of an own<->partner port: refuses (see test_both_ends)
     unknown = "port ghost: window lo >= hi"                  # cannot be mapped to a port of the plan
     other_text = "port far_p: window lo >= hi, and more"     # not one of the exact geometry texts
     for e in (own, partner, unknown, other_text):
@@ -61,16 +65,32 @@ def test_every_error_class_other_than_port_geometry_refuses_as_today():
     assert S.split_foreign_port_errors(errs, ["TA"], RAW) == (errs, [])
 
 
-def test_the_selection_and_the_partner_set_decide():
-    e = "port far_p: window lo >= hi"
-    assert S.split_foreign_port_errors([e], ["TA"], RAW)[1] == [e]          # c0/d0 are not near TA
-    # TB (b0) has the partners a0 and c0: far_p touches c0, so it is a port of a direct partner
-    assert S.split_foreign_port_errors([e], ["TB"], RAW) == ([e], [])
-    assert S.split_foreign_port_errors([e], ["TD"], RAW) == ([e], [])        # far_p touches d0 itself
+def test_a_partner_port_that_does_not_touch_the_own_type_is_set_aside():
+    e = "port partner_p: window lo >= hi"                    # b0 -> c0: b0 is a partner of own a0, but this port never enters TA's kit
+    assert S.split_foreign_port_errors([e], ["TA"], RAW) == ([], [e])
+
+
+def test_both_ends_of_an_own_partner_port_refuse():
+    e = "port own_p: window lo >= hi"
+    assert S.split_foreign_port_errors([e], ["TA"], RAW) == ([e], [])        # own end a0 (src)
+    assert S.split_foreign_port_errors([e], ["TB"], RAW) == ([e], [])        # own end b0 (dst): the same port seen from the other type
+    e2 = "port a1_p: window lo >= hi"
+    assert S.split_foreign_port_errors([e2], ["TA"], RAW) == ([e2], [])      # own end on the dst side
+
+
+def test_an_own_type_with_several_instances_refuses_when_only_the_second_has_the_bad_port():
+    e = "port a1_p: window lo >= hi"                          # a1 is the second TA partition; a0 has no error
+    assert S.split_foreign_port_errors([e], ["TA"], RAW) == ([e], [])
+    assert S.split_foreign_port_errors([e], ["TC"], RAW) == ([], [e])        # not a TC port
+
+
+def test_a_port_on_a_lane_that_passes_through_the_own_type_refuses():
+    ea, eb = "port lane_a: window lo >= hi", "port lane_b: window lo >= hi"
+    assert S.split_foreign_port_errors([ea, eb], ["TA"], RAW) == ([ea, eb], [])   # lane_a touches no TA partition but shares lane L1 with lane_b (a0)
+    assert S.split_foreign_port_errors([ea], ["TD"], RAW) == ([ea], [])           # TD owns d0 = lane_a's own end
+    e = "port far_p: window lo >= hi"                         # lane L2 has no port of TA
+    assert S.split_foreign_port_errors([e], ["TA"], RAW) == ([], [e])
     assert S.split_foreign_port_errors([e], [], RAW) == ([e], [])            # no selection: nothing is foreign
-    own_loop = dict(RAW, ports=RAW["ports"] + [{"id": "loop_a", "src": {"part": "a0", "bus": "o"}, "dst": {"part": "a0", "bus": "i"}}])
-    e2 = "port loop_a: window lo >= hi"
-    assert S.split_foreign_port_errors([e2], ["TA"], own_loop) == ([e2], [])  # a port on the kit's own partition only
 
 
 def test_scope_mode_default_and_opt_in():
