@@ -50,7 +50,20 @@ sc=sc.replace('ot_qwen_d2d_cal_sysface32 #(','ot_qwen_d2d_cal_sysface32_rr #(',1
 sc=sc.replace('.running(running),.fault(fault));','.running(running),.fault(fault),.running_rep(running_rep));',1)
 assert 'running_rep(running_rep)' in sc and '_rr #(' in sc
 open(os.path.join(O,'qfd_syscal_lctx3_rr.sv'),'w').write(sc)
-core=open(os.path.join(T,sys.argv[3]) if len(sys.argv)>3 else os.path.join(T,'rtl/qwen_split/qfd_sys_face_lctx3_core.sv')).read()
+COUNTED_CORE='physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_core.sv'
+def core_ports(txt):
+    out=[];on=False
+    for l in txt.splitlines():
+        if re.match(r'\s*module\s+qfd_sys_face_lctx3_core\b',l): on=True
+        if on:
+            m=re.match(r'\s*(input|output)\s+(?:wire|reg)?\s*(\[[^\]]*\])?\s*(\w+)',l)
+            if m: out.append((m.group(1),(m.group(2) or '').replace(' ',''),m.group(3)))
+            if re.match(r'\s*\)\s*;',l): break
+    return out
+core=open(os.path.join(T,sys.argv[3]) if len(sys.argv)>3 else os.path.join(T,COUNTED_CORE)).read()
+_cc=os.path.join(T,COUNTED_CORE)
+if os.path.exists(_cc) and core_ports(core)!=core_ports(open(_cc).read()):
+    sys.exit('mk_glue_repair: core ports differ from the counted core (%s): refusing (the glue part connects the counted port list, f16_auth included)'%COUNTED_CORE)
 DONE=os.environ.get('STAGE1_DONE')=='1'   # core is already the merged stage-1 core (PR #1010): skip its edits
 if not DONE:
     a='qfd_syscal_lctx3 #(.NE(32)) u_cal_l ('
