@@ -118614,3 +118614,4 @@ epyc13: ok
 epyc14: kvpv-v1n-place-epyc14.service
 intel3: ok
 - OPS-LANE 01:25 PST trend: epyc10 scratch2 292130 MB (floor 50 GB), epyc14 scratch2 531186 MB (floor 150 GB).
+- 2026-12-24 01:26 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-737657-1798104367 on outgoing-giraffe: rc=1 after 14 s, ended 09:26:13, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/b10_final/ot.log, cmd: --mem 24 --threads 2 --hosts epyc8 --strict-host --priority die -- bash /srv/opentallas-scratch2/claude/KV-PV-REBUILD/b10_final/go.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./.local/state/ot-deaths.log: 1798104371 die otc-738344-29483 exit=127 sig=<no value> unit=oth; job log tail: ./.local/state/ot-deaths.log: 1798104325 mem 336 ./.local/state/ot-deaths.log: 1798104335 mem 336 ./.local/state/ot-deaths.log: 1798104345 mem 337 ./.local/state/ot-deaths.log: 1798104355 mem 338 ./.local/state/ot-deaths.log: 1798104365 mem
