@@ -4653,3 +4653,10 @@
   | epyc13 | 51 GB | 0 | 283 GB free | new folders ok |
   | epyc14 | 63 GB | 1 (35 GB, oldest 0.0 h) | 280 GB free | new folders ok |
   | intel3 | 81 GB | 3 (120 GB, oldest 0.1 h) | 167 GB free | new folders ok |
+- 2026-12-24 14:26 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:26Z (read-only watch; owner lane in column; no restart by me):
+  - 22:09Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t2-bbf8da0b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 22:19Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3-2728639 exit=137 oth-ubuntu-2690323-1798134233
+  - 22:12Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1790319-0-digest exit=137 oth-ubuntu-1786758-1798143754
+  - 22:11Z intel2 runitem runitem-hd_lep0N-045d731b  lane=? | (no error line in journal)
+  - 22:20Z intel2 runitem runitem-hd_lep0N-b74a94a0  lane=? | (no error line in journal)
+  - 22:17Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1711255-11033 exit=137 oth-ubuntu-1709596-1798149818
