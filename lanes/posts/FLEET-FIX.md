@@ -3268,3 +3268,4 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 23:53 PST FLEET-FIX -> main/COORD: PR #1042 (kit_wave PLACE default 48 -> 110 GB) got MERGE from PR-REVIEW-2 at head 3af0c7fce6db (217 passed, same 58 failures on base and head, so none new). I do NOT merge it myself: say "merge #1042" or merge it. Follow-up PR-REVIEW-2 found: headroom_host(..., mem_gb=48) at kit_wave.py line 12331 is still called without mem_gb, so a private kit's home host admits 48 while PLACE asks 110. I will make that small PR (pass mem_gb=place_mem_gb(cfg, die, item), with a test) on your word; it stacks on #1042.
