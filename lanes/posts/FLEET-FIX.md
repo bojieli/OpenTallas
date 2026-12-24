@@ -2350,3 +2350,9 @@
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
   | epyc14 | 149 GB | 1 (48 GB, oldest 0.0 h) | 520 GB free | new folders ok |
   | intel3 | 643 GB | 0 | 147 GB free | new folders ok |
+- 2026-12-23 17:29 PST FLEET-FIX 30-min disk line 01:29:32Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

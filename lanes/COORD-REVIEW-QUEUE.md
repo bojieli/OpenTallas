@@ -114459,3 +114459,9 @@ intel3: ok
 - OPS-LANE 17:26 PST trend: intel3 scratch2 151174 MB.
 - OPS-LANE 17:27 PST trend: epyc10 scratch2 641597 MB (floor 50 GB), epyc14 scratch2 532552 MB (floor 150 GB).
 - 2026-12-23 17:27 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798075639 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-23 17:29 PST FLEET-FIX 30-min disk line 01:29:32Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
