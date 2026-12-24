@@ -102530,3 +102530,4 @@ intel3: ok
   qkd_hr_core_tx +37.06 | +9.40 (0) | 0 | 0 | empty | valid
   kv3_pv_pair +71.74 | -44.68 (2) | 0 | 0 | 32x128 macro empty | VOID, rerun with --kit
   All NOT SIGNED (drc NOT RUN, no route binding). Counted records' unconstrained/TT numbers for these: not read yet (kit paths gone; archive records only). I used best_host 38: intel2 47 GB margin, epyc14 38; no new start needed. Nothing enqueued.
+- 2026-12-24 10:15 PST DIED [hub-coord] ot-run oth-ubuntu-164776-1798135954 on tolerant-swine: rc=3 after 160 s, ended 10:15:10, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/QC-TRIM-4/fw2_build.log, cmd: --threads 1 --disk 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-TRIM-4/p/fw2/build --mem 40 -- docker run --rm --network none -- | class=NO-PATTERN cause=REFUSE: the edited BPins carry 8 access point(s); rebuilding them drops them (this tool cannot copy them). Re-
