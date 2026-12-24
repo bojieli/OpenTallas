@@ -392,3 +392,4 @@
   4. sle_fw_v3 38f6db11 (counted): receipt exists since 12:12Z (check-only, drc 0, 539/539 exempt, rt 9f514288e3c5). The trim ee006cb4: route_bind running on epyc8 (rbq/sle_fw_v3-ee006cb4943b).
   5. sle_fe_v1__cl1cbb7497 trim de23161b: rbB running on epyc13.
   6. Queue, in this order, R1 epyc13 and R2 epyc10 (just started): cbf_q00__cl870de686 a0a3c821, slw_fe_v1__clfe325744 bbef4a64, sle_fe_v2 d5ff5524, sle_su_l0__cl086d85ba 9fb7eae9, slw_su_l0__cl1a1c1f8f 779aec27 (I found no receipt for either), then re-proofs slw_hc3 614daa26, sle_st_b_v1 1bdf50fc, cbn_q01 666e79b7, cbn_q00__cld7bf7197 a3f3e72c. Per-unit memory 56-83 GB.
+- 2026-12-24 12:10 PST QC-DRC-CLASS route_bind hc3 trim bb62c184d31f (base counted 614daa26c46a): finished, rc 143; receipts hub evidence/QC-DRC-CLASS/routebind/hc3trim-bb62c184/ (check.log rc )
