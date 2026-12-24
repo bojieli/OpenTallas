@@ -2371,3 +2371,9 @@
   211 min | QC-DRC-CLASS | ..as-scratch2/claude/QC-DRC-CLASS/trim/h/sle_fw_v3 | asked epyc10 | declared 72 -> 43 (bind) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 241 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   195 min | SIGN-QC-SLE | ..pentallas-scratch2/claude/SIGN-QC-SLE/fe1cb_so14 | asked epyc10 | declared 76 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 204 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   189 min | SIGN-QC-SLE | ..pentallas-scratch2/claude/SIGN-QC-SLE/suc92_so10 | asked epyc10 | declared 76 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 216 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
+- 2026-12-23 17:54 PST FLEET-FIX 30-min disk line 01:54:52Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
