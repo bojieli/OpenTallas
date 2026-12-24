@@ -2789,3 +2789,14 @@
   18. 0.1 h 16 GB PIN-GAP docker hd_tile_330d_t.odb (pid 2082361)
   19-20. 0.0 h 20 GB each QC-DRC-CLASS (pid 2162294) and QC-MARKS-SLE (pid 2162459) docker
   Lane attribution is from the paths and OT_LANE in each command line; a few were launched from other lanes' scripts, so the named owner should confirm. If a job is already moved, cancel its waiter by tag (ot-run cancel / kill the client by exact pid after ps), do not leave two copies.
+- 2026-12-23 20:27 PST FLEET-FIX HOST TABLE 04:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 175 GB | 0 | 214 GB free | new folders ok |
+  | epyc7 | 261 GB | 0 | 142 GB free | new folders ok |
+  | epyc8 | 116 GB | 1 (46 GB, oldest 0.0 h) | 65 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 244 GB | 0 | 178 GB free | new folders ok |
+  | epyc10 | 0 GB | 18 (635 GB, oldest 1.5 h) | 347 GB free | new folders ok |
+  | epyc13 | 363 GB | 0 | 447 GB free | new folders ok |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 99 GB free < floor 100 GB  |
