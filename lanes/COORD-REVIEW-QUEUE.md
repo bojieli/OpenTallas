@@ -115527,3 +115527,14 @@ epyc14: ok
 intel3: ok
 - 2026-12-23 19:25 PST FLEET-FIX [FLEET-FIX -> COORD] 03:25Z epyc9 scratch2 free 259.7 GB (+24.9 GB/h since watch start); epyc8 scratch2 free 109 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 19:25 PST DIED [private] ot-run oth-ubuntu-186297-1798082235 on tolerant-swine: rc=3 after 1123 s, ended 19:25:40, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14/check.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14 --mem 40 --threads 8 -- env OT_AUTO_EXPORT=0 TMPDIR=/srv/ | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
+- 2026-12-23 19:26 PST FLEET-FIX HOST TABLE 03:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 99 GB | 12 (571 GB, oldest 0.2 h) | 104 GB free | new folders ok |
+  | epyc7 | 148 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 162 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 82 GB | 3 (166 GB, oldest 0.4 h) | 258 GB free | new folders ok |
+  | epyc10 | 36 GB | 11 (679 GB, oldest 10.6 h) | 463 GB free | new folders ok |
+  | epyc13 | 735 GB | 0 | 218 GB free | new folders ok |
+  | epyc14 | 81 GB | 13 (759 GB, oldest 0.5 h) | 273 GB free | new folders ok |
+  | intel3 | 136 GB | 1 (60 GB, oldest 0.0 h) | 118 GB free | new job folders REFUSED (DRAINING) |
