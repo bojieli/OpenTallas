@@ -66,7 +66,7 @@ def test_main_end_to_end_alarms_on_a_lost_unit_and_writes_the_state_and_the_post
     (lanes / "PUBLISHED-COUNT.txt").write_text("run x written %s; scan\n" % stamp)
     (lanes / "SIGN-RATE.tsv").write_text("%s 503 s81=1\n" % stamp)
     (lanes / "STAGE1-SERIES.tsv").write_text("%s\t1\n" % stamp)
-    (lanes / "COUNT-CHANGES.tsv").write_text"%s run 1-x\tQC\tsle_x\t%s\t%s\t%s\n" % (stamp, *LOST))
+    (lanes / "COUNT-CHANGES.tsv").write_text("%s run 1-x\tQC\tsle_x\t%s\t%s\t%s\n" % (stamp, *LOST))
     monkeypatch.setattr(A, "uncommitted", lambda coord: [])
     assert A.main(["--coord", str(tmp_path)]) == 1
     state = (lanes / "COUNT-ALARM.txt").read_text()
