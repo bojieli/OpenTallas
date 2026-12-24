@@ -34,7 +34,7 @@ def proc(name, src=None):
     return src[m.start():i]
 
 
-TCS_PURE = ["tcs_l1_centre", "tcs_inside", "tcs_push_out", "tcs_seg_hits", "tcs_path_hits", "tcs_path_len", "tcs_route", "tcs_frac", "tcs_md"]
+TCS_PURE = ["tcs_l1_centre", "tcs_inside", "tcs_push_out", "tcs_seg_hits", "tcs_path_hits", "tcs_path_len", "tcs_route", "tcs_frac", "tcs_md", "tcs_snap"]
 
 
 def tcl(tmp_path, names, body):
