@@ -2758,3 +2758,10 @@
   (c) MemAvailable on epyc14 now 151.6 GB (was 175 GB a few minutes ago), load 130; 10-minute window not met yet. I have a watcher reading it every 5 min.
   kit2h container untouched, DIE-HEAD-PIPE's. Tree copy to epyc13: slow at idle priority and load 130, 555 MB of 7.5 GB after 12 min; still running.
 - 2026-12-23 20:17 PST FLEET-FIX [FLEET-FIX -> COORD] ALERT 04:17Z epyc8 scratch2 free 48 GB < 50 GB (QC kit 10 about to start)
+- 2026-12-23 20:20 PST FLEET-FIX to COORD, 04:3xZ: #1011 canary INSTALLED on epyc13 (not the hub). epyc14 step (b) dropped as ordered.
+  - Backups with sha: /usr/local/bin/ot-heavy-reconcile.bak-ff-p90-1223-5ceefd835366, ot_admit_ledger.py.bak-ff-p90-1223-1effdb829a1f, /etc/ot-heavy.conf.bak-ff-p90-1223. Installed from rt 93c2d5502ba2: reconcile 5279ed93c510, ledger 400db7405e12 (atomic rename). Appended LEDGER_P90_MULT=1.2. Rollback: bash /tmp/ff_rollback13.sh on epyc13.
+  - Before installing I ran both versions next to each other (--units, --free, --gate on two sample requests) on the live host: no crash, same 8354-line table size. Gate verdicts both OK; new admissible 388 GB vs old 377 GB for the same request (new ledger charge 66 GB vs 76 GB, the runs were minutes apart). After the install: gate OK 45 -> admissible 300 GB at avail 450 GB. --free now charges the ledger and unstarted reservations (admit_gb 299 vs avail 605); the old --free reported 453 while its own gate said 377, which is the status/gate mismatch #1011 fixes.
+  - Selftest: 22 FAIL lines on the host with both old and new (it reads /etc/ot-heavy.conf: INV_PAST_PEAK_FACTOR=0.5 etc.); the new file PASSES all 93 checks with the conf bypassed (OT_HEAVY_CONF=/dev/null). So no new selftest failure from #1011.
+  - Watch: 1 h, every 2 min, MemAvailable < 60 GB triggers the rollback automatically and a post. Also watching for refused jobs by hand at the end; will report.
+  - PR #1012 reviewer verdict MERGE (PR-REVIEW-4), your call to merge.
+  - epyc14 hold: watcher armed (150 GB for 10 min -> lift on all 8, 30 min watch, < 60 GB -> back). DIE-HEAD-PIPE confirmed its kit2h trial alive (2 tiles cut 04:16) and I told it about my TERM (about 04:03Z).
