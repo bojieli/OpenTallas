@@ -102976,3 +102976,14 @@ intel3: ok
 - OPS-LANE 11:06 PST trend: intel3 scratch2 136846 MB.
 - OPS-LANE 11:06 PST trend: epyc10 scratch2 688158 MB (floor 50 GB), epyc14 scratch2 453467 MB (floor 150 GB).
 - 2026-12-24 11:06 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2991583-1798139121 on outgoing-giraffe: rc=3 after 98 s, ended 19:06:53, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/sle_fw_v3_C/r1/rb/check.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/sle_fw_v3_C --mem 63 --threads 8 -- python3 -I /srv/opentallas-scratch2/cla | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./r1/rb/check.log: ROUTE_BIND REFUSED oom 7ef3c7ce125d re-check needs 64 GB: the iter0 session; job log tail: ./r1/rb/check.log: ot-run: io pressure full avg60: epyc8 0.4 % ./r1/rb/check.log: ot-run: -> epyc8 ./r1/rb/check.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/bbeaf10b461c (current; TOOLSTALE refer
+- 2026-12-24 11:06 PST FLEET HOSTS TABLE 2026-12-24 11:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 222 / 1007 | 753 | 115.15 / 96 | ? / ? | -
+  epyc8 | 281 / 1007 | 374 | 107.14 / 96 | ? / ? | -
+  epyc9 | 248 / 1007 | 418 | 87.25 / 96 | ? / ? | -
+  epyc10 | 219 / 1007 | 672 | 105.87 / 96 | ? / ? | -
+  epyc13 | 397 / 1007 | 442 | 100.70 / 96 | ? / ? | -
+  epyc14 | 348 / 1007 | 442 | 131.12 / 96 | ? / ? | -
+  intel3 | 230 / 1007 | 133 | 225.64 / 112 | ? / ? | -
+  intel2 | 308 / 1007 | 186 | 145.27 / 112 | ? / ? | -
+- 2026-12-24 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
