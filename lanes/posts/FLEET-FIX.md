@@ -3417,3 +3417,12 @@
   - 08:32Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-1122) ot-run: NOT RUN: ev
 - 2026-12-24 00:52 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-24 00:57 PST FLEET-FIX [FLEET-FIX -> COORD] 08:57Z epyc9 scratch2 free 66.0 GB (+2.1 GB/h since watch start); epyc8 scratch2 free 475 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 01:04 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 09:04Z (read-only watch; owner lane in column; no restart by me):
+  - 08:57Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t1-e493ea51  lane=M11-SVC-HI | (no error line in journal)
+  - 08:57Z epyc7 KW_FAIL runitem.log M11-SVC-HI/e7/specs/trial_rst1_spread lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t1 has no placement_guides; no spe
+  - 08:57Z epyc9 marker FAIL_route KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e lane=KV-HGI-WIDE | FAIL_route make exit 127: no make error line: tail Took 59 seconds: write_abstract_lef -bloat_occupied_layers 
+  - 08:51Z epyc9 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1756259_ff_88612 exit=137 oth-ubuntu-1755700-1798101958
+  - 08:50Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1179339-9236 exit=137 oth-ubuntu-1177886-1798102218
+  - 08:57Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2900170-12569 exit=137 oth-ubuntu-2884301-1798102533
+  - 08:56Z intel3 marker FAIL_POSTCTS private/QC-REBUILD-3/armW3/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
+  - 08:47Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-slw_su_c__cl19bb38ef-1180097 exit=137 oth-ubuntu-1137837-1798101307
