@@ -60,3 +60,41 @@ def test_ssh_is_batchmode_with_timeout(monkeypatch):
     monkeypatch.setattr(P.subprocess, "run", run)
     P.probe("h", "/s", [], timeout=33)
     assert "BatchMode=yes" in seen["cmd"] and seen["k"]["timeout"] == 33
+
+
+SL = "request\thost\tGB_memory\tGB_writes_est\tassigned_epoch\tstatus\n"
+
+
+def test_slot_load_rules():
+    now = 10000
+    txt = SL + "\n".join([
+        "a 1\tepyc9\t40\t2\t9900\tassigned",
+        "b 2\tepyc9 (stays)\t10\t1\t9990\tassigned",
+        "c 3\tepyc9\t99\t9\t9900\theld",                 # not assigned
+        "d 4\tintel2\t50\t5\t%d\tassigned" % (now - 31 * 60),   # older than ttl 30
+        "e 5\tintel2\t20\t3\t%d\tassigned" % (now - 29 * 60),   # younger
+        "f 6\t\t5\t1\t9990\tassigned",                 # no host
+        "g 7\tepyc14\tx\t1\t9990\tassigned", ""])        # bad number
+    load = P.slot_load(txt, now, 30)
+    assert load == {"epyc9": [50.0, 3.0], "intel2": [20.0, 3.0]}
+    assert P.slot_load(txt, now, 30, "a 1") == {"epyc9": [10.0, 1.0], "intel2": [20.0, 3.0]}   # own slot skipped
+
+
+def test_apply_slots_changes_the_choice():
+    infos = [H("a", free=100, disk=50), H("b", free=90, disk=50), dict(host="c", error="x"), H("d", free=80, disk=-1)]
+    assert P.rank(infos, 60, 5)[0][0]["host"] == "a"
+    out = P.apply_slots(infos, {"a": [50.0, 10.0], "c": [5, 5], "d": [5, 5]})
+    assert [i["host"] for i in P.rank(out, 60, 5)[0]] == ["b"]            # a: 50 free left < 60
+    assert out[0]["disk_gb"] == 40 and infos[0]["free_gb"] == 100          # input not mutated
+    assert out[3]["disk_gb"] == -1 and out[3]["free_gb"] == 75              # disk -1 stays no-data
+
+
+def test_main_with_slots_file(monkeypatch, capsys, tmp_path):
+    import time as _t
+    f = tmp_path / "s.tsv"
+    f.write_text(SL + "mine 1\ta\t100\t0\t%d\tassigned\nother\ta\t100\t0\t%d\tassigned\n" % (_t.time(), _t.time()))
+    data = {"a": H("a", free=150), "b": H("b", free=120)}
+    monkeypatch.setattr(P, "probe", lambda host, scratch, inputs, timeout=45: data[host])
+    assert P.main(["--mem", "100", "--hosts", "a,b", "--first", "--slots", str(f)]) == 0 and capsys.readouterr().out.strip() == "b"
+    assert P.main(["--mem", "100", "--hosts", "a,b", "--first", "--slots", str(f), "--self", "mine 1"]) == 0 and capsys.readouterr().out.strip() == "b"
+    assert P.main(["--mem", "100", "--hosts", "a,b", "--first"]) == 0 and capsys.readouterr().out.strip() == "a"

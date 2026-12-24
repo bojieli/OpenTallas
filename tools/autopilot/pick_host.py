@@ -6,8 +6,11 @@ input path exists there.  A host is ELIGIBLE when free memory >= --mem, disk >= 
 Prints the hosts best first (most free memory); the first line is the choice.  Exit 0 if one is eligible, 1 if none (then queue where the inputs are).
 Use:  H=$(pick_host.py --mem 60 --disk 5 --inputs /srv/.../db.odb --hosts epyc9,intel2,epyc13 --first) && ot-run ... --strict-host --hosts $H
 Paths must be ABSOLUTE (~ and $HOME are not expanded: they read as missing). Run it from the workstation or the hub (it uses ssh).
+SLOTS (COORD 12-24): with --slots FILE (or HOST:FILE, read over ssh) the memory and write GB of every ASSIGNED slot that is younger than --slot-ttl-min
+(default 30: after that the job is admitted and ot-heavy-reconcile charges it itself) are subtracted from that host's free memory and disk, so that lanes
+that ask in the same minutes do not all get the same host. --self TEXT skips the slot whose request contains TEXT (your own slot).
 Read only: it starts and cancels nothing."""
-import argparse, json, subprocess, sys
+import argparse, csv, io, json, subprocess, sys, time
 
 DEFAULT_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14,intel2,intel3"
 SCRATCH = "/srv/opentallas-scratch2/claude"
@@ -29,6 +32,55 @@ def probe(host, scratch, inputs, timeout=45):
 
 def _q(p):
     return "'" + str(p).replace("'", "'\\''") + "'"
+
+
+def read_slots(spec, timeout=45):
+    if ":" in spec and not spec.startswith("/"):
+        host, _, path = spec.partition(":")
+        return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, "cat " + _q(path)], capture_output=True, text=True, timeout=timeout).stdout
+    return open(spec).read()
+
+
+def slot_load(text, now=None, ttl_min=30, self_text=None):
+    """pure: SLOTS.tsv text -> {host: [memory GB, writes GB]} of ASSIGNED slots assigned less than ttl_min ago (assigned_epoch column)"""
+    now = time.time() if now is None else now
+    load = {}
+    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+        if (row.get("status") or "").strip() != "assigned":
+            continue
+        if self_text and self_text in (row.get("request") or ""):
+            continue
+        try:
+            at = float(row["assigned_epoch"])
+            mem = float(row["GB_memory"])
+        except (KeyError, ValueError, TypeError):
+            continue
+        if not (0 <= now - at < ttl_min * 60):
+            continue
+        try:
+            wr = float(row.get("GB_writes_est") or 0)
+        except ValueError:
+            wr = 0.0
+        host = (row.get("host") or "").split()[0] if (row.get("host") or "").split() else ""
+        if host:
+            m = load.setdefault(host, [0.0, 0.0])
+            m[0] += mem
+            m[1] += wr
+    return load
+
+
+def apply_slots(infos, load):
+    """pure: subtract assigned-slot memory and writes from each probed host (copies; error / no-data hosts unchanged)"""
+    out = []
+    for i in infos:
+        i = dict(i)
+        m, w = load.get(i["host"], (0.0, 0.0))
+        if "error" not in i and i.get("free_gb") is not None and i.get("disk_gb") is not None:
+            i["free_gb"] -= m
+            i["disk_gb"] = i["disk_gb"] - w if i["disk_gb"] >= 0 else i["disk_gb"]
+            i["slots_gb"] = (m, w)
+        out.append(i)
+    return out
 
 
 def rank(infos, mem, disk=0):
@@ -59,12 +111,17 @@ def main(argv=None):
     ap.add_argument("--inputs", nargs="*", default=[], help="paths that must exist on the host")
     ap.add_argument("--hosts", default=DEFAULT_HOSTS)
     ap.add_argument("--scratch", default=SCRATCH)
+    ap.add_argument("--slots", help="SLOTS.tsv (path, or HOST:PATH over ssh): subtract assigned slots")
+    ap.add_argument("--slot-ttl-min", type=float, default=30)
+    ap.add_argument("--self", dest="self_text", help="skip the slot whose request contains this text (your own)")
     ap.add_argument("--first", action="store_true", help="print only the best host")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.mem <= 0:
         ap.error("--mem must be > 0")
     infos = [probe(h, a.scratch, a.inputs) for h in a.hosts.split(",") if h]
+    if a.slots:
+        infos = apply_slots(infos, slot_load(read_slots(a.slots), None, a.slot_ttl_min, a.self_text))
     ok, bad = rank(infos, a.mem, a.disk)
     if a.json:
         print(json.dumps({"eligible": ok, "rejected": bad}))
