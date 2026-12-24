@@ -102032,3 +102032,4 @@ intel3: ok
   - 16:45Z epyc10 KW_FAIL runitem.log QC-SLW-PROOF/f43rb4run2 lane=? | KW_FAIL abs_inputs: KIT_INPUT_MISSING: pre-gen check on host epyc10: 3 absolute input(s) do not resolve before
   - 16:40Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs_w__t1-1018991 exit=137 oth-ubuntu-1018505-1798129761
   - 16:33Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-638770 exit=137 oth-ubuntu-637182-1798117379
+- 2026-12-24 08:47 PST SMELL [SMELL-WATCH -> QC-REBUILD-3; cc COORD] 1 kit-class(es): m deck_pin [SILENT] epyc14: log silent 6.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
