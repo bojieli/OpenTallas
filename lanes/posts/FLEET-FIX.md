@@ -3370,3 +3370,12 @@
   | epyc13 | ? | 0 | ? | new folders ok |
   | epyc14 | 41 GB | 0 | 434 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 98 GB free < floor 100 GB  |
+- 2026-12-24 00:36 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:36Z (read-only watch; owner lane in column; no restart by me):
+  - 08:29Z epyc7 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: hgiw_cl42fix_A exit=137 oth-ubuntu-2479820-1798100464
+  - 08:21Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: trk-check-2891848 exit=137 oth-ubuntu-2869387-1798100412
+  - 08:21Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3287300-30968 exit=137 oth-ubuntu-3268735-1798093280
+  - 08:26Z epyc10 runitem runitem-slw_su_c__cl19bb38ef-882dab37  lane=QC-* | (no error line in journal)
+  - 08:32Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t1-e2d1ad30  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 08:21Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: trk-check-1963347 exit=137 oth-ubuntu-1962821-1798100305
+  - 08:21Z intel2 marker NEXT_ITERATION.json M11-SVC-HI/dpl/nr34_pvso_t2a lane=M11-SVC-HI | }
+  - 08:24Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3525220-5817 exit=137 oth-ubuntu-3516376-1798095154
