@@ -52,15 +52,36 @@ def test_a_dnc_hit_keeps_the_known_defect_class_as_a_record_field():
     assert "known_defect" not in gone[0]
 
 
-# ---- COUNT-DROP: a counted type never leaves unreported ---------------------------------------------------------------------------------
-def plan(signed=(), composed=()):
-    return dict(signed_types={t: ["r"] for t in signed}, abutment_credited={t: ["tile"] for t in composed})
+# ---- COUNT-DROP: a counted unit never leaves the count unreported; it stays UNDER REVIEW until COORD's acknowledgement row ------------------
+def plan(signed=(), composed=(), designs=()):
+    return dict(signed_types={t: ["host:/r/%s/signoff.json" % t] for t in signed}, abutment_credited={t: ["tile"] for t in composed},
+                signed_designs={t: ["host:/d/%s/signoff.json" % t] for t in designs}, plan_types={t: t for t in signed})
+
+
+def rec_of(name, path, odb="a" * 64):
+    return dict(name=name, top=name, scan_host="host", path=path, odb_sha=odb)
+
+
+def old_cache(**kw):
+    return dict(generated=1.0, plans=dict(p=plan(("a", "b", "c"))), errors=[],
+                signed_records=[rec_of(n, "/r/%s/signoff.json" % n) for n in "abc"], **kw)
+
+
+def new_cache(signed=("a",), recs=None, retired=None):
+    return dict(generated=2.0, plans=dict(p=plan(signed)), errors=[],
+                signed_records=[rec_of("a", "/r/a/signoff.json")] + (recs or []), retired_records=retired or [])
 
 
 def test_count_drops_lists_what_left_the_count_per_plan():
     old = dict(plans=dict(p=plan(("a", "b", "c")), q=plan(("x",))))
     new = dict(plans=dict(p=plan(("a",)), q=plan(("x", "y"))))
-    assert R.count_drops(old, new) == {"p": ["b", "c"]}
+    assert R.count_drops(old, new) == {"p": {"signed_types": ["b", "c"]}}
+
+
+def test_designs_are_watched_too():
+    old = dict(plans=dict(p=plan(designs=("d1", "d2"))))
+    new = dict(plans=dict(p=plan(designs=("d1",))))
+    assert R.count_drops(old, new) == {"p": {"signed_designs": ["d2"]}}
 
 
 def test_a_type_that_moved_to_the_provisional_tile_credit_is_not_a_drop():
@@ -74,20 +95,72 @@ def test_nothing_to_compare_nothing_reported():
     assert R.count_drops(dict(plans=dict(p=plan(("a",)))), dict(plans={})) == {}
 
 
-def test_load_reports_the_drop_in_errors_and_the_cache(tmp_path, monkeypatch):
+HELD = [dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="a" * 64, retired="DO_NOT_COUNT host:/r/b/ d: merged DRC row names another core"),
+        dict(name="c", top="c", scan_host="host", path="/r/c/signoff.json", odb_sha="a" * 64, retired="MERGED-DRC-PENDING")]
+
+
+def test_a_drop_without_an_ack_row_stays_in_the_number_under_review_with_date_and_reason():
+    new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD), acks=set(), today="2026-12-24")
+    assert fatal == []
+    st = new["plans"]["p"]["signed_types"]
+    assert sorted(st) == ["a", "b", "c"]                                           # still published
+    assert all(R.UNDER_REVIEW + " since 2026-12-24" in st[k][0] for k in "bc") and R.UNDER_REVIEW not in st["a"][0]
+    u = new["count_under_review"]["p"]["signed_types"]
+    assert u["b"]["since"] == "2026-12-24" and "another core" in u["b"]["reason"] and u["c"]["reason"] == "MERGED-DRC-PENDING"
+
+
+def test_the_first_seen_date_is_kept_on_the_next_run():
+    new, _ = R.review_drops(old_cache(), new_cache(retired=HELD), acks=set(), today="2026-12-24")
+    again = new_cache(retired=HELD)
+    again2, fatal = R.review_drops(dict(new, signed_records=old_cache()["signed_records"]), again, acks=set(), today="2026-12-27")
+    assert fatal == [] and again2["count_under_review"]["p"]["signed_types"]["b"]["since"] == "2026-12-24"
+    ref = again2["plans"]["p"]["signed_types"]["b"][0]
+    assert ref.count(R.UNDER_REVIEW) == 1                                          # the tag never stacks
+
+
+def test_a_drop_with_an_ack_row_leaves_the_count():
+    acks = {("p", "signed_types", "b")}
+    new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD), acks=acks, today="2026-12-24")
+    assert fatal == [] and sorted(new["plans"]["p"]["signed_types"]) == ["a", "c"]
+    assert new["count_drop_acked"] == [dict(plan="p", kind="signed_types", name="b")]
+    assert sorted(new["count_under_review"]["p"]["signed_types"]) == ["c"]
+
+
+def test_a_changed_database_sha_is_an_error_not_a_publish():
+    changed = [dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="b" * 64)]
+    new, fatal = R.review_drops(old_cache(), new_cache(recs=changed, retired=HELD[1:]), acks=set(), today="2026-12-24")
+    assert len(fatal) == 1 and "another database sha" in fatal[0] and "no publish" in fatal[0]
+
+
+def test_a_missing_record_is_an_error_not_a_publish():
+    new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD[1:]), acks=set(), today="2026-12-24")      # b is neither signed nor retired: gone
+    assert len(fatal) == 1 and "database missing" in fatal[0] and fatal[0].startswith("COUNT-DROP p signed_types b")
+
+
+def test_an_ack_row_file_is_read_with_all_five_fields(tmp_path):
+    f = tmp_path / "a.tsv"
+    f.write_text("# head\np\tsigned_types\tb\t2026-12-25\tCOORD told the user\np\tsigned_types\tc\t\tno date\nonly\tthree\tfields\n")
+    assert R.drop_acks(f) == {("p", "signed_types", "b")}
+
+
+def test_load_publishes_under_review_and_stops_on_a_fatal_drop(tmp_path, monkeypatch):
     cache = tmp_path / "c.json"
-    old = dict(generated=1.0, plans=dict(p=plan(("a", "b"))), errors=[])
-    cache.write_text(json.dumps(old))
     monkeypatch.setattr(R, "CACHE", cache)
-    new = dict(generated=2.0, plans=dict(p=plan(("a",))), errors=[])
-    monkeypatch.setattr(R, "refresh", lambda *a, **k: new)
+    monkeypatch.setattr(R, "COUNT_DROP_ACK", tmp_path / "none.tsv")
+    old = old_cache()
+    cache.write_text(json.dumps(old))
     monkeypatch.setattr(R, "carry_unreachable", lambda n, o: n)
     monkeypatch.setattr(R, "merge_with_cache", lambda n, o: n)
     monkeypatch.setattr(R, "exclude_known_defect_units", lambda n: n)
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: new_cache(retired=HELD))
     got, err = R.load(force=True)
-    assert got["count_dropped"] == {"p": ["b"]}
-    assert any(e.startswith("COUNT-DROP p: 1 type(s)") and "b" in e for e in got["errors"])
-    assert json.loads(cache.read_text())["count_dropped"] == {"p": ["b"]}
+    assert sorted(got["plans"]["p"]["signed_types"]) == ["a", "b", "c"] and any(e.startswith("COUNT-DROP p: 2 signed_types under review") for e in got["errors"])
+    assert json.loads(cache.read_text())["count_under_review"]["p"]["signed_types"]["b"]["since"]
+    cache.write_text(json.dumps(old))
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: new_cache(recs=[dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="b" * 64)]))
+    got, err = R.load(force=True)
+    assert got["generated"] == 1.0 and "no publish" in err                          # the old cache stays, nothing is written
+    assert json.loads(cache.read_text())["generated"] == 1.0
 
 
 def test_an_older_scan_never_replaces_a_newer_cache(tmp_path, monkeypatch):

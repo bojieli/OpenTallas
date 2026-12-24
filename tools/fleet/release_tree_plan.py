@@ -2317,17 +2317,79 @@ def extract_origin_main(repo, paths, dest):
                            % ', '.join(missing[:6]))
 
 
+COUNT_DROP_ACK = COORD_DIR / 'lanes' / 'COUNT-DROP-ACK.tsv'
+UNDER_REVIEW = ' UNDER-REVIEW'
+DROP_KINDS = ('signed_types', 'signed_designs')
+
+
+def drop_acks(path=None):
+    """COUNT-DROP-ACK.tsv, written by COORD after telling the user: '<plan key>\t<signed_types|signed_designs>\t<name>\t<date>\t<ruling>' -> {(plan, kind, name)}"""
+    out = set()
+    try: lines = pathlib.Path(path or COUNT_DROP_ACK).read_text().splitlines()
+    except OSError: return out
+    for ln in lines:
+        f = [x.strip() for x in ln.split('\t')]
+        if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[1] in DROP_KINDS and f[2] and f[3]:
+            out.add((f[0], f[1], f[2]))
+    return out
+
+
 def count_drops(old, new):
-    """-> {plan key: [types]} counted in the previous cache (`old`, ungated) and not counted in `new`.  UNIFY 12-24 (COORD): a unit that was counted never leaves
-    the count unreported, whatever the reason (a merged-DRC row naming a wrong core, a hold, a retired record): the loss is listed per plan and in errors."""
+    """-> {plan key: {kind: [names]}} counted in the previous cache (`old`, ungated) and not counted in `new` (types and designs).  UNIFY 12-24 (COORD): a counted
+    unit never leaves the count unreported, whatever the reason (a merged-DRC row naming a wrong core, a hold, a retired record)."""
     out = {}
     for d, ent in ((old or {}).get('plans') or {}).items():
-        was = set((ent or {}).get('signed_types') or {})
         now = ((new or {}).get('plans') or {}).get(d)
-        if now is None or not was: continue
-        gone = sorted(was - set(now.get('signed_types') or {}) - set(now.get('abutment_credited') or {}))
-        if gone: out[d] = gone
+        if now is None: continue
+        for kind in DROP_KINDS:
+            was = set((ent or {}).get(kind) or {})
+            if not was: continue
+            gone = sorted(was - set(now.get(kind) or {}) - (set(now.get('abutment_credited') or {}) if kind == 'signed_types' else set()))
+            if gone: out.setdefault(d, {})[kind] = gone
     return out
+
+
+def _drop_keys(old_ent, kind, name):
+    m = (old_ent.get('plan_types') or {}).get(name) if kind == 'signed_types' else str(name).split('#')[0]
+    return {name, m} - {None}
+
+
+def review_drops(old, new, acks=None, today=None):
+    """COORD 12-24: a counted unit that is not counted now is neither dropped nor carried silently.  Without an acknowledgement row (COUNT-DROP-ACK.tsv) it STAYS in the
+    published number as UNDER REVIEW with the date it was first seen and the reason, listed in new['count_under_review'] {plan: {kind: {name: {since, reason, refs}}}}.  With
+    a row it leaves the count (new['count_drop_acked']).  Exception: the unit's record is gone (database missing) or has another database sha -> an ERROR, no publish.
+    -> (new, [fatal error strings])"""
+    acks = drop_acks() if acks is None else acks
+    today = today or time.strftime('%Y-%m-%d')
+    drops = count_drops(old, new)
+    fatal, review, acked = [], {}, []
+    new_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('signed_records') or []}
+    gone_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('retired_records') or []}
+    for d, kinds in drops.items():
+        oent = old['plans'][d]
+        nent = new['plans'][d]
+        for kind, names in kinds.items():
+            for name in names:
+                if (d, kind, name) in acks:
+                    acked.append(dict(plan=d, kind=kind, name=name)); continue
+                keys = _drop_keys(oent, kind, name)
+                for r in old.get('signed_records') or []:
+                    if not (keys & set(rec_keys(r))): continue
+                    k = (r.get('scan_host'), r.get('path'))
+                    n = new_recs.get(k) or gone_recs.get(k)
+                    if n is None:
+                        fatal.append('COUNT-DROP %s %s %s: record %s:%s is gone (database missing): no publish' % (d, kind, name, k[0], k[1])); break
+                    if r.get('odb_sha') and n.get('odb_sha') and r['odb_sha'] != n['odb_sha']:
+                        fatal.append('COUNT-DROP %s %s %s: record %s:%s now has another database sha (%s -> %s): no publish' % (d, kind, name, k[0], k[1], str(r['odb_sha'])[:12], str(n['odb_sha'])[:12])); break
+                why = next((str(r.get('retired'))[:200] for r in new.get('retired_records') or [] if keys & set(rec_keys(r))), 'not counted in this run; no retiring row names it')
+                since = (((((old.get('count_under_review') or {}).get(d) or {}).get(kind) or {}).get(name)) or {}).get('since') or today
+                refs = [str(x).split(UNDER_REVIEW)[0] for x in oent.get(kind, {}).get(name) or []]
+                nent.setdefault(kind, {})[name] = [x + UNDER_REVIEW + ' since ' + since + ': ' + why for x in refs]
+                review.setdefault(d, {}).setdefault(kind, {})[name] = dict(since=since, reason=why, refs=refs)
+    new['count_under_review'] = review
+    new['count_drop_acked'] = acked
+    new['count_dropped'] = drops
+    return new, fatal
 
 
 def refresh(log=lambda *a: None, old=None):
@@ -2699,10 +2761,12 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         _sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py'); archive_gate = _ilu.module_from_spec(_sp); _sp.loader.exec_module(archive_gate)
         cred = archive_gate.ungate(old)
         new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
-        drops = count_drops(cred, new)
-        if drops:
-            new['count_dropped'] = drops
-            new.setdefault('errors', []).extend('COUNT-DROP %s: %d type(s) counted in the previous cache are not counted now: %s' % (d, len(t), ', '.join(t[:12]) + (' ...' if len(t) > 12 else '')) for d, t in sorted(drops.items()))
+        new, fatal = review_drops(cred, new)
+        if fatal:
+            return old, 'COUNT-DROP: ' + '; '.join(fatal[:6]) + (' ...' if len(fatal) > 6 else '')
+        for d, kinds in sorted((new.get('count_under_review') or {}).items()):
+            for kind, units in kinds.items():
+                new.setdefault('errors', []).append('COUNT-DROP %s: %d %s under review (kept in the count): %s' % (d, len(units), kind, ', '.join(sorted(units)[:12])))
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         import fcntl                                        # REVIEW-R26: two count services; an older scan never replaces a newer one
         with open(CACHE.with_suffix('.lock'), 'w') as lk:

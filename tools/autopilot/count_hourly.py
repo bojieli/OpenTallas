@@ -666,6 +666,17 @@ def composed_by_die(cache):
     return out
 
 
+def under_review(cache):
+    """COORD 12-24: counted units the counter does not count this run and no acknowledgement row (lanes/COUNT-DROP-ACK.tsv) frees yet: they STAY in the number,
+    -> [(plan, kind, name, since, reason)]"""
+    out = []
+    for plan, kinds in sorted((cache.get("count_under_review") or {}).items()):
+        for kind, units in sorted(kinds.items()):
+            for name, u in sorted(units.items()):
+                out.append((plan, kind, name, u.get("since") or "", u.get("reason") or ""))
+    return out
+
+
 def rate_row(cache, stamp, extra=0):
     """'YYYY-MM-DD HH:MM total s81=37 head=4+5t ... any=NNN auto'.  total = designs + directly signed types per die that MATCH THE CURRENT PLAN
     (the counter matches type names against the counted plan and keeps a renamed type whose plan block digest is unchanged, the same
@@ -686,7 +697,9 @@ def rate_row(cache, stamp, extra=0):
     cstr = (" provisional=" + ",".join("%s:%d" % (k, v) for k, v in comp.items() if v)) if any(comp.values()) else ""
     dfr = "".join(" %s=%s" % (key, ",".join("%s:%d" % (k, v) for k, v in sorted((by.get(src) or {}).items()) if v))
                   for key, src in (("defer", "defer"), ("retired", "retired")) if any((by.get(src) or {}).values()))
-    return "%s %d %s any=%d%s%s auto" % (stamp, total, " ".join(parts), total + any_extra, cstr, dfr)
+    nrev = len(under_review(cache))
+    rstr = " review=%d" % nrev if nrev else ""
+    return "%s %d %s any=%d%s%s%s auto" % (stamp, total, " ".join(parts), total + any_extra, cstr, dfr, rstr)
 
 
 def headline(row):
@@ -708,7 +721,9 @@ def headline(row):
     nr, rt = part("retired")
     nc, ct = part("provisional")
     prov = "" if not nc else " | provisional tile-composed %d%s, not counted" % (nc, ct)
-    return "signed %d (current plan; no any-plan total is published, R55 F6) | deferred re-sign %d%s | retired-plan %d%s%s" % (cur, kd, dt, nr, rt, prov)
+    rv = re.search(r"\breview=(\d+)", row or "")
+    rev = ", of which %d under review" % int(rv.group(1)) if rv else ""
+    return "signed %d%s (current plan; no any-plan total is published, R55 F6) | deferred re-sign %d%s | retired-plan %d%s%s" % (cur, rev, kd, dt, nr, rt, prov)
 
 
 TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"
@@ -858,6 +873,8 @@ def run(now=None, scan=None, commit=None, force=None):
         for die, t, src in credited:
             print("count_hourly: INDEX-CREDIT %s/%s (%s)" % (die, t, src[:160]))
     row = rate_row(cache, time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), any_plan_extra(cache, index_rows(idx), by_die=True))
+    for plan, kind, name, since, why in under_review(cache):           # COORD 12-24: each unit under review, with its date and reason
+        print("count_hourly: UNDER REVIEW (counted, awaiting an acknowledgement row in lanes/COUNT-DROP-ACK.tsv) %s %s %s since %s: %s" % (plan, kind, name, since, why[:160]))
     p = COORD / RATE
     last = last_total(p.read_text() if p.exists() else "")
     total = int(row.split(" ")[2])
