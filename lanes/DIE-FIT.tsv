@@ -911,3 +911,4 @@ QC	slw_fw_v1__clf51c11d8__cl592e3d37	no	no	7896ec9040ce	FITS	0	0	0	plan ports vs
 S81	dsdv_eng_rr_h1	no	no	016f78086baf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=de9941149f07
 QC	slw_stm_v1__cle34a73c3	yes	no	c0899d3fe2bf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d1a1ee14f0dc
 QC	slw_fe_v1__clfe325744__cldb4efe33	no	no	fc92725ab1f8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=87365f5bbbc0
+QC	slw_hc2__cla3497502__cldc737267	no	no	53c88b7c3c5b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=02ac412e763e
