@@ -116976,3 +116976,5 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 50.6 h: no stage log, cpu idle 0.0 cores, job 50.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 51.3 h: no stage log, cpu idle 0.0 cores, job 51.3 h (hung)
 - 2026-12-23 21:52 PST QC-KRUN hd_tile db 330d23dd4a94: DEF regenerated on epyc7 from the odb (same write_def command, image asap7lock-ot6; odb sha today = 330d23dd4a9402787d2052716e8ee107634b30e962dd10b5f204d5a9ebff2a02 checked in the same job) sha 17b15cfd92c1d7a1bbf854a9beb32180a827cafab0990774b71603ef4bd25a44 = run_meta parent_def_sha256 of verdict 6bd24378 (EQUAL; the original DEF itself is on unreachable epyc14, so compared to run_meta value, no header lines excluded needed). Cores elemA_cv 8b179951550a, elemB_cv ec8e457d9732 in run_meta core_sha256. Row may name db 330d23dd4a94. Log redef_hdtile330.log.
+- OPS-LANE 21:52 PST trend: epyc10 scratch2 287688 MB (floor 50 GB), epyc14 scratch2 131889 MB (floor 150 GB).
+- OPS-LANE 21:53 PST trend: intel3 scratch2 82286 MB.
