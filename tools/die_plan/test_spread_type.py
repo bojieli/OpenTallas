@@ -942,3 +942,16 @@ def test_relay_sites_landing_on_a_macro_move_to_the_nearest_free_site():
         x, y = t["relay_sites"][k]
         assert not (100.0 < x < 300.0 and 100.0 < y < 300.0) and abs(x - 290.0) + abs(y - 200.0) < 12.0
     assert S.ft_site_conflicts(t) == [] and not any(S._on_macro(S._site_xy(v), S.halo_rects(t), 0.0) for v in t["relay_sites"].values())
+
+
+def test_growth_on_a_mirrored_partition_shifts_its_origin_so_windows_stay(tmp_path):
+    P = {"partitions": [{"name": "a", "orient": "MY", "origin_um": [1000.0, 500.0], "type": "T"},
+                        {"name": "b", "orient": "R0", "origin_um": [2000.0, 500.0], "type": "T"},
+                        {"name": "c", "orient": "R180", "origin_um": [3000.0, 500.0], "type": "T"},
+                        {"name": "d", "orient": "R0", "origin_um": [4000.0, 500.0], "type": "U"}]}
+    out, errs = S.anchor_partition_origins(P, "T", (466.56, 120.0))
+    assert errs == [] and {p["name"]: p["origin_um"] for p in P["partitions"]} == {
+        "a": [533.44, 500.0], "b": [2000.0, 500.0], "c": [2533.44, 380.0], "d": [4000.0, 500.0]}
+    P["partitions"][0]["orient"] = "R90"
+    assert S.anchor_partition_origins(P, "T", (1.0, 0.0))[1]
+    assert S.anchor_partition_origins(P, "T", (0.0, 0.0)) == ([], [])

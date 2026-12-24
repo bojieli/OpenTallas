@@ -376,6 +376,29 @@ def port_window_errors(t_before, t_after, partner=None):
     return errs
 
 
+def anchor_partition_origins(P, tn, grow):
+    """outline growth is at the high local edge.  A partition that mirrors an axis (MY: x, MX: y, R180: both) would see its die-frame pin
+    windows move by the growth; shift its origin by -growth along that axis so every window stays where the routed neighbours expect it
+    (extend mode).  Other orientations with growth are an error.  -> ([[partition, old origin, new origin]], [errors])"""
+    flips = {"R0": (0, 0), "MY": (1, 0), "MX": (0, 1), "R180": (1, 1)}
+    out, errs = [], []
+    if not (grow[0] or grow[1]):
+        return out, errs
+    for p in P.get("partitions", []):
+        if p.get("type") != tn:
+            continue
+        f = flips.get(p.get("orient", "R0"))
+        if f is None:
+            errs.append("partition %s orient %s: growth would move its pin windows" % (p.get("name"), p.get("orient")))
+            continue
+        o = list(p["origin_um"])
+        n = [round(o[0] - f[0] * grow[0], 4), round(o[1] - f[1] * grow[1], 4)]
+        if n != o:
+            p["origin_um"] = n
+            out.append([p.get("name"), o, n])
+    return out, errs
+
+
 def shift_port_records(P, tn, bus, new_win):
     """plan['ports'] records (die frame) that name this bus of a partition of this type and still hold its OLD window are moved with it
     (R0 partitions: die = origin + local along the face's axis), so the port record and the type agree.  -> [[id, old, new]]"""
@@ -1322,10 +1345,11 @@ def main(argv=None):
         for b in expect.get("buses", []):
             if b["name"] in pw:
                 b["window_um"] = list(pw[b["name"]])
-    rep["port_window_errors"] = port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
+    rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (a.grow_x, a.grow_y))
+    rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool(org_err or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
