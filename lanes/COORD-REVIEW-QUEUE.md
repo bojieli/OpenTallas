@@ -116122,3 +116122,13 @@ intel3: ok
 - 2026-12-23 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v2__pv4242de79 signed but not counted for 39.4 h: missing gate merged-GDS DRC (retired record sle_st_a_v2__pv4242de79: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 signed but not counted for 2.8 h: missing gate merged-GDS DRC (retired record col_h10_r2__t1__cl1f5d6c2a__pv0c1de895: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-23 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r1__t1__cl49d7a23e__pv0a45e191 signed but not counted for 2.7 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record 759b1cfb9a30: 26 new markers at hard cores {'V4.S.1-2-3': 21, 'V4.M5.AUX.2': 3, 'M4.W.3': 2}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 58G; epyc14 97% 230G; epyc9 98% 179G; epyc10 96% 350G; epyc7 98% 157G; intel3 98% 100G;
+# UNIT-FAIL 2026-12-23 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: oth-ubuntu-2989109-1798078117.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
