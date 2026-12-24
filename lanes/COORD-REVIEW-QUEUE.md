@@ -117111,3 +117111,9 @@ intel3: ok
 - 2026-12-23 22:10 PST FLEET epyc8 disk 22:10 PST: 94% used, 466 GB free (posted on change only: bucket or >=15 GB step; last 311 GB)
 - 2026-12-23 22:10 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
 - 2026-12-23 22:10 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-1535040-1798053700 on outgoing-giraffe: rc=2 after 38909 s, ended 06:10:03 env=wave+5, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t4B/route.launch.log, cmd: --mem 48 --threads 12 --hosts outgoing-giraffe --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b | class=TOOL-TRACEBACK cause=Error: resize.tcl, 5 PLACE-NOCONVERGE: global placement stopped at the 8014-iteration Nesterov cap (GPL-1010,  | evidence=./dsdv_slice_c1x_C__t4/run_grt.log: child process exited abnormally ./dsdv_slice_c1x_C__t4/run_grt.log: Error: resize.tcl, 5 PLACE-NOCONVERGE: global placement stopped at the 8014-iteration Nesterov cap (GPL-1010, capped pass 1) with overflow 0.2706 > 0.1 (best 0.1982, 1135 rows) ./dsdv_slice_c1x_C_
+- 2026-12-23 22:10 PST FLEET-FIX 30-min disk line 06:10:26Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

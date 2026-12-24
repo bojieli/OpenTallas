@@ -3018,3 +3018,9 @@
   34 min | HEAD-DRC-FIX | ..scratch2/claude/HEAD-DRC-FIX/trim72/fe_v2/dt_new | asked epyc8 | declared 96 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -142 - 48 head | admits now: intel3,epyc9
   16 min | SEAM-REVIEW | ../srv/opentallas-scratch2/claude/SEAM-REVIEW | asked epyc8 | declared 42 -> 41 (drc passes) | gate@epyc8 ot-heavy: BLOCKED 10 min on outgoing-giraffe by memory: SIMPLE_PEAK: MemAvailable -141 - 4 | admits now: intel3,epyc9
   16 min | QC-REBUILD-3 | ..rivate/QC-REBUILD-3/mdrc/cbn_q01__cld9ff4c40/out | asked localhost | declared 40 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 8 - 48 headroom - | admits now: intel3,epyc9
+- 2026-12-23 22:10 PST FLEET-FIX 30-min disk line 06:10:26Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
