@@ -305,10 +305,10 @@ import re
 
 def array_key(m):
     """memory bank key: inst without its trailing .u_mem and the last .g_m[k](.g_x) level; None for non-memory macros."""
-    if not str(m.get("module", "")).startswith("ot_sram_"):
+    if not str(m.get("module", "")).startswith(("ot_sram_", "ot_rom_")):
         return None
     base = m["inst"].rsplit(".u_mem", 1)[0]
-    return (m.get("module"), re.sub(r"\.g_m\[\d+\](\.g_\w+)?$", "", base))
+    return (m.get("module"), re.sub(r"\.g_\w+\[\d+\](\.g_\w+)?$", "", base))
 
 
 def make_units(old, group_gap, ms=None, mode="mem"):

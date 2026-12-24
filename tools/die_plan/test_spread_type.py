@@ -390,3 +390,12 @@ def test_net_span_rule_and_margin_in_spread():
         assert r[0] >= 34.56 - 1e-6 and r[2] <= W - 34.56 + 8.64 + 1e-6
     _, _, _, new3, _, _ = S.spread(_plan([copy.deepcopy(a0), copy.deepcopy(b0)], W=W, H=400.0), "T", margin=60.0, net_span=30.0)
     assert min(r[0] for r in new3) >= 34.56 - 1e-6                 # never below the ORIGINAL margin when that is smaller than the option
+
+
+def test_array_key_groups_banks_for_sram_and_rom_with_any_generate_name():
+    a = _m("u.g_bank[0].g_mac[0].u_mem", 0, 0, 10, 10, "ot_sram_x")
+    b = _m("u.g_bank[0].g_mac[1].u_mem", 0, 0, 10, 10, "ot_sram_x")
+    c = _m("u.g_bank[1].g_mac[0].u_mem", 0, 0, 10, 10, "ot_sram_x")
+    r = _m("v.g_m[2].g_32.u_mem", 0, 0, 10, 10, "ot_rom_4096x72_m8")
+    assert S.array_key(a) == S.array_key(b) != S.array_key(c)          # same bank only
+    assert S.array_key(r) is not None and S.array_key(_m("core", 0, 0, 1, 1)) is None
