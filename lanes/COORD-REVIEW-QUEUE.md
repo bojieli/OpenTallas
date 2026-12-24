@@ -104377,3 +104377,4 @@ intel3: ok
 - OPS-LANE 15:12 PST trend: intel3 scratch2 128519 MB.
 - OPS-LANE 15:14 PST trend: epyc10 scratch2 506313 MB (floor 50 GB), epyc14 scratch2 314869 MB (floor 150 GB).
 - 2026-12-24 15:14 PST DIED [private] ot-run oth-ubuntu-2044089-1798154062 on mighty-parakeet: rc=12 after 12 s, ended 23:14:28 env=wave+12, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/cbn_q00k10/q00_cts_launch13.out, cmd: --mem 64 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/cbn_q00k10/gen/cbn_q00__cldbcda | class=NO-PATTERN cause=RESYNTH-GUARD: make goal grt would rebuild from synth: /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/cb
+- 2026-12-24 15:15 PST DONE 15:14 hourly: 501 any / 501 current (-152 / +1 vs 14:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
