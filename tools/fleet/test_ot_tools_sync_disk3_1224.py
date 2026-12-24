@@ -92,7 +92,7 @@ def test_an_unreadable_lane_file_is_named_protects_its_window_and_lets_the_prune
     names = snaps(claude / "rt", [100, 90, 70, 60, 30, 20, 10, 5])
     bad = claude / "PR-REVIEW" / "grt926" / "R1" / "GRT_LAYER_CHECKED.json"
     bad.write_text("{}")
-    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))                      # written 36 h ago: window [84 h, 36 h] ago -> names[1] (90 h no), 70 h, 60 h
+    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))                      # written 36 h ago: window [108 h, 36 h] ago -> the 100 h, 90 h, 70 h and 60 h snapshots
     ok = claude / "PR-REVIEW" / "grt926" / "R1" / "spec.json"
     ok.write_text('{"tools":"rt/%s"}' % names[0])
     real_open = open
@@ -104,12 +104,12 @@ def test_an_unreadable_lane_file_is_named_protects_its_window_and_lets_the_prune
     t = m.refs_text(sources=("lanes",), lanes={"root": claude})
     monkeypatch.setattr("builtins.open", real_open)
     assert t != m.RT_PINS_UNREADABLE and f"rt/{names[0]}" in t                                   # the readable spec still counts
-    assert {n for n in names if f"rt/{n}" in t} == {names[0], names[2], names[3]}                 # + the 70 h and 60 h snapshots the unreadable file could name
+    assert {n for n in names if f"rt/{n}" in t} == {names[0], names[1], names[2], names[3]}     # + the 90 h, 70 h and 60 h snapshots the unreadable file could name (3-day window)
     assert any(str(bad) in l and "unreadable" in l for l in m.LOGS)
     monkeypatch.setattr(m, "RT_MIN_AGE_S", 0)
     monkeypatch.setattr(m, "current", lambda r=None: names[-1])
-    plan = m.prune_snapshots(claude / "rt", keep=3, text=t, rm=m.DRY_RUN)                  # the run goes on: 90 h and 30 h are outside every protection
-    assert sorted(plan) == sorted([names[1], names[4]]) and names[2] not in plan and names[3] not in plan
+    plan = m.prune_snapshots(claude / "rt", keep=3, text=t, rm=m.DRY_RUN)                  # the run goes on: 30 h is newer than the file (36 h), so it cannot be named by it
+    assert plan == [names[4]] and names[1] not in plan and names[2] not in plan and names[3] not in plan
 
 
 def test_other_read_errors_still_fail_safe(monkeypatch, tmp_path):
@@ -135,7 +135,7 @@ def test_no_unreadable_file_means_no_extra_protection(monkeypatch, tmp_path):
     monkeypatch.setattr(m, "RT", claude / "rt")
     names = snaps(claude / "rt", [100, 60])
     assert m.refs_text(sources=("lanes",), lanes={"root": claude}) == "" and not m.UNREADABLE_FILES
-    assert m.unreadable_protected({}, claude / "rt") == set() and m.unreadable_protected({"p": NOW - 30 * 3600}, claude / "rt") == {names[1]}
+    assert m.unreadable_protected({}, claude / "rt") == set() and m.unreadable_protected({"p": NOW - 30 * 3600}, claude / "rt") == {names[0], names[1]}
 
 
 # ---------------------------------------------------------------- (3) dry == real
@@ -228,3 +228,87 @@ def test_materialize_links_the_new_snapshot_to_the_current_one(monkeypatch, tmp_
     shutil.rmtree(d); (rt / f"{full[:12]}.manifest.json").unlink()
     monkeypatch.setattr(m, "link_to_previous", lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
     assert m.materialize(full) == d and (d / "tools/c.py").read_bytes() == b"NEW\n" and any("link to " + prev + " skipped" in l for l in m.LOGS)
+
+
+# ---------------------------------------------------------------- PR-REVIEW-4's four gaps (follow-up to #1065)
+def test_a_file_of_another_owner_is_never_linked(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    tree(old, {"a": (b"1", 0o444)})
+    tree(new, {"a": (b"1", 0o644)})
+    real = os.lstat
+
+    def other_owner(p, *a, **k):
+        st = real(p, *a, **k)
+        if str(p).startswith(str(old)):
+            return os.stat_result((st.st_mode, st.st_ino, st.st_dev, st.st_nlink, st.st_uid + 1, st.st_gid, st.st_size, st.st_atime, st.st_mtime, st.st_ctime))
+        return st
+    monkeypatch.setattr(m.os, "lstat", other_owner)
+    assert m.link_to_previous(new, old) == (0, 0) and not os.path.samefile(new / "a", old / "a")
+
+
+def test_a_git_directory_and_a_git_file_are_never_linked(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    for r in (old, new):
+        tree(r, {".git/HEAD": (b"ref: x\n", 0o644), "sub/.git": (b"gitdir: y", 0o644), "f": (b"same", 0o644)})
+    tree(old, {"g": (b"x", 0o644)})
+    n, _ = m.link_to_previous(new, old)
+    assert not os.path.samefile(new / ".git/HEAD", old / ".git/HEAD") and n == 2                    # f and sub/.git; the .git directory is skipped
+    assert os.path.samefile(new / "f", old / "f")
+
+
+def test_a_symlink_in_the_new_tree_is_never_replaced_by_a_link(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    tree(old, {"ln": (b"abcd", 0o555)})                  # exec bits 111 like a symlink's mode 777, so only the regular-file check can stop it
+    tree(new, {"abcd": (b"abcd", 0o644)})
+    os.symlink("abcd", new / "ln")                                       # lstat size 4 == the old regular file's size; filecmp follows the link and finds equal bytes
+    assert m.link_to_previous(new, old) == (0, 0) and os.path.islink(new / "ln")
+
+
+def test_the_unreadable_set_is_cleared_between_scans(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    claude = lane_root(tmp_path)
+    monkeypatch.setattr(m, "RT", claude / "rt")
+    names = snaps(claude / "rt", [60])
+    bad = claude / "PR-REVIEW" / "grt926" / "R1" / "x.json"
+    bad.write_text("{}")
+    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))
+    real_open = open
+
+    def deny(path, *a, **k):
+        if str(path) == str(bad):
+            raise PermissionError(13, "denied", str(path))
+        return real_open(path, *a, **k)
+    monkeypatch.setattr("builtins.open", deny)
+    assert f"rt/{names[0]}" in m.refs_text(sources=("lanes",), lanes={"root": claude})
+    monkeypatch.setattr("builtins.open", real_open)
+    bad.chmod(0o644)
+    assert m.refs_text(sources=("lanes",), lanes={"root": claude}) == "" and not m.UNREADABLE_FILES       # file readable again: nothing is protected by the old scan
+
+
+def test_the_window_is_the_lane_scan_window_not_48_hours(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    rt = tmp_path / "rt"
+    rt.mkdir()
+    names = snaps(rt, [200, 130, 100, 60, 10])
+    f = {"x.json": NOW - 30 * 3600}                                         # the file is 30 h old: its window is 102 h .. 30 h ago
+    assert m.LANE_DAYS == 3 and m.unreadable_protected(f, rt) == {names[2], names[3]}                  # 100 h and 60 h
+    assert m.unreadable_protected(f, rt, window_s=48 * 3600) == {names[3]}  # the old 48 h window (78 h .. 30 h) would have missed the 100 h snapshot
+    monkeypatch.setattr(m, "LANE_DAYS", 7)
+    assert m.unreadable_protected(f, rt) == {names[1], names[2], names[3]}
+
+
+def test_a_snapshot_a_live_process_uses_stays_whatever_its_age(monkeypatch, tmp_path):
+    """the existing guard (in_use in the prune loop), pinned: an old snapshot named by a process's cmdline is never in the plan"""
+    m = load(monkeypatch)
+    quiet(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "RT_MIN_AGE_S", 0)
+    monkeypatch.setattr(m, "current", lambda r=None: "000000000000")
+    root = tmp_path / "rt"
+    root.mkdir()
+    names = snaps(root, [900, 800, 700, 600, 500, 400])
+    monkeypatch.setattr(m, "in_use", lambda d: [1] if d.name == names[0] else [])
+    plan = m.prune_snapshots(root, keep=3, text="", rm=m.DRY_RUN)
+    assert names[0] not in plan and sorted(plan) == sorted([names[1], names[2]])
