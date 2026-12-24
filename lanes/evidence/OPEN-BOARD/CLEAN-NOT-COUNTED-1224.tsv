@@ -6,18 +6,15 @@ native59 trim	c9a484041d47	plan-latency signed record; sweep row; DIE-FIT	SIGN-Q
 cl5ea486db eco3	304bf9d5d4da	merged DRC; route_bind 3 markers named; DIE-FIT	QC-KRUN-2 / QC-REBUILD
 sle_fw_v3 trim	ee006cb4943b	record NOT SIGNED (drc FAIL 6 M1 clock-net boxes)	QC-TRIM-4
 qfd_tile_nl_a0c cand	2fa6fa0a9c21	merged DRC PASS tile-level delivered; row + FITS + switch (my work)	COUNT-AUDIT
-pv39aac7a1 trim	6c2ee2463a4f	not checked yet: signed record, DIE-FIT, switch	NONE ASSIGNED
-slw_stm_v1 cle34a73c3	24cfce1605a5	not checked yet: signed record, DIE-FIT, switch	NONE ASSIGNED
-slw_fe_v1 cl95cd1d0c trim	c0c3f6b5222b	not checked yet: signed record, DIE-FIT, switch	NONE ASSIGNED
-slw_fw_v1 trim	7896ec9040ce	not checked yet: signed record, DIE-FIT, switch	NONE ASSIGNED
+pv39aac7a1 trim	6c2ee2463a4f	SEAM CLEAN does not cover its 3 route_bind markers; signed record, DIE-FIT, switch	QC-MARKS-SLW a05a3e34ea749a6ea
+slw_stm_v1 cle34a73c3	24cfce1605a5	signed record on this db, DIE-FIT, switch (NOTREAL ledger rows removed 12-24)	QC-REBUILD-2 a3e17fad0bcd6d741
+slw_fe_v1 cl95cd1d0c trim	c0c3f6b5222b	verdict not used	NOBODY (unit being rebuilt for old clock latencies; verdict not used)
+slw_fw_v1 trim	7896ec9040ce	signed record, DIE-FIT, switch	QC-TRIM-4 a56aeae366636816d
 cbn_q00__cldbcda913	0114babfbd99	no signed timing record on this db (EVIDENCE basis); waiver alone would not count it	QC-PLACE
-hd_host_n	0bde47c08347	unit proven or waiver not needed; check	NONE ASSIGNED
-hd_st_n3_turn	162aa24a3d18	unit proven or waiver not needed; check	NONE ASSIGNED
 slw_su_l0__cl1a1c1f8f	18f47304c3b1	no signed timing record on this db (EVIDENCE basis); waiver alone would not count it	QC-STAGE
 hd_tile	330d23dd4a94	waiting on merged-DRC row / plan-latency rerun (hd_lep0N_w, hd_tile)	HEAD-FIX
 hd_lep0N_w	3f2844b7b7be	waiting on merged-DRC row / plan-latency rerun (hd_lep0N_w, hd_tile)	HEAD-FIX
 slw_su_l1__clcc9d0155	54dc3460bb4b	no signed timing record on this db (EVIDENCE basis); waiver alone would not count it	QC-STAGE
-hd_spn_end	566345b0a030	unit proven or waiver not needed; check	NONE ASSIGNED
 sle_su_l0__cl7a55c676	5e4d3826ac1c	no signed timing record on this db (EVIDENCE basis); waiver alone would not count it	QC-STAGE
 glue	72c0145581d8	CLEAN verdict covers edge markers only; obligation/record still says DRC FAIL real markers (needs fresh drc_truth on this sha)	ATTEND
 cbf_q00_s2	75813ea9564b	CLEAN verdict covers edge markers only; obligation/record still says DRC FAIL real markers (needs fresh drc_truth on this sha)	QC-PLACE
