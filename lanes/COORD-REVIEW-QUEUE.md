@@ -114278,3 +114278,4 @@ intel3: ok
   68 min | SIGN-QC-SLE | ..entallas-scratch2/claude/SIGN-QC-SLE/sc1_eco/eco | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 61 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 192 - 100 h | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   62 min | QC-KRUN | ..tallas-scratch2/claude/QC-KRUN/mdrc_m_f41b0d20be | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 185 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   37 min | CLOSURE-SVC-LO | ..ane1222/arm_kt1_n/kit/gen/svc_lo_dsdv_svc_rs__t1 | asked epyc14 | declared 128 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 124 - 48 headroom -  | admits now: epyc8,intel3,epyc9
+- 2026-12-23 16:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12687 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
