@@ -2850,3 +2850,12 @@
   4. Order after the epyc13 hour: epyc7 first, then hub, then the rest, each with backup, new reconcile --free/--gate comparison, install, LEDGER_P90_MULT=1.2, 1 h watch, rollback at < 60 GB. The epyc13 hour ends about 05:33Z; watcher (watch13.py) is running, no rollback so far.
   5. PSI watcher is running on epyc13: posts when io "full" avg60 stays < 15 % for 3 reads (6 min), and a status line every 30 min. Current: some 50 %, full 48-52 %. Routing setting: ot-run has only whole-host holds (held_hosts HOLD, which blocks all new jobs) and floors; there is NO per-class or "no database copies" setting. I did not set a hold on epyc13 and changed no floors. A copy-rate cap would have to be a new ot-run feature.
 - 2026-12-23 20:49 PST FLEET-FIX [FLEET-FIX -> COORD] 04:49Z epyc9 scratch2 free 99.0 GB (+6.1 GB/h since watch start); epyc8 scratch2 free 126 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 20:50 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:50Z (read-only watch; owner lane in column; no restart by me):
+  - 04:34Z epyc7 runitem runitem-kv3_hgi_v1__cl42bc8b12-d9b66390  lane=KV-HGI-WIDE | (no error line in journal)
+  - 04:44Z epyc7 runitem runitem-glue-1e7a854c  lane=? | (no error line in journal)
+  - 04:44Z epyc7 KW_FAIL runitem_glue_rr.log QC-PIPE-RTL lane=QC-PIPE-RTL | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete AST SCANNED view_eol_lint.py scop
+  - 04:34Z epyc7 KW_FAIL run_cl42.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ource live=1 bytes=5549 code_line
+  - 04:38Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-4005155 exit=137 oth-ubuntu-3955009-1798049634
+  - 04:41Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Wo-3172375 exit=137 oth-ubuntu-3171670-1798051521
+  - 04:34Z epyc10 containers 7 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1319293_short_a6257cb099 exit=137 oth-ubuntu-3397871-1798068639
+  - 04:40Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-232862-22948 exit=137 oth-ubuntu-34761-1798084949
