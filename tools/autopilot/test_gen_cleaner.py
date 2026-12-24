@@ -65,6 +65,9 @@ def env(tmp_path, monkeypatch):
     ssh = tmp_path / "ssh"; ssh.write_text(SSH_STUB); ssh.chmod(0o755)
     dl = tmp_path / "ot-delete"; dl.write_text(DEL_STUB); dl.chmod(0o755)
     monkeypatch.setenv("BASE", str(base))
+    hd = tmp_path / "holders"; hd.mkdir()
+    monkeypatch.setenv("OT_INPUT_HOLDER_DIR", str(hd))
+    monkeypatch.setenv("OT_LEASE_DIR", str(tmp_path / "leases"))
     monkeypatch.setenv("STUB_REFUSE", str(tmp_path / "refuse"))
     att = tmp_path / "att"; att.mkdir()
     (att / "spec.json").write_text(json.dumps({"work": WORK, "gen_host": "dst", "hub": "hubx", "hosts": ["src"], "item": "unit_1"}))
@@ -84,7 +87,7 @@ def env(tmp_path, monkeypatch):
 
     class E:
         pass
-    e = E(); e.base, e.run, e.write_state, e.tmp, e.att = base, run, write_state, tmp_path, att
+    e = E(); e.base, e.run, e.write_state, e.tmp, e.att, e.hd = base, run, write_state, tmp_path, att, hd
     return e
 
 
@@ -120,8 +123,30 @@ def test_superseded_without_route(env):
     r = row(env.run()); assert r["decision"] == "KEEP" and r["route"] == "not-past-route"
     att2 = env.tmp / "att2"; att2.mkdir()
     (att2 / "spec.json").write_text(json.dumps({"work": "/srv/opentallas-scratch2/claude/lane/unit_2", "gen_host": "dst", "hub": "hubx", "hosts": []}))
-    env.write_state({"k2": {"die": "d", "item": "unit_1", "status": "FAIL", "dir": str(att2), "started": time.time() - 10}})
+    env.write_state({"k2": {"die": "d", "item": "unit_1", "status": "FAIL", "stage": "geom", "dir": str(att2), "started": time.time() - 10}})
     r = row(env.run()); assert r["decision"] == "DELETE" and r["route"] == "superseded"
+
+
+def test_newer_attempt_that_never_placed_does_not_supersede(env):
+    good(env, route=False)
+    att2 = env.tmp / "att2"; att2.mkdir()
+    (att2 / "spec.json").write_text(json.dumps({"work": "/srv/opentallas-scratch2/claude/lane/unit_2", "gen_host": "dst", "hub": "hubx", "hosts": []}))
+    for stage, status in (("gen", "PASS"), ("kit_rtl", "FAIL"), ("place", "FAIL"), (None, "FAIL")):
+        env.write_state({"k2": {"die": "d", "item": "unit_1", "status": status, "stage": stage, "dir": str(att2), "started": time.time() - 10}})
+        r = row(env.run()); assert r["decision"] == "KEEP" and r["route"] == "not-past-route", (stage, status)
+    env.write_state({"k2": {"die": "d", "item": "unit_1", "status": "PASS", "stage": "place", "dir": str(att2), "started": time.time() - 10}})
+    assert row(env.run())["route"] == "superseded"
+
+
+def test_newer_attempt_must_reach_the_old_ones_stage(env):
+    good(env, route=False)
+    att2 = env.tmp / "att2"; att2.mkdir()
+    (att2 / "spec.json").write_text(json.dumps({"work": "/srv/opentallas-scratch2/claude/lane/unit_2", "gen_host": "dst", "hub": "hubx", "hosts": []}))
+    # the old attempt got through geom (ENQUEUED = routing queued); a newer one that only placed does not replace it
+    env.write_state({"k1": {"die": "d", "item": "unit_1", "status": "FAIL", "stage": "geom", "dir": str(env.att), "started": time.time() - 100 * 3600}, "k2": {"die": "d", "item": "unit_1", "status": "PASS", "stage": "place", "dir": str(att2), "started": time.time() - 10}})
+    assert row(env.run())["route"] == "superseded"                  # old failed IN geom: it finished place only
+    env.write_state({"k1": {"die": "d", "item": "unit_1", "status": "PASS", "stage": "geom", "dir": str(env.att), "started": time.time() - 100 * 3600}, "k2": {"die": "d", "item": "unit_1", "status": "PASS", "stage": "place", "dir": str(att2), "started": time.time() - 10}})
+    assert row(env.run())["route"] == "not-past-route"
 
 
 def test_sha_differs_kept(env):
@@ -166,7 +191,7 @@ def test_path_outside_root_refused(env):
 
 def test_decide_refuses_outside_root_and_dotdot():
     for w in ("/etc/x", "/srv/opentallas-scratch2", "/srv/opentallas-scratch2/../etc", "/srv/opentallas-scratch2/a b", "/srv/opentallas-scratch2/a;rm"):
-        d = GC.decide({"work": w, "gen_host": "dst", "status": "FAIL", "dir": "d", "die": "x", "item": "y", "started": 1}, "src", {}, {}, [], None, [ROOT], 1, 1e9)
+        d = GC.decide({"work": w, "gen_host": "dst", "status": "FAIL", "dir": "d", "die": "x", "item": "y", "started": 1}, "src", {}, {}, [], None, [ROOT], 1, 1e9, GLOB)
         assert d[0] == "KEEP" and "outside" in d[1]
 
 
@@ -176,9 +201,86 @@ def test_ot_delete_refusal_kept(env):
     r = row(env.run(apply=True)); assert r["decision"] == "KEPT" and "live ot-run" in r["reason"] and src.exists()
 
 
-def test_running_attempt_kept(env):
-    good(env); env.write_state(status="RUNNING")
-    r = row(env.run()); assert r["decision"] == "KEEP" and "RUNNING" in r["reason"]
+@pytest.mark.parametrize("status", ["RUNNING", "LAUNCHING", "ENQUEUED", "RETRY-INFRA", "ROUTE-HELD"])
+def test_running_attempt_kept(env, status):
+    good(env); env.write_state(status=status)
+    r = row(env.run()); assert r["decision"] == "KEEP" and status in r["reason"]
+
+
+def _big(g, rel, data, host_age=48):
+    f = g / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(data)
+    t = time.time() - host_age * 3600; os.utime(f, (t, t))
+
+
+def test_big_file_without_twin_kept_and_named(env):
+    src = good(env)
+    _big(src, "unit_1/run/results/asap7/dp_u/base/5_route.odb", b"z" * (2 << 20))
+    r = row(env.run(apply=True)); assert r["decision"] == "KEEP" and "5_route.odb (no twin)" in r["reason"] and src.exists()
+
+
+@pytest.mark.parametrize("name", ["a/x.odb", "a/x.odb.zst", "a/x.def", "a/x.spef"])
+def test_twin_sha_differs_kept(env, name):
+    src = good(env)
+    dst = env.base / "dst" / WORK.lstrip("/") / "gen"
+    _big(src, name, b"1" * (2 << 20)); _big(dst, name, b"2" * (2 << 20))
+    r = row(env.run()); assert r["decision"] == "KEEP" and f"{name} (differs)" in r["reason"]
+
+
+def test_big_file_with_identical_twin_and_small_file_ignored(env):
+    src = good(env)
+    dst = env.base / "dst" / WORK.lstrip("/") / "gen"
+    _big(src, "a/x.spef", b"1" * (2 << 20)); _big(dst, "a/x.spef", b"1" * (2 << 20))
+    _big(src, "a/small.def", b"s" * 1000)                         # <= 1 MB: ignored, no twin needed
+    _big(src, "a/big.log", b"l" * (3 << 20))                      # other kinds are ignored
+    assert row(env.run())["decision"] == "DELETE"
+
+
+def test_holder_line_keeps(env):
+    good(env)
+    for line in (f"{WORK}/gen", f"{WORK}/gen/unit_1/run", WORK, f"{ROOT}/claude/lane"):
+        (env.hd / "l.txt").write_text(f"# c\n{line}\treason\n")
+        r = row(env.run()); assert r["decision"] == "KEEP" and "paths.d" in r["reason"], line
+    (env.hd / "l.txt").write_text(f"{ROOT}/claude/other/x\n")
+    assert row(env.run())["decision"] == "DELETE"
+
+
+def test_lease_line_keeps(env):
+    good(env)
+    ld = env.tmp / "leases"; ld.mkdir()
+    (ld / "x.json").write_text(json.dumps({"path": f"{WORK}/gen", "owner": "lane"}))
+    r = row(env.run()); assert r["decision"] == "KEEP" and "lease" in r["reason"]
+
+
+def test_holder_dir_missing_keeps(env, monkeypatch):
+    good(env)
+    monkeypatch.setenv("OT_INPUT_HOLDER_DIR", str(env.tmp / "nodir"))
+    r = row(env.run()); assert r["decision"] == "KEEP" and "unreadable" in r["reason"]
+
+
+@pytest.mark.parametrize("marker", ["gen/unit_1/.keep", "gen/KEEP-TREE", ".keep"])
+def test_keep_marker_keeps(env, marker):
+    src = good(env)
+    m = src.parent / marker; m.parent.mkdir(parents=True, exist_ok=True); m.write_text("")
+    r = row(env.run()); assert r["decision"] == "KEEP" and "keep marker" in r["reason"]
+
+
+def test_process_cwd_keeps(env):
+    src = good(env)
+    p = subprocess.Popen(["sleep", "30"], cwd=str(src / "unit_1"))
+    try:
+        r = row(env.run()); assert r["decision"] == "KEEP" and "process" in r["reason"] and str(WORK) in r["reason"]
+    finally:
+        p.kill(); p.wait()
+    assert row(env.run())["decision"] == "DELETE"
+
+
+def test_process_open_file_keeps(env):
+    src = good(env)
+    f = open(src / "unit_1" / "run" / "results" / "asap7" / "dp_u" / "base" / "3_place.odb", "rb")
+    try:
+        r = row(env.run()); assert r["decision"] == "KEEP" and "process" in r["reason"]
+    finally:
+        f.close()
 
 
 def test_foreign_claim_kept(env):
@@ -218,11 +320,14 @@ class _KW:
         return ""
 
 
+GLOB = {"procok": True, "holdok": True, "proc": set(), "hold": set()}
+
+
 def _decide(host="src", mtime=1.0, **over):
     rec = {"work": WORK, "gen_host": "dst", "status": "FAIL", "dir": "d", "die": "x", "item": "y", "started": 1}
-    copy = {"layout": True, "claim": "", "mtime": mtime, "proof": "", "route": []}
-    dst = {"proof": "", "route": ["r"]}
-    return GC.decide(rec, host, copy, dst, [], _KW, [ROOT], 3600, 1e9)
+    copy = {"layout": True, "claim": "", "mtime": mtime, "proof": "", "route": [], "files": {}, "keep": []}
+    dst = {"proof": "", "route": ["r"], "files": {}}
+    return GC.decide(rec, host, copy, dst, [], _KW, [ROOT], 3600, 1e9, dict(GLOB, **over))
 
 
 def test_decide_gen_host_copy_kept():
@@ -232,3 +337,17 @@ def test_decide_gen_host_copy_kept():
 def test_decide_unknown_mtime_kept():
     d = _decide(mtime=None)
     assert d[0] == "KEEP" and "unknown" in d[1]
+
+
+def test_decide_proc_scan_unavailable_keeps():
+    d = _decide(procok=False)
+    assert d[0] == "KEEP" and "/proc" in d[1]
+
+
+def test_process_command_line_path_keeps(env):
+    src = good(env)
+    p = subprocess.Popen(["bash", "-c", "sleep 30; true", "x", str(src / "unit_1")], cwd="/")
+    try:
+        r = row(env.run()); assert r["decision"] == "KEEP" and "process" in r["reason"]
+    finally:
+        p.kill(); p.wait()
