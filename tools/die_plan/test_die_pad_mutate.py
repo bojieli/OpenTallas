@@ -46,27 +46,39 @@ MUTANTS = [
 ]
 
 
-def _run(test):
-    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", test, "-p", "no:cacheprovider"], cwd=H,
+def _sandbox(tmp, fname):
+    """a private copy of tools/die_plan: every file is a symlink to the real one, except the mutated file and the test files,
+    which are real copies (a test resolves its own directory, so it then imports the mutated sibling from here).  The tree
+    under test is never written."""
+    for f in H.iterdir():
+        if f.name in ("__pycache__", ".pytest_cache"):
+            continue
+        dst = tmp / f.name
+        if f.name == fname or (f.name.startswith("test_") and f.suffix == ".py"):
+            shutil.copy2(f, dst)
+        else:
+            dst.symlink_to(f)
+    return tmp
+
+
+def _run(cwd, test):
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", test, "-p", "no:cacheprovider"], cwd=cwd,
                           capture_output=True, text=True, timeout=900)
 
 
 @pytest.mark.parametrize("mid,fname,old,new,test,why", [m for m in MUTANTS if m[5]], ids=[m[0] for m in MUTANTS if m[5]])
-def test_mutant_goes_red(mid, fname, old, new, test, why):
-    """the file is mutated IN PLACE for the duration of the run (siblings import each other by path, a copy would not isolate
-    the mutation) and restored byte for byte in `finally`"""
+def test_mutant_goes_red(tmp_path, mid, fname, old, new, test, why):
+    """the mutation is made in a COPY in a temporary directory; the real file is never touched (a killed run cannot leave a
+    broken bind.py behind)"""
     if fname == "bind.py" and (not hasattr(hashlib, "file_digest") or shutil.which("docker") is None):
         pytest.skip("real-binder mutants need python >= 3.11 and Yosys")
-    f = H / fname
-    orig = f.read_bytes()
-    src = orig.decode()
+    real = (H / fname).read_bytes()
+    box = _sandbox(tmp_path, fname)
+    src = (box / fname).read_text()
     assert src.count(old) == 1, f"{mid}: mutation anchor must match exactly once"
-    green = _run(test)
+    green = _run(box, test)
     assert green.returncode == 0, f"{mid}: tests are not green before the mutation:\n{green.stdout[-600:]}"
-    try:
-        f.write_text(src.replace(old, new))
-        red = _run(test)
-    finally:
-        f.write_bytes(orig)
-    assert f.read_bytes() == orig
+    (box / fname).write_text(src.replace(old, new))
+    red = _run(box, test)
+    assert (H / fname).read_bytes() == real, "the real file must be untouched"
     assert red.returncode != 0, f"{mid} INERT: {why} (tests stayed green with the condition broken)"
