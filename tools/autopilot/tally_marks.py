@@ -33,8 +33,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")   # slot_unchecked is a label, not a mark
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer", "trim_spacing", "plan_errors")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing", "plan_errors")   # slot_unchecked is a label, not a mark
 
 COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 COLS += ("kit_marker",)  # COORD 12-23: advisory LABEL (kit_marker_label.py, bound by database sha); never a mark class, never a count change
@@ -80,6 +80,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
     "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
+    "plan-errors": ("re-route", "the kit was generated with OT_PLAN_VALIDATE_SCOPE=type (die plan port-geometry errors on other blocks were set aside, DO_NOT_COUNT_PLAN_ERRORS): regenerate it from a plan without those errors"),
     "trim-spacing": ("re-route", "KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record"),
     "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
@@ -180,6 +181,8 @@ def mark_classes(r):
         out.append(("grt-layer-mismatch", r["grt_layer"]))
     if r.get("trim_spacing"):
         out.append(("trim-spacing", r["trim_spacing"]))
+    if r.get("plan_errors"):
+        out.append(("plan-errors", r["plan_errors"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -1439,6 +1442,7 @@ def apply(rows, lanes):
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
         r["trim_spacing"] = trim.get(r.get("odb_sha256") or "", "")
         r["kit_marker"] = kitm.get(r.get("odb_sha256") or "", "") if r.get("stage1") == "yes" else ""
+        r["plan_errors"] = kitm.get(r.get("odb_sha256") or "", "") if "DO_NOT_COUNT_PLAN_ERRORS" in kitm.get(r.get("odb_sha256") or "", "") else ""   # PLAN-SCOPE 12-24: a MARK (the row is never clean), whatever the stage
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:

@@ -431,6 +431,18 @@ def record_of(so):
         return {}
 
 
+def plan_errors_defect(so):
+    """PLAN-SCOPE 12-24 (COORD): a kit generated with OT_PLAN_VALIDATE_SCOPE=type carries DO_NOT_COUNT_PLAN_ERRORS (the die plan has port-geometry errors that were set
+    aside for the trial).  -> the marker path when it lies beside the sign-off, in its parent or in the parent's parent (the kit dir); else ''.  Never lifted, not
+    even for a counted record: nothing generated on a plan with set-aside errors is exported for count."""
+    sod = os.path.dirname(os.path.realpath(so))
+    for d in (sod, os.path.dirname(sod), os.path.dirname(os.path.dirname(sod))):
+        p = os.path.join(d, "DO_NOT_COUNT_PLAN_ERRORS")
+        if os.path.isfile(p):
+            return p
+    return ""
+
+
 def marker_defect(so, lift=None, rec=None):
     """OWNER 12-03: a DO_NOT_COUNT marker or a diagnostic receipt beside a sign-off no longer blocks by being there.  -> the marker text when it
     names a real defect (known defect, unpowered / open supply, power rail, proven LEC difference, short) or a canary copy; else ''.
@@ -750,6 +762,8 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
     rec = rec if rec is not None else json.loads(raw)
     if marker_defect(signoff, rec=rec):        # the lift is judged on the same record that is spooled
         return None
+    if plan_errors_defect(signoff):
+        return None
     if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec, receipt_ok=True)):
         return None
     if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec)) and re.search(r"/(i[0-9]+_(clock|pads|setup|hold)|so_out|eco)/", signoff):
@@ -904,6 +918,8 @@ def unit(so, hint=None, counted=False, scan_hold=False):
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
     # scan_hold=True: the caller is a host scan that found the record by itself (mode scan, mode stage1), so a lane's OT_AUTO_EXPORT=0 marker holds it.
     # Opt-in: the spool (the lane enqueued it), the counted list (the counter credits it) and the evidence backfill (already exported) never pass it.
+    if plan_errors_defect(so):          # PLAN-SCOPE 12-24: also for a counted record
+        return dict(signoff=so, err="plan errors were set aside for this kit (DO_NOT_COUNT_PLAN_ERRORS): " + plan_errors_defect(so))
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -1446,7 +1462,7 @@ PROBE_STRICT_LINE = 'KIT_BINDING_STRICT = False   # TOOLFIX-E: replaced by the h
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
 PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_check) + inspect.getsource(routed_tier_pass)
                       + inspect.getsource(CL) + PROBE_LIFT_LINE + PROBE_STRICT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
-                      + inspect.getsource(marker_defect), 1)
+                      + inspect.getsource(marker_defect) + inspect.getsource(plan_errors_defect), 1)
 
 
 _PROBE_SCRIPT = [0.0, None]

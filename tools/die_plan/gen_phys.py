@@ -13901,6 +13901,14 @@ def _bound_kit_plan(raw, kit_rtl, plan_path):
     return P, macro_paths
 
 
+def _plan_sha(raw, plan_path=None):
+    """sha256 of the plan file the kit was generated from (the canonical JSON of the plan when there is no file)"""
+    import hashlib
+    if plan_path and Path(plan_path).is_file():
+        return hashlib.sha256(Path(plan_path).read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_rtl=None,
                hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, margins=None, skip_ir=False, max_wire_um=None, plan_path=None,
                rc_cal=True, master_slice=None, trial=False, gpl_plain=(), landing=None, hard_wrappers=(), cland_pinslot=(), bound_native_reset=(), private_clock_mesh=None,
@@ -13917,6 +13925,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     port-only wrapper with the plan type's module name and exact pins) instead of the generated plan wrapper"""
     import gen_rtl
     import master_slice as MS
+    plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0
     # subset + EQ projection); default None = byte-identical kits, whole-plan validation as before.
@@ -13994,6 +14003,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                 MS.resolve(master_slice, tn, t["outline_um"], raw, trial, kind="partition")
     out = Path(out)
     rtl_dir = out / "_rtl"
+    # PLAN-SCOPE 12-24 (COORD, opt-in OT_PLAN_VALIDATE_SCOPE=type, trial kits only): port-geometry errors of blocks that are neither the kit's type
+    # nor a direct partner are not stopped; they are printed, written to every kit (plan_validate_foreign.json) with the DO_NOT_COUNT_PLAN_ERRORS marker.
+    foreign_errs = []
     gtypes = types
     if kit_rtl:                # kit-rtl types take the bound RTL: no generated plan wrapper for them
         gtypes = [tn for tn in (types or P.types) if tn not in kit_rtl]
@@ -14018,6 +14030,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         # land-slot/collector checks below still validate that exact contract.
         errs = (S.scope_errors_typed(S.validate(raw), types, raw) if overlay_receipt else
                 S.scope_errors(S.validate(raw), types))
+        if plan_scope == "type" and errs and not overlay_receipt:
+            errs, _fe = S.split_foreign_port_errors(errs, types, raw)
+            foreign_errs.extend(_fe)
         if errs:
             raise gen_rtl.GenError("plan invalid:\n  " + "\n  ".join(errs[:20]))
         out.mkdir(parents=True, exist_ok=True)
@@ -14032,7 +14047,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                                   landing=None if land_decl_only else landing, landing_sidecar=landing_sidecar,
                                   emit_die_top=not (native_selected_only or
                                                     (land_decl_only and gtypes == [])),
-                                  validate_types=types, typed_scope=bool(overlay_receipt))
+                                  validate_types=types, typed_scope=bool(overlay_receipt),
+                                  foreign_out=foreign_errs if plan_scope == "type" else None)
+    if foreign_errs:
+        print(f"PLAN_VALIDATE_SCOPE=type: {len(foreign_errs)} port-geometry error(s) outside {sorted(types or ())} and its direct partners NOT stopped "
+              f"(kits get DO_NOT_COUNT_PLAN_ERRORS):\n  " + "\n  ".join(foreign_errs), file=sys.stderr)
     P, macro_paths = _bound_kit_plan(raw, kit_rtl, plan_path)
     lands = None
     if landing is not None:    # DIE-HEAD-21: the same Landings write_rtl just validated -> per-type land_slots.json
@@ -14109,6 +14128,8 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         if kit_rtl and tn in kit_rtl and (Path(kit_rtl[tn]).parent/'kit_topology.json').is_file():
             import kit_topology
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
+        if foreign_errs:
+            S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:
