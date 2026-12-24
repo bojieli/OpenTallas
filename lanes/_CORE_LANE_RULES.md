@@ -106,3 +106,5 @@ OWNER, verbatim: "real near misses should still use late stage fixes, but do not
 - Flow: a NOTICE post to the owning lane (unit OT_LANE, else the lane in its /srv/opentallas-scratch*/claude/<lane>/ path, else COORD), then `ot-run --cancel <unit>` 30 min later unless that lane posts `KEEP <unit>` with the reason. Each cancel is recorded in lanes/CANCEL-UNSIGNABLE-1120.tsv and gets a CANCELLED post.
 - Never auto-cancelled: s81 leaf t11 (decision: FABLE-FIX-S81-LEAF-R5) and QC slw_su_c (decision: QC-PLAN-R10).
 - Pause: COORD commits lanes/UNSIGNABLE-WATCHDOG.off; deleting it resumes. The old NOPROG_UNSIGNABLE_MODE setting is no longer read.
+- KILL-RULE-1224 (COORD 12-24): before ending any pid read `ps -o pid,ppid,comm,args -p PID` and end only the exact pid you started. Never end a pid whose comm is `systemd`, and never use the ppid of an orphaned process: on every host that is the user manager, and ending it kills all ot-run jobs of all lanes (epyc10, 12-24 12:38Z, about 30 jobs). No kills by name pattern.
+- DISK-1224 (COORD 12-24): no new copies to epyc10 while its scratch2 is below 150 GB free.
