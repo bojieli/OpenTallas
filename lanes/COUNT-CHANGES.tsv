@@ -2684,3 +2684,7 @@
 2026-12-23 19:47 run 1223194748-55110702	QC	slw_fe_v2__clf110fab2	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 635db093eaad: reason not recorded
 2026-12-23 19:47 run 1223194748-55110702	QC	slw_fw_v2__cl8537f156	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 42825e5bb61c: reason not recorded
 2026-12-23 19:47 run 1223194748-55110702	QC	slw_fw_v2__cl8f84514c	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 0897f930cd94: reason not recorded
+2026-12-23 20:04 run 1223201701-5093900e	QC	qfd_tile_nl_a0c	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 0e593a1b4435: reason not recorded
+2026-12-23 20:04 run 1223201701-5093900e	QC	slw_fe_v2__clf110fab2	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 635db093eaad -> 17c9dd12fb22, record 9d124069e94c -> b8ce4bd8305d (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 20:04 run 1223201701-5093900e	QC	slw_fw_v2__cl8537f156	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 42825e5bb61c -> 5697ba96490a, record f25e61e230c1 -> 422326def281 (count unchanged)
+2026-12-23 20:04 run 1223201701-5093900e	QC	slw_fw_v2__cl8f84514c	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 0897f930cd94 -> 5362f9638f7f, record 52969cb59bbf -> 0859a5c5f966 (count unchanged)
