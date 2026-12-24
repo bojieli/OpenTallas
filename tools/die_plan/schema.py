@@ -2168,6 +2168,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "span_um": {"type": "number"}, "path_um": {"type": "number"}}}}}}}
 # Opt-in: realize the already priced internal stations in logical and physical source alike.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["realize_internal_stations"] = {"type": "boolean"}
+# GEOM-STATION-IN-CORE exceptions (12-24, plan_gate_pre.check_geom): the only way a registered station / relay / flop site may lie inside a hard core's box
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["station_in_core_exceptions"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["site", "core", "reason"],
+                               "properties": {"site": {"type": "string", "minLength": 1}, "core": {"type": "string", "minLength": 1},
+                                              "reason": {"type": "string", "minLength": 1}}}}
 # PLACE-REGION ("region before cycle", FABLE-CLOSURE-STRATEGY lever 5, 11-19; absent = unchanged kit): one placement region per
 # named logic cone of the type, sized for a target utilisation (place_regions.tcl).  centre_um or near_re (centroid of the
 # matching instances) sites it; with neither it sits at the cone's own macros, else the core centre.

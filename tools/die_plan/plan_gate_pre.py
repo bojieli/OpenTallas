@@ -353,7 +353,7 @@ CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "RO
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
 # class G0 missed on 7w+v21.  --baseline-plan BASE: refuse every overlap that BASE does not already have (new = refused, same
 # type + site + core = inherited).  --strict-cores: refuse every overlap.  The rest is counted in one WARN line.
-REFUSE_CORES = r"^cl_"
+REFUSE_CORES = r"^cl_"      # no longer decides anything (12-24): every core refuses; kept so old importers load
 
 
 def _load(p):
@@ -939,29 +939,59 @@ def geom_overlaps(raw, halo=0.0):
     return out
 
 
-def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=REFUSE_CORES):
-    """FAIL STATION-IN-CORE per refused overlapping site (all listed); one WARN line counts the tolerated overlaps."""
+GEOM_EXC_KEY = "station_in_core_exceptions"      # partition_types.<type>: [{"site": <site name as printed>, "core": <hard core inst>, "reason": <text>}, ...]
+
+
+def geom_exceptions(t):
+    """the explicit list of one type row -> ({(site, core): reason}, [problem strings])"""
+    out, bad = {}, []
+    for i, e in enumerate(t.get(GEOM_EXC_KEY) or []):
+        if not (isinstance(e, dict) and isinstance(e.get("site"), str) and isinstance(e.get("core"), str) and e["site"] and e["core"]):
+            bad.append(f"{GEOM_EXC_KEY}[{i}] needs site and core names")
+        elif not (isinstance(e.get("reason"), str) and e["reason"].strip()):
+            bad.append(f"{GEOM_EXC_KEY}[{i}] ({e['site']} in {e['core']}) has no reason")
+        else:
+            out[(e["site"], e["core"])] = e["reason"].strip()
+    return out, bad
+
+
+def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None):
+    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop site inside ANY hard core's box of its own type is refused by default,
+    for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
+    name, position and core (inherited, one WARN line counts them), and a site named in the type row's `station_in_core_exceptions` with a reason (one WARN
+    line each: printed and recorded).  --strict-cores refuses the inherited ones too.  One LIST GEOM-MODE line says which mode ran.  `refuse` is ignored."""
     out = []
-    ref = re.compile(refuse)
+    raw = _load(plan)
     known = None
     if baseline:
         known = {(tn, name, xy, inst) for tn, name, xy, inst, _ in geom_overlaps(_load(baseline), halo)}
-    n_inh = 0
-    for tn, name, (x, y), inst, b in geom_overlaps(_load(plan), halo):
-        if known is not None:
-            refused = (tn, name, (x, y), inst) not in known
-        else:
-            refused = strict_cores or bool(ref.match(inst))
-        if strict_cores:
-            refused = True
-        if not refused:
+    types = raw.get("partition_types") or {}
+    excs, used = {}, set()
+    for tn, t in types.items():
+        e, bad = geom_exceptions(t)
+        excs[tn] = e
+        out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
+    n_inh, n_exc = 0, 0
+    for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
+        why = excs.get(tn, {}).get((name, inst))
+        if why is not None:
+            used.add((tn, name, inst))
+            n_exc += 1
+            out.append(f"WARN GEOM-EXCEPTION type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]: allowed by the plan row ({why})")
+            continue
+        if known is not None and (tn, name, (x, y), inst) in known and not strict_cores:
             n_inh += 1
             continue
         out.append(f"FAIL GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
                    f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]")
+    for tn, e in sorted(excs.items()):
+        for (name, inst), why in sorted(e.items()):
+            if (tn, name, inst) not in used:
+                out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
     if n_inh:
-        out.append(f"WARN GEOM-INHERITED {n_inh} station/relay sites lie over other hard cores (tolerated: adopted plans carry "
-                   f"them; --baseline-plan refuses new ones, --strict-cores all)")
+        out.append(f"WARN GEOM-INHERITED {n_inh} station/relay sites lie over hard cores exactly as in the baseline plan (tolerated; --strict-cores refuses them too)")
+    if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)
+        out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh}")
     return out
 
 
@@ -4750,6 +4780,7 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
             "baseline": str(baseline) if baseline else None, "baseline_sha256": file_sha(baseline),
             "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}),
             "tools": str(Path(__file__).resolve().parent), "result": "FAIL" if fails else "PASS", "fails": fails, "warns": warns,
+            "geom_mode": next((x[5:] for x in lines if x.startswith("LIST GEOM-MODE ")), None),
             "advisories": sum(1 for x in lines if x.startswith("WARN ADV")), "seconds": seconds, "time": round(time.time()),
             "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1"}
 
