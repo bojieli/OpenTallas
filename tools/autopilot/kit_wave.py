@@ -2136,6 +2136,18 @@ def copyback_verdict(src_txt, dst_txt):
     return ""
 
 
+def clean_after_place(rc, env=None):
+    """('', ) when the PLACE-host / relay copies of a placed kit may be removed after the copy back, else the reason they stay.  COORD 12-24 (kit_wave deleted launch_sc8/gen on epyc10
+    after KW_FAIL place; before that kv3_pv v3 r2e_v8 and v1): default = no clean step at all; OT_KW_CLEAN=1 opts in, and even then only after a SUCCESSFUL place stage (rc 0).  The copy proof
+    (equal sha256 of every 3_place.odb) is checked by the caller as before; old folders are the hourly cleaners' / ot-delete's job"""
+    env = os.environ if env is None else env
+    if env.get("OT_KW_CLEAN", "") != "1":
+        return "OT_KW_CLEAN is not 1 (the default keeps every copy; cleaners and ot-delete remove old folders)"
+    if rc != 0:
+        return f"the place stage did not succeed (rc {rc}): its gen/ and 3_*.odb stay where they are"
+    return ""
+
+
 PROBE_KEEP = ".layer_probe_keep"
 
 
@@ -14624,7 +14636,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             if killed:
                 res["cancel_evidence"] = killed.group(0)[:600]
             plateau = PLACE_DESIGN_STOP_RE.search(txt) if rc else None
-            detail = txt[-2000:] + "\n" + ptxt
+            # COORD 12-24 (QC-IDLE-5): OT_POSTPLACE_RECOVERY "... not a setup stop" is a note of the flow, never the reason of a failed stage
+            detail = "\n".join(ln for ln in txt[-2000:].split("\n") if "OT_POSTPLACE_RECOVERY" not in ln) + "\n" + ptxt
             if plateau:
                 detail += "\n" + plateau.group(0)[:600]
             if not rc:
@@ -15016,6 +15029,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 return after_place(K, *resume_verify(rs, rc, txt))
             # a resumed kit's run/ holds hardlinks into the previous attempt on G: it PLACEs on G only (a relay would copy GBs)
             pinned = sp.get("place_spill_hosts") in ([], [G]) and pinned_place_producer(sp, G)
+            clean_later = []
             phosts = [G] if rs or pinned else ([h for h in sp["hosts"] if h not in unprepared_runtime_hosts] or [G])
             for h in ([] if rs or pinned else [h for h in phosts if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
                 cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
@@ -15058,13 +15072,22 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 if cb_bad and not (rp or rq):
                     res["copyback_missing"] = cb_bad
                     print(f"KW_COPYBACK_MISSING {T}: {cb_bad}; nothing removed, the PLACE host {h} (and the hub relay copy) keep {W}/gen", flush=True)
-                if rp == 0 and rq == 0 and not cb_bad:
+                _keep = clean_after_place(rc)
+                if rp == 0 and rq == 0 and not cb_bad and _keep:
+                    print(f"KW_CLEAN_SKIP {T}: {_keep}", flush=True)
+                if rp == 0 and rq == 0 and not cb_bad and not _keep:
                     # the placed kit now lives on the gen host (the only path records/evidence/enqueue name): drop the
-                    # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
-                    for x in sorted({h, hub} - {G}):
-                        run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
-                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
-            return after_place(K, *resume_verify(rs, rc, txt))
+                    # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates --
+                    # AFTER after_place has probed the kit and passed (COORD 12-24, QC-IDLE-5: the clean ran before the probe, the probe then looked into the deleted tree)
+                    clean_later.extend(sorted({h, hub} - {G}))
+            _rcp = after_place(K, *resume_verify(rs, rc, txt))
+            if _rcp == 0 and clean_later:
+                for x in clean_later:
+                    run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
+                                       ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
+            elif clean_later:
+                print(f"KW_CLEAN_SKIP {T}: after_place rc {_rcp}: {','.join(clean_later)} keep their gen/", flush=True)
+            return _rcp
 
         def resume_verify(rs, rc, txt):
             """KW-RESUME-1: after a resumed PLACE every hardlinked source file must be unchanged (no write through a link)"""
