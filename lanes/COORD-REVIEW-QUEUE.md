@@ -116154,3 +116154,4 @@ intel3: ok
   19-20. 0.0 h 20 GB each QC-DRC-CLASS (pid 2162294) and QC-MARKS-SLE (pid 2162459) docker
   Lane attribution is from the paths and OT_LANE in each command line; a few were launched from other lanes' scripts, so the named owner should confirm. If a job is already moved, cancel its waiter by tag (ot-run cancel / kill the client by exact pid after ps), do not leave two copies.
 - 2026-12-23 20:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5287 min, rt/current 5cf3e3ef4433: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 20:26 PST trend: epyc10 scratch2 355798 MB (floor 50 GB), epyc14 scratch2 233993 MB (floor 150 GB).
