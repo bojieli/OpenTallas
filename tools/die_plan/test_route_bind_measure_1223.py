@@ -15,7 +15,7 @@ from test_route_bind_check_exempt import Check, OK, chk, entry, key  # noqa: E40
 
 SP = {"clk", "clknet_0_clk_t130"}
 INST = "inst:u_bound.u_cland_nb_i12/u_ring.dch\\[6\\].u_dsel/y\\[39\\]$_DFF_P_ net:clknet_0_clk_t130"
-CBF = dict(spacing=18, shapes=[2, 3], inst_on_net=False, gap=29.2, pair_need=31.0, pairs_ok=False)
+CBF = dict(spacing=18, shapes=[2, 3], inst_on_net=False, gap=29.2, pair_need=31.0, pairs_ok=False, need_rule="end-to-end spacing")
 TRIM = dict(spacing=18, shapes=[4, 30], inst_on_net=False, gap=25.5, pair_need=31.0, pairs_ok=False)
 GOOD = dict(spacing=18, shapes=[2, 3], inst_on_net=False, gap=31.0, pair_need=31.0, pairs_ok=True)
 MK = key(entry(INST, layer="M2", box=(1205.924, 2462.022, 1205.947, 2462.040)))
@@ -27,7 +27,7 @@ def verdict(info, marker=MK):
 
 def test_the_real_cbf_q01_marker_is_a_measured_violation_with_its_numbers():
     v, why = verdict(CBF)
-    assert v == "VIOLATION" and "29.2" in why and "31.0" in why and "geometry of the pair asks" in why
+    assert v == "VIOLATION" and "29.2" in why and "31.0" in why and "end-to-end spacing" in why
 
 
 def test_the_real_dc737267_m1_marker_is_a_measured_violation():
@@ -129,3 +129,25 @@ def test_the_measure_command_refuses_without_a_named_special_net(tmp_path, capsy
     p = odb(tmp_path / "6_final.odb")
     a = type("A", (), dict(odb=str(p), receipt=None, special_nets="", drc_rpt="x", image="i", docker="d", work=None, out=None, all=False))()
     assert RB.run_measure(a) == 3 and "no clock" in capsys.readouterr().out
+
+
+def test_pair_need_rule_names_the_rule_that_sets_the_value():
+    import route_geom as G
+    from test_route_bind_exempt_geom import M3G, SIG
+    n, r = G.pair_need_rule(M3G, SIG, (0, 129, 18, 300))
+    assert (n, r) == (31, "end-to-end spacing") and G.pair_need(M3G, SIG, (0, 129, 18, 300)) == 31
+    assert G.pair_need_rule(M3G, SIG, (35, 0, 53, 100)) == (18, "default spacing")
+    assert G.pair_need_rule(M3G, SIG, (18 + 13, 100 + 14, 60, 300)) == (20, "corner spacing")
+    assert G.pair_need_rule(M3G, SIG, SIG) == (None, None) and G.pair_need_rule(None, SIG, SIG) == (None, None)
+
+
+def test_the_keepout_rule_is_named_and_measure_stores_the_rule_of_the_largest_need():
+    import route_geom as G
+    from test_route_bind_exempt_geom import M2G, nets  # noqa: F401
+    assert G.pair_need_rule(M2G, (0, 0, 18, 100), (0, 125, 100, 300)) == (31, "end-of-line keepout")
+    from test_route_bind_exempt_geom import Side, marker  # noqa: F401
+    L = ["SPECIALNETS 1 ;", "- sig + USE SIGNAL + ROUTED M3 18 ( 1000 0 ) ( 1000 200 ) NEW M3 18 ( 1036 230 ) ( 1036 800 ) ;", "END SPECIALNETS",
+         "NETS 1 ;", "- clk + USE CLOCK + ROUTED M3 ( 1036 0 ) ( 1036 200 ) ;", "END NETS"]
+    mk = marker("M3", "net:sig net:clk")
+    r = G.measure(Side(L), [mk])[mk]
+    assert r["pair_need"] == 31 and r["need_rule"] == "end-to-end spacing"

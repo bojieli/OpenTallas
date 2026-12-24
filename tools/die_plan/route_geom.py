@@ -180,22 +180,23 @@ def geo_rules(name, body, spacing, default, has_table, table_ok, dbu):
     return dict(default=to(default), corner=to(corner), eol=[(k, to(a), to(b), to(c)) for k, a, b, c in eol])
 
 
-def pair_need(geo, a, b):
+def pair_need_rule(geo, a, b):
     """the spacing (dbu) the layer's default rules ask between two rectangles a, b of different nets, from their geometry, or None in any doubt
     (touching / overlapping, no rules read).  Default spacing always; corner spacing when the nearest points are two corners (both axes apart);
     the end-to-end value only when the facing edges are both end edges (shorter than ENDOFLINE) and the other end lies inside the WITHIN window; the
     end-of-line keepout depth only when one facing edge is an end edge (narrower than the keepout's eolWidth) and the other shape is inside its side
     extension.  The facing edges are the horizontal ones when the rectangles are apart in y, the vertical ones when apart in x; at a diagonal both
-    readings are tried (the larger wins).  Never lower than the default."""
+    readings are tried (the larger wins).  Never lower than the default.  MEASURE-1223: pair_need_rule also names the rule that sets the value."""
     if not geo:
-        return None
+        return None, None
     dx = max(b[0] - a[2], a[0] - b[2], 0)
     dy = max(b[1] - a[3], a[1] - b[3], 0)
     if dx == 0 and dy == 0:
-        return None
-    need = geo["default"]
+        return None, None
+    need, rule = geo["default"], "default spacing"
     if dx > 0 and dy > 0:
-        need = max(need, geo["corner"])
+        if geo["corner"] > need:
+            need, rule = geo["corner"], "corner spacing"
     views = []                                  # (len_a, len_b, offset) per facing axis
     if dy > 0:
         views.append((a[2] - a[0], b[2] - b[0], dx))
@@ -203,11 +204,16 @@ def pair_need(geo, a, b):
         views.append((a[3] - a[1], b[3] - b[1], dy))
     for la, lb, off in views:
         for kind, edge, within, v in geo["eol"]:
-            if kind == "e2e" and la < edge and lb < edge and off <= within:
-                need = max(need, v)
-            elif kind == "keepout" and (la < edge or lb < edge) and off <= within:
-                need = max(need, v)
-    return need
+            if kind == "e2e" and la < edge and lb < edge and off <= within and v > need:
+                need, rule = v, "end-to-end spacing"
+            elif kind == "keepout" and (la < edge or lb < edge) and off <= within and v > need:
+                need, rule = v, "end-of-line keepout"
+    return need, rule
+
+
+def pair_need(geo, a, b):
+    """pair_need_rule()'s value only: the spacing (dbu) the layer's default rules ask between two rectangles, or None in any doubt"""
+    return pair_need_rule(geo, a, b)[0]
 
 
 def tech(text, dbu):
@@ -832,17 +838,19 @@ def measure(side, markers):
                 # EXEMPT-GEOM 12-23: the requirement from the rules the GEOMETRY triggers, per pair of shapes (route_geom.pair_need).  pairs_ok = every
                 # pair closer than the layer's largest default rule meets its own requirement; a touching pair or one the rules cannot be read for = absent.
                 thr = max([geo["default"], geo["corner"]] + [e[3] for e in geo["eol"]])
-                needs, bad = [], False
+                needs, bad, rules = [], False, {}
                 for x in a:
                     for y in b:
                         d = gap_between(x, y)
                         if d < thr:
-                            need = pair_need(geo, x, y)
+                            need, why = pair_need_rule(geo, x, y)
                             bad = bad or need is None
                             needs.append((d, need))
+                            rules[need] = why
                 if not bad:
                     rec["pair_need"] = max([n_ for _, n_ in needs] or [geo["default"]])
                     rec["pairs_ok"] = all(d_ >= n_ for d_, n_ in needs)
+                    rec["need_rule"] = rules.get(rec["pair_need"], "default spacing")      # MEASURE-1223: the rule that sets pair_need
         else:
             rec["notch_clear"] = rec["spacing"] is not None and notch_clear(m["box"], shapes[text, 0], rec["spacing"])
         out[text] = rec

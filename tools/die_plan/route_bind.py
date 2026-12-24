@@ -876,9 +876,10 @@ def exempt_verdict(marker, info, special, any_layer=False):
     if info.get("pairs_ok") is None or type(need) not in (int, float):
         return "UNMEASURED", "a pair of shapes cannot be read (touching, or the layer's rules are not read exactly)"
     if type(sp) in (int, float) and gap < sp:
-        return "VIOLATION", "measured gap %s nm < the layer's default spacing %s nm" % (gap, sp)
+        return "VIOLATION", "measured gap %s nm < the layer's default spacing %s nm (the required value is the default rule of the layer; the clock NDR's own larger spacing is what the router reports, not what the exemption asks)" % (gap, sp)
     if info.get("pairs_ok") is False or gap < need:
-        return "VIOLATION", "measured gap %s nm < the %s nm the geometry of the pair asks (default %s nm; corner / end-to-end / keepout rules)" % (gap, need, sp)
+        return "VIOLATION", "measured gap %s nm < %s nm required by the %s of the pair's geometry (layer default %s nm)" % (
+            gap, need, info.get("need_rule") or "corner / end-to-end / keepout rules", sp)
     return "VIOLATION", "the measurement does not meet the exemption (gap %s nm, pair need %s nm)" % (gap, need)
 
 
