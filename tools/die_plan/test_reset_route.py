@@ -157,3 +157,53 @@ def test_every_die_with_start_broadcast_binds_its_root_start_i_to_the_die_input(
  if p.parts[root]['type'] in RT.wf_plan(p)['types']:
   assert n['bindings'][root]['start_i']=='start'==n['die_start']
  assert sum(b.get('start_i')=='start' for b in n['bindings'].values())<=1
+
+
+def _tiny_start_plan():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);bits={}
+ for tn in p.types:
+  bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ return p,bits
+
+
+def _grt_tcl(p,bits,start_pin):
+ import tempfile
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ out=Path(tempfile.mkdtemp());(out/'route.v').write_text(v)
+ return v,DT.grt_tcl(p,out,0.0,[],[],[],reset_start_pin=start_pin)
+
+
+def test_grt_tcl_places_the_die_start_pin_exactly_beside_rst_n():
+ p,bits=_tiny_start_plan();v,t=_grt_tcl(p,bits,'start')
+ lines={l.split()[2]:l for l in t.splitlines() if l.startswith('place_pin')}
+ assert lines['rst_n']=='place_pin -pin_name rst_n -layer M8 -location {1736.6400 434.1200} -pin_size {0.32 0.04}'
+ assert lines['start']=='place_pin -pin_name start -layer M8 -location {1745.2800 434.1200} -pin_size {0.32 0.04}'
+ assert 'place_pin -pin_name start' not in _grt_tcl(p,bits,None)[1]
+
+
+def test_die_start_pin_is_off_the_die_pg_stripes_and_17_28_um_from_the_root():
+ import math
+ p,_=_tiny_start_plan();x,y,L=DT.gen_phys.die_start_pin(p);rx,ry=p.clock['spine']['root_um']
+ g=next(g for g in p.die['pg']['grid'] if g['layer']==L)
+ step=g['pitch_um']/len(g['nets']);dist=lambda c:min((c-g['offset_um'])%step,step-(c-g['offset_um'])%step)
+ assert dist(ry)<g['width_um']/2+0.5          # the unsnapped spine root is ON a stripe: without pg_free the pin would sit on PG
+ assert dist(y)>=g['width_um']/2+0.5 and y==434.12
+ assert math.isclose(x-rx,17.28,abs_tol=1e-9) and L=='M8'
+
+
+def test_die_start_port_needs_both_the_network_and_the_declaration():
+ assert DT.die_start_port({'die_start':'start'},'module m (rst_n, start);\n  input rst_n;\n  input start;\n')=='start'
+ assert DT.die_start_port({'die_start':'start'},'module m (rst_n);\n  input rst_n;\n') is None
+ assert DT.die_start_port({},'  input start;\n') is None and DT.die_start_port(None,'  input start;\n') is None
+
+
+def test_a_root_whose_type_carries_no_start_gets_no_start_binding_or_port(monkeypatch):
+ p,bits=_tiny_start_plan();root=RT.wf_plan(p)['root'];orig=RT.wf_plan
+ def wf(P,*a,**k):
+  W=dict(orig(P,*a,**k));W['types']={t:v for t,v in W['types'].items() if t!=P.parts[root]['type']};return W
+ monkeypatch.setattr(RT,'wf_plan',wf)
+ n=RR.network(p)
+ assert 'start_i' not in n['bindings'][root] and 'die_start' not in n
+ assert '  input start;' not in DT.route_netlist(p,bits,reset_infra=True)[0]
