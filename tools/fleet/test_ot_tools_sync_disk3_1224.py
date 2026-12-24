@@ -312,3 +312,23 @@ def test_a_snapshot_a_live_process_uses_stays_whatever_its_age(monkeypatch, tmp_
     monkeypatch.setattr(m, "in_use", lambda d: [1] if d.name == names[0] else [])
     plan = m.prune_snapshots(root, keep=3, text="", rm=m.DRY_RUN)
     assert names[0] not in plan and sorted(plan) == sorted([names[1], names[2]])
+
+
+def test_a_file_the_previous_snapshot_does_not_have_is_skipped_without_a_log_line(monkeypatch, tmp_path):
+    """the hub log of 12-24 03:09 carried an ENOENT line for every new file (test_die_bays_station_obs.py ...): a missing counterpart is normal, only a real error is logged"""
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    tree(old, {"same": (b"1", 0o444)})
+    tree(new, {"same": (b"1", 0o644), "only_new.py": (b"x", 0o644), "d/only_new_too.py": (b"y", 0o644)})
+    assert m.link_to_previous(new, old) == (1, 1) and m.LOGS == []
+    real = os.lstat
+
+    def denied(p, *a, **k):
+        if str(p).startswith(str(old)) and str(p).endswith("same"):
+            raise PermissionError(13, "denied")
+        return real(p, *a, **k)
+    monkeypatch.setattr(m.os, "lstat", denied)
+    new2 = tmp_path / "new2"
+    tree(new2, {"same": (b"1", 0o644)})
+    m.link_to_previous(new2, old)
+    assert any("link_to_previous" in l for l in m.LOGS)                                       # a real error is still reported

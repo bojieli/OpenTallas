@@ -1364,7 +1364,11 @@ def link_to_previous(new, old):
                 continue
             q = os.path.join(old, os.path.relpath(p, new))
             try:
-                a, b = os.lstat(p), os.lstat(q)
+                try:
+                    b = os.lstat(q)
+                except FileNotFoundError:                         # a file the previous snapshot does not have: nothing to link to, nothing to log
+                    continue
+                a = os.lstat(p)
                 if not (_st.S_ISREG(a.st_mode) and _st.S_ISREG(b.st_mode)) or a.st_size == 0 or a.st_size != b.st_size:
                     continue
                 if (a.st_mode & 0o111) != (b.st_mode & 0o111) or a.st_uid != b.st_uid or a.st_ino == b.st_ino:
