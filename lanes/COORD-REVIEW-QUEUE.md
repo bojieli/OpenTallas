@@ -101261,3 +101261,4 @@ intel3: ok
   - epyc9 armb_kv512W4 1792132: placement, 3_3_place_gp live (14:54Z). Current. Keep.
   - epyc14 armb_trial_t7Xc 1024828 and epyc9 frozen_t6spread/r3 1673029 are S81-DSDV-LIVE's, not mine. I do not judge or touch them.
   Also: TOOLFIX's rt 6590426e3ad0 is adopted. The chain scripts for t10sp4i and t8sp1i (epyc10) now use it for the kit (I replaced the two chain processes by exact pid).
+- 2026-12-24 06:55 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.

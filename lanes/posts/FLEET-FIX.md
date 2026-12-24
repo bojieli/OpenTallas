@@ -4001,3 +4001,4 @@
   25 min | SIGN-QC-QFD-OWN | ..NKLIST/cbf_q00__cl1b5a6458_a6a82b71_DO_NOT_COUNT | asked intel3 | declared 64 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00__cl1b5a64 | admits now: intel3
   24 min | SIGN-QC-QFD-OWN | ..NKLIST/cbf_q00__cl1b5a6458_c07e876b_DO_NOT_COUNT | asked epyc7 | declared 64 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00__cl1b5a64 | admits now: intel3
   19 min | QC-PIPE-RTL | ../srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG | asked epyc9 | declared 60 -> keep (?) | gate@epyc9 ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 129 - 48 headroo | admits now: intel3
+- 2026-12-24 06:55 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
