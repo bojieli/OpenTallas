@@ -132,7 +132,11 @@ def gate(ab, directory, waived=(), require=False):
             if d.get("schema") != SCHEMA:
                 raise SystemExit(f"die_trial kit: view pin gate: {f} is not a {SCHEMA} dump")
             with open(a["path"], "rb") as fh:
-                r = check_view(fh.read(), d, (a.get("block_metal_obs") or {}).get("odb_sha256"))
+                vb = fh.read()
+            r = check_view(vb, d, (a.get("block_metal_obs") or {}).get("odb_sha256"))
+            want = a.get("source_lef_sha256")
+            if want and want != r["view_sha256"]:       # the file changed since the kit read it: this is not the view the abstract came from
+                r.update(status="FAIL", why=f"view file {a['path']} (sha {r['view_sha256'][:12]}) is not the bytes the kit read ({want[:12]})")
             r["dump"] = f
             if r["status"] == "FAIL":
                 r["waived"] = tn in waived

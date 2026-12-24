@@ -8178,7 +8178,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["view_pins"] = view_pin_gate.gate(ab, view_pins, view_pin_waiver, view_pins_require)
     if meta["view_pins"]["status"] != "PASS":
         print(f"VIEW_PIN_GATE {meta['view_pins']['status']}: " + (meta['view_pins'].get('why') or
-              f"{sum(1 for r in meta['view_pins']['types'].values() if r['status'] != 'PASS')} type(s) not PASS"), flush=True)
+              f"{sum(1 for r in meta['view_pins'].get('types', {}).values() if r['status'] != 'PASS')} type(s) not PASS"), flush=True)
     if island_sites:
         meta["island_windows"] = meta_iw
     meta["closed_views"] = sum(1 for a in ab.values() if a["source"] == "closed view")
