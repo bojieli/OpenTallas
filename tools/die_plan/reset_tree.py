@@ -3132,6 +3132,7 @@ def apply_extra_relays(T, rows, reach, outline, clear=0.0):
     gen = [int(r["q"].rsplit("_", 1)[1]) for r in relays if re.fullmatch(r"rst_rl_\d+", r["q"])]
     top = max(gen) if gen else -1
     w, h = outline
+    names = {r["name"] for r in relays}
     for row in rows:
         n = row["name"]
         k = int(n.rsplit("_", 1)[1])
@@ -3149,7 +3150,12 @@ def apply_extra_relays(T, rows, reach, outline, clear=0.0):
             raise ResetError(f"reset.extra_relays {n}: hop {_man(pxy, (x, y)):.1f} um from {par} exceeds the reach {reach:g}")
         if not (clear <= x <= w - clear and clear <= y <= h - clear):
             raise ResetError(f"reset.extra_relays {n}: site ({x:g}, {y:g}) is outside the outline")
-        relays.append(dict(name=f"u_rrl_{k}", xy=[x, y], d=par, q=n, depth=int(row["depth"]), tap=None, kind="stand_in"))
+        nm = f"u_rrl_{k}"
+        if nm in names:                       # a tap relay is named u_rrl_<its index>, unrelated to its rst_n_t net: never two instances of a name (native reset export)
+            hit = [re.fullmatch(r"u_rrl_(\d+)", x) for x in names]
+            nm = "u_rrl_%d" % (max(int(m.group(1)) for m in hit if m) + 1)
+        names.add(nm)
+        relays.append(dict(name=nm, xy=[x, y], d=par, q=n, depth=int(row["depth"]), tap=None, kind="stand_in"))
         by_q[n] = relays[-1]
     xy = {r["q"]: r["xy"] for r in relays}
     xy[root] = T["root"]
