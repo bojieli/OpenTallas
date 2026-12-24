@@ -9107,6 +9107,29 @@ def compile_guidance(recs):
     return g
 
 
+SYNTH_GUIDANCE_END = "# ot_lsg_end records="
+
+
+def _check_synth_guidance_complete(p):
+    """the emitter writes the end marker last and renames only a complete file: a file without it (killed emitter, old
+    emitter, hand copy) or with a different record count is refused, not applied half.  OT_LEC_SYNTH_GUIDANCE_LEGACY=1
+    accepts an unmarked file written before the marker existed."""
+    lines = [x.strip() for x in Path(p).read_text().splitlines() if x.strip()]
+    recs = sum(1 for x in lines if not x.startswith("#"))
+    if lines and lines[-1].startswith(SYNTH_GUIDANCE_END):
+        try:
+            n = int(lines[-1][len(SYNTH_GUIDANCE_END):])
+        except ValueError:
+            n = -1
+        if n == recs:
+            return
+        raise LecError(f"synthesis guidance {Path(p).name}: end marker says {n} records, file has {recs} (truncated or edited)")
+    if os.environ.get("OT_LEC_SYNTH_GUIDANCE_LEGACY") == "1":
+        return
+    raise LecError(f"synthesis guidance {Path(p).name} has no end marker (incomplete write or pre-marker emitter): rerun "
+                   "synthesis, delete the file, or set OT_LEC_SYNTH_GUIDANCE=0 (OT_LEC_SYNTH_GUIDANCE_LEGACY=1 accepts it)")
+
+
 def guidance_paths(kit, explicit=None, netlist=None):
     """KIT/lec_guidance.jsonl plus --guidance files (in order), then the synthesis records beside the netlist
     (SYNTH_GUIDANCE_FILE; OT_LEC_SYNTH_GUIDANCE=0 skips them).  OT_LEC_GUIDANCE=0: no guidance at all (old flow).
@@ -9123,6 +9146,7 @@ def guidance_paths(kit, explicit=None, netlist=None):
     sp = Path(netlist).parent / SYNTH_GUIDANCE_FILE if netlist else None
     if sp is not None and sp.is_file() and os.environ.get("OT_LEC_SYNTH_GUIDANCE", "1") != "0" and \
             all(q.resolve() != sp.resolve() for q in ps):
+        _check_synth_guidance_complete(sp)
         ps.append(sp)
     return ps
 

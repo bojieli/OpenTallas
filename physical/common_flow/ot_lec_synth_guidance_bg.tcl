@@ -2,35 +2,62 @@
 # ot_synth_canon.tcl: `ot_lsgbg_start` before the flow's synth.tcl, `ot_lsgbg_join` after the netlist canonicaliser.
 # Never fails synthesis: any problem leaves no jsonl and one OT_LEC_SYNTH_GUIDANCE line in the log.
 # The emitter reads 1_1_yosys_canonicalize.rtlil (what synth reads), so 1_2_yosys.v does not depend on it.
+# MEMORY: the emitter is a second yosys beside synthesis and counts against the kit.  It runs under a virtual-memory cap
+# (OT_LSG_MAX_GB, default 80; kv_leaf__t2 peaked at 56.7 GB inline) -- an emitter that needs more dies and leaves no file --
+# and is not started at all when MemAvailable is below OT_LSG_MIN_AVAIL_GB (default 16): one log line each.
 set ::ot_lsgbg_pid ""
+proc ot_lsgbg_mem_avail_gb {} {
+  if {[catch {open /proc/meminfo} fh]} { return 1e9 }
+  set t [read $fh]; close $fh
+  if {[regexp {MemAvailable:\s+(\d+) kB} $t -> kb]} { return [expr {$kb / 1048576.0}] }
+  return 1e9
+}
 proc ot_lsgbg_start {} {
-  if {[info exists ::env(OT_LEC_SYNTH_GUIDANCE)] && $::env(OT_LEC_SYNTH_GUIDANCE) eq "0"} { return }
-  if {[info exists ::env(OT_LSG_INLINE)] && $::env(OT_LSG_INLINE) eq "1"} { return }
   if {![info exists ::env(RESULTS_DIR)]} { return }
+  set R $::env(RESULTS_DIR)
+  # first of all: no stale file from an earlier run survives any path below (GUIDANCE=0, INLINE, missing inputs, ...)
+  set inline [expr {[info exists ::env(OT_LSG_INLINE)] && $::env(OT_LSG_INLINE) eq "1"}]
+  if {!$inline} { file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp] }
+  file delete -force [file join $R ot_lec_synth_guidance.done]
+  if {[info exists ::env(OT_LEC_SYNTH_GUIDANCE)] && $::env(OT_LEC_SYNTH_GUIDANCE) eq "0"} {
+    file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp]
+    return
+  }
+  if {$inline} { return }
   set d [file dirname [file normalize [info script]]]
   set tcl [file join $d ot_lec_synth_guidance.tcl]
-  set rtlil [file join $::env(RESULTS_DIR) 1_1_yosys_canonicalize.rtlil]
-  if {![file isfile $tcl] || ![file isfile [file join $d ot_lec_synth_guidance.py]] || ![file isfile $rtlil]} { return }
-  file delete -force [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl] [file join $::env(RESULTS_DIR) ot_lec_synth_guidance.done]
+  set rtlil [file join $R 1_1_yosys_canonicalize.rtlil]
+  foreach f [list $tcl [file join $d ot_lec_synth_guidance.py] $rtlil] {
+    if {![file isfile $f]} { puts "OT_LEC_SYNTH_GUIDANCE: not started, $f is missing (no records for this run)"; return }
+  }
+  set min [expr {[info exists ::env(OT_LSG_MIN_AVAIL_GB)] ? $::env(OT_LSG_MIN_AVAIL_GB) : 16}]
+  set avail [ot_lsgbg_mem_avail_gb]
+  if {$avail < $min} {
+    puts "OT_LEC_SYNTH_GUIDANCE: not started, MemAvailable [format %.1f $avail] GB < $min GB (no records for this run)"
+    return
+  }
+  set cap [expr {[info exists ::env(OT_LSG_MAX_GB)] ? $::env(OT_LSG_MAX_GB) : 80}]
+  set kb [expr {int($cap * 1048576)}]
   set y [expr {[info exists ::env(YOSYS_EXE)] && $::env(YOSYS_EXE) ne "" ? $::env(YOSYS_EXE) : "yosys"}]
-  set log [file join $::env(RESULTS_DIR) ot_lec_synth_guidance.log]
-  if {[catch {exec env OT_LSG_CHILD=1 $y -q -c $tcl > $log 2>@1 &} pid]} {
+  set log [file join $R ot_lec_synth_guidance.log]
+  if {[catch {exec env OT_LSG_CHILD=1 sh -c "ulimit -v $kb; exec \"\$0\" -q -c \"\$1\"" $y $tcl > $log 2>@1 &} pid]} {
     puts "OT_LEC_SYNTH_GUIDANCE: not started ($pid)"
     return
   }
   set ::ot_lsgbg_pid $pid
-  puts "OT_LEC_SYNTH_GUIDANCE: started in the background (pid $pid), log $log"
+  puts "OT_LEC_SYNTH_GUIDANCE: started in the background (pid $pid, memory cap $cap GB), log $log"
 }
 proc ot_lsgbg_join {} {
   if {$::ot_lsgbg_pid eq ""} { return }
-  set done [file join $::env(RESULTS_DIR) ot_lec_synth_guidance.done]
+  set R $::env(RESULTS_DIR)
+  set done [file join $R ot_lec_synth_guidance.done]
   while {![file exists $done] && [file isdirectory /proc/$::ot_lsgbg_pid] && ![ot_lsgbg_zombie $::ot_lsgbg_pid]} { after 5000 }
   if {[file exists $done]} {
     set fh [open $done]; puts [string trim [read $fh]]; close $fh
     file delete -force $done
   } else {
-    file delete -force [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl]
-    puts "OT_LEC_SYNTH_GUIDANCE: background emitter ended without a result (see ot_lec_synth_guidance.log)"
+    file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp]
+    puts "OT_LEC_SYNTH_GUIDANCE: background emitter ended without a result (killed or out of memory; see ot_lec_synth_guidance.log); no records for this run"
   }
 }
 proc ot_lsgbg_zombie {pid} {

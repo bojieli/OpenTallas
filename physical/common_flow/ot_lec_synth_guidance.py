@@ -10,12 +10,14 @@ Standalone (stdlib only): it runs inside the ORFS image at synthesis time.
     python3 -I ot_lec_synth_guidance.py REGMAP.json OUT.jsonl [--top TOP]"""
 import argparse
 import json
+import os
 import re
 import sys
 
 SCHEMA = "opentallas.lec_guidance.v1"
 TOOL = "physical/common_flow/ot_lec_synth_guidance.py"
 MARK = "ot_lsg_reg"
+END_MARK = "# ot_lsg_end records="   # last line of lec_guidance_synth.jsonl; lec.py refuses a file without it
 TYPE_SFX = re.compile(r"\$[A-Za-z0-9_]*$")   # rename -wire cell type suffix: 'q[3]$_DFF_P_' -> 'q[3]'
 
 
@@ -115,9 +117,15 @@ def main(argv=None):
     with open(a.regmap) as f:
         js = json.load(f)
     recs, st = records(js, a.top or None)
-    with open(a.out, "w") as f:
+    # complete-or-nothing: write beside, end with the marker lec.py requires, rename only when everything is on disk
+    tmp = a.out + ".tmp"
+    with open(tmp, "w") as f:
         for r in recs:
             f.write(json.dumps(r, sort_keys=True) + "\n")
+        f.write(f"{END_MARK}{len(recs)}\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, a.out)
     print(f"{len(recs)} records ({st['merged']} merged bits, {st['constant']} constant, {st['renamed']} renamed; "
           f"{st['register_bits']} register bits) -> {a.out}")
     return 0

@@ -185,7 +185,7 @@ def test_netlist_adjacent_file_is_read_and_can_be_switched_off(tmp_path, monkeyp
     nd = kit / "run" / "results" / "asap7" / "t" / "base"
     nd.mkdir(parents=True)
     (nd / "1_2_yosys.v").write_text("module t; endmodule\n")
-    (nd / lec.SYNTH_GUIDANCE_FILE).write_text(json.dumps(_srec("constant", reg="c", value=0)) + "\n")
+    (nd / lec.SYNTH_GUIDANCE_FILE).write_text(json.dumps(_srec("constant", reg="c", value=0)) + "\n" + lec.SYNTH_GUIDANCE_END + "1\n")
     monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
     monkeypatch.delenv("OT_LEC_GUIDANCE", raising=False)
     monkeypatch.delenv("OT_LEC_GUIDANCE_FILES", raising=False)
@@ -254,7 +254,7 @@ def test_guidance_and_synth_records_are_on_by_default(tmp_path, monkeypatch):
     monkeypatch.delenv("OT_LEC_GUIDANCE", raising=False)
     monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
     net = tmp_path / "6_final.v"; net.write_text("module m; endmodule\n")
-    (tmp_path / lec.SYNTH_GUIDANCE_FILE).write_text("")
+    (tmp_path / lec.SYNTH_GUIDANCE_FILE).write_text(lec.SYNTH_GUIDANCE_END + "0\n")
     assert any(Path(x).name == lec.SYNTH_GUIDANCE_FILE for x in lec.guidance_paths(tmp_path, netlist=net))
 
 
@@ -331,10 +331,10 @@ def test_lec_proves_the_synthesised_kit_through_the_synth_records(tmp_path):
     assert r["mapping"]["counts"].get("guidance", 0) >= 6      # the folded registers are mapped by the records
     # MUTANT: a record that claims vv[1] was folded into a[0] (vv[1] = e, a[0] = d): GUIDANCE FAIL, exit 1
     p = res / lec.SYNTH_GUIDANCE_FILE
-    recs = [json.loads(x) for x in p.read_text().splitlines()]
+    recs = [json.loads(x) for x in p.read_text().splitlines() if not x.startswith("#")]
     bad = [x for x in recs if not (x["kind"] == "merge" and "reg:vv[1]" in [x["keep"]] + x["merged"])]
     bad.append(_srec("merge", keep="reg:a[0]", merged=["reg:b[0]", "reg:vv[1]"]))     # survivor: the kept one
-    p.write_text("".join(json.dumps(x) + "\n" for x in bad))
+    p.write_text("".join(json.dumps(x) + "\n" for x in bad) + lec.SYNTH_GUIDANCE_END + f"{len(bad)}\n")
     rc, r = _lec(k)
     assert rc == 1 and r["verdict"] == "GUIDANCE FAIL" and r["guidance"]["errors"]
 
@@ -558,3 +558,113 @@ def test_kit_without_the_launcher_keeps_the_inline_emitter(tmp_path):
     r = _docker(k, "yosys -q -c /work/c.tcl", [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t")], cf)
     assert r.returncode == 0, r.stderr[-1500:]
     assert (res / lec.SYNTH_GUIDANCE_FILE).stat().st_size > 0
+
+
+# ------------------------------------------------------------------------------------------------ review #1135 follow-ups
+def test_lec_refuses_incomplete_synth_guidance(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", raising=False)
+    net = tmp_path / "1_2_yosys.v"; net.write_text("module m; endmodule\n")
+    f = tmp_path / lec.SYNTH_GUIDANCE_FILE
+    rec = json.dumps(_srec("constant", reg="c", value=0)) + "\n"
+    f.write_text(rec + lec.SYNTH_GUIDANCE_END + "1\n")
+    assert lec.guidance_paths(tmp_path, netlist=net) == [f]
+    f.write_text(rec + rec)                                         # killed emitter: no marker
+    with pytest.raises(lec.LecError, match="no end marker"):
+        lec.guidance_paths(tmp_path, netlist=net)
+    f.write_text(rec + rec + lec.SYNTH_GUIDANCE_END + "1\n")      # marker disagrees with the body
+    with pytest.raises(lec.LecError, match="truncated or edited"):
+        lec.guidance_paths(tmp_path, netlist=net)
+    f.write_text(rec)
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", "1")         # explicit opt-in for pre-marker files
+    assert lec.guidance_paths(tmp_path, netlist=net) == [f]
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE_LEGACY")
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE", "0")                # switched off: the file is not even read
+    assert lec.guidance_paths(tmp_path, netlist=net) == []
+
+
+def test_converter_writes_marker_and_renames_only_when_complete(tmp_path):
+    js = tmp_path / "r.json"
+    js.write_text(json.dumps({"modules": {"t": {"attributes": {"top": 1}, "netnames": {}, "cells": {}}}}))
+    out = tmp_path / "o.jsonl"
+    assert LSG.main([str(js), str(out), "--top", "t"]) == 0
+    assert out.read_text().splitlines()[-1] == LSG.END_MARK + "0" and not (tmp_path / "o.jsonl.tmp").exists()
+    # MUTANT guard: a converter that dies mid-write leaves the destination untouched (no half file under the final name)
+    out.unlink()
+    real = LSG.json.dumps
+    def boom(*a, **k):
+        raise KeyboardInterrupt
+    LSG.records = lambda *a, **k: ([{"kind": "x"}] * 3, {"merged": 0, "constant": 0, "renamed": 0, "register_bits": 0})
+    LSG.json.dumps = boom
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            LSG.main([str(js), str(out)])
+    finally:
+        LSG.json.dumps = real
+    assert not out.exists()
+
+
+def _kill_emitter_cf(tmp_path, name):
+    """an emitter that writes half the file (no marker, no rename) and is SIGKILLed, like an OOM kill"""
+    def broken(d):
+        (d / "ot_lec_synth_guidance.py").write_text(
+            "import os, signal, sys\nout = sys.argv[2]\nopen(out, 'w').write('{\"schema\": \"opentallas.lec_guidance.v1\"}\\n' * 5)\n"
+            "os.kill(os.getpid(), signal.SIGKILL)\n")
+    return _cf_copy(tmp_path, name, broken)
+
+
+@needs_image
+def test_killed_emitter_that_wrote_half_leaves_no_usable_file(tmp_path):
+    a = tmp_path / "a"; a.mkdir()
+    # NOTE the broken emitter writes straight to the final name (it does not use the converter's tmp+rename): the join must
+    # still remove what it left, and lec.py must refuse it if it were still there
+    k, res, log = _bg_kit(a, cf=_kill_emitter_cf(tmp_path, "cfk"))
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists(), "half file survived"
+    assert (res / "1_2_yosys.v").stat().st_size > 0
+    half = res / lec.SYNTH_GUIDANCE_FILE
+    half.write_text('{"schema": "opentallas.lec_guidance.v1"}\n' * 5)
+    with pytest.raises(lec.LecError, match="no end marker"):
+        lec._check_synth_guidance_complete(half)
+
+
+@needs_image
+def test_stale_file_never_survives_a_run_that_writes_none(tmp_path):
+    for i, (env, drop_rtlil) in enumerate([([("OT_LEC_SYNTH_GUIDANCE", "0")], False), ([], True)]):
+        d = tmp_path / f"s{i}"; d.mkdir()
+        k = d / "bgkit"
+        # build the kit by hand: canonicalize stage once, then plant a stale file and rerun only the synth stage
+        k2, res, _ = _bg_kit(d)
+        stale = res / lec.SYNTH_GUIDANCE_FILE
+        stale.write_text("stale\n")
+        if drop_rtlil:
+            (res / "1_1_yosys_canonicalize.rtlil.bak").write_bytes((res / "1_1_yosys_canonicalize.rtlil").read_bytes())
+        e = [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t"), ("SCRIPTS_DIR", "/work/scripts"),
+             ("YOSYS_EXE", "yosys")] + env
+        # the stub flow synth.tcl reads the rtlil; for the missing-input case point it at the backup
+        script = "yosys -c /cf/ot_synth_canon.tcl"
+        if drop_rtlil:
+            (k2 / "scripts" / "synth.tcl").write_text((k2 / "scripts" / "synth.tcl").read_text().replace(
+                "1_1_yosys_canonicalize.rtlil", "1_1_yosys_canonicalize.rtlil.bak"))
+            (res / "1_1_yosys_canonicalize.rtlil").unlink()
+        r = _docker(k2, script, e)
+        assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
+        assert not stale.exists(), f"stale file survived (case {i})"
+        if drop_rtlil:
+            assert "not started" in r.stdout + r.stderr and "missing" in r.stdout + r.stderr
+
+
+@needs_image
+def test_memory_guard_skips_the_emitter_with_a_log_line(tmp_path):
+    a = tmp_path / "a"; a.mkdir()
+    k, res, log = _bg_kit(a, env=[("OT_LSG_MIN_AVAIL_GB", "100000000")])
+    assert "not started, MemAvailable" in log and not (res / lec.SYNTH_GUIDANCE_FILE).exists()
+    assert (res / "1_2_yosys.v").stat().st_size > 0
+
+
+@needs_image
+def test_memory_cap_kills_an_emitter_that_needs_more_and_synthesis_goes_on(tmp_path):
+    a = tmp_path / "a"; a.mkdir()
+    k, res, log = _bg_kit(a, env=[("OT_LSG_MAX_GB", "0.01")])
+    assert "memory cap" in log and "ended without a result" in log, log[-1500:]
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()
+    assert (res / "1_2_yosys.v").stat().st_size > 0

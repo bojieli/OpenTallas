@@ -62,7 +62,7 @@ proc ot_lsg_run {json out} {
   }
   file delete -force $json
   if {$err} {
-    file delete -force $out
+    file delete -force $out $out.tmp
     set msg "OT_LEC_SYNTH_GUIDANCE: no records written ([string range $msg 0 400])"
   } else {
     set msg "OT_LEC_SYNTH_GUIDANCE: $msg ([expr {([clock milliseconds] - $t0) / 1000.0}] s)"
@@ -82,7 +82,7 @@ if {(![info exists ::env(OT_LEC_SYNTH_GUIDANCE)] || $::env(OT_LEC_SYNTH_GUIDANCE
       yosys read_rtlil [file join $::env(RESULTS_DIR) 1_1_yosys_canonicalize.rtlil]
       ot_lsg_run $ot_lsg_json $ot_lsg_out
     } ot_lsg_res]
-    if {$ot_lsg_r} { file delete -force $ot_lsg_out; set ot_lsg_res [list 1 "OT_LEC_SYNTH_GUIDANCE: failed ([string range $ot_lsg_res 0 400])"] }
+    if {$ot_lsg_r} { file delete -force $ot_lsg_out $ot_lsg_out.tmp; set ot_lsg_res [list 1 "OT_LEC_SYNTH_GUIDANCE: failed ([string range $ot_lsg_res 0 400])"] }
     set fh [open $ot_lsg_done w]; puts $fh [lindex $ot_lsg_res 1]; close $fh
   } elseif {([info exists ::env(OT_LSG_INLINE)] && $::env(OT_LSG_INLINE) eq "1") ||
             ![file isfile [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance_bg.tcl]]} {
@@ -91,4 +91,9 @@ if {(![info exists ::env(OT_LEC_SYNTH_GUIDANCE)] || $::env(OT_LEC_SYNTH_GUIDANCE
     ot_lsg_run $ot_lsg_json $ot_lsg_out
     yosys design -pop
   }
+}
+# a file left by an earlier run never survives a run that does not write one (GUIDANCE=0, missing inputs, ...)
+if {![info exists ::env(OT_LSG_CHILD)] && [info exists ::env(RESULTS_DIR)] && [file isdirectory $::env(RESULTS_DIR)] &&
+    [info exists ::env(OT_LEC_SYNTH_GUIDANCE)] && $::env(OT_LEC_SYNTH_GUIDANCE) eq "0"} {
+  file delete -force [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl] [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl.tmp]
 }
