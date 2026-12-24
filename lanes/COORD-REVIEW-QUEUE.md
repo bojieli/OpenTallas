@@ -118913,3 +118913,13 @@ intel3: ok
   cl9f076a5c: no ECO needed. QC-SLW-PROOF helper a89e3498 had a one-end ECO on a different base (1bd06081) killed by a foreign SIGTERM (pid 512441 over ssh, not mine; I sent no kill to any host); SIGN-QC-SLW's round-3 ECO c79_eco3 on intel3 finished SIGNED: TT +89.75, internal hold WNS 0.0, 0 violators, output df6180af76c9…; trimmed db 895e932fdef8…; chain3 route_bind rc 0, drc_truth real 0 (297 markers), short scan running (SIGN-QC-SLW finishes). 41e66146 was the round-3 INPUT. No pid to give: nothing started by me.
   cl1cbb7497 route_bind check (rt 9f514288e3c5): still running, 35+ min (admitted 02:2x on intel2 behind other jobs); I take the receipt when it ends.
   Next KV rows after these: the 4 setup-fail units and kv3_pc_v3 (rank 1, SIGN-KV says withdrawn/TT -306 ps: rebuild) are not low fruit; the next cheap rank-4 are kv3_hub_C and kv3_sys_c (stage-2 run + owed plan row, 4 missing); I start none before the three drc_truths end.
+- 2026-12-24 02:08 PST FLEET HOSTS TABLE 2026-12-24 02:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 398 / 1007 | 149 | 94.64 / 96 | ? / ? | -
+  epyc8 | 433 / 1007 | 358 | 98.67 / 96 | ? / ? | -
+  epyc9 | 365 / 1007 | 158 | 68.51 / 96 | ? / ? | -
+  epyc10 | 412 / 1007 | 211 | 88.74 / 96 | ? / ? | -
+  epyc13 | 376 / 1007 | 175 | 106.18 / 96 | ? / ? | -
+  epyc14 | 298 / 1007 | 590 | 119.53 / 96 | ? / ? | -
+  intel3 | 61 / 1007 | 47 | 124.19 / 112 | ? / ? | MEM<100GB
+  intel2 | 230 / 1007 | 219 | 152.13 / 112 | ? / ? | -
