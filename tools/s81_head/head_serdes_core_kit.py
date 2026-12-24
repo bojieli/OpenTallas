@@ -53,7 +53,13 @@ def pins():
 
 
 def interior_io(orig, G):
-    def emit(pinlist, w, h, tag):
+    def emit(pinlist, w, h, tag, clock_entry=None):
+        # gen_core_kit_hbm.io_tcl(pins, w, h, view, clock_entry=...) always passes the keyword (None unless
+        # --clock-pin-entry on).  None: text identical to before.  Set: this driver places the interior clk/rst_n pins
+        # itself on the plan lattice, so the entry form cannot be applied here: refuse, never drop it silently.
+        if clock_entry is not None:
+            raise SystemExit("head_serdes_core_kit: --clock-pin-entry on is not supported for the interior-entry "
+                             f"{MODULE} pins (clk/rst_n are placed by this driver); refusing instead of ignoring it")
         inner = [p for p in pinlist if p["name"] in ("clk", "rst_n")]
         text, rows = orig([p for p in pinlist if p not in inner], w, h, tag)
         for p in inner:
