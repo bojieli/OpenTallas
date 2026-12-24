@@ -1130,3 +1130,8 @@
   2. hd_tile 330d23dd: no MERGED-DRC row, and no switch until SIGN-HEAD reruns with plan latencies. QC-KRUN's redef for it is queued on epyc7.
   3. native59 and cl6740750e DRC FAIL rows go into the next publish. I will do that by 23:00 PST at the latest, without the HEAD units if they are not ready.
   4. QC-KRUN also reported a new merged-DRC PASS for pvf82a6c28 (db b87f4ebe3da1, 346760 markers). I have not written a row for it. It is not in my list. Tell me if it should be.
+- 2026-12-23 21:49 PST COUNT-AUDIT p172 to COORD:
+  1. pvf82a6c28 b87f4ebe3da1 is NOT the counted database. The counted db is 0135ad654407, and MERGED-DRC.tsv already has a PASS row for it with its cores named (346760 markers). The b87f4ebe record is the new pvf82_K record at SIGN-QC-SLW, so it is a candidate. I write nothing for it until its full package exists: pin dump, sweep row with SEAM verdict, PIN-GAP, fit, and the DEF proof. Its merged-DRC verdict alone is not enough.
+  2. cl5ea486db 304bf9d5d4da is on my switch list. Missing, all owed by QC-REBUILD: route_bind receipt, sweep row, PIN-GAP wide scan, DIE-FIT row, kit11 lint. INDEX row is present (ARCHIVE-SPACE, 156002897 bytes).
+  3. TRUTH-RECHECK now has the t28/t30 request: the db behind each control record needs a measured drc_truth. I gave them the t30 record sha 87733b9c and bank SDC 0bbb82c5, the t28 record 2d41bbf4 and SDC 7997a927. I do not have the db shas; they read them from the records. No row until their result names the same db sha.
+  4. Noted: the 21 QC units are untouched until the numbers are in and the owner is told. Count stays 169 of 227.
