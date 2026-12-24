@@ -290,3 +290,103 @@ def test_row_errors_flag_macro_outside_outline():
     assert any("outside outline" in e for e in S.row_errors(t, []))
     t = _plan([_m("a", 10.0, -5.0, 100.0, 50.0)])["partition_types"]["T"]
     assert any("outside outline" in e for e in S.row_errors(t, []))
+
+
+def _stub_schema(monkeypatch, grid=()):
+    import sys
+    import types
+    sch = types.SimpleNamespace(Plan=lambda P: P, type_tap_clear=lambda t: 4.32, core_taps=lambda P, tn: [(("c", 150.0, 150.0, 0))],
+                                _grid_taps=lambda P, tn: list(grid))
+    po = types.SimpleNamespace(placement_boxes=lambda t, halo=0.0: {m["inst"]: (S.rect(m)[0] - halo, S.rect(m)[1] - halo, S.rect(m)[2] + halo, S.rect(m)[3] + halo)
+                                                                    for m in S.macros_of(t)})
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    monkeypatch.setitem(sys.modules, "placement_obstacles", po)
+
+
+def test_legalise_taps_nearest_first_step_outline_margin_and_core_taps(monkeypatch, tmp_path):
+    _stub_schema(monkeypatch)
+    # macro a spans x 100..300; tap at x=290 is inside the 4.32 halo; nearest legal site is x=304.32+ (right) or 95.68 (left, 194 away)
+    ck = {"taps": [{"name": "t", "xy": [290.0, 200.0]}, {"name": "edge", "xy": [1.0, 500.0]}], "added_taps": []}
+    P = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)], clock=ck)
+    fixed, nolegal = S.legalise_taps(P, "T", tmp_path)
+    xy = {n: new for n, _, new in fixed}
+    assert nolegal == []
+    assert abs(xy["t"][0] - 304.32) < 1.08 and xy["t"][1] == 200.0                 # nearest side, y kept, on the 1.08 lattice offset
+    assert abs(((xy["t"][0] - 290.0) / 1.08) - round((xy["t"][0] - 290.0) / 1.08)) < 1e-3
+    assert xy["edge"][0] >= 4.32 - 1e-6                                            # outline margin = halo
+    # core tap at (150,150) is an obstacle (spacing): tap at (160,95) sits within 4.32 of nothing else, so legal; tap exactly on core tap moves
+    ck2 = {"taps": [{"name": "t2", "xy": [150.0, 97.0]}], "added_taps": []}
+    P2 = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)], clock=ck2)
+    f2, n2 = S.legalise_taps(P2, "T", tmp_path)
+    assert n2 == [] and P2["partition_types"]["T"]["clock"]["taps"][0]["xy"] != [150.0, 97.0]   # 97 is inside the 4.32 halo of a (y from 95.68)
+
+
+def test_legalise_taps_reports_when_no_site(monkeypatch, tmp_path):
+    _stub_schema(monkeypatch)
+    monkeypatch.setattr(S, "TAP_SEARCH", 3)
+    ck = {"taps": [{"name": "t", "xy": [500.0, 500.0]}], "added_taps": []}
+    P = _plan([_m("a", 0.0, 0.0, 1000.0, 1000.0)], clock=ck)
+    fixed, nolegal = S.legalise_taps(P, "T", tmp_path)
+    assert fixed == [] and nolegal == [("t", [500.0, 500.0])]
+
+
+def test_fix_ft_stations_nearest_first_hop_cap_and_clearance():
+    t = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)])["partition_types"]["T"]
+    orig = [{"name": "ft0", "regs_um": [[250.0, 250.0], [700.0, 250.0]]}]            # first station on the macro, hop 450 > 405 originally
+    t["ft_slots"] = copy.deepcopy(orig)
+    moved, failed = S.fix_ft_stations(t, orig)
+    assert failed == [] and len(moved) == 1
+    q = t["ft_slots"][0]["regs_um"][0]
+    assert not S._on_macro(q, [S.rect(m) for m in S.macros_of(t)])                    # at least FT_CLEAR off the box
+    assert S._man(q, [700.0, 250.0]) <= max(S.FT_HOP_LIMIT, 450.0) + 1e-6            # original hop cap respected
+    # nearest-first: right side of the macro is 50 um closer than the left side
+    assert q[0] > 300.0
+    # an outline-clearance corner: macro covers all but a sliver smaller than the clearance -> no site
+    t2 = _plan([_m("a", 0.0, 0.0, 999.0, 1000.0)])["partition_types"]["T"]
+    o2 = [{"name": "ft0", "regs_um": [[500.0, 500.0]]}]
+    t2["ft_slots"] = copy.deepcopy(o2)
+    assert S.fix_ft_stations(t2, o2, radius=600.0)[1]
+
+
+def test_row_errors_station_outside_outline_and_bit_site_on_macro():
+    t = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "ft0", "regs_um": [[1500.0, 500.0]], "bit_sites_um": [[[150.0, 150.0]]]}]
+    orig = copy.deepcopy(t["ft_slots"])
+    errs = S.row_errors(t, orig)
+    assert any("outside outline" in e for e in errs) and any("bit site on a macro" in e for e in errs)
+
+
+def test_main_exit3_for_tap_without_site_and_for_station(monkeypatch, tmp_path):
+    import json
+    _stub_schema(monkeypatch)
+    monkeypatch.setattr(S, "TAP_SEARCH", 2)
+    monkeypatch.setattr(S, "tap_state", lambda P, tn, here: None)
+    P = _plan(_packed(), clock={"taps": [{"name": "t", "xy": [100.0, 100.0]}], "added_taps": [], "sink_sites_um": []})
+    # make the tap unplaceable after the move: enormous halo
+    import types
+    sys_mod = __import__("sys").modules["schema"]
+    sys_mod.type_tap_clear = lambda t: 600.0
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    monkeypatch.setenv("SPREAD_TOOLS", str(tmp_path))
+    assert S.main([str(src), "T", str(out), "--report", str(tmp_path / "r.json")]) == 3 and not out.exists()
+    assert json.load(open(tmp_path / "r.json"))["taps_no_legal_site"]
+
+
+def test_net_span_rule_and_margin_in_spread():
+    # two macros facing with y-span 20 (< net_span 30) in a block 309.12 wide: the 60 um floor would need growth if applied
+    a = _m("a", 34.56, 100.0, 100.0, 100.0)
+    b = _m("b", 34.56 + 100.0 + 8.64, 180.0, 100.0, 100.0)
+    W = 34.56 * 2 + 200.0 + 40.0
+    a0, b0 = copy.deepcopy(a), copy.deepcopy(b)
+    P = _plan([a, b], W=W, H=400.0)
+    t, ms, old, new, disp, info = S.spread(P, "T", margin=34.56, net_span=30.0)
+    P2 = _plan([copy.deepcopy(a0), copy.deepcopy(b0)], W=W, H=400.0)
+    t2, ms2, old2, new2, disp2, info2 = S.spread(P2, "T", margin=34.56, net_span=0.0)
+    assert info["growth_needed_for_full_floor_x_um"] == 0.0 and info["floor_scale_x"] == 1.0
+    assert info2["growth_needed_for_full_floor_x_um"] > 0.0 and info2["floor_scale_x"] < 1.0
+    # margin: no macro closer to the edge than min(margin, its original margin)
+    for r in new:
+        assert r[0] >= 34.56 - 1e-6 and r[2] <= W - 34.56 + 8.64 + 1e-6
+    _, _, _, new3, _, _ = S.spread(_plan([copy.deepcopy(a0), copy.deepcopy(b0)], W=W, H=400.0), "T", margin=60.0, net_span=30.0)
+    assert min(r[0] for r in new3) >= 34.56 - 1e-6                 # never below the ORIGINAL margin when that is smaller than the option
