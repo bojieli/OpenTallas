@@ -205,6 +205,9 @@ def test_hook_is_installed_with_the_kit_and_sourced_only_when_present():
     assert "ot_lec_synth_guidance.tcl" in kr and "file isfile $ot_lsg_tcl" in kr
     t = (CF / "ot_lec_synth_guidance.tcl").read_text()
     assert "design -push-copy" in t and "design -pop" in t and 'OT_LEC_SYNTH_GUIDANCE) ne "0"' in t
+    assert '"ot_lec_synth_guidance_bg.tcl"' in gp
+    sc = (CF / "ot_synth_canon.tcl").read_text()
+    assert "ot_lsgbg_start" in sc and sc.index("ot_lsgbg_start }") < sc.index("source $::env(SCRIPTS_DIR)/synth.tcl") < sc.index("{ ot_lsgbg_join }")
 
 
 # ------------------------------------------------------------------------------------------------ docker
@@ -226,9 +229,9 @@ endmodule
 SEQ_LIB = "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib"
 
 
-def _docker(work, script, env=()):
+def _docker(work, script, env=(), cf=None):
     uid = f"{os.getuid()}:{os.getgid()}"
-    cmd = ["docker", "run", "--rm", "-u", uid, "-v", f"{work}:/work", "-v", f"{CF}:/cf:ro"]
+    cmd = ["docker", "run", "--rm", "-u", uid, "-v", f"{work}:/work", "-v", f"{cf or CF}:/cf:ro"]
     for k, v in env:
         cmd += ["-e", f"{k}={v}"]
     return subprocess.run(cmd + [lec.IMAGE, "bash", "-lc", script], capture_output=True, text=True, timeout=900)
@@ -255,7 +258,7 @@ def test_guidance_and_synth_records_are_on_by_default(tmp_path, monkeypatch):
     assert any(Path(x).name == lec.SYNTH_GUIDANCE_FILE for x in lec.guidance_paths(tmp_path, netlist=net))
 
 
-def _synth_kit(tmp_path, env=(), hook="/cf/ot_keep_regs.tcl", copy=()):
+def _synth_kit(tmp_path, env=(), hook="/cf/ot_keep_regs.tcl", copy=(), inline=True):
     """a kit synthesised the ORFS way (canonicalize hook, synth -flatten, rename -wire, dfflibmap) in the image"""
     k = tmp_path / "kit"
     res = k / "run" / "results" / "asap7" / "lsg_t" / "base"
@@ -275,7 +278,8 @@ def _synth_kit(tmp_path, env=(), hook="/cf/ot_keep_regs.tcl", copy=()):
            f"yosys write_verilog -noattr -nohex -nodec /work/run/results/asap7/lsg_t/base/1_2_yosys.v\n")
     (k / "synth.tcl").write_text(tcl)
     r = _docker(k, "yosys -q -c /work/synth.tcl",
-                [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t")] + list(env))
+                [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t")]
+                + ([("OT_LSG_INLINE", "1")] if inline else []) + list(env))
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     return k, res, r.stdout + r.stderr
 
@@ -461,3 +465,96 @@ def test_keep_synth_rename_shared_representative(tmp_path, monkeypatch):
     L.hyp["both", dst] = ("eq", "gold", rep, 0)
     L.tp[dst] = L.tp[rep]
     assert src not in match(status)
+
+
+# ------------------------------------------------------------------------------------------------ LSG-BG: emitter beside synthesis
+def _bg_kit(tmp_path, env=(), cf=None, join_expected=True):
+    """canonicalize stage (hook, write 1_1 rtlil) then the real ot_synth_canon.tcl around a stubbed flow synth.tcl"""
+    k = tmp_path / "bgkit"
+    res = k / "run" / "results" / "asap7" / "lsg_t" / "base"
+    (k / "rtl").mkdir(parents=True)
+    (k / "scripts").mkdir()
+    res.mkdir(parents=True)
+    (k / "rtl" / "lsg_t.v").write_text(RTL)
+    (k / "c.tcl").write_text("yosys read_verilog /work/rtl/lsg_t.v\nyosys hierarchy -check -top lsg_t\nsource /cf/ot_keep_regs.tcl\n"
+                             "yosys write_rtlil /work/run/results/asap7/lsg_t/base/1_1_yosys_canonicalize.rtlil\n")
+    (k / "scripts" / "synth.tcl").write_text(
+        "yosys read_rtlil $::env(RESULTS_DIR)/1_1_yosys_canonicalize.rtlil\n"
+        "yosys synth -flatten -top lsg_t -run :fine\nyosys synth -top lsg_t -run fine: -noabc\nyosys rename -wire\n"
+        f"yosys opt -purge\nyosys dfflibmap -liberty {SEQ_LIB}\nyosys opt\nyosys setundef -zero\nyosys splitnets\n"
+        "yosys opt_clean -purge\nyosys write_verilog -noattr -nohex -nodec $::env(RESULTS_DIR)/1_2_yosys.v\n")
+    e = [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t"), ("SCRIPTS_DIR", "/work/scripts"),
+         ("YOSYS_EXE", "yosys")] + list(env)
+    r1 = _docker(k, "yosys -q -c /work/c.tcl", e, cf)
+    assert r1.returncode == 0, r1.stdout[-2000:] + r1.stderr[-2000:]
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()      # canonicalize no longer runs the emitter
+    r2 = _docker(k, "yosys -c /cf/ot_synth_canon.tcl", e, cf)
+    assert r2.returncode == 0, r2.stdout[-2000:] + r2.stderr[-2000:]
+    return k, res, r2.stdout + r2.stderr
+
+
+@needs_image
+def test_background_emitter_gives_the_same_records_and_the_same_netlist(tmp_path):
+    inl = tmp_path / "inl"; inl.mkdir()
+    _, res_i, _ = _synth_kit(inl)                         # old inline form
+    bg = tmp_path / "bg"; bg.mkdir()
+    k, res, log = _bg_kit(bg)
+    assert "started in the background" in log and "OT_LEC_SYNTH_GUIDANCE:" in log.split("started in the background", 1)[1]
+    assert (res / lec.SYNTH_GUIDANCE_FILE).read_bytes() == (res_i / lec.SYNTH_GUIDANCE_FILE).read_bytes()
+    assert not list(res.glob("*.done")) and not (res / "ot_lec_synth_regmap.json").exists()
+    off = tmp_path / "off"; off.mkdir()
+    k0, res0, _ = _bg_kit(off, env=[("OT_LEC_SYNTH_GUIDANCE", "0")])
+    assert not (res0 / lec.SYNTH_GUIDANCE_FILE).exists()
+    assert (res / "1_2_yosys.v").read_bytes() == (res0 / "1_2_yosys.v").read_bytes()          # netlist byte-equal
+    assert (res / "1_1_yosys_canonicalize.rtlil").read_bytes() == (res0 / "1_1_yosys_canonicalize.rtlil").read_bytes()
+
+
+def _cf_copy(tmp_path, name, edit):
+    d = tmp_path / name
+    shutil.copytree(CF, d)
+    edit(d)
+    return d
+
+
+@needs_image
+def test_mutants_of_the_background_launch_are_caught(tmp_path):
+    # MUTANT 1: the launcher never starts the emitter -> no records
+    def no_start(d):
+        f = d / "ot_synth_canon.tcl"
+        f.write_text(f.read_text().replace("ot_lsgbg_start }", "}"))
+    a = tmp_path / "a"; a.mkdir()
+    _, res, _ = _bg_kit(a, cf=_cf_copy(tmp_path, "cf1", no_start))
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()
+    # MUTANT 2: nobody joins the emitter -> the result line (and the guarantee the file is complete) is missing
+    def no_join(d):
+        f = d / "ot_synth_canon.tcl"
+        f.write_text(f.read_text().replace("{ ot_lsgbg_join }", "{ }"))
+    b = tmp_path / "b"; b.mkdir()
+    _, _, log = _bg_kit(b, cf=_cf_copy(tmp_path, "cf2", no_join))
+    assert "started in the background" in log and "no records" not in log
+    assert log.count("OT_LEC_SYNTH_GUIDANCE:") == 1
+
+
+@needs_image
+def test_failing_background_emitter_never_fails_synthesis(tmp_path):
+    def broken(d):
+        (d / "ot_lec_synth_guidance.py").write_text("raise SystemExit(3)\n")
+    a = tmp_path / "a"; a.mkdir()
+    k, res, log = _bg_kit(a, cf=_cf_copy(tmp_path, "cf3", broken))
+    assert "no records written" in log and not (res / lec.SYNTH_GUIDANCE_FILE).exists()
+    assert (res / "1_2_yosys.v").stat().st_size > 0
+
+
+@needs_image
+def test_kit_without_the_launcher_keeps_the_inline_emitter(tmp_path):
+    # the hbm / legacy / qc / head generators install the emitter but not ot_synth_canon.tcl / the launcher
+    assert "ot_lec_synth_guidance_bg.tcl" in (CF / "ot_lec_synth_guidance.tcl").read_text()
+    cf = tmp_path / "cf"; shutil.copytree(CF, cf); (cf / "ot_lec_synth_guidance_bg.tcl").unlink()
+    k = tmp_path / "kit"
+    res = k / "run" / "results" / "asap7" / "lsg_t" / "base"
+    (k / "rtl").mkdir(parents=True); res.mkdir(parents=True)
+    (k / "rtl" / "lsg_t.v").write_text(RTL)
+    (k / "c.tcl").write_text("yosys read_verilog /work/rtl/lsg_t.v\nyosys hierarchy -check -top lsg_t\nsource /cf/ot_keep_regs.tcl\n")
+    r = _docker(k, "yosys -q -c /work/c.tcl", [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t")], cf)
+    assert r.returncode == 0, r.stderr[-1500:]
+    assert (res / lec.SYNTH_GUIDANCE_FILE).stat().st_size > 0
