@@ -40,6 +40,8 @@
 //                  w_d then feeds only the S-ring write-data register (0 added cycles)
 //   OT_TP8S_RDQREG P/R ring: macro read issued one cycle earlier, registered per bank on the macro clock before the
 //                  bank select (needs OFF >= 4): macro clk->Q drives one flop, same word in the same cycle
+//   OT_TP8S_SWDP_RING3 (needs SRDREG and SWDREG) = SWDP mask 8, i.e. OT_TP8S_SWDP_MASK=8: the S-ring write-data pre-stage on macro 3 only
+//                  (0 added cycles); bare name so a plan's verilog_defines can carry it; without it and without OT_TP8S_SWDP_MASK the mask stays 0
 //   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
 //   OT_TP8S_PEREP  package-fold error: one (e & v) flop per slice, ORed at the sticky fault (replaces flop pe_q)
 //   OT_TP8S_PFNAN  package-fold error select registered per 32 bits; the NaN override is applied after pf_q
@@ -60,6 +62,8 @@ module ot_coll_tp8_static #(
     parameter integer FSRST   = 0,      // 1: each hardened fold slice on its own reset entry (rst_pfold / rst_xfold), same release depth
 `ifdef OT_TP8S_SWDP_MASK
     parameter integer SWDP    = `OT_TP8S_SWDP_MASK,   // build define form (e.g. OT_TP8S_SWDP_MASK=8 = macro 3 only); parameter default 0 otherwise
+`elsif OT_TP8S_SWDP_RING3
+    parameter integer SWDP    = 8,      // bare-name form of OT_TP8S_SWDP_MASK=8 (macro 3 only) for the plan's verilog_defines, which accept bare names only; OT_TP8S_SWDP_MASK wins when both are set
 `else
     parameter integer SWDP    = 0,      // S ring write-data pre-stage mask (bit m: macro g_sring[m] gets one more write register); needs OT_TP8S_SWDREG, 0 = unchanged
 `endif
