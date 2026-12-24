@@ -5790,3 +5790,10 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 58.3 h: no stage log, cpu idle 0.0 cores, job 58.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 57.6 h: no stage log, cpu idle 0.0 cores, job 57.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 58.3 h: no stage log, cpu idle 0.0 cores, job 58.3 h (hung)
+- 2026-12-24 05:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-24 05:52 PST: 219 running jobs, PROGRESSING 200, PLATEAU 1, SLOW 12, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 dsdv_slice_c1x_C__t6 s2close.queue stage 23.9 h job 23.9 h: no new meaningful log line for 14.6 h; last: STAGE2-QUEUE 2026-12-23T23:14:02Z dp_dsdv_slice_c1x_C__t6 stage2_close exit 3
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 10.6 h job 10.6 h: no new meaningful log line for 7.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 10.6 h job 10.6 h: no new meaningful log line for 7.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 59.3 h: no stage log, cpu idle 0.0 cores, job 59.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 58.6 h: no stage log, cpu idle 0.0 cores, job 58.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 59.3 h: no stage log, cpu idle 0.0 cores, job 59.3 h (hung)
