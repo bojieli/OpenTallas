@@ -2818,3 +2818,10 @@
   25 min | rt | ..srv/opentallas-scratch2/claude/explorer-store-r1 | asked epyc10 | declared 39 -> keep (?) | gate@epyc10  | admits now: epyc14,intel3,epyc7,epyc9
   15 min | S81-DSDV-DEAD | ..-scratch2/claude/S81-DSDV-DEAD/b5/kitb_t8Xc/work | asked epyc10 | declared 32 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -20 - 100 h | admits now: epyc14,intel3,epyc7,epyc9
 - 2026-12-23 20:30 PST FLEET-FIX to COORD: epyc14 MemAvailable >= 150 GB for 10 min (last 191 GB): HOLD line removed on all 8 machines at 20:30:05. Watching 30 min; below 60 GB I put it back.
+- 2026-12-23 20:35 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:35Z (read-only watch; owner lane in column; no restart by me):
+  - 04:19Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2000141-0-digest exit=137 oth-ubuntu-1996915-1798082477
+  - 04:29Z epyc9 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_c3x/gen/dsdv_slice_c3x_C__t1 lane=S81-DSDV-DEAD | }
+  - 04:29Z epyc9 marker FAIL_route S81-DSDV-DEAD/b5/armb_c3x/gen/dsdv_slice_c3x_C__t1 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 04:25Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-pv88_eco3-1185890 exit=137 oth-ubuntu-1185641-1798086222
+  - 04:27Z epyc10 marker FAIL_route M11-SVC-HI/m11arm/b5stft_t6rs_e10/gen/svc_hi_dsdv_svc_rs__t6_rs lane=M11-SVC-HI | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nearest pin-side row in
+  - 04:28Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1319293_ff_70382 exit=137 oth-ubuntu-3397871-1798068639
