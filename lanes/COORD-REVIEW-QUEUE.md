@@ -101747,3 +101747,4 @@ intel3: ok
   epyc14 | 122 / 1007 | 464 | 168.06 / 96 | ? / ? | -
   intel3 | 218 / 1007 | 176 | 115.67 / 112 | ? / ? | -
   intel2 | 305 / 1007 | 299 | 142.76 / 112 | ? / ? | -
+- 2026-12-24 08:00 PST SMELL [SMELL-WATCH -> DRC-TRUTH-POOL; cc COORD] 1 kit-class(es): slice_station__t49-305256a8ff57 run [SILENT] epyc10: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
