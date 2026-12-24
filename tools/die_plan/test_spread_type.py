@@ -1179,7 +1179,6 @@ def test_main_moves_a_clock_tap_with_the_restacked_macro_it_feeds(tmp_path):
     assert abs(tap[0] - (m2["origin_um"][0] + 80.0)) < 80.0 and abs(tap[1] - (m2["origin_um"][1] + 50.0)) < 120.0            # still beside its macro
 
 
-<<<<<<< Updated upstream
 def test_main_reanchors_a_row_that_carries_a_reset_tree_anchor_and_fails_closed(tmp_path, monkeypatch):
     import json, subprocess
     P = _plan(_packed())
@@ -1198,7 +1197,7 @@ def test_main_reanchors_a_row_that_carries_a_reset_tree_anchor_and_fails_closed(
     monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "refused"))
     assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r2.json")]) == 3
     assert not out.exists()
-=======
+
 def test_stale_parent_of_an_extra_relay_drops_the_stand_ins_instead_of_failing(monkeypatch, tmp_path):
     import sys
     import types
@@ -1220,4 +1219,3 @@ def test_stale_parent_of_an_extra_relay_drops_the_stand_ins_instead_of_failing(m
     P["partition_types"]["T"]["reset"] = {"extra_relays": [{"name": "rst_rl_2040", "parent": "rst_rl_1973"}]}
     assert S.renumber_extra_relays(P, "T", tmp_path) == ({}, None, 1)
     assert P["partition_types"]["T"]["reset"]["extra_relays"] == []
->>>>>>> Stashed changes
