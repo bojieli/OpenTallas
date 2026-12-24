@@ -459,3 +459,81 @@ def test_bit_sites_relegalised_off_macro(tmp_path):
     assert (n, mx, err) == (1, 1700.0, None) and t["ft_slots"][0]["bit_sites_um"] == [[[999.0, 999.0]]]
     t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[800.0, 800.0]]]}]         # already legal: untouched, module not called
     assert S.legalize_bit_sites(t, tmp_path / "none", 60.0) == (0, 0.0, None)
+
+
+# ---- rebalance_taps (explicit and grid+explicit modes), with stubbed schema / growth_tap_check ----
+class _G:
+    @staticmethod
+    def measure(taps, sinks, cap, radius):
+        S_, W_, near, dist = S._assign(taps, sinks)
+        import numpy as np
+        load = np.bincount(near, weights=W_, minlength=len(taps))
+        return {"over_cap": int((load > cap).sum()), "beyond": int((dist > radius + 1e-6).sum()), "empty": int((load == 0).sum())}
+
+
+def _rb_setup(monkeypatch, mode, core_taps=()):
+    import sys
+    import types
+    sch = types.ModuleType("schema")
+    sch.Plan = lambda P: P
+    sch.type_tap_clear = lambda t: 2.0
+    sch.core_taps = lambda pl, tn: list(core_taps)
+    po = types.ModuleType("placement_obstacles")
+    po.placement_boxes = lambda t, halo=0.0: {}
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    monkeypatch.setitem(sys.modules, "placement_obstacles", po)
+    P = _plan([_m("a", 500.0, 500.0, 100.0, 100.0)], clock={
+        "tap_mode": mode, "tap_max_sinks": 2, "tap_radius_um": 400.0,
+        "taps": [{"name": "clk_t0", "xy": [100.0, 100.0]}, {"name": "core_x", "kind": "core", "xy": [900.0, 900.0]}],
+        "sink_sites_um": []})
+    sinks = [(100.0, 100.0), (110.0, 100.0), (300.0, 100.0), (310.0, 100.0)]            # one tap, load 4 > cap 2
+    st = {"taps": [("clk_t0", 100.0, 100.0)], "sinks": sinks, "cap": 2, "radius": 400.0, "grid": 5, "G": _G}
+    monkeypatch.setattr(S, "tap_state", lambda P_, tn, here: st)
+    # base row: the same sinks served by two taps, so over_cap 0 is the bar the rebalanced row must reach
+    return P, dict(st, taps=[("clk_t0", 100.0, 100.0), ("clk_t1", 305.0, 100.0)])
+
+
+def test_rebalance_explicit_appends_to_taps_and_names_after_non_core_taps(monkeypatch):
+    P, base = _rb_setup(monkeypatch, "explicit")
+    n, before, after = S.rebalance_taps(P, "T", ".", base)
+    ck = P["partition_types"]["T"]["clock"]
+    assert n == 1 and before["over_cap"] == 1 and after["over_cap"] == 0
+    assert "added_taps" not in ck
+    new = ck["taps"][-1]
+    assert new["name"] == "clk_t1"                               # one non-core tap exists: the core tap is not counted
+    assert new["xy"][0] > 150.0                                  # next to the far group of sinks
+
+
+def test_rebalance_grid_explicit_uses_added_taps_and_grid_count(monkeypatch):
+    P, base = _rb_setup(monkeypatch, "grid+explicit")
+    n, _, after = S.rebalance_taps(P, "T", ".", base)
+    ck = P["partition_types"]["T"]["clock"]
+    assert n == 1 and after["over_cap"] == 0 and len(ck["taps"]) == 2
+    assert ck["added_taps"][0]["name"] == "clk_t5"               # grid count 5 + 0 added
+
+
+def test_rebalance_refuses_other_modes_and_missing_state(monkeypatch):
+    P, base = _rb_setup(monkeypatch, "grid")
+    assert S.rebalance_taps(P, "T", ".", base) == (0, None, None)
+    P, base = _rb_setup(monkeypatch, "explicit")
+    assert S.rebalance_taps(P, "T", ".", None) == (0, None, None)
+    assert P["partition_types"]["T"]["clock"]["taps"][-1]["name"] == "core_x"
+
+
+def test_rebalance_skips_unsplittable_taps(monkeypatch):
+    P, base = _rb_setup(monkeypatch, "explicit")
+    sinks = [(100.0, 100.0)] * 4                                 # coincident sinks: no tap can split them
+    st = {"taps": [("clk_t0", 100.0, 100.0)], "sinks": sinks, "cap": 2, "radius": 400.0, "grid": 5, "G": _G}
+    monkeypatch.setattr(S, "tap_state", lambda P_, tn, here: st)
+    n, _, after = S.rebalance_taps(P, "T", ".", dict(st, sinks=[(100.0, 100.0), (110.0, 100.0), (500.0, 500.0), (510.0, 500.0)], taps=[("a", 100.0, 100.0), ("b", 500.0, 500.0)]))
+    assert n == 0 and after["over_cap"] == 1
+
+
+def test_rebalance_skip_lets_it_reach_the_next_overloaded_tap(monkeypatch):
+    P, _ = _rb_setup(monkeypatch, "explicit")
+    sinks = [(100.0, 100.0)] * 5 + [(600.0, 100.0), (610.0, 100.0), (800.0, 100.0)]   # A: 5 coincident (load 5), B: 3 splittable
+    st = {"taps": [("clk_t0", 100.0, 100.0), ("clk_t1", 600.0, 100.0)], "sinks": sinks, "cap": 2, "radius": 400.0, "grid": 0, "G": _G}
+    monkeypatch.setattr(S, "tap_state", lambda P_, tn, here: st)
+    base = dict(st, taps=[("clk_t0", 100.0, 100.0), ("clk_t1", 600.0, 100.0), ("clk_t2", 800.0, 100.0)])   # base: only A over cap
+    n, before, after = S.rebalance_taps(P, "T", ".", base)
+    assert n == 1 and before["over_cap"] == 2 and after["over_cap"] == 1
