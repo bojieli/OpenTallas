@@ -119090,3 +119090,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 131 GB | 0 | 209 GB free | new folders ok |
   | epyc14 | 137 GB | 0 | 621 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 100 GB  |
+- OPS-LANE 02:36 PST trend: epyc10 scratch2 183013 MB (floor 50 GB), epyc14 scratch2 637074 MB (floor 150 GB).
