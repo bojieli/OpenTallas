@@ -101857,3 +101857,13 @@ intel3: ok
 - 2026-12-24 08:23 PST FLEET watch: epyc14 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 72 GB /dpkit-svc_lo_dsdv_svc_rs__t3-2246492 paused=false oth-ubuntu-2246288-1798110745;58 GB /otc-1212774-3134 paused=false oth-ubuntu-1078970-1798123223;58 GB /ot-rb-508393-0-check paused=false ; No action by me.
 - 2026-12-24 08:24 PST DIED [SIGN-QC-SLW] ot-run oth-ubuntu-2009201-1798129388 on tolerant-swine: rc=1 after 89 s, ended 08:24:32, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_w259_s_s6_rtB/run.log, cmd: --mem 30 --threads 4 --disk 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_w259_s_s6_rtB -- env OT_AUTO_EXPORT= | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: - drc: NOT RUN | evidence=./run.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2009201-1798129388 after 23 s ./run.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./run.log: SIGNOFF WARN route: route binding not established (no rou
 - 2026-12-24 08:25 PST DIED [SIGN-QC-SLW] ot-run oth-ubuntu-2018683-1798129396 on tolerant-swine: rc=1 after 108 s, ended 08:25:00, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_w632_e_s11_rtB/run.log, cmd: --mem 30 --threads 4 --disk 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_w632_e_s11_rtB -- env OT_AUTO_EXPORT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: - drc: NOT RUN | evidence=./run.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2018683-1798129396 after 2 s ./run.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./run.log: SIGNOFF WARN route: route binding not established (no rout
+- 2026-12-24 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 509G; epyc14 94% 454G; epyc9 91% 671G; epyc10 93% 520G; epyc7 88% 959G; intel3 97% 131G;
+# UNIT-FAIL 2026-12-24 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
