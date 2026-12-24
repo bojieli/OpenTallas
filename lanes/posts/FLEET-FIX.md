@@ -3660,3 +3660,9 @@
   22 min | SIGN-HEAD | ..tallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 42 - 48 hea | admits now: epyc8,intel3,epyc9
   22 min | SIGN-HEAD | ..entallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 44 - 48 hea | admits now: epyc8,intel3,epyc9
   22 min | SIGN-HEAD | ..allas-scratch2/claude/SIGN-HEAD/stub14/hd_host_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 34 - 48 hea | admits now: epyc8,intel3,epyc9
+- 2026-12-24 03:18 PST FLEET-FIX 30-min disk line 11:17:59Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
