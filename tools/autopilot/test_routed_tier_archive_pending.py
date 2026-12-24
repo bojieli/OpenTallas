@@ -89,3 +89,12 @@ def test_a_ledger_meta_state_keeps_its_own_label_not_the_marker(tmp_path, monkey
 def test_an_unrouted_record_gets_no_archive_pending_label(tmp_path, monkeypatch):
     out, seen = table(tmp_path, monkeypatch, [mrow()], routed=False)
     assert seen[0]["status"] == "ARCHIVE-PENDING" and not out[0].get("archive_pending")
+
+
+def test_a_store_record_with_no_ledger_row_does_not_crash_and_gets_no_marker(tmp_path, monkeypatch):
+    """rt 439c2d29 crashed classify_all (KeyError u['odb_sha']) on a record the ledger does not know"""
+    coord, idx, seen = world(tmp_path, monkeypatch, [mrow()])
+    led = tmp_path / "ledger.json"
+    led.write_text(json.dumps({"units": {}}))
+    out = [x for x in T.classify_all(idx, coord) if x.get("source") == "STORE"]
+    assert len(out) == 1 and seen[0]["status"] == "NOT-EXPORTED" and not out[0].get("archive_pending")

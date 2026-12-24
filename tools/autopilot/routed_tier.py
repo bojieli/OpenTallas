@@ -1189,7 +1189,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
         pending = u.get("state") == "meta" and HEX64.match(u.get("odb_sha") or "")
         marker, marker_warn = None, None
-        if not pending:     # COORD 12-24: host-held marker lanes/ARCHIVE-PENDING.tsv (two hosts, read back < 72 h)
+        if not pending and u.get("odb_sha"):     # COORD 12-24: host-held marker lanes/ARCHIVE-PENDING.tsv (two hosts, read back < 72 h)
             marker, marker_warn = archive_pending.for_record(markers, rid, u["odb_sha"], time.time())
         if pending:                               # ledger: the AGIdock copy and metadata are done, rtx-pro has not verified: counts, labelled
             row.update(status="ARCHIVE-PENDING", db="agidock:%s" % u["odb_sha"])
