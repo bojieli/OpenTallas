@@ -1875,16 +1875,31 @@ def check_staletable(plan, raw=None):
     return ST.findings(raw, tap_sites_cached(plan, raw, tns), ST.make_legal(raw, plan))
 
 
-def check_kvhalo(plan, raw=None):
+def _halo_check_module():
+    """halo_check.py NEXT TO THIS SCRIPT, loaded by its path: a same-named older copy earlier on sys.path (a kit tree's tools/die_plan, --tree,
+    OT_REPO_ROOT; one without load_built) must never win over the tool's own (KV-DIE-KIT 12-24: 'halo_check has no attribute load_built')"""
+    import importlib.util
+    p = Path(__file__).resolve().parent / "halo_check.py"
+    spec = importlib.util.spec_from_file_location("_ot_halo_check_own", str(p))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.FILE_USED = str(p)
+    return mod
+
+
+def check_kvhalo(plan, raw=None, built_path=None):
     """KVHALO (KV-AREA-HUB 12-11, owner rule 12-09): KV plans only; FAIL when clock.die_bays_macro_halo_um is not 4.0 um on a type with a
     clock record and a macro (gen_phys reads the key per type, absent = 2.0 um bays; G0, PRE and bind passed such a plan: varF2).  --skip KVHALO."""
-    import halo_check as _HC
+    _HC = _halo_check_module()
     raw = raw if raw is not None else (_load(plan) or {})
     if not _HC.is_kv_plan(raw, plan):
         return []
-    ok, bad, note = _HC.check(raw)
+    # KVHALO-EXEMPT (COORD 12-24): exempt only by exact type + counted db sha + measured value; the sha map comes from a file the caller gives
+    # (built_path / OT_KVHALO_BUILT, written by halo_check.py --write-built from the dbs being placed); no file / missing type / other sha = 4.0 rule
+    import os as _os
+    ok, bad, note = _HC.check(raw, built=_HC.load_built(built_path or _os.environ.get("OT_KVHALO_BUILT")))
     out = [f"FAIL KVHALO {t}: clock.die_bays_macro_halo_um = {v} (want {_HC.HALO_UM}; gen_phys default 2.0 um)" for t, v in bad]
-    out.append(f"LIST KVHALO {_HC.line(ok, bad, note)}")
+    out.append(f"LIST KVHALO {_HC.line(ok, bad, note)} [halo_check: {_HC.FILE_USED}]")
     return out if bad else []
 
 
