@@ -2514,6 +2514,39 @@ def seal_derived_summary(txt):
     return next((ln for ln in reversed(lines) if ln.startswith("LIST ")), ""), [ln for ln in lines if not ln.startswith("LIST ")]
 
 
+def gen_lint_join_mode(env=None):
+    """GEN-LINT-JOIN 12-24 (COORD): OT_GEN_LINT_JOIN=grt writes the kit and leaves gen_lint running detached (LINT_PENDING); run_kit joins it before global route.
+    -> "grt" or ""; any other value is refused (never silently the default).  OT_KEY_RESOLVE=1 lets gen_lint EDIT the kit (istations.tcl): no join then."""
+    env = os.environ if env is None else env
+    v = env.get("OT_GEN_LINT_JOIN", "")
+    if v not in ("", "grt"):
+        raise ValueError(f"OT_GEN_LINT_JOIN={v!r}: only 'grt' or unset")
+    if v and env.get("OT_KEY_RESOLVE", "0") == "1":
+        raise ValueError("OT_GEN_LINT_JOIN=grt with OT_KEY_RESOLVE=1: key_resolve rewrites the kit's station tcl after placement may have started; unset one")
+    return v
+
+
+def gen_lint_mark_cmd(tsrc, K):
+    """the synchronous step before the detached lint: LINT_PENDING + the RTL hash exist and any older gen_lint.json is gone.  A source without the join (older rt) refuses (rc 3)."""
+    return (f"cd {shlex.quote(tsrc)} && if grep -q -- --mark-pending tools/die_plan/kit_gen_lint.py; then python3 tools/die_plan/kit_gen_lint.py {shlex.quote(K)} --mark-pending; "
+            f"else echo 'KW_FAIL gen_lint join: this source has no kit_gen_lint --mark-pending (OT_GEN_LINT_JOIN needs a newer rt)'; exit 3; fi")
+
+
+def gen_lint_join_cmd(gl):
+    """the detached lint = the ordinary gen_lint command with --join-pending (heartbeat, verdict + RTL hash, FAIL marker)"""
+    call = "python3 tools/die_plan/kit_gen_lint.py "
+    assert gl.count(call) == 1, "the gen_lint command must call kit_gen_lint.py exactly once"
+    return gl.replace(call, call + "--join-pending ", 1)
+
+
+def start_detached(argv, log_path, popen=None):
+    """start the lint's ot-run job in its own session: it outlives this process, ot-run keeps its memory accounting; -> the pid"""
+    popen = popen or subprocess.Popen
+    with open(log_path, "w") as lf:
+        p = popen(argv, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+    return p.pid
+
+
 def kit_rtl_closure_cmd(W, src, mode="inputs", chain=True, guard=False):
     """Run the current closure tool on the actual stage host (pinned generator stays immutable)."""
     code = (Path(__file__).resolve().parent / "kit_rtl_closure.py").read_text()
@@ -15783,7 +15816,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     if _ee:                                              # LAUNCH-GUARD 11-23 (COORD): a requested OT_* knob that did not reach the kit's effective config.mk
         print(f"KW_STAGE env_effect {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: ENV-EFFECT {_ee}", flush=True)
         return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-EFFECT {_ee}", f"{G}:{K}/config.mk")
-    rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh, action="gen_lint"))
+    try:
+        _glj = gen_lint_join_mode()
+    except ValueError as _e:
+        return fail("gen_lint", f"LAUNCH-REFUSED: {_e}", f"{G}:{K}/gen_lint.json")
+    if _glj:                                              # GEN-LINT-JOIN 12-24: mark, start the lint detached, go on; run_kit joins it before global route
+        rc, txt = run("gen_lint_mark", remote(gen_lint_mark_cmd(tsrc, K)), idempotent=True)
+        if rc:
+            return fail("gen_lint", txt, f"{G}:{K}/gen_lint.json")
+        _pid = start_detached(otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gen_lint_join_cmd(gl), gh, action="gen_lint"), out / "gen_lint_detached.log")
+        print(f"KW_GEN_LINT_DETACHED {sp['die']}/{T} pid {_pid} :: LINT_PENDING in {K}; run_kit joins it before global route (OT_GEN_LINT_JOIN=grt)", flush=True)
+        rc, txt = 0, ""
+    else:
+        rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh, action="gen_lint"))
     if rc:
         return fail("gen_lint", txt, f"{G}:{K}/gen_lint.json")
     if seat_probe and (sw := re.findall(r"GEN_LINT WARN (SEAT-MISS-UNKNOWN WARN[^\n]*)", txt or "")):
