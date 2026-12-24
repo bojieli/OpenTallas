@@ -103092,3 +103092,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 11:25 PST #1134 legacy dir check: same directory physical/die_plan/s81/cores/legacy, same clone, run on b49c400d^1 (bbeaf10b461c) and on b49c400d. Failing-test NAME sets are IDENTICAL (diff empty). Counts: 11 failed, 122 passed in 17.48s  before; 11 failed, 127 passed in 19.12s  after. Same failures = old state, no regression by #1134, no action. Lists: /srv/opentallas-scratch2/claude/SIGN-S81-1222/pt/before.txt and after.txt (workstation). Clone back at b49c400d.
