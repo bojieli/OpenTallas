@@ -3274,3 +3274,4 @@
   - 07:48Z epyc7 KW_FAIL runitem.log M11-SVC-HI/e7/specs/b5st_rst5_m11 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t5 has no placement_guides; no spe
   - 07:50Z epyc7 KW_FAIL runitem.log M11-SVC-HI/e7/specs/trial_rst3_follow_m11 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t3 has no placement_guides; no spe
   - 07:45Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-4085078 exit=137 oth-ubuntu-4082738-1798095648
+- 2026-12-23 23:55 PST FLEET-FIX [FLEET-FIX -> COORD] 07:55Z epyc9 scratch2 free 46.1 GB (+0.8 GB/h since watch start); epyc8 scratch2 free 654 GB; epyc9 root 159 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
