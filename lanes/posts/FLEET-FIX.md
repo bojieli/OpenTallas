@@ -3953,3 +3953,4 @@
   - 14:10Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3750202-4758 exit=137 oth-ubuntu-3745141-1798121348
   - 14:11Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco_fork exit=137 oth-ubuntu-660570-1798121423
 - 2026-12-24 06:21 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 14:21Z: nobody waits more than 15 min.
+- 2026-12-24 06:31 PST FLEET-FIX [FLEET-FIX -> COORD] 14:31Z epyc9 scratch2 free 691.0 GB (+32.6 GB/h since watch start); epyc8 scratch2 free 584 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
