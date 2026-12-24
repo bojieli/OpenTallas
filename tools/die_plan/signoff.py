@@ -153,6 +153,83 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
+MEMORY_MACROS_DIR = Path(os.environ.get("OT_MEMORY_MACROS_DIR") or Path(__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2")
+
+
+def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
+    """([directories that can hold a macro liberty], reason or None): the shared memory-macro dir, the kit's macros/, and the dir of an explicit --library-config (+ its macros/).
+    Reason set = the tool does not know where the macro libraries of this run live, so it cannot prove that none exists."""
+    roots = [Path(mem_dir) if mem_dir else MEMORY_MACROS_DIR]
+    known = False
+    if kit and Path(kit).is_dir():
+        roots.append(Path(kit) / "macros")
+        known = True
+    if library_config and Path(library_config).is_file():
+        c = Path(library_config).resolve().parent
+        roots += [c, c / "macros"]
+        known = True
+    if not roots[0].is_dir():       # COORD 12-24: an install without physical/asap7_memory_macros_v2 (a sparse rt) cannot say that no shared memory-macro liberty exists
+        return roots, f"cannot prove that no liberty exists: the shared memory-macro directory {roots[0]} is missing in this install"
+    return roots, (None if known else "cannot prove that no liberty exists: the run names no readable kit or --library-config directory")
+
+
+def empty_master_lib(master, kit=None, mem_dir=None, library_config=None):
+    """COORD 12-24 (SIGN-KV): the liberty file of a master the LINK census found empty, from physical/asap7_memory_macros_v2/<master>/, the kit's macros/ or the directory of the
+    explicit --library-config (None when none exists): an empty master with a lib available means the lib was not loaded, which is a sign-off error, not an allowed gap."""
+    roots, _ = _lib_search_roots(kit, mem_dir, library_config)
+    for r in roots:
+        for pat in (f"{master}_*.lib*", f"{master}.lib*"):
+            for d in (r / master, r):
+                try:
+                    hit = next(iter(sorted(d.glob(pat))), None) if d.is_dir() else None
+                except OSError:
+                    hit = None
+                if hit is not None:
+                    return str(hit)
+    return None
+
+
+def declared_empty_masters(allow_empty):
+    """the exact master names a unit declared (record link_allow_empty = {pattern, declared_by_unit}): the pattern must be a plain list of names 'a|b' (one pair of outer parentheses and the anchors ^ $ allowed); anything else (.*, classes, prefixes with metacharacters) declares nothing.  -> (set of names or None, reason)"""
+    ae = allow_empty or {}
+    pat = ae.get("pattern")
+    if not (ae.get("declared_by_unit") and pat):
+        return None, "empty master not declared by the unit (the default pattern alone does not allow it)"
+    body = str(pat)
+    body = body[1:] if body.startswith("^") else body
+    body = body[:-1] if body.endswith("$") else body
+    body = body[1:-1] if body.startswith("(") and body.endswith(")") else body
+    names = body.split("|")
+    if not names or any(not re.fullmatch(r"[A-Za-z0-9_]+", x) for x in names):
+        return None, f"the unit's declaration {pat!r} is not a list of exact master names"
+    return set(names), None
+
+
+def empty_master_problems(allowed_empty_masters, allow_empty, kit=None, mem_dir=None, library_config=None):
+    """({master: reason} that refuse, [masters whose paths are not timed]) for the 'master:count:path' tokens of the LINK_EMPTY census: allowed only when the unit's own declaration
+    (allow_empty = {pattern, declared_by_unit}) names the EXACT master (a name list, compared with ==, no regular expression) AND no liberty file exists for it where the run's
+    macro libraries live; when that place is unknown the empty master is refused ('cannot prove that no liberty exists'); the default pattern alone no longer suffices."""
+    bad, ok = {}, set()
+    names, why_decl = declared_empty_masters(allow_empty)
+    _roots, why_dir = _lib_search_roots(kit, mem_dir, library_config)
+    for tok in allowed_empty_masters or []:
+        m = str(tok).split(":", 1)[0]
+        if m in bad or m in ok:
+            continue
+        lib = empty_master_lib(m, kit, mem_dir, library_config)
+        if names is None:
+            bad[m] = why_decl
+        elif m not in names:
+            bad[m] = "empty master not declared by the unit (its declaration names other masters)"
+        elif lib:
+            bad[m] = f"lib available, not loaded ({Path(lib).name})"
+        elif why_dir:
+            bad[m] = why_dir
+        else:
+            ok.add(m)
+    return bad, sorted(ok)
+
+
 SO_ALLOW_EMPTY = r"ot_(sram|rom)_"       # masters that may have no liberty cell (generated SRAM / ROM, owner 12-05); disc["allow_empty"] overrides
 BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna")
 
@@ -362,10 +439,25 @@ def sdc_file_record(disc):
         return None
 
 
-def macro_libs(kit, corner):
-    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries."""
+def macro_libs_sha(paths):
+    """{host path: sha256 or None} of the macro liberty files a corner is timed with (COORD 12-24: recorded in both the --kit and the --library-config mode)"""
+    out = {}
+    for p in paths or []:
+        try:
+            out[p] = hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        except OSError:
+            out[p] = None
+    return out
+
+
+def macro_libs(kit, corner, config=None):
+    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries.
+    config = an explicit --library-config (no kit): its macro paths resolve under its own directory (SIGN-KV 12-24: it used to give [] and the SRAM was timed empty)."""
     cfg, root = kit_config(kit)
-    if cfg is None:
+    if cfg is None and config:
+        cfg = Path(config)
+        root = cfg.parent if cfg.is_file() else None
+    if cfg is None or root is None:
         return [], []
     kit = root
     txt = cfg.read_text(errors="replace").replace("\\\n", " ")
@@ -1297,15 +1389,16 @@ proc so_link_class {m} {
   foreach t [$m getMTerms] { if {[$t getSigType] in {SIGNAL CLOCK}} { set sig 1; break } }
   if {![info exists sig]} { return phys }
   set name [$m getName]
-  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   set lc [get_lib_cells -quiet */$name]
   if {[llength $lc]} {
     # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
+    # SIGN-KV 12-24: a master whose liberty cell IS loaded is linked whatever its name; the allow-empty regex only names masters that have none
     set arcs 0
     foreach l $lc { incr arcs [llength [$l timing_arc_sets]] }
     if {!$arcs} { return bbox }
     return linked
   }
+  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   return unlinked
 }
 foreach so_i [[ord::get_db_block] getInsts] {
@@ -2627,7 +2720,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                margin_policy=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0):
     od = Path(out) / corner
     od.mkdir(parents=True, exist_ok=True)
-    mlibs, mmiss = macro_libs(disc["kit"], corner)
+    mlibs, mmiss = macro_libs(disc.get("kit"), corner, config=disc.get("library_config"))
     mounts = [("base", disc["base"]), ("sdc", str(od / "sdcdir")), ("out", str(od))]
     (od / "sdcdir").mkdir(exist_ok=True)
     (od / "sdcdir" / "golden.sdc").write_text(Path(disc["sdc"]).read_text())
@@ -2692,7 +2785,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")
     res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")), fresh=True)
-    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
+    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_libs_sha256=macro_libs_sha(mlibs), macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
                errors=re.findall(r"\[ERROR[^\n]*", text)[:5])
     if ftd:
         res["ft_arcs"] = ft_parse(text)
@@ -4391,7 +4484,16 @@ def evaluate(rec, insertion_target=None):
     lkc = {c: C[c]["link"] for c in done if "link" in C[c]}
     if lkc:
         bad = {c: (v or {}) for c, v in lkc.items() if v is None or v.get("unlinked") or v.get("unlinked") is None}
-        put("unlinked_instances", "FAIL" if bad else "PASS",
+        empty_bad, not_timed = {}, set()
+        for c, v in lkc.items():
+            if v and v.get("allowed_empty"):
+                eb, ok = empty_master_problems(v.get("allowed_empty_masters"), rec.get("link_allow_empty"), (rec.get("inputs") or {}).get("kit"),
+                                               library_config=(rec.get("inputs") or {}).get("library_config"))
+                if eb or not v.get("allowed_empty_masters"):
+                    empty_bad[c] = eb or {"?": "LINK census counts empty masters but names none"}
+                not_timed.update(ok)
+        put("unlinked_instances", "FAIL" if (bad or empty_bad) else "PASS",
+            empty_master_problems=empty_bad, paths_not_timed=sorted(not_timed),
             by_corner={c: (dict(instances=v.get("instances"), logical=v.get("logical"), linked=v.get("linked"), allowed_empty=v.get("allowed_empty"), unlinked=v.get("unlinked"))
                            if v else None) for c, v in lkc.items()},
             unlinked_count={c: v.get("unlinked") for c, v in bad.items()},
@@ -4402,7 +4504,8 @@ def evaluate(rec, insertion_target=None):
             blackbox_count={c: v.get("blackbox") for c, v in lkc.items() if v and v.get("blackbox") is not None},
             blackbox_masters={c: v.get("blackbox_masters") for c, v in lkc.items() if v and v.get("blackbox_masters")},
             problems=[f"{c.upper()}: " + ("no LINK census in the STA session" if not v else f"{int(v['unlinked'])} instance(s) without a liberty cell: " + " ".join((v.get('unlinked_masters') or [])[:8]))
-                      for c, v in bad.items()])
+                      for c, v in bad.items()] +
+                     [f"{c.upper()}: empty master {m}: {why}" for c, eb in empty_bad.items() for m, why in sorted(eb.items())])
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}
@@ -4501,6 +4604,10 @@ def evaluate(rec, insertion_target=None):
     rec["checks"] = ch
     rec["reasons"] = reasons
     rec["verdict"] = "SIGNED" if not reasons else "NOT SIGNED"
+    _nt = (ch.get("unlinked_instances") or {}).get("paths_not_timed")
+    rec.pop("verdict_text", None)
+    if rec["verdict"] == "SIGNED" and _nt:
+        rec["verdict_text"] = "SIGNED, paths of " + ", ".join(_nt) + " not timed"
     # Option-A local closure is provisional until its actual assembled parent
     # proves all assumed input ports. Legacy records take the identical path.
     port_only = ch.get("hold_ff", {}).get("port_only_needs_parent")
