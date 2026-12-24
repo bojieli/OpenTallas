@@ -113,3 +113,77 @@ def test_view_pin_gap_and_pinfix_use_the_same_wide_rule():
     assert len(rep) == 1 and rep[0]["rule_x_nm"] == 72
     thin = [("a", "M7", 0, 0, 0.032, 0.432), ("b", "M7", 0.032 + 0.05, 0, 0.114, 0.432)]
     assert not G.check([thin[0], ("b", "M7", 0.082, 0, 0.114, 0.432)], G.DEFAULT_RULES)       # both 32 nm wide, 50 nm apart: fine
+
+
+# ---- rules_wide (COORD 12-24): the 72 nm tip-to-tip rule of the stack13.lef SPACINGTABLE PARALLELRUNLENGTH 0 row is a SEPARATE verdict --------------
+def _old_pair_gap_nm(a, b, layer, table=None):
+    """the deck-level pair_gap_nm as merged on main before the rules_wide split (reference for the differential test below)"""
+    rx, ry = R.min_gap_nm(layer, "x", table), R.min_gap_nm(layer, "y", table)
+    dx = max(b[0] - a[2], a[0] - b[2])
+    dy = max(b[1] - a[3], a[1] - b[3])
+    tech = R.LEF_TECH.get(layer) if table is None else None
+    wide = bool(tech and tech["wide_w"] and max(R._width(a), R._width(b)) >= tech["wide_w"])
+    if dx < 0 and dy < 0:
+        return 0.0, "overlap", max(rx, ry)
+    if dy < 0:
+        return dx, "gap-in-x", (tech["wide_gap"] if wide and tech["dir"] == "V" else rx)
+    if dx < 0:
+        return dy, "gap-in-y", (tech["wide_gap"] if wide and tech["dir"] == "H" else ry)
+    if dx == 0 or dy == 0:
+        side_x = tech is not None and tech["dir"] == "V"
+        if dy == 0 and dx > 0:
+            return dx, "gap-in-x", (tech["wide_gap"] if wide and side_x else rx)
+        if dx == 0 and dy > 0:
+            return dy, "gap-in-y", (tech["wide_gap"] if wide and tech is not None and tech["dir"] == "H" else ry)
+    g = (dx * dx + dy * dy) ** 0.5
+    if tech:
+        return g, "corner", tech["corner"]
+    return g, "corner", rx if dx >= dy else ry
+
+
+def test_deck_pair_gap_is_unchanged_by_the_rules_wide_split():
+    import random
+    rnd = random.Random(931)
+    for _ in range(4000):
+        layer = rnd.choice(["M2", "M4", "M5", "M6", "M7", "M8", "M9"])
+        def box():
+            x, y = rnd.randrange(0, 300), rnd.randrange(0, 300)
+            return (x, y, x + rnd.choice([24, 25, 32, 33, 40, 80]), y + rnd.choice([32, 90, 432]))
+        a, b = box(), box()
+        assert R.pair_gap_nm(a, b, layer) == _old_pair_gap_nm(a, b, layer), (a, b, layer)
+        assert R.pair_gap_nm(a, b, layer, {layer: (32, 40)}) == _old_pair_gap_nm(a, b, layer, {layer: (32, 40)})
+
+
+@pytest.mark.parametrize("gap,deck_bad,wide_bad", [(33, 1, 1), (39, 1, 1), (40, 0, 1), (71, 0, 1), (72, 0, 0)])
+def test_wide_pin_tip_to_tip_is_clean_at_40_for_the_deck_and_needs_72_for_rules_wide(gap, deck_bad, wide_bad):
+    """80 nm wide M7 pin above a 32 nm pin (the b2b pairs): the deck has tip-to-tip 40; SPACINGTABLE PARALLELRUNLENGTH 0 gives 72 for any facing edges"""
+    a = (0, 0, 80, 432); b = (24, 432 + gap, 56, 432 + gap + 768)
+    assert R.violates(a, b, "M7") == bool(deck_bad) and R.violates_wide(a, b, "M7") == bool(wide_bad)
+    g, kind, m = R.pair_gap_wide_nm(a, b, "M7")
+    assert kind == "gap-in-y" and g == gap and m == 72
+    assert R.pair_gap_nm(a, b, "M7")[2] == 40
+
+
+@pytest.mark.parametrize("layer,a,b", [("M4", (0, 0, 432, 25), (0, 25 + 50, 432, 25 + 50 + 25)),            # M4 horizontal: side by side in y
+                                       ("M5", (0, 0, 25, 432), (25 + 50, 0, 25 + 50 + 25, 432)),            # M5 vertical: side by side in x
+                                       ("M6", (0, 0, 432, 33), (0, 33 + 50, 432, 33 + 50 + 33)),
+                                       ("M7", (0, 0, 33, 432), (33 + 50, 0, 33 + 50 + 33, 432))])
+def test_wide_side_by_side_is_72_in_both_verdicts(layer, a, b):
+    assert R.violates(a, b, layer) and R.violates_wide(a, b, layer)
+
+
+def test_rules_wide_keeps_thin_wires_corners_overlap_and_the_other_layers_at_the_deck_values():
+    assert R.violates_wide((0, 0, 32, 432), (0, 432 + 39, 32, 900), "M7") and not R.violates_wide((0, 0, 32, 432), (0, 432 + 40, 32, 900), "M7")   # 32 nm wires: 40
+    assert not R.violates_wide((0, 0, 80, 432), (80 + 30, 432 + 30, 112 + 30, 900), "M7")          # corner distance 42.4 >= 40: the width table does not apply
+    assert R.pair_gap_wide_nm((0, 0, 80, 432), (50, 100, 130, 500), "M7")[1] == "overlap"
+    for L in ("M8", "M9"):                                                                             # no wide row on M8 / M9
+        assert not R.violates_wide((0, 0, 80, 432), (0, 432 + 40, 80, 900), L) and R.pair_gap_wide_nm((0, 0, 80, 432), (0, 472, 80, 900), L)[2] == 40
+    assert R.pair_gap_wide_nm((0, 0, 80, 432), (0, 432 + 40, 80, 900), "M7", {"M7": (32, 40)})[2] == 40   # a caller-supplied table is never raised
+
+
+def test_pair_min_xy_stays_the_deck_pair_minimum_wide_lifts_the_side_by_side_axis_only():
+    wide, thin = (0, 0, 80, 432), (200, 0, 232, 432)
+    assert R.pair_min_xy(wide, thin, "M7") == (72, 40) and R.pair_min_xy(thin, wide, "M7") == (72, 40)      # V layer: x is side by side, y is tip to tip
+    assert R.pair_min_xy(thin, (400, 0, 432, 432), "M7") == (32, 40)
+    assert R.pair_min_xy((0, 0, 432, 80), (0, 200, 432, 232), "M6") == (40, 72)                            # H layer: y is side by side
+    assert R.pair_min_xy(wide, thin, "M7", table={"M7": (32, 40)}) == (32, 40)

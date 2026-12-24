@@ -139,3 +139,38 @@ def test_pin_on_a_layer_without_a_rule_stops(tmp_path):
     (tmp_path / "t" / "m.lef").write_text(LEF.replace("LAYER M7 ;\n        RECT 2.104 7.6", "LAYER M11 ;\n        RECT 2.104 7.6"))
     assert G.main([str(tmp_path)]) == 2
     assert G.main([str(tmp_path), "--min", "M11=0.05"]) == 0
+
+
+def test_rules_wide_verdict_is_separate_from_the_deck_verdict_in_the_report(tmp_path):
+    """a pair 50 nm tip to tip (80 nm wide pins): clean for the deck (40), under rules_wide (72).  `pairs` stays the deck count; rules_wide is what the count reads."""
+    lef = LEF.replace("RECT 2.104 7.067 2.184 7.499", "RECT 2.104 7.103 2.184 7.499").replace("RECT 2.104 7.6 2.184 8.0", "RECT 2.104 7.9 2.184 8.3")
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "m.lef").write_text(lef)
+    out = tmp_path / "o.json"
+    assert G.main([str(tmp_path), "--out", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert r["schema"] == "ot_view_pin_gap/3" and r["pairs"] == 0 and r["detail"] == []
+    w = r["rules_wide"]
+    assert w["decides_count"] is True and w["pairs"] == 1 and w["only_wide"] == 1 and w["types"] == 1
+    d = w["detail"][0]
+    assert (d["pin_a"], d["pin_b"], d["gap_um"], d["min_um"], d["also_deck"]) == ("a", "b", 0.05, 0.072, False)
+    assert G.main([str(tmp_path), "--strict"]) == 0                       # the deck guard does not stop on a pair that is clean for the deck
+    assert G.main([str(tmp_path), "--strict-wide"]) == 1                  # the count verdict does
+
+
+def test_rules_wide_contains_every_deck_pair_and_marks_them(tmp_path):
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "m.lef").write_text(LEF)                            # a-b 14 nm: under both
+    out = tmp_path / "o.json"
+    G.main([str(tmp_path), "--out", str(out)])
+    r = json.loads(out.read_text())
+    assert r["pairs"] == 1 and r["rules_wide"]["pairs"] == 1 and r["rules_wide"]["only_wide"] == 0 and r["rules_wide"]["detail"][0]["also_deck"] is True
+
+
+def test_wide_check_flag_only_changes_the_tip_to_tip_rule_of_wide_pins():
+    for gap_nm, deck, wide in ((33, 1, 1), (39, 1, 1), (40, 0, 1), (71, 0, 1), (72, 0, 0)):          # 80 nm wide pins
+        rows = _rows(0, 0, 0, 0.432 + gap_nm / 1000)
+        assert len(G.check(rows, G.DEFAULT_RULES)) == deck and len(G.check(rows, G.DEFAULT_RULES, wide=True)) == wide, gap_nm
+    thin = [("a", "M7", 0, 0, 0.032, 0.432), ("b", "M7", 0, 0.432 + 0.040, 0.032, 0.9)]              # 32 nm wires: 40 in both verdicts
+    assert not G.check(thin, G.DEFAULT_RULES, wide=True)
+    assert len(G.check(_rows(0, 0, 0, 0.432 + 0.050), {"M7": (0.032, 0.041)}, wide=True)) == 0         # an explicit rule that is not the layer default: plain arithmetic, wide is not applied
