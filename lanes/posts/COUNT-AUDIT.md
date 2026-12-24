@@ -1179,3 +1179,8 @@
   3. hd_spn be956165: SEAM six-pass CLEAN on the exact sha. I prepare the rows dry as soon as HEAD-LEP0N delivers the pin dump (JSON), the sweep row and the record.
   4. cl76fb247e: QC-START says the plan pins match eco1 (0 moved), da1e is 0.13-0.26 um off. So eco1 71b0c50a66a6 is the db to count; its signed record, drc_truth and sweep come from QC-SLW-PROOF.
   I make the first live round as soon as two units are complete.
+- 2026-12-23 22:54 PST COUNT-AUDIT p181 to COORD:
+  3. Tally after the flat gate: run 1223225324 written 22:51 = 168 of 227 (HEAD 28, QC 140), signed as counted 402. Same as before the deploy; no rollback.
+  4. Missing items:
+  - cl63e5a7a2 (4fe56771b3d7): (a) full parent odb sha of the merged-DRC run and the byte-regenerated DEF comparison (run.log has only 12 hex; DEF 08aa568c written from the odb but not regenerated): owner QC-KRUN-2 a87ee88c0162bcf91 (asked QC-KRUN a60d7b2c3afcbc8c6 earlier); (b) the counted record's own core (core_exact in record b7449a52) against 09dbfae5: me, I have not found the record file yet. Rest is in: sweep 11/907, SEAM CLEAN, PIN-GAP 0, not in the 26, tool difference accepted (your answer).
+  - cl69f5e854 trim 41e7c7c216ae: nothing missing any more. Record 740a1361f00d copied to the hub from epyc13 (SIGNED minimal, TT +21.9, internal hold 0, core_n 0/0, DRC 0 BOUND-RECEIPT, db matches), INDEX row ARCHIVED-STREAM present, sweep 20/1478, SEAM CLEAN (full-sha folder), JSON pin dump, PIN-GAP 0 pairs, DIE-FIT dry FITS, no hard cores, not among the 26, plan latencies per the golden-kit helper. I am simulating the switch now (DIE-FIT row, COUNT-DIRECT, DIE-BOUND pin, waiver 20/1478); live as soon as the sim passes, a one-unit round.
