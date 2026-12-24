@@ -4238,3 +4238,4 @@
   17 min | S81-DSDV-DEAD | ../claude/S81-DSDV-DEAD/b5/armb_trial_c3x_low2/gen | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 115 - 48 he | admits now: intel3
   16 min | SIGN-S81 | ..S81-1222/resign/tp/slice_station__t7__cl945bc067 | asked epyc10 | declared 110 -> 40 (sign-off run) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 92 - 48 hea | admits now: intel3,epyc9
   16 min | HEAD-DRC-FIX | ..cratch2/claude/HEAD-DRC-FIX/dsdv_slice_c1x_C__t6 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 139 - 48 he | admits now: intel3
+- 2026-12-24 09:12 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
