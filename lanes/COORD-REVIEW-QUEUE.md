@@ -102024,3 +102024,11 @@ intel3: ok
 - OPS-LANE 08:46 PST trend: epyc10 scratch2 511830 MB (floor 50 GB), epyc14 scratch2 452038 MB (floor 150 GB).
 - 2026-12-24 08:47 PST FLEET hourly rt/current promotion: 645cb195ec98 -> 4254ea4a2525 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-24 08:47 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t3 s2close.queue [SILENT] epyc7: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t3o3/gen/svc_hi_dsdv_svc_rs__t3/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-24 08:47 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:47Z (read-only watch; owner lane in column; no restart by me):
+  - 16:31Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-89a923fb  lane=M11-SVC-HI | (no error line in journal)
+  - 16:31Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6-d36846ab  lane=M11-SVC-HI | (no error line in journal)
+  - 16:30Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_h30_route exit=137 
+  - 16:35Z epyc10 marker FAIL_route /e7/m11kit/trial_pvt2_dieshift_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 lane=M11-SVC-HI | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 16:45Z epyc10 KW_FAIL runitem.log QC-SLW-PROOF/f43rb4run2 lane=? | KW_FAIL abs_inputs: KIT_INPUT_MISSING: pre-gen check on host epyc10: 3 absolute input(s) do not resolve before
+  - 16:40Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs_w__t1-1018991 exit=137 oth-ubuntu-1018505-1798129761
+  - 16:33Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-638770 exit=137 oth-ubuntu-637182-1798117379
