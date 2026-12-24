@@ -101758,3 +101758,4 @@ intel3: ok
 - 2026-12-24 08:02 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:02Z (read-only watch; owner lane in column; no restart by me):
   - 15:43Z epyc9 runitem runitem-dsdv_slice_c1x_C__t7-bb7e5697  lane=S81-* | (no error line in journal)
   - 15:49Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_v1p2_route exit=137 
+- 2026-12-24 08:03 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t3 gen_lint_yosys [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
