@@ -120,7 +120,7 @@ def sc_region_n_pad(F, V):
     assert not r["unsolved"], r["unsolved"]
     assert params[f"{SUB}.u_r2"]["HI_PAD"] == 3
     mv = [m for m in r["moves"] if m["kind"] == "region_N_pad"]
-    assert mv == [dict(kind="region_N_pad", region=2, stages=HI_BASE - 3, width=74)], mv
+    assert mv == [dict(kind="region_N_pad", region=2, stages=HI_BASE - 3, width=132)], mv
     assert params[f"{SUB}.u_r1"]["HI_PAD"] == HI_BASE
 
 
@@ -190,7 +190,7 @@ def sc_unknown_counted_hi_keeps_plan_master(F, V):
     r, params = solve(F, V, {"heads": {}, "regions": {0: {}}}, cap)
     assert not r["unsolved"], r["unsolved"]
     assert params[f"{SUB}.u_r0"]["HI_PAD"] == HI_BASE - 2, params[f"{SUB}.u_r0"]
-    assert [m for m in r["moves"] if m["kind"] == "region_N_pad"] == [dict(kind="region_N_pad", region=0, stages=2, width=74)]
+    assert [m for m in r["moves"] if m["kind"] == "region_N_pad"] == [dict(kind="region_N_pad", region=0, stages=2, width=132)]
 
 
 SOLVER_SCENARIOS = [sc_unknown_counted_hi_keeps_plan_master, sc_head_columns, sc_head_free_column_floor, sc_head_no_zero_column, sc_region_n_pad, sc_hi_larger_than_die,

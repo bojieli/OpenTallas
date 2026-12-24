@@ -21,6 +21,10 @@ def region_ports(sub, r):
     return [(u, "rs_n_lo_p", 0, 513), (u, "rs_n_hi_p", 0, 513), (u, "rs_n_c_p", 0, 3)]
 
 
+# bits crossing one region input: rs_n_lo_p 64 + rs_n_hi_p 64 + rs_n_c_p 4 (the 514-bit pad range is wider than the port's landed members; 22,704 flops over 12 slices, measured from the r8 members)
+REGION_N_BITS = 132
+
+
 def add_pad(pads, key, lo, hi, a):
     pads.setdefault(key, []).append((lo, hi, a))
 
@@ -109,7 +113,7 @@ class Solver:
             if v > 0:
                 for (u, port, lo, hi_) in region_ports(sub, r):
                     add_pad(pads, (u, port), lo, hi_, v)
-                moves.append(dict(kind="region_N_pad", region=r, stages=v, width=74))
+                moves.append(dict(kind="region_N_pad", region=r, stages=v, width=REGION_N_BITS))
         # 3. RD / NB / NB_IN: run the real derive() once, then delay exactly the signal group the bench allows
         try:
             params, rec = Q.derive(self.view(pads, hi))
