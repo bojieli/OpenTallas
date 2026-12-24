@@ -108,3 +108,16 @@ def test_plan_key_sets_the_halo_per_type():
 
 def test_schema_accepts_the_key():
     assert S.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"]["minimum"] == 0
+
+
+def test_incore_keep_leaves_every_site_where_the_plan_puts_it_and_needs_a_reason():
+    P, tn = _core_plan([[10.0, 47.0], [20.0, 53.0]], 50.0, halo=S.TAP_CLEAR_UM)
+    P.types[tn]["idstrap_incore"] = "keep"
+    with pytest.raises(ValueError, match="idstrap_incore_reason"):
+        G.strap_pin_sites(P, tn)
+    P.types[tn]["idstrap_incore_reason"] = "counted db built with the plan sites"
+    assert [(s[2], s[3]) for s in G.strap_pin_sites(P, tn)] == [(10.0, 47.0), (20.0, 53.0)]
+    P.types[tn]["idstrap_incore"] = "move"
+    assert G.strap_pin_sites(P, tn)[0][3] >= 50.0 + S.TAP_CLEAR_UM - 0.05          # move = the safe default
+    del P.types[tn]["idstrap_incore"]
+    assert G.strap_pin_sites(P, tn)[0][3] >= 50.0 + S.TAP_CLEAR_UM - 0.05

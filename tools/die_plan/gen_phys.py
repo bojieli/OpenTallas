@@ -1808,7 +1808,11 @@ def strap_pin_sites(P, tn):
     from placement_obstacles import placement_boxes
     # IDSTRAP-HALO: a plan site inside a core footprint + halo (an ID / count strap pin dropped on a hard core) is moved
     # to the nearest free lattice point; a site already clear keeps its bytes.  No free point is an error.
-    boxes = list(placement_boxes(P.types[tn], halo=strap_halo_um(P, tn)).values())
+    # COORD 12-24: idstrap_incore "keep" (with idstrap_incore_reason) = the kit was built with the plan sites even though they lie in a core (the counted cl622f65d2 / tt_ctlm
+    # dbs): no site moves.  New builds keep the safe default: an in-core site moves.
+    if P.types[tn].get("idstrap_incore") == "keep" and not str(P.types[tn].get("idstrap_incore_reason") or "").strip():
+        raise ValueError(f"type {tn}: idstrap_incore keep needs a non-empty idstrap_incore_reason")
+    boxes = [] if P.types[tn].get("idstrap_incore") == "keep" else list(placement_boxes(P.types[tn], halo=strap_halo_um(P, tn)).values())
     ids = P.types[tn].get("id_straps", []) or []
     for sp in ids + (P.types[tn].get("count_straps", []) or []):
         xy = sp.get("sites_um")
