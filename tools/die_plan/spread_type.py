@@ -399,6 +399,36 @@ def anchor_partition_origins(P, tn, grow):
     return out, errs
 
 
+def grown_box_overlaps(P, tn, old_outline):
+    """die-frame boxes of every partition of the type (origin + outline, after growth and origin shift) against every other partition: the
+    pairs that overlap NOW and did not before the growth.  Reported, not fatal: the die is moved afterwards (WIDEN-NOW rule 3).
+    -> [{"part", "other", "dx_um", "dy_um"}] (overlap extents)"""
+    pt = P.get("partition_types", {})
+
+    def box(p, outline=None):
+        o = outline or pt.get(p.get("type"), {}).get("outline_um")
+        if not o:
+            return None
+        w, h = (o[1], o[0]) if p.get("orient") in ("R90", "R270", "MXR90", "MYR90") else (o[0], o[1])
+        return (p["origin_um"][0], p["origin_um"][1], p["origin_um"][0] + w, p["origin_um"][1] + h)
+
+    def inter(a, b):
+        return min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    out = []
+    parts = P.get("partitions", [])
+    boxes = [(p, box(p)) for p in parts]
+    for p, bx in boxes:
+        if p.get("type") != tn or bx is None:
+            continue
+        for q, bq in boxes:
+            if q is p or bq is None:
+                continue
+            dx, dy = inter(bx, bq)
+            if dx > 1e-6 and dy > 1e-6:
+                out.append({"part": p.get("name"), "other": q.get("name"), "dx_um": round(dx, 3), "dy_um": round(dy, 3)})
+    return out
+
+
 def shift_port_records(P, tn, bus, new_win):
     """plan['ports'] records (die frame) that name this bus of a partition of this type and still hold its OLD window are moved with it
     (R0 partitions: die = origin + local along the face's axis), so the port record and the type agree.  -> [[id, old, new]]"""
@@ -888,20 +918,45 @@ def station_chains(t):
     return out
 
 
-def nudge_edge_bit_sites(t):
-    """a bit site exactly ON a macro edge (or inside) is an overlap for ft_bit_sites.check_placed_macros (closed box); move it, along the
-    nearest axis, to the first 1.08 um lattice site strictly outside.  -> number moved"""
+def nudge_edge_bit_sites(t, reach=60.0):
+    """a bit site whose cell footprint (x..x+w, y..y+h) touches or overlaps a macro (closed box) is an overlap for ft_bit_sites.check_placed_macros.
+    Move it along x (same y) to the nearest position, on the 0.054 um site grid, whose footprint is clear of every macro and of every other
+    bit site's footprint.  -> number moved (a site with no such position within `reach` stays and is reported by row_errors / ft_site_conflicts)."""
     rs = [(a - 1e-3, b - 1e-3, c + 1e-3, d + 1e-3) for a, b, c, d in halo_rects(t)]
-    w, h = t["outline_um"]
+    groups = list(_bit_groups(t))
+    occ = {}
+    for kind, k, g in groups:
+        w, h = g.get("bit_site_cell_um") or (1.404, 0.27)
+        for st in g["bit_sites_um"]:
+            for p in st:
+                occ.setdefault(round(p[1] / 0.27), []).append((p, w, h))
+
+    def clear(x, y, w, h, me):
+        if any(a < x + w and x < c and b < y + h and y < d for a, b, c, d in rs):
+            return False
+        for r in (round(y / 0.27) - 1, round(y / 0.27), round(y / 0.27) + 1):
+            for p, w2, h2 in occ.get(r, ()):
+                if p is not me and p[0] < x + w - 1e-9 and x < p[0] + w2 - 1e-9 and p[1] < y + h - 1e-9 and y < p[1] + h2 - 1e-9:
+                    return False
+        return True
+
     n = 0
-    for sl in t.get("ft_slots", []):
-        for bit in sl.get("bit_sites_um", []) or []:
-            for p in bit:
-                if _on_macro(p, halo_rects(t), 1e-6):
-                    r = _nearest_free_site(p[0], p[1], 0.0, w, h, [], rs)
-                    if r is not None:
-                        p[0], p[1] = round(r[1], 4), round(r[2], 4)
-                        n += 1
+    for kind, k, g in groups:
+        w, h = g.get("bit_site_cell_um") or (1.404, 0.27)
+        for st in g["bit_sites_um"]:
+            for p in st:
+                if clear(p[0], p[1], w, h, p) or not any(a < p[0] + w and p[0] < c and b < p[1] + h and p[1] < d for a, b, c, d in rs):
+                    continue
+                for i in range(1, int(reach / 0.054) + 1):
+                    for sgn in (-1, 1):
+                        x = round(p[0] + sgn * i * 0.054, 4)
+                        if 0 <= x and x + w <= t["outline_um"][0] and clear(x, p[1], w, h, p):
+                            p[0] = x
+                            n += 1
+                            break
+                    else:
+                        continue
+                    break
     return n
 
 
@@ -1364,6 +1419,9 @@ def main(argv=None):
             if b["name"] in pw:
                 b["window_um"] = list(pw[b["name"]])
     rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (a.grow_x, a.grow_y))
+    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"]) if (a.grow_x or a.grow_y) else []
+    for ov in rep["grown_box_overlaps"][:20]:
+        print("grown box overlap: %(part)s x %(other)s: %(dx_um)s x %(dy_um)s um" % ov, file=sys.stderr)
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)

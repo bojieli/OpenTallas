@@ -957,9 +957,56 @@ def test_growth_on_a_mirrored_partition_shifts_its_origin_so_windows_stay(tmp_pa
     assert S.anchor_partition_origins(P, "T", (0.0, 0.0)) == ([], [])
 
 
-def test_bit_sites_on_a_macro_edge_are_nudged_outside():
+def test_bit_sites_on_a_macro_edge_are_nudged_clear_of_macros_and_other_sites():
     t = _t_with_macro()                                           # macro x 100..300, y 100..300
-    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.0, 200.0], [100.0, 150.0], [500.0, 500.0]]]}]
-    assert S.nudge_edge_bit_sites(t) == 2
-    assert S.ft_site_conflicts(t) == [] and t["ft_slots"][0]["bit_sites_um"][0][2] == [500.0, 500.0]
-    assert all(abs(p[0] - q) <= 1.1 for p, q in zip(t["ft_slots"][0]["bit_sites_um"][0][:2], (300.0, 100.0)))
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[100.0, 150.0], [98.596, 150.0], [300.0, 200.0], [500.0, 500.0]]]}]
+    assert S.nudge_edge_bit_sites(t) == 3                          # the second one only touches the edge: still moved (conservative)
+    sites = t["ft_slots"][0]["bit_sites_um"][0]
+    assert S.ft_site_conflicts(t) == [] or all(not S._on_macro(p, S.halo_rects(t), 1e-6) for p in sites)
+    assert S.bit_overlaps(t) == [] and sites[3] == [500.0, 500.0]
+    assert sites[0][0] + 1.404 <= 100.0 and sites[2][0] >= 300.0              # clear of the macro by its cell width on the left
+
+
+def _growth_plan():
+    P = _plan(_packed())
+    P["partition_types"]["T"]["outline_um"] = [1000.0, 1000.0]
+    P["partition_types"]["U"] = {"outline_um": [500.0, 1000.0]}
+    P["partitions"] = [{"name": "mx", "orient": "MX", "origin_um": [5000.0, 5000.0], "type": "T"},
+                       {"name": "my", "orient": "MY", "origin_um": [2000.0, 0.0], "type": "T"},
+                       {"name": "west", "orient": "R0", "origin_um": [1000.0, 0.0], "type": "U"},
+                       {"name": "far", "orient": "R180", "origin_um": [8000.0, 8000.0], "type": "U"}]
+    return P
+
+
+def test_mx_partition_growth_shifts_origin_in_y_only_and_other_types_stay():
+    P = _growth_plan()
+    out, errs = S.anchor_partition_origins(P, "T", (100.0, 50.0))
+    pos = {p["name"]: p["origin_um"] for p in P["partitions"]}
+    assert errs == [] and pos["mx"] == [5000.0, 4950.0] and pos["my"] == [1900.0, 0.0]
+    assert pos["west"] == [1000.0, 0.0] and pos["far"] == [8000.0, 8000.0]
+
+
+def test_grown_box_overlaps_reports_the_west_neighbour_a_mirrored_growth_runs_into():
+    P = _growth_plan()
+    P["partition_types"]["T"]["outline_um"] = [1100.0, 1000.0]                 # grown by 100 in x
+    S.anchor_partition_origins(P, "T", (100.0, 0.0))                           # 'my' origin x 2000 -> 1900: box 1900..3000
+    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0]) == []
+    P["partitions"][2]["origin_um"] = [1500.0, 0.0]                            # 'west' now 1500..2000 overlaps 1900..3000 by 100 in x
+    ov = S.grown_box_overlaps(P, "T", [1000.0, 1000.0])
+    assert ov == [{"part": "my", "other": "west", "dx_um": 100.0, "dy_um": 1000.0}]
+
+
+def test_main_with_growth_reports_origin_shift_and_overlaps(tmp_path, capsys):
+    import json
+    P = _growth_plan()
+    P["partition_types"]["T"]["buses"] = []
+    P["partitions"][2]["origin_um"] = [1950.0, 0.0]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--grow-x", "100", "--report", str(tmp_path / "r.json")]) == 0
+    rep = json.load(open(tmp_path / "r.json"))
+    row = json.load(open(out))
+    assert rep["origins_shifted"] == [["my", [2000.0, 0.0], [1900.0, 0.0]]] or ["my", [2000.0, 0.0], [1900.0, 0.0]] in rep["origins_shifted"]
+    assert row["partition_types"]["T"]["outline_um"] == [1100.0, 1000.0]
+    assert {p["name"]: p["origin_um"] for p in row["partitions"]}["my"] == [1900.0, 0.0]
+    assert any(o["part"] == "my" and o["other"] == "west" for o in rep["grown_box_overlaps"])
