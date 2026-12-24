@@ -1669,6 +1669,15 @@ def _in_seam(site, q):
 
 
 def legal_detour_astar(site, a, b, step=5.4, margin=600.0, turn_um=20.0):
+    """CLK-TOOL-REACH-SPEED: legal_detour_astar_fast (same route) unless OT_REACH_DETOUR_LEGACY=1 or DETOUR_SEAM_PASS"""
+    if os.environ.get("OT_REACH_DETOUR_LEGACY") == "1" or DETOUR_SEAM_PASS:
+        return legal_detour_astar_legacy(site, a, b, step=step, margin=margin, turn_um=turn_um)
+    if os.environ.get("OT_REACH_DETOUR_RECORD"):
+        return _rd_recorded(site, a, b, None, step, margin, turn_um, None, kind="legal")
+    return legal_detour_astar_fast(site, a, b, step=step, margin=margin, turn_um=turn_um)
+
+
+def legal_detour_astar_legacy(site, a, b, step=5.4, margin=600.0, turn_um=20.0):
     """shortest Manhattan polyline a -> b whose grid points are legal sites (A*, bend penalty turn_um); None if none in
     the leg bbox + margin.  The endpoints themselves may be illegal (slide-fallback nodes)."""
     import heapq
@@ -1964,7 +1973,7 @@ def _rd_cache_check(ent, key, site, a, b, margin):
     return None
 
 
-def _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand):
+def _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand, kind="reach"):
     """OT_REACH_DETOUR_RECORD=<dir>: evidence for the legacy-vs-new identity check.  Runs the new search, appends one line
     {site, a, b, reach, step, margin, turn_um, max_expand, route, sec} to <dir>/calls.jsonl and pickles each site
     once to <dir>/site<site>.pkl (a bay site is not pickled: site null); tools/die_plan/reach_detour_verify.py replays a sample of the calls with the legacy function"""
@@ -1981,9 +1990,12 @@ def _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand):
             os.replace(pk + ".tmp", pk)
     sid = reg[id(site)][0] if getattr(site, "bay", None) is None else None
     t0 = time.time()
-    route = reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
+    if kind == "legal":
+        route = legal_detour_astar_fast(site, a, b, step=step, margin=margin, turn_um=turn_um)
+    else:
+        route = reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
     with open(os.path.join(d, "calls.jsonl"), "a") as fh:
-        fh.write(json.dumps(dict(site=sid, a=list(a), b=list(b), reach=reach, step=step, margin=margin, turn_um=turn_um,
+        fh.write(json.dumps(dict(kind=kind, site=sid, a=list(a), b=list(b), reach=reach, step=step, margin=margin, turn_um=turn_um,
                                  max_expand=max_expand, route=route, sec=round(time.time() - t0, 3))) + "\n")
     return route
 
@@ -2101,23 +2113,29 @@ def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, m
         return (min(nx - 1, max(0, int(round((q[0] - x0) / step)))), min(ny - 1, max(0, int(round((q[1] - y0) / step)))))
     s, g = cell(a), cell(b)
     ok = _rd_legal_grid(site, xs, ys, s, g)
-    import numpy as np
     tabs = _rd_next_legal(ok, jmax)
     del ok
+    cells = _rd_search_cells(nx, ny, tabs, s, g, step, turn_um, max_expand, jmax)
+    return None if cells is None else _rd_polyline([(xs[i], ys[j]) for i, j in cells], a, b)
+
+
+def _rd_search_cells(nx, ny, tabs, s, g, step, turn_um, max_expand, jmax):
+    """the grid A* over the next-legal tables: [(i, j)] start..goal or None; the C search when it can be built, else the
+    python loop below (same routes; one stderr line per process says why)"""
+    import heapq
+    import numpy as np
     why = "OT_REACH_NO_C=1"
     if os.environ.get("OT_REACH_NO_C") != "1":
         try:
             import reach_astar_c
-            cells = reach_astar_c.solve(nx, ny, tabs, s, g, step, turn_um, max_expand)
-            return None if cells is None else _rd_polyline([(xs[i], ys[j]) for i, j in cells], a, b)
+            return reach_astar_c.solve(nx, ny, tabs, s, g, step, turn_um, max_expand)
         except ImportError as e:
             why = f"reach_astar_c not importable ({e})"
         except reach_astar_c.ReachAstarUnavailable as e:
             why = f"no C A* ({e})"
     _rd_note_fallback(why)
     nxt = [t.astype(np.uint8).tobytes() if jmax <= 255 else t.ravel().tolist() for t in tabs]
-    DV = ((-1, 0), (0, -1), (0, 1), (1, 0))
-    STEP = ((-ny, 1), (-1, 1), (1, 1), (ny, 1))     # flat-index delta of one cell per direction code
+    STEP = (-ny, -1, 1, ny)                        # flat-index delta of one cell per direction code
     gi, gj = g
     sc, gc = s[0] * ny + s[1], gi * ny + gj
     best, prev = {sc * 5 + 4: 0.0}, {}
@@ -2138,7 +2156,7 @@ def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, m
             k = nxt[dc][c]
             if not k:
                 continue
-            q = c + STEP[dc][0] * k
+            q = c + STEP[dc] * k
             c1 = c0 + k * step + (turn_um if d >= 0 and d != dc else 0.0)
             key = q * 5 + dc
             if c1 < best.get(key, 1e30):
@@ -2155,11 +2173,26 @@ def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, m
         if p is None:
             break
         st.append(p)
-    path = []
-    for c, _ in reversed(st):
-        i, j = divmod(c, ny)
-        path.append((xs[i], ys[j]))
-    return _rd_polyline(path, a, b)
+    return [divmod(c, ny) for c, _ in reversed(st)]
+
+
+def legal_detour_astar_fast(site, a, b, step=5.4, margin=600.0, turn_um=20.0):
+    """legal_detour_astar_legacy over the same vectorised grid and C search as reach_detour_fast: single-cell moves (jmax 1,
+    no expansion cap); with DETOUR_SEAM_PASS the legality needs _in_seam per point, so that case stays on the legacy search"""
+    x0, y0 = max(0.0, min(a[0], b[0]) - margin), max(0.0, min(a[1], b[1]) - margin)
+    x1, y1 = min(site.W, max(a[0], b[0]) + margin), min(site.H, max(a[1], b[1]) + margin)
+    nx, ny = int((x1 - x0) / step) + 1, int((y1 - y0) / step) + 1
+    xs = [round(x0 + i * step, 3) for i in range(nx)]
+    ys = [round(y0 + j * step, 3) for j in range(ny)]
+
+    def cell(q):
+        return (min(nx - 1, max(0, int(round((q[0] - x0) / step)))), min(ny - 1, max(0, int(round((q[1] - y0) / step)))))
+    s, g = cell(a), cell(b)
+    ok = _rd_legal_grid(site, xs, ys, s, g)
+    tabs = _rd_next_legal(ok, 1)
+    del ok
+    cells = _rd_search_cells(nx, ny, tabs, s, g, step, turn_um, 1 << 60, 1)
+    return None if cells is None else _rd_polyline([(xs[i], ys[j]) for i, j in cells], a, b)
 
 
 def reach_detour_legacy(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_expand=2_000_000):
