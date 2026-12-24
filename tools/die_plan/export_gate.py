@@ -26,8 +26,8 @@ def drc_mark(truths, osha, waived=None):
     bound = ruled
     worst = max(t["real_candidates"] for t in bound)
     # COORD 12-23: real candidates pass ONLY when the owner's window-edge dismissal row for exactly this database sha (tally_marks._edge_waive, the one check; the
-    # caller hands its result in as {sha: markers dismissed}) covers all of them.  No row, or a row for fewer markers: it stays FAIL.  Never loosened here.
-    if worst and isinstance(waived, dict) and isinstance(waived.get(osha), int) and waived[osha] >= worst:
+    # caller hands its result in as {sha: markers dismissed}) covers EXACTLY them (== real_candidates: a row for more or fewer markers is another database state).  No row, or a row for fewer markers: it stays FAIL.  Never loosened here.
+    if worst and isinstance(waived, dict) and isinstance(waived.get(osha), int) and waived[osha] == worst:
         return None
     return "DRC-FAIL real %d" % worst if worst else None
 
