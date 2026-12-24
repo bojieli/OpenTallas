@@ -10865,3 +10865,4 @@
 - 2026-12-24 00:30 PST FLEET epyc8 disk 00:30 PST: 92% used, 615 GB free (posted on change only: bucket or >=15 GB step; last 638 GB)
 - 2026-12-24 00:35 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
 - 2026-12-24 00:40 PST FLEET epyc8 disk 00:40 PST: 93% used, 560 GB free (posted on change only: bucket or >=15 GB step; last 615 GB)
+- 2026-12-24 00:44 PST FLEET hourly rt/current promotion: 116769a32105 -> 37690721dcde (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
