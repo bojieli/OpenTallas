@@ -3747,3 +3747,7 @@
   17 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_var | asked epyc14 | declared 40 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 97 - 48 headroom - 3 | admits now: epyc10,intel3,epyc7
   17 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_var | asked epyc14 | declared 40 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 103 - 48 headroom -  | admits now: epyc10,intel3,epyc7
   17 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_var | asked epyc14 | declared 40 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 100 - 48 headroom -  | admits now: epyc10,intel3,epyc7
+- 2026-12-24 04:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 12:25Z (read-only watch; owner lane in column; no restart by me):
+  - 12:18Z epyc7 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t2-72a6c4ed  lane=M11-SVC-HI | (no error line in journal)
+  - 12:08Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1615983-8324 exit=137 oth-ubuntu-1596833-1798114034
+  - 12:09Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-763d244d  lane=CLOSURE-SVC-LO | (no error line in journal)
