@@ -8849,3 +8849,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 308 / 1007 | 186 | 145.27 / 112 | ? / ? | -
 - 2026-12-24 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-24 11:13 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 114.794463802 s (samples 128.286639507,107.331458563,114.794463802, io PSI avg10/avg60 30.49 29.26) at 19:07Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 11:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6185 min, rt/current b49c400d3c82: exit 4 (see /home/ubuntu/merge-queue/log)
