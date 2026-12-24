@@ -2817,3 +2817,4 @@
   27 min | SIGN-QC-QFD-OWN | ..scratch2/claude/private/SIGN-QC-QFD-OWN/cbx_newK | asked epyc7 | declared 40 -> keep (?) | client-blocked ot-heavy: admitted on loved-redfish as oth-ubuntu-3059150-1798084762 after 2 s | admits now: epyc14,intel3,epyc7,epyc9
   25 min | rt | ..srv/opentallas-scratch2/claude/explorer-store-r1 | asked epyc10 | declared 39 -> keep (?) | gate@epyc10  | admits now: epyc14,intel3,epyc7,epyc9
   15 min | S81-DSDV-DEAD | ..-scratch2/claude/S81-DSDV-DEAD/b5/kitb_t8Xc/work | asked epyc10 | declared 32 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -20 - 100 h | admits now: epyc14,intel3,epyc7,epyc9
+- 2026-12-23 20:30 PST FLEET-FIX to COORD: epyc14 MemAvailable >= 150 GB for 10 min (last 191 GB): HOLD line removed on all 8 machines at 20:30:05. Watching 30 min; below 60 GB I put it back.
