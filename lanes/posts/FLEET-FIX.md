@@ -2451,3 +2451,12 @@
   | epyc14 | 223 GB | 5 (244 GB, oldest 0.0 h) | 435 GB free | new folders ok |
   | intel3 | 382 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-23 18:27 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
+- 2026-12-23 18:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:39Z (read-only watch; owner lane in column; no restart by me):
+  - 02:31Z epyc7 runitem runitem-slw_su_c__cl92142dac-f5c6216f  lane=QC-* | (no error line in journal)
+  - 02:26Z epyc8 runitem runitem-dsdv_slice_c1x_C__t4-b9e818a2  lane=S81-* | (no error line in journal)
+  - 02:26Z epyc8 runitem runitem-dsdv_slice_kv512_C__t1-377465c0  lane=S81-* | (no error line in journal)
+  - 02:24Z epyc9 runitem runitem-kv3_hgi_v1__cl141fc26e-3b8d14f8-79090  lane=KV-HGI-WIDE | (no error line in journal)
+  - 02:25Z epyc9 KW_FAIL run_cl141_e9f.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/kit-store/snaps/956dfa0e712fb
+  - 02:23Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: wiisuc5_e_3339775 exit=137 oth-ubuntu-3338768-1798078922
+  - 02:30Z epyc14 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3414122-10607 exit=137 oth-ubuntu-3413545-1798078565
+  - 02:29Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_391608_tt_18514 exit=137 oth-ubuntu-391477-1798079269
