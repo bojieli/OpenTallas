@@ -136,3 +136,38 @@ def test_write_kit_no_preflight_only_reports(tmp_path, monkeypatch, capsys):
     with pytest.raises(Stop):
         go()
     assert "FAIL KVHALO " + T in capsys.readouterr().out
+
+
+# ---- the real kit files: bm/<type>.bm.json.gz carries "type" and "odb_sha256"; the LEF carries neither (KV-DIE-KIT) ----
+def _bm(tmp, fname_type, sha, type_field="__same__"):
+    import gzip
+    d = tmp / "bm"; d.mkdir(exist_ok=True)
+    doc = {"schema": "ot_block_metal/1", "odb_sha256": sha}
+    if type_field is not None:
+        doc["type"] = fname_type if type_field == "__same__" else type_field
+    with gzip.open(d / f"{fname_type}.bm.json.gz", "wt") as f:
+        json.dump(doc, f)
+    return d
+
+
+def test_gz_block_metal_map_gives_provenance_through_the_real_loader(tmp_path):
+    d = _bm(tmp_path, T, SHA)
+    ns = _NS([T]); DT.install_counted_db_shas(ns, d)
+    assert gate(tmp_path, plan(), ns, {}) == []
+    assert json.loads((tmp_path / "out" / "kvhalo_built.json").read_text()) == {T: SHA}
+
+
+def test_gz_map_with_wrong_sha_fails(tmp_path):
+    ns = _NS([T]); DT.install_counted_db_shas(ns, _bm(tmp_path, T, "e" * 64))
+    assert gate(tmp_path, plan(), ns, {})
+
+
+def test_gz_map_filed_under_another_type_is_no_provenance(tmp_path):    # file kv3_hub_Ei.bm.json.gz says "type": "kv3_hgi_v8"
+    ns = _NS([T]); DT.install_counted_db_shas(ns, _bm(tmp_path, T, SHA, type_field="kv3_hgi_v8"))
+    r = gate(tmp_path, plan(), ns, {})
+    assert any("names type kv3_hgi_v8" in x for x in r)
+
+
+def test_gz_map_without_type_field_still_counts(tmp_path):
+    ns = _NS([T]); DT.install_counted_db_shas(ns, _bm(tmp_path, T, SHA, type_field=None))
+    assert gate(tmp_path, plan(), ns, {}) == []

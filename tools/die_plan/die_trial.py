@@ -5871,14 +5871,17 @@ def bound_reset_sources(P, bound, renumber=None):
 def install_counted_db_shas(P, directory):
     """DIE-HEAD 12-22 (#756): P._counted_db_shas {type: sha256 of the counted database} read from the --block-metal maps, a source
     independent of the plan: landing_contract.counted_row_confirmed refuses a counted_db proof whose sha is not here or differs."""
-    shas = {}
+    shas, types_ = {}, {}
     if directory:
         import block_metal as BM
         for tn in P.types:
             f = BM.find_map(directory, tn)
             if f:
-                shas[tn] = BM.load_map(f)["odb_sha256"]
+                m_ = BM.load_map(f)
+                shas[tn] = m_["odb_sha256"]
+                types_[tn] = m_.get("type")
     P._counted_db_shas = shas
+    P._counted_db_map_types = types_        # the map's own "type" field (None = absent): kvhalo_built refuses a map filed under another type
     return shas
 
 
@@ -8271,6 +8274,10 @@ def kvhalo_built(P, view_ok):
             h = HDR_RE.search(first) if first.startswith("#") else None
             if h and h.group("unit") == tn:
                 shas["view LEF header"] = h.group("sha")
+        mt = (getattr(P, "_counted_db_map_types", None) or {}).get(tn)
+        if maps.get(tn) and mt not in (None, tn):
+            why[tn] = f"block-metal map for this type names type {mt}"
+            continue
         if maps.get(tn):
             shas["block-metal map odb_sha256"] = str(maps[tn])
         if not shas:
