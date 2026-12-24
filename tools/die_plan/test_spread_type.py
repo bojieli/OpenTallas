@@ -1376,3 +1376,10 @@ def test_cascade_does_not_push_a_wide_neighbour_that_lies_behind_the_pusher():
     newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
     mv, short = S._cascade(newr, 1, 0, 1, (120.0, 0.0, 160.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
     assert mv is not None and 1 in mv and 0 not in mv
+
+
+def test_cascade_minus_direction_does_not_push_a_wide_neighbour_that_lies_ahead_of_the_pusher():
+    # macro 1 is pushed left; macro 0 is wide, extends past it on the high side and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, -1, (110.0, 0.0, 150.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
