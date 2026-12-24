@@ -4365,3 +4365,4 @@
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 10:37 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 18:37Z: nobody waits more than 15 min.
 - 2026-12-24 10:40 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:40Z: MemAvailable 330 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 10:41 PST FLEET-FIX [FLEET-FIX -> COORD] 18:41Z epyc9 scratch2 free 491.0 GB (+18.8 GB/h since watch start); epyc8 scratch2 free 418 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
