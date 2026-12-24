@@ -23,3 +23,9 @@ Estimate: 7 gates after the replica instead of 13, the 324 ps launch route repla
 on placement (to be measured by the kit). Not covered: row 13-19 (dq_idx[10] fan-out) and row 20 (tcyc logic), see SIGN-QC-REST.
 
 Stage 2 (dq_idx row-decode selects, tcyc late-fault mux) is NOT in this change: it stays in the draft PR #948 until its kit has timing.
+
+## arm D (QC-PIPE-RTL 12-24)
+mk_glue_armd.py OUT_DIR (after mk_glue_repair.py --all and mk_glue_cal23.py): the T calendar registers ev_res (= ev_v && ev_port==0 && ev_kind[3]) in three
+keep_hierarchy flops at the source, the core takes result_fault/result data (ev_res_a), tok/pos (ev_res_b) and result_v/cal_fault (ev_res) from them; same edge, same
+value, no added latency.  Proof: tools/qwen_split/record32/prove_armd.sh COUNTED_CAL_SV (one-step induction, NE 16 and 64); mutants --mutate=A|B must be red.
+Not built (measured not needed): an e-calendar config-write station.
