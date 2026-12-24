@@ -1533,9 +1533,35 @@ def stage_growth(table, look, frac=1.0, procs=None):
     return frac * g, len(procs)
 
 
+_CT_UNIT = {}      # container id -> (unit, time looked up); a unit label never changes, a failed lookup is retried after 60 s
+
+
+def _container_unit(cgroup_text):
+    """FLEET-FIX 12-24 (COORD option a): the ot-heavy unit of a docker container process = label ot.unit of the container named by docker-<64hex>.scope in
+    /proc/<pid>/cgroup.  Read-only (docker inspect, 3 s timeout, cached).  Any failure or a label that is not an oth-* unit returns "" = not attributed = no credit."""
+    m = re.search(r"docker-([0-9a-f]{64})\.scope", cgroup_text or "")
+    if not m:
+        return ""
+    cid = m.group(1)
+    hit = _CT_UNIT.get(cid)
+    if hit and (hit[0] or time.time() - hit[1] < 60):
+        return hit[0]
+    unit = ""
+    try:
+        r = subprocess.run(["docker", "inspect", "--format", '{{index .Config.Labels "ot.unit"}}', cid], capture_output=True, text=True, timeout=3)
+        v = r.stdout.strip() if r.returncode == 0 else ""
+        unit = v if re.fullmatch(r"oth-[^/\s]+", v) else ""
+    except (OSError, subprocess.SubprocessError, ValueError):
+        unit = ""
+    if len(_CT_UNIT) > 4096:
+        _CT_UNIT.clear()
+    _CT_UNIT[cid] = (unit, time.time())
+    return unit
+
+
 def stage_growth_by_unit(table, look, frac=1.0, procs=None):
     """FLEET-FIX 12-22 (COORD proposal 1): stage_growth split by the ot-heavy unit whose scope holds the process (/proc/<pid>/cgroup names oth-...scope).  Processes
-    outside an oth scope (docker containers) are not attributed: they are only in the total, so no credit is ever given for them.  procs: [(comm, cmdline, rss_gb, unit)]"""
+    in a docker container are attributed by the container's ot.unit label (_container_unit); any process not attributable is only in the total, so no credit is ever given for it.  procs: [(comm, cmdline, rss_gb, unit)]"""
     if procs is None:
         procs = []
         for p in os.listdir("/proc"):
@@ -1546,8 +1572,10 @@ def stage_growth_by_unit(table, look, frac=1.0, procs=None):
                 if comm not in STAGE_COMMS:
                     continue
                 m = re.search(r"VmRSS:\s+(\d+)", rd(f"/proc/{p}/status"))
-                cg = re.search(r"(oth-[^/\s]+?)\.scope", rd(f"/proc/{p}/cgroup"))
-                procs.append((comm, rd(f"/proc/{p}/cmdline").replace("\0", " "), int(m.group(1)) / 1048576 if m else 0.0, cg.group(1) if cg else ""))
+                cgt = rd(f"/proc/{p}/cgroup")
+                cg = re.search(r"(oth-[^/\s]+?)\.scope", cgt)
+                unit = cg.group(1) if cg else _container_unit(cgt)      # FLEET-FIX 12-24: a docker job is attributed through its ot.unit label
+                procs.append((comm, rd(f"/proc/{p}/cmdline").replace("\0", " "), int(m.group(1)) / 1048576 if m else 0.0, unit))
             except (OSError, ValueError):
                 continue
     out = {}
