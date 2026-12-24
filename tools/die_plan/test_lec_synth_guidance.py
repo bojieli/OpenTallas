@@ -669,3 +669,328 @@ def test_memory_cap_kills_an_emitter_that_needs_more_and_synthesis_goes_on(tmp_p
     assert "memory cap" in log and "ended without a result" in log, log[-1500:]
     assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()
     assert (res / "1_2_yosys.v").stat().st_size > 0
+
+
+# ------------------------------------------------------------------------------------------------ #1135 limit/marker/stale tests
+# EXACT-value tests for the pieces whose mutants stayed green: the MemAvailable guard (default, kB->GB unit), the memory cap
+# (default, ulimit unit), snapshot-vs-canonical input, the end marker and the done marker (value, position), the stale-file
+# deletes.  The launcher procs run for real in tclsh (the /proc/meminfo read is redirected to a fixture; the "yosys" is a
+# recording stub run through the real `sh -c "ulimit -v ..."` line); the emitter itself runs in the image's yosys.
+_NEEDS_TCL = pytest.mark.skipif(not shutil.which("tclsh"), reason="needs tclsh")
+_DRIVER = """rename open ::ot_real_open
+proc open {args} {
+  if {[lindex $args 0] eq "/proc/meminfo"} { return [::ot_real_open $::env(OT_TEST_MEMINFO)] }
+  return [uplevel 1 [list ::ot_real_open {*}$args]]
+}
+if {$::env(OT_TEST_MODE) eq "gb"} {
+  source $::env(CF)/ot_lec_synth_guidance_bg.tcl
+  puts "GB=[ot_lsgbg_mem_avail_gb]"
+} else {
+  source $::env(CF)/ot_synth_canon.tcl
+}
+"""
+_STUB = """#!%s
+import json, os, subprocess, sys
+R = os.environ["RESULTS_DIR"]
+s = {"child": os.environ.get("OT_LSG_CHILD"), "argv": sys.argv[1:],
+     "ulimit": subprocess.run("ulimit -v", shell=True, capture_output=True, text=True).stdout.strip(),
+     "present_at_start": {n: os.path.exists(os.path.join(R, n)) for n in
+                          ("lec_guidance_synth.jsonl", "lec_guidance_synth.jsonl.tmp", "ot_lec_synth_guidance.done")}}
+mb = int(os.environ.get("STUB_ALLOC_MB", "0"))
+if mb:
+    try:
+        b = bytearray(mb * 1024 * 1024); s["alloc_ok"] = True
+    except MemoryError:
+        s["alloc_ok"] = False
+json.dump(s, open(os.path.join(R, "stub.json"), "w"))
+"""
+
+
+def _tcl_kit(tmp_path, meminfo_kb, env=(), rtlil=("1_1_yosys_canonicalize.rtlil",), stale=(), mode="start", alloc_mb=0):
+    """run the real ot_synth_canon.tcl (start .. empty synth .. join) in tclsh; returns (stdout, stub.json dict | None, RESULTS_DIR)"""
+    R = tmp_path / "res"; R.mkdir()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "synth.tcl").write_text("")
+    for n in rtlil:
+        (R / n).write_text("module\n")
+    for n in stale:
+        (R / n).write_text("stale\n")
+    stub = tmp_path / "yosys_stub"; stub.write_text(_STUB % sys.executable); stub.chmod(0o755)
+    (tmp_path / "meminfo").write_text("MemTotal:  999999999 kB\n" + (f"MemAvailable:   {meminfo_kb} kB\n" if meminfo_kb is not None else "MemFree: 5 kB\n"))
+    (tmp_path / "driver.tcl").write_text(_DRIVER)
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("OT_LSG", "OT_LEC", "OT_NETLIST", "STUB_"))}
+    e.update(RESULTS_DIR=str(R), SCRIPTS_DIR=str(tmp_path / "scripts"), YOSYS_EXE=str(stub), CF=str(CF), OT_NETLIST_CANON="0",
+             OT_TEST_MEMINFO=str(tmp_path / "meminfo"), OT_TEST_MODE=mode, STUB_ALLOC_MB=str(alloc_mb))
+    e.update(dict(env))
+    r = subprocess.run(["tclsh", str(tmp_path / "driver.tcl")], env=e, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+    sj = R / "stub.json"
+    return r.stdout, (json.loads(sj.read_text()) if sj.exists() else None), R
+
+
+KB_PER_GB = 1048576
+
+
+@_NEEDS_TCL
+@pytest.mark.parametrize("kb,gb", [(0, 0.0), (1048576, 1.0), (16777216, 16.0), (16777215, 16777215 / 1048576), (83886080, 80.0)])
+def test_mem_available_is_converted_from_kb_to_gb_exactly(tmp_path, kb, gb):
+    out, _, _ = _tcl_kit(tmp_path, kb, mode="gb")
+    assert float(out.split("GB=")[1].split()[0]) == pytest.approx(gb, abs=1e-9)
+
+
+@_NEEDS_TCL
+def test_mem_available_unreadable_never_blocks(tmp_path):
+    out, _, _ = _tcl_kit(tmp_path, None, mode="gb")          # no MemAvailable line (old kernel / odd /proc)
+    assert float(out.split("GB=")[1].split()[0]) == 1e9
+
+
+@_NEEDS_TCL
+@pytest.mark.parametrize("kb,started", [(16 * KB_PER_GB - 1, False), (16 * KB_PER_GB, True), (16 * KB_PER_GB + 1, True),
+                                        (0, False), (200 * KB_PER_GB, True)])
+def test_min_avail_default_is_16_gb_at_the_exact_kb_boundary(tmp_path, kb, started):
+    out, stub, R = _tcl_kit(tmp_path, kb)
+    if started:
+        assert stub is not None and "started in the background" in out and "not started" not in out
+    else:
+        assert stub is None, "emitter started below the minimum"
+        assert "not started, MemAvailable" in out and "< 16 GB" in out
+        assert not (R / "ot_lsg_input.rtlil").exists()
+    if kb == 16 * KB_PER_GB - 1:
+        assert "MemAvailable 16.0 GB" in out          # %.1f of 15.999999 GB
+
+
+@_NEEDS_TCL
+@pytest.mark.parametrize("kb,started", [(32 * KB_PER_GB - 1, False), (32 * KB_PER_GB, True)])
+def test_min_avail_env_overrides_the_default(tmp_path, kb, started):
+    out, stub, _ = _tcl_kit(tmp_path, kb, env=[("OT_LSG_MIN_AVAIL_GB", "32")])
+    assert (stub is not None) is started
+    if not started:
+        assert "< 32 GB" in out
+
+
+@_NEEDS_TCL
+def test_memory_cap_default_is_80_gb_in_the_kb_the_shell_uses(tmp_path):
+    out, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB)
+    assert stub["ulimit"] == str(80 * KB_PER_GB) == "83886080"        # `ulimit -v` counts 1024-byte blocks
+    assert "memory cap 80 GB" in out
+
+
+@_NEEDS_TCL
+def test_memory_cap_env_value_and_fraction_reach_ulimit(tmp_path):
+    out, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LSG_MAX_GB", "0.5")])
+    assert stub["ulimit"] == "524288" and "memory cap 0.5 GB" in out
+
+
+@_NEEDS_TCL
+@pytest.mark.parametrize("cap,alloc_ok", [("1", True), ("0.4", False)])
+def test_memory_cap_really_limits_in_the_ulimit_unit(tmp_path, cap, alloc_ok):
+    # 600 MB allocation: fits under a 1 GB cap, not under 0.4 GB.  Catches a cap passed in bytes (never bites) or in MB (kills
+    # even the interpreter start: no stub.json at all).
+    _, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LSG_MAX_GB", cap)], alloc_mb=600)
+    assert stub is not None and stub["alloc_ok"] is alloc_ok
+
+
+@_NEEDS_TCL
+def test_launcher_runs_the_emitter_hook_as_child_with_the_emitter_script(tmp_path):
+    _, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB)
+    assert stub["child"] == "1" and stub["argv"][:2] == ["-q", "-c"] and stub["argv"][2:] == [str(CF / "ot_lec_synth_guidance.tcl")]
+
+
+@_NEEDS_TCL
+def test_stale_outputs_are_gone_before_the_emitter_starts(tmp_path):
+    _, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB,
+                          stale=("lec_guidance_synth.jsonl", "lec_guidance_synth.jsonl.tmp", "ot_lec_synth_guidance.done"))
+    assert stub["present_at_start"] == {"lec_guidance_synth.jsonl": False, "lec_guidance_synth.jsonl.tmp": False,
+                                         "ot_lec_synth_guidance.done": False}
+
+
+@_NEEDS_TCL
+def test_inline_mode_keeps_the_jsonl_the_hook_just_wrote_but_clears_the_done_marker(tmp_path):
+    # OT_LSG_INLINE=1: the canonicalize hook already wrote the fresh lec_guidance_synth.jsonl; the launcher must not delete it
+    # (and starts nothing), but a done marker of an earlier run goes.
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LSG_INLINE", "1")],
+                            stale=("lec_guidance_synth.jsonl", "ot_lec_synth_guidance.done"))
+    assert stub is None and "started" not in out
+    assert (R / "lec_guidance_synth.jsonl").read_text() == "stale\n"
+    assert not (R / "ot_lec_synth_guidance.done").exists()
+
+
+@_NEEDS_TCL
+def test_guidance_off_removes_every_leftover_and_starts_nothing(tmp_path):
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LEC_SYNTH_GUIDANCE", "0")],
+                            stale=("lec_guidance_synth.jsonl", "lec_guidance_synth.jsonl.tmp", "ot_lec_synth_guidance.done",
+                                   "ot_lsg_input.rtlil"))
+    assert stub is None
+    assert not [p.name for p in R.iterdir() if p.name.startswith(("lec_guidance", "ot_lec_synth_guidance", "ot_lsg"))]
+
+
+@_NEEDS_TCL
+@pytest.mark.parametrize("present,started", [(("ot_lsg_input.rtlil",), True), (("1_1_yosys_canonicalize.rtlil",), True), ((), False)])
+def test_launcher_accepts_the_snapshot_or_the_canonical_rtlil_and_nothing_else(tmp_path, present, started):
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, rtlil=present)
+    assert (stub is not None) is started
+    if not started:
+        assert "not started" in out and "1_1_yosys_canonicalize.rtlil is missing" in out
+
+
+@_NEEDS_TCL
+def test_launcher_with_the_snapshot_present_does_not_need_the_canonical_file(tmp_path):
+    # the snapshot is what the emitter reads, so only IT must exist (canonical may be absent at start)
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, rtlil=("ot_lsg_input.rtlil",))
+    assert stub is not None and "is missing" not in out
+
+
+# ---- the emitter child in the image
+def _lsg_dir(tmp_path, name="w"):
+    k = tmp_path / name
+    res = k / "res"; res.mkdir(parents=True); (k / "rtl").mkdir()
+    return k, res
+
+
+RTL_B = """module lsg_t(input clk, input [3:0] d, input e, output [3:0] o1, output [3:0] o2, output k, output [1:0] v,
+             output p);
+  reg [3:0] a, b; reg c; reg [1:0] vv; reg q;
+  always @(posedge clk) begin a <= d; b <= ~d; c <= e; vv <= {e, ~e}; q <= e & d[0]; end
+  assign o1 = a; assign o2 = b; assign k = c; assign v = vv; assign p = q;
+endmodule
+"""
+
+
+def _child_env(extra=()):
+    return [("RESULTS_DIR", "/work/res"), ("DESIGN_NAME", "lsg_t"), ("OT_LSG_CHILD", "1")] + list(extra)
+
+
+def _merged(path):
+    recs = lec.load_guidance([path])
+    return {x for r in recs if r["kind"] == "merge" for x in [r["keep"]] + r["merged"]}, recs
+
+
+def _mk_il(k, name, rtl, dest):
+    (k / "rtl" / name).write_text(rtl)
+    r = _docker(k, f"yosys -q -p 'read_verilog /work/rtl/{name}; hierarchy -check -top lsg_t; proc; write_rtlil /work/res/{dest}'")
+    assert r.returncode == 0, r.stderr[-1500:]
+
+
+@needs_image
+def test_emitter_reads_the_snapshot_when_present_else_the_canonical_rtlil(tmp_path):
+    # the snapshot (RTL = a/b equal registers) and the canonical file (RTL_B: nothing foldable) describe different designs
+    k, res = _lsg_dir(tmp_path)
+    _mk_il(k, "a.v", RTL, "ot_lsg_input.rtlil")
+    _mk_il(k, "b.v", RTL_B, "1_1_yosys_canonicalize.rtlil")
+    r = _docker(k, "yosys -q -c /cf/ot_lec_synth_guidance.tcl", _child_env())
+    assert r.returncode == 0, r.stderr[-1500:]
+    merged, recs = _merged(res / lec.SYNTH_GUIDANCE_FILE)
+    assert {"reg:a[0]", "reg:b[0]"} <= merged and any(r["kind"] == "constant" and r["reg"] == "reg:c" for r in recs)   # snapshot
+    # no snapshot: the canonical RTLIL is read (different design -> different records)
+    (res / "ot_lsg_input.rtlil").unlink()
+    (res / lec.SYNTH_GUIDANCE_FILE).unlink()
+    r = _docker(k, "yosys -q -c /cf/ot_lec_synth_guidance.tcl", _child_env())
+    assert r.returncode == 0, r.stderr[-1500:]
+    merged, recs = _merged(res / lec.SYNTH_GUIDANCE_FILE)
+    assert not ({"reg:a[0]", "reg:b[0]"} & merged) and not any(r["kind"] == "constant" and r["reg"] == "reg:c" for r in recs)
+
+
+_PROBE = """import json, os, runpy, sys
+R = os.environ["RESULTS_DIR"]; out = sys.argv[2]
+s = {"done_at_start": os.path.exists(R + "/ot_lec_synth_guidance.done"), "out_at_start": os.path.exists(out)}
+try:
+    runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ot_lec_synth_guidance_real.py"), run_name="__main__")
+except SystemExit:
+    pass
+s["done_at_end"] = os.path.exists(R + "/ot_lec_synth_guidance.done"); s["out_at_end"] = os.path.exists(out)
+s["tmp_at_end"] = os.path.exists(out + ".tmp")
+json.dump(s, open(R + "/probe.json", "w"))
+"""
+
+
+def _probe_cf(tmp_path, name):
+    def edit(d):
+        shutil.copy(d / "ot_lec_synth_guidance.py", d / "ot_lec_synth_guidance_real.py")
+        (d / "ot_lec_synth_guidance.py").write_text(_PROBE)
+    return _cf_copy(tmp_path, name, edit)
+
+
+@needs_image
+def test_done_marker_is_written_once_after_the_complete_file_and_never_before_the_emitter(tmp_path):
+    k, res = _lsg_dir(tmp_path)
+    _mk_il(k, "a.v", RTL, "1_1_yosys_canonicalize.rtlil")
+    (res / "ot_lec_synth_guidance.done").write_text("stale done\n")        # an earlier run's marker
+    r = _docker(k, "yosys -q -c /cf/ot_lec_synth_guidance.tcl", _child_env(), _probe_cf(tmp_path, "cfp"))
+    assert r.returncode == 0, r.stderr[-1500:]
+    p = json.loads((res / "probe.json").read_text())
+    assert p["done_at_start"] is False, "stale done marker survived into the emitter run"
+    assert p["done_at_end"] is False, "done marker exists before the emitter finished"
+    assert p["out_at_end"] is True and p["tmp_at_end"] is False
+    done = (res / "ot_lec_synth_guidance.done").read_text()
+    assert done.startswith("OT_LEC_SYNTH_GUIDANCE: ") and "records" in done and done.count("\n") == 1 and "stale" not in done
+    lines = (res / lec.SYNTH_GUIDANCE_FILE).read_text().splitlines()
+    n = sum(1 for x in lines if not x.startswith("#"))
+    assert lines[-1] == f"# ot_lsg_end records={n}" and n > 0 and f"{n} records" in done      # the marker names the exact count
+    lec._check_synth_guidance_complete(res / lec.SYNTH_GUIDANCE_FILE)
+
+
+@needs_image
+def test_done_marker_carries_the_failure_text_and_no_file_is_left(tmp_path):
+    k, res = _lsg_dir(tmp_path)
+    _mk_il(k, "a.v", RTL, "1_1_yosys_canonicalize.rtlil")
+    (res / lec.SYNTH_GUIDANCE_FILE).write_text("half\n")
+    cf = _cf_copy(tmp_path, "cff", lambda d: (d / "ot_lec_synth_guidance.py").write_text("raise SystemExit(3)\n"))
+    r = _docker(k, "yosys -q -c /cf/ot_lec_synth_guidance.tcl", _child_env(), cf)
+    assert r.returncode == 0, r.stderr[-1500:]
+    assert (res / "ot_lec_synth_guidance.done").read_text().startswith("OT_LEC_SYNTH_GUIDANCE: no records written (")
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists() and not (res / (lec.SYNTH_GUIDANCE_FILE + ".tmp")).exists()
+    assert not (res / "ot_lec_synth_regmap.json").exists()
+
+
+@needs_image
+def test_inline_path_deletes_the_stale_file_before_the_emitter_runs(tmp_path):
+    # OT_LSG_INLINE=1: nothing else deletes it before the emitter (a tclsh/yosys killed mid-run would leave the old records
+    # looking like this run's)
+    k, res = _lsg_dir(tmp_path)
+    (k / "rtl" / "lsg_t.v").write_text(RTL)
+    (res / lec.SYNTH_GUIDANCE_FILE).write_text("stale\n")
+    (k / "c.tcl").write_text("yosys read_verilog /work/rtl/lsg_t.v\nyosys hierarchy -check -top lsg_t\nsource /cf/ot_keep_regs.tcl\n")
+    r = _docker(k, "yosys -q -c /work/c.tcl", [("RESULTS_DIR", "/work/res"), ("DESIGN_NAME", "lsg_t"), ("OT_LSG_INLINE", "1")],
+                _probe_cf(tmp_path, "cfi"))
+    assert r.returncode == 0, r.stderr[-1500:]
+    p = json.loads((res / "probe.json").read_text())
+    assert p["out_at_start"] is False, "stale records still there when the inline emitter started"
+    assert (res / lec.SYNTH_GUIDANCE_FILE).read_text().splitlines()[-1].startswith(lec.SYNTH_GUIDANCE_END)
+
+
+@needs_image
+def test_launcher_hook_writes_the_snapshot_of_the_design_as_the_hook_leaves_it(tmp_path):
+    k, res = _lsg_dir(tmp_path)
+    (k / "rtl" / "lsg_t.v").write_text(RTL)
+    (k / "c.tcl").write_text("yosys read_verilog /work/rtl/lsg_t.v\nyosys hierarchy -check -top lsg_t\nsource /cf/ot_keep_regs.tcl\n"
+                             "yosys write_rtlil /work/after.il\nyosys opt_clean -purge\nyosys write_rtlil /work/final.il\n")
+    (res / lec.SYNTH_GUIDANCE_FILE).write_text("stale\n")
+    r = _docker(k, "yosys -q -c /work/c.tcl", [("RESULTS_DIR", "/work/res"), ("DESIGN_NAME", "lsg_t")])
+    assert r.returncode == 0, r.stderr[-1500:]
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()                # launcher kit: the hook only snapshots
+    strip = lambda p: "".join(x for x in Path(p).read_text().splitlines(True) if not x.startswith("autoidx"))
+    snap = strip(res / "ot_lsg_input.rtlil")
+    assert snap == strip(k / "after.il") and snap != strip(k / "final.il")     # = hook-end design, not the later purged one
+
+
+def test_end_marker_is_the_last_line_with_the_exact_record_count(tmp_path):
+    # a fresh module: test_converter_writes_marker_and_renames_only_when_complete monkeypatches LSG.records and never restores it
+    sp = importlib.util.spec_from_file_location("ot_lsg_fresh", CF / "ot_lec_synth_guidance.py")
+    LSG = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(LSG)
+    assert LSG.END_MARK == "# ot_lsg_end records=" == lec.SYNTH_GUIDANCE_END
+    js = tmp_path / "r.json"
+    js.write_text(json.dumps(_regmap()))
+    out = tmp_path / "o.jsonl"
+    assert LSG.main([str(js), str(out), "--top", "t"]) == 0
+    lines = out.read_text().splitlines()
+    recs = [x for x in lines if not x.startswith("#")]
+    assert len(recs) == 5 and lines[:len(recs)] == recs                 # every record before the marker
+    assert lines[-1] == f"# ot_lsg_end records={len(recs)}" and len(lines) == len(recs) + 1
+    lec._check_synth_guidance_complete(out)
+    out.write_text("\n".join(lines[:-2] + [lines[-1]]) + "\n")           # one record lost, marker kept
+    with pytest.raises(lec.LecError, match="truncated or edited"):
+        lec._check_synth_guidance_complete(out)
+    out.write_text("\n".join(lines[:-1]) + "\n")                         # marker lost
+    with pytest.raises(lec.LecError, match="no end marker"):
+        lec._check_synth_guidance_complete(out)
