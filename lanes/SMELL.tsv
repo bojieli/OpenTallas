@@ -9071,3 +9071,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798147810	/srv/opentallas-scratch2/claude/SEAM-REVIEW/kvdt/95312924e432/work/tmpmlpounes	?	tmpmlpounes	check	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	SEAM-REVIEW
 1798147810	/srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/sle_fe_v1__cl1cbb7497-de23161be2b9/work/tmpljqcua6n	?	tmpljqcua6n	lb_1995_1995	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-TRUTH-POOL
 1798147810	/srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/cbn_q00__cl622f65d2-76765eae9667	?	cbn_q00__cl622f65d2-76765eae9667	run	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DRC-TRUTH-POOL
+1798148091	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15	?	ot_s81sl_leaf__t15	PLACE-GP	STA-WNS	quick setup STA WNS -4129.2 ps (< -150), TNS -2467435, 1756 endpoints below -150, T 833 ps	epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/vis_review/place-gp-1224-1315PST	S81-LEAF-SIGN
