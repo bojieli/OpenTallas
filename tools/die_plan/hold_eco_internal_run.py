@@ -241,6 +241,27 @@ def check_limits(endpoints_tsv, plan_tsv, max_worst_ps=15.0, max_ends=100, min_r
 PORT_NET_LINE = '  if {[llength [$net getBTerms]]} { puts "OT_LIMIT port net on $pin"; continue }\n'
 
 
+def welded_cmd(common, name, pid, out, rt_die_plan, image):
+    """the read-only welded-pin check container (welded_pins_odb.py on the input database, plan.tsv of the run, report in ins/welded.json)"""
+    return (common + ["--name", eco_container(name, pid) + "-weld", "-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/p:ro" % out, "-v", "%s:/o" % (out / "ins"),
+                      "-v", "%s:/t:ro" % rt_die_plan, "-e", "ODB=/in/6_final.odb", "-e", "PLAN=/p/plan.tsv", "-e", "REPORT=/o/welded.json",
+                      "-e", "TOOLDIR=/t", image, OPENROAD, "-python", "-no_init", "-exit", "/t/welded_pins_odb.py"])
+
+
+def welded_check(report_path, run_rc):
+    """(exit code, summary, report) of the welded-pin check.  A check that did not run is a refusal, never a pass (fail closed)."""
+    import welded_pins as W
+    try:
+        rep = json.loads(Path(report_path).read_text())
+        rep["welded_pins"], rep["welded"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return 3, "welded-pin check wrote no report (ins/welded.log, rc %s)" % run_rc, None
+    if run_rc:
+        return 3, "welded-pin check failed (ins/welded.log, rc %s)" % run_rc, rep
+    code, why = W.verdict(rep)
+    return code, why, rep
+
+
 def netcheck_tcl(allow_port_nets=False):
     """the pre-insert net check; allow_port_nets drops ONLY the port-net refusal (the data-net and clock-pin refusals stay)"""
     if not allow_port_nets:
@@ -989,6 +1010,24 @@ def main(argv=None):
                     link_readonly(cand, out / "in" / "6_final.spef")
                     res["spef_for_insert"] = str(cand)
                     break
+        if custom is None:
+            # WELDED-PIN guard (TOOLFIX 12-24): a capture pin whose shape touches another macro's / a die port's pin shape ends on two nets once the ECO
+            # moves it onto its hold_int net (pvd9381c1d: 35 shorts).  Read-only, before anything is inserted: a welded pin refuses the whole run.
+            wrc = run(welded_cmd(common, a.name, os.getpid(), out, rt / "tools/die_plan", a.image), out / "ins" / "welded.log")
+            wcode, wwhy, wrep = welded_check(out / "ins" / "welded.json", wrc)
+            if wrep is not None:
+                res["limits"]["welded"] = {k: wrep[k] for k in ("welded_pins", "welded_pairs", "too_close_pairs", "candidates", "seconds") if k in wrep}
+                res["limits"]["welded_pins"] = [{"inst": w["inst"], "pin": w["pin"], "touching": w["touching"]} for w in wrep["welded"]]
+                for tc in wrep["too_close"]:
+                    print("OT_WARN too close %s nm < %s nm: %s/%s %s vs %s/%s" % (tc["gap_nm"], tc["min_nm"], tc["cand_shape"]["owner"], tc["cand_shape"]["pin"],
+                          tc["cand_shape"]["layer"], tc["partner"]["owner"], tc["partner"]["pin"]))
+                for w in wrep["welded"]:
+                    for t in w["touching"]:
+                        print("OT_WELDED %s/%s %s %s <-> %s/%s %s %s" % (w["inst"], w["pin"], t["cand_shape"]["layer"], t["cand_shape"]["rect"],
+                              t["partner"]["owner"], t["partner"]["pin"], t["partner"]["layer"], t["partner"]["rect"]))
+            if wcode:
+                res["limits"]["violations"] = [wwhy]
+                return finish(wcode, "REFUSED: " + wwhy if wcode == 4 else wwhy)
         setup_frame = None
         if custom is not None and custom.name == SETUP_INSERT and a.insert_corner == "tt":
             setup_frame = native_setup_vclk(so1 / "tt" / "corner.json")
