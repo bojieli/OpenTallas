@@ -103255,3 +103255,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 65.3 h: no stage log, cpu idle 0.0 cores, job 65.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 64.6 h: no stage log, cpu idle 0.0 cores, job 64.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 65.3 h: no stage log, cpu idle 0.0 cores, job 65.3 h (hung)
+- 2026-12-24 11:52 PST DIED [SIGN-S81-1222] ot-run oth-ubuntu-3936407-1798141930 on tolerant-swine: rc=3 after 45 s, ended 11:52:48, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cl66b71008/rb.out, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cl66b71008/rb --mem 64 --threads 8 -- pytho | class=NO-PATTERN cause=ROUTE_BIND REFUSED oom 78f16043ab30 re-check needs 87 GB: the iter0 session of a 2701 MB database; the sign-of
