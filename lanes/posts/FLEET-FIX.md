@@ -4141,3 +4141,4 @@
   - 16:15Z epyc14 KW_FAIL chainb_lepwq.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/tree
   - 16:14Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_lepwq/specs lane=S81-DSDV-LIVE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/tree
   - 16:12Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1363223 exit=137 oth-ubuntu-1292919-1798128608
+- 2026-12-24 08:20 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:20Z: MemAvailable 223 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
