@@ -1,3 +1,0 @@
-remove_buffers
-report_design_area
-source /lane/ot_sram_1r1w2c_64x546_m1/pins.tcl

@@ -1,2 +1,0 @@
-# ot-delete --approved: folders COORD approved for deletion.  Only COORD adds a line, by PR merge; the tool reads this file from origin/main (git show), never a checkout.
-# kind	path	host	size_bytes	reason	date(YYYY-MM-DD, valid 7 days)	approver(COORD)	st_dev	st_ino      -- tab separated; st_dev/st_ino from `stat -c '%d %i' PATH` ON THAT HOST (lstat)

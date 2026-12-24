@@ -1,8 +1,0 @@
-# OT_FWD_RING_MIN -85.0000
-# OT_FWD_RING_INPUTS fclk_in_b_hw_ctl_hc3_i b_hw_ctl_hc3_i[*] cland_fstart_in_b_hw_ctl_hc3_i
-# OT_FWD_RING_INPUTS fclk_in_x_ctl_i x_ctl_i[*] cland_fstart_in_x_ctl_i
-# OT_FWD_RING_INPUTS fclk_in_x_fw_ctl_p2_i x_fw_ctl_p2_i[*] cland_fstart_in_x_fw_ctl_p2_i
-# OT_FWD_RING_INPUTS fclk_in_x_fw_i x_fw_i[*] cland_fstart_in_x_fw_i
-# OT_FWD_RING_INPUTS fclk_in_x_hc1_i x_hc1_i[*] cland_fstart_in_x_hc1_i
-# OT_FWD_RING_INPUTS fclk_in_x_st_a_i x_st_a_i[*] cland_fstart_in_x_st_a_i
-# OT_FWD_RING_INPUTS fclk_in_x_su_l0_ctl_i x_su_l0_ctl_i[*] cland_fstart_in_x_su_l0_ctl_i

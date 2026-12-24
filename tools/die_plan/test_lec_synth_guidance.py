@@ -229,8 +229,21 @@ endmodule
 SEQ_LIB = "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib"
 
 
+def _host_id(inside, kind):
+    """the id the docker daemon (host user namespace) sees for our id `inside`: under `unshare -r` os.getuid() is 0 but the files we
+    own on the host belong to the mapped outer id; a container run as 0:0 would create root-owned files this process cannot write"""
+    try:
+        for line in Path(f"/proc/self/{kind}_map").read_text().splitlines():
+            a, b, n = (int(x) for x in line.split())
+            if a <= inside < a + n:
+                return b + (inside - a)
+    except (OSError, ValueError):
+        pass
+    return inside
+
+
 def _docker(work, script, env=(), cf=None):
-    uid = f"{os.getuid()}:{os.getgid()}"
+    uid = f"{_host_id(os.getuid(), 'uid')}:{_host_id(os.getgid(), 'gid')}"
     cmd = ["docker", "run", "--rm", "-u", uid, "-v", f"{work}:/work", "-v", f"{cf or CF}:/cf:ro"]
     for k, v in env:
         cmd += ["-e", f"{k}={v}"]
