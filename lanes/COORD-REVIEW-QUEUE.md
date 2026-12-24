@@ -115587,3 +115587,11 @@ intel3: ok
   - 03:30Z epyc7 KW_FAIL runitem_gx311_cl92142dac.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
   - 03:25Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: compassionate_visvesvaraya exit=137 
 - 2026-12-23 19:36 PST HOST-DOWN epyc14 since 12-24 03:34 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-23 19:36 PST DIED [PR-REVIEW] ot-run oth-ubuntu-2354152-1798083370 on tolerant-swine: rc=143 after 53 s, ended 19:36:59, log /srv/opentallas-scratch2/claude/PR-REVIEW/r997g/otA.out, cmd: --mem 16 --threads 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PR-REVIEW/r997g -- bash /tmp/sweepA.sh | class=CANCEL cause=Terminated for x in 0 1 2 3 4 5 6 7 8 63 64 100 167 168 169 170 255 256 257 340 341 342 343 344 345 346 347 34
+- 2026-12-23 19:36 PST DIED [PR-REVIEW] ot-run oth-ubuntu-2355438-1798083371 on tolerant-swine: rc=143 after 53 s, ended 19:36:59, log /srv/opentallas-scratch2/claude/PR-REVIEW/r997g/otB.out, cmd: --mem 8 --threads 6 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PR-REVIEW/r997g -- bash /tmp/sweepB.sh | class=CANCEL cause=Terminated seq 0 511 | xargs -P 6 -I{} bash /tmp/g4.sh 2 {} >> sweepB.out 2>&1
+- 2026-12-23 19:37 PST FLEET-FIX 30-min disk line 03:36:58Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
