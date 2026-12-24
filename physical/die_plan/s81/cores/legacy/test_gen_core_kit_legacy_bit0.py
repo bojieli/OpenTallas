@@ -39,14 +39,32 @@ def test_scalar_or_multibit_root_stays_whole():
     assert G.bit0_clock_sdc(t, NAMES, []) == t                                 # no clock root named
 
 
+def test_kit_writer_spells_the_one_bit_root(tmp_path):
+    # the call-site function main() uses: no ref_tile needed
+    G.write_constraint_sdc(tmp_path, _sdc(), NAMES, ["ck"])
+    t = (tmp_path / "constraint.sdc").read_text()
+    assert "[get_ports {ck[0]}]" in t and "{ck}" not in t
+    G.write_constraint_sdc(tmp_path, _sdc(), ["ck", "d[0]"], ["ck"])                # scalar root: whole
+    assert "[get_ports {ck}]" in (tmp_path / "constraint.sdc").read_text()
+
+
+def test_main_hands_names_and_roots_to_the_kit_writer():
+    import inspect
+    src = inspect.getsource(G)
+    assert "        + source_sync_sdc(sync_inputs, mr), names, clks)" in src       # the one call site, plan pin names + clock roots
+
+
 def test_generator_writes_the_bit0_clock_for_a_real_plan_unit(tmp_path):
     ref = ROOT / "physical" / "ref_tile" / "s81net_rstg" / "spec.json"
-    if not ref.is_file():
+    if not ref.is_file():                                                           # the ONLY skip: the input is absent
         pytest.skip(f"input missing: {ref.relative_to(ROOT)} (repository without physical/ref_tile)")
     r = subprocess.run([sys.executable, str(HERE / "gen_core_kit_legacy.py"), "--module", "dsfd_rstg", "--out", str(tmp_path),
                         "--suffix", "t", "--trial"], capture_output=True, text=True, env=dict(os.environ, OT_AUTO_EXPORT="0"))
     f = tmp_path / "dsfd_rstg_t" / "constraint.sdc"
-    if not f.is_file():
-        pytest.skip(f"generator did not reach the SDC in this tree: {r.stderr[-300:]}")
-    lines = [l for l in f.read_text().splitlines() if l.startswith("create_clock -name clk ")]
-    assert lines and "[get_ports {ck[0]}]" in lines[0], lines
+    assert f.is_file(), f"generator rc={r.returncode} wrote no SDC; stderr tail:\n{r.stderr[-1500:]}\nlisting: {sorted(p.name for p in tmp_path.iterdir())}"
+    text = f.read_text()
+    assert "create_clock -name clk -period 833.0000 [get_ports {ck[0]}]\n" in text
+    # exactly the clock root changed: no other get_ports token carries a bare [0] (data / reset ports stay as generated)
+    others = [l for l in text.splitlines() if "[0]}" in l and not l.startswith("create_clock -name clk ")]
+    assert not [l for l in others if "{ck[0]}" in l or "{rs[0]}" in l], others
+    assert sorted(l for l in text.replace("{ck[0]}", "{ck}").splitlines() if "[0]}" in l) == sorted(others)
