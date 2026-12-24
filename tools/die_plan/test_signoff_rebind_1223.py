@@ -186,3 +186,52 @@ def test_spef_refuses_and_image_library_needs_the_same_image(w, capsys, tmp_path
     w.rec["orfs_image"] = dict(id="img123")
     w.rec["library_files"]["tt"][0]["sha256"] = None            # an image library without a sha is as missing as a host one
     assert w.run("n4") == 4
+
+
+# ---- PR-REVIEW follow-up on #993: each guard pinned by its own test (a mutant of each was green) ---------------------------------------------------
+def test_a_library_that_cannot_be_found_refuses(w, capsys):
+    w.lib.unlink()                                               # a host path (not the image's) that is gone: "cannot be hashed now"
+    assert refused(w, capsys) and not w.calls
+
+
+def test_a_missing_sha_together_with_an_unhashable_file_refuses(w, capsys):
+    del w.rec["inputs"]["odb_sha256"]
+    (w.base / "6_final.odb").unlink()                            # sha missing in the record AND the file cannot be hashed: None == None must not pass
+    assert refused(w, capsys)
+    w.rec["inputs"]["odb_sha256"] = sha(b"ODB-A")
+    (w.base / "6_final.odb").write_bytes(b"ODB-A")
+    w.rec["sdc_file"] = {}
+    (w.kit / "constraint.sdc").unlink()
+    assert refused(w, capsys)
+
+
+def test_both_image_ids_missing_refuses(w, capsys, monkeypatch):
+    w.rec["library_files"]["tt"] = [dict(path="/OpenROAD-flow-scripts/flow/platforms/asap7/lib/x.lib.gz", sha256="ab")]
+    w.rec["orfs_image"] = {}
+    monkeypatch.setattr(SO, "image_record", lambda image, docker=None: {})          # the image of this run has no id either: None == None is not a proof
+    assert refused(w, capsys)
+
+
+def test_a_record_with_no_corners_refuses(w, capsys):
+    w.rec["corners"] = {}
+    assert refused(w, capsys)
+
+
+def test_a_receipt_without_a_drc_count_refuses(w, capsys):
+    w.binding = dict(w.binding, drc=None)                       # a verified receipt that says nothing about DRC is not DRC 0
+    assert refused(w, capsys)
+
+
+def test_the_two_out_guards_each_refuse_alone(w):
+    old = w.write_old()
+    renamed = old.with_name("rec.json")
+    old.rename(renamed)                                         # the record is not named signoff.json: only "out is the record's own directory" can refuse
+    ns = lambda out: argparse.Namespace(record=str(renamed), base=str(w.base), kit=str(w.kit), sdc=None, out=str(out), insertion_target=None, image="i", docker="d")
+    with pytest.raises(SystemExit):
+        SO.cmd_rebind(ns(renamed.parent))
+    other = w.tmp / "other"
+    other.mkdir()
+    (other / "signoff.json").write_text("{}")                   # another directory that already holds a record: only the exists() guard can refuse
+    with pytest.raises(SystemExit):
+        SO.cmd_rebind(ns(other))
+    assert not [c for c in w.calls if c != "export"]            # nothing was bound or evaluated
