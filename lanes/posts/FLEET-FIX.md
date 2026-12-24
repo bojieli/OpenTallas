@@ -3469,3 +3469,4 @@
   - 08:56Z intel3 marker FAIL_POSTCTS.run1 private/QC-REBUILD-3/armW3/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
   - 09:06Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1849354-296 exit=137 oth-ubuntu-1608560-1798102413
 - 2026-12-24 01:19 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:19Z: MemAvailable 403 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 01:29 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 09:29Z epyc9 scratch2 free 25.8 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
