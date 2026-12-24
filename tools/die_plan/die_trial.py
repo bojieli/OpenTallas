@@ -1021,12 +1021,16 @@ def _clock_port_lines_base(P, root_xy, tap_ports):
                             WRITTEN_PORTS.append((tp, "M8", sxy[0], sxy[1], *stub_box(*sxy)))
                             continue
                         TAP_M9_UNFIXED.append((tp, "stage anchor: " + ("; ".join(sorted(why)) or "no M9 track and no M8 stub overlaps the anchor pin")))
-            if TAP_M9_PORT_FIX and tp in extra and extra[tp][0] in P.parts and TAP_TERMINAL_LEF is not None:   # a START-stage tap (--extra-taps) is no plan part: untouched
+            if TAP_M9_PORT_FIX and tp in extra and extra[tp][0] in P.parts:
+                if TAP_TERMINAL_LEF is None:
+                    raise ValueError("--tap-m9-port-fix needs the terminal LEF (--tap-stub-on-terminal)")   # a START-stage tap (--extra-taps) is no plan part: untouched
                 part, pin = extra[tp]
                 lef = TAP_TERMINAL_LEF(part)
                 rects = pin_die_rects(P, part, pin, lef) if lef else []
+                if not rects:      # --tap-m9-port-fix is asked for: a tap whose pin cannot be looked up is no silent pass
+                    raise ValueError(f"--tap-m9-port-fix: {tp}: no M7/M8 pin rectangle of {part}.{pin} (terminal LEF {lef or 'missing'})")
                 taken = [w[4:8] for w in WRITTEN_PORTS if w[1] == "M9"]
-                if rects and not m9_overlaps(m9_port_box(x, y), rects):
+                if not m9_overlaps(m9_port_box(x, y), rects):
                     nxy = m9_port_on_pin(rects, x, y, taken) if TAP_M9_TRY_TRACK else None
                     if nxy is not None:
                         TAP_M9_FIXED.append((tp, "M9", (x, y), nxy))
@@ -9757,6 +9761,10 @@ def main(argv=None):
         ap.error(f"--tap-pin-pg-gap-um must lie in [0.04 (M8 spacing), {TAP_PIN_PG_GAP_UM:g} (clock footprint)]")
     if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
         ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
+    if a.cmd == "kit" and getattr(a, "tap_m9_port_fix", False) and not (a.tap_stub_on_terminal and a.snap_tap_pins):
+        ap.error("--tap-m9-port-fix needs --tap-stub-on-terminal (the terminal LEF of every part) and --snap-tap-pins: without them it would change nothing and say nothing")
+    if a.cmd == "kit" and getattr(a, "tap_stage_pin_fix", False) and os.environ.get("OT_START_GL"):
+        ap.error("--tap-stage-pin-fix judges stage taps on an ASSUMED stand-in anchor pin (0.4 x 0.27 um); OT_START_GL names real START cells whose pins differ: refused")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
         ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):

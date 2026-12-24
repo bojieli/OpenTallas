@@ -93,3 +93,75 @@ def test_strict_overlap_for_m9_ports_only_when_asked():
 def test_the_check_is_strict_only_with_the_flag():
     s = SRC.read_text()
     assert 'm9 = TAP_M9_PORT_FIX and w[1] == "M9"' in s and 'globals()["TAP_M9_PORT_FIX"] = True' in s and "TAP_M9_PORT_FIX = False" in s
+
+
+# ---- geometry values (PR-REVIEW-4 on #1140: 23 mutants of the new coordinate code were green) ------------------------------------------------------------------
+def approx(a, b, e=1e-9):
+    return all(abs(x - y) <= e for x, y in zip(a, b)) and len(a) == len(b)
+
+
+def test_the_m9_port_box_is_exactly_0_04_by_0_32_around_the_point():
+    ns = ns_for(True, PIN)
+    assert approx(ns["m9_port_box"](10.0, 20.0), (9.98, 19.84, 10.02, 20.16))
+    assert (ns["M9_PORT_W_UM"], ns["M9_PORT_L_UM"], ns["M9_PORT_GAP_UM"]) == (0.04, 0.32, 0.04)
+
+
+def test_an_edge_touch_is_a_miss_and_one_nanometre_of_overlap_is_a_hit_on_all_four_sides():
+    ns = ns_for(True, PIN)
+    box = ns["m9_port_box"](10.0, 20.0)                      # 9.98 .. 10.02 x 19.84 .. 20.16
+    ov = ns["m9_overlaps"]
+    assert not ov(box, [(10.02, 19.0, 10.5, 21.0)]) and ov(box, [(10.019, 19.0, 10.5, 21.0)])        # right edge
+    assert not ov(box, [(9.0, 19.0, 9.98, 21.0)]) and ov(box, [(9.0, 19.0, 9.981, 21.0)])            # left edge
+    assert not ov(box, [(9.0, 20.16, 11.0, 21.0)]) and ov(box, [(9.0, 20.159, 11.0, 21.0)])          # top edge
+    assert not ov(box, [(9.0, 19.0, 11.0, 19.84)]) and ov(box, [(9.0, 19.0, 11.0, 19.841)])          # bottom edge
+
+
+def test_two_m9_ports_need_0_04_between_them_in_x_and_in_y():
+    ns = ns_for(True, PIN)
+    box = ns["m9_port_box"](10.0, 20.0)
+    ok = ns["m9_port_ok"]
+    for dx, want in ((0.039, False), (0.04, True), (0.041, True)):         # taken box starts dx right of the box edge 10.02
+        assert ok(box, [(10.02 + dx, 19.84, 10.06 + dx, 20.16)]) is want, dx
+    for dy, want in ((0.039, False), (0.04, True), (0.041, True)):
+        assert ok(box, [(9.98, 20.16 + dy, 10.02, 20.48 + dy)]) is want, dy
+    assert ok(box, [(9.0, 19.84, 9.9, 20.16)]) and not ok(box, [(9.99, 19.9, 10.0, 20.0)])      # far away / inside
+
+
+def test_the_track_search_takes_the_cheapest_track_and_stops_at_three_tracks():
+    ns = ns_for(True, PIN)
+    f = ns["m9_port_on_pin"]
+    x, y = f([(10.20, 19.5, 10.60, 20.5)], 10.04, 20.0, [])
+    assert abs(x - 10.20) < 1e-9 and abs(y - 20.0) < 0.1               # k = 2 (10.12 misses, 10.28 would also hit but costs more)
+    assert f([(10.28, 19.5, 10.60, 20.5)], 10.04, 20.0, []) is not None   # k = 3 is the last track searched
+    assert f([(10.30, 19.5, 10.60, 20.5)], 10.04, 20.0, []) is None      # k = 4 would be needed
+    assert f([(10.20, 19.5, 10.60, 20.5)], 10.04, 20.0, [(10.18, 19.0, 10.22, 21.0)]) is not None   # taken at k = 2: the next legal track
+    assert abs(f([(10.20, 19.5, 10.60, 20.5)], 10.04, 20.0, [(10.18, 19.0, 10.22, 21.0)])[0] - 10.20) > 0.04
+
+
+def test_the_m9_fix_refuses_without_the_terminal_lef_or_a_pin_rectangle():
+    import pytest
+    ns = ns_for(True, PIN)
+    ns["TAP_TERMINAL_LEF"] = None
+    with pytest.raises(ValueError, match="needs the terminal LEF"):
+        lines(ns)
+    ns = ns_for(True, [])
+    with pytest.raises(ValueError, match="no M7/M8 pin rectangle"):
+        lines(ns)
+    ns = ns_for(False, [])
+    ns["TAP_TERMINAL_LEF"] = None
+    assert any("-layer M9" in l for l in lines(ns))                      # flag off: nothing asked, nothing refused
+
+
+def test_the_cli_refuses_the_m9_fix_without_the_terminal_lef_and_the_stage_fix_with_real_start_cells():
+    s = SRC.read_text()
+    assert '--tap-m9-port-fix needs --tap-stub-on-terminal' in s and 'OT_START_GL names real START cells' in s
+    assert 'os.environ.get("OT_START_GL")' in s and 'getattr(a, "tap_stage_pin_fix", False) and os.environ.get("OT_START_GL")' in s
+
+
+def test_the_one_nanometre_tolerance_of_the_overlap_and_the_spacing_tests():
+    ns = ns_for(True, PIN)
+    box = ns["m9_port_box"](10.0, 20.0)
+    assert not ns["m9_overlaps"](box, [(10.02 - 5e-10, 19.0, 10.5, 21.0)])        # an overlap below 1 nm is a miss (rounding of the written 3 decimals)
+    assert ns["m9_overlaps"](box, [(10.02 - 2e-9, 19.0, 10.5, 21.0)])
+    assert ns["m9_port_ok"](box, [(10.06 - 5e-10, 19.84, 10.1, 20.16)])           # a spacing short by less than 1 nm is still the 0.04 rule
+    assert not ns["m9_port_ok"](box, [(10.06 - 2e-9, 19.84, 10.1, 20.16)])

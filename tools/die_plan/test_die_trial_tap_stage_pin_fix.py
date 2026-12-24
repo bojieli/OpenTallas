@@ -97,3 +97,15 @@ def test_the_check_judges_stage_taps_on_the_anchor_only_with_the_flag():
 def test_wiring():
     s = SRC.read_text()
     assert 'globals()["TAP_STAGE_PIN_FIX"] = True' in s and "TAP_STAGE_PIN_FIX = False" in s
+
+
+def test_the_anchor_pin_is_0_4_by_0_21_around_the_tap_point_and_the_nearest_y_wins():
+    ns = ns_for(True)
+    r = ns["stage_anchor_rect"](10.0, 20.0)
+    assert all(abs(a - b) < 1e-9 for a, b in zip(r, (9.8, 19.895, 10.2, 20.105)))
+    pr = ns["stage_anchor_rect"](10.0, 20.10)
+    assert abs(ns["stage_tap_on_pin"](pr, 10.0, 20.10, []) - 20.10) < 1e-9                       # the unsnapped pin y is the cheapest
+    blocked = [ns["m9_port_box"](10.0, 20.45)]
+    yy = ns["stage_tap_on_pin"](pr, 10.0, 20.10, blocked)
+    assert yy is not None and abs(yy - 20.10) > 1e-9 and abs(yy - 20.10) <= 0.2 and ns["m9_port_ok"](ns["m9_port_box"](10.0, yy), blocked)
+    assert ns["stage_tap_on_pin"](pr, 10.0, 20.10, [ns["m9_port_box"](10.0, 20.10)]) is None      # a pin only 0.21 tall: no y keeps 0.04 from a port on it
