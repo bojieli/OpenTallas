@@ -4347,3 +4347,13 @@
   - 18:13Z epyc14 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-3823810 exit=137 oth-ubuntu-3823530-1798117265
 - 2026-12-24 10:21 PST FLEET-FIX [FLEET-FIX -> COORD] 18:20Z epyc9 scratch2 free 547.4 GB (+21.4 GB/h since watch start); epyc8 scratch2 free 441 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 10:31 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-24 10:34 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 18:34Z (read-only watch; owner lane in column; no restart by me):
+  - 18:22Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-3445274 exit=137 oth-ubuntu-3443319-1798134945
+  - 18:24Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-14abdedb  lane=QC-* | (no error line in journal)
+  - 18:18Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t6-4090523 exit=137 oth-ubuntu-4089601-1798111539
+  - 18:21Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: goofy_jemison exit=137 
+  - 18:27Z epyc10 KW_FAIL runitem.log S81-DSDV-LIVE/b6L_epyc10/kitb_t7z/specs lane=S81-DSDV-LIVE | KW_STAGE gen_lint_mark 2026-12-24 18:24 UTC :: ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none e
+  - 18:27Z epyc10 KW_FAIL runitem.log S81-DSDV-LIVE/b6L_epyc10/kitb_lepz/specs lane=S81-DSDV-LIVE | KW_STAGE gen_lint_mark 2026-12-24 18:24 UTC :: ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none e
+  - 18:22Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-4023814 exit=137 oth-ubuntu-4022546-1798136045
+  - 18:24Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3840993-0-check exit=137 
+  - 18:25Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r2__t1__cl774acf45__pv11b6518d-3417007-ins exit=137 oth-ubuntu-3416215-1798136613
