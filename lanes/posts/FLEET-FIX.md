@@ -3104,3 +3104,4 @@
   - 06:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-d58a409b  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 06:42Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2469046-32209 exit=137 oth-ubuntu-2468067-1798094356
 - 2026-12-23 22:58 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:58Z: MemAvailable 239 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 22:58 PST FLEET-FIX to COORD: epyc13 admits again: admit_gb 263 (MemAvailable 437 GB), canary: ok; full avg10=42.51 avg60=44.54 avg300=41.05 total=99798326954
