@@ -8,6 +8,20 @@ import pytest
 
 import gen_phys
 
+# OWNKILL 12-24: the script text under test contains the kill-on-FAIL watcher; its tests run ONLY inside a private pid namespace and their own session
+# (never against the processes of the host), else they are skipped.
+NS = ["unshare", "-rpf", "--mount-proc", "--kill-child", "env", "--default-signal=TERM"]
+
+
+def ns_ok():
+    try:
+        return subprocess.run(NS + ["true"], capture_output=True, timeout=20).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+NS_OK = ns_ok()
+
 RK = gen_phys.RUN_KIT.splitlines(keepends=True)
 
 
@@ -17,7 +31,7 @@ def pick(*tokens):
     return "".join(got)
 
 
-DEF = pick("lintjoin() {", "RLP=; rm -f")
+DEF = pick("ownkill() {", "lintjoin() {", "RLP=; rm -f")
 IFJ = pick('\\"\\$OT_LINT_JOIN\\" = grt', "elif [ \\$rc = 0 ]; then python3 -I /work/rtl_lint.py ")
 PRE = pick("then lintjoin; rc=\\$?; fi; \\")
 TAPJ = pick("LINT-JOIN before the CTS step")
@@ -39,7 +53,9 @@ def run(tmp_path, lint, flow, mode="grt", goal="grt", rc0=0, timeout=60):
     cmd = ('bash -c "rc=%d; OT_LINT_JOIN=%s; ' % (rc0, mode) + body + flow + tapj + CTS_STEP + pre
            + r'if [ \$rc = 0 ] && [ \"\$RLP\" = \"\" -o -n \"\$RLP\" ]; then echo reached_grt_gate > ./grt_gate; fi; ' + fin + r'exit \$rc"')
     t0 = time.time()
-    r = subprocess.run(["bash", "-c", cmd], cwd=tmp_path, capture_output=True, text=True, timeout=timeout,
+    if not NS_OK:
+        pytest.skip("no private pid namespace (unshare -rpf --mount-proc): the kill-on-FAIL watcher is never run on the host")
+    r = subprocess.run(NS + ["bash", "-c", cmd], cwd=tmp_path, capture_output=True, text=True, timeout=timeout, start_new_session=True,
                        env={**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"})
     return r, time.time() - t0
 
