@@ -765,6 +765,42 @@ def test_a_moved_grid_with_no_marker_at_all_dismisses_nothing():
     assert T.load_box_judge([(G1, [m]), (G2, [fill(2)]), (G3, [])])[0][k][0] == "UNDECIDED"
 
 
+@pytest.mark.parametrize("layer", ["M%d" % i for i in range(1, 10)])
+def test_every_control_layer_m1_to_m9_is_dismissed(layer):
+    m = lbm("Lef58EolKeepOut", layer, ON_LINE)
+    assert T.load_box_judge([(G1, [m]), (G2, [fill(2)]), (G3, [fill(3)])])[0][("Lef58EolKeepOut", layer, tuple(ON_LINE))][0] == "ARTEFACT"
+
+
+@pytest.mark.parametrize("name,box,want", [
+    ("left 1 nm", [2002, 1200, 2002, 1218], "UNDECIDED"), ("right 1 nm", [2004, 1200, 2004, 1218], "UNDECIDED"),
+    ("down 1 nm", [2003, 1199, 2003, 1217], "UNDECIDED"), ("up 1 nm", [2003, 1201, 2003, 1219], "UNDECIDED"),
+    ("right 100", [2103, 1200, 2103, 1218], "UNDECIDED"), ("right 101", [2104, 1200, 2104, 1218], "ARTEFACT"),
+    ("left 100", [1903, 1200, 1903, 1218], "UNDECIDED"), ("left 101", [1902, 1200, 1902, 1218], "ARTEFACT"),
+    ("up 100", [2003, 1318, 2003, 1336], "UNDECIDED"), ("up 101", [2003, 1319, 2003, 1337], "ARTEFACT"),
+    ("down 100", [2003, 1082, 2003, 1100], "UNDECIDED"), ("down 101", [2003, 1081, 2003, 1099], "ARTEFACT"),
+    ("x overlap, y gap 150", [2003, 1368, 2003, 1386], "ARTEFACT"), ("y overlap, x gap 150", [2153, 1200, 2153, 1218], "ARTEFACT")])
+@pytest.mark.parametrize("grid", [2, 3])
+def test_shifted_copy_in_every_direction_and_the_100_nm_edge(name, box, want, grid):
+    m = lbm("Lef58EolKeepOut", "M2", ON_LINE)
+    k = ("Lef58EolKeepOut", "M2", tuple(ON_LINE))
+    c = lbm("Lef58EolKeepOut", "M2", box)
+    g2, g3 = ([c], []) if grid == 2 else ([], [c])
+    assert T.load_box_judge([(G1, [m]), (G2, g2 + [fill(2)]), (G3, g3 + [fill(3)])])[0][k][0] == want, name
+
+
+def test_receipt_image_id_is_the_docker_inspect_answer_or_none(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}, LB_GEO, []))
+    monkeypatch.setattr(T.subprocess, "check_output", lambda cmd, **kw: "sha256:feedbeef\n")
+    assert T.run(odb)["load_box"]["image_id"] == "sha256:feedbeef"
+    def boom(cmd, **kw):
+        raise OSError("no docker")
+    monkeypatch.setattr(T.subprocess, "check_output", boom)
+    assert T.run(odb)["load_box"]["image_id"] is None
+
+
 @pytest.mark.parametrize("layer,want", [("M1", "ARTEFACT"), ("M9", "ARTEFACT"), ("M10", "UNDECIDED"), ("M11", "UNDECIDED"), ("M13", "UNDECIDED"), ("V4", "UNDECIDED"), ("Pad", "UNDECIDED")])
 def test_only_layers_with_planted_controls_are_dismissed(layer, want):
     m = lbm("Lef58EolKeepOut", layer, ON_LINE)
