@@ -2218,3 +2218,14 @@
   - 00:08Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | }
   - 00:08Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
   - 00:16Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3944176-505 exit=137 oth-ubuntu-3941355-1798064766
+- 2026-12-23 16:23 PST FLEET-FIX HOST TABLE 00:23Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 360 GB | 0 | 225 GB free | new folders ok |
+  | epyc7 | 154 GB | 0 | 180 GB free | new folders ok |
+  | epyc8 | 211 GB | 0 | 198 GB free | new folders ok |
+  | epyc9 | 109 GB | 0 | 241 GB free | new folders ok |
+  | epyc10 | 5 GB | 9 (576 GB, oldest 7.6 h) | 551 GB free | new folders ok |
+  | epyc13 | 680 GB | 0 | 57 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 89 GB | 5 (482 GB, oldest 0.1 h) | 548 GB free | new folders ok |
+  | intel3 | 619 GB | 0 | 147 GB free | new folders ok |
