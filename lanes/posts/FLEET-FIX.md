@@ -3296,3 +3296,13 @@
 - 2026-12-24 00:06 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 0 GB free (step 2 GB: at 0 every lane stops) at 2026-12-24T08:05:01Z. Grew most since the last run: /home/ubuntu/.codex +52119MB; /home/ubuntu/s81colst2 +49685MB; /home/ubuntu/signed-export-1114 +32329MB; /home/ubuntu/PR-REVIEW-3-work +10046MB; /tmp/pytest-of-ubuntu +2089MB; /home/ubuntu/kvhgv3-clone-scripts +6808MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=112732MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7857MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
 - 2026-12-24 00:06 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 08:06Z epyc9 scratch2 free 32.9 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
 - 2026-12-24 00:06 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 08:06Z
+- 2026-12-24 00:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:07Z (read-only watch; owner lane in column; no restart by me):
+  - 07:50Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t3-40f8e737  lane=M11-SVC-HI | (no error line in journal)
+  - 07:54Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-ae483ae6  lane=QC-* | (no error line in journal)
+  - 07:55Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-c368f5c8  lane=QC-* | (no error line in journal)
+  - 08:01Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2614612-0-digest exit=137 oth-ubuntu-2523758-1798096505
+  - 07:59Z epyc14 runitem runitem-dsdv_slice_iq_C__t1-e42380d1  lane=S81-* | (no error line in journal)
+  - 07:59Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_iqmh/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_iq_C__t1 has no placement_guides; no spec w
+  - 08:00Z epyc14 KW_FAIL chainb_iqmh.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_iq_C__t1 has no placement_guides; no spec w
+  - 07:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: vigorous_sutherland exit=137 
+- 2026-12-24 00:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:07Z: MemAvailable 246 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).

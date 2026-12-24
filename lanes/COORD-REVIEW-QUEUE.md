@@ -118053,3 +118053,13 @@ intel3: ok
 - 2026-12-24 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-24 00:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-24 00:07 PST FLEET-FIX local machine / free 53 GB, back above 40 GB
+- 2026-12-24 00:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:07Z (read-only watch; owner lane in column; no restart by me):
+  - 07:50Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t3-40f8e737  lane=M11-SVC-HI | (no error line in journal)
+  - 07:54Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-ae483ae6  lane=QC-* | (no error line in journal)
+  - 07:55Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-c368f5c8  lane=QC-* | (no error line in journal)
+  - 08:01Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2614612-0-digest exit=137 oth-ubuntu-2523758-1798096505
+  - 07:59Z epyc14 runitem runitem-dsdv_slice_iq_C__t1-e42380d1  lane=S81-* | (no error line in journal)
+  - 07:59Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_iqmh/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_iq_C__t1 has no placement_guides; no spec w
+  - 08:00Z epyc14 KW_FAIL chainb_iqmh.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_iq_C__t1 has no placement_guides; no spec w
+  - 07:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: vigorous_sutherland exit=137 
+- 2026-12-24 00:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:07Z: MemAvailable 246 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
