@@ -1,0 +1,1 @@
+- 2026-12-24 01:28 PST DONE [QC-FIXSOLVE] ot-run oth-ubuntu-1918219-1798103501 on civil-redfish: rc=0 after 1005 s, ended 09:28:23, log /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/logs_cap0.log, cmd: --plan-job bind --mem 150 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bind_s5/repo -- env
