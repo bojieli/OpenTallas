@@ -1383,3 +1383,26 @@ def test_cascade_minus_direction_does_not_push_a_wide_neighbour_that_lies_ahead_
     newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
     mv, short = S._cascade(newr, 1, 0, -1, (110.0, 0.0, 150.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
     assert mv is not None and 1 in mv and 0 not in mv
+
+
+def _following_rect(newr, n_hits):
+    """a rect that sits on macro 0 wherever it is for the first n_hits rounds, then none: the pass needs exactly n_hits + 1 rounds"""
+    calls = {"n": 0}
+
+    def fn(rs):
+        calls["n"] += 1
+        if calls["n"] > n_hits:
+            return []
+        x0, y0, x1, y1 = rs[0]
+        return [(x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0)]
+    return fn
+
+
+def test_keep_clear_rounds_is_the_termination_limit_and_default_300():
+    base = [(400.0, 400.0, 420.0, 420.0)]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32, rounds=2)
+    assert errs and "no fixed point after 2 rounds" in errs[0]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32)         # 101 rounds: between 61 and 300
+    assert not errs
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 400), 10000.0, 10000.0, 10.0, 4.32)
+    assert errs and "no fixed point after 300 rounds" in errs[0]
