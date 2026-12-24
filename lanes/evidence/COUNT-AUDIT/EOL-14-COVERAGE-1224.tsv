@@ -1,0 +1,15 @@
+unit	sha12	eol_rows(M4-M7 real)	covered_by_EDGE-WAIVER_verdict_row	uncovered	all_covered	note
+ot_s81hd_lep_pair	44c8f27e422f	4	4		yes	
+cbf_q01	ba8a826d1a4d	5	5		yes	
+cbf_q11	f7e6717e7a4a	1	1		yes	
+cbn_q00__cld7bf7197	a3f3e72c8116	6	6		yes	
+cbn_q01__cld9ff4c40	cebe1f666110	3	3		yes	
+cbn_q01__cldd6ea846	666e79b70ea7	12	12		yes	
+cbx_q10__cl89936551_h	e30c31447553	1	1		yes	
+sle_st_a_v1__cl67389ecd	19e249e2b0a9	9	9		yes	
+sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287	8	8		yes	
+sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	9	9		yes	
+sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e71	3	3		yes	
+sle_stm_v1__cl27746664	aed3309975c8	7	7		yes	
+sle_stm_v2__cl55be2264	5b4f03799372	6	6		yes	
+sle_su_l1__clc6d66f5b	290b70f4259f	16	16		yes	 rows list partial (real_first)
