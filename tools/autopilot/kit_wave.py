@@ -217,7 +217,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 # or FAIL_PREBUILD before route.  Class default ON; a die opts out with "relay_bay_re": "".
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
-            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 48, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
+            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 110, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
             "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
@@ -1445,6 +1445,8 @@ def place_mem_gb(cfg, die, item):
     for pat, gb in (opt(cfg, die, "place_mem_gb_by_item") or {}).items():
         if fnmatch.fnmatchcase(str(item), pat):
             return int(gb * x)
+    # FLEET-FIX 12-24: the built-in default was 48 GB while the measured PLACE class peak is 151 GB (n=2630); the cgroup kills
+    # a placement at its request.  110 GB is the coordinator's no-measurement value; set place_mem_gb_by_item for small units.
     return int(opt(cfg, die, "place_mem_gb") * x)
 
 
