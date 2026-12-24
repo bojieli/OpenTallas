@@ -102048,3 +102048,4 @@ intel3: ok
   Measured peaks (cgroup memory.peak): small hard cores 0.3-0.5 GB, t46 (553 MB odb) 8.5 GB — the 67 GB class estimate is far too high for small dbs.
 - OPS-LANE 08:51 PST trend: intel3 scratch2 121393 MB.
 - 2026-12-24 08:52 PST DIED [M11-SVC-HI] ot-run otrun-loved-redfish-1400469 on loved-redfish: rc=78 after 4 s, ended 16:51:58, log /srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11bind/bindG_trial_rst1_t5/bind.log, cmd: --mem 64 --threads 4 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11bind/bindG_trial_rst1_t5 -- sg ubunt | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11bind/bindG_trial_rst1_t5 exists on none 
+- OPS-LANE 08:52 PST trend: epyc10 scratch2 500723 MB (floor 50 GB), epyc14 scratch2 446760 MB (floor 150 GB).
