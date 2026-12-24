@@ -8431,3 +8431,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 17:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12661 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
 - 2026-12-23 18:00 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 18:05 PST HOST-REPORT 2026-12-23 18:05 | tolera L18.89/112 units0 free208G | loved- L126.05/96 units21 free187G | outgoi L29.18/96 units15 free176G | renewe L44.05/96 units33 free218G | civil- L76.92/96 units21 free616G | mighty L12.63/96 units7 free34G | exact- L84.27/96 units22 free486G | helped L17.19/112 units8 free140G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-23 18:05 PST FLEET HOSTS TABLE 2026-12-23 18:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 369 / 1007 | 186 | 123.59 / 96 | ? / ? | -
+  epyc8 | 559 / 1007 | 175 | 28.12 / 96 | ? / ? | -
+  epyc9 | 436 / 1007 | 216 | 41.06 / 96 | ? / ? | -
+  epyc10 | 263 / 1007 | 615 | 79.23 / 96 | ? / ? | -
+  epyc13 | 857 / 1007 | 33 | 11.54 / 96 | ? / ? | -
+  epyc14 | 439 / 1007 | 484 | 81.73 / 96 | ? / ? | -
+  intel3 | 838 / 1007 | 138 | 17.23 / 112 | ? / ? | -
+  intel2 | 678 / 1007 | 207 | 19.58 / 112 | ? / ? | -
