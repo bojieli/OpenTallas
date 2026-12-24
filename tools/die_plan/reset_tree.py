@@ -3121,6 +3121,26 @@ def wavefront_min_depth(t):
     return depth
 
 
+def relay_collisions(T):
+    """RELAY-UNIQUE 12-24 (KVROW, kv_leaf t2: two relays named u_rrl_1872, the bind finished rc 0 and kit_rtl died 100 min later): -> [message] for a tree whose relays do not have
+    unique `name`s and unique `q`s, and for a stand-in whose rst_rl_<n> is not above the highest generated rst_rl_<k>"""
+    out = []
+    relays = (T or {}).get("relays") or []
+    for key in ("name", "q"):
+        seen = {}
+        for r in relays:
+            seen.setdefault(r.get(key), []).append(r)
+        for v, rs in sorted(seen.items(), key=lambda kv: str(kv[0])):
+            if len(rs) > 1:
+                out.append(f"relay {key} {v!r} is used by {len(rs)} relays ({', '.join(str(x.get('q') if key == 'name' else x.get('name')) + '/' + str(x.get('kind')) for x in rs)})")
+    gen = [int(r["q"].rsplit("_", 1)[1]) for r in relays if r.get("kind") != "stand_in" and re.fullmatch(r"rst_rl_\d+", str(r.get("q")))]
+    top = max(gen) if gen else -1
+    for r in relays:
+        if r.get("kind") == "stand_in" and re.fullmatch(r"rst_rl_\d+", str(r.get("q"))) and int(r["q"].rsplit("_", 1)[1]) <= top:
+            out.append(f"stand-in {r['q']} is not above the highest generated relay rst_rl_{top}")
+    return out
+
+
 def apply_extra_relays(T, rows, reach, outline, clear=0.0):
     """EXTRA-RELAYS (COORD 12-23): append the plan's declared stand-in relays to tree T, taken as given (never rebuilt, never renumbered).
     Each row {name rst_rl_<n>, xy, depth, parent, reason}: the parent is a relay net of the tree at depth - 1 (rst_root_n = depth 0), the hop
@@ -3161,6 +3181,9 @@ def apply_extra_relays(T, rows, reach, outline, clear=0.0):
         names.add(nm)
         relays.append(dict(name=nm, xy=[x, y], d=par, q=n, depth=int(row["depth"]), tap=None, kind="stand_in"))
         by_q[n] = relays[-1]
+    bad = relay_collisions(T)
+    if bad:
+        raise ResetError("reset.extra_relays: " + "; ".join(bad) + ": re-plan the stand-ins on the tree the bind solves (reanchor_grown --standins)")
     xy = {r["q"]: r["xy"] for r in relays}
     xy[root] = T["root"]
     T["max_hop_um"] = round(max(_man(xy[r["d"]], r["xy"]) for r in relays), 1)
