@@ -58,5 +58,25 @@ open(os.path.join(O,'qfd_syscal_lctx3_rr2.sv'),'w').write(sc)
 cp=os.path.join(O,'qfd_sys_face_lctx3_core.sv'); core=open(cp).read()
 core=sub(core,'qfd_syscal_lctx3 #(.NE(64)) u_cal_t (','qfd_syscal_lctx3_rr2 #(.NE(64)) u_cal_t (')
 core=sub(core,'qfd_syscal_lctx3 #(.NE(16)) u_cal_e (','qfd_syscal_lctx3_rr2 #(.NE(16)) u_cal_e (')
+
+# ---- ev_beat / is_hdr fan-out: the 512-bit emb_word_data select (is_hdr, fanout 496 + the calendar's ev_beat[4]) in 8 keep_hierarchy copies ----
+old_w="    always @(posedge ck) emb_word_data <= is_hdr ? {496'd0, rx_payload[15:0]} : rx_payload[511:0];\n"
+assert core.count(old_w)==1,'emb_word_data'
+new_w=(
+"    // QC-PIPE-RTL 12-24: is_hdr in 8 same-cycle copies (ot_qc_ishdr, keep_hierarchy), one per 64-bit slice: emb_word_data[i] sees the same value\n"
+"    wire [7:0] is_hdr_c;\n"
+"    genvar gh;\n"
+"    generate for (gh = 0; gh < 8; gh = gh + 1) begin : g_ishdr\n"
+"        ot_qc_ishdr #(.ROPE(ROPE)) u (.ev_embw(ev_embw), .ea6(ea[6]), .ea50(ea[5:0]), .y(is_hdr_c[gh]));\n"
+"        always @(posedge ck) emb_word_data[64*gh +: 64] <= is_hdr_c[gh] ? ((gh == 0) ? {48'd0, rx_payload[15:0]} : 64'd0) : rx_payload[64*gh +: 64];\n"
+"    end endgenerate\n")
+core=core.replace(old_w,new_w,1)
+open(os.path.join(O,'ot_qc_ishdr.sv'),'w').write("""`timescale 1ns/1ps
+// QC-PIPE-RTL 12-24: is_hdr = ev_embw && ea[6] && (!ROPE || ea[5:0]==0), one keep_hierarchy copy per 64-bit slice of emb_word_data.
+(* keep_hierarchy = "yes" *)
+module ot_qc_ishdr #(parameter ROPE = 0) (input wire ev_embw, ea6, input wire [5:0] ea50, output wire y);
+  assign y = ev_embw && ea6 && (!ROPE || ea50 == 6'd0);
+endmodule
+""")
 open(cp,'w').write(core)
 print('cal23 ok')
