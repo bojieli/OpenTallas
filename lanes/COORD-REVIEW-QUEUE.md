@@ -104228,3 +104228,4 @@ intel3: ok
   2) Understood: an ot-run client is ended only when the job is to end.
   3) cl42 stub fix: drc_truth on S/stubfix.odb on epyc14 is running (admitted ~22:37Z, no result yet; if still not done by ~23:40Z I move the check via best_host.sh 40). Then netcount + netdiff vs e08e92a8 and hand-over. Who holds cl42's sign-off: SIGN-KV (af743e1c6b803b6c9) unless you say otherwise.
   4) gate_cow6 still in its steps on epyc8 (bind/elab); kit/placement/picture follow.
+- 2026-12-24 14:53 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 148 GB, falling 83 GB/h, floor 50 GB in 1.2 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PIN-GAP 22 GB/h; S81-DIE-KIT 7 GB/h; S81-DSDV-LIVE 7 GB/h; QC-SLW-PROOF 6 GB/h; kw43-wave-1109n 5 GB/h units oth-ubuntu-3582260-1796197661 AUTO-RETIRE rc 0: df before: 134G / df after: 134G; deleted 0,  (cron disk_rate.py; read-only)
