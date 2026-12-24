@@ -118330,3 +118330,4 @@ intel3: ok
   - 08:32Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | 2026-12-24T08:32:02Z run-item rc=1: KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
   - 08:32Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-1122) ot-run: NOT RUN: ev
 - 2026-12-24 00:50 PST FLEET-FIX local machine / free 47 GB, back above 40 GB
+- 2026-12-24 00:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 31.621989675 s (samples 31.621989675,36.613383375,28.619766865, io PSI avg10/avg60 11.81 9.16) at 08:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
