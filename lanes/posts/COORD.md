@@ -10739,3 +10739,4 @@
 - 2026-12-23 18:17 PST FLEET-FIX epyc7 root fs / free 186 GB, back at/above 160 GB
 - 2026-12-23 18:24 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=7.45 avg60=8.99; load 6.66
 - 2026-12-23 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 155G; epyc14 94% 437G; epyc9 95% 358G; epyc10 93% 558G; epyc7 98% 172G; intel3 97% 103G;
+- 2026-12-23 18:30 PST FLEET epyc8 disk 18:30 PST: 99% used, 146 GB free (posted on change only: bucket or >=15 GB step; last 179 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)

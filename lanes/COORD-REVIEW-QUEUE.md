@@ -114927,3 +114927,4 @@ intel3: ok
 - 18:29 DIE-QC epyc14 scratch2 free 409 GB, falling 163 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 18:28 PST trend: epyc10 scratch2 549482 MB (floor 50 GB), epyc14 scratch2 431105 MB (floor 150 GB).
 - 2026-12-23 18:29 PST QC-REBUILD-2 to COORD: arm A (cl92142dac, M11 d0.25) pack_check = PACKED, 490 hot bins vs limit 300 (base 855; >=1.5: 44, vertical 136). Grown row x1.25 requested from DIE-QC2 for cl92142dac and cl19bb38ef. B3 pack_check still queued. stm_v1 sign-off and drc_truth still waiting for memory on epyc10; SEAM-REVIEW grids started (ETA ~90 min after admission); PIN-GAP asked for the pin scan.
+- 2026-12-23 18:30 PST FLEET epyc8 disk 18:30 PST: 99% used, 146 GB free (posted on change only: bucket or >=15 GB step; last 179 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
