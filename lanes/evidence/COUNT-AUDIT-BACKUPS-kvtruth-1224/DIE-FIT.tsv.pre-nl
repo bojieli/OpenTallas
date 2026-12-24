@@ -1,0 +1,922 @@
+# die unit stage1 signed db(selected, 12 hex) verdict missing missing_clock_taps moved examples : counted database against the die plan ports; ONE row per counted unit, keyed by the tally's selected database (RECORDS-HYGIENE R36 P10 12-10; rows on other hashes dropped)
+die	unit	stage1	signed	db	verdict	missing	missing_clock_taps	moved	examples
+S81	col_h10_r0_p4__t1__pvcc166a6d	yes	no	6ccf2bb2e1d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pv0713a75a	yes	no	a0d8c765d698	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	yes	no	5306ee5ea948	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	yes	no	a5e2ee3afb61	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pv799da6f8	yes	no	da2efebb335e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	yes	no	7421ab7f3544	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	yes	no	38a826856ef9	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pvce76611c	yes	no	807207d7bc35	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	no	3885ec8341d8	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	yes	no	1ae0049372fb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	yes	no	b078aeffe1d4	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	yes	no	b192c2742352	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	yes	no	33cd83a7f725	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	yes	no	ea77ecb52dd1	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	yes	no	18660808913a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	yes	no	bff460761ff0	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	yes	no	29ce08615689	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h10_r2__t1__clac068e56	yes	no	fec0e2f01ffa	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p1__t1__pv8c197f8e	yes	no	82b0930145a1	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p1__t1__pvb3e2a60a	yes	no	062c263762d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p1__t1__pvb49c16c8	yes	no	f765c97fab35	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	yes	no	6a2480d0776f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	yes	no	9dfb925d7a56	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	yes	no	f17fe0276e31	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	yes	no	a9b783df5ecb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	yes	no	7aa56f55803c	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	yes	no	7365be64b7e9	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p3__t1__cl31d0dc4b	yes	no	410ee0a9ec5c	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	yes	no	fb770e839440	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	yes	no	fad8703337f9	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	yes	no	c8999ad6dc2b	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	yes	no	d1dadd477f21	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	yes	no	465e57d4e49f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p5__t1__pv35382794	yes	no	3ac4e60d61f7	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p5__t1__pv8995e794	yes	no	175d93fc3a2c	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p5__t1__pvc6e5797f	yes	no	1ae3ac64656b	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p5__t1__pvee6f8140	yes	no	b630bf4472fb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p5__t1__pvf731e6ec	yes	no	565df11e90d5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p6__t1__pv0012ba28	yes	no	d017e9caee93	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r0_p6__t1__pv8d617470	yes	no	2ea3299e4b25	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	yes	no	09ad8fd83837	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	yes	no	36d5fd354daf	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	yes	no	6b7ea6d39a75	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	yes	no	ba18037fb91d	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	yes	no	e2df965b88df	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	yes	no	c7d0ac34f77e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	yes	no	6ba0c1ce357b	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	yes	no	ebeba66226bb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	yes	no	bd15ff616c3c	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	yes	no	2c72cc39505a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	yes	no	f1bdeb29969d	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	yes	no	6bab71545be8	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	yes	no	a16539c0b86e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	yes	no	ff32ff4c9204	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	yes	no	0924f31c891a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	yes	no	726b1a0dd863	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	yes	no	7817baefdf72	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	yes	no	c48098f62d3a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	yes	no	5d95e933b0c9	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	yes	no	254ea9d8e0bd	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	yes	no	705ab55898a7	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	yes	no	04e8346443ae	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	yes	no	7ec8c6500890	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	yes	no	c43c2b4bd149	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	yes	no	9186940091d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	yes	no	70b1e85a41de	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	yes	no	4e1ccc2d0987	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	yes	no	2ee381d808e0	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	yes	no	33d5ba38f1d8	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	yes	no	e154bb54a943	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	yes	no	c87464933e3e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__cl87f3ff59	yes	no	0ccb02c41f4a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 col_h9_r2__t1__clb8d86cd5__pv6a2b031b yes no 90516563fd89 PIN-MOVED 0 0 6 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	yes	no	f571df9e53e4	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	yes	no	9b90bf36c14f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	yes	no	bfd780f15298	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	9aa57e497dcb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv09b9967e	yes	no	9322fba901f6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	yes	no	773619d12e18	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	yes	no	d8dda1a86f76	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	yes	no	ce318e14f2ae	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv6827937d	yes	no	0741305f98c1	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	yes	no	769ccd207105	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pvb3258867	yes	no	6591813687d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	yes	no	67955cacb5ba	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	yes	no	8d4bc140a872	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	dsdv_bk_g	yes	yes	449a377934ec	FITS	0	0	0	
+S81	dsdv_bksel_c	yes	yes	11f32154a370	FITS	0	0	0	
+S81	dsdv_bksel_q	yes	yes	ac34039bf1b1	FITS	0	0	0	
+S81	dsdv_eng_rr_e	yes	yes	e2eb598de76e	FITS	0	0	0	
+S81	dsdv_eng_rr_h0	yes	yes	e85ca92d5794	FITS	0	0	0	pin dump 12-10 (P10)
+S81	dsdv_eng_rr_h1	yes	yes	fb5089a9f370	FITS	0	0	0	
+S81	dsdv_gunit_l0	yes	yes	c6afa1f282a0	FITS	0	0	0	
+S81	dsdv_gunit_l0r	yes	yes	244d2bde6236	FITS	0	0	0	
+S81	dsdv_gunit_l1	yes	yes	cce90e90465e	FITS	0	0	0	
+S81	dsdv_gunit_l1c	yes	yes	c295dfdfac28	FITS	0	0	0	
+S81	dsdv_gunit_l1f_ba0	yes	yes	97866b7d4f8e	FITS	0	0	0	
+S81	dsdv_gunit_l1f_ba1	yes	yes	3d1df6a8acf2	FITS	0	0	0	
+S81	dsdv_gunit_l1f_bf	yes	yes	5a662c50270a	FITS	0	0	0	
+S81	dsdv_gunit_l2	yes	yes	afaba7beabdd	FITS	0	0	0	
+S81	dsdv_gunit_l3	yes	yes	5385ccbde304	FITS	0	0	0	
+S81	dsdv_gunit_l4	yes	yes	bd39039f564b	FITS	0	0	0	
+S81	dsdv_gunit_l4r	yes	yes	85fe04f1d36d	FITS	0	0	0	
+S81	dsdv_gunit_l5	yes	yes	a616430069c6	FITS	0	0	0	
+S81	dsdv_gunit_l5f	yes	yes	bf40b340c5f4	FITS	0	0	0	
+S81	dsdv_idx_tx_n32	yes	yes	5cf8b78f6ea4	PIN-MOVED	0	0	3	vi[215],vi[5],vo[199]
+S81	dsdv_slice_lepe_mu_LP__t2	yes	no	7f5c9e6ec7b3	FITS	0	0	0	
+S81	dsdv_slice_lepe_nh_mus_LP__t1	yes	no	494deb43d6e7	FITS	0	0	0	
+S81	dsdv_slice_lepw_mu_LP__t2	yes	no	f6e03dc3ea4a	FITS	0	0	0	
+S81	dsdv_slice_lepw_mus_LP__t2	yes	no	bd005888ff30	FITS	0	0	0	
+S81	dsfd_bf_front_roots	yes	yes	cf4bae456ed1	FITS	0	0	0	
+S81	dsfd_cfifo_crs4	yes	yes	be76a1e3db98	FITS	0	0	0	
+S81	dsfd_coll_lane_e_safe8_ntf	yes	yes	78b18bc6b81d	FITS	0	0	0	
+S81	dsfd_coll_lane_w_safe8_ntf	yes	yes	1dd595852586	FITS	0	0	0	
+S81	dsfd_node_LLd	yes	yes	932488f00d60	FITS	0	0	0	
+S81	dsfd_node_LLfd	yes	yes	f9cb03b476b4	FITS	0	0	0	
+S81	dsfd_node_LLfu	yes	yes	db095894cb86	FITS	0	0	0	
+S81	dsfd_node_NNfd	yes	yes	8b35d3feaf57	FITS	0	0	0	
+S81	dsfd_node_NNfu	yes	yes	6a9459a0a974	FITS	0	0	0	
+S81	dsfd_qbank_N	yes	yes	7aed6bb4203d	FITS	0	0	0	
+S81	dsfd_qbank_S	yes	yes	9449f1c8154a	FITS	0	0	0	
+S81	dsfd_rstg	yes	yes	4491a8aa8e79	FITS	0	0	0	
+S81	dsfd_su_t_rxsb	yes	yes	c0261b8e5891	FITS	0	0	0	
+S81	dsfd_su_t_rxsf	yes	yes	fd8a6e2aea5e	FITS	0	0	0	
+S81	eng__t1	yes	no	07b2d4f71974	FITS	0	0	0	
+S81	iqf__t1	yes	yes	36c61bad9f9c	FITS	0	0	0	
+S81	ot_dsrom_su_hcpost_lane_pr	yes	yes	ae9461d88bbb	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	yes	yes	4889224bfc96	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	yes	yes	363b6f50f8e3	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	yes	yes	95a37e0cd906	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	yes	yes	535da5d19c53	FITS	0	0	0	
+S81	ot_s81_cfg7_seq	yes	yes	9de8cd8147e5	FITS	0	0	0	
+S81	ot_s81_cfg7_seq_bfp	yes	yes	ba6f142adeaa	PIN-MOVED	0	0	1	rst_n[0]
+S81	ot_s81_kp4_dchn	yes	yes	551189309373	FITS	0	0	0	repaired database of record f5e5b38900b9 (replaces 3afdd80f74ad); pins identical to the old database (2ea91d9050cc, 1069 pins)
+S81	ot_s81_mu72_lnland	yes	yes	cdf96f7c0c91	FITS	0	0	0	
+S81	ot_s81_mu72_lnland_nst	yes	yes	394a4bcc32e7	FITS	0	0	0	
+S81	ot_s81_sstn_base566	yes	yes	f13e2df909f5	FITS	0	0	0	
+S81	ot_s81_sstn_payload536	yes	yes	4508bc7cafa2	FITS	0	0	0	
+S81	ot_s81_su_smc	yes	yes	9601dd59ebf8	FITS	0	0	0	
+S81	ot_s81_su_smd_fold2	yes	yes	22342baf8789	FITS	0	0	0	
+S81	ot_s81_su_sml_fold2	yes	yes	b1717dab03b3	FITS	0	0	0	
+S81	ot_s81_su_smr	yes	yes	5a5694f83bce	FITS	0	0	0	
+S81	ot_s81_svc_idx_hslice_fp	yes	yes	31eac4678512	FITS	0	0	0	
+S81	ot_s81_svc_merge_h4	yes	yes	c191ce94c328	FITS	0	0	0	
+S81	ot_s81c_attn_hcore	yes	yes	b158a0182132	FITS	0	0	0	
+S81	ot_s81dv_eng_finish	yes	yes	5a5c86d969e9	FITS	0	0	0	
+S81	ot_s81dv_norm_finish	yes	yes	647beff11680	FITS	0	0	0	
+S81	ot_s81sl_capc5r	yes	yes	1bd42f9b082c	FITS	0	0	0	
+S81	ot_s81sl_egg	yes	yes	5ea83db0b52c	FITS	0	0	0	
+S81	ot_s81sl_egn	yes	yes	1864cc3e9ddd	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t1	yes	no	d9827f3f7ac5	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t3	yes	no	caac73d4b90a	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_kv_leaf__t4	yes	no	cf8ad09d3b39	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_kv_leaf__t5	yes	no	9caefad63bc5	FITS	0	0	0	pin dump 12-10 (P10)
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t1 yes no 3869239eef50 PIN-MOVED 0 0 1 pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t10	yes	no	ae64fd1f672c	FITS	0	0	0	pin dump 12-10 (P10)
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t11 yes no 475c690a5338 PIN-MOVED 0 0 6 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t12	yes	no	e8f56012eb84	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t13	yes	no	88fece03e6ae	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t15	yes	no	b583ec20ac15	FITS	0	0	0	
+S81	ot_s81sl_leaf__t16	yes	no	13f74247aa00	FITS	0	0	0	
+S81	ot_s81sl_leaf__t17	yes	no	64ca9989eceb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t2	yes	no	14ab45cae1e2	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
+S81	ot_s81sl_leaf__t24__cl81374cd8	yes	no	aa38994b87d5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t25__cl431c660f yes no 0771819160b8 PIN-MOVED 0 0 2 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	1ed7b1db553d	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t26	yes	no	4ff96d652a0e	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
+S81	ot_s81sl_leaf__t28	yes	no	101debc7fb67	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t30	yes	no	4550973dd2d7	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t31	yes	no	909ce04e3a0d	FITS	0	0	0	
+S81	ot_s81sl_leaf__t34	yes	no	3de436490ecc	FITS	0	0	0	
+S81	ot_s81sl_leaf__t35	yes	no	db244bd7f5fb	FITS	0	0	0	
+S81	ot_s81sl_leaf__t37	yes	no	c7058f4c5179	PIN-MOVED	0	0	14	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t38	yes	no	f282857fff44	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t39	yes	no	b51e97e8ba44	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t4	yes	no	552db020076f	FITS	0	0	0	
+S81	ot_s81sl_leaf__t40__cl86ea32b3	yes	no	b82fabb6a335	FITS	0	0	0	
+S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	yes	no	01df04bc7dc5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t40__clf8bbdae1	yes	no	e6e483c24663	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t41	yes	no	61cad74cb0a7	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t42	yes	no	8a54ca49a9ce	FITS	0	0	0	
+S81	ot_s81sl_leaf__t44__clf6cf8492	yes	no		OUTLINE	6277	33	91	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t45	yes	no	883264caf1d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t50	yes	no	28c0e445c4c3	FITS	0	0	0	
+S81	ot_s81sl_leaf__t51	yes	no	f1deca607355	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	87f450a0c32f	FITS	0	0	0	pin dump 12-10 (P10)
+# COUNT-AUDIT 12-21 superseded by the fresh-dump row below (older plan_s81_trim_die ports + 12-10 dump gave PIN-MOVED): S81 ot_s81sl_leaf__t53__clb66fa5cb yes no 7033f322dce6 PIN-MOVED 0 0 27 plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	00b8204798ee	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t55	yes	no	4d1c9d6fb93f	FITS	0	0	0	pin dump 12-10 (P10)
+S81	ot_s81sl_leaf__t56	yes	no	885365c4e10c	PIN-MOVED	0	0	11	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t58	yes	no	4c7eb3da324b	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t59	yes	no	ac960ddeb9c2	NOT-CHECKED layout not read	0	0	0	
+S81	ot_s81sl_leaf__t60	yes	no	8eec5d259a61	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_t5[0],clk_t7[0],clk_t9[0] strap/tap-moved 121
+S81	ot_s81sl_leaf__t65	yes	no	e73768c23e5d	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t68	yes	no	a203536e1eda	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t70	yes	no	b5e9e244b33a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t71	yes	no	4fe7675d95f6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t73	yes	no	5ea954cdeb75	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_leaf__t74	yes	no	08a2d5729337	FITS	0	0	0	
+S81	ot_s81sl_leaf__t9	yes	no	acb58a66f706	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	ot_s81sl_ve_m	yes	yes	2e13f623b612	FITS	0	0	0	
+S81	ot_s81sl_ve_s	yes	yes	cb9be51d939d	FITS	0	0	0	
+S81	ot_s81sl_vn_a	yes	yes	3dd80461ccd5	FITS	0	0	0	
+S81	ot_s81sl_vn_b	yes	yes	5f7472e81291	FITS	0	0	0	
+S81	ot_s81sl_vq	yes	yes	9e4df6ba54ba	FITS	0	0	0	
+S81	ot_s81sl_vs	yes	yes	812b98c5fe77	FITS	0	0	0	
+S81	ot_s81sl_vsw	yes	yes	1b153a66d697	FITS	0	0	0	
+S81	ot_s81sl_xrt1	yes	yes	6a1fb6f8764a	FITS	0	0	0	
+S81	ot_s81sl_xrt3	yes	yes	8509377be625	FITS	0	0	0	
+S81	ot_v41_bf16_half	yes	yes	3f6755b8bc62	FITS	0	0	0	
+S81	ot_v41_bf_col3_c	yes	yes	9228721635f5	FITS	0	0	0	
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	yes	yes	8096babd0bb2	FITS	0	0	0	
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	yes	yes	45250970cbb5	FITS	0	0	0	
+S81	seqhost__t1	yes	yes	95234b7118d9	FITS	0	0	0	
+S81	serdes__t12	yes	no	1bb207089abd	FITS	0	0	0	
+S81	serdes__t13	yes	no	d043fb8c0095	FITS	0	0	0	
+S81	serdes__t14	yes	no	ce9a8eaacceb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	serdes__t15__cla2127225	yes	no	b4c927be3323	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	serdes__t15__cla3d02796	yes	no	374ebeb77310	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	serdes__t16	yes	no	00dbe49ff45e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	serdes__t1__clb45db5be	yes	yes	f2ba6fd5b97a	FITS	0	0	0	
+S81	serdes__t1__clfe1f0815	yes	no	87de3decb61c	FITS	0	0	0	
+S81	serdes__t2	yes	no	baf0542a19ae	FITS	0	0	0	
+S81	serdes__t3	yes	no	7ee414ca25bc	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	serdes__t4	yes	no	2a88e45d3258	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	slice_station__t12	yes	yes	8480dba3396b	CLOCK-TAP-ONLY	0	4	0	clk_t20[0],clk_t21[0],clk_t22[0],clk_t23[0] strap/tap-moved 8
+S81	slice_station__t14	yes	yes	7ce56cbb8f8f	FITS	0	0	0	
+S81	slice_station__t17	yes	yes	64c453af2476	CLOCK-TAP-ONLY	0	4	0	clk_t17[0],clk_t18[0],clk_t19[0],clk_t20[0] strap/tap-moved 20
+S81	slice_station__t18	yes	yes	b8f65c2094d7	FITS	0	0	0	
+S81	slice_station__t20	yes	yes	95882c9cd9c5	FITS	0	0	0	
+S81	slice_station__t21	yes	yes	53357fa67e99	FITS	0	0	0	
+S81	slice_station__t22	yes	yes	ecff154087a4	FITS	0	0	0	
+S81	slice_station__t23	yes	yes	802ae928d711	FITS	0	0	0	
+S81	slice_station__t24__cl64811a5d	yes	yes	2500b281e082	CLOCK-TAP-ONLY	0	10	0	clk_t44[0],clk_t45[0],clk_t46[0],clk_t47[0]
+S81	slice_station__t24__cl66b71008	yes	yes	78f16043ab30	CLOCK-TAP-ONLY	0	10	0	clk_t31[0],clk_t32[0],clk_t33[0],clk_t34[0] strap/tap-moved 14
+S81	slice_station__t24__cleece78ec	yes	yes	c9cb8372f676	FITS	0	6	0	clock taps = view_taps (trimmed die view), 12-10; db pins dumped on the cited hash
+S81	slice_station__t25	yes	yes	d638287211d3	FITS	0	0	0	
+S81	slice_station__t26	yes	yes	302c490acc00	FITS	0	0	0	
+S81	slice_station__t27	yes	no	8b90db0d1e38	FITS	0	0	0	
+S81	slice_station__t28	yes	yes	0c6ee24bef95	FITS	0	0	0	
+S81	slice_station__t29__cl2e5c855a	yes	yes	8f7584274fa0	FITS	0	0	0	
+S81	slice_station__t29__clc7772371	yes	yes	70a2bc6f2d48	CLOCK-TAP-ONLY	0	8	0	clk_t33[0],clk_t34[0],clk_t35[0],clk_t36[0] strap/tap-moved 44
+S81	slice_station__t30__cl1653104c	yes	yes	995cbe227b4e	CLOCK-TAP-ONLY	0	5	0	clk_t14[0],clk_t15[0],clk_t16[0],clk_t17[0]
+S81	slice_station__t30__cl6a190133	yes	yes	95312924e432	FITS	0	0	0	
+S81	slice_station__t30__clcedefe91	yes	yes	117bc5b0d758	CLOCK-TAP-ONLY	0	12	0	clk_t18[0],clk_t19[0],clk_t20[0],clk_t21[0]
+S81	slice_station__t31	yes	yes	e03de4d5ad1a	FITS	0	0	0	
+S81	slice_station__t36	yes	no	e5d96e5c3099	FITS	0	40	0	clock taps = view_taps (trimmed die view), 12-10; db pins dumped on the cited hash
+S81	slice_station__t37	yes	yes	104868a26ad5	CLOCK-TAP-ONLY	0	26	0	clk_t85[0],clk_t86[0],clk_t87[0],clk_t88[0]
+S81	slice_station__t38	yes	yes	cc1075f5bd7a	CLOCK-TAP-ONLY	0	22	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
+S81	slice_station__t40__cl1ea9de02	yes	yes	a8dd95b08e41	FITS	0	0	0	
+S81	slice_station__t40__clc8fb2c8c	yes	yes	9f3656dbcce3	CLOCK-TAP-ONLY	0	18	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0] strap/tap-moved 20
+S81	slice_station__t41	yes	yes	614ed61551e6	CLOCK-TAP-ONLY	0	36	0	clk_t80[0],clk_t81[0],clk_t82[0],clk_t83[0]
+S81	slice_station__t42__cl4bd1432c	yes	yes	8bd2121bfdf6	CLOCK-TAP-ONLY	0	17	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0]
+S81	slice_station__t42__clcf44e680	yes	yes	2aceb8575afc	CLOCK-TAP-ONLY	0	17	0	clk_t62[0],clk_t63[0],clk_t64[0],clk_t65[0]
+S81	slice_station__t43	yes	no	fd6be3b58e65	CLOCK-TAP-ONLY	0	24	3115	pin dump 12-10 (P10)
+S81	slice_station__t44	yes	yes	ce1dfe82fe46	FITS	0	0	0	
+S81	slice_station__t45	yes	yes	ebe92d811b18	FITS	0	0	0	
+S81	slice_station__t46	yes	yes	482eb348126f	FITS	0	0	0	
+S81	slice_station__t47	yes	yes	c2dc95fc54f9	FITS	0	0	0	
+S81	slice_station__t48	yes	yes	a7e31d21e348	FITS	0	0	0	
+S81	slice_station__t49	yes	yes	305256a8ff57	CLOCK-TAP-ONLY	0	16	0	clk_t87[0],clk_t88[0],clk_t89[0],clk_t90[0]
+S81	slice_station__t50__cl39451317	yes	yes	21369e0804bf	CLOCK-TAP-ONLY	0	18	0	clk_t64[0],clk_t65[0],clk_t66[0],clk_t67[0]
+S81	slice_station__t50__cld84c9e24	yes	yes	96906eca8b5a	CLOCK-TAP-ONLY	0	20	0	clk_t60[0],clk_t61[0],clk_t62[0],clk_t63[0]
+S81	slice_station__t51	yes	yes	dd1ff9c1618d	CLOCK-TAP-ONLY	0	35	0	clk_t73[0],clk_t74[0],clk_t75[0],clk_t76[0] strap/tap-moved 74
+S81	slice_station__t52	yes	yes	ccbe27ba2702	CLOCK-TAP-ONLY	0	22	0	clk_t72[0],clk_t73[0],clk_t74[0],clk_t75[0] strap/tap-moved 68
+S81	slice_station__t6__cl0755c26e	yes	yes	9ddb5ef3d482	CLOCK-TAP-ONLY	0	11	0	clk_t38[0],clk_t39[0],clk_t40[0],clk_t41[0]
+S81	slice_station__t6__cl54a9ceeb	yes	yes	782d4ed3a8cd	CLOCK-TAP-ONLY	0	9	0	clk_t42[0],clk_t43[0],clk_t44[0],clk_t45[0]
+S81	slice_station__t7__cl362204c4	yes	yes	fe57ca07208a	CLOCK-TAP-ONLY	0	3	0	clk_t25[0],clk_t26[0],clk_t27[0]
+S81	slice_station__t7__cl503f4913	yes	yes	27c7f2c1012f	CLOCK-TAP-ONLY	0	3	0	clk_t24[0],clk_t25[0],clk_t26[0]
+S81	slice_station__t7__cl945bc067	yes	yes	5e648d2f11c6	FITS	0	0	0	
+S81	slice_station__t8	yes	yes	cd7a444931e7	FITS	0	0	0	
+S81	svc_hi_dsdv_svc_rs__t1_rs	yes	no	a7a7a8716e1e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	svc_hi_dsdv_svc_rs__t4	yes	no	2660cd9b54cd	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+HEAD	hd_ctl	yes	yes	f0936b698c2c	FITS	0	0	0	
+HEAD	hd_ctl_e	yes	yes	a350408a6122	FITS	0	0	0	
+HEAD	hd_ctl_n	yes	yes	98ab6a16c03c	FITS	0	0	0	
+HEAD	hd_host_e	yes	yes	3bc2808210f1	FITS	0	0	0	
+HEAD	hd_host_n	yes	yes	e028b95da2a8	FITS	0	0	0	
+HEAD	hd_host_w	yes	yes	46480bbe8415	FITS	0	0	0	
+HEAD	hd_lep0N	yes	no	566976b27306	FITS	0	0	0	
+HEAD	hd_lep0N_w	yes	no	b51199abd078	FITS	0	0	0	
+HEAD	hd_mesh	yes	yes	fc0e0d70a653	FITS	0	0	0	
+HEAD	hd_mesh_e	yes	no	c3b3ab0ed531	FITS	0	0	0	
+HEAD	hd_serdes	yes	no	3c080a48039a	FITS	0	0	0	pin dump 12-10 (P10)
+HEAD	hd_spn	yes	yes	1bd3fd857837	FITS	0	0	0	pin dump 12-10 (P10)
+HEAD	hd_spn_end	yes	yes	97f5279c0184	FITS	0	0	0	
+HEAD	hd_spn_eshim_rx	yes	yes	37a20c4fb6ab	FITS	0	0	0	
+HEAD	hd_spn_eshim_tx	yes	yes	e430faed255b	FITS	0	0	0	
+HEAD	hd_spn_wshim_rx	yes	yes	a5ea4f0eb40c	FITS	0	0	0	
+HEAD	hd_spn_wshim_tx	yes	yes	6123686adf0f	FITS	0	0	0	
+HEAD	hd_st_k5	yes	yes	db22e890b443	FITS	0	0	0	
+HEAD	hd_st_m	yes	yes	39faa3b05fd7	FITS	0	0	0	
+HEAD	hd_st_n3_transit	yes	yes	1835e54c14a4	FITS	0	0	0	
+HEAD	hd_st_n3_turn	yes	yes	ec0e39f336ca	FITS	0	0	0	
+HEAD	hd_st_n4	yes	yes	112bac378925	FITS	0	0	0	
+HEAD	hd_st_str	yes	yes	1ca61e990b40	FITS	0	0	0	
+HEAD	hd_st_turn	yes	yes	03e3f5731316	FITS	0	0	0	
+HEAD	hd_tile	yes	no	50cde4f3dbd0	FITS	0	0	0	pin dump 12-10 (P10)
+# COUNT-AUDIT 12-21 superseded: db d1ad21838626 is an older hd_turn_a database; the counted one is checked by the later row of db 4a981d6631ad (after the swap) and the 1e604561ba5b dump FITS (12-21): HEAD hd_turn_a yes yes d1ad21838626 FITS 0 0 0 
+HEAD	hd_turn_b	yes	yes	4acee67e5567	FITS	0	0	0	
+HEAD	ot_s81_kp4_dchn	yes	yes	551189309373	FITS	0	0	0	repaired database of record f5e5b38900b9 (replaces 3afdd80f74ad); pins identical to the old database (2ea91d9050cc, 1069 pins)
+HEAD	ot_s81hd_elemA_cv	yes	yes	8b179951550a	FITS	0	0	0	
+HEAD	ot_s81hd_elemB_cv	yes	yes	ec8e457d9732	FITS	0	0	0	
+HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0	
+HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) on SIGN-QC-HEAD-R2 R92-lep_pair-pindumps-1221 (fresh dump of the counted db from AGIdock, sha-checked); the old slot dump keyed 44c8f27e422f held db 488b20120779 (rst_n at the core centre); rows 12-21
+QC	cbf_q00__cl1b5a6458	yes	yes	61d58a295f71	FITS	0	0	0	
+QC	cbf_q00__cl870de686	yes	yes	a0a3c821089e	FITS	0	0	0	
+QC	cbf_q01	yes	yes	ec7b6d5a6587	FITS	0	0	0	pin dump 12-10 (P10)
+QC	cbf_q01_s2	yes	no	f3f45e00ecac	FITS	0	0	0	pin dump 12-10 (P10)
+QC	cbf_q11	yes	yes	de788517823e	FITS	0	0	0	
+QC	cbn_q00__cl622f65d2	yes	no	76765eae9667	FITS	0	0	0	
+QC	cbn_q00__cld7bf7197	yes	yes	fba3ac39e115	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_efall[0],strap_ca_k_bc_i00[0],strap_ca_k_bc_i00[1],strap_ca_k_bc_i00[2] strap/tap-moved 32
+QC	cbn_q00__cldbcda913	yes	no	0114babfbd99	FITS	0	0	0	
+QC	cbn_q01__clab6e67f2	yes	yes	bedb9975fedc	FITS	0	0	0	
+QC	cbn_q01__cld9ff4c40	yes	yes	207cb0332d28	FITS	0	0	0	
+QC	cbn_q01__cldd6ea846	yes	yes	e8692919ed39	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_efall[0],strap_ca_k_a00_i[0],strap_ca_k_a00_i[1],strap_ca_k_a00_i[2] strap/tap-moved 26
+QC	cbn_q11__cl49ae4555	yes	yes	9d13c03eed0d	FITS	0	0	0	
+QC	cbn_q11__cl5cc92dfe	yes	yes	b353a1f9b2a1	FITS	0	0	0	
+QC	cbx_q10__cl89936551	yes	no	19bd41672305	FITS	0	0	0	
+QC	cbx_q10__cl89936551_h	yes	no	12036017f348	FITS	0	0	0	
+QC	cbx_q10__cl94a12200_h	yes	no	90d4757e70e3	FITS	0	0	0	
+QC	coll_core	yes	no	8e88ad4c88be	FITS	0	0	0	pin dump 12-10 (P10)
+QC	coll_ft__cl78c7b300	yes	yes	b5a5a736ad2d	FITS	0	0	0	pin dump 12-10 (P10)
+QC	coll_ft__cla4a25d77	yes	yes	58a9891160cc	CLOCK-TAP-ONLY	0	17	0	clk_t8[0],clk_t9[0],clk_t10[0],clk_t11[0] strap/tap-moved 36
+QC	coll_ftc	yes	no	0ef759332d7a	STRAP-OR-TAP-POSITION	0	0	0	rst_o_1[0],rst_o_2[0],start_o_1[0],start_o_2[0] strap/tap-moved 4
+QC	coll_ftm	yes	yes	f7e5e165a742	FITS	0	0	0	
+QC	coll_ftn	yes	yes	08d954a4d337	FITS	0	0	0	
+QC	coll_n	yes	yes	35798622b3a6	FITS	0	0	0	
+QC	coll_s	yes	yes	58d05a2d1e29	CLOCK-TAP-ONLY	0	1	0	clk_t41[0],clk_t6[0],clk_t9[0],clk_t18[0] strap/tap-moved 8
+QC	glue	yes	yes	72c0145581d8	STRAP-OR-TAP-POSITION	0	0	0	cland_fstart_in_coll_fltv_i[0] strap/tap-moved 1
+QC	native59	yes	yes	09acdbb56187	FITS	0	0	0	
+QC	ot_coll_fold_slice	yes	yes	182b8bf904a9	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_local32_codex	yes	yes	68f35d566ff0	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_nb_codex	yes	yes	de26bc1017ae	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_rsf_codex	yes	yes	214a7e3e12bd	FITS	0	0	0	
+QC	qc_cland_w517_s_d4_bci00_codex	yes	yes	490eda320d4e	FITS	0	0	0	
+QC	qc_cland_w517_s_d4_bci10_codex	yes	yes	adefc742cfcd	FITS	0	0	0	
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	no	fe429fda1699	FITS	0	0	0	pin dump 12-10 (P10)
+QC	qfd_dv_s5_red2_leaf	yes	yes	468d77ec169e	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf	yes	yes	09dbfae5cdcd	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf_dn0	yes	yes	637aa27a7f9f	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf_up0	yes	yes	974b11c41536	FITS	0	0	0	
+QC	qfd_dv_s5_su8_rst3	yes	yes	db3f2140b672	FITS	0	0	0	
+QC	qfd_dv_s8_crh_rp1	yes	no	70dbd40a0355	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	5584bfb1055c	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	33db64b4f940	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	da839e1fce69	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	79cc5d69d4cb	FITS	0	0	0	
+QC	qfd_dv_s8_tap_bounded	yes	yes	790e3201db00	FITS	0	0	0	
+QC	qfd_dv_s8x_btab	yes	yes	f2c8b17e1677	FITS	0	0	0	
+QC	qfd_dv_s8x_prog	yes	yes	66fba7457844	FITS	0	0	0	
+QC	qfd_dv_s8x_vmr	yes	yes	4c6148c307af	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l0	yes	yes	73345c358712	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l1	yes	yes	bcadfa7b9d3c	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l2	yes	yes	913431e201e8	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l3	yes	yes	ba4c386c8bf2	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l4	yes	yes	8a0c23318a4a	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l5	yes	yes	2a2079f9d34d	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l6	yes	yes	26f216645875	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l7	yes	yes	17b530740b78	FITS	0	0	0	
+QC	qfd_tile_nk_a0c	yes	yes	5a5bf603105a	FITS	0	0	0	
+QC	qfd_tile_nl_a0c	yes	yes	0e593a1b4435	FITS	0	0	0	
+QC	sle_cland_w120_s_s3	yes	yes	26712989e610	FITS	0	0	0	
+QC	sle_cland_w2104_s_s34	yes	yes	06ee51d397ee	FITS	0	0	0	
+QC	sle_cland_w257_e_s6	yes	yes	5175e2cf48c7	FITS	0	0	0	
+QC	sle_cland_w269_w_s6	yes	yes	b2e5faccabc3	FITS	0	0	0	
+QC	sle_cland_w2_e_200	yes	yes	d300246f8720	FITS	0	0	0	
+QC	sle_cland_w457_e_s9	yes	yes	83ec8d8b6862	FITS	0	0	0	
+QC	sle_cland_w457_s_s9	yes	yes	30dbd2e88292	FITS	0	0	0	
+QC	sle_cland_w515_n	yes	yes	205980c56fa4	FITS	0	0	0	
+QC	sle_cland_w515_n_300	yes	yes	2e19de443f80	FITS	0	0	0	
+QC	sle_cland_w515_n_301	yes	yes	2a8cf1b9ce6c	FITS	0	0	0	
+QC	sle_cland_w515_s_200	yes	yes	c2ab3f6d9990	FITS	0	0	0	
+QC	sle_cland_w515_s_201	yes	yes	17363fd0d649	FITS	0	0	0	
+# COUNT-AUDIT 12-20 superseded by the row for db ee80414b943d (counted since the 12-20 swap): QC sle_cland_w517_n_200 yes yes cec1348818e9 FITS 0 0 0
+QC	sle_cland_w517_n_s10	yes	yes	dfa901519e28	FITS	0	0	0	
+QC	sle_cland_w517_n_s10_1	yes	yes	d252a0b34577	FITS	0	0	0	
+QC	sle_cland_w517_n_s10_2	yes	yes	97b8d14d347f	FITS	0	0	0	
+QC	sle_cland_w517_s_300	yes	yes	367a8fa384c3	FITS	0	0	0	
+QC	sle_cland_w517_s_301	yes	yes	6b8b334b2fcb	FITS	0	0	0	
+QC	sle_cland_w537_e_s10	yes	yes	46a425d7916a	FITS	0	0	0	
+QC	sle_cland_w537_s_s10	yes	yes	a7d3e7e20cb6	FITS	0	0	0	
+QC	sle_cland_w537_w_s10	yes	yes	feae27d245b4	FITS	0	0	0	
+QC	sle_cland_w653_w_s12	yes	yes	607df2b4b8d9	FITS	0	0	0	
+QC	sle_cland_w765_e_200	yes	yes	ea34fa385307	FITS	0	0	0	
+QC	sle_cland_w767_e_200	yes	yes	0da2c80b2048	FITS	0	0	0	
+QC	sle_cland_w94_s_s3	yes	yes	ec9cb20bdffa	FITS	0	0	0	
+QC	sle_fe_v1__cl1cbb7497	yes	yes	cbc1bc130d33	FITS	0	0	0	
+QC	sle_fe_v2	yes	no	d5ff5524eae1	FITS	0	0	0	
+QC	sle_fe_v3	yes	yes	853f68e26085	CLOCK-TAP-ONLY	0	27	0	clk_t21[0],clk_t22[0],clk_t23[0],clk_t24[0] strap/tap-moved 21
+QC	sle_fw_v1__cl9d029624	yes	yes	5d9b4241c688	CLOCK-TAP-ONLY	0	1	0	clk_t94[0]
+QC	sle_fw_v1__clf58b4dfb	yes	yes	02d93ca52a3f	FITS	0	0	0	
+QC	sle_fw_v2__cl69f5e854	yes	yes	b41b1774cd54	FITS	0	0	0	
+QC	sle_fw_v3	yes	no	4a50cb423815	FITS	0	0	0	
+QC	sle_hc0__cl05696ed1	yes	yes	bfdb27130423	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl38badc56	yes	yes	68fc332d7b0b	CLOCK-TAP-ONLY	0	91	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	yes	yes	e105111a9e51	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	yes	yes	1d4990767229	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	yes	yes	69ca93e51952	CLOCK-TAP-ONLY	0	3	0	clk_t127[0],clk_t128[0],clk_t129[0]
+QC	sle_hc1__cl22c1ff36__pve230954c	yes	yes	dfee48886383	CLOCK-TAP-ONLY	0	84	0	clk_t129[0],clk_t130[0],clk_t131[0],clk_t132[0] strap/tap-moved 129
+QC	sle_hc1__cl22c1ff36__pve289215f	yes	yes	18a79b2b352d	FITS	0	0	0	
+QC	sle_hc1__cl7d360508__pv77c16c8a	yes	yes	bc7e4f157c58	CLOCK-TAP-ONLY	0	36	0	clk_t145[0],clk_t146[0],clk_t147[0],clk_t148[0] strap/tap-moved 146
+QC	sle_hc1__cl7d360508__pv97423966	yes	yes	2452c9fb3e57	FITS	0	0	0	
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	yes	yes	d85bd668533b	FITS	0	0	0	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	yes	yes	d5aa45b2a9c9	CLOCK-TAP-ONLY	0	9	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	yes	yes	018c9f4950ac	CLOCK-TAP-ONLY	0	3	0	clk_t126[0],clk_t127[0],clk_t128[0],clk[0] strap/tap-moved 126
+QC	sle_hc2__clcc5e3e61	yes	yes	6d612d90ea99	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t1[0],clk_t2[0],clk_t3[0] strap/tap-moved 126
+QC	sle_sc_v1__cl115da35f	yes	yes	fd09344155a8	FITS	0	0	0	
+QC	sle_sc_v2	yes	no	83aefdeec10b	FITS	0	0	0	pin dump 12-10 (P10)
+QC	sle_sc_v3	yes	no	2434e624e45e	FITS	0	0	0	pin dump 12-10 (P10)
+QC	sle_st_a_v1__cl67389ecd	yes	yes	58d53b019fbd	FITS	0	0	0	
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	32c9dfad6443	FITS	0	0	0	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	5f86d9d1c817	FITS	0	0	0	
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	yes	7c882e3c89cc	FITS	0	0	0	
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	yes	892f7756fa60	FITS	0	0	0	
+QC	sle_st_a_v2__pv4242de79	yes	yes	d1fd73cad5de	FITS	0	0	0	
+QC	sle_st_b_v1__pv0e7b1dcc	yes	yes	341a621d6cba	CLOCK-TAP-ONLY	0	14	0	clk_t127[0],clk_t128[0],clk_t129[0],clk_t130[0] strap/tap-moved 127
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	yes	yes	5dea9380ad5f	CLOCK-TAP-ONLY	0	12	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	yes	e2093c3e6a3e	CLOCK-TAP-ONLY	0	8	0	clk_t123[0],clk_t124[0],clk_t125[0],clk_t126[0] strap/tap-moved 123
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_st_b_v2__clfde1249e	yes	yes	0f32d7f298d5	CLOCK-TAP-ONLY	0	5	0	clk_t124[0],clk_t125[0],clk_t126[0],clk_t127[0] strap/tap-moved 124
+QC	sle_stm_v1__cl27746664	yes	yes	4410aacb81ad	FITS	0	0	0	
+QC	sle_stm_v1__clbe630b9c	yes	no	c47ed9723f6d	FITS	0	0	0	pin dump 12-10 (P10)
+QC	sle_stm_v2__cl55be2264	yes	no	3da739ddf728	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved
+QC	sle_stm_v2__cl7b3062fa	yes	yes	bac42d695ed4	FITS	0	0	0	
+QC	sle_stm_v3	yes	yes	ccb3c413a6bd	CLOCK-TAP-ONLY	0	39	0	clk_t93[0],clk_t94[0],clk_t95[0],clk_t96[0] strap/tap-moved 93
+QC	sle_su_l0__cl086d85ba	yes	yes	be220b0affca	FITS	0	0	0	
+QC	sle_su_l0__cl7a55c676	yes	yes	5e4d3826ac1c	FITS	0	0	0	
+QC	sle_su_l1__cl5ea486db	yes	yes	05f36f4a78d0	FITS	0	0	0	
+# COUNT-AUDIT 12-21 superseded by the row of db 290b70f4259f (counted since 12-20 23:15): QC sle_su_l1__clc6d66f5b yes yes 99885276b813 FITS 0 0 0 
+QC	slw_fe_v1__cl95cd1d0c	yes	yes	1b25be8d6c8a	CLOCK-TAP-ONLY	0	148	0	clk_t102[0],clk_t103[0],clk_t104[0],clk_t105[0] strap/tap-moved 102
+QC	slw_fe_v1__clfe325744__cldb4efe33	yes	yes	0773fb1a29b5	CLOCK-TAP-ONLY	0	2	0	clk_t93[0],clk_t94[0]
+QC	slw_fe_v2__cle312294d	yes	yes	ad1a053eb525	CLOCK-TAP-ONLY	0	7	0	clk_t90[0],clk_t91[0],clk_t92[0],clk_t93[0]
+QC	slw_fe_v2__clf110fab2	yes	yes	635db093eaad	FITS	0	0	0	
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	yes	eedf68201d98	FITS	0	0	0	
+QC	slw_fw_v2__cl8537f156	yes	yes	42825e5bb61c	CLOCK-TAP-ONLY	0	47	0	clk_t83[0],clk_t84[0],clk_t85[0],clk_t86[0]
+QC	slw_fw_v2__cl8f84514c	yes	yes	0897f930cd94	CLOCK-TAP-ONLY	0	6	0	clk_t118[0],clk_t119[0],clk_t120[0],clk_t121[0]
+QC	slw_fw_v3	yes	yes	fbd13170f11e	FITS	0	0	0	
+QC	slw_hc0__cl1bc59e1c	yes	yes	b935e416eb9d	CLOCK-TAP-ONLY	0	101	0	clk_t129[0],clk_t130[0],clk_t131[0],clk_t132[0] strap/tap-moved 129
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	yes	yes	1ca656371151	FITS	0	0	0	
+QC	slw_hc0__cl4f54b7a3__pvde134a90	yes	yes	ccb472cfa210	FITS	0	0	0	
+QC	slw_hc1__cl3449ea95	yes	yes	6013362ae922	CLOCK-TAP-ONLY	0	49	0	clk_t127[0],clk_t128[0],clk_t129[0],clk_t130[0] strap/tap-moved 127
+QC	slw_hc1__cl68f9248e__cl144ee7b3	yes	yes	68f3eb32920f	FITS	0	0	0	
+QC	slw_hc1__cl68f9248e__cle683a076	yes	yes	e845c4d8de76	CLOCK-TAP-ONLY	0	40	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
+QC	slw_hc2__cl6bcaba89	yes	yes	cbc0ab95d085	FITS	0	0	0	
+QC	slw_hc2__cla3497502__cldc737267	yes	yes	a4b1f498c4c6	FITS	0	0	0	
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	yes	614daa26c46a	FITS	0	0	0	
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0	
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	yes	a0d3bf3ac79e	FITS	0	0	0	
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	yes	d0c405541add	FITS	0	0	0	
+QC	slw_sc_v1__cl63e5a7a2	yes	no	1696dd57a12b	FITS	0	0	0	pin dump 12-10 (P10)
+QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	no	b09acf4f7604	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	no	d756502a5b4a	FITS	0	0	0	pin dump 12-10 (P10)
+QC	slw_sc_v2	yes	no	f4320c4b6c63	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved; 28 extra pins in the database beyond the plan ports
+QC	slw_sc_v3	yes	no	b91de604e8f6	FITS	0	0	0	pin dump 12-10 (P10)
+QC	slw_st_a_v1__clb036e152	yes	yes	efd2331074f1	FITS	0	0	0	
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	c7e4693f466b	FITS	0	0	0	
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	yes	0135ad654407	FITS	0	0	0	
+QC	slw_st_a_v2__cl9f076a5c	yes	yes	2abf392704b4	FITS	0	0	0	
+QC	slw_st_a_v2__clf4365a62	yes	yes	ee9bc57c97b7	CLOCK-TAP-ONLY	0	59	0	clk_t340[0],clk_t341[0],clk_t342[0],clk_t343[0] strap/tap-moved 398
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	yes	yes	4146607ffa2e	CLOCK-TAP-ONLY	0	83	0	clk_t122[0],clk_t123[0],clk_t124[0],clk_t125[0] strap/tap-moved 122
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	yes	yes	a90cb327634e	CLOCK-TAP-ONLY	0	11	0	clk_t122[0],clk_t123[0],clk_t124[0],clk_t125[0] strap/tap-moved 122
+QC	slw_st_b_v1__cle6023ec2	yes	yes	8da63ccfb6a1	CLOCK-TAP-ONLY	0	4	0	clk_t120[0],clk_t121[0],clk_t122[0],clk_t123[0]
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	yes	yes	59698bb4bb7d	CLOCK-TAP-ONLY	0	13	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 116
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	yes	yes	e31e5a64e992	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0]
+QC	slw_st_b_v2__pvc2ec5bfb	yes	yes	7231ee658391	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 73
+QC	slw_stm_v1__cle34a73c3	yes	no	d0609d4f5214	FITS	0	0	0	pin dump 12-10 (P10)
+QC	slw_stm_v2__cl1ca9c415	yes	yes	a1a03e06a131	CLOCK-TAP-ONLY	0	123	0	clk_t86[0],clk_t87[0],clk_t88[0],clk_t89[0] strap/tap-moved 86
+QC	slw_stm_v2__cl9beb65e6	yes	yes	61b86d4dadc0	FITS	0	0	0	
+QC	slw_stm_v3	yes	yes	e8260dc093de	CLOCK-TAP-ONLY	0	158	0	clk_t84[0],clk_t85[0],clk_t86[0],clk_t87[0] strap/tap-moved 84
+QC	slw_su_l0__cl1a1c1f8f	yes	yes	18f47304c3b1	FITS	0	0	0	
+QC	slw_su_l0__cl1e5219ea	yes	yes	5e6503963035	FITS	0	0	0	
+QC	slw_su_l0__cl76fb247e	yes	yes	c2521d89e6ea	FITS	0	0	0	
+QC	slw_su_l1__cla2a78701	yes	yes	1ba48cf83597	FITS	0	0	0	
+# COUNT-AUDIT 12-20 superseded by the row for db 54dc3460bb4b (counted since the 12-19 swap): QC slw_su_l1__clcc9d0155 yes yes 9ceee1712e8e FITS 0 0 0
+QC	sta_cland_w1081_e_s18	yes	yes	2953fa25cd1a	FITS	0	0	0	
+QC	sta_cland_w1574_e_s26	yes	yes	7c4de145e6a4	FITS	0	0	0	
+QC	sta_cland_w259_s_s6	yes	yes	3f3c7b6b5a00	FITS	0	0	0	
+QC	sta_cland_w515_s_s10	yes	yes	b12800051d24	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_1	yes	yes	5a3a9d44f130	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_2	yes	yes	2476841408a9	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_3	yes	yes	f3098fd785ee	FITS	0	0	0	
+QC	sta_cland_w537_s_s10	yes	yes	491148c81e96	FITS	0	0	0	
+QC	sta_cland_w537_s_s10_1	yes	yes	444e1bae166d	FITS	0	0	0	
+QC	sta_cland_w632_e_s11	yes	yes	4a6e0c9c7169	FITS	0	0	0	
+QC	sta_region_nb0_h15_n9_s11_bt3	yes	yes	084734b4b147	FITS	0	0	0	
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	yes	59466e53427f	FITS	0	0	0	
+QC	sta_region_nb0_h18_n7_s8_bt3	yes	yes	55d011c83e63	FITS	0	0	0	
+QC	tt_ctlm	yes	yes	5f74eea2716f	FITS	0	0	0	
+KV	kv3_astk	yes	yes	1aeabd409cf3	FITS	0	0	0	
+KV	kv3_head_eighth_e0	yes	yes	77bf22569002	FITS	0	0	0	
+KV	kv3_head_eighth_e1	yes	yes	040dfb6e50c6	FITS	0	0	0	
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	yes	yes	55128e5efb7b	FITS	0	0	0	
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	2818b490504c	FITS	0	0	0	pin dump 12-10 (P10)
+KV	kv3_head_eighth_e5	yes	yes	4df37ad00029	FITS	0	0	0	
+KV	kv3_head_eighth_e6	yes	yes	37e42e905c9d	FITS	0	0	0	
+KV	kv3_hg_v1p2	yes	no	4d924706a53d	FITS	0	0	0	
+KV	kv3_hgi	yes	no	434fbb43a9aa	NOT-CHECKED	0	0	1239	plan ports are of an older KV plan (outline 1278.72 wide); the slot outline of record (gP1c 1494.72 wide, SLOT-OUTLINES) equals the database: wrong outline was a stale-plan artifact (RECORDS-HYGIENE 12-10 R37 C2)
+KV	kv3_hgi_v1__cl141fc26e	yes	no	0f4e2d8f26d0	FITS	0	0	0	
+KV	kv3_hgi_v1__cl42bc8b12	yes	no	d0e1a09935f7	FITS	0	0	0	
+KV	kv3_hgi_v2__cl2862d491	yes	no	fe842dded5e9	FITS	0	0	0	
+KV	kv3_hgi_v2__cle0015330	yes	no	350488691901	FITS	0	0	0	
+KV	kv3_hgi_v3	yes	no	5b4ff4c1c00e	FITS	0	0	0	
+KV	kv3_hgi_v4	yes	no	c7981270b75b	FITS	0	0	0	
+KV	kv3_hgi_v5	yes	no	24e8c83f5139	FITS	0	0	0	
+# COUNT-AUDIT 12-21 superseded by the row of db 18fc8c9601e4 (counted since 12-20 23:33): KV kv3_hgi_v6 yes no 2d85ec2141bd FITS 0 0 0 
+KV	kv3_hgi_v7	yes	no	b0db5e3b0067	FITS	0	0	0	
+KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0	
+KV	kv3_hroot	yes	no	8c8d54975848	FITS	0	0	0	pin dump 12-10 (P10)
+KV	kv3_hub_Ei	yes	no	19bb0b151d7f	NOT-CHECKED				no plan ports
+KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
+KV	kv3_io_cor	yes	no	7eb9bcf07cd2	NOT-CHECKED	0	0	6206	plan ports are of an older KV plan (outline 1278.72 wide); the slot outline of record (gP1c 1494.72 wide, SLOT-OUTLINES) equals the database: wrong outline was a stale-plan artifact (RECORDS-HYGIENE 12-10 R37 C2)
+KV	kv3_io_cor_v1	yes	no	9f446be56cff	FITS	0	0	0	
+KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
+KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	FITS	0	0	0	
+KV	kv3_phy	yes	yes	60610883b0be	FITS	0	0	0	
+KV	kv3_phy_v1	yes	yes	aedd76dfead6	FITS	0	0	0	
+KV	kv3_pv_pair	yes	yes	5361273f29fd	FITS	0	0	0	
+KV	kv3_sys_SD	yes	yes	19eca0f83f6f	FITS	0	0	0	
+KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	FITS	0	0	0	
+KV	kv3_sys_c	yes	no	f948c5ee8853	FITS	0	0	0	
+KV	kv_cland_w1045_ns_ddbeb	yes	yes	cf978a33ed95	FITS	0	0	0	
+KV	kv_cland_w1057_ew_94a44	yes	yes	3b7aecc7f260	FITS	0	0	0	
+KV	kv_cland_w1057_ns_94a44	yes	yes	64dfd0abb53e	FITS	0	0	0	
+KV	kv_cland_w1063_ew_dbe00	yes	yes	370f0c63cb9f	FITS	0	0	0	
+KV	kv_cland_w1119_ew_86ca8	yes	yes	d18b3a9b1090	FITS	0	0	0	
+KV	kv_cland_w129_ew_7738e	yes	yes	3645574e3b52	FITS	0	0	0	
+KV	kv_cland_w144_ew_5f45d	yes	yes	2f9c1be1ba5e	FITS	0	0	0	
+KV	kv_cland_w145_ew_8341d	yes	yes	8fd713cde81f	FITS	0	0	0	
+KV	kv_cland_w1560_ew_0433f	yes	yes	963f7cb71c56	FITS	0	0	0	
+KV	kv_cland_w175_ew_50ae4	yes	yes	57b821157794	FITS	0	0	0	
+KV	kv_cland_w257_ew_69586	yes	yes	e75a0aaa0397	FITS	0	0	0	
+KV	kv_cland_w257_ew_aee53	yes	yes	b35b378e6c1d	FITS	0	0	0	
+KV	kv_cland_w257_ns_69586	yes	yes	36be50babf7a	FITS	0	0	0	
+KV	kv_cland_w259_ns_a43af	yes	yes	7e65c32482d7	FITS	0	0	0	
+KV	kv_cland_w259_ns_fce84	yes	yes	68409aeac675	FITS	0	0	0	
+KV	kv_cland_w268_ns_6081a	yes	yes	e8cc35624ae6	FITS	0	0	0	
+KV	kv_cland_w268_ns_87877	yes	yes	97c40f22c795	FITS	0	0	0	
+KV	kv_cland_w269_ns_0fea0	yes	yes	54e2db96092a	FITS	0	0	0	
+KV	kv_cland_w288_ns_ad575	yes	yes	1858dd7bf97d	FITS	0	0	0	
+KV	kv_cland_w292_ew_81b3f	yes	yes	49af95caa3c4	FITS	0	0	0	
+KV	kv_cland_w292_ns_abd47	yes	yes	2b49add5e282	FITS	0	0	0	
+KV	kv_cland_w294_ew_a7ae4	yes	yes	844d2b14ca67	FITS	0	0	0	
+KV	kv_cland_w300_ew_ba263	yes	yes	39f8028509c3	FITS	0	0	0	
+KV	kv_cland_w300_ew_ebc75	yes	yes	e98d754e326a	FITS	0	0	0	
+KV	kv_cland_w32_ns_58467	yes	yes	c31d0a812127	FITS	0	0	0	
+KV	kv_cland_w33_ew_95a44	yes	yes	400006491b72	FITS	0	0	0	
+KV	kv_cland_w397_ns_ba458	yes	yes	ac02c6e23808	FITS	0	0	0	
+KV	kv_cland_w416_ns_b8e9d	yes	yes	19365b2c74f6	FITS	0	0	0	
+KV	kv_cland_w44_ew_aca8a	yes	yes	4f2d939a29ec	FITS	0	0	0	
+KV	kv_cland_w523_ew_05742	yes	yes	42b0eef99c4d	FITS	0	0	0	
+KV	kv_cland_w523_ew_23deb	yes	yes	1e2a838a32f5	FITS	0	0	0	
+KV	kv_cland_w523_ns_23deb	yes	yes	e4c20515d46a	FITS	0	0	0	
+KV	kv_cland_w524_ns_52911	yes	yes	640afcd339d8	FITS	0	0	0	
+KV	kv_cland_w525_ns_4e51a	yes	yes	9bcd23e17a40	FITS	0	0	0	
+KV	kv_cland_w544_ns_695d2	yes	yes	9a1e0a5f6695	FITS	0	0	0	
+KV	kv_cland_w549_ew_bf94f	yes	yes	46e111a26d0c	FITS	0	0	0	
+KV	kv_cland_w549_ns_ebde9	yes	yes	6765fee14f68	FITS	0	0	0	
+KV	kv_cland_w550_ns_45e4b	yes	yes	ea5671d1f19f	FITS	0	0	0	
+KV	kv_cland_w553_ns_b2e63	yes	yes	cc7e1752fbbe	FITS	0	0	0	
+KV	kv_cland_w573_ns_a0a9f	yes	yes	9ca7304cdbb5	FITS	0	0	0	
+KV	kv_cland_w652_ns_2a350	yes	yes	0136c2c909ec	FITS	0	0	0	
+KV	kv_cland_w653_ns_304c2	yes	yes	3bec4ea2e7ba	FITS	0	0	0	
+KV	kv_cland_w65_ew_43b80	yes	yes	3f1fb265340d	FITS	0	0	0	
+KV	kv_cland_w672_ns_3ae78	yes	yes	a6595addd9e9	FITS	0	0	0	
+KV	kv_cland_w781_ns_9f2d9	yes	yes	d3fa5c917a8d	FITS	0	0	0	
+KV	kv_cland_w800_ns_d4b51	yes	yes	9f324c9700cc	FITS	0	0	0	
+KV	kv_cland_w83_ew_4b021	yes	yes	ad0600703407	FITS	0	0	0	
+KV	kv_cland_w909_ns_e56d0	yes	yes	48ab4a56b79c	FITS	0	0	0	
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	ceda73b2ce30	FITS	0	0	0	
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	yes	ceda73b2ce30	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1]
+KV	qkd_ahub	yes	yes	3b7ea319e6bd	FITS	0	0	0	
+KV	qkd_astk_ex_s	yes	yes	adf17ac64241	FITS	0	0	0	
+KV	qkd_ectlk_q0	yes	yes	f2a913dd3c9b	FITS	0	0	0	pin dump 12-10 (P10)
+KV	qkd_ectlk_q1	yes	yes	526342d08f5b	FITS	0	0	0	
+KV	qkd_ectlk_q2	yes	yes	fbdad447fa52	FITS	0	0	0	
+KV	qkd_ectlk_q3	yes	yes	b298ae9b8e66	FITS	0	0	0	
+KV	qkd_hr_cdc_ch	yes	yes	295c7f931492	FITS	0	0	0	
+KV	qkd_hr_cdc_ci	yes	yes	b8cc7761edcc	FITS	0	0	0	
+KV	qkd_hr_cdc_hi	yes	yes	0525acf1e3e3	FITS	0	0	0	
+KV	qkd_hr_cdc_pc	yes	yes	c8af405d209b	FITS	0	0	0	
+KV	qkd_hr_core_guard	yes	yes	6eeeefc05261	FITS	0	0	0	
+KV	qkd_hr_core_order	yes	yes	0cfa3044f7d8	FITS	0	0	0	
+KV	qkd_hr_core_peer	yes	yes	8ef3c8866570	FITS	0	0	0	
+KV	qkd_hr_core_prompt	yes	yes	1fb4ba2952c9	FITS	0	0	0	
+KV	qkd_hr_core_queue	yes	yes	13bf032b0279	FITS	0	0	0	
+KV	qkd_hr_core_rx	yes	yes	b37e8472aecb	FITS	0	0	0	
+KV	qkd_hr_core_tx	yes	yes	530beb43933b	FITS	0	0	0	
+KV	qkd_hr_ingest_eng	yes	yes	97898d9e017f	FITS	0	0	0	
+KV	qkd_hr_phy_adp	yes	yes	0225e7973106	FITS	0	0	0	
+KV	qkd_hr_phy_pad	yes	yes	c4e0930fa7b7	FITS	0	0	0	
+KV	qkd_kvs_ctl	yes	yes	a210638ca761	FITS	0	0	0	
+KV	qkd_kvs_pcc	yes	yes	c303603e63ad	FITS	0	0	0	
+KV	qkd_kvs_pcc_h_head_p	yes	yes	a71fc358dc74	FITS	0	0	0	
+KV	qkd_kvs_pcf	yes	yes	bd980c620872	FITS	0	0	0	
+KV	qkd_kvs_pcf_h_head_p	yes	yes	a5b1e197a4d5	FITS	0	0	0	
+KV	qkd_pv_fin_s8_pin	yes	yes	91bf0827f206	FITS	0	0	0	
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC sle_cland_w517_n_200 no no ee80414b943d FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC slw_su_l1__clcc9d0155 no no 54dc3460bb4b FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): QC sle_su_l1__clc6d66f5b no no 290b70f4259f FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): S81 ot_s81sl_leaf__t8 no no e22982c4bc2f FITS 0 0 0 plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): KV kv3_hgi_v6 no no 18fc8c9601e4 FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): HEAD hd_turn_a no no 4a981d6631ad FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): KV kv3_hgi_v7 no no 57f831116cf6 FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+# COUNT-AUDIT 12-21 superseded by the corrected row below (stage1 column was no on a counted unit): HEAD hd_st_turn no no a627f983e54b FITS 0 0 0 plan ports vs pin dump (die_fit_row)
+S81	dsdv_slice_c1x_C__t1	yes	no	ed712f9ec241	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	cbx_q10__cl94a12200_h	yes	no	b46255cf0c0a	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+S81	ot_s81sl_leaf__t72	yes	no	a40f8b91b395	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_t184[0],clk_c0[0],clk_c4[0] strap/tap-moved 9
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	yes	no	90516563fd89	STRAP-OR-TAP-POSITION	0	0	0	clk_t12[0],clk_t13[0],clk_t14[0],clk_t38[0] strap/tap-moved 6 | fresh sha-checked dump 2b3cbcdac7bb (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t11	yes	no	475c690a5338	STRAP-OR-TAP-POSITION	0	0	0	clk_t14[0],clk_t17[0],clk_t45[0],clk_c0[0] strap/tap-moved 6 | fresh sha-checked dump fe1f16feb9b8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	STRAP-OR-TAP-POSITION	0	0	0	clk_t27[0],clk_c0[0] strap/tap-moved 2 | fresh sha-checked dump 2400388b3ab7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t53__clb66fa5cb	yes	no	7033f322dce6	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t6[0],clk_t9[0],clk_t10[0] strap/tap-moved 27 | fresh sha-checked dump bcc3a1c84d95 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	STRAP-OR-TAP-POSITION	0	0	0	clk_c0[0] strap/tap-moved 1 | fresh sha-checked dump 6c8603578781 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+HEAD	hd_mesh_e	yes	yes	19b42862ae4e	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_spn_eshim_rx	yes	yes	cce5171cc52d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_spn_wshim_rx	yes	yes	2876fb6bb389	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	qfd_dv_s8_crh_rp1	yes	yes	a6f9421e0a6d	FITS	0	0	0	plan ports vs pin dump (die_fit_row); fresh sha-checked dump CAND-RUNNER pindump-1221, 4 extra dump pins not in the plan list (ft_ck_i, ft_ck_o, ft_rst_i, ft_rst_o) unchecked
+QC	sle_cland_w517_n_200	yes	yes	ee80414b943d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	slw_su_l1__clcc9d0155	yes	yes	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+QC	sle_su_l1__clc6d66f5b	yes	yes	290b70f4259f	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+S81	ot_s81sl_leaf__t8	yes	no	e22982c4bc2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row); plan ports made 12-21 by COUNT-AUDIT with planports.py from plan 33aebeb712b4 (17163 pins, errors []); 62 dump pins not in the plan list are count straps strap_ca_*; the plan row does not carry the hand-moved macros (owed plan row), no pin near them reads as moved
+KV	kv3_hgi_v6	yes	no	18fc8c9601e4	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_turn_a	yes	yes	4a981d6631ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+KV	kv3_hgi_v7	yes	no	57f831116cf6	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+HEAD	hd_st_turn	yes	yes	a627f983e54b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+S81	ot_s81sl_leaf__t26	yes	no	ebb81c9c6efc	STRAP-OR-TAP-POSITION	0	0	0	clk_t10[0],clk_t14[0],clk_t18[0],clk_t36[0] strap/tap-moved 6 | fresh sha-checked dump 70a46a662150 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t37	yes	no	2181cf1b5bc1	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t59[0],clk_c1[0],clk_c4[0] strap/tap-moved 14 | fresh sha-checked dump b09c48f361df (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t56	yes	no	8edab3c04255	STRAP-OR-TAP-POSITION	0	0	0	clk_t7[0],clk_t11[0],clk_t39[0],clk_c0[0] strap/tap-moved 11 | fresh sha-checked dump 08b626d5fb39 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	0b1241897b41	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1] | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	no	0b1241897b41	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 47579debe53c (CAND-RUNNER pindump-1221); the counted db is the 180-degree rotation of this variant plan ports when PIN-MOVED (pins at 172.8 - x, 172.8 - y) and fits the sibling variant
+QC	cbf_q00__cl1b5a6458	yes	yes	2b1bd399b2b9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3fadebdc30f0 (CAND-RUNNER pindump-1221) ; 8 dump pins not in the plan list (unchecked)
+QC	cbf_q01	yes	yes	ba8a826d1a4d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d3854b390834 (CAND-RUNNER pindump-1221) ; 8 dump pins not in the plan list (unchecked)
+QC	cbf_q11	yes	yes	f7e6717e7a4a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5bac2ec4e69b (CAND-RUNNER pindump-1221) ; 4 dump pins not in the plan list (unchecked)
+QC	cbn_q00__cld7bf7197	yes	yes	a3f3e72c8116	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8d90e30228b6 (CAND-RUNNER pindump-1221)
+QC	cbn_q01__cld9ff4c40	yes	yes	cebe1f666110	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c883eb952f88 (CAND-RUNNER pindump-1221) ; 4 dump pins not in the plan list (unchecked)
+QC	cbn_q01__cldd6ea846	yes	yes	666e79b70ea7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 82cb3886b897 (CAND-RUNNER pindump-1221)
+QC	cbx_q10__cl89936551_h	yes	yes	e30c31447553	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump eb29a6be96f3 (CAND-RUNNER pindump-1221)
+QC	coll_ft__cl78c7b300	yes	yes	31f31d5c3f20	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5c73ef5f98ac (CAND-RUNNER pindump-1221)
+QC	qc_cland_w515_n_d8_local32_codex	yes	yes	395b61bb6c66	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 09792f71e6df (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	yes	4a7cfd4f3e83	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 584913366ab1 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	2e448249c932	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9f7b6f9a4d08 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	efc7816ca503	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c8ec2a594b04 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	c69d4268f0d7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9f89bbd96cb2 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	c6f80412a2d8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3b744bd1e786 (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l0	yes	yes	e8bdca2ee03a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c60e924a1974 (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l1	yes	yes	a2b1791919d3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d3dd8dc4ba18 (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l2	yes	yes	88ed5c607e68	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0a42af01c613 (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l3	yes	yes	71b7774d9cdb	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3bb464027dff (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l4	yes	yes	b679baa414c5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8da1b87287da (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l5	yes	yes	a9b3f61a406d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 260b12743374 (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l6	yes	yes	1e3fb02dcaea	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c09d9eaacd8f (CAND-RUNNER pindump-1221)
+QC	qfd_qc_su_lane_w_l7	yes	yes	e779126ba032	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 362e1199683e (CAND-RUNNER pindump-1221)
+QC	qfd_tile_nk_a0c	yes	yes	f13163598a4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8fd79ac5676d (CAND-RUNNER pindump-1221)
+QC	sle_cland_w2104_s_s34	yes	yes	346edbc718db	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3c76f05a7eb4 (CAND-RUNNER pindump-1221)
+QC	sle_cland_w457_e_s9	yes	yes	dbc8f86a87b7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 565f8005b08d (CAND-RUNNER pindump-1221)
+QC	sle_cland_w515_s_201	yes	yes	98a58c711347	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9b033cebb4f8 (CAND-RUNNER pindump-1221)
+QC	sle_cland_w517_n_s10_2	yes	yes	fc082a9674e9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 4e97c8aa07fd (CAND-RUNNER pindump-1221)
+QC	sle_cland_w537_s_s10	yes	yes	6d023b78b1ab	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c6abeaa18cfc (CAND-RUNNER pindump-1221)
+QC	sle_cland_w537_w_s10	yes	yes	ce8245d4bec2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 32b48d4a72e0 (CAND-RUNNER pindump-1221)
+QC	sle_fw_v3	yes	yes	38f6db11ff4c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump ac1005af7034 (CAND-RUNNER pindump-1221)
+QC	sle_sc_v1__cl115da35f	yes	yes	1c4c88463481	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 72792ac83431 (CAND-RUNNER pindump-1221) ; 12 dump pins not in the plan list (unchecked)
+QC	sle_sc_v1__cl7479a5ec	yes	yes	120559d9505b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 57e1727bbdb9 (CAND-RUNNER pindump-1221)
+QC	sle_sc_v2	yes	yes	85583f4ccb19	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump da3e131b277e (CAND-RUNNER pindump-1221)
+QC	sle_sc_v3	yes	yes	1d09c5f62d59	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 62192c980d2d (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v1__cl67389ecd	yes	yes	19e249e2b0a9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump edc9f98b0b5f (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	360abf481a2c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e2ec189f3552 (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	d76815d11287	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 25266d93479b (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	yes	6a8404ddec6b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c2a599781181 (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	yes	3d152b307e71	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3e9bb70ced24 (CAND-RUNNER pindump-1221)
+QC	sle_st_a_v2__pv4242de79	yes	yes	6f9520954736	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5b7a76bf1ca3 (CAND-RUNNER pindump-1221)
+S81	dsdv_slice_lepe_nh_mus_C__t1	yes	no	130cd6c21470	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump a383672c11d4 (S81-OVFSTOP-10 nh-pindump-1222); 62 dump pins not in the plan list (strap_ca_*, unchecked)
+QC	sle_stm_v1__cl27746664	yes	yes	aed3309975c8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f5b38afb2266 (CAND-RUNNER pindump-1221) ; 12 dump pins not in the plan list (unchecked)
+QC	sle_stm_v1__clbe630b9c	yes	yes	2e8d46819a0a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 682cd36dddda (CAND-RUNNER pindump-1221)
+QC	sle_stm_v2__cl55be2264	yes	yes	5b4f03799372	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e039b0ba6ac4 (CAND-RUNNER pindump-1221)
+QC	slw_sc_v1__cl63e5a7a2	yes	yes	4fe56771b3d7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 92886e1ce29c (CAND-RUNNER pindump-1221)
+QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	yes	6dce7e14bb5e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 735cfb169103 (CAND-RUNNER pindump-1221)
+QC	slw_sc_v2	yes	yes	0770787d88ac	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 739ac71c3cb1 (CAND-RUNNER pindump-1221) ; 28 dump pins not in the plan list (unchecked)
+QC	slw_sc_v3	yes	yes	f41b0d20bec3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 37a7d64df9b9 (CAND-RUNNER pindump-1221)
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	dc021ef13ce5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d4adf238c736 (CAND-RUNNER pindump-1221)
+QC	slw_st_a_v2__cl9f076a5c	yes	yes	d6d9fadcdb4a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 541eaa423115 (CAND-RUNNER pindump-1221) ; 48 dump pins not in the plan list (unchecked)
+QC	sta_cland_w1574_e_s26	yes	yes	bdfecbb5b0de	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9b227d9aa86b (CAND-RUNNER pindump-1221)
+QC	sta_cland_w259_s_s6	yes	yes	8f56ce7d8309	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3f5dad7e5e3a (CAND-RUNNER pindump-1221)
+HEAD	hd_ctl	yes	yes	2504eecda99a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump bb86c2f68273 (CAND-RUNNER pindump-1221)
+HEAD	hd_serdes	yes	yes	7853e16df296	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3f18fa02e1c6 (CAND-RUNNER pindump-1221) ; 1091 dump pins not in the plan list (unchecked)
+HEAD	hd_st_m	yes	yes	3a540500bed0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 45f3cd716a75 (CAND-RUNNER pindump-1221)
+HEAD	hd_turn_b	yes	yes	5aa3c8cabf9c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 33acbb9db217 (CAND-RUNNER pindump-1221)
+KV	kv3_io_ft	yes	yes	7e9e4e8583f5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6471b1e36143 (CAND-RUNNER pindump-1221)
+KV	kv3_io_ft_v1	yes	yes	2d6ac1eb336c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8c96fa14deff (CAND-RUNNER pindump-1221)
+KV	qkd_kvs_ctl	yes	yes	38d497c78203	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d33368b7fdee (CAND-RUNNER pindump-1221) ; 3 dump pins not in the plan list (unchecked)
+S81	bk_sel__t2	yes	no	bec3c91afb56	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1fbb5c18cd66 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 20 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p4__t1__pv07945c1e	yes	no	0bf4facd8e9e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1e54c15739ed (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p4__t1__pv5b623e07	yes	no	fe0ee74f2ce3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 2827e67ccb8c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p4__t1__pvc9270d09	yes	no	f9a844c6fa31	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d5af468f3e9c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p4__t1__pvd11cc58b	yes	no	d272492bb9e2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 10a7248d29c0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p4__t1__pvd8c0565f	yes	no	cac259c2d11f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b88ab35c1911 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t74	yes	no	bd961f957426	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c6a1fdc0d261 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 38 dump pins not in the plan list (unchecked)
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	yes	no	5cc4e0df2bf5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 7840bb6d45f2 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r2__t1__clac068e56	yes	no	4cbe8dd5e47b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump dba77f67cdca (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	yes	no	d637d4c0ffcd	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0a273c6addcb (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	yes	no	9f0ac1ebe600	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6be431d74990 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t15	yes	no	82730a196782	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 73d91cf35db7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 20 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p1__t1__pvb3e2a60a	yes	no	e26b34e1859d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0df92f754842 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p1__t1__pv8c197f8e	yes	no	ef96afb3acdf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9838812d7b9c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	dsdv_slice_lepe_nh_mus_LP__t1	yes	no	03399c61820c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 69f9deebb181 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	eng__t1	yes	no	2f74180ff515	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump cffa363e4893 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 32 dump pins not in the plan list (unchecked)
+S81	serdes__t3	yes	no	b7828cdfd29d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b05432b4aebf (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 1123 dump pins not in the plan list (unchecked)
+S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	yes	no	d7fb8d0bd954	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5670448ca340 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	yes	no	f28f5b652513	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6e3fd25bbe5f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv7a260fc0	yes	no	c4bce1dd72a0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 32e557c8835e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv7c30fd4e	yes	no	aa7bd57f3726	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8b4966f5887c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvb6ec679e	yes	no	6be730b5e570	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 19d66dac0b32 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv2833ee2b	yes	no	0103f73bdb2b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 923bba898ce2 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv4937edd4	yes	no	c0c8cb357298	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 2557b7071157 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	yes	no	c4d4300a8a59	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 4b664747df80 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv14626557	yes	no	f611675c7741	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c424aefb20fa (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv843b0fff	yes	no	23b9718b78dc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 08276975cf69 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pve171243a	yes	no	731fea3bca2f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f6c558260f0b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv06a1adf6	yes	no	308fea781d3d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d0b8cd3cf55f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvfb42a1ad	yes	no	9087aaab17b5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0adea2e7cf55 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv9e92407b	yes	no	ef76d5e566fb	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6a6f15d1f6b5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pva119e808	yes	no	13b342aef5ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b01951b2ce6e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvb7e88dd2	yes	no	7735787aab64	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1f806ab0a511 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	yes	no	6238d9779d74	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1 | fresh sha-checked dump c5a2507460b8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	yes	no	d5e1b006d791	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1 | fresh sha-checked dump cfe825925630 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	yes	no	b3c4be001819	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1 | fresh sha-checked dump 25988c2142d6 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 16 dump pins not in the plan list (unchecked)
+S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	yes	no	c2bc6ea0e7b0	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1 | fresh sha-checked dump d0e6de2f3277 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t44__clf6cf8492	yes	no	c698b80cd870	STRAP-OR-TAP-POSITION	0	0	0	clk_t7[0],clk_t10[0],clk_t17[0],clk_t45[0] strap/tap-moved 17 | fresh sha-checked dump e61f4ec53d2b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t65	yes	no	531813074fef	STRAP-OR-TAP-POSITION	0	0	0	clk_t3[0],clk_t77[0],clk_c11[0],clk_c13[0] strap/tap-moved 7 | fresh sha-checked dump 3ba5fa7a154c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 50 dump pins not in the plan list (unchecked)
+S81	col_h9_r2__t1__clce45cab5__pvd60e699f	yes	no	8078806e8bd9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 719aaff2eb79 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	yes	no	88f5dfdd343b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 06b40427ae9e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv2f87774f	yes	no	682ecb9b5eae	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump df9ac9f1e221 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv37074264	yes	no	dc1fa379fbd5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump eec6305a9522 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv9cc104a8	yes	no	3f29bfa5bbc8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 824dc71c325e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvaa9a1324	yes	no	9ade7f9d83d8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 72e14b981bba (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvb11188eb	yes	no	fc69088ce8e0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b30e1dfe3708 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvc6132d1e	yes	no	72276405c498	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 90bfa2b163c4 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pve0bffaf8	yes	no	90d5c5f8a874	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 49dd4939951a (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvf9c773d5	yes	no	32da61da9a65	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9dbb8768afe7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv8b5a5980	yes	no	fe445cf716c7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump eb432f33306e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvb3f647ea	yes	no	74d82dddd405	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c14448b40497 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv467913cc	yes	no	2fd7851362bb	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0c24f2398745 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	yes	no	3bd1c5f0cc89	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5f849f8b8783 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv7b8853b5	yes	no	86379dd93f46	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6ff07548c67f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pve0486b40	yes	no	3744cf01d466	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump cf6bacfe4f48 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	yes	no	a4317523803e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 77f6962d1e23 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	yes	no	e2709e3f3cbd	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 52e70b976f98 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	yes	no	efef1c3b8dac	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 8a3389150ceb (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv4754d912	yes	no	5b38b88064ca	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 2b7db5cf7f5b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clce45cab5__pv40e9fb5a	yes	no	9a048ecff444	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 63a4e0724077 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	yes	no	e09ed8e08bef	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 259eebaba4ca (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv7466df46	yes	no	7ed57fefc077	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3a4dba2e00c5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	yes	no	81c3c653fc85	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 06f02ec727d3 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	yes	no	a4597a935fd0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump bb2eb268e819 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv47efee8f	yes	no	bcdb0eb0be85	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump ceea15de263d (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	yes	no	3411d51b7c60	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 175d43851024 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	yes	no	54ca50a0254a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 82c4a57950e4 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pva2370bfd	yes	no	c733c0d798a1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1f5540c41a41 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv70f04488	yes	no	100f1462a785	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump a9db0d6d8d02 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvafa6f454	yes	no	9210e59d7f6d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c094fe7e5557 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	yes	no	53c485bea061	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 413e979ed33a (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv58f6356d	yes	no	570a8a26d69c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 756597d240b8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	yes	no	23b88411f183	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 249ece78177d (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	yes	no	6c7c9ef94eb4	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f8f368460a4b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv62bca836	yes	no	4df8d492e5e3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump cac31c555eab (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	yes	no	4750ab266d51	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 45f091323ebf (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pve273b259	yes	no	4ed2203f9eb2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6c68be8ea823 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	yes	no	f17e61046115	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0dc58af61b87 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pva7e46565	yes	no	e138c410dead	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 37b3c9955ec7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	yes	no	c075babafa18	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 4454a546c198 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	yes	no	12948f19de5b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d1623805411e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvac06e607	yes	no	cf7e74ebb639	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b31bc83ca539 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	yes	no	05ce123ec269	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 99255ff89ab0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r1__t1__cld01bb4ae	yes	no	154534a97e67	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d69612745457 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	yes	no	d437428910fe	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 10c97435c6f2 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	yes	no	ca6722e68ab8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3caa382628b9 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pvc93af856	yes	no	980df6e7f636	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e65737944b19 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 8 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pveda1ecc9	yes	no	f4e6ccb6c802	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6abea6437ee3 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 8 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pvbca8d846	yes	no	8b57bd0e8972	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 12407772a5aa (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 9 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	yes	no	916ae6446f08	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f958cfc8eec8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	yes	no	43e52da14bef	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3535ebeeaf8f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	yes	no	050014874197	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0e7c6d93b2d0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	yes	no	67ef464ad636	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 64c874e3e7a5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	yes	no	cc8c970063fe	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9e67f1231e38 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	yes	no	cbdcf3cf0379	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 11cba6c91757 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	yes	no	1e258fdb7691	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 814d765cae0a (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 16 dump pins not in the plan list (unchecked)
+S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	yes	no	a15e15a5c63c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump b4a900369d4e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv637e5d47	yes	no	e4001e521fd7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f7e28d1125d2 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	yes	no	8a33d5dfda04	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9e200e2cedb7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv49636389	yes	no	facae726dd8e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 006d8a5a31f0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	yes	no	10c2f437e253	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e75f228c2f9a (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r2__t1__cl8b686b3e	yes	no	4264c707faf2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 24809b5cb3f3 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	yes	no	0fcaa31d2d43	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d030f9523f0d (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	yes	no	e4417da4b584	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 03da1709d841 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	yes	no	67adbf718d29	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 23fe10f9f57d (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	yes	no	b1535bdcab70	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 30ee6d3b0cf5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	yes	no	458ea7d87b5e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 86765edda4a3 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	yes	no	14355a868a3a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 18a2bf1828a9 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	yes	no	cb07f83643a7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 411e57090310 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv6398a5b7	yes	no	25ccf311eaed	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3c879d1fd667 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv9da72aa7	yes	no	9a6d47c0181e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1c0559196f31 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pvea45abf3	yes	no	07b8d5669bab	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 000d60283c03 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv7808008f	yes	no	1d1dffa020fc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 293fe545e7ea (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv8241ebb8	yes	no	d98d25b7d3b1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 80bc510a57ec (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv87853a7e	yes	no	00efc9910aaa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 117ea68465e2 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pvb38a9d6c	yes	no	eb2bcbada60e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d669dc3e140f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pvbdbd69f2	yes	no	776604a8dccc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump afd445d4fd39 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pvde240d6d	yes	no	6015e83c92b2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump de5402d902d0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv36da905c	yes	no	da759d5ef3f3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e1de9609faea (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__clf32cde8d__pv387d6579	yes	no	984fe6ab1e23	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6c19533fadae (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	yes	no	14700c219382	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 45da9c290491 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	yes	no	ce5527399f63	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump fc4b71106f3f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r1__t1__cl49d7a23e__pv88891f20	yes	no	6a8a2440b61e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 7c27f9453e73 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p6__t1__pv082a7609	yes	no	a8b459f2b26a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0d544f7b7b68 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	yes	no	2b278abdc6ea	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 46fd8493e3a6 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pvc1b82625	yes	no	32683fdfb57a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 32867304c34b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 8 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pvf71da13a	yes	no	f6f1ca21d9ab	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump e58604895933 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 8 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pv5c8f2166	yes	no	ba02a68a535b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump f8d939c80db8 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 9 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p5__t1__pvb22875c0	yes	no	840057f96a57	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6894846e46a5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 9 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	yes	no	f3f46ea3e5bb	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump fb67b6d6b719 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	yes	no	9d8dd5976d29	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 28e2a6e491d5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	yes	no	90ca0374b8bc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump a73e1d57ef8f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	yes	no	973d821302f1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1e322e33fcd1 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p1__t1__pvf9acce4c	yes	no	036482d9b330	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1814309cb997 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p1__t1__pv697f40c9	yes	no	83bc475c5f82	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 98a1fd2d2473 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	yes	no	27f1e05557c3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 441e290c7f9c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	yes	no	cb39b6c98c7f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3c75392fccba (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p1__t1__pva2e3974f	yes	no	a645e533c46c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump a263df3adc68 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	yes	no	8a120fce13ba	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c2119a50bb79 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	svc_hi_dsdv_svc_rs__t2	yes	no	b3c8238d2000	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 53a0a59761c0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 2 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t32	yes	no	2031a973db3c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump ea1b2a5f73d1 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 38 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	yes	no	9e79837063af	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 6fb15a92e4f1 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 16 dump pins not in the plan list (unchecked)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	yes	no	156725189dee	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 1c9a27481b5f (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 16 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t66	yes	no	c625ce53c3a8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump ed7a67e70014 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 32 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t62	yes	no	d67a8288e282	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 88eb55091278 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 56 dump pins not in the plan list (unchecked)
+S81	dsdv_slice_lepw_mus_C__t1	yes	no	eb6c99f6bf7e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0540a773b5e6 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 62 dump pins not in the plan list (unchecked)
+S81	gunit__t1	yes	no	5f1d221a559b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 914eb1eaefdf (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	col_h9_r2__t1__clce45cab5__pva8c07948	yes	no	f3cf8a5e5d33	STRAP-OR-TAP-POSITION	0	0	0	clk_t12[0],clk_t13[0],clk_t14[0],clk_t38[0] strap/tap-moved 7 | fresh sha-checked dump ca323ff2e3f0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4
+S81	ot_s81sl_leaf__t54__cl706d9749	yes	no	d9c0e21cae1c	STRAP-OR-TAP-POSITION	0	0	0	clk_t77[0],clk_c10[0],clk_c18[0],clk_c22[0] strap/tap-moved 4 | fresh sha-checked dump 6f73fdcf6c14 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 8 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t69	yes	no	869e27818e3f	STRAP-OR-TAP-POSITION	0	0	0	clk_t32[0],clk_c11[0],clk_c12[0],clk_c20[0] strap/tap-moved 5 | fresh sha-checked dump 61351f51e99e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 44 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t5	yes	no	f9095e2b4271	STRAP-OR-TAP-POSITION	0	0	0	clk_t9[0],clk_t19[0],clk_t23[0],clk_c11[0] strap/tap-moved 7 | fresh sha-checked dump 5a06af29b5ca (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 39 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t44__clf4ea6d4b	yes	no	b587cf5c10a6	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t6[0],clk_t7[0],clk_t10[0] strap/tap-moved 34 | fresh sha-checked dump 7486dd7b81fd (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 20 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t29	yes	no	5e58af2ff1d4	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t29[0],clk_t38[0],clk_t54[0] strap/tap-moved 6 | fresh sha-checked dump acfe4ee61439 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 43 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t14	yes	no	85075eb0b824	STRAP-OR-TAP-POSITION	0	0	0	clk_t3[0],clk_t4[0],clk_t8[0],clk_t22[0] strap/tap-moved 17 | fresh sha-checked dump f097985d37d6 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 50 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t33	yes	no	d6c6ee205b1b	STRAP-OR-TAP-POSITION	0	0	0	clk_t1[0],clk_t11[0],clk_t23[0],clk_t40[0] strap/tap-moved 19 | fresh sha-checked dump e3491099ac9b (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 44 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t52	yes	no	d201d2c183ad	STRAP-OR-TAP-POSITION	0	0	0	clk_t1[0],clk_t5[0],clk_t6[0],clk_t10[0] strap/tap-moved 18 | fresh sha-checked dump f196019f06f0 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 20 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t46	yes	no	b11b28ddae4d	STRAP-OR-TAP-POSITION	0	0	0	clk_t5[0],clk_t7[0],clk_t8[0],clk_t9[0] strap/tap-moved 15 | fresh sha-checked dump 7303ba2ae7f9 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 67 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t22	yes	no	54b95015e78a	STRAP-OR-TAP-POSITION	0	0	0	clk_t8[0],clk_t14[0],clk_t31[0],clk_t32[0] strap/tap-moved 16 | fresh sha-checked dump 9a052ad2592d (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 69 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t47	yes	no	326e7a0b8a85	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t4[0],clk_t5[0],clk_t6[0] strap/tap-moved 32 | fresh sha-checked dump d6c3a0bfbac7 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t36	yes	no	8ad69f8c62e0	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_c12[0],clk_c13[0],clk_c19[0] strap/tap-moved 6 | fresh sha-checked dump 6b15f35cba74 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 60 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t43	yes	no	e993ad3343c6	STRAP-OR-TAP-POSITION	0	0	0	clk_t5[0],clk_t15[0],clk_t21[0],clk_t27[0] strap/tap-moved 21 | fresh sha-checked dump 5947af2308c5 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 26 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t61	yes	no	5d085c234677	STRAP-OR-TAP-POSITION	0	0	0	clk_t59[0],clk_t60[0],clk_t89[0],clk_c15[0] strap/tap-moved 5 | fresh sha-checked dump c699fd46e523 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 77 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t21	yes	no	5fa4a3d71f4e	STRAP-OR-TAP-POSITION	0	0	0	clk_c8[0],clk_c11[0],clk_c12[0],clk_c13[0] strap/tap-moved 5 | fresh sha-checked dump 4c2b9d5b6d8e (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 14 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t7	yes	no	eba5dfd8d8bf	STRAP-OR-TAP-POSITION	0	0	0	clk_t9[0],clk_t22[0],clk_c2[0],clk_c3[0] strap/tap-moved 8 | fresh sha-checked dump d0a00496fc69 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 70 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t67	yes	no	0a948aad7ac2	STRAP-OR-TAP-POSITION	0	0	0	clk_t7[0],clk_t10[0],clk_t35[0],clk_t108[0] strap/tap-moved 10 | fresh sha-checked dump 7f0bef6b9bad (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 86 dump pins not in the plan list (unchecked)
+S81	ot_s81sl_leaf__t75	yes	no	2a5b5827b535	STRAP-OR-TAP-POSITION	0	0	0	clk_c7[0] strap/tap-moved 1 | fresh sha-checked dump a71a3c3f364a (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; 56 dump pins not in the plan list (unchecked)
+S81	svc_hi_dsdv_svc_rs__t2_att	yes	no	225750b3054b	OUTLINE	0	0	0	clk[0],clk_t2[0],clk_t4[0],clk_t5[0] strap/tap-moved 158 | fresh sha-checked dump e48e39b1e163 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 1512.000 x 1857.600 vs slot (1512.0, 1736.64) vs plan outline [1512.0, 1736.64]; 0 moved / 158 soft pins are the consequence of the outline, not a pin-level finding
+S81	ot_s81sl_leaf__t57	yes	no	8ac5a3cc729f	OUTLINE	0	0	5463	ft2_i[0],ft2_i[1],ft2_i[2],ft2_i[3] strap/tap-moved 50 | fresh sha-checked dump eca242a3fd21 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 1546.560 x 1369.440 vs slot (1546.56, 1226.88) vs plan outline [1546.56, 1226.88]; 5463 moved / 50 soft pins are the consequence of the outline, not a pin-level finding
+S81	ot_s81sl_leaf__t6	yes	no	cf3fe2bf8a83	OUTLINE	0	0	2636	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3] strap/tap-moved 185 | fresh sha-checked dump b8f29cadd976 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 1658.880 x 1278.720 vs slot (1512.0, 1278.72) vs plan outline [1512.0, 1278.72]; 2636 moved / 185 soft pins are the consequence of the outline, not a pin-level finding
+S81	svc_hi_dsdv_svc_rs__t3_rs	yes	no	0c1a5dd5adc3	OUTLINE	0	0	17350	ft0_i[0],ft0_i[1],ft0_i[2],ft0_i[3] | fresh sha-checked dump 28048534efe4 (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 777.600 x 2747.520 vs slot (388.8, 2747.52) vs plan outline [388.8, 2747.52]; 17350 moved / 0 soft pins are the consequence of the outline, not a pin-level finding
+S81	ot_s81sl_leaf__t3	yes	no	c72fd9380e18	OUTLINE	0	0	10937	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3] strap/tap-moved 239 | fresh sha-checked dump b0f77cc52a6c (CAND-RUNNER pindump-1221), current plan ports 33aebeb712b4; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 1918.080 x 2039.040 vs slot (1512.0, 1278.72) vs plan outline [1512.0, 1278.72]; 10937 moved / 239 soft pins are the consequence of the outline, not a pin-level finding
+KV	kv3_hub_C	yes	no	7cb4e4e38c9b	OUTLINE	0	0	7791	o_ahub_am_EN[0],o_ahub_am_EN[1],o_ahub_am_EN[2],o_ahub_am_EN[3] strap/tap-moved 726 | die_fit_row.py (rt/current) on the sha-checked dump 9a09d779b049 (KV-HUBC hubC-pindump-1222, db 7cb4e4e38c9b957b.., bbox 4320.0 x 1676.16) vs plan ports of the COUNTED KV plan 5974a7f6a577 (live plan_row_REFLOOR-KV.json sha256 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 read 12-22 on epyc8/9/14, plan outline [2160.0, 1676.16]; ports ports_KV_hub_C_5974a7f6a577.json.gz, 17878 pins, errors []): tool verdict PIN-MOVED 7791 is the consequence of the outline, not a pin-level finding; OUTLINE MISMATCH counts at stage 1 with the owed-plan-row mark (OWNER 12-13): database outline 4320.0 x 1676.16 = SLOT-OUTLINES slot (4320, 1676.16, plan_row_KV-AREA-C5) vs counted plan outline [2160.0, 1676.16]; tally 02:41 selects 7cb4e4e38c9b; no FITS row against the private plan f9ceeaf3 (COORD 12-22)
+QC	cbf_q00__cl1b5a6458	yes	yes	c34a34d8e201	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, 12-22): record c07e876b0b2c (INDEX row exists, AGIdock qwen_compute/cbf_q00__cl1b5a6458__ax_c34a34d8e2); dump sha-checked: odbdump.py eb01f688 on sobase2/6_final.odb sha c34a34d8e201.., 4449 pins, bbox 1235.52 x 2531.52, pins and bbox identical to the counted 2b1bd399b2b9 dump (3fadebdc30f0); ports lanes/evidence/RECORDS-HYGIENE/slot/ports_QC.json.gz; slot 1235.52 x 2531.52; stage1/signed columns as the swapped counted row
+HEAD	hd_mesh	yes	yes	b995800a32fc	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record cbcc42596eb3; dump sha b995800a32fc; 2347 pins, bbox [0.0, 0.0, 604.8, 1226.88]; measured: drc_truth real 0 of 719 markers under tool afbc5313f50d; SIGN-HEAD signoff SIGNED TT +5.76 FF internal +9.32 (own route_bind drc 0); defcmp (validated) 18 of 363104 nets changed, specials/components/pins equal, one clock net clknet_leaf_19_clk_t16 under COORD exception; counted fc0e0d70a653; pin dump of the counted db identical to the new one (SIGN-HEAD pins_counted.json == pins_6_final.json, cmp)
+QC	slw_st_a_v2__cl9f076a5c	yes	yes	c79c3773c4ec	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 25bef097d479; dump sha c79c3773c4ec; 10883 pins, bbox [0.0, 0.0, 622.08, 1339.2]; measured: drc_truth real 0 of 296 markers under tool afbc5313f50d; SIGN-QC-SLW signoff SIGNED TT -11.27 FF hold PASS internal hold 0; 14 changed nets = 11 planned + 3 accepted (COORD compared); original d6d9fadcdb4a
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	yes	0831b8de6b6e	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 79cd330e4ff4; dump sha 0831b8de6b6e; 494 pins, bbox [0.0, 0.0, 162.0, 162.0]; measured: drc_truth real 0 of 96 markers under tool afbc5313f50d; SIGN-QC-REST signoff SIGNED TT +28.0 FF -67.72 at 334 input-port starts only, internal hold 0 violators; SDC-PROVENANCE-WAIVER row written 12-22; changed nets exactly net4815 and u_r.sr_reset[3] accepted by COORD; record kind t replaces record c68c2169b9b9 (kind c) on db 59466e53427f; pin dump from sha-checked SIGN-QC-REST rep/sobase 6_final.odb on epyc13
+S81	dsdv_gunit_l1	yes	yes	086790649bec	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1ece19c41a11; dump sha 086790649bec; 3521 pins, bbox [0.0, 0.0, 345.6, 216.0]; measured: drc_truth real 0 under afbc5313f50d; SIGN-S81 signoff SIGNED profile minimal; replaces counted record; pin dump from sha-checked SIGN-S81-1222 sobase_F odb on epyc7
+S81	dsdv_gunit_l2	yes	yes	aa3bd1980806	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 3a420a53100b; dump sha aa3bd1980806; 3144 pins, bbox [0.0, 0.0, 345.6, 43.2]; measured: drc_truth real 0 under afbc5313f50d; SIGN-S81 signoff SIGNED profile minimal; replaces counted record; pin dump from sha-checked SIGN-S81-1222 sobase_F odb on epyc7
+KV	kv_cland_w1057_ns_94a44	yes	yes	b2e56b46b5ad	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1cd376199c5e; dump sha b2e56b46b5ad; 2161 pins, bbox [0.0, 0.0, 165.024, 57.024]; measured: drc_truth real 0 of 70 under afbc5313f50d; SIGN-KV2 signoff.json SIGNED profile minimal TT +218.69, FF boundary hold -0.17 ps (advisory io_hold_parent, port starts), internal hold 0 violators; SDC-PROVENANCE-WAIVER row present; INDEX element is the wrong name kq_kv_cland_w1057_ns_94a44_synth0 (record 1cd376199c5e), no unit of that name is counted; pin dump from sha-checked SIGN-KV2 sobase2 odb on epyc13
+KV	qkd_hr_core_guard	yes	yes	26b9c1f683a4	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 2c23ddbd6aa2; dump sha 26b9c1f683a4; 1175 pins, bbox [0.0, 0.0, 120.96, 120.96]; measured: drc_truth real 0 of 134 markers under afbc5313f50d (intel3 SIGN-KV2/units/qkd_hr_core_guard/sobase2/6_final.odb, sha checked); SIGN-KV2 signoff SIGNED minimal TT +23.73 FF +8.22 internal hold 0; SDC-PROVENANCE-WAIVER row present; INDEX row of this db is under the wrong element name hc_qkd_hr_core_guard__120_96x120_96 (record 2c23ddbd6aa2); the rightly named record f9a374d071e5 is not in the INDEX yet
+KV	qkd_hr_cdc_ci	yes	yes	7412ad1a9036	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record b89666c8c0ae; dump sha 7412ad1a9036; 1103 pins, bbox [0.0, 0.0, 129.6, 129.6]; measured: drc_truth real 0 of 163 markers under afbc5313f50d (epyc13 SIGN-KV2/units/qkd_hr_cdc_ci/sobase2/6_final.odb, sha checked); SIGN-KV2 signoff SIGNED minimal, internal hold 0; SDC-PROVENANCE-WAIVER row present; INDEX row exists under the right name
+HEAD	hd_host_w	yes	yes	babf48a7ce59	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 9f68213331c5; dump sha babf48a7ce59; 2809 pins, bbox [0.0, 0.0, 734.4, 570.24]; measured: drc_truth real 0 of 300 markers under afbc5313f50d (epyc10 HEAD-REBUILD/hd_host_w/armA_move/r1/v); HEAD-REBUILD signoff SIGNED minimal TT +34.55, internal FF hold 0 violators, port-start FF hold -107.99 ps at 8 input ports (parent obligation); pin dump from sha-checked sobase2/6_final.odb (675 MB) on epyc10; replaces the 12-08 DIE-BOUND row of 46480bbe8415
+QC	qfd_dv_s8x_btab	yes	yes	aba225c442d9	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record d3e0ce129114; dump sha aba225c442d9; 1318 pins, bbox [0.0, 0.0, 293.76, 155.52]; measured: drc_truth real 0 of 54 under afbc5313f50d; signoff SIGNED minimal TT +386.05 FF +19.91 (0 violators) internal hold 0; generated SDC 9519373555a06d95 (COORD: control on the original reproduces the old record 366.81/7.44/51.9); face_guard: supplementary run pending; INDEX row is under the wrong name codex_btab_mif1_1847 (alias row added); pin dump from the exported 6_final.odb (sha checked, 59170731 B)
+S81	ot_s81sl_vn_b	yes	yes	6f5aa3e40382	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 80cea5049402; dump sha 6f5aa3e40382; 953 pins, bbox [0.0, 0.0, 356.4, 172.8]; measured: drc_truth real 0 of 412 under afbc5313f50d; SIGNED r708 TT +47.06 FF +11.45 internal hold 0; SDC e25b362c06ce = byte copy of the counted build's own post-route 6_final.sdc (waiver row), no rebuilt SDC
+S81	dsdv_gunit_l0	yes	yes	e6f3fe53fc6c	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 94da3e9c612a; dump sha e6f3fe53fc6c; 3499 pins, bbox [0.0, 0.0, 345.6, 172.8]; measured: drc_truth real 0 of 57 under 61cc00834b7b; SIGNED r708 TT +104.84 FF +3.88 internal hold 0; SDC = waiver row file
+QC	sta_cland_w515_s_s10	yes	yes	b8d431264282	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record a0706be3c1d0; dump sha b8d431264282; 1052 pins, bbox [0.0, 0.0, 88.56, 51.84]; measured: drc_truth real 0 of 17 under 61cc00834b7b (drc_truth.py of main, OT_DRC_TRUTH_LOAD_BOX off: no class_l/load_box in the result); SIGNED under the unit's own archived SDC 78118fa26656 TT +144.39 FF +11.08; pin_wire_scan 47adb07b37d2 {} on both b8d43 and b128 (COUNT-AUDIT own run, sha-checked inputs); the five counted parents hold the same coarse master, so no counted parent database changes
+HEAD	hd_st_n3_turn	yes	yes	07a7448ff872	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 7c81f31242df; dump sha 07a7448ff872; 2118 pins, bbox [0.0, 0.0, 1304.64, 604.8]; pin dump odbdump eb01f688 on epyc10 of the exact db bytes; SIGNED minimal under waiver SDC 05d3862c52b3 (SDC-PROVENANCE-WAIVER 0fc30ae0499e): TT +161.02, FF -114.22 on 13 port-start ends, internal hold 0; M7 pin-pair scan 0 below rule (lanes/evidence/COUNT-AUDIT/hd_st_n3_turn_07a7)
+HEAD	hd_tile	yes	no	1eb5e1297019	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record b3ef33ef5a13; dump sha 1eb5e1297019; 1266 pins, bbox [0.0, 0.0, 717.12, 1036.8]; plan ports regenerated by DIE-HEAD from plan_vt2_d a539f305a9bc (ports_hd_tile_vt2d.json.gz sha 14fb1631aac1); die_fit_row FITS 0/0/0 on both a406e9d44d81 and 1eb5e1297019, all 4 rst_start_raw landing pins and 78 taps/27 straps at offset 0.000 um; pin dump odbdump eb01f688 on epyc10 of the exact bytes; M7 pin-pair scan 1 pair at 32 nm = rule, 0 below (lanes/evidence/COUNT-AUDIT/hd_tile_1eb5); SIGNED minimal TT -35.57 FF -76.58 port-start only internal hold 0; drc_truth real 0 of 305 tool afbc5313f50d; merged DRC PASS verdict 78d3bc7f2f08
+S81	dsfd_su_t_rxsb	yes	yes	b2a569ff51bb	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 1a10c8bf8c8f; dump sha b2a569ff51bb; 131 pins, bbox [0.0, 0.0, 140.4, 140.4]; repaired db of record 1a10c8bf8c8f (2 of 81300 nets changed = the 2 planned); drc_truth 61cc00834b7b real 0 of 123 markers; route_bind OK drc 0; pin-pair scan 0 pairs below 40 nm (192 boxes M4/M5); counted before: c0261b8e5891 (real 1); INDEX row + archive db sha verified
+HEAD	ot_s81hd_he_epc	yes	yes	1d9d8d2b865e	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 25b50e5049c3; dump sha 1d9d8d2b865e; 2446 pins, bbox [0.0, 0.0, 224.64, 492.48]; repaired db of record 25b50e5049c3 (9 of 67393 nets changed = the 9 planned); drc_truth 61cc00834b7b real 0 of 243; route_bind OK drc 0; pins identical to counted 63bb24d399d3 (2546 boxes), 0 pin pairs below 40 nm; counted before: 63bb24d399d3 (real 6); INDEX row line 2802 + archive db sha verified
+HEAD	hd_ctl_n	yes	yes	00c6f465f52b	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 8d2cb5297815; dump sha 00c6f465f52b; 2352 pins, bbox [0.0, 0.0, 1296.0, 708.48]; repaired db of record 8d2cb5297815 (2 nets changed = the 2 planned: w3u_s1_q[500], u_ft_w3u_s2/net51288); drc_truth 61cc00834b7b real 0 of 125 markers; short scan 0; route_bind OK drc 0 (3154 obstructions equal to base); pin scan 2649 pin boxes, 0 pairs below 32 nm (19 M6 pairs at exactly 32.0); pins-only scan 0 shorts; netlist_alias FAIL same as counted record; counted before: 98ab6a16c03c (real 1)
+KV	kv_cland_w525_ns_4e51a	yes	yes	8ac7be0c5428	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record caee160d47a0; dump sha 8ac7be0c5428; 1081 pins, bbox [0.0, 0.0, 85.968, 54.432]; repaired db of record caee160d47a0 (SIGN-KV, SIGNED under SDC-PROVENANCE-WAIVER row 32: TT +160.9 FF +3.3); drc_truth 61cc00834b7b real 0 of 23 markers; pins-only scan 0 shorts, 1119 pin shapes, 0 pin pairs below 40 nm; counted before: 9bcd23e17a40
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	7bf7521a79f1	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record e88945f3507e; dump sha 7bf7521a79f1; 11028 pins, bbox [0.0, 0.0, 622.08, 1339.2]; repaired db of record e88945f3507e (SIGN-QC-SLE); drc_truth 61cc00834b7b real 0 of 626 markers (no load box), plain, evidence/SIGN-QC-SLE/cl18eece69_7bf7/drc_truth_7bf7521a79f1.json; QC-DRC-CLASS hardened three-pass real 0 undecided 0 of 4169 distinct markers all ARTEFACT, verdict.json sha256 f6df769277a68d5878328c6d8abb1ab667ea306cd41c542927e6526b93eacaea at lanes/evidence/QC-DRC-CLASS/passesH/sle_st_a_v1__cl989804f6__cl18eece69-7bf7521a79f1/, tools main 777 passes_verdict.py 221a38990a8d, chk.sh 251adb14652d, drc_passes_seeded.sh fa31716d4948; route_binding.json router drc 0; record e88945f3507e in the signed store; pins-only scan 0 shorts, 11169 pin shapes, 338 pin pairs below 40 nm all at exactly 32.0 nm (none below 32); pin_wire_scan 0 overlaps (SIGN-QC-SLE); type equality vs 360abf481a2c: netlist/sdc/face_guard/land_slots same sha, 11030 pins md5, 15 macros equal; counted before: 360abf481a2c
+HEAD	hd_lep0N_w	yes	no	327cae364328	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 0ed80af0fe06; dump sha 327cae364328; 5491 pins, bbox [0.0, 0.0, 855.36, 1408.32]; armR5 database of record 0ed80af0fe06 (HEAD-REBUILD, final netlist, SIGNED minimal profile, read from epyc9 so3/signoff.json, hub copy evidence/COUNT-AUDIT/lepw_direct/signoff.json, COUNT-DIRECT row needed: record not in the signed store); drc_truth 61cc00834b7b real 0 of 511 (no load box); pins-only scan 0 shorts, 5884 pin shapes, 232 pin pairs under 40 nm all exactly 32.0 nm (none below 32); pin shapes identical to the bound db b51199abd078: 5884 vs 5884 pin boxes equal, two independent runs (HEAD-REBUILD BTerm dump armR5/pincmp, and COUNT-AUDIT pins-only scan of the archive db), shapes only, no abstract LEF text written; pin-wire scan {} exit 0; kit SDC (sdc_lint PASS, sha 55210fe68141) ; macro LEF and FF/TT lib shas of the record (lep_pair lef a18a0f164d45 ff acca9f17f1cd, sram lef 5cbda5845276 ff 3b6e6dbe88c2) are byte-equal to the counted b51199abd078 stage2_kit.tar.gz, no other core sha; FF lib headers 0.77 V 0 C; DIE-HEAD-PIPE 12-23 withdrew its WRONG finding: lep_pair FF lib acca9f17f1cd is a real FF lib (clock-to-output FF minus TT median -138.5 ps), a rebuilt lib (new lib 4fa90c7848f7) gives the same clock-to-output and an equal or lower hold requirement, so the internal FF hold 0 stands (source DIE-HEAD-PIPE 12-23); counted before: b51199abd078 (stage1, NOT SIGNED)
+HEAD	hd_spn_end	yes	yes	566345b0a030	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 14ff36568e4b; dump sha 566345b0a030; 5229 pins, bbox [0.0, 0.0, 587.52, 2073.6]; hd_spn_end5 repair db
+HEAD	hd_host_n	yes	yes	0bde47c08347	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record bac76b8b7c35; dump sha 0bde47c08347; 1729 pins, bbox [0.0, 0.0, 1442.88, 656.64]; hd_host_n repair db 0bde47c08347
+HEAD	hd_st_n3_turn	yes	yes	162aa24a3d18	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record a89dcd4a6bed; dump sha 162aa24a3d18; 2118 pins, bbox [0.0, 0.0, 1304.64, 604.8]; hd_st_n3_turn bound record db 162aa24a3d18
+QC	slw_fe_v2__clf110fab2	no	no	17c9dd12fb22	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d24f7bf0cee3
+HEAD	hd_tile	no	no	330d23dd4a94	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=c969e334f62d
+HEAD	hd_lep0N_w	no	no	3f2844b7b7be	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=cf39a28ca792
+QC	sle_fw_v2__cl69f5e854	no	no	41e7c7c216ae	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8dbf5b60b21e
+QC	sle_fw_v1__clf58b4dfb	no	no	d4e0e2620c13	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=33f6c03d48ea
+HEAD	hd_spn	no	no	be95616542fa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4562d4071282
+QC	slw_su_l0__cl76fb247e	no	no	71b0c50a66a6	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6cbdb2480a25
+QC	native59	no	no	c9a484041d47	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4eef5ab2f480
+QC	slw_hc2__cl6bcaba89	no	no	dce8dc151fbf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=b50969efd619
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	no	no	26c53368f0d1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d76fab9ae506
+QC	slw_st_a_v2__cl9f076a5c	no	no	895e932fdef8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=2c426e296912
+QC	coll_ft__cla4a25d77	no	no	c8760043925c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=9fffeab50446
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	no	no	7896ec9040ce	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=ef26a27e07bb
+S81	dsdv_eng_rr_h1	no	no	016f78086baf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=de9941149f07
+QC	slw_stm_v1__cle34a73c3	yes	no	c0899d3fe2bf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d1a1ee14f0dc
+QC	slw_fe_v1__clfe325744__cldb4efe33	no	no	fc92725ab1f8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=87365f5bbbc0
+QC	slw_hc2__cla3497502__cldc737267	no	no	53c88b7c3c5b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=02ac412e763e
+QC	sle_fw_v1__cl9d029624	no	no	8fd6a4528ae9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=1b9940366a88
+QC	sle_fw_v2__cl6740750e	yes	yes	bbd3ae918ef0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=3b153c29a4ad
+QC	sle_su_l0__cl086d85ba	no	no	9fb7eae97178	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=5616d7a37ddb
+QC	sle_su_l1__cl5ea486db	yes	no	f0a5a3d8c534	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=af61813ba8db
+QC	slw_su_l1__cla2a78701	yes	no	bfd909d09b7c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=66a601963c4d
+QC	sle_fe_v1__cl8210183c	yes	yes	5d973208ec9e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=42bf43ec90ab
+QC	slw_hc2__cla3497502__cl16607c7a	yes	yes	f67c843ceb34	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=7bd88f15c82c
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	yes	yes	1bdf50fc52fc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=546fa49ef294
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	yes	bbef4a64f1d0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=04c1a18c476b
+QC	coll_core	yes	no	272454ab8731	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=261b65150319
+QC	slw_fe_v1__cl95cd1d0c	no	no	c0c3f6b5222b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=51d46fedd518
+QC	slw_fe_v2__cle312294d	no	no	df759cbb5707	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=447819c73ce1
+QC	slw_su_l0__cl1e5219ea	no	no	068d339bfd31	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=0f8f5db07cd6
+HEAD	hd_tile	no	no	f64f1cffa6db	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=c969e334f62d

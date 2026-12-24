@@ -1,0 +1,69 @@
+# COUNT-FRICTION-1 11-14: <host><TAB><signoff.json path>.  Read straight from the host by the counter (no walk, no commit/tag, no archive wait);
+# counts when the record passes counts_signed (verdict SIGNED or R-MINIMAL gates).  Add a row, the next count picks it up.
+epyc10	/srv/opentallas-scratch3/claude/kv-pvfin-1/signoff_s8pin2b/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/die-s81-85/t51w_c/s81p_slice_station__t51_ot_s81_station_t51_native_w_rc51c/signoff/signoff.json
+epyc2	/srv/opentallas-scratch2/claude/codex-kv-ex-closure-1131/place70/signoff/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/head-97/hepc_south/eco99_south_g2/i1/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/type-hdctln/pregrt/signoff/signoff.json
+epyc10	/srv/opentallas-scratch2/claude/type-kvphy/pg/kv3_phy_v1/signoff/signoff.json
+intel1	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z4_1113/items/hd_turn_b/attempt_3/gen/hd_turn_b/eco99_b/i1/signoff/signoff.json
+epyc2	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/kv101ns_3465fe9/items/kv3_phy/gen/kv3_phy/signoff_eco_1794637855774715825/signoff.json
+intel1	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z4_1113/items/hd_spn_wshim_tx/attempt_5/gen/hd_spn_wshim_tx/signoff/signoff.json
+epyc2	/srv/opentallas-scratch3/claude/auto-resign/qwen_kvsys/kv3_sys_SD_v1__flow-20261113-ai-kv__053d02ec/signoff/signoff.json
+epyc2	/srv/opentallas-scratch3/claude/auto-resign/qwen_kvsys/kv3_phy__flow-20261113-ai-kv__0d63f21a/signoff/signoff.json
+epyc2	/srv/opentallas-scratch3/claude/auto-resign/qwen_kvsys/qkd_astk_ex_s__flow-20261113-ai-kv__75e190c5/signoff/signoff.json
+intel2	/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ftm__a09cbc70ae/kit/signoff_eco_1794161118684171331/signoff.json
+epyc2	/srv/opentallas-scratch2/claude/die-s81-85/t41eco/loop/i1/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/phys-s81/t41/eco/i1/signoff/signoff.json
+epyc10	/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_rx__2dd0d8c9fd/kit/signoff_eco_1794665616814522014/signoff.json
+epyc2	/srv/opentallas-scratch2/claude/head-99/pk_st_n4/hd_st_n4/signoff_20261114_163835_3423836/signoff.json
+epyc2	/srv/opentallas-scratch3/claude/variants-1/qwen_kvsys/kv3_sys_SD/gen/kv3_sys_SD/eco_ko4s_135525/i1/signoff/signoff.json
+AGIdock	/archive/opentallas-signed-1114/qwen_compute/phy_serdes/signoff.json
+AGIdock	/archive/opentallas-signed-1114/qwen_compute/phy_serdes_b/signoff.json
+AGIdock	/archive/opentallas-signed-1114/qwen_compute/phy_ucie_kv/signoff.json
+# COORD ruling 11-14 (loop-gap 18:1x): qwen_kvsys qkd_ahub (hc_qkd_ahub__604_8x440_64) COUNTABLE: R-MINIMAL passes (DRC 0, TT +19.38, FF +1.57, LEC EQUIVALENT); the NOT SIGNED verdict string is only 22 advisory slew drv pins. signoff.json sha 62caf26a3ce2, 6_final.odb sha 39fba597d827 (verified equal on rtx-pro, AGIdock and epyc2 source).
+AGIdock	/archive/opentallas-signed-1114/qwen_kvsys/qkd_ahub/signoff.json
+# FLOW-HEALTH-1 11-15 (FABLE-CENSUS-1815): the 3 QC n9 cores CORE-ROWS-1115 built as lane kits, ARCHIVED-BOTH in AGIdock INDEX.tsv rows 436-438
+epyc9	/srv/opentallas-scratch2/claude/core-rows-1115/eco_q_h17_u5/i1/signoff/signoff.json
+epyc9	/srv/opentallas-scratch2/claude/core-rows-1115/eco_q_h18a_u5/i1/signoff/signoff.json
+epyc9	/srv/opentallas-scratch2/claude/core-rows-1115/b/q_h18b_u5/sta_region_nb0_h18_n9_s11/kits/sta_region_nb0_h18_n9_s11_synth0/signoff/signoff.json
+epyc9	/srv/opentallas-scratch2/claude/autopilot/closed/qwen_kvsys/kv3_io_ft_v1__66e6607e3f/kit/signoff_eco_1794784071323437646/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/smc_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/smd_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/sml_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/smr_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/h4_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/irg_hsfp_mm3b/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff0_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff8_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff16_h259/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff24_h259/signoff/signoff.json
+epyc2	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-STA-HOLD/slw_st_a_v1__clfc5867a6__pvf82a6c28_1125003449/gen/slw_st_a_v1__clfc5867a6__pvf82a6c28/eco2_nearmiss/x1/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_own_1130/private/S81-OWNERLESS/iqf__t1_1130225423/gen/iqf__t1/eco2_20261201_192242_3247479/x1/signoff/signoff.json
+epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/s81__ot_s81_spine_h10r2l2__t1__a3458275/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/197db3da45d496f7/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/MERGED-DRC/cdc319_1206/data_repair/stage2/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/SIGN-KV/cdc319/stage2/signoff.json
+epyc10	/srv/opentallas-scratch2/claude/SIGN-KV/ahub_1207/m8/stage2/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/glue_bd/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/KV-ECTLK-EX/q0-h15-direct-cfg-source/kit/s2close/gc/so3/signoff.json
+epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/ftc/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-KV/e2/stage5/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl6740750e/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsfd_su_t_rxsb/so_X3/signoff.json
+intel3	/srv/opentallas-scratch3/claude/HEAD-DRC-FIX/he_so2/so_A/signoff.json
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/w525_direct/signoff.json
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/lepw_direct/signoff.json
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SIGN-HEAD/dchn-merged-1224/so2/signoff.json
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/cl94_direct/signoff.json	227dfd33fd2a b46255cf0c0a
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/fw2a_trim_direct/signoff.json	0859a5c5f966 5362f9638f7f
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/slw_fe_v2__clf110fab2_direct/signoff.json	b8ce4bd8305d 17c9dd12fb22
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/slw_fw_v2__cl8537f156_direct/signoff.json	422326def281 5697ba96490a
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/hd_tile_direct/signoff.json	5e8349bb47a4 330d23dd4a94
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/hd_lep0N_w_direct/signoff.json	7a07c48095f0 3f2844b7b7be
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/sle_fw_v2__cl69f5e854_direct/signoff.json	740a1361f00d 41e7c7c216ae
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/sle_fw_v1__clf58b4dfb_direct/signoff.json	2b0f3d7d522a d4e0e2620c13
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/hd_spn_direct/signoff.json	cf6d3b63a6a6 be95616542fa
+intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COUNT-AUDIT/slw_su_l0__cl76fb247e_direct/signoff.json	d96a0f0e1e3a 71b0c50a66a6
