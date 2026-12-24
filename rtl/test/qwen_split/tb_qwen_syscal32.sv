@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module syscal32_case #(parameter NE=32, AW=$clog2(NE), MUT=0)(output reg done);
+module syscal32_case #(parameter NE=32, AW=$clog2(NE), MUT=0, RUNDUP=0)(output reg done);
   localparam G=NE/16,NB=(NE+31)/32;
   reg ck=0;always #5 ck=~ck;
   reg rn=0,cw=0,st=0,sg=0,ht=0;
@@ -9,7 +9,7 @@ module syscal32_case #(parameter NE=32, AW=$clog2(NE), MUT=0)(output reg done);
   integer checks=0,events=0,passid=0;
   ot_qwen_d2d_cal #(.NE(NE)) gold(.ck(ck),.rst_n(rn),.cfg_we(cw),.cfg_addr(ca),.cfg_data(cd),
     .start(st),.start_seg(sg),.halt(ht),.ev_v(av),.ev_port(ap),.ev_kind(ak),.ev_beat(ab),.running(ar),.fault(af));
-  ot_qwen_d2d_cal_sysface32 #(.NE(NE),.MUT(MUT)) dut(.ck(ck),.rst_n({(3+2*G){rn}}),
+  ot_qwen_d2d_cal_sysface32 #(.NE(NE),.MUT(MUT),.RUNDUP(RUNDUP)) dut(.ck(ck),.rst_n({(3+2*G){rn}}),
     .cfg_we(cw),.cfg_addr(ca),.cfg_data_k({NB{cd}}),.cfg_seg_k({(3*G+1){cd[AW-1:0]}}),
     .start_k({(6+2*G){st}}),.halt_k({(6+2*G){ht}}),.seg_k({(4+G){sg}}),
     .ev_v(bv),.ev_port(bp),.ev_kind(bk),.ev_beat(bb),.running(br),.fault(bf));
@@ -57,11 +57,11 @@ module syscal32_case #(parameter NE=32, AW=$clog2(NE), MUT=0)(output reg done);
     $display("SYSCAL32_CASE_PASS NE=%0d MUT=%0d checks=%0d events=%0d",NE,MUT,checks,events);done=1;
   end
 endmodule
-module tb_qwen_syscal32 #(parameter MUT=0);
+module tb_qwen_syscal32 #(parameter MUT=0, RUNDUP=0);
   wire a,b,c;
-  syscal32_case #(.NE(16),.MUT(MUT)) t16(a);
-  syscal32_case #(.NE(32),.MUT(MUT)) t32(b);
-  syscal32_case #(.NE(64),.MUT(MUT)) t64(c);
+  syscal32_case #(.NE(16),.MUT(MUT),.RUNDUP(RUNDUP)) t16(a);
+  syscal32_case #(.NE(32),.MUT(MUT),.RUNDUP(RUNDUP)) t32(b);
+  syscal32_case #(.NE(64),.MUT(MUT),.RUNDUP(RUNDUP)) t64(c);
   initial begin wait(a&&b&&c);$display("SYSCAL32_PASS");$finish;end
   initial begin #2000000;$fatal(1,"SYSCAL32_TIMEOUT");end
 endmodule
