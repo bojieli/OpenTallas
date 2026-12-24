@@ -2893,3 +2893,4 @@
 - 2026-12-23 20:59 PST FLEET-FIX to COORD: epyc9 scratch2 free is 57 GB < 60 GB at 20:59:53.
 - 2026-12-23 20:59 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 04:59Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   62 min | QC-KRUN | ..s-scratch2/claude/QC-KRUN/mdrc_m_cl76m8_eco1_e10 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 93 - 100 headroom | admits now: epyc14,epyc8,intel3,epyc9
+- 2026-12-23 21:00 PST FLEET-FIX to COORD: epyc14 30-minute watch after the hold lift ended: min MemAvailable 106 GB, never below 60; hold stays lifted.
