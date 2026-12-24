@@ -105,6 +105,9 @@ def test_resolve_targets_by_name_pattern_and_variant():
     assert F.resolve_targets(types, "blk_t2, nothing") == {"blk_t2", "x"}
     assert F.resolve_targets(types, "blk_*") == {"blk_t1", "blk_t1__v2", "blk_t2", "x"}
     assert F.resolve_targets(types, None) == set()
+    assert F.resolve_targets([], None) == set()
+    with pytest.raises(F.FtLegError):
+        F.resolve_targets([], "x")
 
 
 def _bind_args(tmp_path):
@@ -159,7 +162,7 @@ def test_die_kit_write_kit_is_wired_report_only(monkeypatch, tmp_path):
     import die_trial as DT
     seen = []
 
-    class Stop(Exception):
+    class Stop(BaseException):      # BaseException: the report-only guard in write_kit swallows Exception
         pass
 
     def fake(raw, targets=None, **k):
@@ -169,3 +172,106 @@ def test_die_kit_write_kit_is_wired_report_only(monkeypatch, tmp_path):
     with pytest.raises(Stop):
         DT.write_kit(str(pathlib.Path(__file__).parent / "examples" / "tiny_plan.json"), str(tmp_path))
     assert seen and "partition_types" in seen[0][0] and not seen[0][1]
+
+
+def test_empty_env_limit_is_unset_and_says_so():
+    logs = run(plan(**{TGT: ptype(404.0)}), {TGT}, {"OT_FT_LEG_MAX_UM": ""})
+    assert "leg limit 405 um (default; OT_FT_LEG_MAX_UM is set but empty: treated as unset)" in logs[0]
+    run(plan(**{TGT: ptype(404.0)}), {TGT}, {"OT_FT_LEG_MAX_UM": "  "})
+
+
+@pytest.mark.parametrize("v", ["abc", "-5", "0", "nan", "inf", "4o5"])
+def test_bad_env_limit_refuses_for_a_target_with_a_clear_message(v):
+    with pytest.raises(F.FtLegError) as e:
+        run(plan(**{TGT: ptype(100.0)}), {TGT}, {"OT_FT_LEG_MAX_UM": v})
+    assert "OT_FT_LEG_MAX_UM=%r is not a positive number of um (unset it for the default 405)" % v in str(e.value)
+
+
+def test_bad_env_limit_in_report_only_warns_and_uses_the_default():
+    logs = run(plan(**{OTH: ptype(500.0)}), None, {"OT_FT_LEG_MAX_UM": "abc"})
+    assert any(l.startswith("ft_leg_gate: WARNING OT_FT_LEG_MAX_UM='abc' is not a positive number") and "using the default 405 um" in l for l in logs)
+    assert any("1 other type(s) with ft legs > 405 um" in l for l in logs)
+
+
+def test_slot_with_stations_but_no_window_is_not_judged_never_fails_and_is_reported():
+    t = ptype(900.0)
+    t["ft_slots"][0].pop("out_window_um")
+    p = plan(**{TGT: t})
+    logs = run(p, {TGT})                                      # even a target: defined as 'not judged', no failure
+    assert "ft_leg_gate: cannot judge (no-window) type blk_t1 slot s0: has stations but no in/out window: leg not judged" in logs
+    t["ft_slots"][0]["out_window_um"] = [400, 600]
+    with pytest.raises(F.FtLegError):                          # with the window the same slot fails
+        run(p, {TGT})
+
+
+def test_slot_without_stations_is_silent():
+    t = ptype(900.0)
+    t["ft_slots"][0]["regs_um"] = []
+    assert not any("cannot judge" in l for l in run(plan(**{TGT: t}), {TGT}))
+
+
+@pytest.mark.parametrize("mut,why", [
+    (lambda t: t.pop("outline_um"), "KeyError"),
+    (lambda t: t["ft_slots"][0].update(in_face="X"), "KeyError"),
+])
+def test_malformed_target_slot_refuses_naming_the_slot_other_type_only_warns(mut, why):
+    bad = ptype(100.0)
+    mut(bad)
+    with pytest.raises(F.FtLegError) as e:
+        run(plan(**{TGT: bad}), {TGT})
+    assert "cannot judge type blk_t1 slot s0: %s" % why in str(e.value)
+    logs = run(plan(**{TGT: ptype(100.0), OTH: bad}), {TGT})          # another type: warning line, no failure
+    assert any(l.startswith("ft_leg_gate: cannot judge (malformed) type other_t2 slot s0: " + why) for l in logs)
+
+
+def test_malformed_types_and_lists_never_raise_in_report_only():
+    p = {"partition_types": {"a": None, "b": {"ft_slots": None}, "c": {"ft_slots": "x"}, "d": ptype(100.0)}}
+    logs = run(p, None)
+    assert "ft_leg_gate: cannot judge (malformed) type a: type is NoneType, not an object" in logs
+    assert "ft_leg_gate: cannot judge (malformed) type c: ft_slots is str, not a list" in logs
+    assert not any("type b" in l for l in logs)
+    assert any("cannot judge (malformed) type <plan>: partition_types is list" in l for l in run({"partition_types": []}, None))
+
+
+def test_malformed_ft_slots_of_the_target_refuses():
+    with pytest.raises(F.FtLegError) as e:
+        run({"partition_types": {TGT: {"ft_slots": "x"}}}, {TGT})
+    assert "cannot judge type blk_t1: ft_slots is str, not a list" in str(e.value)
+
+
+def test_cmd_bind_refuses_a_malformed_plan_with_a_reason_not_a_traceback(monkeypatch, tmp_path, capsys):
+    BD, Stop = _prep_bind(monkeypatch, {"partition_types": ["x"]}, tmp_path)
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", TGT)
+    assert BD.cmd_bind(_bind_args(tmp_path)) == 4
+    assert "bind: REFUSED: ft_leg_gate FAILED" in capsys.readouterr().out
+    BD, Stop = _prep_bind(monkeypatch, plan(**{TGT: {"outline_um": [1, 1], "ft_slots": 5}}), tmp_path)
+    assert BD.cmd_bind(_bind_args(tmp_path)) == 4
+    monkeypatch.setattr(F, "check", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert BD.cmd_bind(_bind_args(tmp_path)) == 4
+    assert "bind: REFUSED: ft_leg_gate cannot read the plan: RuntimeError: boom" in capsys.readouterr().out
+
+
+def test_cmd_bind_refuses_a_bad_env_limit(monkeypatch, tmp_path, capsys):
+    BD, Stop = _prep_bind(monkeypatch, plan(**{TGT: ptype(100.0)}), tmp_path)
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", TGT)
+    monkeypatch.setenv("OT_FT_LEG_MAX_UM", "abc")
+    assert BD.cmd_bind(_bind_args(tmp_path)) == 4
+    assert "OT_FT_LEG_MAX_UM='abc' is not a positive number" in capsys.readouterr().out
+
+
+def test_write_kit_never_aborts_on_a_gate_exception_only_warns(monkeypatch, tmp_path, capsys):
+    import die_trial as DT
+
+    class Stop(BaseException):
+        pass
+
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+
+    def later(*a, **k):
+        raise Stop
+    monkeypatch.setattr(F, "check", boom)
+    monkeypatch.setattr(DT, "closed_view_candidates", later)          # the first call after the gate: reached = the kit continued
+    with pytest.raises(Stop):
+        DT.write_kit(str(pathlib.Path(__file__).parent / "examples" / "tiny_plan.json"), str(tmp_path))
+    assert "ft_leg_gate: WARNING cannot judge the plan (RuntimeError: boom); die kit continues" in capsys.readouterr().out

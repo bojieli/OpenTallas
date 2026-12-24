@@ -7557,6 +7557,9 @@ def cmd_bind(a):
     except ft_leg_gate.FtLegError as exc:
         print("bind: REFUSED: " + str(exc), flush=True)
         return 4
+    except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
+        print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is not None:
