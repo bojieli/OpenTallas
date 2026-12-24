@@ -3703,3 +3703,13 @@
 - 2026-12-24 03:45 PST FLEET-FIX [FLEET-FIX -> COORD] 11:45Z epyc9 scratch2 free 410.0 GB (+21.6 GB/h since watch start); epyc8 scratch2 free 219 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 03:45 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 11:45Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   53 min | SIGN-HEAD | ..tallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 50 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 104 - 48 he | admits now: intel3,epyc7,epyc9
+- 2026-12-24 03:56 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 11:56Z (read-only watch; owner lane in column; no restart by me):
+  - 11:49Z epyc7 runitem runitem-kv3_pv_v3-ddf09f55  lane=KV-PV-REBUILD | (no error line in journal)
+  - 11:49Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/r2e_v8_kit_1224 lane=KV-PV-REBUILD | KW_FAIL place: ot-run: host epyc14 lacks image openroad/orfs:asap7lock-ot6-e13-0ccf995a, placing elsewhere ot-
+  - 11:40Z epyc8 runitem runitem-cbn_q00__cldbcda913-c06afbeb  lane=QC-* | (no error line in journal)
+  - 11:46Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2457210_tt_48737 exit=137 oth-ubuntu-2456438-1798112371
+  - 11:45Z epyc14 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: retime_tt_A exit=137 oth-ubuntu-2606463-1798112285
+  - 11:47Z intel2 runitem runitem-hd_lep0N-0a923b30  lane=? | (no error line in journal)
+  - 11:47Z intel2 KW_FAIL runitem.launch.log oord/autopilot/private_specs/HEAD-REBUILD/s81_head_hd_lep0N_1224034606 lane=S81-* | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc14 0.0 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
+  - 11:43Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free5 exit=137 oth-ubuntu-1195561-1798112587
+  - 11:47Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2595682-22769 exit=137 oth-ubuntu-2592977-1798094663
