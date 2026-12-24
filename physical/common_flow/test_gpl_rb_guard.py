@@ -62,3 +62,25 @@ def test_the_limit_can_be_changed_or_switched_off(tmp_path):
 def test_a_kit_that_already_has_the_loop_off_is_not_touched(tmp_path):
     r, calls, _ = run(tmp_path, cfg="export GPL_ROUTABILITY_DRIVEN = 0\n", log=LOOP, sleep=4)
     assert calls == ["STUB place"]
+
+
+def test_the_rerun_runs_the_kits_pre_global_place_hooks_again(tmp_path):
+    """COORD 12-24: the restart is from scratch, so a kit's rowless hook (PRE_GLOBAL_PLACE_TCL in config.mk) must run in the re-run as well.  The stub make reads config.mk like the
+    flow does and records each hook run; the wrapper must leave config.mk and the hook file in place."""
+    w = tmp_path / "w"; (w / "run/logs/asap7/d/base").mkdir(parents=True); (tmp_path / "s").mkdir()
+    (w / "config.mk").write_text("export PRE_GLOBAL_PLACE_TCL = /work/rowless_hook.tcl\n")
+    (w / "rowless_hook.tcl").write_text("# hook\n"); (w / "grt183_resume.tcl").write_text("")
+    (tmp_path / "s/global_route.tcl").write_text("source_step_tcl PRE GLOBAL_ROUTE\nload_design 4_cts.odb 4_cts.sdc\nerase_non_stage_variables grt\n")
+    stub = tmp_path / "stub.sh"
+    stub.write_text("#!/bin/bash\n"
+                    'grep -q PRE_GLOBAL_PLACE_TCL %(w)s/config.mk && [ -f %(w)s/rowless_hook.tcl ] && echo "HOOK $*" >> %(w)s/hooks.txt\n'
+                    'case "$*" in *GPL_ROUTABILITY_DRIVEN=0*) exit 0;; esac\n'
+                    "printf '%%s' '%(log)s' > %(w)s/run/logs/asap7/d/base/3_3_place_gp.tmp.log\nsleep 6\n" % dict(w=w, log=LOOP.replace("%", "%%")))
+    stub.chmod(0o755)
+    env = dict(os.environ, OT_GRT183_WORK=str(w), OT_GRT183_SCRIPTS=str(tmp_path / "s"), OT_GRT_STALL_POLL="1", OT_GRT_STALL_KILL_WAIT="1")
+    for k in ("OT_GPL_RB_MAX", "OT_GPL_RB_CONG", "OT_DPL_DIAMOND_LIMIT_S"):
+        env.pop(k, None)
+    r = subprocess.run(["bash", str(SH), str(stub), "place"], env=env, capture_output=True, text=True, timeout=90)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (w / "hooks.txt").read_text().splitlines() == ["HOOK place", "HOOK place GPL_ROUTABILITY_DRIVEN=0"]
+    assert "PRE_GLOBAL_PLACE_TCL" in (w / "config.mk").read_text() and (w / "rowless_hook.tcl").exists()
