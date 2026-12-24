@@ -3563,3 +3563,4 @@
   - 09:51Z epyc9 KW_FAIL run_cl141_e9h.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ce live=1 bytes=5549 code_lines=7
   - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
 - 2026-12-24 02:01 PST FLEET-FIX [FLEET-FIX -> COORD] 10:01Z epyc9 scratch2 free 135.4 GB (+6.4 GB/h since watch start); epyc8 scratch2 free 377 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 02:04 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 10:04Z
