@@ -101633,3 +101633,5 @@ intel3: ok
   | epyc13 | 23 GB | 5 (304 GB, oldest 0.2 h) | 185 GB free | new folders ok |
   | epyc14 | 17 GB | 11 (604 GB, oldest 0.2 h) | 471 GB free | new folders ok |
   | intel3 | 116 GB | 2 (152 GB, oldest 0.0 h) | 191 GB free | new folders ok |
+- 2026-12-24 07:44 PST AUTO-EXPORT qwen_compute/cbf_q00_s2 (spool intel3:/srv/opentallas-scratch2/claude/private/QC-REBUILD-3/armW2/W69/kit/cbf_q00_s2/stage1/signoff.json) ARCHIVED-STREAM qwen_compute/cbf_q00_s2__ax_f528f15c88 (full record both stores), ODB sha f528f15c880d, record 2886025b0e31, TT None FF None, INDEX rows on both
+- 2026-12-24 07:44 PST DIED [S81-DSDV-LIVE] ot-run oth-ubuntu-4180657-1798126861 on tolerant-swine: rc=12 after 188 s, ended 07:44:01 env=wave+4, log /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b5live/A2b_grt44_intel2.launch.log, cmd: --mem 44 --threads 16 --hosts intel2 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b5live/armb_t3c/gen -- env | class=NO-PATTERN cause=RESYNTH-GUARD: make goal grt would rebuild from synth: /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b5live/ar
