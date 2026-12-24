@@ -118347,3 +118347,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 54.3 h: no stage log, cpu idle 0.0 cores, job 54.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 53.6 h: no stage log, cpu idle 0.0 cores, job 53.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 54.3 h: no stage log, cpu idle 0.0 cores, job 54.3 h (hung)
+- 2026-12-24 00:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (3 new): epyc13 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc7 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc9: rt/current e46b3d1cbc8f != hub 37690721dcde. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
