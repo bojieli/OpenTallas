@@ -2826,6 +2826,7 @@ def newest_green(cur, full, root=None, hold=None):
 # `sha<TAB>until<TAB>reason<TAB>set_by`; '#' and blank lines ignored; sha = 12 hex or `*` (everything); until = YYYY-MM-DD (holds through that UTC day) or YYYY-MM-DDTHH:MMZ.
 # A line matches the candidate main when sha12(candidate) == sha, or the held sha is an ancestor of the candidate and not already in rt/current (everything later that contains it).
 HOLD_LOG_EVERY_S = 3600
+HOLD_ERR_BY = "ot-tools-sync"
 
 
 def hold_file():
@@ -2847,11 +2848,12 @@ def hold_lines(path=None, now=None):
     now = time.time() if now is None else now
     try:
         raw = f.read_text()
+        if raw and not raw.endswith("\n"):
+            raise ValueError("truncated: no final newline (writes are whole-file tmp + rename)")
     except FileNotFoundError:
         return []
-    except OSError as e:
-        log(f"hold: {f} unreadable, no hold: {type(e).__name__}: {e}")
-        return []
+    except (OSError, ValueError) as e:                     # a file that cannot be read / decoded fails CLOSED: a hold on everything, never "no hold"
+        return [("*", "unreadable", f"HOLD-FILE UNREADABLE {f}: {type(e).__name__}: {e}"[:300], HOLD_ERR_BY)]
     out = []
     for n, line in enumerate(raw.splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
@@ -2900,7 +2902,10 @@ def hold_log_once(full, h, cur, now_ts=None):
         st = {}
     if key in st and now_ts - st[key] < HOLD_LOG_EVERY_S:
         return False
-    log(f"follow: HOLD {sha12(full)} {h[2]} (set by {h[3]} until {h[1]}); rt/current stays {cur or '-'}")
+    if h[3] == HOLD_ERR_BY and h[1] == "unreadable":
+        log(f"follow: {h[2]}; no promotion; rt/current stays {cur or '-'}")
+    else:
+        log(f"follow: HOLD {sha12(full)} {h[2]} (set by {h[3]} until {h[1]}); rt/current stays {cur or '-'}")
     st = {k: v for k, v in st.items() if now_ts - v < 2 * HOLD_LOG_EVERY_S}
     st[key] = now_ts
     try:
@@ -2927,7 +2932,12 @@ def hold_cli(args, out=print, who=None):
     sub = args[0] if args else "list"
     try:
         raw = f.read_text()
-    except OSError:
+    except FileNotFoundError:
+        raw = ""
+    except (OSError, ValueError) as e:
+        if sub in ("add", "rm"):
+            out(f"hold {sub}: {f} cannot be read ({type(e).__name__}: {e}); not rewriting it, fix or remove it by hand")
+            return 1
         raw = ""
     keep = raw.splitlines()
     if sub == "list":

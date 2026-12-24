@@ -151,6 +151,67 @@ class Hold(unittest.TestCase):
         rc, synced = self.gated(c[0], c[4], c[2], [c[3]])
         self.assertEqual((rc, synced), (0, []))
 
+    def bad_file(self, kind):
+        f = self.m.RT / "rt-hold"
+        if kind == "binary":
+            f.write_bytes(b"\xff\xfe\x00bad\n")
+        elif kind == "truncated":
+            f.write_text(self.line(self.c[1][:12], FUT, "wh")[:-3])
+        elif kind == "dir":
+            f.mkdir()
+        elif kind == "chmod":
+            f.write_text(self.line("*", PAST))
+            f.chmod(0)
+            self.addCleanup(f.chmod, 0o600)
+
+    def test_unreadable_file_fails_closed(self):
+        import os
+        kinds = ["binary", "truncated", "dir"] + (["chmod"] if os.getuid() else [])
+        for kind in kinds:
+            with self.subTest(kind):
+                shutil.rmtree(self.m.RT / "rt-hold", ignore_errors=True)
+                (self.m.RT / "rt-hold").unlink(missing_ok=True) if not (self.m.RT / "rt-hold").is_dir() else None
+                self.logs.clear()
+                (self.m.RT / ".rt-hold-logged.json").unlink(missing_ok=True)
+                self.bad_file(kind)
+                rc, synced = self.follow_locked_nofile(self.c[0], self.c[2])
+                self.assertEqual((rc, synced), (0, []))
+                self.assertTrue(any(l.startswith("follow: HOLD-FILE UNREADABLE ") and str(self.m.RT / "rt-hold") in l and "no promotion" in l
+                                    for l in self.logs), self.logs)
+
+    def follow_locked_nofile(self, cur, full):
+        m = self.m
+        m.fetch_runtime_main = lambda: full
+        m.current = lambda: cur[:12]
+        m.release_mode = lambda: "off"
+        synced = []
+        m.sync_guarded = lambda *a, **k: synced.append(a) or 0
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            return m.follow_locked(False), synced
+
+    def test_valid_file_and_missing_file_still_work(self):
+        self.hold(self.line(self.c[1][:12], PAST))
+        self.assertEqual(self.follow_locked_nofile(self.c[0], self.c[2])[1].__len__(), 1)
+        (self.m.RT / "rt-hold").unlink()
+        self.assertEqual(self.follow_locked_nofile(self.c[0], self.c[2])[1].__len__(), 1)
+
+    def test_unreadable_file_explicit_sync_bypasses_with_warning(self):
+        m = self.m
+        (m.RT / "rt-hold").write_bytes(b"\xff\xff\n")
+        calls = []
+        m.sync_guarded = lambda *a, **k: calls.append(a) or 0
+        m.current = lambda: ""
+        with mock.patch("sys.argv", ["x", "sync", "--sha", self.c[1], "--no-hosts"]):
+            self.assertEqual(m._main(), 0)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(any("WARNING" in l for l in self.logs))
+
+    def test_cli_does_not_rewrite_unreadable_file(self):
+        out = []
+        (self.m.RT / "rt-hold").write_bytes(b"\xff\xff\n")
+        self.assertEqual(self.m.hold_cli(["add", self.c[1][:12], FUT, "x"], out.append), 1)
+        self.assertEqual((self.m.RT / "rt-hold").read_bytes(), b"\xff\xff\n")
+
     def test_follow_without_hold_syncs(self):
         rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12], PAST))
         self.assertEqual((rc, len(synced)), (0, 1))
