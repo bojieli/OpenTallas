@@ -839,11 +839,11 @@ def signoff_cmd(rt, base, kit, name, out, image):
 
 # ASK-FLOOR 12-24 (FLEET-FIX / COORD): the ECO route peaks at 83-92 GiB and the class ask is 100 GB (MEM-ASK-1224); a lane that
 # submitted 60 lost the route to earlyoom at 82.9 GiB.  The ask is the ot-run --mem, i.e. this process's cgroup limit.
-HOLD_ECO_ASK_FLOOR_GB = 95
+HOLD_ECO_ASK_FLOOR_GB = 95        # GiB = 102,005,473,280 bytes: above the 92 GiB class peak, at or below the 100 GiB class ask
 
 
 def own_memory_limit_gb(proc_cgroup="/proc/self/cgroup", cgroot="/sys/fs/cgroup"):
-    """The first finite memory.max in GB (1e9 bytes; a 100 GB and a 100 GiB ask both clear the 95 GB floor) on this process's cgroup path and its parents; None when unreadable or unlimited."""
+    """The first finite memory.max in GiB (ot-heavy sets limits in GiB: ot-run --mem 100 is 100 GiB) on this process's cgroup path and its parents; None when unreadable or unlimited."""
     try:
         rel = ""
         for line in Path(proc_cgroup).read_text().splitlines():
@@ -855,7 +855,7 @@ def own_memory_limit_gb(proc_cgroup="/proc/self/cgroup", cgroot="/sys/fs/cgroup"
             if f.is_file():
                 v = f.read_text().strip()
                 if v and v != "max":
-                    return int(v) / 1e9
+                    return int(v) / 2**30
             if d == Path(cgroot) or d == d.parent:
                 return None
             d = d.parent
@@ -874,11 +874,11 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
         return None
     why = environ.get("OT_HEI_ALLOW_SMALL_ASK", "").strip()
     if why:
-        print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GB < %d GB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
+        print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GiB < %d GiB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
         return None
-    return ("hold_eco_internal_run: refusing, this job's memory limit is %.0f GB (%.0f GiB); the hold-ECO route peaks at 83-92 GiB (class ask %d GB, "
-            "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d, or set "
-            "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, limit_gb * 1e9 / 2**30, 100, 100))
+    return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB; the hold-ECO route peaks at 83-92 GiB (class ask %d GiB, "
+            "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d (GiB), or set "
+            "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, 100, 100))
 
 
 def main(argv=None):
