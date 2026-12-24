@@ -3498,3 +3498,9 @@
   - 09:23Z epyc9 marker FAIL_GEN_missing_core_macros_0835.log SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | PLAN_CORE_MACROS ot_hgi_sfu_programme_store_r10: 1 macro master(s) ['ot_sram_1r1w_512x256_m1_r2c2'] but plan c
   - 09:23Z epyc9 marker FAIL_first_repair_67.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
   (+12 more in evidence/FLEET-FIX/FAILED-KITS.md)
+- 2026-12-24 01:35 PST FLEET-FIX 30-min disk line 09:35:08Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
