@@ -5,6 +5,7 @@ input path exists there.  A host is ELIGIBLE when free memory >= --mem, disk >= 
 (a host with missing inputs is listed as NEEDS-COPY with the missing paths, never eligible: a copy costs disk and time the memory table does not show).
 Prints the hosts best first (most free memory); the first line is the choice.  Exit 0 if one is eligible, 1 if none (then queue where the inputs are).
 Use:  H=$(pick_host.py --mem 60 --disk 5 --inputs /srv/.../db.odb --hosts epyc9,intel2,epyc13 --first) && ot-run ... --strict-host --hosts $H
+Paths must be ABSOLUTE (~ and $HOME are not expanded: they read as missing). Run it from the workstation or the hub (it uses ssh).
 Read only: it starts and cancels nothing."""
 import argparse, json, subprocess, sys
 
@@ -37,8 +38,8 @@ def rank(infos, mem, disk=0):
         h = i["host"]
         if "error" in i:
             bad.append((h, "UNREACHABLE " + i["error"]))
-        elif i.get("free_gb") is None or i.get("disk_gb") is None:
-            bad.append((h, "NO-DATA reconcile gave no free_gb/disk_gb"))
+        elif i.get("free_gb") is None or i.get("disk_gb") is None or i["disk_gb"] < 0:
+            bad.append((h, "NO-DATA reconcile gave no free_gb / disk_gb (disk -1 = scratch dir missing on this host)"))
         elif i["missing"]:
             bad.append((h, "NEEDS-COPY missing " + ",".join(i["missing"])))
         elif i["free_gb"] < mem:
@@ -61,6 +62,8 @@ def main(argv=None):
     ap.add_argument("--first", action="store_true", help="print only the best host")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.mem <= 0:
+        ap.error("--mem must be > 0")
     infos = [probe(h, a.scratch, a.inputs) for h in a.hosts.split(",") if h]
     ok, bad = rank(infos, a.mem, a.disk)
     if a.json:

@@ -25,11 +25,38 @@ def test_main_uses_probe_and_exit_code(monkeypatch, capsys):
 
 
 def test_probe_parses_reconcile_and_missing(monkeypatch):
-    out = json.dumps(dict(free_gb=70, admit_gb=80, waiting_gb=10, disk_gb=150)) + "\n---\nMISSING '/a b'\n"
+    out = json.dumps(dict(free_gb=70, admit_gb=80, waiting_gb=10, disk_gb=150)) + "\n---\nMISSING /a b\n"
     class R: stdout = out
     seen = {}
     def run(cmd, **k): seen["cmd"] = cmd; return R()
     monkeypatch.setattr(P.subprocess, "run", run)
     i = P.probe("h1", "/s", ["/a b", "/c"])
-    assert i["free_gb"] == 70 and i["disk_gb"] == 150 and i["missing"] == ["'/a b'"]
+    assert i["free_gb"] == 70 and i["disk_gb"] == 150 and i["missing"] == ["/a b"]
     assert "ot-heavy-reconcile --free '/s'" in seen["cmd"][-1] and "test -e '/a b'" in seen["cmd"][-1]
+
+
+def test_disk_minus_one_is_no_data_even_with_disk_zero():
+    ok, bad = P.rank([H("m", disk=-1)], 1, 0)
+    assert not ok and bad[0][1].startswith("NO-DATA")
+
+
+def test_first_prints_only_best_and_tiebreak(monkeypatch, capsys):
+    data = {"a": H("a", free=100, disk=50), "b": H("b", free=100, disk=90), "c": H("c", free=100, disk=90)}
+    monkeypatch.setattr(P, "probe", lambda host, scratch, inputs, timeout=45: data[host])
+    assert P.main(["--mem", "10", "--hosts", "a,b,c", "--first"]) == 0
+    assert capsys.readouterr().out.strip().splitlines() == ["b"]       # equal memory: more disk, then host name
+
+
+def test_mem_must_be_positive():
+    import pytest
+    with pytest.raises(SystemExit):
+        P.main(["--mem", "0", "--hosts", "a"])
+
+
+def test_ssh_is_batchmode_with_timeout(monkeypatch):
+    seen = {}
+    class R: stdout = json.dumps(dict(free_gb=1, admit_gb=1, waiting_gb=0, disk_gb=1)) + "\n---\n"
+    def run(cmd, **k): seen.update(cmd=cmd, k=k); return R()
+    monkeypatch.setattr(P.subprocess, "run", run)
+    P.probe("h", "/s", [], timeout=33)
+    assert "BatchMode=yes" in seen["cmd"] and seen["k"]["timeout"] == 33
