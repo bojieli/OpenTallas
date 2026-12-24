@@ -20,6 +20,7 @@ def pick(*tokens):
 DEF = pick("lintjoin() {", "RLP=; rm -f")
 IFJ = pick('\\"\\$OT_LINT_JOIN\\" = grt', "elif [ \\$rc = 0 ]; then python3 -I /work/rtl_lint.py ")
 PRE = pick("then lintjoin; rc=\\$?; fi; \\")
+TAPJ = pick("LINT-JOIN before the CTS step")
 FIN = pick("then lintjoin; lr=\\$?;")
 
 
@@ -28,12 +29,14 @@ def run(tmp_path, lint, flow, mode="grt", goal="grt", rc0=0, timeout=60):
     (tmp_path / "rtl_lint.py").write_text(lint)
     bindir = tmp_path / "bin"
     bindir.mkdir(exist_ok=True)
-    if not (bindir / "make").exists():
-        os.symlink("/bin/sleep", bindir / "make")
+    if not (bindir / "make").exists():        # a script, not a symlink: /bin/sleep is a uutils multicall binary on the fleet and refuses another name
+        (bindir / "make").write_text('#!/bin/bash\n/bin/sleep "$@" >/dev/null 2>&1 &\nwait $!\n')
+        (bindir / "make").chmod(0o755)
     body = (DEF + IFJ).replace("/work", ".")
     pre = PRE.replace("/work", ".").replace("$GOAL", goal)
     fin = FIN.replace("/work", ".")
-    cmd = ('bash -c "rc=%d; OT_LINT_JOIN=%s; ' % (rc0, mode) + body + flow + pre
+    tapj = TAPJ.replace("/work", ".").replace("$GOAL", goal)
+    cmd = ('bash -c "rc=%d; OT_LINT_JOIN=%s; ' % (rc0, mode) + body + flow + tapj + CTS_STEP + pre
            + r'if [ \$rc = 0 ] && [ \"\$RLP\" = \"\" -o -n \"\$RLP\" ]; then echo reached_grt_gate > ./grt_gate; fi; ' + fin + r'exit \$rc"')
     t0 = time.time()
     r = subprocess.run(["bash", "-c", cmd], cwd=tmp_path, capture_output=True, text=True, timeout=timeout,
@@ -41,6 +44,7 @@ def run(tmp_path, lint, flow, mode="grt", goal="grt", rc0=0, timeout=60):
     return r, time.time() - t0
 
 
+CTS_STEP = r"if [ \$rc = 0 ]; then touch cts_ran; fi; "
 FLOW_SHORT = r"if [ \$rc = 0 ]; then make 0.5; rc=\$?; fi; "
 FLOW_LONG = r"if [ \$rc = 0 ]; then make 40; rc=\$?; fi; "
 
@@ -144,3 +148,18 @@ def test_join_option_is_recorded_and_a_bad_value_refused(tmp_path):
     assert not (tmp_path / "lint_join.json").exists()
     r = host(tmp_path, {"OT_LINT_JOIN": "never", "OT_RTL_LINT_CACHE": ""})
     assert r.returncode == 3 and "FAIL_PREFLOOR OT_LINT_JOIN=never" in (tmp_path / "FAIL_PREFLOOR").read_text()
+
+
+@pytest.mark.parametrize("knob", ["OT_TAP_GRT_PRE", "OT_PINREG_PAD"])
+def test_a_kit_with_the_tap_pre_pass_joins_before_cts(tmp_path, knob):
+    """the GRT-RC tap pre-pass is a global route inside the cts step: the join must come before it (PR-REVIEW-4 on #1075)"""
+    (tmp_path / "config.mk").write_text(f"export {knob} = 1\n")
+    r, _ = run(tmp_path, "import time\ntime.sleep(2)\nraise SystemExit(1)\n", FLOW_SHORT)
+    assert r.returncode == 8 and "rtl_lint (FAIL or NOT RUN)" in marker(tmp_path)
+    assert not (tmp_path / "cts_ran").exists(), "cts (and its tap pre-pass GRT) must not start before a FAIL is known"
+
+
+def test_a_kit_without_the_tap_pre_pass_runs_cts_beside_the_lint(tmp_path):
+    (tmp_path / "config.mk").write_text("export OT_OTHER = 1\n")
+    r, _ = run(tmp_path, "import time\ntime.sleep(2)\nraise SystemExit(1)\n", FLOW_SHORT)
+    assert (tmp_path / "cts_ran").exists() and r.returncode == 8

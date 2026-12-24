@@ -323,3 +323,9 @@ def test_include_after_a_comment_is_keyed(env):
     assert env.lint()['lint_cache']['status'] == 'STORED'
     (env.kit / 'rtl' / 'inc.svh').write_text('`define X 2\n')
     assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_the_lint_receipt_carries_the_yosys_peak_memory(env):
+    """LINT-JOIN 12-24: the lint now shares the flow container's --memory cap; its peak is recorded and printed"""
+    rec = env.lint()
+    assert isinstance(rec['yosys_peak_rss_mb'], int) and rec['yosys_peak_rss_mb'] >= 0
