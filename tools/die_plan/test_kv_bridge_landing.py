@@ -244,6 +244,27 @@ class T_(unittest.TestCase):
         self.assertFalse(os.path.exists(f"{d}/o.json"))
         open(f"{d}/s.sdc", "w").write("set_false_path -from [get_ports {strap_ca_k_a}]\n")
         self.assertEqual(G.main(args), 0)
+        # a second statement (reset-pad exception) is fine when every strap bit is covered; commented lines do not count
+        open(f"{d}/s.sdc", "w").write("# set_false_path -from [get_ports {strap_ca_zz}]\nset_false_path -from [get_ports {strap_ca_k_a}]\n"
+                                      "set_false_path -from [get_ports {rst_pad}]\n")
+        self.assertEqual(G.main(args), 0)
+        open(f"{d}/n.v", "w").write("module m(input wire [1:0] strap_ca_k_a, /* input strap_ca_hid, */ input x);")
+        self.assertEqual(G.main(args), 0)
+
+    def test_main_passes_fall_ports(self):
+        plan, counted, b = fixture()
+        b["ports"]["P1"].update(d_lo_ps=-400.0, d_hi_ps=-300.0)   # legal only for a falling-edge writer
+        d = self._files(plan, counted, b)
+        args = [f"{d}/plan.json", f"{d}/side.json", f"{d}/bind.json", "--out", f"{d}/o.json"]
+        cab = G._cab()
+        old = cab.write_fall_ports
+        try:
+            cab.write_fall_ports = lambda b_, p_: set()
+            self.assertEqual(G.main(args), 1)
+            cab.write_fall_ports = lambda b_, p_: {"P1"}
+            self.assertEqual(G.main(args), 0)
+        finally:
+            cab.write_fall_ports = old
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ no legal origin, depth change, a missing d interval or start edge, a count-frame
 a changed existing counted row, a ring-lite grouping change in any type (ring_lite_groups), sched_lat < 1.
 
     kv_bridge_landing.py PLAN COUNTED_SIDECAR BIND_JSON --out PATCH.json [--sidecar-out SIDE.json]
-                         [--margin-ps 100] [--depth1 4] [--candidates CAND.json] [--allow-frame-mismatch]
+                         [--margin-ps 100] [--depth1 4] [--candidates CAND.json] [--strap-check NETLIST SDC]...
 
 BIND_JSON: count_align_bind document of the bridged plan (period_ps, regions{part:{n_nominal,tree_port}}, optional
 parts, ports{pid:{d_lo_ps,d_hi_ps,wander_ps}}, start_ports).  CAND.json {bridge: [n_bb, ...]} lists alternative origins
@@ -345,7 +345,7 @@ def main(argv=None):
     patch, errs = build(plan, side["count_aligned"], b, a.margin_ps, a.depth1, candidates=cand, fall=fall)
     for nlf, sdf in a.strap_check:
         miss, extra, n = strap_false_path_check(open(nlf).read(), open(sdf).read())
-        if miss or extra or n != 1:
+        if miss or extra or n < 1:
             errs.append(f"strap/set_false_path {nlf}: missing {miss[:3]} extra {extra[:3]} statements {n}")
     print("pieces", len(patch["pieces"]), "errors", len(errs))
     for e in errs[:50]:
