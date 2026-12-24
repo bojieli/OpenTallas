@@ -3731,3 +3731,13 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 04:11 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 12:11Z (read-only watch; owner lane in column; no restart by me):
+  - 11:53Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_0c1dea9df3 exit=137 oth-ubuntu-1179203-1798112836
+  - 11:59Z epyc10 runitem runitem-slw_su_c__cl19bb38ef-414b586b  lane=QC-* | (no error line in journal)
+  - 12:00Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-7b440bab  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 12:00Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-0c1feda1  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 12:02Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-d2822548  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 12:02Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-5cab864b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 11:59Z epyc10 KW_FAIL runitem_vwcK11_19.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL geom_run: NOT-RUN-REPEAT SETUP key=QC-REBUILD-2:2121cb048c cause=SETUP: NOT-RUN SETUP missing input /s
+  - 12:09Z epyc13 KW_FAIL runitem.log PHY-BRIDGE/widen10/arm_phyb_w1w2 lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs_w__t1 has no placement_guides; no s
+  - 12:00Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2675482_tt_65273 exit=137 oth-ubuntu-2674675-1798112830
