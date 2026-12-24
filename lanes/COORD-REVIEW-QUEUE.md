@@ -104189,3 +104189,4 @@ intel3: ok
   - 22:34Z intel2 runitem runitem-hd_lep0N-8b8031c9  lane=? | (no error line in journal)
   - 22:33Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q00_s2-1967473 exit=137 oth-ubuntu-1898029-1798103044
 - 2026-12-24 14:42 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 171 GB, falling 46 GB/h, floor 50 GB in 2.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; PIN-GAP 16 GB/h; QC-KRUN-2 5 GB/h units oth-ubuntu-3046045-1798151529; S81-DIE-KIT 4 GB/h units oth-ubuntu-2670286-1798151023,oth-ubuntu-2906394-1798151354; QC-SLW-PROOF 4 GB/h units oth-ubuntu-2060149-1798102972 (cron disk_rate.py; read-only)
+- OPS-LANE 14:42 PST trend: intel3 scratch2 170556 MB.
