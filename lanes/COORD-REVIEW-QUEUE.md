@@ -115327,3 +115327,14 @@ intel3: ok
 - 2026-12-23 19:05 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P5] type-s81-col-h9-r0-p5/fa_ee6f8140 on epyc9: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P5] type-s81-col-h9-r0-p5/fm_8995e794 on epyc9: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:06 PST DIED [private] ot-run otrun-tolerant-swine-911019 on tolerant-swine: rc=78 after 9 s, ended 19:06:16, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/dt8a_e14/dt.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/dt8a_e14 --mem 40 --threads 8 -- env OT_AUTO_EXPORT=0 TMPDIR=/srv/ | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/dt8a_e14 exists on none of the candi
+- 2026-12-23 19:06 PST FLEET HOSTS TABLE 2026-12-23 19:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 259 / 1007 | 128 | 137.40 / 96 | ? / ? | -
+  epyc8 | 144 / 1007 | 107 | 185.91 / 96 | ? / ? | -
+  epyc9 | 195 / 1007 | 292 | 105.32 / 96 | ? / ? | -
+  epyc10 | 313 / 1007 | 520 | 72.37 / 96 | ? / ? | -
+  epyc13 | 890 / 1007 | 75 | 5.08 / 96 | ? / ? | -
+  epyc14 | 245 / 1007 | 311 | 106.30 / 96 | ? / ? | -
+  intel3 | 330 / 1007 | 144 | 176.10 / 112 | ? / ? | -
+  intel2 | 485 / 1007 | 121 | 67.80 / 112 | ? / ? | -
+- 2026-12-23 19:06 PST DIED [private] ot-run otrun-tolerant-swine-911021 on tolerant-swine: rc=78 after 13 s, ended 19:06:21, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14/check.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14 --mem 40 --threads 8 -- env OT_AUTO_EXPORT=0 TMPDIR=/srv/ | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14 exists on none of the candi
