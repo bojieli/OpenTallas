@@ -4,10 +4,10 @@ import clock_bay_maps_die as M
 
 
 def test_the_counted_database_is_chosen_never_the_newer_one():
-    cache = {"plans": {"a": {"die": "d", "signed_types": {"t": ["epyc2:/x/signoff.json SIGNED-NO-TAG", "epyc6:/y/s.json",
-                                                                 "INDEX-CREDIT epyc2:/z"], "u": ["epyc6:/y/s.json"]}}}}
+    cache = {"plans": {"a": {"die": "d", "signed_types": {"t": ["epyc7:/x/signoff.json SIGNED-NO-TAG", "epyc6:/y/s.json",
+                                                                 "INDEX-CREDIT epyc7:/z"], "u": ["epyc6:/y/s.json"]}}}}
     r = M.signed_records(cache, "d")
-    assert r == {"t": [("epyc2", "/x/signoff.json")], "u": []}
+    assert r == {"t": [("epyc7", "/x/signoff.json")], "u": []}
     # two records: the OLDER one is counted, a newer uncounted one exists
     c = [("h", "old", "o1", 10, "A" * 64, "r" * 64), ("h", "new", "o2", 11, "B" * 64, "s" * 64)]
     got = M.choose(c, {11}, ("A" * 64, "r" * 64))
