@@ -3194,3 +3194,14 @@
   - epyc7 (reserve 168): earlier answer stands: growth of running jobs at class peak, no ended jobs.
   So the biggest single lever is the --mem request of the lanes (SIGN-QC-SLE 80 vs 27, bind 64 vs 13), not a tool fault. Want me to tell SIGN-QC-SLE and the bind owners by name?
   (c) ingest: fork --dry done (scanned 101,353, store 3,076, new inside 24 h 2); the port --dry is still scanning (epyc10 took 469 s, others pending); the 23:35 run will start on the fork as it is, I install after it ends and the dry numbers are equal.
+- 2026-12-23 23:24 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:24Z (read-only watch; owner lane in column; no restart by me):
+  - 07:13Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_246009_tt_33627 exit=137 oth-ubuntu-150890-1798096056
+  - 07:08Z epyc8 runitem runitem-slw_fe_v1__clfe325744__cl08d14f0d-c601c1e3  lane=QC-* | (no error line in journal)
+  - 07:08Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-aebc5ee6  lane=QC-* | (no error line in journal)
+  - 07:11Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-2faf8c8c  lane=QC-* | (no error line in journal)
+  - 07:18Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-d03e62c5  lane=QC-* | (no error line in journal)
+  - 07:18Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-449aaf16  lane=QC-* | (no error line in journal)
+  - 07:18Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t6-3359057 exit=137 oth-ubuntu-3334955-1798078916
+  - 07:09Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-c79_one-2963879 exit=137 oth-ubuntu-2962841-1798091340
+  - 07:09Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3007649_tt_77583 exit=137 oth-ubuntu-3005028-1798094602
+  - 07:11Z intel3 marker FAIL_PREFLOOR PHY-BRIDGE/kit/k12c/phy_bridge__8_12 lane=? | FAIL_PREFLOOR kit_preflight
