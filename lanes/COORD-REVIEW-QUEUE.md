@@ -101996,3 +101996,14 @@ intel3: ok
   - kitb_t10sp4i and kitb_t8sp1i: binds are clean (n_errors 0 for both, bind_report present). The run-item died in gen; the chain scripts are restarted (chaingP2 pids 1760942 t10, 1760944 t8, ask 48 GB). The kit step runs again from the start.
   - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
   - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
+- 2026-12-24 08:44 PST FLEET-FIX HOST TABLE 16:44Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 73 GB | 0 | 243 GB free | new folders ok |
+  | epyc7 | 1 GB | 5 (214 GB, oldest 0.1 h) | 946 GB free | new folders ok |
+  | epyc8 | 9 GB | 8 (384 GB, oldest 0.1 h) | 504 GB free | new folders ok |
+  | epyc9 | 160 GB | 1 (74 GB, oldest 0.0 h) | 647 GB free | new folders ok |
+  | epyc10 | 360 GB | 17 (736 GB, oldest 0.1 h) | 503 GB free | new folders ok |
+  | epyc13 | 11 GB | 4 (222 GB, oldest 0.1 h) | 386 GB free | new folders ok |
+  | epyc14 | 66 GB | 9 (531 GB, oldest 0.2 h) | 442 GB free | new folders ok |
+  | intel3 | 119 GB | 1 (38 GB, oldest 0.1 h) | 121 GB free | new job folders REFUSED (DRAINING) |
