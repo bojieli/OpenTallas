@@ -4777,3 +4777,11 @@
   50 min | SIGN-KV2 | ..e/SIGN-KV2/golden1224/fresh/qkd_hr_core_peer/rb3 | asked epyc7 | declared 48 -> 43 (bind) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 136 - 48 headroom | admits now: epyc14,epyc10,intel3,epyc9
   36 min | SIGN-QC-SLW | ..rv/opentallas-scratch2/claude/SIGN-QC-SLW/c08rb8 | asked epyc8 | declared 66 -> 43 (bind) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -3 - 48 headro | admits now: epyc14,epyc10,intel3,epyc9
 - 2026-12-24 15:53 PST FLEET-FIX [FLEET-FIX -> COORD] 23:53Z epyc9 scratch2 free 369.1 GB (+11.3 GB/h since watch start); epyc8 scratch2 free 236 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 15:55 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:55Z (read-only watch; owner lane in column; no restart by me):
+  - 23:37Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3492429-14774 exit=137 oth-ubuntu-3470838-1798155333
+  - 23:46Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2920250_ff_13825 exit=137 oth-ubuntu-3572259-1797891295
+  - 23:46Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t1-f1fefd35  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 23:47Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1977166-1333 exit=137 oth-ubuntu-1976484-1798153878
+  - 23:47Z intel2 marker FAIL_route S81-DSDV-LIVE/b6L_lepz/armb_lepz/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 23:50Z intel3 marker FAIL_PREFLOOR CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4 lane=CLOSURE-SVC-LO | FAIL_PREFLOOR synth_odb_v (openroad write_verilog)
+  - 23:40Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-3279019 exit=137 oth-ubuntu-3277112-1798136387
