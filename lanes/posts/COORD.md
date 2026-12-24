@@ -10761,3 +10761,4 @@
 - 2026-12-23 19:40 PST FLEET epyc14 MemAvailable 96 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-23 19:40 PST FLEET load table: 2026-12-24T03:40:03Z | intel2 169.22/112 225GB MemAvailable, disk 97% used | epyc7 105.28/96 334GB MemAvailable, disk 99% used | epyc8 99.74/96 313GB MemAvailable, disk 99% used | epyc9 100.18/96 225GB MemAvailable, disk 97% used | epyc10 99.21/96 227GB MemAvailable, disk 94% used | epyc13 13.14/96 791GB MemAvailable, disk 93% used | epyc14 138.89/96 95GB MemAvailable, disk 97% used | intel3 191.45/112 247GB MemAvailable, disk 97% used
 - 2026-12-23 19:47 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 57 GB of 1007, scratch2 free 247 GB, load 147.17 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-23 19:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:50
