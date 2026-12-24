@@ -174,3 +174,50 @@ def test_gen_phys_writes_the_receipt_into_every_selected_kit():
     src = Path(gen_phys.__file__).read_text()
     assert "S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)" in src
     assert "foreign_out=foreign_errs if plan_scope == \"type\" else None" in src
+
+
+def test_write_phys_writes_the_marker_and_the_receipt_into_the_kit(monkeypatch, tmp_path):
+    """gap 1 (PR-REVIEW, COORD): the real write_phys runs the kit loop; a foreign error in scope mode leaves DO_NOT_COUNT_PLAN_ERRORS and
+    plan_validate_foreign.json in the kit (removing the write_foreign_receipt call must turn this red).  Heavy kit steps are stubbed; the loop,
+    the splitter and the receipt call are the real code."""
+    kit_dir = tmp_path / "kit_TA"
+    wrapper = tmp_path / "ta.sv"
+    wrapper.write_text("module ta; endmodule\n")
+    filelist = tmp_path / "fl.f"
+    filelist.write_text(str(wrapper) + "\n")
+
+    class P:
+        types = {"TA": {"module": "ta"}}
+        parts = {"a0": {"type": "TA"}}
+    monkeypatch.setenv("OT_PLAN_VALIDATE_SCOPE", "type")
+    monkeypatch.setattr(S, "validate", lambda r: [GEOM["window"]])            # a foreign error (far_p): scope mode sets it aside
+    monkeypatch.setattr(S, "Plan", lambda r, p=None: type("PL", (), {"types": P.types, "raw": r, "die": {}, "parts": P.parts})())
+    monkeypatch.setattr(gen_phys, "_bound_kit_plan", lambda *a, **k: (P, {}))
+    monkeypatch.setattr(gen_phys, "write_type_kit", lambda *a, **k: str(kit_dir))
+    for name in ("kit_bump_ports", "kit_rtl_defines", "kit_spare_out_bits", "kit_dead_inputs", "kit_rtl_land_slots"):
+        monkeypatch.setattr(gen_phys, name, lambda *a, **k: None)
+    import count_strap_evidence
+    monkeypatch.setattr(count_strap_evidence, "write_for_kit", lambda *a, **k: None)
+    import bound_reset_contract as BRC
+    monkeypatch.setattr(BRC, "kit", lambda *a, **k: None)
+    monkeypatch.setattr(gen_phys, "install_bound_native_reset", lambda *a, **k: None)
+    raw = dict(RAW, partition_types={"TA": {}}, die={})
+    try:
+        gen_phys.write_phys(raw, tmp_path / "o", types=["TA"], kit_rtl={"TA": str(filelist)}, trial=True, master_slice=None)
+    except Exception as e:
+        # anything after the kit loop is out of this test's scope; the kit loop itself must have run
+        assert "plan invalid" not in str(e), e
+    marker = kit_dir / "DO_NOT_COUNT_PLAN_ERRORS"
+    assert marker.is_file(), "the kit loop did not leave the marker"
+    d = json.loads((kit_dir / "plan_validate_foreign.json").read_text())
+    assert d["errors"] == [GEOM["window"]] and d["scope"] == "type" and len(d["plan_sha256"]) == 64
+    assert "1 port-geometry error(s)" in marker.read_text()
+
+
+def test_a_port_end_on_a_partition_that_is_not_in_the_plan_refuses_in_the_splitter():
+    """gap 2 (PR-REVIEW, COORD): an end on an unknown partition cannot be shown foreign, so the splitter itself refuses (not only validate())"""
+    raw = dict(RAW, ports=RAW["ports"] + [{"id": "ghost_end", "src": {"part": "zz9", "bus": "o"}, "dst": {"part": "d0", "bus": "i"}},
+                                          {"id": "no_dst", "src": {"part": "d0", "bus": "o"}}])
+    for pid in ("ghost_end", "no_dst"):
+        e = "port %s: window lo >= hi" % pid
+        assert S.split_foreign_port_errors([e], ["TA"], raw) == ([e], [])

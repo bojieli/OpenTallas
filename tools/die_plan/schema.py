@@ -4494,6 +4494,7 @@ def split_foreign_port_errors(errs, types, raw):
     parts = {p.get("name"): p.get("type") for p in raw.get("partitions", [])}
     own = {n for n, tn in parts.items() if tn in keep}
     ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
+    # exact mapping: a port id that is not in the plan, an end on a partition that is not in the plan, or text that is no known form refuses HERE (not only through validate())
     # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
     # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
     read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
@@ -4505,6 +4506,11 @@ def split_foreign_port_errors(errs, types, raw):
     for e in errs:
         m = _PORT_GEOM_ERR.match(e)
         if m is None or m.group(1) not in ports:
+            mine.append(e)
+            continue
+        pr = ports[m.group(1)]
+        ends = [(pr.get(k) or {}).get("part") for k in ("src", "dst")]
+        if any(x not in parts for x in ends):          # an end on a partition that is not in the plan (or a missing end): cannot be shown foreign
             mine.append(e)
             continue
         (mine if m.group(1) in read else foreign).append(e)
