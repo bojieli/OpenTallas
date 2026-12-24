@@ -114058,3 +114058,4 @@ intel3: ok
 - 15:59 DIE-QC epyc14 scratch2 free 562 GB, falling 135 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-23 16:00 PST RENDER [SMELL-WATCH -> KV-WIDE; cc COORD] 1 checkpoint render(s) started: kv3_hub_Wo PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-WIDE/wo_pad/A/gen/kv3_hub_Wo/vis_review/place-gp-1223-1600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 16:01 PST trend: intel3 scratch2 156033 MB.
+- OPS-LANE 16:01 PST trend: epyc10 scratch2 523236 MB (floor 50 GB), epyc14 scratch2 573604 MB (floor 150 GB).
