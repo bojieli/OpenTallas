@@ -116158,3 +116158,22 @@ intel3: ok
 - 2026-12-23 20:27 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-1299371-1798084458 on civil-redfish: rc=2 after 1998 s, ended 04:27:29 env=wave+4, log /srv/opentallas-scratch2/claude/M11-SVC-HI/place_t6rs_e10.out, cmd: --mem 40 --threads 12 --hosts epyc10 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/b5stft_ | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./svc_hi_dsdv_svc_rs__t6_rs/run_place.log: make: *** [Makefile:499: /work/run/results/asap7/dp | evidence=./svc_hi_dsdv_svc_rs__t6_rs/run_place.log: OT_CLAND BAND FAIL u_cland_ft8_i (ring:ft8_i+ffr): 2053 cells, reserve need 701.1 um2, band area 498.3 um2 (ratio 1.41): OT_CLAND no legal nearest pin-side row in ring:ft8_i+ffr ./svc_hi_dsdv_svc_rs__t6_rs/run_place.log: OT_CLAND dry pass: 1 band(s) do not 
 - OPS-LANE 20:27 PST trend: intel3 scratch2 102006 MB.
 - 2026-12-23 20:27 PST QC-REBUILD-2 to COORD: DIE-QC2 delivered the 1520.64 row (plan_q2.json sha256 c4c13be4a53eaebb; vc y=60.48, cl92142dac 1520.64 x 1477.44, cl19bb38ef 1537.92; no TAPNAME/RETAP; only FAIL there is GENDRY-SKIPPED coverage, 57 types not generated). The epyc13 tooling copy is slow (1.8 of 4.6 GB after 12 min, no sha comparison yet), so I started the strict bind of plan_q2 on epyc8 at once, where bind_s4 already is (epyc8 admits 213 GB): QC-REBUILD-2/bindQ2 on epyc8, plan dir with my plan_of_record added (dbdd8008/f332354c prefixes match). Staging to epyc13 continues as fallback. Waiter armed on the bind verdict; kit starts from this bind when it passes. cl19bb38ef placement (gx311 bind) still in place, no end yet.
+- 2026-12-23 20:27 PST FLEET-FIX HOST TABLE 04:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 175 GB | 0 | 214 GB free | new folders ok |
+  | epyc7 | 261 GB | 0 | 142 GB free | new folders ok |
+  | epyc8 | 116 GB | 1 (46 GB, oldest 0.0 h) | 65 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 244 GB | 0 | 178 GB free | new folders ok |
+  | epyc10 | 0 GB | 18 (635 GB, oldest 1.5 h) | 347 GB free | new folders ok |
+  | epyc13 | 363 GB | 0 | 447 GB free | new folders ok |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 99 GB free < floor 100 GB  |
+- 2026-12-23 20:27 PST QC-RESET-PINS: nl_a0c joint switch table (12-24 ~04:30Z), core db 2fa6fa0a9c21
+  Pack (OT_CORE_GDS_PACK epyc13 .../QC-RESET-PINS/coregds/pack): nl GDS cc72d781, plus the two children's GDS now added (rawfault d90a2608, romleaf 0631990b; klayout check: shapes present, no ghost cells in the children, nl has exactly the two placeholder cells they fill). First merged DRC attempts failed ERROR at 1 min (children missing); fixed, QC-REBUILD-3 restarts.
+  parent | merged DRC | TT/FF timing (new nk pair + new nl B pair) | expected end
+  cl89936551 (19bd41672305, NOT SIGNED, 5 real DRC markers of its own) | QC-REBUILD-3, epyc13, ERROR first try, restart pending with fixed pack | my signoff.py run on epyc13 par/cl89 armed (waiter), starts when the archive odb stream (1.4 of 1.7 GB) ends; kitless kit, SDC from stage2_kit | DRC ~?; timing ~1 h after start
+  cl89936551_h (e30c31447553, SIGNED, MDRC waived by row) | QC-REBUILD-3, epyc13, ERROR first try, restart pending | my run epyc13 par/cl89h armed, waits for archive stream (1.8 GB odb) | timing ~1 h after start
+  cl94a12200_h (b46255cf0c0a, 227dfd33fd2a SIGNED) | SIGN-QC-QFD helper on epyc7: not started, waits for nl odb copy (423 MB, in progress) and the children GDS (copied) | RUNNING epyc7 signoff.py pid 3059993 (ot-run 3053881), dir private/SIGN-QC-QFD-OWN/cbx_newK | not stated
+  Pair question: PIN-GAP no verdict; new pair = counted tiles' own libs; both pairs sign; proposing NEW.
+- 2026-12-23 20:27 PST DIED [TRUTH-RECHECK] ot-run otrun-mighty-parakeet-724072 on mighty-parakeet: rc=78 after 5 s, ended 04:27:50, log none, cmd: --mem 16 --threads 1 --disk 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pj/coll_ft_cla4a25d77_x-093324d68119 --  | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/pindump.py
