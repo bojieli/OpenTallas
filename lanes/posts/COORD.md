@@ -11039,3 +11039,4 @@
   n=[0]
   def f(m): n[0]+=1; return m.group(1)+"/kwviews-1224/snap_qwen_compute/"
   t2=re.sub(r"(\"dir\":\s*\"[^\"]*?)/kw45/snap_qwen_compute/",f,t)
+- 2026-12-24 10:59 PST FLEET bigproc epyc9 10:59 PST: BIG pid 435073 ppid 435070 PSS 28.9 GB cgroup /user.slice/user-1000.slice/session-5851728.scope cmd: /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/09718dc26d88/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/M11-SVC-HI/e7/b5st/tre | parent: timeout 3600 /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/09718dc26d88/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/M11-SVC-H (outside ot-run; reported only, nothing stopped)
