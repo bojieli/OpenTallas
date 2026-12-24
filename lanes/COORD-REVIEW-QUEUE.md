@@ -101208,3 +101208,4 @@ intel3: ok
   - 14:38Z epyc14 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-644064-3955 exit=137 oth-ubuntu-643411-1798121368
   - 14:31Z intel2 runitem runitem-hd_lep0N-65b312fd  lane=? | (no error line in journal)
   - 14:43Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco2_fork exit=137 oth-ubuntu-818611-1798121800
+- OPS-LANE 06:50 PST trend: epyc10 scratch2 536369 MB (floor 50 GB), epyc14 scratch2 555923 MB (floor 150 GB).
