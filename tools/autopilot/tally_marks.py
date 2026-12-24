@@ -37,6 +37,7 @@ COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fi
 MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing", "plan_errors")   # slot_unchecked is a label, not a mark
 
 COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
+COLS += ("mdrc_core",)  # MDRC-CORE 12-24 (COORD): advisory LABEL, report only: the core shas of the merged-DRC PASS against the counted core dbs; never a mark class, never a count change
 COLS += ("kit_marker",)  # COORD 12-23: advisory LABEL (kit_marker_label.py, bound by database sha); never a mark class, never a count change
 
 
@@ -1341,6 +1342,87 @@ def bound_obligation(text, sha, die="", unit=""):
     return OBLIGATION_DROPPED % (named[0], sha[:12])
 
 
+def _hex64(s):
+    return bool(re.fullmatch(r"[0-9a-f]{64}", s or ""))
+
+
+def mdrc_core_findings(rows, lanes):
+    """MDRC-CORE 12-24 (COORD), REPORT ONLY.  For every counted row whose LATEST decisive MERGED-DRC verdict is a PASS (basis PASS), or whose database has a WAIVED row in force
+    (basis WAIVED): compare the core shas the row names (ledger column 10, <master>=<view odb>:<judged odb>) with the COUNTED database of that core's own unit (a counted tally row of
+    the same name, column odb_sha256).  -> [dict(die, unit, basis, date, cls, core, row_sha, counted, note)], one per finding:
+      MISMATCH   a named sha is not a counted db of that core, and no candidate waits with it
+      UNKNOWN    the row names no core, a core without a sha ('-:-'), or a core that has no counted unit of that name
+      VIEW-ONLY  only the view db differs; the judged db is the counted core (the DRC measured the right core)
+      CANDIDATE  the sha is the candidate database of the core in CANDIDATES-WAITING (the planned nl switch changes parents one at a time): reported, not a mismatch"""
+    import merged_drc_gate as G
+    path = Path(lanes) / "MERGED-DRC.tsv"
+    led = G._rows(path)
+    last = G.latest_verdicts(led)
+    waived = {f[0]: f for f in G.waived_rows(path)}
+    counted = defaultdict(set)
+    for r in rows:
+        if r.get("stage1") == "yes" and _hex64(r.get("odb_sha256")):
+            counted[r["unit"]].add(r["odb_sha256"])
+            counted[_unit(r["unit"])].add(r["odb_sha256"])
+    cand = defaultdict(set)
+    for f in _lines(Path(lanes) / "CANDIDATES-WAITING.tsv"):
+        if len(f) >= 6 and f[0] in ("S81", "KV", "QC", "HBM", "HEAD") and _hex64(f[4]):
+            cand[f[1]].add(f[4])
+    out = []
+    for r in rows:
+        if r.get("stage1") != "yes":
+            continue
+        odb = r.get("odb_sha256") or ""
+        f = last.get(odb)
+        basis = "PASS"
+        if not f or f[5] != "PASS":
+            f, basis = waived.get(odb), "WAIVED"
+            if not f:
+                continue
+        base = dict(die=r["die"], unit=r["unit"], basis=basis, date=f[7] if len(f) > 7 else "")
+        pairs = G.core_pairs(f)
+        if not pairs:
+            out.append(dict(base, cls="UNKNOWN", core="", row_sha="", counted="", note="row names no core" + (" (the row says: no macro instances; the DEF was not read)" if "no macro instances" in f[6] else "")))
+        for master, view, judged in pairs:
+            named = [s for s in (view, judged) if s]
+            cs = ",".join(sorted(s[:12] for s in counted.get(master, ())))
+            if not named:
+                out.append(dict(base, cls="UNKNOWN", core=master, row_sha="", counted=cs, note="the row names no sha for this core"))
+            elif master not in counted:
+                out.append(dict(base, cls="UNKNOWN", core=master, row_sha=",".join(dict.fromkeys(named)), counted="", note="no counted unit of that name"))
+            else:
+                # the JUDGED db (second) is what the merged-layout DRC measured; the VIEW db (first) is only the build the parent's abstract came from.  A judged sha that is not
+                # the counted core is the MISMATCH; a view sha alone that differs while the judged core IS the counted one is VIEW-ONLY (the DRC judged the right core).
+                # A row that names only one of the two judges that one.  (Hand check 12-24: cbf_q00__cl870de686 names view e01f602e8fc4, judged f13163598a4b = the counted nk.)
+                judged_side = [s for s in ((judged,) if judged else (view,)) if s]
+                for s in judged_side:
+                    if s not in counted[master]:
+                        out.append(dict(base, cls="CANDIDATE" if s in cand.get(master, ()) else "MISMATCH", core=master, row_sha=s, counted=cs,
+                                        note=("judged db" if judged else "view db (the row names no judged db)") + ("" if not (view and judged and view != judged) else "; view db %s" % view[:12])))
+                if judged and view and view != judged and view not in counted[master] and judged in counted[master]:
+                    out.append(dict(base, cls="VIEW-ONLY", core=master, row_sha=view, counted=cs, note="view db differs, the judged db is the counted core"))
+    return out
+
+
+def mdrc_core_table(rows, lanes):
+    """-> {(die, unit): text} of the findings of mdrc_core_findings; mismatch outranks unknown outranks candidate.  A parent with all cores equal gets no text."""
+    got = defaultdict(list)
+    for x in mdrc_core_findings(rows, lanes):
+        got[(x["die"], x["unit"])].append(x)
+    out = {}
+    for k, xs in got.items():
+        text = []
+        for cls, head in (("MISMATCH", "MDRC-CORE-MISMATCH (not the counted core db): "), ("UNKNOWN", "MDRC-CORE-UNKNOWN: "),
+                          ("VIEW-ONLY", "MDRC-CORE-VIEW-ONLY (judged core is the counted one, only the view db differs): "),
+                          ("CANDIDATE", "candidate core (waits in CANDIDATES-WAITING, not a mismatch): ")):
+            sel = [x for x in xs if x["cls"] == cls]
+            if sel:
+                text.append(head + ", ".join((("%s %s" % (x["core"], x["row_sha"][:12])) if cls != "UNKNOWN" else
+                                              ("%s %s" % (x["core"], x["note"]) if x["core"] else x["note"])) for x in sel))
+        out[k] = "; ".join(text)
+    return out
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
@@ -1373,6 +1455,7 @@ def apply(rows, lanes):
     kitm = kit_marker_label.read(lanes, _kw)
     for _w in _kw:
         print("tally_marks: " + _w, file=sys.stderr)
+    mcore = mdrc_core_table(rows, lanes)
     for r in rows:
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
@@ -1442,6 +1525,7 @@ def apply(rows, lanes):
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
         r["trim_spacing"] = trim.get(r.get("odb_sha256") or "", "")
         r["kit_marker"] = kitm.get(r.get("odb_sha256") or "", "") if r.get("stage1") == "yes" else ""
+        r["mdrc_core"] = mcore.get((r["die"], r["unit"]), "") if r.get("stage1") == "yes" else ""
         r["plan_errors"] = kitm.get(r.get("odb_sha256") or "", "") if "DO_NOT_COUNT_PLAN_ERRORS" in kitm.get(r.get("odb_sha256") or "", "") else ""   # PLAN-SCOPE 12-24: a MARK (the row is never clean), whatever the stage
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
