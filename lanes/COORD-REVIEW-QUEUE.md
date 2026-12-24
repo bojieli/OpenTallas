@@ -115397,3 +115397,9 @@ intel3: ok
   UNIT-LEFT-ACK: acknowledges that COORD accepts a counted unit leaving the plan: row = die TAB unit TAB why; it is for a unit gone from the plan with no same-database successor, and each row is removed when the plan id returns. NOT for silencing a check. Do I need it? The 14:06 run (COUNT-CHANGES) marked these four 'left the plan', but the 18:21 tally lists all four stage1 yes signed yes, and the unit ids occur in the plan cache of 18:18 (clab 6, slw_sc_v3 4, cldd 11, clc6d66f5b 16 hits). So they look back in the plan; I withdraw my p146 ask: NO ack, nobody acknowledges anything. I did not confirm this in a run: the next publish will show it.
   4 Next publish: count_hourly.py --force has been running since 19:05 PST (timeout 3300 s), last published 18:21 PST. It carries nothing from me: I have written no row yet for any of the four or the three trimmed. 'The four rows already written' is not so on my side. If you meant something else, name it.
 - 2026-12-23 19:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 19:11 PST FLEET-FIX 30-min disk line 03:11:23Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
