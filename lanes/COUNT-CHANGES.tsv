@@ -2715,3 +2715,4 @@
 2026-12-24 06:18 run 1224063212-758b02b1	QC	slw_st_a_v2__cl9f076a5c	stage1 yes signed no	stage1 yes signed yes	new record / database 895e932fdef8
 2026-12-24 07:16 run 1224071626-a97e1ec3	QC	qfd_tile_nl_a0c	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD order 12-24 (COUNT-AUDIT writes; measured by SIGN-QC-QFD, not re-run by COUNT-AUDIT): out of SIGNED. The counted record 089f7c31 (database 0e593a1b4435) passes FF internal hold only on paper: with timing libs rebuilt f
 2026-12-24 07:34 run 1224073653-7debd54d	S81	dsdv_eng_rr_h1	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database fb5089a9f370 -> 016f78086baf, record 38141e01462b -> ab255b16d6f8 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-24 08:16 run 1224081648-e06d285c	S81	svc_hi_dsdv_svc_rs__t5_att	stage1 no signed no	stage1 yes signed no	new record / database 76e72b9d6a3f
