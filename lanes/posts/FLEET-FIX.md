@@ -3686,3 +3686,11 @@
   | epyc14 | 192 GB | 1 (80 GB, oldest 0.0 h) | 592 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 87 GB free < floor 100 GB  |
 - 2026-12-24 03:40 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:40Z: MemAvailable 177 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 03:42 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 11:42Z (read-only watch; owner lane in column; no restart by me):
+  - 11:26Z epyc7 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t2-34d6a056  lane=M11-SVC-HI | (no error line in journal)
+  - 11:26Z epyc7 KW_FAIL runitem.log M11-SVC-HI/e7/specs/trial_pvt2_wide lane=M11-SVC-HI | KW_FAIL kit_snap: KIT-SNAP snapshot failed on epyc7 (rc 3) KIT-STORE FAIL store floor 50 GB on /srv/opentallas
+  - 11:40Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k7 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type cbn_q00__cldbcda913: published collec
+  - 11:34Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q00__cl870de686-3939617 exit=137 oth-ubuntu-3937933-1798111229
+  - 11:23Z epyc13 marker FAIL_route SVC-LO-RTL-QC/ib2diag/svc_lo_dsdv_svc_rs__t2 lane=CLOSURE-SVC-LO | FAIL_route make exit 2: make: *** [Makefile:511: /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t2/base/3_5_pl
+  - 11:32Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2504627_short_b723828753 exit=137 oth-ubuntu-2504123-1798111873
+  - 11:37Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-618962-13006 exit=137 oth-ubuntu-618217-1798100050
