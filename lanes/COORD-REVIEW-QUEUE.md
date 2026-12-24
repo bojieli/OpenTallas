@@ -118874,3 +118874,4 @@ intel3: ok
   - 09:59Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k5 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
   - 09:51Z epyc9 KW_FAIL run_cl141_e9h.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ce live=1 bytes=5549 code_lines=7
   - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
+- OPS-LANE 02:01 PST trend: epyc10 scratch2 214514 MB (floor 50 GB), epyc14 scratch2 595594 MB (floor 150 GB).

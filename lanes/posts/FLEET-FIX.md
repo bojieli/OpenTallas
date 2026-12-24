@@ -3554,3 +3554,11 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 02:01 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 10:01Z (read-only watch; owner lane in column; no restart by me):
+  - 09:43Z epyc7 marker FAIL_PLACE_HPWL M11-SVC-HI/e7/m11kit/trial_rst3_follow_gen3/gen/svc_hi_dsdv_svc_rs__t3 lane=M11-SVC-HI | PLACE-HPWL: global placement left at HPWL 9.8071e+07 um = 2.56 x its converged minimum (limit 1.3; per netlist
+  - 09:44Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t4_att-4054735 exit=137 oth-ubuntu-3945746-1798103244
+  - 09:45Z epyc8 runitem runitem-cbn_q00__cldbcda913-d57aab61  lane=QC-* | (no error line in journal)
+  - 09:45Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k4 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 09:59Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k5 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 09:51Z epyc9 KW_FAIL run_cl141_e9h.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN RUNNER_FAIL rc 127: physical runner did not complete ce live=1 bytes=5549 code_lines=7
+  - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
