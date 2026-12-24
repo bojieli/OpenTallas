@@ -27,3 +27,33 @@ def test_a_dead_series_alarms_even_when_the_count_is_fresh(tmp_path):
     (tmp_path / "lanes" / "STAGE1-SERIES.tsv").write_text("2026-12-10 12:41\t357\t32\n")
     bad = A.problems(A.stamps(tmp_path), now, 90)
     assert len(bad) == 1 and "STAGE1-SERIES.tsv last published 2026-12-10 12:41" in bad[0]
+
+
+ROW = "2026-12-23 %s run 1223%s-x\tQC\t%s\t%s\t%s\t%s\n"
+LOST = ("stage1 yes signed yes", "stage1 yes signed no", "no hold row on the earlier database 7bf7521a79f1: reason not recorded")
+
+
+def changes(tmp_path, *rows):
+    (tmp_path / "lanes").mkdir(exist_ok=True)
+    (tmp_path / "lanes" / "COUNT-CHANGES.tsv").write_text("".join(rows))
+
+
+def test_a_signed_unit_lost_with_reason_not_recorded_alarms(tmp_path):
+    changes(tmp_path, ROW % ("15:14", "1514", "sle_x", *LOST))
+    now = dt.datetime(2026, 12, 23, 15, 40)
+    lost = A.lost_units(tmp_path, now)
+    assert len(lost) == 1 and "sle_x" in lost[0] and "reason not recorded" in lost[0]
+    assert A.problems({}, now, 90, (), lost) == lost
+    assert A.lost_units(tmp_path, dt.datetime(2026, 12, 23, 20, 0)) == []                # outside the window
+
+
+def test_a_lost_unit_with_a_recorded_reason_or_restored_does_not_alarm(tmp_path):
+    now = dt.datetime(2026, 12, 23, 15, 40)
+    changes(tmp_path, ROW % ("15:14", "1514", "sle_x", LOST[0], LOST[1], "revoked: odb sha in REVOKED"))
+    assert A.lost_units(tmp_path, now) == []
+    changes(tmp_path, ROW % ("15:14", "1514", "sle_x", *LOST), ROW % ("15:35", "1535", "sle_x", "stage1 yes signed no", "stage1 yes signed yes", "restored"))
+    assert A.lost_units(tmp_path, now) == []
+    changes(tmp_path, ROW % ("15:14", "1514", "sle_x", "stage1 no signed no", "stage1 yes signed no", "reason not recorded"))
+    assert A.lost_units(tmp_path, now) == []
+    changes(tmp_path, ROW % ("15:14", "1514", "sle_x", LOST[0], "stage1 yes signed yes", "reason not recorded"))      # still signed: no alarm
+    assert A.lost_units(tmp_path, now) == []

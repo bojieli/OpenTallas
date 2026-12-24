@@ -431,6 +431,13 @@ def _edge_waive(lanes):
         _EDGE[sha] = v[0]; _SWEEP[sha] = 0
 
 
+def edge_dismissed(lanes):
+    """-> {full odb sha256: markers the owner's window-edge ruling dismissed on that exact database}: the rows _edge_waive accepts (the single check; auto_export's
+    export gate reuses it so a database counts as DRC-clean there only when this table covers its real candidates)"""
+    set_sweep(lanes)
+    return dict(_EDGE)
+
+
 def _edge_verdict_why(lanes, sha, seam_sha, total):
     """COORD 12-23: the row's assertions are not the only control.  The SEAM-REVIEW verdict file must sit at lanes/evidence/EDGE-WAIVER/<full db sha>.json, its sha256 must be
     the row's seam_sha256, and its content must give: first-pass markers == the sweep total, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts

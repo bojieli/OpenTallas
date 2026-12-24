@@ -982,3 +982,29 @@ def test_the_report_line_is_in_the_stage1_summary_and_the_published_count():
         seg = src[src.index(target):]
         seg = seg[:seg.index("_put(", 10)] if "_put(" in seg[10:] else seg
         assert "tally_marks.edge_waiver_line(rows)" in seg, target
+
+
+# ---- COORD 12-23: the export gate reuses this table (edge_dismissed), never a second check ----------------------------------------------------------
+def _gate_mark(tmp_path, real, **kw):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "die_plan"))
+    import export_gate as EG
+    sha, _ = _edge_fixture(tmp_path, **kw)
+    truth = dict(odb_sha256=sha, real_candidates=real)
+    return EG.gate(dict(drc_truth=[truth]), sha, "qwen_compute", None, waived=M.edge_dismissed(tmp_path))
+
+
+def test_export_gate_passes_real_candidates_only_when_the_waiver_row_covers_them(tmp_path):
+    assert _gate_mark(tmp_path, 16) is None                                       # the row dismisses 16 markers of exactly this database
+    (tmp_path / "x").mkdir()
+    assert _gate_mark(tmp_path / "x", 17) == "DRC-FAIL real 17"                    # one more than the row covers: stays FAIL
+
+
+def test_export_gate_stays_fail_without_a_valid_row(tmp_path):
+    assert _gate_mark(tmp_path, 16, waiver={"basis": "something else"}) == "DRC-FAIL real 16"
+    (tmp_path / "y").mkdir()
+    assert _gate_mark(tmp_path / "y", 16, copy=False) == "DRC-FAIL real 16"        # the SEAM verdict copy is missing: the same refusal as the tally's
+    (tmp_path / "z").mkdir()
+    sha, _ = _edge_fixture(tmp_path / "z")
+    import export_gate as EG
+    assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None) == "DRC-FAIL real 16"     # no table handed in
+    assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None, waived={"b" * 64: 99}) == "DRC-FAIL real 16"   # another database's row

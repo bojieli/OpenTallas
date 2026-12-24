@@ -34,3 +34,32 @@ def test_unarchived_variant_status_does_not_count(tmp_path):
 
 def test_variant_of():
     assert AG.variant_of("m", "m_a__b") and AG.variant_of("m", "m_a1__b_c") and not AG.variant_of("m", "m_a") and not AG.variant_of("m", "mm_a__b")
+
+
+# COUNT-LOSS 12-23: sle_st_a_v1__cl989804f6__cl18eece69 fell to pending_archive when a later INDEX row of the same die + element (a DRC-NOT-RUN control
+# record of the same database whose archive folder held only odb + sdc) replaced the counted row.
+def irow(el, status, src="", rec="r"):
+    return "qwen_compute\t%s\tt\t%s\t\t\t1\tx\t\t\t%s\t%s\n" % (el, rec, status, src)
+
+
+COUNTED = irow("sle_x", "RTX-FULL-AGI-META", "AUTO-EXPORT SIGNED TT -7.01", "e88")
+
+
+def test_a_later_incomplete_row_does_not_displace_the_counted_one(tmp_path):
+    g = gate(tmp_path, [COUNTED, irow("sle_x", "NO-DB", "AUTO-EXPORT TIER-ROUTED[router DRC 0, DRC-NOT-RUN]", "dd1")])
+    assert g.check("qwen_compute", ["sle_x"])[0]
+
+
+def test_a_later_control_row_does_not_displace_the_counted_one(tmp_path):
+    g = gate(tmp_path, [COUNTED, irow("sle_x", "ARCHIVED-STREAM", "AUTO-EXPORT TIER-ROUTED[router DRC 0, NOT signed off, DRC-NOT-RUN] SIGNED", "dd1")])
+    assert g.index[("qwen_compute", "sle_x")]["record"] == "e88"
+
+
+def test_a_later_complete_signed_row_replaces_the_counted_one(tmp_path):
+    g = gate(tmp_path, [COUNTED, irow("sle_x", "ARCHIVED-BOTH", "AUTO-EXPORT SIGNED TT 59.27", "dd1")])
+    assert g.index[("qwen_compute", "sle_x")]["record"] == "dd1"
+
+
+def test_an_incomplete_first_row_is_still_not_counted(tmp_path):
+    g = gate(tmp_path, [irow("sle_x", "NO-DB", "AUTO-EXPORT SIGNED", "e88")])
+    assert g.check("qwen_compute", ["sle_x"])[0] is None

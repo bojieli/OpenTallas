@@ -43,13 +43,42 @@ def uncommitted(coord):
     return out
 
 
-def problems(found, now, max_age_min, dirty=()):
+LOST_WINDOW_MIN = 180      # a lost unit stays alarmed this long; a later row that restores it (signed yes) clears it earlier
+
+
+def lost_units(coord, now, window_min=LOST_WINDOW_MIN):
+    """COUNT-LOSS 12-23: a unit that went from 'signed yes' to 'signed no' with 'reason not recorded' (sle_st_a_v1__cl989804f6__cl18eece69 at 15:14,
+    COUNT-ALARM said OK) -> ["<die> <unit>: ..."] for the rows of COUNT-CHANGES.tsv in the window that no later row of the unit has undone."""
+    try:
+        rows = (Path(coord) / "lanes" / "COUNT-CHANGES.tsv").read_text().splitlines()[-4000:]
+    except OSError:
+        return []
+    lost = {}
+    for ln in rows:
+        c = ln.split("\t")
+        if len(c) < 6:
+            continue
+        try:
+            when = dt.datetime.strptime(c[0][:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            continue
+        key = (c[1], c[2])
+        if c[3].endswith("signed yes") and c[4].endswith("signed no") and "reason not recorded" in c[5]:
+            lost[key] = (when, c[5])
+        elif c[4].endswith("signed yes"):
+            lost.pop(key, None)
+    return ["signed unit lost, reason not recorded: %s %s at %s (%s)" % (k[0], k[1], w.strftime("%H:%M"), why[:120])
+            for k, (w, why) in sorted(lost.items()) if (now - w).total_seconds() <= window_min * 60]
+
+
+def problems(found, now, max_age_min, dirty=(), lost=()):
     out = []
     for name, when in sorted(found.items()):
         if when is None:
             out.append("%s has no published stamp" % name)
         elif (now - when).total_seconds() > max_age_min * 60:
             out.append("%s last published %s, older than %d min" % (name, when.strftime("%Y-%m-%d %H:%M"), max_age_min))
+    out += list(lost)
     out += ["count input not committed (a hub sync can drop it): %s" % n for n in dirty]
     return out
 
@@ -60,7 +89,7 @@ def main(argv=None):
     ap.add_argument("--max-age-min", type=int, default=90)
     a = ap.parse_args(argv)
     now = dt.datetime.now()
-    bad = problems(stamps(a.coord), now, a.max_age_min, uncommitted(a.coord))
+    bad = problems(stamps(a.coord), now, a.max_age_min, uncommitted(a.coord), lost_units(a.coord, now))
     lanes = Path(a.coord) / "lanes"
     state = lanes / "COUNT-ALARM.txt"
     was = state.exists() and state.read_text().startswith("ALARM")

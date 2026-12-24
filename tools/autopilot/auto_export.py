@@ -572,7 +572,25 @@ def signed_drc_gate(u, osha, die, final_v_sha=None):
     """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
     database sha, real = 0, and no recorded netlist identity that differs from the exported database (export_gate.gate).  -> None or the mark
     ('DRC-FAIL real N', 'DRC-NOT-RUN', 'NETLIST-MISMATCH ...').  Not subject: other dies, counted releases, tier ROUTED.  No opt-out."""
-    return EG.gate(u, osha, die, final_v_sha)
+    return EG.gate(u, osha, die, final_v_sha, waived=edge_dismissed())
+
+
+_EDGE_CACHE = []
+
+
+def edge_dismissed():
+    """COORD 12-23: {sha: markers} the owner's window-edge dismissal rows cover (tally_marks.edge_dismissed, the one check); {} when it cannot be read (fail closed)"""
+    if not _EDGE_CACHE:
+        try:
+            try:
+                import tally_marks            # the hub drain runs from the rt tree (all files); the archive host's rtx-pull never gates and does not ship it
+            except ImportError:
+                raise OSError('tally_marks is not in this install')
+            _EDGE_CACHE.append(tally_marks.edge_dismissed(os.path.join(HOME, 'coord/lanes')))
+        except Exception as e:           # no table, no waiver: the gate stays as strict as before
+            say('edge waiver table not read: %s' % e)
+            _EDGE_CACHE.append({})
+    return _EDGE_CACHE[0]
 
 
 RECEIPT_HANDOVER = os.environ.get('OT_RECEIPT_HANDOVER', os.path.join(os.path.expanduser('~'), 'coord/lanes/RECEIPT-HANDOVER.tsv'))
@@ -1914,6 +1932,12 @@ INDEX_APPEND = (
     'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
     'if any(len(c)==n and c[7:8]==[sha.encode()] and (rec is None or c[3:4]==[rec]) and (die is None or c[0:1]==[die]) for c in (x.split(b"\\t") for x in lines)):\n'
     '    print("HAVE");sys.exit()\n'
+    'cols=row.split(b"\\t");miss=[c.decode() for c in (cols[4:5]+cols[9:10]) if c.startswith(root.encode()+b"/") and not (os.path.isfile(c) and os.path.getsize(c)>0)]\n'
+    'if miss:\n'
+    '    sys.stderr.write("INCOMPLETE folder, row not appended: "+" ".join(miss));sys.exit(3)\n'
+    'ctl=len(cols)>11 and (b"TIER-ROUTED[" in cols[11] or b"DRC-NOT-RUN" in cols[11])\n'
+    'if ctl and any(len(c)==n and c[0:2]==cols[0:2] and c[3:4]!=cols[3:4] and c[10:11] and c[10].startswith((b"ARCHIVED-BOTH",b"ARCHIVED-STREAM",b"RTX-FULL-AGI-META")) for c in (x.split(b"\\t") for x in lines)):\n'
+    '    cols[1]=cols[1]+b".ctl_"+cols[3][:10];row=b"\\t".join(cols)\n'
     'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
     'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
     'try:\n'

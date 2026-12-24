@@ -62,6 +62,27 @@ def entry_state(files):
     return [k for k in ('db', 'metadata') if not have[k]]
 
 
+COMPLETE_STATUS = ('ARCHIVED-BOTH', 'ARCHIVED-STREAM', 'RTX-FULL-AGI-META')
+
+
+def row_complete(r):
+    """an INDEX row whose files are all archived (the status check() accepts)"""
+    return (r.get('status') or '').startswith(COMPLETE_STATUS)
+
+
+def row_control(r):
+    """AUTO-EXPORT row of a record that is not a signed-off one (TIER-ROUTED / DRC-NOT-RUN): a control record of the database"""
+    src = r.get('src') or ''
+    return 'TIER-ROUTED[' in src or 'DRC-NOT-RUN' in src
+
+
+def keeps_earlier(prev, new):
+    """COUNT-LOSS 12-23 (sle_st_a_v1__cl989804f6__cl18eece69 lost at 15:05 to a later INDEX row of the same die + element whose archive folder was
+    incomplete): the last row per die + element wins, EXCEPT that a later INCOMPLETE row, or a later control row (TIER-ROUTED / DRC-NOT-RUN),
+    never displaces an earlier complete one.  A later complete row replaces it as before."""
+    return prev is not None and row_complete(prev) and (not row_complete(new) or (row_control(new) and not row_control(prev)))
+
+
 VARIANT_TAIL = re.compile(r'[A-Za-z0-9]+__[A-Za-z0-9_]+')
 
 
@@ -100,7 +121,8 @@ class Gate:
                     continue
                 if not index_record_counts(A, r, store):
                     continue
-                self.index[(r.get('die'), r.get('element'))] = r
+                if not keeps_earlier(self.index.get((r.get('die'), r.get('element'))), r):
+                    self.index[(r.get('die'), r.get('element'))] = r
                 self.by_die.setdefault(r.get('die'), []).append(r)
         else:
             for ln in lines: self.rows.update(c.strip() for c in ln.split('\t') if c.strip())
