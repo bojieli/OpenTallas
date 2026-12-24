@@ -100780,3 +100780,4 @@ intel3: ok
   - 13:43Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t5-3955669 exit=137 oth-ubuntu-3955015-1798049634
   - 13:40Z intel2 runitem runitem-hd_lep0N-d814d5eb  lane=? | (no error line in journal)
   - 13:26Z intel2 marker FAIL_PREFLOOR QC-PIPE-RTL/ptE/glue lane=QC-PIPE-RTL | FAIL_PREFLOOR ENV-PROVENANCE FAIL: config.mk OT_* exports changed after run-item recorded them (hand edit?): O
+- OPS-LANE 05:50 PST trend: intel3 scratch2 242985 MB.
