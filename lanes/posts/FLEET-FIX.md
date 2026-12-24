@@ -2187,3 +2187,9 @@
   - 23:52Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t3-90217794  lane=M11-SVC-HI | (no error line in journal)
   - 23:52Z epyc7 KW_FAIL chain_t3hi3m11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t3 has no placement_guides; no spe
   - 23:59Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3431010-0-iter0 exit=137 oth-ubuntu-2972397-1798054152
+- 2026-12-23 16:13 PST FLEET-FIX 30-min disk line 00:13:06Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
