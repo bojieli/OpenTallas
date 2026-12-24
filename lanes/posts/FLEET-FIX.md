@@ -3053,3 +3053,9 @@
   27 min | QC-SLW-PROOF | ..tallas-scratch2/claude/QC-SLW-PROOF/b2c/sc2/runS | asked localhost | declared 84 -> 40 (sign-off run) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 119 - 100 h | admits now: intel3,epyc7,epyc9
   24 min | CLOSURE-SVC-LO | ..p_t5_v6tap_ovl_t4/kit/gen/svc_lo_dsdv_svc_rs__t5 | asked epyc10 | declared 128 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -131 - 100  | admits now: intel3,epyc9
   24 min | CLOSURE-SVC-LO | ..22/arm_p_t3_v6tap/kit/gen/svc_lo_dsdv_svc_rs__t3 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable -127 - 100  | admits now: intel3,epyc7,epyc9
+- 2026-12-23 22:35 PST FLEET-FIX 30-min disk line 06:35:56Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
