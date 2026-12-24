@@ -12,12 +12,13 @@ def sub(s,a,b):
     assert s.count(a)==1,(a,s.count(a)); return s.replace(a,b,1)
 mod=sub(mod,'module ot_qwen_d2d_cal_sysface32','module ot_qwen_d2d_cal_sysface32_rr2')
 mod=sub(mod,'output reg running, fault','output reg running, fault,\n  output wire [4:0] running_rep')
-mod=sub(mod,"wire fire=running&&cnt==14'd1;","wire [4:0] cnt1_r;   // one keep_hierarchy comparator per group: the fire cone is replicated, not only the flop\n  wire fire=running&&cnt1_r[0];")
+FIRE_SRC='run_f' if "wire fire=run_f&&cnt==14'd1;" in mod else 'running'   # main with RUNDUP (#1045) names the source run_f (= running at RUNDUP=0)
+mod=sub(mod,"wire fire=%s&&cnt==14'd1;"%FIRE_SRC,"wire [4:0] cnt1_r;   // one keep_hierarchy comparator per group: the fire cone is replicated, not only the flop\n  wire fire=running&&cnt1_r[0];")
 mod=sub(mod,'ot_qwen_syscal32_and u_advance(.a(fire),.b(step),.y(adv[i]));',
  "// QC-PIPE-RTL 12-24: one replica of `running` per consumer group (cur 0-2 -> [2], rep/bcur 3 -> [1], cnt 4 -> [0], oh -> [3], oh_b -> [4])\n"
  "    wire ra=(i<3)?running_rep[2]:(i==3)?running_rep[1]:(i==4)?running_rep[0]:(((i-5)%2==0)?running_rep[3]:running_rep[4]);\n"
  "    wire cb=(i<3)?cnt1_r[2]:(i==3)?cnt1_r[1]:(i==4)?cnt1_r[0]:(((i-5)%2==0)?cnt1_r[3]:cnt1_r[4]);\n    ot_qwen_syscal32_and3 u_advance(.a(ra),.b(cb),.c(step),.y(adv[i]));")
-mod=sub(mod,"else if(!halt_k[4]&&running&&cnt!=1) cnt<=cnt-1'b1;","else if(!halt_k[4]&&running_rep[0]&&cnt!=1) cnt<=cnt-1'b1;")
+mod=sub(mod,"else if(!halt_k[4]&&%s&&cnt!=1) cnt<=cnt-1'b1;"%FIRE_SRC,"else if(!halt_k[4]&&running_rep[0]&&cnt!=1) cnt<=cnt-1'b1;")
 mod=sub(mod,"else if(!halt_k[3]&&fire&&rep!=0)","else if(!halt_k[3]&&(running_rep[1]&&cnt1_r[1])&&rep!=0)")
 tail='''
   // QC-PIPE-RTL 12-24: five replicas of `running` (same D, same reset, same edge: running_rep[i]==running every cycle; induction from reset).
