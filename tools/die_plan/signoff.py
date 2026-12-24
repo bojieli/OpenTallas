@@ -156,12 +156,25 @@ ALL_CORNERS = ("tt", "ff", "ss")
 MEMORY_MACROS_DIR = Path(os.environ.get("OT_MEMORY_MACROS_DIR") or Path(__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2")
 
 
-def empty_master_lib(master, kit=None, mem_dir=None):
-    """COORD 12-24 (SIGN-KV): the liberty file of a master the LINK census found empty, from physical/asap7_memory_macros_v2/<master>/ or the kit's macros/ (None when none exists):
-    an empty master with a lib available means the lib was not loaded, which is a sign-off error, not an allowed gap."""
+def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
+    """([directories that can hold a macro liberty], reason or None): the shared memory-macro dir, the kit's macros/, and the dir of an explicit --library-config (+ its macros/).
+    Reason set = the tool does not know where the macro libraries of this run live, so it cannot prove that none exists."""
     roots = [Path(mem_dir) if mem_dir else MEMORY_MACROS_DIR]
-    if kit:
+    known = False
+    if kit and Path(kit).is_dir():
         roots.append(Path(kit) / "macros")
+        known = True
+    if library_config and Path(library_config).is_file():
+        c = Path(library_config).resolve().parent
+        roots += [c, c / "macros"]
+        known = True
+    return roots, (None if known else "cannot prove that no liberty exists: the run names no readable kit or --library-config directory")
+
+
+def empty_master_lib(master, kit=None, mem_dir=None, library_config=None):
+    """COORD 12-24 (SIGN-KV): the liberty file of a master the LINK census found empty, from physical/asap7_memory_macros_v2/<master>/, the kit's macros/ or the directory of the
+    explicit --library-config (None when none exists): an empty master with a lib available means the lib was not loaded, which is a sign-off error, not an allowed gap."""
+    roots, _ = _lib_search_roots(kit, mem_dir, library_config)
     for r in roots:
         for pat in (f"{master}_*.lib*", f"{master}.lib*"):
             for d in (r / master, r):
@@ -174,20 +187,42 @@ def empty_master_lib(master, kit=None, mem_dir=None):
     return None
 
 
-def empty_master_problems(allowed_empty_masters, allow_empty, kit=None, mem_dir=None):
+def declared_empty_masters(allow_empty):
+    """the exact master names a unit declared (record link_allow_empty = {pattern, declared_by_unit}): the pattern must be a plain list of names 'a|b' (one pair of outer parentheses and the anchors ^ $ allowed); anything else (.*, classes, prefixes with metacharacters) declares nothing.  -> (set of names or None, reason)"""
+    ae = allow_empty or {}
+    pat = ae.get("pattern")
+    if not (ae.get("declared_by_unit") and pat):
+        return None, "empty master not declared by the unit (the default pattern alone does not allow it)"
+    body = str(pat)
+    body = body[1:] if body.startswith("^") else body
+    body = body[:-1] if body.endswith("$") else body
+    body = body[1:-1] if body.startswith("(") and body.endswith(")") else body
+    names = body.split("|")
+    if not names or any(not re.fullmatch(r"[A-Za-z0-9_]+", x) for x in names):
+        return None, f"the unit's declaration {pat!r} is not a list of exact master names"
+    return set(names), None
+
+
+def empty_master_problems(allowed_empty_masters, allow_empty, kit=None, mem_dir=None, library_config=None):
     """({master: reason} that refuse, [masters whose paths are not timed]) for the 'master:count:path' tokens of the LINK_EMPTY census: allowed only when the unit's own declaration
-    (allow_empty = {pattern, declared_by_unit}) matches the exact master AND no liberty file exists for it; the default pattern alone no longer suffices."""
+    (allow_empty = {pattern, declared_by_unit}) names the EXACT master (a name list, compared with ==, no regular expression) AND no liberty file exists for it where the run's
+    macro libraries live; when that place is unknown the empty master is refused ('cannot prove that no liberty exists'); the default pattern alone no longer suffices."""
     bad, ok = {}, set()
-    pat = (allow_empty or {}).get("pattern")
-    declared = bool((allow_empty or {}).get("declared_by_unit")) and bool(pat)
+    names, why_decl = declared_empty_masters(allow_empty)
+    _roots, why_dir = _lib_search_roots(kit, mem_dir, library_config)
     for tok in allowed_empty_masters or []:
         m = str(tok).split(":", 1)[0]
         if m in bad or m in ok:
             continue
-        if not (declared and re.fullmatch(pat, m)):
-            bad[m] = "empty master not declared by the unit (the default pattern alone does not allow it)"
-        elif empty_master_lib(m, kit, mem_dir):
-            bad[m] = f"lib available, not loaded ({Path(empty_master_lib(m, kit, mem_dir)).name})"
+        lib = empty_master_lib(m, kit, mem_dir, library_config)
+        if names is None:
+            bad[m] = why_decl
+        elif m not in names:
+            bad[m] = "empty master not declared by the unit (its declaration names other masters)"
+        elif lib:
+            bad[m] = f"lib available, not loaded ({Path(lib).name})"
+        elif why_dir:
+            bad[m] = why_dir
         else:
             ok.add(m)
     return bad, sorted(ok)
@@ -4450,7 +4485,8 @@ def evaluate(rec, insertion_target=None):
         empty_bad, not_timed = {}, set()
         for c, v in lkc.items():
             if v and v.get("allowed_empty"):
-                eb, ok = empty_master_problems(v.get("allowed_empty_masters"), rec.get("link_allow_empty"), (rec.get("inputs") or {}).get("kit"))
+                eb, ok = empty_master_problems(v.get("allowed_empty_masters"), rec.get("link_allow_empty"), (rec.get("inputs") or {}).get("kit"),
+                                               library_config=(rec.get("inputs") or {}).get("library_config"))
                 if eb or not v.get("allowed_empty_masters"):
                     empty_bad[c] = eb or {"?": "LINK census counts empty masters but names none"}
                 not_timed.update(ok)
