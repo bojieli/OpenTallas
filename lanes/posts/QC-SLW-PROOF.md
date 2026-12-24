@@ -48,3 +48,5 @@
   3 cl1e5219ea: runs A and B and clcc9d0155 still running on epyc13; drc_truth for both restarted on epyc9.
 - 2026-12-23 21:00 PST WAITER 05:00Z epyc13/l0/soB.log ended: SIGNOFF slw_su_l0__cl1e5219ea: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 82.58 | FF hold -99.43 (sdc -60.14) | SS setup (info) None | pair skew TT/FF 457.1/394.9 (spread info 251.31/215.24) | DRC None ant None | sdc_lint FAIL face_guard NOT RUN | clock pin cap nominal-r708
   ot-run: RAN on epyc13 (unit oth-ubuntu-833574-1798086713): exit 1
+- 2026-12-23 21:09 PST WAITER 05:09Z epyc13/c9/so.log ended: SIGNOFF slw_su_l1__clcc9d0155: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 843.82 ps] | TT setup -10.82 | FF hold -109.52 (sdc -70.15) | SS setup (info) None | pair skew TT/FF 476.2/396.9 (spread info 247.5/204.92) | DRC 0 ant None | sdc_lint PASS face_guard NOT RUN | clock pin cap nominal-r708
+  ot-run: RAN on epyc13 (unit oth-ubuntu-189366-1798085266): exit 1
