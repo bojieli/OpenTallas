@@ -52,6 +52,17 @@ def check(plan, T, ref, root=".", hop=405.0, validate=True):
         bad.append(f"(c) {len(odd)} relay_sites keys changed outside the bank / E-station groups (first {odd[0]})")
     if info["dropped_keys"]:
         bad.append(f"(c) {info['dropped_keys']} relay_sites keys dropped")
+    for k in chg:
+        q = rs[k]
+        if not (0 <= q[0] <= W and 0 <= q[1] <= H):
+            bad.append(f"(b) seat {k} {q} outside the outline")
+            break
+    for k in chg:
+        if k in set(new_bank):
+            continue
+        if any(R.inside(rs[k], b, 0.0) for b in boxes.values()) and not any(R.inside(rr[k], b, 0.0) for b in boxes.values()) if k in rr else False:
+            bad.append(f"(b) shifted seat {k} {rs[k]} moved into a hard core")
+            break
     over = 0
     for k in new_bank:
         q = rs[k]

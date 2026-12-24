@@ -57,3 +57,18 @@ def test_checker_refuses_long_hop_and_core_reg_and_foreign_key():
     assert any("hard core" in b for b in C.check(core, T, ref, ".", 405.0, False)[0])
     foreign = copy.deepcopy(p); foreign["partition_types"][T]["relay_sites"]["other"] = [2.0, 2.0]
     assert any("(c)" in b for b in C.check(foreign, T, ref, ".", 405.0, False)[0])
+
+
+def test_checker_refuses_seat_outside_outline():
+    p, _ = moved(); ref = plan()
+    out = copy.deepcopy(p); out["partition_types"][T]["relay_sites"]["u_ist_x_b_o_0/q[0]"] = [-7.4, 108.8]
+    assert any("outside the outline" in b for b in C.check(out, T, ref, ".", 405.0, False)[0])
+
+
+def test_shifted_seat_is_clamped_inside_outline():
+    p = plan(); t = p["partition_types"][T]; t["relay_sites"]["u_ist_x_b_o_0/q[0]"] = [0.0, 700.0]
+    t["internal_stations"][1]["regs_um"][0] = [1.0, 700.0]       # the re-spaced reg lands far east of x=1: the vector would push the seat past x=W if unclamped
+    t["relay_sites"]["u_ist_x_b_o_0/q[0]"] = [t["outline_um"][0] - 1.0, 700.0]
+    rep = {}; A.estation(t, t["outline_um"][0], rep, A.R.boxes(t, "."), 300.0)
+    x, y = t["relay_sites"]["u_ist_x_b_o_0/q[0]"]
+    assert 0 <= x <= t["outline_um"][0] and 0 <= y <= t["outline_um"][1]
