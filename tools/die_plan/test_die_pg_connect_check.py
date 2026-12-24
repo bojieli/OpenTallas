@@ -176,31 +176,41 @@ def test_classify_equals_the_old_code_on_random_cases():
     assert C.classify(nets, pins, blocks, frame, cut)[0] is not None
 
 
-class Counted(tuple):
-    hashes = 0
+def count_set_elements(monkeypatch):
+    """the module's `set(...)` counts the elements it is asked to hash (a CPython tuple caches its hash from 3.14 on, so counting __hash__ calls measures nothing there)"""
+    built = []
 
-    def __hash__(self):
-        Counted.hashes += 1
-        return tuple.__hash__(self)
+    def counting_set(*a):
+        s = set(*a)
+        built.append(len(s))
+        return s
+    monkeypatch.setattr(C, "set", counting_set, raising=False)
+    return built
 
 
-def test_membership_sets_are_built_once_not_per_pin():
-    """n pins, every one unconnected (its net is absent): the work is counted in hash() calls of the pin tuples, not in seconds.  Linear: a few per pin; the old code hashed n * n"""
+def test_membership_sets_are_built_once_not_per_pin(monkeypatch):
+    """n pins, every one unconnected (its net is absent): the elements put into sets are a small multiple of n; building set(bad) per pin is n * n"""
     n = 1500
-    pins = [("i%d" % i, "VDD", Counted((i, 0, i + 10, 10))) for i in range(n)]       # check() rebuilds the (lab, net, rect) tuples: the counted object is the rect
-    Counted.hashes = 0
+    pins = [("i%d" % i, "VDD", (i, 0, i + 10, 10)) for i in range(n)]
+    built = count_set_elements(monkeypatch)
     bad, via_block = C.classify({}, pins, {}, {}, [pins[0]])
     assert len(bad) == n and via_block == []
-    assert Counted.hashes <= 8 * n, Counted.hashes
-    Counted.hashes = 0
-    assert len(old_classify({}, pins, {}, {}, [pins[0]])[0]) == n and Counted.hashes > 100 * n                  # the oracle is the quadratic one: the counter can tell them apart
-    nets, _ = die()
-    Counted.hashes = 0
+    assert sum(built) <= 4 * n, (len(built), sum(built))
+    built.clear()
     C.joined(pins, pins, {}, {})
-    assert Counted.hashes <= 4 * n
+    assert sum(built) <= 2 * n and len(built) <= 2
 
 
-def test_excusing_pins_is_linear_too():
+def test_the_counter_sees_a_per_element_rebuild(monkeypatch):
+    """the instrument works: the old per-pin form, written with the module's set, costs n * n"""
+    n = 300
+    pins = [("i%d" % i, "VDD", (i, 0, i + 10, 10)) for i in range(n)]
+    built = count_set_elements(monkeypatch)
+    [p for p in pins if p not in C.set(pins)]
+    assert sum(built) == n * n
+
+
+def test_excusing_pins_is_linear_too(monkeypatch):
     """n instances, each with a contacted piece, one stub on the same block database rectangle (excused) and one stub outside it (still bad): via_block and bad both have n entries"""
     n = 1200
     nets, _ = die()
@@ -208,8 +218,8 @@ def test_excusing_pins_is_linear_too():
     for i in range(n):
         lab = "i%d" % i
         frame[lab] = ("m", lambda r: r)
-        pins += [(lab, "VDD", Counted((4856, 1000, 5144, 4000))), (lab, "VDD", Counted((4856, 4500, 5144, 4770))), (lab, "VDD", Counted((4856, 6500, 5144, 6700)))]
-    Counted.hashes = 0
+        pins += [(lab, "VDD", (4856, 1000, 5144, 4000)), (lab, "VDD", (4856, 4500, 5144, 4770)), (lab, "VDD", (4856, 6500, 5144, 6700))]
+    built = count_set_elements(monkeypatch)
     bad, via_block = C.classify(nets, pins, {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, frame, [])
     assert len(via_block) == n and len(bad) == n and {p[2][1] for p in bad} == {6500} and {p[2][1] for p in via_block} == {4500}
-    assert Counted.hashes <= 12 * len(pins), Counted.hashes
+    assert sum(built) <= 4 * len(pins), (len(built), sum(built))
