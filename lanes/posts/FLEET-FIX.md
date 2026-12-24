@@ -3165,3 +3165,4 @@
   - 06:55Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p3_t6_v6tap lane=CLOSURE-SVC-LO | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs__t6 has no placement_guides; no spe
   - 06:55Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p3_t6_v6tap lane=CLOSURE-SVC-LO | 2026-12-24T06:55:52Z STOP FAIL rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_r
   - 06:55Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-slw_fe_v1__cl95cd1d0c_eco-2678067 exit=137 oth-ubuntu-2677530-1798094246
+- 2026-12-23 23:14 PST FLEET-FIX [FLEET-FIX -> COORD] 07:14Z epyc9 scratch2 free 53.8 GB (+1.5 GB/h since watch start); epyc8 scratch2 free 751 GB; epyc9 root 159 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
