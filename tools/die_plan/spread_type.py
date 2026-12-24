@@ -617,7 +617,7 @@ def tap_state(P, tn, here):
     ck = P["partition_types"][tn]["clock"]
     return {"taps": [(n, float(x), float(y)) for n, x, y in taps], "sinks": [tuple(map(float, s)) for s in sinks],
             "cap": int(ck.get("tap_max_sinks", 1500)), "radius": float(ck.get("tap_radius_um", 200.0)),
-            "grid": len(schema._grid_taps(pl, tn)), "G": G}
+            "grid": len(schema._grid_taps(pl, tn)) if "grid" in str(ck.get("tap_mode", "")) else 0, "G": G}
 
 
 def _assign(taps_xy, sinks):
@@ -639,10 +639,11 @@ def _assign(taps_xy, sinks):
 
 def rebalance_taps(P, tn, here, base_state, max_new=400):
     """append light added_taps (names continue clk_t<grid+n>) next to taps whose load exceeds tap_max_sinks until over_cap and
-    beyond-radius sinks are no worse than the base row.  Only for tap_mode grid+explicit.  returns (n_added, before, after)."""
+    beyond-radius sinks are no worse than the base row.  For tap_mode grid+explicit (added_taps) and explicit (appended to taps).  returns (n_added, before, after)."""
     import numpy as np
     ck = P["partition_types"][tn]["clock"]
-    if ck.get("tap_mode") != "grid+explicit":
+    mode = ck.get("tap_mode")
+    if mode not in ("grid+explicit", "explicit"):
         return 0, None, None
     st = tap_state(P, tn, here)
     if st is None or base_state is None:
@@ -709,7 +710,10 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
         if site is None:
             skip.add(taps[k][0])
             continue
-        name = "clk_t%d" % (st["grid"] + len(ck.get("added_taps", [])) + len(added))
+        if mode == "explicit":
+            name = "clk_t%d" % (sum(1 for p in ck["taps"] if p.get("kind") != "core") + len(added))
+        else:
+            name = "clk_t%d" % (st["grid"] + len(ck.get("added_taps", [])) + len(added))
         taps.append((name, site[0], site[1]))
         taken.append(site)
         # keep the tap only if it takes load; otherwise drop it again and stop splitting that tap
@@ -720,7 +724,7 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
             skip.add(taps[k][0])
             continue
         added.append({"name": name, "xy": [site[0], site[1]]})
-    ck.setdefault("added_taps", []).extend(added)
+    (ck["taps"] if mode == "explicit" else ck.setdefault("added_taps", [])).extend(added)
     final = st["G"].measure([(x, y) for _, x, y in taps], st["sinks"], cap, radius)
     return len(added), {k: first[k] for k in ("beyond", "over_cap", "empty")}, {k: final[k] for k in ("beyond", "over_cap", "empty")}
 
