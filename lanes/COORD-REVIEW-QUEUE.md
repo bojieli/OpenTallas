@@ -104066,3 +104066,4 @@ intel3: ok
   ARCHIVE row: none made by me; index has counted dbs only.
   PACKETS: 01 (w292, w525) with COUNT-AUDIT, open gaps stated; next after SEAM: w524, w652, w781, w32.
   OTHER OPEN: eighth_e0 (kit/SDC regeneration, not started), kit-context lint reruns for q1/q3/core_prompt (not started), io_cor.
+- 2026-12-24 14:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 64.599981547 s (samples 64.599981547,77.712442527,59.029301900, io PSI avg10/avg60 18.46 18.44) at 22:20Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
