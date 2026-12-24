@@ -10953,3 +10953,9 @@
 - 2026-12-24 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 588G; epyc14 92% 565G; epyc9 90% 711G; epyc10 95% 423G; epyc7 88% 906G; intel3 94% 227G;
 - 2026-12-24 06:26 PST FLEET load table: 2026-12-24T14:26:13Z | intel2 177.91/112 238GB MemAvailable, disk 91% used | epyc7 130.22/96 283GB MemAvailable, disk 88% used | epyc8 72.63/96 225GB MemAvailable, disk 93% used | epyc9 88.81/96 307GB MemAvailable, disk 90% used | epyc10 143.14/96 259GB MemAvailable, disk 94% used | epyc13 104.88/96 426GB MemAvailable, disk 97% used | epyc14 158.68/96 225GB MemAvailable, disk 92% used | intel3 108.60/112 363GB MemAvailable, disk 94% used
 - 2026-12-24 06:32 PST FLEET epyc13 hourly: dockerd D-state 7 of 220 threads; io PSI avg10=26.97 avg60=24.48; load 110.94
+- 2026-12-24 06:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 6 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-24 06:27:10 ref=refs/heads/coord/state old=19d335c8c930 new=6119e87067fb user=ubuntu cwd=/home/ubuntu/coord chain: <- [485787 /usr/bin/git commit -q -m COUNT-AUDIT: coll_ft__cla4a25d77 switch to repaired db c8760043 (DIE-FIT FITS, DIE-BOUND new row, drc_truth real 0 of 155 row; no hard macros) -- lanes/DIE-FIT.tsv lanes/DIE-] <- [484943 /bin/bash bin/coord-commit.sh COUNT-AUDIT: coll_ft__cla4a25d77 switch to 
+  import csv
+  r=[l.split("\t") for l in open("lanes/evidence/DRC-TRUTH-RESULTS.tsv").read().rstrip("\n").split("\n")]
+  print(len(r),{len(x) for x in r}); print(r[-1][:6])
+  E
+  bin/coord-commit.sh "COUNT-AUDIT: coll_ft__cla4a25d77 switch to repaired db c8760043 (DIE-FIT FITS, DIE-BOUND new row, drc_truth real 0 of 155 row; no hard macros)" lanes/DIE-FIT.tsv lanes/DIE-BOUND.t] <- [479926 sshd-session: ubuntu@notty               ] <- [478710 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
