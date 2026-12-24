@@ -118494,3 +118494,5 @@ intel3: ok
   16 min | QC-IDLE-5 | ..launch_sc2/gen/slw_sc_v1__cl64543eaf__cl5e017c6f | asked epyc8,epyc10 | declared 48 -> keep (?) | gate@epyc10  | admits now: epyc9
   15 min | M11-SVC-HI | .._v2_m11b_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 133 - 100 h | admits now: epyc9
 - 2026-12-24 01:13 PST FLEET hub scratch2 free is back above 100 GB (129 GB).
+- OPS-LANE 01:14 PST trend: intel3 scratch2 93406 MB.
+- 2026-12-24 01:14 PST ALERT [FLOW-HEALTH-1 -> COORD] kit_wave.json DRIFT: the working autopilot/kit_wave.json (sha1 557fcd0fff61) differs from origin/coord/state for 2 ticks (9 min): the edit is unpushed (failed coord-commit?) and invisible to everything that reads origin. Fix: bash ~/coord/bin/coord-commit.sh "kit_wave.json" autopilot/kit_wave.json
