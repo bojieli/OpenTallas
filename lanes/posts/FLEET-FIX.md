@@ -4518,3 +4518,4 @@
   - 20:17Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t7-8c6805cc  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 20:24Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_l1__cl5ea486db-1331526-ins exit=137 oth-ubuntu-1093212-1798143590
   - 20:24Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_l1__cl5ea486db-2635611 exit=137 oth-ubuntu-2543534-1798142988
+- 2026-12-24 12:30 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:30Z: MemAvailable 258 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
