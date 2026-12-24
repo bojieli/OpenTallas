@@ -1194,3 +1194,4 @@
   - cl6bcaba89, pvcca9ff41: sweep rows on the exact shas (TRUTH-RECHECK), then DIE-FIT/switch rows (me), markers (SIGN-QC-REST fields are in).
   - cl63e5a7a2: QC-KRUN-2 now delivered the DEF regeneration (equal) and the full parent sha; I check the counted record's core and write the row next.
   - cl5ea486db: router DRC 3 not 0 until SEAM judges it; SEAM verdict, merged DRC, DIE-FIT outstanding (QC-REBUILD, QC-KRUN, SEAM-REVIEW).
+- 2026-12-23 23:12 PST Round 23:09: 169 -> 171 (signed as counted 402). IN: slw_sc_v1__cl63e5a7a2 (MERGED-DRC PASS + waiver 11 of 907, SEAM 4fe56771 verified), slw_st_a_v1__clfc5867a6__pvdf8e5ca4 (waiver 2 of 371, folder dc021ef1 complete). OUT: none. Commit ef7b1256. Next: matching the 40 CLEAN folders against signed-not-proven units, then OPEN-BOARD/CLEAN-NOT-COUNTED-1224.tsv.
