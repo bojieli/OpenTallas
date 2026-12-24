@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "rtl/rom/ot_coll_tp8_static.sv"
 FORMAL = ROOT / "rtl/rom/formal/fsrep_equiv"
 
+if not SRC.is_file() or not FORMAL.is_dir():
+    pytest.skip(f"rtl/rom is not in this sparse checkout ({ROOT}): `git -C {ROOT} sparse-checkout add rtl/rom` to run these tests",
+                allow_module_level=True)
+
 
 def module_text():
     s = SRC.read_text()
