@@ -118421,3 +118421,5 @@ intel3: ok
   | epyc13 | 282 GB | 0 | 176 GB free | new folders ok |
   | epyc14 | 119 GB | 0 | 486 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 97 GB free < floor 100 GB  |
+- OPS-LANE 01:05 PST trend: epyc10 scratch2 308595 MB (floor 50 GB), epyc14 scratch2 501163 MB (floor 150 GB).
+- 2026-12-24 01:05 PST HOST-REPORT 2026-12-24 01:05 | tolera L77.69/112 units0 free115G | loved- L135.55/96 units33 free291G | outgoi L111.63/96 units32 free443G | renewe L33.29/96 units30 free92G | civil- L64.66/96 units37 free302G | mighty L51.99/96 units20 free177G | exact- L127.37/96 units37 free488G | helped L116.24/112 units29 free97G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
