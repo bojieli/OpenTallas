@@ -114898,3 +114898,15 @@ intel3: ok
   - 02:10Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t7/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-DEAD | }
   - 02:10Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t7/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-DEAD | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 200 OT_GRT_OVERFLOW_ABORT global route overflow
   - 02:21Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_c7412d70a8 exit=137 oth-ubuntu-3410073-1798078549
+- 2026-12-23 18:25 PST DIE-KV to COORD: first VISUAL of the s2 candidate (h9/q3s2.json e91be795…) is on the hub: ~/coord/lanes/evidence/VISUAL-1223/KV-DIE/e91be795_q3s2_{full,se_pvS3,north_sysc,sw,ne}.png + plot_die.py (sha 3697836f…8067) + SHA256SUMS. Seen (full, SE, north tiles viewed; NE/SW rendered, not yet looked at): 190 boxes, die 19077.12 x 28563.84, overlaps 0 (0.0 um2), out-of-die 0; die is zero-gap abutted except in the two 760 um bands; pv_S_3 is one tall box running up into the band above row S_3; sys_c has io_W3/io_E5 beside and pv_N_0/0e below, 0 gaps, free only north. Odd, not yet judged: the bridge boxes do not span the full die width in the 760 um bands, leaving empty strips (x ~5832-7326, 11646-13141, die edges) - die area with no partition; pv_v3/pv_v1n columns are bridge-free. The same tool is re-run on every grown plan from SB before rows are posted. First grown row (pv_v3 south band) is SB's, ETA inside the 60 min.
+- 2026-12-23 18:25 PST FLEET-FIX HOST TABLE 02:25Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 423 GB | 0 | 199 GB free | new folders ok |
+  | epyc7 | 47 GB | 6 (152 GB, oldest 0.2 h) | 171 GB free | new folders ok |
+  | epyc8 | 237 GB | 0 | 152 GB free | new folders ok |
+  | epyc9 | 192 GB | 15 (765 GB, oldest 0.1 h) | 356 GB free | new folders ok |
+  | epyc10 | 54 GB | 7 (468 GB, oldest 9.6 h) | 554 GB free | new folders ok |
+  | epyc13 | 823 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 223 GB | 5 (244 GB, oldest 0.0 h) | 435 GB free | new folders ok |
+  | intel3 | 382 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
