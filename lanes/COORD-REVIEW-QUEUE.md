@@ -116861,3 +116861,4 @@ intel3: ok
 - 2026-12-23 21:42 PST FLEET load table: 2026-12-24T05:42:36Z | intel2 106.92/112 385GB MemAvailable, disk 95% used | epyc7 127.81/96 233GB MemAvailable, disk 99% used | epyc8 96.79/96 264GB MemAvailable, disk 98% used | epyc9 88.35/96 390GB MemAvailable, disk 99% used | epyc10 39.95/96 570GB MemAvailable, disk 96% used | epyc13 84.40/96 394GB MemAvailable, disk 95% used | epyc14 130.03/96 337GB MemAvailable, disk 99% used | intel3 133.02/112 353GB MemAvailable, disk 98% used
 - 2026-12-23 21:42 PST epyc8 scratch2 free 178 GB (state ok -> roomy; low <40, roomy >=150)
 - 2026-12-23 21:42 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 136 GB < 145. Writers: dpkit-svc_hi_dsdv_svc_pvso_entry__t1_rs-114366  MB-upper;dpkit-dsdv_slice_lepe_mu_C__t1-392359  MB-upper;
+- OPS-LANE 21:42 PST trend: epyc10 scratch2 304549 MB (floor 50 GB), epyc14 scratch2 138669 MB (floor 150 GB).
