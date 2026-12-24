@@ -581,3 +581,10 @@
   - t10G4s and c3x_low2 (epyc10): both past the RTL lint (about 1 h 20) and now in 3_1_place_gp_skip_io (logs updated 15:36Z). The old-frame trials keep running.
   - t8W2 (epyc14, ot-run 4131586, 2 h 14): not waiting: it is placing (3_1 gp log 15:36Z).
   - Next arm on intel3 or intel2: none of mine is waiting for a host. t10sp4i and t8sp1i binds run on epyc10 (since 14:52Z), chains ask 48 GB for the placement (set to 48, was 80). t10rs: DIE-S81/OUTLINE-FIT have not applied the row (OUTLINE-FIT said wait for Z13), so it is not bound. Tell me if I should bind t10rs now on intel3 with 64 GB.
+- 2026-12-24 08:08 PST S81-DSDV-DEAD, 16:10Z, after the pause (all read from logs just now):
+  - t8g_m5 (epyc13): still routing, no result. Detailed route of the one ripped net is in DRT groups (40,000 groups done), route.log updated 16:07Z. out/ has only selected_nets.txt, so 0 markers is not known yet. The count packet (route_bind, short scan, archive) starts when hei_routed.odb exists. Copies of the routed 6_final.odb: epyc8 and the hub, both sha f1deb7b4 equal. Archive to agidock not done yet. PIN-GAP: rules_wide 0 pairs.
+  - t4 (epyc14, 13 h 57): iteration 3 started; iteration 2 ended at 54,379 (iteration 0 225,904, 1: 65,802). In iteration 3, 30% at 36,616. Judge after iteration 5, I ask first.
+  - t10G4s (epyc10): global placement, log 15:57Z. c3x_low2 (epyc10): global placement, log 16:03Z. Old-frame trials, 3_place not yet there.
+  - kv512V4 (epyc7): global route running, log 16:04Z (4_1_cts done, no 5_1_grt.odb yet). kv512W4 (epyc9): global placement since 13:53Z, log 16:07Z.
+  - t5Y (epyc14): global placement, log 16:05Z; watcher armed. t7Xc (epyc14): global placement, 16:07Z.
+  - t10sp4i and t8sp1i binds (epyc10, since 14:52Z): no verdict yet; the chains wait.
