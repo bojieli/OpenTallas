@@ -586,3 +586,49 @@ def test_main_runs_the_release_pass_after_the_frozen_route_only():
     """the route step calls release_pass only when --release-pass and the freeze are on, and before the obstruction check"""
     i = SRC.index("if a.release_pass and freeze:")
     assert i < SRC.index('obs_in, obs_out = obstructions(out / "in", "6_final.odb")', i - 200)
+
+
+# ---- ASK-FLOOR 12-24: a hold-ECO launch below 95 GB is refused (the route peaks 83-92 GiB; a 60 GB ask died at 82.9 GiB) ----
+def _cgroup(tmp_path, own_max, parent_max="max"):
+    root = tmp_path / "cg"
+    own = root / "system.slice" / "oth-1.scope"
+    own.mkdir(parents=True)
+    (own / "memory.max").write_text(own_max + "\n")
+    (own.parent / "memory.max").write_text(parent_max + "\n")
+    (tmp_path / "proc_cgroup").write_text("0::/system.slice/oth-1.scope\n")
+    return str(tmp_path / "proc_cgroup"), str(root)
+
+
+def test_own_memory_limit_reads_the_scope_and_walks_up_when_unlimited(tmp_path):
+    pc, root = _cgroup(tmp_path, str(60 * 2**30))
+    assert abs(H.own_memory_limit_gb(pc, root) - 60.0) < 1e-6
+    (tmp_path / "b").mkdir()
+    pc, root = _cgroup(tmp_path / "b", "max", str(120 * 2**30))
+    assert abs(H.own_memory_limit_gb(pc, root) - 120.0) < 1e-6
+    assert H.own_memory_limit_gb(str(tmp_path / "missing"), str(tmp_path)) is None     # unreadable = unknown, never a refusal
+
+
+def test_ask_floor_refuses_60_passes_100_and_unknown():
+    assert "refusing" in H.check_ask_floor(60.0, environ={})
+    assert H.check_ask_floor(100.0, environ={}) is None
+    assert H.check_ask_floor(95.0, environ={}) is None
+    assert H.check_ask_floor(None, environ={}) is None
+
+
+def test_ask_floor_override_needs_a_reason_and_is_logged(capsys):
+    assert "refusing" in H.check_ask_floor(30.0, environ={"OT_HEI_ALLOW_SMALL_ASK": "  "})
+    assert H.check_ask_floor(30.0, environ={"OT_HEI_ALLOW_SMALL_ASK": "small db t49, peak 12 GB"}) is None
+    out = capsys.readouterr().out
+    assert "ASK-FLOOR override: ask 30 GB" in out and "small db t49, peak 12 GB" in out
+
+
+def test_main_refuses_a_60_gb_launch_before_doing_anything(monkeypatch, tmp_path):
+    monkeypatch.setattr(H, "own_memory_limit_gb", lambda *a, **k: 60.0)
+    monkeypatch.delenv("OT_HEI_ALLOW_SMALL_ASK", raising=False)
+    argv = ["--base", str(tmp_path), "--kit", str(tmp_path), "--name", "x", "--out", str(tmp_path / "out")]
+    try:
+        H.main(argv)
+        raise AssertionError("main accepted a 60 GB ask")
+    except SystemExit as e:
+        assert "refusing, this job's memory ask is 60 GB" in str(e)
+    assert not (tmp_path / "out").exists()
