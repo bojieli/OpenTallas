@@ -2211,3 +2211,10 @@
   37 min | SIGN-QC-SLE | ..entallas-scratch2/claude/SIGN-QC-SLE/sc1_eco/eco | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 30 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 153 - 100 h | admits now: epyc8,intel3,epyc9
   31 min | QC-KRUN | ..tallas-scratch2/claude/QC-KRUN/mdrc_m_f41b0d20be | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 166 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
 - 2026-12-23 16:19 PST FLEET-FIX [FLEET-FIX -> COORD] 00:19Z epyc9 scratch2 free 243.4 GB (+35.2 GB/h since watch start); epyc8 scratch2 free 198 GB; epyc9 root 187 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 16:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:21Z (read-only watch; owner lane in column; no restart by me):
+  - 00:06Z epyc8 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_t7B/specs lane=S81-DSDV-DEAD | KW_FAIL gen_lint: KIT_RTL_CLOSURE {} ot-run: DRAIN: epyc8 DRAINING (65 of 90 GB scratch free): --dir /srv/open
+  - 00:14Z epyc8 KW_FAIL chainb_t10X.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_snap: KIT-SNAP snapshot failed on outgoing-giraffe (rc 3) KIT-STORE FAIL store floor 150 GB on /sr
+  - 00:08Z epyc8 KW_FAIL chainb_t7B.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc8 0.0 % ot-run: WARNING OT_AUTO_EXPORT=0 is set in this s
+  - 00:08Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | }
+  - 00:08Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 00:16Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3944176-505 exit=137 oth-ubuntu-3941355-1798064766

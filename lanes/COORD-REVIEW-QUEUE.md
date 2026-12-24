@@ -114178,3 +114178,11 @@ intel3: ok
 - 2026-12-23 16:19 PST FLEET-FIX [FLEET-FIX -> COORD] 00:19Z epyc9 scratch2 free 243.4 GB (+35.2 GB/h since watch start); epyc8 scratch2 free 198 GB; epyc9 root 187 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 16:20 PST FLEET epyc8 disk 16:20 PST: 98% used, 199 GB free (posted on change only: bucket or >=15 GB step; last 202 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 16:20 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12665 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
+- OPS-LANE 16:21 PST trend: intel3 scratch2 151593 MB.
+- 2026-12-23 16:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:21Z (read-only watch; owner lane in column; no restart by me):
+  - 00:06Z epyc8 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_t7B/specs lane=S81-DSDV-DEAD | KW_FAIL gen_lint: KIT_RTL_CLOSURE {} ot-run: DRAIN: epyc8 DRAINING (65 of 90 GB scratch free): --dir /srv/open
+  - 00:14Z epyc8 KW_FAIL chainb_t10X.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_snap: KIT-SNAP snapshot failed on outgoing-giraffe (rc 3) KIT-STORE FAIL store floor 150 GB on /sr
+  - 00:08Z epyc8 KW_FAIL chainb_t7B.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc8 0.0 % ot-run: WARNING OT_AUTO_EXPORT=0 is set in this s
+  - 00:08Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | }
+  - 00:08Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t3/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 00:16Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3944176-505 exit=137 oth-ubuntu-3941355-1798064766
