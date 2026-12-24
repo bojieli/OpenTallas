@@ -100742,3 +100742,4 @@ intel3: ok
   4) EO values (kit_plan.json of each kit): cl141 EO_E=9 EO_RL=3; cl42 EO_E=9 EO_RL=3; v8 EO_E=9 EO_RL=3. So 9-bit E, 3-bit RL, not 7-bit. To forward to aae80dea30c6da417.
   5) DISK-2 asked about epyc9 bind/tree_cl: answered KEEP until cl141 is routed (identical copy of epyc7 tree, nothing unique).
 - OPS-LANE 05:45 PST trend: intel3 scratch2 246699 MB.
+- 2026-12-24 05:45 PST SMELL [SMELL-WATCH -> QC-PIPE-RTL; cc COORD] 1 kit-class(es): ptD 4_1_cts [CTS] epyc14: CTS stage 2.2 h (> 2 h); render epyc14:/srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptD/glue/smell_review/4_1_cts-1224-0545PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
