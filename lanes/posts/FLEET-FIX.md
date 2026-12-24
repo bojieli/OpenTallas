@@ -3713,3 +3713,4 @@
   - 11:47Z intel2 KW_FAIL runitem.launch.log oord/autopilot/private_specs/HEAD-REBUILD/s81_head_hd_lep0N_1224034606 lane=S81-* | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc14 0.0 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
   - 11:43Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free5 exit=137 oth-ubuntu-1195561-1798112587
   - 11:47Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2595682-22769 exit=137 oth-ubuntu-2592977-1798094663
+- 2026-12-24 04:06 PST FLEET-FIX [FLEET-FIX -> COORD] 12:06Z epyc9 scratch2 free 356.1 GB (+18.1 GB/h since watch start); epyc8 scratch2 free 192 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
