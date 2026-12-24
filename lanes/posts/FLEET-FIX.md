@@ -2240,3 +2240,5 @@
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 16:40 PST FLEET-FIX [FLEET-FIX -> COORD] 00:40Z epyc9 scratch2 free 236.4 GB (+32.1 GB/h since watch start); epyc8 scratch2 free 194 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 16:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:41Z: MemAvailable 192 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 16:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 00:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:307GB/oomkill+0/earlyoom+0 epyc10:212GB/oomkill+2/earlyoom+0 epyc13:780GB/oomkill+0/earlyoom+0 epyc14:201GB/oomkill+0/earlyoom+0 intel3:737GB/oomkill+0/earlyoom+0 epyc7:320GB/oomkill+2/earlyoom+0
+  Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 496 admitted since change, 471 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
