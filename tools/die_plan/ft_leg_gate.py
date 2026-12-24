@@ -7,6 +7,7 @@ Ported from S81-OUTLINE-FIT ftscan.py / ftscan_type.py.  Repair tool for a faili
 COORD 12-24: no routed/unrouted classification.  The type(s) a bind builds (bind.py --types / OT_BIND_ONLY_TYPES) are by
 definition not routed: a leg over the limit FAILS the bind.  Every other type with a leg over the limit (and every type of a
 die kit, where all types are abstract: write_kit passes no target) is only REPORTED in one summary line, never a failure.
+`kit-rtl --type` is intentionally NOT gated by ft_leg_gate (only bind / all via --types).
 """
 import fnmatch
 import os

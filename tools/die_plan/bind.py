@@ -10087,7 +10087,7 @@ def _main(argv=None):
     k = sub.add_parser("kit-rtl", help="G3 kit RTL: bound partition module inside the plan wrapper + filelist")
     k.add_argument("plan")
     k.add_argument("--out", required=True, help="the bind output directory")
-    k.add_argument("--type", required=True)
+    k.add_argument("--type", required=True, help="the plan partition type; NOT gated by ft_leg_gate (only bind/all via --types are)")
     k.add_argument("--variant", help="a bound type variant (T__vN) when the type split")
     k.add_argument("--kit", help="output directory (default OUT/kit_rtl/TYPE)")
     k.add_argument("--instance", help="the bound instance whose parameters the kit takes (types whose instances differ)")
@@ -10125,7 +10125,8 @@ def _main(argv=None):
         s.add_argument("--asbuilt", help="as-built binding section in its own file (overrides the plan's `asbuilt`)")
         s.add_argument("--parent-plan-sha256", help="T11: sha256 of the base plan this view was bound from; stamped into bind_report.json as parent_plan_sha256")
         s.add_argument("--expect-parent-sha256", help="T11: the parent the view must have (>= 12 hex); a different or unknown parent stops the bind (rc 2) with a bind_report.json error")
-        s.add_argument("--types", help="PROBE-ONLY-1123: emit only these bound types (comma list, fnmatch; = env OT_BIND_ONLY_TYPES); "
+        s.add_argument("--types", help="ft_leg_gate target: these types fail the bind on an ft leg > OT_FT_LEG_MAX_UM (405 um); kit-rtl --type is intentionally not gated. "
+                                       "PROBE-ONLY-1123: emit only these bound types (comma list, fnmatch; = env OT_BIND_ONLY_TYPES); "
                                        "no bound top, OUT/BIND_PROBE_ONLY.json marks the OUT a probe")
         s.add_argument("--allow-src-root", action="append", default=[], metavar="PATH",
                        help="strict bind: also allow bind.f paths under PATH (a legitimate external source root; "
