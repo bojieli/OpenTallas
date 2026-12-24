@@ -143,3 +143,12 @@ def test_each_type_follows_its_own_halo_and_incore_key():
     P.types["u"]["idstrap_incore"], P.types["u"]["idstrap_incore_reason"] = "keep", "counted"
     P.types["t"]["idstrap_incore"] = "move"
     assert G.strap_pin_sites(P, "u")[0][3] == 53.0
+
+
+def test_incore_keep_with_a_blank_reason_is_refused():
+    P, tn = _core_plan([[10.0, 47.0]], 50.0)
+    P.types[tn]["idstrap_incore"] = "keep"
+    for bad in ("", "   ", "\t\n", None):
+        P.types[tn]["idstrap_incore_reason"] = bad
+        with pytest.raises(ValueError, match="idstrap_incore_reason"):
+            G.strap_pin_sites(P, tn)
