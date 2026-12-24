@@ -6518,3 +6518,8 @@
 2026-12-24 06:18 qwen_kvsys records=386 signed_off=160 routed=347 routed_drc=232 routed_timing=179 routed_unverified=0 routed_by_signoff=53 signed_conflict=2 EXTRACTED
 2026-12-24 06:18 s81 records=1102 signed_off=378 routed=848 routed_drc=620 routed_timing=431 routed_unverified=0 routed_by_signoff=31 signed_conflict=1 EXTRACTED
 2026-12-24 06:18 s81_head records=369 signed_off=239 routed=306 routed_drc=291 routed_timing=259 routed_unverified=0 routed_by_signoff=43 signed_conflict=1 EXTRACTED
+2026-12-24 06:18 s81 provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-24 06:18 head provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-24 06:18 qc provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-24 06:18 kv provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-24 06:18 hbm provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
