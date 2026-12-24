@@ -169,3 +169,22 @@ def test_row_state_wants_exactly_64_hex_in_every_sha_field(k):
     if k == "meta_sha256": kw["record_sha256"] = "d" * 65
     if k in ("db_sha256", "db_sha1", "db_sha2"): kw.update(db_sha256="d" * 65, db_sha1="d" * 65, db_sha2="d" * 65)
     assert st(**kw) == "refused"
+
+
+def _r(**kw):
+    return dict(zip(AP.COLUMNS, mrow(**kw).rstrip("\n").split("\t")), _cells=len(AP.COLUMNS))
+
+
+def test_both_read_back_shas_equal_to_each_other_but_not_to_the_counted_db_are_refused():
+    assert AP.row_state(_r(db_sha1=OTHER, db_sha2=OTHER), NOW)[0] == "refused"
+
+
+def test_for_record_takes_the_newest_row_not_the_first(tmp_path):
+    old, new = mrow(host2="epyc7"), mrow()                                  # old row is bad (same host), the newer one good
+    assert AP.for_record(AP.read_rows(_write(tmp_path, [old, new])), REC, DB, NOW)[0]
+    assert AP.for_record(AP.read_rows(_write(tmp_path, [new, old])), REC, DB, NOW)[0] is None
+
+
+def test_exactly_72_hours_is_expired_and_just_under_is_not():
+    assert AP.row_state(_r(readback1_utc=stamp(72), readback2_utc=stamp(1)), NOW)[0] == "expired"
+    assert AP.row_state(_r(readback1_utc=stamp(71.99), readback2_utc=stamp(1)), NOW)[0] == "expiring"
