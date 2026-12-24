@@ -104240,3 +104240,14 @@ intel3: ok
 - 2026-12-24 14:54 PST DIED [S81-DSDV-DEAD] ot-run oth-ubuntu-2315570-1798152808 on renewed-glider: rc=137 after 54 s, ended 22:54:18, log /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_kv512W4/vis/cp.log, cmd: --mem 16 --threads 4 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_kv512W4/vis -- docke | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./dump.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./dump.log: Features included (+) or not (-): +GPU +GUI +Python ./dump.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./dump.log: Components of this program may be licensed under more restrictive licenses which must
 - 2026-12-24 14:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-24 14:32:15 ref=ORIG_HEAD old=000000000000 new=51d6fc2cf719 user=ubuntu cwd=/home/ubuntu/coord chain: <- [3052550 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [3035827 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
   2026-12-24 14:32:36 ref=refs/heads/coord/state old=5115b7816a78 new=f1ac85188ae4 user=ubuntu cwd=/home/ubuntu/coord chain: <- [3067770 /usr/bin/git commit -q -m COUNT-AUDIT: switch slw_su_l0__cl1e5219ea to db 068d339b, record 46455a34 via COUNT-DIRECT (COORD GO 12-24) -- lanes/COUNT-DIRECT.tsv lanes/DIE-BOUND.tsv lanes/SIGNED-EXCLUDE] <- [3059154 /bin/bash ./bin/coord-commit.sh COUNT-AUDIT: switch slw_su_l0__cl1e5219
+- 2026-12-24 14:55 PST FLEET-FIX HOST TABLE 22:55Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 109 GB | 0 | 142 GB free | new folders ok |
+  | epyc7 | 0 GB | 13 (385 GB, oldest 0.2 h) | 506 GB free | new folders ok |
+  | epyc8 | 119 GB | 1 (72 GB, oldest 0.1 h) | 277 GB free | new folders ok |
+  | epyc9 | 122 GB | 2 (54 GB, oldest 0.0 h) | 135 GB free | new folders ok |
+  | epyc10 | 89 GB | 0 | 544 GB free | new folders ok |
+  | epyc13 | 185 GB | 0 | 287 GB free | new folders ok |
+  | epyc14 | 52 GB | 1 (14 GB, oldest 0.0 h) | 322 GB free | new folders ok |
+  | intel3 | 149 GB | 0 | 152 GB free | new folders ok |
