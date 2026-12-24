@@ -819,8 +819,8 @@ def test_hot_channel_check_catches_a_spread_that_ignores_the_demand(monkeypatch,
 
 def test_bit_sites_on_the_macro_edge_are_not_conflicts_but_inside_ones_are():
     t = _t_with_macro()                                                                 # macro x 100..300, y 100..300
-    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0]]]}]
-    assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0])]
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0], [300.0, 200.0]]]}]
+    assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0]), ("f", "bit_sites_um", [300.0, 200.0])]
 
 
 def test_port_window_guard_blocks_changed_or_partner_mismatched_windows(tmp_path):

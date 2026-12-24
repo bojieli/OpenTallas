@@ -898,7 +898,7 @@ def ft_site_conflicts(t, clear=FT_CLEAR):
                 out.append((sl.get("name"), "regs_um", p))
         for bit in sl.get("bit_sites_um", []) or []:
             for p in bit:
-                if _on_macro(p, rs, 0.0):          # bit sites are legalised to the macro (+halo) edge itself: no extra clearance
+                if _on_macro(p, rs, 1e-6):         # a site exactly ON a macro edge overlaps for ft_bit_sites.check_placed_macros (closed box)
                     out.append((sl.get("name"), "bit_sites_um", p))
     return out
 
