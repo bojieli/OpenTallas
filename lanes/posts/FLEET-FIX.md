@@ -3779,3 +3779,4 @@
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 96 GB free < floor 100 GB  |
 - 2026-12-24 04:48 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 12:47Z: nobody waits more than 15 min.
 - 2026-12-24 04:48 PST FLEET-FIX [FLEET-FIX -> COORD] 12:48Z epyc9 scratch2 free 311.5 GB (+15.0 GB/h since watch start); epyc8 scratch2 free 168 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 04:49 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:49Z: MemAvailable 620 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
