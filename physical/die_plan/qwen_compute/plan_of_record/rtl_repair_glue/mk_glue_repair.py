@@ -51,18 +51,20 @@ sc=sc.replace('.running(running),.fault(fault));','.running(running),.fault(faul
 assert 'running_rep(running_rep)' in sc and '_rr #(' in sc
 open(os.path.join(O,'qfd_syscal_lctx3_rr.sv'),'w').write(sc)
 core=open(os.path.join(T,sys.argv[3]) if len(sys.argv)>3 else os.path.join(T,'rtl/qwen_split/qfd_sys_face_lctx3_core.sv')).read()
-a='qfd_syscal_lctx3 #(.NE(32)) u_cal_l ('
-assert core.count(a)==1
-core=core.replace(a,'qfd_syscal_lctx3_rr #(.NE(32)) u_cal_l (',1)
-b='.running(l_run), .fault(l_cf));'
-assert core.count(b)==1
-core=core.replace(b,'.running(l_run), .fault(l_cf), .running_rep(l_run_rep));',1)
-c='    wire[35:0]record_copies;\n    assign record_copies[0]=l_run;\n'
-assert core.count(c)==1
-core=core.replace(c,'    wire[%d:0] l_run_rep;   // replicas of l_run (qfd_syscal_lctx3_rr): the execution_active copies of u_record\n    wire[38:0]record_copies;\n    assign record_copies[0]=l_run_rep[0];\n    assign record_copies[36]=l_run_rep[1];\n    assign record_copies[37]=l_run_rep[2];\n    assign record_copies[38]=l_run_rep[3];\n'%(NREP-1),1)
-d='.rx_record(rx_payload), .execution_active(l_run),'
-assert core.count(d)==1
-core=core.replace(d,'.rx_record(rx_payload), .execution_active(l_run_rep[4]),',1)
+DONE=os.environ.get('STAGE1_DONE')=='1'   # core is already the merged stage-1 core (PR #1010): skip its edits
+if not DONE:
+    a='qfd_syscal_lctx3 #(.NE(32)) u_cal_l ('
+    assert core.count(a)==1
+    core=core.replace(a,'qfd_syscal_lctx3_rr #(.NE(32)) u_cal_l (',1)
+    b='.running(l_run), .fault(l_cf));'
+    assert core.count(b)==1
+    core=core.replace(b,'.running(l_run), .fault(l_cf), .running_rep(l_run_rep));',1)
+    c='    wire[35:0]record_copies;\n    assign record_copies[0]=l_run;\n'
+    assert core.count(c)==1
+    core=core.replace(c,'    wire[%d:0] l_run_rep;   // replicas of l_run (qfd_syscal_lctx3_rr): the execution_active copies of u_record\n    wire[38:0]record_copies;\n    assign record_copies[0]=l_run_rep[0];\n    assign record_copies[36]=l_run_rep[1];\n    assign record_copies[37]=l_run_rep[2];\n    assign record_copies[38]=l_run_rep[3];\n'%(NREP-1),1)
+    d='.rx_record(rx_payload), .execution_active(l_run),'
+    assert core.count(d)==1
+    core=core.replace(d,'.rx_record(rx_payload), .execution_active(l_run_rep[4]),',1)
 
 if ALL:
     # ---- 4. program-row decode: registered selects ----
