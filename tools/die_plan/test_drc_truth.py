@@ -862,12 +862,12 @@ def test_switch_off_is_the_default_and_changes_nothing(tmp_path, monkeypatch):
 
 # a marker A near a load-box line of pass 1, and a known marker K away from every line of both passes, 98 um away (the clean place lies between)
 A_RPT = "violation type: Lef58EolKeepOut\n srcs: net:n1 net:n2\n bbox = (2.0030, 9.0000) - (2.0030, 9.0180) on Layer M4\n"
-K_RPT = "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (100.0000, 100.0000) - (100.0100, 100.0180) on Layer M4\n"
+K_RPT = "violation type: Lef58EolKeepOut\n srcs: net:n3 net:n4\n bbox = (100.0000, 100.0000) - (100.0100, 100.0180) on Layer M4\n"
 A_BOX, K_BOX = [2003, 9000, 2003, 9018], [100000, 100000, 100010, 100018]
 A_GEO = dict(rule="Lef58EolKeepOut", srcs=["net:n1", "net:n2"], box=A_BOX, layer="M4", near=[])
-K_GEO = dict(rule="Metal Spacing", srcs=["net:n3", "net:n4"], box=K_BOX, layer="M4", near=[])
+K_GEO = dict(rule="Lef58EolKeepOut", srcs=["net:n3", "net:n4"], box=K_BOX, layer="M4", near=[])
 AK_RPT = A_RPT + K_RPT
-A_TRUE, K_TRUE = ("Lef58EolKeepOut", "M4", A_BOX), ("Metal Spacing", "M4", K_BOX)
+A_TRUE, K_TRUE = ("Lef58EolKeepOut", "M4", A_BOX), ("Lef58EolKeepOut", "M4", K_BOX)
 
 
 def _lb_odb(tmp_path, monkeypatch, windows, pass2=K_RPT, rpt=AK_RPT, geo=(A_GEO, K_GEO), **kw):
@@ -886,7 +886,7 @@ def test_switch_on_dismisses_only_by_the_centred_window_with_controls_and_writes
     lb = r["load_box"]
     assert lb["basis"] == "centred-window/1" and [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995]]
     assert lb["real_before"] == 2 and lb["dismissed"] == 1 and lb["undecided_kept_real"] == 0 and lb["controls"]["ok"] is True
-    assert lb["controls"]["known"] == [dict(rule="Metal Spacing", layer="M4", box=K_BOX, reported=True)] and lb["controls"]["clean"]["window_markers"] == 0
+    assert lb["controls"]["known"] == [dict(rule="Lef58EolKeepOut", layer="M4", box=K_BOX, reported=True)] and lb["controls"]["clean"]["window_markers"] == 0
     row = lb["dismissed_markers"][0]
     assert row["box"] == A_BOX and row["centred"] == "absent" and row["nm_to_lines"][0] == 3 and len(row["nm_to_seams"]) == 2 and row["window_markers"] == 0
     assert lb["passes"][0]["seams"] == "origin + 7k*step"
@@ -1050,8 +1050,9 @@ def test_only_real_candidates_are_relabelled(tmp_path):
     assert called == [] and windows == [] and rec["dismissed"] == 0 and len(rec["passes"]) == 1      # a class A row on a line asks for no extra pass, no window run
     rows[1].update(box=list(ON_LINE), rule="Corner Spacing")
     marks[1] = lbm("Corner Spacing", "M4", ON_LINE)
-    rows.append(dict(rule="Metal Spacing", layer="M4", box=K, nets=["c", "d"], verdict="REAL-CANDIDATE", why="known"))
-    marks.append(lbm("Metal Spacing", "M4", K))
+    rows.append(dict(rule="Corner Spacing", layer="M4", box=K, nets=["c", "d"], verdict="REAL-CANDIDATE", why="known"))
+    marks.append(lbm("Corner Spacing", "M4", K))
+    marks[1:2] = [marks[1]]
     kmark = marks[2]
 
     def centred(probes):
@@ -1126,10 +1127,58 @@ def test_embedding_callers_drop_real_all_like_real_first():
 def test_without_a_known_marker_the_clean_place_alone_dismisses_nothing(tmp_path, monkeypatch):
     """both markers sit on a pass-1 line (no marker away from the lines, so no control), a clean place exists; nothing may be dismissed"""
     k2 = [101753, 9000, 101753, 9018]
-    rpt = A_RPT + "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (101.7530, 9.0000) - (101.7530, 9.0180) on Layer M4\n"
+    rpt = A_RPT + "violation type: Lef58EolKeepOut\n srcs: net:n3 net:n4\n bbox = (101.7530, 9.0000) - (101.7530, 9.0180) on Layer M4\n"
     geo = (A_GEO, dict(K_GEO, box=k2))
     odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[], pass2="", rpt=rpt, geo=geo)
-    assert T.pick_controls([T.parse_report(rpt)[0]], [], (0, 570, 0, 570), (1995, 570, 1995, 570)) == []
+    assert T.pick_controls([T.parse_report(rpt)[0]], [], (0, 570, 0, 570), (1995, 570, 1995, 570), {("Lef58EolKeepOut", "M4")}) == []
     r = T.run(odb)
     assert r["class_l"] == 0 and r["load_box"]["controls"]["known"] == [] and r["load_box"]["controls"]["clean"] is not None
     assert r["load_box"]["controls"]["ok"] is False and r["load_box"]["undecided_kept_real"] == 2
+
+
+def test_every_control_must_pass_not_any(tmp_path, monkeypatch):
+    """PR-REVIEW-2 #1: two known markers of the class, only one reported by its centred window: nothing is dismissed"""
+    k2 = [60000, 100000, 60010, 100018]
+    rpt = AK_RPT + "violation type: Lef58EolKeepOut\n srcs: net:n5 net:n6\n bbox = (60.0000, 100.0000) - (60.0100, 100.0180) on Layer M4\n"
+    geo = (A_GEO, K_GEO, dict(K_GEO, box=k2, srcs=["net:n5", "net:n6"]))
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE], pass2=K_RPT + rpt.split(A_RPT)[1].split(K_RPT)[1], rpt=rpt, geo=geo)
+    r = T.run(odb)
+    assert len(r["load_box"]["controls"]["known"]) == 2 and r["class_l"] == 0 and r["load_box"]["controls"]["ok"] is False
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE, ("Lef58EolKeepOut", "M4", k2)], pass2=K_RPT + rpt.split(A_RPT)[1].split(K_RPT)[1], rpt=rpt, geo=geo)
+    assert T.run(odb)["class_l"] == 1
+
+
+def test_no_clean_place_in_a_routed_area_means_undecided(tmp_path, monkeypatch):
+    """PR-REVIEW-2 #2/#5: the known markers are reported but no point has a pass-1 marker 40-80 um away and none within 40 um"""
+    assert T.pick_clean([dict(box=[0, 0, 10, 10]), dict(box=[30000, 0, 30010, 10])]) is None            # everything within 40 um
+    p = T.pick_clean([dict(box=[0, 0, 10, 10]), dict(box=[200000, 0, 200010, 10])])
+    assert p and 40000 < min(max(b[0] - p["box"][0], p["box"][0] - b[2], 0) for b in ([0, 0, 10, 10], [200000, 0, 200010, 10])) <= 80000
+    monkeypatch.setattr(T, "pick_clean", lambda marks: None)
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE])
+    r = T.run(odb)
+    assert r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1
+
+
+def test_controls_are_matched_to_the_rule_and_layer_of_the_candidates():
+    m = lambda rule, layer, x: dict(rule=rule, layer=layer, box=[x, 100000, x + 10, 100018], srcs=[], near=[])      # noqa: E731
+    marks = [m("Metal Spacing", "M4", 100000), m("Lef58EolKeepOut", "M2", 200000)]
+    g1, g2 = (0, 570, 0, 570), (1995, 570, 1995, 570)
+    got = T.pick_controls(marks, marks, g1, g2, {("Lef58EolKeepOut", "M2")})
+    assert [(c["rule"], c["layer"]) for c in got] == [("Lef58EolKeepOut", "M2")]
+    assert T.pick_controls(marks, marks, g1, g2, {("Lef58EolKeepOut", "M3")}) == []                       # no known marker of that class
+
+
+def test_window_hit_needs_the_same_layer_and_rule():
+    p = dict(kind="control", rule="Lef58EolKeepOut", layer="M4", box=[100, 100, 110, 118])
+    same = dict(rule="Lef58EolKeepOut", layer="M4", box=[105, 100, 106, 118])
+    assert T.window_hit(p, [same])
+    assert not T.window_hit(p, [dict(same, layer="M5")]) and not T.window_hit(p, [dict(same, rule="Metal Spacing")])
+    assert not T.window_hit(p, [dict(same, box=[500, 500, 510, 518])])
+
+
+def test_a_class_without_known_markers_is_undecided_even_when_another_class_has_controls(tmp_path, monkeypatch):
+    other = "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (100.0000, 100.0000) - (100.0100, 100.0180) on Layer M4\n"
+    geo = (A_GEO, dict(K_GEO, rule="Metal Spacing"))
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[("Metal Spacing", "M4", K_BOX)], pass2=other, rpt=A_RPT + other, geo=geo)
+    r = T.run(odb)
+    assert r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1

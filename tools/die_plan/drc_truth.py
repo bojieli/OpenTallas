@@ -546,9 +546,10 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
 
 LB_BASIS = "centred-window/1"        # receipt field load_box.basis: every ARTIFACT-L was decided by a window-centred check with a control in the same run
 CW_MARGIN = 10000                    # the window of that check: marker box +- 10 um (DRC-TRUTH-POOL winscan.py)
-CW_CONTROLS = 3                      # known markers (reported by both passes, away from every line) the centred check must report
-CW_CLEAN_STEP = 50000                # lattice of the clean-place probe, nm
-CW_CLEAN_GUARD = 30000               # the clean place has no pass-1 marker within this distance of its centre
+CW_CONTROLS_PER_CLASS = 2            # known markers (reported by both passes, away from every line) of each candidate rule+layer the centred check must ALL report
+CW_CLEAN_STEP = 10000                # lattice of the clean-place probe, nm
+CW_CLEAN_NEAR = 80000                # the clean place has a pass-1 marker (so routed metal) at most this far
+CW_CLEAN_GUARD = 40000               # the clean place has no pass-1 marker within this distance of its centre (40-80 um band, COORD 12-24)
 
 
 def _seam_axis(lo, hi, origin, step):
@@ -570,28 +571,37 @@ def shifted(grid, shift):
     return (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
 
 
-def pick_controls(marks1, marks2, grid1, grid2, n=CW_CONTROLS):
-    """known markers: reported by pass 1 AND pass 2 (same rule, layer, box), more than LB_TOL from every load-box line of both passes, never-dismissed
-    kinds excluded.  Deterministic: sorted by key, spread over the list"""
+def pick_controls(marks1, marks2, grid1, grid2, classes, per_class=CW_CONTROLS_PER_CLASS):
+    """known markers per candidate class: reported by pass 1 AND pass 2 (same rule, layer, box), more than LB_TOL from every load-box line of both passes,
+    never-dismissed kinds excluded, SAME rule and layer as the class (a control on M4 spacing says nothing about M2 EOL).  classes = {(rule, layer)}.
+    Deterministic: sorted by key, spread over the list.  -> [dict(kind='control', rule, layer, box)]"""
     keys2 = {_lb_key(m) for m in marks2 if m.get("box") is not None and m.get("layer") is not None}
-    ok = sorted({_lb_key(m) for m in marks1 if m.get("box") is not None and m.get("layer") is not None and not _lb_never(m) and _lb_key(m) in keys2
-                 and load_box_dist(m["box"], grid1) > LB_TOL and load_box_dist(m["box"], grid2) > LB_TOL})
-    if len(ok) > n:
-        ok = [ok[i * (len(ok) - 1) // (n - 1)] for i in range(n)] if n > 1 else ok[:1]
-    return [dict(kind="control", rule=k[0], layer=k[1], box=list(k[2])) for k in ok]
+    out = []
+    for rule, layer in sorted(classes):
+        ok = sorted({_lb_key(m) for m in marks1 if m.get("box") is not None and m.get("layer") is not None and not _lb_never(m) and _lb_key(m) in keys2
+                     and (m["rule"], m["layer"]) == (rule, layer) and load_box_dist(m["box"], grid1) > LB_TOL and load_box_dist(m["box"], grid2) > LB_TOL})
+        if len(ok) > per_class:
+            ok = [ok[i * (len(ok) - 1) // (per_class - 1)] for i in range(per_class)] if per_class > 1 else ok[:1]
+        out += [dict(kind="control", rule=k[0], layer=k[1], box=list(k[2])) for k in ok]
+    return out
 
 
-def pick_clean(marks1, step=CW_CLEAN_STEP, guard=CW_CLEAN_GUARD):
-    """a probe box (1 nm square) inside the bounding box of the pass-1 markers with no pass-1 marker within `guard` of its centre, or None"""
+def pick_clean(marks1, step=CW_CLEAN_STEP, guard=CW_CLEAN_GUARD, near=CW_CLEAN_NEAR):
+    """a probe box (1 nm square) in a ROUTED area: no pass-1 marker within `guard` of its centre (Chebyshev) and the nearest one between `guard` and `near`
+    away, so there is metal and checking nearby, and the centred check must still be silent.  Lattice `step` over the hull of the pass-1 markers, the point
+    whose nearest marker is closest to the middle of that band first.  None when there is none"""
     bx = [m["box"] for m in marks1 if m.get("box") is not None]
     if not bx:
         return None
     x0, y0, x1, y1 = min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx), max(b[3] for b in bx)
+    mid = (guard + near) / 2
+    best = None
     for y in range(y0, y1 + 1, step):
         for x in range(x0, x1 + 1, step):
-            if all(b[0] - guard > x or x > b[2] + guard or b[1] - guard > y or y > b[3] + guard for b in bx):
-                return dict(kind="clean", rule=None, layer=None, box=[x, y, x + 1, y + 1])
-    return None
+            d = min(max(b[0] - x, x - b[2], b[1] - y, y - b[3], 0) for b in bx)
+            if guard < d <= near and (best is None or abs(d - mid) < best[0]):
+                best = (abs(d - mid), x, y)
+    return dict(kind="clean", rule=None, layer=None, box=[best[1], best[2], best[1] + 1, best[2] + 1]) if best else None
 
 
 def window_hit(probe, markers):
@@ -612,14 +622,14 @@ def load_box_apply(rows, marks, grid, more, centred):
     def cand():
         return [r for r in rows if r["verdict"] == "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None]
     near = [r for r in cand() if grid and not _lb_never(r) and load_box_dist(r["box"], grid) <= LB_TOL]
-    controls, clean, ctl_ok, results = [], None, False, {}
+    controls, clean, ctl_ok, results, class_ok = [], None, False, {}, {}
     if near:
         g2 = shifted(grid, LB_SHIFTS[0])
         passes.append((g2, more(g2)))
         _, anomalies = load_box_judge(passes)
         if anomalies:
             raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
-        controls = pick_controls(marks, passes[1][1], grid, g2)
+        controls = pick_controls(marks, passes[1][1], grid, g2, {(r["rule"], r["layer"]) for r in near})
         clean = pick_clean(marks)
         probes = [dict(kind="cand", rule=r["rule"], layer=r["layer"], box=list(r["box"])) for r in near] + controls + ([clean] if clean else [])
         got = centred(probes)
@@ -631,7 +641,11 @@ def load_box_apply(rows, marks, grid, more, centred):
         nc = len(near)
         results = {(r["rule"], r["layer"], tuple(r["box"])): p for r, p in zip(near, probes[:nc])}
         ctl = probes[nc:nc + len(controls)]
-        ctl_ok = bool(controls) and clean is not None and all(c["reported"] for c in ctl) and not probes[-1]["reported"]
+        clean_ok = clean is not None and not probes[-1]["reported"]
+        for c in {(r["rule"], r["layer"]) for r in near}:
+            mine = [x for x in ctl if (x["rule"], x["layer"]) == c]
+            class_ok[c] = bool(mine) and all(x["reported"] for x in mine) and clean_ok          # EVERY control of the class, and the clean place
+        ctl_ok = bool(class_ok) and all(class_ok.values())
     before, gone, judged, undecided = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], [], 0
     for r in near:
         p = results[(r["rule"], r["layer"], tuple(r["box"]))]
@@ -639,13 +653,13 @@ def load_box_apply(rows, marks, grid, more, centred):
                  nm_to_lines=[load_box_dist(r["box"], g) for g, _ in passes], nm_to_seams=[seam_dist(r["box"], g) for g, _ in passes])
         if p["reported"]:
             d["centred"] = "reported"
-        elif ctl_ok:
+        elif class_ok.get((r["rule"], r["layer"])):
             d["centred"] = "absent"
             r.update(verdict="ARTIFACT-L", why="reported in the pass-1 window only: the window-centred check (+-%d nm, same database) has no %s %s marker there, controls held (was: %s)"
                      % (CW_MARGIN, r["rule"], r["layer"], r["why"][:120]))
             gone.append(d)
         else:
-            d["centred"] = "undecided (controls did not hold)"
+            d["centred"] = "undecided (controls of %s %s did not hold)" % (r["rule"], r["layer"])
             undecided += 1
         judged.append(d)
     return dict(rule="dismiss only a marker within %d nm of a load-box line of pass 1 that the window-centred check (box +-%d nm, same database) does not report, and only when the controls of the same run hold"
@@ -654,7 +668,7 @@ def load_box_apply(rows, marks, grid, more, centred):
                 never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
                 passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT),
                              seams="origin + 7k*step", markers=len(m)) for g, m in passes],
-                controls=dict(ok=ctl_ok, known=[dict(rule=c["rule"], layer=c["layer"], box=c["box"], reported=c.get("reported")) for c in controls],
+                controls=dict(ok=ctl_ok, classes={"%s %s" % c: v for c, v in sorted(class_ok.items())}, known=[dict(rule=c["rule"], layer=c["layer"], box=c["box"], reported=c.get("reported")) for c in controls],
                               clean=(dict(box=clean["box"], window_markers=clean["window_markers"]) if clean else None)),
                 real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone),
                 candidates=judged, dismissed_markers=gone)

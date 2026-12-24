@@ -20,6 +20,11 @@ from test_stage1_tally import item, seed_required_ledgers, by_unit  # noqa: E402
 
 TOOL = "61cc00834b7b66eb0eae9c6934a9b47106afeca63dc111a36eb3a44a07ff42b2"
 SHA = {n: "%d" % i * 64 for i, n in enumerate(("u1", "u2", "u3", "u4"), 1)}
+@pytest.fixture(autouse=True)
+def _registered_tool(monkeypatch):
+    monkeypatch.setattr(TM, "_centred_tools", lambda: {TOOL})
+
+
 HEAD = "\t".join(TM.DRC_TRUTH_COLUMNS) + "\n"
 
 
@@ -29,7 +34,7 @@ def result(sha, real=0, before=None, markers=None, unjudged=0, **kw):
     dis = before - real
     d = dict(report_markers=(markers if markers is not None else before + 1), class_a=0, class_b=0, class_c=0, class_d=1, class_e=0, class_l=dis, real_candidates=real,
              load_box=dict(passes=[dict(markers=(markers if markers is not None else before + 1)), dict(markers=12)], real_before=before, dismissed=dis, undecided_kept_real=0, real_after=real,
-                           basis=TM.DRC_TRUTH_LB_BASIS, controls=dict(ok=True, known=[dict(reported=True)], clean=dict(box=[1, 1, 2, 2], window_markers=0)),
+                           basis=TM.DRC_TRUTH_LB_BASIS, controls=dict(ok=True, classes={"r M4": True}, known=[dict(reported=True)], clean=dict(box=[1, 1, 2, 2], window_markers=0)),
                            dismissed_markers=[dict(box=[1, 1, 2, 2], centred="absent", nm_to_seams=[5, 6]) for _ in range(dis)]),
              eol_m4_m7_confirmed=1, eol_m4_m7_unjudged=unjudged, by_rule={}, schema=TM.DRC_TRUTH_SCHEMA, odb_sha256=sha, tool_sha256=TOOL, geo_sha256="0" * 64)
     d["class_a"] = d["report_markers"] - d["class_d"] - d["class_l"] - real              # the class sum is honest unless a test breaks it through kw
@@ -150,6 +155,9 @@ BAD = {
     "undecided exceeds real": dict(lb=dict(undecided_kept_real=3)),
     "far-pass basis (void)": dict(lb=dict(basis="far-pass")),
     "no basis at all": dict(lb=dict(basis=None)),
+    "ok false with every control reported": dict(lb=dict(controls=dict(ok=False, classes={"r M4": True}, known=[dict(reported=True)], clean=dict(window_markers=0)))),
+    "a class not holding": dict(lb=dict(controls=dict(ok=True, classes={"r M4": True, "r M2": False}, known=[dict(reported=True)], clean=dict(window_markers=0)))),
+    "tool sha not registered": dict(row=dict(tool_sha256="2" * 64), doc=dict(tool_sha256="2" * 64)),
     "control not holding": dict(lb=dict(controls=dict(ok=False, known=[dict(reported=False)], clean=dict(window_markers=0)))),
     "clean place not clean": dict(lb=dict(controls=dict(ok=True, known=[dict(reported=True)], clean=dict(window_markers=3)))),
     "dismissal without a control": dict(lb=dict(controls=None)),

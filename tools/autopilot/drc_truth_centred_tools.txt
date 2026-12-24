@@ -1,0 +1,2 @@
+# sha256 of every drc_truth.py with the centred-window rule (12-24); a result of another tool cannot carry L dismissals
+a99830dd417ad4210693a9fc27d5dbbd1ee5aeb15f04f83a88d0d0251292d89f

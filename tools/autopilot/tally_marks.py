@@ -359,6 +359,15 @@ def _sweep_rows(path):
 DRC_TRUTH_FILE = "evidence/DRC-TRUTH-RESULTS.tsv"
 DRC_TRUTH_DIR = "DRC-TRUTH"            # result.json copies live under lanes/evidence/DRC-TRUTH/, named in the result_json column relative to lanes/evidence
 DRC_TRUTH_SCHEMA = "opentallas.drc_truth.v1"
+def _centred_tools():
+    """sha256 of every drc_truth.py that does the centred-window work (tools/autopilot/drc_truth_centred_tools.txt, one per line, '#' comments): a result whose
+    tool_sha256 is not listed cannot carry L dismissals, whatever its basis string says"""
+    try:
+        return {ln.split("#")[0].strip() for ln in (Path(__file__).resolve().parent / "drc_truth_centred_tools.txt").read_text().splitlines() if ln.split("#")[0].strip()}
+    except OSError:
+        return set()
+
+
 DRC_TRUTH_LB_BASIS = "centred-window/1"      # load_box.basis of a drc_truth.py whose L dismissals are decided by a window-centred check with controls (12-24)
 DRC_TRUTH_COLUMNS = ("full_sha", "unit", "markers", "real", "real_before", "result_json", "result_sha256", "tool_sha256", "load_box", "time")
 _TRUTH = {}          # odb sha256 -> real count of the validated drc_truth row that set _SWEEP for that exact database
@@ -440,12 +449,14 @@ def drc_truth_rows(lanes):
         if lbx["real_before"] - lbx["dismissed"] != lbx["real_after"] or lbx["undecided_kept_real"] > lbx["real_after"]:
             bad(n, "load_box counts do not add up (before %s, dismissed %s, after %s, undecided %s)" % (lbx["real_before"], lbx["dismissed"], lbx["real_after"], lbx["undecided_kept_real"]))
         if d["real_candidates"] != lbx["real_after"] or d["real_candidates"] != int(real): bad(n, "real %s, result.json real_candidates %s, load_box.real_after %s differ" % (real, d["real_candidates"], lbx["real_after"]))
+        if (lbx["dismissed"] or d.get("class_l")) and tsha not in _centred_tools():
+            bad(n, "tool_sha256 %s is not a drc_truth.py of the centred-window rule (drc_truth_centred_tools.txt): its L dismissals are void" % tsha[:12])
         if (lbx["dismissed"] or d.get("class_l")) and lbx.get("basis") != DRC_TRUTH_LB_BASIS:
             bad(n, "load_box_basis: far-pass (void): the L dismissals of %s were decided by the far-pass rule (a pass whose lines are far away reports nothing), "
                    "which cannot see a marker on a window seam; rerun drc_truth.py of the centred-window tool (load_box.basis %s)" % (rel, DRC_TRUTH_LB_BASIS))
         if lbx["dismissed"]:
             ctl = lbx.get("controls")
-            if not (isinstance(ctl, dict) and ctl.get("ok") is True and ctl.get("known") and isinstance(ctl.get("clean"), dict) and ctl["clean"].get("window_markers") == 0
+            if not (isinstance(ctl, dict) and ctl.get("ok") is True and ctl.get("known") and ctl.get("classes") and all(v is True for v in ctl["classes"].values()) and isinstance(ctl.get("clean"), dict) and ctl["clean"].get("window_markers") == 0
                     and all(isinstance(k, dict) and k.get("reported") is True for k in ctl["known"])):
                 bad(n, "load_box dismissals without a holding control (a known marker reported by its centred window, a clean place with no marker)")
             dm = lbx.get("dismissed_markers")
