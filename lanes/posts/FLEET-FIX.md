@@ -2991,3 +2991,4 @@
   - 05:32Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2371284-24084 exit=137 oth-ubuntu-2361631-1798089992
   - 05:40Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t3-2646702 exit=137 oth-ubuntu-2612547-1798075498
 - 2026-12-23 21:49 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:49Z: MemAvailable 519 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 21:51 PST FLEET-FIX [FLEET-FIX -> COORD] 05:51Z epyc9 scratch2 free 102.8 GB (+5.9 GB/h since watch start); epyc8 scratch2 free 278 GB; epyc9 root 164 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
