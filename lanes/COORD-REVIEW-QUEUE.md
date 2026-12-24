@@ -116728,3 +116728,13 @@ Database path gone? Look for <path>.zst and ZST-INDEX.tsv in the folder (and /sr
   (1) Archived 82.1 vs plan 32.8 ps is NOT measured: no timing run. In the SDCs: output min delay 32.8 golden vs 82.1 archived; input min -85 golden vs -155 archived on 3671 vclk-timed inputs; the hybrid script replaces only latencies, so the hybrid keeps the golden IO delays and is NOT an archived-values control for the IO delays.
   Open: the SIGN-QC-SLW kit epyc8 fe2g/kit has no core_taps_ff.sdc according to the helper; if the golden SDC carries the OT_CORE_TAP_CORNER_FILE marker, the run needs it (not checked by me). Counting sign-offs stay with SIGN-QC-SLW.
 - 2026-12-23 21:24 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-23 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 85G; epyc14 98% 163G; epyc9 99% 78G; epyc10 96% 330G; epyc7 99% 108G; intel3 98% 84G;
+# UNIT-FAIL 2026-12-23 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
