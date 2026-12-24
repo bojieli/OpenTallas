@@ -10776,3 +10776,4 @@
 - 2026-12-23 19:57 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 243 GB, load 136.53 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-23 20:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:00
 - 2026-12-23 20:00 PST FLEET epyc8 disk 20:00 PST: 100% used, 68 GB free (posted on change only: bucket or >=15 GB step; last 83 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-23 20:05 PST FLEET ALERT epyc8 scratch2 free 61 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
