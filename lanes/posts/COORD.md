@@ -10907,3 +10907,4 @@
 - 2026-12-24 02:35 PST FLEET-FIX ALARM local machine / free 39 GB < 40 GB
 - 2026-12-24 02:46 PST FLEET watch: epyc10 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 90 GB /prd-s2eco-dp_kv3_pv_v4n-3015819 paused=false oth-ubuntu-3898206-1797902908;67 GB /dpkit-svc_lo_dsdv_svc_rs__t5-2657711 paused=false oth-ubuntu-1871001-1798027316;64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295; No action by me.
 - 2026-12-24 02:48 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 40 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-24 02:50 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 178 GB, load 127.37 (hw threads 96), job threads ?/?. Redirect the next launches.
