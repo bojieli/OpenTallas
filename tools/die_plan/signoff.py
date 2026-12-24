@@ -4476,8 +4476,14 @@ def evaluate(rec, insertion_target=None):
     tm = timing_modes_check((rec.get("inputs") or {}).get("kit"), (rec.get("policy") or {}).get("ff_vclk_bound_ps"))
     if tm is not None:
         put("timing_modes", tm.get("verdict", "NOT RUN"), **{k: v for k, v in tm.items() if k != "verdict"})
+    # PLAN-SCOPE 12-24 (COORD): a kit generated with OT_PLAN_VALIDATE_SCOPE=type carries DO_NOT_COUNT_PLAN_ERRORS (the die plan has port-geometry errors on
+    # other blocks that were set aside for the trial): it is never SIGNED, whatever its numbers are
+    _pk = (rec.get("inputs") or {}).get("kit")
+    if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
+        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
+            (("plan_errors",) if "plan_errors" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
             (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
@@ -5396,6 +5402,8 @@ def auto_export_enqueue(signoff, rec):
         signoff = os.path.realpath(str(signoff))
         report = Path(signoff).parent
         codex_lift = None
+        if any((d / "DO_NOT_COUNT_PLAN_ERRORS").is_file() for d in (report, report.parent, report.parent.parent)):
+            return None                      # PLAN-SCOPE 12-24: plan errors were set aside for this kit; never spooled, never lifted
         if any((d / "DO_NOT_COUNT").is_file() for d in (report, report.parent)):
             # EXPORT-NOW 12-15 (OWNER 12-13 "yes, lift every codex unit"): a Codex private-canary marker no longer excludes a record whose
             # database sha256 is in lanes/CODEX-DNC-LIFT.tsv (tools/die_plan/codex_lift.py, the one reader).  Any other marker still does,

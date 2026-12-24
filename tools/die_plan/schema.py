@@ -4454,6 +4454,80 @@ def scope_errors_typed(errs, types, raw):
     return out
 
 
+PLAN_SCOPE_ENV = "OT_PLAN_VALIDATE_SCOPE"
+PLAN_ERRORS_MARKER = "DO_NOT_COUNT_PLAN_ERRORS"
+PLAN_FOREIGN_FILE = "plan_validate_foreign.json"
+# the port-geometry error texts of validate() / port_segments(): "port <id>: <one of these>".  Anything else with a port id (unknown partition,
+# bus, direction, width, lanes ...) is NOT a geometry error and always refuses.
+_PORT_GEOM_TAIL = (r"(?:no pin geometry\b.*|(?:port|src type|dst type) geometry .* != (?:port|src type|dst type) geometry .* in the die frame|window lo >= hi|layer \S+ not in die\.layers"
+                   r"|layer \S+ is [HV], a [NSEW]+ face needs [HV]|window_um \[.*\] is not the envelope of its segments .*"
+                   r"|segments \[.*\] and \[.*\] overlap|segments carry \d+ pins, the port has \d+"
+                   r"|pin_um has \d+ coordinates, the port has \d+ pins|pin_um\[\d+\] = \S+ (?:is off the \S+ tracks|outside window \[.*\]"
+                   r"|sits on a \S+ PG stripe band|shares a \S+ track)|\d+ bits on \S+ need \d+ tracks.*)")
+_PORT_GEOM_ERR = re.compile(r"^port (\S+?): " + _PORT_GEOM_TAIL + r"$", re.S)
+_PORT_ANY_ERR = re.compile(r"^port (\S+?):")
+
+
+def plan_scope_mode(env=None, trial=False, types=None):
+    """OT_PLAN_VALIDATE_SCOPE: '' (default, unchanged) or 'type' (opt-in; TRIAL kits with an explicit type selection only).  Any other value, or
+    'type' without --trial / --types, raises ValueError (a typo must not silently keep the default)."""
+    import os
+    v = (os.environ if env is None else env).get(PLAN_SCOPE_ENV, "")
+    if v == "":
+        return ""
+    if v != "type":
+        raise ValueError(f"{PLAN_SCOPE_ENV}={v!r}: only 'type' is defined")
+    if not trial or not types:
+        raise ValueError(f"{PLAN_SCOPE_ENV}=type is for TRIAL kits with an explicit type selection (--trial and --types)")
+    return "type"
+
+
+def split_foreign_port_errors(errs, types, raw):
+    """OT_PLAN_VALIDATE_SCOPE=type: -> (errors that still refuse, foreign port-geometry errors).  A foreign error is a PORT-GEOMETRY error
+    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances) and
+    lies on no lane that has such a port.  Everything else refuses as today: every non-geometry error, every
+    error of an own port (both ends of an own<->partner port), every port on a lane through an own partition, and every geometry error line that cannot be mapped
+    exactly (port id not in the plan, text not one of the known forms)."""
+    keep = set(types or ())
+    if not keep:                       # no selection: the whole plan is the kit's, nothing is foreign
+        return list(errs), []
+    parts = {p.get("name"): p.get("type") for p in raw.get("partitions", [])}
+    own = {n for n, tn in parts.items() if tn in keep}
+    ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
+    # exact mapping: a port id that is not in the plan, an end on a partition that is not in the plan, or text that is no known form refuses HERE (not only through validate())
+    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
+    # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
+    read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
+    for ln in raw.get("lanes", []):
+        lp = [p for p in ln.get("ports", []) if isinstance(p, str)]
+        if set(lp) & read:
+            read |= set(lp)
+    mine, foreign = [], []
+    for e in errs:
+        m = _PORT_GEOM_ERR.match(e)
+        if m is None or m.group(1) not in ports:
+            mine.append(e)
+            continue
+        pr = ports[m.group(1)]
+        ends = [(pr.get(k) or {}).get("part") for k in ("src", "dst")]
+        if any(x not in parts for x in ends):          # an end on a partition that is not in the plan (or a missing end): cannot be shown foreign
+            mine.append(e)
+            continue
+        (mine if m.group(1) in read else foreign).append(e)
+    return mine, foreign
+
+
+def write_foreign_receipt(kit, plan_sha, foreign):
+    """the kit dir gets plan_validate_foreign.json (plan sha + the full error list) and the DO_NOT_COUNT_PLAN_ERRORS marker"""
+    kit = Path(kit)
+    kit.mkdir(parents=True, exist_ok=True)
+    (kit / PLAN_FOREIGN_FILE).write_text(json.dumps(dict(schema="opentallas.plan_validate_foreign.v1", scope="type", plan_sha256=plan_sha,
+                                                         errors=list(foreign)), indent=1) + "\n")
+    (kit / PLAN_ERRORS_MARKER).write_text(
+        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} on blocks outside this kit's type and its direct partners were "
+        f"not stopped ({PLAN_SCOPE_ENV}=type, trial kit); see {PLAN_FOREIGN_FILE}.  Never counted, signed off, exported for count or bound.\n")
+
+
 def spare_end_errors(P, use):
     """UNIFY-TOOLS-0300 (FABLE-SUPERSET-0415 U5, OWNER 11-20 superset pinouts): partitions[].spare_ends rules.
     A spare end is legal only on a superset type, must name a declared bus / ft slot (or slot end) of that type, must not
