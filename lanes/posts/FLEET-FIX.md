@@ -4767,3 +4767,9 @@
   - 23:21Z epyc14 marker FAIL_route KV-BRIDGE/kz_hg_WS_3__2/kv3_bb_hg_WS_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_kv3_bb_hg_WS_3__2/base/2_1_floorpl
   - 23:26Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t8W2/gen/dsdv_slice_c1x_C__t8 lane=S81-DSDV-DEAD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 23:34Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-4108425 exit=137 oth-ubuntu-4009157-1798153738
+- 2026-12-24 15:45 PST FLEET-FIX 30-min disk line 23:45:24Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
