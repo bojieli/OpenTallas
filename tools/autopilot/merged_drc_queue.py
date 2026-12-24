@@ -522,16 +522,40 @@ def exact_mark(record):
     if not static:
         return "exact=unknown"
     mark = "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
-        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or "-") for m, s in sorted(static.items())))
+        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or s.get("judged_odb_sha256") or "-") for m, s in sorted(static.items())))
     if record.get("exact_reason"):
         mark += ";reason=" + re.sub(r"\s+", " ", str(record["exact_reason"]))[:300]
     return mark
+
+
+NO_HARD_MACRO_MARK = "macro list read from DEF sha256 "
+
+
+def pass_core_defect(record):
+    """MDRC-CORE 12-24 (COORD): a PASS row must say WHICH cores it judged.  -> "" when it does, else the reason it may not be written as a PASS:
+      every master of record["static"] carries a JUDGED database sha (core_odb_sha256 / judged_odb_sha256), and there is at least one master; or
+      NO master at all AND the record says so from the parent DEF: mgd.parent_def_sha256 (64 hex) and the 'no macro instances' statement in why.
+    Anything else (no cores and no DEF proof, a core named without a sha) would read as "no macros" or "unknown core" later: the writer refuses it."""
+    static = record.get("static") or {}
+    hexs = lambda v: bool(re.fullmatch(r"[0-9a-f]{64}", str(v or "")))
+    if static:
+        bare = sorted(m for m, s in static.items() if not hexs((s or {}).get("core_odb_sha256") or (s or {}).get("judged_odb_sha256")))
+        return ("core(s) judged without a database sha: " + ", ".join(bare[:6])) if bare else ""
+    if hexs((record.get("mgd") or {}).get("parent_def_sha256")) and "no macro instances" in str(record.get("why") or ""):
+        return ""
+    return "the row names no core and no 'no hard macro' proof from the parent DEF sha"
 
 
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
     detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:500]
+    if verdict == "PASS":
+        defect = pass_core_defect(record)
+        if defect:      # never a PASS (an ERROR row decides nothing; the old reader sees a run that must be redone with the cores named)
+            verdict, detail = "ERROR", "PASS REFUSED (" + defect + "): " + detail
+        elif not (record.get("static") or {}):
+            detail = (detail + " " if detail else "") + NO_HARD_MACRO_MARK + str(record["mgd"]["parent_def_sha256"])
     mgd = record.get("mgd") or {}
     if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
         detail = (detail + " " if detail else "") + G.FILLED_MARK
