@@ -1333,3 +1333,8 @@
   1,2d0
   < gate_t4 1
   < gate_pk_t1 1
+- 2026-12-24 10:13 PST WAITER w8 EVENT 18:13:24Z
+  CHANGE:
+  0a1,2
+  > gate_t4 1
+  > gate_pk_t1 1
