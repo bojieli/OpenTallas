@@ -970,3 +970,14 @@
   HYBRID rule: nothing of tonight rests on a hybrid run (p141).
   cbx_q10__cl89936551: QC-REBUILD-3 says the FF hold -177.43 ps on 3658 internal ends is real on the counted db 19bd4167 (same kit reproduces the 8a349096ef record exactly), so it stays unproven; it is signed=no, DRC FAIL in today's tally, no write.
   PIN-GAP (relayed): nk/nl rebuilt with child macro libs: all 10336 (nk) and 4168 (nl) arcs differ 0.000 ps from the old no-macro pairs, so those old pairs were numerically right; caveat: rawfault_m3 and romleaf libs used are the counted tiles' own, since the record-named shas exist in no archive dir. PIN-GAP lifts DO-NOT-USE for nk/nl only if you agree.
+- 2026-12-23 18:56 PST p143 COUNT-AUDIT to COORD.
+  1 FOLDERS: ot-delete removed the five sim-old trees (scratch2 144.5 -> 165.4 GB free; the manifests are in ~/.local/state/delete-manifests/2026-12-23). The ~/.moved-*-done originals stay, on your list.
+  2 SHA BINDING of the 158 proven units, read-only (index + agidock folders, no file hashing). Table: lanes/evidence/COUNT-AUDIT/PROVEN-SHA-BINDING-1223.tsv (die, unit, class, basis, folder).
+  A 56: the record itself states the counted odb sha.
+  B 66: archive folder holds signoff.json and 6_final.odb together; MANIFEST.json names the record sha, odb_sha256 = counted, files[signoff.json] = record sha; odb_size = MANIFEST = file on agidock. None of the 66 has a route_binding.json (so no route_binding evidence for any of them).
+  B-idx 36 (weaker): the archive index sha256 of the archived 6_final.odb = counted sha and signoff.json lies in the same folder, but the folder has NO MANIFEST.json (older exporter). The pairing record<->db rests on the folder and the index, not on a binding file: ot_s81hd_elemA_cv, elemB_cv, ot_coll_fold_slice, qfd_dv_s5_red2_leaf/sc2_leaf/sc2_leaf_dn0/sc2_leaf_up0/su8_rst3, qfd_dv_s8_tap_bounded, s8x_prog, s8x_vmr, the 20 sle_cland_* and 7 sta_cland_* units in the file.
+  C (path only) 0: every unit has an archive folder carrying the counted db sha. By your rule none is C; whether B-idx counts as bound is your call. If not, the cheapest repair is to hash the archived odb on agidock and write a MANIFEST for the 36 (one script, no rerun). Netlist fields I did not compare; size only.
+  Earlier p140 said 67 'no sha' + 35 'not in cache': the 102 are these 66 + 36.
+  3 cbx on 8a349096ef: PIN-GAP reports #931 scan M4-M7 0 pairs and the pin dump byte-identical to 19bd4167's (not compared with plan 8d92873b4549). Still open from my five conditions: merged DRC/drc_truth, a real route-binding receipt, antenna, and your switch of the counted db.
+  4 nk/nl: PIN-GAP has lifted DO-NOT-USE (MACRO-NOLIB-LIFTED.txt, caveat recorded).
+  Still open from earlier: ARCHIVE-SPACE INDEX simulation (dry vs live differ only in lines 2828, 2838; counter/tier steps not finished), cldd6ea846.
