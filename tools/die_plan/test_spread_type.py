@@ -1111,3 +1111,14 @@ def test_main_restack_keeps_all_macros_apart_and_channels_at_the_floor(tmp_path)
     rs = [S.rect(m) for m in S.macros_of(t)]
     assert not any(min(a[2], b[2]) - max(a[0], b[0]) > 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0 for i, a in enumerate(rs) for b in rs[i + 1:])
     assert t["outline_um"][1] == 500.0 and max(r[3] for r in rs) <= 500.0 - 34.56 + 1e-6
+
+
+def test_restack_inside_uses_the_slack_and_keeps_the_outline_or_fails():
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["outline_um"] = [1500.0, 600.0]                  # plenty of slack right of the macros
+    r = S.restack_columns(P, "T", 0.0, inside=True)
+    assert r["errors"] == [] and r["added_x_um"] == 0.0 and P["partition_types"]["T"]["outline_um"] == [1500.0, 600.0]
+    assert r["macros_moved"] >= 4
+    P2 = _column_plan(h=80.0, H=600.0)                                         # outline 500 wide: not enough
+    r2 = S.restack_columns(P2, "T", 0.0, inside=True)
+    assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 500.0

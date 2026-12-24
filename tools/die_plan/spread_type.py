@@ -505,7 +505,7 @@ def make_units(old, group_gap, ms=None, mode="mem"):
             return list(groups.values())
 
 
-def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56):
+def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
     """fixed height, free width: a column (macros whose x ranges overlap) whose heights + gaps exceed the type height is split into
     chunks (cut where the bank, i.e. the instance path without its last component, changes); the first chunk stays, every other chunk becomes a
     NEW column inserted right after its source column (order and adjacency kept), later columns move east by the width added.  Macros of
@@ -576,14 +576,22 @@ def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56):
             col_hi = x0 + w
             x_shift += w + gap
             out["macros_moved"] += len(ch)
-    if x_shift > max_add_x + EPS:
+    right = max([rs[i][2] + (new_pos[i][0] - rs[i][0] if i in new_pos else 0.0) for i in range(len(ms))] or [0.0])
+    if inside:                                              # no widening: the new columns must fit in the slack right of the macros
+        add = max(0.0, right + margin - W)
+        if add > EPS:
+            out["errors"].append("restack inside the %.2f um outline needs %.2f um more width" % (W, add))
+            return out
+        x_shift = 0.0
+    elif x_shift > max_add_x + EPS:
         out["errors"].append("restack needs %.2f um of width, only %.2f allowed" % (x_shift, max_add_x))
         return out
     for i, (x, y) in new_pos.items():
         ms[i]["origin_um"] = [round(x, 4), round(y, 4)]
     out["added_x_um"] = round(x_shift, 4)
     out["macros_moved"] = len(new_pos)
-    t["outline_um"] = [round(W + x_shift, 4), H]
+    if not inside:
+        t["outline_um"] = [round(W + x_shift, 4), H]
     return out
 
 
@@ -1433,7 +1441,7 @@ def main(argv=None):
     if a.restack_max_x is not None:
         orig_org = {m["inst"]: list(m["origin_um"]) for m in macros_of(P["partition_types"][a.type])}
         orig_w = P["partition_types"][a.type]["outline_um"][0]
-        rst = restack_columns(P, a.type, a.restack_max_x, a.floor, a.margin)
+        rst = restack_columns(P, a.type, a.restack_max_x, a.floor, a.margin, inside=a.restack_max_x == 0)
         if rst["errors"]:
             print("restack:", rst["errors"], file=sys.stderr)
             if a.report:
