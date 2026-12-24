@@ -117486,3 +117486,10 @@ intel3: ok
   | epyc14 | 107 GB | 2 (178 GB, oldest 0.1 h) | 246 GB free | new folders ok |
   | intel3 | 320 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-23 23:01 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 23:01 PST FLEET-FIX 30-min disk line 07:01:28Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 23:01 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-3936163-1798094200 on mighty-parakeet: rc=1 after 1490 s, ended 07:01:24, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r01/run_plan/submit.out, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r01/run_plan --mem 80 --threads 8 --max-wait 21600 -- env OT_AUTO_EXPOR | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc13 8.3 %
