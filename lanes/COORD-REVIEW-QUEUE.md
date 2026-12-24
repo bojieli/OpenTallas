@@ -114702,3 +114702,4 @@ intel3: ok
   cl911: c911rb2 at 50 % with 976 violations (log 02:06Z, 6:05 h elapsed; the 1st run died at 90 % 5:08 h): still running, no receipt.
 - OPS-LANE 18:13 PST trend: epyc10 scratch2 624390 MB (floor 50 GB), epyc14 scratch2 477439 MB (floor 150 GB).
 - 2026-12-23 18:13 PST FLEET epyc8 scratch2 free 161 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-23 18:13 PST DIED [QC-IDLE-5] ot-run otrun-tolerant-swine-2366990 on tolerant-swine: rc=78 after 4 s, ended 18:13:58, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_swdp/fork.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_swdp --mem 4 --threads 2 -- python3 -I /srv/opentallas-scratch2/clau | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_swdp/tree
