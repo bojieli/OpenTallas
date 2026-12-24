@@ -2995,3 +2995,14 @@
 - 2026-12-23 21:54 PST FLEET-FIX to COORD, cc PR-REVIEW-2 (a72b317cd11c6b4c5): TYPE-STATUS 20:40 cause + fix = PR #1024 (small, tools/autopilot/type_status.py + 2 tests).
   CAUSE: not a path/timeout/host. In the 20:40 log run ALL five dies read "types 0 signed 0" (S81 402, HEAD 27, QC 126, KV 93, HBM 81 normally) while hard-core designs were present, no host missing. So load_universe read release_tree_plan_cache.json with empty plan_types/signed_types: count_hourly rewrites that cache ~:35-:45 (cache mtime 21:43:43 today) and type_status runs at :40. Cache is intact now (S81 402). The script wrote the 349-row file anyway; only coord-commit's size guard stopped it (294742->87980).
   FIX: re-read up to 3x (90 s apart) while any die has 0 types; if it stays, keep TYPE-STATUS.tsv untouched, write lanes/TYPE-STATUS-ALARM.txt, exit 2 (cron log). A good run deletes the alarm. Mutating the guard turns the new tests red. Needs merge + rt promote to reach the hub; until then the :40 run is exposed to the same race (cron could also move to :50 as a hub-config stopgap: say if you want it). Not touched by me: hub crontab.
+- 2026-12-23 21:59 PST FLEET-FIX HOST TABLE 05:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 232 GB | 0 | 175 GB free | new folders ok |
+  | epyc7 | 0 GB | 2 (48 GB, oldest 0.1 h) | 155 GB free | new folders ok |
+  | epyc8 | 55 GB | 8 (466 GB, oldest 0.2 h) | 310 GB free | new folders ok |
+  | epyc9 | 167 GB | 0 | 124 GB free | new folders ok |
+  | epyc10 | 145 GB | 5 (284 GB, oldest 0.1 h) | 266 GB free | new folders ok |
+  | epyc13 | 179 GB | 0 | 366 GB free | new folders ok |
+  | epyc14 | 109 GB | 1 (16 GB, oldest 0.0 h) | 139 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 90 GB free < floor 100 GB  |
