@@ -114505,3 +114505,4 @@ intel3: ok
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 17:47 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798076845 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 17:48 PST trend: epyc10 scratch2 634054 MB (floor 50 GB), epyc14 scratch2 511784 MB (floor 150 GB).
+- 2026-12-23 17:49 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:49Z: MemAvailable 250 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
