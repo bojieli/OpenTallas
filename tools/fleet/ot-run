@@ -2545,18 +2545,23 @@ def redact_argv(cmd):
 
 
 def write_private(path, text):
-    """atomic replace, the temp file and the target are created 0600 (not the umask default)"""
-    tmp = os.path.join(os.path.dirname(path), "." + os.path.basename(path) + ".%d.tmp" % os.getpid())
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    """atomic replace; the temp file is unique per call (mkstemp in the same dir: the poll thread and the stop handler share the pid) and, like the target, 0600 (not the umask default)"""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix="." + os.path.basename(path) + ".", suffix=".tmp", dir=os.path.dirname(path))
     try:
         os.fchmod(fd, 0o600)
         with os.fdopen(fd, "w") as f:
             fd = -1
             f.write(text)
-    finally:
+        os.replace(tmp, path)
+    except BaseException:
         if fd >= 0:
             os.close(fd)
-    os.replace(tmp, path)
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def job_record(d, host, unit, tag, cmd, containers=None):
