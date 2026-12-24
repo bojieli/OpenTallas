@@ -4704,3 +4704,4 @@
   - 22:33Z epyc14 marker FAIL_PREFLOOR.stale_goal_do-3_5_22-33 KV-WIDE/kit_pv_v3_G2d_nr/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | FAIL_PREFLOOR stage resume: goal do-3_5_place_dp unsupported
   - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2011100-5870 exit=137 oth-ubuntu-2008132-1798113662
   - 22:44Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: w3b_bays_i3 exit=137 oth-ubuntu-2703087-1798152144
+- 2026-12-24 14:57 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:57Z: MemAvailable 206 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
