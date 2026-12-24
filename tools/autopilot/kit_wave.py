@@ -13633,7 +13633,7 @@ def env_effect_refusal(sp, run, remote, K):
     if not any(str(k).startswith("OT_") for k in env) and not sp.get("plan_fields"):
         return ""
     rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; "
-                                  f"echo {ENV_EFFECT_STAGE_MARK}; cat {shlex.quote(K)}/stage 2>/dev/null; fi"), idempotent=True)
+                                  f"echo {ENV_EFFECT_STAGE_MARK}; if [ -f {shlex.quote(K)}/stage ]; then cat {shlex.quote(K)}/stage; fi; fi"), idempotent=True)
     if rc or ENV_EFFECT_MARK not in str(txt or ""):
         return ""
     cfg_txt = str(txt).split(ENV_EFFECT_MARK, 1)[1]
