@@ -2450,3 +2450,4 @@
   | epyc13 | 823 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 223 GB | 5 (244 GB, oldest 0.0 h) | 435 GB free | new folders ok |
   | intel3 | 382 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-23 18:27 PST epyc8 scratch2 free 149 GB (state roomy -> ok; low <40, roomy >=150)
