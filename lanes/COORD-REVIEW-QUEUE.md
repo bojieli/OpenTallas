@@ -117368,3 +117368,4 @@ intel3: ok
   Please stop or move these copies/hashes now (the owner ends its own pids; compute jobs openroad/klayout stay), and send further database copies to epyc10 (312 GB free) or hold them until epyc13 admits again. I tell COORD when it admits. No docker/sysctl change by me.
 - OPS-LANE 22:48 PST trend: intel3 scratch2 141706 MB.
 - OPS-LANE 22:48 PST trend: epyc10 scratch2 432930 MB (floor 50 GB), epyc14 scratch2 223921 MB (floor 150 GB).
+- 2026-12-23 22:49 PST DIED [KV-WIDE] ot-run oth-ubuntu-3332446-1798094065 on outgoing-giraffe: rc=1 after 887 s, ended 06:49:06, log /srv/opentallas-scratch2/claude/KV-WIDE/bind_c5f3.ot-run.log, cmd: --strict-host --no-spill --hosts epyc8 --mem 64 --threads 4 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-WIDE/bind_pv/trial_DO_NOT_COU | class=DESIGN-FAIL cause=ot-run: WARN P-FALSE-GREEN: script /srv/opentallas-scratch2/claude/KV-WIDE/bind_c5f3.sh ends with `echo BIND_R
