@@ -880,6 +880,8 @@ def hydrate_run_args(a, out):
     meta = json.loads((Path(out) / "run_meta.json").read_text())
     if getattr(a, "parent_def", None) is None:
         a.parent_def = meta["parent_def"]
+        if not os.path.isfile(a.parent_def) or sha256_file(a.parent_def) != meta.get("parent_def_sha256"):
+            raise ValueError("parent DEF %s changed or is gone since the run (sha256 differs from run_meta.json)" % a.parent_def)
     if getattr(a, "lef", None) is None:
         a.lef = sorted(str(p) for p in (Path(out) / "lefs").glob("*"))
     for k, d in (("image", "openroad/orfs:asap7lock"), ("mem_gb", 64), ("local", False)):

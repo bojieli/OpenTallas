@@ -273,9 +273,10 @@ def _rerun_dir(tmp_path, complete=True, core_bytes=b"GDS", record_paths=True):
     win.mkdir(parents=True)
     core = tmp_path / "core_x.gds"
     core.write_bytes(core_bytes)
+    (tmp_path / "6_final.def").write_bytes(b"DEF")
     (out / "lefs").mkdir()
     (out / "lefs" / "0_m.lef").write_text("LEF")
-    meta = dict(parent_def=str(tmp_path / "6_final.def"), parent_def_sha256="a" * 64, allow_empty="", halo_um=1.0, deck="beol", cores=["x"],
+    meta = dict(parent_def=str(tmp_path / "6_final.def"), parent_def_sha256=hashlib.sha256(b"DEF").hexdigest(), allow_empty="", halo_um=1.0, deck="beol", cores=["x"],
                 tool_sha256=M.tool_sha256(), core_sha256={"x": hashlib.sha256(core_bytes).hexdigest()}, core_db_sha256={"x": None},
                 image="img:1", mem_gb=12, local=True)
     if record_paths:
@@ -379,3 +380,18 @@ def test_run_records_the_cores_paths_and_run_args_in_run_meta(tmp_path, monkeypa
     assert M.run(a) == 0
     meta = json.loads((tmp_path / "o" / "run_meta.json").read_text())
     assert meta["core_paths"] == {"x": os.path.realpath(core)} and (meta["image"], meta["mem_gb"], meta["local"]) == ("img:2", 9, True)
+
+
+def test_a_changed_or_missing_parent_def_is_refused_when_it_comes_from_the_meta(tmp_path, monkeypatch):
+    out, _ = _rerun_dir(tmp_path)
+    _stub_windows(monkeypatch)
+    monkeypatch.setattr(M, "_net_witness", lambda *a: (_ for _ in ()).throw(AssertionError("the witness must not run")))
+    (tmp_path / "6_final.def").write_bytes(b"OTHER")
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    assert "parent DEF" in json.loads((out / "verdict.json").read_text())["problems"][0]
+    (tmp_path / "6_final.def").unlink()
+    assert M.verdict(argparse.Namespace(out=str(out))) == 2
+    got = {}
+    monkeypatch.setattr(M, "_net_witness", lambda a, o, c: got.update(p=a.parent_def))
+    M.verdict(argparse.Namespace(out=str(out), parent_def="/given.def"))          # a path given on the command line is the caller's choice
+    assert got["p"] == "/given.def"
