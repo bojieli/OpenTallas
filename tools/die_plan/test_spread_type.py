@@ -800,7 +800,7 @@ def test_hot_channel_that_did_not_grow_fails_and_main_exits_3(tmp_path, monkeypa
     assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem)]) == 3 and not out.exists()
     dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}))
     src.write_text(json.dumps(_hot_plan()))
-    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem), "--report", str(tmp_path / "r.json")]) == 0 and out.exists()
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 0 and out.exists()
     r = json.load(open(tmp_path / "r.json"))["hot_channels"][0]
     assert r["after_um"] > r["before_um"]
 
@@ -989,10 +989,11 @@ def test_mx_partition_growth_shifts_origin_in_y_only_and_other_types_stay():
 def test_grown_box_overlaps_reports_the_west_neighbour_a_mirrored_growth_runs_into():
     P = _growth_plan()
     P["partition_types"]["T"]["outline_um"] = [1100.0, 1000.0]                 # grown by 100 in x
+    olds = {p["name"]: list(p["origin_um"]) for p in P["partitions"]}
     S.anchor_partition_origins(P, "T", (100.0, 0.0))                           # 'my' origin x 2000 -> 1900: box 1900..3000
-    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0]) == []
-    P["partitions"][2]["origin_um"] = [1500.0, 0.0]                            # 'west' now 1500..2000 overlaps 1900..3000 by 100 in x
-    ov = S.grown_box_overlaps(P, "T", [1000.0, 1000.0])
+    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds) == []
+    P["partitions"][2]["origin_um"] = olds["west"] = [1500.0, 0.0]             # 'west' now 1500..2000 overlaps 1900..3000 by 100 in x
+    ov = S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds)
     assert ov == [{"part": "my", "other": "west", "dx_um": 100.0, "dy_um": 1000.0}]
 
 
@@ -1000,7 +1001,7 @@ def test_main_with_growth_reports_origin_shift_and_overlaps(tmp_path, capsys):
     import json
     P = _growth_plan()
     P["partition_types"]["T"]["buses"] = []
-    P["partitions"][2]["origin_um"] = [1950.0, 0.0]
+    P["partitions"][2]["origin_um"] = [1450.0, 0.0]
     src, out = tmp_path / "p.json", tmp_path / "o.json"
     src.write_text(json.dumps(P))
     assert S.main([str(src), "T", str(out), "--no-tap-fix", "--grow-x", "100", "--report", str(tmp_path / "r.json")]) == 0
@@ -1010,3 +1011,53 @@ def test_main_with_growth_reports_origin_shift_and_overlaps(tmp_path, capsys):
     assert row["partition_types"]["T"]["outline_um"] == [1100.0, 1000.0]
     assert {p["name"]: p["origin_um"] for p in row["partitions"]}["my"] == [1900.0, 0.0]
     assert any(o["part"] == "my" and o["other"] == "west" for o in rep["grown_box_overlaps"])
+
+
+def test_cut_through_a_macro_finds_no_pair_and_is_an_error():
+    P = _plan(_packed())
+    dem = {"cuts": [{"axis": "x", "pos": 100.0, "range": [0, 400], "width_um": 150.0}]}        # inside macro a (34.56..207.36)
+    t, ms, old, new, disp, info = S.spread(P, "T", demand=dem)
+    assert info["cuts_applied"][0]["pairs"] == 0 and len(info["cut_errors"]) == 1
+
+
+def test_main_refuses_a_cut_with_no_pair_and_writes_no_file(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_plan(_packed())))
+    dem = tmp_path / "d.json"
+    dem.write_text(json.dumps({"cuts": [{"axis": "x", "pos": 100.0, "range": [0, 400], "width_um": 150.0}]}))
+    assert S.main([str(src), "T", str(out), "--demand", str(dem), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists()
+
+
+def test_grown_box_overlaps_ignores_an_overlap_that_existed_before_the_growth():
+    P = _growth_plan()
+    P["partitions"][2]["origin_um"] = [1500.0, 0.0]                              # 'west' 1500..2000 overlaps 'my' 2000..3000? no: touches
+    P["partition_types"]["T"]["outline_um"] = [1100.0, 1000.0]
+    olds = {p["name"]: list(p["origin_um"]) for p in P["partitions"]}
+    P["partitions"][1]["origin_um"] = [1900.0, 0.0]                              # grown + shifted box 1900..3000 now overlaps west
+    assert len(S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds)) == 1
+    P["partitions"][2]["origin_um"] = olds["west"] = [1700.0, 0.0]               # west 1700..2200 overlapped the old box 2000..3000 already
+    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds) == []
+
+
+def test_main_refuses_growth_on_a_rotated_partition_and_runs_the_edge_nudge(tmp_path):
+    import json
+    P = _plan(_packed())
+    P["partitions"] = [{"name": "r", "orient": "R90", "origin_um": [0.0, 0.0], "type": "T"}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--grow-x", "100", "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists() and json.load(open(tmp_path / "r.json"))["port_window_errors"]
+    P["partitions"][0]["orient"] = "R0"                                          # now a site on a macro edge must be nudged by main()
+    P["partition_types"]["T"]["ft_slots"] = [{"name": "f", "bit_sites_um": [[[207.36, 100.0]]]}]
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r2.json")]) in (0, 3)
+    calls = []
+    real = S.nudge_edge_bit_sites
+    S.nudge_edge_bit_sites = lambda tt, *a, **k: calls.append(1) or real(tt, *a, **k)
+    try:
+        S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r3.json")])
+    finally:
+        S.nudge_edge_bit_sites = real
+    assert calls and "bit_sites_edge_nudged" in json.load(open(tmp_path / "r3.json"))

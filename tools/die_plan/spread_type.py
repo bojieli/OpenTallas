@@ -399,33 +399,37 @@ def anchor_partition_origins(P, tn, grow):
     return out, errs
 
 
-def grown_box_overlaps(P, tn, old_outline):
+def grown_box_overlaps(P, tn, old_outline, old_origins=None):
     """die-frame boxes of every partition of the type (origin + outline, after growth and origin shift) against every other partition: the
-    pairs that overlap NOW and did not before the growth.  Reported, not fatal: the die is moved afterwards (WIDEN-NOW rule 3).
-    -> [{"part", "other", "dx_um", "dy_um"}] (overlap extents)"""
+    pairs that overlap NOW and did not with the OLD outline at the OLD origins (old_origins: {partition name: origin}; default the current ones).
+    Reported, not fatal: the die is moved afterwards (WIDEN-NOW rule 3).  -> [{"part", "other", "dx_um", "dy_um"}] (overlap extents)"""
     pt = P.get("partition_types", {})
+    old_origins = old_origins or {}
 
-    def box(p, outline=None):
+    def box(p, outline=None, origin=None):
         o = outline or pt.get(p.get("type"), {}).get("outline_um")
         if not o:
             return None
+        org = origin or p["origin_um"]
         w, h = (o[1], o[0]) if p.get("orient") in ("R90", "R270", "MXR90", "MYR90") else (o[0], o[1])
-        return (p["origin_um"][0], p["origin_um"][1], p["origin_um"][0] + w, p["origin_um"][1] + h)
+        return (org[0], org[1], org[0] + w, org[1] + h)
 
     def inter(a, b):
         return min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
     out = []
     parts = P.get("partitions", [])
-    boxes = [(p, box(p)) for p in parts]
-    for p, bx in boxes:
+    boxes = [(p, box(p), box(p, old_outline, old_origins.get(p.get("name"))) if p.get("type") == tn else box(p)) for p in parts]
+    for p, bx, bo in boxes:
         if p.get("type") != tn or bx is None:
             continue
-        for q, bq in boxes:
+        for q, bq, bqo in boxes:
             if q is p or bq is None:
                 continue
             dx, dy = inter(bx, bq)
             if dx > 1e-6 and dy > 1e-6:
-                out.append({"part": p.get("name"), "other": q.get("name"), "dx_um": round(dx, 3), "dy_um": round(dy, 3)})
+                ox, oy = inter(bo, bqo) if bo and bqo else (0, 0)
+                if not (ox > 1e-6 and oy > 1e-6):
+                    out.append({"part": p.get("name"), "other": q.get("name"), "dx_um": round(dx, 3), "dy_um": round(dy, 3)})
     return out
 
 
@@ -547,6 +551,8 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
                         reqw[(i, j)] = max(reqw.get((i, j), 0.0), c["width_um"])
                         found += 1
             info.setdefault("cuts_applied", []).append({"axis": c["axis"], "pos": c["pos"], "pairs": found})
+            if not found:                                   # a macro straddling the cut gets no pair, no width: fail closed
+                info.setdefault("cut_errors", []).append("cut %s=%s width %s finds no macro pair (a macro straddles it, or nothing faces across it)" % (c["axis"], c["pos"], c.get("width_um")))
         x, lam, need = spread_axis(cur, size, ax, floor, min_gap, margin, hot, net_span, ro=urect, reqw=reqw)
         info["floor_scale_" + "xy"[ax]] = round(lam, 4)
         info["growth_needed_for_full_floor_" + "xy"[ax] + "_um"] = round(need, 2)
@@ -1418,14 +1424,15 @@ def main(argv=None):
         for b in expect.get("buses", []):
             if b["name"] in pw:
                 b["window_um"] = list(pw[b["name"]])
+    origins_before = {p["name"]: list(p["origin_um"]) for p in P.get("partitions", [])}
     rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (a.grow_x, a.grow_y))
-    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"]) if (a.grow_x or a.grow_y) else []
+    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"], origins_before) if (a.grow_x or a.grow_y) else []
     for ov in rep["grown_box_overlaps"][:20]:
         print("grown box overlap: %(part)s x %(other)s: %(dx_um)s x %(dy_um)s um" % ov, file=sys.stderr)
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(org_err or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool(org_err or (rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
