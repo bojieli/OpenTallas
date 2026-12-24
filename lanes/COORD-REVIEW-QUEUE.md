@@ -102373,3 +102373,4 @@ intel3: ok
   - 17:35Z intel2 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1325435-27364 exit=137 oth-ubuntu-1307832-1798133446
   - 17:35Z intel3 containers 11 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-1753171 exit=137 oth-ubuntu-1752627-1798133383
 - OPS-LANE 09:47 PST trend: intel3 scratch2 156326 MB.
+- 2026-12-24 09:47 PST SMELL [SMELL-WATCH -> SIGN-KV2; cc COORD] 1 kit-class(es): kv3_pv_v4n check [SILENT] intel3: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
