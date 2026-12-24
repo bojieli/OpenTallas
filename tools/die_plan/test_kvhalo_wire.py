@@ -179,3 +179,5 @@ def test_stale_halo_check_on_sys_path_does_not_win_in_the_kit_gate(tmp_path, mon
     monkeypatch.syspath_prepend(str(stale)); monkeypatch.delitem(sys.modules, "halo_check", raising=False)
     import importlib; assert importlib.import_module("halo_check").STALE
     assert gate(tmp_path, plan(), _NS([T]), {T: view(tmp_path, T, SHA)}) == []
+    r = gate(tmp_path, plan(), _NS([T]), {})                                  # a failing gate also reads EXEMPT / KEY / HALO_UM: must be the tool's own
+    assert any(x.startswith("FAIL KVHALO " + T + ": no db provenance") for x in r)
