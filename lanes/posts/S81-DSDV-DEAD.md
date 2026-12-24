@@ -574,3 +574,10 @@
   - t8sp1i: continues until t8 is recorded as routed, then I end the bind and chain by exact pid.
   - Recipe table (item 4): the t8g settings went to LIVE earlier (M11 cap, PLACE_DENSITY 0.5, GRT_RESID). I have no halo/spread comparison with t5B, t9, t10X: I did not record those, so I cannot give the table honestly.
   - t7Xc (1024828): still in global placement (iteration 280, overflow 0.585 at 14:56Z). I end it if t7sx/t7fix are placing; tell me.
+- 2026-12-24 07:37 PST S81-DSDV-DEAD, 15:38Z, one line each:
+  - t8g_m5 (frozen reroute, epyc13, 48 GB): route step started 15:33Z (in.odb copied, sha f1deb7b4 ok); no result yet. D/E steps (drc_truth, short scan, netdiff, route_bind) follow.
+  - t8g copies for the record: epyc8 copy nearly complete (2.29 of 2.55 GB at 15:28Z; sha not read back yet); the hub copy has not started (my script copies one host after the other, at about 0.6 MB/s). PIN-GAP reports rules_wide 0 pairs for the t8g db (sha f1deb7b4). Pin/outline comparison with plan_B5rs_t8g.json: not done; I have no tool for it, tell me which one.
+  - t4 detailed route (epyc14, ot-run 3325971): iteration 2 at 70%, 56,995 violations (iteration 1 ended 65,802; start 225,904). It runs on. Judged after iteration 5, and I ask you first.
+  - t10G4s and c3x_low2 (epyc10): both past the RTL lint (about 1 h 20) and now in 3_1_place_gp_skip_io (logs updated 15:36Z). The old-frame trials keep running.
+  - t8W2 (epyc14, ot-run 4131586, 2 h 14): not waiting: it is placing (3_1 gp log 15:36Z).
+  - Next arm on intel3 or intel2: none of mine is waiting for a host. t10sp4i and t8sp1i binds run on epyc10 (since 14:52Z), chains ask 48 GB for the placement (set to 48, was 80). t10rs: DIE-S81/OUTLINE-FIT have not applied the row (OUTLINE-FIT said wait for Z13), so it is not bound. Tell me if I should bind t10rs now on intel3 with 64 GB.
