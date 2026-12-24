@@ -10747,3 +10747,4 @@
 - 2026-12-23 18:40 PST FLEET hourly rt/current promotion: 8dac83133b03 -> a02c5dd1ea64 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-23 18:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
 - 2026-12-23 18:41 PST FLEET watch: epyc7 MemAvailable 2.6% (line 10%, level 2). Top 3 by memory: 81 GB /prd-s2eco-dp_kv3_io_ft-2747320 paused=false oth-ubuntu-3030055-1798020380;73 GB /dpkit-svc_lo_dsdv_svc_rs__t4-2252364 paused=false oth-ubuntu-2251122-1798074462;69 GB /prd-s2eco-sle_su_c_eco-651666 paused=false oth-ubuntu-400273-1798070276; No action by me.
+- 2026-12-23 18:50 PST FLEET epyc8 disk 18:50 PST: 99% used, 129 GB free (posted on change only: bucket or >=15 GB step; last 146 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
