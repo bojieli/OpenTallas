@@ -92,7 +92,7 @@ def test_an_unreadable_lane_file_is_named_protects_its_window_and_lets_the_prune
     names = snaps(claude / "rt", [100, 90, 70, 60, 30, 20, 10, 5])
     bad = claude / "PR-REVIEW" / "grt926" / "R1" / "GRT_LAYER_CHECKED.json"
     bad.write_text("{}")
-    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))                      # written 36 h ago: window [84 h, 36 h] ago -> names[1] (90 h no), 70 h, 60 h
+    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))                      # written 36 h ago: window [108 h, 36 h] ago -> the 100 h, 90 h, 70 h and 60 h snapshots
     ok = claude / "PR-REVIEW" / "grt926" / "R1" / "spec.json"
     ok.write_text('{"tools":"rt/%s"}' % names[0])
     real_open = open
@@ -104,12 +104,12 @@ def test_an_unreadable_lane_file_is_named_protects_its_window_and_lets_the_prune
     t = m.refs_text(sources=("lanes",), lanes={"root": claude})
     monkeypatch.setattr("builtins.open", real_open)
     assert t != m.RT_PINS_UNREADABLE and f"rt/{names[0]}" in t                                   # the readable spec still counts
-    assert {n for n in names if f"rt/{n}" in t} == {names[0], names[2], names[3]}                 # + the 70 h and 60 h snapshots the unreadable file could name
+    assert {n for n in names if f"rt/{n}" in t} == {names[0], names[1], names[2], names[3]}     # + the 90 h, 70 h and 60 h snapshots the unreadable file could name (3-day window)
     assert any(str(bad) in l and "unreadable" in l for l in m.LOGS)
     monkeypatch.setattr(m, "RT_MIN_AGE_S", 0)
     monkeypatch.setattr(m, "current", lambda r=None: names[-1])
-    plan = m.prune_snapshots(claude / "rt", keep=3, text=t, rm=m.DRY_RUN)                  # the run goes on: 90 h and 30 h are outside every protection
-    assert sorted(plan) == sorted([names[1], names[4]]) and names[2] not in plan and names[3] not in plan
+    plan = m.prune_snapshots(claude / "rt", keep=3, text=t, rm=m.DRY_RUN)                  # the run goes on: 30 h is newer than the file (36 h), so it cannot be named by it
+    assert plan == [names[4]] and names[1] not in plan and names[2] not in plan and names[3] not in plan
 
 
 def test_other_read_errors_still_fail_safe(monkeypatch, tmp_path):
@@ -135,7 +135,7 @@ def test_no_unreadable_file_means_no_extra_protection(monkeypatch, tmp_path):
     monkeypatch.setattr(m, "RT", claude / "rt")
     names = snaps(claude / "rt", [100, 60])
     assert m.refs_text(sources=("lanes",), lanes={"root": claude}) == "" and not m.UNREADABLE_FILES
-    assert m.unreadable_protected({}, claude / "rt") == set() and m.unreadable_protected({"p": NOW - 30 * 3600}, claude / "rt") == {names[1]}
+    assert m.unreadable_protected({}, claude / "rt") == set() and m.unreadable_protected({"p": NOW - 30 * 3600}, claude / "rt") == {names[0], names[1]}
 
 
 # ---------------------------------------------------------------- (3) dry == real
@@ -286,3 +286,29 @@ def test_the_unreadable_set_is_cleared_between_scans(monkeypatch, tmp_path):
     monkeypatch.setattr("builtins.open", real_open)
     bad.chmod(0o644)
     assert m.refs_text(sources=("lanes",), lanes={"root": claude}) == "" and not m.UNREADABLE_FILES       # file readable again: nothing is protected by the old scan
+
+
+def test_the_window_is_the_lane_scan_window_not_48_hours(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    rt = tmp_path / "rt"
+    rt.mkdir()
+    names = snaps(rt, [200, 130, 100, 60, 10])
+    f = {"x.json": NOW - 30 * 3600}                                         # the file is 30 h old: its window is 102 h .. 30 h ago
+    assert m.LANE_DAYS == 3 and m.unreadable_protected(f, rt) == {names[2], names[3]}                  # 100 h and 60 h
+    assert m.unreadable_protected(f, rt, window_s=48 * 3600) == {names[3]}  # the old 48 h window (78 h .. 30 h) would have missed the 100 h snapshot
+    monkeypatch.setattr(m, "LANE_DAYS", 7)
+    assert m.unreadable_protected(f, rt) == {names[1], names[2], names[3]}
+
+
+def test_a_snapshot_a_live_process_uses_stays_whatever_its_age(monkeypatch, tmp_path):
+    """the existing guard (in_use in the prune loop), pinned: an old snapshot named by a process's cmdline is never in the plan"""
+    m = load(monkeypatch)
+    quiet(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "RT_MIN_AGE_S", 0)
+    monkeypatch.setattr(m, "current", lambda r=None: "000000000000")
+    root = tmp_path / "rt"
+    root.mkdir()
+    names = snaps(root, [900, 800, 700, 600, 500, 400])
+    monkeypatch.setattr(m, "in_use", lambda d: [1] if d.name == names[0] else [])
+    plan = m.prune_snapshots(root, keep=3, text="", rm=m.DRY_RUN)
+    assert names[0] not in plan and sorted(plan) == sorted([names[1], names[2]])

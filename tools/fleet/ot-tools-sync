@@ -389,11 +389,12 @@ def _read_ref(path, cap=REFS_MAX_BYTES):
 
 
 def unreadable_protected(files, root=None, window_s=None):
-    """-> {snapshot names} that the unreadable files could name.  A reference is written after the snapshot it names exists, and (R37-1210) kits and chains pin to the
-    rt they started on, within RT_MIN_AGE_S of the write: so a file modified at time t can name a snapshot whose mtime lies in [t - window, t].  Snapshots outside every
-    such window are not protected by it.  ASSUMPTION (stated in the PR): a spec names an rt no older than the 48 h min-age window before it was written."""
+    """-> {snapshot names} that the unreadable files could name.  A reference is written after the snapshot it names exists: a file modified at time t can name a snapshot whose
+    mtime lies in [t - window, t].  COORD 12-24 (PR-REVIEW-4: 48 h is weak for long-pinned kits): the window is the lane-scan window, OT_RT_LANE_DAYS (3 days), the same age
+    the scans of readable lane / kit files look back.  Snapshots outside every such window are not protected by it.  (A snapshot named by a live process or run by a unit is kept
+    whatever its age by in_use() / live_reference_text() in the prune loop.)"""
     root = Path(RT if root is None else root)
-    window = RT_MIN_AGE_S if window_s is None else window_s
+    window = LANE_DAYS * 86400 if window_s is None else window_s
     out = set()
     try:
         snaps = [(d.name, d.stat().st_mtime) for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name)]
