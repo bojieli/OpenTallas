@@ -128,7 +128,9 @@ import json, os, odb, utl
 spec = json.load(open(os.environ["SPEC"]))
 db = odb.dbDatabase.create(); log = utl.Logger(); db.setLogger(log); odb.read_lef(db, os.environ["TECH"]); tech = db.getTech()
 lib = odb.dbLib.create(db, "toy", tech, ",")
-blk = odb.dbBlock.create(odb.dbChip.create(db, tech, "top"), "top")
+try: chip = odb.dbChip.create(db, tech, "top")      # asap7lock-ot6 image: (db, tech, name)
+except TypeError: chip = odb.dbChip.create(db)       # asap7lock image (OpenROAD v2.0-17598): (db) only
+blk = odb.dbBlock.create(chip, "top")
 for name, m in spec["masters"].items():
     ma = odb.dbMaster.create(lib, name); ma.setType("BLOCK"); ma.setWidth(m["w"]); ma.setHeight(m["h"])
     for pn, shapes in m["pins"].items():
