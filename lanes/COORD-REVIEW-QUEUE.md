@@ -101169,3 +101169,4 @@ intel3: ok
   - sle_su_l1__cl5ea486db (f0a5a3d8c534): tally UNSIGNED, mdrc RE-CHECK unknown. SIGN-QC-SLE says QC-REBUILD has a golden trial + route_bind on epyc14 (QC-REBUILD/rbc). A db copy sits in SEAM-REVIEW-DB/f0a5a3d8c534 on epyc14. First step: the merged-DRC re-check on that db.
   - cbf_q01_s2 (f3f45e00ecac): tally UNSIGNED, owner SIGN-QC-HEAD, no blocker text; per COORD the QFD-OWN run is a timing measurement of cbf_q01, so no action runs on it. First step: drc_truth + route_bind on f3f45e00ecac.
   Corrections applied: cbf_q00_B26/A1 reroute cl870de686; cbf_q00_s2 = rebuild W3 (QC-REBUILD-3); cl622 reroute epyc9 HEAD-DRC-FIX; cbx cl94a12200_h ECO epyc9; cbx cl89936551 reroute _c epyc13; coll_core stage-2 QC-IDLE-5; cbf_q01_cc12f37e = timing measurement.
+- OPS-LANE 06:41 PST trend: intel3 scratch2 227162 MB.
