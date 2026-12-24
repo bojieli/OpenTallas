@@ -560,8 +560,11 @@ def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
         plan.append((chunks[0], chunks[1:]))
         out["columns_split"] += 1
     x_shift = 0.0
+    need_x0 = None                                          # the next column must start at or right of this (previous new column + gap)
     for c, extra in plan:
-        x_lo = min(rs[i][0] for i in c) if c else 0.0
+        if need_x0 is not None and c:
+            x_shift = max(x_shift, need_x0 - min(rs[i][0] for i in c))
+            need_x0 = None
         for i in c:
             if x_shift:
                 new_pos[i] = (rs[i][0] + x_shift, rs[i][1])
@@ -574,7 +577,7 @@ def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
                 new_pos[i] = (x0 + (w - (rs[i][2] - rs[i][0])) / 2.0, y)
                 y += rs[i][3] - rs[i][1] + gap
             col_hi = x0 + w
-            x_shift += w + gap
+            need_x0 = col_hi + gap
             out["macros_moved"] += len(ch)
     right = max([rs[i][2] + (new_pos[i][0] - rs[i][0] if i in new_pos else 0.0) for i in range(len(ms))] or [0.0])
     if inside:                                              # no widening: the new columns must fit in the slack right of the macros

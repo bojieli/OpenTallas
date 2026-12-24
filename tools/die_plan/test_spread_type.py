@@ -1119,6 +1119,7 @@ def test_restack_inside_uses_the_slack_and_keeps_the_outline_or_fails():
     r = S.restack_columns(P, "T", 0.0, inside=True)
     assert r["errors"] == [] and r["added_x_um"] == 0.0 and P["partition_types"]["T"]["outline_um"] == [1500.0, 600.0]
     assert r["macros_moved"] >= 4
-    P2 = _column_plan(h=80.0, H=600.0)                                         # outline 500 wide: not enough
+    P2 = _column_plan(h=80.0, H=600.0)
+    P2["partition_types"]["T"]["outline_um"] = [420.0, 600.0]                  # not enough (z must move to x 330..410, + margin 34.56)
     r2 = S.restack_columns(P2, "T", 0.0, inside=True)
-    assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 500.0
+    assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 420.0
