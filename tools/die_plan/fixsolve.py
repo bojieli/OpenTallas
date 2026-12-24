@@ -116,6 +116,7 @@ class Solver:
         except ValueError as e:
             unsolved.append(dict(unit=s, param="derive", rule=f"derive refuses the head/N stage: {e}"))
             return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)
+        nb_lag = {}
         for r in regions:
             u = f"{sub}.u_r{r}"
             got = params[u]
@@ -128,8 +129,9 @@ class Solver:
                     continue
                 if diff < 0:
                     if p == "NB_PAD":
-                        # built LATER than the die: delay nb_oc by -diff, the stream follows (bench: control delay, lag)
-                        moves.append(dict(kind="nb_oc_ctrl_pad_and_stream_lag", region=r, stages=-diff, width=1, note="downstream must follow"))
+                        # built LATER than the die (counted NB_PAD > die): the die cannot make the built st_b data earlier, so the
+                        # rest of the l9_c word (control + every NOT-lagging region's data) is delayed by the same amount
+                        nb_lag[r] = -diff
                     else:
                         unsolved.append(dict(unit=f"{s} region {r}", param=p, counted=c, die=got[p], rule="built value larger than the die value: no bench-proven outside move"))
                     continue
@@ -140,7 +142,51 @@ class Solver:
                     path = f"{sub}.{port_key[0]}"
                     add_pad(pads, (path, port_key[1]), 64 * r, 64 * r + 63, diff)
                     moves.append(dict(kind=("rd_data_pad" if p == "RD_PAD" else "nb_od_data_pad"), region=r, stages=diff, width=64 if p == "RD_PAD" else 66))
+        if nb_lag:
+            if len(set(nb_lag.values())) > 1:
+                unsolved.append(dict(unit=s, param="NB_PAD", counted=sorted(nb_lag.items()),
+                                     rule="regions are built later than the die by different amounts: one uniform l9_c lag required"))
+            else:
+                d = next(iter(nb_lag.values()))
+                keep = [r for r in range(8) if r not in nb_lag]
+                for r in keep:
+                    add_pad(pads, (f"{sub}.u_fup", "l9_c"), 64 * r, 64 * r + 63, d)
+                add_pad(pads, (f"{sub}.u_fup", "l9_c"), NB_CTRL[0], NB_CTRL[1], d)
+                moves.append(dict(kind="nb_word_pad_non_lagging", regions=keep, lagging=sorted(nb_lag), stages=d,
+                                  width=64 * len(keep) + NB_CTRL[1] - NB_CTRL[0] + 1,
+                                  note="whole l9_c word except the lagging regions' data, delayed in the landing (die glue); downstream follows the "
+                                       f"{d}-edge stream lag (bench: absorbed by the c8/c9 counter buffer)"))
+        bad = check_nb_control_lane(pads, sorted(nb_lag), sub)
+        if bad:
+            unsolved.append(dict(unit=s, param="NB_PAD", rule=bad))
         return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)
+
+
+NB_CTRL = (512, 513)        # l9_c control bits (nb_oc + flt), driven by region 0 and shared by all eight regions
+
+
+def check_nb_control_lane(pads, lagging, sub):
+    """Refuse a control move on the shared l9_c lane unless every region that is NOT lagging gets the same pad: the control
+    is shared by all eight regions, so delaying it alone (or with only some regions) puts already aligned regions late.
+    Returns an error text or ''."""
+    key = (f"{sub}.u_fup", "l9_c")
+    cov = {}
+    for lo, hi_, a in pads.get(key, []):
+        for b in range(lo, hi_ + 1):
+            cov[b] = cov.get(b, 0) + a
+    ctrl = {cov.get(b, 0) for b in range(NB_CTRL[0], NB_CTRL[1] + 1)}
+    if ctrl == {0}:
+        return ""
+    if len(ctrl) != 1:
+        return f"control bits carry different pads {sorted(ctrl)}"
+    d = ctrl.pop()
+    for r in range(8):
+        got = {cov.get(b, 0) for b in range(64 * r, 64 * r + 64)}
+        want = 0 if r in lagging else d
+        if got != {want}:
+            return (f"control pad {d} on the shared l9_c lane: region {r} data carries {sorted(got)}, needs {want} "
+                    f"({'lagging region' if r in lagging else 'aligned region would arrive late'})")
+    return ""
 
 
 def derive_check(Q, V, cap, pads, hi, counted_by_unit):

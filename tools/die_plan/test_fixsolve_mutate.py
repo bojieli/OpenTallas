@@ -18,7 +18,10 @@ MUTATIONS = [
     ("hi_larger_than_die_ignored", "if v < 0:\n                unsolved.append(dict(unit=f\"{s} region {r}\", param=\"HI_PAD\"", "if False:\n                unsolved.append(dict(unit=f\"{s} region {r}\", param=\"HI_PAD\"", ["sc_hi_larger_than_die"]),
     ("hi_pin_not_set", "hi[u] = int(v[\"HI_PAD\"])", "pass", ["sc_hi_pin_follows_counted"]),
     ("rd_pad_all_regions", "add_pad(pads, (path, port_key[1]), 64 * r, 64 * r + 63, diff)", "add_pad(pads, (path, port_key[1]), 0, 511, diff)", ["sc_rd_nb_nbin"]),
-    ("nb_later_gets_pad", "moves.append(dict(kind=\"nb_oc_ctrl_pad_and_stream_lag\"", "add_pad(pads, (f\"{sub}.u_fup\", \"l9_c\"), 64 * r, 64 * r + 63, -diff); moves.append(dict(kind=\"nb_oc_ctrl_pad_and_stream_lag\"", ["sc_nb_built_later"]),
+    ("nb_control_pad_dropped", "add_pad(pads, (f\"{sub}.u_fup\", \"l9_c\"), NB_CTRL[0], NB_CTRL[1], d)", "pass", ["sc_nb_built_later"]),
+    ("nb_aligned_regions_not_delayed", "add_pad(pads, (f\"{sub}.u_fup\", \"l9_c\"), 64 * r, 64 * r + 63, d)", "pass", ["sc_nb_built_later"]),
+    ("nb_lane_checker_off", "if got != {want}:", "if False:", ["sc_nb_control_lane_refused"]),
+    ("nb_lane_checker_control_skipped", "if ctrl == {0}:\n        return \"\"", "if True:\n        return \"\"", ["sc_nb_control_lane_refused"]),
     ("rd_larger_silently_ok", "unsolved.append(dict(unit=f\"{s} region {r}\", param=p, counted=c, die=got[p]", "(lambda *a, **k: None)(dict(unit=f\"{s} region {r}\", param=p, counted=c, die=got[p]", ["sc_rd_built_larger"]),
     ("nb_in_bench_flag_lost", "bench=\"NOT BENCHED\"", "bench=\"ok\"", ["sc_rd_nb_nbin"]),
 ]

@@ -144,11 +144,33 @@ def sc_rd_nb_nbin(F, V):
     assert params[f"{SUB}.u_r4"]["RD_PAD"] == RD_BASE
 
 
+def _cov(pads, bits):
+    key = (f"{SUB}.u_fup", "l9_c")
+    return {b: sum(a for lo, hi, a in pads.get(key, []) if lo <= b <= hi) for b in bits}
+
+
 def sc_nb_built_later(F, V):
+    # region 4 (st_b) built 2 later than the die: the die delays the whole rest of the l9_c word (control + regions 0-3,5-7) by 2
     r, _ = solve(F, V, {"heads": {}, "regions": {4: {"NB_PAD": NB_BASE + 2}}})
+    assert not r["unsolved"], r["unsolved"]
     mv = r["moves"]
-    assert len(mv) == 1 and mv[0]["kind"] == "nb_oc_ctrl_pad_and_stream_lag" and mv[0]["stages"] == 2, mv
-    assert not r["unsolved"] and not r["pads"]
+    assert len(mv) == 1 and mv[0]["kind"] == "nb_word_pad_non_lagging" and mv[0]["stages"] == 2, mv
+    assert mv[0]["lagging"] == [4] and mv[0]["regions"] == [0, 1, 2, 3, 5, 6, 7] and mv[0]["width"] == 64 * 7 + 2, mv
+    c = _cov(r["pads"], range(0, 514))
+    assert all(c[b] == 2 for b in list(range(0, 256)) + list(range(320, 512)) + [512, 513]), "aligned data/control not delayed"
+    assert all(c[b] == 0 for b in range(256, 320)), "lagging region data must not be delayed"
+
+
+def sc_nb_control_lane_refused(F, V):
+    # E5 as emitted before: control alone (or control + only some regions) delayed on the lane shared by all eight regions
+    sub = SUB
+    ctrl_only = {(f"{sub}.u_fup", "l9_c"): [(512, 513, 2)]}
+    assert F.check_nb_control_lane(ctrl_only, [4, 5, 6, 7], sub), "control-only move must be refused"
+    some = {(f"{sub}.u_fup", "l9_c"): [(512, 513, 2), (0, 63, 2)]}
+    assert F.check_nb_control_lane(some, [4, 5, 6, 7], sub), "move missing aligned regions 1-3 must be refused"
+    full = {(f"{sub}.u_fup", "l9_c"): [(512, 513, 2), (0, 255, 2)]}
+    assert F.check_nb_control_lane(full, [4, 5, 6, 7], sub) == "", F.check_nb_control_lane(full, [4, 5, 6, 7], sub)
+    assert F.check_nb_control_lane({}, [4], sub) == ""
 
 
 def sc_rd_built_larger(F, V):
@@ -172,7 +194,7 @@ def sc_unknown_counted_hi_keeps_plan_master(F, V):
 
 
 SOLVER_SCENARIOS = [sc_unknown_counted_hi_keeps_plan_master, sc_head_columns, sc_head_free_column_floor, sc_head_no_zero_column, sc_region_n_pad, sc_hi_larger_than_die,
-                    sc_rd_nb_nbin, sc_nb_built_later, sc_rd_built_larger, sc_hi_pin_follows_counted]
+                    sc_rd_nb_nbin, sc_nb_built_later, sc_nb_control_lane_refused, sc_rd_built_larger, sc_hi_pin_follows_counted]
 
 
 def sc_capview_pad_and_mixed(F, V):
