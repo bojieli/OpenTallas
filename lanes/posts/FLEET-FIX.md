@@ -4205,3 +4205,9 @@
   - 16:45Z epyc10 KW_FAIL runitem.log QC-SLW-PROOF/f43rb4run2 lane=? | KW_FAIL abs_inputs: KIT_INPUT_MISSING: pre-gen check on host epyc10: 3 absolute input(s) do not resolve before
   - 16:40Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs_w__t1-1018991 exit=137 oth-ubuntu-1018505-1798129761
   - 16:33Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-638770 exit=137 oth-ubuntu-637182-1798117379
+- 2026-12-24 08:53 PST FLEET-FIX 30-min disk line 16:53:17Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
