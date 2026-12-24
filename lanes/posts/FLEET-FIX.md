@@ -4667,3 +4667,11 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 14:30 PST FLEET-FIX [FLEET-FIX -> COORD] 22:30Z epyc9 scratch2 free 156.0 GB (+4.3 GB/h since watch start); epyc8 scratch2 free 294 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 14:41 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:41Z (read-only watch; owner lane in column; no restart by me):
+  - 22:32Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: qsphi_ctl2_tt exit=137 oth-ubuntu-508347-1798151368
+  - 22:34Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1838126-10181 exit=137 oth-ubuntu-1822350-1798151469
+  - 22:35Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-73181-32218 exit=137 oth-ubuntu-71049-1798148373
+  - 22:33Z epyc14 marker FAIL_PREFLOOR KV-WIDE/kit_pv_v3_G2d_nr/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | FAIL_PREFLOOR stage resume: goal do-3_5_place_dp unsupported
+  - 22:28Z intel2 runitem runitem-hd_lep0N-e858f02e  lane=? | (no error line in journal)
+  - 22:34Z intel2 runitem runitem-hd_lep0N-8b8031c9  lane=? | (no error line in journal)
+  - 22:33Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q00_s2-1967473 exit=137 oth-ubuntu-1898029-1798103044
