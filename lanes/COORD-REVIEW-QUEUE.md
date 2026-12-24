@@ -116937,3 +116937,6 @@ intel3: ok
   cbx_q10__cl94a12200_h: SIGN-QC-QFD helper's run on epyc7 (pid 3059993), no result yet.
   Evidence: hub QC-RESET-PINS/parev/{cl89,cl89h}/signoff.json.
 - 2026-12-23 21:50 PST DIED [QC-REBUILD] ot-run oth-ubuntu-2972755-1798091366 on mighty-parakeet: rc=2 after 39 s, ended 05:50:00, log /srv/opentallas-scratch2/claude/QC-REBUILD/fe2k/k11p/bind.log, cmd: --plan-job bind --mem 64 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/fe2k/k11p -- env OT_PLAN_GATE_PRE_REUSE=0 OT_TOOLST | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: TREE-PRECHECK FAIL INPUT-MISSING plan asset /srv/opentallas-scratch3/claude/ | evidence=./bind.log: bind: TREE-PRECHECK LIST SCHEMA-KEYS gate tree schema.py 854647df8d29: 0 unknown key(s); launch rt = gate tree schema.py 854647df8d29: 0 ./bind.log: bind: TREE-PRECHECK LIST TREE-SOURCES 18 path(s) + 0 *_sources folder(s) checked, 0 missing ./bind.log: bind: TREE-PRECHECK LIST TREE-FRESH
+- 2026-12-23 21:50 PST FLEET epyc8 disk 21:50 PST: 97% used, 261 GB free (posted on change only: bucket or >=15 GB step; last 95 GB)
+- 2026-12-23 21:50 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
+- 2026-12-23 21:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 11181 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
