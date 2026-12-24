@@ -888,6 +888,23 @@ def station_chains(t):
     return out
 
 
+def nudge_edge_bit_sites(t):
+    """a bit site exactly ON a macro edge (or inside) is an overlap for ft_bit_sites.check_placed_macros (closed box); move it, along the
+    nearest axis, to the first 1.08 um lattice site strictly outside.  -> number moved"""
+    rs = [(a - 1e-3, b - 1e-3, c + 1e-3, d + 1e-3) for a, b, c, d in halo_rects(t)]
+    w, h = t["outline_um"]
+    n = 0
+    for sl in t.get("ft_slots", []):
+        for bit in sl.get("bit_sites_um", []) or []:
+            for p in bit:
+                if _on_macro(p, halo_rects(t), 1e-6):
+                    r = _nearest_free_site(p[0], p[1], 0.0, w, h, [], rs)
+                    if r is not None:
+                        p[0], p[1] = round(r[1], 4), round(r[2], 4)
+                        n += 1
+    return n
+
+
 def ft_site_conflicts(t, clear=FT_CLEAR):
     """explicit ft / station / bit sites that lie on a macro box (+clear): reported, see fix_ft_stations."""
     rs = halo_rects(t)
@@ -1313,6 +1330,7 @@ def main(argv=None):
         t = P["partition_types"][a.type]
     nb, mb_, err_b = legalize_bit_sites(t, here, a.bit_radius)
     rep["bit_sites_relegalised"] = nb
+    rep["bit_sites_edge_nudged"] = nudge_edge_bit_sites(t)
     rep["bit_sites_max_move_um"] = mb_
     if err_b:
         rep["bit_sites_error"] = err_b

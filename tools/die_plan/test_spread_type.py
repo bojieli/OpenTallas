@@ -955,3 +955,11 @@ def test_growth_on_a_mirrored_partition_shifts_its_origin_so_windows_stay(tmp_pa
     P["partitions"][0]["orient"] = "R90"
     assert S.anchor_partition_origins(P, "T", (1.0, 0.0))[1]
     assert S.anchor_partition_origins(P, "T", (0.0, 0.0)) == ([], [])
+
+
+def test_bit_sites_on_a_macro_edge_are_nudged_outside():
+    t = _t_with_macro()                                           # macro x 100..300, y 100..300
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.0, 200.0], [100.0, 150.0], [500.0, 500.0]]]}]
+    assert S.nudge_edge_bit_sites(t) == 2
+    assert S.ft_site_conflicts(t) == [] and t["ft_slots"][0]["bit_sites_um"][0][2] == [500.0, 500.0]
+    assert all(abs(p[0] - q) <= 1.1 for p, q in zip(t["ft_slots"][0]["bit_sites_um"][0][:2], (300.0, 100.0)))
