@@ -20,12 +20,12 @@ LOAD-BOX PASSES (QC-DRC-CLASS + SEAM-REVIEW 12-22), DEFAULT OFF, one switch: OT_
 drt::check_drc cuts the design into windows of 7 x 7 gcells and fills each check worker with the objects that touch window + MTSAFEDIST
 (2000 nm), but keeps the markers of every worker without a filter to window + DRCSAFEDIST (TritonRoute.cpp getDRCMarkers).  A shape at the
 edge of that load box is judged without the metal just outside, so false markers appear on the lines  origin + 7k*step - 2000 / + 2000.
-With the switch on, a REAL-CANDIDATE is dismissed (class L) only if it lies within 60 nm of such a line in EVERY pass that reports it and
-another pass on the same metal (private copy, gcell origin moved by half a window, then by a quarter) whose lines are at least 200 nm away
-(1100 nm for spacing and cut rules on M8 / M9 / Pad) reports no marker on that layer within 100 nm.  Min-cut markers and markers without a
-box are never dismissed.  Everything undecided stays real.  A marker that a pass reports away from its own lines and another pass does not
-report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines,
-clearances and every dismissed marker.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
+With the switch on the database is checked on THREE gcell grids of the same step (origin 0, moved by half a window = 1995 nm, moved by a quarter
+= 997 nm; private copies, the metal untouched).  A REAL-CANDIDATE row of grid 1 is dismissed (class L) only if grids 2 and 3 both report no marker
+with that rule, layer and box AND it lies within 45 nm of a load-box line of grid 1.  A row that two or more grids report is real.  Min-cut markers,
+markers without a box and boxes longer than 1000 nm are never dismissed.  Everything else stays real.  A marker that a grid reports away from its
+own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines
+and EVERY candidate row with its per-grid presence and distances (rows) besides the dismissed ones.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
 """
 import argparse
 import collections
@@ -48,11 +48,9 @@ A_RULES = ("Metal Spacing", "Lef58EolKeepOut", "Lef58SpacingEndOfLine")      # t
 LOAD_BOX_ENV = "OT_DRC_TRUTH_LOAD_BOX"      # "1" = judge real candidates with moved-origin passes; anything else = off (the default)
 LB_MT = 2000               # MTSAFEDIST of drt (drt-global.h): the load box of a check window is the window bloated by this
 LB_TOL = 60                # a false marker lies within this distance of a load-box line (99.92 % of 116,364 measured raw markers)
-LB_NEAR = 100              # "no marker there" = no marker on that layer within this distance of the box
-LB_CLEAR = 200             # the deciding pass must keep its lines at least this far away (M1 to M7)
+LB_DISMISS = 45            # a row is dismissed only within this distance of a line of the grid that reports it (SEAM-REVIEW three-grid rule, COORD 12-24)
+LB_GRIDS = 3               # grids the judge needs: pass 1 and the two moved-origin passes
 LB_LONG = 1000             # a marker box longer than this is never dismissed
-LB_CLEAR_HI = 1100         # ... and this far for spacing and cut rules on the thick layers, whose rule distances reach 1000 nm
-LB_HI_LAYERS = ("M8", "M9", "Pad", "V8", "V9")
 LB_LOCAL_RULES = ("Min Step", "Min Width", "Min Area", "Rect Only")       # rules that look at one shape only
 LB_SHIFTS = ((7, 2), (7, 4))                                             # pass 2: origin + 7*step/2, pass 3: origin + 7*step/4
 LB_REGRID = """import odb, os
@@ -116,30 +114,26 @@ def _lb_never(m):
             or max(b[2] - b[0], b[3] - b[1]) > LB_LONG)
 
 
-def _lb_clear(m):
-    return LB_CLEAR_HI if (m["layer"] in LB_HI_LAYERS and m["rule"] not in LB_LOCAL_RULES) else LB_CLEAR
-
-
 def load_box_judge(passes):
-    """passes: [(grid, marks)], pass 1 first, all on the same metal.  -> ({key: (verdict, detail)} for the markers of pass 1, anomalies)
-    verdict REAL / ARTEFACT / UNDECIDED / NEVER; anomalies = markers of ANY pass that lie off that pass's lines and are missing elsewhere"""
+    """passes: [(grid, marks)] = grid 1 (the reported run) first, then the two moved-origin grids, all on the same metal.
+    -> ({key: (verdict, detail)} for the markers of grid 1, anomalies).  Verdicts: NEVER (min-cut, long box), REAL (two or more grids report it, or
+    it lies > 45 nm from the line of the one grid that reports it), ARTEFACT (only grid 1 reports it, within 45 nm of a line of grid 1, and both other
+    grids exist and do not), UNDECIDED (fewer than three grids, or a reporting grid whose line is 46..60 nm away).  Anomalies = markers of ANY grid
+    that lie off that grid's lines and are missing elsewhere."""
     keyed = [(g, {_lb_key(m): m for m in marks if m.get("box") is not None and m.get("layer") is not None}) for g, marks in passes]
     out, anomalies = {}, []
     for i, (g, M) in enumerate(keyed):
         for k, m in M.items():
             ds = [load_box_dist(m["box"], q[0]) for q in keyed]
             has = [k in q[1] for q in keyed]
-            b = m["box"]
-            clean = [not any(o[1] == k[1] and o[2][0] <= b[2] + LB_NEAR and o[2][2] >= b[0] - LB_NEAR and o[2][1] <= b[3] + LB_NEAR and o[2][3] >= b[1] - LB_NEAR
-                             for o in q[1]) for q in keyed]
             if ds[i] > LB_TOL and not all(has):
                 v = "ANOMALY"
                 anomalies.append(dict(first_pass=i + 1, rule=k[0], layer=k[1], box=list(k[2]), nm_to_lines=ds, reported=has))
             elif _lb_never(m):
                 v = "NEVER"
-            elif any(h and d > LB_TOL for h, d in zip(has, ds)):
+            elif sum(has) >= 2 or any(h and d > LB_TOL for h, d in zip(has, ds)):
                 v = "REAL"
-            elif any((not h) and d >= _lb_clear(m) and c for h, d, c in zip(has, ds, clean)):
+            elif len(keyed) >= LB_GRIDS and has[0] and ds[0] <= LB_DISMISS:
                 v = "ARTEFACT"
             else:
                 v = "UNDECIDED"
@@ -539,8 +533,9 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
 
 
 def load_box_apply(rows, marks, grid, more):
-    """rows: classify() rows of pass 1 (same order as marks).  Runs the further passes only while a REAL-CANDIDATE near a line of pass 1 is
-    undecided (more(grid) -> raw markers of a pass with that grid), turns the proven ones into ARTIFACT-L and returns the receipt."""
+    """rows: classify() rows of grid 1 (same order as marks).  Runs the two moved-origin grids (more(grid) -> raw markers of a pass with that grid)
+    when a REAL-CANDIDATE lies within 60 nm of a line of grid 1, turns the proven ones into ARTIFACT-L and returns the receipt, which lists every
+    candidate row with its per-grid presence."""
     passes = [(grid, marks)] if grid else []
     def cand():
         return [r for r in rows if r["verdict"] == "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None]
@@ -549,25 +544,24 @@ def load_box_apply(rows, marks, grid, more):
         for num, den in LB_SHIFTS:
             g = (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
             passes.append((g, more(g)))
-            verdicts, anomalies = load_box_judge(passes)
-            if anomalies:
-                raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
-            if not any(verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL",))[0] == "UNDECIDED" for r in cand()):
-                break
-    before, gone, undecided = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0
+        verdicts, anomalies = load_box_judge(passes)
+        if anomalies:
+            raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+    before, gone, undecided, table = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0, []
     for r in cand():
         v, det = verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL", {}))
         undecided += v == "UNDECIDED"
+        table.append(dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], verdict=v, nm_to_lines=det.get("nm_to_lines"), reported=det.get("reported")))
         if v == "ARTEFACT":
-            r.update(verdict="ARTIFACT-L", why="load-box line %s nm away in every pass that reports it; a pass with lines >= %d nm away has no %s marker within %d nm (was: %s)"
-                     % (min(d for d, h in zip(det["nm_to_lines"], det["reported"]) if h), _lb_clear(r), r["layer"], LB_NEAR, r["why"][:120]))
+            r.update(verdict="ARTIFACT-L", why="reported by grid 1 only, %d nm from its load-box line; grids 2 and 3 report no such marker (was: %s)"
+                     % (det["nm_to_lines"][0], r["why"][:120]))
             gone.append(dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], nm_to_lines=det["nm_to_lines"], reported=det["reported"]))
-    return dict(rule="dismiss only within %d nm of a load-box line of every reporting pass AND absent (no marker on the layer within %d nm) in a pass whose lines are >= clearance away"
-                     % (LB_TOL, LB_NEAR),
-                mtsafedist_nm=LB_MT, tol_nm=LB_TOL, near_nm=LB_NEAR, clearance_nm={"M1-M7": LB_CLEAR, "M8/M9/Pad/V8/V9 spacing and cut rules": LB_CLEAR_HI},
+    return dict(rule="dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within %d nm of a load-box line of grid 1; a row two or more grids report is real"
+                     % LB_DISMISS,
+                basis="three-grid/1", mtsafedist_nm=LB_MT, tol_nm=LB_TOL, dismiss_nm=LB_DISMISS, grids=LB_GRIDS,
                 never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
                 passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
-                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone)
+                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone, rows=table)
 
 
 def sha256_file(p):

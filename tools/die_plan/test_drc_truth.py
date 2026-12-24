@@ -709,24 +709,67 @@ OFF_LINE = [1000, 1200, 1000, 1218]   # 772 nm from the lines of G1, 995 nm from
 def test_load_box_lines_are_window_edge_plus_minus_2000():
     assert T.load_box_dist([2000, 500, 2010, 520], G1) == 0 and T.load_box_dist([1985, 500, 1988, 520], G1) == 2
     assert T.load_box_dist([7975, 1200, 7985, 1218], G1) == 772                       # the window edge (7980) itself is NOT a line
-    assert T.load_box_dist(ON_LINE, G2) >= T.LB_CLEAR and T.load_box_dist(ON_LINE, G1) == 3
+    assert T.load_box_dist(ON_LINE, G2) >= 1000 and T.load_box_dist(ON_LINE, G1) == 3
     assert T.parse_grid("[INFO DRT-0176] GCELLGRID X 0 DO 560 STEP 570 ;\n[INFO DRT-0177] GCELLGRID Y 1995 DO 559 STEP 570 ;") == (0, 570, 1995, 570)
     assert T.parse_grid("no grid here") is None
 
 
-def test_marker_on_a_line_absent_in_the_moved_pass_is_artefact_and_every_variation_stays_real():
+def test_marker_on_a_line_absent_in_both_moved_grids_is_artefact_and_every_variation_stays_real():
     m = lbm("Lef58EolKeepOut", "M2", ON_LINE)
     k = ("Lef58EolKeepOut", "M2", tuple(ON_LINE))
-    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][k][0] == "ARTEFACT"
-    assert T.load_box_judge([(G1, [m])])[0][k][0] == "UNDECIDED"                                  # one pass proves nothing
-    assert T.load_box_judge([(G1, [m]), (G2, [m])])[0][k][0] == "REAL"                            # reported with full context
-    near = lbm("Metal Spacing", "M2", [2050, 1200, 2060, 1218])                                   # another marker 47 nm away in pass 2
-    assert T.load_box_judge([(G1, [m]), (G2, [near])])[0][k][0] == "UNDECIDED"                    # the spot is not clean there: not dismissed
-    other_layer = lbm("Metal Spacing", "M3", [2050, 1200, 2060, 1218])
-    assert T.load_box_judge([(G1, [m]), (G2, [other_layer])])[0][k][0] == "ARTEFACT"              # only the same layer counts as "there"
+    J = lambda *p: T.load_box_judge(list(p))[0][k][0]          # noqa: E731
+    assert J((G1, [m]), (G2, []), (G3, [])) == "ARTEFACT"
+    assert J((G1, [m]), (G2, [])) == "UNDECIDED" and J((G1, [m])) == "UNDECIDED"          # fewer than three grids prove nothing
+    assert J((G1, [m]), (G2, [m]), (G3, [])) == "REAL" and J((G1, [m]), (G2, []), (G3, [m])) == "REAL"       # two grids report it: real
+    assert J((G1, [m]), (G2, [m]), (G3, [m])) == "REAL"
+    near = lbm("Metal Spacing", "M2", [2050, 1200, 2060, 1218])                          # another marker in a moved grid does not rescue or condemn this one
+    assert J((G1, [m]), (G2, [near]), (G3, [])) == "ARTEFACT"
     off = lbm("Lef58EolKeepOut", "M2", OFF_LINE)
-    v, anomalies = T.load_box_judge([(G1, [off]), (G2, [off])])
+    v, anomalies = T.load_box_judge([(G1, [off]), (G2, [off]), (G3, [off])])
     assert v[("Lef58EolKeepOut", "M2", tuple(OFF_LINE))][0] == "REAL" and not anomalies
+
+
+def test_a_row_two_grids_report_is_real_even_when_both_have_a_line_beside_it():
+    box = [2003, 3990, 2003, 4008]                                    # x line of grid 1, y line of grid 2
+    assert T.load_box_dist(box, G1) <= 45 and T.load_box_dist(box, G2) <= 45
+    m = lbm("Lef58EolKeepOut", "M3", box)
+    k = ("Lef58EolKeepOut", "M3", tuple(box))
+    assert T.load_box_judge([(G1, [m]), (G2, [m]), (G3, [])])[0][k][0] == "REAL"
+    assert T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][k][0] == "ARTEFACT"
+
+
+@pytest.mark.parametrize("x,want", [(2045, "ARTEFACT"), (2046, "UNDECIDED"), (2060, "UNDECIDED")])
+def test_the_dismissal_limit_is_45_nm_from_a_line_of_the_reporting_grid(x, want):
+    box = [x, 9000, x, 9018]
+    d = T.load_box_dist(box, G1)
+    assert d == x - 2000
+    m = lbm("Lef58EolKeepOut", "M4", box)
+    assert T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][("Lef58EolKeepOut", "M4", tuple(box))][0] == want
+
+
+def test_ctl10_to_13_planted_controls_replayed_row_by_row():
+    """SEAM-REVIEW's planted controls CTL10 (M4-M6 EOL), CTL11 (M2/M3 corner spacing), CTL12 (M2 same net), CTL13 (M1/M8/M9), 863 rows measured on the
+    real checker over three grids (origins 0 / 1995 / 997, step 570); a sample of every pattern of reporting grids, layer and rule is kept in testdata.
+    Rows reported by one grid within 45 nm of its line are ARTEFACT, rows two or more grids report are REAL.  The judge, fed the rows with the reporting grid
+    first, must agree with every row."""
+    rows = [l.split("\t") for l in (LB_DATA.parent / "three_grid_ctl.tsv").read_text().splitlines()[1:]]
+    grids = (G1, G2, G3)
+    assert len(rows) > 80 and {r[1] for r in rows} == {"ARTEFACT", "REAL"} and {r[3] for r in rows} >= {"M1", "M2", "M3", "M4", "M8", "M9"}
+    for first, verdict, rule, layer, box, dist, rep in rows:
+        box = [int(x) for x in box.split(",")]
+        rep = [c == "Y" for c in rep]
+        order = [int(first) - 1] + [i for i in range(3) if i != int(first) - 1]
+        m = lbm(rule, layer, box)
+        assert [T.load_box_dist(box, g) for g in grids] == [int(x) for x in dist.split(";")], (rule, layer, box)
+        if sum(rep) == 1:
+            j = rep.index(True)
+            order = [j] + [i for i in range(3) if i != j]
+        passes = [(grids[i], [m] if rep[i] else []) for i in order]
+        v, anomalies = T.load_box_judge(passes)
+        assert not anomalies, (rule, layer, box)
+        assert rep[order[0]]
+        got = v[(rule, layer, tuple(box))][0]
+        assert got == verdict, (rule, layer, box, rep, got, verdict)
 
 
 def test_a_marker_with_full_context_missing_in_another_pass_is_an_anomaly():
@@ -737,33 +780,10 @@ def test_a_marker_with_full_context_missing_in_another_pass_is_an_anomaly():
     assert not T.load_box_judge([(G1, [off]), (G2, [off])])[1]
 
 
-def test_spot_near_lines_of_both_passes_needs_the_third_pass():
-    box = [2003, 3990, 2003, 4008]                                                               # x line of G1, y line of G2 (3985 / 3995)
-    assert T.load_box_dist(box, G1) <= T.LB_TOL and T.load_box_dist(box, G2) < T.LB_CLEAR
-    m = lbm("Lef58EolKeepOut", "M3", box)
-    k = ("Lef58EolKeepOut", "M3", tuple(box))
-    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][k][0] == "UNDECIDED"
-    assert T.load_box_dist(box, G3) >= T.LB_CLEAR
-    assert T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][k][0] == "ARTEFACT"
-
-
-def test_thick_layers_need_1100_nm_clearance_for_spacing_but_not_for_one_shape_rules():
-    box = list(ON_LINE)
-    g_mid = (500, 570, 500, 570)                                                                  # lines at 2500 / 2490: 487 nm from the spot
-    assert T.LB_CLEAR <= T.load_box_dist(box, g_mid) < T.LB_CLEAR_HI
-    sp = lbm("Metal Spacing", "M8", box)
-    assert T.load_box_judge([(G1, [sp]), (g_mid, [])])[0][("Metal Spacing", "M8", tuple(box))][0] == "UNDECIDED"
-    assert T.load_box_judge([(G1, [sp]), (G2, [])])[0][("Metal Spacing", "M8", tuple(box))][0] == "ARTEFACT"     # 1195 nm >= 1100
-    ms = lbm("Min Step", "M8", box)
-    assert T.load_box_judge([(G1, [ms]), (g_mid, [])])[0][("Min Step", "M8", tuple(box))][0] == "ARTEFACT"
-    m7 = lbm("Metal Spacing", "M7", box)
-    assert T.load_box_judge([(G1, [m7]), (g_mid, [])])[0][("Metal Spacing", "M7", tuple(box))][0] == "ARTEFACT"
-
-
 @pytest.mark.parametrize("rule", ["Min Cut", "MinCut", "Lef58MinCut", "min-cut", "Minimum Cut"])
 def test_min_cut_is_never_dismissed(rule):
     m = lbm(rule, "V8", ON_LINE)
-    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][(rule, "V8", tuple(ON_LINE))][0] == "NEVER"
+    assert T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][(rule, "V8", tuple(ON_LINE))][0] == "NEVER"
 
 
 @pytest.mark.parametrize("length,want", [(1000, "ARTEFACT"), (1001, "NEVER")])
@@ -772,7 +792,7 @@ def test_a_box_longer_than_1000_nm_is_never_dismissed(length, want):
     x0, y0 = ON_LINE[0], ON_LINE[1]
     box = [x0, y0, x0 + 20, y0 + length]
     m = lbm("Metal Spacing", "M4", box)
-    v = T.load_box_judge([(G1, [m]), (G2, [])])[0][("Metal Spacing", "M4", tuple(box))][0]
+    v = T.load_box_judge([(G1, [m]), (G2, []), (G3, [])])[0][("Metal Spacing", "M4", tuple(box))][0]
     assert v == want
 
 
@@ -857,18 +877,19 @@ def test_switch_on_dismisses_only_with_a_clean_moved_pass_and_writes_the_receipt
     odb.write_bytes(b"test")
     calls = []
     monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
-    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": ""}, LB_GEO, calls))
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": "", "lb_997_997": ""}, LB_GEO, calls))
     r = T.run(odb)
     assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["by_rule"] == {"ARTIFACT-L Lef58EolKeepOut M4": 1}
     lb = r["load_box"]
-    assert [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995]] and lb["passes"][0]["step"] == [570, 570]
+    assert [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995], [997, 997]] and lb["basis"] == "three-grid/1" and lb["passes"][0]["step"] == [570, 570]
     assert lb["real_before"] == 1 and lb["dismissed"] == 1 and lb["real_after"] == 0 and lb["undecided_kept_real"] == 0
-    assert lb["clearance_nm"] == {"M1-M7": 200, "M8/M9/Pad/V8/V9 spacing and cut rules": 1100} and lb["mtsafedist_nm"] == 2000
+    assert lb["dismiss_nm"] == 45 and lb["mtsafedist_nm"] == 2000 and lb["grids"] == 3
+    assert lb["rows"] == [dict(rule="Lef58EolKeepOut", layer="M4", box=[2003, 9000, 2003, 9018], nets=["n1", "n2"], verdict="ARTEFACT", nm_to_lines=lb["rows"][0]["nm_to_lines"], reported=[True, False, False])]
     assert lb["dismissed_markers"][0]["box"] == [2003, 9000, 2003, 9018] and lb["dismissed_markers"][0]["nm_to_lines"][0] == 3
     assert T.main(["--odb", str(odb)]) == 0
     assert not list(tmp_path.glob("**/lb_*.odb"))                                                 # the private copy is removed
     # the moved pass reports it too: real, exit 1
-    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": LB_RPT}, LB_GEO, calls))
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": LB_RPT, "lb_997_997": LB_RPT}, LB_GEO, calls))
     r = T.run(odb)
     assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["dismissed"] == 0
     assert T.main(["--odb", str(odb)]) == 1
@@ -891,7 +912,7 @@ def test_switch_on_exit_2_on_a_hidden_marker_and_3_on_a_failed_pass(tmp_path, mo
     odb.write_bytes(b"test")
     hidden = "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (6.0000, 9.0000) - (6.0100, 9.0180) on Layer M4\n"
     monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
-    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": hidden}, LB_GEO, []))
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": hidden, "lb_997_997": ""}, LB_GEO, []))
     with pytest.raises(T.LoadBoxStop):
         T.run(odb)
     assert T.main(["--odb", str(odb)]) == 2
@@ -922,8 +943,9 @@ def test_switch_on_third_pass_decides_and_an_undecided_marker_stays_real(tmp_pat
     assert [p["origin"] for p in r["load_box"]["passes"]] == [[0, 0], [1995, 1995], [997, 997]]
     assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["load_box"]["undecided_kept_real"] == 0
     assert seen[-2:] == [[], ["lb_997_997.odb"]] and ["lb_1995_1995.odb", "lb_997_997.odb"] not in seen   # each copy is removed before the next
-    # the same spot as a spacing marker on M8: the third pass keeps its lines only 984 nm away, under the 1100 nm the thick layers need
-    case[:] = [rpt.replace("Lef58EolKeepOut", "Metal Spacing").replace("Layer M4", "Layer M8"), [dict(geo[0], rule="Metal Spacing", layer="M8")]]
+    # 50 nm from the line of grid 1: not within 45 nm, so undecided and kept real
+    rpt50 = rpt.replace("2.0030", "2.0500")
+    case[:] = [rpt50, [dict(geo[0], box=[2050, 3990, 2050, 4008])]]
     r = T.run(odb)
     assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1 and len(r["load_box"]["passes"]) == 3
     assert T.main(["--odb", str(odb)]) == 1
@@ -979,15 +1001,6 @@ def test_a_database_that_changes_during_the_run_fails(tmp_path, monkeypatch):
         T.run(odb)
     odb.write_bytes(b"test")
     assert T.main(["--odb", str(odb)]) == 3
-
-
-@pytest.mark.parametrize("layer", ["M8", "M9", "Pad", "V8", "V9"])
-def test_every_thick_layer_needs_1100_nm(layer):
-    g_mid = (500, 570, 500, 570)
-    rule = "Cut Spacing" if layer.startswith("V") else "Metal Spacing"
-    m = lbm(rule, layer, ON_LINE)
-    assert T.load_box_judge([(G1, [m]), (g_mid, [])])[0][(rule, layer, tuple(ON_LINE))][0] == "UNDECIDED"
-    assert T.load_box_judge([(G1, [m]), (G2, [])])[0][(rule, layer, tuple(ON_LINE))][0] == "ARTEFACT"
 
 
 def test_a_line_through_the_box_counts_as_distance_0():
