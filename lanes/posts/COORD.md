@@ -10979,3 +10979,4 @@
 - 2026-12-24 07:49 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 467 GB, load 180.00 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-24 07:50 PST FLEET epyc8 disk 07:50 PST: 93% used, 542 GB free (posted on change only: bucket or >=15 GB step; last 565 GB)
 - 2026-12-24 07:50 PST FLEET epyc14 MemAvailable 102 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-24 07:54 PST FLEET hourly rt/current promotion: 00258f01b78c -> 6a34f653119f (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
