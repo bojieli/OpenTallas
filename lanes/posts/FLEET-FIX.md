@@ -4239,3 +4239,14 @@
   16 min | SIGN-S81 | ..S81-1222/resign/tp/slice_station__t7__cl945bc067 | asked epyc10 | declared 110 -> 40 (sign-off run) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 92 - 48 hea | admits now: intel3,epyc9
   16 min | HEAD-DRC-FIX | ..cratch2/claude/HEAD-DRC-FIX/dsdv_slice_c1x_C__t6 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 139 - 48 he | admits now: intel3
 - 2026-12-24 09:12 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-24 09:15 PST FLEET-FIX HOST TABLE 17:15Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 21 GB | 2 (72 GB, oldest 0.1 h) | 195 GB free | new folders ok |
+  | epyc7 | 1 GB | 2 (64 GB, oldest 0.1 h) | 893 GB free | new folders ok |
+  | epyc8 | 31 GB | 7 (336 GB, oldest 0.1 h) | 481 GB free | new folders ok |
+  | epyc9 | 98 GB | 1 (110 GB, oldest 0.0 h) | 599 GB free | new folders ok |
+  | epyc10 | 107 GB | 6 (320 GB, oldest 0.6 h) | 470 GB free | new folders ok |
+  | epyc13 | 67 GB | 0 | 508 GB free | new folders ok |
+  | epyc14 | 69 GB | 5 (313 GB, oldest 0.2 h) | 412 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 91 GB free < floor 100 GB  |
