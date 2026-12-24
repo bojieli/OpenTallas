@@ -118945,3 +118945,4 @@ intel3: ok
 - 2026-12-24 02:13 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 10:13Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   199 min | SIGN-QC-QFD-OWN | ..cratch2/claude/private/SIGN-QC-QFD-OWN/cbx_mdrc3 | asked epyc9 | declared 64 -> keep (?) | client-blocked allow_empty": "(^|>)ot_rom_4096x266_m8(\\$[0-9]+)?\\$" | admits now: epyc14,epyc8,epyc7,epyc9
   19 min | QC-IDLE-5 | ..scratch2/claude/QC-IDLE-5/coll_core_ring3/kit11b | asked epyc8 | declared 48 -> keep (?) | client-blocked ot-run: RAN on epyc8 (unit oth-ubuntu-1006678-1798104921): exit 2 | admits now: epyc14,epyc8,epyc7,epyc9
+- OPS-LANE 02:14 PST trend: intel3 scratch2 59825 MB.
