@@ -115586,3 +115586,4 @@ intel3: ok
   - 03:30Z epyc7 KW_FAIL runitem_gx311_cl19bb38ef.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
   - 03:30Z epyc7 KW_FAIL runitem_gx311_cl92142dac.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
   - 03:25Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: compassionate_visvesvaraya exit=137 
+- 2026-12-23 19:36 PST HOST-DOWN epyc14 since 12-24 03:34 UTC: Timeout, server 88.216.197.85 not responding.
