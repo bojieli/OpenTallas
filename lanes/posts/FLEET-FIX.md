@@ -4440,3 +4440,10 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 11:31 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 19:31Z (read-only watch; owner lane in column; no restart by me):
+  - 19:24Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1858174-7434 exit=137 oth-ubuntu-1841205-1798140113
+  - 19:19Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-1b4b2d5b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 19:25Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3877755-1853 exit=137 oth-ubuntu-3877466-1798137272
+  - 19:27Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_trial_t5Y/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 19:23Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-4134793 exit=137 oth-ubuntu-4134408-1798118618
+  - 19:19Z intel3 marker FAIL_route S81-WIDE-A4/arm_leperfs/gen/dsdv_slice_lepe_mu_C__t1 lane=S81-* | FAIL_route make exit 137: no make error line: tail PARTITION_IR_PATCH installed|SDC_LINT PASS /work errors 0 l
