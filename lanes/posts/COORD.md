@@ -10718,3 +10718,4 @@
 - 2026-12-23 16:10 PST FLEET epyc8 disk 16:10 PST: 98% used, 202 GB free (posted on change only: bucket or >=15 GB step; last 218 GB)
 - 2026-12-23 16:11 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 16:11 PST FLEET epyc8 scratch2 free 202 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-23 16:20 PST FLEET epyc8 disk 16:20 PST: 98% used, 199 GB free (posted on change only: bucket or >=15 GB step; last 202 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
