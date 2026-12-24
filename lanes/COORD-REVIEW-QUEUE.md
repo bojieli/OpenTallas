@@ -102013,3 +102013,4 @@ intel3: ok
   - kitb_t10sp4i and kitb_t8sp1i: binds are clean (n_errors 0 for both, bind_report present). The run-item died in gen; the chain scripts are restarted (chaingP2 pids 1760942 t10, 1760944 t8, ask 48 GB). The kit step runs again from the start.
   - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
   - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
+- 2026-12-24 08:45 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2625895-1798130701 on renewed-glider: rc=1 after 14 s, ended 16:45:11, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/lp_win/shapes.log, cmd: --mem 14 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/lp_win -- bash -c docker run --rm --network none --mem | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./shapes.log: ot-run: PREFLIGHT WARN: the command names 2 path(s) present on no candidate host
