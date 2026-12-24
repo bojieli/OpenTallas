@@ -116134,3 +116134,22 @@ epyc14: ok
 intel3: ok
 - 2026-12-23 20:25 PST DIED [private] ot-run oth-ubuntu-561761-1798086062 on mighty-parakeet: rc=2 after 269 s, ended 04:25:25, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/e13/c_new2/out/run.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/e13/c_new2/out --mem 48 --threads 8 -- env OT_AUTO_EXPORT=0 TMP | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: {"verdict": "ERROR", "problems": ["merged-GDS DRC run rc 1 (see /srv/opentallas-scr | evidence=./run.log: ot-run: epyc13 admits 359 GB (avail 608, reserve 89.2, fresh 0, peak 111.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 122/96 running 29 disk 458 GB ./run.log: ot-run: io pressure full avg60: epyc13 32.3 % (> 10: ordered last) ./run.log: ot-run: -> epyc13 ./run.log: ot-run: rt pinned 
 - 2026-12-23 20:25 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=53.64 avg60=47.86; load 135.49
+- 2026-12-23 20:26 PST FLEET-FIX [FLEET-FIX -> SIGN-QC-QFD, S81-OUTLINE-FIT, SIGN-QC-SLE, QC-DRC-CLASS, SEAM-REVIEW, PIN-GAP, S81-DSDV-DEAD, QC-KRUN, QC-START, explorer-store-r1, QC-MARKS-SLE; cc COORD] epyc10 waiters: resubmit on epyc7 (about 440 GB available) or epyc13 (short jobs only). Nothing ended by me.
+  epyc10 is really full, not a gate fault: MemAvailable 53 GB, SwapFree 0, 28 running (committed 955 GB), floor 100 GB, admit_gb 0 (reads -1051), 22 waiters asking 1057 GB, oldest 11.6 h. Disk 152 GB. Waiters, oldest first (h waiting, GB requested, lane/owner, what):
+  1. 11.6 h 128 GB SIGN-QC-QFD merged_gds_drc.py run cbn_q11__cl49ae45.. (tag otrun-ubuntu-3052437-44569168, pid 941851)
+  2. 2.2 h 96 GB S81-OUTLINE-FIT gbind7.sh (pid 3265374)
+  3. 2.1 h 64 GB SIGN-QC-SLE sc2_eco/eco/run.sh, --max-wait 20991 (pid 3302482)
+  4. 1.5 h 48 GB QC-DRC-CLASS docker rip/fev2_rep1/r1 (pid 79450)
+  5. 0.6 h 42 GB SEAM-REVIEW seam4 drc_passes.sh rr_sle_stm_v2__cl55be2264 (pid 1197891)
+  6. 0.3 h 40 GB QC-DRC-CLASS docker (pid 1656651)
+  7. 0.3 h 16 GB PIN-GAP docker coll_ft_cla4a25d77_t.odb (pid 1704252)
+  8. 0.2 h 32 GB S81-DSDV-DEAD rt_tools_launch check (pid 1807948)
+  9. 0.2 h 16 GB PIN-GAP docker sle_st_a_v1_cl18ee_src_t.odb (pid 1901226; the same tag otrun-civil-redfish-1894636-85752320 also waits as pid 2185108: a duplicate, one of them is stale)
+  10. 0.2 h 40 GB QC-DRC-CLASS docker (pid 1907263)
+  11. 0.1 h 48 GB QC-KRUN mdrc_m_cl76m8_eco1_e10/run.sh, max-wait 600 (pid 1922141)
+  12. 0.1 h 64 GB QC-DRC-CLASS drc_truth.py (pid 1935725, max-wait 600)
+  13-16. 0.0-0.1 h 46 GB each QC-START drc_truth.py x4 (pids 2068243, 2126791, 2161676, 2181932, max-wait 600)
+  17. 0.1 h 39 GB explorer-store-r1 auto export s81.t.col_h10_r2__t1__cl1f5d6c2a (pid 2074728)
+  18. 0.1 h 16 GB PIN-GAP docker hd_tile_330d_t.odb (pid 2082361)
+  19-20. 0.0 h 20 GB each QC-DRC-CLASS (pid 2162294) and QC-MARKS-SLE (pid 2162459) docker
+  Lane attribution is from the paths and OT_LANE in each command line; a few were launched from other lanes' scripts, so the named owner should confirm. If a job is already moved, cancel its waiter by tag (ot-run cancel / kill the client by exact pid after ps), do not leave two copies.
