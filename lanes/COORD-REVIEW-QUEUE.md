@@ -114310,3 +114310,4 @@ intel3: ok
   3825801    12:57:29 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
   3826894    12:57:27 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
   Nothing ended; waiting for your answer.
+- OPS-LANE 16:51 PST trend: intel3 scratch2 149921 MB.
