@@ -1123,3 +1123,57 @@ def test_restack_inside_uses_the_slack_and_keeps_the_outline_or_fails():
     P2["partition_types"]["T"]["outline_um"] = [420.0, 600.0]                  # not enough (z must move to x 330..410, + margin 34.56)
     r2 = S.restack_columns(P2, "T", 0.0, inside=True)
     assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 420.0
+
+
+def test_restack_widening_the_outline_shifts_a_mirrored_partition_origin_in_main(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["buses"] = []
+    P["partition_types"]["U"] = {"outline_um": [150.0, 600.0]}
+    P["partitions"] = [{"name": "p0", "orient": "MY", "origin_um": [1000.0, 0.0], "type": "T"},
+                       {"name": "w", "orient": "R0", "origin_um": [850.0, 0.0], "type": "U"}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    rep, row = json.load(open(tmp_path / "r.json")), json.load(open(out))
+    add = rep["info"]["restack"]["added_x_um"]
+    assert add > 0 and row["partition_types"]["T"]["outline_um"][0] == 500.0 + add
+    assert rep["origins_shifted"] == [["p0", [1000.0, 0.0], [1000.0 - add, 0.0]]]
+    assert any(o["part"] == "p0" and o["other"] == "w" for o in rep["grown_box_overlaps"])
+
+
+def test_restack_of_an_east_most_overfull_column_widens_the_outline_by_its_own_extent():
+    ms = [_m("g.w[%d].m%d" % (k // 3, k), 400.0, 40.0 + k * 108.64, 80.0, 100.0) for k in range(6)]
+    P = _plan(ms, W=500.0, H=500.0)
+    r = S.restack_columns(P, "T", 400.0)
+    right = max(S.rect(m)[2] for m in S.macros_of(P["partition_types"]["T"]))
+    assert r["errors"] == [] and r["added_x_um"] > 0
+    assert P["partition_types"]["T"]["outline_um"][0] >= right + 34.56 - 1e-6
+    P2 = _plan([dict(m) for m in ms], W=500.0, H=500.0)
+    assert S.restack_columns(P2, "T", 1.0)["errors"]
+
+
+def test_main_exits_3_with_no_file_when_the_restack_fails(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_column_plan(h=80.0, H=600.0)))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--restack-max-x", "1.0", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists()
+
+
+def test_main_moves_a_clock_tap_with_the_restacked_macro_it_feeds(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    t = P["partition_types"]["T"]
+    t["buses"] = []
+    last = max((m for m in t["hard_cores"] if m["inst"].startswith("g.")), key=lambda m: m["origin_um"][1])        # the top macro is restacked
+    cx, cy = last["origin_um"][0] + 80.0 + 12.96, last["origin_um"][1] + 50.0          # in the channel beside it
+    t["clock"] = {"taps": [{"name": "tp", "xy": [cx, cy]}], "sink_sites_um": []}
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    row = json.load(open(out))["partition_types"]["T"]
+    m2 = {m["inst"]: m for m in S.macros_of(row)}[last["inst"]]
+    tap = row["clock"]["taps"][0]["xy"]
+    assert m2["origin_um"] != last["origin_um"] and (abs(tap[0] - cx) > 1.0 or abs(tap[1] - cy) > 1.0)
+    assert abs(tap[0] - (m2["origin_um"][0] + 80.0)) < 80.0 and abs(tap[1] - (m2["origin_um"][1] + 50.0)) < 120.0            # still beside its macro

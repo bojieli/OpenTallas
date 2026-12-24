@@ -586,9 +586,11 @@ def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
             out["errors"].append("restack inside the %.2f um outline needs %.2f um more width" % (W, add))
             return out
         x_shift = 0.0
-    elif x_shift > max_add_x + EPS:
-        out["errors"].append("restack needs %.2f um of width, only %.2f allowed" % (x_shift, max_add_x))
-        return out
+    else:
+        x_shift = max(x_shift, right + margin - W, 0.0)       # the shifted columns AND the new columns' own extent
+        if x_shift > max_add_x + EPS:
+            out["errors"].append("restack needs %.2f um of width, only %.2f allowed" % (x_shift, max_add_x))
+            return out
     for i, (x, y) in new_pos.items():
         ms[i]["origin_um"] = [round(x, 4), round(y, 4)]
     out["added_x_um"] = round(x_shift, 4)
@@ -1538,8 +1540,9 @@ def main(argv=None):
             if b["name"] in pw:
                 b["window_um"] = list(pw[b["name"]])
     origins_before = {p["name"]: list(p["origin_um"]) for p in P.get("partitions", [])}
-    rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (a.grow_x, a.grow_y))
-    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"], origins_before) if (a.grow_x or a.grow_y) else []
+    grown_x, grown_y = a.grow_x + (info.get("restack") or {}).get("added_x_um", 0.0), a.grow_y        # the restack widens the outline too
+    rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (grown_x, grown_y))
+    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"], origins_before) if (grown_x or grown_y) else []
     for ov in rep["grown_box_overlaps"][:20]:
         print("grown box overlap: %(part)s x %(other)s: %(dx_um)s x %(dy_um)s um" % ov, file=sys.stderr)
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
