@@ -22,7 +22,6 @@ FLEET-WATCH-1015
 HEAD-BLOCK
 HEAD-DRC-FIX
 HEAD-REBUILD
-HOST-WATCH
 HOURLY-WRITEUP
 KV
 KV-DISPATCH
@@ -93,10 +92,10 @@ TOOLFIX
 TOOLFIX-1143
 TOOLFIX-rcx
 TOOLFIX-reach
-W5SIDE
 hub-coord
 kw43-wave-1109n
 lm_masters
+mq-gate
 private
 rt-data
 svc_lo_helper_rows
