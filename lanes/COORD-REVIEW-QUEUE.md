@@ -117542,3 +117542,4 @@ intel3: ok
   epyc14 | 221 / 1007 | 250 | 144.32 / 96 | ? / ? | -
   intel3 | 491 / 1007 | 137 | 113.98 / 112 | ? / ? | -
   intel2 | 458 / 1007 | 119 | 76.90 / 112 | ? / ? | -
+- 2026-12-23 23:04 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-4087533-1798094630 on mighty-parakeet: rc=1 after 1216 s, ended 07:04:02, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r05/run_plan/submit.out, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r05/run_plan --mem 80 --threads 8 --max-wait 21600 -- env OT_AUTO_EXPOR | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc13 21.6 % (> 10: ordered last)
