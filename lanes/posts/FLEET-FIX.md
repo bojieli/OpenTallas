@@ -3965,3 +3965,4 @@
   - 14:16Z intel2 runitem runitem-hd_lep0N-bbc0e3d0  lane=? | (no error line in journal)
   - 14:24Z intel2 runitem runitem-hd_lep0N-b67e4670  lane=? | (no error line in journal)
   - 14:20Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r1__t1__clf32cde8d__pvd9381c1d-824197 exit=137 oth-ubuntu-823542-1798121811
+- 2026-12-24 06:35 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:35Z: MemAvailable 239 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
