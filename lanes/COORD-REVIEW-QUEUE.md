@@ -119036,3 +119036,4 @@ epyc10: ok
 epyc13: ok
 epyc14: kvpv-v1n-place-epyc14.service
 intel3: ot-disk-autoprune.service
+- 2026-12-24 02:26 PST DIED [S81-COL-STAGE2] ot-run oth-ubuntu-3338669-1798103441 on mighty-parakeet: rc=3 after 4531 s, ended 10:26:08 env=wave+0, log /srv/opentallas-scratch2/claude/S81-COL-STAGE2/rr/col_h9_r1__t1__cl49d7a23e__pv8ea75ee5/s2close_r1/ot-run13.log, cmd: --mem 64 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-COL-STAGE2/rr/col_h9_r1__t1__cl49d7a23e__pv8ea75ee5/s2close_r | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ot-run13.log: S2CLOSE 3 FAILED: pads: step failed: incremental route failed (ins/route.log)  | evidence=./ot-run13.log: ot-run: -> epyc13 (will queue: admits 35 GB < 64 GB) ./ot-run13.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/8d58efc32449 (current; TOOLSTALE reference for the whole run) ./ot-run13.log: ot-heavy: waiting for memory on mighty-parakeet:
