@@ -116774,3 +116774,4 @@ intel3: ok
   | epyc13 | 223 GB | 0 | 381 GB free | new folders ok |
   | epyc14 | 192 GB | 0 | 157 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 85 GB free < floor 100 GB  |
+- 2026-12-23 21:29 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 24.420601920 s (samples 5.992505994,24.420601920,28.351978126, io PSI avg10/avg60 3.96 2.35) at 05:28Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
