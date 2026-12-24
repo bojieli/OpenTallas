@@ -34,3 +34,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 2026-12-20: no samples
 2026-12-21: no samples
 2026-12-22: no samples
+2026-12-23: no samples
