@@ -100773,3 +100773,10 @@ intel3: ok
 - 2026-12-24 05:50 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 13:50Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   18 min | DRC-TRUTH-POOL | ..tch2/claude/DRC-TRUTH-POOL/coll_ftc-0ef759332d7a | asked epyc10 | declared 48 -> 38 (drc_truth) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 115 - 48 he | admits now: epyc14,epyc8,intel3,epyc7
   15 min | M11-SVC-HI | ..SVC-HI/e7/m11kit/trial_rst1_spread_r24b_gen3/gen | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 103 - 48 he | admits now: epyc14,epyc8,intel3
+- 2026-12-24 05:50 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 13:50Z (read-only watch; owner lane in column; no restart by me):
+  - 13:44Z epyc8 runitem runitem-dsdv_slice_c1x_C__t5-608271b9  lane=S81-* | (no error line in journal)
+  - 13:44Z epyc8 KW_FAIL runitem.log S81-WIDE-A4/kit_t5r2/specs lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t5 has no placement_guides; no spec 
+  - 13:45Z epyc8 KW_FAIL chain_t5r2.log S81-WIDE-A4 lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t5 has no placement_guides; no spec 
+  - 13:43Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t5-3955669 exit=137 oth-ubuntu-3955015-1798049634
+  - 13:40Z intel2 runitem runitem-hd_lep0N-d814d5eb  lane=? | (no error line in journal)
+  - 13:26Z intel2 marker FAIL_PREFLOOR QC-PIPE-RTL/ptE/glue lane=QC-PIPE-RTL | FAIL_PREFLOOR ENV-PROVENANCE FAIL: config.mk OT_* exports changed after run-item recorded them (hand edit?): O
