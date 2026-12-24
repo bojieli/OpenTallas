@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -42,6 +43,7 @@ sys.path.insert(0, str(HERE))
 for _p in (HERE.parent / "explorer" / "tools", HERE.parent / "fleet"):
     sys.path.insert(0, str(_p))
 import record_meta  # noqa: E402  (stdlib only; the explorer reads the same extractor)
+import archive_pending  # noqa: E402  (COORD 12-24: host-held archive marker; tools/fleet)
 import hub_coord  # noqa: E402  (PUBLISH-PATH-TRUTH 12-16: one absolute hub path for ledgers and outputs)
 
 SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "NOT-ROUTED"
@@ -1169,6 +1171,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
                 ledger[u["record"]] = u
     except (OSError, ValueError):
         pass
+    markers = archive_pending.read_rows(Path(coord) / "lanes" / "ARCHIVE-PENDING.tsv")
     for p in sorted((Path(coord) / "signed-store" / "records").glob("*/*.json.gz")):
         rid = p.name[:-8]
         if rid in seen:
@@ -1185,11 +1188,18 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         die = u.get("die") or "?"
         row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
         pending = u.get("state") == "meta" and HEX64.match(u.get("odb_sha") or "")
+        marker, marker_warn = None, None
+        if not pending and u.get("odb_sha"):     # COORD 12-24: host-held marker lanes/ARCHIVE-PENDING.tsv (two hosts, read back < 72 h)
+            marker, marker_warn = archive_pending.for_record(markers, rid, u["odb_sha"], time.time())
         if pending:                               # ledger: the AGIdock copy and metadata are done, rtx-pro has not verified: counts, labelled
             row.update(status="ARCHIVE-PENDING", db="agidock:%s" % u["odb_sha"])
+        elif marker:
+            row.update(status="ARCHIVE-PENDING", db="hosts:%s" % marker)
         c = classify_record(sig, row, scans=scans, pwr=pwr, record_db=recdb)
         if pending and c.get("routed"):
             c["archive_pending"] = "ARCHIVE-PENDING: AGIdock copy done, rtx-pro verification outstanding (AUTO-EXPORT)"
+        elif marker and c.get("routed"):
+            c["archive_pending"] = "%s: archive pending, AGIdock has no space%s" % (marker, " (WARNING: marker %s, read back again)" % marker_warn if marker_warn else "")
         drop_known_short(c, held, scans)
         nest(c)
         c["plan"] = "any"

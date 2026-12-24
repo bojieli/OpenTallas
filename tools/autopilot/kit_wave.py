@@ -217,7 +217,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 # or FAIL_PREBUILD before route.  Class default ON; a die opts out with "relay_bay_re": "".
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
-            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 48, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
+            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 64, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
             "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
@@ -1437,6 +1437,10 @@ def opt(cfg, die, key):
     return cfg.get(key, DEFAULTS.get(key))
 
 
+PLACE_MEM_DIE_DEFAULT = {"s81": 110}
+PLACE_MEM_ITEM_DEFAULT = {"*dsdv*": 110, "*svc*": 110, "*lepe*": 110, "*leaf*": 110}
+
+
 def place_mem_gb(cfg, die, item):
     """PLACE memory (GB) of one item: the first fnmatch pattern of place_mem_gb_by_item (die > global, in insertion
     order) that matches the item, else the die's place_mem_gb.  QC-TYPES-6 11-08: the hc tap-pair kits need >= 96 GB
@@ -1445,6 +1449,15 @@ def place_mem_gb(cfg, die, item):
     for pat, gb in (opt(cfg, die, "place_mem_gb_by_item") or {}).items():
         if fnmatch.fnmatchcase(str(item), pat):
             return int(gb * x)
+    # FLEET-FIX 12-24: the built-in default was 48 GB; measured PLACE peaks are mostly <= 32 GB but QC / HEAD / KV units reach 50-60 GB and
+    # S81 leaf / dsdv / svc / lepe units 110 GB (COORD 12-24).  A die option or place_mem_gb_by_item still wins; a measured peak of the same
+    # unit or its closest sibling x 1.4 (at least 24 GB) is the better value and belongs in place_mem_gb_by_item.
+    if "place_mem_gb" not in ((cfg.get("dies") or {}).get(die) or {}) and "place_mem_gb" not in cfg:
+        for pat, gb in PLACE_MEM_ITEM_DEFAULT.items():
+            if fnmatch.fnmatchcase(str(item), pat):
+                return int(gb * x)
+        if die in PLACE_MEM_DIE_DEFAULT:
+            return int(PLACE_MEM_DIE_DEFAULT[die] * x)
     return int(opt(cfg, die, "place_mem_gb") * x)
 
 
@@ -1456,9 +1469,9 @@ def pick_charge_gb(cfg, die, item):
     base = max(place_mem_gb(cfg, die, item),
                int(opt(cfg, die, "gen_mem_gb")) + int(opt(cfg, die, "bind_mem_gb")) + int(opt(cfg, die, "lint_mem_gb")))
     try:
-        f = float(opt(cfg, die, "pick_charge_factor") or 1.5)
+        f = float(opt(cfg, die, "pick_charge_factor") or 1.25)
     except (TypeError, ValueError):
-        f = 1.5
+        f = 1.25
     return int(round(base * max(f, 1.0)))
 
 
@@ -5362,6 +5375,48 @@ def advisory_line(adv):
     if "unread" in adv:
         return "receipt unread: " + adv["unread"][:120]
     return "; ".join(f"{k} {v['n']} ({(v['errors'] or [''])[0][:140]})" for k, v in adv.items())[:600]
+
+
+def fail_message(stage, recorded, out_dir=None, raw=None, head=240, err=600, tail_lines=3, tail=700):
+    """KW-FAIL-TAIL 12-24: the KW_FAIL line kept the FIRST 600 chars of the stage output, so a long benign warning hid the
+    real error (kit_rtl of slw_hc2 cl16607c7a: 'PLAN-PACKAGE WARNING ... not self-contained' filled all 600 chars; the
+    'ERROR kit-rtl ... carry different parameters' line came after it; three restarts).  The line now carries the head, the
+    first error line, the last lines and, when out_dir is given, the path of a file holding the COMPLETE child output
+    (admission chatter included) as OUT/<stage>.fail.txt."""
+    text = recorded or ""
+    flat = " ".join(text.split())
+    path = ""
+    if out_dir is not None:
+        try:
+            p = Path(out_dir) / f"{stage}.fail.txt"
+            p.write_text(raw if raw is not None else text)
+            path = f" [full output: {p}]"
+        except OSError as e:
+            path = f" [full output not written: {e}]"
+    if len(flat) <= head + err + tail:
+        return f"KW_FAIL {stage}: {flat}{path}"
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    first_err = next((" ".join(ln.split()) for ln in lines if ERROR_LINE.search(ln) or EXC_LINE.search(ln)), "")
+    if not first_err:                                   # an inline 'ERROR ...' after a long line: cut from the marker on
+        m = re.search(r"\b(?:[A-Za-z_][\w.]*(?:Error|Exception)\b|ERROR\b)[^\n]*", text)
+        first_err = " ".join(m.group(0).split()) if m else ""
+    else:
+        m = re.search(r"\bERROR\b", first_err)        # a long line holding the error late: start at the marker
+        if m and m.start() > err // 2:
+            first_err = first_err[m.start():]
+    last = " | ".join(" ".join(ln.split()) for ln in lines[-tail_lines:])[-tail:]
+    parts = [flat[:head], f"... [first error] {first_err[:err]}" if first_err else "", f"... [last lines] {last}"]
+    return f"KW_FAIL {stage}: " + " ".join(p for p in parts if p) + path
+
+
+def record_fail(stage, txt, evidence, out, res):
+    """the body of run_item's fail(): print the KW_FAIL line (fail_message: first error + tail + path of the full-output file),
+    fill res and write OUT/result.json -> 1"""
+    recorded = strip_admission(txt)
+    print(fail_message(stage, recorded, out, txt), flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
+    res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence)
+    (out / "result.json").write_text(json.dumps(res, indent=1))
+    return 1
 
 
 def error_lines(text, n=16):
@@ -12284,7 +12339,7 @@ def private_spec_cmd(a):
             _p = subprocess.run([OT_RUN, "--status"], capture_output=True, text=True, timeout=180)
             _stt = parse_otrun_status(_p.stdout if _p.returncode == 0 else "")
             _dr2 = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, _stt, hub)
-            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2)
+            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2, mem_gb=place_mem_gb(cfg, a.die, a.item))
             if _h:
                 a.host = _h
                 print(f"private-spec: no --host: home host {_h} (most headroom: {_why}); pass --host or --wave-host to choose", file=sys.stderr)
@@ -14157,11 +14212,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         return argv
 
     def fail(stage, txt, evidence=""):
-        recorded = strip_admission(txt)
-        print(f"KW_FAIL {stage}: " + " ".join((recorded or "").split())[:600], flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
-        res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence or f"{G}:{W}")
-        (out / "result.json").write_text(json.dumps(res, indent=1))
-        return 1
+        return record_fail(stage, txt, evidence or f"{G}:{W}", out, res)
 
     def stack13_guard(K, plan, runner, core=False):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).

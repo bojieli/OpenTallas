@@ -1200,6 +1200,16 @@ def checked_grt_layer(inp, odb, why=None):
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 NR_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+# NOTREAL-TARBALL 12-24: inline copy of export_gate.NOTREAL_SOURCE_SUFFIXES / notreal_member_is_source / notreal_reduce (this script runs standalone on the hosts);
+# test_auto_export_notreal_1222.py pins this copy to export_gate.  NOTREAL-SOURCE-SCAN 12-24: a tarball member that is tool source is scanned too, but
+# there the bare prefix OT_NOTREAL_ alone is ignored (the kit's own signoff.py holds the regex text OT_NOTREAL_[A-Za-z0-9_]*); a real name refuses.
+NR_SRC = (".py", ".pyc", ".sh", ".bash", ".tcl", ".md", ".rst", ".txt", ".html", ".htm", ".mk")
+def nr_is_source(name):
+    base = str(name).rsplit("/", 1)[-1]
+    return base.endswith(NR_SRC) or base in ("Makefile", "makefile")
+def nr_reduce(found):
+    found = set(found)
+    return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
 def comp_magic(h):
     # gzip / zstd / xz / zip, and bzip2 only with its full block header (a plain file starting with BZh is not bzip2)
     return (h[:3] == b"\x1f\x8b\x08" or h[:4] == b"\x28\xb5\x2f\xfd" or h[:6] == b"\xfd7zXZ\x00" or h[:4] == b"PK\x03\x04"
@@ -1208,7 +1218,7 @@ def sha(p, cache):
     # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value).
     # COORD 12-23: a .tar.gz / .tgz (stage2_kit.tar.gz travels with every kit export) is read as a STREAM: member names and the bytes of every member are scanned;
     # an unreadable tarball is the pseudo-name UNSCANNED:tar-unreadable; any other compressed file is UNSCANNED:compressed (the drain refuses it only as the database)
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR2"
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR4"
     if k not in cache or kn not in cache:
         h = hashlib.sha256(); found = set(); tail = b""; first = b""
         with open(p, "rb") as f:
@@ -1222,16 +1232,16 @@ def sha(p, cache):
                     for m in tf:
                         found.update(x.group(0).decode() for x in NR_RX.finditer(m.name.encode()))
                         ef = tf.extractfile(m) if m.isfile() else None
-                        t2 = b""
+                        t2 = b""; src = nr_is_source(m.name)
                         while ef is not None:
                             b = ef.read(1 << 22)
                             if not b: break
-                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w)); t2 = w[-160:]
+                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w) if not (src and x.group(0) == b"OT_NOTREAL_")); t2 = w[-160:]
             except Exception:
                 found.add("UNSCANNED:tar-unreadable")
         elif comp_magic(first):
             found.add("UNSCANNED:compressed")
-        cache[k] = h.hexdigest(); cache[kn] = sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+        cache[k] = h.hexdigest(); cache[kn] = nr_reduce(found)
     return cache[k], st.st_size, cache[kn]
 if mode == "spool" and CODEX_LIFT_HUB:
     write_host_lift(CODEX_LIFT)      # EXPORT-NOW 12-15: the hook on this host sees the hub's Codex lift (refreshed with every spool read)

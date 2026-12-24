@@ -48,6 +48,8 @@ Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts)
   Whole binding: 957 MB without a checkpoint about 48 min, 1.99 GB about 60 min -- both beyond the 30 min default budget.
 
 CLI:  route_bind.py check --odb WRITTEN.odb --image IMG     obstruction-free router check-only of a written database
+      route_bind.py measure --odb DB --drc-rpt RPT --receipt route_binding.json --image IMG   MEASURE-1223: measurement + verdict of every exemption-eligible
+                                                         marker on an EXISTING database (one geometry digest; no router, no receipt)
       route_bind.py receipt --odb ROUTED.odb --drc-rpt RPT --log ROUTE.log --tool NAME     a tool that RE-ROUTED a database
       route_bind.py status --base RESULTS_BASE [--kit KIT]                                 which checkpoint is anchored"""
 import argparse
@@ -514,6 +516,9 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
                      exempt_nets=sorted({n for m in free for k, n in G.parse_marker(m)["srcs"] if k == "net"}),
                      exempt_first=sorted(free)[:20], measured=exempt_info["measured"], special_nets=exempt_info["special_nets"],
                      exempt_rule=exempt_rule_of(free))
+        if exempt_info.get("left_measured"):
+            extra["unexempt_measured"] = exempt_info["left_measured"]      # MEASURE-1223: why each marker that stays is not exempt (a receipt with no
+                                                                           # exempt marker keeps its old shape; route_bind.py measure covers that case)
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=total - len(free), antenna=antenna, tool=tool,
                                         how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=total,
@@ -846,6 +851,45 @@ def exempt(marker, info, special, any_layer=False):
     return len(m["srcs"]) == 2 and gap is not None and gap > 0 and info.get("spacing") is not None and gap >= info["spacing"]
 
 
+def exempt_verdict(marker, info, special, any_layer=False):
+    """MEASURE-1223 (COORD, cbf_q01 / sle_fw_v3 / cl1cbb7497 / slw_hc3 / dc737267): the same decision as exempt(), with its reason.
+    -> (verdict, why): "EXEMPT" | "VIOLATION" (measured: a requirement the geometry triggers is not met) | "UNMEASURED" (no measurement, or one
+    that cannot be read: the marker stays non-exempt; nothing is excused by default).  Lengths in nm."""
+    if exempt(marker, info, special, any_layer):
+        return "EXEMPT", ""
+    m = G.parse_marker(marker)
+    if not m or m["type"] != "Metal Spacing":
+        return "VIOLATION", "not a Metal Spacing marker: never set aside"
+    if m["layer"] not in ("M1", "M2") and not (any_layer and re.fullmatch(r"M[3-9]|M1[0-3]", m["layer"] or "")):
+        return "VIOLATION", "layer %s is not one the exemption covers" % m["layer"]
+    if not any(k == "net" and n in special for k, n in m["srcs"]):
+        return "VIOLATION", "no source net is a clock or non-default-rule net"
+    if info is None:
+        return "UNMEASURED", "no measurement of this marker (it could not be read in the database)"
+    if info.get("unread") is True:
+        return "UNMEASURED", "an instance cell has shapes the reader does not resolve"
+    if len(m["srcs"]) == 1:
+        if info.get("notch_clear") is None:
+            return "UNMEASURED", "one source: the net's own metal at the box was not checked for a gap narrower than the default spacing"
+        return "VIOLATION", "one source: the net's own metal has a gap narrower than the default spacing at the box"
+    if len(m["srcs"]) != 2:
+        return "VIOLATION", "%d sources: only a one- or two-source marker is set aside" % len(m["srcs"])
+    gap, need, sp = info.get("gap"), info.get("pair_need"), info.get("spacing")
+    if type(gap) not in (int, float) or gap <= 0:
+        return "UNMEASURED", "no usable gap: a source has no shape in the window, or the shapes touch (gap %r)" % (gap,)
+    if type(sp) in (int, float) and gap < sp:
+        return "VIOLATION", "measured gap %s nm < the layer's default spacing %s nm (the required value is the default rule of the layer; the clock NDR's own larger spacing is what the router reports, not what the exemption asks)" % (gap, sp)
+    if any(k == "inst" for k, _ in m["srcs"]) and not info.get("inst_on_net") and not (
+            isinstance(info.get("shapes"), list) and info["shapes"] and all(type(n) is int and n > 0 for n in info["shapes"])):
+        return "UNMEASURED", "the measurement lacks the shape counts of both sources (shapes %r): not every shape of the instance was measured" % (info.get("shapes"),)
+    if info.get("pairs_ok") is None or type(need) not in (int, float):
+        return "UNMEASURED", "a pair of shapes cannot be read (touching, or the layer's rules are not read exactly)"
+    if info.get("pairs_ok") is False or gap < need:
+        return "VIOLATION", "measured gap %s nm < %s nm required by the %s of the pair's geometry (layer default %s nm)" % (
+            gap, need, info.get("need_rule") or "corner / end-to-end / keepout rules", sp)
+    return "VIOLATION", "the measurement does not meet the exemption (gap %s nm, pair need %s nm)" % (gap, need)
+
+
 def iter0(s, odb, odb_sha):
     """one detailed_route -droute_end_iter 0 on the final database, up to its highest routed layer
     -> dict(markers, exempt ..., antenna, digest, image, top_layer)"""
@@ -983,6 +1027,18 @@ def box_size_of(log):
     return None if not got else int(got.pop()) if len(got) == 1 else "conflict"
 
 
+LEFT_CAP = 200
+
+
+def left_table(left, gaps, special):
+    """the measurement of every marker the exemption left, with its verdict and reason (first LEFT_CAP; sorted)"""
+    out = []
+    for m in sorted(set(left))[:LEFT_CAP]:
+        v, why = exempt_verdict(m, gaps.get(m), special, any_layer=True)
+        out.append(dict(marker=m, verdict=v, why=why, **(gaps.get(m) or {})))
+    return out
+
+
 def check_exemption(s, odb, rpt, work):
     """TOOLING-F 12-19: exempt() as iter0() and the bind re-check apply it, on the check-only report of `odb` -> dict(total, free, left,
     measured).  Nothing is exempt unless the database's own attributes (ndr.txt the check wrote) AND a measured gap say so: no ndr.txt,
@@ -1001,7 +1057,7 @@ def check_exemption(s, odb, rpt, work):
     left = [m for m in found if not exempt(m, gaps.get(m), special, any_layer=True)]
     named = {n for m in found for k, n in (G.parse_marker(m) or {"srcs": []})["srcs"] if k == "net" and n in special}
     return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(set(free))],
-                special_nets=sorted(named))
+                special_nets=sorted(named), left_measured=left_table(left, gaps, special))
 
 
 def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
@@ -1458,9 +1514,64 @@ def run_check(a):
     return 0
 
 
+def measure_markers(odb, rpt, special, image, docker="sudo docker", runner=run_logged, work=None, mem=None):
+    """MEASURE-1223 (COORD): the measurement + verdict of every marker of a router report that the exemption could set aside, on an EXISTING
+    database (one geometry digest, minutes; the 2-hour detailed route is NOT repeated).  Changes nothing, writes no receipt.
+    -> dict(odb_sha256, total, eligible, rows=[dict(marker, verdict, why, gap, spacing, pair_need, pairs_ok, shapes, inst_on_net)])"""
+    odb = Path(odb).resolve()
+    sha = sha256(odb)
+    work = Path(work or (odb.parent / ("route_binding.%s.measure" % sha[:16])))
+    work.mkdir(parents=True, exist_ok=True)
+    found = list(PED.drc_markers(Path(rpt).read_text(errors="replace")).elements())
+    special = {G.plain(x) for x in special}
+    ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=1, rule_min=0), special, any_layer=True)})
+    gaps = {}
+    if ask:
+        s = Session(work, image, docker, runner, mem or mem_cap_gb())
+        gaps = s.digest(odb, odb, sha, tag="check_gaps", metal=True, markers=ask).get("gaps") or {}
+    rows = []
+    for m in ask:
+        v, why = exempt_verdict(m, gaps.get(m), special, any_layer=True)
+        rows.append(dict(marker=m, verdict=v, why=why, **(gaps.get(m) or {})))
+    return dict(odb_sha256=sha, total=len(found), eligible=len(ask), rows=rows)
+
+
+def run_measure(a):
+    special = [x for x in (a.special_nets or "").split(",") if x]
+    if a.receipt:
+        want = sha256(Path(a.odb))
+        ents = [e for e in (json.loads(Path(a.receipt).read_text()).get("entries") or []) if e.get("odb_sha256") == want and e.get("kind") == "router"]
+        if not ents:
+            print("ROUTE_BIND MEASURE REFUSED: no router entry of this database in %s" % a.receipt)
+            return 3
+        special += list(ents[-1].get("special_nets") or [])
+    if not special:
+        print("ROUTE_BIND MEASURE REFUSED: no clock / non-default-rule net named (--special-nets A,B or --receipt)")
+        return 3
+    res = measure_markers(a.odb, a.drc_rpt, special, a.image, a.docker, work=a.work)
+    for r in res["rows"]:
+        if r["verdict"] != "EXEMPT" or a.all:
+            print("%s\t%s\tgap %s\tneed %s\tdefault %s\t%s" % (r["verdict"], r["marker"], r.get("gap"), r.get("pair_need"), r.get("spacing"), r["why"]))
+    n = sum(r["verdict"] != "EXEMPT" for r in res["rows"])
+    print("ROUTE_BIND MEASURE sha %s markers %d eligible %d not-exempt %d" % (res["odb_sha256"][:12], res["total"], res["eligible"], n))
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    me = sub.add_parser("measure", help="measure + verdict of every exemption-eligible marker of a router report on an existing database (no router run, no receipt)")
+    me.add_argument("--odb", required=True)
+    me.add_argument("--drc-rpt", required=True)
+    me.add_argument("--receipt", help="route_binding.json: the special nets come from the last router entry of this database")
+    me.add_argument("--special-nets", help="comma-separated clock / non-default-rule nets (adds to the receipt's)")
+    me.add_argument("--image", required=True)
+    me.add_argument("--docker", default="sudo docker")
+    me.add_argument("--work")
+    me.add_argument("--out")
+    me.add_argument("--all", action="store_true", help="print the exempt ones too")
     r = sub.add_parser("receipt")
     r.add_argument("--odb", required=True)
     r.add_argument("--drc-rpt", required=True)
@@ -1482,6 +1593,8 @@ def main(argv=None):
     if a.cmd == "receipt":
         print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
+    if a.cmd == "measure":
+        return run_measure(a)
     if a.cmd == "check":
         return run_check(a)
     if a.cmd == "read":

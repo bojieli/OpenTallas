@@ -696,9 +696,29 @@ def export_state(here, coord, state_dir):
     return exported, verdicts, mgd_needed
 
 
+class EmptyDie(RuntimeError):
+    """a die of DIES has no plan type: the plan cache was read half written (12-23 20:40: all five dies read 0 types)"""
+
+
+def empty_dies(rows):
+    return [s for d, s in DIES if not any(r["die"] == d and r["kind"] == "type" for r in rows)]
+
+
+def load_checked(here, coord, state_dir, retries=2, wait=90):
+    """load_universe, re-read after `wait` s while a die has 0 types (count_hourly rewrites the cache about :35-:45); EmptyDie if it stays"""
+    for i in range(retries + 1):
+        rows, cache = load_universe(here, coord, state_dir)
+        bad = empty_dies(rows)
+        if not bad:
+            return rows, cache
+        if i < retries:
+            time.sleep(wait)
+    raise EmptyDie("no plan types for %s after %d reads" % (",".join(bad), retries + 1))
+
+
 def build(coord, state_dir, here, now=None, hosts=HOSTS):
     now = now or time.time()
-    rows, _ = load_universe(here, coord, state_dir)
+    rows, _ = load_checked(here, coord, state_dir)
     todo = [r for r in rows if not r["signed"]]
     # a name used by both a type and a module of another type resolves to the type itself
     type_names = {(r["die"], r["type"]) for r in rows}
@@ -867,7 +887,20 @@ def main(argv=None):
     os.environ.setdefault("TZ", "America/Los_Angeles")
     time.tzset()
     here = os.path.dirname(os.path.abspath(__file__))
-    rows, out, bad = build(a.coord, a.state_dir, here)
+    path = a.out or os.path.join(a.coord, "lanes/TYPE-STATUS.tsv")
+    alarm = os.path.join(os.path.dirname(path), "TYPE-STATUS-ALARM.txt")
+    try:
+        rows, out, bad = build(a.coord, a.state_dir, here)
+    except EmptyDie as e:
+        # keep the old file; the alarm file and the non-zero exit make the failure visible
+        msg = "type_status: %s: kept %s unchanged, nothing written or committed" % (e, path)
+        print(msg, file=sys.stderr)
+        try:
+            with open(alarm, "w") as f:
+                f.write("ALARM %s PST %s\n" % (time.strftime("%Y-%m-%d %H:%M"), msg))
+        except OSError:
+            pass
+        return 2
     if len(bad) > 2:
         print("type_status: %d hosts did not answer (%s): no file written" % (len(bad), ",".join(bad)), file=sys.stderr)
         return 1
@@ -881,7 +914,10 @@ def main(argv=None):
     order = {s: i for i, (_, s) in enumerate(DIES)}
     for r in sorted(out, key=lambda r: (order[r["die"]], closeness(r), r["type"])):
         text.append("\t".join(clean(r[c], 400) for c in COLS))
-    path = a.out or os.path.join(a.coord, "lanes/TYPE-STATUS.tsv")
+    try:
+        os.unlink(alarm)
+    except OSError:
+        pass
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         f.write("\n".join(text) + "\n")
