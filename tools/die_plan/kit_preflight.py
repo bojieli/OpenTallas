@@ -430,7 +430,8 @@ def reset_tree_coherence(kit):
         return []
     rows = re.findall(r'^rtr_place\s+(\w+)\s+\{\*(u_[rs]rl_\d+)\[\./\]\*\}',
                       tree.read_text(), re.M)
-    if not rows:
+    loose = re.findall(r'^rtr_place\s+(\w+)\s+\{\*?(u_[rs]rl_\d+)(?!\d)(?!\[\./\]\*\})[^}]*\}', tree.read_text(), re.M)
+    if not rows and not loose:
         return []
     cfg = rtl_lint.config(kit)
     top = cfg.get('DESIGN_NAME', [])
@@ -446,13 +447,64 @@ def reset_tree_coherence(kit):
     if len(bodies) != 1:
         return [f'relay placement requires one staged top {top[0]}, found {len(bodies)}']
     errors = []
+    # a loosely globbed row (`{*u_rrl_188*}`) was never looked at; it stays ignored unless it names a dedicated out relay
+    # (q on rst_o_<k>), where the pattern is part of the contract (d)
+    for key, inst in loose:
+        ms = re.findall(r'\b[A-Za-z_]\w*\s+' + re.escape(inst) + r'\s*\((.*?);', bodies[0], re.S)
+        oq = re.findall(r'\.q\s*\(\s*(rst_o_\d+)\s*\)', ms[0]) if len(ms) == 1 else []
+        if oq:
+            errors += _out_relay_coherence(inst, key, oq[0], bodies[0], tree.read_text())
     for key, inst in rows:
         matches = re.findall(r'\b[A-Za-z_]\w*\s+' + re.escape(inst) + r'\s*\((.*?);',
                              bodies[0], re.S)
         q = re.findall(r'\.q\s*\(\s*(\w+)\s*\)', matches[0]) if len(matches) == 1 else []
+        if len(q) == 1 and q[0] != key and re.fullmatch(r'rst_o_\d+', q[0]):
+            errors += _out_relay_coherence(inst, key, q[0], bodies[0], tree.read_text())
+            continue
         if q != [key]:
             errors.append(f'{inst}: reset_tree.tcl key {key}, staged RTL q {q or "MISSING/AMBIGUOUS"}; regenerate a coherent wrapper/tree')
     return errors
+
+
+def _relay_pins(body, inst):
+    """(cell, {pin: expr}) of the ONE instance `inst` in a module body, else None."""
+    ms = list(re.finditer(r'\b([A-Za-z_]\w*)\s+' + re.escape(inst) + r'\s*\((.*?)\)\s*;', body, re.S))
+    if len(ms) != 1:
+        return None
+    pins = dict(re.findall(r'\.(\w+)\s*\(\s*([^()]*?)\s*\)', ms[0].group(2)))
+    return ms[0].group(1), pins
+
+
+def _out_relay_coherence(inst, key, out, body, tree_text):
+    """A dedicated registered reset-OUT relay (reset_tree.py, DIE-S81-27): `inst` drives the port `out` (rst_o_<k>) and a
+    sibling `inst_t` carries the tap net `key` for in-type loads.  The row key then names the tap net, not inst's q.
+    Accepted ONLY when all four hold; any other mismatch is the old error:
+      (a) `out` is an output port of the type;
+      (b) the sibling `inst_t` exists once, same cell, q == key;
+      (c) both have the same inputs (every pin except q: clk, d, ...);
+      (d) the tcl names exactly these two instances and nothing else: one `rtr_place key {*inst[./]*} x y` row and one
+          `rtr_place_opt key:copy {*inst_t[./]*} x y` row at the same site, no other row mentions inst (a row of
+          u_rrl_1880 is not one: the name must not continue with a digit).  The anchor `[./]` after the name is what keeps
+          u_rrl_188 from covering u_rrl_1880 or u_rrl_188_t, and the exact-string comparison of the pattern enforces it."""
+    bad = lambda why: [f'{inst}: reset_tree.tcl key {key}, staged RTL q [\'{out}\'] is not a coherent dedicated out relay: {why}; '
+                       f'regenerate a coherent wrapper/tree']
+    if not re.search(r'\boutput\s+(?:wire\s+|reg\s+|logic\s+)?(?:\[[^\]]*\]\s*)?' + re.escape(out) + r'\b', body):
+        return bad(f'{out} is not an output port of the type (a)')
+    a, b = _relay_pins(body, inst), _relay_pins(body, inst + '_t')
+    if a is None or b is None:
+        return bad(f'sibling {inst}_t missing or ambiguous (b)')
+    if b[0] != a[0] or b[1].get('q') != key or a[1].get('q') != out:
+        return bad(f'sibling {inst}_t must be the same cell with q == {key} (b)')
+    ina = {k: v for k, v in a[1].items() if k != 'q'}
+    inb = {k: v for k, v in b[1].items() if k != 'q'}
+    if not ina or ina != inb or 'clk' not in ina or 'd' not in ina:
+        return bad(f'{inst} and {inst}_t differ in their inputs {ina} vs {inb} (c)')
+    rows = [m.groups() for m in re.finditer(r'^(rtr_place(?:_opt)?)\s+(\S+)\s+\{([^}]*)\}\s+(\S+)\s+(\S+)',
+                                           tree_text, re.M) if re.search(re.escape(inst) + r'(?!\d)', m.group(3))]
+    want = [('rtr_place', key, '*' + inst + '[./]*'), ('rtr_place_opt', key + ':copy', '*' + inst + '_t[./]*')]
+    if sorted((r[0], r[1], r[2]) for r in rows) != sorted(want) or len({(r[3], r[4]) for r in rows}) != 1:
+        return bad(f'tcl rows naming {inst} are {[r[:3] for r in rows]}, want exactly {want} at one site (d)')
+    return []
 
 
 # ---- landing band legal-site preflight (KV-R 11-16, KV-HUB-WO class f5fa4d600f) ---------------------------------------
