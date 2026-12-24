@@ -3596,3 +3596,4 @@
 - 2026-12-24 02:30 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 10:30Z (read-only watch; owner lane in column; no restart by me):
   - 10:22Z epyc8 runitem runitem-cbn_q00__cldbcda913-e0d86c93  lane=QC-* | (no error line in journal)
   - 10:22Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k6 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type cbn_q00__cldbcda913: published collec
+- 2026-12-24 02:30 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 10:30Z: MemAvailable 209 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
