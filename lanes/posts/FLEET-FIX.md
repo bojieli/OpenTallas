@@ -4422,3 +4422,14 @@
   - 19:00Z epyc7 runitem runitem-kv3_pv_v1n-fafba4dd  lane=KV-PV-REBUILD | (no error line in journal)
   - 19:12Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1951084-23262 exit=137 oth-ubuntu-1950440-1798136525
   - 19:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-293462-14283 exit=137 oth-ubuntu-291393-1798130359
+- 2026-12-24 11:20 PST FLEET-FIX HOST TABLE 19:20Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 96 GB | 0 | 211 GB free | new folders ok |
+  | epyc7 | 64 GB | 0 | 735 GB free | new folders ok |
+  | epyc8 | 139 GB | 1 (6 GB, oldest 0.0 h) | 346 GB free | new folders ok |
+  | epyc9 | 52 GB | 3 (136 GB, oldest 0.1 h) | 397 GB free | new folders ok |
+  | epyc10 | 91 GB | 0 | 661 GB free | new folders ok |
+  | epyc13 | 127 GB | 0 | 429 GB free | new folders ok |
+  | epyc14 | 114 GB | 3 (144 GB, oldest 0.0 h) | 412 GB free | new folders ok |
+  | intel3 | 136 GB | 0 | 285 GB free | new folders ok |
