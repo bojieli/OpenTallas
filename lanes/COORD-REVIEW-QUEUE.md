@@ -103877,3 +103877,4 @@ intel3: ok
 - 2026-12-24 13:46 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-259859-1798138801 on mighty-parakeet: rc=1 after 9985 s, ended 21:46:22, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_fw_v3_trim_GOLDEN_SIGNOFF_PENDING/run/submit.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_fw_v3_trim_GOLDEN_SIGNOFF_PENDING/run --mem 40 --threa | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc13 21.6 % (> 10: ordered last)
 - 2026-12-24 13:46 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
 - 2026-12-24 13:46 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 21:46Z
+- 2026-12-24 13:46 PST FLEET-FIX ALARM workstation / free 0 GB at/below the 30 GB line.
