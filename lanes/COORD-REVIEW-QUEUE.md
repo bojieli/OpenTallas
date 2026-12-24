@@ -116776,3 +116776,4 @@ intel3: ok
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 85 GB free < floor 100 GB  |
 - 2026-12-23 21:29 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 24.420601920 s (samples 5.992505994,24.420601920,28.351978126, io PSI avg10/avg60 3.96 2.35) at 05:28Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 21:29 DIE-QC epyc14 scratch2 free 160 GB, falling 83 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-23 21:30 PST FLEET epyc8 disk 21:30 PST: 99% used, 79 GB free (posted on change only: bucket or >=15 GB step; last 97 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
