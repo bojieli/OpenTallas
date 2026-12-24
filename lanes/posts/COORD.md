@@ -10918,3 +10918,4 @@
 - 2026-12-24 03:29 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=3.35 avg60=2.21; load 94.69
 - 2026-12-24 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 249 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
 - 2026-12-24 03:35 PST FLEET-FIX DISKWATCH epyc7 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-24 03:40 PST FLEET epyc8 disk 03:40 PST: 97% used, 233 GB free (posted on change only: bucket or >=15 GB step; last 249 GB)
