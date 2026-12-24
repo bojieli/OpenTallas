@@ -1,0 +1,143 @@
+--- swap_chain.orig.py	2026-12-23 18:29:18.809841614 -0800
++++ swap_chain.py	2026-12-23 18:30:13.129718366 -0800
+@@ -16,7 +16,7 @@
+ verdict is FITS (anything else: refused, a swap needs a FITS row); with --need-waiver the hub SDC-PROVENANCE-WAIVER.tsv has a row for (unit, db); with --index-check
+ the AGIdock INDEX has a row with this record and db.
+ """
+-import argparse, datetime, difflib, gzip, hashlib, json, os, re, shlex, subprocess, sys, time
++import argparse, base64, datetime, difflib, gzip, hashlib, json, os, re, shlex, subprocess, sys, time
+ from pathlib import Path
+ 
+ HUB = "intel2"
+@@ -59,6 +59,8 @@
+     ap.add_argument("--sweep-peak", default="54"); ap.add_argument("--sweep-host", default="-"); ap.add_argument("--out")
+     ap.add_argument("--evidence-note", default="", help="free text for the DIE-BOUND evidence column (what was measured)")
+     ap.add_argument("--replace-bound", action="store_true", help="drop the existing DIE-BOUND row of this (die, unit) before appending"); ap.add_argument("--oblig-replace", action="store_true", help="replace the unit DIE-OBLIGATION row text instead of appending"); ap.add_argument("--apply", action="store_true"); ap.add_argument("--expect", default="")
++    ap.add_argument("--edge-verdict", help="SEAM-REVIEW verdict.json that dismisses the real_candidates of this db as window-edge ARTEFACTs (OWNER 12-23); needed (and only then accepted) when real_candidates > 0")
++    ap.add_argument("--edge-seam-ref", help="host:path text for the seam_verdict column of the DRC-EDGE-WAIVER row (default: this host and the --edge-verdict path)")
+     a = ap.parse_args()
+     for v, n in ((a.db, "--db"), (a.record, "--record")):
+         if not re.fullmatch(r"[0-9a-f]{64}", v):
+@@ -77,7 +79,11 @@
+     print("CHECK result: real %d of %d markers, tool %s, %s" % (real, markers, tool[:12], classes))
+     if real != 0:
+         print("NOTE: real %d > 0: the sweep row is still the true count; a swap onto a database with real > 0 is refused" % real)
+-        fail("real_candidates %d > 0: not a repair that proves DRC 0" % real)
++        if not a.edge_verdict:
++            fail("real_candidates %d > 0: not a repair that proves DRC 0" % real)
++        print("NOTE: --edge-verdict given: accepted only if the simulated lanes copy (results row + DRC-EDGE-WAIVER row + verdict copy) makes tally_marks.drc_state 'proven' with the dismissed count EXACTLY %d" % real)
++    elif a.edge_verdict:
++        fail("--edge-verdict given but real_candidates is 0: nothing to dismiss")
+     # 2. pins
+     pj = Path(a.pins); pins = json.loads((gzip.open if pj.suffix == ".gz" else open)(pj, "rt").read())
+     if pins.get("sha") != a.db: fail("pin dump sha %s != --db" % str(pins.get("sha"))[:12])
+@@ -86,6 +92,7 @@
+     # 3. live ledgers
+     led = {"results": "evidence/SIGNED-DRC-SWEEP2/results.tsv", "DIE-BOUND": "DIE-BOUND.tsv", "DIE-FIT": "DIE-FIT.tsv", "DIE-OBLIGATION": "DIE-OBLIGATION.tsv"}
+     _MASTER = Path(os.environ.get("SWAP_RESULTS_MASTER") or Path.home() / "sweep2" / "results.tsv")
++    if a.edge_verdict: led["DRC-EDGE-WAIVER"] = "DRC-EDGE-WAIVER.tsv"
+     live = {k: hub_file(v) for k, v in led.items() if k != "results"}
+     live["results"] = _MASTER.read_bytes()          # the MASTER is the base of the results row (the hub copy follows by sync and may lag)
+     base = {k: sha12(v) for k, v in live.items()}
+@@ -135,6 +142,45 @@
+         elif idx: lines[idx[0]] = lines[idx[0]].rstrip("\n") + " | " + a.oblig_note + "\n"
+         else: lines.append("\t".join([a.die, a.unit, a.oblig_note]) + "\n")
+         new["DIE-OBLIGATION"] = "".join(lines)
++    edge_files = {}
++    if a.edge_verdict:
++        vb = Path(a.edge_verdict).read_bytes(); vj = json.loads(vb)
++        if not (isinstance(vj.get("markers"), list) and vj["markers"] and vj["markers"][0] == markers): fail("verdict first-pass markers %s != drc_truth report_markers %d" % (str(vj.get("markers"))[:60], markers))
++        vsha = hashlib.sha256(vb).hexdigest()
++        wrow = "\t".join([a.die, a.unit, a.db, str(real), str(markers), "results.tsv %s sweep (this swap)" % time.strftime("%Y-%m-%d"), a.edge_seam_ref or "%s:%s" % (os.uname().nodename, os.path.realpath(a.edge_verdict)), vsha,
++                          str(markers), "0", "0", "0", "OWNER 12-23: window-edge-only errors dismissed"]) + "\n"
++        lw = live["DRC-EDGE-WAIVER"].decode()
++        if a.db in lw: fail("DRC-EDGE-WAIVER already names this database")
++        if not lw.endswith("\n"): fail("DRC-EDGE-WAIVER has no trailing newline")
++        new["DRC-EDGE-WAIVER"] = lw + wrow
++        edge_files["evidence/EDGE-WAIVER/%s.json" % a.db] = vb
++        sim = dict(lanes=LANES, die=a.die, unit=a.unit, db=a.db, real=real, results=new["results"], waiver=new["DRC-EDGE-WAIVER"], verdict=base64.b64encode(vb).decode(),
++                   oblig=(new.get("DIE-OBLIGATION") or live["DIE-OBLIGATION"].decode()), rt=RT)
++        simcode = (
++            "import sys,os,json,csv,shutil,tempfile,base64\n"
++            "d=json.load(sys.stdin);csv.field_size_limit(10**9)\n"
++            "sys.path.insert(0,d['rt']+'/tools/autopilot');import tally_marks as T\n"
++            "L=os.path.expanduser(d['lanes']);t=tempfile.mkdtemp(prefix='swapsim');os.makedirs(t+'/evidence/EDGE-WAIVER');os.makedirs(t+'/evidence/SIGNED-DRC-SWEEP2')\n"
++            "for f in os.listdir(L):\n"
++            "    if f not in ('DRC-EDGE-WAIVER.tsv','evidence'): os.symlink(L+'/'+f,t+'/'+f)\n"
++            "for f in os.listdir(L+'/evidence'):\n"
++            "    if f not in ('EDGE-WAIVER','SIGNED-DRC-SWEEP2'): os.symlink(L+'/evidence/'+f,t+'/evidence/'+f)\n"
++            "for f in os.listdir(L+'/evidence/SIGNED-DRC-SWEEP2'):\n"
++            "    if f!='results.tsv': os.symlink(L+'/evidence/SIGNED-DRC-SWEEP2/'+f,t+'/evidence/SIGNED-DRC-SWEEP2/'+f)\n"
++            "for f in os.listdir(L+'/evidence/EDGE-WAIVER'): os.symlink(L+'/evidence/EDGE-WAIVER/'+f,t+'/evidence/EDGE-WAIVER/'+f)\n"
++            "open(t+'/evidence/SIGNED-DRC-SWEEP2/results.tsv','w').write(d['results']);open(t+'/DRC-EDGE-WAIVER.tsv','w').write(d['waiver'])\n"
++            "open(t+'/evidence/EDGE-WAIVER/'+d['db']+'.json','wb').write(base64.b64decode(d['verdict']))\n"
++            "rows=list(csv.DictReader((l for l in open(L+'/STAGE1-TALLY.tsv') if not l.startswith('#')),delimiter='\\t',quoting=csv.QUOTE_NONE))\n"
++            "r=[x for x in rows if x['die']==d['die'] and x['unit']==d['unit']][0];r['odb_sha256']=d['db'];r['drc_router']='0';r['trim_spacing']=''\n"
++            "ob=[l.split('\\t',2)[2].rstrip('\\n') for l in d['oblig'].splitlines(True) if l.startswith(d['die']+'\\t'+d['unit']+'\\t')];r['die_obligation']=ob[0] if ob else ''\n"
++            "T.set_sweep(t+'/',[r])\n"
++            "print(json.dumps(dict(state=T.drc_state(r),bad=[list(x) for x in T._EDGE_BAD],edge=T._EDGE.get(d['db']),sweep_after=T._SWEEP.get(d['db']),real=d['real'])))\n"
++            "shutil.rmtree(t,ignore_errors=True)\n")
++        rs = subprocess.run(["ssh", HUB, "python3 -I -c %s" % shlex.quote(simcode)], input=json.dumps(sim), capture_output=True, text=True, timeout=300)
++        try: sr = json.loads(rs.stdout.strip().splitlines()[-1])
++        except Exception: fail("edge simulation gave no result (rc %d): %s" % (rs.returncode, (rs.stdout + rs.stderr)[-400:]))
++        print("SIM edge:", sr)
++        if sr["state"] != "proven" or sr["bad"] or sr["edge"] != real or sr["sweep_after"] != 0: fail("edge simulation not clean (state proven, _EDGE_BAD empty, dismissed == real %d, sweep after 0 required): %s" % (real, sr))
+     # forbidden strings in any text that lands in a mark column (die_obligation)
+     if a.oblig_note:
+         for s in ("DRC FAIL:", "DRC FAIL MARK DROPPED", "counter source unverified", "DIE-PAD-HITS", "alternative witness: no", "plan row owed"):
+@@ -149,10 +195,10 @@
+         return
+     # APPLY: ALL-OR-NOTHING (COORD 12-22): the master lock is taken first and held to the end; the three hub ledgers are re-read, checked against the expected
+     # bases and replaced inside ONE remote process (tmp + rename, rollback on any error); the master row is appended last under the same lock, its base was checked first.
+-    import fcntl, shutil, base64
++    import fcntl, shutil
+     exp = dict(x.split("=") for x in a.expect.split(",") if x)
+     sw = _MASTER
+-    hubk = [k for k in ("DIE-FIT", "DIE-BOUND", "DIE-OBLIGATION") if k in new]
++    hubk = [k for k in ("DIE-FIT", "DIE-BOUND", "DIE-OBLIGATION", "DRC-EDGE-WAIVER") if k in new]
+     for k in hubk + ["results"]:
+         if exp.get(k) != base[k]: fail("--expect %s=%s but the live base is %s: nothing written" % (k, exp.get(k), base[k]))
+     stamp = time.strftime("%Y%m%d-%H%M%S"); bk = "evidence/COUNT-AUDIT-BACKUPS-%s-%s" % (a.unit, stamp)
+@@ -162,9 +208,13 @@
+         if sha12(cur_b) != exp["results"]: fail("results master is at %s, --expect results=%s: nothing written" % (sha12(cur_b), exp["results"]))
+         if cur_b[-1:] != b"\n": fail("results master has no trailing newline: nothing written")
+         payload = {k: dict(file=led[k], base=base[k], new=base64.b64encode(new[k].encode()).decode()) for k in hubk}
++        payload["__create__"] = {p: base64.b64encode(b).decode() for p, b in edge_files.items()}
+         remote = (
+             "import json,sys,os,hashlib,shutil\n"
+             "d=json.load(sys.stdin);L=os.path.expanduser(sys.argv[1]);bk=os.path.join(L,sys.argv[2]);import base64\n"
++            "cr=d.pop('__create__',{})\n"
++            "for p in cr:\n"
++            "    if os.path.exists(os.path.join(L,p)): print('EXISTS',p);sys.exit(9)\n"
+             "cur={k:open(os.path.join(L,v['file']),'rb').read() for k,v in d.items()}\n"
+             "for k,v in d.items():\n"
+             "    h=hashlib.sha256(cur[k]).hexdigest()[:12]\n"
+@@ -173,22 +223,25 @@
+             "for k,v in d.items():\n"
+             "    n=os.path.basename(v['file']);open(os.path.join(bk,n),'wb').write(cur[k]);sums.append(hashlib.sha256(cur[k]).hexdigest()+'  '+n)\n"
+             "open(os.path.join(bk,'SHA256SUMS'),'a').write('\\n'.join(sums)+'\\n')\n"
+-            "done=[]\n"
++            "done=[];made=[]\n"
+             "try:\n"
+             "    for k,v in d.items():\n"
+             "        p=os.path.join(L,v['file']);t=p+'.swapchain.tmp';open(t,'wb').write(base64.b64decode(v['new']));os.chmod(t,0o664);os.replace(t,p);done.append(k)\n"
++            "    for p,b in cr.items():\n"
++            "        q=os.path.join(L,p);open(q,'xb').write(base64.b64decode(b));os.chmod(q,0o664);made.append(q)\n"
+             "except BaseException as e:\n"
++            "    for q in made: os.remove(q)\n"
+             "    for k in done:\n"
+             "        p=os.path.join(L,d[k]['file']);t=p+'.swapchain.tmp';open(t,'wb').write(cur[k]);os.replace(t,p)\n"
+             "    print('ROLLED-BACK',repr(e));sys.exit(8)\n"
+-            "print('HUB-WRITTEN',' '.join(done))\n")
++            "print('HUB-WRITTEN',' '.join(done),' '.join(os.path.basename(m) for m in made))\n")
+         r = subprocess.run(["ssh", HUB, "python3 -I -c %s %s %s" % (shlex.quote(remote), shlex.quote(LANES), shlex.quote(bk))], input=json.dumps(payload), capture_output=True, text=True, timeout=300)
+         print(r.stdout.strip(), r.stderr.strip()[-300:])
+         if r.returncode: fail("hub write refused/rolled back (rc %d): nothing written to the results master either" % r.returncode)
+         shutil.copy2(sw, str(sw) + ".bak-%s-%s" % (a.unit, stamp))
+         with open(sw, "ab") as f: f.write(res_row.encode())
+         print("results master written: %s -> %s (hub copy follows by sync)" % (exp["results"], sha12(sw.read_bytes())))
+-    files = " ".join("lanes/%s" % led[k] for k in hubk) + " " + " ".join("lanes/%s/%s" % (bk, Path(led[k]).name) for k in hubk) + " lanes/%s/SHA256SUMS" % bk
++    files = " ".join("lanes/%s" % p for p in edge_files) + " " + " ".join("lanes/%s" % led[k] for k in hubk) + " " + " ".join("lanes/%s/%s" % (bk, Path(led[k]).name) for k in hubk) + " lanes/%s/SHA256SUMS" % bk
+     if TEST: print("TEST copy: commit skipped")
+     else: print(hub("cd ~/coord; bin/coord-commit.sh 'COUNT-AUDIT %s swap chain via swap_chain.py (COORD write now; backups %s)' %s 2>&1 | tail -1" % (a.unit, bk, files)).strip())
+ 
