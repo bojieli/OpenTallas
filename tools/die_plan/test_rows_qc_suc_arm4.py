@@ -184,20 +184,37 @@ def test_bank_balance_cases():
     assert rep["bank_seats_set"] == 1 and rep["bank_skipped"] == 3
 
 
-def test_duplicate_seats_default_shared_unique_option_distinct_and_checker_reports():
+def test_bank_seats_are_unique_and_checker_refuses_new_duplicates():
     rows = [bank_row("rdc", i, (300.0, 300.0), (50.0, 50.0), (1000.0, 50.0)) for i in range(3)]
     t1 = plan()["partition_types"][T]; A.bank_balance(t1, rows, 300.0, {}, boxes_of(t1))
-    seats = {tuple(t1["relay_sites"][f"u_u_suvm_u_vm8q_u_rdc/q[{i}]"]) for i in range(3)}
-    assert len(seats) == 1                                   # documented default: equal D/Q ends share the best site
-    t2 = plan()["partition_types"][T]; A.bank_balance(t2, rows, 300.0, {}, boxes_of(t2), unique=True)
-    seats2 = {tuple(t2["relay_sites"][f"u_u_suvm_u_vm8q_u_rdc/q[{i}]"]) for i in range(3)}
-    assert len(seats2) == 3
+    seats = [tuple(t1["relay_sites"][f"u_u_suvm_u_vm8q_u_rdc/q[{i}]"]) for i in range(3)]
+    assert len(set(seats)) == 3 and all(not inside_core(q) for q in seats)
+    assert all(max(A.l1((50, 50), q), A.l1(q, (1000, 50))) < 700 for q in seats)
     ref = plan(); p = copy.deepcopy(ref); p["partition_types"][T]["relay_sites"] = {**ref["partition_types"][T]["relay_sites"], **t1["relay_sites"]}
     bad, info = C.check(p, T, ref, ".", 405.0, False)
-    assert info["duplicate_bank_seats"] == 2 and info["max_flops_on_one_seat"] == 3 and not any("share a seat" in b for b in bad)
-    assert any("share a seat" in b for b in C.check(p, T, ref, ".", 405.0, False, refuse_dup=True)[0])
-    p2 = copy.deepcopy(ref); p2["partition_types"][T]["relay_sites"] = {**ref["partition_types"][T]["relay_sites"], **t2["relay_sites"]}
-    assert C.check(p2, T, ref, ".", 405.0, False, refuse_dup=True)[1]["duplicate_bank_seats"] == 0
+    assert info["new_duplicate_seats"] == 0 and not any("share a site" in b for b in bad)
+    dup = copy.deepcopy(p); dup["partition_types"][T]["relay_sites"]["u_u_suvm_u_vm8q_u_rdc/q[2]"] = list(seats[0])
+    bad, info = C.check(dup, T, ref, ".", 405.0, False)
+    assert info["new_duplicate_seats"] == 1 and any("share a site" in b for b in bad)
+    pre = copy.deepcopy(ref); pre["partition_types"][T]["relay_sites"]["dup_a/q[0]"] = [5.0, 5.0]; pre["partition_types"][T]["relay_sites"]["dup_b/q[0]"] = [5.0, 5.0]
+    same = copy.deepcopy(pre)
+    bad, info = C.check(same, T, pre, ".", 405.0, False)          # a duplicate the REF already had is not new
+    assert info["new_duplicate_seats"] == 0 and info["ref_duplicate_seats"] == 1
+
+
+def test_bank_seat_avoids_an_existing_seat_and_shifted_seats_stay_distinct():
+    t = plan()["partition_types"][T]
+    first = A.l1((0, 0), (0, 0))
+    rows = [bank_row("rdc", 0, (300.0, 300.0), (50.0, 50.0), (1000.0, 50.0))]
+    t0 = copy.deepcopy(t); A.bank_balance(t0, rows, 300.0, {}, boxes_of(t0)); best = tuple(t0["relay_sites"]["u_u_suvm_u_vm8q_u_rdc/q[0]"])
+    t["relay_sites"]["occupant/q[0]"] = list(best)                # another seat already holds the best site
+    A.bank_balance(t, rows, 300.0, {}, boxes_of(t))
+    assert tuple(t["relay_sites"]["u_u_suvm_u_vm8q_u_rdc/q[0]"]) != best and first == 0
+    p = row_plan("bus:x_c_o", [100.0, 700.0], [1226.88, 700.0], [[300.0, 700.0], [600.0, 700.0], [900.0, 700.0]],
+                 {"u_ist_x_c_o_0/q[0]": [300.0, 700.0], "u_ist_x_c_o_0/q[1]": [1519.0, 700.0], "u_ist_x_c_o_0/q[2]": [1520.0, 700.0]})
+    tt = p["partition_types"][T]; A.estation(tt, tt["outline_um"][0], {}, boxes_of(tt), 300.0)
+    pos = [tuple(v) for v in tt["relay_sites"].values()]
+    assert len(set(pos)) == len(pos)
 
 
 def test_checker_refuses_bank_seat_in_core_shifted_seat_in_core_and_ref_diff():

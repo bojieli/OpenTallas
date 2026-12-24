@@ -12,6 +12,7 @@ B. BANK BALANCE (rdc / vwa / vwb / vwc flops of u_suvm_u_vm8q): BANK.txt = lines
    'BF <bank> <idx> <x> <y> | S <sx> <sy> [FF] | P <px> <py> <macro> {<pin>}'.  For a flop whose D hop (L1 source flop -> flop) or Q hop (flop -> macro pin) exceeds --hop
    the FIRM seat  u_u_suvm_u_vm8q_u_<bank>/q[<idx>]  is set to the free site (outside every hard core, inside the outline, 8.64 lattice) that minimises
    max(D hop, Q hop).  The flop is already a pipeline stage, so nothing is added.
+Every seat this script writes gets its own site (a position another seat holds is moved to the nearest free lattice site, deterministic by key order).
 Only these keys change: internal_stations[i] from_um / to_um / regs_um of the E rows, relay_sites of the E-row stage groups and of the bank flops.  Idempotent."""
 import argparse
 import json
@@ -43,22 +44,42 @@ def along(poly, d):
     return list(poly[-1])
 
 
-def free_near(q, boxes, W, H, step=8.64, halo=2.0):
+def free_near(q, boxes, W, H, step=8.64, halo=2.0, busy=None):
     """q if it is outside every hard core, else the nearest lattice site that is (L1 search, inside the outline); None when no site is free."""
-    if not any(R.inside(q, b, halo) for b in boxes.values()):
+    if not any(R.inside(q, b, halo) for b in boxes.values()) and not (busy and busy(tuple(q))):
         return q
-    best = None
     for r in range(1, 200):
         for dx in range(-r, r + 1):
             for dy in (-(r - abs(dx)), r - abs(dx)):
                 c = (round(q[0] + dx * step, 3), round(q[1] + dy * step, 3))
-                if 0 <= c[0] <= W and 0 <= c[1] <= H and not any(R.inside(c, b, halo) for b in boxes.values()):
+                if 0 <= c[0] <= W and 0 <= c[1] <= H and not any(R.inside(c, b, halo) for b in boxes.values()) and not (busy and busy(c)):
                     return list(c)
     return None
 
 
-def need_free(q, boxes, W, H, what):
-    c = free_near(q, boxes, W, H)
+class Occ:
+    """seat positions already taken (a deterministic one-seat-per-site rule for the seats this script writes)"""
+
+    def __init__(self, rs, skip=()):
+        self.n = {}
+        for k, v in rs.items():
+            if k not in skip:
+                self.add(v)
+
+    def add(self, v):
+        t = (round(v[0], 3), round(v[1], 3))
+        self.n[t] = self.n.get(t, 0) + 1
+
+    def drop(self, v):
+        t = (round(v[0], 3), round(v[1], 3))
+        self.n[t] = self.n.get(t, 0) - 1
+
+    def __call__(self, c):
+        return self.n.get((round(c[0], 3), round(c[1], 3)), 0) > 0
+
+
+def need_free(q, boxes, W, H, what, busy=None):
+    c = free_near(q, boxes, W, H, busy=busy)
     if c is None:
         raise ValueError(f"{what}: no free site near {q} (every lattice site within 200 rings is inside a hard core or outside the outline)")
     return c
@@ -105,6 +126,7 @@ def estation(t, W, rep, boxes, hop=300.0):
         moved.append((i, s["conn"], old, new, L))
     shifted = 0
     rs = t.get("relay_sites") or {}
+    occ = Occ(rs)
     for i, conn, old, new, L in moved:
         if not conn.startswith("bus:") or not conn.endswith("_o"):
             continue
@@ -115,7 +137,9 @@ def estation(t, W, rep, boxes, hop=300.0):
             for key in list(rs):
                 if key.startswith(pre) and key[len(pre):len(pre) + 1] in (".", "/"):
                     q = [min(max(rs[key][0] + d[0], 0.0), W), min(max(rs[key][1] + d[1], 0.0), H)]   # stay inside the outline
-                    rs[key] = [round(v, 3) for v in need_free(q, boxes, W, H, f"seat {key}")]                       # and out of every hard core
+                    occ.drop(rs[key])
+                    rs[key] = [round(v, 3) for v in need_free(q, boxes, W, H, f"seat {key}", occ)]   # out of every hard core, one seat per site
+                    occ.add(rs[key])
                     shifted += 1
     rep["estation_rows"] = [dict(row=i, conn=c, regs=len(o), route_um=round(L, 1), hop_um=round(L / (len(o) + 1), 1)) for i, c, o, n_, L in moved]
     rep["estation_seats_moved"] = shifted
@@ -148,12 +172,12 @@ def free_grid(boxes, W, H, step=8.64, halo=2.0):
     return pts
 
 
-def bank_balance(t, rows, hop, rep, boxes, unique=False):
+def bank_balance(t, rows, hop, rep, boxes):
     W, H = t["outline_um"]
     grid = free_grid(boxes, W, H)
     rs = t.setdefault("relay_sites", {})
     n_set = n_skip = 0
-    taken = set()
+    occ = Occ(rs)
     worst = []
     for r in rows:
         if r["bank"] not in BANKS or r["s"] is None:
@@ -162,14 +186,16 @@ def bank_balance(t, rows, hop, rep, boxes, unique=False):
         d0, q0 = l1(r["s"], r["f"]), l1(r["f"], r["p"])
         if max(d0, q0) <= hop:
             continue
-        c = min((g for g in grid if not (unique and g in taken)), key=lambda g: (max(l1(r["s"], g), l1(g, r["p"])), l1(r["s"], g) + l1(g, r["p"])))
-        taken.add(c)
+        c = min((g for g in grid if not occ(g)), key=lambda g: (max(l1(r["s"], g), l1(g, r["p"])), l1(r["s"], g) + l1(g, r["p"])))
         d1, q1 = l1(r["s"], c), l1(c, r["p"])
         if max(d1, q1) >= max(d0, q0):
             n_skip += 1
             continue
         key = f"u_u_suvm_u_vm8q_u_{r['bank']}/q[{r['idx']}]"
+        if key in rs:
+            occ.drop(rs[key])
         rs[key] = [c[0], c[1]]
+        occ.add(rs[key])
         n_set += 1
         worst.append((round(max(d0, q0)), round(max(d1, q1)), key))
     t["relay_sites"] = dict(sorted(rs.items()))
@@ -190,7 +216,6 @@ def main(argv=None):
     ap.add_argument("--no-bank", action="store_true")
     ap.add_argument("--root", default=".")
     ap.add_argument("--hop", type=float, default=300.0)
-    ap.add_argument("--unique-seats", action="store_true", help="give every re-seated bank flop its own lattice site (default: flops with equal D and Q ends share the best site)")
     A = ap.parse_args(argv)
     raw = json.loads(Path(A.inp).read_bytes())
     t = raw["partition_types"].get(A.type)
@@ -203,7 +228,7 @@ def main(argv=None):
     if not A.no_bank:
         if not A.bank:
             sys.exit("REFUSED: --bank BANK.txt is required (or pass --no-bank)")
-        bank_balance(t, parse_bank(A.bank), A.hop, rep, boxes, A.unique_seats)
+        bank_balance(t, parse_bank(A.bank), A.hop, rep, boxes)
     Path(A.out).write_text(json.dumps(raw, separators=(",", ":")) + "\n")
     Path(A.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps(rep))

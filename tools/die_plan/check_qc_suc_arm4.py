@@ -19,7 +19,7 @@ import rows_qc_suc_vwc_seat as R  # noqa: E402
 from rows_qc_suc_arm4 import l1, OLD_E, OLD_N, BANKS  # noqa: E402
 
 
-def check(plan, T, ref, root=".", hop=405.0, validate=True, refuse_dup=False):
+def check(plan, T, ref, root=".", hop=405.0, validate=True):
     bad, info = [], {}
     t, r = plan["partition_types"][T], ref["partition_types"][T]
     W, H = t["outline_um"]
@@ -70,13 +70,18 @@ def check(plan, T, ref, root=".", hop=405.0, validate=True, refuse_dup=False):
             bad.append(f"(b) seat {k} {q} inside a hard core or outside the outline")
             break
     info["bank_seats_checked"] = len(new_bank)
-    seen = {}
-    for k in new_bank:
-        seen.setdefault(tuple(rs[k]), []).append(k)
-    info["duplicate_bank_seats"] = sum(len(v) - 1 for v in seen.values())
-    info["max_flops_on_one_seat"] = max((len(v) for v in seen.values()), default=0)
-    if refuse_dup and info["duplicate_bank_seats"]:
-        bad.append(f"(b) {info['duplicate_bank_seats']} bank flops share a seat with another re-seated flop (max {info['max_flops_on_one_seat']} on one site)")
+    cref = {}
+    for v in rr.values():
+        cref[tuple(v)] = cref.get(tuple(v), 0) + 1
+    allc = {}
+    for v in rs.values():
+        allc[tuple(v)] = allc.get(tuple(v), 0) + 1
+    newdup = {pos: n for pos, n in allc.items() if n > max(cref.get(pos, 0), 1)}
+    info["new_duplicate_seats"] = sum(n - max(cref.get(pos, 0), 1) for pos, n in newdup.items())
+    info["ref_duplicate_seats"] = sum(n - 1 for n in cref.values() if n > 1)
+    if newdup:
+        pos = next(iter(newdup))
+        bad.append(f"(b) {info['new_duplicate_seats']} seat(s) share a site the REF did not share (e.g. {pos} held by {allc[pos]} seats)")
     a, b = json.loads(json.dumps(plan)), json.loads(json.dumps(ref))
     for x, y in ((a, b),):
         ta, tb = x["partition_types"][T], y["partition_types"][T]
@@ -103,10 +108,9 @@ def main(argv=None):
     ap.add_argument("plan"); ap.add_argument("type"); ap.add_argument("--ref", required=True)
     ap.add_argument("--root", default="."); ap.add_argument("--hop", type=float, default=405.0)
     ap.add_argument("--no-validate", action="store_true")
-    ap.add_argument("--refuse-duplicates", action="store_true", help="fail when two re-seated bank flops get the same seat")
     A = ap.parse_args(argv)
     plan = json.loads(Path(A.plan).read_bytes()); ref = json.loads(Path(A.ref).read_bytes())
-    bad, info = check(plan, A.type, ref, A.root, A.hop, not A.no_validate, A.refuse_duplicates)
+    bad, info = check(plan, A.type, ref, A.root, A.hop, not A.no_validate)
     print(json.dumps(info))
     for line in bad:
         print("FAIL " + line)
