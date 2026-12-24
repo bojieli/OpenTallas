@@ -2545,3 +2545,4 @@
   18 min | S81-COL-STAGE2 | ..cratch2/claude/S81-COL-STAGE2/mdrc/pv0c1de895/dt | asked epyc10 | declared 40 -> 38 (drc_truth) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 177 - 100 h | admits now: epyc14,epyc7
   18 min | S81-COL-STAGE2 | ..cratch2/claude/S81-COL-STAGE2/mdrc/pv0a45e191/dt | asked epyc10 | declared 40 -> 38 (drc_truth) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 176 - 100 h | admits now: epyc14,epyc7
   15 min | SIGN-QC-SLE | ..ntallas-scratch2/claude/SIGN-QC-SLE/sc2b_eco/eco | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 167 - 100 h | admits now: none
+- 2026-12-23 18:55 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (45 GB) at 2026-12-24T02:55:01Z.
