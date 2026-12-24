@@ -2546,3 +2546,14 @@
   18 min | S81-COL-STAGE2 | ..cratch2/claude/S81-COL-STAGE2/mdrc/pv0a45e191/dt | asked epyc10 | declared 40 -> 38 (drc_truth) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 176 - 100 h | admits now: epyc14,epyc7
   15 min | SIGN-QC-SLE | ..ntallas-scratch2/claude/SIGN-QC-SLE/sc2b_eco/eco | asked epyc10 | declared 64 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 167 - 100 h | admits now: none
 - 2026-12-23 18:55 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (45 GB) at 2026-12-24T02:55:01Z.
+- 2026-12-23 18:55 PST FLEET-FIX HOST TABLE 02:55Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 483 GB | 0 | 162 GB free | new folders ok |
+  | epyc7 | 88 GB | 1 (74 GB, oldest 0.0 h) | 137 GB free | new folders ok |
+  | epyc8 | 99 GB | 3 (196 GB, oldest 0.1 h) | 111 GB free | new folders ok |
+  | epyc9 | 68 GB | 8 (408 GB, oldest 0.6 h) | 310 GB free | new folders ok |
+  | epyc10 | 65 GB | 19 (1049 GB, oldest 10.1 h) | 524 GB free | new folders ok |
+  | epyc13 | 827 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 114 GB | 5 (271 GB, oldest 0.1 h) | 339 GB free | new folders ok |
+  | intel3 | 204 GB | 2 (112 GB, oldest 0.1 h) | 153 GB free | new folders ok |

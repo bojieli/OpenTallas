@@ -115224,3 +115224,14 @@ intel3: ok
 - 2026-12-23 18:54 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-23 18:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-23 18:14:02 post-checkout flag=0 prev=f0cd9044dd56 new=f0cd9044dd56 user=ubuntu cwd=/home/ubuntu/coord cmd:[2371984 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh COORD: FLEET post lanes/posts/COORD.md ]
 - 2026-12-23 18:55 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (45 GB) at 2026-12-24T02:55:01Z.
+- 2026-12-23 18:55 PST FLEET-FIX HOST TABLE 02:55Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 483 GB | 0 | 162 GB free | new folders ok |
+  | epyc7 | 88 GB | 1 (74 GB, oldest 0.0 h) | 137 GB free | new folders ok |
+  | epyc8 | 99 GB | 3 (196 GB, oldest 0.1 h) | 111 GB free | new folders ok |
+  | epyc9 | 68 GB | 8 (408 GB, oldest 0.6 h) | 310 GB free | new folders ok |
+  | epyc10 | 65 GB | 19 (1049 GB, oldest 10.1 h) | 524 GB free | new folders ok |
+  | epyc13 | 827 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 114 GB | 5 (271 GB, oldest 0.1 h) | 339 GB free | new folders ok |
+  | intel3 | 204 GB | 2 (112 GB, oldest 0.1 h) | 153 GB free | new folders ok |
