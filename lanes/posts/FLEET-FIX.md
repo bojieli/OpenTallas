@@ -4002,3 +4002,13 @@
   24 min | SIGN-QC-QFD-OWN | ..NKLIST/cbf_q00__cl1b5a6458_c07e876b_DO_NOT_COUNT | asked epyc7 | declared 64 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00__cl1b5a64 | admits now: intel3
   19 min | QC-PIPE-RTL | ../srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG | asked epyc9 | declared 60 -> keep (?) | gate@epyc9 ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 129 - 48 headroo | admits now: intel3
 - 2026-12-24 06:55 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
+- 2026-12-24 07:03 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 15:03Z (read-only watch; owner lane in column; no restart by me):
+  - 15:00Z epyc7 KW_FAIL chainW_kvt2w3.log S81-OUTLINE-FIT/kvt2w lane=S81-* | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kvt2w/
+  - 14:57Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_svc_hi_dsdv_svc_rs__t4_att-1566928 exit=137 oth-ubuntu-2872030-1798101270
+  - 14:54Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-b79b1560  lane=QC-* | (no error line in journal)
+  - 14:58Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-e4ea0f06  lane=QC-* | (no error line in journal)
+  - 14:58Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: m11hi-nr34-grtw2-t1r2 exit=137 oth-ubuntu-175428-1798078988
+  - 14:57Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1675373-10935 exit=137 oth-ubuntu-1674988-1798034364
+  - 14:53Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2947334-0-check exit=137 
+  - 14:57Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1121014_tt_59075 exit=137 oth-ubuntu-1120270-1798108446
+  - 14:55Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1439967-2780 exit=137 oth-ubuntu-1437435-1798102351
