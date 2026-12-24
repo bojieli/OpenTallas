@@ -100111,3 +100111,13 @@ intel3: ok
 - 2026-12-24 04:00 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 2 kit-class(es): svc_hi_dsdv_svc_rs__t5 3_5_place_dp [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11kit/trial_rst5_ftfix_gen3/gen/svc_hi_dsdv_svc_rs__t5/smell_review/3_5_place_dp-1224-0400PST (rendering) | svc_hi_dsdv_svc_rs__t6_rs 3_5_place_dp [SILENT] epyc7: log silent 1.2 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11kit/trial_rst6rs_v2_gen3/gen/svc_hi_dsdv_svc_rs__t6_rs/smell_review/3_5_place_dp-1224-0400PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-24 04:00 PST DIED [private] ot-run oth-ubuntu-979399-1798113123 on outgoing-giraffe: rc=1 after 542 s, ended 12:00:55, log /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/CORE-LIB-REF/rawf_fac5067a/so.log, cmd: --mem 24 --hosts epyc8 -- python3 -I /srv/opentallas-scratch2/claude/rt/1841a0b61abd/tools/die_plan/signoff.py run --base /srv/opentallas-sc | class=TOOL-TRACEBACK cause=ValueError: signoff: container preflight FAILED (tt): TC_LIB_FILES: /work/macros/*_tt.lib is missing from the  | evidence=./.local/state/ot-deaths.log: 1798113598 mem 375 ./.local/state/ot-deaths.log: 1798113608 mem 370 ./.local/state/ot-deaths.log: 1798113618 mem 374 ./.local/state/ot-deaths.log: 1798113628 mem 367 ./.local/state/ot-deaths.log: 1798113638 mem 372 ./.local/state/ot-deaths.log: 1798113648 mem 367
 - 2026-12-24 04:01 PST SMELL [SMELL-WATCH -> QC-REBUILD-3; cc COORD] 1 kit-class(es): cbx_q10__cl89936551_h shorts [SILENT] intel2: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-24 04:01 PST FLEET HOSTS TABLE 2026-12-24 04:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 445 / 1007 | 238 | 116.37 / 96 | ? / ? | -
+  epyc8 | 375 / 1007 | 196 | 100.11 / 96 | ? / ? | -
+  epyc9 | 452 / 1007 | 370 | 46.11 / 96 | ? / ? | -
+  epyc10 | 383 / 1007 | 142 | 114.21 / 96 | ? / ? | -
+  epyc13 | 396 / 1007 | 237 | 93.51 / 96 | ? / ? | -
+  epyc14 | 247 / 1007 | 560 | 123.67 / 96 | ? / ? | -
+  intel3 | 411 / 1007 | 83 | 84.48 / 112 | ? / ? | -
+  intel2 | 412 / 1007 | 188 | 116.10 / 112 | ? / ? | -
