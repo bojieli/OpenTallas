@@ -2560,3 +2560,4 @@
 - 2026-12-23 18:57 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
 - 2026-12-23 18:58 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:58Z
 - 2026-12-23 18:58 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:58Z: MemAvailable 251 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 19:04 PST FLEET-FIX [FLEET-FIX -> COORD] 03:04Z epyc9 scratch2 free 294.9 GB (+30.0 GB/h since watch start); epyc8 scratch2 free 108 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
