@@ -104053,3 +104053,4 @@ intel3: ok
 - 2026-12-24 14:21 PST DONE 14:21 hourly: 653 any / 500 current (+0 / +0 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-24 14:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 226 containers {'DRT-BOX-STALL': 1, 'GRT-LABEL': 1, 'YOUNG': 158, 'NO-DATA': 36, 'KEEP': 17, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc8 hd_lep0N 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 2022 at round 10 > 1000] 
 - OPS-LANE 14:22 PST trend: intel3 scratch2 171205 MB.
+- 2026-12-24 14:23 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current 8cbbaa38b594 != hub 0329247e6d14. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
