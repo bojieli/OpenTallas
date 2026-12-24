@@ -196,3 +196,27 @@ def test_failure_inside_the_check_never_stops_but_its_own_stop_does(tmp_path):
     assert r.returncode != 0 and "OT_PACK_CHECK:" in r.stderr                     # the deliberate stop passes through the guard
     r = run(tmp_path, PACKED, {"OT_PACK_HBINS": "20"}, stage="place", call="ot_pack_check_guarded")
     assert r.returncode == 0
+
+
+VERT = "for {set k 0} {$k < 320} {incr k} { mknet N$k 0 0 270 114000 }\nmkinst I0 MS 0 0\n"      # 0 hot bins, 20 vertical hot bins
+
+
+@needs_tclsh
+def test_vertical_threshold_env_stops_only_at_the_threshold(tmp_path):
+    assert run(tmp_path, VERT, {"OT_PACK_CHECK_STOP_VERT": "20"}).returncode != 0
+    assert run(tmp_path, VERT, {"OT_PACK_CHECK_STOP_VERT": "21"}).returncode == 0
+    assert run(tmp_path, VERT, {"OT_PACK_CHECK_STOP_HOT": "1"}).returncode == 0          # hot threshold does not look at vertical bins
+    assert run(tmp_path, VERT).returncode == 0
+
+
+@needs_tclsh
+def test_calibration_count_comes_from_the_header_and_is_never_invented(tmp_path):
+    src = (HERE / "pack_check.tcl").read_text()
+    odd = tmp_path / "odd"
+    odd.mkdir()
+    (odd / "pack_check.tcl").write_text(src.replace("same script, 15 databases", "same script, 7 databases"))
+    tcl = tmp_path / "h.tcl"
+    tcl.write_text(f"source {odd / 'pack_check.tcl'}\nputs CALIB=$::ot_pack_calib_runs\n")
+    assert "CALIB=7" in subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True).stdout
+    (odd / "pack_check.tcl").write_text(src.replace("same script, 15 databases", "same script"))
+    assert "CALIB=unknown" in subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True).stdout
