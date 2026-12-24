@@ -274,6 +274,82 @@ def test_push_creates_a_missing_hub_file_and_an_equal_file_is_ok(tmp_path):
     assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 0
 
 
-def test_main_loop_pushes_through_the_append_only_step_for_both_files():
-    src = open(H.__file__).read()
-    assert "push_append_only(" in src.split("def main")[1] and 'intel2:{HUB}/"' not in src
+def test_push_appends_in_place_keeping_the_inode_and_waits_for_the_lock(tmp_path, capsys):
+    import subprocess
+    import time
+    local, hub = tmp_path / "r.tsv", tmp_path / "hub"
+    hub.mkdir()
+    (hub / "r.tsv").write_text("a\n")
+    ino = (hub / "r.tsv").stat().st_ino
+    local.write_text("a\nb\n")
+    holder = subprocess.Popen(["bash", "-c", 'exec 9>>"%s"; flock 9; echo held; sleep 4' % (hub / "r.tsv.lock")], stdout=subprocess.PIPE, text=True)
+    assert holder.stdout.readline().strip() == "held"                          # a second process holds the lock
+    t0 = time.time()
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None, lock_wait_s=1) == 75
+    assert time.time() - t0 < 3.5 and (hub / "r.tsv").read_text() == "a\n" and not list(hub.glob(".r.tsv.push-*"))
+    assert "lock" in capsys.readouterr().out
+    holder.wait()
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 0
+    assert (hub / "r.tsv").read_text() == "a\nb\n" and (hub / "r.tsv").stat().st_ino == ino
+
+
+def test_a_row_appended_on_the_hub_inside_the_gap_is_kept(tmp_path, monkeypatch):
+    import subprocess
+    local, hub = tmp_path / "r.tsv", tmp_path / "hub"
+    hub.mkdir()
+    (hub / "r.tsv").write_text("a\n")
+    local.write_text("a\nb\n")
+    real = subprocess.call
+
+    def call(cmd, *a, **k):                       # the hub-only row lands right before the remote step runs (the old check-then-mv gap)
+        if cmd[0] == "bash":
+            with open(hub / "r.tsv", "a") as f:
+                f.write("HUBONLY\n")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(H.subprocess, "call", call)
+    H.push_append_only(str(local), str(hub), "r.tsv", host=None)
+    text = (hub / "r.tsv").read_text()
+    assert "HUBONLY" in text and text.startswith("a\n")                      # refused (not a prefix) or kept: never replaced
+
+
+def test_main_pushes_both_files_each_pass(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(H, "harvest_once", lambda home: ([], []))
+    monkeypatch.setattr(H, "push_append_only", lambda src, dest, name, **k: calls.append((name, src, dest)) or 0)
+    assert H.main(["--home", str(tmp_path), "--once"]) == 0
+    assert sorted(c[0] for c in calls) == ["results.tsv", "results_markers.tsv"] and all(c[2] == H.HUB for c in calls)
+    monkeypatch.setattr(H, "push_append_only", lambda src, dest, name, **k: 3)
+    assert H.main(["--home", str(tmp_path), "--once"]) == 1                    # a refused push makes the pass fail (loud, retried)
+
+
+def test_a_failed_scp_removes_the_partial_copy_on_the_hub(monkeypatch):
+    seen = []
+
+    def call(cmd, *a, **k):
+        seen.append(cmd)
+        return 1 if cmd[0] == "scp" else 0
+    monkeypatch.setattr(H.subprocess, "call", call)
+    assert H.push_append_only("/x/r.tsv", "hubdir", "r.tsv") == 1
+    assert [c[0] for c in seen] == ["scp", "ssh"] and seen[1][-1].startswith("rm -f hubdir/.r.tsv.push-")
+
+
+def test_sweep_sync_uses_the_one_push_and_never_copies_over_the_hub_file():
+    import subprocess
+    sh = Path(H.__file__).with_name("sweep_sync.sh")
+    text = sh.read_text()
+    assert subprocess.run(["bash", "-n", str(sh)]).returncode == 0
+    assert 'harvest.py" push' in text and "cp " not in text.replace("cp -", "") and "scp" not in text and "mv " not in text
+
+
+def test_push_cli_appends_and_refuses_like_the_function(tmp_path):
+    import subprocess
+    local, hub = tmp_path / "local.tsv", tmp_path / "hub"
+    hub.mkdir()
+    (hub / "results.tsv").write_text("a\n")
+    local.write_text("a\nb\n")
+    run = lambda: subprocess.run(["python3", "-I", H.__file__, "push", "--local", str(local), "results.tsv", str(hub)], capture_output=True, text=True)
+    assert run().returncode == 0 and (hub / "results.tsv").read_text() == "a\nb\n"
+    (hub / "results.tsv").write_text("a\nb\nHUBONLY\n")
+    local.write_text("a\nb\nc\n")
+    r = run()
+    assert r.returncode == 3 and "NOT PUSHED" in r.stdout and (hub / "results.tsv").read_text() == "a\nb\nHUBONLY\n"

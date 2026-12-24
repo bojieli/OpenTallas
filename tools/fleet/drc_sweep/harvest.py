@@ -38,17 +38,22 @@ BASE = "/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2"
 HUB = "coord/lanes/evidence/SIGNED-DRC-SWEEP2"
 
 
-def push_append_only(src, dest_dir, name, host="intel2"):
+def push_append_only(src, dest_dir, name, host="intel2", lock_wait_s=60):
     """COORD 12-24 (TRUTH-RECHECK: a hub-only row was lost within two minutes, three times): the whole-file `scp results.tsv intel2:HUB/` overwrote rows
-    appended on the hub.  Now the copy goes to a temporary name beside the target, and ONE remote step moves it over the target only when the target's
-    current bytes are a PREFIX of it (cmp over the target's size); otherwise nothing is written and the temporary file is removed.
-    host=None runs it on this machine (tests).  -> 0 pushed (or equal), 3 hub NOT a prefix (loud line), other = the copy or the step failed"""
+    appended on the hub.  Now the file is copied to a temporary name beside the target and ONE remote step, under flock on <target>.lock (the lock-file
+    naming driver.sh and sweep_clear.sh use for RESULTS; sweep_sync_sqh2.sh takes NO lock: it does scp + cp after its own prefix check), checks that the
+    target's current bytes are a PREFIX of the copy (cmp over the target's size) and APPENDS only the bytes beyond them (tail -c >>): the target keeps
+    its inode and a row appended on the hub in the gap is never replaced.  Not a prefix: nothing is written, the temporary file is removed.
+    host=None runs it on this machine (tests).  -> 0 pushed (or equal), 3 hub NOT a prefix (loud line), 75 lock busy, other = the copy or the step failed"""
     tmp = ".%s.push-%d" % (name, os.getpid())
     tgt, t = "%s/%s" % (dest_dir, name), "%s/%s" % (dest_dir, tmp)
-    step = ('h=%s; t=%s; if [ -e "$h" ]; then s=$(stat -c%%s "$h"); '
-            '{ [ "$(stat -c%%s "$t")" -ge "$s" ] && cmp -s -n "$s" "$h" "$t"; } || { rm -f "$t"; exit 3; }; fi; mv "$t" "$h"') % (tgt, t)
+    step = ('h=%s; t=%s; exec 9>>"$h.lock"; flock -w %d 9 || { rm -f "$t"; exit 75; }; s=0; '
+            'if [ -e "$h" ]; then s=$(stat -c%%s "$h"); '
+            '{ [ "$(stat -c%%s "$t")" -ge "$s" ] && cmp -s -n "$s" "$h" "$t"; } || { rm -f "$t"; exit 3; }; fi; '
+            'tail -c +$((s+1)) "$t" >> "$h" && rm -f "$t"') % (tgt, t, lock_wait_s)
     if host:
         if subprocess.call(["scp", "-q", src, "%s:%s" % (host, t)]) != 0:
+            subprocess.call(["ssh", "-n", host, "rm -f %s" % t])                  # a partial copy must not stay beside the target
             return 1
         rc = subprocess.call(["ssh", "-n", host, step])
     else:
@@ -56,7 +61,11 @@ def push_append_only(src, dest_dir, name, host="intel2"):
         rc = subprocess.call(["bash", "-c", step])
     if rc == 3:
         print("harvest: NOT PUSHED %s: the hub copy is not a prefix of the local file (a row exists only on the hub); append it to the local master %s" % (name, src), flush=True)
+    elif rc == 75:
+        print("harvest: NOT PUSHED %s: the hub lock %s.lock is busy; retried next pass" % (name, tgt), flush=True)
     return rc
+
+
 MAX_TRIES = int(os.environ.get("HARVEST_MAX_TRIES", "5"))   # fetch / sha-check failures of one pair before UNFETCHABLE
 
 
@@ -192,7 +201,17 @@ def harvest_once(home, fetch=fetch_scp, push=push_scp, log=print):
     return got, failed
 
 
+def push_main(argv):
+    """python3 -I harvest.py push SRC NAME [DEST_DIR] [--local]: the one append-only push (this loop and sweep_sync.sh use it) -> its exit code"""
+    local = "--local" in argv                      # tests: DEST_DIR is on this machine
+    argv = [a for a in argv if a != "--local"]
+    src, name = argv[0], argv[1]
+    return push_append_only(src, argv[2] if len(argv) > 2 else HUB, name, host=None if local else "intel2")
+
+
 def main(argv=None):
+    if argv is None and len(sys.argv) > 1 and sys.argv[1] == "push":
+        return push_main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--home", default=os.path.expanduser("~/sweep2"))
     ap.add_argument("--once", action="store_true")
