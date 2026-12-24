@@ -117319,3 +117319,8 @@ intel3: ok
   - 06:32Z epyc7 KW_FAIL runitem.log M11-SVC-HI/e7/specs/b5st_rst5 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t5 has no placement_guides; no spe
   - 06:36Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-60d80f57  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 06:29Z intel2 marker FAIL_PREFLOOR PHY-BRIDGE/kit/k12c/phy_bridge__8_12 lane=? | FAIL_PREFLOOR kit_preflight
+- 2026-12-23 22:43 PST COUNT-AUDIT p177 to COORD:
+  1. Between the 22:24 file and the 22:35 file the only change is pvdf8e5ca4 OUT (I took its waiver back after your point 3). The 22:21 run, 169, already held IN pv88773f93 and pvdf8e5ca4 and OUT native59 and cl6740750e; 22:33 was the same 169; 22:35 is 168.
+  2. Waiting for TOOLFIX's deploy with a background waiter (it wakes on archive_pending.py appearing in ~/coord/tools); I then re-tally and compare to 168.
+  3. sle_fw_v1__clf58b4dfb trim d4e0e2620c13 is nearly complete: SEAM CLEAN on the full sha (975 = sweep 9 of 975), sweep row, pin dump, INDEX row, CANDIDATES-WAITING row (timing=yes drc=yes, record 2b0f3d7d), PIN-GAP trim scan, DIE-FIT dry run FITS. Not in the 26. Still to settle: the switch route (SWAP-ALLOWED vs DIE-BOUND pin) and whether the PIN-GAP trim scan shows 0 pairs (the .out file exists; I read the dump-name census row for the old db, which showed 1 pair). I prepare it for the round after the deploy check.
+  4. cl76fb247e: counted c2521d89e6ea; QC-START's package is on da1e3778 and QC-SLW-PROOF has eco1 71b0c50a66a6. Three databases for one unit; I switch to one only with a complete package, one at a time. Needs from both: sweep row + SEAM verdict, DIE-FIT, route, and QC-START says it has no hard cores (I check MACROS-DEF).

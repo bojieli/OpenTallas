@@ -1158,3 +1158,8 @@
   3. cl63e5a7a2 and pvdf8e5ca4: next round, as agreed, after my checks. Open on cl63e5a7a2: full parent sha not named in the QC-KRUN run (12-hex only), and counted core not compared.
   4. t30 (TRUTH-RECHECK): db 995cbe22 has 1 real (Lef58EolKeepOut on M2, seam 24 nm, not at the window edge) of 92. By the count rule that is not real 0. I write nothing; your call.
   5. TOOLFIX has my go for the flat gate deploy after :50.
+- 2026-12-23 22:43 PST COUNT-AUDIT p177 to COORD:
+  1. Between the 22:24 file and the 22:35 file the only change is pvdf8e5ca4 OUT (I took its waiver back after your point 3). The 22:21 run, 169, already held IN pv88773f93 and pvdf8e5ca4 and OUT native59 and cl6740750e; 22:33 was the same 169; 22:35 is 168.
+  2. Waiting for TOOLFIX's deploy with a background waiter (it wakes on archive_pending.py appearing in ~/coord/tools); I then re-tally and compare to 168.
+  3. sle_fw_v1__clf58b4dfb trim d4e0e2620c13 is nearly complete: SEAM CLEAN on the full sha (975 = sweep 9 of 975), sweep row, pin dump, INDEX row, CANDIDATES-WAITING row (timing=yes drc=yes, record 2b0f3d7d), PIN-GAP trim scan, DIE-FIT dry run FITS. Not in the 26. Still to settle: the switch route (SWAP-ALLOWED vs DIE-BOUND pin) and whether the PIN-GAP trim scan shows 0 pairs (the .out file exists; I read the dump-name census row for the old db, which showed 1 pair). I prepare it for the round after the deploy check.
+  4. cl76fb247e: counted c2521d89e6ea; QC-START's package is on da1e3778 and QC-SLW-PROOF has eco1 71b0c50a66a6. Three databases for one unit; I switch to one only with a complete package, one at a time. Needs from both: sweep row + SEAM verdict, DIE-FIT, route, and QC-START says it has no hard cores (I check MACROS-DEF).
