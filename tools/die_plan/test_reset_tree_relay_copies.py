@@ -82,3 +82,33 @@ def test_mutation_unkept_copy_is_caught():
     assert sum("keep_hierarchy = 1, keep = 1" in l and f"{r['name']}_k1" in l for l in lines) == 1
     broken = [l.replace("keep_hierarchy = 1, keep = 1", "") for l in lines]
     assert sum("keep_hierarchy = 1, keep = 1" in l and f"{r['name']}_k1" in l for l in broken) == 0
+
+
+def _plan_mode(mode, copies=None):
+    """mode 'pipelined' = rtl_lines plain loop; 'start' = release wavefront + reset.start broadcast = the _rtl_lines_start loop.
+    (the start=True of _plan keeps release pipelined, so it never reaches the START loop.)"""
+    raw = copy.deepcopy(PAIR)
+    raw.setdefault("reset", {}).update(release="pipelined") if mode == "pipelined" else raw.setdefault("reset", {}).update(release="wavefront", start="broadcast")
+    if copies is not None:
+        raw["reset"]["relay_copies"] = copies
+    assert schema.validate(raw) == [], schema.validate(raw)
+    return schema.Plan(raw)
+
+
+@pytest.mark.parametrize("mode", ["pipelined", "start"])
+def test_copies_without_a_sink_split_are_announced_loudly(mode, capsys):
+    """the copy nets have no consumer in this PR: with the key set the RTL and stderr both say so, per relay, with K-1 and the net names;
+    without the key nothing is printed and no NOTICE line exists (default stays byte-identical).  Both rtl loops are exercised."""
+    T0, r = _first_relay(_plan_mode(mode), "fa")
+    assert bool(T0.get("start")) == (mode == "start")
+    capsys.readouterr()
+    assert not any("NOTICE" in l for l in RT.rtl_lines(T0)) and capsys.readouterr().err == ""
+    T = RT.for_type(_plan_mode(mode, {"fa": {r["name"]: 4}}), "fa")
+    lines = RT.rtl_lines(T)
+    err = capsys.readouterr().err
+    notes = [l for l in lines if "NOTICE reset.relay_copies" in l]
+    assert len(notes) == 1 and "NOT wired" in notes[0] and "sink split must follow" in notes[0]
+    assert f"fa/{r['name']}: 3 copy net(s) {r['name']}_k1..{r['name']}_k3" in notes[0]
+    assert notes[0].lstrip().startswith("//") and notes[0].strip("/ ") in err and err.count("NOTICE") == 1
+    assert sum(f" {r['name']}_k{i} (" in l for l in lines for i in (1, 2, 3)) == 3   # the copies of this loop are really there
+    assert RT.relay_copy_notice(RT.for_type(_plan_mode(mode), "fa")) == []
