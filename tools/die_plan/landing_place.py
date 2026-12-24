@@ -2,6 +2,7 @@
 from pathlib import Path
 from collections import defaultdict
 from math import isfinite
+import os
 import re
 
 
@@ -1016,8 +1017,6 @@ def _soft_status_site(tn, type_row, source, published, band):
         x, y = point
         return isfinite(x) and isfinite(y) and 0 <= x <= w and 0 <= y <= h
 
-    if on_outline(xy):
-        return xy
     name = source['name']
     matches = [
         row for row in published
@@ -1027,6 +1026,30 @@ def _soft_status_site(tn, type_row, source, published, band):
         and row.get('xy_um') is not None and row['xy_um'] == row.get('pin_xy_um')
         and on_outline(row['xy_um'])
     ]
+    if on_outline(xy):
+        # SVC-LO-RTL 12-24 (M-IB2/IB7/IX2 3_3 'OT_CLAND no legal ... landing_ready_hbm_i0'): after a height growth the sidecar
+        # seat keeps the OLD position (y 2980.8, the old top edge, in a 4170 um outline; x=0 seats 1.0-1.2 mm along the edge from
+        # their pin): still on the outline, but 1.2 mm inside a macro (no row in +-17 um, the channel sites all taken by the ring
+        # band) or 1.2 mm from its pin, while the published row sits on the current pin.  A seat more than the status reach
+        # (17.28 um) from the unique current published row of the same band follows that row; within the reach (offset 0
+        # included) it is unchanged, so a unit whose seat already sits on its row is byte-identical.
+        x, y = xy
+        reach = 17.28
+        loose = [row for row in published
+                 if row['name'] == name and row.get('xy_um') is not None and row['xy_um'] == row.get('pin_xy_um')
+                 and all(row.get(role) == source.get(role) == f'landing_{role}_{name}' for role in ('ready', 'fault'))
+                 and on_outline(row['xy_um'])]
+        # strict same-band match first; a re-sited band also differs in band_use (IB1 attn_i0), so same name + nets next
+        alias = matches if len(matches) == 1 else loose
+        if len(alias) == 1:
+            ax, ay = alias[0]['xy_um']
+            return tuple(alias[0]['xy_um']) if ((ax - x) ** 2 + (ay - y) ** 2) ** 0.5 > reach else xy
+        if min(x, w - x, y, h - y) > reach and os.environ.get('OT_CLAND_STATUS_INTERIOR') == 'refuse':
+            raise ValueError(
+                f'CLAND-STATUS-SITE {tn}.{name}: ready/fault point {xy} is more than {reach:g} um from every edge of the '
+                f'{w:g}x{h:g} outline (inside the die, a stale pre-growth seat) with no unique current landing-band alias'
+            )
+        return xy
     if len(matches) == 1:
         return matches[0]['xy_um']
 
