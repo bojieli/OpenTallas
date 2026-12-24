@@ -1063,7 +1063,9 @@ def test_real_all_has_every_real_box_and_leaves_the_judgement_unchanged():
 
 
 def test_embedding_callers_drop_real_all_like_real_first():
-    import re
-    for f in ("signoff.py", "post_edit_drc.py"):
-        assert 'k not in ("real_first", "real_all")' in (Path(__file__).resolve().parent / f).read_text(), f
-    assert 'k not in ("real_first", "real_all")' in (Path(__file__).resolve().parents[1] / "physloop" / "actions" / "eco_reroute.py").read_text()
+    base = Path(__file__).resolve().parent
+    want = {"signoff.py": 1, "post_edit_drc.py": 1, "../physloop/actions/eco_reroute.py": 3}          # one strip per embedding site
+    for f, n in want.items():
+        t = (base / f).read_text()
+        assert t.count('k not in ("real_first", "real_all")') == n, f
+        assert 'if k != "real_first"' not in t, f                                                      # no site strips real_first alone
