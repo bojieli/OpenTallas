@@ -1,0 +1,2 @@
+unit	odb_sha256	ledger_row	remark	date
+slw_hc2 (trimmed)	0c6f6a704f3556e0ec4cde117aad92fb65a3618d6e55092054505267218ffdf2	MERGED-DRC.tsv line 843	db dead: wrong clock latencies (TT -141 ps, 24,555 hold ends per QC-TRIM-4); do not count	2026-12-24
