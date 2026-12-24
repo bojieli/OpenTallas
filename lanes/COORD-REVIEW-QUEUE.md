@@ -118884,3 +118884,14 @@ intel3: ok
 - OPS-LANE 02:04 PST trend: intel3 scratch2 55054 MB.
 - 2026-12-24 02:04 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 10:04Z
 - 2026-12-24 02:05 PST HOST-REPORT 2026-12-24 02:05 | tolera L126.53/112 units0 free228G | loved- L99.10/96 units28 free156G | outgoi L90.79/96 units33 free367G | renewe L69.82/96 units33 free144G | civil- L77.33/96 units29 free198G | mighty L99.88/96 units23 free177G | exact- L106.07/96 units32 free586G | helped L130.07/112 units26 free55G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-24 02:05 PST FLEET-FIX HOST TABLE 10:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 40 GB | 0 | 225 GB free | new folders ok |
+  | epyc7 | 108 GB | 0 | 152 GB free | new folders ok |
+  | epyc8 | 272 GB | 0 | 361 GB free | new folders ok |
+  | epyc9 | 190 GB | 0 | 147 GB free | new folders ok |
+  | epyc10 | 242 GB | 0 | 207 GB free | new folders ok |
+  | epyc13 | 175 GB | 0 | 176 GB free | new folders ok |
+  | epyc14 | 144 GB | 0 | 585 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |

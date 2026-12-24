@@ -3564,3 +3564,14 @@
   - 09:43Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t4-269c8ad3  lane=CLOSURE-SVC-LO | (no error line in journal)
 - 2026-12-24 02:01 PST FLEET-FIX [FLEET-FIX -> COORD] 10:01Z epyc9 scratch2 free 135.4 GB (+6.4 GB/h since watch start); epyc8 scratch2 free 377 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 02:04 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 10:04Z
+- 2026-12-24 02:05 PST FLEET-FIX HOST TABLE 10:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 40 GB | 0 | 225 GB free | new folders ok |
+  | epyc7 | 108 GB | 0 | 152 GB free | new folders ok |
+  | epyc8 | 272 GB | 0 | 361 GB free | new folders ok |
+  | epyc9 | 190 GB | 0 | 147 GB free | new folders ok |
+  | epyc10 | 242 GB | 0 | 207 GB free | new folders ok |
+  | epyc13 | 175 GB | 0 | 176 GB free | new folders ok |
+  | epyc14 | 144 GB | 0 | 585 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
