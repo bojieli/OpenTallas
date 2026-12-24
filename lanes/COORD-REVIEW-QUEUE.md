@@ -103804,3 +103804,10 @@ intel3: ok
   5 Nine more fresh packets already at COUNT-AUDIT (LLd, LLfd, LLfu, NNfd, NNfu, cfg7_seq, hcpost, qbank_N, l5f; l0r, l1c earlier): they need only COUNT-AUDIT rows.
   Not close: t42__cl4bd1432c (port-only hold, wrong generation, db lacks 17 plan taps), trial-plan rows (payload536, rstg, gunit_l3, qbank_S, bksel_c: signed on trial plan, count NO until S81 plan final), sig3 lint 35/43 PASS, 8 FAIL (db lacks taps or rst_o_0). I submit nothing new under your cap; 8 earlier jobs run on. All four dies: I only hold S81 here; KV is SIGN-KV, HEAD/QC are other lanes.
 - 2026-12-24 13:36 PST DIED [KV-TIME-SIGN] ot-run oth-ubuntu-1417661-1798147735 on civil-redfish: rc=3 after 468 s, ended 21:36:38, log /srv/opentallas-scratch2/claude/KV-TIME-SIGN/units/kv3_io_cor/rb1/rb.log, cmd: --mem 90 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-TIME-SIGN/units/kv3_io_cor/rb1 --hosts epyc10 -- python3 -I /srv/opentallas-sc | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./rb.log: ROUTE_BIND REFUSED oom 7eb9bcf07cd2 re-check needs 67 GB: the iter0 session of a 206; job log tail: ./rb.log: ot-run: io pressure full avg60: epyc10 2.7 % ./rb.log: ot-run: -> epyc10 ./rb.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d9ffc23943f2 (current; TOOLSTALE reference for the whole r
+- OPS-LANE 13:37 PST trend: intel3 scratch2 192799 MB.
+- 2026-12-24 13:37 PST FLEET-FIX 30-min disk line 21:37:19Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

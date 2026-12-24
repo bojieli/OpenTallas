@@ -4586,3 +4586,9 @@
   - 21:18Z intel3 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v3n/c5_v3n_pvwd/gen/kv3_pv_v3n lane=KV-PV-REBUILD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 21:23Z intel3 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v12/c5_v12_pvwd/gen/kv3_pv_v12 lane=KV-PV-REBUILD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 21:24Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-318684 exit=137 oth-ubuntu-300874-1798147053
+- 2026-12-24 13:37 PST FLEET-FIX 30-min disk line 21:37:19Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
