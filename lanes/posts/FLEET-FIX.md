@@ -3926,3 +3926,7 @@
   epyc14  samples 143 min   43 GB P5  112 P50  257 | <100 GB:  6 samples  <80 GB:  5 samples (23 18:10, 23 18:20, 23 18:30, 24 03:50...)
   intel2  samples  95 min  177 GB P5  227 P50  417 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min   41 GB P5   78 P50  358 | <100 GB: 17 samples  <80 GB:  8 samples (23 16:20, 23 17:10, 23 17:30, 23 17:40...)
+- 2026-12-24 06:05 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 14:05Z (read-only watch; owner lane in column; no restart by me):
+  - 13:52Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-3313082 exit=137 oth-ubuntu-3312495-1798119952
+  - 13:47Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: hgiw_cl42fix_A exit=137 oth-ubuntu-22071-1798100902
+  - 13:54Z intel2 runitem runitem-hd_lep0N-d995af89  lane=? | (no error line in journal)
