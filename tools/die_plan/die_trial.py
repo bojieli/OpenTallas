@@ -4442,11 +4442,13 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
+BM_M3_RESIDUE = False    # --block-metal-m3-residue: the abstract's OBS also gets the real M3 its own OBS does not cover (block_metal.add_obs residue)
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
 EXTRA_PART_REGION = None  # {die-owned part: region} of the late attach
 EXTRA_TAPS = None        # --extra-taps FILE: die-owned clock taps (die_owned.load_extra_taps)
 DIE_CELLS = []           # --die-cells: [(name, x0, y0, x1, y1)] um of die-owned cells (die_owned.load_die_cells)
+START_GL = None          # --start-gl: {dir, root_rects} (start_gl.py): REAL START cells instead of the NOT-REAL anchors; None = nothing changes
 DIE_CELLS_FILE = None    # the --die-cells file, read ONCE in main (die_owned.read_die_cells_file): the cells are parsed from these bytes, the kit copies and records them
 DIE_CELL_MAPS = None     # --die-cell-bays DIR: {type: flop-sized BayMap}
 BAY_DME = False          # --bay-dme: the tree builder itself sites on / by bays (clock_site: SiteMap.bay)
@@ -7676,7 +7678,7 @@ def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     if f is None:
         return text
     m = BM.load_map(f)
-    text, st = BM.add_obs(text, m, merge_nm)
+    text, st = BM.add_obs(text, m, merge_nm, residue=BM_M3_RESIDUE)
     rec.setdefault(tn, {})["block_metal_obs"] = dict(map=f, odb=m["odb"], odb_sha256=m["odb_sha256"], rects=st)
     return text
 
@@ -7755,7 +7757,7 @@ def _bay_key(raw_txt, mod, bays, cell_at, map_path, cellmap_path, bm_path, merge
     # BO.OPEN_MARGIN_NM (env OT_BAY_OPEN_MARGIN_NM, read at import) shapes the openings: a margin of 0 and of 500 must never share an entry
     return _abs_key("bay", hashlib.sha256(raw_txt.encode()).hexdigest(), mod, sorted(bays), sorted(cell_at),
                     sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()),
-                    BO.OPEN_MARGIN_NM)
+                    BO.OPEN_MARGIN_NM, BM_M3_RESIDUE)
 
 
 def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns, halo):
@@ -7906,6 +7908,14 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
+def _closed_view_key(view_bytes, module, smod_tn, sc, iw_tn, low_tn, landing_infra, merge_nm, bmf, clock_pins):
+    """cache key of one type's closed-view abstract: every input by CONTENT, and the --block-metal-m3-residue switch (an abstract made with it must never be served
+    to a run without it: it would pass the gate's M3 check with no sign in the record; COORD / PR-REVIEW on #988)"""
+    return _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), module, smod_tn, sorted(sc), iw_tn, low_tn,
+                    landing_infra, merge_nm, hashlib.sha256(Path(bmf).read_bytes()).hexdigest() if bmf else None, clock_pins,
+                    BM_M3_RESIDUE)
+
+
 def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infra, block_metal, merge_nm, ab):
     """the closed-view abstract of one type (--abstract-cache: by content of the view, windows, landing pins, block-metal map).
     Writes out/abstracts/<smod>.lef, fills ab[tn]; -> (raw text before block metal, cache hit)"""
@@ -7916,9 +7926,8 @@ def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infr
         _w[bus] = max(_w.get(bus, 0), bit + 1)
     _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
     _bmf = BM_find_map_safe(block_metal, tn)
-    _k1 = _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), t["module"], smod_tn, sorted(_sc), iw_tn, low_tn,
-                   landing_infra, merge_nm, hashlib.sha256(Path(_bmf).read_bytes()).hexdigest() if _bmf else None,
-                   sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
+    _k1 = _closed_view_key(view_bytes, t["module"], smod_tn, _sc, iw_tn, low_tn, landing_infra, merge_nm, _bmf,
+                           sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
     _hit = _abs_cache_get("view", _k1)
     if _hit:
         (out / "abstracts" / f"{smod_tn}.lef").write_bytes(_hit["final.lef"])
@@ -8278,6 +8287,10 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     if meta.get("count_policy"):
         (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     record_die_cells_file(out, meta, DIE_CELLS_FILE, DIE_CELLS)
+    if START_GL:
+        import start_gl
+        rep = start_gl.build(START_GL["dir"], out / "start_gl", start_gl.read_root_rects(START_GL["root_rects"]) if START_GL["root_rects"] else None)
+        meta["start_gl"] = dict(rep, dir=str(START_GL["dir"]), root_rects=START_GL["root_rects"], out="start_gl")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
@@ -8838,6 +8851,8 @@ def main(argv=None):
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
     k.add_argument("--block-metal-gate", choices=("fail", "report"), default="fail",
                    help="what a gate FAIL (uncovered real metal) does when maps are given or required (default: fail)")
+    k.add_argument("--block-metal-m3-residue", action="store_true",
+                   help="also write the real M3 (check-only layer) that the abstract's own OBS leaves uncovered, so the gate's M3 check passes by construction")
     k.add_argument("--block-metal-require", action="store_true", help="a placed type without a map fails the gate")
     k.add_argument("--block-metal-merge-nm", type=int, help="coarser OBS: close along-track gaps up to this length")
     k.add_argument("--plan-root", action="append", default=[],
@@ -8905,6 +8920,10 @@ def main(argv=None):
                         "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
+    k.add_argument("--start-gl", metavar="DIR",
+                   help="REAL START cells (tools/die_plan/start_gl.py): DIR = the e3b real_start directory (MANIFEST.sha256 verified; its start_stages.json must be the --die-cells file); the kit gets "
+                        "start_gl/ (netlist + place_inst for mk_combo_kv OT_START_GL).  Refused when a cell has no room or the root cells have no rectangle.  Without it nothing changes")
+    k.add_argument("--start-root-rects", metavar="JSON", help="--start-gl: rectangles of the root counter's cells ([[name,x0,y0,x1,y1],...] um); without it a root cell has no place and the build is refused")
     k.add_argument("--solve-sidecar", metavar="JSON",
                    help="STRAP-AGREE (kit with --die-cells of a count-aligned plan, required): the sidecar the START solve read; "
                         "its per-instance count straps and cycles must equal --top-straps and the plan, else the kit stops")
@@ -9190,6 +9209,7 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    globals()["BM_M3_RESIDUE"] = bool(getattr(a, "block_metal_m3_residue", False))
     if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
         ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
@@ -9395,6 +9415,22 @@ def main(argv=None):
             _dcf = die_owned.read_die_cells_file(a.die_cells)       # read once: parse, hash and (in write_kit) copy these bytes
             globals()["DIE_CELLS"] = die_owned.parse_die_cells(_dcf["data"], _dcf["path"])
             globals()["DIE_CELLS_FILE"] = _dcf
+        if a.start_gl:
+            import start_gl
+            if not a.die_cells:
+                raise SystemExit("die_trial: --start-gl needs --die-cells (the flop rectangles of the same start_stages.json)")
+            try:
+                _h = start_gl.verify_dir(a.start_gl)
+                if _dcf["sha256"] != _h["start_stages.json"]:
+                    raise start_gl.StartGlError("--die-cells is not the start_stages.json of the --start-gl directory (sha256 differs)")
+                import tempfile
+                with tempfile.TemporaryDirectory() as _tmp:          # an early refusal, before the long build; write_kit builds the real output
+                    start_gl.build(a.start_gl, _tmp, start_gl.read_root_rects(a.start_root_rects) if a.start_root_rects else None)
+            except (start_gl.StartGlError, OSError, ValueError, KeyError) as e:
+                raise SystemExit(f"die_trial: --start-gl refused: {e}")
+            globals()["START_GL"] = dict(dir=str(Path(a.start_gl).resolve()), root_rects=str(Path(a.start_root_rects).resolve()) if a.start_root_rects else None)
+        elif a.start_root_rects:
+            raise SystemExit("die_trial: --start-root-rects goes with --start-gl")
         if a.die_cell_bays:
             import clock_free_bays
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)

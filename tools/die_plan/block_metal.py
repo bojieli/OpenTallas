@@ -260,10 +260,13 @@ def check_size(m, size_nm, what):
                          f"abstract is {list(size_nm)} nm (stale view: extract the map from a view of this outline)")
 
 
-def add_obs(text, m, merge_nm=None, layers=None):
+def add_obs(text, m, merge_nm=None, layers=None, residue=False):
     """the abstract LEF `text` with OBS added for the real block metal of map `m` on `layers`: every map rect, minus a
     min-spacing window around the abstract's own pins on that layer (pin access), minus rects an existing OBS rect
     already contains.  merge_nm: close gaps up to this length along the preferred direction (coarser superset).
+    residue (DIE-HEAD 12-23, kit 2h: the abstract's M3 OBS is the plan's coarse one, so real M3 sticks out of it by slivers and the gate fails): the
+    CHECK_ONLY layers of a default call are written too, but ONLY the part of the real metal that the abstract's OBS and pins (grown 1 nm, as gate() does)
+    do not already cover.  Off: nothing changes (no M3 written).
     -> (new text, stats {layer: rects added})"""
     size, pins, obs = lef_parts(text)
     if size is None:
@@ -271,7 +274,7 @@ def add_obs(text, m, merge_nm=None, layers=None):
     check_size(m, size, "add_obs")
     layers_default = layers is None
     layers = read_layers(m, layers, "add_obs")
-    if layers_default:
+    if layers_default and not residue:
         layers = tuple(L for L in layers if L not in CHECK_ONLY)
     block, st = [], {}
     for L in layers:
@@ -284,6 +287,8 @@ def add_obs(text, m, merge_nm=None, layers=None):
         rs = [(max(a, 0), max(b, 0), min(c, W), min(d, H)) for a, b, c, d in rs]
         rs = [r for r in rs if r[2] > r[0] and r[3] > r[1]]
         rs = _contained(rs, obs.get(L, []))
+        if residue and layers_default and L in CHECK_ONLY:
+            rs = subtract(rs, [(a - 1, b - 1, c + 1, d + 1) for a, b, c, d in obs.get(L, []) + pins.get(L, [])])
         rs = subtract(rs, pin_windows(pins, L))
         if not rs:
             continue
