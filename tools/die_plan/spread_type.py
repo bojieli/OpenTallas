@@ -1542,7 +1542,7 @@ def main(argv=None):
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(org_err or (rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool((rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
