@@ -101906,3 +101906,4 @@ intel3: ok
   16 min | M11-SVC-HI | ..SVC-HI/e7/m11kit/trial_rst1_spread_r24b_gen3/gen | asked epyc9 | declared 64 -> keep (?) | gate@epyc9 ot-heavy: BLOCKED 10 min on renewed-glider by memory: SIMPLE_PEAK: MemAvailable 86 - 48 he | admits now: none
 - 2026-12-24 08:30 PST FLEET epyc8 disk 08:30 PST: 94% used, 507 GB free (posted on change only: bucket or >=15 GB step; last 526 GB)
 - 2026-12-24 08:30 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 08:30 DIE-QC epyc14 scratch2 free 450 GB, falling 29 GB/h, floor ETA 14 h; exported 2004 tiles, region.odb deleted 1164
