@@ -101990,3 +101990,9 @@ intel3: ok
 - 2026-12-24 08:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6025 min, rt/current 4254ea4a2525: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 08:44 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2607280-1798130637 on renewed-glider: rc=1 after 16 s, ended 16:44:07, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/lp_win/shapes.log, cmd: --mem 14 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/lp_win -- bash -c docker run --rm --network none --mem | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./shapes.log: ot-run: PREFLIGHT WARN: the command names 2 path(s) present on no candidate host
 - 2026-12-24 08:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 503 GB, load 77.75 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-24 08:44 PST S81-DSDV-DEAD, 16:46Z, resume after epyc10 stop (host + pid), in place on epyc10 (data is there; the copy path runs at about 0.6 MB/s, so I did not move it; epyc10 has 680 GB free now):
+  - armb_trial_t10G4s placement: ot-run 1760939, resumed from 3_2_place_iop.odb (3_3_place_gp had no checkpoint, so it restarts there). Waiting for memory at admission (48 GB ask).
+  - armb_trial_c3x_low2 placement: ot-run 1760941, same state (3_2 done, restarts 3_3). The only c3x in layout, so I resumed it.
+  - kitb_t10sp4i and kitb_t8sp1i: binds are clean (n_errors 0 for both, bind_report present). The run-item died in gen; the chain scripts are restarted (chaingP2 pids 1760942 t10, 1760944 t8, ask 48 GB). The kit step runs again from the start.
+  - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
+  - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
