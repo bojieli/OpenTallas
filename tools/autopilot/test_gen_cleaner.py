@@ -351,3 +351,44 @@ def test_process_command_line_path_keeps(env):
         r = row(env.run()); assert r["decision"] == "KEEP" and "process" in r["reason"]
     finally:
         p.kill(); p.wait()
+
+
+# ---- COORD real-host misses (#1151): (a) running sibling attempt of the same work dir, (b) 0-byte route odb, (c) `--dir=PATH` ----
+def test_running_sibling_attempt_of_same_work_dir_keeps(env):
+    good(env)
+    att2 = env.tmp / "att2"; att2.mkdir()
+    (att2 / "spec.json").write_text(json.dumps({"work": WORK, "gen_host": "dst", "hub": "hubx", "hosts": ["src"], "item": "unit_1"}))
+    for st in sorted(GC.BUSY):
+        env.write_state({"k2": {"die": "d", "item": "unit_1b", "status": st, "dir": str(att2), "started": time.time() - 3600}})
+        r = row(env.run()); assert r["decision"] == "KEEP" and "sibling" in r["reason"] and st in r["reason"], (st, r)
+    env.write_state({"k2": {"die": "d", "item": "unit_1b", "status": "FAIL", "dir": str(att2), "started": time.time() - 3600}})
+    assert row(env.run())["decision"] == "DELETE"                       # a finished sibling does not hold it
+
+
+def test_zero_byte_route_odb_is_no_route_output(env):
+    good(env, route=False)
+    d = env.base / "dst" / WORK.lstrip("/") / "gen" / "unit_1" / "run/results/asap7/dp_u/base"
+    (d / "5_2_route.odb").write_bytes(b"")
+    r = row(env.run()); assert r["decision"] == "KEEP" and r["route"] == "not-past-route"
+    (d / "5_2_route.odb").write_bytes(b"real")
+    assert row(env.run())["route"] == "past-route"
+
+
+def test_zero_byte_route_odb_does_not_hide_a_real_other_route(env):
+    good(env, route=False)
+    d = env.base / "dst" / WORK.lstrip("/") / "gen" / "unit_1" / "run/results/asap7/dp_u/base"
+    (d / "5_2_route.odb").write_bytes(b""); (d / "6_final.odb").write_bytes(b"final")
+    assert row(env.run())["route"] == "past-route"
+
+
+@pytest.mark.parametrize("form", ["--dir={}", "--dir {}", "X={}", "a:{}:b"])
+def test_process_option_equals_path_keeps(env, form):
+    src = good(env)
+    arg = form.format(str(src / "unit_1")) if "{}" in form and " " not in form else None
+    argv = ["bash", "-c", "sleep 30; true", "x"] + (form.format(str(src / "unit_1")).split(" ") if arg is None else [arg])
+    p = subprocess.Popen(argv, cwd="/")
+    try:
+        r = row(env.run()); assert r["decision"] == "KEEP" and "process" in r["reason"], r
+    finally:
+        p.kill(); p.wait()
+    assert row(env.run())["decision"] == "DELETE"

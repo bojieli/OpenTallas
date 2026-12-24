@@ -33,7 +33,7 @@ DONE_OK = {"PASS", "ENQUEUED"}                                     # status of a
 
 PROBE = r'''[ -d /proc/self ] && echo "KC_PROCOK"
 find /proc/[0-9]*/cwd /proc/[0-9]*/fd -maxdepth 1 -type l -lname '/srv/*' -printf 'KC_PROC %l\n' 2>/dev/null | sort -u
-cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -a '^/srv/' | sort -u | sed 's/^/KC_PROC /'
+cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -ao '/srv/[^[:space:]:=;&|"'"'"']*' | sort -u | sed 's/^/KC_PROC /'
 H="${OT_INPUT_HOLDER_DIR:-$HOME/.local/state/ot-input-holder/paths.d}"
 if [ -d "$H" ]; then echo "KC_HOLDOK"; cat "$H"/*.txt 2>/dev/null | sed -e 's/\t.*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d' | sed 's/^/KC_HOLD /'; fi
 LD="${OT_LEASE_DIR:-$HOME/.local/state/ot-leases}"
@@ -49,7 +49,7 @@ while IFS= read -r W; do
  find "$g" \( -name .keep -o -name KEEP-TREE \) -print -quit 2>/dev/null | sed 's/^/KC_KEEP /'
  find "$g" -type f -size +1048576c \( -name '*.odb' -o -name '*.odb.zst' -o -name '*.def' -o -name '*.spef' \) -print0 2>/dev/null | while IFS= read -r -d '' f; do echo "KC_FILE $(sha256sum "$f" | cut -d' ' -f1) $(stat -c %s "$f") ${f#"$g"/}"; done
  for f in "$g"/*/run/results/asap7/*/base/3_place.odb; do [ -f "$f" ] && sha256sum "$f" && echo "SIZE $(stat -c %s "$f") $f"; done
- for f in "$g"/*/run/results/asap7/*/base/5_2_route.odb "$g"/*/run/results/asap7/*/base/5_route.odb "$g"/*/run/results/asap7/*/base/6_final.odb; do [ -f "$f" ] && echo "KC_ROUTE $f"; done
+ for f in "$g"/*/run/results/asap7/*/base/5_2_route.odb "$g"/*/run/results/asap7/*/base/5_route.odb "$g"/*/run/results/asap7/*/base/6_final.odb; do [ -s "$f" ] && echo "KC_ROUTE $f"; done
  echo "KC_END"
 done; true'''
 
@@ -208,6 +208,9 @@ def decide(rec, host, copy, dst, recs, kw, roots, min_age_s, now, glob=None):
         return "KEEP", "this is the gen host: the authoritative copy", proof, route
     if rec["status"] in BUSY:
         return "KEEP", f"attempt status {rec['status']}", proof, route
+    sib = next((o for o in recs if o is not rec and o["status"] in BUSY and o["work"] and o["dir"] != rec["dir"] and related(o["work"], work)), None)
+    if sib:
+        return "KEEP", f"sibling attempt {sib['dir']} of this work dir is {sib['status']}", proof, route
     if copy is None:
         return "KEEP", "no gen dir on host", proof, route
     if not copy["layout"]:
