@@ -13,7 +13,7 @@ import kit_wave as KW
 REAL_HOLDER = KW.hold_generation_directory
 
 
-def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=()):
+def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=(), run_rc=0):
     odb = odb or {}
     def fake(argv, capture_output=True, text=True, timeout=None, **_kw):
         s = " ".join(argv)
@@ -26,7 +26,8 @@ def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc
         elif "stack13_postgen.py" in s:
             out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "run_kit.sh" in s:
-            out = "ot-run: RAN on epyc2 (unit oth-1): exit 0\n"
+            out = f"ot-run: RAN on epyc2 (unit oth-1): exit {run_rc}\n"
+            rc = run_rc
         elif "sha256sum" in s and "3_place.odb" in s:
             host = next((x for x in ("epyc2", "intel1") if f" {x} " in f" {s} " and s.split()[0] == "ssh"), "hub")
             if host in odb_rc:
@@ -56,10 +57,15 @@ def spec(d, gen_host="intel1"):
 
 
 class Clean(unittest.TestCase):
-    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=()):
+    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=(), clean="1", run_rc=0):
         calls = []
+        old_env = KW.os.environ.get("OT_KW_CLEAN")
+        if clean is None:
+            KW.os.environ.pop("OT_KW_CLEAN", None)
+        else:
+            KW.os.environ["OT_KW_CLEAN"] = clean       # the clean step is opt-in (COORD 12-24); the tests below that look at it ask for it
         real = KW.subprocess.run
-        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc)
+        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc, run_rc)
         holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
         sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
@@ -71,6 +77,10 @@ class Clean(unittest.TestCase):
             KW.subprocess.run = real
             KW.hold_generation_directory = holder
             KW.time.sleep = sleep
+            if old_env is None:
+                KW.os.environ.pop("OT_KW_CLEAN", None)
+            else:
+                KW.os.environ["OT_KW_CLEAN"] = old_env
         return calls
 
     def test_place_and_hub_copies_removed_after_push(self):
@@ -206,3 +216,67 @@ def test_generation_holder_survives_mkdir_and_releases_after_failure(tmp_path, m
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CleanIsOptInAndSuccessOnly(Clean):
+    def removed(self, calls):
+        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c and "epyc2" in c]
+
+    def test_default_nothing_is_removed_even_after_a_good_place(self):
+        calls = self.go(clean=None)
+        self.assertEqual(self.removed(calls), [])
+        self.assertTrue(any("rsync" in c for c in calls))              # the copy back itself still happens
+
+    def test_a_failing_place_stage_leaves_gen_and_the_odb_even_when_the_copies_look_equal(self):
+        """19:56Z launch_sc8 on epyc10: place rc != 0, 3_place.odb (an earlier one) equal on both hosts, clean_epyc10 removed the only complete copy"""
+        calls = self.go(clean="1", run_rc=1)
+        self.assertEqual(self.removed(calls), [])
+        self.assertFalse([c for c in calls if c.startswith("ssh") and "rm -rf" in c and "/run/results" in c])
+        calls = self.go(clean=None, run_rc=1)
+        self.assertEqual(self.removed(calls), [])
+
+    def test_opt_in_and_success_still_cleans_after_the_proof(self):
+        self.assertTrue(self.removed(self.go(clean="1", run_rc=0)))
+        self.assertEqual(self.removed(self.go(clean="0", run_rc=0)), [])      # only the value 1 opts in
+
+    def test_clean_after_place_decides_on_the_flag_then_the_return_code(self):
+        self.assertIn("OT_KW_CLEAN", KW.clean_after_place(0, {}))
+        self.assertIn("rc 1", KW.clean_after_place(1, {"OT_KW_CLEAN": "1"}))
+        self.assertIn("rc 143", KW.clean_after_place(143, {"OT_KW_CLEAN": "1"}))
+        self.assertEqual(KW.clean_after_place(0, {"OT_KW_CLEAN": "1"}), "")
+
+    def test_the_probe_of_the_placed_kit_runs_before_any_clean_and_a_failed_probe_cleans_nothing(self):
+        """QC-IDLE-5 19:56Z: clean_epyc10 / clean_intel2 ran, then place_probe looked into the deleted tree: KW_PLACE_NO_ODB, KW_FAIL place"""
+        calls = self.go(clean="1")
+        probe = next(i for i, c in enumerate(calls) if "ls /w/gen/T/run/results/asap7/*/base/3_place.odb" in c)
+        rms = [i for i, c in enumerate(calls) if "rm -rf /w/gen" in c and "mkdir" not in c]
+        self.assertTrue(rms and probe < min(rms))
+
+    def test_a_probe_that_finds_no_odb_leaves_every_copy(self):
+        """the copies prove equal (sha), the probe still finds no 3_place.odb on any named host: nothing is removed"""
+        calls = []
+        real = KW.subprocess.run
+        base = fake_run_factory(calls)
+
+        def no_odb_probe(argv, **kw):
+            r = base(argv, **kw)
+            if "ls /w/gen/T/run/results/asap7/*/base/3_place.odb" in " ".join(argv):
+                r.stdout = ""
+            return r
+        KW.subprocess.run = no_odb_probe
+        KW.os.environ["OT_KW_CLEAN"] = "1"
+        holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
+        sleep, KW.time.sleep = KW.time.sleep, lambda _s: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                KW.run_item(spec(d))
+        finally:
+            KW.subprocess.run = real
+            KW.hold_generation_directory = holder
+            KW.time.sleep = sleep
+            KW.os.environ.pop("OT_KW_CLEAN", None)
+        self.assertEqual([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c], [])
+
+    def test_the_recovery_note_is_not_part_of_the_failure_text(self):
+        src = (Path(__file__).with_name("kit_wave.py")).read_text()
+        self.assertIn('if "OT_POSTPLACE_RECOVERY" not in ln', src)
