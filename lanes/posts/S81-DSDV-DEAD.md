@@ -474,3 +474,8 @@
   kv512: kv512V4 placement on epyc7 (3_x timing repair); old d2c GRT arm on epyc14 (625 overflow, finishing).
   iq t1, lepe/lepw_mu t1: not mine (DSDV-LIVE).
   Hosts: I will also use epyc9 (only after FLEET-FIX/disk allows: it is draining now), epyc7, hub scratch2 for further kits/placements when binds are clean; none waits for a host right now.
+- 2026-12-24 01:26 PST S81-DSDV-DEAD 09:30Z: DIE-S81 routed-partner window check (armcheck2.py, w5 stepN_w5.json) on the three routed arms, plan rows from epyc14 treeB_t10X, copies in epyc7 S81-DSDV-DEAD/planshare/:
+  - armb_t4 (DETAILED ROUTE) plan_B5rs_t4.json 52f6e0a85b8c: 14 of 14 buses off, 6423 bits, offsets -129.6 x12 and -1045.44 x2, identity 0, mirror 0. DOES NOT FIT w5. (Caveat: I have no chain log for armb_t4, I took plan_B5rs_t4.json as the row it used.)
+  - armb_t5 (GRT) plan_B5rs_t5.json 6f04d6627901 (chain log sha): 8 of 8 off by -1028.16, 5060 bits. DOES NOT FIT w5.
+  - armb_t8g (DETAILED ROUTE) plan_B5rs_t8g.json 339cfe095783 (chain log sha): 22 of 22 match. FITS. t8Xc also 22/22.
+  Per-bus file epyc7 /dev/shm/dead_lane/out.tsv. So t4 and t5 old routes cannot meet the die; the hours on them (t4 DRT, t5 GRT) do not count. t8g keeps going. New t4 row = SPREAD-TOOL on w5, new t5 row not yet owned: trial_t5Y (8/8 match) is the candidate for t5.
