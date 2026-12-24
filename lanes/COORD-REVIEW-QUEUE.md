@@ -118635,3 +118635,4 @@ intel3: ok
   sle_su_l0 cl086d85ba | QC-REBUILD ECO on intel3 (not mine) | intel3 | -
   Everything else of mine finished.
 - 2026-12-24 01:28 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=17.17 avg60=16.87; load 74.79
+- 2026-12-24 01:29 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-1146694-1798102158 on civil-redfish: rc=1 after 2386 s, ended 09:29:02, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank3_asbuilt_DO_NOT_COUNT/run_plan/submit.out, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank3_asbuilt_DO_NOT_COUNT/run_plan --mem 39 --threads 8 --max-wa | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc10 12.5 % (> 10: ordered last)
