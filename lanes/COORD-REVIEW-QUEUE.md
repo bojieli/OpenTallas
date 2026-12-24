@@ -101019,3 +101019,10 @@ intel3: ok
   - 14:10Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3750202-4758 exit=137 oth-ubuntu-3745141-1798121348
   - 14:11Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco_fork exit=137 oth-ubuntu-660570-1798121423
 - 2026-12-24 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 588 GB free (posted on change only: bucket or >=15 GB step; last 604 GB)
+- 2026-12-24 06:20 PST S81-DSDV-DEAD, status at 14:22Z (block, host, pid, step):
+  - c1x t10 with t10sp4 (701e1b75, 2347.68 x 1494.88, restamp plan 2f0450c8, tag t10sp4g): I am the launcher. S81-DSDV-LIVE confirms it has not started t10 or t8sp1st. The strict bind runs on epyc9, ot-run (launched 14:20Z, waiting for admission, 64 GB, rt 24c4). The earlier t10sp4f bind was stopped by me at 13:22Z (it was heading for errors>0). The kit step follows right after the bind with the private rt f9b70b2f1705 (#1092; copy at $L/cs/rtroot/f9b70b2f1705 on epyc9, sha-equal tar from intel2) and OT_PLAN_VALIDATE_SCOPE=type, so the 9 baseline errors on other blocks do not stop it. The kit gets DO_NOT_COUNT_PLAN_ERRORS.
+  - c3x t1 with c3xw3 (3dafc7a9): acddcb89a277f91df is the launcher; I do not start it. The old c3x_low2 stays as is (epyc10, ot-run 778994, in lint).
+  - c1x t10 old row t10G4s: stays (epyc10, ot-run 699049, in lint).
+  - c1x t8: t8sp1st has no bind or kit anywhere yet. I have not started it. Binds of my t8 rows: t8R2rf clean (rc=0, 0 errors; fstart OK); t8W2 kit in lint on epyc14. I will start the t8sp1st bind next, if the plan file exists, after the t10 bind is admitted. LIVE has not started it either.
+  - c1x t9 (t9w5): S81-DSDV-LIVE owns it (restamp d49f5298); ask LIVE about it. I have nothing of t9 running.
+  - c1x t5: armb_trial_t5Y runs on epyc14 (ot-run 1540794, 3075.84 x 1840.32), at 2_4_floorplan_pdn since 13:55Z.
