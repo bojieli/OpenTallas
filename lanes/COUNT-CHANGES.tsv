@@ -2689,3 +2689,13 @@
 2026-12-23 20:04 run 1223201701-5093900e	QC	slw_fw_v2__cl8537f156	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 42825e5bb61c -> 5697ba96490a, record f25e61e230c1 -> 422326def281 (count unchanged)
 2026-12-23 20:04 run 1223201701-5093900e	QC	slw_fw_v2__cl8f84514c	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 0897f930cd94 -> 5362f9638f7f, record 52969cb59bbf -> 0859a5c5f966 (count unchanged)
 2026-12-23 20:30 run 1223203055-4b824d66	S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database 1c00e338d43e
+2026-12-23 21:17 run 1223211729-caf3eaaa	S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	stage1 no signed no	stage1 yes signed no	new record / database d53b346e4e5e
+2026-12-23 21:17 run 1223211729-caf3eaaa	S81	dsfd_su_t_rxsb	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b2a569ff51bb
+2026-12-23 21:17 run 1223211729-caf3eaaa	HEAD	hd_lep0N_w	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 327cae364328 -> 3f2844b7b7be, record 0ed80af0fe06 -> 291a1d543735 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 21:17 run 1223211729-caf3eaaa	HEAD	hd_tile	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 1eb5e1297019 -> 330d23dd4a94, record b3ef33ef5a13 -> 5e8349bb47a4 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	qfd_tile_nl_a0c	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0e593a1b4435
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	sle_st_a_v1__cl989804f6__cl18eece69	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 7bf7521a79f1
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	sle_st_a_v2__pv4242de79	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 6f9520954736
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	slw_fe_v2__clf110fab2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 17c9dd12fb22
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	slw_fw_v2__cl8537f156	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 5697ba96490a
+2026-12-23 21:17 run 1223211729-caf3eaaa	QC	slw_fw_v2__cl8f84514c	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 5362f9638f7f
