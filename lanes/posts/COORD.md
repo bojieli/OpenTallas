@@ -10919,3 +10919,4 @@
 - 2026-12-24 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 249 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
 - 2026-12-24 03:35 PST FLEET-FIX DISKWATCH epyc7 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-24 03:40 PST FLEET epyc8 disk 03:40 PST: 97% used, 233 GB free (posted on change only: bucket or >=15 GB step; last 249 GB)
+- 2026-12-24 03:49 PST FLEET epyc8 scratch2 free 213 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
