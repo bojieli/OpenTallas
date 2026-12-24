@@ -3644,3 +3644,15 @@
   | epyc13 | 131 GB | 0 | 223 GB free | new folders ok |
   | epyc14 | 233 GB | 0 | 626 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 100 GB  |
+- 2026-12-24 03:13 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 11:13Z (read-only watch; owner lane in column; no restart by me):
+  - 11:03Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t1-8c015a75  lane=M11-SVC-HI | (no error line in journal)
+  - 11:04Z epyc7 runitem runitem-kv3_pv_v3-a4a22cc7  lane=KV-PV-REBUILD | (no error line in journal)
+  - 11:04Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/r2e_v7_kit_1224 lane=KV-PV-REBUILD | KW_FAIL bind: bind of record not clean / unreadable (plan not fully bound) BIND errors 1
+  - 11:03Z epyc8 runitem runitem-cbf_q00__cl870de686-51055314  lane=QC-* | (no error line in journal)
+  - 11:07Z epyc9 runitem runitem-kv3_pv_v3-42aaa4e1  lane=KV-PV-REBUILD | (no error line in journal)
+  - 11:08Z epyc9 KW_FAIL run_item2.log KV-WIDE/kit_pv_v3_G2d lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL rt_tools: KW_RT_TOOLS FAIL: launch tree of rt snapshot not composed rsync: [sender] change_dir "/srv/o
+  - 11:07Z epyc9 KW_FAIL run_item.log KV-WIDE/kit_pv_v3_G2d lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL abs_inputs: KIT_INPUT_MISSING: pre-gen check on host epyc9: 1 absolute input(s) do not resolve before 
+  - 11:09Z epyc9 KW_FAIL run_item3.log KV-WIDE/kit_pv_v3_G2d lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL rt_tools: KW_RT_TOOLS FAIL: launch tree of rt snapshot not composed rsync: [sender] change_dir "/srv/o
+  - 11:03Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_73140_ff_94869 exit=137 oth-ubuntu-72438-1798109836
+  - 10:59Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_894544_ff_97224 exit=137 oth-ubuntu-893528-1798109678
+  - 11:09Z intel3 marker NEXT_ITERATION.json M11-SVC-HI/dpl/nr34_t5atta lane=M11-SVC-HI | }
