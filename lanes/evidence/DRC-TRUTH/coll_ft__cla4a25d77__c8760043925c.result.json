@@ -1,0 +1,150 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 155,
+ "class_a": 137,
+ "class_b": 0,
+ "class_c": 17,
+ "class_d": 0,
+ "class_e": 0,
+ "class_l": 1,
+ "load_box": {
+  "rule": "dismiss only within 60 nm of a load-box line of every reporting pass AND absent (no marker on the layer within 100 nm) in a pass whose lines are >= clearance away",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "near_nm": 100,
+  "clearance_nm": {
+   "M1-M7": 200,
+   "M8/M9/Pad/V8/V9 spacing and cut rules": 1100
+  },
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 155
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1015
+   }
+  ],
+  "real_before": 1,
+  "dismissed": 1,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M3",
+    "box": [
+     389358,
+     911722,
+     389376,
+     911722
+    ],
+    "nets": [
+     "u_bound.u_cland_crec_tx_s2_i/_11081_",
+     "u_bound.u_cland_crec_tx_s2_i/net50031"
+    ],
+    "nm_to_lines": [
+     2,
+     1639
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   }
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 39,
+  "ARTIFACT-A Lef58EolKeepOut M3": 59,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 8,
+  "ARTIFACT-A Metal Spacing M2": 13,
+  "ARTIFACT-A Metal Spacing M3": 15,
+  "ARTIFACT-C Corner Spacing M2": 6,
+  "ARTIFACT-C Corner Spacing M3": 10,
+  "ARTIFACT-C Corner Spacing M4": 1,
+  "ARTIFACT-L Lef58EolKeepOut M3": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a",
+ "tool_sha256": "18681b3b52ef2a5a261956f0973e33868feecb529a714b6c7e0429491863139d",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
