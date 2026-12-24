@@ -43,3 +43,4 @@
   [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 19:00 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-S81PHY] kw43-wave-1109n/runs/s81/kit-wave/s81/7073a6b4a59/items/phy__t1/attempt_8 on epyc8: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:01 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-S81PHY] tl-s81phy-a2 on epyc10: process gone (no signoff.json/result.json) [no kit dir]
+- 2026-12-23 19:01 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-S81PHY] tl-s81phy-x2b-r on epyc10: process gone (no signoff.json/result.json) [no kit dir]
