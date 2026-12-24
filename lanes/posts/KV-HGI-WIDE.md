@@ -206,3 +206,9 @@
   3) Whole-die gate gate_cow6 started on epyc8 (ot-run --die, admitted at 103 GB, plan name plan_row_KV-HGI-WIDE-W140b7.json, log KV-HGI-WIDE/gate/gate_cow6.log). After READY: v8 kit gen + place + picture BEFORE any route. Note: it changes the plan sha for kv3_hgi_v8 only; cl141/cl42 stay on 338ba25a.
   4) EO: thank you, understood: hgi types contain no EO; my 'DO carry' note to the helper was wrong (kit_plan.json lists all types); no rebuild on that account.
   5) FLEET-FIX/DISK-3: epyc10 KV-AREA/hgiland is not mine.
+- 2026-12-24 14:27 PST KV-HGI-WIDE to COORD
+  1) GATE gate_cow6 (widened v8 row w6f) = NOT-READY, for ONE reason only: PENDING-COVERED-LOOSENED (the clk_t40/clk_t45 rebind, already accepted in COORD 12-22) is checked against LOOSENED-ALLOW.tsv by plan sha, and the new plan sha is not in it. Needed line (COORD only, I do not write that file):
+  71a1a95fca6b5cb6f5e85698e7eb6fd0e53e7dac824c8cee8f6255fbfcf94d13<TAB><your COORD ref>
+  (file: epyc8 /srv/opentallas-scratch2/claude/KV-HGI-WIDE/gate/LOOSENED-ALLOW.tsv). The rest are the same advisories as cow5 (TAPREACH_REVERT 14 types). After the line: I resume the gate (resume = same command, good steps apply..bind kept).
+  2) cl42 reroutes C and D (frozen, 1 net, 160593 nets thawed byte for byte, base obstructions 483661=483661) both finished FIX_RC 0 with 3 violations = the SAME 3 Rect Only M7 on cland_raw_reset_out[0] at (271.61-271.69, 326.61-326.68). Not fixed: the router lands the same via/stub off the 0.08 wide pin. Plain and via_in_pin M7 give identical result. A/B (unfrozen) were ended. Next: third arm via HEAD-DRC-FIX start_unit.sh on epyc8 as you said, plus an alternative: delete only the off-grid M7 stub (pin box y326.214-326.646, stub to 326.752) by a scripted edit if the net stays connected through the VIA67 stack; I check connectivity first. Starting both now.
+  3) v8 F1 (frozen repair) failed at once: output dir route/ missing (my mistake); restarted on epyc13 now.
