@@ -2219,9 +2219,11 @@ def main():
         {base(n) for n in names if dirs[n] == "INPUT" and base(n) not in rootb}, per)
     if set(sync_inputs) & (set(in_min_ports) | set(half_max)):
         raise SystemExit("source_sync_inputs conflicts with an existing per-input delay profile")
-    (kd / "constraint.sdc").write_text(root_landed_sdc(
+    # SIGN-S81 1224 class A: a clock root the plan pins as the one-bit vector ck[0] is the database port "ck[0]" (tools/die_plan/sdc_bit0)
+    from sdc_bit0 import bit0_get_ports, one_bit_vectors
+    (kd / "constraint.sdc").write_text(bit0_get_ports(root_landed_sdc(
         root_window_sdc(multi_root_sdc(_sdc, mr, per) if mr else _sdc, root_windows), landed_roots, mr, per)
-        + source_sync_sdc(sync_inputs, mr))
+        + source_sync_sdc(sync_inputs, mr), one_bit_vectors(names) & set(clks)))
     if in_min_ports or sync_inputs:
         # hold_gate.tcl / sign-off overlays re-apply the flat fallback on every input, then source this (gen_phys form)
         (kd / "io_hold.tcl").write_text(
