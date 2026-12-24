@@ -168,6 +168,8 @@ def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
         c = Path(library_config).resolve().parent
         roots += [c, c / "macros"]
         known = True
+    if not roots[0].is_dir():       # COORD 12-24: an install without physical/asap7_memory_macros_v2 (a sparse rt) cannot say that no shared memory-macro liberty exists
+        return roots, f"cannot prove that no liberty exists: the shared memory-macro directory {roots[0]} is missing in this install"
     return roots, (None if known else "cannot prove that no liberty exists: the run names no readable kit or --library-config directory")
 
 

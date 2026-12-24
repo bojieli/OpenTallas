@@ -1002,6 +1002,7 @@ def test_no_kit_and_no_library_config_cannot_prove_that_no_liberty_exists(tmp_pa
 
 
 def test_library_config_dir_with_the_lib_is_refused_and_without_it_passes(tmp_path, monkeypatch):
+    (tmp_path / "none").mkdir()          # the shared memory-macro directory exists and holds nothing (a missing one refuses, see the 12-24 tests)
     monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path / "none")
     d = tmp_path / "lib_ing"; (d / "macros").mkdir(parents=True)
     (d / "config.mk").write_text("export ADDITIONAL_LIBS =\n")
@@ -1052,3 +1053,42 @@ def test_the_default_memory_macro_dir_is_the_repo_asap7_memory_macros_v2(monkeyp
         assert mod.MEMORY_MACROS_DIR == Path(mod.__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2"
     finally:
         importlib.reload(signoff)
+
+
+# ---- COORD 12-24 (#1129 review): three refusals of an empty master whose liberty may exist -------------------------------------------------------------------
+DECL = dict(pattern="ot_sram_a", declared_by_unit=True)
+
+
+def test_a_liberty_lying_directly_in_the_library_config_directory_refuses(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    cfg_dir = tmp_path / "cfg"; cfg_dir.mkdir()
+    (cfg_dir / "config.mk").write_text("")
+    (cfg_dir / "ot_sram_a_FF.lib").write_text("x")
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=None, mem_dir=mem, library_config=str(cfg_dir / "config.mk"))
+    assert "lib available, not loaded" in bad["ot_sram_a"] and ok == []
+
+
+def test_a_library_config_path_that_does_not_exist_is_not_a_known_place(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=None, mem_dir=mem, library_config=str(tmp_path / "nope" / "config.mk"))
+    assert "cannot prove that no liberty exists" in bad["ot_sram_a"] and ok == []
+
+
+def test_a_kit_path_that_does_not_exist_is_not_a_known_place(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(tmp_path / "nokit"), mem_dir=mem, library_config=None)
+    assert "cannot prove that no liberty exists" in bad["ot_sram_a"] and ok == []
+
+
+def test_an_install_without_the_shared_memory_macro_directory_refuses_even_with_a_known_kit(tmp_path):
+    kit = tmp_path / "kit"; (kit / "macros").mkdir(parents=True)
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(kit), mem_dir=tmp_path / "absent", library_config=None)
+    assert "shared memory-macro directory" in bad["ot_sram_a"] and ok == []
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(kit), mem_dir=mem, library_config=None)
+    assert bad == {} and ok == ["ot_sram_a"]               # the control: the directory present, no liberty anywhere, a real kit -> allowed
+
+
+def test_the_default_memory_macro_directory_is_part_of_every_rt_payload():
+    src = (Path(__file__).resolve().parents[1] / "fleet" / "ot-tools-sync").read_text()
+    assert src.count("physical/asap7_memory_macros_v2") >= 2          # the sparse export set and the host copy set
