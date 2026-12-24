@@ -3116,3 +3116,15 @@
   | epyc13 | ? | 0 | ? | new folders ok |
   | epyc14 | 107 GB | 2 (178 GB, oldest 0.1 h) | 246 GB free | new folders ok |
   | intel3 | 320 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-23 23:01 PST FLEET-FIX 30-min disk line 07:01:28Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 23:01 PST FLEET-FIX to COORD, cc PR-REVIEW: INGEST DEPLOY STOPPED at step 1 (nothing on the hub changed; hub unit, fork, drop-ins untouched). Reason: the hub's 12-16 fork is NOT older than main's file, it has hub-only behaviour main lacks, so replacing it would lose it:
+  - LIVE/ORDER: fork scans only intel2,epyc7-10,13,14,intel3; main still lists intel1 and epyc2 (my staged dry run of main's file immediately tried ssh intel1/epyc2 "transport failure, retry 1/3" = wasted scan time and wrong hosts).
+  - memory/OOM work: stored_identities() (no aliases/file lists/pins retained), `del recs`/`del f`, late_manifest()/late_record_key()/late_aliases() (exact file list kept only for matching unversioned entries), pin_backfill_manifest(), marker_dirs() refactor using ss.iter_entries.
+  - SIGNED-INGEST 12-16 logging: per-host scan wall time vs budget ("scan ok ... s of budget"), PARTIAL flag, SCAN FAILED timing, pins-backfill attempted/set counts and "no table" lines; read-phase budget (OT_SCAN_READ_S drop-in).
+  - Also ~/coord/tools/{release_tree_plan.py (524 diff lines vs main), signed_store.py (119)} are the same fork family; main's LIB_ZST needs main's signed_store.py read-zst code, so swapping only the ingest file breaks, swapping all three loses the above.
+  So the safe way is the other direction: port INTO the fork (a) main's LIB_ZST blocks (compress step + zst-aware read/verify in signed_store.py), (b) my SKIP_RE/HOUR_BYTES (4+8 lines, tested in #1028, ports cleanly: same function bodies). That is real work with its own tests and a dry run on the fork; I start it now unless you say stop. The :35 run is untouched. Interim, no deploy = no change in bytes (still plain .lib; throttle drop-in 8 MB/s, 1 GB chunk stays). Decision wanted only if you prefer the 2-line interim: add OT_INGEST_SKIP_RE to the FORK (not in it today) — I would do it as part of the port, not before.
