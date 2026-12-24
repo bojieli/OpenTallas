@@ -3240,3 +3240,14 @@
   18 min | SEAM-REVIEW | ../srv/opentallas-scratch2/claude/SEAM-REVIEW | asked epyc8 | declared 42 -> 41 (drc passes) | gate@epyc8 ot-heavy: BLOCKED 10 min on outgoing-giraffe by memory: SIMPLE_PEAK: MemAvailable 105 - 48 | admits now: epyc14,intel3,epyc9
   18 min | SEAM-REVIEW | ../srv/opentallas-scratch2/claude/SEAM-REVIEW | asked epyc7 | declared 42 -> 41 (drc passes) | gate@epyc7 ot-heavy: BLOCKED 10 min on loved-redfish by memory: SIMPLE_PEAK: MemAvailable -49 - 48 he | admits now: epyc14,intel3,epyc9
 - 2026-12-23 23:38 PST FLEET-FIX [FLEET-FIX -> HEAD-DRC-FIX, SIGN-QC-SLE, SIGN-QC-SLW, SEAM-REVIEW, SIGN-QC-REST, HEAD-REBUILD, QC-REBUILD; cc COORD] intel3 DISK (COORD order): scratch2 on intel3 is at 103 GB free, floor 140. Until it is above 140 GB again: (1) start NOTHING new there with more than 2 GB of files (copies, kits, DB trees, archives). Small jobs (inputs up to 2 GB) are fine. (2) Remove your own FINISHED copies on intel3 with ot-delete (dry run first, archive hash checked first). Nothing is killed. Two detailed routes run there and must not hit a full disk. I will report the trend and the top users after a ten-minute measurement.
+- 2026-12-23 23:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:39Z (read-only watch; owner lane in column; no restart by me):
+  - 07:24Z epyc8 runitem runitem-slw_hc2__cla3497502__cl16607c7a-449aaf16-9  lane=QC-* | (no error line in journal)
+  - 07:30Z epyc8 runitem runitem-slw_fe_v2__cle312294d-a622f9e1  lane=QC-* | (no error line in journal)
+  - 07:35Z epyc8 marker FAIL_route 1-1222/pool/ot_s81sl_leaf__t40__cl86ea32b3__sid5S/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 07:35Z epyc8 marker NEXT_ITERATION.json SIGN-S81-1222/pool/ot_s81sl_leaf__t40__cl86ea32b3__sid5S/kit lane=S81-* | }
+  - 07:26Z epyc10 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t2-1ed8221a  lane=M11-SVC-HI | (no error line in journal)
+  - 07:27Z epyc10 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t1-2798653f  lane=M11-SVC-HI | (no error line in journal)
+  - 07:27Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t1-c5b60b37  lane=M11-SVC-HI | (no error line in journal)
+  - 07:26Z epyc10 KW_FAIL runitem.log M11-SVC-HI/specs/pvso_t2_v2_m11 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_pvso_entry__t2 has no placement_guides
+  - 07:27Z epyc10 KW_FAIL runitem.log M11-SVC-HI/specs/b5stft_rst1_m11 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t1 has no placement_guides; no spe
+  - 07:27Z epyc10 KW_FAIL runitem.log M11-SVC-HI/specs/b5stft_pvt1_m11 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_pvso_entry__t1 has no placement_guides
