@@ -39,3 +39,42 @@ def test_the_map_reads_a_blockage_section_as_metal(tmp_path):
     size, cls = B.read_lef_sizes([tmp_path / "x_sc7p5t.lef"])
     m = B.BayMap(B.build_map(tmp_path / "t.def", "t", size, cls, {}, "stack"))
     assert m.free(0, 0) and not m.free(5832, 0) and m.d["stats"]["obstructions"] == 1                # M5 blocks, M8 does not
+
+
+def test_map_odb_refuses_when_the_def_lost_obstructions(tmp_path, monkeypatch):
+    odb = tmp_path / "x.odb"
+    odb.write_bytes(b"odb")
+    lib = {"size": {}, "vias": {}, "cls": {}, "cells": None, "obs_m2_m7": 3, "obs_layers": {"M2": 3}}
+    monkeypatch.setattr(B, "odb_to_def", lambda *a, **k: (str(tmp_path / "b.def"), lib))
+    monkeypatch.setattr(B, "build_map", lambda *a, **k: {"stats": {"obstructions": 1}})
+    with pytest.raises(SystemExit) as e:
+        B.map_odb(str(odb), "t", str(tmp_path / "out.json"))
+    assert "3" in str(e.value) and "read only 1" in str(e.value)
+    assert not (tmp_path / "out.json").exists()                      # no map is written
+
+
+def test_dump_obstruction_lines_count_layers_on_a_fake_block(tmp_path):
+    import json
+    src = B.ODB_DUMP
+    tail = src[src.index("lay = {}"):]
+    tail = tail[:tail.index('"""')] if '"""' in tail else tail
+    (tmp_path / "lib.json").write_text("{}")
+    tail = tail.replace("/o/lib.json", str(tmp_path / "lib.json"))
+
+    class L:
+        def __init__(s, n): s.n = n
+        def getName(s): return s.n
+
+    class O:
+        def __init__(s, n): s.l = None if n is None else L(n)
+        def getBBox(s): return s
+        def getTechLayer(s): return s.l
+
+    class Blk:
+        def getObstructions(s): return [O("M2"), O("M5"), O("M7"), O("M8"), O("M1"), O(None)]
+
+    ns = {"b": Blk(), "json": json}
+    exec(tail, ns)                                                    # noqa: S102 - the dump's own lines, fake block
+    got = json.loads((tmp_path / "lib.json").read_text())
+    assert got["obs_layers"] == {"M2": 1, "M5": 1, "M7": 1, "M8": 1, "M1": 1, "none": 1}
+    assert got["obs_m2_m7"] == 3
