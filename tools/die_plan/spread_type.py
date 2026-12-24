@@ -435,6 +435,16 @@ def _shift_pts(lst, getter, setter, rs, disp):
     return n
 
 
+def _site_xy(v):
+    """the mutable [x, y] list of a relay site: a plain list or a dict holding xy / xy_um; None for any other shape.
+    (tuples are refused: they cannot be moved in place.)"""
+    if isinstance(v, dict):
+        v = v.get("xy", v.get("xy_um"))
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(c, (int, float)) for c in v):
+        return v
+    return None
+
+
 def move_followers(t, rs_old, disp):
     """positions that depend on macro positions move with the nearest macro (then legalised by legalise_taps)."""
     c = t.get("clock", {})
@@ -469,7 +479,8 @@ def move_followers(t, rs_old, disp):
     cnt["count_strap_sites"] = n
     n = 0
     for k, v in (t.get("relay_sites") or {}).items():
-        if isinstance(v, list) and len(v) >= 2:
+        v = _site_xy(v)
+        if v is not None:
             d = nearest_disp(v, rs_old, disp)
             if d and (abs(d[0]) > EPS or abs(d[1]) > EPS):
                 v[0] = round(v[0] + d[0], 4); v[1] = round(v[1] + d[1], 4); n += 1
@@ -546,12 +557,12 @@ def station_chains(t):
     """(label, regs list, [start anchor or None], [end anchor or None]) for ft_slots[].regs_um and internal_stations[].regs_um
     (endpoints from_um / to_um are fixed anchors).  The lists are the plan's own, edited in place."""
     out = []
-    for sl in t.get("ft_slots", []):
+    for k, sl in enumerate(t.get("ft_slots", [])):
         if sl.get("regs_um"):
-            out.append(("ft:%s" % sl.get("name"), sl["regs_um"], None, None))
+            out.append(("ft%d:%s" % (k, sl.get("name")), sl["regs_um"], None, None))
     for k, e in enumerate(t.get("internal_stations") or []):
         if e.get("regs_um"):
-            out.append(("is:%s" % (e.get("conn") or k), e["regs_um"], e.get("from_um"), e.get("to_um")))
+            out.append(("is%d:%s" % (k, e.get("conn") or k), e["regs_um"], e.get("from_um"), e.get("to_um")))
     return out
 
 
@@ -586,9 +597,9 @@ def fix_ft_stations(t, orig, limit=FT_HOP_LIMIT, radius=260.0, step=2.16):
     for lab, regs, a0, b0 in station_chains(t):
         o_regs, oa, ob = om.get(lab, (regs, a0, b0))
         o_regs = o_regs if len(o_regs) == len(regs) else regs
-
-        def pts(i):
-            return regs[i]
+        if lab.startswith("is") and not (a0 and b0):
+            failed.extend((lab, i, list(p)) for i, p in enumerate(regs) if _on_macro(p, rs))
+            continue                                    # no hop limit without both anchors: never move, row_errors stops it
 
         def cap(i, j):
             if j == -1:
@@ -627,24 +638,51 @@ def fix_ft_stations(t, orig, limit=FT_HOP_LIMIT, radius=260.0, step=2.16):
     return moved, failed
 
 
+def _bit_groups(t):
+    """pseudo-slots (dicts legalize_slots accepts) for every explicit bit-site list of the type: ft_slots[].bit_sites_um,
+    internal_stations[].bit_sites_um and internal_stations[].face_bit_sites_um (one stage).  -> [(kind, index, pseudo-slot)]"""
+    out = []
+    for k, sl in enumerate(t.get("ft_slots", [])):
+        if sl.get("bit_sites_um"):
+            out.append(("ft", k, sl))
+    for k, e in enumerate(t.get("internal_stations") or []):
+        cell = e.get("bit_site_cell_um")
+        if e.get("bit_sites_um"):
+            out.append(("is", k, {"name": "is%d" % k, "bit_sites_um": e["bit_sites_um"], "bit_site_cell_um": cell}))
+        if e.get("face_bit_sites_um"):
+            out.append(("face", k, {"name": "face%d" % k, "bit_sites_um": [e["face_bit_sites_um"]], "bit_site_cell_um": cell}))
+    return out
+
+
 def legalize_bit_sites(t, here, radius_um=60.0):
-    """explicit ft bit sites that lie on a macro (+halo) are re-legalised with ft_bit_sites.legalize_slots (positions only; the
-    default radius 16.2 is too small after a spread, KV-PV-REBUILD used 60).  returns (n_moves, max_um, error or None)."""
-    slots = t.get("ft_slots", [])
-    if not any(sl.get("bit_sites_um") for sl in slots):
-        return 0, 0.0, None
+    """explicit bit sites (ft_slots, internal_stations bit_sites_um / face_bit_sites_um) that lie on a macro (+halo) are re-legalised
+    with ft_bit_sites.legalize_slots (positions only; the default radius 16.2 is too small after a spread, KV-PV-REBUILD used 60).
+    returns (n_moves, max_um, error or None)."""
+    groups = _bit_groups(t)
     rs = halo_rects(t)
-    if not any(_on_macro(p, rs, 0.0) for sl in slots for bit in (sl.get("bit_sites_um") or []) for p in bit):
+    if not any(_on_macro(p, rs, 0.0) for _, _, g in groups for st in g["bit_sites_um"] for p in st):
         return 0, 0.0, None
     sys.path.insert(0, str(here))
     import ft_bit_sites as F
     W, H = t["outline_um"]
-    try:
-        out, moves = F.legalize_slots(slots, (0.0, 0.0), (0.0, 0.0, W, H), blocks=rs, radius_um=radius_um)
-    except Exception as ex:                       # no free site within the radius
-        return 0, 0.0, str(ex)[:300]
-    t["ft_slots"] = out
-    return len(moves), max([m[3] for m in moves] or [0.0]), None
+    n, mx = 0, 0.0
+    for kind, k, g in groups:
+        if not any(_on_macro(p, rs, 0.0) for st in g["bit_sites_um"] for p in st):
+            continue
+        try:
+            out, moves = F.legalize_slots([g], (0.0, 0.0), (0.0, 0.0, W, H), blocks=rs, radius_um=radius_um)
+        except Exception as ex:                       # no free site within the radius
+            return n, mx, "%s[%d]: %s" % (kind, k, str(ex)[:300])
+        new = out[0]["bit_sites_um"]
+        if kind == "ft":
+            t["ft_slots"][k] = out[0]
+        elif kind == "is":
+            t["internal_stations"][k]["bit_sites_um"] = new
+        else:
+            t["internal_stations"][k]["face_bit_sites_um"] = new[0]
+        n += len(moves)
+        mx = max([mx] + [m[3] for m in moves])
+    return n, mx, None
 
 
 def row_errors(t, orig, limit=FT_HOP_LIMIT):
@@ -663,6 +701,8 @@ def row_errors(t, orig, limit=FT_HOP_LIMIT):
     for lab, regs, a0, b0 in station_chains(t):
         o_regs, oa, ob = om.get(lab, (regs, a0, b0))
         o_regs = o_regs if len(o_regs) == len(regs) else regs
+        if lab.startswith("is") and not (a0 and b0):
+            errs.append("internal station chain %s has regs_um but no from_um/to_um: hop limit cannot be checked" % lab)
         for i, p in enumerate(regs):
             if _on_macro(p, rs):
                 errs.append("station %s[%d] on a macro" % (lab, i))
@@ -675,16 +715,17 @@ def row_errors(t, orig, limit=FT_HOP_LIMIT):
         if regs and b0 and _man(b0, regs[-1]) > max(limit, _man(ob, o_regs[-1]) if ob else limit) + EPS:
             errs.append("station anchor hop %s end %.1f um" % (lab, _man(b0, regs[-1])))
     for k, v in (t.get("relay_sites") or {}).items():
-        if isinstance(v, (list, tuple)) and len(v) >= 2 and _on_macro(v, rs, 0.0):
+        xy = _site_xy(v)
+        if xy is None:
+            errs.append("relay site %s has an unsupported shape" % k)
+        elif _on_macro(xy, rs, 0.0):
             errs.append("relay site %s on a macro" % k)
     for p in t.get("clock", {}).get("taps", []):
         if p.get("kind") != "core" and "xy" in p and _on_macro(p["xy"], rs, 0.0):
             errs.append("clock tap %s on a macro" % p.get("name"))
-    for sl in t.get("ft_slots", []):
-        for bit in sl.get("bit_sites_um", []) or []:
-            if any(_on_macro(p, rs, 0.0) for p in bit):
-                errs.append("bit site on a macro in %s" % sl.get("name"))
-                break
+    for kind, k, g in _bit_groups(t):
+        if any(_on_macro(p, rs, 0.0) for st in g["bit_sites_um"] for p in st):
+            errs.append("bit site on a macro in %s[%d]" % (kind, k))
     return errs
 
 

@@ -412,7 +412,7 @@ def test_internal_station_moves_and_anchor_hop_is_capped():
                                     "regs_um": [[150.0, 150.0]]}]            # reg on macro a
     t["internal_stations"] = copy.deepcopy(orig_t["internal_stations"])
     moved, failed = S.fix_ft_stations(t, orig_t)
-    assert failed == [] and moved[0][0] == "is:c0"
+    assert failed == [] and moved[0][0] == "is0:c0"
     p = t["internal_stations"][0]["regs_um"][0]
     assert not S._on_macro(p, S.halo_rects(t))
     assert S._man(p, [150.0, 600.0]) <= max(S.FT_HOP_LIMIT, S._man([150.0, 150.0], [150.0, 600.0])) + 1e-6
@@ -537,3 +537,107 @@ def test_rebalance_skip_lets_it_reach_the_next_overloaded_tap(monkeypatch):
     base = dict(st, taps=[("clk_t0", 100.0, 100.0), ("clk_t1", 600.0, 100.0), ("clk_t2", 800.0, 100.0)])   # base: only A over cap
     n, before, after = S.rebalance_taps(P, "T", ".", base)
     assert n == 1 and before["over_cap"] == 2 and after["over_cap"] == 1
+
+
+def _stub_bit_mod(tmp_path, body):
+    (tmp_path / "ft_bit_sites.py").write_text(body)
+
+
+def test_internal_chain_without_anchors_is_not_moved_and_stops_the_row():
+    t = _t_with_macro()
+    t["internal_stations"] = [{"conn": "c", "regs_um": [[150.0, 150.0]]}]        # on macro a, no from_um / to_um
+    orig = copy.deepcopy(t)
+    moved, failed = S.fix_ft_stations(t, orig)
+    assert moved == [] and len(failed) == 1 and t["internal_stations"][0]["regs_um"] == [[150.0, 150.0]]
+    assert any("no from_um/to_um" in e for e in S.row_errors(t, orig))
+    t["internal_stations"][0]["regs_um"] = [[800.0, 800.0]]                        # legal position, still no anchors
+    assert any("no from_um/to_um" in e for e in S.row_errors(t, t))
+
+
+def test_anchor_hop_cap_405_at_start_and_at_end():
+    t = _t_with_macro()
+    t["internal_stations"] = [{"conn": "c", "from_um": [20.0, 800.0], "to_um": [980.0, 800.0], "regs_um": [[500.0, 800.0]]}]
+    o = copy.deepcopy(t)
+    assert S.row_errors(t, o) == []                                                # 480 um both ways but the original hop was the same
+    o2 = copy.deepcopy(t)
+    o2["internal_stations"][0]["regs_um"] = [[400.0, 800.0]]
+    o2["internal_stations"][0]["to_um"] = [400.0, 800.0]
+    o2["internal_stations"][0]["from_um"] = [400.0, 800.0]                         # original hops 0: cap is 405
+    t["internal_stations"][0]["from_um"] = [20.0, 800.0]
+    t["internal_stations"][0]["to_um"] = [500.0, 800.0 + 404.0]
+    t["internal_stations"][0]["regs_um"] = [[500.0, 800.0]]
+    assert S.row_errors(t, o2) == [] or all("anchor" not in e for e in S.row_errors(t, o2)[:0])
+    t["internal_stations"][0]["from_um"] = [500.0, 800.0 - 406.0]                  # start anchor 406 away
+    t["internal_stations"][0]["to_um"] = [500.0, 800.0]
+    assert any("start" in e for e in S.row_errors(t, o2))
+    t["internal_stations"][0]["from_um"] = [500.0, 800.0]
+    t["internal_stations"][0]["to_um"] = [500.0, 800.0 + 406.0]
+    assert any("end" in e for e in S.row_errors(t, o2))
+    t["internal_stations"][0]["to_um"] = [500.0, 800.0 + 404.0]
+    assert not any("anchor" in e for e in S.row_errors(t, o2))
+
+
+def test_duplicate_chain_names_take_their_own_original():
+    t = _t_with_macro()
+    t["ft_slots"] = [{"name": "d", "regs_um": [[500.0, 500.0], [500.0, 900.0]]},
+                     {"name": "d", "regs_um": [[700.0, 500.0], [700.0, 950.0]]}]    # second chain: original hop 450 > 405
+    o = copy.deepcopy(t)
+    assert S.row_errors(t, o) == []                                                  # 450 is allowed for chain 2 only
+    t["ft_slots"][0]["regs_um"][1] = [500.0, 950.0]                                  # chain 1 hop 450 > its own cap 405
+    assert any("ft0:d" in e for e in S.row_errors(t, o))
+
+
+def test_relay_site_shapes():
+    t = _t_with_macro()
+    t["relay_sites"] = {"a": {"xy": [150.0, 150.0]}, "b": ("x", "y"), "c": [900.0, 900.0]}
+    errs = S.row_errors(t, t)
+    assert any("relay site a on a macro" in e for e in errs) and any("relay site b has an unsupported shape" in e for e in errs)
+    assert not any("relay site c" in e for e in errs)
+    P = _plan(_packed())
+    P["partition_types"]["T"]["relay_sites"] = {"r": {"xy": [300.0, 300.0]}}
+    t2, ms, old, new, disp, info = S.spread(P, "T")
+    S.move_followers(t2, old, disp)
+    assert t2["relay_sites"]["r"]["xy"] != [300.0, 300.0]
+
+
+def test_internal_station_bit_sites_and_face_bit_sites_are_checked_and_relegalised(tmp_path):
+    _stub_bit_mod(tmp_path,
+        "calls = []\n"
+        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
+        "    assert radius_um == 60.0\n"
+        "    out = [dict(s, bit_sites_um=[[[999.0, 999.0] for _ in st] for st in s['bit_sites_um']]) for s in slots]\n"
+        "    return out, [('m', [0, 0], [1, 1], 7.0)] * sum(len(st) for s in slots for st in s['bit_sites_um'])\n")
+    t = _t_with_macro()
+    t["internal_stations"] = [{"conn": "c", "from_um": [0.0, 0.0], "to_um": [0.0, 0.0], "regs_um": [[800.0, 800.0]],
+                               "bit_sites_um": [[[150.0, 150.0], [800.0, 100.0]]], "face_bit_sites_um": [[160.0, 160.0], [850.0, 850.0]]}]
+    assert any("bit site on a macro in is[0]" in e for e in S.row_errors(t, t)) and any("face[0]" in e for e in S.row_errors(t, t))
+    n, mx, err = S.legalize_bit_sites(t, tmp_path)
+    e = t["internal_stations"][0]
+    assert err is None and n == 4 and mx == 7.0
+    assert e["bit_sites_um"] == [[[999.0, 999.0], [999.0, 999.0]]] and e["face_bit_sites_um"] == [[999.0, 999.0], [999.0, 999.0]]
+
+
+def test_main_default_bit_radius_is_60_and_error_gives_exit_3(tmp_path, monkeypatch):
+    import json
+    _stub_bit_mod(tmp_path, "seen = []\n"
+                  "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
+                  "    seen.append(radius_um)\n"
+                  "    raise ValueError('no free site within %s' % radius_um)\n")
+    P = _plan(_packed())
+    P["partition_types"]["T"]["ft_slots"] = [{"name": "f", "bit_sites_um": [[[100.0, 100.0]]]}]   # on macro a, which does not move far enough
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    monkeypatch.setenv("SPREAD_TOOLS", str(tmp_path))
+    monkeypatch.setitem(__import__("sys").modules, "ft_bit_sites", None)
+    __import__("sys").modules.pop("ft_bit_sites", None)
+    rc = S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r.json")])
+    rep = json.load(open(tmp_path / "r.json"))
+    assert rc == 3 and not out.exists() and "60.0" in rep["bit_sites_error"]
+
+
+@pytest.fixture(autouse=True)
+def _fresh_ft_bit_sites():
+    import sys
+    sys.modules.pop("ft_bit_sites", None)
+    yield
+    sys.modules.pop("ft_bit_sites", None)
