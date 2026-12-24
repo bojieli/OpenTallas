@@ -175,7 +175,7 @@ def test_gz_map_without_type_field_still_counts(tmp_path):
 
 def test_stale_halo_check_on_sys_path_does_not_win_in_the_kit_gate(tmp_path, monkeypatch):   # KV-DIE-KIT 12-24: no attribute load_built
     stale = tmp_path / "stale"; stale.mkdir()
-    (stale / "halo_check.py").write_text('KEY = "x"\nEXEMPT = {}\nHALO_UM = 4.0\nSTALE = True\n')
+    (stale / "halo_check.py").write_text('STALE = True\n')
     monkeypatch.syspath_prepend(str(stale)); monkeypatch.delitem(sys.modules, "halo_check", raising=False)
     import importlib; assert importlib.import_module("halo_check").STALE
     assert gate(tmp_path, plan(), _NS([T]), {T: view(tmp_path, T, SHA)}) == []
