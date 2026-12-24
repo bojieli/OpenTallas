@@ -3448,6 +3448,35 @@ class Binder:
                                 partitions=len(parts), leaves=n))
         return out, rec
 
+    HOOK_SIBLINGS = ("coll_regen.py", "qc_fabric_transport.py")
+
+    def _hook_tree_receipt(self, f):
+        """The param hook and the sibling modules it imports come from asbuilt.base, which can be another tree than the bind's
+        (QC-START 12-24: base bind_s5/repo ran the hook without the option-Z code, the plan key never reached it: 115 follow-up errors).
+        Log path + sha of each, and refuse when the bind tree (OT_REPO_ROOT) has the same file with another sha, unless
+        OT_BIND_HOOK_TREE_OK=1 names the override."""
+        import hashlib
+        tree = os.environ.get("OT_REPO_ROOT")
+        rel = Path(*Path(f).parts[-5:]).parent                          # physical/die_plan/qwen_compute/bind
+        rec, bad = {}, []
+        for n in Binder.HOOK_SIBLINGS:
+            hp = Path(f).parent / n
+            if not hp.exists():
+                continue
+            sha = hashlib.sha256(hp.read_bytes()).hexdigest()
+            rec[n] = dict(path=str(hp.resolve()), sha256=sha)
+            tp = Path(tree) / rel / n if tree else None
+            if tp is not None and tp.exists() and tp.resolve() != hp.resolve():
+                tsha = hashlib.sha256(tp.read_bytes()).hexdigest()
+                rec[n]["bind_tree_sha256"] = tsha
+                if tsha != sha:
+                    bad.append(f"{n}: asbuilt.base {sha[:12]} != bind tree {tsha[:12]}")
+            print(f"bind: PARAM-HOOK {n} {hp.resolve()} sha256 {sha[:12]}")
+        if bad and os.environ.get("OT_BIND_HOOK_TREE_OK") != "1":
+            raise BindError("PARAM_HOOK_TREE hook loaded from asbuilt.base " + str(self.base) + " differs from the bind tree "
+                            + str(tree) + " (" + "; ".join(bad) + "); fix asbuilt.base or set OT_BIND_HOOK_TREE_OK=1")
+        return rec
+
     def regen_params(self):
         """asbuilt.param_regen {file, ...}: a die hook `regen(ctx)` that re-derives leaf parameters from the BOUND lane
         latencies (e.g. the collective calendar LS / face PHY / R from the SerDes and core<->face lanes) and returns
@@ -3464,6 +3493,7 @@ class Binder:
             import importlib.util
             f = Path(spec["file"])
             f = f if f.is_absolute() else Path(self.base) / f
+            self.hook_receipt = Binder._hook_tree_receipt(self, f)           # QC-START 12-24: never silent which tree's hook ran
             m = importlib.util.spec_from_file_location("bind_param_regen", f)
             mod = importlib.util.module_from_spec(m)
             # A source-tree hook can prepend its own tools directory. Its imports
@@ -7659,6 +7689,8 @@ def cmd_bind(a):
         print(f"bind: PARAM-PENDING hook {B.param_pending['hook']} failed ({B.param_pending['status']}): its parameters stay at module defaults; "
               f"plan leaf_params applied: {B.param_pending['plan_leaf_params']}")
     if B.param_regen:
+        if getattr(B, "hook_receipt", None):
+            B.param_regen["hook_receipt"] = B.hook_receipt
         rep["param_regen"] = B.param_regen
         _fresh_write_text(out / "param_regen.json", json.dumps(B.param_regen, indent=1))
     if B.rewire_stats:

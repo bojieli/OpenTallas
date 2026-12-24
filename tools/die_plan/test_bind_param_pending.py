@@ -64,3 +64,41 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HookTree(unittest.TestCase):
+    """QC-START 12-24: the hook (and the siblings it imports) must come from the bind tree, never silently from asbuilt.base."""
+
+    def _trees(self, d, same):
+        rel = Path("physical/die_plan/qwen_compute/bind")
+        for t, txt in (("base", "a"), ("tree", "a" if same else "b")):
+            (Path(d) / t / rel).mkdir(parents=True)
+            (Path(d) / t / rel / "coll_regen.py").write_text(HOOK)
+            (Path(d) / t / rel / "qc_fabric_transport.py").write_text("# " + txt + "\n")
+        return Path(d) / "base" / rel / "coll_regen.py"
+
+    def test_same_content_other_tree_is_logged_not_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = self._trees(d, True)
+            s, _ = stub(d, {})
+            os.environ["OT_REPO_ROOT"] = str(Path(d) / "tree")
+            try:
+                rec = bind.Binder._hook_tree_receipt(s, f)
+            finally:
+                os.environ.pop("OT_REPO_ROOT", None)
+            self.assertEqual(rec["qc_fabric_transport.py"]["sha256"], rec["qc_fabric_transport.py"]["bind_tree_sha256"])
+
+    def test_different_sibling_refused_unless_override(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = self._trees(d, False)
+            s, _ = stub(d, {})
+            os.environ["OT_REPO_ROOT"] = str(Path(d) / "tree")
+            try:
+                with self.assertRaises(bind.BindError) as c:
+                    bind.Binder._hook_tree_receipt(s, f)
+                self.assertIn("qc_fabric_transport.py", str(c.exception))
+                os.environ["OT_BIND_HOOK_TREE_OK"] = "1"
+                bind.Binder._hook_tree_receipt(s, f)
+            finally:
+                os.environ.pop("OT_REPO_ROOT", None)
+                os.environ.pop("OT_BIND_HOOK_TREE_OK", None)
