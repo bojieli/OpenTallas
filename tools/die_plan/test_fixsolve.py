@@ -197,6 +197,51 @@ SOLVER_SCENARIOS = [sc_unknown_counted_hi_keeps_plan_master, sc_head_columns, sc
                     sc_rd_nb_nbin, sc_nb_built_later, sc_nb_control_lane_refused, sc_rd_built_larger, sc_hi_pin_follows_counted]
 
 
+def _zmembers():
+    def m(i, part, port, bits):
+        return dict(id=i, sink=f"{SUB}.u_{part}", sink_part=f"sl_{S}_{part}", sink_port=port, sink_bits=[bits])
+    return [m("a", "st_b", "bt_q_p", [0, 31]), m("b", "st_b", "rs_s_lo_p", [0, 63]), m("c", "st_b", "cfg_v_p", [0, 0]),
+            m("d", "st_a", "rs_s_lo_p", [0, 63]), m("e", "st_b", "nb_c_p", [0, 1])]
+
+
+def sc_z_relay_members(F, V):
+    # option Z: every st_b input of the slice except the bt_q bundle; st_a inputs are not touched
+    z = F.z_members(_zmembers(), S)
+    assert sorted(m["id"] for m in z) == ["b", "c", "e"], z
+    assert F.z_members(_zmembers(), "W3") == []
+
+
+def sc_z_relay_pads(F, V):
+    cap = make_cap()
+    sol = F.Solver(StubQ, V, cap, _zmembers(), z_relay=True)
+    sol.bt = {}
+    r = sol.solve_slice(S, {"heads": {}, "regions": {}})
+    p = r["pads"]
+    assert p[(f"{SUB}.u_st_b", "rs_s_lo_p")] == [(0, 63, 2)] and p[(f"{SUB}.u_st_b", "cfg_v_p")] == [(0, 0, 2)], p
+    assert (f"{SUB}.u_st_b", "bt_q_p") not in p, "bt_q must stay undelayed"
+    mv = [m for m in r["moves"] if m["kind"] == "st_b_z_relay"]
+    assert len(mv) == 1 and mv[0]["stages"] == 2 and mv[0]["members"] == 3 and mv[0]["bits"] == 67, mv
+
+
+def sc_z_relay_missing_table_unsolved(F, V):
+    sol = F.Solver(StubQ, V, make_cap(), [], z_relay=True)
+    sol.bt = {}
+    r = sol.solve_slice(S, {"heads": {}, "regions": {}})
+    assert [u["param"] for u in r["unsolved"]] == ["BT_LAT"], r["unsolved"]
+
+
+def sc_z_view_exposes_st_b_bt_lat(F, V):
+    cap = make_cap()
+    assert V.CapView(cap).bt_lat_st_b() is None
+    assert V.CapView(cap, bt_st_b=1).bt_lat_st_b() == 1
+    sol = F.Solver(StubQ, V, cap, _zmembers(), z_relay=True)
+    assert sol.view({}, {}).bt_lat_st_b() == 1
+    assert F.Solver(StubQ, V, cap, _zmembers()).view({}, {}).bt_lat_st_b() is None
+
+
+Z_SCENARIOS = [sc_z_relay_members, sc_z_relay_pads, sc_z_relay_missing_table_unsolved, sc_z_view_exposes_st_b_bt_lat]
+
+
 def sc_capview_pad_and_mixed(F, V):
     cap = make_cap()
     v = V.CapView(cap, pads={(f"{SUB}.u_ctl", "r_d"): [(0, 63, 2)]})
@@ -226,7 +271,7 @@ class FixsolveTests(unittest.TestCase):
     pass
 
 
-for _f in SOLVER_SCENARIOS + [sc_capview_pad_and_mixed, sc_run_check_slice]:
+for _f in SOLVER_SCENARIOS + Z_SCENARIOS + [sc_capview_pad_and_mixed, sc_run_check_slice]:
     setattr(FixsolveTests, "test_" + _f.__name__[3:], (lambda f: lambda self: f(F0, V0))(_f))
 
 

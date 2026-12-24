@@ -23,6 +23,11 @@ MUTATIONS = [
     ("nb_lane_checker_off", "if got != {want}:", "if False:", ["sc_nb_control_lane_refused"]),
     ("nb_lane_checker_control_skipped", "if ctrl == {0}:\n        return \"\"", "if True:\n        return \"\"", ["sc_nb_control_lane_refused"]),
     ("rd_larger_silently_ok", "unsolved.append(dict(unit=f\"{s} region {r}\", param=p, counted=c, die=got[p]", "(lambda *a, **k: None)(dict(unit=f\"{s} region {r}\", param=p, counted=c, die=got[p]", ["sc_rd_built_larger"]),
+    ("z_bt_q_also_delayed", "Z_KEEP = (\"bt_q_p\",)", "Z_KEEP = ()", ["sc_z_relay_members", "sc_z_relay_pads"]),
+    ("z_delay_one", "z_delay=2):", "z_delay=1):", ["sc_z_relay_pads"]),
+    ("z_other_partition_taken", "m[\"sink_part\"] == f\"sl_{s}_st_b\"", "m[\"sink_part\"].startswith(f\"sl_{s}_\")", ["sc_z_relay_members"]),
+    ("z_missing_table_silent", "if not z:\n                unsolved.append", "if False:\n                unsolved.append", ["sc_z_relay_missing_table_unsolved"]),
+    ("z_bt_lat_not_passed", "bt_st_b=(1 if self.z_relay else None)", "bt_st_b=None", ["sc_z_view_exposes_st_b_bt_lat"]),
     ("nb_in_bench_flag_lost", "bench=\"NOT BENCHED\"", "bench=\"ok\"", ["sc_rd_nb_nbin"]),
 ]
 

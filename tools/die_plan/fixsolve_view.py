@@ -14,10 +14,11 @@ import json
 
 
 class CapView:
-    def __init__(self, cap, pads=None, hi_targets=None, bt_targets=None):
+    def __init__(self, cap, pads=None, hi_targets=None, bt_targets=None, bt_st_b=None):
         self.cap = cap
         self.runs = cap["bits"]
         self.pads = pads or {}
+        self._bt_b = bt_st_b          # option Z: BT_LAT the st_b cores were built with (None = legacy one BT_LAT per slice)
         self._hi = cap["hi"] if hi_targets is None else hi_targets
         self._bt = {k: tuple(v) for k, v in (cap["bt"] if bt_targets is None else bt_targets).items()}
         self.has = cap["has_port"]
@@ -64,6 +65,9 @@ class CapView:
 
     def bt_lat_targets(self):
         return self._bt
+
+    def bt_lat_st_b(self):
+        return self._bt_b
 
 
 def load(path):
