@@ -168,20 +168,20 @@ QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	ot_sram_1r1w_128x256_m1_r2c2
 QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
 QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ff	52abd3572b34	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
 QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	tt	c0dbfefeb662	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	ff	01d597419861	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	ff	dd87320c3fe6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	tt	be90c48fda10	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	ff	07c1236ca700	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	tt	69456f8a4b50	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	ff	016d2c4d3508	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	tt	9bf7a27bfa51	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	ff	74606db42948	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	tt	e63f9c503dd2	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	ff	01d597419861	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	ff	dd87320c3fe6	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w259_s_s6	tt	be90c48fda10	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	ff	07c1236ca700	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10	tt	69456f8a4b50	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	ff	016d2c4d3508	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w515_s_s10_1	tt	9bf7a27bfa51	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	ff	74606db42948	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w537_s_s10	tt	e63f9c503dd2	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	sle_st_a_v1__cl989804f6__cl18eece69	aea86b790300	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ff	b54a2f4740e8	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
@@ -314,18 +314,18 @@ QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	sta_cland_w632_e_s11	tt	db1f
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0ec104dafe29	(no child masters)				n/a		
 QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	ot_sram_1r1w_128x256_m1_r2c2	ff	293f3a6cddd1	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
 QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	ot_sram_1r1w_128x256_m1_r2c2	tt	2191cc3df605	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	ff	01d597419861	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS-w1574-bdfe.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	ff	ad93832ec108	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	tt	5486c8ac9ce5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	ff	0c829ee5dd17	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	tt	cbe4b850ac37	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	ff	33070dde4441	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	tt	63e0a8f14f96	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
-QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	ff	01d597419861	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1081_e_s18	tt	341350d1c287	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	ff	267ec7f0cbe4	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w1574_e_s26	tt	ae4df725f741	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	ff	ad93832ec108	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_2	tt	5486c8ac9ce5	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	ff	0c829ee5dd17	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w515_s_s10_3	tt	cbe4b850ac37	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	ff	33070dde4441	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w537_s_s10_1	tt	63e0a8f14f96	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	ff	23aab3f498d6	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_cland_w632_e_s11	tt	449ad5fa19b5	unbound	NO FCLK	K lib of a sta_cland core: no fclk clock/arcs (FCLK-CHECK-1224) - cannot carry a proof	RETIME-RUNNING
 QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_region_nb0_h15_n9_s11_bt3	ff	caa5ce1a3216	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
 QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	sta_region_nb0_h15_n9_s11_bt3	tt	e95247ab6a17	unbound	yes	yes (K/rebuilt lib of a counted core: tsv:CENSUS-MANIFEST-1224.tsv,tsv:LIB-SHAS.tsv)	RETIME-RUNNING
 QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	46036fc73364	(no child masters)				n/a		
