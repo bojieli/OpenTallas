@@ -1,6 +1,11 @@
 # STRAP-EVIDENCE-COUNT: <scan_host>:<kit dir> verification kit_plan_sha256 bind_plan_sha256 date (signed_store_ingest strap_sweep)
 epyc10:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/coll_ft__cla4a25d77-route-civil-redfish-893873-1796827876	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
 epyc10:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-route-civil-redfish-2134896-1796831096	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
+epyc13:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_phy_EN_0__1/kv3_bb_phy_EN_0__1	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
+epyc13:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_phy_ES_4__3/kv3_bb_phy_ES_4__3	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
+epyc13:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_phy_WN_0__1/kv3_bb_phy_WN_0__1	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
+epyc13:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_phy_WS_3__2/kv3_bb_phy_WS_3__2	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
+epyc13:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_phy_WS_4__3/kv3_bb_phy_WS_4__3	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
 epyc13:/srv/opentallas-scratch2/claude/SIGN-HEAD/lwS/kit	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56	2026-12-24
 epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/rip/hd_turn_a_1221/kit	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-24
 epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx89/gen/cbx_q10__cl89936551	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
@@ -14,6 +19,7 @@ epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s8
 epyc7:/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/rr_spn/kit	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-24
 epyc7:/srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00_m9/kit	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
 epyc7:/srv/opentallas-scratch2/claude/KITLESS-ECO/cbf_q00_m9/kit_bound	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
+epyc7:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_land2/kv3_bb_phy_ES_3__2	UNVERIFIED	35e5fd3316efcaa2a6c4aba03d9da34805d6db9caa66d21f140eb1e00e1fcc84		2026-12-24
 epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q00__cld7bf7197/gen/cbn_q00__cld7bf7197	VERIFIED	86cbd9964ea96de7162d347ae7e73d05c80cb863ef68ad9637387e39c9915a90		2026-12-24
 epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q01__cldd6ea846/gen/cbn_q01__cldd6ea846	VERIFIED	86cbd9964ea96de7162d347ae7e73d05c80cb863ef68ad9637387e39c9915a90		2026-12-24
 epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/coll_ft__cla4a25d77-route-outgoing-giraffe-3464058-1797404048	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-24
