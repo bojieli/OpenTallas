@@ -494,3 +494,7 @@
   t5 global route (armb_t5) | 3391258 | ended | 64 GB
   total 304 GB requested. Kept: armb_t4 and armb_t8g (detailed route), kv512V4 placement on epyc7 (ot-run 872353) until the wide kv512 is ready. Databases, logs and DEAD_* pictures stay on disk and in VISUAL-1223 (t4X4/t8Xc had no 3_place.odb yet). Input for the wide rows: t8 = armb_t8g GRT 827 (picture DEAD_t8g), kv512 = DEAD_kv512 (GRT 1272 iter4 / final 625, 22 bins), t10 = armb_t10X GRT log.
   Wide rows: spread_type.py from merge 26178486 running on epyc8 now for t8Xc (->plan_B5rs_t8W.json) and kv512V4 (->plan_B5rs_kv512W.json), floor 60 um (no D/C measured).
+- 2026-12-24 02:19 PST S81-DSDV-DEAD 10:20Z w5 trial landing table, strict bind result (first refusal line): trial_t10R2 (epyc8, plan 9401b4df) and trial_t10s (epyc10, plan 8678540b) both got past the landing step ("HEAD classified net sources" 201 s, "HEAD assigned lanes and aligned landings" 11.4 s) and then stopped at EMIT:
+  bind: BIND_STREAM 58 pre-emit error(s): 58 name no type -> no stream records
+  EMIT 0/1 types (types, 0 s)
+  So the landing table is accepted, the 58 errors are in the stream stage (names without a type; likely the w5 types the as-built does not know). bind.log: epyc8 /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_trial_t10R2/bind.log; epyc10 .../bind_trial_t10s/bind.log. The BIND rc= line had not printed yet when I looked. trial_t8W2 (epyc8) and trial_t4sp3 (epyc10, rt 767d) are still in the same bind stage, no result yet.

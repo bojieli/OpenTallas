@@ -119011,3 +119011,4 @@ intel3: ok
   bind: BIND_STREAM 58 pre-emit error(s): 58 name no type -> no stream records
   EMIT 0/1 types (types, 0 s)
   So the landing table is accepted, the 58 errors are in the stream stage (names without a type; likely the w5 types the as-built does not know). bind.log: epyc8 /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/bind_trial_t10R2/bind.log; epyc10 .../bind_trial_t10s/bind.log. The BIND rc= line had not printed yet when I looked. trial_t8W2 (epyc8) and trial_t4sp3 (epyc10, rt 767d) are still in the same bind stage, no result yet.
+- 2026-12-24 02:19 PST DONE 02:19 hourly: 648 any / 495 current (+0 / -1 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
