@@ -14,7 +14,7 @@ class Reached(Exception):
     pass
 
 
-def drive(tmp_path, monkeypatch, kit_stage, fast_on=False, recorded=None, env=None):
+def drive(tmp_path, monkeypatch, kit_stage, fast_on=False, recorded=None, env=None, cts=None, rc=0):
     raw = cfg()
     spec = wave.spec_for(raw, "qwen_kvsys", "kv3_pc", "localhost", kind="type")
     spec.update(work=str(tmp_path / "items/kv3_pc/w"), root=str(tmp_path / "items"), gen_host="epyc7", start_delay_s=0,
@@ -40,7 +40,10 @@ def drive(tmp_path, monkeypatch, kit_stage, fast_on=False, recorded=None, env=No
         text = " ".join(argv) if isinstance(argv, (list, tuple)) else str(argv)
         if "KW_KIT_STAGE" in text:
             seen.append("stage_read")
-            return subprocess.CompletedProcess(argv, 0, stdout="KW_KIT_STAGE %s\n" % kit_stage + ("KW_STAGE1_FAST_ON\n" if fast_on else ""))
+            out = "KW_KIT_STAGE %s\n" % kit_stage + ("KW_STAGE1_FAST_ON\n" if fast_on else "")
+            if cts is not None:                      # (4_cts.odb mtime, marker text or 'none')
+                out += "KW_CTS_ODB %s\nKW_CTS_MARK %s\n" % cts
+            return subprocess.CompletedProcess(argv, rc, stdout=out)
         seen.append("other")
         raise Reached()                       # the resume went on past the stage check
     monkeypatch.setattr(wave.subprocess, "run", fake_run)
@@ -89,3 +92,30 @@ def test_nothing_requested_changes_nothing(tmp_path, monkeypatch):
 def test_stage_resume_why_table(env, rec, kit, fast, part):
     why = wave.stage_resume_why(env, rec, kit, fast)
     assert (part in why) if part else why == ""
+
+
+def test_a_stage_read_that_failed_is_refused_even_when_the_answer_line_is_there(tmp_path, monkeypatch):
+    """pins the mutant 'rc != 0 ignored when KW_KIT_STAGE is present': a failed remote command is not an answer"""
+    folder, seen = drive(tmp_path, monkeypatch, kit_stage="2", recorded="2", rc=1)
+    assert go(folder) != "went_on" and "could not be read" in (folder / "result.json").read_text()
+
+
+@pytest.mark.parametrize("cts,part", [
+    (("1000", "none"), "no 4_cts.stage marker"),
+    (("1000", "stage=1 odb_mtime=1000"), "stage-1 run"),
+    (("1000", "stage=2 odb_mtime=999"), "belongs to another 4_cts.odb"),
+    (("1000", "garbage"), "no 4_cts.stage marker"),
+])
+def test_a_stage_2_resume_that_would_reuse_a_cts_result_needs_its_stage_2_marker(tmp_path, monkeypatch, cts, part):
+    folder, seen = drive(tmp_path, monkeypatch, kit_stage="2", recorded="2", cts=cts)
+    assert go(folder) != "went_on" and part in (folder / "result.json").read_text()
+
+
+def test_the_matching_stage_2_marker_lets_the_resume_go_on(tmp_path, monkeypatch):
+    folder, seen = drive(tmp_path, monkeypatch, kit_stage="2", recorded="2", cts=("1000", "stage=2 odb_mtime=1000"))
+    assert go(folder) == "went_on"
+
+
+def test_no_cts_result_no_marker_needed(tmp_path, monkeypatch):
+    folder, seen = drive(tmp_path, monkeypatch, kit_stage="2", recorded="2")
+    assert go(folder) == "went_on"
