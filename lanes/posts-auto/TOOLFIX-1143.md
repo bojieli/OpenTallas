@@ -1,0 +1,1 @@
+- 2026-12-24 12:48 PST DONE [TOOLFIX-1143] ot-run oth-ubuntu-1553517-1798145191 on mighty-parakeet: rc=0 after 136 s, ended 20:48:43 env=wave+0, log /srv/opentallas-scratch2/claude/TOOLFIX-1143/caseA/place.live.log, cmd: --mem 8 --threads 4 --dir /srv/opentallas-scratch2/claude/TOOLFIX-1143/work/gen/kv3_bb_phy_EN_0__1 --hosts epyc8 -- bash -c bash /srv/openta
