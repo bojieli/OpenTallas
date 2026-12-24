@@ -665,6 +665,9 @@ TAP_PIN_PG_CLEAR = False
 TAP_PIN_W_UM = 2 * 0.04                                  # 2W (NDR_TRACKS comment: 2W2S + shields)
 TAP_PIN_LEN_UM = 0.32
 TAP_PIN_PG_GAP_UM = (NDR_TRACKS * 0.08 - TAP_PIN_W_UM) / 2     # footprint edge: 0.16 um
+# --tap-pin-pg-gap-um: None = the 0.16 um clock-NDR footprint above (byte-identical to before); a number = the stub-to-PG gap used
+# instead (the hard rule is the M8 spacing 0.04 um; 0.16 is a clock-quality choice: 2W2S + shields)
+TAP_PIN_PG_GAP_OVERRIDE = None
 
 
 def die_m8_stripes(P):
@@ -688,9 +691,11 @@ def die_m8_stripes(P):
 
 
 def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM,
-                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0, ywin=None, accept=None):
+                     gap=None, search_um=20.0, ywin=None, accept=None):
     """(x, y) of the M8 clock port nearest the wanted point: x unchanged, y on the M8 track nearest y whose width-wide
     metal keeps `gap` from every stripe of `stripes` (die_m8_stripes) that spans the port's x range"""
+    if gap is None:
+        gap = TAP_PIN_PG_GAP_UM if TAP_PIN_PG_GAP_OVERRIDE is None else TAP_PIN_PG_GAP_OVERRIDE
     offset, pitch = track
     near = [(a, b) for a, b, p, q in stripes
             if p < x + length / 2 and q > x - length / 2 and b > y - search_um - 2 and a < y + search_um + 2]
@@ -9228,6 +9233,10 @@ def main(argv=None):
                    help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
+    k.add_argument("--tap-pin-pg-gap-um", type=float, default=None, metavar="UM",
+                   help="needs --tap-pins-pg-clear: clearance of a tap stub to the die M8 PG stripes, in um, instead of the 0.16 um "
+                        "5-track clock footprint (default: unchanged).  Hard rule is the M8 spacing 0.04 um; below 0.16 the stub's "
+                        "clock NDR footprint overlaps the PG rail's keep-out (clock quality, not a DRC rule)")
     k.add_argument("--tap-m8-ports", metavar="FILE",
                    help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
                         "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
@@ -9301,6 +9310,10 @@ def main(argv=None):
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
     globals()["BM_M3_RESIDUE"] = bool(getattr(a, "block_metal_m3_residue", False))
+    if a.cmd == "kit" and a.tap_pin_pg_gap_um is not None and not a.tap_pins_pg_clear:
+        ap.error("--tap-pin-pg-gap-um needs --tap-pins-pg-clear")
+    if a.cmd == "kit" and a.tap_pin_pg_gap_um is not None and not 0.04 <= a.tap_pin_pg_gap_um <= TAP_PIN_PG_GAP_UM:
+        ap.error(f"--tap-pin-pg-gap-um must lie in [0.04 (M8 spacing), {TAP_PIN_PG_GAP_UM:g} (clock footprint)]")
     if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
         ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
@@ -9482,6 +9495,7 @@ def main(argv=None):
         globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
+        globals()["TAP_PIN_PG_GAP_OVERRIDE"] = a.tap_pin_pg_gap_um
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
         if a.tap_m8_ports:
             _m8 = json.loads(Path(a.tap_m8_ports).read_text())
