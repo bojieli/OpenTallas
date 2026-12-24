@@ -8292,8 +8292,8 @@ def kvhalo_built(P, view_ok):
 def kvhalo_gate(P, raw, plan_path, out, view_ok):
     """KVHALO-WIRE: write <out>/kvhalo_built.json and run plan_gate_pre.check_kvhalo with it; -> finding lines (FAIL = a type below 4.0 um
     without exact type + db sha + measured value; an exemptable type with no provenance is NAMED and is not exempt)"""
-    import halo_check
-    import plan_gate_pre
+    import plan_gate_pre                      # the copy next to this die_trial (this tool's own: a stale tree copy earlier on sys.path must not win)
+    halo_check = plan_gate_pre._halo_check_module()
     built, why = kvhalo_built(P, view_ok)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
