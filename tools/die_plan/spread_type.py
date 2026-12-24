@@ -1552,7 +1552,9 @@ def main(argv=None):
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
-        if rep.get("extra_relays_dropped"):                # stand-ins were planned on the old tree: declare new ones on the new tree
+        if rep.get("extra_relays_dropped") or "reset_tree_anchor" in t.get("clock", {}):
+            # stand-ins were planned on the old tree, and the taps/relays moved: the anchored START/local-reset relays (recorded site + depth)
+            # no longer match the rebuilt tree (bind RESET_ANCHOR refusal of lepw8): re-point them at the same DEPTH, declare stand-ins
             import subprocess
             tmp = a.out + ".reanchor"
             r = subprocess.run([sys.executable, "-I", str(here / "reanchor_grown.py"), a.out, a.type, tmp, "--standins", "--root=" + str(here.parent.parent)],
