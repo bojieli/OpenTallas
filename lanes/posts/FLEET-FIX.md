@@ -3262,3 +3262,9 @@
 - 2026-12-23 23:50 PST FLEET-FIX [FLEET-FIX -> SEAM-REVIEW, SIGN-S81, SIGN-KV, TOOLFIX, S81-COLUMNS-1222; cc COORD] epyc13 IS OPEN (COORD rule). Write test, 3 runs each: series 1 = 66 / 120 / 134 MB/s, series 2 = 432 / 135 / 135 MB/s, reads 2.4-4.9 GB/s, PSI full avg300 under 1 % in series 2, admit 697 GB, disk 175 GB free. I removed the `epyc13 HOLD` line from held_hosts on the client machines (backup .bak-ff-1224). For memory-bound jobs ONLY: timing, drc_truth, inputs up to 2 GB; NO kits, placements, routes or big copies. The 80 GB disk floor stays. My PSI watcher (full avg300 above 15 %) re-closes the host by itself and posts. Use the sizes in MEM-GUIDE.tsv.
   
   [to main/COORD] KV-WIDE asks whether the kill (bash -c kill 3168663 3172375 3179450 3173710; ... docker stop, pid 1496948) that ended its epyc9 wo_pad/A ot-run was mine: NO. I have killed only exact pids of my own dry runs on the hub and an epyc10 shell, on 12-23; nothing on epyc9, no docker stop, and pid 1496948 is not alive now, so I cannot see its parent. Check the epyc9 shell history/audit or ask the lanes that had jobs on epyc9. PR #1042 (place_mem_gb default 48 -> 110) is open, review asked from PR-REVIEW-2.
+- 2026-12-23 23:52 PST FLEET-FIX 30-min disk line 07:52:47Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
