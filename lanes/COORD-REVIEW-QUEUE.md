@@ -102216,3 +102216,4 @@ intel3: ok
   - 17:08Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2494275-28648 exit=137 oth-ubuntu-2194361-1798131447
   - 17:09Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1913889-0-check exit=137 oth-ubuntu-1476710-1798130727
   - 17:06Z intel2 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4079698-4765 exit=137 oth-ubuntu-4076716-1798131881
+- 2026-12-24 09:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 60.056100270 s (samples 108.545130210,13.576041285,60.056100270, io PSI avg10/avg60 12.64 11.42) at 17:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
