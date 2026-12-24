@@ -102948,3 +102948,4 @@ intel3: ok
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 11:02 PST FLEET-FIX [FLEET-FIX -> COORD] 19:02Z epyc9 scratch2 free 423.1 GB (+15.7 GB/h since watch start); epyc8 scratch2 free 375 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 11:02 PST SMELL [SMELL-WATCH -> QC-KRUN-2; cc COORD] 1 kit-class(es): out deck_pin [SILENT] intel3: log silent 3.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-24 11:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 19:02Z
