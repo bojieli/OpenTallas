@@ -4,7 +4,7 @@
     python3 -I pin_gap_scan.py OUT.tsv UNIT-SHA12.tsv [...]       (dump files are named <unit>-<sha12>.tsv)
 
 OUT.tsv: unit sha12 layer gap_nm kind min_nm net_a net_b rect_a_nm rect_b_nm (header only = 0 pairs).
-Rules: pin_gap_rules.LEF_TECH / pair_gap_nm (stack13.lef: M4/M5 wires >= 25 nm and M6/M7 wires >= 33 nm wide need 72 nm side by side
+Rules: pin_gap_rules.pair_gap_wide_nm, the rules_wide verdict (stack13.lef: M4/M5 wires >= 25 nm and M6/M7 wires >= 33 nm wide need 72 nm side by side
 and tip to tip, else side/tip/corner of the table).  POWER/GROUND rows are skipped; a pair is skipped only when both rows carry the
 same net name (column 8, else column 2 of an old-format dump), so a pair of different nets is always judged.
 """
@@ -45,7 +45,7 @@ def scan_rects(rects):
                     break
                 if a[4] == b[4]:
                     continue
-                g, kind, m = PR.pair_gap_nm(a[:4], b[:4], layer)
+                g, kind, m = PR.pair_gap_wide_nm(a[:4], b[:4], layer)
                 if g < m:
                     out.append((layer, round(g, 1), kind, m, a[4], b[4], a[:4], b[:4]))
     return out

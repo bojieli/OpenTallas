@@ -74,3 +74,37 @@ def test_dump_rows_format_with_fake_block(tmp_path):
     p = tmp_path / "d.tsv"
     D.write_dump(str(p), 1000, rows)
     assert p.read_text() == "#DBU\t1000\nM7\tport7\t1\t2\t3\t4\tSIGNAL\tnet7\n"
+
+
+def test_exact_minimum_is_clean_and_one_nm_less_is_flagged(tmp_path):
+    for gap, n in ((72, 0), (71, 1)):
+        p = dump(tmp_path, [("M7", "a", 0, 0, 80, 432, "SIGNAL", "n1"), ("M7", "b", 0, 432 + gap, 32, 1000, "SIGNAL", "n2")], "b%d-111111111111.tsv" % gap)
+        assert len(pairs(p)) == n
+
+
+def test_dbu_scale_converts_to_nm(tmp_path):
+    # 2000 dbu per um: the same 48 nm pair written in 0.5 nm units is still 48 nm; read as 1000 dbu/um it would be 96 nm and pass
+    p = tmp_path / "s-222222222222.tsv"
+    p.write_text("#DBU\t2000\nM7\ta\t0\t0\t160\t864\tSIGNAL\tn1\nM7\tb\t0\t960\t64\t2000\tSIGNAL\tn2\n")
+    r = pairs(p)
+    assert len(r) == 1 and r[0][1] == 48.0 and r[0][6] == (0.0, 0.0, 80.0, 432.0)
+
+
+def test_only_layers_of_the_rule_table_are_judged(tmp_path):
+    a, b = (0, 0, 80, 432), (0, 480, 32, 1000)
+    assert pairs(dump(tmp_path, [("VIA7", "a", *a, "SIGNAL", "n1"), ("VIA7", "b", *b, "SIGNAL", "n2")])) == []
+    assert len(pairs(dump(tmp_path, [("M7", "a", *a, "SIGNAL", "n1"), ("M7", "b", *b, "SIGNAL", "n2")]))) == 1
+
+
+def test_ground_row_skipped_and_other_layer_does_not_pair(tmp_path):
+    a, b = (0, 0, 80, 432), (0, 480, 32, 1000)
+    assert pairs(dump(tmp_path, [("M7", "a", *a, "GROUND", "g"), ("M7", "b", *b, "SIGNAL", "n2")])) == []
+    assert pairs(dump(tmp_path, [("M7", "a", *a, "SIGNAL", "n1"), ("M6", "b", *b, "SIGNAL", "n2")])) == []
+
+
+def test_order_and_search_window(tmp_path):
+    # input out of order; a long rect a spans x past two later rects, the pair with the far one must still be found
+    rows = [("M7", "a", 0, 0, 5000, 432, "SIGNAL", "n1"), ("M7", "far", 100000, 0, 100032, 432, "SIGNAL", "nf"),
+            ("M7", "b", 4990, 480, 5022, 1000, "SIGNAL", "n2"), ("M7", "mid", 2000, 5000, 2032, 5432, "SIGNAL", "nm")]
+    r = pairs(dump(tmp_path, rows))
+    assert len(r) == 1 and {r[0][4], r[0][5]} == {"n1", "n2"}
