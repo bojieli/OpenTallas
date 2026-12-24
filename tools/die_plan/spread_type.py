@@ -505,6 +505,101 @@ def make_units(old, group_gap, ms=None, mode="mem"):
             return list(groups.values())
 
 
+def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
+    """fixed height, free width: a column (macros whose x ranges overlap) whose heights + gaps exceed the type height is split into
+    chunks (cut where the bank, i.e. the instance path without its last component, changes); the first chunk stays, every other chunk becomes a
+    NEW column inserted right after its source column (order and adjacency kept), later columns move east by the width added.  Macros of
+    a chunk are stacked from the bottom margin with `gap`.  Mutates P (macro origins, outline width).
+    -> {"added_x_um", "columns_split", "macros_moved", "errors"}"""
+    t = P["partition_types"][tn]
+    W, H = t["outline_um"]
+    ms = macros_of(t)
+    rs = [rect(m) for m in ms]
+    order = sorted(range(len(ms)), key=lambda i: (rs[i][0], rs[i][1]))
+    cols, cur_hi = [], None
+    for i in order:                                       # x-interval clustering
+        if cols and rs[i][0] < cur_hi - EPS:
+            cols[-1].append(i)
+            cur_hi = max(cur_hi, rs[i][2])
+        else:
+            cols.append([i])
+            cur_hi = rs[i][2]
+    cap = H - 2 * margin
+    out = {"added_x_um": 0.0, "columns_split": 0, "macros_moved": 0, "errors": []}
+    shift_after = []                                        # (x threshold, dx): columns with x0 >= threshold move east by dx
+    new_pos = {}
+    plan = []
+    for c in cols:
+        c.sort(key=lambda i: rs[i][1])
+        hs = [rs[i][3] - rs[i][1] for i in c]
+        if sum(hs) + gap * (len(c) - 1) <= cap + EPS:
+            plan.append((c, []))
+            continue
+        chunks, cur, curh = [], [], 0.0
+        key = lambda i: ms[i]["inst"].rsplit(".", 1)[0]
+        for i in c:
+            h = rs[i][3] - rs[i][1]
+            need = curh + (gap if cur else 0.0) + h
+            if cur and need > cap + EPS:
+                cut = None                                   # prefer breaking where the bank changes (not at the very start)
+                for k in range(len(cur) - 1, 0, -1):
+                    if key(cur[k]) != key(cur[k - 1]):
+                        cut = k
+                        break
+                if cut:
+                    chunks.append(cur[:cut])
+                    cur = cur[cut:]
+                else:
+                    chunks.append(cur)
+                    cur = []
+                curh = sum(rs[j][3] - rs[j][1] for j in cur) + gap * max(len(cur) - 1, 0)
+            curh = curh + (gap if cur else 0.0) + h
+            cur.append(i)
+        if cur:
+            chunks.append(cur)
+        plan.append((chunks[0], chunks[1:]))
+        out["columns_split"] += 1
+    x_shift = 0.0
+    need_x0 = None                                          # the next column must start at or right of this (previous new column + gap)
+    for c, extra in plan:
+        if need_x0 is not None and c:
+            x_shift = max(x_shift, need_x0 - min(rs[i][0] for i in c))
+            need_x0 = None
+        for i in c:
+            if x_shift:
+                new_pos[i] = (rs[i][0] + x_shift, rs[i][1])
+        col_hi = max(rs[i][2] for i in c) + x_shift if c else 0.0
+        for ch in extra:
+            w = max(rs[i][2] - rs[i][0] for i in ch)
+            x0 = col_hi + gap
+            y = margin
+            for i in ch:
+                new_pos[i] = (x0 + (w - (rs[i][2] - rs[i][0])) / 2.0, y)
+                y += rs[i][3] - rs[i][1] + gap
+            col_hi = x0 + w
+            need_x0 = col_hi + gap
+            out["macros_moved"] += len(ch)
+    right = max([rs[i][2] + (new_pos[i][0] - rs[i][0] if i in new_pos else 0.0) for i in range(len(ms))] or [0.0])
+    if inside:                                              # no widening: the new columns must fit in the slack right of the macros
+        add = max(0.0, right + margin - W)
+        if add > EPS:
+            out["errors"].append("restack inside the %.2f um outline needs %.2f um more width" % (W, add))
+            return out
+        x_shift = 0.0
+    else:
+        x_shift = max(x_shift, right + margin - W, 0.0)       # the shifted columns AND the new columns' own extent
+        if x_shift > max_add_x + EPS:
+            out["errors"].append("restack needs %.2f um of width, only %.2f allowed" % (x_shift, max_add_x))
+            return out
+    for i, (x, y) in new_pos.items():
+        ms[i]["origin_um"] = [round(x, 4), round(y, 4)]
+    out["added_x_um"] = round(x_shift, 4)
+    out["macros_moved"] = len(new_pos)
+    if not inside:
+        t["outline_um"] = [round(W + x_shift, 4), H]
+    return out
+
+
 def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), demand=None, hot_factor=1.25, net_span=30.0,
            group_gap=6.5, group_mode="mem"):
     """mutates P (caller passes a private copy); returns (type, macros, old_rects, new_rects, displacements, info)."""
@@ -1331,6 +1426,7 @@ def main(argv=None):
     ap.add_argument("--png")
     ap.add_argument("--report")
     ap.add_argument("--no-tap-fix", action="store_true")
+    ap.add_argument("--restack-max-x", type=float, default=None, help="fixed height: split over-full columns into NEW columns in the added width (at most this many um); then the normal spread runs on the result")
     ap.add_argument("--apply-partner-windows", action="store_true", help="set the row's bus windows to the --partner-windows values first (the routed partner is fixed, the row moves to it); reported as port_windows_applied")
     ap.add_argument("--partner-windows", help="JSON {bus: [lo, hi]}: the routed partners' windows; the row's must equal them")
     a = ap.parse_args(argv)
@@ -1346,7 +1442,26 @@ def main(argv=None):
     orig_slots = t0
     demand = json.load(open(a.demand)) if a.demand else None
     base_state = tap_state(P, a.type, here) if not a.no_tap_fix else None
+    orig_org = None
+    if a.restack_max_x is not None:
+        orig_org = {m["inst"]: list(m["origin_um"]) for m in macros_of(P["partition_types"][a.type])}
+        orig_w = P["partition_types"][a.type]["outline_um"][0]
+        rst = restack_columns(P, a.type, a.restack_max_x, a.floor, a.margin, inside=a.restack_max_x == 0)
+        if rst["errors"]:
+            print("restack:", rst["errors"], file=sys.stderr)
+            if a.report:
+                json.dump({"type": a.type, "restack": rst, "row_errors": rst["errors"]}, open(a.report, "w"), indent=1)
+            return 3
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
+    if orig_org is not None:                                  # followers and the report measure against the ORIGINAL placement
+        old = []
+        disp = []
+        for m, r in zip(ms, cur):
+            ox, oy = orig_org[m["inst"]]
+            w, h = r[2] - r[0], r[3] - r[1]
+            old.append((ox, oy, ox + w, oy + h))
+            disp.append((m["origin_um"][0] - ox, m["origin_um"][1] - oy))
+        info["restack"] = rst
     tap_disp = {}
     if base_state is not None and not a.tap_rule60:
         names = {p.get("name") for p in t["clock"].get("taps", []) if p.get("kind") != "core"} | {p.get("name") for p in t["clock"].get("added_taps", [])}
@@ -1425,14 +1540,15 @@ def main(argv=None):
             if b["name"] in pw:
                 b["window_um"] = list(pw[b["name"]])
     origins_before = {p["name"]: list(p["origin_um"]) for p in P.get("partitions", [])}
-    rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (a.grow_x, a.grow_y))
-    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"], origins_before) if (a.grow_x or a.grow_y) else []
+    grown_x, grown_y = a.grow_x + (info.get("restack") or {}).get("added_x_um", 0.0), a.grow_y        # the restack widens the outline too
+    rep["origins_shifted"], org_err = anchor_partition_origins(P, a.type, (grown_x, grown_y))
+    rep["grown_box_overlaps"] = grown_box_overlaps(P, a.type, before["outline"], origins_before) if (grown_x or grown_y) else []
     for ov in rep["grown_box_overlaps"][:20]:
         print("grown box overlap: %(part)s x %(other)s: %(dx_um)s x %(dy_um)s um" % ov, file=sys.stderr)
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(org_err or (rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool((rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)

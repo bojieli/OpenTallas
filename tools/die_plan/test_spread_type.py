@@ -1061,3 +1061,119 @@ def test_main_refuses_growth_on_a_rotated_partition_and_runs_the_edge_nudge(tmp_
     finally:
         S.nudge_edge_bit_sites = real
     assert calls and "bit_sites_edge_nudged" in json.load(open(tmp_path / "r3.json"))
+
+
+def _column_plan(n=6, h=100.0, H=500.0):
+    ms = [_m("g.w[%d].m%d" % (k // 3, k), 50.0, 40.0 + k * (h + 8.64), 80.0, h) for k in range(n)]      # one tall column, banks of 3
+    ms.append(_m("z", 300.0, 40.0, 80.0, 80.0))
+    return _plan(ms, W=500.0, H=H)
+
+
+def test_restack_splits_an_overfull_column_at_a_bank_boundary_into_a_new_column_and_shifts_the_rest():
+    P = _column_plan(h=80.0, H=600.0)                          # 6 x 80 + 5 gaps of 60 = 780 > 600 - 69.12; 4 would fit, the bank boundary is at 3
+    r = S.restack_columns(P, "T", 400.0)
+    assert r["errors"] == [] and r["columns_split"] == 1 and r["macros_moved"] >= 4
+    ms = {m["inst"]: m["origin_um"] for m in S.macros_of(P["partition_types"]["T"])}
+    assert [k for k in ms if ms[k][0] > 100.0 and k.startswith("g.")] and ms["z"][0] > 300.0   # z (a later column) moved east
+    assert P["partition_types"]["T"]["outline_um"][0] == 500.0 + r["added_x_um"] > 500.0
+    names = [m for m in S.macros_of(P["partition_types"]["T"]) if m["inst"].startswith("g.")]
+    for col in ({round(m["origin_um"][0]) for m in names},):
+        assert len(col) == 2                                    # two columns, banks w[0] and w[1] kept whole
+    bank_x = {}
+    for m in names:
+        bank_x.setdefault(m["inst"].rsplit(".", 1)[0], set()).add(round(m["origin_um"][0]))
+    assert all(len(v) == 1 for v in bank_x.values())
+    assert all(m["origin_um"][1] + m["outline_um"][1] <= 600.0 - 34.56 + 1e-6 for m in names)
+
+
+def test_restack_fails_when_the_added_width_is_too_small():
+    P = _column_plan()
+    r = S.restack_columns(P, "T", 10.0)
+    assert r["errors"] and P["partition_types"]["T"]["outline_um"][0] == 500.0
+
+
+def test_restack_leaves_a_column_that_fits_untouched():
+    P = _column_plan(n=3)
+    ref = copy.deepcopy(P)
+    r = S.restack_columns(P, "T", 400.0)
+    assert r["columns_split"] == 0 and r["added_x_um"] == 0.0 and P == ref
+
+
+def test_main_restack_keeps_all_macros_apart_and_channels_at_the_floor(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    P = _column_plan()
+    P["partition_types"]["T"]["buses"] = []
+    src.write_text(json.dumps(P))
+    rc = S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")])
+    assert rc == 0
+    t = json.load(open(out))["partition_types"]["T"]
+    rs = [S.rect(m) for m in S.macros_of(t)]
+    assert not any(min(a[2], b[2]) - max(a[0], b[0]) > 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0 for i, a in enumerate(rs) for b in rs[i + 1:])
+    assert t["outline_um"][1] == 500.0 and max(r[3] for r in rs) <= 500.0 - 34.56 + 1e-6
+
+
+def test_restack_inside_uses_the_slack_and_keeps_the_outline_or_fails():
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["outline_um"] = [1500.0, 600.0]                  # plenty of slack right of the macros
+    r = S.restack_columns(P, "T", 0.0, inside=True)
+    assert r["errors"] == [] and r["added_x_um"] == 0.0 and P["partition_types"]["T"]["outline_um"] == [1500.0, 600.0]
+    assert r["macros_moved"] >= 4
+    P2 = _column_plan(h=80.0, H=600.0)
+    P2["partition_types"]["T"]["outline_um"] = [420.0, 600.0]                  # not enough (z must move to x 330..410, + margin 34.56)
+    r2 = S.restack_columns(P2, "T", 0.0, inside=True)
+    assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 420.0
+
+
+def test_restack_widening_the_outline_shifts_a_mirrored_partition_origin_in_main(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["buses"] = []
+    P["partition_types"]["U"] = {"outline_um": [150.0, 600.0]}
+    P["partitions"] = [{"name": "p0", "orient": "MY", "origin_um": [1000.0, 0.0], "type": "T"},
+                       {"name": "w", "orient": "R0", "origin_um": [850.0, 0.0], "type": "U"}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    rep, row = json.load(open(tmp_path / "r.json")), json.load(open(out))
+    add = rep["info"]["restack"]["added_x_um"]
+    assert add > 0 and row["partition_types"]["T"]["outline_um"][0] == 500.0 + add
+    assert rep["origins_shifted"] == [["p0", [1000.0, 0.0], [1000.0 - add, 0.0]]]
+    assert any(o["part"] == "p0" and o["other"] == "w" for o in rep["grown_box_overlaps"])
+
+
+def test_restack_of_an_east_most_overfull_column_widens_the_outline_by_its_own_extent():
+    ms = [_m("g.w[%d].m%d" % (k // 3, k), 400.0, 40.0 + k * 108.64, 80.0, 100.0) for k in range(6)]
+    P = _plan(ms, W=500.0, H=500.0)
+    r = S.restack_columns(P, "T", 400.0)
+    right = max(S.rect(m)[2] for m in S.macros_of(P["partition_types"]["T"]))
+    assert r["errors"] == [] and r["added_x_um"] > 0
+    assert P["partition_types"]["T"]["outline_um"][0] >= right + 34.56 - 1e-6
+    P2 = _plan([dict(m) for m in ms], W=500.0, H=500.0)
+    assert S.restack_columns(P2, "T", 1.0)["errors"]
+
+
+def test_main_exits_3_with_no_file_when_the_restack_fails(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_column_plan(h=80.0, H=600.0)))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--restack-max-x", "1.0", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists()
+
+
+def test_main_moves_a_clock_tap_with_the_restacked_macro_it_feeds(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    t = P["partition_types"]["T"]
+    t["buses"] = []
+    last = max((m for m in t["hard_cores"] if m["inst"].startswith("g.")), key=lambda m: m["origin_um"][1])        # the top macro is restacked
+    cx, cy = last["origin_um"][0] + 80.0 + 12.96, last["origin_um"][1] + 50.0          # in the channel beside it
+    t["clock"] = {"taps": [{"name": "tp", "xy": [cx, cy]}], "sink_sites_um": []}
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    row = json.load(open(out))["partition_types"]["T"]
+    m2 = {m["inst"]: m for m in S.macros_of(row)}[last["inst"]]
+    tap = row["clock"]["taps"][0]["xy"]
+    assert m2["origin_um"] != last["origin_um"] and (abs(tap[0] - cx) > 1.0 or abs(tap[1] - cy) > 1.0)
+    assert abs(tap[0] - (m2["origin_um"][0] + 80.0)) < 80.0 and abs(tap[1] - (m2["origin_um"][1] + 50.0)) < 120.0            # still beside its macro
