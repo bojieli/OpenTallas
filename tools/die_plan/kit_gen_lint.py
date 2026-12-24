@@ -48,9 +48,11 @@ this lint; it is not repeated here.
   kit_gen_lint.py KIT [--plan-dir D] [--no-yosys] [--image IMG] [--mem GB]  -> KIT/gen_lint.json, exit 1 on FAIL
 """
 import argparse
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -607,6 +609,64 @@ def run_yosys(kd, image=IMAGE, mem_gb=8, flatten=None):
     return errs, rows, rc
 
 
+GL_CACHE_DEFAULT = "/srv/opentallas-scratch2/claude/lint-cache"      # LINT-JOIN 12-24: per host, on by default; OT_RTL_LINT_CACHE= (empty) = off
+
+
+def _image_id(image):
+    r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", image], text=True, capture_output=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def _gl_cache(kd, image, elab, tcl):
+    """-> (root, key, doc) for this elaboration, or None when the cache is off / the inputs are not fully keyed.
+    Same key as rtl_lint's (RTL + defines + params + liberties + yosys image), plus the driver tcl and the output list."""
+    v = os.environ.get(rtl_lint.CACHE_ENV, GL_CACHE_DEFAULT)
+    root = Path(v) if v else None
+    if root is None or not root.is_dir():
+        return None
+    try:
+        iid = _image_id(image)
+        if not iid:
+            return None
+        _, doc = rtl_lint.cache_key(kd, elab, "yosys", exe_sha256=iid)
+    except (rtl_lint.Uncacheable, OSError):
+        return None
+    doc = dict(doc, kind="gen_lint", cwd="<container>", tcl_sha256=hashlib.sha256(tcl.encode()).hexdigest(), kit_gen_lint_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               writes=sorted(["gen_lint_check.log", "gen_lint_hier.json", "gen_lint_mem.tsv", "gen_lint_yosys.log"]
+                             + (["gen_lint_macros.tsv"] if "gen_lint_macros.tsv" in tcl else [])))
+    return root, hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
+
+
+def _gl_cache_lookup(kd, image, elab, tcl):
+    """a stored PASS of the same elaboration: its files are copied into the kit; -> the yosys log text, else None"""
+    c = _gl_cache(kd, image, elab, tcl)
+    if c is None:
+        return None
+    root, key, doc = c
+    hit = rtl_lint._cache_lookup(root, key, doc)
+    if hit is None:
+        return None
+    entry, _, log = hit
+    for name in doc["writes"]:
+        shutil.copyfile(entry / "out" / name, kd / name)
+    print(f"GEN_LINT-CACHE REUSED {key[:12]} (OT_RTL_LINT_CACHE {root})", flush=True)
+    return log
+
+
+def _gl_cache_store(kd, image, elab, tcl, log):
+    c = _gl_cache(kd, image, elab, tcl)
+    if c is not None:
+        root, key, doc = c
+        rtl_lint._cache_store(root, key, doc, kd, log)
+
+
+def _gl_docker(kd, image, mem_gb):
+    cmd = ["docker", "run", "--rm", f"--memory={mem_gb}g", f"--memory-swap={mem_gb}g", "-v", f"{kd}:/work",
+           "--user", f"{os.getuid()}:{os.getgid()}", image, "bash", "-lc",
+           "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; yosys -q -c /work/gen_lint.tcl > /work/gen_lint_yosys.log 2>&1"]
+    return subprocess.run(cmd, text=True, capture_output=True).returncode
+
+
 def _run_yosys(kd, image, mem_gb, flatten):
     elab = elab_script(kd, flatten)
     (kd / "gen_lint_elab.ys").write_text(elab)
@@ -617,11 +677,15 @@ def _run_yosys(kd, image, mem_gb, flatten):
     (kd / "gen_lint.tcl").write_text(tcl)
     for f in ("gen_lint_check.log", "gen_lint_mem.tsv", "gen_lint_macros.tsv", "gen_lint_hier.json"):
         (kd / f).unlink(missing_ok=True)
-    cmd = ["docker", "run", "--rm", f"--memory={mem_gb}g", f"--memory-swap={mem_gb}g", "-v", f"{kd}:/work",
-           "--user", f"{os.getuid()}:{os.getgid()}", image, "bash", "-lc",
-           "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; yosys -q -c /work/gen_lint.tcl > /work/gen_lint_yosys.log 2>&1"]
-    rc = subprocess.run(cmd, text=True, capture_output=True).returncode
-    log = (kd / "gen_lint_yosys.log").read_text(errors="replace") if (kd / "gen_lint_yosys.log").is_file() else ""
+    hit = _gl_cache_lookup(kd, image, elab, tcl)
+    if hit is None:
+        rc = _gl_docker(kd, image, mem_gb)
+        log = (kd / "gen_lint_yosys.log").read_text(errors="replace") if (kd / "gen_lint_yosys.log").is_file() else ""
+        chk = (kd / "gen_lint_check.log").read_text(errors="replace") if (kd / "gen_lint_check.log").is_file() else ""
+        if not rc and (kd / "gen_lint_mem.tsv").is_file() and not parse_check(chk):      # only a clean PASS is stored
+            _gl_cache_store(kd, image, elab, tcl, log)
+    else:
+        rc, log = 0, hit
     if rc or not (kd / "gen_lint_mem.tsv").is_file():
         errs = re.findall(r"^.*\bERROR:.*$", log, re.M) or [f"yosys elaboration failed rc {rc} (gen_lint_yosys.log)"]
         return errs, None, rc
