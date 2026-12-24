@@ -4457,3 +4457,14 @@
   - 19:34Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-a015e299  lane=M11-SVC-HI | (no error line in journal)
   - 19:34Z epyc10 KW_FAIL runitem.log RS-T6-ROWS/b/specs_t6_rs_g3s lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t6_rs has no placement_guides; no 
   - 19:36Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3099472-0-check exit=137 oth-ubuntu-3097366-1798135889
+- 2026-12-24 11:50 PST FLEET-FIX HOST TABLE 19:50Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 81 GB | 0 | 237 GB free | new folders ok |
+  | epyc7 | 69 GB | 0 | 715 GB free | new folders ok |
+  | epyc8 | 10 GB | 9 (301 GB, oldest 0.1 h) | 310 GB free | new folders ok |
+  | epyc9 | 35 GB | 3 (66 GB, oldest 0.0 h) | 358 GB free | new folders ok |
+  | epyc10 | 90 GB | 1 (38 GB, oldest 0.0 h) | 645 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 403 GB free | new folders ok |
+  | epyc14 | 122 GB | 2 (128 GB, oldest 0.0 h) | 391 GB free | new folders ok |
+  | intel3 | 105 GB | 0 | 270 GB free | new folders ok |

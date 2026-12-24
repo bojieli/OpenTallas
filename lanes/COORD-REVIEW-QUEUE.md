@@ -103233,3 +103233,14 @@ intel3: ok
 - 2026-12-24 11:48 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 161.403195721 s (samples 102.652682573,161.403195721,170.016618675, io PSI avg10/avg60 25.06 24.47) at 19:41Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 11:49 PST DIED [S81-DIE-KIT] ot-run oth-ubuntu-2572584-1798140972 on loved-redfish: rc=1 after 778 s, ended 19:48:59, log /srv/opentallas-scratch2/claude/S81-DIE-KIT/dry2.log, cmd: --mem 200 --threads 16 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/S81-DIE-KIT -- bash -c cd /srv/opentallas-scratch2 | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./dry2.log: KIT_PREFLIGHT: 725 failures (nothing built; --no-kit-preflight skips this check, T; job log tail: ./dry2.log: ot-heavy: die class: container memory cap 200G (--mem 200G) ./dry2.log: [kit] 2026-12-24 19:36:15 +0s stage plan load ./dry2.log: TAP_ON_PIN ok: 0 taps of closed types on their view pins (<= 0.5 um) ./dry2.log: [kit] 2026-12-24 
 - 2026-12-24 11:49 PST DIED [CLOSURE-SVC-LO] ot-run oth-ubuntu-1547858-1798130218 on civil-redfish: rc=2 after 11538 s, ended 19:49:09 env=wave+6, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_p_v9c/place_own.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_p_v9c/kit/gen/svc_lo_dsdv_svc_rs__t2 --stage /srv/ope | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:499: /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t2/ba | evidence=./run_place.log: OT_CLAND BAND FAIL u_cland_attn_i1 (ring:attn_i1+ff): 90565 cells, reserve need 29831.6 um2, band area 15183.7 um2 (ratio 1.96): OT_CLAND no legal nonoverlapping row/site in reserved band for u_bound.u_cland_attn_i1/u_ring.dch\[11\].u_dsel/y\[16\]$_DFF_P_ (ring:attn_i1+x+ff) ./run_p
+- 2026-12-24 11:50 PST FLEET-FIX HOST TABLE 19:50Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 81 GB | 0 | 237 GB free | new folders ok |
+  | epyc7 | 69 GB | 0 | 715 GB free | new folders ok |
+  | epyc8 | 10 GB | 9 (301 GB, oldest 0.1 h) | 310 GB free | new folders ok |
+  | epyc9 | 35 GB | 3 (66 GB, oldest 0.0 h) | 358 GB free | new folders ok |
+  | epyc10 | 90 GB | 1 (38 GB, oldest 0.0 h) | 645 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 403 GB free | new folders ok |
+  | epyc14 | 122 GB | 2 (128 GB, oldest 0.0 h) | 391 GB free | new folders ok |
+  | intel3 | 105 GB | 0 | 270 GB free | new folders ok |
