@@ -102987,3 +102987,6 @@ intel3: ok
   intel3 | 230 / 1007 | 133 | 225.64 / 112 | ? / ? | -
   intel2 | 308 / 1007 | 186 | 145.27 / 112 | ? / ? | -
 - 2026-12-24 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-24 11:07 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 19:07Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  29 min | SIGN-QC-QFD-OWN | ..-QFD-OWN/NKLIST/cbf_q01_s2_f3f45e00_DO_NOT_COUNT | asked epyc9 | declared 38 -> keep (?) | client-blocked ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/341600 | admits now: epyc14,epyc7
+  18 min | SIGN-QC-QFD-OWN | ..-QFD-OWN/NKLIST/cbf_q00_s2_9fefb825_DO_NOT_COUNT | asked epyc8 | declared 38 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00_s2_9fefb8 | admits now: epyc14,epyc7
