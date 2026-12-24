@@ -4489,6 +4489,48 @@ def level_skew(nodes, before, after, limit_um=None):
     return out
 
 
+def bayleg_dump_state(base, make_state):
+    """OT_BAYLEG_STATE: the inputs of the bay legaliser, pickled once before it runs to <base>.<n> (written to .part and renamed, so a file that
+    exists is complete) for offline replay; not a resume point.  make_state is called here so that an error building the state is caught too:
+    a dump problem is reported on stderr and never stops the kit.  Returns the path written, or None."""
+    part = None
+    try:
+        import pickle
+        state = make_state()
+        n = 1
+        while os.path.exists(f"{base}.{n}"):
+            n += 1
+        part = f"{base}.{n}.part"
+        with open(part, "wb") as fh:
+            pickle.dump(state, fh)
+        os.rename(part, f"{base}.{n}")
+        print(f"[baylegal] state written {base}.{n}", file=sys.stderr, flush=True)
+        return f"{base}.{n}"
+    except Exception as exc:                                  # noqa: BLE001 - nothing here may kill the kit
+        print(f"[baylegal] state dump failed ({type(exc).__name__}: {exc}); continuing", file=sys.stderr, flush=True)
+        try:
+            if part and os.path.exists(part):
+                os.remove(part)
+        except OSError:
+            pass
+        return None
+
+
+def bayleg_report_failure(exc, dump_path=None):
+    """a LegalError: one stderr line per failed cell (reason: reach / occupied_or_pruned / ..., the edges with length, limit and excess); with
+    OT_BAYLEG_DUMP a json {failed, msg} too.  Never raises: the caller re-raises the LegalError itself."""
+    try:
+        failed = getattr(exc, "failed", None) or []
+        print(f"[baylegal] LegalError: {len(failed)} failed cells", file=sys.stderr, flush=True)
+        for x in failed:
+            print("[baylegal] FAILED " + json.dumps(x, default=str), file=sys.stderr, flush=True)
+        if dump_path:
+            with open(dump_path, "w") as fh:
+                json.dump(dict(failed=failed, msg=str(exc)[:4000]), fh, default=str)
+    except Exception as e2:                                   # noqa: BLE001
+        print(f"[baylegal] failure report failed ({type(e2).__name__}: {e2})", file=sys.stderr, flush=True)
+
+
 def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     """-> place with every cell legal under BAY_MAPS / ROW_SITES (reach and one-cell-per-site inside the choice); node
     xy (and the ends of a recorded detour path) follow their buffers; the report goes to BAY_CTX['report']"""
@@ -4505,11 +4547,20 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
     legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
     before_xy = {i: (nd["x"], nd["y"]) for i, nd in nodes.items()}
-    place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
-                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
-                                             cell_secs=BAY_CELL_SECS,
-                               bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
-                               if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS])
+    if os.environ.get("OT_BAYLEG_STATE"):
+        bayleg_dump_state(os.environ["OT_BAYLEG_STATE"], lambda: dict(
+            place=list(place), parent_of=dict(parent_of), pins={k: list(v) for k, v in pins.items()}, reach_um=BAY_CTX["reach_um"],
+            reuse_um=BAY_REUSE_UM, row_sites=ROW_SITES, has_site=site is not None, die_cells=list(DIE_CELLS),
+            bay_columns_types=sorted(BAY_COLUMNS or {}), cell_secs=BAY_CELL_SECS))
+    try:
+        place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
+                                                 BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
+                                                 cell_secs=BAY_CELL_SECS,
+                                                 bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
+                                                 if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS])
+    except clock_bay_legal.LegalError as e:
+        bayleg_report_failure(e, os.environ.get("OT_BAYLEG_DUMP"))
+        raise
     BAY_CTX["report"] = report
     xy = {c: (x, y) for c, x, y in place}
     report["level_skew"] = level_skew(nodes, before_xy, {i: xy[node_buf[i]] for i in nodes}, BAY_LEVEL_SKEW_UM)
