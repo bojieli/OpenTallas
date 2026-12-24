@@ -45,7 +45,7 @@ def test_moves_are_lattice_multiples():
     _, ms, old, new, disp, _ = _run(_packed())
     for d in disp:
         for v in d:
-            assert abs(v / S.LATTICE - round(v / S.LATTICE)) < 1e-6
+            assert abs(v / 8.64 - round(v / 8.64)) < 1e-6
 
 
 def test_floor_scaled_down_when_it_does_not_fit_and_growth_reported():
@@ -116,8 +116,126 @@ def test_metrics_largest_empty_and_channel():
 
 def test_guard_mutations_go_red(monkeypatch):
     # mutation 1: without quantisation the lattice guard must see off-lattice moves
-    monkeypatch.setattr(S, "q_up", lambda v, o, q=S.LATTICE: v)
-    monkeypatch.setattr(S, "q_dn", lambda v, o, q=S.LATTICE: v)
+    monkeypatch.setattr(S, "q_up", lambda v, o, q=8.64: v)
+    monkeypatch.setattr(S, "q_dn", lambda v, o, q=8.64: v)
     _, ms, old, new, disp, _ = _run(_packed())
-    off = [v for d in disp for v in d if abs(v / S.LATTICE - round(v / S.LATTICE)) > 1e-6]
+    off = [v for d in disp for v in d if abs(v / 8.64 - round(v / 8.64)) > 1e-6]
     assert off, "lattice guard is inert"
+
+
+def test_lattice_constant_is_the_die_lattice():
+    assert S.LATTICE == 8.64
+
+
+def test_margin_kept_and_checked():
+    P, ms, old, new, disp, _ = _run(_packed(), margin=50.0)
+    for r in new:
+        assert r[0] >= 34.56 - 1e-6 and r[1] >= 34.56 - 1e-6           # never below the smaller of margin / original
+        assert r[2] <= 1000.0 - 34.56 + 1e-6 or r[2] <= 1000.0 - 50.0 + 1e-6
+
+
+def test_verify_each_branch_separately():
+    base = [(0, 0, 10, 10), (20, 0, 30, 10)]
+    assert any("overlap" in e for e in S.verify(base, [(0, 0, 10, 10), (5, 0, 15, 10)], 100, 100))
+    assert any("outline" in e for e in S.verify(base, [(-1, 0, 9, 10), (20, 0, 30, 10)], 100, 100))
+    assert any("outline" in e for e in S.verify(base, [(0, -1, 10, 9), (20, 0, 30, 10)], 100, 100))
+    assert any("outline" in e for e in S.verify(base, [(0, 0, 10, 10), (95, 0, 105, 10)], 100, 100))
+    assert any("outline" in e for e in S.verify(base, [(0, 0, 10, 10), (20, 95, 30, 105)], 100, 100))
+    assert any("size" in e for e in S.verify(base, [(0, 0, 11, 10), (20, 0, 30, 10)], 100, 100))
+    assert any("size" in e for e in S.verify(base, [(0, 0, 10, 11), (20, 0, 30, 10)], 100, 100))
+    vert = [(0, 0, 10, 10), (0, 20, 10, 30)]
+    assert any("order" in e for e in S.verify(vert, [(0, 40, 10, 50), (0, 0, 10, 10)], 100, 100))
+    assert any("order" in e for e in S.verify(base, [(40, 0, 50, 10), (0, 0, 10, 10)], 100, 100))
+
+
+def test_group_absorbs_macro_inside_group_box_and_overlapping_group_boxes():
+    # L-shaped bank (a, b abut, c abuts b on another side) would enclose "x": x must join the unit
+    old = [(0, 0, 100, 50), (0, 52, 100, 100), (102, 52, 150, 100), (102, 0, 150, 50)]
+    ms = [_m("u.g_m[%d].g_32.u_mem" % i, r[0], r[1], r[2] - r[0], r[3] - r[1], "ot_sram_a") for i, r in enumerate(old[:3])]
+    ms.append(_m("x", 102, 0, 48, 50))
+    units = S.make_units(old, 6.5, ms, "mem")
+    assert sorted(map(sorted, units)) == [[0, 1, 2, 3]]
+    assert S.make_units(old, 6.5, ms, "none") == [[0], [1], [2], [3]]
+
+
+def test_follower_radius_boundary(monkeypatch):
+    rs = [(0, 0, 10, 10)]
+    assert S.nearest_disp((10.0 + S.FOLLOW_RADIUS, 5.0), rs, [(7.0, 0.0)]) == (7.0, 0.0)     # exactly on the radius: follows
+    assert S.nearest_disp((10.0 + S.FOLLOW_RADIUS + 1.0, 5.0), rs, [(7.0, 0.0)]) is None
+    rs2 = [(0, 0, 10, 10), (30, 0, 40, 10)]
+    assert S.nearest_disp((22.0, 5.0), rs2, [(1.0, 0.0), (2.0, 0.0)]) == (2.0, 0.0)           # nearer macro wins
+    assert S.nearest_disp((5.0, 25.0), rs2, [(1.0, 0.0), (2.0, 0.0)]) == (1.0, 0.0)
+
+
+def test_ft_site_conflicts_reported():
+    t = _plan(_packed())["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "ft0", "regs_um": [[100.0, 100.0], [900.0, 900.0]]}]
+    assert S.ft_site_conflicts(t) == [("ft0", "regs_um", [100.0, 100.0])]
+
+
+def test_fix_ft_stations_moves_only_conflicting_stations_and_keeps_hops():
+    t = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)])["partition_types"]["T"]
+    orig = [{"name": "ft0", "regs_um": [[50.0, 50.0], [150.0, 150.0], [350.0, 150.0]]}]   # middle one sits on macro a
+    t["ft_slots"] = copy.deepcopy(orig)
+    moved, failed = S.fix_ft_stations(t, orig)
+    assert failed == [] and len(moved) == 1 and moved[0][1] == 1
+    regs = t["ft_slots"][0]["regs_um"]
+    assert regs[0] == [50.0, 50.0] and regs[2] == [350.0, 150.0]                     # legal stations untouched
+    assert not S._on_macro(regs[1], [S.rect(m) for m in S.macros_of(t)])
+    assert S._man(regs[0], regs[1]) <= max(S.FT_HOP_LIMIT, S._man(orig[0]["regs_um"][0], orig[0]["regs_um"][1]))
+    assert S.row_errors(t, orig) == []
+
+
+def test_fix_ft_stations_fails_when_no_site_keeps_hop():
+    t = _plan([_m("a", 0.0, 0.0, 1000.0, 1000.0)])["partition_types"]["T"]       # macro covers the whole outline
+    orig = [{"name": "ft0", "regs_um": [[500.0, 500.0]]}]
+    t["ft_slots"] = copy.deepcopy(orig)
+    moved, failed = S.fix_ft_stations(t, orig)
+    assert moved == [] and len(failed) == 1
+    assert any("on a macro" in e for e in S.row_errors(t, orig))
+
+
+def test_row_errors_catch_long_hop_and_overlap():
+    t = _plan([_m("a", 10.0, 10.0, 50.0, 50.0), _m("b", 40.0, 10.0, 50.0, 50.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "ft0", "regs_um": [[500.0, 500.0], [950.0, 950.0]]}]
+    orig = [{"name": "ft0", "regs_um": [[500.0, 500.0], [600.0, 600.0]]}]
+    errs = S.row_errors(t, orig)
+    assert any("overlap" in e for e in errs) and any("hop" in e for e in errs)
+
+
+def test_legalise_taps_with_stubbed_schema(monkeypatch, tmp_path):
+    import sys
+    import types
+    sch = types.SimpleNamespace(Plan=lambda P: P, type_tap_clear=lambda t: 4.32,
+                                core_taps=lambda P, tn: [], _grid_taps=lambda P, tn: [("g0", 500.0, 500.0)])
+    po = types.SimpleNamespace(placement_boxes=lambda t, halo=0.0: {m["inst"]: (S.rect(m)[0] - halo, S.rect(m)[1] - halo, S.rect(m)[2] + halo, S.rect(m)[3] + halo)
+                                                                    for m in S.macros_of(t)})
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    monkeypatch.setitem(sys.modules, "placement_obstacles", po)
+    ck = {"tap_mode": "grid+explicit",
+          "taps": [{"name": "t_in", "xy": [150.0, 150.0]}, {"name": "t_ok", "xy": [800.0, 800.0]}, {"name": "t_core", "kind": "core", "xy": [150.0, 150.0]}],
+          "added_taps": [{"name": "a_grid", "xy": [500.0, 500.0]}]}
+    P = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)], clock=ck)
+    fixed, nolegal = S.legalise_taps(P, "T", tmp_path)
+    names = {n for n, _, _ in fixed}
+    assert nolegal == [] and names == {"t_in", "a_grid"}                  # on-macro tap and tap on the derived grid tap move
+    t = P["partition_types"]["T"]
+    assert t["clock"]["taps"][1]["xy"] == [800.0, 800.0] and t["clock"]["taps"][2]["xy"] == [150.0, 150.0]   # legal / core untouched
+    box = (100.0 - 4.32, 100.0 - 4.32, 300.0 + 4.32, 300.0 + 4.32)
+    x, y = t["clock"]["taps"][0]["xy"]
+    assert not (box[0] < x < box[2] and box[1] < y < box[3])
+    ax, ay = t["clock"]["added_taps"][0]["xy"]
+    assert abs(ax - 500.0) >= 4.32 - 1e-6 or abs(ay - 500.0) >= 4.32 - 1e-6
+
+
+def test_main_writes_no_row_when_unresolved(tmp_path):
+    import json
+    P = _plan([_m("a", 0.0, 0.0, 1000.0, 1000.0)])
+    P["partition_types"]["T"]["ft_slots"] = [{"name": "ft0", "regs_um": [[500.0, 500.0]]}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    rc = S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r.json")])
+    assert rc == 3 and not out.exists()
+    ok = _plan(_packed())
+    src.write_text(json.dumps(ok))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix"]) == 0 and out.exists()

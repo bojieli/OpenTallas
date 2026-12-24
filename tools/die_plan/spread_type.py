@@ -15,8 +15,8 @@ Geometry (outline unchanged unless --grow-x/--grow-y is given):
   * targets: origins are stretched over [margin, size-margin]; the legal position closest to the target is taken
     (forward pass with a backward feasibility clamp), moves are multiples of the 8.64 um die lattice so every macro keeps
     its own row / site / PG phase;
-  * followers (clock taps, sink sites, reach-fix sinks, collector relays/core resets, count-strap sites, ft_slot
-    regs_um) are moved by the displacement of the macro nearest to them, then tap legality is repaired
+  * followers (clock taps, added taps, sink sites, reach-fix sinks, collector relays/core resets, count-strap sites;
+    ft_slot regs_um that land on a moved macro move to the nearest free site with both chain hops <= max(405, original hop)) are moved by the displacement of the macro nearest to them, then tap legality is repaired
     (nearest legal 1.08 um site).  Block pins (buses, ft windows) are never touched.
 """
 import argparse
@@ -409,6 +409,13 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
     errs = verify(old, newr, W, H)
     if errs:
         raise SystemExit("verify failed: " + "; ".join(errs[:10]))
+    for ax, size in ((0, W), (1, H)):
+        lo0 = min(r[ax] for r in old)
+        hi0 = max(r[ax + 2] for r in old)
+        lim_lo, lim_hi = min(margin, lo0), min(margin, size - hi0)
+        for r in newr:
+            if r[ax] < lim_lo - EPS or r[ax + 2] > size - lim_hi + EPS:
+                raise SystemExit("margin violated on axis %d: %s" % (ax, r))
     for m, d in zip(ms, disp):
         m["origin_um"] = [round(m["origin_um"][0] + d[0], 4), round(m["origin_um"][1] + d[1], 4)]
     return t, ms, old, newr, disp, info
@@ -503,6 +510,97 @@ def legalise_taps(P, tn, here):
     return fixed, nolegal
 
 
+FT_HOP_LIMIT = 405.0          # die.ft_station_max_um default (ruling 9.4); a longer ORIGINAL hop is not made worse
+FT_CLEAR = 2.16
+
+
+def _on_macro(p, rs, clear=FT_CLEAR):
+    return any(r[0] - clear < p[0] < r[2] + clear and r[1] - clear < p[1] < r[3] + clear for r in rs)
+
+
+def _man(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def ft_site_conflicts(t, clear=FT_CLEAR):
+    """explicit ft / station / bit sites that lie on a macro box (+clear): reported, see fix_ft_stations."""
+    rs = [rect(m) for m in macros_of(t)]
+    out = []
+    for sl in t.get("ft_slots", []):
+        for p in sl.get("regs_um", []) or []:
+            if _on_macro(p, rs, clear):
+                out.append((sl.get("name"), "regs_um", p))
+        for bit in sl.get("bit_sites_um", []) or []:
+            for p in bit:
+                if _on_macro(p, rs, clear):
+                    out.append((sl.get("name"), "bit_sites_um", p))
+    return out
+
+
+def fix_ft_stations(t, orig_slots, limit=FT_HOP_LIMIT, radius=260.0, step=2.16):
+    """station regs that fall on a moved macro move to the nearest free site (x/y search, nearest first) such that the hops to
+    both chain neighbours stay <= max(limit, the original hop).  Stations that are legal are never touched.
+    returns (moved, failed)."""
+    rs = [rect(m) for m in macros_of(t)]
+    W, H = t["outline_um"]
+    moved, failed = [], []
+    for sl, o_sl in zip(t.get("ft_slots", []), orig_slots):
+        regs = sl.get("regs_um") or []
+        o_regs = o_sl.get("regs_um") or []
+
+        def cap(i, j):
+            return max(limit, _man(o_regs[i], o_regs[j])) if 0 <= i < len(regs) and 0 <= j < len(regs) else limit
+        for i, p in enumerate(regs):
+            if not _on_macro(p, rs):
+                continue
+            nb = [j for j in (i - 1, i + 1) if 0 <= j < len(regs)]
+            best = None
+            n = int(radius / step)
+            for dx in range(-n, n + 1):
+                for dy in range(-n, n + 1):
+                    q = [round(p[0] + dx * step, 4), round(p[1] + dy * step, 4)]
+                    d = abs(dx) + abs(dy)
+                    if best is not None and d >= best[0]:
+                        continue
+                    if not (FT_CLEAR <= q[0] <= W - FT_CLEAR and FT_CLEAR <= q[1] <= H - FT_CLEAR) or _on_macro(q, rs):
+                        continue
+                    if all(_man(q, regs[j]) <= cap(i, j) + EPS for j in nb):
+                        best = (d, q)
+            if best:
+                moved.append((sl.get("name"), i, list(p), best[1]))
+                regs[i] = best[1]
+            else:
+                failed.append((sl.get("name"), i, list(p)))
+    return moved, failed
+
+
+def row_errors(t, orig_slots, margin_info=None, limit=FT_HOP_LIMIT):
+    """final self-check of the written row: macros inside the outline and apart, stations off macros / inside the outline and
+    hops within max(limit, original hop)."""
+    errs = []
+    W, H = t["outline_um"]
+    rs = [rect(m) for m in macros_of(t)]
+    for k, r in enumerate(rs):
+        if r[0] < -EPS or r[1] < -EPS or r[2] > W + EPS or r[3] > H + EPS:
+            errs.append("macro %d outside outline" % k)
+    errs += ["macro overlap %d %d" % ij for ij in overlap_pairs(rs)]
+    for sl, o_sl in zip(t.get("ft_slots", []), orig_slots):
+        regs, o_regs = sl.get("regs_um") or [], o_sl.get("regs_um") or []
+        for i, p in enumerate(regs):
+            if _on_macro(p, rs):
+                errs.append("station %s[%d] on a macro" % (sl.get("name"), i))
+            if not (0 <= p[0] <= W and 0 <= p[1] <= H):
+                errs.append("station %s[%d] outside outline" % (sl.get("name"), i))
+            if i and _man(regs[i - 1], p) > max(limit, _man(o_regs[i - 1], o_regs[i])) + EPS:
+                errs.append("station hop %s[%d] %.1f um" % (sl.get("name"), i, _man(regs[i - 1], p)))
+        for bit in sl.get("bit_sites_um", []) or []:
+            for p in bit:
+                if _on_macro(p, rs, 0.0):
+                    errs.append("bit site on a macro in %s" % sl.get("name"))
+                    break
+    return errs
+
+
 def draw_png(path, rows, title):
     import matplotlib
     matplotlib.use("Agg")
@@ -550,6 +648,7 @@ def main(argv=None):
         raise SystemExit("unknown type " + a.type)
     before = metrics(P["partition_types"][a.type])
     t0 = copy.deepcopy(P["partition_types"][a.type])
+    orig_slots = copy.deepcopy(t0.get("ft_slots", []))
     demand = json.load(open(a.demand)) if a.demand else None
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
     fol = move_followers(t, old, disp)
@@ -558,18 +657,32 @@ def main(argv=None):
         fixed, nolegal = legalise_taps(P, a.type, here)
         rep["taps_legalised"] = len(fixed)
         rep["taps_no_legal_site"] = nolegal
+    moved_st, failed_st = fix_ft_stations(t, orig_slots)
+    rep["ft_stations_moved"] = len(moved_st)
+    rep["ft_stations_moved_sample"] = moved_st[:6]
+    rep["ft_stations_unresolved"] = failed_st
     rep["after"] = metrics(t)
+    conf = ft_site_conflicts(t)
+    rep["ft_sites_on_macros"] = len(conf)
+    rep["ft_sites_on_macros_sample"] = conf[:10]
+    rep["row_errors"] = row_errors(t, orig_slots)
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    with open(a.out, "w") as f:
-        json.dump(P, f, indent=1)
+    bad = bool(rep.get("taps_no_legal_site") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st)
+    if not bad:
+        with open(a.out, "w") as f:
+            json.dump(P, f, indent=1)
     if a.report:
         json.dump(rep, open(a.report, "w"), indent=1)
     if a.png:
         tp = lambda tt: [p["xy"] for p in tt["clock"].get("taps", []) if "xy" in p]
         draw_png(a.png, [("before", t0, tp(t0)), ("after", t, tp(t))], a.type)
     print(json.dumps(rep, indent=1))
+    if bad:
+        print("SPREAD-TOOL: NO ROW WRITTEN: unresolved taps / stations / row errors above", file=sys.stderr)
+        return 3
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
