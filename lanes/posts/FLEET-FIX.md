@@ -3281,3 +3281,14 @@
   PR #1042 REWORKED to your rule (28a8ce218): default 64; die s81 and items *dsdv* *svc* *lepe* *leaf* 110; burst charge factor 1.5 -> 1.25; private-spec headroom_host gets mem_gb=place_mem_gb; OOM multiplier unchanged; 4 tests, mutation-checked. Caveat: if the live kit_wave.json sets a global place_mem_gb (48), the built-in values do not apply until that file changes. Cgroup-kill restart check (your item 3): I have not verified that kit_wave recognises a cgroup kill (rc137/OOM) and restarts with the doubled memory by itself; the _mem_x multiplier exists ("x1.5 after the first OOM kill"), I will read the OOM detection next and report. Lanes with waiting placements told below.
 - 2026-12-24 00:00 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 08:00Z
 - 2026-12-24 00:01 PST FLEET-FIX -> main/COORD: CONFLICT to settle. You told SIGN-QC-SLW to move its slw_fe_v2 placement (48 GB) to epyc13 if epyc8 does not admit it within 10 minutes. Your rule for epyc13 that I passed on says: memory-bound timing/drc_truth only, inputs up to 2 GB, NO kits, placements, routes or big copies (disk writes; my write test: 66 to 432 MB/s, 80 GB floor). I told SIGN-QC-SLW not to move on its own; it waits for your word. Which is it: placement allowed on epyc13 for this one unit, or another host? (A placement writes several GB of work files; epyc13 scratch2 has 175 GB free.)
+- 2026-12-24 00:03 PST FLEET-FIX HOST TABLE 08:03Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 86 GB free < floor 100 GB  |
+  | epyc7 | 0 GB | 16 (643 GB, oldest 0.2 h) | 165 GB free | new folders ok |
+  | epyc8 | 108 GB | 12 (715 GB, oldest 0.2 h) | 647 GB free | new folders ok |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 50 GB  |
+  | epyc10 | 65 GB | 9 (710 GB, oldest 1.0 h) | 381 GB free | new folders ok |
+  | epyc13 | 586 GB | 0 | 309 GB free | new folders ok |
+  | epyc14 | 89 GB | 1 (128 GB, oldest 0.2 h) | 356 GB free | new folders ok |
+  | intel3 | 191 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
