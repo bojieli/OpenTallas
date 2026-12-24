@@ -4170,3 +4170,18 @@
   21 min | HEAD-DRC-FIX | ..cratch2/claude/HEAD-DRC-FIX/qkd_hr_ingest_eng_R2 | asked epyc10 | declared 63 -> 43 (bind) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 100 - 48 he | admits now: epyc10,intel3
   19 min | QC-TRIM-4 | .._cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d | asked epyc8,epyc10 | declared 48 -> keep (?) | gate@epyc8  | admits now: epyc10,intel3
   16 min | M11-SVC-HI | ..SVC-HI/e7/m11kit/trial_rst1_spread_r24b_gen3/gen | asked epyc9 | declared 64 -> keep (?) | gate@epyc9 ot-heavy: BLOCKED 10 min on renewed-glider by memory: SIMPLE_PEAK: MemAvailable 86 - 48 he | admits now: none
+- 2026-12-24 08:32 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:32Z (read-only watch; owner lane in column; no restart by me):
+  - 16:16Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-1944df5f  lane=M11-SVC-HI | (no error line in journal)
+  - 16:17Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6-2898d68d  lane=M11-SVC-HI | (no error line in journal)
+  - 16:17Z epyc7 marker FAIL_route /e7/m11kit/trial_pvt2_dieshift_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 lane=M11-SVC-HI | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 16:21Z epyc7 KW_FAIL run_item4.log KV-PV-REBUILD/r2e_v8_kit_1224 lane=KV-PV-REBUILD | KW_FAIL place: -359.53 ps start=u_bound.u_rrl_869/q$_DFF_P_ end=u_bound.u_bin_i_slg_W_N_rsp_d1/eq$_DFF_PN0_ (r
+  - 16:29Z epyc7 KW_FAIL runitem.log RS-T6-ROWS/b/specs_t6 lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t6 has no placement_guides; no spe
+  - 16:29Z epyc7 KW_FAIL runitem.log RS-T6-ROWS/b/specs_t6_rs lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t6_rs has no placement_guides; no 
+  - 16:26Z epyc8 runitem runitem-cbn_q00__cldbcda913-54ade6d5  lane=QC-* | (no error line in journal)
+  - 16:25Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_h31_route exit=137 
+  - 16:18Z epyc10 runitem runitem-dsdv_slice_c1x_C__t7-68c66e26  lane=S81-* | (no error line in journal)
+  - 16:20Z epyc13 runitem runitem-dsdv_slice_iq_C__t1-74acba2b  lane=S81-* | (no error line in journal)
+  - 16:16Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: pr4_995_dbg2 exit=137 oth-ubuntu-3264123-1798114178
+  - 16:14Z epyc14 runitem runitem-dsdv_slice_lepw_mu_C__t1-e05774e2  lane=S81-* | (no error line in journal)
+  - 16:25Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1548538-14345 exit=137 oth-ubuntu-1546522-1798128898
+  - 16:28Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-3778470 exit=137 oth-ubuntu-3777865-1798128830
