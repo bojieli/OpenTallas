@@ -186,3 +186,8 @@ def test_db_sha_is_checked_when_the_db_is_given(tmp_path):
     good = __import__("hashlib").sha256(b"abc").hexdigest()
     r = sdc_lint.lint_written_sdc(f, PORTS, db_sha256=good, db_path=db, **KW)
     assert r["verdict"] == "PASS" and r["db_check"].startswith("hashed")
+
+
+def test_edge_uncertainty_needs_from_and_to(tmp_path):
+    _fails(tmp_path, TEXT + "set_clock_uncertainty -rise_from [get_clocks {clk}] -setup 0.0000\n", "edge-specific uncertainty needs")
+    _fails(tmp_path, TEXT + "set_clock_uncertainty -rise_to [get_clocks {vclk}] -setup 0.0000\n", "edge-specific uncertainty needs")
