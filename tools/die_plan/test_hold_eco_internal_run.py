@@ -601,10 +601,10 @@ def _cgroup(tmp_path, own_max, parent_max="max"):
 
 def test_own_memory_limit_reads_the_scope_and_walks_up_when_unlimited(tmp_path):
     pc, root = _cgroup(tmp_path, str(60 * 2**30))
-    assert abs(H.own_memory_limit_gb(pc, root) - 60.0) < 1e-6
+    assert abs(H.own_memory_limit_gb(pc, root) - 60 * 2**30 / 1e9) < 1e-6
     (tmp_path / "b").mkdir()
     pc, root = _cgroup(tmp_path / "b", "max", str(120 * 2**30))
-    assert abs(H.own_memory_limit_gb(pc, root) - 120.0) < 1e-6
+    assert abs(H.own_memory_limit_gb(pc, root) - 120 * 2**30 / 1e9) < 1e-6
     assert H.own_memory_limit_gb(str(tmp_path / "missing"), str(tmp_path)) is None     # unreadable = unknown, never a refusal
 
 
@@ -612,7 +612,8 @@ def test_ask_floor_refuses_60_passes_100_and_unknown():
     assert "refusing" in H.check_ask_floor(60.0, environ={})
     assert H.check_ask_floor(100.0, environ={}) is None
     assert H.check_ask_floor(95.0, environ={}) is None
-    assert H.check_ask_floor(None, environ={}) is None
+    assert H.check_ask_floor(100e9 / 1e9, environ={}) is None             # exactly 100 GB (100e9 bytes)
+    assert H.check_ask_floor(100 * 2**30 / 1e9, environ={}) is None       # exactly 100 GiB
 
 
 def test_ask_floor_override_needs_a_reason_and_is_logged(capsys):
@@ -630,5 +631,20 @@ def test_main_refuses_a_60_gb_launch_before_doing_anything(monkeypatch, tmp_path
         H.main(argv)
         raise AssertionError("main accepted a 60 GB ask")
     except SystemExit as e:
-        assert "refusing, this job's memory ask is 60 GB" in str(e)
+        assert "refusing, this job's memory limit is 60 GB (56 GiB)" in str(e)
     assert not (tmp_path / "out").exists()
+
+
+def test_ask_floor_both_unit_spellings_of_100_pass_through_the_cgroup_read(tmp_path):
+    for n, nbytes in enumerate((100 * 10**9, 100 * 2**30, 60 * 2**30)):
+        d = tmp_path / str(n)
+        d.mkdir()
+        pc, root = _cgroup(d, str(nbytes))
+        refused = H.check_ask_floor(H.own_memory_limit_gb(pc, root), environ={})
+        assert (refused is not None) == (nbytes == 60 * 2**30), (nbytes, refused)
+
+
+def test_unknown_limit_stays_fail_open_but_says_the_check_was_skipped(capsys):
+    assert H.check_ask_floor(None, environ={}) is None
+    out = capsys.readouterr().out
+    assert "ASK-FLOOR check skipped" in out and "unreadable or unlimited" in out
