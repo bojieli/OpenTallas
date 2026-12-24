@@ -72,21 +72,33 @@ class Net:
         return False
 
 
-def enclosed(net, lo, x, y, layer, r):
-    """the metal of the via at (lo, x, y) on `layer` lies wholly inside rect r.  A via without recorded metal boxes (enc) is
-    judged by its centre point alone, as before; with them the check is the enclosure, not the point"""
+def lands(net, lo, x, y, layer):
+    """the same-net rectangles of `layer` that the via at (lo, x, y) connects to.  The cut (its centre) must lie in the union of this
+    net's metal on the layer; the via's own pad on that layer (tech via box, centred on the cut) is metal too, so it joins every
+    same-net rectangle it overlaps with positive area.  Whether the pad overhangs the wire legally is the DRC's question, not this
+    connectivity check's.  Not connected: a cut outside all the metal, a pad that only touches a rectangle at an edge or a corner,
+    another net's metal (the rectangles are per net).  A via without recorded metal (enc) is the point rule, as before."""
+    here = net.at(layer, x, y)
+    if not here:
+        return []
     e = net.enc.get((lo, x, y))
     if not e or layer not in e:
-        return r[0] <= x <= r[2] and r[1] <= y <= r[3]
+        return here
     hx, hy = e[layer]
-    return r[0] <= x - hx and x + hx <= r[2] and r[1] <= y - hy and y + hy <= r[3]
+    px0, py0, px1, py1 = x - hx, y - hy, x + hx, y + hy
+    out, ids = [], set()
+    for bn in range(px0 // BIN, px1 // BIN + 1):
+        for r in net.boxes.get((layer, bn), ()):
+            if r[4] not in ids and min(r[2], px1) > max(r[0], px0) and min(r[3], py1) > max(r[1], py0):
+                ids.add(r[4])
+                out.append(r)
+    return out
 
 
 def reaches(net, pin):
-    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe.  Every via on
-    the path must have its own metal (its boxes on both layers) wholly inside the shape it joins: the M7 pin rectangle for VIA78
-    and the die rectangle on each higher layer"""
-    todo = [(8, x, y, 7) for x, y in net.vias_in(7, pin) if enclosed(net, 7, x, y, 7, pin)]
+    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe: each via's cut lies
+    in this net's metal on both layers it joins and its pad overlaps that metal (see lands)"""
+    todo = [(8, x, y, 7) for x, y in net.vias_in(7, pin)]
     seen = set()
     while todo:
         layer, x, y, lo = todo.pop()
@@ -94,11 +106,11 @@ def reaches(net, pin):
             if net.stripe_ok(x, y):
                 return True
             continue
-        for b in net.at(layer, x, y):
-            if (layer, b[4]) in seen or not enclosed(net, lo, x, y, layer, b[:4]):
+        for b in lands(net, lo, x, y, layer):
+            if (layer, b[4]) in seen:
                 continue
             seen.add((layer, b[4]))
-            todo += [(layer + 1, vx, vy, layer) for vx, vy in net.vias_in(layer, b[:4]) if enclosed(net, layer, vx, vy, layer, b[:4])]
+            todo += [(layer + 1, vx, vy, layer) for vx, vy in net.vias_in(layer, b[:4])]
     return False
 
 

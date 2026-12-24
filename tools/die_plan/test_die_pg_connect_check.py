@@ -89,18 +89,15 @@ def enc_die(pin_half, m8_half, up=20, top=None, pin=None, pad_y=100):
     return {"VDD": net}, [("a", "VDD", pin or (x - pin_half, 1000, x + pin_half, 4000))]
 
 
-def test_via_metal_must_be_enclosed_by_the_pin_and_by_the_die_pad():
-    nets, pins = enc_die(16, 144)
-    assert C.check(nets, pins) == []                 # M7 metal 32 nm wide holds the 32 nm via metal
-    nets, pins = enc_die(15, 144)
-    assert C.check(nets, pins) == pins               # 30 nm pin: the point is inside it, the via metal is not
-    nets, pins = enc_die(144, 26)
-    assert C.check(nets, pins) == pins               # M8 pad narrower than the M8 metal of the via that lands on it
-    nets, pins = enc_die(144, 27, up=28)
-    assert C.check(nets, pins) == pins               # the next layer's landing metal does not fit
+def test_a_via_pad_that_overhangs_the_wire_is_still_connected():
+    """connectivity, not legality (COORD ruling): the real kit has a 180 x 220 nm VIAM11_M12 pad on a 288 x 200 nm M11 box; the overhang is the DRC's"""
+    nets, pins = enc_die(144, 144, top={11: (90, 110)})
+    assert C.check(nets, pins) == []
+    nets, pins = enc_die(15, 144)                    # a 30 nm pin under the 32 nm M7 via metal
+    assert C.check(nets, pins) == []
+    nets, pins = enc_die(144, 26)                    # M8 box narrower than the via's M8 metal
+    assert C.check(nets, pins) == []
     nets, pins = enc_die(144, 144, top={11: (150, 20)})
-    assert C.check(nets, pins) == pins               # the M11 metal of the via that leaves to M12 does not fit its pad
-    nets, pins = enc_die(144, 27)
     assert C.check(nets, pins) == []
 
 
@@ -109,24 +106,67 @@ def test_via_without_recorded_metal_keeps_the_point_rule():
     assert C.check(nets, pins) == []
 
 
-def test_enclosure_is_checked_on_every_side_of_the_pin_and_of_the_pad():
-    """the via metal on M7 is half 16 x 27 (x, y) around (5000, 2160); on the M8 pad half 27 x 20.  Each of the four pin sides and the pad's y extent, at the exact fit and one nm short"""
-    x, y = 5000, 2160
-    for pin, ok in (((x - 16, y - 27, x + 144, 4000), True), ((x - 16, y - 26, x + 144, 4000), False),       # lower y (and lower x at the exact fit)
-                    ((x - 144, 1000, x + 144, y + 27), True), ((x - 144, 1000, x + 144, y + 26), False),    # upper y
-                    ((x - 144, 1000, x + 16, 4000), True), ((x - 144, 1000, x + 15, 4000), False),          # upper x
-                    ((x - 15, 1000, x + 144, 4000), False)):                                                # lower x
-        nets, pins = enc_die(144, 144, pin=pin)
-        assert (C.check(nets, pins) == []) is ok, pin
-    for pad_y, ok in ((20, True), (19, False)):                                                              # the pad's own y extent against the via's M8 metal (half 20)
-        nets, pins = enc_die(144, 144, pad_y=pad_y)
-        assert (C.check(nets, pins) == []) is ok, pad_y
-    nets, pins = enc_die(144, 144, up=20, top={11: (20, 21)})                                                 # upper-y of the M11 landing: half 21 > the pad's half 100? no: fits
+def one_layer_net(box8, via_x=5000, other=None, nx=5000, ny=2160):
+    """VIA78 at via_x on a 144 nm wide pin; the M8 shape(s) in box8 (same net), the rest of the stack centred on x=5000"""
+    net = C.Net()
+    net.box(12, 0, 1620, 100000, 2700)
+    net.via("VIAM12_M13", 50000, 2160)
+    for bx in box8:
+        net.box(8, *bx)
+    for lay in (9, 10, 11):
+        net.box(lay, nx - 144, ny - 100, nx + 144, ny + 100)
+    net.via("VIA78", via_x, 2160, {7: (16, 27), 8: (100, 20)})
+    for v in ("VIA89", "VIAM9_M10"):
+        net.via(v, nx, ny, {8: (20, 20), 9: (20, 20), 10: (20, 20)})
+    net.via("VIAM10_M11", nx, ny)
+    net.via("VIAM11_M12", nx, ny)
+    nets = {"VDD": net}
+    if other:
+        o = nets["VSS"] = C.Net()
+        for bx in other:
+            o.box(8, *bx)
+    return nets, [("a", "VDD", (via_x - 144, 1000, via_x + 144, 4000))]
+
+
+def test_connected_when_the_cut_is_in_the_metal_and_the_pad_overlaps():
+    nets, pins = one_layer_net([(4856, 2060, 5144, 2260)])
     assert C.check(nets, pins) == []
-    nets, pins = enc_die(144, 144, pad_y=100, top={11: (20, 101)})
-    assert C.check(nets, pins) == pins                                                                        # y half 101 does not fit the 100 pad
-    nets, pins = enc_die(144, 144, pad_y=100, top={11: (145, 20)})
-    assert C.check(nets, pins) == pins                                                                        # x half 145 does not fit the 144 pad
+
+
+def test_a_cut_outside_the_metal_is_not_connected_even_when_the_pad_overlaps_it():
+    nets, pins = one_layer_net([(5050, 2060, 5300, 2260)], nx=5150)          # pad 4900..5100 overlaps 5050..5100, the cut at 5000 is outside
+    assert C.check(nets, pins) == pins
+
+
+def test_a_pad_that_only_touches_at_an_edge_or_a_corner_is_not_connected():
+    nets, pins = one_layer_net([(5100, 2060, 5300, 2260)], nx=5200)          # edge contact: pad right edge 5100
+    assert C.check(nets, pins) == pins
+    nets, pins = one_layer_net([(5100, 2180, 5300, 2400)], nx=5200, ny=2300)          # corner contact: the pad's corner (5100, 2180)
+    assert C.check(nets, pins) == pins
+
+
+def test_another_nets_metal_never_connects():
+    nets, pins = one_layer_net([], other=[(4856, 2060, 5144, 2260)])
+    assert C.check(nets, pins) == pins
+
+
+def test_abutting_same_net_rectangles_are_one_metal_through_the_pad():
+    """the cut is in rectangle A; the next via sits only in B, which abuts A and is overlapped by the pad: the pad joins them"""
+    net = C.Net()
+    net.box(12, 0, 1620, 100000, 2700)
+    net.via("VIAM12_M13", 50000, 2160)
+    net.box(8, 4900, 2060, 5000, 2260)                              # A: holds the VIA78 cut at 4950
+    net.box(8, 5000, 2060, 5100, 2260)                              # B: abuts A, the VIA89 sits here
+    for lay in (9, 10, 11):
+        net.box(lay, 5000, 2060, 5100, 2260)
+    net.via("VIA78", 4950, 2160, {7: (16, 27), 8: (100, 20)})
+    net.via("VIA89", 5050, 2160, {8: (20, 20), 9: (20, 20)})
+    net.via("VIAM9_M10", 5050, 2160)
+    net.via("VIAM10_M11", 5050, 2160)
+    net.via("VIAM11_M12", 5050, 2160)
+    assert C.check({"VDD": net}, [("a", "VDD", (4800, 1000, 5100, 4000))]) == []
+    net.boxes[8, 5000 // C.BIN] = [r for r in net.boxes[8, 5000 // C.BIN] if r[0] != 5000]    # without B nothing is left to carry the via
+    assert C.check({"VDD": net}, [("a", "VDD", (4800, 1000, 5100, 4000))]) != []
 
 
 # ---------------------------------------------------------------- the 94 minutes: set(bad) per pin
@@ -233,3 +273,21 @@ def test_an_injected_disconnect_is_never_excused_by_a_block_pin_rectangle():
     blocks, frame = {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, {"a": ("m", lambda r: r), "b": ("m", lambda r: r)}
     assert C.classify(nets, pins, blocks, frame, []) == ([], [stub])
     assert C.classify(nets, pins, blocks, frame, [stub]) == ([stub], [])
+
+
+def test_a_second_same_net_rectangle_the_pad_only_touches_does_not_carry_the_connection():
+    """the cut is in A, the pad (4850..5050) reaches B only at its edge x = 5050: B is not joined, the via above it is unreachable"""
+    net = C.Net()
+    net.box(12, 0, 1620, 100000, 2700)
+    net.via("VIAM12_M13", 50000, 2160)
+    net.box(8, 4900, 2060, 5000, 2260)
+    net.box(8, 5050, 2060, 5150, 2260)
+    for lay in (9, 10, 11):
+        net.box(lay, 5050, 2060, 5150, 2260)
+    net.via("VIA78", 4950, 2160, {7: (16, 27), 8: (100, 20)})
+    for v in ("VIA89", "VIAM9_M10", "VIAM10_M11", "VIAM11_M12"):
+        net.via(v, 5100, 2160)
+    pins = [("a", "VDD", (4800, 1000, 5000, 4000))]
+    assert C.check({"VDD": net}, pins) == pins
+    net.enc[7, 4950, 2160] = {7: (16, 27), 8: (101, 20)}             # one nm more: the pad now overlaps B
+    assert C.check({"VDD": net}, pins) == []
