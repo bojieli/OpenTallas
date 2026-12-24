@@ -4123,3 +4123,14 @@
 - 2026-12-24 08:02 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:02Z (read-only watch; owner lane in column; no restart by me):
   - 15:43Z epyc9 runitem runitem-dsdv_slice_c1x_C__t7-bb7e5697  lane=S81-* | (no error line in journal)
   - 15:49Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_v1p2_route exit=137 
+- 2026-12-24 08:14 PST FLEET-FIX HOST TABLE 16:14Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 83 GB | 2 (131 GB, oldest 0.1 h) | 275 GB free | new folders ok |
+  | epyc7 | 40 GB | 0 | 978 GB free | new folders ok |
+  | epyc8 | 18 GB | 8 (372 GB, oldest 0.2 h) | 522 GB free | new folders ok |
+  | epyc9 | 3 GB | 10 (502 GB, oldest 0.2 h) | 680 GB free | new folders ok |
+  | epyc10 | 92 GB | 8 (393 GB, oldest 1.1 h) | 533 GB free | new folders ok |
+  | epyc13 | 74 GB | 2 (120 GB, oldest 0.0 h) | 281 GB free | new folders ok |
+  | epyc14 | 36 GB | 9 (450 GB, oldest 0.1 h) | 459 GB free | new folders ok |
+  | intel3 | 150 GB | 0 | 160 GB free | new folders ok |

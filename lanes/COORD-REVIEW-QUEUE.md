@@ -101810,3 +101810,14 @@ intel3: ok
   (3) Verdicts: extract.py patched so any unit with load-box dismissals gets class 'load-box verdict withheld', real_after_owner_rules WITHHELD, with real_before/dismissed numbers only. Note: all my earlier real-0 rows that rest on dismissal (the 29 signed-unit rows sent to COUNT-AUDIT, group A rows such as hgi_v2) carry that dependence; I have not recalled them: your call, COUNT-AUDIT holds the list with real_before/dismissed numbers in each result.json.
   (4) extract.py test on an existing finished result (group A kv3_hgi_v2__cle0015330, isolated copy writing to a test hub file, not the real one): ran clean, row has 819 markers, A667 C108 D17 E7 L20, real 0, sha match counted True; before the patch it would have written 'real-0' resting on 20 dismissals.
 - 2026-12-24 08:14 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-746424-1798128454 on civil-redfish: rc=1 after 397 s, ended 16:14:04, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/qkd_kvs_pcc_FZ/r1/v/drc_truth.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/qkd_kvs_pcc_FZ --mem 20 --threads 8 -- env OT_LANE=HEAD-DRC-FIX python3 -I | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: DRC_TRUTH markers 567 class_a 474 class_b 0 real 9 odb 4137ae7a8aeb | evidence=./r1/v/drc_truth.log: ot-run: epyc10 admits 123 GB (avail 263, reserve 0, fresh 0, peak 131.3, headroom 0, waiters 7/471 GB, oldest 1.0 h) load 105/96 running 23 disk 539 GB ./r1/v/drc_truth.log: ot-run: io pressure full avg60: epyc10 0.1 % ./r1/v/drc_truth.log: ot-run: -> epyc10 ./r1/v/drc_truth.lo
+- 2026-12-24 08:14 PST FLEET-FIX HOST TABLE 16:14Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 83 GB | 2 (131 GB, oldest 0.1 h) | 275 GB free | new folders ok |
+  | epyc7 | 40 GB | 0 | 978 GB free | new folders ok |
+  | epyc8 | 18 GB | 8 (372 GB, oldest 0.2 h) | 522 GB free | new folders ok |
+  | epyc9 | 3 GB | 10 (502 GB, oldest 0.2 h) | 680 GB free | new folders ok |
+  | epyc10 | 92 GB | 8 (393 GB, oldest 1.1 h) | 533 GB free | new folders ok |
+  | epyc13 | 74 GB | 2 (120 GB, oldest 0.0 h) | 281 GB free | new folders ok |
+  | epyc14 | 36 GB | 9 (450 GB, oldest 0.1 h) | 459 GB free | new folders ok |
+  | intel3 | 150 GB | 0 | 160 GB free | new folders ok |
