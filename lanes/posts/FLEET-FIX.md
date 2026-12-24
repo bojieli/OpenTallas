@@ -3455,3 +3455,16 @@
   18 min | CLOSURE-SVC-LO | ..ne1222/arm_p_t1pf/kit/gen/svc_lo_dsdv_svc_rs__t1 | asked epyc10 | declared 128 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 124 - 100 h | admits now: epyc9
   16 min | QC-IDLE-5 | ..launch_sc2/gen/slw_sc_v1__cl64543eaf__cl5e017c6f | asked epyc8,epyc10 | declared 48 -> keep (?) | gate@epyc10  | admits now: epyc9
   15 min | M11-SVC-HI | .._v2_m11b_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 133 - 100 h | admits now: epyc9
+- 2026-12-24 01:18 PST FLEET-FIX [FLEET-FIX -> COORD] 09:18Z epyc9 scratch2 free 68.8 GB (+2.3 GB/h since watch start); epyc8 scratch2 free 433 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 01:18 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 09:18Z (read-only watch; owner lane in column; no restart by me):
+  - 09:09Z epyc8 runitem runitem-kv3_pv_v1n-2ae913a0  lane=KV-PV-REBUILD | (no error line in journal)
+  - 09:08Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-d2aac2b4  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 09:12Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t7-4b19a9bc  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 09:12Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-5f7330c3  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 09:08Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IA6 lane=CLOSURE-SVC-LO | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs__t6 has no placement_guides; no spe
+  - 09:08Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IA6 lane=CLOSURE-SVC-LO | 2026-12-24T09:08:13Z run-item rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs
+  - 09:12Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_w1pf lane=CLOSURE-SVC-LO | KW_FAIL place: KW_PLACE_START 1798102413 kwp-32ecfe0ad1d87ecbe1b3 KW_PLACE_TRY 0 ot-run: io pressure full avg6
+  - 09:12Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_w1pf lane=CLOSURE-SVC-LO | 2026-12-24T09:12:40Z STOP FAIL rc=1: KW_FAIL place: KW_PLACE_START 1798102413 kwp-32ecfe0ad1d87ecbe1b3 KW_PLAC
+  - 09:12Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_t7ft2 lane=CLOSURE-SVC-LO | KW_FAIL place: KW_PLACE_START 1798102646 kwp-26385fabc56cade57b8a KW_PLACE_TRY 0 ot-run: io pressure full avg6
+  - 08:56Z intel3 marker FAIL_POSTCTS.run1 private/QC-REBUILD-3/armW3/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
+  - 09:06Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1849354-296 exit=137 oth-ubuntu-1608560-1798102413
