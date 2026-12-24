@@ -2948,3 +2948,14 @@
   EPYC9 (pid 1321057): only b5/armb_c3x (8.8 GB, newest file 04:30Z today) is held by the holder (kit rule). kitb_c3x, bind_c3x, bind_t10B are not held by the holder; ot-delete refuses them because a running ot-run client of another host names a directory above them in the S81-DSDV-DEAD lane root, so a holder release would not help there. I asked S81-DSDV-DEAD whether armb_c3x is dead; I release it only on its word (it was written this morning). No PR needed: the release tool exists (TOOLFIX 12-23); what is missing is only that it needs a releasing party per arm.
   #1011: epyc7 installed 05:25Z (details in my earlier post), watch running until about 06:26Z; hub next.
   Tree copy to the hub: first pass left 116 files only: the source dirs are read-only (mode r-x), the hub extract created them first and could not write into them (Permission denied). Fixed (chmod u+w on my copy's dirs), resumed with --skip-old-files, running now; 6.6 GB of 7.5 GB present. I post when file count and shas match.
+- 2026-12-23 21:29 PST FLEET-FIX HOST TABLE 05:29Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 206 GB | 0 | 193 GB free | new folders ok |
+  | epyc7 | 0 GB | 1 (11 GB, oldest 0.0 h) | 125 GB free | new folders ok |
+  | epyc8 | 133 GB | 4 (448 GB, oldest 0.2 h) | 79 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 135 GB | 1 (200 GB, oldest 0.6 h) | 79 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 265 GB | 0 | 319 GB free | new folders ok |
+  | epyc13 | 223 GB | 0 | 381 GB free | new folders ok |
+  | epyc14 | 192 GB | 0 | 157 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 85 GB free < floor 100 GB  |
