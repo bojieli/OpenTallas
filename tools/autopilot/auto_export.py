@@ -582,7 +582,10 @@ def edge_dismissed():
     """COORD 12-23: {sha: markers} the owner's window-edge dismissal rows cover (tally_marks.edge_dismissed, the one check); {} when it cannot be read (fail closed)"""
     if not _EDGE_CACHE:
         try:
-            import tally_marks
+            try:
+                import tally_marks            # the hub drain runs from the rt tree (all files); the archive host's rtx-pull never gates and does not ship it
+            except ImportError:
+                raise OSError('tally_marks is not in this install')
             _EDGE_CACHE.append(tally_marks.edge_dismissed(os.path.join(HOME, 'coord/lanes')))
         except Exception as e:           # no table, no waiver: the gate stays as strict as before
             say('edge waiver table not read: %s' % e)

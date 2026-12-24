@@ -129,3 +129,14 @@ def test_an_unreadable_waiver_table_is_no_waiver(monkeypatch, tmp_path):
     monkeypatch.setattr(AE, "HOME", str(tmp_path)); monkeypatch.setattr(AE, "_EDGE_CACHE", [])
     monkeypatch.setattr(tally_marks, "edge_dismissed", lambda lanes: (_ for _ in ()).throw(OSError("unreadable")))
     assert AE.edge_dismissed() == {} and AE.signed_drc_gate(u(t(real=1)), SHA, "s81_head") == "DRC-FAIL real 1"
+
+
+def test_the_hub_drain_reads_a_real_waiver_table_through_the_exporter(monkeypatch, tmp_path):
+    """the gate runs in `drain` on the hub (rt tree: every tools file present), not in the archive host's rtx-pull that auto_export_cron.sh stocks; the real table path"""
+    import test_tally_marks as TT
+    lanes = tmp_path / "coord" / "lanes"; lanes.mkdir(parents=True)
+    sha, _ = TT._edge_fixture(lanes, sweep_real=3, total=30)
+    monkeypatch.setattr(AE, "HOME", str(tmp_path)); monkeypatch.setattr(AE, "_EDGE_CACHE", [])
+    assert AE.edge_dismissed() == {sha: 3}
+    assert AE.signed_drc_gate(u(t(sha=sha, real=3)), sha, "qwen_compute") is None
+    assert AE.signed_drc_gate(u(t(sha=sha, real=4)), sha, "qwen_compute") == "DRC-FAIL real 4"
