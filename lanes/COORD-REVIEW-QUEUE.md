@@ -118063,3 +118063,4 @@ intel3: ok
   - 08:00Z epyc14 KW_FAIL chainb_iqmh.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_iq_C__t1 has no placement_guides; no spec w
   - 07:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: vigorous_sutherland exit=137 
 - 2026-12-24 00:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:07Z: MemAvailable 246 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 00:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e46b3d1cbc8f: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
