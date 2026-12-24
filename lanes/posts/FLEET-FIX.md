@@ -4493,3 +4493,9 @@
   - 20:02Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2031730-14144 exit=137 oth-ubuntu-1792969-1798130607
   - 20:03Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4137070-26273 exit=137 oth-ubuntu-3919263-1798126314
   - 20:01Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-72594 exit=137 oth-ubuntu-71281-1798142332
+- 2026-12-24 12:20 PST FLEET-FIX 30-min disk line 20:20:06Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
