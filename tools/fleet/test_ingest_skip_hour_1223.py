@@ -38,3 +38,24 @@ def test_hour_cap_default_is_off(monkeypatch):
     assert importlib.reload(SSI).HOUR_BYTES == 2.5e9
     monkeypatch.delenv("OT_INGEST_HOUR_GB")
     importlib.reload(SSI)
+
+
+def test_hour_cap_stops_the_passes(monkeypatch):
+    monkeypatch.setattr(SSI, "HOUR_BYTES", 0)
+    monkeypatch.setattr(SSI, "SENT_TOTAL", 10e9)
+    assert not SSI.hour_cap_reached()                       # off: never stops
+    monkeypatch.setattr(SSI, "HOUR_BYTES", 5e9)
+    monkeypatch.setattr(SSI, "SENT_TOTAL", 4.9e9)
+    assert not SSI.hour_cap_reached()
+    monkeypatch.setattr(SSI, "SENT_TOTAL", 5e9)
+    assert SSI.hour_cap_reached()
+
+
+def test_main_loop_uses_the_cap_function():
+    src = open(SSI.__file__).read()
+    assert "if hour_cap_reached():" in src and src.index("if hour_cap_reached():") > src.index("for h in ORDER * 8:")
+
+
+def test_stream_counts_sent_bytes():
+    src = open(SSI.__file__).read()
+    assert "SENT_TOTAL += len(b)" in src and "global SENT_TOTAL" in src

@@ -327,6 +327,11 @@ def host_tool(h):
 DB_FILE = re.compile(r'\.(odb|def|gds|gds2|oas)(\.(zst|gz))?$')
 
 
+def hour_cap_reached():
+    """OT_INGEST_HOUR_GB: True once this run has streamed that many new bytes (0 = no cap)"""
+    return bool(HOUR_BYTES) and SENT_TOTAL >= HOUR_BYTES
+
+
 def metadata_only(files):
     """[(path, size, ...)] without the routed-DB files, unless OT_INGEST_FULL_DB is set.
     OT_INGEST_SKIP_RE (COORD 12-23, archive nearly full; unset = nothing more is skipped): a regex on the path; matching files are not archived
@@ -678,7 +683,7 @@ def main():
     if not dry:
         for h in ORDER * 8:                              # one pass per chunk; a host with more than CHUNK_BYTES comes round again
             if not byh.get(h) or time.time() - t0 > DEADLINE_S: continue
-            if HOUR_BYTES and SENT_TOTAL >= HOUR_BYTES:
+            if hour_cap_reached():
                 say('hour cap', HOUR_BYTES / 1e9, 'GB reached (sent %.2f GB): no further archive pass this run' % (SENT_TOTAL / 1e9)); break
             try:
                 sha, P = archive_host(h, byh[h], fails, CHUNK_BYTES)
