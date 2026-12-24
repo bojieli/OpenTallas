@@ -100275,3 +100275,17 @@ intel3: ok
 - 2026-12-24 04:23 PST FLEET load table: 2026-12-24T12:23:27Z | intel2 121.18/112 397GB MemAvailable, disk 96% used | epyc7 148.76/96 425GB MemAvailable, disk 97% used | epyc8 188.49/96 215GB MemAvailable, disk 98% used | epyc9 87.81/96 224GB MemAvailable, disk 96% used | epyc10 94.01/96 420GB MemAvailable, disk 99% used | epyc13 109.49/96 352GB MemAvailable, disk 97% used | epyc14 124.93/96 239GB MemAvailable, disk 93% used | intel3 79.56/112 382GB MemAvailable, disk 98% used
 - 2026-12-24 04:24 PST DIED [S81-OUTLINE-FIT] ot-run oth-ubuntu-1567023-1798114906 on loved-redfish: rc=1 after 154 s, ended 12:24:11, log /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/gc2/kvt2/r3/stamp.out, cmd: --mem 48 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/gc2/kvt2/r3 -- env OT_REPO_ROOT=/srv/ | class=NO-PATTERN cause=exists: /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/gc2/kvt2/r3/plan_kvt2_fsR.json
 - 2026-12-24 04:25 PST DIED [private] ot-run oth-ubuntu-3432998-1798114550 on mighty-parakeet: rc=1 after 558 s, ended 12:25:01, log /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nl_ktim3/dt2.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nl_ktim3 --mem 56 --threads 8 -- python3 -I /srv/opentallas-scr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./dt2.log: DRC_TRUTH markers 494 class_a 414 class_b 0 real 2 odb 2fa6fa0a9c21 | evidence=./dt2.log: ot-run: io pressure full avg60: epyc13 0.2 % ./dt2.log: ot-run: -> epyc13 (will queue: admits 48 GB < 56 GB) ./dt2.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/ab004e1943ce (current; TOOLSTALE reference for the whole run) ./dt2.log: ot-heav
+- 2026-12-24 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 167G; epyc14 93% 548G; epyc9 96% 337G; epyc10 99% 103G; epyc7 97% 259G; intel3 98% 82G;
+- 2026-12-24 04:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 12:25Z (read-only watch; owner lane in column; no restart by me):
+  - 12:18Z epyc7 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t2-72a6c4ed  lane=M11-SVC-HI | (no error line in journal)
+  - 12:08Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1615983-8324 exit=137 oth-ubuntu-1596833-1798114034
+  - 12:09Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-763d244d  lane=CLOSURE-SVC-LO | (no error line in journal)
+# UNIT-FAIL 2026-12-24 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-2608892-1798113597.scope,oth-ubuntu-2609460-1798113598.scope,oth-ubuntu-2659016-1798113696.scope,oth-ubuntu-2679503-1798113747.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
