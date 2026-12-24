@@ -103081,3 +103081,14 @@ intel3: ok
 - 2026-12-24 11:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6185 min, rt/current b49c400d3c82: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 11:25 PST DIED [SIGN-QC-SLW] ot-run oth-ubuntu-2266065-1798140010 on tolerant-swine: rc=1 after 299 s, ended 11:25:05, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_coll_fold_slice/run.log, cmd: --mem 30 --threads 4 --disk 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_coll_fold_slice -- env OT_AUTO_EX | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: - drc: NOT RUN | evidence=./run.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2266065-1798140010 after 1 s ./run.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./run.log: SIGNOFF WARN route: route binding not established (no rout
 - 2026-12-24 11:25 PST DIED [SIGN-S81-1222] ot-run oth-ubuntu-499328-1798137258 on loved-redfish: rc=1 after 3049 s, ended 19:25:01, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t40__cl1ea9de02/so.out, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t40__cl1ea9de02 --mem 32 --threads 8 -- env OT_AU | class=DESIGN-FAIL cause=- drc: NOT RUN | evidence=./so/short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./so/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so/short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must 
+- 2026-12-24 11:25 PST DIED [CLOSURE-SVC-LO] ot-run oth-ubuntu-3877466-1798137272 on mighty-parakeet: rc=124 after 3047 s, ended 19:25:11, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/legal_t4A/run.log, cmd: --mem 36 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/legal_t4A -- timeout 3000 docker run --rm  | class=TIMEOUT cause=timeout (rc 124) | evidence=./run.log: 100 | 324911 | 28377 | 271898 ./run.log: 110 | 316770 | 28179 | 265032 ./run.log: 120 | 307483 | 27402 | 257521 ./run.log: 130 | 299844 | 26786 | 251356 ./run.log: 140 | 293368 | 26417 | 246428 ./run.log: 150 | 286218 | 26066 | 240898
+- 2026-12-24 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 341G; epyc14 95% 408G; epyc9 95% 393G; epyc10 92% 658G; epyc7 91% 726G; intel3 92% 289G;
+# UNIT-FAIL 2026-12-24 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: kvpv-b10-grt-epyc8.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
