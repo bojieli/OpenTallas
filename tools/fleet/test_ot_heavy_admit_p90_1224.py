@@ -78,3 +78,14 @@ def test_outlier_with_low_max_is_not_lowered_below_its_request():
     assert charge({"REAL_ADMIT": "1", "ADMIT_P90": "0"}, S81, table=low) < 110
     assert charge({"REAL_ADMIT": "1", "ADMIT_P90": "1"}, S81, table=low) == 110
     assert charge({"REAL_ADMIT": "1", "ADMIT_P90": "1"}, PLAIN, table=low) < charge({"REAL_ADMIT": "1", "ADMIT_P90": "0"}, PLAIN, table=low)
+
+
+def test_admit_size_n7_n8_and_p90_above_max():
+    env = {"REAL_ADMIT": "1", "ADMIT_P90": "1"}
+    off = {"REAL_ADMIT": "1"}
+    t7 = {CLS: dict(T[CLS], n=7)}
+    t8 = {CLS: dict(T[CLS], n=8)}
+    assert charge(env, PLAIN, table=t7) == charge(off, PLAIN, table=t7) == 110
+    assert charge(env, PLAIN, table=t8) < 110
+    hi = {CLS: dict(n=14, live=0, proved=0, peak_gb=40.0, req_gb=110, p90_gb=60.0)}       # a stale p90 above the max never raises the charge
+    assert charge(env, PLAIN, table=hi) == charge(off, PLAIN, table=hi)

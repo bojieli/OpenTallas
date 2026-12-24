@@ -550,14 +550,12 @@ def admit_size(mem, cls, table=None, argv=None):
     and never above a hard cap (the scope's MemoryMax, or the container's --memory): the kernel enforces the cap, so
     charging more only wastes a full fleet.  argv None (a waiter / report path) = capped."""
     e = (sizes() if table is None else table).get(cls)
-    e_max = e
     e, outlier = admit_p90(e, argv)
     r = None if outlier else _admit_size_lowered(mem, cls, table, e)      # an outlier is charged its request (the raise path below still applies)
     n = (e or {}).get("n", 0)
     if r and r[0] < mem and n < conf("CLASS_LOWER_MIN_N"):
         r = None                                       # too few samples: the declared request stands
-    pk = e_max.get("peak_gb", 0) if outlier and e_max and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else \
-        (e.get("peak_gb", 0) if e and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else 0)
+    pk = e.get("peak_gb", 0) if e and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else 0
     if pk > mem and not hard_capped(argv) and (not r or r[0] < math.ceil(pk)):
         return math.ceil(pk), (f"class '{cls}' measured peak {pk}G above the request {mem}G (n={n}), container has no "
                                f"--memory cap: charge = max(request, peak)")
