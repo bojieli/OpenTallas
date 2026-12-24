@@ -114466,3 +114466,6 @@ intel3: ok
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 17:29 DIE-QC epyc14 scratch2 free 519 GB, falling 27 GB/h, floor ETA 18 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-23 17:30 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:30Z (read-only watch; owner lane in column; no restart by me):
+  - 01:14Z epyc10 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/kitb_t10B/work/gen/dsdv_slice_c1x_C__t10 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.2741e+08 um = 4.08 x its converged minimum (limit 1.3; per netlist
+  - 01:22Z epyc10 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_t9B/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 9.2215e+07 um = 3.45 x its converged minimum (limit 1.3; per netlist
