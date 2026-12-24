@@ -5407,9 +5407,10 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
         return None
     flag = os.environ.get("OT_STAGE1_DRC_TRUTH")
     if (flag == "1" or (default_on and flag != "0")) and disc.get("odb") and Path(disc["odb"]).is_file():
-        heavy = ["/usr/local/bin/ot-heavy", "--mem", "40", "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
+        par = dt.parallel_shifts_enabled()      # two shifted passes at once (OT_DRC_TRUTH_PAR_SHIFTS=1 with the load-box switch): the admission ask and the containers follow it
+        heavy = ["/usr/local/bin/ot-heavy", "--mem", str(dt.admission_gb(par)), "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
         try:
-            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32, work=work)
+            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=dt.container_mem_gb(par, 32), work=work)
         except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
             return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
     for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
