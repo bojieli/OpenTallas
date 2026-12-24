@@ -128,7 +128,7 @@ import json, os, odb, utl
 spec = json.load(open(os.environ["SPEC"]))
 db = odb.dbDatabase.create(); log = utl.Logger(); db.setLogger(log); odb.read_lef(db, os.environ["TECH"]); tech = db.getTech()
 lib = odb.dbLib.create(db, "toy", tech, ",")
-blk = odb.dbBlock.create(odb.dbChip.create(db), "top")
+blk = odb.dbBlock.create(odb.dbChip.create(db, tech, "top"), "top")
 for name, m in spec["masters"].items():
     ma = odb.dbMaster.create(lib, name); ma.setType("BLOCK"); ma.setWidth(m["w"]); ma.setHeight(m["h"])
     for pn, shapes in m["pins"].items():
