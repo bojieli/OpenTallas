@@ -573,6 +573,13 @@ def yosys_step(kit, ys, yosys, receipt):
                                              entry_sha256=entry_sha, source_kit=json.loads((entry / 'entry.json').read_text()).get('source_kit'))
                 return 0, log
     result = subprocess.run([yosys, '-q', '-s', str(ys)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:                              # LINT-JOIN 12-24 (PR-REVIEW-4 on #1075): the lint's memory is added to the flow's inside one container cap -> say what it was
+        import resource
+        peak = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024)
+        receipt['yosys_peak_rss_mb'] = peak
+        print(f'RTL_LINT yosys peak RSS {peak} MB (add this to the unit --mem when OT_LINT_JOIN=grt runs it beside the flow)', flush=True)
+    except (ImportError, OSError):
+        pass
     if root is not None and key is not None:
         stored = _cache_store(root, key, doc, kit, result.stdout) if result.returncode == 0 else None
         receipt['lint_cache'] = dict(status='STORED' if stored else 'RUN', key=key,
