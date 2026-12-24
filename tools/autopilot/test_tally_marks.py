@@ -1167,3 +1167,148 @@ def test_reported_per_pass_must_be_one_int_per_pass(tmp_path):
 def test_a_marker_of_a_pass_report_with_no_verdict_row_is_refused(tmp_path):
     why, _ = _edge_refusal(tmp_path, "miss", tsv_mut=lambda ls: ls[:-1])
     assert "missing" in why and "1 missing" in why
+
+
+# ---- OWNER 12-23 question 2: strap-margin-only errors (second exact basis, evidence lanes/evidence/STRAP-MARGIN/<sha>/margin.tsv) ------------------------
+def _margin_rows(idx, over=None):
+    over = over or {}
+    rows = []
+    for i in idx:
+        k = _key(i)
+        r = dict(rule=k[0], layer=k[1], box_nm="%d,%d,%d,%d" % k[2:], net="clknet_x%d" % i, required_layer_nm="72", required_net_nm="64", required_nm="72", dist_a_nm="80",
+                 method_a="meas.py (odb shapes)", dist_b_nm="80", method_b="seam drc_passes", nearest_layer="M6", nearest_net="VDD", nearest_box_nm="6516,1453728,615756,1454016")
+        r.update(over.get(i, {}))
+        rows.append(r)
+    return rows
+
+
+def _strap_fixture(tmp_path, real=(0, 1), undec=(2,), rows=None, sha_line=True, header=None, write=True, waiver=None, tsv_label=None, vmod=None, **kw):
+    """a unit whose 1196 markers are ARTEFACT (window edge) except `real` (REAL) and `undec` (UNDECIDED), the strap-margin basis, and the margin table for them"""
+    total, sha = 1196, "a" * 64
+    labels = {i: "REAL" for i in real}
+    labels.update({i: "UNDECIDED" for i in undec})
+    v = _verdict(total)
+    first = {}
+    for k, p in enumerate(_passes(total), 1):
+        for i in p:
+            first.setdefault(i, k)
+    cnt = {}
+    for i, k in first.items():
+        key = "first seen in pass %d: %s" % (k, labels.get(i, "ARTEFACT"))
+        cnt[key] = cnt.get(key, 0) + 1
+    v.update(verdicts=cnt, pass1_real=len(real), pass1_undecided=len(undec), pass1_real_or_undecided=["x"] * (len(real) + len(undec)))
+    if vmod:
+        vmod(v)
+
+    def mut(lines):
+        out = list(lines)
+        for i, lab in labels.items():
+            out[i] = out[i].replace("\tARTEFACT\t", "\t%s\t" % (tsv_label or lab), 1)
+        return out
+    n = len(labels)
+    w = dict(basis=M.STRAP_BASIS, real=str(n), artefact=str(total - n))
+    w.update(waiver or {})
+    sha, r = _edge_fixture(tmp_path, verdict=v, waiver=w, tsv_mut=mut, **kw)
+    if write:
+        d = tmp_path / "evidence" / M.STRAP_DIR / sha
+        d.mkdir(parents=True)
+        hdr = list(header or M.STRAP_COLUMNS)
+        rr = _margin_rows(list(real) + list(undec)) if rows is None else rows
+        lines = ["# odb_sha256 %s" % (sha if sha_line is True else sha_line), "\t".join(hdr)] + ["\t".join(x.get(c, "") for c in M.STRAP_COLUMNS) if isinstance(x, dict) else x for x in rr]
+        (d / "margin.tsv").write_text("\n".join(lines) + "\n")
+    return sha, r
+
+
+def _strap_refusal(tmp_path, name, **kw):
+    d = tmp_path / name
+    d.mkdir()
+    sha, r = _strap_fixture(d, **kw)
+    M.set_sweep(d, [r])
+    return (M._EDGE_BAD[0][1] if M._EDGE_BAD else None), M._EDGE.get(sha), M.drc_state(r)
+
+
+def test_strap_margin_row_with_a_complete_table_dismisses_its_markers_in_a_mixed_unit(tmp_path):
+    why, dismissed, state = _strap_refusal(tmp_path, "ok")
+    assert why is None and dismissed == 16 and state == "proven"        # 1193 window-edge ARTEFACT markers + 2 REAL + 1 UNDECIDED, each under exactly one class
+
+
+@pytest.mark.parametrize("name,kw,expect", [
+    ("below_a", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "71"}})), "below the required"),
+    ("below_b_only", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "80", "dist_b_nm": "72"}})), "differ"),                 # one measurement short, the other fine
+    ("below_both_agree", dict(rows=_margin_rows([0, 1, 2], over={2: {"dist_a_nm": "70", "dist_b_nm": "70"}})), "below the required"),
+    ("one_short_by_1nm", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "72"}})), "below the required"),
+    ("unmeasured", dict(rows=_margin_rows([0, 1, 2], over={0: {"dist_a_nm": ""}})), "unmeasured"),
+    ("not_numeric", dict(rows=_margin_rows([0, 1, 2], over={0: {"dist_b_nm": "n/a"}})), "unmeasured"),
+    ("disagree", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_b_nm": "83"}})), "differ"),
+    ("same_method", dict(rows=_margin_rows([0, 1, 2], over={1: {"method_b": "meas.py (odb shapes)"}})), "two different methods"),
+    ("required_not_max", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_nm": "64"}})), "is not max"),
+    ("required_net_wins", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_net_nm": "90", "required_nm": "90"}})), "below the required"),
+    ("no_nearest", dict(rows=_margin_rows([0, 1, 2], over={1: {"nearest_layer": ""}})), "no nearest real metal"),
+    ("marker_missing", dict(rows=_margin_rows([0, 1])), "1 missing"),
+    ("extra_marker", dict(rows=_margin_rows([0, 1, 2, 5])), "1 extra"),
+    ("duplicate", dict(rows=_margin_rows([0, 1, 2, 2])), "twice"),
+    ("other_sha", dict(sha_line="b" * 64), "does not name this database sha"),
+    ("no_table", dict(write=False), "no strap-margin table"),
+    ("bad_header", dict(header=["rule", "layer"]), "header is not"),
+    ("short_row", dict(rows=_margin_rows([0, 1, 2]) + ["rule\tlayer"]), "fields"),
+    ("artefact_called_real_without_row", dict(real=(0, 1, 7), rows=_margin_rows([0, 1, 2])), "1 missing"),
+])
+def test_strap_margin_refuses_each_condition_alone(tmp_path, name, kw, expect):
+    why, dismissed, state = _strap_refusal(tmp_path, name, **kw)
+    assert why is not None and expect in why and dismissed is None and state == "fail", (name, why)
+
+
+def test_real_markers_are_only_accepted_under_the_strap_margin_basis_and_the_row_counts_must_add_up(tmp_path):
+    assert "does not show every marker" in (_strap_refusal(tmp_path, "edge", waiver=dict(basis=M.EDGE_BASIS, real="0", artefact="1196"))[0] or "")
+    assert "must be >= 1 and artefact" in _strap_refusal(tmp_path, "r0b", waiver=dict(real="0", artefact="1196"))[0]
+    assert "must be >= 1 and artefact" in _strap_refusal(tmp_path, "sum", waiver=dict(artefact="1190"))[0]
+    assert "undecided/anomaly not 0" in _strap_refusal(tmp_path, "und", waiver=dict(undecided="1"))[0]
+    assert "waiver row says real" in _strap_refusal(tmp_path, "cnt", waiver=dict(real="4", artefact="1192"))[0]
+
+
+def test_a_real_row_in_verdict_tsv_under_the_edge_basis_is_refused_even_when_the_json_says_artefact(tmp_path):
+    d = tmp_path / "e2"
+    d.mkdir()
+    sha, r = _edge_fixture(d, tsv_mut=lambda lines: [lines[0].replace("\tARTEFACT\t", "\tREAL\t", 1)] + lines[1:])
+    M.set_sweep(d, [r])
+    assert "REAL / UNDECIDED only under the strap-margin basis" in M._EDGE_BAD[0][1] and sha not in M._EDGE
+
+
+@pytest.mark.parametrize("name,vmod", [
+    ("label", lambda v: v["verdicts"].update({"first seen in pass 3: OTHER": 1})),
+    ("anomaly", lambda v: v.update(anomaly=1)),
+    ("pass1_real_too_many", lambda v: v.update(pass1_real=5)),
+])
+def test_a_strap_margin_verdict_json_must_still_show_no_anomaly_and_only_known_labels(tmp_path, name, vmod):
+    assert _strap_refusal(tmp_path, name, vmod=vmod)[0] is not None
+
+
+def test_an_edge_basis_row_is_unchanged_by_the_new_class(tmp_path):
+    why, dismissed = _edge_refusal(tmp_path, "edge_ok")
+    assert why is None and dismissed == 16
+    assert M.EDGE_BASIS != M.STRAP_BASIS and M.STRAP_BASIS == "OWNER 12-23: strap-margin-only errors dismissed"
+
+
+def test_a_strap_margin_row_goes_through_the_real_publish_path(tmp_path):
+    """test-new-classes-live (#29): publish a unit of the new class through stage1_tally.write; it is DRC proven and the report line counts it"""
+    from test_stage1_tally import _publish, item
+    sha, _ = _strap_fixture(tmp_path / "lanes")
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    rows, lanes = _publish(tmp_path, [item("mod_d", src=src, odb_sha256=sha, drc_router=0)])
+    d = [r for r in rows if r.get("odb_sha256") == sha][0]
+    assert d["stage1"] == "yes" and M._EDGE.get(sha) == 16 and M.drc_state(d) == "proven"
+    txt = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "1 counted unit(s) have their sweep markers dismissed" in txt and "1 of them with strap-margin markers dismissed" in txt
+
+
+def test_a_strap_margin_row_with_a_marker_repeated_in_two_passes_passes_and_a_wrong_reported_count_refuses(tmp_path):
+    """#1083's reported_per_pass rule holds under the strap-margin basis too (hd_spn: markers[] counts first-seen, reported_per_pass what each report holds)"""
+    v = _verdict()
+    assert v["markers"][1] != v["reported_per_pass"][1] and v["reported_per_pass"][2] == v["markers"][2] + 1
+    why, dismissed, state = _strap_refusal(tmp_path, "rep_ok")
+    assert why is None and dismissed == 16 and state == "proven"
+
+    def wrong(v):
+        v["reported_per_pass"] = [v["reported_per_pass"][0], v["reported_per_pass"][1], v["reported_per_pass"][2] - 1]
+    why, dismissed, _ = _strap_refusal(tmp_path, "rep_bad", vmod=wrong)
+    assert why and "reported_per_pass says" in why and dismissed is None
