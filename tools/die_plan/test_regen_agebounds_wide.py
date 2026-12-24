@@ -123,3 +123,43 @@ def test_equivalent_to_restricted_evaluator_on_current_bootage(monkeypatch, wide
     else:
         monkeypatch.delenv("OT_KV_VPORT_RT", raising=False)
     assert _hook().bounds(BOOTAGE) == _restricted(BOOTAGE, wide, int(rt or 95))
+
+
+# ---- regen() runs the check; every module of both sets is covered (PR-REVIEW-2) ----
+class _RC:
+    def __init__(self, path, module, ytype=None):
+        self.path, self.module, self.ytype, self.params = path, module, ytype or module, {"RT": 1, "FIRST_INPUT_AGE": 1}
+
+
+class _RX:
+    def __init__(self, *cells):
+        self.F = type("F", (), {"cells": list(cells)})()
+        self.param_defaults = {}
+
+
+def _rctx(fia_mod, *extra):
+    return _RX(_RC("a/v", "qkd_pv16_vport_b"), _RC("a/p", fia_mod), *[_RC("a/e%d" % i, m) for i, m in enumerate(extra)])
+
+
+@pytest.mark.parametrize("env,ok", [("0", True), ("1", False)])
+def test_regen_runs_check(monkeypatch, env, ok):
+    monkeypatch.setenv("OT_KV_BOOT_WIDE", env)
+    h = _hook()
+    c = _rctx("ot_qwen_tp8_pv_wide_ctl_tbf", "qkd_kv_die_cfg_a")
+    if ok:
+        assert h.regen(c)["record"]["counts"]["RT"] == 1
+    else:
+        with pytest.raises(ValueError, match="OT_KV_BOOT_WIDE=1 but"):
+            h.regen(c)
+
+
+@pytest.mark.parametrize("w", ["qkd_kv_die_cfg_aw", "qkd_attn_cal_gen_bw", "ot_qwen_tp8_pv_wide_ctl_tbfw"])
+def test_each_wide_mod_alone(w):
+    with pytest.raises(ValueError):
+        _hook().check_wide(_RX(_RC("p", w)), env_wide=False)
+
+
+@pytest.mark.parametrize("n", ["qkd_kv_die_cfg_a", "ot_qwen_tp8_pv_wide_ctl_tb", "qkd_attn_cal_gen_b", "ot_qwen_tp8_pv_wide_ctl_tbf"])
+def test_each_narrow_mod_alone(n):
+    with pytest.raises(ValueError):
+        _hook().check_wide(_RX(_RC("p", n)), env_wide=True)
