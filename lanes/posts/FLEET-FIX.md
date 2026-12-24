@@ -4724,3 +4724,9 @@
   35 min | ? | ../srv/opentallas-scratch2/claude/M11-SVC-HI | asked epyc7 | declared 24 -> keep (?) | gate@epyc7 ot-heavy: BLOCKED 30 min on loved-redfish by memory: SIMPLE_PEAK: MemAvailable 74 - 48 hea | admits now: epyc14,epyc10,intel3,epyc7,epyc9
   19 min | SIGN-KV2 | ..e/SIGN-KV2/golden1224/fresh/qkd_hr_core_peer/rb3 | asked epyc7 | declared 48 -> 43 (bind) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 102 - 48 headroom | admits now: epyc10,intel3,epyc9
   19 min | SIGN-KV2 | ..GN-KV2/golden1224/fresh/qkd_kvs_pcc_h_head_p/rb3 | asked intel2 | declared 48 -> 43 (bind) | gate@intel2 ot-heavy: waiting for memory on tolerant-swine: SIMPLE_PEAK: MemAvailable 184 - 128 headro | admits now: epyc10,intel3,epyc9
+- 2026-12-24 15:19 PST FLEET-FIX 30-min disk line 23:19:45Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
