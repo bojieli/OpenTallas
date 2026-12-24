@@ -104428,3 +104428,13 @@ intel3: ok
   - 23:12Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3251793-8457 exit=137 oth-ubuntu-3249853-1798150301
   - 23:08Z intel2 marker NEXT_ITERATION.json KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | }
   - 23:09Z intel2 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+- 2026-12-24 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 265G; epyc14 96% 305G; epyc9 97% 217G; epyc10 94% 461G; epyc7 94% 476G; intel3 97% 113G;
+# UNIT-FAIL 2026-12-24 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: oth-ubuntu-642629-1798148387.scope
+epyc10: oth-ubuntu-1921241-1798148793.scope,oth-ubuntu-3585402-1798152067.scope
+epyc13: ok
+epyc14: ok
+intel3: ok

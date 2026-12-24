@@ -4730,3 +4730,14 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 15:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 23:24Z (read-only watch; owner lane in column; no restart by me):
+  - 23:08Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1693179-0-check exit=137 oth-ubuntu-1690338-1798146772
+  - 23:09Z epyc8 runitem runitem-sle_ctl__cla4f6f12f-14a38242  lane=QC-* | (no error line in journal)
+  - 23:20Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-1170022 exit=137 oth-ubuntu-1156342-1798152837
+  - 23:20Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t7-2193888 exit=137 oth-ubuntu-2191306-1798152540
+  - 23:12Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-7eb89792  lane=M11-SVC-HI | (no error line in journal)
+  - 23:14Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6-c41649e4  lane=M11-SVC-HI | (no error line in journal)
+  - 23:11Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_bb_hg_ES_3__2-1940393 exit=137 oth-ubuntu-1939665-1798153781
+  - 23:12Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3251793-8457 exit=137 oth-ubuntu-3249853-1798150301
+  - 23:08Z intel2 marker NEXT_ITERATION.json KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | }
+  - 23:09Z intel2 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v5e/c5_v5e_pvwd/gen/kv3_pv_v5e lane=KV-PV-REBUILD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
