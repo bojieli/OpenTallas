@@ -83,4 +83,37 @@ def test_cli_exits_3_with_the_message(capsys):
 
 def test_main_calls_the_abort_exit():
     src = pathlib.Path(R.__file__).read_text()
-    assert src.index('exit_on_abort(err)') < src.index("if err: print('WARN', err")
+    assert src.index('    exit_on_abort(err)\n') < src.index("if err: print('WARN', err")
+
+
+# ---- follow-up (PR-REVIEW-4 on #985): each failure signal alone must abort ----
+class _Fake:
+    def __init__(self, rc=0, err=b''):
+        self.returncode = rc; self.stdout = open('/dev/null', 'rb'); self.stderr = __import__('io').BytesIO(err)
+    def wait(self, t=None): return self.returncode
+
+
+def _unpack_with(monkeypatch, tmp_path, git_rc=0, git_err=b'', tar_rc=0, tar_err=b''):
+    d = tmp_path / 'd'; (d / 'tools').mkdir(parents=True)               # the path exists, so only the signal under test can abort
+    monkeypatch.setattr(R.subprocess, 'Popen', lambda *a, **k: _Fake(git_rc, git_err))
+    monkeypatch.setattr(R.subprocess, 'run', lambda *a, **k: subprocess.CompletedProcess(a, tar_rc, b'', tar_err))
+    R.extract_origin_main(tmp_path, ['tools'], d)
+
+
+def test_a_clean_fake_unpack_passes(tmp_path, monkeypatch):
+    _unpack_with(monkeypatch, tmp_path)
+
+
+@pytest.mark.parametrize('kw', [dict(git_rc=128), dict(tar_rc=2), dict(tar_err=b'tar: Cannot open: Too many open files\n')])
+def test_each_signal_alone_aborts(tmp_path, monkeypatch, kw):
+    with pytest.raises(R.CountRefreshAborted):
+        _unpack_with(monkeypatch, tmp_path, **kw)
+
+
+def test_a_tar_timeout_aborts(tmp_path, monkeypatch):
+    def slow(*a, **k): raise subprocess.TimeoutExpired('tar', 600)
+    (tmp_path / 'd').mkdir()
+    monkeypatch.setattr(R.subprocess, 'Popen', lambda *a, **k: _Fake())
+    monkeypatch.setattr(R.subprocess, 'run', slow)
+    with pytest.raises(R.CountRefreshAborted, match='COUNT REFRESH ABORTED'):
+        R.extract_origin_main(tmp_path, ['tools'], tmp_path / 'd')
