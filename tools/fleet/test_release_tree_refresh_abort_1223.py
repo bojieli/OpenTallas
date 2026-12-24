@@ -59,6 +59,8 @@ def test_refresh_does_not_swallow_the_abort(tmp_path, monkeypatch):
     monkeypatch.setattr(R, 'plan_archive_paths', lambda: ['tools'])
     monkeypatch.setattr(R, 'sh', lambda *a, **k: subprocess.CompletedProcess(a, 0, 'abc\n', ''))
     monkeypatch.setattr(R, 'REPO', tmp_path / 'not_a_repo')
+    (tmp_path / 'coord' / 'lanes').mkdir(parents=True)          # require_lanes() needs a coordination checkout; there is none off the hub
+    monkeypatch.setattr(R, 'COORD_DIR', tmp_path / 'coord')
     with pytest.raises(R.CountRefreshAborted):
         R.refresh()
     assert not list(tmp_path.glob(R.TMP_PREFIX + '*'))     # scratch removed on the way out
