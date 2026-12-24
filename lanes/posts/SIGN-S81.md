@@ -418,3 +418,4 @@
   - t43 final (3b53390d3d44) chain moved to epyc13 (fin13.sh: final from epyc9, counted from agidock, pin dumps, drc_truth); the epyc8 sequential chain wrapper pid 2456102 killed so t43 does not start twice.
   - t14 final (7ed3de5e3514) stays on epyc8: its drc_truth had waited only 3 min (max-wait 600), both dbs already staged there. PIN DUMP RESULT t14: final vs counted: 11023 bterm pin boxes each, identical (diff 0 lines, same sha 5f17ecbc750c...), same die 1442880 x 1278720.
   - Waiter restarted (old pid 2471562 killed after ps; new pid 3785240) over t72, fin_t14, fin_t43 with the new hosts.
+- 2026-12-23 20:51 PST SIGN-S81 WAITER: fin_t14 ended on epyc8: rc=1; DRC_TRUTH markers 1049 class_a 868 class_b 0 real 22 odb 7ed3de5e3514 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/fin_t14/drc_truth.out)
