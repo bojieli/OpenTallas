@@ -4357,3 +4357,10 @@
   - 18:22Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-4023814 exit=137 oth-ubuntu-4022546-1798136045
   - 18:24Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3840993-0-check exit=137 
   - 18:25Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r2__t1__cl774acf45__pv11b6518d-3417007-ins exit=137 oth-ubuntu-3416215-1798136613
+- 2026-12-24 10:36 PST FLEET-FIX 30-min disk line 18:36:52Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 10:37 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 18:37Z: nobody waits more than 15 min.
