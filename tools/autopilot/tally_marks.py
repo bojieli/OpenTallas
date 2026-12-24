@@ -24,6 +24,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
                   PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
                   lanes/EQUIV-PENDING-ADDITIONS.tsv (die <tab> scope <tab> change <tab> lane), changes not yet in any counted record.
 """
+import hashlib
 import json
 import os
 import re
@@ -351,6 +352,130 @@ def _sweep_rows(path):
             yield c[1], int(c[3]), any(_CAVEAT_RE.search(x) for x in c[4:])
 
 
+DRC_TRUTH_FILE = "evidence/DRC-TRUTH-RESULTS.tsv"
+DRC_TRUTH_DIR = "DRC-TRUTH"            # result.json copies live under lanes/evidence/DRC-TRUTH/, named in the result_json column relative to lanes/evidence
+DRC_TRUTH_SCHEMA = "opentallas.drc_truth.v1"
+DRC_TRUTH_COLUMNS = ("full_sha", "unit", "markers", "real", "real_before", "result_json", "result_sha256", "tool_sha256", "load_box", "time")
+_TRUTH = {}          # odb sha256 -> real count of the validated drc_truth row that set _SWEEP for that exact database
+_TRUTH_CHANGES = []  # (unit, sha12, old sweep count or None, new count, applied) of every validated row
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_UINT = re.compile(r"[0-9]+")
+
+
+class DrcTruthError(RuntimeError):
+    """DRC-TRUTH-RESULTS.tsv is present but a row (or the file) is malformed: the tally must stop, never skip the row"""
+
+
+def _uint(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def drc_truth_rows(lanes):
+    """COORD 12-24: a fresh drc_truth load-box result on the SAME full database sha is the more exact measurement and replaces an older sweep count.
+    lanes/evidence/DRC-TRUTH-RESULTS.tsv (header row, then one row per database; '#' lines are comments), absent = no override.  EVERY row is checked
+    against its result.json (a copy under lanes/evidence/DRC-TRUTH/, named relative to lanes/evidence); ANY malformed row refuses the whole file
+    (DrcTruthError), it is never skipped.  -> [dict(sha, unit, real, real_before, unjudged)] in file order"""
+    path = Path(lanes) / DRC_TRUTH_FILE
+    if not path.exists():
+        return []
+    ev = (Path(lanes) / "evidence").resolve()
+    def bad(n, why):
+        raise DrcTruthError("%s row %s: %s" % (DRC_TRUTH_FILE, n, why))
+    try:
+        text = path.read_text()
+    except (OSError, UnicodeDecodeError) as e:
+        raise DrcTruthError("%s unreadable: %s" % (DRC_TRUTH_FILE, e))
+    if text and not text.endswith("\n"):
+        raise DrcTruthError("%s ends without a newline: the last row was cut mid-write" % DRC_TRUTH_FILE)
+    lines = [(i, ln) for i, ln in enumerate(text.splitlines(), 1) if ln.strip() and not ln.startswith("#")]
+    if not lines:
+        return []
+    if lines[0][1].split("\t") != list(DRC_TRUTH_COLUMNS):
+        bad(lines[0][0], "the header must be exactly %s" % "\t".join(DRC_TRUTH_COLUMNS))
+    out, by_sha = [], {}
+    for n, ln in lines[1:]:
+        c = ln.split("\t")
+        if len(c) != len(DRC_TRUTH_COLUMNS):
+            bad(n, "%d columns, expected %d" % (len(c), len(DRC_TRUTH_COLUMNS)))
+        sha, unit, markers, real, real_before, rel, rsha, tsha, lb, _time = c
+        if not _HEX64.fullmatch(sha): bad(n, "full_sha is not 64 lowercase hex")
+        if not unit.strip() or unit != unit.strip(): bad(n, "unit is blank")
+        for k, v in (("markers", markers), ("real", real), ("real_before", real_before)):
+            if not (_UINT.fullmatch(v) and v.isascii()): bad(n, "%s %r is not a count" % (k, v))
+        if lb != "1": bad(n, "load_box is %r: only a load-box result (1) may replace a sweep count" % lb)
+        if not _HEX64.fullmatch(rsha) or not _HEX64.fullmatch(tsha): bad(n, "result_sha256 / tool_sha256 is not 64 lowercase hex")
+        parts = rel.split("/")
+        if not (rel.startswith(DRC_TRUTH_DIR + "/") and rel.endswith(".json") and ".." not in parts and "" not in parts):
+            bad(n, "result_json %r must be a path under %s/ relative to lanes/evidence" % (rel, DRC_TRUTH_DIR))
+        rp = ev / rel
+        if not rp.is_file() or rp.is_symlink() or ev not in rp.resolve().parents:
+            bad(n, "result_json %s is not a regular file under lanes/evidence" % rel)
+        raw = rp.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != rsha: bad(n, "sha256 of %s is not the result_sha256 of the row" % rel)
+        try:
+            d = json.loads(raw)
+        except ValueError as e:
+            bad(n, "%s is not JSON: %s" % (rel, e))
+        if not isinstance(d, dict): bad(n, "%s is not a JSON object" % rel)
+        if d.get("schema") != DRC_TRUTH_SCHEMA: bad(n, "result.json schema %r, expected %s" % (d.get("schema"), DRC_TRUTH_SCHEMA))
+        if d.get("odb_sha256") != sha: bad(n, "result.json odb_sha256 %s is not the row's full_sha" % str(d.get("odb_sha256"))[:12])
+        if "error" in d: bad(n, "result.json carries an error: %s" % str(d["error"])[:100])
+        if d.get("tool_sha256") != tsha: bad(n, "result.json tool_sha256 is not the row's tool_sha256")
+        lbx = d.get("load_box")
+        if not isinstance(lbx, dict): bad(n, "result.json has no load_box receipt (a run without OT_DRC_TRUTH_LOAD_BOX=1)")
+        ps = lbx.get("passes")
+        if not (isinstance(ps, list) and ps and all(isinstance(p, dict) and _uint(p.get("markers")) for p in ps)):
+            bad(n, "load_box.passes is not a list of completed passes")
+        cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
+        if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
+        if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
+        if ps[0]["markers"] != d["report_markers"]: bad(n, "first pass has %d markers, report_markers is %d" % (ps[0]["markers"], d["report_markers"]))
+        for k in ("real_before", "dismissed", "undecided_kept_real", "real_after"):
+            if not _uint(lbx.get(k)): bad(n, "load_box.%s is missing or not a count" % k)
+        if lbx["real_before"] - lbx["dismissed"] != lbx["real_after"] or lbx["undecided_kept_real"] > lbx["real_after"]:
+            bad(n, "load_box counts do not add up (before %s, dismissed %s, after %s, undecided %s)" % (lbx["real_before"], lbx["dismissed"], lbx["real_after"], lbx["undecided_kept_real"]))
+        if d["real_candidates"] != lbx["real_after"] or d["real_candidates"] != int(real): bad(n, "real %s, result.json real_candidates %s, load_box.real_after %s differ" % (real, d["real_candidates"], lbx["real_after"]))
+        if lbx["real_before"] != int(real_before): bad(n, "real_before %s, result.json %s" % (real_before, lbx["real_before"]))
+        if d["report_markers"] != int(markers): bad(n, "markers %s, result.json report_markers %s" % (markers, d["report_markers"]))
+        if not (_uint(d.get("eol_m4_m7_confirmed")) and _uint(d.get("eol_m4_m7_unjudged"))): bad(n, "eol_m4_m7_confirmed / eol_m4_m7_unjudged missing")
+        if sha in by_sha and by_sha[sha][0] != int(real): bad(n, "database %s has two rows with real %d and %s" % (sha[:12], by_sha[sha][0], real))
+        by_sha[sha] = (int(real), unit)
+        out.append(dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"]))
+    return out
+
+
+def drc_truth_check(lanes, rows):
+    """before anything is written: the file is valid and every row names a database of the tally (a typo cannot hide); raises DrcTruthError"""
+    tr = drc_truth_rows(lanes)
+    have = {}
+    for r in rows:
+        if r.get("odb_sha256"):
+            have.setdefault(r["odb_sha256"], set()).add(r.get("unit"))
+    for t in tr:
+        if t["sha"] not in have:
+            raise DrcTruthError("%s: database %s (unit %s) is not a counted database of the tally: a typo, or the sha moved" % (DRC_TRUTH_FILE, t["sha"][:12], t["unit"]))
+    return tr
+
+
+def _apply_drc_truth(lanes):
+    _TRUTH.clear(); del _TRUTH_CHANGES[:]
+    for t in drc_truth_rows(lanes):
+        old = _SWEEP.get(t["sha"])
+        new = t["real"]
+        # an M4-M7 EOL marker nobody judged is no proof of a LOWER count (and no proof of 0 where there is no sweep row); a higher count always stands
+        applied = not (t["unjudged"] > 0 and new < (old if old is not None else 1))
+        if applied:
+            _SWEEP[t["sha"]] = new
+            _TRUTH[t["sha"]] = new
+        _TRUTH_CHANGES.append((t["unit"], t["sha"][:12], old, new, applied))
+    if _TRUTH_CHANGES:
+        moved = [x for x in _TRUTH_CHANGES if x[2] is not None and x[2] != x[3] and x[4]]
+        skipped = [x for x in _TRUTH_CHANGES if not x[4]]
+        print("TALLY NOTICE DRC-TRUTH-RESULTS: %d database(s) take their sweep count from a drc_truth load-box result; %d beat a judged sweep row (unit sha12 old->new): %s%s" % (
+            len(_TRUTH), len(moved), "; ".join("%s %s %s->%s" % (u, s, o, n) for u, s, o, n, _a in moved) or "none",
+            ("; NOT applied (unjudged M4-M7 EOL markers, a lower count is not proven): " + "; ".join("%s %s %s->%s" % x[:4] for x in skipped)) if skipped else ""), file=sys.stderr)
+
+
 def set_sweep(lanes, rows=()):
     """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
     ev = Path(lanes) / "evidence"
@@ -374,6 +499,7 @@ def set_sweep(lanes, rows=()):
     if _BAD_CAVEAT:
         print("TALLY WARNING: %d unknown caveat= token(s) in sweep rows (counted as JUDGED; known token %s): %s" % (
             len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
+    _apply_drc_truth(lanes)        # COORD 12-24: the exact measurement of the SAME full sha replaces the older count, in both directions
     _edge_waive(lanes)
     for row in rows:
         count = _CAVEAT.get(row.get("odb_sha256"))
