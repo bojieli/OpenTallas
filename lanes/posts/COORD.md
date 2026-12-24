@@ -11069,3 +11069,4 @@
 - 2026-12-24 12:50 PST FLEET epyc8 disk 12:50 PST: 98% used, 207 GB free (posted on change only: bucket or >=15 GB step; last 223 GB)
 - 2026-12-24 12:53 PST FLEET hourly rt/current promotion: ebd5accbd577 -> 3e9036ab42db (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-24 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 185 GB free (posted on change only: bucket or >=15 GB step; last 207 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 13:03 PST FLEET bigproc epyc7 13:03 PST: BIG pid 589783 ppid 589779 PSS 22.3 GB cgroup /user.slice/user-1000.slice/session-7307144.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/priv_b49c400d3c82_startport/tools/die_plan/die_trial.py kit /srv/opentallas-scratch2/claude/DIE-HEAD/k4n/plan_f64/plan_new.j | parent: python3 -I run_kit4n.py kit4n_f64sp3 (outside ot-run; reported only, nothing stopped)
