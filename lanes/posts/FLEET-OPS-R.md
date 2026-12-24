@@ -8792,3 +8792,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 08:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 25.741622111 s (samples 55.515328049,25.741622111,19.711044901, io PSI avg10/avg60 10.81 10.44) at 16:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 09:02 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 231 GB, falling 93 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): SIGN-QC-SLW 19 GB/h units oth-ubuntu-2289086-1798124548,oth-ubuntu-2419516-1798129909,oth-ubuntu-3839214-1798126416; DIE-HEAD-PIPE 14 GB/h; SIGN-S81-1222 8 GB/h units oth-ubuntu-2008732-1798124224,oth-ubuntu-3112300-1798130731,oth-ubuntu-3725314-1798131451; SIGN-QC-SLE 7 GB/h units oth-ubuntu-3059234-1798103983; HEAD-DRC-FIX 6 GB/h units oth-ubuntu-1250420-1798128571,oth-ubuntu-2393330-1798114178,oth-ubuntu-3997532-1798126626 AUTO-RETIRE rc 0: ; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-24 09:03 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 23.832635325 s (samples 23.832635325,28.599278205,14.948579328, io PSI avg10/avg60 6.16 5.66) at 17:02Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 09:05 PST FLEET HOSTS TABLE 2026-12-24 09:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 249 / 1007 | 917 | 114.19 / 96 | ? / ? | -
+  epyc8 | 107 / 1007 | 483 | 94.59 / 96 | ? / ? | -
+  epyc9 | 185 / 1007 | 614 | 103.41 / 96 | ? / ? | -
+  epyc10 | 339 / 1007 | 463 | 110.21 / 96 | ? / ? | -
+  epyc13 | 153 / 1007 | 510 | 149.22 / 96 | ? / ? | -
+  epyc14 | 197 / 1007 | 420 | 94.51 / 96 | ? / ? | -
+  intel3 | 368 / 1007 | 133 | 132.08 / 112 | ? / ? | -
+  intel2 | 308 / 1007 | 209 | 171.45 / 112 | ? / ? | -

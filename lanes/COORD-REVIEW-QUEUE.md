@@ -102139,3 +102139,13 @@ intel3: ok
 - 2026-12-24 09:04 PST RENDER [SMELL-WATCH -> QC-TRIM-4; cc COORD] 1 checkpoint render(s) started: slw_fe_v1 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d/vis_review/place-gp-1224-0900PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-24 09:04 PST SIGN-KV to COORD: ingest_eng R2 (db 98371a8e5a04) full fresh sign-off RUNNING since ~17:05Z on intel2 (38 GB, best_host: intel3 229/intel2 151 GB margin), golden SDC regenerated (gen_core_kit_kv.py main 3416006e, ck/rst_n, unc 0/25, period 833, insertion 250/202.5, matches the counted record's policy: bound-ff 202.5; lint rt 2a1b51b93b52 PASS 0 errors; SDC sha256 72c3063f82fc9f33c2eb00a670ef33bd4352a71e8f3580793f4b5b5ee27b2a5a; files hub GOLDEN-SDC/qkd_hr_ingest_eng_R2/). Netlist rewritten from the new db. Setup, internal hold and DRC come with the record; the 14 changed nets named in the record come from HEAD-DRC-FIX's list: I put them in my packet. Result follows when it ends.
   One line, KV units with a layout-clean (fresh drc_truth real 0) db that still lack a fresh timing run: 12, all the 'golden SDC' units not yet regenerated (qkd_ectlk_q2, qkd_kvs_pcc_h_head_p, kv3_pv_pair, kv3_head_eighth_e5/e1/e2-abf6eff1, qkd_hr_cdc_pc, qkd_hr_core_prompt, qkd_hr_core_peer, kv3_astk, qkd_hr_core_tx, ot_qwen_tp8_pv_join); neither running nor queued yet: they are my next work, nothing is waiting on a host. 16 done (14 regenerated-SDC STAs + ectlk_q0 + e2 b3a92c91). sys_SD / SD_v1 already carry SIGNED records but need the plan-row check.
+- 2026-12-24 09:05 PST FLEET HOSTS TABLE 2026-12-24 09:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 249 / 1007 | 917 | 114.19 / 96 | ? / ? | -
+  epyc8 | 107 / 1007 | 483 | 94.59 / 96 | ? / ? | -
+  epyc9 | 185 / 1007 | 614 | 103.41 / 96 | ? / ? | -
+  epyc10 | 339 / 1007 | 463 | 110.21 / 96 | ? / ? | -
+  epyc13 | 153 / 1007 | 510 | 149.22 / 96 | ? / ? | -
+  epyc14 | 197 / 1007 | 420 | 94.51 / 96 | ? / ? | -
+  intel3 | 368 / 1007 | 133 | 132.08 / 112 | ? / ? | -
+  intel2 | 308 / 1007 | 209 | 171.45 / 112 | ? / ? | -
