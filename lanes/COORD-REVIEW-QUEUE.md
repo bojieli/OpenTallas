@@ -104120,3 +104120,5 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- OPS-LANE 14:29 PST trend: epyc10 scratch2 556794 MB (floor 50 GB), epyc14 scratch2 347573 MB (floor 150 GB).
+- 2026-12-24 14:30 PST DIED [DIE-HEAD-PIPE] ot-run oth-ubuntu-200498-1798151227 on loved-redfish: rc=139 after 180 s, ended 22:29:59, log none, cmd: --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/worker_test --hosts epyc7 -- docker run --rm --name dhp_rt_t14 | class=CRASH-SEGV cause=SIGSEGV (rc 139) | evidence=./route_t14_9_a1.log: OT-RUN-EVIDENCE ./route_t14_9_a1.log: ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ./route_t14_9_a1.log: OT-RUN-EVIDENCE ./route_t14_9_a1.log: File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open ./route_t14_9_a1.log: OT-RUN-EVIDENCE ./rou
