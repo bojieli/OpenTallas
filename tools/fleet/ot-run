@@ -3610,7 +3610,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         import grt_env_pass as _GEP
         _gw, _gr = _GEP.env_words(os.environ)
     except ImportError:
-        _gw, _gr = [], [k for k in os.environ if k.startswith("OT_GRT_ABORT") or k in ("OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")]
+        _gw, _gr = [], [k for k in os.environ if k.startswith("OT_GRT_ABORT") or k in ("OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE", "OT_GRT_RESID_MAX")]
     for _w in _gw:
         if (_w.split("=")[0] + "=") not in env:
             env = f"{_w} " + env
