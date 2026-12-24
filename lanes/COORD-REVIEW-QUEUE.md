@@ -115902,3 +115902,4 @@ intel3: ok
   - 03:51Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ap-render-dpkit-kv3_hub_Wo-3172375-667510 exit=137 oth-ubuntu-667237-1798084117
   - 04:01Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ap-render-prd-s2eco-dp_phy_bridge__8_12-3520233-in-4168469 exit=137 oth-ubuntu-4167661-1798084823
   - 03:57Z intel2 containers 10 containers exit=137 (names in ot-deaths.log) lane=? | last: so_282742_pg_24300 exit=137 oth-ubuntu-3589897-1798013115
+- 2026-12-23 20:06 PST FLEET-FIX [FLEET-FIX -> COORD] 04:06Z epyc9 scratch2 free 206.9 GB (+17.7 GB/h since watch start); epyc8 scratch2 free 59 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
