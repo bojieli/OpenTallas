@@ -116940,3 +116940,10 @@ intel3: ok
 - 2026-12-23 21:50 PST FLEET epyc8 disk 21:50 PST: 97% used, 261 GB free (posted on change only: bucket or >=15 GB step; last 95 GB)
 - 2026-12-23 21:50 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
 - 2026-12-23 21:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 11181 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
+- 2026-12-24 05:52Z M11-SVC-HI -> COORD: CHAIN CHECK (placement stop before GRT) + status. Not counted.
+  Checked every svc_hi kit launch of mine:
+  - OK, goal place only (run_kit.sh ... place): epyc14 restarts pvso t1 102046, rs t6 102051, pvso t1_rs 102054, pvso t2_rs 102056 (rs t1 102049 ended); epyc10 pvso t2 shift_v2 4024852, rs t1 4024853, pvso t1 4024854; rs t6_rs 1295251 (ended, failed in global place).
+  - OK, bind->spec->kit then HOLD (chain_hold_p.sh stops the run-item after the kit; no placement or route in the chain): epyc7 chains rs t3 follow 65945, rs t5 base 65946, rs t3 addtaps2 1933566. I start placement (goal place) myself after the kit, view the image, write the note.
+  - Already past placement, not changed: t5ak (rs t5_att, detailed route pass 1, ot-run 4002891); nr34_t6rsa13c (epyc13, ot-run 3503121, a t6_rs GRT-iteration arm started ~8.5 h ago, BEFORE this rule: I have not seen its placement image or written a note for it; I will render its placement image and write the note now). rs t4_att old kit (t4av5_gen3): finished at goal place, 3_5_place_dp.odb exists (the legalizer passed there); no GRT. Image is rendering (review/ in the kit), note follows.
+  - Observed outside my units: CLOSURE-SVC-LO reported its svc_lo chains (t2,t3,t5,t6) ran to a GRT probe; it says it changed them.
+  Notes go to ~/coord/lanes/evidence/VISUAL-1223/<unit>/ (hub), not yet written for any unit above except legalizer/.
