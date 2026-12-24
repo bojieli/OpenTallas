@@ -10841,3 +10841,4 @@
 - 2026-12-23 23:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.69 avg60=3.86; load 33.44
 - 2026-12-23 23:28 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-23 23:30 PST FLEET epyc8 disk 23:30 PST: 91% used, 679 GB free (posted on change only: bucket or >=15 GB step; last 721 GB)
+- 2026-12-23 23:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1798096020 rtx-pro byte report unreadable: No such file or directory'); no counted database is released;
