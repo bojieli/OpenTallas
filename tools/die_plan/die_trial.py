@@ -6148,14 +6148,17 @@ def bound_reset_sources(P, bound, renumber=None):
 def install_counted_db_shas(P, directory):
     """DIE-HEAD 12-22 (#756): P._counted_db_shas {type: sha256 of the counted database} read from the --block-metal maps, a source
     independent of the plan: landing_contract.counted_row_confirmed refuses a counted_db proof whose sha is not here or differs."""
-    shas = {}
+    shas, types_ = {}, {}
     if directory:
         import block_metal as BM
         for tn in P.types:
             f = BM.find_map(directory, tn)
             if f:
-                shas[tn] = BM.load_map(f)["odb_sha256"]
+                m_ = BM.load_map(f)
+                shas[tn] = m_["odb_sha256"]
+                types_[tn] = m_.get("type")
     P._counted_db_shas = shas
+    P._counted_db_map_types = types_        # the map's own "type" field (None = absent): kvhalo_built refuses a map filed under another type
     return shas
 
 
@@ -8528,6 +8531,60 @@ def record_die_cells_file(out, meta, rec, cells):
     return meta["die_cells_file"]
 
 
+def kvhalo_built(P, view_ok):
+    """KVHALO-WIRE (COORD 12-24): {type: sha256 of the db being placed} from the kit's OWN inputs, never from the plan or a tally:
+    (a) the closed view LEF's line-1 header '# ... unit <type> db_sha256 <64 hex>' (abstract_sha_gate.HDR_RE; unit must be the type),
+    (b) the --block-metal map's odb_sha256 (P._counted_db_shas).  Both present and different = conflict; none = no provenance.
+    A type without usable provenance is left out (-> the 4.0 um rule applies, kvhalo_gate names it).  -> (built, {type: why})"""
+    from abstract_sha_gate import HDR_RE
+    built, why = {}, {}
+    maps = getattr(P, "_counted_db_shas", None) or {}
+    for tn in sorted(P.types):
+        shas = {}
+        v = (view_ok or {}).get(tn)
+        if v is not None:
+            try:
+                with open(v) as f:
+                    first = f.readline()
+            except OSError:
+                first = ""
+            h = HDR_RE.search(first) if first.startswith("#") else None
+            if h and h.group("unit") == tn:
+                shas["view LEF header"] = h.group("sha")
+        mt = (getattr(P, "_counted_db_map_types", None) or {}).get(tn)
+        if maps.get(tn) and mt not in (None, tn):
+            why[tn] = f"block-metal map for this type names type {mt}"
+            continue
+        if maps.get(tn):
+            shas["block-metal map odb_sha256"] = str(maps[tn])
+        if not shas:
+            why[tn] = "no view LEF header db_sha256 and no block-metal map"
+        elif len(set(shas.values())) > 1:
+            why[tn] = "provenance conflict " + ", ".join(f"{k} {x[:12]}" for k, x in sorted(shas.items()))
+        else:
+            built[tn] = next(iter(shas.values()))
+    return built, why
+
+
+def kvhalo_gate(P, raw, plan_path, out, view_ok):
+    """KVHALO-WIRE: write <out>/kvhalo_built.json and run plan_gate_pre.check_kvhalo with it; -> finding lines (FAIL = a type below 4.0 um
+    without exact type + db sha + measured value; an exemptable type with no provenance is NAMED and is not exempt)"""
+    import plan_gate_pre                      # the copy next to this die_trial (this tool's own: a stale tree copy earlier on sys.path must not win)
+    halo_check = plan_gate_pre._halo_check_module()
+    built, why = kvhalo_built(P, view_ok)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    bf = out / "kvhalo_built.json"
+    bf.write_text(json.dumps(built, indent=1, sort_keys=True))
+    res = plan_gate_pre.check_kvhalo(str(plan_path), raw=raw, built_path=str(bf))
+    if res:
+        for tn in sorted(halo_check.EXEMPT):
+            v = (((raw.get("partition_types") or {}).get(tn) or {}).get("clock") or {}).get(halo_check.KEY)
+            if tn in (raw.get("partition_types") or {}) and tn not in built and v is not None and abs(float(v) - halo_check.HALO_UM) > 1e-9:
+                res.append(f"FAIL KVHALO {tn}: no db provenance in the kit ({why.get(tn, 'not a placed type')}): not exempt, 4.0 um rule")
+    return res
+
+
 def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.72, density=0.15, island_sites=None,
               island_margin=ISLAND_MARGIN_UM, full_depth=False, site_legal=False, site_slide=False, regions=None,
               tree_form="htree", tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None,
@@ -8559,6 +8616,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
+    kh = kvhalo_gate(P, raw, plan_path, out, view_ok)      # KVHALO-WIRE: the exemption reads the dbs this kit places
+    if kh:
+        print("\n".join(kh), flush=True)
+        if KIT_PREFLIGHT:
+            raise SystemExit(f"KVHALO: {sum(x.startswith('FAIL') for x in kh)} failures (nothing built; --no-kit-preflight skips this check, TRIAL only)")
     if KIT_PREFLIGHT:       # DIE-QC2 12-22: the checks that stopped kits AFTER the clock tree run first; ALL failures at once (--no-kit-preflight)
         _kit_stage("preflight")
         import die_kit_preflight
