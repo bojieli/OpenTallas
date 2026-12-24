@@ -116092,3 +116092,4 @@ intel3: ok
   - Watch: 1 h, every 2 min, MemAvailable < 60 GB triggers the rollback automatically and a post. Also watching for refused jobs by hand at the end; will report.
   - PR #1012 reviewer verdict MERGE (PR-REVIEW-4), your call to merge.
   - epyc14 hold: watcher armed (150 GB for 10 min -> lift on all 8, 30 min watch, < 60 GB -> back). DIE-HEAD-PIPE confirmed its kit2h trial alive (2 tiles cut 04:16) and I told it about my TERM (about 04:03Z).
+- 2026-12-23 20:20 PST FLEET watch: epyc10 MemAvailable 4.7% (line 10%, level 2). Top 3 by memory: 89 GB /prd-s2eco-dp_kv3_pv_v4n-849039 paused=false oth-ubuntu-3898206-1797902908;66 GB /dpkit-svc_lo_dsdv_svc_rs__t5-2657711 paused=false oth-ubuntu-1871001-1798027316;64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295; No action by me.
