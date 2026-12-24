@@ -102589,3 +102589,14 @@ intel3: ok
 - 2026-12-24 10:17 PST RENDER [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 checkpoint render(s) started: ap-render-dpkit-kv512W4-place PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_kv512W4/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1224-1015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-24 10:17 PST DIED [hub-coord] ot-run oth-ubuntu-225049-1798136118 on tolerant-swine: rc=3 after 138 s, ended 10:17:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/QC-TRIM-4/fw3b_build.log, cmd: --threads 1 --disk 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-TRIM-4/p/fw3b/build --mem 40 -- docker run --rm --network none - | class=NO-PATTERN cause=REFUSE: the edited BPins carry 28 access point(s); rebuilding them drops them (this tool cannot copy them). Re
 - 2026-12-24 10:17 PST DIED [hub-coord] ot-run oth-ubuntu-224742-1798136117 on tolerant-swine: rc=3 after 164 s, ended 10:17:57, log /srv/opentallas-scratch2/claude/hub-coord/lanes/work/QC-TRIM-4/fe1b_build.log, cmd: --threads 1 --disk 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-TRIM-4/p/fe1b/build --mem 40 -- docker run --rm --network none - | class=NO-PATTERN cause=REFUSE: the edited BPins carry 20 access point(s); rebuilding them drops them (this tool cannot copy them). Re
+- 2026-12-24 10:18 PST FLEET-FIX HOST TABLE 18:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 17 GB | 0 | 171 GB free | new folders ok |
+  | epyc7 | 79 GB | 1 (150 GB, oldest 0.2 h) | 807 GB free | new folders ok |
+  | epyc8 | 150 GB | 0 | 446 GB free | new folders ok |
+  | epyc9 | 178 GB | 2 (40 GB, oldest 0.0 h) | 551 GB free | new folders ok |
+  | epyc10 | 162 GB | 1 (110 GB, oldest 0.2 h) | 465 GB free | new folders ok |
+  | epyc13 | 103 GB | 1 (110 GB, oldest 0.0 h) | 467 GB free | new folders ok |
+  | epyc14 | 179 GB | 0 | 357 GB free | new folders ok |
+  | intel3 | 120 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
