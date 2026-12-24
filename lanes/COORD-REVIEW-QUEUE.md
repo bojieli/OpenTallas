@@ -114213,3 +114213,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 16:26 PST trend: intel3 scratch2 151359 MB.
+- 2026-12-23 16:26 PST DIED [SIGN-QC-REST] ot-run oth-ubuntu-3259707-1798068760 on tolerant-swine: rc=1 after 3246 s, ended 16:26:42, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q00__cl622f65d2_strapfix_i2/base/dt.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_q00__cl622f65d2_strapfix_i2/base --mem 40 --threads 8 -- python3 -I /s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./dt.log: DRC_TRUTH markers 939 class_a 803 class_b 0 real 16 odb 76765eae9667 | evidence=./dt.log: ot-run: localhost admits 149 GB (avail 427, reserve 0, fresh 0, peak 239.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 83/112 running 27 disk 249 GB ./dt.log: ot-run: io pressure full avg60: localhost 0.0 % ./dt.log: ot-run: -> localhost (will queue: admits 149 GB < 40 GB) ./dt.log: ot
