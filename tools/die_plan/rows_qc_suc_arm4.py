@@ -58,6 +58,7 @@ def free_near(q, boxes, W, H, step=8.64, halo=2.0):
 
 
 def estation(t, W, rep, boxes, hop=300.0):
+    H = t["outline_um"][1]
     rows = t.get("internal_stations") or []
     moved = []
     for i, s in enumerate(rows):
@@ -106,7 +107,8 @@ def estation(t, W, rep, boxes, hop=300.0):
             pre = f"u_ist_{bus}_{k}"
             for key in list(rs):
                 if key.startswith(pre) and key[len(pre):len(pre) + 1] in (".", "/"):
-                    rs[key] = [round(rs[key][0] + d[0], 3), round(rs[key][1] + d[1], 3)]
+                    q = [min(max(rs[key][0] + d[0], 0.0), W), min(max(rs[key][1] + d[1], 0.0), H)]   # stay inside the outline
+                    rs[key] = [round(v, 3) for v in free_near(q, boxes, W, H)]                       # and out of every hard core
                     shifted += 1
     rep["estation_rows"] = [dict(row=i, conn=c, regs=len(o), route_um=round(L, 1), hop_um=round(L / (len(o) + 1), 1)) for i, c, o, n_, L in moved]
     rep["estation_seats_moved"] = shifted
