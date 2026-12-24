@@ -198,3 +198,25 @@ def test_openroad_smoke():
     assert ch <= ripped, sorted(ch - ripped)[:20]
     assert "OT_FZ thaw OK" in (d / "frozen" / "route.log").read_text()
     assert len(changed("plain") - ripped) > 0
+
+
+def test_a_resume_of_an_unfrozen_checkpoint_continues_unfrozen_unless_the_freeze_was_asked_for(tmp_path, capsys):
+    """M11-SVC-HI 12-24: with the new default a --resume-route-from of an unfrozen eco dir would stop on 'the checkpoint has no fz_state.tsv'"""
+    import hold_eco_internal_run as R
+    plain, frozen = tmp_path / "plain", tmp_path / "frozen"
+    plain.mkdir()
+    frozen.mkdir()
+    (frozen / "fz_state.tsv").write_text("x\n")
+    assert R.freeze_for_run(False, False, None, {}) is True                          # no resume
+    assert R.freeze_for_run(False, False, plain, {}) is False                        # unfrozen checkpoint, default only
+    assert "OT_HEI_FREEZE default off" in capsys.readouterr().out
+    assert R.freeze_for_run(False, False, frozen, {}) is True                        # a frozen checkpoint resumes frozen
+    assert R.freeze_for_run(True, False, plain, {}) is True                          # asked for: the route fails loudly, as before
+    assert R.freeze_for_run(False, False, plain, {"OT_HEI_FREEZE_UNRELATED": "1"}) is True
+    assert R.freeze_for_run(False, True, plain, {}) is False and R.freeze_for_run(False, True, frozen, {}) is False
+
+
+def test_main_decides_the_freeze_with_the_checkpoint_of_the_resume():
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert "freeze = freeze_for_run(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)" in src
+    assert src.count("freeze_unrelated_on(a.freeze_unrelated") == 0                        # no second, checkpoint-blind decision

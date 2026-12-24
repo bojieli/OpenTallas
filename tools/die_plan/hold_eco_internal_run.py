@@ -596,6 +596,18 @@ def freeze_unrelated_on(flag, environ=None, off=False):
     return True
 
 
+def freeze_for_run(flag, off, checkpoint, environ=None):
+    """the freeze setting of one run: freeze_unrelated_on, except that a resume of an UNFROZEN checkpoint (no fz_state.tsv beside hei_grt.odb) continues unfrozen when the
+    freeze is on only by the new default (not asked for by --freeze-unrelated / OT_HEI_FREEZE_UNRELATED=1): the route would otherwise stop on 'the checkpoint has no fz_state.tsv'"""
+    environ = os.environ if environ is None else environ
+    on = freeze_unrelated_on(flag, environ, off=off)
+    asked = bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
+    if on and not asked and checkpoint is not None and not (Path(checkpoint) / "fz_state.tsv").is_file():
+        print("OT_HEI_FREEZE default off for this run: the checkpoint %s comes from an unfrozen route (no fz_state.tsv); ask --freeze-unrelated to fail instead" % checkpoint, flush=True)
+        return False
+    return on
+
+
 RELEASE_CAP = 200
 RELEASE_END_ITER = 12
 _RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
@@ -1040,7 +1052,8 @@ def main(argv=None):
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
     env += drt_end_iter_env(a.drt_end_iter)
-    if freeze_unrelated_on(a.freeze_unrelated, off=a.no_freeze_unrelated):
+    freeze = freeze_for_run(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
+    if freeze:
         env += ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (rt / "tools/die_plan/clk_freeze.tcl")]
         res["limits"]["freeze_unrelated"] = True
     if a.die_spots:
@@ -1079,7 +1092,7 @@ def main(argv=None):
             if ln.startswith("LIM obstructions"):
                 return int(ln.split()[-1])
         return None
-    if a.release_pass and freeze_unrelated_on(a.freeze_unrelated, off=a.no_freeze_unrelated):
+    if a.release_pass and freeze:
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
                                                      lambda cmd, log: run(cmd, log))
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
