@@ -101765,3 +101765,4 @@ intel3: ok
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-24 08:05 PST HOST-REPORT 2026-12-24 08:05 | tolera L142.16/112 units0 free295G | loved- L79.54/96 units29 free988G | outgoi L75.63/96 units29 free528G | renewe L105.12/96 units22 free678G | civil- L113.11/96 units24 free541G | mighty L166.89/96 units36 free284G | exact- L179.56/96 units36 free462G | helped L116.51/112 units31 free176G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-24 08:05 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 83 GB /dpkit-dsdv_slice_kv512_C__t1-498842 paused=false oth-ubuntu-497803-1798113157;59 GB /otc-1467122-30655 paused=false oth-ubuntu-1466522-1798122924;55 GB /otc-3446650-523 paused=false oth-ubuntu-3418303-1798126640; No action by me.
+- OPS-LANE 08:06 PST trend: epyc10 scratch2 553595 MB (floor 50 GB), epyc14 scratch2 472186 MB (floor 150 GB).
