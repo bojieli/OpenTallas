@@ -384,8 +384,14 @@ def set_sweep(lanes, rows=()):
 
 EDGE_WAIVER = "DRC-EDGE-WAIVER.tsv"
 EDGE_BASIS = "OWNER 12-23: window-edge-only errors dismissed"
+STRAP_BASIS = "OWNER 12-23: strap-margin-only errors dismissed"
+STRAP_DIR = "STRAP-MARGIN"
+STRAP_COLUMNS = ("rule", "layer", "box_nm", "net", "required_layer_nm", "required_net_nm", "required_nm", "dist_a_nm", "method_a", "dist_b_nm", "method_b",
+                 "nearest_layer", "nearest_net", "nearest_box_nm")
+STRAP_AGREE_NM = 1            # the two independent distance measurements agree within this many nm
 EDGE_COLUMNS = ("die", "unit", "odb_sha256", "sweep_real", "sweep_total", "sweep_row", "seam_verdict", "seam_sha256", "artefact", "real", "undecided", "anomaly", "basis")
 _EDGE = {}           # odb sha256 -> number of sweep markers the owner's 12-23 window-edge ruling dismissed on that exact database
+_EDGE_STRAP = set()    # shas whose waiver row is the strap-margin basis (reported separately)
 _EDGE_BAD = []       # (unit, why) of every refused waiver row
 
 
@@ -396,7 +402,7 @@ def _edge_waive(lanes):
     cancels the row); artefact equals sweep_total (every marker of the sweep is accounted for by the SEAM-REVIEW verdict); real, undecided and
     anomaly are all 0; the basis is exactly EDGE_BASIS; seam_verdict and seam_sha256 are named.  Anything else is refused and logged, never
     partly applied.  Not a general switch: a database without its own row keeps its count."""
-    _EDGE.clear(); _EDGE_BAD.clear()
+    _EDGE.clear(); _EDGE_BAD.clear(); _EDGE_STRAP.clear()
     try:
         lines = [l for l in (Path(lanes) / EDGE_WAIVER).read_text().split("\n") if l.strip() and not l.startswith("#")]
     except OSError:
@@ -420,15 +426,19 @@ def _edge_waive(lanes):
         elif sha not in _SWEEP: why = "no judged sweep row for this database"
         elif v[0] != _SWEEP[sha] or v[0] <= 0: why = "sweep_real %s is not the current sweep count %s" % (v[0], _SWEEP[sha])
         elif _ROW_TOTAL.get((sha, v[0])) != v[1]: why = "sweep_total %d is not the sweep row's own total %s" % (v[1], _ROW_TOTAL.get((sha, v[0])))
-        elif v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
-        elif v[3] or v[4] or v[5]: why = "real/undecided/anomaly not all 0"
-        elif r.get("basis") != EDGE_BASIS: why = "basis is not the owner's"
+        elif r.get("basis") not in (EDGE_BASIS, STRAP_BASIS): why = "basis is not the owner's"
+        elif r.get("basis") == EDGE_BASIS and v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
+        elif r.get("basis") == EDGE_BASIS and (v[3] or v[4] or v[5]): why = "real/undecided/anomaly not all 0"
+        elif r.get("basis") == STRAP_BASIS and (v[3] < 1 or v[2] + v[3] != v[1]): why = "strap-margin row: real %d must be >= 1 and artefact %d + real must be sweep_total %d" % (v[3], v[2], v[1])
+        elif r.get("basis") == STRAP_BASIS and (v[4] or v[5]): why = "undecided/anomaly not 0"
         elif not r.get("seam_verdict") or not re.fullmatch(r"[0-9a-f]{64}", r.get("seam_sha256", "")): why = "SEAM verdict file or its sha256 missing"
         if not why:
-            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1])
+            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1], strap_real=v[3] if r.get("basis") == STRAP_BASIS else 0)
         if why:
             _EDGE_BAD.append((unit, why)); continue
         _EDGE[sha] = v[0]; _SWEEP[sha] = 0
+        if r.get("basis") == STRAP_BASIS:
+            _EDGE_STRAP.add(sha)
 
 
 def edge_dismissed(lanes):
@@ -438,7 +448,7 @@ def edge_dismissed(lanes):
     return dict(_EDGE)
 
 
-def _edge_verdict_why(lanes, sha, seam_sha, total):
+def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
     """COORD 12-23: the row's assertions are not the only control.  The SEAM-REVIEW verdict file must sit at lanes/evidence/EDGE-WAIVER/<full db sha>.json, its sha256 must be
     the row's seam_sha256, and its content must give: first-pass markers == the sweep total, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
     summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  -> why not, '' when it holds"""
@@ -453,14 +463,17 @@ def _edge_verdict_why(lanes, sha, seam_sha, total):
     try:
         d = json.loads(raw)
         marks, ver = d["markers"], d["verdicts"]
+        okv = (lambda k: k.endswith(": ARTEFACT") or (strap_real > 0 and k.endswith((": REAL", ": UNDECIDED"))))
         ok = (isinstance(marks, list) and marks and marks[0] == total and isinstance(ver, dict) and ver
-              and all(k.endswith(": ARTEFACT") for k in ver)
-              and d["anomaly"] == 0 and d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided"))
+              and all(okv(k) for k in ver)
+              and d["anomaly"] == 0
+              and ((d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided")) if not strap_real
+                   else 0 <= d["pass1_real"] + d["pass1_undecided"] <= strap_real))
     except (ValueError, KeyError, TypeError, AttributeError):
         return "the SEAM verdict copy is not a readable verdict"
     if not ok:
         return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
-    return _edge_markers_why(lanes, sha, marks, ver, d.get("reported_per_pass"))
+    return _edge_markers_why(lanes, sha, marks, ver, d.get("reported_per_pass"), strap_real=strap_real)
 
 
 _RPT_BLOCK = re.compile(r"violation type:[ \t]*(.*)\n(?:[^\n]*\n)*?[ \t]*bbox = \(([-\d.]+), ([-\d.]+)\) - \(([-\d.]+), ([-\d.]+)\) on Layer (\S+)")
@@ -473,7 +486,7 @@ def _rpt_keys(text):
     return out if len(out) == heads else None
 
 
-def _edge_markers_why(lanes, sha, marks, ver, rpp=None):
+def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
     """COORD 12-23 (hd_spn: 3395 per-pass sum vs 3394 distinct): the verdict rows are compared with the markers THEMSELVES, as SET EQUALITY: the distinct
     (rule, layer, box in nm) keys over every per-pass report of lanes/evidence/EDGE-WAIVER/<sha>/ (p<i>.rpt + p<i>.done.txt, i = 1..passes of the verdict json)
     must be exactly the keys of verdict.tsv there: no missing, no extra, no duplicate row, one verdict per key (all ARTEFACT), first_pass and the per-pass presence
@@ -509,7 +522,7 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None):
     if not lines:
         return "verdict.tsv is empty in evidence/EDGE-WAIVER/%s/" % sha[:12]
     hdr = lines[0].split("\t")
-    rows, seen, first_count = {}, {}, {}
+    rows, seen, first_count, real_keys = {}, {}, {}, set()
     for ln in lines[1:]:
         r = dict(zip(hdr, ln.split("\t")))
         try:
@@ -520,9 +533,11 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None):
         if key in seen:
             return "verdict.tsv has marker %s twice%s" % (key, " with different verdicts" if seen[key] != r.get("verdict") else "")
         seen[key] = r.get("verdict")
-        if r.get("verdict") != "ARTEFACT":
-            return "verdict.tsv: marker %s is %s, not ARTEFACT" % (key, r.get("verdict"))
+        if r.get("verdict") != "ARTEFACT" and not (strap_real and r.get("verdict") in ("REAL", "UNDECIDED")):
+            return "verdict.tsv: marker %s is %s, not ARTEFACT%s" % (key, r.get("verdict"), "" if strap_real else " (REAL / UNDECIDED only under the strap-margin basis)")
         rows[key] = (fp, rep)
+        if r.get("verdict") != "ARTEFACT":
+            real_keys.add(key)
     union = set().union(*passes)
     if union != set(rows):
         return "verdict.tsv rows are not the distinct markers of the pass reports: %d missing, %d extra" % (len(union - set(rows)), len(set(rows) - union))
@@ -534,10 +549,62 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None):
         present = "".join("Y" if key in ps else "-" for ps in passes)
         if rep != present or fp != present.index("Y") + 1:
             return "verdict.tsv: marker %s says first pass %s / presence %s, the reports say %s" % (key, fp, rep, present)
-        first_count[fp] = first_count.get(fp, 0) + 1
-    want = {"first seen in pass %d: ARTEFACT" % k: n for k, n in first_count.items()}
+        first_count[(fp, seen[key])] = first_count.get((fp, seen[key]), 0) + 1
+    if len(real_keys) != strap_real:
+        return "verdict.tsv has %d non-ARTEFACT marker(s) (REAL or UNDECIDED), the waiver row says real %d" % (len(real_keys), strap_real)
+    want = {"first seen in pass %d: %s" % (k[0], k[1]): n for k, n in first_count.items()}
     if ver != want:
         return "the verdict json's counts %s are not the rows' first-seen counts %s" % (ver, want)
+    return _strap_margin_why(lanes, sha, real_keys) if real_keys else ""
+
+
+def _strap_margin_why(lanes, sha, real_keys):
+    """OWNER 12-23 (question 2, "yes"): layout errors caused only by the safety margin around power straps are dismissed when the measured distance to
+    real metal meets the layer's AND the net's own required spacing.  lanes/evidence/STRAP-MARGIN/<full db sha>/margin.tsv: line 1 `# odb_sha256 <sha>`, line 2
+    the STRAP_COLUMNS header, then one row per marker: its key (rule, layer, box_nm = x0,y0,x1,y1), the required spacings (required_nm = the larger of
+    the layer's and the net's), TWO distances to real metal by two different methods and the nearest real metal.  The row keys must be EXACTLY the
+    non-ARTEFACT markers of verdict.tsv (REAL and UNDECIDED; each marker is dismissed under exactly one class: ARTEFACT by the window-edge verdict, the others by this table).  Refused:
+    a missing table, another sha, a row that is not numeric or unmeasured, required_nm != max(layer, net), a distance below required_nm (either
+    measurement), two measurements that differ by more than STRAP_AGREE_NM or use the same method, a duplicate row, a marker without a row or a row
+    for a marker that is ARTEFACT.  -> why not, '' when it holds"""
+    f = lanes / "evidence" / STRAP_DIR / sha / "margin.tsv"
+    try:
+        lines = [l for l in f.read_text().split("\n") if l.strip()]
+    except (OSError, ValueError):
+        return "no strap-margin table evidence/%s/%s/margin.tsv" % (STRAP_DIR, sha[:12])
+    if len(lines) < 3 or lines[0].strip() != "# odb_sha256 %s" % sha:
+        return "strap-margin table does not name this database sha (line 1 must be '# odb_sha256 <full sha>')"
+    hdr = lines[1].split("\t")
+    if tuple(hdr) != STRAP_COLUMNS:
+        return "strap-margin table header is not %s" % ",".join(STRAP_COLUMNS)
+    seen = set()
+    for ln in lines[2:]:
+        cells = ln.split("\t")
+        r = dict(zip(hdr, cells))
+        if len(cells) != len(hdr):
+            return "strap-margin row has %d fields, not %d: %s" % (len(cells), len(hdr), ln[:80])
+        try:
+            key = (r["rule"], r["layer"], *(int(v) for v in r["box_nm"].split(",")))
+            if len(key) != 6:
+                raise ValueError
+            rl, rn, rq, da, db = (int(r[k]) for k in ("required_layer_nm", "required_net_nm", "required_nm", "dist_a_nm", "dist_b_nm"))
+        except (KeyError, ValueError):
+            return "strap-margin row is unmeasured or unreadable: %s" % ln[:80]
+        if key in seen:
+            return "strap-margin table has marker %s twice" % (key,)
+        seen.add(key)
+        if rq != max(rl, rn) or rq <= 0:
+            return "strap-margin marker %s: required_nm %d is not max(layer %d, net %d)" % (key, rq, rl, rn)
+        if not r["method_a"].strip() or not r["method_b"].strip() or r["method_a"].strip() == r["method_b"].strip():
+            return "strap-margin marker %s: the two measurements must name two different methods" % (key,)
+        if abs(da - db) > STRAP_AGREE_NM:
+            return "strap-margin marker %s: the two measurements differ (%d vs %d nm)" % (key, da, db)
+        if min(da, db) < rq:
+            return "strap-margin marker %s: distance %d nm is below the required %d nm" % (key, min(da, db), rq)
+        if not r["nearest_layer"].strip() or not r["nearest_box_nm"].strip():
+            return "strap-margin marker %s names no nearest real metal" % (key,)
+    if seen != real_keys:
+        return "strap-margin table keys are not the REAL markers of verdict.tsv: %d missing, %d extra" % (len(real_keys - seen), len(seen - real_keys))
     return ""
 
 
@@ -545,7 +612,9 @@ def edge_waiver_line(rows):
     """one report line: how many counted units are DRC proven only through the owner's window-edge dismissal (never silent)"""
     n = [r for r in rows if r.get("stage1") == "yes" and r.get("odb_sha256") in _EDGE]
     bad = "; %d row(s) refused (first: %s)" % (len(_EDGE_BAD), "%s: %s" % _EDGE_BAD[0]) if _EDGE_BAD else ""
-    return "DRC WINDOW-EDGE DISMISSAL (OWNER 12-23): %d counted unit(s) have their sweep markers dismissed by a DRC-EDGE-WAIVER row (SEAM verdict copy checked by sha256 and counts, not re-run)%s\n" % (len(n), bad) if (n or _EDGE_BAD) else ""
+    strap = sum(1 for r in n if r.get("odb_sha256") in _EDGE_STRAP)
+    more = " (%d of them with strap-margin markers dismissed on measured distances, STRAP-MARGIN table)" % strap if strap else ""
+    return "DRC WINDOW-EDGE DISMISSAL (OWNER 12-23): %d counted unit(s) have their sweep markers dismissed by a DRC-EDGE-WAIVER row (SEAM verdict copy checked by sha256 and counts, not re-run)%s%s\n" % (len(n), more, bad) if (n or _EDGE_BAD) else ""
 
 
 def sweep_conflict_line():
