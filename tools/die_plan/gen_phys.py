@@ -4028,7 +4028,7 @@ SLEW_MARGIN_PCT, CAP_MARGIN_PCT = 50, 20   # repair_design margins, % of the lim
 # CTS is unchanged (BUFx24 root and sink buffers, clusters of <= ~42 sinks; 0 clock pins among the violators).
 RFLOW = {"slew_margin": float(SLEW_MARGIN_PCT), "cap_margin": float(CAP_MARGIN_PCT), "gpl_keep_overflow": 0.25, "place_max_fanout": 32,
          "place_max_transition": 320.0,
-         "max_wire_um": 120.0, "hold_budget_pct": 10.0, "pg_track_truth": 1,
+         "max_wire_um": 120.0, "hold_budget_pct": 10.0, "pg_track_truth": 1, "pg_track_truth_wide": 1,
          "pg_cell_keepout": 0}
 # Kit classes (die plans) that take the defaults, each with its proof kit (old vs new settings on one synthesized
 # netlist, through route and sign-off; epyc7 rules-flow-1/ab).  A die plan not listed keeps its old kit until its own
@@ -4108,6 +4108,8 @@ def rflow_cfg(gpl_plain=False, die=None):
             f"export OT_HOLD_BUDGET_PCT = {RFLOW['hold_budget_pct']:g}",
             "# FLOW-PGCAP-1: GRT capacity = DRT-legal tracks at PG stripes (pg_track_truth.tcl, GRT only)",
             f"export OT_PG_TRACK_TRUTH = {RFLOW['pg_track_truth']:d}",
+            "# M6-WIDE-SPACING 12-24: the blocked tracks keep the layer's WIDE-metal spacing from every PG stripe (read from the technology SPACINGTABLE by the stripe's own width and length), not the min spacing",
+            f"export OT_PG_TRACK_TRUTH_WIDE_SPACING = {RFLOW['pg_track_truth_wide']:d}",
             "# PG-AWARE-1: no standard cell under an M5 x M6 PG crossing from GRT on (pg_cell_keepout.tcl, GRT only)",
             f"export OT_PG_CELL_KEEPOUT = {pg_cell_keepout_value():d}"]
 
