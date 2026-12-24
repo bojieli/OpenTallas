@@ -800,6 +800,16 @@ def related_lint_ctx(per, related):
     return {"landed_clock_inputs": sorted(related), "edge_clock_cdc": {n: w for n in sorted(related)}}
 
 
+def kit_lint_ctx(per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ins_ff, seam):
+    """the sdc_lint context written to the kit's sdc_lint.json and used by this generator's own lint (EDGE-MIN-1224: one function, so a test can
+    run main() up to here and read what it passes)"""
+    return dict(period_ps=per, insertion_ps=ins, insertion_tol_ps=tol, clock_ports=clks + sorted(rel), inputs=buses_in,
+                **related_lint_ctx(per, rel), **({"straps": straps} if straps else {}),
+                outputs=buses_out, unc_setup_ps=sdc_lint.POLICY_SETUP_PS, unc_hold_ps=sdc_lint.POLICY_HOLD_PS,
+                time_unit_ps=1.0, io_floor_ps=floor, port_latency_ps={}, insertion_ff_ps=ins_ff,
+                **(dict(hold_in_min_ps=seam[0] - seam[1], hold_out_min_ps=-seam[0], seam_hold_ps=seam[1]) if seam else {}))
+
+
 def related_sdc(per, related, straps, in_min):
     """QC-SLECTL-B 11-05 (opt-in recipe related_clocks / strap_ports; empty = legacy text unchanged).  related
     {port: [input buses]}: each port (a landing ring's forwarded write clock fclk) is its own RELATED real clock root
@@ -1383,11 +1393,7 @@ def main():
     buses_out = sorted({base(n) for n in names if dirs[n] == "OUTPUT"})
     assert len(buses_in) + len(buses_out) + 1 + len(rel) == len({base(n) for n in names}), "inout / mixed-direction buses"
     floor = {b: IO_BUDGET * per for b in buses_in + buses_out}
-    lctx = dict(period_ps=per, insertion_ps=ins, insertion_tol_ps=tol, clock_ports=clks + sorted(rel), inputs=buses_in,
-                **related_lint_ctx(per, rel), **({"straps": straps} if straps else {}),
-                outputs=buses_out, unc_setup_ps=sdc_lint.POLICY_SETUP_PS, unc_hold_ps=sdc_lint.POLICY_HOLD_PS,
-                time_unit_ps=1.0, io_floor_ps=floor, port_latency_ps={}, insertion_ff_ps=ib["ff"],
-                **(dict(hold_in_min_ps=seam[0] - seam[1], hold_out_min_ps=-seam[0], seam_hold_ps=seam[1]) if seam else {}))
+    lctx = kit_lint_ctx(per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ib["ff"], seam)
     (kd / "sdc_lint.json").write_text(json.dumps(lctx, indent=1) + "\n")
     lerr = sdc_lint.lint((kd / "constraint.sdc").read_text(), **lctx)
     if lerr:

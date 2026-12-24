@@ -964,8 +964,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                                f"{'from' if a_ else 'to'} a core clock {core}")
     for p_ in edge_cdc:
         n = clk_src.get(p_)
-        if n is None or p_ in land_l:
-            continue                  # no clock: reported as 'clock tap port has no create_clock'; a landed clock: the landing check above owns it
+        if n is None:
+            continue                  # reported as 'clock tap port has no create_clock'
+        if p_ in land_l:              # a landed clock: the landing check above owns the lines; the declared value must be that window
+            if abs(float(edge_cdc[p_]) - land_window) > EPS:
+                err.append(f"edge cdc: declared {n} max delay {float(edge_cdc[p_]):g} ps != the landed-crossing window {land_window:g} ps")
+            continue
         for k in ("max", "hold"):
             for a_, b_ in ((n, "clk"), ("clk", n)):
                 if (k, a_, b_) in edge_ex or (k == "hold" and edge_ex.get(("min", a_, b_), -1.0) >= -EPS):

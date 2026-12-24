@@ -98,3 +98,50 @@ def test_the_declared_value_follows_the_landing_window_policy(monkeypatch):
     t = build()
     assert ("set_max_delay -ignore_clock_latency %.4f -from [get_clocks fclk] -to [get_clocks clk]" % w) in t
     assert SL.lint(t, **ctx(**c)) == [] and SL.lint(t, **ctx(**EDGE)) != []                     # the old default 416.5 no longer matches
+
+
+def test_a_landed_edge_clock_declared_with_another_window_is_an_error():
+    t = build()
+    err = SL.lint(t, **ctx(landed_clock_inputs=["fclk"], edge_clock_cdc={"fclk": W + 50}))
+    assert any("landed-crossing window" in e for e in err), err
+    assert SL.lint(t, **ctx(landed_clock_inputs=["fclk"], edge_clock_cdc={"fclk": W})) == []
+
+
+def test_main_wires_the_declaration_into_the_written_context(tmp_path, monkeypatch):
+    """runs gen_core_kit_qc.main() on a real QC core recipe with a related clock added, up to the sdc_lint context it hands over"""
+    import json
+    rec = json.loads((Path(G.__file__).with_name("recipes.json")).read_text())
+    mod = "qfd_dv_s5_su8_rst3"
+    _o, lpins = G.lef_contract(G.REPO / rec[mod]["lef_contract"], mod)
+    import re
+    buses = sorted({re.sub(r"\[\d+\]$", "", q["name"]) for q in lpins})
+    cands = [b for b in buses if b not in ("ck", "gb") and not b.startswith("rst")]
+    assert cands
+    rp = tmp_path / "recipes.json"
+    seen = {}
+
+    def stop(*a, **k):
+        seen["ctx"] = G.related_lint_ctx(a[0], a[4])
+        seen["args"] = a
+        raise SystemExit("WIRED")
+    monkeypatch.setattr(G, "kit_lint_ctx", stop)
+    for fclk in cands:                                   # a related clock must be an INPUT bus of the core: try each until main() reaches the context
+        rp.write_text(json.dumps(dict(rec, **{mod: dict(rec[mod], related_clocks={fclk: []})})))
+        monkeypatch.setattr(sys, "argv", ["gen_core_kit_qc.py", "--module", mod, "--out", str(tmp_path / "kit"), "--recipes", str(rp)])
+        try:
+            G.main()
+        except SystemExit as e:
+            if str(e.args[0] if e.args else "") == "WIRED":
+                break
+        except AssertionError:
+            continue
+    else:
+        pytest.fail("main() never reached the lint context with any candidate related clock")
+    per, rel = seen["args"][0], seen["args"][4]
+    assert list(rel) == [fclk] and seen["ctx"]["edge_clock_cdc"] == {fclk: per / 2 - SL.landing_window_setup_ps()}
+
+
+def test_kit_lint_ctx_carries_the_declaration_and_the_generated_text_lints_clean():
+    c = G.kit_lint_ctx(PER, 100.0, 5.0, ["clk"], {"fclk": ["a"]}, ["a"], ["z"], [], {"a": 50, "z": 50}, 100.0, None)
+    assert c["landed_clock_inputs"] == ["fclk"] and c["edge_clock_cdc"] == {"fclk": W} and c["clock_ports"] == ["clk", "fclk"]
+    assert SL.lint(build(), **c) == []
