@@ -18,9 +18,42 @@
 # One line OT_PACK_CHECK ... verdict=OK|PACKED, the worst 57 um windows, and $REPORTS_DIR/pack_check_<stage>.json.
 # Advisory by default (owner 12-06: static prechecks are advisory unless they prove the run cannot route); OT_PACK_CHECK_STOP=1 makes PACKED an
 # error, OT_PACK_CHECK=0 turns the check off, OT_PACK_RUDY=0 skips the net pass (verdict then always OK).  A failure inside the check never
-# stops the flow (grt_pre.tcl catches it).
-# Standalone: OT_PACK_CHECK_DB=<odb> openroad -exit pack_check.tcl
+# stops the flow (ot_pack_check_guarded, called by grt_pre.tcl and by the kit's pre_cts.tcl, catches it; only its own OT_PACK_CHECK: stop is rethrown).
+# Runs twice per kit: stage=place (start of pre_cts.tcl, placement final, before CTS) and stage=grt (grt_pre.tcl); each writes its own
+# $REPORTS_DIR/pack_check_<stage>.json (verdict, severe, hot_bins, vertical_hot_bins, worst windows, stage, limits used).
+# PACKED-SEVERE log line: hot_bins >= 475 or vertical_hot_bins >= 1000 (the calibration above: the number of earlier runs is read from the
+# "Calibration ..., N databases" line of THIS header).  Still advisory.  Optional stops, all OFF by default:
+#   OT_PACK_CHECK_STOP=1          PACKED is an error
+#   OT_PACK_CHECK_STOP_HOT=<n>    error when hot_bins >= n          OT_PACK_CHECK_STOP_VERT=<n>   error when vertical_hot_bins >= n
+#   (empty, 0 or non-numeric = off)
+# Standalone: OT_PACK_CHECK_DB=<odb> OT_PACK_STAGE=place REPORTS_DIR=<dir> openroad -exit pack_check.tcl
 proc ot_pack_env {name def} { expr {[info exists ::env($name)] && $::env($name) ne "" ? $::env($name) : $def} }
+set ::ot_pack_sev_hot 475
+set ::ot_pack_sev_vert 1000
+# number of earlier calibration runs, read from this file's header (never typed in); "unknown" when the line is not found
+set ::ot_pack_calib_runs unknown
+if {![catch {set ot_pack_fh [open [info script] r]}]} {
+  set ot_pack_hd [read $ot_pack_fh 6000]; close $ot_pack_fh
+  if {[regexp {Calibration [0-9-]+, same script, ([0-9]+) databases} $ot_pack_hd -> ot_pack_n]} { set ::ot_pack_calib_runs $ot_pack_n }
+}
+# pure decision: hot / vertical hot bins and limits -> {verdict OK|PACKED severe 0|1 stop 0|1}.  stop_all = OT_PACK_CHECK_STOP value,
+# stop_hot / stop_vert = the optional thresholds (empty / 0 / non-numeric = off).
+proc ot_pack_classify {h v lim_h lim_v {stop_all 0} {stop_hot ""} {stop_vert ""}} {
+  set verdict [expr {$h >= $lim_h || $v >= $lim_v ? "PACKED" : "OK"}]
+  set severe [expr {$h >= $::ot_pack_sev_hot || $v >= $::ot_pack_sev_vert ? 1 : 0}]
+  set stop 0
+  if {$verdict eq "PACKED" && $stop_all eq "1"} { set stop 1 }
+  if {[string is integer -strict $stop_hot] && $stop_hot > 0 && $h >= $stop_hot} { set stop 1 }
+  if {[string is integer -strict $stop_vert] && $stop_vert > 0 && $v >= $stop_vert} { set stop 1 }
+  return [list verdict $verdict severe $severe stop $stop]
+}
+# the flow entry point: a failure inside the check never stops the flow; only the check's own deliberate stop (OT_PACK_CHECK: ...) is rethrown
+proc ot_pack_check_guarded {stage} {
+  if {[catch {ot_pack_check $stage} err]} {
+    if {[string match "OT_PACK_CHECK:*" $err]} { error $err }
+    puts "OT_PACK_CHECK skipped: $err"
+  }
+}
 proc ot_pack_check {{stage place}} {
   if {[ot_pack_env OT_PACK_CHECK 1] eq "0"} { puts "OT_PACK_CHECK off (OT_PACK_CHECK=0)"; return {} }
   set blk [ord::get_db_block]
@@ -110,7 +143,8 @@ proc ot_pack_check {{stage place}} {
   set pct [expr {$tot > 0 ? 100.0 * $a70 / $tot : 0.0}]
   set pd [lsort -real $pd]
   set p99 [expr {[llength $pd] ? [lindex $pd [expr {int(0.99 * ([llength $pd] - 1))}]] : 0.0}]
-  set verdict [expr {$h100 >= $lim_h || $v100 >= $lim_v ? "PACKED" : "OK"}]
+  set cls [ot_pack_classify $h100 $v100 $lim_h $lim_v [ot_pack_env OT_PACK_CHECK_STOP 0] [ot_pack_env OT_PACK_CHECK_STOP_HOT ""] [ot_pack_env OT_PACK_CHECK_STOP_VERT ""]]
+  set verdict [dict get $cls verdict]; set severe [dict get $cls severe]
   set worst {}
   foreach ck [array names cl] { lappend worst [list $cl($ck) $ck] }
   set worst [lrange [lsort -integer -decreasing -index 0 $worst] 0 4]
@@ -123,15 +157,20 @@ proc ot_pack_check {{stage place}} {
   }
   puts [format "OT_PACK_CHECK stage=%s bin_um=%s hot_bins=%d (horizontal net-box demand >= 1.0 of all M2+M4 tracks; >= 0.8: %d, >= 1.5: %d; vertical >= 1.0 of M3+M5: %d) dense_bins=%d of %d occupied (cell density >= %s; >= 0.85: %d) cell_area_in_dense=%.1f %% pins_per_um2_p99=%.1f verdict=%s (PACKED = hot_bins >= %s or vertical >= %s; GRT does not see this, detail route does)" \
     $stage $bin_um $h100 $h80 $h150 $v100 $n70 $occ $dense $n85 $pct $p99 $verdict $lim_h $lim_v]
+  if {$severe} {
+    puts [format "OT_PACK_CHECK PACKED-SEVERE stage=%s hot_bins=%d vertical_hot_bins=%d (severe = hot_bins >= %d or vertical >= %d; %s earlier calibration runs behind these limits, header table; advisory)" \
+      $stage $h100 $v100 $::ot_pack_sev_hot $::ot_pack_sev_vert $::ot_pack_calib_runs]
+  }
   if {[llength $wtxt]} { puts "OT_PACK_CHECK worst 57 um windows (origin+size:hot bins): [join $wtxt { }]" }
   if {[info exists ::env(REPORTS_DIR)] && [file isdirectory $::env(REPORTS_DIR)]} {
     set f [open [file join $::env(REPORTS_DIR) pack_check_$stage.json] w]
-    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "limit_hot_bins": %s, "limit_vertical_hot_bins": %s, "worst": [%s]}} \
-      $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict $lim_h $lim_v [join $wjson {, }]]
+    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "severe": %s, "limit_hot_bins": %s, "limit_vertical_hot_bins": %s, "severe_hot_bins": %d, "severe_vertical_hot_bins": %d, "calibration_runs": "%s", "stop_all": "%s", "stop_hot": "%s", "stop_vert": "%s", "worst": [%s]}} \
+      $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict [expr {$severe ? "true" : "false"}] $lim_h $lim_v $::ot_pack_sev_hot $::ot_pack_sev_vert $::ot_pack_calib_runs \
+      [ot_pack_env OT_PACK_CHECK_STOP 0] [ot_pack_env OT_PACK_CHECK_STOP_HOT ""] [ot_pack_env OT_PACK_CHECK_STOP_VERT ""] [join $wjson {, }]]
     close $f
   }
-  if {$verdict eq "PACKED" && [ot_pack_env OT_PACK_CHECK_STOP 0] eq "1"} {
-    error "OT_PACK_CHECK: $h100 bins whose local nets need more than every M2+M4 track (limit $lim_h), $v100 vertical (limit $lim_v); spread the packed cells (cell padding, routability-driven placement, seat pitch) before routing"
+  if {[dict get $cls stop]} {
+    error "OT_PACK_CHECK: $verdict at stage $stage, $h100 bins whose local nets need more than every M2+M4 track (limit $lim_h), $v100 vertical (limit $lim_v); spread the packed cells (cell padding, routability-driven placement, seat pitch) before routing"
   }
   return [list $verdict $h100 $n70 $pct $p99]
 }

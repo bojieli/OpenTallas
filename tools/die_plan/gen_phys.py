@@ -10421,7 +10421,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3: opt-in (plan regdup or OT_REGDUP=1), OWNER 11-29
     if rd_hook:
         shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
-    (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
+    # PACK-SEVERE 12-24: pack_check.tcl on the placed database at the START of pre_cts.tcl (placement final, before any CTS-side change); advisory,
+    # only its own OT_PACK_CHECK_STOP* verdict stops; a failure inside it never does (ot_pack_check_guarded).  OT_PACK_CHECK=0 = off.
+    pack_hook = ("\n# PACK-SEVERE: packed-cluster check on the placed database (stage=place); pack_check_place.json in REPORTS_DIR\n"
+                 "if {[file exists /work/pack_check.tcl]} { uplevel #0 {source /work/pack_check.tcl}; ot_pack_check_guarded place }\n")
+    (kd / "pre_cts.tcl").write_text(pack_hook + hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook)
     if tn == "hd_tile" or t.get("landing_base_type") == "hd_tile":
         import head_tile_clock
