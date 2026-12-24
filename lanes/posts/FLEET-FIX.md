@@ -3025,3 +3025,7 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 22:12 PST FLEET-FIX [FLEET-FIX -> COORD] 06:12Z epyc9 scratch2 free 119.7 GB (+7.2 GB/h since watch start); epyc8 scratch2 free 465 GB; epyc9 root 164 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 22:14 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:14Z (read-only watch; owner lane in column; no restart by me):
+  - 05:59Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-81d79d80  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 05:59Z epyc10 marker FAIL_route M11-SVC-HI/m11kit/b5stft_pvt1_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t1 lane=M11-SVC-HI | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t1/bas
+  - 06:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1550279_ff_76398 exit=137 oth-ubuntu-1549964-1798091986
