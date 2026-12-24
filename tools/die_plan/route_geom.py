@@ -180,7 +180,7 @@ def geo_rules(name, body, spacing, default, has_table, table_ok, dbu):
     return dict(default=to(default), corner=to(corner), eol=[(k, to(a), to(b), to(c)) for k, a, b, c in eol])
 
 
-def edge_len(rects, r, axis, hi):
+def edge_pieces(rects, r, axis, hi):
     """MERGED-EDGE 1224 (COORD, sle_fw_v3 cl1cbb7497): the length of the edge of the METAL POLYGON that the facing side of rectangle r belongs to.
     axis 0 = the vertical edge at x = r[2] (hi) or r[0] (not hi), axis 1 = the horizontal edge at y; rects = every rectangle of the same
     owner on the layer (one pin, one instance's obstructions, one net).  Collinear edges of touching rectangles of the owner join; a part of
@@ -207,11 +207,23 @@ def edge_len(rects, r, axis, hi):
         at = max(at, e0)
     if at < up:
         pieces.append((at, up))
-    own = [p for p in pieces if p[0] < r[b] and p[1] > r[a]]
-    return max([p[1] - p[0] for p in own] or [0])
+    return [p for p in pieces if p[0] < r[b] and p[1] > r[a]]
 
 
-def pair_need_rule(geo, a, b, ea=None, eb=None):
+def edge_len(rects, r, axis, hi):
+    """length of the merged polygon's edge that r's facing side belongs to (0 = the side is interior to the merged metal, not a boundary)"""
+    return max([p[1] - p[0] for p in edge_pieces(rects, r, axis, hi)] or [0])
+
+
+def real_corner(rects, r, cx, cy):
+    """MERGE-SAME-NET 1224 (COORD): rectangle r's corner point (cx, cy) is a corner of the polygon formed by MERGING the touching / overlapping
+    rectangles of the same owner (same net, same layer): the merged horizontal edge through it must END at cx.  A pad + patch that form one bar
+    have no corner where the pad's own end lies inside the bar."""
+    hi = cy == r[3]
+    return any(cx in p for p in edge_pieces(rects, r, 1, hi))
+
+
+def pair_need_rule(geo, a, b, ea=None, eb=None, ca=None, cb=None):
     """the spacing (dbu) the layer's default rules ask between two rectangles a, b of different nets, from their geometry, or None in any doubt
     (touching / overlapping, no rules read).  Default spacing always; corner spacing when the nearest points are two corners (both axes apart);
     the end-to-end value only when the facing edges are both end edges (shorter than ENDOFLINE) and the other end lies inside the WITHIN window; the
@@ -228,7 +240,11 @@ def pair_need_rule(geo, a, b, ea=None, eb=None):
         return None, None
     need, rule = geo["default"], "default spacing"
     if dx > 0 and dy > 0:
-        if geo["corner"] > need:
+        # ca / cb = real_corner callables (rect, x, y): the nearest corner of a shape that lies inside the merged same-net metal is no corner
+        ax_, ay_ = (a[2] if b[0] >= a[2] else a[0]), (a[3] if b[1] >= a[3] else a[1])
+        bx_, by_ = (b[0] if b[0] >= a[2] else b[2]), (b[1] if b[1] >= a[3] else b[3])
+        real = (not ca or ca(a, ax_, ay_)) and (not cb or cb(b, bx_, by_))
+        if real and geo["corner"] > need:
             need, rule = geo["corner"], "corner spacing"
     views = []                                  # (len_a, len_b, offset) per facing axis
     if dy > 0:
@@ -238,6 +254,8 @@ def pair_need_rule(geo, a, b, ea=None, eb=None):
         right = b[0] >= a[2]
         views.append((ea(a, 0, right) if ea else a[3] - a[1], eb(b, 0, not right) if eb else b[3] - b[1], dy))
     for la, lb, off in views:
+        if (ea or eb) and (la == 0 or lb == 0):
+            continue                            # 0 = the facing side is interior to the merged metal, not an edge: its boundary is judged in its own pair
         for kind, edge, within, v in geo["eol"]:
             if kind == "e2e" and la < edge and lb < edge and off <= within and v > need:
                 need, rule = v, "end-to-end spacing"
@@ -880,11 +898,13 @@ def measure(side, markers):
                 needs, bad, rules, close = [], False, {}, []
                 ea = lambda r, ax, hi: edge_len(a, r, ax, hi)           # noqa: E731 - MERGED-EDGE 1224: edges of the merged polygons
                 eb = lambda r, ax, hi: edge_len(b, r, ax, hi)           # noqa: E731
+                ca = lambda r, cx, cy: real_corner(a, r, cx, cy)         # noqa: E731 - MERGE-SAME-NET 1224
+                cb = lambda r, cx, cy: real_corner(b, r, cx, cy)         # noqa: E731
                 for x in a:
                     for y in b:
                         d = gap_between(x, y)
                         if d < thr:
-                            need, why = pair_need_rule(geo, x, y, ea, eb)
+                            need, why = pair_need_rule(geo, x, y, ea, eb, ca, cb)
                             bad = bad or need is None
                             needs.append((d, need))
                             rules[need] = why
