@@ -142,3 +142,94 @@ def test_unrouted_type_end_is_never_accepted(tmp_path, monkeypatch):
     C._TIMED_CACHE.clear()
     hops, _ = run()
     assert [round(h) for h in hops] == [530, 500] and [e["port"] for e in C.TIMED_PIN_ROUTED] == ["b"]
+
+
+# ---- six guards the review found unpinned (PR-REVIEW-4 on #1099): minallow, exit-port src end, multi-station k==0, `first` reset, side filter, exact 100 ps margin ----
+class FakeP2(FakeP):
+    """configurable lane: crossings [(part, slot, a, b)], port points, port table, stations per slot"""
+
+    def __init__(self, crossings, points, ports, parts, stations=1):
+        self.parts, self.ports, self._x, self._pts, self._st = parts, ports, crossings, points, stations
+
+    def lane_crossings(self, lid):
+        return self._x
+
+    def port_point(self, pid):
+        return self._pts[pid]
+
+    def slot(self, part, slot):
+        return {"stations": self._st}
+
+
+def hops_of(P, regs, tmp_path, monkeypatch, sdc_by_type):
+    for t, txt in sdc_by_type.items():
+        d = tmp_path / "sdc" / (t + "__ax_1"); d.mkdir(parents=True, exist_ok=True); (d / "6_final.sdc").write_text(txt)
+    (tmp_path / "routed.txt").write_text("\n".join(sdc_by_type) + "\n")
+    (tmp_path / "cfg.json").write_text(json.dumps(dict(routed=str(tmp_path / "routed.txt"), sdc_dir=str(tmp_path / "sdc"))))
+    C._TIMED_CACHE.clear(); C.TIMED_PIN_ROUTED.clear()
+    monkeypatch.setenv("OT_TIMED_PIN_ROUTED", str(tmp_path / "cfg.json"))
+    return C.lane_pin_hops(P, "L", regs, timed=C._timed_pin_routed())
+
+
+def abc_ports():
+    return {"a": {"src": {"part": "A", "bus": "ft3_o"}, "dst": {"part": "B", "bus": "ft3_i"}},
+            "b": {"src": {"part": "B", "bus": "ft3_o"}, "dst": {"part": "C", "bus": "ft3_i"}}}
+
+
+def test_minallow_takes_the_smallest_of_several_delay_lines(tmp_path, monkeypatch):
+    two = GOOD_OUT + GOOD_OUT.replace("ft3_o[0]", "ft3_o[1]").replace("287.0000", "120.0000")      # bit 1 leaves only ~80 ps
+    assert T.parse_delays(two, "ft3_o")["output"]["max"] == [287.0, 120.0]
+    assert T.check(two, "ft3_o", "src", stub_um=30.0)["allow"] == 120.0 and not T.check(two, "ft3_o", "src", stub_um=30.0)["ok"]
+    two_in = GOOD_IN + GOOD_IN.replace("ft3_i[0]", "ft3_i[1]").replace("480.0000", "150.0000")
+    assert T.check(two_in, "ft3_i", "dst", stub_um=30.0)["allow"] == 150.0
+    setup(tmp_path, monkeypatch, two, GOOD_IN)                                                    # through the real path: the tight bit refuses the whole end
+    hops, _ = run()
+    assert [round(h) for h in hops] == [530, 500] and [e["port"] for e in C.TIMED_PIN_ROUTED] == ["b"]
+
+
+def test_exit_port_src_end_inside_the_crossed_partition_is_dropped(tmp_path, monkeypatch):
+    P = FakeP2([("B", "s", "a", "b")], {"a": (100.0, 0.0), "b": (1100.0, 0.0)}, abc_ports(), {"A": {"type": "TA"}, "B": {"type": "TB"}, "C": {"type": "TC"}})
+    regs = [(70.0, 0.0), (1070.0, 0.0), (1120.0, 0.0)]      # station 30 um before the exit pin b (inside B), endpoint 20 um after it (inside C)
+    hops = hops_of(P, regs, tmp_path, monkeypatch, {"TA": GOOD_OUT, "TB": GOOD_OUT + GOOD_IN, "TC": GOOD_IN})
+    got = {(e["port"], e["side"]): e["in_block_um"] for e in C.TIMED_PIN_ROUTED}
+    assert got == {("a", "src"): 30.0, ("b", "src"): 30.0, ("b", "dst"): 20.0}
+    assert [round(h) for h in hops] == [970, 0]             # 30 + 970 -> 970 (a src dropped), 30 + 20 -> 0 (both b ends dropped)
+
+
+def test_only_the_first_station_dst_end_of_a_multi_station_slot_is_dropped(tmp_path, monkeypatch):
+    P = FakeP2([("B", "s", "a", "b")], {"a": (100.0, 0.0), "b": (1100.0, 0.0)}, abc_ports(), {"A": {"type": "TA"}, "B": {"type": "TB"}, "C": {"type": "TC"}}, stations=2)
+    regs = [(70.0, 0.0), (130.0, 0.0), (150.0, 0.0), (1120.0, 0.0)]     # s1 30 um after pin a (dropped), s2 20 um after s1 (inside B, between stations: counted)
+    hops = hops_of(P, regs, tmp_path, monkeypatch, {"TA": GOOD_OUT, "TB": GOOD_OUT + GOOD_IN, "TC": GOOD_IN})
+    assert [e["in_block_um"] for e in C.TIMED_PIN_ROUTED if (e["port"], e["side"]) == ("a", "dst")] == [30.0]
+    assert [round(h) for h in hops][:2] == [0, 20]           # hop 0: 30 (a src) + 30 (a dst) both dropped; hop 1: s1 -> s2 = 20 counted
+
+
+def test_first_flag_drops_the_register_piece_of_the_first_crossing_only(tmp_path, monkeypatch):
+    ports = {"a": {"src": {"part": "A", "bus": "ft3_o"}, "dst": {"part": "B", "bus": "ft3_i"}},
+             "b": {"src": {"part": "B", "bus": "ft3_o"}, "dst": {"part": "C", "bus": "ft3_i"}},
+             "b2": {"src": {"part": "B", "bus": "ft3_o"}, "dst": {"part": "C", "bus": "ft3_i"}}}      # second crossing enters C over a pin 10 um from b
+    P = FakeP2([("B", "s", "a", "b"), ("C", "s", "b2", "b")], {"a": (100.0, 0.0), "b": (1100.0, 0.0), "b2": (1110.0, 0.0)}, ports,
+               {"A": {"type": "TA"}, "B": {"type": "TB"}, "C": {"type": "TC"}})
+    regs = [(70.0, 0.0), (600.0, 0.0), (1500.0, 0.0), (1600.0, 0.0)]
+    hops_of(P, regs, tmp_path, monkeypatch, {"TA": GOOD_OUT, "TB": GOOD_OUT + GOOD_IN, "TC": GOOD_IN})
+    # the 10 um seam piece between pin b and pin b2 belongs to the second crossing: the register-piece drop (src side of the entry port) is the first crossing's only
+    assert not any(e["port"] == "b2" and e["side"] == "src" for e in C.TIMED_PIN_ROUTED)
+    assert [e["in_block_um"] for e in C.TIMED_PIN_ROUTED if (e["port"], e["side"]) == ("a", "src")] == [30.0]
+
+
+def test_side_filter_picks_the_end_that_was_asked_for(tmp_path, monkeypatch):
+    ports = {"a": {"src": {"part": "A", "bus": "ft3_o"}, "dst": {"part": "B", "bus": "ft3_i"}},
+             "b": {"src": {"part": "B", "bus": "ft3_o"}, "dst": {"part": "B", "bus": "ft3_i"}}}       # exit port loops inside B: both ends are B's
+    P = FakeP2([("B", "s", "a", "b")], {"a": (100.0, 0.0), "b": (1100.0, 0.0)}, ports, {"A": {"type": "TA"}, "B": {"type": "TB"}})
+    regs = [(70.0, 0.0), (600.0, 0.0), (1120.0, 0.0)]       # endpoint 20 um after pin b, inside B
+    hops = hops_of(P, regs, tmp_path, monkeypatch, {"TA": GOOD_OUT, "TB": GOOD_OUT + TIGHT_IN})        # B: output allowance fine, input allowance too tight
+    assert ("b", "dst") not in {(e["port"], e["side"]) for e in C.TIMED_PIN_ROUTED}
+    assert round(hops[-1]) == 500 + 20                       # the dst end stays counted although the src row of the same port passes
+
+
+def test_margin_of_exactly_100_ps_is_accepted():
+    # stub 0 um: need = 40 ps (output end) / 73 ps (input end), so the allowance 140 / 173 leaves exactly 100.000 ps
+    out = GOOD_OUT.replace("287.0000", "140.0000"); inn = GOOD_IN.replace("480.0000", "173.0000")
+    r = T.check(out, "ft3_o", "src", stub_um=0.0); assert r["margin"] == 100.0 and r["ok"]
+    r = T.check(inn, "ft3_i", "dst", stub_um=0.0); assert r["margin"] == 100.0 and r["ok"]
+    assert not T.check(out.replace("140.0000", "139.9000"), "ft3_o", "src", stub_um=0.0)["ok"]
