@@ -2417,3 +2417,9 @@
   - Owner clone .git: no gc.log, no gc.pid, no consolidated pack today; 3347 packs, all with their idx and the reverse; the 12.9 GB pack c95afea... has its 11-15 idx and only a touched mtime (18:10:47). Newest packs today are 17:20-18:15 PST, 30-60 MB each (fetch/receive packs). The 48 tmp_pack_* are all 11-16..12-22, none from today. So a gc --auto started (SVC-LO-RTL ended gc/repack/pack-objects by exact pid) but wrote nothing and finished nothing. FETCH_HEAD was written 18:15:29 (a fetch ran; fetch can start gc --auto). Trigger: I cannot read it from files; SVC-LO-RTL says `git grep origin/main` in /tmp/svclortl2/wt2 (worktree sharing the owner clone's objects).
   - STILL RUNNING on the owner clone: `git log --all --oneline -SOT_DIE_PG_PADS` (pid 2495785, since 18:11:20, from TOOLFIX's worktree /tmp/toolfix-w/M): a pickaxe over all history, heavy on a 110 GB repo. I did not touch it; TOOLFIX should end it by exact pid.
   - Fix for the 4 blobs belongs to TOOLFIX/hub owner (re-push toolfix-deathrec so the objects arrive); I changed nothing.
+- 2026-12-23 18:20 PST FLEET-FIX 30-min disk line 02:20:19Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
