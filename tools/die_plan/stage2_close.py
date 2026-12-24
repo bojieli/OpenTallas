@@ -1592,6 +1592,11 @@ def run(a):
             verdict += "; FF HOLD UNVERIFIED (core_taps_ff.sdc overlay missing)"
             rec["ff_hold_unverified"] = True
         rec.update(exit=code, verdict=verdict)
+        if code == NOT_RUN_MEMORY_RC:
+            # nothing ran: S2CLOSE.json means "stage 2 done" to stage2_queue.sh, stage2_scan.decide and ot_delete_guard, so it must not exist; the reason goes beside it
+            (out / "S2CLOSE.notrun.json").write_text(json.dumps(rec, indent=1) + "\n")
+            print("S2CLOSE", code, verdict, flush=True)
+            return code
         (out / "S2CLOSE.json").write_text(json.dumps(rec, indent=1) + "\n")
         (out / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"name": a.name, "reason": "stage 2 ECO (owner 12-06: no equivalence gate)"}) + "\n")
         print("S2CLOSE", code, verdict, json.dumps(rec.get("final", {})), flush=True)

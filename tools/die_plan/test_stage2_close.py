@@ -1739,7 +1739,11 @@ def test_driver_stops_with_not_run_memory_and_keeps_the_kit(tmp_path, monkeypatc
     monkeypatch.setattr(S2, "eco", eco)
     rc = S2.main(["run", "--kit", str(kit), "--base", str(base), "--name", "dp_u", "--out", str(out),
                   "--steps", "setup,clock", "--max-iter", "2", "--no-docker-check", "--first-signoff", str(so)])
-    record = json.loads((out / "S2CLOSE.json").read_text())
     assert rc == S2.NOT_RUN_MEMORY_RC and len(calls) == 1, "the run went on after a step that was not run"
+    assert not (out / "S2CLOSE.json").exists(), "S2CLOSE.json means stage 2 done to the queue, the scan and the delete guard"
+    record = json.loads((out / "S2CLOSE.notrun.json").read_text())
     assert record["verdict"].startswith("NOT-RUN MEMORY") and record["steps"][-1]["step"] == "setup"
+    import stage2_scan as SCAN
+    done = (out / "S2CLOSE.json").is_file()                        # the scan's own test of "done" (stage2_scan.py line 158)
+    assert SCAN.decide("/x/kitA", True, done, None, False) == (True, "routed, not signed off")
     assert odb.read_bytes() == b"original filled database"
