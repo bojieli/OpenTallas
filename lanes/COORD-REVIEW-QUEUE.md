@@ -116863,3 +116863,4 @@ intel3: ok
 - 2026-12-23 21:42 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 136 GB < 145. Writers: dpkit-svc_hi_dsdv_svc_pvso_entry__t1_rs-114366  MB-upper;dpkit-dsdv_slice_lepe_mu_C__t1-392359  MB-upper;
 - OPS-LANE 21:42 PST trend: epyc10 scratch2 304549 MB (floor 50 GB), epyc14 scratch2 138669 MB (floor 150 GB).
 - OPS-LANE 21:43 PST trend: intel3 scratch2 85710 MB.
+- 2026-12-23 21:43 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 200 GB, falling 62 GB/h, floor 50 GB in 2.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; QC-TRIM-4 7 GB/h units oth-ubuntu-1291344-1798087227,oth-ubuntu-1838815-1798087894,oth-ubuntu-1839603-1798087895,oth-ubuntu-343706-1798080986; SIGN-QC-SLW 5 GB/h; QC-MARKS-SLW 4 GB/h units oth-ubuntu-3161769-1798089565; SIGN-QC-SLE 4 GB/h units oth-ubuntu-1073009-1798081752,oth-ubuntu-405006-1798081052 (cron disk_rate.py; read-only)
