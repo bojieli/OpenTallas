@@ -119354,3 +119354,4 @@ intel3: ok
 - OPS-LANE 03:30 PST trend: intel3 scratch2 90542 MB.
 - 2026-12-24 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 249 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
 - 03:30 DIE-QC epyc14 scratch2 free 585 GB, falling 101 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-24 03:30 PST SMELL [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 kit-class(es): armb_trial_t5Y sdc_lint [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
