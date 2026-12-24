@@ -976,7 +976,12 @@ def geom_exceptions(t):
         elif not (isinstance(e.get("reason"), str) and e["reason"].strip()):
             bad.append(f"{GEOM_EXC_KEY}[{i}] ({e['site']} in {e['core']}) has no reason")
         else:
-            out[(e["site"], e["core"])] = e["reason"].strip()
+            xy = e.get("xy")
+            if xy is not None and not (isinstance(xy, (list, tuple)) and len(xy) == 2 and all(isinstance(v, (int, float)) for v in xy)):
+                bad.append(f"{GEOM_EXC_KEY}[{i}] ({e['site']} in {e['core']}) xy must be [x, y]")
+                continue
+            sha = e.get("db_sha256")
+            out[(e["site"], e["core"])] = (e["reason"].strip(), tuple(xy) if xy is not None else None, sha if isinstance(sha, str) else None)
     return out, bad
 
 
@@ -998,17 +1003,19 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
     n_inh, n_exc, n_off = 0, 0, 0
     for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
-        why = excs.get(tn, {}).get((name, inst))
-        if why is not None:
+        ex = excs.get(tn, {}).get((name, inst))
+        if ex is not None and (ex[1] is None or tuple(float(v) for v in ex[1]) == (float(x), float(y))):      # an entry that names xy is bound to that position
+            why = ex[0]
             used.add((tn, name, inst))
             n_exc += 1
-            out.append(f"WARN GEOM-EXCEPTION type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]: allowed by the plan row ({why})")
+            out.append(f"WARN GEOM-EXCEPTION type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]: allowed by the plan row ({why}"
+                       + (f"; counted db {ex[2]}" if ex[2] else "") + ")")
             continue
         if known is not None and (tn, name, (x, y), inst) in known and not strict_cores:
             n_inh += 1
             out.append(f"WARN GEOM-INHERITED type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] exactly as in the baseline plan (tolerated; --strict-cores refuses it)")
             continue
-        if name.endswith("tap_um"):                    # nominal input of the pin generator, not a placed site: the generated pin lies outside the core (counted dbs 54dc3460bb4b, bfd909d09b7c)
+        if name in ("reset.tap_um", "clock.tap_um"):                    # nominal input of the pin generator, not a placed site: the generated pin lies outside the core (counted dbs 54dc3460bb4b, bfd909d09b7c)
             out.append(f"WARN GEOM-TAP-UM type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] (nominal tap point, not refused; the derived pin is not checked yet)")
             continue
         lvl = "WARN" if scope is not None and tn not in scope else "FAIL"      # a scoped PRE refuses its own types; the others are named, not refused
@@ -1016,7 +1023,7 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         out.append(f"{lvl} GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
                    f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]" + (" (type outside --types: not refused in this scope)" if lvl == "WARN" else ""))
     for tn, e in sorted(excs.items()):
-        for (name, inst), why in sorted(e.items()):
+        for (name, inst), (why, _xy, _sha) in sorted(e.items()):
             if (tn, name, inst) not in used:
                 out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
     if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)

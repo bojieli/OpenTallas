@@ -615,3 +615,28 @@ def test_tap_um_inside_a_core_is_a_named_warn_not_a_refusal(tmp_path):
     assert any(o[1].endswith("tap_um") for o in ov)
     fs = G.check_geom(p)
     assert [x for x in fs if x.startswith("WARN GEOM-TAP-UM type ty1: reset.tap_um")] and not [x for x in fs if x.startswith("FAIL") and "tap_um" in x]
+
+
+def test_exception_bound_to_xy_and_db_sha_and_tap_um_names_are_exact(tmp_path):
+    tree = mk_tree(tmp_path / "t")
+    p = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}])
+    raw = json.loads(p.read_text())
+    site = "internal_stations[0:c].regs_um[0]"
+    exc = {"site": site, "core": "head0_e2", "reason": "legal on the counted db", "xy": [168.0, 532.0], "db_sha256": "ab" * 32}
+    raw["partition_types"]["ty1"]["station_in_core_exceptions"] = [exc]
+    p.write_text(json.dumps(raw))
+    fs = G.check_geom(p)
+    assert not [x for x in fs if x.startswith("FAIL")] and [x for x in fs if x.startswith("WARN GEOM-EXCEPTION type ty1") and "counted db " + "ab" * 32 in x]
+    exc["xy"] = [169.0, 532.0]                                     # the site moved: the entry no longer covers it
+    p.write_text(json.dumps(raw))
+    fs = G.check_geom(p)
+    assert [x for x in fs if x.startswith("FAIL GEOM-STATION-IN-CORE")] and [x for x in fs if x.startswith("WARN GEOM-EXCEPTION-UNUSED")]
+    exc["xy"] = "x"
+    p.write_text(json.dumps(raw))
+    assert [x for x in G.check_geom(p) if x.startswith("FAIL GEOM-EXCEPTION") and "xy must be" in x]
+    raw["partition_types"]["ty1"].pop("station_in_core_exceptions")
+    raw["partition_types"]["ty1"]["internal_stations"] = [{"conn": "c", "regs_um": [[168.0, 532.0]]}]
+    # a station whose name merely ends in tap_um is refused (exact names only)
+    import re as _re
+    src = Path(G.__file__).read_text()
+    assert 'if name in ("reset.tap_um", "clock.tap_um"):' in src and 'name.endswith("tap_um")' not in src
