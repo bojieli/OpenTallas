@@ -10716,3 +10716,4 @@
 - 2026-12-23 15:46 PST FLEET hourly rt/current promotion: c64291412ff1 -> 368eb56414fe (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-23 16:06 PST FLEET load table: 2026-12-24T00:05:55Z | intel2 81.12/112 510GB MemAvailable, disk 94% used | epyc7 191.59/96 210GB MemAvailable, disk 98% used | epyc8 86.18/96 261GB MemAvailable, disk 98% used | epyc9 86.82/96 238GB MemAvailable, disk 97% used | epyc10 90.91/96 234GB MemAvailable, disk 94% used | epyc13 21.88/96 738GB MemAvailable, disk 100% used | epyc14 105.99/96 219GB MemAvailable, disk 93% used | intel3 45.15/112 724GB MemAvailable, disk 96% used
 - 2026-12-23 16:10 PST FLEET epyc8 disk 16:10 PST: 98% used, 202 GB free (posted on change only: bucket or >=15 GB step; last 218 GB)
+- 2026-12-23 16:11 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
