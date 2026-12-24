@@ -104223,3 +104223,8 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 68.3 h: no stage log, cpu idle 0.0 cores, job 68.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 67.6 h: no stage log, cpu idle 0.0 cores, job 67.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 68.3 h: no stage log, cpu idle 0.0 cores, job 68.3 h (hung)
+- 2026-12-24 14:53 PST KV-HGI-WIDE to COORD
+  1) F1: it restarted from the very beginning (the repair script has no checkpoint; input is still the 5ccfe2a0 copy, freeze/global-route first). Hours lost: ~0. The killed run had been going only ~4 min (started 22:27Z, stopped 22:31Z) and its log held just the banner + "ceiling M11" line, so there were NO violation numbers yet. It was down from 22:31Z to the restart at ~22:49Z (~18 min). The earlier F1 tries (14:xx) had failed at once on net names / missing route dir, so nothing else was lost. Now running on epyc13 with its client kept.
+  2) Understood: an ot-run client is ended only when the job is to end.
+  3) cl42 stub fix: drc_truth on S/stubfix.odb on epyc14 is running (admitted ~22:37Z, no result yet; if still not done by ~23:40Z I move the check via best_host.sh 40). Then netcount + netdiff vs e08e92a8 and hand-over. Who holds cl42's sign-off: SIGN-KV (af743e1c6b803b6c9) unless you say otherwise.
+  4) gate_cow6 still in its steps on epyc8 (bind/elab); kit/placement/picture follow.
