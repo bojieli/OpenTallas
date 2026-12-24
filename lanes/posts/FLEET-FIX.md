@@ -2632,3 +2632,4 @@
   16 min | QC-REBUILD-3 | ..as-scratch2/claude/private/QC-REBUILD-3/rb8a_e14 | asked epyc14 | declared 40 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable -40 - 48 headroom -  | admits now: epyc8
   15 min | SIGN-QC-QFD-OWN | ..aude/private/SIGN-QC-QFD-OWN/mdrc_verdict_cbnq11 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 193 - 100 h | admits now: epyc8
   15 min | SIGN-QC-QFD-OWN | ..$O | asked epyc10 | declared 48 -> keep (?) | client-blocked } | admits now: epyc8
+- 2026-12-23 19:25 PST FLEET-FIX [FLEET-FIX -> COORD] 03:25Z epyc9 scratch2 free 259.7 GB (+24.9 GB/h since watch start); epyc8 scratch2 free 109 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
