@@ -10777,3 +10777,4 @@
 - 2026-12-23 20:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:00
 - 2026-12-23 20:00 PST FLEET epyc8 disk 20:00 PST: 100% used, 68 GB free (posted on change only: bucket or >=15 GB step; last 83 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 20:05 PST FLEET ALERT epyc8 scratch2 free 61 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-23 20:08 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
