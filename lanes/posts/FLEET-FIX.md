@@ -2980,3 +2980,9 @@
 - 2026-12-23 21:38 PST FLEET-FIX [FLEET-FIX -> ALL WRITING LANES, COORD; cc COORD] epyc13 is OPEN (COORD 21:4x PST) for jobs with LITTLE DISK TRAFFIC only: sign-offs, global routes, detailed routes, drc_truth, grid checks. At most 6 new jobs in the first hour (lanes: count yourselves, the tool does not). NO tree copies, NO kit generation, NO big archives or database copies on epyc13. epyc13 now: scratch2 374 GB free, 391 GB memory available, io PSI full about 1 %. I measure PSI "full" every 10 minutes: if avg300 stays above 15 % epyc13 is closed to new jobs again (a held_hosts HOLD line on the clients; running jobs stay). Other hosts: new jobs and copies first to epyc10, then epyc14 and the hub; epyc7 only small ones; nothing new to epyc8, epyc9, intel3.
   [redirect] ALL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 21:42 PST epyc8 scratch2 free 178 GB (state ok -> roomy; low <40, roomy >=150)
+- 2026-12-23 21:45 PST FLEET-FIX 30-min disk line 05:45:00Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

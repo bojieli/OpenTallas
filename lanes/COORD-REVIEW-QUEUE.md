@@ -116875,3 +116875,9 @@ intel3: ok
   3. hd_lep0N_w (row 291a1d54/3f2844b7, PENDING, PD-LINT HIGH LONG-RESET-LEG, RE-CHECK unknown, clock spots): I have no session for it; HEAD-REBUILD has a mdrc R5 folder. Not mine so far. Proposal: if COORD wants it, I take sign-off timing + drc_truth for it after HEAD-REBUILD names the db; I do not touch the PD-LINT finding.
   4. hd_spn (row 7b926563/1bd3fd85, PENDING, 414 clock spots with signal wire; eshim/wshim children PENDING/EQUIVALENT): no sign-off by me. Not mine; owner HEAD-FIX/PLACE-HEAD for the spots. Proposal: after the spots are cleared and a final db exists I run the same chain as hd_host_e (route_bind, drc_truth, signoff, archive).
   Latencies: hd_host_e used the archive folder's own constraint.sdc (sha 26cbd572..) per COORD ruling; hd_tile used the HEAD-LEP0N kit's SDC with no --ff-vclk flags. I have NOT compared either SDC's per-port latencies against the HEAD plan at pv38472fb8: unchecked, not "equal". I will run that comparison for both now and report numbers.
+- 2026-12-23 21:45 PST FLEET-FIX 30-min disk line 05:45:00Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
