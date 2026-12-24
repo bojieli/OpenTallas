@@ -103875,3 +103875,5 @@ intel3: ok
   C2 (intel3, still in selrange): you said I may stop C2's global route before it starts if C5 works within an hour. C5's incremental step works, but its overflow is unproven and its route has not started, so I recommend leaving C2 running until C5's iteration 5. Your call.
   FLEET-FIX asks noted (44/48/72).
 - 2026-12-24 13:46 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-259859-1798138801 on mighty-parakeet: rc=1 after 9985 s, ended 21:46:22, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_fw_v3_trim_GOLDEN_SIGNOFF_PENDING/run/submit.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_fw_v3_trim_GOLDEN_SIGNOFF_PENDING/run --mem 40 --threa | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc13 21.6 % (> 10: ordered last)
+- 2026-12-24 13:46 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
+- 2026-12-24 13:46 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 21:46Z
