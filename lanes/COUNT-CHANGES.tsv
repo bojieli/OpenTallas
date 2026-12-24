@@ -2680,3 +2680,7 @@
 2026-12-23 15:14 run 1223151427-f7b30a99	S81	dsdv_slice_c1x_C__t6	stage1 no signed no	stage1 yes signed no	new record / database d28a1555ac70
 2026-12-23 15:14 run 1223151427-f7b30a99	QC	sle_st_a_v1__cl989804f6__cl18eece69	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 7bf7521a79f1: reason not recorded
 2026-12-23 19:13 run 1223191401-e5ead520	HEAD	hd_st_n3_turn	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 07a7448ff872 -> 162aa24a3d18, record 7c81f31242df -> a89dcd4a6bed (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 19:47 run 1223194748-55110702	QC	sle_st_a_v2__pv4242de79	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 6f9520954736: reason not recorded
+2026-12-23 19:47 run 1223194748-55110702	QC	slw_fe_v2__clf110fab2	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 635db093eaad: reason not recorded
+2026-12-23 19:47 run 1223194748-55110702	QC	slw_fw_v2__cl8537f156	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 42825e5bb61c: reason not recorded
+2026-12-23 19:47 run 1223194748-55110702	QC	slw_fw_v2__cl8f84514c	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 0897f930cd94: reason not recorded
