@@ -1022,7 +1022,7 @@ def conf(key):
         return DEFAULTS[key]
 
 
-OUTLIER_RE = re.compile(r"s81|dsdv|svc|lepe|leaf", re.I)   # S81 / dsdv / svc / lepe / leaf units are the real big ones: charged by the class MAX
+OUTLIER_RE = re.compile(r"s81|dsdv|svc|lepe|leaf|slice_station", re.I)   # S81 / dsdv / svc / lepe / leaf units (and the S81 die item slice_station__t*, which carries no s81 in its path) are the real big ones: charged by the class MAX / their request
 
 
 def class_peak(cls, table, outlier=False):

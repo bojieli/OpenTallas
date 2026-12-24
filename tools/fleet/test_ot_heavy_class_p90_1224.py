@@ -42,7 +42,7 @@ def test_outlier_units_and_young_classes_keep_the_max():
 
 
 def test_outlier_regex():
-    for cmd in ("bash /x/S81-OVFSTOP-10/kvt2_gen/gen/run_kit.sh place", "run_kit.sh svc_lo_dsdv_svc_rs__t1", "KV-LEAF-RTL/k/run_kit.sh", "lepe_mu/run_kit.sh"):
+    for cmd in ("bash /x/S81-OVFSTOP-10/kvt2_gen/gen/run_kit.sh place", "run_kit.sh svc_lo_dsdv_svc_rs__t1", "KV-LEAF-RTL/k/run_kit.sh", "lepe_mu/run_kit.sh", "drc_passes.sh /x/TRUTH-RECHECK/dt1224/slice_station__t30__cl1653104c/db/db.odb"):
         assert R.OUTLIER_RE.search(cmd), cmd
     for cmd in ("bash /x/QC-IDLE-5/coll_core_ring3/gen/run_kit.sh place", "SIGN-QC-SLW/rb_fe_v1/gen/run_kit.sh"):
         assert not R.OUTLIER_RE.search(cmd), cmd
