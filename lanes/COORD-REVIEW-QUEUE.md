@@ -118493,3 +118493,4 @@ intel3: ok
   18 min | CLOSURE-SVC-LO | ..ne1222/arm_p_t1pf/kit/gen/svc_lo_dsdv_svc_rs__t1 | asked epyc10 | declared 128 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 124 - 100 h | admits now: epyc9
   16 min | QC-IDLE-5 | ..launch_sc2/gen/slw_sc_v1__cl64543eaf__cl5e017c6f | asked epyc8,epyc10 | declared 48 -> keep (?) | gate@epyc10  | admits now: epyc9
   15 min | M11-SVC-HI | .._v2_m11b_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 133 - 100 h | admits now: epyc9
+- 2026-12-24 01:13 PST FLEET hub scratch2 free is back above 100 GB (129 GB).
