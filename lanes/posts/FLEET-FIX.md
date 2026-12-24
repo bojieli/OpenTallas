@@ -4400,3 +4400,16 @@
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 11:02 PST FLEET-FIX [FLEET-FIX -> COORD] 19:02Z epyc9 scratch2 free 423.1 GB (+15.7 GB/h since watch start); epyc8 scratch2 free 375 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 11:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 19:02Z
+- 2026-12-24 11:03 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 19:03Z (read-only watch; owner lane in column; no restart by me):
+  - 18:47Z epyc7 runitem runitem-kv3_pv_v3-7b4fbfd1  lane=KV-PV-REBUILD | (no error line in journal)
+  - 18:54Z epyc7 runitem runitem-kv3_pv_v1-8c83c727  lane=KV-PV-REBUILD | (no error line in journal)
+  - 18:47Z epyc7 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v3n/c5_v3n_pvwd/gen/kv3_pv_v3n lane=KV-PV-REBUILD | FAIL_route make exit 137: no make error line: tail      1020 |   0.3818 |  2.857641e+07 |   -0.15% |  1.72e-08
+  - 18:47Z epyc7 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v12/c5_v12_pvwd/gen/kv3_pv_v12 lane=KV-PV-REBUILD | FAIL_route make exit 137: no make error line: tail       980 |   0.3711 |  2.803167e+07 |   +0.26% |  6.63e-09
+  - 19:00Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/v1nB_pv_v1n_1224 lane=KV-PV-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: io pressu
+  - 18:54Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/pvkit_1224/kv3_pv_v1 lane=KV-PV-REBUILD | KW_FAIL place: , is the post-place number) OT_POSTPLACE_RECOVERY reported wns -517.84 ps start=u_bound.u_vport
+  - 18:50Z epyc8 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_sle_su_l0__cl7a55c676-2573801 exit=137 oth-ubuntu-2556996-1798137996
+  - 18:39Z epyc9 marker FAIL_route KV-WIDE/kit_pv_v3_G2d_nr/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | FAIL_route make exit 137: no make error line: tail     10210 |   0.7972 |  3.500715e+07 |   -0.01% |  6.29e-13
+  - 18:57Z epyc14 marker FAIL_POSTCTS QC-PIPE-RTL/ptD/glue lane=QC-PIPE-RTL | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
+  - 18:54Z intel2 KW_FAIL unit.log _wave/event-1e8a795a1875fb35--qwen_compute_phy_serdes_b08bfab19e9d5/a3 lane=? | KW_FAIL stack13_postgen: LAUNCH-REFUSED (kit not routed): stack13 was requested and the kit is not a valid sta
+  - 18:54Z intel2 KW_FAIL unit.log wave/event-1e8a795a1875fb35--qwen_compute_phy_ucie_kv_b737a8d56d14a/a3 lane=? | KW_FAIL stack13_postgen: LAUNCH-REFUSED (kit not routed): stack13 was requested and the kit is not a valid sta
+  - 18:47Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v12-3474605 exit=137 oth-ubuntu-3227781-1798127616
