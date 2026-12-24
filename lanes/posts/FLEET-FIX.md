@@ -2867,3 +2867,9 @@
   - SEAM-REVIEW/cov/new_sle_fw_v2__cl69f5e854_trim 1.6 GB, private/QC-REBUILD-3/armW2 1.5 GB, private/SIGN-QC-QFD-OWN/cldd_ffmin10 0.7 GB, SIGN-HEAD/r3/e7 0.5 GB.
   Finished/regenerable candidates (not verified, names and sizes for DISK-3's list): 790 files, 371 GB older than 2 days (odb stages 2-5_1_grt, spef, ckpt): kw43-wave-1109n/runs 168 GB, COL-CREDIT/cfg7 25.9, CODEX-VISUAL-1212/r8 20.5, KV-HG-REBUILD/sibF5c 15.1, CODEX-1220/lepwx-426 11.5, SIGN-QC-HEAD-R2/s2q 11.3, F5-S81-COLUMNS-FABLE/h10r0m9 9.6, KV-PVPC/sibF8 9.4, COLUMNS-STAGE2/kits 9.3, CODEX-SVCHI-1220/h21 7.7. List: ~/coord/lanes/work/DISK-3-INTEL3/intel3_regen_candidates_1224.txt on the hub; DISK-3 has it. Nothing ended or deleted.
   Also: tree copy to the hub (not epyc9: epyc9 scratch2 has 119 GB free, below the 150 floor; hub has 240 GB) is running, 4 streams, about 3 MB/s, 740 MB of 7.5 GB; ETA about 40 min. epyc13 partial: ot-delete --dry says SKIP (written in the last 15 min); retrying after the 15 min.
+- 2026-12-23 20:53 PST FLEET-FIX 30-min disk line 04:53:44Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
