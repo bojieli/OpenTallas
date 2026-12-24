@@ -443,3 +443,21 @@ def test_a_freeze_with_zero_fixed_nets_on_a_routed_database_stops_the_route():
     assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout
     r = drt(body)
     assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout      # no freeze: nothing to snapshot is normal
+
+
+def test_a_freeze_on_a_database_with_zero_routed_nets_does_not_stop_the_route():
+    """PR-REVIEW-4 #1106: the guard errors only when the database holds routed nets but no FIXED one; with no wired net at all the route runs"""
+    nowire = ('proc dec {m args} {switch $m {begin {} next {} getWireType {return ROUTED}}}\n'
+              'proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return NULL} default {error "net a $m"}}}\n'
+              'proc nb {m args} {switch $m {getName {return net_b} isSpecial {return 0} getWire {return NULL} default {error "net b $m"}}}\n'
+              'ot_eco_detailed_route -verbose 1\nputs "ARGS $::DRT_ARGS"\n')
+    r = drt(nowire, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stderr + r.stdout and "ARGS -droute_end_iter 22" in r.stdout
+    # the same database with one wired net errors (the wire test and the count are both load-bearing)
+    onewire = nowire.replace("proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return NULL}", "proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0} getWire {return wa}")
+    r = drt(onewire, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "0 FIXED-wired nets exist on a routed database" in r.stderr
+    # a special net does not count as routed
+    special = onewire.replace("proc na {m args} {switch $m {getName {return net_a} isSpecial {return 0}", "proc na {m args} {switch $m {getName {return net_a} isSpecial {return 1}")
+    r = drt(special, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stderr and "ARGS -droute_end_iter 22" in r.stdout

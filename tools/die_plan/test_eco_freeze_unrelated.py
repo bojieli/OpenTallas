@@ -218,5 +218,27 @@ def test_a_resume_of_an_unfrozen_checkpoint_continues_unfrozen_unless_the_freeze
 
 def test_main_decides_the_freeze_with_the_checkpoint_of_the_resume():
     src = (DP / "hold_eco_internal_run.py").read_text()
-    assert "freeze = freeze_for_run(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)" in src
+    assert "freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)" in src
+    assert "env += fz_env" in src
     assert src.count("freeze_unrelated_on(a.freeze_unrelated") == 0                        # no second, checkpoint-blind decision
+
+
+def test_no_freeze_unrelated_reaches_the_route_environment(tmp_path):
+    """PR-REVIEW-4 #1106: main()'s mutant dropping off= was green.  The env main() hands the route container comes from route_freeze_env:
+    default / --freeze-unrelated -> OT_HEI_FREEZE_UNRELATED=1 and the clock lock; --no-freeze-unrelated or OT_HEI_FREEZE_UNRELATED=0 -> nothing"""
+    import hold_eco_internal_run as R
+    on, env = R.route_freeze_env(tmp_path, False, False, None, {})
+    assert on and "OT_HEI_FREEZE_UNRELATED=1" in env and any(e.startswith("OT_HEI_CLK_FREEZE=") for e in env)
+    assert str(tmp_path / "tools/die_plan/clk_freeze.tcl") in " ".join(env)
+    assert R.route_freeze_env(tmp_path, True, False, None, {})[0] is True
+    for flag, off, envvar in ((False, True, {}), (True, True, {}), (False, False, {"OT_HEI_FREEZE_UNRELATED": "0"})):
+        on, env = R.route_freeze_env(tmp_path, flag, off, None, envvar)
+        assert on is False and env == [], (flag, off, envvar)
+
+
+def test_main_passes_the_no_freeze_flag_of_the_command_line_to_it():
+    """the run's real argument parser: --no-freeze-unrelated lands in a.no_freeze_unrelated, which main() hands to route_freeze_env (source-pinned above)"""
+    import hold_eco_internal_run as R
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert 'ap.add_argument("--no-freeze-unrelated", action="store_true"' in src and "a.no_freeze_unrelated" in src
+    assert R.route_freeze_env.__code__.co_varnames[:4] == ("rt", "flag", "off", "checkpoint")

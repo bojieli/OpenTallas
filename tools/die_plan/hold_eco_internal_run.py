@@ -608,6 +608,15 @@ def freeze_for_run(flag, off, checkpoint, environ=None):
     return on
 
 
+def route_freeze_env(rt, flag, off, checkpoint, environ=None):
+    """-> (freeze on?, docker env/mount args of the route container for it): the one place --freeze-unrelated / --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED / the
+    checkpoint of a resume are turned into OT_HEI_FREEZE_UNRELATED=1 and the clock lock (none when the plain route is asked for)"""
+    on = freeze_for_run(flag, off, checkpoint, environ)
+    if not on:
+        return False, []
+    return True, ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (Path(rt) / "tools/die_plan/clk_freeze.tcl")]
+
+
 RELEASE_CAP = 200
 RELEASE_END_ITER = 12
 _RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
@@ -1052,9 +1061,9 @@ def main(argv=None):
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
     env += drt_end_iter_env(a.drt_end_iter)
-    freeze = freeze_for_run(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
+    freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
+    env += fz_env
     if freeze:
-        env += ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (rt / "tools/die_plan/clk_freeze.tcl")]
         res["limits"]["freeze_unrelated"] = True
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
