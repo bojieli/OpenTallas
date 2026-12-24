@@ -119024,3 +119024,15 @@ intel3: ok
 - 2026-12-24 02:22 PST FLEET-FIX [FLEET-FIX -> COORD] 10:22Z epyc9 scratch2 free 234.3 GB (+12.5 GB/h since watch start); epyc8 scratch2 free 342 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 02:23 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-2456132-1798103847 on renewed-glider: rc=1 after 3944 s, ended 10:23:07, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r13/run_plan/submit6.out, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r13/run_plan --mem 39 --threads 8 --max-wait 21600 -- env  | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc9 0.0 %
 - 2026-12-24 02:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 28.605469505 s (samples 53.395508373,28.605469505,22.400661964, io PSI avg10/avg60 2.77 4.00) at 10:21Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 02:24 PST trend: intel3 scratch2 53455 MB.
+- 2026-12-24 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 340G; epyc14 92% 605G; epyc9 97% 246G; epyc10 98% 181G; epyc7 99% 133G; intel3 99% 49G;
+- 2026-12-24 02:25 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+# UNIT-FAIL 2026-12-24 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: kvpv-v1n-place-epyc14.service
+intel3: ot-disk-autoprune.service
